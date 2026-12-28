@@ -60,7 +60,7 @@ GT_FUNCTION(0x089A4AD8u, func_089A4AD8, Word, (Game &game)) {
 // Runs 0x08A0E050 on the object unless field +0x14 of what 0x08BF6DC0 returns is set.
 GT_FUNCTION(0x089A4C18u, func_089A4C18, Word, (Game &game, Ptr<Object_08968668> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089A4C18_state> state = func_08BF6DC0(game);
         if (state->f14 != 0u) return state;
     }
@@ -80,7 +80,7 @@ GT_FUNCTION(0x089A6A28u, func_089A6A28, Word, (Game &game)) {
 // Stores the value (argument 1) in field +0x18 of the object, under the heap lock at 0x08CF4994.
 GT_FUNCTION(0x089A6EF0u, func_089A6EF0, Void, (Game &game, Ptr<Object_089A6C20> object, u32 value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, 0x08CF4994u);
         object->f18 = value;
     }

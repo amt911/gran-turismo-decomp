@@ -35,13 +35,17 @@ u32 build_entry(Game &game, u32 out, u32 key, u32 seed, u32 temporary, u32 resul
 // Lookup-or-create of the entry for `key` in `map`, stored in the holder `out`. The key word at 0x08CF6F08 builds from the
 // node at map+0x38 directly; the one at 0x08CF6F14 is never created.
 GT_FUNCTION(0x08A92588u, func_08A92588, Word, (Game &game, Ptr<Object_089675A0> map, Ptr<Object_08A92588_1> out, Ptr<u32> key)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_14, 0x14u);
     if (*key == word(game, 0x08CF6F08u)) {
         const Ptr<Object_08808D54> root = word(game, map + 0x38u);
         Ptr<Object_08808D54> chosen = 0u;
         if (root != 0u && root->f4 != 0u) chosen = root;
-        put(game, frame.at(0xCu), chosen);
-        return build_entry(game, out, key, frame.at(0xCu), frame.at(0x10u), frame.at(0x14u));
+        local_C = chosen;
+        return build_entry(game, out, key, address_of(local_C), frame.at(0x10u), address_of(local_14));
     }
     func_08A7D708(game, map, out, key);
     const u32 existing = out->f0;
@@ -55,8 +59,8 @@ GT_FUNCTION(0x08A92588u, func_08A92588, Word, (Game &game, Ptr<Object_089675A0> 
     if (*key != found_key) {
         call_virtual(game, node, 0x10Cu, {node, out, key});
     } else {
-        put(game, frame.at(0u), node);
-        build_entry(game, out, key, frame.at(0u), frame.at(4u), frame.at(8u));
+        local_0 = node;
+        build_entry(game, out, key, address_of(local_0), frame.at(4u), address_of(local_8));
     }
     return func_08A7BEBC(game, pointer_cast<Object_08808D54>(map), key, out);
 }
@@ -64,7 +68,7 @@ GT_FUNCTION(0x08A92588u, func_08A92588, Word, (Game &game, Ptr<Object_089675A0> 
 // Tears down the arena unless it is the main one: frees its chains, tables and buffers, runs its callback and frees the data
 // of the flagged records, then ends in 0x08B7ADCC on the record chain.
 GT_FUNCTION(0x08B7AE14u, func_08B7AE14, Void, (Game &game, Ptr<Object_08B35E30> arena)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (word(game, 0x08CE0E60u) == arena) return;
     const Ptr<Object_08B7AE14_block> block = arena->f40;
     if (block != 0u) {

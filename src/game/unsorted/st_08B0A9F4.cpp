@@ -16,7 +16,7 @@ using namespace structured;
 GT_FUNCTION(0x08B0A9F4u, func_08B0A9F4, Word, (Game &game, Ptr<Object_08B0A9F4> ring)) {
     const u32 lock = ring + 0x48u;
     u32 last = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, lock);
     u32 index = ring->f4;
     const u32 end = ring->f0;

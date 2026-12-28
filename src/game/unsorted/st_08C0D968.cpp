@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C0D968 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A7.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/08C0.hpp"
 #include "gt/types/shared.hpp"
@@ -22,7 +23,7 @@ using namespace structured;
 // Builds at `output` a copy of each 12-byte {begin, end, capacity} buffer in [first, last): a 16-byte aligned block of the
 // size rounded down to 32, filled by 0x08C0D7F8. Gives back the output end.
 static u32 copy_buffers_154(Game &game, u32 source, u32 last, u32 output) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     while (source != last) {
         const u32 bytes = (word(game, source + 4u) - word(game, source)) & ~0x1Fu;
         put(game, output + 4u, 0u);
@@ -46,8 +47,9 @@ static u32 copy_buffers_154(Game &game, u32 source, u32 last, u32 output) {
 // Makes a 0x2C-byte object with the given vtable from a text and three pairs of words, and hands it to `self` through a
 // temporary shared pointer.
 static void make_bound_holder_154(Game &game, u32 self, u32 text, u32 first_pair, u32 second_pair, u32 third_pair, u32 vtable) {
-    Frame frame(game, 0x50u);
-    const u32 slot = frame.at(4u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A7C5C8_1, slot, 4u);
     const u32 name = frame.at(8u);
     put(game, frame.at(0x10u), self);
     const u32 first_low = word(game, first_pair);
@@ -67,15 +69,15 @@ static void make_bound_holder_154(Game &game, u32 self, u32 text, u32 first_pair
     put(game, object + 0x28u, third_high);
     put(game, object + 0x24u, third_low);
     func_08A69D68(game, name);
-    put(game, frame.at(0u), object);
-    func_08A5D414(game, slot, frame.at(0u));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), slot);
-    gt_core_holder_destroy(game, slot);
+    local_0 = object;
+    func_08A5D414(game, &slot.f0, address_of(local_0));
+    func_08A7C5C8(game, word(game, frame.at(0x10u)), &slot);
+    gt_core_holder_destroy(game, &slot.f0);
 }
 
 // Copy-constructs the 0x20-byte records of [first, last) (a0, a1) into the storage at a2; gives back the destination end.
 GT_FUNCTION(0x08C0D968u, func_08C0D968, Void, (Game &game, Ptr<Object_08BE6028> source, Ptr<Object_08BF0C9C_1> last, Ptr<Object_08C0D968_2> destination)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     while (source != last) {
         if (destination != 0u) {
             func_0896418C(game, destination, source);
@@ -88,7 +90,7 @@ GT_FUNCTION(0x08C0D968u, func_08C0D968, Void, (Game &game, Ptr<Object_08BE6028> 
 
 // Assigns the record at a2 to every 0x20-byte record of [first, last) (a0, a1).
 GT_FUNCTION(0x08C0DB4Cu, func_08C0DB4C, Void, (Game &game, Ptr<Object_08BE6028> first, Ptr<Object_08BF0C9C_1> last, Ptr<Object_08C0DB4C_2> value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (Ptr<Object_08BE6028> record = first; record != last; ++record) {
         if (value != record) {
             func_089641C4(game, record, value);
@@ -120,7 +122,8 @@ GT_FUNCTION(0x08C0F31Cu, func_08C0F31C, Void, (Game &game, u32 self, u32 text, u
 // Calls the member pointer of self at +0x14 on *a2, then the one at +0x1C on its result, and stores the holder made from
 // that answer into a1.
 GT_FUNCTION(0x08C0F718u, func_08C0F718, Word, (Game &game, Ptr<Object_08C0F718> self, u32 target, Ptr<Object_08C0F718_2> base_pointer)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 adjustment = self->f18;
     const u32 base = base_pointer->f0;
     const u32 member = self->f14;
@@ -132,11 +135,11 @@ GT_FUNCTION(0x08C0F718u, func_08C0F718, Word, (Game &game, Ptr<Object_08C0F718> 
     const Ptr<Object_08C0F718_next_object> next_object = found + static_cast<u32>(signed_of(next_adjustment) >> 1);
     u32 next_function = self->f1C;
     if ((next_adjustment & 1u) != 0u) next_function = word(game, next_object->f0 + next_function);
-    const u32 answer = frame.at(0x10u);
-    call_pointer(game, next_function, {answer, next_object});
-    func_08BE9708(game, frame.at(0u), answer);
-    if (target != frame.at(0u)) gt_core_holder_reset(game, target, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    GT_LOCAL(Object_08BE9708_1, answer, 0x10u);
+    call_pointer(game, next_function, {address_of(answer), next_object});
+    func_08BE9708(game, address_of(local_0), &answer);
+    if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Holder constructor (vtable 0x08CCFE20): a0 = self, a1 = text, a2 / a3 / t0 = pointers to pairs of words.

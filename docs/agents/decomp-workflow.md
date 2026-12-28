@@ -368,12 +368,18 @@ result it has, and calls the others by name:
 #include "gt/game/typed.hpp"      // word, put, float_at, call_address, call_virtual...
 
 GT_FUNCTION(0x08900200u, func_08900200, Word, (Game &game, u32 list, float scale)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08900300(game, word(game, list), frame.at(0u));
     return word(game, frame.at(0u));
 }
 ```
 
+- **`GT_FRAME(0x20u)`** (`include/gt/locals.hpp`) is the room that the original makes in the stack: in the emulated one in the checked form, an array of
+  the function in the plain form. `GT_LOCAL(Type, name, offset)` gives a name to a variable in it; `frame.at(offset)` is the address of a place without
+  one. `Frame frame(game, 0x20u)` stays in the emulated stack in both forms: only for a function that takes arguments from its caller's frame, whoever
+  calls it, and one that hands its frame to the exception code. `tools.native_frames` says which those are.
+  `tools.native_locals [--write] [FILE...]` names the places of a frame from what is read and written there and from what the called functions take, and
+  counts, with the reason, the ones it leaves as `frame.at(offset)`.
 - **The signature comes from the asm**, not from the draft: `config/signatures.tsv` (written by `tools.signatures`: which argument
   registers the function reads before it sets them, which result registers a caller reads). Another parameter list does not link,
   another result kind does not compile. A wrong line is corrected in `config/signatures_by_hand.tsv`, with its reason, and
@@ -430,9 +436,12 @@ GT_FUNCTION(0x0894A600u, func_0894A600, Void, (Game &game, Ptr<Car> self)) {
 - **Converting a block:** `tools.typed_memory FILE...` rewrites the accesses and prints each one it leaves, and why; `tools.signature_header`
   writes the pages of declarations again; `tools.same_code --base HEAD` says which functions compile to the same instructions. Those need no
   other comparison (user, 2026-12-27); every other one goes through random inputs (`tools.equiv`).
-- `cmake -DGT_PLAIN_MEMORY=ON` builds the plain form: structs laid over the memory, with one check for each pointer followed. It is not for
-  the comparisons, because its stores do not reach their write watch.
-  Its `address_of` gives the plain address of an object: one reached through the uncached mirror (`0x4...`) loses that bit.
+- `cmake -DGT_PLAIN_MEMORY=ON` builds the plain form, the one to play: the game's memory is at the PSP's addresses (`host/game_window.hpp`), so
+  a `Ptr<T>` is a pointer of the program and a struct is a plain C++ struct there. An address without memory is a fault, not an error with a
+  text. It is not for the comparisons (`--decomp diff` refuses to start): they run copies of the process, which would share that memory.
+  `-DGT_POINTER_BASE=ON` as well puts the memory anywhere, for a system that does not give a program those addresses.
+  A build with `-DGT_FRAME_PATTERN=ON` fills every new frame with the byte that the variable `GT_FRAME_PATTERN` has when the game starts: two runs with
+  different ones that do not leave the same show a local that is read before it is written. `--memory 64` gives the game the memory that the later PSP models had; its heap takes what is free. Comparing with the original needs 32.
 - **What the running game says of the classes** (`config/types_seen.txt`): a run with `GT_TYPE_NOTES=FILE --decomp diff` notes which method
   table the objects passed to each function have, and `tools.types --seen FILE...` adds the runs up. Functions that get objects of one table
   take the same class, and two classes that share a C++ helper stay apart.

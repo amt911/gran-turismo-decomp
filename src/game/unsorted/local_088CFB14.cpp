@@ -19,7 +19,7 @@ float ask_source(Game &game, u32 source) {
 } // namespace
 
 GT_FUNCTION(0x088CFB14u, func_088CFB14, Float, (Game &game, Ptr<Object_088CEA34> self, Ptr<Object_088CF168_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
 
     const float rate_seed = self->f144;
     const Ptr<float> row = func_088DA788(game, self->f0, self->f10);

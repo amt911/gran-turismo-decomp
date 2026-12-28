@@ -18,7 +18,7 @@ using namespace structured;
 // self = a0, value = a1: when word(word(self+0xC)+0x16F0) is negative returns it; otherwise the object from 0x0886B080(word(self+8)) gets the
 // virtual 0x30(object, word(word(self+0xC)+0x16F0), value) as tail call.
 GT_FUNCTION(0x08881C38u, func_08881C38, Void, (Game &game, Ptr<Object_08881C38> self, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 status = self->fC->f16F0;
     if (static_cast<s32>(status) < 0) {
         return;
@@ -32,7 +32,7 @@ GT_FUNCTION(0x08881C38u, func_08881C38, Void, (Game &game, Ptr<Object_08881C38> 
 // self = a0, source = a1: while the count at self+0x16F4 is positive, asks the virtual 0x20 of the object at self+0x4C; when it answers nonzero,
 // zeroes the count, runs 0x0886BAF8(source) and returns 1, else 0.
 GT_FUNCTION(0x0888244Cu, func_0888244C, Void, (Game &game, Ptr<Object_0888244C> self, Ptr<Object_0886AF24> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (static_cast<s32>(self->f16F4) <= 0) {
         return;
     }
@@ -49,14 +49,14 @@ GT_FUNCTION(0x0888244Cu, func_0888244C, Void, (Game &game, Ptr<Object_0888244C> 
 
 // self = a0: calls 0x0886B2C4(word(self+8)) and, when the result is nonnegative, stores its low half at self+0x12.
 GT_FUNCTION(0x08884758u, func_08884758, Void, (Game &game, Ptr<Object_08884758> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = func_0886B2C4(game);
     if (static_cast<s32>(result) >= 0) self->f12 = result;
 }
 
 // object = a0: when 0x08AF2924(object) is zero, the code is 0x08AF2954(object) if it is 1, 2 or 3, else 0; returns the code in v0 and a0.
 GT_FUNCTION(0x08884B1Cu, func_08884B1C, Word, (Game &game, u32 object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (func_08AF2924(game, object) == 0u) {
         const u32 state = func_08AF2954(game, object);
         if (state == 1u || state == 2u || state == 3u) {
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08884B1Cu, func_08884B1C, Word, (Game &game, u32 object)) {
 // 0x08884DF4(object, index, 1).
 GT_FUNCTION(0x08884E54u, func_08884E54, Void, (Game &game, Ptr<Object_088737EC> object, s32 index)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (index < 0) {
             frame.close();
             func_08884DA0(game, object, 1u);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08884E54u, func_08884E54, Void, (Game &game, Ptr<Object_088737EC> 
 // self = a0, value = a1: when the object at self+0x40 exists, calls 0x08AFBDB0(word(held+0x4C), value != 0) and stores value at self+0x70
 // (the store is the call's delay slot); v0 is the result, or the held word when there is no object.
 GT_FUNCTION(0x08884FA0u, func_08884FA0, Void, (Game &game, Ptr<Object_08884FA0> self, u32 value, Ptr<u8> a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08884FA0_held> held = self->f40;
     if (held != 0u) {
         func_08AFBDB0(game, held->f4C, value != 0u ? 1u : 0u, a2);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x0888504Cu, func_0888504C, Word, (Game &game, Ptr<Object_0886AAA4_1
     const u32 mask = second ? 0xFF8080FFu : 0x80FF00FFu;
     const u32 label = second ? 0x08BA60B4u : 0x08BA60ACu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         Ptr<Object_088737EC> container = pointer_cast<Object_088737EC>(owner->fC);
         const u32 existing = word(game, container + offset);
         if (existing != 0u) {
@@ -149,7 +149,7 @@ GT_FUNCTION(0x0888504Cu, func_0888504C, Word, (Game &game, Ptr<Object_0886AAA4_1
 // self = a0, record = a1, index = a2: when 0 <= index < s16(self+0x7A), calls virtual 0x34 of the object at self+0x48 with the signed half-word at
 // self+0x7C+2*index and copies the four words at result+0x30..+0x3C to record; returns 1 when copied, else 0.
 GT_FUNCTION(0x088854DCu, func_088854DC, Word, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_088854DC_1> record, s32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 copied = 0u;
     if (index >= 0 && index < s16_at(game, self + 0x7Au)) {
         const Ptr<Object_08884B98_object> object = bits(self->f48.f0);

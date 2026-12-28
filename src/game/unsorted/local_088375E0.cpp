@@ -30,7 +30,7 @@ void release_string(Game &game, u32 data) {
 // When `count` is at least 2: asks the two objects at `holder` for their virtual +0x3C (both checked) and passes the two
 // results to `target`; `normalize` turns the second into 0 or 1. The frame is given back before that last jump.
 void tail_after_two_virtuals(Game &game, u32 count, u32 holder, void (*target)(Game &, u32, u32), bool normalize) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (static_cast<s32>(count) < 2) return;
     const u32 first = word(game, holder);
     if (first == 0u) gt_core_null_object_check(game);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08837738u, MController_setFFBassist, Void, (Game &game, u32, u32 c
 
 // Walks the list of names that starts at func_08BF3334(0) and looks each one up in the tree of `self`.
 GT_FUNCTION(0x0899A660u, func_0899A660, Void, (Game &game, Ptr<Object_0896BF44> self)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     func_08A0DF1C(game, self);
     for (Ptr<Object_0899A660_node> node = func_08BF3334(game, 0u); node != 0u; node = node->fC) {
         func_08B85EB8(game, frame.at(4u), node->f0, frame.at(2u));

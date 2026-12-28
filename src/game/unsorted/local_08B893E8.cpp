@@ -16,7 +16,7 @@ namespace {
 // raises the length error. A larger block is allocated, the elements are copied to it, the old ones destroyed and the old block freed.
 void vector_reserve(Game &game, u32 self, u32 count, u32 maximum, u32 shift, void (*copy)(Game &, u32, u32, u32),
                     void (*destroy)(Game &, u32, u32)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (maximum < count) {
         func_08B5ADDC(game, 0x08C986E4u);
         return;

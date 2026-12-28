@@ -19,20 +19,20 @@ namespace {
 // head at this+0x74 is released unless it is the empty sentinel, and the members are destroyed in order. The last call is the result.
 // 08A8ED98 and 08A8EC08 are the same code at two addresses.
 void teardown_chain(Game &game, u32 self) {
-    Frame frame(game, 0x30u);
-    const u32 rec_a = frame.at(0x8u);
-    const u32 rec_b = frame.at(0x4u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, rec_a, 8u);
+    GT_LOCAL(u32, rec_b, 4u);
 
     put(game, self, 0x08CCD480u);
-    func_08AAE204(game, rec_a, 0x08CF6ED8u);
-    const u32 left_rec_a = word(game, rec_a);  // a1, loaded in the beq delay slot
-    if (self + 0x20u != rec_a) gt_core_holder_reset(game, self + 0x20u, left_rec_a);
-    gt_core_holder_destroy(game, rec_a);  // a1 still holds it when the call above was skipped
+    func_08AAE204(game, &rec_a, 0x08CF6ED8u);
+    const u32 left_rec_a = rec_a;  // a1, loaded in the beq delay slot
+    if (self + 0x20u != address_of(rec_a)) gt_core_holder_reset(game, self + 0x20u, left_rec_a);
+    gt_core_holder_destroy(game, &rec_a);  // a1 still holds it when the call above was skipped
 
-    func_08AAE204(game, rec_b, 0x08CF6ED8u);
-    const u32 left_rec_b = word(game, rec_b);  // a1, loaded in the beq delay slot
-    if (self + 0x24u != rec_b) gt_core_holder_reset(game, self + 0x24u, left_rec_b);
-    gt_core_holder_destroy(game, rec_b);  // a1 still holds it when the call above was skipped
+    func_08AAE204(game, &rec_b, 0x08CF6ED8u);
+    const u32 left_rec_b = rec_b;  // a1, loaded in the beq delay slot
+    if (self + 0x24u != address_of(rec_b)) gt_core_holder_reset(game, self + 0x24u, left_rec_b);
+    gt_core_holder_destroy(game, &rec_b);  // a1 still holds it when the call above was skipped
 
     const u32 list = word(game, self + 0x74u);
     const u32 node = list - 0xCu;

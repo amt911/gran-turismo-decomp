@@ -34,7 +34,8 @@ u32 own_call(Game &game, u32 target, std::initializer_list<u32> arguments = {}) 
 GT_FUNCTION(0x088173ACu, func_088173AC, Word, (Game &game, Ptr<Object_088173AC> self, Ptr<Object_088173AC_1> data, u32 mode)) {
     u32 result = 0u;
     float kept_f0 = 0.0f;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
+    GT_LOCAL(float, local_0, 0u);
     const Ptr<Object_088173AC_flag_owner> handle = self->f4;
     const s32 count = data->f4;
     const u32 bytes = static_cast<u32>(count) << 2;
@@ -66,11 +67,11 @@ GT_FUNCTION(0x088173ACu, func_088173AC, Word, (Game &game, Ptr<Object_088173AC> 
             const u32 bit = kind == 1 ? 1u : 0u;
             flag_owner->fE0 = (flags & ~(1u << 14)) | (bit << 14);
             kept_f0 = float_at(game, frame.at(4u)) - 20.0f;
-            put_float(game, frame.at(0u), kept_f0);
-            func_0896A9C4(game, pointer_cast<Object_08808D54>(self->f4), frame.at(0u), 0u, 0u, 0u);
+            local_0 = kept_f0;
+            func_0896A9C4(game, pointer_cast<Object_08808D54>(self->f4), &local_0, 0u, 0u, 0u);
             kept_f0 = float_at(game, frame.at(8u)) - 20.0f;
-            put_float(game, frame.at(0u), kept_f0);
-            func_0896A9C4(game, pointer_cast<Object_08808D54>(self->f4), 0u, frame.at(0u), 0u, 0u);
+            local_0 = kept_f0;
+            func_0896A9C4(game, pointer_cast<Object_08808D54>(self->f4), 0u, &local_0, 0u, 0u);
         }
         const float x = float_at(game, frame.at(4u)) - 8.0f;
         const float y = float_at(game, frame.at(8u)) - 8.0f;

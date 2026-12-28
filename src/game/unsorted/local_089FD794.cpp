@@ -24,7 +24,7 @@ u32 call_virtual_at(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 // until self + 8; then func_08BF913C(self + 4, word(self + 0xC)) and a tail jump to func_08B64654(self).
 GT_FUNCTION(0x089FD794u, func_089FD794, Void, (Game &game, Ptr<Object_089FD794> self)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         self->f0 = 0x08CCFD88u;
         const u32 end = self + 8u;
         Ptr<Object_089FD794_node> node = pointer_cast<Object_089FD794_node>(self->f4.fC);

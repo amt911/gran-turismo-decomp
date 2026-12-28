@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088D.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/088D.hpp"
@@ -49,7 +51,17 @@ s32 trunc_w_s(float value) {
 // start into the next band and is what the s7 direction is scaled by, as in the asm.
 GT_FUNCTION(0x088C8AE8u, func_088C8AE8, Void, (Game &game, Ptr<Object_088C8AE8> self, float start, float end)) {
     constexpr float kStep = 5.0f;  // `lui $at, 0x40A0`
-    Frame frame(game, 0xE0u);
+    GT_FRAME(0xE0u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_C, 0xCu);
+    GT_LOCAL(Object_088D32E0, local_18, 0x18u);
+    GT_LOCAL(Object_088D32E0, local_24, 0x24u);
+    GT_LOCAL(Object_088D32E0, local_30, 0x30u);
+    GT_LOCAL(Object_088D32E0, local_3C, 0x3Cu);
+    GT_LOCAL(Vector3, local_48, 0x48u);
+    GT_LOCAL(Vector3, local_54, 0x54u);
+    GT_LOCAL(Vector3, local_60, 0x60u);
+    GT_LOCAL(Vector3, local_6C, 0x6Cu);
 
     float f20 = end - start;
     if (func_088D2C30(game, self->f4, 6u) == 0u) {
@@ -90,24 +102,24 @@ GT_FUNCTION(0x088C8AE8u, func_088C8AE8, Void, (Game &game, Ptr<Object_088C8AE8> 
         float pos_b = f20 + kStep;
         if (end < pos_b) pos_b = end;
 
-        func_088D32E0(game, frame.at(0x18u), self->f4, mode_start, pos_a);
-        func_088D32E0(game, frame.at(0x24u), self->f4, mode_start, pos_b);
-        func_088D32E0(game, frame.at(0x30u), self->f4, mode_rest, pos_a);
-        func_088D32E0(game, frame.at(0x3Cu), self->f4, mode_rest, pos_b);
+        func_088D32E0(game, &local_18, self->f4, mode_start, pos_a);
+        func_088D32E0(game, &local_24, self->f4, mode_start, pos_b);
+        func_088D32E0(game, &local_30, self->f4, mode_rest, pos_a);
+        func_088D32E0(game, &local_3C, self->f4, mode_rest, pos_b);
 
-        copy3(game, frame.at(0x48u), frame.at(0x30u));
-        func_08B4AA68(game, frame.at(0x48u), frame.at(0x48u), frame.at(0x18u));
-        copy3(game, frame.at(0x54u), frame.at(0x3Cu));
-        func_08B4AA68(game, frame.at(0x54u), frame.at(0x54u), frame.at(0x24u));
+        copy3(game, address_of(local_48), address_of(local_30));
+        func_08B4AA68(game, &local_48.x, &local_48.x, &local_18.f0.x);
+        copy3(game, address_of(local_54), address_of(local_3C));
+        func_08B4AA68(game, &local_54.x, &local_54.x, &local_24.f0.x);
 
-        const float length_sq_a = func_08B4A720(game, frame.at(0x48u));
-        const float length_sq_b = func_08B4A720(game, frame.at(0x54u));
-        const float length_sq_c = func_08B4A720(game, frame.at(0x48u));
+        const float length_sq_a = func_08B4A720(game, &local_48);
+        const float length_sq_b = func_08B4A720(game, &local_54);
+        const float length_sq_c = func_08B4A720(game, &local_48);
         const float length_a = std::sqrt(length_sq_a);  // f21
         const float length_b = std::sqrt(length_sq_b);  // f22
-        func_08B4A5E8(game, frame.at(0x48u), 1.0f / std::sqrt(length_sq_c));
-        const float length_sq_d = func_08B4A720(game, frame.at(0x54u));
-        func_08B4A5E8(game, frame.at(0x54u), 1.0f / std::sqrt(length_sq_d));
+        func_08B4A5E8(game, &local_48.x, 1.0f / std::sqrt(length_sq_c));
+        const float length_sq_d = func_08B4A720(game, &local_54);
+        func_08B4A5E8(game, &local_54.x, 1.0f / std::sqrt(length_sq_d));
 
         const s32 rows = trunc_w_s(length_a / kStep);
         if (rows > 0) {
@@ -127,18 +139,18 @@ GT_FUNCTION(0x088C8AE8u, func_088C8AE8, Void, (Game &game, Ptr<Object_088C8AE8> 
                     f20 = length_b;
                     if (!(length_b < limit)) f20 = limit;
 
-                    copy3(game, frame.at(0x0Cu), frame.at(0x48u));
-                    func_08B4A5E8(game, frame.at(0x0Cu), scale);
-                    copy3(game, frame.at(0x60u), frame.at(0x18u));
-                    func_08B4AA34(game, frame.at(0x60u), frame.at(0x60u), frame.at(0x0Cu));
-                    copy3(game, frame.at(0x00u), frame.at(0x54u));
-                    func_08B4A5E8(game, frame.at(0x00u), f20);
-                    copy3(game, frame.at(0x6Cu), frame.at(0x24u));
-                    func_08B4AA34(game, frame.at(0x6Cu), frame.at(0x6Cu), frame.at(0x00u));
-                    func_088C896C(game, pointer_cast<Object_088C896C>(self), frame.at(0x60u));
-                    func_088C896C(game, pointer_cast<Object_088C896C>(self), frame.at(0x6Cu));
+                    copy3(game, address_of(local_C), address_of(local_48));
+                    func_08B4A5E8(game, &local_C, scale);
+                    copy3(game, address_of(local_60), address_of(local_18));
+                    func_08B4AA34(game, &local_60.x, &local_60.x, &local_C);
+                    copy3(game, address_of(local_0), address_of(local_54));
+                    func_08B4A5E8(game, &local_0, f20);
+                    copy3(game, address_of(local_6C), address_of(local_24));
+                    func_08B4AA34(game, &local_6C.x, &local_6C.x, &local_0);
+                    func_088C896C(game, pointer_cast<Object_088C896C>(self), &local_60);
+                    func_088C896C(game, pointer_cast<Object_088C896C>(self), &local_6C);
                     // A full table skips the second vertex and both go on with the next column.
-                    if (push_vertex(game, self, frame.at(0x60u))) push_vertex(game, self, frame.at(0x6Cu));
+                    if (push_vertex(game, self, address_of(local_60))) push_vertex(game, self, address_of(local_6C));
                 }
                 row += 1u;
                 if (static_cast<s32>(self->fAC4) >= static_cast<s32>(row)) continue;
@@ -147,9 +159,9 @@ GT_FUNCTION(0x088C8AE8u, func_088C8AE8, Void, (Game &game, Ptr<Object_088C8AE8> 
         }
         // The band's closing edges: one from the 0x3C corner and three from the 0x24 one, each skipped once the table is
         // full (the first two leave the whole band, the last two only the rest of the tail).
-        if (push_vertex(game, self, frame.at(0x3Cu)) && push_vertex(game, self, frame.at(0x24u)) &&
-            push_vertex(game, self, frame.at(0x24u))) {
-            push_vertex(game, self, frame.at(0x24u));
+        if (push_vertex(game, self, address_of(local_3C)) && push_vertex(game, self, address_of(local_24)) &&
+            push_vertex(game, self, address_of(local_24))) {
+            push_vertex(game, self, address_of(local_24));
         }
 
         band += 1u;

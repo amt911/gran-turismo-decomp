@@ -57,7 +57,17 @@ float unit_channel(s32 value) {
 // Branches the compared routes may not take (checked against the asm by hand): the null reports, the count == 0 exit
 // and the slot-0x78-zero payload branch.
 GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, Ptr<Object_08964B48_2> holder)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_30, 0x30u);
+    GT_LOCAL(u32, local_34, 0x34u);
+    GT_LOCAL(u32, local_38, 0x38u);
+    GT_LOCAL(u32, local_40, 0x40u);
+    GT_LOCAL(float, local_90, 0x90u);
+    GT_LOCAL(float, local_94, 0x94u);
+    GT_LOCAL(float, local_98, 0x98u);
     put(game, frame.at(0xB0u), holder);  // the delay slot of the mode test
     if (mode != 1u) {
         return 1u;
@@ -70,12 +80,12 @@ GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, Ptr<Ob
     if (static_cast<s32>(count) <= 0) {
         return prepared;
     }
-    const u32 kept = frame.at(0x3Cu);   // sp + 0x3C: the per-index object
+    GT_LOCAL(u32, kept, 0x3Cu);   // sp + 0x3C: the per-index object
     const u32 shaped = frame.at(0x70u); // sp + 0x70: the structure func_08A0B0CC fills
     // One channel: a counted pointer at sp+`slot` to child `index`, whose slot 0x3C is scaled and stored at `dest`
     // (the store sits in the release's delay slot).
     const auto channel = [&](u32 slot, u32 index_of_child, Ptr<float> dest) {
-        u32 child = word(game, frame.at(0x38u));
+        u32 child = local_38;
         if (child == 0u) report();
         (void)own_call_virtual(game, child, 0x84u, {frame.at(slot), child, index_of_child});
         child = word(game, frame.at(slot));
@@ -88,51 +98,51 @@ GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, Ptr<Ob
     for (;;) {
         object = holder->f0;
         if (object == 0u) report();
-        (void)own_call_virtual(game, object, 0x84u, {frame.at(0x38u), object, index});
-        u32 child = word(game, frame.at(0x38u));
+        (void)own_call_virtual(game, object, 0x84u, {address_of(local_38), object, index});
+        u32 child = local_38;
         if (child == 0u) report();
-        (void)own_call_virtual(game, child, 0x84u, {frame.at(0x34u), child, 0u});
-        child = word(game, frame.at(0x34u));
+        (void)own_call_virtual(game, child, 0x84u, {address_of(local_34), child, 0u});
+        child = local_34;
         if (child == 0u) report();
-        (void)own_call_virtual(game, child, 0x0Cu, {kept, child});
-        gt_core_holder_destroy(game, frame.at(0x34u));
-        child = word(game, frame.at(0x38u));
+        (void)own_call_virtual(game, child, 0x0Cu, {address_of(kept), child});
+        gt_core_holder_destroy(game, &local_34);
+        child = local_38;
         if (child == 0u) report();
-        (void)own_call_virtual(game, child, 0x84u, {frame.at(0x30u), child, 1u});
-        child = word(game, frame.at(0x30u));
+        (void)own_call_virtual(game, child, 0x84u, {address_of(local_30), child, 1u});
+        child = local_30;
         if (child == 0u) report();
         const u32 present = own_call_virtual(game, child, 0x78u, {child});
-        gt_core_holder_destroy(game, frame.at(0x30u));
+        gt_core_holder_destroy(game, &local_30);
         if (present == 0u) {
             put(game, frame.at(0xA0u), 0xFFFFFFFFu);
             put_float(game, frame.at(0x9Cu), 1.0f);
-            put_float(game, frame.at(0x98u), 1.0f);
-            put_float(game, frame.at(0x94u), 1.0f);
-            put_float(game, frame.at(0x90u), 1.0f);
-            channel(0x2Cu, 1u, frame.at(0x90u));
-            channel(0x28u, 2u, frame.at(0x94u));
-            channel(0x24u, 3u, frame.at(0x98u));
+            local_98 = 1.0f;
+            local_94 = 1.0f;
+            local_90 = 1.0f;
+            channel(0x2Cu, 1u, &local_90);
+            channel(0x28u, 2u, &local_94);
+            channel(0x24u, 3u, &local_98);
             channel(0x20u, 4u, frame.at(0x9Cu));
-            func_089FAFD4(game, index, kept, frame.at(0x90u));
+            func_089FAFD4(game, index, &kept, pointer_cast<Object_089FAFD4_2>(&local_90));
         } else {
-            put(game, frame.at(0x90u), 0u);
+            bits(local_90) = 0u;
             u32 step = 0u;    // s3
             u32 offset = 0u;  // s2, the element's byte offset in the block
-            put(game, frame.at(0x94u), 0u);
+            bits(local_94) = 0u;
             const Ptr<Object_08BE6028> block = static_cast<u32>(gt_libc_memalign(game, 0x10u, 0x80u));
-            put(game, frame.at(0x98u), block + 0x80u);
-            put(game, frame.at(0x90u), block);
-            put(game, frame.at(0x94u), block);
+            bits(local_98) = block + 0x80u;
+            bits(local_90) = block;
+            bits(local_94) = block;
             put(game, frame.at(0x60u), 0xFFFFFFFFu);
             put_float(game, frame.at(0x5Cu), 1.0f);
             put_float(game, frame.at(0x58u), 1.0f);
             put_float(game, frame.at(0x54u), 1.0f);
             put_float(game, frame.at(0x50u), 1.0f);  // the delay slot of func_08BE6028 reads this structure
             func_08BE6028(game, block, 4u, frame.at(0x50u));
-            put(game, frame.at(0x94u), word(game, frame.at(0x90u)) + 0x80u);
+            bits(local_94) = bits(local_90) + 0x80u;
             // The same channel read, one element of the block: child = sp+0x40's object.
             const auto element_channel = [&](u32 slot, u32 index_of_child, Ptr<float> dest) {
-                u32 grand = word(game, frame.at(0x40u));
+                u32 grand = local_40;
                 if (grand == 0u) report();
                 (void)own_call_virtual(game, grand, 0x84u, {frame.at(slot), grand, index_of_child});
                 grand = word(game, frame.at(slot));
@@ -142,49 +152,49 @@ GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, Ptr<Ob
                 gt_core_holder_destroy(game, frame.at(slot));
             };
             for (;;) {
-                u32 grand = word(game, frame.at(0x38u));
+                u32 grand = local_38;
                 if (grand == 0u) report();
                 ++step;
-                (void)own_call_virtual(game, grand, 0x84u, {frame.at(0x40u), grand, step});
-                u32 element = word(game, frame.at(0x40u));
+                (void)own_call_virtual(game, grand, 0x84u, {address_of(local_40), grand, step});
+                u32 element = local_40;
                 if (element == 0u) report();
-                (void)own_call_virtual(game, element, 0x84u, {frame.at(0x1Cu), element, 0u});
-                u32 leaf = word(game, frame.at(0x1Cu));
+                (void)own_call_virtual(game, element, 0x84u, {address_of(local_1C), element, 0u});
+                u32 leaf = local_1C;
                 if (leaf == 0u) report();
                 const u32 present_element = own_call_virtual(game, leaf, 0x78u, {leaf});
-                gt_core_holder_destroy(game, frame.at(0x1Cu));
-                const Ptr<Object_08A0B050> base = offset + word(game, frame.at(0x90u));
-                element = word(game, frame.at(0x40u));
+                gt_core_holder_destroy(game, &local_1C);
+                const Ptr<Object_08A0B050> base = offset + bits(local_90);
+                element = local_40;
                 if (present_element == 0u) {
                     if (element == 0u) report();
-                    (void)own_call_virtual(game, element, 0x84u, {frame.at(0x14u), element, 0u});
-                    leaf = word(game, frame.at(0x14u));
+                    (void)own_call_virtual(game, element, 0x84u, {address_of(local_14), element, 0u});
+                    leaf = local_14;
                     if (leaf == 0u) report();
-                    (void)own_call_virtual(game, leaf, 0x0Cu, {frame.at(0x18u), leaf});
-                    func_08A0B0CC(game, shaped, frame.at(0x18u));
+                    (void)own_call_virtual(game, leaf, 0x0Cu, {address_of(local_18), leaf});
+                    func_08A0B0CC(game, shaped, address_of(local_18));
                     if (base != shaped) {
                         func_089641C4(game, base, shaped);
                         base->f10 = word(game, frame.at(0x80u));
                     }
-                    release_cell(game, word(game, frame.at(0x18u)), frame.at(2u));
-                    gt_core_holder_destroy(game, frame.at(0x14u));
+                    release_cell(game, local_18, frame.at(2u));
+                    gt_core_holder_destroy(game, &local_14);
                 } else {
                     element_channel(0x10u, 0u, address_of(base->f0));
                     element_channel(0x0Cu, 1u, address_of(base->f4));
                     element_channel(0x08u, 2u, address_of(base->f8));
                     element_channel(0x04u, 3u, address_of(base->fC));
                 }
-                gt_core_holder_destroy(game, frame.at(0x40u));
+                gt_core_holder_destroy(game, &local_40);
                 if (step == 4u) break;
                 offset += 0x20u;  // the delay slot of the loop's bne
             }
-            func_089FB48C(game, index, kept, frame.at(0x90u));
-            func_08BE5888(game, word(game, frame.at(0x90u)), word(game, frame.at(0x94u)));
-            const u32 spare = word(game, frame.at(0x90u));
+            func_089FB48C(game, index, &kept, address_of(local_90));
+            func_08BE5888(game, bits(local_90), bits(local_94));
+            const u32 spare = bits(local_90);
             if (spare != 0u) (void)gt_libc_free(game, spare);
         }
-        release_cell(game, word(game, kept), frame.at(0u));
-        gt_core_holder_destroy(game, frame.at(0x38u));
+        release_cell(game, kept, frame.at(0u));
+        gt_core_holder_destroy(game, &local_38);
         ++index;
         if (index == count) break;
     }

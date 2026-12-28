@@ -63,7 +63,7 @@ static void construct_holder_031(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32
     const u32 option = a4 & 0xFFu;
     const u32 skip_last_step = a5 & 0xFFu;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         put(game, self, 0x08CC2420u);
         copy_shared_pair_031(game.rt, game.ctx, self + 4u, source_a);
         copy_shared_pair_031(game.rt, game.ctx, self + 0x14u, source_b);
@@ -84,7 +84,8 @@ static void construct_holder_031(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32
 // Resizes the list at self+0x8E0 to the length the link at self+0x20 asks for, then rebinds the +0x68 objects of the link and of
 // the holders at self+0x30, +0x40 and +0x50. Returns 1.
 GT_FUNCTION(0x0889B4A8u, func_0889B4A8, Void, (Game &game, Ptr<Object_0889A100> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08BAC5AC_2, local_0, 0u);
     Ptr<Object_0889A100_link> link = self->f20;
     if (link != 0u) {
         const Ptr<Object_0889A100_head> owner = link->f8;
@@ -94,11 +95,11 @@ GT_FUNCTION(0x0889B4A8u, func_0889B4A8, Void, (Game &game, Ptr<Object_0889A100> 
             const Ptr<Object_08BAC45C> begin = pointer_cast<Object_08BAC45C>(self->f8E0.f0);
             const u32 wanted = owner->f98;
             const u32 count = static_cast<u32>(signed_of(end - begin) >> 5);
-            put8(game, frame.at(0x1Cu), 0u);
+            local_0.f1C = 0u;
             if (wanted < count) {
                 func_08BAC46C(game, list, begin + wanted * 32u, end);
             } else {
-                func_08BAC714(game, list, end, wanted - count, frame.at(0u));
+                func_08BAC714(game, list, end, wanted - count, &local_0);
             }
         }
     }
@@ -139,7 +140,7 @@ GT_FUNCTION(0x0889D738u, func_0889D738, Word, (Game &game, u32 a0, u32 a1, u32 a
     const u32 second = a1;
     const u32 x = a2;
     const u32 y = a3;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (target == 0u) return first;
     put(game, frame.at(0u), first);
     put(game, frame.at(4u), second);
@@ -161,7 +162,7 @@ GT_FUNCTION(0x0889DA58u, func_0889DA58, Void, (Game &game, Ptr<Object_0889D8A0> 
     const u32 count = a1;
     constexpr Ptr<s8> guard = 0x08D75EF8u;
     constexpr Ptr<u32> holder = 0x08D75F00u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0889D8A0_object> object = static_cast<u32>(func_08B62344(game, 0x34u));
     func_08B28DCC(game, address_of(object->f0));
     object->f0.f28.f4 = count;
@@ -200,17 +201,18 @@ GT_FUNCTION(0x088A045Cu, func_088A045C, Word, (Game &game, Ptr<Object_0889FC80> 
     const u32 index = a1;
     const u32 out_vector = a2;
     const u32 out_triple = a3;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
+    GT_LOCAL(Object_08BAD978, local_30, 0x30u);
     const u32 offset = index * 32u + 0x4F0u;
     const Ptr<Object_088A045C_entry_b> entry_b = self->fC + offset;
     const Ptr<Object_088A09DC_1> table_a = self->f8;
-    put(game, frame.at(0x30u), out_vector);
+    local_30.f0 = out_vector;
     const Ptr<Object_088A045C_entry_a> entry_a = table_a + offset;
     put(game, frame.at(0x34u), out_triple);
     const Ptr<Object_088A045C_key_b> key_b = address_of(entry_b->f8);
     const Ptr<Object_088A045C_key_a> key_a = address_of(entry_a->f8);
     if (key_a->f1C != key_b->f1C) {
-        func_08BAD978(game, frame.at(0x30u), key_b);
+        func_08BAD978(game, &local_30, key_b);
         func_08BAD950(game, frame.at(0x34u), entry_b + 0x18u);
     } else {
         for (u32 i = 0u; i < 4u; ++i) put(game, frame.at(i * 4u), key_a->f0[i]);
@@ -219,7 +221,7 @@ GT_FUNCTION(0x088A045Cu, func_088A045C, Word, (Game &game, Ptr<Object_0889FC80> 
         func_08B4FBBC(game, frame.at(0x20u), frame.at(0u), frame.at(0x10u), blend);
         for (u32 i = 0u; i < 4u; ++i) {
             const u32 value = word(game, frame.at(0x20u + i * 4u));
-            put(game, word(game, frame.at(0x30u)) + i * 4u, value);
+            put(game, local_30.f0 + i * 4u, value);
         }
         const float weight_b = self->f14;
         const float weight_a = self->f10;
@@ -241,7 +243,7 @@ GT_FUNCTION(0x088A1BC8u, func_088A1BC8, Word, (Game &game, Ptr<Object_08891080_2
     const u32 index = a1;
     u32 list;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088AF0F8> observer = self->f50;
         if (observer != 0u) call_virtual(game, observer, 0x14u, {observer, index});
         const Ptr<s16> entry_address = address_of(self->f10[index]);

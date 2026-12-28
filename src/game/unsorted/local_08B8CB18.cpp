@@ -14,7 +14,7 @@ namespace {
 // Calls a member function of the invoker on the object picked by `index_slot`, then a second bound member on that result
 // with the converted `value_argument` (func_08B8C590), and returns what the second one returns.
 u32 tagged_int(Game &game, u32 invoker, u32 index_slot, u32 value_argument) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 tag = word(game, invoker + 0x18u);
     const u32 index = word(game, index_slot);
     const u32 base = word(game, invoker + 0x14u);

@@ -24,7 +24,7 @@ GT_FUNCTION(0x08B702B4u, func_08B702B4, DoubleWord, (Game &, u32 a0, u32 a1, u32
 
 // func_08B708C4: u64 remainder, dividend = a1:a0, divisor = a3:a2; v0 = low word, v1 = high word.
 GT_FUNCTION(0x08B708C4u, func_08B708C4, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u64 dividend = (static_cast<u64>(a1) << 32) | a0;
     const u64 divisor = (static_cast<u64>(a3) << 32) | a2;
     const u64 remainder = dividend % divisor;
@@ -34,13 +34,15 @@ GT_FUNCTION(0x08B708C4u, func_08B708C4, DoubleWord, (Game &game, u32 a0, u32 a1,
 // func_08B70F28(f12): func_08B71F2C(&x, &out) fills out[0..4] from the float x (kept on the stack); func_08B71E98(out[0], out[1], out[2], a3,
 // out[3] << 30, out[3] >> 2) follows. v0 / v1 = its 64-bit result (callers read v1).
 GT_FUNCTION(0x08B70F28u, func_08B70F28, DoubleWord, (Game &game, float f0)) {
-    Frame frame(game, 0x30u);
-    put(game, frame.at(0u), std::bit_cast<u32>(f0));
-    (void)func_08B71F2C(game, frame.at(0u), frame.at(4u));
-    const u32 t0 = word(game, frame.at(0x10u));
-    const u32 a0 = word(game, frame.at(4u));
-    const u32 a1 = word(game, frame.at(8u));
-    const u32 a2 = word(game, frame.at(0xCu));
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08B71F2C, local_0, 0u);
+    GT_LOCAL(Object_08B71F2C_1, local_4, 4u);
+    local_0.f0 = std::bit_cast<u32>(f0);
+    (void)func_08B71F2C(game, &local_0, &local_4);
+    const u32 t0 = local_4.fC;
+    const u32 a0 = local_4.f0;
+    const u32 a1 = local_4.f4;
+    const u32 a2 = local_4.f8;
     const u64 packed = func_08B71E98(game, a0, a1, a2, 0u, t0 << 30, t0 >> 2);
     return pair(static_cast<u32>(packed), static_cast<u32>(packed >> 32));
 }
@@ -48,39 +50,41 @@ GT_FUNCTION(0x08B70F28u, func_08B70F28, DoubleWord, (Game &game, float f0)) {
 // libgcc's soft-float double multiply. The two doubles (low and high words) are unpacked by func_08B72314 into {class, sign,
 // exponent, fraction} records; special classes are packed back at once, else the 64 x 64-bit product is normalised, rounded and packed.
 GT_FUNCTION(0x08B71394u, func_08B71394, DoubleWord, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
-    Frame frame(game, 0x70u);
-    const u32 a = frame.at(0x10u);
-    const u32 b = frame.at(0x28u);
-    const u32 result = frame.at(0x40u);
-    put(game, frame.at(0u), first_low);
-    put(game, frame.at(4u), first_high);
-    put(game, frame.at(8u), second_low);
-    put(game, frame.at(0xCu), second_high);
-    func_08B72314(game, frame.at(0u), a);
-    func_08B72314(game, frame.at(8u), b);
-    const u32 class_a = word(game, a);
-    const u32 class_b = word(game, b);
+    GT_FRAME(0x70u);
+    GT_LOCAL(Object_08B72314, local_0, 0u);
+    GT_LOCAL(Object_08B72314, local_8, 8u);
+    GT_LOCAL(Object_08B70F70, a, 0x10u);
+    GT_LOCAL(Object_08B70F70, b, 0x28u);
+    GT_LOCAL(Object_08B70F70, result, 0x40u);
+    local_0.f0 = first_low;
+    local_0.f4 = first_high;
+    local_8.f0 = second_low;
+    local_8.f4 = second_high;
+    func_08B72314(game, &local_0, pointer_cast<Object_08B72314_1>(&a));
+    func_08B72314(game, &local_8, pointer_cast<Object_08B72314_1>(&b));
+    const u32 class_a = a.f0;
+    const u32 class_b = b.f0;
     // The returned record takes the sign "the signs differ".
     const auto sign_of_product = [&](Ptr<Object_08B70F70> record) {
-        record->f4 = word(game, a + 4u) != word(game, b + 4u) ? 1u : 0u;
+        record->f4 = a.f4 != b.f4 ? 1u : 0u;
         return func_08B72030(game, record);
     };
-    if (class_a < 2u) return sign_of_product(a);
-    if (class_b < 2u) return sign_of_product(b);
+    if (class_a < 2u) return sign_of_product(&a);
+    if (class_b < 2u) return sign_of_product(&b);
     if (class_a == 4u) {
         if (class_b == 2u) return func_08B72030(game, 0x08C966B0u);
-        return sign_of_product(a);
+        return sign_of_product(&a);
     }
     if (class_b == 4u) {
         if (class_a == 2u) return func_08B72030(game, 0x08C966B0u);
-        return sign_of_product(b);
+        return sign_of_product(&b);
     }
-    if (class_a == 2u) return sign_of_product(a);
-    if (class_b == 2u) return sign_of_product(b);
-    const u32 a_low = word(game, a + 0x10u);
-    const u32 a_high = word(game, a + 0x14u);
-    const u32 b_low = word(game, b + 0x10u);
-    const u32 b_high = word(game, b + 0x14u);
+    if (class_a == 2u) return sign_of_product(&a);
+    if (class_b == 2u) return sign_of_product(&b);
+    const u32 a_low = a.f10;
+    const u32 a_high = a.f14;
+    const u32 b_low = b.f10;
+    const u32 b_high = b.f14;
     const u64 cross_one = static_cast<u64>(b_low) * a_high;
     const u64 cross_two = static_cast<u64>(a_low) * b_high;
     const u64 top = static_cast<u64>(b_high) * a_high;
@@ -111,9 +115,9 @@ GT_FUNCTION(0x08B71394u, func_08B71394, DoubleWord, (Game &game, u32 first_low, 
     u32 high_low = carry_count_low + partial;
     u32 high_high = carry_count_high + (top_high + (partial < top_low ? 1u : 0u));
     high_high = (high_low < carry_count_low ? 1u : 0u) + high_high;
-    u32 exponent = word(game, a + 8u) + word(game, b + 8u) + 4u;
-    put(game, result + 4u, (word(game, a + 4u) ^ word(game, b + 4u)) != 0u ? 1u : 0u);
-    put(game, result + 8u, exponent);
+    u32 exponent = a.f8 + b.f8 + 4u;
+    result.f4 = (a.f4 ^ b.f4) != 0u ? 1u : 0u;
+    result.f8 = exponent;
     if (0x1FFFFFFFu < high_high) {
         bool again;
         do {
@@ -130,10 +134,10 @@ GT_FUNCTION(0x08B71394u, func_08B71394, DoubleWord, (Game &game, u32 first_low, 
                 low_high = 0x80000000u | (low_high >> 1);
             }
         } while (again);
-        put(game, result + 8u, exponent);
+        result.f8 = exponent;
     }
     if (!(0x0FFFFFFFu < high_high)) {
-        exponent = word(game, result + 8u);
+        exponent = result.f8;
         bool again;
         do {
             const u32 from_high_low = high_low >> 31;
@@ -150,17 +154,17 @@ GT_FUNCTION(0x08B71394u, func_08B71394, DoubleWord, (Game &game, u32 first_low, 
             low_low = new_low_low;
             low_high = new_low_high;
         } while (again);
-        put(game, result + 8u, exponent);
+        result.f8 = exponent;
     }
     if ((high_low & 0xFFu) == 0x80u && (high_low & 0x100u) == 0u && (low_low | low_high) != 0u) {
         const u32 sum = high_low + 0x80u;
         high_high = (sum < high_low ? 1u : 0u) + high_high;
         high_low = sum & ~0xFFu;
     }
-    put(game, result + 0x10u, high_low);
-    put(game, result + 0x14u, high_high);
-    put(game, result, 3u);
-    return func_08B72030(game, result);
+    result.f10 = high_low;
+    result.f14 = high_high;
+    result.f0 = 3u;
+    return func_08B72030(game, &result);
 }
 
 // func_08B71720(a, b, c, d): the soft-float divide on two unpacked values: the four argument words go to frame +0..+0xC,
@@ -170,51 +174,53 @@ GT_FUNCTION(0x08B71394u, func_08B71394, DoubleWord, (Game &game, u32 first_low, 
 // record; y of class 2 turns x into class 4. Otherwise the signs are xored, the exponents subtracted and the 64-bit
 // mantissas divided by 0x3C shift-and-subtract steps, with the round-to-even fix on the low byte (0x80) at the end.
 GT_FUNCTION(0x08B71720u, func_08B71720, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x50u);
-    const u32 x = frame.at(0x10u);
-    const u32 y = frame.at(0x28u);
-    put(game, frame.at(0u), a0);
-    put(game, frame.at(4u), a1);
-    put(game, frame.at(8u), a2);
-    put(game, frame.at(0xCu), a3);
-    func_08B72314(game, frame.at(0u), x);
-    func_08B72314(game, frame.at(8u), y);
-    const u32 x_class = word(game, x);
+    GT_FRAME(0x50u);
+    GT_LOCAL(Object_08B72314, local_0, 0u);
+    GT_LOCAL(Object_08B72314, local_8, 8u);
+    GT_LOCAL(Object_08B70F70, x, 0x10u);
+    GT_LOCAL(Object_08B70F70, y, 0x28u);
+    local_0.f0 = a0;
+    local_0.f4 = a1;
+    local_8.f0 = a2;
+    local_8.f4 = a3;
+    func_08B72314(game, &local_0, pointer_cast<Object_08B72314_1>(&x));
+    func_08B72314(game, &local_8, pointer_cast<Object_08B72314_1>(&y));
+    const u32 x_class = x.f0;
     if (x_class < 2u) {
-        return func_08B72030(game, x);
+        return func_08B72030(game, &x);
     }
-    const u32 y_class = word(game, y);
+    const u32 y_class = y.f0;
     if (y_class < 2u) {
-        return func_08B72030(game, y);
+        return func_08B72030(game, &y);
     }
-    put(game, x + 4u, word(game, x + 4u) ^ word(game, y + 4u));
+    x.f4 = x.f4 ^ y.f4;
     if (x_class == 4u || x_class == 2u) {
-        if (y_class != x_class) return func_08B72030(game, x);
+        if (y_class != x_class) return func_08B72030(game, &x);
         else return func_08B72030(game, 0x08C966B0u);
     }
     if (y_class == 4u) {
-        put(game, x + 0x10u, 0u);
-        put(game, x + 0x14u, 0u);
-        put(game, x + 8u, 0u);
-        return func_08B72030(game, x);
+        x.f10 = 0u;
+        x.f14 = 0u;
+        x.f8 = 0u;
+        return func_08B72030(game, &x);
     }
     if (y_class == 2u) {
-        put(game, x, 4u);
-        return func_08B72030(game, x);
+        x.f0 = 4u;
+        return func_08B72030(game, &x);
     }
-    u32 exponent = word(game, x + 8u) - word(game, y + 8u);
-    u32 high = word(game, x + 0x14u);
-    u32 low = word(game, x + 0x10u);
-    const u32 divisor_high = word(game, y + 0x14u);
-    const u32 divisor_low = word(game, y + 0x10u);
-    put(game, x + 8u, exponent);
+    u32 exponent = x.f8 - y.f8;
+    u32 high = x.f14;
+    u32 low = x.f10;
+    const u32 divisor_high = y.f14;
+    const u32 divisor_low = y.f10;
+    x.f8 = exponent;
     bool below = high < divisor_high;
     bool shift_first = below;
     if (!below && high == divisor_high) shift_first = low < divisor_low;
     if (shift_first) {
         high = (low >> 31) | (high << 1);
         low <<= 1;
-        put(game, x + 8u, exponent - 1u);
+        x.f8 = exponent - 1u;
         below = high < divisor_high;
     }
     u32 bit_low = 0u;
@@ -247,68 +253,76 @@ GT_FUNCTION(0x08B71720u, func_08B71720, DoubleWord, (Game &game, u32 a0, u32 a1,
         quotient_high += sum < quotient_low ? 1u : 0u;
         quotient_low = sum & ~0xFFu;
     }
-    put(game, x + 0x10u, quotient_low);
-    put(game, x + 0x14u, quotient_high);
-    return func_08B72030(game, x);
+    x.f10 = quotient_low;
+    x.f14 = quotient_high;
+    return func_08B72030(game, &x);
 }
 
 GT_FUNCTION(0x08B71980u, func_08B71980, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x50u);
-    const u32 first = frame.at(0x10u);
-    const u32 second = frame.at(0x28u);
-    put(game, frame.at(0u), a0);
-    put(game, frame.at(4u), a1);
-    put(game, frame.at(8u), a2);
-    put(game, frame.at(0xCu), a3);
-    func_08B72314(game, frame.at(0u), first);
-    func_08B72314(game, frame.at(8u), second);
+    GT_FRAME(0x50u);
+    GT_LOCAL(Object_08B72314, local_0, 0u);
+    GT_LOCAL(Object_08B72314, local_8, 8u);
+    GT_LOCAL(Object_08B72314_1, first, 0x10u);
+    GT_LOCAL(Object_08B72314_1, second, 0x28u);
+    local_0.f0 = a0;
+    local_0.f4 = a1;
+    local_8.f0 = a2;
+    local_8.f4 = a3;
+    func_08B72314(game, &local_0, &first);
+    func_08B72314(game, &local_8, &second);
     u32 answer = 1u;
-    if (word(game, first) >= 2u && word(game, second) >= 2u) answer = func_08B72440(game, first, second);
+    if (first.f0 >= 2u && second.f0 >= 2u) answer = func_08B72440(game, pointer_cast<Object_08B72440>(&first), pointer_cast<Object_08B72440_1>(&second));
     return answer;
 }
 
 GT_FUNCTION(0x08B71A08u, func_08B71A08, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x50u);
-    const u32 first = frame.at(0x10u);
-    const u32 second = frame.at(0x28u);
-    put(game, frame.at(0u), a0);
-    put(game, frame.at(4u), a1);
-    put(game, frame.at(8u), a2);
-    put(game, frame.at(0xCu), a3);
-    func_08B72314(game, frame.at(0u), first);
-    func_08B72314(game, frame.at(8u), second);
+    GT_FRAME(0x50u);
+    GT_LOCAL(Object_08B72314, local_0, 0u);
+    GT_LOCAL(Object_08B72314, local_8, 8u);
+    GT_LOCAL(Object_08B72314_1, first, 0x10u);
+    GT_LOCAL(Object_08B72314_1, second, 0x28u);
+    local_0.f0 = a0;
+    local_0.f4 = a1;
+    local_8.f0 = a2;
+    local_8.f4 = a3;
+    func_08B72314(game, &local_0, &first);
+    func_08B72314(game, &local_8, &second);
     u32 answer = 1u;
-    if (word(game, first) >= 2u && word(game, second) >= 2u) answer = func_08B72440(game, first, second);
+    if (first.f0 >= 2u && second.f0 >= 2u) answer = func_08B72440(game, pointer_cast<Object_08B72440>(&first), pointer_cast<Object_08B72440_1>(&second));
     return answer;
 }
 
 GT_FUNCTION(0x08B71BD0u, func_08B71BD0, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x50u);
-    const u32 first = frame.at(0x10u);
-    const u32 second = frame.at(0x28u);
-    put(game, frame.at(0u), a0);
-    put(game, frame.at(4u), a1);
-    put(game, frame.at(8u), a2);
-    put(game, frame.at(0xCu), a3);
-    func_08B72314(game, frame.at(0u), first);
-    func_08B72314(game, frame.at(8u), second);
+    GT_FRAME(0x50u);
+    GT_LOCAL(Object_08B72314, local_0, 0u);
+    GT_LOCAL(Object_08B72314, local_8, 8u);
+    GT_LOCAL(Object_08B72314_1, first, 0x10u);
+    GT_LOCAL(Object_08B72314_1, second, 0x28u);
+    local_0.f0 = a0;
+    local_0.f4 = a1;
+    local_8.f0 = a2;
+    local_8.f4 = a3;
+    func_08B72314(game, &local_0, &first);
+    func_08B72314(game, &local_8, &second);
     u32 answer = 1u;
-    if (word(game, first) >= 2u && word(game, second) >= 2u) answer = func_08B72440(game, first, second);
+    if (first.f0 >= 2u && second.f0 >= 2u) answer = func_08B72440(game, pointer_cast<Object_08B72440>(&first), pointer_cast<Object_08B72440_1>(&second));
     return answer;
 }
 
-GT_FUNCTION(0x08B71C58u, func_08B71C58, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x50u);
-    const u32 first = frame.at(0x10u);
-    const u32 second = frame.at(0x28u);
-    put(game, frame.at(0u), a0);
-    put(game, frame.at(4u), a1);
-    put(game, frame.at(8u), a2);
-    put(game, frame.at(0xCu), a3);
-    func_08B72314(game, frame.at(0u), first);
-    func_08B72314(game, frame.at(8u), second);
+GT_FUNCTION(0x08B71C58u, func_08B71C58, Word, (Game &game, Ptr<u32> a0, u32 a1, u32 a2, u32 a3)) {
+    GT_FRAME(0x50u);
+    GT_LOCAL(Object_08B72314, local_0, 0u);
+    GT_LOCAL(Object_08B72314, local_8, 8u);
+    GT_LOCAL(Object_08B72314_1, first, 0x10u);
+    GT_LOCAL(Object_08B72314_1, second, 0x28u);
+    local_0.f0 = a0;
+    local_0.f4 = a1;
+    local_8.f0 = a2;
+    local_8.f4 = a3;
+    func_08B72314(game, &local_0, &first);
+    func_08B72314(game, &local_8, &second);
     u32 answer = 1u;
-    if (word(game, first) >= 2u && word(game, second) >= 2u) answer = func_08B72440(game, first, second);
+    if (first.f0 >= 2u && second.f0 >= 2u) answer = func_08B72440(game, pointer_cast<Object_08B72440>(&first), pointer_cast<Object_08B72440_1>(&second));
     return answer;
 }
 
@@ -316,15 +330,17 @@ GT_FUNCTION(0x08B71C58u, func_08B71C58, Word, (Game &game, Ptr<Object_08808608> 
 // a3 = out[7] << 2 | out[6] >> 30 | t0 and t0 = whether the low 30 bits of out[6] are non-zero. v0 / v1 / f0 = its own: the float comes
 // back in $f0 (func_08B72564 ends every path with `mtc1 $a2, $f0`), so callers (func_08B71EC8(func_08B77BF4(text)) in hot_batch_94) read f0, not v0.
 GT_FUNCTION(0x08B71EC8u, func_08B71EC8, Float, (Game &game, u32 a0_given, u32 a1_given)) {
-    Frame frame(game, 0x30u);
-    put(game, frame.at(0u), a0_given);
-    put(game, frame.at(4u), a1_given);
-    (void)func_08B72314(game, frame.at(0u), frame.at(8u));
-    const u32 low = word(game, frame.at(0x18u));
-    const u32 high = word(game, frame.at(0x1Cu));
-    const u32 a0 = word(game, frame.at(8u));
-    const u32 a1 = word(game, frame.at(0xCu));
-    const u32 a2 = word(game, frame.at(0x10u));
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08B72314, local_0, 0u);
+    GT_LOCAL(Object_08B72314_1, local_8, 8u);
+    local_0.f0 = a0_given;
+    local_0.f4 = a1_given;
+    (void)func_08B72314(game, &local_0, &local_8);
+    const u32 low = local_8.f10;
+    const u32 high = local_8.f14;
+    const u32 a0 = local_8.f0;
+    const u32 a1 = local_8.f4;
+    const u32 a2 = local_8.f8;
     const u32 sticky = (low & 0x3FFFFFFFu) != 0u ? 1u : 0u;
     const u32 a3 = sticky | ((high << 2) | (low >> 30));
     const float packed = func_08B72004(game, a0, a1, a2, a3);
@@ -396,7 +412,7 @@ GT_FUNCTION(0x08B726FCu, func_08B726FC, Word, (Game &game, Ptr<Object_08B63574_1
 // the 0 / 0x10 groups, a tail call for 0x20 / 0x40 / 0x30, and a 0x08B77B04 tick before the 0x60 /
 // 0x70 default (which tail-calls 0x08B726FC).
 GT_FUNCTION(0x08B72704u, func_08B72704, Word, (Game &game, u32 a0, Ptr<Object_08B63574_1> argument_value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 code = a0 & 0xFFu;
     if (code == 0xFFu) { return 0u;  }
     const u32 group = code & 0x70u;
@@ -452,7 +468,7 @@ GT_FUNCTION(0x08B72A24u, func_08B72A24, Word, (Game &game, Ptr<Object_08B72A24> 
 // 0x08B72A2C: 0x08B7721C(a0 - 1, &out) fills the word at sp + 8; the function returns 0 when that call returned 0
 // and the filled word otherwise (the asm's `movz v1, zero, v0`).
 GT_FUNCTION(0x08B72A2Cu, func_08B72A2C, Word, (Game &game, u32 a0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 found = func_08B7721C(game, a0 - 1u, frame.at(0x0u));
     const u32 out = word(game, frame.at(0x8u));
     return found == 0u ? 0u : out;
@@ -470,7 +486,8 @@ GT_FUNCTION(0x08B72A58u, func_08B72A58, Void, (Game &game)) {
 // Command parser: clears the 0x9C8-byte `out`, takes record (index - 1) of `self`, reads the varints after its text, runs the
 // L / R / P command loop and applies the result. Returns 0, or 3 / 5 on the early outs.
 GT_FUNCTION(0x08B7394Cu, func_08B7394C, Word, (Game &game, Ptr<Object_08B63574_1> self, Ptr<Object_08B73410_3> out)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     gt_libc_memset(game, pointer_cast<u8>(out), 0u, 0x9C8u);
     const u32 index = self->f4D0;
     self->f4E4 = 0u;
@@ -504,10 +521,10 @@ GT_FUNCTION(0x08B7394Cu, func_08B7394C, Word, (Game &game, Ptr<Object_08B63574_1
     Ptr<u8> fallback = 0u;
     u32 command = *cursor;
     if (command == 0x7Au) {  // 'z'
-        data = func_08B727A4(game, data, frame.at(0u));
+        data = func_08B727A4(game, data, address_of(local_0));
         out->f9C2 = 1u;
         ++cursor;
-        const u32 amount = word(game, frame.at(0u));
+        const u32 amount = local_0;
         command = *cursor;
         fallback = address_of(Ptr<u8>{data}[amount]);
     }
@@ -553,8 +570,8 @@ GT_FUNCTION(0x08B7394Cu, func_08B7394C, Word, (Game &game, Ptr<Object_08B63574_1
     Ptr<u8> position = record + 8u + size;
     u32 jump = 0u;
     if (out->f9C2 != 0u) {
-        position = func_08B727A4(game, position, frame.at(0u));
-        jump = position + word(game, frame.at(0u));
+        position = func_08B727A4(game, position, address_of(local_0));
+        jump = position + local_0;
     }
     const u32 selector = out->f9C1;
     if (selector != 0xFFu) {

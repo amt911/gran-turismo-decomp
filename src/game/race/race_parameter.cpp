@@ -126,7 +126,7 @@ GT_FUNCTION(0x088D5A70u, RaceParameter_set_racers_max, Void, (Game &game, u32 ha
 
 // racers_max, one more with a ghost, capped by unk_1A.
 GT_FUNCTION(0x088D5DA8u, RaceParameter_racers_max, Word, (Game &game, u32 handle)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const View<RaceParameter> race = data(game, handle);
     const u32 ghost = RaceParameter_with_ghost(game, handle) != 0u ? 1u : 0u;
     const u32 racers = race.racers_max() + ghost;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x088D5DA8u, RaceParameter_racers_max, Word, (Game &game, u32 handle
 
 // over_entry_max (one more with a ghost) when it reaches racers_max in an online race, else racers_max.
 GT_FUNCTION(0x088D5DF8u, RaceParameter_over_entry_max, Word, (Game &game, u32 handle)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 entry_max = data(game, handle).over_entry_max();
     const u32 over = entry_max + (RaceParameter_with_ghost(game, handle) != 0u ? 1u : 0u);
     const u32 racers = RaceParameter_racers_max(game, handle);

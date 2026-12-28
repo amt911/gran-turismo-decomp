@@ -22,7 +22,7 @@ u32 call_virtual_at(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 // the unlock of object + 0xEC.
 GT_FUNCTION(0x088E6548u, func_088E6548, Word, (Game &game, Ptr<Object_088DE24C_2> holder)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, holder->f0 + 0xECu);
         for (u32 index = 0u; index != 4u; ++index) {
             const Ptr<Object_088EB410> object = holder->f0;

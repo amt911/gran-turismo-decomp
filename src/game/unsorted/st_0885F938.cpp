@@ -40,7 +40,7 @@ using namespace st_0885F938;
 // +8 through virtual slot 4, destroys the items at +4 from the last to the first through virtual slot 0, frees the item
 // block (0x08B61FC0), and sets vtable 0x08CC2990 (returned in v0).
 GT_FUNCTION(0x088A2FA4u, func_088A2FA4, Word, (Game &game, Ptr<Object_088A2FA4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 8u}, {31u, 0xCu}, {17u, 4u}, {16u, 0u}});
     self->f0 = 0x08CC27E8u;
     const u32 bytes = self->fC;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x088A60E8u, func_088A60E8, Void, (Game &game, Ptr<Object_0881AFA0_1
     const Ptr<Object_0892C9F0> record = owner + static_cast<u32>(level) * 384u + 0x38u;
     u64 result = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         result = func_08932558(game, record);
     }

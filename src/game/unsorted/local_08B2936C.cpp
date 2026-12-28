@@ -19,7 +19,7 @@ u32 rotr(u32 value, unsigned amount) {
 // then row round; rotations 7, 9, 13, 18 as rotr 25, 23, 19, 14) run on it, then each output word is state + input, stored as four bytes
 // little-endian, the input word read again at that moment. v0 = sp + 0x40 of the original's frame (the loop's last address).
 GT_FUNCTION(0x08B2936Cu, func_08B2936C, Void, (Game &game, Ptr<u32> input, u32 output)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     u32 x[16];
     for (u32 i = 0; i < 16u; ++i) x[i] = input[i];
     for (s32 round = 10; round != 0; --round) {

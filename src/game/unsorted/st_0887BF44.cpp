@@ -71,13 +71,13 @@ GT_FUNCTION(0x0887E8F0u, func_0887E8F0, Void, (Game &game, Ptr<Object_0887E8F0> 
 GT_FUNCTION(0x0887EE40u, func_0887EE40, Void, (Game &game, Ptr<Object_08875418_1> self, u32 value, u32 a2, u32 a3)) {
     const u32 first_byte = a2 & 0xFFu;
     const u32 second_byte = a3 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_088841D0(game, self->f74.f0, value, first_byte, second_byte);
 }
 
 // True when the flag byte at +0x20 is set and 0x08883010 answers non-zero for the object held at +0x74.
 GT_FUNCTION(0x0887F37Cu, func_0887F37C, Word, (Game &game, Ptr<Object_08875418_1> self, Ptr<Object_0887F37C_1> a1, Ptr<u8> a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 flag = self->f20;
     u32 result = 0u;
     if (flag != 0u) {
@@ -88,7 +88,7 @@ GT_FUNCTION(0x0887F37Cu, func_0887F37C, Word, (Game &game, Ptr<Object_08875418_1
 
 // Destructor: hands the value at +0xC to the first virtual function of the owner at +0x10, clears both, leaves the base vtable.
 GT_FUNCTION(0x08880980u, func_08880980, Word, (Game &game, Ptr<Object_08880468> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     object->f0 = 0x08CC12A0u;
     const u32 owner = object->fC.f4;
     if (owner != 0u) {
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08880980u, func_08880980, Word, (Game &game, Ptr<Object_08880468> 
 
 // Index of the first of the 14 words of the table at 0x08C89898 for which 0x08B7B8C4(a0, word) answers 0, or -1.
 GT_FUNCTION(0x088818A0u, func_088818A0, Word, (Game &game, Ptr<u8> key)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     for (u32 offset = 0u; offset < 0x38u; offset += 4u) put(game, frame.at(offset), word(game, 0x08C89898u + offset));
     for (u32 index = 0u; index < 14u; ++index) {
         if (static_cast<u32>(func_08B7B8C4(game, key, word(game, frame.at(index * 4u)))) == 0u) {

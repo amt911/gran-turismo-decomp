@@ -26,11 +26,11 @@ constexpr u32 kToSymbol = 0x5Cu;  // symbol toSymbol(this) (into a 16-byte symbo
 GT_FUNCTION(0x08A53814u, STStructure_define, Void, (Game &game, u32, u32 self, u32 argc, Ptr<Object_08A53814_3> argv)) {
     if (argc != 2u && argc != 3u) return;
     const bool array = argc == 3u;
-    Frame frame(game, 0x40u);
-    const u32 type = frame.at(0x10u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, type, 0x10u);
     const u32 structure_holder = frame.at(array ? 0x4u : 0xCu);
     const u32 symbol = frame.at(array ? 0x0u : 0x8u);
-    func_08A52A18(game, type, argv + 4u);
+    func_08A52A18(game, address_of(type), argv + 4u);
     func_08A5334C(game, structure_holder, self);
     const Ptr<Object_0881B068> structure = word(game, structure_holder);
     if (structure == 0u) {
@@ -40,16 +40,16 @@ GT_FUNCTION(0x08A53814u, STStructure_define, Void, (Game &game, u32, u32 self, u
     if (name == 0u) gt_core_null_object_check(game);
     call_virtual(game, name, kToSymbol, {symbol, name});
     if (!array) {
-        func_08C1D7A4(game, structure, symbol, type);
+        func_08C1D7A4(game, structure, symbol, address_of(type));
     } else {
         const u32 count_object = argv->f8;
         if (count_object == 0u) gt_core_null_object_check(game);
         const u32 count = call_virtual(game, count_object, natives::kToInt, {count_object}).v0;
-        func_08A535A4(game, structure, symbol, type, count, 0u);
+        func_08A535A4(game, structure, symbol, &type, count, 0u);
     }
     func_08A69D68(game, symbol);
     gt_core_holder_destroy(game, structure_holder);
-    gt_core_holder_destroy(game, type);
+    gt_core_holder_destroy(game, &type);
 }
 
 } // namespace gt::game

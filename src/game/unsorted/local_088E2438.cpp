@@ -23,7 +23,7 @@ u32 make(Game &game, u32 size, u32 constructor) {
 }
 
 void construct(Game &game, u32 self, u32 owner) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const auto w = [&](u32 offset, u32 value) { put(game, self + offset, value); };
     const auto b = [&](u32 offset, u32 value) { put8(game, self + offset, value); };
 

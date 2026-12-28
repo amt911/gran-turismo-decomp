@@ -30,7 +30,7 @@ namespace {
 void shared_box(Game &game, u32 self, u32 value, u32 vtable) {
     u32 box;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self, value);
         box = static_cast<u32>(func_08B62344(game, 16u));
         put(game, box + 4u, 1u);
@@ -56,7 +56,7 @@ u32 ptmf_tail(Game &game, u32 self, u32 a2) {
     u32 v0;
     u32 v1;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 adjust = word(game, self + 0x18u);
         const u32 function = word(game, self + 0x14u);
         const u32 object = word(game, a2);
@@ -91,7 +91,7 @@ u32 ptmf_tail_arg_u32(Game &game, u32 self, u32 object, u32 extra) {
     u32 v0;
     u32 v1;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 adjust = word(game, self + 0x18u);
         const u32 receiver = object + static_cast<u32>((static_cast<s32>(adjust) >> 1));
         const u32 function = word(game, self + 0x14u);
@@ -123,7 +123,7 @@ u32 ptmf_tail_arg_u32(Game &game, u32 self, u32 object, u32 extra) {
 // with a0 = node set there; its delay slot only sets a0 = string - 4). The compared cases take both outcomes of the count test.
 void erase_str(Game &game, u32 owner, u32 node, u32 self_address, u32 string_offset) {
     if (node == 0u) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     do {
         (void)call_address(game, self_address, {owner, word(game, node + 0xCu)});
         const u32 string = word(game, node + string_offset);
@@ -147,7 +147,7 @@ void erase_str(Game &game, u32 owner, u32 node, u32 self_address, u32 string_off
 // counter is decremented the same way and, when it was 1, slot +0xC runs on s; the stores of both counters are the ll / sc loops read above, one thread.
 void release_dtor(Game &game, u32 self, u32 vtable) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 shared = word(game, self + 0x14u);
         put(game, self, vtable);
         if (shared != 0u) {
@@ -176,7 +176,7 @@ void release_dtor(Game &game, u32 self, u32 vtable) {
 // slot only computes the capacity in words) follow the original's order, and the three stores are end of storage, end, begin.
 u32 vector_reserve(Game &game, u32 self, u32 n, u32 message, u32 copy, u32 destroy) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (n > 0x3FFFFFFFu) {
         (void)(result = static_cast<u32>(func_08B5ADDC(game, message)));
         return result;
@@ -212,7 +212,7 @@ u32 vector_reserve(Game &game, u32 self, u32 n, u32 message, u32 copy, u32 destr
 // The growth body was read word by word: the block, the copy (a3 = sp), the destroy (a2 = sp + 1) and the free (skipped by a `beqz` on a null old block, whose delay
 // slot only computes the capacity in words) follow the original's order, and the three stores are end of storage, end, begin.
 void vector_reserve_void(Game &game, u32 self, u32 n, u32 message, u32 copy, u32 destroy) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (n > 0x3FFFFFFFu) {
         (void)func_08B5ADDC(game, message);
         return;
@@ -245,7 +245,7 @@ void vector_reserve_void(Game &game, u32 self, u32 n, u32 message, u32 copy, u32
 // (every compared case already has the capacity: the `beqz` lands on the epilogue with v0 = 0). The growth body was read word by word as in vector_reserve; a null old
 // block skips the free (the `beqz`, its delay slot only computes the new end's offset). n = 0 cannot reach the allocation: the capacity is never below it.
 void reserve_malloc_void(Game &game, u32 self, u32 n, u32 message, u32 copy, u32 destroy, unsigned shift) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (n > (0x3FFFFFFFu >> (shift - 2u))) {
         (void)func_08B5ADDC(game, message);
         return;
@@ -281,7 +281,7 @@ void reserve_malloc_void(Game &game, u32 self, u32 n, u32 message, u32 copy, u32
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an empty tree (the `beqz` on the root lands on the comparison of the
 // candidate with the header, equal: v0 = the header). Both directions of the walk, a candidate and the final comparison occur in the compared cases.
 u32 tree_find(Game &game, u32 tree, u32 key_slot) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 header = tree + 4u;
     u32 candidate = header;
     u32 node = word(game, tree + 8u);
@@ -538,7 +538,7 @@ GT_FUNCTION(0x08C2C928u, func_08C2C928, Word, (Game &game, u32 self, u32 object,
     return ptmf_tail_arg_u32(game, self, object, extra);
 }
 
-GT_FUNCTION(0x08C2FA50u, func_08C2FA50, Word, (Game &game, u32 tree, Ptr<Object_08808608> key_slot)) {
+GT_FUNCTION(0x08C2FA50u, func_08C2FA50, Word, (Game &game, u32 tree, Ptr<u32> key_slot)) {
     return tree_find(game, tree, key_slot);
 }
 

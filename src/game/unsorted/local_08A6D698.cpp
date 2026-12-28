@@ -27,7 +27,7 @@ void release(Game &game, u32 chars, u32 allocator) {
 
 GT_FUNCTION(0x08A6D698u, func_08A6D698, Void, (Game &game, Ptr<Object_08A6D698> self, u32 holder, u32, Ptr<Object_08A6D698_3> argument_value)) {
     constexpr u32 kRangeText = 0x08CB0740u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08B8D750> text = address_of(self->f14);
     Ptr<Object_08A6D698_object> object = argument_value->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -60,10 +60,10 @@ GT_FUNCTION(0x08A6D698u, func_08A6D698, Void, (Game &game, Ptr<Object_08A6D698> 
         func_08B8634C(game, pointer_cast<Object_08B8634C>(text), static_cast<u32>(position), needle_size < rest ? needle_size : rest, 0u);
         erased = true;
     }
-    const u32 local = frame.at(8u);
-    func_08A6D2D4(game, local, pointer_cast<Object_08808608>(text));
-    if (holder != local) gt_core_holder_reset(game, holder, word(game, local));
-    gt_core_holder_destroy(game, local);
+    GT_LOCAL(u32, local, 8u);
+    func_08A6D2D4(game, &local, pointer_cast<u32>(text));
+    if (holder != address_of(local)) gt_core_holder_reset(game, holder, local);
+    gt_core_holder_destroy(game, &local);
     if (erased) release(game, word(game, frame.at(4u)), frame.at(0u));
 }
 

@@ -14,7 +14,7 @@ enum class Load { Word, Half, Byte, UnsignedByte };
 
 // The getters: v1 = lookup(a0, name); a null answer gives `fallback`, else the field at `offset` of the answer, loaded as `kind`; v0 = v1.
 u32 lookup_getter(Game &game, u32 a0, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 lookup, u32 name, Load kind, u32 offset, u32 fallback) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = call_address(game, lookup, {a0, name, a2, a3, a4, a5, a6, a7}).v0;
     u32 value = fallback;
     if (found != 0u) {

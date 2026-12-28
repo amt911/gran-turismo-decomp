@@ -4800,8 +4800,8 @@ Found: 2026-12-27 · tools/types.py, tools/tests/test_typed_memory.py
 reads them. The plain form of `include/gt/memory.hpp` turns the pointer into a host address before the field is named, found no memory there and
 stopped the game at start-up (`08C3D298`). The checked form only adds numbers, so the gate, the random inputs and the unit tests saw nothing; the
 first run of `tools/both_forms.sh` over the whole game did.
-Fix: an address without memory lands in 4 GB of address space that is reserved and has no memory (`host/typed_memory.cpp`); `address_of` turns it back
-into the same number, and a read or a write there stops the program.
+Fix: an address without memory is still a pointer, to a place where nothing is mapped (`host/game_window.hpp`); `address_of` turns it back into the same
+number, and a read or a write there stops the program.
 
 Found: 2026-12-28 · include/gt/memory.hpp, host/tests/typed_memory_test.cpp
 
@@ -4830,6 +4830,50 @@ Three runs of the game stopped advancing at the same picture, in both forms, wit
 everything in it (`memory.pressure`: 50 % of the time). With the dumps deleted the same runs went on.
 Fix: the script writes to `build-plain/`, on the disk. When a run stops advancing, read the slice's `memory.pressure` before its stack.
 
+## Memory seen at two addresses is shared, and the comparisons fork
+
+The plain form maps the game's memory at the PSP's addresses, three times (cached, `0x4...`, `0x8...`), and that takes a shared mapping. The gate and
+the synthetic cases run each function in a copy of the process (`fork`, `host/diff_harness.cpp`) and count on the copy not touching the original: with
+a shared mapping every copy would write in the same memory. So the checked form, which is what the gate builds, keeps its own memory, and the plain
+one refuses `--decomp diff`.
+Rule: before giving memory another place, look for who copies the process, and who writes there with a write watch (`host/dirty_pages.cpp`).
+
+Found: 2026-12-28 · host/game_window.cpp, host/main.cpp
+
+## A named local has one address; `frame.at` asked for it at every use
+
+`frame.at(n)` read the emulated stack pointer again at each use, and `GT_LOCAL` keeps the address from its declaration. The compiler does not know that
+the calls in between give the stack pointer back as it was, so about 8 % of the functions with a named local compile to other instructions although
+they do the same. They cannot pass as "the same instructions": they go through random inputs, all of them.
+
+Found: 2026-12-28 · include/gt/locals.hpp, tools/same_code.py
+
+## A word where a float is wanted is converted without a word
+
+`float_at(game, frame.at(8u))` became `local_8`, and `local_8` was a `u32` because the function that fills it takes a `Ptr<u32>`. C++ turns the number
+into a float instead of keeping its bits. The game's own comparison would have needed that very path; random inputs saw it in half a second
+(`08C32210`), and it was in 53 places of 35 functions, nearly all of them coordinates. Fields that a later change made floats had 22 more, the other way round.
+Fix: `tools.native_locals` writes `float_of(...)` and `bits_of(...)` there, and the decompiled sources are compiled with
+`-Werror=implicit-int-float-conversion -Werror=float-conversion` (clang), which finds exactly those places and nothing else in the whole game.
+They say nothing of a constant that converts exactly (`p->width = std::bit_cast<u32>(16.0f)` stores 1.1e9) nor of `p->speed == 0u`, which -0.0 passes: 17 more
+places. The checked form of a field deletes those operators, so they do not compile either.
+Rule: a mistake that a tool can make in a thousand files needs a check that reads all of them, not one that runs some.
+
+Found: 2026-12-28 · tools/native_locals.py, CMakeLists.txt
+
+## Nine tenths of the compile time were headers, and the usual precompiled header saves little
+
+A source of ten lines took 5.5 s, 5.1 of them in headers: the declarations of the game's functions are inline functions, and the fields are templates. A
+precompiled header with all of them only took it to 3.3 s, because every source still instantiated and checked all the inline functions. With
+`-fpch-instantiate-templates` that is done once: 0.2 to 0.9 s, and the objects are the same byte for byte (52 of 52 compared). All the sources of the
+game check in 2 minutes with four processes; it was over an hour.
+`GT_PRECOMPILED_HEADERS` is on by default with clang. ccache needs `CCACHE_SLOPPINESS=pch_defines,time_macros` and `CCACHE_DEPEND=1`
+(without it, it preprocesses the whole header for each source: 8 s instead of 1.3); the build passes `-fno-pch-timestamp` so
+that a header that is only newer does not count as changed. A header that does change compiles the whole game again.
+`tools.same_code` does the same for each side: ten times faster. Watch out: with it, a source that forgets an include compiles; the random inputs compile without it.
+
+Found: 2026-12-28 · CMakeLists.txt
+
 ## A comparison that says "different" for the wrong reason has not been proved
 
 `tools/both_forms.sh --sabotage` gave the plain form another start time and said "different" twice, so it looked proved. The plain form was crashing in
@@ -4847,3 +4891,47 @@ The usual fault was a value read after a call and not before it (the load is in 
 `08B31600` (games over the network) passed its arguments one place off, and `08B3FB80`/`08B3FBF0` read with `lw` what the original reads with
 `lwl`/`lwr`, so from any address.
 Rule: in a correction, read which side of the call each load is on in the asm. The gate only sees it when the callee changes that very word.
+
+## `sprintf` found rubbish in the plain form: the arguments that go on the stack (2026-12-28)
+
+The first run of the plain form with the stack frames as C++ arrays stopped at once: a block of 2 GB asked for, from `sgx-psp-at3-nmax=202347264`
+in a configuration text that `08AC864C` writes with `sprintf` and nineteen values. Six go in registers, the rest at the start of the caller's frame. A variadic
+function keeps the registers in the last words of its own frame and reads on from there **through a pointer**, so looking for loads past the end of the
+frame (`tools.native_frames`) does not see it; what does is `sw t3, size-4(sp)`. 51 frames stay in the emulated stack for that (`GT_SHARED_FRAME`).
+Two more stay for another reason: `08B2E55C` and `08B2E6DC` ask which thread is running by looking for the address of a local variable in the game's table of
+stacks (`08B2E13C`, table at `0x08D68DC0`); with the local elsewhere the index came out negative and the first one overwrote the variables before the table.
+Variables that the original copies without having written them (`-DGT_FRAME_PATTERN=ON`, with a number of its own in each function's frame, showed whose they are):
+`08B05DC4`, `08B32B5C`, `08B20DB0`, `08B14864` and `08804220`, which fill lists with an element nobody has set up yet. No other word of the memory changes with them.
+In a normal plain build those words are garbage of the host, so compare the forms with the pattern builds (`GT_FORMS_CHECKED`, `GT_FORMS_PLAIN`).
+**The place of the native stacks matters**: `memset` (`08B36018`) and `memcpy` look at bit 26 of the address, and with it set (video memory, `0x04000000`)
+they leave the blocks of 64 bytes out. At `0x0C000000` local variables of 0x80 bytes or more were not cleared; coordinates changed in their last bits. They are
+at `0x00100000`. Neither the random inputs nor `tools.same_code` can see this kind of mistake, because both compare the checked form, where all frames are in the emulated
+stack. Only `tools/both_forms.sh` does.
+Nineteen more routes showed two differences that are not of the game: the last thread stacks to be given back are free memory, no longer in the kernel's list; and the
+tuning menu's texts ("0.5") are copied with more length than they have, so what follows the end is what was in the frame, an address of a variable among it, which is
+not at a multiple of four. `tools/compare_memory.py` knows both now.
+
+## A PSP thread that ends does not come back to its fiber (2026-12-28)
+
+A decompiled function that waits keeps its native stack (a fiber, `host/fiber.cpp`) until its thread returns to it. A thread that calls
+`sceKernelExitDeleteThread`, or that another one deletes, never does, and its fibers stayed taken for good: 112 after the start of the game, one more for each
+loader thread. Nothing showed it while each stack came from the system on demand; in the plain form they come from the 63 MB where the game's addresses
+reach, and the one after the last stopped the program. The kernel now tells the fibers when it deletes a thread (`gt::fiber::thread_ended`).
+
+The larger part were not threads: `08B25968` (gzip) leaves with `longjmp` at the end of each file, over its own frame into that of `08B181E0`, and so never
+returns either: 41 in the thread that loads files. When a call is made again from the same place (ra) at the same depth (sp) of the same thread, the
+one before it is over, and its fiber is taken back. A lower sp alone says nothing: a callback may run on another stack.
+
+## The audit of missing arguments read nothing for two days, and two calls to the sound had lost one (2026-12-28)
+
+`sceAudioSetChannelDataLen(channel, samples)` got the channel alone (`08B82E54`), `sceAudioChangeChannelVolume` the channel without its two volumes (`08B82EC4`), and
+`sceNetAdhocMatchingSelectTarget` the id alone (`08B2FE44`, whose three other parameters were lost with it). The original never writes those registers: the
+argument arrives in one and goes on in it. While every function ran on the registers of its caller that was right; since the direct calls pass
+C++ parameters (2026-12-27) what was there is whatever some earlier call left. The random inputs and the synthetic cases put the arguments in the registers
+themselves, so they cannot see it. The first two only run when the music has no output channel of its own.
+`tools.call_audit` should have said it and said "0 findings": it looked for `void func_…(` and `call(rt, ctx, …)`, and since that day the functions start with
+`GT_FUNCTION(` and call with `call_address(game, …)`. It now reads both forms, and `config/import_arguments.tsv` has the arguments of 321 of the 329 system
+functions (it had 144), so a call that passes less than its function reads is a finding by itself.
+Rule: a check that finds nothing must be seen finding something again after the code it reads changes its shape.
+
+Found: 2026-12-28 · tools/call_audit.py, src/game/unsorted/fn_08B80000.cpp

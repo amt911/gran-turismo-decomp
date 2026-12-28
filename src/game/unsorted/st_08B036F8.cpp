@@ -22,7 +22,7 @@ using namespace structured;
 // calls the table's callee: 0x08C49A28, 0x08C49B00, 0x08C49C28, and 0x08C49D08 as a tail call for the last.
 GT_FUNCTION(0x08B03A48u, func_08B03A48, Void, (Game &game, Ptr<Object_0887ACD0_1> pointer)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08AFD994_1> object = pointer->f0;
         const s32 first_bytes = signed_of(object->f0.f4 - object->f0.f0);
         const u32 first_count = static_cast<u32>(first_bytes >> 4) * 0xEEEEEEEFu;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B03A48u, func_08B03A48, Void, (Game &game, Ptr<Object_0887ACD0_1
 // weighs 1.4 (the other 1.0), and the four vectors are normalised by the weighted sum. a3 is a table of 24-byte
 // entries for 0x08B057F0.
 GT_FUNCTION(0x08B06978u, func_08B06978, Void, (Game &game, Ptr<Object_08B057F0_1> object, Ptr<Object_08AFD524> left, Ptr<Object_08AFD524> right, Ptr<Object_08AFEC54_1> table)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     put(game, frame.at(0x40u), table);
 
     const float left_angle = left->fD8->f60;

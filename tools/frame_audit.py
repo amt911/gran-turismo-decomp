@@ -29,7 +29,7 @@ PROLOGUE_WORDS = 12
 _BODY = re.compile(r"^(?:void func_([0-9A-F]{8})\((?:psprecomp::)?Runtime &rt, (?:psprecomp::)?AllegrexContext &ctx\)"
                    r"|GT_FUNCTION\(0x([0-9A-F]{8})u, \w+, \w+,\s*\([^()]*\)\)) \{", re.MULTILINE)
 _NEXT_BODY = re.compile(r"^(?:void func_[0-9A-F]{8}\(|GT_FUNCTION\()", re.MULTILINE)
-_FRAME = re.compile(r"\b(?:Guest)?(?:Var|Variable)?Frame (?:frame|fixed)\((?:ctx|game), (0x[0-9A-F]+)u\)")
+_FRAME = re.compile(r"\b(?:(?:Guest)?(?:Var|Variable)?Frame (?:frame|fixed)\((?:ctx|game), |GT_FRAME\()(0x[0-9A-F]+)u\)")
 _VARIABLE = re.compile(r"\b(?:GuestVar|Variable)Frame \w+\(")
 _SP_WRITE = re.compile(r"(?:gpr\[29\]|\bG\[29\])\s*(?:[-+]=|=(?!=))")
 # A frame after the first whose size is computed: `GuestFrame list(ctx, <expression>)`, or `.emplace(ctx, <expression>)` of an optional one.

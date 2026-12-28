@@ -723,55 +723,9 @@ void run_decompiled(Entry &entry, psprecomp::Runtime &rt, psprecomp::AllegrexCon
     if (ctx.pc == entry.info.address) ctx.pc = ctx.gpr[31];
 }
 
-void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-    Entry *found = find_entry(ctx.pc);
-    if (found == nullptr) {
-        rt.unsupported(ctx.pc, 0u, "decomp trampoline reached for an unregistered address");
-        return;
-    }
-    Entry &entry = *found;
-    static const bool notes = type_notes::enabled();
-    if (notes) type_notes::note(rt.memory(), entry.info.address, argument_registers(ctx));
-    if (g_mode == DecompMode::On) {
-        fiber::run(rt, ctx, entry.info.fn, entry.info.address);  // may block: see host/fiber.hpp
-        return;
-    }
-    if (g_in_case) {
-        if (g_phase != ImportPhase::Replaying || !entry.info.nested) {
-            entry.original(rt, ctx);
-            return;
-        }
-        if (std::find(g_nested_ran.begin(), g_nested_ran.end(), &entry) == g_nested_ran.end())
-            g_nested_ran.push_back(&entry);
-        // As run_decompiled: a function ending in tail_call leaves ctx.pc at its target, which the dispatcher
-        // that called this trampoline (run_to_sentinel or call_guest; chained calls check ctx.pc) runs next.
-        const std::uint32_t return_address = ctx.gpr[31];
-        ctx.pc = entry.info.address;
-        entry.info.fn(rt, ctx);
-        ctx.gpr[0] = 0u;
-        if (ctx.pc == entry.info.address) ctx.pc = return_address;
-        return;
-    }
-    if (g_synth_mode && !g_synthetic_call) {  // synthetic runs compare only the cases run_synthetic_cases makes
-        entry.original(rt, ctx);
-        return;
-    }
-    const std::uint64_t call = entry.calls++;
-    // GT_DECOMP_DENSE=0xADDR compares every call of that one function (up to the case budget), to
-    // reach branches the spread-out samples miss.
-    static const std::uint32_t dense = [] {
-        const char *text = std::getenv("GT_DECOMP_DENSE");
-        return text != nullptr ? static_cast<std::uint32_t>(std::strtoul(text, nullptr, 0)) : 0u;
-    }();
-    const bool sampled = g_synthetic_call || call < kFirstCases || call == entry.next_sample || entry.info.address == dense;
-    if (sampled && call >= kFirstCases) entry.next_sample = next_sample_after(call);
-    if (call + 1u == kFirstCases) entry.next_sample = next_sample_after(call);
-    if (sampled && entry.compared + entry.skipped < g_case_budget && g_free_sentinels.empty()) ++g_unsampled_no_sentinel;
-    if (!sampled || entry.compared + entry.skipped >= g_case_budget || g_free_sentinels.empty()) {  // not sampled / budget spent: run as recompiled
-        entry.original(rt, ctx);
-        return;
-    }
-
+// One case: the original and the decompiled function from the same state. A function of its own, never inlined: its contexts and lists take 7 KB of stack, and
+// the trampoline is on it once for each call that goes through a pointer. A hundred of them in a row, which the game does, was all a megabyte holds.
+[[gnu::noinline]] void compare_case(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, Entry &entry) {
     wait_for_ge_idle();  // a GE list still running would write RAM during the case
     g_sentinel = g_free_sentinels.back();
     g_free_sentinels.pop_back();
@@ -1087,6 +1041,57 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     keep_original_result();
     ctx = original_ctx;
     ctx.pc = entry_ctx.gpr[31];
+}
+
+void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    Entry *found = find_entry(ctx.pc);
+    if (found == nullptr) {
+        rt.unsupported(ctx.pc, 0u, "decomp trampoline reached for an unregistered address");
+        return;
+    }
+    Entry &entry = *found;
+    static const bool notes = type_notes::enabled();
+    if (notes) type_notes::note(rt.memory(), entry.info.address, argument_registers(ctx));
+    if (g_mode == DecompMode::On) {
+        fiber::run(rt, ctx, entry.info.fn, entry.info.address);  // may block: see host/fiber.hpp
+        return;
+    }
+    if (g_in_case) {
+        if (g_phase != ImportPhase::Replaying || !entry.info.nested) {
+            entry.original(rt, ctx);
+            return;
+        }
+        if (std::find(g_nested_ran.begin(), g_nested_ran.end(), &entry) == g_nested_ran.end())
+            g_nested_ran.push_back(&entry);
+        // As run_decompiled: a function ending in tail_call leaves ctx.pc at its target, which the dispatcher
+        // that called this trampoline (run_to_sentinel or call_guest; chained calls check ctx.pc) runs next.
+        const std::uint32_t return_address = ctx.gpr[31];
+        ctx.pc = entry.info.address;
+        entry.info.fn(rt, ctx);
+        ctx.gpr[0] = 0u;
+        if (ctx.pc == entry.info.address) ctx.pc = return_address;
+        return;
+    }
+    if (g_synth_mode && !g_synthetic_call) {  // synthetic runs compare only the cases run_synthetic_cases makes
+        entry.original(rt, ctx);
+        return;
+    }
+    const std::uint64_t call = entry.calls++;
+    // GT_DECOMP_DENSE=0xADDR compares every call of that one function (up to the case budget), to
+    // reach branches the spread-out samples miss.
+    static const std::uint32_t dense = [] {
+        const char *text = std::getenv("GT_DECOMP_DENSE");
+        return text != nullptr ? static_cast<std::uint32_t>(std::strtoul(text, nullptr, 0)) : 0u;
+    }();
+    const bool sampled = g_synthetic_call || call < kFirstCases || call == entry.next_sample || entry.info.address == dense;
+    if (sampled && call >= kFirstCases) entry.next_sample = next_sample_after(call);
+    if (call + 1u == kFirstCases) entry.next_sample = next_sample_after(call);
+    if (sampled && entry.compared + entry.skipped < g_case_budget && g_free_sentinels.empty()) ++g_unsampled_no_sentinel;
+    if (!sampled || entry.compared + entry.skipped >= g_case_budget || g_free_sentinels.empty()) {  // not sampled / budget spent: run as recompiled
+        entry.original(rt, ctx);
+        return;
+    }
+    compare_case(rt, ctx, entry);
 }
 
 // The dispatcher's entry into decompiled code. A call_guest on a stopped runtime unwinds the decompiled frames with
@@ -1761,7 +1766,7 @@ int decomp_report() {
     if (g_mode == DecompMode::Off) return 0;
     int status = 0;
     if (g_mode == DecompMode::On)
-        std::cerr << "[decomp] fibers: " << fiber::created() << " created, " << fiber::suspensions()
+        std::cerr << "[decomp] fibers: " << fiber::created() << " created, " << fiber::in_use() << " waiting now, " << fiber::suspensions()
                   << " suspensions (a decompiled call waited for its PSP thread), deepest stack "
                   << fiber::max_stack_used() / 1024u << " KiB\n";
     for (const auto &[address, entry] : g_entries) {

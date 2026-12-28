@@ -15,7 +15,7 @@ using namespace structured;
 // Resets the object's table at +0x4240, reinitializes its part at +0x4238 and +0x4210, then tail-calls 0x08875138(self + 8).
 GT_FUNCTION(0x0886A804u, func_0886A804, Void, (Game &game, Ptr<Object_0886A804> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         func_0886BFC0(game, address_of(self->f4238));
         self->f4240 = 0x08CBF6E8u;

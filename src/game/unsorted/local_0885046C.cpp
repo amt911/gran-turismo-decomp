@@ -49,8 +49,10 @@ u32 register_block_016(Game &game, u32 output, u32 handle, u32 list_address, u32
 // If the byte at +0x300 of the looked-up data is set, registers a copy of the six words there and gives its handle to *a0.
 // Returns the new count, or 0 when nothing is registered.
 GT_FUNCTION(0x0885046Cu, adhoc_init_04B808_getSettingInfoWing, Word, (Game &game, u32 output, Ptr<Object_0881BF5C_2> source)) {
-    Frame frame(game, 0x20u);
-    const Ptr<Object_088A5D0C> converted = resolve_016(game, frame.at(4u), source);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    const Ptr<Object_088A5D0C> converted = resolve_016(game, address_of(local_4), source);
     const Ptr<Object_0885046C_data> data = func_088A5D0C(game, converted);
     if (u8_at(game, data + 0x300u) == 0u) return 0u;
     const Ptr<Object_0885046C_block> block = func_08B2B5E0(game, 0x18u);
@@ -68,7 +70,7 @@ GT_FUNCTION(0x0885046Cu, adhoc_init_04B808_getSettingInfoWing, Word, (Game &game
     block->f8 = word_8;
     block->f10 = word_10;
     block->f14 = word_14;
-    return register_block_016(game, output, frame.at(0u), 0x08CE2CF0u, block);
+    return register_block_016(game, output, address_of(local_0), 0x08CE2CF0u, block);
 }
 
 // func_0896D850(this, x): inherits the low flag bits from its owner (func_08965CE0) when bit 12 of +0xE0
@@ -78,7 +80,7 @@ GT_FUNCTION(0x0885046Cu, adhoc_init_04B808_getSettingInfoWing, Word, (Game &game
 GT_FUNCTION(0x0896D850u, func_0896D850, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08809BB0_1> value)) {
     u32 visible;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         u32 flags = self->fE0;
         if ((flags & 0x1000u) != 0u) {
             const Ptr<Object_0896D850_owner> owner = func_08965CE0(game, self);
@@ -99,7 +101,7 @@ GT_FUNCTION(0x0896D850u, func_0896D850, Word, (Game &game, Ptr<Object_08808D54> 
                 }
                 func_089B87B8(game);
             }
-            const Ptr<Object_08965B24> attachment = self->fCC.f0[1u];
+            const Ptr<Object_08965B24> attachment = self->fD0;
             if (attachment != 0u) func_0896D72C(game, attachment, value, self);
         }
         if (visible == 0u && (self->fE0 & 0x80000u) == 0u) return 0u;

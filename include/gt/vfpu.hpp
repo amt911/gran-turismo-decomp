@@ -10,6 +10,7 @@
 // is m * 4 + 0x20; a scalar S<m><c><r> is m * 4 + c + r * 0x20.
 #pragma once
 
+#include "gt/game_memory.hpp"
 #include "psprecomp/allegrex_context.hpp"
 #include "psprecomp/runtime.hpp"
 
@@ -24,7 +25,7 @@ namespace gt::vfpu {
 inline void load_quad(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t vector,
                       std::uint32_t address) {
     float value[4];
-    for (unsigned i = 0u; i < 4u; ++i) value[i] = std::bit_cast<float>(rt.memory().load32(address + 4u * i));
+    for (unsigned i = 0u; i < 4u; ++i) value[i] = std::bit_cast<float>(gt::detail::by_address(rt).load32(address + 4u * i));
     ctx.write_vfpu_vector(value, vector, 4u);
 }
 
@@ -39,7 +40,7 @@ inline void store_quad(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, 
                        std::uint32_t address) {
     float value[4]{};
     ctx.read_vfpu_vector(value, vector, 4u);
-    for (unsigned i = 0u; i < 4u; ++i) rt.memory().store32(address + 4u * i, std::bit_cast<std::uint32_t>(value[i]));
+    for (unsigned i = 0u; i < 4u; ++i) gt::detail::by_address(rt).store32(address + 4u * i, std::bit_cast<std::uint32_t>(value[i]));
 }
 
 // svl.q <vector>, (address): words 3..(3 - k) to address, address - 4, ... (k = the address's word in its 16-byte line).
@@ -49,7 +50,7 @@ inline void store_quad_left(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
     float value[4]{};
     ctx.read_vfpu_vector(value, vector, 4u);
     for (std::uint32_t i = 0u; i <= word; ++i)
-        rt.memory().store32(address - 4u * i, std::bit_cast<std::uint32_t>(value[3u - i]));
+        gt::detail::by_address(rt).store32(address - 4u * i, std::bit_cast<std::uint32_t>(value[3u - i]));
 }
 
 // svr.q <vector>, (address): words 0..(3 - k) to address, address + 4, ...
@@ -59,17 +60,17 @@ inline void store_quad_right(psprecomp::Runtime &rt, psprecomp::AllegrexContext 
     float value[4]{};
     ctx.read_vfpu_vector(value, vector, 4u);
     for (std::uint32_t i = 0u; i < 4u - word; ++i)
-        rt.memory().store32(address + 4u * i, std::bit_cast<std::uint32_t>(value[i]));
+        gt::detail::by_address(rt).store32(address + 4u * i, std::bit_cast<std::uint32_t>(value[i]));
 }
 
 // lv.s <scalar>, (address) / sv.s <scalar>, (address).
 inline void load_scalar(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t scalar,
                         std::uint32_t address) {
-    ctx.set_vfpu_scalar_bits(scalar, rt.memory().load32(address));
+    ctx.set_vfpu_scalar_bits(scalar, gt::detail::by_address(rt).load32(address));
 }
 inline void store_scalar(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t scalar,
                          std::uint32_t address) {
-    rt.memory().store32(address, ctx.vfpu_scalar_bits(scalar));
+    gt::detail::by_address(rt).store32(address, ctx.vfpu_scalar_bits(scalar));
 }
 
 // mtv <bits>, <scalar>.

@@ -34,7 +34,7 @@ using namespace st_088BB178;
 // letter byte) and `record3` (+0xC word); `block` holds the gates at +0xE/+0xF, the two 0x089468C0 handles at +0x228/+0x234
 // and the bytes +8/+0xA/+0xB copied to out. Returns base->+0xA (v0) and base->+0xB (v1).
 GT_FUNCTION(0x088BB178u, func_088BB178, Void, (Game &game, Ptr<Object_088BB178> out, Ptr<Object_088B2B4C_2> base, Ptr<Object_088BB178_2> record2, Ptr<Object_088B5534_1> record3, Ptr<Object_088BA628> block, u32 offset)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_088BB178_pair> pair = base + offset;
     u32 first = pair->f0;
     u32 second = pair->f4;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x088BB178u, func_088BB178, Void, (Game &game, Ptr<Object_088BB178> 
 // Runs 0x088BAE08(self, a1, a3, t0) and 0x088BB3F8(self, list), then, when 0x08949A08(list->+0) is nonzero, scales the
 // float at self+8 by 0.95. `a1`, `a3`, `t0` are passed straight through to the first call.
 GT_FUNCTION(0x088BB44Cu, func_088BB44C, Void, (Game &game, Ptr<Object_088BB178> self, Ptr<u8> a1, Ptr<Object_088B5534_1> list, Ptr<Object_088BA628> a3, u32 a4)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_088BAE08(game, pointer_cast<Object_088BAE08>(self), a1, a3, a4);
     func_088BB3F8(game, self, list);
     if (func_08949A08(game, list->f0) != 0u) {
@@ -101,7 +101,7 @@ GT_FUNCTION(0x088BB44Cu, func_088BB44C, Void, (Game &game, Ptr<Object_088BB178> 
 // Looks up `object` with 0x088BBC40; when found, copies the entry's float at +0x14 (from 0x088BBC70(object, 1)) into
 // `out` if non-null, and returns f0 = the float at word(object+0x24)+0x1C with v0 = that word. Otherwise f0 = 0.
 GT_FUNCTION(0x088BBCF8u, func_088BBCF8, Float, (Game &game, Ptr<u32>, Ptr<Object_088BBC40> object, Ptr<float> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_088BBC40(game, object);
     if (found == 0u) {
         return 0.0f;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x088BBCF8u, func_088BBCF8, Float, (Game &game, Ptr<u32>, Ptr<Object
 // Looks up `key` with 0x088BBC40; when found, 0x088BBDB8(key) answers an object and f0 = its float at +0x14,
 // otherwise f0 = 0.
 GT_FUNCTION(0x088BBE0Cu, func_088BBE0C, Float, (Game &game, Ptr<u32>, Ptr<Object_088BBC40> key)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_088BBC40(game, key);
     if (found == 0u) {
         return 0.0f;

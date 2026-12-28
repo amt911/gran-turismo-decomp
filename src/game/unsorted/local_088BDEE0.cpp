@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088C.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
@@ -32,15 +33,15 @@ float psp_sub(float a, float b) {
 GT_FUNCTION(0x088BDEE0u, func_088BDEE0, Float, (Game &game, Ptr<Object_088BBA00_1> self, u32 index)) {
     constexpr u32 kLimitState = 0x08CE3090u;
     constexpr u32 kLowerLimit = 0x08CE30ACu;
-    Frame frame(game, 0x50u);
-    const u32 holder = frame.at(0u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(Object_088C50B8, holder, 0u);
     const Ptr<Object_088BC9A8> link = address_of(self->f4);
     const Ptr<Object_088BB57C> car = self->f24;
     const Ptr<Object_088BBED4> source = self->f1C;
     const u32 kind_byte = car->f10;
     const Ptr<Object_088BB664_1> point = self->f18;
-    func_088C50B8(game, holder, source, kind_byte);
-    const Ptr<Object_088BB664> record = func_088C50C4(game, holder, index);
+    func_088C50B8(game, &holder, source, kind_byte);
+    const Ptr<Object_088BB664> record = func_088C50C4(game, pointer_cast<Object_088C50C4>(&holder), index);
     const Ptr<Object_088984E4> first = self->f0;
     const Ptr<Object_088BB4B8_1> settings = self->f14;
     const u32 state = func_088B1A0C(game, first);

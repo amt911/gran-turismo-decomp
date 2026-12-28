@@ -17,14 +17,15 @@ namespace {
 template <typename Apply>
 u32 boxed_operator(Game &game, u32 self, u32 holder, u32 box_pointer, bool halfword, u32 slot, Apply apply,
                    void (*emit)(Game &, u32, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 box = word(game, box_pointer);
     const u32 field = halfword ? u16_at(game, self + 0x14u) : u8_at(game, self + 0x14u);
     if (box == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, box, slot, {box}).v0;
-    emit(game, frame.at(0u), apply(field, value));
-    if (holder != frame.at(0u)) gt_core_holder_reset(game, holder, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    emit(game, address_of(local_0), apply(field, value));
+    if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

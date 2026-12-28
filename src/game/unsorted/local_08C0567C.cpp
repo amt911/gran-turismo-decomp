@@ -42,7 +42,7 @@ u32 first_dispatch(Game &game, u32 invoker, u32 index) {
 } // namespace
 
 GT_FUNCTION(0x08C0567Cu, func_08C0567C, Word, (Game &game, Ptr<Object_08C0567C> invoker, Ptr<Object_08C0567C_1> a1, u32 value_argument)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = first_dispatch(game, invoker, a1->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
     const u32 value = func_08BE9068(game, value_argument);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08C0567Cu, func_08C0567C, Word, (Game &game, Ptr<Object_08C0567C> 
 }
 
 GT_FUNCTION(0x08C07970u, func_08C07970, Word, (Game &game, Ptr<Object_08C0567C> invoker, Ptr<Object_08C07970_1> a1, u32 value_argument)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = first_dispatch(game, invoker, a1->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
     const u32 value = func_08B8C590(game, value_argument);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08C07970u, func_08C07970, Word, (Game &game, Ptr<Object_08C0567C> 
 }
 
 GT_FUNCTION(0x08C08958u, func_08C08958, Word, (Game &game, Ptr<Object_08C0567C> invoker, Ptr<Object_08C08958_1> a1, u32 value_argument)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = first_dispatch(game, invoker, a1->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
     const float value = func_08B8C5D4(game, value_argument);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08C08958u, func_08C08958, Word, (Game &game, Ptr<Object_08C0567C> 
 }
 
 GT_FUNCTION(0x08C0BECCu, func_08C0BECC, Word, (Game &game, Ptr<Object_08C0567C> invoker, Ptr<Object_08C0BECC_1> a1, u32 value_argument)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = first_dispatch(game, invoker, a1->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
     const float value = func_08B8C5D4(game, value_argument);

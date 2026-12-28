@@ -27,7 +27,7 @@ using namespace structured;
 // For channel a1 (1..6) of the table object a0: when 0x089445D8 answers > 0, adds rate * a2 to the channel's signed level and
 // stores the old limit if it is below that sum, else the larger of the sum and the channel's other limit.
 GT_FUNCTION(0x0894499Cu, func_0894499C, Void, (Game &game, Ptr<Car> table, s32 channel, u32 weight)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<CarState> levels = table->state;
     if (channel <= 0 || channel >= 7) return;
     if (signed_of(func_089445D8(game, table, static_cast<u32>(channel))) <= 0) return;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08944100u, func_08944100, Void, (Game &game, Ptr<CarRecord> a0, Pt
     const u32 kind = a3;
     u32 found;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         found = func_08944A70(game);
         func_089466A0(game, found, kind, (kind + 1u) != 0u ? 1u : 0u);
         func_08957478(game, second, 0x7Fu, kind);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08944100u, func_08944100, Void, (Game &game, Ptr<CarRecord> a0, Pt
 // For the four records of object a0: takes the length of the pair at +0x2C / +0x30, stores a 0..1 intensity at +0x70 and,
 // when it is not zero, the result of 0x08B4A430(-first, second) at +0x28 (else 0).
 GT_FUNCTION(0x08946C70u, func_08946C70, Void, (Game &game, Ptr<Car> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float slope = float_of(0x3ECCCCCDu);  // 0.4
     const float high = float_of(0x4031C71Du);   // 2.7778
     for (u32 index = 0u; index != 4u; ++index) {
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08946C70u, func_08946C70, Void, (Game &game, Ptr<Car> object)) {
 // Adds the magnitudes of the float at +0x34 of records 0 and 1 of a0, stores a level derived from their mean at a1 and
 // returns a quarter of the float at +0x5F4 of the car (word at a0 + 8).
 GT_FUNCTION(0x08947918u, func_08947918, Float, (Game &game, Ptr<Car> object, Ptr<float> out)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<CarState> car = object->state;
     float total = 0.0f;
     for (u32 index = 0u; index != 2u; ++index) {
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08947B50u, func_08947B50, Void, (Game &game, Ptr<Car> a0, float f0
 GT_FUNCTION(0x08949F44u, func_08949F44, Void, (Game &game, Ptr<Car> object)) {
     u32 wanted;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<CarState> car = object->state;
         wanted = func_0895E3F4(game, object);
         if (wanted == 0xFFFFFFFFu) return;
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08949F44u, func_08949F44, Void, (Game &game, Ptr<Car> object)) {
 // Builds the array of a1 elements (0x2100 bytes each, count stored before the first) for the container a0: constructs each
 // element, stores the array at +4 and the count at +8, then clears words +4 and +8 of every element.
 GT_FUNCTION(0x0894CD28u, func_0894CD28, Void, (Game &game, Ptr<World> container, u32 count)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0894CD28_block> block = static_cast<u32>(func_08B6461C(game, count * 0x2100u + 8u));
     const Ptr<Object_08BDFFB0> elements = address_of(block->f8);
     block->f4 = count;
@@ -190,7 +190,7 @@ GT_FUNCTION(0x0894D9D0u, func_0894D9D0, Word, (Game &game, Ptr<World> a0, u32 a1
     const u32 source = a2;
     const Ptr<Object_08940218_1> extra = a3;
     const Ptr<Object_088A6068_1> extra_option = a4;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(index) >= signed_of(list->f8)) {
         return 0u;
     }

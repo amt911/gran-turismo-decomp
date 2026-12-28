@@ -51,7 +51,7 @@ GT_FUNCTION(0x089675C8u, func_089675C8, Word, (Game &game, u32 mode, u32 key)) {
     constexpr u32 kFirstSlot = 0x230u;        // where the payload is staged on this frame, stepping down by 8
     constexpr u32 kRegistry = 0x08CF3A54u;
     {
-        Frame frame(game, 0x250u);
+        GT_FRAME(0x250u);
         if (mode == 1u) {
             if (key != kKey) {
                 return kKey;

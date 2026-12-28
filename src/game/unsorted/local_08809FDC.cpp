@@ -14,7 +14,7 @@ namespace {
 // `tail` finishes with this as its only argument.
 u32 release_held_then_base(Game &game, u32 self, u32 first_vtable, u32 offset, u32 second_vtable, u32 tail) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self, first_vtable);
         put(game, self + 0x38u, second_vtable);
         const u32 held = word(game, self + offset + 4u);

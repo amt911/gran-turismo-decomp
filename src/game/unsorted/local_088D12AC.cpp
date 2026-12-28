@@ -82,13 +82,13 @@ void scan_records(Game &game, u32 self, u32 owner, u32 key, u32 target) {
 
 // 0x088D12AC (a0 = self, a1 = owner, a2 = key, a3 = target): see scan_records.
 GT_FUNCTION(0x088D12ACu, func_088D12AC, Void, (Game &game, Ptr<Object_0888C228_1> self, Ptr<Object_08865F04_2> owner, u32 key, Ptr<Object_08898918_1> target)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     scan_records(game, self, owner, key, target);
 }
 
 // Registers the five factories when mode is 1 and selector is 0xFFFF; returns the last table or the failed check value.
 GT_FUNCTION(0x088FBE8Cu, func_088FBE8C, Word, (Game &game, u32 mode, u32 selector)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     static constexpr Registration kChain[5] = {
         {0x08B9BFC0u, 0x08B9BF48u, 0x08CA0D30u},
         {0x08B9BED0u, 0x08B9BFC0u, 0x08CA0D3Cu},
@@ -100,7 +100,7 @@ GT_FUNCTION(0x088FBE8Cu, func_088FBE8C, Word, (Game &game, u32 mode, u32 selecto
 
 // Registers the five factories when mode is 1 and selector is 0xFFFF; returns the last table or the failed check value.
 GT_FUNCTION(0x089004E4u, func_089004E4, Word, (Game &game, u32 mode, u32 selector)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     static constexpr Registration kChain[5] = {
         {0x08B9BFC0u, 0x08B9BF48u, 0x08CA1264u},
         {0x08B9BED0u, 0x08B9BFC0u, 0x08CA1270u},
@@ -112,7 +112,7 @@ GT_FUNCTION(0x089004E4u, func_089004E4, Word, (Game &game, u32 mode, u32 selecto
 
 // Registers the five factories when mode is 1 and selector is 0xFFFF; returns the last table or the failed check value.
 GT_FUNCTION(0x08906670u, func_08906670, Word, (Game &game, u32 mode, u32 selector)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     static constexpr Registration kChain[5] = {
         {0x08B9BFC0u, 0x08B9BF48u, 0x08CA166Cu},
         {0x08B9BED0u, 0x08B9BFC0u, 0x08CA1678u},

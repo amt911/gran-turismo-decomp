@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08891F04 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/functions/0889.hpp"
@@ -18,8 +19,8 @@ using namespace structured;
 GT_FUNCTION(0x088921E0u, func_088921E0, Word, (Game &game, u32 a0, Ptr<Object_088921E0_1> a1, u32 a2, u32 context, u32 a4, Ptr<Object_08865F04_2> owner, u32 a6)) {
     const u32 entry_offset = a2 * 32u;
     const u32 mode = a6 & 0xFFu;
-    Frame frame(game, 0x90u);
-    const u32 parameter = frame.at(0x0u);
+    GT_FRAME(0x90u);
+    GT_LOCAL(Object_0881AFA0_1, parameter, 0u);
     const u32 item = frame.at(0x8u);
     // Spill slots: the calls may change them, so they are read back from the frame.
     const u32 items_slot = frame.at(0x40u);
@@ -33,14 +34,14 @@ GT_FUNCTION(0x088921E0u, func_088921E0, Word, (Game &game, u32 a0, Ptr<Object_08
     const Ptr<Object_088921E0_entry> entry = __builtin_bswap32(data) + entry_offset;
     put(game, table_slot, a4);
 
-    func_088A79AC(game, parameter, 0u);
+    func_088A79AC(game, &parameter, 0u);
     const Ptr<Object_088A3654> found = func_088DCD28(game, word(game, table_slot), context);
-    func_088A6DE4(game, parameter, __builtin_bswap32(entry->f4));
+    func_088A6DE4(game, &parameter, __builtin_bswap32(entry->f4));
     if (mode != 0u) {
-        CarParameter_deep_copy(game, address_of(found->f8), parameter);
-        func_088A1A3C(game, word(game, word(game, object_slot) + 0x90u), context, parameter, 0u);
+        CarParameter_deep_copy(game, address_of(found->f8), &parameter);
+        func_088A1A3C(game, word(game, word(game, object_slot) + 0x90u), context, &parameter, 0u);
     } else {
-        func_088A4068(game, found, parameter);
+        func_088A4068(game, found, pointer_cast<Object_088A4068_1>(&parameter));
     }
 
     const Ptr<Object_088921E0_items> items = __builtin_bswap32(entry->f14);
@@ -51,7 +52,7 @@ GT_FUNCTION(0x088921E0u, func_088921E0, Word, (Game &game, u32 a0, Ptr<Object_08
         const Ptr<Object_088981E0> part = func_088984C4(game, owner, context, static_cast<u32>(index));
         func_08897B8C(game, item);
         const u32 value = source->f0;
-        CarParameter_car_code(game, parameter);
+        CarParameter_car_code(game, address_of(parameter));
         func_08897F60(game, item, __builtin_bswap32(value));
         if (mode != 0u) {
             func_08897470(game, address_of(part->f20), item);
@@ -84,7 +85,7 @@ GT_FUNCTION(0x088921E0u, func_088921E0, Word, (Game &game, u32 a0, Ptr<Object_08
         call_virtual(game, part, 0x70u, {part, context, value});
         ++record;
     }
-    return func_088A7548(game, parameter);
+    return func_088A7548(game, &parameter);
 }
 
 } // namespace gt::game

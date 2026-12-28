@@ -96,11 +96,11 @@ GT_FUNCTION(0x0895FF70u, func_0895FF70, Word, (Game &game, Ptr<Object_0895FF70> 
 // is non-zero allocates a buffer through 0x089624EC and 0x08BE476C into out[0]/out[1]; when its name (word +4) is
 // non-zero builds a text and its control block (0x08CC2FA8) and stores the result of 0x08BE449C into out[8]/out[0xC].
 GT_FUNCTION(0x08962AC0u, func_08962AC0, Void, (Game &game, Ptr<Object_08962AC0> out, u32 owner, Ptr<Object_08962AC0_2> request)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}, {31u, 0x38u}});
-    const u32 slot0 = frame.at(0x0u);
-    const u32 slot4 = frame.at(0x4u);
+    GT_LOCAL(u32, slot0, 0u);
+    GT_LOCAL(u32, slot4, 4u);
     const u32 slot8 = frame.at(0x8u);
     const u32 slot12 = frame.at(0xCu);
     const u32 slot16 = frame.at(0x10u);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08962AC0u, func_08962AC0, Void, (Game &game, Ptr<Object_08962AC0> 
             const u32 holder = second->f4;
             const Ptr<Object_089625E0> base = second->f0;
             retain_block(game, holder);
-            put(game, slot0, text);
+            slot0 = text;
             retain_block(game, holder);
             retain_block(game, holder);
             const Ptr<Object_08BAED0C> answer_4 = static_cast<u32>(func_08B62344(game, 0x18u));
@@ -145,19 +145,19 @@ GT_FUNCTION(0x08962AC0u, func_08962AC0, Void, (Game &game, Ptr<Object_08962AC0> 
             block->f10 = base;
             block->f14 = holder;
             retain_block(game, holder);
-            put(game, slot4, block);
+            slot4 = block;
             release_block(game, holder);
-            if (word(game, slot4) == 0u) func_0896264C(game, base, text);
+            if (slot4 == 0u) func_0896264C(game, base, text);
             release_block(game, holder);
-            func_08B8E380(game, slot4, text, text);
+            func_08B8E380(game, address_of(slot4), text, text);
             release_block(game, holder);
         } else {
-            put(game, slot0, 0u);
-            put(game, slot4, 0u);
+            slot0 = 0u;
+            slot4 = 0u;
         }
         const Ptr<Object_089625E0> base = second->f0;
-        func_08BE449C(game, slot8, slot0, name, base == 0u ? 0u : base + 8u);
-        release_block(game, word(game, slot4));
+        func_08BE449C(game, slot8, address_of(slot0), name, base == 0u ? 0u : base + 8u);
+        release_block(game, slot4);
         const u32 created = word(game, slot8);
         const u32 created_holder = word(game, slot12);
         out->f8 = created;

@@ -31,7 +31,7 @@ GT_FUNCTION(0x08AD3C5Cu, func_08AD3C5C, Word, (Game &game, Ptr<u8> x)) {
     }
     u32 value;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         value = func_08AD3A14(game, context, x);
     }
     return func_08AD39E4(game, context, value);
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08AD3C5Cu, func_08AD3C5C, Word, (Game &game, Ptr<u8> x)) {
 // The first time the counter at 0x08D404D0 reaches 1: formats the number from 0x08AD354C(1) into a frame buffer, converts it to a
 // 0x3C-byte block copied to the frame base, and stores the block's word at +0x20 into 0x08D404CC before calling 0x08AD3D7C.
 GT_FUNCTION(0x08AD3E70u, func_08AD3E70, Void, (Game &game)) {
-    Frame frame(game, 0x490u);
+    GT_FRAME(0x490u);
     const u32 count = word(game, 0x08D404D0u) + 1u;
     put(game, 0x08D404D0u, count);
     if (count != 1u) {
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08AD5940u, func_08AD5940, Void, (Game &game, Ptr<Object_08AD5834> 
         return;
     }
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f10C = 0u;
         func_08B1FA64(game, 0x08D40598u, address_of(self->f48));
     }
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08AD5EA4u, func_08AD5EA4, Word, (Game &game)) {
 // then tail calls 0x08AD690C with the object + 8.
 GT_FUNCTION(0x08AD6950u, func_08AD6950, Void, (Game &game, Ptr<Object_08AD6950> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         for (const u32 offset : {0x94u, 0x84u, 0x74u, 0x64u, 0x54u, 0x44u, 0x34u}) {
             const u32 child = word(game, object + offset);
             if (child != 0u) func_08B64654(game, child);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08AD6950u, func_08AD6950, Void, (Game &game, Ptr<Object_08AD6950> 
 // Same as 0x08AD6950: releases the seven child pointers of the object through 0x08B64654 and tail calls 0x08AD690C with object + 8.
 GT_FUNCTION(0x08AD6A08u, func_08AD6A08, Word, (Game &game, Ptr<Object_08AD6A08> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         for (const u32 offset : {0x94u, 0x84u, 0x74u, 0x64u, 0x54u, 0x44u, 0x34u}) {
             const u32 child = word(game, object + offset);
             if (child != 0u) func_08B64654(game, child);

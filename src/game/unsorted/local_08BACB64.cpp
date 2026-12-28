@@ -52,7 +52,7 @@ void release_string(Game &game, u32 data, u32 scratch) {
 // string block at 0x50, 0x4C, 0x44, 0x3C and 0x2C are released, the vtable moves from 0x08CC6868 to 0x08CC6888 halfway and to
 // 0x08CC3000 at the end, and the last holder at 0x24 only releases its +8 count through the +0xC virtual. v0 = 0x08CC3000.
 u32 destroy_chain_08BE(Game &game, u32 self) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, self, 0x08CC6868u);
     release_holder(game, word(game, self + 0x84u));
     release_holder(game, word(game, self + 0x7Cu));
@@ -72,7 +72,7 @@ u32 destroy_chain_08BE(Game &game, u32 self) {
 // 0x08BD9C44 / 0x08BDA004 (a0 = the object): the same chain shape with 0x168, 0x160, 0x154, 0x14C, 0x144, the string block at
 // 0x54, 0x50, 0x48 and 0x3C (the vtable 0x08CC5588 is installed first), then a call of 0x08BD6D84(this) and — for 0x08BDA004 only — 0x08B64654(this), whose result is v0.
 void destroy_chain_08BD_void(Game &game, u32 self, bool trailing) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, self, 0x08CC5588u);  // the class's vtable, before the members go
     release_holder(game, word(game, self + 0x168u));
     release_holder(game, word(game, self + 0x160u));
@@ -98,7 +98,7 @@ void destroy_chain_08BD_void(Game &game, u32 self, bool trailing) {
 GT_FUNCTION(0x08BACB64u, func_08BACB64, Void, (Game &game, Ptr<Object_08BACAE8> a0)) {
     const Ptr<Object_088737EC> sub = a0->fC;
     if (sub == 0u) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AF8590> owner = sub->f60.f8[0u];
     if (owner != 0u) {
         const Ptr<Object_0889A5BC_nested> holder = sub->f20;

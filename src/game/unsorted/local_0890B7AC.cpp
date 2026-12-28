@@ -15,7 +15,7 @@ using namespace structured;
 
 // Destructor: releases the shared block at +0x100, then destroys the owned members at +0x28, +0x20, +0x18, +0x10, +0x8 and +0.
 GT_FUNCTION(0x0890B7ACu, func_0890B7AC, Void, (Game &game, Ptr<Object_0890B3D0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0890B3D0(game, self);
     release_block(game, self->f100);
     // Each element is destroyed through virtual slot 0 with the member word it came from.
@@ -39,38 +39,41 @@ GT_FUNCTION(0x0890B7ACu, func_0890B7AC, Void, (Game &game, Ptr<Object_0890B3D0> 
 // string, hands its text to 0x08B61A80 with `out` and `flags`, releases the string and returns the converter's pair.
 GT_FUNCTION(0x08C64BB4u, func_08C64BB4, DoubleWord, (Game &game, Ptr<Object_08C592D4> self, Ptr<Object_08C64BB4_1> first_range, Ptr<Object_08C64BB4_2> second_range, u32 wide, Ptr<Object_08C61C54_3> format, Ptr<u32> flags,
                                                          Ptr<Object_08B61A80_1> out)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32[3], local_8, 8u);
+    GT_LOCAL(Object_08C61C54_2, local_14, 0x14u);
     const u32 first_position = first_range->f4;
     const u32 first_stream = first_range->f0;
     const u32 second_stream = second_range->f0;
     const u32 second_position = second_range->f4;
     put(game, frame.at(0x1Cu), first_stream);
     put(game, frame.at(0x20u), first_position);
-    put(game, frame.at(0x18u), second_position);
-    put(game, frame.at(0x14u), second_stream);
-    put(game, frame.at(8u), 0x08D77498u + 0xCu);
+    local_14.f4 = second_position;
+    local_14.f0 = second_stream;
+    local_8[0] = 0x08D77498u + 0xCu;
     const u64 converted = (wide & 0xFFu) != 0u
-        ? func_08C637BC(game, self, frame.at(0x1Cu), frame.at(0x14u), format, flags, frame.at(8u))
-        : func_08C61C54(game, self, frame.at(0x1Cu), frame.at(0x14u), format, flags, frame.at(8u));
+        ? func_08C637BC(game, self, frame.at(0x1Cu), pointer_cast<Object_08C637BC_2>(&local_14), format, flags, address_of(local_8[0]))
+        : func_08C61C54(game, self, frame.at(0x1Cu), &local_14, format, flags, address_of(local_8[0]));
     const u32 low = static_cast<u32>(converted);
     const u32 high = static_cast<u32>(converted >> 32);
     put(game, frame.at(0x1Cu), low);
     put(game, frame.at(0x20u), high);
     put(game, frame.at(0x30u), low);
     put(game, frame.at(0x34u), high);
-    const u32 text = word(game, frame.at(8u));
-    put(game, frame.at(4u), func_08B5C230(game));
+    const u32 text = local_8[0];
+    local_4 = func_08B5C230(game);
     func_08B61A80(game, text, out, flags);
     const u32 stream = word(game, frame.at(0x1Cu));
     const u32 position = word(game, frame.at(0x20u));
-    put(game, frame.at(0xCu), stream);
-    put(game, frame.at(0x10u), position);
-    const u32 data = word(game, frame.at(8u));
+    local_8[1] = stream;
+    local_8[2] = position;
+    const u32 data = local_8[0];
     const u32 header = data - 0xCu;
     if (header != 0x08D77498u) {
         if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, header);
     }
-    return pair(word(game, frame.at(0xCu)), word(game, frame.at(0x10u)));
+    return pair(local_8[1], local_8[2]);
 }
 
 } // namespace gt::game

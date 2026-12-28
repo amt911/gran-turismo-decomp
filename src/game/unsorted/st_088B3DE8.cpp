@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088B3DE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BB.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
@@ -81,7 +82,8 @@ using namespace st_088B3DE8;
 // through 0x08BB16EC, clear its bitmap at +8, zero +0x10, call sink's virtual +8 with (sink, owner), then scan the bitmap
 // bits: mark runs, count set bits, and return 1 (fewer than 2 set) or the array address of the first set bit.
 GT_FUNCTION(0x088B3DE8u, func_088B3DE8, Void, (Game &game, Ptr<Object_088B3D38> owner, Ptr<Object_088B16E0> sink)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08BB16EC_2, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
 
     const s32 previous = s8_at(game, owner + 0x12u);
@@ -93,8 +95,8 @@ GT_FUNCTION(0x088B3DE8u, func_088B3DE8, Void, (Game &game, Ptr<Object_088B3D38> 
     }
 
     const u32 size = owner->f4;
-    put(game, frame.at(0x0u), 0xFFFFFFFFu);
-    func_08BB16EC(game, pointer_cast<u8>(owner->f0), owner->f0 + size, frame.at(0x0u));
+    local_0.f0 = 0xFFFFFFFFu;
+    func_08BB16EC(game, pointer_cast<u8>(owner->f0), owner->f0 + size, &local_0);
     const u32 bytes = ((owner->f8.f4 + 0x1Fu) >> 5) * 4u;
     gt_libc_memset(game, owner->f8.f0, 0u, bytes);
     owner->f10 = 0u;
@@ -155,7 +157,7 @@ GT_FUNCTION(0x088B3DE8u, func_088B3DE8, Void, (Game &game, Ptr<Object_088B3D38> 
 // and clears +0x28; then 0x088BC9A8(object+4) decides: a hit with +0x6F clear sets bit 3 of +0x2 and clears +0x2C;
 // otherwise another state sets +0x2C = 0.5, and state 6 fades +0x28/+0x2C towards 0x088BCB80 with the +0x52 countdown.
 GT_FUNCTION(0x088BD0C4u, func_088BD0C4, Void, (Game &game, Ptr<Object_088BBA00_1> object, float value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088BC9A8> inner = address_of(object->f4);
     const Ptr<Object_088BB57C> state = object->f24;
     if (state->fA5 != 6u) {

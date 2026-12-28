@@ -51,7 +51,7 @@ void drop_record_field(Game &game, u32 field, u32 key_slot) {
 // The teardown of a container `self`: empties its tree (+4..+0x14) and the range at +0x18, then drops the shared records
 // at +0x28, +0x24 and +0x2C (the one at +0x28 is also freed first when its count is already 0). Last +0x30 = 0.
 GT_FUNCTION(0x08BB2FB4u, func_08BB2FB4, Void, (Game &game, Ptr<Object_08BB2CFC> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08BB295C> header = address_of(self->f4);
     func_08BB295C(game, word(game, self + 0xCu), header, 0x08BB1B08u);
     func_08BB2CFC(game, self, word(game, self + 8u));

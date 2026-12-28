@@ -23,7 +23,7 @@ using namespace st_08920470;
 // vtable 0x08CC5F20, stores a2 at +8 and tail-calls 0x089211A0(object).
 GT_FUNCTION(0x08921218u, func_08921218, Word, (Game &game, Ptr<Object_089211A0> self, u32 second, Ptr<Object_0891FC34_3> third)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
         func_08925FE4(game, pointer_cast<Object_08925FE4>(self), second);
         self->f0 = 0x08CC5F20u;
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08921218u, func_08921218, Word, (Game &game, Ptr<Object_089211A0> 
 // vtable 0x08CC5F40, stores a2 at +8 and tail-calls 0x0892125C(object).
 GT_FUNCTION(0x08921290u, func_08921290, Word, (Game &game, Ptr<Object_0892125C> self, u32 second, u32 third)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
         func_08925FE4(game, pointer_cast<Object_08925FE4>(self), second);
         self->f0 = 0x08CC5F40u;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08921290u, func_08921290, Word, (Game &game, Ptr<Object_0892125C> 
 // Same constructor as 0x08921290: base 0x08925FE4(object, a1), vtable 0x08CC5F40, a2 at +8, tail call 0x0892125C(object).
 GT_FUNCTION(0x089212D4u, func_089212D4, Word, (Game &game, Ptr<Object_0892125C> self, u32 second, u32 third)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
         func_08925FE4(game, pointer_cast<Object_08925FE4>(self), second);
         self->f0 = 0x08CC5F40u;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x089212D4u, func_089212D4, Word, (Game &game, Ptr<Object_0892125C> 
 // words at +0xC..+0x28, the flag at +0x35, zero byte at +0x34 and floats 5.0 at +0x2C and 50.0 at +0x30; returns the vtable.
 GT_FUNCTION(0x0892145Cu, func_0892145C, Word, (Game &game, Ptr<Object_08920468> self, u32 a1, Ptr<Object_0891FC34_3> word_arg, u32 a3)) {
     const u32 flag = a3 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
     func_08925FE4(game, pointer_cast<Object_08925FE4>(self), a1);
     self->f0 = 0x08CC6000u;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x0892145Cu, func_0892145C, Word, (Game &game, Ptr<Object_08920468> 
 
 // 0x089277B4() answers an object; tail-calls its virtual slot +0x2C with the object.
 GT_FUNCTION(0x089279E0u, func_089279E0, Word, (Game &game, Ptr<Object_0891FC34_3> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
     const Ptr<Object_089279E0_answer> answer = func_089277B4(game, a0);
     const Ptr<Object_089279E0_answer> object = answer;

@@ -25,18 +25,18 @@ using namespace structured;
 // Picks the entry of the list built by 0x088C50B8 for `self` (a0): the first whose float at +0x14 exceeds the scale sets the
 // selection at owner+0x11, then the entry at (count + selection - 1) mod count is applied to the owner record.
 GT_FUNCTION(0x088BF82Cu, func_088BF82C, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
-    Frame frame(game, 0x40u);
-    const u32 list = frame.at(0u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(Object_088C50C4, list, 0u);
     const Ptr<Object_088BB57C> owner = self->f24;
-    func_088C50B8(game, list, self->f1C, owner->f10);
+    func_088C50B8(game, pointer_cast<Object_088C50B8>(&list), self->f1C, owner->f10);
     const Ptr<Object_08865F04_2> first_field = self->f4.f8;
     const u32 second_field = self->f4.fC;
-    const s32 count = s32_at(game, list);
+    const s32 count = s32_at(game, address_of(list));
     const float scale = *Ptr<float>{func_088DF13C(game, first_field, second_field)};
     owner->f11 = static_cast<u32>(count);
     if (count > 0) {
         for (s32 index = 0; index != count; ++index) {
-            const Ptr<Object_088BF82C_candidate> candidate = func_088C50C4(game, list, static_cast<u32>(index));
+            const Ptr<Object_088BF82C_candidate> candidate = func_088C50C4(game, &list, static_cast<u32>(index));
             if (scale < candidate->f14) {
                 owner->f11 = static_cast<u32>(index);
                 break;
@@ -45,8 +45,8 @@ GT_FUNCTION(0x088BF82Cu, func_088BF82C, Void, (Game &game, Ptr<Object_088BBA00_1
     }
     s32 position = signed_of(static_cast<u32>(count) + owner->f11 - 1u);
     while (position >= count) position = signed_of(static_cast<u32>(position) - static_cast<u32>(count));
-    const u32 entry = func_088C52A0(game, list, static_cast<u32>(position));
-    const Ptr<u8> item = func_088C50C4(game, list, entry);
+    const u32 entry = func_088C52A0(game, pointer_cast<u32>(&list), static_cast<u32>(position));
+    const Ptr<u8> item = func_088C50C4(game, &list, entry);
     const u32 kind = *item;
     owner->f13 = kind;
     if (kind == 0u) {
@@ -63,7 +63,7 @@ GT_FUNCTION(0x088BF82Cu, func_088BF82C, Void, (Game &game, Ptr<Object_088BBA00_1
 GT_FUNCTION(0x088C35F0u, func_088C35F0, Word, (Game &game, u32 key, u32 priority)) {
     u32 result = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (key != 1u) {
             return 1u;
         }
@@ -108,7 +108,7 @@ GT_FUNCTION(0x088C35F0u, func_088C35F0, Word, (Game &game, u32 key, u32 priority
 // it leaves to a2 and, when clear, writes the two words back to a1. Returns the frame float at +0xC, or 0 when the flag is set.
 GT_FUNCTION(0x088C5834u, func_088C5834, Float, (Game &game, Ptr<Object_088C5834> object, Ptr<Object_088C5834_1> pair, Ptr<Object_088C5834_2> flag_out, float x, float f1, float z)) {
     const float y = -f1;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 query = frame.at(0u);
     func_089545BC(game, query);
     const u32 first = pair->f0;
@@ -140,7 +140,7 @@ GT_FUNCTION(0x088C93C4u, func_088C93C4, Void, (Game &game, Ptr<Object_088C85E4> 
     float first = 0.0f;
     float second = 0.0f;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         for (u32 index = 0u; index != 4u; ++index) {
             const s32 value = signed_of(func_088D6218(game, source, index));
             object->fC4[index].f0 = static_cast<float>(value);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x088C93C4u, func_088C93C4, Void, (Game &game, Ptr<Object_088C85E4> 
 GT_FUNCTION(0x088C9544u, func_088C9544, Void, (Game &game, Ptr<Object_088C85E4> object, Ptr<Object_088C9544_1> value, Ptr<Object_08861CB0_1> source)) {
     const u32 mutex = object + 0x1Cu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 ready = object->f8;
         object->f4 = value;
         if (ready != 0u) {
@@ -192,7 +192,7 @@ GT_FUNCTION(0x088C9544u, func_088C9544, Void, (Game &game, Ptr<Object_088C85E4> 
 // Queries from the point at t0 raised by 200, through virtual +0x18 of the object at self+0x14 (self = a0) when there is one.
 // If the flag it leaves is clear, the point's y takes the query height and the pair (a2, a3) is replaced; returns the pair.
 GT_FUNCTION(0x088C969Cu, func_088C969C, DoubleWord, (Game &game, Ptr<Object_088C969C> self, u32, u32 first, u32 second, Ptr<Vector3> point)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 query = frame.at(0u);
     float y = point->y;
     const float x = point->x;
@@ -220,7 +220,7 @@ GT_FUNCTION(0x088C969Cu, func_088C969C, DoubleWord, (Game &game, Ptr<Object_088C
 // For each of the self+0x28 entries (self = a0): takes two values of the object at self+0x10, applies each to two of the four
 // 0x108-stride tables through 0x088CA740, and records them at +0x160 / +0x164 of the entry.
 GT_FUNCTION(0x088CAB30u, func_088CAB30, Void, (Game &game, Ptr<Object_088C969C> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const s32 count = signed_of(self->f28);
     if (count <= 0) {
         return;
@@ -244,7 +244,7 @@ GT_FUNCTION(0x088CAB30u, func_088CAB30, Void, (Game &game, Ptr<Object_088C969C> 
 // For each of the self+0x28 entries (self = a0): takes two values of the object at self+0x10 and hands them to 0x088CAC4C
 // as channels 0 and 1 of that entry.
 GT_FUNCTION(0x088CB1CCu, func_088CB1CC, Void, (Game &game, Ptr<Object_088C969C> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 count = signed_of(self->f28);
     if (count <= 0) {
         return;
@@ -263,7 +263,7 @@ GT_FUNCTION(0x088CB1CCu, func_088CB1CC, Void, (Game &game, Ptr<Object_088C969C> 
 // Normalises the four-float vector at a1 in a local copy (0x08B4A744 gives its squared length), then passes a copy of it
 // scaled by 0.3 with the output (a2) to 0x08B4A890.
 GT_FUNCTION(0x088CC058u, func_088CC058, Void, (Game &game, Ptr<Object_088CB910>, Ptr<u32> source, Ptr<float> output)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 direction = frame.at(0x10u);
     const u32 offset = frame.at(0u);
     for (u32 i = 0u; i < 4u; ++i) put(game, direction + i * 4u, source[i]);
@@ -286,10 +286,11 @@ GT_FUNCTION(0x088CE544u, func_088CE544, DoubleWord, (Game &game, Ptr<Object_088C
 // Fills two three-float records from the block at (*self)+0x61C (self = a0) with 0x088D390C (f13 = its float argument), then
 // returns the magnitude of 0x088D2DE0(block, f12 - second record's middle float).
 GT_FUNCTION(0x088CFA9Cu, func_088CFA9C, Float, (Game &game, Ptr<Object_088CEA34> self, float target, float other)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(Vector3, local_C, 0xCu);
     const Ptr<Object_088C9544_1> block = pointer_cast<Object_088C9544_1>(self->f0->f5E8.f28.fC);
-    func_088D390C(game, block, frame.at(0u), frame.at(0xCu), 6u, other, 0.0f);
-    float result = func_088D2DE0(game, target - float_at(game, frame.at(0x10u)));
+    func_088D390C(game, block, frame.at(0u), &local_C, 6u, other, 0.0f);
+    float result = func_088D2DE0(game, target - local_C.y);
     if (result < 0.0f) result = -result;
     return result;
 }
@@ -297,7 +298,7 @@ GT_FUNCTION(0x088CFA9Cu, func_088CFA9C, Float, (Game &game, Ptr<Object_088CEA34>
 // For self (a0): looks up an entry with 0x088DA788; when its words +0x14 and +0x18 agree and its float +0 is not below +0xC,
 // returns whether 0x088FB144 on it gives a positive value. Returns 0 otherwise.
 GT_FUNCTION(0x088CFC48u, func_088CFC48, Word, (Game &game, Ptr<Object_088CEA34> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 key = self->f10;
     const Ptr<Object_0888C228_1> entry = func_088DA788(game, self->f0, key);
     u32 result = 0u;

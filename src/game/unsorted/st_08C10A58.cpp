@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C10A58 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BE.hpp"
 #include "gt/types/08C1.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08A5.hpp"
@@ -17,7 +18,8 @@ using namespace structured;
 // Chains two pointer-to-member calls (self+0x14 on *source, then self+0x1C on its answer) and builds a holder from the
 // result and its word +0x10, which is stored into destination. context (t0) goes to 0x08AA2A30, whose value feeds the second call.
 GT_FUNCTION(0x08C10A58u, func_08C10A58, Word, (Game &game, Ptr<Object_08C10A58> self, u32 destination, Ptr<Object_08C10A58_2> source, u32, u32 a4)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 extra = func_08AA2A30(game, a4);
 
     const u32 object = source->f0;
@@ -43,12 +45,12 @@ GT_FUNCTION(0x08C10A58u, func_08C10A58, Word, (Game &game, Ptr<Object_08C10A58> 
     }
     const Ptr<Object_08C10A58_answer> answer = call_pointer(game, second_target, {second_this, extra}).v0;
 
-    const u32 local = frame.at(0x10u);
-    func_0896418C(game, local, answer);
-    put(game, frame.at(0x20u), answer->f10);
-    func_08BEFE64(game, frame.at(0u), local);
-    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    GT_LOCAL(Object_08BEFE64_1, local, 0x10u);
+    func_0896418C(game, address_of(local), answer);
+    local.f10 = answer->f10;
+    func_08BEFE64(game, address_of(local_0), &local);
+    if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace gt::game

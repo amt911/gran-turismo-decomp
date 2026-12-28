@@ -56,7 +56,7 @@ GT_FUNCTION(0x08C5F3E4u, func_08C5F3E4, Word, (Game &game, Ptr<Object_08B659B4> 
     const u32 fill = static_cast<u32>(static_cast<s8>(a1));
     const u32 internal = a6 & 0xFFu;
     const u32 padding = width - length;
-    Frame frame(game, 0x130u);
+    GT_FRAME(0x130u);
     const u32 adjust = state->fC & 0xB0u;
     if (adjust == 0x20u) {
         gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(destination), source, length);
@@ -106,16 +106,18 @@ GT_FUNCTION(0x08C5F3E4u, func_08C5F3E4, Word, (Game &game, Ptr<Object_08B659B4> 
 
 // Calls 0x08C6E08C(a0, copy of the pair at a1, copy of the pair at a2).
 GT_FUNCTION(0x08C6EDBCu, func_08C6EDBC, Word, (Game &game, Ptr<Object_08C59B3C> object, Ptr<Object_08C6EDBC_1> first, Ptr<Object_08C6EDBC_2> second, Ptr<Object_08C6E08C_3> a3, u32 a4, u32 a5)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(Object_08C6E08C_2, local_8, 8u);
+    GT_LOCAL(Object_08C6E08C_1, local_10, 0x10u);
     const u32 second_low = second->f0;
     const u32 first_high = first->f4;
     const u32 first_low = first->f0;
     const u32 second_high = second->f4;
-    put(game, frame.at(0x14u), first_high);
-    put(game, frame.at(0x10u), first_low);
-    put(game, frame.at(0xCu), second_high);
-    put(game, frame.at(8u), second_low);
-    return static_cast<u32>(func_08C6E08C(game, object, frame.at(0x10u), frame.at(8u), a3, a4, a5));
+    local_10.f4 = first_high;
+    local_10.f0 = first_low;
+    local_8.f4 = second_high;
+    local_8.f0 = second_low;
+    return static_cast<u32>(func_08C6E08C(game, object, &local_10, &local_8, a3, a4, a5));
 }
 
 // Forwards to 0x08B79618(a1, 1, a2, the word at a0+0x20).
@@ -127,7 +129,7 @@ GT_FUNCTION(0x08C6F4CCu, func_08C6F4CC, Word, (Game &game, Ptr<Object_08C6F458> 
 // Calls 0x08B79698 on the word at a0+0x20 and keeps the result at a0+0x24.
 GT_FUNCTION(0x08C6F530u, func_08C6F530, Word, (Game &game, Ptr<Object_08C6F458> object)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     object->f24 = (result = func_08B79698(game, object->f20));
     return result;
 }
@@ -135,7 +137,7 @@ GT_FUNCTION(0x08C6F530u, func_08C6F530, Word, (Game &game, Ptr<Object_08C6F458> 
 // a0 = result, a1 = object, a2 = 8-word input: the object's virtual +0x10 turns a copy of the input into an 8-word block,
 // which is copied to the result. Returns the result.
 GT_FUNCTION(0x08C6F564u, func_08C6F564, Word, (Game &game, Ptr<Object_08C6F458> record, u32 object, Ptr<u32> input, u32 extra)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     u32 block[8];
     for (u32 i = 0u; i < 8u; ++i) block[i] = input[i];
     for (u32 i = 0u; i < 8u; ++i) put(game, frame.at(i * 4u), block[i]);
@@ -148,7 +150,7 @@ GT_FUNCTION(0x08C6F564u, func_08C6F564, Word, (Game &game, Ptr<Object_08C6F458> 
 
 // Flushes the stream at a0: when its buffer's virtual +0x18 returns -1 the stream is marked bad. Returns the stream.
 GT_FUNCTION(0x08C70238u, func_08C70238, Word, (Game &game, u32 stream)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 buffer = word(game, ios_of_450(game, stream) + 0x78u);
     if (buffer != 0u) {
         if (call_virtual(game, buffer, 0x18u, {buffer}).v0 == 0xFFFFFFFFu) set_bad_450(game.rt, game.ctx, stream);
@@ -159,7 +161,7 @@ GT_FUNCTION(0x08C70238u, func_08C70238, Word, (Game &game, u32 stream)) {
 // Constructor: a0 = object with a member at +4, a1 = argument of the member's set-up (0x08C54A7C).
 GT_FUNCTION(0x08C708E8u, func_08C708E8, Word, (Game &game, Ptr<Object_08C6FF80> object, u32 value)) {
     const Ptr<Object_08B6534C> member = address_of(object->f4);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B65660(game, member);
     object->f4.f0 = 0x08CDBDA8u;
     member->f74 = 0u;
@@ -177,7 +179,7 @@ GT_FUNCTION(0x08C708E8u, func_08C708E8, Word, (Game &game, Ptr<Object_08C6FF80> 
 GT_FUNCTION(0x08C71A4Cu, func_08C71A4C, Word, (Game &game, u32 object, float f0)) {
     u64 value;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         value = func_08B70F28(game, f0);
     }
     return func_08C717C8(game, object, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));

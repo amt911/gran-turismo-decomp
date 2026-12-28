@@ -39,9 +39,9 @@ void own_release_block(Game &game, u32 address, u32 allocator) {
 
 GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_given, s32 count, Ptr<Object_088193E8_3> source)) {
     if (count <= 0) return;
-    Frame frame(game, 0x1D0u);
+    GT_FRAME(0x1D0u);
     const u32 sp = frame.at(0u);
-    const Ptr<Object_08808608> record_slot = sp + 0x94u;
+    const Ptr<u32> record_slot = sp + 0x94u;
 
     func_08817FCC(game, sp + 0x90u, a1_given);
     u32 object = word(game, sp + 0x90u);
@@ -57,9 +57,9 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
     bool found = entry != 0u;
     if (found) found = func_08817934(game, entry) != 0u;
     if (!found) {
-        const Ptr<Object_08808608> text = sp + 0x14u;
+        const Ptr<u32> text = sp + 0x14u;
         func_08A76AAC(game, text, 0x08CF6ED8u);
-        if (out != text) gt_core_holder_reset(game, out, text->f0[0u]);
+        if (out != text) gt_core_holder_reset(game, out, *text);
         gt_core_holder_destroy(game, text);
         return;
     }
@@ -69,7 +69,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
     const u32 name = func_08817934(game, entry);
     {
         u32 temp = sp + 0x88u;
-        Ptr<Object_08808608> slot = sp + 0x8Cu;
+        Ptr<u32> slot = sp + 0x8Cu;
         func_08B85EB8(game, temp, name, sp + 0x10u);
         func_08A6D2D4(game, slot, temp);
         {
@@ -93,7 +93,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
     if (kind == 1u) {
         record = record_checked(game, sp);
         {
-            Ptr<Object_08808608> slot = sp + 0x84u;
+            Ptr<u32> slot = sp + 0x84u;
             u32 value = entry->f0;
             adhoc_new_integer_object(game, slot, value);
             {
@@ -115,7 +115,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         const u32 label = func_08B20968(game, 0x08CE2AA4u, entry->f5);
         {
             u32 temp = sp + 0x7Cu;
-            Ptr<Object_08808608> slot = sp + 0x80u;
+            Ptr<u32> slot = sp + 0x80u;
             func_08B85EB8(game, temp, label, sp + 0xFu);
             func_08A6D2D4(game, slot, temp);
             {
@@ -137,7 +137,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         GuestResult pair = call_address(game, 0x089300C0u, {entry->f8});
         record = record_checked(game, sp);
         {
-            Ptr<Object_08808608> slot = sp + 0x78u;
+            Ptr<u32> slot = sp + 0x78u;
             adhoc_new_long_object(game, slot, pair.a1, pair.v0, pair.v1);
             {
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
@@ -156,7 +156,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         }
         record = record_checked(game, sp);
         {
-            Ptr<Object_08808608> slot = sp + 0x74u;
+            Ptr<u32> slot = sp + 0x74u;
             u32 value = entry->fC;
             adhoc_new_integer_object(game, slot, value);
             {
@@ -176,7 +176,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         }
         record = record_checked(game, sp);
         {
-            Ptr<Object_08808608> slot = sp + 0x70u;
+            Ptr<u32> slot = sp + 0x70u;
             u32 value = entry->f10;
             adhoc_new_integer_object(game, slot, value);
             {
@@ -198,7 +198,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         {
             u32 text = entry + 0x14u;
             u32 temp = sp + 0x68u;
-            Ptr<Object_08808608> slot = sp + 0x6Cu;
+            Ptr<u32> slot = sp + 0x6Cu;
             func_08B85EB8(game, temp, text, sp + 0xEu);
             func_08A6D2D4(game, slot, temp);
             {
@@ -220,7 +220,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
     } else if (kind == 2u) {
         record = record_checked(game, sp);
         {
-            Ptr<Object_08808608> slot = sp + 0x64u;
+            Ptr<u32> slot = sp + 0x64u;
             u32 value = entry->f0;
             adhoc_new_integer_object(game, slot, value);
             {
@@ -240,7 +240,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         }
         record = record_checked(game, sp);
         {
-            Ptr<Object_08808608> slot = sp + 0x60u;
+            Ptr<u32> slot = sp + 0x60u;
             u32 value = entry->f5;
             adhoc_new_integer_object(game, slot, value);
             {
@@ -260,7 +260,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         }
         record = record_checked(game, sp);
         {
-            Ptr<Object_08808608> slot = sp + 0x5Cu;
+            Ptr<u32> slot = sp + 0x5Cu;
             u32 value = entry->f6;
             adhoc_new_integer_object(game, slot, value);
             {
@@ -280,7 +280,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         }
         record = record_checked(game, sp);
         {
-            Ptr<Object_08808608> slot = sp + 0x58u;
+            Ptr<u32> slot = sp + 0x58u;
             u32 value = entry->f7;
             adhoc_new_integer_object(game, slot, value);
             {
@@ -303,7 +303,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
             record = record_checked(game, sp);
             {
                 u32 temp = sp + 0x50u;
-                Ptr<Object_08808608> slot = sp + 0x54u;
+                Ptr<u32> slot = sp + 0x54u;
                 func_08B85EB8(game, temp, 0x08C87DF8u, sp + 0xDu);
                 func_08A6D2D4(game, slot, temp);
                 {
@@ -328,7 +328,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
             {
                 u32 text = sp + 0x9Cu;
                 u32 temp = sp + 0x48u;
-                Ptr<Object_08808608> slot = sp + 0x4Cu;
+                Ptr<u32> slot = sp + 0x4Cu;
                 func_08B85EB8(game, temp, text, sp + 0xCu);
                 func_08A6D2D4(game, slot, temp);
                 {
@@ -351,7 +351,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
     } else if (kind == 3u) {
         record = record_checked(game, sp);
         {
-            Ptr<Object_08808608> slot = sp + 0x44u;
+            Ptr<u32> slot = sp + 0x44u;
             u32 value = entry->f0;
             adhoc_new_integer_object(game, slot, value);
             {
@@ -372,7 +372,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         GuestResult pair = call_address(game, 0x089300C0u, {entry->f10});
         record = record_checked(game, sp);
         {
-            Ptr<Object_08808608> slot = sp + 0x40u;
+            Ptr<u32> slot = sp + 0x40u;
             adhoc_new_long_object(game, slot, pair.a1, pair.v0, pair.v1);
             {
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
@@ -391,7 +391,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         }
         record = record_checked(game, sp);
         {
-            Ptr<Object_08808608> slot = sp + 0x3Cu;
+            Ptr<u32> slot = sp + 0x3Cu;
             u32 value = entry->f14;
             adhoc_new_integer_object(game, slot, value);
             {
@@ -412,7 +412,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         pair = call_address(game, 0x089300B0u, {entry->f18});
         record = record_checked(game, sp);
         {
-            Ptr<Object_08808608> slot = sp + 0x38u;
+            Ptr<u32> slot = sp + 0x38u;
             adhoc_new_long_object(game, slot, pair.a1, pair.v0, pair.v1);
             {
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
@@ -429,13 +429,13 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 gt_core_holder_destroy(game, slot);
             }
         }
-        record = record_slot->f0[0u];
+        record = *record_slot;
         const u32 subtype = entry->f5;
         if (record == 0u) gt_core_null_object_check(game);
         const u32 label = func_08B20968(game, 0x08CE2A9Cu, subtype);
         {
             u32 temp = sp + 0x30u;
-            Ptr<Object_08808608> slot = sp + 0x34u;
+            Ptr<u32> slot = sp + 0x34u;
             func_08B85EB8(game, temp, label, sp + 0xBu);
             func_08A6D2D4(game, slot, temp);
             {
@@ -456,7 +456,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         }
         record = record_checked(game, sp);
         {
-            Ptr<Object_08808608> slot = sp + 0x2Cu;
+            Ptr<u32> slot = sp + 0x2Cu;
             u32 value = entry->f8;
             adhoc_new_integer_object(game, slot, value);
             {
@@ -476,7 +476,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         }
         record = record_checked(game, sp);
         {
-            Ptr<Object_08808608> slot = sp + 0x28u;
+            Ptr<u32> slot = sp + 0x28u;
             u32 value = entry->fC;
             adhoc_new_integer_object(game, slot, value);
             {
@@ -495,17 +495,17 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
             }
         }
         if (subtype == 3u) {
-            const Ptr<Object_08808608> temp = sp + 0x98u;
+            const Ptr<u32> temp = sp + 0x98u;
             adhoc_new_integer_object(game, temp, entry->f1C);
-            Ptr<Object_0881B068> item = temp->f0[0u];
+            Ptr<Object_0881B068> item = *temp;
             if (item == 0u) gt_core_null_object_check(game);
             call_pointer(game, word(game, item->f0[0u].f0 + 0xCu), {sp + 0x9Cu, item});
-            record = record_slot->f0[0u];
+            record = *record_slot;
             if (record == 0u) gt_core_null_object_check(game);
             {
                 u32 text = word(game, sp + 0x9Cu);
                 u32 temp = sp + 0x20u;
-                Ptr<Object_08808608> slot = sp + 0x24u;
+                Ptr<u32> slot = sp + 0x24u;
                 func_08B85EB8(game, temp, text, sp + 0xAu);
                 func_08A6D2D4(game, slot, temp);
                 {
@@ -533,7 +533,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
             {
                 u32 text = sp + 0x11Cu;
                 u32 temp = sp + 0x18u;
-                Ptr<Object_08808608> slot = sp + 0x1Cu;
+                Ptr<u32> slot = sp + 0x1Cu;
                 func_08B85EB8(game, temp, text, sp + 0x9u);
                 func_08A6D2D4(game, slot, temp);
                 {
@@ -554,7 +554,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
             }
         }
     }
-    if (out != record_slot) gt_core_holder_reset(game, out, record_slot->f0[0u]);
+    if (out != record_slot) gt_core_holder_reset(game, out, *record_slot);
     gt_core_holder_destroy(game, record_slot);
 }
 

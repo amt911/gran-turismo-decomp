@@ -14,7 +14,7 @@ namespace {
 // Node insertion (shared by 08B947FC and 08C4EA54): allocate, order the two keys, link through 0x08B5F2B8, bump the count.
 // The ordering: sltu v1 = (second < first); movz v0 = sp when v1 == 0, so the chosen slot is sp+4 when second < first.
 u32 node_insert(Game &game, u32 self, u32 side, u32 other, u32 holder, u32 allocate, u32 compare, u32 construct) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 flag = 0u;
     if (side != 0u || other == self + 4u) {
         flag = 1u;

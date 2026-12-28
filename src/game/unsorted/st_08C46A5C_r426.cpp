@@ -19,7 +19,7 @@ using namespace structured;
 GT_FUNCTION(0x08C47150u, func_08C47150, Void, (Game &game, Ptr<Object_089AFA10_2> a0, Ptr<Object_08C47150_1> a1)) {
     const Ptr<Object_089AFA10_2> list = a0;
     const Ptr<Object_08C47150_1> element = a1;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<u8> next = address_of(element->f4);
     const Ptr<Object_08C46F94_1> end = list->f4;
     if (end != next) gt_libc_memmove(game, address_of(element->f0), next, end - next);
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08C47150u, func_08C47150, Void, (Game &game, Ptr<Object_089AFA10_2
 GT_FUNCTION(0x08C471ACu, func_08C471AC, Word, (Game &game, Ptr<Object_08C471AC> a0, Ptr<Object_08C471AC_1> a1)) {
     const Ptr<Object_08C471AC> list = a0;
     const Ptr<Object_08C471AC_1> element = a1;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<u8> next = address_of(element->f4);
     const u32 end = list->f4;
     if (end != next) gt_libc_memmove(game, address_of(element->f0), next, end - next);
@@ -44,7 +44,9 @@ GT_FUNCTION(0x08C471ACu, func_08C471AC, Word, (Game &game, Ptr<Object_08C471AC> 
 GT_FUNCTION(0x08C4E950u, func_08C4E950, Word, (Game &game, Ptr<Object_08C4E950> a0, Ptr<Object_08C4E950_1> a1)) {
     const Ptr<Object_08C4E950> map = a0;
     const Ptr<Object_08C4E950_1> key_ref = a1;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08B5F174> header = address_of(map->f4);
     Ptr<Object_08B5F174> found = header;
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(map->f4.f4.f0);
@@ -54,8 +56,8 @@ GT_FUNCTION(0x08C4E950u, func_08C4E950, Word, (Game &game, Ptr<Object_08C4E950> 
             const u32 node_length = word(game, node->f10.f0 - 0xCu);
             const u32 key_length = word(game, key - 0xCu);
             const u32 shorter = key_length < node_length ? key_length : node_length;
-            put(game, frame.at(4u), node_length);
-            put(game, frame.at(0u), key_length);
+            local_4 = node_length;
+            local_0 = key_length;
             s32 order = signed_of(node_length - key_length);
             const u32 compared = gt_libc_memcmp(game, node->f10.f0, key, shorter);
             if (compared != 0u) order = signed_of(compared);
@@ -73,8 +75,8 @@ GT_FUNCTION(0x08C4E950u, func_08C4E950, Word, (Game &game, Ptr<Object_08C4E950> 
         const u32 key_length = word(game, key - 0xCu);
         const u32 node_length = word(game, found->f10.f0 - 0xCu);
         const u32 shorter = node_length < key_length ? node_length : key_length;
-        put(game, frame.at(0u), key_length);
-        put(game, frame.at(4u), node_length);
+        local_0 = key_length;
+        local_4 = node_length;
         s32 order = signed_of(key_length - node_length);
         const u32 compared = gt_libc_memcmp(game, key, found->f10.f0, shorter);
         if (compared != 0u) order = signed_of(compared);

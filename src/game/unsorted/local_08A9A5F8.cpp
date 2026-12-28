@@ -24,10 +24,10 @@ using namespace structured;
 // Initialises an object from a source range: base constructor, vtable, buffer sized from the source range, then copies the
 // range through 0x08C2DC4C and stores its end, clearing the byte at +0x20.
 GT_FUNCTION(0x08A9A5F8u, func_08A9A5F8, Word, (Game &game, Ptr<Object_08A987EC> self, Ptr<Object_08A5D7F0_1> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08A782D8(game, pointer_cast<Object_0881C378>(self), source);
     self->f0 = 0x08CB7108u;
-    const u32 size = (source->f18.f0[0u] - source->f14) & ~3u;
+    const u32 size = (source->f18 - source->f14) & ~3u;
     self->f14.f0[0u] = 0u;
     self->f14.f0[1u] = 0u;
     self->f14.f8[0u] = 0u;
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08A9A5F8u, func_08A9A5F8, Word, (Game &game, Ptr<Object_08A987EC> 
     self->f14.f0[0u] = buffer;
     self->f14.f0[1u] = buffer;
     const Ptr<u8> begin = source->f14;
-    const Ptr<Object_08808608> finish = source->f18.f0[0u];
+    const Ptr<u32> finish = source->f18;
     self->f14.f8[0u] = end;
     const Ptr<u32> result = func_08C2DC4C(game, begin, finish, buffer);
     self->f14.f0[1u] = result;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A9A5F8u, func_08A9A5F8, Word, (Game &game, Ptr<Object_08A987EC> 
 // then, under the lock, drops it and advances the head modulo the capacity; returns the last head (or the count if empty).
 GT_FUNCTION(0x08AD9958u, func_08AD9958, Word, (Game &game, u32 index)) {
     constexpr Ptr<Object_08AD9958_manager> manager = 0x08D405D0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AD9958_queue> queue = manager->f18 + index * 16u;
     s32 count = signed_of(queue->f4);
     u32 result = static_cast<u32>(count);

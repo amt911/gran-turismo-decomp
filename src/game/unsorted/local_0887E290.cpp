@@ -17,7 +17,7 @@ namespace {
 
 // Destructor step: sets the vtable, hands the handle in the slot (+0 handle, +4 owner) back to its owner and clears it, then runs `finish`.
 void release_slot(Game &game, u32 self, u32 vtable, u32 slot, u32 (*finish)(Game &, u32)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 holder = self + slot;
     put(game, self, vtable);
     const u32 owner = word(game, holder + 4u);
@@ -30,7 +30,7 @@ void release_slot(Game &game, u32 self, u32 vtable, u32 slot, u32 (*finish)(Game
 }
 // Adds up the 64-bit results of a virtual method over the objects of the global list (node: +0 next, +4 object).
 u64 total_over_list(Game &game, u32 slot) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 low_total = 0u;
     u32 high_total = 0u;
     for (u32 node = word(game, 0x08D7734Cu); node != 0u;) {

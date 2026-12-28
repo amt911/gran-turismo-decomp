@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B9B6ACu, func_08B9B6AC, Void, (Game &game, u32, Ptr<Object_08B9B
 
 // Clears the 9-byte slot at self, then calls 0x08B9D7E0(self, base + object[0xC] + index * 0x74, 0); returns self.
 GT_FUNCTION(0x08B9D834u, func_08B9D834, Word, (Game &game, Ptr<Object_08B9B1D4> self, Ptr<Object_08B9D834_1> object, u32 base, u32 index, u32, u32, u32, u32)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 element = base + object->fC + index * 0x74u;
     self->f0 = 0u;
     self->f4 = 0u;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B9D834u, func_08B9D834, Word, (Game &game, Ptr<Object_08B9B1D4> 
 
 // Allocates 0x400 bytes via 0x08B62344, stores vtable 0x08CBFF58, copies 0x3F4 bytes from source+4; returns the object.
 GT_FUNCTION(0x08B9EAA8u, func_08B9EAA8, Word, (Game &game, Ptr<Object_08B9C770> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B9C770> object = static_cast<u32>(func_08B62344(game, 0x400u));
     object->f0 = 0x08CBFF58u;
     u32 from = source + 4u;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B9EAA8u, func_08B9EAA8, Word, (Game &game, Ptr<Object_08B9C770> 
 
 // Allocates 0x3F0 bytes via 0x08B62344, stores vtable 0x08CC0200, copies 0x3E0 bytes from source+4; returns the object.
 GT_FUNCTION(0x08B9EB88u, func_08B9EB88, Word, (Game &game, Ptr<Object_08B9CA00> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B9CA00> object = static_cast<u32>(func_08B62344(game, 0x3F0u));
     object->f0 = 0x08CC0200u;
     Ptr<Object_08B9EB88_from> from = address_of(source->f4);
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08B9EB88u, func_08B9EB88, Word, (Game &game, Ptr<Object_08B9CA00> 
 
 // Allocates 0x78 bytes via 0x08B62344, stores vtable 0x08CC07F8, copies 0x70 bytes from source+4 plus the next word; returns the block.
 GT_FUNCTION(0x08B9ECB4u, func_08B9ECB4, Word, (Game &game, Ptr<Object_08B9C450> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B9C450> block = static_cast<u32>(func_08B62344(game, 0x78u));
     block->f0 = 0x08CC07F8u;
     Ptr<Object_08B9ECB4_from> from = address_of(source->f4);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08B9ECB4u, func_08B9ECB4, Word, (Game &game, Ptr<Object_08B9C450> 
 GT_FUNCTION(0x08BA458Cu, func_08BA458C, Void, (Game &game, Ptr<Object_08BA458C>, Ptr<Object_08880468> object)) {
     if (object == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08880980(game, object);
     }
     func_08B64654(game, object);
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08BA458Cu, func_08BA458C, Void, (Game &game, Ptr<Object_08BA458C>,
 
 // Finds node in self's tree: if node == wanted returns vtable[3](self, node, wanted, extra) + extra; else recurses into the children at node+4.
 GT_FUNCTION(0x08BA4830u, func_08BA4830, Word, (Game &game, u32 self, Ptr<Object_08BA4830_1> node, u32 wanted, u32 extra)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}});
     if (node == wanted) {
         const u32 result = call_virtual(game, self, 0xCu, {self, node, wanted, extra}).v0;
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08BA4830u, func_08BA4830, Word, (Game &game, u32 self, Ptr<Object_
 GT_FUNCTION(0x08BA50F0u, func_08BA50F0, Void, (Game &game, Ptr<u32>, Ptr<Object_08880874> object)) {
     if (object == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08880BAC(game, object);
     }
     func_08B64654(game, object);

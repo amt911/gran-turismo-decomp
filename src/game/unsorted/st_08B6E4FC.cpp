@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B6E4FCu, func_08B6E4FC, Word, (Game &, u32 low, u32 a1)) {
 // 0x08B6F37C with the float unchanged.
 GT_FUNCTION(0x08B6F4D0u, func_08B6F4D0, DoubleWord, (Game &game, float value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (!(value < 0.0f)) {
             frame.close();
             return func_08B6F37C(game, value);
@@ -202,12 +202,13 @@ GT_FUNCTION(0x08B70F70u, func_08B70F70, Word, (Game &game, Ptr<Object_08B70F70> 
 
 // Copies a0-a3 into the 0x20-byte frame and calls 0x08B72564(frame).
 GT_FUNCTION(0x08B72004u, func_08B72004, Float, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x20u);
-    put(game, frame.at(0x0u), a0);
-    put(game, frame.at(0x4u), a1);
-    put(game, frame.at(0x8u), a2);
-    put(game, frame.at(0xCu), a3);
-    return func_08B72564(game, frame.at(0x0u));
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08B72564, local_0, 0u);
+    local_0.f0 = a0;
+    local_0.f4 = a1;
+    local_0.f8 = a2;
+    local_0.fC = a3;
+    return func_08B72564(game, &local_0);
 }
 
 // Tail call 0x08B767D0(a0, a1, 0, 0).
@@ -220,7 +221,7 @@ GT_FUNCTION(0x08B7684Cu, func_08B7684C, Void, (Game &game, Ptr<u32> a0, Ptr<Obje
 GT_FUNCTION(0x08B768A4u, func_08B768A4, Void, (Game &game, u32 arg, Ptr<Object_08B768A4_1> record, u32 arg2, u32 arg3)) {
     u32 answer_2 = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         record->fC = arg;
         record->f0 = 0xFFFFFFFFu;
         record->f4 = arg2;

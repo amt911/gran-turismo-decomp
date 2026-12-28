@@ -24,7 +24,7 @@ using namespace structured;
 // 9999999), least significant first, go to slots 0, 2 .. 12: func_089DB078(object, slot; the entry's floats from the digit's
 // entry) - or the 0x08CE29F0 floats once the number ran out - and object->+0xE0 |= 0x4000.
 GT_FUNCTION(0x08810010u, func_08810010, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880E024_1> object, u32 value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (object == 0u) return;
     constexpr u32 kBlank = 0x08CE29F0u;
     const Ptr<Object_08810010_entries> entries = address_of(self->f218);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08810010u, func_08810010, Void, (Game &game, Ptr<Object_0880DBCC> 
 // (saturated to 99), limit the max (saturated to 99) and flag shows 0/1 for non-positive values. Splits both into tens and ones,
 // switches the object's mode when it differs from the current one and draws the digit records at slots 0, 2, 6 and 8.
 GT_FUNCTION(0x088103DCu, func_088103DC, Void, (Game &game, Ptr<Object_0880DBCC> owner, Ptr<Object_0880E024_1> target, u32 value, u32 limit_arg, u32 flag)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (target == 0u) return;
     const s32 number = signed_of(value);
     const s32 limit_in = signed_of(limit_arg);
@@ -162,8 +162,9 @@ GT_FUNCTION(0x088103DCu, func_088103DC, Void, (Game &game, Ptr<Object_0880DBCC> 
 GT_FUNCTION(0x08811684u, func_08811684, Void, (Game &game, Ptr<Object_08811684> self, Ptr<Object_0880E024_1> text, u32 time_arg, Ptr<Object_08811684_3> unsigned_tail, Ptr<Object_08811684_3> signed_tail, u32 sign_mode)) {
     const s32 time = static_cast<s32>(time_arg);
     if (text == 0u) return;
-    Frame frame(game, 0x50u);
-    put(game, frame.at(0u), unsigned_tail);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    local_0 = unsigned_tail;
     const u32 slots = sign_mode != 0u ? 0x14u : 0x12u;
     const s32 rest = std::max(time, -time);  // INT32_MIN stays INT32_MIN, as `max`
     const Ptr<Object_08811684_font> font = address_of(self->f224);
@@ -263,7 +264,7 @@ GT_FUNCTION(0x08811684u, func_08811684, Void, (Game &game, Ptr<Object_08811684> 
             glyph(0x12u, base);
             func_089DAEA0(game, text, 0x12u, sign_x, 0.0f, 9.0f, 16.0f);
         }
-        tail = time < 0 ? signed_tail.address : word(game, frame.at(0u));
+        tail = time < 0 ? signed_tail.address : local_0;
     }
     frame.close();
     return func_089DB5CC(game, text, tail);
@@ -275,10 +276,10 @@ GT_FUNCTION(0x08811684u, func_08811684, Void, (Game &game, Ptr<Object_08811684> 
 // func_08811684(r, r->+0x58, y, t + 0x40, t + 0x60, 1) when y, with t = r->+0x23C.
 GT_FUNCTION(0x08811D30u, func_08811D30, Void, (Game &game, u32, u32 a1, u32 a2, Ptr<Object_08811D30_3> pair)) {
     if (signed_of(a2) < 2) return;
-    Frame frame(game, 0x30u);
-    const u32 source = frame.at(0u);
-    func_0880F0C0(game, source, a1);
-    const Ptr<Object_08811D30_owner> owner = word(game, source);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_0880F0C0, source, 0u);
+    func_0880F0C0(game, &source, a1);
+    const Ptr<Object_08811D30_owner> owner = source.f0;
     if (owner == 0u) gt_core_null_object_check(game);
     u32 object = pair->f0;
     const Ptr<Object_08811684> record = owner->fE8;
@@ -295,14 +296,14 @@ GT_FUNCTION(0x08811D30u, func_08811D30, Void, (Game &game, u32, u32 a1, u32 a2, 
         const Ptr<Object_08811684_3> table = record->f23C;
         func_08811684(game, record, record->f58, second, table + 0x40u, table + 0x60u, 1u);
     }
-    gt_core_holder_destroy(game, source);
+    gt_core_holder_destroy(game, &source.f0);
 }
 
 // Lays out one key of an on-screen keyboard on the window self[0x48] (nothing when null): prepares the window (4 slots)
 // when needed, draws the two halves of the key record self[0x23C] into the colour copy on the frame (alpha 0 when
 // index < 0, else dimmed by self[0x10] when dim != 0; 1.0f or 0.5f when flag == 0) and the key's glyph.
 GT_FUNCTION(0x08812A8Cu, func_08812A8C, Void, (Game &game, Ptr<Object_08812A8C> self, u32 key, u32 flag, u32 index, u32 dim)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_0880E024_1> window = self->f48;
     if (window == 0u) return;
     const Ptr<Object_08812A8C_list> list = address_of(self->f21C);
@@ -347,7 +348,7 @@ GT_FUNCTION(0x08812A8Cu, func_08812A8C, Void, (Game &game, Ptr<Object_08812A8C> 
 // The clock window at self[0x40] (nothing when null): prepares it unless func_089DDC94 gives 0xE, then draws the two halfwords of the
 // record from func_08C7B018 (at +6 and +8, the first taken modulo 12 with its own marker row) as digits from the table at self[0x220].
 GT_FUNCTION(0x08812CECu, func_08812CEC, Void, (Game &game, Ptr<Object_08812CEC> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_0880E024_1> window = self->f40;
     if (window == 0u) return;
     const Ptr<Object_08812CEC_list> list = address_of(self->f220);
@@ -392,7 +393,7 @@ GT_FUNCTION(0x08812CECu, func_08812CEC, Void, (Game &game, Ptr<Object_08812CEC> 
 // self[0x27C] = n at its last value (the quotient left after the loop, as the asm stores s0).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (window == 0u) return;`; `for (u32 i = 0u; i != 4u; ++i) {`; `if (n != word(rt, self + 0x27Cu)) {`
 GT_FUNCTION(0x08813044u, func_08813044, Void, (Game &game, Ptr<Object_08813044> self, Ptr<Object_08813044_1> q)) {
-    const Frame original_frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_0880E024_1> window = self->fA8;
     if (window == 0u) return;
     const Ptr<Object_08813044_list> list = address_of(self->f220);

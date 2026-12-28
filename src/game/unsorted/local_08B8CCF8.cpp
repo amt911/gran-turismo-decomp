@@ -19,7 +19,8 @@ namespace {
 // Resolves an object through the member-function pointer at self+0x14/+0x18 applied to *holder_slot, asks it for a float through the
 // member-function pointer at self+0x1C/+0x20, wraps the float in a temporary holder and assigns that holder to target.
 u32 call_member_float(Game &game, u32 self, u32 target, u32 holder_slot) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 adjustment = word(game, self + 0x18u);
     const u32 holder = word(game, holder_slot);
     u32 function = word(game, self + 0x14u);
@@ -41,9 +42,9 @@ u32 call_member_float(Game &game, u32 self, u32 target, u32 holder_slot) {
     }
     high_word_before(game, high);
     const float value = call_pointer(game, getter, {receiver, resolved}).f0;
-    func_08B8C5AC(game, frame.at(0u), value);
-    if (target != frame.at(0u)) gt_core_holder_reset(game, target, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08B8C5AC(game, address_of(local_0), value);
+    if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

@@ -15,7 +15,7 @@ enum class Slot { Half, UnsignedByte };
 
 // ---- the 0x089327DC getter family: v0 = a halfword or byte of a block 0x08936584 fills ----
 GT_FUNCTION(0x089327DCu, func_089327DC, Word, (Game &game, Ptr<Object_089327DC> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_089364AC> container = func_089363FC(game);
     const u32 low = self->f28;
     const u32 high = self->f2C;
@@ -25,7 +25,7 @@ GT_FUNCTION(0x089327DCu, func_089327DC, Word, (Game &game, Ptr<Object_089327DC> 
 }
 
 GT_FUNCTION(0x08932818u, func_08932818, Word, (Game &game, Ptr<Object_08932818> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_089364AC> container = func_089363FC(game);
     const u32 low = self->f28;
     const u32 high = self->f2C;
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08932818u, func_08932818, Word, (Game &game, Ptr<Object_08932818> 
 }
 
 GT_FUNCTION(0x08932854u, func_08932854, Word, (Game &game, Ptr<Object_08932854> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_089364AC> container = func_089363FC(game);
     const u32 low = self->f78;
     const u32 high = self->f7C;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08932854u, func_08932854, Word, (Game &game, Ptr<Object_08932854> 
 }
 
 GT_FUNCTION(0x089328CCu, func_089328CC, Word, (Game &game, Ptr<Object_089328CC> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_089364AC> container = func_089363FC(game);
     const u32 low = self->f38;
     const u32 high = self->f3C;
@@ -55,7 +55,7 @@ GT_FUNCTION(0x089328CCu, func_089328CC, Word, (Game &game, Ptr<Object_089328CC> 
 }
 
 GT_FUNCTION(0x08932908u, func_08932908, Word, (Game &game, Ptr<Object_08932908> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_089364AC> container = func_089363FC(game);
     const u32 low = self->f28;
     const u32 high = self->f2C;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08932908u, func_08932908, Word, (Game &game, Ptr<Object_08932908> 
 }
 
 GT_FUNCTION(0x08935FC8u, func_08935FC8, Word, (Game &game, Ptr<Object_08935FC8> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_089364AC> container = func_089363FC(game);
     const u32 low = self->f28;
     const u32 high = self->f2C;

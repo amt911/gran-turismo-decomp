@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089D.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/08A7.hpp"
@@ -25,10 +26,12 @@ using namespace structured;
 // When the object's +0xC0 source is nonzero, compares the string at the pointer argument with four literals and updates
 // the pair at +0xF0/+0xF4 (toggling byte +0xFB) when it changed.
 GT_FUNCTION(0x089AF334u, func_089AF334, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_089AF334_1> string_pointer)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(Object_089DFAAC_1, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
     const Ptr<Object_08808D54> source = object->fC0;
     if (source == 0u) return;
-    func_089DFAAC(game, source, frame.at(0x18u), frame.at(0x1Cu));
+    func_089DFAAC(game, source, &local_18, &local_1C);
     struct Literal {
         u32 text;
         u32 slot;
@@ -62,14 +65,14 @@ GT_FUNCTION(0x089AF334u, func_089AF334, Void, (Game &game, Ptr<Object_08809BB0_1
         first = 0u;
         second = 0u;
     } else if (compare({0x08CA511Cu, 0x10u, 5u, 4u, true}) == 0u) {
-        first = word(game, frame.at(0x18u)) - 1u;
+        first = local_18.f0 - 1u;
         second = 0u;
     } else if (compare({0x08CA5114u, 0x0Cu, 3u, 2u, false}) == 0u) {
         first = 0u;
-        second = word(game, frame.at(0x1Cu)) - 1u;
+        second = local_1C - 1u;
     } else if (compare({0x08CA5128u, 0x08u, 1u, 0u, true}) == 0u) {
-        first = word(game, frame.at(0x18u)) - 1u;
-        second = word(game, frame.at(0x1Cu)) - 1u;
+        first = local_18.f0 - 1u;
+        second = local_1C - 1u;
     } else {
         first = 0u;
         second = 0u;
@@ -86,7 +89,7 @@ GT_FUNCTION(0x089AF334u, func_089AF334, Void, (Game &game, Ptr<Object_08809BB0_1
 GT_FUNCTION(0x089D7300u, func_089D7300, Word, (Game &game, u32 mode, u32 value)) {
     if (mode != 1u) return 1u;
     if (value != 0xFFFFu) return 0xFFFFu;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     func_08B2095C(game, 0x08CF5268u, 0x08C8CFE8u, 0x29u);
     func_08B2095C(game, 0x08CF5260u, 0x08C8CFD8u, 2u);
     func_0897D534(game, 0x08CF51CCu, 0x08CA70D4u, 0x089D7D98u, 0x089D7D54u);
@@ -120,7 +123,7 @@ GT_FUNCTION(0x089D7300u, func_089D7300, Word, (Game &game, u32 mode, u32 value))
 GT_FUNCTION(0x08A0D214u, func_08A0D214, Word, (Game &game, u32 mode, u32 value)) {
     if (mode != 1u) return 1u;
     if (value != 0xFFFFu) return 0xFFFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     func_08A92114(game, 0x08CF6044u, 0x08CA948Cu, 0x120u, 0x08A0CF94u, 0x08A0DF10u, 0x08A0CFB8u);
     func_0897D534(game, 0x08CF6034u, 0x08CA948Cu, 0x08A0E0D4u, 0x08A0E090u);
     struct Entry {
@@ -153,7 +156,7 @@ GT_FUNCTION(0x08A0D214u, func_08A0D214, Word, (Game &game, u32 mode, u32 value))
 // Walks the list (two virtual dispatch modes) and forwards each item's values to the list's virtual methods; releases
 // temporaries with the holder destroy call.
 GT_FUNCTION(0x08A77D80u, func_08A77D80, Word, (Game &game, Ptr<Object_08A77D80> list, Ptr<Object_08A77D80_1> item_pointer)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const auto require = [&](u32 pointer, u32 message) {
         if (pointer == 0u) gt_core_null_object_check(game);
     };
@@ -163,50 +166,50 @@ GT_FUNCTION(0x08A77D80u, func_08A77D80, Word, (Game &game, Ptr<Object_08A77D80> 
         const u32 count = call_virtual(game, item, 0x7Cu, {item}).v0;
         const u32 after_prepare = call_virtual(game, list, 0x80u, {list, count}).v0;
         if (count == 0u) return after_prepare;
-        const u32 value = frame.at(8u);
+        GT_LOCAL(u32, value, 8u);
         u32 index = 0u;
         u32 last = 0u;
         do {
             const u32 store = list->f0->f88;
             item = item_pointer->f0;
             require(item, 0x08CB0E38u);
-            call_virtual(game, item, 0x84u, {value, item, index});
-            call_pointer(game, store, {list, index, value});
+            call_virtual(game, item, 0x84u, {address_of(value), item, index});
+            call_pointer(game, store, {list, index, address_of(value)});
             ++index;
-            last = gt_core_holder_destroy(game, value);
+            last = gt_core_holder_destroy(game, &value);
         } while (count != index);
         return last;
     }
     if (call_virtual(game, list, 0x90u, {list}).v0 == 0u) return 0u;
     u32 item = item_pointer->f0;
     require(item, 0x08CB0E38u);
-    const u32 first = frame.at(0xCu);
-    const u32 second = frame.at(0x10u);
-    const u32 text = frame.at(4u);
-    const u32 scratch = frame.at(0u);
-    call_virtual(game, item, 0xA8u, {first, item});
+    GT_LOCAL(u32, first, 0xCu);
+    GT_LOCAL(u32, second, 0x10u);
+    GT_LOCAL(u32, text, 4u);
+    GT_LOCAL(u32, scratch, 0u);
+    call_virtual(game, item, 0xA8u, {address_of(first), item});
     for (;;) {
-        Ptr<Object_08A77D80_record> record = word(game, first);
+        Ptr<Object_08A77D80_record> record = first;
         require(record, 0x08CB0E90u);
         Ptr<Object_08A77D80_member> member = record->f14;
         if (call_virtual(game, member, 8u, {member}).v0 == 0u) {
-            return gt_core_holder_destroy(game, first);
+            return gt_core_holder_destroy(game, &first);
         }
         call_virtual(game, member, 0xCu, {member});
-        record = word(game, first);
+        record = first;
         require(record, 0x08CB0E90u);
-        func_08A76ABC(game, second, address_of(record->f14->f4));
+        func_08A76ABC(game, address_of(second), address_of(record->f14->f4));
         const u32 store = list->f0->fA0;
-        item = word(game, second);
+        item = second;
         require(item, 0x08CB0E38u);
-        call_virtual(game, item, 0x84u, {text, item, 0u});
-        item = word(game, second);
+        call_virtual(game, item, 0x84u, {address_of(text), item, 0u});
+        item = second;
         require(item, 0x08CB0E38u);
-        call_virtual(game, item, 0x84u, {scratch, item, 1u});
-        call_pointer(game, store, {list, text, scratch});
-        gt_core_holder_destroy(game, scratch);
-        gt_core_holder_destroy(game, text);
-        gt_core_holder_destroy(game, second);
+        call_virtual(game, item, 0x84u, {address_of(scratch), item, 1u});
+        call_pointer(game, store, {list, address_of(text), address_of(scratch)});
+        gt_core_holder_destroy(game, &scratch);
+        gt_core_holder_destroy(game, &text);
+        gt_core_holder_destroy(game, &second);
     }
 }
 

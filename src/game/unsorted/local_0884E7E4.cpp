@@ -16,13 +16,14 @@ namespace {
 // positive count the held object's virtual +0x3C is forwarded to `set` (as 0/1 for the `as_bool` sites), otherwise `get`
 // formats the value into the temporary at sp and that is assigned to the output (then released as well).
 u32 convert_from_source(Game &game, u32 out, u32 a1, u32 count, u32 holder, u32 make, u32 make_message, u32 convert, u32 held_message, u32 set, u32 get, bool as_bool) {
-    Frame frame(game, 0x30u);
-    const u32 made = frame.at(4u);
-    call_address(game, make, {made, a1});
-    const u32 object = word(game, made);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, made, 4u);
+    call_address(game, make, {address_of(made), a1});
+    const u32 object = made;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = call_address(game, convert, {object}).v0;
-    gt_core_holder_destroy(game, made);
+    gt_core_holder_destroy(game, &made);
     if (static_cast<s32>(count) > 0) {
         const u32 held = word(game, holder);
         if (held == 0u) gt_core_null_object_check(game);
@@ -30,9 +31,9 @@ u32 convert_from_source(Game &game, u32 out, u32 a1, u32 count, u32 holder, u32 
         return call_address(game, set, {converted, as_bool ? (value != 0u ? 1u : 0u) : value}).v0;
     }
     const u32 text = call_address(game, get, {converted}).v0;
-    adhoc_new_integer_object(game, frame.at(0u), text);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), text);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

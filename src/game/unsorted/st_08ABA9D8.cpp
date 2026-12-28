@@ -122,9 +122,9 @@ GT_FUNCTION(0x08B86CA8u, func_08B86CA8, Word, (Game &game, Ptr<Object_08A56884> 
         u32 holder;
         u32 method;
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-            holder = self->f38.f0[0u];
+            holder = self->f38;
             if (holder == 0u) gt_core_null_object_check(game);
             method = Ptr<Object_08A56884>(holder)->f0->f124;
         }

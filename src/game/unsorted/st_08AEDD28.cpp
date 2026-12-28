@@ -60,14 +60,19 @@ GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> 
     constexpr u32 kBlock = 0x08D41AD0u;
     constexpr u32 kTable = 0x08D42040u;
     constexpr u32 kMix = 0x08D46040u;
-    Frame frame(game, 0x50u);
-    put(game, frame.at(0u), output);
-    put(game, frame.at(4u), frames_in);
-    put(game, frame.at(8u), a2);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    local_0 = output;
+    local_4 = frames_in;
+    local_8 = a2;
     if (signed_of(word(game, kBlock + 0x47Cu)) <= 0) {
-        return word(game, frame.at(8u));
+        return local_8;
     }
-    put(game, frame.at(0x10u), frames_in - 1u);
+    local_10 = frames_in - 1u;
     u32 index = 0u;
     u32 offset = 0u;
     for (;;) {
@@ -79,7 +84,7 @@ GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> 
             continue;
         }
         const u32 samples = func_08AECF9C(game, channel);
-        put(game, frame.at(0xCu), samples);
+        local_C = samples;
         if (signed_of(samples) <= 0) {
             channel->f39 = 0u;
             ++index;
@@ -88,12 +93,12 @@ GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> 
             continue;
         }
         channel->f39 = 1u;
-        put(game, frame.at(0xCu), static_cast<u32>(signed_of(samples) >> 2));
-        u32 frames = word(game, frame.at(4u));
+        local_C = static_cast<u32>(signed_of(samples) >> 2);
+        u32 frames = local_4;
         if (channel->f60A4 != 0x1000u) {
             const s32 rate = s16_at(game, channel + 0x60A4u);
             const s32 position = s16_at(game, channel + 0x60A6u);
-            frames = static_cast<u32>((position + signed_of(word(game, frame.at(0x10u))) * rate + 0xFFF) >> 12) + 1u;
+            frames = static_cast<u32>((position + signed_of(local_10) * rate + 0xFFF) >> 12) + 1u;
         }
         const u32 available = func_08AECFA4(game, channel, 0u);
         u32 filled = 0u;
@@ -122,11 +127,11 @@ GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> 
                 gt_libc_memset(game, kTable + (filled << 2), 0u, (frames - filled) << 2);
         }
         // From here the count is the caller's again; resampling below replaces it.
-        frames = word(game, frame.at(4u));
+        frames = local_4;
         if (!direct && channel->f60A4 != 0x1000u) {
             const s32 rate = s16_at(game, channel + 0x60A4u);
             s32 position = s16_at(game, channel + 0x60A6u);
-            s32 remaining = signed_of(word(game, frame.at(4u)));
+            s32 remaining = signed_of(local_4);
             if (remaining > 0) {
                 Ptr<u16> out_at = kMix;
                 do {
@@ -152,13 +157,13 @@ GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> 
         }
         if (word(game, kBlock + 0x490u) != 0u) {
             if ((func_08AE0968(game, channel->f8) & 1u) != 0u)
-                call_pointer(game, word(game, kBlock + 0x490u), {channel->f8, source, word(game, frame.at(4u))});
+                call_pointer(game, word(game, kBlock + 0x490u), {channel->f8, source, local_4});
         }
         const s32 left = channel->f40;
         const s32 right = channel->f42;
-        Ptr<s16> out_at = word(game, frame.at(0u));
-        s32 remaining = signed_of(word(game, frame.at(4u)));
-        if (word(game, frame.at(8u)) == 0u) {
+        Ptr<s16> out_at = local_0;
+        s32 remaining = signed_of(local_4);
+        if (local_8 == 0u) {
             while (remaining > 0) {
                 const s32 in_left = source->f0;
                 const s32 in_right = source->f2;
@@ -185,20 +190,20 @@ GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> 
                 ++out_at;
             }
         }
-        u32 finished = word(game, frame.at(0xCu));
+        u32 finished = local_C;
         if (signed_of(frames) < signed_of(finished)) finished = frames;
         func_08AED010(game, channel, finished);
-        put(game, frame.at(8u), 0u);
+        local_8 = 0u;
         ++index;
         offset += 0x60B0u;
         if (signed_of(index) >= s32_at(game, kBlock + 0x47Cu)) break;
     }
-    return word(game, frame.at(8u));
+    return local_8;
 }
 
 // (holder, vector): calls 0x08AF2724(*holder) for a vector and returns their dot product in f0 (0.0f when the result is null).
 GT_FUNCTION(0x08AF2758u, func_08AF2758, Float, (Game &game, Ptr<Object_08909B30_1> holder, Ptr<Vector3> vector)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Vector3> other = func_08AF2724(game, holder->f0);
     float dot = 0.0f;
     if (other != 0u) {

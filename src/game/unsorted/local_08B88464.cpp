@@ -18,7 +18,7 @@ using namespace structured;
 namespace {
 
 u32 static_guard(Game &game, u32 flag, u32 slot, u32 ctor) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 answer = slot;
     const s32 guard = s8_at(game, flag);
     if (guard == 0) {

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0889C2C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0890.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/08AF.hpp"
@@ -26,8 +27,11 @@ using namespace structured;
 // When the control block cannot be allocated, the new object is destroyed first.
 GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, Ptr<Object_08899E34> out, u32 host, Ptr<Object_0889C2C0_2> block_a, Ptr<Object_0889C2C0_2> block_b, u32 a4, Ptr<Object_0889C2C0_5> user)) {
     const u32 flag = a4 & 0xFFu;
-    Frame frame(game, 0x80u);
-    const u32 buffer = frame.at(0x24u);
+    GT_FRAME(0x80u);
+    GT_LOCAL(Object_0890A78C_5, local_4, 4u);
+    GT_LOCAL(Object_08BAC9EC_7, local_C, 0xCu);
+    GT_LOCAL(Object_0890A78C_5, local_14, 0x14u);
+    GT_LOCAL(u8, buffer, 0x24u);
     const Ptr<Object_088737EC> object = static_cast<u32>(func_08B62344(game, 0xBA0u));
     func_08BACF7C(game, object, block_a, block_b);
     out->f0 = object;
@@ -69,40 +73,40 @@ GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, Ptr<Object_08899E34> 
     func_08B8E380(game, out + 4u, object, object);
 
     const u32 name_owner = call_virtual(game, host, 0x104u, {host}).v0;
-    func_088A0DD4(game, flag == 0u ? 4u : 5u, 0u, name_owner, buffer, 0x20u);
+    func_088A0DD4(game, flag == 0u ? 4u : 5u, 0u, name_owner, address_of(buffer), 0x20u);
     Ptr<Object_088737EC> made = out->f0;
     Ptr<Object_08BACAE8> block = out->f4;
     put(game, frame.at(0x1Cu), made);
     put(game, frame.at(0x20u), block);
     retain_block(game, block);
-    func_0890A188(game, made + 0x20u, block_a, buffer, 0x08CA08BCu, 0u, user, frame.at(0x1Cu));
+    func_0890A188(game, made + 0x20u, block_a, address_of(buffer), 0x08CA08BCu, 0u, user, frame.at(0x1Cu));
     release_block(game, word(game, frame.at(0x20u)));
 
-    func_088A0DD4(game, flag == 0u ? 6u : 7u, 0u, name_owner, buffer, 0x20u);
+    func_088A0DD4(game, flag == 0u ? 6u : 7u, 0u, name_owner, address_of(buffer), 0x20u);
     made = out->f0;
     block = out->f4;
-    put(game, frame.at(0x14u), made);
-    put(game, frame.at(0x18u), block);
+    local_14.f0 = made;
+    local_14.f4 = block;
     retain_block(game, block);
-    func_0890A78C(game, made + 0x28u, block_a, buffer, 0u, user, frame.at(0x14u));
-    release_block(game, word(game, frame.at(0x18u)));
+    func_0890A78C(game, made + 0x28u, block_a, address_of(buffer), 0u, user, &local_14);
+    release_block(game, local_14.f4);
 
-    func_088A0DD4(game, 0xAu, 0u, name_owner, buffer, 0x20u);
+    func_088A0DD4(game, 0xAu, 0u, name_owner, address_of(buffer), 0x20u);
     const u32 target = out->f0 + 0x58u;
-    put(game, frame.at(0xCu), 0u);
-    put(game, frame.at(0x10u), 0u);
-    func_08BAC9EC(game, target, block_a, buffer, 0x08CA08C4u, user, 0x08BAC228u, 0x10u, frame.at(0xCu));
-    release_block(game, word(game, frame.at(0x10u)));
+    local_C.f0 = 0u;
+    local_C.f4 = 0u;
+    func_08BAC9EC(game, target, block_a, address_of(buffer), 0x08CA08C4u, user, 0x08BAC228u, 0x10u, &local_C);
+    release_block(game, local_C.f4);
 
     if (call_virtual(game, host, 0xFCu, {host}).v0 == 0u) return;
-    func_088A0DD4(game, 3u, 0u, name_owner, buffer, 0x20u);
+    func_088A0DD4(game, 3u, 0u, name_owner, address_of(buffer), 0x20u);
     made = out->f0;
     block = out->f4;
-    put(game, frame.at(8u), block);
-    put(game, frame.at(4u), made);
+    local_4.f4 = block;
+    local_4.f0 = made;
     retain_block(game, block);
-    func_0890A78C(game, made + 0x60u, block_b, buffer, 0u, user, frame.at(4u));
-    release_block(game, word(game, frame.at(8u)));
+    func_0890A78C(game, made + 0x60u, block_b, address_of(buffer), 0u, user, &local_4);
+    release_block(game, local_4.f4);
 }
 
 } // namespace gt::game

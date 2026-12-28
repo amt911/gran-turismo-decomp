@@ -27,7 +27,7 @@ GT_FUNCTION(0x08909D98u, func_08909D98, Void, (Game &game, Ptr<Object_08909D98> 
     u32 block;
     u32 target = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
         const Ptr<Object_088853F0_1> word_8 = self->f8[0u];
         if (word_8 != 0u) func_08AF8AB0(game, word_8);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A4EE1C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/functions/08A4.hpp"
@@ -20,7 +21,9 @@ using namespace structured;
 // for ordinary kinds, appends a 16-byte entry to the list at +0x98. Returns 1 only when that entry did not fit and the mode is not 0x200.
 GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> self, Ptr<Object_08A4EE1C_1> info, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A50634_3, local_4, 4u);
     const float extra_width = self->f64;
     const u32 kind = info->f0;
 
@@ -89,9 +92,9 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> 
         width = advance;
     } else {
         const Ptr<Object_08A50288> font = self->f78;
-        func_08A50634(game, font, pointer_cast<Object_08A50634_1>(info), frame.at(0u), frame.at(4u));
+        func_08A50634(game, font, pointer_cast<Object_08A50634_1>(info), &local_0, &local_4);
         const Ptr<Object_08A4EE1C_record_v2> record = func_08A50288(game, font, info);
-        const float scale = 14.0f / static_cast<float>(s32_at(game, frame.at(4u)));
+        const float scale = 14.0f / static_cast<float>(s32_at(game, address_of(local_4)));
         const float record_advance = psp_mul(static_cast<float>(record->f4), 0.015625f);
         along = psp_mul(scale, static_cast<float>(record->f0));
         advance = psp_mul(scale, record_advance);
@@ -120,8 +123,8 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> 
         if (func_08C1CCD0(game, 0x08CDF4A8u, 0x08CDF4F0u, address_of(info->f0)) != 0u) {
             func_08A4EE08(game, self, flag);
         } else {
-            put(game, frame.at(4u), self->f70);
-            if (func_08C1CD74(game, 0x08CDF4F0u, 0x08CDF56Cu, frame.at(4u)) != 0u) {
+            local_4.f0 = self->f70;
+            if (func_08C1CD74(game, 0x08CDF4F0u, 0x08CDF56Cu, &local_4.f0) != 0u) {
                 func_08A4E6F4(game, self, 1u, flag);
             }
         }
@@ -151,10 +154,10 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> 
 // tail-calls 0x08C25730(range, end, begin) at capacity, else calls 0x08A6972C on the old element if end is set and
 // advances end. v0 is the count when it is not one.
 GT_FUNCTION(0x08A75ED8u, func_08A75ED8, Void, (Game &game, Ptr<Object_08A75ED8> range)) {
-    const Ptr<Object_08808608> begin = range->f0;
-    Ptr<Object_08808608> tail_end = 0u;
+    const Ptr<u32> begin = range->f0;
+    Ptr<u32> tail_end = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         u32 end = range->f4;
         const u32 count = static_cast<u32>(signed_of(end - begin) >> 2);

@@ -69,7 +69,7 @@ using namespace st_089E0768;
 // texture differs from the object's measured one at +0x210, the quad is rescaled and recentred to match.
 GT_FUNCTION(0x089E0768u, func_089E0768, Void,
             (Game &game, Ptr<Object_089BE884> object, Ptr<Object_08809BB0_1> sprite, Ptr<Object_089E02C4_2> texture, u32 quad_argument, u32 blend_argument, float x, float y)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
 
     // The four texture corners, in texels of this texture, as an array on the stack.
     const float width = texture->f18;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x089E0768u, func_089E0768, Void,
 // temporary strings, reloads the strings at +0x184/+0x188/+0x18C and releases a string made from object+0x1E0.
 GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, Ptr<Object_0899AFCC> object, Ptr<Object_08809BB0_1> extra)) {
     constexpr u32 source_text = 0x08CF6ED8u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     func_08994B6C(game, object, extra);
     const u32 field_19C = word(game, object + 0x19Cu);
     put(game, object + 0x1A8u, field_19C);
@@ -172,14 +172,14 @@ GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, Ptr<Object_0899AFCC> 
     clear_word_vector_r393(game.rt, game.ctx, object + 0x168u, frame.at(0x28u), frame.at(2u));
     clear_word_vector_r393(game.rt, game.ctx, object + 0x174u, frame.at(0x1Cu), frame.at(1u));
 
-    const u32 first = frame.at(0x18u);
-    func_08969188(game, first, source_text);
-    func_089E5E90(game, object, extra, first);
-    gt_core_holder_destroy(game, first);
-    const u32 second = frame.at(0x14u);
-    func_08969188(game, second, source_text);
-    func_089E6218(game, object, extra, second);
-    gt_core_holder_destroy(game, second);
+    GT_LOCAL(u32, first, 0x18u);
+    func_08969188(game, &first, source_text);
+    func_089E5E90(game, object, extra, &first);
+    gt_core_holder_destroy(game, &first);
+    GT_LOCAL(u32, second, 0x14u);
+    func_08969188(game, &second, source_text);
+    func_089E6218(game, object, extra, &second);
+    gt_core_holder_destroy(game, &second);
 
     for (u32 i = 0u; i < 3u; ++i) {
         const u32 slot = object + 0x184u + i * 4u;
@@ -203,7 +203,7 @@ GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, Ptr<Object_0899AFCC> 
 // (size): resizes the vector of 12-byte elements of 0x089F9BFC to `size`, destroys the temporary the resize filled and
 // empties the registry's tree. Returns the tree's header node.
 GT_FUNCTION(0x089FB3A4u, func_089FB3A4, Word, (Game &game, u32 size)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08C0E874> container = func_089F9BFC(game);
     const u32 filler = frame.at(4u);
     put(game, filler + 4u, 0u);
@@ -235,7 +235,7 @@ GT_FUNCTION(0x089FB3A4u, func_089FB3A4, Word, (Game &game, u32 size)) {
 // positive, func_08B8542C(rep, &record) frees it).
 GT_FUNCTION(0x08A0A398u, func_08A0A398, Void, (Game &game, u32 self, Ptr<u32> object)) {
     constexpr u32 kEmpty = 0x08D74FD0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 record = frame.at(4u);
     put(game, record, 0x08CCD9F0u);
     put(game, frame.at(8u), kEmpty + 0xCu);
@@ -252,7 +252,7 @@ GT_FUNCTION(0x08A0A398u, func_08A0A398, Void, (Game &game, u32 self, Ptr<u32> ob
 
 // Calls 0x089670A0(a1) and returns 2 when its result is 2 or 3, else 1.
 GT_FUNCTION(0x08A17B38u, func_08A17B38, Word, (Game &game, Ptr<Object_08A17B38>, Ptr<Object_08808D54> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = func_089670A0(game, a1);
     return result - 2u < 2u ? 2u : 1u;
 }

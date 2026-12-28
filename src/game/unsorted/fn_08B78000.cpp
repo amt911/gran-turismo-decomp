@@ -15,7 +15,7 @@ using namespace structured;
 GT_FUNCTION(0x08B78040u, func_08B78040, Word, (Game &game, u32 self, Ptr<Object_08B77F84_2> second)) {
     u32 result;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         result = func_08B796C4(game);
     }
     return func_08B77F84(game, result, self, second);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B785A4u, func_08B785A4, Word, (Game &game, u32 a0)) {
 GT_FUNCTION(0x08B78750u, func_08B78750, Word, (Game &game, u32 self, Ptr<Object_08B77F84_2> second)) {
     u32 result;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         result = func_08B796C4(game);
     }
     return func_08B7865C(game, result, self, second);
@@ -57,14 +57,14 @@ GT_FUNCTION(0x08B78750u, func_08B78750, Word, (Game &game, u32 self, Ptr<Object_
 GT_FUNCTION(0x08B78E7Cu, func_08B78E7C, Word, (Game &game, Ptr<Object_08B6197C_1> self, u32 second, u32 third)) {
     u32 value = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         value = func_08B796C4(game);
     }
     return func_08B789A4(game, value, self, second, third);
 }
 
 GT_FUNCTION(0x08B78EC8u, func_08B78EC8, Word, (Game &game, Ptr<Object_08B78EC8> a0, u32 a1, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     {
         const Ptr<Object_08B78EC8> out = a0;
         put(game, 0x08D774A8u, 0u);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B78EC8u, func_08B78EC8, Word, (Game &game, Ptr<Object_08B78EC8> 
 // Put-area copy in the style of xsputn: self holds the stream (put +0, free run +8, flags +0xC, end +0x10, size +0x14, writer +0x1C / +0x24);
 // request holds {entry array +0, byte count +8}. Returns 0 when all is taken, -1 on failure.
 GT_FUNCTION(0x08B79074u, func_08B79074, Word, (Game &game, Ptr<Object_08B6197C_1> self, Ptr<Object_08B79074_1> request)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (request->f8 == 0u) {
         return 0u;
     }
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08B79074u, func_08B79074, Word, (Game &game, Ptr<Object_08B6197C_1
 GT_FUNCTION(0x08B796E8u, func_08B796E8, Word, (Game &game, Ptr<Object_08B796E8> self, u32 a1_value, Ptr<u8> a2_value)) {
     constexpr u32 kDefault = 0x08CB5E98u;
     u32 result = kDefault;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (a2_value != 0u) {
         const u32 first = gt_libc_strcmp(game, a2_value, kDefault);
         bool store = true;
@@ -317,7 +317,7 @@ GT_FUNCTION(0x08B79788u, func_08B79788, Word, (Game &)) {
 GT_FUNCTION(0x08B79794u, func_08B79794, Word, (Game &game, u32 self, Ptr<u8> second)) {
     u32 result;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         result = func_08B796C4(game);
     }
     return func_08B796E8(game, result, self, second);
@@ -327,7 +327,7 @@ GT_FUNCTION(0x08B79794u, func_08B79794, Word, (Game &game, u32 self, Ptr<u8> sec
 // restores sp, so the frame is gone before the tail call.
 GT_FUNCTION(0x08B797D0u, func_08B797D0, Word, (Game &game)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B796C4(game);
     }
     return func_08B79788(game);
@@ -336,7 +336,7 @@ GT_FUNCTION(0x08B797D0u, func_08B797D0, Word, (Game &game)) {
 // Gives the stream its buffer. Flag 2 (halfword at +0xC): the one-byte area inside the object at +0x43. Otherwise the descriptor at +0xE
 // is statted to pick the flags, and a 0x400-byte buffer is allocated (the small area if that fails); a character device may set flag 1.
 GT_FUNCTION(0x08B797F0u, func_08B797F0, Void, (Game &game, Ptr<Object_08B6197C_1> stream)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const auto flags = [&]() -> u32 { return stream->fC; };
     const auto set_flags = [&](u32 value) { stream->fC = value; };
     const auto small_area = [&]() {
@@ -387,7 +387,7 @@ GT_FUNCTION(0x08B797F0u, func_08B797F0, Void, (Game &game, Ptr<Object_08B6197C_1
 
 // func_08B79F58(key = a0, value = a1): a table of 32 slots per cell (cell[0] = next cell, value at cell + 4 + 4 * (key % 32), key at cell + 0x84 + 4 * (key % 32)), the first cell at D_08D72D1C, filled under sceKernelCpuSuspendIntr: value[0x37C] = key; the first cell whose slot is empty takes (value, key) and answers 0, a cell whose slot already holds the key answers -1 (nothing changes), and when the chain ends a new 0x104-byte cell (func_08B35DAC(D_08CE0E60, 0x104), cleared with func_08B36018) takes the pair and is linked at the last cell's [0] under a second suspend / resume.
 GT_FUNCTION(0x08B79F58u, func_08B79F58, Word, (Game &game, u32 key, Ptr<Object_08B79F58_1> value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 mask = call_address(game, 0x08C7A888u, {key, value}).v0;
     const u32 sign = static_cast<u32>(signed_of(key) >> 31) >> 27;
     const u32 slot = ((key + sign) & 0x1Fu) - sign;
@@ -423,7 +423,7 @@ GT_FUNCTION(0x08B79F58u, func_08B79F58, Word, (Game &game, u32 key, Ptr<Object_0
 }
 
 GT_FUNCTION(0x08B7A2C8u, func_08B7A2C8, Word, (Game &game, Ptr<Object_08B7865C> a0, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     {
         const Ptr<Object_08B7865C> out = a0;
         const u32 first = a1;
@@ -441,7 +441,7 @@ GT_FUNCTION(0x08B7A2C8u, func_08B7A2C8, Word, (Game &game, Ptr<Object_08B7865C> 
 
 // Records an owner and a cleared word on the object the getter returns.
 GT_FUNCTION(0x08B7AD14u, func_08B7AD14, Word, (Game &game, u32 owner)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B7AD14_result> object = func_08B796C4(game);
     object->fA8 = owner;
     object->fAC = 0u;
@@ -453,7 +453,7 @@ GT_FUNCTION(0x08B7AD14u, func_08B7AD14, Word, (Game &game, u32 owner)) {
 // node. The word at +0x3C, when set, is tail called with this. v0 = the last callback's result (or (count-1)<<2 for an
 // empty node, or 0x08B796C4's result when nothing runs).
 GT_FUNCTION(0x08B7AFDCu, func_08B7AFDC, Void, (Game &game, Ptr<Object_08B7AFDC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (self == 0u) {
         self = func_08B796C4(game);
     }
@@ -484,7 +484,7 @@ GT_FUNCTION(0x08B7AFDCu, func_08B7AFDC, Void, (Game &game, Ptr<Object_08B7AFDC> 
 // gives 0xFFFFFFFF, otherwise the byte at the position, which advances with the count decremented.
 GT_FUNCTION(0x08B7B298u, func_08B7B298, Word, (Game &game, Ptr<Object_08B6197C_1> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (func_08B7B0CC(game, self) != 0u) {
             return 0xFFFFFFFFu;
         }
@@ -505,7 +505,7 @@ GT_FUNCTION(0x08B7B298u, func_08B7B298, Word, (Game &game, Ptr<Object_08B6197C_1
 // buffer allocates (size, or 0x400 when 0, and 0x400 again when that fails, which answers -1).
 // v0 = 0 on success, -1 on the failures above.
 GT_FUNCTION(0x08B7B3C0u, func_08B7B3C0, Void, (Game &game, Ptr<Object_08B6197C_1> record, Ptr<Object_08B7B3C0_1> buffer, u32 mode, u32 size)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 globals = func_08B796C4(game);
     if (Ptr<Object_08B35E30>(globals)->f38 == 0u) {
         globals = func_08B796C4(game);
@@ -589,7 +589,7 @@ GT_FUNCTION(0x08B7B780u, func_08B7B780, Word, (Game &game, Ptr<Object_08B7B780> 
     u32 flags = self->fC;
     u32 handle;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if ((flags & 0x100u) != 0u) {
             const u32 state = func_08B796C4(game);
             func_08B807FC(game, state, static_cast<u32>(static_cast<s32>(static_cast<s16>(self->fE))), 0u, 2u);
@@ -604,7 +604,7 @@ GT_FUNCTION(0x08B7B780u, func_08B7B780, Word, (Game &game, Ptr<Object_08B7B780> 
 // func_08B7B9AC(dest): strcat. The end of the string at dest (the first zero byte; the asm tests four bytes at a time once dest is aligned, which finds the same byte) is passed to
 // func_08B7BB6C(end, src) (a1 stays the caller's); the answer is dest.
 GT_FUNCTION(0x08B7B9ACu, func_08B7B9AC, Void, (Game &game, Ptr<u8> dest, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 end = dest;
     while (*Ptr<u8>{end} != 0u) ++end;
     func_08B7BB6C(game, end, a1);

@@ -23,7 +23,7 @@ using namespace structured;
 // +0x1AC / +0x1B0 and sets the byte +0x1B4. Returns 1.
 GT_FUNCTION(0x08989060u, func_08989060, Word, (Game &game, Ptr<Object_08969B48> object, float scale_x, float scale_y)) {
     const Ptr<Object_0897D5D0> member = object + 0xF0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_0896ABF4(game, pointer_cast<Object_08808D54>(object), scale_x, scale_y);
     const float height = member->f44;
     const float width = member->f40;
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08989060u, func_08989060, Word, (Game &game, Ptr<Object_08969B48> 
 
 // Finds the entry 0x08ADBE98(self, name, 0) gives and applies 0x08ADCF48 to it with the value (low, high) and flags; -1 when absent.
 GT_FUNCTION(0x08ADD0ACu, func_08ADD0AC, Word, (Game &game, u32 self, u32 name, u32 value_low, u32 value_high, u32 flags, u32, u32, u32)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ADCF48> found = func_08ADBE98(game, self, name, 0u);
     if (found == 0u) return 0xFFFFFFFFu;
     return func_08ADCF48(game, found, 0u, value_low, value_high, flags);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08B53210u, func_08B53210, Word, (Game &game, u32 x, u32 first, u32
 // Constructor of the object: allocates and prepares a 0x14-byte item, hands both to 0x08BB9718 and marks the object
 // ready at +8. Returns the object.
 GT_FUNCTION(0x08BBA134u, func_08BBA134, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BBA134_item> item = static_cast<u32>(func_08B62344(game, 0x14u));
     func_08BBA094(game);
     item->f10 = 0u;

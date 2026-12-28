@@ -31,18 +31,19 @@ void release_cell(Game &game, u32 data, u32 flag) {
 // released (0x08B60804 / 0x08B8542C; the first with the scratch byte sp + 1, the second with sp), and the second cell
 // word is loaded into v0 before its release, so v0 ends as the asm leaves it when the list runs out.
 void register_names(Game &game, u32 self, u32 base, u32 first_function) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_4, 4u);
     call_address(game, base, {self});
     u32 node = call_address(game, first_function, {0u}).v0;
     if (node == 0u) return;  // v0 = the list call's answer, 0
     for (;;) {
-        func_08B85EB8(game, frame.at(4u), word(game, node), frame.at(2u));
-        func_08B88F44(game, frame.at(0x10u), frame.at(4u));
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), word(game, node), frame.at(2u));
+        func_08B88F44(game, frame.at(0x10u), &local_4);
         put(game, frame.at(0x14u), node);  // the pair's second word, the delay slot of the insert
         func_08BE9D90(game, self, frame.at(0x10u));
         release_cell(game, word(game, frame.at(0x10u)), frame.at(1u));
           // `lw v0, 4(sp)` at the head of the second cleanup
-        release_cell(game, word(game, frame.at(4u)), frame.at(0u));
+        release_cell(game, local_4, frame.at(0u));
         node = word(game, node + 0xCu);
         if (node == 0u) return;
     }

@@ -56,23 +56,23 @@ using namespace st_0898B53C;
 // Script accessor of a float attribute at `offset` of the object 0x089896CC finds. a0 = result holder, a2 = mode (0 reads the
 // attribute into a0, 1 sets it from the script value *a3, others do nothing), a3 = pointer to the value.
 static u32 float_attribute_060(Game &game, u32 destination, u32 context, u32 mode, u32 source_cell, u32 offset) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
-        const u32 object_holder = frame.at(4u);
-        func_089896CC(game, object_holder, context);
-        const u32 object = word(game, object_holder);
+        GT_LOCAL(u32, object_holder, 4u);
+        func_089896CC(game, address_of(object_holder), context);
+        const u32 object = object_holder;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 result = frame.at(8u);
-        adhoc_new_float_object(game, result, float_at(game, object + offset));
-        const u32 built = word(game, result);
-        if (destination != result) gt_core_holder_reset(game, destination, built);
-        gt_core_holder_destroy(game, result);
-        return gt_core_holder_destroy(game, object_holder);
+        GT_LOCAL(u32, result, 8u);
+        adhoc_new_float_object(game, address_of(result), float_at(game, object + offset));
+        const u32 built = result;
+        if (destination != address_of(result)) gt_core_holder_reset(game, destination, built);
+        gt_core_holder_destroy(game, &result);
+        return gt_core_holder_destroy(game, &object_holder);
     }
     if (mode != 1u) return 1u;
-    const u32 object_holder = frame.at(0u);
-    func_089896CC(game, object_holder, context);
-    const u32 object = word(game, object_holder);
+    GT_LOCAL(u32, object_holder, 0u);
+    func_089896CC(game, address_of(object_holder), context);
+    const u32 object = object_holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 source = word(game, source_cell);
     if (source == 0u) gt_core_null_object_check(game);
@@ -80,54 +80,54 @@ static u32 float_attribute_060(Game &game, u32 destination, u32 context, u32 mod
     low_word_before(game, method);
     const float value = call_address(game, method, {source}).f0;
     put_float(game, object + offset, value);
-    return gt_core_holder_destroy(game, object_holder);
+    return gt_core_holder_destroy(game, &object_holder);
 }
 
 // Script accessor of a string attribute of the object 0x089896CC finds. a0 = result holder, a2 = mode (0 reads +0x120 into a0,
 // 1 sets +0x120 and the flag +0x1B4 from the script value *a3), a3 = pointer to the value.
 GT_FUNCTION(0x0898B53Cu, func_0898B53C, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898B53C_3> source_cell)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (mode == 0u) {
-        const u32 object_holder = frame.at(0xCu);
-        func_089896CC(game, object_holder, context);
-        const Ptr<Object_0898B53C_object> object = word(game, object_holder);
-        const u32 result = frame.at(0x10u);
+        GT_LOCAL(u32, object_holder, 0xCu);
+        func_089896CC(game, address_of(object_holder), context);
+        const Ptr<Object_0898B53C_object> object = object_holder;
+        GT_LOCAL(u32, result, 0x10u);
         if (object == 0u) gt_core_null_object_check(game);
-        func_08A6D2D4(game, result, address_of(object->f120));
-        const u32 built = word(game, result);
-        if (destination != result) gt_core_holder_reset(game, destination, built);
-        gt_core_holder_destroy(game, result);
-        return gt_core_holder_destroy(game, object_holder);
+        func_08A6D2D4(game, &result, address_of(object->f120));
+        const u32 built = result;
+        if (destination != address_of(result)) gt_core_holder_reset(game, destination, built);
+        gt_core_holder_destroy(game, &result);
+        return gt_core_holder_destroy(game, &object_holder);
     }
     if (mode != 1u) return 1u;
-    const u32 object_holder = frame.at(8u);
-    func_089896CC(game, object_holder, context);
-    const Ptr<Object_0898B53C_object_v2> object = word(game, object_holder);
+    GT_LOCAL(u32, object_holder, 8u);
+    func_089896CC(game, address_of(object_holder), context);
+    const Ptr<Object_0898B53C_object_v2> object = object_holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 source = source_cell->f0;
     if (source == 0u) gt_core_null_object_check(game);
-    const u32 text = frame.at(4u);
-    call_virtual(game, source, 0xCu, {text, source});
-    func_08B855E0(game, address_of(object->f120), text);
+    GT_LOCAL(u32, text, 4u);
+    call_virtual(game, source, 0xCu, {address_of(text), source});
+    func_08B855E0(game, address_of(object->f120), &text);
     object->f1B4 = mode;
-    release_string_060(game.rt, game.ctx, word(game, text), frame.at(0u));
-    return gt_core_holder_destroy(game, object_holder);
+    release_string_060(game.rt, game.ctx, text, frame.at(0u));
+    return gt_core_holder_destroy(game, &object_holder);
 }
 
 // Script accessor of an optional integer (flag at +0x128, value at +0x12C) of the object 0x089896CC finds. a0 = result holder,
 // a2 = mode (0 reads it, -1 when unset; 1 sets it from the script value *a3, a negative one unsets it), a3 = pointer to the value.
 GT_FUNCTION(0x0898BDB4u, func_0898BDB4, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898BDB4_3> source_cell)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode != 0u) {
         if (mode != 1u) return 1u;
     }
-    const u32 object_holder = frame.at(8u);
-    func_089896CC(game, object_holder, context);
+    GT_LOCAL(u32, object_holder, 8u);
+    func_089896CC(game, address_of(object_holder), context);
     if (mode == 0u) {
-        Ptr<Object_0898BDB4_object> object = word(game, object_holder);
+        Ptr<Object_0898BDB4_object> object = object_holder;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 is_set = object->f128;
-        object = word(game, object_holder);
+        object = object_holder;
         u32 result;
         if (is_set != 0u) {
             if (object == 0u) gt_core_null_object_check(game);
@@ -138,7 +138,7 @@ GT_FUNCTION(0x0898BDB4u, func_0898BDB4, Word, (Game &game, u32 destination, u32 
             result = frame.at(0u);
             adhoc_new_integer_object(game, result, 0xFFFFFFFFu);
         }
-        const Ptr<Object_0881B068> built = Ptr<Object_08808608>(result)->f0[0u];
+        const Ptr<Object_0881B068> built = word(game, result);
         if (destination != result) gt_core_holder_reset(game, destination, built);
         gt_core_holder_destroy(game, result);
     } else {
@@ -146,19 +146,19 @@ GT_FUNCTION(0x0898BDB4u, func_0898BDB4, Word, (Game &game, u32 destination, u32 
         if (source == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, source, 0x3Cu, {source}).v0;
         if (signed_of(value) >= 0) {
-            Ptr<Object_0898BDB4_object_v2> object = word(game, object_holder);
+            Ptr<Object_0898BDB4_object_v2> object = object_holder;
             if (object == 0u) gt_core_null_object_check(game);
             object->f128 = mode;
-            object = word(game, object_holder);
+            object = object_holder;
             if (object == 0u) gt_core_null_object_check(game);
             object->f12C = value;
         } else {
-            const Ptr<Object_0898BDB4_object_v3> object = word(game, object_holder);
+            const Ptr<Object_0898BDB4_object_v3> object = object_holder;
             if (object == 0u) gt_core_null_object_check(game);
             object->f128 = 0u;
         }
     }
-    return gt_core_holder_destroy(game, object_holder);
+    return gt_core_holder_destroy(game, &object_holder);
 }
 
 // Script accessor of the float attribute at +0x1AC. a0 = result holder, a2 = mode (0 get, 1 set), a3 = pointer to the value.
@@ -184,36 +184,36 @@ GT_FUNCTION(0x0898C948u, func_0898C948, Word, (Game &game, u32 destination, u32 
 // Script accessor of a float computed by 0x089833AC from the object's part at +0xF0. a0 = result holder, a2 = mode (0 get;
 // 1 only calls virtual +0x54 of the value *a3 and stores nothing), a3 = pointer to the value.
 GT_FUNCTION(0x0898CC60u, func_0898CC60, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898CC60_3> source_cell)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
-        const u32 object_holder = frame.at(4u);
-        func_089896CC(game, object_holder, context);
-        const Ptr<Object_0898CC60_object> object = word(game, object_holder);
+        GT_LOCAL(u32, object_holder, 4u);
+        func_089896CC(game, address_of(object_holder), context);
+        const Ptr<Object_0898CC60_object> object = object_holder;
         if (object == 0u) gt_core_null_object_check(game);
         const float value = func_089833AC(game, address_of(object->fF0));
-        const u32 result = frame.at(8u);
-        adhoc_new_float_object(game, result, value);
-        const u32 built = word(game, result);
-        if (destination != result) gt_core_holder_reset(game, destination, built);
-        gt_core_holder_destroy(game, result);
-        return gt_core_holder_destroy(game, object_holder);
+        GT_LOCAL(u32, result, 8u);
+        adhoc_new_float_object(game, address_of(result), value);
+        const u32 built = result;
+        if (destination != address_of(result)) gt_core_holder_reset(game, destination, built);
+        gt_core_holder_destroy(game, &result);
+        return gt_core_holder_destroy(game, &object_holder);
     }
     if (mode != 1u) return 1u;
-    const u32 object_holder = frame.at(0u);
-    func_089896CC(game, object_holder, context);
-    const u32 object = word(game, object_holder);
+    GT_LOCAL(u32, object_holder, 0u);
+    func_089896CC(game, address_of(object_holder), context);
+    const u32 object = object_holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 source = source_cell->f0;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0x54u, {source});
-    return gt_core_holder_destroy(game, object_holder);
+    return gt_core_holder_destroy(game, &object_holder);
 }
 
 // Destructor of the object in a0: releases its strings at +0x1F4 and +0x120, the holder at +0x1E0 and the vectors at +0x1D4
 // and +0x1BC, then destroys the part at +0xF0 and the base.
 GT_FUNCTION(0x0898D6D8u, func_0898D6D8, Word, (Game &game, Ptr<Object_08969B48> object)) {
-    Frame frame(game, 0x30u);
-    const u32 title = object->f1F4.f0[0u];
+    GT_FRAME(0x30u);
+    const u32 title = object->f1F4;
     object->f0 = 0x08CBC030u;
     object->f38.f0 = 0x08CBC26Cu;
     release_string_060(game.rt, game.ctx, title, frame.at(3u));
@@ -229,28 +229,28 @@ GT_FUNCTION(0x0898D6D8u, func_0898D6D8, Word, (Game &game, Ptr<Object_08969B48> 
 // Draws the log in a0, a ring of 128 lines from +0x220 to +0x224. If the content height (+0x4AC) reaches the room (+0x4A8) every
 // line is drawn; otherwise the newest lines are counted back by their heights (+0x428) and drawn from a computed position.
 GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<Object_0898D854> log)) {
-    Frame frame(game, 0x30u);
-    const u32 cursor = frame.at(0u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_0898D9E8_1, cursor, 0u);
     func_0898D9C0(game, pointer_cast<Object_0898D9C0>(log));
     const s32 room = signed_of(log->f4A8);
     const s32 content = signed_of(log->f4AC);
     if (content >= room) {
         u32 index = log->f220.f0;
         u32 end = log->f224.f0;
-        put(game, cursor, index);
+        cursor.f0 = index;
         while (index != end) {
             func_0898DB58(game, log, index);
-            func_0898D9E8(game, log, cursor, 0x80u, 1u);
-            index = word(game, cursor);
+            func_0898D9E8(game, log, &cursor, 0x80u, 1u);
+            index = cursor.f0;
             end = log->f224.f0;
         }
         return;
     }
     const u32 end = log->f224.f0;
-    put(game, cursor, end - 1u);
-    if (signed_of(end - 1u) < 0) put(game, cursor, end + 0x7Fu);
+    cursor.f0 = end - 1u;
+    if (signed_of(end - 1u) < 0) cursor.f0 = end + 0x7Fu;
     const u32 begin = log->f220.f0;
-    u32 index = word(game, cursor);
+    u32 index = cursor.f0;
     const u32 stop = signed_of(begin - 1u) < 0 ? begin + 0x7Fu : begin - 1u;
     if (stop == index) {
         return;
@@ -258,8 +258,8 @@ GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<Object_0898D854> 
     s32 height = s8_at(game, index + log + 0x428u);
     if (height < content) {
         do {
-            func_0898D9E8(game, log, cursor, 0x80u, 0xFFFFFFFFu);
-            index = word(game, cursor);
+            func_0898D9E8(game, log, &cursor, 0x80u, 0xFFFFFFFFu);
+            index = cursor.f0;
             if (stop == index) {
                 index = 0u;
                 break;
@@ -273,21 +273,21 @@ GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<Object_0898D854> 
     const float line = renderer->f68 + 14.0f;
     const float y = psp_mul(psp_mul(line, renderer->f24), static_cast<float>(space)) + log->f4B0;
     func_08A4D738(game, renderer, 0.0f, y);
-    put(game, cursor, index);
-    u32 line_index = word(game, cursor);
+    cursor.f0 = index;
+    u32 line_index = cursor.f0;
     s32 drawn = 0;
     do {
         ++drawn;
         func_0898DB58(game, log, line_index);
-        func_0898D9E8(game, log, cursor, 0x80u, 1u);
-        line_index = word(game, cursor);
+        func_0898D9E8(game, log, &cursor, 0x80u, 1u);
+        line_index = cursor.f0;
     } while (drawn != height);
 }
 
 // Copy assignment of the log in a0 from the one in a1: the base, the part at +0x130, the ring of 128 strings (+0x228) with their
 // heights (+0x428) and the layout fields from +0x4A8 to +0x4C0. A null source copies only what 0x08995138 does.
 GT_FUNCTION(0x0898DF5Cu, func_0898DF5C, Void, (Game &game, Ptr<Object_0898D854> log, Ptr<Object_0896E9F4_1> other)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     func_08995138(game, pointer_cast<Object_08994FD4>(log), other);
     if (other == 0u) return;
     func_0898449C(game, log + 0x130u, other + 0x130u);

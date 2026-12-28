@@ -17,7 +17,7 @@ namespace {
 
 u32 chained_lookup(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 spill) {
     u32 result = 0x08C8B264u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 first = func_089363FC(game);
     const u64 second = func_08932558(game, a0);
     const u32 third = func_08936578(game, first, a1, static_cast<u32>(second), static_cast<u32>(second >> 32));
@@ -31,7 +31,7 @@ u32 chained_lookup(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 spill) {
 }
 
 u32 indexed_store(Game &game, u32 a0, u32 index, u32 value, u32 a3, u32 lookup, u32 name, u32 limit, u32 flagged_table, u32 flagged_b, u32 flagged_c, u32 flagged_zero_result, bool halfword_store, u32 store_offset) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 base = call_address(game, lookup, {a0, name, value, a3}).v0;
     if (base == 0u) return 0u;
     if (index < limit) {
@@ -59,7 +59,7 @@ u32 fill_from_record(Game &game, u32 self, u32 src) {
     u32 t1 = 0u;
     u32 t2 = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08A782D8(game, self, src);
         const u32 v0 = word(game, src + 0x1Cu);
         const u32 x = word(game, src + 0x20u);

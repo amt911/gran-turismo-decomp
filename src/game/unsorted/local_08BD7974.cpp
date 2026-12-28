@@ -59,7 +59,7 @@ void assign_control(Game &game, u32 slot, u32 control) {
 // (func_08AC03E0), func_08AC0618 runs, and the request is handed on: func_0890AE00(+0x68, ...) when set (refusal ends
 // here), then func_08909FC8(+0x40, &body, &rest). The frame's own shared pair from func_08BD7468 is released last.
 GT_FUNCTION(0x08BD7974u, func_08BD7974, Void, (Game &game, Ptr<Object_088AFBA4> self)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
     func_08BD7468(game, sp(0x10u), self);
     call_virtual(game, self, 0xCu, {self, 0u});

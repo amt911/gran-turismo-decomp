@@ -18,7 +18,7 @@ float tagged_float(Game &game, u32 block, u32 index, u32 field) {
     if (__builtin_bswap32(word(game, block)) != kTag) {
         return -1.0f;
     }
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 count = func_088FDA60(game, block);
     if (!(signed_of(index) < signed_of(count))) {
         return -1.0f;

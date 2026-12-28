@@ -15,7 +15,7 @@ using namespace structured;
 // asking each entry's object (virtual +0x18) to fill a stack record and merging it into a3.
 // v0 = 1 on every early exit, otherwise (status word at a3 + 4) != 0.
 GT_FUNCTION(0x08B62A04u, func_08B62A04, Word, (Game &game, Ptr<Object_08B62724> owner, u32 key, Ptr<Object_08B62A04_2> base, Ptr<Object_08B62884_3> out)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0x10u), owner);
     put(game, frame.at(0x14u), key);
     if (func_08B62884(game, pointer_cast<Object_08B6259C>(owner), key, base, out) != 0u) {

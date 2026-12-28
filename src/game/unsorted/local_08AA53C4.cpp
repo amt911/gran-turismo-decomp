@@ -24,11 +24,11 @@ void release_text(Game &game, u32 text) {
 // Visits a table of two records: each gives a string through slot 0xC of its table, `middle` combines the two into a third,
 // and the value made from that one is stored in the holder `object`.
 void pair_visit(Game &game, u32 object, u32 table, void (*middle)(Game &, u32, u32, u32)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 first = word(game, table);
     if (first == 0u) gt_core_null_object_check(game);
-    const u32 first_text = frame.at(0xCu);
-    call_virtual(game, first, 0xCu, {first_text, first});
+    GT_LOCAL(u32, first_text, 0xCu);
+    call_virtual(game, first, 0xCu, {address_of(first_text), first});
 
     const u32 second = word(game, table + 4u);
     if (second == 0u) gt_core_null_object_check(game);
@@ -39,17 +39,17 @@ void pair_visit(Game &game, u32 object, u32 table, void (*middle)(Game &, u32, u
     high_word_before(game, target);
     call_address(game, target, {second_text, second});
 
-    const u32 combined = frame.at(0x4u);
-    middle(game, combined, first_text, second_text);
+    GT_LOCAL(u32, combined, 4u);
+    middle(game, address_of(combined), address_of(first_text), second_text);
 
-    const u32 value = frame.at(0x8u);
-    func_08A6D2D4(game, value, combined);
+    GT_LOCAL(u32, value, 8u);
+    func_08A6D2D4(game, &value, &combined);
 
-    if (object != value) gt_core_holder_reset(game, object, word(game, value));
-    gt_core_holder_destroy(game, value);
-    release_text(game, word(game, combined));
+    if (object != address_of(value)) gt_core_holder_reset(game, object, value);
+    gt_core_holder_destroy(game, &value);
+    release_text(game, combined);
     release_text(game, word(game, second_text));
-    release_text(game, word(game, first_text));
+    release_text(game, first_text);
 }
 
 } // namespace

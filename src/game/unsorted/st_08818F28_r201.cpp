@@ -35,7 +35,7 @@ using namespace st_08818F28_r201;
 GT_FUNCTION(0x08B10598u, func_08B10598, Void, (Game &game, Ptr<Object_08B10598> self)) {
     u32 target = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         call_virtual(game, self, 8u, {self});
         const Ptr<Object_08B10598_table> table = self->f0;
         target = table->f14;

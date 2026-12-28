@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/08A5.hpp"
@@ -69,7 +71,7 @@ u32 checked_object(Game &game, u32 handle) {
 
 GT_FUNCTION(0x0881B40Cu, func_0881B40C, Word, (Game &game, Ptr<Object_0881A774> self, Ptr<Object_0881B40C_1> source)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0881A774(game, self);
     func_0881A7AC(game, self, source->f0);
     copy_blocks(game, self, source, 0x30u);
@@ -87,14 +89,16 @@ GT_FUNCTION(0x0881B40Cu, func_0881B40C, Word, (Game &game, Ptr<Object_0881A774> 
 }
 
 GT_FUNCTION(0x088223A4u, func_088223A4, Word, (Game &game, Ptr<Object_088223A4> self)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
+    GT_LOCAL(Object_08A69B3C, local_38, 0x38u);
+    GT_LOCAL(u32, local_78, 0x78u);
 
-    func_08A69B3C(game, frame.at(0x38u), 0x08C99750u);
+    func_08A69B3C(game, &local_38, 0x08C99750u);
     const Ptr<Object_08A530B8> root = func_08A5BC20(game, 0x5Cu, 4u);
-    func_08A54F3C(game, root, frame.at(0x38u), 0xA8u);
+    func_08A54F3C(game, root, address_of(local_38), 0xA8u);
     put(game, frame.at(0x3Cu), root);
-    func_08A52AB0(game, frame.at(0x78u), frame.at(0x3Cu));
-    func_08A69D68(game, frame.at(0x38u));
+    func_08A52AB0(game, address_of(local_78), frame.at(0x3Cu));
+    func_08A69D68(game, &local_38.f0);
 
     static constexpr WidgetSpec kWidgets[7] = {
         {0x74u, 0x08C99760u, 0x30u, 0x08C99768u, 0x34u, 0x70u, 0x3Cu, 0x08CB8288u, 0xFFFFFFFFu, 0u},
@@ -107,7 +111,7 @@ GT_FUNCTION(0x088223A4u, func_088223A4, Word, (Game &game, Ptr<Object_088223A4> 
     };
     for (unsigned item = 0u; item < 7u; ++item) {
         const WidgetSpec &spec = kWidgets[item];
-        const Ptr<Object_0881B068> parent = word(game, frame.at(0x78u));
+        const Ptr<Object_0881B068> parent = local_78;
         if (parent == 0u) (void)gt_core_null_object_check(game);
         func_08A69B3C(game, frame.at(spec.name_slot), spec.name_text);
         const Ptr<Object_08A52660> widget = func_08A5BC20(game, spec.size, 4u);
@@ -125,16 +129,17 @@ GT_FUNCTION(0x088223A4u, func_088223A4, Word, (Game &game, Ptr<Object_088223A4> 
 
     const Ptr<Object_08808D54> target = self->f0;
     if (target == 0u) (void)gt_core_null_object_check(game);
-    func_08A7CE50(game, target, frame.at(0x78u));
-    const u32 built = word(game, frame.at(0x78u));
+    func_08A7CE50(game, target, pointer_cast<Object_08A7CE50_1>(&local_78));
+    const u32 built = local_78;
     put(game, 0x08CE2B18u, built);
-    return gt_core_holder_destroy(game, frame.at(0x78u));
+    return gt_core_holder_destroy(game, &local_78);
 }
 
 GT_FUNCTION(0x089645C4u, func_089645C4, Word, (Game &game, Ptr<Object_089645C4> handle)) {
     constexpr u32 kGuardFlag = 0x08CF3900u;
     constexpr u32 kTypeTable = 0x08CF3908u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08A7CE50_1, local_0, 0u);
     Ptr<Object_08808D54> object = checked_object(game, handle);
     func_08B86FB0(game, object, 0x08CA2358u, 0x0896428Cu);
     object = checked_object(game, handle);
@@ -192,9 +197,9 @@ GT_FUNCTION(0x089645C4u, func_089645C4, Word, (Game &game, Ptr<Object_089645C4> 
     extra = func_089C40F4(game);
     func_08A7CC30(game, object, extra);
     object = checked_object(game, handle);
-    func_08991490(game, frame.at(0x0u));
-    func_08A7CE50(game, object, frame.at(0x0u));
-    return gt_core_holder_destroy(game, frame.at(0x0u));
+    func_08991490(game, pointer_cast<u32>(&local_0));
+    func_08A7CE50(game, object, &local_0);
+    return gt_core_holder_destroy(game, pointer_cast<u32>(&local_0));
 }
 
 } // namespace gt::game

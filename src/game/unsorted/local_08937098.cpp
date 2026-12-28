@@ -19,12 +19,13 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 words) {
 // 0x08B0CE58(sp + 0x40) and 0x08B0EC60(sp + 0x180, sp + 0x80) fill a 60-byte record that is copied down to sp and again
 // to sp + 0x40; v0 = word(sp + 0x50).
 u32 copy_built_text(Game &game, u32 self, u32 field, u32 suffix) {
-    Frame frame(game, 0x1D0u);
-    func_08B7BB6C(game, frame.at(0x80u), self + 0xCu);
-    func_08B7B9AC(game, frame.at(0x80u), suffix);
-    func_08939D50(game, self + field, frame.at(0x80u));
+    GT_FRAME(0x1D0u);
+    GT_LOCAL(u8, local_80, 0x80u);
+    func_08B7BB6C(game, address_of(local_80), self + 0xCu);
+    func_08B7B9AC(game, &local_80, suffix);
+    func_08939D50(game, self + field, address_of(local_80));
     func_08B0CE58(game, frame.at(0x40u));
-    func_08B0EC60(game, frame.at(0x180u), frame.at(0x80u));
+    func_08B0EC60(game, frame.at(0x180u), address_of(local_80));
     copy_words(game, frame.at(0u), frame.at(0x180u), 15u);  // 60 bytes: three 4-word rounds and three words
     copy_words(game, frame.at(0x40u), frame.at(0u), 15u);
     return word(game, frame.at(0x50u));

@@ -23,7 +23,7 @@ using namespace st_08AD9E74;
 // Looks up the object 0x08AD9E74 finds for (a0, 0x08C90CA0) and answers its base field +0x28 plus
 // (field +0x3C + a1) modulo its size (+0x2C); 0 when there is no object.
 GT_FUNCTION(0x08ADAA34u, func_08ADAA34, Word, (Game &game, u32 a0, u32 offset)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ADAA34_object> object = func_08AD9E74(game, a0, 0x08C90CA0u);
     if (object == 0u) {
         return 0u;
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08ADAA34u, func_08ADAA34, Word, (Game &game, u32 a0, u32 offset)) 
 
 // Same lookup (0x08C90CCC) answering the smaller of (size - position modulo size) and (field +0x40 - a1); 0 when absent.
 GT_FUNCTION(0x08ADAB7Cu, func_08ADAB7C, Word, (Game &game, u32 a0, u32 offset)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ADB03C> object = func_08AD9E74(game, a0, 0x08C90CCCu);
     if (object == 0u) {
         return 0u;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08ADAB7Cu, func_08ADAB7C, Word, (Game &game, u32 a0, u32 offset)) 
 
 // No arguments: runs 0x08AEB808, gets 0x08AD8C5C(0x08D40610, 0), runs 0x08AEB82C and answers the 0x08AD8C5C result.
 GT_FUNCTION(0x08ADB0D8u, func_08ADB0D8, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08AEB808(game);
     const u32 result = func_08AD8C5C(game, 0x08D40610u, 0u);
     func_08AEB82C(game);

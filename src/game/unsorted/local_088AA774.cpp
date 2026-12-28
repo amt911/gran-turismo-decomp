@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BA.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
@@ -24,7 +25,10 @@ u32 insert_bits(u32 target, u32 value, unsigned position, unsigned size) {
 
 GT_FUNCTION(0x088AA774u, func_088AA774, Void,
             (Game &game, Ptr<Object_0889C2C0_2> object, u32 a1, float scale_x, float scale_y, float scale_z, float scale_w)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
+    GT_LOCAL(Object_08BAE7A0_3, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     const u32 position_slot = frame.at(0x10u);
     put(game, position_slot, a1);
     const Ptr<Object_088AA6D8_member> record = object->f4C;
@@ -97,10 +101,10 @@ GT_FUNCTION(0x088AA774u, func_088AA774, Void,
     func_08BAE824(game, address_of(block->f0), base + 0x1A0u);
     func_08BAE824(game, address_of(object->f6C), base + 0x1B0u);
     object->f7C = base->f1F8;
-    put(game, frame.at(8u), 0u);
-    put(game, frame.at(4u), 0u);
-    put(game, frame.at(0u), 0u);
-    func_08BAE7A0(game, address_of(object->f80), frame.at(8u), frame.at(4u), frame.at(0u));
+    local_8 = 0u;
+    local_4 = 0u;
+    local_0.f0 = 0u;
+    func_08BAE7A0(game, address_of(object->f80), &local_8, &local_4, &local_0);
     const Ptr<Object_088AA774_vectors> vectors = word(game, position_slot);
     object->fC4 = 0.5f;
     object->fC8 = std::bit_cast<float>(0x3D4CCCCDu);  // 0.05

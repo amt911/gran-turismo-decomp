@@ -16,7 +16,7 @@ using namespace structured;
 // func_08932D40(source) / func_08932DA0(source) answer 6..10, bytes +0x18 / +0x19 also go to out+0x1E2 / +0x1E4,
 // respectively out+0x1E3 / +0x1E5.
 GT_FUNCTION(0x0892DC20u, func_0892DC20, Void, (Game &game, Ptr<Object_0892C9F0> source, Ptr<Object_088A6068_1> out, Ptr<Object_0892DC20_2> buffer)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     out->f22 = buffer->f14;
     out->f2A = buffer->fE + 0x7Cu;
     out->f2B = buffer->f10 + 0x7Cu;

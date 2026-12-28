@@ -20,7 +20,7 @@ using namespace structured;
 // Calls 0x08BD5BEC with the entry registers, then while the word at *table_ref is non-null calls 0x08908EF0(table + 16 * i, owner)
 // for each index below count, re-reading the table each time. v0 is the last callee's result, else the word at *table_ref.
 GT_FUNCTION(0x08BD5C04u, func_08BD5C04, Void, (Game &game, u32 owner, Ptr<Object_08BD5BEC_1> table_ref, u32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08BD5BEC(game, owner, table_ref);
     const Ptr<Object_08908EF0> first = table_ref->f0;
     if (first == 0u) return;
@@ -33,10 +33,11 @@ GT_FUNCTION(0x08BD5C04u, func_08BD5C04, Void, (Game &game, u32 owner, Ptr<Object
 // Insertion step: the 8-byte pair at source_pair (key, value) goes into the table ending at table_end, whose pairs below it
 // move up one slot while guest::strcmp(key, pair) is negative. flag's low byte is stored in the frame. v0 = last comparison.
 GT_FUNCTION(0x08BDA4F0u, func_08BDA4F0, Void, (Game &game, Ptr<Object_08BDA4F0> table_end, Ptr<Object_08BDA4F0_1> source_pair, u32 flag)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_0, 0u);
     const Ptr<u8> key = source_pair->f0;
     const u32 value = source_pair->f4;
-    put8(game, frame.at(0u), flag);
+    local_0 = flag;
     Ptr<Object_08BDA4F0> hole = table_end;
     u32 pair = table_end - 8u;
     for (;;) {
@@ -57,7 +58,7 @@ GT_FUNCTION(0x08BDA4F0u, func_08BDA4F0, Void, (Game &game, Ptr<Object_08BDA4F0> 
 GT_FUNCTION(0x08BDBDA8u, func_08BDBDA8, Void, (Game &game, u32, Ptr<Object_08910C84> object)) {
     if (object == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08910D2C(game, object);
     }
     func_08B64654(game, object);
@@ -67,7 +68,7 @@ GT_FUNCTION(0x08BDBDA8u, func_08BDBDA8, Void, (Game &game, u32, Ptr<Object_08910
 GT_FUNCTION(0x08BDBEC4u, func_08BDBEC4, Void, (Game &game, Ptr<u32>, Ptr<Object_08911594_1> object)) {
     if (object == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08913570(game, object);
     }
     func_08B64654(game, object);
@@ -78,7 +79,7 @@ GT_FUNCTION(0x08BDBF9Cu, func_08BDBF9C, Void, (Game &game, Ptr<Object_08BDBF9C> 
     const Ptr<Object_08916A50> object = a0->fC;
     if (object == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08916AB8(game, object);
     }
     func_08B64654(game, object);

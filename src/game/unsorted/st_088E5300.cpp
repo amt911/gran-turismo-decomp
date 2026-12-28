@@ -15,7 +15,7 @@ using namespace structured;
 // Returns 1 when the object's +0x548 word is not -1 and equals its +0x54C word and its virtual +0x38 returns nonzero
 // and its virtual +0x34 returns nonzero; 0 otherwise.
 GT_FUNCTION(0x088E5300u, func_088E5300, Word, (Game &game, Ptr<Object_088DE24C_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088EB410> object = self->f0;
     const u32 field = object->f548;
     u32 result = 0u;
@@ -33,7 +33,7 @@ GT_FUNCTION(0x088E5300u, func_088E5300, Word, (Game &game, Ptr<Object_088DE24C_2
 GT_FUNCTION(0x088E642Cu, func_088E642C, Word, (Game &game, Ptr<Object_088E642C> self, u32, u32 first, u32 second)) {
     u32 owner;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, self->f0 + 0xECu);
         owner = self->f0;
         const Ptr<Object_088E642C_record> record = call_virtual(game, owner, 0x50u, {owner, 0xFFFFFFFFu}).v0;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x088E642Cu, func_088E642C, Word, (Game &game, Ptr<Object_088E642C> 
 
 // If 0x088E511C(object) is nonzero, calls 0x088E6548(object) and the object's virtual +0x68(inner, a1 & 0xFF, a2). Always returns 1.
 GT_FUNCTION(0x088E65E0u, func_088E65E0, Void, (Game &game, Ptr<Object_088DE24C_2> object, u32 a1, Ptr<s16> extra)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = a1 & 0xFFu;
     if (func_088E511C(game, pointer_cast<u32>(object)) != 0u) {
         func_088E6548(game, object);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x088E65E0u, func_088E65E0, Void, (Game &game, Ptr<Object_088DE24C_2
 // Locks +0xEC, sets byte +7 of the record from virtual +0x50(inner, -1), unlocks +0x50's member +0xEC,
 // then returns 0x088E511C(self) with its low bit flipped.
 GT_FUNCTION(0x088E66C0u, func_088E66C0, Word, (Game &game, Ptr<Object_088DE24C_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, self->f0 + 0xECu);
     const Ptr<Object_088EB410> current = self->f0;
     const Ptr<Object_088E66C0_entry> entry = call_virtual(game, current, 0x50u, {current, 0xFFFFFFFFu}).v0;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x088E66C0u, func_088E66C0, Word, (Game &game, Ptr<Object_088DE24C_2
 GT_FUNCTION(0x088E6A9Cu, func_088E6A9C, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32, u32 first, u32 second)) {
     u32 member;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, self->f0 + 0xECu);
         const Ptr<Object_088EB410> object = self->f0;
         const Ptr<Object_088E6A9C_found> found = call_virtual(game, object, 0x50u, {object, 0xFFFFFFFFu}).v0;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x088E6A9Cu, func_088E6A9C, Void, (Game &game, Ptr<Object_088DE24C_2
 GT_FUNCTION(0x088E6B84u, func_088E6B84, Void, (Game &game, Ptr<Object_088DE24C_2> self)) {
     bool tail = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088EB410> object = self->f0;
         if (object->f52D == 1) {
             gt_libc_page_heap_heap_lock(game, object + 0xECu);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x088E6B84u, func_088E6B84, Void, (Game &game, Ptr<Object_088DE24C_2
 // Locks +0x50 record path: locks +0xEC, reads the signed half at +0x1C of the record from virtual +0x50(inner, a1)
 // (0 when none), unlocks +0xEC and returns it.
 GT_FUNCTION(0x088E6F94u, func_088E6F94, Word, (Game &game, Ptr<Object_088DE24C_2> self, u32 which)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 result = 0u;
     gt_libc_page_heap_heap_lock(game, self->f0 + 0xECu);
     const Ptr<Object_088EB410> object = self->f0;

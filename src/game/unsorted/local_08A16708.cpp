@@ -64,7 +64,11 @@ void copy_entry(Runtime &rt, u32 to, u32 from) {
 // missing), the one before it (2; the last when it is first or missing) or 0; answers 0 when it equals the focused id,
 // else func_089A301C(view, id) and 1.
 GT_FUNCTION(0x08A16708u, func_08A16708, Word, (Game &game, Ptr<Object_08A15534> state, Ptr<Object_08A15F08_1> entries, Ptr<Object_08968668> view)) {
-    Frame frame(game, 0x130u);
+    GT_FRAME(0x130u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    GT_LOCAL(Object_08A15534, local_10, 0x10u);
+    GT_LOCAL(Object_08A15534, local_5C, 0x5Cu);
     bits(state->fC) = view->f124;
     state->f10 = (word(game, view + 0x138u) >> 3) & 1u;
     state->f11 = (word(game, view + 0x138u) >> 4) & 1u;
@@ -77,8 +81,8 @@ GT_FUNCTION(0x08A16708u, func_08A16708, Word, (Game &game, Ptr<Object_08A15534> 
         }
     }
     func_08C15E8C(game, entries, pointer_cast<Object_08C15E8C_1>(entries->f0), pointer_cast<Object_08C15E8C_2>(entries->f4));
-    func_08969B98(game, pointer_cast<Object_08965BE0>(view), frame.at(8u), frame.at(0xCu), 0u, 0u);
-    func_08A15F08(game, state, entries, pointer_cast<Object_08808D54>(view), 0u, float_at(game, frame.at(8u)), float_at(game, frame.at(0xCu)));
+    func_08969B98(game, pointer_cast<Object_08965BE0>(view), &local_8, &local_C, 0u, 0u);
+    func_08A15F08(game, state, entries, pointer_cast<Object_08808D54>(view), 0u, local_8, local_C);
     const Ptr<Object_08A15800_1> begin = entries->f0;
     const Ptr<Object_08A15800_1> end = entries->f4;
     if (begin == end) {
@@ -96,12 +100,12 @@ GT_FUNCTION(0x08A16708u, func_08A16708, Word, (Game &game, Ptr<Object_08A15534> 
         } while (count != 1);
         depth = steps * 2u;
     }
-    copy_order_state(game, frame.at(0x5Cu), comparator, frame.at(4u));
-    func_08C18650(game, begin, end, depth, frame.at(0x5Cu));
-    destroy_order_state(game, frame.at(0x5Cu), frame.at(3u));
-    copy_order_state(game, frame.at(0x10u), comparator, frame.at(2u));
-    func_08C16F58(game, pointer_cast<Object_08C16B9C>(begin), end, frame.at(0x10u));
-    destroy_order_state(game, frame.at(0x10u), frame.at(1u));
+    copy_order_state(game, address_of(local_5C), comparator, frame.at(4u));
+    func_08C18650(game, begin, end, depth, &local_5C);
+    destroy_order_state(game, address_of(local_5C), frame.at(3u));
+    copy_order_state(game, address_of(local_10), comparator, frame.at(2u));
+    func_08C16F58(game, pointer_cast<Object_08C16B9C>(begin), end, &local_10);
+    destroy_order_state(game, address_of(local_10), frame.at(1u));
     destroy_order_state(game, comparator, frame.at(0u));
     const u32 mode = bits(state->f0.x);
     const Ptr<Object_08808D54> key = state->f34;
@@ -140,7 +144,7 @@ GT_FUNCTION(0x08A16708u, func_08A16708, Word, (Game &game, Ptr<Object_08A15534> 
 // func_08C1683C(last, value, order): libstdc++'s __unguarded_linear_insert: entries before `last` move up while
 // func_08A15D54(order, value, previous) holds, then *last = *value. v0 = value+0x28, the last word copied.
 GT_FUNCTION(0x08C1683Cu, func_08C1683C, Void, (Game &game, Ptr<Object_08A15800_1> last, Ptr<Object_08A15800_1> value, Ptr<Object_08A15534> order)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 previous = last - 0x2Cu; func_08A15D54(game, order, value, previous) != 0u; previous -= 0x2Cu) {
         copy_entry(game, last, previous);
         last = previous;
@@ -153,21 +157,23 @@ GT_FUNCTION(0x08C1683Cu, func_08C1683C, Void, (Game &game, Ptr<Object_08A15800_1
 // the first; any other goes through func_08C1683C(i, &copy at sp+4, &order copy at sp+0x5C) (copy_order_state).
 // v0: order+0x3C for a single entry, value+0x28 after a move to the front, else the destructor's.
 GT_FUNCTION(0x08C16B9Cu, func_08C16B9C, Void, (Game &game, Ptr<Object_08C16B9C> first, u32 last, Ptr<Object_08A15534> order)) {
-    Frame frame(game, 0xF0u);
+    GT_FRAME(0xF0u);
+    GT_LOCAL(Object_08A15800_1, local_4, 4u);
+    GT_LOCAL(Object_08A15534, local_5C, 0x5Cu);
     if (first == last) return;
       // the delay slot of the second check
-    const u32 value = frame.at(0x30u);
+    GT_LOCAL(Object_08A15800_1, value, 0x30u);
     for (u32 entry = first + 0x2Cu; entry != last; entry += 0x2Cu) {
-        copy_entry(game, value, entry);
-        if (func_08A15D54(game, order, value, address_of(first->f0)) != 0u) {
+        copy_entry(game, address_of(value), entry);
+        if (func_08A15D54(game, order, &value, address_of(first->f0)) != 0u) {
             for (u32 to = entry; to != first; to -= 0x2Cu) copy_entry(game, to, to - 0x2Cu);
-            copy_entry(game, first, value);
+            copy_entry(game, first, address_of(value));
             continue;
         }
-        copy_entry(game, frame.at(4u), value);
-        copy_order_state(game, frame.at(0x5Cu), order, frame.at(1u));
-        func_08C1683C(game, entry, frame.at(4u), frame.at(0x5Cu));
-        destroy_order_state(game, frame.at(0x5Cu), frame.at(0u));
+        copy_entry(game, address_of(local_4), address_of(value));
+        copy_order_state(game, address_of(local_5C), order, frame.at(1u));
+        func_08C1683C(game, entry, &local_4, &local_5C);
+        destroy_order_state(game, address_of(local_5C), frame.at(0u));
     }
 }
 
@@ -176,25 +182,28 @@ GT_FUNCTION(0x08C16B9Cu, func_08C16B9C, Void, (Game &game, Ptr<Object_08C16B9C> 
 // then func_08C1683C(i, &value, &copy) (__unguarded_linear_insert) for each later entry, the value a copy of *i at
 // sp+8 and a fresh comparator copy each time; otherwise func_08C16B9C(first, last, &copy).
 GT_FUNCTION(0x08C16F58u, func_08C16F58, Void, (Game &game, Ptr<Object_08C16B9C> first, Ptr<Object_08A15800_1> last, Ptr<Object_08A15534> order)) {
-    Frame frame(game, 0x1A0u);
+    GT_FRAME(0x1A0u);
+    GT_LOCAL(Object_08A15534, local_34, 0x34u);
+    GT_LOCAL(Object_08A15534, local_80, 0x80u);
+    GT_LOCAL(Object_08A15534, local_118, 0x118u);
     const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>(last - first) >> 2) * 0xBA2E8BA3u);  // (last - first) / 0x2C
     if (count < 0x11) {
-        copy_order_state(game, frame.at(0x80u), order, frame.at(1u));
-        func_08C16B9C(game, first, last, frame.at(0x80u));
-        destroy_order_state(game, frame.at(0x80u), frame.at(0u));
+        copy_order_state(game, address_of(local_80), order, frame.at(1u));
+        func_08C16B9C(game, first, last, &local_80);
+        destroy_order_state(game, address_of(local_80), frame.at(0u));
         return;
     }
     const u32 middle = first + 0x2C0u;
-    copy_order_state(game, frame.at(0x118u), order, frame.at(7u));
-    func_08C16B9C(game, first, middle, frame.at(0x118u));
-    destroy_order_state(game, frame.at(0x118u), frame.at(6u));
+    copy_order_state(game, address_of(local_118), order, frame.at(7u));
+    func_08C16B9C(game, first, middle, &local_118);
+    destroy_order_state(game, address_of(local_118), frame.at(6u));
     const u32 kept = frame.at(0xCCu);
     copy_order_state(game, kept, order, frame.at(5u));
     for (u32 entry = middle; entry != last; entry += 0x2Cu) {
         for (u32 k = 0u; k != 0x2Cu; k += 4u) put(game, frame.at(8u + k), word(game, entry + k));
-        copy_order_state(game, frame.at(0x34u), kept, frame.at(4u));
-        func_08C1683C(game, entry, frame.at(8u), frame.at(0x34u));
-        destroy_order_state(game, frame.at(0x34u), frame.at(3u));
+        copy_order_state(game, address_of(local_34), kept, frame.at(4u));
+        func_08C1683C(game, entry, frame.at(8u), &local_34);
+        destroy_order_state(game, address_of(local_34), frame.at(3u));
     }
     destroy_order_state(game, kept, frame.at(2u));
 }
@@ -206,22 +215,25 @@ GT_FUNCTION(0x08C16F58u, func_08C16F58, Void, (Game &game, Ptr<Object_08C16B9C> 
 // (cut, last) with depth - 1 and `last` becomes the cut. Each use takes a fresh comparator copy (copy_order_state).
 // v0 = 1 when the range starts short enough, the entries left (< 17) after the last cut, else the partial sort's last call.
 GT_FUNCTION(0x08C18650u, func_08C18650, Void, (Game &game, Ptr<Object_08A15800_1> first, Ptr<Object_08A15800_1> last, u32 depth, Ptr<Object_08A15534> order)) {
-    Frame frame(game, 0x1C0u);
+    GT_FRAME(0x1C0u);
+    GT_LOCAL(Object_08A15534, local_34, 0x34u);
+    GT_LOCAL(Object_08A15534, local_80, 0x80u);
+    GT_LOCAL(Object_08A15534, local_118, 0x118u);
     const auto entries = [&](Ptr<Object_08A15800_1> end) { return static_cast<s32>(static_cast<u32>(static_cast<s32>(end - first) >> 2) * 0xBA2E8BA3u); };
     s32 count = entries(last);
     while (count >= 0x11) {
         if (depth == 0u) {
-            copy_order_state(game, frame.at(0x118u), order, frame.at(7u));
-            func_08C17E04(game, first, last, last, frame.at(0x118u));
-            destroy_order_state(game, frame.at(0x118u), frame.at(6u));
+            copy_order_state(game, address_of(local_118), order, frame.at(7u));
+            func_08C17E04(game, first, last, last, &local_118);
+            destroy_order_state(game, address_of(local_118), frame.at(6u));
             return;
         }
         --depth;
         const Ptr<Object_08A15800_1> middle = first + static_cast<u32>(count / 2) * 0x2Cu;
         const Ptr<Object_08A15800_1> back = last - 0x2Cu;
-        const u32 compare = frame.at(0xCCu);
-        copy_order_state(game, compare, order, frame.at(5u));
-        const auto before = [&](Ptr<Object_08A15800_1> a, Ptr<Object_08A15800_1> b) { return func_08A15D54(game, compare, a, b) != 0u; };
+        GT_LOCAL(Object_08A15534, compare, 0xCCu);
+        copy_order_state(game, address_of(compare), order, frame.at(5u));
+        const auto before = [&](Ptr<Object_08A15800_1> a, Ptr<Object_08A15800_1> b) { return func_08A15D54(game, &compare, a, b) != 0u; };
         u32 median;
         if (before(first, middle)) {
             median = before(middle, back) ? middle.address : (before(first, back) ? back.address : first.address);
@@ -229,13 +241,13 @@ GT_FUNCTION(0x08C18650u, func_08C18650, Void, (Game &game, Ptr<Object_08A15800_1
             median = before(first, back) ? first.address : (before(middle, back) ? back.address : middle.address);
         }
         for (u32 k = 0u; k != 0x2Cu; k += 4u) put(game, frame.at(8u + k), word(game, median + k));
-        copy_order_state(game, frame.at(0x80u), order, frame.at(4u));
-        const Ptr<Object_08A15800_1> cut = func_08C1667C(game, first, last, frame.at(8u), frame.at(0x80u));
-        destroy_order_state(game, frame.at(0x80u), frame.at(3u));
-        destroy_order_state(game, compare, frame.at(2u));
-        copy_order_state(game, frame.at(0x34u), order, frame.at(1u));
-        func_08C18650(game, cut, last, depth, frame.at(0x34u));
-        destroy_order_state(game, frame.at(0x34u), frame.at(0u));
+        copy_order_state(game, address_of(local_80), order, frame.at(4u));
+        const Ptr<Object_08A15800_1> cut = func_08C1667C(game, first, last, frame.at(8u), &local_80);
+        destroy_order_state(game, address_of(local_80), frame.at(3u));
+        destroy_order_state(game, address_of(compare), frame.at(2u));
+        copy_order_state(game, address_of(local_34), order, frame.at(1u));
+        func_08C18650(game, cut, last, depth, &local_34);
+        destroy_order_state(game, address_of(local_34), frame.at(0u));
         last = cut;
         count = entries(last);
     }

@@ -12,6 +12,7 @@
 #include "psprecomp/runtime.hpp"
 
 #include <cstdint>
+#include <span>
 
 namespace gt::fiber {
 
@@ -28,8 +29,17 @@ bool on_fiber() noexcept;
 std::uint32_t return_address() noexcept;
 void suspend(psprecomp::AllegrexContext &local);
 
-// Fibers created and suspensions so far (for the --decomp report).
+// Takes the stacks of the fibers from this memory from now on, 1 MB for each, instead of asking the system. The plain form of the game's memory needs
+// it: a local variable of a decompiled function has an address that the game can hold (host/game_window.hpp). Without room the program stops.
+void stacks_from(std::span<std::uint8_t> area) noexcept;
+
+// The kernel deleted this PSP thread, or starts it again: nobody comes back to what its fibers were waiting for. (The original just drops the
+// thread's stack.) A fiber that is running at that moment is free when it switches to the next thread.
+void thread_ended(std::int32_t uid);
+
+// Fibers created and suspensions so far (for the --decomp report), and the ones that are not free.
 std::size_t created() noexcept;
+std::size_t in_use() noexcept;
 std::size_t max_stack_used() noexcept;  // bytes, the deepest any fiber went (approximate, 64-byte steps)
 std::uint64_t suspensions() noexcept;
 

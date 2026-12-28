@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A9FE54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08AA.hpp"
@@ -21,17 +22,18 @@ using namespace structured;
 
 // a1 = destination pair: calls 0x08AA1DE8 with the frame as a1 (a0 kept), then stores the resulting two words at *a1.
 GT_FUNCTION(0x08AA1EACu, func_08AA1EAC, Void, (Game &game, Ptr<Object_08AA1DE8> a0, Ptr<Object_08AA1EAC_1> out)) {
-    Frame frame(game, 0x20u);
-    func_08AA1DE8(game, a0, frame.at(0u));
-    const u32 low = word(game, frame.at(0u));
-    const u32 high = word(game, frame.at(4u));
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08AA1DE8_1, local_0, 0u);
+    func_08AA1DE8(game, a0, &local_0);
+    const u32 low = local_0.f0;
+    const u32 high = local_0.f4;
     out->f0 = low;
     out->f4 = high;
 }
 
 // self = a0, holder = a1: calls (*holder)->vtable[0xC](self, *holder) and returns self; a null *holder is reported first.
 GT_FUNCTION(0x08AA27A4u, func_08AA27A4, Void, (Game &game, u32 self, Ptr<Object_08AA27A4_1> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 object = a1->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {self, object});
@@ -40,24 +42,35 @@ GT_FUNCTION(0x08AA27A4u, func_08AA27A4, Void, (Game &game, u32 self, Ptr<Object_
 // a0 = holder: calls (*a0)->vtable[0x48](*a0) and leaves its result; a null object is reported first.
 GT_FUNCTION(0x08AA2964u, func_08AA2964, Word, (Game &game, Ptr<Object_08AA2964> a0)) {
     const u32 object = a0->f0;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     if (object == 0u) gt_core_null_object_check(game);
     return call_virtual(game, object, 0x48u, {object}).v0;
 }
 
 // self = a0: registers getters and named values on self's object at +0 and returns self.
-GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<Object_08808608> self)) {
-    Frame frame(game, 0x40u);
+GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<u32> self)) {
+    GT_FRAME(0x40u);
+    GT_LOCAL(Object_08A69B3C, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
+    GT_LOCAL(u32, local_28, 0x28u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
-    func_08A69B3C(game, frame.at(0u), 0x08CB2E2Cu);
+    func_08A69B3C(game, &local_0, 0x08CB2E2Cu);
     const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
-    func_08A7E914(game, block, frame.at(0u));
-    put(game, frame.at(4u), block);
-    func_08A76AB4(game, self, frame.at(4u));
-    func_08A69D68(game, frame.at(0u));
+    func_08A7E914(game, block, &local_0.f0);
+    local_4 = block;
+    func_08A76AB4(game, self, address_of(local_4));
+    func_08A69D68(game, &local_0.f0);
     const auto object_of_self = [&]() {
-        const Ptr<Object_08A8220C> object = self->f0[0u];
+        const Ptr<Object_08A8220C> object = *self;
         if (object == 0u) gt_core_null_object_check(game);
         return object;
     };
@@ -66,13 +79,13 @@ GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<Object_08808608> 
         const Ptr<Object_08808D54> value = call_address(game, address, {}).v0;
         func_08A7CC30(game, object, value);
     };
-    const auto built = [&](u32 builder, Ptr<Object_08808608> temporary) {
+    const auto built = [&](u32 builder, Ptr<u32> temporary) {
         const Ptr<Object_08808D54> object = pointer_cast<Object_08808D54>(object_of_self());
         call_address(game, builder, {temporary});
         func_08A7CE50(game, object, pointer_cast<Object_08A7CE50_1>(temporary));
         gt_core_holder_destroy(game, temporary);
     };
-    const auto named = [&](Ptr<Object_08808608> temporary, u32 number, u32 name) {
+    const auto named = [&](Ptr<u32> temporary, u32 number, u32 name) {
         const Ptr<Object_08808D54> object = pointer_cast<Object_08808D54>(object_of_self());
         adhoc_new_integer_object(game, temporary, number);
         func_08B86E98(game, object, name, temporary);
@@ -80,15 +93,15 @@ GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<Object_08808608> 
     };
     getter(0x08A88C04u);
     getter(0x08A6ACA8u);
-    built(0x08AA4468u, frame.at(0x28u));
-    built(0x08AB6AD0u, frame.at(0x24u));
-    named(frame.at(0x20u), 1u, 0x08CB2E38u);
-    named(frame.at(0x1Cu), 2u, 0x08CB2E40u);
-    named(frame.at(0x18u), 6u, 0x08CB2E48u);
-    named(frame.at(0x14u), 0u, 0x08CB2E50u);
-    named(frame.at(0x10u), 4u, 0x08CB2E58u);
-    named(frame.at(0xCu), 2u, 0x08CB2E5Cu);
-    named(frame.at(8u), 1u, 0x08CB2E64u);
+    built(0x08AA4468u, &local_28);
+    built(0x08AB6AD0u, &local_24);
+    named(&local_20, 1u, 0x08CB2E38u);
+    named(&local_1C, 2u, 0x08CB2E40u);
+    named(&local_18, 6u, 0x08CB2E48u);
+    named(&local_14, 0u, 0x08CB2E50u);
+    named(&local_10, 4u, 0x08CB2E58u);
+    named(&local_C, 2u, 0x08CB2E5Cu);
+    named(&local_8, 1u, 0x08CB2E64u);
     getter(0x08AB2AA4u);
     getter(0x08A68CD4u);
     getter(0x08AB5E50u);
@@ -99,25 +112,25 @@ GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<Object_08808608> 
 
 // a0, a1 = byte value: calls 0x08AA5D2C(a0, &byte, 1) and returns its result.
 GT_FUNCTION(0x08AA5D90u, func_08AA5D90, Void, (Game &game, Ptr<Object_08AA5D2C> a0, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put8(game, frame.at(0u), a1);
     func_08AA5D2C(game, a0, frame.at(0u), 1u);
 }
 
 // self = a0, half = a1: calls 0x08AA5DB4(self, half & 0xFFFF) and returns self.
 GT_FUNCTION(0x08AA602Cu, func_08AA602C, Word, (Game &game, Ptr<Object_08AA5D2C> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08AA5DB4(game, self, a1 & 0xFFFFu);
     return self;
 }
 
 // kind = a0 (format letter), holder = a1 (pointer to object), destination = a2: converts the object's value to the type
 // named by kind and passes it to 0x08BEED1C(destination, bytes, size); returns that call's result.
-GT_FUNCTION(0x08AA72CCu, func_08AA72CC, Void, (Game &game, u32 kind, Ptr<Object_08808608> holder, u32 destination)) {
-    Frame frame(game, 0x20u);
+GT_FUNCTION(0x08AA72CCu, func_08AA72CC, Void, (Game &game, u32 kind, Ptr<u32> holder, u32 destination)) {
+    GT_FRAME(0x20u);
     u32 low = 0u;
     u32 high = 0u;
-    const Ptr<Object_0897783C_object> object = holder->f0[0u];
+    const Ptr<Object_0897783C_object> object = *holder;
     if (object != 0u) {
         const GuestResult both = call_virtual(game, object, 0x50u, {object});
         low = both.v0;
@@ -146,7 +159,7 @@ GT_FUNCTION(0x08AA72CCu, func_08AA72CC, Void, (Game &game, u32 kind, Ptr<Object_
         case 'f': {
             size = 4u;
             u32 bits = 0u;
-            const Ptr<Object_0897783C_object> floating = holder->f0[0u];
+            const Ptr<Object_0897783C_object> floating = *holder;
             if (floating != 0u) bits = bits_of(call_pointer(game, floating->f0->f54, {floating}).f0);
             low = bits;
             high = 0u;
@@ -157,7 +170,7 @@ GT_FUNCTION(0x08AA72CCu, func_08AA72CC, Void, (Game &game, u32 kind, Ptr<Object_
             size = 8u;
             u32 value_low = 0u;
             u32 value_high = 0u;
-            const Ptr<Object_0897783C_object> wide = holder->f0[0u];
+            const Ptr<Object_0897783C_object> wide = *holder;
             if (wide != 0u) {
                 const u32 target = wide->f0->f58;
                 const GuestResult both_2 = call_pointer(game, target, {wide, target});

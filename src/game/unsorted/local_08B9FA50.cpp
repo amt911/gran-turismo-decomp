@@ -26,7 +26,7 @@ namespace {
 // so that one cannot happen; it is kept because the original tests it.
 void guarded_static_object(Game &game, u32 guard, u32 object, u32 source, u32 size, u32 constructor, u32 vtable, u32 registrar) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (s8_at(game, guard) != 0) {
             return;
         }

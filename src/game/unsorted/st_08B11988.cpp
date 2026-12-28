@@ -18,7 +18,7 @@ GT_FUNCTION(0x08B11988u, func_08B11988, Void, (Game &game, Ptr<Object_08B11830> 
     constexpr u32 kVtable = 0x08CD7CA8u;
     constexpr u32 kMemberVtable = 0x08CD7C98u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = kVtable;
         func_08B10F7C(game, pointer_cast<Object_08B10F7C>(self));
         func_08B28BE0(game);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B18D64u, func_08B18D64, Word, (Game &game, Ptr<Object_08B18D64> 
 
 // Constructor: calls 0x08B22C04(self, arg), sets vtable 0x08CD94F8 at +0, 0x08C9376C at +8 and stores arg at +0xC.
 GT_FUNCTION(0x08B20D10u, func_08B20D10, Word, (Game &game, Ptr<Object_08B20D10> self, u32 arg)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B22C04(game, pointer_cast<Object_08B22C04>(self));
     self->f8 = 0x08C9376Cu;
     self->f0 = 0x08CD94F8u;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B20D10u, func_08B20D10, Word, (Game &game, Ptr<Object_08B20D10> 
 
 // Constructor: calls 0x08B22C04(self, arg), sets vtable 0x08CD94F8 at +0, 0x08C9376C at +8 and stores arg at +0xC.
 GT_FUNCTION(0x08B213ACu, func_08B213AC, Word, (Game &game, Ptr<Object_08B20D10> self, u32 arg)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B22C04(game, pointer_cast<Object_08B22C04>(self));
     self->f8 = 0x08C9376Cu;
     self->f0 = 0x08CD94F8u;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B213ACu, func_08B213AC, Word, (Game &game, Ptr<Object_08B20D10> 
 
 // strcmp(word(self), name (a1)); returns word(self + 4) on a match, else 0.
 GT_FUNCTION(0x08B218F0u, func_08B218F0, Word, (Game &game, Ptr<Object_08B218F0> self, Ptr<u8> name)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 compared = gt_libc_strcmp(game, self->f0, name);
     return compared == 0u ? u32(self->f4) : 0u;
 }

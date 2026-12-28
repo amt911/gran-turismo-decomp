@@ -62,24 +62,24 @@ using namespace st_0898F54C;
 // The float-property accessor shared by the slot writers: mode 0 wraps the resolved object's float field in a new float
 // object and stores it in `out`; mode 1 sets the field from the argument object's virtual +0x54; other modes do nothing.
 static u32 float_property_344(Game &game, u32 out, u32 a1, u32 mode, u32 source, u32 resolver, u32 holder_name, u32 source_name, u32 field) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
-        const u32 handle = frame.at(4u);
-        call_address(game, resolver, {handle, a1});
-        const u32 holder = word(game, handle);
+        GT_LOCAL(u32, handle, 4u);
+        call_address(game, resolver, {address_of(handle), a1});
+        const u32 holder = handle;
         if (holder == 0u) gt_core_null_object_check(game);
         const float value = float_at(game, holder + field);
-        const u32 result = frame.at(8u);
-        adhoc_new_float_object(game, result, value);
-        const u32 created = word(game, result);
-        if (out != result) gt_core_holder_reset(game, out, created);
-        gt_core_holder_destroy(game, result);
-        return gt_core_holder_destroy(game, handle);
+        GT_LOCAL(u32, result, 8u);
+        adhoc_new_float_object(game, address_of(result), value);
+        const u32 created = result;
+        if (out != address_of(result)) gt_core_holder_reset(game, out, created);
+        gt_core_holder_destroy(game, &result);
+        return gt_core_holder_destroy(game, &handle);
     }
     if (mode != 1u) return 1u;
-    const u32 handle = frame.at(0u);
-    call_address(game, resolver, {handle, a1});
-    const u32 holder = word(game, handle);
+    GT_LOCAL(u32, handle, 0u);
+    call_address(game, resolver, {address_of(handle), a1});
+    const u32 holder = handle;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 object = word(game, source);
     if (object == 0u) gt_core_null_object_check(game);
@@ -87,17 +87,17 @@ static u32 float_property_344(Game &game, u32 out, u32 a1, u32 mode, u32 source,
     low_word_before(game, method);
     const float value = call_address(game, method, {object}).f0;
     put_float(game, holder + field, value);
-    return gt_core_holder_destroy(game, handle);
+    return gt_core_holder_destroy(game, &handle);
 }
 
 // Float property at holder +0x1F0: with count (a2) <= 0 returns it as a new float object in *a0; otherwise sets it (and its
 // copy at +0x174, flag +0x1F4) from the virtual +0x54 of the object at *a3.
 GT_FUNCTION(0x0898F54Cu, func_0898F54C, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0898F54C_3> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count > 0) {
-        const u32 handle = frame.at(0u);
-        func_0898E170(game, handle, a1);
-        const Ptr<Object_0898F54C_holder> holder = word(game, handle);
+        GT_LOCAL(u32, handle, 0u);
+        func_0898E170(game, address_of(handle), a1);
+        const Ptr<Object_0898F54C_holder> holder = handle;
         if (holder == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0898F54C_object> object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -107,19 +107,19 @@ GT_FUNCTION(0x0898F54Cu, func_0898F54C, Word, (Game &game, u32 out, u32 a1, s32 
         holder->f1F4 = 1u;
         holder->f1F0 = value;
         holder->f174 = value;
-        return gt_core_holder_destroy(game, handle);
+        return gt_core_holder_destroy(game, &handle);
     }
-    const u32 handle = frame.at(4u);
-    func_0898E170(game, handle, a1);
-    const Ptr<Object_0898F54C_holder_v2> holder = word(game, handle);
+    GT_LOCAL(u32, handle, 4u);
+    func_0898E170(game, address_of(handle), a1);
+    const Ptr<Object_0898F54C_holder_v2> holder = handle;
     if (holder == 0u) gt_core_null_object_check(game);
     const float value = holder->f1F0;
-    const u32 result = frame.at(8u);
-    adhoc_new_float_object(game, result, value);
-    const u32 created = word(game, result);
-    if (out != result) gt_core_holder_reset(game, out, created);
-    gt_core_holder_destroy(game, result);
-    return gt_core_holder_destroy(game, handle);
+    GT_LOCAL(u32, result, 8u);
+    adhoc_new_float_object(game, address_of(result), value);
+    const u32 created = result;
+    if (out != address_of(result)) gt_core_holder_reset(game, out, created);
+    gt_core_holder_destroy(game, &result);
+    return gt_core_holder_destroy(game, &handle);
 }
 
 // Get (a2 == 0, result in *a0) or set (a2 == 1, from the object at *a3) the float property at +0x178.
@@ -135,7 +135,7 @@ GT_FUNCTION(0x0898F95Cu, func_0898F95C, Word, (Game &game, u32 out, u32 a1, u32 
 // Calls virtual +0x1A0 on each node of the object's list (+0x84, next at +0x54), then virtual +0x1A4 on the object picks
 // the head (+0x84) or the other end (+0x88) for +0x9C; copies +0x94 to +0xA0.
 GT_FUNCTION(0x08992008u, func_08992008, Word, (Game &game, Ptr<Object_08991B10> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (Ptr<Object_08991E44_result> node = object->f78.fC; node != 0u; node = node->f54) {
         call_virtual(game, node, 0x1A0u, {node});
     }
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08992008u, func_08992008, Word, (Game &game, Ptr<Object_08991B10> 
 // 0x08A5BC54(object, 0x150, 4).
 GT_FUNCTION(0x08993F6Cu, func_08993F6C, Void, (Game &game, Ptr<Object_08993DEC> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 member = object->f144;
         object->f0 = 0x08CC89D0u;
         object->f38 = 0x08CC8C28u;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08993FCCu, func_08993FCC, Word, (Game &game, Ptr<Object_08808D54> 
 // destructor 0x08A0298C.
 GT_FUNCTION(0x08994D78u, func_08994D78, Word, (Game &game, Ptr<Object_08994660> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CC8EC0u;
         object->f38 = 0x08CC9118u;
         gt_core_holder_destroy(game, object + 0x11Cu);
@@ -203,7 +203,7 @@ GT_FUNCTION(0x089954A0u, func_089954A0, Word, (Game &game, u32 out, u32 a1, u32 
 
 // Returns the float at +0x178 of the object, read while holding the lock at 0x08CF4598.
 GT_FUNCTION(0x08996308u, func_08996308, Float, (Game &game, Ptr<Object_089699D8> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, 0x08CF4598u);
     const float value = object->f178;
     gt_libc_page_heap_heap_unlock(game, 0x08CF4598u);

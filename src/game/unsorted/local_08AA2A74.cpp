@@ -15,7 +15,7 @@ namespace {
 
 u32 checked_holder(Game &game, u32 holder, u32 message) {
     if (holder == 0u) {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         (void)gt_core_null_object_check(game);
     }
     return holder;
@@ -27,21 +27,21 @@ u32 checked_holder(Game &game, u32 holder, u32 message) {
 GT_FUNCTION(0x08AA2A74u, func_08AA2A74, Word, (Game &game, Ptr<Object_08AA2A74> a0)) {
     const Ptr<Object_08AA2A74_holder> holder = checked_holder(game, a0->f0, 0x08CB2B50u);
     const u32 method = holder->f0->f38;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return call_pointer(game, method, {holder}).v0;
 }
 
 GT_FUNCTION(0x08AA2AB8u, func_08AA2AB8, Word, (Game &game, Ptr<Object_08AA2AB8> a0)) {
     const Ptr<Object_08AA2AB8_holder> holder = checked_holder(game, a0->f0, 0x08CB2B50u);
     const u32 method = holder->f0->f34;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return call_pointer(game, method, {holder}).v0;
 }
 
 // func_08C2822C(this) -> whether the record this[2] has a nonzero word at +0x50 (a null record calls func_08A5BB7C first).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a zero word at +0x50 (v0 = 0), and a null record (the assert call, then the load goes on).
 GT_FUNCTION(0x08C2822Cu, func_08C2822C, Word, (Game &game, Ptr<Object_08C2822C> a0)) {
-    const Ptr<Object_08C2822C_record> record = checked_holder(game, a0->f4.f0[1u], 0x08CB14E0u);
+    const Ptr<Object_08C2822C_record> record = checked_holder(game, a0->f8, 0x08CB14E0u);
     return record->f50 != 0u ? 1u : 0u;
 }
 

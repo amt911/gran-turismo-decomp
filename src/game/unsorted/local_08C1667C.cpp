@@ -20,7 +20,7 @@ void copy_record_2C(Runtime &rt, u32 to, u32 from) {
 // 0x08A15D54(key, left, reference) is non-zero; right (s0) steps back once and then while 0x08A15D54(key, reference, right) is
 // non-zero; while left < right the two records swap (through the stack record at sp) and left moves on. v0 = left.
 GT_FUNCTION(0x08C1667Cu, func_08C1667C, Word, (Game &game, Ptr<Object_08A15800_1> left, u32 right, Ptr<Object_08A15800_1> reference, Ptr<Object_08A15534> key)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     for (;;) {
         while (func_08A15D54(game, key, left, reference) != 0u) ++left;
         do {

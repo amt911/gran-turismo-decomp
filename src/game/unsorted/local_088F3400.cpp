@@ -25,7 +25,7 @@ namespace {
 
 // Calls `callee` with the two words at self + first and self + second, returning the v0 it leaves.
 u32 fields_call(Game &game, u32 self, u32 first, u32 second, u32 callee) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return call_address(game, callee, {word(game, self + first), word(game, self + second)}).v0;
 }
 
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08949D40u, func_08949D40, Float, (Game &game, Ptr<Car> record)) {
 // Locks object + 0x40 (0x08B34888), inserts value into object + 8 (0x08BE4120) and counts its entries (0x08BE3B38 with
 // 0x80); when the count equals object[0x3C] calls 0x08B34CA0, then tail-calls the unlock 0x08B34B24(object + 0x40).
 GT_FUNCTION(0x0896264Cu, func_0896264C, Word, (Game &game, Ptr<Object_089625E0> object, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ACD404_1> lock = address_of(object->f40);
     const Ptr<Object_08BE3BD0> inner = address_of(object->f8);
     func_08B34888(game, lock);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x0896264Cu, func_0896264C, Word, (Game &game, Ptr<Object_089625E0> 
 // If object is not null and 0x089660E8(object) answers 0, calls the virtual slot +0x1EC of object with (object, source, self)
 // and returns its v0; otherwise returns 0. self, source and object are the arguments.
 GT_FUNCTION(0x089C36D4u, func_089C36D4, Word, (Game &game, Ptr<Object_089C36D4> self, u32 source, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object == 0u) return 0u;
     if (func_089660E8(game, object) != 0u) return 0u;
     frame.close();
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08BBD1B8u, func_08BBD1B8, DoubleWord, (Game &game, Ptr<Object_08BB
 // are packed: byte i goes to bit 8 * i (8 * (1 - i) when the word at +0x24 is non-zero), OR-ed together and kept to 16 bits
 // (unsigned); otherwise 0. Returns the packed value in v0 and the last shift (2 on the other path) in v1.
 GT_FUNCTION(0x08C39D10u, func_08C39D10, DoubleWord, (Game &game, Ptr<Object_08AB5F80> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 scratch = frame.at(0u);
     const u32 answer = call_virtual(game, self, 0x108u, {self, scratch, 2u}).v0;
     u32 result = 0u;

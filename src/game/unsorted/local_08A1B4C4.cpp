@@ -20,7 +20,8 @@ namespace {
 // word, released when non-zero, the temporary is destroyed (func_08A5B9EC), and the answer is 1 when a node came
 // back, else 0.
 u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     u32 inserted = 1u;
     const u32 tree = word(game, holder);
     if (tree == 0u) {
@@ -33,13 +34,13 @@ u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
         return inserted;
     }
     inserted = 0u;  // the delay slot of the call below
-    func_08A76AA0(game, frame.at(0u));
-    const u32 node = word(game, frame.at(0u));
+    func_08A76AA0(game, address_of(local_0));
+    const u32 node = local_0;
     if (node != 0u) {
         inserted = 1u;  // the delay slot of the call below
         gt_core_holder_reset(game, map, node);
     }
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
     return inserted;
 }
 
@@ -50,7 +51,8 @@ u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
 // word, released when non-zero, the temporary is destroyed (func_08A5B9EC), and the answer is 1 when a node came
 // back, else 0.
 void map_insert_void(Game &game, u32 map, u32 holder, u32 key_function) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     u32 inserted = 1u;
     const u32 tree = word(game, holder);
     if (tree == 0u) {
@@ -64,13 +66,13 @@ void map_insert_void(Game &game, u32 map, u32 holder, u32 key_function) {
         return;
     }
     inserted = 0u;  // the delay slot of the call below
-    func_08A76AA0(game, frame.at(0u));
-    const u32 node = word(game, frame.at(0u));
+    func_08A76AA0(game, address_of(local_0));
+    const u32 node = local_0;
     if (node != 0u) {
         inserted = 1u;  // the delay slot of the call below
         gt_core_holder_reset(game, map, node);
     }
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
 }
 
 enum class PairTest {
@@ -80,7 +82,8 @@ enum class PairTest {
 };
 
 u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 assert_text, u32 slot, PairTest test, bool sign_high) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 low = word(game, pair_value + 0x18u);
     const u32 high = word(game, pair_value + 0x1Cu);
     const u32 holder = word(game, holder_ref);
@@ -97,19 +100,19 @@ u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 a
     case PairTest::NotLessA: value = !below(high, loaded.v1, low, loaded.v0); break;
     case PairTest::NotLessB: value = !below(loaded.v1, high, loaded.v0, low); break;
     }
-    adhoc_new_bool_object(game, frame.at(0u), value ? 1u : 0u);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), value ? 1u : 0u);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace
 
 // --- the per-function wrappers ------------------------------------------------------------------------------
-GT_FUNCTION(0x08A1B4C4u, func_08A1B4C4, Word, (Game &game, Ptr<Object_08808608> map, Ptr<Object_08A1B4C4_1> holder)) {
+GT_FUNCTION(0x08A1B4C4u, func_08A1B4C4, Word, (Game &game, Ptr<u32> map, Ptr<Object_08A1B4C4_1> holder)) {
     return map_insert(game, map, holder, 0x08A1B318u);
 }
 
-GT_FUNCTION(0x08A71D64u, func_08A71D64, Void, (Game &game, Ptr<Object_08808608> map, Ptr<Object_08A71D64_1> holder)) {
+GT_FUNCTION(0x08A71D64u, func_08A71D64, Void, (Game &game, Ptr<u32> map, Ptr<Object_08A71D64_1> holder)) {
     map_insert_void(game, map, holder, 0x08A719B8u);
 }
 

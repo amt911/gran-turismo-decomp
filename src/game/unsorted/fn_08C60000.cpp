@@ -16,7 +16,8 @@ using namespace structured;
 // Calls 08C5FBAC on copies of two stream positions (stream, character; `left` and `right`) and returns the pair it gives.
 // Sets bit 1 of *status when both or neither of that result and `right` are at the end (character -1).
 GT_FUNCTION(0x08C60DE8u, func_08C60DE8, DoubleWord, (Game &game, u32 self, Ptr<Object_08C60DE8_1> left, Ptr<Object_08C60DE8_2> right, Ptr<Object_08C5FBAC_3> context, u32 status, u32 extra_argument)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
+    GT_LOCAL(Object_08C5FBAC_2, local_8, 8u);
     put(game, frame.at(0x30u), status);
     const u32 left_stream = left->f0;
     const u32 left_character = left->f4;
@@ -44,9 +45,9 @@ GT_FUNCTION(0x08C60DE8u, func_08C60DE8, DoubleWord, (Game &game, u32 self, Ptr<O
     const u32 facet = entry->f8->f8;
     put(game, frame.at(0x14u), left_character);
     put(game, frame.at(0x10u), left_stream);
-    put(game, frame.at(0xCu), right_character);
-    put(game, frame.at(8u), right_stream);
-    const u64 result = func_08C5FBAC(game, self, frame.at(0x10u), frame.at(8u), context, word(game, frame.at(0x30u)), extra_argument, facet);
+    local_8.f4 = right_character;
+    local_8.f0 = right_stream;
+    const u64 result = func_08C5FBAC(game, self, frame.at(0x10u), &local_8, context, word(game, frame.at(0x30u)), extra_argument, facet);
     const u32 result_low = static_cast<u32>(result);
     const u32 result_high = static_cast<u32>(result >> 32);
     u32 stream = result_low;
@@ -86,7 +87,7 @@ GT_FUNCTION(0x08C60DE8u, func_08C60DE8, DoubleWord, (Game &game, u32 self, Ptr<O
 // Batch 155 rows (tools.family_rows).
 GT_FUNCTION(0x08C61238u, func_08C61238, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61238_1> a1)) {
     Ptr<Object_08C61238_answer> answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     answer = a1->f8;
     func_08C74A68(game, self, answer->f8, frame.at(0u));
     return self;
@@ -94,7 +95,7 @@ GT_FUNCTION(0x08C61238u, func_08C61238, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 
 GT_FUNCTION(0x08C61274u, func_08C61274, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61274_1> a1)) {
     Ptr<Object_08C61274_answer> answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     answer = a1->f8;
     func_08C74A68(game, self, answer->f14, frame.at(0u));
     return self;
@@ -102,7 +103,7 @@ GT_FUNCTION(0x08C61274u, func_08C61274, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 
 GT_FUNCTION(0x08C612B0u, func_08C612B0, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C612B0_1> a1)) {
     Ptr<Object_08C612B0_answer> answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     answer = a1->f8;
     func_08C74A68(game, self, answer->f1C, frame.at(0u));
     return self;
@@ -110,7 +111,7 @@ GT_FUNCTION(0x08C612B0u, func_08C612B0, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 
 GT_FUNCTION(0x08C612ECu, func_08C612EC, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C612EC_1> a1)) {
     Ptr<Object_08C612EC_answer> answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     answer = a1->f8;
     func_08C74A68(game, self, answer->f24, frame.at(0u));
     return self;
@@ -118,7 +119,7 @@ GT_FUNCTION(0x08C612ECu, func_08C612EC, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 
 GT_FUNCTION(0x08C61328u, func_08C61328, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61328_1> a1)) {
     Ptr<Object_08C61328_answer> answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     answer = a1->f8;
     func_08C74A68(game, self, answer->f8, frame.at(0u));
     return self;
@@ -126,7 +127,7 @@ GT_FUNCTION(0x08C61328u, func_08C61328, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 
 GT_FUNCTION(0x08C61364u, func_08C61364, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61364_1> a1)) {
     Ptr<Object_08C61364_answer> answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     answer = a1->f8;
     func_08C74A68(game, self, answer->f14, frame.at(0u));
     return self;
@@ -134,7 +135,7 @@ GT_FUNCTION(0x08C61364u, func_08C61364, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 
 GT_FUNCTION(0x08C613A0u, func_08C613A0, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C613A0_1> a1)) {
     Ptr<Object_08C613A0_answer> answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     answer = a1->f8;
     func_08C74A68(game, self, answer->f1C, frame.at(0u));
     return self;
@@ -142,7 +143,7 @@ GT_FUNCTION(0x08C613A0u, func_08C613A0, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 
 GT_FUNCTION(0x08C613DCu, func_08C613DC, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C613DC_1> a1)) {
     Ptr<Object_08C613DC_answer> answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     answer = a1->f8;
     func_08C74A68(game, self, answer->f24, frame.at(0u));
     return self;
@@ -150,7 +151,7 @@ GT_FUNCTION(0x08C613DCu, func_08C613DC, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 
 GT_FUNCTION(0x08C61418u, func_08C61418, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61418_1> a1)) {
     Ptr<Object_08C61418_answer> answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     answer = a1->f8;
     func_08C74A68(game, self, answer->f8, frame.at(0u));
     return self;
@@ -158,7 +159,7 @@ GT_FUNCTION(0x08C61418u, func_08C61418, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 
 GT_FUNCTION(0x08C61454u, func_08C61454, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61454_1> a1)) {
     Ptr<Object_08C61454_answer> answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     answer = a1->f8;
     func_08C74A68(game, self, answer->f14, frame.at(0u));
     return self;
@@ -166,7 +167,7 @@ GT_FUNCTION(0x08C61454u, func_08C61454, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 
 GT_FUNCTION(0x08C61490u, func_08C61490, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61490_1> a1)) {
     Ptr<Object_08C61490_answer> answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     answer = a1->f8;
     func_08C74A68(game, self, answer->f1C, frame.at(0u));
     return self;

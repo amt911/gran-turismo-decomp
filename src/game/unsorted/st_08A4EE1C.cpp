@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A4F76Cu, func_08A4F76C, Void, (Game &game, Ptr<Object_08A4F76C>,
 
 // Sets up the object a0 from a1 (0x08B93CD8), clears its bytes +4..+7 and words +8, +0xC, and stores 0x08A4F580's result at +0x10.
 GT_FUNCTION(0x08A4FD08u, func_08A4FD08, Word, (Game &game, Ptr<Object_08A4F76C> self, Ptr<u8> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B93CD8(game, pointer_cast<Object_08B93CD8>(self), source, frame.at(0u));
     self->f4 = 0u;
     self->f5 = 0u;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A4FD08u, func_08A4FD08, Word, (Game &game, Ptr<Object_08A4F76C> 
 
 // Destroys the holder a1: frees the block it points to, then passes the holder to 0x08B64654. Error 0x80460006 when a1 is null.
 GT_FUNCTION(0x08A4FFF8u, func_08A4FFF8, Word, (Game &game, u32, Ptr<Object_08A4FFF8_1> holder)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (holder == 0u) return 0x80460006u;
     gt_libc_free(game, holder->f0);
     func_08B64654(game, holder);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A4FFF8u, func_08A4FFF8, Word, (Game &game, u32, Ptr<Object_08A4F
 
 // Destroys the object a1: 0x08B0C778, then its virtual function at +4. Error 0x80460006 when a1 is null.
 GT_FUNCTION(0x08A50198u, func_08A50198, Word, (Game &game, u32, u32 object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object == 0u) return 0x80460006u;
     func_08B0C778(game, object);
     call_virtual(game, object, 4u, {object});

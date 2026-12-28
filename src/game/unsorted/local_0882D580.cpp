@@ -55,7 +55,7 @@ void format_into_string(Game &game, u32 out, u32 count, u32 argument_value, u32 
 // from +0xC and four halfwords from +0x4B8. All source fields are read before the destination ones are written. Returns (v0) the
 // halfword at +0x4BE.
 u32 copy_record(Game &game, u32 destination, u32 source) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 flag = u8_at(game, source + 8u);
     put8(game, destination + 8u, static_cast<u8>(flag));
     for (u32 element = 0u; element != 3u; ++element) {
@@ -79,7 +79,7 @@ u32 copy_record(Game &game, u32 destination, u32 source) {
 // from +0xC and four halfwords from +0x4B8. All source fields are read before the destination ones are written. Returns (v0) the
 // halfword at +0x4BE.
 void copy_record_void(Game &game, u32 destination, u32 source) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 flag = u8_at(game, source + 8u);
     put8(game, destination + 8u, static_cast<u8>(flag));
     for (u32 element = 0u; element != 3u; ++element) {
@@ -103,7 +103,7 @@ void copy_record_void(Game &game, u32 destination, u32 source) {
 // and four (-1, 0) pairs at +0x598 / +0x5A8. Returns (v0) 4.
 void construct_slot_object(Game &game, u32 object, u32 a1) {
     const bool allocate = (a1 & 0xFFu) != 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_088EE6C0(game, object);
     put(game, object, 0x08CC38B8u);
     put(game, object + 0x58Cu, 0xFFFFFFFFu);
@@ -150,8 +150,8 @@ void bind_member_pair(Game &game, u32 out, u32 kind, u32 holder, u32 build) {
 // each, builds the object into the slot at sp (0x08847008 from a1, null message 0x08C9CBBC), takes its handle (0x08846E50), releases
 // the slot (0x08A5B9EC) and calls `apply` with the handle and both values.
 void apply_two_member_values(Game &game, u32 argument_value, u32 count, u32 holder, u32 apply) {
-    Frame frame(game, 0x30u);
-    const u32 slot = frame.at(0u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, slot, 0u);
     if (static_cast<s32>(count) < 2) return;
     const u32 first = word(game, holder);
     if (first == 0u) gt_core_null_object_check(game);
@@ -159,11 +159,11 @@ void apply_two_member_values(Game &game, u32 argument_value, u32 count, u32 hold
     const u32 second = word(game, holder + 4u);
     if (second == 0u) gt_core_null_object_check(game);
     const u32 second_value = call_virtual(game, second, 0x3Cu, {second}).v0;
-    func_08847008(game, slot, argument_value);
-    const u32 object = word(game, slot);
+    func_08847008(game, &slot, argument_value);
+    const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 handle = func_08846E50(game, object);
-    gt_core_holder_destroy(game, slot);
+    gt_core_holder_destroy(game, &slot);
     call_address(game, apply, {handle, first_value, second_value});
 }
 
@@ -174,14 +174,14 @@ u32 checked_property(Game &game, u32 argument_value, u32 mode, u32 holder) {
     u32 result = 0u;
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
-        const u32 slot = frame.at(4u);
-        func_08A93C88(game, slot, argument_value);
-        const u32 object = word(game, slot);
+        GT_LOCAL(u32, slot, 4u);
+        func_08A93C88(game, address_of(slot), argument_value);
+        const u32 object = slot;
         if (object == 0u) gt_core_null_object_check(game);
         func_08A93DD4(game, object);
-        return gt_core_holder_destroy(game, slot);
+        return gt_core_holder_destroy(game, &slot);
     }
     if (mode != 1u) return 1u;
     const u32 member = word(game, holder);
@@ -189,12 +189,12 @@ u32 checked_property(Game &game, u32 argument_value, u32 mode, u32 holder) {
     kept_v1 = word(game, member);
     answer = word(game, kept_v1 + 0xD4u);
     if ((result = call_pointer(game, answer, {member}).v0) == 0u) return result;
-    const u32 slot = frame.at(0u);
-    func_08A93C88(game, slot, argument_value);
-    const u32 object = word(game, slot);
+    GT_LOCAL(u32, slot, 0u);
+    func_08A93C88(game, address_of(slot), argument_value);
+    const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A93CC8(game, object, holder);
-    return gt_core_holder_destroy(game, slot);
+    return gt_core_holder_destroy(game, &slot);
 }
 
 // For a count a2 > 0 (signed): builds an object into the slot at sp + 4 (0x088297A8, null message 0x08C9A2F8), asks it for a value
@@ -227,7 +227,7 @@ void apply_member_text(Game &game, u32 a1, u32 count, u32 holder, u32 apply) {
 // for the storage, 0x08BBEC68 for the items; it returns the new end) and the word at +0x10 is copied.
 void construct_vector_array(Game &game, u32 first, u32 count, u32 source) {
     u32 answer = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count == 0u) return;
     u32 element = first;
     u32 done = 0u;

@@ -22,25 +22,25 @@ using namespace structured;
 // Takes the object held by `source` and, unless guard is positive, stores in `target` a new bool object telling whether its
 // handle (+0x14) has a spectator.
 GT_FUNCTION(0x08828A1Cu, MRaceOperator_exist_spectator, Word, (Game &game, u32 target, u32 source, u32 guard)) {
-    Frame frame(game, 0x30u);
-    const u32 temporary = frame.at(4u);
-    func_088248E4(game, temporary, source);
-    const Ptr<Object_08828A1C_value> value = word(game, temporary);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, temporary, 4u);
+    func_088248E4(game, &temporary, source);
+    const Ptr<Object_08828A1C_value> value = temporary;
     if (value == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885D248> handle = value->f14;
-    const u32 destroyed = gt_core_holder_destroy(game, temporary);
+    const u32 destroyed = gt_core_holder_destroy(game, &temporary);
     if (static_cast<s32>(guard) > 0) return destroyed;
     const u32 exists = RaceOperator_exist_spectator(game, handle);
-    const u32 made = frame.at(0u);
-    adhoc_new_bool_object(game, made, exists);
-    if (target != made) gt_core_holder_reset(game, target, word(game, made));
-    return gt_core_holder_destroy(game, made);
+    GT_LOCAL(u32, made, 0u);
+    adhoc_new_bool_object(game, address_of(made), exists);
+    if (target != address_of(made)) gt_core_holder_reset(game, target, made);
+    return gt_core_holder_destroy(game, &made);
 }
 
 // Runs a request: while 0x088DC8C0 knows its id in the object, calls the handler at request+0x24 outside the lock and clears the
 // request. If the id is then gone, records the answer of 0x088D9C24 in the holder, else finishes through 0x088E7F1C / 0x088E8688.
 GT_FUNCTION(0x088DCFD0u, func_088DCFD0, Word, (Game &game, Ptr<Object_088DCFD0> request)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08865F04_2> object = request->f28;
     const u32 id = request->f20;
     const Ptr<Object_088E7E94> holder = request->f1C;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x088DCFD0u, func_088DCFD0, Word, (Game &game, Ptr<Object_088DCFD0> 
 // For each word of the array [begin, end), runs the pointer to member function {pair[0], pair[1]} on element + (adjust >> 1); bit 0 of the
 // adjust makes it virtual (pair[0] is then an offset into the vtable). Returns the two words of the pointer to member.
 GT_FUNCTION(0x08BB0C98u, func_08BB0C98, DoubleWord, (Game &game, Ptr<u32> begin, Ptr<Object_08BB0C98_1> end, Ptr<Object_08BB0C98_2> member)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 function_word = member->f0;
     const u32 adjust = member->f4;
     if (begin != end) {

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088A5D50 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B4.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
@@ -22,7 +23,7 @@ using namespace structured;
 // level record object+0x38+384*(s8)(object+8) through 0x08932558 and tail-calls 0x0892FCE0(record, -, low, high).
 GT_FUNCTION(0x088A5D50u, func_088A5D50, Void, (Game &game, Ptr<Object_088A5450> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         const Ptr<Object_0892C4B8_1> made = static_cast<u32>(func_08B62344(game, 0x18u));
         func_0892F820(game, made);
@@ -39,7 +40,7 @@ GT_FUNCTION(0x088A5D50u, func_088A5D50, Void, (Game &game, Ptr<Object_088A5450> 
 
 // `object` (a0): calls 0x08AF569C(object); returns -1 when it gives 0, else (found - word(object+0x9C)) >> 7 (signed).
 GT_FUNCTION(0x088A7C20u, func_088A7C20, Word, (Game &game, Ptr<Object_088A7C20> object, u32 a1, u32 a2, u32 a3)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const u32 found = func_08AF569C(game, object, a1, a2, a3);
     if (found == 0u) {
@@ -55,7 +56,7 @@ GT_FUNCTION(0x088A7C78u, func_088A7C78, Word, (Game &game, Ptr<Object_088A7C78> 
     if (self->f30 == 0u) {
         return 0u;
     }
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     const Ptr<Object_088A7C78_entry> entry = func_08B03BB4(game, self->f8, value);
     if (entry->fE0 != 0x1000) {
@@ -72,13 +73,14 @@ GT_FUNCTION(0x088A7C78u, func_088A7C78, Word, (Game &game, Ptr<Object_088A7C78> 
 // `source` (a0), `target` (a1): converts the vector at source (words +4, +8 and float +0x10) through 0x08B4FC34 into a
 // frame buffer and stores the four floats at target+4, target, target+0xC and target+8.
 GT_FUNCTION(0x088A86BCu, func_088A86BC, Void, (Game &game, Ptr<Object_088A8568> source, Ptr<Vector4> target)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08B4FC34, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    func_08B4FC34(game, frame.at(0u), pointer_cast<Object_088A09DC_1>(source->f4), pointer_cast<Object_088A09DC_1>(source->f8), source->f10);
-    target->y = float_at(game, frame.at(4u));
-    target->x = float_at(game, frame.at(0u));
-    target->w = float_at(game, frame.at(0xCu));
-    target->z = float_at(game, frame.at(8u));
+    func_08B4FC34(game, &local_0, pointer_cast<Object_088A09DC_1>(source->f4), pointer_cast<Object_088A09DC_1>(source->f8), source->f10);
+    target->y = local_0.f0.y;
+    target->x = local_0.f0.x;
+    target->w = local_0.f0.w;
+    target->z = local_0.f0.z;
 }
 
 // `object` (a0), `slot` (a1): blends the 4-float blocks at word(object+4)+0x34 and word(object+8)+0x34 scaled by the
@@ -86,7 +88,7 @@ GT_FUNCTION(0x088A86BCu, func_088A86BC, Void, (Game &game, Ptr<Object_088A8568> 
 // (1 if any float is non-zero) and the last float read in f0.
 GT_FUNCTION(0x088A8710u, func_088A8710, Word, (Game &game, Ptr<Object_088A8568> object, u32 slot)) {
     u32 returned = 0u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{20u, 0x50u}, {31u, 0x4Cu}, {18u, 0x48u}, {17u, 0x44u}, {16u, 0x40u}});
     put(game, frame.at(0x30u), slot);

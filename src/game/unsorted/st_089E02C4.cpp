@@ -39,15 +39,20 @@ using namespace st_089E02C4;
 // Composes a value from the field objects of `source` (a0 context, a1 output holder, a2 lookup key, a3 field count,
 // t0 array of objects) and stores it in the holder; with fewer than nine fields it stores the integer 13.
 GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out, u32 key, u32 fields, Ptr<Object_08A1D910_4> source)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
+    GT_LOCAL(u32, local_34, 0x34u);
+    GT_LOCAL(Object_08A1D910_destination_read_field, local_38, 0x38u);
+    GT_LOCAL(Object_08A1D910_destination_read_field, local_40, 0x40u);
+    GT_LOCAL(Object_08A1D910_destination_read_field, local_48, 0x48u);
+    GT_LOCAL(Object_08A1D910_destination_read_field, local_50, 0x50u);
     put(game, frame.at(0x8Cu), out);
     put(game, frame.at(0x88u), context);
     if (signed_of(fields) < 9) {
-        const u32 fallback = frame.at(0x8u);
-        adhoc_new_integer_object(game, fallback, 13u);
+        GT_LOCAL(u32, fallback, 8u);
+        adhoc_new_integer_object(game, address_of(fallback), 13u);
         const u32 holder = word(game, frame.at(0x8Cu));
-        if (holder != fallback) gt_core_holder_reset(game, holder, word(game, fallback));
-        gt_core_holder_destroy(game, fallback);
+        if (holder != address_of(fallback)) gt_core_holder_reset(game, holder, fallback);
+        gt_core_holder_destroy(game, &fallback);
         return;
     }
 
@@ -65,10 +70,10 @@ GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out,
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xCu, {frame.at(0x18u + i * 4u), object});
     }
-    const u32 title_holder = frame.at(0x30u);
-    func_08A85940(game, title_holder, source + 0x18u);
+    GT_LOCAL(u32, title_holder, 0x30u);
+    func_08A85940(game, &title_holder, source + 0x18u);
 
-    const Ptr<Object_0881B068> title = word(game, title_holder);
+    const Ptr<Object_0881B068> title = title_holder;
     for (u32 i = 0u; i < 6u; ++i) put(game, frame.at(0x58u + i * 4u), word(game, frame.at(0x18u + i * 4u)));
     if (title == 0u) gt_core_null_object_check(game);
     put(game, frame.at(0x70u), func_08A855E8(game, title));
@@ -93,17 +98,17 @@ GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out,
         put(game, frame.at(0x80u), buffer);
         if (count > 0) {
             Ptr<Object_08A1D910_cursor> cursor = word(game, frame.at(0x80u));
-            const u32 scratch = frame.at(0x10u);
+            GT_LOCAL(u32, scratch, 0x10u);
             for (s32 index = 0; index != count; ++index) {
                 const u32 field = source->f20;
                 if (field == 0u) gt_core_null_object_check(game);
-                call_virtual(game, field, 0x84u, {scratch, field, static_cast<u32>(index)});
-                const u32 entry = word(game, scratch);
+                call_virtual(game, field, 0x84u, {address_of(scratch), field, static_cast<u32>(index)});
+                const u32 entry = scratch;
                 if (entry == 0u) gt_core_null_object_check(game);
-                call_virtual(game, entry, 0xCu, {frame.at(0x34u), entry});
-                gt_core_holder_destroy(game, scratch);
-                func_08B7C830(game, address_of(cursor->f0), word(game, frame.at(0x34u)), 0x14u);
-                const u32 text = word(game, frame.at(0x34u));
+                call_virtual(game, entry, 0xCu, {address_of(local_34), entry});
+                gt_core_holder_destroy(game, &scratch);
+                func_08B7C830(game, address_of(cursor->f0), local_34, 0x14u);
+                const u32 text = local_34;
                 ++cursor;
                 release_text_r2133(game.rt, game.ctx, text, frame.at(6u));
             }
@@ -116,18 +121,18 @@ GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out,
     for (u32 offset = 0x38u; offset < 0x58u; offset += 4u) put(game, frame.at(offset), 0u);
     // Extra fields are filled from the highest one present down to field ten.
     const s32 total = signed_of(fields);
-    if (total >= 13) read_field(0x30u, frame.at(0x50u));
-    if (total >= 12) read_field(0x2Cu, frame.at(0x48u));
-    if (total >= 11) read_field(0x28u, frame.at(0x40u));
-    if (total >= 10) read_field(0x24u, frame.at(0x38u));
+    if (total >= 13) read_field(0x30u, &local_50);
+    if (total >= 12) read_field(0x2Cu, &local_48);
+    if (total >= 11) read_field(0x28u, &local_40);
+    if (total >= 10) read_field(0x24u, &local_38);
 
-    const u32 composed = func_08A1D07C(game, word(game, frame.at(0x84u)), word(game, frame.at(0x88u)), frame.at(0x58u), frame.at(0x38u), word(game, frame.at(0x80u)));
+    const u32 composed = func_08A1D07C(game, word(game, frame.at(0x84u)), word(game, frame.at(0x88u)), frame.at(0x58u), pointer_cast<Object_08A1D07C_3>(&local_38), word(game, frame.at(0x80u)));
     func_08B64654(game, word(game, frame.at(0x80u)));
-    const u32 result = frame.at(0xCu);
-    adhoc_new_integer_object(game, result, composed);
-    if (word(game, frame.at(0x8Cu)) != result) gt_core_holder_reset(game, word(game, frame.at(0x8Cu)), word(game, result));
-    gt_core_holder_destroy(game, result);
-    gt_core_holder_destroy(game, title_holder);
+    GT_LOCAL(u32, result, 0xCu);
+    adhoc_new_integer_object(game, address_of(result), composed);
+    if (word(game, frame.at(0x8Cu)) != address_of(result)) gt_core_holder_reset(game, word(game, frame.at(0x8Cu)), result);
+    gt_core_holder_destroy(game, &result);
+    gt_core_holder_destroy(game, &title_holder);
 
     // Drop the six name strings, last first.
     release_text_r2133(game.rt, game.ctx, word(game, frame.at(0x2Cu)), frame.at(5u));

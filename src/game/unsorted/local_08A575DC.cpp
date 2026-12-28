@@ -16,12 +16,13 @@ using namespace structured;
 // used when it is null), whose virtual 0x58 is called, and 0x08A5B9EC releases the frame; otherwise 0x08A76E00 is called on
 // the object. Answers v0 and v1 of that last result.
 GT_FUNCTION(0x08A575DCu, func_08A575DC, DoubleWord, (Game &game, Ptr<Object_08A54104_1> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const GuestResult answered = call_virtual(game, self, 0x28u, {self});
     if (answered.v0 == 0u) return func_08A76E00(game);
     high_word_before(game, answered.v1);
-    GuestResult last = call_address(game, 0x08A56884u, {frame.at(0u), self});
-    const Ptr<Object_08A575DC_item> item = word(game, frame.at(0u));
+    GuestResult last = call_address(game, 0x08A56884u, {address_of(local_0), self});
+    const Ptr<Object_08A575DC_item> item = local_0;
     if (item == 0u) {
         high_word_before(game, last.v1);
         last = call_address(game, 0x08A5BB7Cu, {});
@@ -32,14 +33,14 @@ GT_FUNCTION(0x08A575DCu, func_08A575DC, DoubleWord, (Game &game, Ptr<Object_08A5
     high_word_before(game, last.v1);
     low_word_before(game, item_vtable);
     const GuestResult called = call_address(game, method, {item, method});
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
     return pair(called.v0, called.v1);
 }
 
 // Static constructor / destructor entry of the array of 0x130-byte objects in [0x08D63C88, 0x08D68888): mode (argument 0) 1
 // constructs them and 0 destroys them in reverse, only for priority (argument 1) 0xFFFF. Other modes leave 0xFFFF in v0.
 GT_FUNCTION(0x08B187E4u, func_08B187E4, Word, (Game &game, u32 mode, u32 priority)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 result = 0xFFFFu;
     if (mode == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;

@@ -29,8 +29,9 @@ void set_quad(Game &game, u32 object, u32 slot, u32 record) {
 // Draws the time-like number `value` and the count high_limit - low_limit - 1 into the quads of `object` (text at self + 0x224,
 // tables at self + 0x23C); `compared` picks the table of the final call when it equals value.
 GT_FUNCTION(0x088107A4u, func_088107A4, Void, (Game &game, Ptr<Object_088107A4> self, Ptr<Object_0880E024_1> object, u32 value, u32 compared, u32 high_limit, u32 low_limit)) {
-    Frame frame(game, 0x50u);
-    put(game, frame.at(0x0u), compared);  // read back before the final call
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    local_0 = compared;  // read back before the final call
     if (object == 0u) return;
     const s32 remaining = signed_of(high_limit - low_limit - 1u);
     if (signed_of(low_limit) > 0 && remaining <= 0) {
@@ -123,7 +124,7 @@ GT_FUNCTION(0x088107A4u, func_088107A4, Void, (Game &game, Ptr<Object_088107A4> 
     const u32 rows = glyph_rows(game, atlas);
     set_quad(game, object, 0x12u, atlas + ((0x3Bu - rows) << 4));
 
-    const u32 expected = word(game, frame.at(0x0u));  // the calls may have changed it
+    const u32 expected = local_0;  // the calls may have changed it
     u32 table;
     if (signed_of(value) < 0) {
         table = self->f23C + 0x40u;

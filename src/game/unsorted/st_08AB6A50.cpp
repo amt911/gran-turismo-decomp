@@ -65,7 +65,7 @@ using namespace st_08AB6A50;
 
 // Has 0x08B0EC60 build a 0x3C-byte record from the word at `source`, copies it and returns its words +0x10 / +0x14.
 GT_FUNCTION(0x08AB6A50u, func_08AB6A50, DoubleWord, (Game &game, Ptr<Object_08AB6A50> source)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     func_08B0EC60(game, frame.at(0x40u), source->f0);
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) {
         put(game, frame.at(offset), word(game, frame.at(0x40u + offset)));
@@ -75,12 +75,12 @@ GT_FUNCTION(0x08AB6A50u, func_08AB6A50, DoubleWord, (Game &game, Ptr<Object_08AB
 
 // Marks the object *element (byte +0x10) and appends the element to the pointer vector at self + 0x14; a full vector
 // goes to 0x08C3BBB8, which grows it.
-GT_FUNCTION(0x08AB70ECu, func_08AB70EC, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_08808608> element)) {
+GT_FUNCTION(0x08AB70ECu, func_08AB70EC, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<u32> element)) {
     const Ptr<Object_08B8A03C> vector = address_of(self->f0[1u]);
     u32 end;
     {
-        Frame frame(game, 0x10u);
-        const Ptr<Object_0897783C_object> object = element->f0[0u];
+        GT_FRAME(0x10u);
+        const Ptr<Object_0897783C_object> object = *element;
         if (object == 0u) gt_core_null_object_check(game);
         object->f10 = 1u;
         end = vector->f4;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08AB70ECu, func_08AB70EC, Void, (Game &game, Ptr<Object_0881B068> 
 // Sets the 32-byte record and 4-byte tag of `key` in a table of up to 32 entries of 0xA4 bytes (count at +0x1480),
 // adding the entry when it is new. Returns 1, or 0 when the table is full.
 GT_FUNCTION(0x08AB8104u, func_08AB8104, Word, (Game &game, Ptr<Object_08AB8104> table, Ptr<u8> key, u32 record, u32 tag)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const s32 count = signed_of(table->f1480);
     if (count >= 32) {
         return 0u;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08AB8104u, func_08AB8104, Word, (Game &game, Ptr<Object_08AB8104> 
 GT_FUNCTION(0x08AB930Cu, func_08AB930C, Void, (Game &game, Ptr<Object_08AB930C> self, Ptr<Object_08AB930C_1> object)) {
     u32 callback;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (object != 0u) {
             const u32 state = object->fA8;
             if (state == 0u) {
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08AB9D48u, func_08AB9D48, Word, (Game &game, u32 initialize, u32 p
     u32 last;
     u32 object;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (initialize == 1u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
             func_08C3C050(game, 0x08CFFA10u);
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08AB9D48u, func_08AB9D48, Word, (Game &game, u32 initialize, u32 p
 // Inserts every item of the pending chain (0x08D77180) into the list at 0x08CFFA20, ordered by the key at +0x18, then
 // calls virtual +8 of every entry of that list.
 GT_FUNCTION(0x08ABA264u, func_08ABA264, Void, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (Ptr<Object_08ABA264_pending> pending = word(game, 0x08D77180u); pending != 0u; pending = pending->f0) {
         const Ptr<Object_08ABA264_item> item = pending->f4;
         Ptr<Object_08ABA264_position> position = word(game, 0x08CFFA24u);
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08ABD2E4u, func_08ABD2E4, Void, (Game &game, Ptr<Object_08ABD208> 
     const Ptr<Object_08ABD2E4_buffer> buffer = self + 0x64u;
     const Ptr<Object_08ACD7F4_1> lock = address_of(member->f1C);
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD6308u;
         self->f10 = 0xFFFFFFFFu;
         self->f18 = 1u;
@@ -238,7 +238,7 @@ GT_FUNCTION(0x08ABD2E4u, func_08ABD2E4, Void, (Game &game, Ptr<Object_08ABD208> 
 // Splits a copy of the text of 0x08CFFAC4 into tokens and stores the language index of each in array[0..count); the
 // entries without a token get -1. Returns the number of tokens read.
 GT_FUNCTION(0x08ABD5ECu, func_08ABD5EC, Word, (Game &game, Ptr<u32> array, s32 count)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const Ptr<u8> text = func_08C1A0C4(game, 0x08CFFAC4u);
     func_08B7C830(game, frame.at(0u), text, 0x80u);
     s32 found = 0;
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08ABD5ECu, func_08ABD5EC, Word, (Game &game, Ptr<u32> array, s32 c
 GT_FUNCTION(0x08ABED84u, func_08ABED84, Word, (Game &game, Ptr<Object_08869CCC_1> self)) {
     Ptr<Object_08ABF7EC_1> result = 0u;
     const Ptr<Object_08ABF6E0> list = self + 0x144u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<Object_08ABF7EC_1> node = func_08ABF868(game, list); result = node;
     if (node == 0u) return result;
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f1C.f100);
@@ -305,7 +305,7 @@ GT_FUNCTION(0x08ABED84u, func_08ABED84, Word, (Game &game, Ptr<Object_08869CCC_1
 GT_FUNCTION(0x08ABF590u, func_08ABF590, Word, (Game &game, Ptr<Object_08869CCC_1> self)) {
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f1C.f100);
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, lock);
         u32 pool = self + 0x1Cu;
         for (u32 index = 0u; index < 16u; ++index, pool += 0x10u) {
@@ -330,7 +330,7 @@ GT_FUNCTION(0x08AC0F08u, func_08AC0F08, Word, (Game &game, Ptr<Object_08AC0248_1
     const u32 flag = a5 & 0xFFu;
     u32 request;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         request = func_08B0EA48(game, 0u, a1);
         if (request != 0u) {
             const Ptr<Object_08C3C65C> header = address_of(Ptr<Object_08AC0248_1>(request)->fF8);

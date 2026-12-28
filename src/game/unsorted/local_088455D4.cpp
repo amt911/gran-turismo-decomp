@@ -64,7 +64,7 @@ void read_stream(Game &game, u32 stream, Frame &frame, const StreamSlots &slots,
 // Sets up the object at a0 from the source a1: vtable 0x08CBD788, a buffer from 0x08B62344(8) that 0x08893F7C and 0x08893C40 fill,
 // stored at +0x14; the global string 0x08D751A8 (made with 0x08B6441C / 0x08B64494 while the byte at 0x08D751A0 is 0) goes to +0x18.
 GT_FUNCTION(0x088455D4u, func_088455D4, Void, (Game &game, Ptr<Object_08844BB8> self, u32 source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     {
         func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     }
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08A0AC10u, func_08A0AC10, Word, (Game &game, Ptr<Object_08A0AC10> 
 // or +0x488 (0x1001) before func_08C7AA08 releases the handle again. Otherwise the byte is returned unchanged.
 GT_FUNCTION(0x08AEC800u, func_08AEC800, Void, (Game &game, Ptr<Object_08AEC6F8> self)) {
     const Ptr<Object_08AEC800_base> base = 0x08D41AD0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 index = static_cast<s32>(sext(self->f34, 8));
     if (index < 0) return;
     call_address(game, 0x08C7AB38u, {static_cast<u32>(index)});

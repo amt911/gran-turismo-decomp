@@ -31,32 +31,32 @@ static void release_text(Game &game, u32 data) {
 // Reads `self` (and its member at +8) from the stream, then the text member at +0x14 and, when the stream version at
 // stream+0x28 is 10 or more, the text member at +0x18.
 GT_FUNCTION(0x08A625E8u, func_08A625E8, Void, (Game &game, Ptr<Object_08A625E8> self, Ptr<Object_08A616DC_1> stream)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
     VisibleRegisters visible(game);
-    const u32 text = frame.at(0xCu);
+    GT_LOCAL(u32, text, 0xCu);
     visible.set(1u, self + 0x14u);
     visible.set(2u, stream);
     visible.set(3u, self + 0x18u);
-    visible.set(4u, text);
+    visible.set(4u, address_of(text));
     func_08A75F54(game, address_of(self->f8), stream);
     visible.set(5u, 0x08D74FD0u);
-    put(game, text, 0x08D74FD0u + 0xCu);
-    const u32 first = frame.at(8u);
-    visible.set(0u, first);
-    func_08AA69A0(game, stream, text);
-    func_08A69654(game, first, text);
-    func_08A6A23C(game, self + 0x14u, first);
-    func_08A69D68(game, first);
-    const u32 second = frame.at(4u);
-    visible.set(0u, second);
+    text = 0x08D74FD0u + 0xCu;
+    GT_LOCAL(Object_08A69654, first, 8u);
+    visible.set(0u, address_of(first));
+    func_08AA69A0(game, stream, &text);
+    func_08A69654(game, &first, address_of(text));
+    func_08A6A23C(game, self + 0x14u, pointer_cast<Object_08A6A23C_1>(&first));
+    func_08A69D68(game, &first.f0);
+    GT_LOCAL(Object_08A69654, second, 4u);
+    visible.set(0u, address_of(second));
     if (signed_of(stream->f28) >= 10) {
-        func_08AA69A0(game, stream, text);
-        func_08A69654(game, second, text);
-        func_08A6A23C(game, self + 0x18u, second);
-        func_08A69D68(game, second);
+        func_08AA69A0(game, stream, &text);
+        func_08A69654(game, &second, address_of(text));
+        func_08A6A23C(game, self + 0x18u, pointer_cast<Object_08A6A23C_1>(&second));
+        func_08A69D68(game, &second.f0);
     }
-    const u32 data = word(game, text);
+    const u32 data = text;
     visible.set(0u, data - 0xCu);
     release_text(game, data);
 }
@@ -64,33 +64,33 @@ GT_FUNCTION(0x08A625E8u, func_08A625E8, Void, (Game &game, Ptr<Object_08A625E8> 
 // Reads a text from the source in *holder (virtual +0xC into a text slot) and, when it is non-empty, stores its first byte
 // at offset `offset` of the text at self+0x14, making either text unique with 0x08B88FF8 first; releases the read text.
 GT_FUNCTION(0x08A6FD00u, func_08A6FD00, Void, (Game &game, Ptr<Object_08A6BF88> self, u32 offset, Ptr<Object_08A6FD00_2> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
     VisibleRegisters visible(game);
-    const u32 text_slot = frame.at(4u);
+    GT_LOCAL(u32, text_slot, 4u);
     const u32 source = holder->f0;
     visible.set(0u, source);
     visible.set(1u, self);
     visible.set(2u, offset);
     if (source == 0u) gt_core_null_object_check(game);
-    visible.set(3u, text_slot);
-    call_virtual(game, source, 0xCu, {text_slot, source});
-    Ptr<s8> text = word(game, text_slot);
+    visible.set(3u, address_of(text_slot));
+    call_virtual(game, source, 0xCu, {address_of(text_slot), source});
+    Ptr<s8> text = text_slot;
     if (word(game, text - 0xCu) != 0u) {
-        Ptr<Object_08838DA8_1> table = self->f14.f0[0u];
+        Ptr<Object_08838DA8_1> table = self->f14;
         if (s32_at(game, table - 4u) >= 0) {
             func_08B88FF8(game, address_of(self->f14));
-            table = self->f14.f0[0u];
-            text = word(game, text_slot);
+            table = self->f14;
+            text = text_slot;
         }
         const Ptr<u8> target = table + offset;
         visible.set(0u, target);
         if (s32_at(game, text - 4u) >= 0) {
-            func_08B88FF8(game, text_slot);
-            text = word(game, text_slot);
+            func_08B88FF8(game, &text_slot);
+            text = text_slot;
         }
         *target = static_cast<u32>(*text);
-        text = word(game, text_slot);
+        text = text_slot;
     }
     visible.set(0u, text - 0xCu);
     release_text(game, text);

@@ -198,7 +198,7 @@ GT_FUNCTION(0x0882C2A8u, func_0882C2A8, Word, (Game &game, Ptr<Object_08808D54> 
         {0x08C9B170u, 0x088345D4u, 0u},
         {0x08C9B180u, 0x0882D3E4u, 0u},
     };
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
 
     const u32 fill = self->f0->f108;

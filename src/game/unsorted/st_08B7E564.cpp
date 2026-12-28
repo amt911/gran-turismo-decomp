@@ -13,7 +13,7 @@ using namespace structured;
 // Calls 0x08B80948(self, a1, name, a3), with the default name at 0x08C97584 (a1 = 0, a3 = 1) when name is null.
 // An answer of -1 stores 0 at out (t0) and the error code 0x8A at self; returns the answer.
 GT_FUNCTION(0x08B80874u, func_08B80874, Word, (Game &game, Ptr<u32> self, Ptr<u16> second, Ptr<u8> name, u32 fourth, Ptr<u32> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (name == 0u) {
         name = 0x08C97584u;
         second = 0u;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08B80990u, func_08B80990, Word, (Game &game, s32 year)) {
 // Big number shift left (context, source, bits): returns a new number (words from +0x14, count at +0x10) and releases source
 // through 0x08B82318.
 GT_FUNCTION(0x08B819B4u, func_08B819B4, Word, (Game &game, Ptr<Object_08B35E30> context, Ptr<Object_08B81630_1> source, u32 bits)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
 
     const s32 zero_words = signed_of(bits) >> 5;
     const u32 source_count = source->f10;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08B819B4u, func_08B819B4, Word, (Game &game, Ptr<Object_08B35E30> 
 // Big number difference (context, left, right): returns a new number |left - right| with the sign (1 = negative) at +0xC.
 // Words are subtracted in 16-bit halves; 0x08B81B0C compares the two.
 GT_FUNCTION(0x08B81B70u, func_08B81B70, Word, (Game &game, Ptr<Object_08B35E30> context, Ptr<Object_08B81630_1> larger, Ptr<Object_08B81630_1> smaller)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
 
     const s32 order = signed_of(func_08B81B0C(game, larger, smaller));
     if (order == 0) {

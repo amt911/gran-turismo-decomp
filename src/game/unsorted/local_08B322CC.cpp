@@ -23,7 +23,7 @@ u32 start_service(Game &game) {
 } // namespace
 
 GT_FUNCTION(0x08B322CCu, func_08B322CC, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 started = start_service(game);
     return started;
 }

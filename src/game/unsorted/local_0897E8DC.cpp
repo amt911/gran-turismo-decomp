@@ -18,7 +18,7 @@ namespace {
 // virtual at vtable +0x1C8 (answer - index - 1), then the virtual at +0x1D0(this, index) names an object whose float at
 // +0x14 (0x089DA558) or +0x18 (0x089DA768) is the answer, in f0.
 float lookup_float(Game &game, u32 self, u32 index, u32 offset) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 vtable = word(game, self);
     const u32 second_slot = word(game, vtable + 0x1D0u);
     if (u8_at(game, self + 0x8Cu) != 0u) {
@@ -36,7 +36,7 @@ float lookup_float(Game &game, u32 self, u32 index, u32 offset) {
 // callee's v1 goes to sp + 0x14, its low byte to sp + 4, and v0/v1 come back as the result and the word at sp + 4 (which
 // reloads the low byte just written over the three bytes already there).
 u64 struct_copy_call(Game &game, u32 self, u32 record, u32 third, u32 a3, u32 a4, u32 sixth, u32 callee, u32 fifth) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 fourth = static_cast<u32>(static_cast<s32>(static_cast<s8>((a3))));
     put(game, frame.at(8u), word(game, record));
     put8(game, frame.at(0xCu), u8_at(game, record + 4u));
@@ -53,16 +53,17 @@ u64 struct_copy_call(Game &game, u32 self, u32 record, u32 third, u32 a3, u32 a4
 // object + `member` (088152F8: its owned member at +0xE8) or the object's sub-object at `member` takes (first, second)
 // through `use`, and the record is released (0x08A5B9EC(sp)). v0 = that last release's result.
 u32 construct_through_holder(Game &game, u32 a1, u32 first, u32 second, u32 construct, u32 text, u32 use, u32 member, bool dereference) {
-    Frame frame(game, 0x20u);
-    call_address(game, construct, {frame.at(0u), a1});
-    const u32 object = word(game, frame.at(0u));
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    call_address(game, construct, {address_of(local_0), a1});
+    const u32 object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     if (dereference) {
         call_address(game, use, {word(game, object + member), first, second});
     } else {
         call_address(game, use, {object + member, first, second});
     }
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

@@ -37,7 +37,7 @@ using namespace st_08C49524;
 // lower_bound in a tree keyed by strings (length at data - 0xC): `map` has its header node at +4 and the root at +8, `key` points to the string.
 // Returns the first node not less than the key, or the header.
 GT_FUNCTION(0x08C4EF88u, func_08C4EF88, Word, (Game &game, Ptr<Object_08C4EF88> map, Ptr<Object_08C4EF88_1> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(map->f4.f4.f0);
     Ptr<Object_08B5F174> bound = address_of(map->f4);
     if (node != 0u) {

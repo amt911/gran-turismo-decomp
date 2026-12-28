@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08978E78 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089A.hpp"
+#include "gt/types/08BE.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
@@ -47,28 +49,28 @@ using namespace st_08978E78;
 // Script accessor of the float at +0x170 of the object 0x08978000 finds. a0 = result holder, a2 = argument count: 0 returns the
 // value in a new float object, 1 sets it from the script value whose holder a3 points at.
 GT_FUNCTION(0x08978E78u, func_08978E78, Word, (Game &game, u32 result, u32 a1, u32 count, Ptr<Object_08978E78_3> arguments)) {
-    Frame frame(game, 0x20u);
-    const u32 lookup = frame.at(4u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, lookup, 4u);
     if (count == 0u) {
-        func_08978000(game, lookup, a1);
-        const Ptr<Object_08978E78_object> object = word(game, lookup);
+        func_08978000(game, &lookup, a1);
+        const Ptr<Object_08978E78_object> object = lookup;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 holder = frame.at(0u);
-        adhoc_new_float_object(game, holder, object->f170);
-        const u32 created = word(game, holder);
-        if (result != holder) gt_core_holder_reset(game, result, created);
-        gt_core_holder_destroy(game, holder);
-        return gt_core_holder_destroy(game, lookup);
+        GT_LOCAL(u32, holder, 0u);
+        adhoc_new_float_object(game, address_of(holder), object->f170);
+        const u32 created = holder;
+        if (result != address_of(holder)) gt_core_holder_reset(game, result, created);
+        gt_core_holder_destroy(game, &holder);
+        return gt_core_holder_destroy(game, &lookup);
     } else if (count == 1u) {
-        func_08978000(game, lookup, a1);
-        const Ptr<Object_08978E78_object_v2> object = word(game, lookup);
+        func_08978000(game, &lookup, a1);
+        const Ptr<Object_08978E78_object_v2> object = lookup;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08978E78_value> value = arguments->f0;
         if (value == 0u) gt_core_null_object_check(game);
         const u32 to_float = value->f0->f54;
         low_word_before(game, to_float);
         object->f170 = call_pointer(game, to_float, {value}).f0;
-        return gt_core_holder_destroy(game, lookup);
+        return gt_core_holder_destroy(game, &lookup);
     } else {
         return 1u;
     }
@@ -77,81 +79,81 @@ GT_FUNCTION(0x08978E78u, func_08978E78, Word, (Game &game, u32 result, u32 a1, u
 // Script method: a0 = result holder, a2 = argument count, a3 = arguments. With an argument, converts it (virtual +0xC) to a
 // string, runs 0x089C677C on it with the object of 0x089C9C34 and returns the answer as a new integer object.
 GT_FUNCTION(0x0897A8BCu, MUpdateContext_existGpbBinary, Void, (Game &game, u32 result, u32, u32 count, Ptr<Object_0897A8BC_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
 
-    const u32 lookup = frame.at(8u);
-    func_089C9C34(game, lookup);
-    const Ptr<Object_089C677C> target = word(game, lookup);
+    GT_LOCAL(u32, lookup, 8u);
+    func_089C9C34(game, address_of(lookup));
+    const Ptr<Object_089C677C> target = lookup;
     if (target == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0897A8BC_value> value = arguments->f0;
     if (value == 0u) gt_core_null_object_check(game);
 
-    const u32 text = frame.at(4u);
+    GT_LOCAL(Object_089A32C4_1, text, 4u);
     const Ptr<Object_0897A8BC_table> table = value->f0;
     low_word_before(game, table);
-    call_address(game, table->fC, {text, value});
+    call_address(game, table->fC, {address_of(text), value});
 
-    const u32 answer = func_089C677C(game, target, text);
-    const u32 holder = frame.at(0xCu);
-    adhoc_new_integer_object(game, holder, answer);
-    const u32 created = word(game, holder);
-    if (result != holder) gt_core_holder_reset(game, result, created);
-    gt_core_holder_destroy(game, holder);
+    const u32 answer = func_089C677C(game, target, &text);
+    GT_LOCAL(u32, holder, 0xCu);
+    adhoc_new_integer_object(game, address_of(holder), answer);
+    const u32 created = holder;
+    if (result != address_of(holder)) gt_core_holder_reset(game, result, created);
+    gt_core_holder_destroy(game, &holder);
 
-    release_string_056(game.rt, game.ctx, word(game, text), frame.at(0u));
-    gt_core_holder_destroy(game, lookup);
+    release_string_056(game.rt, game.ctx, text.f0, frame.at(0u));
+    gt_core_holder_destroy(game, &lookup);
 }
 
 // Script method: a0 = result holder, a2 = argument count, a3 = arguments. With two or more, converts the first (virtual +0xC) to
 // a string, calls 0x089C4BA8 with it and two fields of the object from the second, and returns the answer as an integer object.
 GT_FUNCTION(0x0897ABF8u, MUpdateContext_saveHostFile, Void, (Game &game, u32 result, u32, u32 count, Ptr<Object_0897ABF8_3> arguments)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (signed_of(count) < 2) return;
 
-    const u32 second_lookup = frame.at(0x10u);
-    func_08A449B8(game, second_lookup, arguments + 4u);
-    const u32 lookup = frame.at(0xCu);
-    func_089C9C34(game, lookup);
-    const u32 target = word(game, lookup);
+    GT_LOCAL(u32, second_lookup, 0x10u);
+    func_08A449B8(game, &second_lookup, arguments + 4u);
+    GT_LOCAL(u32, lookup, 0xCu);
+    func_089C9C34(game, address_of(lookup));
+    const u32 target = lookup;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 value = arguments->f0;
     if (value == 0u) gt_core_null_object_check(game);
 
-    const u32 text = frame.at(8u);
-    call_virtual(game, value, 0xCu, {text, value});
+    GT_LOCAL(u32, text, 8u);
+    call_virtual(game, value, 0xCu, {address_of(text), value});
 
-    const u32 first_read = word(game, second_lookup);
+    const u32 first_read = second_lookup;
     u32 object = first_read;
     if (first_read == 0u) {
         gt_core_null_object_check(game);
-        object = word(game, second_lookup);
+        object = second_lookup;
     }
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = func_089C4BA8(game);
 
-    release_string_056(game.rt, game.ctx, word(game, text), frame.at(0u));
-    gt_core_holder_destroy(game, lookup);
+    release_string_056(game.rt, game.ctx, text, frame.at(0u));
+    gt_core_holder_destroy(game, &lookup);
 
-    const u32 holder = frame.at(4u);
-    adhoc_new_integer_object(game, holder, answer);
-    const u32 created = word(game, holder);
-    if (result != holder) gt_core_holder_reset(game, result, created);
-    gt_core_holder_destroy(game, holder);
-    gt_core_holder_destroy(game, second_lookup);
+    GT_LOCAL(u32, holder, 4u);
+    adhoc_new_integer_object(game, address_of(holder), answer);
+    const u32 created = holder;
+    if (result != address_of(holder)) gt_core_holder_reset(game, result, created);
+    gt_core_holder_destroy(game, &holder);
+    gt_core_holder_destroy(game, &second_lookup);
 }
 
 // Script method taking one argument (a2 = count, a3 = arguments, a0 = result holder): converts it (virtual +0x3C), passes it to
 // virtual +0x108 of the object 0x08978000 finds, which fills a string, and returns that string through 0x08A6D2D4.
 GT_FUNCTION(0x0897AFF0u, MUpdateContext_getPadDeviceName, Word, (Game &game, u32 result, u32 a1, u32 count, Ptr<Object_0897AFF0_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count != 1u) {
         return 1u;
     }
 
-    const u32 lookup = frame.at(0xCu);
-    func_08978000(game, lookup, a1);
-    const Ptr<Object_0897AFF0_object> object = word(game, lookup);
+    GT_LOCAL(u32, lookup, 0xCu);
+    func_08978000(game, &lookup, a1);
+    const Ptr<Object_0897AFF0_object> object = lookup;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0897AFF0_table> table = object->f0;
     const u32 value = arguments->f0;
@@ -159,16 +161,16 @@ GT_FUNCTION(0x0897AFF0u, MUpdateContext_getPadDeviceName, Word, (Game &game, u32
     if (value == 0u) gt_core_null_object_check(game);
 
     const u32 converted = call_virtual(game, value, 0x3Cu, {value}).v0;
-    const u32 text = frame.at(4u);
-    call_address(game, method, {text, object, converted});
-    const u32 holder = frame.at(8u);
-    func_08A6D2D4(game, holder, text);
-    const u32 created = word(game, holder);
-    if (result != holder) gt_core_holder_reset(game, result, created);
-    gt_core_holder_destroy(game, holder);
+    GT_LOCAL(u32, text, 4u);
+    call_address(game, method, {address_of(text), object, converted});
+    GT_LOCAL(u32, holder, 8u);
+    func_08A6D2D4(game, &holder, &text);
+    const u32 created = holder;
+    if (result != address_of(holder)) gt_core_holder_reset(game, result, created);
+    gt_core_holder_destroy(game, &holder);
 
-    release_string_056(game.rt, game.ctx, word(game, text), frame.at(0u));
-    return gt_core_holder_destroy(game, lookup);
+    release_string_056(game.rt, game.ctx, text, frame.at(0u));
+    return gt_core_holder_destroy(game, &lookup);
 }
 
 // Resets a timer of the object in a0: +0x238 gets a duration chosen by the mode at 0x08D69524, scaled by half the float at +0x200.
@@ -202,7 +204,8 @@ GT_FUNCTION(0x0897E2E0u, func_0897E2E0, Word, (Game &game, Ptr<Object_0897E2E0> 
 // the priority a1 is 0xFFFF.
 GT_FUNCTION(0x0897E594u, func_0897E594, Word, (Game &game, u32 construct, u32 priority)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
+        GT_LOCAL(Object_08BEEA60_2, local_0, 0u);
         if (construct == 1u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
             func_08B28DCC(game, 0x08CF4100u);
@@ -210,9 +213,9 @@ GT_FUNCTION(0x0897E594u, func_0897E594, Word, (Game &game, u32 construct, u32 pr
             func_0897D534(game, 0x08CF40C4u, 0x08CA33B8u, 0x0897FCCCu, 0x0897FC88u);
             const u32 pair_high = word(game, 0x08C8BF1Cu);
             const u32 pair_low = word(game, 0x08C8BF18u);
-            put(game, frame.at(0u), pair_low);
-            put(game, frame.at(4u), pair_high);
-            return func_08BEEA60(game, 0x08CF40F0u, 0x08CA33C8u, frame.at(0u));
+            local_0.f0 = pair_low;
+            local_0.f4 = pair_high;
+            return func_08BEEA60(game, 0x08CF40F0u, 0x08CA33C8u, &local_0);
         }
         if (construct != 0u) {
             return 1u;

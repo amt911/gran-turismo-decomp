@@ -10,7 +10,7 @@
 //
 // GT_PAD_LOG=1 prints each satisfied wait and the end of the script on stderr; GT_PAD_TRACE=1 also prints the waits
 // against the pad reads and the guest's time every 200 waits, and each change of the buttons the game reads.
-// GT_RAM_DUMP="<dir>:<vblank>[,<vblank>...]" writes the guest RAM (0x08800000..0x0A000000) at those vblanks, a
+// GT_RAM_DUMP="<dir>:<vblank>[,<vblank>...]" writes the guest RAM (0x08800000 to its end) at those vblanks, a
 // debugging aid to find the words that identify a screen (game data: keep the directory out of git).
 #include "pad_script.hpp"
 
@@ -144,12 +144,16 @@ void ram_dump(psprecomp::Runtime &runtime, std::uint64_t vblank) {
         return plan;
     }();
     if (plan.at.count(vblank) == 0u) return;
-    constexpr std::uint32_t kBase = 0x08800000u, kEnd = 0x0A000000u;
+    constexpr std::uint32_t kBase = 0x08800000u;
+    const std::uint32_t kEnd = 0x08000000u + static_cast<std::uint32_t>(runtime.memory().bytes().size());
     const std::uint8_t *bytes = runtime.memory().raw_pointer(kBase, kEnd - kBase);
     if (bytes == nullptr) return;
     std::filesystem::create_directories(plan.directory);
     std::ofstream out(std::filesystem::path(plan.directory) / ("ram_" + std::to_string(vblank) + ".bin"), std::ios::binary);
     out.write(reinterpret_cast<const char *>(bytes), static_cast<std::streamsize>(kEnd - kBase));
+    // Where the emulated stacks are: tools/compare_memory.py leaves them out.
+    std::ofstream stacks(std::filesystem::path(plan.directory) / ("stacks_" + std::to_string(vblank) + ".txt"));
+    for (const auto &[from, to] : kernel_thread_stacks()) stacks << std::hex << from << ' ' << to << '\n';
     std::fprintf(stderr, "[ram-dump] vblank %llu\n", static_cast<unsigned long long>(vblank));
 }
 

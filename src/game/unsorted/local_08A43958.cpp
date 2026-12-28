@@ -22,7 +22,7 @@ using namespace structured;
 // destroyed by 0x08B8542C when that reaches zero. v0 is the last answer on every exit (0x08D74FD0 on the two paths
 // that load it before the first release).
 GT_FUNCTION(0x08A43958u, func_08A43958, Void, (Game &game, Ptr<Object_08A418CC> output, Ptr<Object_08A43958_1> first_input, Ptr<Object_08A43958_2> second_holder)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 sp = frame.at(0u);
     // The inline release: v0 is left as the last call left it (or as it was, on the sentinel path).
     const auto release = [&](u32 held, u32 flag) {

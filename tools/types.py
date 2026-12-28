@@ -17,6 +17,7 @@ parameter of that function, `08940000.result` what it returns, `08940000.wheel` 
     join OBJECT OBJECT      two pointers to the same class    field OBJECT OFFSET NAME    a name for a field
     split PARAMETER         it takes objects of any class     kind OBJECT OFFSET KIND     be16, float[3], [4] (the same, four of them)
     size OBJECT BYTES       known from an allocation
+    words OBJECT            no struct: a pointer to it is a Ptr<u32>, one inside another struct is a word
 """
 
 from __future__ import annotations
@@ -55,7 +56,7 @@ INSIDE_MANY, INSIDE_FAR = 6, 0x40  # nor one that knows so much of what a field 
 DEEPER = 1 << 24  # that counts as a field that is far
 COMPARED = 40  # objects of a parameter compared with each other
 DEEP = 12  # calls followed to see what is known of an object
-COMMANDS = {"block": 3, "join": 2, "split": 1, "size": 2, "name": 2, "field": 3, "kind": 3}
+COMMANDS = {"block": 3, "join": 2, "split": 1, "words": 1, "size": 2, "name": 2, "field": 3, "kind": 3}
 
 _FUNCTION = re.compile(r"^GT_FUNCTION\(\s*0x([0-9A-F]{8})u,\s*(\w+),\s*(\w+),\s*\(Game &(?:game)?([^()]*)\)\) \{", re.MULTILINE)
 _HELPER = re.compile(r"^(?:\[\[\w+\]\] )?(?:inline |static |constexpr )*[\w:<>]+ (\w+)\(Game &game([^()]*)\) \{", re.MULTILINE)
@@ -1152,7 +1153,29 @@ class Builder:
             one.bytes = int(size, 0)
         self._fit()
         self._pointers()
+        for (of,) in self.hand.of("words"):
+            self._words(self._class_of(of))
         return self.types
+
+    def _words(self, name: str) -> None:
+        t = self.types
+        length = t.classes.pop(name).bytes
+        roots = {kind: root for root, kind in self.names.items()}
+        for one in t.classes.values():
+            for offset, f in list(one.fields.items()):
+                one.fields[offset] = Field(offset, re.sub(rf"^(\*?){name}(?=\[|$)", r"\1u32", f.kind), f.name)
+                if f.kind != name:
+                    continue
+                after = min((x for x in one.fields if x > offset), default=one.bytes)
+                end = offset + 4
+                for at, kinds in sorted(self.solver.accesses.get(self.solver.find(roots[one.name]), {}).items()) if one.name in roots else ():
+                    kind = _usual(kinds)[0]
+                    if end <= at and at + WIDTH[kind] <= min(offset + length, after):  # the words that were seen as its own
+                        one.fields[at] = Field(at, kind, f"f{at:X}")
+                        end = at + WIDTH[kind]
+            one.fields = dict(sorted(one.fields.items()))
+        for found in (t.parameters, t.results, t.locals, *t.lives.values()):
+            found.update({key: "u32" for key, kind in found.items() if kind == name})  # type: ignore[attr-defined]
 
     def _fit(self) -> None:
         """What was built inside a struct can have grown since: every field in its place again, and out what is not aligned or is inside another."""

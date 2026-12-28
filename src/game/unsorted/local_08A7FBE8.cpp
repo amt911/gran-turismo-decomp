@@ -26,20 +26,20 @@ void release_string(Game &game, u32 slot, u32 scratch) {
 
 // Builds a string from the one func_08A7C3A4 answers and assigns it to `destination`.
 GT_FUNCTION(0x08A7FBE8u, Module_getModulePath, Word, (Game &game, u32 destination, u32 a1)) {
-    Frame frame(game, 0x30u);
-    const u32 holder = frame.at(4u);
-    const u32 built = frame.at(8u);
-    const u32 copy = frame.at(0x0Cu);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, holder, 4u);
+    GT_LOCAL(u32, built, 8u);
+    GT_LOCAL(u32, copy, 0xCu);
 
-    func_08A7C3A4(game, holder, a1);
-    const Ptr<Object_08808D54> object = word(game, holder);
+    func_08A7C3A4(game, &holder, a1);
+    const Ptr<Object_08808D54> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A7F8E8(game, built, object, 0u, 0x08CB14B4u);
-    func_08A6D2D4(game, copy, built);
-    if (destination != copy) gt_core_holder_reset(game, destination, word(game, copy));
-    gt_core_holder_destroy(game, copy);
-    release_string(game, built, frame.at(0u));
-    return gt_core_holder_destroy(game, holder);
+    func_08A7F8E8(game, &built, object, 0u, 0x08CB14B4u);
+    func_08A6D2D4(game, &copy, &built);
+    if (destination != address_of(copy)) gt_core_holder_reset(game, destination, copy);
+    gt_core_holder_destroy(game, &copy);
+    release_string(game, address_of(built), frame.at(0u));
+    return gt_core_holder_destroy(game, &holder);
 }
 
 } // namespace gt::game

@@ -11,7 +11,7 @@ using namespace structured;
 namespace {
 
 u32 run_while_flag_and_take(Game &game, u32 self) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B34888(game, self + 0x60u);
     while (u8_at(game, self + 0x8Du) != 0u) func_08B34B2C(game, self + 0x60u);
     const u32 vtable = word(game, self);

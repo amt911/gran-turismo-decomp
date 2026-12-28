@@ -33,20 +33,26 @@ void release_music_string(Game &game, u32 slot) {
 // Builds in `out` an array with one map per track of the MMusic object `script` names: "index" and five string keys
 // ("" for a null answer). `holder` holds the object that gives the name. Nothing when count <= 0.
 GT_FUNCTION(0x08A3BE8Cu, MMusic_getMusics, Void, (Game &game, u32 out, u32 script, u32 count, Ptr<Object_08A3BE8C_3> holder)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
+    GT_LOCAL(u32, local_68, 0x68u);
+    GT_LOCAL(u32, local_6C, 0x6Cu);
+    GT_LOCAL(u32, local_70, 0x70u);
+    GT_LOCAL(u32, local_74, 0x74u);
+    GT_LOCAL(u32, local_78, 0x78u);
+    GT_LOCAL(u32, local_7C, 0x7Cu);
     put(game, frame.at(0x90u), out);  // the original keeps `out` here and reads it back at the end
     if (static_cast<s32>(count) <= 0) return;
     const u32 held = holder->f0;
     if (held == 0u) gt_core_null_object_check(game);
-    call_virtual(game, held, 0xCu, {frame.at(0x78u), held});
-    const u32 name = word(game, frame.at(0x78u));
-    func_08A3A9D0(game, frame.at(0x74u), script);
-    const Ptr<Object_08A3BE8C_music> music = word(game, frame.at(0x74u));
+    call_virtual(game, held, 0xCu, {address_of(local_78), held});
+    const u32 name = local_78;
+    func_08A3A9D0(game, &local_74, script);
+    const Ptr<Object_08A3BE8C_music> music = local_74;
     if (music == 0u) gt_core_null_object_check(game);
     const u32 table = music->f14;
-    gt_core_holder_destroy(game, frame.at(0x74u));
+    gt_core_holder_destroy(game, &local_74);
     const u32 tracks = func_08ABCAA4(game, table, name);
-    func_08A98C1C(game, frame.at(0x7Cu), tracks);
+    func_08A98C1C(game, &local_7C, tracks);
     // The map's key and value temporaries are built in the frame; `scratch` is the allocator byte each string carries.
     const auto begin_entry = [&](u32 key, u32 slot, u32 scratch) {
         const Ptr<Object_08A3BE8C_map> map = word(game, frame.at(0x80u));
@@ -61,11 +67,11 @@ GT_FUNCTION(0x08A3BE8Cu, MMusic_getMusics, Void, (Game &game, u32 out, u32 scrip
             func_08A813F4(game, frame.at(0x80u));
             {
                 const auto [map, store] = begin_entry(0x08CAD67Cu, 0x6Cu, 0x16u);
-                adhoc_new_integer_object(game, frame.at(0x68u), track);
-                call_address(game, store, {map, frame.at(0x70u), frame.at(0x68u)});
-                gt_core_holder_destroy(game, frame.at(0x68u));
-                gt_core_holder_destroy(game, frame.at(0x70u));
-                release_music_string(game, frame.at(0x6Cu));
+                adhoc_new_integer_object(game, address_of(local_68), track);
+                call_address(game, store, {map, address_of(local_70), address_of(local_68)});
+                gt_core_holder_destroy(game, &local_68);
+                gt_core_holder_destroy(game, &local_70);
+                release_music_string(game, address_of(local_6C));
             }
             struct Field {
                 u32 key;
@@ -90,15 +96,15 @@ GT_FUNCTION(0x08A3BE8Cu, MMusic_getMusics, Void, (Game &game, u32 out, u32 scrip
                 gt_core_holder_destroy(game, frame.at(field.slot + 4u));
                 release_music_string(game, frame.at(field.slot));
             }
-            const u32 element = word(game, word(game, frame.at(0x7Cu)) + 0x14u) + track * 4u;
+            const u32 element = word(game, local_7C + 0x14u) + track * 4u;
             if (element != frame.at(0x80u)) gt_core_holder_reset(game, element, word(game, frame.at(0x80u)));
             gt_core_holder_destroy(game, frame.at(0x80u));
         }
     }
     const u32 kept = word(game, frame.at(0x90u));
-    if (kept != frame.at(0x7Cu)) gt_core_holder_reset(game, kept, word(game, frame.at(0x7Cu)));
-    gt_core_holder_destroy(game, frame.at(0x7Cu));
-    release_music_string(game, frame.at(0x78u));
+    if (kept != address_of(local_7C)) gt_core_holder_reset(game, kept, local_7C);
+    gt_core_holder_destroy(game, &local_7C);
+    release_music_string(game, address_of(local_78));
 }
 
 } // namespace gt::game

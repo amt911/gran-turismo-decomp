@@ -42,7 +42,7 @@ using namespace st_089AA1C0;
 // Object (argument 0), rows of 8-byte entries (1), row count (2), a value for 0x08B4AC54 (3), a holder (4), a scale (float 0): draws the
 // count - 1 strips between adjacent rows with 0x089A9E58, between virtual +0x150 and virtual +0x154.
 GT_FUNCTION(0x089AA1C0u, func_089AA1C0, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089A90B4_1> rows, u32 count, u32 value, Ptr<Object_089AA1C0_4> holder, float scale)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const Ptr<Object_089E4BC4> resource = holder->f0;
     put(game, frame.at(0x30u), 0u);  // the block to draw with
     if (resource != 0u) {
@@ -79,22 +79,26 @@ GT_FUNCTION(0x089AA1C0u, func_089AA1C0, Void, (Game &game, Ptr<Object_08809BB0_1
 // Grows the rectangle at bounds (a0: x, y, width, height) to contain the box each node of the list at owner (a1) + 0xF4
 // reports through 0x0896A35C; returns bounds.
 GT_FUNCTION(0x08A00D00u, func_08A00D00, Word, (Game &game, Ptr<Vector4> bounds, Ptr<Object_08808D54> owner)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
     bounds->x = 0.0f;
     bounds->y = 0.0f;
     bounds->z = 0.0f;
     bounds->w = 0.0f;
     Ptr<Object_08808D54> node = owner->fE8.fC;
     while (node != 0u) {
-        put(game, frame.at(0u), 0u);
-        put(game, frame.at(4u), 0u);
-        put(game, frame.at(8u), 0u);
-        put(game, frame.at(0xCu), 0u);
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(node), frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu));
-        const float box_x = float_at(game, frame.at(0u));
-        const float box_y = float_at(game, frame.at(4u));
-        const float box_width = float_at(game, frame.at(8u));
-        const float box_height = float_at(game, frame.at(0xCu));
+        bits(local_0) = 0u;
+        bits(local_4) = 0u;
+        bits(local_8) = 0u;
+        bits(local_C) = 0u;
+        func_0896A35C(game, pointer_cast<Object_08965BE0>(node), &local_0, &local_4, &local_8, &local_C);
+        const float box_x = local_0;
+        const float box_y = local_4;
+        const float box_width = local_8;
+        const float box_height = local_C;
         const float x = bounds->x;
         const float left = x < box_x ? x : box_x;
         const float box_right = add_ordered_r490(box_x, box_width);

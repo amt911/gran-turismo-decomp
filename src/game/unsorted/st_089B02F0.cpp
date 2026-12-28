@@ -25,7 +25,8 @@ using namespace structured;
 // Update of the object in a0 with f12 stored at +0x110: under lock 0x08CF4A7C applies a pending change (byte +0x3C), then
 // runs 0x089A8978 on the elements of the list at +0x24 (unless byte +0x6D) and refreshes the holder if its value changed.
 GT_FUNCTION(0x089B02F0u, func_089B02F0, Word, (Game &game, Ptr<Object_08809BB0_1> self, float f0)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     self->f110 = f0;
     if (func_08B3453C(game, 0x08CF4A7Cu) != 0u) {
         if (self->f18.f24 != 0u) {
@@ -74,9 +75,9 @@ GT_FUNCTION(0x089B02F0u, func_089B02F0, Word, (Game &game, Ptr<Object_08809BB0_1
         const Ptr<Object_08968668> current = func_089AAC8C(game, self);
         if (expected != current) {
             const Ptr<Object_089771F4> owner = self->f14;
-            func_08A0BE48(game, frame.at(0u), self, found);
-            func_0897783C(game, owner, frame.at(0u));
-            gt_core_holder_destroy(game, frame.at(0u));
+            func_08A0BE48(game, address_of(local_0), self, found);
+            func_0897783C(game, owner, &local_0);
+            gt_core_holder_destroy(game, &local_0);
             func_089AB114(game, self, 0u);
         }
     }
@@ -90,19 +91,20 @@ GT_FUNCTION(0x089B2E88u, func_089B2E88, Word, (Game &game)) {
 
 // 0x089B30F8 fills a zeroed four-float block from a1 (also given the output a0); the block is then copied to a0.
 GT_FUNCTION(0x089B3190u, func_089B3190, Void, (Game &game, Ptr<Vector4> out, u32 source)) {
-    Frame frame(game, 0x20u);
-    put(game, frame.at(0x0u), 0u);
-    put(game, frame.at(0x4u), 0u);
-    put(game, frame.at(0x8u), 0u);
-    put(game, frame.at(0xCu), 0u);
-    func_089B30F8(game, frame.at(0u), source, out);
-    if (out == frame.at(0u)) return;
-    const float first = float_at(game, frame.at(0x0u));
-    const float last = float_at(game, frame.at(0xCu));
+    GT_FRAME(0x20u);
+    GT_LOCAL(Vector4, local_0, 0u);
+    bits(local_0.x) = 0u;
+    bits(local_0.y) = 0u;
+    bits(local_0.z) = 0u;
+    bits(local_0.w) = 0u;
+    func_089B30F8(game, &local_0, source, out);
+    if (out == address_of(local_0)) return;
+    const float first = local_0.x;
+    const float last = local_0.w;
     out->x = first;
     out->w = last;
-    const float second = float_at(game, frame.at(0x4u));
-    const float third = float_at(game, frame.at(0x8u));
+    const float second = local_0.y;
+    const float third = local_0.z;
     out->y = second;
     out->z = third;
 }
@@ -115,7 +117,7 @@ GT_FUNCTION(0x089B367Cu, func_089B367C, Word, (Game &game)) {
 // Unless the word at +0x14 of what 0x08BFD278 returns is set, hands the object in a0 to 0x08A027C8.
 GT_FUNCTION(0x089B3A18u, func_089B3A18, Word, (Game &game, Ptr<Object_089B3448> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089B3A18_state> state = func_08BFD278(game);
         if (state->f14 != 0u) return state;
     }
@@ -144,7 +146,7 @@ GT_FUNCTION(0x089B5134u, func_089B5134, Word, (Game &game)) {
 
 // For each node of the list at a0+0x84 (link +0x54): virtual +0x19C, then +0x1B4 if bit 19 of a0+0x60 is set, else +0x1B0.
 GT_FUNCTION(0x089B527Cu, func_089B527C, Void, (Game &game, Ptr<Object_089B5008> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_089B5098_child> node = self->f84;
     if (node == 0u) return;
     do {

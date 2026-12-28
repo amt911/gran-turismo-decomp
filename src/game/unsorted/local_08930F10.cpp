@@ -22,7 +22,7 @@ using namespace structured;
 
 // Passes the 64-bit entry of object (0x08930170, else 0x08930110) and field to 0x08930338; 0 when both give -1.
 GT_FUNCTION(0x08930F10u, func_08930F10, Word, (Game &game, Ptr<Object_08838DA8_1> object, Ptr<Object_08930338_2> field)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u64 entry = func_08930170(game, object);
     u32 low = static_cast<u32>(entry);
     u32 high = static_cast<u32>(entry >> 32);
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08930F10u, func_08930F10, Word, (Game &game, Ptr<Object_08838DA8_1
 // at object + 0x40B0 (heap_lock), calls 0x08C3DBEC(object + 0x2A4, record) and tail-calls heap_unlock; v0 = 1.
 GT_FUNCTION(0x08AD1E98u, func_08AD1E98, Word, (Game &game, Ptr<Object_08AD1518> self, Ptr<Object_08AD1BE4> record)) {
     const u32 mutex = self + 0x40B0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 count = record->fA;
     record->f5B = 1u;
     if (count != 0) return 1u;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08AD1E98u, func_08AD1E98, Word, (Game &game, Ptr<Object_08AD1518> 
 // (range): the [begin, end) pair at *range is halved to one element: twice the number of halvings goes to 0x08C3EEE0 and
 // 0x08C3E9B0 with (begin, end); an empty range returns immediately (v0 = 0).
 GT_FUNCTION(0x08AF1124u, func_08AF1124, Void, (Game &game, Ptr<Object_08AF10C4> range)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08C3E8DC> begin = range->f0;
     const Ptr<Object_08C3E840_1> end = range->f4;
     if (begin == end) return;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AF1124u, func_08AF1124, Void, (Game &game, Ptr<Object_08AF10C4> 
 // Calls 0x08B71BD0(a0, a1, 0, 0); a non-negative result tail-calls 0x08B6F1B8(a0, a1), a negative one calls it with a1's sign bit flipped
 // and returns the 64-bit negation of that result.
 GT_FUNCTION(0x08B6F300u, func_08B6F300, DoubleWord, (Game &game, u32 first, u32 second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 sign = func_08B71BD0(game, first, second, 0u, 0u);
     if (signed_of(sign) >= 0) {
         frame.close();
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B81D1Cu, func_08B81D1C, DoubleWord, (Game &game, u32, u32 high_b
 // negative; otherwise increments the guard (unless self is the sentinel 0x08D77498) and returns self + 0xC.
 GT_FUNCTION(0x08C7452Cu, func_08C7452C, Word, (Game &game, Ptr<Object_08C74458> self, u32 selector)) {
     const u32 flag = self->f8.f0;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (static_cast<s32>(flag) < 0) {
         frame.close();
         return func_08C74458(game, self, selector, 0u);

@@ -22,8 +22,7 @@ u32 entry_at(Runtime &rt, u32 container, s32 index) {
 
 GT_FUNCTION(0x08B044C0u, func_08B044C0, Void, (Game &game, Ptr<Object_08AFD994_1> self, float dt)) {
     const Ptr<Object_08C48120_1> view = self + 0x1Cu;
-    Frame frame(game, 0x80u);
-    (void)frame;
+    GT_FRAME(0x80u);
 
     // The original also loads the second chain's first entry address (a dead value) and so reads through +0x24.
     if (view->f2 >= 0) (void)word(game, word(game, self + 0x24u));

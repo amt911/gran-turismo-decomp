@@ -73,14 +73,14 @@ GT_FUNCTION(0x08B7CA4Cu, func_08B7CA4C, Word, (Game &game, Ptr<s8> hay, Ptr<s8> 
 
 GT_FUNCTION(0x08B7DC1Cu, func_08B7DC1C, DoubleWord, (Game &game, Ptr<u8> a, u32 b)) {
     u32 thread;
-    { Frame frame(game, 0x10u); thread = func_08B796C4(game); }
+    { GT_FRAME(0x10u); thread = func_08B796C4(game); }
     return func_08B7CABC(game, thread, a, b);
 }
 
 // 0x08B7DC58 (a0, a1): 0x08B796C4(a0, a1), then 0x08B7CABC(value, a0, a1), whose v0 and v1 are handed to 0x08B71EC8.
 GT_FUNCTION(0x08B7DC58u, func_08B7DC58, Float, (Game &game, Ptr<u8> self, u32 argument_value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08B35E30> answer = func_08B796C4(game);
         const u64 both = func_08B7CABC(game, answer, self, argument_value);
         return func_08B71EC8(game, static_cast<u32>(both), static_cast<u32>(both >> 32));
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B7DC58u, func_08B7DC58, Float, (Game &game, Ptr<u8> self, u32 ar
 // func_08B7DD9C / func_08B7CABC / func_08B7E314 is called with it (tail call).
 GT_FUNCTION(0x08B7DF7Cu, func_08B7DF7C, Word, (Game &game, Ptr<s8> a, Ptr<u32> b, u32 c)) {
     u32 thread;
-    { Frame frame(game, 0x10u); thread = func_08B796C4(game); }
+    { GT_FRAME(0x10u); thread = func_08B796C4(game); }
     return func_08B7DD9C(game, thread, a, b, c);
 }
 
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B7DF7Cu, func_08B7DF7C, Word, (Game &game, Ptr<s8> a, Ptr<u32> b
 GT_FUNCTION(0x08B7DFC8u, func_08B7DFC8, DoubleWord, (Game &game, Ptr<s8> self, u32 second, u32 third)) {
     u32 value = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         value = func_08B796C4(game);
     }
     return func_08B7E014(game, value, self, second, third);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08B7DFC8u, func_08B7DFC8, DoubleWord, (Game &game, Ptr<s8> self, u
 
 GT_FUNCTION(0x08B7E4CCu, func_08B7E4CC, Word, (Game &game, Ptr<s8> a, Ptr<u32> b, u32 c)) {
     u32 thread;
-    { Frame frame(game, 0x10u); thread = func_08B796C4(game); }
+    { GT_FRAME(0x10u); thread = func_08B796C4(game); }
     return func_08B7E314(game, thread, a, b, c);
 }
 
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08B7E4CCu, func_08B7E4CC, Word, (Game &game, Ptr<s8> a, Ptr<u32> b
 GT_FUNCTION(0x08B7E518u, func_08B7E518, DoubleWord, (Game &game, Ptr<s8> a0, Ptr<u32> a1, u32 a2)) {
     u32 result;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         result = func_08B796C4(game);
     }
     return func_08B7E564(game, result, a0, a1, a2);
@@ -126,9 +126,11 @@ GT_FUNCTION(0x08B7E518u, func_08B7E518, DoubleWord, (Game &game, Ptr<s8> a0, Ptr
 // strtoull(errno_out, text, end_out, base): the number, negated after a '-'; on overflow it is all ones and
 // *errno_out = 0x22. end_out (if not null) gets the position after the last digit, or text when there was none.
 GT_FUNCTION(0x08B7E564u, func_08B7E564, DoubleWord, (Game &game, u32 errno_out, Ptr<s8> text, Ptr<u32> end_out, u32 base)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     // The errno pointer and the sign stay in the frame and are read back after the calls.
-    put(game, frame.at(4u), errno_out);
+    local_4 = errno_out;
     constexpr Ptr<u8> character_classes = 0x08C96BD9u;  // bit 0 upper case, bit 1 lower case, bit 2 digit, bit 3 space
 
     u32 cursor = text;
@@ -141,7 +143,7 @@ GT_FUNCTION(0x08B7E564u, func_08B7E564, DoubleWord, (Game &game, u32 errno_out, 
     u32 negative = 0u;
     if (character == '-') negative = 1u;
     const bool signed_number = character == '-' || character == '+';
-    put(game, frame.at(0u), negative);
+    local_0 = negative;
     if (signed_number) {
         character = *next;
         next = address_of(Ptr<s8>{cursor}[2u]);
@@ -188,9 +190,9 @@ GT_FUNCTION(0x08B7E564u, func_08B7E564, DoubleWord, (Game &game, u32 errno_out, 
     }
 
     if (status < 0) {
-        put(game, word(game, frame.at(4u)), 0x22u);
+        put(game, local_4, 0x22u);
         number = ~static_cast<u64>(0u);
-    } else if (word(game, frame.at(0u)) != 0u) {
+    } else if (local_0 != 0u) {
         number = 0u - number;
     }
     if (end_out != 0u) *end_out = status != 0 ? next - 1u : text.address;
@@ -229,7 +231,7 @@ GT_FUNCTION(0x08B7E8D0u, func_08B7E8D0, Void, (Game &)) {
 // and self gets the new buffer, its start and its size. Otherwise a 0x400-byte buffer comes from func_08B35DAC and the three bytes at self + 0x40..0x42
 // are copied to its 0x3FD..0x3FF, last first. Answers 0, or -1 when the allocation fails.
 GT_FUNCTION(0x08B7EE5Cu, func_08B7EE5C, Word, (Game &game, Ptr<Object_08B6197C_1> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (self->f30 != self + 0x40u) {
         const u32 count = self->f34;
         const u32 first = func_08B796C4(game);

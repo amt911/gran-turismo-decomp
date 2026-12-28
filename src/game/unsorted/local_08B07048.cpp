@@ -55,50 +55,52 @@ GT_FUNCTION(0x08B07048u, func_08B07048, Word, (Game &game, Ptr<Object_08B06C10> 
                                                Ptr<Object_08AFD524> second_other, u32 field_low, u32 field_high, float scale,
                                                float bound)) {
     const float lowest = float_of(0xFF7FFFFFu);
-    Frame frame(game, 0x160u);
-    const u32 start_point = frame.at(0x7Cu);
-    const u32 end_point = frame.at(0x88u);
-    const u32 near_side = frame.at(0x94u);
-    const u32 far_side = frame.at(0xA0u);
-    const u32 direction = frame.at(0xACu);
-    const u32 spare = frame.at(0xDCu);
+    GT_FRAME(0x160u);
+    GT_LOCAL(u32[2], local_54, 0x54u);
+    GT_LOCAL(float, local_D0, 0xD0u);
+    GT_LOCAL(Object_08BAE2B0, start_point, 0x7Cu);
+    GT_LOCAL(Object_08BAE2B0, end_point, 0x88u);
+    GT_LOCAL(float, near_side, 0x94u);
+    GT_LOCAL(float, far_side, 0xA0u);
+    GT_LOCAL(Object_08BAE2B0, direction, 0xACu);
+    GT_LOCAL(float, spare, 0xDCu);
 
     const u32 carried = func_08C4AC68(game, shape + 0x24u);
     const u32 count = func_08B06C10(game, table, value, shape, first_other, second_other, field_low, field_high, scale, bound);
     const u32 appended = table + count * 0x70u;
-    func_08B0562C(game, pointer_cast<Object_08B0562C>(shape), start_point, end_point);
+    func_08B0562C(game, pointer_cast<Object_08B0562C>(shape), address_of(start_point), address_of(end_point));
 
     const u64 near_edge = func_08BDCCB8(game, shape + 0xCu, shape);
-    func_08BAE2FC(game, near_side, static_cast<u32>(near_edge), static_cast<u32>(near_edge >> 32));
+    func_08BAE2FC(game, &near_side, static_cast<u32>(near_edge), static_cast<u32>(near_edge >> 32));
     const u64 far_edge = func_08BDCCB8(game, shape + 0x18u, carried);
-    func_08BAE2FC(game, far_side, static_cast<u32>(far_edge), static_cast<u32>(far_edge >> 32));
+    func_08BAE2FC(game, &far_side, static_cast<u32>(far_edge), static_cast<u32>(far_edge >> 32));
 
-    const u64 first_delta = func_08BDCCB8(game, far_side, second_other + 0x20u);
-    put(game, frame.at(0x54u), static_cast<u32>(first_delta));
-    put(game, frame.at(0x58u), static_cast<u32>(first_delta >> 32));
-    const u64 second_delta = func_08C4AC70(game, frame.at(0x54u), first_other + 0x20u);
+    const u64 first_delta = func_08BDCCB8(game, address_of(far_side), second_other + 0x20u);
+    local_54[0] = static_cast<u32>(first_delta);
+    local_54[1] = static_cast<u32>(first_delta >> 32);
+    const u64 second_delta = func_08C4AC70(game, address_of(local_54[0]), first_other + 0x20u);
     put(game, frame.at(0x5Cu), static_cast<u32>(second_delta));
     put(game, frame.at(0x60u), static_cast<u32>(second_delta >> 32));
-    const u64 boxed = func_08C4ACAC(game, frame.at(0x5Cu), near_side);
+    const u64 boxed = func_08C4ACAC(game, frame.at(0x5Cu), address_of(near_side));
     const Ptr<Object_08B07048_boxed_low> boxed_low = static_cast<u32>(boxed);
     const Ptr<Object_08B07048_behind> behind = boxed_low->f0;
-    func_08BAE2FC(game, spare, behind->f0, behind->f4);
-    func_08BAC428(game, frame.at(0xD0u), spare, boxed_low->f4);
-    func_08BAC428(game, direction, frame.at(0xD0u), static_cast<u32>(boxed >> 32));
+    func_08BAE2FC(game, &spare, behind->f0, behind->f4);
+    func_08BAC428(game, &local_D0, &spare, boxed_low->f4);
+    func_08BAC428(game, &direction.f0, &local_D0, static_cast<u32>(boxed >> 32));
 
-    write_record_geometry_625(game, appended, start_point, near_side, far_side, frame.at(0x44u), spare);
+    write_record_geometry_625(game, appended, address_of(start_point), address_of(near_side), address_of(far_side), frame.at(0x44u), address_of(spare));
     float colour = shape->f0[0u].f34[count];
     table->f0[count].f68 = lowest;
     table->f0[count].f60 = colour;
-    float offset = func_08BBBEC4(game, direction, start_point);
+    float offset = func_08BBBEC4(game, &direction, &start_point);
     finish_record_625(game, appended, first_other, second_other, value, field_low, field_high, scale, bound, offset);
 
     const Ptr<Object_08B057F0_1> second = address_of(table->f0[count + 1u]);
-    write_record_geometry_625(game, second, end_point, near_side, far_side, frame.at(0x34u), spare);
+    write_record_geometry_625(game, second, address_of(end_point), address_of(near_side), address_of(far_side), frame.at(0x34u), address_of(spare));
     colour = shape->f0[0u].f34[count + 1u];
     second->f68 = lowest;
     second->f60 = colour;
-    offset = func_08BBBEC4(game, direction, end_point);
+    offset = func_08BBBEC4(game, &direction, &end_point);
     finish_record_625(game, second, first_other, second_other, value, field_low, field_high, scale, bound, offset);
 
     float reach = shape->f0[0u].f30;
@@ -106,24 +108,24 @@ GT_FUNCTION(0x08B07048u, func_08B07048, Word, (Game &game, Ptr<Object_08B06C10> 
         shape->f0[0u].f34[count + 2u] = 0.0f;
         return count + 2u;
     }
-    const u32 side = frame.at(0xB8u);
+    GT_LOCAL(float, side, 0xB8u);
     const u32 third_point = frame.at(0xC4u);
-    const u64 edge = func_08BDCCB8(game, shape + 0x18u, end_point);
-    func_08BAE2FC(game, side, static_cast<u32>(edge), static_cast<u32>(edge >> 32));
+    const u64 edge = func_08BDCCB8(game, shape + 0x18u, address_of(end_point));
+    func_08BAE2FC(game, &side, static_cast<u32>(edge), static_cast<u32>(edge >> 32));
     if (reach < 0.0f) {
-        const Ptr<float> mirrored = func_08C46D64(game, start_point);
+        const Ptr<float> mirrored = func_08C46D64(game, address_of(start_point));
         reach = -reach;
         func_08BAE364(game, third_point, mirrored);
     } else {
-        const u32 x = word(game, start_point);
-        const u32 z = word(game, start_point + 8u);
+        const u32 x = bits(start_point.f0);
+        const u32 z = bits(start_point.f8);
         put(game, third_point, x);
-        const u32 y = word(game, start_point + 4u);
+        const u32 y = bits(start_point.f4);
         put(game, third_point + 8u, z);
         put(game, third_point + 4u, y);
     }
     const Ptr<Object_08B057F0_1> third = address_of(table->f0[count + 2u]);
-    write_record_geometry_625(game, third, third_point, side, side, frame.at(0x1Cu), spare);
+    write_record_geometry_625(game, third, third_point, address_of(side), address_of(side), frame.at(0x1Cu), address_of(spare));
     colour = shape->f0[0u].f34[count + 2u];
     third->f60 = colour;
     third->f68 = 0.0f;

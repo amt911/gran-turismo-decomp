@@ -26,7 +26,7 @@ using namespace st_088A117C;
 // copies the 13 words at +0x10 to the buffer at *(this + 8) when there is one, then unlocks.
 GT_FUNCTION(0x088A2274u, func_088A2274, Word, (Game &game, Ptr<Object_088A0EB4> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, self->f4 + 4u);
         const u32 destination = self->f8;
         for (u32 offset = 0u; offset < 0x34u; offset += 4u) {
@@ -46,7 +46,7 @@ GT_FUNCTION(0x088A2274u, func_088A2274, Word, (Game &game, Ptr<Object_088A0EB4> 
 // returns 1.
 GT_FUNCTION(0x088A37B0u, func_088A37B0, Word, (Game &game, Ptr<Object_088A3654> self, u32 first, Ptr<Object_088A37B0_2> second, u32 third, Ptr<Object_088A37B0_4> fourth)) {
     const Ptr<Object_088AA698> body = self + 0x270u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_088AB024(game, body);
     func_088AAC74(game, body, second, third);
     func_088AAAE8(game, body, fourth);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x088A37B0u, func_088A37B0, Word, (Game &game, Ptr<Object_088A3654> 
 // Sets the vtable at this + 0 to 0x08CC2BD0, then calls 0x08932448 on the three 0x180-byte records below this + 0x4B8
 // (this + 0x338, +0x1B8, +0x38) unless the end record is this + 0x4B8 (or 0, impossible for a real address).
 GT_FUNCTION(0x088A532Cu, func_088A532C, Void, (Game &game, Ptr<Object_088A532C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CC2BD0u;
     const u32 end_record = self + 0x38u;
     if (end_record != 0u && end_record != self + 0x4B8u) {
@@ -69,7 +69,7 @@ GT_FUNCTION(0x088A532Cu, func_088A532C, Void, (Game &game, Ptr<Object_088A532C> 
 // Same as 0x088A532C: sets the vtable at this + 0 to 0x08CC2BD0 and calls 0x08932448 on the three 0x180-byte records below
 // this + 0x4B8 unless the end record is this + 0x4B8.
 GT_FUNCTION(0x088A5388u, func_088A5388, Void, (Game &game, Ptr<Object_088A532C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CC2BD0u;
     const u32 end_record = self + 0x38u;
     if (end_record != 0u && end_record != self + 0x4B8u) {

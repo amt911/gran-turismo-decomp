@@ -68,7 +68,7 @@ GT_FUNCTION(0x0892B240u, func_0892B240, Word, (Game &, u32 value)) {
 // Unless the kind (+0x98) of the object's record (+0x260) is negative: clears the record's halfwords +0x5E / +0x60 when the
 // kind's flag is clear, calls 0x08B21A4C(object, record) and points object +0x6C at record + 0x40.
 GT_FUNCTION(0x0892BB9Cu, func_0892BB9C, Void, (Game &game, Ptr<Object_0892B974> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0892BB9C_record> record = object->f260.f0;
     const s32 kind = signed_of(record->f98);
     if (kind < 0) return;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x0892BB9Cu, func_0892BB9C, Void, (Game &game, Ptr<Object_0892B974> 
 // clears both, then continues in 0x08B22550.
 GT_FUNCTION(0x0892BC60u, func_0892BC60, Word, (Game &game, Ptr<Object_0892B974> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CC6740u;
         const Ptr<u32> owner = object->f260.f4;
         if (owner != 0u) {

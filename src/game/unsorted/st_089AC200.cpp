@@ -45,7 +45,7 @@ using namespace st_089AC200;
 // Under the heap lock: if byte +0x6C of `self` is set, calls its virtual +0x108 with a frame record and then 0x089AC0A0;
 // then runs 0x089A73B8 on the member at +0x68 when there is one.
 GT_FUNCTION(0x089AC200u, func_089AC200, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, 0x08CF4ACCu);
     if (u8_at(game, self + 0x6Cu) != 0u) {
         const u32 record = frame.at(0u);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x089AC200u, func_089AC200, Void, (Game &game, Ptr<Object_08809BB0_1
 // temporary string with 0x089ACBB4, hands it to 0x089AF334 and releases it.
 GT_FUNCTION(0x089AF5E8u, func_089AF5E8, Word, (Game &game, Ptr<Object_08809BB0_1> self, u32 a1)) {
     const u32 flag = a1 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 name = frame.at(4u);
     gt_libc_page_heap_heap_lock(game, 0x08CF4ACCu);
     if (flag != 0u) {
@@ -91,7 +91,7 @@ GT_FUNCTION(0x089B05F8u, func_089B05F8, Void, (Game &game, Ptr<Object_08809BB0_1
         const Ptr<Object_08809BB0_1> self = a0;
         const Ptr<Object_08808D54> incoming = a1;
         const Ptr<Object_089B05F8_slot> slot = self + 0x44u;
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, 0x08CF4ACCu);
         const Ptr<Object_08808D54> record = slot->f0;
         if (record != 0u) {

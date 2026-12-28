@@ -41,7 +41,8 @@ using namespace st_088F9E38;
 // Looks for the halfword key (a1) in the 4-byte entries of the list that word(a0) holds (first at +4, end at +8).
 // On a match it calls 0x08B03A04, 0x08BBBC8C on the entry and then 0x08BBB790; on a miss it gives the last key seen.
 GT_FUNCTION(0x088F9E38u, func_088F9E38, Void, (Game &game, Ptr<Object_088F9E38> list, u32 key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08BBB790_2, local_0, 0u);
     const Ptr<Object_088F9E38_holder> holder = list->f0;
     u32 cursor = holder->f4.f0;
     const u32 end = holder->f4.f4;
@@ -57,9 +58,9 @@ GT_FUNCTION(0x088F9E38u, func_088F9E38, Void, (Game &game, Ptr<Object_088F9E38> 
     func_08B03A04(game, holder->f1C, key);
     const Ptr<Object_08BBB790> target = func_08BBBC8C(game, address_of(list->f0->f4), cursor);
     const u32 limit = list->f0->f4.f4;
-    put(game, frame.at(0u), 0x08BBB694u);
-    put(game, frame.at(4u), 0u);
-    func_08BBB790(game, target, limit, frame.at(0u));
+    local_0.f0 = 0x08BBB694u;
+    local_0.f4 = 0u;
+    func_08BBB790(game, target, limit, &local_0);
 }
 
 // Builds a 0x20-byte object holding the value a1 into out[0], and puts in out[1] the function-local static at
@@ -67,7 +68,7 @@ GT_FUNCTION(0x088F9E38u, func_088F9E38, Void, (Game &game, Ptr<Object_088F9E38> 
 GT_FUNCTION(0x088FA158u, func_088FA158, Void, (Game &game, Ptr<Object_08889BB4> out, Ptr<Object_08889BB4> value)) {
     constexpr Ptr<s8> guard = 0x08D76150u;
     constexpr Ptr<Object_08BBB6C8> shared = 0x08D76158u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08BBB988> object = static_cast<u32>(func_08B62344(game, 0x20u));
     object->f0 = 0x08CC40C0u;
     object->f4.f8 = 0u;
@@ -89,7 +90,7 @@ GT_FUNCTION(0x088FA158u, func_088FA158, Void, (Game &game, Ptr<Object_08889BB4> 
 // Asks 0x088FAC2C about word(a0 + 4); if it answers, fills the block a1 through 0x08BBBE68, sets its +0x10/+0x14 to 0.5
 // and +0x18 to 0, and returns the index the query left, or -1 (none, or a negative status).
 GT_FUNCTION(0x088FA58Cu, func_088FA58C, Word, (Game &game, Ptr<Object_088FA58C> self, Ptr<Object_088FA58C_1> out, Ptr<Object_088FA58C_2> a2, Ptr<Object_088FA58C_3> a3)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0x30u), 0u);
     put(game, frame.at(0x34u), 0xFFFFFFFFu);
     u32 result = 0xFFFFFFFFu;
@@ -133,7 +134,7 @@ GT_FUNCTION(0x088FB100u, func_088FB100, Float, (Game &game, Ptr<Object_088FB100>
 // Adds object a1 to the list at +0x540 of the entry that virtual slot 0x30 of a0 answers (0 without one, else 1).
 // The insertion flag is 1, after the object's slot 3 has run, when neither the entry check nor its name test applies.
 GT_FUNCTION(0x088FC214u, func_088FC214, Word, (Game &game, u32 self, Ptr<Object_088FC214_1> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088FC214_entry> entry = call_virtual(game, self, 0x30u, {self}).v0;
     if (entry == 0u) {
         return 0u;
@@ -158,7 +159,7 @@ GT_FUNCTION(0x088FC214u, func_088FC214, Word, (Game &game, u32 self, Ptr<Object_
 // Big-endian table lookup: if the record a0 starts with the magic and index a1 is below the count of 0x088FDA60, returns
 // word a1 of the table whose address is at +4 of what 0x088FD9AC gives; otherwise 0.
 GT_FUNCTION(0x088FDA84u, func_088FDA84, Word, (Game &game, Ptr<Object_088FD9AC> record, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 result = 0u;
     if (__builtin_bswap32(record->f0) == 0x47636966u) {
         if (signed_of(index) < signed_of(func_088FDA60(game, record))) {
@@ -172,7 +173,7 @@ GT_FUNCTION(0x088FDA84u, func_088FDA84, Word, (Game &game, Ptr<Object_088FD9AC> 
 
 // Frees the block held at +4 of a0, if any, and clears the field.
 GT_FUNCTION(0x088FDF98u, func_088FDF98, Void, (Game &game, Ptr<Object_088FDF98> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 block = self->f4;
     if (block != 0u) {
         gt_libc_free(game, block);
@@ -186,7 +187,7 @@ GT_FUNCTION(0x088FEA94u, func_088FEA94, Void, (Game &game, Ptr<Object_088FEA94> 
     constexpr Ptr<s8> guard = 0x08D76988u;
     constexpr Ptr<u32> shared = 0x08D76990u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088FEA94_state> state = static_cast<u32>(func_08B62344(game, 0x64u));
         state->f30 = 0xFFFFFFFFu;
         for (u32 offset = 0u; offset < 0x30u; offset += 4u) put(game, state + offset, 0u);
@@ -213,7 +214,7 @@ GT_FUNCTION(0x088FEA94u, func_088FEA94, Void, (Game &game, Ptr<Object_088FEA94> 
 // The first index below the count of 0x08900DE8(a0, 0) whose value from 0x08900E14 is above the threshold f12, or the
 // count when none is.
 GT_FUNCTION(0x08900E70u, func_08900E70, Word, (Game &game, Ptr<Object_08900DE8> self, float threshold)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 count = signed_of(func_08900DE8(game, self, 0u));
     s32 index = 0;
     for (; index < count; ++index) {

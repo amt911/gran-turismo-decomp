@@ -58,7 +58,7 @@ void assign_reference(Game &game, u32 slot, u32 control) {
 // (object +4 -> pair of objects at +0/+4), the input's floats (+0, +4, +8, +0xC) and local-static limits; the result is
 // clamped to +-the float at +0x78 of the first object of the pair. Stores a 0..1 ratio through a2 when it saturates.
 GT_FUNCTION(0x088BE248u, func_088BE248, Float, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Vector4> input, Ptr<float> out)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 sp = frame.at(0u);
     init_static_float(game, 0x08CE3070u, 0x08CE30B8u, 0x3F490FDBu);
     init_static_float(game, 0x08CE3068u, 0x08CE30B4u, 0x3F060A92u);
@@ -244,7 +244,7 @@ GT_FUNCTION(0x088BE248u, func_088BE248, Float, (Game &game, Ptr<Object_088BBA00_
 // assigned in; when full a new buffer of twice the size is allocated and the ranges copied around the new record.
 GT_FUNCTION(0x08B8F81Cu, func_08B8F81C, Void, (Game &game, Ptr<Object_08B8F81C> vector, Ptr<Object_08B8F81C_1> position, Ptr<Object_08B8F81C_2> value)) {
     constexpr u32 kMaxRecords = (0x0FFFu << 16) | 0xFFFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 sp = frame.at(0u);
     const Ptr<Object_08B8F81C_end> end = vector->f4;
     if (end == vector->f8) {

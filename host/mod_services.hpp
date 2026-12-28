@@ -103,6 +103,8 @@ int api_mesh_vertex(GtMod *self, GtModCtx *ctx, std::uint32_t blob, std::uint32_
 int api_mesh_set_vertex(GtMod *self, GtModCtx *ctx, std::uint32_t blob, std::uint32_t index, const std::int16_t xyz[3]);
 int api_mesh_copy(GtMod *self, GtModCtx *ctx, std::uint32_t blob, std::uint32_t *copy);
 int api_mesh_release(GtMod *self, GtModCtx *ctx, std::uint32_t copy);
+int api_memory_take(GtMod *self, GtModCtx *ctx, std::uint32_t bytes, std::uint32_t *address);  // v10
+int api_memory_give_back(GtMod *self, GtModCtx *ctx, std::uint32_t address);
 int api_draw_car_model(GtMod *self, GtModCtx *ctx, std::uint32_t *car, std::uint32_t *model);
 std::uint32_t api_model_blobs(GtMod *self, GtModCtx *ctx, std::uint32_t model, std::uint32_t *out, std::uint32_t capacity);
 std::uint32_t api_model_runs(GtMod *self, GtModCtx *ctx, std::uint32_t model, GtVertexRun *out, std::uint32_t capacity);

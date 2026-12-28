@@ -52,7 +52,9 @@ using namespace st_08C037D0;
 // Calls two member pointers of self (+0x14/+0x18 on holder[0], then +0x1C/+0x20 on its answer, into a temporary), builds a string
 // from that temporary and assigns it to `out`. a0 = self, a1 = out, a2 = holder.
 GT_FUNCTION(0x08C037D0u, func_08C037D0, Void, (Game &game, Ptr<Object_08C037D0> self, u32 output, Ptr<Object_08C037D0_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     const u32 adjust = self->f18;
     const u32 object = holder->f0;
     const u32 function = self->f14;
@@ -61,12 +63,12 @@ GT_FUNCTION(0x08C037D0u, func_08C037D0, Void, (Game &game, Ptr<Object_08C037D0> 
     const u32 second_adjust = self->f20;
     const u32 second_function = self->f1C;
     const u32 second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
-    call_pointer(game, member_function_r312(game, answer, second_adjust, second_function), {frame.at(4u), second_receiver, answer});
-    func_08BE9EEC(game, frame.at(8u), frame.at(4u));
-    const u32 text = word(game, frame.at(8u));
-    if (output != frame.at(8u)) gt_core_holder_reset(game, output, text);
-    gt_core_holder_destroy(game, frame.at(8u));
-    const u32 characters = word(game, frame.at(4u));
+    call_pointer(game, member_function_r312(game, answer, second_adjust, second_function), {address_of(local_4), second_receiver, answer});
+    func_08BE9EEC(game, address_of(local_8), &local_4);
+    const u32 text = local_8;
+    if (output != address_of(local_8)) gt_core_holder_reset(game, output, text);
+    gt_core_holder_destroy(game, &local_8);
+    const u32 characters = local_4;
     const u32 header = characters - 0xCu;
     if (header == 0x08D74FD0u) {
           // the shared empty string is not released
@@ -79,11 +81,12 @@ GT_FUNCTION(0x08C037D0u, func_08C037D0, Void, (Game &game, Ptr<Object_08C037D0> 
 
 // Erases the 0x60-byte element at a1 from the vector a0: the later ones move down, the last is destroyed. Gives back a1.
 GT_FUNCTION(0x08C111CCu, func_08C111CC, Word, (Game &game, Ptr<Object_08BE6244> vector, Ptr<Object_08C111CC_1> position)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     Ptr<Object_08C10EE8_2> end = pointer_cast<Object_08C10EE8_2>(vector->f4);
     Ptr<Object_08C111CC_source> source = position + 0x60u;
     const bool is_last = source == end;
-    put(game, frame.at(0u), position);
+    local_0 = position;
     if (!is_last) {
         // The exact division by 0x60 as compiled (shift, then the inverse of 3): a rest gives another count.
         const s32 count = signed_of(static_cast<u32>(signed_of(end - source) >> 5) * 0xAAAAAAABu);
@@ -121,36 +124,36 @@ GT_FUNCTION(0x08C111CCu, func_08C111CC, Word, (Game &game, Ptr<Object_08BE6244> 
     const Ptr<Object_08C10EE8_2> last = end - 0x60u;
     vector->f4 = pointer_cast<Object_08BE7730_1>(last);
     call_virtual(game, last, 0u, {last});
-    return word(game, frame.at(0u));
+    return local_0;
 }
 
 // Heap sift of holders: in `array` of `length`, moves the hole at index `start` down to a leaf, taking the child the
 // comparator object (fifth argument, virtual +8) picks, then 0x08C2EA68 pushes a copy of `value` up from there.
-GT_FUNCTION(0x08C2EB94u, func_08C2EB94, Void, (Game &game, Ptr<Object_08808608> array, u32 start, u32 length, u32 value, Ptr<Object_08A997D0_1> comparator)) {
-    Frame frame(game, 0x50u);
+GT_FUNCTION(0x08C2EB94u, func_08C2EB94, Void, (Game &game, Ptr<u32> array, u32 start, u32 length, u32 value, Ptr<Object_08A997D0_1> comparator)) {
+    GT_FRAME(0x50u);
     put(game, frame.at(0x10u), value);
     u32 hole = start;
     u32 right = start * 2u + 2u;
     while (signed_of(right) < signed_of(length)) {
         const u32 left = right - 1u;
-        Ptr<Object_08808608> child_slot = array + left * 4u;
-        const Ptr<Object_08808608> right_slot = array + right * 4u;
+        Ptr<u32> child_slot = array + left * 4u;
+        const Ptr<u32> right_slot = array + right * 4u;
         u32 child = right;
         if (call_virtual(game, comparator, 8u, {comparator, right_slot, child_slot}).v0 != 0u) {
             child = left;
         } else {
             child_slot = right_slot;
         }
-        const Ptr<Object_08808608> hole_slot = array + hole * 4u;
+        const Ptr<u32> hole_slot = array + hole * 4u;
         hole = child;
-        if (hole_slot != child_slot) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole_slot), child_slot->f0[0u]);
+        if (hole_slot != child_slot) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole_slot), *child_slot);
         right = child * 2u + 2u;
     }
     if (length == right) {
         const u32 left = right - 1u;
-        const Ptr<Object_08808608> left_slot = array + left * 4u;
-        const Ptr<Object_08808608> hole_slot = array + hole * 4u;
-        if (hole_slot != left_slot) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole_slot), left_slot->f0[0u]);
+        const Ptr<u32> left_slot = array + left * 4u;
+        const Ptr<u32> hole_slot = array + hole * 4u;
+        if (hole_slot != left_slot) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole_slot), *left_slot);
         hole = left;
     }
     func_08A76ABC(game, frame.at(0u), word(game, frame.at(0x10u)));
@@ -161,12 +164,12 @@ GT_FUNCTION(0x08C2EB94u, func_08C2EB94, Void, (Game &game, Ptr<Object_08808608> 
 // Unique insert into a tree keyed by (word at key+4, string at key+0). a0 = tree, a1 = key record.
 // Returns the node found or created, and in v1 the stack word holding the "inserted" flag byte.
 GT_FUNCTION(0x08C34ABCu, func_08C34ABC, DoubleWord, (Game &game, Ptr<Object_08C345A8> tree, Ptr<Object_08C34990_3> key)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
     bool less = true;
     if (node != 0u) {
-        const u32 order = key->f0.f0[1u];
+        const u32 order = key->f4;
         while (true) {
             const Ptr<Object_08A5D460> node_order = node->f10.f4;
             if (order < node_order) {
@@ -174,7 +177,7 @@ GT_FUNCTION(0x08C34ABCu, func_08C34ABC, DoubleWord, (Game &game, Ptr<Object_08C3
             } else if (node_order < order) {
                 less = false;
             } else {
-                const Ptr<Object_08838DA8_1> key_string = key->f0.f0[0u];
+                const Ptr<Object_08838DA8_1> key_string = key->f0;
                 const u32 key_length = word(game, key_string - 0xCu);
                 put(game, frame.at(4u), key_length);
                 const u32 node_length = word(game, node->f10.f0 - 0xCu);
@@ -195,12 +198,12 @@ GT_FUNCTION(0x08C34ABCu, func_08C34ABC, DoubleWord, (Game &game, Ptr<Object_08C3
     if (!insert) {
         if (less) node = func_08B5F174(game, parent);
         const Ptr<Object_08A5D460> node_order = node->f10.f4;
-        const u32 key_order = key->f0.f0[1u];
+        const u32 key_order = key->f4;
         if (node_order < key_order) {
             insert = true;
         } else if (!(key_order < node_order)) {
             const Ptr<Object_08838DA8_1> node_string = node->f10.f0;
-            const Ptr<Object_08838DA8_1> key_string = key->f0.f0[0u];
+            const Ptr<Object_08838DA8_1> key_string = key->f0;
             const u32 node_length = word(game, node_string - 0xCu);
             put(game, frame.at(0u), node_length);
             const u32 key_length = word(game, key_string - 0xCu);
@@ -223,7 +226,7 @@ GT_FUNCTION(0x08C34ABCu, func_08C34ABC, DoubleWord, (Game &game, Ptr<Object_08C3
 // Compares the word at +8 of the object at a0 with a value of record a1: 0x08B1AC1C(record + 0x14) when the words at
 // record + 0x14 and record + 4 differ, else 0. Returns 1 when equal, else 0.
 GT_FUNCTION(0x08C4F420u, func_08C4F420, Word, (Game &game, Ptr<Object_08C4F420> object, Ptr<Object_08C4F420_1> record)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 at_14 = record->f14.f0;
     const u32 at_4 = record->f4;
     u32 value = 0u;

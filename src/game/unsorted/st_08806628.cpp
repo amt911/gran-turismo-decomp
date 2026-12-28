@@ -17,14 +17,14 @@ using namespace structured;
 // For a positive count, adds it to the record (+8, capped at 10000) that the object held at *holder leads to for `key`,
 // and stores a new integer object with the total in *out. Arguments: out holder, key, count, holder pointer.
 GT_FUNCTION(0x08806628u, adhoc_init_0021D8_addExperiencePoint, Void, (Game &game, u32 out, u32 key, u32 count, Ptr<Object_08806628_3> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = call_virtual(game, object, 0x3Cu, {object}).v0;
-    const u32 found = frame.at(4u);
-    func_08A57854(game, found, key);
-    const Ptr<Object_08806628_block> block = word(game, found);
+    GT_LOCAL(u32, found, 4u);
+    func_08A57854(game, &found, key);
+    const Ptr<Object_08806628_block> block = found;
     if (block == 0u) gt_core_null_object_check(game);
     Ptr<Object_08806628_record> record = block->f1C;
     if (record == 0u) {
@@ -32,7 +32,7 @@ GT_FUNCTION(0x08806628u, adhoc_init_0021D8_addExperiencePoint, Void, (Game &game
         if (inner == 0u) gt_core_null_object_check(game);
         record = inner->fC;
     }
-    gt_core_holder_destroy(game, found);
+    gt_core_holder_destroy(game, &found);
     s32 total = signed_of(answer + record->f8);
     const bool within_cap = total < 10001;
     record->f8 = static_cast<u32>(total);
@@ -40,11 +40,11 @@ GT_FUNCTION(0x08806628u, adhoc_init_0021D8_addExperiencePoint, Void, (Game &game
         total = 10000;
         record->f8 = static_cast<u32>(total);
     }
-    const u32 number = frame.at(0u);
-    adhoc_new_integer_object(game, number, static_cast<u32>(total));
-    const u32 value = word(game, number);
-    if (out != number) gt_core_holder_reset(game, out, value);
-    gt_core_holder_destroy(game, number);
+    GT_LOCAL(u32, number, 0u);
+    adhoc_new_integer_object(game, address_of(number), static_cast<u32>(total));
+    const u32 value = number;
+    if (out != address_of(number)) gt_core_holder_reset(game, out, value);
+    gt_core_holder_destroy(game, &number);
 }
 
 // Forwards to 0x0880855C with the constant arguments 1 and 0xFFFF.
@@ -101,7 +101,7 @@ GT_FUNCTION(0x0880B720u, func_0880B720, Word, (Game &game)) {
 GT_FUNCTION(0x0880BBF4u, func_0880BBF4, Void, (Game &game, Ptr<Object_0880BBF4> object, u32 a1)) {
     const u32 flag = a1 & 0xFFu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, object);
         func_088693C4(game, address_of(object->f30), flag);
     }

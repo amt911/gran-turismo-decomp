@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
+#include "gt/types/08B2.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/089B.hpp"
@@ -53,45 +55,51 @@ void visit_string(Game &game, u32 visitor, u32 text, u32 descriptor, bool vtable
 
 // func_089859B8: a string property into the name +0x30, flag +0xC4 set.
 GT_FUNCTION(0x089859B8u, func_089859B8, Void, (Game &game, Ptr<Object_089859B8> self, u32 visitor)) {
-    Frame frame(game, 0x40u);
-    const u32 text = frame.at(4u);
-    visit_string(game, visitor, text, frame.at(8u));
-    func_08B855E0(game, address_of(self->f30), text);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, text, 4u);
+    visit_string(game, visitor, address_of(text), frame.at(8u));
+    func_08B855E0(game, address_of(self->f30), &text);
     self->fC4 = 1u;
-    release_string(game, word(game, text));
+    release_string(game, text);
 }
 
 // func_089A5F94(this, visitor): a string property looked up (func_08B20A54) in a table built from
 // 0x08C8C55C (func_08B20920); the result goes to +0x120.
 GT_FUNCTION(0x089A5F94u, func_089A5F94, Void, (Game &game, Ptr<Object_089A5F94> self, u32 visitor)) {
-    Frame frame(game, 0x40u);
-    visit_string(game, visitor, frame.at(4u), frame.at(16u), true);
-    func_08B20920(game, frame.at(8u), 0x08C8C55Cu);
-    const u32 found = func_08B20A54(game, frame.at(8u), word(game, frame.at(4u)), 0u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(Object_08B20920, local_8, 8u);
+    visit_string(game, visitor, address_of(local_4), frame.at(16u), true);
+    func_08B20920(game, &local_8, 0x08C8C55Cu);
+    const u32 found = func_08B20A54(game, pointer_cast<Object_08B209C4>(&local_8), local_4, 0u);
     self->f120 = found;
-    release_string(game, word(game, frame.at(4u)));
+    release_string(game, local_4);
 }
 
 // func_089BDF98(this, visitor): a string property made a value (func_08A69654) stored at +0x58
 // (func_08A6A23C).
 GT_FUNCTION(0x089BDF98u, func_089BDF98, Void, (Game &game, Ptr<Object_089BDF98> self, u32 visitor)) {
-    Frame frame(game, 0x40u);
-    visit_string(game, visitor, frame.at(8u), frame.at(12u));
-    func_08A69654(game, frame.at(4u), frame.at(8u));
-    func_08A6A23C(game, address_of(self->f58), frame.at(4u));
-    func_08A69D68(game, frame.at(4u));
-    release_string(game, word(game, frame.at(8u)));
+    GT_FRAME(0x40u);
+    GT_LOCAL(Object_08A69654, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    visit_string(game, visitor, address_of(local_8), frame.at(12u));
+    func_08A69654(game, &local_4, address_of(local_8));
+    func_08A6A23C(game, address_of(self->f58), pointer_cast<Object_08A6A23C_1>(&local_4));
+    func_08A69D68(game, &local_4.f0);
+    release_string(game, local_8);
 }
 
 // func_089F4E00(this, visitor): a string property (visit_string) made a path (func_089ECF44) and handed to
 // func_089F2F68(this, &path).
 GT_FUNCTION(0x089F4E00u, func_089F4E00, Void, (Game &game, Ptr<Object_089F2F68> self, u32 visitor)) {
-    Frame frame(game, 0x40u);
-    visit_string(game, visitor, frame.at(8u), frame.at(12u));
-    func_089ECF44(game, frame.at(4u), visitor, frame.at(8u));
-    func_089F2F68(game, self, frame.at(4u));
-    release_string(game, word(game, frame.at(4u)));
-    release_string(game, word(game, frame.at(8u)));
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    visit_string(game, visitor, address_of(local_8), frame.at(12u));
+    func_089ECF44(game, address_of(local_4), visitor, &local_8);
+    func_089F2F68(game, self, &local_4);
+    release_string(game, local_4);
+    release_string(game, local_8);
 }
 
 } // namespace gt::game

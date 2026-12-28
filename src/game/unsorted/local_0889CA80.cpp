@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0890.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/functions/0889.hpp"
@@ -46,9 +47,12 @@ void release(Game &game, u32 value) {
 GT_FUNCTION(0x0889CA80u, func_0889CA80, Void, (Game &game, Ptr<Object_0889CA80> out, Ptr<Object_0889CA80_1> host, Ptr<Object_0889C2C0_2> block_a, Ptr<Object_0889C2C0_2> block_b, u32 a4, Ptr<Object_0889C2C0_5> user)) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
+    GT_LOCAL(Object_0890A78C_5, local_4, 4u);
+    GT_LOCAL(Object_08BAC9EC_7, local_C, 0xCu);
+    GT_LOCAL(Object_0890A78C_5, local_14, 0x14u);
     const u32 flag = a4 & 0xFFu;
-    const u32 buffer = frame.at(0x24u);
+    GT_LOCAL(u8, buffer, 0x24u);
     const Ptr<Object_088737EC> object = static_cast<u32>(func_08B62344(game, 0xBA0u));
     func_08BACF7C(game, object, block_a, block_b);
     out->f0 = object;
@@ -69,7 +73,7 @@ GT_FUNCTION(0x0889CA80u, func_0889CA80, Void, (Game &game, Ptr<Object_0889CA80> 
         answer = result;
     }
     const u32 name_owner = answer;
-    auto name = [&](u32 kind) { func_088A0DD4(game, kind, 0u, name_owner, buffer, 0x20u); };
+    auto name = [&](u32 kind) { func_088A0DD4(game, kind, 0u, name_owner, address_of(buffer), 0x20u); };
     // a {object, control} pair_value at frame + at, control retained; returns the frame address of the pair_value
     auto pair_value = [&](u32 at) {
         const Ptr<Object_088737EC> obj = out->f0;
@@ -82,19 +86,19 @@ GT_FUNCTION(0x0889CA80u, func_0889CA80, Void, (Game &game, Ptr<Object_0889CA80> 
 
     name(flag == 0u ? 4u : 5u);
     u32 obj = pair_value(0x1Cu);
-    func_0890A188(game, obj + 0x20u, block_a, buffer, 0x08CA08BCu, 0u, user, frame.at(0x1Cu));
+    func_0890A188(game, obj + 0x20u, block_a, address_of(buffer), 0x08CA08BCu, 0u, user, frame.at(0x1Cu));
     release(game, word(game, frame.at(0x20u)));
 
     name(flag == 0u ? 6u : 7u);
     obj = pair_value(0x14u);
-    func_0890A78C(game, obj + 0x28u, block_a, buffer, 0u, user, frame.at(0x14u));
-    release(game, word(game, frame.at(0x18u)));
+    func_0890A78C(game, obj + 0x28u, block_a, address_of(buffer), 0u, user, &local_14);
+    release(game, local_14.f4);
 
     name(0xAu);
-    put(game, frame.at(0xCu), 0u);
-    put(game, frame.at(0x10u), 0u);
-    func_08BAC9EC(game, out->f0 + 0x58u, block_a, buffer, 0x08CA08C4u, user, 0x08BAC228u, 0x10u, frame.at(0xCu));
-    release(game, word(game, frame.at(0x10u)));
+    local_C.f0 = 0u;
+    local_C.f4 = 0u;
+    func_08BAC9EC(game, out->f0 + 0x58u, block_a, address_of(buffer), 0x08CA08C4u, user, 0x08BAC228u, 0x10u, &local_C);
+    release(game, local_C.f4);
 
     {
         std::initializer_list<u32> arguments = {host};
@@ -106,8 +110,8 @@ GT_FUNCTION(0x0889CA80u, func_0889CA80, Void, (Game &game, Ptr<Object_0889CA80> 
     if (answer_2 == 0u) return;
     name(3u);
     obj = pair_value(4u);
-    func_0890A78C(game, obj + 0x60u, block_b, buffer, 0u, user, frame.at(4u));
-    release(game, word(game, frame.at(8u)));
+    func_0890A78C(game, obj + 0x60u, block_b, address_of(buffer), 0u, user, &local_4);
+    release(game, local_4.f4);
 }
 
 } // namespace gt::game

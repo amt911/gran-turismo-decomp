@@ -22,7 +22,7 @@ GT_FUNCTION(0x08AC04B4u, func_08AC04B4, Void, (Game &game, Ptr<Object_08AC032C> 
     const Ptr<Object_08AC04B4_4> x = a4;
     self->fC = 0u;
     self->fD = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AC0248_1> request = func_08B0EA48(game, 0u, key);
     if (request == 0u) {
         self->f8 = request;
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08AC04B4u, func_08AC04B4, Void, (Game &game, Ptr<Object_08AC032C> 
 // Stores the request value from first/flag at this+0x1C (via 08B1554C or 08B0C650) and returns whether it is non-negative.
 GT_FUNCTION(0x08AC0584u, func_08AC0584, Void, (Game &game, Ptr<Object_08AC032C> self, Ptr<u32> first, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AC0584_object> object = self->f18;
     const u32 field = object->f14->fC;
     if (flag != 0u) {
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AC0764u, func_08AC0764, Word, (Game &game, Ptr<Object_088AFBA4> 
     self->fC = 0u;
     self->fD = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 source = call_virtual(game, self, 0x14u, {self, a, key, a3}).v0;
         const Ptr<Object_08AC0248_1> stream = func_08AC0674(game, key, source, self); result = stream;
         if (stream == 0u) {
@@ -96,13 +96,14 @@ GT_FUNCTION(0x08AC0764u, func_08AC0764, Word, (Game &game, Ptr<Object_088AFBA4> 
 
 // Builds a 16-byte block at sp from the pair at a3 (at +8/+0xC, zeros at +0/+4) and calls 08AC0A14(a0, a1, a2, block, t0).
 GT_FUNCTION(0x08AC0A44u, func_08AC0A44, Word, (Game &game, u32 a0, Ptr<Object_08AC04B4_4> a1, u32 a2, Ptr<Object_08AC0A44_3> pair, u32 a4)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08AC0880_2, local_0, 0u);
     const u32 flags = a4 & 0xFFu;
-    put(game, frame.at(0xCu), pair->f4);
-    put(game, frame.at(8u), pair->f0);
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0u);
-    return func_08AC0A14(game, a0, a1, a2, frame.at(0u), flags);
+    local_0.fC = pair->f4;
+    local_0.f8 = pair->f0;
+    local_0.f0 = 0u;
+    local_0.f4 = 0u;
+    return func_08AC0A14(game, a0, a1, a2, &local_0, flags);
 }
 
 // Tail-calls 08AC0A14(a0, 0, a1, a2, a3 & 0xFF).
@@ -112,25 +113,25 @@ GT_FUNCTION(0x08AC0AACu, func_08AC0AAC, Word, (Game &game, u32 a0, u32 a1, Ptr<O
 
 // Builds a 16-byte block at sp from the pair at a3 (at +0/+4, zeros at +8/+0xC) and calls 08AC0A14(a0, a1, a2, block, t0).
 GT_FUNCTION(0x08AC0BB8u, func_08AC0BB8, Word, (Game &game, u32 a0, Ptr<Object_08AC04B4_4> a1, u32 a2, Ptr<Object_08AC0BB8_3> pair, u32 a4)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 flags = a4 & 0xFFu;
-    const u32 block = frame.at(0u);
-    put(game, block + 4u, pair->f4);
-    put(game, block, pair->f0);
-    put(game, block + 8u, 0u);
-    put(game, block + 0xCu, 0u);
-    return func_08AC0A14(game, a0, a1, a2, block, flags);
+    GT_LOCAL(Object_08AC0880_2, block, 0u);
+    block.f4 = pair->f4;
+    block.f0 = pair->f0;
+    block.f8 = 0u;
+    block.fC = 0u;
+    return func_08AC0A14(game, a0, a1, a2, &block, flags);
 }
 
 // Builds a 16-byte block at sp from the pair at t0 (at +8/+0xC, zeros at +0/+4) and calls 08AC0F08(a0..a3, block, t1).
 GT_FUNCTION(0x08AC1028u, func_08AC1028, Word, (Game &game, Ptr<Object_08AC0248_1> a0, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, Ptr<Object_08AC1028_4> source, u32 a5)) {
-    Frame frame(game, 0x20u);
-    const u32 block = frame.at(0u);
-    put(game, block + 0xCu, source->f4);
-    put(game, block + 8u, source->f0);
-    put(game, block, 0u);
-    put(game, block + 4u, 0u);
-    return func_08AC0F08(game, a0, a1, a2, a3, block, a5 & 0xFFu);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08AC0880_2, block, 0u);
+    block.fC = source->f4;
+    block.f8 = source->f0;
+    block.f0 = 0u;
+    block.f4 = 0u;
+    return func_08AC0F08(game, a0, a1, a2, a3, &block, a5 & 0xFFu);
 }
 
 // Tail-calls 08AC0F08(a0, a1, 0, a2, a3, t0 & 0xFF).
@@ -140,51 +141,53 @@ GT_FUNCTION(0x08AC1060u, func_08AC1060, Word, (Game &game, Ptr<Object_08AC0248_1
 
 // Builds a zero 16-byte block at sp and calls 08AC0F08(a0, a1, a2, a3, block, t0).
 GT_FUNCTION(0x08AC10FCu, func_08AC10FC, Word, (Game &game, Ptr<Object_08AC0248_1> a0, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, u32 a4)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 flag = a4 & 0xFFu;
-    const u32 block = frame.at(0u);
-    put(game, block, 0u);
-    put(game, block + 4u, 0u);
-    put(game, block + 8u, 0u);
-    put(game, block + 0xCu, 0u);
-    return func_08AC0F08(game, a0, a1, a2, a3, block, flag);
+    GT_LOCAL(Object_08AC0880_2, block, 0u);
+    block.f0 = 0u;
+    block.f4 = 0u;
+    block.f8 = 0u;
+    block.fC = 0u;
+    return func_08AC0F08(game, a0, a1, a2, a3, &block, flag);
 }
 
 // Builds a 16-byte block at sp from the pair at t0 (at +0/+4, zeros at +8/+0xC) and calls 08AC0F08(a0..a3, block, t1).
 GT_FUNCTION(0x08AC1164u, func_08AC1164, Word, (Game &game, Ptr<Object_08AC0248_1> a0, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, Ptr<Object_08AC1164_4> source, u32 a5)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 flag = a5 & 0xFFu;
-    const u32 block = frame.at(0u);
-    put(game, block + 4u, source->f4);
-    put(game, block, source->f0);
-    put(game, block + 8u, 0u);
-    put(game, block + 0xCu, 0u);
-    return func_08AC0F08(game, a0, a1, a2, a3, block, flag);
+    GT_LOCAL(Object_08AC0880_2, block, 0u);
+    block.f4 = source->f4;
+    block.f0 = source->f0;
+    block.f8 = 0u;
+    block.fC = 0u;
+    return func_08AC0F08(game, a0, a1, a2, a3, &block, flag);
 }
 
 // Builds a 16-byte block at sp from the pair at a3 (at +8/+0xC, zeros at +0/+4) and calls 08AC1060(a0, a1, a2, block, t0).
 GT_FUNCTION(0x08AC11E4u, func_08AC11E4, Word, (Game &game, Ptr<Object_08AC0248_1> a0, u32 a1, u32 a2, Ptr<Object_08AC11E4_3> pair, u32 a4)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 flags = a4 & 0xFFu;
-    const u32 block = frame.at(0u);
-    put(game, block + 0xCu, pair->f4);
-    put(game, block + 8u, pair->f0);
-    put(game, block, 0u);
-    put(game, block + 4u, 0u);
-    return func_08AC1060(game, a0, a1, a2, block, flags);
+    GT_LOCAL(Object_08AC0880_2, block, 0u);
+    block.fC = pair->f4;
+    block.f8 = pair->f0;
+    block.f0 = 0u;
+    block.f4 = 0u;
+    return func_08AC1060(game, a0, a1, a2, &block, flags);
 }
 
 // Builds a zero block at sp and the pair at a3 at sp+0x10, then calls 08AC0F08(a0, a1, a2, sp, sp+8, t0).
 GT_FUNCTION(0x08AC121Cu, func_08AC121C, Word, (Game &game, Ptr<Object_08AC0248_1> a0, u32 a1, Ptr<Object_08AC04B4_4> a2, Ptr<Object_08AC121C_3> pair, u32 a4)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08AC0F08_3, local_0, 0u);
+    GT_LOCAL(Object_08AC0880_2, local_8, 8u);
     const u32 flag = a4 & 0xFFu;
-    put(game, frame.at(0x10u), pair->f0);
-    put(game, frame.at(0x14u), pair->f4);
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0u);
-    put(game, frame.at(8u), 0u);
-    put(game, frame.at(0xCu), 0u);
-    return func_08AC0F08(game, a0, a1, a2, frame.at(0u), frame.at(8u), flag);
+    local_8.f8 = pair->f0;
+    local_8.fC = pair->f4;
+    local_0.f0 = 0u;
+    local_0.f4 = 0u;
+    local_8.f0 = 0u;
+    local_8.f4 = 0u;
+    return func_08AC0F08(game, a0, a1, a2, &local_0, &local_8, flag);
 }
 
 } // namespace gt::game

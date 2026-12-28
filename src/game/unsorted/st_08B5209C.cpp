@@ -15,7 +15,7 @@ using namespace structured;
 // a1 (s8): looks up the record from 0x08B51F38; returns 1 when the record exists, has byte +0xC set and byte +4 equals a1, else 0.
 GT_FUNCTION(0x08B520F8u, func_08B520F8, Word, (Game &game, Ptr<Object_08B51EE8> a0, u32 a1)) {
     const s32 wanted = static_cast<s8>(a1);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B520F8_record> record = func_08B51F38(game, a0);
     u32 result = 1u;
     if (record == 0u) {
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08B52560u, func_08B52560, Void, (Game &game, Ptr<Object_08AF6D2C_1
 GT_FUNCTION(0x08B531B4u, func_08B531B4, Void, (Game &game, Ptr<Object_08B531B4> self, u32 a1)) {
     Ptr<Object_08B5314C> head = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08C53CC4(game, a1, self);
         head = self->f0;
     }
@@ -59,9 +59,10 @@ GT_FUNCTION(0x08B55630u, func_08B55630, Word, (Game &, u32 a0, u32 a1, u32 a2, u
 
 // self (a0): builds a 0x50-byte frame buffer with 0x08B55E30(sp) and passes it to 0x08B566E0(self, sp).
 GT_FUNCTION(0x08B55EC0u, func_08B55EC0, Void, (Game &game, Ptr<Object_08B55EC0> self, float f0, float f1, float f2, float f3, float f4, float f5)) {
-    Frame frame(game, 0x50u);
-    func_08B55E30(game, frame.at(0u), f0, f1, f2, f3, f4, f5);
-    func_08B566E0(game, self, frame.at(0u));
+    GT_FRAME(0x50u);
+    GT_LOCAL(Object_08B55E30, local_0, 0u);
+    func_08B55E30(game, &local_0, f0, f1, f2, f3, f4, f5);
+    func_08B566E0(game, self, address_of(local_0));
 }
 
 // self (a0): takes 0x40 off the slot word at self + 0xD00 + 4 * word(self + 0xD10), then ORs the 64-bit mask at
@@ -140,7 +141,7 @@ GT_FUNCTION(0x08B59C14u, func_08B59C14, Void, (Game &game, Ptr<Object_08B59C14> 
 // and re-reads the byte. Returns 0xFF when the loop never runs, else the last call's v0.
 GT_FUNCTION(0x08B59ED0u, func_08B59ED0, Word, (Game &game, Ptr<Object_08B59B38> object)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B59B38_1> state_address = object + 0x204u;
     u32 state = state_address->f0;
     result = 0xFFu;

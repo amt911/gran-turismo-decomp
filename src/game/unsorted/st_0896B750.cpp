@@ -54,9 +54,10 @@ using namespace st_0896B750;
 
 // Calls 0x0896A35C(object, 0, 0, 0, &out) and stores out times the float argument at object+0xC0; sets flag bit 20 at +0xE0.
 GT_FUNCTION(0x0896B750u, func_0896B750, Word, (Game &game, Ptr<Object_0896B750> object, float factor)) {
-    Frame frame(game, 0x30u);
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, frame.at(0u));
-    const float scaled = psp_mul(float_at(game, frame.at(0u)), factor);
+    GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
+    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, &local_0);
+    const float scaled = psp_mul(local_0, factor);
     object->fE0 |= 0x00100000u;
     object->fC0 = scaled;
     return 0x00100000u;
@@ -64,9 +65,10 @@ GT_FUNCTION(0x0896B750u, func_0896B750, Word, (Game &game, Ptr<Object_0896B750> 
 
 // Gets a total from 0x0896A35C(object, 0, 0, &total, 0) and returns object+0xBC divided by it, or 0 unless it is positive.
 GT_FUNCTION(0x0896B97Cu, func_0896B97C, Float, (Game &game, Ptr<Object_0896B97C> object)) {
-    Frame frame(game, 0x20u);
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, frame.at(0u), 0u);
-    const float total = float_at(game, frame.at(0u));
+    GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, &local_0, 0u);
+    const float total = local_0;
     float ratio = 0.0f;
     if (0.0f < total) ratio = object->fBC / total;
     return ratio;
@@ -88,7 +90,7 @@ GT_FUNCTION(0x08972AB0u, func_08972AB0, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Constructor: runs the base 0x08A76ACC on the object, sets its vtable, clears +0x18/+0x20/+0x24 and sets the byte +0x14.
 GT_FUNCTION(0x08973BE0u, func_08973BE0, Word, (Game &game, Ptr<Object_08973B94> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = 0x08CBA718u;
     object->f20 = 0u;
@@ -101,7 +103,7 @@ GT_FUNCTION(0x08973BE0u, func_08973BE0, Word, (Game &game, Ptr<Object_08973B94> 
 // Address of +0x28 in a 48-byte entry of the table at object+0xA8: entry +0xA4, counted from the end (virtual +0x1C8
 // gives the count) when the byte +0x8C is set.
 GT_FUNCTION(0x08974718u, func_08974718, Word, (Game &game, Ptr<Object_089742E8> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 index;
     if (object->f8C != 0u) {
         const u32 count = call_virtual(game, object, 0x1C8u, {object}).v0;
@@ -115,7 +117,7 @@ GT_FUNCTION(0x08974718u, func_08974718, Word, (Game &game, Ptr<Object_089742E8> 
 // Address of +0x20 in a 48-byte entry of the table at object+0xA8: entry +0xA4, counted from the end (virtual +0x1C8
 // gives the count) when the byte +0x8C is set.
 GT_FUNCTION(0x089749A4u, func_089749A4, Word, (Game &game, Ptr<Object_089742E8> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 index;
     if (object->f8C != 0u) {
         const u32 count = call_virtual(game, object, 0x1C8u, {object}).v0;
@@ -129,7 +131,7 @@ GT_FUNCTION(0x089749A4u, func_089749A4, Word, (Game &game, Ptr<Object_089742E8> 
 // Destructor: restores the two vtables (+0, +0x38), runs 0x08BE5BC0 on the words +0xA8/+0xAC, frees the block +0xA8
 // and finishes with the base 0x089D8D30.
 GT_FUNCTION(0x08974E9Cu, func_08974E9C, Word, (Game &game, Ptr<Object_089742E8> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08BE5A78_1> first = pointer_cast<Object_08BE5A78_1>(object->fA8.f0);
     const u32 second = object->fA8.f4;
     object->f0 = 0x08CCCF88u;
@@ -149,7 +151,7 @@ GT_FUNCTION(0x08977658u, func_08977658, Void, (Game &game, Ptr<Object_089771F4> 
 // Static set-up for (1, 0xFFFF) only: runs 0x08A92114 on a table of 0x210, then tail calls 0x08B2095C.
 GT_FUNCTION(0x089776D8u, func_089776D8, Void, (Game &game, u32 initialize, u32 priority)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (initialize != 1u) {
             return;
         }

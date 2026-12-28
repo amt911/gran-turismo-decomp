@@ -22,7 +22,7 @@ u32 release_shared_object_08BD6274(Game &game, u32 self) {
     u32 kept_s2 = 0u;
     u32 kept_s3 = 0u;
     constexpr u32 kVtable = 0x08CC55C8u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 inner = word(game, self + 0x10u);
     put(game, self, kVtable);
     func_08B34888(game, inner);

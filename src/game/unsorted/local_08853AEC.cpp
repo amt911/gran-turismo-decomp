@@ -20,14 +20,15 @@ namespace {
 // 0x08A85B1C (a0 = sp) and 0x08A5BAD8 assigns the text over a0. v0 = the virtual's result on the write path, else the
 // last call's.
 u32 attribute_accessor(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 field) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(a2) > 0) {
-        const u32 handle = frame.at(8u);
-        func_088547C4(game, handle, a1);
-        const u32 owner = word(game, handle);
+        GT_LOCAL(u32, handle, 8u);
+        func_088547C4(game, &handle, a1);
+        const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 middle = func_08854678(game, owner);
-        gt_core_holder_destroy(game, handle);
+        gt_core_holder_destroy(game, &handle);
         const u32 storage = CarParameter_selected_block_address(game, middle);
         const u32 subject = word(game, holder);
         if (subject == 0u) gt_core_null_object_check(game);
@@ -36,21 +37,21 @@ u32 attribute_accessor(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 fie
         put16(game, storage + field, static_cast<u16>(value));
         return value;
     }
-    const u32 handle = frame.at(4u);
-    func_088547C4(game, handle, a1);
-    const u32 owner = word(game, handle);
+    GT_LOCAL(u32, handle, 4u);
+    func_088547C4(game, &handle, a1);
+    const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 middle = func_08854678(game, owner);
-    gt_core_holder_destroy(game, handle);
+    gt_core_holder_destroy(game, &handle);
     const u32 storage = func_088A65E8(game, middle);
     const u32 value = u16_at(game, storage + field);
-    adhoc_new_integer_object(game, frame.at(0u), value);
+    adhoc_new_integer_object(game, address_of(local_0), value);
     // `lw a1, 0(sp)` sits in the delay slot of the `beq` below, so a1 is loaded after the text is built and before the
     // test, and it stays in a1 for the final release (0x08A5B9EC) when the `beq` is taken. The release is called with
     // the caller's a1 as it is here (ctx.gpr[5] = spilled), as the original's a1 is on that path.
-    const u32 spilled = word(game, frame.at(0u));
-    if (text != frame.at(0u)) gt_core_holder_reset(game, text, spilled);
-    return gt_core_holder_destroy(game, frame.at(0u));
+    const u32 spilled = local_0;
+    if (text != address_of(local_0)) gt_core_holder_reset(game, text, spilled);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

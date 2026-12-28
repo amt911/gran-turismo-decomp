@@ -18,20 +18,20 @@ namespace {
 // "empty" string), then func_08B21858 copies what the second holds (+0x14) from the first's name (+0x18), the
 // output is released when it is not sp+4, and both temporaries are destroyed. v0 = the last destruction's answer.
 u32 frame_pair_assign(Game &game, u32 out, u32 a1, u32 first_maker, u32 first_text) {
-    Frame frame(game, 0x30u);
-    const u32 first_cell = frame.at(0u);
-    const u32 second_cell = frame.at(4u);
-    call_address(game, first_maker, {first_cell, a1});
-    func_08A3F8E8(game, second_cell);
-    const u32 first = word(game, first_cell);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, first_cell, 0u);
+    GT_LOCAL(u32, second_cell, 4u);
+    call_address(game, first_maker, {address_of(first_cell), a1});
+    func_08A3F8E8(game, &second_cell);
+    const u32 first = first_cell;
     if (first == 0u) gt_core_null_object_check(game);
-    const u32 second = word(game, second_cell);
+    const u32 second = second_cell;
     if (second == 0u) gt_core_null_object_check(game);
     const u32 name = func_08B21C64(game, first + 0x18u);
     func_08B21858(game, second + 0x14u, name);
-    if (out != second_cell) gt_core_holder_reset(game, out, word(game, second_cell));
-    gt_core_holder_destroy(game, second_cell);
-    return gt_core_holder_destroy(game, first_cell);
+    if (out != address_of(second_cell)) gt_core_holder_reset(game, out, second_cell);
+    gt_core_holder_destroy(game, &second_cell);
+    return gt_core_holder_destroy(game, &first_cell);
 }
 
 u32 swap_bytes(u32 value) {
@@ -43,18 +43,20 @@ u32 swap_bytes(u32 value) {
 // object holds a big-endian 64-bit value at `offset` (two wsbw byte swaps); func_08A83160(sp, a1, low, high)
 // builds the value object that func_08A5BAD8 assigns to a0 unless it is the frame address; func_08A5B9EC ends it.
 u32 print_int64(Game &game, u32 out, u32 width, u32 offset) {
-    Frame frame(game, 0x20u);
-    func_088418B4(game, frame.at(4u), width);
-    const u32 holder = word(game, frame.at(4u));
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    func_088418B4(game, &local_4, width);
+    const u32 holder = local_4;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 object = func_0884177C(game, holder);
-    gt_core_holder_destroy(game, frame.at(4u));
+    gt_core_holder_destroy(game, &local_4);
     const u32 value = func_0888EB9C(game, object);
     const u32 high = swap_bytes(word(game, value + offset));
     const u32 low = swap_bytes(word(game, value + offset + 4u));
-    func_08A83160(game, frame.at(0u), width, low, high);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08A83160(game, &local_0, width, low, high);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

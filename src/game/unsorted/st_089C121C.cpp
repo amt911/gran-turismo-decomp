@@ -17,22 +17,24 @@ using namespace structured;
 // The 4th argument points to a source object. Its virtual +0xC fills a temporary string, which 0x08B855E0 applies to the
 // field at +0x230 of the holder built by 0x089BEE4C; then the string is released and the holder destroyed.
 GT_FUNCTION(0x089C121Cu, MMovieFace_reserveName, Word, (Game &game, u32, u32 a1, u32, Ptr<Object_089C121C_3> source)) {
-    Frame frame(game, 0x30u);
-    func_089BEE4C(game, frame.at(8u), a1);
-    const Ptr<Object_089C121C_target> target = word(game, frame.at(8u));
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    func_089BEE4C(game, address_of(local_8), a1);
+    const Ptr<Object_089C121C_target> target = local_8;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    call_virtual(game, object, 0xCu, {frame.at(4u), object});
-    func_08B855E0(game, address_of(target->f230), frame.at(4u));
-    const u32 text = word(game, frame.at(4u));
+    call_virtual(game, object, 0xCu, {address_of(local_4), object});
+    func_08B855E0(game, address_of(target->f230), &local_4);
+    const u32 text = local_4;
     const u32 head = text - 0xCu;
     const u32 empty_head = 0x08D74FD0u;
     if (head != empty_head) {
         const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, head);
     }
-    return gt_core_holder_destroy(game, frame.at(8u));
+    return gt_core_holder_destroy(game, &local_8);
 }
 
 } // namespace gt::game

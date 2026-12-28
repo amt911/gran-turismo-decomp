@@ -15,14 +15,14 @@ using namespace structured;
 // Reads two member values from a holder (a3) via their virtual methods and stores them with a member field of the object
 // into the race operator; a2 is a count (below 2 skips everything), a1 is the source passed to the member reader, a0 unused.
 GT_FUNCTION(0x088249F8u, MRaceOperator_setAccountPersonalID, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_088249F8_3> holder)) {
-    Frame frame(game, 0x30u);
-    const u32 slot = frame.at(0u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, slot, 0u);
     if (static_cast<s32>(count) < 2) return;
-    func_088248E4(game, slot, source);
-    const Ptr<Object_088249F8_object> object = word(game, slot);
+    func_088248E4(game, &slot, source);
+    const Ptr<Object_088249F8_object> object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 field = object->f14;
-    gt_core_holder_destroy(game, slot);
+    gt_core_holder_destroy(game, &slot);
     const u32 first = holder->f0;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 first_value = call_virtual(game, first, 0x3Cu, {first}).v0;
@@ -36,7 +36,7 @@ GT_FUNCTION(0x088249F8u, MRaceOperator_setAccountPersonalID, Void, (Game &game, 
 // destination); that 0x3C-byte record is copied to frame +0 and from there to destination + 0xA8, 16 bytes at a time with the
 // last 3 words after each run.
 GT_FUNCTION(0x08B16CC4u, func_08B16CC4, Word, (Game &game, u32 object, Ptr<Object_08B16CC4_1> destination)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     call_virtual(game, object, 0xACu, {frame.at(0x40u), object, destination});
     for (u32 offset = 0u; offset < 0x30u; offset += 0x10u) {
         const u32 from = frame.at(0x40u) + offset;

@@ -34,7 +34,7 @@ GT_FUNCTION(0x08B5C2F8u, func_08B5C2F8, Void, (Game &game, Ptr<Object_08B5C2F8> 
     const Ptr<Object_08B5C2F8> owner = a0;
     const Ptr<Object_08B5C2F8_1> handle = a1;
     const u32 index = a2 * 4u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     put(game, 0x08D6E12Cu, call_address(game, 0x08C7A888u, {a0, a1, a2}).v0);
     const Ptr<u32> slot = owner->fC + index;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08B5D3DCu, func_08B5D3DC, Void, (Game &game, Ptr<Object_08B5D3DC> 
     const Ptr<Object_08B5D3DC> container = a0;
     const u32 temporary = a1;
     const Ptr<Object_08B5D3DC_2> element = a2;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
     if (element == 0u) return;
     const u32 index = func_08B5C2B0(game, temporary);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08B5D3DCu, func_08B5D3DC, Void, (Game &game, Ptr<Object_08B5D3DC> 
 // Unless bit 2 of the control word (a2) is set: sets up the per-thread search state, calls 0x08B7DC58(object, frame) and
 // either marks the control word (same object, or the probe's node is 0x22) or writes the float result to destination (a1).
 GT_FUNCTION(0x08B61BD8u, func_08B61BD8, Void, (Game &game, Ptr<u8> object, Ptr<float> destination, Ptr<Object_08B61BD8_2> control)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 done = control->f0 & 0x4u;
     if (done != 0u) return;
     const u32 handle = func_08B79794(game, 0u, 0u);

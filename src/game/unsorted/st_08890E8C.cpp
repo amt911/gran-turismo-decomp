@@ -54,7 +54,7 @@ using namespace st_08890E8C;
 // the flag is set, the value of the handle at source+0x628. Returns that last (swapped) value.
 GT_FUNCTION(0x08890E8Cu, func_08890E8C, Void, (Game &game, Ptr<u32> object, Ptr<Object_08865F04_2> source, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08890CC8(game, object);
     const Ptr<Object_08890D80_structure> block = func_0888F548(game, pointer_cast<Object_0888F53C>(object));
     block->f64 = __builtin_bswap32(flag);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08891140u, func_08891140, Void, (Game &game, Ptr<Object_08891140> 
 // When 0x08891124 accepts the new pair (a1, a2), keeps the object's old pair at +0xA4 / +0xA8, installs the new one, calls
 // 0x0888F53C on object+8 and sets the byte at +0xAC. Returns whether it did.
 GT_FUNCTION(0x088917B4u, func_088917B4, Word, (Game &game, Ptr<Object_088917B4> object, u32 first, u32 second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (func_08891124(game, first) == 0u) {
         return 0u;
     }
@@ -112,7 +112,7 @@ GT_FUNCTION(0x088917B4u, func_088917B4, Word, (Game &game, Ptr<Object_088917B4> 
 // When 0x08891488 accepts the object, rebuilds what hangs from it (fields +0xC, +0x20, +0x34, +0x40 and +0x4C) and
 // returns 1; returns 0 otherwise.
 GT_FUNCTION(0x08892474u, func_08892474, Word, (Game &game, Ptr<Object_08891014> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (signed_of(func_08891488(game, object)) < 0) {
         return 0u;
     }
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08892474u, func_08892474, Word, (Game &game, Ptr<Object_08891014> 
 GT_FUNCTION(0x08892544u, func_08892544, Void, (Game &game, Ptr<Object_08891014> object)) {
     Ptr<Object_0889605C> parts = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (func_08892474(game, object) != 0u) return;
         if (func_08891290(game, object) == 0u) return;
         const u32 slot_address = object + object->f74 * 4u;
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08892544u, func_08892544, Void, (Game &game, Ptr<Object_08891014> 
 // Clears the three counters at +0x8450 of the object and initialises four rows (0x3E8 apart) of its three tables at +0x38,
 // +0x184 and +0x2D0.
 GT_FUNCTION(0x088931A0u, func_088931A0, Void, (Game &game, Ptr<Object_088931A0> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f8458 = 0u;
     object->f8450 = 0u;
     object->f8454 = 0u;
@@ -187,7 +187,7 @@ GT_FUNCTION(0x088931A0u, func_088931A0, Void, (Game &game, Ptr<Object_088931A0> 
 // Under the mutex at object+4 swaps the signed bytes at +1 and +2; then, if the flag at +0x2C is 1, clears it and sends
 // message 0x1A to the object through 0x0889349C.
 GT_FUNCTION(0x088937E0u, func_088937E0, Void, (Game &game, Ptr<Object_088932A0> object)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const u32 lock = object + 4u;
     gt_libc_page_heap_heap_lock(game, lock);
     const s32 first = object->f1;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x088937E0u, func_088937E0, Void, (Game &game, Ptr<Object_088932A0> 
 // Reads an array from the stream at a1 (a count, then 32-byte elements) into the record a0 points to, and returns the
 // stream position after it.
 GT_FUNCTION(0x08893E30u, func_08893E30, Void, (Game &game, Ptr<Object_08890418_1> holder, Ptr<Object_08893E30_1> stream)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<u8> elements = address_of(stream->f4);
     const u32 count = stream->f0;
     holder->f0->f4 = count;
@@ -226,7 +226,7 @@ GT_FUNCTION(0x08894B70u, func_08894B70, Void, (Game &game, Ptr<Object_08894B70> 
     u64 position = 0u;
     u32 group = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (number > 1u) {
             position = number - 1u;
             u64 size = 1u;
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08894B70u, func_08894B70, Void, (Game &game, Ptr<Object_08894B70> 
 // Produces the next record of the stream reader a0 into a1: decodes the optional fields it announces (or repeats the
 // previous ones), advances the counters and returns 1; returns 0 when there is nothing to decode.
 GT_FUNCTION(0x088951FCu, func_088951FC, Word, (Game &game, Ptr<Object_08894B70> reader, u32 destination)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_0892B440(game, destination);
     if (reader->f18 != 0u) {
         return 0u;

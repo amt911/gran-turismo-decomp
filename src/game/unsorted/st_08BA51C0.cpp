@@ -48,7 +48,7 @@ using namespace st_08BA51C0;
 
 // Assigns the pair at a2 to every pair in [a0, a1).
 static void fill_pairs_140(Game &game, u32 first, u32 last, u32 source) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 slot = first; slot != last; slot += 8u) {
         assign_pair_140(game.rt, game.ctx, slot, source);
     }
@@ -69,7 +69,7 @@ static u32 copy_construct_pairs_140(Game &game, u32 a0, u32 end, u32 destination
 // Takes [a1, a2) out of the buffer object a0 (end pointer at +4): moves the tail down over it, hands the leftover tail to
 // 0x08B9A584 and drops the end pointer by the range size rounded down to words. Returns a1.
 GT_FUNCTION(0x08BA51C0u, func_08BA51C0, Void, (Game &game, Ptr<Object_08BA51C0> buffer, Ptr<u8> begin, Ptr<u8> end)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 removed = (end - begin) & ~3u;
     const u32 tail_size = buffer->f4 - end;
     gt_libc_memmove(game, begin, end, tail_size);
@@ -80,17 +80,18 @@ GT_FUNCTION(0x08BA51C0u, func_08BA51C0, Void, (Game &game, Ptr<Object_08BA51C0> 
 // a0 = object, a1 = out (three floats). Builds a position (x, y, z, 1) from the member at +8 (through 0x088854DC) or from the
 // block of the member at +0x10, runs 0x08B4A774 on it and copies x, y, z to a1.
 GT_FUNCTION(0x08BA61DCu, func_08BA61DC, Void, (Game &game, Ptr<Object_08BA61DC> self, Ptr<Object_08BA61DC_1> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_088854DC_1, local_0, 0u);
     const u32 one = bits_of(1.0f);
     const Ptr<Object_088737EC> object = self->f8.f0;
     const s32 count = s16_at(game, object + 0x7Au);
     if (count > 0) {
-        put(game, frame.at(0xCu), one);
-        put(game, frame.at(0u), 0u);
-        put(game, frame.at(4u), 0u);
-        put(game, frame.at(8u), 0u);
-        func_088854DC(game, object, frame.at(0u), 0u);
-        func_08B4A774(game, frame.at(0u), self->f8.f0, frame.at(0u));
+        local_0.fC = one;
+        local_0.f0 = 0u;
+        local_0.f4 = 0u;
+        local_0.f8 = 0u;
+        func_088854DC(game, object, &local_0, 0u);
+        func_08B4A774(game, address_of(local_0), self->f8.f0, address_of(local_0));
     } else {
         const Ptr<Object_088853F0_1> source = self->f8.f4.f4;
         const Ptr<Object_088737EC> transform = self->f8.f4.f0;
@@ -98,15 +99,15 @@ GT_FUNCTION(0x08BA61DCu, func_08BA61DC, Void, (Game &game, Ptr<Object_08BA61DC> 
         const u32 z = word(game, block + 0xCu);
         const u32 x = word(game, block + 4u);
         const u32 y = word(game, block + 8u);
-        put(game, frame.at(8u), z);
-        put(game, frame.at(0u), x);
-        put(game, frame.at(4u), y);
-        put(game, frame.at(0xCu), one);
-        func_08B4A774(game, frame.at(0u), transform, frame.at(0u));
+        local_0.f8 = z;
+        local_0.f0 = x;
+        local_0.f4 = y;
+        local_0.fC = one;
+        func_08B4A774(game, address_of(local_0), transform, address_of(local_0));
     }
-    const u32 y = word(game, frame.at(4u));
-    const u32 z = word(game, frame.at(8u));
-    const u32 x = word(game, frame.at(0u));
+    const u32 y = local_0.f4;
+    const u32 z = local_0.f8;
+    const u32 x = local_0.f0;
     out->f4 = y;
     out->f0 = x;
     out->f8 = z;
@@ -117,7 +118,7 @@ GT_FUNCTION(0x08BA61DCu, func_08BA61DC, Void, (Game &game, Ptr<Object_08BA61DC> 
 GT_FUNCTION(0x08BA6544u, func_08BA6544, Word, (Game &game, Ptr<Object_08BA60BC> self, u32 extra)) {
     u32 result = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if ((result = func_08884D6C(game, self->f8, self->f1C)) == 0u) return result;
         func_08B569A0(game);
         func_08B566BC(game, self->f8);

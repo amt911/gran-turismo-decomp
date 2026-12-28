@@ -31,23 +31,25 @@ GT_FUNCTION(0x08AC0AC4u, func_08AC0AC4, Void, (Game &game, u32 phase, u32 priori
 // whose key word is "NAME" goes through 0x08AC2730/0x08AC2864 into a second slot, and when that answers non-negative
 // 0x08AC2900's node is the result. Nothing found answers 0.
 GT_FUNCTION(0x08AC1788u, func_08AC1788, Word, (Game &game, Ptr<Object_0887D38C>, Ptr<Object_08AC1788_1> table)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08AC2690, local_0, 0u);
+    GT_LOCAL(Object_08AC2864, local_4, 4u);
     u32 cursor = table + table->f0;
     Ptr<u8> result = 0u;
     if (signed_of(table->f2) > 0) {
         s32 index = 0;
         for (;;) {
-            func_08AC26A4(game, frame.at(0u), cursor);
-            const u32 answer = func_08AC2690(game, frame.at(0u));
+            func_08AC26A4(game, pointer_cast<Object_08AC26A4>(&local_0), cursor);
+            const u32 answer = func_08AC2690(game, &local_0);
             ++index;
             bool found = false;
             if (answer == 0x4E414D45u) {  // "NAME"
-                func_08AC2730(game, frame.at(4u), frame.at(0u), 0u);
-                const u32 answer_2 = func_08AC2864(game, frame.at(4u));
+                func_08AC2730(game, address_of(local_4), pointer_cast<Object_08AC2730_1>(&local_0), 0u);
+                const u32 answer_2 = func_08AC2864(game, &local_4);
                 if (signed_of(answer_2) < 0) {
                     func_08AC26DC(game);
                 } else {
-                    const Ptr<u8> answer_3 = func_08AC2900(game, frame.at(4u));
+                    const Ptr<u8> answer_3 = func_08AC2900(game, pointer_cast<Object_08AC2900>(&local_4));
                     result = answer_3;
                     func_08AC26DC(game);
                     func_08AC26B4(game);
@@ -67,7 +69,7 @@ GT_FUNCTION(0x08AC1788u, func_08AC1788, Word, (Game &game, Ptr<Object_0887D38C>,
 // Searches the entries of the table at self->+0x30 for the one whose slot (from the +0x34 offset array) gives a non-zero
 // 0x08AC1788 result that 0x08B7B8C4 accepts for `wanted`; answers its index, or -1.
 GT_FUNCTION(0x08AC187Cu, func_08AC187C, Word, (Game &game, Ptr<Object_0887D38C> self, Ptr<u8> wanted)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08AC1E18_1> table = self->f30;
     u32 index = 0xFFFFFFFFu;
     if (table != 0u && wanted != 0u && signed_of(table->f10) > 0) {
@@ -95,7 +97,7 @@ GT_FUNCTION(0x08AC187Cu, func_08AC187C, Word, (Game &game, Ptr<Object_0887D38C> 
 // Stores a1 at a0 + 0xC, calls 0x08AC221C(a0, 0) and tail-calls 0x08AC223C(a0).
 GT_FUNCTION(0x08AC22F4u, func_08AC22F4, Word, (Game &game, Ptr<Object_08AC2204> self, Ptr<Object_08AC22F4_1> value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f8[1u] = value;
         func_08AC221C(game, self, 0u);
     }
@@ -106,7 +108,7 @@ GT_FUNCTION(0x08AC22F4u, func_08AC22F4, Word, (Game &game, Ptr<Object_08AC2204> 
 // 0x454F434D at the head) are walked until one does not fit under the size at +0x28, handing the overflow to the +8
 // listener between 0x08AC26A4 and 0x08AC26B4; finally stores the offset at +0x28.
 GT_FUNCTION(0x08AC2324u, func_08AC2324, Void, (Game &game, Ptr<Object_08AC2230> stream, u32 count)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (func_08AC2230(game, stream) == 0u) return;
 
     const auto first_chunk = [&]() {
@@ -154,7 +156,7 @@ GT_FUNCTION(0x08AC2324u, func_08AC2324, Void, (Game &game, Ptr<Object_08AC2230> 
 // Stores a2 at a1, asks 0x08AC287C what kind of value it is: kind 1 takes 0x08AC28B8(self) and kind 2 takes
 // 0x08AC28D0(self, 0) into a1; answers whether one of the two was stored.
 GT_FUNCTION(0x08AC2964u, func_08AC2964, Void, (Game &game, Ptr<Object_08AC28D0> self, Ptr<Object_08AC2964_1> out, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     out->f0 = value;
     const u32 answer_2 = func_08AC287C(game, pointer_cast<Object_08AC287C>(self));
     const u32 kind = answer_2;
@@ -170,7 +172,7 @@ GT_FUNCTION(0x08AC2964u, func_08AC2964, Void, (Game &game, Ptr<Object_08AC28D0> 
 // Pumps the stream *self through 0x08C7A858(self->stream, frame +0): a negative entry stores -1 in self->+4 and gives 0,
 // the first empty one stores the cursor (+8) in +4 and +8 and gives 1.
 GT_FUNCTION(0x08AC2D6Cu, func_08AC2D6C, Word, (Game &game, Ptr<Object_08AC2D10> self)) {
-    Frame frame(game, 0x170u);
+    GT_FRAME(0x170u);
     u32 stream = self->f0;
     u32 result = 0u;
     if (signed_of(stream) >= 0) {
@@ -201,7 +203,7 @@ GT_FUNCTION(0x08AC2D6Cu, func_08AC2D6C, Word, (Game &game, Ptr<Object_08AC2D10> 
 // 0x08B36018 and tail-calls it again for 0x80 bytes at a0 + 0x98.
 GT_FUNCTION(0x08AC3030u, func_08AC3030, Word, (Game &game, Ptr<Object_08AC3030> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x53423031u;
         self->f15 = 0u;
         self->f14 = 1u;
@@ -219,7 +221,7 @@ GT_FUNCTION(0x08AC3030u, func_08AC3030, Word, (Game &game, Ptr<Object_08AC3030> 
 // When the ready byte at self + 4 is clear, registers the callback pair (0x08AC3DD4, self) through 0x08B1B96C, stores the
 // handle at self, and on success initialises the record at self + 0xC94 and sets the ready byte; answers whether ready.
 GT_FUNCTION(0x08AC31B4u, func_08AC31B4, Word, (Game &game, Ptr<Object_08AC31B4> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 ready = 1u;
     if (self->f4 == 0u) {
         self->f5 = 0u;
@@ -243,7 +245,7 @@ GT_FUNCTION(0x08AC31B4u, func_08AC31B4, Word, (Game &game, Ptr<Object_08AC31B4> 
 // its +0x38 with the +4 word, and +4 is cleared. Then stores 0x08AB9EF0(0x08CB46F8) at a0 and, when set, calls its +0x28
 // virtual with (destination, flag, 0) and stores the result at +4. Returns whether that result is set.
 GT_FUNCTION(0x08AC338Cu, func_08AC338C, Void, (Game &game, Ptr<Object_08AC338C> object, u32 destination, u32 a2, float first, float second)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 flag = a2 & 0xFFu;
     bool tail = true;
     const u32 count = object->f4;

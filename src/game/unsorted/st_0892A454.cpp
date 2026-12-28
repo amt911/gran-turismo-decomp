@@ -15,7 +15,8 @@ using namespace structured;
 // When self+0xB0 and self+0xB4 are both -1 returns -1; otherwise fills a stack record from that pair through
 // 0x089363FC and 0x08936584 and returns the record's byte at +2.
 GT_FUNCTION(0x089333A0u, func_089333A0, Word, (Game &game, Ptr<Object_089333A0> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_0880D054_2, local_0, 0u);
     const u32 field_b0 = self->fB0;
     if (field_b0 == 0xFFFFFFFFu && self->fB4 == field_b0) {
         return 0xFFFFFFFFu;
@@ -23,8 +24,8 @@ GT_FUNCTION(0x089333A0u, func_089333A0, Word, (Game &game, Ptr<Object_089333A0> 
     const Ptr<Object_089364AC> handle = func_089363FC(game);
     const u32 low = self->fB0;  // both read again after the call
     const u32 high = self->fB4;
-    func_08936584(game, handle, 0u, low, high, frame.at(0u));
-    return u8_at(game, frame.at(2u));
+    func_08936584(game, handle, 0u, low, high, &local_0);
+    return local_0.f0[2];
 }
 
 // Fills the object a0 from the records of the 64-bit id (a2, a3) and of the id that first record names. Answers 0 when a
@@ -42,7 +43,7 @@ GT_FUNCTION(0x08935640u, func_08935640, Word, (Game &game, Ptr<Object_0892C9F0> 
         {0xC4u, 0xB4u}, {0xC8u, 0x98u}, {0xCCu, 0x9Cu}, {0xD0u, 0x90u}, {0xD4u, 0x94u}, {0xD8u, 0x18u},
         {0xDCu, 0x1Cu}, {0xE0u, 0x20u}, {0xE4u, 0x24u},
     };
-    Frame frame(game, 0x150u);
+    GT_FRAME(0x150u);
     const u32 first_record = frame.at(0u);
     const u32 second_record = frame.at(0x18u);
     // The id lives in the frame and is read back from there after each call.

@@ -65,7 +65,7 @@ GT_FUNCTION(0x0881AA94u, func_0881AA94, Void, (Game &game, u32, Ptr<Object_0881A
 // source into it, then 0x08B79A88 copies word(destination) * 0x22 bytes from source + 0x30 to word(destination + 0x30).
 // Returns source + 0x30 + word(destination) * 0x22.
 GT_FUNCTION(0x0881B660u, func_0881B660, Void, (Game &game, Ptr<Object_0881A774> destination, Ptr<Object_0881B660_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0881A774(game, destination);
     func_0881A7AC(game, destination, source->f0[0u].f0);
     const Ptr<u8> source_end = address_of(source->f30);

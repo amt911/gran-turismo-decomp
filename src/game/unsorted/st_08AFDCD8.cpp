@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AFDCD8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C4.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/shared.hpp"
@@ -94,7 +95,8 @@ GT_FUNCTION(0x08B00484u, func_08B00484, Word,
 // 0x08C46D74's signed halfword index, then builds the two blocks on the frame, runs 0x08C48EC4 on them, copies second[0] to
 // first[0], sets bit 15 of second+2 and returns `first`.
 GT_FUNCTION(0x08B02D8Cu, func_08B02D8C, Word, (Game &game, Ptr<Object_08AFD994_1> record, Ptr<Object_08B02D8C_1> first, Ptr<Object_08B02D8C_2> second, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
+    GT_LOCAL(Object_08C48EC4_1, local_0, 0u);
     const u32 block = frame.at(0x70u);
     const u32 first_flags = first->f2;
     const u32 second_flags = second->f2;
@@ -138,15 +140,15 @@ GT_FUNCTION(0x08B02D8Cu, func_08B02D8C, Word, (Game &game, Ptr<Object_08AFD994_1
     const u32 zero_record = word(game, frame.at(0x20u));
     const u32 end_a = record_base + second_offset;
     const u32 end_b = record_base + first_offset;
-    put(game, frame.at(0x0u), zero_record);
-    put(game, frame.at(0x4u), record);
+    local_0.f0 = zero_record;
+    local_0.f4 = record;
     put(game, frame.at(0x34u), record);
     put(game, frame.at(0x44u), record);
     put(game, frame.at(0x14u), record);
     put(game, frame.at(0x24u), record);
     put(game, frame.at(0x10u), spilled_record);
     put(game, frame.at(0x18u), end_b);
-    put(game, frame.at(0x8u), end_a);
+    local_0.f8 = end_a;
     put(game, frame.at(0x3Cu), 0u);
     put(game, frame.at(0x38u), end_b);
     put(game, frame.at(0x40u), spilled_record);
@@ -155,8 +157,8 @@ GT_FUNCTION(0x08B02D8Cu, func_08B02D8C, Word, (Game &game, Ptr<Object_08AFD994_1
     put(game, frame.at(0x1Cu), 0u);
     put(game, frame.at(0x2Cu), 0u);
     put(game, frame.at(0x28u), end_a);
-    put(game, frame.at(0xCu), 0u);
-    func_08C48EC4(game, frame.at(0x10u), frame.at(0u), block);
+    local_0.fC = 0u;
+    func_08C48EC4(game, frame.at(0x10u), &local_0, block);
     first->f0 = u16(second->f0);
     second->f2 |= 0x8000u;
     return first;

@@ -35,7 +35,7 @@ using namespace st_08B904D8_r548;
 // Clones the 0x20-byte object at `source` into a new block from 0x08B62344(0x20) with vtable 0x08CC0308; fields +4..+0x1C
 // are copied and the new block is returned in v0.
 GT_FUNCTION(0x08B9ED9Cu, func_08B9ED9C, Word, (Game &game, Ptr<Object_08B9C2C0> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B9C2C0> copy = static_cast<u32>(func_08B62344(game, 0x20u));
     copy->f0 = 0x08CC0308u;
     // All fields are read before the first is written: the two objects may overlap.
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B9ED9Cu, func_08B9ED9C, Word, (Game &game, Ptr<Object_08B9C2C0> 
 GT_FUNCTION(0x08BB9B04u, func_08BB9B04, Word, (Game &game, u32, Ptr<Object_08BB9B04_1> slot, Ptr<Object_08BB9B04_2> source)) {
     u32 old;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08BB9A54> object = static_cast<u32>(func_08B62344(game, 0x14u));
         object->f0 = 0x08CC3D88u;
         // All words are read before the first is written: the two may overlap.

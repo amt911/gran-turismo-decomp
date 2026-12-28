@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B62884u, func_08B62884, Word, (Game &game, Ptr<Object_08B6259C> 
 // object = a0. The item [0x08B5C2B0(0x08D721D4) * 4 + object[0][1]] of the array (object[0] is a descriptor whose word 1 points
 // to the table). v0 = that item.
 GT_FUNCTION(0x08B64C80u, func_08B64C80, Word, (Game &game, Ptr<Object_08B64C80> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 index = func_08B5C2B0(game, 0x08D721D4u);
     const Ptr<Object_08B64C80_descriptor> descriptor = object->f0;
     const Ptr<u32> table = descriptor->f4;
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B64C80u, func_08B64C80, Word, (Game &game, Ptr<Object_08B64C80> 
 // object and tail-calls 0x08B64654 with a0 = the object.
 GT_FUNCTION(0x08B64F08u, func_08B64F08, Void, (Game &game, Ptr<Object_08B64CD0> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CDC170u;
         func_08B61BC8(game, address_of(object->f8));
         if (object->fC != 0u) {
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B64F08u, func_08B64F08, Void, (Game &game, Ptr<Object_08B64CD0> 
 
 // Calls 0x08B60804(0x08D72B98, 1) and returns its result plus 4.
 GT_FUNCTION(0x08B655C4u, func_08B655C4, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08B60804(game, 0x08D72B98u, 1u) + 4u;
 }
 

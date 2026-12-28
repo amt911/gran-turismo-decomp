@@ -42,7 +42,7 @@ GT_FUNCTION(0x088E0B78u, func_088E0B78, Void, (Game &game, Ptr<Object_088E0B78> 
     const u32 member = self + 0x5E8u;
     Ptr<Object_088F9E38> target = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         // The caller's s2, s1, s0 and ra: the callees find them in the dead stack.
         const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
         if (self->f5D0 == 0u || self->f5D4 == 0u) {

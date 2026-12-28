@@ -23,7 +23,7 @@ u32 own_call(Game &game, u32 target, std::initializer_list<u32> arguments = {}) 
 // 0x26D0-byte block at self + 0xFD8 + (old self[2]) * 0x26D0 onto the one at (old self[0]) * 0x26D0. Ends with a tail call
 // of 0x08B34584(self + 4).
 GT_FUNCTION(0x088934C4u, func_088934C4, Word, (Game &game, Ptr<Object_088934C4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     (void)own_call(game, 0x08B344ECu, {self + 4u});
     const u32 old_first = u8(self->f0);
     const u32 old_second = u8(self->f2);

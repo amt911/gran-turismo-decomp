@@ -16,7 +16,7 @@ using namespace structured;
 // +0x11 / +0x12, the word at 0x08C95FF4 at +0x30 / +0x34, the pointer 0x08C95DF8 at +8 / +0x14 / +0x1C / +0x24, zeroes the
 // rest and copies the 11 bytes of the table at 0x08CE0E18 to +0x38. v0 = table + 10.
 GT_FUNCTION(0x08B60910u, func_08B60910, Word, (Game &game, Ptr<Object_08B60910> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     Ptr<Object_08C58EBC> object = self->f8;
     if (object == 0u) {
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B60910u, func_08B60910, Word, (Game &game, Ptr<Object_08B60910> 
 
 // Same as 08B60910 with the vtable 0x08CDBAC8 for the new object (0x44 bytes, fields zeroed); copies 11 table bytes to +0x38.
 GT_FUNCTION(0x08B60C98u, func_08B60C98, Word, (Game &game, Ptr<Object_08B60C98> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     Ptr<Object_08C5905C> object = self->f8;
     if (object == 0u) {

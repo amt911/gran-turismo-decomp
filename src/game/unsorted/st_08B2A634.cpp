@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B2A634 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C5.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
@@ -42,11 +43,12 @@ using namespace st_08B2A634;
 // to 0x08C501D8, otherwise it calls 0x08C501E0.
 GT_FUNCTION(0x08B2A634u, func_08B2A634, Void, (Game &game, Ptr<Object_08B2A634> first, u32 second, Ptr<Object_08B1EDE8> third, u32 value, u32 extra)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
+        GT_LOCAL(Object_08C501E0_4, local_0, 0u);
         if (extra != 0u) {
-            put(game, frame.at(0u), value);
-            put(game, frame.at(4u), extra);
-            func_08C501E0(game, first, second, third, 0x08B2A3D0u, frame.at(0u));
+            local_0.f0 = value;
+            local_0.f4 = extra;
+            func_08C501E0(game, first, second, third, 0x08B2A3D0u, &local_0);
             return;
         }
     }
@@ -56,7 +58,7 @@ GT_FUNCTION(0x08B2A634u, func_08B2A634, Void, (Game &game, Ptr<Object_08B2A634> 
 // Asks 0x08B2A680(a2, a3, t0, 0; two float constants) for a length; unless negative, copies that many bytes from a2 + 8
 // to a0. Returns 1 when copied, 0 otherwise.
 GT_FUNCTION(0x08B2A7ECu, func_08B2A7EC, Word, (Game &game, Ptr<Object_0880D054_2> destination, u32, Ptr<Object_08B2A680> source, u32 second, u32 third)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 length = signed_of(func_08B2A680(game, source, second, third, 0u, float_of(0x3EA770CAu), float_of(0x3F5BC524u)));
     u32 copied = 0u;
     if (length >= 0) {
@@ -69,7 +71,7 @@ GT_FUNCTION(0x08B2A7ECu, func_08B2A7EC, Word, (Game &game, Ptr<Object_0880D054_2
 // Unlinks the node at a1 from the table a0: previous at +8, next at +0xC, list heads at table + 0x10 + 4 * index, the index
 // given by 0x08B2C4A4. Returns table + 4 * index.
 GT_FUNCTION(0x08B2C720u, func_08B2C720, Void, (Game &game, Ptr<Object_08B2C2E0> table, Ptr<Object_08B2C42C_1> node)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 index = func_08B2C4A4(game, table, node->f4 - node);
     const Ptr<Object_08B2C42C_1> previous = node->f8;
     const Ptr<Object_08B2C42C_1> next = node->fC;
@@ -84,7 +86,7 @@ GT_FUNCTION(0x08B2C720u, func_08B2C720, Void, (Game &game, Ptr<Object_08B2C2E0> 
 // Sets the vtable 0x08CDA710 of object a0, runs 0x08B2C2C8 on its member at +0x58, then tail-calls 0x08B2C8A0(a0, a1, a2).
 GT_FUNCTION(0x08B2C9B0u, func_08B2C9B0, Word, (Game &game, Ptr<Object_08B2C2E0> object, u32 first, u32 second)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CDA710u;
         func_08B2C2C8(game, address_of(object->f58));
     }
@@ -97,7 +99,7 @@ GT_FUNCTION(0x08B2D314u, func_08B2D314, Word, (Game &game, u32, Ptr<Object_08B2D
     constexpr Ptr<Object_08B2D314_state_address> state_address = 0x08D68D40u;
     constexpr Ptr<u8> busy_address = 0x08D68D4Cu;
     constexpr Ptr<Object_08B2D314_handle_address> handle_address = 0x08D68D58u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 running = word(game, 0x08D68CF8u);
     *busy_address = 1u;
     if (running == 1u) {
@@ -144,7 +146,7 @@ GT_FUNCTION(0x08B2D314u, func_08B2D314, Word, (Game &game, u32, Ptr<Object_08B2D
 GT_FUNCTION(0x08B2DD88u, func_08B2DD88, Void, (Game &game)) {
     constexpr Ptr<u32> handle_address = 0x08CE0C78u;
     constexpr Ptr<u32> block_address = 0x08D68D64u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 handle = signed_of(*handle_address);
     if (handle >= 0) {
         call_address(game, 0x08C7AF68u, {static_cast<u32>(handle)});
@@ -160,20 +162,21 @@ GT_FUNCTION(0x08B2DD88u, func_08B2DD88, Void, (Game &game)) {
 // Reads a 64-bit value through 0x08C7B008, 0x08C7B000, 0x08C7B010 and 0x08B2DE94 using stack buffers; returns -1 (both
 // words) when the first or third step answers nonzero.
 GT_FUNCTION(0x08B2DEE4u, func_08B2DEE4, DoubleWord, (Game &game)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08B2DE94, local_10, 0x10u);
     if (call_address(game, 0x08C7B008u, {frame.at(0u)}).v0 != 0u) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
     call_address(game, 0x08C7B000u, {frame.at(0u), frame.at(8u)});
-    if (call_address(game, 0x08C7B010u, {frame.at(0x10u), frame.at(8u)}).v0 != 0u) {
+    if (call_address(game, 0x08C7B010u, {address_of(local_10), frame.at(8u)}).v0 != 0u) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
-    return func_08B2DE94(game, frame.at(0x10u));
+    return func_08B2DE94(game, &local_10);
 }
 
 // Samples the 64-bit difference 0x08B2DEE4() - 0x08B2DF58() until it comes out the same twice in a row, and returns it.
 GT_FUNCTION(0x08B2DFB4u, func_08B2DFB4, DoubleWord, (Game &game)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u64 previous = ~u64{0};
     while (true) {
         const u64 minuend = func_08B2DEE4(game);
@@ -188,7 +191,7 @@ GT_FUNCTION(0x08B2DFB4u, func_08B2DFB4, DoubleWord, (Game &game)) {
 // Step of the state object a0. State 1 with a name at +8: builds the path, opens it (retrying), keeps the handle at +0x10
 // and sets byte +4. State 2: checks the result of 0x08C7B168(word +0xC). Any other state returns 2.
 GT_FUNCTION(0x08B2EEB8u, func_08B2EEB8, Void, (Game &game, Ptr<Object_08B2EDD4> object)) {
-    Frame frame(game, 0x220u);
+    GT_FRAME(0x220u);
     const u32 state = object->f0;
     if (state == 2u) {
         const u32 code = call_address(game, 0x08C7B168u, {object->fC}).v0;

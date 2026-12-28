@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A88B74u, func_08A88B74, Word, (Game &game)) {
 
 // Calls self's virtual slot 0x120, then returns the result of 0x08B0C56C(self+0x20) minus (field_13C - field_140).
 GT_FUNCTION(0x08A88D0Cu, func_08A88D0C, Word, (Game &game, Ptr<Object_08A88C48> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     call_slot_120_817(game.rt, game.ctx, self);
     const u32 total = static_cast<u32>(func_08B0C56C(game, address_of(self->f20)));
     const u32 used = self->f20.f20.fF8.f4 - word(game, self + 0x140u);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A88D0Cu, func_08A88D0C, Word, (Game &game, Ptr<Object_08A88C48> 
 // Calls self's virtual slot 0x120 and 0x08B0C778(self+0x20), then sets field_14 to 2 and clears field_13C and field_140.
 GT_FUNCTION(0x08A88DA4u, func_08A88DA4, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     call_slot_120_817(game.rt, game.ctx, self);
     result = func_08B0C778(game, address_of(self->f20));
     self->f14 = 2u;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A88E40u, func_08A88E40, Word, (Game &game)) {
 // Destructor of self: stops it (0x08A88DA4), frees the object at +0x138 when the byte at +0x144 says so, destroys the
 // member at +0x20, releases the reference-counted block behind +0x1C and ends with 0x08A72308.
 GT_FUNCTION(0x08A893A8u, func_08A893A8, Word, (Game &game, Ptr<Object_08A88C48> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CCF110u;
     func_08A88DA4(game, self);
     if (u8_at(game, self + 0x144u) != 0u) {

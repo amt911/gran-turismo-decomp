@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A8FA4C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/shared.hpp"
@@ -42,49 +43,49 @@ using namespace st_08A8FA4C;
 // out = a0 (holder), arg = a1: builds a filter object from arg, and when 0x08A69530 accepts the frame's string and the
 // object matches class 0x08A98330, resets `out` to a copy and returns 1; otherwise 0.
 GT_FUNCTION(0x08A9FE54u, func_08A9FE54, Word, (Game &game, u32 out, u32 arg)) {
-    Frame frame(game, 0x40u);
-    const u32 result_holder = frame.at(0xCu);
-    func_08B85EB8(game, result_holder, arg, frame.at(1u));
-    const u32 accepted = func_08A69530(game, result_holder);
-    release_string_r128(game.rt, game.ctx, word(game, result_holder), frame.at(0u));
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, result_holder, 0xCu);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&result_holder), arg, frame.at(1u));
+    const u32 accepted = func_08A69530(game, &result_holder);
+    release_string_r128(game.rt, game.ctx, result_holder, frame.at(0u));
     if (accepted == 0u) {
         return 0u;
     }
-    const u32 filter = frame.at(0x10u);
-    const u32 match = frame.at(0x14u);
-    func_08A9DD14(game, filter);
-    func_08A76AA0(game, match);
-    const u32 object = word(game, filter);
+    GT_LOCAL(u32, filter, 0x10u);
+    GT_LOCAL(Object_0881E0AC_3, match, 0x14u);
+    func_08A9DD14(game, address_of(filter));
+    func_08A76AA0(game, address_of(match));
+    const u32 object = filter;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A9FE54_entry> entry = func_08A9BD30(game, object);
     const u32 item = entry->f0;
     if (item == 0u) gt_core_null_object_check(game);
-    const u32 temporary = frame.at(8u);
-    func_08A69B3C(game, temporary, arg);
-    func_08A7BFD0(game, item, match, temporary);
-    func_08A69D68(game, temporary);
-    const u32 matched = word(game, match);
+    GT_LOCAL(Object_08A69B3C, temporary, 8u);
+    func_08A69B3C(game, &temporary, arg);
+    func_08A7BFD0(game, item, address_of(match), address_of(temporary));
+    func_08A69D68(game, &temporary.f0);
+    const u32 matched = match.f0;
     u32 result = 0u;
     if (matched != 0u) {
         const u32 type = func_08A98330(game);
         if (gt_game_isInstanceOf(game, matched, type) != 0u) {
-            const u32 copy = frame.at(4u);
-            func_08A98674(game, copy, match);
-            const u32 value = word(game, copy);
-            if (out != copy) gt_core_holder_reset(game, out, value);
-            gt_core_holder_destroy(game, copy);
+            GT_LOCAL(u32, copy, 4u);
+            func_08A98674(game, &copy, &match);
+            const u32 value = copy;
+            if (out != address_of(copy)) gt_core_holder_reset(game, out, value);
+            gt_core_holder_destroy(game, &copy);
             result = 1u;
         }
     }
-    gt_core_holder_destroy(game, match);
-    gt_core_holder_destroy(game, filter);
+    gt_core_holder_destroy(game, &match.f0);
+    gt_core_holder_destroy(game, &filter);
     return result;
 }
 
 // self = a0, out = a1: below version 0xE forwards to 0x08C313B4(self->+4, out); from 0xE on builds a string of
 // 0x08A71C1C(self->+4) bytes with 0x08AA95E8, passes it to 0x08B855E0(out, &string) and releases it.
-GT_FUNCTION(0x08AA99DCu, func_08AA99DC, Void, (Game &game, Ptr<Object_08AA95E8_1> self, Ptr<Object_08808608> out)) {
-    Frame frame(game, 0x30u);
+GT_FUNCTION(0x08AA99DCu, func_08AA99DC, Void, (Game &game, Ptr<Object_08AA95E8_1> self, Ptr<u32> out)) {
+    GT_FRAME(0x30u);
     const u32 version = self->f44;
     const Ptr<Object_08A71B00> object = self->f4;
     if (version < 0xEu) {
@@ -94,10 +95,10 @@ GT_FUNCTION(0x08AA99DCu, func_08AA99DC, Void, (Game &game, Ptr<Object_08AA95E8_1
     }
     if (object == 0u) gt_core_null_object_check(game);
     const u32 length = func_08A71C1C(game, object);
-    const u32 string = frame.at(4u);
-    func_08AA95E8(game, string, self, length);
-    func_08B855E0(game, out, string);
-    const u32 data = word(game, string);
+    GT_LOCAL(u32, string, 4u);
+    func_08AA95E8(game, address_of(string), self, length);
+    func_08B855E0(game, out, &string);
+    const u32 data = string;
     release_string_r128(game.rt, game.ctx, data, frame.at(0u));
 }
 

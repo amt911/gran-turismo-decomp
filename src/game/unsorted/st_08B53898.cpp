@@ -48,7 +48,7 @@ using namespace st_08B53898;
 // count of the last bits (32 after the last bit); nothing to clear leaves v0 untouched.
 GT_FUNCTION(0x08B59118u, func_08B59118, Void, (Game &game, Ptr<Object_08B552EC> object, u32 mask)) {
     const auto clz = [](u32 x) { return x == 0u ? 32u : static_cast<u32>(__builtin_clz(x)); };
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 flags = object->f6C;
     u32 bits = flags & mask;
     if (bits == 0u) return;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B59118u, func_08B59118, Void, (Game &game, Ptr<Object_08B552EC> 
 // Calls 0x08B62884(self, first, second, third); when it answers zero the object at *(self + 8) runs its slot 0x18 with
 // the same arguments. Returns 1 or that slot's answer (both in v0 and v1).
 GT_FUNCTION(0x08B628BCu, func_08B628BC, Word, (Game &game, Ptr<Object_08B626D0> self, u32 first, u32 second, Ptr<Object_08B62884_3> third)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 handled = func_08B62884(game, pointer_cast<Object_08B6259C>(self), first, second, third);
     if (handled == 0u) {
         const Ptr<Object_08B62804_inner> object = self->f8;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B628BCu, func_08B628BC, Word, (Game &game, Ptr<Object_08B626D0> 
 // a0[4], records a2 in t3[8]; else calls the virtual +0x1C of the object in a0[8]. Answers 0 or that call's result.
 GT_FUNCTION(0x08B62934u, func_08B62934, Word,
             (Game &game, Ptr<Object_08B626D0> self, u32 first, u32 second, Ptr<Object_08B62934_3> third, u32 fourth, Ptr<Object_08B62934_5> fifth, u32 sixth, Ptr<Object_08B62934_7> record)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (self->f4 == third->f4) {
         const u32 category = sixth == fourth + first ? 6u : 1u;
         record->f4 = second;

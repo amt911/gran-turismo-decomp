@@ -72,7 +72,7 @@ void destroy_container(Game &game, u32 container) {
 } // namespace
 
 GT_FUNCTION(0x08ACFCF8u, func_08ACFCF8, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
-    const Frame original_frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CD6B38u;
     func_08B1BFAC(game, self + 0x5F8u);
     func_08B1BFAC(game, self + 0x528u);

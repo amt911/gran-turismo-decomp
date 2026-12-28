@@ -36,7 +36,7 @@ using namespace st_08946130_r487;
 // Per-frame motion update of a car (argument 0): planar velocity, speed and heading in the state block, each wheel's velocity
 // and cross product, and the two per-axle values at state+0x5FC.
 GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<CarState> state = car->state;
     float x = 0.0f;
     float y = 0.0f;
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
 // the soft constants, zero the stiff ones. The time step comes from 0x0895549C.
 GT_FUNCTION(0x08949DE0u, func_08949DE0, Void, (Game &game, Ptr<Car> object, u32 a1)) {
     const u32 soft = a1 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<CarState> car = object->state;
     const float target = static_cast<float>(car->f58E);
     const Ptr<float> position = address_of(car->f594);
@@ -199,7 +199,7 @@ GT_FUNCTION(0x0895EEF8u, func_0895EEF8, Word, (Game &game, Ptr<Object_0895EEF8> 
     const float divisor = as_float(arg3);
     const float inverse = 1.0f / divisor;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         object->f4 = psp_mul(psp_mul(as_float(record->f1), float_of(0x3C23D70Au)), degrees);
         object->f8 = psp_mul(as_float(record->f2), hundred);
         object->fC = as_float(record->f3);

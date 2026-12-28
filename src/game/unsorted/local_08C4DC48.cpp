@@ -29,7 +29,7 @@ float unsigned_to_float(u32 value) {
 
 // Writes the tagged value of `object` (type tag at +0, data pointer at +4) as a float to `out`; 1 if converted, 0 otherwise.
 GT_FUNCTION(0x08C4DC48u, func_08C4DC48, Word, (Game &game, Ptr<Object_08B19EA0> object, Ptr<float> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 tag = object->f0;
     if (tag == static_cast<u32>(func_08B9DDB0(game))) {
         const Ptr<Object_08C4DC48_value> value = object->f4;

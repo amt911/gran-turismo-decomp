@@ -29,7 +29,7 @@ void copy_block(Runtime &rt, u32 &source, u32 &destination) {
 // record+8 = a3 and record+4 = a2. If the word at a2 is 0x42445447, 0x08938AA4(record, a2) and 0x0893A31C(record+0x28, word of
 // word(record+4)+0xC, 3) run and the result is record+8's word; otherwise the result is a3 (-1).
 GT_FUNCTION(0x08938B0Cu, func_08938B0C, Word, (Game &game, Ptr<Object_089382B0> record, u32 second, Ptr<Object_08938AA4_1> pointer, Ptr<Object_08938B0C_3> value)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     func_08B10170(game, frame.at(0x40u), second, pointer, value, 1u);
     u32 source = frame.at(0x40u);
     u32 copy = frame.at(0u);

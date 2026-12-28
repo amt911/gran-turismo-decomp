@@ -105,7 +105,7 @@ GT_FUNCTION(0x08B53838u, func_08B53838, Word, (Game &game)) {
 // Resets the object in a0 with `count` (a1) records of 0x1C bytes, takes a node from 0x08B54810 and links it at +0x14 with
 // the object's words at +0 and +4.
 GT_FUNCTION(0x08B54E98u, func_08B54E98, Word, (Game &game, Ptr<Object_08B54810> object, s32 count)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (count > 0) {
         u32 record = object + 0x10u;
         for (s32 i = 0; i < count; ++i) {

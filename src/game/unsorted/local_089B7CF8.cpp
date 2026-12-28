@@ -13,7 +13,7 @@ namespace {
 
 bool walk_flagged_nodes(Game &game, u32 object, u32 argument_value, u32 bytes, s32 limit, u32 &tail_object, u32 &tail_argument) {
     u32 answer = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     answer = word(game, object + 0x124u);
     if (answer == 0u) return false;
     const u32 list = object + 0x138u;

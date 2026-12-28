@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A45324u, func_08A45324, Word, (Game &game)) {
 // with the empty text (0x08A76AA0); the holder replaces the owner's text when it is not the owner's own slot, is
 // destroyed, and both texts are released.
 GT_FUNCTION(0x08A46F64u, adhoc_init_242DCC_GetParameter, Void, (Game &game, u32 owner, s32 count, Ptr<Object_08A46F64_2> record_slot)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}, {31u, 0x2Cu}});
     if (count <= 0) return;
     const u32 record = record_slot->f0;
@@ -59,20 +59,20 @@ GT_FUNCTION(0x08A46F64u, adhoc_init_242DCC_GetParameter, Void, (Game &game, u32 
     call_virtual(game, record, 0xCu, {frame.at(0x10u), record});
     const u32 result = func_08B1E528(game, word(game, frame.at(0x10u)));
     if (result != 0u) {
-        const u32 dest = frame.at(0x8u);
-        const u32 target = frame.at(0xCu);
-        func_08B85EB8(game, dest, result, frame.at(0x2u));
-        func_08A6D2D4(game, target, dest);
-        const u32 value = word(game, target);
-        if (owner != target) gt_core_holder_reset(game, owner, value);
-        gt_core_holder_destroy(game, target);
-        release_text_803(game.rt, game.ctx, word(game, dest), frame.at(0x1u));
+        GT_LOCAL(u32, dest, 8u);
+        GT_LOCAL(u32, target, 0xCu);
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&dest), result, frame.at(0x2u));
+        func_08A6D2D4(game, &target, &dest);
+        const u32 value = target;
+        if (owner != address_of(target)) gt_core_holder_reset(game, owner, value);
+        gt_core_holder_destroy(game, &target);
+        release_text_803(game.rt, game.ctx, dest, frame.at(0x1u));
     } else {
-        const u32 target = frame.at(0x4u);
-        func_08A76AA0(game, target);
-        const u32 value = word(game, target);
-        if (owner != target) gt_core_holder_reset(game, owner, value);
-        gt_core_holder_destroy(game, target);
+        GT_LOCAL(u32, target, 4u);
+        func_08A76AA0(game, address_of(target));
+        const u32 value = target;
+        if (owner != address_of(target)) gt_core_holder_reset(game, owner, value);
+        gt_core_holder_destroy(game, &target);
     }
     release_text_803(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(0x0u));
 }
@@ -81,25 +81,28 @@ GT_FUNCTION(0x08A46F64u, adhoc_init_242DCC_GetParameter, Void, (Game &game, u32 
 // pair+4 for texts (virtual +0xC into frame+8 and frame+0xC), combines them (0x08B0EFAC), builds an integer object in
 // frame+4 (0x08A85B1C), stores it in `self` when it is not the frame slot, destroys the holder and releases both texts.
 GT_FUNCTION(0x08A4B700u, pdistd_RenameFile, Void, (Game &game, u32 self, s32 count, Ptr<Object_08A4B700_2> pair)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}});
     if (count < 2) return;
 
     const u32 first = pair->f0;
     if (first == 0u) gt_core_null_object_check(game);
-    call_virtual(game, first, 0xCu, {frame.at(8u), first});
+    call_virtual(game, first, 0xCu, {address_of(local_8), first});
 
     const u32 second = pair->f4;
     if (second == 0u) gt_core_null_object_check(game);
-    call_virtual(game, second, 0xCu, {frame.at(0xCu), second});
+    call_virtual(game, second, 0xCu, {address_of(local_C), second});
 
-    const u32 combined = func_08B0EFAC(game, word(game, frame.at(8u)), word(game, frame.at(0xCu)));
-    adhoc_new_integer_object(game, frame.at(4u), combined);
-    if (self != frame.at(4u)) gt_core_holder_reset(game, self, word(game, frame.at(4u)));
-    gt_core_holder_destroy(game, frame.at(4u));
+    const u32 combined = func_08B0EFAC(game, local_8, local_C);
+    adhoc_new_integer_object(game, address_of(local_4), combined);
+    if (self != address_of(local_4)) gt_core_holder_reset(game, self, local_4);
+    gt_core_holder_destroy(game, &local_4);
 
-    release_text_803(game.rt, game.ctx, word(game, frame.at(0xCu)), frame.at(1u));
-    release_text_803(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(0u));
+    release_text_803(game.rt, game.ctx, local_C, frame.at(1u));
+    release_text_803(game.rt, game.ctx, local_8, frame.at(0u));
 }
 
 // Parses the run of ASCII digits at `text` into *out, returning the first non-digit; *out is cleared and the run read

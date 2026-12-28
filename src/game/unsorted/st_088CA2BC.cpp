@@ -75,7 +75,7 @@ GT_FUNCTION(0x088CF2E0u, func_088CF2E0, Void, (Game &game, Ptr<Object_088CEA34> 
 // (self, destination): size = 0x088D4800(self); when size > 0x82 memset(destination, 0, size); copies 0x60 bytes, then
 // (after re-reading *(self)) 0x20 bytes and two bytes from *(self) to destination; v0 = destination + size.
 GT_FUNCTION(0x088D53FCu, func_088D53FC, Word, (Game &game, Ptr<Object_088D53FC> self, Ptr<Object_088D53FC_1> destination)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 size = func_088D4800(game);
     if (signed_of(size - 0x82u) > 0) gt_libc_memset(game, address_of(destination->f0), 0u, size);
     Ptr<Object_088D53FC_source> source = self->f0;

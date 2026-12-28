@@ -22,14 +22,15 @@ namespace {
 template <typename Apply>
 void with_call_target(Game &game, u32 source, s32 count, u32 holder, Apply apply) {
     if (count <= 0) return;
-    Frame frame(game, 0x20u);
-    func_08A3A9D0(game, frame.at(0u), source);
-    const u32 target = word(game, frame.at(0u));
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    func_08A3A9D0(game, &local_0, source);
+    const u32 target = local_0;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     apply(target, object);
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace
@@ -37,7 +38,7 @@ void with_call_target(Game &game, u32 source, s32 count, u32 holder, Apply apply
 // Gives `value` to the record of entry `index` (unless the entry's byte +0x18 is set). When the record's word +0x28 changes,
 // rebuilds the entry's outputs in a local workspace and tells the owner the new value.
 GT_FUNCTION(0x08860740u, func_08860740, Void, (Game &game, Ptr<Object_0885DD70> self, u32 index, u32 value)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     const Ptr<Object_08860740_entry> entry = address_of(self->f4120[index]);
     if (entry->f18 != 0u) return;
     const Ptr<Object_0885D478> record = self->f3F50->f0 + static_cast<u32>(entry->f1E) * 0x188u;
@@ -45,25 +46,25 @@ GT_FUNCTION(0x08860740u, func_08860740, Void, (Game &game, Ptr<Object_0885DD70> 
     func_0885D478(game, record, value);
     const u32 after = record->f28;
     if (before == after) return;
-    const u32 workspace = frame.at(0x0u);
+    GT_LOCAL(Object_0881AFA0_1, workspace, 0u);
     const u32 outcome = frame.at(0x8u);
     const u32 first = frame.at(0x40u);
     const u32 end = frame.at(0xA0u);
-    func_088A79AC(game, workspace, 0u);
+    func_088A79AC(game, &workspace, 0u);
     for (Ptr<Object_08866510_4> part = first; part != end; ++part) func_08897B8C(game, part);
-    func_08866510(game, entry->f44, entry->f48, outcome, workspace, first);
+    func_08866510(game, entry->f44, entry->f48, outcome, pointer_cast<Object_08866510_3>(&workspace), first);
     const u32 size = entry->f48;
     const s32 count = s8_at(game, frame.at(0x12u));
     const Ptr<Object_08866510> out = entry->f44;
     put8(game, frame.at(0x13u), after);
-    func_088661B8(game, address_of(out->f0), size, outcome, workspace, count, first);
+    func_088661B8(game, address_of(out->f0), size, outcome, pointer_cast<Object_088661B8_3>(&workspace), count, first);
     func_08860664(game, self, index, after);
     func_0885DFE4(game, self, index);
     for (Ptr<Object_08866510_4> part = end - 0x30u;; --part) {
         func_088978B4(game, part);
         if (part == first) break;
     }
-    func_088A7548(game, workspace);
+    func_088A7548(game, &workspace);
 }
 
 // For count > 0: func_08A3A330(target, the float of the held object (virtual +0x54)).

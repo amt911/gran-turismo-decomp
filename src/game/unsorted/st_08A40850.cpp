@@ -63,27 +63,27 @@ GT_FUNCTION(0x08A42364u, func_08A42364, Word, (Game &game)) {
 // For a positive count (argument 2): builds a text from the object in *object_slot (argument 3) through its virtual +0xC,
 // and stores the holder that 0x08A6D2D4 makes from it in the owner (argument 0). The temporaries are released.
 GT_FUNCTION(0x08A424A0u, func_08A424A0, Void, (Game &game, u32 owner, u32 a1, s32 count, Ptr<Object_08A424A0_3> object_slot)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count <= 0) return;
-    const u32 holder = frame.at(0x8u);
-    func_08A40CF8(game, holder, a1);
-    const Ptr<Object_08A40BF8> entry = word(game, holder);
+    GT_LOCAL(u32, holder, 8u);
+    func_08A40CF8(game, &holder, a1);
+    const Ptr<Object_08A40BF8> entry = holder;
     if (entry == 0u) gt_core_null_object_check(game);
     const u32 object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 text = frame.at(0x4u);
-    call_virtual(game, object, 0xCu, {text, object});
-    const u32 built = frame.at(0xCu);
-    func_08A42370(game, built, entry, text, 0u);
-    const u32 target = frame.at(0x10u);
-    func_08A6D2D4(game, target, built);
-    const u32 value = word(game, target);
-    if (owner != target) gt_core_holder_reset(game, owner, value);
-    gt_core_holder_destroy(game, target);
+    GT_LOCAL(u32, text, 4u);
+    call_virtual(game, object, 0xCu, {address_of(text), object});
+    GT_LOCAL(Object_08A42370, built, 0xCu);
+    func_08A42370(game, &built, entry, &text, 0u);
+    GT_LOCAL(u32, target, 0x10u);
+    func_08A6D2D4(game, &target, &built.f0);
+    const u32 value = target;
+    if (owner != address_of(target)) gt_core_holder_reset(game, owner, value);
+    gt_core_holder_destroy(game, &target);
       // the upper half of the empty string's address
-    release_string_802(game.rt, game.ctx, word(game, built), frame.at(0x1u));
-    release_string_802(game.rt, game.ctx, word(game, text), frame.at(0x0u));
-    gt_core_holder_destroy(game, holder);
+    release_string_802(game.rt, game.ctx, built.f0, frame.at(0x1u));
+    release_string_802(game.rt, game.ctx, text, frame.at(0x0u));
+    gt_core_holder_destroy(game, &holder);
 }
 
 // Calls 0x08A43D34 with the fixed arguments (1, 0xFFFF).
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A443D4u, func_08A443D4, Word, (Game &game)) {
 // fit, a block of the needed size takes the old bytes and 0x08A44598 adopts it.
 GT_FUNCTION(0x08A44614u, func_08A44614, Word, (Game &game, Ptr<Object_08A44424> buffer, u32 offset, Ptr<u8> source, u32 length)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 needed = offset + length;
         const bool grow = buffer->f18 < needed;
         if (grow) {

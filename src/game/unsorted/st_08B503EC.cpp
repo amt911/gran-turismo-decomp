@@ -25,7 +25,7 @@ GT_FUNCTION(0x08B503ECu, func_08B503EC, Float, (Game &game, Ptr<float> a0, u32 i
     if (((index_a + index_b) & 1u) == 0u) {
         return func_08B503AC(game, a0, index_a, index_b);
     }
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const float result = func_08B503AC(game, a0, index_a, index_b);
     return -result;
 }
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B51508u, func_08B51508, Word, (Game &game, Ptr<Object_08B51508>,
 
 // Calls 0x08B52148 with the word at object+0xC20 and 0x3E; returns its result.
 GT_FUNCTION(0x08B51754u, func_08B51754, Word, (Game &game, Ptr<Object_08B51508> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08B52148(game, object->fC20, 0x3Eu);
 }
 
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B518E8u, func_08B518E8, Word, (Game &game)) {
 // state[0xC], dispatches '!' to 0x08B51774, '?' to 0x08B51754 and other tokens to 0x08B51BF8 (depth +-1, 0 -> 5) plus
 // 0x08B518F4; codes 0 (no token), 2 (no token after '<'), 3, 4, 5 as noted.
 GT_FUNCTION(0x08B51D60u, func_08B51D60, Word, (Game &game, Ptr<Object_08B51508> state)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (state->f14 != 1u) {
         return 1u;
     }

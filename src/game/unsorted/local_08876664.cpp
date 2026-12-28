@@ -33,7 +33,8 @@ void release_shared(Game &game, u32 object) {
 // control block (vtable 0x08CBFD78, counts 1 / 1) pointing back at it; func_08B8E380 links the pair, the previous
 // pair is released. v0 = 5.
 GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     constexpr u32 kEmptyData = 0x08D75298u + 0xCu;
 
     self->f0 = 0u;
@@ -59,7 +60,7 @@ GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> 
         object->f24 = flags & ~0x00010000u;  // ins v0, zero, 16, 1
         object->f30 = kEmptyData;
 
-        put(game, frame.at(0u), object);
+        local_0 = object;
         const Ptr<Object_08B995F4> control = static_cast<u32>(func_08B62344(game, 0x10u));
         control->f0 = 0x08CBFD78u;
         control->f4 = 1u;
@@ -70,10 +71,10 @@ GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> 
 
         // Both new words are read back from the frame: func_08B8E380 gets its address and can change them.
         const u32 old_control = pair_value->f4;
-        const u32 new_object = word(game, frame.at(0u));
+        const u32 new_object = local_0;
         const u32 old_object = pair_value->f0;
         const u32 new_control = word(game, frame.at(4u));
-        put(game, frame.at(0u), old_object);
+        local_0 = old_object;
         pair_value->f0 = new_object;
         pair_value->f4 = new_control;
         put(game, frame.at(4u), old_control);
@@ -91,7 +92,7 @@ GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> 
 // frame) runs first, func_08B35254 frees the +0x20 object, then the four owned controls at +0x1C / +0x14 / +0xC / +4
 // are released in that order. Return value left as the original leaves it.
 GT_FUNCTION(0x08B905CCu, func_08B905CC, Void, (Game &game, Ptr<Object_08B905CC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
 
     func_08B8FE44(game, self->f20, self->f24, sp);

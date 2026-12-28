@@ -14,9 +14,10 @@
 // typed and untyped code live together; to see an object as another struct write `pointer_cast<Other>(p)`.
 //
 // The declaration has two forms. Checked (the default): each access goes through GuestMemory, like `word(game, address)`; the gate and the
-// comparisons use it. Plain (GT_PLAIN_MEMORY): a C++ struct laid over the memory, with one check for each pointer followed. It needs
-// -fno-strict-aliasing (untyped code reads the same bytes), and stores do not reach the write watch of the comparisons. A pointer to no
-// memory stops the program when it is read or written, not before, as in the checked form.
+// comparisons use it. Plain (GT_PLAIN_MEMORY): a C++ struct at its address, which is an address of this program too (gt/game_memory.hpp). It needs
+// -fno-strict-aliasing (untyped code reads the same bytes) and -fno-delete-null-pointer-checks (the game works out the address of a field of a
+// null pointer), and stores do not reach the write watch of the comparisons. A pointer to no memory stops the program when it is read or
+// written, not before, as in the checked form.
 //
 // In the checked form a field is a reference to memory, not its value: `auto x = p->load;` does not compile, write the type.
 #pragma once
@@ -28,6 +29,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
@@ -50,6 +52,23 @@ template <typename V>
 constexpr V other_endian(V value) {
     return static_cast<V>(sizeof(V) == 2u ? __builtin_bswap16(static_cast<u16>(value)) : __builtin_bswap32(value));
 }
+
+// A word and a float: C++ converts the number, and what the game's code means is the same bits (`bits(p->speed) = 0x3F000000u;`). The compiler has
+// warnings for it, but none for a constant, nor for a comparison with 0u, which -0.0 passes. A field says in `gt_number` which kind it is.
+template <typename V, typename Of>
+concept OtherKind = std::is_arithmetic_v<V> && std::floating_point<V> != std::floating_point<Of>;
+template <typename V, typename F>
+concept OtherKindFor = std::is_arithmetic_v<V> && requires { typename F::gt_number; } && OtherKind<V, typename F::gt_number>;
+template <typename F, OtherKindFor<F> V> bool operator==(const F &, V) = delete;
+template <typename F, OtherKindFor<F> V> auto operator<=>(const F &, V) = delete;
+template <typename F, OtherKindFor<F> V> float operator+(const F &, V) = delete;
+template <typename F, OtherKindFor<F> V> float operator+(V, const F &) = delete;
+template <typename F, OtherKindFor<F> V> float operator-(const F &, V) = delete;
+template <typename F, OtherKindFor<F> V> float operator-(V, const F &) = delete;
+template <typename F, OtherKindFor<F> V> float operator*(const F &, V) = delete;
+template <typename F, OtherKindFor<F> V> float operator*(V, const F &) = delete;
+template <typename F, OtherKindFor<F> V> float operator/(const F &, V) = delete;
+template <typename F, OtherKindFor<F> V> float operator/(V, const F &) = delete;
 
 // A number the game stores big-endian. In the plain form it is the field itself.
 template <typename V>
@@ -124,9 +143,11 @@ void store(u32 address, T value) {
     else memory->store32(address, static_cast<u32>(value));
 }
 
+
 // What reads and writes have in common: Self says load() and store().
 template <typename Self, typename V>
 struct Access {
+    using gt_number = V;
     operator V() const { return self().get(); }
     const Self &operator+=(V value) const { return self().set(static_cast<V>(self().get() + value)); }
     const Self &operator-=(V value) const { return self().set(static_cast<V>(self().get() - value)); }
@@ -150,6 +171,8 @@ struct Field<T, Offset> : Access<Field<T, Offset>, T> {
         return *this;
     }
     const Field &operator=(T value) const { return set(value); }
+    template <OtherKind<T> N> const Field &operator=(N) const = delete;
+    Ptr<T> operator&() const { return object + Offset; }
     const Field &operator=(const Field &other) const { return set(other.get()); }
 };
 
@@ -164,6 +187,7 @@ struct Field<BigEndian<V>, Offset> : Access<Field<BigEndian<V>, Offset>, V> {
         return *this;
     }
     const Field &operator=(V value) const { return set(value); }
+    Ptr<BigEndian<V>> operator&() const { return object + Offset; }
     const Field &operator=(const Field &other) const { return set(other.get()); }
 };
 
@@ -178,6 +202,7 @@ struct Field<Ptr<T>, Offset> {
     auto operator->() const { return get().operator->(); }
     decltype(auto) operator*() const { return *get(); }
     decltype(auto) operator[](u32 index) const { return get()[index]; }
+    Ptr<Ptr<T>> operator&() const { return object + Offset; }
     const Field &operator=(Ptr<T> value) const {
         store<u32>(object + Offset, value.address);
         return *this;
@@ -219,7 +244,7 @@ struct Ptr {
     auto operator->() const {
         struct Arrow {
             typename detail::Member<T, 0u>::type object;
-            const auto *operator->() const { return &object; }
+            const auto *operator->() const { return std::addressof(object); }
         };
         return Arrow{typename detail::Member<T, 0u>::type{address}};
     }
@@ -277,7 +302,8 @@ detail::Field<u32, Offset> bits(const detail::Field<float, Offset> &field) {
 #define GT_STRUCT_BEGIN(Name, bytes)                                         \
     ::gt::u32 gt_object;                                                     \
     using gt_type = Name;                                                    \
-    static constexpr ::gt::u32 gt_bytes = bytes, gt_offset = GtOffset;
+    static constexpr ::gt::u32 gt_bytes = bytes, gt_offset = GtOffset;        \
+    ::gt::Ptr<Name> operator&() const { return gt_object + GtOffset; }
 #define GT_MEMBER(T, name, offset)     \
     GT_MEMBER_CHECK(T, name, offset);  \
     typename ::gt::detail::Member<T, GtOffset + (offset)>::type name
@@ -289,34 +315,10 @@ static_assert(std::endian::native == std::endian::little, "the plain form reads 
 
 namespace detail {
 
-inline constexpr u32 kRamAt = 0x08000000u;
-inline u8 *ram = nullptr;
-inline u32 ram_bytes = 0u;
-
-// Where an address without memory lands: `nowhere + address`, in a space of 4 GB that is reserved and has no memory. The game works out
-// such addresses (`address_of(list->first)` of an empty list is 0) without reading them; a read or a write there stops the program.
-inline constexpr std::uint64_t kNowhereBytes = 0x100000000u + 0x1000000u;  // every address, and a field after the last one
-inline u8 *nowhere = nullptr;
-u8 *reserve_nowhere();  // host/typed_memory.cpp
-
-// The host address of an object of `bytes` bytes. Everything outside the main memory is rare: video memory, or no memory at all.
-[[gnu::noinline, gnu::cold]] inline u8 *host_elsewhere(u32 address, u32 bytes) {
-    if (u8 *found = memory->raw_pointer(address, bytes)) return found;
-    if (u8 *found = memory->raw_pointer(address, 1u)) return found;  // near the end of the memory, and smaller than its struct
-    return nowhere + address;
-}
-[[gnu::noinline, gnu::cold]] inline u32 address_elsewhere(const u8 *at) {
-    if (at >= nowhere && at < nowhere + kNowhereBytes) return static_cast<u32>(at - nowhere);
-    const auto &video = memory->vram_bytes();
-    if (at >= video.data() && at < video.data() + video.size()) return 0x04000000u + static_cast<u32>(at - video.data());
-    return kRamAt + static_cast<u32>(at - ram);  // after the end of the memory
-}
 template <typename T>
 T *host(u32 address) {
     static_assert(sizeof(T) == bytes_of<T>, "a struct whose fields do not add up to its size");
-    const u32 offset = (address & 0x1FFFFFFFu) - kRamAt;
-    if (offset <= ram_bytes - bytes_of<T>) [[likely]] return reinterpret_cast<T *>(ram + offset);
-    return reinterpret_cast<T *>(host_elsewhere(address, bytes_of<T>));
+    return reinterpret_cast<T *>(place(address));
 }
 
 // What is before a field. Of no bytes it is empty, and two empty objects of one type may not share an address: each struct has its own type.
@@ -326,6 +328,9 @@ struct Gap {
 };
 template <typename Of>
 struct Gap<0u, Of> {};
+
+template <typename T>
+struct Stored;  // how a field of type T is kept
 
 // The word that holds a float.
 struct Bits {
@@ -343,10 +348,19 @@ struct Bits {
 }  // namespace detail
 
 inline void use_memory(psprecomp::GuestMemory &memory) {
+    constexpr u32 kRam = 0x08000000u, kVideo = 0x04000000u;
+    const auto ram = reinterpret_cast<std::uintptr_t>(memory.raw_pointer(kRam, 1u)), video = reinterpret_cast<std::uintptr_t>(memory.raw_pointer(kVideo, 1u));
+#ifdef GT_POINTER_BASE
+    const std::uintptr_t window = ram - kRam;
+#else
+    constexpr std::uintptr_t window = 0u;
+#endif
+    if (ram != window + kRam || video != window + kVideo)
+        throw std::runtime_error("the game's memory is not at its addresses: the runtime needs the memory of a gt::GameWindow");
     detail::memory = &memory;
-    detail::ram_bytes = static_cast<u32>(memory.bytes().size());
-    detail::ram = memory.raw_pointer(detail::kRamAt, 1u);
-    if (detail::nowhere == nullptr) detail::nowhere = detail::reserve_nowhere();
+#ifdef GT_POINTER_BASE
+    detail::window = window;
+#endif
 }
 
 template <typename T>
@@ -358,6 +372,9 @@ struct Ptr {
     constexpr Ptr(V at) : address(static_cast<u32>(at)) {}
     constexpr Ptr(std::nullptr_t) : address(0u) {}
     Ptr(const detail::Bits &at) : address(at) {}
+    template <typename Object>
+        requires std::same_as<Object, typename detail::Stored<T>::type>
+    Ptr(const Object *object) : address(static_cast<u32>(reinterpret_cast<std::uintptr_t>(object) - detail::window)) {}
     constexpr operator u32() const { return address; }
 
     T *operator->() const { return detail::host<T>(address); }
@@ -388,9 +405,7 @@ struct Ptr {
 
 template <typename T>
 Ptr<T> address_of(const T &object) {
-    const u8 *at = reinterpret_cast<const u8 *>(&object);
-    if (at >= detail::ram && at < detail::ram + detail::ram_bytes) [[likely]] return detail::kRamAt + static_cast<u32>(at - detail::ram);
-    return detail::address_elsewhere(at);
+    return static_cast<u32>(reinterpret_cast<std::uintptr_t>(&object) - detail::window);
 }
 
 inline detail::Bits bits(float &field) { return detail::Bits{&field}; }
@@ -461,5 +476,11 @@ template <typename To, typename From>
 Ptr<To> pointer_cast(const From &pointer) {
     return static_cast<u32>(pointer);
 }
+#ifdef GT_PLAIN_MEMORY
+template <typename To, typename From>
+Ptr<To> pointer_cast(From *object) {  // the address of a local variable (gt/locals.hpp)
+    return static_cast<u32>(address_of(*object));
+}
+#endif
 
 }  // namespace gt

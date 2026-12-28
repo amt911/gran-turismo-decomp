@@ -16,7 +16,7 @@ using namespace structured;
 // writes 0x08CC6130 to +0x20C and ten spring slots, then tail-calls 0x08925FF8(self) with 0x08CC6130 in v0.
 GT_FUNCTION(0x0891A344u, func_0891A344, Word, (Game &game, Ptr<Object_08918B40> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         self->f0 = 0x08CC5AE8u;
         const Ptr<Object_0891A698> member = self->f204;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x0891C7C4u, func_0891C7C4, Void, (Game &game, Ptr<Object_0891C7C4> 
 // Calls virtual slot 0x44 of `self` (a0) and resets its three float fields at +0x200 / +0x20C / +0x218 to -90, 360
 // and 10 with zero words before each and at +0x1F8 / +0x204 / +0x210 / +0x238 / +0x23C. Leaves self+0x1F8 in v0.
 GT_FUNCTION(0x0891C8A4u, func_0891C8A4, Word, (Game &game, Ptr<Object_0891C578> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     call_virtual(game, self, 0x44u, {self});
     self->f1F8.z = -90.0f;

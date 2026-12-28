@@ -19,7 +19,7 @@ using namespace structured;
 // The destructor shared by 0x08B46984 and 0x08B469E0: sets the table, tears the parts down and hands the object to 0x08B486A8.
 static u32 destroy_object_642(Game &game, u32 self) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self, 0x08CDAAB8u);
         func_08B46880(game, self);
         // The original leaves in v0 the end of its empty wait loop, or self + 0x494C when self + 0x489C is null.
@@ -31,7 +31,8 @@ static u32 destroy_object_642(Game &game, u32 self) {
 // When 0x08B47C50 accepts self, reads 6 bytes into self + 0x70 and passes them to self's virtual +0x38.
 // Returns 1 when that happened (and sets the flag at self + 0x8C), else 0.
 GT_FUNCTION(0x08B4655Cu, func_08B4655C, Word, (Game &game, Ptr<Object_08B46270> self, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (func_08B47C50(game, pointer_cast<Object_08B47C50>(self), a1) != 0u) {
         const Ptr<Object_08838DA8_1> buffer = self + 0x70u;
         if (func_08B31AB4(game, 0x08D69170u) != 0u) {
@@ -42,11 +43,11 @@ GT_FUNCTION(0x08B4655Cu, func_08B4655C, Word, (Game &game, Ptr<Object_08B46270> 
                 const u32 sixth = buffer->f5;
                 const Ptr<Object_08B400F0_table> table = self->f0;
                 put(game, frame.at(4u), 0u);
-                put(game, frame.at(0u), value);
+                local_0 = value;
                 put8(game, frame.at(4u), fifth);
                 put8(game, frame.at(5u), sixth);
                 const u32 handler = table->f38;
-                call_pointer(game, handler, {self, table, word(game, frame.at(0u)), word(game, frame.at(4u)), 0u, 0u});
+                call_pointer(game, handler, {self, table, local_0, word(game, frame.at(4u)), 0u, 0u});
                 put8(game, self + 0x8Cu, 1u);
                 return 1u;
             }
@@ -58,7 +59,7 @@ GT_FUNCTION(0x08B4655Cu, func_08B4655C, Word, (Game &game, Ptr<Object_08B46270> 
 // Prepares self, then asks 0x08C7AED0 for a handle with 0x08B46868 as its function. A non-negative one goes to self + 0x4898
 // and the answer is 1, else 0.
 GT_FUNCTION(0x08B468BCu, func_08B468BC, Word, (Game &game, Ptr<Object_08B46270> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B46880(game, self);
     const s32 handle = signed_of(call_address(game, 0x08C7AED0u, {0x08B46868u, self}).v0);
     if (handle < 0) {
@@ -74,7 +75,7 @@ GT_FUNCTION(0x08B46904u, func_08B46904, Void, (Game &game, Ptr<Object_08B46270> 
     u32 table;
     u32 finish;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         call_virtual(game, self, 0x14u, {self, value});
         const Ptr<Object_0886B5A4> record = func_08B2CB18(game, self->f28, 0xCu, 0x10u);
         if (record != 0u) func_08C52354(game, record, value);
@@ -112,7 +113,7 @@ GT_FUNCTION(0x08B47E9Cu, func_08B47E9C, Word, (Game &game, Ptr<Object_08B47E9C> 
     u32 item;
     u32 finish;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 index = call_virtual(game, self, 0x84u, {self, 0u, key, 0u}).v0;
         if (signed_of(index) < 0) return index;
         item = (result = call_virtual(game, self, 0x80u, {self, index}).v0);
@@ -130,7 +131,7 @@ GT_FUNCTION(0x08B4845Cu, func_08B4845C, Void, (Game &game, Ptr<Object_08B4845C> 
     Ptr<Object_08B4845C_table> table = 0u;
     u32 handler = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         index = entry->f0;
         if (signed_of(index) >= 0) {
             table = self->f0;
@@ -159,43 +160,45 @@ GT_FUNCTION(0x08B48814u, func_08B48814, Word, (Game &game, Ptr<Object_08B487AC> 
 
 // Linear interpolation of two 2D points: out (a0) = from (a1) * (1 - t) + to (a2) * t, with t in f12.
 GT_FUNCTION(0x08B4AE1Cu, func_08B4AE1C, Void, (Game &game, Ptr<Object_08B4AE1C> out, Ptr<Object_08B4AE1C_1> from, Ptr<Object_08B4AE1C_2> to, float t)) {
-    Frame frame(game, 0x40u);
-    const u32 to_part = frame.at(0u);
-    const u32 from_part = frame.at(8u);
-    const u32 sum = frame.at(0x10u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(float[2], to_part, 0u);
+    GT_LOCAL(float[2], from_part, 8u);
+    GT_LOCAL(float[2], sum, 0x10u);
     const float from_y = from->f4;
     const float from_x = from->f0;
-    put_float(game, from_part + 4u, from_y);
-    put_float(game, from_part, from_x);
-    func_08B4A560(game, from_part, 1.0f - t);
+    from_part[1] = from_y;
+    from_part[0] = from_x;
+    func_08B4A560(game, &from_part[0], 1.0f - t);
     const float to_y = to->f4;
     const float to_x = to->f0;
-    put_float(game, to_part + 4u, to_y);
-    put_float(game, to_part, to_x);
-    func_08B4A560(game, to_part, t);
-    const float x = float_at(game, from_part);
-    const float y = float_at(game, from_part + 4u);
-    put_float(game, sum, x);
-    put_float(game, sum + 4u, y);
-    func_08B4AC0C(game, sum, sum, to_part);
-    const float result_y = float_at(game, sum + 4u);
-    const float result_x = float_at(game, sum);
+    to_part[1] = to_y;
+    to_part[0] = to_x;
+    func_08B4A560(game, &to_part[0], t);
+    const float x = from_part[0];
+    const float y = from_part[1];
+    sum[0] = x;
+    sum[1] = y;
+    func_08B4AC0C(game, &sum[0], &sum[0], &to_part[0]);
+    const float result_y = sum[1];
+    const float result_x = sum[0];
     out->f4 = result_y;
     out->f0 = result_x;
 }
 
 // Builds a temporary with 0x08B4BDB0 and passes it to 0x08B4B6B0 with self as both of the other arguments.
 GT_FUNCTION(0x08B4BE00u, func_08B4BE00, Void, (Game &game, Ptr<Vector4> self, float f0)) {
-    Frame frame(game, 0x20u);
-    func_08B4BDB0(game, frame.at(0u), f0);
-    func_08B4B6B0(game, self, self, frame.at(0u));
+    GT_FRAME(0x20u);
+    GT_LOCAL(Vector4, local_0, 0u);
+    func_08B4BDB0(game, &local_0, f0);
+    func_08B4B6B0(game, self, self, address_of(local_0));
 }
 
 // Builds a temporary with 0x08B4BEC8 and passes it to 0x08B4B6B0 with self as both of the other arguments.
 GT_FUNCTION(0x08B4BF18u, func_08B4BF18, Void, (Game &game, Ptr<Vector4> self, float f0)) {
-    Frame frame(game, 0x20u);
-    func_08B4BEC8(game, frame.at(0u), f0);
-    func_08B4B6B0(game, self, self, frame.at(0u));
+    GT_FRAME(0x20u);
+    GT_LOCAL(Vector4, local_0, 0u);
+    func_08B4BEC8(game, &local_0, f0);
+    func_08B4B6B0(game, self, self, address_of(local_0));
 }
 
 } // namespace gt::game

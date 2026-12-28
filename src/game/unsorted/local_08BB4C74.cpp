@@ -187,7 +187,7 @@ void insert_at(Game &game, u32 self, u32 at, u32 value_at, u32 copy_words, u32 w
     u32 answer = 0u;
     constexpr u32 kMaxItems = 0x3FFFFFFFu;
     constexpr u32 kLengthError = 0x08CA0A48u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 end = word(game, self + 4u);
     const u32 storage_end = word(game, self + 8u);
     if (end != storage_end) {

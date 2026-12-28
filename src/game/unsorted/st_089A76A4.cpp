@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089A76A4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BF.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/08B4.hpp"
@@ -94,7 +95,8 @@ using namespace st_089A76A4;
 // Sets up `object`: runs its virtual +0x108 on a temporary string, stores a new weak handle at +0x38 and registers
 // its handlers and constant pairs.
 GT_FUNCTION(0x089A76A4u, func_089A76A4, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
+    GT_LOCAL(Object_08BF7F14_2, local_8, 8u);
     const u32 string = frame.at(4u);
 
     const u32 method = object->f0->f108;
@@ -144,39 +146,39 @@ GT_FUNCTION(0x089A76A4u, func_089A76A4, Word, (Game &game, Ptr<Object_08808D54> 
 
     const u32 first = word(game, 0x08C8C6E4u);
     const u32 second = word(game, 0x08C8C6E4u + 4u);
-    put(game, frame.at(0x8u), first);
-    put(game, frame.at(0xCu), second);
-    return func_08BF7F14(game, object, 0x08CA5064u, frame.at(0x8u), 0u);
+    local_8.f0 = first;
+    local_8.f4 = second;
+    return func_08BF7F14(game, object, 0x08CA5064u, &local_8, 0u);
 }
 
 // If 0x089A717C(object, value) and 0x089A6EA4(object) accept, notifies the handle from 0x089A6FCC and sends `value`
 // to the member at +0x28, then sets state 0.
 GT_FUNCTION(0x089A7A38u, func_089A7A38, Void, (Game &game, Ptr<Object_089A6C20> object, u32 value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (func_089A717C(game, object) == 0u) return;
     if (func_089A6EA4(game, object) == 0u) return;
-    const u32 holder = frame.at(0x10u);
-    func_089A6FCC(game, holder, object);
-    notify_held_066(game.rt, game.ctx, holder);
+    GT_LOCAL(u32, holder, 0x10u);
+    func_089A6FCC(game, address_of(holder), object);
+    notify_held_066(game.rt, game.ctx, address_of(holder));
     if (object->f28 != 0u) send_event_066(game.rt, game.ctx, frame.at(0u), object, value, 0x28u);
     func_089A6EF0(game, object, 0u);
     func_089A6F84(game, object, 0u);
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
 }
 
 // If 0x089A717C(object, value) accepts and 0x089A6EA4(object) is not 2, notifies the handle from 0x089A7024 and sends
 // `value` to the member at +0x30, then sets state 2.
 GT_FUNCTION(0x089A7F7Cu, func_089A7F7C, Void, (Game &game, Ptr<Object_089A6C20> object, u32 value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (func_089A717C(game, object) == 0u) return;
     if (func_089A6EA4(game, object) == 2u) return;
-    const u32 holder = frame.at(0x10u);
-    func_089A7024(game, holder, object);
-    notify_held_066(game.rt, game.ctx, holder);
+    GT_LOCAL(u32, holder, 0x10u);
+    func_089A7024(game, address_of(holder), object);
+    notify_held_066(game.rt, game.ctx, address_of(holder));
     if (object->f30 != 0u) send_event_066(game.rt, game.ctx, frame.at(0u), object, value, 0x30u);
     func_089A6EF0(game, object, 2u);
     func_089A6F84(game, object, 0u);
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
 }
 
 // Builds `count` temporary 8-byte entries from `source` (with `values`), passes them to the object's virtual +0x10C
@@ -184,7 +186,7 @@ GT_FUNCTION(0x089A7F7Cu, func_089A7F7C, Void, (Game &game, Ptr<Object_089A6C20> 
 GT_FUNCTION(0x089A90B4u, func_089A90B4, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_089A90B4_1> source, u32 count, u32 values)) {
     Ptr<Object_08B4AC54> entries = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         entries = static_cast<u32>(func_08B6461C(game, count * 8u));
         if (signed_of(count) > 0) {
             for (u32 index = 0u; index != count; ++index) {

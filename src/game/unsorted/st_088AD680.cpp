@@ -14,7 +14,8 @@ using namespace structured;
 // Scales the 2D vector `pair` into `out` by a collision-like impulse factor: -(1 + k) * along / (1/m + p*p/i), where m and i
 // are the object's +0x42C / +0x430. Arguments: object, out, vector, pair, other.
 GT_FUNCTION(0x088AD680u, func_088AD680, Void, (Game &game, Ptr<Object_088AB42C> object, Ptr<Object_088AD680_1> out, u32 vector, Ptr<Object_088AB868_2> pair, Ptr<Object_088AB868_2> other)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(float[2], local_0, 0u);
     const float restitution = float_at(game, 0x08CDD108u);
       // the upper half of that constant's address
     const float lever = func_08B4ABEC(game, other, pair);
@@ -31,11 +32,11 @@ GT_FUNCTION(0x088AD680u, func_088AD680, Void, (Game &game, Ptr<Object_088AB42C> 
     }
     const float y = pair->f4;
     const float x = pair->f0;
-    put_float(game, frame.at(4u), y);
-    put_float(game, frame.at(0u), x);
-    func_08B4A560(game, frame.at(0u), factor);
-    const float result_y = float_at(game, frame.at(4u));
-    const float result_x = float_at(game, frame.at(0u));
+    local_0[1] = y;
+    local_0[0] = x;
+    func_08B4A560(game, &local_0[0], factor);
+    const float result_y = local_0[1];
+    const float result_x = local_0[0];
     out->f4 = result_y;
     out->f0 = result_x;
 }

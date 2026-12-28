@@ -49,7 +49,7 @@ using namespace st_08BAB48C;
 // Destructor of the object in a0: releases its three 0x50-byte records (ending at +0x100), then destroys the member at +0xC
 // through its virtual function 0 (with the word at +8) and leaves the base vtable.
 GT_FUNCTION(0x08BAB48Cu, func_08BAB48C, Word, (Game &game, Ptr<Object_088CE240> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CC1A10u;
     if (self + 0x10u != 0u) {
         u32 record = self + 0x100u;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08BABCA0u, func_08BABCA0, Void, (Game &game, Ptr<Object_08894B70> 
 // node. Each string keeps its length 0xC bytes before its characters; node: +8 / +0xC children, +0x10 key.
 GT_FUNCTION(0x08BAED18u, func_08BAED18, Word, (Game &game, Ptr<Object_08BAED18> a0, Ptr<Object_08BAED18_1> key_ref)) {
     const Ptr<Object_08BAED18_result> end = address_of(a0->f4);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08BAED18_result> found = end;
     Ptr<Object_08BAED18_result> node = a0->f4.f4;
     if (node != 0u) {
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08BAED18u, func_08BAED18, Word, (Game &game, Ptr<Object_08BAED18> 
 GT_FUNCTION(0x08BAEEBCu, func_08BAEEBC, Word, (Game &game, Ptr<Object_08BAEEBC> object)) {
     u32 lock;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<Object_08BBD3B4> owner = object->f10;
         const u32 key = object->fC;
         lock = owner + 0x6Cu;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08BAEEBCu, func_08BAEEBC, Word, (Game &game, Ptr<Object_08BAEEBC> 
 // Shared-pointer assignment: a0 = the pointer, a1 = the source. Retains the new block, releases the old one, stores the new
 // one and returns a0.
 GT_FUNCTION(0x08BAEF98u, func_08BAEF98, Void, (Game &game, Ptr<Object_08BAEF98> self, Ptr<Object_08BAEF98> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 incoming = a1->f0;
     if (incoming != self->f0) {
         retain_block(game, incoming);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08BAEF98u, func_08BAEF98, Void, (Game &game, Ptr<Object_08BAEF98> 
 // Destructor of the object in a0: lets go of the string at +0x58, the shared pointers at +0x54, +0x4C, +0x3C and +0x2C and
 // the weak pointer at +0x24, stepping down through its three vtables.
 GT_FUNCTION(0x08BB0608u, func_08BB0608, Word, (Game &game, Ptr<Object_088B0418> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = self->f58;
     self->f0 = 0x08CC2FC0u;
     if (text - 0xCu != 0x08D75298u) {
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08BB1544u, func_08BB1544, Word, (Game &game)) {
     const Ptr<s8> guard = 0x08D75F50u;
     const Ptr<Object_08BB13D4> block = 0x08D75F5Cu;
     const Ptr<Object_08BB1544_name> name = 0x08D75F68u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
         block->f18 = 0x1001u;
         block->fC = name;
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08BB16ECu, func_08BB16EC, Void, (Game &game, Ptr<u8> a0, u32 end, 
 // it. A null object does nothing.
 GT_FUNCTION(0x08BB8C5Cu, func_08BB8C5C, Void, (Game &game, Ptr<u32>, Ptr<Object_08BB8C5C_1> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (object == 0u) return;
         const u32 upper = object->f8;
         if (upper != 0u) func_08B61FC0(game, upper);
@@ -226,7 +226,7 @@ GT_FUNCTION(0x08BB8C5Cu, func_08BB8C5C, Void, (Game &game, Ptr<u32>, Ptr<Object_
 // the base vtable and ends in 0x08B64654 on the object.
 GT_FUNCTION(0x08BB922Cu, func_08BB922C, Void, (Game &game, Ptr<Object_088F27F0> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CC3BF8u;
         const u32 member = self->fC;
         if (member != 0u) {

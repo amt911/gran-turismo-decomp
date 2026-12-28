@@ -196,7 +196,7 @@ GT_DECLARE(0x08C74ACCu, func_08C74ACC, Word, (Game &game, Ptr<u32> result_slot, 
 GT_DECLARE(0x08C74B00u, func_08C74B00, Void, (Game &game, Ptr<Object_08C74B00> block, u32 a1), (game, block, a1))
 GT_DECLARE(0x08C74B68u, func_08C74B68, Word, (Game &game, Ptr<Object_08C74B68> self, u32 position, u32 count, u32 inserted), (game, self, position, count, inserted))
 GT_DECLARE(0x08C74D38u, func_08C74D38, Word, (Game &game, Ptr<Object_08C74D38> self, u32 offset, u32 length, Ptr<u8> source, u32 count), (game, self, offset, length, source, count))
-GT_DECLARE(0x08C74DD8u, func_08C74DD8, Word, (Game &game, Ptr<Object_08808608> self, Ptr<u8> source, u32 length), (game, self, source, length))
+GT_DECLARE(0x08C74DD8u, func_08C74DD8, Word, (Game &game, Ptr<u32> self, Ptr<u8> source, u32 length), (game, self, source, length))
 GT_DECLARE(0x08C74EE4u, func_08C74EE4, Word, (Game &game, u32 self, Ptr<u8> second), (game, self, second))
 GT_DECLARE_GUEST(0x08C74F24u, func_08C74F24, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3), (game, a0, a1, a2, a3))
 GT_DECLARE(0x08C74F6Cu, func_08C74F6C, Word, (Game &game, u32 self, Ptr<u8> second), (game, self, second))

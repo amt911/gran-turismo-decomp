@@ -17,7 +17,7 @@ namespace {
 // The container: words +4 and +8 are clear, +0xC and +0x10 point at its header (+4), +0x14 is the number of elements. While the byte `guard` is 0,
 // func_08B6441C(guard) says whether this caller is the one to build it, and func_08B64494(guard) lets the others go on.
 u32 empty_container(Game &game, u32 guard, u32 container, u32 destructor) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (u8_at(game, guard) == 0u && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
         const u32 header = container + 4u;
         put(game, container + 0x10u, header);

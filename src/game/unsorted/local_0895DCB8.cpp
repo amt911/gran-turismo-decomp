@@ -75,7 +75,7 @@ GT_FUNCTION(0x0895DD1Cu, func_0895DD1C, Word, (Game &game, Ptr<Car> self, u32 a1
 }
 
 GT_FUNCTION(0x08B20C48u, func_08B20C48, Word, (Game &game, u32 a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return first_accepting(game, a0);
 }
 

@@ -32,7 +32,7 @@ void release_counted(Game &game, u32 pointer, u32 marker) {
 // and 0x08A7BDB0(node) run, a local description (0x08B85EB8(&local, 0x08A7BDB0(node), &marker)) is handed to
 // word(0x08A7BDB0(node) + 0x108), the local's block is released and this's word +4 gets virtual +0x188(node).
 GT_FUNCTION(0x089B8F38u, func_089B8F38, Void, (Game &game, Ptr<Object_089B8F38> self, Ptr<Object_08808D54> node, Ptr<Object_08808D54> holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     gt_core_object_retain(game, node);
     if (node->f48 != 0u) func_089B8BAC(game, pointer_cast<Object_089B8804>(node->f48), node);
     const Ptr<Object_08808D54> manager = self->f4;

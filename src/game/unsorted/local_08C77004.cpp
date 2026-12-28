@@ -24,7 +24,7 @@ u32 table_entry(Runtime &rt, u32 owner, u32 index) {
 // A name the table does not hold is looked up a second time; if that fails too, the error routine 0x08B5A9FC takes the index (it
 // never returns: no epilogue follows its jal in the original).
 u32 construct_with_lookup(Game &game, u32 self) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, self, 0x08CDBDF0u);
     for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, self + offset, 0u);
     func_08B5E0EC(game, self + 0x1Cu);

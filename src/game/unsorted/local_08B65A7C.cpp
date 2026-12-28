@@ -31,7 +31,7 @@ void write_error_string(Game &game, u32 text) {
 // entered twice) to stderr and aborts. No arguments. The guard byte at 0x08D72BA8 marks that it has been entered.
 GT_FUNCTION(0x08B65A7Cu, func_08B65A7C, Word, (Game &game)) {
     constexpr u32 kTerminateCalled = 0x08D72BA8u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     VisibleRegisters visible(game);
     bool recursive = u8_at(game, kTerminateCalled) != 0u;
@@ -40,18 +40,18 @@ GT_FUNCTION(0x08B65A7Cu, func_08B65A7C, Word, (Game &game)) {
         const Ptr<Object_08B65C84_result> thrown = func_08B65C84(game);  // __cxa_current_exception_type
         if (thrown != 0u) {
             const u32 name = thrown->f4;  // type_info's __type_name
-            const u32 status = frame.at(0u);
-            put(game, status, 0xFFFFFFFFu);
+            GT_LOCAL(u32, status, 0u);
+            status = 0xFFFFFFFFu;
             low_word_before(game, 0xFFFFFFFFu);
             visible.set(0u, name);
             const u32 demangled = func_08804514(game);  // demangle(name, 0, 0, &status)
             visible.set(1u, demangled);
             write_error_text(game, 0x08CB5DBCu, 0x30u);  // "terminate called after throwing an instance of '"
             bool write_name = true;
-            if (word(game, status) == 0u) {
+            if (status == 0u) {
                 write_error_string(game, demangled);
                 write_error_text(game, 0x08CB5DF0u, 2u);  // "'\n"
-                if (word(game, status) != 0u) {
+                if (status != 0u) {
                     func_08B6250C(game);  // the original enters its status loop at the rethrow call
                 } else {
                     write_name = false;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B65A7Cu, func_08B65A7C, Word, (Game &game)) {
                 while (true) {
                     write_error_string(game, name);
                     write_error_text(game, 0x08CB5DF0u, 2u);
-                    if (word(game, status) == 0u) break;
+                    if (status == 0u) break;
                     func_08B6250C(game);
                 }
             }

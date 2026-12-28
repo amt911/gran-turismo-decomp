@@ -23,7 +23,7 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 // func_08843E7C(target): func_088435A8 builds an object in the frame, func_08843404(object) an entry whose byte at +0x80
 // goes into func_08A97A6C(string, byte); the string is assigned to target, then both temporaries are destroyed.
 GT_FUNCTION(0x08843E7Cu, func_08843E7C, Word, (Game &game, u32 target, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08843404> object = produce(game, 0x088435A8u, frame.at(0u), 0x08C9C7CCu);
     const Ptr<Object_08843E7C_entry> entry = func_08843404(game, object);
     adhoc_new_bool_object(game, frame.at(4u), entry->f80);

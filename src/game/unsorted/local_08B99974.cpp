@@ -14,7 +14,7 @@ namespace {
 // Releases the handles and strings of an object at `self`, switching its vtable along the way.
 // When `base` is true it also calls the base destructor. Returns the last vtable written to the object.
 u32 destroy_handles(Game &game, u32 self, bool base) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 empty = 0x08D75298u;
     auto release = [&](u32 data) {
         const u32 header = data - 0xCu;

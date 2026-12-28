@@ -16,17 +16,20 @@ using namespace structured;
 // Looks up `key` (index >= 0: 0x08ADC4E0; index < 0: 0x08ADC764, which also fills the index slot) into three frame slots and
 // passes them on to 0x08ADEBA0. On failure reports through 0x08AD83B8 if bit 0 of 0x08CDFB3C is set, and returns -2.
 GT_FUNCTION(0x08ADF54Cu, func_08ADF54C, Word, (Game &game, u32 index, Ptr<u8> key, u32 flags)) {
-    Frame frame(game, 0x20u);
-    put(game, frame.at(0u), index);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    local_0 = index;
     u32 status;
     if (static_cast<s32>(index) < 0)
-        status = func_08ADC764(game, key, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu));
+        status = func_08ADC764(game, key, address_of(local_0), &local_4, address_of(local_8), frame.at(0xCu));
     else
-        status = func_08ADC4E0(game, index, key, frame.at(4u), frame.at(8u), frame.at(0xCu));
+        status = func_08ADC4E0(game, index, key, &local_4, address_of(local_8), frame.at(0xCu));
     if (status != 0u) {
-        const u32 kind = word(game, frame.at(4u));
-        const u32 id = word(game, frame.at(0u));
-        const u32 found = word(game, frame.at(8u));
+        const u32 kind = local_4;
+        const u32 id = local_0;
+        const u32 found = local_8;
         const u32 extra = word(game, frame.at(0xCu));
         low_word_before(game, status);
         return func_08ADEBA0(game, kind, id, found, extra, flags, key);
@@ -38,7 +41,7 @@ GT_FUNCTION(0x08ADF54Cu, func_08ADF54C, Word, (Game &game, u32 index, Ptr<u8> ke
 
 // Static constructor (what == 1) and destructor (what == 0) of this unit, both with priority == 0xFFFF.
 GT_FUNCTION(0x08B330E0u, func_08B330E0, Word, (Game &game, u32 what, u32 priority)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (what == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
         func_08B32EC4(game, 0x08D691B4u);
@@ -58,7 +61,7 @@ GT_FUNCTION(0x08B330E0u, func_08B330E0, Word, (Game &game, u32 what, u32 priorit
 
 // Releases the strings held by the words in [first, last): drops the use count of each one that is not the empty string.
 GT_FUNCTION(0x08C2FBF8u, func_08C2FBF8, Void, (Game &game, Ptr<u32> first, u32 last)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     for (Ptr<u32> cursor = first; cursor != last;) {
         const u32 chars = *cursor;
         ++cursor;

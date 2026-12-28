@@ -11,7 +11,7 @@ using namespace structured;
 namespace {
 
 u32 reset_state(Game &game, u32 self) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_memset(game, self + 0x4u, 0u, 0xA0u);
     put(game, self + 0x548u, 0xFFFFFFFFu);
     put(game, self + 0x54Cu, 0xFFFFFFFFu);

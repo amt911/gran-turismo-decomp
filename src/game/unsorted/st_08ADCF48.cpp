@@ -16,7 +16,7 @@ using namespace structured;
 // Maps the 64-bit value (a2:a3) into the range of the record (a0) built from its words +0x20/+0x24/+0x28 (flags t0: 0x10 is
 // 0..ceiling, 0x20 the full range): clamps to the ceiling, or wraps by the signed byte at +0xA via 0x08B6FBA4 or by steps.
 GT_FUNCTION(0x08ADCF48u, func_08ADCF48, Word, (Game &game, Ptr<Object_08ADCF48> record, u32, u32 value_lo, u32 value_hi, u32 flags)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 ceiling = record->f20;
     u32 base = record->f24;
     u32 limit = record->f28;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08ADCF48u, func_08ADCF48, Word, (Game &game, Ptr<Object_08ADCF48> 
 // writing one of the object's bit fields or calling 0x08AE85E8 / 0x08AE3678 / 0x08AE3708.
 // Returns 1, or 0 when 0x08AE3708 reports no change.
 GT_FUNCTION(0x08AE5878u, func_08AE5878, Word, (Game &game, Ptr<Object_08AE3678> object, u32 index)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 handler = object->f34;
     const u32 first = call_pointer(game, handler, {object}).v0;
     const u32 second = call_pointer(game, object->f34, {object}).v0;

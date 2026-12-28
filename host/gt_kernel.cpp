@@ -47,6 +47,7 @@
 #include "lcs_menu.hpp"
 #include "psmf_hle.hpp"
 #include "font_hle.hpp"
+#include "fiber.hpp"
 #include "kernel_isolation.hpp"
 #include "kernel_replay_state.hpp"
 #include "ge_trace.hpp"
@@ -143,6 +144,7 @@ struct ThreadTable {
     std::int32_t current_uid{0};
 
     std::uint32_t next_stack_top{0x0A000000u};
+    std::uint32_t lowest_stack{0xFFFFFFFFu};  // the lowest address that a stack ever had
     std::uint64_t next_ready_sequence{1u};
     std::uint64_t next_delay_sequence{1u};
     std::unordered_map<std::int32_t, ThreadRecord> threads;
@@ -1611,6 +1613,7 @@ bool allocate_thread_stack(std::uint32_t stack_size, std::uint32_t &bottom, std:
     bottom = top - stack_size;
     if (bottom < partition_table.next_address) return false;
     thread_table.next_stack_top = bottom;
+    thread_table.lowest_stack = std::min(thread_table.lowest_stack, bottom);
     return true;
 }
 
@@ -1644,6 +1647,12 @@ void wake_thread_end_waiters(std::int32_t completed_uid, std::uint32_t result = 
         enqueue_continuation(waiter.uid, waiter.context);
     }
     thread_table.thread_end_waiters.erase(found);
+}
+
+// The fibers of a deleted thread will not be resumed. Not in a case of the harness, which puts the threads back afterwards.
+void forget_thread(decltype(thread_table.threads)::iterator thread) {
+    if (!gt::kernel_isolated()) gt::fiber::thread_ended(thread->first);
+    thread_table.threads.erase(thread);
 }
 
 void complete_current_thread(psprecomp::Runtime &runtime, psprecomp::AllegrexContext &ctx) {
@@ -3040,7 +3049,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
     module_thread.name = "module_start";
     module_thread.priority = 32u;
     module_thread.stack_size = 0x10000u;
-    module_thread.stack_top = 0x0A000000u;
+    module_thread.stack_top = 0x08000000u + static_cast<std::uint32_t>(runtime.memory().bytes().size());  // 0x0A000000 on the PSP (--memory)
     module_thread.stack_bottom = module_thread.stack_top - module_thread.stack_size;
     module_thread.kernel_context = module_thread.stack_top - 0x100u;
     thread_table.next_stack_top = module_thread.stack_bottom;
@@ -3274,7 +3283,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             remove_thread_from_wait_queues(uid);
             async_return_frames.erase(uid);
             release_thread_stack(found->second);
-            thread_table.threads.erase(found);
+            forget_thread(found);
         });
 
     runtime.register_hle("ThreadManForUser", 0x383F7BCCu,
@@ -3301,7 +3310,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             else wake_thread_end_waiters(uid, 0u);
             remove_thread_from_wait_queues(uid);
             release_thread_stack(found->second);
-            thread_table.threads.erase(found);
+            forget_thread(found);
             set_success(ctx);
         });
 
@@ -3326,7 +3335,7 @@ void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start
             remove_thread_from_wait_queues(uid);
             async_return_frames.erase(uid);
             release_thread_stack(found->second);
-            thread_table.threads.erase(found);
+            forget_thread(found);
             set_success(ctx);
         });
 
@@ -6042,6 +6051,17 @@ void restore_kernel_replay_state(const KernelReplayState &state) {
 
 namespace gt {
 void wait_for_ge_idle() { lcs::ge_worker_wait_idle(); }
+
+std::vector<std::pair<std::uint32_t, std::uint32_t>> kernel_thread_stacks() {
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> stacks;
+    for (const auto &[uid, thread] : lcs::thread_table.threads)
+        if (thread.stack_bottom != 0u) stacks.emplace_back(thread.stack_bottom, thread.stack_top);
+    for (const auto &block : lcs::thread_table.free_stacks) stacks.emplace_back(block.bottom, block.top);
+    // The last stacks to be given back are free memory again: nobody owns it, and it holds what those threads left.
+    const std::uint32_t free_from = std::max(lcs::partition_table.next_address, lcs::thread_table.lowest_stack);
+    if (free_from < lcs::thread_table.next_stack_top) stacks.emplace_back(free_from, lcs::thread_table.next_stack_top);
+    return stacks;
+}
 
 // The PSP threads and where each one stands, for a run that stalls (a pad WAIT that timed out): a deadlocked game
 // still counts vblanks on another thread, so the stall shows here and not in the [pad] line.

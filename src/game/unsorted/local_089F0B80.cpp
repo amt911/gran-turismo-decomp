@@ -24,7 +24,7 @@ using namespace structured;
 // Sets self's vtable (a0) to 0x08CCFA50, calls the destructor 0x08B0B0FC on self+0xC, then tail-calls
 // 0x08A5BB5C(self) and returns its result.
 GT_FUNCTION(0x089F0B80u, func_089F0B80, Word, (Game &game, Ptr<Object_089F09F4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CCFA50u;
     func_08B0B0FC(game);
     frame.close();
@@ -35,7 +35,7 @@ GT_FUNCTION(0x089F0B80u, func_089F0B80, Word, (Game &game, Ptr<Object_089F09F4> 
 // Nodes with a negative word at +8 end the list. Returns the last call's v0/v1 pair, or for an empty list
 // the ended flag in v0 and the first node in v1.
 GT_FUNCTION(0x08AE3568u, func_08AE3568, DoubleWord, (Game &game, Ptr<Object_08AE3568> object, u32, u32, u32, u32, u32, u32, u32)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AE34A8> first = object->f18;
     const bool first_ended = signed_of(first->f8) < 0;
     if (first_ended || first == 0u) return pair(first_ended ? 1u : 0u, first);
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08AE3568u, func_08AE3568, DoubleWord, (Game &game, Ptr<Object_08AE
 // Initializes the object at self (a0): calls 0x08B28DCC(self), 0x08B1BB00(self+0x28) and 0x08B1BC10(self+0x78),
 // clears the words at +0x84..+0x90, calls 0x08B1AFB8(self+0x98), then tail-calls 0x08B1AFF4(self+0x98, 0, 0x411A, 0).
 GT_FUNCTION(0x08B1BFD8u, func_08B1BFD8, Void, (Game &game, Ptr<Object_08B1BFD8> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B28DCC(game, address_of(self->f0));
     func_08B1BB00(game, self + 0x28u);
     func_08B1BC10(game, self + 0x78u);
@@ -68,15 +68,15 @@ GT_FUNCTION(0x08B1BFD8u, func_08B1BFD8, Void, (Game &game, Ptr<Object_08B1BFD8> 
 
 // Copies the 0x10-byte record at source (a2) into the one at record (a0): 0x08A6972C(record, a1) first, then the words
 // at +0 and +4, the 0x08B88F44(record+0xC, source+8) copy, and the word at source+0xC into record+0x10.
-GT_FUNCTION(0x08C2BB2Cu, func_08C2BB2C, Void, (Game &game, Ptr<Object_08C2BB2C> record, Ptr<Object_08808608> extra, Ptr<Object_08C2BB2C_2> source)) {
-    Frame frame(game, 0x10u);
+GT_FUNCTION(0x08C2BB2Cu, func_08C2BB2C, Void, (Game &game, Ptr<Object_08C2BB2C> record, Ptr<u32> extra, Ptr<Object_08C2BB2C_2> source)) {
+    GT_FRAME(0x10u);
     func_08A6972C(game, address_of(record->f0), extra);
     const u32 first = source->f0;
     const u32 second = source->f4;
-    record->f0.f0[1u] = first;
-    record->f0.f8 = second;
+    record->f4 = first;
+    record->f8 = second;
     func_08B88F44(game, record + 0xCu, address_of(source->f8));
-    const u32 tail_word = source->f8.f0[1u];
+    const u32 tail_word = source->fC;
     put(game, record + 0x10u, tail_word);
 }
 

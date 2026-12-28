@@ -40,7 +40,7 @@ GT_FUNCTION(0x08ADA094u, func_08ADA094, Word, (Game &game, u32 handle_arg, u32 s
     const u32 tag = tag_arg;
     const u32 owner = static_cast<u32>(handle);
     const u32 bytes = static_cast<u32>(size);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 filled = 0u;
     bool taken = false;
     Ptr<Object_08ADA094_candidate> found = 0u;

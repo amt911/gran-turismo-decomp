@@ -12,21 +12,22 @@ namespace {
 
 // Builds a temporary holder, attaches it by mode (0: first callback and transfer, 1: second callback), then destroys it.
 u32 bind_by_mode(Game &game, u32 target, u32 source, u32 mode, u32 argument, u32 attach_first, u32 attach_second) {
-    Frame frame(game, 0x30u);
-    const u32 slot = frame.at(4u);
-    func_089DB3B4(game, slot, source);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, slot, 4u);
+    func_089DB3B4(game, address_of(slot), source);
     if (mode == 0u) {
-        const u32 object = word(game, slot);
+        const u32 object = slot;
         if (object == 0u) gt_core_null_object_check(game);
-        call_address(game, attach_first, {frame.at(0u), object});
-        if (target != frame.at(0u)) gt_core_holder_reset(game, target, word(game, frame.at(0u)));
-        gt_core_holder_destroy(game, frame.at(0u));
+        call_address(game, attach_first, {address_of(local_0), object});
+        if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
+        gt_core_holder_destroy(game, &local_0);
     } else if (mode == 1u) {
-        const u32 object = word(game, slot);
+        const u32 object = slot;
         if (object == 0u) gt_core_null_object_check(game);
         call_address(game, attach_second, {object, argument});
     }
-    return gt_core_holder_destroy(game, slot);
+    return gt_core_holder_destroy(game, &slot);
 }
 
 } // namespace

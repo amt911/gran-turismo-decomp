@@ -24,7 +24,7 @@ s32 trunc_w_s(float value) {
 // Sets up the two views' settings: from a script-style record (state 0) or by copying them (state 1).
 GT_FUNCTION(0x08AD5098u, func_08AD5098, Word, (Game &game, Ptr<Object_08AC94B8_1> self, Ptr<Object_08AC94B8_2> source)) {
     u32 returned = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 state = self->f4;
     if (state == 0u) {
         const u32 a2 = bits(source->f0[0u].f4);

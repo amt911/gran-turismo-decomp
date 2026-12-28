@@ -52,7 +52,8 @@ GT_FUNCTION(0x088E8A44u, func_088E8A44, Void, (Game &game, Ptr<Object_088E7E94> 
 // If word(self + 0xC) is nonzero, calls its virtual +0x30, then virtual +0x38 returning a float quad copied to the
 // stack; calls 0x088D1858(self + 0x30, quad, a1, a2, a3, t0) and 0x088D05BC(self + 0x200, a3, t0).
 GT_FUNCTION(0x088E8DE0u, func_088E8DE0, Void, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088D1858_2> arg1, Ptr<Object_08898918_1> arg2, Ptr<Object_08865F04_2> arg3, u32 arg4)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Vector4, local_0, 0u);
     const Ptr<Object_088A3710> member = self->fC;
     if (member == 0u) {
         return;
@@ -60,18 +61,18 @@ GT_FUNCTION(0x088E8DE0u, func_088E8DE0, Void, (Game &game, Ptr<Object_088E7E94> 
     call_virtual(game, member, 0x30u, {member, 0u});
     const Ptr<Object_088A3710> again = self->fC;
     const Ptr<Vector4> quad = call_virtual(game, again, 0x38u, {again}).v0;
-    put_float(game, frame.at(0u), quad->x);
-    put_float(game, frame.at(4u), quad->y);
-    put_float(game, frame.at(8u), quad->z);
-    put_float(game, frame.at(0xCu), quad->w);
-    func_088D1858(game, address_of(self->f30), frame.at(0u), arg1, arg2, arg3, arg4);
+    local_0.x = quad->x;
+    local_0.y = quad->y;
+    local_0.z = quad->z;
+    local_0.w = quad->w;
+    func_088D1858(game, address_of(self->f30), &local_0, arg1, arg2, arg3, arg4);
     func_088D05BC(game, address_of(self->f200), arg3, arg4);
 }
 
 // Returns -1 when word(self + 0x548) is -1. Otherwise calls virtual +0x18 with the stack words (0, 1), records the 64-bit
 // result at self + 0x4D8 when the flag at +0x4C8 is 0 (setting it to 3), then calls virtual +0xF4 of word(self + 0x538).
 GT_FUNCTION(0x088ED4BCu, func_088ED4BC, Word, (Game &game, Ptr<Object_088ED4BC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 state = self->f548;
     if (state == 0xFFFFFFFFu) {
         return 0xFFFFFFFFu;
@@ -97,7 +98,7 @@ GT_FUNCTION(0x088ED4BCu, func_088ED4BC, Word, (Game &game, Ptr<Object_088ED4BC> 
 GT_FUNCTION(0x088EE010u, func_088EE010, Word, (Game &game, Ptr<Object_088ECF3C> self)) {
     u32 left = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 counter = self->f518;
         if (counter == 0u) {
             const u32 mutex = self + 0x1C8u;
@@ -147,7 +148,7 @@ GT_FUNCTION(0x088EE154u, func_088EE154, Word, (Game &game, Ptr<Object_088EC56C_2
     Ptr<Object_088ECA38_kept_v1> ring = 0u;
     u32 limit = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088ECA38_kept_v1> present = self->f11C;
         if (present == 0u) {
             return present;

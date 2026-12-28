@@ -22,7 +22,7 @@ using namespace structured;
 GT_FUNCTION(0x08B5A344u, func_08B5A344, Void, (Game &game)) {
     constexpr Ptr<Object_08B84B5C_2> state = 0x08D6CE00u;
     constexpr Ptr<u32> command_table = 0x08D6D048u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put8(game, 0x08D6E0F0u, 1u);
     call_address(game, 0x08C7A9B0u, {0u, 0x4000u});
     gt_libc_memset(game, address_of(state->f0), 0u, 0x12F0u);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B5A344u, func_08B5A344, Void, (Game &game)) {
 // non-null one) and duplicates up to six strings, stopping at the first null one.
 GT_FUNCTION(0x08B5CFFCu, func_08B5CFFC, Word, (Game &game, Ptr<Object_08B5CFFC> object, Ptr<Object_08B5CFFC_1> source, u32 value)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     u32 count = source->f8;
     object->f0 = value;
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08B60568u, func_08B60568, Word, (Game &game, u32 text, u32 a1, Ptr
     const Ptr<s8> pattern = a2->f0;
     const u32 text_last = a1 - 1u;
     u32 remaining = word(game, pattern - 0xCu) - 1u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 count = text_last < remaining ? text_last : remaining;
 
     bool match = true;
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08B60568u, func_08B60568, Word, (Game &game, u32 text, u32 a1, Ptr
 // Creates an object from a2 and, unless 0x08B61534 reports the slot (a0) busy, stores in it what 0x08B78750 makes of a1 and
 // the object. Returns the slot (with its flag at +4 set) or 0.
 GT_FUNCTION(0x08B615E0u, func_08B615E0, Word, (Game &game, Ptr<Object_08B61528> slot, u32 source, u32 key)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B77F84_2> object = func_08B613D8(game, key);
     if (object != 0u && func_08B61534(game, pointer_cast<u32>(slot)) == 0u) {
         const Ptr<Object_08B6197C_1> handle = func_08B78750(game, source, object);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08B615E0u, func_08B615E0, Word, (Game &game, Ptr<Object_08B61528> 
 // Closes the slot (a0): if its flag at +4 is set, repeats 0x08B77E28 on the handle while it fails with error 4. Clears the
 // handle and returns the slot on success, 0 otherwise.
 GT_FUNCTION(0x08B61674u, func_08B61674, Word, (Game &game, Ptr<Object_08B61674> slot)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (func_08B61534(game, pointer_cast<u32>(slot)) == 0u) {
         return 0u;
     }
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08B61674u, func_08B61674, Word, (Game &game, Ptr<Object_08B61674> 
 
 // Calls 0x08B7E894 on the handle of the object (a0) with a1 and a2, again while it returns -1 with error 4. Returns its result.
 GT_FUNCTION(0x08B61718u, func_08B61718, Word, (Game &game, Ptr<Object_08B61528> object, u32 buffer, u32 size)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 result;
     do {
         const u32 handle = func_08B61664(game, pointer_cast<Object_08B61664>(object));
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08B61718u, func_08B61718, Word, (Game &game, Ptr<Object_08B61528> 
 // Parses the text (a0) into the 8-byte value at a1 under the locale at 0x08CB5B14; on failure sets bit 2 of the state word
 // at a2. Does nothing if that bit is already set.
 GT_FUNCTION(0x08B61A80u, func_08B61A80, Void, (Game &game, u32 text, Ptr<Object_08B61A80_1> out, Ptr<u32> state)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 failed = *state & 4u;
     if (failed != 0u) {
         return;
@@ -252,7 +252,7 @@ GT_FUNCTION(0x08B61A80u, func_08B61A80, Void, (Game &game, u32 text, Ptr<Object_
 // Converts the text (a0) to a 64-bit value stored at a1, under the locale at 0x08CB5B14; if nothing was read or it is out of
 // range, sets bit 2 of the state word at a2. Does nothing if that bit is already set.
 GT_FUNCTION(0x08B61CDCu, func_08B61CDC, Void, (Game &game, Ptr<u8> text, Ptr<Object_08B61CDC_1> out, Ptr<u32> state)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 failed = *state & 4u;
     if (failed != 0u) {
         return;
@@ -282,7 +282,7 @@ GT_FUNCTION(0x08B61DF4u, func_08B61DF4, Void, (Game &game, u32 block)) {
     constexpr u32 pool_end = 0x08D721A0u;
     constexpr Ptr<Object_08B61DF4_used_mask> used_mask = 0x08D6E194u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         if (block >= pool_begin && block < pool_end) {
             const u32 offset = block - pool_begin;
@@ -301,7 +301,7 @@ GT_FUNCTION(0x08B61DF4u, func_08B61DF4, Void, (Game &game, u32 block)) {
 // Asks the object (a0, virtual +0x18) about the handle at *a2 through a 16-byte record; if bits 1-2 of the record's flags
 // are both set, stores the record's first word at a2 and returns 1, else 0.
 GT_FUNCTION(0x08B62E34u, func_08B62E34, Word, (Game &game, Ptr<Object_08B62E34> object, u32 mode, Ptr<Object_08B62E34_2> handle)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B62E34_table> table = object->f0;
     const u32 current = handle->f0;
     put(game, frame.at(0x8u), 0x10u);

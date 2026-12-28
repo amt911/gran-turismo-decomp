@@ -27,7 +27,7 @@ using namespace st_08811684_r144;
 // (0x08B2095C) and tail-calls 0x08A92114 with the handler table; otherwise v0 is 1 (or 0xFFFF after a0 == 1).
 GT_FUNCTION(0x08817A68u, func_08817A68, Word, (Game &game, u32 selector, u32 code)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (selector != 1u) {
             return 1u;
         }
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08817A68u, func_08817A68, Word, (Game &game, u32 selector, u32 cod
 // those that 0x0881A8C0 does not know yet and, when `limit` is zero, records them with 0x0881B758. Returns the count.
 GT_FUNCTION(0x0881B820u, func_0881B820, Word, (Game &game, Ptr<Object_0881A880> self, Ptr<Object_0881A880> table, u32 a2)) {
     const u32 limit = a2 & 0xFFu;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const s32 rows = table->f0;
     put(game, frame.at(8u), limit);
     put(game, frame.at(0u), static_cast<u32>(rows));

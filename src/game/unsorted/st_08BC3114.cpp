@@ -58,7 +58,7 @@ using namespace st_08BC3114;
 
 // Clones the object in a0: allocates 0x4B0 bytes, sets the vtable 0x08CC43E8 and copies the 0x4AC bytes after it. Returns the copy.
 GT_FUNCTION(0x08BC3114u, func_08BC3114, Word, (Game &game, Ptr<Object_08BBE1A4> original)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BBE1A4> object = static_cast<u32>(func_08B62344(game, 0x4B0u));
     object->f0 = 0x08CC43E8u;
     copy_blocks_881(game, object + 4u, original + 4u, 0x4A0u);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08BC3114u, func_08BC3114, Word, (Game &game, Ptr<Object_08BBE1A4> 
 
 // Clones the object in a0: allocates 0x2C bytes, sets the vtable 0x08CC4590 and copies the 0x28 bytes after it. Returns the copy.
 GT_FUNCTION(0x08BC3250u, func_08BC3250, Word, (Game &game, Ptr<Object_08BBE498> original)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BBE498> object = static_cast<u32>(func_08B62344(game, 0x2Cu));
     object->f0 = 0x08CC4590u;
     copy_blocks_881(game, object + 4u, original + 4u, 0x20u);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08BC3250u, func_08BC3250, Word, (Game &game, Ptr<Object_08BBE498> 
 
 // Clones the object in a0: allocates 0x10 bytes, sets the vtable 0x08CC5190 and copies the words at +8 and +0xC.
 GT_FUNCTION(0x08BC3328u, func_08BC3328, Word, (Game &game, Ptr<Object_08BBD9D4> original)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BBD9D4> object = static_cast<u32>(func_08B62344(game, 0x10u));
     object->f0 = 0x08CC5190u;
     const u32 field_8 = original->f8;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08BC3328u, func_08BC3328, Word, (Game &game, Ptr<Object_08BBD9D4> 
 
 // Clones the object in a0: allocates 0x10 bytes, sets the vtable 0x08CC5148 and copies the words at +8 and +0xC.
 GT_FUNCTION(0x08BC336Cu, func_08BC336C, Word, (Game &game, Ptr<Object_08BBE0DC> original)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BBE0DC> object = static_cast<u32>(func_08B62344(game, 0x10u));
     object->f0 = 0x08CC5148u;
     const u32 field_8 = original->f8;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08BC336Cu, func_08BC336C, Word, (Game &game, Ptr<Object_08BBE0DC> 
 // Makes a shared pointer in a0 (out): a 0xC-byte object {vtable, a1, *a2} and its 0x10-byte control block, both with counts of 1.
 // 0x08B8E380 then links the two. Returns out.
 GT_FUNCTION(0x08BC7744u, func_08BC7744, Void, (Game &game, Ptr<Object_08BC7744> out, Ptr<Object_08BBCFA0> value, Ptr<Object_088B0AA0> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08BC1DFC> object = static_cast<u32>(func_08B62344(game, 0xCu));
     object->f4 = value;
     object->f0 = 0x08CC5270u;
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08BD307Cu, func_08BD307C, Void, (Game &game, Ptr<Object_08BD2F04> 
 
 // Runs 0x08BD5B3C, then 0x08BD5B54(a0, &array[i]) for the a2 words of the array named by the pointer at a1, if it is not null.
 GT_FUNCTION(0x08BD5B6Cu, func_08BD5B6C, Void, (Game &game, u32 target, Ptr<Object_08BD5B3C_1> slot, u32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08BD5B3C(game, target, slot);
     Ptr<Object_08BD5B54_1> array = slot->f0;
     if (array == 0u || count == 0u) return;

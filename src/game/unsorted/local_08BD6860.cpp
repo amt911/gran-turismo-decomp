@@ -17,7 +17,7 @@ static u32 run_once(Game &game, u32 object) {
     u32 block;
     u32 result;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         block = word(game, object + 0x2Cu);
         retain_block(game, block);
         const u32 adjust = word(game, object + 0x34u);

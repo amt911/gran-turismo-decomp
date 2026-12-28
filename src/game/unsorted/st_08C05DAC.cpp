@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C05DAC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A7.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08C0.hpp"
 #include "gt/types/08C1.hpp"
@@ -46,7 +47,9 @@ using namespace st_08C05DAC;
 // Calls the member at self+0x14/+0x18 on holder[0] + (adjust >> 1), then the member at self+0x1C/+0x20 on its answer, which
 // writes a temporary string; builds a holder from it, assigns that to `output` and releases both. a0 = self, a1 = output, a2 = holder.
 GT_FUNCTION(0x08C05DACu, func_08C05DAC, Void, (Game &game, Ptr<Object_08C04620> self, u32 output, Ptr<Object_08C05DAC_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     const u32 adjust = self->f18;
     const u32 object = holder->f0;
     const u32 function = self->f14;
@@ -55,11 +58,11 @@ GT_FUNCTION(0x08C05DACu, func_08C05DAC, Void, (Game &game, Ptr<Object_08C04620> 
     const u32 second_adjust = self->f20;
     const u32 second_target = member_function_r551(game, answer, second_adjust, self->f1C);
     const u32 second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
-    call_pointer(game, second_target, {frame.at(4u), second_receiver, answer});
-    func_08BE9EEC(game, frame.at(8u), frame.at(4u));
-    if (output != frame.at(8u)) gt_core_holder_reset(game, output, word(game, frame.at(8u)));
-    gt_core_holder_destroy(game, frame.at(8u));
-    const u32 text = word(game, frame.at(4u));
+    call_pointer(game, second_target, {address_of(local_4), second_receiver, answer});
+    func_08BE9EEC(game, address_of(local_8), &local_4);
+    if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
+    gt_core_holder_destroy(game, &local_8);
+    const u32 text = local_4;
     const u32 header = text - 0xCu;
     if (header == 0x08D74FD0u) {  // the shared empty string is not counted
         return;
@@ -72,7 +75,7 @@ GT_FUNCTION(0x08C05DACu, func_08C05DAC, Void, (Game &game, Ptr<Object_08C04620> 
 // Inserts a copy of the 0xC-byte value at position in the vector {begin, end, capacity end}, doubling the storage when full.
 // a0 = vector, a1 = position, a2 = value.
 GT_FUNCTION(0x08C1FC90u, func_08C1FC90, Word, (Game &game, Ptr<Object_08A61C58_1> vector, Ptr<Object_08C1FC40> position, Ptr<Object_08C1FC90_2> value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08C1FC40> end = vector->f4;
     if (end != vector->f8) {
         if (end != 0u) {
@@ -140,7 +143,9 @@ GT_FUNCTION(0x08C1FC90u, func_08C1FC90, Word, (Game &game, Ptr<Object_08A61C58_1
 // Builds a 0x24-byte object for `owner` (second argument), copies into it the two words of `range` (third) and of `pair`
 // (fourth), wraps it in a holder and hands that holder to the first argument.
 GT_FUNCTION(0x08C28418u, func_08C28418, Word, (Game &game, Ptr<Object_08808D54> self, u32 owner, Ptr<Object_08C28418_2> range, Ptr<Object_08C28418_3> pair)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
     const u32 range_second = range->f4;
     const u32 range_first = range->f0;
     const u32 pair_first = pair->f0;
@@ -152,11 +157,11 @@ GT_FUNCTION(0x08C28418u, func_08C28418, Word, (Game &game, Ptr<Object_08808D54> 
     object->f14 = range_first;
     object->f20 = pair_second;
     object->f1C = pair_first;
-    put(game, frame.at(0u), object);
+    local_0 = object;
     // a3 still holds the upper half of the address 0x08B867AC the original compares against.
-    func_08A5D414(game, frame.at(4u), frame.at(0u));
-    func_08A7C5C8(game, self, frame.at(4u));
-    return gt_core_holder_destroy(game, frame.at(4u));
+    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A7C5C8(game, self, &local_4);
+    return gt_core_holder_destroy(game, &local_4.f0);
 }
 
 } // namespace gt::game

@@ -21,7 +21,7 @@ s32 scaled_coord(u32 value) {
 
 // 0x08B82B54: seed one of the eight 0x40-byte grid cells (and its 0x08D73ED4 twin) with two scaled coordinates.
 GT_FUNCTION(0x08B82B54u, func_08B82B54, Word, (Game &game, u32 index, u32 x, u32 y)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (index >= 8u) { return (0x8044u << 16) | 5u;  }
     if (x >= 0x80u) { return (0x8044u << 16) | 0xAu;  }
     if (y >= 0x80u) { return (0x8044u << 16) | 0xAu;  }

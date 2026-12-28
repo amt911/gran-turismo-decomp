@@ -22,7 +22,7 @@ namespace {
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the source being the shared empty representation (the `beql` is taken: its likely delay
 // slot sets s3 = the source data and the code goes straight to the release of the old one, with v1 still the old data pointer).
 u32 string_assign(Game &game, u32 self, u32 a1, u32 empty, u32 clone, u32 release) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 current = word(game, self);
     const u32 source = word(game, a1);
     const u32 source_rep = source - 0xCu;
@@ -55,7 +55,7 @@ u32 string_assign(Game &game, u32 self, u32 a1, u32 empty, u32 clone, u32 releas
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a positive count (the `blez` falls into the loop; the `beq` skips the assignment when
 // source and destination are the same, its delay slot sets a0; the `bne` repeats until the counter reaches the count). The compared cases have nothing to move.
 void vector_erase_pointers(Game &game, u32 self, u32 destination, u32 from, u32 destroy) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const s32 count = static_cast<s32>(word(game, self + 4u) - from) >> 2;
     u32 source = from;
     u32 target = destination;
@@ -78,7 +78,7 @@ void vector_erase_pointers(Game &game, u32 self, u32 destination, u32 from, u32 
 // its delay slot) and a count above zero after the decrement (the `bgtz` lands on the free of the node).
 void erase_release(Game &game, u32 owner, u32 node, u32 self_address, u32 holder_offset, u32 node_size) {
     if (node == 0u) return;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     do {
         call_address(game, self_address, {owner, word(game, node + 0xCu)});
         const u32 left = word(game, node + 8u);
@@ -97,7 +97,7 @@ void erase_release(Game &game, u32 owner, u32 node, u32 self_address, u32 holder
 } // namespace
 
 // func_XXXXXXXX (string_assign): see string_assign (empty representation, clone, release).
-GT_FUNCTION(0x08B855E0u, func_08B855E0, Word, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08B855E0u, func_08B855E0, Word, (Game &game, Ptr<u32> self, Ptr<u32> a1)) {
     return string_assign(game, self, a1, 0x08D74FD0u, 0x08B854DCu, 0x08B8542Cu);
 }
 

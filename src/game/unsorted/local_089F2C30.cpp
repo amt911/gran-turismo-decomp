@@ -24,7 +24,7 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 } // namespace
 
 GT_FUNCTION(0x089F2C30u, MFrameImageFace_getTLImagePath, Word, (Game &game, u32 a0, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const u32 out = a0;
         const u32 object = produce(game, 0x089F2518u, frame.at(4u), 0x08CA8158u);
@@ -45,7 +45,7 @@ GT_FUNCTION(0x089F2C30u, MFrameImageFace_getTLImagePath, Word, (Game &game, u32 
 // 0x08A406E4: the object func_08A3F684 builds at frame+4 (null trips 0x08CADA84); func_08A4064C formats it into the
 // string at frame+0 with a 0x80-byte buffer at frame+8.
 GT_FUNCTION(0x08A406E4u, func_08A406E4, Word, (Game &game, u32 target, u32)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const Ptr<Object_08A4064C_1> object = produce(game, 0x08A3F684u, frame.at(4u), 0x08CADA84u);
     func_08A4064C(game, frame.at(0u), object, frame.at(8u), 0x80u);
     {
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A406E4u, func_08A406E4, Word, (Game &game, u32 target, u32)) {
 }
 
 GT_FUNCTION(0x08A71594u, adhoc_init_26D844_peek, Word, (Game &game, u32 a0, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const u32 out = a0;
         const Ptr<Object_08A70D40> object = produce(game, 0x08A70F28u, frame.at(0u), 0x08CB0A14u);

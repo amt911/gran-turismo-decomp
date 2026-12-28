@@ -32,7 +32,7 @@ inline float mul_second_nan(float first, float second) {
 
 // Computes an exponential-like function of x, selecting scaling and polynomial branches by magnitude and sign.
 GT_FUNCTION(0x08B6BE8Cu, func_08B6BE8C, Float, (Game &game, float x)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 magnitude = bits_of(x) & 0x7FFFFFFFu;
     float result = 0.0f;
     if (magnitude > 0x7F7FFFFFu) {

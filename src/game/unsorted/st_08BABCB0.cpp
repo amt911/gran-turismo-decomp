@@ -28,7 +28,7 @@ GT_FUNCTION(0x08BABCB0u, func_08BABCB0, Void, (Game &game, Ptr<Object_08894B70> 
 // Sets the vtable word at self+0 to 0x08CC2020, calls 0x088978B4(self+0x20), stores 0x08CC3E60 at self+0, then tail-calls 0x08B64654(self).
 GT_FUNCTION(0x08BABEFCu, func_08BABEFC, Void, (Game &game, Ptr<Object_08BABEFC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CC2020u;
         func_088978B4(game, address_of(self->f20));
         self->f0 = 0x08CC3E60u;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08BAC038u, func_08BAC038, Float, (Game &)) {
 
 // Copies three floats from a1 (f0, f1, f2 = at +0, +4, +8) and 1.0f into a 16-byte stack block, then calls 0x08B5A7F0 with a1 = that block.
 GT_FUNCTION(0x08BAC1E8u, func_08BAC1E8, Void, (Game &game, u32 a0, Ptr<Object_08BAC1E8_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put_float(game, frame.at(0x0u), source->f0);
     put_float(game, frame.at(0x4u), source->f4);
     put_float(game, frame.at(0x8u), source->f8);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08BB0DF4u, func_08BB0DF4, Word, (Game &game, Ptr<u32> source, Ptr<
 GT_FUNCTION(0x08BB1F48u, func_08BB1F48, Word, (Game &game)) {
     constexpr Ptr<u8> guard = 0x08D75F90u;
     constexpr Ptr<Object_08BB3B64> object = 0x08D75F9Cu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (*guard == 0u) {
         if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard))) != 0u) {
             object->f38 = 0x20u;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08BB1F48u, func_08BB1F48, Word, (Game &game)) {
 GT_FUNCTION(0x08BB85E0u, func_08BB85E0, Void, (Game &game, Ptr<u32>, u32 object)) {
     if (object == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_088D1E0C(game);
     }
     func_08B64654(game, object);
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08BB8A38u, func_08BB8A38, Word, (Game &game, Ptr<s16> source, Ptr<
 // Linearly interpolates between f12 (start) and f13 (end): calls 0x08B1ED60(start, end), passes its v0 to
 // 0x08B1EFF8 as a0, returns start + factor * (end - start).
 GT_FUNCTION(0x08BB9130u, func_08BB9130, Float, (Game &game, u32 a0, float start, float end)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 factor_index = func_08B1ED60(game, a0);
     const float factor = func_08B1EFF8(game, factor_index);
     return start + psp_mul(factor, end - start);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08BB9130u, func_08BB9130, Float, (Game &game, u32 a0, float start,
 GT_FUNCTION(0x08BB9298u, func_08BB9298, Void, (Game &game, u32, Ptr<Object_088F2BA8> object)) {
     if (object == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_088F40CC(game, object);
     }
     func_08B64654(game, object);

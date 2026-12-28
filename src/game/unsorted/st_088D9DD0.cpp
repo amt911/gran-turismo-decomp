@@ -31,7 +31,7 @@ GT_FUNCTION(0x088D9DD0u, func_088D9DD0, Void, (Game &game, Ptr<Object_08865F04_2
     u32 target = 0u;
     Ptr<Object_0888E77C_2> object = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_0888E77C_2> first = self->f5C8;
         if (first == 0u) return;
         const u32 state = func_08917918(game, first);
@@ -65,7 +65,7 @@ GT_FUNCTION(0x088DA850u, func_088DA850, Word, (Game &game, Ptr<Object_088DA850> 
 // 0x088D9F80(self, index) first; when it answers non-zero, v0 is the signed maximum of -1 and the word at
 // word(self + 0xC0) + index * 760 + 0x1FC, else -1.
 GT_FUNCTION(0x088DA9E0u, func_088DA9E0, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 offset = index * 760u;
     u32 best = 0xFFFFFFFFu;
     if (func_088D9F80(game, self) != 0u) {
@@ -79,7 +79,7 @@ GT_FUNCTION(0x088DA9E0u, func_088DA9E0, Word, (Game &game, Ptr<Object_08865F04_2
 // The 64-bit time left until the deadline at word(self + 0x130) + 0x38 (v1:v0, capped at 60000); 0 once reached or when
 // 0x088DAA84(self) answers non-zero; 60000 with no deadline.
 GT_FUNCTION(0x088DAC34u, func_088DAC34, DoubleWord, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 left = 0u;
     if (func_088DAA84(game, self) == 0u) {
         const u64 now = func_088D9C70(game, self);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x088DAC34u, func_088DAC34, DoubleWord, (Game &game, Ptr<Object_0886
 // 0x088E4AA8(word(self + 0x640)) decides: the halfword at word(self + 0x130) + 0x10 is copied to its +0xA, or +0xA is
 // cleared; then word(self + 0x640), when present, is tail-called as 0x088E4360(object, 0xB, 1, 0), else v0 = 0.
 GT_FUNCTION(0x088DC718u, func_088DC718, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (func_088E4AA8(game, self->f5E8.f28.f2C.f4) != 0u) {
         const Ptr<Object_088DC180> record = word(game, self + 0x130u);
         record->f0[0u].fA = record->f10;

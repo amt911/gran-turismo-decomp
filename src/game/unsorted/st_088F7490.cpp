@@ -56,7 +56,7 @@ GT_FUNCTION(0x088F74DCu, func_088F74DC, Void, (Game &game, Ptr<Object_088F5BB8_2
 GT_FUNCTION(0x088F9B68u, func_088F9B68, Word, (Game &game, Ptr<Object_088F957C> self, u32 owner)) {
     constexpr u32 kGuard = 0x08D76138u;
     constexpr u32 kGlobal = 0x08D76148u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     self->f0 = 0x08CC3F38u;
     self->f4 = 0u;
@@ -90,7 +90,13 @@ GT_FUNCTION(0x088F9B68u, func_088F9B68, Word, (Game &game, Ptr<Object_088F957C> 
 // Destroys the object at word(self): releases each element of its two vectors (words +0x10/+0x14 and +4/+8), destroys the
 // ranges, moves them to the stack and clears them, then frees each old begin when non-null.
 GT_FUNCTION(0x088F9F00u, func_088F9F00, Void, (Game &game, Ptr<Object_088DAF78_1> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     Ptr<Object_088CE7F0_result> object = self->f0;
     u32 element = object->f10.f0;
@@ -113,30 +119,30 @@ GT_FUNCTION(0x088F9F00u, func_088F9F00, Void, (Game &game, Ptr<Object_088DAF78_1
     }
     func_08BBB6F8(game, address_of(object->f4), pointer_cast<Object_08BBB6F8_1>(object->f4.f0), pointer_cast<Object_08BBB6F8_2>(object->f4.f4));
     object = self->f0;
-    put(game, frame.at(0x14u), 0u);
-    put(game, frame.at(0x10u), 0u);
-    put(game, frame.at(0x18u), 0u);
-    put(game, frame.at(0x10u), object->f10.f0);
+    local_14 = 0u;
+    local_10 = 0u;
+    local_18 = 0u;
+    local_10 = object->f10.f0;
     object->f10.f0 = 0u;
-    put(game, frame.at(0x14u), object->f10.f4);
+    local_14 = object->f10.f4;
     object->f10.f4 = 0u;
-    put(game, frame.at(0x18u), object->f18);
+    local_18 = object->f18;
     object->f18 = 0u;
-    func_08BBB838(game, word(game, frame.at(0x10u)), word(game, frame.at(0x14u)));
-    const u32 first_begin = word(game, frame.at(0x10u));
+    func_08BBB838(game, local_10, local_14);
+    const u32 first_begin = local_10;
     if (first_begin != 0u) gt_libc_free(game, first_begin);
     object = self->f0;
-    put(game, frame.at(8u), 0u);
-    put(game, frame.at(4u), 0u);
-    put(game, frame.at(0xCu), 0u);
-    put(game, frame.at(4u), object->f4.f0);
+    local_8 = 0u;
+    local_4 = 0u;
+    local_C = 0u;
+    local_4 = object->f4.f0;
     object->f4.f0 = 0u;
-    put(game, frame.at(8u), object->f4.f4);
+    local_8 = object->f4.f4;
     object->f4.f4 = 0u;
-    put(game, frame.at(0xCu), object->f4.f8);
+    local_C = object->f4.f8;
     object->f4.f8 = 0u;
-    func_08BBBA34(game, word(game, frame.at(4u)), word(game, frame.at(8u)));
-    const u32 second_begin = word(game, frame.at(4u));
+    func_08BBBA34(game, local_4, local_8);
+    const u32 second_begin = local_4;
     if (second_begin != 0u) gt_libc_free(game, second_begin);
 }
 
@@ -145,8 +151,13 @@ GT_FUNCTION(0x088F9F00u, func_088F9F00, Void, (Game &game, Ptr<Object_088DAF78_1
 GT_FUNCTION(0x088FA8ACu, func_088FA8AC, Word, (Game &game, Ptr<Object_088FA8AC> self, Ptr<Object_088FA8AC_1> out, Ptr<Object_088FA8AC_2> point, Ptr<Object_088FA8AC_3> direction, u32 id)) {
     const float negated_x = -direction->f0;
     const float z = direction->f8;
-    Frame frame(game, 0xC0u);
-    put(game, frame.at(0x4u), direction);
+    GT_FRAME(0xC0u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(Vector3, local_24, 0x24u);
+    local_4 = direction;
     put_float(game, frame.at(0x38u), z);
     put_float(game, frame.at(0x3Cu), negated_x);
     put_float(game, frame.at(0x30u), z);
@@ -184,8 +195,8 @@ GT_FUNCTION(0x088FA8ACu, func_088FA8AC, Word, (Game &game, Ptr<Object_088FA8AC> 
         const u32 high = static_cast<u32>(both >> 32);
         put(game, frame.at(0x70u), low);
         put(game, frame.at(0x74u), high);
-        put(game, frame.at(0x8u), low);
-        put(game, frame.at(0xCu), high);
+        local_8 = low;
+        local_C = high;
         func_08BBBF50(game, frame.at(0x50u), low, high);
         const float along_high = float_at(game, frame.at(0x54u));
         const float along_low = float_at(game, frame.at(0x50u));
@@ -200,15 +211,15 @@ GT_FUNCTION(0x088FA8ACu, func_088FA8AC, Word, (Game &game, Ptr<Object_088FA8AC> 
         const float start_z = vertices->f0[index].f8;
         const float end_z = float_at(game, second + 8u);
         const float start_x = vertices->f0[index].f0;
-        put_float(game, frame.at(0x28u), 0.0f);
-        put_float(game, frame.at(0x24u), end_z - start_z);
-        put_float(game, frame.at(0x2Cu), start_x - end_x);
-        const Ptr<Vector3> length = func_08BBBE8C(game, frame.at(0x24u));
-        put(game, frame.at(0x0u), length);
-        func_08BBBEF8(game, frame.at(0x24u), length);
-        const float normal_z = float_at(game, frame.at(0x2Cu));
-        const float normal_x = float_at(game, frame.at(0x24u));
-        const float normal_y = float_at(game, frame.at(0x28u));
+        local_24.y = 0.0f;
+        local_24.x = end_z - start_z;
+        local_24.z = start_x - end_x;
+        const Ptr<Vector3> length = func_08BBBE8C(game, address_of(local_24));
+        local_0 = length;
+        func_08BBBEF8(game, &local_24, length);
+        const float normal_z = local_24.z;
+        const float normal_x = local_24.x;
+        const float normal_y = local_24.y;
         out->f8 = normal_z;
         out->f0 = normal_x;
         out->f4 = normal_y;
@@ -230,7 +241,7 @@ GT_FUNCTION(0x088FA8ACu, func_088FA8AC, Word, (Game &game, Ptr<Object_088FA8AC> 
 // plane entering (or exiting) the slab into `near` / `far`, a point outside moving away answers 0, and the first case
 // found continues in 0x088FB3D8(box, near, far, axis + 1); zero direction on all axes answers 0.
 GT_FUNCTION(0x088FB728u, func_088FB728, Word, (Game &game, Ptr<float> box, Ptr<Object_088FB728_1> near, Ptr<Vector3> far, Ptr<Object_088FB728_3> point, Ptr<float> direction)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     for (u32 axis = 0u;;) {
         const float at = float_at(game, point + axis * 4u);
         const float low = box[axis];
@@ -274,7 +285,7 @@ GT_FUNCTION(0x088FBE28u, func_088FBE28, Void, (Game &game, Ptr<Object_088FBC04> 
     const Ptr<Object_088FBE28_slots> slots = address_of(self->f10);
     Ptr<Object_088FBE28_slot> slot = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
         const u32 index = func_08B1BE58(game, second->f10);
         slot = address_of(slots->f0[index]);
@@ -308,7 +319,7 @@ GT_FUNCTION(0x088FE5B4u, func_088FE5B4, Word, (Game &game, Ptr<Object_088CEF14_4
 // Under the lock at self + 0x10: clears the byte at +0xB, runs 0x088FE6BC and 0x088FE308, unlocks, runs 0x08B28DC4, then
 // releases the helper at +4 through its first virtual (helper, word(self)) and clears both words.
 GT_FUNCTION(0x088FE99Cu, func_088FE99C, Void, (Game &game, Ptr<Object_088CEF14_4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const u32 lock = self + 0x10u;
     gt_libc_page_heap_heap_lock(game, lock);

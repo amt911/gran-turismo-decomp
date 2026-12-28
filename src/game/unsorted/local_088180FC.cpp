@@ -25,7 +25,7 @@ namespace {
 
 // Shape A: s0 = *a1; if s0 == 0 return 0; f = first(a0); if match(s0, f) == 0 return 0; destroy(a0, *a1); return 1.
 u32 lookup_then_match(Game &game, u32 self, u32 block, u32 first) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 s0 = word(game, block);
     if (s0 == 0u) {
         low_word_before(game, 0u); return 0u;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x088180FCu, func_088180FC, Word, (Game &game, u32 self, u32 block))
 // Vtable store, then release of the member at +0x70 and a tail call with this.
 GT_FUNCTION(0x0887E6F0u, func_0887E6F0, Word, (Game &game, Ptr<Object_0887E240> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CC1058u;
         release_pair(game, self + 0x70u);
     }
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A39078u, func_08A39078, Word, (Game &game, u32 self, u32 block))
 // Vtable store, a call with the member's value at +0x14, release of that member, tail call with this.
 GT_FUNCTION(0x08A3DB0Cu, func_08A3DB0C, Word, (Game &game, Ptr<Object_08A3DB0C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD13B0u;
         func_08A3D718(game, self->f14.f0);
         release_pair(game, self + 0x14u);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A83084u, func_08A83084, Word, (Game &game, u32 self, u32 block))
 // Call on the member at +0x368, release of the member at +0x360, tail call with this + 0x248.
 GT_FUNCTION(0x08AD075Cu, func_08AD075C, Word, (Game &game, Ptr<Object_08AD075C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B1A3F4(game, self + 0x368u);
         release_pair(game, self + 0x360u);
     }

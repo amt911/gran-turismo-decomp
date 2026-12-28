@@ -29,7 +29,7 @@ namespace {
 // Constructor of `self`: builds the sub-objects at +0x28, +0x74, +0x80, +0x90 and +0x1B0, sets the vtable word at +0x1A0,
 // reserves 8 words in the emptied vector at +0x1A4 and sets the byte at +0x1C4. Returns 1.
 GT_FUNCTION(0x08869900u, func_08869900, Word, (Game &game, Ptr<Object_08869900> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     VisibleRegisters visible(game);
     visible.set(0u, self);
     func_08B28DCC(game, address_of(self->f0));
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08869900u, func_08869900, Word, (Game &game, Ptr<Object_08869900> 
 
 // Translates the open `flags` into the system's ones and opens `path` with permissions 0644.
 GT_FUNCTION(0x08B7748Cu, func_08B7748C, Word, (Game &game, u32 path, u32 flags)) {
-    Frame frame(game, 0x30u);
+    GT_SHARED_FRAME(0x30u);
     // The variadic tail is spilled into the frame.
     for (u32 n = 2u; n < 8u; ++n) put(game, frame.at(0x10u + 4u * n), later_argument(game, n));
     u32 mode = 0u;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B7748Cu, func_08B7748C, Word, (Game &game, u32 path, u32 flags))
 GT_FUNCTION(0x08BDB740u, func_08BDB740, Void, (Game &game, Ptr<Object_08BDB740> start, Ptr<Object_08BDB740_1> end)) {
     u32 spare = later_argument(game, 3u);
     const s32 length = signed_of(end - start);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (length < 0x10) return;
     const s32 count = length >> 3;
     const s32 top = (count - 2) / 2;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08BDB740u, func_08BDB740, Void, (Game &game, Ptr<Object_08BDB740> 
 GT_FUNCTION(0x08BDB9ECu, func_08BDB9EC, Void, (Game &game, Ptr<Object_08BDB740> start, Ptr<Object_08BDB740_1> end)) {
     u32 spare = later_argument(game, 3u);
     const u32 length = end - start;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(length) < 0x10) return;
     u32 record = end;
     s32 left = signed_of(length);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08BDB9ECu, func_08BDB9EC, Void, (Game &game, Ptr<Object_08BDB740> 
 
 // Heap sort of the 8-byte pairs in [first, last): the top goes to the end and func_08C3E380 sifts the displaced pair into the smaller heap.
 GT_FUNCTION(0x08C3E450u, func_08C3E450, Void, (Game &game, Ptr<Object_08AD6A00> first, u32 last)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     s32 bytes = signed_of(last - first);
     while (bytes >= 16) {
         last -= 8u;

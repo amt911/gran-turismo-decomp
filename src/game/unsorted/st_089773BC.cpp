@@ -66,7 +66,7 @@ GT_FUNCTION(0x0897767Cu, func_0897767C, Word, (Game &game, Ptr<Object_08977674> 
     u32 target;
     u32 method;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 busy = u8_at(game, self + 0x1B4u);
         if (busy != 0u) return busy;
         target = func_08977260(game, pointer_cast<Object_08977260>(self));
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08977760u, func_08977760, Word, (Game &game, Ptr<Object_08977760> 
 GT_FUNCTION(0x08977790u, func_08977790, Void, (Game &game, Ptr<Object_08977790> self, float value)) {
     u32 target;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 busy = self->f1B4;
         if (busy != 0u) return;
         target = func_08977260(game, pointer_cast<Object_08977260>(self));
@@ -113,7 +113,7 @@ GT_FUNCTION(0x089777E0u, func_089777E0, Word, (Game &game, Ptr<Object_08977674> 
     u32 target;
     u32 method;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 busy = u8_at(game, self + 0x1B4u);
         if (busy != 0u) return busy;
         target = func_08977260(game, pointer_cast<Object_08977260>(self));
@@ -129,18 +129,21 @@ GT_FUNCTION(0x089777E0u, func_089777E0, Word, (Game &game, Ptr<Object_08977674> 
 // Builds a list of four float objects from the four floats 0x089772F4 reads off the source of the second argument, converts the
 // list (0x08A983E8) and stores the result in the holder `out` (first argument).
 GT_FUNCTION(0x089795ACu, MUpdateContext_getProjectionArea, Word, (Game &game, u32 out, u32 a1)) {
-    Frame frame(game, 0x50u);
-    const u32 source_slot = frame.at(0x14u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(Object_089772F4_2, local_1C, 0x1Cu);
+    GT_LOCAL(Object_089772F4_3, local_20, 0x20u);
+    GT_LOCAL(Object_089772F4_4, local_24, 0x24u);
+    GT_LOCAL(u32, source_slot, 0x14u);
     const u32 result_slot = frame.at(0u);
-    const u32 list_slot = frame.at(0x28u);
-    func_08978000(game, source_slot, a1);
-    const Ptr<Object_089772F4> source = word(game, source_slot);
+    GT_LOCAL(u32, list_slot, 0x28u);
+    func_08978000(game, &source_slot, a1);
+    const Ptr<Object_089772F4> source = source_slot;
     if (source == 0u) gt_core_null_object_check(game);
-    func_089772F4(game, source, frame.at(0x18u), frame.at(0x1Cu), frame.at(0x20u), frame.at(0x24u));
-    func_08A98C1C(game, list_slot, 4u);
+    func_089772F4(game, source, frame.at(0x18u), &local_1C, &local_20, &local_24);
+    func_08A98C1C(game, &list_slot, 4u);
 
     for (u32 index = 0u; index < 4u; ++index) {
-        const Ptr<Object_089795AC_list> list = word(game, list_slot);
+        const Ptr<Object_089795AC_list> list = list_slot;
         const float number = float_at(game, frame.at(0x18u + index * 4u));
         const u32 number_slot = frame.at(0x10u - index * 4u);
         const u32 element = list->f14 + index * 4u;
@@ -149,28 +152,28 @@ GT_FUNCTION(0x089795ACu, MUpdateContext_getProjectionArea, Word, (Game &game, u3
         gt_core_holder_destroy(game, number_slot);
     }
 
-    func_08A983E8(game, result_slot, list_slot);
+    func_08A983E8(game, result_slot, address_of(list_slot));
     if (out != result_slot) gt_core_holder_reset(game, out, word(game, result_slot));
     gt_core_holder_destroy(game, result_slot);
-    gt_core_holder_destroy(game, list_slot);
-    return gt_core_holder_destroy(game, source_slot);
+    gt_core_holder_destroy(game, &list_slot);
+    return gt_core_holder_destroy(game, &source_slot);
 }
 
 // When the third argument is positive, takes the source of the second argument, reads a value from it with 0x089797C0 (fourth
 // argument) and stores it as an integer object in the holder `out` (first argument).
 GT_FUNCTION(0x08979820u, MUpdateContext_addTickCallback, Void, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_089797C0_1> key)) {
-    Frame frame(game, 0x30u);
-    const u32 source_slot = frame.at(0u);
-    const u32 number_slot = frame.at(4u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, source_slot, 0u);
+    GT_LOCAL(u32, number_slot, 4u);
     if (count <= 0) return;
-    func_08978000(game, source_slot, a1);
-    const u32 source = word(game, source_slot);
+    func_08978000(game, &source_slot, a1);
+    const u32 source = source_slot;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 number = func_089797C0(game, source, key);
-    adhoc_new_integer_object(game, number_slot, number);
-    if (out != number_slot) gt_core_holder_reset(game, out, word(game, number_slot));
-    gt_core_holder_destroy(game, number_slot);
-    gt_core_holder_destroy(game, source_slot);
+    adhoc_new_integer_object(game, address_of(number_slot), number);
+    if (out != address_of(number_slot)) gt_core_holder_reset(game, out, number_slot);
+    gt_core_holder_destroy(game, &number_slot);
+    gt_core_holder_destroy(game, &source_slot);
 }
 
 // Calls 0x08979D50 on the object the global at 0x08CF4060 points to.

@@ -18,17 +18,18 @@ namespace {
 // Builds a value at frame +4 with `build`, reports a null one through the null check, unwraps it with `unwrap`,
 // destroys the temporary, makes a long object from `produce` at frame +0, assigns it to `target` and destroys it.
 u32 value_from_pair(Game &game, u32 target, u32 build, u32 unwrap, u32 produce) {
-    Frame frame(game, 0x20u);
-    const u32 temporary = frame.at(4u);
-    call_address(game, build, {temporary});
-    u32 value = word(game, temporary);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, temporary, 4u);
+    call_address(game, build, {address_of(temporary)});
+    u32 value = temporary;
     if (value == 0u) gt_core_null_object_check(game);
     value = call_address(game, unwrap, {value}).v0;
-    gt_core_holder_destroy(game, temporary);
+    gt_core_holder_destroy(game, &temporary);
     const GuestResult produced = call_address(game, produce, {value});
-    adhoc_new_long_object(game, frame.at(0u), produced.a1, produced.v0, produced.v1);
-    if (target != frame.at(0u)) gt_core_holder_reset(game, target, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_long_object(game, &local_0, produced.a1, produced.v0, produced.v1);
+    if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

@@ -22,7 +22,8 @@ void resolve_member(Runtime &rt, u32 base, u32 adjust, u32 pointer, u32 &object,
 // them). The second member pointer at +0x24/+0x28 is called on its result; v0 is not set before that jalr, so it keeps the
 // value `construct` (0x08BF7C08(sp, a2)) returned. 0x08A5B9EC releases the object on the frame.
 GT_FUNCTION(0x08BF8858u, func_08BF8858, Word, (Game &game, Ptr<Object_08BF8858> self, Ptr<Object_08BF8858_1> holder, Ptr<Object_08969500_3> argument_value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 adjust = self->f18;
     const u32 base = holder->f0;
     const u32 pointer = self->f14;
@@ -31,9 +32,9 @@ GT_FUNCTION(0x08BF8858u, func_08BF8858, Word, (Game &game, Ptr<Object_08BF8858> 
     resolve_member(game, base, adjust, pointer, object, target);
     const u32 first = call_pointer(game, target, {object, base, pointer, adjust}).v0;
     resolve_member(game, first, self->f28, self->f24, object, target);
-    func_08BF7C08(game, frame.at(0), argument_value);
-    call_address(game, target, {object, frame.at(0)});
-    return gt_core_holder_destroy(game, frame.at(0));
+    func_08BF7C08(game, address_of(local_0), argument_value);
+    call_address(game, target, {object, address_of(local_0)});
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace gt::game

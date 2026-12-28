@@ -15,7 +15,7 @@ using namespace structured;
 
 // Calls the function pointer stored at self + 0x30 with the word at self + 0x34 as its only argument; v0 is 0 when there is none.
 GT_FUNCTION(0x0889349Cu, func_0889349C, Word, (Game &game, Ptr<Object_088932A0> self, Ptr<Object_0889349C_1> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 method = self->f30;
     if (method == 0u) {
         return 0u;
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08893768u, func_08893768, Word, (Game &game, Ptr<Object_088936D4> 
 
 // Copies the 64-bit value at self + 0x54 into a stack temporary and calls 0x088B160C with its address.
 GT_FUNCTION(0x0889496Cu, func_0889496C, Word, (Game &game, Ptr<Object_088947F8> self, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088947F8_1> low = self->f54;
     const u32 high = self->f58;
     put(game, frame.at(0u), low);
@@ -44,7 +44,7 @@ GT_FUNCTION(0x0889496Cu, func_0889496C, Word, (Game &game, Ptr<Object_088947F8> 
 // Byte-swaps the word value and stores it at +0x18 of the object at *holder after 0x08894B60 ran on it; nothing when *holder is null.
 GT_FUNCTION(0x08894E8Cu, func_08894E8C, Word, (Game &game, Ptr<Object_08894B70> holder, u32 value)) {
     Ptr<Object_08894B60> returned = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 swapped = __builtin_bswap32(value);
     const Ptr<Object_08894B60> object = holder->f0;
     returned = object;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08894E8Cu, func_08894E8C, Word, (Game &game, Ptr<Object_08894B70> 
 
 // Checks the byte-swapped magic 0x4D4E504C and the word 0x64 after it at the pointer from 0x08894B68; returns 1 when both match.
 GT_FUNCTION(0x08895580u, func_08895580, Word, (Game &game, u32 a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08895580_p> p = func_08894B68(game, a0);
     u32 result = 0u;
     if (__builtin_bswap32(p->f0) == 0x4D4E504Cu) {
@@ -76,7 +76,7 @@ GT_FUNCTION(0x088963C4u, func_088963C4, Void, (Game &game, Ptr<Object_0889605C> 
 
 // Copies the 64-bit value at self + 0x58 into a stack temporary and calls 0x088B160C with its address.
 GT_FUNCTION(0x0889658Cu, func_0889658C, Word, (Game &game, Ptr<Object_08895E74> self, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 low = self->f58;
     const u32 high = self->f5C;
     put(game, frame.at(0u), low);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x088970ECu, func_088970EC, Void, (Game &game, Ptr<Object_088970EC> 
 // Sets this->vtable = 0x08CC20A8, calls virtual +4 on the objects at +0x38 and +0x30 and clears both fields, then tail-calls 0x088F897C(this).
 GT_FUNCTION(0x0889836Cu, func_0889836C, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088C4D5C> first = word(game, self + 0x38u);
         self->f0 = 0x08CC20A8u;
         if (first != 0u) call_virtual(game, first, 4u, {first});
@@ -112,7 +112,7 @@ GT_FUNCTION(0x0889836Cu, func_0889836C, Word, (Game &game, Ptr<Object_08865F04_2
 // Calls 0x088F9190(this, _, x), then tail-calls virtual +0x24 of the object at this + 0x40 with (object, x); returns nothing when that is null.
 GT_FUNCTION(0x08898804u, func_08898804, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 a1, u32 x, u32 a3, u32 a4, u32 a5)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_088F9190(game, pointer_cast<u32>(self), a1, x, a3, a4, a5);
     }
     const Ptr<Object_088984E4> object = word(game, self + 0x40u);

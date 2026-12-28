@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -16,7 +17,9 @@ namespace {
 // and the two word pairs at a2 / a3 stored at +0x14/+0x18 and +0x1C/+0x20, is put in a frame slot, handed to 0x08A5D414 and
 // 0x08A7C5C8(a0, slot copy) and the copy released with 0x08A5B9EC.
 void new_registered_object(Game &game, u32 holder, u32 argument_value, u32 first_pair, u32 second_pair, u32 vtable) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
     const u32 second_low = word(game, second_pair);
     const u32 first_low = word(game, first_pair);
     const u32 second_high = word(game, second_pair + 4u);
@@ -28,10 +31,10 @@ void new_registered_object(Game &game, u32 holder, u32 argument_value, u32 first
     put(game, object + 0x14u, first_low);
     put(game, object + 0x20u, second_high);
     put(game, object + 0x1Cu, second_low);
-    put(game, frame.at(0), object);
-    func_08A5D414(game, frame.at(4), frame.at(0));
-    func_08A7C5C8(game, holder, frame.at(4));
-    gt_core_holder_destroy(game, frame.at(4));
+    local_0 = object;
+    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A7C5C8(game, holder, &local_4);
+    gt_core_holder_destroy(game, &local_4.f0);
 }
 
 } // namespace

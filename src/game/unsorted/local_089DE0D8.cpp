@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BF.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A3.hpp"
@@ -18,7 +19,8 @@ namespace {
 // Copies `count` float pairs from `source` into one of the two vectors at self + base (12 bytes apart, chosen by
 // bit `bit` of self+0x140), after shrinking (08BF1080) or growing (08BF1768) it. The vector's begin is re-read per pair.
 void assign_points(Game &game, u32 self, u32 source, u32 count, u32 base, u32 bit) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08BF1768_3, local_0, 0u);
     const u32 field = self + base + bit_field(word(game, self + 0x140u), bit, 1u) * 12u;
     const u32 begin = word(game, field);
     const u32 end = word(game, field + 4u);
@@ -26,7 +28,7 @@ void assign_points(Game &game, u32 self, u32 source, u32 count, u32 base, u32 bi
     if (count < room) {
         func_08BF1080(game, field, begin + count * 8u, end);
     } else {
-        func_08BF1768(game, field, end, count - room, frame.at(0u));
+        func_08BF1768(game, field, end, count - room, &local_0);
     }
     for (u32 index = 0u; index < count; ++index) {
         const u32 flag = bit_field(word(game, self + 0x140u), bit, 1u);
@@ -51,28 +53,30 @@ GT_FUNCTION(0x089DE240u, func_089DE240, Void, (Game &game, Ptr<Object_089DE0D8> 
 
 // Writes to the time held by `out` (a holder) the 64-bit difference between the time of `source` and the value of 08B2DFB4.
 GT_FUNCTION(0x08A33AA8u, MTime_toGMT, Word, (Game &game, u32 out, u32 source)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32[5], local_4, 4u);
     const u64 offset = func_08B2DFB4(game);
-    func_08A33604(game, frame.at(0u), source);
-    const Ptr<Object_08A33AA8_holder> holder = word(game, frame.at(0u));
+    func_08A33604(game, &local_0, source);
+    const Ptr<Object_08A33AA8_holder> holder = local_0;
     if (holder == 0u) gt_core_null_object_check(game);
     const u64 local = func_08B1B668(game, address_of(holder->f14));
-    gt_core_holder_destroy(game, frame.at(0u));
-    func_08A337A8(game, frame.at(4u));
-    const Ptr<Object_08A33AA8_target> target = word(game, frame.at(4u));
+    gt_core_holder_destroy(game, &local_0);
+    func_08A337A8(game, &local_4[0]);
+    const Ptr<Object_08A33AA8_target> target = local_4[0];
     if (target == 0u) gt_core_null_object_check(game);
     const u64 difference = local - offset;
     const u64 answer = func_08B1B740(game, static_cast<u32>(difference), static_cast<u32>(difference >> 32));
     const u32 low = static_cast<u32>(answer);
     const u32 high = static_cast<u32>(answer >> 32);
-    put(game, frame.at(0x10u), low);
-    put(game, frame.at(0x14u), high);
-    put(game, frame.at(8u), low);
-    put(game, frame.at(0xCu), high);
+    local_4[3] = low;
+    local_4[4] = high;
+    local_4[1] = low;
+    local_4[2] = high;
     target->f18 = high;
     target->f14 = low;
-    if (out != frame.at(4u)) gt_core_holder_reset(game, out, word(game, frame.at(4u)));
-    return gt_core_holder_destroy(game, frame.at(4u));
+    if (out != address_of(local_4[0])) gt_core_holder_reset(game, out, local_4[0]);
+    return gt_core_holder_destroy(game, &local_4[0]);
 }
 
 } // namespace gt::game

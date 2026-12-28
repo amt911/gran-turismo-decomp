@@ -109,7 +109,7 @@ constexpr u32 kDistBase = 0x08CE0B5Cu;
 // Decodes the compressed stream described by the object's reader fields, building and using Huffman tables.
 // Returns 1 after a final block is flushed successfully, or 0 on failure.
 GT_FUNCTION(0x08B25968u, func_08B25968, Word, (Game &game, Ptr<Object_08B24DA4> self)) {
-    Frame frame(game, 0x1A0u);
+    GT_FRAME(0x1A0u);
     const u32 sp = frame.at(0u);
     auto set8 = [&](Ptr<u8> a, u32 v) { *a = v; };
     Reader r{game, self};

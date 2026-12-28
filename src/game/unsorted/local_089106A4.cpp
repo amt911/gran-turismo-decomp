@@ -26,7 +26,7 @@ GT_FUNCTION(0x089106A4u, func_089106A4, Void, (Game &game)) {
     float answer = 0.0f;
     float kept_f21 = 0.0f;
     float kept_f20 = 0.0f;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     kept_f21 = std::bit_cast<float>(0x3D4CCCCDu);
     kept_f20 = std::bit_cast<float>(0x40135D8Eu);
     for (u32 row = 0; row < 5; ++row) {

@@ -25,11 +25,11 @@ u32 value_truth(Game &game, u32 value_holder, u32 message) {
 // holder's object (null: func_08A5BB7C(message)); mode 0: the result becomes whether the byte o + field is set;
 // mode 1: the byte o + base + set_field = value's truth and o + base + flag_field = 1; other modes do nothing (v0 1).
 u32 flagged_byte_property(Game &game, u32 result, u32 a1, u32 mode, u32 value_holder, u32 maker, u32 message, u32 field, u32 value_message, u32 base, u32 flag_field, u32 set_field) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
-        const u32 holder = frame.at(4u);
-        call_address(game, maker, {holder, a1});
-        const u32 object = word(game, holder);
+        GT_LOCAL(u32, holder, 4u);
+        call_address(game, maker, {address_of(holder), a1});
+        const u32 object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 byte = u8_at(game, object + field);
         {
@@ -39,18 +39,18 @@ u32 flagged_byte_property(Game &game, u32 result, u32 a1, u32 mode, u32 value_ho
             if (result != temporary) gt_core_holder_reset(game, result, word(game, temporary));
             gt_core_holder_destroy(game, temporary);
         }
-        return gt_core_holder_destroy(game, holder);
+        return gt_core_holder_destroy(game, &holder);
     }
     low_word_before(game, 1u);
     if (mode != 1u) return 1u;
-    const u32 holder = frame.at(0u);
-    call_address(game, maker, {holder, a1});
-    const u32 object = word(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    call_address(game, maker, {address_of(holder), a1});
+    const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 truth = value_truth(game, value_holder, value_message) != 0u ? 1u : 0u;
     put8(game, object + base + flag_field, static_cast<u8>(mode));
     put8(game, object + base + set_field, static_cast<u8>(truth));
-    return gt_core_holder_destroy(game, holder);
+    return gt_core_holder_destroy(game, &holder);
 }
 
 } // namespace

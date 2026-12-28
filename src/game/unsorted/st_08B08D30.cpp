@@ -27,7 +27,7 @@ GT_FUNCTION(0x08B093A4u, func_08B093A4, DoubleWord, (Game &, u32, u32 mode)) {
 
 // Calls 0x08B3453C on the string at 0x08D473E8 and returns the low byte of its result.
 GT_FUNCTION(0x08B0976Cu, func_08B0976C, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08B3453C(game, 0x08D473E8u) & 0xFFu;
 }
 

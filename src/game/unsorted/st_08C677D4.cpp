@@ -86,7 +86,7 @@ using namespace st_08C677D4;
 
 // Calls 0x08C699FC(a0, copy of the pair at a1, copy of the pair at a2, a3, t0, t1) and returns its result.
 GT_FUNCTION(0x08C6A670u, func_08C6A670, Word, (Game &game, Ptr<Object_08C59B3C> object, Ptr<Object_08C6A670_1> left, Ptr<Object_08C6A670_2> right, Ptr<Object_08C699FC_3> a3, u32 a4, u32 a5)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x38u}, {17u, 0x34u}, {16u, 0x30u}});
     const u32 right_low = right->f0;
     const u32 left_high = left->f4;

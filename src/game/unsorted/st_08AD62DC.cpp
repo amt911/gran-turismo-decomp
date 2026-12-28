@@ -51,7 +51,7 @@ GT_FUNCTION(0x08AD62DCu, func_08AD62DC, Word, (Game &game, Ptr<Object_08AD62DC> 
 // When item (a1) is set: 0x08C3E24C on (object, item), its result goes to 0x08B2A934 for object + 0x1C with flag 0, then 0x08B2B800(object, item).
 GT_FUNCTION(0x08AD6334u, func_08AD6334, Void, (Game &game, Ptr<Object_08AD6334> object, Ptr<Object_08AD6334_1> item)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (item == 0u) return;
         const u32 value = func_08C3E24C(game, object, item);
         func_08B2A934(game, address_of(object->f1C), value, 0u);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08AD6334u, func_08AD6334, Void, (Game &game, Ptr<Object_08AD6334> 
 
 // Looks up the current item of the object (a0); when there is one, 0x08B2A934 gets its 0x08C3E24C value with flag 1. Returns the item.
 GT_FUNCTION(0x08AD63FCu, func_08AD63FC, Word, (Game &game, Ptr<Object_08AD6334> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AD63FC_result> found = func_08B2B7D8(game, object);
     if (found != 0u) {
         const u32 value = func_08C3E24C(game, object, found);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AD63FCu, func_08AD63FC, Word, (Game &game, Ptr<Object_08AD6334> 
 
 // Fills out (a1) with {0x08ABB9E8(key a2), extra t0} and returns 1; returns 0 when busy (a3), extra is 0 or nothing is found.
 GT_FUNCTION(0x08AD650Cu, func_08AD650C, Word, (Game &game, Ptr<Object_08AD1D38_1>, Ptr<Object_08AD1F9C_2> out, u32 key, u32 busy, u32 extra)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     out->f0 = 0u;
     u32 stored = 0u;
     if (busy == 0u && extra != 0u) {
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08AD650Cu, func_08AD650C, Word, (Game &game, Ptr<Object_08AD1D38_1
 // Teardown of the object (a0): frees what 0x08B2B6F4 returns, releases the pointer at +0x20 when set, then goes to 0x08C3E128.
 GT_FUNCTION(0x08AD690Cu, func_08AD690C, Word, (Game &game, Ptr<Object_08AD68C8> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 buffer = func_08B2B6F4(game, object);
         gt_libc_free(game, buffer);
         const u32 field_20 = object->f20;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08AD690Cu, func_08AD690C, Word, (Game &game, Ptr<Object_08AD68C8> 
 GT_FUNCTION(0x08AD9404u, func_08AD9404, Void, (Game &game)) {
     constexpr Ptr<Object_08AD9404_state> state = 0x08D405D0u;
     constexpr Ptr<Object_08AD9404_log_flags> log_flags = 0x08CDFB3Cu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 running = state->f0;
     if (running == 0u) {
         const u32 flags = log_flags->f0;
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08AD9404u, func_08AD9404, Void, (Game &game)) {
 // Per-frame update with a time step (f12): clamps it to [0, limit at 0x08CB6070] and runs the sub-module updates between two calls on the handle.
 GT_FUNCTION(0x08AD95ECu, func_08AD95EC, Void, (Game &game, float step)) {
     constexpr Ptr<Object_08AD95EC_state> state = 0x08D405D0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08AEB908(game, state->f28);
     const float limit = float_at(game, 0x08CB6070u);
     float clamped = limit;  // also for a NaN step
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08AD95ECu, func_08AD95EC, Void, (Game &game, float step)) {
 // Selects the current index (a0, below 3) of the module state and returns the previous one; logs and returns -1 for any other index.
 GT_FUNCTION(0x08AD97D8u, func_08AD97D8, Word, (Game &game, u32 index)) {
     constexpr Ptr<Object_08AD97D8_state> state = 0x08D405D0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 previous = state->f14;
     if (index < 3u) {
         if (previous != index) {
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08AD97D8u, func_08AD97D8, Word, (Game &game, u32 index)) {
 
 // Unless blocked (a0, returned as is): when 0x08AE0968(object a2) has bit 0 set, calls callback (a1) with (object, value a3). Returns 0 otherwise.
 GT_FUNCTION(0x08AD98F0u, func_08AD98F0, Void, (Game &game, u32 blocked, u32 callback, u32 object, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (blocked != 0u) return;
     const u32 enabled = func_08AE0968(game, object) & 1u;
     low_word_before(game, enabled);

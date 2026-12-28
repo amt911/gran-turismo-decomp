@@ -22,7 +22,7 @@ using namespace structured;
 // Checks entry count-1 of the owner's table for the object and updates bit 1 of the object's flag byte at +0x4F.
 // Arguments: object, owner (table at +0x10), value, count. Returns the object's word +0, or 0 for a count of 0.
 GT_FUNCTION(0x088F13A4u, func_088F13A4, Word, (Game &game, Ptr<Object_088F1098> self, Ptr<Object_088F024C_1> owner, u32 value, u32 count)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_088F1288(game, pointer_cast<Object_088F1288>(self));
     if (count == 0u) return 0u;
     const u32 index = count - 1u;
@@ -58,19 +58,19 @@ GT_FUNCTION(0x088F13A4u, func_088F13A4, Word, (Game &game, Ptr<Object_088F1098> 
 
 // MMusic::getGroups(out, music): builds a list with one string holder for each group of the music object and copies its holder to `out`.
 GT_FUNCTION(0x08A3C544u, MMusic_getGroups, Word, (Game &game, u32 out, u32 source_music)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 allocator = frame.at(1u);
-    const u32 text = frame.at(4u);
-    const u32 element_holder = frame.at(8u);
-    const u32 music_holder = frame.at(0xCu);
+    GT_LOCAL(u32, text, 4u);
+    GT_LOCAL(u32, element_holder, 8u);
+    GT_LOCAL(u32, music_holder, 0xCu);
     const u32 list_holder = frame.at(0x10u);
     const u32 saved_out = frame.at(0x20u);
     put(game, saved_out, out);
-    func_08A3A9D0(game, music_holder, source_music);
-    const Ptr<Object_08A3C544_object> object = word(game, music_holder);
+    func_08A3A9D0(game, &music_holder, source_music);
+    const Ptr<Object_08A3C544_object> object = music_holder;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08ABCA48> source = object->f14;
-    gt_core_holder_destroy(game, music_holder);
+    gt_core_holder_destroy(game, &music_holder);
     const u32 count = func_08ABCA48(game, source);
     func_08A98C1C(game, list_holder, count);
     u32 destination = word(game, saved_out);
@@ -80,11 +80,11 @@ GT_FUNCTION(0x08A3C544u, MMusic_getGroups, Word, (Game &game, u32 out, u32 sourc
             const Ptr<Object_08A3C544_vector> vector = word(game, list_holder);
             const u32 element = vector->f14 + (index << 2);
             const u32 item = func_08ABCA74(game, source, index);
-            func_08B85EB8(game, text, item, allocator);
-            func_08A6D2D4(game, element_holder, text);
-            if (element != element_holder) gt_core_holder_reset(game, element, word(game, element_holder));
-            gt_core_holder_destroy(game, element_holder);
-            const u32 data = word(game, text);
+            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), item, allocator);
+            func_08A6D2D4(game, &element_holder, &text);
+            if (element != address_of(element_holder)) gt_core_holder_reset(game, element, element_holder);
+            gt_core_holder_destroy(game, &element_holder);
+            const u32 data = text;
             if (data - 0xCu != 0x08D74FD0u) {
                 const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
                 if (static_cast<s32>(references) <= 0) func_08B8542C(game, data - 0xCu);

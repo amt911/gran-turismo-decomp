@@ -16,15 +16,15 @@ using namespace structured;
 // Gcd-cycle rotate of the 4-byte reference-counted elements in [first, last) about middle; first == middle returns with
 // v0 untouched, last == middle returns last - first. Swaps go through 0x08A5BAD8, the temporary is copied by
 // 0x08A76ABC and destroyed by 0x08A5B9EC.
-GT_FUNCTION(0x08C2E514u, func_08C2E514, Void, (Game &game, Ptr<Object_08808608> a0, Ptr<u32> a1, u32 a2)) {
-    const Ptr<Object_08808608> first = a0;
+GT_FUNCTION(0x08C2E514u, func_08C2E514, Void, (Game &game, Ptr<u32> a0, Ptr<u32> a1, u32 a2)) {
+    const Ptr<u32> first = a0;
     const Ptr<u32> middle = a1;
     const u32 last = a2;
     if (first == middle) return;
     if (last == middle) {
         return;
     }
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const s32 total = static_cast<s32>(last - first) >> 2;
     const s32 k = static_cast<s32>(middle - first) >> 2;
     const s32 l = total - k;
@@ -46,19 +46,19 @@ GT_FUNCTION(0x08C2E514u, func_08C2E514, Void, (Game &game, Ptr<Object_08808608> 
     u32 forward_limit = first + other_step;
     do {
         func_08A76ABC(game, frame.at(0u), cursor);
-        Ptr<Object_08808608> resting = cursor;
+        Ptr<u32> resting = cursor;
         if (forwards) {
             const s32 cycles = l / divisor;
             if (cycles > 0) {
-                Ptr<Object_08808608> p = cursor;
+                Ptr<u32> p = cursor;
                 for (s32 j = 0; j != cycles; ++j) {
                     if (p > forward_limit) {
-                        const Ptr<Object_08808608> back = p - other_step;
-                        if (back != p) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(p), back->f0[0u]);
+                        const Ptr<u32> back = p - other_step;
+                        if (back != p) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(p), *back);
                         p = back;
                     }
-                    const Ptr<Object_08808608> next = p + step;
-                    if (next != p) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(p), next->f0[0u]);
+                    const Ptr<u32> next = p + step;
+                    if (next != p) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(p), *next);
                     p = next;
                 }
                 resting = p;
@@ -66,16 +66,16 @@ GT_FUNCTION(0x08C2E514u, func_08C2E514, Void, (Game &game, Ptr<Object_08808608> 
         } else {
             const s32 cycles = k / divisor - 1;
             if (cycles > 0) {
-                Ptr<Object_08808608> p = cursor;
+                Ptr<u32> p = cursor;
                 for (s32 j = 0; j != cycles; ++j) {
                     const u32 limit = word(game, frame.at(0x10u));
                     if (p < limit) {
-                        const Ptr<Object_08808608> next = p + step;
-                        if (p != next) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(p), next->f0[0u]);
+                        const Ptr<u32> next = p + step;
+                        if (p != next) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(p), *next);
                         p = next;
                     }
-                    const Ptr<Object_08808608> back = p - other_step;
-                    if (p != back) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(p), back->f0[0u]);
+                    const Ptr<u32> back = p - other_step;
+                    if (p != back) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(p), *back);
                     p = back;
                 }
                 resting = p;

@@ -16,7 +16,7 @@ using namespace structured;
 // carry `carry` through the 16-bit halves; a nonzero final carry is appended (growing via 0x08B82260 / memcpy / 0x08B82318).
 // `owner` is the allocator object. Returns the array (its new block after a growth).
 GT_FUNCTION(0x08B81378u, func_08B81378, Word, (Game &game, Ptr<Object_08B35E30> owner, Ptr<Object_08B81378_1> record, u32 multiplier, u32 carry)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0x14u}, {16u, 0x0u}});
     const u32 count = record->f10;
     Ptr<u32> data = address_of(record->f14[0u]);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B81378u, func_08B81378, Word, (Game &game, Ptr<Object_08B35E30> 
 
 // In state 3: resets eight entries, frees the handle and moves to state 1; answers 0 on success, 0x80440004 otherwise.
 GT_FUNCTION(0x08B826A0u, func_08B826A0, Word, (Game &game)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (word(game, 0x08D72E4Cu) != 3u) {
         return 0x80440004u;
     }
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08B826A0u, func_08B826A0, Word, (Game &game)) {
 // Stores an 8-entry record (index 0..7, 0x40 bytes each, table 0x08D73CD4) from two pointers (or one shared handle when
 // flags & 0x400) and flags; answers a 0x8044000x status on failure, 0 after writing the record.
 GT_FUNCTION(0x08B82764u, func_08B82764, Word, (Game &game, u32 index, u32 first, u32 second, u32 flags)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (index >= 8u) {
         return 0x80440005u;
     }

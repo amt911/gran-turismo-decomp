@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C1B4D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A7.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A9.hpp"
@@ -27,7 +28,7 @@ using namespace structured;
 
 // Destroys a subtree of the tree `tree`: recurses into each node's +0xC child, frees the node (0x18 bytes) and goes on along +8.
 GT_FUNCTION(0x08C1EC60u, func_08C1EC60, Void, (Game &game, u32 tree, Ptr<Object_08C1EC60_1> node)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     while (node != 0u) {
         func_08C1EC60(game, tree, node->fC);
         const Ptr<Object_08C1EC60_1> next = node->f8;
@@ -45,7 +46,7 @@ using namespace structured;
 // Tears down an object: calls 0x08C1B474 on it, installs the table 0x08CD1E60 and continues with 0x08B28DCC on its member at +0x110.
 GT_FUNCTION(0x08C1B4D8u, func_08C1B4D8, Word, (Game &game, Ptr<Object_08C1B4A0> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08C1B474(game, address_of(object->f0));
         object->f0 = 0x08CD1E60u;
     }
@@ -54,8 +55,10 @@ GT_FUNCTION(0x08C1B4D8u, func_08C1B4D8, Word, (Game &game, Ptr<Object_08C1B4A0> 
 
 // Takes the bounds of a range from 0x08C1B7AC and 0x08C1BC9C (object, key), counts the steps between them and passes the range to
 // 0x08C1C304. Returns the count.
-GT_FUNCTION(0x08C1C42Cu, func_08C1C42C, Void, (Game &game, Ptr<Object_0896BF44> object, Ptr<Object_08808608> key)) {
-    Frame frame(game, 0x30u);
+GT_FUNCTION(0x08C1C42Cu, func_08C1C42C, Void, (Game &game, Ptr<Object_0896BF44> object, Ptr<u32> key)) {
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08B5F174> first = func_08C1B7AC(game, object, key);
     const Ptr<Object_08B5F174> last = func_08C1BC9C(game, object, key);
     u32 count = 0u;
@@ -66,15 +69,17 @@ GT_FUNCTION(0x08C1C42Cu, func_08C1C42C, Void, (Game &game, Ptr<Object_0896BF44> 
             ++count;
         } while (cursor != last);
     }
-    put(game, frame.at(0u), first);
-    put(game, frame.at(4u), last);
+    local_0 = first;
+    local_4 = last;
     func_08C1C304(game, object, first, last);
 }
 
 // Takes the bounds of a range from 0x08C1BAF8 and 0x08C1BA58 (object, key), counts the steps between them and passes the range to
 // 0x08C1C4B8. Returns the count.
-GT_FUNCTION(0x08C1C5E0u, func_08C1C5E0, Void, (Game &game, Ptr<Object_0896BF44> object, Ptr<Object_08808608> key)) {
-    Frame frame(game, 0x30u);
+GT_FUNCTION(0x08C1C5E0u, func_08C1C5E0, Void, (Game &game, Ptr<Object_0896BF44> object, Ptr<u32> key)) {
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08B5F174> first = func_08C1BAF8(game, object, key);
     const Ptr<Object_08B5F174> last = func_08C1BA58(game, object, key);
     u32 count = 0u;
@@ -85,15 +90,15 @@ GT_FUNCTION(0x08C1C5E0u, func_08C1C5E0, Void, (Game &game, Ptr<Object_0896BF44> 
             ++count;
         } while (cursor != last);
     }
-    put(game, frame.at(0u), first);
-    put(game, frame.at(4u), last);
+    local_0 = first;
+    local_4 = last;
     func_08C1C4B8(game, object, first, last);
 }
 
 // std::string::find(character, position): the offset of the character (searched by 0x08B79998) from the start of the string, or -1.
 // The string's length is the word 0xC bytes before its characters.
 GT_FUNCTION(0x08C1C89Cu, func_08C1C89C, Word, (Game &game, Ptr<Object_08C1C89C> string, u32 character, Ptr<u8> position)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 text = string->f0;
     const u32 length = word(game, text - 0xCu);
     if (position < length) {
@@ -110,7 +115,7 @@ GT_FUNCTION(0x08C1C89Cu, func_08C1C89C, Word, (Game &game, Ptr<Object_08C1C89C> 
 // header, or when its string compares lower. Returns the node (and the new size in v1).
 GT_FUNCTION(0x08C1CF0Cu, func_08C1CF0C, Word, (Game &game, Ptr<Object_08C1CF0C> tree, u32 force_left, Ptr<Object_08B5F174> parent, Ptr<Object_08C1CF0C_3> value_slot)) {
     const Ptr<Object_08B5F174> header = address_of(tree->f4);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     bool left = true;
     if (force_left == 0u && parent != header) {
         const Ptr<Object_08A4FC60> value = value_slot->f0;
@@ -131,7 +136,7 @@ GT_FUNCTION(0x08C1CF0Cu, func_08C1CF0C, Word, (Game &game, Ptr<Object_08C1CF0C> 
 // forced, at the header, or when its signed key is lower. Returns the node (and the new size in v1).
 GT_FUNCTION(0x08C1ED4Cu, func_08C1ED4C, Word, (Game &game, Ptr<Object_08C1ED4C> tree, u32 force_left, Ptr<Object_08C1ED4C_2> parent, Ptr<Object_08C1ED4C_3> source)) {
     const u32 header = tree + 4u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     bool left = true;
     if (force_left == 0u && parent != header) left = signed_of(source->f0) < parent->f10;
     const Ptr<Object_08C1ED4C_result> node = func_08A5BC20(game, 0x18u, 4u);
@@ -149,7 +154,7 @@ GT_FUNCTION(0x08C1ED4Cu, func_08C1ED4C, Word, (Game &game, Ptr<Object_08C1ED4C> 
 
 // Empties the list with sentinel `list`: destroys the holder at +8 of each node and frees the node (0xC bytes).
 GT_FUNCTION(0x08C1F510u, func_08C1F510, Void, (Game &game, Ptr<Object_08C1F510> list)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08C1F510_next> node = list->f0;
     if (node == list) return;
     Ptr<Object_08C1F510_next> next = node->f0;
@@ -166,40 +171,40 @@ GT_FUNCTION(0x08C1F510u, func_08C1F510, Void, (Game &game, Ptr<Object_08C1F510> 
 GT_FUNCTION(0x08C1F830u, func_08C1F830, Void, (Game &game, Ptr<Object_08A61778> object, Ptr<Object_08A61584> source)) {
     u32 converted;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         converted = func_08A61624(game, source);
     }
     func_08A7DF34(game, converted, address_of(object->f8));
 }
 
 // Builds three temporary holders from `source` and `context`, gives the last one to the object (0x08A7C5C8) and destroys them.
-GT_FUNCTION(0x08C203C8u, func_08C203C8, Void, (Game &game, Ptr<Object_08808D54> object, u32 context, Ptr<Object_08808608> source)) {
-    Frame frame(game, 0x30u);
-    const u32 first = frame.at(0u);
-    const u32 second = frame.at(4u);
-    const u32 third = frame.at(8u);
-    func_08A76ABC(game, first, source);
-    func_08BF7C60(game, second, first);
-    func_08A758BC(game, third, context, object, second);
-    func_08A7C5C8(game, object, third);
-    gt_core_holder_destroy(game, third);
-    gt_core_holder_destroy(game, second);
-    gt_core_holder_destroy(game, first);
+GT_FUNCTION(0x08C203C8u, func_08C203C8, Void, (Game &game, Ptr<Object_08808D54> object, u32 context, Ptr<u32> source)) {
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, first, 0u);
+    GT_LOCAL(u32, second, 4u);
+    GT_LOCAL(Object_08A7C5C8_1, third, 8u);
+    func_08A76ABC(game, address_of(first), source);
+    func_08BF7C60(game, address_of(second), &first);
+    func_08A758BC(game, address_of(third), context, object, address_of(second));
+    func_08A7C5C8(game, object, &third);
+    gt_core_holder_destroy(game, &third.f0);
+    gt_core_holder_destroy(game, &second);
+    gt_core_holder_destroy(game, &first);
 }
 
 // Makes a temporary holder from the object's word at +8 (0x08A5FA8C), passes it to 0x08A61584 on `target` and destroys it.
 GT_FUNCTION(0x08C211D0u, func_08C211D0, Word, (Game &game, Ptr<Object_08A61958> object, Ptr<Object_08A61584> target)) {
-    Frame frame(game, 0x20u);
-    const u32 holder = frame.at(0u);
-    func_08A5FA8C(game, holder, object->f8.f0);
-    func_08A61584(game, target, holder);
-    return gt_core_holder_destroy(game, holder);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08A61584_1, holder, 0u);
+    func_08A5FA8C(game, &holder.f0, object->f8.f0);
+    func_08A61584(game, target, &holder);
+    return gt_core_holder_destroy(game, &holder.f0);
 }
 
 // Describes `object` into the three words at `out` (its +8 pointer, an index from 0x08A905B4, its +0x10 word) and returns 1;
 // returns 0 when the +8 pointer is null.
 GT_FUNCTION(0x08C213F0u, func_08C213F0, Word, (Game &game, Ptr<Object_08C1F654> object, Ptr<Object_08C213F0_1> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<Object_08A905B4> owner = object->f8;
     if (owner == 0u) {
         return 0u;

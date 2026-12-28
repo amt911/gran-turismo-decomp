@@ -44,7 +44,8 @@ using namespace st_08866510;
 // refined into both outputs (48 bytes apart) when +9 is set; with only +9 a fresh local resolves it, and each output takes the chained result.
 GT_FUNCTION(0x08866510u, func_08866510, Void, (Game &game, Ptr<Object_08866510> a, u32, Ptr<Object_08866510_2> record, Ptr<Object_08866510_3> source, Ptr<Object_08866510_4> outputs)) {
     constexpr u32 kLock = 0x08CE2DCCu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_0881AFA0_1, local_0, 0u);
     gt_libc_page_heap_heap_lock(game, kLock);
     func_088666E8(game);
     const u32 resolved = func_088666F0(game, record, a);
@@ -57,12 +58,12 @@ GT_FUNCTION(0x08866510u, func_08866510, Void, (Game &game, Ptr<Object_08866510> 
             }
         }
     } else if (record->f9 != 0) {
-        func_088A79AC(game, frame.at(0u), 0u);
-        u32 value = func_088A7308(game, frame.at(0u), resolved);
+        func_088A79AC(game, &local_0, 0u);
+        u32 value = func_088A7308(game, pointer_cast<Object_08866510_3>(&local_0), resolved);
         for (u32 i = 0u; i < 2u; ++i) {
             value = func_088972BC(game, outputs + i * 0x30u, value);
         }
-        func_088A7548(game, frame.at(0u));
+        func_088A7548(game, &local_0);
     }
     gt_libc_page_heap_heap_unlock(game, kLock);
 }
@@ -70,7 +71,7 @@ GT_FUNCTION(0x08866510u, func_08866510, Void, (Game &game, Ptr<Object_08866510> 
 // Builds a temporary text, converts it to a float and a string, and when the frame count at +0xC is positive looks up an
 // entry (0x088756F0 with 0x08CA0088), takes its part 2 and calls 0x08881A5C with the float; then releases the text.
 GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 text = frame.at(4u);
     func_08AB85F0(game, text, a1);
     const Ptr<u8> value = func_08AB856C(game, text);
@@ -99,7 +100,7 @@ GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, Ptr<Object_088756F0> 
 // previous handle through 08B35254 and acquiring the new one through 08B2B5E0.
 GT_FUNCTION(0x088E5C1Cu, func_088E5C1C, Void, (Game &game, Ptr<Object_088DE24C_2> a0, u32, u32 value)) {
     const Ptr<Object_088ED494> record = address_of(a0->f0->f4C0);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 current = record->f10;
     if (current == value) return;
     const Ptr<Object_08861538_2> old = record->fC;

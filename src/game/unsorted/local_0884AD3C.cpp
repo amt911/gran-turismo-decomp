@@ -20,18 +20,21 @@ namespace {
 // callee that writes them is seen; the cached values are only right when nothing can write them in between.
 u32 set_three_halves(Game &game, u32 output, u32 a1, s32 mode, u32 other, unsigned slot, bool reread_after_call = false) {
     u32 halves[3]{};
-    Frame frame(game, 0x30u);
-    const u32 temporary = frame.at(4u);  // s3
-    func_08847008(game, temporary, a1);
-    const u32 object = word(game, temporary);  // s0
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u16, local_A, 0xAu);
+    GT_LOCAL(u16, local_C, 0xCu);
+    GT_LOCAL(u32, temporary, 4u);  // s3
+    func_08847008(game, &temporary, a1);
+    const u32 object = temporary;  // s0
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08846E50(game, object);
-    gt_core_holder_destroy(game, temporary);
+    gt_core_holder_destroy(game, &temporary);
     const u32 first = frame.at(8u);
-    RaceParameter_packet_timeouts(game, converted, first, frame.at(0x0Au), frame.at(0x0Cu));
+    RaceParameter_packet_timeouts(game, converted, first, &local_A, &local_C);
     halves[0] = static_cast<u16>(u16_at(game, first));
-    halves[1] = static_cast<u16>(u16_at(game, (frame.at(0x0Au))));
-    halves[2] = static_cast<u16>(u16_at(game, (frame.at(0x0Cu))));
+    halves[1] = static_cast<u16>(u16_at(game, (address_of(local_A))));
+    halves[2] = static_cast<u16>(u16_at(game, (address_of(local_C))));
     if (mode > 0) {
         const u32 target = word(game, other);
         if (target == 0u) gt_core_null_object_check(game);
@@ -40,14 +43,14 @@ u32 set_three_halves(Game &game, u32 output, u32 a1, s32 mode, u32 other, unsign
         put16(game, first + slot * 2u, answer);  // the store sits in the call's delay slot
         halves[slot] = answer;
         if (reread_after_call) {
-            halves[1] = static_cast<u16>(u16_at(game, (frame.at(0x0Au))));
-            halves[2] = static_cast<u16>(u16_at(game, (frame.at(0x0Cu))));
+            halves[1] = static_cast<u16>(u16_at(game, (address_of(local_A))));
+            halves[2] = static_cast<u16>(u16_at(game, (address_of(local_C))));
         }
         return RaceParameter_set_packet_timeouts(game, converted, halves[0], halves[1], halves[2]);
     } else {
-        adhoc_new_integer_object(game, frame.at(0u), halves[slot]);
-        if (output != frame.at(0u)) gt_core_holder_reset(game, output, word(game, frame.at(0u)));
-        return gt_core_holder_destroy(game, frame.at(0u));
+        adhoc_new_integer_object(game, address_of(local_0), halves[slot]);
+        if (output != address_of(local_0)) gt_core_holder_reset(game, output, local_0);
+        return gt_core_holder_destroy(game, &local_0);
     }
 }
 

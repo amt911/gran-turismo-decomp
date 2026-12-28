@@ -84,7 +84,7 @@ void return_c_string(Game &game, u32 result, u32 text, u32 string, u32 holder, u
 }
 
 void return_keyword(Game &game, u32 result, u32 table, u32 unit) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = word(game, table + 4u * word(game, unit));
     return_c_string(game, result, text, frame.at(4u), frame.at(8u), frame.at(1u));
 }
@@ -94,20 +94,20 @@ void return_keyword(Game &game, u32 result, u32 table, u32 unit) {
 // MSpecDB.getCarLabel(code) -> label ("no such car" when unknown). Module function: (result, argc, argv).
 GT_FUNCTION(0x0883BBD8u, MSpecDB_getCarLabel, Void, (Game &game, u32 result, u32 argc, Ptr<Object_0883BBD8_2> argv)) {
     if (signed_of(argc) <= 0) return;
-    Frame frame(game, 0x130u);
-    const u32 buffer = frame.at(0xCu);
-    fill_label(game, buffer, kNoSuchCar, 12u);
+    GT_FRAME(0x130u);
+    GT_LOCAL(u8, buffer, 0xCu);
+    fill_label(game, address_of(buffer), kNoSuchCar, 12u);
     const Ptr<u32> object = argv->f0;
     if (object == 0u) call_address(game, kNullObjectCheck, {});
     const GuestResult code = to_ulong(game, object);
-    func_0892FFE0(game, code.v0, code.v1, buffer, kLabelBytes);
-    return_c_string(game, result, buffer, frame.at(4u), frame.at(8u), frame.at(1u));
+    func_0892FFE0(game, code.v0, code.v1, &buffer, kLabelBytes);
+    return_c_string(game, result, address_of(buffer), frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // MSpecDB.getCourseLabel(course) -> label; a string argument is returned as it is.
 GT_FUNCTION(0x0883E534u, MSpecDB_getCourseLabel, Void, (Game &game, u32 result, u32 argc, Ptr<Object_0883E534_2> argv)) {
     if (signed_of(argc) <= 0) return;
-    Frame frame(game, 0x130u);
+    GT_FRAME(0x130u);
     const Ptr<u32> course = argv->f0;
     if (course == 0u) call_address(game, kNullObjectCheck, {});
     const u32 string_class = call_address(game, kStringClass, {}).v0;
@@ -115,48 +115,49 @@ GT_FUNCTION(0x0883E534u, MSpecDB_getCourseLabel, Void, (Game &game, u32 result, 
         if (argv != result) call_address(game, kHolderReset, {result, argv->f0});
         return;
     }
-    const u32 buffer = frame.at(0xCu);
-    fill_label(game, buffer, kNoSuchCourse, 15u);
+    GT_LOCAL(u8, buffer, 0xCu);
+    fill_label(game, address_of(buffer), kNoSuchCourse, 15u);
     const Ptr<u32> target = argv->f0;
     if (target == 0u) call_address(game, kNullObjectCheck, {});
     const GuestResult code = to_ulong(game, target);
-    func_0892FFE0(game, code.v0, code.v1, buffer, kLabelBytes);
-    return_c_string(game, result, buffer, frame.at(4u), frame.at(8u), frame.at(1u));
+    func_0892FFE0(game, code.v0, code.v1, &buffer, kLabelBytes);
+    return_c_string(game, result, address_of(buffer), frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // MSpecDB.getCarShortName(car) -> short name.
 GT_FUNCTION(0x0883C1C8u, MSpecDB_getCarShortName, Void, (Game &game, u32 result, u32 argc, Ptr<Object_0883C1C8_2> argv)) {
     if (signed_of(argc) <= 0) return;
-    Frame frame(game, 0x130u);
-    const u32 buffer = frame.at(0xCu);
-    fill_label(game, buffer, kNoSuchCar, 12u);
+    GT_FRAME(0x130u);
+    GT_LOCAL(u8, buffer, 0xCu);
+    fill_label(game, address_of(buffer), kNoSuchCar, 12u);
     func_0883B848(game, pointer_cast<Object_0883B848>(argv));
     const Ptr<u32> object = argv->f0;
     if (object == 0u) call_address(game, kNullObjectCheck, {});
     const GuestResult code = to_ulong(game, object);
-    func_08930A9C(game, code.v0, code.v1, buffer, kLabelBytes);
-    return_c_string(game, result, buffer, frame.at(4u), frame.at(8u), frame.at(1u));
+    func_08930A9C(game, code.v0, code.v1, &buffer, kLabelBytes);
+    return_c_string(game, result, address_of(buffer), frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // MCarParameter.getCarLabel() -> the label of the parameter's car.
 GT_FUNCTION(0x088557B4u, MCarParameter_getCarLabel, Void, (Game &game, u32 result, Ptr<Object_0881BF5C_2> source)) {
-    Frame frame(game, 0x130u);
-    func_088547C4(game, frame.at(0xCu), source);
-    const Ptr<Object_0881B068> holder = word(game, frame.at(0xCu));
+    GT_FRAME(0x130u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    func_088547C4(game, &local_C, source);
+    const Ptr<Object_0881B068> holder = local_C;
     if (holder == 0u) call_address(game, kNullObjectCheck, {});
     const u32 core = func_08854678(game, holder);
-    call_address(game, kHolderDestroy, {frame.at(0xCu)});
-    const u32 buffer = frame.at(0x10u);
-    fill_label(game, buffer, kNoSuchCarParameter, 12u);
+    call_address(game, kHolderDestroy, {address_of(local_C)});
+    GT_LOCAL(u8, buffer, 0x10u);
+    fill_label(game, address_of(buffer), kNoSuchCarParameter, 12u);
     const u64 code = CarParameter_car_code(game, core);
-    func_0892FFE0(game, static_cast<u32>(code), static_cast<u32>(code >> 32), buffer, kLabelBytes);
-    return_c_string(game, result, buffer, frame.at(4u), frame.at(8u), frame.at(1u));
+    func_0892FFE0(game, static_cast<u32>(code), static_cast<u32>(code >> 32), &buffer, kLabelBytes);
+    return_c_string(game, result, address_of(buffer), frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // MSpecDB.getTunerCode(tuner...) -> "tuner_<name>".
 GT_FUNCTION(0x0883DE98u, MSpecDB_getTunerCode, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
     if (signed_of(argc) <= 0) return;
-    Frame frame(game, 0x130u);
+    GT_FRAME(0x130u);
     const u32 name = func_0883B7F8(game, argc, argv);
     gt_libc_snprintf(game, frame.at(0xCu), kLabelBytes, kTunerFormat, name);
     return_c_string(game, result, frame.at(0xCu), frame.at(4u), frame.at(8u), frame.at(1u));
@@ -165,7 +166,7 @@ GT_FUNCTION(0x0883DE98u, MSpecDB_getTunerCode, Void, (Game &game, u32 result, u3
 // MSpecDB.getTunerLabel(tuner...) -> the tuner's name (formatted with "%s").
 GT_FUNCTION(0x0883DF78u, MSpecDB_getTunerLabel, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
     if (signed_of(argc) <= 0) return;
-    Frame frame(game, 0x130u);
+    GT_FRAME(0x130u);
     const u32 name = func_0883B7F8(game, argc, argv);
     gt_libc_snprintf(game, frame.at(0xCu), kLabelBytes, kTunerLabelFormat, name);
     return_c_string(game, result, frame.at(0xCu), frame.at(4u), frame.at(8u), frame.at(1u));
@@ -173,19 +174,19 @@ GT_FUNCTION(0x0883DF78u, MSpecDB_getTunerLabel, Void, (Game &game, u32 result, u
 
 // MLocale.getLanguage() -> the current language's name.
 GT_FUNCTION(0x08A3D61Cu, MLocale_getLanguage, Void, (Game &game, u32 result)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 name = func_08B49634(game, word(game, kCurrentLanguage));
     return_c_string(game, result, name, frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // MSystemUtility.getNickname() -> the system nickname, or a default when it can't be read.
 GT_FUNCTION(0x08A2B928u, MSystemUtility_getNickname, Void, (Game &game, u32 result)) {
-    Frame frame(game, 0xB0u);
-    const u32 buffer = frame.at(0x14u);
-    gt_libc_memset(game, buffer, 0u, 0x80u);
-    const u32 status = func_08B2ED6C(game, kNicknameParam, buffer, 0x80u);
+    GT_FRAME(0xB0u);
+    GT_LOCAL(u8, buffer, 0x14u);
+    gt_libc_memset(game, &buffer, 0u, 0x80u);
+    const u32 status = func_08B2ED6C(game, kNicknameParam, address_of(buffer), 0x80u);
     if (status == 0u) {
-        return_c_string(game, result, buffer, frame.at(4u), frame.at(8u), frame.at(2u));
+        return_c_string(game, result, address_of(buffer), frame.at(4u), frame.at(8u), frame.at(2u));
         return;
     }
     return_c_string(game, result, kDefaultNickname, frame.at(0xCu), frame.at(0x10u), frame.at(3u));
@@ -193,14 +194,14 @@ GT_FUNCTION(0x08A2B928u, MSystemUtility_getNickname, Void, (Game &game, u32 resu
 
 // MProductInformation.GetVersionBranch().
 GT_FUNCTION(0x08A2868Cu, MProductInformation_GetVersionBranch, Void, (Game &game, u32 result)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 name = func_08ABD9B8(game);
     return_c_string(game, result, name, frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // MProductInformation.GetGameProductNumberShort().
 GT_FUNCTION(0x08A28E18u, MProductInformation_GetGameProductNumberShort, Void, (Game &game, u32 result)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 name = func_08ABDC6C(game);
     return_c_string(game, result, name, frame.at(4u), frame.at(8u), frame.at(1u));
 }
@@ -223,24 +224,26 @@ GT_FUNCTION(0x08A26068u, MUnit_GetUnitKeywordOfPower, Void, (Game &game, u32 res
 // MMisc.GetMoneyString(amount) -> the amount formatted as money.
 GT_FUNCTION(0x08A26C38u, MMisc_GetMoneyString, Void, (Game &game, u32 result, u32 argc, Ptr<Object_08A26C38_2> argv)) {
     if (signed_of(argc) <= 0) return;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
+    GT_LOCAL(u8, local_C, 0xCu);
     const Ptr<u32> amount = argv->f0;
     if (amount == 0u) call_address(game, kNullObjectCheck, {});
     high_word_before(game, *amount);
     const GuestResult value = call_virtual(game, amount, kToLongSlot, {amount});
-    func_08ABE53C(game, value.v0, value.v1, frame.at(0xCu), 0x40u);
-    return_c_string(game, result, frame.at(0xCu), frame.at(4u), frame.at(8u), frame.at(1u));
+    func_08ABE53C(game, value.v0, value.v1, &local_C, 0x40u);
+    return_c_string(game, result, address_of(local_C), frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // Object.toString() -> self as a string.
 GT_FUNCTION(0x08A7928Cu, Object_toString, Void, (Game &game, u32 result, Ptr<Object_08A7928C_1> self_slot)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<u32> self = self_slot->f0;
     if (self == 0u) call_address(game, kNullObjectCheck, {});
     high_word_before(game, *self);
-    natives::to_string(game, self, frame.at(4u));
-    natives::return_string(game, result, frame.at(8u), frame.at(4u));
-    natives::release_string(game, word(game, frame.at(4u)));
+    natives::to_string(game, self, address_of(local_4));
+    natives::return_string(game, result, frame.at(8u), address_of(local_4));
+    natives::release_string(game, local_4);
 }
 
 } // namespace gt::game

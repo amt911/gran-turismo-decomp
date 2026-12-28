@@ -15,7 +15,7 @@ using namespace structured;
 // Reads the record selected by the key at object+0x40 / +0x44 into a frame via 0x08936584 and checks its byte +0x23:
 // 0 or 2 answers 1, any other value 0.
 GT_FUNCTION(0x08934480u, func_08934480, Word, (Game &game, Ptr<Object_08934480> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_089364AC> reader = func_089363FC(game);
     func_08936584(game, reader, 0u, self->f40, self->f44, frame.at(0u));
     const u32 flag = u8_at(game, frame.at(0x23u));
@@ -25,7 +25,7 @@ GT_FUNCTION(0x08934480u, func_08934480, Word, (Game &game, Ptr<Object_08934480> 
 // Loads the record selected by (a2, a3) through 0x08936584 into self (a0), copies the frame record into self, runs
 // 0x08934238(self), clears self+0x10 and answers 1 when 0x0892ED70(self) answers nonzero, else 0.
 GT_FUNCTION(0x08935098u, func_08935098, Word, (Game &game, Ptr<Object_0892C9F0> self, u32 context, u32 first, u32 second)) {
-    Frame frame(game, 0x150u);
+    GT_FRAME(0x150u);
     put(game, frame.at(0xF0u), first);
     put(game, frame.at(0xF4u), second);
     const Ptr<Object_089364AC> reader = func_089363FC(game);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08935098u, func_08935098, Word, (Game &game, Ptr<Object_0892C9F0> 
 // Loads a 0x28-byte record for (a0, a1, a2, a3) via 0x089363FC / 0x08936584 and copies its fields into the object at
 // a0; then 0x089324B4(object) and, when it answers nonzero, stores the frame's first 16-bit word at object+0x156.
 GT_FUNCTION(0x089354CCu, func_089354CC, Void, (Game &game, Ptr<Object_0892C9F0> object, u32 first, u32 second, u32 third)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_089364AC> reader = func_089363FC(game);
     if (func_08936584(game, reader, first, second, third, frame.at(0u)) != 0u) {
         put16(game, object + 0x120u, u16_at(game, frame.at(0x2u)));
@@ -197,7 +197,7 @@ GT_FUNCTION(0x089354CCu, func_089354CC, Void, (Game &game, Ptr<Object_0892C9F0> 
 // Reads the record selected by the key at object+0x30 / +0x34 into a frame and passes its word +0xC to 0x08937D90
 // along with [reader + 0x1EC].
 GT_FUNCTION(0x08936370u, func_08936370, Word, (Game &game, Ptr<Object_08936370> self)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const Ptr<Object_089364AC> reader = func_089363FC(game);
     func_08936584(game, reader, 0u, self->f30, self->f34, frame.at(0u));
     const Ptr<Object_08936370_again> again = func_089363FC(game);

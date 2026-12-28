@@ -48,10 +48,10 @@ using namespace st_089DD648_r232;
 GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<Object_0880E024_1> self, Ptr<Object_08809BB0_1> target)) {
     float scale = 0.0f;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         if (take_flag_r232(game, self + 0x1B8u) == 1u) {
             gt_libc_page_heap_heap_lock(game, 0x08CF5428u);
-            func_089AB194(game, target, address_of(self->f134.f0[1u]), self + 0x13Cu);
+            func_089AB194(game, target, address_of(self->f138), self + 0x13Cu);
             gt_libc_page_heap_heap_unlock(game, 0x08CF5428u);
         }
         const u32 second = take_flag_r232(game, self + 0x1BCu);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<Object_0880E024_1
             return 1u;
         }
         u32 exact = 0u;
-        if (self->f134.f0[1u] != 0u) {
+        if (self->f138 != 0u) {
             const Ptr<Object_089DD648_range> range = self + bit_field(flags, 8u, 1u) * 12u + 0x100u;
             const u32 first = range->f4;
             const s32 size = signed_of(range->f8 - first) >> 3;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<Object_0880E024_1
             call_virtual(game, target, 0x108u, {target, self + 0x170u});
             if (exact != 0u) {
                 target->f118 = 1u;
-                target->f11C = self->f134.f0[1u];
+                target->f11C = self->f138;
             }
             const float offset_x = self->f1B0;
             const float offset_y = self->f1B4;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<Object_0880E024_1
             target->f118 = 1u;
             target->f150 = bit_field(word(game, self + 0x140u), 5u, 1u);
             target->f151 = bit_field(word(game, self + 0x140u), 6u, 1u);
-            target->f11C = self->f134.f0[1u];
+            target->f11C = self->f138;
         }
         call_virtual(game, target, 0x110u, {target, word(game, self + 0x144u)});
         call_virtual(game, target, 0x10Cu, {target, item_a, static_cast<u32>(count), begin, exact, item_b});
@@ -155,7 +155,7 @@ GT_FUNCTION(0x089E0428u, func_089E0428, Void, (Game &game, Ptr<Object_08966878> 
 // Returns the object that 0x08C0919C gives for a0; when its field at +0x14 is zero, goes on into 0x08A08EF8(a0), v0 still the object.
 GT_FUNCTION(0x089E2EE4u, func_089E2EE4, Word, (Game &game, Ptr<Object_089E1F4C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089E2EE4_object> object = func_08C0919C(game);
         if (object->f14 != 0u) return object;
     }
@@ -165,7 +165,7 @@ GT_FUNCTION(0x089E2EE4u, func_089E2EE4, Word, (Game &game, Ptr<Object_089E1F4C> 
 // Takes over up to `count` entries of `self`, walking its indices upwards from the current one (wrapping when flag 2 of +0x150
 // is set), then hands the entry reached to 0x089E7C4C. Returns 1 when it did, 0 when the walk ran out.
 GT_FUNCTION(0x089E7F74u, func_089E7F74, Word, (Game &game, Ptr<Object_0899AFCC> self, s32 remaining)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     s32 index = signed_of(func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)));
     const u32 span = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
     while (remaining > 0 && index >= 0) {
@@ -189,7 +189,7 @@ GT_FUNCTION(0x089E7F74u, func_089E7F74, Word, (Game &game, Ptr<Object_0899AFCC> 
 // Returns the object that 0x08C0C010 gives for a0; when its field at +0x14 is zero, goes on into 0x08A10154(a0), v0 still the object.
 GT_FUNCTION(0x089F6EF0u, func_089F6EF0, Word, (Game &game, Ptr<Object_089F6128> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089F6EF0_object> object = func_08C0C010(game);
         if (object->f14 != 0u) return object;
     }
@@ -199,7 +199,7 @@ GT_FUNCTION(0x089F6EF0u, func_089F6EF0, Word, (Game &game, Ptr<Object_089F6128> 
 // Returns the object that 0x08C0C7A0 gives for a0; when its field at +0x14 is zero, goes on into 0x089D7D14(a0), v0 still the object.
 GT_FUNCTION(0x089F89E4u, func_089F89E4, Word, (Game &game, Ptr<Object_089F7908> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089F89E4_object> object = func_08C0C7A0(game);
         if (object->f14 != 0u) return object;
     }

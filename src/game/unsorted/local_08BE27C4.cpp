@@ -36,7 +36,9 @@ u32 release_leaving(Game &game, u32 block, u32 left) {
 // the state at +4: 0x4A builds a counted block (0x089624EC, 0x08B62344) and swaps the pair at +0x64, 0x5C calls the
 // pointer at +0x54, 0 runs 0x08AC04B4 and the vtable +0xC; the copy is released last. v0 depends on the path taken.
 GT_FUNCTION(0x08BE27C4u, func_08BE27C4, Word, (Game &game, Ptr<Object_08AC032C> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 shared = frame.at(8u);
     func_08BE13DC(game, shared, self);
     call_virtual(game, self, 0xCu, {self, 0u});
@@ -53,8 +55,8 @@ GT_FUNCTION(0x08BE27C4u, func_08BE27C4, Word, (Game &game, Ptr<Object_08AC032C> 
             u32 value = self->f54.fC;
             const u32 extra = self->f54.f8;
             if (object == 0u) {
-                put(game, frame.at(0u), 0u);
-                put(game, frame.at(4u), 0u);
+                local_0 = 0u;
+                local_4 = 0u;
             } else {
                 const Ptr<Object_08ACD404_1> lock = address_of(object->f6C);
                 func_08B34888(game, lock);
@@ -63,7 +65,7 @@ GT_FUNCTION(0x08BE27C4u, func_08BE27C4, Word, (Game &game, Ptr<Object_08AC032C> 
                 const Ptr<Object_088AFBA4_owner_v2> counter = found->f4;
                 const Ptr<Object_08BBD3B4> object_now = found->f0;
                 if (counter != 0u) count_up(game, counter + 4u);
-                put(game, frame.at(0u), value);
+                local_0 = value;
                 if (counter != 0u) {
                     count_up(game, counter + 4u);
                     count_up(game, counter + 4u);
@@ -76,9 +78,9 @@ GT_FUNCTION(0x08BE27C4u, func_08BE27C4, Word, (Game &game, Ptr<Object_08AC032C> 
                 block->f10 = object_now;
                 block->f14 = counter;
                 if (counter != 0u) count_up(game, counter + 4u);
-                put(game, frame.at(4u), block);
+                local_4 = block;
                 release_block(game, counter);
-                if (word(game, frame.at(4u)) == 0u) {
+                if (local_4 == 0u) {
                     const Ptr<Object_08ACD404_1> sync = address_of(object_now->f6C);
                     const Ptr<Object_08B2C2E0> inner = address_of(object_now->f8);
                     func_08B34888(game, sync);
@@ -88,17 +90,17 @@ GT_FUNCTION(0x08BE27C4u, func_08BE27C4, Word, (Game &game, Ptr<Object_08AC032C> 
                     func_08B34B24(game, sync);
                 }
                 release_block(game, counter);
-                func_08B8E380(game, frame.at(4u), value, value);
+                func_08B8E380(game, address_of(local_4), value, value);
                 release_block(game, counter);
             }
             const u32 current = self->f54.f14;
-            u32 block_now = word(game, frame.at(4u));
-            self->f54.f10 = word(game, frame.at(0u));
+            u32 block_now = local_4;
+            self->f54.f10 = local_0;
             if (block_now != current) {
                 if (block_now != 0u) count_up(game, block_now + 4u);
                 release_block(game, self->f54.f14);
                 self->f54.f14 = block_now;
-                block_now = word(game, frame.at(4u));
+                block_now = local_4;
             }
             release_block(game, block_now);
             self->f4 = 0x5Cu;

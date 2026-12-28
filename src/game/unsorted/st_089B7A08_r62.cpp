@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A1FF94u, MSystemBGM_setVolume, Void, (Game &game, u32 object_arg
     u32 kept = 0u;
     float level = 0.0f;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (count <= 0) return;
         kept = func_08AC32A4(game);
         const Ptr<Object_08A1FF94_object> object = holder->f0;

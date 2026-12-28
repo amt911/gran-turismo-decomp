@@ -68,7 +68,7 @@ GT_FUNCTION(0x089D844Cu, func_089D844C, Word, (Game &game, Ptr<Object_089D83F4> 
 // A float of the object's current record. With the byte at +0x8C set, the record is picked by (virtual +0x1C8) - value - 1
 // and its float at +0xC is returned; otherwise virtual +0x1D0 gives the record and its float at +0x10 is returned.
 GT_FUNCTION(0x089DA4E0u, func_089DA4E0, Float, (Game &game, Ptr<Object_089D83F4> object, Ptr<Object_089DA370_1> value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object->f8C != 0u) {
         const Ptr<Object_089D842C_table> table = object->f0;
         const u32 lookup = table->f1D0;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x089DA4E0u, func_089DA4E0, Float, (Game &game, Ptr<Object_089D83F4>
 GT_FUNCTION(0x089DA994u, func_089DA994, Word, (Game &game, u32 selector, u32 id)) {
     u32 result = 0u;
     {
-        Frame frame(game, 0x70u);
+        GT_FRAME(0x70u);
         if (selector == 1u) {
             if (id != 0xFFFFu) return 0xFFFFu;
             func_08B28DCC(game, 0x08CF5428u);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x089DA994u, func_089DA994, Word, (Game &game, u32 selector, u32 id)
 // Constructor of the object: base class, vtables, six empty 12-byte entries, an empty string, two members, the flag word at
 // +0x140 and three default 16-byte records. Returns the flag word.
 GT_FUNCTION(0x089DE7D4u, func_089DE7D4, Void, (Game &game, Ptr<Object_0880E024_1> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0896BDF8(game, pointer_cast<Object_0896BABC>(object));
     object->f0 = 0x08CBC738u;
     object->f38 = 0x08CBC970u;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x089DE7D4u, func_089DE7D4, Void, (Game &game, Ptr<Object_0880E024_1
         entry->f8[0u] = 0u;
     }
     constexpr u32 kEmptyString = 0x08D74FD0u + 0xCu;
-    object->f134.f0[0u] = kEmptyString;
+    object->f134 = kEmptyString;
     func_089E4BB8(game, object + 0x138u);
     func_089E4BB8(game, object + 0x13Cu);
 
@@ -222,7 +222,7 @@ GT_FUNCTION(0x089E0188u, func_089E0188, Word, (Game &game, Ptr<Object_08966878> 
 // Destructor: restores the vtables, destroys the six holders from +0x220 down to +0x20C, releases the strings at +0x1AC,
 // +0x1A8 and +0x1A4, then runs the base destructor 0x08A08B2C.
 GT_FUNCTION(0x089E2548u, func_089E2548, Word, (Game &game, Ptr<Object_08966878> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f0 = 0x08CBC4E0u;
     object->f38 = 0x08CBC71Cu;
     for (u32 offset = 0x220u; offset >= 0x20Cu; offset -= 4u) gt_core_holder_destroy(game, object + offset);
@@ -234,7 +234,7 @@ GT_FUNCTION(0x089E2548u, func_089E2548, Word, (Game &game, Ptr<Object_08966878> 
 
 // Constructor over base 0x089FE2F8 (object, argument): vtable, both scales at +0x18 / +0x1C to 1.0, size halfwords to zero.
 GT_FUNCTION(0x089E4B34u, func_089E4B34, Word, (Game &game, Ptr<Object_089E4B34> object, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_089FE2F8(game, object, a1);
     constexpr u32 kVtable = 0x08CCF8B0u;
     object->f1C = 1.0f;
@@ -247,10 +247,11 @@ GT_FUNCTION(0x089E4B34u, func_089E4B34, Word, (Game &game, Ptr<Object_089E4B34> 
 
 // The float 0x0896A35C(object, 0, 0, 0, &out) produces, minus the sum of the signed halves at +0x124 and +0x126.
 GT_FUNCTION(0x089E4E3Cu, func_089E4E3C, Float, (Game &game, Ptr<Object_089E4E3C> object)) {
-    Frame frame(game, 0x20u);
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, frame.at(0u));
+    GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, &local_0);
     const s32 sum = object->f124 + object->f126;
-    return float_at(game, frame.at(0u)) - static_cast<float>(sum);
+    return local_0 - static_cast<float>(sum);
 }
 
 } // namespace gt::game

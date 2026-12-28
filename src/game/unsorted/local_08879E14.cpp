@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0886.hpp"
+#include "gt/types/0887.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
 #include "gt/functions/08AB.hpp"
@@ -24,26 +26,27 @@ void release_string(Game &game, u32 slot) {
 
 // Reads one record from `data`; when its count is positive, builds a 0x7C-byte object for it and attaches it to the owner.
 void read_record(Game &game, u32 owner, u32 data, void (*attach)(Game &, u32, u32)) {
-    Frame frame(game, 0x50u);
-    const u32 reader = frame.at(0x8u);
-    func_08AB85F0(game, reader, data);
-    const u32 name_index = func_08AB856C(game, reader);
-    const u32 kind = func_08AB856C(game, reader);
-    const u32 first = func_088755B4(game, owner, func_08AB856C(game, reader));
-    const u32 second = func_08875584(game, owner, func_08AB856C(game, reader));
-    const u32 flag = func_08AB856C(game, reader);
-    if (static_cast<s32>(word(game, frame.at(0x10u))) > 0) {
+    GT_FRAME(0x50u);
+    GT_LOCAL(Object_0886C798, local_4, 4u);
+    GT_LOCAL(Object_088755E4_2, reader, 8u);
+    func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&reader), data);
+    const u32 name_index = func_08AB856C(game, &reader);
+    const u32 kind = func_08AB856C(game, &reader);
+    const u32 first = func_088755B4(game, owner, func_08AB856C(game, &reader));
+    const u32 second = func_08875584(game, owner, func_08AB856C(game, &reader));
+    const u32 flag = func_08AB856C(game, &reader);
+    if (static_cast<s32>(reader.f8) > 0) {
         const u32 list = word(game, owner);
         const u32 object = static_cast<u32>(func_08B62344(game, 0x7Cu));
         func_0887FFBC(game, object, kind, list);
         func_08875418(game, owner, object, first, second, flag);
-        func_0886C798(game, frame.at(0x4u), word(game, owner), name_index);
-        attach(game, object, word(game, frame.at(0x4u)));
+        func_0886C798(game, &local_4, word(game, owner), name_index);
+        attach(game, object, local_4.f0);
         func_0886ADEC(game, object, 1u);
         func_0886B2E8(game, word(game, owner), object);
-        release_string(game, frame.at(0x4u));
+        release_string(game, address_of(local_4));
     }
-    release_string(game, frame.at(0x8u));
+    release_string(game, address_of(reader));
 }
 
 } // namespace

@@ -50,7 +50,7 @@ void copy_table(Game &game, u32 destination, u32 source) {
 // Rebuilds the owner's table in the frame, replaces its +0x38 word, and visits each 0xC-byte entry until the sentinel.
 // Returns the word in v0 at the end: the sentinel entry that ended the scan.
 u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
-    Frame frame(game, 0x160u);
+    GT_FRAME(0x160u);
     const u32 scratch = frame.at(0x4u);
     const u32 rebuild = word(game, word(game, owner) + 0x108u);
     func_08B85EB8(game, scratch, spec.tag, frame.at(0x1u));
@@ -74,10 +74,10 @@ u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
     func_08B8A004(game, owner, 0x08CF6F24u, spec.setup_b);
     func_08B878E8(game, owner, spec.tag_c, spec.setup_c, spec.setup_c);
 
-    const u32 table_copy = frame.at(0x8u);
-    copy_table(game, table_copy, spec.table);
+    GT_LOCAL(u32, table_copy, 8u);
+    copy_table(game, address_of(table_copy), spec.table);
 
-    u32 pointer = word(game, table_copy);
+    u32 pointer = table_copy;
     u32 result = word(game, pointer);
     if (result != word(game, 0x08CF6FDCu)) {
         u32 argument = frame.at(0xCu);

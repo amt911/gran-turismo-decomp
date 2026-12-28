@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B2FAD0u, func_08B2FAD0, Void, (Game &game, Ptr<Object_08B2F44C> 
     if (signed_of(a2) < 4) return;
     bool selected = false;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const s32 count = table->f0;
         if (static_cast<u32>(count) - 1u >= 0x10u) {
             return;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08B2FAD0u, func_08B2FAD0, Void, (Game &game, Ptr<Object_08B2F44C> 
 // When the byte at self+5 is set: clears self+6, multiplies the 64-bit result of 0x08B2E05C() by 1000000, stores it at
 // self+0x9638 and on the stack, and calls 0x08B308FC(self, stack, 8, 5, 1, 1).
 GT_FUNCTION(0x08B30F84u, func_08B30F84, Word, (Game &game, Ptr<Object_08B2F44C> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 enabled = self->f5;
     if (enabled == 0u) return enabled;
     self->f6 = 0u;
@@ -95,13 +95,14 @@ GT_FUNCTION(0x08B30F84u, func_08B30F84, Word, (Game &game, Ptr<Object_08B2F44C> 
 // Copies the 6-byte key at a1 to the stack and, for each of the self+0x8F8 entries from 0x08B2F948(self, index) whose
 // +4 is set and whose words at +8/+0xC equal the key, calls 0x08B31000(self, entry word 0, 0, 0).
 GT_FUNCTION(0x08B31150u, func_08B31150, Void, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2F5D0_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 packed = unaligned_word(game, source);
     const u32 byte5 = source->f5;
     const u32 byte4 = source->f4;
     s32 count = signed_of(self->f8F8);
     put(game, frame.at(4u), 0u);
-    put(game, frame.at(0u), packed);
+    local_0 = packed;
     put8(game, frame.at(4u), byte4);
     put8(game, frame.at(5u), byte5);
     if (count <= 0) return;
@@ -110,7 +111,7 @@ GT_FUNCTION(0x08B31150u, func_08B31150, Void, (Game &game, Ptr<Object_08B2F44C> 
         const Ptr<Object_08B31150_entry> entry = func_08B2F948(game, self, static_cast<u32>(index));
         const u32 link = entry->f4;
         ++index;
-        if (link != 0u && entry->f8 == word(game, frame.at(0u))) {
+        if (link != 0u && entry->f8 == local_0) {
             const u32 key_high = word(game, frame.at(4u));
             if (entry->fC == key_high) {
                 func_08B31000(game, self, entry->f0, 0u, 0u);
@@ -122,7 +123,7 @@ GT_FUNCTION(0x08B31150u, func_08B31150, Void, (Game &game, Ptr<Object_08B2F44C> 
 
 // Constructor: calls 0x08B22C74(self, a1, 0x08C93B34), then sets the vtable 0x08CDA820 at self and returns it in v0.
 GT_FUNCTION(0x08B32A98u, func_08B32A98, Void, (Game &game, Ptr<Object_08B32A98> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B22C74(game, pointer_cast<Object_08B22C04>(self), a1, 0x08C93B34u);
     self->f0 = 0x08CDA820u;
 }

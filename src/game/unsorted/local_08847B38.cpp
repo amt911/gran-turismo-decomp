@@ -19,10 +19,11 @@ namespace {
 // Binary search in [begin, end) of 8-byte records sorted by the string at +0: returns the first record whose string is not
 // below the string at key_at. The caller's a3 is stored as a byte at sp+0 (the empty comparator object).
 u32 search_records(Game &game, u32 begin, u32 end, u32 key_at, u32 comparator) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_0, 0u);
     s32 count = signed_of(end - begin) >> 3;
     u32 first = begin;
-    put8(game, frame.at(0u), comparator);
+    local_0 = comparator;
     if (count > 0) {
         const u32 key = word(game, key_at);
         do {
@@ -55,7 +56,7 @@ GT_FUNCTION(0x08847B38u, MRaceParameter_setGridList, Void, (Game &game, u32, u32
     visible.set(8u, base);
     visible.set(6u, collection);
     if (signed_of(count) <= 0) return;
-    const Ptr<Object_08808608> holder = base + 4u;
+    const Ptr<u32> holder = base + 4u;
     visible.set(7u, holder);
     func_08A98674(game, holder, object);
     const Ptr<Object_08847B38_list> list = word(game, base + 4u);

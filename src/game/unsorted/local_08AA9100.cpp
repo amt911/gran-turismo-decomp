@@ -55,7 +55,7 @@ void pair_call_b_void(Game &game, u32 a0, u32 a1, u32 second, u32 third, u32 pai
 
 u32 checked_holder(Game &game, u32 holder) {
     if (holder == 0u) {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         (void)gt_core_null_object_check(game);
     }
     return holder;

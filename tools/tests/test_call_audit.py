@@ -432,3 +432,47 @@ def test_a_helper_that_hands_the_whole_result_on_keeps_v1():
               "                             std::initializer_list<std::uint32_t> arguments) {\n"
               "    const GuestResult result = call_guest(rt, ctx, address, arguments);\n    take(ctx, result);\n    return result;\n}\n")
     assert ca.v0_only_helpers(source) == set()
+
+
+def test_an_import_given_fewer_arguments_than_it_reads_is_a_finding():
+    """`sceAudioSetChannelDataLen(channel, samples)` got the channel alone: the original never writes a1 because it arrives in it (08B82E54)."""
+    reads = {0x08C7ABD8: 2, 0x08C7A840: 1}
+    assert ca.short_imports("call_address(game, 0x08C7ABD8u, {word(game, 4u)});", reads) == [(0x08C7ABD8, 1, 2)]
+    assert ca.short_imports("call_address(game, 0x08C7ABD8u, {channel, samples}); call_address(game, 0x08C7A840u, {file, 0u});", reads) == []
+    assert ca.short_imports("call_address(game, 0x08C7AAAAu, {});", reads) == []  # nobody knows what it reads
+
+
+def test_main_reports_an_import_given_too_little(tmp_path, monkeypatch, capsys):
+    source = tmp_path / "a.cpp"
+    source.write_text("GT_FUNCTION(0x08900000u, func_08900000, Void, (Game &game, u32 channel, u32 samples)) {\n"
+                      "    call_address(game, 0x08C7ABD8u, {channel});\n}\n")
+    imports = tmp_path / "imports.tsv"
+    imports.write_text("# a comment\n08C7ABD8\t03\tint\tsceAudioSetChannelDataLen\tprototype\n")
+    monkeypatch.setattr(ca, "_load_words_of", lambda elf, tsv: lambda address: None)
+    assert ca.main([str(source), "--imports", str(imports)]) == 1
+    assert "sceAudioSetChannelDataLen reads 2 arguments, C passes 1" in capsys.readouterr().out
+
+
+def test_a_function_registered_with_its_parameters_has_a_body():
+    """Since the direct calls the functions start with GT_FUNCTION; the audit went on looking for `void func_` and read nothing."""
+    source = "GT_FUNCTION(0x08900000u, func_08900000, Word, (Game &game, Ptr<A> self, u32)) {\n    return self->f0;\n}\n"
+    assert ca.function_bodies(source) == {0x08900000: "\n    return self->f0;"}
+
+
+def test_an_argument_dropped_in_the_new_form_of_a_call_is_found(tmp_path, monkeypatch, capsys):
+    source = tmp_path / "c.cpp"
+    source.write_text("GT_FUNCTION(0x08800100u, func_08800100, Void, (Game &game)) {\n    call_address(game, 0x08900000u, {1u});\n}\n")
+    funcs = {CALLER: [addiu(A1, S0, 8), jal(TARGET), addiu(A0, 0, 1), JR_RA, NOP], TARGET: [addu(V0, A0, A1), JR_RA, NOP]}
+    monkeypatch.setattr(ca, "_load_words_of", lambda elf, tsv: words_of_map(funcs))
+    assert ca.main([str(source)]) == 1
+    assert "asm sets a1 (the callee reads it), C passes 1" in capsys.readouterr().out
+
+
+def test_the_body_of_a_helper_on_one_line_ends_on_it():
+    """It went on to the next line with a `}` alone, so four such helpers in a row called each other hundreds of times over (08B6975C)."""
+    source = ("Dbl add(Game &game, Dbl a) { return split(call_address(game, 0x08900000u, {a.lo})); }\n"
+              "Dbl mul(Game &game, Dbl a) { return add(game, a); }\n"
+              "void later(Game &game) {\n    add(game, x);\n}\n")
+    assert ca.local_helpers(source, ca.CALL_HELPERS) == {
+        "add": (["a"], " return split(call_address(game, 0x08900000u, {a.lo})); }"), "mul": (["a"], " return add(game, a); }"),
+        "later": ([], "\n    add(game, x);")}

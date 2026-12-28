@@ -21,7 +21,7 @@ using namespace structured;
 // then 0x088E8DE0(this, a, b, c, d); in display mode 1 the flags +0x17 / +0x16 follow the display's +0x35 / +0x34 (the
 // object's virtuals +0x5C / +0x60, +0x68 / +0x6C when they change); finally 0x088E8D1C and +0x2B5 = +0x2B4.
 GT_FUNCTION(0x088E8EB0u, func_088E8EB0, Void, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088D1858_2> a, Ptr<Object_08898918_1> b, Ptr<Object_08865F04_2> c, u32 d)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 live = self->f2B4 != 0u ? 1u : 0u;
     if (live != 0u && self->fC == 0u) live = 0u;
     self->f2B5 = live;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x088E97B0u, func_088E97B0, Void, (Game &game, u32 sender, u32 index
 // are clear; the key goes to the next halfword of self+0x13C and 0x088E8518(record, 0) runs. When any were kept,
 // tail-call the listener's (self+0x134) virtual +0x6C with (listener, self+4, keys, count, 1, 1).
 GT_FUNCTION(0x088EA900u, func_088EA900, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 collected = 0u;
     for (u32 index = 0u;; ++index) {
         if (signed_of(index) >= signed_of(func_088D9F80(game, self))) break;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x088EA900u, func_088EA900, Void, (Game &game, Ptr<Object_08865F04_2
 // to 0x08B0A458(created, 5), whose result goes to +0x538.
 GT_FUNCTION(0x088EAA34u, func_088EAA34, Word, (Game &game, Ptr<Object_088EAA34> self)) {
     Ptr<Object_08B08450> result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_088EAFA8(game, self, 0u);
     self->f0 = 0x08CC3800u;
     const Ptr<Object_08B0980C> created = func_08B0979C(game);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x088EAA34u, func_088EAA34, Word, (Game &game, Ptr<Object_088EAA34> 
 // Run the object's (a0) virtual +0x34: a zero answer clears +0x574, +0x560, +0x564, +0x568 and +0x570; a nonzero
 // answer leaves them, but a zero word at +0x530 becomes 3. Answers 1.
 GT_FUNCTION(0x088EAB20u, func_088EAB20, Word, (Game &game, Ptr<Object_088EAA34> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 answer = call_virtual(game, self, 0x34u, {self}).v0;
     if (answer == 0u) {
         self->f574 = 0u;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x088EAB20u, func_088EAB20, Word, (Game &game, Ptr<Object_088EAA34> 
 // When either answers nonzero, word +0x560 is cleared and the result is 2; otherwise 0.
 GT_FUNCTION(0x088EABC8u, func_088EABC8, Word, (Game &game, Ptr<Object_088EAA34> self, u32 a1)) {
     const u32 byte = a1 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B08450> member = self->f538;
     if (call_virtual(game, member, 0xA0u, {member, a1}).v0 != 0u) {
         self->f560 = 0u;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x088EB1BCu, func_088EB1BC, Word, (Game &game, Ptr<Object_088EB1BC> 
 // Run the component's (self+0x538) virtual +0xBC: answers 1 when that is nonzero, word(self+0x558) is not -1 and
 // word(self+0x530) is 6; 0 otherwise.
 GT_FUNCTION(0x088EB3B0u, func_088EB3B0, Word, (Game &game, Ptr<Object_088EB3B0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 component = self->f538;
     if (call_virtual(game, component, 0xBCu, {component}).v0 == 0u) {
         return 0u;
@@ -177,7 +177,7 @@ GT_FUNCTION(0x088EB714u, func_088EB714, Word, (Game &game, Ptr<Object_088EB714> 
 // Read word(self+0x5A8 + 4*index) (self, index): index -1 first asks the component at self+0x538 through its virtual
 // +0x90; the result is 0 when the index (given or answered) is -1.
 GT_FUNCTION(0x088EB754u, func_088EB754, Word, (Game &game, Ptr<Object_088EB754> self, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (index == 0xFFFFFFFFu) {
         const u32 component = self->f538;
         index = call_virtual(game, component, 0x90u, {component}).v0;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x088EB754u, func_088EB754, Word, (Game &game, Ptr<Object_088EB754> 
 // Run self's virtual +0xA4(self, a1), then the member's (self+0x538) virtual +0x44(self, a1): when that is nonzero,
 // word +0x56C is cleared and the answer is 5; otherwise self's virtual +0x10 runs again and the answer is 0.
 GT_FUNCTION(0x088EC13Cu, func_088EC13C, Word, (Game &game, Ptr<Object_088EC13C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     call_virtual(game, self, 0xA4u, {self});
     const u32 member = self->f538;
     if (call_virtual(game, member, 0x44u, {member}).v0 != 0u) {
@@ -208,7 +208,7 @@ GT_FUNCTION(0x088EC13Cu, func_088EC13C, Word, (Game &game, Ptr<Object_088EC13C> 
 // 6; when span < counter it runs the object's virtual +0x10 and 0x08B0A998(0x1E), answering 0; otherwise it answers 5.
 // The counter is bumped either way.
 GT_FUNCTION(0x088EC1A8u, func_088EC1A8, Word, (Game &game, Ptr<Object_088EC1A8> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B099A4> id = func_08B0979C(game);
     const u32 scale = func_08B099A4(game, id, 1u);
     const u32 span = scale * 0x3Cu;

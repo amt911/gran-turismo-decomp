@@ -13,24 +13,24 @@ namespace {
 
 // Reads a float property through an object handle and stores it into a new float object; mode 1 sets it from a holder instead.
 u32 virtual_float_property(Game &game, u32 out, u32 mode, u32 holder, u32 fill_handle) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
-        const u32 handle_slot = frame.at(4u);
-        const u32 result_slot = frame.at(8u);
-        call_address(game, fill_handle, {handle_slot});
-        const u32 object = word(game, handle_slot);
+        GT_LOCAL(u32, handle_slot, 4u);
+        GT_LOCAL(u32, result_slot, 8u);
+        call_address(game, fill_handle, {address_of(handle_slot)});
+        const u32 object = handle_slot;
         if (object == 0u) gt_core_null_object_check(game);
         const GuestResult value = call_virtual(game, object, 0x1ACu, {object});
-        adhoc_new_float_object(game, result_slot, value.f0);
-        const u32 result = word(game, result_slot);
-        if (out != result_slot) gt_core_holder_reset(game, out, result);
-        gt_core_holder_destroy(game, result_slot);
-        return gt_core_holder_destroy(game, handle_slot);
+        adhoc_new_float_object(game, address_of(result_slot), value.f0);
+        const u32 result = result_slot;
+        if (out != address_of(result_slot)) gt_core_holder_reset(game, out, result);
+        gt_core_holder_destroy(game, &result_slot);
+        return gt_core_holder_destroy(game, &handle_slot);
     }
     if (mode != 1u) return 1u;
-    const u32 handle_slot = frame.at(0u);
-    call_address(game, fill_handle, {handle_slot});
-    const u32 object = word(game, handle_slot);
+    GT_LOCAL(u32, handle_slot, 0u);
+    call_address(game, fill_handle, {address_of(handle_slot)});
+    const u32 object = handle_slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 member = word(game, holder);
     const u32 table = word(game, object);
@@ -38,7 +38,7 @@ u32 virtual_float_property(Game &game, u32 out, u32 mode, u32 holder, u32 fill_h
     if (member == 0u) gt_core_null_object_check(game);
     const GuestResult value = call_virtual(game, member, 0x54u, {member});
     call_address(game, setter, {object}, {value.f0});
-    return gt_core_holder_destroy(game, handle_slot);
+    return gt_core_holder_destroy(game, &handle_slot);
 }
 
 } // namespace

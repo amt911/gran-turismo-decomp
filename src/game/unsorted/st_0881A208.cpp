@@ -22,26 +22,29 @@ using namespace structured;
 // Fills the string holder `destination`: with `flag` set from the fixed text at 0x08CF6ED8, otherwise from three numbers of the
 // reader's object, each passed as an integer object to virtual +0xA0 of a new target object.
 GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u32 a1, u32 flag)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
+    GT_LOCAL(Object_0881799C_1, local_34, 0x34u);
+    GT_LOCAL(Object_0881799C_2, local_38, 0x38u);
+    GT_LOCAL(Object_0881799C_3, local_3C, 0x3Cu);
     if (flag != 0u) {
-        const u32 text = frame.at(0x8u);
-        func_08A76AAC(game, text, 0x08CF6ED8u);
-        if (destination != text) gt_core_holder_reset(game, destination, word(game, text));
-        return gt_core_holder_destroy(game, text);
+        GT_LOCAL(u32, text, 8u);
+        func_08A76AAC(game, address_of(text), 0x08CF6ED8u);
+        if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
+        return gt_core_holder_destroy(game, &text);
     }
-    const u32 reader = frame.at(0x30u);
-    func_08817FCC(game, reader, a1);
-    const u32 held = word(game, reader);
+    GT_LOCAL(u32, reader, 0x30u);
+    func_08817FCC(game, &reader, a1);
+    const u32 held = reader;
     if (held == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881799C> source = func_08817A54(game, held);
-    gt_core_holder_destroy(game, reader);
+    gt_core_holder_destroy(game, &reader);
 
-    const u32 target = frame.at(0x40u);
-    put(game, frame.at(0x34u), 0u);
-    put(game, frame.at(0x38u), 0u);
-    put(game, frame.at(0x3Cu), 0u);
-    func_0881799C(game, source, frame.at(0x34u), frame.at(0x38u), frame.at(0x3Cu));
-    func_08A813F4(game, target);
+    GT_LOCAL(u32, target, 0x40u);
+    local_34.f0 = 0u;
+    local_38.f0 = 0u;
+    local_3C.f0 = 0u;
+    func_0881799C(game, source, &local_34, &local_38, &local_3C);
+    func_08A813F4(game, &target);
 
     // Frame offsets of each entry's temporaries, the format of its name and the number it carries.
     struct Entry {
@@ -60,7 +63,7 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
     };
     const u32 empty_string_header = 0x08D74FD0u;
     for (const Entry &entry : entries) {
-        const Ptr<Object_0881A208_object> object = word(game, target);
+        const Ptr<Object_0881A208_object> object = target;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(entry.text);
         const u32 name = frame.at(entry.name);
@@ -80,13 +83,13 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
             if (uses_left <= 0) func_08B8542C(game, header);
         }
     }
-    if (destination != target) gt_core_holder_reset(game, destination, word(game, target));
-    return gt_core_holder_destroy(game, target);
+    if (destination != address_of(target)) gt_core_holder_reset(game, destination, target);
+    return gt_core_holder_destroy(game, &target);
 }
 
 // Allocates 0x1C bytes, constructs an object there with 0x0881A5B4(memory, source) and hands the pointer to 0x08A76AB4 for `holder`.
-GT_FUNCTION(0x0881A664u, func_0881A664, Void, (Game &game, Ptr<Object_08808608> holder, u32 source)) {
-    Frame frame(game, 0x20u);
+GT_FUNCTION(0x0881A664u, func_0881A664, Void, (Game &game, Ptr<u32> holder, u32 source)) {
+    GT_FRAME(0x20u);
     const Ptr<Object_08817A5C> memory = func_08A5BC20(game, 0x1Cu, 4u);
     func_0881A5B4(game, memory);
     put(game, frame.at(0u), memory);
@@ -96,7 +99,7 @@ GT_FUNCTION(0x0881A664u, func_0881A664, Void, (Game &game, Ptr<Object_08808608> 
 // Copies a record from `source` to `destination`: three 16-byte blocks, then word(source) entries of 34 bytes from the pointer at
 // +0x30. Returns the end of the copied entries.
 GT_FUNCTION(0x0881B324u, func_0881B324, Void, (Game &game, Ptr<Object_0881AA7C> source, Ptr<Object_0881B324_1> destination)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const bool aligned = ((source | destination) & 3u) == 0u;
     for (u32 block = 0u; block < 0x30u; block += 0x10u) {
         u32 words[4];
@@ -117,7 +120,7 @@ GT_FUNCTION(0x0881B324u, func_0881B324, Void, (Game &game, Ptr<Object_0881AA7C> 
 // Records `key` in `self` if 0x0881A8C0 counts fewer than 10: writes the key to the slot 0x0881A880 gives, increments the slot's byte
 // at base + 2 and the totals at self + 4 (only if 0x0881A8F0 answered zero) and self + 8. Returns 1 if recorded, else 0.
 GT_FUNCTION(0x0881B758u, func_0881B758, Word, (Game &game, Ptr<Object_0881A880> self, Ptr<Object_0881A880> a1, u32 key, u32 tag, u32 base)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 count = signed_of(func_0881A8C0(game, self, a1, key, tag, base));
     // a1 is not set again here: the callee receives what the previous call left in it.
     const u32 duplicates = func_0881A8F0(game, self, a1, key, tag);
@@ -137,7 +140,7 @@ GT_FUNCTION(0x0881B758u, func_0881B758, Word, (Game &game, Ptr<Object_0881A880> 
 // Removes one of `key` from `self`: decrements the slot's byte at extra + 2 and the totals, and on the last one removes the favorite
 // and runs 0x0881AC4C and 0x0881AC30. Returns 1 if there was one to remove, else 0.
 GT_FUNCTION(0x0881B9B4u, func_0881B9B4, Word, (Game &game, Ptr<Object_0881A880> self, u32 a1, u32 key, Ptr<Object_0881A880> tag, u32 extra)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     // Where a1 is not set, the callee receives what the previous call left in it.
     const s32 count = signed_of(func_0881A8C0(game, self, a1, key, tag, extra));
     const u32 second = func_0881A8F0(game, self, a1, key, tag);
@@ -159,7 +162,7 @@ GT_FUNCTION(0x0881B9B4u, func_0881B9B4, Word, (Game &game, Ptr<Object_0881A880> 
 // Adds a car (64-bit code a2:a3, color t0) to the 30 records of 8 bytes at self + 0x354: returns 0 if it is already there, else stores
 // it at the first empty record (or the last one, after 0x0881ACC0, when full) and returns 1.
 GT_FUNCTION(0x0881BAC0u, CarCollection_push_favorite, Word, (Game &game, Ptr<Object_0881A880> self, u32, u32 code_low, u32 code_high, u32 color)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 car = frame.at(0u);
     const u32 saved_color = frame.at(0x10u);  // read back from the stack, as the original does
     put(game, saved_color, color);
@@ -200,14 +203,14 @@ GT_FUNCTION(0x0881BAC0u, CarCollection_push_favorite, Word, (Game &game, Ptr<Obj
 // When `count` is positive: gets a handle from the object 0x0881BD98 returns, asks the object at *object_slot through virtual +0xDC
 // and passes both to 0x0881B660.
 GT_FUNCTION(0x0881BDD8u, MCarCollection_deserializeForTransferring, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_0881BDD8_3> object_slot)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count <= 0) return;
-    const u32 holder = frame.at(0u);
-    func_0881BD98(game, holder, a1);
-    const Ptr<Object_0881B068> held = word(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    func_0881BD98(game, &holder, a1);
+    const Ptr<Object_0881B068> held = holder;
     if (held == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A774> handle = func_0881B068(game, held);
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
     const u32 object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B660_1> answer = call_virtual(game, object, 0xDCu, {object, 0u}).v0;

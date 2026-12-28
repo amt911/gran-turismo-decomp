@@ -19,14 +19,15 @@ using CopyOwner = void (*)(Game &game, u32 result, u32 member, u32 holder);
 // Builds an owner object from self[0xC] and, as far as the level in host allows (8 or more, 7 or more), resets the pointer at +8 of each
 // 12-byte entry of two of its vectors from the array the host gives. Then hands the host's result to the owner and to `finish`.
 static u32 build_owner(Game &game, u32 self, u32 host, CopyOwner finish) {
-    Frame frame(game, 0x40u);
-    const u32 holder = frame.at(4u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, holder, 4u);
     const u32 source = word(game, self + 0xCu);
     if (source == 0u) gt_core_null_object_check(game);
     const u32 block = func_08A5BC20(game, 0x34u, 4u);
     func_08A90D6C(game, block, source);
-    put(game, frame.at(0u), block);
-    func_08A90470(game, holder, frame.at(0u));
+    local_0 = block;
+    func_08A90470(game, &holder, address_of(local_0));
     const struct {
         u32 threshold;
         u32 vector;
@@ -35,7 +36,7 @@ static u32 build_owner(Game &game, u32 self, u32 host, CopyOwner finish) {
         const u32 object = word(game, word(game, host + 0x34u) + 0x30u);
         if (object == 0u) gt_core_null_object_check(game);
         if (signed_of(word(game, object + 0x34u)) < signed_of(pass.threshold)) continue;
-        const u32 owner = word(game, holder);
+        const u32 owner = holder;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 vector = owner + pass.vector;
         const u32 count = static_cast<u32>(signed_of(word(game, vector + 4u) - word(game, vector)) >> 2) * 0xAAAAAAABu;
@@ -55,11 +56,11 @@ static u32 build_owner(Game &game, u32 self, u32 host, CopyOwner finish) {
         }
     }
     const u32 result = func_08A61624(game, host);
-    const u32 owner = word(game, holder);
+    const u32 owner = holder;
     if (owner == 0u) gt_core_null_object_check(game);
     func_08A90BF4(game, owner, result);
-    finish(game, result, self + 8u, holder);
-    return gt_core_holder_destroy(game, holder);
+    finish(game, result, self + 8u, address_of(holder));
+    return gt_core_holder_destroy(game, &holder);
 }
 
 } // namespace

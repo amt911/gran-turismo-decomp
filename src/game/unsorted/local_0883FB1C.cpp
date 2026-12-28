@@ -53,7 +53,8 @@ void release_string(Game &game, u32 data, u32 holder, u32 sink, u32 free_functio
 GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game, u32 out, s32 mode, Ptr<Object_0883FB1C_2> a2)) {
     constexpr u32 kEmptyString = 0x08D74FD0u;
     const Ptr<Object_0883FB1C_2> pair_value = a2;  // s5
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_4, 4u);
     if (mode < 2) return;
     put(game, frame.at(0x20u), out);
     Ptr<Object_0883FB1C_object> object = pair_value->f0;  // s0
@@ -64,11 +65,11 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
     {
         const Ptr<Object_0883FB1C_vtable> vtable = object->f0;
         const u32 function = vtable->fC;
-        call_pointer(game, function, {frame.at(4u), object});
+        call_pointer(game, function, {address_of(local_4), object});
     }
-    const u32 slot_8 = frame.at(8u);     // s7
-    const u32 scratch = frame.at(0xCu);  // s4
-    func_08A98A70(game, slot_8);
+    GT_LOCAL(u32, slot_8, 8u);     // s7
+    GT_LOCAL(u32, scratch, 0xCu);  // s4
+    func_08A98A70(game, &slot_8);
     if (count != 0u) {
         u32 index = 0u;  // s3
         do {
@@ -77,11 +78,11 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
             {
                 const Ptr<Object_0883FB1C_vtable> vtable = object->f0;
                 const u32 function = vtable->f84;
-                call_pointer(game, function, {scratch, object, index});
+                call_pointer(game, function, {address_of(scratch), object, index});
             }
-            const u32 key = func_0883B7F8(game, 1u, scratch);
+            const u32 key = func_0883B7F8(game, 1u, address_of(scratch));
             func_08B85EB8(game, frame.at(0x10u), key, frame.at(2u));
-            const Ptr<Object_08838DA8_1> listed = word(game, frame.at(4u));  // a0
+            const Ptr<Object_08838DA8_1> listed = local_4;  // a0
             Ptr<Object_08838DA8_1> candidate = word(game, frame.at(0x10u));  // s2
             Ptr<Object_0883FB1C_listed_length> listed_length = word(game, listed - 0xCu);       // s1
             put(game, frame.at(0x14u), listed_length);
@@ -91,17 +92,17 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
             const u32 answer = gt_libc_memcmp(game, listed, candidate, shorter->f0);
             if (answer == 0u) {
                 const Ptr<Object_0883FB1C_listed_length> previous_length = listed_length;
-                listed_length = word(game, slot_8);  // s1 (the delay slot loads it on both paths)
+                listed_length = slot_8;  // s1 (the delay slot loads it on both paths)
                 if (previous_length == candidate_length) {
                     if (listed_length == 0u) gt_core_null_object_check(game);
                     const Ptr<Object_08B8A03C> entry = address_of(listed_length->f14);  // s0
                     Ptr<Object_08B859C4_1> end = entry->f4;
                     const u32 limit = entry->f8;
                     if (end == limit) {
-                        func_08B8A03C(game, entry, listed_length->f14.f4, scratch);
+                        func_08B8A03C(game, entry, listed_length->f14.f4, &scratch);
                     } else {
                         if (end != 0u) {
-                            func_08A76ABC(game, end, scratch);
+                            func_08A76ABC(game, end, &scratch);
                             end = entry->f4;
                         }
                         entry->f4 = end + 4u;
@@ -115,13 +116,13 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
                 if (static_cast<s32>(references) <= 0) func_08B8542C(game, header);
             }
             ++index;
-            gt_core_holder_destroy(game, scratch);
+            gt_core_holder_destroy(game, &scratch);
         } while (count != index);
     }
     const u32 saved_out = word(game, frame.at(0x20u));
-    if (saved_out != slot_8) gt_core_holder_reset(game, saved_out, word(game, slot_8));
-    gt_core_holder_destroy(game, slot_8);
-    release_string(game, word(game, frame.at(4u)), kEmptyString, frame.at(0u), 0x08B8542Cu);
+    if (saved_out != address_of(slot_8)) gt_core_holder_reset(game, saved_out, slot_8);
+    gt_core_holder_destroy(game, &slot_8);
+    release_string(game, local_4, kEmptyString, frame.at(0u), 0x08B8542Cu);
 }
 
 } // namespace gt::game

@@ -21,14 +21,14 @@ using namespace structured;
 
 // Formats the 64-bit field at source+0x18 through a text stream on the stack and assigns the text to *result.
 GT_FUNCTION(0x08A5F250u, func_08A5F250, Word, (Game &game, Ptr<Object_08A5D750> result, Ptr<Object_08A5F250_1> source)) {
-    Frame frame(game, 0x20u);
-    const u32 stream = frame.at(4u);
-    func_08AAB5DC(game, stream);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, stream, 4u);
+    func_08AAB5DC(game, &stream);
     const u32 low = source->f18;  // read before the call's delay slot stores a3
-    func_08AAB98C(game, stream, 0u, low, source->f1C);
-    const Ptr<Object_08808608> text = func_08AAB540(game, stream);
+    func_08AAB98C(game, address_of(stream), 0u, low, source->f1C);
+    const Ptr<u32> text = func_08AAB540(game, &stream);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(result), text);
-    const u32 data = word(game, frame.at(4u));
+    const u32 data = stream;
     const u32 header = data - 0xCu;
     if (header != 0x08D74FD0u) {
         const s32 count = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
@@ -46,26 +46,28 @@ GT_FUNCTION(0x08A5F780u, func_08A5F780, Word, (Game &game)) {
 // of the object at *holder (a null object is reported through 0x08A5BB7C), then destroys the temporary holder.
 GT_FUNCTION(0x08A600E4u, func_08A600E4, Word, (Game &game, Ptr<Object_08A600E4> self, u32 target, u32, Ptr<Object_08A600E4_3> a3)) {
     const u32 object = a3->f0;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 expected = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 actual = call_virtual(game, object, 0x4Cu, {object}).v0;
-    adhoc_new_bool_object(game, frame.at(0u), expected == actual ? 1u : 0u);
-    if (target != frame.at(0u)) gt_core_holder_reset(game, target, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), expected == actual ? 1u : 0u);
+    if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Stores into the holder out a new bool object from 0x08A97A6C telling whether self+0x14 differs from virtual slot 0x4C
 // of the object at *holder (a null object is reported through 0x08A5BB7C), then destroys the temporary holder.
 GT_FUNCTION(0x08A60168u, func_08A60168, Word, (Game &game, Ptr<Object_08A60168> self, u32 out, u32, Ptr<Object_08A60168_3> a3)) {
     const u32 object = a3->f0;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 mine = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 theirs = call_virtual(game, object, 0x4Cu, {object}).v0;
-    adhoc_new_bool_object(game, frame.at(0u), mine != theirs ? 1u : 0u);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), mine != theirs ? 1u : 0u);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Tail call to 0x08A608E4 with the object at 0x08CFF1B8; v0 is preset to 0x08D00000.
@@ -81,12 +83,12 @@ GT_FUNCTION(0x08A60C4Cu, func_08A60C4C, Word, (Game &game)) {
 // Constructor of self: base init 0x08A76ACC, vtable 0x08CD2468, member +0x14 constructed by 0x08A61BC0, and the two-word
 // ring at +0x18 pointing at itself; returns self+0x18.
 GT_FUNCTION(0x08A60E10u, func_08A60E10, Void, (Game &game, Ptr<Object_08A60E10> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = 0x08CD2468u;
     func_08A61BC0(game, address_of(self->f14), 0x08CF6ED8u);
     const Ptr<Object_08C1F510> ring = self + 0x18u;
-    self->f14.f0[1u] = ring;
+    self->f18 = ring;
     ring->f4 = ring;
 }
 
@@ -103,7 +105,7 @@ GT_FUNCTION(0x08A61A78u, func_08A61A78, Word, (Game &game)) {
 // Index of the element at self+0x38 in the table at self+0x34: 0 when the table is null, else
 // (self+0x38 - table.owner+0x1C) / 4 with owner at table+0x30 (null owner is reported through 0x08A5BB7C).
 GT_FUNCTION(0x08A61D78u, func_08A61D78, Word, (Game &game, Ptr<Object_08A61D78> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08A61D78_table> table = self->f34;
     if (table == 0u) {
         return 0u;

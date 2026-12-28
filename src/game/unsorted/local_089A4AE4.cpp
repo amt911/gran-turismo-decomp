@@ -22,7 +22,7 @@ namespace {
 // non-positive answer goes on to 0x08B8542C(word - 0xC, &byte). The v0/v1 of the consumer are also parked in the frame.
 void walk_list(Game &game, u32 self, u32 prepare, u32 head) {
     constexpr u32 kEmpty = 0x08D74FD0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 text = frame.at(0x4u);
     const u32 flag = frame.at(0x2u);
     const u32 name = frame.at(0x10u);

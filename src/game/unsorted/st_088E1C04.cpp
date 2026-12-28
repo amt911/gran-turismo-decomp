@@ -24,7 +24,7 @@ using namespace st_088E1C04;
 // Calls the virtual +0x1C of the object at *a0 with (object, a1), then tail-calls the virtual +0x1C of the helper at
 // a0+4 (if any) with (helper, a1, a2); v0 is the helper (zero when absent).
 GT_FUNCTION(0x088E43D0u, func_088E43D0, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 first, u32 second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     const Ptr<Object_088EB410> object = self->f0;
     call_virtual(game, object, 0x1Cu, {object, first});
@@ -74,7 +74,7 @@ GT_FUNCTION(0x088E4704u, func_088E4704, Void, (Game &game, Ptr<Object_088DE24C_2
 // True when the virtual +0x38 of the object the holder a0 points at answers non-zero and the object's bytes +0x525 and
 // +0x526 are both non-zero.
 GT_FUNCTION(0x088E4AA8u, func_088E4AA8, Word, (Game &game, Ptr<Object_088DE24C_2> holder)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<Object_088EB410> object = holder->f0;
     const u32 answer = call_virtual(game, object, 0x38u, {object}).v0;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x088E4B08u, func_088E4B08, Void, (Game &game, Ptr<Object_088DE24C_2
 // Under the lock at owner+0x1C8, copies the record at owner+0x178 (halfwords at +0/+2, words at +8/+0xC, sixteen words
 // from +0x10) to a1, a2, a3 and t0; v0 = (word(a1) + 1) != 0.
 GT_FUNCTION(0x088E4DFCu, func_088E4DFC, Void, (Game &game, Ptr<Object_088DE24C_2> holder, Ptr<u32> first_out, Ptr<Object_088E4DFC_2> pair_out, Ptr<u32> half_out, Ptr<u32> words_out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088EB410> object = holder->f0;
     gt_libc_page_heap_heap_lock(game, object + 0x1C8u);
     const Ptr<Object_088E4C28_second> record = address_of(object->f178);

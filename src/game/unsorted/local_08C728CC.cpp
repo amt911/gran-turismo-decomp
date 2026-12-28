@@ -44,7 +44,7 @@ struct PaddingFrame {
 // Formats and writes text to a stream, padding it to the stream's width, then flushes unit-buffered output on exit.
 // Takes the stream and the optional text; returns the stream.
 GT_FUNCTION(0x08C728CCu, func_08C728CC, Word, (Game &game, Ptr<u32> stream, Ptr<u8> text)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 sentry = frame.at(0u);
     PaddingFrame padding;
 

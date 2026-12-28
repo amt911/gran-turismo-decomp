@@ -24,7 +24,7 @@ u32 call_pair(Game &game, u32 target, u32 *high, std::initializer_list<u32> argu
 GT_FUNCTION(0x08B6E290u, func_08B6E290, DoubleWord, (Game &game, u32 low, u32 high)) {
     const u32 exponent = ((high >> 20u) & ((1u << 11u) - 1u));
     const s32 unbiased = static_cast<s32>(exponent) - 0x3FF;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
 
     u32 result_low = low;
     u32 result_high = high;

@@ -33,10 +33,10 @@ void release_vector(Game &game, u32 vec) {
 
 // 0x0898D5A0 (a0 = this): the vtable pair, two list nodes and two vectors released, then the tail work on this + 0xF0 and this.
 GT_FUNCTION(0x0898D5A0u, func_0898D5A0, Word, (Game &game, Ptr<Object_08969B48> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 sentinel = 0x08D74FD0u;
     const u32 scratch = frame.at(0u) + 0x3u;
-    const u32 link = self->f1F4.f0[0u];
+    const u32 link = self->f1F4;
     self->f0 = 0x08CBC030u;
     self->f38.f0 = 0x08CBC26Cu;
     release_list_node(game, link, sentinel, scratch);

@@ -30,36 +30,36 @@ using namespace st_08AB6414;
 // (destination, source, mode, object): mode 0 copies the text at +0x24 of the source holder's value into `destination`;
 // mode 1 stores the result of the object's virtual +0x3C into that +0x24. Any other mode returns 1.
 GT_FUNCTION(0x08AB6414u, func_08AB6414, Word, (Game &game, u32 destination, u32 source, u32 mode, Ptr<Object_08AB6414_3> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode == 0u) {
-        const u32 holder = frame.at(4u);
-        const u32 text = frame.at(8u);
-        func_08AB61DC(game, holder, source);
-        const Ptr<Object_08AB6414_held> held = word(game, holder);
+        GT_LOCAL(u32, holder, 4u);
+        GT_LOCAL(u32, text, 8u);
+        func_08AB61DC(game, address_of(holder), source);
+        const Ptr<Object_08AB6414_held> held = holder;
         if (held == 0u) gt_core_null_object_check(game);
         const u32 value = held->f24;
-        adhoc_new_integer_object(game, text, value);
-        if (destination != text) gt_core_holder_reset(game, destination, word(game, text));
-        gt_core_holder_destroy(game, text);
-        return gt_core_holder_destroy(game, holder);
+        adhoc_new_integer_object(game, address_of(text), value);
+        if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
+        gt_core_holder_destroy(game, &text);
+        return gt_core_holder_destroy(game, &holder);
     }
     if (mode != 1u) return 1u;
-    const u32 holder = frame.at(0u);
-    func_08AB61DC(game, holder, source);
-    const Ptr<Object_08AB6414_held_v2> held = word(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    func_08AB61DC(game, address_of(holder), source);
+    const Ptr<Object_08AB6414_held_v2> held = holder;
     if (held == 0u) gt_core_null_object_check(game);
     const u32 inner = object->f0;
     if (inner == 0u) gt_core_null_object_check(game);
     const u32 result = call_virtual(game, inner, 0x3Cu, {inner}).v0;
     held->f24 = result;
-    return gt_core_holder_destroy(game, holder);
+    return gt_core_holder_destroy(game, &holder);
 }
 
 // (voice, value, mode, index, time, field_14, to_group): builds the message {0xC, value, table[mode], index or table[index],
 // scaled time, field_14} and sends it to the group or to the voice's channel. A negative table[mode] does nothing.
 GT_FUNCTION(0x08AE4688u, func_08AE4688, Void,
             (Game &game, Ptr<Object_08AE3678> voice, u32 value, u32 mode, u32 index, u32 time, u32 field_14, u32 to_group)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<u32> table = 0x08CDFCC4u;
     const s32 selected = signed_of(table[mode]);
     if (selected < 0) {
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08B8CE80u, func_08B8CE80, Word, (Game &game, Ptr<Object_08B8CE80> 
     u32 result;
     u32 target;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const s32 packed = self->f18;
         const u32 function = self->f14;
         const Ptr<Object_08B8CE80_first_object> first_object = base + static_cast<u32>(packed >> 1);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08B8CE80u, func_08B8CE80, Word, (Game &game, Ptr<Object_08B8CE80> 
 // offset summed along the path plus self's virtual +0xC, or 0 when it is not there.
 GT_FUNCTION(0x08B93430u, func_08B93430, Word, (Game &game, u32 self, Ptr<Object_08B93430_1> node, u32 wanted, u32 offset)) {
     u32 returned = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (node == wanted) {
         const u32 result = call_virtual(game, self, 0xCu, {self, node, wanted, offset}).v0;
         return result + offset;

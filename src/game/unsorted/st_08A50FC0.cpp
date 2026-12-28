@@ -19,7 +19,7 @@ GT_FUNCTION(0x08A50FC0u, func_08A50FC0, Word, (Game &game)) {
 // Destroys the object at self: takes the heap mutex, releases the two holders at self+0 and self+4, then unlocks.
 GT_FUNCTION(0x08A50FCCu, func_08A50FCC, Word, (Game &game, Ptr<Object_08A50FCC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, 0x08CF6D34u);
         const u32 first = self->f0;
         if (first != 0u) call_address(game, 0x08C7AC68u, {first});

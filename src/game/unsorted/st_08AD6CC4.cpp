@@ -67,13 +67,13 @@ GT_FUNCTION(0x08AD7CA0u, func_08AD7CA0, Word, (Game &game, Ptr<Object_08AD7CA0> 
 
 // Calls 0x08AD9E08 with the address 0x08CDFB48 and returns what it returns.
 GT_FUNCTION(0x08AD9E2Cu, func_08AD9E2C, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08AD9E08(game, 0x08CDFB48u);
 }
 
 // Looks up key 0x08C90C84 for argument 0 (0x08AD9E74): returns the entry's +0x28 plus its +0x38, or 0 without an entry.
 GT_FUNCTION(0x08ADA968u, func_08ADA968, Word, (Game &game, u32 a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ADA968_entry> entry = func_08AD9E74(game, a0, 0x08C90C84u);
     Ptr<Object_0880D054_2> result = 0u;
     if (entry != 0u) {
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08ADA968u, func_08ADA968, Word, (Game &game, u32 a0)) {
 
 // Looks up key 0x08C90C8C for argument 0 (0x08AD9E74): returns the entry's +0x28 plus its +0x3C, or 0 without an entry.
 GT_FUNCTION(0x08ADA9A0u, func_08ADA9A0, Word, (Game &game, u32 a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ADA9A0_entry> entry = func_08AD9E74(game, a0, 0x08C90C8Cu);
     u32 result = 0u;
     if (entry != 0u) {
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08ADA9A0u, func_08ADA9A0, Word, (Game &game, u32 a0)) {
 
 // Looks up key 0x08C90CAC for argument 0 (0x08AD9E74): returns the entry's +0x2C minus its +0x40, or 0 without an entry.
 GT_FUNCTION(0x08ADAA90u, func_08ADAA90, Word, (Game &game, u32 a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ADAA90_entry> entry = func_08AD9E74(game, a0, 0x08C90CACu);
     u32 result = 0u;
     if (entry != 0u) {
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08ADAA90u, func_08ADAA90, Word, (Game &game, u32 a0)) {
 // Looks up key 0x08C90CCC for argument 0 (0x08AD9E74): returns the signed minimum of (+0x2C - +0x3C) and +0x40, or 0
 // without an entry.
 GT_FUNCTION(0x08ADAB3Cu, func_08ADAB3C, Word, (Game &game, u32 a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ADB03C> entry = func_08AD9E74(game, a0, 0x08C90CCCu);
     if (entry == 0u) {
         return 0u;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08ADAB3Cu, func_08ADAB3C, Word, (Game &game, u32 a0)) {
 // 1 when the entry of key 0x08C90CF8 for argument 0 has a non-zero byte at +0x14 and 0x08ADAB0C gives no positive value,
 // else 0.
 GT_FUNCTION(0x08ADAEECu, func_08ADAEEC, Word, (Game &game, u32 object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ADAEEC_entry> entry = func_08AD9E74(game, object, 0x08C90CF8u);
     u32 result = 0u;
     if (entry != 0u) {
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08ADAEECu, func_08ADAEEC, Word, (Game &game, u32 object)) {
 // Runs the callback at +0x48 of argument 0 with (+0x50, +0x4C) once +0x54 has reached +0x40, unless the signed depth byte
 // at +0x16 shows it is already running. The byte is changed between 0x08AEB808 and 0x08AEB82C.
 GT_FUNCTION(0x08ADB03Cu, func_08ADB03C, Word, (Game &game, Ptr<Object_08ADB03C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 depth = s8(self->f16);
     if (depth > 0) {
         return static_cast<u32>(depth);

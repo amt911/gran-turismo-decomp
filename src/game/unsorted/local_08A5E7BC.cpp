@@ -19,28 +19,29 @@ u32 load_key(Runtime &rt, u32 address, KeyLoad kind) {
 }
 
 u32 multimap_insert(Game &game, u32 map, u32 holder, u32 prepare, u32 insert, KeyLoad kind) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 pair_value = frame.at(0u);
-    const u32 node_slot = frame.at(4u);
-    const u32 key_slot = frame.at(8u);
+    GT_LOCAL(u32, node_slot, 4u);
+    GT_LOCAL(u32, key_slot, 8u);
     call_address(game, prepare, {map, pair_value});
     const u32 node = word(game, holder);
     const u32 key = load_key(game, pair_value, kind);
     if (node == 0u) {
-        call_address(game, insert, {key_slot, key});
-        if (holder != key_slot) gt_core_holder_reset(game, holder, word(game, key_slot));
-        return gt_core_holder_destroy(game, key_slot);
+        call_address(game, insert, {address_of(key_slot), key});
+        if (holder != address_of(key_slot)) gt_core_holder_reset(game, holder, key_slot);
+        return gt_core_holder_destroy(game, &key_slot);
     }
     const u32 target = word(game, word(game, node) + 0xF4u);  // the jal's delay slot
-    call_address(game, insert, {node_slot, key});
-    call_address(game, target, {node, node_slot});  // v0 = insert's answer entering the virtual, as the asm
-    return gt_core_holder_destroy(game, node_slot);
+    call_address(game, insert, {address_of(node_slot), key});
+    call_address(game, target, {node, address_of(node_slot)});  // v0 = insert's answer entering the virtual, as the asm
+    return gt_core_holder_destroy(game, &node_slot);
 }
 
 enum class PairOrder { UnsignedLess, UnsignedGreater, SignedLess, SignedGreater };
 
 u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 assert_text, u32 slot, PairOrder order) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 low = word(game, pair_value + 0x18u);
     const u32 high = word(game, pair_value + 0x1Cu);
     const u32 object = word(game, holder_ref);
@@ -62,9 +63,9 @@ u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 a
         less = static_cast<s32>(high) < static_cast<s32>(loaded.v1) || (loaded.v1 == high && low < loaded.v0);
         break;
     }
-    adhoc_new_bool_object(game, frame.at(0u), less ? 1u : 0u);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), less ? 1u : 0u);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

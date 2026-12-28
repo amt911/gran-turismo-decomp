@@ -49,12 +49,14 @@ u32 register_block(Game &game, u32 output, u32 handle, u32 name_address, u32 blo
 
 // Registers a copy of the 0x70 bytes at +0x290 of the data looked up from `source` and gives its handle to *output; returns the new count.
 GT_FUNCTION(0x08850370u, adhoc_init_04B808_getSettingInfoGear, Word, (Game &game, u32 output, Ptr<Object_0881BF5C_2> source)) {
-    Frame frame(game, 0x20u);
-    const Ptr<Object_088A5D0C> converted = resolve_holder(game, frame.at(4u), source);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    const Ptr<Object_088A5D0C> converted = resolve_holder(game, address_of(local_4), source);
     const u32 data = func_088A5D0C(game, converted);
     const Ptr<u8> block = func_08B2B5E0(game, 0x70u);
     copy_quads(game, block, data + 0x290u, 0x70u);
-    return register_block(game, output, frame.at(0u), 0x08CE2CF4u, block);
+    return register_block(game, output, address_of(local_0), 0x08CE2CF4u, block);
 }
 
 } // namespace gt::game

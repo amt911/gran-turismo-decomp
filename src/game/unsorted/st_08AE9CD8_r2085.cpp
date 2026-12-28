@@ -16,7 +16,7 @@ using namespace structured;
 // Copies the text a0 into a1 (limit a2), skipping leading characters accepted by the set t0 and stopping at one accepted
 // by t1 or a3, then trims trailing characters of set t0 from the copy. Returns the source past the next run of set t0.
 GT_FUNCTION(0x08AEAB24u, func_08AEAB24, Word, (Game &game, Ptr<s8> source, Ptr<s8> dest, u32 limit, Ptr<u8> end_set, Ptr<u8> skip_set, Ptr<u8> abort_set)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u},
                                        {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
     const auto in_set = [&](Ptr<u8> set, s32 character) {
@@ -92,11 +92,13 @@ GT_FUNCTION(0x08AEAB24u, func_08AEAB24, Word, (Game &game, Ptr<s8> source, Ptr<s
 // clears byte +0 of the selected records and returns 0.
 GT_FUNCTION(0x08AEC210u, func_08AEC210, Void, (Game &game, Ptr<Object_08AEC210> a, u32 b)) {
     constexpr Ptr<Object_08AEC210_g> g = 0x08D41AD0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                        {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
-    put(game, frame.at(0x0u), a);
-    put(game, frame.at(0x4u), b);
+    local_0 = a;
+    local_4 = b;
     call_address(game, 0x08C7AA20u, {g->f49C, 1u, 0u});
     const s32 total = static_cast<s32>(g->f4B4);
     if (total > 0) {
@@ -192,13 +194,13 @@ GT_FUNCTION(0x08AEC210u, func_08AEC210, Void, (Game &game, Ptr<Object_08AEC210> 
     g->f4C0 = counter;
     call_address(game, 0x08C7AA08u, {g->f49C, 1u, counter});
     u32 mask;
-    if (word(game, frame.at(0x4u)) != 0u) {
-        mask = func_08B83C2C(game, word(game, frame.at(0x0u)));
+    if (local_4 != 0u) {
+        mask = func_08B83C2C(game, local_0);
         if (static_cast<s32>(mask) < 0 && (word(game, 0x08CDFB3Cu) & 1u) != 0u) {
             func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91F50u, 0x664u, 0x08C920DCu);
         }
     } else {
-        mask = func_08B83C84(game, word(game, frame.at(0x0u)), 0x1000u, 0x1000u);
+        mask = func_08B83C84(game, local_0, 0x1000u, 0x1000u);
         if (static_cast<s32>(mask) < 0 && (word(game, 0x08CDFB3Cu) & 1u) != 0u) {
             func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91F50u, 0x66Bu, 0x08C920F0u);
         }

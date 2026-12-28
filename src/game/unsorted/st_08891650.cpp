@@ -15,7 +15,7 @@ using namespace structured;
 // byte at self+0xAD is set, frees the new object and clears the flag; always clears self+0, self+4 and the bytes at
 // self+0x10 and self+0x11. Returns the initial word at self+0 when it is null (and when the pending path is skipped).
 GT_FUNCTION(0x08891650u, func_08891650, Void, (Game &game, Ptr<Object_08891650> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0880D054_2> first = self->f0;
     if (first == 0u) {
         return;

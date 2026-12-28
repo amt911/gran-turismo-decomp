@@ -21,7 +21,7 @@ using namespace structured;
 // Searches the string held at `holder` from `position` for the set [set, set + count) through 0x08B8D5D8; returns the offset found,
 // or -1 when the range starts past the end or nothing matched a non-empty set.
 GT_FUNCTION(0x08B8D750u, func_08B8D750, Word, (Game &game, Ptr<Object_08B8D750> holder, u32 set, u32 position, u32 count)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 data = holder->f0;
     const u32 length = word(game, data - 0xCu);
     const u32 end = data + length;
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B8D750u, func_08B8D750, Word, (Game &game, Ptr<Object_08B8D750> 
 // slot. A null slot does nothing.
 GT_FUNCTION(0x08B8DA64u, func_08B8DA64, Void, (Game &game, Ptr<u32>, Ptr<Object_08B8DA64_1> slot)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (slot == 0u) return;
         const u32 object = slot->f4;
         if (object != 0u) {
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08B8E65Cu, func_08B8E65C, Void, (Game &game, Ptr<u32>, Ptr<Object_
 GT_FUNCTION(0x08B8ED98u, func_08B8ED98, Void, (Game &game, Ptr<Object_08B8ED98> self)) {
     u32 block;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         release_block(game, self->fC);
         block = self->f4;
         if (block == 0u || !count_down(game, block + 4u)) return;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B8ED98u, func_08B8ED98, Void, (Game &game, Ptr<Object_08B8ED98> 
 // Fills *out with a shared pointer {object, control block} to a new 0x48-byte object built from a2, a3 and t0; {0, 0} when
 // 0x08B8F080 rejects a2. Returns out.
 GT_FUNCTION(0x08B8F2B4u, func_08B8F2B4, Word, (Game &game, Ptr<Object_08B8EBC4> out, u32, u32 source, Ptr<Object_0889C2C0_2> second, Ptr<Object_0889C2C0_2> third)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (func_08B8F080(game, source) == 0u) {
         out->f0 = 0u;
         out->f4 = 0u;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08B8F2B4u, func_08B8F2B4, Word, (Game &game, Ptr<Object_08B8EBC4> 
 
 // Runs 0x08B8FE44 on the two words of the object with a stack buffer, then frees what the first word points to, if anything.
 GT_FUNCTION(0x08B8FF64u, func_08B8FF64, Void, (Game &game, Ptr<Object_08B8FF64> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B8FE44(game, self->f0, self->f4, frame.at(0u));
     const Ptr<Object_088E884C_1> block = self->f0;
     if (block != 0u) gt_libc_free(game, block);
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08B8FF64u, func_08B8FF64, Void, (Game &game, Ptr<Object_08B8FF64> 
 GT_FUNCTION(0x08B93734u, func_08B93734, Word, (Game &game, u32 self)) {
     u32 type;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (self == 0u) {
             return 0u;
         }
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08B93734u, func_08B93734, Word, (Game &game, u32 self)) {
 
 // Finds the byte `value` in the string held at `holder` from `position` on (0x08B79998); returns its offset, or -1.
 GT_FUNCTION(0x08B93BCCu, func_08B93BCC, Word, (Game &game, Ptr<Object_08B93BCC> holder, u32 value, u32 position)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 data = holder->f0;
     const u32 length = word(game, data - 0xCu);
     u32 offset = 0xFFFFFFFFu;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08B93BCCu, func_08B93BCC, Word, (Game &game, Ptr<Object_08B93BCC> 
 // Inserts a new 0x18-byte tree node with the key {word, byte} under `parent`, rebalances (0x08B5F2B8) and counts it; returns the
 // node. It goes to the left when forced, when the parent is the header, or when its key is smaller (signed).
 GT_FUNCTION(0x08B93F38u, func_08B93F38, Word, (Game &game, Ptr<Object_08B93F38> self, u32 force_left, Ptr<Object_08B93F38_2> parent, Ptr<Object_08B93F38_3> key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 header = self + 4u;
     const bool left = force_left != 0u || parent == header || signed_of(key->f0) < parent->f10;
     const Ptr<Object_08B93F38_result> node = static_cast<u32>(gt_libc_malloc(game, 0x18u));

@@ -19,7 +19,7 @@ using namespace structured;
 // one, the record is rewritten through 0x08B11E3C and (for a positive slot) 0x08B144F0. Returns the slot.
 GT_FUNCTION(0x08B14724u, func_08B14724, Word, (Game &game, Ptr<Object_08B0CE24> self)) {
     const Ptr<Object_08ACD7F4_1> object = self + 0x1E0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, object);
     const u32 flags = func_08B2DDF4(game);
     u32 slot = 0xFFFFFFFFu;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B14724u, func_08B14724, Word, (Game &game, Ptr<Object_08B0CE24> 
 GT_FUNCTION(0x08B16B1Cu, func_08B16B1C, Word, (Game &game, u32 self, Ptr<Object_08B16B1C_1> record)) {
     u32 handle;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         handle = call_virtual(game, self, 0xA0u, {self}).v0;
         const u32 second = func_08B17A98(game, handle);
         const u32 kind = record->f7C;
@@ -69,23 +69,25 @@ GT_FUNCTION(0x08B16B1Cu, func_08B16B1C, Word, (Game &game, u32 self, Ptr<Object_
 // Compares the two lists `first` (a0) and `second` (a1): 0x08B1F4E8/0x08B1F6D8 prepare the second, then the loop walks
 // both through 0x08B1F67C and 0x08B1F4F4, and 0x08B1F5DC reports; returns the last 0x08B1F5DC result.
 GT_FUNCTION(0x08B1F1C4u, func_08B1F1C4, Void, (Game &game, Ptr<Object_08B1F1C4> first, Ptr<Object_08B19FF4> second)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08B1F67C_1, local_0, 0u);
+    GT_LOCAL(Object_08B1F67C_1, local_4, 4u);
     const u32 size = func_08B1F4E8(game, second);
     func_08B1F6D8(game, second, 0u, size);
     for (;;) {
-        const Ptr<Object_08B1F1C4> p = func_08B1F67C(game, first, frame.at(0u));
-        const u32 q = func_08B1F67C(game, p, frame.at(4u));
-        const u32 slot = word(game, frame.at(0u));
+        const Ptr<Object_08B1F1C4> p = func_08B1F67C(game, first, &local_0);
+        const u32 q = func_08B1F67C(game, p, &local_4);
+        const u32 slot = local_0.f0;
         if ((func_08B1F4F4(game, first, p, slot) & 0xFFu) == 0u) continue;
         if (q != 0u) {
-            const u32 current = word(game, frame.at(0u));
+            const u32 current = local_0.f0;
             func_08B1F5DC(game, first, p, q, current, current + 1u);
             continue;
         }
-        const u32 slot4 = word(game, frame.at(4u));
+        const u32 slot4 = local_4.f0;
         const u32 done = func_08B1F5DC(game, p, 0u, second, slot4, slot4 + 1u);
         if ((done & 0xFFu) == 0u) continue;
-        const u32 last_slot = word(game, frame.at(0u));
+        const u32 last_slot = local_0.f0;
         func_08B1F5DC(game, first, p, second, last_slot, last_slot + 1u);
         break;
     }

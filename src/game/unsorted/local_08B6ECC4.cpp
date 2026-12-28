@@ -26,7 +26,7 @@ inline float multiply_float(float left, float right) {
 // scaled up by 2^25 first, the exponent field is rewritten when the result is normal, a result below the smallest normal is built
 // by scaling the exponent (+ 25) and a huge or tiny one goes through 0x08B6EE30 with a constant.
 GT_FUNCTION(0x08B6ECC4u, func_08B6ECC4, Float, (Game &game, u32 shift, float value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     float x = value;
     const s32 n = static_cast<s32>(shift);
     u32 pattern = std::bit_cast<u32>(x);

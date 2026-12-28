@@ -40,7 +40,7 @@ u32 set_open_state_213(Game &game, u32 object, bool opened) {
 
 // Opening file stream constructor (object = a0, name = a1, mode = a2): base at +0xAC, buffer at +8, opened with mode | 8.
 GT_FUNCTION(0x08C79610u, func_08C79610, Word, (Game &game, Ptr<Object_08C79610> object, u32 name, u32 mode)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B6534C> part = address_of(object->fAC);
     const u32 buffer = object + 8u;
     func_08B65660(game, part);
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08C79610u, func_08C79610, Word, (Game &game, Ptr<Object_08C79610> 
 
 // Opening file stream constructor (object = a0, name = a1, mode = a2): base at +0xA8, buffer at +4, opened with mode | 0x10.
 GT_FUNCTION(0x08C79CD0u, func_08C79CD0, Word, (Game &game, Ptr<Object_08C79CD0> object, u32 name, u32 mode)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B6534C> part = address_of(object->fA8);
     const u32 buffer = object + 4u;
     func_08B65660(game, part);

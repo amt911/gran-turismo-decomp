@@ -25,9 +25,10 @@ using namespace structured;
 // fills at sp+4, then a second pointer-to-member on its result, stores the result through 0x08B8C564 and resets out.
 // Arguments: a0 = object, a1 = output shared pointer, a2 = pointer to the receiver, t0 = argument for 0x08A87380.
 GT_FUNCTION(0x08C2A304u, func_08C2A304, Word, (Game &game, Ptr<Object_08C2A2F0> self, u32 out, Ptr<Object_08C2A304_2> receiver_ptr, u32, u32 extra)) {
-    Frame frame(game, 0x30u);
-    const u32 scratch = frame.at(4u);
-    func_08A87380(game, scratch, extra);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, scratch, 4u);
+    func_08A87380(game, &scratch, extra);
     const u32 member1 = self->f18;
     const u32 receiver = receiver_ptr->f0;
     const u32 offset1 = self->f14;
@@ -48,20 +49,20 @@ GT_FUNCTION(0x08C2A304u, func_08C2A304, Word, (Game &game, Ptr<Object_08C2A2F0> 
     } else {
         target2 = self->f1C;
     }
-    const u32 result2 = call_pointer(game, target2, {this2, scratch}).v0;
-    func_08B8C564(game, frame.at(0u), result2);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
-    return gt_core_holder_destroy(game, scratch);
+    const u32 result2 = call_pointer(game, target2, {this2, address_of(scratch)}).v0;
+    func_08B8C564(game, address_of(local_0), result2);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    gt_core_holder_destroy(game, &local_0);
+    return gt_core_holder_destroy(game, &scratch);
 }
 
 // Searches the tree at root+4 (nodes at +8 / +0xC, key word at +0x10) for the key held by the holder at a1: walks left
 // while key < node key, right otherwise, and returns the node (or the slot where it would go).
-GT_FUNCTION(0x08C2B09Cu, func_08C2B09C, Word, (Game &game, Ptr<Object_08C2B064> root, Ptr<Object_08808608> a1)) {
+GT_FUNCTION(0x08C2B09Cu, func_08C2B09C, Word, (Game &game, Ptr<Object_08C2B064> root, Ptr<u32> a1)) {
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(root->f4.f4.f0);
     Ptr<Object_08B5F174> slot = address_of(root->f4);
     if (node != 0u) {
-        const Ptr<Object_08838DA8_1> key = a1->f0[0u];
+        const Ptr<Object_08838DA8_1> key = *a1;
         while (node != 0u) {
             if (key < node->f10.f0) {
                 slot = node;
@@ -77,7 +78,7 @@ GT_FUNCTION(0x08C2B09Cu, func_08C2B09C, Word, (Game &game, Ptr<Object_08C2B064> 
 // Vector insert: puts a copy of the 0xC-byte element at `value` {word, holder at +4, byte at +8} before `position` in the
 // vector {begin, end, capacity end}, growing the buffer when it is full.
 GT_FUNCTION(0x08C356C8u, func_08C356C8, Void, (Game &game, Ptr<Object_08C356C8> vector, Ptr<Object_08C356C8_1> position, Ptr<Object_08C356C8_2> value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     Ptr<Object_08C35198_1> end = vector->f4;
     if (end == vector->f8) {
         // Exact division by 12: a quarter of the bytes times the inverse of 3.
@@ -110,15 +111,16 @@ GT_FUNCTION(0x08C356C8u, func_08C356C8, Void, (Game &game, Ptr<Object_08C356C8> 
         end = vector->f4;
     }
     vector->f4 = end + 0xCu;
-    const u32 copy = frame.at(4u);
+    GT_LOCAL(u32, copy, 4u);
+    GT_LOCAL(u8, copy_flag, 0xCu);
     const u32 copy_holder = frame.at(8u);
-    put(game, copy, value->f0);
+    copy = value->f0;
     func_08AAE214(game, copy_holder, address_of(value->f4));
     const Ptr<Object_08C35198_1> new_end = vector->f4;
     const u32 flag = u8_at(game, value + 8u);
     Ptr<Object_08C356C8_destination> destination = new_end - 0x18u;
     const s32 count = signed_of(static_cast<u32>(signed_of(destination - position) >> 2) * 0xAAAAAAABu);
-    put8(game, copy + 8u, flag);
+    copy_flag = flag;
     for (s32 i = 0; i < count; ++i) {
         const Ptr<Object_08C356C8_destination> source = destination - 0xCu;
         destination->f0 = source->f0;
@@ -127,9 +129,8 @@ GT_FUNCTION(0x08C356C8u, func_08C356C8, Void, (Game &game, Ptr<Object_08C356C8> 
         destination->f8 = source->f8;
         destination = source;
     }
-    position->f0[0u].f0 = word(game, copy);
+    position->f0[0u].f0 = copy;
     if (position + 4u != copy_holder) gt_core_holder_reset(game, position + 4u, word(game, copy_holder));
-    const u32 copy_flag = u8_at(game, copy + 8u);
     position->f0[0u].f8 = copy_flag;
     gt_core_holder_destroy(game, copy_holder);
 }

@@ -32,7 +32,10 @@ void copy_record(Game &game, u32 destination, u32 source) {
 
 // Builds the per-id race state, event records and list descriptors for a course; arguments are the owner, course, id list and count.
 GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_08861CB0_1> course, Ptr<u16> ids, u32 count_argument)) {
-    Frame frame(game, 0x2E0u);
+    GT_FRAME(0x2E0u);
+    GT_LOCAL(Object_088D1D90, local_0, 0u);
+    GT_LOCAL(Object_0888B24C_3, local_C, 0xCu);
+    GT_LOCAL(Object_0888B24C_3, local_14, 0x14u);
     const s32 count = static_cast<s32>(count_argument);
     const Ptr<Object_088D1858_2> scene = pointer_cast<Object_088D1858_2>(self->f4->f5E8.f28.f8);
     put(game, frame.at(0x290u), scene);
@@ -55,13 +58,13 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> 
         const bool early = func_088DD0E4(game, world(), id) != 0u ||
                            func_088DC858(game, world(), id) != 0u;
         if (!early) {
-            put(game, frame.at(4u), copy_word(0x70u));
-            put(game, frame.at(8u), copy_word(0x14u));
-            put(game, frame.at(0u), id);
-            const u32 lookup = func_088D2774(game, word(game, frame.at(0x290u)), frame.at(0u));
+            local_0.f4 = copy_word(0x70u);
+            local_0.f8 = copy_word(0x14u);
+            local_0.f0 = id;
+            const u32 lookup = func_088D2774(game, word(game, frame.at(0x290u)), &local_0);
             put(game, frame.at(0xF0u), lookup);   // the delay slot of the state test: always stored
             if (self->f1C == 1u)
-                func_088D2808(game, word(game, frame.at(0x290u)), world(), frame.at(0u), copy_word(0x7Cu));
+                func_088D2808(game, word(game, frame.at(0x290u)), world(), pointer_cast<Object_088D2808_2>(&local_0), copy_word(0x7Cu));
 
             if (self->f34 != 0u && static_cast<s32>(copy_word(0x14u)) >= 2) {
                 const u32 driver = func_088DCD28(game, world(), id);
@@ -117,10 +120,10 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> 
         const u32 answer = func_088DCEAC(game, world(), id);
         if (answer != func_088D4FC0(game, course)) continue;
         if (func_088DC858(game, world(), id) != 0u) continue;
-        put(game, frame.at(0xCu), 0u);
-        put(game, frame.at(0x10u), 0u);
-        put(game, frame.at(0x14u), 0u);
-        put(game, frame.at(0x18u), 0u);
+        local_C.f0 = 0u;
+        local_C.f4 = 0u;
+        local_14.f0 = 0u;
+        local_14.f4 = 0u;
         const u32 enabled = RaceParameter_race_type(game, course);
         bool checked = false;
         u32 armed = 0u;
@@ -145,25 +148,25 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> 
                 if (func_088DF324(game, world(), id, 0u) != 0x481907FFu) {
                     const u32 first = func_088DF160(game, world(), id);
                     const u32 difference = first - func_088DF324(game, world(), id, 0u);
-                    put(game, frame.at(0xCu), difference);
+                    local_C.f0 = difference;
                     if (difference == 0u) {
                         const Ptr<Object_0888DD84_current_scene_v2> current_scene = word(game, frame.at(0x290u));
                         if (id == current_scene->f22C && static_cast<s32>(current_scene->f300) >= 0) {
                             const u32 again = func_088DF160(game, world(), id);
-                            put(game, frame.at(0xCu), again - word(game, word(game, frame.at(0x290u)) + 0x2FCu));
+                            local_C.f0 = again - word(game, word(game, frame.at(0x290u)) + 0x2FCu);
                         }
                     }
                 }
             } else {
                 if (word(game, frame.at(0xF0u)) != 0u) {
                     const u64 result = func_0888CAFC(game, self, id, 1u, 0u);
-                    put(game, frame.at(0xCu), static_cast<u32>(result));
-                    put(game, frame.at(0x10u), static_cast<u32>(result >> 32));
+                    local_C.f0 = static_cast<u32>(result);
+                    local_C.f4 = static_cast<u32>(result >> 32);
                 }
                 if (func_088DA1C8(game, world(), id) == 1u) {
                     const u64 result = func_0888CAFC(game, self, id, 1u, 1u);
-                    put(game, frame.at(0x14u), static_cast<u32>(result));
-                    put(game, frame.at(0x18u), static_cast<u32>(result >> 32));
+                    local_14.f0 = static_cast<u32>(result);
+                    local_14.f4 = static_cast<u32>(result >> 32);
                 }
             }
         }
@@ -171,9 +174,9 @@ GT_FUNCTION(0x0888DD84u, func_0888DD84, Word, (Game &game, Ptr<Object_0888B1F8> 
         if (func_08917898(game, manager()) == 1u) continue;
         for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(func_08917840(game, manager())); ++index) {
             if (func_08918438(game, manager(), id, static_cast<s32>(index)) != 0u)
-                func_0888B24C(game, self, index, element, frame.at(0xCu));
+                func_0888B24C(game, self, index, element, &local_C);
             if (func_08918438(game, manager(), word(game, word(game, frame.at(0x290u)) + 0x20Cu), static_cast<s32>(index)) != 0u)
-                func_0888B24C(game, self, index, 0u, frame.at(0x14u));
+                func_0888B24C(game, self, index, 0u, &local_14);
         }
     }
 

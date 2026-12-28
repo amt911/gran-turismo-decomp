@@ -23,7 +23,7 @@ using namespace st_08AED688;
 // Reads `length` bytes at `offset` of the file in *handle_slot into `buffer`, retrying (and reopening the file `path` when the drive
 // allows it) until all of it arrives or *stop turns non-zero.
 GT_FUNCTION(0x08AEE934u, func_08AEE934, Void, (Game &game, Ptr<Object_08838DA8_1> path, Ptr<Object_08AEE934_1> handle_slot, Ptr<u32> offset, u32 buffer, u32 length, Ptr<Object_08AEE6E0> stop)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const bool has_data = signed_of(length) > 0;
     if (stop->f0 != 0u) return;
     put(game, frame.at(4u), has_data ? 1u : 0u);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08AEFE28u, func_08AEFE28, Word, (Game &game, Ptr<s8> a0)) {
     constexpr u32 kSecondHandle = 0x08D4200Cu;
     constexpr u32 kFirstHead = 0x08D42018u;
     constexpr u32 kSecondHead = 0x08D42028u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     func_08AD8960(game, a0, 0x08C925D4u, kCount, 2u);
     const u32 block = func_08AD84B4(game, word(game, kCount) * 0x40u, 1u);

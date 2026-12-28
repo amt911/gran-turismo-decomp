@@ -21,7 +21,7 @@ namespace {
 // the four releases then, which no object address can satisfy; the count is the loop's own 4.)
 u32 release_reference_destructor(Game &game, u32 self) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self, 0x08CBB740u);
         for (u32 step = 0u; step < 4u; ++step) {
             gt_core_holder_destroy(game, self + 0x1A8u - step * 4u);

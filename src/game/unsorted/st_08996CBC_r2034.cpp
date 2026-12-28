@@ -14,8 +14,8 @@ using namespace structured;
 // Length of the curve 0x08996A18 evaluates for `self`, summed over 8 chords at t = 0.125 .. 1.0.
 // The total is stored at self + 0x20 and returned in f0.
 GT_FUNCTION(0x08996CBCu, func_08996CBC, Void, (Game &game, Ptr<Object_08995CB0> self)) {
-    Frame frame(game, 0x60u);
-    const u32 end_point = frame.at(0u);
+    GT_FRAME(0x60u);
+    GT_LOCAL(u32[2], end_point, 0u);
     const u32 end_delta = frame.at(8u);
     const u32 delta = frame.at(0x10u);
     const u32 previous = frame.at(0x18u);
@@ -42,9 +42,9 @@ GT_FUNCTION(0x08996CBCu, func_08996CBC, Void, (Game &game, Ptr<Object_08995CB0> 
         total = accumulated + length;
         self->f20 = total;
     }
-    func_08996A18(game, end_point, self, 1.0f);
-    const u32 end_x = word(game, end_point);
-    const u32 end_y = word(game, end_point + 4u);
+    func_08996A18(game, address_of(end_point[0]), self, 1.0f);
+    const u32 end_x = end_point[0];
+    const u32 end_y = end_point[1];
     put(game, end_delta, end_x);
     put(game, end_delta + 4u, end_y);
     func_08B4AC30(game, end_delta, end_delta, previous);

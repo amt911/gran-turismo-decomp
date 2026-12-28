@@ -46,7 +46,7 @@ using namespace st_08C5518C;
 // Constructor with virtual bases: copies the pointers of the source record (argument 1) into the object (argument 0) through the
 // offsets at -0xC of its tables, then finishes with 0x08C54A7C on a base, passing argument 2.
 GT_FUNCTION(0x08C5518Cu, func_08C5518C, Word, (Game &game, Ptr<Object_08C5518C> self, Ptr<Object_08C5518C_1> source, u32 option)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}, {16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     // Every source word is read before the first store through an offset (the objects may overlap).
     const u32 second_table = source->f4;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08C55490u, func_08C55490, Void, (Game &game, Ptr<Object_08C550E4> 
         const Ptr<Object_08C55490_layout> layout = 0x08CDB0E0u;
         const u32 member_table = layout->fC;
         const u32 main_table = layout->f4;
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         const u32 member_offset = word(game, member_table - 0xCu);
         const u32 main_offset = word(game, main_table - 0xCu);
@@ -101,10 +101,11 @@ GT_FUNCTION(0x08C55490u, func_08C55490, Void, (Game &game, Ptr<Object_08C550E4> 
 // Guarded call on the object in argument 0: the method at +0x18 of its base's member at +0x78. Returns 0 when it answers
 // something other than -1; -1 otherwise, setting bit 0 of the base's state when the method itself answered -1.
 GT_FUNCTION(0x08C565F4u, func_08C565F4, Word, (Game &game, Ptr<u32> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u8, local_0, 0u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(object), 1u);
-    if (u8_at(game, frame.at(0u)) == 0u) {
+    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    if (local_0 == 0u) {
         return 0xFFFFFFFFu;
     }
     const Ptr<Object_08C565F4_base> base = object + word(game, *object - 0xCu);
@@ -123,11 +124,12 @@ GT_FUNCTION(0x08C565F4u, func_08C565F4, Word, (Game &game, Ptr<u32> object)) {
 // Passes argument 1 to 0x08B6065C on the member at +0x78 of the base of the object in argument 0, when its guard allows it.
 // On failure (no argument 1, or the call answers 0) sets bit 2 of the base's state. Returns the object.
 GT_FUNCTION(0x08C575B8u, func_08C575B8, Word, (Game &game, Ptr<u32> object, Ptr<Object_08B6065C_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u8, local_0, 0u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(object), 0u);
+    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 0u);
     bool failed = source == 0u;
-    if (u8_at(game, frame.at(0u)) != 0u && source != 0u) {
+    if (local_0 != 0u && source != 0u) {
         const Ptr<Object_08C575B8_base> base = object + word(game, *object - 0xCu);
         failed = func_08B6065C(game, base->f78, source) == 0u;
     }
@@ -142,7 +144,8 @@ GT_FUNCTION(0x08C575B8u, func_08C575B8, Word, (Game &game, Ptr<u32> object, Ptr<
 // byte of argument 3. Returns what it returns.
 GT_FUNCTION(0x08C59278u, func_08C59278, Word, (Game &game, Ptr<Object_08C59278> object, Ptr<Object_08C59278_1> first_pair, Ptr<Object_08C59278_2> second_pair, u32 a3)) {
     const u32 mode = a3 & 0xFFu;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32[2], local_8, 8u);
     const Ptr<Object_08C59278_table> table = object->f0;
     const u32 second_low = second_pair->f0;
     const u32 first_high = first_pair->f4;
@@ -151,9 +154,9 @@ GT_FUNCTION(0x08C59278u, func_08C59278, Word, (Game &game, Ptr<Object_08C59278> 
     const u32 method = table->fC;
     put(game, frame.at(0x14u), first_high);
     put(game, frame.at(0x10u), first_low);
-    put(game, frame.at(0xCu), second_high);
-    put(game, frame.at(8u), second_low);
-    return call_pointer(game, method, {object, frame.at(0x10u), frame.at(8u), mode}).v0;
+    local_8[1] = second_high;
+    local_8[0] = second_low;
+    return call_pointer(game, method, {object, frame.at(0x10u), address_of(local_8[0]), mode}).v0;
 }
 
 } // namespace gt::game

@@ -39,7 +39,7 @@ GT_FUNCTION(0x0897E39Cu, func_0897E39C, Word, (Game &game, Ptr<Object_0897E39C> 
 GT_FUNCTION(0x0897E3D0u, func_0897E3D0, Void, (Game &game, Ptr<Object_0897E2E0> a0)) {
     u32 result;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         result = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(a0));
     }
     if (result != 0u) func_089A2BF8(game, result, 0u);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x0897FC48u, func_0897FC48, Word, (Game &game, Ptr<Object_0897E2E0> 
     u32 result = 0u;
     u32 field_14;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         field_14 = word(game, (result = func_08BEEFA0(game)) + 0x14u);
     }
     if (field_14 == 0u) return func_0896BA38(game, pointer_cast<Object_0896BA38>(self));
@@ -91,7 +91,7 @@ GT_FUNCTION(0x089842D4u, func_089842D4, Word, (Game &game, Ptr<Object_0897D5D0> 
     u32 result = 0u;
     u32 field_14;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         field_14 = word(game, (result = func_08BEF7E8(game)) + 0x14u);
     }
     if (field_14 == 0u) return func_0897D66C(game);

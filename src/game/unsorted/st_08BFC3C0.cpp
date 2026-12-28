@@ -39,7 +39,7 @@ using namespace st_08BFC3C0;
 // Runs the two bound members of `binding` (+0x14 / +0x18, then +0x1C / +0x20): the first on `target`, the second on what
 // the first returned, which it also receives.
 static u32 call_chain_152(Game &game, u32 binding, u32 target) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 adjustment = s32_at(game, binding + 0x18u);
     const u32 function = word(game, binding + 0x14u);
     const u32 object = target + static_cast<u32>(adjustment >> 1);
@@ -69,7 +69,7 @@ static u32 copy_bytes_152(Game &game, u32 source, u32 last, u32 destination) {
 // Two chained bound members: a1 = the binding, a2 = the object of the first; the second gets a0 as its object argument
 // (likely a result slot) and the adjusted result of the first. Returns a0.
 GT_FUNCTION(0x08BFC3C0u, func_08BFC3C0, Word, (Game &game, u32 output, Ptr<Object_08BFC3C0_1> binding, u32 target)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 adjustment = binding->f18;
     const u32 object = target + static_cast<u32>(adjustment >> 1);
     const u32 function = binding->f14;
@@ -90,7 +90,8 @@ GT_FUNCTION(0x08BFDB48u, func_08BFDB48, Word, (Game &game, Ptr<Object_08BFDB48> 
 // a0 = binding (members at +0x14 and +0x24), a1 = where the target object is stored, a2 = source of a temporary. The
 // first member gives the object of the second, which is called with the temporary that 0x08BF7BE0 builds from a2.
 GT_FUNCTION(0x08BFDD50u, func_08BFDD50, Word, (Game &game, Ptr<Object_08BFDD50> binding, Ptr<Object_08BFDD50_1> target_reference, u32 source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const s32 adjustment = binding->f18;
     const u32 target = target_reference->f0;
     const u32 function = binding->f14;
@@ -108,9 +109,9 @@ GT_FUNCTION(0x08BFDD50u, func_08BFDD50, Word, (Game &game, Ptr<Object_08BFDD50> 
     } else {
         next_code = binding->f24;
     }
-    func_08BF7BE0(game, frame.at(0u), source);
-    call_address(game, next_code, {next_object, frame.at(0u)});
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08BF7BE0(game, address_of(local_0), source);
+    call_address(game, next_code, {next_object, address_of(local_0)});
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Two chained bound member calls: a0 = the binding with both member pointers, a1 = the object of the first one.
@@ -131,7 +132,7 @@ GT_FUNCTION(0x08C00420u, func_08C00420, Word, (Game &game, Ptr<Object_08BFDB48> 
 // Unique insert in a search tree of length-prefixed strings: a0 = tree (+4 header, +8 root, +0xC leftmost), a1 = key.
 // v0 = the new or already present node, v1 = the word holding the `inserted` byte.
 GT_FUNCTION(0x08C01800u, func_08C01800, DoubleWord, (Game &game, Ptr<Object_08BF7448> tree, Ptr<Object_08C016FC_3> key_holder)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
     bool below = true;  // the key sorts before `parent`; an empty tree counts as such
@@ -183,7 +184,7 @@ GT_FUNCTION(0x08C01F20u, func_08C01F20, Void, (Game &game, Ptr<u8> source, u32 l
 
 // Assigns the holder at a2 to every 4-byte holder in [a0, a1), skipping a2 itself.
 GT_FUNCTION(0x08C02894u, func_08C02894, Void, (Game &game, u32 cursor, u32 last, Ptr<Object_08C02894_2> value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (cursor == last) return;
     do {
         if (value != cursor) gt_core_holder_reset(game, cursor, value->f0);

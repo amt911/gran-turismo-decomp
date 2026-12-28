@@ -32,7 +32,7 @@ u32 call_with_constant_pair(Game &game, u32 table, u32 copy, u32 object, u32 nam
 // product and a callee's 64-bit result, or -1 on every failure exit.
 GT_FUNCTION(0x088E16D4u, func_088E16D4, DoubleWord, (Game &game, Ptr<Object_08865F04_2> self, u32 entry_index)) {
     const s32 index = static_cast<s32>(entry_index);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (index < 0) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     const u32 limit = func_088D9F80(game, self);
     if (!(index < static_cast<s32>(limit))) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x088E16D4u, func_088E16D4, DoubleWord, (Game &game, Ptr<Object_0886
 // One-time registration, run when a0 is 1 and a1 is 0xFFFF (static initialiser arguments): registers a class and three
 // of its entries, each with a pair of words taken from a constant table.
 GT_FUNCTION(0x08995188u, func_08995188, Word, (Game &game, u32 initialize, u32 priority)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     func_08A92114(game, 0x08CF44A8u, 0x08CA4210u, 0x130u, 0x08994FA4u, 0x08995894u, 0x08994FC8u);

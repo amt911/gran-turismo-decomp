@@ -58,7 +58,7 @@ using namespace st_08B40DD8;
 
 // Advances the state machine of every record in the list of the object (a0). Returns 1 when no record has its byte +4 set.
 GT_FUNCTION(0x08B40DD8u, func_08B40DD8, Word, (Game &game, Ptr<Object_08B08450> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08B40DD8_node> node = func_08B3F3C8(game, address_of(object->f8DC));
     if (node == 0u) {
         return 1u;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08B40DD8u, func_08B40DD8, Word, (Game &game, Ptr<Object_08B08450> 
 // Asks the device of the object (a0, pointer at +0xB0) for 0x4E9C and, if it answers, sends it request 0x4E9B with a
 // block built on the stack. Returns 1 when that request's result is not zero.
 GT_FUNCTION(0x08B40FD4u, func_08B40FD4, Word, (Game &game, Ptr<Object_08B08450> object)) {
-    Frame frame(game, 0x540u);
+    GT_FRAME(0x540u);
     const Ptr<Object_08B46270> device = object->fB0;
     const u32 status = call_virtual(game, device, 0x54u, {device, 0x4E9Cu, 0u, 0u}).v0;
     u32 accepted = 0u;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08B40FD4u, func_08B40FD4, Word, (Game &game, Ptr<Object_08B08450> 
 // bytes from a3 into the object. Returns 1 when it ran, 0 when not ready.
 GT_FUNCTION(0x08B41084u, func_08B41084, Word, (Game &game, Ptr<Object_08B08450> object, u32 a1, Ptr<Object_08B41084_2> slot, Ptr<u8> data, u32 size, u32 a5)) {
     const u32 type = a5 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (call_virtual(game, object, 0x24u, {object, a1}).v0 == 0u) {
         return 0u;
     }
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08B41084u, func_08B41084, Word, (Game &game, Ptr<Object_08B08450> 
 // Hands the record held in slot a1, with type byte a2, to the object (a0, virtual +0x34). Returns 1 when accepted.
 GT_FUNCTION(0x08B4115Cu, func_08B4115C, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B4115C_1> slot, u32 a2)) {
     const u32 type = a2 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 record = slot->f0;
     const u32 kind = func_08B08A58(game, pointer_cast<Object_08B08A58>(slot));
     const Ptr<Object_088EAB7C_vtable> table = object->f0;
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08B4115Cu, func_08B4115C, Word, (Game &game, Ptr<Object_08B08450> 
 GT_FUNCTION(0x08B411D4u, func_08B411D4, Word, (Game &game, Ptr<Object_08B08450> object, u32 key, u32 data, u32 size, u32 extra, u32 a5)) {
     const u32 type = a5 & 0xFFu;
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f12C);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, lock);
     const u32 record = func_08B3EE18(game, address_of(object->f8DC), key);
     u32 result = 0u;
@@ -180,13 +180,13 @@ GT_FUNCTION(0x08B411D4u, func_08B411D4, Word, (Game &game, Ptr<Object_08B08450> 
 // Refills the record held in slot a1 for the object (a0): builds a temporary on the stack, copies it to record +0x10
 // and stores the answer of the object's virtual +0x98 at record +0x38.
 GT_FUNCTION(0x08B41288u, func_08B41288, Void, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B41288_1> slot)) {
-    Frame frame(game, 0x40u);
-    const u32 temporary = frame.at(0u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(Object_088D4768_1, temporary, 0u);
     const Ptr<Object_08B089A8> record = slot->f0;
-    func_08B09F98(game, temporary);
+    func_08B09F98(game, &temporary);
     func_08B0979C(game);
     func_08B09528(game);
-    func_08B09298(game, record + 0x10u, temporary);
+    func_08B09298(game, record + 0x10u, address_of(temporary));
     func_08B089A8(game, record, 0x100u, object->fAC);
     const u32 answer = call_virtual(game, object, 0x98u, {object}).v0;
     record->f38 = answer;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08B41288u, func_08B41288, Void, (Game &game, Ptr<Object_08B08450> 
 GT_FUNCTION(0x08B415E4u, func_08B415E4, Word, (Game &game, Ptr<Object_08B08450> object, u32 id)) {
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f12C);
     const Ptr<Object_08B41560_table> table = object + 0x454u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, lock);
     const u32 count = table->f480;
     const u32 slot = find_slot_by_id_127(game, table, count, id);
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08B41834u, func_08B41834, Void, (Game &game, Ptr<Object_08B41834> 
     u32 count;
     u32 id;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (length < 0x18u) {
             return;
         }
@@ -271,7 +271,7 @@ GT_FUNCTION(0x08B41834u, func_08B41834, Void, (Game &game, Ptr<Object_08B41834> 
 GT_FUNCTION(0x08B41954u, func_08B41954, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B41954_1> request, u32, u32, u32, u32, u32, u32)) {
     const Ptr<Object_08B3F7CC> name = address_of(request->f1A);
     const Ptr<Object_08B3EBF4> records = address_of(object->f8DC);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08B42618_1> existing = func_08B3F144(game, records, pointer_cast<Object_08838DA8_1>(name));
     if (existing != 0u && existing->f28 - 3u < 2u) {
         return 0u;
@@ -314,7 +314,7 @@ GT_FUNCTION(0x08B41AF4u, func_08B41AF4, Word, (Game &game, Ptr<Object_08B08450> 
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f12C);
     const Ptr<Object_08B4173C_table> table = address_of(object->f454);
     const Ptr<Object_08B2C2E0> pool = address_of(object->fCC);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     gt_libc_page_heap_heap_lock(game, lock);
     const u32 slots = table->f480;
     const u32 start = id != 0xFFFFFFFFu ? find_slot_by_id_127(game, table, slots, id) : find_first_slot_127(game, table, slots);
@@ -375,7 +375,7 @@ GT_FUNCTION(0x08B41AF4u, func_08B41AF4, Word, (Game &game, Ptr<Object_08B08450> 
 GT_FUNCTION(0x08B41E58u, func_08B41E58, Void, (Game &game, Ptr<Object_08B08450> object, u32 a1)) {
     const s32 group = static_cast<s16>(a1);
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f12C);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_08B4173C_table> table = address_of(object->f454);
     const u32 count = table->f480;

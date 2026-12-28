@@ -52,7 +52,7 @@ inline float ordered_sub_left(float left, float right) {
 // Writes a transformed object and a second block: object = written, transform = transform read,
 // first and second = two 4x4 matrices; returns func_088B5ED4's result.
 GT_FUNCTION(0x088B75D8u, func_088B75D8, Word, (Game &game, Ptr<Object_088B5ED4> object, Ptr<Object_088B75D8_1> transform, Ptr<Object_088B75D8_1> first, Ptr<Object_088B75D8_3> second)) {
-    Frame frame(game, 0x1B0u);
+    GT_FRAME(0x1B0u);
     u32 x1 = 0u;
     Ptr<Object_088B5ED4> x2 = 0u;
     Ptr<Object_088B5ED4> x3 = 0u;

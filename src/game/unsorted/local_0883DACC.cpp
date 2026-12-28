@@ -13,7 +13,8 @@ namespace {
 
 // Converts the slot value held by an object when the count is positive and stores it into the target holder.
 void convert_slot_value(Game &game, u32 target, u32 count, u32 holder, u32 error_text, u32 convert) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
     if (static_cast<s32>(count) <= 0) return;
     const u32 object = word(game, holder);
     if (object == 0u) call_address(game, 0x08A5BB7Cu, {error_text});
@@ -21,9 +22,9 @@ void convert_slot_value(Game &game, u32 target, u32 count, u32 holder, u32 error
     high_word_before(game, table);
     call_pointer(game, word(game, table + 0xCu), {frame.at(8u), object});
     const u32 converted = call_address(game, convert, {word(game, frame.at(8u))}).v0;
-    call_address(game, 0x08A85B1Cu, {frame.at(4u), converted});
-    if (target != frame.at(4u)) call_address(game, 0x08A5BAD8u, {target, word(game, frame.at(4u))});
-    call_address(game, 0x08A5B9ECu, {frame.at(4u)});
+    call_address(game, 0x08A85B1Cu, {address_of(local_4), converted});
+    if (target != address_of(local_4)) call_address(game, 0x08A5BAD8u, {target, local_4});
+    call_address(game, 0x08A5B9ECu, {address_of(local_4)});
     const u32 data = word(game, frame.at(8u));
     const u32 representation = data - 0xCu;
     if (representation == 0x08D74FD0u) return;

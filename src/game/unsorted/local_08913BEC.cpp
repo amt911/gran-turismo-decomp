@@ -42,7 +42,7 @@ void release_member(Game &game, u32 object) {
 
 GT_FUNCTION(0x08913BECu, func_08913BEC, Word, (Game &game, Ptr<Object_08911594_1> self)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_0891352C(game, self);
 
         // Four blocks of the array at self + 0x800 .. 0x8FF, walked downwards in 0x40 steps from 0x900.

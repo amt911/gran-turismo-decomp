@@ -43,7 +43,7 @@ using namespace structured;
 // `object` (a0) and `record` (a1): calls 0x088A6608(object, record) for the target and copies the non-negative words of
 // record (+0, +4, +8, +0x10 as bytes at +0x161/+0x162/+0x163/+0x126) and the count at +0xC as a byte at +0x14E.
 GT_FUNCTION(0x088A6628u, func_088A6628, Void, (Game &game, u32 object, Ptr<Object_088A6628_1> record)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0892C9F0> target = CarParameter_selected_block_address(game, object);
     const s32 w0 = record->f0;
     if (w0 >= 0) put8(game, target + 0x161u, static_cast<u32>(w0));

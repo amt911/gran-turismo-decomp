@@ -32,7 +32,7 @@ void queue_ring_request(Game &game, u32 self, u32 first, u32 payload) {
     u32 answer_3 = 0u;
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 lock = self + 0x4E8u;
     const u32 counter = self + 0x4F0u;
     for (;;) {
@@ -87,7 +87,7 @@ void queue_ring_request(Game &game, u32 self, u32 first, u32 payload) {
 float clamp_weighted_value(Game &game, u32 record, u32 source, u32 table_address, u32 scene, float ceiling) {
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     answer = u8_at(game, record);
     if (answer == 0u) {
         return ceiling;
@@ -133,7 +133,7 @@ float clamp_weighted_value(Game &game, u32 record, u32 source, u32 table_address
 // cursor (+0) to the buffer (+0x10) with the count (+4) 0, then sets flag 8; a missing buffer is allocated (0x08B797F0); the space left (+8) is the size
 // (+0x14), 0 for a line-buffered stream (flag 2), and with flag 1 (unbuffered) 0 and +0x18 = -size. v0 = 0.
 u32 prepare_stream_for_writing(Game &game, u32 stream) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 context = func_08B796C4(game);
     if (word(game, context + 0x38u) == 0u) {
         const u32 again = func_08B796C4(game);
@@ -187,7 +187,7 @@ u32 prepare_stream_for_writing(Game &game, u32 stream) {
 // callback record (0x088D8764, a0) is registered (0x08B2E314 / 0x08B2E134 / 0x08B1B96C) into +0x6C8; the pair at +0x700 / +0x704 is cleared. v0 = 0.
 void release_binding(Game &game, u32 self, u32 argument_value) {
     u32 answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 first_answer = func_088FE2A4(game, word(game, self + 0x14u));
     if (first_answer != 0u) return;
     const u32 second_answer = func_088FE2AC(game, word(game, self + 0x14u));
@@ -229,14 +229,15 @@ void release_binding(Game &game, u32 self, u32 argument_value) {
 u32 apply_slot_table(Game &game, u32 self, u32 source, u32 a2, u32 table) {
     u32 answer = 0u;
     const u32 mode = a2 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08861CB0_1, local_0, 0u);
     answer = word(game, self + 0x640u);
     if (answer == 0u) {
         return 0u;
     }
-    func_088D671C(game, frame.at(0u), self + 4u);
-    if (mode != 0u) func_088D4988(game, frame.at(0u), self + 0xCu);
-    else func_088D4988(game, frame.at(0u), source);
+    func_088D671C(game, &local_0, self + 4u);
+    if (mode != 0u) func_088D4988(game, &local_0, self + 0xCu);
+    else func_088D4988(game, &local_0, source);
     const u32 slots = frame.at(8u);
     if (table != 0u) {
         u32 cursor = slots;
@@ -257,12 +258,12 @@ u32 apply_slot_table(Game &game, u32 self, u32 source, u32 a2, u32 table) {
             if (slot == 0xFFFFFFFFu) break;
             put16(game, slots + slot * 2u, static_cast<u16>(swapped));
         }
-        func_088D4D48(game, frame.at(0u), slots);
+        func_088D4D48(game, &local_0, slots);
     }
-    func_088D5028(game, frame.at(0u), word(game, self + 0x130u) + 0x5Cu);
+    func_088D5028(game, &local_0, word(game, self + 0x130u) + 0x5Cu);
     func_088E52CC(game, word(game, self + 0x640u), word(game, self + 0x130u));
     func_088E65E0(game, word(game, self + 0x640u), mode, table);
-    func_088D5CF0(game, frame.at(0u));
+    func_088D5CF0(game, &local_0);
     return 1u;
 }
 
@@ -282,7 +283,7 @@ void release_holder(Game &game, u32 holder) {
 // 0x08BD3FC4: destructor (a0 = the object): the vtable 0x08CC5530 is set and the holder at +0x84 released, the vtable 0x08CC5550 and the holder at +0x2C
 // released, then the holder at +0x24 loses a weak count (the last one calls its virtual +0xC) and the final vtable 0x08CC3000 is stored. v0 = 0x08CC3000.
 u32 destroy_with_holders(Game &game, u32 self) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first = word(game, self + 0x84u);
     put(game, self, 0x08CC5530u);
     if (first != 0u) release_holder(game, first);
@@ -304,7 +305,8 @@ u32 destroy_with_holders(Game &game, u32 self) {
 u32 find_entries_by_name(Game &game, u32 out, u32 list, u32 key) {
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     func_08ADD2AC(game, out);
     answer = word(game, list + 0x70u);
     kept_v1 = 0u;
@@ -312,7 +314,7 @@ u32 find_entries_by_name(Game &game, u32 out, u32 list, u32 key) {
         return 0u;
     }
     s32 count = static_cast<s32>(word(game, list + 0x74u));
-    put(game, frame.at(0u), 0u);
+    local_0 = 0u;
     s32 pass = 0;
     u32 pass_offset = 0u;
     do {
@@ -324,7 +326,7 @@ u32 find_entries_by_name(Game &game, u32 out, u32 list, u32 key) {
                     const u32 name = name_offset != 0u ? word(game, list + 0x14u) + name_offset : 0x08C90E14u;
                     if (gt_libc_strcmp(game, name, key) == 0u && pass == 0) {
                         const u32 record = pass_offset + out;
-                        put(game, frame.at(0u), word(game, frame.at(0u)) + 1u);
+                        local_0 = local_0 + 1u;
                         put(game, out, word(game, list + 0x14u));
                         put(game, out + 4u, word(game, entry + 0xCu));
                         put(game, out + 8u, word(game, entry + 0x14u));
@@ -341,7 +343,7 @@ u32 find_entries_by_name(Game &game, u32 out, u32 list, u32 key) {
         ++pass;
         pass_offset += 0x14u;
     } while (pass <= 0);
-    kept_v1 = word(game, frame.at(0u));
+    kept_v1 = local_0;
     return kept_v1;
 }
 

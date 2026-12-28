@@ -19,8 +19,8 @@ GT_FUNCTION(0x0889973Cu, func_0889973C, Word, (Game &game, Ptr<Object_0889973C> 
     if (self->fB84 == 0u) {
         return 0u;
     }
-    Frame frame(game, 0xE0u);
-    const u32 viewport = frame.at(0u);
+    GT_FRAME(0xE0u);
+    GT_LOCAL(u32[4], viewport, 0u);
     const u32 saved_matrix = frame.at(0x10u);
     const u32 matrix = frame.at(0x50u);
     const u32 first_state = func_08AF2924(game, pointer_cast<Object_08AF2924>(graphics));
@@ -35,11 +35,11 @@ GT_FUNCTION(0x0889973Cu, func_0889973C, Word, (Game &game, Ptr<Object_0889973C> 
     scale = scale / float_at(game, matrix + 0x14u);
     const float margin_ratio = float_of(0x3DF5C28Fu);  // 0.12
     scale = scale * float_of(0x3EB33333u);             // 0.35
-    func_08B551D0(game, viewport, viewport + 4u, viewport + 8u, viewport + 0xCu);
-    const float full_width = static_cast<float>(s32_at(game, viewport + 8u));
-    const float full_height = static_cast<float>(s32_at(game, viewport + 0xCu));
-    const u32 x = word(game, viewport);
-    const u32 y = word(game, viewport + 4u);
+    func_08B551D0(game, address_of(viewport[0]), address_of(viewport[1]), address_of(viewport[2]), address_of(viewport[3]));
+    const float full_width = static_cast<float>(s32_at(game, address_of(viewport[2])));
+    const float full_height = static_cast<float>(s32_at(game, address_of(viewport[3])));
+    const u32 x = viewport[0];
+    const u32 y = viewport[1];
     const u32 width = x + static_cast<u32>(gt::trunc_word(psp_mul(scale, full_width)));
     u32 left = x + static_cast<u32>(gt::trunc_word(psp_mul(scale * -0.5f + 0.5f, full_width)));
     const u32 height = y + static_cast<u32>(gt::trunc_word(psp_mul(full_height, margin_ratio)));
@@ -67,8 +67,8 @@ GT_FUNCTION(0x0889973Cu, func_0889973C, Word, (Game &game, Ptr<Object_0889973C> 
     func_08B58218(game, 4u);
     func_08B581BC(game, 1.0f);
     func_08B540E0(game, 1.0f);
-    func_08B58A54(game, word(game, viewport), word(game, viewport + 4u), word(game, viewport + 8u), word(game, viewport + 0xCu));
-    func_08B58978(game, word(game, viewport), word(game, viewport + 4u), word(game, viewport + 8u), word(game, viewport + 0xCu));
+    func_08B58A54(game, viewport[0], viewport[1], viewport[2], viewport[3]);
+    func_08B58978(game, viewport[0], viewport[1], viewport[2], viewport[3]);
     func_08AFBF3C(game);
     func_08B54FB8(game, 2u);
     func_08B5A838(game, 0.0f, 0.0f, 0.0f, 1.0f);

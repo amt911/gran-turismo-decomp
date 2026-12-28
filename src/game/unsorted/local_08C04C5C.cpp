@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -18,9 +19,10 @@ namespace {
 // and v1 = 0x08B867AC (the `lui`/`addiu` pair at 0x08CD0-0x08CDC). The store of the object to sp+0 is the delay slot of the
 // `jal 0x08A5D414`, so it runs after the 0x08A69D68 call, not before it.
 void make_holder_08C04C5C(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 temporary = frame.at(8u);  // s0 = sp + 8
-    const u32 slot = frame.at(4u);       // s4 = sp + 4
+    GT_LOCAL(Object_08A7C5C8_1, slot, 4u);       // s4 = sp + 4
     put(game, frame.at(0x10u), self);  // spilled to sp + 0x10 before the loads, reloaded below
     const u32 first = word(game, pair_value);
     const u32 second = word(game, pair_value + 4u);
@@ -42,10 +44,10 @@ void make_holder_08C04C5C(Game &game, u32 self, u32 text, u32 pair_value, u32 th
     ;               // v1
                    // a2 (lui)
     func_08A69D68(game, temporary);
-    put(game, frame.at(0u), object);  // the delay slot of the `jal 0x08A5D414`
-    func_08A5D414(game, slot, frame.at(0u));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), slot);  // a0 reloaded from the stack
-    gt_core_holder_destroy(game, slot);
+    local_0 = object;  // the delay slot of the `jal 0x08A5D414`
+    func_08A5D414(game, &slot.f0, address_of(local_0));
+    func_08A7C5C8(game, word(game, frame.at(0x10u)), &slot);  // a0 reloaded from the stack
+    gt_core_holder_destroy(game, &slot.f0);
 }
 
 } // namespace

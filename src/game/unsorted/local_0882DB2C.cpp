@@ -16,22 +16,22 @@ namespace {
 // Shared helper: when count is positive, builds an object from source, reads a member and stores the converted result.
 void convert_object_and_member(Game &game, u32 target, u32 source, u32 count, u32 holder,
                                u32 build, u32 query, u32 method, u32 convert, u32 store) {
-    Frame frame(game, 0x30u);
-    const u32 outer = frame.at(4u);
-    const u32 result = frame.at(0u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, outer, 4u);
+    GT_LOCAL(u32, result, 0u);
     if (static_cast<s32>(count) <= 0) return;
-    call_address(game, build, {outer, source});
-    const u32 object = word(game, outer);
+    call_address(game, build, {address_of(outer), source});
+    const u32 object = outer;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 object_value = call_address(game, query, {object}).v0;
-    gt_core_holder_destroy(game, outer);
+    gt_core_holder_destroy(game, &outer);
     const u32 member = word(game, holder);
     if (member == 0u) gt_core_null_object_check(game);
     const u32 member_value = call_virtual(game, member, method, {member}).v0;
     const u32 converted = call_address(game, convert, {object_value, member_value}).v0;
-    call_address(game, store, {result, converted});
-    if (target != result) gt_core_holder_reset(game, target, word(game, result));
-    gt_core_holder_destroy(game, result);
+    call_address(game, store, {address_of(result), converted});
+    if (target != address_of(result)) gt_core_holder_reset(game, target, result);
+    gt_core_holder_destroy(game, &result);
 }
 
 } // namespace

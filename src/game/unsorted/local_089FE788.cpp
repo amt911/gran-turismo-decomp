@@ -24,7 +24,8 @@ namespace {
 // a temporary at sp (0x08A76AA0), moves its word into the destination when it is not null (answering 1) and releases
 // it (0x08A5B9EC). v0 = the flag the original keeps in s3.
 u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = word(game, source);
     if (object == 0u) {
         gt_core_holder_reset(game, destination, 0u);
@@ -36,13 +37,13 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
         return 1u;
     }
     // 08A76AA0 sets its own a1 (lui a1, 0x08CF6ED8): the original leaves the previous callee's a1, which it ignores.
-    func_08A76AA0(game, frame.at(0));
+    func_08A76AA0(game, address_of(local_0));
     u32 moved = 0u;
-    if (word(game, frame.at(0)) != 0u) {
-        gt_core_holder_reset(game, destination, word(game, frame.at(0)));
+    if (local_0 != 0u) {
+        gt_core_holder_reset(game, destination, local_0);
         moved = 1u;
     }
-    gt_core_holder_destroy(game, frame.at(0));
+    gt_core_holder_destroy(game, &local_0);
     return moved;
 }
 
@@ -53,7 +54,7 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
 // 0x089C16C8(a0).
 u32 construct_with_shared_registry(Game &game, u32 self) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 sub = self + 0x10u;
         put(game, self, 0x08CD0418u);
         func_08ACF184(game, word(game, 0x08CFFAACu), 0u);

@@ -22,7 +22,7 @@ using namespace structured;
 // The destructor body that 0x088697E8 and 0x08869A10 share: it tears down the members of `self` in order and drops the
 // weak reference held at +0x2C.
 static u32 destroy_members_715(Game &game, u32 self) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 member = self + 0x1B0u;
     const u32 part = self + 0x74u;
     func_08869D70(game, member);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08869A10u, func_08869A10, Word, (Game &game, Ptr<Object_088697E8> 
 
 // Whether 0x0886B010 returns nonzero for the member at +0x4238 of the object held at a0+4.
 GT_FUNCTION(0x08869E84u, func_08869E84, Word, (Game &game, Ptr<Object_08869D04> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = func_0886B010(game, address_of(self->f4->f4238), a1);
     return result != 0u ? 1u : 0u;
 }
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08869F64u, func_08869F64, Void, (Game &game, Ptr<Object_08869D04> 
 // which is set up once behind the guard byte at 0x08D752D0.
 GT_FUNCTION(0x0886A704u, func_0886A704, Word, (Game &game, Ptr<Object_08869C6C> self)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CBF680u;
     const Ptr<Object_0886A5C8> handle = static_cast<u32>(func_08B62344(game, 0x4244u));
     func_0886A5C8(game, handle);

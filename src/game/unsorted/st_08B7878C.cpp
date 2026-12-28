@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B7878Cu, func_08B7878C, Void, (Game &game, u32 byte, Ptr<Object_
 // with 0x08B7B0CC. Returns `count`, or the whole blocks copied when the refill fails.
 GT_FUNCTION(0x08B78850u, func_08B78850, Word, (Game &game, u32 destination, u32 block, u32 count, Ptr<Object_08B6197C_1> stream)) {
     const u32 total = count * block;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (total == 0u) {
         return 0u;
     }
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B78850u, func_08B78850, Word, (Game &game, u32 destination, u32 
 GT_FUNCTION(0x08B79048u, func_08B79048, Word, (Game &game, Ptr<Object_08B6197C_1> object)) {
     u32 reent;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         reent = func_08B796C4(game);
     }
     return func_08B78F3C(game, reent, object);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08B7A340u, func_08B7A340, Word, (Game &game, u32 byte, Ptr<Object_
 // Follows the chain of words starting at argument 1, recursing first, then tail-calls 0x08B354A4 on (argument 0, node).
 GT_FUNCTION(0x08B7ADCCu, func_08B7ADCC, Void, (Game &game, Ptr<Object_08B35E30> object, Ptr<Object_08B7ADCC_1> node)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 next = node->f0;
         if (next != 0u) func_08B7ADCC(game, object, next);
     }
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08B7ADCCu, func_08B7ADCC, Void, (Game &game, Ptr<Object_08B35E30> 
 // Calls 0x08B807FC on the stream's descriptor (+0xE) with arguments 1 and 2. A result other than -1 is kept at +0x50 and sets
 // flag bit 12 of +0xC; -1 clears it. Returns the result.
 GT_FUNCTION(0x08B7B804u, func_08B7B804, Word, (Game &game, Ptr<Object_08B7B804> stream, u32 buffer, u32 size)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 reent = func_08B796C4(game);
     const u32 result = func_08B807FC(game, reent, static_cast<u32>(stream->fE), buffer, size);
     const u32 flags = stream->fC;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08B7B898u, func_08B7B898, Word, (Game &game, Ptr<Object_08B7B898> 
     u32 reent;
     u32 descriptor;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         reent = func_08B796C4(game);
         descriptor = static_cast<u32>(stream->fE);
     }
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08B7B898u, func_08B7B898, Word, (Game &game, Ptr<Object_08B7B898> 
 // `ungetc(character, stream)`: steps the read pointer (+0) back over the byte, using the push-back buffer (+0x30) or the
 // record's own small one (+0x40). Returns the byte, or -1 when the stream cannot take it.
 GT_FUNCTION(0x08B7EF8Cu, func_08B7EF8C, Word, (Game &game, u32 character, Ptr<Object_08B6197C_1> stream)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (character == 0xFFFFFFFFu) return 0xFFFFFFFFu;
     const Ptr<Object_08B7EF8C_reent> reent = func_08B796C4(game);
     if (reent->f38 == 0u) {
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08B7EF8Cu, func_08B7EF8C, Word, (Game &game, u32 character, Ptr<Ob
 // Writes the byte argument 0 to the stream argument 1, flushing with 0x08B7807C when the buffer (start +0x10, size +0x14) is
 // full, or on a newline of a line-buffered stream (flag 1 of +0xC). Returns the byte, or -1.
 GT_FUNCTION(0x08B80324u, func_08B80324, Word, (Game &game, u32 value, Ptr<Object_08B6197C_1> stream)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B80324_reent> reent = func_08B796C4(game);
     if (reent->f38 == 0u) {
         const Ptr<Object_08B35E30> current = func_08B796C4(game);
@@ -247,7 +247,7 @@ GT_FUNCTION(0x08B80324u, func_08B80324, Word, (Game &game, u32 value, Ptr<Object
 
 // Gets the record 0x08B82260 returns for (argument 0, 1), sets its +0x10 to 1 and its +0x14 to argument 1. Returns it.
 GT_FUNCTION(0x08B815FCu, func_08B815FC, Word, (Game &game, Ptr<Object_08B35E30> object, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B81630_1> record = func_08B82260(game, object, 1u);
     record->f10 = 1u;
     record->f14[0u] = value;

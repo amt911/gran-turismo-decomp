@@ -22,13 +22,13 @@ using namespace structured;
 
 // Updates the fade of an effect and answers whether it has finished.
 GT_FUNCTION(0x08835218u, func_08835218, Word, (Game &game, Ptr<Object_088350E4> effect)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if ((effect->f60 & 0x40000u) == 0u) return 1u;
-    const Ptr<Object_0881B068> source = effect->f7C.f0[0u];
+    const Ptr<Object_0881B068> source = effect->f7C;
     if (source == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885F068> channel = func_088294D0(game, source);
     const u32 mode = u8_at(game, effect + 0x81u);
-    const float time = float_of(effect->f7C.f8);
+    const float time = effect->f84;
     func_0885F068(game, channel, mode, time);
     const float progress = func_0885F07C(game, channel);
     const Ptr<Object_08808D54> target = effect->f78;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08835218u, func_08835218, Word, (Game &game, Ptr<Object_088350E4> 
 // Binary search for the string `key` in the table at word(object + 4) (8-byte elements, values at +0x14, count at +4),
 // narrowed by 0x08938088 with (object, key, middle, length of key). Returns the found element's value, else -1.
 GT_FUNCTION(0x08938188u, func_08938188, Word, (Game &game, Ptr<Object_08937DE8> object, Ptr<Object_08838DA8_1> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 length = gt_libc_strlen(game, key);
     const Ptr<Object_08937E20_member> table = object->f4;
     const u32 count = table->f4;
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08938188u, func_08938188, Word, (Game &game, Ptr<Object_08937DE8> 
 // Finds or inserts the unsigned key at `key` in the tree (root at +8, end node at +0xC). The low word is the node; the high word
 // is the stack word whose first byte is 1 when a node was created.
 GT_FUNCTION(0x08C2BC8Cu, func_08C2BC8C, DoubleWord, (Game &game, Ptr<Object_08C2B064> tree, Ptr<Object_08C2BB8C_3> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const auto finish = [&](u32 node, u32 created) {
         put8(game, frame.at(4u), created);
         return pair(node, word(game, frame.at(4u)));
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08C2BC8Cu, func_08C2BC8C, DoubleWord, (Game &game, Ptr<Object_08C2
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
     bool goes_left = false;
     if (node != 0u) {
-        const u32 key_value = key->f0.f0[0u];
+        const u32 key_value = key->f0;
         for (;;) {
             goes_left = key_value < node->f10.f0;
             const Ptr<Object_08B5F174> child = goes_left ? Ptr<Object_08B5F174>(node->f8.f0) : Ptr<Object_08B5F174>(node->fC.f0);
@@ -86,13 +86,13 @@ GT_FUNCTION(0x08C2BC8Cu, func_08C2BC8C, DoubleWord, (Game &game, Ptr<Object_08C2
             node = child;
         }
         if (!goes_left) {
-            if (node->f10.f0 < key->f0.f0[0u]) return finish(func_08C2BB8C(game, tree, 0u, parent, key), 1u);
+            if (node->f10.f0 < key->f0) return finish(func_08C2BB8C(game, tree, 0u, parent, key), 1u);
             return finish(node, 0u);
         }
     }
     if (parent == tree->f4.f8.f0) return finish(func_08C2BB8C(game, tree, 0u, parent, key), 1u);
     const Ptr<Object_08C2BC8C_previous> previous = func_08B5F174(game, parent);
-    if (previous->f10 < key->f0.f0[0u]) return finish(func_08C2BB8C(game, tree, 0u, parent, key), 1u);
+    if (previous->f10 < key->f0) return finish(func_08C2BB8C(game, tree, 0u, parent, key), 1u);
     return finish(previous, 0u);
 }
 

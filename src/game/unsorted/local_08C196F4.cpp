@@ -18,22 +18,23 @@ namespace {
 // adjustment} against it, makes a second object from `argument`, asks it through `query` and calls the member with (self, answer).
 void call_bound_with_query(Game &game, u32 source, u32 count, u32 argument, u32 holder, void (*build)(Game &, u32, u32),
                            void (*make)(Game &, u32, u32), u32 (*query)(Game &, u32)) {
-    Frame frame(game, 0x30u);
-    const u32 outer = frame.at(4u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, outer, 4u);
     const u32 pointer = word(game, holder);
     const u32 adjustment = word(game, holder + 4u);
     if (static_cast<s32>(count) <= 0) return;
     u32 member = pointer;
-    build(game, outer, source);
-    const u32 self = word(game, outer) + static_cast<u32>(static_cast<s32>(adjustment) >> 1);
+    build(game, address_of(outer), source);
+    const u32 self = outer + static_cast<u32>(static_cast<s32>(adjustment) >> 1);
     if ((adjustment & 1u) != 0u) member = word(game, word(game, self) + pointer);
-    make(game, frame.at(0u), argument);
-    const u32 object = word(game, frame.at(0u));
+    make(game, address_of(local_0), argument);
+    const u32 object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = query(game, object);
     call_address(game, member, {self, answer});
-    gt_core_holder_destroy(game, frame.at(0u));
-    gt_core_holder_destroy(game, outer);
+    gt_core_holder_destroy(game, &local_0);
+    gt_core_holder_destroy(game, &outer);
 }
 
 } // namespace

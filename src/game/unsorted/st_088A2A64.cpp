@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088A2A64 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0883.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/shared.hpp"
@@ -58,7 +59,7 @@ using namespace st_088A2A64;
 // Under the lock at self->4 + 4, copies the 0x34 bytes at `source` into self + 0x44 and sets the flag byte at self + 0x78.
 GT_FUNCTION(0x088A2A64u, func_088A2A64, Word, (Game &game, Ptr<Object_088A0EB4> self, Ptr<Object_088A2A64_1> source)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, self->f4 + 4u);
         for (u32 offset = 0u; offset < 0x30u; offset += 0x10u) {
             u32 block[4];
@@ -74,7 +75,7 @@ GT_FUNCTION(0x088A2A64u, func_088A2A64, Word, (Game &game, Ptr<Object_088A0EB4> 
 
 // -1.0, or when the member at self + 0x18 is set, what 0x08945EF8 gives for it (and argument 1) divided by 1000.
 GT_FUNCTION(0x088A3B24u, func_088A3B24, Float, (Game &game, Ptr<Object_088A3654> a0, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Car> member = a0->f18;
     if (member == 0u) return -1.0f;
     const float value = func_08945EF8(game, member, a1);
@@ -111,7 +112,7 @@ GT_FUNCTION(0x088A5B3Cu, func_088A5B3C, Void, (Game &game, Ptr<Object_088A5B3C> 
 GT_FUNCTION(0x088A5E5Cu, func_088A5E5C, Void, (Game &game, Ptr<Object_0881AFA0_1> self, Ptr<Object_088A3710_1> writer)) {
     u32 parameter;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_088A5D50(game, self->f0[0u].f0);
         func_0892BF7C(game, writer, 9u);
         for (u32 slot = 0u; slot != 9u; ++slot) {
@@ -125,7 +126,7 @@ GT_FUNCTION(0x088A5E5Cu, func_088A5E5C, Void, (Game &game, Ptr<Object_0881AFA0_1
 
 // True when the two objects have the same 64-bit car code.
 GT_FUNCTION(0x088A5F00u, func_088A5F00, Word, (Game &game, Ptr<Object_0881AFA0_1> a0, u32 other)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u64 first = CarParameter_car_code(game, a0);
     const u64 second = CarParameter_car_code(game, other);
     return first == second ? 1u : 0u;
@@ -134,7 +135,7 @@ GT_FUNCTION(0x088A5F00u, func_088A5F00, Word, (Game &game, Ptr<Object_0881AFA0_1
 // Checks the saved data `buffer` (size must be 0x184: version 0x65, then 0x180 bytes) against the car parameter `*holder`:
 // true when both versions are 0x65 and 0x08932558 gives the same pair for the loaded copy and for the selected block.
 GT_FUNCTION(0x088A6ABCu, func_088A6ABC, Word, (Game &game, Ptr<Object_088A6ABC> holder, Ptr<u32> buffer, u32 size)) {
-    Frame frame(game, 0x1A0u);
+    GT_FRAME(0x1A0u);
     if (size != 0x184u) {
         return 0u;
     }
@@ -163,27 +164,27 @@ GT_FUNCTION(0x088A6ABCu, func_088A6ABC, Word, (Game &game, Ptr<Object_088A6ABC> 
 // Refreshes the cached figures of the car parameter `*self`: power * 10 at +0x4BA, PP * 10000 at +0x4BC and, at +0x4BE,
 // the word 0x08930EBC leaves beside the power (0xFFFF when it answers 0); all with the bytes swapped.
 GT_FUNCTION(0x088A6FB4u, func_088A6FB4, Void, (Game &game, Ptr<Object_088A61A4> self)) {
-    Frame frame(game, 0x30u);
-    const u32 half = frame.at(0u);
-    const u32 power = frame.at(4u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_0883B6D4_2, half, 0u);
+    GT_LOCAL(Object_0883B6D4_3, power, 4u);
     const Ptr<Object_088A61A4_base> parameter = self->f0;
     const s32 selected = parameter->f8;
     const u64 code = func_08932558(game, address_of(parameter->f38[selected]));
     CarParameter_begin_info(game, self);
-    CarParameter_power(game, self, power, half);
-    const s32 tenths = gt::trunc_word(float_at(game, power) * 10.0f);
+    CarParameter_power(game, self, &power.f0, &half.f0);
+    const s32 tenths = gt::trunc_word(float_of(power.f0) * 10.0f);
     self->f0->f4BA = swap_bytes_in_halves_319(static_cast<u32>(tenths) & 0xFFFFu);
     const float pp = CarParameter_pp(game, self);
     const s32 scaled_pp = gt::trunc_word(pp * 10000.0f);
     self->f0->f4BC = swap_bytes_in_halves_319(static_cast<u32>(scaled_pp) & 0xFFFFu);
     CarParameter_end_info(game, self);
-    const u32 answer = func_08930EBC(game, static_cast<u32>(code), static_cast<u32>(code >> 32), half, power);
+    const u32 answer = func_08930EBC(game, static_cast<u32>(code), static_cast<u32>(code >> 32), &half, &power);
     if (answer == 0u) {
         const Ptr<Object_088A61A4_base> target = self->f0;
         target->f4BE = 0xFFFFu;
         return;
     }
-    const u32 swapped = swap_bytes_in_halves_319(word(game, power));
+    const u32 swapped = swap_bytes_in_halves_319(power.f0);
     self->f0->f4BE = swapped;
 }
 
@@ -204,7 +205,7 @@ GT_FUNCTION(0x088A79ACu, func_088A79AC, Void, (Game &game, Ptr<Object_0881AFA0_1
     constexpr Ptr<Object_08BAE120> shared = 0x08D75F30u;
     const u32 kind = a1 & 0xFFu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         u32 parameter;
         if (kind != 0u) {
             parameter = func_08B2B3EC(game, 0x4D8u);

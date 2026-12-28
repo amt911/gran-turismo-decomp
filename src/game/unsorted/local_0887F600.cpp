@@ -60,7 +60,7 @@ u32 init_family(Game &game, u32 g, u32 tail, u32 x, u32 y, u32 y_vtable, u32 y_p
 // 0x08A65A54(arg, element) and 0x08A8C5D0(this, *element, result); then build the pointed-to record's list and return the
 // result of 0x08A5BC54.
 void walk_list(Game &game, u32 self, u32 arg, u32 s5_off) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 vec = word(game, self + s5_off + 0x4u) + 0xCu;
     u32 i = 0;
     for (;;) {
@@ -90,7 +90,7 @@ void walk_list(Game &game, u32 self, u32 arg, u32 s5_off) {
 // 0x0887F600 (a0 = this): the vtables at +0 and +0x70, a 0x54-byte object at +0x74 built by four calls, the one-time entry
 // 0x08D75E00 (vtable 0x08CC1198 on the first init) at +0x78; then two calls on this and the object, and a tail call.
 GT_FUNCTION(0x0887F600u, func_0887F600, Void, (Game &game, Ptr<Object_08875418_1> self, Ptr<u8> a1, u32 a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_0886AD04(game, pointer_cast<Object_08854CAC>(self), a1, a2);
     self->f0 = 0x08CC1130u;
     self->f70 = 0x08CC116Cu;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x0887F600u, func_0887F600, Void, (Game &game, Ptr<Object_08875418_1
 // 0x088FF120 (a0 = out): a 0x64-byte object (vtable at its +0 from the one-time entry 0x08D76988 / 0x08D76990) is cleared
 // (memset 0x08B36018 on its +0x44, 0x20 bytes), stored at *out, and the object's flags are set; then a tail call 0x08B28DCC.
 GT_FUNCTION(0x088FF120u, func_088FF120, Word, (Game &game, Ptr<Object_088FF120> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088FF120_node> node = static_cast<u32>(func_08B62344(game, 0x64u));
     node->f30 = 0xFFFFFFFFu;
     for (u32 offset = 0; offset <= 0x2Cu; offset += 4u) put(game, node + offset, 0u);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x088FF120u, func_088FF120, Word, (Game &game, Ptr<Object_088FF120> 
 // 0x0892BD4C (a0 = this): the object at this+0x260 (0x9C bytes, vtable 0x08CC6740) is set up; the one-time entry 0x08D76A20
 // gets its vtable on the first init; the record's word 0x98 becomes -1 and v0 = -1.
 GT_FUNCTION(0x0892BD4Cu, func_0892BD4C, Word, (Game &game, Ptr<Object_0892B974> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B225FC(game, pointer_cast<Object_08B21A98>(self));
     self->f0 = 0x08CC6740u;
     const Ptr<Object_0892BB9C_record> node = static_cast<u32>(func_08B62344(game, 0x9Cu));
@@ -173,43 +173,43 @@ GT_FUNCTION(0x08A8C828u, func_08A8C828, Void, (Game &game, Ptr<Object_08A8C5D0> 
 
 // 0x08B9363C: the family with its tail at 0x08D752C4 and the second node at 0x08D752B8.
 GT_FUNCTION(0x08B9363Cu, func_08B9363C, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return init_family(game, 0x08D75068u, 0x08D752C4u, 0x08D75060u, 0x08D752B8u, 0x08CBF670u, 0x08D752C4u);
 }
 
 // 0x08B95B58: the family with its tail at 0x08D7531C and the second node at 0x08D75310.
 GT_FUNCTION(0x08B95B58u, func_08B95B58, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return init_family(game, 0x08D750C8u, 0x08D7531Cu, 0x08D750C0u, 0x08D75310u, 0x08CBF92Cu, 0x08D7531Cu);
 }
 
 // 0x08B95D48: the family with its tail at 0x08D75344 and the second node at 0x08D75338.
 GT_FUNCTION(0x08B95D48u, func_08B95D48, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return init_family(game, 0x08D75098u, 0x08D75344u, 0x08D75090u, 0x08D75338u, 0x08CBF934u, 0x08D75344u);
 }
 
 // 0x08B96C44: the family with its tail at 0x08D7538C and the second node at 0x08D75380.
 GT_FUNCTION(0x08B96C44u, func_08B96C44, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return init_family(game, 0x08D75078u, 0x08D7538Cu, 0x08D75070u, 0x08D75380u, 0x08CBF9F0u, 0x08D7538Cu);
 }
 
 // 0x08B980D0: the family with its tail at 0x08D753E0 and the second node at 0x08D753D4.
 GT_FUNCTION(0x08B980D0u, func_08B980D0, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return init_family(game, 0x08D750B8u, 0x08D753E0u, 0x08D750B0u, 0x08D753D4u, 0x08CBFCD0u, 0x08D753E0u);
 }
 
 // 0x08BA4064: the family with its tail at 0x08D75DE0 and the second node at 0x08D75DD4.
 GT_FUNCTION(0x08BA4064u, func_08BA4064, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return init_family(game, 0x08D750D8u, 0x08D75DE0u, 0x08D750D0u, 0x08D75DD4u, 0x08CC0FD8u, 0x08D75DE0u);
 }
 
 // 0x08BA6A68: the family with its tail at 0x08D75E64 and the second node at 0x08D75E58.
 GT_FUNCTION(0x08BA6A68u, func_08BA6A68, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return init_family(game, 0x08D750E8u, 0x08D75E64u, 0x08D750E0u, 0x08D75E58u, 0x08CC1850u, 0x08D75E64u);
 }
 

@@ -30,13 +30,15 @@ void release_message_text(Game &game, u32 block) {
 // Sets the display name in `destination`. The message object is looked up from `source`. With a positive `count`, 0x80 bytes
 // are copied from its buffer to the block that the virtual +0xC of *object_pointer gives; otherwise the string is rebuilt.
 GT_FUNCTION(0x0884F138u, MCarDriverParameter_display_name, Void, (Game &game, u32 destination, u32 source, u32 count, Ptr<Object_0884F138_3> object_pointer)) {
-    Frame frame(game, 0x40u);
-    const u32 temporary = frame.at(0xCu);
-    func_0884D660(game, temporary, source);
-    const u32 name = word(game, temporary);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, temporary, 0xCu);
+    func_0884D660(game, &temporary, source);
+    const u32 name = temporary;
     if (name == 0u) gt_core_null_object_check(game);
     const u32 message = func_0884D3D8(game, name);
-    gt_core_holder_destroy(game, temporary);
+    gt_core_holder_destroy(game, &temporary);
     if (static_cast<s32>(count) > 0) {
         const u32 object = object_pointer->f0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -47,11 +49,11 @@ GT_FUNCTION(0x0884F138u, MCarDriverParameter_display_name, Void, (Game &game, u3
         return;
     }
     const u32 buffer = func_08896FB0(game, message);
-    func_08B85EB8(game, frame.at(4u), buffer, frame.at(2u));
-    func_08A6D2D4(game, frame.at(8u), frame.at(4u));
-    if (destination != frame.at(8u)) gt_core_holder_reset(game, destination, word(game, frame.at(8u)));
-    gt_core_holder_destroy(game, frame.at(8u));
-    release_message_text(game, word(game, frame.at(4u)));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), buffer, frame.at(2u));
+    func_08A6D2D4(game, &local_8, &local_4);
+    if (destination != address_of(local_8)) gt_core_holder_reset(game, destination, local_8);
+    gt_core_holder_destroy(game, &local_8);
+    release_message_text(game, local_4);
 }
 
 } // namespace gt::game

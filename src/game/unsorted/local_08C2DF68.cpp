@@ -25,17 +25,19 @@ bool release_string(Game &game, u32 text, u32 empty, u32 free_function, u32 scra
 // 0x08C2DF68 (a1, a2 = pointers to objects): v0 = 1 when the name of the first sorts before the name of the second.
 GT_FUNCTION(0x08C2DF68u, func_08C2DF68, Word, (Game &game, Ptr<u32>, Ptr<Object_08C2DF68_1> a1, Ptr<Object_08C2DF68_2> second_holder)) {
     constexpr u32 kEmptyRep = 0x08D74FD0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     u32 object = a1->f0;
     if (object == 0u) gt_core_null_object_check(game);
     u32 target = Ptr<Object_08C2DF68_object>(object)->f0->fC;
-    call_pointer(game, target, {frame.at(8u), object});
+    call_pointer(game, target, {address_of(local_8), object});
     object = second_holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     target = Ptr<Object_08C2DF68_object_v2>(object)->f0->fC;
-    call_pointer(game, target, {frame.at(4u), object});
-    Ptr<Object_08838DA8_1> first_text = word(game, frame.at(8u));
-    const Ptr<Object_08838DA8_1> second_text = word(game, frame.at(4u));
+    call_pointer(game, target, {address_of(local_4), object});
+    Ptr<Object_08838DA8_1> first_text = local_8;
+    const Ptr<Object_08838DA8_1> second_text = local_4;
     const u32 first_length = word(game, first_text - 0xCu);
     put(game, frame.at(0xCu), first_length);
     const u32 second_block = second_text - 0xCu;
@@ -48,7 +50,7 @@ GT_FUNCTION(0x08C2DF68u, func_08C2DF68, Word, (Game &game, Ptr<u32>, Ptr<Object_
     const u32 result = difference >> 31;
     if (second_block != kEmptyRep) {
         release_string(game, second_text, kEmptyRep, 0x08B8542Cu, frame.at(1u));
-        first_text = word(game, frame.at(8u));
+        first_text = local_8;
     }
     release_string(game, first_text, kEmptyRep, 0x08B8542Cu, frame.at(0u));
     return result;

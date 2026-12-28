@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088EC56C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BB.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/088F.hpp"
@@ -50,7 +51,8 @@ using namespace st_088EC56C;
 // Constructor: clears the fields, builds the member at +0xBC, the 16-byte block at +0xCC with its two objects, the shared
 // static at +0xD0 (built once) and the 1- and 2-byte buffers at +0xD4 / +0xDC (the second filled with 0xFFFF).
 static u32 construct_041(Game &game, u32 self) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08BB8760_2, local_0, 0u);
     put(game, self, 0x08CC3A50u);
     put(game, self + 0x1Cu, 0u);
     for (u32 offset = 8u; offset <= 0x18u; offset += 4u) put(game, self + offset, 0u);
@@ -94,8 +96,8 @@ static u32 construct_041(Game &game, u32 self) {
     put8(game, self + 0xCAu, 0u);
     const u32 length = word(game, self + 0xE0u);
     put(game, self + 0xDCu, halves);
-    put(game, frame.at(0u), 0xFFFFFFFFu);
-    func_08BB8760(game, halves, halves + length * 2u, frame.at(0u));
+    local_0.f0 = 0xFFFFFFFFu;
+    func_08BB8760(game, halves, halves + length * 2u, &local_0);
     const u32 begin = word(game, self + 0xDCu);
     put(game, self + 0xE4u, begin);
     return begin;
@@ -105,7 +107,7 @@ static u32 construct_041(Game &game, u32 self) {
 // (+0x538, virtual +0xA0) then answers non-zero, calls 0x088EE154(object, a0).
 GT_FUNCTION(0x088EC56Cu, func_088EC56C, Word, (Game &game, u32 caller, u32 a1, Ptr<Object_088EC56C_2> object)) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 source = object->f538;
     const Ptr<Object_088EC56C_found> found = call_virtual(game, source, 0x74u, {source, a1}).v0;
     const u32 enabled = object->fB4;
@@ -131,7 +133,7 @@ GT_FUNCTION(0x088EC56Cu, func_088EC56C, Word, (Game &game, u32 caller, u32 a1, P
 // messages carry, calls the object's callbacks (+0x4E0, +0x4F4). The object's own id only passes the messages in 0x3128.
 GT_FUNCTION(0x088ED758u, func_088ED758, Word, (Game &game, u32 id, u32 message, Ptr<Object_088ED758_2> data, u32 length, Ptr<Object_088ED758_4> self)) {
     u32 result = 0u;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 owner = self->f538;
     const u32 owner_id = call_virtual(game, owner, 0x90u, {owner}).v0;
     if (owner_id == id) {
@@ -347,7 +349,7 @@ GT_FUNCTION(0x088ED758u, func_088ED758, Word, (Game &game, u32 id, u32 message, 
 GT_FUNCTION(0x088EF0A8u, func_088EF0A8, Word, (Game &game, Ptr<Object_088EEF20> object)) {
     const Ptr<Object_08ACD7F4_1> section = address_of(object->f8);
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, section);
         for (u32 offset = 0u; offset != 0x240u; offset += 0x90u) {
             func_088EEDD8(game, object->f4 + offset);
@@ -360,20 +362,20 @@ GT_FUNCTION(0x088EF0A8u, func_088EF0A8, Word, (Game &game, Ptr<Object_088EEF20> 
 // `count` 0x54-byte entries, `count` 8-byte entries and `count` single bytes.
 GT_FUNCTION(0x088F03E4u, func_088F03E4, Word, (Game &game, Ptr<Object_088DB5CC_1> self, Ptr<u8> dest)) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
-    const u32 count_slot = frame.at(0u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, count_slot, 0u);
     const u32 stream = frame.at(4u);
     const u32 size = call_virtual(game, self, 0x40u, {self}).v0;
     gt_libc_memset(game, dest, 0u, size);
     const u32 head = word(game, word(game, self + 0xCCu) + 4u);
     put(game, stream, dest);
-    put(game, count_slot, head);
+    count_slot = head;
     func_08BB8ABC(game, stream, self + 0xC8u);
     const u32 next = func_08BB8ABC(game, stream, self + 0xC9u);
     func_08BB8ABC(game, next, self + 0xCAu);
     func_08BB8B14(game, stream, self + 0xCBu);
-    result = func_08BB8AE8(game, stream, count_slot);
-    u32 count = word(game, count_slot);
+    result = func_08BB8AE8(game, stream, address_of(count_slot));
+    u32 count = count_slot;
     if (count == 0u) return result;
 
     u32 index = 0u;
@@ -381,7 +383,7 @@ GT_FUNCTION(0x088F03E4u, func_088F03E4, Word, (Game &game, Ptr<Object_088DB5CC_1
         const Ptr<Object_088F1268> entries = word(game, word(game, self + 0xCCu));
         func_088F1268(game, entries + index * 0x54u, stream);
         ++index;
-        count = word(game, count_slot);
+        count = count_slot;
     } while (index < count);
     if (count != 0u) {
         index = 0u;
@@ -389,7 +391,7 @@ GT_FUNCTION(0x088F03E4u, func_088F03E4, Word, (Game &game, Ptr<Object_088DB5CC_1
             const Ptr<Object_088F0EF4> pairs = word(game, word(game, self + 0xCCu) + 8u);
             func_088F0F9C(game, pairs + index * 8u, stream);
             ++index;
-            count = word(game, count_slot);
+            count = count_slot;
         } while (index < count);
     }
     if (count != 0u) {
@@ -397,7 +399,7 @@ GT_FUNCTION(0x088F03E4u, func_088F03E4, Word, (Game &game, Ptr<Object_088DB5CC_1
         do {
             func_08BB8B14(game, stream, word(game, self + 0xD4u) + index);
             ++index;
-        } while (index < word(game, count_slot));
+        } while (index < count_slot);
     }
     return 0u;
 }

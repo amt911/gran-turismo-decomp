@@ -5,6 +5,8 @@
 #include "gt/game/typed.hpp"
 #include "gt/memory.hpp"
 
+#include "game_window.hpp"
+
 #include <cstdio>
 #include <functional>
 #include <string>
@@ -79,6 +81,57 @@ GT_FUNCTION(0x08900500u, tail, Word, (Game &game, u32 value)) {
     frame.close();  // the original gives its frame back before it jumps
     store_it(game, sum);
     return factorial(game, sum);
+}
+
+// Local variables that other functions reach by their address.
+GT_DECLARE(0x08901200u, fill, Void, (Game &game, Ptr<Thing> thing, u32 place, u32 value), (game, thing, place, value))
+GT_FUNCTION(0x08901200u, fill, Void, (Game &game, Ptr<Thing> thing, u32 place, u32 value)) {
+    thing->count = value;
+    gt::game::structured::put(game, place, value + 1u);
+}
+GT_DECLARE(0x08901300u, with_locals, Word, (Game &game, u32 depth), (game, depth))
+GT_FUNCTION(0x08901300u, with_locals, Word, (Game &game, u32 depth)) {
+    namespace st = gt::game::structured;
+    GT_FRAME(0x40u);
+    GT_LOCAL(Thing, thing, 0x10u);
+    GT_LOCAL(u32, number, 0x18u);
+    GT_LOCAL(float, ratio, 0x1Cu);
+    GT_LOCAL(Ptr<Thing>, link, 0x20u);
+    GT_LOCAL(gt::u8[8], text, 0x24u);
+    stack_seen = game.ctx.gpr[29];
+    fill(game, &thing, gt::address_of(number), depth);
+    ratio = 0.5f;
+    link = &thing;
+    text[2] = 3;
+    st::put8(game, frame.at(0x27u), 4u);
+    if (st::word(game, frame.at(0x14u)) != depth || link->count != depth || gt::address_of(thing) != frame.at(0x10u)) return 0u;
+    if (gt::pointer_cast<gt::u32>(&thing) != frame.at(0x10u) || gt::pointer_cast<float>(&number) != frame.at(0x18u)) return 0u;
+    if (gt::address_of(number) != frame.at(0x18u) || gt::address_of(text[1]) != frame.at(0x25u) || gt::address_of(link) != frame.at(0x20u)) return 0u;
+    const u32 below = depth == 0u ? 0u : with_locals(game, depth - 1u);  // its variables are others
+    (void)sleeps(game);                                                    // another thread runs meanwhile
+    number += 1u;
+    return below + thing.count + number + static_cast<u32>(ratio * 2.0f) + text[2] + text[3];
+}
+
+// As sprintf: it keeps the registers of its arguments at the end of its frame and reads the list on into its caller's.
+GT_DECLARE_VARIADIC(0x08901400u, sum_of_list, Word, (Game &game, u32 count, auto... more), (game, count, more...), (Game &game, u32 count), (game, count))
+GT_FUNCTION(0x08901400u, sum_of_list, Word, (Game &game, u32 count)) {
+    GT_SHARED_FRAME(0x30u);
+    for (u32 n = 1u; n < 8u; ++n) gt::game::structured::put(game, frame.at(0x10u + 4u * n), gt::game::structured::later_argument(game, n));
+    u32 sum = 0u;
+    for (u32 n = 0u; n < count; ++n) sum += gt::game::structured::word(game, frame.at(0x14u + 4u * n));
+    return sum;
+}
+GT_DECLARE(0x08901500u, with_nine, Word, (Game &game), (game))
+GT_FUNCTION(0x08901500u, with_nine, Word, (Game &game)) {
+    GT_SHARED_FRAME(0x20u);
+    GT_LOCAL(u32, eighth, 0u);
+    GT_LOCAL(float, own, 0x10u);
+    eighth = 800u;
+    own = 1.0f;
+    gt::game::structured::put(game, frame.at(4u), 9000u);
+    const u32 sum = sum_of_list(game, 9u, 1u, 2u, 3u, 4u, 5u, 6u, 7u);
+    return sum + (own == 1.0f && gt::address_of(eighth) == frame.at(0u) && game.ctx.gpr[29] == frame.at(0u) ? 0u : 1u);
 }
 
 namespace {
@@ -161,7 +214,14 @@ std::vector<gt::DecompiledFunction> &gt::decompiled_functions() {  // host/diff_
 }
 
 int main() {
+#ifdef GT_PLAIN_MEMORY
+    const gt::GameWindow window;
+    psprecomp::Runtime rt(window.ram(), window.video());
+    rt.memory().give(gt::GameWindow::kStacks, window.stacks());
+    gt::fiber::stacks_from(window.stacks());
+#else
     psprecomp::Runtime rt;
+#endif
     rt.register_function(0x08900000u, &installed<&mix_entry, 0x08900000u>, "mix");
     rt.register_function(0x08900100u, &installed<&wide_entry, 0x08900100u>, "wide");
     rt.register_function(0x08900200u, &installed<&factorial_entry, 0x08900200u>, "factorial");
@@ -182,7 +242,7 @@ int main() {
     psprecomp::set_runtime_thread_identity(1, "A");
 
     const auto &registered = gt::decompiled_functions();
-    check(registered.size() == 11u && registered[1].address == 0x08900100u && registered[1].returns == gt::ReturnKind::DoubleWord &&
+    check(registered.size() == 15u && registered[1].address == 0x08900100u && registered[1].returns == gt::ReturnKind::DoubleWord &&
               std::string(registered[1].name) == "wide", "a converted function registers itself like any decompiled one");
 
     // From guest code: the adapter reads integers from a0.. and floats from f12.., numbered apart, and stores the result.
@@ -236,6 +296,28 @@ int main() {
     check(sum_of_direct, "a function with `...` can be called directly");
     on_a_fiber(rt, [&](Game &game) { sum_direct = sum_of(game, 3u, 10u, 20u, 30u) + sum_of(game, 7u, 1u, 1u, 1u, 1u, 1u, 1u, 100u); });
     check(sum_through == 166u && sum_direct == 166u, "and reads all of them, through the dispatcher and directly");
+
+    // Local variables: in the plain form in this program's stack, which the game can reach; in the checked one where the original has them.
+    rt.register_function(0x08901200u, &installed<&fill_entry, 0x08901200u>, "fill");
+    rt.register_function(0x08901400u, &installed<&sum_of_list_entry, 0x08901400u>, "sum_of_list");
+    rt.register_function(0x08901500u, &installed<&with_nine_entry, 0x08901500u>, "with_nine");
+    for (const bool direct : {false, true}) {
+        if (direct) for (const u32 address : {0x08901400u, 0x08901500u}) gt::allow_direct_calls(address);
+        u32 nine = 0u;
+        on_a_fiber(rt, [&](Game &game) { nine = with_nine(game); });
+        check(nine == 9828u, "the arguments that do not fit in the registers are found in the caller's frame");
+    }
+    rt.register_function(0x08901300u, &installed<&with_locals_entry, 0x08901300u>, "with_locals");
+    u32 locals_through = 0u, locals_direct = 0u;
+    on_a_fiber(rt, [&](Game &game) { locals_through = with_locals(game, 2u); });
+    for (const u32 address : {0x08901200u, 0x08901300u}) gt::allow_direct_calls(address);
+    on_a_fiber(rt, [&](Game &game) { locals_direct = with_locals(game, 2u); });
+    check(locals_through == 36u && locals_direct == 36u, "the local variables are reached by their address, over calls and thread switches");
+#ifdef GT_PLAIN_MEMORY
+    check(stack_seen == 0x09F00000u, "and take nothing of the emulated stack");
+#else
+    check(stack_seen == 0x09F00000u - 3u * 0x40u, "and take what the original takes of the stack");
+#endif
 
     // The registers of the caller that a few functions store where another one reads them.
     {

@@ -25,30 +25,32 @@ starts at 0, so the pointer is the address itself. Where the low addresses canno
 ## Tasks
 
 ### 1. The window (`host/game_window.hpp`, `host/game_window.cpp`)
-- [ ] `GameWindow(u32 ram_bytes)`: main memory at `0x08000000`, video memory at `0x04000000` with its three repeats, and the views that the PSP has of both
+- [x] `GameWindow(u32 ram_bytes)`: main memory at `0x08000000`, video memory at `0x04000000` with its three repeats, and the views that the PSP has of both
       with `0x40000000` and `0x80000000` added. `ram()`, `video()`, `base()`. It gives everything back when it is destroyed.
-- [ ] Tests: what is written through one view is read through the others; an address outside faults; a second window at the same place is refused with a message.
+- [x] Tests: what is written through one view is read through the others; an address outside faults; a second window at the same place is refused with a message.
 
 ### 2. `GuestMemory` over memory that somebody else gives (patch `0075`)
-- [ ] `GuestMemory(std::span<std::uint8_t> ram, std::span<std::uint8_t> video)` and the same for `Runtime`; without them it owns its memory, as today.
-- [ ] Test: a store through `GuestMemory` is read through a pointer to the same address, and the other way round, in both memories.
+- [x] `GuestMemory(std::span<std::uint8_t> ram, std::span<std::uint8_t> video)` and the same for `Runtime`; without them it owns its memory, as today.
+- [x] Test: a store through `GuestMemory` is read through a pointer to the same address, and the other way round, in both memories.
 
 ### 3. The pointer (`include/gt/memory.hpp`)
-- [ ] In the plain form `Ptr<T>` follows `window + address`; the range, the search elsewhere and the space of nothing go away.
-- [ ] `GT_POINTER_BASE`: the window has a base. The unit tests of the typed memory run in three forms: checked, plain, and plain with a base.
-- [ ] `-fno-delete-null-pointer-checks` in the plain form: a field of a null pointer is an address that the game does compute.
+- [x] In the plain form `Ptr<T>` follows `window + address`; the range, the search elsewhere and the space of nothing go away.
+- [x] `GT_POINTER_BASE`: the window has a base. The unit tests of the typed memory run in three forms: checked, plain, and plain with a base.
+- [x] `-fno-delete-null-pointer-checks` in the plain form: a field of a null pointer is an address that the game does compute.
 
 ### 4. The access without a type
-- [ ] `word`, `put`, `float_at`, `put_float`, `u8_at`… go straight to the memory in the plain form. Tests in the three forms.
+- [x] `word`, `put`, `float_at`, `put_float`, `u8_at`… go straight to the memory in the plain form. Tests in the three forms.
 
 ### 5. The game
-- [ ] `gt_native` and `gt_play` make the window before anything else and give it to the runtime, in both forms.
-- [ ] Both forms boot to the reference state.
+- [x] In the plain form `gt_native` and `gt_play` make the window before anything else and give it to the runtime. The checked form keeps its own memory:
+  the comparison runs copies of the process (`fork`) and watches the writes with page protection, and copies of a process would share the window. So the
+  plain form is for playing and refuses `--decomp diff`.
+- [x] Both forms boot to the reference state.
 
 ### 6. Comparison
-- [ ] `tools/both_forms.sh` on the three routes: equal. Sabotage: a view that is not the same memory must be told apart.
-- [ ] CPU time of the race route: plain form before, now, and with a base, three runs of each in turns.
-- [ ] Whether an Android app and a Windows program get the low addresses, or an honest "not tried".
+- [x] `tools/both_forms.sh` on the three routes: equal. Sabotage: a view that is not the same memory must be told apart (by the unit test: no code of the game uses those views, so no route can).
+- [x] CPU time of the race route: plain form before, now, and with a base, three runs of each in turns.
+- [x] Whether an Android app and a Windows program get the low addresses, or an honest "not tried".
 
 ### 7. Pull request
-- [ ] Results in the spec, FINDINGS, `docs/COMPILAR.md`; full verdict.
+- [x] Results in the spec, FINDINGS, `docs/COMPILAR.md`; full verdict.

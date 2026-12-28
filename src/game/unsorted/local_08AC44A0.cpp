@@ -124,7 +124,7 @@ u32 chain_contains(Game &game, u32 a0, u32 wanted) {
 // 1, 0 for an empty string (also for a null a2), and -2 when a3 is zero.
 u32 store_wide_char(Game &game, u32 destination, u32 source, u32 convert) {
     u32 answer = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 slot = destination != 0u ? destination : frame.at(0u);
     if (source == 0u) {
         return 0u;

@@ -54,7 +54,7 @@ void rest_timers(Runtime &rt, u32 self, float leg, float target) {
 
 GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, Ptr<Object_0897E2E0> self, Ptr<Object_08809BB0_1> context, float hold, float reset, float step)) {
     constexpr u32 kFrameClock = 0x08CF68E8u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const s32 state = static_cast<s8>(u8_at(game, self + 0x206u));
     switch (static_cast<u32>(state) < 0x15u ? state : -1) {
     case 0: {

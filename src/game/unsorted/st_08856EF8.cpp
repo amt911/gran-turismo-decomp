@@ -46,31 +46,31 @@ using namespace st_08856EF8;
 // The script accessor of one tuning value of a car: with `writing` clear it boxes what `getter` gives into `result`,
 // else it passes the number held by `holder` to `setter`.
 static u32 quicktune_attribute_019(Game &game, u32 result, u32 a1, u32 writing, u32 holder, u32 getter, u32 setter) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (writing == 0u) {
-        const u32 handle = frame.at(4u);
-        func_088547C4(game, handle, a1);
-        const u32 owner = word(game, handle);
+        GT_LOCAL(u32, handle, 4u);
+        func_088547C4(game, &handle, a1);
+        const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 parameter = func_08854678(game, owner);
         const u32 value = call_address(game, getter, {parameter}).v0;
-        const u32 boxed = frame.at(8u);
-        adhoc_new_integer_object(game, boxed, value);
-        const u32 body = word(game, boxed);
-        if (result != boxed) gt_core_holder_reset(game, result, body);
-        gt_core_holder_destroy(game, boxed);
-        return gt_core_holder_destroy(game, handle);
+        GT_LOCAL(u32, boxed, 8u);
+        adhoc_new_integer_object(game, address_of(boxed), value);
+        const u32 body = boxed;
+        if (result != address_of(boxed)) gt_core_holder_reset(game, result, body);
+        gt_core_holder_destroy(game, &boxed);
+        return gt_core_holder_destroy(game, &handle);
     }
-    const u32 handle = frame.at(0u);
-    func_088547C4(game, handle, a1);
-    const u32 owner = word(game, handle);
+    GT_LOCAL(u32, handle, 0u);
+    func_088547C4(game, &handle, a1);
+    const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 parameter = func_08854678(game, owner);
     const u32 number = word(game, holder);
     if (number == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, number, 0x3Cu, {number}).v0;
     call_address(game, setter, {parameter, value});
-    return gt_core_holder_destroy(game, handle);
+    return gt_core_holder_destroy(game, &handle);
 }
 
 // Script attribute quicktune_power: a2 = 0 reads it into the holder a0, else writes it from the holder a3.
@@ -91,7 +91,7 @@ GT_FUNCTION(0x088570F8u, MCarParameter_quicktune_maxspeed, Word, (Game &game, u3
 // Sets up the object a0: passes it a temporary string through its virtual +0x108, takes a weak reference to the object
 // 0x08A76A94 gives (kept at +0x38) and registers three handlers.
 GT_FUNCTION(0x08858AC4u, func_08858AC4, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = self->f0->f108;
     func_08B85EB8(game, text, 0x08C9E5D0u, frame.at(1u));
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08858AC4u, func_08858AC4, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x0885C3C8u, RaceOperator_clear, Word, (Game &game, Ptr<Object_0885C3C8> self)) {
     const Ptr<Object_08ACD7F4_1> mutex = address_of(self->f8);
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, mutex);
         // The object pointer is read again for every store: a store can alias it.
         self->f0->f4 = 0u;
@@ -166,7 +166,7 @@ GT_FUNCTION(0x0885C3C8u, RaceOperator_clear, Word, (Game &game, Ptr<Object_0885C
 GT_FUNCTION(0x0885C5C0u, func_0885C5C0, Word, (Game &game, Ptr<Object_0885C3C8> self)) {
     Ptr<Object_0885C3C8_first_owner> cleared = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         self->f4 = 0u;
         func_08B28DCC(game, address_of(self->f8));
         const Ptr<Object_0885C3C8_first_owner> block = static_cast<u32>(func_08B62344(game, 0x138u));
@@ -202,7 +202,7 @@ GT_FUNCTION(0x0885C5C0u, func_0885C5C0, Word, (Game &game, Ptr<Object_0885C3C8> 
 // stamps it with the personal id and its index. Returns the index, or -1 when the table is full.
 GT_FUNCTION(0x0885CBCCu, func_0885CBCC, Word, (Game &game, Ptr<Object_0885CBCC> self, Ptr<u8> source, u32 parameter, u32 a3, Ptr<Object_0881AFA0_1> entries, Ptr<u32> extra)) {
     const u32 flag = a3 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 mutex = self + 8u;
     gt_libc_page_heap_heap_lock(game, mutex);
     const Ptr<Object_0885CBCC_table> table = self->f0;
@@ -236,7 +236,7 @@ GT_FUNCTION(0x0885DA7Cu, func_0885DA7C, Word, (Game &game, Ptr<Object_0885D4CC> 
 // a3 (if any), marking at +0x40 which were taken.
 GT_FUNCTION(0x0885DBF4u, func_0885DBF4, Void, (Game &game, Ptr<Object_0885D480> record, u32 a1, Ptr<Object_0881AFA0_1> parameter, Ptr<u32> list)) {
     const u32 target = a1 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     record->f16 = 1u;
     if (parameter != 0u) {
         const Ptr<Object_0881AFA0_1> own = address_of(record->f50);

@@ -29,10 +29,10 @@ using namespace st_089C12F4;
 
 // Locks the mutex at self+0x2B0, fills a member at self+0x230 from `argument`, calls virtual slot 0x1C on the object at
 // self+0x264 (with self+0x22C) when it exists, then unlocks the mutex as a tail call.
-GT_FUNCTION(0x089C12F4u, func_089C12F4, Void, (Game &game, Ptr<Object_089C12F4> self, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x089C12F4u, func_089C12F4, Void, (Game &game, Ptr<Object_089C12F4> self, Ptr<u32> value)) {
     const u32 mutex = self + 0x2B0u;
     const u32 member = self + 0x22Cu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     gt_libc_page_heap_heap_lock(game, mutex);
     func_08B855E0(game, address_of(self->f230), value);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x089C172Cu, func_089C172C, Void, (Game &game, Ptr<Object_089C172C> 
 
 // Initializes the object at a0 with the class name 0x08CF6ED8 (0x08A0FD20) and tail-calls the cast/init 0x089C218C(a0, a1).
 GT_FUNCTION(0x089C2238u, func_089C2238, Void, (Game &game, u32 out, u32 source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     func_08A0FD20(game, out, 0x08CF6ED8u);
     frame.close();
@@ -61,12 +61,12 @@ GT_FUNCTION(0x089C2238u, func_089C2238, Void, (Game &game, u32 out, u32 source))
 // +0x25C = 0; then rounds the two floats at 0x08CDE760/0x08CDE764 to whole numbers and stores them at +0xC/+8 of the object
 // pointed to by 0x08CF68E8. Leaves v0/v1 as the address high half / loaded target.
 GT_FUNCTION(0x089C5000u, func_089C5000, Word, (Game &game, Ptr<Object_08809BB0_1> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     func_089B0EAC(game, pointer_cast<Object_089A8CA8>(self), a1);
     self->f0 = 0x08CCD190u;
-    self->f178.f8.f0[0u] = 0xFFFFFFFFu;
-    self->f178.f8.f0[1u] = 2u;
+    self->f178.f8 = 0xFFFFFFFFu;
+    self->f178.fC = 2u;
     func_08AFB4B4(game, self + 0x188u);
     put(game, self + 0x25Cu, 0u);
     const s32 first_whole = gt::trunc_word(float_at(game, 0x08CDE760u));

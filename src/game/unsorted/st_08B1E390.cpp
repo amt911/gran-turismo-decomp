@@ -19,7 +19,7 @@ using namespace structured;
 // 0x08B7B8C4(self, string, 10) is asked for four strings, 1 at the first zero answer, 0 when none is zero.
 GT_FUNCTION(0x08B1E390u, func_08B1E390, Word, (Game &game, Ptr<u8> self, u32 a1)) {
     const u32 byte = a1 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 result = byte;
     if (self != 0u) {
         result = 1u;
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B1E390u, func_08B1E390, Word, (Game &game, Ptr<u8> self, u32 a1)
 // Looks up `text` (a1) in the table of `self` (a0): +0 the searcher object, +4 the entry count, +8 the entries (two words
 // each). Entries are filled with -1, then 0x08B37954/0x08B1AC1C walk the text; 1 when the searcher hits, else 0.
 GT_FUNCTION(0x08B1EA48u, func_08B1EA48, Word, (Game &game, Ptr<Object_08B1EA48> self, Ptr<u8> text)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 result = 0u;
     if (text != 0u) {
         const Ptr<Object_08B3772C> searcher = self->f0;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B1EA48u, func_08B1EA48, Word, (Game &game, Ptr<Object_08B1EA48> 
 // Steps the cursor `self` (a0): 0x08B34D40(self + 8, out) (a1 = out), stores self + 4 to *out, calls 0x08B34D80(self + 8)
 // and returns the word at self.
 GT_FUNCTION(0x08B1F67Cu, func_08B1F67C, Word, (Game &game, Ptr<Object_08B1F1C4> self, Ptr<Object_08B1F67C_1> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B34D40(game, address_of(self->f8));
     out->f0 = self->f4;
     const u32 result = self->f0;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B1F67Cu, func_08B1F67C, Word, (Game &game, Ptr<Object_08B1F1C4> 
 
 // Calls 0x08B1FC48(self, value) on the value at self + 4 when nonzero and returns that value.
 GT_FUNCTION(0x08B1FDD0u, func_08B1FDD0, Word, (Game &game, Ptr<Object_08B1FB14> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = self->f4;
     if (value != 0u) func_08B1FC48(game, pointer_cast<Object_08B1FC48>(self), value);
     return value;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08B1FDD0u, func_08B1FDD0, Word, (Game &game, Ptr<Object_08B1FB14> 
 
 // Calls 0x08B1FC48(self, value) on the value at self + 8 when nonzero and returns that value.
 GT_FUNCTION(0x08B1FE04u, func_08B1FE04, Word, (Game &game, Ptr<Object_08B1FB60> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = self->f8;
     if (value != 0u) func_08B1FC48(game, pointer_cast<Object_08B1FC48>(self), value);
     return value;

@@ -35,7 +35,7 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 // +0x530 word cleared; then func_08B08D54 / func_08B08D84 run on the first member's +0xA8, and v0 = (its virtual slot
 // 0x38 answered non-zero).
 GT_FUNCTION(0x088E59A0u, func_088E59A0, Void, (Game &game, Ptr<Object_088DE24C_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088E43D0_helper> second = self->f4;
     if (second != 0u) {
         call_vtable_in_v0(game, second, 0x10u, {second});
@@ -49,7 +49,7 @@ GT_FUNCTION(0x088E59A0u, func_088E59A0, Void, (Game &game, Ptr<Object_088DE24C_2
 }
 
 GT_FUNCTION(0x08A3B2A8u, MMusic_isPausing, Word, (Game &game, u32 a0, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const u32 out = a0;
         const Ptr<Object_08A3A328> object = produce(game, 0x08A3A9D0u, frame.at(0u), 0x08CAD544u);

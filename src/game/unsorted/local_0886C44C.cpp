@@ -27,16 +27,16 @@ void release_counted_map(Game &game, u32 text, u32 slot) {
 // (key, empty value: 0x08B9432C twice, 0x08B94A58) and the value text (length 0x08B35F60) is assigned to the node's string at +0x14
 // (0x08B945C4). The frame strings are released. v0 = the last call's result.
 GT_FUNCTION(0x0886C44Cu, func_0886C44C, Void, (Game &game, Ptr<Object_0886C44C> self, u32 key_source, Ptr<u8> value)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_0886C44C_owner> owner = self->f4;
-    const u32 key = frame.at(0xCu);
-    func_08B93CD8(game, key, key_source, frame.at(4u));
+    GT_LOCAL(Object_08B93CD8, key, 0xCu);
+    func_08B93CD8(game, &key, key_source, frame.at(4u));
     const Ptr<Object_0896BF44> map = address_of(owner->f1F4);
-    const Ptr<Object_08B5F174> found = func_08B93E98(game, map, key);
+    const Ptr<Object_08B5F174> found = func_08B93E98(game, map, address_of(key));
     Ptr<Object_08B5F174> node = found;
     bool insert = true;
     if (owner + 0x1F8u != found) {
-        const Ptr<Object_08838DA8_1> text = word(game, key);
+        const Ptr<Object_08838DA8_1> text = key.f0;
         const u32 key_length = word(game, text - 0xCu);
         put(game, frame.at(0x10u), key_length);
         const u32 node_length = word(game, found->f10.f0 - 0xCu);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x0886C44Cu, func_0886C44C, Void, (Game &game, Ptr<Object_0886C44C> 
     if (insert) {
         const u32 pair_value = frame.at(0x18u);
         put(game, frame.at(8u), 0x08D75298u + 0xCu);
-        func_08B9432C(game, pair_value, key);
+        func_08B9432C(game, pair_value, pointer_cast<Object_088B0AA0>(&key));
         func_08B9432C(game, frame.at(0x1Cu), frame.at(8u));
         node = func_08B94A58(game, map, found, pair_value);
         release_counted_map(game, word(game, frame.at(0x1Cu)), frame.at(3u));
@@ -61,7 +61,7 @@ GT_FUNCTION(0x0886C44Cu, func_0886C44C, Void, (Game &game, Ptr<Object_0886C44C> 
     }
     const u32 length = gt_libc_strlen(game, value);
     func_08B945C4(game, node + 0x14u, value, length);
-    release_counted_map(game, word(game, key), frame.at(0u));
+    release_counted_map(game, key.f0, frame.at(0u));
 }
 
 } // namespace gt::game

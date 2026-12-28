@@ -69,14 +69,14 @@ View<UnitSystem> global_units(Game &game) { return View<UnitSystem>(game.rt.memo
 
 // Getter natives: *out = a new Adhoc integer.
 void return_unit(Game &game, u32 out, u32 value) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     return_integer(game, out, frame.at(0u), value);
 }
 
 // The four setters: argv[0] null-checked, then the object's to-int. A synthetic case (circuit sweep, PR #356) whose object
 // was garbage reached a callee that read the registers: it still gets the vtable in v1 and argc/argv after the object.
 u32 set_argument(Game &game, u32 argc, u32 argv) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 object = word(game, argv);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 table = word(game, object);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08B49238u, UnitSystem_set_unit_system, Word, (Game &game, u32 unit
 // MUnit::SetUnitSystemByLanguage (0x08A25428): set_unit_system with the system the language maps to in the table at
 // 0x08C95494, searched in a copy on the stack. A language not in it gets the answer of 0x08B48BE4 (system 1).
 GT_FUNCTION(0x08B49414u, UnitSystem_set_unit_system_by_language, Void, (Game &game, u32 units, u32 language)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     for (u32 offset = 0u; offset < 0x70u; offset += 0x10u) {
         const u32 first = word(game, kLanguageToSystem + offset);
         const u32 second = word(game, kLanguageToSystem + offset + 4u);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08B49414u, UnitSystem_set_unit_system_by_language, Void, (Game &ga
 
 // The index of the language whose name is `name` (strcmp against the 14 names), or -1.
 GT_FUNCTION(0x08B497A0u, UnitSystem_get_language_index, Word, (Game &game, Ptr<u8> name)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 i = 0u; i < kLanguageCount; ++i) {
         if (static_cast<u32>(gt_libc_strcmp(game, word(game, kLanguageNames + 8u * i), name)) == 0u) return i;
     }

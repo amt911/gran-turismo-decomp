@@ -29,7 +29,7 @@ namespace {
 template <typename First, typename Second>
 u32 call_then_tail(Game &game, u32 object, u32 argument, First first, Second second) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         first(game, object, 0x08CF6ED8u);
     }
     return second(game, object, argument);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x0882A690u, func_0882A690, Word, (Game &game, u32 object, u32 sourc
 // Updates the object: saves the float at +0x13C to +0xE8, classifies 0x088CEF88's result over it into a mode at +0xE0,
 // stores 0x088CEF98's float at +0xEC + 4 * 0x088CF6D0(), and adds +0xD4 into +0xD0.
 GT_FUNCTION(0x088CF6D8u, func_088CF6D8, Void, (Game &game, Ptr<Object_088CEA34> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float saved_value = object->f13C;
     const float ratio = func_088CEF88(game, object) / saved_value;
     object->fE8 = saved_value;
@@ -76,9 +76,10 @@ GT_FUNCTION(0x088CF6D8u, func_088CF6D8, Void, (Game &game, Ptr<Object_088CEA34> 
 // A temporary at sp+8 comes from 0x0897E844(source_value), the virtual +0xC of *source fills sp+4, 0x0897F34C combines them,
 // the head at sp+4 drops its count and the temporary is destroyed.
 GT_FUNCTION(0x0897F474u, func_0897F474, Word, (Game &game, u32, u32 source_value, u32, Ptr<Object_0897F474_3> source)) {
-    Frame frame(game, 0x30u);
-    func_0897E844(game, frame.at(8u), source_value);
-    const Ptr<Object_0897E2E0> first = word(game, frame.at(8u));
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_8, 8u);
+    func_0897E844(game, address_of(local_8), source_value);
+    const Ptr<Object_0897E2E0> first = local_8;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -90,7 +91,7 @@ GT_FUNCTION(0x0897F474u, func_0897F474, Word, (Game &game, u32, u32 source_value
         const u32 remaining = func_08B60804(game, temporary - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(remaining) <= 0) func_08B8542C(game, head);
     }
-    return gt_core_holder_destroy(game, frame.at(8u));
+    return gt_core_holder_destroy(game, &local_8);
 }
 
 // Calls 0x089948F4 on the object, then returns 0x089953B4(object, source).

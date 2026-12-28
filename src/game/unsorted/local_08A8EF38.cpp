@@ -95,11 +95,12 @@ u32 push_and_emit(Game &game, u32 stack, u32 self, u32 empty_offset, u32 copy_of
 // Looks up the last element of the {begin, end} list in the entries of the object, from the newest one, and emits an event
 // for it. Returns the emitted value, the word at +0x14 of the answer, or 0. The third argument is a byte flag.
 GT_FUNCTION(0x08A8EF38u, func_08A8EF38, Word, (Game &game, Ptr<Object_08A192D4_1> self, Ptr<Object_08A75ED8> list, u32 flag_word)) {
-    Frame frame(game, 0x190u);
+    GT_FRAME(0x190u);
+    GT_LOCAL(u32, local_80, 0x80u);
     const u32 stack = frame.at(0u);
     const u32 flag = flag_word & 0xFFu;
-    const u32 key = frame.at(0x1Cu);
-    func_08A75A14(game, key, pointer_cast<Object_08A75A14_1>(list));  // a copy of the list's last element
+    GT_LOCAL(u32, key, 0x1Cu);
+    func_08A75A14(game, &key, pointer_cast<Object_08A75A14_1>(list));  // a copy of the list's last element
 
     const s32 count = signed_of(self->f48 - self->f44) >> 2;
     const s32 last = count - 1;
@@ -111,7 +112,7 @@ GT_FUNCTION(0x08A8EF38u, func_08A8EF38, Word, (Game &game, Ptr<Object_08A192D4_1
         s32 index = 0;
         for (;;) {
             const u32 element = word(game, self->f44 + offset);
-            answer = func_08C2AFBC(game, element, key);
+            answer = func_08C2AFBC(game, element, &key);
             const Ptr<Object_08A8EF38_again> again = word(game, self->f44 + offset);
             const bool differs = last != index;
             ++index;
@@ -128,8 +129,8 @@ GT_FUNCTION(0x08A8EF38u, func_08A8EF38, Word, (Game &game, Ptr<Object_08A192D4_1
 
     u32 result = 0u;
     if (!answered) {
-        Ptr<Object_08808608> end = list->f4;
-        Ptr<Object_08808608> begin = list->f0;
+        Ptr<u32> end = list->f4;
+        Ptr<u32> begin = list->f0;
         if (static_cast<u32>(signed_of(end - begin) >> 2) < 2u && flag != 0u) {
             func_08A75ED8(game, list);
             end = list->f4;
@@ -139,10 +140,10 @@ GT_FUNCTION(0x08A8EF38u, func_08A8EF38, Word, (Game &game, Ptr<Object_08A192D4_1
         u32 kind = fewer_than_two ? 3u : 8u;
         const Ptr<Object_08A8EF38_control> control = self->f70;
         if (control->f8 != 0u && !fewer_than_two) {
-            func_08A8CE2C(game, frame.at(0x80u), self, pointer_cast<Object_08A8CE2C_2>(list));
-            const Ptr<Object_08A8EF38_node> node = word(game, frame.at(0x80u));
+            func_08A8CE2C(game, pointer_cast<Object_08A8CE2C>(&local_80), self, pointer_cast<Object_08A8CE2C_2>(list));
+            const Ptr<Object_08A8EF38_node> node = local_80;
             if (node != 0u) kind = node->f14;
-            gt_core_holder_destroy(game, frame.at(0x80u));
+            gt_core_holder_destroy(game, &local_80);
         }
         if (kind == 3u) {
             const u32 value = func_08A8C424(game, self);
@@ -187,7 +188,7 @@ GT_FUNCTION(0x08A8EF38u, func_08A8EF38, Word, (Game &game, Ptr<Object_08A192D4_1
             result = emit_event(game, stack, self, 8u, value, true, pair_offset, slot_offset);
         }
     }
-    func_08A69D68(game, key);
+    func_08A69D68(game, &key);
     return result;
 }
 

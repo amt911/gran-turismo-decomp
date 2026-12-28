@@ -21,20 +21,23 @@ using namespace structured;
 // Takes the range that the two arguments select (its first and last node), counts its nodes, passes the range to
 // 0x08C286C4 and returns the count.
 GT_FUNCTION(0x08C2973Cu, func_08C2973C, Void, (Game &game, Ptr<Object_08C28648> self, Ptr<Object_08C287AC_1> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08B5F174> first = func_08C287AC(game, self, key);
     const u32 last = func_08C295D0(game, self, key);
     u32 count = 0u;
     for (Ptr<Object_08B5F174> node = first; node != last; ++count) node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
-    put(game, frame.at(0u), first);
-    put(game, frame.at(4u), last);
+    local_0 = first;
+    local_4 = last;
     func_08C286C4(game, self, first, last);
 }
 
 // Calls the getter held as a member pointer at +0x14/+0x18 of the first argument on the object `*second`, then calls the
 // method at +0x24/+0x28 on what it returned, with a temporary holder built from the third argument.
 GT_FUNCTION(0x08C29D7Cu, func_08C29D7C, Word, (Game &game, Ptr<Object_08C29D7C> self, Ptr<Object_08C29D7C_1> object_slot, u32 source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 getter_flags = self->f18;
     const u32 object = object_slot->f0;
     const u32 getter = self->f14;
@@ -53,15 +56,15 @@ GT_FUNCTION(0x08C29D7Cu, func_08C29D7C, Word, (Game &game, Ptr<Object_08C29D7C> 
     } else {
         method = self->f24;
     }
-    func_08BF7BE0(game, frame.at(0u), source);
-    call_pointer(game, method, {base, frame.at(0u)});
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08BF7BE0(game, address_of(local_0), source);
+    call_pointer(game, method, {base, address_of(local_0)});
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Frees a tree of 0x18-byte nodes from the second argument: the child at +0xC (recursively), the members at +0x14 and
 // +0x10 and the node itself, then the next node at +8. The first argument is only passed down.
 GT_FUNCTION(0x08C2AE10u, func_08C2AE10, Void, (Game &game, Ptr<Object_08C2AE10> self, Ptr<Object_08C2AE10_1> node)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     while (node != 0u) {
         func_08C2AE10(game, self, node->fC);
         const Ptr<Object_08C2AE10_1> next = node->f8;
@@ -74,7 +77,7 @@ GT_FUNCTION(0x08C2AE10u, func_08C2AE10, Void, (Game &game, Ptr<Object_08C2AE10> 
 
 // Frees every 0xC-byte node of the circular list whose sentinel is the argument: the holder at +8, then the node.
 GT_FUNCTION(0x08C2AF5Cu, func_08C2AF5C, Void, (Game &game, Ptr<Object_08C2AF5C> sentinel)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08C2AF5C_next> node = sentinel->f0;
     while (node != sentinel) {
         const Ptr<Object_08C2AF5C_next> next = node->f0;
@@ -87,7 +90,7 @@ GT_FUNCTION(0x08C2AF5Cu, func_08C2AF5C, Void, (Game &game, Ptr<Object_08C2AF5C> 
 // Frees a tree of 0x24-byte nodes from the second argument: the child at +0xC (recursively), the string at +0x1C (unless
 // it is the empty one), the member at +0x10 and the node itself, then the next node at +8.
 GT_FUNCTION(0x08C2BA70u, func_08C2BA70, Void, (Game &game, u32 self, Ptr<Object_08B5F174> node)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     while (node != 0u) {
         func_08C2BA70(game, self, node->fC.f0);
         const Ptr<Object_08C4F1B4> characters = node->f10.fC;
@@ -105,25 +108,27 @@ GT_FUNCTION(0x08C2BA70u, func_08C2BA70, Void, (Game &game, u32 self, Ptr<Object_
 
 // Takes the range that the two arguments select (its first and last node), counts its nodes, passes the range to
 // 0x08C2BD64 and returns the count.
-GT_FUNCTION(0x08C2BE98u, func_08C2BE98, Void, (Game &game, Ptr<Object_08C2B064> self, Ptr<Object_08808608> key)) {
-    Frame frame(game, 0x30u);
+GT_FUNCTION(0x08C2BE98u, func_08C2BE98, Void, (Game &game, Ptr<Object_08C2B064> self, Ptr<u32> key)) {
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08B5F174> first = func_08C2B064(game, self, key);
     const Ptr<Object_08B5F174> last = func_08C2B09C(game, self, key);
     u32 count = 0u;
     for (Ptr<Object_08B5F174> node = first; node != last; ++count) node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
-    put(game, frame.at(0u), first);
-    put(game, frame.at(4u), last);
+    local_0 = first;
+    local_4 = last;
     func_08C2BD64(game, self, first, last);
 }
 
 // Constructs `count` (second argument) 12-byte records from the first argument on, each a copy of the one record at the
 // third argument.
 GT_FUNCTION(0x08C2C2F0u, func_08C2C2F0, Void, (Game &game, u32 record, u32 count, Ptr<Object_08C2C2F0_2> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 index = 0u; index != count; ++index, record += 0xCu) {
         if (record == 0u) continue;
         func_08A6972C(game, record, address_of(source->f0));
-        const u32 value = source->f0.f0[1u];
+        const u32 value = source->f4;
         put(game, record + 4u, value);
         func_08A76ABC(game, record + 8u, source + 8u);
     }
@@ -132,11 +137,11 @@ GT_FUNCTION(0x08C2C2F0u, func_08C2C2F0, Void, (Game &game, u32 record, u32 count
 // Constructs `count` (second argument) 12-byte records from the first argument on, each a copy of the one record at the
 // third argument.
 GT_FUNCTION(0x08C2C3F0u, func_08C2C3F0, Void, (Game &game, u32 record, u32 count, Ptr<Object_08C2C3F0_2> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 index = 0u; index != count; ++index, record += 0xCu) {
         if (record == 0u) continue;
         func_08A6972C(game, record, address_of(source->f0));
-        const u32 value = source->f0.f0[1u];
+        const u32 value = source->f4;
         put(game, record + 4u, value);
         func_08A76ABC(game, record + 8u, source + 8u);
     }
@@ -145,7 +150,7 @@ GT_FUNCTION(0x08C2C3F0u, func_08C2C3F0, Void, (Game &game, u32 record, u32 count
 // Erases the holder at `position` (second argument) from the vector whose end pointer is at +4 of the first argument:
 // the later holders move down one place and the last is destroyed. Returns `position`.
 GT_FUNCTION(0x08C2E0ACu, func_08C2E0AC, Void, (Game &game, Ptr<Object_08C2E0AC> vector, Ptr<Object_08C2E0AC_1> position)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<u32> source = address_of(position->f4);
     u32 end = vector->f4;
     if (source != end) {

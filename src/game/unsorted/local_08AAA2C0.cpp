@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B8.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08C3.hpp"
 #include "gt/functions/08AA.hpp"
@@ -30,7 +31,8 @@ void release_string(Game &game, u32 text_slot, u32 scratch) {
 // writes the position into each node's second word.
 // v0 = 0 on every exit: the count it loads when that is already 0, the `sltu` that ends the loop otherwise.
 GT_FUNCTION(0x08AAA2C0u, func_08AAA2C0, Void, (Game &game, Ptr<Object_08AA8F38> self)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
+    GT_LOCAL(Object_08B85EB8, local_24, 0x24u);
     const Ptr<Object_0896BF44> map = address_of(self->f8);
     func_08AA97D4(game, self);
     {
@@ -224,10 +226,10 @@ GT_FUNCTION(0x08AAA2C0u, func_08AAA2C0, Void, (Game &game, Ptr<Object_08AA8F38> 
     Ptr<u32> table = 0x08CFF7D8u;
     if (word(game, 0x08CDF7C0u) != 0u) {
         do {
-            func_08B85EB8(game, frame.at(0x24u), *table, frame.at(0x12u));
-            const Ptr<Object_08AAA2C0_cell_v10> cell = func_08C338D4(game, map, frame.at(0x24u));
+            func_08B85EB8(game, &local_24, *table, frame.at(0x12u));
+            const Ptr<Object_08AAA2C0_cell_v10> cell = func_08C338D4(game, map, pointer_cast<u32>(&local_24));
             cell->f0->f4 = index;
-            release_string(game, frame.at(0x24u), frame.at(0u));
+            release_string(game, address_of(local_24), frame.at(0u));
             ++index;
             ++table;
         } while (index < word(game, 0x08CDF7C0u));

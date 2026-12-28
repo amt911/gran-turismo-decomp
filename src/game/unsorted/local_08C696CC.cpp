@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -19,24 +20,26 @@ using PairFinisher = void (*)(Game &game, u32 text, u32 out, u32 state);
 // `begin` and `end` point to two-word positions; returns the position the extraction reached.
 static u64 build_pair(Game &game, u32 object, u32 begin, u32 end, u32 stream, u32 state, u32 out, PairFinisher finisher) {
     constexpr u32 kEmptyString = 0x08D77498u;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(Object_08C684A4_2, local_14, 0x14u);
     const u32 end_low = word(game, end);
     const u32 begin_high = word(game, begin + 4u);
     const u32 begin_low = word(game, begin);
     const u32 end_high = word(game, end + 4u);
     put(game, frame.at(0x20u), begin_high);
-    put(game, frame.at(0x18u), end_high);
+    local_14.f4 = end_high;
     put(game, frame.at(0x1Cu), begin_low);
-    put(game, frame.at(0x14u), end_low);
+    local_14.f0 = end_low;
     put(game, frame.at(8u), kEmptyString + 0xCu);
     func_08C75840(game, frame.at(8u), 0x20u);
-    const u64 reached = func_08C684A4(game, object, frame.at(0x1Cu), frame.at(0x14u), stream, state, frame.at(8u));
+    const u64 reached = func_08C684A4(game, object, frame.at(0x1Cu), &local_14, stream, state, frame.at(8u));
     put(game, frame.at(0x1Cu), static_cast<u32>(reached));
     put(game, frame.at(0x20u), static_cast<u32>(reached >> 32));
     put(game, frame.at(0x30u), static_cast<u32>(reached));
     put(game, frame.at(0x34u), static_cast<u32>(reached >> 32));
     const u32 text = word(game, frame.at(8u));
-    put(game, frame.at(4u), func_08B5C230(game));
+    local_4 = func_08B5C230(game);
     finisher(game, text, out, state);
     const u32 current = word(game, frame.at(8u));
     const u32 result_low = word(game, frame.at(0x1Cu));

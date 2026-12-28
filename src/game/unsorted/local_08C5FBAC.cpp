@@ -227,7 +227,7 @@ void convert_field(Game &game, const TimeExtractor &state, s32 conversion) {
 // Reads a time from the characters between two stream iterators according to a strftime-like format (time_get with a format).
 // first / last point at the iterators, io holds the locale, err the error bits, tm the result. Returns the final first iterator.
 GT_FUNCTION(0x08C5FBACu, func_08C5FBAC, DoubleWord, (Game &game, u32 self, Ptr<Object_08C5FBAC_1> first, Ptr<Object_08C5FBAC_2> last, Ptr<Object_08C5FBAC_3> io, Ptr<u32> err, u32 tm, u32 format)) {
-    Frame frame(game, 0x240u);
+    GT_FRAME(0x240u);
     TimeExtractor state{io, err, 0u, 0u, frame.at(0x28u), frame.at(0x20u), frame.at(0u)};
     const u32 first_buffer = first->f0;
     const u32 first_cached = first->f4;

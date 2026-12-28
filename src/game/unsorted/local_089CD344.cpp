@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/089E.hpp"
@@ -17,10 +18,10 @@ namespace {
 // Turns the text into a value (using the object pointed to by `source`) and stores its low bits in a bit field of the word at self + offset.
 // Returns the value.
 u32 set_field_from_text(Game &game, u32 self, u32 source, u32 text, u32 offset, u32 shift, u32 mask) {
-    Frame frame(game, 0x20u);
-    const u32 slot = frame.at(0x0u);
-    func_08B20920(game, slot, text);
-    const u32 value = func_08B20A54(game, slot, word(game, source), 0u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08B20920, slot, 0u);
+    func_08B20920(game, &slot, text);
+    const u32 value = func_08B20A54(game, pointer_cast<Object_08B209C4>(&slot), word(game, source), 0u);
     put(game, self + offset, (word(game, self + offset) & ~(mask << shift)) | ((value & mask) << shift));
     return value;
 }
@@ -29,7 +30,7 @@ u32 set_field_from_text(Game &game, u32 self, u32 source, u32 text, u32 offset, 
 // of the callee's high word.
 template <typename Target>
 u64 call_through_pair(Game &game, u32 source, Target target) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 local = frame.at(0x8u);
     put8(game, frame.at(0xCu), u8_at(game, source + 4u));
     put(game, local, word(game, source));

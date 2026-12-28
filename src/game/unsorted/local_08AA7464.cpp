@@ -112,11 +112,19 @@ void pack_bytes(Game &game, u32 reversed, u32 slot, u32 width, u32 out_string) {
 // as a value of type 0x10. A format token is [u|U] letter [* [count]].
 GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, Ptr<Object_08A984F8_2> format, Ptr<Object_08AA7464_2> holder)) {
     u32 cursor = format->f0;
-    Frame frame(game, 0x70u);
-    const u32 out_string = frame.at(0x1Cu);  // the packed text
+    GT_FRAME(0x70u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_30, 0x30u);
+    GT_LOCAL(u32, local_34, 0x34u);
+    GT_LOCAL(u32, out_string, 0x1Cu);  // the packed text
     const u32 scratch = frame.at(0x20u);     // the number being read
     put(game, frame.at(0x3Cu), out);
-    put(game, out_string, kEmptyText);
+    out_string = kEmptyText;
 
     const u32 object = held_object(game, holder);
     const u32 count = call_virtual(game, object, 0x7Cu, {object}).v0;
@@ -128,8 +136,8 @@ GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, Ptr<Object_0
         for (;;) {
             const u32 at = index;
             ++index;
-            element_at(game, holder, frame.at(0x14u), at);
-            pack_typed(game, type_char, frame.at(0x14u), out_string);
+            element_at(game, holder, address_of(local_14), at);
+            pack_typed(game, type_char, address_of(local_14), address_of(out_string));
             if (!(index < count)) return end;
         }
     };
@@ -140,8 +148,8 @@ GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, Ptr<Object_0
             const u32 at = index;
             ++index;
             ++done;
-            element_at(game, holder, frame.at(0x18u), at);
-            pack_typed(game, type_char, frame.at(0x18u), out_string);
+            element_at(game, holder, address_of(local_18), at);
+            pack_typed(game, type_char, address_of(local_18), address_of(out_string));
             if (!(index < count) || !(done < word(game, frame.at(0x38u)))) return end;
         }
     };
@@ -150,8 +158,8 @@ GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, Ptr<Object_0
         for (;;) {
             const u32 at = index;
             ++index;
-            element_at(game, holder, frame.at(8u), at);
-            pack_bytes(game, reversed, frame.at(8u), word(game, frame.at(0x34u)), out_string);
+            element_at(game, holder, address_of(local_8), at);
+            pack_bytes(game, reversed, address_of(local_8), local_34, address_of(out_string));
             if (!(index < count)) return end;
         }
     };
@@ -162,24 +170,24 @@ GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, Ptr<Object_0
             const u32 at = index;
             ++index;
             ++done;
-            element_at(game, holder, frame.at(0xCu), at);
-            pack_bytes(game, reversed, frame.at(0xCu), word(game, frame.at(0x34u)), out_string);
-            if (!(index < count) || !(done < word(game, frame.at(0x30u)))) return end;
+            element_at(game, holder, address_of(local_C), at);
+            pack_bytes(game, reversed, address_of(local_C), local_34, address_of(out_string));
+            if (!(index < count) || !(done < local_30)) return end;
         }
     };
     // One element at the current index, packed as its type letter says.
     const auto pack_one_typed = [&](s32 type_char) {
         const u32 at = index;
         ++index;
-        element_at(game, holder, frame.at(0x10u), at);
-        pack_typed(game, type_char, frame.at(0x10u), out_string);
+        element_at(game, holder, address_of(local_10), at);
+        pack_typed(game, type_char, address_of(local_10), address_of(out_string));
     };
     // One element at the current index, packed as raw bytes.
     const auto pack_one_bytes = [&](u32 reversed) {
         const u32 at = index;
         ++index;
-        element_at(game, holder, frame.at(4u), at);
-        pack_bytes(game, reversed, frame.at(4u), word(game, frame.at(0x34u)), out_string);
+        element_at(game, holder, address_of(local_4), at);
+        pack_bytes(game, reversed, address_of(local_4), local_34, address_of(out_string));
     };
 
     // The original enters the token loop directly and checks the element count only at its tail, so an empty container still
@@ -212,9 +220,9 @@ GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, Ptr<Object_0
                 pending = 0;
                 continue;
             }
-            put(game, frame.at(0x34u), 0xFFFFFFFFu);  // -1: the value's own size
+            local_34 = 0xFFFFFFFFu;  // -1: the value's own size
             s32 end = type_char;
-            if (is_digit(type_char)) read_number(game, cursor, type_char, scratch, end, frame.at(0x34u));
+            if (is_digit(type_char)) read_number(game, cursor, type_char, scratch, end, address_of(local_34));
             if (end != kStar) {
                 pack_one_bytes(reversed);
                 pending = end;
@@ -232,7 +240,7 @@ GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, Ptr<Object_0
                 continue;
             }
             s32 end_of_count = next;
-            const u32 elements = read_number(game, cursor, next, scratch, end_of_count, frame.at(0x30u));
+            const u32 elements = read_number(game, cursor, next, scratch, end_of_count, address_of(local_30));
             pending = elements == 0u ? end_of_count : pack_bytes_run(reversed, end_of_count);
             continue;
         }
@@ -267,9 +275,9 @@ GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, Ptr<Object_0
     }
 
     // The packed text becomes a value of type 0x10, then its reference is dropped.
-    const Ptr<u8> text = word(game, out_string);
+    const Ptr<u8> text = out_string;
     func_08A950D0(game, word(game, frame.at(0x3Cu)), text, word(game, text - 0xCu), 0x10u);
-    release_text(game, word(game, out_string));
+    release_text(game, out_string);
 }
 
 } // namespace gt::game

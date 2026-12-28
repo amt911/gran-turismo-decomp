@@ -39,15 +39,16 @@ using namespace st_08B4C030;
 
 // Has 0x08B4BFE0 fill a local at the bottom of the frame and passes it to 0x08B4B6B0, with the object as source and destination.
 GT_FUNCTION(0x08B4C030u, func_08B4C030, Void, (Game &game, Ptr<Vector4> object, float f0)) {
-    Frame frame(game, 0x20u);
-    func_08B4BFE0(game, frame.at(0u), f0);
-    func_08B4B6B0(game, object, object, frame.at(0u));
+    GT_FRAME(0x20u);
+    GT_LOCAL(Vector4, local_0, 0u);
+    func_08B4BFE0(game, &local_0, f0);
+    func_08B4B6B0(game, object, object, address_of(local_0));
 }
 
 // Has 0x08B4E734 fill the object from the second argument, then ends in 0x08B4DFF4 on the object.
 GT_FUNCTION(0x08B4E758u, func_08B4E758, Void, (Game &game, Ptr<Object_08B4DFF4> object, u32 a1)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B4E734(game, object, a1);
     }
     func_08B4DFF4(game, object);
@@ -56,7 +57,7 @@ GT_FUNCTION(0x08B4E758u, func_08B4E758, Void, (Game &game, Ptr<Object_08B4DFF4> 
 // Blends two four-word values (a1, a2) into a0 by the weight f12: a plain copy at 0 or 1, else both are scaled
 // (0x08B4A6A0, by 1 - weight and by weight) in frame copies and combined by 0x08B4A890.
 GT_FUNCTION(0x08B4FA78u, func_08B4FA78, Void, (Game &game, Ptr<Object_08B4FA78> result, Ptr<Object_088A09DC_1> first, Ptr<Object_088A09DC_1> second, float weight)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (weight == 0.0f) {
         copy_quad_643(game, result, first);
         return;
@@ -65,15 +66,15 @@ GT_FUNCTION(0x08B4FA78u, func_08B4FA78, Void, (Game &game, Ptr<Object_08B4FA78> 
         copy_quad_643(game, result, second);
         return;
     }
-    const u32 scaled_first = frame.at(0x10u);
-    const u32 scaled_second = frame.at(0u);
+    GT_LOCAL(float, scaled_first, 0x10u);
+    GT_LOCAL(float, scaled_second, 0u);
     const u32 sum = frame.at(0x20u);
-    copy_quad_643(game, scaled_first, first);
-    func_08B4A6A0(game, scaled_first, 1.0f - weight);
-    copy_quad_643(game, scaled_second, second);
-    func_08B4A6A0(game, scaled_second, weight);
-    copy_quad_643(game, sum, scaled_first);
-    func_08B4A890(game, sum, sum, scaled_second);
+    copy_quad_643(game, address_of(scaled_first), first);
+    func_08B4A6A0(game, &scaled_first, 1.0f - weight);
+    copy_quad_643(game, address_of(scaled_second), second);
+    func_08B4A6A0(game, &scaled_second, weight);
+    copy_quad_643(game, sum, address_of(scaled_first));
+    func_08B4A890(game, sum, sum, &scaled_second);
     const u32 x = word(game, sum);
     const u32 y = word(game, sum + 4u);
     const u32 z = word(game, sum + 8u);
@@ -88,7 +89,7 @@ GT_FUNCTION(0x08B4FA78u, func_08B4FA78, Void, (Game &game, Ptr<Object_08B4FA78> 
 GT_FUNCTION(0x08B4FBBCu, func_08B4FBBC, Void, (Game &game, Ptr<Vector4> object, Ptr<Object_088A09DC_1> a1, Ptr<Object_088A09DC_1> a2, float f0)) {
     float inverse_length;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B4FA78(game, pointer_cast<Object_08B4FA78>(object), a1, a2, f0);
         const float length_squared = func_08B4A744(game, object);
         if (length_squared == 0.0f) {
@@ -106,37 +107,37 @@ GT_FUNCTION(0x08B4FBBCu, func_08B4FBBC, Void, (Game &game, Ptr<Vector4> object, 
 // Builds into a0 the rotation given by the vectors a1, a2, a3, t0: it aligns by the normalised crosses a1 x a2 and a3 x t0,
 // then 0x08B4BCC0 turns about the second cross by the angle left to a3, times f12.
 GT_FUNCTION(0x08B50174u, func_08B50174, Void, (Game &game, Ptr<Vector4> result, Ptr<Vector3> first, Ptr<Vector3> second, Ptr<Vector3> third, Ptr<Vector3> fourth, float scale)) {
-    Frame frame(game, 0x70u);
-    const u32 normal = frame.at(0u);
-    const u32 axis = frame.at(0xCu);
-    const u32 other = frame.at(0x18u);
-    const u32 turned = frame.at(0x24u);
-    const u32 scratch = frame.at(0x30u);
-    func_08B4A9D0(game, scratch, first, second);
-    copy_vector_643(game, normal, scratch);
-    func_08B4A9D0(game, scratch, third, fourth);
-    copy_vector_643(game, axis, scratch);
-    const float normal_length = std::sqrt(func_08B4A720(game, normal));
-    func_08B4A5E8(game, normal, 1.0f / normal_length);
-    const float axis_length = std::sqrt(func_08B4A720(game, axis));
-    func_08B4A5E8(game, axis, 1.0f / axis_length);
-    if (-0.5f < func_08B4A9A0(game, normal, axis)) {
-        func_08B4FE74(game, result, normal, axis);
+    GT_FRAME(0x70u);
+    GT_LOCAL(Vector3, normal, 0u);
+    GT_LOCAL(Vector3, axis, 0xCu);
+    GT_LOCAL(Vector3, other, 0x18u);
+    GT_LOCAL(Vector3, turned, 0x24u);
+    GT_LOCAL(Vector4, scratch, 0x30u);
+    func_08B4A9D0(game, pointer_cast<Vector3>(&scratch), first, second);
+    copy_vector_643(game, address_of(normal), address_of(scratch));
+    func_08B4A9D0(game, pointer_cast<Vector3>(&scratch), third, fourth);
+    copy_vector_643(game, address_of(axis), address_of(scratch));
+    const float normal_length = std::sqrt(func_08B4A720(game, &normal));
+    func_08B4A5E8(game, &normal.x, 1.0f / normal_length);
+    const float axis_length = std::sqrt(func_08B4A720(game, &axis));
+    func_08B4A5E8(game, &axis.x, 1.0f / axis_length);
+    if (-0.5f < func_08B4A9A0(game, &normal, &axis)) {
+        func_08B4FE74(game, result, &normal, &axis);
     } else {
         func_08B4BB00(game, result, first, float_of(0x3FC90FDBu));  // pi / 2
-        func_08B4BA68(game, result, other, normal);
-        func_08B4FE74(game, scratch, other, axis);
-        func_08B4B864(game, result, scratch);
+        func_08B4BA68(game, result, pointer_cast<Object_08B4BA68_1>(&other), &normal);
+        func_08B4FE74(game, &scratch, &other, &axis);
+        func_08B4B864(game, result, &scratch);
     }
-    func_08B4BA68(game, result, turned, first);
-    float cosine = func_08B4A9A0(game, turned, third);
+    func_08B4BA68(game, result, pointer_cast<Object_08B4BA68_1>(&turned), first);
+    float cosine = func_08B4A9A0(game, &turned, third);
     if (cosine < -1.0f) cosine = -1.0f;
     else if (!(cosine < 1.0f)) cosine = 1.0f;  // NaN too
     float angle = func_08B49F3C(game, cosine);
-    func_08B4A9D0(game, scratch, turned, third);
-    copy_vector_643(game, other, scratch);
-    if (func_08B4A9A0(game, axis, other) < 0.0f) angle = float_of(0x40C90FDBu) - angle;  // 2 pi - angle
-    func_08B4BCC0(game, result, axis, psp_mul(angle, scale));
+    func_08B4A9D0(game, pointer_cast<Vector3>(&scratch), &turned, third);
+    copy_vector_643(game, address_of(other), address_of(scratch));
+    if (func_08B4A9A0(game, &axis, &other) < 0.0f) angle = float_of(0x40C90FDBu) - angle;  // 2 pi - angle
+    func_08B4BCC0(game, result, &axis, psp_mul(angle, scale));
 }
 
 // Destructor: puts back the class's table and ends in virtual +4 of the object held at +0xC20, if there is one.
@@ -162,7 +163,7 @@ GT_FUNCTION(0x08B51740u, func_08B51740, Void, (Game &game, Ptr<Object_08B51508> 
 // Calls 0x08B520F8 with the signed byte a1 until it succeeds (returns 1); gives up with 0 when 0x08B51F74 answers nonzero.
 GT_FUNCTION(0x08B52148u, func_08B52148, Word, (Game &game, Ptr<Object_08B51EE8> object, u32 a1)) {
     const u32 value = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     while (func_08B520F8(game, object, value) == 0u) {
         if (func_08B51F74(game, object) != 0u) {
             return 0u;
@@ -174,7 +175,7 @@ GT_FUNCTION(0x08B52148u, func_08B52148, Word, (Game &game, Ptr<Object_08B51EE8> 
 // Steps through the entries of 0x08B51F38, storing at a1 each one's signed byte +4 (0 when its byte +0xC is clear);
 // returns 1 at the first nonzero one, 0 when there are no more entries.
 GT_FUNCTION(0x08B521A8u, func_08B521A8, Word, (Game &game, Ptr<Object_08B51EE8> object, Ptr<u8> output)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     s32 value;
     do {
         const Ptr<Object_08B521A8_entry> entry = func_08B51F38(game, object);
@@ -212,7 +213,7 @@ GT_FUNCTION(0x08B52308u, func_08B52308, Void, (Game &game, Ptr<Object_08B52308> 
 
 // Gets a block of a1 bytes from 0x08B59AC8 and, when there is one and a2 is not null, copies a2 into it. Returns the block.
 GT_FUNCTION(0x08B527B4u, func_08B527B4, Word, (Game &game, u32, u32 size, Ptr<u8> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0880D054_2> block = func_08B59AC8(game, size);
     if (block != 0u && source != 0u) gt_libc_memcpy(game, block, source, size);
     return block;

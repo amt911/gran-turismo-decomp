@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0896C088 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08BE.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089B.hpp"
@@ -45,7 +46,11 @@ using namespace st_0896C088;
 // Script binding setup of `object`: names it through its virtual +0x108, takes a weak reference into +0x38 and registers
 // all its methods and properties by name.
 GT_FUNCTION(0x0896C088u, func_0896C088, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x450u);
+    GT_FRAME(0x450u);
+    GT_LOCAL(Object_08BEAD88_2, local_8, 8u);
+    GT_LOCAL(Object_08BEAD88_2, local_10, 0x10u);
+    GT_LOCAL(Object_08BEA080_2, local_18, 0x18u);
+    GT_LOCAL(Object_08BEA7C0_2, local_410, 0x410u);
     const u32 name = frame.at(4u);
     const u32 get_name = object->f0->f108;
     func_08B85EB8(game, name, 0x08CA2880u, frame.at(1u));
@@ -81,8 +86,8 @@ GT_FUNCTION(0x0896C088u, func_0896C088, Word, (Game &game, Ptr<Object_08808D54> 
     func_08B87108(game, object, 0x08CA298Cu, 0x0896DCD4u);
     bind_property_465(game.rt, game.ctx, 0x08BEA978u, object, 0x08CA25B8u, 0x08C8BCFCu, frame.at(0x430u));
     bind_property_465(game.rt, game.ctx, 0x08BEA978u, object, 0x08CA25C0u, 0x08C8BCECu, frame.at(0x420u));
-    copy_member_465(game, frame.at(0x410u), 0x08C8BCDCu);
-    func_08BEA7C0(game, object, 0x08CA2998u, frame.at(0x410u), 0u);
+    copy_member_465(game, address_of(local_410), 0x08C8BCDCu);
+    func_08BEA7C0(game, object, 0x08CA2998u, &local_410, 0u);
     bind_property_465(game.rt, game.ctx, 0x08BEA978u, object, 0x08CA27D0u, 0x08C8BCD4u, frame.at(0x408u));
     bind_property_465(game.rt, game.ctx, 0x08BEA978u, object, 0x08CA24D8u, 0x08C8BCC4u, frame.at(0x3F8u));
     bind_property_465(game.rt, game.ctx, 0x08BEA978u, object, 0x08CA24CCu, 0x08C8BCB4u, frame.at(0x3E8u));
@@ -153,13 +158,13 @@ GT_FUNCTION(0x0896C088u, func_0896C088, Word, (Game &game, Ptr<Object_08808D54> 
     bind_property_465(game.rt, game.ctx, 0x08BEA1E8u, object, 0x08CA25D8u, 0x08C8B914u, frame.at(0x48u));
     bind_property_465(game.rt, game.ctx, 0x08BEA1E8u, object, 0x08CA25C8u, 0x08C8B904u, frame.at(0x38u));
     bind_property_465(game.rt, game.ctx, 0x08BEA1E8u, object, 0x08CA2A90u, 0x08C8B8F4u, frame.at(0x28u));
-    copy_member_465(game, frame.at(0x18u), 0x08C8B8E4u);
-    func_08BEA080(game, object, 0x08CA2A9Cu, frame.at(0x18u));
+    copy_member_465(game, address_of(local_18), 0x08C8B8E4u);
+    func_08BEA080(game, object, 0x08CA2A9Cu, &local_18);
     func_08B87108(game, object, 0x08CA2AACu, 0x0896E8F0u);
-    copy_member_465(game, frame.at(0x10u), 0x08C8B8DCu);
-    func_08BEAD88(game, object, 0x08CA2ABCu, frame.at(0x10u));
-    copy_member_465(game, frame.at(0x8u), 0x08C8B8D4u);
-    return func_08BEAD88(game, object, 0x08CA2ACCu, frame.at(0x8u));
+    copy_member_465(game, address_of(local_10), 0x08C8B8DCu);
+    func_08BEAD88(game, object, 0x08CA2ABCu, &local_10);
+    copy_member_465(game, address_of(local_8), 0x08C8B8D4u);
+    return func_08BEAD88(game, object, 0x08CA2ACCu, &local_8);
 }
 
 } // namespace gt::game

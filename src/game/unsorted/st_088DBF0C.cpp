@@ -18,7 +18,7 @@ using namespace structured;
 GT_FUNCTION(0x088DBF0Cu, func_088DBF0C, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     Ptr<Object_088DE24C_2> player = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 enabled = self->f5BF;
         if (enabled == 0u) {
             return;

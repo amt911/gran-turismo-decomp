@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AD11E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C3.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AD.hpp"
@@ -20,15 +21,15 @@ using namespace structured;
 // it through 0x08B4AA68 and 0x08B4A720 (f20 = sqrt of its length), dots it with a1 and a3 (0x08B4A9A0, f21 = the first dot);
 // returns (343.3 * f20 - min(343.3 * f20, f21)) / (343.3 * f20 - a3 dot), or 0x7F7FFFFF when that denominator is below zero.
 GT_FUNCTION(0x08AD11E4u, func_08AD11E4, Float, (Game &game, Ptr<Vector3> vector, Ptr<Vector3> second, Ptr<float> a2, Ptr<Vector3> third)) {
-    Frame frame(game, 0x30u);
-    const u32 buffer = frame.at(0u);
-    put_float(game, buffer + 4u, vector->y);
-    put_float(game, buffer + 8u, vector->z);
-    put_float(game, buffer, vector->x);
-    func_08B4AA68(game, buffer, buffer, a2);
-    const float length = std::sqrt(func_08B4A720(game, buffer));
-    const float dot_second = func_08B4A9A0(game, buffer, second);
-    const float dot_third = func_08B4A9A0(game, buffer, third);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Vector3, buffer, 0u);
+    buffer.y = vector->y;
+    buffer.z = vector->z;
+    buffer.x = vector->x;
+    func_08B4AA68(game, &buffer.x, &buffer.x, a2);
+    const float length = std::sqrt(func_08B4A720(game, &buffer));
+    const float dot_second = func_08B4A9A0(game, &buffer, second);
+    const float dot_third = func_08B4A9A0(game, &buffer, third);
     const float reach = psp_mul(length, float_of(0x43ABA666u));
     const float denominator = reach - dot_third;
     float inner = dot_second;
@@ -44,7 +45,7 @@ GT_FUNCTION(0x08AD11E4u, func_08AD11E4, Float, (Game &game, Ptr<Vector3> vector,
 GT_FUNCTION(0x08AD31E0u, func_08AD31E0, Void, (Game &game, Ptr<Object_08AD1528> self)) {
     constexpr u32 kTable = 0x08D77268u;
     constexpr u32 kFlag = 0x08D77260u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AD31E0_member> member = address_of(self->f29C);
     func_08AD16C0(game, self);
     func_08AD1098(game, address_of(self->f1D0));
@@ -91,7 +92,7 @@ GT_FUNCTION(0x08AD3CB0u, func_08AD3CB0, Word, (Game &game, u32 first, u32 second
 // Calls the virtual function at slot 0x64 of the object (a0), then tail-calls the one at slot 0x1C with the same object.
 GT_FUNCTION(0x08AD430Cu, func_08AD430C, Word, (Game &game, u32 object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         call_virtual(game, object, 0x64u, {object});
     }
     return call_slot(game, object, 0x1Cu, {object}).v0;
@@ -100,7 +101,7 @@ GT_FUNCTION(0x08AD430Cu, func_08AD430C, Word, (Game &game, u32 object)) {
 // Calls the virtual function at slot 0x24 of the object (a0), then tail-calls the one at slot 0x6C with the same object.
 GT_FUNCTION(0x08AD4388u, func_08AD4388, Word, (Game &game, u32 object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         call_virtual(game, object, 0x24u, {object});
     }
     return call_slot(game, object, 0x6Cu, {object}).v0;
@@ -110,7 +111,8 @@ GT_FUNCTION(0x08AD4388u, func_08AD4388, Word, (Game &game, u32 object)) {
 // count), clears +0x34..+0x3C; for a count above 0x1FFFFFFF calls 0x08B5A9C8; allocates count * 8 bytes at +0x34 / +0x38 /
 // +0x3C, runs 0x08C3E1CC(block, count, frame + 8, frame) and 0x08B2AE10 on the six blocks from +0x40 to +0x90.
 GT_FUNCTION(0x08AD6AB8u, func_08AD6AB8, Void, (Game &game, Ptr<Object_08AD6AB8> self, u32 count, u32 half)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08C3E19C_2, local_8, 8u);
     self->f6 = half;
     self->f0 = 1.0f;
     self->f4 = count;
@@ -124,9 +126,9 @@ GT_FUNCTION(0x08AD6AB8u, func_08AD6AB8, Void, (Game &game, Ptr<Object_08AD6AB8> 
     self->f3C = block + bytes;
     self->f34 = block;
     self->f38 = block;
-    put(game, frame.at(0xCu), 0u);
-    put(game, frame.at(8u), 0u);
-    func_08C3E1CC(game, block, count, frame.at(8u));
+    local_8.f4 = 0u;
+    local_8.f0 = 0u;
+    func_08C3E1CC(game, block, count, &local_8);
     const u32 begin = self->f34;
     self->f38 = bytes + begin;
     func_08B2AE10(game, address_of(self->f40), count);
@@ -136,7 +138,7 @@ GT_FUNCTION(0x08AD6AB8u, func_08AD6AB8, Void, (Game &game, Ptr<Object_08AD6AB8> 
 // Calls 0x08AD7E28(a0, a1, a2, a3 & 0xFF), then tail-calls 0x08AD7EB0 with the same four arguments.
 GT_FUNCTION(0x08AD800Cu, func_08AD800C, Void, (Game &game, Ptr<Object_08AD7E28> first, u32 second, u32 third, u32 a3)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08AD7E28(game, first, second, third);
     }
     func_08AD7EB0(game, first, second, third);

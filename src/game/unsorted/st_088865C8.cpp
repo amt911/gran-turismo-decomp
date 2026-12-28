@@ -111,7 +111,7 @@ using namespace st_088865C8;
 
 // Forwards to 0x08886B00 with the words at +0xC and +8 of the object in a0, and a1 as third argument.
 GT_FUNCTION(0x08886DE0u, func_08886DE0, Void, (Game &game, Ptr<Object_0886AAA4_1> object, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08886B00(game, pointer_cast<Object_088737EC>(object->fC), object->f8, value);
 }
 
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08886DE0u, func_08886DE0, Void, (Game &game, Ptr<Object_0886AAA4_1
 // with a1 and the list at +0x184.
 GT_FUNCTION(0x08886E04u, func_08886E04, Word, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_0886AF24> value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (self->f38.f8[0u] == 0u) {
             return 0u;
         }
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08886E04u, func_08886E04, Word, (Game &game, Ptr<Object_088737EC> 
 // Rebuilds the object (a0) from the source (a1): resizes the shared-pointer list of the current slot to the item count
 // and copies every item's {value, block} pair into it.
 GT_FUNCTION(0x08889628u, func_08889628, Void, (Game &game, Ptr<Object_08888640> self, Ptr<Object_08889244_1> source, u32 a2)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08889244(game, pointer_cast<Object_088884F0>(self), source, a2);
     const Ptr<Object_08B1BE48> source_count = source->f10;
     if (source_count == 0u) return;
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08889628u, func_08889628, Void, (Game &game, Ptr<Object_08888640> 
 // list in the object (a0).
 GT_FUNCTION(0x088898DCu, func_088898DC, Void, (Game &game, Ptr<Object_088881C8> self, Ptr<Object_088881C8_1> source)) {
     const Ptr<Object_088898DC_slots> slots = address_of(self->f40);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B1BF1C(game, pointer_cast<Object_08B1BF1C>(slots), source->f10);
     const s32 slot = slots->f8;
     if (slot < 0) {
@@ -217,7 +217,7 @@ GT_FUNCTION(0x088899D4u, func_088899D4, Void, (Game &game, Ptr<Object_088884F0> 
 // For item a1 of the object (a0): when allowed, runs virtual +0x70 with the index; otherwise counts a use in the item's
 // record and posts message 0x21 with the index.
 GT_FUNCTION(0x0888B88Cu, func_0888B88C, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 index)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const Ptr<u32> state = func_0889417C(game, self->fC);
     if ((*state & 2u) != 0u && func_088DB2C8(game, self->f4, index) != 0u) {
         put16(game, frame.at(0u), index);
@@ -235,7 +235,7 @@ GT_FUNCTION(0x0888B88Cu, func_0888B88C, Word, (Game &game, Ptr<Object_0888B1F8> 
 // Creates the 0x1D8-byte object and stores it at a0[0]; a0[1] receives the static object at 0x08D75E90, built on first use.
 GT_FUNCTION(0x0888ED2Cu, func_0888ED2C, Word, (Game &game, Ptr<Object_0888ED2C> out)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0888ED2C_object> object = static_cast<u32>(func_08B62344(game, 0x1D8u));
     func_088D65DC(game, address_of(object->f188));
     func_08894444(game, address_of(object->f190));
@@ -267,7 +267,7 @@ GT_FUNCTION(0x0888ED2Cu, func_0888ED2C, Word, (Game &game, Ptr<Object_0888ED2C> 
 
 // Sum of what 0x088D9FD8 and 0x088EF80C(4) answer.
 GT_FUNCTION(0x0888F390u, func_0888F390, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first = func_088D9FD8(game);
     const u32 second = func_088EF80C(game);
     return first + second;

@@ -14,14 +14,14 @@ namespace {
 // Builds an object from source into a stack slot, queries it, releases it, reads two member values through
 // virtual slot 0x3C and passes all three results to finish. count below 2 leaves the holder untouched.
 void apply_object_and_member_pair(Game &game, u32 build, u32 query, u32 finish, u32 source, u32 count, u32 holder) {
-    Frame frame(game, 0x30u);
-    const u32 slot = frame.at(0u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, slot, 0u);
     if (static_cast<s32>(count) < 2) return;
-    call_address(game, build, {slot, source});
-    const u32 object = word(game, slot);
+    call_address(game, build, {address_of(slot), source});
+    const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 object_value = call_address(game, query, {object}).v0;
-    gt_core_holder_destroy(game, slot);
+    gt_core_holder_destroy(game, &slot);
     const u32 first = word(game, holder);
     if (first == 0u) gt_core_null_object_check(game);
     const u32 first_value = call_virtual(game, first, 0x3Cu, {first}).v0;

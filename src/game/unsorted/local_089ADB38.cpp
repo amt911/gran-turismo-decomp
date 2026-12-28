@@ -33,69 +33,69 @@ void return_value_066(Game &game, u32 slot, u32 result, u32 holder) {
 // Script property accessor for the flag byte at +0x200: mode 0 returns it in `slot` as an integer object, mode > 0
 // sets it from the first item's virtual +0x3C.
 GT_FUNCTION(0x089ADB38u, func_089ADB38, Void, (Game &game, u32 slot, u32 source, u32 mode, Ptr<Object_089ADB38_3> items)) {
-    Frame frame(game, 0x20u);
-    const u32 result = frame.at(0u);
-    const u32 holder = frame.at(4u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, result, 0u);
+    GT_LOCAL(u32, holder, 4u);
     if (mode == 0u) {
-        const Ptr<Object_089ADB38_object> object = fetch_object_066(game, holder, source);
+        const Ptr<Object_089ADB38_object> object = fetch_object_066(game, address_of(holder), source);
         const Ptr<Object_089ADB38_info> info = object->f14;
         const u32 flag = info->f200 != 0u ? 1u : 0u;
-        adhoc_new_integer_object(game, result, flag);
-        return_value_066(game, slot, result, holder);
+        adhoc_new_integer_object(game, address_of(result), flag);
+        return_value_066(game, slot, address_of(result), address_of(holder));
     } else if (signed_of(mode) > 0) {
-        const Ptr<Object_089ADB38_object_v2> object = fetch_object_066(game, holder, source);
+        const Ptr<Object_089ADB38_object_v2> object = fetch_object_066(game, address_of(holder), source);
         const u32 item = items->f0;
         const Ptr<Object_089ADB38_info_v2> info = object->f14;
         if (item == 0u) gt_core_null_object_check(game);
         const u32 flag = call_virtual(game, item, 0x3Cu, {item}).v0 != 0u ? 1u : 0u;
         info->f200 = flag;
-        gt_core_holder_destroy(game, holder);
+        gt_core_holder_destroy(game, &holder);
     }
 }
 
 // Script property accessor through 0x089775D8 / 0x08977610: mode 0 returns the value in `slot` as a float object,
 // mode > 0 sets it from the first item's virtual +0x54.
 GT_FUNCTION(0x089ADD40u, func_089ADD40, Void, (Game &game, u32 slot, u32 source, u32 mode, Ptr<Object_089ADD40_3> items)) {
-    Frame frame(game, 0x20u);
-    const u32 result = frame.at(0u);
-    const u32 holder = frame.at(4u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, result, 0u);
+    GT_LOCAL(u32, holder, 4u);
     if (mode == 0u) {
-        const Ptr<Object_089ADD40_object> object = fetch_object_066(game, holder, source);
+        const Ptr<Object_089ADD40_object> object = fetch_object_066(game, address_of(holder), source);
         const float value = func_089775D8(game, object->f14);
-        adhoc_new_float_object(game, result, value);
-        return_value_066(game, slot, result, holder);
+        adhoc_new_float_object(game, address_of(result), value);
+        return_value_066(game, slot, address_of(result), address_of(holder));
     } else if (signed_of(mode) > 0) {
-        const Ptr<Object_089ADD40_object_v2> object = fetch_object_066(game, holder, source);
+        const Ptr<Object_089ADD40_object_v2> object = fetch_object_066(game, address_of(holder), source);
         const u32 item = items->f0;
         const Ptr<Object_08977610> info = object->f14;
         // The check's f0 stays for a method that sets none.
         if (item == 0u) float_before(game, call_address(game, 0x08A5BB7Cu, {0x08CA50BCu}).f0);
         const float value = call_virtual(game, item, 0x54u, {item}).f0;
         func_08977610(game, info, value);
-        gt_core_holder_destroy(game, holder);
+        gt_core_holder_destroy(game, &holder);
     }
 }
 
 // Script property accessor for the float at +0x170: mode 0 returns it in `slot` as a float object, mode > 0 sets it
 // from the first item's virtual +0x54.
 GT_FUNCTION(0x089ADE38u, func_089ADE38, Void, (Game &game, u32 slot, u32 source, u32 mode, Ptr<Object_089ADE38_3> items)) {
-    Frame frame(game, 0x20u);
-    const u32 result = frame.at(0u);
-    const u32 holder = frame.at(4u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, result, 0u);
+    GT_LOCAL(u32, holder, 4u);
     if (mode == 0u) {
-        const Ptr<Object_089ADE38_object> object = fetch_object_066(game, holder, source);
+        const Ptr<Object_089ADE38_object> object = fetch_object_066(game, address_of(holder), source);
         const Ptr<Object_089ADE38_info> info = object->f14;
-        adhoc_new_float_object(game, result, info->f170);
-        return_value_066(game, slot, result, holder);
+        adhoc_new_float_object(game, address_of(result), info->f170);
+        return_value_066(game, slot, address_of(result), address_of(holder));
     } else if (signed_of(mode) > 0) {
-        const Ptr<Object_089ADE38_object_v2> object = fetch_object_066(game, holder, source);
+        const Ptr<Object_089ADE38_object_v2> object = fetch_object_066(game, address_of(holder), source);
         const u32 item = items->f0;
         const Ptr<Object_089ADE38_info_v2> info = object->f14;
         // The check's f0 stays for a method that sets none.
         if (item == 0u) float_before(game, call_address(game, 0x08A5BB7Cu, {0x08CA50BCu}).f0);
         const float value = call_virtual(game, item, 0x54u, {item}).f0;
         info->f170 = value;
-        gt_core_holder_destroy(game, holder);
+        gt_core_holder_destroy(game, &holder);
     }
 }
 

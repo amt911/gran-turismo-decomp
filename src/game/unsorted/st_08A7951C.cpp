@@ -47,9 +47,9 @@ using namespace st_08A7951C;
 // `table`'s object virtual +0xCC(owner, count, begin) after a 0x08B856B0 pass; frees the array. Mode 0 (or a count of 0)
 // only calls +0xCC(owner, 0, 0); any other mode returns 1.
 GT_FUNCTION(0x08A7951Cu, Object_call, Void, (Game &game, u32 owner, Ptr<Object_08A7951C_1> table, u32 mode, Ptr<Object_08A7951C_3> holder)) {
-    Frame frame(game, 0x50u);
-    const u32 array = frame.at(4u);
-    const u32 spare = frame.at(8u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, array, 4u);
+    GT_LOCAL(u32[4], spare, 8u);
     if (mode == 0u) {
         u32 object = table->f0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -69,18 +69,18 @@ GT_FUNCTION(0x08A7951Cu, Object_call, Void, (Game &game, u32 owner, Ptr<Object_0
         return;
     }
     const u32 bytes = count << 2;
-    put(game, frame.at(0xCu), 0u);
-    put(game, frame.at(0x10u), 0u);
-    put(game, frame.at(0x14u), 0u);
+    spare[1] = 0u;
+    spare[2] = 0u;
+    spare[3] = 0u;
     const u32 base = func_08A5BC20(game, bytes, 4u);
-    put(game, frame.at(0x14u), base + bytes);
-    put(game, frame.at(0xCu), base);
-    put(game, frame.at(0x10u), base);
-    func_08A76AA0(game, array);
-    func_08B85AF4(game, base, count, array);
-    gt_core_holder_destroy(game, array);
-    const u32 begin = word(game, frame.at(0xCu));
-    put(game, frame.at(0x10u), begin + bytes);
+    spare[3] = base + bytes;
+    spare[1] = base;
+    spare[2] = base;
+    func_08A76AA0(game, address_of(array));
+    func_08B85AF4(game, base, count, &array);
+    gt_core_holder_destroy(game, &array);
+    const u32 begin = spare[1];
+    spare[2] = begin + bytes;
     for (u32 index = 0u; index != count; ++index) {
         const u32 element = begin + index * 4u;
         u32 current = holder->f0;
@@ -88,15 +88,15 @@ GT_FUNCTION(0x08A7951Cu, Object_call, Void, (Game &game, u32 owner, Ptr<Object_0
             gt_core_null_object_check(game);
             current = holder->f0;
         }
-        call_virtual(game, current, 0x84u, {spare, current, index});
-        if (element != spare) gt_core_holder_reset(game, element, word(game, spare));
-        gt_core_holder_destroy(game, spare);
+        call_virtual(game, current, 0x84u, {address_of(spare[0]), current, index});
+        if (element != address_of(spare[0])) gt_core_holder_reset(game, element, spare[0]);
+        gt_core_holder_destroy(game, &spare[0]);
     }
     u32 target = table->f0;
     if (target == 0u) gt_core_null_object_check(game);
     call_virtual(game, target, 0xCCu, {target, owner, count, begin});
-    func_08B856B0(game, word(game, frame.at(0xCu)), word(game, frame.at(0x10u)), frame.at(0u));
-    const u32 start = word(game, frame.at(0xCu));
+    func_08B856B0(game, spare[1], spare[2], frame.at(0u));
+    const u32 start = spare[1];
     if (start == 0u) {
         return;
     }

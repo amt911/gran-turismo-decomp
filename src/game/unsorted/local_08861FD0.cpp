@@ -32,7 +32,7 @@ void copy_block_h00(Game &game, u32 to, u32 from) {
 // Commits the four records of the owner at *self into the unused one of its two blocks and makes that block current.
 // Takes the object pointer self; returns the value the last helper leaves in v0.
 GT_FUNCTION(0x08861FD0u, func_08861FD0, Word, (Game &game, Ptr<Object_0885E41C> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0885DDD8> owner = self->f0;
     u32 carried = 0u;
     if (owner->f3FDB != 0u) {
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08861FD0u, func_08861FD0, Word, (Game &game, Ptr<Object_0885E41C> 
 // full. List: +0 commands, +4 table of the addresses inside it (8 bytes each), +8 size, +0xC entries of the table, +0x10 its cache entry.
 // Cache entry: +0 its list, +4 the copy, +0xC the frame of its last use. Cache: +4 in use, +8 the current frame.
 GT_FUNCTION(0x08B54D28u, func_08B54D28, Word, (Game &game, Ptr<Object_08B54810> cache, Ptr<Object_08B53258> list)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 commands = list->f0;
     const u32 size = list->f8;
     if (cache->f4 == 0u || cache->f8 < 2u) {

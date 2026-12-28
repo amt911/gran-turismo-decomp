@@ -22,7 +22,7 @@ using namespace structured;
 GT_FUNCTION(0x08AEDC44u, func_08AEDC44, Void, (Game &game, u32 a0, Ptr<Object_08AEDBF8_1> a1)) {
     const u32 self = a0;
     const Ptr<Object_08AEDBF8_1> value = a1;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08AEDA20_result> object = func_08AEDA20(game, self, 0x08C92370u);
     if (object != 0u) object->f3B = value;
 }
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08AEDC44u, func_08AEDC44, Void, (Game &game, u32 a0, Ptr<Object_08
 GT_FUNCTION(0x08AEEFD4u, func_08AEEFD4, Word, (Game &game, u32 target, u32 a1)) {
     constexpr u32 kState = 0x08D41AD0u;
     const bool wait = a1 != 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 found = 0u;
     for (;;) {
         call_address(game, 0x08C7AA20u, {word(game, kState + 0x4F8u), 1u, 0u});
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08AEEFD4u, func_08AEEFD4, Word, (Game &game, u32 target, u32 a1)) 
 // else the result of the last count test.
 GT_FUNCTION(0x08AF0910u, func_08AF0910, Void, (Game &game, u32 value)) {
     constexpr u32 kTable = 0x08D41AD0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 count = signed_of(word(game, kTable + 0x544u));
     if (count <= 0) return;
     u32 index = 0u;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08AF0910u, func_08AF0910, Void, (Game &game, u32 value)) {
 // +0x2B0 (or 0x08B56790 with 6) and 0x08B4E734 / 0x08B507B8 on the block at +0x2C0, then stores the negated floats
 // +0x20..+0x28 of the block into +0x300..+0x308 and clears +0x30C.
 GT_FUNCTION(0x08AF1378u, func_08AF1378, Void, (Game &game, Ptr<Object_08AF1378> self)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 flag = u8_at(game, self + 0x310u);
     if (flag != 0u) return;
     put8(game, self + 0x310u, 1u);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08AF219Cu, func_08AF219C, Word, (Game &game, Ptr<Object_08AF219C> 
     u32 answer = 0u;
     const Ptr<Object_08AF219C> self = a0;
     const Ptr<Object_08AF1068_1> a1 = a1_given;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     func_08B56A00(game, 1u);
     func_08B569A0(game);
     func_08B567F4(game, frame.at(0u));
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08AF2500u, func_08AF2500, Void, (Game &game, Ptr<Object_08869D1C_1
     const Ptr<Object_08869D1C_1> self = a0;
     const u32 arg1 = a1;
     const u32 arg2 = a2;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 end = self->f8;
     for (Ptr<u32> cursor = self->f4; cursor != end; ++cursor) {
         const u32 object = *cursor;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08AF25D0u, func_08AF25D0, Void, (Game &game, Ptr<Object_08869D1C_1
     const Ptr<Object_08869D1C_1> self = a0;
     const u32 arg1 = a1;
     const u32 arg2 = a2;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 end = self->f8;
     for (Ptr<u32> cursor = self->f4; cursor != end; ++cursor) {
         const u32 object = *cursor;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08AF2B70u, func_08AF2B70, Void, (Game &game, Ptr<Object_08AF2B70> 
     const Ptr<Object_08AF2B70> self = a0;
     const Ptr<Object_08AF1068_1> value = a1;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = value;
         const Ptr<Object_08AF2B70_record> record = func_08AF296C(game, value);
         const u32 first = record->f0;
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08AF2ECCu, func_08AF2ECC, Void, (Game &game, Ptr<Object_08AF1068_1
     const u32 second = a2;
     constexpr Ptr<s8> kGuard = 0x08D77280u;
     constexpr u32 kInstance = 0x08D77288u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AF26C0_object> record = static_cast<u32>(func_08B62344(game, 0xA8u));
     record->f48 = 0u;
     record->f44 = 0u;
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08AF2ECCu, func_08AF2ECC, Void, (Game &game, Ptr<Object_08AF1068_1
 GT_FUNCTION(0x08AF3000u, func_08AF3000, Word, (Game &game, Ptr<u32> a0, Ptr<Object_08AF3000_1> a1)) {
     const Ptr<u32> self = a0;
     const Ptr<Object_08AF3000_1> object = a1;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     Ptr<Object_08AF3000_handler> handler = object->f4;
     if (handler == 0u) handler = object->f8;
     if (handler == 0u) {
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08AF4408u, func_08AF4408, Void, (Game &game, Ptr<Object_08872548_1
     const Ptr<Object_08AF43D0_1> a2 = a2_given;
     const Ptr<Object_08AF43EC_1> a3 = a3_given;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08AF43B4(game, pointer_cast<Object_08AF43B4>(self), a1);
         func_08AF43D0(game, self, a2);
         frame.close();

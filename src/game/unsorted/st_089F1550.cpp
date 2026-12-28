@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089F1550 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/types/089E.hpp"
@@ -46,7 +47,7 @@ using namespace st_089F1550;
 // Address `offset` bytes into the 64-byte record of the object's current index: the stored index, or, when the flag at +0x8C
 // is set, the one counted back from the result of virtual +0x1C8.
 static u32 record_address_079(Game &game, u32 object, u32 offset) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 index;
     if (u8_at(game, object + 0x8Cu) != 0u) {
         const u32 total = call_virtual(game, object, 0x1C8u, {object}).v0;
@@ -61,25 +62,25 @@ static u32 record_address_079(Game &game, u32 object, u32 offset) {
 // shorter one gets the missing ones from 0x08B85F30. The scratch value built by 0x08A76AA0 is destroyed afterwards.
 GT_FUNCTION(0x089F1550u, func_089F1550, Void, (Game &game, Ptr<Object_089F1550> owner, u32 count)) {
     const Ptr<Object_089F1550_list> list = address_of(owner->f20);
-    Frame frame(game, 0x20u);
-    const u32 scratch = frame.at(0u);
-    func_08A76AA0(game, scratch);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, scratch, 0u);
+    func_08A76AA0(game, address_of(scratch));
     const u32 first = owner->f20.f0;
     const Ptr<u32> end = list->f4;
     const u32 size = static_cast<u32>(signed_of(end - first) >> 2);
     if (count < size) {
         func_08B85798(game, pointer_cast<Object_089E8408_current>(list), first + count * 4u, end);
     } else {
-        func_08B85F30(game, pointer_cast<Object_089E8408_current>(list), end, count - size, scratch);
+        func_08B85F30(game, pointer_cast<Object_089E8408_current>(list), end, count - size, &scratch);
     }
-    gt_core_holder_destroy(game, scratch);
+    gt_core_holder_destroy(game, &scratch);
 }
 
 // Builds eight position / texture-coordinate pairs from the two coordinate tables (scaled by the floats at size+0x18/+0x1C)
 // and passes them to the sink's virtual +0x10C. Model kind 1 has no colours; kind 4 blends its four corner colours.
 GT_FUNCTION(0x089F2028u, func_089F2028, Void, (Game &game, Ptr<Object_089E1C90> model, Ptr<Object_08809BB0_1> sink, Ptr<Object_089F2028_2> size, Ptr<float> table_a, Ptr<float> table_b)) {
     constexpr u32 kLabelAddress = 0x08C8CC14u;
-    Frame frame(game, 0x160u);
+    GT_FRAME(0x160u);
     const u32 blended = frame.at(0u);
     const u32 positions = frame.at(0x10u);
     const u32 coordinates = frame.at(0x50u);
@@ -152,7 +153,7 @@ GT_FUNCTION(0x089F2028u, func_089F2028, Void, (Game &game, Ptr<Object_089E1C90> 
 // 0x089DF9E4 into +0x38, and registers its handlers.
 GT_FUNCTION(0x089F4360u, func_089F4360, Word, (Game &game, Ptr<Object_08808D54> object)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CA8158u, frame.at(1u));
@@ -177,42 +178,42 @@ GT_FUNCTION(0x089F4360u, func_089F4360, Word, (Game &game, Ptr<Object_08808D54> 
 // When the mode (third argument) is 2: builds a target and two values from `source` (fourth argument), stores the first
 // value at target+0x1C and a new reference to the second at target+0x20.
 GT_FUNCTION(0x089F5660u, func_089F5660, Word, (Game &game, u32, u32 second, u32 mode, Ptr<Object_089F5660_3> source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode != 2u) return 2u;
-    const u32 target_holder = frame.at(0u);
-    const u32 value_holder = frame.at(4u);
-    const u32 handle_holder = frame.at(8u);
-    func_089F5620(game, target_holder, second);
-    func_089AB370(game, value_holder, pointer_cast<Object_089AB2C4_1>(source));
-    func_08969244(game, handle_holder, address_of(source->f4));
+    GT_LOCAL(u32, target_holder, 0u);
+    GT_LOCAL(u32, value_holder, 4u);
+    GT_LOCAL(u32, handle_holder, 8u);
+    func_089F5620(game, address_of(target_holder), second);
+    func_089AB370(game, &value_holder, pointer_cast<Object_089AB2C4_1>(source));
+    func_08969244(game, address_of(handle_holder), address_of(source->f4));
 
-    u32 target = word(game, target_holder);
-    u32 value = word(game, value_holder);
+    u32 target = target_holder;
+    u32 value = value_holder;
     if (target == 0u) {
         gt_core_null_object_check(game);
-        value = word(game, value_holder);
+        value = value_holder;
     }
     Ptr<Object_089F5660_target>(target)->f1C = value;
 
-    target = word(game, target_holder);
-    u32 handle = word(game, handle_holder);
+    target = target_holder;
+    u32 handle = handle_holder;
     if (target == 0u) {
         gt_core_null_object_check(game);
-        handle = word(game, handle_holder);
+        handle = handle_holder;
     }
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const u32 previous = Ptr<Object_089F5660_target_v2>(target)->f20;
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     Ptr<Object_089F5660_target_v2>(target)->f20 = handle;
 
-    gt_core_holder_destroy(game, handle_holder);
-    gt_core_holder_destroy(game, value_holder);
-    return gt_core_holder_destroy(game, target_holder);
+    gt_core_holder_destroy(game, &handle_holder);
+    gt_core_holder_destroy(game, &value_holder);
+    return gt_core_holder_destroy(game, &target_holder);
 }
 
 // Stores the item at self+0x78 and, when it is an instance of the class 0x08A06E14 names for self, also at self+0x9C.
 GT_FUNCTION(0x089F6218u, func_089F6218, Void, (Game &game, Ptr<Object_089F6128> self, Ptr<Object_08808D54> item)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f78 = item;
     const u32 type = func_08A06E14(game);
     if (gt_game_isInstanceOf(game, item, type) != 0u) {
@@ -225,7 +226,7 @@ GT_FUNCTION(0x089F6218u, func_089F6218, Void, (Game &game, Ptr<Object_089F6128> 
 // 0x08A0F03C into +0x38, and registers its handlers and its named properties (their 8-byte delegates come from static data).
 GT_FUNCTION(0x089F7298u, func_089F7298, Word, (Game &game, Ptr<Object_08808D54> object)) {
     u32 result = 0u;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CA83ECu, frame.at(1u));
@@ -304,34 +305,34 @@ GT_FUNCTION(0x089F7EFCu, func_089F7EFC, Word, (Game &game, Ptr<Object_089F78A4> 
 // Applies `object` to the list by mode (third argument): 0 takes a value from it and stores it in the list holder, 1 hands it
 // the value made from `point` (fourth argument). Other modes do nothing and return 1.
 GT_FUNCTION(0x089F83A8u, func_089F83A8, Void, (Game &game, u32 list, u32 object, u32 mode, u32 point)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (mode == 0u) {
-        const u32 owner_holder = frame.at(4u);
-        func_089F7E5C(game, owner_holder, object);
-        const Ptr<Object_089F7D1C> owner = word(game, owner_holder);
+        GT_LOCAL(Object_089F7E5C, owner_holder, 4u);
+        func_089F7E5C(game, &owner_holder, object);
+        const Ptr<Object_089F7D1C> owner = owner_holder.f0;
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089F9B34> item = func_089F7D1C(game, owner, 0u);
         const u32 item_holder = frame.at(0xCu);
         func_089FA280(game, item_holder, item);
-        const u32 value_holder = frame.at(8u);
-        func_08C0C384(game, value_holder, item_holder);
-        const u32 value = word(game, value_holder);
-        if (list != value_holder) gt_core_holder_reset(game, list, value);
-        gt_core_holder_destroy(game, value_holder);
+        GT_LOCAL(u32, value_holder, 8u);
+        func_08C0C384(game, address_of(value_holder), item_holder);
+        const u32 value = value_holder;
+        if (list != address_of(value_holder)) gt_core_holder_reset(game, list, value);
+        gt_core_holder_destroy(game, &value_holder);
         func_089F9B74(game, item_holder);
-        gt_core_holder_destroy(game, owner_holder);
+        gt_core_holder_destroy(game, &owner_holder.f0);
         return;
     }
     if (mode != 1u) return;
-    const u32 point_holder = frame.at(0x1Cu);
-    func_08C0C3C4(game, point_holder, point);
-    const u32 owner_holder = frame.at(0u);
-    func_089F7E5C(game, owner_holder, object);
-    const Ptr<Object_089F7BD4> owner = word(game, owner_holder);
+    GT_LOCAL(Object_089F7BD4_1, point_holder, 0x1Cu);
+    func_08C0C3C4(game, pointer_cast<Object_089F9D80>(&point_holder), point);
+    GT_LOCAL(Object_089F7E5C, owner_holder, 0u);
+    func_089F7E5C(game, &owner_holder, object);
+    const Ptr<Object_089F7BD4> owner = owner_holder.f0;
     if (owner == 0u) gt_core_null_object_check(game);
-    func_089F7BD4(game, owner, point_holder);
-    gt_core_holder_destroy(game, owner_holder);
-    func_089F9B74(game, point_holder);
+    func_089F7BD4(game, owner, &point_holder);
+    gt_core_holder_destroy(game, &owner_holder.f0);
+    func_089F9B74(game, pointer_cast<Object_089F9B34>(&point_holder));
 }
 
 } // namespace gt::game

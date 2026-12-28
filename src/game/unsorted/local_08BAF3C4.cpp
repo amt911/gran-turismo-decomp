@@ -17,7 +17,7 @@ namespace {
 // Stores the vtable `first_vtable` at +0 of `object`, releases its child at +0x2C, releases its owned object at +0x24,
 // stores the vtable 0x08CC3000 at +0, then tail-calls 0x08B64654 with `object`.
 void destroy_with_held_members(Game &game, u32 object, u32 first_vtable) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 child = word(game, object + 0x2Cu);
     put(game, object, first_vtable);
     release_block(game, child);

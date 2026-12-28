@@ -20,7 +20,7 @@ using namespace structured;
 // When `index` is inside the table (count at +8) and its entry has a non-zero word at +4: passes `first` and `second` to the
 // entry's object through 0x08941D74 and `first` through 0x08942548. Returns 1 when it did, 0 otherwise.
 GT_FUNCTION(0x0894DCF8u, func_0894DCF8, Word, (Game &game, Ptr<World> table, u32 index, u32 first, Ptr<Object_08941D74_1> second)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(index) >= signed_of(table->f8)) {
         return 0u;
     }
@@ -38,7 +38,7 @@ GT_FUNCTION(0x0894DCF8u, func_0894DCF8, Word, (Game &game, Ptr<World> table, u32
 // For the four indices of `object`, sets the float at +0x1C of the record from 0x089554A8: the source's +0x40 when the record's
 // byte +0x21 is set, else a strength from the source's angle (+0x24) and slip (+0x3C), scaled by the byte at 0x08CDE66F.
 GT_FUNCTION(0x0894E738u, func_0894E738, Void, (Game &game, Ptr<Car> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float pi = float_of(0x40490FDBu);
     const float half_pi = float_of(0x3FC90FDBu);
     const float per_step = float_of(0x3E8E38E4u);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x089511BCu, func_089511BC, Void, (Game &game, Ptr<Object_089511BC> 
 GT_FUNCTION(0x089525ECu, func_089525EC, Void, (Game &game, Ptr<Car> self, u32 mode, u32 a2, u32 a3)) {
     const u32 allow_flag = a2 & 0xFFu;
     const u32 force_zero = a3 & 0xFFu;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const float limit = float_of(0x3E8E38E4u);
     const Ptr<CarRecord> input = self->record;
     const u32 kind = input->f270.f11;
@@ -238,7 +238,7 @@ GT_FUNCTION(0x08958E98u, func_08958E98, Void, (Game &game, Ptr<World> self, u32 
     u32 record;
     u32 setting;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         record = func_08959180(game, self, index);
         block = func_0894CFF8(game, self, index);
         Ptr<Object_089593B8>(record)->f74 = 1u;
@@ -257,7 +257,7 @@ GT_FUNCTION(0x0895A050u, func_0895A050, Void, (Game &game, Ptr<World> self, u32 
     u32 record;
     bool skipped = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         record = func_08959180(game, self, index);
         const Ptr<Object_0895A050_block> block = func_0894CFF8(game, self, index);
         const s32 kind = block->f8->f3;

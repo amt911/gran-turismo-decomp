@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088D.hpp"
+#include "gt/types/08C3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/089B.hpp"
@@ -31,7 +33,7 @@ void run_once_guard(Game &game) {
     constexpr u32 kFlag = 0x08D6E11Cu;
     bool tail = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 flag = static_cast<u32>(s8_at(game, kFlag));
         if (flag == 0u) {
             const u32 token = call_address(game, 0x08C7A888u, {}).v0;
@@ -62,7 +64,8 @@ void run_once_guard(Game &game) {
 // to the front shifting the others up, any other goes through the guarded insert 0x08C3E7E0 with a stack copy. v0 follows the last
 // step (the old first word, the insert's result or the cursor).
 void sort_float_records(Game &game, u32 first, u32 last) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08C3E7E0_1, local_0, 0u);
     if (first == last) return;
     u32 offset = 8u;
     if (first + 8u == last) return;
@@ -88,9 +91,9 @@ void sort_float_records(Game &game, u32 first, u32 last) {
             put(game, first, key_word);
             put_float(game, first + 4u, key);
         } else {
-            put(game, frame.at(0u), key_word);
-            put_float(game, frame.at(4u), key);
-            func_08C3E7E0(game, cursor, frame.at(0u));
+            local_0.f0 = key_word;
+            local_0.f4 = key;
+            func_08C3E7E0(game, cursor, &local_0);
         }
         cursor += 8u;
         offset += 8u;
@@ -102,7 +105,7 @@ void sort_float_records(Game &game, u32 first, u32 last) {
 // representation that is unshareable (negative count) is cloned (0x08C74458), a shareable one gets a reference (0x08B6085C) unless it is the
 // empty representation at 0x08D77498; the old representation loses one (0x08B60804, freed by 0x08C74884 at zero or below). v0 = a0.
 u32 assign_string(Game &game, u32 self, u32 a1) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 old_data = word(game, self);
     const u32 other_data = word(game, a1);
     if (old_data - 0xCu != other_data - 0xCu) {
@@ -133,7 +136,7 @@ u32 assign_string(Game &game, u32 self, u32 a1) {
 // verdict in bit 2 of the flags at +0x60 (set when a node fits, clear when the walk reaches the root or loops).
 void validate_tree(Game &game, u32 self) {
     u32 answer = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 head = word(game, self + 0x44u);
     if (head != 0u) {
         u32 list = head;
@@ -184,7 +187,7 @@ void validate_tree(Game &game, u32 self) {
 // a character 0x30..0x76 that the jump table at 0x08C950F0 maps to an escape code (0, 7-0xD) consumes that character and returns the
 // code; anything else returns the character itself (0x5C for an unknown escape); -1 at the end of the text.
 u32 next_escaped_char(Game &game, u32 self) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 result = 0xFFFFFFFFu;
     const u32 current = u8_at(game, word(game, self + 8u));
     if (current != 0u) {
@@ -226,21 +229,22 @@ u32 next_escaped_char(Game &game, u32 self) {
 // 16 words, {-1, a2[i], 0}; 0x088D1D90 for every entry when a2 is null), after one call for this + 0x22C, and ends with 0x088D1D90 on
 // this + 0x2F8.
 void init_entry_table(Game &game, u32 self, u32 argument_value, u32 values) {
-    Frame frame(game, 0x40u);
-    const u32 record = frame.at(0xCu);
-    put(game, frame.at(0x10u), argument_value);
-    put(game, record, 0xFFFFFFFFu);
-    put(game, frame.at(0x14u), 0u);
-    func_088D1DAC(game, self + 0x22Cu, record);
+    GT_FRAME(0x40u);
+    GT_LOCAL(Object_088D1D90, local_0, 0u);
+    GT_LOCAL(Object_088D1D90, record, 0xCu);
+    record.f4 = argument_value;
+    record.f0 = 0xFFFFFFFFu;
+    record.f8 = 0u;
+    func_088D1DAC(game, self + 0x22Cu, &record);
     if (values == 0u) {
         for (u32 i = 0u; i != 0x10u; ++i) func_088D1D90(game, self + 0x238u + i * 0xCu);
     } else {
         u32 value = word(game, values);
         for (u32 i = 0u; i != 0x10u; ++i) {
-            put(game, frame.at(4u), value);
-            put(game, frame.at(0u), 0xFFFFFFFFu);
-            put(game, frame.at(8u), 0u);
-            func_088D1DAC(game, self + 0x238u + i * 0xCu, frame.at(0u));
+            local_0.f4 = value;
+            local_0.f0 = 0xFFFFFFFFu;
+            local_0.f8 = 0u;
+            func_088D1DAC(game, self + 0x238u + i * 0xCu, &local_0);
             if (i + 1u != 0x10u) value = word(game, values + (i + 1u) * 4u);
         }
     }
@@ -251,7 +255,7 @@ void init_entry_table(Game &game, u32 self, u32 argument_value, u32 values) {
 // +0x238 / +0x23C, two string members at +0x240 / +0x244 (0x089E4C14), scale 2.0 at +0x234, 1.0 / -1.0 limits at +0x24C..+0x258 and
 // zeroed state. v0 = 0.
 void construct_with_limits(Game &game, u32 self) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_089E20D0(game, self);
     put(game, self, 0x08CBF080u);
     constexpr u32 kEmptyData = 0x08D74FD0u + 0xCu;
@@ -283,7 +287,7 @@ void construct_with_limits(Game &game, u32 self) {
 // themselves, -1 sentinels), fills the block (0x08AD8C18) and sets the ready word. Returns 1 on success, 0 otherwise.
 u32 init_pool_record(Game &game, u32 a0) {
     constexpr u32 kRecord = 0x08D405FCu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 offset = 0u; offset <= 0x28u; offset += 4u) put(game, kRecord + offset, 0u);
     func_08AD8960(game, a0, 0x08C90B90u, kRecord + 0x28u, 0x20u);
     const u32 count = word(game, kRecord + 0x28u);
@@ -313,7 +317,7 @@ u32 init_pool_record(Game &game, u32 a0) {
 // then up to six units per round: min(count, 6) with the remainder 3 or count - 3 passed on), then flushes with the halfword at +0x3C and
 // clears the count. A count of 0 stops without the flush; counts 1 and 2 go straight to the flush.
 void drain_bit_count(Game &game, u32 self) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 count = u16_at(game, self + 0x3Eu);
     for (;;) {
         const u32 current = count & 0xFFFFu;
@@ -388,7 +392,7 @@ void compose_angles_b(Game &game, u32 out, float f0_given, float f1_given, float
 // re-inserted (0x08B54940). Returns the block record or 0.
 u32 pool_allocate_block(Game &game, u32 pool, u32 tag, u32 a2) {
     const u32 wanted = (a2 + 0x3FFu) & ~0x3FFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 block = func_08B54884(game, pool, wanted);
     if (block != 0u) {
         const u32 size = word(game, block + 8u);

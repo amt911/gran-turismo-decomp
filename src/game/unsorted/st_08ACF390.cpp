@@ -24,7 +24,7 @@ GT_FUNCTION(0x08ACF390u, func_08ACF390, Word, (Game &game, Ptr<Object_08ACEFD4> 
     const Ptr<Object_08ACF390_slot> slot = 0x08D00414u;
     u32 token;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Saved callers(game.rt, game.ctx, frame, {{31u, 0x14u}});
         func_08AF4F24(game, tracker, object->fB8.f28.f18);
         token = call_address(game, 0x08C7AA88u, {}).v0;

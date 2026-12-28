@@ -45,7 +45,7 @@ void release_global(Game &game, u32 slot, u32 field, u32 size) {
 // Releases the record mapped at `index` (16-bit table at self+0x10, -1 = none); if the byte self+0x18 is set, goes on to
 // 0x088A2364(self[0x3C], index).
 GT_FUNCTION(0x088A23ECu, func_088A23EC, Void, (Game &game, Ptr<Object_08891080_2> self, u32 index)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 slot = self->f10[index];
     if (slot < 0) return;
     func_088A3978(game, self->f8 + static_cast<u32>(slot) * 0x430u);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x088A23ECu, func_088A23EC, Void, (Game &game, Ptr<Object_08891080_2
 
 // Constructor of the object with vtable 0x08CD0A28 (same code as 0x08A1EA50).
 GT_FUNCTION(0x08A1E99Cu, func_08A1E99C, Word, (Game &game, Ptr<Object_08A1D658> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = 0x08CD0A28u;
     const Ptr<Object_08ACB6A0> member = static_cast<u32>(func_08B62344(game, 0x60Cu));
@@ -86,19 +86,19 @@ GT_FUNCTION(0x08A1E99Cu, func_08A1E99C, Word, (Game &game, Ptr<Object_08A1D658> 
 
 // Releases the object held in the global 0x08D40628 when it is set.
 GT_FUNCTION(0x08ADB4BCu, func_08ADB4BC, Void, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     release_global(game, 0x08D40628u, 4u, 0x4Cu);
 }
 
 // Releases the object held in the global 0x08D40674 when it is set.
 GT_FUNCTION(0x08ADDF3Cu, func_08ADDF3C, Void, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     release_global(game, 0x08D40674u, 0x24u, 0x2BCu);
 }
 
 // Releases the object held in the global 0x08D40A38 when it is set.
 GT_FUNCTION(0x08AE94DCu, func_08AE94DC, Void, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     release_global(game, 0x08D40A38u, 4u, 0x108Cu);
 }
 
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08B55218u, func_08B55218, Void, (Game &game, float left, float top
     u32 first_texture;
     u32 second_texture;
     {
-        Frame frame(game, 0x50u);
+        GT_FRAME(0x50u);
         vfpu::move_to(game.ctx, bits_of(left), c010);
         vfpu::move_to(game.ctx, bits_of(top), c010 + 0x20u);
         vfpu::move_to(game.ctx, bits_of(right), c010 + 0x40u);

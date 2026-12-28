@@ -17,7 +17,7 @@ using namespace structured;
 // (self, message): looks up the node for message[0] through 0x08AE655C and calls the handler table entry D_08CDFDBC + kind*4 for the
 // kind message[0] when kind < 0x16; v1 = (kind < 0x16), v0 = 0 without a node, the entry address for a kind >= 0x16, else the call's.
 GT_FUNCTION(0x08AE85E8u, func_08AE85E8, Word, (Game &game, u32 self, Ptr<Object_08AE4568_1> message)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 kind = message->f0;
     const u32 node = func_08AE655C(game, self, 0x08C91A1Cu);
     const Ptr<u32> entry = 0x08CDFDBCu + kind * 4u;
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08AE85E8u, func_08AE85E8, Word, (Game &game, u32 self, Ptr<Object_
 // (self, amount): walks the parent chain from self+4's node, adds amount to each node's float +0x1C and calls 0x08AE6DCC on it when
 // the new sum exceeds its float +0x20, else 0x08AE6920 with the interpolated point. Answers 1 without a chain.
 GT_FUNCTION(0x08AE86F8u, func_08AE86F8, Void, (Game &game, Ptr<Object_08AE86F8> self, float amount)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AE6DCC> first = self->f4;
     Ptr<Object_08AE6DCC> node = signed_of(first->f8) < 0 ? nullptr : first;
     if (node == 0u) {
@@ -64,9 +64,9 @@ GT_FUNCTION(0x08AE86F8u, func_08AE86F8, Void, (Game &game, Ptr<Object_08AE86F8> 
 // word, adds 0x40 to it when bit 1 is set, and with a non-negative first entry and +0x28 set runs 0x08AE9EFC and 0x08AE1D6C to
 // update +0x3C. Answers the frame word.
 GT_FUNCTION(0x08AE8EACu, func_08AE8EAC, Word, (Game &game, Ptr<Object_08AE8EAC> object)) {
-    Frame frame(game, 0x20u);
-    const u32 flags_at = frame.at(0u);
-    put(game, flags_at, 0u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, flags_at, 0u);
+    flags_at = 0u;
     u32 count = 0u;
     if (static_cast<s32>(object->f36) > 0) {
         Ptr<s16> entry = address_of(object->f38);
@@ -76,14 +76,14 @@ GT_FUNCTION(0x08AE8EACu, func_08AE8EAC, Word, (Game &game, Ptr<Object_08AE8EAC> 
             ++entry;
             if (value >= 0) {
                 const u32 answer = func_08AE9EB8(game, static_cast<u32>(value));
-                put(game, flags_at, word(game, flags_at) | answer);
+                flags_at = flags_at | answer;
             }
             if (static_cast<s32>(count) >= static_cast<s32>(object->f36)) break;
             value = *entry;
         }
     }
-    const u32 flags = word(game, flags_at);
-    if ((flags & 2u) != 0u) put(game, flags_at, flags | 0x40u);
+    const u32 flags = flags_at;
+    if ((flags & 2u) != 0u) flags_at = flags | 0x40u;
     if (static_cast<s32>(object->f36) > 0) {
         const s32 first = object->f38;
         if (first >= 0 && object->f28 != 0u) {
@@ -97,17 +97,17 @@ GT_FUNCTION(0x08AE8EACu, func_08AE8EAC, Word, (Game &game, Ptr<Object_08AE8EAC> 
             const u32 value30 = object->f30;
             const u32 value3c = object->f3C;
             const u32 extra = answer_2;
-            const u32 answer_3 = func_08AE1D6C(game, context, value54, value58, value2c, value30, value3c, extra, flags_at);
+            const u32 answer_3 = func_08AE1D6C(game, context, value54, value58, value2c, value30, value3c, extra, &flags_at);
             object->f3C = answer_3;
         }
     }
-    return word(game, flags_at);
+    return flags_at;
 }
 
 // (array, text, fallback): index of the first null-terminated pointer array element whose guest::strcmp(element, text) is 0,
 // or fallback when none matches or the array is empty.
 GT_FUNCTION(0x08AEA0F0u, func_08AEA0F0, Word, (Game &game, Ptr<u32> array, Ptr<u8> text, u32 fallback)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 index = 0u;
     if (*array != 0u) {
         for (;;) {
@@ -127,11 +127,12 @@ GT_FUNCTION(0x08AEA0F0u, func_08AEA0F0, Word, (Game &game, Ptr<u32> array, Ptr<u
 // (a0, target, value): runs 0x08AEA178(a0, frame[0x20], 0x20, 0x08C91D1C) and, when target is not null, stores value there, or the
 // result of 0x08B77BFC(frame[0x20]) when the frame byte is set. Answers the result of 0x08AEA178.
 GT_FUNCTION(0x08AEA204u, func_08AEA204, Word, (Game &game, Ptr<s8> arg, Ptr<Object_08AEA204_1> target, u32 value)) {
-    Frame frame(game, 0x30u);
-    const u32 result = func_08AEA178(game, arg, frame.at(0u), 0x20u, 0x08C91D1Cu);
+    GT_FRAME(0x30u);
+    GT_LOCAL(s8, local_0, 0u);
+    const u32 result = func_08AEA178(game, arg, &local_0, 0x20u, 0x08C91D1Cu);
     if (target != 0u) {
         u32 stored = value;
-        if (s8_at(game, frame.at(0u)) != 0) stored = func_08B77BFC(game, frame.at(0u));
+        if (local_0 != 0) stored = func_08B77BFC(game, &local_0);
         target->f0 = stored;
     }
     return result;
@@ -142,7 +143,7 @@ GT_FUNCTION(0x08AEA204u, func_08AEA204, Word, (Game &game, Ptr<s8> arg, Ptr<Obje
 // handle, and zeroes the 0x568 bytes with guest::memset.
 GT_FUNCTION(0x08AEB3BCu, func_08AEB3BC, Void, (Game &game)) {
     constexpr u32 kBase = 0x08D41AD0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (word(game, kBase) == 0u) {
         return;
     }
@@ -173,7 +174,7 @@ GT_FUNCTION(0x08AEB3BCu, func_08AEB3BC, Void, (Game &game)) {
 
 // Calls 0x08C7A8B0(0x08D41AE0, 1, 0).
 GT_FUNCTION(0x08AEB7BCu, func_08AEB7BC, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return call_address(game, 0x08C7A8B0u, {0x08D41AE0u, 1u, 0u}).v0;
 }
 
@@ -181,7 +182,7 @@ GT_FUNCTION(0x08AEB7BCu, func_08AEB7BC, Word, (Game &game)) {
 // the thread 0x08C7AA18 and starts it with 0x08C7A9D0(thread, 0x28, record); answers 1 when started, else reports and cleans up.
 GT_FUNCTION(0x08AEBB0Cu, func_08AEBB0C, Word,
             (Game &game, Ptr<Object_08AEBB0C> record, u32 handle_in, u32 name, u32 value_a3, u32 count, u32 value_t1, u32 value_t2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     record->f4 = handle_in;
     record->fC = 0xFFFFFFFFu;
     record->f14 = value_a3;

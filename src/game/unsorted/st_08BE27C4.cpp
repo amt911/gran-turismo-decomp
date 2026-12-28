@@ -22,43 +22,50 @@ using namespace st_08BE27C4;
 
 // Calls 0x0896A9C4 on a0 with a pointer to a stack copy of the float f12 in a2; the other arguments up to t0 are 0.
 GT_FUNCTION(0x08BE94E4u, func_08BE94E4, Void, (Game &game, u32 self, float f0)) {
-    Frame frame(game, 0x20u);
-    put_float(game, frame.at(0u), f0);
-    func_0896A9C4(game, self, 0u, frame.at(0u), 0u, 0u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    local_0 = f0;
+    func_0896A9C4(game, self, 0u, &local_0, 0u, 0u);
 }
 
 // Calls 0x0896A9C4 on a0 with a pointer to a stack copy of the float f12 in a1; the other arguments up to t0 are 0.
 GT_FUNCTION(0x08BE9510u, func_08BE9510, Void, (Game &game, u32 self, float f0)) {
-    Frame frame(game, 0x20u);
-    put_float(game, frame.at(0u), f0);
-    func_0896A9C4(game, self, frame.at(0u), 0u, 0u, 0u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    local_0 = f0;
+    func_0896A9C4(game, self, &local_0, 0u, 0u, 0u);
 }
 
 // Copies the float pair at a1 to the stack and calls 0x0896A9C4(a0, 0, 0, &first, &second).
 GT_FUNCTION(0x08BE953Cu, func_08BE953C, Void, (Game &game, u32 self, Ptr<Object_08BE953C_1> pair)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
     const float first = pair->f0;
     const float second = pair->f4;
-    put_float(game, frame.at(4u), first);
-    put_float(game, frame.at(0u), second);
-    func_0896A9C4(game, self, 0u, 0u, frame.at(4u), frame.at(0u));
+    local_4 = first;
+    local_0 = second;
+    func_0896A9C4(game, self, 0u, 0u, &local_4, &local_0);
 }
 
 // Copies the float pair at a1 to the stack and calls 0x0896A9C4(a0, &first, &second, 0, 0).
 GT_FUNCTION(0x08BE9574u, func_08BE9574, Void, (Game &game, u32 self, Ptr<Object_08BE9574_1> pair)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
     const float first = pair->f0;
     const float second = pair->f4;
-    put_float(game, frame.at(4u), first);
-    put_float(game, frame.at(0u), second);
-    func_0896A9C4(game, self, frame.at(4u), frame.at(0u), 0u, 0u);
+    local_4 = first;
+    local_0 = second;
+    func_0896A9C4(game, self, &local_4, &local_0, 0u, 0u);
 }
 
 // Calls 0x0896A9C4 on a0 with a pointer to a stack copy of the float f12 in t0; the other arguments up to t0 are 0.
 GT_FUNCTION(0x08BE9684u, func_08BE9684, Void, (Game &game, u32 self, float f0)) {
-    Frame frame(game, 0x20u);
-    put_float(game, frame.at(0u), f0);
-    func_0896A9C4(game, self, 0u, 0u, 0u, frame.at(0u));
+    GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    local_0 = f0;
+    func_0896A9C4(game, self, 0u, 0u, 0u, &local_0);
 }
 
 } // namespace gt::game

@@ -86,7 +86,7 @@ GT_FUNCTION(0x08ABFA3Cu, func_08ABFA3C, Word, (Game &game, Ptr<Object_08ABFA3C> 
 GT_FUNCTION(0x08ABFA60u, func_08ABFA60, Void, (Game &game, Ptr<Object_08ABFA60> object, float value)) {
     u32 method = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         call_virtual(game, object, 0x48u, {object});
         call_virtual(game, object, 0x44u, {object});
         method = object->f0->f28;

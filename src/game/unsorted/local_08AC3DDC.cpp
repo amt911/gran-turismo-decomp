@@ -27,7 +27,7 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 bytes) {
 // word is zero and its second is 3, else 0. The byte at +0x2B5 is cleared and v0 = self[0x1B4] after the lock's
 // release (0x08B3457C).
 GT_FUNCTION(0x08AC3DDCu, func_08AC3DDC, Word, (Game &game, Ptr<Object_08AC3DDC> self, Ptr<u8> name)) {
-    Frame frame(game, 0x120u);
+    GT_FRAME(0x120u);
     const Ptr<u8> string = address_of(self->f1B6);
     gt_libc_page_heap_heap_lock(game, self + 0x18Cu);
     func_08B7C830(game, string, name, 0x80u);

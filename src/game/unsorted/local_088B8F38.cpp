@@ -155,7 +155,13 @@ void release_record(Game &game, u32 record, u32 size_slot) {
 
 // Updates the trail of `object` from the matrix applied to the points of `other`.
 GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> object, Ptr<Object_088B8F38_1> other)) {
-    Frame frame(game, 0x260u);
+    GT_FRAME(0x260u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(Object_08BB1FF0, local_8, 8u);
+    GT_LOCAL(Object_08BB1FF0, local_C, 0xCu);
+    GT_LOCAL(Object_088B6A3C, local_20, 0x20u);
+    GT_LOCAL(Object_088B6A3C, local_28, 0x28u);
+    GT_LOCAL(u32[8], local_40, 0x40u);
 
     // Reset the trail state; the count at +0x188 and the low flag of `other` gate the body.
     object->f18C = 0u;
@@ -186,25 +192,25 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
     const float head_y = psp_add(origin_y, psp_add(psp_add(psp_times(end_x, right_y), psp_times(up_y, end_y)), psp_times(end_z, back_y)));
     const float tail_x = psp_add(psp_add(psp_add(psp_times(start_x, right_x), psp_times(start_y, up_x)), psp_times(back_x, start_z)), origin_x);
     const float tail_y = psp_add(psp_add(psp_add(psp_times(start_x, right_y), psp_times(start_y, up_y)), psp_times(back_y, start_z)), origin_y);
-    put_float(game, frame.at(0x20u), head_x);
-    put_float(game, frame.at(0x24u), head_y);
+    local_20.f0 = head_x;
+    local_20.f4 = head_y;
     put(game, frame.at(0x200u), object + 0x88u);
     // The segment the point falls in, then the snap onto it; object +0x88 / +0x8C.
-    const u32 segment = func_088B6AC8(game, object, frame.at(0x20u));
-    func_088B6F80(game, object, static_cast<s32>(segment), frame.at(0x20u));
-    object->f88.f0 = float_at(game, frame.at(0x20u));
-    put_float(game, word(game, frame.at(0x200u)) + 4u, float_at(game, frame.at(0x24u)));
-    put_float(game, frame.at(0x28u), tail_x);
-    put_float(game, frame.at(0x2Cu), tail_y);
+    const u32 segment = func_088B6AC8(game, object, &local_20);
+    func_088B6F80(game, object, static_cast<s32>(segment), pointer_cast<Object_088B6F80_2>(&local_20));
+    object->f88.f0 = local_20.f0;
+    put_float(game, word(game, frame.at(0x200u)) + 4u, local_20.f4);
+    local_28.f0 = tail_x;
+    local_28.f4 = tail_y;
     // The same for the second point, with the direction of object +0x80 / +0x84.
-    const u32 tail_segment = func_088B6AC8(game, object, frame.at(0x28u));
+    const u32 tail_segment = func_088B6AC8(game, object, &local_28);
     const float low = object->f80;
     const float high = object->f84;
     const s32 direction = (low < high) ? -1 : 1;
-    func_088B70DC(game, object, static_cast<s32>(tail_segment), direction, frame.at(0x28u));
+    func_088B70DC(game, object, static_cast<s32>(tail_segment), direction, pointer_cast<Object_088B6F80_2>(&local_28));
     put(game, frame.at(0x204u), object + 0x90u);
-    object->f90.f0 = float_at(game, frame.at(0x28u));
-    put_float(game, word(game, frame.at(0x204u)) + 4u, float_at(game, frame.at(0x2Cu)));
+    object->f90.f0 = local_28.f0;
+    put_float(game, word(game, frame.at(0x204u)) + 4u, local_28.f4);
 
     // The vector of `other` at +0x40 through the same matrix (read again after the calls), at frame 0x30.
     const float dir_x = other->f40;
@@ -217,17 +223,17 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
     const float turned_z = psp_add(psp_add(psp_times(dir_x, object->f48), psp_times(dir_y, object->f58)),
                                    psp_times(dir_z, object->f68));
     // The 0x2C-byte container at frame 0x40: +8 / +0xC point at the block itself, the rest starts at 0.
-    put(game, frame.at(0x4Cu), frame.at(0x40u));
-    put(game, frame.at(0x50u), 0u);
+    local_40[3] = address_of(local_40[0]);
+    local_40[4] = 0u;
     put_float(game, frame.at(0x30u), turned_x);
     put_float(game, frame.at(0x34u), turned_y);
     put_float(game, frame.at(0x38u), turned_z);
-    put(game, frame.at(0x40u), 0u);
-    put(game, frame.at(0x44u), 0u);
-    put(game, frame.at(0x48u), frame.at(0x40u));
-    put(game, frame.at(0x54u), 0u);
-    put(game, frame.at(0x58u), 0u);
-    put(game, frame.at(0x5Cu), 0u);
+    local_40[0] = 0u;
+    local_40[1] = 0u;
+    local_40[2] = address_of(local_40[0]);
+    local_40[5] = 0u;
+    local_40[6] = 0u;
+    local_40[7] = 0u;
     put(game, frame.at(0x60u), 0u);
     put(game, frame.at(0x64u), 0u);
     put(game, frame.at(0x68u), 0u);
@@ -245,17 +251,17 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
     first->f2 = angle;
     first->f0 = 0xFFFFFFFFu;
     first->f1 = 0u;
-    func_08BB515C(game, frame.at(0xCu), first);
-    func_08BB2660(game, frame.at(0x60u), frame.at(0xCu));
-    func_08BB1FF0(game, frame.at(0xCu));
+    func_08BB515C(game, pointer_cast<Object_08BB515C>(&local_C), first);
+    func_08BB2660(game, frame.at(0x60u), pointer_cast<Object_08BB2660_1>(&local_C));
+    func_08BB1FF0(game, &local_C);
     // The second one (payload [-1, 1, 0]).
     const Ptr<Object_088B8F38_second> second = alloc_4(game, frame.at(0x14u), frame.at(0x18u), frame.at(0x18u), frame.at(0x1Cu));
     second->f0 = 0xFFFFFFFFu;
     second->f1 = 1u;
     second->f2 = 0u;
-    func_08BB515C(game, frame.at(8u), second);
-    func_08BB2660(game, frame.at(0x64u), frame.at(8u));
-    func_08BB1FF0(game, frame.at(8u));
+    func_08BB515C(game, pointer_cast<Object_08BB515C>(&local_8), second);
+    func_08BB2660(game, frame.at(0x64u), pointer_cast<Object_08BB2660_1>(&local_8));
+    func_08BB1FF0(game, &local_8);
 
     // Copy the two 0x40-byte halves of the object and its positions into the frame; the state machine starts at 1.
     put(game, frame.at(0x6Cu), 1u);
@@ -290,19 +296,19 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
     for (;;) {
         u32 state = word(game, frame.at(0x6Cu));
         if (state == 1u) {
-            if (word(game, frame.at(0x50u)) == 0u) {
+            if (local_40[4] == 0u) {
                 put(game, frame.at(0x6Cu), 3u);
                 state = 3u;
             } else {
-                const Ptr<Object_088B8F38_tail> tail = word(game, word(game, frame.at(0x48u)) + 0x10u);
+                const Ptr<Object_088B8F38_tail> tail = word(game, local_40[2] + 0x10u);
                 tail->f10 += 1u;
                 const Ptr<Object_08BB2660> latest = word(game, frame.at(0x64u));
                 // The two payload halves decide between appending and replacing.
                 if (func_088B5D80(game, tail->fC, latest->fC) != 0u) {
-                    put(game, frame.at(4u), tail);
+                    local_4 = tail;
                     tail->f10 += 1u;
-                    func_08BB6D50(game, frame.at(0x3Cu), frame.at(4u));
-                    release_record(game, word(game, frame.at(4u)), frame.at(0x1Cu));
+                    func_08BB6D50(game, frame.at(0x3Cu), address_of(local_4));
+                    release_record(game, local_4, frame.at(0x1Cu));
                 } else {
                     func_08BB2660(game, latest, pointer_cast<Object_08BB2660_1>(tail));
                     func_08BB2660(game, frame.at(0x68u), frame.at(0x64u));
@@ -318,12 +324,12 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
         // Walk the record chain from frame 0x64, moving the last point of the object to the newest one
         // and pulling it 0.4 back when the trail turned the wrong way.
         const Ptr<Object_088B8F38_head> head = word(game, frame.at(0x64u));
-        put(game, frame.at(0x28u), head);  // stored even when 0
+        bits(local_28.f0) = head;  // stored even when 0
         if (head != 0u) head->f10 += 1u;
         float previous_x = 0.0f;
         float previous_y = 0.0f;
         object->f198 = 0u;
-        Ptr<Object_088B8F38_node> node = word(game, frame.at(0x28u));
+        Ptr<Object_088B8F38_node> node = bits(local_28.f0);
         while (node != 0u) {
             const Ptr<Object_088B8F38_payload> payload = node->fC;
             put8(game, frame.at(0x10u), payload->f0);
@@ -332,8 +338,8 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
             const Ptr<Object_088B8F38_point> point = func_088B6698(game, object, frame.at(0x10u));
             const float x = point->f0;
             const float y = point->f4;
-            func_08BB2660(game, frame.at(0x28u), pointer_cast<Object_08BB2660_1>(node));
-            node = word(game, frame.at(0x28u));
+            func_08BB2660(game, pointer_cast<Object_08BB2660>(&local_28), pointer_cast<Object_08BB2660_1>(node));
+            node = bits(local_28.f0);
             if (node == 0u) break;
             previous_y = object->f194;
             previous_x = object->f190;
@@ -347,7 +353,7 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
             const float turn = psp_mul(last_y - previous_y, head_x - previous_x) - psp_mul(last_x - previous_x, head_y - previous_y);
             object->f190 = ((0.0f < turn) ? 0.4f : -0.4f) + last_x;
         }
-        func_08BB1FF0(game, frame.at(0x28u));
+        func_08BB1FF0(game, pointer_cast<Object_08BB1FF0>(&local_28));
         break;
     }
 
@@ -356,9 +362,9 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
     release_record(game, word(game, frame.at(0x68u)), frame.at(0x1Cu));
     release_record(game, word(game, frame.at(0x64u)), frame.at(0x1Cu));
     release_record(game, word(game, frame.at(0x60u)), frame.at(0x1Cu));
-    func_08BB2340(game, word(game, frame.at(0x54u)), word(game, frame.at(0x58u)));
-    if (word(game, frame.at(0x54u)) != 0u) func_08BB6BFC(game, word(game, frame.at(0x54u)));
-    func_08BB2CFC(game, frame.at(0x3Cu), word(game, frame.at(0x44u)));
+    func_08BB2340(game, local_40[5], local_40[6]);
+    if (local_40[5] != 0u) func_08BB6BFC(game, local_40[5]);
+    func_08BB2CFC(game, frame.at(0x3Cu), local_40[1]);
 }
 
 } // namespace gt::game

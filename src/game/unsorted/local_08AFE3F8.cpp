@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C4.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08C4.hpp"
@@ -27,7 +28,9 @@ float dot3(float a0, float b0, float a1, float b1, float a2, float b2) {
 // product (left columns 4 apart, right rows 0x10 apart) is built with the asm's three-term dot, then 0x08C467DC fills the
 // second operand at sp+0xC0 from word(word(sp+0x74)) and the product of that with the first one is written to a1.
 GT_FUNCTION(0x08AFE3F8u, func_08AFE3F8, Void, (Game &game, Ptr<Object_08AFD67C> object, u32 out, Ptr<Object_08AFD67C> a2)) {
-    Frame frame(game, 0x150u);
+    GT_FRAME(0x150u);
+    GT_LOCAL(u32[4], local_68, 0x68u);
+    GT_LOCAL(Object_08C460E4, local_78, 0x78u);
     const u32 product_target = frame.at(0x9Cu);
 
     const Ptr<Object_08AFD67C> source = func_08C45EC0(game, a2);
@@ -39,16 +42,16 @@ GT_FUNCTION(0x08AFE3F8u, func_08AFE3F8, Void, (Game &game, Ptr<Object_08AFD67C> 
     put(game, product_target + 4u, second);
     put(game, product_target + 8u, third);
     put(game, product_target + 0xCu, fourth);
-    func_08C460E4(game, frame.at(0x78u), product_target);
+    func_08C460E4(game, &local_78, product_target);
 
     const u32 scene = func_08C45D74(game, object->fD8 + 0x30u);
-    const u64 pair = func_08C45FA4(game, frame.at(0x78u), scene);
-    put(game, frame.at(0x68u), static_cast<u32>(pair));
-    put(game, frame.at(0x6Cu), static_cast<u32>(pair >> 32));
-    put(game, frame.at(0u), func_08C45F9C(game, frame.at(0x78u)));
-    const u64 operands = func_08C45DAC(game, frame.at(0x68u), frame.at(0u));
-    put(game, frame.at(0x70u), static_cast<u32>(operands));
-    put(game, frame.at(0x74u), static_cast<u32>(operands >> 32));
+    const u64 pair = func_08C45FA4(game, address_of(local_78), scene);
+    local_68[0] = static_cast<u32>(pair);
+    local_68[1] = static_cast<u32>(pair >> 32);
+    put(game, frame.at(0u), func_08C45F9C(game, address_of(local_78)));
+    const u64 operands = func_08C45DAC(game, address_of(local_68[0]), frame.at(0u));
+    local_68[2] = static_cast<u32>(operands);
+    local_68[3] = static_cast<u32>(operands >> 32);
     const Ptr<float> left = word(game, static_cast<u32>(operands));
     const u32 right = word(game, static_cast<u32>(operands) + 4u);
 
@@ -66,8 +69,8 @@ GT_FUNCTION(0x08AFE3F8u, func_08AFE3F8, Void, (Game &game, Ptr<Object_08AFD67C> 
         for (u32 index = 0; index < 9u; ++index) put(game, product_target + index * 4u, product[index]);
     }
 
-    high_word_before(game, word(game, frame.at(0x74u)));
-    func_08C467DC(game, frame.at(0xC0u), word(game, word(game, frame.at(0x74u))));
+    high_word_before(game, local_68[3]);
+    func_08C467DC(game, frame.at(0xC0u), word(game, local_68[3]));
 
     // out = the first product times the matrix just built at sp+0xC0 (both packed: rows 0xC apart, columns 4).
     float result[9];

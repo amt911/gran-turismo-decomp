@@ -17,7 +17,7 @@ using namespace structured;
 
 // a0 = object. Calls 0x0894A520(object) and stores (f(+0x6DC) * f(+0x6F8) * 4.0) / f0 at +0x6C0 of word(object + 8).
 GT_FUNCTION(0x0894A5BCu, func_0894A5BC, Void, (Game &game, Ptr<Car> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<CarState> owner = self->state;
     const float divisor = func_0894A520(game, self);
     const float scale = owner->f6DC;
@@ -34,7 +34,7 @@ GT_FUNCTION(0x0894D114u, func_0894D114, Void, (Game &game, Ptr<World> a0, Ptr<Ob
     const Ptr<World> object = a0;
     const Ptr<Object_089426C4_5> second = a1;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (object != 0u) {
             const u32 value = func_0894D048(game, object);
             func_089466A0(game, second, value, 0x1u);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x0894D2E0u, func_0894D2E0, Void, (Game &game, Ptr<World> a0, u32 a1
     const Ptr<Object_088A6068_1> source = a4;
     const Ptr<u8> tint = a5;
     const Ptr<Object_0894D2E0_6> colour = a6;
-    Frame frame(game, 0x6D0u);
+    GT_FRAME(0x6D0u);
     if (!(signed_of(i) < signed_of(world->f8))) {
         return;
     }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x0894D2E0u, func_0894D2E0, Void, (Game &game, Ptr<World> a0, u32 a1
 // 0x0894F514, returns 0 when bit 2 of byte(record + 7) is clear or the signed byte +3 / byte +0xE is non-zero, else raises
 // the limit from a quadratic in the record fields. Returns word(object) in v0.
 GT_FUNCTION(0x0894FCA8u, func_0894FCA8, Void, (Game &game, Ptr<Car> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<World> base = object->world;
     const Ptr<CarState> record = object->state;
     const Ptr<Object_08898FF8> manager = base->f10;

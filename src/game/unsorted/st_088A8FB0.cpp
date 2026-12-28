@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088A8FB0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088F.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
@@ -46,7 +47,10 @@ GT_FUNCTION(0x088AB5D0u, func_088AB5D0, Void, (Game &game, Ptr<Object_088AB5D0> 
     const Ptr<Object_088AB5D0> self = a0;
     const u32 first = a1;
     const Ptr<Object_088AB42C> second = a2;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
+    GT_LOCAL(Object_088FACE8_1, local_0, 0u);
+    GT_LOCAL(Vector3, local_8, 8u);
+    GT_LOCAL(Object_088D2D10_1, local_14, 0x14u);
     u32 flags = self->f10;
     u32 count = self->f14;
     const Ptr<Object_08898918_1> object = self->f1C;
@@ -54,23 +58,23 @@ GT_FUNCTION(0x088AB5D0u, func_088AB5D0, Void, (Game &game, Ptr<Object_088AB5D0> 
         const float sum_x = self->f0 + self->f8;
         const float sum_y = self->f4 + self->fC;
         const float raised = self->f18 + 1.0f;
-        put(game, frame.at(0x48u), 0xFFFFFFFFu);
-        put_float(game, frame.at(8u), sum_x * 0.5f);
-        put_float(game, frame.at(0xCu), raised);
-        put_float(game, frame.at(0x10u), sum_y * 0.5f);
-        put(game, frame.at(0x44u), 0u);
-        const u32 found = func_088FAB84(game, object, frame.at(0x14u), frame.at(8u));
+        local_14.f34 = 0xFFFFFFFFu;
+        local_8.x = sum_x * 0.5f;
+        local_8.y = raised;
+        local_8.z = sum_y * 0.5f;
+        local_14.f30 = 0u;
+        const u32 found = func_088FAB84(game, object, &local_14, &local_8);
         if (found == 0u) return;
-        count = word(game, frame.at(0x48u));
-        flags = word(game, frame.at(0x44u));
+        count = local_14.f34;
+        flags = local_14.f30;
     }
     const float height = self->fC;
     const float x = self->f0;
     const float y = self->f4;
     const float width = self->f8;
-    put(game, frame.at(4u), count);
-    put(game, frame.at(0u), flags);
-    func_088FACE8(game, object, frame.at(0u), first, second, x, y, width, height);
+    local_0.f4 = count;
+    local_0.f0 = flags;
+    func_088FACE8(game, object, &local_0, first, second, x, y, width, height);
 }
 
 } // namespace gt::game

@@ -26,7 +26,7 @@ GT_FUNCTION(0x088B822Cu, func_088B822C, Word, (Game &game, Ptr<Object_088B723C> 
 // keys {group, index, angle}; map holds the node groups). A free `from` takes the extremes of every group within 0x71B of its
 // angle; otherwise the own group's neighbours and the extremes of the rest.
 GT_FUNCTION(0x088B859Cu, func_088B859C, Void, (Game &game, Ptr<Object_088B6C1C_2> from, u32 context, Ptr<Object_088B859C_2> to, Ptr<Object_088B5DA4> map, u32 out)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     // Writes a node key {group, index, angle} at frame offset `at`.
     const auto key = [&](u32 at, u32 group, u32 index, u32 angle) {
         put8(game, frame.at(at), group);
@@ -247,7 +247,7 @@ GT_FUNCTION(0x088BA424u, func_088BA424, Void, (Game &game, Ptr<Object_088BA424> 
         break;
     }
     default: {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         (void)gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(at), pointer_cast<u8>(source), size);
     }
     }
@@ -263,7 +263,7 @@ GT_FUNCTION(0x088BA61Cu, func_088BA61C, Word, (Game &)) {
 // 0x088BA628 (a0 = destination record, a1 = source record): clears 0x2BC bytes of the destination, copies the three
 // leading bytes, then scales the source's bytes into the destination's floats and runs the 0x08946734 vector builders.
 GT_FUNCTION(0x088BA628u, func_088BA628, Void, (Game &game, Ptr<Object_088BA628> dst, Ptr<u8> src)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const auto byte = [&](u32 offset) { return static_cast<float>(src[offset]); };
     constexpr float k100 = 100.0f;
     constexpr float kMinus100 = -100.0f;
@@ -392,7 +392,7 @@ GT_FUNCTION(0x088BA628u, func_088BA628, Void, (Game &game, Ptr<Object_088BA628> 
 // func_088BADB4(this, other, flag): func_088BA628(...), then with flag the bytes +0xE and +0xF = the byte +0x38 of other.
 GT_FUNCTION(0x088BADB4u, func_088BADB4, Void, (Game &game, Ptr<Object_088BA628> self, Ptr<Object_088BADB4_1> other, u32 a2)) {
     const u32 flag = a2 & 255u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     (void)func_088BA628(game, self, address_of(other->f0));
     if (flag == 0u) return;
     self->fE = other->f38;
@@ -467,7 +467,7 @@ GT_FUNCTION(0x088BB664u, func_088BB664, Float, (Game &game, Ptr<Object_088BB664>
     } else {
         factor = offset + 1.0f;
     }
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     float y = 0.0f;
     for (int step = 0; step < 3; ++step) {
         y = func_08B49D7C(game, hot::psp_mul(x, factor));
@@ -498,7 +498,7 @@ GT_FUNCTION(0x088BB704u, func_088BB704, Float, (Game &game, Ptr<Object_088BB664_
 GT_FUNCTION(0x088BB914u, func_088BB914, Float, (Game &game, float f0, float f1, float rate, float gain)) {
     float difference = f0 - f1;
     if (u8_at(game, 0x08CE3058u) == 0u) {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (static_cast<u32>(func_08B6441C(game, 0x08CE3058u)) != 0u) {
             put(game, 0x08CE30A4u, 0x4031C71Du);
             (void)func_08B64494(game, 0x08CE3058u);
@@ -552,7 +552,7 @@ GT_FUNCTION(0x088BBBACu, func_088BBBAC, Float, (Game &game, Ptr<u32>, Ptr<Object
 GT_FUNCTION(0x088BBC40u, func_088BBC40, Word, (Game &game, Ptr<Object_088BBC40> a0)) {
     const Ptr<Object_088BBC40_object> object = a0->f1C;
     const u32 value = a0->f24->f10;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return call_pointer(game, object->f0->f18, {object, value}).v0;
 }
 
@@ -561,31 +561,31 @@ GT_FUNCTION(0x088BBC40u, func_088BBC40, Word, (Game &game, Ptr<Object_088BBC40> 
 // loop and only finishes.
 GT_FUNCTION(0x088BBC70u, func_088BBC70, Word, (Game &game, Ptr<Object_088BBC40> a0, s32 count)) {
     const Ptr<Object_088BBC70_inner> inner = a0->f24;
-    Frame frame(game, 0x20u);
-    const u32 hash = frame.at(0u);
-    func_088C50B8(game, hash, a0->f1C, inner->f10);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_088C50B8, hash, 0u);
+    func_088C50B8(game, &hash, a0->f1C, inner->f10);
     u32 value = inner->f11 - 1u;
     if (count >= 0) {
-        const u32 last = word(game, hash);
+        const u32 last = hash.f0;
         u32 argument = value + 1u;
         u32 index = 0u;
         do {
             const u32 mixed = last ^ argument;
             ++index;
             if (mixed == 0u) argument = 0u;
-            const u32 answer = func_088C5324(game, hash, argument);
+            const u32 answer = func_088C5324(game, &hash.f0, argument);
             value = answer;
             argument = value + 1u;
         } while (static_cast<u32>(count) + 1u != index);
     }
-    return func_088C50C4(game, hash, value);
+    return func_088C50C4(game, pointer_cast<Object_088C50C4>(&hash), value);
 }
 
 // func_088BBED4(this, id, x, y, z) -> the id (of the three at 0x08C89DC4 this answers to, virtual +0x24)
 // whose point (the virtual +0x8 of the virtual +0x1C's object fills a query) lies nearest (y, z); 6 when
 // none does.
 GT_FUNCTION(0x088BBED4u, func_088BBED4, Word, (Game &game, Ptr<Object_088BBED4> self, u32 a1, float x, float y, float z)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const u32 query = frame.at(0u);
     put(game, query, 1u);
     put(game, query + 12u, a1);

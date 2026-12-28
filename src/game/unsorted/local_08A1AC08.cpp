@@ -55,7 +55,7 @@ void add_value(Game &game, u32 self, u32 temporary, Maker make) {
 // Registers the eight table words (table 0x08CF63E8, guard 0x08CF63E0) and eight value objects with the object held by self,
 // then runs five more steps on self.
 GT_FUNCTION(0x08A1AC08u, func_08A1AC08, Word, (Game &game, Ptr<Object_08858E20> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     static constexpr u32 (*builders[8])(Game &) = {func_08A2A110, func_08A2379C, func_08A21E28, func_08A214C8,
                                                    func_08A20814, func_08A1CAD0, func_08A1C0B0, func_08A1B2DC};
     add_table_words(game, self, 0x08CF63E0u, 0x08CF63E8u, builders);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A1AC08u, func_08A1AC08, Word, (Game &game, Ptr<Object_08858E20> 
 // The same shape with 19 table words (table 0x08CF65B8, guard 0x08CF65A0) and four value objects, followed by the update
 // functions on self.
 GT_FUNCTION(0x08A2C2B4u, func_08A2C2B4, Word, (Game &game, Ptr<Object_08858E20> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     static constexpr u32 (*builders[19])(Game &) = {func_08A443E0, func_08A43C90, func_08A40AD0, func_08A40ADC, func_08A3E9A4,
                                                     func_08A3D6CC, func_08A3A2CC, func_08A398B0, func_08A38A2C, func_08A37D0C,
                                                     func_08A34D34, func_08A3309C, func_08A32264, func_08A3CB38, func_08A34088,

@@ -49,7 +49,8 @@ GT_FUNCTION(0x0893C6A8u, func_0893C6A8, Float, (Game &game, Ptr<float> a0, Ptr<f
     const Ptr<float> source = a1;
     const Ptr<float> weight_b = a2;
     const Ptr<float> second = a3;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}, {52u, 0x20u}});
     float a = func_0893C54C(game, source);
     float b = func_0893C54C(game, second);
@@ -60,14 +61,14 @@ GT_FUNCTION(0x0893C6A8u, func_0893C6A8, Float, (Game &game, Ptr<float> a0, Ptr<f
         a = a + float_of(0x40C90FDBu);
     }
     const float sum = a * *weight_a + b * *weight_b;
-    put_float(game, frame.at(0u), sum);
-    return func_0893C54C(game, frame.at(0u));
+    local_0 = sum;
+    return func_0893C54C(game, &local_0);
 }
 
 // Resets the record at word(self + 8) + 0x778 when 0x0893ECA4(self) is non-zero, and when it still is and the class byte
 // [word(self + 0xC) + 0x282] is 3 fills the global tables once (n = min(halfword +0x170 + 1, 12) entries from +0x17C).
 GT_FUNCTION(0x0893EEC4u, func_0893EEC4, Void, (Game &game, Ptr<Car> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     if (func_0893ECA4(game, self) == 0u) return;
     const Ptr<Object_0893EEC4_record> record = self->state + 0x778u;
@@ -106,7 +107,7 @@ GT_FUNCTION(0x089405ACu, func_089405AC, Void, (Game &game, Ptr<Car> a0, Ptr<Obje
     const Ptr<Object_08940218_1> second = a1;
     const Ptr<Object_088A6068_1> third = a2;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_0894052C(game, self, second);
         func_08940328(game, self, second, third);
         func_08940290(game, self, second);
@@ -123,7 +124,7 @@ GT_FUNCTION(0x08941510u, func_08941510, Void,
     const Ptr<CarState> car = self->state;
     const Ptr<CarRecord> setup = self->record;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         car->fC = 0u;
         car->f578 = 0u;
         car->f69D = 0u;

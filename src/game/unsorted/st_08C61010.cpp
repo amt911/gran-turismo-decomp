@@ -45,7 +45,8 @@ using namespace st_08C61010;
 GT_FUNCTION(0x08C61010u, func_08C61010, DoubleWord,
             (Game &game, u32 self, Ptr<Object_08C61010_1> left_range, Ptr<Object_08C61010_2> right_range, Ptr<Object_08C5FBAC_3> locale, u32 flags, u32 extra_argument)) {
     constexpr u32 kEnd = 0xFFFFFFFFu;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
+    GT_LOCAL(Object_08C5FBAC_2, local_8, 8u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u}, {21u, 0x54u},
                                           {22u, 0x58u}, {23u, 0x5Cu}, {30u, 0x60u}, {31u, 0x64u}});
     put(game, frame.at(0x30u), flags);
@@ -77,9 +78,9 @@ GT_FUNCTION(0x08C61010u, func_08C61010, DoubleWord,
         const u32 method = facet->f10;
         put(game, frame.at(0x14u), left_cached);
         put(game, frame.at(0x10u), left_buffer);
-        put(game, frame.at(0xCu), right_cached);
-        put(game, frame.at(8u), right_buffer);
-        const u64 parsed = func_08C5FBAC(game, self, frame.at(0x10u), frame.at(8u), locale, word(game, frame.at(0x30u)), extra_argument, method);
+        local_8.f4 = right_cached;
+        local_8.f0 = right_buffer;
+        const u64 parsed = func_08C5FBAC(game, self, frame.at(0x10u), &local_8, locale, word(game, frame.at(0x30u)), extra_argument, method);
         buffer = static_cast<u32>(parsed);
         current = static_cast<u32>(parsed >> 32);
         put(game, frame.at(0x20u), static_cast<u32>(parsed));

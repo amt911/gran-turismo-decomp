@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A3.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/functions/0880.hpp"
@@ -16,35 +17,35 @@ using namespace structured;
 
 // Finishes a callback registration: fills two string holders from `pair`, binds when `count` >= 2, then destroys them.
 GT_FUNCTION(0x088098ACu, adhoc_init_005980_setFinishCallback, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_088098AC_3> pair)) {
-    Frame frame(game, 0x30u);
-    const u32 object_slot = frame.at(0u);
-    const u32 first_slot = frame.at(4u);
-    const u32 second_slot = frame.at(8u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, object_slot, 0u);
+    GT_LOCAL(Object_08A3B330_3, first_slot, 4u);
+    GT_LOCAL(Object_08A3B330_4, second_slot, 8u);
     if (static_cast<s32>(count) <= 0) return;
-    func_08A3A9D0(game, object_slot, source);
-    func_08A76ABC(game, first_slot, pointer_cast<Object_08808608>(pair));
-    func_08A76AA0(game, second_slot);
-    if (static_cast<s32>(count) >= 2 && second_slot != pair + 4u) {
-        gt_core_holder_reset(game, second_slot, pair->f4);
+    func_08A3A9D0(game, &object_slot, source);
+    func_08A76ABC(game, address_of(first_slot), pointer_cast<u32>(pair));
+    func_08A76AA0(game, address_of(second_slot));
+    if (static_cast<s32>(count) >= 2 && address_of(second_slot) != pair + 4u) {
+        gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(&second_slot), pair->f4);
     }
-    const Ptr<Object_08A3B330> object = word(game, object_slot);
+    const Ptr<Object_08A3B330> object = object_slot;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A3B330(game, object, 0x08809740u, word(game, object_slot), first_slot, second_slot);
-    gt_core_holder_destroy(game, second_slot);
-    gt_core_holder_destroy(game, first_slot);
-    gt_core_holder_destroy(game, object_slot);
+    func_08A3B330(game, object, 0x08809740u, object_slot, &first_slot, &second_slot);
+    gt_core_holder_destroy(game, &second_slot.f0);
+    gt_core_holder_destroy(game, &first_slot.f0);
+    gt_core_holder_destroy(game, &object_slot);
 }
 
 // Reads two members' account points through virtual slot +0x3C and passes them with field +0x14 to RaceOperator_set_account_point.
 GT_FUNCTION(0x08824924u, MRaceOperator_setAccountPoint, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_08824924_3> holder)) {
-    Frame frame(game, 0x30u);
-    const u32 slot = frame.at(0u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, slot, 0u);
     if (static_cast<s32>(count) < 2) return;
-    func_088248E4(game, slot, source);
-    const Ptr<Object_08824924_object> object = word(game, slot);
+    func_088248E4(game, &slot, source);
+    const Ptr<Object_08824924_object> object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885C0E8> field = object->f14;
-    gt_core_holder_destroy(game, slot);
+    gt_core_holder_destroy(game, &slot);
     const u32 first = holder->f0;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 first_value = call_virtual(game, first, 0x3Cu, {first}).v0;

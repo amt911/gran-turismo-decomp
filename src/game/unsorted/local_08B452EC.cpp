@@ -136,7 +136,7 @@ GT_FUNCTION(0x08B452ECu, func_08B452EC, Void, (Game &game, u32 sender, u32, u32,
 // Allocates `size` bytes through malloc, at least 1; while the allocation fails it calls the new-handler word at
 // 0x08D721B4 when set (otherwise returns 0) and retries.
 GT_FUNCTION(0x08B644BCu, func_08B644BC, Word, (Game &game, u32 size)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const u32 count = size != 0u ? size : 1u;
     u32 block = gt_libc_malloc(game, count);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08B644BCu, func_08B644BC, Word, (Game &game, u32 size)) {
 
 // Duplicates the string `text` in memory allocated from the reentrancy block. Returns the copy, or null when the allocation fails.
 GT_FUNCTION(0x08B7BBF4u, func_08B7BBF4, Word, (Game &game, Ptr<u8> text)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 reent = 0u;
     {
         const SavedAndReloaded saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});

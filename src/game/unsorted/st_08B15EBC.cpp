@@ -19,7 +19,7 @@ using namespace structured;
 // Allocates a 0x138-byte object (0x08B62344), builds it (0x08B15C84) and initialises it with self (0x08B0EA48); on success
 // its +0x30 is 0x08B15AC8, byte +0x68 is 1 and +0x34 is 0, otherwise the object is released through virtual +4. v0 = the object or 0.
 GT_FUNCTION(0x08B15EBCu, func_08B15EBC, Word, (Game &game, u32 self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B159BC> object = static_cast<u32>(func_08B62344(game, 0x138u));
     func_08B15C84(game, object);
     const u32 ok = func_08B0EA48(game, object, self);
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B15EBCu, func_08B15EBC, Word, (Game &game, u32 self)) {
 // Constructor of the 0xA8-byte object self: runs the base 0x08B11830 with the same arguments, then stores the vtable
 // 0x08CD90B8, a3 at +0x10 and a1 / a2 at +0xA0 / +0xA4. Returns the vtable address in v0.
 GT_FUNCTION(0x08B165ACu, func_08B165AC, Void, (Game &game, Ptr<Object_08B165AC> self, u32 first, u32 second, u32 third)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B11830(game, pointer_cast<Object_08B11830>(self));
     self->f10 = third;
     self->f0 = 0x08CD90B8u;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B165ACu, func_08B165AC, Void, (Game &game, Ptr<Object_08B165AC> 
 // Runs the base constructor 0x08B11830 on self, stores the vtable 0x08CD91C8 and tail-calls 0x08C4C82C on self+0xA0.
 GT_FUNCTION(0x08B17C44u, func_08B17C44, Void, (Game &game, Ptr<Object_08B179F0> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B11830(game, pointer_cast<Object_08B11830>(self));
         self->f0 = 0x08CD91C8u;
     }
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B17C44u, func_08B17C44, Void, (Game &game, Ptr<Object_08B179F0> 
 // source+0/+4 into +0x185C/+0x1860, clears the two 8-byte entries at +0x1864, sets byte +0x28, zeroes +0x1874, derives
 // +0x1868/+0x1870 (the word at +0x1860 halved) and +0x186C (the base plus the second entry's); v0 ends as that sum.
 GT_FUNCTION(0x08B17F30u, func_08B17F30, Word, (Game &game, Ptr<Object_08B17F30> self, Ptr<Object_08B17F30_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B26AD4(game, pointer_cast<Object_08B24DA4>(self));
     self->f0 = 0x08CD9270u;
     func_08B28D34(game, address_of(self->f182C));
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08B17F30u, func_08B17F30, Word, (Game &game, Ptr<Object_08B17F30> 
 // source+0/+4 into +0x185C/+0x1860, clears the two 8-byte entries at +0x1864, sets byte +0x28, zeroes +0x1874, derives
 // +0x1868/+0x1870 (the word at +0x1860 halved) and +0x186C (the base plus the second entry's); v0 ends as that sum.
 GT_FUNCTION(0x08B18264u, func_08B18264, Void, (Game &game, Ptr<Object_08B17F30> self, Ptr<Object_08B18264_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B26AD4(game, pointer_cast<Object_08B24DA4>(self));
     self->f0 = 0x08CD9270u;
     func_08B28D34(game, address_of(self->f182C));
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08B18264u, func_08B18264, Void, (Game &game, Ptr<Object_08B17F30> 
 // (0 on an error, 3 for a FIFO, 1 for a directory or a short file, 2 for a recognised header), flag at +8 (1 for a header),
 // value at +0x10 (negated second header word), 0 at +0x14, size at +0x18/+0x1C and 0 at +0. v0 = the record.
 GT_FUNCTION(0x08B1837Cu, func_08B1837C, Void, (Game &game, Ptr<Object_08B1837C> record, Ptr<u8> path)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     func_08B0CE58(game, pointer_cast<Object_08B0CE58>(record));
     const u32 status = call_address(game, 0x08C7A848u, {path, frame.at(0u)}).v0;
     u32 size_low = word(game, frame.at(8u));

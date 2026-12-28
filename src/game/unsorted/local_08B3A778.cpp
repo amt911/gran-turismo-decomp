@@ -154,7 +154,7 @@ void merge_node(Game &game, u32 dest_node, u32 source, u32 h8, u32 h18, u32 h20)
 // coalescing overlaps, accumulating the split parts in the scratch list at the frame's +8 and merging that into a0 at the
 // end.
 GT_FUNCTION(0x08B3A778u, func_08B3A778, Void, (Game &game, Ptr<Object_089613A8> destination, Ptr<Object_08B3A778_1> entry)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
 
     const u32 list_a = frame.at(0x00u);    // the accumulator: copies of the merged ranges (header is its own marker)
     const u32 result = frame.at(0x08u);    // the split parts of every destination node

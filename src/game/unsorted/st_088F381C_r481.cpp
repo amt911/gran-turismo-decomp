@@ -70,24 +70,24 @@ GT_FUNCTION(0x088F6C78u, func_088F6C78, Word,
 // Asks 0x08905594 which of two quad edges (from `second` / `third`) is hit and writes (distance along it, wrapped
 // position or -1) to `output`, or (0, -1) on a miss. a0 = output, a1 = object, a2 = input, a3 / t0 = point rows.
 GT_FUNCTION(0x08902C00u, func_08902C00, Void, (Game &game, Ptr<Object_08902C00> output, Ptr<Object_08900DE8> object, Ptr<Object_08902C00_2> first, Ptr<Object_08902C00_3> second, Ptr<Object_08902C00_3> third)) {
-    Frame frame(game, 0xB0u);
-    const u32 record = frame.at(0x48u);
+    GT_FRAME(0xB0u);
+    GT_LOCAL(Vector3, record, 0x48u);
 
-    const u32 first_hit = func_08905594(game, record, address_of(first->f0), address_of(second->f0), address_of(third->f0), second + 0xCu, third + 0xCu);
+    const u32 first_hit = func_08905594(game, &record, address_of(first->f0), address_of(second->f0), address_of(third->f0), second + 0xCu, third + 0xCu);
     if (first_hit == 0u) {
-        if (func_08905594(game, record, address_of(first->f0), address_of(second->fC), address_of(third->fC), address_of(second->f18), address_of(third->f18)) == 0u) {
+        if (func_08905594(game, &record, address_of(first->f0), address_of(second->fC), address_of(third->fC), address_of(second->f18), address_of(third->f18)) == 0u) {
             output->f0 = 0.0f;
             output->f4 = -1.0f;
             return;
         }
     }
     float wrapped = -1.0f;
-    if (std::fabs(float_at(game, record + 8u)) < float_of(0x7F7FFFFFu)) {
+    if (std::fabs(record.z) < float_of(0x7F7FFFFFu)) {
         const float limit = second->f24;
         float end = third->f24;
         const float span = object->f14;
         if (end < limit) end += span;
-        wrapped = limit + psp_mul(end - limit, float_at(game, record));
+        wrapped = limit + psp_mul(end - limit, record.x);
         if (span < wrapped) wrapped -= span;
     }
 
@@ -97,8 +97,8 @@ GT_FUNCTION(0x08902C00u, func_08902C00, Void, (Game &game, Ptr<Object_08902C00> 
     const u32 across = frame.at(work);
     const u32 mid = frame.at(work + 0xCu);
     const u32 reach = frame.at(work + 0x18u);
-    const u32 along = frame.at(0x54u);
-    const u32 measure = frame.at(0x60u);
+    GT_LOCAL(float[3], along, 0x54u);
+    GT_LOCAL(Vector3, measure, 0x60u);
     const Ptr<Object_08902C00_row_a> row_a = second + step;
     const Ptr<Object_08902C00_row_b> row_b = third + step;
     const float second_dx = row_a->fC - row_a->f0;
@@ -106,25 +106,25 @@ GT_FUNCTION(0x08902C00u, func_08902C00, Void, (Game &game, Ptr<Object_08902C00> 
     const float third_dx = row_b->fC - row_b->f0;
     const float third_dz = row_b->f14 - row_b->f8;
     put_float(game, across + 8u, third_dz);
-    put_float(game, along + 8u, second_dz);
-    put_float(game, along, second_dx);
+    along[2] = second_dz;
+    along[0] = second_dx;
     put_float(game, across, third_dx);
-    put(game, along + 4u, 0u);
+    bits(along[1]) = 0u;
     put(game, across + 4u, 0u);
-    func_08B4AA68(game, across, across, along);
+    func_08B4AA68(game, across, across, &along[0]);
     put_float(game, mid, float_at(game, across));
     put_float(game, mid + 4u, float_at(game, across + 4u));
     put_float(game, mid + 8u, float_at(game, across + 8u));
-    func_08B4A5E8(game, mid, float_at(game, record));
-    put_float(game, reach, float_at(game, along));
-    put_float(game, reach + 4u, float_at(game, along + 4u));
-    put_float(game, reach + 8u, float_at(game, along + 8u));
+    func_08B4A5E8(game, mid, record.x);
+    put_float(game, reach, along[0]);
+    put_float(game, reach + 4u, along[1]);
+    put_float(game, reach + 8u, along[2]);
     func_08B4AA34(game, reach, reach, mid);
-    put_float(game, measure, float_at(game, reach));
-    put_float(game, measure + 4u, float_at(game, reach + 4u));
-    put_float(game, measure + 8u, float_at(game, reach + 8u));
-    const float squared = func_08B4A720(game, measure);
-    float scale = float_at(game, record + 4u);
+    measure.x = float_at(game, reach);
+    measure.y = float_at(game, reach + 4u);
+    measure.z = float_at(game, reach + 8u);
+    const float squared = func_08B4A720(game, &measure);
+    float scale = record.y;
     if (first_hit != 0u) scale -= 1.0f;
     output->f0 = psp_mul(std::sqrt(squared), scale);
     output->f4 = wrapped;

@@ -46,7 +46,9 @@ static u32 assign_block_881(Game &game, u32 slot, u32 block, u32 value) {
 // +0x80 / +0x84 once the worker at +8 is idle, 0x107 hands that pair to the owner at +0x38. A scoped reference built
 // in the frame is released at the end.
 GT_FUNCTION(0x08BD4A8Cu, func_08BD4A8C, Word, (Game &game, Ptr<Object_08AC032C> object)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 reference = frame.at(8u);
     func_08BD3C3C(game, reference, object);
     call_virtual(game, object, 0xCu, {object, 0u});
@@ -73,7 +75,7 @@ GT_FUNCTION(0x08BD4A8Cu, func_08BD4A8C, Word, (Game &game, Ptr<Object_08AC032C> 
                 const Ptr<Object_088AFBA4_owner_v2> member = found->f4;
                 const Ptr<Object_08BBD3B4> source = found->f0;
                 retain_block(game, member);
-                put(game, frame.at(0u), data);
+                local_0 = data;
                 retain_block(game, member);
                 retain_block(game, member);
 
@@ -85,10 +87,10 @@ GT_FUNCTION(0x08BD4A8Cu, func_08BD4A8C, Word, (Game &game, Ptr<Object_08AC032C> 
                 created->f10 = source;
                 created->f14 = member;
                 retain_block(game, member);
-                put(game, frame.at(4u), created);
+                local_4 = created;
                 release_block(game, member);
 
-                const u32 allocated = word(game, frame.at(4u));
+                const u32 allocated = local_4;
                 if (allocated == 0u) {
                     const Ptr<Object_08ACD404_1> source_lock = address_of(source->f6C);
                     const Ptr<Object_08B2C2E0> queue = address_of(source->f8);
@@ -99,20 +101,20 @@ GT_FUNCTION(0x08BD4A8Cu, func_08BD4A8C, Word, (Game &game, Ptr<Object_08AC032C> 
                     func_08B34B24(game, source_lock);
                 }
                 release_block(game, member);
-                func_08B8E380(game, frame.at(4u), data, data);
+                func_08B8E380(game, address_of(local_4), data, data);
                 release_block(game, member);
             } else {
-                put(game, frame.at(0u), 0u);
-                put(game, frame.at(4u), 0u);
+                local_0 = 0u;
+                local_4 = 0u;
             }
 
-            const u32 holder = word(game, frame.at(4u));
-            const Ptr<Object_0890153C> value = word(game, frame.at(0u));
+            const u32 holder = local_4;
+            const Ptr<Object_0890153C> value = local_0;
             retain_block(game, holder);
             object->f80 = value;
             assign_block_881(game, object + 0x84u, holder, 0u);
             release_block(game, holder);
-            release_block(game, word(game, frame.at(4u)));
+            release_block(game, local_4);
             object->f4 = 0x107u;
             result = func_08AC0448(game, object, object->f80, word(game, object + 0x7Cu), reference);
         }

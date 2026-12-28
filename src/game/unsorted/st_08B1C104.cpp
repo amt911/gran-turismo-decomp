@@ -31,7 +31,7 @@ GT_FUNCTION(0x08B1C104u, func_08B1C104, Word, (Game &game, Ptr<Object_08B1BE30> 
 
 // Calls 0x08B1BE38 on a1, then 0x08B1C140(self, first_result); returns first_result when the second is nonzero, else -1.
 GT_FUNCTION(0x08B1C158u, func_08B1C158, Word, (Game &game, Ptr<u32> self, Ptr<Object_08B1BE38> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first_result = func_08B1BE38(game, a1);
     const u32 second = func_08B1C140(game, self, first_result);
     return second != 0u ? first_result : 0xFFFFFFFFu;
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08B1C158u, func_08B1C158, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 
 // When arg is nonzero, stores 0x08B1C1A4(self) at self+8 and 0x08B1C158(self, arg) at self+0xC.
 GT_FUNCTION(0x08B1C218u, func_08B1C218, Void, (Game &game, Ptr<Object_08B1BE30> self, Ptr<Object_08B1BE38> arg)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (arg != 0u) {
         self->f8 = func_08B1C1A4(game, address_of(self->f0), arg);
         self->fC = func_08B1C158(game, address_of(self->f0), arg);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B1C218u, func_08B1C218, Void, (Game &game, Ptr<Object_08B1BE30> 
 
 // Calls 0x08B1C2B4(self) and stores -1 at self+8 and self+4; returns -1.
 GT_FUNCTION(0x08B1C2BCu, func_08B1C2BC, Void, (Game &game, Ptr<Object_08B1C2BC> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B1C2B4(game, self);
     self->f8 = 0xFFFFFFFFu;
     self->f4 = 0xFFFFFFFFu;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B1C4A4u, func_08B1C4A4, Void, (Game &game, u32 phase, u32 priori
 // Calls 0x08B34D40(self+4); stores at self+0x10/0x14 a 64-bit amount (hi, lo): as it is when positive or hi==0&&lo!=0, else self-amount;
 // calls 0x08B34D80(self+4); tail-calls 0x08B1C68C(self, a1, lo, hi).
 GT_FUNCTION(0x08B1C820u, func_08B1C820, Void, (Game &game, Ptr<Object_08B1C500> self, u32 arg1, u32 lo, u32 hi)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B34D40(game, address_of(self->f4));
     bool subtract;
     if (signed_of(hi) > 0) subtract = false;
@@ -119,33 +119,37 @@ GT_FUNCTION(0x08B1C820u, func_08B1C820, Void, (Game &game, Ptr<Object_08B1C500> 
 // Variadic format wrapper: spills a2..t3 to a va_list at sp+0x28, calls 0x08B375C8(word(self), word(self+4), arg1, va_list),
 // then 0x08B1CB80(self).
 GT_FUNCTION(0x08B1CCC0u, func_08B1CCC0, Word, (Game &game, Ptr<Object_08B1262C> self, u32 arg1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    Frame frame(game, 0x40u);
-    put(game, frame.at(0x28u), a2);
-    put(game, frame.at(0x2Cu), a3);
-    put(game, frame.at(0x30u), a4);
-    put(game, frame.at(0x34u), a5);
-    put(game, frame.at(0x38u), a6);
-    put(game, frame.at(0x3Cu), a7);
-    put(game, frame.at(0u), frame.at(0x28u));
-    gt_libc_vsnprintf(game, self->f0, self->f4, arg1, frame.at(0x28u));
+    GT_SHARED_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32[6], local_28, 0x28u);
+    local_28[0] = a2;
+    local_28[1] = a3;
+    local_28[2] = a4;
+    local_28[3] = a5;
+    local_28[4] = a6;
+    local_28[5] = a7;
+    local_0 = address_of(local_28[0]);
+    gt_libc_vsnprintf(game, self->f0, self->f4, arg1, address_of(local_28[0]));
     return func_08B1CB80(game, self);
 }
 
 // Variadic format wrapper: spills a2..t3 to a va_list at sp+0x28, calls 0x08B375C8(word(self)+word(self+8), word(self+4)-word(self+8),
 // arg1, va_list), then 0x08B1CB80(self).
 GT_FUNCTION(0x08B1CD20u, func_08B1CD20, Word, (Game &game, Ptr<Object_08B1262C> self, u32 arg1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    Frame frame(game, 0x40u);
+    GT_SHARED_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32[6], local_28, 0x28u);
     const u32 third = self->f8;
     const u32 second = self->f4;
     const Ptr<u8> first = self->f0;
-    put(game, frame.at(0x28u), a2);
-    put(game, frame.at(0x2Cu), a3);
-    put(game, frame.at(0x30u), a4);
-    put(game, frame.at(0x34u), a5);
-    put(game, frame.at(0x38u), a6);
-    put(game, frame.at(0x3Cu), a7);
-    put(game, frame.at(0u), frame.at(0x28u));
-    gt_libc_vsnprintf(game, first + third, second - third, arg1, frame.at(0x28u));
+    local_28[0] = a2;
+    local_28[1] = a3;
+    local_28[2] = a4;
+    local_28[3] = a5;
+    local_28[4] = a6;
+    local_28[5] = a7;
+    local_0 = address_of(local_28[0]);
+    gt_libc_vsnprintf(game, first + third, second - third, arg1, address_of(local_28[0]));
     return func_08B1CB80(game, self);
 }
 

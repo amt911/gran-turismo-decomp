@@ -22,22 +22,23 @@ u32 shape_key(Runtime &rt, u32 at, KeyKind kind) {
 }
 
 u32 tree_insert(Game &game, u32 tree, u32 holder, u32 find, u32 insert, KeyKind kind) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_8, 8u);
     const u32 key_at = frame.at(0u);
-    const u32 temporary = frame.at(4u);
+    GT_LOCAL(u32, temporary, 4u);
     call_address(game, find, {tree, key_at});
     const u32 node = word(game, holder);
     u32 result;
     if (node == 0u) {
-        call_address(game, insert, {frame.at(8u), shape_key(game, key_at, kind)});
-        if (holder != frame.at(8u)) gt_core_holder_reset(game, holder, word(game, frame.at(8u)));
-        result = gt_core_holder_destroy(game, frame.at(8u));
+        call_address(game, insert, {address_of(local_8), shape_key(game, key_at, kind)});
+        if (holder != address_of(local_8)) gt_core_holder_reset(game, holder, local_8);
+        result = gt_core_holder_destroy(game, &local_8);
     } else {
         const u32 vtable = word(game, node);
         const u32 destructor = word(game, vtable + 0xF4u);
-        call_address(game, insert, {temporary, shape_key(game, key_at, kind)});
-        call_pointer(game, destructor, {node, temporary});
-        result = gt_core_holder_destroy(game, temporary);
+        call_address(game, insert, {address_of(temporary), shape_key(game, key_at, kind)});
+        call_pointer(game, destructor, {node, address_of(temporary)});
+        result = gt_core_holder_destroy(game, &temporary);
     }
     return result;
 }

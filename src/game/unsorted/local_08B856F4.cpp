@@ -13,7 +13,7 @@ using namespace structured;
 namespace {
 
 u32 copy_range(Game &game, u32 source, u32 last, u32 destination, u32 callee) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (source != last) {
         do {
             if (destination != 0u) (void)call_address(game, callee, {destination, source});
@@ -29,7 +29,7 @@ u32 walk_nodes_virtual(Game &game, u32 a0, u32 a1, u32 x, u32 offset) {
     u32 node = word(game, a0);
     const u32 end = word(game, a1);
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (node != end) {
             do {
                 const u32 object = word(game, node + 4u);
@@ -46,7 +46,7 @@ void walk_nodes_virtual_void(Game &game, u32 a0, u32 a1, u32 x, u32 offset) {
     u32 node = word(game, a0);
     const u32 end = word(game, a1);
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (node != end) {
             do {
                 const u32 object = word(game, node + 4u);

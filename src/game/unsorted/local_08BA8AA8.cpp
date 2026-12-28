@@ -28,8 +28,8 @@ u32 release(Runtime &rt, u32 address) {
 // halfword), the second call's object is the first call's answer, and the result goes through `finish` with the
 // stack temporary as its source, the object at a1 as its destination (unless they are the same).
 u32 member_call_pair(Game &game, u32 self, u32 out, u32 holder, u32 finish) {
-    Frame frame(game, 0x20u);
-    const u32 sp = frame.at(0u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, sp, 0u);
     const u32 object = word(game, holder);
     const u32 first = word(game, self + 0x14u);
     const u32 first_code = word(game, self + 0x18u);
@@ -43,9 +43,9 @@ u32 member_call_pair(Game &game, u32 self, u32 out, u32 holder, u32 finish) {
     u32 second_target = second;
     if ((second_code & 1u) != 0u) second_target = word(game, word(game, base) + second);
     const u32 picked = call_pointer(game, second_target, {base, answer, object, first_code}).v0;
-    call_address(game, finish, {sp, picked, object, first_code});
-    if (out != sp) gt_core_holder_reset(game, out, word(game, sp));
-    return gt_core_holder_destroy(game, sp);
+    call_address(game, finish, {address_of(sp), picked, object, first_code});
+    if (out != address_of(sp)) gt_core_holder_reset(game, out, sp);
+    return gt_core_holder_destroy(game, &sp);
 }
 
 } // namespace
@@ -54,7 +54,7 @@ u32 member_call_pair(Game &game, u32 self, u32 out, u32 holder, u32 finish) {
 // when the first drop emptied it), calling the control block's vtable +8 / +0xC on the last reference, passes
 // word(+0x8) / word(+0xC) / sp to 0x08B8E5D8, frees word(+0x8) through 0x08B35254 and leaves 0x08CBF518 at +0.
 GT_FUNCTION(0x08BA8AA8u, func_08BA8AA8, Word, (Game &game, Ptr<Object_088870B8> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088877DC_block> control = self->f1C.f0;
     self->f0 = 0x08CC18E0u;
     if (control != 0u) {

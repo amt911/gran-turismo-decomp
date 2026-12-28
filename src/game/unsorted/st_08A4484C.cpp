@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A4484C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
@@ -104,7 +105,7 @@ GT_FUNCTION(0x08A4484Cu, func_08A4484C, Word, (Game &game, Ptr<Object_08A44424> 
     u32 key = 0u;
     Ptr<u8> data = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         u32 owner = owner_slot->f0;
         if (owner == 0u) gt_core_null_object_check(game);
         key = call_virtual(game, owner, 0xD8u, {owner}).v0;
@@ -130,89 +131,89 @@ GT_FUNCTION(0x08A4484Cu, func_08A4484C, Word, (Game &game, Ptr<Object_08A44424> 
 // (output holder, argument count, arguments): parses the first argument's string into a 0x3C-byte record and stores a
 // table of six of its values (five from the record and a zero).
 GT_FUNCTION(0x08A4ABE4u, pdistd_GetFileStatus, Void, (Game &game, u32 output, s32 count, Ptr<Object_08A4ABE4_2> arguments)) {
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     if (count <= 0) return;
     const u32 source = arguments->f0;
     if (source == 0u) gt_core_null_object_check(game);
-    const u32 text = frame.at(0x20u);
+    GT_LOCAL(u32, text, 0x20u);
     const u32 parsed = frame.at(0x70u);
     const u32 record = frame.at(0x28u);
-    call_virtual(game, source, 0xCu, {text, source});
-    func_08B0EC60(game, parsed, word(game, text));
+    call_virtual(game, source, 0xCu, {address_of(text), source});
+    func_08B0EC60(game, parsed, text);
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, record + offset, word(game, parsed + offset));
-    const u32 table = frame.at(0x24u);
-    func_08A6BA44(game, table);
-    put_integer_091(game.rt, game.ctx, table, 0x08CAEFD8u, record, frame.at(0x1Cu));
-    put_integer_091(game.rt, game.ctx, table, 0x08CAEFE0u, record + 4u, frame.at(0x18u));
-    put_integer_091(game.rt, game.ctx, table, 0x08CAEFE8u, record + 8u, frame.at(0x14u));
-    put_integer_091(game.rt, game.ctx, table, 0x08CAEFF4u, record + 0x18u, frame.at(0x10u));
+    GT_LOCAL(u32, table, 0x24u);
+    func_08A6BA44(game, &table);
+    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFD8u, record, frame.at(0x1Cu));
+    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFE0u, record + 4u, frame.at(0x18u));
+    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFE8u, record + 8u, frame.at(0x14u));
+    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFF4u, record + 0x18u, frame.at(0x10u));
 
-    const u32 long_entry = func_08A6BBE8(game, table, 0x08CAF004u);
-    const u32 long_holder = frame.at(0xCu);
-    adhoc_new_long_object(game, long_holder, 0u, word(game, record + 0x10u), word(game, record + 0x14u));
-    move_into_entry_091(game.rt, game.ctx, long_entry, long_holder);
+    const u32 long_entry = func_08A6BBE8(game, &table, 0x08CAF004u);
+    GT_LOCAL(u32, long_holder, 0xCu);
+    adhoc_new_long_object(game, &long_holder, 0u, word(game, record + 0x10u), word(game, record + 0x14u));
+    move_into_entry_091(game.rt, game.ctx, long_entry, address_of(long_holder));
 
-    const u32 zero_entry = func_08A6BBE8(game, table, 0x08CAF00Cu);
+    const u32 zero_entry = func_08A6BBE8(game, &table, 0x08CAF00Cu);
     const u32 zero_holder = frame.at(8u);
     adhoc_new_integer_object(game, zero_holder, 0u);
     move_into_entry_091(game.rt, game.ctx, zero_entry, zero_holder);
 
-    const u32 holder = frame.at(4u);
-    func_08A76ABC(game, holder, table);
-    if (output != holder) gt_core_holder_reset(game, output, word(game, holder));
-    gt_core_holder_destroy(game, holder);
-    gt_core_holder_destroy(game, table);
-    const u32 data = word(game, text);
+    GT_LOCAL(u32, holder, 4u);
+    func_08A76ABC(game, address_of(holder), &table);
+    if (output != address_of(holder)) gt_core_holder_reset(game, output, holder);
+    gt_core_holder_destroy(game, &holder);
+    gt_core_holder_destroy(game, &table);
+    const u32 data = text;
     release_string_091(game.rt, game.ctx, data, frame.at(0u));
 }
 
 // (output holder, argument count, arguments): reads the descriptor of the path given by the first argument and stores a
 // table of its fields (four integers, a string and a zero).
 GT_FUNCTION(0x08A4AFB4u, pdistd_ReadFile, Void, (Game &game, u32 output, s32 count, Ptr<Object_08A4AFB4_2> arguments)) {
-    Frame frame(game, 0x110u);
+    GT_FRAME(0x110u);
     if (count <= 0) return;
     const u32 source = arguments->f0;
     if (source == 0u) gt_core_null_object_check(game);
-    const u32 path = frame.at(0x1Cu);
+    GT_LOCAL(u32, path, 0x1Cu);
     const u32 descriptor = frame.at(0x70u);
     const u32 copy = frame.at(0x30u);
     const u32 filled = frame.at(0xB0u);
-    call_virtual(game, source, 0xCu, {path, source});
-    const u32 characters = word(game, path);
+    call_virtual(game, source, 0xCu, {address_of(path), source});
+    const u32 characters = path;
     func_08B0CE58(game, descriptor);
     func_08B10204(game, filled, characters, 1u);
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, copy + offset, word(game, filled + offset));
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, descriptor + offset, word(game, copy + offset));
-    const u32 name = frame.at(0x20u);
-    func_08A76AAC(game, name, 0x08CF6ED8u);
+    GT_LOCAL(Object_08A5BAD8, name, 0x20u);
+    func_08A76AAC(game, address_of(name), 0x08CF6ED8u);
     if (word(game, descriptor) == 0u) {
-        const u32 temporary = frame.at(0x28u);
-        func_08A44D9C(game, temporary, word(game, descriptor + 0x20u), word(game, descriptor + 0x10u), 1u);
-        gt_core_holder_reset(game, name, word(game, temporary));
-        gt_core_holder_destroy(game, temporary);
+        GT_LOCAL(u32, temporary, 0x28u);
+        func_08A44D9C(game, &temporary, word(game, descriptor + 0x20u), word(game, descriptor + 0x10u), 1u);
+        gt_core_holder_reset(game, &name, temporary);
+        gt_core_holder_destroy(game, &temporary);
     }
-    const u32 table = frame.at(0x24u);
-    func_08A6BA44(game, table);
-    put_integer_091(game.rt, game.ctx, table, 0x08CAEFD8u, descriptor, frame.at(0x18u));
-    put_integer_091(game.rt, game.ctx, table, 0x08CAEFE0u, descriptor + 4u, frame.at(0x14u));
-    put_integer_091(game.rt, game.ctx, table, 0x08CAEFE8u, descriptor + 8u, frame.at(0x10u));
-    put_integer_091(game.rt, game.ctx, table, 0x08CAEFF4u, descriptor + 0x18u, frame.at(0xCu));
+    GT_LOCAL(u32, table, 0x24u);
+    func_08A6BA44(game, &table);
+    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFD8u, descriptor, frame.at(0x18u));
+    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFE0u, descriptor + 4u, frame.at(0x14u));
+    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFE8u, descriptor + 8u, frame.at(0x10u));
+    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFF4u, descriptor + 0x18u, frame.at(0xCu));
 
-    const u32 name_entry = func_08A6BBE8(game, table, 0x08CAF014u);
-    if (name_entry != name) gt_core_holder_reset(game, name_entry, word(game, name));
+    const u32 name_entry = func_08A6BBE8(game, &table, 0x08CAF014u);
+    if (name_entry != address_of(name)) gt_core_holder_reset(game, name_entry, name.f0);
 
-    const u32 zero_entry = func_08A6BBE8(game, table, 0x08CAF00Cu);
+    const u32 zero_entry = func_08A6BBE8(game, &table, 0x08CAF00Cu);
     const u32 zero_holder = frame.at(8u);
     adhoc_new_integer_object(game, zero_holder, 0u);
     move_into_entry_091(game.rt, game.ctx, zero_entry, zero_holder);
 
-    const u32 holder = frame.at(4u);
-    func_08A76ABC(game, holder, table);
-    if (output != holder) gt_core_holder_reset(game, output, word(game, holder));
-    gt_core_holder_destroy(game, holder);
-    gt_core_holder_destroy(game, table);
-    gt_core_holder_destroy(game, name);
-    const u32 data = word(game, path);
+    GT_LOCAL(u32, holder, 4u);
+    func_08A76ABC(game, address_of(holder), &table);
+    if (output != address_of(holder)) gt_core_holder_reset(game, output, holder);
+    gt_core_holder_destroy(game, &holder);
+    gt_core_holder_destroy(game, &table);
+    gt_core_holder_destroy(game, &name.f0);
+    const u32 data = path;
     release_string_091(game.rt, game.ctx, data, frame.at(0u));
 }
 

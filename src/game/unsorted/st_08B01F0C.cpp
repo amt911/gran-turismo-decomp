@@ -18,7 +18,7 @@ using namespace structured;
 // 0x08B09530(a1) and, if both answer the same, clears byte +0x28 and answers 1. Otherwise, byte +0x29 still set answers 0;
 // clear, it runs 0x08B09298(record, a1), sets +0x29, clears +0x28 and answers 1.
 GT_FUNCTION(0x08B09C78u, func_08B09C78, Word, (Game &game, Ptr<Object_08B09C78> self, u32 key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, 0x08D473C0u);
     const Ptr<Object_08B09C78_record> record = address_of(self->f0->fD4);
     if (record->f29 != 0u) {
@@ -44,7 +44,12 @@ GT_FUNCTION(0x08B09C78u, func_08B09C78, Word, (Game &game, Ptr<Object_08B09C78> 
 // Writes the save of self (a0): copies the file named at self+0xAC to storage in 0x20000-byte chunks, then the 0x40-byte
 // key block. The outcome is left at self+0x278; returns 1 when it is 0 after the key block, else 0.
 GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> self)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
     const u32 save = func_08B1D7F0(game, 0x08CB4BA0u, 0u);
     call_address(game, 0x08C7B218u, {save});
     const u32 busy = call_address(game, 0x08C7B210u, {save}).v0;
@@ -54,9 +59,9 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
     }
     u64 remaining = func_08B1212C(game, self);
     const u32 buffer = func_08B2B4D8(game, 0x40u, 0x20000u);
-    put(game, frame.at(0x10u), buffer);
+    local_10 = buffer;
     const u32 sector_bytes = func_08B3412C(game);
-    put(game, frame.at(0xCu), sector_bytes);
+    local_C = sector_bytes;
     const u32 file = func_08B33C0C(game, self + 0xACu, 0x4001u, 0u);
     if (signed_of(file) < 0) {
         put(game, self + 0x278u, 2u);
@@ -69,15 +74,15 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
             u64 done = 0u;
             for (;;) {
                 // The chunk size is kept in the frame, twice.
-                put(game, frame.at(4u), 0x20000u);
-                put(game, frame.at(0u), 0x20000u);
+                local_4 = 0x20000u;
+                local_0 = 0x20000u;
                 if (u8_at(game, self + 0x27Cu) != 0u) {
                     put(game, self + 0x278u, 1u);
                     call_address(game, 0x08C7B228u, {});
                     break;
                 }
                 const u32 current_bytes = func_08B3412C(game);
-                if (word(game, frame.at(0xCu)) != current_bytes) {
+                if (local_C != current_bytes) {
                     put(game, self + 0x278u, 2u);
                     call_address(game, 0x08C7B228u, {});
                     break;
@@ -85,26 +90,26 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
                 u64 chunk = 0x20000u;
                 if (remaining <= 0x20000u) {
                     chunk = remaining;
-                    put(game, frame.at(4u), static_cast<u32>(chunk));
-                    put(game, frame.at(0u), static_cast<u32>(chunk));
+                    local_4 = static_cast<u32>(chunk);
+                    local_0 = static_cast<u32>(chunk);
                 }
-                const u32 read = func_08B33D3C(game, file, word(game, frame.at(0x10u)), word(game, frame.at(4u)));
-                const u32 wanted = word(game, frame.at(0u));
-                put(game, frame.at(8u), read);
+                const u32 read = func_08B33D3C(game, file, local_10, local_4);
+                const u32 wanted = local_0;
+                local_8 = read;
                 if (read != wanted) {
                     put(game, self + 0x278u, 2u);
                     call_address(game, 0x08C7B228u, {});
                     break;
                 }
-                const u32 written = call_address(game, 0x08C7B238u, {0x08CB4BD4u, 0u, static_cast<u32>(done), static_cast<u32>(done >> 32), word(game, frame.at(0x10u)), word(game, frame.at(4u))}).v0;
+                const u32 written = call_address(game, 0x08C7B238u, {0x08CB4BD4u, 0u, static_cast<u32>(done), static_cast<u32>(done >> 32), local_10, local_4}).v0;
                 remaining -= chunk;
                 done += chunk;
-                if (written != word(game, frame.at(8u))) {
+                if (written != local_8) {
                     put(game, self + 0x278u, func_08B120BC(game, written));
                     call_address(game, 0x08C7B228u, {});
                     break;
                 }
-                const u32 copied = word(game, self + 0x274u) + word(game, frame.at(4u));
+                const u32 copied = word(game, self + 0x274u) + local_4;
                 put(game, self + 0x274u, copied);
                 if (remaining == 0u) {
                     const u32 error = call_address(game, 0x08C7B208u, {}).v0;
@@ -115,7 +120,7 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
         }
         func_08B33A24(game, file);
     }
-    gt_libc_free(game, word(game, frame.at(0x10u)));
+    gt_libc_free(game, local_10);
     if (word(game, self + 0x278u) != 0u) {
         return 0u;
     }

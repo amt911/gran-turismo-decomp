@@ -44,7 +44,7 @@ GT_FUNCTION(0x0899A9E4u, func_0899A9E4, Void, (Game &game, Ptr<Object_089699D8> 
 // Changes the byte at self + 0x8C to flag (low 8 bits) and moves the value of func_089D9B88 to match; returns the byte if unchanged.
 GT_FUNCTION(0x089D9DA4u, func_089D9DA4, Word, (Game &game, Ptr<Object_089D83F4> self, u32 flag)) {
     const u32 wanted = flag & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 current = self->f8C;
     if (current == wanted) return current;
     const float a = func_089D83F4(game, self);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A0D048u, func_08A0D048, Void, (Game &game, u32 object, u32 out0,
 
 // Constructor of the object at self: sets its table and members; ends in func_08C22DDC on the member at +0x24.
 GT_FUNCTION(0x08A62B98u, func_08A62B98, Word, (Game &game, Ptr<Object_08A629FC> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = 0x08CCB980u;
     const Ptr<Object_08C22DDC> member = address_of(self->f24);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A62B98u, func_08A62B98, Word, (Game &game, Ptr<Object_08A629FC> 
     self->f44 = 0u;
     self->f48 = 0u;
     func_08A76AA0(game, self + 0x4Cu);
-    self->f4C.f0[1u] = 0u;
+    self->f50 = 0u;
     gt_core_holder_copy_2(game, self + 0x54u, 0x08CF6ED8u);
     put8(game, self + 0x58u, u8_at(game, 0x08CFF20Cu));
     frame.close();
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08A62B98u, func_08A62B98, Word, (Game &game, Ptr<Object_08A629FC> 
 
 // Returns the count at self->0x30->0x30->0x18 and stores it plus one there, reporting null links on the way.
 GT_FUNCTION(0x08A8C384u, func_08A8C384, Word, (Game &game, Ptr<Object_08A192D4_1> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08A8C384_first> first = self->f30;
     report_if_null(game, first);
     const Ptr<Object_08A8C384_first> second = first->f30;

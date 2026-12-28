@@ -25,19 +25,27 @@ using namespace st_08B03F10;
 // (negative: none); each record whose halfword +2 is non-negative with bit 14 clear goes to 0x08B07F6C(self+0xC8, self, record,
 // f12); the next record is the signed halfword +4 index (negative ends the walk).
 GT_FUNCTION(0x08B03F10u, func_08B03F10, Void, (Game &game, Ptr<Object_08AFD994_1> self, float value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
     const Ptr<Object_08B03F10_list> list = self->f60.f40;
     const s32 first_index = s16_at(game, self + 0x98u);
     Ptr<Object_08B059D0_2> record = 0u;
     if (first_index >= 0) record = list->f0 + static_cast<u32>(first_index) * 6u;
-    const u32 stale = word(game, frame.at(0u));
-    put(game, frame.at(0x10u), stale);
-    put(game, frame.at(0xCu), 0u);
-    put(game, frame.at(8u), record);
-    put(game, frame.at(4u), list);
-    put(game, frame.at(0x14u), list);
-    put(game, frame.at(0x18u), record);
-    put(game, frame.at(0x1Cu), 0u);
+    const u32 stale = local_0;
+    local_10 = stale;
+    local_C = 0u;
+    local_8 = record;
+    local_4 = list;
+    local_14 = list;
+    local_18 = record;
+    local_1C = 0u;
     while (record != 0u) {
         const s32 flags = s16(record->f2);
         if (flags >= 0 && bit_field(static_cast<u32>(flags), 14u, 1u) == 0u) {
@@ -54,27 +62,43 @@ GT_FUNCTION(0x08B03F10u, func_08B03F10, Void, (Game &game, Ptr<Object_08AFD994_1
 // (negative: none); a record whose halfword +2 is non-negative goes to 0x08B047D0(owner, object, that, record, extra), any
 // other to 0x08B046C0(owner, object, record, extra, extra); the next record is the signed halfword link +6.
 GT_FUNCTION(0x08B04A40u, func_08B04A40, Void, (Game &game, Ptr<Object_08B03CE4> owner, Ptr<Object_08B047D0_1> object, u32 extra)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
+    GT_LOCAL(u32, local_28, 0x28u);
+    GT_LOCAL(u32, local_2C, 0x2Cu);
+    GT_LOCAL(u32, local_30, 0x30u);
+    GT_LOCAL(u32, local_34, 0x34u);
+    GT_LOCAL(u32, local_38, 0x38u);
+    GT_LOCAL(u32, local_3C, 0x3Cu);
     const s32 first = object->fEC;
     if (first < 0) return;
     const Ptr<Object_08B04A40_links> links = address_of(owner->f44);
     Ptr<Object_08B047D0_3> record = links->f0 + static_cast<u32>(first) * 8u;
-    const u32 garbage = word(game, frame.at(0x10u));
-    put(game, frame.at(0x30u), garbage);
-    put(game, frame.at(0x1Cu), 0u);
-    put(game, frame.at(0x18u), record);
-    put(game, frame.at(0x14u), links);
-    put(game, frame.at(0x20u), garbage);
-    put(game, frame.at(0x24u), links);
-    put(game, frame.at(0x28u), record);
-    put(game, frame.at(0x2Cu), 0u);
-    put(game, frame.at(0x0u), garbage);
-    put(game, frame.at(0x4u), links);
-    put(game, frame.at(0x8u), record);
-    put(game, frame.at(0xCu), 0u);
-    put(game, frame.at(0x34u), links);
-    put(game, frame.at(0x38u), record);
-    put(game, frame.at(0x3Cu), 0u);
+    const u32 garbage = local_10;
+    local_30 = garbage;
+    local_1C = 0u;
+    local_18 = record;
+    local_14 = links;
+    local_20 = garbage;
+    local_24 = links;
+    local_28 = record;
+    local_2C = 0u;
+    local_0 = garbage;
+    local_4 = links;
+    local_8 = record;
+    local_C = 0u;
+    local_34 = links;
+    local_38 = record;
+    local_3C = 0u;
     while (record != 0u) {
         const s32 link = record->f2;
         if (link >= 0) {

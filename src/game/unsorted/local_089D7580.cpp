@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B2.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/089E.hpp"
 #include "gt/types/08A7.hpp"
@@ -19,10 +20,10 @@ using namespace structured;
 
 // Builds the value of the text at 0x08C8CFE8 with the word at `holder` and hands it to 0x089D72D0 for `self`.
 GT_FUNCTION(0x089D7580u, func_089D7580, Word, (Game &game, Ptr<Object_089D72D0> self, Ptr<Object_089D7580_1> holder)) {
-    Frame frame(game, 0x20u);
-    const u32 slot = frame.at(0x0u);
-    func_08B20920(game, slot, 0x08C8CFE8u);
-    const u32 value = func_08B20A54(game, slot, holder->f0, 0u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08B20920, slot, 0u);
+    func_08B20920(game, &slot, 0x08C8CFE8u);
+    const u32 value = func_08B20A54(game, pointer_cast<Object_08B209C4>(&slot), holder->f0, 0u);
     return func_089D72D0(game, self, value);
 }
 
@@ -47,7 +48,7 @@ GT_FUNCTION(0x089E4EC8u, func_089E4EC8, Word, (Game &game, Ptr<Object_089E4EC8> 
 // isInstanceOf(object, class): whether the object's class (its virtual at +0x24) is `cls` or derives from it, following the
 // chain of parents at +0x38, each with a non-zero +4. Name evidence: it is called before every cast.
 GT_FUNCTION(0x08A76F20u, gt_game_isInstanceOf, Word, (Game &game, u32 object, u32 cls)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08A76F20_current> current = call_virtual(game, object, 0x24u, {object}).v0;
     if (current == 0u) return 0u;
     if (current == cls) return 1u;
@@ -60,7 +61,7 @@ GT_FUNCTION(0x08A76F20u, gt_game_isInstanceOf, Word, (Game &game, u32 object, u3
 
 // While the busy flag is set: runs the pump callback and waits.
 GT_FUNCTION(0x08B2EFF8u, func_08B2EFF8, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 busy = u8_at(game, 0x08D6915Cu);
     if (busy == 0u) return 0u;
     u32 pump = word(game, 0x08CE0C7Cu);
@@ -76,18 +77,20 @@ GT_FUNCTION(0x08B2EFF8u, func_08B2EFF8, Word, (Game &game)) {
 // Printf-style report: the first argument is unused, the other seven are the values. Hands their stack copy to 0x08B3DF80,
 // then to the hook at 0x08D694F0 (if installed) with the message at 0x08CB563C.
 GT_FUNCTION(0x08B3A5E8u, func_08B3A5E8, Void, (Game &game, u32, u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)) {
-    Frame frame(game, 0x40u);
-    put(game, frame.at(0x24u), first);
-    put(game, frame.at(0x28u), second);
-    put(game, frame.at(0x2Cu), third);
-    put(game, frame.at(0x30u), fourth);
-    put(game, frame.at(0x34u), fifth);
-    put(game, frame.at(0x38u), sixth);
-    put(game, frame.at(0x3Cu), seventh);
-    put(game, frame.at(0x0u), frame.at(0x24u));
+    GT_SHARED_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32[7], local_24, 0x24u);
+    local_24[0] = first;
+    local_24[1] = second;
+    local_24[2] = third;
+    local_24[3] = fourth;
+    local_24[4] = fifth;
+    local_24[5] = sixth;
+    local_24[6] = seventh;
+    local_0 = address_of(local_24[0]);
     func_08B3DF80(game);
     const u32 hook = word(game, 0x08D694F0u);
-    if (hook != 0u) call_pointer(game, hook, {0x08CB563Cu, word(game, frame.at(0x0u)), 0u});
+    if (hook != 0u) call_pointer(game, hook, {0x08CB563Cu, local_0, 0u});
 }
 
 // Copies `count` 0x28-byte records from `source` to `dest`, giving each the vtable 0x08CCE6E0. A null dest skips the copy

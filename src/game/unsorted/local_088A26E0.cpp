@@ -16,7 +16,7 @@ using namespace structured;
 // Takes the first free slot of the pool of `self` for `key` and sets up its 1072-byte object from `args`.
 // Returns the object, or 0 when no slot is free.
 GT_FUNCTION(0x088A26E0u, func_088A26E0, Word, (Game &game, Ptr<Object_08891080_2> self, u32 key, Ptr<Object_088A26E0_2> args)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 first = args->f0;
     if (first != 0u) func_088A258C(game, self->f3C, key, first);
     const s32 count = signed_of(self->f14);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x088A657Cu, func_088A657C, Void, (Game &game, Ptr<Object_088A657C> 
     const Ptr<Object_088A657C_current> object = holder->f0;
     Ptr<Object_088A657C_current> current = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_0892EFB4> created = static_cast<u32>(func_08B62344(game, 0x318u));
         func_0892EFB4(game, created);
         object->f4C4 = created;

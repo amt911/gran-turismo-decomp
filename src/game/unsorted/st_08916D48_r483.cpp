@@ -33,7 +33,7 @@ using namespace st_08916D48_r483;
 // the source's handle (+0xC, virtual +8) changed, averages the provider's point into the helper, and forwards the results to
 // an optional receiver (t0). a2 is the flag that gates the whole update.
 GT_FUNCTION(0x08916D48u, func_08916D48, Void, (Game &game, Ptr<Object_08916AC0> self, Ptr<Object_08916D48_1> source, u32 flag, Ptr<Object_08916AC0_1> provider, Ptr<Object_08916D48_4> receiver, u32 a5)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (flag == 0u) return;
     if (provider == 0u) return;
     const Ptr<Object_0890B014> helper = address_of(self->f4);

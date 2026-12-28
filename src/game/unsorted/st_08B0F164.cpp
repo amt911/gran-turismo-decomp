@@ -20,7 +20,7 @@ using namespace structured;
 // sub-objects +0x58, +0x4C, +0x40 (each through 0x08B1FD74), then 0x08B28BE0(self + 0x14) and tails 0x08B64654(self).
 static void reset_object_406(Game &game, u32 self) {
     constexpr u32 kMarker = 0x08CD7C98u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     put(game, self, 0x08CD7CA8u);
     func_08B10F7C(game, self);
     func_08B28BE0(game);
@@ -36,7 +36,7 @@ static void reset_object_406(Game &game, u32 self) {
 // Looks up the object named by `name` in the registry at `registry`; when found, sets its state to 5, stores the two
 // values at +0xB8 and +0xBC, notifies it (0x08B0DE3C, 0x08B0EA58) and returns its field +0xA8, else 0x15.
 GT_FUNCTION(0x08B0F164u, func_08B0F164, Word, (Game &game, u32 name, u32, u32 first, u32 second)) {
-    Frame frame(game, 0x120u);
+    GT_FRAME(0x120u);
     func_08B0E0CC(game, frame.at(0u));
     const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, frame.at(0u), name);
     u32 answer = 0x15u;
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08B0F164u, func_08B0F164, Word, (Game &game, u32 name, u32, u32 fi
 // Runs 0x08B1039C on `self`, clears the flag byte at +0x9C and tail-calls 0x08B2E214 with the pointer at +0x90.
 GT_FUNCTION(0x08B10448u, func_08B10448, Word, (Game &game, Ptr<Object_08B1039C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B1039C(game, self);
         const Ptr<Object_08B1BA0C> object = self->f90;
         self->f9C = 0u;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B10448u, func_08B10448, Word, (Game &game, Ptr<Object_08B1039C> 
 // Calls virtual slot 6 (+0x18) of `self`, then tail-calls virtual slot 3 (+0xC) of the same object.
 GT_FUNCTION(0x08B105D0u, func_08B105D0, Void, (Game &game, u32 self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         call_virtual(game, self, 0x18u, {self});
         frame.close();
         call_slot(game, self, 0xCu, {self});
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B10B38u, func_08B10B38, Void, (Game &game, Ptr<Object_08B10A7C> 
     const Ptr<Object_08ACD404_1> first_lock = address_of(self->f14);
     const Ptr<Object_08ACD404_1> second_lock = address_of(other->f4);
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08B34888(game, first_lock);
         func_08B34888(game, second_lock);
         func_08B1FCD4(game, self + 0x4Cu, other + 0x3Cu);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B10B38u, func_08B10B38, Void, (Game &game, Ptr<Object_08B10A7C> 
 // Walks the list at 0x08D47460 (next at +8) under the lock 0x08D47468, calling virtual +0x30 on each node's object (+0);
 // returns 1 when any call returned nonzero, else 0.
 GT_FUNCTION(0x08B113B4u, func_08B113B4, Void, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B34888(game, 0x08D47468u);
     u32 any = 0u;
     for (Ptr<Object_08B113B4_node> node = word(game, 0x08D47460u); node != 0u; node = node->f8) {

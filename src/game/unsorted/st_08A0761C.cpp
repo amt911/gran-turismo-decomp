@@ -27,7 +27,7 @@ GT_FUNCTION(0x08A0761Cu, func_08A0761C, Word, (Game &game, Ptr<Object_08A0761C> 
 // otherwise tail-call 0x0896BA38(self).
 GT_FUNCTION(0x08A08EF8u, func_08A08EF8, Word, (Game &game, Ptr<Object_089E1F4C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08A08EF8_object> object = func_08C12FF8(game);
         if (object->f14 != 0u) return object;
     }

@@ -77,11 +77,24 @@ if(NOT MSVC)
     add_compile_options(-fwrapv)
 endif()
 
-# The structs of include/gt/memory.hpp as plain C++ structs over the memory: for playing. The gate needs the checked form.
-option(GT_PLAIN_MEMORY "Reach typed objects without a check per access" OFF)
+# The game's memory at the PSP's addresses, and the structs of include/gt/memory.hpp as plain C++ structs there: for playing. The gate needs
+# the checked form. GT_POINTER_BASE is for a system that does not give a program those addresses: the same, with a number added to each.
+option(GT_PLAIN_MEMORY "The game's memory at its real addresses, without a check per access" OFF)
+option(GT_POINTER_BASE "With GT_PLAIN_MEMORY: the memory anywhere, and its place added to each address" OFF)
+set(GT_PLAIN_FLAGS -DGT_PLAIN_MEMORY -fno-strict-aliasing -fno-delete-null-pointer-checks
+    $<$<CXX_COMPILER_ID:GNU>:--param=min-pagesize=0>)
+set(GT_FRAME_PATTERN_FLAGS "SHELL:-include \"${CMAKE_SOURCE_DIR}/host/frame_pattern.hpp\" -DGT_FRAME_PATTERN=gt::frame_pattern")
 if(GT_PLAIN_MEMORY)
-    add_compile_definitions(GT_PLAIN_MEMORY)
-    add_compile_options(-fno-strict-aliasing)
+    add_compile_options(${GT_PLAIN_FLAGS})
+    if(GT_POINTER_BASE)
+        add_compile_definitions(GT_POINTER_BASE)
+    endif()
+elseif(GT_POINTER_BASE)
+    message(FATAL_ERROR "GT_POINTER_BASE is a kind of GT_PLAIN_MEMORY")
+endif()
+option(GT_FRAME_PATTERN "Fills each function's local variables with a byte of the environment: shows who reads one before writing it" OFF)
+if(GT_FRAME_PATTERN)
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:${GT_FRAME_PATTERN_FLAGS}>")
 endif()
 
 find_package(PkgConfig REQUIRED)
@@ -95,6 +108,25 @@ find_package(Threads REQUIRED)
 # Decompiled functions (src/) register themselves with GT_DECOMP; compiled straight into gt_native so the
 # static registrars are never dropped by the linker.
 file(GLOB_RECURSE GT_DECOMP_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp")
+add_library(gt_game_objs OBJECT ${GT_DECOMP_SOURCES})
+target_include_directories(gt_game_objs PRIVATE host include "${GT_LCS_HOST_DIR}")
+target_link_libraries(gt_game_objs PRIVATE psprecomp_core)
+# A word where a float is wanted, or the other way round, is never meant in the decompiled code: the bits have to be kept (`float_of`, `bits_of`),
+# and C++ converts the number without a word (docs/FINDINGS.md).
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    set(GT_NUMBER_FLAGS -Werror=implicit-int-float-conversion -Werror=float-conversion)
+    target_compile_options(gt_game_objs PRIVATE ${GT_NUMBER_FLAGS})
+endif()
+
+# Nine tenths of the time of a source went to reading headers. Here clang reads those of the whole game once, and the templates and inline
+# functions in them are ready too: without that second part (CMAKE_PCH_INSTANTIATE_TEMPLATES, on by default) it saves almost nothing.
+# The code that comes out is the same (docs/FINDINGS.md, 2026-12-28).
+option(GT_PRECOMPILED_HEADERS "The headers of the game are read once for all its sources (clang)" ON)
+if(GT_PRECOMPILED_HEADERS AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    file(GLOB GT_GAME_HEADERS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/include/gt/types/*.hpp" "${CMAKE_SOURCE_DIR}/include/gt/functions/*.hpp")
+    target_precompile_headers(gt_game_objs PRIVATE "${CMAKE_SOURCE_DIR}/include/gt/game/typed.hpp" "${CMAKE_SOURCE_DIR}/include/gt/vfpu.hpp" ${GT_GAME_HEADERS})
+    target_compile_options(gt_game_objs PRIVATE "SHELL:-Xclang -fno-pch-timestamp")  # so that ccache can give one back
+endif()
 
 # Everything both executables share. An OBJECT library, so the GT_DECOMP registrars in src/ are
 # linked in whole (a static archive would let the linker drop them).
@@ -125,7 +157,7 @@ add_library(gt_host_objs OBJECT
     host/direct_call.cpp
     host/guest_call.cpp
     host/fiber.cpp
-    host/typed_memory.cpp
+    host/game_window.cpp
     host/kernel_isolation.cpp
     host/ge_trace.cpp
     host/psmf.cpp
@@ -142,7 +174,6 @@ add_library(gt_host_objs OBJECT
     host/pad_script.cpp
     host/pad_record.cpp
     host/pad_sequence.cpp
-    ${GT_DECOMP_SOURCES}
     host/gt_kernel.cpp
     "${GT_LCS_HOST_DIR}/lcs_sas.cpp"
     "${GT_LCS_HOST_DIR}/lcs_media_decoder.cpp"
@@ -175,7 +206,7 @@ set_source_files_properties("${GT_LCS_HOST_DIR}/lcs_host_style.cpp" PROPERTIES
 
 # gt_native: headless (no window, audio or input; GT_PAD scripts the pad). The differential harness
 # and the boot checks run this one.
-add_executable(gt_native $<TARGET_OBJECTS:gt_host_objs> host/headless_backends.cpp)
+add_executable(gt_native $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
 target_include_directories(gt_native PRIVATE host "${GT_LCS_HOST_DIR}")
 target_link_libraries(gt_native PRIVATE gt_generated psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
 
@@ -219,7 +250,7 @@ if(GT_PLAY)
         COMMENT "Packing host menu font"
         VERBATIM)
     add_executable(gt_play
-        $<TARGET_OBJECTS:gt_host_objs>
+        $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_game_objs>
         host/play_backends.cpp
         host/mod_loader.cpp host/mod_hooks.cpp host/mod_manifest.cpp host/mod_menu.cpp host/mod_services.cpp host/tilt_free.cpp host/mod_camera.cpp host/game_state.cpp host/mesh_blob.cpp host/pad_menu.cpp host/ui_row.cpp host/ui_view.cpp
         host/cheat_device/bindings.cpp host/cheat_device/menu.cpp host/cheat_device/device.cpp host/cheat_device/keyboard_sdl.cpp
@@ -481,40 +512,68 @@ add_test(NAME pad_record COMMAND pad_record_tests)
 file(GLOB GT_PAD_ROUTES ${CMAKE_SOURCE_DIR}/config/pad_routes/*.pad)
 add_test(NAME pad_routes COMMAND pad_sequence_tests ${GT_PAD_ROUTES})
 add_executable(guest_call_tests host/tests/guest_call_test.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
-target_include_directories(guest_call_tests PRIVATE host)
+target_include_directories(guest_call_tests PRIVATE host include)
 target_link_libraries(guest_call_tests PRIVATE psprecomp_core)
 add_test(NAME guest_call COMMAND guest_call_tests)
+# The PSP's addresses in this process, at 0 and with a base.
+foreach(place at_zero based)
+    add_executable(game_window_${place}_tests host/tests/game_window_test.cpp host/game_window.cpp)
+    target_include_directories(game_window_${place}_tests PRIVATE host)
+    target_link_libraries(game_window_${place}_tests PRIVATE psprecomp_core)
+    add_test(NAME game_window_${place} COMMAND game_window_${place}_tests)
+endforeach()
+target_compile_options(game_window_at_zero_tests PRIVATE -UGT_POINTER_BASE)
+target_compile_options(game_window_based_tests PRIVATE -DGT_POINTER_BASE)
 add_executable(guest_view_tests host/tests/guest_view_test.cpp)
 target_include_directories(guest_view_tests PRIVATE include)
 target_link_libraries(guest_view_tests PRIVATE psprecomp_core)
 add_test(NAME guest_view COMMAND guest_view_tests)
-# Pointers and structs over the game's memory, in both forms, and the mistakes the compiler refuses.
-foreach(form checked plain)
-    add_executable(typed_memory_${form}_tests host/tests/typed_memory_test.cpp host/typed_memory.cpp)
-    target_include_directories(typed_memory_${form}_tests PRIVATE include)
+# Pointers and structs over the game's memory, in their three forms, and the mistakes the compiler refuses.
+foreach(form checked plain based)
+    add_executable(typed_memory_${form}_tests host/tests/typed_memory_test.cpp host/game_window.cpp)
+    target_include_directories(typed_memory_${form}_tests PRIVATE host include)
     target_link_libraries(typed_memory_${form}_tests PRIVATE psprecomp_core)
     add_test(NAME typed_memory_${form} COMMAND typed_memory_${form}_tests)
 endforeach()
 target_compile_options(typed_memory_checked_tests PRIVATE -UGT_PLAIN_MEMORY)
-target_compile_options(typed_memory_plain_tests PRIVATE -DGT_PLAIN_MEMORY -fno-strict-aliasing)
+target_compile_options(typed_memory_plain_tests PRIVATE ${GT_PLAIN_FLAGS} -UGT_POINTER_BASE)
+target_compile_options(typed_memory_based_tests PRIVATE ${GT_PLAIN_FLAGS} -DGT_POINTER_BASE)
+foreach(form checked plain)
+    add_executable(frame_pattern_${form}_tests host/tests/frame_pattern_test.cpp host/game_window.cpp host/direct_call.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
+    target_include_directories(frame_pattern_${form}_tests PRIVATE host include)
+    target_link_libraries(frame_pattern_${form}_tests PRIVATE psprecomp_core)
+    target_compile_options(frame_pattern_${form}_tests PRIVATE -UGT_FRAME_PATTERN ${GT_FRAME_PATTERN_FLAGS})
+    foreach(byte 0xA5 0x5A)
+        add_test(NAME frame_pattern_${form}_${byte} COMMAND frame_pattern_${form}_tests ${byte})
+        set_tests_properties(frame_pattern_${form}_${byte} PROPERTIES ENVIRONMENT "GT_FRAME_PATTERN=${byte}")
+    endforeach()
+endforeach()
+target_compile_options(frame_pattern_checked_tests PRIVATE -UGT_PLAIN_MEMORY)
+target_compile_options(frame_pattern_plain_tests PRIVATE ${GT_PLAIN_FLAGS} -UGT_POINTER_BASE)
+set(GT_NUMBER_MISTAKES)
+if(GT_NUMBER_FLAGS)
+    set(GT_NUMBER_MISTAKES "6\\;implicit conversion from" "7\\;implicit conversion turns" "11\\;implicit conversion turns")
+endif()
 foreach(mistake "0;^$" "1;the field late is outside its struct or not aligned" "2;the field crooked is outside its struct or not aligned"
-        "3;the field wheel is outside its struct or not aligned" "4;Ptr<Engine>" "5;deleted")
+        "3;the field wheel is outside its struct or not aligned" "4;Ptr<Engine>" "5;deleted" "8;deleted" "9;deleted" "10;deleted" "12;deleted"
+        ${GT_NUMBER_MISTAKES})
     list(GET mistake 0 number)
     list(GET mistake 1 message)
-    add_test(NAME typed_memory_wrong_${number} COMMAND ${CMAKE_CXX_COMPILER} -std=c++20 -fsyntax-only -UGT_PLAIN_MEMORY -DWRONG=${number}
+    add_test(NAME typed_memory_wrong_${number} COMMAND ${CMAKE_CXX_COMPILER} -std=c++20 -fsyntax-only -UGT_PLAIN_MEMORY ${GT_NUMBER_FLAGS} -DWRONG=${number}
         -I${CMAKE_SOURCE_DIR}/include -I${GT_FRAMEWORK_DIR}/include ${CMAKE_SOURCE_DIR}/host/tests/typed_memory_wrong.cpp)
     if(number)
         set_tests_properties(typed_memory_wrong_${number} PROPERTIES PASS_REGULAR_EXPRESSION "${message}")
     endif()
 endforeach()
-add_executable(direct_call_tests host/tests/direct_call_test.cpp host/direct_call.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
+add_executable(direct_call_tests host/tests/direct_call_test.cpp host/game_window.cpp host/direct_call.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
 target_include_directories(direct_call_tests PRIVATE host include)
 target_link_libraries(direct_call_tests PRIVATE psprecomp_core)
 add_test(NAME direct_call COMMAND direct_call_tests)
 add_executable(fiber_tests host/tests/fiber_test.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
-target_include_directories(fiber_tests PRIVATE host)
+target_include_directories(fiber_tests PRIVATE host include)
 target_link_libraries(fiber_tests PRIVATE psprecomp_core)
 add_test(NAME fiber COMMAND fiber_tests)
+add_test(NAME fiber_placed COMMAND fiber_tests placed)
 
 # Branch coverage of chosen decompiled sources (tools.decomp_gate coverage): the listed files (relative to the
 # repository root) are compiled with LLVM source-based coverage and the executables link its runtime. Empty

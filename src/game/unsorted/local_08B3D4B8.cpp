@@ -105,7 +105,10 @@ KeyOrder compare_key(Runtime &rt, u32 key, u32 node_key, s32 key_length, s32 nod
 // {next +0, kind +8, first +0xC, second +0x10, text {pointer +0x14, length +0x18}}; the map's nodes carry the kind byte
 // at +0x10, the key text at +0x14 / length at +0x18 and the value object at +0x1C.
 GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> self)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
+    GT_LOCAL(u32[2], local_0, 0u);
+    GT_LOCAL(u32[2], local_8, 8u);
+    GT_LOCAL(u32[2], local_10, 0x10u);
     const Ptr<Object_08C5086C> entries = address_of(self->f14);  // the entry vector's begin pointer
     put(game, 0x08D694E4u, self->f10);
     const s32 bits = static_cast<s32>(self->f10);
@@ -160,9 +163,9 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
             const Ptr<Object_08C51058_result> found = func_08C51058(game, frame.at(0x44u), frame.at(0x28u));
             if (found != frame.at(0x48u)) {
                 // In the map already: the pair_value joins the value object's vector.
-                put(game, frame.at(0x08u), pair_value->f4);
-                put(game, frame.at(0x0Cu), pair_value->f8);
-                push_pair(game, found->f1C + 8u, frame.at(0x08u));
+                local_8[0] = pair_value->f4;
+                local_8[1] = pair_value->f8;
+                push_pair(game, found->f1C + 8u, address_of(local_8[0]));
             } else {
                 const Ptr<Object_08C4F1B4> object = static_cast<u32>(func_08B62344(game, 0x18u));
                 object->f0 = 0x08CD93D8u;
@@ -171,9 +174,9 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                 object->f8.f4 = 0u;
                 object->f8.f8 = 0u;
                 object->f14 = pair_value->f0 ^ 1u;
-                put(game, frame.at(0x00u), pair_value->f4);
-                put(game, frame.at(0x04u), pair_value->f8);
-                push_pair(game, object + 8u, frame.at(0x00u));
+                local_0[0] = pair_value->f4;
+                local_0[1] = pair_value->f8;
+                push_pair(game, object + 8u, address_of(local_0[0]));
 
                 const Ptr<Object_08B5F174> hint = func_08C50F00(game, frame.at(0x44u), frame.at(0x28u));
                 const s32 key_length = static_cast<s32>(word(game, frame.at(0x30u)));
@@ -235,17 +238,17 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                 object->fC = 0u;
                 object->f4 = 0u;
                 object->f0 = default_word;
-                put(game, frame.at(0x10u), default_temp);
-                put(game, frame.at(0x14u), value);
+                local_10[0] = default_temp;
+                local_10[1] = value;
                 if (value != 0u) value->f4 += 1u;
-                put(game, frame.at(0x10u), default_word);  // the delay slot of the compare below rewrites the first word
-                if (object != frame.at(0x10u)) {  // the original tests it; a fresh allocation never matches
+                local_10[0] = default_word;  // the delay slot of the compare below rewrites the first word
+                if (object != address_of(local_10[0])) {  // the original tests it; a fresh allocation never matches
                     const Ptr<Object_08B3D4B8_held> held = object->f4;
                     if (held != 0u) release(game, held);
                     object->f4 = value;
                     if (value != 0u) value->f4 += 1u;
                 }
-                if (word(game, frame.at(0x14u)) != 0u) release(game, word(game, frame.at(0x14u)));
+                if (local_10[1] != 0u) release(game, local_10[1]);
                 put(game, frame.at(0x2Cu), 0u);
                 put(game, frame.at(0x28u), 0u);
                 const Ptr<Object_08B3D4B8_key_text> key_text = address_of(tree_node->f14);

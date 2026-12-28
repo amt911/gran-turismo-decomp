@@ -15,13 +15,14 @@ using namespace structured;
 // (13 words, then the last 3 words) to `out` and returns `out`.
 GT_FUNCTION(0x08B0FAECu, func_08B0FAEC, Word, (Game &game, Ptr<Object_08B0FAEC> out, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, Ptr<Object_08B0FAEC_4> source, u32 a5)) {
     const u32 mode = a5 & 0xFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
+    GT_LOCAL(Object_08B0F264_4, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
-    put(game, frame.at(0u), source->f0);
-    put(game, frame.at(4u), source->f4);
-    put(game, frame.at(8u), 0u);
-    put(game, frame.at(0xCu), 0u);
-    func_08B0F264(game, frame.at(0x10u), a1, a2, a3, frame.at(0u), mode);
+    local_0.f0 = source->f0;
+    local_0.f4 = source->f4;
+    local_0.f8 = 0u;
+    local_0.fC = 0u;
+    func_08B0F264(game, frame.at(0x10u), a1, a2, a3, &local_0, mode);
     for (u32 offset = 0u; offset != 0x30u; offset += 4u) put(game, out + offset, word(game, frame.at(0x10u) + offset));
     out->f30 = word(game, frame.at(0x40u));
     out->f34 = word(game, frame.at(0x44u));

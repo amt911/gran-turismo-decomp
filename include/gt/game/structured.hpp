@@ -37,13 +37,13 @@ using hot::float_at;
 using hot::put;
 using hot::put_float;
 using hot::word;
-inline u32 u8_at(Runtime &rt, u32 address) { return rt.memory().load8(address); }
-inline s32 s8_at(Runtime &rt, u32 address) { return static_cast<s8>(rt.memory().load8(address)); }
-inline u32 u16_at(Runtime &rt, u32 address) { return rt.memory().load16(address); }
-inline s32 s16_at(Runtime &rt, u32 address) { return static_cast<s16>(rt.memory().load16(address)); }
+inline u32 u8_at(Runtime &rt, u32 address) { return gt::detail::by_address(rt).load8(address); }
+inline s32 s8_at(Runtime &rt, u32 address) { return static_cast<s8>(gt::detail::by_address(rt).load8(address)); }
+inline u32 u16_at(Runtime &rt, u32 address) { return gt::detail::by_address(rt).load16(address); }
+inline s32 s16_at(Runtime &rt, u32 address) { return static_cast<s16>(gt::detail::by_address(rt).load16(address)); }
 inline s32 s32_at(Runtime &rt, u32 address) { return static_cast<s32>(word(rt, address)); }
-inline void put8(Runtime &rt, u32 address, u32 value) { rt.memory().store8(address, static_cast<u8>(value)); }
-inline void put16(Runtime &rt, u32 address, u32 value) { rt.memory().store16(address, static_cast<u16>(value)); }
+inline void put8(Runtime &rt, u32 address, u32 value) { gt::detail::by_address(rt).store8(address, static_cast<u8>(value)); }
+inline void put16(Runtime &rt, u32 address, u32 value) { gt::detail::by_address(rt).store16(address, static_cast<u16>(value)); }
 // A word at any address (`lwl` / `lwr`, `swl` / `swr`).
 inline u32 unaligned_word(Runtime &rt, u32 address) {
     return u8_at(rt, address) | u8_at(rt, address + 1u) << 8 | u8_at(rt, address + 2u) << 16 | u8_at(rt, address + 3u) << 24;
@@ -165,23 +165,27 @@ inline constexpr u32 with_bit_field(u32 value, u32 source, unsigned position, un
 // when a callee throws, the exception unwinder reads the caller's registers back from these slots.
 class Saved {
 public:
-    Saved(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots) {
+    template <typename AnyFrame>  // the emulated stack's, or this program's (gt/locals.hpp)
+    Saved(Runtime &rt, AllegrexContext &ctx, const AnyFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots) {
         for (const auto &[reg, offset] : slots) put(rt, frame.at(offset), ctx.gpr[reg]);
     }
-    inline Saved(Game &game, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots);  // typed.hpp
+    template <typename AnyFrame>
+    inline Saved(Game &game, const AnyFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots);  // typed.hpp
 };
 // As Saved, and the end of the scope reads the registers back from their slots, as the original's epilogue does: a callee that
 // is handed a wild pointer can write over them.
 class SavedAndReloaded {
   public:
-    SavedAndReloaded(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots)
+    template <typename AnyFrame>
+    SavedAndReloaded(Runtime &rt, AllegrexContext &ctx, const AnyFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots)
         : rt_(rt), ctx_(ctx) {
         for (const auto &[reg, offset] : slots) {
             put(rt, frame.at(offset), ctx.gpr[reg]);
             slots_[count_++] = {reg, frame.at(offset)};
         }
     }
-    inline SavedAndReloaded(Game &game, const GuestFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots);  // typed.hpp
+    template <typename AnyFrame>
+    inline SavedAndReloaded(Game &game, const AnyFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots);  // typed.hpp
     ~SavedAndReloaded() {
         for (unsigned n = 0u; n < count_; ++n) ctx_.gpr[slots_[n].first] = word(rt_, slots_[n].second);
     }

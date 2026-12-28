@@ -13,7 +13,7 @@ using namespace structured;
 namespace {
 
 u32 object_flags_byte(Game &game, u32 a0, u32 &object) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     object = func_088A9A0C(game, a0);
     return object != 0u ? u8_at(game, object + 47u) : 0u;
 }
@@ -22,7 +22,7 @@ float span_of_object(Game &game, u32 self, bool &present) {
     const u32 object = word(game, self + 8u);
     present = object != 0u;
     if (!present) return 0.0f;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float from = func_08955CC8(game, word(game, object + 12u), word(game, self + 4u), 0.0f);
     const float to = func_08955CC8(game, word(game, word(game, self + 8u) + 12u), word(game, self + 4u), 1.0f);
     return hot::psp_mul(to - from, std::bit_cast<float>(0x42700000u));

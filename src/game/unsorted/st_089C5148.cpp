@@ -44,11 +44,11 @@ GT_FUNCTION(0x089CDFC4u, func_089CDFC4, Word, (Game &game, Ptr<Object_0896E9F4_1
 
 // (owner, value): pushes value into the vector at owner + 0x14. A full vector (end == limit) goes to 0x08C1ABE0(list, end, value);
 // otherwise 0x08A40C24 builds the element at a non-null end and the end advances by 4.
-GT_FUNCTION(0x08A413B0u, func_08A413B0, Void, (Game &game, Ptr<Object_08A413B0> owner, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x08A413B0u, func_08A413B0, Void, (Game &game, Ptr<Object_08A413B0> owner, Ptr<u32> value)) {
     const Ptr<Object_08C1ABE0> list = address_of(owner->f14);
     u32 end;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         end = list->f4;
         const u32 limit = list->f8;
         if (end != limit) {
@@ -66,16 +66,16 @@ GT_FUNCTION(0x08A413B0u, func_08A413B0, Void, (Game &game, Ptr<Object_08A413B0> 
 // (-, source, a2, other): builds two holders on the frame (0x08A40E90 from other, 0x08A40CF8 from source), checks the second's
 // object for null, pushes the first into that object's vector with 0x08A413B0 and destroys both holders.
 GT_FUNCTION(0x08A41414u, func_08A41414, Word, (Game &game, u32, u32 source, u32 third, u32 other)) {
-    Frame frame(game, 0x20u);
-    const u32 first_holder = frame.at(4u);
-    const u32 second_holder = frame.at(0u);
-    func_08A40E90(game, first_holder, other);
-    func_08A40CF8(game, second_holder, source);
-    const Ptr<Object_08A413B0> object = word(game, second_holder);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, first_holder, 4u);
+    GT_LOCAL(u32, second_holder, 0u);
+    func_08A40E90(game, &first_holder, other);
+    func_08A40CF8(game, &second_holder, source);
+    const Ptr<Object_08A413B0> object = second_holder;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A413B0(game, object, first_holder);
-    gt_core_holder_destroy(game, second_holder);
-    return gt_core_holder_destroy(game, first_holder);
+    func_08A413B0(game, object, &first_holder);
+    gt_core_holder_destroy(game, &second_holder);
+    return gt_core_holder_destroy(game, &first_holder);
 }
 
 } // namespace gt::game

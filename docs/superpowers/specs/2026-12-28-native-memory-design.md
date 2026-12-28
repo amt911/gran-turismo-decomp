@@ -157,3 +157,31 @@ a day for each of parts 1 to 3 and less for part 4. Part 5 depends on the last 2
 1. Real pointers of four bytes, and the eight-byte form left for later as an option? Recommended: yes.
 2. From part 2 on, may the comparison of the whole memory leave out the stacks? A C++ variable cannot be at the PSP's address. Each function
    is still compared with the original, stack included, in the checked form. Recommended: yes.
+
+## Results: parts 1, 2 and 4 (2026-12-28)
+
+One pull request for the three, because each header costs a full verdict. Part 3 (variables, text and tables) is the next one.
+
+| | |
+| --- | --- |
+| The memory at its place | main memory, video memory and their views at the PSP's addresses; `Ptr<T>` is the address, with nothing to add |
+| Stack frames | 16,556 are an array of their function; 54 stay in the emulated stack with a reason that `tools.native_frames` prints; 356 are left as they were (the frame itself goes to a helper, or its size is worked out) |
+| Local variables with a name and a type | 9,173, where the original has them; 19,795 places say `frame.at(offset)` still |
+| Compared with the original by random inputs | the 4,230 functions whose instructions changed: 4,227 without a new difference, 3 that the tool cannot run |
+| The two forms, playing | 22 routes, 4,191 files (copies of the memory, pictures, saves) and the order of the files they read: all equal. The race, the garage and the saved game with the final sources and both fillings; the others with the filling `0x5A`, before the last three corrected calls |
+| More memory | `--memory 64`: the race and the saved game reach their end with the same screens. The pictures are not identical: the arrows that move and the texts that scroll are a few frames apart |
+| Speed | CPU of the race route, mean of four runs in turns: 784.5 s before, 781.5 s now, 781.8 s with a base. That is 0.4 % less, in all four turns; with a base it is the same within the noise. This was never a speed stage |
+
+- **What only playing showed.** Six mistakes passed every check of single functions, because those compare the checked form: `sprintf` with more arguments than
+  registers, a function that asks which thread it is by the address of a local variable, the mods' camera that reads a frame, stacks that were never given back, a
+  crash in the last report, and the game's `memset`, which takes some addresses for video memory (FINDINGS has them all). So `tools/both_forms.sh` is a check of
+  every change to the memory or the stack from now on.
+- **Variables that are read before they are written.** Both forms fill the frames with the same byte in a build of its own; then nothing differs. With a
+  different number for each function, five copy a piece of their frame that they never wrote (`08B05DC4`, `08B32B5C`, `08B20DB0`, `08B14864`, `08804220`): elements of lists that are
+  filled later. No other word of the memory changes with them, so they stay as the original has them.
+- **Whether the comparison can fail.** With the script half a second late, 112 files of the race differ; with one variable of part 3 eight bytes away, exactly its two words do. Two
+  sabotages did not serve: with the view without cache as a memory of its own nothing changes, because no code of the game makes an address of it (the unit
+  test of the window does tell it apart); with the stacks at `0x0C000000` the game stops before its end.
+- **Not tried:** Android and Windows. The code for Windows is written and has never run. `GT_POINTER_BASE`, for a system without those addresses, is built and played here: three routes, 594 files, all equal to the checked form's.
+- **Not made:** the option that gives each request of memory to the PC's own allocator, and the example mod, which goes in `gt-mods` when this is on main.
+

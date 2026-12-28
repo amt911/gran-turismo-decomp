@@ -30,7 +30,7 @@ u32 sext(u32 value, unsigned bits) {
 // +0x400, keys at +0x200, entries at +0x000 of the table's word list, +0x480 the count); a found entry whose key matches a record gets 0x08B42D10
 // after its slot 0x90 agrees, and 0x08B3457C releases the +0x12C. Returns 1 when the record was handled, else 0.
 GT_FUNCTION(0x08B42D80u, func_08B42D80, Word, (Game &game, Ptr<Object_08B08450> self, u32 key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_08B41560_table> table = self + 0x454u;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B42D80u, func_08B42D80, Word, (Game &game, Ptr<Object_08B08450> 
 // 0x08884BD8 and 0x08AFA170 when it reports nonzero. Ends with a tail call to 0x08B56940.
 GT_FUNCTION(0x08BA637Cu, func_08BA637C, Word, (Game &game, Ptr<Object_08BA61DC> owner, u32 id)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<Object_08BA637C_slot> slot = address_of(owner->f8);
         func_08B569A0(game);
         func_08B566BC(game, slot->f0);

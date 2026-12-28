@@ -34,7 +34,8 @@ u32 source_at(Game &game, u32 source, u32 offset, u32 index) {
 
 GT_FUNCTION(0x088877DCu, func_088877DC, Void, (Game &game, Ptr<Object_088870B8> container, Ptr<Object_088877DC_1> table_owner, Ptr<Object_088877DC_2> source)) {
     u32 answer = 0u;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
+    GT_LOCAL(u32[2], local_8, 8u);
     u32 count = 0u;      // s6
     bool sized = false;  // the source named a non-empty record table
     if (source != 0u) {
@@ -155,11 +156,11 @@ GT_FUNCTION(0x088877DCu, func_088877DC, Void, (Game &game, Ptr<Object_088870B8> 
                 if (answer == 0u) continue;
                 const u32 record = table->f20 + static_cast<u32>(record_index) * 16u;
                 const Ptr<Object_0888832C_1> factory = container->f14;
-                call_pointer(game, factory->f0->f8, {frame.at(8u), factory, second, record, table + 0x10u});
-                element->f0 = word(game, frame.at(8u));
+                call_pointer(game, factory->f0->f8, {address_of(local_8[0]), factory, second, record, table + 0x10u});
+                element->f0 = local_8[0];
                 {
                     Ptr<Object_088877DC_slot_v2> slot = address_of(element->f4);
-                    Ptr<Object_088877DC_block> new_block = word(game, frame.at(0xCu));
+                    Ptr<Object_088877DC_block> new_block = local_8[1];
                     const Ptr<Object_088877DC_block> old = slot->f0;
                       // v0 on the way out when both blocks are the same (null) one
                     if (new_block != old) {

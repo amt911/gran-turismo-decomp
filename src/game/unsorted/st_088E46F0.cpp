@@ -16,7 +16,7 @@ using namespace structured;
 // comparison `index < count` that leaves the loop.
 GT_FUNCTION(0x088E7ABCu, func_088E7ABC, Void, (Game &game, Ptr<Object_088E7790> self)) {
     const u32 fill = 0x481907FFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f14 = 0u;
     self->f18 = 0u;
     self->f1C = 0u;

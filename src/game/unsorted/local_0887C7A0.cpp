@@ -19,7 +19,7 @@ using namespace structured;
 // Constructor of `self`: a new 0x368-byte block for `owner` at +4 (24 + 48 entries of 12 bytes) and, at +8, the address of a lazily
 // initialised static.
 GT_FUNCTION(0x0887C7A0u, func_0887C7A0, Void, (Game &game, Ptr<Object_0887C4B4> self, Ptr<Object_08854CAC> owner)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CBFE88u;
 
     const Ptr<Object_0887C2BC> block = static_cast<u32>(func_08B62344(game, 0x368u));
@@ -45,7 +45,7 @@ GT_FUNCTION(0x0887C7A0u, func_0887C7A0, Void, (Game &game, Ptr<Object_0887C4B4> 
 // +0x20 / +0x22 / +0x23 (or word +0x30 == 2 with byte +0x1F) picks a handler, else loops over 0x088D636C(object+4) into
 // 0x088DD144(object, index, value, 0, 0); every path runs 0x088E06E8(object) and tail-calls 0x088DF63C(object).
 GT_FUNCTION(0x088E1310u, func_088E1310, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object->f5E8.f28.f2C.f4 != 0u) {
         func_088DBF0C(game, object);
         func_088DBE80(game, object);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x088E1310u, func_088E1310, Void, (Game &game, Ptr<Object_08865F04_2
 // The 64-bit entry of object `object` whose rank equals `key` and whose value equals `value`. (0, 0x1F) when key is
 // 0x1F; (-1, -1) when there is none, giving up at the first rank above key.
 GT_FUNCTION(0x0892F95Cu, func_0892F95C, DoubleWord, (Game &game, Ptr<Object_0892C4B8_1> object, u32 key, u32 value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (key == 0x1Fu) return pair(0u, 0x1Fu);
     const s32 count = static_cast<s32>(func_0892F868(game, object));
     for (s32 index = 0; index < count; ++index) {

@@ -24,7 +24,7 @@ using namespace structured;
 // finishes by tail-calling 0x08B64654(object). A null object returns untouched.
 GT_FUNCTION(0x08C4C6A4u, func_08C4C6A4, Void, (Game &game, Ptr<u32>, Ptr<Object_08C4C6A4_1> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (object == 0u) return;
         for (const u32 offset : {0xB8u, 0xBCu, 0xC0u, 0xB4u}) {
             const u32 handle = word(game, object + offset);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08C4C6A4u, func_08C4C6A4, Void, (Game &game, Ptr<u32>, Ptr<Object_
 // Reinitialises the object at a0: stores the 0x08CD93D8 vtable, calls 0x08C4F124(+8, +0xC, sp), frees +8 with guest::free
 // when set, then stores the 0x08CD9428 vtable and returns it.
 GT_FUNCTION(0x08C4F9A8u, func_08C4F9A8, Word, (Game &game, Ptr<Object_08C4F1B4> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CD93D8u;
     func_08C4F124(game, word(game, self + 8u), self->f8.f4);
     const u32 owned = word(game, self + 8u);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08C4F9A8u, func_08C4F9A8, Word, (Game &game, Ptr<Object_08C4F1B4> 
 // that reaches zero, calls the owner's virtual slot +4. Tail-calls 0x08B64654(a0).
 GT_FUNCTION(0x08C5068Cu, func_08C5068C, Void, (Game &game, Ptr<Object_08C5068C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08B379E0_owner> owner = self->f4;
         self->f0 = 0x08CDA8F8u;
         if (owner != 0u) {
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08C5068Cu, func_08C5068C, Void, (Game &game, Ptr<Object_08C5068C> 
 // that reaches zero, calls the owner's virtual slot +4. Tail-calls 0x08B64654(a0).
 GT_FUNCTION(0x08C506E8u, func_08C506E8, Void, (Game &game, Ptr<Object_08C5060C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08B380C4_object> owner = self->f4;
         self->f0 = 0x08CDA8F8u;
         if (owner != 0u) {
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08C506E8u, func_08C506E8, Void, (Game &game, Ptr<Object_08C5060C> 
 // that reaches zero, calls the owner's virtual slot +4. Tail-calls 0x08B64654(a0).
 GT_FUNCTION(0x08C50C70u, func_08C50C70, Void, (Game &game, Ptr<Object_08B39804> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08B38C00> owner = self->f4;
         self->f0 = 0x08CDA8F8u;
         if (owner != 0u) {
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08C50D0Cu, func_08C50D0C, Word, (Game &game, Ptr<Object_08C5068C> 
 // that reaches zero, calls the owner's virtual slot +4. Tail-calls 0x08B64654(a0).
 GT_FUNCTION(0x08C50D4Cu, func_08C50D4C, Void, (Game &game, Ptr<Object_08C5068C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08B379E0_owner> owner = self->f4;
         self->f0 = 0x08CDA8F8u;
         if (owner != 0u) {

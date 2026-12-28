@@ -17,7 +17,7 @@ using namespace structured;
 // With the byte at 0x08CF28AC set it only returns the scaled +4. Every third call with a loud level polls again for a new target,
 // and a requested value above 1.0 forces the target to 256.0.
 GT_FUNCTION(0x08926D84u, func_08926D84, Float, (Game &game, Ptr<Object_089264E8> self, float requested)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float level = func_08B1EFF8(game, func_08B1ED60(game, 0x08CF28A8u));
     if (u8_at(game, 0x08CF28ACu) != 0u) return psp_mul(self->f4, float_of(0x3B800000u));
     const u32 counter = self->f2C;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08926D84u, func_08926D84, Float, (Game &game, Ptr<Object_089264E8>
 // Places entry `index` of `list` at `position` (z negated) with the heading rotation[1], advanced by `steps` steps when positive.
 // Does nothing when the index is out of range or the system (0x0894CF40) is not ready.
 GT_FUNCTION(0x0894D484u, func_0894D484, Void, (Game &game, Ptr<World> list, u32 index, Ptr<Vector3> position, Ptr<Object_088A1D84_3> rotation, u32 steps)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (signed_of(index) >= signed_of(list->f8)) return;
     const Ptr<Object_08BDFFB0> system = static_cast<u32>(func_0894CF40(game, list, index));
     if (system->f4 == 0u) return;

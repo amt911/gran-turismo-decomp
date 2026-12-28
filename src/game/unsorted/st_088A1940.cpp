@@ -28,7 +28,7 @@ GT_FUNCTION(0x088A26D4u, func_088A26D4, Word, (Game &game, Ptr<Object_08891080_2
 
 // Calls 0x088A26E0 with this, a1 and a pointer to a small struct on the stack: a2 (count?) at +4, zero bytes at +8/+9 and 0 at +0.
 GT_FUNCTION(0x088A2898u, func_088A2898, Word, (Game &game, Ptr<Object_08891080_2> a0, u32 a1, u32 a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(4u), a2);
     put8(game, frame.at(8u), 0u);
     put8(game, frame.at(9u), 0u);
@@ -39,7 +39,7 @@ GT_FUNCTION(0x088A2898u, func_088A2898, Word, (Game &game, Ptr<Object_08891080_2
 
 // Returns 0x088AB5B4(this+0x1E4, other+0x1E4) when this+0x1E4 is set (the other value is 0 if a1 is null), otherwise 0.
 GT_FUNCTION(0x088A36C0u, func_088A36C0, Word, (Game &game, Ptr<Object_088A36C0> a0, Ptr<Object_088A36C0_1> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088AB4A4> mine = a0->f1E4;
     u32 result = 0u;
     if (mine != 0u) {
@@ -51,7 +51,7 @@ GT_FUNCTION(0x088A36C0u, func_088A36C0, Word, (Game &game, Ptr<Object_088A36C0> 
 
 // Resets the part at this+0x270 (0x088AB024, 0x088AA698), clears this+0x18 and returns 1.
 GT_FUNCTION(0x088A3750u, func_088A3750, Word, (Game &game, Ptr<Object_088A3654> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {31u, 8u}});
     const Ptr<Object_088AA698> part = self + 0x270u;
     func_088AB024(game, part);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x088A3BACu, func_088A3BAC, Word, (Game &game, Ptr<Object_088A3B8C> 
 
 // Returns the sign bit of the signed byte at +0x2F of 0x0893C780(object at this+0x18), or 0 when there is no object.
 GT_FUNCTION(0x088A3E80u, func_088A3E80, Word, (Game &game, Ptr<Object_088A3654> a0, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Car> member = a0->f18;
     u32 result = 0u;
     if (member != 0u) {

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089F.hpp"
 #include "gt/types/08C1.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08C0.hpp"
@@ -21,7 +22,8 @@ void resolve_member(Runtime &rt, u32 base, u32 adjust, u32 pointer, u32 &object,
 // 0x08C1370C (a0 = this, a1 = holder, a2 = argument). Its own body: the helper above is shared with 0x08BF8858 and its
 // calls differ here (arguments a1/a2 order, the last callee 0x089F9B74, the second call through s1 with v0 untouched).
 GT_FUNCTION(0x08C1370Cu, func_08C1370C, Void, (Game &game, Ptr<Object_08C1370C> self, Ptr<Object_08C1370C_1> holder, u32 argument_value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_089F9D80, local_0, 0u);
     const u32 adjust = self->f18;
     const u32 base = holder->f0;
     const u32 pointer = self->f14;
@@ -32,9 +34,9 @@ GT_FUNCTION(0x08C1370Cu, func_08C1370C, Void, (Game &game, Ptr<Object_08C1370C> 
     const u32 displacement = self->f28;
     const u32 second_pointer = self->f24;
     resolve_member(game, first, displacement, second_pointer, object, target);
-    func_08C0C3C4(game, frame.at(0), argument_value);
-    call_address(game, target, {object, frame.at(0)});
-    func_089F9B74(game, frame.at(0));
+    func_08C0C3C4(game, &local_0, argument_value);
+    call_address(game, target, {object, address_of(local_0)});
+    func_089F9B74(game, pointer_cast<Object_089F9B34>(&local_0));
 }
 
 } // namespace gt::game

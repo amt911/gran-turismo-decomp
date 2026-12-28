@@ -82,7 +82,7 @@ void compose_angles(Game &game, u32 out, float f0_given, float f1_given, float f
 u32 construct_with_member(Game &game, u32 self) {
     u32 result = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     constexpr u32 kGuard = 0x08D74FE0u;
     constexpr u32 kRecord = 0x08D74FE8u;
     func_08A02B98(game, self);
@@ -113,7 +113,7 @@ u32 construct_with_member(Game &game, u32 self) {
 // 0x08B64494, record at 0x08D74FE8 with vtable 0x08CBBCD0) linked into +0x11C.
 void construct_with_member_void(Game &game, u32 self) {
     u32 answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     constexpr u32 kGuard = 0x08D74FE0u;
     constexpr u32 kRecord = 0x08D74FE8u;
     func_08A02B98(game, self);
@@ -179,7 +179,7 @@ void set_flag_and_text(Game &game, u32 self, u32 a1, u32 text) {
 // (+0x74 = 1, bytes +0x6B / +0x6C and word +0x70 zero). v0 = 1.
 u32 init_entry_record(Game &game, u32 self) {
     constexpr u32 kConstant = 0x481907FFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, self + 0x1Cu, 1u);
     put(game, self + 0x20u, 2u);
     put(game, self + 0x18u, 0u);
@@ -212,7 +212,7 @@ u32 init_entry_record(Game &game, u32 self) {
 // (+0x74 = 1, bytes +0x6B / +0x6C and word +0x70 zero). v0 = 1.
 void init_entry_record_void(Game &game, u32 self) {
     constexpr u32 kConstant = 0x481907FFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, self + 0x1Cu, 1u);
     put(game, self + 0x20u, 2u);
     put(game, self + 0x18u, 0u);
@@ -247,7 +247,7 @@ void fill_table_entries(Game &game, u32 self, u32 argument_value) {
     u32 kept_s4 = 0u;
     u32 kept_s1 = 0u;
     float kept_f20 = 0.0f;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     kept_s5 = 0x10u;
     kept_s4 = 4u;
     kept_s1 = 0u;
@@ -282,7 +282,7 @@ void fill_table_entries(Game &game, u32 self, u32 argument_value) {
 u32 update_pair(Game &game, u32 self, u32 a1, u32 first, u32 second) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (first == 0xFFFFFFFFu) {
         if (second == 0xFFFFFFFFu) return 0u;
     }
@@ -316,7 +316,7 @@ u32 update_pair(Game &game, u32 self, u32 a1, u32 first, u32 second) {
 // returns 0 when the index did not move and 1 otherwise.
 u32 step_back_entries(Game &game, u32 self, u32 limit) {
     u32 kept_s2 = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     kept_s2 = 0u;
     u32 index = word(game, self + 0x198u);
     u32 current = index;
@@ -392,7 +392,8 @@ void tear_down_static(Game &game) {
 // steps 0x08ACA460, 0x08AD3F40 and 0x08ACA754 (a0, the context, a stack record) run and, when they succeed, the record is turned into a
 // handle (0x08C7AFF0; an error goes through 0x08ACA144), registered at +4 (0x08B3412C) and linked into +0x22C (0x08ACAC0C, 0x08ACA3C8). v0 is the code.
 u32 open_object(Game &game, u32 context, u32 object) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u8, local_0, 0u);
     u32 code = context;
     if (object == 0u) {
         code = 0x80001000u;
@@ -403,9 +404,9 @@ u32 open_object(Game &game, u32 context, u32 object) {
         } else {
             func_08ACA460(game, object);
             const u32 step = func_08AD3F40(game);
-            code = func_08ACA754(game, context, step, frame.at(0u));
+            code = func_08ACA754(game, context, step, &local_0);
             if (static_cast<s32>(code) >= 0) {
-                const u32 handle = call_address(game, 0x08C7AFF0u, {frame.at(0u)}).v0;
+                const u32 handle = call_address(game, 0x08C7AFF0u, {address_of(local_0)}).v0;
                 if (static_cast<s32>(handle) < 0) {
                     code = func_08ACA144(game, handle);
                 } else {
@@ -432,7 +433,7 @@ u32 destroy_node(Game &game, u32 self, u32 flag) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     answer = u8_at(game, self + 0x8Fu) & 1u;
     if (answer != 0u) {
         if (flag == 0u) {
@@ -479,7 +480,7 @@ u32 destroy_node(Game &game, u32 self, u32 flag) {
 // function): while the hole is below the root and compare(parent, value) holds, the parent moves down; the value is stored at the final
 // slot.
 void heap_sift_up(Game &game, u32 array, u32 hole_start, u32 root, u32 value, u32 compare) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 adjusted = (hole_start - 1u) + ((hole_start - 1u) >> 31);
     u32 slot = array + (hole_start << 2);
     u32 parent = static_cast<u32>(static_cast<s32>(adjusted) >> 1);
@@ -511,19 +512,20 @@ void heap_sift_up(Game &game, u32 array, u32 hole_start, u32 root, u32 value, u3
 // asked for the destination (0x08843404), the slot released (0x08A5B9EC), the same is done for the source with a3, and the block is copied
 // 16 bytes at a time with the last eight bytes at +0x80. v0 = the source word at +0x84.
 void copy_block(Game &game, u32 a1, u32 count, u32 holder) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
-    const u32 first_slot = frame.at(4u);
-    func_088435A8(game, first_slot, a1);
-    u32 object = word(game, first_slot);
+    GT_LOCAL(u32, first_slot, 4u);
+    func_088435A8(game, &first_slot, a1);
+    u32 object = first_slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 destination = func_08843404(game, object);
-    gt_core_holder_destroy(game, first_slot);
-    func_088435A8(game, frame.at(0u), holder);
-    object = word(game, frame.at(0u));
+    gt_core_holder_destroy(game, &first_slot);
+    func_088435A8(game, &local_0, holder);
+    object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     u32 source = func_08843404(game, object);
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
     u32 to = destination;
     const u32 end = source + 0x80u;
     do {

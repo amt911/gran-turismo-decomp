@@ -47,8 +47,8 @@ void release(Game &game, u32 control) {
 // ---- 0x08874C04 ----
 GT_FUNCTION(0x08874C04u, func_08874C04, Word, (Game &game, Ptr<Object_08874C04> self, Ptr<Object_0886AF24> loader, Ptr<u8> path)) {
     constexpr u32 kEmptyText = 0x08D75298u;
-    Frame frame(game, 0x240u);
-    const u32 holder = frame.at(0u);
+    GT_FRAME(0x240u);
+    GT_LOCAL(u32[2], holder, 0u);
     const u32 prefix = frame.at(8u);
     const u32 suffix = frame.at(0x28u);
     const u32 body = frame.at(0x48u);
@@ -69,23 +69,23 @@ GT_FUNCTION(0x08874C04u, func_08874C04, Word, (Game &game, Ptr<Object_08874C04> 
         const u32 bits = object->f24;
         object->f0 = 0x08CBFAF0u;
         object->f24 = bits & ~0x10000u;
-        put(game, holder, object);
+        holder[0] = object;
         const Ptr<Object_08B977DC> control = static_cast<u32>(func_08B62344(game, 0x10u));
         control->f0 = 0x08CBFBB0u;
         control->f4 = 1u;
         control->fC = object;
         control->f8 = 1u;
-        put(game, holder + 4u, control);
-        func_08B8E380(game, holder + 4u, object, object);
+        holder[1] = control;
+        func_08B8E380(game, address_of(holder[1]), object, object);
 
-        const Ptr<Object_08874C04_entry> new_object = word(game, holder);
+        const Ptr<Object_08874C04_entry> new_object = holder[0];
         const Ptr<Object_08874C04_entry> old_object = member->f0;
-        const u32 new_control = word(game, holder + 4u);
+        const u32 new_control = holder[1];
         const u32 old_control = member->f4;
-        put(game, holder, old_object);
+        holder[0] = old_object;
         member->f0 = new_object;
         member->f4 = new_control;
-        put(game, holder + 4u, old_control);
+        holder[1] = old_control;
         release(game, old_control);
     }
 
@@ -159,8 +159,8 @@ GT_FUNCTION(0x08874C04u, func_08874C04, Word, (Game &game, Ptr<Object_08874C04> 
 
 // ---- 0x088D81C4 ----
 GT_FUNCTION(0x088D81C4u, func_088D81C4, Word, (Game &game, Ptr<Object_088D81C4> self)) {
-    Frame frame(game, 0x110u);
-    const u32 pair_frame = frame.at(0u);
+    GT_FRAME(0x110u);
+    GT_LOCAL(u32[2], pair_frame, 0u);
     const u32 path = frame.at(8u);
     const u32 stat = frame.at(0x48u);
     const u32 found = frame.at(0x90u);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x088D81C4u, func_088D81C4, Word, (Game &game, Ptr<Object_088D81C4> 
                     const Ptr<Object_088AFBA4_owner_v2> control = source->f4;
                     const Ptr<Object_08BBD3B4> object = source->f0;
                     retain(game, control);
-                    put(game, pair_frame, value);
+                    pair_frame[0] = value;
                     retain(game, control);
                     retain(game, control);
 
@@ -210,9 +210,9 @@ GT_FUNCTION(0x088D81C4u, func_088D81C4, Word, (Game &game, Ptr<Object_088D81C4> 
                     node->f10 = object;
                     node->f14 = control;
                     retain(game, control);
-                    put(game, pair_frame + 4u, node);
+                    pair_frame[1] = node;
                     release(game, control);
-                    if (word(game, pair_frame + 4u) == 0u) {
+                    if (pair_frame[1] == 0u) {
                         const Ptr<Object_08ACD404_1> mutex2 = address_of(object->f6C);
                         func_08B34888(game, mutex2);
                         func_08B2CE7C(game, address_of(object->f8), value);
@@ -221,23 +221,23 @@ GT_FUNCTION(0x088D81C4u, func_088D81C4, Word, (Game &game, Ptr<Object_088D81C4> 
                         func_08B34B24(game, mutex2);
                     }
                     release(game, control);
-                    func_08B8E380(game, pair_frame + 4u, value, value);
+                    func_08B8E380(game, address_of(pair_frame[1]), value, value);
                     release(game, control);
                 } else {
-                    put(game, pair_frame, 0u);
-                    put(game, pair_frame + 4u, 0u);
+                    pair_frame[0] = 0u;
+                    pair_frame[1] = 0u;
                 }
 
-                const u32 next_control = word(game, pair_frame + 4u);
+                const u32 next_control = pair_frame[1];
                 const u32 previous = pair_member->f4;
-                pair_member->f0 = word(game, pair_frame);
+                pair_member->f0 = pair_frame[0];
                 if (next_control != previous) {
                     retain(game, next_control);
                     const u32 displaced = pair_member->f4;
                     release(game, displaced);
                     pair_member->f4 = next_control;
                 }
-                release(game, word(game, pair_frame + 4u));
+                release(game, pair_frame[1]);
                 func_088FE08C(game, self->f18, path, pair_member->f0, wanted);
             }
 

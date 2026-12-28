@@ -29,7 +29,7 @@ GT_FUNCTION(0x0899988Cu, func_0899988C, Word, (Game &game)) {
 // at +0x120..+0x138 and continues in 0x089689C8 with (object, 0).
 GT_FUNCTION(0x0899A300u, func_0899A300, Void, (Game &game, Ptr<Object_08999708> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_089FB918(game, object);
         object->f0 = 0x08CCBBA8u;
         object->f38 = 0x08CCBE00u;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x0899A300u, func_0899A300, Void, (Game &game, Ptr<Object_08999708> 
 // continues in 0x089FC750 with the object.
 GT_FUNCTION(0x0899A490u, func_0899A490, Word, (Game &game, Ptr<Object_08999708> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 member = object->f138.f0;
         object->f0 = 0x08CCBBA8u;
         object->f38 = 0x08CCBE00u;
@@ -59,7 +59,7 @@ GT_FUNCTION(0x0899A654u, func_0899A654, Word, (Game &game)) {
 // Passes the object to 0x08A0E050 unless the word at +0x14 of what 0x08BF3384 returns is set.
 GT_FUNCTION(0x0899A794u, func_0899A794, Word, (Game &game, Ptr<Object_08999708> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_0899A794_state> state = func_08BF3384(game);
         if (state->f14 != 0u) return state;
     }
@@ -74,7 +74,7 @@ GT_FUNCTION(0x0899AC90u, func_0899AC90, Word, (Game &game)) {
 // Passes the object to 0x08A027C8 unless the word at +0x14 of what 0x08BF37C0 returns is set.
 GT_FUNCTION(0x0899B180u, func_0899B180, Word, (Game &game, Ptr<Object_0899A930> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_0899B180_state> state = func_08BF37C0(game);
         if (state->f14 != 0u) return state;
     }

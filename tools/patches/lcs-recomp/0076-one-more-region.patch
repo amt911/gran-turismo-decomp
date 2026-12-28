@@ -1,0 +1,78 @@
+diff --git a/include/psprecomp/guest_memory.hpp b/include/psprecomp/guest_memory.hpp
+--- a/include/psprecomp/guest_memory.hpp
++++ b/include/psprecomp/guest_memory.hpp
+@@ -31,6 +31,11 @@
+     explicit GuestMemory(std::uint32_t size_bytes = 32u * 1024u * 1024u);
+     // Over memory that somebody else gives and keeps alive: main RAM and the 2 MiB of EDRAM.
+     GuestMemory(std::span<std::uint8_t> ram, std::span<std::uint8_t> vram);
++    // One more region, that the PSP does not have, at a free address below 0x20000000: the host keeps things there that guest code reads.
++    void give(std::uint32_t address, std::span<std::uint8_t> memory) noexcept {
++        given_at_ = address;
++        given_ = memory;
++    }
+ 
+     // The AOT fast paths below index cached region pointers, so an instance may
+     // not be relocated after construction.  Runtime owns exactly one by value
+@@ -292,7 +297,7 @@
+     [[nodiscard]] std::span<const std::uint8_t> vram_bytes() const noexcept;
+ 
+ private:
+-    enum class Region { Vram, Ram };
++    enum class Region { Vram, Ram, Given };
+     void bind();  // the inline fast paths to the main RAM
+     struct ResolvedAddress {
+         Region region;
+@@ -300,6 +305,9 @@
+     };
+ 
+     [[nodiscard]] ResolvedAddress resolve(std::uint32_t address, std::size_t length) const;
++    [[nodiscard]] bool is_given(std::uint32_t canonical_address, std::size_t length) const noexcept {
++        return canonical_address >= given_at_ && std::uint64_t{canonical_address} + length <= std::uint64_t{given_at_} + given_.size();
++    }
+     [[nodiscard]] bool is_vram_window(std::uint32_t canonical_address) const noexcept;
+     [[nodiscard]] std::size_t vram_offset(std::uint32_t canonical_address) const noexcept;
+     [[nodiscard]] std::span<std::uint8_t> region_bytes(Region region) const noexcept;
+@@ -351,6 +359,8 @@
+     std::vector<std::uint8_t> own_bytes_;
+     std::span<std::uint8_t> vram_;
+     std::span<std::uint8_t> bytes_;
++    std::uint32_t given_at_{};
++    std::span<std::uint8_t> given_;
+     // Cached view of bytes_ for the inline fast paths.  Neither region is ever
+     // resized after construction, so these stay valid for the object's life.
+     //
+diff --git a/src/guest_memory.cpp b/src/guest_memory.cpp
+--- a/src/guest_memory.cpp
++++ b/src/guest_memory.cpp
+@@ -112,7 +112,7 @@
+         return true;
+     if (c >= kPhysicalBase && end <= static_cast<std::uint64_t>(kPhysicalBase) + bytes_.size())
+         return true;
+-    return false;
++    return is_given(c, length);
+ }
+ 
+ GuestMemory::ResolvedAddress GuestMemory::resolve(std::uint32_t address, std::size_t length) const {
+@@ -122,11 +122,13 @@
+     const std::uint32_t c = canonical(address);
+     if (is_vram_window(c))
+         return {Region::Vram, vram_offset(c)};
++    if (is_given(c, length))
++        return {Region::Given, static_cast<std::size_t>(c - given_at_)};
+     return {Region::Ram, static_cast<std::size_t>(c - kPhysicalBase)};
+ }
+ 
+ std::span<std::uint8_t> GuestMemory::region_bytes(Region region) const noexcept {
+-    return region == Region::Vram ? vram_ : bytes_;
++    return region == Region::Vram ? vram_ : region == Region::Ram ? bytes_ : given_;
+ }
+ 
+ // The `_slow` bodies below are the original aot_* implementations, reached only
+@@ -307,6 +309,7 @@
+         if (offset + length <= vram_.size()) return vram_.data() + offset;
+         return nullptr;
+     }
++    if (is_given(c, length)) return given_.data() + (c - given_at_);
+     if (c < kPhysicalBase) return nullptr;
+     const std::size_t offset = static_cast<std::size_t>(c - kPhysicalBase);
+     if (offset + length <= bytes_.size()) return bytes_.data() + offset;

@@ -38,7 +38,7 @@ static void close_voices(Game &game) {
 GT_FUNCTION(0x08AEC8C0u, func_08AEC8C0, Word, (Game &game, u32 count, u32 first, u32 second)) {
     constexpr u32 kBlock = 0x08D41AD0u;
     constexpr u32 kRecordSize = 0x60B0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put(game, kBlock + 0x474u, 0xFFFFFFFFu);
     if (first != 2u && second != 2u) {
         const u32 opened = call_address(game, 0x08C7AB20u, {first, second}).v0;

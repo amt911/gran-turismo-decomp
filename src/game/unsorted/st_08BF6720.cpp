@@ -18,7 +18,7 @@ using namespace structured;
 // Calls the member pointer at binding + 0x14 on `base`, then the one at binding + 0x1C on what the first call returned. A member
 // pointer is {function or vtable offset, this adjustment << 1 | virtual flag}.
 static u32 call_bound_chain_151(Game &game, u32 binding, u32 base) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 first_adjust = s32_at(game, binding + 0x18u);
     const u32 first_function = word(game, binding + 0x14u);
     const u32 first_self = base + static_cast<u32>(first_adjust >> 1);
@@ -51,12 +51,12 @@ GT_FUNCTION(0x08BF6720u, func_08BF6720, Word, (Game &game, Ptr<Object_08BF6720> 
 // Inserts `value` (a3) into the container (a0) next to `iterator` (a2); a1 forces the flag given to the linker, otherwise the string
 // comparison with the iterator's key decides it. Returns the new node.
 GT_FUNCTION(0x08BF6E48u, func_08BF6E48, Word, (Game &game, Ptr<Object_08BF6E48> container, u32 flag, Ptr<Object_08BF6E48_2> iterator, Ptr<Object_08BF6E48_3> value)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 header = container + 4u;
     u32 before = 1u;
     if (flag == 0u && iterator != header) {
         before = 0u;
-        const Ptr<Object_08838DA8_1> text = value->f0.f0[0u];
+        const Ptr<Object_08838DA8_1> text = value->f0;
         const Ptr<Object_08838DA8_1> key = iterator->f10;
         const u32 length = word(game, text - 0xCu);
         const u32 key_length = word(game, key - 0xCu);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08BF6E48u, func_08BF6E48, Word, (Game &game, Ptr<Object_08BF6E48> 
     const Ptr<Object_08BF6E48_entry> entry = address_of(node->f10);
     if (entry != 0u) {
         func_08B88F44(game, pointer_cast<Object_08B88F44>(entry), address_of(value->f0));
-        const u32 counted = value->f0.f0[1u];
+        const u32 counted = value->f4;
         entry->f4 = counted;
         if (counted != 0u) gt_core_object_retain_weak(game, counted);
     }
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08BF6E48u, func_08BF6E48, Word, (Game &game, Ptr<Object_08BF6E48> 
 // Two bound member calls: the getter at binding (a1) + 0x14 on the object at a2, then the method at binding + 0x1C on its result,
 // which fills `out` (a0). Returns out.
 GT_FUNCTION(0x08BF8920u, func_08BF8920, Word, (Game &game, u32 out, Ptr<Object_08BF8920_1> binding, u32 base)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 first_adjust = binding->f18;
     const Ptr<Object_08BF8920_first_self> first_self = base + static_cast<u32>(first_adjust >> 1);
     const u32 first_function = binding->f14;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08BF8920u, func_08BF8920, Word, (Game &game, u32 out, Ptr<Object_0
 
 // Calls the member pointer at a0 + 4 (function) / a0 + 8 (adjustment and virtual flag) on the object at a1, passing a2.
 GT_FUNCTION(0x08BF8D48u, func_08BF8D48, Word, (Game &game, Ptr<Object_08BF8D48> binding, u32 base, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 adjust = signed_of(binding->f8);
     const Ptr<Object_08BF8D48_self> self = base + static_cast<u32>(adjust >> 1);
     u32 target;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08BF8D48u, func_08BF8D48, Word, (Game &game, Ptr<Object_08BF8D48> 
 // Runs 0x08BF8ECC over consecutive runs of a2 8-byte records in [a0, a1); the last, shorter run is a tail call.
 GT_FUNCTION(0x08BF8FC0u, func_08BF8FC0, Void, (Game &game, Ptr<Object_08BF8FC0> run, Ptr<Object_08BF8FC0_1> last, s32 step)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         while ((signed_of(last - run) >> 3) >= step) {
             const Ptr<Object_08BF8FC0> next = run + static_cast<u32>(step) * 8u;
             func_08BF8ECC(game, pointer_cast<Object_08BF8ECC>(run), next);
@@ -178,7 +178,7 @@ GT_FUNCTION(0x08BF93C8u, func_08BF93C8, Word, (Game &game, Ptr<Object_08BF93C8> 
 
 // Merge sort of the 8-byte entries in [a0, a1) with the buffer a2: runs of 7 are sorted first, then merged back and forth.
 GT_FUNCTION(0x08BFA07Cu, func_08BFA07C, Void, (Game &game, Ptr<Object_08BF8FC0> first, Ptr<Object_08BF8FC0_1> last, Ptr<Object_08BF93C8_4> buffer)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 count = signed_of(last - first) >> 3;
     const Ptr<Object_08BF9C34_1> buffer_end = address_of(buffer->f0[count]);
     func_08BF8FC0(game, first, last, 7u);
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08BFA640u, func_08BFA640, Void, (Game &game, Ptr<Object_08BF8FC0_1
     const s32 half = ((signed_of(last - first) >> 3) + 1) / 2;
     const Ptr<Object_08BF8FC0_1> middle = first + static_cast<u32>(half) * 8u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         if (signed_of(limit) < half) {
             func_08BFA640(game, first, middle, buffer, limit);
             func_08BFA640(game, middle, last, buffer, limit);
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08BFA8F8u, func_08BFA8F8, Void, (Game &game, Ptr<Object_08BF8FC0_1
         return;
     }
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08BFA8F8(game, first, middle);
         func_08BFA8F8(game, middle, last);
     }

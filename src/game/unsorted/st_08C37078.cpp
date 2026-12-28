@@ -40,7 +40,7 @@ static u32 member_chain_tail_r519(Game &game, u32 object, u32 a1, u32 holder, u3
     u32 target = 0u;
     u32 value = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         value = call_address(game, first, {a4, a1, holder, a3}).v0;
         const u32 adjust = word(game, object + 0x18u);
         const u32 base = word(game, holder);
@@ -71,7 +71,7 @@ static u32 member_chain_tail_r519(Game &game, u32 object, u32 a1, u32 holder, u3
 // Chains two member functions of the object (+0x14/+0x18 on *a2, then +0x1C/+0x20 on its result), builds a temporary
 // from the value with 0x08BF3BD0, assigns it to a1 and destroys it. a0 = object, a1 = destination, a2 = holder.
 GT_FUNCTION(0x08C37078u, func_08C37078, Word, (Game &game, Ptr<Object_08C36BAC> object, u32 destination, Ptr<Object_08C37078_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 adjust = object->f18;
     const u32 base = holder->f0;
     const u32 function = object->f14;
@@ -91,10 +91,10 @@ GT_FUNCTION(0x08C37078u, func_08C37078, Word, (Game &game, Ptr<Object_08C36BAC> 
     }
     const u32 value = call_pointer(game, next_method, {self, result}).v0;
 
-    const u32 temporary = frame.at(0u);
-    func_08BF3BD0(game, temporary, value);
-    if (destination != temporary) gt_core_holder_reset(game, destination, word(game, temporary));
-    return gt_core_holder_destroy(game, temporary);
+    GT_LOCAL(u32, temporary, 0u);
+    func_08BF3BD0(game, address_of(temporary), value);
+    if (destination != address_of(temporary)) gt_core_holder_reset(game, destination, temporary);
+    return gt_core_holder_destroy(game, &temporary);
 }
 
 // Member function chain of the object a0 on *a2, ending in a tail call that receives what 0x08AA2920(t0) returned.

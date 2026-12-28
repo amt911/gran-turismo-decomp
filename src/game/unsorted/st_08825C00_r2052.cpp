@@ -41,30 +41,34 @@ using namespace st_08825C00_r2052;
 // Rotates the object at self+0xC by three angles in degrees (f13, then f14, then f12) and puts back its four floats at +0x30.
 GT_FUNCTION(0x0887051Cu, func_0887051C, Void, (Game &game, Ptr<Object_0887051C> self, float angle_12, float angle_13, float angle_14)) {
     const float radians_per_degree = float_of(0x3C8EFA35u);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const Ptr<Object_0886CBE8_1> object = self->fC;
     const u32 x = bits(object->f30.f0[0u]);
     const u32 y = bits(object->f30.f0[1u]);
     const u32 z = bits(object->f30.f0[2u]);
     const u32 w = bits(object->f3C);
-    put(game, frame.at(0u), x);
-    put(game, frame.at(4u), y);
-    put(game, frame.at(8u), z);
-    put(game, frame.at(0xCu), w);
+    local_0 = x;
+    local_4 = y;
+    local_8 = z;
+    local_C = w;
     func_08B4F174(game, object, angle_13 * radians_per_degree);
     func_08B4F47C(game, self->fC, angle_14 * radians_per_degree);
     func_08B4F2E4(game, self->fC, angle_12 * radians_per_degree);
     const Ptr<Object_0886CBE8_1> target = self->fC;
-    bits(target->f30.f0[0u]) = word(game, frame.at(0u));
-    bits(target->f30.f0[1u]) = word(game, frame.at(4u));
-    bits(target->f30.f0[2u]) = word(game, frame.at(8u));
-    bits(target->f3C) = word(game, frame.at(0xCu));
+    bits(target->f30.f0[0u]) = local_0;
+    bits(target->f30.f0[1u]) = local_4;
+    bits(target->f30.f0[2u]) = local_8;
+    bits(target->f3C) = local_C;
 }
 
 // Feeds the holder's (a1) stream to self (a0) while 0x0886BAEC says 0: runs 0x08875AD8 on the cursor and skips that
 // string; at the end releases the owner's current slot item and drops self's counter at +0x82C (v0 = counter - 1).
 GT_FUNCTION(0x08875DB0u, func_08875DB0, Void, (Game &game, Ptr<Object_08875974> self, Ptr<Object_08875DB0_1> holder)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     func_0886B30C(game, self->f0, holder->f0->f30);
     for (;;) {
@@ -107,7 +111,7 @@ GT_FUNCTION(0x08875DB0u, func_08875DB0, Void, (Game &game, Ptr<Object_08875974> 
 GT_FUNCTION(0x08876188u, func_08876188, Void, (Game &game, Ptr<Object_08875418> object, u32 a1, u32 a2, u32 a3)) {
     const u32 flag = a2 & 0xFFu;
     const u32 mode = a3 & 0xFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     put(game, frame.at(0x20u), mode);
     const u32 values = frame.at(4u);
     func_08AB85F0(game, values, a1);

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0896.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08A1.hpp"
@@ -47,14 +48,15 @@ void adopt_holder(Game &game, u32 field, u32 holder) {
 // Script binding: resolves the target object from source, reads a 64-bit argument (a number or a name) from arguments[0] and applies it,
 // then lets up to two optional listeners, arguments[1] and arguments[2], contribute. count is the number of arguments.
 GT_FUNCTION(0x0884ED44u, MCarDriverParameter_setGroveAIParameter, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_0884ED44_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
     const s32 total = static_cast<s32>(count);
     if (total <= 0) return;
-    func_0884D660(game, frame.at(0x4u), source);
-    const u32 handle = word(game, frame.at(0x4u));
+    func_0884D660(game, &local_4, source);
+    const u32 handle = local_4;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088970EC> target = func_0884D3D8(game, handle);
-    gt_core_holder_destroy(game, frame.at(0x4u));
+    gt_core_holder_destroy(game, &local_4);
     CarDriverParameter_set_type(game, target, 1u);
 
     Ptr<u32> value = arguments->f0;
@@ -105,12 +107,13 @@ GT_FUNCTION(0x0884ED44u, MCarDriverParameter_setGroveAIParameter, Void, (Game &g
 
 // Refreshes the cached state at self+0x4508 from a lookup of key, keeping the two shared holders the lookup returns.
 GT_FUNCTION(0x08863630u, func_08863630, Void, (Game &game, Ptr<Object_08863348> self, u32 key)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(Object_08963418_1, local_0, 0u);
     const Ptr<Object_08863630_state> state = self + 0x4508u;
     if (func_089624FC(game, pointer_cast<Object_088D8B20_1>(state)) != 0u) return;
-    put(game, frame.at(0x0u), key);
-    put(game, frame.at(0x4u), 0u);
-    func_08963418(game, frame.at(0x8u), frame.at(0x0u));
+    local_0.f0 = key;
+    local_0.f4 = 0u;
+    func_08963418(game, frame.at(0x8u), &local_0);
     const u32 head = word(game, frame.at(0x8u));
     const u32 current = self->f44DC.f20.f10;
     const u32 first = word(game, frame.at(0xCu));
@@ -127,7 +130,7 @@ GT_FUNCTION(0x08863630u, func_08863630, Void, (Game &game, Ptr<Object_08863348> 
 
 // Static initialiser (priority 0xFFFF, initialise): constructs the unit's object and registers ten named entries.
 GT_FUNCTION(0x08A19834u, func_08A19834, Word, (Game &game, u32 initialise, u32 priority)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     if (initialise != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     func_0897D534(game, 0x08CF6298u, 0x08CA9D1Cu, 0x08A1A08Cu, 0x08A19F24u);
@@ -152,7 +155,7 @@ GT_FUNCTION(0x08A19834u, func_08A19834, Word, (Game &game, u32 initialise, u32 p
 
 // Destructor of self: drops the helper object, destroys the eight embedded members and releases four shared holders.
 GT_FUNCTION(0x08BD5394u, func_08BD5394, Void, (Game &game, Ptr<Object_08BD2D60> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0890153C> helper = self->f13C;
     self->f0 = 0x08CC5488u;
     if (helper != 0u) func_08AF75A0(game, helper);

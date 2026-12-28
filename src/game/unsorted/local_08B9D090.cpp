@@ -15,7 +15,7 @@ namespace {
 // Initialises one static pair: when the guard byte is zero and the object can be acquired, fills the object's
 // fields and lists and calls func_08B64494; returns the object in v0 and the last high word in v1.
 u64 static_pair(Game &game, u32 guard, u32 object, u32 inner, u32 outer) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 flag = static_cast<u32>(s8_at(game, guard));
     u32 high = 0x08D70000u;
     if (flag == 0u) {

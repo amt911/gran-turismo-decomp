@@ -21,8 +21,8 @@ u32 get_char(Game &game, u32 source) {
 GT_FUNCTION(0x089865DCu, func_089865DC, Word, (Game &game, Ptr<Object_08970758_1> source)) {
     constexpr u32 kEmptyRep = 0x08D74FD0u;
     constexpr u32 kEndOfInput = 0xFFFFFFFFu;
-    Frame frame(game, 0x40u);
-    const u32 string_slot = frame.at(4u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, string_slot, 4u);
 
     u32 current = get_char(game, source);
     if (current != 0x2Fu) {
@@ -30,24 +30,24 @@ GT_FUNCTION(0x089865DCu, func_089865DC, Word, (Game &game, Ptr<Object_08970758_1
             return current;
         }
         // '#': collect the line into a std::string.
-        put(game, string_slot, kEmptyRep + 0xCu);
+        string_slot = kEmptyRep + 0xCu;
         for (;;) {
-            Ptr<u8> characters = word(game, string_slot);
+            Ptr<u8> characters = string_slot;
             const u32 next_length = word(game, characters - 0xCu) + 1u;
             if (word(game, characters - 8u) < next_length || static_cast<s32>(word(game, characters - 4u)) > 0) {
-                func_08B864EC(game, string_slot, next_length);
-                characters = word(game, string_slot);
+                func_08B864EC(game, &string_slot, next_length);
+                characters = string_slot;
             }
             put8(game, characters + word(game, characters - 0xCu), static_cast<u8>(current));
-            characters = word(game, string_slot);
+            characters = string_slot;
             put(game, characters - 0xCu, next_length);
             put(game, characters - 4u, 0u);
             characters[next_length] = 0u;
             current = get_char(game, source);
             if (current == kEndOfInput || current == 0x0Au) break;
         }
-        func_089861BC(game, source, string_slot);
-        const Ptr<Object_089865DC_rep> rep = word(game, string_slot) - 0xCu;
+        func_089861BC(game, source, pointer_cast<Object_089861BC_1>(&string_slot));
+        const Ptr<Object_089865DC_rep> rep = string_slot - 0xCu;
         if (rep != kEmptyRep) {
             const u32 count = func_08B60804(game, address_of(rep->f8), kEndOfInput);
             if (static_cast<s32>(count) <= 0) func_08B8542C(game, rep);

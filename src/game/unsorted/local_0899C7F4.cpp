@@ -13,7 +13,7 @@ namespace {
 // 0x0899C7F4 and 0x0899CA0C (a0 = slot, a1..t0 = builder arguments): allocate 0x2C bytes, build, then store the block
 // into *a0 through 0x089BA130; the two differ only in the builder (0x0899C6E0 / 0x0899C900).
 u32 build_2c_and_store(Game &game, u32 slot, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 builder) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 sp = frame.at(0);
     const u32 block = func_08A5BC20(game, 0x2Cu, 4u);
     call_address(game, builder, {block, arg1, arg2, arg3, arg4});

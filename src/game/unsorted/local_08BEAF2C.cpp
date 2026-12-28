@@ -22,7 +22,7 @@ u32 call_member_then_tail(Game &game, u32 self, u32 object_pointer) {
     u32 low_before = 0u;
     u32 high_before = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 adjust = word(game, self + 0x18u);
         const u32 function = word(game, self + 0x14u);
         const u32 object = word(game, object_pointer);
@@ -78,9 +78,9 @@ GT_FUNCTION(0x08C2DCF8u, func_08C2DCF8, Word, (Game &game, Ptr<Object_08BEAF2C> 
 
 // Copies `length` bytes from `source` into the buffer owned by `self` when needed, then returns `self` or tail-calls the
 // buffer replace helper with the old length.
-GT_FUNCTION(0x08C74DD8u, func_08C74DD8, Word, (Game &game, Ptr<Object_08808608> self, Ptr<u8> source, u32 length)) {
-    Frame frame(game, 0x10u);
-    Ptr<Object_0880D054_2> buffer = self->f0[0u];
+GT_FUNCTION(0x08C74DD8u, func_08C74DD8, Word, (Game &game, Ptr<u32> self, Ptr<u8> source, u32 length)) {
+    GT_FRAME(0x10u);
+    Ptr<Object_0880D054_2> buffer = *self;
     const u32 old_length = word(game, buffer - 0xCu);
     if (length > 0x3FFFFFFCu) {
         return static_cast<u32>(func_08B5ADDC(game, 0x08CB58A0u));
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08C74DD8u, func_08C74DD8, Word, (Game &game, Ptr<Object_08808608> 
             } else {
                 gt_libc_memcpy(game, buffer, source, length);
             }
-            buffer = self->f0[0u];
+            buffer = *self;
         }
         put(game, buffer - 0x4u, 0u);
         put(game, buffer - 0xCu, length);

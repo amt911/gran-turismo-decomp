@@ -18,26 +18,26 @@ using WriteVector_t4065 = void (*)(Game &game, u32 object, u32 values);
 // Common body of a script property of four floats. Mode 0 puts the object's floats into `out` as a new array of Float objects,
 // mode 1 sets them from the array at `source`; returns what the last release answers.
 u32 vector_property_t4065(Game &game, u32 out, u32 receiver, u32 mode, u32 source, ReadVector_t4065 read, WriteVector_t4065 write) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Saved saved(game, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u}, {31u, 0x44u}});
     VisibleRegisters visible(game);
-    const u32 object_ref = frame.at(0x10u);
-    const u32 array_ref = frame.at(0x14u);
+    GT_LOCAL(u32, object_ref, 0x10u);
+    GT_LOCAL(u32, array_ref, 0x14u);
     const u32 values = frame.at(0x18u);
     visible.set(0u, mode);
     visible.set(1u, source);
     visible.set(2u, out);
-    visible.set(3u, object_ref);
-    func_08969244(game, object_ref, receiver);
+    visible.set(3u, address_of(object_ref));
+    func_08969244(game, address_of(object_ref), receiver);
     if (mode == 0u) {
-        const u32 object = word(game, object_ref);
+        const u32 object = object_ref;
         visible.set(0u, object);
         if (object == 0u) gt_core_null_object_check(game);
-        visible.set(4u, array_ref);
+        visible.set(4u, address_of(array_ref));
         read(game, values, object);
-        func_08A98C1C(game, array_ref, 4u);
+        func_08A98C1C(game, &array_ref, 4u);
         for (u32 i = 0u; i < 4u; ++i) {
-            const u32 array = word(game, array_ref);
+            const u32 array = array_ref;
             const float value = float_at(game, values + i * 4u);
             const u32 slot = word(game, array + 0x14u) + i * 4u;
             const u32 boxed = frame.at(0xCu - i * 4u);
@@ -53,33 +53,33 @@ u32 vector_property_t4065(Game &game, u32 out, u32 receiver, u32 mode, u32 sourc
             if (slot != boxed) gt_core_holder_reset(game, slot, word(game, boxed));
             gt_core_holder_destroy(game, boxed);
         }
-        if (out != array_ref) gt_core_holder_reset(game, out, word(game, array_ref));
-        gt_core_holder_destroy(game, array_ref);
+        if (out != address_of(array_ref)) gt_core_holder_reset(game, out, array_ref);
+        gt_core_holder_destroy(game, &array_ref);
     } else if (mode == 1u) {
-        visible.set(4u, array_ref);
-        func_08A98674(game, array_ref, source);
+        visible.set(4u, address_of(array_ref));
+        func_08A98674(game, &array_ref, source);
         put(game, values, 0u);
         put(game, values + 4u, 0u);
         put(game, values + 8u, 0u);
         put(game, values + 0x0Cu, 0u);
         for (u32 i = 0u; i < 4u; ++i) {
-            const u32 array = word(game, array_ref);
+            const u32 array = array_ref;
             const u32 element = word(game, word(game, array + 0x14u) + i * 4u);
             visible.set(0u, element);
             if (element == 0u) gt_core_null_object_check(game);
             const u32 to_float = word(game, word(game, element) + 0x54u);
             put_float(game, values + i * 4u, call_pointer(game, to_float, {element}).f0);
         }
-        const u32 object = word(game, object_ref);
+        const u32 object = object_ref;
         visible.set(0u, object);
         if (object == 0u) gt_core_null_object_check(game);
         write(game, object, values);
-        gt_core_holder_destroy(game, array_ref);
+        gt_core_holder_destroy(game, &array_ref);
     } else {
-        visible.set(4u, array_ref);
+        visible.set(4u, address_of(array_ref));
         low_word_before(game, 1u);
     }
-    return gt_core_holder_destroy(game, object_ref);
+    return gt_core_holder_destroy(game, &object_ref);
 }
 
 } // namespace

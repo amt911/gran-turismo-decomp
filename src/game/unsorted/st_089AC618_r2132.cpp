@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089AC618 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B4.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/089C.hpp"
@@ -27,7 +28,8 @@ using namespace structured;
 // and end caps when style+8 / style+4 are set and draws them, then finishes with 0x089A8C24 and virtual slot 0x154.
 GT_FUNCTION(0x089AC618u, func_089AC618, Void,
             (Game &game, Ptr<Object_08809BB0_1> drawer, Ptr<Object_089A90B4_1> points, u32 transform, Ptr<Object_089AC618_3> style, float count, float width, float end_length, float end_ratio, float start_length, float start_ratio)) {
-    Frame frame(game, 0x110u);
+    GT_FRAME(0x110u);
+    GT_LOCAL(Object_08B4AC54, local_8, 8u);
     const u32 binding = frame.at(0x18u);
     const u32 quad = frame.at(0x78u);
     put(game, frame.at(0xA8u), points);
@@ -54,7 +56,7 @@ GT_FUNCTION(0x089AC618u, func_089AC618, Void,
         u32 point = word(game, frame.at(0xACu));
         func_08B4AC54(game, frame.at(0u), word(game, frame.at(0xA8u)), transform);
         for (s32 i = 1; i < segments; ++i, point += 8u) {
-            func_08B4AC54(game, frame.at(8u), point, transform);
+            func_08B4AC54(game, &local_8, point, transform);
             if (i == segments - 1) {
                 const float t = count - static_cast<float>(i);
                 const float x0 = float_at(game, point - 8u), y0 = float_at(game, point - 4u);
@@ -62,10 +64,10 @@ GT_FUNCTION(0x089AC618u, func_089AC618, Void,
                 const float last_x = x0 + psp_mul(t, float_at(game, point) - x0);
                 put_float(game, frame.at(0x14u), last_y);
                 put_float(game, frame.at(0x10u), last_x);
-                func_08B4AC54(game, frame.at(8u), frame.at(0x10u), transform);
+                func_08B4AC54(game, &local_8, frame.at(0x10u), transform);
             }
             const float prev_x = float_at(game, frame.at(0u)), prev_y = float_at(game, frame.at(4u));
-            const float cur_x = float_at(game, frame.at(8u)), cur_y = float_at(game, frame.at(0xCu));
+            const float cur_x = local_8.f0, cur_y = local_8.f4;
             const float step_x = cur_x - prev_x;
             const float step_y = cur_y - prev_y;
             const float length = std::sqrt(psp_mul(step_x, step_x) + psp_mul(step_y, step_y));
@@ -114,7 +116,7 @@ GT_FUNCTION(0x089AC618u, func_089AC618, Void,
                 put_float(game, frame.at(0x74u), ratio_x + ext_y);
             }
             if (i == segments - 1 && style->f4 != 0u) {
-                const float to_x = float_at(game, frame.at(8u)), to_y = float_at(game, frame.at(0xCu));
+                const float to_x = local_8.f0, to_y = local_8.f4;
                 if (end_length == 0.0f) end_length = half;
                 const float b = psp_mul(end_length, step_y / length);
                 const float a = psp_mul(end_length, step_x / length);
@@ -132,9 +134,9 @@ GT_FUNCTION(0x089AC618u, func_089AC618, Void,
                 put_float(game, frame.at(0x54u), ratio_x + ext_y);
             }
             put(game, frame.at(0xA0u), 0u);
-            put(game, frame.at(0u), word(game, frame.at(8u)));
+            put(game, frame.at(0u), bits(local_8.f0));
             put(game, quad, word(game, quad + 0x10u));
-            put(game, frame.at(4u), word(game, frame.at(0xCu)));
+            put(game, frame.at(4u), bits(local_8.f4));
             for (u32 k = 4u; k != 0x10u; k += 4u) put(game, quad + k, word(game, quad + 0x10u + k));
         }
     }
@@ -155,7 +157,8 @@ GT_FUNCTION(0x089AC618u, func_089AC618, Void,
 // and `self[0x152]` is 1, a table-driven path when the scale at +0x170/+0x174 is positive, else the plain draw with the
 // second argument (t1) passed along. a2/a3 are forwarded to the draw helpers. v0 is the last call's.
 GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 count, u32 arg2, Ptr<Object_089C5148_3> arg3, Ptr<Object_089C5148_4> flags, u32 extra)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
+    GT_LOCAL(Object_08AFA5C0, local_0, 0u);
     if (signed_of(count) < 0) return;
     if (flags == 0u || self->f118 == 0u) {
         func_08B54FB8(game, 2u);
@@ -167,10 +170,10 @@ GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1
     }
     if (self->f152 == 1) {
         const Ptr<Object_089C5FE0_record> record = 0x08C8CC54u;
-        put(game, frame.at(0xCu), record->fC);
-        put(game, frame.at(8u), record->f8);
-        put(game, frame.at(4u), record->f4);
-        put(game, frame.at(0u), record->f0);
+        local_0.f0[0].fC = record->fC;
+        local_0.f0[0].f8 = record->f8;
+        local_0.f0[0].f4 = record->f4;
+        local_0.f0[0].f0 = record->f0;
         const float value = func_089A8BF4(game, self);
         const u32 handle = func_08964254(game, self + 0x160u, value);
         func_08B58874(game, 0x64u);
@@ -180,7 +183,7 @@ GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1
         func_08B57820(game, 0x65u, 0u, 0xFF000000u);
         func_08B57820(game, 0x65u, 1u, 0xFF000000u);
         func_08B57820(game, 0x65u, 4u, 0xFFFFFFFFu);
-        func_08B57AB8(game, 0x65u, 0xDu, frame.at(0u));
+        func_08B57AB8(game, 0x65u, 0xDu, pointer_cast<float>(&local_0));
         func_08B5730C(game, 1u, 1u, handle & 0xFF000000u);
         func_08B5730C(game, 1u, 4u, handle);
         func_08B572C8(game, 1u, 0.0f);
@@ -197,22 +200,22 @@ GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1
     func_089A8C40(game, self, 0u);
     if (0.0f < self->f170 || 0.0f < self->f174) {
         const u32 sink = func_08AFAA04(game);
-        func_08AFB4B4(game, frame.at(0u));
-        func_08AFAD8C(game, frame.at(0u), 0x40u, 1u, 2u, 0u, 0u);
-        func_08AFA5C0(game, frame.at(0u));
-        const Ptr<Object_089C5FE0_entry> entry = func_08AFAA78(game, frame.at(0u));
+        func_08AFB4B4(game, &local_0);
+        func_08AFAD8C(game, &local_0, 0x40u, 1u, 2u, 0u, 0u);
+        func_08AFA5C0(game, &local_0);
+        const Ptr<Object_089C5FE0_entry> entry = func_08AFAA78(game, &local_0);
         entry->fC = 1.0f;
         entry->f8 = 1.0f;
         func_08B52578(game, pointer_cast<Object_08AF6CE0>(entry));
-        const Ptr<u16> table = call_virtual(game, frame.at(0u), 0x48u, {frame.at(0u), 0u, 0u, 0u, 0u}).v0;
+        const Ptr<u16> table = call_virtual(game, address_of(local_0), 0x48u, {address_of(local_0), 0u, 0u, 0u, 0u}).v0;
         for (u32 i = 0u; i != 0x40u; ++i) table[i] = 0xFFFFFFFFu;
         func_08B55B90(game);
         call_virtual(game, sink, 0x18u, {sink});
         func_08B57DE8(game, 0xFFFFFFFFu);
-        func_089C4810(game, self, self->f178.f8.f0[1u]);
+        func_089C4810(game, self, self->f178.fC);
         func_08B55AAC(game, 2u, 0x8000u);
         func_089C5394(game, 0.0f, 0.0f, 100.0f, 100.0f, 0.0f, 0.0f, 64.0f, 1.0f);
-        func_08AFB0F8(game, frame.at(0u));
+        func_08AFB0F8(game, &local_0);
         func_08B54FB8(game, 2u);
         return;
     }

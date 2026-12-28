@@ -73,8 +73,9 @@ GT_FUNCTION(0x08A5BA28u, gt_core_object_retain, Word, (Game &game, u32 object)) 
 
 // Strong release: the last reference disposes of the object (vtable slot 2), then drops the weak reference.
 GT_FUNCTION(0x08A5B970u, gt_core_object_release, Word, (Game &game, Ptr<Object_08A5B970> object)) {
-    Frame frame(game, 0x10u);
-    put(game, frame.at(0u), object);
+    GT_FRAME(0x10u);
+    GT_LOCAL(u32, local_0, 0u);
+    local_0 = object;
     if (bump(game, object, kStrong, ~0u) != 1u) return 1u;
     (void)call_pointer(game, virtual_function(game, object, kDisposeSlot), {object});
     frame.close();
@@ -120,9 +121,11 @@ GT_FUNCTION(0x08A5BA98u, func_08A5BA98, Void, (Game &game, Ptr<Object_08A5BA98> 
 
 // holder_reset(holder *h, object *p): retains p, releases the previous object, stores p.
 GT_FUNCTION(0x08A5BAD8u, gt_core_holder_reset, Word, (Game &game, Ptr<Object_08A5BAD8> holder, u32 object)) {
-    Frame frame(game, 0x10u);
-    put(game, frame.at(4u), holder);
-    put(game, frame.at(0u), object);
+    GT_FRAME(0x10u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    local_4 = holder;
+    local_0 = object;
     if (object != 0u) (void)gt_core_object_retain(game, object);
     const u32 previous = holder->f0;
     u32 result = previous;
@@ -132,8 +135,8 @@ GT_FUNCTION(0x08A5BAD8u, gt_core_holder_reset, Word, (Game &game, Ptr<Object_08A
 }
 
 // holder_destroy(holder *h): releases the held object, if any (the word itself is left as is).
-GT_FUNCTION(0x08A5B9ECu, gt_core_holder_destroy, Word, (Game &game, Ptr<Object_08808608> holder)) {
-    const Ptr<Object_0881B068> object = holder->f0[0u];
+GT_FUNCTION(0x08A5B9ECu, gt_core_holder_destroy, Word, (Game &game, Ptr<u32> holder)) {
+    const Ptr<Object_0881B068> object = *holder;
     if (object != 0u) return gt_core_object_release(game, pointer_cast<Object_08A5B970>(object));
     return object;
 }

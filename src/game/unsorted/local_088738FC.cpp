@@ -15,7 +15,7 @@ namespace {
 
 // Builds the static record at `object` once, under the one-time `guard`. Returns the object, with v1 as the high word.
 u64 static_object_record(Game &game, u32 guard, u32 object, u32 pointer, u32 class_pointer) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (s8_at(game, guard) != 0) return pair(object, 0x08D70000u);
     const u64 acquired = func_08B6441C(game, guard);
     if (static_cast<u32>(acquired) == 0u) return pair(object, static_cast<u32>(acquired >> 32));
@@ -44,7 +44,9 @@ u32 current_entry_024(Game &game, u32 table) {
 // If the object or its current entry at +0x14 is busy, calls 0x08AF7CB8. Otherwise passes to 0x08AF7C8C up to four square
 // slices of the buffer (the object's, or the one of the entry at +0xC), or four empty ones when there is nothing to show.
 GT_FUNCTION(0x088738FCu, func_088738FC, Word, (Game &game, Ptr<Object_088738FC> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     u32 busy = self->f8;
     if (busy == 0u) {
         const Ptr<Object_088738FC_entry> entry = current_entry_024(game, self->f14);
@@ -73,8 +75,8 @@ GT_FUNCTION(0x088738FCu, func_088738FC, Word, (Game &game, Ptr<Object_088738FC> 
         u32 row = 0u;
         for (s32 index = 0;; ++index) {
             // The minimum is picked in the frame on every test.
-            put(game, frame.at(4u), 4u);
-            put(game, frame.at(0u), static_cast<u32>(slices));
+            local_4 = 4u;
+            local_0 = static_cast<u32>(slices);
             if (index >= count) break;
             const s32 area = signed_of(size * row);
             row += size;

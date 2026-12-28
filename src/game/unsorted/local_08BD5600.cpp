@@ -39,8 +39,7 @@ void release_shared(Game &game, u32 object) {
 // +0x18, +0x10 and +8 are released; the vtable 0x08CD7118 goes in and it tail-calls func_08B64654(self).
 GT_FUNCTION(0x08BD5600u, func_08BD5600, Void, (Game &game, Ptr<Object_08BD2D60> self)) {
     {
-        Frame frame(game, 0x10u);
-        (void)frame;
+        GT_FRAME(0x10u);
         self->f0 = 0x08CC5488u;
         const Ptr<Object_0890153C> member = self->f13C;
         if (member != 0u) func_08AF75A0(game, member);

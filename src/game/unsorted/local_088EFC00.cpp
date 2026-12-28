@@ -50,7 +50,7 @@ GT_FUNCTION(0x088EFC00u, func_088EFC00, Void, (Game &game, Ptr<Object_088DB5CC_1
 
 GT_FUNCTION(0x08C595BCu, func_08C595BC, Word, (Game &game, Ptr<Object_08C595BC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         release_flagged_members(game, self, 0x08CDBAD8u);
     }
     return func_08B5C280(game, address_of(self->f0));
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08C595BCu, func_08C595BC, Word, (Game &game, Ptr<Object_08C595BC> 
 
 GT_FUNCTION(0x08C59630u, func_08C59630, Word, (Game &game, Ptr<Object_08C595BC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         release_flagged_members(game, self, 0x08CDBAD8u);
     }
     return func_08B5C280(game, address_of(self->f0));

@@ -96,7 +96,7 @@ GT_FUNCTION(0x08890068u, func_08890068, Word, (Game &game, Ptr<Object_0888F53C> 
 GT_FUNCTION(0x08963418u, func_08963418, Void, (Game &game, Ptr<Object_08963418> self, Ptr<Object_08963418_1> source)) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 first_id = source->f0;
     const u32 second_id = source->f4;
     for (u32 i = 0; i < 4u; ++i) self->f0[i] = 0u;

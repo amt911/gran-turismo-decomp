@@ -29,7 +29,8 @@ u32 push_value(Game &game, u32 list, u32 value, u32 slot) {
 
 // Add message to the list at self + head_offset, keyed by the word at key_pointer.
 u32 add_to_keyed_list(Game &game, u32 self, u32 key_pointer, u32 head_offset, u32 message) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 key = word(game, key_pointer);
     const u32 current = word(game, 0x08CF6FDCu);
     const u32 head = self + head_offset;
@@ -61,8 +62,8 @@ u32 add_to_keyed_list(Game &game, u32 self, u32 key_pointer, u32 head_offset, u3
     const u32 list = node + 0xCu;
     const u32 created = func_08A65A54(game, 0u);
     const u32 value = func_08A8C628(game, self, created);
-    put(game, frame.at(0u), value);
-    return push_value(game, list, value, frame.at(0u));
+    local_0 = value;
+    return push_value(game, list, value, address_of(local_0));
 }
 
 } // namespace

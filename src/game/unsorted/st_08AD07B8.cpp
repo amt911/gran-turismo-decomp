@@ -17,7 +17,7 @@ using namespace structured;
 // Resets the object's transform at this+0x248, zeroes the two words at this+0x360, then tail-calls the rebuild at this+0x368.
 GT_FUNCTION(0x08AD07B8u, func_08AD07B8, Void, (Game &game, Ptr<Object_08AD07B8> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B0CC04(game, address_of(self->f248));
         self->f248.f20.fF8.f0 = 0u;
         self->f248.f20.fF8.f4 = 0u;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08AD39E4u, func_08AD39E4, Word, (Game &game, Ptr<Object_08AD393C> 
 
 // Finds the first entry in self's list (count +0x18, entries +0x1C) whose string equals a1 per guest::strcmp; its index or -1.
 GT_FUNCTION(0x08AD3A14u, func_08AD3A14, Word, (Game &game, Ptr<Object_08AD393C> self, Ptr<u8> text)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 count = self->f18;
     if (count != 0u) {
         Ptr<u32> cursor = self->f1C;

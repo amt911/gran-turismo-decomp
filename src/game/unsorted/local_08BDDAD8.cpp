@@ -13,7 +13,7 @@ namespace {
 // Copies `object`'s source bytes into `destination` two at a time, trims the length word at object + 4 by the paired distance,
 // then calls `callee` with the destination past the copy and the old length word.
 void copy_pairs_and_trim(Game &game, u32 object, u32 destination, u32 source_start, u32 callee) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 pairs = static_cast<s32>(word(game, object + 4u) - source_start) >> 1;
     u32 source = source_start;
     u32 out = destination;

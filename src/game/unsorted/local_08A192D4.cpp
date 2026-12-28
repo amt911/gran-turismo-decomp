@@ -43,19 +43,19 @@ void release_string(Game &game, u32 data, u32 scratch) {
 
 GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> self, Ptr<Object_08A192D4_1> out)) {
     constexpr u32 kEmptyRep = 0x08D74FD0u;
-    Frame frame(game, 0x90u);
-    const u32 name = frame.at(0x0Cu);
-    const u32 name_vector = frame.at(0x34u);
-    Ptr<Object_08808D54> klass = self->f14.f0[0u];
+    GT_FRAME(0x90u);
+    GT_LOCAL(u32, name, 0xCu);
+    GT_LOCAL(Object_089E8408_current, name_vector, 0x34u);
+    Ptr<Object_08808D54> klass = self->f14;
     if (klass == 0u) gt_core_null_object_check(game);
-    func_08A7F8E8(game, name, klass, 0u, 0x08CA9CCCu);
-    func_08A76724(game, name_vector, name);
-    func_08A8DB8C(game, out, name_vector);
-    func_08A75A88(game, name_vector);
+    func_08A7F8E8(game, &name, klass, 0u, 0x08CA9CCCu);
+    func_08A76724(game, &name_vector, address_of(name));
+    func_08A8DB8C(game, out, address_of(name_vector));
+    func_08A75A88(game, &name_vector.f0[0]);
 
     const u32 tree = frame.at(0x40u);
     const u32 header = frame.at(0x44u);
-    klass = self->f14.f0[0u];
+    klass = self->f14;
     put(game, frame.at(0x54u), 0u);
     put(game, header, 0u);
     put(game, frame.at(0x48u), 0u);
@@ -64,18 +64,18 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> 
     if (klass == 0u) gt_core_null_object_check(game);
     func_08A7D1F8(game, klass, tree);
 
-    const u32 owner_ref = frame.at(0x10u);
-    const u32 owner_slot = frame.at(8u);
-    const u32 text = frame.at(0x14u);
-    const u32 found = frame.at(0x18u);
-    const u32 wrapper = frame.at(4u);
-    const u32 entry_name = frame.at(0x1Cu);
-    const u32 lookup_name = frame.at(0x28u);
+    GT_LOCAL(u32, owner_ref, 0x10u);
+    GT_LOCAL(u32, owner_slot, 8u);
+    GT_LOCAL(u32, text, 0x14u);
+    GT_LOCAL(u32, found, 0x18u);
+    GT_LOCAL(u32, wrapper, 4u);
+    GT_LOCAL(Object_089E8408_current, entry_name, 0x1Cu);
+    GT_LOCAL(Object_089E8408_current, lookup_name, 0x28u);
     Ptr<Object_08A192D4_node> node = word(game, frame.at(0x4Cu));
     while (node != header) {
         Ptr<Object_08A192D4_member> member = member_of(game, node);
         const u32 first_owner = owner_of(game, member);
-        const Ptr<Object_08808D54> own_class = self->f14.f0[0u];
+        const Ptr<Object_08808D54> own_class = self->f14;
         member = node->f14;
         if (first_owner == own_class) {
             member = member_of(game, node);
@@ -87,45 +87,45 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> 
             const Ptr<Object_08A192D4_owner_pointer> owner_pointer = member->f10;
             if (owner_pointer != 0u && owner_pointer->f4 != 0u) {
                 member = member_of(game, node);
-                put(game, owner_slot, owner_of(game, member));
-                func_08A7C0E0(game, owner_ref, owner_slot);
-                const Ptr<Object_08808D54> owner = word(game, owner_ref);
+                owner_slot = owner_of(game, member);
+                func_08A7C0E0(game, &owner_ref, address_of(owner_slot));
+                const Ptr<Object_08808D54> owner = owner_ref;
                 if (owner == 0u) gt_core_null_object_check(game);
-                func_08A7F8E8(game, text, owner, 0u, 0x08CA9CCCu);
-                func_08A76724(game, lookup_name, text);
-                func_08A8CE2C(game, found, out, lookup_name);
-                func_08A75A88(game, lookup_name);
-                if (word(game, found) == 0u) {
-                    const Ptr<Object_08808D54> registered = word(game, owner_ref);
+                func_08A7F8E8(game, &text, owner, 0u, 0x08CA9CCCu);
+                func_08A76724(game, &lookup_name, address_of(text));
+                func_08A8CE2C(game, pointer_cast<Object_08A8CE2C>(&found), out, pointer_cast<Object_08A8CE2C_2>(&lookup_name));
+                func_08A75A88(game, &lookup_name.f0[0]);
+                if (found == 0u) {
+                    const Ptr<Object_08808D54> registered = owner_ref;
                     if (registered == 0u) gt_core_null_object_check(game);
                     const u32 owner_name = func_08A7BCC0(game, registered);
-                    func_08A7B544(game, wrapper, owner_name, owner_ref);
-                    const Ptr<Object_08A192D4_object> object = word(game, wrapper);
+                    func_08A7B544(game, address_of(wrapper), owner_name, address_of(owner_ref));
+                    const Ptr<Object_08A192D4_object> object = wrapper;
                     if (object == 0u) gt_core_null_object_check(game);
                     const Ptr<Object_08A192D4_table_v2> table = object->f0;
                     const u32 method = table->f28;
                     call_pointer(game, method, {object, out});
-                    gt_core_holder_destroy(game, wrapper);
+                    gt_core_holder_destroy(game, &wrapper);
                 }
-                func_08A76724(game, entry_name, text);
+                func_08A76724(game, &entry_name, address_of(text));
                 member = member_of(game, node);
                 const u32 member_name = func_08A5D444(game, member);
-                func_08A9032C(game, out, entry_name, member_name, node + 0x10u);
-                func_08A75A88(game, entry_name);
-                gt_core_holder_destroy(game, found);
-                const u32 data = word(game, text);
+                func_08A9032C(game, out, address_of(entry_name), member_name, node + 0x10u);
+                func_08A75A88(game, &entry_name.f0[0]);
+                gt_core_holder_destroy(game, &found);
+                const u32 data = text;
                 const u32 rep = data - 0xCu;
                 if (rep != kEmptyRep &&
                     static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0)
                     func_08B8542C(game, rep);
-                gt_core_holder_destroy(game, owner_ref);
+                gt_core_holder_destroy(game, &owner_ref);
             }
         }
         node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
     }
     func_08A8C1C4(game, out);
     func_08C00860(game, tree, word(game, frame.at(0x48u)));
-    release_string(game, word(game, name), frame.at(0u));
+    release_string(game, name, frame.at(0u));
 }
 
 } // namespace gt::game

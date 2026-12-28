@@ -81,10 +81,12 @@ GT_FUNCTION(0x0883A4D8u, func_0883A4D8, Word, (Game &game, Ptr<Object_0883A4D8> 
         {0x08C9C34Cu, 0x0884125Cu}, {0x08C9C360u, 0x088414ACu}, {0x08C9C378u, 0x08840D84u},
         {0x08C9C390u, 0x08840F04u}, {0x08C9C398u, 0x08840FA8u},
     };
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     make_script_class(game, holder, 0x08C9BD74u, frame.at(0u), frame.at(4u));
-    add_long_constant(game, holder, frame.at(0xCu), 0x08C9BD84u, 0xFFFFFFFFu);
-    add_long_constant(game, holder, frame.at(8u), 0x08C9BD90u, 0u);
+    add_long_constant(game, holder, address_of(local_C), 0x08C9BD84u, 0xFFFFFFFFu);
+    add_long_constant(game, holder, address_of(local_8), 0x08C9BD90u, 0u);
     register_methods(game, holder, kMethods);
     return holder;
 }
@@ -102,13 +104,14 @@ GT_FUNCTION(0x08A1ED68u, func_08A1ED68, Word, (Game &game, Ptr<Object_08858E20> 
         {0x08CAA5A8u, 0x08A1F5D4u}, {0x08CAA5B8u, 0x08A1F520u}, {0x08CAA5C8u, 0x08A1F174u},
         {0x08CAA5DCu, 0x08A1F328u},
     };
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     register_methods(game, holder, kFirst);
     const Ptr<Object_08808D54> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    adhoc_new_integer_object(game, frame.at(0u), 0x481907FFu);
-    func_08B86E98(game, object, 0x08CAA56Cu, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), 0x481907FFu);
+    func_08B86E98(game, object, 0x08CAA56Cu, &local_0);
+    gt_core_holder_destroy(game, &local_0);
     return register_methods(game, holder, kSecond);
 }
 
@@ -121,7 +124,7 @@ GT_FUNCTION(0x08A20010u, func_08A20010, Void, (Game &game, u32 holder)) {
         {0x08CAA724u, 0x08A20514u}, {0x08CAA734u, 0x08A2055Cu}, {0x08CAA740u, 0x08A205ACu},
         {0x08CAA74Cu, 0x08A205FCu},
     };
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     make_script_class(game, holder, 0x08CAA6BCu, frame.at(0u), frame.at(4u));
     register_methods(game, holder, kMethods);
 }
@@ -136,7 +139,7 @@ GT_FUNCTION(0x08A270ACu, func_08A270AC, Void, (Game &game, u32 holder)) {
         {0x08CAB480u, 0x08A27610u}, {0x08CAB490u, 0x08A26E28u}, {0x08CAB4A0u, 0x08A276E8u},
         {0x08CAB4B0u, 0x08A277C0u},
     };
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     make_script_class(game, holder, 0x08CAB3D8u, frame.at(0u), frame.at(4u));
     register_methods(game, holder, kMethods);
 }

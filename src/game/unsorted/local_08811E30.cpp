@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/functions/0880.hpp"
@@ -40,7 +41,8 @@ inline std::array<float, 4> record_floats(Game &game, u32 row) {
 // as rows at +0x300: func_089DB078(w, 0; s % 10), index 2 (s / 10 % 6), index 4 (s / 60 % 10) and index 6 (s / 600 % 10, record
 // 0x08CE29F0 when 0); finally self[0x178][0xE0] |= 0x4000.
 GT_FUNCTION(0x08811E30u, func_08811E30, Void, (Game &game, Ptr<Object_08811E30> self, u32 n)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(Object_08A69B3C, local_0, 0u);
     if (!(n < self->f290)) {
         const Ptr<Object_08811E30_overlay> overlay = self->f178;
         const u32 flags = overlay->fE0 & ~0x4000u;
@@ -52,13 +54,13 @@ GT_FUNCTION(0x08811E30u, func_08811E30, Void, (Game &game, Ptr<Object_08811E30> 
     if (seconds == self->f294) return;
     const Ptr<Object_08811E30_overlay> overlay = self->f178;
     self->f294 = seconds;
-    const u32 record = frame.at(4u);
-    func_08A69B3C(game, frame.at(0u), 0x08C98878u);
-    func_08969160(game, record);
-    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(overlay), record, frame.at(0u));
-    const Ptr<Object_0880E024_1> window = word(game, record);
-    gt_core_holder_destroy(game, record);
-    func_08A69D68(game, frame.at(0u));
+    GT_LOCAL(u32, record, 4u);
+    func_08A69B3C(game, &local_0, 0x08C98878u);
+    func_08969160(game, &record);
+    func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(overlay), address_of(record), address_of(local_0));
+    const Ptr<Object_0880E024_1> window = record;
+    gt_core_holder_destroy(game, &record);
+    func_08A69D68(game, &local_0.f0);
     if (window == 0u) return;
     const Ptr<u32> list = address_of(self->f224);
     if (func_089DDC94(game, window) != 0xAu) {

@@ -38,7 +38,9 @@ GT_FUNCTION(0x08C6D18Cu, func_08C6D18C, DoubleWord, (Game &game, Ptr<Object_08C5
     const Ptr<Object_08C6B8FC_3> state = a3;
     const Ptr<Object_08C6D18C_4> watcher = a4;
     const Ptr<u32> out = a5;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32[2], local_C, 0xCu);
     const u32 flags = state->fC;
     const u32 b_node = record_b->f0;
     const u32 a_value = record_a->f4;
@@ -47,12 +49,12 @@ GT_FUNCTION(0x08C6D18Cu, func_08C6D18C, DoubleWord, (Game &game, Ptr<Object_08C5
     state->fC = (flags & 0xFFFFFFB5u) | 8u;
     put(game, frame.at(0x18u), a_value);
     put(game, frame.at(0x14u), a_node);
-    put(game, frame.at(0x10u), b_value);
-    put(game, frame.at(0x0Cu), b_node);
-    const u64 end = func_08C6C56C(game, self, frame.at(0x14u), frame.at(0x0Cu), state, watcher, frame.at(0u));
+    local_C[1] = b_value;
+    local_C[0] = b_node;
+    const u64 end = func_08C6C56C(game, self, frame.at(0x14u), address_of(local_C[0]), state, watcher, address_of(local_0));
     const u32 watched = watcher->f0;
     state->fC = flags;
-    if ((watched & 4u) == 0u) *out = word(game, frame.at(0u));
+    if ((watched & 4u) == 0u) *out = local_0;
     return pair(static_cast<u32>(end), static_cast<u32>(end >> 32));
 }
 
@@ -63,7 +65,7 @@ GT_FUNCTION(0x08C6F6B4u, func_08C6F6B4, Word, (Game &game, Ptr<Object_08C6F458> 
     const Ptr<Object_08C6F6B4_1> owner = a1;
     const u32 value = a2;
     const u32 mode = a4;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     self->f0[0u] = 0xFFFFFFFFu;
     self->f0[1u] = 0xFFFFFFFFu;
     for (u32 offset = 8u; offset < 0x20u; offset += 4u) put(game, self + offset, 0u);
@@ -83,7 +85,7 @@ GT_FUNCTION(0x08C6F7E8u, func_08C6F7E8, Word, (Game &game, Ptr<Object_08C6F458> 
     u32 result;
     u32 stream;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         result = func_08B79698(game, self->f20);
         stream = self->f20;
     }
@@ -100,7 +102,7 @@ GT_FUNCTION(0x08C6FE68u, func_08C6FE68, Word, (Game &game, u32 a0, u32 method)) 
 GT_FUNCTION(0x08C6FEA8u, func_08C6FEA8, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     const Ptr<u32> self = a0;
     const u32 method = a1;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 base = self + word(game, *self - 0xCu);
     call_pointer(game, method, {base, method});
     return self;
@@ -109,7 +111,7 @@ GT_FUNCTION(0x08C6FEA8u, func_08C6FEA8, Word, (Game &game, Ptr<u32> a0, u32 a1))
 // Constructs the object: its part at +4 by 0x08B65660, then the two vtables and the cleared fields of that part.
 GT_FUNCTION(0x08C6FF80u, func_08C6FF80, Word, (Game &game, Ptr<Object_08C6FF80> object)) {
     const Ptr<Object_08B6534C> part = address_of(object->f4);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B65660(game, part);
     object->f4.f0 = 0x08CDBDA8u;
     part->f74 = 0u;
@@ -131,7 +133,7 @@ GT_FUNCTION(0x08C70078u, func_08C70078, Word, (Game &game, Ptr<Object_08C70078> 
     const u32 data = a1;
     const u32 count = a2;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08C70078_info> info = self + word(game, self->f0 - 0xCu);
         const u32 sink = info->f78;
         if ((result = call_virtual(game, sink, 0x30u, {sink, data, count}).v0) == count) return result;
@@ -147,7 +149,7 @@ GT_FUNCTION(0x08C70078u, func_08C70078, Word, (Game &game, Ptr<Object_08C70078> 
 GT_FUNCTION(0x08C70444u, func_08C70444, Word, (Game &game, Ptr<Object_08C70444> a0, Ptr<Object_08C70444_1> a1)) {
     const Ptr<Object_08C70444> object = a0;
     const Ptr<Object_08C70444_1> source = a1;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 vtable = source->f0;
     for (u32 offset = 8u; offset <= 0x1Cu; offset += 4u) put(game, object + offset, 0u);
     const u32 base_offset = word(game, vtable - 0xCu);

@@ -41,7 +41,7 @@ u32 virtual_call(Game &game, u32 object, u32 slot, u32 second, u32 third) {
 GT_FUNCTION(0x088A322Cu, func_088A322C, Void, (Game &game, Ptr<Object_088A322C> a0)) {
     u32 answer = 0u;
     const Ptr<Object_088A322C> self = a0;  // s2
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 current = self->f54;  // a0
     self->f1C = 0u;
     if (current != 0u) {

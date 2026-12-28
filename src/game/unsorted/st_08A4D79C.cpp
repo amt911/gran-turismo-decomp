@@ -16,7 +16,7 @@ using namespace structured;
 GT_FUNCTION(0x08A4D79Cu, func_08A4D79C, Void, (Game &game, Ptr<Object_08A4CDD8> printer, Ptr<u8> text, u32 third, u32 a3, u32 a4)) {
     const u32 style = a3 & 0xFFu;
     const u32 measure_only = a4 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 saved_colour = printer->f3C;
     printer->f34 = 0.0f;
     printer->f38 = 0.0f;

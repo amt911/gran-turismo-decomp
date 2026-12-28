@@ -56,7 +56,7 @@ using namespace st_0880BF70;
 // Syncs the object (argument 0) with the wanted state (argument 1): writes the fields that differ from its current
 // state (+0x1C) through the setters, then keeps previous and new state. Returns 0 if the flag +0x18 is set, else 1.
 GT_FUNCTION(0x088955D4u, func_088955D4, Word, (Game &game, Ptr<Object_08894B70> object, Ptr<Object_088955D4_1> wanted)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     // The counted bytes at +0x16 of the stack copy run past it into the saved registers and ra (up to 127 entries) and
     // reach the setters, so the frame holds them where the original spills them.
     spill_registers_r17(game.rt, game.ctx, frame.at(0x20u));

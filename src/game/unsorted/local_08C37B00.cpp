@@ -13,7 +13,7 @@ namespace {
 // Writes the signed or unsigned 16-bit `value` through the object's virtual slot 0x108, in the byte order its flag at +0x1C picks.
 static u32 write_halfword(Game &game, u32 object, s32 value) {
     const u32 flag = word(game, object + 0x1Cu);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 i = 0u; i < 2u; ++i) {
         const u32 byte = flag == 0u ? i : 1u - i;
         put8(game, frame.at(i), static_cast<u32>(value >> (byte * 8u)));

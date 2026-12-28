@@ -23,7 +23,7 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 // 0x089BFEF0 (a0 = the destination string): func_089BEE4C fills a temporary at sp (assert at 0x08CA5EB4 when null),
 // func_089BF1B0 answers the 64-bit value v0/v1 and func_08A83160 formats it into the string at sp + 4.
 GT_FUNCTION(0x089BFEF0u, MMovieFace_getStartPts, Word, (Game &game, u32 a0, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const u32 out = a0;
         const Ptr<Object_089BF1B0> object = produce(game, 0x089BEE4Cu, frame.at(0u), 0x08CA5EB4u);

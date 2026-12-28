@@ -56,7 +56,7 @@ GT_FUNCTION(0x08C34650u, func_08C34650, Void, (Game &game, Ptr<Object_08C345A8> 
     const Ptr<Object_08C345A8> list = a0;
     const Ptr<Object_08B5F174> first = a1;
     const Ptr<Object_08B5F174> end = a2;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08B5F174> sentinel = address_of(list->f4);
     if (list->f4.f8.f0 == first && end == sentinel) {
         func_08C345A8(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08C47924u, func_08C47924, Void, (Game &game, Ptr<Object_089AFA10_2
     const Ptr<Object_089AFA10_2> vector = a0;
     const Ptr<Object_08C46F94_1> position = a1;
     const u32 value = a2;
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     // Exact divisions by 0x54: a shift, then the inverse of 21.
     constexpr u32 kInverse21 = 0x3CF3CF3Du;
     Ptr<Object_08C46F94_1> end = vector->f4;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08C48004u, func_08C48004, Void, (Game &game, Ptr<Object_08C48004> 
     const Ptr<Object_08C48004> out = a0;
     const Ptr<Object_08C48004_1> pool = a1;
     const Ptr<Object_08C48004_2> source = a2;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 links = pool + 0xCu;
     const Ptr<Object_08C46DA4> node = source->fC;
     const u32 found = func_08C46D74(game, source->f8, links);

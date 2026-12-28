@@ -33,7 +33,7 @@ GT_FUNCTION(0x08860058u, Organizer_start_game_object_loop, Void, (Game &game, Pt
 // 0x088D7560(self->[0]->[0x5AC], a1, block).
 GT_FUNCTION(0x08860AD8u, func_08860AD8, Void, (Game &game, Ptr<Object_08860AD0> self, u32 arg, Ptr<Object_08860AD8_2> block)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (block != 0u) {
             const s32 code = s8_at(game, block + 3u);
             if (code != -1) func_08860AD0(game, self, arg, static_cast<u32>(code));
@@ -53,7 +53,7 @@ GT_FUNCTION(0x088612B8u, func_088612B8, Word, (Game &game, Ptr<Object_08861168> 
 // base row has byte +0x11 and the out row not, 0x0888AD94(out, row, base+0x12B8+0xA8*row), adds the two halfwords at
 // base/out+0x1560+0x1B0*row and copies the 100 words at +0x1C.
 GT_FUNCTION(0x08861538u, func_08861538, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<Object_08861538_1> out, Ptr<Object_08861538_2> base)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (base->f1C34 == 0u) {
         return;
     }
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08861538u, func_08861538, Void, (Game &game, Ptr<Object_0885DD70> 
 // byte flags (a2..t1) at +0x3FD8..+0x3FDA, updates the region/panel, redraws through the helpers, notifies and
 // releases the lock. Returns 0x088D78EC's answer (1 when skipped).
 GT_FUNCTION(0x08861CB0u, func_08861CB0, Word, (Game &game, Ptr<Object_0885E41C> self, Ptr<Object_08861CB0_1> rect, u32 a2, u32 a3, u32 a4, u32 a5)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 flag_a = a2 & 0xFFu;
     const u32 flag_b = a3 & 0xFFu;
     u32 flag_c = a4 & 0xFFu;

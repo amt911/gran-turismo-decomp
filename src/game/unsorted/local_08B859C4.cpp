@@ -42,7 +42,7 @@ void fill_handles(Game &game, u32 dest, u32 n, u32 source) {
 // (a null dest is skipped, as placement new is), dest advancing with p. Returns the dest after the last.
 u32 copy_range_u32(Game &game, u32 at, u32 last, u32 dest, u32 stride, u32 construct) {
     if (at != last) {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         do {
             const u32 source = at;
             at += stride;
@@ -55,7 +55,7 @@ u32 copy_range_u32(Game &game, u32 at, u32 last, u32 dest, u32 stride, u32 const
 
 } // namespace
 
-GT_FUNCTION(0x08B859C4u, func_08B859C4, Word, (Game &game, u32 at, Ptr<Object_08B859C4_1> last, Ptr<Object_08808608> dest)) {
+GT_FUNCTION(0x08B859C4u, func_08B859C4, Word, (Game &game, u32 at, Ptr<Object_08B859C4_1> last, Ptr<u32> dest)) {
     return copy_range_u32(game, at, last, dest, 4u, 0x08A76ABCu);
 }
 
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08C1238Cu, func_08C1238C, Word, (Game &game, u32 at, u32 last, u32
     return copy_range_u32(game, at, last, dest, 16u, 0x089FA280u);
 }
 
-GT_FUNCTION(0x08C1AB7Cu, func_08C1AB7C, Word, (Game &game, u32 at, u32 last, Ptr<Object_08808608> dest)) {
+GT_FUNCTION(0x08C1AB7Cu, func_08C1AB7C, Word, (Game &game, u32 at, u32 last, Ptr<u32> dest)) {
     return copy_range_u32(game, at, last, dest, 4u, 0x08A40C24u);
 }
 
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08C35428u, func_08C35428, Word, (Game &game, u32 at, u32 last, u32
     return copy_range_u32(game, at, last, dest, 4u, 0x08AAE214u);
 }
 
-GT_FUNCTION(0x08C3BB54u, func_08C3BB54, Word, (Game &game, u32 at, Ptr<Object_08B859C4_1> last, Ptr<Object_08808608> dest)) {
+GT_FUNCTION(0x08C3BB54u, func_08C3BB54, Word, (Game &game, u32 at, Ptr<Object_08B859C4_1> last, Ptr<u32> dest)) {
     return copy_range_u32(game, at, last, dest, 4u, 0x08AB6F6Cu);
 }
 

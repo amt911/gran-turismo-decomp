@@ -26,7 +26,7 @@ namespace {
 // 0x1C with (object, table, table + 0xB, object + 0x38); state 0 first builds the 0..0xFF identity table on the frame,
 // hands it to that virtual, marks the state and memcmpares the table with the cache, marking a mismatch as state 2.
 u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
-    Frame frame(game, 0x170u);
+    GT_FRAME(0x170u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
 
     put8(game, self + 0x43u, 1u);

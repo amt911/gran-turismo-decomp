@@ -474,6 +474,23 @@ def test_names_and_sizes_by_hand():
     assert t.classes["Car"].fields[0x14].name == "speed" and t.classes["Car"].fields[0x18].kind == "be16"
 
 
+def test_an_object_that_is_only_words_by_hand():
+    code = [function(A, ["self"], "put(game, self, 1u); put(game, self + 4u, 1u); put(game, self + 8u, 2u);", "Word"),
+            function(B, ["other"], "func_08940000(game, word(game, other + 0x10u)); func_08940000(game, other + 0x20u); put(game, other + 0x30u, 1u);")]
+    assert types(*code).parameter(A, 0) != "u32"
+    t = types(*code, hand="words\t08940000.0\tone word per object in the frames\n")
+    other = t.classes[t.parameter(B, 0)]
+    assert t.parameter(A, 0) == "u32" and len(t.classes) == 1
+    assert other.fields[0x10].kind == "*u32" and other.fields[0x20].kind == "u32"
+
+
+def test_the_words_of_an_object_that_is_no_struct_are_fields_of_what_it_was_in():
+    code = [function(A, ["self"], "put(game, self, 1u); put(game, self + 4u, 1u); put(game, self + 8u, 2u);", "Word"),
+            function(B, ["other"], "func_08940000(game, other + 0x20u); put(game, other + 0x24u, 1u); put(game, other + 0x30u, 1u);")]
+    t = types(*code, hand="words\t08940000.0\tone word per object in the frames\n")
+    assert {f.name: f.kind for f in t.classes[t.parameter(B, 0)].fields.values()} == {"f20": "u32", "f24": "u32", "f30": "u32"}
+
+
 def test_a_join_and_a_split_by_hand():
     source = [function(A, ["self"], "put(game, self + 4u, 1u); func_08940100(game, self);"), function(B, ["self"], "put(game, self + 8u, 1u);"), function(C, ["self"], "put(game, self + 0xCu, 1u);")]
     t = types(*source, hand="split\t08940100.0\tother\njoin\t08940000.0\t08940200.0\tsame\n")

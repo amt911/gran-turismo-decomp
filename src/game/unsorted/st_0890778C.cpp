@@ -23,7 +23,7 @@ using namespace structured;
 GT_FUNCTION(0x0890778Cu, func_0890778C, Void, (Game &game, Ptr<Object_08907694> header)) {
     auto swap = [](u32 value) { return __builtin_bswap32(value); };
     if (swap(header->f0) != 0x4743616Du) return;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 base = header - swap(header->f4);
     header->f4 = swap(header);
     header->f14 = swap(swap(header->f14) + base);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08909184u, func_08909184, Float, (Game &game, Ptr<u16> polygon, Pt
 // differ from f12/f13/f14, stores them and caches at +0x10 the word at the pointer 0x08909B60(child) returns.
 // v0 = 0 when the floats matched, the cached word after an update, untouched when the child is null.
 GT_FUNCTION(0x08909A5Cu, func_08909A5C, Void, (Game &game, Ptr<Object_089099A0> self, float x, float y, float z)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08909B60> child = self->f0;
     if (child == 0u) return;
     if (x == self->f4 && y == self->f8 && z == self->fC) return;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x089128E8u, func_089128E8, Void, (Game &game, Ptr<Object_089128E8> 
     const s32 count = static_cast<s8>(a3);
     Ptr<Object_08911D88_answer> object = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         u32 best = 0u;
         float largest = 0.0f;
         if (count > 0) {
@@ -158,7 +158,7 @@ GT_FUNCTION(0x089128E8u, func_089128E8, Void, (Game &game, Ptr<Object_089128E8> 
 // curves at the object's position. a0, a2 (the object's arguments) and a3/t0 are forwarded to the tail call.
 GT_FUNCTION(0x08915970u, func_08915970, Void, (Game &game, Ptr<Car> first, u32 kind, u32 third, Ptr<float> out_a, Ptr<float> out_b)) {
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u},
                                      {22u, 0x18u}, {31u, 0x1Cu}});
         const Ptr<Wheel> object = func_08955300(game, first, third);

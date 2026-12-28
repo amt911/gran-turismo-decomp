@@ -45,7 +45,7 @@ void assign_block(Game &game, u32 slot, u32 block) {
 // (func_08B8F680) or the source's remainder is copied into the buffer (func_08B8FFA8). Every path leaves the end at
 // begin + count * 0x10 and v0 = self. The flags at sp+0..3 are the callees' outputs.
 GT_FUNCTION(0x08B90024u, func_08B90024, Void, (Game &game, Ptr<Object_088D8F8C_1> self, Ptr<Object_088D8F8C_1> source)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (source == self) {
         return;
     }

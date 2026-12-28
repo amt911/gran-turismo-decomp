@@ -17,7 +17,7 @@ using namespace structured;
 // Sets an object's two table pointers in turn from the pairs at `source` (+0, +0xC, then +4, +8), constructing the member at
 // object+4 in between. a0 = object, a1 = the source words.
 GT_FUNCTION(0x08C79E44u, func_08C79E44, Word, (Game &game, Ptr<Object_08C79E44> object, Ptr<Object_08C79E44_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
 
     const u32 first_table = source->f0;
     const u32 first_base = source->fC;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08C79E44u, func_08C79E44, Word, (Game &game, Ptr<Object_08C79E44> 
 // Sets the tables of the object at a0 around the construction of the member at +4, then hands the part at +0xA8 to 0x08B6543C.
 GT_FUNCTION(0x08C79ED8u, func_08C79ED8, Void, (Game &game, Ptr<Object_08C79A90> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CDC374u;
         object->fA8.f0 = 0x08CDC388u;
         func_08C786B4(game, address_of(object->f4));
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08C79ED8u, func_08C79ED8, Void, (Game &game, Ptr<Object_08C79A90> 
 // Fills the object at a0 from the source at a1: its table and the words at source+0x20 / +0x24, the member at +0xC, and then
 // 0x08C553B0 with the words from source+4.
 GT_FUNCTION(0x08C7A688u, func_08C7A688, Word, (Game &game, Ptr<Object_08C553B0> object, Ptr<Object_08C7A688_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
 
     const u32 table = source->f0;
     const u32 field_24 = source->f24;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08C7A688u, func_08C7A688, Word, (Game &game, Ptr<Object_08C553B0> 
 // hands the part at +0xB0 to 0x08B6543C.
 GT_FUNCTION(0x08C7A730u, func_08C7A730, Void, (Game &game, Ptr<Object_08C553B0> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CDC454u;
         object->fB0.f0 = 0x08CDC47Cu;
         object->f8 = 0x08CDC468u;

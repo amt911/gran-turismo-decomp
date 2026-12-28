@@ -19,7 +19,7 @@ using namespace structured;
 // a new state: a non-negative one is stored at +0xC0 (bytes +0xBA and +0xB6 cleared, v0 = 1), a negative one sets +0xB8
 // (v0 = 0). v0 = 0 when there is no object or the state is not negative.
 GT_FUNCTION(0x08B406A0u, func_08B406A0, Word, (Game &game, Ptr<Object_08B08450> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 accepted = 0u;
     const Ptr<Object_08B46270> object = self->fB0;
     if (object != 0u && signed_of(self->fC0) < 0) {
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08B406A0u, func_08B406A0, Word, (Game &game, Ptr<Object_08B08450> 
 
 // Looks `key` (a1) up in the table at self+0x154 under the lock at self+0x12C and returns the answer sign-extended from 16 bits.
 GT_FUNCTION(0x08B407B0u, func_08B407B0, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B3E744_1> key)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
     gt_libc_page_heap_heap_lock(game, lock);
     const u32 found = func_08B3ED84(game, self + 0x154u, key);
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B40BA8u, func_08B40BA8, Void, (Game &game, Ptr<Object_08B40BA8> 
 // calls 0x08B402AC on self and tail-calls the word at self+0x14 (a0 = that halfword, a1 = word(self+0x18)) when set.
 // Otherwise returns v0 = 12 (the 0x08B3EE8C result when it ran and found nothing).
 GT_FUNCTION(0x08B40D54u, func_08B40D54, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B40D54_3> record, u32 mode)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (mode != 0xCu) return;
     const Ptr<Object_08B40D54_object> object = func_08B3EE8C(game, address_of(self->f8DC), record->fA);
     if (object == 0u) return;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B40D54u, func_08B40D54, Void, (Game &game, Ptr<Object_08B08450> 
 // 0x08B3F098 result (v0 = 0) when it is zero. After a scan, a1 of that call is the index where the scan stopped, not the caller's a1.
 GT_FUNCTION(0x08B4173Cu, func_08B4173C, Void,
             (Game &game, Ptr<Object_08B08450> object, u32 arg_a1, u32, Ptr<Object_08B4173C_3> record, u32 mode, u32, u32 selector, u32 replacement)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (mode != 0xCu) {
         return;
     }
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08B4173Cu, func_08B4173C, Void,
 
 // Calls 0x08B41AF4(self, -1), clears byte +0xB9 of self and returns 1.
 GT_FUNCTION(0x08B420D0u, func_08B420D0, Word, (Game &game, Ptr<Object_08B08450> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B41AF4(game, self, 0xFFFFFFFFu);
     self->fB6[3u] = 0u;
     return 1u;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08B420D0u, func_08B420D0, Word, (Game &game, Ptr<Object_08B08450> 
 // 0x08B2C3BC(self+0xCC), 0x08B08420(self)) and tail-calls 0x08B64654(self).
 GT_FUNCTION(0x08B42310u, func_08B42310, Void, (Game &game, Ptr<Object_08B08450> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CDA9A0u;
         func_08B404C8(game, self);
         func_08B28DC4(game, self + 0x12Cu);
@@ -141,9 +141,10 @@ GT_FUNCTION(0x08B42310u, func_08B42310, Void, (Game &game, Ptr<Object_08B08450> 
 
 // Fills a 0x30-byte frame block with 0x08B3FF44 (a2 masked to 16 bits) and passes it to the virtual +0x34 of self.
 GT_FUNCTION(0x08B425D8u, func_08B425D8, Word, (Game &game, Ptr<Object_08B08450> self, u32 arg_a1, u32 arg_a2)) {
-    Frame frame(game, 0x30u);
-    func_08B3FF44(game, frame.at(0u), arg_a1, arg_a2 & 0xFFFFu);
-    return call_virtual(game, self, 0x34u, {self, frame.at(0u)}).v0;
+    GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_0, 0u);
+    func_08B3FF44(game, &local_0, arg_a1, arg_a2 & 0xFFFFu);
+    return call_virtual(game, self, 0x34u, {self, address_of(local_0)}).v0;
 }
 
 } // namespace gt::game

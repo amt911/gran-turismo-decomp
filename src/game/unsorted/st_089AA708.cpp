@@ -27,7 +27,7 @@ using namespace st_089AA708;
 GT_FUNCTION(0x089AA708u, func_089AA708, Void, (Game &game, Ptr<Object_089A8920> self, float dt)) {
     const u32 lock = 0x08CF4A2Cu;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         func_089A8920(game, self, dt);
         const u32 source = self->fC0;
         if (source == 0u) {

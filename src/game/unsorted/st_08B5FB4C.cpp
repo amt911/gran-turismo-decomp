@@ -21,7 +21,7 @@ using namespace structured;
 GT_FUNCTION(0x08B5FB4Cu, func_08B5FB4C, Word, (Game &game, Ptr<Object_08B5FB4C> self, Ptr<u8> buffer_first, s32 size, u32 a3)) {
     const u32 delimiter = a3 & 0xFFu;
     const u32 delimiter_arg = static_cast<u32>(static_cast<s32>(static_cast<s8>(a3)));
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu},
                                                   {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {31u, 0x2Cu}});
     self->f4 = 0u;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B60890u, func_08B60890, Word, (Game &game, u32, Ptr<u8> a1, Ptr<
 // Size of the stream (a0) according to the mode word read by 0x08B7E884: when that call succeeds and the mode is
 // 0x8000, the distance 0x08B7E88C reports is subtracted from the stream size; otherwise 0.
 GT_FUNCTION(0x08B61A08u, func_08B61A08, Word, (Game &game, u32 self)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 handle = func_08B61664(game, self);
     const u32 failed = func_08B7E884(game, handle, frame.at(0u));
     u32 result = 0u;
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08B61A08u, func_08B61A08, Word, (Game &game, u32 self)) {
 // Starts the library once (through 0x08C7A888 and the counter byte at 0x08D721B1, polling 0x08C7A988 until the flag
 // at 0x08D721B0 is set), clamps the signed word at 0x08CE0E04 to 0, and returns 0x08CE0000.
 GT_FUNCTION(0x08B62038u, func_08B62038, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (s8_at(game, 0x08D721B0u) == 0) {
         const u32 handle = call_address(game, 0x08C7A888u, {}).v0;
         const s32 counter = static_cast<s8>(u8_at(game, 0x08D721B1u) + 1u);
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08B62CD4u, func_08B62CD4, Word, (Game &game, Ptr<Object_08B62CD4> 
 // a1 (or 0x08B64CC0() when a1 is 0) stored at +0x18.
 GT_FUNCTION(0x08B64CD0u, func_08B64CD0, Void, (Game &game, Ptr<Object_08B64CD0> self, u32 handle_in, u32 a2, u32 a3)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 enabled = (handle_in != 0u && flag != 0u) ? 1u : 0u;
     self->f4 = a3 != 0u ? 1u : 0u;
     self->f0 = 0x08CDC170u;
@@ -263,7 +263,7 @@ GT_FUNCTION(0x08B64CD0u, func_08B64CD0, Void, (Game &game, Ptr<Object_08B64CD0> 
 // Walks the list at a0 + 0x18 (nodes: +0 next, +4 function, +8 argument): each node's function runs with
 // (a1, a0, its argument) until the end of the list.
 GT_FUNCTION(0x08B6534Cu, func_08B6534C, Void, (Game &game, Ptr<Object_08B6534C> self, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     for (Ptr<Object_08B6534C_node> node = self->f18; node != 0u; node = node->f0) {
         call_pointer(game, node->f4, {value, self, node->f8});

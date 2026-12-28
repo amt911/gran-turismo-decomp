@@ -31,7 +31,7 @@ using namespace st_08AE4994;
 // Walks the global list for nodes with the object's type and offers each of their children, with `value`, to 0x08AE8684.
 // Returns 1 as soon as one child accepts it, 0 otherwise. a0 = object, a1 = value.
 GT_FUNCTION(0x08AE4994u, func_08AE4994, Word, (Game &game, Ptr<Object_08AE3678> object, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 head = word(game, 0x08D40938u);
     const s32 type = object->f10->f10->f12;
     for (Ptr<Object_08AE4994_node> node = node_or_end_112(game, head); node != 0u; node = node_or_end_112(game, node->f4)) {
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08AE4994u, func_08AE4994, Word, (Game &game, Ptr<Object_08AE3678> 
 // Gets a value from 0x08AE4A7C and sends the object (a0) the three-word block {2, value, 1} when a3 is non-zero,
 // {4, value, 0} otherwise.
 GT_FUNCTION(0x08AE4AFCu, func_08AE4AFC, Void, (Game &game, Ptr<Object_08AE3158> object, Ptr<Object_08AE3678> a1, u32 a2, u32 enabled)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 value = func_08AE4A7C(game, object, a1, a2);
     const u32 type = enabled != 0u ? 2u : 4u;
     put(game, frame.at(0u), type);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08AE4AFCu, func_08AE4AFC, Void, (Game &game, Ptr<Object_08AE3158> 
 // Sends a note command for one channel of the object (a1): a2 = channel, a3 = payload, dropped when the second query is 0.
 // A channel set in the mask at +0x58 with no payload sends nothing; one set in +0x56 sends a 0xA marker first.
 GT_FUNCTION(0x08AE577Cu, func_08AE577C, Void, (Game &game, u32, Ptr<Object_08AE3678> object, u32 channel, u32 payload)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const u32 first = call_pointer(game, object->f34, {object, object, channel, payload}).v0;
     const u32 second = call_pointer(game, object->f34, {object}).v0;
     const u32 held = object->f58;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08AE577Cu, func_08AE577C, Void, (Game &game, u32, Ptr<Object_08AE3
 
 // Queries the object (a0) twice through its method at +0x34 and sends it the command {0xD, a1, 5, second answer}.
 GT_FUNCTION(0x08AE5BFCu, func_08AE5BFC, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     call_pointer(game, object->f34, {object, value});
     const u32 answer = call_pointer(game, object->f34, {object}).v0;
     const u32 id = static_cast<u32>(object->f1A);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08AE5BFCu, func_08AE5BFC, Void, (Game &game, Ptr<Object_08AE3678> 
 // Tag 0x2F sets the end flag (+0x55) and returns 1; tag 0x51 stores the 3-byte tempo / the half at +0x3E at +0x50 and
 // returns the tempo; other tags return the first data byte.
 GT_FUNCTION(0x08AE5C60u, func_08AE5C60, Void, (Game &game, Ptr<Object_08AE3678> stream, u32 a1)) {
-    Frame frame(game, 0x120u);
+    GT_FRAME(0x120u);
     const u32 tag = call_pointer(game, stream->f34, {stream, a1}).v0;
     u32 length = 0u;
     u32 byte;
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08AE5C60u, func_08AE5C60, Void, (Game &game, Ptr<Object_08AE3678> 
 // Stops the voices of the matching groups in the chain at a0+0x1C. a1 = query {kind, key, release}: the group's word +8
 // (shifted by 24 unless kind is 6) must equal key; with release set each voice is also freed and its slot set to -1.
 GT_FUNCTION(0x08AE7E28u, func_08AE7E28, Word, (Game &game, Ptr<Object_08AE7E28> self, Ptr<Object_08AE7E28_1> query, u32, u32, u32, u32, u32, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<Object_08AE7E28_candidate> candidate = self->f1C;
     const u32 shift = query->f0 == 6u ? 0u : 0x18u;
     const u32 release = query->f8;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08AE7E28u, func_08AE7E28, Word, (Game &game, Ptr<Object_08AE7E28> 
 // whose word +8 equals record+4. a0 = object, a1 = record. Bracketed by 0x08ADC1CC / 0x08ADC230.
 GT_FUNCTION(0x08AE8204u, func_08AE8204, Word, (Game &game, Ptr<Object_08AE8204> self, Ptr<Object_08AE8204_1> record)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 span = record->f8;
     const u32 group = record->f4;
     const u32 kind = static_cast<u32>(self->f10->f12);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08AE8204u, func_08AE8204, Word, (Game &game, Ptr<Object_08AE8204> 
 // Sets or clears flag 4 of the word at a0+0xC according to the word at a1+4; when that changes it, sends command 6 with
 // that word to every voice of the groups chained at a0+0x1C.
 GT_FUNCTION(0x08AE850Cu, func_08AE850C, Word, (Game &game, Ptr<Object_08AE850C> object, Ptr<Object_08AE850C_1> record, u32, u32, u32, u32, u32, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AEDBF8_1> enabled = record->f4;
     const u32 old_flags = object->fC;
     const u32 new_flags = enabled != 0u ? (old_flags | 4u) : (old_flags & ~4u);
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08AE850Cu, func_08AE850C, Word, (Game &game, Ptr<Object_08AE850C> 
 // a3 when empty, 0x08B77BFC(text) when it is only signs, dots and class-4 characters, else 0x08AEA0F0(a2, text, a3).
 // Returns what 0x08AEA178 returned.
 GT_FUNCTION(0x08AEA27Cu, func_08AEA27C, Word, (Game &game, Ptr<s8> source, Ptr<Object_08AEA27C_1> out, Ptr<u32> table, u32 fallback)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 length = func_08AEA178(game, source, frame.at(0u), 0x20u, 0x08C91D1Cu);
     u32 byte = u8_at(game, frame.at(0u));
     if (byte == 0u) {
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08AEA27Cu, func_08AEA27C, Word, (Game &game, Ptr<s8> source, Ptr<O
 // below its limit, stores it at +0x34 and counts it under the semaphore. Returns 1 if it did, else 0.
 GT_FUNCTION(0x08AEC6F8u, func_08AEC6F8, Word, (Game &game, Ptr<Object_08AEC6F8> self)) {
     const Ptr<Object_08AEC6F8_pool> pool = 0x08D41AD0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08AEC800(game, self);
     const s32 code = self->f30;
     bool available = false;
@@ -275,7 +275,7 @@ GT_FUNCTION(0x08AEC6F8u, func_08AEC6F8, Word, (Game &game, Ptr<Object_08AEC6F8> 
 // Consumes a1 words of the ring buffer a0: adds a1 to the 64-bit total at +0x60A8, advances the position at +0x2094 by
 // a1 * 4 modulo the size at +0x2098 and, under the semaphore at +0x1C, takes a1 * 4 off the fill count at +0x209C.
 GT_FUNCTION(0x08AED010u, func_08AED010, Void, (Game &game, Ptr<Object_08AECF9C> self, u32 amount)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 bytes = amount * 4u;
     const u32 position = self->f2094 + bytes;
     const u32 size = self->f2098;

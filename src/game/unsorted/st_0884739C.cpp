@@ -45,7 +45,7 @@ using namespace st_0884739C;
 
 // Script method: with at least six arguments (a2 = count, a3 = argument array), sets three pairs of race parameter values.
 GT_FUNCTION(0x0884739Cu, MRaceParameter_setBoostParams, Void, (Game &game, u32, u32, s32 count, u32 arguments)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count < 6) return;
     const u32 parameter = race_parameter_r502(game.rt, game.ctx, frame.at(0u));
     u32 values[6];
@@ -60,7 +60,7 @@ GT_FUNCTION(0x0884739Cu, MRaceParameter_setBoostParams, Void, (Game &game, u32, 
 
 // Script method: with at least two arguments (a2 = count, a3 = argument array), passes both integers to 0x088D5988.
 GT_FUNCTION(0x088477A0u, MRaceParameter_setEventV, Void, (Game &game, u32, u32, s32 count, u32 arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count < 2) return;
     const u32 parameter = race_parameter_r502(game.rt, game.ctx, frame.at(0u));
     const u32 first = script_integer_r502(game.rt, game.ctx, arguments);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x088477A0u, MRaceParameter_setEventV, Void, (Game &game, u32, u32, 
 GT_FUNCTION(0x08899410u, func_08899410, Float, (Game &game, Ptr<Object_08898FF8> self, u32 a1, u32 value)) {
     Ptr<Object_08899410_object> object = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088984E4> source = word(game, self->fC + 0x40u);
         if (source != 0u) object = call_virtual(game, source, 0x1Cu, {source, a1}).v0;
     }
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08899410u, func_08899410, Float, (Game &game, Ptr<Object_08898FF8>
 GT_FUNCTION(0x0889B624u, func_0889B624, Void, (Game &game, Ptr<Object_0889B624> a0)) {
     Ptr<Object_0889B624_block> block = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         block = a0->f4;
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});

@@ -17,7 +17,7 @@ namespace {
 // release steps on the object's fields 0x7C, 0x80, 0x84, 0x88, then an array destroy (392-byte elements, count
 // before the array), then a tail call.
 u32 release_chain_and_array(Game &game, u32 s1) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
 
     u32 a0 = word(game, s1);
     u32 s0 = word(game, a0 + 0x7Cu);

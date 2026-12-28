@@ -31,7 +31,7 @@ GT_FUNCTION(0x08BC9F08u, func_08BC9F08, Void, (Game &game, Ptr<Object_08BBD51C> 
 }
 
 GT_FUNCTION(0x08BCA018u, func_08BCA018, Word, (Game &game, Ptr<Object_08B9BD70> out, u32, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08BC9F18(game, a2);
     out->f0 = 0u;
     out->f4 = 0u;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08BCA018u, func_08BCA018, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 GT_FUNCTION(0x08BCA178u, func_08BCA178, Word, (Game &game, Ptr<Object_08B9BD70> out, u32, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08BCA078(game, a2);
     out->f0 = 0u;
     out->f4 = 0u;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08BCA178u, func_08BCA178, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 GT_FUNCTION(0x08BCA2D8u, func_08BCA2D8, Word, (Game &game, Ptr<Object_08B9BD70> out, u32, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08BCA1D8(game, a2);
     out->f0 = 0u;
     out->f4 = 0u;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08BCA2D8u, func_08BCA2D8, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 GT_FUNCTION(0x08BCA438u, func_08BCA438, Word, (Game &game, Ptr<Object_08B9BD70> out, u32, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08BCA338(game, a2);
     out->f0 = 0u;
     out->f4 = 0u;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08BCA438u, func_08BCA438, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 GT_FUNCTION(0x08BCA598u, func_08BCA598, Word, (Game &game, Ptr<Object_08B9BD70> out, u32, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08BCA498(game, a2);
     out->f0 = 0u;
     out->f4 = 0u;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08BCA598u, func_08BCA598, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 GT_FUNCTION(0x08BCA6F8u, func_08BCA6F8, Word, (Game &game, Ptr<Object_08B9BD70> out, u32, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08BCA5F8(game, a2);
     out->f0 = 0u;
     out->f4 = 0u;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08BCA6F8u, func_08BCA6F8, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 GT_FUNCTION(0x08BCA858u, func_08BCA858, Word, (Game &game, Ptr<Object_08B9BD70> out, u32, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08BCA758(game, a2);
     out->f0 = 0u;
     out->f4 = 0u;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08BCA858u, func_08BCA858, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 GT_FUNCTION(0x08BCA9B8u, func_08BCA9B8, Word, (Game &game, Ptr<Object_08B9BD70> out, u32, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08BCA8B8(game, a2);
     out->f0 = 0u;
     out->f4 = 0u;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08BCA9B8u, func_08BCA9B8, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 GT_FUNCTION(0x08BCAB18u, func_08BCAB18, Word, (Game &game, Ptr<Object_08B9BD70> out, u32, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08BCAA18(game, a2);
     out->f0 = 0u;
     out->f4 = 0u;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08BCAB18u, func_08BCAB18, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 GT_FUNCTION(0x08BCAC78u, func_08BCAC78, Word, (Game &game, Ptr<Object_08BC4DDC> out, u32, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08BCAB78(game, a2);
     out->f0 = 0u;
     out->f4 = 0u;
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08BCAC78u, func_08BCAC78, Word, (Game &game, Ptr<Object_08BC4DDC> 
 }
 
 GT_FUNCTION(0x08BCADD8u, func_08BCADD8, Word, (Game &game, Ptr<Object_08B9BD70> out, u32, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08BCACD8(game, a2);
     out->f0 = 0u;
     out->f4 = 0u;
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08BCADD8u, func_08BCADD8, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 GT_FUNCTION(0x08BCAF38u, func_08BCAF38, Word, (Game &game, Ptr<Object_08BCAF38> out, u32, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08BCAE38(game, a2);
     out->f0 = 0u;
     out->f4 = 0u;
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08BCAF38u, func_08BCAF38, Word, (Game &game, Ptr<Object_08BCAF38> 
 }
 
 GT_FUNCTION(0x08BCB098u, func_08BCB098, Word, (Game &game, Ptr<Object_08B9BD70> out, u32, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08BCAF98(game, a2);
     out->f0 = 0u;
     out->f4 = 0u;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08BCB098u, func_08BCB098, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 GT_FUNCTION(0x08BCB1F8u, func_08BCB1F8, Word, (Game &game, Ptr<Object_08B9BD70> out, u32, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08BCB0F8(game, a2);
     out->f0 = 0u;
     out->f4 = 0u;
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08BCB1F8u, func_08BCB1F8, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 GT_FUNCTION(0x08BCB358u, func_08BCB358, Word, (Game &game, Ptr<Object_08BCB358> out, u32, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08BCB258(game, a2);
     out->f0 = 0u;
     out->f4 = 0u;

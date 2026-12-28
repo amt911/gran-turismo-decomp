@@ -30,7 +30,9 @@ void expose_registers(Game &game, std::initializer_list<std::pair<unsigned, u32>
 // two freshly allocated tables (0x08B35DA0) with the comparator chosen from the flags (0x08B773C0 / 0x08B760A8 /
 // 0x08B76080), then the search is a binary search over the entries (start at +8, size at +0xC). Returns the entry found, or 0.
 GT_FUNCTION(0x08B76AC0u, func_08B76AC0, Word, (Game &game, Ptr<Object_08B76150> object, u32 key)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<u32> sentinel = 0x08D72CF0u;
     const auto lookup = [&](u32 flags) -> u32 {
         Ptr<Object_08B7634C_1> found = 0u;
@@ -47,14 +49,14 @@ GT_FUNCTION(0x08B76AC0u, func_08B76AC0, Word, (Game &game, Ptr<Object_08B76150> 
                         const u32 packed = func_08B75F68(game, entry + 4u - entry->f0[1u]);
                         const u32 kind = packed & 0xFFu;
                         const u32 info = func_08B75EDC(game, kind, object);
-                        const Ptr<u8> start_at = func_08B75DA0(game, kind, info, entry + 8u, frame.at(4u));
-                        func_08B75DA0(game, kind & 0xFu, 0u, start_at, frame.at(0u));
-                        const u32 start = word(game, frame.at(4u));
+                        const Ptr<u8> start_at = func_08B75DA0(game, kind, info, entry + 8u, address_of(local_4));
+                        func_08B75DA0(game, kind & 0xFu, 0u, start_at, address_of(local_0));
+                        const u32 start = local_4;
                         const u32 key_now = word(game, frame.at(0x30u));
                         if (key_now < start) {
                             high = mid;
                         } else {
-                            if (key_now < start + word(game, frame.at(0u))) { found = entry; break; }
+                            if (key_now < start + local_0) { found = entry; break; }
                             low = mid + 1u;
                         }
                     } while (low < high);
@@ -70,14 +72,14 @@ GT_FUNCTION(0x08B76AC0u, func_08B76AC0, Word, (Game &game, Ptr<Object_08B76150> 
                     do {
                         const u32 mid = (low + high) >> 1;
                         const Ptr<Object_08B7634C_1> entry = table->f8[mid];
-                        const Ptr<u8> start_at = func_08B75DA0(game, kind, info, entry + 8u, frame.at(0u));
-                        func_08B75DA0(game, kind & 0xFu, 0u, start_at, frame.at(4u));
-                        const u32 start = word(game, frame.at(0u));
+                        const Ptr<u8> start_at = func_08B75DA0(game, kind, info, entry + 8u, address_of(local_0));
+                        func_08B75DA0(game, kind & 0xFu, 0u, start_at, address_of(local_4));
+                        const u32 start = local_0;
                         const u32 key_now = word(game, frame.at(0x30u));
                         if (key_now < start) {
                             high = mid;
                         } else {
-                            if (key_now < start + word(game, frame.at(4u))) { found = entry; break; }
+                            if (key_now < start + local_4) { found = entry; break; }
                             low = mid + 1u;
                         }
                     } while (low < high);

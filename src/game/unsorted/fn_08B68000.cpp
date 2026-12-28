@@ -13,7 +13,7 @@ using namespace structured;
 // the square-root form (0x08B6C020) with a Newton correction over the root's truncated mantissa, and |x| > 0x23000000
 // the direct polynomial in x * x; smaller magnitudes answer pi / 2 from 0x08CB62CC. Every constant is a table word.
 GT_FUNCTION(0x08B6A1ACu, func_08B6A1AC, Float, (Game &game, float x)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 bits = std::bit_cast<u32>(x);
     // `ins v1, zero, 31, 1`: the magnitude, with the sign bit cleared.
     const u32 magnitude = bits << 1u >> 1u;

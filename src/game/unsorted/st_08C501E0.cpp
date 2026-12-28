@@ -25,7 +25,7 @@ using namespace st_08C501E0;
 // The table walk of 0x08C50034 over a ring: (object, count, source, visitor, bounds {limit, span}); index and table value at
 // or past `limit` are moved up by `span` before visitor(object, position, target).
 GT_FUNCTION(0x08C501E0u, func_08C501E0, Void, (Game &game, Ptr<Object_08B2A634> object, u32 count, Ptr<Object_08B1EDE8> source, u32 visitor, Ptr<Object_08C501E0_4> bounds)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 limit = bounds->f0;
     const u32 span = bounds->f4;
     const u32 linear = count < limit ? count : count - span;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C501E0u, func_08C501E0, Void, (Game &game, Ptr<Object_08B2A634> 
 // (a0 = object, a1 = source stream; v0 = object): the object's words +0 and +4 become -1 and +8..+0x1C zero; unless bit 0 or 2
 // is set at +0x14 of the source's sub-object, its stream at +0x78 (virtual +0x10) gives eight words for the object and sp.
 GT_FUNCTION(0x08C557CCu, func_08C557CC, Word, (Game &game, Ptr<u32> object, Ptr<Object_08C557CC_1> source)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x44u}, {16u, 0x40u}, {31u, 0x48u}});
     const u32 source_table = source->f0;
     for (u32 offset = 8u; offset <= 0x1Cu; offset += 4u) put(game, object + offset, 0u);
@@ -101,12 +101,13 @@ GT_FUNCTION(0x08C557CCu, func_08C557CC, Word, (Game &game, Ptr<u32> object, Ptr<
 // (a0 = object, a1 = destination, a2 = limit): inside a sentry (0x08C55FDC), the object's source gives a count (end - begin, or
 // virtual +0x1C when empty) and virtual +0x20 copies min(limit, count); -1 sets state bit 1. Returns the object's word +4.
 GT_FUNCTION(0x08C5693Cu, func_08C5693C, Word, (Game &game, Ptr<Object_08C5693C> object, u32 destination, u32 limit)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     put(game, frame.at(0x10u), limit);
     object->f4 = 0u;
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(object), 1u);
-    if (u8_at(game, frame.at(0u)) != 0u) {
+    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    if (local_0 != 0u) {
         const Ptr<Object_08C5693C_base> base = object + word(game, object->f0 - 0xCu);
         const Ptr<Object_08C5693C_source> source = base->f78;
         const u32 end = source->fC;

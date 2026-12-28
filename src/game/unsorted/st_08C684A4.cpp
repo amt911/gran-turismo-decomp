@@ -66,7 +66,7 @@ using namespace st_08C684A4;
 // num_get float extraction: reads sign, digits, grouping, point and exponent from [*a1, *a2) with the locale of stream a3,
 // appends the plain text to the string at t1, sets fail / eof bits in *t0 and returns the advanced begin iterator.
 GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C684A4_1> begin, Ptr<Object_08C684A4_2> end, Ptr<Object_08C684A4_3> stream, u32 state, u32 extracted)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 found = frame.at(4u);  // string of digit group sizes
     const Ptr<u8> global_terminator = 0x08CDBE28u;
     const u32 kept_terminator = frame.at(0x30u);

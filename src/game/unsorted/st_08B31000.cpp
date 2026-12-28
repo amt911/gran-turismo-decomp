@@ -20,7 +20,8 @@ using namespace structured;
 // 0x08B2E05C at +0xA0/+0xA4 and frame + 8/+0xC, sends {first_word, length, stamp, data} through 0x08B308FC
 // (object, frame, length + 0x10, 3, 1, 0), then 0x08B2F950(object, request) and returns 1.
 GT_FUNCTION(0x08B31000u, func_08B31000, Word, (Game &game, Ptr<Object_08B2F44C> object, u32 first_word, Ptr<u8> data, u32 length)) {
-    Frame frame(game, 0x2E0u);
+    GT_FRAME(0x2E0u);
+    GT_LOCAL(Object_0880D054_2, local_10, 0x10u);
     if (length >= 0x101u) {
         return 0u;
     }
@@ -32,10 +33,10 @@ GT_FUNCTION(0x08B31000u, func_08B31000, Word, (Game &game, Ptr<Object_08B2F44C> 
         return 0u;
     }
     const u32 request = frame.at(0x110u);
-    const u32 payload = frame.at(0x1B8u);
+    GT_LOCAL(Object_0880D054_2, payload, 0x1B8u);
     gt_libc_memset(game, request, 0u, 0x1A8u);
     put(game, request, first_word);
-    if (positive && data != 0u) gt_libc_memcpy(game, payload, data, length);
+    if (positive && data != 0u) gt_libc_memcpy(game, &payload, data, length);
     put(game, frame.at(0x11Cu), word(game, object + 0xA4u));
     put(game, frame.at(0x114u), length);
     put(game, frame.at(0x118u), word(game, object + 0xA0u));
@@ -51,7 +52,7 @@ GT_FUNCTION(0x08B31000u, func_08B31000, Word, (Game &game, Ptr<Object_08B2F44C> 
     put(game, frame.at(0xCu), stamp_high);
     put(game, frame.at(0x1B0u), stamp_low);
     put(game, frame.at(0x1B4u), stamp_high);
-    gt_libc_memcpy(game, frame.at(0x10u), payload, stored_length);
+    gt_libc_memcpy(game, &local_10, &payload.f0[0], stored_length);
     const u32 total = word(game, frame.at(4u)) + 0x10u;
     if (func_08B308FC(game, object, frame.at(0u), total, 3u, 1u, 0u) == 0u) {
         return 0u;
@@ -64,7 +65,7 @@ GT_FUNCTION(0x08B31000u, func_08B31000, Word, (Game &game, Ptr<Object_08B2F44C> 
 // 16-byte record and, if non-negative, the record is copied to a1 (4 unaligned words, may be unaligned). Returns 1
 // when copied (v1 = record +4, a0 = record +0xC, a1 = record +8), else 0.
 GT_FUNCTION(0x08B31C7Cu, func_08B31C7C, Word, (Game &game, Ptr<Object_08B31950> self, u32 destination)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     u32 result = 0u;
     if (call_virtual(game, self, 0x64u, {self}).v0 != 0u) {
         if (call_virtual(game, self, 0x10u, {self}).v0 != 0u) {
@@ -84,7 +85,7 @@ GT_FUNCTION(0x08B31C7Cu, func_08B31C7C, Word, (Game &game, Ptr<Object_08B31950> 
 // are copied to the block a2 (16-byte copies when a2 is 4-aligned, else bytes), then channel 0xF's first halfword
 // goes to the word at t0. Returns 1 on success, 0 when a channel answers negative or +0x64 is zero.
 GT_FUNCTION(0x08B31D40u, func_08B31D40, Word, (Game &game, Ptr<Object_08B31950> object, Ptr<u8> flag_out, Ptr<u8> block, u32 a3, Ptr<u32> word_out)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     if (call_virtual(game, object, 0x64u, {object, flag_out, block, a3}).v0 == 0u) {
         return 0u;
     }
@@ -116,7 +117,7 @@ GT_FUNCTION(0x08B31D40u, func_08B31D40, Word, (Game &game, Ptr<Object_08B31950> 
 // Under the lock from 0x08B35214(), allocates the 0x2C00-byte block from 0x08B318E4 into *out (a0) and stores it;
 // unlocks, releases the holder from 0x08B2E0B0(out), and returns the 0x08C7AF08() answer.
 GT_FUNCTION(0x08B323E4u, func_08B323E4, Void, (Game &game, Ptr<Object_08B31918> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 holder = func_08B2E0B0(game);
     const u32 lock = func_08B35214(game);
     gt_libc_page_heap_heap_lock(game, lock);
@@ -135,7 +136,7 @@ GT_FUNCTION(0x08B323E4u, func_08B323E4, Void, (Game &game, Ptr<Object_08B31918> 
 // 0x08C7AE40 and returns 0. Clears self + 4, registers 0x08B323CC(self) with 0x08C7AED0 (negative answer: frees via
 // 0x08B323E4(self + 0x18) and 0x08C7AE40 and returns 0), stores the id at 0x08CE0C84 and returns 1.
 GT_FUNCTION(0x08B3265Cu, func_08B3265C, Word, (Game &game, Ptr<Object_08B31950> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (func_08B321C8(game) == 0u) {
         return 0u;
     }
@@ -197,11 +198,12 @@ GT_FUNCTION(0x08B329D8u, func_08B329D8, Word, (Game &game, u32 phase, u32 priori
 // (second) and self + 0xC (first), then 0x08B34D80(self + 4).
 GT_FUNCTION(0x08B33080u, func_08B33080, Void, (Game &game, Ptr<Object_08B33080> self)) {
     const u32 sub = self + 4u;
-    Frame frame(game, 0x20u);
-    func_08B332DC(game, frame.at(0u));
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08B332DC, local_0, 0u);
+    func_08B332DC(game, &local_0);
     func_08B34D40(game, sub);
-    const u32 first = word(game, frame.at(0u));
-    const u32 second = word(game, frame.at(4u));
+    const u32 first = local_0.f0;
+    const u32 second = local_0.f4;
     self->f10 = second;
     self->fC = first;
     func_08B34D80(game, sub);

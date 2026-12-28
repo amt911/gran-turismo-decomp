@@ -51,7 +51,7 @@ using namespace st_08ADC764;
 // (func_08ADC1CC says so) and -3 over the duplicate limit.
 GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32 key, u32 a3, u32 flags, Ptr<u8> node_arg)) {
     constexpr u32 kPool = 0x08D40674u;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     // The owner lives in its stack slot and is read from there each time: a callee may overwrite it.
     const u32 owner_slot = frame.at(0x20u);
     put(game, owner_slot, a3);

@@ -39,7 +39,7 @@ GT_FUNCTION(0x0885C290u, func_0885C290, Word, (Game &game, Ptr<Object_0885C290> 
 GT_FUNCTION(0x0889DB3Cu, func_0889DB3C, Void, (Game &game, Ptr<Object_0889DB2C> self, Ptr<Object_0889DB3C_1> source, Ptr<Object_08899D84> value)) {
     u32 answer = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         answer = call_virtual(game, self, 0x20u, {self}).v0;
     }
     if (answer == 0u) return;

@@ -55,7 +55,7 @@ using namespace st_089868A8;
 // 0x101 number, 0x102 "..." string, otherwise the single character read.
 GT_FUNCTION(0x089868A8u, func_089868A8, Word, (Game &game, Ptr<Object_08970758_1> stream, Ptr<Object_089868A8_1> text)) {
     constexpr u32 end_of_input = 0xFFFFFFFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const auto read = [&] { return func_089865DC(game, stream); };
     const auto read_raw = [&] { return func_089EC9C8(game, stream); };
     const auto unread = [&](u32 character) { func_089EC958(game, stream, character); };
@@ -102,7 +102,7 @@ GT_FUNCTION(0x089868A8u, func_089868A8, Word, (Game &game, Ptr<Object_08970758_1
         current = read();
         if (!is_digit_zr925(current) && current != '.') {
             unread(current);
-            if (s32_at(game, text->f0 - 4u) >= 0) func_08B88FF8(game, pointer_cast<Object_08808608>(text));
+            if (s32_at(game, text->f0 - 4u) >= 0) func_08B88FF8(game, pointer_cast<u32>(text));
             current = static_cast<u32>(*text->f0);
         }
     }

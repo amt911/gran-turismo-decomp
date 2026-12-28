@@ -18,7 +18,7 @@ GT_FUNCTION(0x08C78278u, func_08C78278, Word, (Game &game, Ptr<Object_08C78278> 
     u32 returned = 0u;
     u32 answer = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 next_a0 = object + 0xCu;
         {
             const u32 result = func_08C78130(game, next_a0);
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08C78278u, func_08C78278, Word, (Game &game, Ptr<Object_08C78278> 
 // 0x08C782C4 (a0 = object): 0x08C78130(a0 + 4); a non-zero answer is the result, otherwise the object's subobject
 // (base of *a0 at -0xC) sets bit 2 of its word at +0x14 and goes on in the tail call 0x08C54CFC.
 GT_FUNCTION(0x08C782C4u, func_08C782C4, Word, (Game &game, Ptr<u32> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 found = func_08C78130(game, self + 4u);
     if (found != 0u) return found;
     const Ptr<Object_08C782C4_whole> whole = self + word(game, *self - 0xCu);
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08C78310u, func_08C78310, Word, (Game &game, Ptr<Object_08C78310> 
     u32 returned = 0u;
     u32 answer = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 next_a0 = object + 0x8u;
         {
             const u32 result = func_08C78130(game, next_a0);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08C78310u, func_08C78310, Word, (Game &game, Ptr<Object_08C78310> 
 
 GT_FUNCTION(0x08C78574u, func_08C78574, Word, (Game &game, Ptr<Object_08C78574> a0, u32 a1, u32 a2)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         {
             const Ptr<Object_08C78574> self = a0;
             const u32 flags = a2 | 0x10u;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08C78574u, func_08C78574, Word, (Game &game, Ptr<Object_08C78574> 
 
 GT_FUNCTION(0x08C785D8u, func_08C785D8, Word, (Game &game, Ptr<Object_08C785D8> a0, u32 a1, u32 a2)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         {
             const Ptr<Object_08C785D8> self = a0;
             const u32 flags = a2 | 0x8u;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08C785D8u, func_08C785D8, Word, (Game &game, Ptr<Object_08C785D8> 
 // with a call on it (0x08B5D34C); then tail-calls 0x08B64654 with a0 = the object.
 GT_FUNCTION(0x08C7863Cu, func_08C7863C, Void, (Game &game, Ptr<Object_08C7863C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CDC298u;
         {
             func_08C78130(game, pointer_cast<Object_08C76AFC>(self));
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08C7863Cu, func_08C7863C, Void, (Game &game, Ptr<Object_08C7863C> 
 // 0x08CDBDF0 and tail-calls 0x08B5D34C(a0+0x1C).
 GT_FUNCTION(0x08C786B4u, func_08C786B4, Void, (Game &game, Ptr<Object_08C7863C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CDC298u;
         func_08C78130(game, pointer_cast<Object_08C76AFC>(self));
         func_08B61708(game, address_of(self->f24));
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08C78738u, func_08C78738, Void, (Game &game, u32 a0)) {
 // 0x08C787F8: the same destructor shape as func_08C786B4, calling the same helpers.
 GT_FUNCTION(0x08C787F8u, func_08C787F8, Void, (Game &game, Ptr<Object_08C5457C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CDC298u;
         func_08C78130(game, pointer_cast<Object_08C76AFC>(self));
         func_08B61708(game, address_of(self->f24));
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08C787F8u, func_08C787F8, Void, (Game &game, Ptr<Object_08C5457C> 
 // through the element's virtuals (or resets the area); the element lands at +0x90 and each exit returns the last v0,
 // except the +0x90 setup which answers -1.
 GT_FUNCTION(0x08C78E68u, func_08C78E68, Word, (Game &game, Ptr<Object_08C76AFC> self, Ptr<Object_08C78E68_1> source)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     Ptr<Object_08C76B7C_current> element = 0u;
     const auto lookup = [&](bool &found) -> u32 {
         const u32 index = func_08B5C2B0(game, 0x08D721C8u);
@@ -287,37 +287,37 @@ GT_FUNCTION(0x08C78E68u, func_08C78E68, Word, (Game &game, Ptr<Object_08C76AFC> 
 }
 
 GT_FUNCTION(0x08C79184u, func_08C79184, Word, (Game &game, Ptr<Object_08C79184> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = func_08B61534(game, address_of(a0->f2C));
     return value & 0xFFu;
 }
 
 GT_FUNCTION(0x08C791C0u, func_08C791C0, Word, (Game &game, Ptr<Object_08C791C0> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = func_08B61534(game, address_of(a0->f2C));
     return value & 0xFFu;
 }
 
 GT_FUNCTION(0x08C791FCu, func_08C791FC, Word, (Game &game, Ptr<Object_08C791FC> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = func_08B61534(game, address_of(a0->f28));
     return value & 0xFFu;
 }
 
 GT_FUNCTION(0x08C79238u, func_08C79238, Word, (Game &game, Ptr<Object_08C79238> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = func_08B61534(game, address_of(a0->f28));
     return value & 0xFFu;
 }
 
 GT_FUNCTION(0x08C79274u, func_08C79274, Word, (Game &game, Ptr<Object_08C79274> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = func_08B61534(game, address_of(a0->f30));
     return value & 0xFFu;
 }
 
 GT_FUNCTION(0x08C792B0u, func_08C792B0, Word, (Game &game, Ptr<Object_08C792B0> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = func_08B61534(game, address_of(a0->f30));
     return value & 0xFFu;
 }
@@ -326,7 +326,7 @@ GT_FUNCTION(0x08C792B0u, func_08C792B0, Word, (Game &game, Ptr<Object_08C792B0> 
 // Own body (not copy_object_vtables): the asm passes the sub-object call a second argument, word(source + 0xC), which the
 // shared helper does not pass. Final v1 = self + displacement, a0 = word(source + 8) as the asm leaves them.
 GT_FUNCTION(0x08C7978Cu, func_08C7978C, Word, (Game &game, Ptr<Object_08C7978C> self, Ptr<Object_08C7978C_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 primary = source->f0;
     const u32 source_sub = source->fC;
     const u32 primary_displacement = word(game, primary - 0xCu);
@@ -356,7 +356,7 @@ GT_FUNCTION(0x08C798E8u, func_08C798E8, Void, (Game &game, Ptr<u32> self)) {
 
 // A derived destructor: vtable stores, a member release at this + 0xAC, then a chain destructor.
 GT_FUNCTION(0x08C798FCu, func_08C798FC, Void, (Game &game, Ptr<Object_08C79828> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CDC314u;
     self->fAC.f0 = 0x08CDC328u;
     func_08C786B4(game, address_of(self->f8));
@@ -377,7 +377,7 @@ GT_FUNCTION(0x08C798FCu, func_08C798FC, Void, (Game &game, Ptr<Object_08C79828> 
 // copied at self + word(source->+X - 0xC) (X = 4 and 0); then func_08C771D4(self + 4) and
 // func_08C54A7C(self + word(self->+0 - 0xC), self + 4).
 GT_FUNCTION(0x08C799C4u, func_08C799C4, Word, (Game &game, Ptr<Object_08C799C4> self, Ptr<Object_08C799C4_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     // The original loads the four fields and both member slot addresses before its first store.
     const u32 first = source->f0;
     const u32 second = source->f4;
@@ -408,7 +408,7 @@ GT_FUNCTION(0x08C79F90u, func_08C79F90, Void, (Game &game, Ptr<u32> self)) {
 // A derived constructor: two vtable stores, a base constructor at this + 4, an RTTI/offset word fix-up, then a base
 // constructor at this + 0xA8 and a chain constructor.
 GT_FUNCTION(0x08C79FA4u, func_08C79FA4, Void, (Game &game, Ptr<Object_08C79A90> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CDC374u;
     self->fA8.f0 = 0x08CDC388u;
     func_08C786B4(game, address_of(self->f4));
@@ -429,7 +429,7 @@ GT_FUNCTION(0x08C79FA4u, func_08C79FA4, Void, (Game &game, Ptr<Object_08C79A90> 
 // source +0xC, +0x14, +0x18, +0x20 and +0x24 and the source's own first word are stored through those offsets;
 // 0x08C771D4(&this[0xC]) and 0x08C54A7C(this + offset, &this[0xC]).
 GT_FUNCTION(0x08C7A064u, func_08C7A064, Word, (Game &game, Ptr<Object_08C7A064> self, Ptr<Object_08C7A064_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     // The asm reads the pointer words and offset_eighth before it zeroes self + 4, and the other three offsets after it.
     const u32 offset_eighth = word(game, source->f8 - 0xCu);
     const u32 first_word = source->f0;
@@ -460,7 +460,7 @@ GT_FUNCTION(0x08C7A064u, func_08C7A064, Word, (Game &game, Ptr<Object_08C7A064> 
 GT_FUNCTION(0x08C7A14Cu, func_08C7A14C, Word, (Game &game, Ptr<Object_08C553B0> object)) {
     const Ptr<Object_08C78724> block = address_of(object->fB0);
     const Ptr<Object_08C7863C> record = address_of(object->fC);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B65660(game, pointer_cast<Object_08B6534C>(block));
     const Ptr<Object_08C7A14C_table> table = 0x08CDC420u;
     const u32 entry_a = table->f8;
@@ -493,7 +493,8 @@ GT_FUNCTION(0x08C7A14Cu, func_08C7A14C, Word, (Game &game, Ptr<Object_08C553B0> 
 // Copies a record of pointers into another with its base-class offsets (the vtable word at each -0xC), then calls the three
 // member functions in the asm order; the last call's result is returned.
 GT_FUNCTION(0x08C7A274u, func_08C7A274, Word, (Game &game, Ptr<Object_08C7A274> self, Ptr<Object_08C7A274_1> x, u32 s7, u32 fp)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
 
     const u32 p8 = x->f8;
     const u32 p4 = x->f4;
@@ -512,7 +513,7 @@ GT_FUNCTION(0x08C7A274u, func_08C7A274, Word, (Game &game, Ptr<Object_08C7A274> 
     dst_b->f0 = t0_value;
     self->f0 = p4;
     dst_c->f0 = t1_value;
-    put(game, frame.at(0x0u), x + 0x4u);
+    local_0 = x + 0x4u;
 
     const u32 v0 = self->f0;
     const u32 v1_value = x->f1C;

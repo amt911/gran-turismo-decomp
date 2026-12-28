@@ -19,7 +19,7 @@ GT_FUNCTION(0x0888D9A8u, func_0888D9A8, Word, (Game &game, Ptr<Object_0888B1F8> 
     const Ptr<Object_0888B1F8> self = a0;      // s1
     const u32 argument_value = a1;  // fp
     const Ptr<Object_0888D9A8_2> request = a2;   // s0
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     // The saved registers' slots: a count of more than 22 in the block runs into them, here and in func_0888AD94, which copies them to the table.
     const SavedAndReloaded saved(game, frame, {{16u, 0xD0u}, {17u, 0xD4u}, {18u, 0xD8u}, {19u, 0xDCu}, {20u, 0xE0u},
                                                {21u, 0xE4u}, {22u, 0xE8u}, {23u, 0xECu}, {30u, 0xF0u}, {31u, 0xF4u}});

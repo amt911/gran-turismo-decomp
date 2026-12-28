@@ -25,7 +25,7 @@ GT_FUNCTION(0x08C48EC4u, func_08C48EC4, Void, (Game &game, Ptr<Object_08C48CDC> 
     Ptr<Object_08C46DA4> slot = 0u;
     u32 index = 0xFFFFFFFFu;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 zero = record->f0;
         const u32 one = record->f4;
         const u32 two = record->f8;

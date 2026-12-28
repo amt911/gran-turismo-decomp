@@ -15,7 +15,8 @@ using namespace structured;
 // +0x224 (0x0898D9E8), accumulating the value of each entry whose span is in range, up to the limit f12.
 // v0: the entry count if there are none, the last span byte when past the limit, else self + the end index.
 GT_FUNCTION(0x0898DC1Cu, func_0898DC1C, Void, (Game &game, Ptr<Object_0898D854> self, float limit)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_0898D9E8_1, local_0, 0u);
     const float current = self->f4B8;
     if (0.0f < current) {
         const float target = static_cast<float>(signed_of(self->f4BC));
@@ -31,32 +32,32 @@ GT_FUNCTION(0x0898DC1Cu, func_0898DC1C, Void, (Game &game, Ptr<Object_0898D854> 
                    psp_mul(unit, self->f4B8 + 1.0f) + offset;
     const u32 first = self->f220.f0;
     const u32 count = self->f224.f0;
-    put(game, frame.at(0x0u), first);
+    local_0.f0 = first;
     if (first == count) {
         return;
     }
     do {
-        const u32 index = word(game, frame.at(0x0u));
+        const u32 index = local_0.f0;
         const s32 span = s8_at(game, self + index + 0x428u);
         const float width = psp_mul(unit, static_cast<float>(span));
         if (cursor <= -width) {
             cursor += width;
-            func_0898D9E8(game, self, frame.at(0x0u), 0x80u, 1u);
+            func_0898D9E8(game, self, &local_0, 0x80u, 1u);
         } else {
             if (limit <= cursor) {  // NaN goes on, as the unordered `c.le` does
                 return;
             }
             func_08A4D738(game, word(game, 0x08CF68E8u), 0.0f, cursor);
-            const u32 value = func_0898DB58(game, self, word(game, frame.at(0x0u)));
+            const u32 value = func_0898DB58(game, self, local_0.f0);
             const u32 accumulate = self->f4C0;
             const float total = self->f4B8 + static_cast<float>(static_cast<s32>(value));
-            const u32 entry = word(game, frame.at(0x0u));
+            const u32 entry = local_0.f0;
             self->f4B8 = total;
             if (accumulate != 0u) self->f4BC = value + self->f4BC;
             cursor += psp_mul(unit, static_cast<float>(s8_at(game, self + entry + 0x428u)));
-            func_0898D9E8(game, self, frame.at(0x0u), 0x80u, 1u);
+            func_0898D9E8(game, self, &local_0, 0x80u, 1u);
         }
-    } while (word(game, frame.at(0x0u)) != self->f224.f0);
+    } while (local_0.f0 != self->f224.f0);
 }
 
 } // namespace gt::game

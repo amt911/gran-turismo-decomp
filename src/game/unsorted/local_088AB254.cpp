@@ -23,7 +23,7 @@ u32 sext(u32 value, unsigned bits) {
 // and release (0x08B64494); the guard byte at `guard` says whether that already happened.
 void new_with_static(Game &game, u32 out, u32 size, u32 construct, u32 guard, u32 vtable) {
     const u32 slot = guard + 8u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 object = static_cast<u32>(func_08B62344(game, size));
     call_address(game, construct, {object});
     put(game, out, object);
@@ -42,7 +42,7 @@ void new_with_static(Game &game, u32 out, u32 size, u32 construct, u32 guard, u3
 // (first, index, count, &element) where the element's two words were copied to the frame (it is not called for fewer than two).
 void make_heap_8(Game &game, u32 first, u32 a1, u32 sift) {
     const u32 bytes = a1 - first;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>(bytes) >> 3));
     if (count < 2) return;
     const u32 less_two = static_cast<u32>(count) - 2u;

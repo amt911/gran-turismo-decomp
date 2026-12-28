@@ -23,7 +23,7 @@ using namespace structured;
 // Resets a0's +0x10 to its +8 and, with a key a1, walks the list at a0 + 0x14 (sentinel a0 + 0x18, payload at node + 0x10):
 // the first payload whose first word 0x08B35FD8 compares equal to the key is stored at +0x10. Answers 1.
 GT_FUNCTION(0x08A506B8u, func_08A506B8, Void, (Game &game, Ptr<Object_08A50288> self, Ptr<u8> key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f10 = self->f8;
     if (key != 0u && self->f28 != 0u) {
         const u32 sentinel = self + 0x18u;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08A506B8u, func_08A506B8, Void, (Game &game, Ptr<Object_08A50288> 
 // Shuts down the global object at word(0x08CF68E8): releases its +0x6C, closes ids 0x8002 and 2, then tail-calls 0x08B58874(0x6D).
 GT_FUNCTION(0x08A50CB0u, func_08A50CB0, Void, (Game &game)) {
     const Ptr<Object_08A50CB0_global> global = word(game, 0x08CF68E8u);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 resource = global->f6C;
     if (resource != 0u) func_08B56940(game);
     func_08B54FB8(game, 0x8002u);
@@ -72,29 +72,29 @@ GT_FUNCTION(0x08A511E0u, func_08A511E0, Void, (Game &game, Ptr<Object_08A50EC0> 
     constexpr u32 kLock = 0x08CF6D34u;
     constexpr u32 kName = 0x08CAF38Cu;
     constexpr u32 kWorkerEntry = 0x08A5176Cu;
-    Frame frame(game, 0x1F0u);
-    const u32 status = frame.at(0u);
+    GT_FRAME(0x1F0u);
+    GT_LOCAL(u32, status, 0u);
     const u32 descriptor = frame.at(0x14u);
 
     gt_libc_memset(game, descriptor, 0u, 0xA8u);
     gt_libc_page_heap_heap_lock(game, kLock);
     if (word(game, 0x08D69524u) == 0xBu) {
-        const u32 made = call_address(game, 0x08C7AC90u, {source, kName, 0u, status}).v0;
+        const u32 made = call_address(game, 0x08C7AC90u, {source, kName, 0u, address_of(status)}).v0;
         self->f0 = made;
-        if (word(game, status) != 0u) self->f0 = 0u;
+        if (status != 0u) self->f0 = 0u;
     }
     if (self->f0 == 0u) {
         put16(game, frame.at(0x2Eu), 1u);
         put16(game, frame.at(0x28u), 0u);
         put16(game, frame.at(0x2Au), 0u);
-        const u32 found = call_address(game, 0x08C7AC70u, {source, descriptor, status}).v0;
-        if (word(game, status) != 0u) {
+        const u32 found = call_address(game, 0x08C7AC70u, {source, descriptor, address_of(status)}).v0;
+        if (status != 0u) {
             gt_libc_page_heap_heap_unlock(game, kLock);
             return;
         }
-        const u32 opened = call_address(game, 0x08C7ACA0u, {source, found, 0u, status}).v0;
+        const u32 opened = call_address(game, 0x08C7ACA0u, {source, found, 0u, address_of(status)}).v0;
         self->f0 = opened;
-        if (word(game, status) != 0u) {
+        if (status != 0u) {
             gt_libc_page_heap_heap_unlock(game, kLock);
             return;
         }
@@ -102,14 +102,14 @@ GT_FUNCTION(0x08A511E0u, func_08A511E0, Void, (Game &game, Ptr<Object_08A50EC0> 
     put16(game, frame.at(0x2Eu), 3u);
     put16(game, frame.at(0x28u), 0u);
     put16(game, frame.at(0x2Au), 0u);
-    const u32 found = call_address(game, 0x08C7AC70u, {source, descriptor, status}).v0;
-    if (word(game, status) != 0u) {
+    const u32 found = call_address(game, 0x08C7AC70u, {source, descriptor, address_of(status)}).v0;
+    if (status != 0u) {
         gt_libc_page_heap_heap_unlock(game, kLock);
         return;
     }
-    const u32 opened = call_address(game, 0x08C7ACA0u, {source, found, 0u, status}).v0;
+    const u32 opened = call_address(game, 0x08C7ACA0u, {source, found, 0u, address_of(status)}).v0;
     self->f4 = opened;
-    if (word(game, status) != 0u) {
+    if (status != 0u) {
         gt_libc_page_heap_heap_unlock(game, kLock);
         return;
     }
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A511E0u, func_08A511E0, Void, (Game &game, Ptr<Object_08A50EC0> 
     if (handle == 0u) handle = opened;
     if (handle != 0u) {
         const u32 read = call_address(game, 0x08C7AC78u, {handle, frame.at(0xBCu)}).v0;
-        put(game, status, read);
+        status = read;
         if (read != 0u) {
             gt_libc_page_heap_heap_unlock(game, kLock);
             return;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A511E0u, func_08A511E0, Void, (Game &game, Ptr<Object_08A50EC0> 
     }
     gt_libc_page_heap_heap_unlock(game, kLock);
     const u32 configured = call_address(game, 0x08C7ACB8u, {source, 5u}).v0;
-    put(game, status, configured);
+    status = configured;
     if (configured != 0u) return;
 
     const float left = float_at(game, frame.at(0xECu));
@@ -249,7 +249,7 @@ GT_FUNCTION(0x08A5159Cu, func_08A5159C, Word, (Game &game, Ptr<Object_08A5159C> 
 
 // Rounds offset (a1) up to the alignment the object (a0) reports through its virtual +0x124.
 GT_FUNCTION(0x08A527E8u, func_08A527E8, Word, (Game &game, u32 self, u32 offset)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 align = call_virtual(game, self, 0x124u, {self}).v0;
     const u32 mask = align - 1u;
     return (offset + mask) & ~mask;
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08A527E8u, func_08A527E8, Word, (Game &game, u32 self, u32 offset)
 // Compares the 4 bytes at a0 + 0x38 with the text a2 through 0x08C1D1AC(a0 + 0x38, a2): answers 1 when the 4 bytes at
 // a0 + 0x3C differ from its result.
 GT_FUNCTION(0x08A5356Cu, func_08A5356C, Word, (Game &game, Ptr<Object_08A530B8> self, u32, u32 other)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = func_08C1D1AC(game, address_of(self->f38), other);
     return (self + 0x3Cu) ^ result ? 1u : 0u;
 }
@@ -268,7 +268,8 @@ GT_FUNCTION(0x08A5356Cu, func_08A5356C, Word, (Game &game, Ptr<Object_08A530B8> 
 // 0x08C1DCAC(object, 0x08CAF5B4, ...). v0 is the last call's.
 GT_FUNCTION(0x08A53D4Cu, func_08A53D4C, Word, (Game &game, Ptr<Object_08808D54> object)) {
     constexpr u32 kEmptyString = 0x08D74FD0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32[2], local_8, 8u);
     const u32 text = frame.at(4u);
     const u32 virtual_call = object->f0->f108;
     func_08B85EB8(game, text, 0x08CAF5A0u, frame.at(1u));
@@ -289,9 +290,9 @@ GT_FUNCTION(0x08A53D4Cu, func_08A53D4C, Word, (Game &game, Ptr<Object_08808D54> 
     func_08B87108(game, object, 0x08CAF5ACu, 0x08A53814u);
     put(game, frame.at(0x10u), word(game, 0x08C8E9C0u));
     put(game, frame.at(0x14u), word(game, 0x08C8E9C4u));
-    put(game, frame.at(8u), word(game, 0x08C8E9B8u));
-    put(game, frame.at(0xCu), word(game, 0x08C8E9BCu));
-    return func_08C1DCAC(game, object, 0x08CAF5B4u, frame.at(0x10u), frame.at(8u));
+    local_8[0] = word(game, 0x08C8E9B8u);
+    local_8[1] = word(game, 0x08C8E9BCu);
+    return func_08C1DCAC(game, object, 0x08CAF5B4u, frame.at(0x10u), address_of(local_8[0]));
 }
 
 // Builds and installs an entry for every node of the list at a0 + 0x44 (sentinel a0 + 0x3C): the object at node + 0x14
@@ -299,7 +300,8 @@ GT_FUNCTION(0x08A53D4Cu, func_08A53D4C, Word, (Game &game, Ptr<Object_08808D54> 
 // builds the entry on the frame, 0x08A56974 takes it and 0x08A5B9EC destroys it. After the walk v0 is the sentinel
 // the last 0x08B5F16C answered (the end pointer); an empty list returns with v0 untouched.
 GT_FUNCTION(0x08A54718u, func_08A54718, Void, (Game &game, Ptr<Object_08A530B8> self, Ptr<Object_08A54718_1> holder)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08B5F174> end = self + 0x3Cu;
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->f38.f4.f8);
     if (node == end) return;
@@ -308,20 +310,20 @@ GT_FUNCTION(0x08A54718u, func_08A54718, Void, (Game &game, Ptr<Object_08A530B8> 
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A54104_height> base = word(game, object + 0x10u);
         u32 key;
-        if (holder->f18.f0[1u] != 0u) {
-            key = holder->f18.f0[1u] + base;
+        if (holder->f1C != 0u) {
+            key = holder->f1C + base;
         } else {
-            const Ptr<Object_08A54718_table> table = holder->f18.f0[0u];
+            const Ptr<Object_08A54718_table> table = holder->f18;
             if (table == 0u) gt_core_null_object_check(game);
             key = table->fC + base;
         }
         const Ptr<Object_08A5D460> entry_object = node->f10.f4;
         if (entry_object == 0u) gt_core_null_object_check(game);
-        func_08A57B54(game, frame.at(0u), entry_object + 0xCu, address_of(holder->f18), key);
-        const Ptr<Object_08A56974> built = word(game, frame.at(0u));
+        func_08A57B54(game, address_of(local_0), entry_object + 0xCu, address_of(holder->f18), key);
+        const Ptr<Object_08A56974> built = local_0;
         if (built == 0u) gt_core_null_object_check(game);
         func_08A56974(game, built);
-        gt_core_holder_destroy(game, frame.at(0u));
+        gt_core_holder_destroy(game, &local_0);
         node = func_08B5F16C(game, node);
     } while (node != end);
 }

@@ -26,7 +26,7 @@ float mul_first(float first, float second) { return std::isnan(first) ? first + 
 // Picks a float by the kind byte of the record for self's index: 2 ramps by a value of the object at self+8, 3 is the record's
 // +0xC unless a flag is set, 4 hands over to 0x08954F18 with half of `amount`; any other kind gives 0.
 GT_FUNCTION(0x08958410u, func_08958410, Float, (Game &game, Ptr<Car> self, u32 amount)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 index = self->record->f140E;
     const Ptr<Object_08958410_record> record = index * 24u + 0x08CF3440u;
     const u32 kind = record->f0;
@@ -51,17 +51,20 @@ GT_FUNCTION(0x08958410u, func_08958410, Float, (Game &game, Ptr<Car> self, u32 a
 
 // Has 0x08B2A0EC turn (hue, saturation, value) into three floats and packs them, x 255 and truncated, as bytes with 0xFF on top.
 GT_FUNCTION(0x08B2A230u, func_08B2A230, Word, (Game &game, float hue, float saturation, float value)) {
-    Frame frame(game, 0x20u);
-    func_08B2A0EC(game, frame.at(0u), frame.at(4u), frame.at(8u), hue, saturation, value);
-    const u32 first = truncated_word(psp_mul(float_at(game, frame.at(0u)), 255.0f));
-    const u32 second = truncated_word(psp_mul(float_at(game, frame.at(4u)), 255.0f));
-    const u32 third = truncated_word(psp_mul(float_at(game, frame.at(8u)), 255.0f));
+    GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    func_08B2A0EC(game, &local_0, &local_4, &local_8, hue, saturation, value);
+    const u32 first = truncated_word(psp_mul(local_0, 255.0f));
+    const u32 second = truncated_word(psp_mul(local_4, 255.0f));
+    const u32 third = truncated_word(psp_mul(local_8, 255.0f));
     return (first & 0xFFu) | ((second & 0xFFu) << 8) | ((third & 0xFFu) << 16) | 0xFF000000u;
 }
 
 // 0x08B4E734(out, matrix) first; then adds the transposed 3x4 matrix times the vector at vector+0x30 to the four floats at out+0x30.
 GT_FUNCTION(0x08B4E780u, func_08B4E780, Void, (Game &game, Ptr<Object_08B4E780> out, Ptr<Object_08B4E780_1> matrix, Ptr<Object_08B4E780_2> vector)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B4E734(game, out, matrix);
     const float m0 = matrix->f0, m1 = matrix->f4, m2 = matrix->f8;
     const float m3 = matrix->fC, m4 = matrix->f10, m5 = matrix->f14;

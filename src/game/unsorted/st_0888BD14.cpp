@@ -21,7 +21,7 @@ using namespace structured;
 // self with (index, &key, 1, 0, t1).
 GT_FUNCTION(0x0888D088u, func_0888D088, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 index, u32 key, u32 limit, u32 a4)) {
     const u32 wanted = a4 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0888D088_entry> entry = func_0889410C(game, self->fC);
     put16(game, frame.at(0u), key);
     const u32 kind = entry->f0;

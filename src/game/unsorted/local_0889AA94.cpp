@@ -34,7 +34,7 @@ GT_FUNCTION(0x0889AA94u, func_0889AA94, Void, (Game &game, Ptr<Object_088737EC> 
     const u32 total = clock + static_cast<u32>(trunc_w_s(millis));
     self->fB00 = total;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (owner != 0u) {
             const Ptr<Object_0889A5BC_inner> listener = owner->f8;
             if (listener != 0u) {
@@ -52,7 +52,7 @@ GT_FUNCTION(0x0889AA94u, func_0889AA94, Void, (Game &game, Ptr<Object_088737EC> 
 GT_FUNCTION(0x08AC16E0u, func_08AC16E0, Word, (Game &game, Ptr<Object_0887D38C> self, float f0)) {
     // Adds f12 (as 16-bit fixed point) to the accumulator and passes the step to every entry.
     const float scaled = hot::psp_mul(f0, 65535.0f);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 step = static_cast<u32>(trunc_w_s(scaled));
     const u32 sum = step + self->f40;
     const u32 count = self->f3C;

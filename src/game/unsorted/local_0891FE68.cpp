@@ -24,7 +24,7 @@ u32 call_vtable_in_v0(Game &game, u32 object, u32 slot, std::initializer_list<u3
 // func_0891FE68(self), a destructor: the 13 slots +0x250 .. +0x280 each release their object through its second virtual
 // slot and are cleared; then func_08925FF8(self) and a tail jump to func_08B64654(self).
 GT_FUNCTION(0x0891FE68u, func_0891FE68, Void, (Game &game, Ptr<Object_0891FC34_3> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CC5DC8u;
     u32 slot = self;
     for (u32 i = 0u; i != 13u; ++i, slot += 4u) {

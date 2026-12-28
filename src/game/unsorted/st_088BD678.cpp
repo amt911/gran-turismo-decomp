@@ -15,7 +15,7 @@ using namespace structured;
 
 // Float-returning leaf: when 088BBC40(x) holds it tail-calls 088BD574(x), otherwise returns 0.0.
 GT_FUNCTION(0x088BD678u, func_088BD678, Float, (Game &game, Ptr<u32>, Ptr<Object_088BBC40> x)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 held = func_088BBC40(game, x);
     frame.close();
     return held != 0u ? func_088BD574(game, x) : 0.0f;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x088C5494u, func_088C5494, Word, (Game &game, Ptr<Object_088C541C> 
 
 // Calls 088C541C(self, 4); returns 0 when it returns null, else the word it points to minus 6 when that word is 7 or more.
 GT_FUNCTION(0x088C55C4u, func_088C55C4, Word, (Game &game, Ptr<Object_088C541C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088C55C4_result_v2> result = func_088C541C(game, self, 4u);
     if (result == 0u) {
         return 0u;

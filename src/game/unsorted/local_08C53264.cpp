@@ -47,7 +47,7 @@ float fmul_o(float a, float b) {
 // largest magnitude found in the step's column), eliminates below it with 0x08B4D650, then substitutes back into the
 // answer. v0 = 1 when it solved, 0 when a pivot was exactly zero.
 GT_FUNCTION(0x08C53264u, func_08C53264, Word, (Game &game, Ptr<float> matrix, u32 answer, Ptr<float> rhs)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const u32 copy = frame.at(0x0Cu);
     const u32 vector = frame.at(0x00u);
     for (u32 i = 0; i < 9u; ++i) put_float(game, copy + 4u * i, matrix[i]);

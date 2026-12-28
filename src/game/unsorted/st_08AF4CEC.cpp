@@ -35,7 +35,7 @@ GT_FUNCTION(0x08AF4F34u, func_08AF4F34, Word, (Game &game, u32 phase, u32 priori
 GT_FUNCTION(0x08AF5164u, func_08AF5164, Word, (Game &game, Ptr<Object_08AF5164> self, u32 a1)) {
     const u32 flag = a1 & 0xFFu;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<Object_08AFA5C0> first_sub = address_of(self->f1A8);
         const Ptr<Object_08AFA5C0> second_sub = address_of(self->f27C);
         const u32 third_sub = self + 0xD4u;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AF5164u, func_08AF5164, Word, (Game &game, Ptr<Object_08AF5164> 
 // (self, key): looks up key (a1) in the table at word(self + 0xA0) with count u16_at(self + 0x9A) through 0x08C3FE50;
 // answers the found entry's +4 word, or -1 when the lookup returns null.
 GT_FUNCTION(0x08AF5668u, func_08AF5668, Word, (Game &game, Ptr<Object_088A7C20> self, u32 key, u32, u32 a3)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08C3FE50_result> node = func_08C3FE50(game, self->fA0, self->f9A, key, a3);
     u32 result = 0xFFFFFFFFu;
     if (node != 0u) result = node->f4;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AF5668u, func_08AF5668, Word, (Game &game, Ptr<Object_088A7C20> 
 // the results; then tail-calls 0x08B537B4 with word(word(self + 0x2C) + 0x30) and leaves word(self + 0x2C) in v0.
 GT_FUNCTION(0x08AF89B4u, func_08AF89B4, Void, (Game &game, Ptr<Object_08AF89B4> self, Ptr<Object_08AF89B4_1> arg)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (self->f10 == 0u) {
             const u32 part = self->fC;
             if (part != 0u) {
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08AF89B4u, func_08AF89B4, Void, (Game &game, Ptr<Object_08AF89B4> 
 // (self, value): calls 0x08C42424(word(self + 0x34), word(self + 0x34) + u16_at(self + 0x12)*8, frame + 0x10) after storing value
 // at frame + 0x10.
 GT_FUNCTION(0x08AF9DF0u, func_08AF9DF0, DoubleWord, (Game &game, Ptr<Object_088853F0_1> self, u32 value, u32, u32 a3)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08C42398> base = self->f34;
     put(game, frame.at(0x10u), value);
     return func_08C42424(game, base, address_of(base->f0[self->f12]), frame.at(0x10u), a3);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08AF9DF0u, func_08AF9DF0, DoubleWord, (Game &game, Ptr<Object_0888
 // (self): calls 0x08AFAC58(self), then tail-calls 0x08B52910(self + 0x2C) after the frame is closed.
 GT_FUNCTION(0x08AFACA4u, func_08AFACA4, Word, (Game &game, Ptr<Object_08AFA3F0> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08AFAC58(game, pointer_cast<Object_08AFAC58>(self));
         const Ptr<Object_08B5284C> field = address_of(self->f2C);
         frame.close();

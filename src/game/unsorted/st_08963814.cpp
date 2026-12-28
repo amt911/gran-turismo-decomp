@@ -40,7 +40,7 @@ GT_FUNCTION(0x08965698u, func_08965698, Word, (Game &game)) {
 // self+0x20; a non-zero value is retained with the weak count (tail call to 0x08A5BA08). v0 = the vtable.
 GT_FUNCTION(0x08965984u, func_08965984, Void, (Game &game, Ptr<Object_08965984> self, u32 arg, u32 value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         func_089B9EA4(game, pointer_cast<Object_089B9EA4>(self), arg);
     }
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08965984u, func_08965984, Void, (Game &game, Ptr<Object_08965984> 
 // self+0x20; a non-zero value is retained with the weak count (tail call to 0x08A5BA08). v0 = the vtable.
 GT_FUNCTION(0x089659E0u, func_089659E0, Word, (Game &game, Ptr<Object_08965984> self, u32 arg, u32 value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         func_089B9EA4(game, pointer_cast<Object_089B9EA4>(self), arg);
     }

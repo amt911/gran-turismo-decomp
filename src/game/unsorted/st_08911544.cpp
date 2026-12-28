@@ -44,7 +44,7 @@ GT_FUNCTION(0x089116D0u, func_089116D0, Word, (Game &game, Ptr<Object_08911130> 
     const Ptr<Object_08AB91D8> first = address_of(object->f44);
     const Ptr<Object_08AB91D8> second = address_of(object->f68);
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Saved saved(game.rt, game.ctx, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x10u}});
         const u32 flag = object->f29;
         if (flag != 0u) {
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08915DB4u, func_08915DB4, Void, (Game &game, Ptr<u32> list, u32 am
 // v0 = value (the call's result when it ran).
 GT_FUNCTION(0x08916138u, func_08916138, Void, (Game &game, Ptr<Object_08916138> self, Ptr<Object_088C7844_1> value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         if (value != 0u) {
             self->f0 = value;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x0891635Cu, func_0891635C, Void, (Game &game, Ptr<Object_0891635C> 
     const Ptr<float> vector = address_of(object->f28);
     const u32 lock = object + 0x38u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
         gt_libc_page_heap_heap_lock(game, lock);
         for (u32 i = 0u; i < 4u; ++i) vector[i] = source[i];
@@ -136,17 +136,18 @@ GT_FUNCTION(0x0891635Cu, func_0891635C, Void, (Game &game, Ptr<Object_0891635C> 
 // Copies the four floats at `source` (a1) to the frame and calls 0x0891635C with the global object 0x08CF205C and the
 // copy; returns what that call leaves in v0.
 GT_FUNCTION(0x089163C4u, func_089163C4, Void, (Game &game, u32, Ptr<Vector4> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(float[4], local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x10u}});
     const float x = source->x;
     const float y = source->y;
     const float z = source->z;
     const float w = source->w;
-    put_float(game, frame.at(0u), x);
-    put_float(game, frame.at(4u), y);
-    put_float(game, frame.at(8u), z);
-    put_float(game, frame.at(0xCu), w);
-    func_0891635C(game, 0x08CF205Cu, frame.at(0u));
+    local_0[0] = x;
+    local_0[1] = y;
+    local_0[2] = z;
+    local_0[3] = w;
+    func_0891635C(game, 0x08CF205Cu, &local_0[0]);
 }
 
 // Under the heap lock of the sub-object at object +0x38 (a0): stores the x of `vector` (a1) at object +0x1C, its z at
@@ -154,7 +155,7 @@ GT_FUNCTION(0x089163C4u, func_089163C4, Void, (Game &game, u32, Ptr<Vector4> sou
 GT_FUNCTION(0x08916408u, func_08916408, Void, (Game &game, Ptr<Object_08916408> object, Ptr<Vector3> vector)) {
     const u32 lock = object + 0x38u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
         gt_libc_page_heap_heap_lock(game, lock);
         const Ptr<Vector3> target = address_of(object->f1C);

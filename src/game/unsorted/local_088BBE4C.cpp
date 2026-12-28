@@ -25,7 +25,7 @@ u32 sext(u32 value, unsigned bits) {
 // then continue into 0x08B5C280(self).
 u32 release_four_then_base(Game &game, u32 self, u32 vtable) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 owns = u8_at(game, self + 0x43u);
         put(game, self, vtable);
         if (owns != 0u) {
@@ -42,16 +42,17 @@ u32 release_four_then_base(Game &game, u32 self, u32 vtable) {
 // written back; 0x08A8B098(scratch, lo, hi) builds a string from the old value, copied into a1 (0x08A5BAD8) unless it is a1 itself
 // and released (0x08A5B9EC).
 u32 rescale_and_describe(Game &game, u32 self, u32 destination, u32 transform) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 low = word(game, self + 0x18u);
     const u32 high = word(game, self + 0x1Cu);
     const GuestResult scaled = call_address(game, transform, {low, high, 0u, 0x3FF00000u});
     put(game, self + 0x18u, scaled.v0);
     put(game, self + 0x1Cu, scaled.v1);
     high_word_before(game, scaled.v1);
-    func_08A8B098(game, frame.at(0u), high, low, high);
-    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08A8B098(game, &local_0, high, low, high);
+    if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace
@@ -63,7 +64,7 @@ GT_FUNCTION(0x088BBE4Cu, func_088BBE4C, Word, (Game &game, Ptr<u32>, Ptr<Object_
     Ptr<Object_088BB57C> target = 0u;
     u32 high_flag = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_088C4D28(game, self);
         const Ptr<Object_088BC000_result> block = pointer_cast<Object_088BC000_result>(self->f4.f4);
         if (sext(u8(block->f3), 8) != 2u) return block;

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/08A2.hpp"
@@ -19,33 +20,33 @@ namespace {
 
 // Registers the entries from begin to end in a table on self, building the holder, registrar and temporary objects.
 inline void register_table_a(Game &game, u32 self, u32 text, u32 begin, u32 end, u32 assertion) {
-    Frame frame(game, 0x40u);
-    const u32 holder = frame.at(0u);
-    const u32 block_slot = frame.at(4u);
-    const u32 temporary = frame.at(8u);
-    const u32 registrar = frame.at(0xCu);
-    func_08A69B3C(game, holder, text);
+    GT_FRAME(0x40u);
+    GT_LOCAL(Object_08A69B3C, holder, 0u);
+    GT_LOCAL(u32, block_slot, 4u);
+    GT_LOCAL(u32, temporary, 8u);
+    GT_LOCAL(u32, registrar, 0xCu);
+    func_08A69B3C(game, &holder, text);
     const u32 block = func_08A5BC20(game, 0x38u, 4u);
-    func_08A7E914(game, block, holder);
-    put(game, block_slot, block);
-    func_08A76AB4(game, registrar, block_slot);
-    func_08A69D68(game, holder);
+    func_08A7E914(game, block, &holder.f0);
+    block_slot = block;
+    func_08A76AB4(game, &registrar, address_of(block_slot));
+    func_08A69D68(game, &holder.f0);
     u32 cursor = begin;
-    u32 object = word(game, registrar);
+    u32 object = registrar;
     do {
         if (object == 0u) gt_core_null_object_check(game);
         const u32 name = word(game, cursor);
         const u32 value = word(game, cursor + 4u);
         cursor += 8u;
-        adhoc_new_integer_object(game, temporary, value);
-        func_08B86E98(game, object, name, temporary);
-        gt_core_holder_destroy(game, temporary);
-        object = word(game, registrar);
+        adhoc_new_integer_object(game, address_of(temporary), value);
+        func_08B86E98(game, object, name, &temporary);
+        gt_core_holder_destroy(game, &temporary);
+        object = registrar;
     } while (cursor != end);
     const u32 target = word(game, self);
     if (target == 0u) gt_core_null_object_check(game);
-    func_08A7CE50(game, target, registrar);
-    gt_core_holder_destroy(game, registrar);
+    func_08A7CE50(game, target, pointer_cast<Object_08A7CE50_1>(&registrar));
+    gt_core_holder_destroy(game, &registrar);
 }
 
 } // namespace

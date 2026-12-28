@@ -85,7 +85,7 @@ GT_FUNCTION(0x0894D094u, func_0894D094, Void, (Game &game, Ptr<World> object, u3
     const u32 amount = static_cast<u32>(requested > 0 ? requested : 0);
     const u32 mode = a3 & 0xFFu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->fDC = amount;
         func_0894D038(game, object, mode);
         object->f20 = 0u;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x0894D094u, func_0894D094, Void, (Game &game, Ptr<World> object, u3
 // Releases entry `index` of object: if the index is in range (+8) and its record holds something at +4, clears it and refreshes.
 // Returns 1 when it did, else 0.
 GT_FUNCTION(0x0894D63Cu, func_0894D63C, Word, (Game &game, Ptr<World> object, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (signed_of(index) < signed_of(object->f8)) {
         const Ptr<Object_08BDFFB0> record = func_0894CF40(game, object, index);
         if (record->f4 != 0u) {
@@ -123,7 +123,7 @@ GT_FUNCTION(0x0894F5D0u, func_0894F5D0, Void, (Game &game, Ptr<Car> object)) {
     u32 part;
     u32 is_low;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         part = object->record + 0x1430u;
         const Ptr<CarState> record = object->state;
         func_08945664(game, object, part);
@@ -138,7 +138,7 @@ GT_FUNCTION(0x0894F63Cu, func_0894F63C, Void, (Game &game, Ptr<Car> object)) {
     u32 entry;
     u32 flag;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<World> owner = object->world;
         const u32 key = func_089552F4(game, object);
         entry = func_0894CF78(game, owner, key);
@@ -178,7 +178,10 @@ GT_FUNCTION(0x08952550u, func_08952550, Float, (Game &, float f0)) {
 // Restarts the state at object+8 from settings (four floats and a kind word): clears its flags, copies the floats, derives the
 // values at +0x518 / +0x51C and takes +0x560 from 0x0894FE10.
 GT_FUNCTION(0x08952A5Cu, func_08952A5C, Void, (Game &game, Ptr<Car> object, Ptr<Object_08952A5C_1> settings)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_C, 0xCu);
     const Ptr<CarState> state = object->state;
     const u32 previous = state->f500;
     state->f50F = 0u;
@@ -207,14 +210,14 @@ GT_FUNCTION(0x08952A5Cu, func_08952A5C, Void, (Game &game, Ptr<Car> object, Ptr<
     const float scaled = clamped * float_of(0x3F2AACDAu);
     state->f51C = range;
     state->f518 = scaled;
-    func_0894FE10(game, object, frame.at(4u), frame.at(0u), frame.at(8u), frame.at(0xCu), 0.0f);
-    state->f560 = float_at(game, frame.at(4u));
+    func_0894FE10(game, object, &local_4, &local_0, frame.at(8u), &local_C, 0.0f);
+    state->f560 = local_4;
 }
 
 // Writes to out the blend of the object's vector for wheel/entry `index` with the 12-byte record `index` of 0x089551B0 (+0xC8);
 // the weight of the record is the float argument plus what 0x089559C4 returns.
 GT_FUNCTION(0x08955AD0u, func_08955AD0, Word, (Game &game, Ptr<Car> object, Ptr<Vector3> out, u32 index, float blend)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float weight = func_089559C4(game, object) + blend;
     const Ptr<Object_08955AD0_records> records = func_089551B0(game, object);
     const Ptr<Object_08955AD0_vector> vector = func_0893C780(game, object, index);
@@ -231,7 +234,7 @@ GT_FUNCTION(0x08955AD0u, func_08955AD0, Word, (Game &game, Ptr<Car> object, Ptr<
 GT_FUNCTION(0x08956930u, func_08956930, Void, (Game &game, Ptr<Car> object)) {
     bool engaged = false;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         if (func_0894CCB8(game) != 0u) {
             const Ptr<CarState> state = object->state;
             const float weight = state->f64.f0[2u];
@@ -290,7 +293,7 @@ GT_FUNCTION(0x08956930u, func_08956930, Void, (Game &game, Ptr<Car> object)) {
 // Steps the value at (object+8)+0x77C towards a target chosen from the table at 0x08CF34D0 by the state's float +0x6C4; the step
 // is the table gain times what 0x0895549C returns. Only while 0x08958904 says yes and the byte at +0x780 is set.
 GT_FUNCTION(0x08958974u, func_08958974, Void, (Game &game, Ptr<Car> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (func_08958904(game, object) == 0u) return;
     const Ptr<CarState> state = object->state;
     const Ptr<Object_08958974_motion> motion = state + 0x778u;

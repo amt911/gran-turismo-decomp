@@ -23,7 +23,8 @@ GuestResult call_virtual_checked(Game &game, u32 object, u32 message, u32 offset
 // +0xF0 into it when the first object's flag is set), find the record with the same (s2, s3) pair and the first one with a smaller
 // word +8, shift the records up and insert the new one; then build the result (the index or -1) at sp and move it to a0.
 GT_FUNCTION(0x088068B0u, adhoc_init_0032F8_insert_088068B0, Void, (Game &game, u32 result_out, u32 key, s32 count, Ptr<Object_088068B0_3> objects)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_0, 0u);
     if (count < 8) return;
     const u32 kNullMessage = 0x08C97DA8u;
     const u32 flag = call_virtual_checked(game, objects->f0, kNullMessage, 0x30u).v0;
@@ -38,9 +39,9 @@ GT_FUNCTION(0x088068B0u, adhoc_init_0032F8_insert_088068B0, Void, (Game &game, u
     const GuestResult last = call_virtual_checked(game, objects->f1C, kNullMessage, 0x40u);
     const u32 s6 = last.v0;
     const u32 s7 = last.v1;
-    const u32 temporary = frame.at(4u);
-    func_08A57854(game, temporary, key);
-    const Ptr<Object_088068B0_holder> holder = word(game, temporary);
+    GT_LOCAL(u32, temporary, 4u);
+    func_08A57854(game, &temporary, key);
+    const Ptr<Object_088068B0_holder> holder = temporary;
     if (holder == 0u) gt_core_null_object_check(game);
     Ptr<Object_088068B0_table> table = holder->f1C;
     if (table == 0u) {
@@ -48,7 +49,7 @@ GT_FUNCTION(0x088068B0u, adhoc_init_0032F8_insert_088068B0, Void, (Game &game, u
         if (table == 0u) gt_core_null_object_check(game);
         table = word(game, table + 0xCu);
     }
-    gt_core_holder_destroy(game, temporary);
+    gt_core_holder_destroy(game, &temporary);
     if (flag != 0u) ++table;
     s32 match = 9;
     s32 slot = 10;
@@ -84,9 +85,9 @@ GT_FUNCTION(0x088068B0u, adhoc_init_0032F8_insert_088068B0, Void, (Game &game, u
         record->fF = static_cast<u8>(byte3);
         position = static_cast<u32>(slot);
     }
-    adhoc_new_integer_object(game, frame.at(0u), position);
-    if (result_out != frame.at(0u)) gt_core_holder_reset(game, result_out, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), position);
+    if (result_out != address_of(local_0)) gt_core_holder_reset(game, result_out, local_0);
+    gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace gt::game

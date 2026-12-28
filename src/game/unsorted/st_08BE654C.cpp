@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BE654C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0897.hpp"
 #include "gt/types/0899.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08BE.hpp"
@@ -89,7 +90,7 @@ GT_FUNCTION(0x08BE6B5Cu, func_08BE6B5C, Void, (Game &game, Ptr<Object_08BE6B5C> 
 // self+0x2C..+0x34 into a frame buffer, the storage from its begin (size: the range rounded down to words) goes to 0x08A5BC54
 // when begin is not null, and 0x08974124(self) ends the function.
 GT_FUNCTION(0x08BE75C4u, func_08BE75C4, Word, (Game &game, Ptr<Object_0899BB20> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CCBA90u;
     gt_core_holder_destroy(game, self + 0x3Cu);
     gt_core_holder_destroy(game, address_of(self->f38));
@@ -107,10 +108,10 @@ GT_FUNCTION(0x08BE75C4u, func_08BE75C4, Word, (Game &game, Ptr<Object_0899BB20> 
 GT_FUNCTION(0x08BE8A4Cu, func_08BE8A4C, Word, (Game &game, Ptr<Object_089F78A4> self, u32 index)) {
     const Ptr<Object_08BE5A78> vector = address_of(self->fA8);
     const u32 vtable = 0x08CCFC90u;
-    Frame frame(game, 0x60u);
-    const u32 temporary = frame.at(0u);
-    func_089D76A8(game, temporary);
-    put(game, temporary, vtable);
+    GT_FRAME(0x60u);
+    GT_LOCAL(u32, temporary, 0u);
+    func_089D76A8(game, pointer_cast<Object_089D76A8>(&temporary));
+    temporary = vtable;
     func_089FA09C(game, frame.at(0x20u));
     func_089FA09C(game, frame.at(0x30u));
     const Ptr<Object_08C0CE08_2> begin = pointer_cast<Object_08C0CE08_2>(vector->f0);
@@ -119,12 +120,12 @@ GT_FUNCTION(0x08BE8A4Cu, func_08BE8A4C, Word, (Game &game, Ptr<Object_089F78A4> 
     if (index < count) {
         func_08BE5CB8(game, vector, begin + index * 64u, pointer_cast<Object_08BE5CB8_2>(end));
     } else {
-        func_08BE8700(game, vector, pointer_cast<Object_08BE7828>(end), index - count, temporary);
+        func_08BE8700(game, vector, pointer_cast<Object_08BE7828>(end), index - count, pointer_cast<Object_08BE84CC_2>(&temporary));
     }
-    put(game, temporary, vtable);
+    temporary = vtable;
     func_089F9B74(game, frame.at(0x30u));
     func_089F9B74(game, frame.at(0x20u));
-    return func_089D6684(game, temporary);
+    return func_089D6684(game, &temporary);
 }
 
 // Pointer-to-member call on this (a0) with ref (a1) and a2. The object is *ref moved by this[0x18] >> 1; the function is this[0x14],
@@ -132,7 +133,8 @@ GT_FUNCTION(0x08BE8A4Cu, func_08BE8A4C, Word, (Game &game, Ptr<Object_089F78A4> 
 // second function, this[0x24] (or its vtable entry when bit 0 of this[0x28] is set), which runs on that object and a frame
 // filled by 0x08BE9098 from a2. Returns the second function's v0.
 GT_FUNCTION(0x08BEBECCu, func_08BEBECC, Word, (Game &game, Ptr<Object_08BEBECC> self, Ptr<Object_08BEBECC_1> ref, Ptr<Object_08974C20_3> extra)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_089761DC, local_0, 0u);
     const u32 flags = self->f18;
     const u32 object = ref->f0;
     const u32 field = self->f14;
@@ -145,8 +147,8 @@ GT_FUNCTION(0x08BEBECCu, func_08BEBECC, Word, (Game &game, Ptr<Object_08BEBECC> 
     const u32 second_field = self->f24;
     u32 second = second_field;
     if ((second_flags & 1u) != 0u) second = word(game, target->f0 + second_field);
-    func_08BE9098(game, frame.at(0u), extra);
-    return call_address(game, second, {target, frame.at(0u)}).v0;
+    func_08BE9098(game, &local_0, extra);
+    return call_address(game, second, {target, address_of(local_0)}).v0;
 }
 
 } // namespace gt::game

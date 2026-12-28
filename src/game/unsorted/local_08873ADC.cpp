@@ -52,7 +52,7 @@ void clear_pending_bit(Game &game, u32 owner) { put(game, owner + 0x24u, word(ga
 // Advances the slots of the two owners held by `self` (+0xC, then +0x14), passing `argument` to func_0886BAF8 after each one that was ready.
 // Returns 1 when the second owner is not flagged, 0 when its entry is not ready, else what the last call returns.
 GT_FUNCTION(0x08873ADCu, func_08873ADC, Word, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_0886AF24> argument, float)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (pending_entry_ready(game, self->fC.f0)) {
         advance_slots(game, self + 0xCu);
         clear_pending_bit(game, self->fC.f0);

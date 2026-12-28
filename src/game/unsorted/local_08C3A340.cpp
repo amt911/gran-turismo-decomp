@@ -13,8 +13,8 @@ namespace {
 // Calls two bound member functions of `self` (pointer at +0x14 / +0x1C, this adjustment at +0x18 / +0x20; an odd adjustment
 // means virtual), gives both results to `finish`, which fills a holder on the stack, and stores it in `target`.
 u32 apply_bound_pair(Game &game, u32 self, u32 target, u32 base_slot, void (*finish)(Game &, u32, u32, u32, u32)) {
-    Frame frame(game, 0x20u);
-    const u32 slot = frame.at(0u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, slot, 0u);
     const u32 first_adjustment = word(game, self + 0x18u);
     const u32 base = word(game, base_slot);
     u32 first_method = word(game, self + 0x14u);
@@ -36,9 +36,9 @@ u32 apply_bound_pair(Game &game, u32 self, u32 target, u32 base_slot, void (*fin
         second_method = word(game, self + 0x1Cu);
     }
     const GuestResult second = call_pointer(game, second_method, {second_object, first_result});
-    finish(game, slot, first_result, second.v0, second.v1);
-    if (target != slot) gt_core_holder_reset(game, target, word(game, slot));
-    return gt_core_holder_destroy(game, slot);
+    finish(game, address_of(slot), first_result, second.v0, second.v1);
+    if (target != address_of(slot)) gt_core_holder_reset(game, target, slot);
+    return gt_core_holder_destroy(game, &slot);
 }
 
 } // namespace

@@ -83,7 +83,7 @@ GT_FUNCTION(0x0885DFE4u, func_0885DFE4, Void, (Game &game, Ptr<Object_0885DD70> 
 
 // Forwards its second and third arguments to 0x08891124.
 GT_FUNCTION(0x0885E144u, func_0885E144, Word, (Game &game, u32, u32 a1, u32)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08891124(game, a1);
 }
 

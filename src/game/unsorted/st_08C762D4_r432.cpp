@@ -50,7 +50,7 @@ using namespace st_08C762D4_r432;
 // Fills the pair a0 and the object a1 for the source t1 (six words, copied to the stack) using 0x08C76B7C(a1, a1, a2, a3, t0, ...);
 // when that fails the pair holds -1 and 0s, otherwise 0x08B618AC links the two and the words go to the object and the pair. Returns the pair.
 GT_FUNCTION(0x08C77B74u, func_08C77B74, Word, (Game &game, Ptr<Object_08C77B74> pair, Ptr<Object_08C76AFC> object, u32 argument2, u32 argument3, u32 argument4, Ptr<u32> source)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     const Saved callers(game.rt, game.ctx, frame, {{20u, 0x80u}, {19u, 0x7Cu}, {18u, 0x78u}, {17u, 0x74u}, {16u, 0x70u}, {31u, 0x84u}});
     u32 words[6];
     for (unsigned i = 0u; i < 6u; ++i) words[i] = source[i];

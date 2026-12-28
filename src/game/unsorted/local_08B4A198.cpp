@@ -38,7 +38,7 @@ void release_object_second_count(Game &game, u32 object) {
 // The same destructor shape whose body ends with a tail call of 0x08B64654(this) after the frame is popped.
 void destroy_members_then_tail(Game &game, u32 self, u32 vtable, u32 base_vtable, u32 last_vtable, u32 tail) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self, vtable);
         release_object(game, word(game, self + 0xA0u));
         release_object(game, word(game, self + 0x98u));
@@ -82,7 +82,7 @@ float atanh_ratio(float x) {
 // 08B93554(this-0xC, frame) unless it sits on the sentinel 0x08D75298 or 08B60804(p-4, -1) still counts references.
 // The body then calls 0x08BD7388(this); 0x08BD99B4 additionally calls 0x08B64654(this), and v0 is the last call's.
 void destroy_members_bd_void(Game &game, u32 self, bool extra_call) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, self, 0x08CC5608u);
     release_object(game, word(game, self + 0x148u));
     release_object(game, word(game, self + 0x140u));
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08BC1538u, func_08BC1538, Void, (Game &game, Ptr<Object_08BC12AC> 
 }
 
 GT_FUNCTION(0x08BD045Cu, func_08BD045C, Word, (Game &game, Ptr<Object_08BCF958_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CC53A0u;
     release_object(game, self->fA0);
     release_object(game, self->f98);

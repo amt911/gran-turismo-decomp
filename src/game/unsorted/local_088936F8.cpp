@@ -48,7 +48,7 @@ GT_FUNCTION(0x088936F8u, func_088936F8, Word, (Game &game, Ptr<Object_088936F8> 
 
 // Runs func_08B09760 and returns 1 when the low byte of `flag` is set, else returns func_08B0976C.
 GT_FUNCTION(0x088E412Cu, func_088E412C, Word, (Game &game, u32 flag)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if ((flag & 0xFFu) != 0u) {
         func_08B09760(game);
         return 1u;
@@ -66,27 +66,31 @@ GT_FUNCTION(0x08982BA4u, func_08982BA4, Word, (Game &game, Ptr<Object_0897E2E0> 
 
 // Packs a four-float colour (each saturated to 0..1, times 255) into four bytes of one word.
 GT_FUNCTION(0x08A4CDF4u, func_08A4CDF4, Word, (Game &game, float red, float green, float blue, float alpha)) {
-    Frame frame(game, 0x10u);
-    put_float(game, frame.at(0u), red);
-    put_float(game, frame.at(4u), green);
-    put_float(game, frame.at(8u), blue);
-    put_float(game, frame.at(0xCu), alpha);
-    vfpu::load_scalar(game.rt, game.ctx, 0x00u, frame.at(0u));
-    vfpu::load_scalar(game.rt, game.ctx, 0x20u, frame.at(4u));
-    vfpu::load_scalar(game.rt, game.ctx, 0x40u, frame.at(8u));
-    vfpu::load_scalar(game.rt, game.ctx, 0x60u, frame.at(0xCu));
+    GT_FRAME(0x10u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    local_0 = red;
+    local_4 = green;
+    local_8 = blue;
+    local_C = alpha;
+    vfpu::load_scalar(game.rt, game.ctx, 0x00u, address_of(local_0));
+    vfpu::load_scalar(game.rt, game.ctx, 0x20u, address_of(local_4));
+    vfpu::load_scalar(game.rt, game.ctx, 0x40u, address_of(local_8));
+    vfpu::load_scalar(game.rt, game.ctx, 0x60u, address_of(local_C));
     vfpu::unary(game.ctx, 4u, 0u, 0u, 4u);
     vfpu::load_half(game.ctx, 1u, 0x5BF8u);  // 255
     vfpu::scale(game.ctx, 0u, 0u, 1u, 4u);
     vfpu::float_to_int(game.ctx, 17u, 0u, 0u, 23u, 4u);
     vfpu::pack_ints(game.ctx, 0u, 0u, 0u, 4u);
-    vfpu::store_scalar(game.rt, game.ctx, 0u, frame.at(0u));
-    return word(game, frame.at(0u));
+    vfpu::store_scalar(game.rt, game.ctx, 0u, address_of(local_0));
+    return bits(local_0);
 }
 
 // Runs func_08B54A64(self, 2), adds 1 to the word at self+8 and clears two globals.
 GT_FUNCTION(0x08B54CE4u, func_08B54CE4, Word, (Game &game, Ptr<Object_08B54810> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B54A64(game, self, 2u);
     self->f8 += 1u;
     put(game, 0x08D6CDECu, 0u);
@@ -97,7 +101,7 @@ GT_FUNCTION(0x08B54CE4u, func_08B54CE4, Word, (Game &game, Ptr<Object_08B54810> 
 // Sine of an angle in degrees, as the vector unit gives it.
 GT_FUNCTION(0x08B58134u, func_08B58134, Float, (Game &game, float degrees)) {
     rotate_degrees(game, degrees);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     vfpu::store_scalar(game.rt, game.ctx, 0x00u, frame.at(0u));
     return float_at(game, frame.at(0u));
 }
@@ -105,18 +109,19 @@ GT_FUNCTION(0x08B58134u, func_08B58134, Float, (Game &game, float degrees)) {
 // Cosine of an angle in degrees, as the vector unit gives it.
 GT_FUNCTION(0x08B58178u, func_08B58178, Float, (Game &game, float degrees)) {
     rotate_degrees(game, degrees);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     vfpu::store_scalar(game.rt, game.ctx, 0x20u, frame.at(0u));
     return float_at(game, frame.at(0u));
 }
 
 // Runs func_088CE544(self), then returns the float at self+0x10C as the high word (and in f0), after the callee's v0.
 GT_FUNCTION(0x08BAA4ACu, func_08BAA4AC, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(float, local_C, 0xCu);
     const u32 low = static_cast<u32>(func_088CE544(game, self));
     const float value = float_at(game, self + 0x10Cu);
-    put_float(game, frame.at(0xCu), value);
-    return pair(low, word(game, frame.at(0xCu)));
+    local_C = value;
+    return pair(low, bits(local_C));
 }
 
 } // namespace gt::game

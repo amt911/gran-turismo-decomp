@@ -40,7 +40,7 @@ static u32 chain_members_r516(Game &game, u32 binding, u32 object, u32 extra) {
     u32 self = 0u;
     u32 target = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 result = run_first_member_r516(game.rt, game.ctx, binding, object);
         const u32 adjust = word(game, binding + 0x28u);
         self = result + static_cast<u32>(signed_of(adjust) >> 1);
@@ -75,7 +75,8 @@ GT_FUNCTION(0x08BF6A54u, func_08BF6A54, Word, (Game &game, Ptr<Object_08BF2F18> 
 // Chains three bound members of a0 (+0x14, +0x1C) starting on the object *a2; 0x08BF7C30 builds a holder from the
 // last result on the stack, which is then stored into a1 and destroyed.
 GT_FUNCTION(0x08BF833Cu, func_08BF833C, Word, (Game &game, Ptr<Object_08BF833C> binding, u32 destination, Ptr<Object_08BF833C_2> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 adjust = binding->f18;
     const u32 object = source->f0;
     const u32 function = binding->f14;
@@ -93,9 +94,9 @@ GT_FUNCTION(0x08BF833Cu, func_08BF833C, Word, (Game &game, Ptr<Object_08BF833C> 
         next_target = binding->f1C;
     }
     const u32 value = call_pointer(game, next_target, {next_self, result}).v0;
-    func_08BF7C30(game, frame.at(0u), value);
-    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08BF7C30(game, address_of(local_0), value);
+    if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Chains two bound member functions: a0 = binding (two member pointers), a1 = object, a2 = argument of the second.
@@ -106,7 +107,9 @@ GT_FUNCTION(0x08BF86E8u, func_08BF86E8, Word, (Game &game, Ptr<Object_08BF2F18> 
 // Calls the member at +0x14 of a0 on the object *a2, then the one at +0x1C, which returns a holder on the stack; a
 // second holder made from it by 0x08BF7CA0 is stored into a1 and both are destroyed.
 GT_FUNCTION(0x08BF8780u, func_08BF8780, Word, (Game &game, Ptr<Object_08BF8780> binding, u32 destination, Ptr<Object_08BF8780_2> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 adjust = binding->f18;
     const u32 object = source->f0;
     const u32 function = binding->f14;
@@ -123,11 +126,11 @@ GT_FUNCTION(0x08BF8780u, func_08BF8780, Word, (Game &game, Ptr<Object_08BF8780> 
     } else {
         next_target = binding->f1C;
     }
-    call_pointer(game, next_target, {frame.at(0u), next_self});
-    func_08BF7CA0(game, frame.at(4u), frame.at(0u));
-    if (destination != frame.at(4u)) gt_core_holder_reset(game, destination, word(game, frame.at(4u)));
-    gt_core_holder_destroy(game, frame.at(4u));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    call_pointer(game, next_target, {address_of(local_0), next_self});
+    func_08BF7CA0(game, address_of(local_4), address_of(local_0));
+    if (destination != address_of(local_4)) gt_core_holder_reset(game, destination, local_4);
+    gt_core_holder_destroy(game, &local_4);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace gt::game

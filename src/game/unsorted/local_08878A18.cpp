@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AB.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/functions/0887.hpp"
@@ -18,14 +19,14 @@ namespace {
 
 // Runs the shared side-effect sequence on an object and a value, selecting one of two paths.
 void side_effect_sequence(Game &game, u32 self, u32 value, u32 selector) {
-    Frame frame(game, 0x30u);
-    const u32 temporary = frame.at(4u);
-    func_08AB85F0(game, temporary, value);
-    func_08AB856C(game, temporary);
-    const u32 number = func_08AB856C(game, temporary);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08AB85F0, temporary, 4u);
+    func_08AB85F0(game, &temporary, value);
+    func_08AB856C(game, pointer_cast<Object_088755E4_2>(&temporary));
+    const u32 number = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&temporary));
     func_088757EC(game, self, number);
     func_08876188(game, self, value, selector, 0u);
-    const u32 word_at = word(game, temporary);
+    const u32 word_at = temporary.f0;
     if (word_at - 0xCu != 0x08D75298u) {
         const u32 status = func_08B60804(game, word_at - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(status) <= 0) {
@@ -48,7 +49,7 @@ GT_FUNCTION(0x08878AC0u, func_08878AC0, Void, (Game &game, Ptr<Object_088756F0> 
 
 // Calls a member through a possibly adjusted this pointer, then releases the block at +0x2C.
 GT_FUNCTION(0x08BAF064u, func_08BAF064, Word, (Game &game, Ptr<Object_088AFBA4> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BAF064_block> block = self->f2C;
     if (block != 0u) retain_block(game, block);
     const u32 adjustment = self->f34;

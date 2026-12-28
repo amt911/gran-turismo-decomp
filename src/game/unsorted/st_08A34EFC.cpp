@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A38BE0u, func_08A38BE0, Float, (Game &game, Ptr<Object_08A38BE0>
 // (0.3), 0x3C23D70A (0.01) when value < 1.0, or the value clamped to 1.0; returns the float at object+0x2C.
 GT_FUNCTION(0x08A38C1Cu, func_08A38C1C, Float, (Game &game, Ptr<Object_08A38BE0> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const float computed = func_08A38BE0(game, object);
         float value = computed;
         if (computed == object->fD4) {

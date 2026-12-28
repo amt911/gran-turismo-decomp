@@ -28,7 +28,9 @@ GT_FUNCTION(0x08C29CA4u, func_08C29CA4, Word, (Game &game, Ptr<Object_08C29CA4> 
     const Ptr<Object_08C29CA4> self = a0;
     const u32 destination = a1;
     const Ptr<Object_08C29CA4_2> holder = a2;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 adjust = self->f18;
     const u32 base = holder->f0;
     const u32 pointer = self->f14;
@@ -39,20 +41,20 @@ GT_FUNCTION(0x08C29CA4u, func_08C29CA4, Word, (Game &game, Ptr<Object_08C29CA4> 
     const Ptr<Object_08C29CA4_target2> target2 = result + static_cast<u32>(signed_of(adjust2) >> 1);
     const u32 pointer2 = self->f1C;
     const u32 function2 = (adjust2 & 1u) != 0u ? word(game, target2->f0 + pointer2) : pointer2;
-    call_pointer(game, function2, {frame.at(0u), target2});
-    func_08BF7C60(game, frame.at(0x4u), frame.at(0u));
-    if (destination != frame.at(0x4u)) gt_core_holder_reset(game, destination, word(game, frame.at(0x4u)));
-    gt_core_holder_destroy(game, frame.at(0x4u));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    call_pointer(game, function2, {address_of(local_0), target2});
+    func_08BF7C60(game, address_of(local_4), &local_0);
+    if (destination != address_of(local_4)) gt_core_holder_reset(game, destination, local_4);
+    gt_core_holder_destroy(game, &local_4);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Vector append of the value at a2: if position (a1) is the end and there is room, 0x08A76ABC copies the element in place;
 // otherwise 0x08B8A03C grows. Returns the address of the element at index (position - begin) / 4.
-GT_FUNCTION(0x08C2F2E4u, func_08C2F2E4, Void, (Game &game, Ptr<Object_08B8A03C> a0, Ptr<Object_08B859C4_1> a1, Ptr<Object_08808608> a2)) {
+GT_FUNCTION(0x08C2F2E4u, func_08C2F2E4, Void, (Game &game, Ptr<Object_08B8A03C> a0, Ptr<Object_08B859C4_1> a1, Ptr<u32> a2)) {
     const Ptr<Object_08B8A03C> self = a0;
     const Ptr<Object_08B859C4_1> position = a1;
-    const Ptr<Object_08808608> value = a2;
-    Frame frame(game, 0x10u);
+    const Ptr<u32> value = a2;
+    GT_FRAME(0x10u);
     Ptr<Object_08B859C4_1> end = self->f4;
     const u32 capacity = self->f8;
     if (end != capacity && end == position) {
@@ -69,18 +71,20 @@ GT_FUNCTION(0x08C2F2E4u, func_08C2F2E4, Void, (Game &game, Ptr<Object_08B8A03C> 
 // Finds the node for the key held by holder (a1) in the tree (a0), inserting one with 0x08C339E8 when the key is new;
 // returns the node in v0 and in v1 the frame word whose low byte says whether it was inserted.
 GT_FUNCTION(0x08C33AE8u, func_08C33AE8, DoubleWord, (Game &game, Ptr<Object_08C339E8> tree, Ptr<Object_08C339E8_3> holder)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
     bool below = true;
     if (node != 0u) {
-        const Ptr<Object_08838DA8_1> key = holder->f0.f0[0u];
+        const Ptr<Object_08838DA8_1> key = holder->f0;
         while (true) {
             const u32 key_size = word(game, key - 0xCu);
-            put(game, frame.at(4u), key_size);
+            local_4 = key_size;
             const Ptr<Object_08838DA8_1> node_key = node->f10.f0;
             const u32 node_size = word(game, node_key - 0xCu);
-            put(game, frame.at(0u), node_size);
+            local_0 = node_size;
             const u32 shorter = node_size < key_size ? node_size : key_size;
             const u32 answer = gt_libc_memcmp(game, key, node_key, shorter);
             const s32 order = signed_of(answer != 0u ? answer : key_size - node_size);
@@ -98,12 +102,12 @@ GT_FUNCTION(0x08C33AE8u, func_08C33AE8, DoubleWord, (Game &game, Ptr<Object_08C3
         inserted = 1u;
     } else {
         if (below) result = func_08B5F174(game, parent);
-        const Ptr<Object_08838DA8_1> key = holder->f0.f0[0u];
+        const Ptr<Object_08838DA8_1> key = holder->f0;
         const Ptr<Object_08838DA8_1> node_key = result->f10.f0;
         const u32 node_size = word(game, node_key - 0xCu);
-        put(game, frame.at(0u), node_size);
+        local_0 = node_size;
         const u32 key_size = word(game, key - 0xCu);
-        put(game, frame.at(4u), key_size);
+        local_4 = key_size;
         const u32 shorter = key_size < node_size ? key_size : node_size;
         const u32 answer = gt_libc_memcmp(game, node_key, key, shorter);
         const s32 order = signed_of(answer != 0u ? answer : node_size - key_size);

@@ -26,7 +26,7 @@ static void copy_sub_object_355(Game &game, u32 target, u32 source) {
 
 // Refreshes `self`: asks the object at +0x40 about its four entries, updates its 4x2 cells and hands its type-1 attributes to that object.
 GT_FUNCTION(0x08898AB4u, func_08898AB4, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<Object_08898AB4_result> result = func_088B1330(game);
     if (result != 0u) {
         for (u32 i = 0u; i < 4u; ++i) {
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08898AB4u, func_08898AB4, Word, (Game &game, Ptr<Object_08865F04_2
 
 // Copies `source` into record `index` at object+0xA8, propagating to the previous record in state 1 or the next one in state 0.
 GT_FUNCTION(0x08A05FA4u, func_08A05FA4, Word, (Game &game, Ptr<Object_08A05FA4> object, u32 index, Ptr<Object_08A05FA4_2> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A05FA4_vector> vector = address_of(object->fA8);
     const u32 offset = index * 96u;
     copy_sub_object_355(game, vector->f0 + offset + 0x20u, source);

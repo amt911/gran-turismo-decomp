@@ -42,7 +42,7 @@ using namespace st_08C11A30;
 // Inserts the 0x60-byte value a2 at position a1 of the vector a0 (appending in place when there is room, else through
 // 0x08C11600); gives back where it ended up.
 GT_FUNCTION(0x08C11A30u, func_08C11A30, Word, (Game &game, Ptr<Object_08BE6244> vector, Ptr<Object_08BE7730> position, Ptr<Object_08BE7730> value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<Object_08C10EE8_2> begin = pointer_cast<Object_08C10EE8_2>(vector->f0);
     Ptr<Object_089D76A8> end = pointer_cast<Object_089D76A8>(vector->f4);
     const Ptr<Object_08C10EE8_2> capacity = vector->f8;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08C2BD64u, func_08C2BD64, Void, (Game &game, Ptr<Object_08C2B064> 
     const Ptr<Object_08C2B064> tree = a0;
     const Ptr<Object_08B5F174> first = a1;
     const Ptr<Object_08B5F174> last = a2;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08B5F174> header = address_of(tree->f4);
     const Ptr<Object_08B5F174> leftmost = tree->f4.f8.f0;
     if (leftmost == first && last == header) {

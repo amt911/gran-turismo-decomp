@@ -28,7 +28,8 @@ namespace {
 // allocated with func_08A5BC20, the head copied into it, the element move-constructed, the tail copied after it, the old
 // range destroyed (destroy_range on it) and its block freed (func_08A5BC54); begin/finish/end are updated.
 void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move_element, u32 copy_range, u32 destroy_range, u32 message) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 finish = word(game, self + 4u);
     if (finish == word(game, self + 8u)) {
         const u32 begin = word(game, self);
@@ -57,7 +58,7 @@ void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move
     if (finish != 0u) call_address(game, move_element, {finish, finish - 4u});
     const u32 grown = word(game, self + 4u);
     put(game, self + 4u, grown + 4u);
-    call_address(game, move_element, {frame.at(4u), source});
+    call_address(game, move_element, {address_of(local_4), source});
     const u32 new_finish = word(game, self + 4u);
     u32 destination = new_finish - 8u;
     u32 from = new_finish - 0xCu;
@@ -67,8 +68,8 @@ void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move
         destination -= 4u;
         from -= 4u;
     }
-    if (position != frame.at(4u)) gt_core_holder_reset(game, position, word(game, frame.at(4u)));
-    gt_core_holder_destroy(game, frame.at(4u));
+    if (position != address_of(local_4)) gt_core_holder_reset(game, position, local_4);
+    gt_core_holder_destroy(game, &local_4);
 }
 
 // The locale-step pair 0x08C55DF0 / 0x08C55FDC (identical code): (out = a0, text = a1, flag = a2): byte out cleared, the
@@ -82,7 +83,7 @@ void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move
 // becomes 1 and the function returns v0 = 1. func_08B5A9FC reports a missing table.
 u32 locale_digit_step(Game &game, u32 out, u32 text, u32 a2) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 data = word(game, text);
     put8(game, out, 0u);
     const u32 record = text + word(game, data - 0xCu);
@@ -148,11 +149,11 @@ u32 locale_digit_step(Game &game, u32 out, u32 text, u32 a2) {
 
 } // namespace
 
-GT_FUNCTION(0x08C2B298u, func_08C2B298, Void, (Game &game, Ptr<Object_08AAE4E4_1> self, Ptr<Object_08808608> position, Ptr<Object_08A8D308_2> source)) {
+GT_FUNCTION(0x08C2B298u, func_08C2B298, Void, (Game &game, Ptr<Object_08AAE4E4_1> self, Ptr<u32> position, Ptr<Object_08A8D308_2> source)) {
     insert_one_element(game, self, position, source, 0x08AAE3A8u, 0x08C2B234u, 0x08C2AD88u, 0x08CB1CA0u);
 }
 
-GT_FUNCTION(0x08C3548Cu, func_08C3548C, Void, (Game &game, Ptr<Object_08AAE4E4_1> self, Ptr<Object_08808608> position, u32 source)) {
+GT_FUNCTION(0x08C3548Cu, func_08C3548C, Void, (Game &game, Ptr<Object_08AAE4E4_1> self, Ptr<u32> position, u32 source)) {
     insert_one_element(game, self, position, source, 0x08AAE214u, 0x08C35428u, 0x08C35154u, 0x08CB398Cu);
 }
 

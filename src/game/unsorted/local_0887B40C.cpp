@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0896.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/functions/0887.hpp"
@@ -51,7 +52,11 @@ void assign_shared(Game &game, u32 destination, u32 source) {
 // (up on the new block, 0x08B8ED98-style release with the virtual slots 8/0xC on the old), then hands the vector to
 // self+0x10 (0x08B9A958), destroys the frame element and releases the vector (0x08B8FE44, 0x08B35254).
 GT_FUNCTION(0x0887B40Cu, func_0887B40C, Void, (Game &game, Ptr<Object_0887B060> self, u32 first, u32 second)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
+    GT_LOCAL(Object_08962AC0_2, local_4, 4u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_24, 0x24u);
+    GT_LOCAL(Object_08962AC0, local_2C, 0x2Cu);
     const Ptr<Object_08B9A958> across_with = address_of(self->f10);
     func_08B9AB4C(game, frame.at(0x58u));
     func_08B9A958(game, across_with, frame.at(0x58u));
@@ -67,22 +72,22 @@ GT_FUNCTION(0x0887B40Cu, func_0887B40C, Void, (Game &game, Ptr<Object_0887B060> 
     put(game, frame.at(0x18u), static_cast<u32>(position >> 32));
     for (u32 offset = 0x3Cu; offset <= 0x54u; offset += 4u) put(game, frame.at(offset), 0u);
     func_08B904D8(game, frame.at(0x3Cu), 1u);
-    func_08962AC0(game, frame.at(0x2Cu), self, frame.at(0xCu));
+    func_08962AC0(game, &local_2C, self, frame.at(0xCu));
     Ptr<Object_08B8F81C_1> end = word(game, frame.at(0x40u));
     if (end == word(game, frame.at(0x44u))) {
-        func_08B8F81C(game, frame.at(0x3Cu), end, frame.at(0x2Cu));
+        func_08B8F81C(game, frame.at(0x3Cu), end, pointer_cast<Object_08B8F81C_2>(&local_2C));
     } else {
         if (end != 0u) {
-            end->f0 = word(game, frame.at(0x2Cu));
-            const Ptr<Object_0887B40C_first_block> first_block = word(game, frame.at(0x30u));
+            end->f0 = local_2C.f0;
+            const Ptr<Object_0887B40C_first_block> first_block = local_2C.f4;
             end->f4 = first_block;
             if (first_block != 0u) {
                                        Ptr<Object_0887B40C_address> address = address_of(first_block->f4);
                                        address->f0 += 1u;
                                        high_word_before(game, address);
                                    }
-            end->f8 = word(game, frame.at(0x34u));
-            const Ptr<Object_0887B40C_second_block> second_block = word(game, frame.at(0x38u));
+            end->f8 = local_2C.f8;
+            const Ptr<Object_0887B40C_second_block> second_block = local_2C.fC;
             end->fC = second_block;
             if (second_block != 0u) {
                                         Ptr<Object_0887B40C_address_v2> address = address_of(second_block->f4);
@@ -93,16 +98,16 @@ GT_FUNCTION(0x0887B40Cu, func_0887B40C, Void, (Game &game, Ptr<Object_0887B060> 
         ++end;
         put(game, frame.at(0x40u), end);
     }
-    func_08B8ED98(game, frame.at(0x2Cu));
+    func_08B8ED98(game, pointer_cast<Object_08B8ED98>(&local_2C));
     const u64 second_position = func_089626C8(game, self);
-    put(game, frame.at(4u), static_cast<u32>(second_position));
+    local_4.f0 = static_cast<u32>(second_position);
     put(game, frame.at(0x80u), static_cast<u32>(second_position));
-    put(game, frame.at(8u), static_cast<u32>(second_position >> 32));
+    local_4.f4 = static_cast<u32>(second_position >> 32);
     put(game, frame.at(0x84u), static_cast<u32>(second_position >> 32));
-    func_08962AC0(game, frame.at(0x1Cu), self, frame.at(4u));
-    assign_shared(game, frame.at(0x48u), frame.at(0x1Cu));
-    assign_shared(game, frame.at(0x50u), frame.at(0x24u));
-    func_08B8ED98(game, frame.at(0x1Cu));
+    func_08962AC0(game, pointer_cast<Object_08962AC0>(&local_1C), self, &local_4);
+    assign_shared(game, frame.at(0x48u), address_of(local_1C));
+    assign_shared(game, frame.at(0x50u), address_of(local_24));
+    func_08B8ED98(game, pointer_cast<Object_08B8ED98>(&local_1C));
     func_08B9A958(game, across_with, frame.at(0x3Cu));
     func_08B8ED98(game, frame.at(0x48u));
     func_08B8FE44(game, word(game, frame.at(0x3Cu)), word(game, frame.at(0x40u)), frame.at(0u));

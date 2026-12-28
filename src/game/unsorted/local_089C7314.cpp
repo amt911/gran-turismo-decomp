@@ -17,29 +17,29 @@ namespace {
 // result handle, moves that into `out` and releases the temporaries.
 u32 apply_member_string(Game &game, u32 out, u32 source, u32 mode, u32 holder, void (*fill_handle)(Game &, u32, u32),
                         void (*apply)(Game &, u32, u32, u32)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode != 1u) return 1u;
-    const u32 object_slot = frame.at(0xCu);
-    const u32 string_slot = frame.at(4u);
-    const u32 target_slot = frame.at(8u);
-    fill_handle(game, object_slot, source);
-    const u32 object = word(game, object_slot);
+    GT_LOCAL(u32, object_slot, 0xCu);
+    GT_LOCAL(u32, string_slot, 4u);
+    GT_LOCAL(u32, target_slot, 8u);
+    fill_handle(game, address_of(object_slot), source);
+    const u32 object = object_slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 member = word(game, holder);
     if (member == 0u) gt_core_null_object_check(game);
-    call_virtual(game, member, 0xCu, {string_slot, member});
-    apply(game, target_slot, object, string_slot);
-    const u32 produced = word(game, target_slot);
-    if (out != target_slot) gt_core_holder_reset(game, out, produced);
-    gt_core_holder_destroy(game, target_slot);
-    const u32 data = word(game, string_slot);
+    call_virtual(game, member, 0xCu, {address_of(string_slot), member});
+    apply(game, address_of(target_slot), object, address_of(string_slot));
+    const u32 produced = target_slot;
+    if (out != address_of(target_slot)) gt_core_holder_reset(game, out, produced);
+    gt_core_holder_destroy(game, &target_slot);
+    const u32 data = string_slot;
     const u32 representation = data - 0xCu;
     constexpr u32 empty_representation = 0x08D74FD0u;
     if (representation != empty_representation) {
         const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) func_08B8542C(game, representation);
     }
-    return gt_core_holder_destroy(game, object_slot);
+    return gt_core_holder_destroy(game, &object_slot);
 }
 
 } // namespace

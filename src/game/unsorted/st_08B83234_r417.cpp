@@ -14,10 +14,10 @@ using namespace structured;
 
 // Releases the object at holder+0x14 (checking it is there with 0x08A5BB7C(0x08C97B80)) by tail-calling its vtable +0x18.
 GT_FUNCTION(0x08B853DCu, func_08B853DC, Word, (Game &game, Ptr<Object_08B8522C> a0)) {
-    const Ptr<Object_08B853DC_object> object = a0->f14.f0[0u];
+    const Ptr<Object_08B853DC_object> object = a0->f14;
     u32 target;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (object == 0u) gt_core_null_object_check(game);
         target = object->f0->f18;
     }

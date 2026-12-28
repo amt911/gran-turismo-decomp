@@ -80,30 +80,31 @@ GT_FUNCTION(0x08AB7CD4u, func_08AB7CD4, Word, (Game &game, Ptr<Object_08AB7CD4> 
 GT_FUNCTION(0x08AD12B4u, func_08AD12B4, Void, (Game &game, Ptr<Object_08AD12B4> out, Ptr<Vector3> vector)) {
     const float x = vector->x, y = vector->y;
     const float ax = std::fabs(x), ay = std::fabs(y);
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(float[6], local_0, 0u);
     const float z = vector->z;
     const float az = std::fabs(z);
-    put_float(game, frame.at(0xCu), ax);
-    put_float(game, frame.at(0x10u), ay);
-    put_float(game, frame.at(0x14u), az);
+    local_0[3] = ax;
+    local_0[4] = ay;
+    local_0[5] = az;
     float largest = ax < ay ? ay : ax;
     largest = largest < az ? az : largest;
     const float scale = hot::psp_mul(1.0f / largest, 127.0f);
-    put_float(game, frame.at(0x0u), x);
-    put_float(game, frame.at(0x4u), y);
-    put_float(game, frame.at(0x8u), z);
-    func_08B4A5E8(game, frame.at(0u), scale);
-    const u32 first = truncate_word(float_at(game, frame.at(0x0u)));
-    const u32 second = truncate_word(float_at(game, frame.at(0x4u)));
+    local_0[0] = x;
+    local_0[1] = y;
+    local_0[2] = z;
+    func_08B4A5E8(game, &local_0[0], scale);
+    const u32 first = truncate_word(local_0[0]);
+    const u32 second = truncate_word(local_0[1]);
     out->f0 = static_cast<u8>(first);
-    const u32 third = truncate_word(float_at(game, frame.at(0x8u)));
+    const u32 third = truncate_word(local_0[2]);
     out->f1 = static_cast<u8>(second);
     out->f2 = static_cast<u8>(third);
 }
 
 // Clamps two floats to a range, scales them to integers and passes them on.
 GT_FUNCTION(0x08AE0180u, func_08AE0180, Word, (Game &game, u32 a0, u32, u32, u32, u32, u32, u32, u32, float x, float y)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     float clamped_x = float_at(game, 0x08CB6078u);
     if (x < clamped_x) {
         const float low = float_at(game, 0x08CB607Cu);
@@ -123,7 +124,7 @@ GT_FUNCTION(0x08AE0180u, func_08AE0180, Word, (Game &game, u32 a0, u32, u32, u32
 }
 
 GT_FUNCTION(0x08AE1FC4u, func_08AE1FC4, Word, (Game &game, float x, float y)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     float clamped_x = float_at(game, 0x08CB6108u);
     if (x < clamped_x) {
         const float low = float_at(game, 0x08CB610Cu);

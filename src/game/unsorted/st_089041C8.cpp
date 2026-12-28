@@ -14,7 +14,7 @@ using namespace structured;
 // index, t2 depth left (leaves below 0, tested by 0x08903B30), t3 lane. Returns 1 as soon as a child reports a hit.
 GT_FUNCTION(0x089041C8u, func_089041C8, Word,
             (Game &game, Ptr<Object_08903350> tree, Ptr<Object_088D2D10_1> context, Ptr<float> box, Ptr<float> start, Ptr<float> finish, u32 index, s32 level, u32 lane)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{30u, 0x50u}, {31u, 0x54u}, {21u, 0x4Cu}, {22u, 0x48u}, {20u, 0x44u}, {30u, 0x40u},
                        {19u, 0x3Cu}, {18u, 0x38u}, {17u, 0x34u}, {16u, 0x30u}});

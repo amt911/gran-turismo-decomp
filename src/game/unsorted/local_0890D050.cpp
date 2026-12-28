@@ -60,7 +60,7 @@ u32 new_plain_item(Game &game, u32 item) {
 } // namespace
 
 GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1> self)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     const Ptr<Object_08AF1068_1> root = static_cast<u32>(func_08B62344(game, 8u));
     func_08AF2ECC(game, root, 0u, 0u);
     self->f0 = root;

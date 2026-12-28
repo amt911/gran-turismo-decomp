@@ -33,7 +33,7 @@ inline void copy_row_fields(Game &game, u32 dest, u32 source, u32 count, u32 ele
 }
 
 u32 vector_assign_row(Game &game, u32 self, u32 other, const VectorAssignRow &row) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (other != self) {
         const u32 begin = word(game, self);
         const u32 capacity = word(game, self + 8u);

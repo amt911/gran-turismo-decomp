@@ -16,27 +16,29 @@ namespace {
 // at sp gets 1.0f in its float `field` when that answer is zero (0.0f otherwise); a2 <= 0 selects "get": the found
 // object's `field` becomes the flag (field <= 0.0f) assigned to a0. (finder, message, second message, field).
 u32 flag_or_factor(Game &game, u32 output, u32 a1, s32 mode, u32 source, u32 finder, u32 message, u32 second_message, u32 field) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     if (mode <= 0) {
-        call_address(game, finder, {frame.at(4u), a1});
-        const u32 found = word(game, frame.at(4u));
+        call_address(game, finder, {address_of(local_4), a1});
+        const u32 found = local_4;
         if (found == 0u) gt_core_null_object_check(game);
         const float value = float_at(game, found + field);
-        const u32 temporary = frame.at(8u);
-        adhoc_new_integer_object(game, temporary, value <= 0.0f ? 1u : 0u);
+        GT_LOCAL(u32, temporary, 8u);
+        adhoc_new_integer_object(game, address_of(temporary), value <= 0.0f ? 1u : 0u);
           // lw a1, 8(sp) sits in the beq's delay slot: it runs on both paths
-        if (output != temporary) gt_core_holder_reset(game, output, word(game, temporary));
-        gt_core_holder_destroy(game, temporary);
-        return gt_core_holder_destroy(game, frame.at(4u));
+        if (output != address_of(temporary)) gt_core_holder_reset(game, output, temporary);
+        gt_core_holder_destroy(game, &temporary);
+        return gt_core_holder_destroy(game, &local_4);
     }
-    call_address(game, finder, {frame.at(0u), a1});
-    const u32 found = word(game, frame.at(0u));
+    call_address(game, finder, {address_of(local_0), a1});
+    const u32 found = local_0;
     if (found == 0u) gt_core_null_object_check(game);
     const u32 target = word(game, source);
     if (target == 0u) gt_core_null_object_check(game);
     const u32 answer = call_pointer(game, word(game, word(game, target) + 0x3Cu), {target}).v0;
     put_float(game, found + field, answer == 0u ? 1.0f : 0.0f);
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

@@ -14,13 +14,13 @@ namespace {
 // The two-step property accessor (0x08828BA4 / 0x08828C8C): a2 > 0 writes a boolean from the source's virtual slot
 // 0x3C through set_fn, else reads through get_fn into the output built by 0x08A97A6C.
 void property_pair(Game &game, u32 out, u32 a1, u32 a2, u32 source, u32 get_fn, u32 set_fn) {
-    Frame frame(game, 0x30u);
-    const u32 sp = frame.at(0u);
-    func_088248E4(game, sp + 4u, a1);
-    const u32 object = word(game, sp + 4u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32[2], sp, 0u);
+    func_088248E4(game, &sp[1], a1);
+    const u32 object = sp[1];
     if (object == 0u) gt_core_null_object_check(game);
     const u32 holder = word(game, object + 0x14u);
-    gt_core_holder_destroy(game, sp + 4u);
+    gt_core_holder_destroy(game, &sp[1]);
     if (static_cast<s32>(a2) > 0) {
         const u32 node = word(game, source);
         if (node == 0u) gt_core_null_object_check(game);
@@ -28,9 +28,9 @@ void property_pair(Game &game, u32 out, u32 a1, u32 a2, u32 source, u32 get_fn, 
         call_address(game, set_fn, {holder, value != 0u ? 1u : 0u});
     } else {
         const u32 value = call_address(game, get_fn, {holder}).v0;
-        adhoc_new_bool_object(game, sp, value);
-        if (out != sp) gt_core_holder_reset(game, out, word(game, sp));
-        gt_core_holder_destroy(game, sp);
+        adhoc_new_bool_object(game, address_of(sp[0]), value);
+        if (out != address_of(sp[0])) gt_core_holder_reset(game, out, sp[0]);
+        gt_core_holder_destroy(game, &sp[0]);
     }
 }
 

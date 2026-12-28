@@ -13,8 +13,8 @@ namespace {
 
 // Computes a member percentage from a holder, writes it into a float object on the stack, and replaces the target holder's member.
 void convert_member_percentage(Game &game, u32 target, u32 count, u32 holder) {
-    Frame frame(game, 0x20u);
-    const u32 slot = frame.at(0u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, slot, 0u);
     if (static_cast<s32>(count) <= 0) return;
     const u32 member = word(game, holder);
     if (member == 0u) gt_core_null_object_check(game);
@@ -26,9 +26,9 @@ void convert_member_percentage(Game &game, u32 target, u32 count, u32 holder) {
     } else if (0.0f < percentage) {
         percentage = percentage / 10000.0f;
     }
-    adhoc_new_float_object(game, slot, percentage);
-    if (target != slot) gt_core_holder_reset(game, target, word(game, slot));
-    gt_core_holder_destroy(game, slot);
+    adhoc_new_float_object(game, address_of(slot), percentage);
+    if (target != address_of(slot)) gt_core_holder_reset(game, target, slot);
+    gt_core_holder_destroy(game, &slot);
 }
 
 } // namespace

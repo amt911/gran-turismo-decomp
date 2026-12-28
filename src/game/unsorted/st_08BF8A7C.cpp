@@ -44,7 +44,7 @@ using namespace st_08BF8A7C;
 // Asks object (argument 1) through virtual slot 0x114 for a node; 0 if there is none or 0x089BD608 answers the node itself,
 // 1 if 0x089BD4DC answers 0 for it, else whether that answer equals the field at +0x1C of argument 0.
 GT_FUNCTION(0x08BF8A7Cu, func_08BF8A7C, Word, (Game &game, Ptr<Object_08BF8A7C> self, u32 object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08968668> node = call_virtual(game, object, 0x114u, {object}).v0;
     u32 answer = 0u;
     if (node != 0u && func_089BD608(game, node) != node) {
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08BF8A7Cu, func_08BF8A7C, Word, (Game &game, Ptr<Object_08BF8A7C> 
 
 // Empties the circular list around the sentinel (argument 0): each node has the holder at +8 destroyed and its 0xC bytes freed.
 GT_FUNCTION(0x08BF8B64u, func_08BF8B64, Void, (Game &game, Ptr<Object_08BF8B64> sentinel)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08BF8B64> node = sentinel->f0;
     while (node != sentinel) {
         const Ptr<Object_08BF8B64> next = node->f0;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08BF8B64u, func_08BF8B64, Void, (Game &game, Ptr<Object_08BF8B64> 
 // Destroys the tree (argument 0) from node (argument 1): recurses into the child at +0xC, frees the 0x18-byte node and goes on
 // with the one at +8.
 GT_FUNCTION(0x08BF913Cu, func_08BF913C, Void, (Game &game, Ptr<Object_08BF913C> tree, Ptr<Object_08BF913C_1> node)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     while (node != 0u) {
         func_08BF913C(game, tree, node->fC);
         const Ptr<Object_08BF913C_1> next = node->f8;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08BF933Cu, func_08BF933C, Void, (Game &game, Ptr<Object_08BF933C> 
     u32 low;
     u32 high;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         self->f0 = count;
         self->f4 = 0u;
         self->f8 = 0u;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08BF933Cu, func_08BF933C, Void, (Game &game, Ptr<Object_08BF933C> 
 // when argument 1 is set, argument 2 is the header or the key is below that node's. Returns the node.
 GT_FUNCTION(0x08BF981Cu, func_08BF981C, Word, (Game &game, Ptr<Object_08BF981C> self, u32 force_left, Ptr<Object_08BF981C_2> position, Ptr<u32> source)) {
     const u32 header = self + 4u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 left = 1u;
     if (force_left == 0u && position != header) left = *source < position->f10 ? 1u : 0u;
     const Ptr<Object_08B5F2B8_1> node = func_08A5BC20(game, 0x18u, 4u);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08BF981Cu, func_08BF981C, Word, (Game &game, Ptr<Object_08BF981C> 
 // Rotates the 8-byte elements [first, middle) and [middle, last) (lengths len1, len2), parking the half that fits in buffer
 // (size elements), else in place with 0x08BF95F0. Returns the new position of the old first element.
 GT_FUNCTION(0x08BFA134u, func_08BFA134, Word, (Game &game, Ptr<Object_08BF8FC0_1> first, Ptr<Object_08BF8FC0_1> middle, u32 last, s32 len1, s32 len2, Ptr<Object_08BF93C8_4> buffer, s32 size)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (len2 < len1 && size >= len2) {
         Ptr<Object_08BF93C8_4> parked_end = buffer;
         const s32 second_count = signed_of(last - middle) >> 3;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08BFA134u, func_08BFA134, Word, (Game &game, Ptr<Object_08BF8FC0_1
 // Calls the member function described at +0x14 / +0x18 of argument 0 (odd: virtual) on argument 1, then the one at +0x1C / +0x20
 // on what the first returned.
 GT_FUNCTION(0x08BFDF44u, func_08BFDF44, Word, (Game &game, Ptr<Object_08BFDF44> self, u32 base)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 adjust = self->f18;
     const u32 method = self->f14;
     const Ptr<Object_08BFDF44_object> object = base + static_cast<u32>(signed_of(adjust) >> 1);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08BFDF44u, func_08BFDF44, Word, (Game &game, Ptr<Object_08BFDF44> 
 // Converts argument 4 (0x08AA2A30), passes the word at argument 2 through the two member functions of argument 0 (+0x14 and
 // +0x1C), the second also given the converted value, and stores the text made from the result in the holder at argument 1.
 GT_FUNCTION(0x08BFE018u, func_08BFE018, Word, (Game &game, Ptr<Object_08BFE018> self, u32 destination, Ptr<Object_08BFE018_2> source, u32, u32 input)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 converted = func_08AA2A30(game, input);
     const u32 adjust = self->f18;
     const u32 base = source->f0;
@@ -209,16 +209,16 @@ GT_FUNCTION(0x08BFE018u, func_08BFE018, Word, (Game &game, Ptr<Object_08BFE018> 
         next_target = self->f1C;
     }
     const u32 picked = call_pointer(game, next_target, {next_object, converted}).v0;
-    const u32 text = frame.at(0u);
-    func_08B8C564(game, text, picked);
-    if (destination != text) gt_core_holder_reset(game, destination, word(game, text));
-    return gt_core_holder_destroy(game, text);
+    GT_LOCAL(u32, text, 0u);
+    func_08B8C564(game, address_of(text), picked);
+    if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
+    return gt_core_holder_destroy(game, &text);
 }
 
 // Destroys the tree (argument 0) from node (argument 1): recurses into the child at +0xC, releases the members at +0x14 and
 // +0x10, frees the 0x18-byte node and goes on with the one at +8.
 GT_FUNCTION(0x08BFEDA4u, func_08BFEDA4, Void, (Game &game, Ptr<Object_08BFEDA4> tree, Ptr<Object_08BFEDA4_1> node)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     while (node != 0u) {
         func_08BFEDA4(game, tree, node->fC);
         const Ptr<Object_08BFEDA4_1> next = node->f8;
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08BFEDA4u, func_08BFEDA4, Void, (Game &game, Ptr<Object_08BFEDA4> 
 // 0x08B88F44. Returns the node.
 GT_FUNCTION(0x08C013ACu, func_08C013AC, Word, (Game &game, Ptr<Object_08C013AC> self, u32 force_left, Ptr<Object_08C013AC_2> position, Ptr<Object_08C013AC_3> source)) {
     const u32 header = self + 4u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 left = 1u;
     if (force_left == 0u && position != header) left = source->f0 < position->f10 ? 1u : 0u;
     const Ptr<Object_08C013AC_result> node = func_08A5BC20(game, 0x18u, 4u);

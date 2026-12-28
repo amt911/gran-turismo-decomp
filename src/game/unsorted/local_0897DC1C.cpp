@@ -13,11 +13,11 @@ namespace {
 // Combines the two member values of a holder when mode is 2 and calls finish with them.
 // source goes to func_0897DB50, mode is the selector, holder points at the two member pointers.
 u32 combine_member_floats(Game &game, u32 source, u32 mode, u32 holder, u32 finish) {
-    Frame frame(game, 0x30u);
-    const u32 slot = frame.at(0u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, slot, 0u);
     if (mode != 2u) return 2u;
-    func_0897DB50(game, slot, source);
-    const u32 object = word(game, slot);
+    func_0897DB50(game, &slot, source);
+    const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 first = word(game, holder);
     if (first == 0u) gt_core_null_object_check(game);
@@ -26,7 +26,7 @@ u32 combine_member_floats(Game &game, u32 source, u32 mode, u32 holder, u32 fini
     if (second == 0u) gt_core_null_object_check(game);
     const float second_value = call_virtual(game, second, 0x54u, {second}).f0;
     call_address(game, finish, {object}, {first_value, second_value});
-    return gt_core_holder_destroy(game, slot);
+    return gt_core_holder_destroy(game, &slot);
 }
 
 } // namespace

@@ -19,7 +19,7 @@ using namespace structured;
 // Fills the four words of buffer with 0xDEADBEEF, asks 0x088F93EC(self) for a count, calls virtual +0x40 of the object
 // at self->+0x40 with (object, count), and returns 0x08898874(x) + buffer.
 GT_FUNCTION(0x08898D30u, func_08898D30, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_08898D30_1> buffer, u32 x)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 i = 0u; i < 4u; ++i) buffer->f0[i] = 0xDEADBEEFu;
     const u32 count = func_088F93EC(game, self, buffer + 0x10u);
     const Ptr<Object_088984E4> object = word(game, self + 0x40u);
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08898D30u, func_08898D30, Word, (Game &game, Ptr<Object_08865F04_2
 // Builds a query from position and the caller's stack request, asks the provider at self->+0xC for a node, runs the query,
 // and writes the vector and the distance to out_vec / out_distance. Returns 1 on success, 0 otherwise.
 GT_FUNCTION(0x0889914Cu, func_0889914C, Word, (Game &game, Ptr<Object_08898FF8> self, u32 spare_arg, Ptr<Vector3> position, Ptr<Object_0889914C_3> out_vec, Ptr<float> out_distance)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     Ptr<Object_08865F04_2> holder = self->fC;
     u32 spare = spare_arg;
     const Ptr<Object_088C4D5C> shape = word(game, holder + 0x38u);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x0889914Cu, func_0889914C, Word, (Game &game, Ptr<Object_08898FF8> 
 GT_FUNCTION(0x08899D84u, func_08899D84, Void, (Game &game, Ptr<Object_08899D84> object, u32 a1)) {
     float value;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08899D84_child> child = call_virtual(game, object, 0x44u, {object, a1}).v0;
         if (child == 0u) return;
         const Ptr<Object_08899D84_table> table = child->f0;

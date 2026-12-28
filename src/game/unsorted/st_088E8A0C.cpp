@@ -37,7 +37,7 @@ GT_FUNCTION(0x088E8C88u, func_088E8C88, Void, (Game &game, Ptr<Object_088E7E94> 
 
 // Calls the virtual +0x44 of the component at self+0x538; returns 1.
 GT_FUNCTION(0x088EB35Cu, func_088EB35C, Word, (Game &game, Ptr<Object_088EB35C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 component = self->f538;
     call_virtual(game, component, 0x44u, {component});
     return 1u;
@@ -46,7 +46,7 @@ GT_FUNCTION(0x088EB35Cu, func_088EB35C, Word, (Game &game, Ptr<Object_088EB35C> 
 // Under the lock at block+0xEC: clears `count` (a2) bytes at `first` (a1) and, when the object at block+index*4+0x5A8
 // exists, copies min(count-1, 0x10) bytes of object+0xB there; then tail-jumps to the unlock.
 GT_FUNCTION(0x088EC28Cu, func_088EC28C, Word, (Game &game, u32 index, Ptr<u8> first, u32 count, Ptr<Object_088EC28C_3> block)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 region = block + 0xECu;
     gt_libc_page_heap_heap_lock(game, region);
     const Ptr<Object_088EC28C_object> object = block->f5A8[index];
@@ -71,7 +71,7 @@ GT_FUNCTION(0x088ECB1Cu, func_088ECB1C, Word, (Game &game, Ptr<Object_088EB410> 
 // Packs `second` (a2), `third` (a3) and the 4 bytes at self+0x4AC into a frame block and passes it to the virtual
 // +0xF4 of the component at self+0x538 as (component, 0, -1, 0xC, block, 0x10).
 GT_FUNCTION(0x088ECC74u, func_088ECC74, Word, (Game &game, Ptr<Object_088ECC74> self, u32, u32 second, u32 third)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(0u), second);
     put(game, frame.at(4u), third);
     for (u32 i = 0u; i != 4u; ++i) put8(game, frame.at(8u) + i, self->f4AC[i]);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x088ECC74u, func_088ECC74, Word, (Game &game, Ptr<Object_088ECC74> 
 // calls the virtual +4 of +0x114, then resets the holders at +0x1C8 and +0xEC and tail-jumps to reset +0xC4.
 GT_FUNCTION(0x088ED12Cu, func_088ED12C, Word, (Game &game, Ptr<Object_088ED078> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088EEF20> first = pointer_cast<Object_088EEF20>(self->fEC.f28.fC);
         self->f0 = 0x08CC3970u;
         if (first != 0u) func_08B61FC0(game, first);

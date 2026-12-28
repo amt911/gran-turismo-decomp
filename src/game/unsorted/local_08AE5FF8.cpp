@@ -21,7 +21,7 @@ s32 trunc_w_s(float value) {
 // Runs a track's events until its time runs out: reads each delta, dispatches the event and advances the clock.
 GT_FUNCTION(0x08AE5FF8u, func_08AE5FF8, Word, (Game &game, u32 player, Ptr<Object_08AE3678> track, s32 step, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
     u32 result = 0u;
-    const Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const auto read_delta = [&]() {
         u32 total = 0u;
         u32 byte;

@@ -21,7 +21,7 @@ u32 own_call(Game &game, u32 target, std::initializer_list<u32> arguments = {}) 
 // bytes from a2 up to the vector's end into a1, leaving a default element at the destination (0x08BBF3A8 / 0x08BDDCC8)
 // and shrinking the vector by the moved bytes. v0 = a1.
 void move_elements(Game &game, u32 vector, u32 destination, u32 source, u32 element_size, s32 divisor, u32 remove_call) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 end = word(game, vector + 4u);
     const s32 steps = static_cast<s32>(end - source) >> 2;
     const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s64>(steps) * divisor));
@@ -55,7 +55,7 @@ void move_elements(Game &game, u32 vector, u32 destination, u32 source, u32 elem
 // coalescing adjacent blocks whose payload word has bit 0 set, and leaves the tail at +0x38 and the break at +0x3C.
 // v0 keeps the last (block size & ~3) the walk computed, or (count << 3) when no bucket had an entry.
 GT_FUNCTION(0x08B2BB74u, func_08B2BB74, Void, (Game &game, Ptr<Object_08B2B918> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     own_call(game, 0x08B2BB10u, {self});
     const u32 count = self->f0.f28.f20;
     u32 bucket = self->f0.f28.f1C;

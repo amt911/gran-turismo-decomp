@@ -23,7 +23,7 @@ u64 insert_unique_pair(Game &game, u32 tree, u32 key_pointer, u32 insert, bool s
     u32 answer_2 = 0u;
     u32 answer = 0u;
     auto less = [signed_keys](u32 a, u32 b) { return signed_keys ? static_cast<s32>(a) < static_cast<s32>(b) : a < b; };
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 node = word(game, tree + 8u);
     u32 parent = tree + 4u;
     u32 position = 0u;

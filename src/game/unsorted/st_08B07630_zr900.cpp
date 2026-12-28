@@ -18,7 +18,7 @@ using namespace structured;
 // packed bit fields. Returns 1 if source+0x28 is zero; otherwise also builds the records at out+0x70 and out+0xE0, returns 3.
 GT_FUNCTION(0x08B07630u, func_08B07630, Word,
             (Game &game, Ptr<Object_08B060E8> out, Ptr<Object_08AFEC54_1> arg1, Ptr<Object_08B014BC_1> source, Ptr<Object_08AFD524> other, Ptr<Object_08AFD524> field_a, u32 field_b, u32 field_c, u32 field_d, float weight_a, float weight_b)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     // The original reads these back from its frame after the calls, so a callee that writes there is seen.
     const auto slot = [&](u32 offset) { return word(game, frame.at(offset)); };
     const u32 x = word(game, source);
@@ -104,18 +104,18 @@ GT_FUNCTION(0x08B07630u, func_08B07630, Word,
         return 1u;
     }
 
-    const u32 triple_a = frame.at(0x48u);
-    const u32 triple_b = frame.at(0x54u);
-    func_08B0562C(game, pointer_cast<Object_08B0562C>(source), triple_a, triple_b);
+    GT_LOCAL(u32[3], triple_a, 0x48u);
+    GT_LOCAL(u32[3], triple_b, 0x54u);
+    func_08B0562C(game, pointer_cast<Object_08B0562C>(source), address_of(triple_a[0]), address_of(triple_b[0]));
 
     const Ptr<Object_08B057F0_1> second = address_of(out->f70);
-    const u32 a_x = word(game, triple_a);
-    const u32 a_z = word(game, triple_a + 8u);
-    const u32 a_y = word(game, triple_a + 4u);
+    const u32 a_x = triple_a[0];
+    const u32 a_z = triple_a[2];
+    const u32 a_y = triple_a[1];
     gt::bits(second->f0.f0) = a_x;
     gt::bits(second->f0.f8) = a_z;
     gt::bits(second->f0.f4) = a_y;
-    const u64 second_copy = func_08BAE264(game, slot(0x94u), triple_a);
+    const u64 second_copy = func_08BAE264(game, slot(0x94u), address_of(triple_a[0]));
     const Ptr<Vector3> second_low = static_cast<u32>(second_copy);
     const Ptr<Vector3> second_high = static_cast<u32>(second_copy >> 32);
     put(game, frame.at(0x74u), second_high);
@@ -129,10 +129,10 @@ GT_FUNCTION(0x08B07630u, func_08B07630, Word,
     put(game, frame.at(0x84u), field_low);
     put(game, frame.at(0x80u), field_high);
     func_08BAE2B0(game, address_of(second->fC), second_low, second_high);
-    const Ptr<float> second_helper = func_08C46D64(game, triple_a);
+    const Ptr<float> second_helper = func_08C46D64(game, address_of(triple_a[0]));
     put(game, frame.at(0x0Cu), second_helper);
     func_08BAE364(game, address_of(second->f18[0u].f0), second_helper);
-    const u64 second_mid = func_08BAE264(game, slot(0x90u), triple_a);
+    const u64 second_mid = func_08BAE264(game, slot(0x90u), address_of(triple_a[0]));
     const Ptr<Object_08B057F0_1> third = address_of(out->fE0);
     put(game, frame.at(0xACu), third + 0x18u);
     put(game, frame.at(0xB0u), third + 0x24u);
@@ -140,13 +140,13 @@ GT_FUNCTION(0x08B07630u, func_08B07630, Word,
     build_last(second + 0x24u, 0x08u, func_08C4ACC8(game, frame.at(0x28u)));
     finish(second, 0x38u, scale, [&](u32 part) { return second + 0x18u + part * 0x0Cu; });
 
-    const u32 b_x = word(game, triple_b);
-    const u32 b_z = word(game, triple_b + 8u);
-    const u32 b_y = word(game, triple_b + 4u);
+    const u32 b_x = triple_b[0];
+    const u32 b_z = triple_b[2];
+    const u32 b_y = triple_b[1];
     gt::bits(third->f0.f0) = b_x;
     gt::bits(third->f0.f8) = b_z;
     gt::bits(third->f0.f4) = b_y;
-    const u64 third_copy = func_08BAE264(game, slot(0x94u), triple_b);
+    const u64 third_copy = func_08BAE264(game, slot(0x94u), address_of(triple_b[0]));
     const Ptr<Vector3> third_low = static_cast<u32>(third_copy);
     const Ptr<Vector3> third_high = static_cast<u32>(third_copy >> 32);
     put(game, frame.at(0x74u), third_high);
@@ -154,10 +154,10 @@ GT_FUNCTION(0x08B07630u, func_08B07630, Word,
     put(game, frame.at(0x70u), third_low);
     put(game, frame.at(0x20u), third_low);
     func_08BAE2B0(game, address_of(third->fC), third_low, third_high);
-    const Ptr<float> third_helper = func_08C46D64(game, triple_b);
+    const Ptr<float> third_helper = func_08C46D64(game, address_of(triple_b[0]));
     put(game, frame.at(0x04u), third_helper);
     func_08BAE364(game, slot(0xACu), third_helper);
-    keep_pair(0x18u, func_08BAE264(game, slot(0x90u), triple_b));
+    keep_pair(0x18u, func_08BAE264(game, slot(0x90u), address_of(triple_b[0])));
     const u32 third_pointer = func_08C4ACC8(game, frame.at(0x18u));
     build_last(0u, 0x00u, third_pointer);
     finish(third, 0x3Cu, scale, [&](u32 part) { return slot(0xACu + part * 4u); });

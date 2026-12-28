@@ -24,7 +24,7 @@ GT_FUNCTION(0x088FDD68u, func_088FDD68, Float, (Game &game, Ptr<Object_088FD9AC>
     u32 kept_v1 = 0u;
     u32 object;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = func_088FD9AC(game, a0);
     }
     kept_v1 = wsbw(Ptr<Object_088FDD68_object>(object)->f8);

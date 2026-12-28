@@ -29,7 +29,7 @@ GT_FUNCTION(0x08B42A90u, func_08B42A90, Word,
             (Game &game, Ptr<Object_08B08450> self, u32 command, Ptr<u8> data, u32 extra, u32 forward_word, u32 a5, u32 id_low, u32 id_high)) {
     const u32 forward = forward_word & 0xFFu;
     const u32 option = a5 & 0xFFu;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put(game, frame.at(0xCu), option);
     if (call_virtual(game, self, 0xA4u, {self, command, data, extra, forward_word, option}).v0 == 0u) {
         return 0u;
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08B43014u, func_08B43014, Word, (Game &game, Ptr<Object_08B08450> 
 // whose half +0x16 is zero and differs from virtual +0x90 is updated or reported. Returns that half sign-extended, or -1.
 GT_FUNCTION(0x08B44528u, func_08B44528, Word, (Game &game, Ptr<Object_08B08450> self, u32 a1)) {
     const u32 id = static_cast<u32>(static_cast<s32>(static_cast<s16>(a1)));
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_08B41560_table> table = self + 0x454u;
@@ -251,10 +251,11 @@ GT_FUNCTION(0x08B44528u, func_08B44528, Word, (Game &game, Ptr<Object_08B08450> 
 // and, if that answer is not negative, virtual +0x80(self, answer) stored at +0x38. Returns 1 when a handle was stored, else 0.
 GT_FUNCTION(0x08B48308u, func_08B48308, Word, (Game &game, Ptr<Object_08B48308> self, u32 a1)) {
     const u32 id = a1 & 0xFFFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08B3F7CC, local_0, 0u);
     if (self->f38 == 0u) {
-        func_08B3FA98(game, frame.at(0u));
-        const u32 status = call_virtual(game, self, 0x54u, {self, id, frame.at(0u), 1u}).v0;
+        func_08B3FA98(game, &local_0);
+        const u32 status = call_virtual(game, self, 0x54u, {self, id, address_of(local_0), 1u}).v0;
         if (signed_of(status) >= 0) {
             const u32 handle = call_virtual(game, self, 0x80u, {self, status}).v0;
             if (handle != 0u) {

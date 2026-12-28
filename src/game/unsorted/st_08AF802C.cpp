@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AF8624u, func_08AF8624, Void, (Game &game, Ptr<Object_08AF8624> 
 // Visibility-like test of an object: 0 if byte +7 is set and 0x08B543B4 refuses it, or if the sub-object at +0x2C has a range
 // scale (+0x18) and distance * scale to the point of 0x08B5A6F0 is below the projection on its direction (+0xC). Else 1.
 GT_FUNCTION(0x08AF8750u, func_08AF8750, Word, (Game &game, Ptr<Object_08AF8750> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 flag = object->f7;
     if (flag != 0u && func_08B543B4(game, flag, object->f28) == 0u) {
         return 0u;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08AF8750u, func_08AF8750, Word, (Game &game, Ptr<Object_08AF8750> 
 // Releases what a record holds: the object at +0x2C -> +0x30, and with flag 0x20 the ones at +0x10 and +0x1C; then clears
 // flag 0x20 in the flags word of the record, which it returns.
 GT_FUNCTION(0x08AF8A50u, func_08AF8A50, Void, (Game &game, Ptr<Object_08AF8624> record)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B537BC(game);
     u32 flags = record->f0;
     if ((flags & 0x20u) != 0u) {
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08AF8A50u, func_08AF8A50, Void, (Game &game, Ptr<Object_08AF8624> 
 // Unloads an object if 0x08AF7FEC agrees: releases the members at +0x48 and +0x4C, the records at +0x38 (0x30 bytes) and the
 // table at +0xA8 (0x20 bytes), both counted by the halfword +0x14, then clears the top bit of the halfword +0xE.
 GT_FUNCTION(0x08AF8AB0u, func_08AF8AB0, Void, (Game &game, Ptr<Object_088853F0_1> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (func_08AF7FEC(game, object) == 0u) return;
     const Ptr<Object_0890153C> first = object->f48;
     if (first != 0u) func_08AF75A0(game, first);
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08AFA3F0u, func_08AFA3F0, Void, (Game &game, Ptr<Object_08AFA3F0> 
 // Stores the four values with 0x08AFA3F0, then passes them on to 0x08B5293C for the member at +0x2C.
 GT_FUNCTION(0x08AFA410u, func_08AFA410, Void, (Game &game, Ptr<Object_08AFA3F0> object, u32 first, u32 second, u32 third, u32 fourth)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08AFA3F0(game, object, first, second, third, fourth);
     }
     func_08B5293C(game, address_of(object->f2C), first, second, third, fourth);
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08AFA410u, func_08AFA410, Void, (Game &game, Ptr<Object_08AFA3F0> 
 // Stores the four values with 0x08AFA3F0, then passes them on to 0x08B52CE4 for the member at +0x2C.
 GT_FUNCTION(0x08AFA60Cu, func_08AFA60C, Void, (Game &game, Ptr<Object_08AFA3F0> object, u32 first, u32 second, u32 third, u32 fourth)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08AFA3F0(game, object, first, second, third, fourth);
     }
     func_08B52CE4(game, address_of(object->f2C), first, second, third, fourth);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08AFAC58u, func_08AFAC58, Word, (Game &game, Ptr<Object_08AFAC58> 
 // Opens an object: virtual +0x14 with all six arguments, +0xC = a3, then 0x08B52870 on the member at +0x2C. On success stores
 // a1 and a2 at +4 and +8 and calls virtual +0x34 with (object, 0, 0, a1, a2). Returns 1 on success, else 0.
 GT_FUNCTION(0x08AFACCCu, func_08AFACCC, Word, (Game &game, Ptr<Object_08AFACCC> object, u32 first, u32 second, u32 third, u32 fourth, u32 fifth)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     call_virtual(game, object, 0x14u, {object, first, second, third, fourth, fifth});
     object->fC = third;
     const bool opened = func_08B52870(game, address_of(object->f2C), first, second, third) != 0u;

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B8.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/functions/0896.hpp"
@@ -27,12 +28,12 @@ static void release_string_059(Game &game, u32 slot, u32 scratch) {
 // Script-binding setup of the class object `self`: names it, stores a new weak reference at +0x38, then registers its
 // members (name in rodata, handler in the code).
 GT_FUNCTION(0x08989B34u, func_08989B34, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x40u);
-    const u32 name_slot = frame.at(4u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(Object_08B85EB8, name_slot, 4u);
     const u32 name_method = self->f0->f108;
-    func_08B85EB8(game, name_slot, 0x08CA39F0u, frame.at(1u));
-    call_pointer(game, name_method, {self, name_slot});
-    release_string_059(game, name_slot, frame.at(0x0u));
+    func_08B85EB8(game, &name_slot, 0x08CA39F0u, frame.at(1u));
+    call_pointer(game, name_method, {self, address_of(name_slot)});
+    release_string_059(game, address_of(name_slot), frame.at(0x0u));
 
     const Ptr<Object_08808D54> object = func_08965B18(game);
     if (object != 0u) gt_core_object_retain_weak(game, object);

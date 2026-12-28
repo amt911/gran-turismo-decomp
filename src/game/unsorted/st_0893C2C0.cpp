@@ -16,7 +16,7 @@ using namespace structured;
 // (self): calls 0x08BF0630; if the object's field at +0x14 is zero, tail calls 0x0896BA38(self), otherwise returns the object.
 GT_FUNCTION(0x0898AA8Cu, func_0898AA8C, Word, (Game &game, Ptr<Object_08969B48> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_0898AA8C_answer> answer = func_08BF0630(game);
         const Ptr<Object_0898AA8C_answer> object = answer;
         const u32 field = object->f14;

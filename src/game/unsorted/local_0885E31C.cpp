@@ -41,12 +41,12 @@ void release_owner(Game &game, u32 self) {
 } // namespace
 
 GT_FUNCTION(0x0885E31Cu, func_0885E31C, Void, (Game &game, Ptr<Object_0885E31C> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     release_owner(game, a0);
 }
 
 GT_FUNCTION(0x0889D674u, func_0889D674, Void, (Game &game, u32 a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     release_owner(game, a0);
 }
 
@@ -59,7 +59,7 @@ GT_FUNCTION(0x088B5DE0u, func_088B5DE0, Word, (Game &game, Ptr<Object_088B5DE0> 
     const float next_f1 = self->f8;
     const float next_f0 = self->f0;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const float next_f1_2 = -next_f1;
         const float next_f0_2 = -next_f0;
         {
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088B5E24u, func_088B5E24, Word, (Game &game, Ptr<Object_088B5E24> 
     const float next_f1 = self->f4;
     const float next_f0 = self->f0;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const float next_f1_2 = -next_f1;
         const float next_f0_2 = -next_f0;
         {
@@ -96,14 +96,14 @@ GT_FUNCTION(0x088B5E24u, func_088B5E24, Word, (Game &game, Ptr<Object_088B5E24> 
 }
 
 GT_FUNCTION(0x088F4A40u, func_088F4A40, Void, (Game &game, Ptr<Object_088F4A38> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     release_owner(game, a0);
 }
 
 // Creates the accessor at 0x08B796C4 when the slot at its +0x38 is still empty, then answers the signed half at self + 0xE.
 GT_FUNCTION(0x08B7831Cu, func_08B7831C, Word, (Game &game, Ptr<Object_08B7831C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (Ptr<Object_08B7831C_given>(func_08B796C4(game))->f38 == 0u) func_08B78430(game, func_08B796C4(game));
     }
     return sext(self->fE, 16u);
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B7831Cu, func_08B7831C, Word, (Game &game, Ptr<Object_08B7831C> 
 // returns the signed byte at +0x74.
 GT_FUNCTION(0x08C54880u, func_08C54880, Word, (Game &game, Ptr<Object_08C54880> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (self->f75 == 0u) {
             const u32 value = func_08C5477C(game, self, 0x20u);
             self->f75 = 1u;

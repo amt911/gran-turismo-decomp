@@ -17,7 +17,7 @@ namespace {
 // Releases the owner at `self`: installs `vtable`, runs the object's teardown steps (depending on its state counter
 // at +0x2C), notifies func_08BAEF88, then tail-calls func_08B64654 with `self`.
 void owner_release_b(Game &game, u32 self, u32 vtable) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 object = word(game, self + 0x10u);
     put(game, self, vtable);
     func_08B34888(game, object);

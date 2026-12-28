@@ -53,7 +53,7 @@ GT_FUNCTION(0x089E0080u, func_089E0080, Word, (Game &game)) {
 // the flag word +0x1B0, the shared pointers +0x1A4..+0x1AC, the block +0x1C0, the string members +0x20C..+0x220 and the
 // default fields; returns 1.
 GT_FUNCTION(0x089E2210u, func_089E2210, Void, (Game &game, Ptr<Object_08966878> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A08C20(game, pointer_cast<Object_089E1F4C>(self));
     self->f0 = 0x08CBC4E0u;
     u32 flags = self->f1B0;
@@ -107,14 +107,14 @@ GT_FUNCTION(0x089E5560u, func_089E5560, Word, (Game &game)) {
 
 // Returns the word at index a1 of the pointer array chosen by the count at self + 0x180 (entries of 12 bytes at +0x168).
 GT_FUNCTION(0x089E5814u, func_089E5814, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
-    const u32 slot = self->f180.f0[0u];
+    const u32 slot = self->f180;
     const Ptr<u32> array = word(game, self + slot * 12u + 0x168u);
     return array[index];
 }
 
 // Returns the word at index a1 of the pointer array chosen by the count at self + 0x180 (entries of 12 bytes at +0x168).
 GT_FUNCTION(0x089E5A1Cu, func_089E5A1C, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
-    const u32 slot = self->f180.f0[0u];
+    const u32 slot = self->f180;
     const Ptr<u32> array = word(game, self + slot * 12u + 0x168u);
     return array[index];
 }

@@ -18,7 +18,7 @@ using namespace structured;
 
 // Fills the container `self` from `source` with `count` entries (asked from the source when <= 0): the source is split into
 // 8-byte pairs and 4-byte values on the stack, and each becomes an element of the container's table (+0x14).
-GT_FUNCTION(0x0883F508u, func_0883F508, Void, (Game &game, Ptr<Object_08808608> self, Ptr<Object_08838DA8> source, u32 requested)) {
+GT_FUNCTION(0x0883F508u, func_0883F508, Void, (Game &game, Ptr<u32> self, Ptr<Object_08838DA8> source, u32 requested)) {
     u32 count = requested;
     Frame prologue(game, 0x50u);
     // The prologue stores the caller's registers and the epilogue reads them back, whatever a callee has written there.
@@ -47,7 +47,7 @@ GT_FUNCTION(0x0883F508u, func_0883F508, Void, (Game &game, Ptr<Object_08808608> 
     do {
         const u32 first = entry->f0;
         const u32 second = entry->f4;
-        const u32 slot = word(game, self->f0[0u] + 0x14u) + index * 4u;
+        const u32 slot = word(game, *self + 0x14u) + index * 4u;
         visible.set(0u, slot);
         visible.set(1u, index);
         visible.set(4u, entry);
@@ -67,16 +67,22 @@ GT_FUNCTION(0x0883F508u, func_0883F508, Void, (Game &game, Ptr<Object_08808608> 
 // The products are plain host multiplies, as before: the bits of a NaN result may differ from the console's.
 GT_FUNCTION(0x08B4C6BCu, func_08B4C6BC, Word, (Game &game, Ptr<Vector4> out, float first, float second, float third)) {
     const float half = 0.5f;
-    Frame frame(game, 0x40u);
-    func_08B498AC(game, frame.at(0u), frame.at(4u), first * half);
-    func_08B498AC(game, frame.at(8u), frame.at(0xCu), second * half);
-    const u32 left = func_08B498AC(game, frame.at(0x10u), frame.at(0x14u), third * half);
-    const float sin_x = float_at(game, frame.at(0u));
-    const float cos_x = float_at(game, frame.at(4u));
-    const float sin_y = float_at(game, frame.at(8u));
-    const float cos_y = float_at(game, frame.at(0xCu));
-    const float sin_z = float_at(game, frame.at(0x10u));
-    const float cos_z = float_at(game, frame.at(0x14u));
+    GT_FRAME(0x40u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    GT_LOCAL(float, local_10, 0x10u);
+    GT_LOCAL(float, local_14, 0x14u);
+    func_08B498AC(game, address_of(local_0), &local_4, first * half);
+    func_08B498AC(game, address_of(local_8), &local_C, second * half);
+    const u32 left = func_08B498AC(game, address_of(local_10), &local_14, third * half);
+    const float sin_x = local_0;
+    const float cos_x = local_4;
+    const float sin_y = local_8;
+    const float cos_y = local_C;
+    const float sin_z = local_10;
+    const float cos_z = local_14;
     const float sx_cy = sin_x * cos_y;
     const float cy_cx = cos_y * cos_x;
     const float sx_sy = sin_x * sin_y;

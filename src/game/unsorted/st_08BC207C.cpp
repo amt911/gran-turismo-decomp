@@ -21,7 +21,7 @@ using namespace structured;
 // Shared part of the checked casts below: `handle` points at an object pointer, `guard` and `wanted` are the one-time flag
 // and the type record of the class asked for. Gives the object + 4 when its type (virtual +8) is that record, else 0.
 static u32 cast_handle_144(Game &game, u32 handle, u32 guard, u32 wanted) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (handle == 0u) {
         return 0u;
     }
@@ -52,7 +52,7 @@ static u32 cast_handle_144(Game &game, u32 handle, u32 guard, u32 wanted) {
 // Tears down the holder at this + 0xC (its buffer at +0x118 and shared block at +0x114), then removes it from the record
 // at this + 0x10 under the record's lock at +0x6C and passes the record on to 0x08BBEA18. a0 = this.
 GT_FUNCTION(0x08BC207Cu, func_08BC207C, Void, (Game &game, Ptr<Object_08BC207C> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_089059D4> holder = self->fC;
     const u32 flag = holder->fC8[4u].f8;
     if (flag != 0u) func_08905A94(game, holder, 0u);

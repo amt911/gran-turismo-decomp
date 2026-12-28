@@ -355,7 +355,7 @@ GT_FUNCTION(0x08BB6D50u, func_08BB6D50, Void, (Game &game, Ptr<Object_08BB404C> 
             for (Ptr<Object_08B5F174> node = first;;) {
                 iterator = node;
                 const Ptr<Object_08A4FC60> value = node->f10.f0;
-                if (func_088B5D6C(game, value->f4.f8, key_box) != 0u) {
+                if (func_088B5D6C(game, value->fC, key_box) != 0u) {
                     key_box = *record;
                     break;
                 }

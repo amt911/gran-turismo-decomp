@@ -14,7 +14,7 @@ using namespace structured;
 
 // Returns the global object at 0x08CFF980 (created via 0x08B62344(0x40E0) and 0x08AD31E0 when null), stored at *out (a0 = out).
 GT_FUNCTION(0x08AB8AA0u, func_08AB8AA0, Void, (Game &game, Ptr<Object_08AB8AA0> out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08AD1528> value = word(game, 0x08CFF980u);
     if (value == 0u) {
         value = static_cast<u32>(func_08B62344(game, 0x40E0u));

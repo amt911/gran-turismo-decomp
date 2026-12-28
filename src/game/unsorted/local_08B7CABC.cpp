@@ -560,7 +560,7 @@ void convert_decimal(Game &game, u32 context, const Decimal &number, u32 stack) 
 // strtod: converts the decimal text to a double, correctly rounded with big numbers. `context` receives the error code (0x22 when
 // out of range) and owns the big numbers; `end_out`, if not null, receives where the reading stopped.
 GT_FUNCTION(0x08B7CABCu, func_08B7CABC, DoubleWord, (Game &game, Ptr<Object_08B35E30> context, Ptr<u8> text, u32 end_out)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     const Decimal number = read_decimal(game, text);
     put(game, frame.at(0x2Cu), number.end);
     put(game, frame.at(0x34u), number.sign);

@@ -21,7 +21,7 @@ using namespace structured;
 // Depth-first walk of a graph: marks node `index` (argument 2) in the bit set (argument 1) and recurses into each unmarked
 // target of its edge list (table at argument 0 + 4) whose type is, or converts to, the one at 0x08D694D8.
 GT_FUNCTION(0x08B37C24u, func_08B37C24, Void, (Game &game, Ptr<Object_08B37B34> graph, Ptr<Object_08B37C24_1> visited, s32 index)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {31u, 0x14u}, {18u, 8u}, {17u, 4u}, {16u, 0u}});
     const Ptr<u8> mark = visited->f0 + static_cast<u32>(index / 8);
     *mark = (1u << (static_cast<u32>(index % 8) & 31u)) | *mark;
@@ -53,13 +53,17 @@ GT_FUNCTION(0x08B37C24u, func_08B37C24, Void, (Game &game, Ptr<Object_08B37B34> 
 // (sin a cos b, cos a sin b, sin a sin b, cos a cos b) at out+0/+4/+8/+0xC.
 GT_FUNCTION(0x08B4C1F0u, func_08B4C1F0, Void, (Game &game, Ptr<Vector4> out, float angle_a, float angle_b)) {
     const float half = 0.5f;
-    Frame frame(game, 0x30u);
-    func_08B498AC(game, frame.at(0u), frame.at(4u), angle_a * half);
-    func_08B498AC(game, frame.at(8u), frame.at(0xCu), angle_b * half);
-    const float sine_a = float_at(game, frame.at(0u));
-    const float cosine_b = float_at(game, frame.at(0xCu));
-    const float cosine_a = float_at(game, frame.at(4u));
-    const float sine_b = float_at(game, frame.at(8u));
+    GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    func_08B498AC(game, address_of(local_0), &local_4, angle_a * half);
+    func_08B498AC(game, address_of(local_8), &local_C, angle_b * half);
+    const float sine_a = local_0;
+    const float cosine_b = local_C;
+    const float cosine_a = local_4;
+    const float sine_b = local_8;
     out->x = psp_mul(sine_a, cosine_b);
     out->w = psp_mul(cosine_b, cosine_a);
     out->y = psp_mul(cosine_a, sine_b);
@@ -70,13 +74,17 @@ GT_FUNCTION(0x08B4C1F0u, func_08B4C1F0, Void, (Game &game, Ptr<Vector4> out, flo
 // (sin a sin b, sin a cos b, sin b cos a, cos b cos a) at out+0/+4/+8/+0xC.
 GT_FUNCTION(0x08B4C3DCu, func_08B4C3DC, Void, (Game &game, Ptr<Vector4> out, float angle_a, float angle_b)) {
     const float half = 0.5f;
-    Frame frame(game, 0x30u);
-    func_08B498AC(game, frame.at(0u), frame.at(4u), angle_a * half);
-    func_08B498AC(game, frame.at(8u), frame.at(0xCu), angle_b * half);
-    const float sine_a = float_at(game, frame.at(0u));
-    const float sine_b = float_at(game, frame.at(8u));
-    const float cosine_b = float_at(game, frame.at(0xCu));
-    const float cosine_a = float_at(game, frame.at(4u));
+    GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    func_08B498AC(game, address_of(local_0), &local_4, angle_a * half);
+    func_08B498AC(game, address_of(local_8), &local_C, angle_b * half);
+    const float sine_a = local_0;
+    const float sine_b = local_8;
+    const float cosine_b = local_C;
+    const float cosine_a = local_4;
     out->x = psp_mul(sine_a, sine_b);
     out->w = psp_mul(cosine_b, cosine_a);
     out->y = psp_mul(sine_a, cosine_b);
@@ -87,13 +95,17 @@ GT_FUNCTION(0x08B4C3DCu, func_08B4C3DC, Void, (Game &game, Ptr<Vector4> out, flo
 // (sin a cos b, sin a sin b, sin b cos a, cos b cos a) at out+0/+4/+8/+0xC.
 GT_FUNCTION(0x08B4C5C8u, func_08B4C5C8, Void, (Game &game, Ptr<Vector4> out, float angle_a, float angle_b)) {
     const float half = 0.5f;
-    Frame frame(game, 0x30u);
-    func_08B498AC(game, frame.at(0u), frame.at(4u), angle_a * half);
-    func_08B498AC(game, frame.at(8u), frame.at(0xCu), angle_b * half);
-    const float sine_a = float_at(game, frame.at(0u));
-    const float cosine_b = float_at(game, frame.at(0xCu));
-    const float sine_b = float_at(game, frame.at(8u));
-    const float cosine_a = float_at(game, frame.at(4u));
+    GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    func_08B498AC(game, address_of(local_0), &local_4, angle_a * half);
+    func_08B498AC(game, address_of(local_8), &local_C, angle_b * half);
+    const float sine_a = local_0;
+    const float cosine_b = local_C;
+    const float sine_b = local_8;
+    const float cosine_a = local_4;
     out->x = psp_mul(sine_a, cosine_b);
     out->w = psp_mul(cosine_b, cosine_a);
     out->y = psp_mul(sine_a, sine_b);
@@ -105,7 +117,7 @@ GT_FUNCTION(0x08B4C5C8u, func_08B4C5C8, Void, (Game &game, Ptr<Vector4> out, flo
 GT_FUNCTION(0x08BCFFF8u, func_08BCFFF8, Void, (Game &game, Ptr<Object_088AFBA4> self, Ptr<Object_08BCFFF8_1> state)) {
     u32 block;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         block = self->f2C;
         retain_block(game, block);
         const u32 selector = self->f34;

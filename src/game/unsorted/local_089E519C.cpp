@@ -61,7 +61,7 @@ DoubleWord double_operation(Game &game, u32 function, DoubleWord left, DoubleWor
 // other mode returns 0xFFFF (mode out of range: the same, as the branch's delay slot sets v0 either way).
 GT_FUNCTION(0x089E519Cu, func_089E519C, Word, (Game &game, u32 mode, u32 argument_value)) {
     u32 result = 0u;
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
     if (mode == 1u) {
         if (argument_value != 0xFFFFu) return 0xFFFFu;
         func_08B28DCC(game, 0x08CF575Cu);
@@ -86,7 +86,9 @@ GT_FUNCTION(0x089E519Cu, func_089E519C, Word, (Game &game, u32 mode, u32 argumen
 GT_FUNCTION(0x08B6C158u, func_08B6C158, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
     const DoubleWord value{a0, a1};   // s4, s5
     const DoubleWord other{a2, a3};   // sp+0x10, sp+0x14
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const u32 magnitude = insert_bits(value.high, 0u, 31u, 1u);   // s2: `ins s2, zero, 31, 1`
     const bool small_constant_maybe = !(0x3E3FFFFFu < magnitude);
     // 0x08B71DC8: the odd/even classification; a zero answer returns the constant pair at 0x08CB6818 unchanged.
@@ -123,9 +125,9 @@ GT_FUNCTION(0x08B6C158u, func_08B6C158, DoubleWord, (Game &game, u32 a0, u32 a1,
         if (magnitude <= 0x3FE90000u) {
             // 0x08B6C4A8: the constant's exponent drops by 0x200000 and 0x08CB6818 moves into the saved slot.
             // The pair goes through the frame: 0x08B6C4AC/(0x08B6C4B0) store it, 0x08B6C4BC/(0x08B6C4C0) load it back.
-            put(game, frame.at(0x8u), 0u);
-            put(game, frame.at(0xCu), magnitude + 0xFFE00000u);
-            stored_pair = DoubleWord{word(game, frame.at(0x8u)), word(game, frame.at(0xCu))};
+            local_8 = 0u;
+            local_C = magnitude + 0xFFE00000u;
+            stored_pair = DoubleWord{local_8, local_C};
             saved_pair = double_operation(game, 0x08B712B0u, (DoubleWord{word(game, 0x08CB6818u), word(game, 0x08CB6818u + 4u)}), stored_pair);
         } else {
             stored_pair = (DoubleWord{word(game, 0x08CB6858u), word(game, 0x08CB6858u + 4u)});

@@ -53,27 +53,27 @@ static u32 clear_parts_724(Game &game, u32 self) {
 // Whether `point`, moved into the object's frame (in place), lies on all three axes inside the object's box placed at `centre`.
 // Arguments: object, point, centre.
 GT_FUNCTION(0x0889DEE4u, func_0889DEE4, Word, (Game &game, u32 self, Ptr<float> point, Ptr<float> centre)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     // The prologue's register saves: a pointer read below may land on these slots.
     const Saved saved(game.rt, game.ctx, frame,
                       {{31u, 0x58u}, {21u, 0x54u}, {20u, 0x50u}, {19u, 0x4Cu}, {18u, 0x48u}, {17u, 0x44u}, {16u, 0x40u}});
-    const u32 rotation = frame.at(0u);
+    GT_LOCAL(float, rotation, 0u);
     const u32 box_centre = frame.at(0x0Cu);
     const u32 box_extent = frame.at(0x18u);
-    const u32 position = frame.at(0x24u);
+    GT_LOCAL(Vector4, position, 0x24u);
 
-    call_virtual(game, self, 0x14u, {self, position});
-    call_virtual(game, self, 0x10u, {self, rotation});
+    call_virtual(game, self, 0x14u, {self, address_of(position)});
+    call_virtual(game, self, 0x10u, {self, address_of(rotation)});
 
     // Negation flips the sign bit only.
-    const u32 x = word(game, position);
-    const u32 y = word(game, position + 4u);
-    const u32 z = word(game, position + 8u);
-    put(game, position, x ^ 0x80000000u);
-    put(game, position + 4u, y ^ 0x80000000u);
-    put(game, position + 8u, z ^ 0x80000000u);
-    func_08B4AA68(game, point, point, rotation);
-    func_08B4BAA8(game, position, pointer_cast<Object_08B4BA68_1>(point));
+    const u32 x = bits(position.x);
+    const u32 y = bits(position.y);
+    const u32 z = bits(position.z);
+    bits(position.x) = x ^ 0x80000000u;
+    bits(position.y) = y ^ 0x80000000u;
+    bits(position.z) = z ^ 0x80000000u;
+    func_08B4AA68(game, point, point, &rotation);
+    func_08B4BAA8(game, &position, pointer_cast<Object_08B4BA68_1>(point));
     call_virtual(game, self, 0x2Cu, {self, box_centre, box_extent});
 
     for (u32 axis = 0u; axis < 3u; ++axis) {
@@ -129,7 +129,7 @@ GT_FUNCTION(0x088A0F44u, func_088A0F44, Void, (Game &game, Ptr<Object_088A0EB4> 
 
 // Constructor (object, count, array): builds the base, stores array and count, and points each 0x7C-byte entry back at the object.
 GT_FUNCTION(0x088A10B4u, func_088A10B4, Void, (Game &game, Ptr<Object_088A10B4> self, s32 count, Ptr<Object_088A0EB4> array)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B083E4(game, self);
     constexpr Ptr<Object_088A0EB4> vtable = 0x08CC27D0u;
     self->f0 = vtable;

@@ -26,7 +26,7 @@ float add_to(float total, float term) { return std::isnan(total) ? float_of(bits
 // The steering update of `self`, driving `other`: moves the three values of the float holder at self+0x1F8. Kinds 1, 3 and 4 at
 // self+0x1FC follow the controller of `self`; kind 2 leaves the values; any other kind relaxes toward the value at self+0x200.
 GT_FUNCTION(0x0891ABC4u, func_0891ABC4, Void, (Game &game, Ptr<Object_0891A6BC> self, Ptr<Object_08865F04_2> other)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     Ptr<Object_0891A698> holder = self->f1F8;
     float first = func_0891A698(game, holder);
     float second = func_0891A874(game, holder);

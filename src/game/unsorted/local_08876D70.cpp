@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AB.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/08B6.hpp"
@@ -35,18 +36,19 @@ void release_string(Game &game, u32 string, u32 frame_slot) {
 // A vector of words at self + `offset` (begin / end pointers) resized to a1 elements: 0x08B85798 trims the tail when it is longer,
 // 0x08B85F30 appends the difference, filling with a temporary built at frame +0 (0x08A76AA0, released after).
 u32 resize_word_vector(Game &game, u32 self, u32 count, u32 offset) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 vector = self + offset;
-    func_08A76AA0(game, frame.at(0u));
+    func_08A76AA0(game, address_of(local_0));
     const u32 begin = word(game, self + offset);
     const u32 end = word(game, vector + 4u);
     const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
     if (count < size) {
         func_08B85798(game, vector, begin + count * 4u, end);
     } else {
-        func_08B85F30(game, vector, end, count - size, frame.at(0u));
+        func_08B85F30(game, vector, end, count - size, &local_0);
     }
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 u32 release_counted(Game &game, u32 counted) {
@@ -67,41 +69,41 @@ u32 release_counted(Game &game, u32 counted) {
 } // namespace
 
 GT_FUNCTION(0x08876D70u, func_08876D70, Void, (Game &game, Ptr<Object_08876D70> self, u32 a1)) {
-    Frame frame(game, 0x30u);
-    const u32 text = frame.at(4u);
-    func_08AB85F0(game, text, a1);
-    const Ptr<s8> name = func_08AB856C(game, text);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08AB85F0, text, 4u);
+    func_08AB85F0(game, &text, a1);
+    const Ptr<s8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
     func_08B77BFC(game, name);
     func_0886AFA8(game, self->f0);
     func_0887C968(game);
-    release_string(game, word(game, text), frame.at(0u));
+    release_string(game, text.f0, frame.at(0u));
 }
 
 GT_FUNCTION(0x08877964u, func_08877964, Void, (Game &game, Ptr<Object_08877964> self, u32 a1)) {
-    Frame frame(game, 0x30u);
-    const u32 text = frame.at(4u);
-    func_08AB85F0(game, text, a1);
-    const Ptr<u8> name = func_08AB856C(game, text);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08AB85F0, text, 4u);
+    func_08AB85F0(game, &text, a1);
+    const Ptr<u8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
     const u32 found = func_088755B4(game, self, name);
     func_0886B47C(game, self->f0, 3u, (found ^ 1u) & 0xFFu);
-    release_string(game, word(game, text), frame.at(0u));
+    release_string(game, text.f0, frame.at(0u));
 }
 
 GT_FUNCTION(0x088781B4u, func_088781B4, Void, (Game &game, Ptr<Object_088781B4> self, u32 a1)) {
-    Frame frame(game, 0x30u);
-    const u32 text = frame.at(4u);
-    func_08AB85F0(game, text, a1);
-    const Ptr<u8> name = func_08AB856C(game, text);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08AB85F0, text, 4u);
+    func_08AB85F0(game, &text, a1);
+    const Ptr<u8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
     const u32 found = func_088755B4(game, self, name);
     func_0886B47C(game, self->f0, 4u, (found ^ 1u) & 0xFFu);
-    release_string(game, word(game, text), frame.at(0u));
+    release_string(game, text.f0, frame.at(0u));
 }
 
 GT_FUNCTION(0x088FC630u, func_088FC630, Void, (Game &game, Ptr<Object_088FBC1C> self)) {
     u32 target = 0u;
     Ptr<Object_088FC630_counted> counted = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         counted = self->f14;
         self->f10 = 0u;
         self->f14 = 0u;
@@ -111,7 +113,7 @@ GT_FUNCTION(0x088FC630u, func_088FC630, Void, (Game &game, Ptr<Object_088FBC1C> 
 }
 
 GT_FUNCTION(0x08B64DB0u, func_08B64DB0, Word, (Game &game, Ptr<Object_08B64DB0> facet, Ptr<u8> first, u32 last)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (first < last) {
         for (u32 at = first; at != last; ++at) {
             const u32 character = sext(*Ptr<u8>{at}, 8);
@@ -123,7 +125,7 @@ GT_FUNCTION(0x08B64DB0u, func_08B64DB0, Word, (Game &game, Ptr<Object_08B64DB0> 
 }
 
 GT_FUNCTION(0x08B64E74u, func_08B64E74, Word, (Game &game, Ptr<Object_08B64E74> facet, Ptr<u8> first, u32 last)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (first < last) {
         for (u32 at = first; at != last; ++at) {
             const u32 character = sext(*Ptr<u8>{at}, 8);

@@ -17,7 +17,7 @@ namespace {
 // into raw storage, `destroy` ends a range of them and `drop_tail` ends those left over after a shorter assignment.
 template <typename Copy, typename Destroy, typename DropTail>
 void vector_assign(Game &game, u32 self, u32 other, u32 shift, Copy copy, Destroy destroy, DropTail drop_tail) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (other == self) return;
     const u32 begin = word(game, self);
     const u32 capacity_end = word(game, self + 8u);

@@ -25,7 +25,7 @@ using namespace st_08B2F1B4;
 
 // Passes the value at +0 of the object to 0x08C7A938 when it is positive, then clears it.
 GT_FUNCTION(0x08B2F1B4u, func_08B2F1B4, Void, (Game &game, Ptr<Object_08B2F1B4> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 count = object->f0;
     if (signed_of(count) > 0) {
         call_address(game, 0x08C7A938u, {count});
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B2F1B4u, func_08B2F1B4, Void, (Game &game, Ptr<Object_08B2F1B4> 
 
 // Constructor of the object in a0: vtable, cleared fields and tables, a 0x4C00 block at +0x964C. It becomes the global at 0x08D69160.
 GT_FUNCTION(0x08B2F31Cu, func_08B2F31C, Void, (Game &game, Ptr<Object_08B2F1EC> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 high_fields = self + 0x10000u;
     self->f0 = 0x08CDA720u;
     self->fA0 = 0u;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B2F31Cu, func_08B2F31C, Void, (Game &game, Ptr<Object_08B2F1EC> 
 
 // Resets the fields and tables of the object in a0, then calls 0x08B2F44C on it. Returns 0.
 GT_FUNCTION(0x08B2F468u, func_08B2F468, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f6 = 1u;
     self->f9D0[14u].f88 = 0xFFFFFFFFu;
     self->fC = 0xFFFFFFFFu;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B2F468u, func_08B2F468, Void, (Game &game, Ptr<Object_08B2F44C> 
 
 // Sets the entry count (a1) of the object in a0: 1 to 5 clears the table at +0xB0 and stores it. Returns 0 for 6 or more, else 1.
 GT_FUNCTION(0x08B2F550u, func_08B2F550, Word, (Game &game, Ptr<Object_08B2F44C> self, u32 count)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (signed_of(count) <= 0) {
         return 1u;
     }
@@ -119,14 +119,16 @@ GT_FUNCTION(0x08B2F550u, func_08B2F550, Word, (Game &game, Ptr<Object_08B2F44C> 
 GT_FUNCTION(0x08B2FC48u, func_08B2FC48, Word, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2FC48_1> records, u32 limit, u32 a3, u32 a4)) {
     const u32 wants_names = a3 & 0xFFu;
     const u32 only_known = a4 & 0xFFu;
-    Frame frame(game, 0x180u);
+    GT_FRAME(0x180u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u8, local_4, 4u);
     const u32 source = self->fC;
     if (signed_of(source) < 0) {
         return 0u;
     }
     const u32 list = frame.at(0x84u);
-    put(game, frame.at(0u), 0xC0u);
-    if (signed_of(call_address(game, 0x08C7AEA0u, {source, frame.at(0u), list}).v0) < 0 || limit == 0u) {
+    local_0 = 0xC0u;
+    if (signed_of(call_address(game, 0x08C7AEA0u, {source, address_of(local_0), list}).v0) < 0 || limit == 0u) {
         return 0xFFFFFFFFu;
     }
     u32 index = 0u;
@@ -156,8 +158,8 @@ GT_FUNCTION(0x08B2FC48u, func_08B2FC48, Word, (Game &game, Ptr<Object_08B2F44C> 
         if (wants_names != 0u) {
             if (record->f90 != 0u) {
                 func_08B7C830(game, address_of(record->f10), address_of(self->f1C), 0x80u);
-            } else if (signed_of(call_address(game, 0x08C7AF00u, {key, frame.at(4u)}).v0) >= 0) {
-                func_08B7C830(game, address_of(record->f10), frame.at(4u), 0x80u);
+            } else if (signed_of(call_address(game, 0x08C7AF00u, {key, address_of(local_4)}).v0) >= 0) {
+                func_08B7C830(game, address_of(record->f10), &local_4, 0x80u);
             }
         }
         ++index;
@@ -169,7 +171,7 @@ GT_FUNCTION(0x08B2FC48u, func_08B2FC48, Word, (Game &game, Ptr<Object_08B2F44C> 
 // ends in 0x08B28DC4 on the member at +0x8FC.
 GT_FUNCTION(0x08B2FEB4u, func_08B2FEB4, Word, (Game &game, Ptr<Object_08B2F1EC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CDA720u;
         put(game, 0x08D69160u, 0u);
         const u32 heap = func_08B35214(game);
@@ -183,7 +185,7 @@ GT_FUNCTION(0x08B2FEB4u, func_08B2FEB4, Word, (Game &game, Ptr<Object_08B2F1EC> 
 
 // Passes the value at +0 of the object to 0x08C7A938 when it is positive, then clears it.
 GT_FUNCTION(0x08B31918u, func_08B31918, Void, (Game &game, Ptr<Object_08B31918> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 count = object->f0;
     if (signed_of(count) > 0) {
         call_address(game, 0x08C7A938u, {count});
@@ -194,7 +196,7 @@ GT_FUNCTION(0x08B31918u, func_08B31918, Void, (Game &game, Ptr<Object_08B31918> 
 // When the virtuals +0x64 and +0x10 of the object (a0) both agree, fetches 16 bytes with 0x08C7AF20(8) and copies them to a1
 // if the size in a2 is at least 16. Returns 1 when copied, else 0.
 GT_FUNCTION(0x08B31B3Cu, func_08B31B3C, Word, (Game &game, Ptr<Object_08B31950> object, u32 destination, u32 size)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     if (call_virtual(game, object, 0x64u, {object, destination, size}).v0 == 0u ||
         call_virtual(game, object, 0x10u, {object}).v0 == 0u ||
         signed_of(call_address(game, 0x08C7AF20u, {8u, frame.at(0u)}).v0) < 0 || size < 16u) {
@@ -209,7 +211,7 @@ GT_FUNCTION(0x08B31B3Cu, func_08B31B3C, Word, (Game &game, Ptr<Object_08B31950> 
 // When the virtuals +0x64 and +0x10 of the object (a0) both agree, selector a1 (1 or 2) fetches block 0xB or 0xC with
 // 0x08C7AF20 and copies its 16 bytes to a2. Returns 1 when copied, else 0.
 GT_FUNCTION(0x08B31E80u, func_08B31E80, Word, (Game &game, Ptr<Object_08B31950> object, u32 selector, u32 destination)) {
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     if (call_virtual(game, object, 0x64u, {object, selector, destination}).v0 == 0u ||
         call_virtual(game, object, 0x10u, {object, selector, 0u}).v0 == 0u ||
         (selector != 1u && selector != 2u)) {
@@ -227,7 +229,7 @@ GT_FUNCTION(0x08B31E80u, func_08B31E80, Word, (Game &game, Ptr<Object_08B31950> 
 
 // Runs 0x08C7ADF8 once, remembered in the byte at 0x08D6916C. Returns 1 when done (now or before), 0 when the call failed.
 GT_FUNCTION(0x08B321C8u, func_08B321C8, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (u8_at(game, 0x08D6916Cu) == 0u) {
         if (signed_of(call_address(game, 0x08C7ADF8u, {0x40000u, 0x11u, 0u, 0x11u, 0u}).v0) < 0) {
             return 0u;
@@ -240,7 +242,7 @@ GT_FUNCTION(0x08B321C8u, func_08B321C8, Word, (Game &game)) {
 // Unless the byte at 0x08D6916C is already set, runs 0x08B321C8(a0) between calls on the globals at 0x08D69124 and
 // 0x08D69110. Returns 1 when set or successful, else 0.
 GT_FUNCTION(0x08B32228u, func_08B32228, Word, (Game &game, Ptr<Object_08B31950> value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (u8_at(game, 0x08D6916Cu) != 0u) return 1u;
     func_08B2EEB8(game, 0x08D69124u);
     if (func_08B321C8(game) != 0u) {

@@ -33,7 +33,7 @@ using namespace st_0885BFE0;
 // Locks the member at +8, calls 0x0885BF5C(this) when the byte at vtable +0x17 is set or 0x0885CF00(this) otherwise,
 // unlocks and returns the pick's result.
 GT_FUNCTION(0x0885D010u, func_0885D010, Word, (Game &game, Ptr<Object_0885BF5C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 lock = self + 8u;
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_0885CF00_table> vtable = self->f0;
@@ -47,7 +47,7 @@ GT_FUNCTION(0x0885D010u, func_0885D010, Word, (Game &game, Ptr<Object_0885BF5C> 
 // Finds a slot of this + 0x118 (two words) that is free (-1) or holds `value`; the slot takes `value` and the object at
 // this + 0xB8 + 0x30 * slot is set up by 0x08897470(record, extra). Returns 1 when a slot was taken, 0 otherwise.
 GT_FUNCTION(0x0885D950u, func_0885D950, Word, (Game &game, Ptr<Object_0885D950> self, u32 value, Ptr<Object_0885C1D0_3> extra)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 index = 0u; index < 2u; ++index) {
         const Ptr<Object_0885D950_slot_address> slot_address = address_of(self->f118[index]);
         const u32 slot = slot_address->f0;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x0885D950u, func_0885D950, Word, (Game &game, Ptr<Object_0885D950> 
 // gates 0x088F8924(node) and the byte at +0x50 is `flag`.
 GT_FUNCTION(0x0885DF24u, func_0885DF24, Void, (Game &game, Ptr<Object_0885DDD8> self, u32 first, u32 second, Ptr<Object_0885C1D0_3> third, u32 fourth, u32 a5)) {
     const u32 flag = a5 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088F8924> node = func_08896CD8(game, address_of(self->f5BC), third, first, fourth, flag);
     if (node == 0u) return;
     node->f4 = second;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x0885E25Cu, func_0885E25C, Word, (Game &game, u32 first, u32 second
     const u32 third = a2 & 0xFFu;
     u32 result;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         result = func_088CA548(game);
     }
     return func_088C97A4(game, result, second, third);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x0885E360u, func_0885E360, Word, (Game &game, u32 selector, u32 pri
     if (selector == 1u) {
         if (priority == 0xFFFFu) {
             {
-                Frame frame(game, 0x10u);
+                GT_FRAME(0x10u);
                 func_0890974C(game, 0x08CE2D90u);
             }
             return func_08B88CD4(game, 0x08CE2D7Cu, 0x08C9F58Cu, 0x08CE2D90u);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x0885E360u, func_0885E360, Word, (Game &game, u32 selector, u32 pri
 // Runs the step 0x088DA394 on word(self)[0x5AC] while 0x088DA3EC reports work, waiting 1000 between steps while the
 // 64-bit time pair returned alongside is positive. Returns 1 when done, 0 when time ran out.
 GT_FUNCTION(0x0885EAFCu, func_0885EAFC, Word, (Game &game, Ptr<Object_0885EAFC> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08865F04_2> object = self->f0->f5AC;
     func_088DA2F4(game, object, 0u, 0xFFFFFFFFu, 0xFFFFFFFFu);
     while (func_088DA3EC(game, object) != 0u) {
@@ -132,7 +132,7 @@ GT_FUNCTION(0x0885EAFCu, func_0885EAFC, Word, (Game &game, Ptr<Object_0885EAFC> 
 // Looks up an entry with 0x088F8D0C(word(self)[0x5B4], argument, index); a negative index is first replaced by
 // 0x088F8A14(word(self)[0x5B4]) and answers 0 when still negative. Returns the entry + 0x20, or 0 when there is none.
 GT_FUNCTION(0x0885ECF4u, Organizer_get_entried_driver_parameter, Word, (Game &game, Ptr<Object_0885ECF4> self, u32 value, s32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (index < 0) {
         index = signed_of(func_088F8A14(game, self->f0->f5B4, value));
         if (index < 0) {

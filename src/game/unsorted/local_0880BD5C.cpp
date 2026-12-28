@@ -17,7 +17,7 @@ namespace {
 // `tail` finishes with this as its only argument.
 u32 release_held_then_base(Game &game, u32 self, u32 first_vtable, u32 offset, u32 second_vtable, u32 tail) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self, first_vtable);
         put(game, self + 0x38u, second_vtable);
         const u32 held = word(game, self + offset + 4u);
@@ -37,17 +37,18 @@ enum class Report { Word, Float };
 // object's vtable answers, the answer is built into a stack temporary by 0x08A85B1C (word, a1) or 0x08A87EEC (float,
 // $f12) and handed to `out` by `finish`, then the temporary is released; the asm leaves v0 = out.
 void report_holder(Game &game, u32 out, u32 a1, u32 slot, Report reported, u32 message, u32 finish) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 holder = word(game, a1);
     if (holder == 0u) gt_core_null_object_check(game);
     const GuestResult answer = call_virtual(game, holder, slot, {holder});
     if (reported == Report::Float) {
-        adhoc_new_float_object(game, frame.at(0u), answer.f0);
+        adhoc_new_float_object(game, address_of(local_0), answer.f0);
     } else {
-        adhoc_new_integer_object(game, frame.at(0u), answer.v0);
+        adhoc_new_integer_object(game, address_of(local_0), answer.v0);
     }
-    call_address(game, finish, {out, frame.at(0u)});
-    gt_core_holder_destroy(game, frame.at(0u));
+    call_address(game, finish, {out, address_of(local_0)});
+    gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

@@ -46,7 +46,7 @@ GT_FUNCTION(0x088A3F98u, func_088A3F98, Void, (Game &game, Ptr<Object_088A3654> 
 
 // Runs 0x088A5F60 on the member at +8 of a0 and, when that is not 0, 0x088A3FF0 on a0. Returns the first result.
 GT_FUNCTION(0x088A4068u, func_088A4068, Void, (Game &game, Ptr<Object_088A3654> self, Ptr<Object_088A4068_1> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = func_088A5F60(game, address_of(self->f8), a1);
     if (result != 0u) func_088A3FF0(game, self);
 }
@@ -69,7 +69,7 @@ GT_FUNCTION(0x088A65E8u, func_088A65E8, Word, (Game &game, Ptr<Object_088A65E8> 
 
 // Resets the record at a0: the big-endian 0x65 at +4, its flags, its three 0x180-byte entries and the block at +0xC.
 GT_FUNCTION(0x088A70CCu, func_088A70CC, Word, (Game &game, Ptr<Object_088A5450> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f4.f0 = __builtin_bswap32(0x65u);
     for (u32 offset = 8u; offset <= 0xBu; ++offset) put8(game, self + offset, 0u);
     u32 entry = self + 0x30u;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x088A70CCu, func_088A70CC, Word, (Game &game, Ptr<Object_088A5450> 
 
 // Compares (0x088A76F8) the records that a0 and a1 point to.
 GT_FUNCTION(0x088A78B4u, func_088A78B4, Word, (Game &game, Ptr<Object_088A78B4> a0, Ptr<Object_088A78B4_1> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088A76F8> left = a0->f0;
     const Ptr<Object_088A76F8_1> right = a1->f0;
     return func_088A76F8(game, left, right);

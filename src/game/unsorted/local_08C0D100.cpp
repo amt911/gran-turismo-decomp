@@ -40,7 +40,9 @@ GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, Ptr<Object_08BE5A78> 
     constexpr u32 kElementLimit = 0x3FFFFFFu;
     constexpr u32 kElementSize = 0x40u;
     constexpr u32 kElementVtable = 0x08CCFC90u;
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
+    GT_LOCAL(Object_089F7BD4_1, local_24, 0x24u);
+    GT_LOCAL(Object_089F9B34, local_34, 0x34u);
     Ptr<Object_089F7908> end = pointer_cast<Object_089F7908>(vector->f4);
     if (end == vector->f8) {
         // Full: 2 * size elements (0x40 bytes when empty), the element at position, then the tail.
@@ -96,8 +98,8 @@ GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, Ptr<Object_08BE5A78> 
     put(game, frame.at(0xCu), value->f8);
     for (u32 index = 0u; index < 5u; ++index)
         put_float(game, frame.at(0x10u + 4u * index), value->fC[index]);
-    func_089FA280(game, frame.at(0x24u), address_of(value->f20));
-    func_089FA280(game, frame.at(0x34u), value + 0x30u);
+    func_089FA280(game, pointer_cast<Object_089F9B34>(&local_24), address_of(value->f20));
+    func_089FA280(game, &local_34, value + 0x30u);
     const Ptr<Object_089F7908> new_end = pointer_cast<Object_089F7908>(vector->f4);
     const u32 hole = new_end - 2u * kElementSize;
     const s32 moves = static_cast<s32>(hole - position) >> 6;
@@ -115,11 +117,11 @@ GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, Ptr<Object_08BE5A78> 
     position->f18 = float_at(game, frame.at(0x1Cu));
     position->f1C = float_at(game, frame.at(0x20u));
     position->f8 = word(game, frame.at(0xCu));
-    func_089FB570(game, position + 0x20u, frame.at(0x24u));
-    func_089FB570(game, position + 0x30u, frame.at(0x34u));
+    func_089FB570(game, position + 0x20u, &local_24);
+    func_089FB570(game, position + 0x30u, pointer_cast<Object_089F7BD4_1>(&local_34));
     put(game, frame.at(4u), kElementVtable);
-    func_089F9B74(game, frame.at(0x34u));
-    func_089F9B74(game, frame.at(0x24u));
+    func_089F9B74(game, &local_34);
+    func_089F9B74(game, pointer_cast<Object_089F9B34>(&local_24));
     func_089D6684(game, frame.at(4u));
 }
 

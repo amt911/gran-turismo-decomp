@@ -36,7 +36,8 @@ using namespace st_08890C5C;
 // Resolves the entry of `self` (a0) through 0x08890AC0 and its record through 0x0888F548; when the record's flags (+4,
 // big-endian) are zero, adds the word at self+0 to the big-endian word at first+8; answers that value big-endian.
 GT_FUNCTION(0x08890C5Cu, func_08890C5C, Word, (Game &game, Ptr<u32> self, u32 a1)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
     const Ptr<Object_08890C5C_first> first = func_08890AC0(game, self, a1);
     const Ptr<Object_08890C5C_answer> answer = func_0888F548(game, pointer_cast<Object_0888F53C>(self));
@@ -44,8 +45,8 @@ GT_FUNCTION(0x08890C5Cu, func_08890C5C, Word, (Game &game, Ptr<u32> self, u32 a1
     if (byte_swapped_521(answer->f4) == 0u) {
         value = byte_swapped_521(byte_swapped_521(value) + *self);
     }
-    put(game, frame.at(0u), value);
-    return byte_swapped_521(word(game, frame.at(0u)));
+    local_0 = value;
+    return byte_swapped_521(local_0);
 }
 
 // Stores five words into the object (a0): a1..a3 at +0x8C..+0x94, t0 at +0x98, t1 at +0x9C.
@@ -60,7 +61,7 @@ GT_FUNCTION(0x08891080u, func_08891080, Void, (Game &game, Ptr<Object_08891080> 
 // Resets the object (a0) through 0x088DAD00(object->0x8C, 0), then tail-calls the virtual slot +0x20 of object->0x94.
 GT_FUNCTION(0x088910E4u, func_088910E4, Void, (Game &game, Ptr<Object_088910E4> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
         func_088DAD00(game, object->f8C, 0u);
     }
@@ -81,7 +82,7 @@ GT_FUNCTION(0x08891278u, func_08891278, Void, (Game &game, Ptr<Object_08891278> 
 // Stores five words (a1..a3, t0, t1) into the object at self+0 via 0x08891080, then into self+0x14 via 0x08891278.
 GT_FUNCTION(0x088914B4u, func_088914B4, Void, (Game &game, Ptr<Object_088914B4> self, Ptr<Object_08865F04_2> value1, Ptr<Object_08891080_2> value2, Ptr<Object_08865F04_2> value3, u32 value4, Ptr<Object_0888E77C_4> value5)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Saved saved(game.rt, game.ctx, frame,
                           {{31u, 0x18u}, {21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
         func_08891080(game, self->f0, value1, value2, value3, value4, value5);
@@ -93,7 +94,7 @@ GT_FUNCTION(0x088914B4u, func_088914B4, Void, (Game &game, Ptr<Object_088914B4> 
 // 0x08891124(key, count) accepts it, the bytes are copied, the stream at self+0x4C is reset and 0x0889095C opens the
 // record, whose flags (+0x7C, big-endian) go to self+0x58 with the byte at self+0x6A set. Returns 1 on success, 0 else.
 GT_FUNCTION(0x08891854u, func_08891854, Void, (Game &game, Ptr<Object_08891014> self, Ptr<u8> key, u32 count)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     if (self->f38[2u] >= count && func_08891124(game, key) != 0u) {
         gt_libc_memcpy(game, self->f2C[2u], key, count);
@@ -111,7 +112,7 @@ GT_FUNCTION(0x08891854u, func_08891854, Void, (Game &game, Ptr<Object_08891014> 
 // results of that entry to 0x0889605C, runs 0x088963C4 on self+0x24, writes 0x481907FF into the indexed self+0x50
 // and sets the byte at self+0x6B. Leaves the command in v0 and the indexed slot in v1.
 GT_FUNCTION(0x08891984u, func_08891984, Word, (Game &game, Ptr<Object_08891014> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
     const Ptr<Object_0889605C> first = func_088984D4(game, self->fC, self->f18);
     self->f24 = first;
@@ -151,7 +152,7 @@ GT_FUNCTION(0x08892468u, func_08892468, Void, (Game &game, Ptr<Object_08892468> 
 // Clears 0x26D0 bytes of the object (a0) with memset (0x08B36018) and sets the two sentinels at +0x22A8 / +0x22AC to -1;
 // returns the memset result.
 GT_FUNCTION(0x08892B68u, func_08892B68, Word, (Game &game, Ptr<Object_08892B68> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
     const u32 result = gt_libc_memset(game, address_of(self->f0), 0u, 0x26D0u);
     self->f22A8 = 0xFFFFFFFFu;

@@ -35,8 +35,8 @@ namespace {
 
 // Family 1 (a0 = the output string, a1 = pointer to the input; `type_of` = the function asked for the type first).
 u32 convert_string(Game &game, u32 output, u32 input, u32 type_of) {
-    Frame frame(game, 0x30u);
-    const u32 local = frame.at(0u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local, 0u);
     u32 done = 1u;  // s3
     const u32 text = word(game, input);
     u32 value = 0u;  // what the output is assigned from, a1 of the assignment
@@ -45,13 +45,13 @@ u32 convert_string(Game &game, u32 output, u32 input, u32 type_of) {
         const u32 converted = gt_game_isInstanceOf(game, text, type);
         if (converted == 0u) {
             done = 0u;
-            func_08A76AA0(game, local);
-            const u32 result = word(game, local);
+            func_08A76AA0(game, address_of(local));
+            const u32 result = local;
             if (result != 0u) {
                 done = 1u;
                 gt_core_holder_reset(game, output, result);
             }
-            gt_core_holder_destroy(game, local);
+            gt_core_holder_destroy(game, &local);
             return done;
         }
         value = word(game, input);
@@ -63,7 +63,7 @@ u32 convert_string(Game &game, u32 output, u32 input, u32 type_of) {
 // Family 2 (a0 = this): see the file header.
 u32 release_member_then_tail(Game &game, u32 self, u32 vtable, u32 offset, u32 tail_target) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self, vtable);
         const u32 member = word(game, self + offset + 4u);
         if (member != 0u) {
@@ -79,7 +79,7 @@ u32 release_member_then_tail(Game &game, u32 self, u32 vtable, u32 offset, u32 t
 // Family 2 (a0 = this): see the file header.
 void release_member_then_tail_void(Game &game, u32 self, u32 vtable, u32 offset, u32 tail_target) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self, vtable);
         const u32 member = word(game, self + offset + 4u);
         if (member != 0u) {
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08976938u, func_08976938, Word, (Game &game, u32 output, u32 input
     return convert_string(game, output, input, 0x089767B8u);
 }
 
-GT_FUNCTION(0x089918F4u, func_089918F4, Word, (Game &game, Ptr<Object_08808608> output, u32 input)) {
+GT_FUNCTION(0x089918F4u, func_089918F4, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x089915FCu);
 }
 
@@ -235,7 +235,7 @@ GT_FUNCTION(0x08A1D5F8u, func_08A1D5F8, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, 0x08CD0A28u, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08A2A238u, func_08A2A238, Word, (Game &game, Ptr<Object_08808608> output, u32 input)) {
+GT_FUNCTION(0x08A2A238u, func_08A2A238, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08A2A14Cu);
 }
 
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08A2D4E0u, func_08A2D4E0, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, 0x08CBE6A0u, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08A3171Cu, func_08A3171C, Word, (Game &game, Ptr<Object_08808608> output, u32 input)) {
+GT_FUNCTION(0x08A3171Cu, func_08A3171C, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08A315FCu);
 }
 
@@ -251,7 +251,7 @@ GT_FUNCTION(0x08A31958u, func_08A31958, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, 0x08CD14C0u, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08A376D0u, func_08A376D0, Word, (Game &game, Ptr<Object_08808608> output, u32 input)) {
+GT_FUNCTION(0x08A376D0u, func_08A376D0, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08A3762Cu);
 }
 
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08A37868u, func_08A37868, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, 0x08CD17F0u, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08A43DFCu, func_08A43DFC, Word, (Game &game, Ptr<Object_08808608> output, u32 input)) {
+GT_FUNCTION(0x08A43DFCu, func_08A43DFC, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08A43C9Cu);
 }
 
@@ -287,11 +287,11 @@ GT_FUNCTION(0x08AAC0A8u, func_08AAC0A8, Word, (Game &game, u32 output, u32 input
     return convert_string(game, output, input, 0x08AABFA8u);
 }
 
-GT_FUNCTION(0x08AAF588u, func_08AAF588, Word, (Game &game, Ptr<Object_08808608> output, u32 input)) {
+GT_FUNCTION(0x08AAF588u, func_08AAF588, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08AAF4BCu);
 }
 
-GT_FUNCTION(0x08AB4C40u, func_08AB4C40, Word, (Game &game, Ptr<Object_08808608> output, u32 input)) {
+GT_FUNCTION(0x08AB4C40u, func_08AB4C40, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08AB4A50u);
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BBE8D0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/08BC.hpp"
 #include "gt/types/shared.hpp"
@@ -87,13 +88,13 @@ using namespace st_08BBE8D0;
 
 // Copy-constructs the records of [a0, a1) into the storage at a2 and returns the end of the copies.
 GT_FUNCTION(0x08BBE8D0u, func_08BBE8D0, Word, (Game &game, u32 first, u32 end, Ptr<Object_088B0AA0> dest)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     return copy_records_143(game.rt, game.ctx, first, end, dest);
 }
 
 // Fills the 0x14-byte records of [a0, a1) with copies of the one record at a2.
 GT_FUNCTION(0x08BBEED0u, func_08BBEED0, Void, (Game &game, u32 first, Ptr<Object_088B0AA0> end, Ptr<Object_08BBEED0_2> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 dest = first; dest != end; dest += 0x14u) {
         func_08B957D8(game, dest, pointer_cast<Object_088B0AA0>(source));
         func_08BBECF0(game, dest + 4u, address_of(source->f4));
@@ -103,7 +104,7 @@ GT_FUNCTION(0x08BBEED0u, func_08BBEED0, Void, (Game &game, u32 first, Ptr<Object
 
 // Copy-constructs the 0x10-byte records of [a0, a1) at a2 (0x08B9432C, then the words at +4, +8, +0xC); returns the end.
 GT_FUNCTION(0x08BBEF50u, func_08BBEF50, Void, (Game &game, u32 source, Ptr<Object_088B0AA0> end, u32 dest)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (; source != end; source += 0x10u, dest += 0x10u) {
         if (dest == 0u) continue;
         func_08B9432C(game, dest, source);
@@ -118,14 +119,14 @@ GT_FUNCTION(0x08BBEF50u, func_08BBEF50, Void, (Game &game, u32 source, Ptr<Objec
 
 // Copy-constructs the records of [a0, a1) into the storage at a2 and returns the end of the copies.
 GT_FUNCTION(0x08BBF048u, func_08BBF048, Void, (Game &game, Ptr<Object_088B0AA0> first, Ptr<Object_088B0AA0> end, Ptr<Object_088B0AA0> dest)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     (void)(copy_records_143(game.rt, game.ctx, first, end, dest));
 }
 
 // Destroys the 0x14-byte records of [a0, a1): 0x08BBEBE4 on the range at +4 / +8, frees the buffer at +4 and releases the
 // string at +0.
 GT_FUNCTION(0x08BBF3A8u, func_08BBF3A8, Void, (Game &game, Ptr<Object_088B0AA0> first, u32 end)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     for (u32 record = first; record != end; record += 0x14u) {
         func_08BBEBE4(game, word(game, record + 4u), word(game, record + 8u));
         const u32 buffer = word(game, record + 4u);
@@ -138,7 +139,7 @@ GT_FUNCTION(0x08BBF3A8u, func_08BBF3A8, Void, (Game &game, Ptr<Object_088B0AA0> 
 // Copy-constructs the 0x14-byte records of [a0, a1) at a2: the name (0x08B9432C), a new buffer holding the 16-byte elements of
 // the range at +4 / +8, and the word at +0x10. Returns the end of the copies.
 GT_FUNCTION(0x08BBF640u, func_08BBF640, Word, (Game &game, u32 source, u32 end, u32 dest)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     for (; source != end; source += 0x14u, dest += 0x14u) {
         if (dest == 0u) continue;
         func_08B9432C(game, dest, source);
@@ -168,7 +169,7 @@ GT_FUNCTION(0x08BBF640u, func_08BBF640, Word, (Game &game, u32 source, u32 end, 
 // Destroys the object at a1: its list of nodes at +0x18, the weak reference at +0x10, the string at +8 and the object itself.
 // Returns the word it held at +0.
 GT_FUNCTION(0x08BBFE68u, func_08BBFE68, Word, (Game &game, u32, Ptr<Object_08BBEA18> object)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Ptr<Object_08BBEA18> field_0 = object->f0;
     func_08B5C094(game, pointer_cast<Object_08B5C094>(object));
     const Ptr<Object_08BBD5F8> first_node = object->f18.f0;
@@ -184,7 +185,7 @@ GT_FUNCTION(0x08BBFE68u, func_08BBFE68, Word, (Game &game, u32, Ptr<Object_08BBE
 // Calls the member pointer (+0x30 / +0x34) on the object at +0x28 with a1 published at +0x18, keeping the shared block at +0x2C
 // alive meanwhile. Returns the word the call left at +0x1C.
 GT_FUNCTION(0x08BC0090u, func_08BC0090, Word, (Game &game, Ptr<Object_08BC0090> object, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 block = object->f2C;
     retain_block(game, block);
     const u32 adjust = object->f34;
@@ -204,20 +205,21 @@ GT_FUNCTION(0x08BC0090u, func_08BC0090, Word, (Game &game, Ptr<Object_08BC0090> 
 // Calls 0x08961928 with a1, a2, a fixed address, a0, a3, t0, a stack copy of the shared pointer at t1 and a0 again, then
 // releases the copy.
 GT_FUNCTION(0x08BC0808u, func_08BC0808, Void, (Game &game, u32 first, Ptr<Object_088D8B20_1> second, u32 third, Ptr<Object_0889C2C0_5> fourth, u32 fifth, Ptr<Object_08BC0808_5> pointer)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08961928_6, local_0, 0u);
     const u32 block = pointer->f4;
     const u32 value = pointer->f0;
-    put(game, frame.at(4u), block);
-    put(game, frame.at(0u), value);
+    local_0.f4 = block;
+    local_0.f0 = value;
     retain_block(game, block);
-    func_08961928(game, second, third, 0x088FC2FCu, first, fourth, fifth, frame.at(0u));
-    release_block(game, word(game, frame.at(4u)));
+    func_08961928(game, second, third, 0x088FC2FCu, first, fourth, fifth, &local_0);
+    release_block(game, local_0.f4);
 }
 
 // Calls the member pointer (+0x30 / +0x34) on the object at +0x28, keeping the shared block at +0x2C alive meanwhile.
 // Returns the word the call left at +0x1C.
 GT_FUNCTION(0x08BC0F50u, func_08BC0F50, Word, (Game &game, Ptr<Object_08BC0F50> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 block = object->f2C;
     retain_block(game, block);
     const u32 adjust = object->f34;
@@ -235,7 +237,9 @@ GT_FUNCTION(0x08BC0F50u, func_08BC0F50, Word, (Game &game, Ptr<Object_08BC0F50> 
 // In the object *a0, finds the entry of the list at +0x98 whose string equals *a1, destroys all of that entry's nodes (+0x18),
 // then calls 0x08BBCFA0(a0).
 GT_FUNCTION(0x08BC1CB4u, func_08BC1CB4, Void, (Game &game, Ptr<Object_08BBCFA0> holder, Ptr<Object_08BC1CB4_1> key_holder)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08BBD3B4> object = holder->f0;
     if (object == 0u) return;
     func_08B34888(game, address_of(object->f6C));
@@ -247,9 +251,9 @@ GT_FUNCTION(0x08BC1CB4u, func_08BC1CB4, Void, (Game &game, Ptr<Object_08BBCFA0> 
         const Ptr<Object_08838DA8_1> key = key_holder->f0;
         do {
             const u32 length = word(game, entry->f8 - 0xCu);
-            put(game, frame.at(0u), length);
+            local_0 = length;
             const u32 key_length = word(game, key - 0xCu);
-            put(game, frame.at(4u), key_length);
+            local_4 = key_length;
             const u32 shorter = key_length < length ? key_length : length;
             const u32 difference = gt_libc_memcmp(game, entry->f8, key, shorter);
             if (difference == 0u && length == key_length) break;
@@ -269,13 +273,14 @@ GT_FUNCTION(0x08BC1CB4u, func_08BC1CB4, Void, (Game &game, Ptr<Object_08BBCFA0> 
 // Destructor of the object at a0: when the member at +4 is set, removes from it (0x08BC1CB4) the name built from +8
 // (0x08B93CD8); then the base destructor 0x08B64654.
 GT_FUNCTION(0x08BC1E90u, func_08BC1E90, Void, (Game &game, Ptr<Object_08BC1DFC> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08B93CD8, local_4, 4u);
     const Ptr<Object_08BBCFA0> member = object->f4;
     object->f0 = 0x08CC5270u;
     if (member != 0u) {
-        func_08B93CD8(game, frame.at(4u), pointer_cast<u8>(object->f8), frame.at(1u));
-        func_08BC1CB4(game, member, frame.at(4u));
-        const u32 data = word(game, frame.at(4u));
+        func_08B93CD8(game, &local_4, pointer_cast<u8>(object->f8), frame.at(1u));
+        func_08BC1CB4(game, member, pointer_cast<Object_08BC1CB4_1>(&local_4));
+        const u32 data = local_4.f0;
         release_text_143(game.rt, game.ctx, data, frame.at(0u));
     }
     object->f0 = 0x08CC5288u;

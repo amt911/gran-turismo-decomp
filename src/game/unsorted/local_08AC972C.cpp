@@ -19,7 +19,7 @@ using namespace structured;
 // Searches the objects of the array at word(table+4)+0x30 for the one whose range [running, running + count) holds `index`;
 // copies that element to `destination` (size bytes, the last one zeroed) and returns 1, else clears destination and returns 0.
 GT_FUNCTION(0x08AC972Cu, func_08AC972C, Word, (Game &game, Ptr<Object_08AC9294>, Ptr<u8> destination, u32 size, Ptr<Object_08AC972C_3> table, u32 index, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                                {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
     VisibleRegisters visible(game);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AC972Cu, func_08AC972C, Word, (Game &game, Ptr<Object_08AC9294>,
 // Asks each record of the list func_08ADB39C writes (a stack table sized from word(0x08D40630)) for `key`; the first that answers
 // gives its word at +8 to *out (when out is not null) and the result is 1, else 0. extra_a..c go on to func_08ADC4E0.
 GT_FUNCTION(0x08ADC764u, func_08ADC764, Word, (Game &game, Ptr<u8> key, u32 out, Ptr<u32> extra_a, u32 extra_b, u32 extra_c)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
                                                {21u, 0x34u}, {22u, 0x38u}, {23u, 0x3Cu}, {30u, 0x40u}, {31u, 0x44u}});
     VisibleRegisters visible(game);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08ADC764u, func_08ADC764, Word, (Game &game, Ptr<u8> key, u32 out,
 // Collects the non-empty records (three words) of the 16 slots at self+0x928 (stride 0x98) into a stack list (count, then 0x10 bytes
 // per entry), up to word(self+0x10) of them, under the lock at self+0x8FC; then func_08B308FC takes them.
 GT_FUNCTION(0x08B3120Cu, func_08B3120C, Word, (Game &game, Ptr<Object_08B2F44C> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                                {21u, 0x24u}, {30u, 0x28u}, {31u, 0x2Cu}});
     VisibleRegisters visible(game);

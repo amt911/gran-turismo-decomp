@@ -18,7 +18,7 @@ using namespace structured;
 // Task body for record {index, session}: waits for the slot's byte +0x11 to clear and for the queue at session+0xF0, then
 // notifies, records the answer of 0x088D9C24 in the slot and unlocks the queue. Gives up when 0x08B1A844 answers nonzero.
 GT_FUNCTION(0x088DF4F8u, func_088DF4F8, Word, (Game &game, Ptr<Object_088DF4F8> record)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 index = record->f0;
     const Ptr<Object_08865F04_2> session = record->f4;
     const Ptr<Object_088E7E94> slot = address_of(session->fC0->f0[index]);

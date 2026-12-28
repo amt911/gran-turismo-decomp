@@ -123,7 +123,7 @@ void fill_insert(Game &game, const FillInsertRow &row, u32 vector, u32 position,
 } // namespace
 
 // vector fill-insert for elements of 4 bytes: `count` copies of the element at `value` go before `position`.
-GT_FUNCTION(0x08B85F30u, func_08B85F30, Void, (Game &game, Ptr<Object_089E8408_current> vector, u32 position, u32 count, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x08B85F30u, func_08B85F30, Void, (Game &game, Ptr<Object_089E8408_current> vector, u32 position, u32 count, Ptr<u32> value)) {
     static const FillInsertRow row{
         [](Game &game, u32 copy, u32 value) { func_08A76ABC(game, copy, value); },
         func_08B856F4,
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08C12BDCu, func_08C12BDC, Void, (Game &game, Ptr<Object_089E8408_c
 }
 
 // vector fill-insert for elements of 4 bytes: `count` copies of the element at `value` go before `position`.
-GT_FUNCTION(0x08C254A8u, func_08C254A8, Void, (Game &game, Ptr<Object_089E8408_current> vector, u32 position, u32 count, Ptr<Object_08808608> value)) {
+GT_FUNCTION(0x08C254A8u, func_08C254A8, Void, (Game &game, Ptr<Object_089E8408_current> vector, u32 position, u32 count, Ptr<u32> value)) {
     static const FillInsertRow row{
         [](Game &game, u32 copy, u32 value) { func_08A6972C(game, copy, value); },
         with_words<func_08C25238>,

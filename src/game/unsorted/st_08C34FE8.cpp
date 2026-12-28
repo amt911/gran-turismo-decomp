@@ -44,7 +44,9 @@ using namespace st_08C34FE8;
 GT_FUNCTION(0x08C34FE8u, func_08C34FE8, Word, (Game &game, Ptr<Object_08C345A8> a0, Ptr<Object_08C34FE8_1> a1)) {
     const Ptr<Object_08C345A8> self = a0;
     const Ptr<Object_08C34FE8_1> key = a1;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08B5F174> end = address_of(self->f4);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->f4.f4.f0);
     Ptr<Object_08B5F174> candidate = end;
@@ -62,9 +64,9 @@ GT_FUNCTION(0x08C34FE8u, func_08C34FE8, Word, (Game &game, Ptr<Object_08C345A8> 
                 const Ptr<Object_08838DA8_1> node_text = node->f10.f0;
                 const Ptr<Object_08838DA8_1> key_text = key->f0;
                 const u32 node_length = word(game, node_text - 0xCu);
-                put(game, frame.at(4u), node_length);
+                local_4 = node_length;
                 const u32 key_length = word(game, key_text - 0xCu);
-                put(game, frame.at(0u), key_length);
+                local_0 = key_length;
                 const u32 shorter = key_length < node_length ? key_length : node_length;
                 const u32 order = gt_libc_memcmp(game, node_text, key_text, shorter);
                 if (signed_of(order != 0u ? order : node_length - key_length) < 0) {
@@ -91,10 +93,10 @@ GT_FUNCTION(0x08C34FE8u, func_08C34FE8, Word, (Game &game, Ptr<Object_08C345A8> 
     }
     const Ptr<Object_08838DA8_1> key_text = key->f0;
     const u32 key_length = word(game, key_text - 0xCu);
-    put(game, frame.at(0u), key_length);
+    local_0 = key_length;
     const Ptr<Object_08838DA8_1> candidate_text = candidate->f10.f0;
     const u32 candidate_length = word(game, candidate_text - 0xCu);
-    put(game, frame.at(4u), candidate_length);
+    local_4 = candidate_length;
     const u32 shorter = candidate_length < key_length ? candidate_length : key_length;
     const u32 order = gt_libc_memcmp(game, key_text, candidate_text, shorter);
     return signed_of(order != 0u ? order : key_length - candidate_length) < 0 ? end : candidate;
@@ -103,7 +105,7 @@ GT_FUNCTION(0x08C34FE8u, func_08C34FE8, Word, (Game &game, Ptr<Object_08C345A8> 
 // Insertion-sort step: shifts the 0xC-byte records before the slot a0 up by one while the record a1 sorts before them (by the
 // signed key at holder +0x14, then by strcmp of the word at +0), then stores the record a1 at the hole; returns its byte +8.
 GT_FUNCTION(0x08C35920u, func_08C35920, Void, (Game &game, Ptr<Object_08C356C8_1> slot, Ptr<Object_08C35920_1> value, Ptr<Object_08C356C8_1>)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 previous = slot - 0xCu;
     Ptr<u8> value_word = 0u;
     bool value_word_read = false;
@@ -146,7 +148,7 @@ GT_FUNCTION(0x08C35920u, func_08C35920, Void, (Game &game, Ptr<Object_08C356C8_1
 GT_FUNCTION(0x08C35C80u, func_08C35C80, Void, (Game &game, Ptr<Object_08C35A60> a0, Ptr<Object_08C356C8_1> a1)) {
     const Ptr<Object_08C35A60> begin = a0;
     const Ptr<Object_08C356C8_1> end = a1;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     // The caller's s0-s3 and ra, where the prologue stores them: the test sees them in the live stack.
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
     // Exact division by 12: a shift, then the inverse of 3.
@@ -172,7 +174,7 @@ GT_FUNCTION(0x08C35C80u, func_08C35C80, Void, (Game &game, Ptr<Object_08C35A60> 
 // Sift-up in the binary heap of 0xC-byte records at base a0: while the hole a1 is above the top a2, moves a smaller parent
 // (by the key at holder +0x14, ties by strcmp of the word at +0) down, then stores the record a3 at the hole.
 GT_FUNCTION(0x08C35F34u, func_08C35F34, Void, (Game &game, Ptr<Object_08C35F34> base, s32 hole, s32 top, Ptr<Object_08C35F34_3> value, u32)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<u8> value_word = 0u;
     bool value_word_read = false;
     while (top < hole) {
@@ -196,7 +198,7 @@ GT_FUNCTION(0x08C35F34u, func_08C35F34, Void, (Game &game, Ptr<Object_08C35F34> 
         }
         const Ptr<Object_08C35F34> hole_record = base + static_cast<u32>(hole) * 0xCu;
         hole_record->f0 = parent_word;
-        if (hole_record + 4u != parent_record + 4u) gt_core_holder_reset(game, hole_record + 4u, parent_record->f4.f0[0u]);
+        if (hole_record + 4u != parent_record + 4u) gt_core_holder_reset(game, hole_record + 4u, parent_record->f4);
         put8(game, hole_record + 8u, u8_at(game, parent_record + 8u));
         hole = parent;
     }
@@ -211,23 +213,24 @@ GT_FUNCTION(0x08C35F34u, func_08C35F34, Void, (Game &game, Ptr<Object_08C35F34> 
 // Partial sort of the 12-byte records (word, counted string, byte): arguments are first, middle, last. Makes a heap of
 // [first, middle), sifts in every later record that orders before the top, then sorts the heap (0x08C36358).
 GT_FUNCTION(0x08C36494u, func_08C36494, Void, (Game &game, Ptr<Object_08C35F34> first, Ptr<Object_08C356C8_1> middle, Ptr<Object_08C356C8_1> last)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_30, 0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}});
     // Exact division by 12: a shift, then the inverse of 3.
     const s32 count = signed_of(static_cast<u32>(signed_of(middle - first) >> 2) * 0xAAAAAAABu);
     // The third argument of the final call: whatever the loops looked at last, or else the caller's saved register.
-    Ptr<Object_08808608> leftover = word(game, frame.at(0x30u));
+    Ptr<u32> leftover = local_30;
     if (count >= 2) {
-        const u32 value = frame.at(0xCu);
+        GT_LOCAL(u32, value, 0xCu);
         const u32 value_text = frame.at(0x10u);
         const u32 value_byte = frame.at(0x14u);
         const s32 parent = (count - 2) / 2;
         u32 record = first + static_cast<u32>(parent) * 12u;
         for (s32 hole = parent; hole >= 0; --hole) {
-            put(game, value, word(game, record));
+            value = word(game, record);
             func_08AAE214(game, value_text, record + 4u);
             put8(game, value_byte, u8_at(game, record + 8u));
-            func_08C36114(game, first, static_cast<u32>(hole), static_cast<u32>(count), value, record);
+            func_08C36114(game, first, static_cast<u32>(hole), static_cast<u32>(count), address_of(value), record);
             gt_core_holder_destroy(game, value_text);
             record -= 12u;
         }
@@ -241,13 +244,13 @@ GT_FUNCTION(0x08C36494u, func_08C36494, Void, (Game &game, Ptr<Object_08C35F34> 
             if (top_key < element_key) continue;
             if (signed_of(gt_libc_strcmp(game, word(game, element), first->f0)) >= 0) continue;
         }
-        const u32 value = frame.at(0u);
+        GT_LOCAL(u32, value, 0u);
         const u32 value_text = frame.at(4u);
         const u32 value_byte = frame.at(8u);
         const u32 displaced = frame.at(0x18u);
         const u32 displaced_text = frame.at(0x1Cu);
         const u32 displaced_byte = frame.at(0x20u);
-        const Ptr<Object_08808608> text_field = element + 4u;
+        const Ptr<u32> text_field = element + 4u;
         leftover = text_field;
         const u32 element_word = word(game, element);
         put(game, displaced, element_word);
@@ -256,12 +259,12 @@ GT_FUNCTION(0x08C36494u, func_08C36494, Void, (Game &game, Ptr<Object_08C35F34> 
         const Ptr<u8> top_word = first->f0;
         put8(game, displaced_byte, element_byte);
         put(game, element, top_word);
-        if (text_field != first + 4u) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(text_field), first->f4.f0[0u]);
+        if (text_field != first + 4u) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(text_field), first->f4);
         put8(game, element + 8u, u8_at(game, first + 8u));
-        put(game, value, word(game, displaced));
+        value = word(game, displaced);
         func_08AAE214(game, value_text, displaced_text);
         put8(game, value_byte, u8_at(game, displaced_byte));
-        func_08C36114(game, first, 0u, static_cast<u32>(count), value, text_field);
+        func_08C36114(game, first, 0u, static_cast<u32>(count), address_of(value), text_field);
         gt_core_holder_destroy(game, value_text);
         gt_core_holder_destroy(game, displaced_text);
     }

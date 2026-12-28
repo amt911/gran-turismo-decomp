@@ -35,7 +35,8 @@ s32 trunc_w_s(float value) {
 // a temporary at sp (0x08A76AA0), moves its word into the destination when it is not null (answering 1) and releases
 // it (0x08A5B9EC). v0 = the flag the original keeps in s3.
 u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = word(game, source);
     if (object == 0u) {
         gt_core_holder_reset(game, destination, 0u);
@@ -47,13 +48,13 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
         return 1u;
     }
     // 08A76AA0 sets its own a1 (lui a1, 0x08CF6ED8): the original leaves the previous callee's a1, which it ignores.
-    func_08A76AA0(game, frame.at(0));
+    func_08A76AA0(game, address_of(local_0));
     u32 moved = 0u;
-    if (word(game, frame.at(0)) != 0u) {
-        gt_core_holder_reset(game, destination, word(game, frame.at(0)));
+    if (local_0 != 0u) {
+        gt_core_holder_reset(game, destination, local_0);
         moved = 1u;
     }
-    gt_core_holder_destroy(game, frame.at(0));
+    gt_core_holder_destroy(game, &local_0);
     return moved;
 }
 
@@ -64,7 +65,8 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
 // a temporary at sp (0x08A76AA0), moves its word into the destination when it is not null (answering 1) and releases
 // it (0x08A5B9EC). v0 = the flag the original keeps in s3.
 void assign_from_holder_void(Game &game, u32 destination, u32 source, u32 accessor) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = word(game, source);
     if (object == 0u) {
         gt_core_holder_reset(game, destination, 0u);
@@ -77,15 +79,16 @@ void assign_from_holder_void(Game &game, u32 destination, u32 source, u32 access
         return;
     }
     // 08A76AA0 sets its own a1 (lui a1, 0x08CF6ED8): the original leaves the previous callee's a1, which it ignores.
-    func_08A76AA0(game, frame.at(0));
-    if (word(game, frame.at(0)) != 0u) {
-        gt_core_holder_reset(game, destination, word(game, frame.at(0)));
+    func_08A76AA0(game, address_of(local_0));
+    if (local_0 != 0u) {
+        gt_core_holder_reset(game, destination, local_0);
     }
-    gt_core_holder_destroy(game, frame.at(0));
+    gt_core_holder_destroy(game, &local_0);
 }
 
 u32 holder_cast(Game &game, u32 out, u32 source, u32 class_of, u32 fallback, bool fallback_takes_source) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = word(game, source);
     if (object == 0u) {
         gt_core_holder_reset(game, out, 0u);
@@ -98,13 +101,13 @@ u32 holder_cast(Game &game, u32 out, u32 source, u32 class_of, u32 fallback, boo
         low_word_before(game, 1u);
         return 1u;
     }
-    call_address(game, fallback, {frame.at(0u), fallback_takes_source ? source : cls});
+    call_address(game, fallback, {address_of(local_0), fallback_takes_source ? source : cls});
     u32 holds = 0u;
-    if (const u32 made = word(game, frame.at(0u)); made != 0u) {
+    if (const u32 made = local_0; made != 0u) {
         gt_core_holder_reset(game, out, made);
         holds = 1u;
     }
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
     return holds;
 }
 
@@ -143,11 +146,11 @@ GT_FUNCTION(0x08A0817Cu, func_08A0817C, Word, (Game &game, u32 destination, u32 
     return assign_from_holder(game, destination, source, 0x08A06E50u);
 }
 
-GT_FUNCTION(0x08A2D22Cu, func_08A2D22C, Void, (Game &game, Ptr<Object_08808608> destination, u32 source)) {
+GT_FUNCTION(0x08A2D22Cu, func_08A2D22C, Void, (Game &game, Ptr<u32> destination, u32 source)) {
     assign_from_holder_void(game, destination, source, 0x08A2D114u);
 }
 
-GT_FUNCTION(0x08A2E4C8u, func_08A2E4C8, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08A2E4C8u, func_08A2E4C8, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A2DDACu, kNilHolder, false); }
 
 GT_FUNCTION(0x08A52264u, func_08A52264, Word, (Game &game, u32 a0, u32 a1)) {
@@ -163,17 +166,17 @@ GT_FUNCTION(0x08A5A0C8u, func_08A5A0C8, Word, (Game &game, u32 a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A59FC8u, kNilHolder, false); }
 
 // 0x08A82EC0: the one instance whose fallback takes the source instead of the class.
-GT_FUNCTION(0x08A82EC0u, func_08A82EC0, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08A82EC0u, func_08A82EC0, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     return holder_cast(game, a0, a1, 0x08A82A68u, 0x08AA23A8u, true);
 }
 
 GT_FUNCTION(0x08A8A3B8u, func_08A8A3B8, Word, (Game &game, u32 a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A8A178u, kNilHolder, false); }
 
-GT_FUNCTION(0x08A8C1ECu, func_08A8C1EC, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08A8C1ECu, func_08A8C1EC, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A8BF90u, kNilHolder, false); }
 
-GT_FUNCTION(0x08A9B8FCu, func_08A9B8FC, Word, (Game &game, Ptr<Object_08808608> a0, u32 a1)) {
+GT_FUNCTION(0x08A9B8FCu, func_08A9B8FC, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A9B7A4u, kNilHolder, false); }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -185,7 +188,7 @@ GT_FUNCTION(0x08A9B8FCu, func_08A9B8FC, Word, (Game &game, Ptr<Object_08808608> 
 // `mov.s f1, f0` in the bc1fl delay slot runs only when the branch is taken, so it is the "x >= bound" answer;
 // the compare's answer is not re-read where the branch was taken.
 GT_FUNCTION(0x08AE074Cu, func_08AE074C, Word, (Game &game, u32 a0, u32, u32, u32, u32, u32, u32, u32, float input)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ADDF88> object = func_08ADDCD4(game, a0, 0x08C91180u);
     if (object == 0u) return object;
     const float upper = float_at(game, 0x08CB60B0u);

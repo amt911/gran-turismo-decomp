@@ -28,7 +28,7 @@ GT_FUNCTION(0x08911A20u, func_08911A20, Word, (Game &game, Ptr<Object_08911A20> 
     Ptr<Object_08911A20_s0> s0 = 0u;
     bool tail = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 p1 = src->f0;
         s0 = src->f4;
         if (s0 != 0u) add_word(game, s0 + 4u, 1u);

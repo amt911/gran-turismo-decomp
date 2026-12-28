@@ -25,7 +25,7 @@ using namespace st_08AEED10;
 // (this, count, value): 0x08AEEEF4(this, count, value), then the seven-argument command 0x08AEED10(this, 1, count, value, 0, 0, 0)
 // and 0x08AEEFD4(this, 1). v0 = the last call's result.
 GT_FUNCTION(0x08AEEE50u, func_08AEEE50, Void, (Game &game, u32 self, Ptr<u8> count, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08AEEEF4(game, self);
     func_08AEED10(game, self, 1u, count, value, 0u, 0u, 0u);
     func_08AEEFD4(game, self, 1u);
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08AEEE50u, func_08AEEE50, Void, (Game &game, u32 self, Ptr<u8> cou
 
 // (this, x, a, b, c, d): 0x08AEED10(this, 2, x, a, b, c, d), the command variant with the selector 2.
 GT_FUNCTION(0x08AEEEB8u, func_08AEEEB8, Void, (Game &game, u32 a0, Ptr<u8> a1, u32 a2, u32 a3, Ptr<Object_0880D054_2> a4, u32 a5)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08AEED10(game, a0, 2u, a1, a2, a3, a4, a5);
 }
 
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08AEEEB8u, func_08AEEEB8, Void, (Game &game, u32 a0, Ptr<u8> a1, u
 // rows of 0x08D41AD0 for self+0x18 == 1 or 2 (with 0x08AEDB60 for 2); returns 2 for any other selector.
 GT_FUNCTION(0x08AEF1D0u, func_08AEF1D0, Void, (Game &game, Ptr<Object_08AEF1D0> self, Ptr<Object_08AEDBF8_1> source)) {
     constexpr u32 kState = 0x08D41AD0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 base = static_cast<s32>((source->fC >> 1) & 0xFFFu);
     const s32 lookup1 = static_cast<s32>(func_08AF0E9C(game, static_cast<u32>(base + 0x600)));
     const s32 scale_a = (static_cast<s32>(source->f4) * lookup1) >> 12;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08AEF1D0u, func_08AEF1D0, Void, (Game &game, Ptr<Object_08AEF1D0> 
 GT_FUNCTION(0x08AEF874u, func_08AEF874, Void, (Game &game, u32 a0, u32 a1, Ptr<Object_08AEDBF8_1> a2, u32 a3)) {
     const Ptr<Object_08AEF1D0> entry = word(game, 0x08D41B6Cu) + 56u * a0;
     const u32 state = entry->f18;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (state == 1u) {
         func_08AEF484(game, entry, a1, a2, a3);
         return;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08AEF874u, func_08AEF874, Void, (Game &game, u32 a0, u32 a1, Ptr<O
 GT_FUNCTION(0x08AF1B78u, func_08AF1B78, Void, (Game &game, Ptr<Object_08AF11A0> self, Ptr<Object_08AF1B78_1> source, u32 x, u32 a3, u32 a4)) {
     const u32 flag = a3 & 0xFFu;
     const u32 flag2 = a4 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AF1B78_control> control = source->f4;
     put(game, frame.at(0u), source->f0);
     put(game, frame.at(4u), control);

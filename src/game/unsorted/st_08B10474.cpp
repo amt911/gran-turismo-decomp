@@ -22,7 +22,7 @@ using namespace structured;
 // Object (a0) finishing: sets the flag byte at +0x9C, then runs 0x08B28C74 on +0x64, 0x08B2E224 on the pointer at +0x90 and 0x08B103EC on itself.
 GT_FUNCTION(0x08B10474u, func_08B10474, Word, (Game &game, Ptr<Object_08B103EC> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put8(game, object + 0x9Cu, 1u);
         func_08B28C74(game, address_of(object->f64));
         func_08B2E224(game, object->f64.f2C.f0);
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B10D34u, func_08B10D34, Word, (Game &game, Ptr<Object_08B10A7C> 
     Ptr<Object_08AC0248_1> inner = 0u;
     u32 last_method = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_08B10D34_holder> holder = word(game, object + 0x5Cu);
         inner = holder->f0;
         if ((result = func_08B0DD88(game, inner)) == 0u) return result;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B10E58u, func_08B10E58, Void, (Game &game, Ptr<Object_08B10E58> 
     constexpr Ptr<Object_08ACD404_1> table = 0x08D47468u;
     constexpr Ptr<Object_08B10E58_compared> list = 0x08D4745Cu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (u8_at(game, 0x08D47494u) == 0u) return;
         func_08B34888(game, table);
         Ptr<Object_08B10E58_node> node = list->f4;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B10E58u, func_08B10E58, Void, (Game &game, Ptr<Object_08B10E58> 
 // the words at +0x10 and +0x90..+0x98 and the byte at +0x9C cleared.
 GT_FUNCTION(0x08B118A4u, func_08B118A4, Word, (Game &game, Ptr<Object_08B11830> object)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     object->f0 = 0x08CD7CA8u;
     func_08C4C88C(game, address_of(object->f4), object);
     object->f4.fC[0u] = 0u;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08B118A4u, func_08B118A4, Word, (Game &game, Ptr<Object_08B11830> 
 // +0x1B8 and +0xA0 and ends with 0x08B11918 on the object.
 GT_FUNCTION(0x08B11D7Cu, func_08B11D7C, Void, (Game &game, Ptr<Object_08B0CE24> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CD7D60u;
         put(game, object + 0xA0u, 0x08CD7E40u);
         func_08B2B910(game, object + 0x280u);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08B11D7Cu, func_08B11D7C, Void, (Game &game, Ptr<Object_08B0CE24> 
 // Deleting destructor of the object at a0: the same teardown as 0x08B11D7C followed by 0x08B64654 on the object.
 GT_FUNCTION(0x08B11DD8u, func_08B11DD8, Void, (Game &game, Ptr<Object_08B0CE24> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CD7D60u;
         put(game, object + 0xA0u, 0x08CD7E40u);
         func_08B2B910(game, object + 0x280u);
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08B11DD8u, func_08B11DD8, Void, (Game &game, Ptr<Object_08B0CE24> 
 // Copies the string of the object's (a0) virtual +0x9C result to the destination (a2) if it is shorter than the limit (a3);
 // returns 1 if copied, else 0.
 GT_FUNCTION(0x08B11EA0u, func_08B11EA0, Word, (Game &game, Ptr<Object_08B0CE24> object, u32 a1, u32 destination, u32 limit)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 copied = 0u;
     const u32 holder = call_virtual(game, object, 0x9Cu, {object, a1}).v0;
     const u32 text = func_08B17A98(game, holder);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08B11EA0u, func_08B11EA0, Word, (Game &game, Ptr<Object_08B0CE24> 
 // Runs 0x08C7B200 on the object (a0), then ends with 0x08B2EE2C on its member at +0x4D8.
 GT_FUNCTION(0x08B120E0u, func_08B120E0, Word, (Game &game, Ptr<Object_08B0CE24> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         call_address(game, 0x08C7B200u, {object});
     }
     return func_08B2EE2C(game, address_of(object->f4D8));
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08B1222Cu, func_08B1222C, Void, (Game &game, Ptr<u8> destination, 
 // Reloads the state record at +0x10 of the holder (a1) for the object (a0): releases its handle (+0), advances its offset (+4)
 // by the object's +0x254 if +0x10 is positive, and stores the new handle from 0x08B11F8C, marking +0x10 as -1.
 GT_FUNCTION(0x08B1297Cu, func_08B1297C, Void, (Game &game, Ptr<Object_08B0CE24> object, Ptr<Object_08B1297C_1> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B1297C_state> state = a1->f10;
     const s32 old_handle = signed_of(state->f0);
     if (old_handle >= 0) func_08B33A24(game, static_cast<u32>(old_handle));
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08B1297Cu, func_08B1297C, Void, (Game &game, Ptr<Object_08B0CE24> 
 // Fills the 0x40-byte record (a0) from the status that 0x08C7A848 reads for the name (a1), keeps a2 and a3 in it and seals
 // it with a byte-swapped table hash of its first 0x3C bytes. Returns 1, or 0 if the read failed.
 GT_FUNCTION(0x08B136A8u, func_08B136A8, Word, (Game &game, Ptr<Object_08B136A8> record, u32 name, u32 first_extra, u32 second_extra)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     const u32 status = frame.at(0u);
     const u32 request = frame.at(0x58u);
     const u32 buffer = frame.at(0x64u);

@@ -29,7 +29,7 @@ u32 copy_constant(Game &game, u32 destination, u32 source) {
 // Script registration of an object: names it through its virtual method, keeps a weak handle at +0x38,
 // then registers its methods and the named two-word constants.
 GT_FUNCTION(0x08AB6654u, func_08AB6654, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CB40B4u, frame.at(1u));

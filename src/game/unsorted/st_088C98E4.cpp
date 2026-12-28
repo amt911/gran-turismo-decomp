@@ -101,7 +101,7 @@ GT_FUNCTION(0x088C98E4u, func_088C98E4, Word, (Game &game)) {
 GT_FUNCTION(0x088CB26Cu, func_088CB26C, Word, (Game &game, Ptr<Object_088C969C> self)) {
     const u32 mutex = self + 0x38u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (self->fC == 0u || self->f10 == 0u || self->f14 == 0u ||
             self->f8 == 0u) {
             return 0u;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x088CD2F4u, func_088CD2F4, Void, (Game &game, Ptr<Object_088CB414> 
 // Copies what the virtual getters of the source (a1) answer into the record (a0): flags, numbers, a float and, for each
 // of a2 entries, two words.
 GT_FUNCTION(0x088CD9C8u, func_088CD9C8, Void, (Game &game, Ptr<Object_088CD9C8> record, Ptr<Object_088CD9C8_1> source, s32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const auto get = [&](u32 slot) { return call_virtual(game, source, slot, {source}).v0; };
     // These calls also carry the source's table in a1.
     const auto get_with_table = [&](u32 slot) {

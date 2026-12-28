@@ -14,20 +14,21 @@ namespace {
 // When count is 1: makes a holder from source, passes its handle and `list` to receive, then calls 089DB14C with three flags
 // and destroys the holder. Gives the destroyer's result, or 1 when count is not 1.
 u32 handle_two_steps(Game &game, u32 receive, u32 source, u32 count, u32 list, u32 flag_a, u32 flag_b, u32 flag_c) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (count != 1u) return 1u;
-    func_089DB3B4(game, frame.at(0u), source);
-    u32 handle = word(game, frame.at(0u));
+    func_089DB3B4(game, address_of(local_0), source);
+    u32 handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
     if (receive == 0x089DCE68u) {
         func_089DCE68(game, handle, list);
     } else {
         func_089DEBD4(game, handle, list);
     }
-    handle = word(game, frame.at(0u));
+    handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
     func_089DB14C(game, handle, flag_a, flag_b, flag_c);
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

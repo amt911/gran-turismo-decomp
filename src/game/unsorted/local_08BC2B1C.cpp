@@ -29,12 +29,16 @@ void destroy_then_delete_2b1c(Game &game, u32 self) {
     u32 kept_s3 = 0u;
     u32 kept_s2 = 0u;
     u32 kept_s0 = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     // The prologue's stores of s1 / ra / s3 / s2 / s0 (the callee-saved registers are not changed here, so nothing to give back).
-    put(game, frame.at(4u), kept_s1);
-    put(game, frame.at(0xCu), kept_s3);
-    put(game, frame.at(8u), kept_s2);
-    put(game, frame.at(0u), kept_s0);
+    local_4 = kept_s1;
+    local_C = kept_s3;
+    local_8 = kept_s2;
+    local_0 = kept_s0;
     put(game, self, 0x08CC4310u);
     u32 inner = word(game, self + 4u);
     func_08B34888(game, inner);

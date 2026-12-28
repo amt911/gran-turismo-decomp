@@ -32,7 +32,7 @@ using namespace st_08B3141C;
 
 // Calls 0x08C7A930(0x08CB549C, 1, a0, 0) and returns its result clamped to at least 0.
 GT_FUNCTION(0x08B318E4u, func_08B318E4, Word, (Game &game, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = call_address(game, 0x08C7A930u, {0x08CB549Cu, 1u, value, 0u}).v0;
     return signed_of(result) < 0 ? 0u : result;
 }

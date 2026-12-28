@@ -34,7 +34,7 @@ GT_FUNCTION(0x08B1ED7Cu, func_08B1ED7C, Word, (Game &game, Ptr<Object_08B1ED7C> 
 GT_FUNCTION(0x08B3252Cu, func_08B3252C, Word, (Game &game, Ptr<Object_08B31950> self)) {
     const u32 enabled = u8_at(game, 0x08D6916Cu);
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (enabled == 0u) return 0x08D70000u;
         func_08B324CC(game, self);
         func_08B322A0(game);

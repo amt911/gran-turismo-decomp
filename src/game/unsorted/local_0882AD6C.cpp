@@ -20,18 +20,18 @@ namespace {
 // holds, 0x08A5B9EC releases the temporary), `convert` makes an argument of the conversion; the object a3 points at (checked)
 // answers its virtual at `slot`, and `forward` gets both. With a2 <= 0 nothing happens and v0 is what it was on entry.
 void forward_converted_text(Game &game, u32 a1, u32 a2, u32 holder, u32 convert, u32 slot, u32 forward) {
-    Frame frame(game, 0x20u);
-    const u32 text = frame.at(0u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, text, 0u);
     if (static_cast<s32>(a2) > 0) {
-        func_088297A8(game, text, a1);
-        const u32 source = word(game, text);
+        func_088297A8(game, &text, a1);
+        const u32 source = text;
         {
             if (source == 0u) {
                                   gt_core_null_object_check(game);
                               }
         }
         const u32 converted = func_088294D0(game, source);
-        gt_core_holder_destroy(game, text);
+        gt_core_holder_destroy(game, &text);
         const u32 argument_value = call_address(game, convert, {converted}).v0;
         const u32 target = word(game, holder);
         {
@@ -45,7 +45,7 @@ void forward_converted_text(Game &game, u32 a1, u32 a2, u32 holder, u32 convert,
 }
 
 u32 make_counted_string(Game &game, u32 begin, u32 end, u32 empty_rep, u32 allocate, u32 terminator) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 length = end - begin;
     u32 text = empty_rep + 0xCu;
     if (begin != end) {
@@ -65,7 +65,7 @@ u32 make_counted_string(Game &game, u32 begin, u32 end, u32 empty_rep, u32 alloc
 // rounded down to 32 bytes from 0x08B35840 (16, size), then 0x08C0D7F8 (begin, end, block, frame + 0) fills it. The range pointer
 // does not move between records, as in the original.
 void build_blocks(Game &game, u32 a0, u32 count, u32 range) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (count != 0u) {
         u32 record = a0;
         u32 done = 0u;
@@ -89,7 +89,7 @@ void build_blocks(Game &game, u32 a0, u32 count, u32 range) {
 // Asks the object a0 (virtual +0x108) for 8 bytes at frame + 0 and joins them into a 64-bit value (v1:v0): byte i shifted by 8 * i,
 // or by 8 * (7 - i) when the object's flag at +0x24 is set; 0 when it did not deliver 8 bytes.
 u64 read_eight_bytes(Game &game, u32 self) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 buffer = frame.at(0u);
     const u32 delivered = call_pointer(game, word(game, word(game, self) + 0x108u), {self, buffer, 8u}).v0;
     u64 value = 0u;

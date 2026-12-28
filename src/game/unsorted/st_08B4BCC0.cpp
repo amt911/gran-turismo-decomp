@@ -14,8 +14,11 @@ using namespace structured;
 // product of both, then combines them into a0.
 GT_FUNCTION(0x08B4BCC0u, func_08B4BCC0, Void, (Game &game, Ptr<Vector4> rotation, Ptr<Vector3> step, float f0)) {
     const float half = psp_mul(f0, 0.5f);
-    Frame frame(game, 0x30u);
-    func_08B498AC(game, frame.at(0u), frame.at(4u), half);
+    GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float[4], local_8, 8u);
+    func_08B498AC(game, address_of(local_0), &local_4, half);
 
     const float x = rotation->x;
     const float y = rotation->y;
@@ -28,14 +31,14 @@ GT_FUNCTION(0x08B4BCC0u, func_08B4BCC0, Void, (Game &game, Ptr<Vector4> rotation
     const float product_y = (psp_mul(w, step_y) + psp_mul(x, step_z)) - psp_mul(z, step_x);
     const float product_z = (psp_mul(-x, step_y) + psp_mul(y, step_x)) + psp_mul(w, step_z);
     const float product_w = (psp_mul(-x, step_x) - psp_mul(y, step_y)) - psp_mul(z, step_z);
-    put_float(game, frame.at(8u), product_x);
-    put_float(game, frame.at(0xCu), product_y);
-    put_float(game, frame.at(0x10u), product_z);
-    put_float(game, frame.at(0x14u), product_w);
+    local_8[0] = product_x;
+    local_8[1] = product_y;
+    local_8[2] = product_z;
+    local_8[3] = product_w;
 
-    func_08B4A6A0(game, frame.at(8u), float_at(game, frame.at(0u)));
-    func_08B4A6A0(game, address_of(rotation->x), float_at(game, frame.at(4u)));
-    func_08B4A890(game, address_of(rotation->x), address_of(rotation->x), frame.at(8u));
+    func_08B4A6A0(game, &local_8[0], local_0);
+    func_08B4A6A0(game, address_of(rotation->x), local_4);
+    func_08B4A890(game, address_of(rotation->x), address_of(rotation->x), &local_8[0]);
 }
 
 } // namespace gt::game

@@ -43,7 +43,7 @@ inline void return_signed_long(Game &game, u32 result, u32 made, u32 low, u32 hi
 // String.toLong([base]) -> 64-bit integer: no argument converts self through its toLong vslot,
 // one argument parses self as a string in that base.
 GT_FUNCTION(0x08A6CD70u, adhoc_init_26B010_toLong, Void, (Game &game, u32 result, Ptr<u32> self_holder, u32 argc, Ptr<Object_08A6CD70_3> argv)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (argc == 0u) {
         const u32 self = *self_holder;
         if (self == 0u) check_null_object(game);
@@ -51,62 +51,71 @@ GT_FUNCTION(0x08A6CD70u, adhoc_init_26B010_toLong, Void, (Game &game, u32 result
         const GuestResult value = call_virtual(game, self, kToLongSlot, {self});
         return_signed_long(game, result, frame.at(0x8u), value.v0, value.v1);
     } else if (argc == 1u) {
-        const u32 self = frame.at(0x0u);
-        (void)call_address(game, func_08A6C410_address, {self, self_holder});
-        const u32 string = word(game, self);
+        GT_LOCAL(u32, self, 0u);
+        (void)call_address(game, func_08A6C410_address, {address_of(self), self_holder});
+        const u32 string = self;
         if (string == 0u) check_null_object(game);
         const u32 object = argv->f0;
         if (object == 0u) check_null_object(game);
         const u32 base = to_int(game, object);
         const GuestResult value = call_pointer(game, func_08A6C248_address, {string, base});
         return_signed_long(game, result, frame.at(0x4u), value.v0, value.v1);
-        destroy_holder(game, self);
+        destroy_holder(game, address_of(self));
     }
 }
 
 // String.toULong([base]) -> 64-bit unsigned integer: no argument converts self through its toULong vslot,
 // one argument parses self as a string in that base.
 GT_FUNCTION(0x08A6CE98u, adhoc_init_26B010_toULong, Void, (Game &game, u32 result, Ptr<u32> self_holder, u32 argc, Ptr<Object_08A6CE98_3> argv)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     if (argc == 0u) {
         const u32 self = *self_holder;
         if (self == 0u) check_null_object(game);
         high_word_before(game, word(game, self));
         const GuestResult value = call_virtual(game, self, kToULongSlot, {self});
-        return_long(game, result, frame.at(0x8u), value.v0, value.v1);
+        return_long(game, result, address_of(local_8), value.v0, value.v1);
     } else if (argc == 1u) {
-        const u32 self = frame.at(0x0u);
-        (void)call_address(game, func_08A6C410_address, {self, self_holder});
-        const u32 string = word(game, self);
+        GT_LOCAL(u32, self, 0u);
+        (void)call_address(game, func_08A6C410_address, {address_of(self), self_holder});
+        const u32 string = self;
         if (string == 0u) check_null_object(game);
         const u32 object = argv->f0;
         if (object == 0u) check_null_object(game);
         const u32 base = to_int(game, object);
         const GuestResult value = call_pointer(game, func_08A6BFBC_address, {string, base});
-        return_long(game, result, frame.at(0x4u), value.v0, value.v1);
-        destroy_holder(game, self);
+        return_long(game, result, address_of(local_4), value.v0, value.v1);
+        destroy_holder(game, address_of(self));
     }
 }
 
 // String.upcase() -> a new upper-case string, converted from self as a string.
 GT_FUNCTION(0x08A6F9ECu, adhoc_init_26B010_upcase, Void, (Game &game, u32 result, u32 self_holder)) {
-    Frame frame(game, 0x20u);
-    (void)call_address(game, func_08A6C410_address, {frame.at(0x0u), self_holder});
-    const u32 string = word(game, frame.at(0x0u));
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    (void)call_address(game, func_08A6C410_address, {address_of(local_0), self_holder});
+    const u32 string = local_0;
     if (string == 0u) check_null_object(game);
-    (void)call_address(game, func_08A6F888_address, {frame.at(0x4u), string});
-    hand_back(game, result, frame.at(0x4u));
-    destroy_holder(game, frame.at(0x0u));
+    (void)call_address(game, func_08A6F888_address, {address_of(local_4), string});
+    hand_back(game, result, address_of(local_4));
+    destroy_holder(game, address_of(local_0));
 }
 
 // String.substr() -> self; substr(pos) / substr(pos, n) -> the substring (std::string::substr,
 // which throws when pos is past the end).
 GT_FUNCTION(0x08A6E0DCu, adhoc_init_26B010_substr, Void, (Game &game, u32 result, Ptr<Object_08A6E0DC_1> self_holder, u32 argc, Ptr<Object_08A6E0DC_3> argv)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
     if (argc == 0u) {
         (void)call_address(game, func_08A6C410_address, {frame.at(0x18u), self_holder});
-        (void)call_address(game, func_08A6C410_address, {frame.at(0x14u), self_holder});
-        hand_back(game, result, frame.at(0x14u));
+        (void)call_address(game, func_08A6C410_address, {address_of(local_14), self_holder});
+        hand_back(game, result, address_of(local_14));
         destroy_holder(game, frame.at(0x18u));
         return;
     }
@@ -119,15 +128,15 @@ GT_FUNCTION(0x08A6E0DCu, adhoc_init_26B010_substr, Void, (Game &game, u32 result
         const u32 pos = to_int(game, argument);
         if (word(game, word(game, frame.at(0x18u)) - 0xCu) < pos) {
             (void)func_08B5AEDC(game, kSubstrWhat);
-            (void)call_address(game, func_08B8D96C_address, {frame.at(0xCu)});
-            return_string(game, result, frame.at(0x8u), frame.at(0xCu));
-            release_string(game, word(game, frame.at(0x4u)));
+            (void)call_address(game, func_08B8D96C_address, {address_of(local_C)});
+            return_string(game, result, address_of(local_8), address_of(local_C));
+            release_string(game, local_4);
             release_string(game, word(game, frame.at(0x18u)));
             return;
         }
-        (void)call_address(game, func_08B8D96C_address, {frame.at(0xCu), frame.at(0x18u), pos, 0xFFFFFFFFu});
-        return_string(game, result, frame.at(0x10u), frame.at(0xCu));
-        release_string(game, word(game, frame.at(0xCu)));
+        (void)call_address(game, func_08B8D96C_address, {address_of(local_C), frame.at(0x18u), pos, 0xFFFFFFFFu});
+        return_string(game, result, address_of(local_10), address_of(local_C));
+        release_string(game, local_C);
         release_string(game, word(game, frame.at(0x18u)));
         return;
     }
@@ -140,27 +149,28 @@ GT_FUNCTION(0x08A6E0DCu, adhoc_init_26B010_substr, Void, (Game &game, u32 result
     const u32 count = to_int(game, second_argument);
     if (word(game, word(game, frame.at(0x18u)) - 0xCu) < pos) {
         (void)func_08B5AEDC(game, kSubstrWhat);
-        (void)call_address(game, func_08B8D96C_address, {frame.at(0x4u), frame.at(0x18u), pos});
-        return_string(game, result, frame.at(0x8u), frame.at(0x4u));
-        release_string(game, word(game, frame.at(0x4u)));
+        (void)call_address(game, func_08B8D96C_address, {address_of(local_4), frame.at(0x18u), pos});
+        return_string(game, result, address_of(local_8), address_of(local_4));
+        release_string(game, local_4);
         release_string(game, word(game, frame.at(0x18u)));
         return;
     }
-    (void)call_address(game, func_08B8D96C_address, {frame.at(0x4u), frame.at(0x18u), pos, count});
-    return_string(game, result, frame.at(0x8u), frame.at(0x4u));
-    release_string(game, word(game, frame.at(0x4u)));
+    (void)call_address(game, func_08B8D96C_address, {address_of(local_4), frame.at(0x18u), pos, count});
+    return_string(game, result, address_of(local_8), address_of(local_4));
+    release_string(game, local_4);
     release_string(game, word(game, frame.at(0x18u)));
 }
 
 // pdistd.AsciiStringHash(text) -> 64-bit hash. Module function: (result, argc, argv).
 GT_FUNCTION(0x08A4C8D8u, pdistd_AsciiStringHash, Void, (Game &game, u32 result, u32 argc, Ptr<Object_08A4C8D8_2> argv)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
     if (static_cast<s32>(argc) <= 0) return;
     const u32 object = argv->f0;
     if (object == 0u) check_null_object(game);
     to_string(game, object, frame.at(0x8u));
     const u64 hash = func_08B1CE38(game, word(game, frame.at(0x8u)));
-    return_long(game, result, frame.at(0x4u), static_cast<u32>(hash), static_cast<u32>(hash >> 32));
+    return_long(game, result, address_of(local_4), static_cast<u32>(hash), static_cast<u32>(hash >> 32));
     release_string(game, word(game, frame.at(0x8u)));
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C0.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/089D.hpp"
@@ -33,7 +34,9 @@ static void add_with_pairs(Game &game, void (*add)(Game &, u32, u32, u32, u32), 
 // Sets up the object: runs its virtual at +0x108, replaces the weak reference at +0x38, then registers its named
 // entries (value pairs, handler pairs and single handlers) one by one.
 GT_FUNCTION(0x089D31C0u, func_089D31C0, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    Frame frame(game, 0x1D0u);
+    GT_FRAME(0x1D0u);
+    GT_LOCAL(Object_08C034DC_2, local_88, 0x88u);
+    GT_LOCAL(Object_08C0333C_2, local_190, 0x190u);
     const u32 text = frame.at(4u);
     const u32 setup = object->f0->f108;
     func_08B85EB8(game, text, 0x08CA69B8u, frame.at(1u));
@@ -53,8 +56,8 @@ GT_FUNCTION(0x089D31C0u, func_089D31C0, Word, (Game &game, Ptr<Object_08808D54> 
 
     add_with_pairs(game, func_08C03728, object, 0x08CA6A64u, frame.at(0x1A0u), 0x08C8CF98u);
 
-    copy_pair(game, frame.at(0x190u), 0x08C8CF88u);
-    func_08C0333C(game, object, 0x08CA6A70u, frame.at(0x190u), 0u);
+    copy_pair(game, address_of(local_190), 0x08C8CF88u);
+    func_08C0333C(game, object, 0x08CA6A70u, &local_190, 0u);
 
     add_with_pairs(game, func_08C03728, object, 0x08CA6A84u, frame.at(0x188u), 0x08C8CF80u);
     add_with_pairs(game, func_08C03728, object, 0x08CA67CCu, frame.at(0x178u), 0x08C8CF70u);
@@ -92,8 +95,8 @@ GT_FUNCTION(0x089D31C0u, func_089D31C0, Word, (Game &game, Ptr<Object_08808D54> 
     };
     for (const auto &entry : handlers) func_08B87108(game, object, entry[0], entry[1]);
 
-    copy_pair(game, frame.at(0x88u), 0x08C8CE80u);
-    func_08C034DC(game, object, 0x08CA6C20u, frame.at(0x88u));
+    copy_pair(game, address_of(local_88), 0x08C8CE80u);
+    func_08C034DC(game, object, 0x08CA6C20u, &local_88);
 
     func_08B878E8(game, object, 0x08CA68B4u, 0x089D15E0u, 0x089D15E0u);
 

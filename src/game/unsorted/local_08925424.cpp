@@ -27,7 +27,7 @@ u32 vtable_object(Game &game, u32 vtable) {
 // Builds the object at self: clears its fields and the two sub-objects at +0x200 and +0x220, then creates the chain of builders
 // and keeps some of them at +0x250..+0x280. Gives what the last builder returns.
 GT_FUNCTION(0x08925424u, func_08925424, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0891FC34_2> sub_a = address_of(self->f200);
     const Ptr<Object_0891FC34_2> sub_b = address_of(self->f220);
     const u32 object_vtable = 0x08CC5E20u;

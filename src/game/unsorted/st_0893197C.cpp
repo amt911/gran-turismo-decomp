@@ -86,7 +86,7 @@ GT_FUNCTION(0x0893388Cu, func_0893388C, Void, (Game &game)) {
 
 // Has 0x08935D44 fill a record on the stack for its first two arguments and returns the word at +0x14 of it.
 GT_FUNCTION(0x08935F44u, func_08935F44, Word, (Game &game, Ptr<Object_08935F44> a0, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 record = frame.at(0u);
     func_08935D44(game, pointer_cast<Object_08932730>(a0), a1, record);
     return word(game, record + 0x14u);

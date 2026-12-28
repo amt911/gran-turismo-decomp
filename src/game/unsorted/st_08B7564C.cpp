@@ -95,7 +95,7 @@ using namespace st_08B7564C;
 // cleared. 0x08B796C4 gives the object: the state is read from the second answer, stored in the first and read back
 // from a third.
 GT_FUNCTION(0x08B7AD4Cu, func_08B7AD4C, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B7AD4C_destination> destination = func_08B796C4(game);
     const Ptr<Object_08B7AD4C_source> source = func_08B796C4(game);
     const u32 low = source->fA8;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B7AD4Cu, func_08B7AD4C, Word, (Game &game)) {
 // strtoll with reentrancy block `a0`: text `a1`, optional end pointer `a2`, base `a3` (0 = from the prefix). On overflow
 // returns the 64-bit limit and sets errno to ERANGE.
 GT_FUNCTION(0x08B7E014u, func_08B7E014, DoubleWord, (Game &game, u32 errno_out, Ptr<s8> text, u32 end_out, u32 base)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     put(game, frame.at(4u), errno_out);
     put(game, frame.at(8u), end_out);
     const Saved saved(game.rt, game.ctx, frame, {{23u, 0x2Cu}, {22u, 0x28u}, {31u, 0x34u}, {30u, 0x30u}, {21u, 0x24u}, {20u, 0x20u},

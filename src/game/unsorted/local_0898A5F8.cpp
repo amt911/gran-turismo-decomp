@@ -41,7 +41,7 @@ void assign_counted_void(Game &game, u32 self, u32 other) {
     u32 tail_target = 0u;
     u32 tail_object = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (other == 0u) {
             const u32 old = word(game, self + 0x2Cu);
             put(game, self + 0x28u, 0u);
@@ -102,7 +102,7 @@ void assign_counted_void(Game &game, u32 self, u32 other) {
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS; coverage of both members together, addresses of func_08C011A0): the key already present (0x08C01298 branching to 0x08C012BC with the flag 0) never occurred: every compared call inserted.
 u64 string_tree_insert(Game &game, u32 self, u32 key, u32 insert) {
     u32 answer = 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     u32 node = word(game, self + 8u);
     u32 last = self + 4u;
     bool check = false;
@@ -171,7 +171,9 @@ u64 string_tree_insert(Game &game, u32 self, u32 key, u32 insert) {
 // r[0xBC] = (x / this[0x1EC]) * r[0x40] when x < this[0x1EC], r[0xC0] = (y / this[0x1F0]) * r[0x44] when y < this[0x1F0]. Then func_08988F24(this, 1). In every case the function ends with final(this, a1).
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS; coverage of both members together, addresses of func_0898A5F8): this[0x1E0] was never null (the assertion call at 0x0898A668), func_08B60804 never answered a non-positive value (func_08B8542C at 0x0898A6BC never ran) and the byte this[0x1E9] was always 0, so the float part (func_0896A35C, the two comparisons, divisions and products, 0x0898A700-0x0898A764) is read from the asm only.
 u32 refresh_then(Game &game, u32 self, u32 argument, u32 final_call) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
     constexpr u32 handle_slot = 0x08CF68E8u;
     constexpr u32 empty_body = 0x08D74FD0u;
     const u32 region = self + 0xF0u;
@@ -184,13 +186,13 @@ u32 refresh_then(Game &game, u32 self, u32 argument, u32 final_call) {
           // the delay slot of the jal: it runs before the call
         func_08983B2C(game, region, word(game, handle_slot), self);
         const u32 source = word(game, self + 0x1E0u);
-        const u32 holder = frame.at(4u);
+        GT_LOCAL(u32, holder, 4u);
         if (source == 0u) {
             gt_core_null_object_check(game);
         }
-        func_089CC040(game, holder, source);
-        func_08B855E0(game, self + 0x1F4u, holder);
-        const u32 text = word(game, holder);
+        func_089CC040(game, address_of(holder), source);
+        func_08B855E0(game, self + 0x1F4u, &holder);
+        const u32 text = holder;
         const u32 body = text - 0xCu;
         if (body != empty_body) {
             const u32 count = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
@@ -205,8 +207,8 @@ u32 refresh_then(Game &game, u32 self, u32 argument, u32 final_call) {
         limit = float_at(game, word(game, handle_slot) + 0x38u);
         put_float(game, self + 0x1F0u, limit);  // the delay slot of the test: it runs on both paths
         if (flag != 0u) {
-            func_0896A35C(game, self, 0u, 0u, frame.at(8u), frame.at(0xCu));
-            float divisor = float_at(game, self + 0x1ECu), value = float_at(game, frame.at(8u));
+            func_0896A35C(game, self, 0u, 0u, &local_8, &local_C);
+            float divisor = float_at(game, self + 0x1ECu), value = local_8;
             if (value < divisor) {
                 value = value / divisor;
                 divisor = float_at(game, region + 0x40u);
@@ -214,7 +216,7 @@ u32 refresh_then(Game &game, u32 self, u32 argument, u32 final_call) {
                 put_float(game, region + 0xBCu, value);
             }
             divisor = float_at(game, self + 0x1F0u);
-            value = float_at(game, frame.at(0xCu));
+            value = local_C;
             if (value < divisor) {
                 value = value / divisor;
                 divisor = float_at(game, region + 0x44u);

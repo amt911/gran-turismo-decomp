@@ -602,7 +602,7 @@ GT_DECLARE(0x08B2FA04u, func_08B2FA04, Void, (Game &game, Ptr<Object_08B2F44C> s
 GT_DECLARE(0x08B2FAD0u, func_08B2FAD0, Void, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2FAD0_1> table, u32 a2), (game, self, table, a2))
 GT_DECLARE(0x08B2FBECu, func_08B2FBEC, Word, (Game &game, Ptr<Object_08B2F44C> a0, Ptr<Object_08B2F5D0_1> a1, u32 a2, u32 a3), (game, a0, a1, a2, a3))
 GT_DECLARE(0x08B2FC48u, func_08B2FC48, Word, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2FC48_1> records, u32 limit, u32 a3, u32 a4), (game, self, records, limit, a3, a4))
-GT_DECLARE(0x08B2FE44u, func_08B2FE44, Word, (Game &game, Ptr<Object_08B2F44C> a0), (game, a0))
+GT_DECLARE(0x08B2FE44u, func_08B2FE44, Word, (Game &game, Ptr<Object_08B2F44C> a0, u32 target, u32 option_bytes, u32 option), (game, a0, target, option_bytes, option))
 GT_DECLARE(0x08B2FE7Cu, func_08B2FE7C, Word, (Game &game, Ptr<Object_08B2F44C> self), (game, self))
 GT_DECLARE(0x08B2FEB4u, func_08B2FEB4, Word, (Game &game, Ptr<Object_08B2F1EC> self), (game, self))
 GT_DECLARE(0x08B2FF20u, func_08B2FF20, Word, (Game &game, Ptr<Object_08B2F1EC> self), (game, self))

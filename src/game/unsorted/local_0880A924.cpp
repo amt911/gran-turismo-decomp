@@ -30,7 +30,7 @@ namespace {
 // Reloads the object member at +0x38 of `self`: builds the member's name as a string and hands it to the virtual method +0x108,
 // drops the string, takes the new object from `getter` (weak reference), releases the old one and registers `callback`.
 u32 named_member_refresh(Game &game, u32 self, u32 name, u32 (*getter)(Game &), u32 callback) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 string = frame.at(4u);
     const u32 method = word(game, word(game, self) + 0x108u);
     func_08B85EB8(game, string, name, frame.at(1u));

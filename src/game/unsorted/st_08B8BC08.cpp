@@ -30,7 +30,9 @@ using namespace st_08B8BC08;
 GT_FUNCTION(0x08B93D94u, func_08B93D94, Word, (Game &game, Ptr<Object_08B93D94> a0, Ptr<Object_08B93D94_1> a1)) {
     const Ptr<Object_08B93D94> container = a0;
     const Ptr<Object_08B93D94_1> key_reference = a1;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08B93D94_result> header = address_of(container->f4);
     Ptr<Object_08B93D94_result> found = header;
     Ptr<Object_08B93D94_result> node = container->f4.f4;
@@ -38,9 +40,9 @@ GT_FUNCTION(0x08B93D94u, func_08B93D94, Word, (Game &game, Ptr<Object_08B93D94> 
         const Ptr<Object_08838DA8_1> key = key_reference->f0;
         do {
             const u32 node_length = word(game, node->f10 - 0xCu);
-            put(game, frame.at(4u), node_length);
+            local_4 = node_length;
             const u32 key_length = word(game, key - 0xCu);
-            put(game, frame.at(0u), key_length);
+            local_0 = key_length;
             const u32 shorter = key_length < node_length ? key_length : node_length;
             u32 order = gt_libc_memcmp(game, node->f10, key, shorter);
             if (order == 0u) order = node_length - key_length;
@@ -56,10 +58,10 @@ GT_FUNCTION(0x08B93D94u, func_08B93D94, Word, (Game &game, Ptr<Object_08B93D94> 
     if (found != header) {
         const Ptr<Object_08838DA8_1> key = key_reference->f0;
         const u32 key_length = word(game, key - 0xCu);
-        put(game, frame.at(0u), key_length);
+        local_0 = key_length;
         const Ptr<Object_08838DA8_1> text = found->f10;
         const u32 node_length = word(game, text - 0xCu);
-        put(game, frame.at(4u), node_length);
+        local_4 = node_length;
         const u32 shorter = node_length < key_length ? node_length : key_length;
         u32 order = gt_libc_memcmp(game, key, found->f10, shorter);
         if (order == 0u) order = key_length - node_length;

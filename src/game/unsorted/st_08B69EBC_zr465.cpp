@@ -14,7 +14,7 @@ using namespace structured;
 // value to 0x08B712B0 + 0x08B71720, +-0 is returned as is; otherwise the mantissa is normalized, the exponent halved and
 // the root built bit by bit (22 bits high, 32 low), rounding up when a remainder is left. Result pair in v1:v0.
 GT_FUNCTION(0x08B69EBCu, func_08B69EBC, DoubleWord, (Game &game, u32 low, u32 high)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if ((high & 0x7FF00000u) == 0x7FF00000u) {
         const u64 both = func_08B71394(game, low, high, low, high);
         const u32 square_low = static_cast<u32>(both);

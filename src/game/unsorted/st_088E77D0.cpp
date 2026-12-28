@@ -24,7 +24,7 @@ GT_FUNCTION(0x088E77D0u, func_088E77D0, Void, (Game &game, Ptr<Object_088E7790> 
     u32 next;
     u32 difference;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (self->f10 != wanted) {
             return;
         }

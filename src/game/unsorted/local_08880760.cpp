@@ -24,7 +24,7 @@ using namespace structured;
 
 // Starts the request once: stores the 64-bit handle at +0x28 and, unless it is -1, marks the object busy and tells the owner.
 GT_FUNCTION(0x08880760u, func_08880760, Void, (Game &game, Ptr<Object_088737EC> object, Ptr<Object_0886AF24> owner, Ptr<Object_08838DA8_1> request)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object->f0 != 0u) return;
     const u64 handle = func_08931014(game, request);
     bits(object->f28.f0) = static_cast<u32>(handle);
@@ -38,20 +38,22 @@ GT_FUNCTION(0x08880760u, func_08880760, Void, (Game &game, Ptr<Object_088737EC> 
 
 // Creates a 0x3C-byte object, wraps it in a holder and assigns that to the holder at `out`.
 GT_FUNCTION(0x089D53BCu, func_089D53BC, Word, (Game &game, u32 out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_089D503C> object = func_08A5BC20(game, 0x3Cu, 4u);
     func_089D6378(game, pointer_cast<Object_089D5B74>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
     object->f0 = 0x08CC9888u;
-    put(game, frame.at(0u), object);
-    func_089D5E8C(game, frame.at(4u), frame.at(0u));
-    if (out != frame.at(4u)) gt_core_holder_reset(game, out, word(game, frame.at(4u)));
-    return gt_core_holder_destroy(game, frame.at(4u));
+    local_0 = object;
+    func_089D5E8C(game, address_of(local_4), address_of(local_0));
+    if (out != address_of(local_4)) gt_core_holder_reset(game, out, local_4);
+    return gt_core_holder_destroy(game, &local_4);
 }
 
 // Destructor: sets the class table, runs the base teardown, releases the holders at +0x34 and +0x30, then ends in func_08A780B0.
 GT_FUNCTION(0x08A3AE60u, func_08A3AE60, Word, (Game &game, Ptr<Object_08A3A480> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CBB9A0u;
         func_08A3A6FC(game, object);
         gt_core_holder_destroy(game, object + 0x34u);
@@ -63,7 +65,7 @@ GT_FUNCTION(0x08A3AE60u, func_08A3AE60, Word, (Game &game, Ptr<Object_08A3A480> 
 // Destructor: sets the class table, runs the base teardown, releases the holders at +0x20 and +0x1C, then ends in func_08A72308.
 GT_FUNCTION(0x08A9425Cu, func_08A9425C, Word, (Game &game, Ptr<Object_08A93698> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CD3B28u;
         func_08A93704(game, object);
         gt_core_holder_destroy(game, object + 0x20u);
@@ -75,7 +77,7 @@ GT_FUNCTION(0x08A9425Cu, func_08A9425C, Word, (Game &game, Ptr<Object_08A93698> 
 // Destructor: sets the class table, runs the base teardown and that of the member at +0x20, then ends in func_08B0C1D8.
 GT_FUNCTION(0x08B0C844u, func_08B0C844, Word, (Game &game, Ptr<Object_08AC0290_1> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CD7B80u;
         func_08B0C778(game, object);
         func_08B0DDF0(game, address_of(object->f20));
@@ -86,7 +88,7 @@ GT_FUNCTION(0x08B0C844u, func_08B0C844, Word, (Game &game, Ptr<Object_08AC0290_1
 // Destructor: sets the class table, runs the base teardown and those of the members at +0x12C and +0xCC, then ends in func_08B08420.
 GT_FUNCTION(0x08B447D4u, func_08B447D4, Word, (Game &game, Ptr<Object_08B08450> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f0 = 0x08CDA9A0u;
         func_08B404C8(game, object);
         func_08B28DC4(game, object + 0x12Cu);

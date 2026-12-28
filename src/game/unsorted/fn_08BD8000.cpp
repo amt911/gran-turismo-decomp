@@ -18,7 +18,7 @@ using namespace structured;
 
 // Replaces an object's vtable, releases its member shared pointers and the buffer it owns, then runs its finalizer.
 GT_FUNCTION(0x08BD972Cu, func_08BD972C, Word, (Game &game, Ptr<Object_08BD668C_2> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f0 = 0x08CC5608u;
     release_block(game, object->f148);
     release_block(game, object->f140);
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08BD972Cu, func_08BD972C, Word, (Game &game, Ptr<Object_08BD668C_2
 
 // Destroys the chain owned by the object: clears its vtable, releases its holders and string, then frees it.
 GT_FUNCTION(0x08BD9C44u, func_08BD9C44, Word, (Game &game, Ptr<Object_08BD0B30> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f0 = 0x08CC5588u;
     release_block(game, object->f168);
     release_block(game, object->f160);
@@ -69,8 +69,9 @@ GT_FUNCTION(0x08BDA3DCu, func_08BDA3DC, Void, (Game &game, Ptr<u32> self)) {
 // while the left is below the right the two 8-byte elements are swapped and the walk goes on. v0 = the left cursor
 // when it reaches the right one.
 GT_FUNCTION(0x08BDA6D8u, func_08BDA6D8, Word, (Game &game, Ptr<Object_08BDA6D8> holder, Ptr<Object_08BDA4F0> end, Ptr<Object_08BDA6D8_2> key_holder, Ptr<u8> a3)) {
-    Frame frame(game, 0x30u);
-    put8(game, frame.at(0u), a3);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_0, 0u);
+    local_0 = a3;
     const Ptr<u8> key = key_holder->f0;
     Ptr<Object_08BDA6D8> left = holder;
     u32 right = end;
@@ -116,7 +117,7 @@ GT_FUNCTION(0x08BDADACu, func_08BDADAC, Void, (Game &game, Ptr<u32>, Ptr<Object_
     if (self == 0u) return;
     self->f8 = 0x08CC57B0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08AF20E8(game, address_of(self->f8));
     }
     func_08B64654(game, self);
@@ -127,14 +128,14 @@ GT_FUNCTION(0x08BDADACu, func_08BDADAC, Void, (Game &game, Ptr<u32>, Ptr<Object_
 GT_FUNCTION(0x08BDADF8u, func_08BDADF8, Word, (Game &game, Ptr<Object_08BDADF8> a0)) {
     const Ptr<Object_08BDADF8_child> child = a0->f14;
     if (child == 0u) return 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return call_pointer(game, child->f0->f8, {child}).v0;
 }
 
 // func_XXXXXXXX (init with a vtable, then tail call): see init_vtable_tail.
 GT_FUNCTION(0x08BDAE2Cu, func_08BDAE2C, Word, (Game &game, Ptr<Object_08BDAE2C> self, u32 a1)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         (void)func_08B1E2D4(game, pointer_cast<Object_08B1E11C>(self), a1);
         self->f0 = 0x08CC5690u;
         self->f14 = 0u;
@@ -174,7 +175,7 @@ GT_FUNCTION(0x08BDAEACu, func_08BDAEAC, Word, (Game &game, Ptr<Object_08BDAE2C> 
 GT_FUNCTION(0x08BDAEDCu, func_08BDAEDC, Void, (Game &game, Ptr<Object_08BDAE2C> self)) {
     self->f0 = 0x08CC5690u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B1E11C(game, pointer_cast<Object_08B1E11C>(self));
     }
     func_08B64654(game, self);
@@ -185,7 +186,7 @@ GT_FUNCTION(0x08BDAF10u, func_08BDAF10, Void, (Game &game, Ptr<Object_08BDAE2C> 
 }
 
 GT_FUNCTION(0x08BDAF74u, func_08BDAF74, Void, (Game &game, Ptr<u32> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B1E364(game, pointer_cast<Object_08B1E0C0>(self), a1);
     *self = 0x08CC56C0u;
 }
@@ -198,14 +199,14 @@ GT_FUNCTION(0x08BDAFA4u, func_08BDAFA4, Word, (Game &game, Ptr<u32> self)) {
 // func_08BDAFB4(object, a1, value): func_08BDAF74(object, a1, value), then the vtable D_08CC56A8 into object[0] and the sign-extended byte of value at object[0x10]. v0 = the vtable.
 GT_FUNCTION(0x08BDAFB4u, func_08BDAFB4, Void, (Game &game, Ptr<Object_08BDAFB4> object, u32 a1, u32 a2)) {
     const u32 value = static_cast<u32>(static_cast<s32>(static_cast<s8>(a2 & 0xFFu)));
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08BDAF74(game, address_of(object->f0), a1);
     object->f10 = static_cast<u8>(value);
     object->f0 = 0x08CC56A8u;
 }
 
 GT_FUNCTION(0x08BDAFF4u, func_08BDAFF4, Word, (Game &game, Ptr<Object_08BDAE2C> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     {
         const u32 source = a0->fC;
         const Ptr<Object_08BDAFB4> object = static_cast<u32>(func_08B62344(game, 0x14u));
@@ -222,7 +223,7 @@ GT_FUNCTION(0x08BDB03Cu, func_08BDB03C, Word, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08BDB04Cu, func_08BDB04C, Void, (Game &game, Ptr<u32> self)) {
     *self = 0x08CC56C0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B1E0EC(game, pointer_cast<Object_08B1E0C0>(self));
     }
     func_08B64654(game, self);
@@ -236,7 +237,7 @@ GT_FUNCTION(0x08BDB080u, func_08BDB080, Word, (Game &game, Ptr<Object_08BDAFB4> 
 GT_FUNCTION(0x08BDB090u, func_08BDB090, Void, (Game &game, Ptr<Object_08BDAFB4> self)) {
     self->f0 = 0x08CC56A8u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08BDAFA4(game, address_of(self->f0));
     }
     func_08B64654(game, self);
@@ -399,7 +400,7 @@ GT_FUNCTION(0x08BDB4E8u, func_08BDB4E8, Word, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08BDB4F8u, func_08BDB4F8, Void, (Game &game, Ptr<u32> self)) {
     *self = 0x08CC57B0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08AF20E8(game, self);
     }
     func_08B64654(game, self);
@@ -493,7 +494,7 @@ GT_FUNCTION(0x08BDB7D4u, func_08BDB7D4, Word, (Game &game, Ptr<Object_08BDB7D4> 
 // func_08BDBB44(first = a0, last = a1, depth = a2): the same introsort loop for 8-byte elements keyed by a 64-bit value (low word at +0 unsigned, high word at +4 signed): fewer than 0x88 bytes: return 1; depth zero or iteration count == depth: the tail jump func_08BDBA80(first, last, last) (v0 = 0); the pivot (median of the first, middle and last by key) goes by value (low, high) to func_08BDB7D4(first, last, low, high), whose answer s0 bounds the next round; func_08BDBB44(s0, last, depth - 1) sorts the upper part. v0 = 1 when the next round is small.
 // Branches the routes do not take (checked against the asm by hand): the whole loop: every compared case was under 0x88 bytes, so the pivot choice, the split calls, the recursion and both tail jumps were read from the asm only.
 GT_FUNCTION(0x08BDBB44u, func_08BDBB44, Void, (Game &game, Ptr<Object_08BDB740> first, Ptr<Object_08BDB740_1> last, u32 limit)) {
-    const Frame original_frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 bytes = last - first;
     if (signed_of(bytes) < 0x88) {
         return;
@@ -611,7 +612,7 @@ GT_FUNCTION(0x08BDBF58u, func_08BDBF58, Word, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08BDBF68u, func_08BDBF68, Void, (Game &game, Ptr<u32> self)) {
     *self = 0x08CC1730u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08AF20E8(game, self);
     }
     func_08B64654(game, self);

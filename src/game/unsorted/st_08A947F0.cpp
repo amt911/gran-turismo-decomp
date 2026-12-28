@@ -23,7 +23,7 @@ using namespace structured;
 // Sets +0x18 to a1. With a1 non-zero, +0x14 is re-made by 0x08B35840 and its old value is copied into the new buffer
 // and freed; with a1 zero +0x14 is freed and both fields are cleared. Finally +0x1C takes the new +0x18 when smaller.
 GT_FUNCTION(0x08A947F0u, func_08A947F0, Word, (Game &game, Ptr<Object_08A94498> self, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 end;
     if (value == 0u) {
         const Ptr<Object_0880D054_2> old = self->f14;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A947F0u, func_08A947F0, Word, (Game &game, Ptr<Object_08A94498> 
 // Converts the signed byte at self+0x14 to a double (0x08B71CE0); a negative byte has 256.0 (a3 = 0x40700000) applied
 // to it by 0x08B71328. Returns the resulting double in v0/v1.
 GT_FUNCTION(0x08A97534u, func_08A97534, DoubleWord, (Game &game, Ptr<Object_08A9737C> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const s32 byte = s8(a0->f14);
     const u64 value = func_08B71CE0(game, static_cast<u32>(byte));
     if (byte < 0) {
@@ -68,33 +68,34 @@ GT_FUNCTION(0x08A97534u, func_08A97534, DoubleWord, (Game &game, Ptr<Object_08A9
 // When mode (a2) is 1: builds a handle with 0x08A97894(&frame), checks the handle and the object at *a3, calls the object's
 // virtual +0x30, stores (result != 0) at handle+0x14 and destroys the handle. v0 is that flag, or 1 for any other mode.
 GT_FUNCTION(0x08A978D4u, func_08A978D4, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A978D4_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (mode == 1u) {
-        func_08A97894(game, frame.at(0u), a1);
-        const Ptr<Object_08A978D4_handle> handle = word(game, frame.at(0u));
+        func_08A97894(game, &local_0, a1);
+        const Ptr<Object_08A978D4_handle> handle = local_0;
         if (handle == 0u) gt_core_null_object_check(game);
         const u32 object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 result = call_virtual(game, object, 0x30u, {object}).v0;
         const u32 flag = result != 0u ? 1u : 0u;
         handle->f14 = flag;
-        return gt_core_holder_destroy(game, frame.at(0u));
+        return gt_core_holder_destroy(game, &local_0);
     }
     return 1u;
 }
 
 // Tails into 0x08C2E514(begin = *(a0+0x14), begin + a1*4, end = *(a0+0x18)).
 GT_FUNCTION(0x08A99680u, func_08A99680, Void, (Game &game, Ptr<Object_08A99680> base, u32 index)) {
-    const Ptr<Object_08808608> begin = base->f14;
+    const Ptr<u32> begin = base->f14;
     const u32 end = base->f18;
-    func_08C2E514(game, begin, address_of(begin->f0[index]), end);
+    func_08C2E514(game, begin, address_of(begin[index]), end);
 }
 
 // a0 = an object: 0x08AA97D4(a0) initialises it; registers eleven (global string, vtable) entries in the map at
 // a0+8 through 0x08C338D4, each with a freshly allocated 8-byte node, and releases each temporary string.
 GT_FUNCTION(0x08AA9D84u, func_08AA9D84, Void, (Game &game, Ptr<Object_08AA8F38> a0)) {
     const Ptr<Object_0896BF44> map_object = address_of(a0->f8);
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     func_08AA97D4(game, a0);
     struct Registration {
         u32 string_global;
@@ -136,7 +137,7 @@ GT_FUNCTION(0x08AA9D84u, func_08AA9D84, Void, (Game &game, Ptr<Object_08AA8F38> 
 // a1 = a bag object, a2 = a holder whose word +0 is an object: writes the low byte of object->vtable[0xC]()
 // into the bag's target (bag+0x1C, else the word at *(bag+0x18)+0xC).
 GT_FUNCTION(0x08AAC738u, func_08AAC738, Void, (Game &game, Ptr<Object_08AAC6BC>, Ptr<Object_08AAC738_1> bag, Ptr<Object_08AAC738_2> holder)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08AAC738_target> target = bag->f1C;
     if (target == 0u) {
         target = bag->f18;

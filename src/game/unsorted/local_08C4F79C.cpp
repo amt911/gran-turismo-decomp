@@ -19,7 +19,7 @@ struct VecAssign {
 };
 
 u32 vector_assign(Game &game, u32 self, u32 other, const VecAssign &k) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (other == self) return self;
     // count elements from `from` to `to`, in the asm's order (2 bytes: low then high; 8 bytes: both words read, then stored).
     auto assign = [&](u32 from, u32 to, u32 count) {

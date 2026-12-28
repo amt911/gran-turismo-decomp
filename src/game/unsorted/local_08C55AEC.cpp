@@ -13,7 +13,23 @@ namespace {
 // Takes a stream object and requests a record of `size` bytes through its virtual method at slot 0x10.
 // On a sentinel record it marks the stream's flags with bit 4; returns the stream.
 u32 stream_sentry(Game &game, u32 stream, u32 size, u32 third, u32 fourth, u32 fifth) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
+    GT_LOCAL(u32, local_28, 0x28u);
+    GT_LOCAL(u32, local_2C, 0x2Cu);
+    GT_LOCAL(u32, local_30, 0x30u);
+    GT_LOCAL(u32, local_34, 0x34u);
+    GT_LOCAL(u32, local_38, 0x38u);
+    GT_LOCAL(u32, local_3C, 0x3Cu);
     const u32 table = word(game, stream);
     const u32 base = stream + word(game, table - 0xCu);
     if ((word(game, base + 0x14u) & 5u) != 0u) return stream;
@@ -27,22 +43,22 @@ u32 stream_sentry(Game &game, u32 stream, u32 size, u32 third, u32 fourth, u32 f
     const u32 sixth_word = word(game, frame.at(0x54u));
     const u32 seventh_word = word(game, frame.at(0x58u));
     const u32 eighth_word = word(game, frame.at(0x5Cu));
-    put(game, frame.at(0x00u), first);
-    put(game, frame.at(0x04u), second);
-    put(game, frame.at(0x08u), third_word);
-    put(game, frame.at(0x0Cu), fourth_word);
-    put(game, frame.at(0x10u), fifth_word);
-    put(game, frame.at(0x14u), sixth_word);
-    put(game, frame.at(0x18u), seventh_word);
-    put(game, frame.at(0x1Cu), eighth_word);
-    put(game, frame.at(0x20u), first);
-    put(game, frame.at(0x24u), second);
-    put(game, frame.at(0x28u), third_word);
-    put(game, frame.at(0x2Cu), fourth_word);
-    put(game, frame.at(0x30u), fifth_word);
-    put(game, frame.at(0x34u), sixth_word);
-    put(game, frame.at(0x38u), seventh_word);
-    put(game, frame.at(0x3Cu), eighth_word);
+    local_0 = first;
+    local_4 = second;
+    local_8 = third_word;
+    local_C = fourth_word;
+    local_10 = fifth_word;
+    local_14 = sixth_word;
+    local_18 = seventh_word;
+    local_1C = eighth_word;
+    local_20 = first;
+    local_24 = second;
+    local_28 = third_word;
+    local_2C = fourth_word;
+    local_30 = fifth_word;
+    local_34 = sixth_word;
+    local_38 = seventh_word;
+    local_3C = eighth_word;
     if (first == 0xFFFFFFFFu && second == first) {
         const u32 flags_base = stream + word(game, word(game, stream) - 0xCu);
         func_08C54CFC(game, flags_base, word(game, flags_base + 0x14u) | 4u);

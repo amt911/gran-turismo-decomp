@@ -17,7 +17,7 @@ using namespace structured;
 // Adds `object` to each of the self+0x298 buckets (0x14 bytes each from self+0x10, mask at +0x10, list at +8) whose mask
 // shares a bit with `mask`. Each entry takes a slot from a chain of 0x88-byte blocks (current block at self+0xC, cursor at +0x10).
 GT_FUNCTION(0x08AF1C40u, func_08AF1C40, Void, (Game &game, Ptr<Object_08AF1C40> self, u32 object, u32 mask)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mask == 0u) return;
     const s32 buckets = self->f298;
     if (buckets <= 0) return;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08AF2238u, func_08AF2238, Word, (Game &game, Ptr<Object_08AF2238> 
     u32 result = 0u;
     u32 flag = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B569A0(game);
         func_08B564A8(game);
         func_08AF22A4(game, pointer_cast<Object_08AF22A4>(self), second);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08AF2238u, func_08AF2238, Word, (Game &game, Ptr<Object_08AF2238> 
 GT_FUNCTION(0x08AF2724u, func_08AF2724, Word, (Game &game, u32 a0)) {
     Ptr<Object_08AF1460> object = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = func_08AF26E4(game, a0);
     }
     if (object == 0u) {
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08AF2724u, func_08AF2724, Word, (Game &game, u32 a0)) {
 // Takes over the three words of the record from 0x08AF296C() (leaving zeros), runs 0x08C3F8BC on the first two,
 // then frees the first if it is not null.
 GT_FUNCTION(0x08AF2D20u, func_08AF2D20, Void, (Game &game, Ptr<Object_08AF1068_1> a0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AF2D20_record> record = func_08AF296C(game, a0);
     const u32 taken = frame.at(4u);  // three words, swapped with the record's
     put(game, taken + 4u, 0u);
@@ -166,9 +166,10 @@ GT_FUNCTION(0x08AF49D0u, func_08AF49D0, Float, (Game &game, Ptr<Object_08AF4504_
 
 // The object's virtual function +8 fills a 0x40-byte stack record, from which 0x08AF4B0C computes the result.
 GT_FUNCTION(0x08AF4B1Cu, func_08AF4B1C, Void, (Game &game, u32 object)) {
-    Frame frame(game, 0x50u);
-    call_virtual(game, object, 8u, {frame.at(0u), object});
-    func_08AF4B0C(game, frame.at(0u));
+    GT_FRAME(0x50u);
+    GT_LOCAL(Object_08AF4B0C, local_0, 0u);
+    call_virtual(game, object, 8u, {address_of(local_0), object});
+    func_08AF4B0C(game, &local_0);
 }
 
 // 0x08AF4BF8(1, 0xFFFF).

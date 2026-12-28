@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C05FCC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
+#include "gt/types/08A7.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/08C0.hpp"
@@ -55,7 +57,7 @@ using namespace st_08C05FCC;
 // Calls the member bound at binding+0x14 on the object, then the member bound at binding+0x1C on what it answered,
 // with that answer as the argument too.
 static u32 call_bound_pair_153(Game &game, u32 binding, u32 object) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const BoundMember_153 first = bind_member_153(game, binding + 0x14u, object);
     const u32 answer = call_pointer(game, first.target, {first.self, object, first.pointer, first.target}).v0;
     const BoundMember_153 second = bind_member_153(game, binding + 0x1Cu, answer);
@@ -65,9 +67,10 @@ static u32 call_bound_pair_153(Game &game, u32 binding, u32 object) {
 // Builds a 0x2C-byte object with the given vtable from a name and three word pairs, wraps it in a holder, hands the
 // holder to 0x08A7C5C8 for the owner and destroys the local holder. Arguments: owner, text, pair, pair, pair.
 static void make_held_object_153(Game &game, u32 owner, u32 text, u32 pair, u32 third, u32 fourth, u32 vtable) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 name = frame.at(8u);
-    const u32 holder = frame.at(4u);
+    GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
     put(game, frame.at(0x10u), owner);  // read back after the calls
     const u32 first = word(game, pair);
     const u32 second = word(game, pair + 4u);
@@ -86,16 +89,16 @@ static void make_held_object_153(Game &game, u32 owner, u32 text, u32 pair, u32 
     put(game, object + 0x28u, fourth_second);
     put(game, object + 0x24u, fourth_first);
     func_08A69D68(game, name);
-    put(game, frame.at(0u), object);
-    func_08A5D414(game, holder, frame.at(0u));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), holder);
-    gt_core_holder_destroy(game, holder);
+    local_0 = object;
+    func_08A5D414(game, &holder.f0, address_of(local_0));
+    func_08A7C5C8(game, word(game, frame.at(0x10u)), &holder);
+    gt_core_holder_destroy(game, &holder.f0);
 }
 
 // Calls the member bound at binding+0x14 on `object`, then the one at binding+0x1C on its answer to fill `result`.
 // Arguments: result, binding, object. Returns result.
 GT_FUNCTION(0x08C05FCCu, func_08C05FCC, Word, (Game &game, Ptr<Object_08C04620> result, u32 binding, u32 object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const BoundMember_153 first = bind_member_153(game, binding + 0x14u, object);
     const u32 answer = call_pointer(game, first.target, {first.self, first.pointer, object}).v0;
     const BoundMember_153 second = bind_member_153(game, binding + 0x1Cu, answer);
@@ -106,7 +109,7 @@ GT_FUNCTION(0x08C05FCCu, func_08C05FCC, Word, (Game &game, Ptr<Object_08C04620> 
 // Erases [first, last) from a vector of 0x10-byte entries (end pointer at +4): moves the tail down, destroys the
 // leftovers and lowers the end. Arguments: vector, first, last. Returns first.
 GT_FUNCTION(0x08C06570u, func_08C06570, Void, (Game &game, Ptr<Object_089E8408_current> vector, u32 first, u32 last)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const s32 count = signed_of(vector->f0[1u] - last) >> 4;
     u32 target = first;
     u32 source = last;
@@ -127,7 +130,7 @@ GT_FUNCTION(0x08C07510u, func_08C07510, Word, (Game &game, u32 binding, u32, Ptr
     u32 z;
     BoundMember_153 second;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         x = func_08AA2AFC(game, values);
         y = func_08AA2AFC(game, values + 4u);
         z = func_08AA2AFC(game, values + 8u);
@@ -162,50 +165,51 @@ GT_FUNCTION(0x08C0B6BCu, func_08C0B6BC, Void, (Game &game, u32 owner, u32 text, 
 // Converts `value` with 0x08AA2A30, runs the two bound members of `binding` on *source, turns the answer into a holder
 // through a temporary and stores it in `result`. Arguments: binding, result, source, -, value.
 GT_FUNCTION(0x08C0C414u, func_08C0C414, Void, (Game &game, u32 binding, u32 result, Ptr<u32> source, u32, u32 value)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 converted = func_08AA2A30(game, value);
     const BoundMember_153 first = bind_member_153(game, binding + 0x14u, *source);
     const u32 answer = call_pointer(game, first.target, {first.self, first.flags, first.pointer, first.target}).v0;
     const BoundMember_153 second = bind_member_153(game, binding + 0x1Cu, answer);
     const Ptr<Object_089F9B34> product = call_pointer(game, second.target, {second.self, converted}).v0;
     const u32 temporary = frame.at(4u);
-    const u32 holder = frame.at(0u);
+    GT_LOCAL(u32, holder, 0u);
     func_089FA280(game, temporary, product);
-    func_08C0C384(game, holder, temporary);
-    if (result != holder) gt_core_holder_reset(game, result, word(game, holder));
-    gt_core_holder_destroy(game, holder);
+    func_08C0C384(game, address_of(holder), temporary);
+    if (result != address_of(holder)) gt_core_holder_reset(game, result, holder);
+    gt_core_holder_destroy(game, &holder);
     func_089F9B74(game, temporary);
 }
 
 // Makes a 0x24-byte object with vtable 0x08CCFD40 from a name and two word pairs, wraps it in a holder, hands the
 // holder to 0x08A7C5C8 for the owner and destroys the local holder. Arguments: owner, text, pair, pair.
 GT_FUNCTION(0x08C0C8F4u, func_08C0C8F4, Word, (Game &game, Ptr<Object_08808D54> owner, u32 text, Ptr<Object_08C0C8F4_2> pair, Ptr<Object_08C0C8F4_3> third)) {
-    Frame frame(game, 0x40u);
-    const u32 name = frame.at(8u);
-    const u32 holder = frame.at(4u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A69B3C, name, 8u);
+    GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
     const u32 first = pair->f0;
     const u32 second = pair->f4;
     const u32 third_first = third->f0;
     const u32 third_second = third->f4;
-    func_08A69B3C(game, name, text);
+    func_08A69B3C(game, &name, text);
     const Ptr<Object_08C0C3EC> object = func_08A5BC20(game, 0x24u, 4u);
-    func_08A80214(game, address_of(object->f0), name);
+    func_08A80214(game, address_of(object->f0), address_of(name));
     object->f0 = 0x08CCFD40u;
     object->f18 = second;
     object->f14 = first;
     object->f20 = third_second;
     object->f1C = third_first;
-    func_08A69D68(game, name);
-    put(game, frame.at(0u), object);
-    func_08A5D414(game, holder, frame.at(0u));
-    func_08A7C5C8(game, owner, holder);
-    return gt_core_holder_destroy(game, holder);
+    func_08A69D68(game, &name.f0);
+    local_0 = object;
+    func_08A5D414(game, &holder.f0, address_of(local_0));
+    func_08A7C5C8(game, owner, &holder);
+    return gt_core_holder_destroy(game, &holder.f0);
 }
 
 // Inserts a 0x40-byte record before `position` in a vector {begin, end, capacity}: appends in place when position is the
 // end and there is room, else 0x08C0D100 does it. Arguments: vector, position, record. Returns the record's new address.
 GT_FUNCTION(0x08C0D458u, func_08C0D458, Word, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_089F7908> position, Ptr<Object_08BE5988> record)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Ptr<Object_08C0CE08_2> begin = pointer_cast<Object_08C0CE08_2>(vector->f0);
     Ptr<Object_089F7908> end = pointer_cast<Object_089F7908>(vector->f4);
     const Ptr<Object_0897434C> capacity = vector->f8;
@@ -244,7 +248,7 @@ GT_FUNCTION(0x08C0D458u, func_08C0D458, Word, (Game &game, Ptr<Object_08BE5A78> 
 // Copies the 0x20-byte records in [first, last) to `destination` (0x0896418C, then the word at +0x10); a null
 // destination slot is skipped. Returns the advanced destination.
 GT_FUNCTION(0x08C0D880u, func_08C0D880, Word, (Game &game, Ptr<Object_08C0D880> source, u32 last, Ptr<Object_08C0D880_2> destination)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (; source != last; ++source, ++destination) {
         if (destination != 0u) {
             func_0896418C(game, destination, source);

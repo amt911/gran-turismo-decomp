@@ -18,7 +18,7 @@ using namespace structured;
 // If that field is non-zero the function returns it with v0 left as the object; otherwise it tail-calls 0x089959D4(self).
 GT_FUNCTION(0x0898FF88u, func_0898FF88, Word, (Game &game, Ptr<Object_0898D854> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_0898FF88_answer> answer = func_08BF08A8(game);
         const u32 field_14 = answer->f14;
         if (field_14 != 0u) return answer;  // v0 stays the object the call answered
@@ -30,7 +30,7 @@ GT_FUNCTION(0x0898FF88u, func_0898FF88, Word, (Game &game, Ptr<Object_0898D854> 
 // If that field is non-zero the function returns it with v0 left as the object; otherwise it tail-calls 0x08A0E050(self).
 GT_FUNCTION(0x089941F0u, func_089941F0, Word, (Game &game, u32 self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089941F0_answer> answer = func_08BF09B0(game);
         const u32 field_14 = answer->f14;
         if (field_14 != 0u) return answer;  // v0 stays the object the call answered

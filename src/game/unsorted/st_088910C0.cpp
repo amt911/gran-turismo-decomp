@@ -17,7 +17,7 @@ using namespace structured;
 GT_FUNCTION(0x088910C0u, func_088910C0, Word, (Game &game, Ptr<Object_088910C0> self)) {
     const u32 low = self->f0;
     const u32 high = self->f4;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08890288(game, address_of(self->f8), low, high);
 }
 
@@ -28,7 +28,7 @@ GT_FUNCTION(0x08891E08u, func_08891E08, Word, (Game &game, Ptr<Object_08865F04_2
     Ptr<Object_08891014> answer = 0u;
     const u32 flag = a1 & 0xFFu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if ((result = func_08891568(game, self)) == 0u) return result;
         const Ptr<Object_088910E4> object = self->f0;
         func_08891D60(game, address_of(object->f14), 1u);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08891E08u, func_08891E08, Word, (Game &game, Ptr<Object_08865F04_2
 // calls 0x088F897C(self) and tail-calls 0x08B64654(self).
 GT_FUNCTION(0x0889844Cu, func_0889844C, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CC20A8u;
         const Ptr<Object_088C4D5C> first = word(game, self + 0x38u);
         if (first != 0u) call_virtual(game, first, 4u, {first});

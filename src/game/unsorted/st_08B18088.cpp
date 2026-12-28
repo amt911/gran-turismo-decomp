@@ -16,7 +16,7 @@ using namespace structured;
 // func_08B34CA0 runs; otherwise a non-zero counter is decremented and func_08B34C1C runs. Then tail-calls func_08B34B24(block).
 GT_FUNCTION(0x08B18088u, func_08B18088, Word, (Game &game, Ptr<Object_08B18088> self)) {
     const Ptr<Object_08ACD404_1> block = address_of(self->f182C);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B34888(game, block);
     if (func_08B1A844(game) != 0u) {
         self->f182C.f2C.f0 = 0u;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08B18E40u, func_08B18E40, Void, (Game &game, Ptr<Object_08B18E40> 
 
 // Walks the list at 0x08D688FC (next at +4) and returns the first node whose virtual +0x14 returns key, or 0.
 GT_FUNCTION(0x08B18F18u, func_08B18F18, Word, (Game &game, u32 key)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (Ptr<Object_08B19244_1> node = word(game, 0x08D688FCu); node != 0u; node = node->f4) {
         const u32 id = call_virtual(game, node, 0x14u, {node}).v0;
         if (id == key) {
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B18F18u, func_08B18F18, Word, (Game &game, u32 key)) {
 // Walks the list at 0x08D688FC (next at +4, payload at +8) and returns the first node whose payload compares equal to key
 // (guest::strcmp returns 0), or 0 when the list ends.
 GT_FUNCTION(0x08B18FA8u, func_08B18FA8, Word, (Game &game, Ptr<u8> key)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (Ptr<Object_08B18FA8_result> node = word(game, 0x08D688FCu); node != 0u; node = node->f4) {
         if (gt_libc_strcmp(game, node->f8, key) == 0u) {
             return node;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08B18FA8u, func_08B18FA8, Word, (Game &game, Ptr<u8> key)) {
 // Calls func_08B19354 on the pointer stored at *slot and returns its result when non-zero, otherwise 0.
 GT_FUNCTION(0x08B1935Cu, func_08B1935C, Word, (Game &game, Ptr<Object_08B1935C> slot, Ptr<u8> a1)) {
     Ptr<Object_08B1928C_result> result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B1928C> object = slot->f0;
     if (object != 0u) {
         if ((result = func_08B19354(game, object, a1)) != 0u) return result;

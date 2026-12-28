@@ -18,7 +18,7 @@ template <u32 Element, void (*UninitCopy)(Game &, u32, u32, u32), void (*Destroy
           void (*DestroyTail)(Game &, u32, u32), bool AssignByCall>
 void vector_assign(Game &game, u32 self, u32 other) {
     constexpr u32 kShift = Element == 8u ? 3u : 4u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (other == self) return;
     u32 source = word(game, other);
     u32 source_end = word(game, other + 4u);
@@ -81,7 +81,7 @@ void vector_assign(Game &game, u32 self, u32 other) {
 } // namespace
 
 // Assigns a vector of 16-byte elements from `other` into `self`.
-GT_FUNCTION(0x08C070FCu, func_08C070FC, Void, (Game &game, Ptr<Object_08808608> self, u32 other)) {
+GT_FUNCTION(0x08C070FCu, func_08C070FC, Void, (Game &game, Ptr<u32> self, u32 other)) {
     vector_assign<16u, func_08C0672C, func_08C06684, with_words<func_08C06560>, true>(game, self, other);
 }
 

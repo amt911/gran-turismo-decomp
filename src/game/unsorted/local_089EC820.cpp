@@ -41,7 +41,8 @@ static void fill_stack_table(Game &game, u32 self, u32 arg, u32 (*fill)(Game &, 
 // Indented printf of the log `self` with `format` and the variadic arguments after it: at a line start it first writes +0x20 tabs;
 // +0x24 remembers whether the format ended in a newline. Returns the end of the format string.
 GT_FUNCTION(0x089EC820u, func_089EC820, Word, (Game &game, Ptr<Object_08985DD4> self, u32 format)) {
-    Frame frame(game, 0x250u);
+    GT_SHARED_FRAME(0x250u);
+    GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game, frame, {{19u, 0x21Cu}, {17u, 0x214u}, {31u, 0x224u}, {20u, 0x220u}, {18u, 0x218u}, {16u, 0x210u}});
     const u32 line_start = self->f24;
     const u32 variadic = frame.at(0x238u);
@@ -70,7 +71,7 @@ GT_FUNCTION(0x089EC820u, func_089EC820, Word, (Game &game, Ptr<Object_08985DD4> 
     }
     const u32 text = frame.at(4u);
     visible.set(4u, text);
-    put(game, frame.at(0u), variadic);
+    local_0 = variadic;
     const u32 length = gt_libc_vsnprintf(game, text, 0x200u, format, variadic);
     const Ptr<Object_08A71AB8> stream = self->f10;
     visible.set(0u, stream);
@@ -86,7 +87,7 @@ GT_FUNCTION(0x089EC820u, func_089EC820, Word, (Game &game, Ptr<Object_08985DD4> 
 // When the virtual +0x160 of the +0x14 object holds: self's virtual +0x88 with the result of the virtual +0x4C of the object held by `holder`,
 // and `x`. Else, when the +0x14 object's virtual +0x164 holds: self's virtual +0xA0(holder, x).
 GT_FUNCTION(0x08A56CD8u, func_08A56CD8, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08A56CD8_1> holder, u32 x)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {31u, 0x10u}, {16u, 0x0u}});
     u32 target = 0u;
     Ptr<Object_08A56CD8_1> first = holder;
@@ -94,7 +95,7 @@ GT_FUNCTION(0x08A56CD8u, func_08A56CD8, Void, (Game &game, Ptr<Object_08A54104_1
         VisibleRegisters visible(game);
         visible.set(3u, x);
         visible.set(2u, holder);
-        Ptr<Object_08A56358_result> object = self->f14.f0[0u];
+        Ptr<Object_08A56358_result> object = self->f14;
         visible.set(0u, object);
         visible.set(1u, self);
         if (object == 0u) gt_core_null_object_check(game);
@@ -106,7 +107,7 @@ GT_FUNCTION(0x08A56CD8u, func_08A56CD8, Void, (Game &game, Ptr<Object_08A54104_1
             if (source == 0u) gt_core_null_object_check(game);
             first = call_virtual(game, source, 0x4Cu, {source}).v0;
         } else {
-            object = self->f14.f0[0u];
+            object = self->f14;
             visible.set(0u, object);
             if (object == 0u) gt_core_null_object_check(game);
             if (call_virtual(game, object, 0x164u, {object}).v0 == 0u) return;

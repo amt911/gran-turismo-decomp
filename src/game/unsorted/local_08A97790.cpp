@@ -48,7 +48,7 @@ inline void store_quad_right(auto &runtime, auto &context, u32 vector, u32 addre
 enum class Store { Word, Half, Byte, Float };
 
 u32 store_virtual_at_14(Game &game, u32 self, u32 holder, u32 name, u32 offset, u32 slot, Store kind) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 object = word(game, holder + offset);
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult result = call_virtual(game, object, slot, {object});

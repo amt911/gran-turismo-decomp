@@ -20,7 +20,8 @@ namespace {
 // assigned; otherwise `insert` fills a frame value object (the holder's pointer), which is assigned when it is
 // non-null. v0 = 1 except when nothing was inserted.
 u32 assign_or_insert(Game &game, u32 out, u32 holder_ref, u32 kind_getter, u32 insert) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = word(game, holder_ref);
     u32 result = 1u;
     if (object == 0u) {
@@ -30,14 +31,14 @@ u32 assign_or_insert(Game &game, u32 out, u32 holder_ref, u32 kind_getter, u32 i
         if (gt_game_isInstanceOf(game, object, kind) != 0u) {
             gt_core_holder_reset(game, out, word(game, holder_ref));
         } else {
-            call_address(game, insert, {frame.at(0u), holder_ref});
-            const u32 value = word(game, frame.at(0u));
+            call_address(game, insert, {address_of(local_0), holder_ref});
+            const u32 value = local_0;
             if (value != 0u) {
                 gt_core_holder_reset(game, out, value);
             } else {
                 result = 0u;
             }
-            gt_core_holder_destroy(game, frame.at(0u));
+            gt_core_holder_destroy(game, &local_0);
         }
     }
     return result;
@@ -49,7 +50,7 @@ u32 assign_or_insert(Game &game, u32 out, u32 holder_ref, u32 kind_getter, u32 i
 // destination) rounded down to the record size, and v0 = the original destination. A zero or negative count
 // skips the copy but runs the tail.
 void move_record_range(Game &game, u32 self, u32 destination, u32 source, u32 builder, u32 shift, u32 record_bytes, u32 round_mask) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const s32 count = static_cast<s32>(word(game, self + 4u) - source) >> shift;
     u32 at = destination;
     u32 from = source;
@@ -66,15 +67,15 @@ void move_record_range(Game &game, u32 self, u32 destination, u32 source, u32 bu
 
 } // namespace
 
-GT_FUNCTION(0x08A730D8u, func_08A730D8, Word, (Game &game, Ptr<Object_08808608> out, u32 holder_ref)) {
+GT_FUNCTION(0x08A730D8u, func_08A730D8, Word, (Game &game, Ptr<u32> out, u32 holder_ref)) {
     return assign_or_insert(game, out, holder_ref, 0x08A72CC0u, 0x08AA257Cu);
 }
 
-GT_FUNCTION(0x08A87C28u, func_08A87C28, Word, (Game &game, Ptr<Object_08808608> out, u32 holder_ref)) {
+GT_FUNCTION(0x08A87C28u, func_08A87C28, Word, (Game &game, Ptr<u32> out, u32 holder_ref)) {
     return assign_or_insert(game, out, holder_ref, 0x08A87690u, 0x08AA22BCu);
 }
 
-GT_FUNCTION(0x08AB173Cu, func_08AB173C, Word, (Game &game, Ptr<Object_08808608> out, u32 holder_ref)) {
+GT_FUNCTION(0x08AB173Cu, func_08AB173C, Word, (Game &game, Ptr<u32> out, u32 holder_ref)) {
     return assign_or_insert(game, out, holder_ref, 0x08AB1304u, 0x08AA25F0u);
 }
 

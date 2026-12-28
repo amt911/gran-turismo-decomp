@@ -44,12 +44,16 @@ using namespace st_08825C00_r2001;
 // source's array into values+0xC..+0x18 (0 for a missing fourth); otherwise creates four float holders and assigns
 // them to the array's children and to result.
 GT_FUNCTION(0x088362ACu, func_088362AC, Word, (Game &game, u32 result, u32, s32 count, Ptr<Object_0881E0AC_3> source, Ptr<Object_088362AC_4> values)) {
-    Frame frame(game, 0x40u);
-    const u32 holder = frame.at(0x10u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, holder, 0x10u);
     if (count > 0) {
-        func_08A98674(game, holder, source);
+        func_08A98674(game, &holder, source);
         const auto read_child = [&](u32 offset) {
-            const Ptr<Object_088362AC_array> array = word(game, holder);
+            const Ptr<Object_088362AC_array> array = holder;
             const Ptr<Object_088362AC_child> child = word(game, array->f14 + offset);
             if (child == 0u) gt_core_null_object_check(game);
             const u32 method = child->f0->f54;
@@ -59,7 +63,7 @@ GT_FUNCTION(0x088362ACu, func_088362AC, Word, (Game &game, u32 result, u32, s32 
         values->fC = read_child(0u);
         values->f10 = read_child(4u);
         values->f14 = read_child(8u);
-        const Ptr<Object_088362AC_array_v2> array = word(game, holder);
+        const Ptr<Object_088362AC_array_v2> array = holder;
         if (array == 0u) gt_core_null_object_check(game);
         const u32 first = array->f14;
         const u32 last = array->f18;
@@ -70,94 +74,94 @@ GT_FUNCTION(0x088362ACu, func_088362AC, Word, (Game &game, u32 result, u32, s32 
             fourth = read_child(0xCu);
         }
         values->f18 = fourth;
-        return gt_core_holder_destroy(game, holder);
+        return gt_core_holder_destroy(game, &holder);
     }
-    func_08A98C1C(game, holder, 4u);
-    const auto assign = [&](u32 target, Ptr<Object_08808608> temporary) {
-        if (target != temporary) gt_core_holder_reset(game, target, temporary->f0[0u]);
+    func_08A98C1C(game, &holder, 4u);
+    const auto assign = [&](u32 target, Ptr<u32> temporary) {
+        if (target != temporary) gt_core_holder_reset(game, target, *temporary);
         gt_core_holder_destroy(game, temporary);
     };
     const auto make = [&](u32 temporary, float value) {
         adhoc_new_float_object(game, temporary, value);
     };
     {
-        const Ptr<Object_088362AC_array_v3> array = word(game, holder);
+        const Ptr<Object_088362AC_array_v3> array = holder;
         const float value = values->fC;
         const u32 target = array->f14;
-        make(frame.at(0xCu), value);
-        assign(target, frame.at(0xCu));
+        make(address_of(local_C), value);
+        assign(target, &local_C);
     }
     {
-        const Ptr<Object_088362AC_array_v4> array = word(game, holder);
+        const Ptr<Object_088362AC_array_v4> array = holder;
         const float value = values->f10;
         const u32 target = array->f14 + 4u;
-        make(frame.at(0x8u), value);
-        assign(target, frame.at(0x8u));
+        make(address_of(local_8), value);
+        assign(target, &local_8);
     }
     {
-        const Ptr<Object_088362AC_array_v5> array = word(game, holder);
+        const Ptr<Object_088362AC_array_v5> array = holder;
         const float value = values->f14;
         const u32 target = array->f14 + 8u;
-        make(frame.at(0x4u), value);
-        assign(target, frame.at(0x4u));
+        make(address_of(local_4), value);
+        assign(target, &local_4);
     }
     {
-        const Ptr<Object_088362AC_array_v6> array = word(game, holder);
+        const Ptr<Object_088362AC_array_v6> array = holder;
         const float value = values->f18;
         const u32 target = array->f14 + 0xCu;
-        make(frame.at(0x0u), value);
-        assign(target, frame.at(0x0u));
+        make(address_of(local_0), value);
+        assign(target, &local_0);
     }
-    if (result != holder) gt_core_holder_reset(game, result, word(game, holder));
-    return gt_core_holder_destroy(game, holder);
+    if (result != address_of(holder)) gt_core_holder_reset(game, result, holder);
+    return gt_core_holder_destroy(game, &holder);
 }
 
 // With a positive count, puts in `target` a new list of the car labels whose maker matches the one given by the object in `*slot`.
 GT_FUNCTION(0x0883FD7Cu, MSpecDB_findCarCodeByEngineSoundID, Void, (Game &game, u32 target, s32 argument_count, Ptr<Object_0883FD7C_2> slot)) {
-    Frame frame(game, 0x250u);
+    GT_FRAME(0x250u);
     if (argument_count <= 0) return;
     put(game, frame.at(0x210u), target);
     const u32 scratch = frame.at(0u);
     const u32 allocator = frame.at(1u);
-    const u32 name = frame.at(4u);
-    const u32 item = frame.at(8u);
-    const u32 list = frame.at(0xCu);
-    const u32 label = frame.at(0x10u);
+    GT_LOCAL(u32, name, 4u);
+    GT_LOCAL(u32, item, 8u);
+    GT_LOCAL(u32, list, 0xCu);
+    GT_LOCAL(Object_08838DA8_1, label, 0x10u);
     const u32 record = frame.at(0x90u);
-    func_08A98A70(game, list);
+    func_08A98A70(game, &list);
     func_0893600C(game, record);
     const u32 maker_object = slot->f0;
     if (maker_object == 0u) gt_core_null_object_check(game);
     const u32 maker = call_virtual(game, maker_object, 0x3Cu, {maker_object}).v0;
     const s32 count = signed_of(SpecDB_get_car_label_count(game));
     for (s32 index = 0; index < count; ++index) {
-        func_0893119C(game, static_cast<u32>(index), label, 0x80u);
-        func_08935B88(game, record, label);
+        func_0893119C(game, static_cast<u32>(index), address_of(label), 0x80u);
+        func_08935B88(game, record, &label);
         if (func_08935C2C(game, record) != maker) continue;
-        const Ptr<Object_0883FD7C_entries> entries = word(game, list);
+        const Ptr<Object_0883FD7C_entries> entries = list;
         if (entries == 0u) gt_core_null_object_check(game);
-        func_08B85EB8(game, name, label, allocator);
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&name), pointer_cast<u8>(&label), allocator);
         const Ptr<Object_08B8A03C> vector = address_of(entries->f14);
-        func_08A6D2D4(game, item, name);
+        func_08A6D2D4(game, &item, &name);
         Ptr<Object_08B859C4_1> end = vector->f4;
         if (end == vector->f8) {
-            func_08B8A03C(game, vector, entries->f14.f4, item);
+            func_08B8A03C(game, vector, entries->f14.f4, &item);
         } else {
             if (end != 0u) {
-                func_08A76ABC(game, end, item);
+                func_08A76ABC(game, end, &item);
                 end = vector->f4;
             }
             vector->f4 = end + 4u;
         }
-        gt_core_holder_destroy(game, item);
-        const u32 characters = word(game, name);
+        gt_core_holder_destroy(game, &item);
+        const u32 characters = name;
           // the shared empty string's header
         release_text_r2001(game.rt, game.ctx, characters, scratch);
     }
     const u32 destination = word(game, frame.at(0x210u));
-    if (destination != list) gt_core_holder_reset(game, destination, word(game, list));
+    if (destination != address_of(list)) gt_core_holder_reset(game, destination, list);
     func_08932448(game);
-    gt_core_holder_destroy(game, list);
+    gt_core_holder_destroy(game, &list);
 }
 
 } // namespace gt::game

@@ -25,7 +25,7 @@ s32 trunc_s(float value) {
 // a0 = A (a state record), a1 = B (the output record), a2 = C (a settings record, only +0xCE is read). Fills B from A: the
 // gear/wheel table at B+0x58.., the spring/damper values at B+0xA8.., and the clamps at B+0x10/+0x34/+0x38/+0x48.
 GT_FUNCTION(0x0895077Cu, func_0895077C, Void, (Game &game, Ptr<Object_0893C2C0> A, Ptr<Object_0893EB08> B, Ptr<Object_0895077C_2> C)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 sp = frame.at(0);
     const float k_gravity = float_of(0x411CCCCDu);  // 9.8
     const float k_hundredth = float_of(0x3C23D70Au); // 0.01

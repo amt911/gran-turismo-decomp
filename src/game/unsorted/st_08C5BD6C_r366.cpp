@@ -38,15 +38,20 @@ GT_FUNCTION(0x08C5BD6Cu, func_08C5BD6C, DoubleWord, (Game &game, u32, Ptr<Object
     u32 end_stream = a2->f0;
     u32 held = a1->f4;
     u32 end_held = a2->f4;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u},
                                   {21u, 0x44u}, {22u, 0x48u}, {23u, 0x4Cu}, {30u, 0x50u}, {31u, 0x54u}});
-    put(game, frame.at(0x14u), state_argument);
-    put(game, frame.at(0x18u), record_argument);
+    local_14 = state_argument;
+    local_18 = record_argument;
     const u32 ctype = func_08B64C80(game, address_of(ios->f6C));
-    put(game, frame.at(0x20u), 0u);
-    put(game, frame.at(0x24u), 0u);
-    put(game, frame.at(0x10u), 0u);
+    local_20 = 0u;
+    local_24 = 0u;
+    local_10 = 0u;
     s32 digits = 0;
     for (;;) {
         // A stream that runs out is dropped (null); a null stream is at its end.
@@ -69,7 +74,7 @@ GT_FUNCTION(0x08C5BD6Cu, func_08C5BD6C, DoubleWord, (Game &game, u32, Ptr<Object
             narrowed = static_cast<s8>(answer);
         }
         if (((static_cast<u32>(narrowed) - 0x30u) & 0xFFu) >= 10u) break;
-        put(game, frame.at(0x10u), word(game, frame.at(0x10u)) * 10u + static_cast<u32>(narrowed) - 0x30u);
+        local_10 = local_10 * 10u + static_cast<u32>(narrowed) - 0x30u;
         if (stream != 0u) {
             const u32 at = stream->f8;
             if (at < stream->fC) {
@@ -82,20 +87,20 @@ GT_FUNCTION(0x08C5BD6Cu, func_08C5BD6C, DoubleWord, (Game &game, u32, Ptr<Object
         ++digits;
     }
     if (digits == 2 || digits == 4) {
-        if (digits == 4) put(game, frame.at(0x10u), word(game, frame.at(0x10u)) - 0x76Cu);
-        const u32 value = word(game, frame.at(0x10u));
-        put(game, word(game, frame.at(0x18u)) + 0x14u, value);
+        if (digits == 4) local_10 = local_10 - 0x76Cu;
+        const u32 value = local_10;
+        put(game, local_18 + 0x14u, value);
     } else {
-        const Ptr<u32> state = word(game, frame.at(0x14u));
+        const Ptr<u32> state = local_14;
         *state |= 4u;
     }
     if ((stream == 0u) == (end_stream == 0u)) {
-        const Ptr<u32> state = word(game, frame.at(0x14u));
+        const Ptr<u32> state = local_14;
         *state |= 2u;
     }
-    put(game, frame.at(0x20u), stream);
-    put(game, frame.at(0x24u), held);
-    return pair(word(game, frame.at(0x20u)), word(game, frame.at(0x24u)));
+    local_20 = stream;
+    local_24 = held;
+    return pair(local_20, local_24);
 }
 
 } // namespace gt::game

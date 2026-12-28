@@ -34,7 +34,7 @@ float sum(float first, float second) {
 GT_FUNCTION(0x08812198u, func_08812198, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880E024_1> text, u32 number, Ptr<Object_08811684_3> tail)) {
     if (text == 0u) return;
     const s32 value = signed_of(number);
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
     const Ptr<Object_0880E0F8> font = address_of(self->f224);
     const auto first_code = [&](Ptr<Object_0880E0F8_row> data) { return truncated_word(data->f0[0u].z); };
     if (func_089DDC94(game, text) != 0xEu) {

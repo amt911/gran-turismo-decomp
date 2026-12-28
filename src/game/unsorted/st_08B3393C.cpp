@@ -67,7 +67,7 @@ GT_FUNCTION(0x08B3393Cu, func_08B3393C, Void, (Game &game)) {
 // Retries 0x08B33D3C(a0, a1, a2) while the 64-bit value of 0x08B33B30(a0, a1) stays the same. Returns the step's result, a
 // negative answer of 0x08B33B30, or 0x80020130 when that value changed.
 GT_FUNCTION(0x08B33E50u, func_08B33E50, Word, (Game &game, u32 object, u32 option, u32 request)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u64 initial = func_08B33B30(game, object, option, 0u, 0u, 1u);
     const u32 low = static_cast<u32>(initial);
     const u32 high = static_cast<u32>(initial >> 32);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08B34190u, func_08B34190, Word, (Game &game)) {
 // With the flag (a1 byte) it gets a value from 0x08B2E0B0, kept at +0x1C while +0x24 < 0, or passed to 0x08B2E0A4 on a mismatch.
 GT_FUNCTION(0x08B34890u, func_08B34890, Word, (Game &game, Ptr<Object_08B34890> object, u32 a1)) {
     const bool flag = (a1 & 0xFFu) != 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 extra = 0xFFFFFFFFu;
     const u32 key = func_08B2E6DC(game);
     if (flag) extra = func_08B2E0B0(game);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08B34890u, func_08B34890, Word, (Game &game, Ptr<Object_08B34890> 
 
 // 0x08B34890 on `object` with the flag clear.
 GT_FUNCTION(0x08B349A8u, func_08B349A8, Void, (Game &game, Ptr<Object_08B34890> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B34890(game, a0, 0u);
 }
 
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08B3558Cu, func_08B3558C, Word, (Game &game)) {
 // Builds the state graph of the term at node+4 between the states `from` and `to` (a1 = node, a0 = builder), by the term's
 // kind: label, sequence, either, repeat, marked group or empty edge. 0x08B37B34 makes a state, 0x08B380C4 adds an edge.
 GT_FUNCTION(0x08B38160u, func_08B38160, Void, (Game &game, Ptr<Object_08B37B34> builder, Ptr<Object_08B38160_1> node, u32 from, u32 to)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08B38160_term> term = node->f4;
     const Ptr<Object_08B380C4_3> empty_label = 0x08D694D4u;
     switch (term->f8) {

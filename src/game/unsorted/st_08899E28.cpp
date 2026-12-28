@@ -17,7 +17,7 @@ GT_FUNCTION(0x08899E28u, func_08899E28, Word, (Game &game)) {
 
 // Reads the float from virtual slot 0x9C of the object at +0xB04 of a1 (called with a1 = 0) and stores it at *a0.
 GT_FUNCTION(0x08899FA8u, func_08899FA8, Void, (Game &game, Ptr<float> out, Ptr<Object_08899FA8_1> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08899FA8_object> object = a1->fB04;
     const float value = call_pointer(game, object->f0->f9C, {object, 0u}).f0;
     *out = value;

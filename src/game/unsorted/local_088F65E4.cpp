@@ -18,7 +18,7 @@ using namespace structured;
 // Stores the two floats at self + 0x18 and + 0x20, turns the second (through 0x08B70F28 and the double helpers: times pi, then
 // 0x08B71720 with 180.0) into an angle, and leaves 0x08B662C4(angle) at self + 0x24 and 0x08B66524(angle) at self + 0x28.
 GT_FUNCTION(0x088F65E4u, func_088F65E4, Void, (Game &game, Ptr<Object_088F65E4> self, float first, float degrees)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f18 = first;
     self->f20 = degrees;
     const u64 wide = func_08B70F28(game, degrees);
@@ -33,7 +33,7 @@ GT_FUNCTION(0x088F65E4u, func_088F65E4, Void, (Game &game, Ptr<Object_088F65E4> 
 // storage (0x08A5BC54) when the begin is not null; the owner at +0x30 is released by 0x08B60804 (and 0x08B8542C when that answers
 // 0 or less) unless it is the shared empty one. Returns 0x0897D548(object).
 GT_FUNCTION(0x08BEF6F4u, func_08BEF6F4, Word, (Game &game, Ptr<Object_0897D5D0> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f0 = 0x08CCE158u;
     const Ptr<Object_089ACCA0_1> list_e4 = address_of(object->fE4);
     func_08BEEA84(game, list_e4->f0, list_e4->f4);
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08BEF6F4u, func_08BEF6F4, Word, (Game &game, Ptr<Object_0897D5D0> 
     func_08BEEA84(game, list_cc->f0, list_cc->f4);
     const Ptr<Object_08984824_answer> begin_cc = list_cc->f0;
     if (begin_cc != 0u) func_08A5BC54(game, begin_cc);
-    const u32 owner = object->f30.f0[0u];
+    const u32 owner = object->f30;
     const u32 header = owner - 0xCu;
     if (header != 0x08D74FD0u) {
         const u32 released = func_08B60804(game, owner - 4u, 0xFFFFFFFFu);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088B82DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088C.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/088C.hpp"
@@ -14,13 +15,13 @@ using namespace structured;
 // a0 = self (s = self[0x24]): fills the frame word at sp+0 with 088C50B8(&frame, self[0x1C], s[0x10]), then calls
 // 088C50C4(&frame, 088C5324(&frame, frame.word == s[0x11] ? 0 : s[0x11])).
 GT_FUNCTION(0x088BBDB8u, func_088BBDB8, Word, (Game &game, Ptr<Object_088BBC40> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088BBC70_inner> s = self->f24;
-    const u32 frame_word = frame.at(0u);
-    func_088C50B8(game, frame_word, self->f1C, s->f10);
-    const u32 value = word(game, frame_word) == s->f11 ? 0u : u32(s->f11);
-    const u32 result = func_088C5324(game, frame_word, value);
-    return func_088C50C4(game, frame_word, result);
+    GT_LOCAL(Object_088C50B8, frame_word, 0u);
+    func_088C50B8(game, &frame_word, self->f1C, s->f10);
+    const u32 value = frame_word.f0 == s->f11 ? 0u : u32(s->f11);
+    const u32 result = func_088C5324(game, &frame_word.f0, value);
+    return func_088C50C4(game, pointer_cast<Object_088C50C4>(&frame_word), result);
 }
 
 // (s8 at a0+1 * 0.01 + 1.0, at least 0.1) * f12, returned in f0.

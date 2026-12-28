@@ -31,7 +31,7 @@ using namespace st_08C28D70;
 // at +0 and tail-calls the holder destructor on +4.
 GT_FUNCTION(0x08C29860u, func_08C29860, Word, (Game &game, Ptr<Object_08C28634> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD41C8u;
         gt_core_holder_destroy(game, self + 8u);
         self->f0 = 0x08CD1F30u;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08C2AA50u, func_08C2AA50, Word, (Game &game, Ptr<u32> first, u32 l
 // at +0 and tail-calls 0x08B64654(self).
 GT_FUNCTION(0x08C2DE90u, func_08C2DE90, Void, (Game &game, Ptr<Object_08C2DE50> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CD48A8u;
         gt_core_holder_destroy(game, address_of(self->f4));
         self->f0 = 0x08CBE7C8u;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08C2DE90u, func_08C2DE90, Void, (Game &game, Ptr<Object_08C2DE50> 
 // Destroys a circular list whose head is a0 (the last node points back at the head): every node but the head is
 // released with 0x08A5BC54(node, 0xC, 4), reading the next node before the call.
 GT_FUNCTION(0x08C2F9A4u, func_08C2F9A4, Void, (Game &game, Ptr<Object_08C2F9A4> head)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08A9CEFC_end> node = head->f0;
     while (node != head) {
         const Ptr<Object_08A9CEFC_end> next = node->f0;
@@ -107,8 +107,8 @@ GT_FUNCTION(0x08C3029Cu, func_08C3029C, Word, (Game &game, Ptr<Object_08C3029C> 
 
 // For count (a1) entries 4 bytes apart starting at address (a0), calls 0x08B88F44(entry, argument a2) for each non-null
 // entry; a zero count returns at once.
-GT_FUNCTION(0x08C30E0Cu, func_08C30E0C, Void, (Game &game, u32 entry, u32 count, Ptr<Object_08808608> argument_value)) {
-    Frame frame(game, 0x20u);
+GT_FUNCTION(0x08C30E0Cu, func_08C30E0C, Void, (Game &game, u32 entry, u32 count, Ptr<u32> argument_value)) {
+    GT_FRAME(0x20u);
     if (count == 0u) return;
     u32 index = 0u;
     do {

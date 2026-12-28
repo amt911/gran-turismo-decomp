@@ -71,7 +71,7 @@ GT_FUNCTION(0x0890337Cu, func_0890337C, Float, (Game &game, Ptr<Object_08903350>
 
 // Calls 08905FB4(word(block + 4..0x10), argument) for each of the four words, then tail-calls it with word(block + 0x14).
 GT_FUNCTION(0x08905FD8u, func_08905FD8, Void, (Game &game, Ptr<Object_08905EB4> block, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 offset = 4u; offset <= 0x10u; offset += 4u) {
         func_08905FB4(game, word(game, block + offset), value);
     }
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08906730u, func_08906730, Word, (Game &game)) {
 // stores 3 and 0x7F7FFFFF at +0x3C/+0x44, sets flag 0x20000 on two sub-objects, then copies source[0] to +0x14 and its counted pointer to +0x18.
 GT_FUNCTION(0x0890673Cu, func_0890673C, Void, (Game &game, Ptr<Object_0890673C> holder, Ptr<Object_0890673C_1> source)) {
     constexpr u32 kFlag = 0x20000u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     auto table = [&]() { return u32(source->f0->f48); };
     auto block = [&]() { return u32(holder->f0); };
     func_08BD3400(game, address_of(Ptr<Object_0890673C_base>(block())->f1C), Ptr<Object_0890673C_t>(table())->f4);

@@ -17,7 +17,7 @@ GT_FUNCTION(0x08B19F10u, func_08B19F10, Void, (Game &game, Ptr<Object_08B19F10> 
     const Ptr<Object_08B19F10> obj = a0;
     const u32 first = a1;
     const u32 second = a2;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 flag = u8_at(game, obj + 0x60u);
     if (flag != 0u) {
         return;

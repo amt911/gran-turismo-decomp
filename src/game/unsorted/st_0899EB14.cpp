@@ -74,7 +74,7 @@ using namespace st_0899EB14;
 static u32 construct_object_064(Game &game, u32 self) {
     const u32 record = self + 0xA8u;
     const u32 name = 0x08CCE6E0u;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     func_089D8E2C(game, self);
     put(game, self, 0x08CCB3F0u);
     put(game, self + 0x38u, 0x08CCB5DCu);
@@ -101,71 +101,77 @@ static u32 construct_object_064(Game &game, u32 self) {
 // Script property (out, -, mode, args): mode 0 returns what 0x0899D100 reads from the bound object as a float object in
 // `out`; mode 1 passes the number in `args` to 0x0899D108.
 GT_FUNCTION(0x0899EB14u, func_0899EB14, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
-        const Ptr<Object_0899D044> object = bound_object_064(game.rt, game.ctx, frame.at(4u));
+        const Ptr<Object_0899D044> object = bound_object_064(game.rt, game.ctx, address_of(local_4));
         const float number = func_0899D100(game, object);
         return_float_064(game.rt, game.ctx, out, frame.at(0u), number);
-        return gt_core_holder_destroy(game, frame.at(4u));
+        return gt_core_holder_destroy(game, &local_4);
     }
     if (mode != 1u) return 1u;
-    const Ptr<Object_0899D06C> object = bound_object_064(game.rt, game.ctx, frame.at(4u));
+    const Ptr<Object_0899D06C> object = bound_object_064(game.rt, game.ctx, address_of(local_4));
     const float number = argument_float_064(game.rt, game.ctx, arguments);
     func_0899D108(game, object, number);
-    return gt_core_holder_destroy(game, frame.at(4u));
+    return gt_core_holder_destroy(game, &local_4);
 }
 
 // Script property (out, -, mode, args) over the float at +0x130 of the bound object: mode 0 reads it, mode 1 writes it.
 GT_FUNCTION(0x0899EF08u, func_0899EF08, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
-        const Ptr<Object_0899EF08_object> object = bound_object_064(game.rt, game.ctx, frame.at(4u));
+        const Ptr<Object_0899EF08_object> object = bound_object_064(game.rt, game.ctx, address_of(local_4));
         return_float_064(game.rt, game.ctx, out, frame.at(8u), object->f130);
-        return gt_core_holder_destroy(game, frame.at(4u));
+        return gt_core_holder_destroy(game, &local_4);
     }
     if (mode != 1u) return 1u;
-    const Ptr<Object_0899EF08_object_v2> object = bound_object_064(game.rt, game.ctx, frame.at(0u));
+    const Ptr<Object_0899EF08_object_v2> object = bound_object_064(game.rt, game.ctx, address_of(local_0));
     const float number = argument_float_064(game.rt, game.ctx, arguments);
     object->f130 = number;
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Script property (out, -, mode, args): mode 0 returns what 0x0899D164 reads from the bound object as a float object in
 // `out`; mode 1 passes the number in `args` to 0x0899D16C.
 GT_FUNCTION(0x0899F2D4u, func_0899F2D4, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
-        const Ptr<Object_0899D164> object = bound_object_064(game.rt, game.ctx, frame.at(4u));
+        const Ptr<Object_0899D164> object = bound_object_064(game.rt, game.ctx, address_of(local_4));
         const float number = func_0899D164(game, object);
         return_float_064(game.rt, game.ctx, out, frame.at(0u), number);
-        return gt_core_holder_destroy(game, frame.at(4u));
+        return gt_core_holder_destroy(game, &local_4);
     }
     if (mode != 1u) return 1u;
-    const Ptr<Object_0899D16C> object = bound_object_064(game.rt, game.ctx, frame.at(4u));
+    const Ptr<Object_0899D16C> object = bound_object_064(game.rt, game.ctx, address_of(local_4));
     const float number = argument_float_064(game.rt, game.ctx, arguments);
     func_0899D16C(game, object, number);
-    return gt_core_holder_destroy(game, frame.at(4u));
+    return gt_core_holder_destroy(game, &local_4);
 }
 
 // Script property (out, -, mode, args) over the float at +0x138 of the bound object: mode 0 reads it, mode 1 writes it.
 GT_FUNCTION(0x0899F3D4u, func_0899F3D4, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
-        const Ptr<Object_0899F3D4_object> object = bound_object_064(game.rt, game.ctx, frame.at(4u));
+        const Ptr<Object_0899F3D4_object> object = bound_object_064(game.rt, game.ctx, address_of(local_4));
         return_float_064(game.rt, game.ctx, out, frame.at(0u), object->f138);
-        return gt_core_holder_destroy(game, frame.at(4u));
+        return gt_core_holder_destroy(game, &local_4);
     }
     if (mode != 1u) return 1u;
-    const Ptr<Object_0899F3D4_object_v2> object = bound_object_064(game.rt, game.ctx, frame.at(4u));
+    const Ptr<Object_0899F3D4_object_v2> object = bound_object_064(game.rt, game.ctx, address_of(local_4));
     const float number = argument_float_064(game.rt, game.ctx, arguments);
     object->f138 = number;
-    return gt_core_holder_destroy(game, frame.at(4u));
+    return gt_core_holder_destroy(game, &local_4);
 }
 
 // Input step of a widget (self, context, event): the key at event+0x28 may toggle bit 4 of the flags at +0x13C, then
 // 0x0896ED94 gets the event; if it declines, 0x0899D214 / 0x0899D174 get +0x134 plus the scaled +0x138 and 0x08A34DA8 is told.
 GT_FUNCTION(0x0899FED4u, func_0899FED4, Word, (Game &game, Ptr<Object_0899D044> self, Ptr<Object_08809BB0_1> context, Ptr<Object_0899FED4_2> event)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     const bool active = self->f154 != 0u;
     const u32 key = event->f28;
     if (active && key == 0xFF0Du) {
@@ -223,17 +229,17 @@ GT_FUNCTION(0x0899FED4u, func_0899FED4, Word, (Game &game, Ptr<Object_0899D044> 
     if (moved == 0u) {
         return bit_field(flags, 3u, 1u);
     }
-    func_08A36C3C(game, frame.at(0u));
-    const Ptr<Object_08A34DA8> player = word(game, frame.at(0u));
+    func_08A36C3C(game, address_of(local_0));
+    const Ptr<Object_08A34DA8> player = local_0;
     if (player == 0u) gt_core_null_object_check(game);
     func_08A34DA8(game, player, 0x08CA4A1Cu);
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
     return 1u;
 }
 
 // Reads the float at self+0x128 from the stream in a1 and copies it to self+0x130.
 GT_FUNCTION(0x089A01F8u, func_089A01F8, Void, (Game &game, Ptr<Object_089A01F8> self, Ptr<Object_089A01F8_1> stream)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 table = stream->f0;
     prepare_reader_064(game, frame.at(4u), 0x08CCD9F0u, self + 0x128u);
     call_virtual(game, stream, 8u, {stream, frame.at(4u), self + 0x128u, table});
@@ -243,7 +249,7 @@ GT_FUNCTION(0x089A01F8u, func_089A01F8, Void, (Game &game, Ptr<Object_089A01F8> 
 
 // Reads the float at self+0x124 from the stream in a1 and copies it to self+0x12C.
 GT_FUNCTION(0x089A02ACu, func_089A02AC, Void, (Game &game, Ptr<Object_089A02AC> self, Ptr<Object_089A02AC_1> stream)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 table = stream->f0;
     prepare_reader_064(game, frame.at(4u), 0x08CCD9F0u, self + 0x124u);
     call_virtual(game, stream, 8u, {stream, frame.at(4u), self + 0x124u, table});
@@ -253,7 +259,7 @@ GT_FUNCTION(0x089A02ACu, func_089A02AC, Void, (Game &game, Ptr<Object_089A02AC> 
 
 // Reads a byte from the stream in a1 and gives it to 0x0899D5C0 for the object in a0.
 GT_FUNCTION(0x089A04A0u, func_089A04A0, Word, (Game &game, Ptr<Object_0899D5C0> self, Ptr<Object_089A04A0_1> stream)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 table = stream->f0;
     prepare_reader_064(game, frame.at(4u), 0x08CCD9C0u, frame.at(1u));
     call_virtual(game, stream, 8u, {stream, frame.at(4u), table});
@@ -273,18 +279,20 @@ GT_FUNCTION(0x089A1DA4u, func_089A1DA4, Void, (Game &game, Ptr<Object_089A0710> 
 
 // Reads a float from the stream in a1 and gives it to 0x089A0AB4 for the object in a0.
 GT_FUNCTION(0x089A2234u, func_089A2234, Word, (Game &game, Ptr<Object_089A0AB4> self, Ptr<Object_089A2234_1> stream)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(float, local_4, 4u);
     const u32 table = stream->f0;
-    prepare_reader_064(game, frame.at(8u), 0x08CCD9F0u, frame.at(4u));
+    prepare_reader_064(game, frame.at(8u), 0x08CCD9F0u, address_of(local_4));
     call_virtual(game, stream, 8u, {stream, frame.at(8u), table});
     release_reader_064(game.rt, game.ctx, frame.at(8u), frame.at(0u));
-    return func_089A0AB4(game, self, float_at(game, frame.at(4u)));
+    return func_089A0AB4(game, self, local_4);
 }
 
 // Event handler (self, a1, event): after 0x0896F1BC declines, event kinds 1 and 2 build an action and run it (virtual
 // +0x108). Returns the first handler's result, or 2 when the action reports success, else 0.
 GT_FUNCTION(0x089A3744u, func_089A3744, Word, (Game &game, Ptr<Object_08968668> self, u32 context, Ptr<Object_0896F1BC_2> event)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 handled = func_0896F1BC(game, self, context, event);
     if (handled != 0u) {
         return handled;
@@ -295,11 +303,11 @@ GT_FUNCTION(0x089A3744u, func_089A3744, Word, (Game &game, Ptr<Object_08968668> 
     }
     const Ptr<Object_08968668> found = func_089A3130(game, self);
     const Ptr<Object_08968668> target = found != 0u ? found : self;
-    call_pointer(game, kind == 1u ? 0x08A11BF0u : 0x08A0BE48u, {frame.at(0u), context, target});
-    const u32 action = word(game, frame.at(0u));
+    call_pointer(game, kind == 1u ? 0x08A11BF0u : 0x08A0BE48u, {address_of(local_0), context, target});
+    const u32 action = local_0;
     if (action == 0u) gt_core_null_object_check(game);
     const u32 result = call_virtual(game, action, 0x108u, {action}).v0 != 0u ? 2u : 0u;
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
     return result;
 }
 

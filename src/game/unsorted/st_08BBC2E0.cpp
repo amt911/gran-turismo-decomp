@@ -87,7 +87,7 @@ GT_FUNCTION(0x08BBC794u, func_08BBC794, Word, (Game &game, u32, u32 a1, u32 a2))
 GT_FUNCTION(0x08BBD3B4u, func_08BBD3B4, Word, (Game &game, Ptr<Object_08BBD3B4> self, u32 value)) {
     const Ptr<Object_08ACD404_1> lock = address_of(self->f6C);
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         func_08B34888(game, lock);
         func_08B2CE7C(game, address_of(self->f8), value);
         const u32 answer = func_08B2D1A8(game, address_of(self->f8));
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08BBD948u, func_08BBD948, Word, (Game &game, u32, Ptr<Object_088B0
 // which tail-jumps through the block's vtable +0xC). v0 keeps the source object word unless a release/count changed it.
 GT_FUNCTION(0x08BC0DFCu, func_08BC0DFC, Void, (Game &game, Ptr<Object_08BC0DFC> self, Ptr<Object_08BC0DFC_1> source)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (source == 0u) {
             const Ptr<Object_08BC0DFC_current> current = self->f2C;
             self->f28 = 0u;

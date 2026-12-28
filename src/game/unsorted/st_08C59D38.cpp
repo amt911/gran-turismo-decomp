@@ -65,7 +65,7 @@ using namespace st_08C59D38;
 
 // sprintf(a0 = buffer, a2 = format, t3, a3 as left, t0, t1) with locale category 4 switched to "C" for the call.
 static u32 format_in_c_locale_210(Game &game, u32 buffer, u32 format, u32 a3, u32 third_value, u32 fourth_value, u32 first_value) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
     u32 saved_locale = 0u;
     const u32 locale = func_08B79794(game, 4u, 0u);
@@ -87,7 +87,7 @@ static u32 format_in_c_locale_210(Game &game, u32 buffer, u32 format, u32 a3, u3
 GT_FUNCTION(0x08C59E34u, func_08C59E34, Word, (Game &game, Ptr<Object_08B659B4>, u32 a1, u32 a2, u32 a3, Ptr<Object_08B659B4>, u32 base, Ptr<u8> step, Ptr<Object_08C59E34_7> slot)) {
     const u32 value = slot->f0;
     const u32 mode = static_cast<u32>(static_cast<s32>(static_cast<s8>(a3)));
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 end = func_08C5942C(game, base, mode, a1, a2, step, value + step);
     const u32 length = end - base;
     slot->f0 = length;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08C59E34u, func_08C59E34, Word, (Game &game, Ptr<Object_08B659B4>,
 GT_FUNCTION(0x08C5F858u, func_08C5F858, Word, (Game &game, u32, u32 a1, u32 value, Ptr<Object_08B659B4> a3, Ptr<u8> a4, Ptr<u8> a5, Ptr<Object_08C5F858_6> slot)) {
     u32 result = 0u;
     const u32 mode = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     result = func_08C5F3E4(game, a3, mode, a4, a5, value, slot->f0, 1u);
     slot->f0 = value;
     return result;
@@ -107,12 +107,14 @@ GT_FUNCTION(0x08C5F858u, func_08C5F858, Word, (Game &game, u32, u32 a1, u32 valu
 // Locale-aware comparison (-1, 0, 1) of the ranges [a1, a2) and [a3, t0) with the collator in a0: both are copied into
 // strings and compared one NUL-terminated piece at a time.
 GT_FUNCTION(0x08C6EE0Cu, func_08C6EE0C, Word, (Game &game, u32 collator, Ptr<u8> a1, u32 a2, Ptr<u8> second_begin, u32 second_end)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
-    func_08C74968(game, frame.at(4u), a1, a2, frame.at(3u));
-    func_08C74968(game, frame.at(8u), second_begin, second_end, frame.at(2u));
-    Ptr<u8> left = word(game, frame.at(4u));
-    Ptr<u8> right = word(game, frame.at(8u));
+    func_08C74968(game, &local_4, a1, a2, frame.at(3u));
+    func_08C74968(game, &local_8, second_begin, second_end, frame.at(2u));
+    Ptr<u8> left = local_4;
+    Ptr<u8> right = local_8;
     const u32 left_end = left + word(game, left - 0xCu);
     const u32 right_end = right + word(game, right - 0xCu);
     u32 order;
@@ -132,8 +134,8 @@ GT_FUNCTION(0x08C6EE0Cu, func_08C6EE0C, Word, (Game &game, u32 collator, Ptr<u8>
         ++left;
         right = address_of(right_stop->f1);
     }
-    release_string_210(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(1u));
-    release_string_210(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
+    release_string_210(game.rt, game.ctx, local_8, frame.at(1u));
+    release_string_210(game.rt, game.ctx, local_4, frame.at(0u));
     return order;
 }
 

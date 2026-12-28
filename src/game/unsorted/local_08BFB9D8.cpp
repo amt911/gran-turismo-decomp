@@ -26,7 +26,7 @@ struct InsertPolicy {
 
 u32 insert_word(Game &game, u32 vector, u32 position, u32 value_pointer, const InsertPolicy &policy) {
     u32 result = 0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 end = word(game, vector + 4u);
     if (end != word(game, vector + 8u)) {
         if (end != 0u) {
@@ -82,7 +82,7 @@ u32 insert_word(Game &game, u32 vector, u32 position, u32 value_pointer, const I
 }
 
 void insert_word_void(Game &game, u32 vector, u32 position, u32 value_pointer, const InsertPolicy &policy) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 end = word(game, vector + 4u);
     if (end != word(game, vector + 8u)) {
         if (end != 0u) {

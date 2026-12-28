@@ -24,7 +24,7 @@ using namespace structured;
 // Clones the 0x20-byte object at `source` into a new block from 0x08B62344(0x20) with vtable 0x08CC05F8; fields +4..+0x1C
 // are copied and the new block is returned in v0.
 GT_FUNCTION(0x08B9ED30u, func_08B9ED30, Word, (Game &game, Ptr<Object_08B9C388> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B9C388> copy = static_cast<u32>(func_08B62344(game, 0x20u));
     copy->f0 = 0x08CC05F8u;
     // All fields are read before the first is written: the new block may overlap the source.
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08B9ED30u, func_08B9ED30, Word, (Game &game, Ptr<Object_08B9C388> 
 // Erases the shared pointers [a1, a2) from the vector a0: the tail is assigned down keeping the reference counts,
 // 0x08BA8FB0 destroys the leftover ones and the end pointer moves back. Returns a1.
 GT_FUNCTION(0x08BA9710u, func_08BA9710, Void, (Game &game, Ptr<Object_08BA9710> vector, Ptr<Object_08BA8FB0> first, Ptr<Object_08BA9710_2> last)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Saved saved(game.rt, game.ctx, frame, {{30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {17u, 0x24u}, {31u, 0x44u},
                                        {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {16u, 0x20u}});
     Ptr<Object_08BA8FB0> destination = first;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08BA9710u, func_08BA9710, Void, (Game &game, Ptr<Object_08BA9710> 
 // Allocates a 0x14-byte object (0x08B62344), sets its vtable to 0x08CC3D88, copies the words at +0x10, +4, +8 and +0xC
 // of source into it and returns it.
 GT_FUNCTION(0x08BB9A54u, func_08BB9A54, Word, (Game &game, Ptr<Object_08BB9A54> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BB9A54> object = static_cast<u32>(func_08B62344(game, 0x14u));
     object->f0 = 0x08CC3D88u;
     const u32 field_10 = source->f10;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08BB9A54u, func_08BB9A54, Word, (Game &game, Ptr<Object_08BB9A54> 
 // Allocates a 0x18-byte holder (vtable 0x08CC4970) copying the five words at source (a2), swaps it into *slot (a1),
 // and destroys the old holder through vtable slot 4 (tail call); returns the new holder when there was none.
 GT_FUNCTION(0x08BC3D94u, func_08BC3D94, Word, (Game &game, u32, Ptr<Object_08BC3D94_1> slot, Ptr<Object_08BC3D94_2> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BBDDBC> object = static_cast<u32>(func_08B62344(game, 0x18u));
     object->f0 = 0x08CC4970u;
     const u32 first_word = source->f0;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08BC3D94u, func_08BC3D94, Word, (Game &game, u32, Ptr<Object_08BC3
 // 0x18-byte counted block (vtable 0x08CC52B8: handle, owner, pair block) wraps it, the entry's handle and block are
 // replaced and *out = {handle, block}. 0x08BBCFA0(pair) closes every path; returns out.
 GT_FUNCTION(0x08BC728Cu, func_08BC728C, Void, (Game &game, Ptr<Object_08BC728C> out, Ptr<Object_08BC728C_1> pair, Ptr<Object_08BC728C_2> key, u32 value, u32 extra)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0x10u), pair);
     if (pair->f0 == 0u) {
         out->f0 = 0u;

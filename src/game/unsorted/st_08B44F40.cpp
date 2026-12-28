@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B44F40 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/game/typed.hpp"
@@ -18,7 +19,7 @@ GT_FUNCTION(0x08B456D0u, func_08B456D0, Word, (Game &game, Ptr<Object_08B08450> 
     Ptr<Object_08B456D0_entry> entry = 0u;
     u32 next = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         record = object->f10;
         entry = func_08B47B28(game, record, 0u);
         bool dispatch = true;
@@ -82,22 +83,22 @@ GT_FUNCTION(0x08B456D0u, func_08B456D0, Word, (Game &game, Ptr<Object_08B08450> 
 // owner holds a function at +4 and its value at +8; a1/a2/a3 fill a block in the frame (a3 as a halfword at +8). With a function and a
 // non-zero halfword: builds a buffer (0x08B47AB8, 0x08B47C00), calls the function with the block and the value, then 0x08B47ACC.
 GT_FUNCTION(0x08B47F3Cu, func_08B47F3C, Void, (Game &game, Ptr<Object_08B47F3C> owner, u32 argument1, u32 argument2, u32 argument3)) {
-    Frame frame(game, 0x560u);
+    GT_FRAME(0x560u);
     const u32 function = owner->f4;
     if (function == 0u) return;
-    const u32 buffer = frame.at(0x18u);
+    GT_LOCAL(Object_0880D054_2, buffer, 0x18u);
     put(game, frame.at(0xCu), argument1);
     put(game, frame.at(4u), argument2);
     put(game, frame.at(0u), 0u);
     put(game, frame.at(0x10u), 0u);
     put16(game, frame.at(8u), argument3);
     if ((argument3 & 0xFFFFu) == 0u) return;
-    func_08B47AB8(game, buffer);
+    func_08B47AB8(game, &buffer.f0[0]);
     const u32 length = u16_at(game, frame.at(8u));
-    if (func_08B47C00(game, buffer, word(game, frame.at(4u)), length) != 0u) {
+    if (func_08B47C00(game, &buffer, word(game, frame.at(4u)), length) != 0u) {
         const u32 value = owner->f8;
         const u32 target = owner->f4;
-        put(game, frame.at(0x10u), buffer);
+        put(game, frame.at(0x10u), address_of(buffer));
         call_pointer(game, target, {frame.at(0u), value});
     }
     func_08B47ACC(game);

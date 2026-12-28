@@ -12,7 +12,7 @@ using namespace structured;
 namespace {
 
 u32 insert_range_move(Game &game, u32 self, u32 start, u32 end, u32 move, unsigned mask_bits) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 masked = (end - start) & ~((1u << mask_bits) - 1u);
     const u32 tail = word(game, self + 4u) - end;
     gt_libc_memmove(game, start, end, tail);

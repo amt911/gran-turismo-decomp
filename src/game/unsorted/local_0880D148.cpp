@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089A.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/08A2.hpp"
@@ -40,7 +41,7 @@ void release_cell(Game &game, u32 data, u32 flag, u32 empty, u32 dispose) {
 // virtual slot 0x50 to self's 64-bit [s0 = +0x18, s1 = +0x1C], and func_08A5DEE8 makes the temporary at frame +0 from
 // the two halves (its a1 passed on), which the target receives. A null holder is reported as 0x08CB0080.
 u32 value_add_sub(Game &game, u32 self, u32 target, u32 holder, bool subtract) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 low = word(game, self + 0x18u);
     const u32 high = word(game, self + 0x1Cu);
     const u32 object = word(game, holder);
@@ -68,24 +69,26 @@ u32 value_add_sub(Game &game, u32 self, u32 target, u32 holder, bool subtract) {
 GT_FUNCTION(0x0880D148u, func_0880D148, Word, (Game &game, Ptr<Object_0880B5D8> self, Ptr<u8> text)) {
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_089A33F0_1, local_4, 4u);
     const Ptr<Object_0880BEB0_1> target = self->f4;
     const u32 offset = *text == 0x2Fu ? 1u : 0u;
-    func_08B85EB8(game, frame.at(4u), address_of(text[offset]), frame.at(1u));
-    const u32 result = func_089A33F0(game, target, frame.at(4u));
-    release_cell(game, word(game, frame.at(4u)), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), address_of(text[offset]), frame.at(1u));
+    const u32 result = func_089A33F0(game, target, &local_4);
+    release_cell(game, local_4.f0, frame.at(0u), kEmptyStringRep, kStringRepDestroy);
     return result;
 }
 
 GT_FUNCTION(0x0880D1E0u, func_0880D1E0, Word, (Game &game, Ptr<Object_0880B5D8> self, Ptr<u8> text)) {
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_089A32C4_1, local_4, 4u);
     const Ptr<Object_0880BEB0_1> target = self->f4;
     const u32 offset = *text == 0x2Fu ? 1u : 0u;
-    func_08B85EB8(game, frame.at(4u), address_of(text[offset]), frame.at(1u));
-    const u32 result = func_089A32C4(game, target, frame.at(4u));
-    release_cell(game, word(game, frame.at(4u)), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), address_of(text[offset]), frame.at(1u));
+    const u32 result = func_089A32C4(game, target, &local_4);
+    release_cell(game, local_4.f0, frame.at(0u), kEmptyStringRep, kStringRepDestroy);
     return result;
 }
 
@@ -94,7 +97,7 @@ GT_FUNCTION(0x0880D1E0u, func_0880D1E0, Word, (Game &game, Ptr<Object_0880B5D8> 
 GT_FUNCTION(0x089FD040u, func_089FD040, Void, (Game &game, Ptr<Object_08808D54> self)) {
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CC7808u;
     put(game, self + 0x38u, 0x08CC79A4u);
     gt_core_holder_destroy(game, self + 0x68u);
@@ -109,7 +112,7 @@ GT_FUNCTION(0x089FD040u, func_089FD040, Void, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08A028F4u, func_08A028F4, Word, (Game &game, Ptr<Object_08970758> self)) {
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f0 = 0x08CB9A00u;
     self->f38 = 0x08CB9C58u;
     gt_core_holder_destroy(game, self + 0x10Cu);
@@ -124,7 +127,7 @@ GT_FUNCTION(0x08A028F4u, func_08A028F4, Word, (Game &game, Ptr<Object_08970758> 
 // func_08ABB6A4(self->+0x70 truncated to its float bits); the second one's last call is a tail jump.
 GT_FUNCTION(0x08A238A8u, func_08A238A8, Void, (Game &game, Ptr<Object_08A23838> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         u32 object = self->f5C;
         if (object != 0u) {
             func_08ABB72C(game, object, float_at(game, self + 0x74u));

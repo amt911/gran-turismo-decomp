@@ -13,7 +13,7 @@ using namespace structured;
 // Relocates the embedded tables of `object` (a0) by delta = object - old word at +4: +0x14 entries (count +0x10,
 // 0x30 bytes each) through 0x08AD3CFC, +0x1C pointers (count +0x18) through 0x08AD3CDC. Stores object at +4 first.
 GT_FUNCTION(0x08AD3D7Cu, func_08AD3D7C, Void, (Game &game, Ptr<Object_08AD3D7C> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08AD3D7C> old = object->f4;
     const u32 delta = object - old;
     object->f4 = object;

@@ -52,7 +52,7 @@ GT_FUNCTION(0x08894CC8u, func_08894CC8, Void, (Game &game, Ptr<Object_08894B70> 
     u32 unused_argument = a1;  // what the first call receives in the register the value skips
     u32 width = 1u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         u32 negative = 0u;
         if (magnitude < 0) {
             magnitude = static_cast<s16>(0u - static_cast<u32>(magnitude));
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08894CC8u, func_08894CC8, Void, (Game &game, Ptr<Object_08894B70> 
 GT_FUNCTION(0x088A117Cu, func_088A117C, Word, (Game &game, Ptr<Object_088A1128> self)) {
     const u32 lock = self + 4u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, lock);
         if (signed_of(self->f38) > 0) {
             s32 index = 0;

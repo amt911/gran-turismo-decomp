@@ -34,18 +34,19 @@ GT_FUNCTION(0x08A142B8u, func_08A142B8, Void, (Game &game, Ptr<Object_08A142B8> 
 // When count > 0, asks the holder's object (null reported through 0x08A5BB7C with class 0x08CA9A08) for virtual slot 0x3C and
 // keeps the flag 1 if it is non-zero; builds a value with 0x08A14610, passes it and the flag to 0x08A14374, then destroys it.
 GT_FUNCTION(0x08A14650u, MMenuGameObjectManager_pauseRender, Word, (Game &game, u32, u32 value_arg, u32 count, Ptr<Object_08A14650_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     u32 flag = 1u;
     if (signed_of(count) > 0) {
         const u32 object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         flag = call_virtual(game, object, 0x3Cu, {object}).v0 != 0u ? 1u : 0u;
     }
-    func_08A14610(game, frame.at(0u), value_arg);
-    const Ptr<Object_08A14374> value = word(game, frame.at(0u));
+    func_08A14610(game, address_of(local_0), value_arg);
+    const Ptr<Object_08A14374> value = local_0;
     if (value == 0u) gt_core_null_object_check(game);
     func_08A14374(game, value, flag);
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Tail call to 0x08A14980 with a0 = *0x08CF6230; v0 = 0x08CF0000 on entry (the tail callee's return).
@@ -60,7 +61,7 @@ GT_FUNCTION(0x08A15D54u, func_08A15D54, Word, (Game &game, Ptr<Object_08A15534> 
     if (mode != 0 && (mode < 0 || mode >= 3)) {
         return 0u;
     }
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (mode == 0) return func_08A15800(game, self, arg1, arg2, 0u);
     else return func_08A15BA8(game, self, arg1, arg2);
 }
@@ -81,7 +82,7 @@ GT_FUNCTION(0x08A175A8u, func_08A175A8, Void, (Game &game)) {
 GT_FUNCTION(0x08A17A28u, func_08A17A28, Void, (Game &game, u32 key)) {
     constexpr u32 lock = 0x08CF6250u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
         if (word(game, 0x08CF6248u) == key) {
             const u32 object = word(game, 0x08CF6240u);

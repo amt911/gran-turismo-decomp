@@ -66,8 +66,7 @@ GT_FUNCTION(0x08ACF5DCu, func_08ACF5DC, Void, (Game &game, Ptr<Object_08ACEFD4> 
     constexpr u32 kVtable = 0x08CD6B38u;
     constexpr u32 kElementSize = 0xD4u;
     constexpr u32 kRecordSize = 0x18u;
-    Frame frame(game, 0x20u);
-    (void)frame;
+    GT_FRAME(0x20u);
 
     self->f0 = kVtable;
     func_08B1BFAC(game, self + 0x5F8u);

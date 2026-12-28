@@ -42,7 +42,7 @@ static u64 release_children_660(Game &game, u32 object, u32 initial) {
 
 // Destructor of `object` (a0): releases what is at +0x18 (0x08B28DC4) and the shared blocks at +0x10 and +8.
 GT_FUNCTION(0x08BE0010u, func_08BE0010, Word, (Game &game, Ptr<Object_08961468> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     object->f0 = 0x08CC6838u;
     const u32 initial = func_08B28DC4(game, object + 0x18u);
     const u64 released = release_children_660(game, object, initial);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08BE0010u, func_08BE0010, Word, (Game &game, Ptr<Object_08961468> 
 
 // Destructor of a derived `object` (a0): releases the shared block at +0x44, then does what 08BE0010 does.
 GT_FUNCTION(0x08BE03BCu, func_08BE03BC, Word, (Game &game, Ptr<Object_0896147C> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 extra_block = object->f44;
     object->f0 = 0x08CC6850u;
     release_block(game, extra_block);

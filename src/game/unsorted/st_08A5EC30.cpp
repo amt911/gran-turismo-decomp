@@ -26,7 +26,8 @@ using namespace st_08A5EC30;
 // Increments the 64-bit counter at self+0x18/+0x1C, passes the old counter (lo, hi) and the carry to 0x08A5DEE8 into the
 // holder slot on the frame, resets the holder `target` to the new value when it is not the frame slot, and destroys the frame slot.
 GT_FUNCTION(0x08A5EC30u, func_08A5EC30, Word, (Game &game, Ptr<Object_08A5EC30> self, u32 target)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 low = self->f18;
     const u32 high = self->f1C;
     const u32 new_low = low + 1u;
@@ -34,15 +35,15 @@ GT_FUNCTION(0x08A5EC30u, func_08A5EC30, Word, (Game &game, Ptr<Object_08A5EC30> 
     const u32 new_high = carry + high;
     self->f18 = new_low;
     self->f1C = new_high;
-    adhoc_new_long_object(game, frame.at(0u), carry, low, high);
-    if (target != frame.at(0u)) gt_core_holder_reset(game, target, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_long_object(game, &local_0, carry, low, high);
+    if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Converts the word at self+0x14 through 0x08B71CE0 and, when that word is negative, passes the 64-bit result and the
 // double 2^31 (0x41F00000:0) to 0x08B71328. Returns the last call's result.
 GT_FUNCTION(0x08A5F5A0u, func_08A5F5A0, DoubleWord, (Game &game, Ptr<Object_08A5F3B8> a0)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<u8> value = a0->f14;
     const u64 both = func_08B71CE0(game, value);
     const u32 low = static_cast<u32>(both);
@@ -55,15 +56,16 @@ GT_FUNCTION(0x08A5F5A0u, func_08A5F5A0, DoubleWord, (Game &game, Ptr<Object_08A5
 // it into the holder at frame 0, hands the holder and the slot to 0x08A61444 and destroys both. Returns 1.
 GT_FUNCTION(0x08A614A8u, adhoc_init_25D310_append, Word, (Game &game, u32, u32 destination, u32 a2, u32 value)) {
     if (a2 != 1u) return 1u;
-    Frame frame(game, 0x20u);
-    const u32 scratch = frame.at(4u);
-    func_08A61C18(game, scratch, value);
-    func_08A60D90(game, frame.at(0u), destination);
-    const Ptr<Object_08A61444> object = word(game, frame.at(0u));
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, scratch, 4u);
+    func_08A61C18(game, &scratch, value);
+    func_08A60D90(game, &local_0, destination);
+    const Ptr<Object_08A61444> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A61444(game, object, scratch);
-    gt_core_holder_destroy(game, frame.at(0u));
-    return gt_core_holder_destroy(game, scratch);
+    func_08A61444(game, object, address_of(scratch));
+    gt_core_holder_destroy(game, &local_0);
+    return gt_core_holder_destroy(game, &scratch);
 }
 
 // Takes over the ring slot at this[0x20]: retains its old content, releases this[0x1C], stores the old content and puts
@@ -71,7 +73,7 @@ GT_FUNCTION(0x08A614A8u, adhoc_init_25D310_append, Word, (Game &game, u32, u32 d
 // (answer 2 ends the loop and is returned). Otherwise returns this[0x50]. Finally restores the slot and releases and
 // clears this[0x1C].
 GT_FUNCTION(0x08A63F1Cu, func_08A63F1C, Word, (Game &game, Ptr<Object_08A61584> self, u32 limit)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A63F1C_slot> slot = self->f20;
     const Ptr<Object_08A61584> previous = slot->f0;
     if (previous != 0u) gt_core_object_retain_weak(game, previous);
@@ -103,7 +105,7 @@ GT_FUNCTION(0x08A63F1Cu, func_08A63F1C, Word, (Game &game, Ptr<Object_08A61584> 
 // Constructor of self: calls 0x08A644FC(self, 0x1C, other) and sets the vtable to 0x08CD2CF0.
 GT_FUNCTION(0x08A645ECu, func_08A645EC, Void, (Game &game, Ptr<Object_08A64594> self, u32 other)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08A644FC(game, pointer_cast<Object_08A644FC>(self), 0x1Cu, other);
         self->f0 = 0x08CD2CF0u;
     }

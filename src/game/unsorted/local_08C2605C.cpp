@@ -16,7 +16,7 @@ namespace {
 // Deep copy of a node (0x18 bytes: +0 word, +4 parent, +8 next sibling, +0xC first child, +0x10 and +0x14 members) with its
 // siblings and their children. `owner` only goes on to the recursion; `recurse` is the function of the family itself.
 u32 clone_nodes(Game &game, u32 owner, u32 node, u32 parent, u32 (*recurse)(Game &, u32, u32, u32), u32 (*copy_second)(Game &, u32, u32)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 created = func_08A5BC20(game, 0x18u, 4u);
     if (created + 0x10u != 0u) {
         func_08A6972C(game, created + 0x10u, node + 0x10u);

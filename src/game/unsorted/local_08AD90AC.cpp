@@ -37,7 +37,7 @@ GT_FUNCTION(0x08AD90ACu, func_08AD90AC, Void, (Game &game, Ptr<s8> host)) {
     constexpr Ptr<Object_08AD90AC_log_flags> log_flags = 0x08CDFB3Cu;
     constexpr Ptr<Object_08AD90AC_logger> logger = 0x08CDFB40u;
     constexpr Ptr<u8> source_name = 0x08C9085Cu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const auto log_error = [&](u32 line, u32 message) {
         if ((log_flags->f0 & 1u) != 0u) func_08AD83B8(game, logger->f0, source_name, line, message);
     };

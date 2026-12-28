@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A939B0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AA.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/types/shared.hpp"
@@ -20,10 +21,10 @@ using namespace structured;
 // Dispatches the virtual at +0x11C of self's vtable with (self, other), then sets the member
 // at self+0x1C to other's pointer with 0x08A5BAD8 when it differs, marks +0x14 = 0 and +0x18 = 1.
 GT_FUNCTION(0x08A93CC8u, func_08A93CC8, Word, (Game &game, Ptr<Object_08A93698> self, Ptr<Object_08A93CC8_1> other)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     call_slot(game, self, 0x11Cu, {self, other});
-    const Ptr<Object_08808608> member = address_of(self->f1C);
+    const Ptr<u32> member = address_of(self->f1C);
     if (member != other) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), other->f0);
     self->f14 = 0u;
     self->f18 = 1u;
@@ -33,7 +34,7 @@ GT_FUNCTION(0x08A93CC8u, func_08A93CC8, Word, (Game &game, Ptr<Object_08A93698> 
 // Runs the base constructor 0x08A76ACC(self, value), stores the low byte of value at
 // self+0x14, sets the vtable at self to 0x08CD21A8; returns the vtable address.
 GT_FUNCTION(0x08A95A6Cu, func_08A95A6C, Word, (Game &game, Ptr<Object_08A95A6C> self, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f14 = value;
@@ -45,13 +46,14 @@ GT_FUNCTION(0x08A95A6Cu, func_08A95A6C, Word, (Game &game, Ptr<Object_08A95A6C> 
 // stack with 0x08A85B1C(holder, count), copies it into `out` with 0x08A5BAD8 unless `out` is
 // the holder, and destroys the holder with 0x08A5B9EC.
 GT_FUNCTION(0x08A96B50u, func_08A96B50, Word, (Game &game, Ptr<Object_08A96B50> self, u32 out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const u32 count = static_cast<u32>(self->f14);
     self->f14 = count + 1u;
-    adhoc_new_integer_object(game, frame.at(0u), count);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), count);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Calls the callback stored at self+0x14 with (a1, a2, a3, t0) if it is set; tail call.
@@ -69,7 +71,7 @@ GT_FUNCTION(0x08A97260u, func_08A97260, Void, (Game &game, Ptr<Object_089382B0_1
 // Runs the base constructor 0x08A76ACC(self, value), stores the low byte of value at
 // self+0x14, sets the vtable at self to 0x08CBCC00; returns the vtable address.
 GT_FUNCTION(0x08A9737Cu, func_08A9737C, Word, (Game &game, Ptr<Object_08A9737C> self, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f14 = value;
@@ -79,7 +81,7 @@ GT_FUNCTION(0x08A9737Cu, func_08A9737C, Word, (Game &game, Ptr<Object_08A9737C> 
 
 // Calls 0x08A5D5A0(self, a1), then sets the vtable at self to 0x08CD4730; returns the vtable address.
 GT_FUNCTION(0x08A98250u, func_08A98250, Word, (Game &game, Ptr<u32> self, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
     func_08A5D5A0(game, pointer_cast<Object_08A5D544>(self), a1);
     *self = 0x08CD4730u;
@@ -92,36 +94,38 @@ GT_FUNCTION(0x08A98250u, func_08A98250, Word, (Game &game, Ptr<u32> self, u32 a1
 // and drops the temporary. Returns the container.
 GT_FUNCTION(0x08A983F0u, func_08A983F0, Void, (Game &game, u32 self, Ptr<Object_08A983F0_1> a1)) {
     const Ptr<Object_08A983F0_range> range = address_of(a1->f14);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     if (range->f0 == range->f4) {
         func_08A76AA0(game, self);
     } else {
-        func_08A76ABC(game, frame.at(0u), range->f4 - 4u);
-        const Ptr<Object_08808608> last = range->f4 - 4u;
+        func_08A76ABC(game, address_of(local_0), range->f4 - 4u);
+        const Ptr<u32> last = range->f4 - 4u;
         range->f4 = last;
         gt_core_holder_destroy(game, last);
-        func_08A76ABC(game, self, frame.at(0u));
-        gt_core_holder_destroy(game, frame.at(0u));
+        func_08A76ABC(game, self, &local_0);
+        gt_core_holder_destroy(game, &local_0);
     }
 }
 
 // Builds a slot with 0x08A76AAC(&slot, a1) on the stack, calls 0x08AA7464(self, last, &slot), drops the slot with 0x08A5B9EC and returns self.
 GT_FUNCTION(0x08A984F8u, func_08A984F8, Word, (Game &game, u32 self, u32 a1, Ptr<Object_08A984F8_2> last)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
-    const u32 slot = frame.at(0x4u);
-    put(game, frame.at(0u), a1);
-    func_08A76AAC(game, slot, frame.at(0u));
-    func_08AA7464(game, self, last, slot);
-    gt_core_holder_destroy(game, slot);
+    GT_LOCAL(Object_08AA7464_2, slot, 4u);
+    local_0 = a1;
+    func_08A76AAC(game, address_of(slot), address_of(local_0));
+    func_08AA7464(game, self, last, &slot);
+    gt_core_holder_destroy(game, &slot.f0);
     return self;
 }
 
 // Installs the vtable 0x08CB7108, prepares the vector at self+0x14 with 0x08B856B0(base, size, sp),
 // releases its buffer with 0x08A5BC54(base, byte size, 4) when the base is nonzero, then 0x08A780B0(self).
 GT_FUNCTION(0x08A9893Cu, func_08A9893C, Word, (Game &game, Ptr<Object_08A987EC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     const Ptr<Object_089E8408_current> range = address_of(self->f14);
     self->f0 = 0x08CB7108u;
@@ -134,7 +138,7 @@ GT_FUNCTION(0x08A9893Cu, func_08A9893C, Word, (Game &game, Ptr<Object_08A987EC> 
 // Installs the vtable 0x08CB7108, prepares the vector at self+0x14 with 0x08B856B0(base, size, sp),
 // releases its buffer with 0x08A5BC54(base, byte size, 4) when the base is nonzero, then 0x08A780B0(self).
 GT_FUNCTION(0x08A989B4u, func_08A989B4, Word, (Game &game, Ptr<Object_08A987EC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     const Ptr<Object_089E8408_current> range = address_of(self->f14);
     self->f0 = 0x08CB7108u;

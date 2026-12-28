@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C3.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08AE.hpp"
@@ -20,7 +21,7 @@ using namespace structured;
 // Destructor of the object at `self`: destroys its members at +0x40 and +8, then releases the shared pointer whose control block is at +4
 // (use count at +4, weak count at +8; virtual slot 8 disposes, the tail jump to slot 0xC destroys).
 GT_FUNCTION(0x08962A20u, func_08962A20, Word, (Game &game, Ptr<Object_08962918> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B28BE0(game);
     const u32 left = func_08BE4084(game, address_of(self->f8));
     const Ptr<Object_08962A20_block> block = self->f4;
@@ -40,7 +41,8 @@ GT_FUNCTION(0x08962A20u, func_08962A20, Word, (Game &game, Ptr<Object_08962918> 
 // Initialiser: stores 1.0f, `count` and `kind` in the header at `self`, allocates count * 8 bytes (begin/end/limit at +0x34/+0x38/+0x3C),
 // then fills six sub-records at +0x40..+0x90.
 GT_FUNCTION(0x08AD71F8u, func_08AD71F8, Word, (Game &game, Ptr<Object_08AD71F8> self, u32 count, u32 kind)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08C3E19C_2, local_8, 8u);
     self->f6 = kind;
     self->f0 = 0x3F800000u;
     self->f4 = count;
@@ -54,9 +56,9 @@ GT_FUNCTION(0x08AD71F8u, func_08AD71F8, Word, (Game &game, Ptr<Object_08AD71F8> 
     self->f3C = block + bytes;
     self->f34 = block;
     self->f38 = block;
-    put(game, frame.at(0xCu), 0u);
-    put(game, frame.at(0x8u), 0u);
-    func_08C3E1CC(game, block, count, frame.at(0x8u));
+    local_8.f4 = 0u;
+    local_8.f0 = 0u;
+    func_08C3E1CC(game, block, count, &local_8);
     self->f38 = bytes + self->f34;  // read again: the constructor may write the header
     func_08B2AE10(game, address_of(self->f40), count);
     func_08B2AE10(game, address_of(self->f50), count);
@@ -72,7 +74,7 @@ GT_FUNCTION(0x08AEED10u, func_08AEED10, Void, (Game &game, u32 first, u32 second
     constexpr u32 wait_semaphore = 0x08C7AA20u;
     constexpr u32 signal_semaphore = 0x08C7AA08u;
     constexpr Ptr<Object_08AEED10_queue> queue = 0x08D41AD0u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     call_address(game, wait_semaphore, {queue->f4F4, 1u, 0u});
     call_address(game, wait_semaphore, {queue->f4F8, 1u, 0u});
     const Ptr<Object_08AEED10_entry> entry = queue->f500 + (queue->f508 << 5);

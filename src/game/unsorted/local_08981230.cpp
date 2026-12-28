@@ -34,26 +34,28 @@ void call_float_row_lookup(Game &game, u32 lookup, u32 out, u32 source) {
 }
 
 u32 float_row_update(Game &game, u32 object, u32 lookup_arg, u32 mode, u32 source, const FloatRowTable &t) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_8, 8u);
     if (mode == 0u) {
-        const u32 out = frame.at(4u);
-        call_float_row_lookup(game, t.lookup, out, lookup_arg);
-        const u32 item = word(game, frame.at(4u));
+        GT_LOCAL(u32, out, 4u);
+        call_float_row_lookup(game, t.lookup, address_of(out), lookup_arg);
+        const u32 item = out;
         if (item == 0u) {
             gt_core_null_object_check(game);
         }
         const float value = float_at(game, item + t.read_at);
-        adhoc_new_float_object(game, frame.at(8u), value);
-        const u32 allocated = word(game, frame.at(8u));
-        if (object != frame.at(8u)) {
+        adhoc_new_float_object(game, address_of(local_8), value);
+        const u32 allocated = local_8;
+        if (object != address_of(local_8)) {
             gt_core_holder_reset(game, object, allocated);
         }
-        gt_core_holder_destroy(game, frame.at(8u));
-        return gt_core_holder_destroy(game, out);
+        gt_core_holder_destroy(game, &local_8);
+        return gt_core_holder_destroy(game, &out);
     }
     if (mode == 1u) {
-        call_float_row_lookup(game, t.lookup, frame.at(0u), lookup_arg);
-        const u32 target = word(game, frame.at(0u));
+        call_float_row_lookup(game, t.lookup, address_of(local_0), lookup_arg);
+        const u32 target = local_0;
         if (target == 0u) {
             gt_core_null_object_check(game);
         }
@@ -65,7 +67,7 @@ u32 float_row_update(Game &game, u32 object, u32 lookup_arg, u32 mode, u32 sourc
         put8(game, target + t.base + 0xC4u, mode);
         put_float(game, target + t.base + t.store_hi, value);
         put_float(game, target + t.base + t.store_lo, value);
-        return gt_core_holder_destroy(game, frame.at(0u));
+        return gt_core_holder_destroy(game, &local_0);
     }
     return 1u;
 }

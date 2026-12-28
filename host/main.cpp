@@ -6,7 +6,9 @@
 
 #include "pad_record.hpp"
 #include "diff_harness.hpp"
+#include "fiber.hpp"
 #include "frontend.hpp"
+#include "game_window.hpp"
 #include "import_lists.hpp"
 #include "lcs_profile.hpp"
 #include "probes.hpp"
@@ -23,8 +25,10 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <optional>
 #include <limits>
 #include <map>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -49,6 +53,7 @@ struct Options {
     std::uint64_t trace_limit = 200'000u;  // lines written; later calls are only counted
     gt::DecompMode decomp = gt::DecompMode::Off;  // --decomp off|on|diff (docs/agents/decomp-workflow.md)
     unsigned decomp_cases = 32u;                   // diff cases per decompiled function
+    std::uint32_t memory_mb = 32u;  // --memory 32|64: the PSP's main memory, or what the later models had; the game's heap takes what is free
 };
 
 // Import trace: one line per import call, "<index> 0x<stub address>", in call order. The stub
@@ -83,6 +88,14 @@ Options parse_options(int argc, char **argv) {
         else if (arg == "--trace-limit" && has_value) options.trace_limit = std::strtoull(argv[++i], nullptr, 0);
         else if (arg == "--decomp" && has_value) {
             if (!gt::parse_decomp_mode(argv[++i], options.decomp)) std::cerr << "gt_native: --decomp expects off|on|diff\n";
+        }
+        else if (arg == "--memory" && has_value) {
+            const std::string_view size = argv[++i];
+            if (size == "32" || size == "64") options.memory_mb = size == "64" ? 64u : 32u;
+            else {
+                std::cerr << "gt_native: --memory expects 32 or 64 (megabytes)\n";
+                std::exit(2);
+            }
         }
         else if (arg == "--decomp-cases" && has_value) options.decomp_cases = static_cast<unsigned>(std::strtoul(argv[++i], nullptr, 0));
         else std::cerr << "gt_native: ignoring argument \"" << arg << "\"\n";
@@ -129,9 +142,23 @@ int main(int argc, char **argv) {
     // reuse their decode; in GT's races that costs more than decoding them again (race, GPU mode: 77 -> 83
     // vblanks/s without it; docs/FINDINGS.md). PSPRECOMP_GE_VERTEX_CACHE=1 turns it back on.
     setenv("PSPRECOMP_GE_VERTEX_CACHE", "0", 0);
+#ifdef GT_PLAIN_MEMORY
+    std::optional<gt::GameWindow> window;  // until the end: the reports below look at the stacks in it
+#endif
     try {
         auto elf = psprecomp::Elf32Image::from_file(options.elf);
-        psprecomp::Runtime runtime;
+#ifdef GT_PLAIN_MEMORY
+        // The comparison runs copies of the process (fork), and the copies would share this memory.
+        if (options.decomp == gt::DecompMode::Diff) throw std::runtime_error("this build is for playing: --decomp diff needs one without GT_PLAIN_MEMORY");
+        window.emplace(options.memory_mb * 1024u * 1024u);
+        psprecomp::Runtime runtime(window->ram(), window->video());
+        // The local variables of the decompiled functions are in the threads' own stacks: where the game's addresses reach, and known to GuestMemory.
+        runtime.memory().give(gt::GameWindow::kStacks, window->stacks());
+        gt::fiber::stacks_from(window->stacks());
+#else
+        if (options.decomp == gt::DecompMode::Diff && options.memory_mb != 32u) throw std::runtime_error("--decomp diff compares with the PSP's own memory: not with --memory");
+        psprecomp::Runtime runtime(options.memory_mb * 1024u * 1024u);
+#endif
         gt::use_memory(runtime.memory());
         runtime.set_game_root(options.game_root);
 

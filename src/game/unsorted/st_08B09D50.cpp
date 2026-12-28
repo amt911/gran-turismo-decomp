@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B09D50 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B2.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
@@ -22,7 +23,7 @@ GT_FUNCTION(0x08B09D50u, func_08B09D50, Word, (Game &game, Ptr<Object_08B09D50> 
     constexpr u32 kMutex = 0x08D473C0u;
     u32 result = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, kMutex);
         const Ptr<Object_08B09D50_record> record = address_of(self->f0->fD4);
         if (record->f29 != 0u && func_08B096DC(game, pointer_cast<Object_08838DA8_1>(record), value) != 0u) {
@@ -41,7 +42,7 @@ GT_FUNCTION(0x08B09D50u, func_08B09D50, Word, (Game &game, Ptr<Object_08B09D50> 
 GT_FUNCTION(0x08B09DE4u, func_08B09DE4, Void, (Game &game, Ptr<Object_08B09DE4> self, u32 value)) {
     constexpr u32 kMutex = 0x08D473C0u;
     if (value != 0u) {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, kMutex);
         const Ptr<Object_08B09DE4_record> record = address_of(self->f0->fD4);
         if (record->f29 != 0u && func_08B09530(game, address_of(record->f0)) == value) {
@@ -57,7 +58,7 @@ GT_FUNCTION(0x08B0A13Cu, func_08B0A13C, Word, (Game &game, Ptr<Object_08B0A13C> 
     const u32 mutex = self + 0x48u;
     u32 packed = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, mutex);
         const u32 end = self->f0;
         for (u32 index = self->f4; index != end; index = (index + 1u) & 0xFu)
@@ -73,7 +74,7 @@ GT_FUNCTION(0x08B0A52Cu, func_08B0A52C, Word, (Game &game, Ptr<Object_08B0980C> 
     const u32 key = key_argument != 0u ? key_argument : word(game, 0x08CE0A24u);
     u32 answer = 0u;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         const Ptr<Object_08B08450> object = func_08B0A458(game, a0, key);
         if (object != 0u) {
             if (key == 1u) {
@@ -106,7 +107,7 @@ GT_FUNCTION(0x08B0A52Cu, func_08B0A52C, Word, (Game &game, Ptr<Object_08B0980C> 
 GT_FUNCTION(0x08B0A79Cu, func_08B0A79C, Word, (Game &game, Ptr<Object_08B0A79C> self, u32 mode_argument)) {
     constexpr u32 kMutex = 0x08D473E8u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, kMutex);
         const u32 mode = mode_argument == 0u ? word(game, 0x08CE0A24u) : mode_argument;
         const u32 object = self->f0->f110;
@@ -128,7 +129,7 @@ GT_FUNCTION(0x08B0AC14u, func_08B0AC14, Word, (Game &game, u32 which, u32 tag)) 
     if (which == 1u) {
         if (tag != 0xFFFFu) return 0xFFFFu;
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             func_08B28DCC(game, 0x08D473E8u);
             func_08B28DCC(game, 0x08D473C0u);
             func_08B09738(game, 0x08D4734Cu);
@@ -137,7 +138,7 @@ GT_FUNCTION(0x08B0AC14u, func_08B0AC14, Word, (Game &game, u32 which, u32 tag)) 
     } else if (which == 0u) {
         if (tag != 0xFFFFu) return 0xFFFFu;
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             put(game, 0x08D47414u, 0x08CD7B10u);
             func_08B1F878(game, 0x08D47414u);
             func_08B28DC4(game, 0x08D47394u);
@@ -171,7 +172,7 @@ GT_FUNCTION(0x08B0B294u, func_08B0B294, Word, (Game &game, Ptr<Object_08B0B294> 
 GT_FUNCTION(0x08B0B2E0u, func_08B0B2E0, Word, (Game &game, Ptr<Object_08B0B2E0> self, u32 key, Ptr<u32> out)) {
     Ptr<Object_0880D054_2> result = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 count = __builtin_bswap32(self->fC);
         const Ptr<Object_08B0B2E0_record> record = gt_libc_bsearch(game, key, self + 0x20u, count, 0x10u, 0x08B0B870u);
         if (record != 0u) {
@@ -188,7 +189,8 @@ GT_FUNCTION(0x08B0B2E0u, func_08B0B2E0, Word, (Game &game, Ptr<Object_08B0B2E0> 
 GT_FUNCTION(0x08B0B36Cu, func_08B0B36C, Word, (Game &game, u32 a0, u32 a1, Ptr<u8> okay, Ptr<Object_089F0B04_3> size)) {
     Ptr<Object_0880D054_2> result = 0u;
     {
-        Frame frame(game, 0x1850u);
+        GT_FRAME(0x1850u);
+        GT_LOCAL(Object_08B24DA4, local_0, 0u);
         const Ptr<Object_0880D054_2> record = func_08B0B34C(game, a0, a1, address_of(size->f0));
         result = record;
         if (record != 0u) {
@@ -197,8 +199,8 @@ GT_FUNCTION(0x08B0B36Cu, func_08B0B36C, Word, (Game &game, u32 a0, u32 a1, Ptr<u
             } else {
                 const u32 length = 0u - unaligned_word(game, record + 4u);
                 const Ptr<Object_0880D054_2> block = static_cast<u32>(gt_libc_memalign(game, 0x10u, length));
-                func_08B26B74(game, frame.at(0u), block, record, 1u);
-                func_08B24DB4(game, frame.at(0u));
+                func_08B26B74(game, &local_0, block, record, 1u);
+                func_08B24DB4(game, &local_0);
                 *okay = 1u;
                 if (size != 0u) size->f0 = length;
                 result = block;

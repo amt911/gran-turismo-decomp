@@ -19,7 +19,7 @@ GT_FUNCTION(0x088CE770u, func_088CE770, Word, (Game &game, Ptr<Object_08867D0C_1
     u32 result = 0u;
     u32 object;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = (result = func_088DA5F4(game, holder->f4, a1));
     }
     if (object == 0u) return result;
@@ -31,7 +31,7 @@ GT_FUNCTION(0x088CE7B0u, func_088CE7B0, Word, (Game &game, Ptr<Object_08867D0C_1
     u32 result = 0u;
     u32 object;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = (result = func_088DA5F4(game, holder->f4, a1));
     }
     if (object == 0u) return result;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x088CE7B0u, func_088CE7B0, Word, (Game &game, Ptr<Object_08867D0C_1
 // 0x088CEA7C (with 0x08CDD21C), then tail-calls 0x088CED68.
 GT_FUNCTION(0x088CEDC4u, func_088CEDC4, Word, (Game &game, Ptr<Object_088CEA34> object)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object->f130 = 0x78u;
         object->f0 = 0u;
         object->f4 = 0u;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x088CEF14u, func_088CEF14, Void, (Game &game, Ptr<Object_088CEA34> 
 // Updates the object's mode and counter and fills the floats at +0x138/+0x13C from the handle of word[+0xC] according
 // to the mode; v0 = 4, 1, the handle's byte or the last call's result.
 GT_FUNCTION(0x088CF328u, func_088CF328, Void, (Game &game, Ptr<Object_088CEA34> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (object->f12C == 2u) {
         const u32 next = object->f128 + 1u;
         const bool below = static_cast<s32>(next) < static_cast<s32>(object->f124);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x088CF328u, func_088CF328, Void, (Game &game, Ptr<Object_088CEA34> 
 // Converts the object's word +0xAC to float, divides by the result of 0x088FB028(0x088FE518(word[+0xC])), stores the
 // quotient at +0xDC and a level 0..4 at +0xE0 (v0 = the level).
 GT_FUNCTION(0x088CF7DCu, func_088CF7DC, Void, (Game &game, Ptr<Object_088CEA34> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 handle = func_088FE518(game, pointer_cast<Object_088FE518>(object->fC));
     const float divisor = func_088FB028(game, handle);
     const s32 count = signed_of(object->fAC);
@@ -149,7 +149,7 @@ GT_FUNCTION(0x088CF7DCu, func_088CF7DC, Void, (Game &game, Ptr<Object_088CEA34> 
 // Looks up an entry through 0x088DA788(word[self], word[self + 0x10]); when its +0x14 and +0x18 words match and entry[0]
 // is not below entry[+0xC], asks the handle of word[+0xC] for a distance and returns 1 when it is positive, else 0.
 GT_FUNCTION(0x088CFCD4u, func_088CFCD4, Word, (Game &game, Ptr<Object_088CEA34> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0888C228_1> entry = func_088DA788(game, self->f0, self->f10);
     u32 result = 0u;
     if (entry->f14 == entry->f18 && !(entry->f0 < entry->fC)) {
@@ -178,7 +178,7 @@ GT_FUNCTION(0x088CFCD4u, func_088CFCD4, Word, (Game &game, Ptr<Object_088CEA34> 
 GT_FUNCTION(0x088D0674u, func_088D0674, Void, (Game &game, Ptr<Object_088D0590> a0)) {
     const Ptr<Object_088D04F0> second = address_of(a0->f88);
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_088D04FC(game, address_of(a0->f98), second);
     }
     func_088D04F0(game, second);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x088D0674u, func_088D0674, Void, (Game &game, Ptr<Object_088D0590> 
 // Calls 0x088FB100(a1, 0) with the floats at object + 0 and + 4; sets byte +0x3C to 0 when the result is >= 0 (not NaN),
 // else 1; v0 = 1.
 GT_FUNCTION(0x088D0A60u, func_088D0A60, Void, (Game &game, Ptr<Object_0888C228_1> object, Ptr<Object_08898918_1> a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const float result = func_088FB100(game, pointer_cast<Object_088FB100>(a1), 0u, object->f0, object->f4);
     object->f3C = 0.0f <= result ? 0u : 1u;
 }

@@ -21,7 +21,7 @@ using namespace structured;
 // When 0x08906398(object) holds: applies +0x154 of *object to the engine (+0x48 of *object's +0x14) if positive,
 // then ends with 0x089061F4(engine, source's +0x1C).
 GT_FUNCTION(0x0890640Cu, func_0890640C, Void, (Game &game, Ptr<Object_0890640C> object, Ptr<Object_088FBDC0_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (func_08906398(game, pointer_cast<Object_08906378>(object)) == 0u) return;
     const float first = object->f0->f154;
     const float second = source->f1C;  // read before the first call
@@ -35,7 +35,7 @@ GT_FUNCTION(0x0890640Cu, func_0890640C, Void, (Game &game, Ptr<Object_0890640C> 
 // has a null word at +0x9C, or when 0x089277BC(entry) is 0 and 0x0891FF94(entry) is non-zero; otherwise 0.
 // The second argument of 0x089277BC (entry address, then 0) reaches the method behind it, so it is passed by address.
 GT_FUNCTION(0x08918068u, func_08918068, Word, (Game &game, Ptr<Object_08917938> array, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 address = array + index * 4u;
     const Ptr<Object_0891FF94> entry = array->f8[index];
     if (call_address(game, 0x089277BCu, {entry, address}).v0 == 0u) {
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08918068u, func_08918068, Word, (Game &game, Ptr<Object_08917938> 
 
 // Calls 0x08B3F838 on the object, then ends with 0x08B3F7A8 on it.
 GT_FUNCTION(0x08B3FA6Cu, func_08B3FA6C, Word, (Game &game, Ptr<u8> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B3F838(game, object);
     frame.close();
     return func_08B3F7A8(game, pointer_cast<Object_08B3F7A8>(object));
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B3FA6Cu, func_08B3FA6C, Word, (Game &game, Ptr<u8> object)) {
 // Calls virtual +8 of the object on a copy of the record; mode, option and extra are passed as signed bytes.
 // Returns the method's v0, and as high word the frame word whose low byte is the method's v1.
 GT_FUNCTION(0x08C5A2B4u, func_08C5A2B4, DoubleWord, (Game &game, Ptr<Object_08C5A2B4> object, Ptr<Object_08C5A2B4_1> record, u32 third, u32 mode, u32 fifth, u32 option, u32 extra)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08C5A2B4_table> table = object->f0;
     const u32 tag = record->f4;
     const u32 value = record->f0;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08C5A2B4u, func_08C5A2B4, DoubleWord, (Game &game, Ptr<Object_08C5
 // Drops a reference of the block (count at +8) unless it is the sentinel 0x08D77498; when no positive count is
 // left, ends with 0x08C74884 on the block. The second argument is not read here.
 GT_FUNCTION(0x08C74B00u, func_08C74B00, Void, (Game &game, Ptr<Object_08C74B00> block, u32)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (block == 0x08D77498u) return;
     if (static_cast<s32>(func_08B60804(game, address_of(block->f8), 0xFFFFFFFFu)) > 0) return;
     frame.close();

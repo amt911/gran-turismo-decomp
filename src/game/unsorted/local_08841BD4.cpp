@@ -20,23 +20,25 @@ using namespace structured;
 // Puts into the holder `target` a new integer object with the value 0x0888FC14 gives for the object that
 // 0x088418B4 reads from `source`.
 GT_FUNCTION(0x08841BD4u, MReplayInfo_checkVersion, Word, (Game &game, u32 target, u32 source)) {
-    Frame frame(game, 0x20u);
-    func_088418B4(game, frame.at(4u), source);
-    const Ptr<Object_0881B068> held = word(game, frame.at(4u));
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    func_088418B4(game, &local_4, source);
+    const Ptr<Object_0881B068> held = local_4;
     if (held == 0u) gt_core_null_object_check(game);
     const u32 object = func_0884177C(game, held);
-    gt_core_holder_destroy(game, frame.at(4u));
+    gt_core_holder_destroy(game, &local_4);
     const u32 record = func_0888EB9C(game, object);
     const u32 value = func_0888FC14(game, record);
-    adhoc_new_integer_object(game, frame.at(0u), value);
-    if (target != frame.at(0u)) gt_core_holder_reset(game, target, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), value);
+    if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Looks up the pair (first, second) in `owner` between 0x08939F4C and 0x08939F54. An entry found is copied to `out`
 // (size: the word at owner+4) and passed to 0x0893A13C. Returns 1 when found, else 0.
 GT_FUNCTION(0x0893A61Cu, func_0893A61C, Word, (Game &game, Ptr<Object_08939F4C> owner, u32 first, u32 second, Ptr<Object_0880D054_2> out)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08939F4C(game, owner);
     const u32 entry = func_0893A55C(game, owner, first, second);
     u32 found = 0u;
@@ -52,13 +54,13 @@ GT_FUNCTION(0x0893A61Cu, func_0893A61C, Word, (Game &game, Ptr<Object_08939F4C> 
 
 // Destroys every node between the list head and itself: its range at +0xC..+0x10, the block at +0xC, the member at +8, the node.
 GT_FUNCTION(0x08C2B458u, func_08C2B458, Void, (Game &game, Ptr<Object_08C2B458> head)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08C2B458_next> node = head->f0;
     while (node != head) {
         // The next node is read before this one is touched.
         const Ptr<Object_08C2B458_next> next = node->f0;
-        func_08C2AA40(game, node->f8.f0[1u], node->f8.f8);
-        const u32 begin = node->f8.f0[1u];
+        func_08C2AA40(game, node->fC, node->f10);
+        const u32 begin = node->fC;
         if (begin != 0u) func_08A5BC54(game, begin);
         func_08A69D68(game, address_of(node->f8));
         func_08A5BC54(game, node);

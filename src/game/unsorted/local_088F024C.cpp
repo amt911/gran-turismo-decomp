@@ -22,7 +22,7 @@ namespace {
 // the holder's object, calls it, then tail-calls the member pointer at self + adjust_offset / pointer_offset with the
 // call's result as receiver and the float argument converted by func_08B8C5D4.
 u32 ptmf_call_float(Game &game, u32 self, u32 holder, u32 argument, u32 adjust_offset, u32 pointer_offset) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 adjust = word(game, self + 0x18u);
     const u32 object = word(game, holder);
     const u32 function = word(game, self + 0x14u);
@@ -50,7 +50,7 @@ u32 ptmf_call_float(Game &game, u32 self, u32 holder, u32 argument, u32 adjust_o
 // func_088D9CCC must answer 0 and func_088DAA84 non-zero; the (row, column) key selects entries at table+row*84+4.
 // A valid key returns early; otherwise func_088F12C0 counts 8-byte entries and func_088EFD54 receives each one.
 GT_FUNCTION(0x088F024Cu, func_088F024C, Void, (Game &game, Ptr<Object_088DB5CC_1> self, Ptr<Object_088F024C_1> key)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08865F04_2> handle = self->f4.f0;
     if (handle == 0u) return;
     const Ptr<Object_088F024C_1> fields = address_of(self->f4);

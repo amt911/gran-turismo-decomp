@@ -16,7 +16,7 @@ using namespace structured;
 // Answers a request for `self`: when the flag byte of the request's owner (+4, byte 0x69E) is set and virtual slot 0x18 (self, 3) is
 // non-zero the answer is 3; otherwise the point of 0x088DF13C(+8, +0xC) and the request's floats go to 088BBED4 (flag set) or 088BDC24.
 GT_FUNCTION(0x088BF760u, func_088BF760, Word, (Game &game, Ptr<Object_088BBED4> self, Ptr<Object_088BC9A8> request)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const bool flagged = request->f4->f69E != 0u;
     if (flagged && call_virtual(game, self, 0x18u, {self, 3u}).v0 != 0u) return 3u;
     const Ptr<float> point = func_088DF13C(game, request->f8, request->fC);
@@ -34,7 +34,7 @@ GT_FUNCTION(0x088BF760u, func_088BF760, Word, (Game &game, Ptr<Object_088BBED4> 
 // Blends the four floats of `first` and `second` with the per-element factors and one strength, through 089C1FDC on each pair;
 // nothing is done when the two vectors are already equal.
 GT_FUNCTION(0x089C2024u, func_089C2024, Void, (Game &game, Ptr<Vector4> first, Ptr<Vector4> second, Ptr<Object_089C2024_2> factors, float strength)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (first->x == second->x && first->y == second->y
         && first->z == second->z && first->w == second->w) {
         return;
@@ -50,7 +50,7 @@ GT_FUNCTION(0x089C2024u, func_089C2024, Void, (Game &game, Ptr<Vector4> first, P
 // sceSasSetEffectType(core, type) behind the guard of the sound library: nothing is called without its state, or when the
 // state is 1 and 0x08C7B0D8 answers 1.
 GT_FUNCTION(0x08B84564u, func_08B84564, Void, (Game &game, u32 type)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 state = word(game, 0x08D740F8u);
     if (state == 0u) return;
     if (state == 1u && call_address(game, 0x08C7B0D8u, {0x08D74100u, 1u}).v0 == 1u) return;

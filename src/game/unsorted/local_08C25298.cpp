@@ -13,7 +13,7 @@ namespace {
 // bytes each — is handed to `release` as (destination, element) when the destination is not null, both pointers advancing
 // together. v0 ends as the advanced destination (a2 itself when the range is empty).
 u32 copy_elements(Game &game, u32 begin, u32 end, u32 destination, u32 stride, u32 release) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (begin != end) {
         u32 source = begin;
         do {
@@ -27,7 +27,7 @@ u32 copy_elements(Game &game, u32 begin, u32 end, u32 destination, u32 stride, u
 
 } // namespace
 
-GT_FUNCTION(0x08C25298u, func_08C25298, Word, (Game &game, Ptr<Object_08808608> begin, Ptr<Object_08808608> end, Ptr<Object_08808608> destination)) {
+GT_FUNCTION(0x08C25298u, func_08C25298, Word, (Game &game, Ptr<u32> begin, Ptr<u32> end, Ptr<u32> destination)) {
     return copy_elements(game, begin, end, destination, 4u, 0x08A6972Cu);
 }
 

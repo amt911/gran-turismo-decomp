@@ -877,13 +877,13 @@ GT_STRUCT(Object_08858090_source_v2, 0x22) {
 GT_STRUCT(Object_08858298_block, 0x24) {
     GT_STRUCT_BEGIN(Object_08858298_block, 0x24)
     GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(Object_08808608, f14, 0x14);
+    GT_MEMBER(u32, f14, 0x14);
 };
 
 GT_STRUCT(Object_08858298_block_v2, 0x24) {
     GT_STRUCT_BEGIN(Object_08858298_block_v2, 0x24)
     GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(Object_08808608, f14, 0x14);
+    GT_MEMBER(u32, f14, 0x14);
 };
 
 GT_STRUCT(Object_08858298_target, 0x4) {
@@ -2225,7 +2225,7 @@ GT_STRUCT(Object_0885E2F0, 0x5b0) {
 
 GT_STRUCT(Object_0885E31C, 0x18) {
     GT_STRUCT_BEGIN(Object_0885E31C, 0x18)
-    GT_MEMBER(Object_08808608, f8, 0x8);
+    GT_MEMBER(u32, f8, 0x8);
 };
 
 GT_STRUCT(Object_0885E3FC, 0x4) {

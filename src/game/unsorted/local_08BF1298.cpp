@@ -27,7 +27,8 @@ void copy_words(Runtime &rt, u32 to, u32 from, u32 words) {
 // count copies of the value (func_08BF0EF0) and the tail, the old range is destroyed (func_08BF0F4C) and freed
 // (func_08A5BC54) and begin / end / capacity updated. v0 = the last call's answer, or block + bytes on the full path.
 GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, Ptr<Object_08BF0CD0> vector, u32 position, u32 count, Ptr<u32> value)) {
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
+    GT_LOCAL(u32, local_8, 8u);
     put(game, frame.at(0x30u), count);
     if (count == 0u) return;
     constexpr u32 kElement = 0x24u;              // 36 bytes
@@ -38,7 +39,7 @@ GT_FUNCTION(0x08BF1298u, func_08BF1298, Void, (Game &game, Ptr<Object_08BF0CD0> 
         // The full path: a new block of size + max(size, count) elements.
         const Ptr<Object_08BF0E8C> begin = vector->f0;
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 2) * kInverseNine;
-        put(game, frame.at(8u), size);
+        local_8 = size;
         if (0x071C71C7u - size < count) func_08B5ADDC(game, 0x08CA43C8u);
         const u32 grow = count < size ? size : count;  // _M_check_len's max(size, count)
         const u32 length = size + grow;

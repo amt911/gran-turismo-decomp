@@ -18,7 +18,7 @@ namespace {
 
 // Copies part of a text field to a destination, clamping the range to the field length and tail-calling memcpy.
 u32 copy_out(Game &game, u32 object, u32 position, u32 source, u32 count, u32 text_offset) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 length = call_virtual(game, object, 0xD8u, {object}).v0;
     if (position >= length) return 0u;
     const u32 remaining = call_virtual(game, object, 0xD8u, {object}).v0 - position;

@@ -26,11 +26,11 @@ void own_release_block(Game &game, u32 block, u32 scratch) {
 } // namespace
 
 // 0x08A755B4 (a0 = out, a1 = source, a2 = arg, a3 = last): three temporaries at sp+4, sp+8 and sp+0xC, released in that order.
-GT_FUNCTION(0x08A755B4u, func_08A755B4, Word, (Game &game, Ptr<Object_08A7531C> out, Ptr<Object_08A755B4_1> source, Ptr<Object_08808D54> arg, Ptr<Object_08808608> last)) {
-    Frame frame(game, 0x30u);
+GT_FUNCTION(0x08A755B4u, func_08A755B4, Word, (Game &game, Ptr<Object_08A7531C> out, Ptr<Object_08A755B4_1> source, Ptr<Object_08808D54> arg, Ptr<u32> last)) {
+    GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
-    const Ptr<Object_08808608> t1 = sp + 4u;
-    const Ptr<Object_08808608> t2 = sp + 8u;
+    const Ptr<u32> t1 = sp + 4u;
+    const Ptr<u32> t2 = sp + 8u;
     const Ptr<Object_08A755B4_t3> t3 = sp + 0xCu;
     func_08A98220(game, address_of(out->f0), source);
     out->f0 = 0x08CD3AE8u;
@@ -44,8 +44,8 @@ GT_FUNCTION(0x08A755B4u, func_08A755B4, Word, (Game &game, Ptr<Object_08A7531C> 
     func_08BEED1C(game, pointer_cast<Object_08BEED1C>(t3), s2, r);
     func_08A69654(game, out + 0x14u, t3);
     own_release_block(game, t3->f0, sp + 2u);
-    own_release_block(game, t2->f0[0u], sp + 1u);
-    own_release_block(game, t1->f0[0u], sp);
+    own_release_block(game, *t2, sp + 1u);
+    own_release_block(game, *t1, sp);
     return func_08A76ABC(game, out + 0x18u, last);
 }
 

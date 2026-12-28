@@ -43,7 +43,7 @@ inline float add_right(float a, float b) {
 GT_FUNCTION(0x08B6A500u, func_08B6A500, Float, (Game &game, float x)) {
     const u32 bits = std::bit_cast<u32>(x);
     const u32 magnitude = bits & ~(1u << 31u);  // clears the sign bit
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float half_pi = float_at(game, 0x08CB6310u);
     const float half_pi_low = float_at(game, 0x08CB6314u);
     const float huge = float_at(game, 0x08CB6318u);

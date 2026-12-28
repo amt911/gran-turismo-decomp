@@ -26,7 +26,7 @@ GT_FUNCTION(0x08BA5EECu, func_08BA5EEC, Word, (Game &game, Ptr<Object_08AF8590> 
 // Erases [a1, a2) from the pair vector a0 (end pointer at +4): assigns the following pairs down, destroys the leftover ones
 // with 0x08BA7C74 and moves the end back. Returns a1.
 GT_FUNCTION(0x08BA7D2Cu, func_08BA7D2C, Void, (Game &game, Ptr<Object_08BA7D2C> vector, Ptr<Object_08BA7C74> position, Ptr<Object_08BA7D2C_2> from)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const Saved saved(game.rt, game.ctx, frame, {{30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {17u, 0x24u}, {31u, 0x44u},
                                        {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {16u, 0x20u}});
     Ptr<Object_08BA7C74> destination = position;

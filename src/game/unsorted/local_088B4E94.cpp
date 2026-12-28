@@ -21,7 +21,7 @@ namespace {
 // Empties the global list at 0x08D75F5C (begin at +0, end at +4) from the back, destroys its range and resets the fields after it,
 // then frees its storage if there is one.
 void reset_global_list(Game &game) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 head = 0x08D75F5Cu;
     u32 cursor = word(game, head + 4u);
     while (cursor != word(game, head)) {
@@ -55,11 +55,13 @@ GT_FUNCTION(0x088C3548u, func_088C3548, Void, (Game &game)) {
 // Compares the string at self+0x14 with the string that the value's method +0xC gives (length word at -0xC), and stores in `out`
 // a bool object: true when self's string is less than the other. `holder` points to the value object.
 GT_FUNCTION(0x08A6DB54u, func_08A6DB54, Void, (Game &game, Ptr<Object_08A6DB54> self, u32 out, u32 context, Ptr<Object_08A6DB54_3> holder)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     const u32 member = holder->f0;
     if (member == 0u) gt_core_null_object_check(game);
-    call_virtual(game, member, 0xCu, {frame.at(4u), member, context, holder});
-    const Ptr<Object_08838DA8_1> other = word(game, frame.at(4u));
+    call_virtual(game, member, 0xCu, {address_of(local_4), member, context, holder});
+    const Ptr<Object_08838DA8_1> other = local_4;
     const Ptr<Object_08838DA8_1> own = self->f14;
     const u32 own_length = word(game, own - 0xCu);
     put(game, frame.at(0xCu), own_length);
@@ -68,10 +70,10 @@ GT_FUNCTION(0x08A6DB54u, func_08A6DB54, Void, (Game &game, Ptr<Object_08A6DB54> 
     put(game, frame.at(0x10u), other_length);
     const u32 answer = gt_libc_memcmp(game, own, other, shorter->f0);
     const u32 order = answer != 0u ? answer : own_length - other_length;
-    adhoc_new_bool_object(game, frame.at(8u), ~order >> 31);
-    if (out != frame.at(8u)) gt_core_holder_reset(game, out, word(game, frame.at(8u)));
-    gt_core_holder_destroy(game, frame.at(8u));
-    const u32 characters = word(game, frame.at(4u));
+    adhoc_new_bool_object(game, address_of(local_8), ~order >> 31);
+    if (out != address_of(local_8)) gt_core_holder_reset(game, out, local_8);
+    gt_core_holder_destroy(game, &local_8);
+    const u32 characters = local_4;
     if (characters - 0xCu == 0x08D74FD0u) return;
     const u32 released = func_08B60804(game, characters - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(released) <= 0) func_08B8542C(game, characters - 0xCu);

@@ -50,14 +50,14 @@ GT_FUNCTION(0x08917F44u, func_08917F44, Void, (Game &game, Ptr<Object_08917E54> 
 
 // Returns 0x10 past what 0x089277B4 gives for element `index` of the word array at owner + 8.
 GT_FUNCTION(0x08918040u, func_08918040, Word, (Game &game, Ptr<Object_08917938> owner, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08918040_result_v2> result = func_089277B4(game, owner->f8[index]);
     return result + 0x10u;
 }
 
 // Whether the byte at +0xC0 of what 0x089277A4 gives for (owner's word +0xC, 3) is set.
 GT_FUNCTION(0x08918148u, func_08918148, Word, (Game &game, Ptr<Object_0888E77C_2> owner)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08918148_entry> entry = func_089277A4(game, owner->f8[1u], 3u);
     return entry->fC0 != 0u ? 1u : 0u;
 }
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08918148u, func_08918148, Word, (Game &game, Ptr<Object_0888E77C_2
 // With the byte +0x2180 of the object at self + 8 set and index <= 0: whether virtual +0x24 (self, 0, index)
 // returns `expected`. Otherwise 0.
 GT_FUNCTION(0x08918438u, func_08918438, Word, (Game &game, Ptr<Object_0888E77C_2> self, u32 expected, s32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     bool matches = false;
     if (u8_at(game, self->f8[0u] + 0x2180u) != 0u && index <= 0) {
         matches = call_virtual(game, self, 0x24u, {self, 0u, static_cast<u32>(index), self}).v0 == expected;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08918438u, func_08918438, Word, (Game &game, Ptr<Object_0888E77C_2
 // 0x7C-byte entries at +0x24, three word pointers at +0x34) for a word equal to 0x64; sets byte 0x08CF212C if none.
 GT_FUNCTION(0x089191DCu, func_089191DC, Word, (Game &game, Ptr<Object_08918B40> object, Ptr<Object_08907AA0> first, Ptr<Object_08907AA0> second)) {
     Ptr<Object_08907AA0> result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0891A698> block = object->f204;
     object->f1F8 = first;
     object->f1FC = second;

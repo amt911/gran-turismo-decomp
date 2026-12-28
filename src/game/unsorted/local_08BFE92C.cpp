@@ -17,7 +17,7 @@ namespace {
 
 // Appends a copy of an element at the end of a list: allocates a node, copies the element with `member`, links it into the list.
 u32 append_with_member(Game &game, u32 self, u32 condition, u32 other, u32 source, u32 member) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 owner = self + 4u;
     u32 flag = 1u;
     if (condition == 0u && other != owner) {

@@ -20,7 +20,7 @@ using namespace structured;
 // Appends `count` characters at `chars` to the string (length at text-0xC, capacity -8, shares -4), making room first when it
 // is too small or shared. `chars` may point into the string itself.
 GT_FUNCTION(0x08B952A8u, func_08B952A8, Void, (Game &game, Ptr<Object_08B952A8> string, Ptr<u8> chars, u32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count == 0u) return;
     u32 text = string->f0;
     u32 length = word(game, text - 0xCu);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B952A8u, func_08B952A8, Void, (Game &game, Ptr<Object_08B952A8> 
 // Reserves room for `count` 4-byte elements in the vector {begin, end, capacity end}; more than 0x3FFFFFFF raises an error.
 // When it has to grow, it moves the elements to a new block and frees the old one.
 GT_FUNCTION(0x08C219C4u, func_08C219C4, Void, (Game &game, Ptr<Object_08C219C4> vector, u32 count)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08C219C4> pointer = vector;
     if (0x3FFFFFFFu < count) {
         const GuestResult report = call_address(game, 0x08B5ADDCu, {0x08CB02C0u, count});
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08C219C4u, func_08C219C4, Void, (Game &game, Ptr<Object_08C219C4> 
 // Reserves room for `wanted` 16-byte elements in the vector {begin, end, capacity end}. More than 0x0FFFFFFF raises the
 // length error.
 GT_FUNCTION(0x08C4F32Cu, func_08C4F32C, Void, (Game &game, Ptr<Object_08C4F32C> vector, u32 wanted)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08C4F32C> pointer = vector;
     if (0x0FFFFFFFu < wanted) {
         const GuestResult report = call_address(game, 0x08B5ADDCu, {0x08CB538Cu, wanted});

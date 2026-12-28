@@ -57,7 +57,7 @@ GT_FUNCTION(0x089060A4u, func_089060A4, Void, (Game &game, Ptr<Object_08905E90> 
 GT_FUNCTION(0x08A2DF3Cu, MPDINetwork_stopAdHocMatching, Word, (Game &game)) {
     u32 object;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = global_object(game);
     }
     return func_08B3027C(game, object);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A2DF3Cu, MPDINetwork_stopAdHocMatching, Word, (Game &game)) {
 GT_FUNCTION(0x08A2DF60u, MPDINetwork_openAdHocMatchingEntry, Word, (Game &game)) {
     u32 object;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = global_object(game);
     }
     return func_08B2FE7C(game, object);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A2DF60u, MPDINetwork_openAdHocMatchingEntry, Word, (Game &game))
 GT_FUNCTION(0x08A2DF84u, MPDINetwork_closeAdHocMatchingEntry, Word, (Game &game)) {
     u32 object;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = global_object(game);
     }
     return func_08B30F84(game, object);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A2DF84u, MPDINetwork_closeAdHocMatchingEntry, Word, (Game &game)
 GT_FUNCTION(0x08A2DFA8u, MPDINetwork_resetAdHocMatchingKey, Word, (Game &game)) {
     u32 object;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         object = global_object(game);
     }
     return func_08B2F44C(game, object);

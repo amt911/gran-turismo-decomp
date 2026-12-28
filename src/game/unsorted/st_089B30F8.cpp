@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089B30F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089C.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089B.hpp"
 #include "gt/functions/08B4.hpp"
@@ -14,23 +15,23 @@ using namespace structured;
 // Transforms the box at `box` (x, y, width, height) by `transform`: both corners go through 0x08B4AD64 and `result` gets the
 // new origin and extent.
 GT_FUNCTION(0x089B30F8u, func_089B30F8, Void, (Game &game, Ptr<Vector4> result, u32 transform, Ptr<Vector4> box)) {
-    Frame frame(game, 0x20u);
-    const u32 near_corner = frame.at(0u);
-    const u32 far_corner = frame.at(8u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_089C5148_3, near_corner, 0u);
+    GT_LOCAL(Object_089C5148_3, far_corner, 8u);
     const float top = box->y;
     const float left = box->x;
     const float width = box->z;
     const float height = box->w;
-    put_float(game, near_corner, left);
-    put_float(game, far_corner, left + width);
-    put_float(game, far_corner + 4u, top + height);
-    put_float(game, near_corner + 4u, top);
-    func_08B4AD64(game, near_corner, transform, near_corner);
-    func_08B4AD64(game, far_corner, transform, far_corner);
-    const float x = float_at(game, near_corner);
-    const float y = float_at(game, near_corner + 4u);
-    const float right = float_at(game, far_corner);
-    const float bottom = float_at(game, far_corner + 4u);
+    near_corner.f0 = left;
+    far_corner.f0 = left + width;
+    far_corner.f4 = top + height;
+    near_corner.f4 = top;
+    func_08B4AD64(game, pointer_cast<Object_08B4AD10>(&near_corner), transform, &near_corner);
+    func_08B4AD64(game, pointer_cast<Object_08B4AD10>(&far_corner), transform, &far_corner);
+    const float x = near_corner.f0;
+    const float y = near_corner.f4;
+    const float right = far_corner.f0;
+    const float bottom = far_corner.f4;
     result->x = x;
     result->y = y;
     result->w = bottom - y;

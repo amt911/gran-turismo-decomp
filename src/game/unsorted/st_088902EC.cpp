@@ -16,7 +16,7 @@ using namespace structured;
 
 // Looks up a0, a1, a2 with 0x0888FEF0; when found, notifies 0x088A6DE4(a2, byte-reversed word at found+4). Returns 1 if found, else 0.
 GT_FUNCTION(0x088902ECu, func_088902EC, Word, (Game &game, u32 a0, u32 a1, Ptr<Object_0881AFA0_1> third)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088902EC_found> found = func_0888FEF0(game, a0, a1);
     if (found == 0u) {
         return 0u;
@@ -27,7 +27,7 @@ GT_FUNCTION(0x088902ECu, func_088902EC, Word, (Game &game, u32 a0, u32 a1, Ptr<O
 
 // For the three pointers at a0+0x44, +0x48 and +0x4C: each non-null one is passed to 0x0888F3E0 and then 0x08B64654.
 GT_FUNCTION(0x08891014u, func_08891014, Void, (Game &game, Ptr<Object_08891014> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 index = 0u; index < 3u; ++index) {
         const u32 entry = self->f44[index];
         if (entry != 0u) {

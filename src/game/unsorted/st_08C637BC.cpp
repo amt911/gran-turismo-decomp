@@ -397,7 +397,7 @@ using namespace st_08C637BC;
 // money_get's extraction: a1 = &{input buffer, char}, a2 = &{end buffer, char}, a3 = the stream, t0 = &iostate,
 // t1 = the output string. Reads a monetary amount by the locale's pattern; returns the input iterator {buffer, char}.
 GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, Ptr<Object_08C592D4>, Ptr<Object_08C637BC_1> input, Ptr<Object_08C637BC_2> end, Ptr<Object_08C61C54_3> stream, u32 state, u32 output)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     MoneyRead_r2188 read{};
     read.slots = frame.at(0u);
     read.groups = frame.at(0x00u);

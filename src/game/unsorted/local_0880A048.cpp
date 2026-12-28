@@ -42,7 +42,7 @@ void advance_in_range(Game &game, u32 table, u32 holder) {
 // (one, or two with the second at +0x38), the member — {pointer, owned} at this + member — is released through the first
 // virtual of its vtable when present, both words cleared, and the object finishes through `finish`.
 u32 store_vtables_and_release(Game &game, u32 self, u32 member, u32 first_vtable, u32 second_vtable, u32 finish) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     put(game, self, first_vtable);
     if (second_vtable != 0u) put(game, self + 0x38u, second_vtable);
     const u32 held = word(game, self + member + 4u);
@@ -61,7 +61,7 @@ u32 store_vtables_and_release(Game &game, u32 self, u32 member, u32 first_vtable
 // virtual at vtable +0x1C8 (answer - index - 1), then the virtual at +0x1D0(this, index) names an object whose float at
 // +0x14 (0x089DA558) or +0x18 (0x089DA768) is the answer, in f0.
 float lookup_float(Game &game, u32 self, u32 index, u32 offset) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 vtable = word(game, self);
     const u32 second_slot = word(game, vtable + 0x1D0u);
     if (u8_at(game, self + 0x8Cu) != 0u) {

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B3.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
@@ -18,10 +19,11 @@ using namespace structured;
 namespace {
 
 u64 give_record_product_860(Game &game) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08B3433C, local_0, 0u);
     u64 product = ~u64{0};
-    if (signed_of(func_08B3433C(game, frame.at(0u))) >= 0) {
-        product = static_cast<u64>(word(game, frame.at(8u))) * word(game, frame.at(0xCu)) * word(game, frame.at(4u));
+    if (signed_of(func_08B3433C(game, &local_0)) >= 0) {
+        product = static_cast<u64>(local_0.f8) * local_0.fC * local_0.f4;
     }
     return product;
 }
@@ -34,28 +36,28 @@ inline constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF00
 // of the current object; otherwise makes a new float object from that field and puts it in the holder a0.
 GT_FUNCTION(0x08A394CCu, func_08A394CC, Void, (Game &game, u32 out, u32 holder_source, u32 flag, Ptr<Object_08A394CC_3> source)) {
     const s32 set = signed_of(flag);
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (set > 0) {
-        const u32 holder = frame.at(8u);
-        func_08A391F0(game, holder, holder_source);
-        const Ptr<Object_08A394CC_object> object = word(game, holder);
+        GT_LOCAL(u32, holder, 8u);
+        func_08A391F0(game, &holder, holder_source);
+        const Ptr<Object_08A394CC_object> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A394CC_node> node = source->f0;
         if (node == 0u) gt_core_null_object_check(game);
         const u32 getter = node->f0->f54;
         object->f1C = call_pointer(game, getter, {node}).f0;
-        gt_core_holder_destroy(game, holder);
+        gt_core_holder_destroy(game, &holder);
     } else {
-        const u32 holder = frame.at(0u);
-        const u32 result = frame.at(4u);
-        func_08A391F0(game, holder, holder_source);
-        const Ptr<Object_08A394CC_object_v2> object = word(game, holder);
+        GT_LOCAL(u32, holder, 0u);
+        GT_LOCAL(u32, result, 4u);
+        func_08A391F0(game, &holder, holder_source);
+        const Ptr<Object_08A394CC_object_v2> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
-        adhoc_new_float_object(game, result, object->f1C);
-        const u32 formatted = word(game, result);
-        if (out != result) gt_core_holder_reset(game, out, formatted);
-        gt_core_holder_destroy(game, result);
-        gt_core_holder_destroy(game, holder);
+        adhoc_new_float_object(game, address_of(result), object->f1C);
+        const u32 formatted = result;
+        if (out != address_of(result)) gt_core_holder_reset(game, out, formatted);
+        gt_core_holder_destroy(game, &result);
+        gt_core_holder_destroy(game, &holder);
     }
 }
 

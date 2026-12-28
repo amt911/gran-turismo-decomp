@@ -22,7 +22,7 @@ using namespace st_08C49524_r554;
 // Partial sort of halfword indices, smallest key first: makes a heap of [first, middle), lets each smaller element of [middle, last)
 // replace its top, then sorts it with 0x08C49480. The fourth argument is the comparer {column, table}.
 GT_FUNCTION(0x08C49524u, func_08C49524, Void, (Game &game, Ptr<u16> first, Ptr<s16> middle, Ptr<u16> last, Ptr<Object_08C49524_3> comparer)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const s32 count = signed_of(middle - first) >> 1;
     const u32 column = comparer->f0;
     const Ptr<Object_08C49524_table> table = comparer->f4;

@@ -30,7 +30,7 @@ namespace {
 
 // func_08B851D0 / func_08B87514(o, p) -> o: the virtual +0x9C of p, called with (o, p).
 u32 virtual_of_second(Game &game, u32 first, u32 second) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     (void)call_virtual(game, second, 0x9Cu, {first, second});
     return first;
 }
@@ -38,8 +38,8 @@ u32 virtual_of_second(Game &game, u32 first, u32 second) {
 } // namespace
 
 // Calls 0x08A76AB4(a0, 0x08CF6ED8), then tail-calls func_08824838(a0, a1).
-GT_FUNCTION(0x08824F30u, func_08824F30, Word, (Game &game, Ptr<Object_08808608> object, u32 argument)) {
-    Frame frame(game, 0x10u);
+GT_FUNCTION(0x08824F30u, func_08824F30, Word, (Game &game, Ptr<u32> object, u32 argument)) {
+    GT_FRAME(0x10u);
     (void)func_08A76AB4(game, object, 0x08CF6ED8u);
     frame.close();
     return func_08824838(game, object, argument);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08824F30u, func_08824F30, Word, (Game &game, Ptr<Object_08808608> 
 // When a1 >= 0 and 0x088D9F80 answers above a1 (signed) and the word at a0 + 0x14C is nonzero, tail-calls
 // 0x088F8D58(that word, a1); otherwise returns 0.
 GT_FUNCTION(0x088DA5F4u, func_088DA5F4, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 limit)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (signed_of(limit) < 0) return 0u;
     const u32 result = func_088D9F80(game, self);
     if (signed_of(limit) < signed_of(result)) {
@@ -64,7 +64,7 @@ GT_FUNCTION(0x088DA5F4u, func_088DA5F4, Word, (Game &game, Ptr<Object_08865F04_2
 // Calls 0x08A005C0(self, value); if value equals self->+0x120 it calls 0x0896A824(value, 1), 0x089663BC(self->+0x120, 1)
 // and tail-calls 0x089662F8(self->+0x120, 1); otherwise returns self->+0x120.
 GT_FUNCTION(0x0899261Cu, func_0899261C, Word, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_0899261C_1> value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A005C0(game, self, value);
     const Ptr<Object_08808D54> current = self->f120;
     if (value != current) return current;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A15534u, func_08A15534, Word, (Game &game, Ptr<Object_08A15534> 
 // Looks up 0x08ADB278(a0, 0x08C90EA4); while a1 is set and the found record's word +0x198 stays positive, calls
 // 0x08AD96D8(a0, 0.0f) repeatedly.
 GT_FUNCTION(0x08ADC27Cu, func_08ADC27C, Void, (Game &game, u32 object, u32 nonzero)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08ADC27C_found> found = func_08ADB278(game, object, 0x08C90EA4u);
     if (found == 0u) return;
     while (nonzero != 0u && static_cast<s32>(found->f198) > 0) {
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B87514u, func_08B87514, Word, (Game &game, Ptr<Object_08A80F84> 
 // Calls the virtual at +0x24 of a0 on the record at a1 (see call_record_virtual); v0 = its result,
 // v1 = the low byte of its high result word placed in a frame slot and read back as a word.
 GT_FUNCTION(0x08C59DE0u, func_08C59DE0, DoubleWord, (Game &game, Ptr<Object_08C59DE0> object, Ptr<Object_08C59DE0_1> record, u32 third, u32 fourth)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08C59DE0_table> table = object->f0;
     const u32 tag = record->f4;
     const u32 record_word = record->f0;

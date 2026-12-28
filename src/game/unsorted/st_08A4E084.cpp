@@ -25,7 +25,7 @@ using namespace structured;
 // +0x70, summing the sizes, making a 6-byte reference with 0x08A4F5C0 and handing it to 0x08A4F3CC (nonzero returns -1
 // at once); clears the +0x70 at the end. Returns the size sum, or -1 on failure.
 GT_FUNCTION(0x08A4E084u, func_08A4E084, Word, (Game &game, Ptr<Object_08A4DE78> self, u32 first, s32 count)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     if (count <= 0) {
         return 0u;
     }
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A4E084u, func_08A4E084, Word, (Game &game, Ptr<Object_08A4DE78> 
 
 // Registers a handler (a1) with 0x08B0C5C0(a1, 0, a2, 0) and answers 0; a null a1 is ignored and answers 0x80460008.
 GT_FUNCTION(0x08A50250u, func_08A50250, Word, (Game &game, u32, u32 handler, u32 extra)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (handler == 0u) return 0x80460008u;
     func_08B0C5C0(game, handler, 0u, extra, 0u);
     return 0u;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A50250u, func_08A50250, Word, (Game &game, u32, u32 handler, u32
 // a0 = object, a1 = a reference whose halfword at +4 picks the target: 0 the list at +0x10 (else +8), otherwise the one at +0xC,
 // or, when that is null, the list at +8 with a new reference made by 0x08A4F5C0.
 GT_FUNCTION(0x08A50288u, func_08A50288, Word, (Game &game, Ptr<Object_08A50288> object, Ptr<Object_08A4EE1C_1> reference)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (reference->f4 == 0u) {
         Ptr<Object_08A4F73C> target = object->f10;
         if (target == 0u) target = object->f8;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A50288u, func_08A50288, Word, (Game &game, Ptr<Object_08A50288> 
 // a0 = object, a1 = a reference whose halfword at +4 picks the target: 0 the list at +0x10 (else +8), otherwise the one at +0xC,
 // or, when that is null, the list at +8 with a new reference made by 0x08A4F5C0.
 GT_FUNCTION(0x08A50328u, func_08A50328, Word, (Game &game, Ptr<Object_08A50288> object, Ptr<Object_08A4F750_1> reference)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (reference->f4 == 0u) {
         Ptr<Object_08A4F73C> target = object->f10;
         if (target == 0u) target = object->f8;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A50328u, func_08A50328, Word, (Game &game, Ptr<Object_08A50288> 
 // The map at a0+0x14: with a name (a1) erases the first node whose value has that name; with a null name destroys every value
 // and empties the map.
 GT_FUNCTION(0x08A508E0u, func_08A508E0, Void, (Game &game, Ptr<Object_08A508E0> owner, Ptr<u8> name)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_08C1CC2C> map = address_of(owner->f14);
     const Ptr<Object_08B5F174> header = address_of(map->f4);
     const u32 size = map->f4.f10.f0;
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08A508E0u, func_08A508E0, Void, (Game &game, Ptr<Object_08A508E0> 
 // (self): builds a record on the stack, runs the self's method at vtable+0x108 on it, releases the text record it holds,
 // installs a new object at self+0x38 and registers two callbacks on self.
 GT_FUNCTION(0x08A55774u, func_08A55774, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 record = frame.at(4u);
     const Ptr<Object_0880FA20_table> vtable = self->f0;
     const u32 method = vtable->f108;

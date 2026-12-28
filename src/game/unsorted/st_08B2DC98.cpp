@@ -19,7 +19,7 @@ using namespace structured;
 // Calls 0x08C7A888 then 0x08C7A8A8 (a0 = first result); stores the mask a1 at 0x08D68D5C and bumps 0x08D68D60 when bits
 // 16..19 are set. Calls the callback (+8) of every list entry at 0x08D773F8 with (a0 = mask, a1 = object+0xC). Returns 0.
 GT_FUNCTION(0x08B2DC98u, func_08B2DC98, Word, (Game &game, u32 a0, u32 mask)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 answer = call_address(game, 0x08C7A888u, {a0, mask}).v0;
     const u32 result = answer;
     put(game, 0x08D68D5Cu, mask);
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08B2DC98u, func_08B2DC98, Word, (Game &game, u32 a0, u32 mask)) {
 // Packs the six halfwords of the record at a0 into an 8-byte stack buffer (a halfword, five bytes, a zero byte) and
 // calls 0x08B1B668(buffer, ...), whose result it returns.
 GT_FUNCTION(0x08B2DE94u, func_08B2DE94, DoubleWord, (Game &game, Ptr<Object_08B2DE94> record)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 buffer = frame.at(0u);
     const u32 last = record->fA;
     const u32 first = record->f0;
@@ -58,33 +58,33 @@ GT_FUNCTION(0x08B2DE94u, func_08B2DE94, DoubleWord, (Game &game, Ptr<Object_08B2
 // would-block/error/flag, else fills the buffer and dispatches complete messages through vtable +0xB0.
 GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, Ptr<Object_08B46270> self, Ptr<Object_08B4665C_1> packet, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x40u);
-    const u32 header = frame.at(8u);
-    const u32 size_word = frame.at(4u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(Object_08B3F7CC, header, 8u);
+    GT_LOCAL(u32, size_word, 4u);
     const Ptr<Object_0880D054_2> buffer = self + 0x8Du;
-    func_08B3FA98(game, header);
+    func_08B3FA98(game, &header);
     const u32 socket = packet->f0;
-    put(game, size_word, 0x2400u);
-    const u32 answer = call_address(game, 0x08C7AE30u, {socket, buffer, size_word, 0u, 1u, 0x2400u}).v0;
+    size_word = 0x2400u;
+    const u32 answer = call_address(game, 0x08C7AE30u, {socket, buffer, address_of(size_word), 0u, 1u, 0x2400u}).v0;
     if (answer == 0x80410709u || signed_of(answer) < 0 || flag != 0u) {
         return;
     }
-    func_08B3F7CC(game, header, address_of(packet->f1A));
+    func_08B3F7CC(game, &header, address_of(packet->f1A));
     const u32 listening = self->f4;
     if (listening == 0u) return;
 
     const u32 carried = word(game, packet + 0x34u);
     if (carried != 0u) {
-        gt_libc_memmove(game, address_of(buffer->f0[carried]), address_of(buffer->f0[0u]), word(game, size_word));
+        gt_libc_memmove(game, address_of(buffer->f0[carried]), address_of(buffer->f0[0u]), size_word);
         const Ptr<Object_0880D054_2> kept = word(game, packet + 0x40u);
         gt_libc_memcpy(game, buffer, address_of(kept->f0[0u]), word(game, packet + 0x34u));
         const u32 added = word(game, packet + 0x34u);
-        const u32 kept_size = word(game, size_word);
+        const u32 kept_size = size_word;
         put(game, packet + 0x34u, 0u);
-        put(game, size_word, kept_size + added);
+        size_word = kept_size + added;
     }
 
-    u32 length = word(game, size_word);
+    u32 length = size_word;
     u32 position = 0u;
     do {
         const Ptr<Object_08B4665C_message> message = buffer + position;
@@ -104,8 +104,8 @@ GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, Ptr<Object_08B46270> 
         const Ptr<Object_08B400F0_table> vtable = self->f0;
         const u32 handler = vtable->fB0;
         low_word_before(game, vtable);
-        call_address(game, handler, {self, header, message, size, message, remaining});
-        length = word(game, size_word);
+        call_address(game, handler, {self, address_of(header), message, size, message, remaining});
+        length = size_word;
     } while (signed_of(position) < signed_of(length));
 }
 

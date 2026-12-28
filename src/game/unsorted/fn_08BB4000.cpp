@@ -17,7 +17,8 @@ using namespace structured;
 // record whose float at +8 is the sort key); the global 0x08D75F5C is the allocator's state, created on first use.
 // a1 non-zero (or a2 == a0 + 4) sorts before unconditionally.
 GT_FUNCTION(0x08BB404Cu, func_08BB404C, Void, (Game &game, Ptr<Object_08BB404C> self, u32 flag, Ptr<Object_08B5F174> node, Ptr<Object_08BB404C_3> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
     const Ptr<Object_08B5F174> end = address_of(self->f4);
     u32 insert_left;
     if (flag != 0u) {
@@ -74,20 +75,20 @@ GT_FUNCTION(0x08BB404Cu, func_08BB404C, Void, (Game &game, Ptr<Object_08BB404C> 
                 final = true;
                 break;
             }
-            put(game, frame.at(0u), block);
+            local_0.f0 = block;
             const u32 slot = list->f18;
             const Ptr<Object_08BB1314_1> begin = list->f4;
             const u32 capacity_end = list->f8;
             list->f18 = slot + (slot >> 1);
             if (begin == capacity_end) {
-                func_08BB13D4(game, list, pointer_cast<Object_08BB13D4_1>(begin), frame.at(0u));
+                func_08BB13D4(game, list, pointer_cast<Object_08BB13D4_1>(begin), &local_0);
             } else {
                 if (begin != 0u) begin->f0 = block;
                 const Ptr<Object_08BB1314_1> next_begin = (begin != 0u ? u32(list->f4) : begin.address) + 4u;
                 list->f4 = next_begin;
             }
             list->f1C = count + list->f1C;
-            const Ptr<Object_08BB1544_name> allocated = word(game, frame.at(0u));
+            const Ptr<Object_08BB1544_name> allocated = local_0.f0;
             allocated->f4[0u].f0 = count;
             const u32 total = count + list->f20;
             list->f20 = total;
@@ -193,7 +194,7 @@ GT_FUNCTION(0x08BB4368u, func_08BB4368, Void, (Game &game, Ptr<Object_08BB404C> 
             node = next;
         }
     }
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08BB404C(game, tree, 0u, parent, key);
 }
 
@@ -205,7 +206,8 @@ GT_FUNCTION(0x08BB4368u, func_08BB4368, Void, (Game &game, Ptr<Object_08BB404C> 
 // max(need, growth) units from func_08B2B4D8(0x10, bytes) (0 when that fails) is recorded in the vector (func_08BB13D4 when
 // full), growth *= 1.5, and the block is put into the address-ordered ring, merged with the neighbours that touch it.
 GT_FUNCTION(0x08BB6964u, func_08BB6964, Word, (Game &game, u32 request)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
     constexpr Ptr<Object_08BB13D4> state = 0x08D75F5Cu;
     constexpr Ptr<u8> guard = 0x08D75F50u;
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(*guard))) == 0u) {
@@ -255,7 +257,7 @@ GT_FUNCTION(0x08BB6964u, func_08BB6964, Word, (Game &game, u32 request)) {
         u32 units = state->f18;
         if (!(need < units)) units = need;
         const u32 memory = func_08B2B4D8(game, 0x10u, units << 3);
-        put(game, frame.at(0u), memory);
+        local_0.f0 = memory;
         if (memory == 0u) {
             return 0u;
         }
@@ -264,7 +266,7 @@ GT_FUNCTION(0x08BB6964u, func_08BB6964, Word, (Game &game, u32 request)) {
         const u32 vector_capacity = state->f8;
         state->f18 = growth + (growth >> 1);
         if (vector_end == vector_capacity) {
-            func_08BB13D4(game, state, pointer_cast<Object_08BB13D4_1>(vector_end), frame.at(0u));
+            func_08BB13D4(game, state, pointer_cast<Object_08BB13D4_1>(vector_end), &local_0);
         } else {
             if (vector_end != 0u) {
                 vector_end->f0 = memory;
@@ -272,7 +274,7 @@ GT_FUNCTION(0x08BB6964u, func_08BB6964, Word, (Game &game, u32 request)) {
             }
             state->f4 = vector_end + 4u;
         }
-        const Ptr<Object_08BB1544_name> fresh = word(game, frame.at(0u));
+        const Ptr<Object_08BB1544_name> fresh = local_0.f0;
         state->f1C = units + state->f1C;
         fresh->f4[0u].f0 = units;
         const u32 total = units + state->f20;

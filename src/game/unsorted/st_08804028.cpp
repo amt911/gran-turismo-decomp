@@ -30,7 +30,7 @@ using namespace structured;
 // The object both factories build: 0x1C bytes, vtable 0x08CB8BD8, members at +0x14 and +0x18, handed to the owner
 // through a frame slot.
 static u32 create_object_300(Game &game, u32 owner, u32 first, u32 second) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = func_08A5BC20(game, 0x1Cu, 4u);
     func_08A76ACC(game, object);
     put(game, object, 0x08CB8BD8u);
@@ -43,7 +43,7 @@ static u32 create_object_300(Game &game, u32 owner, u32 first, u32 second) {
 // Runs the static constructor list (cursor at 0x08CDC504) once, then registers 0x08C7C430 with 0x08B76A84 and sets
 // the done flag at 0x08CE1400.
 GT_FUNCTION(0x08804028u, func_08804028, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 done = u8_at(game, 0x08CE1400u);
     if (done != 0u) {
         return done;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08805320u, func_08805320, Void, (Game &game, u32 phase, u32 priori
     if (phase == 1u) {
         if (priority != 0xFFFFu) return;
         {
-            Frame frame(game, 0x10u);
+            GT_FRAME(0x10u);
             func_08AD09AC(game, 0x08CE27F4u);
             func_08AC2B20(game, 0x08CE27F0u, 0x08CE27F4u, 0x08CDC5ACu);
         }
@@ -105,13 +105,14 @@ GT_FUNCTION(0x08805320u, func_08805320, Void, (Game &game, u32 phase, u32 priori
 // (unused, a1 = key, a2 = count, a3 = object slot): if count > 0, asks the object for an index (virtual +0x3C) and
 // writes it, with its word of the table at 0x08C87CEC, into the record found for the key.
 GT_FUNCTION(0x08806558u, adhoc_init_0021D8_setRank, Void, (Game &game, u32, u32 key, s32 count, Ptr<Object_08806558_3> object_slot)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
     const u32 object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 index = call_virtual(game, object, 0x3Cu, {object}).v0;
-    func_08A57854(game, frame.at(0u), key);
-    Ptr<Object_08806558_entry> entry = word(game, frame.at(0u));
+    func_08A57854(game, &local_0, key);
+    Ptr<Object_08806558_entry> entry = local_0;
     if (entry == 0u) gt_core_null_object_check(game);
     Ptr<Object_08806558_record> record = entry->f1C;
     if (record == 0u) {
@@ -119,7 +120,7 @@ GT_FUNCTION(0x08806558u, adhoc_init_0021D8_setRank, Void, (Game &game, u32, u32 
         if (entry == 0u) gt_core_null_object_check(game);
         record = entry->fC;
     }
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
     const Ptr<Object_08806558_table_entry> table_entry = 0x08C87CECu + index * 4u;
     const u32 value = table_entry->f0;
     record->f0 = index;
@@ -129,18 +130,18 @@ GT_FUNCTION(0x08806558u, adhoc_init_0021D8_setRank, Void, (Game &game, u32, u32 
 // (result, a1 = pointer to text): builds a 60-byte value from the text; if its copy starts with a nonzero word,
 // assigns the string 0x08CF6ED8 to result, else assigns what 0x08A32350 produces. Returns result.
 GT_FUNCTION(0x08808690u, func_08808690, Void, (Game &game, u32 result, Ptr<Object_08808690_1> text_slot)) {
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const u32 built = frame.at(0x50u);
     const u32 copy = frame.at(8u);
-    const u32 holder = frame.at(0u);
+    GT_LOCAL(u32, holder, 0u);
     func_08B10204(game, built, text_slot->f0, 1u);
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, copy + offset, word(game, built + offset));
     if (word(game, copy) != 0u) {
         func_08A40C14(game, result, 0x08CF6ED8u);
         return;
     }
-    func_08A32A94(game, holder);
-    const Ptr<Object_08A32350> source = word(game, holder);
+    func_08A32A94(game, &holder);
+    const Ptr<Object_08A32350> source = holder;
     u32 item = word(game, frame.at(0x28u));
     if (source == 0u) {
         gt_core_null_object_check(game);
@@ -148,10 +149,10 @@ GT_FUNCTION(0x08808690u, func_08808690, Void, (Game &game, u32 result, Ptr<Objec
     }
     func_08A32350(game, source, item, word(game, frame.at(0x18u)));
     gt_libc_free(game, item);
-    const Ptr<Object_08808690_published> published = word(game, holder);
+    const Ptr<Object_08808690_published> published = holder;
     if (published == 0u) gt_core_null_object_check(game);
     func_08A40C24(game, result, address_of(published->f14));
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
 }
 
 // (owner, first, second): creates an object with the two members and hands it to the owner.
@@ -167,7 +168,7 @@ GT_FUNCTION(0x08808CC8u, func_08808CC8, Word, (Game &game, u32 owner, u32 first,
 // Initialises self: sends it the text 0x08C98334 (virtual +0x108), installs a new weakly retained object at +0x38 and
 // registers its handlers.
 GT_FUNCTION(0x0880AFACu, func_0880AFAC, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 handler = self->f0->f108;
     func_08B85EB8(game, frame.at(4u), 0x08C98334u, frame.at(1u));
     call_pointer(game, handler, {self, frame.at(4u)});
@@ -191,7 +192,7 @@ GT_FUNCTION(0x0880AFACu, func_0880AFAC, Word, (Game &game, Ptr<Object_08808D54> 
 // Constructs self: vtables, a zeroed 28-byte block at +0xE8 and at +0xEC the global at 0x08D75000, which is set up
 // when 0x08B6441C answers non-zero for the guard byte at 0x08D74FF8.
 GT_FUNCTION(0x0880B41Cu, func_0880B41C, Void, (Game &game, Ptr<Object_0880AE58> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
     self->f0 = 0x08CBA3A0u;
     self->f38 = 0x08CBA5D8u;
@@ -213,7 +214,7 @@ GT_FUNCTION(0x0880B41Cu, func_0880B41C, Void, (Game &game, Ptr<Object_0880AE58> 
 // (self, value): runs 0x0886923C and 0x088692E8 on the member at +0x30, then stores value at +0x200.
 GT_FUNCTION(0x0880B5E8u, func_0880B5E8, Word, (Game &game, Ptr<Object_0880B5E8> self, u32 value)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_0886923C(game);
     result = func_088692E8(game, self + 0x30u);
     self->f200 = value;

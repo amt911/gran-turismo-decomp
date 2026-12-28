@@ -24,7 +24,7 @@ void release_text(Game &game, u32 data) {
 // hands the target (word at self + 12) and the token's text to `apply`.
 template <class Apply>
 void keyword_property(Game &game, u32 self, u32 parser, Apply apply) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08B88F44(game, frame.at(8u), self + 4u);
     func_08B85EB8(game, frame.at(4u), 0x08CA3960u, frame.at(3u));
     u32 mine = word(game, frame.at(8u));

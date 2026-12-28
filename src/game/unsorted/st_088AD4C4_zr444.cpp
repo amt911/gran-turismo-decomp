@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088AD4C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B4.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/shared.hpp"
@@ -20,50 +21,50 @@ using namespace structured;
 // Computes a pair of floats for out from the object (+0x3E0, +0x3E4, current 40-byte entry at +0x284, +0x42C, +0x430), a
 // 4-float vector and a further record. Arguments: object, out, vector, record.
 GT_FUNCTION(0x088AD4C4u, func_088AD4C4, Void, (Game &game, Ptr<Object_088AB42C> object, Ptr<Object_088AD4C4_1> out, Ptr<Vector4> vector, u32 record)) {
-    Frame frame(game, 0x70u);
-    const u32 copy = frame.at(0u);
-    const u32 pair = frame.at(8u);
-    const u32 turned = frame.at(0x10u);
-    const u32 pushed = frame.at(0x18u);
-    const u32 quad = frame.at(0x20u);
+    GT_FRAME(0x70u);
+    GT_LOCAL(float[2], copy, 0u);
+    GT_LOCAL(Object_08B4ABCC_1, pair, 8u);
+    GT_LOCAL(Object_088AB868, turned, 0x10u);
+    GT_LOCAL(Object_088AB868, pushed, 0x18u);
+    GT_LOCAL(Vector4, quad, 0x20u);
     const float negated = -object->f3E0.f4;
     const float vector_z = vector->z;
     const float vector_y = vector->y;
     const float vector_w = vector->w;
     const float lateral = object->f3E0.f0;
     const float vector_x = vector->x;
-    put_float(game, quad + 8u, vector_z);
-    put_float(game, quad + 4u, vector_y);
-    put_float(game, quad + 0xCu, vector_w);
-    put_float(game, pair + 4u, lateral);
-    put_float(game, quad, vector_x);
-    put_float(game, pair, negated);
+    quad.z = vector_z;
+    quad.y = vector_y;
+    quad.w = vector_w;
+    pair.f4 = lateral;
+    quad.x = vector_x;
+    pair.f0 = negated;
     const float constant = float_at(game, 0x08CDD108u);
       // left in v0 for a callee that does not write it
-    func_08B4D0C8(game, quad);
-    func_08B4AD90(game, turned, quad, pair);
+    func_08B4D0C8(game, pointer_cast<Object_08B4D0C8>(&quad));
+    func_08B4AD90(game, &turned, &quad, pointer_cast<Object_088AB868_2>(&pair));
     u32 index = bits(object->f3E0.f8);
-    const float projected = func_08B4ABEC(game, object + 0x284u + index * 40u, turned);
+    const float projected = func_08B4ABEC(game, object + 0x284u + index * 40u, pointer_cast<Object_088AB868_2>(&turned));
     const float divisor = object->f430;
     index = bits(object->f3E0.f8);
     const float scaled = -1.0f / divisor;
-    func_088AB868(game, pushed, vector, object + 0x284u + index * 40u);
+    func_088AB868(game, &pushed, vector, object + 0x284u + index * 40u);
     const float product = psp_mul(projected, scaled);
     const float inverse = 1.0f / object->f42C;
-    const float along = func_08B4ABCC(game, pushed, pair);
+    const float along = func_08B4ABCC(game, pointer_cast<Object_08B4ABCC>(&pushed), &pair);
     const float denominator = inverse + psp_mul(product, along);
     float factor = 0.0f;
     if (denominator != 0.0f) {  // a NaN denominator is divided by too
-        const float cross = func_08B4ABCC(game, record, pair);
+        const float cross = func_08B4ABCC(game, record, &pair);
         factor = psp_mul(-(constant + 1.0f), cross) / denominator;
     }
-    const float x = float_at(game, pair);
-    const float y = float_at(game, pair + 4u);
-    put_float(game, copy, x);
-    put_float(game, copy + 4u, y);
-    func_08B4A560(game, copy, factor);
-    const float result_y = float_at(game, copy + 4u);
-    const float result_x = float_at(game, copy);
+    const float x = pair.f0;
+    const float y = pair.f4;
+    copy[0] = x;
+    copy[1] = y;
+    func_08B4A560(game, &copy[0], factor);
+    const float result_y = copy[1];
+    const float result_x = copy[0];
     out->f4 = result_y;
     out->f0 = result_x;
 }
@@ -72,7 +73,9 @@ GT_FUNCTION(0x088AD4C4u, func_088AD4C4, Void, (Game &game, Ptr<Object_088AB42C> 
 // 2, or for another mode possibly the mode byte.
 // Mode 2 may query a virtual function and measure an angle (088DF13C, 088BC0C4, 0893C60C) against the thresholds.
 GT_FUNCTION(0x088C0DCCu, func_088C0DCC, Word, (Game &game, Ptr<Object_088BBA00_1> self, u32 flag_a, u32 flag_b, u32 flag_c, float angle, float angle2)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
     const Ptr<Object_088BB57C> info = self->f24;
     const u32 mode = info->fF;
     const float small = float_of(0x3E8E38E4u);
@@ -110,12 +113,12 @@ GT_FUNCTION(0x088C0DCCu, func_088C0DCC, Word, (Game &game, Ptr<Object_088BBA00_1
             const Ptr<float> values = func_088DF13C(game, first, second);
             const float measured_angle = func_088BC0C4(game, holder, byte0, byte1, 0u, *values);
             const Ptr<Object_088BC000_result> model = pointer_cast<Object_088BC000_result>(self->f4.f4);
-            put_float(game, frame.at(4u), measured_angle);
-            put_float(game, frame.at(0u), model->f704);
-            const float measured = func_0893C60C(game, frame.at(4u), frame.at(0u));
-            put_float(game, frame.at(4u), measured);
-            if (measured < 0.0f) put_float(game, frame.at(4u), -measured);
-            const float magnitude = float_at(game, frame.at(4u));
+            local_4 = measured_angle;
+            local_0 = model->f704;
+            const float measured = func_0893C60C(game, &local_4, &local_0);
+            local_4 = measured;
+            if (measured < 0.0f) local_4 = -measured;
+            const float magnitude = local_4;
             if (third < magnitude) {
                 return 1u;
             }

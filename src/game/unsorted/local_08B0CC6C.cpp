@@ -12,7 +12,7 @@ namespace {
 // func_08B0CC6C / func_08B0CCEC: the object at a0 gets its vtable, the 8-byte value at a1 and the byte a2; v0 = 0x08B0C9B8.
 u32 build_object(Game &game, u32 self, u32 source, u32 a2) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B0CBCC(game, self);
     put(game, self, 0x08CD7B68u);
     put(game, self + 0x20u, 0u);

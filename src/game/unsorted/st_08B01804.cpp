@@ -35,7 +35,19 @@ using namespace st_08B01804;
 // +2 equals `key`, starting from the signed halfword slot at +0xEC of the 240-byte table entry `index` (negative: none).
 // Answers the node, or 0; also fills the caller's walk state at the frame's sp.
 GT_FUNCTION(0x08B01804u, func_08B01804, Word, (Game &game, Ptr<Object_08AFD994_1> owner, u32 index, u32 key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
+    GT_LOCAL(u32, local_28, 0x28u);
+    GT_LOCAL(u32, local_2C, 0x2Cu);
     const s32 slot = s16_at(game, owner->f0.f0 + index * 240u + 0xECu);
     if (slot < 0) {
         return 0u;
@@ -43,18 +55,18 @@ GT_FUNCTION(0x08B01804u, func_08B01804, Word, (Game &game, Ptr<Object_08AFD994_1
     const Ptr<Object_089AFA10_2> links = owner + 0x44u;
     const Ptr<Object_08B00E90_base> base = pointer_cast<Object_08B00E90_base>(links->f0);
     const Ptr<Object_08B01070> first = base + static_cast<u32>(slot) * 8u;
-    const u32 scratch = word(game, frame.at(0u));
-    put(game, frame.at(0x20u), scratch);
-    put(game, frame.at(0xCu), 0u);
-    put(game, frame.at(8u), first);
-    put(game, frame.at(4u), links);
-    put(game, frame.at(0x10u), scratch);
-    put(game, frame.at(0x14u), links);
-    put(game, frame.at(0x18u), first);
-    put(game, frame.at(0x1Cu), 0u);
-    put(game, frame.at(0x24u), links);
-    put(game, frame.at(0x28u), first);
-    put(game, frame.at(0x2Cu), 0u);
+    const u32 scratch = local_0;
+    local_20 = scratch;
+    local_C = 0u;
+    local_8 = first;
+    local_4 = links;
+    local_10 = scratch;
+    local_14 = links;
+    local_18 = first;
+    local_1C = 0u;
+    local_24 = links;
+    local_28 = first;
+    local_2C = 0u;
     for (Ptr<Object_08B01070> node = first; node != 0u;) {
         if (node->f2 == static_cast<s32>(key)) {
             return node;
@@ -70,7 +82,7 @@ GT_FUNCTION(0x08B01804u, func_08B01804, Word, (Game &game, Ptr<Object_08AFD994_1
 // record+0xE2 is set, walks the 240-byte-node chain starting at the item *(holder)+0x7C indexed by record+0xEA, calling
 // 0x08B03E1C(*holder, a1, node, a2) for nodes other than the record and stepping by 0x08C46D74's signed halfword index.
 GT_FUNCTION(0x08B04B40u, func_08B04B40, Word, (Game &game, Ptr<Object_08B04B40> holder, u32 first_arg, u32 second_arg)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 sp = frame.at(0u);
     const Ptr<Object_08B047D0_1> record = func_08B03B98(game, pointer_cast<Object_08B03B98>(holder), first_arg);
     func_08B04A40(game, holder->f0, record, second_arg);

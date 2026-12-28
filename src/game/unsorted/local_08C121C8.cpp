@@ -13,7 +13,7 @@ namespace {
 // pointers advancing together. v0 ends as the advanced destination (a2 when the range is empty).
 void copy_elements(Game &game, u32 begin, u32 end, u32 destination, u32 stride, u32 release) {
     if (begin != end) {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         u32 source = begin;
         do {
             if (destination != 0u) call_address(game, release, {destination, source});

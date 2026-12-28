@@ -35,7 +35,9 @@ bool jump_too_far(u32 current, u32 reference) {
 GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 now)) {
     constexpr u32 kPoseA = 0x28u;
     constexpr u32 kPoseB = 0x5Cu;
-    Frame frame(game, 0xF0u);
+    GT_FRAME(0xF0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
 
     constexpr float kTwoPi = float_of(0x40C90FDBu);   // 6.2831855
     constexpr float kPi = float_of(0x40490FDBu);      // 3.1415927
@@ -132,13 +134,13 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
                 // added for the two marked kinds, as 0x0895A5AC does).
                 func_08959704(game, state, frame.at(kPoseB), record3c, now - record3c->f0);
                 float ratio = static_cast<float>(range) / static_cast<float>(50 * static_cast<s32>(u8_at(game, kTable + 5u)));
-                put_float(game, frame.at(8u), ratio);
+                local_8 = ratio;
                 const u32 blend_kind = u8_at(game, kTable + 4u);
                 if (blend_kind == 2u) ratio = ratio + 0.5f;
                 else if (blend_kind == 3u) ratio = ratio + 1.0f;
-                put_float(game, frame.at(8u), ratio);
+                local_8 = ratio;
                 const float inverse = 1.0f - ratio;
-                put_float(game, frame.at(4u), inverse);
+                local_4 = inverse;
                 for (u32 i = 0; i < 2u; ++i) {
                     const u32 to = frame.at(kPoseA + 8u) + 4u * i;
                     const u32 from = frame.at(kPoseB + 8u) + 4u * i;
@@ -148,10 +150,10 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
                               float_at(game, frame.at(kPoseB + 0x18u)) * inverse);
                 put_float(game, frame.at(kPoseA + 0x14u), float_at(game, frame.at(kPoseA + 0x14u)) * ratio +
                               float_at(game, frame.at(kPoseB + 0x14u)) * inverse);
-                const float turned = func_0893C6A8(game, frame.at(8u), frame.at(kPoseA + 0x10u), frame.at(4u), frame.at(kPoseB + 0x10u));
+                const float turned = func_0893C6A8(game, &local_8, frame.at(kPoseA + 0x10u), &local_4, frame.at(kPoseB + 0x10u));
                 put_float(game, frame.at(kPoseA + 0x10u), turned);
-                put_float(game, frame.at(kPoseA + 0x1Cu), float_at(game, frame.at(kPoseA + 0x1Cu)) * float_at(game, frame.at(8u)) +
-                              float_at(game, frame.at(kPoseB + 0x1Cu)) * float_at(game, frame.at(4u)));
+                put_float(game, frame.at(kPoseA + 0x1Cu), float_at(game, frame.at(kPoseA + 0x1Cu)) * local_8 +
+                              float_at(game, frame.at(kPoseB + 0x1Cu)) * local_4);
             }
         }
     }
@@ -263,9 +265,9 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
     float f23 = 0.0f;
     float f24 = 0.0f;
     if (!pose_valid) {
-        func_08B498AC(game, frame.at(8u), frame.at(0xCu), float_at(game, frame.at(kPoseA + 0x10u)));
+        func_08B498AC(game, address_of(local_8), frame.at(0xCu), float_at(game, frame.at(kPoseA + 0x10u)));
         const float sine = float_at(game, frame.at(0xCu));
-        const float cosine = float_at(game, frame.at(8u));
+        const float cosine = local_8;
         const float ahead = float_at(game, frame.at(kPoseA + 0x14u));
         const float neg_sine = -sine;
         const float side = float_at(game, frame.at(kPoseA + 0x18u));
@@ -304,13 +306,13 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
 
     // 0x0895AA68: the drift/offset correction of the pair_value.
     float f4 = float_at(game, frame.at(kPoseA + 0x10u));
-    put_float(game, frame.at(4u), f4);
+    local_4 = f4;
     if (!pose_valid) {
         const u32 lanes = u8_at(game, kTable + 0xFu);
         if (lanes != 0u && !(static_cast<s32>(300u * lanes) < range)) {
             f4 = f4 + float_at(game, kGain2 + 0x14u) * float_at(game, frame.at(kPoseA + 0x1Cu)) /
                           float_at(game, kGain1 + 0x14u);
-            put_float(game, frame.at(4u), f4);
+            local_4 = f4;
         }
     }
     {
@@ -362,7 +364,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
             if (holder == 0u || state->fD != 0u) {
                 // 0x0895AD54: no correction, the state's own angle is the offset.
                 pose_valid = true;
-                put_float(game, frame.at(4u), state->euler[2u]);
+                local_4 = state->euler[2u];
             } else {
                 put_float(game, frame.at(kPoseB), state->position[0u]);
                 put_float(game, frame.at(kPoseB + 4u), state->position[1u]);
@@ -372,17 +374,17 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
                 const u32 answered = call_pointer(game, method, {holder, state->f0[0u], frame.at(kPoseB), frame.at(0x20u), frame.at(0xCu)}).v0;
                 if (answered != 0u) {
                     const float direction = func_08B4A430(game, -float_at(game, frame.at(0x20u)), float_at(game, frame.at(0x24u)));
-                    put_float(game, frame.at(8u), direction);
+                    local_8 = direction;
                     float difference =
-                        func_0893C60C(game, frame.at(8u), address_of(state->euler[2u]));
+                        func_0893C60C(game, &local_8, address_of(state->euler[2u]));
                     if (difference < 0.0f) difference = -difference;
                     if (kHalfPi3 < difference) {
-                        put_float(game, frame.at(0u), float_at(game, frame.at(8u)) + kPi);
+                        put_float(game, frame.at(0u), local_8 + kPi);
                         const float wrapped = func_0893C54C(game, frame.at(0u));
-                        put_float(game, frame.at(8u), wrapped);
+                        local_8 = wrapped;
                     }
                     pose_valid = true;
-                    put_float(game, frame.at(4u), float_at(game, frame.at(8u)));
+                    local_4 = local_8;
                 }
             }
         }
@@ -395,7 +397,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
         state->velocity.f0[0u] = float_at(game, frame.at(kPoseA + 0x14u));
         state->velocity.f0[1u] = float_at(game, frame.at(kPoseA + 0x18u));
     } else {
-        const float angle = func_0893C60C(game, frame.at(4u), address_of(state->euler[2u]));
+        const float angle = func_0893C60C(game, &local_4, address_of(state->euler[2u]));
         const float gain = float_at(game, kGain1 + 0x14u);
         const float spring_now = state->f6F8;
         float drift = angle * gain - float_at(game, kGain2 + 0x14u) * spring_now;
@@ -413,11 +415,11 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
 
         const float spring_step = spring_now + drift * kRate;
         state->f6F8 = spring_step;
-        func_08B498AC(game, frame.at(8u), frame.at(0xCu), state->euler[2u]);
+        func_08B498AC(game, address_of(local_8), frame.at(0xCu), state->euler[2u]);
         const float lane_x = state->velocity.f0[0u];
         const float lane_y = state->velocity.f0[1u];
         const float sine = float_at(game, frame.at(0xCu));
-        const float cosine = float_at(game, frame.at(8u));
+        const float cosine = local_8;
         float dx = f22 - state->position[0u];
         float dy = f21 - state->position[1u];
         float forward = dx * sine;
@@ -496,10 +498,10 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
             }
             // 0x0895B0C8: integrate the two lanes and the spring derivative.
             const float ahead = f23 + f3 * kRate;
-            const float lane_out = f5 * float_at(game, frame.at(0xCu)) - float_at(game, frame.at(8u)) * ahead;
+            const float lane_out = f5 * float_at(game, frame.at(0xCu)) - local_8 * ahead;
             state->velocity.f0[0u] = lane_out;
             f6 = f6 + f3 * state->f4C.z;
-            state->velocity.f0[1u] = ahead * float_at(game, frame.at(0xCu)) + f5 * float_at(game, frame.at(8u));
+            state->velocity.f0[1u] = ahead * float_at(game, frame.at(0xCu)) + f5 * local_8;
             if (f6 <= 0.0f) {
                 state->velocity.f0[2u] += f6 * kRate;
             }

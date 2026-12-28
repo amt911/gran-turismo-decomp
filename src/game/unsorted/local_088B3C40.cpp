@@ -16,7 +16,7 @@ namespace {
 u32 guard_static_init(Game &game, u32 registered, u32 phase, u32 priority) {
     u32 result = 1u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (phase == 1u) {
             result = 0xFFFFu;
             if (priority == 0xFFFFu) {

@@ -22,7 +22,7 @@ void put_byte(Runtime &rt, u32 address, u8 value) {
 // is a signed count. For each of 100 indices below that count the 0x94-byte record at source + 8 + index * 0x94 is copied to
 // the local, and to this + 0x14 + word(this + 8) * 0x94; then 0x08B89DD4(this + 4, 1) runs. v0 = source + 8 + 0x94 * 100.
 GT_FUNCTION(0x08817C2Cu, func_08817C2C, Word, (Game &game, Ptr<Object_08817C2C> self, Ptr<Object_08817C2C_1> source)) {
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     const u32 local = frame.at(4u);
     func_08817988(game, pointer_cast<Object_08817988>(self));
     func_08817960(game, address_of(self->f0));

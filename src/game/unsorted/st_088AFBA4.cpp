@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088AFBA4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08AC.hpp"
@@ -26,7 +27,11 @@ using namespace structured;
 // a0 = the thread object: 2 when its state says no more work (+0xA8), 3 when a 0x08AC03E0 check fails, 4 when a frame
 // slot comes back empty, else 1. Drives the handler at +0x38 and builds the two frame slots of the record at +0x48.
 GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> self)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08BAEF98, local_C, 0xCu);
+    GT_LOCAL(Object_08963418_1, local_10, 0x10u);
+    GT_LOCAL(Object_08BAEF98, local_24, 0x24u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u},
                                        {21u, 0x44u}, {22u, 0x48u}, {31u, 0x4Cu}});
     const Ptr<Object_08AC0248_1> state = self->f8;
@@ -57,15 +62,15 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
     if (current == 0u) {
         const Ptr<Object_08909FC8> program_base = self->f40;
         const u32 stack_base = self->f44;
-        put(game, frame.at(0x10u), program_base == 0u ? 0u : program_base + 0x100u);
-        put(game, frame.at(0x14u), stack_base == 0u ? 0u : stack_base + 0x80u);
+        local_10.f0 = program_base == 0u ? 0u : program_base + 0x100u;
+        local_10.f4 = stack_base == 0u ? 0u : stack_base + 0x80u;
         const Ptr<Object_08AC0248_1> holder = pointer_cast<Object_08AC0248_1>(self->f48.f0);  // read before the call below
-        func_08963418(game, frame.at(0x18u), frame.at(0x10u));
+        func_08963418(game, frame.at(0x18u), &local_10);
         const u32 slot_value = word(game, frame.at(0x18u));
         holder->f4.f18 = slot_value;
         func_08BAEF98(game, holder + 0x20u, frame.at(0x1Cu));
         holder->f4.f20 = word(game, frame.at(0x20u));
-        func_08BAEF98(game, holder + 0x28u, frame.at(0x24u));
+        func_08BAEF98(game, holder + 0x28u, &local_24);
         func_08B8ED98(game, frame.at(0x18u));
         self->f58.f4 = self->f48.f0 + 0x1Cu;
     }
@@ -76,9 +81,9 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
         const Ptr<Object_08BBD3B4> payload = resolved->f0;
         if (payload == 0u) {
             put(game, frame.at(0x08u), 0u);
-            put(game, frame.at(0x0Cu), 0u);
+            local_C.f0 = 0u;
             slot->f0 = 0u;
-            func_08BAEF98(game, address_of(slot->f4), frame.at(0x0Cu));
+            func_08BAEF98(game, address_of(slot->f4), &local_C);
         } else {
             const Ptr<Object_08909FC8> program = self->f40;  // read before the lock call, which may change it
             const Ptr<Object_08ACD404_1> payload_lock = address_of(payload->f6C);
@@ -99,7 +104,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
             node->f10 = parent;
             node->f14 = owner;
             retain_block(game, owner);
-            put(game, frame.at(0x0Cu), node);
+            local_C.f0 = node;
             release_block(game, owner);
             if (node == 0u) {
                 const Ptr<Object_08ACD404_1> parent_lock = address_of(parent->f6C);
@@ -110,14 +115,14 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
                 func_08B34B24(game, parent_lock);
             }
             release_block(game, owner);
-            func_08B8E380(game, frame.at(0x0Cu), copied, copied);
+            func_08B8E380(game, address_of(local_C), copied, copied);
             release_block(game, owner);
             slot->f0 = word(game, frame.at(0x08u));
-            func_08BAEF98(game, address_of(slot->f4), frame.at(0x0Cu));
+            func_08BAEF98(game, address_of(slot->f4), &local_C);
         }
     }
-    release_block(game, word(game, frame.at(0x0Cu)));
-    const Ptr<Object_0880D054_2> frame_object = self->f48.f0->f4.f0[1u];
+    release_block(game, local_C.f0);
+    const Ptr<Object_0880D054_2> frame_object = self->f48.f0->f8;
     if (frame_object == 0u) {
         return 4u;
     }
@@ -127,7 +132,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
     const u32 length = call_virtual(game, length_interface, 0x18u, {length_interface}).v0;
     gt_libc_memcpy(game, frame_object, position, length);
     const u32 base_position_interface = self->f38;
-    const Ptr<Object_0880D054_2> base = self->f48.f0->f4.f0[1u];
+    const Ptr<Object_0880D054_2> base = self->f48.f0->f8;
     const u32 base_position = call_virtual(game, base_position_interface, 0x18u, {base_position_interface}).v0;
     const u32 limit_interface = self->f38;
     const u32 limit = call_virtual(game, limit_interface, 0x24u, {limit_interface}).v0;
@@ -144,7 +149,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
         const Ptr<Object_088AFBA4_resolved2> resolved2 = func_089624F4(game, self->f58.f4);
         const Ptr<Object_089625E0> payload2 = resolved2->f0;
         if (payload2 == 0u) {
-            put(game, frame.at(0x00u), 0u);
+            local_0 = 0u;
             put(game, frame.at(0x04u), 0u);
             slot2->f0 = 0u;
             func_08BAEF98(game, address_of(slot2->f4), frame.at(0x04u));
@@ -153,7 +158,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
             const u32 copied = func_089625E0(game, payload2, stack, 0x80u);
             const u32 owner = resolved2->f4;
             const Ptr<Object_089625E0> parent = resolved2->f0;
-            put(game, frame.at(0x00u), copied);
+            local_0 = copied;
             retain_block(game, owner);
             retain_block(game, owner);
             retain_block(game, owner);
@@ -171,7 +176,7 @@ GT_FUNCTION(0x088AFBA4u, func_088AFBA4, Word, (Game &game, Ptr<Object_088AFBA4> 
             release_block(game, owner);
             func_08B8E380(game, frame.at(0x04u), copied, copied);
             release_block(game, owner);
-            slot2->f0 = word(game, frame.at(0x00u));
+            slot2->f0 = local_0;
             func_08BAEF98(game, address_of(slot2->f4), frame.at(0x04u));
         }
     }

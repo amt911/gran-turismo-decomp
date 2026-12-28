@@ -20,7 +20,7 @@ GT_FUNCTION(0x08BEDE74u, func_08BEDE74, Void, (Game &game, Ptr<Object_089FD5AC> 
     const Ptr<Object_089FD5AC> list = a0;
     const u32 key = a1;
     const Ptr<Object_089613A8> extra = a2;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08BEDE24_1> next = list->f0;
     if (next == list) {
         return;
@@ -28,7 +28,7 @@ GT_FUNCTION(0x08BEDE74u, func_08BEDE74, Void, (Game &game, Ptr<Object_089FD5AC> 
     Ptr<Object_08BEDE24_1> node = next;
     for (;;) {
         const Ptr<Object_08BEDE24_1> following = node->f0;
-        if (func_089FD6E0(game, key, node->f8.f0[0u]) != 0u) {
+        if (func_089FD6E0(game, key, node->f8) != 0u) {
             const u32 created = func_08A5BC20(game, 0xCu, 4u);
             if (created + 8u != 0u) func_089FDAC8(game, created + 8u, address_of(node->f8));
             func_08B5C078(game, pointer_cast<Object_089613A8>(Ptr<Object_08BEDE74_created>(created)), extra);

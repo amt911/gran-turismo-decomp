@@ -18,7 +18,7 @@ namespace {
 
 // Reinitialises the global list at 0x08D75F5C: walks and releases its nodes, resets its fields and frees the head node.
 void reset_global_list(Game &game) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 head = 0x08D75F5Cu;
     u32 cursor = word(game, head + 4u);
     while (cursor != word(game, head)) {

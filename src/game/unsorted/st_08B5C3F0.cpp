@@ -18,7 +18,7 @@ using namespace structured;
 
 // Copies the shared pointer word at `source` into `destination` and takes a reference on it (0x08B6085C(value, 1)).
 GT_FUNCTION(0x08B5C3F0u, func_08B5C3F0, Word, (Game &game, Ptr<Object_08B5C3F0> destination, Ptr<Object_08B5C3F0_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = source->f0;
     destination->f0 = value;
     return func_08B6085C(game, value, 1u);
@@ -26,7 +26,7 @@ GT_FUNCTION(0x08B5C3F0u, func_08B5C3F0, Word, (Game &game, Ptr<Object_08B5C3F0> 
 
 // Copies the shared pointer word at `source` into `destination` and takes a reference on it (0x08B6085C(value, 1)).
 GT_FUNCTION(0x08B5C450u, func_08B5C450, Word, (Game &game, Ptr<Object_08B5C450> destination, Ptr<Object_08B5C450> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B5CC1C> value = source->f0;
     destination->f0 = value;
     return func_08B6085C(game, pointer_cast<Object_08B60804>(value), 1u);
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08B5C450u, func_08B5C450, Word, (Game &game, Ptr<Object_08B5C450> 
 // non-null entry retained, then a block of up to six strings (source +0x10) duplicated until the first null one.
 GT_FUNCTION(0x08B5CE18u, func_08B5CE18, Word, (Game &game, Ptr<Object_08B5CE18> self, Ptr<Object_08B5CE18_1> source, u32 field_0)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 count = source->f8;
     self->f0 = field_0;
     self->f4 = 0u;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B5CE18u, func_08B5CE18, Word, (Game &game, Ptr<Object_08B5CE18> 
 GT_FUNCTION(0x08B5D34Cu, func_08B5D34C, Void, (Game &game, Ptr<Object_08B5C450> handle)) {
     u32 target;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         target = handle->f0;
         if (func_08B60804(game, pointer_cast<Object_08B60804>(Ptr<Object_08B5CC1C>(target)), 0xFFFFFFFFu) != 1u || target == 0u) return;
         func_08B5CC1C(game, target);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B6055Cu, func_08B6055C, Word, (Game &game)) {
 // Returns the number of characters copied.
 GT_FUNCTION(0x08B6065Cu, func_08B6065C, Word, (Game &game, Ptr<Object_08B6065C> input, Ptr<Object_08B6065C_1> output)) {
     constexpr u32 kEof = 0xFFFFFFFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 copied = 0u;
     u32 current;
     if (input->f8 < input->fC) {
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08B6065Cu, func_08B6065C, Word, (Game &game, Ptr<Object_08B6065C> 
 
 // Calls 0x08B7BB64(a1, a2) and reduces its signed result to (result >> 30) | (result != 0).
 GT_FUNCTION(0x08B60864u, func_08B60864, Word, (Game &game, u32, Ptr<u8> a1, Ptr<u8> a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = func_08B7BB64(game, a1, a2);
     return static_cast<u32>(signed_of(result) >> 30) | (result != 0u ? 1u : 0u);
 }
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08B60864u, func_08B60864, Word, (Game &game, u32, Ptr<u8> a1, Ptr<
 // Creates the object at self +8 when missing (0x68 bytes, vtable 0x08CDBAD8), then fills it with its default separators,
 // names and the two character tables. Returns 0x08CB5988.
 GT_FUNCTION(0x08B60DB8u, func_08B60DB8, Word, (Game &game, Ptr<Object_08B60DB8> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08C595BC> object = self->f8;
     if (object == 0u) {
         object = static_cast<u32>(func_08B62344(game, 0x68u));
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08B60DB8u, func_08B60DB8, Word, (Game &game, Ptr<Object_08B60DB8> 
 // (state, value): when 0x08B61534(state) is idle and value is set, waits on 0x08B61974(state) (retrying while the error word
 // of 0x08B77D40 reads 4) and publishes value at state +0 with a zero byte at +4. Returns state on success, else 0.
 GT_FUNCTION(0x08B6197Cu, func_08B6197C, Word, (Game &game, Ptr<Object_08B61974> state, Ptr<Object_08B6197C_1> value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (func_08B61534(game, pointer_cast<u32>(state)) != 0u || value == 0u) {
         return 0u;
     }

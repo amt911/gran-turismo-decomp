@@ -42,17 +42,17 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
 // line, slot 0x18 reads its operands and func_08A907CC(function, instruction) appends it. The stream's version is
 // restored and the scratch string released.
 GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<Object_08A907CC> function, Ptr<Object_08A616DC_1> stream)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
     constexpr u32 kEmpty = 0x08D74FD0u;
     const auto code = [&] {
-        const Ptr<Object_08A907CC_object> object = function->f30.f0[0u];
+        const Ptr<Object_08A907CC_object> object = function->f30;
         if (object == 0u) (void)gt_core_null_object_check(game);
         return object;
     };
     const auto read_u32 = [&](Ptr<Object_08AA6404_1> to) { (void)func_08AA6404(game, stream, to); };
     const auto read_u8 = [&] { return func_08AA64DC(game, stream); };
-    const auto read_string = [&](Ptr<Object_08808608> to) { (void)func_08AA69A0(game, stream, to); };
+    const auto read_string = [&](Ptr<u32> to) { (void)func_08AA69A0(game, stream, to); };
     const u32 original_version = stream->f28;
     put(game, sp(0x1Cu), kEmpty + 0xCu);
     // resize the vector at `list` (12-byte entries) to `count` entries, new ones copied from a {"", -1, nil} template
@@ -62,12 +62,12 @@ GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<Object_08A907CC> 
         func_08A6972C(game, sp(name), 0x08CF6FDCu);
         put(game, sp(name + 4u), 0xFFFFFFFFu);
         func_08A76ABC(game, sp(name + 8u), sp(value));
-        const Ptr<Object_08808608> begin = pointer_cast<Object_08808608>(list->f0);
+        const Ptr<u32> begin = pointer_cast<u32>(list->f0);
         const u32 size = static_cast<u32>(signed_of(list->f4 - begin) >> 2) * 0xAAAAAAABu;
         if (count < size) {
-            func_08C2C1FC(game, list, begin + count * 12u, pointer_cast<Object_08808608>(list->f4));
+            func_08C2C1FC(game, list, begin + count * 12u, pointer_cast<u32>(list->f4));
         } else {
-            func_08C2C56C(game, list, pointer_cast<Object_08808608>(list->f4), count - size, sp(name));
+            func_08C2C56C(game, list, pointer_cast<u32>(list->f4), count - size, sp(name));
         }
         gt_core_holder_destroy(game, sp(name + 8u));
         func_08A69D68(game, sp(name));
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<Object_08A907CC> 
     const auto read_names = [&](Ptr<Object_08C2C1FC> list, u32 symbol, bool indexed) {
         for (s32 i = 0; i < signed_of(word(game, sp(0x20u))); ++i) {
             read_string(sp(0x1Cu));
-            const Ptr<Object_08808608> entry = list->f0 + static_cast<u32>(i) * 12u;
+            const Ptr<u32> entry = list->f0 + static_cast<u32>(i) * 12u;
             func_08A69654(game, sp(symbol), sp(0x1Cu));
             func_08A6A23C(game, entry, sp(symbol));
             func_08A69D68(game, sp(symbol));

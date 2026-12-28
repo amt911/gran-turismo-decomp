@@ -27,7 +27,7 @@ void release_shared(Game &game, u32 block) {
 } // namespace
 
 GT_FUNCTION(0x08BA86F4u, func_08BA86F4, Void, (Game &game, Ptr<Object_08BA7D2C> vector, Ptr<Object_08BA76B8_1> position, u32 count, Ptr<Object_08BA7F34_2> value)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     put(game, frame.at(0x20u), count);
     if (count == 0u) return;  // v0 is untouched, as the original leaves it
     const Ptr<Object_08BA76B8_1> end = vector->f4;

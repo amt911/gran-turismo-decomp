@@ -34,7 +34,7 @@ using namespace st_08946130;
 // Scaled ratio of the sub-record's (+8 of argument 0) +57C/+580 fields, times what 0x08947BA4 returns (called with f0 = 1 - ratio), less 1.
 // -1 when the limit at +530/+534 is not above the ratio or the byte at +5F8 is not above the one at 0x08CDE05B; 0 by the other two bytes.
 GT_FUNCTION(0x08947E60u, func_08947E60, Float, (Game &game, Ptr<Car> a0)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<CarState> record = a0->state;
     const float scale = static_cast<float>(record->f58E);
     const float unit = float_of(0x38DBC304u);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08947E60u, func_08947E60, Float, (Game &game, Ptr<Car> a0)) {
 // A signed limit for the object (a0): a magnitude from the state's (+8) speed, capped by twice a curve value of the record
 // that 0x0894268C picks, with the sign of the state's float +0x520.
 GT_FUNCTION(0x089481FCu, func_089481FC, Float, (Game &game, Ptr<Car> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<CarState> state = object->state;
     const Ptr<CarRecord> table = object->record;
     const float input = state->f520;

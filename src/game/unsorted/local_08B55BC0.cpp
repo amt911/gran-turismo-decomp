@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B55BC0u, func_08B55BC0, Word, (Game &game, Ptr<Object_08B55BC0> 
     };
     constexpr u32 kSignBytes = 0x00808080u;
     constexpr u32 kReplicateW = 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const SavedAndReloaded saved(game, frame, {{31u, 0x0u}});
     vfpu::store_quad(game.rt, game.ctx, kC410, frame.at(0x20u));
     vfpu::unary(game.ctx, 0u, kC410, kC010, 4u);

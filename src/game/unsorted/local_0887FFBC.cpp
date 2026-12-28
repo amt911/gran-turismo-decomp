@@ -18,7 +18,7 @@ bool guard_acquire(Game &game, u32 guard) {
 
 // 0x0887FFBC.
 void construct_pair_holder(Game &game, u32 self, u32 a1, u32 a2) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     constexpr u32 kGuard = 0x08D75E08u;
     constexpr u32 kInstance = 0x08D75E10u;
     func_0886AD04(game, self, a1, a2);

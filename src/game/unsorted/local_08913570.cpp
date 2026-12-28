@@ -29,7 +29,7 @@ void release(Game &game, u32 object) {
 } // namespace
 
 GT_FUNCTION(0x08913570u, func_08913570, Void, (Game &game, Ptr<Object_08911594_1> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_0891352C(game, self);
     // Four 0x40-byte elements, each with the four members at +0x34, +0x2C, +0x1C, +0xC.
     const Ptr<Object_08911FAC_low> last = self + 0x800u;

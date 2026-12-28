@@ -15,7 +15,7 @@ using namespace structured;
 // Then continues in 0x08879E14 with the same self and second argument.
 GT_FUNCTION(0x08879FC8u, func_08879FC8, Void, (Game &game, Ptr<Object_08879FC8> self, u32 second)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_0886AB7C> found = func_0886B2F4(game, self->f0);
         if (found != 0u && func_0886A950(game, found, 0x08CA008Cu) != 0u) {
             func_0886AB7C(game, found);

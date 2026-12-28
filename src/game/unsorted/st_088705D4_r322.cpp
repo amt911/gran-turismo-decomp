@@ -22,10 +22,11 @@ using namespace structured;
 // then advances the angle at record+0x90 by (object's virtual +0x1C) * 0x0886B0F8(owner) * record[0x94] and rotates by it.
 GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, Ptr<Object_088705D4> self, Ptr<Object_088705D4_1> object)) {
     u32 result = 0u;
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
+    GT_LOCAL(u32, local_80, 0x80u);
     const Ptr<Object_0886CBE8_1> record = self->fC;
     const Ptr<Object_0886AF24> owner = self->f8;
-    put(game, frame.at(0x80u), self + 0xCu);
+    local_80 = self + 0xCu;
     const u32 values = frame.at(0u);
     for (u32 i = 0u; i < 3u; ++i) {
         const u32 pending = record->f98[i].f0;
@@ -66,7 +67,7 @@ GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, Ptr<Object_088705D4> 
     const float step = call_pointer(game, method, {object}).f0;
     const float factor = func_0886B0F8(game, pointer_cast<Object_0886B0F8>(self->f8));
     const float amount = psp_mul(step, factor);
-    const Ptr<Object_088705D4_holder> holder = word(game, frame.at(0x80u));
+    const Ptr<Object_088705D4_holder> holder = local_80;
     const Ptr<Object_0886CBE8_1> current = holder->f0;
     const float rate = current->f94;
     float angle = current->f90;
@@ -107,7 +108,7 @@ GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, Ptr<Object_088705D4> 
 // self+0x48 leaves in f0 when that owner's +0x14 virtual answers non-zero (arg goes to +0x50); when bit 14 of self+0x78 is
 // set, 0x08B6728C runs first with the value and 1.0 and its f0 is stored.
 GT_FUNCTION(0x08884BD8u, func_08884BD8, Void, (Game &game, Ptr<Object_088737EC> self, u32 arg)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_08AF7FF8_1> target = bits(self->f38.fC);
     if (target == 0u) return;
     bool loaded = true;

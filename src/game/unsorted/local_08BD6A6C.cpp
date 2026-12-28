@@ -30,7 +30,7 @@ static void call_bound_method_146(Game &game, u32 object) {
 // One step of `object` for `request`, holding the shared block at +0x2C. If neither the request nor the object's flags keep it,
 // the child at +8 is told to go (slot 0xC) and dropped. Returns 1 when there is a block, else the flag or what 08AC05F4 gave.
 static u32 step_object_146(Game &game, u32 object, u32 request) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 block = word(game, object + 0x2Cu);
     retain_block(game, block);
     put8(game, object + 0xCu, 1u);

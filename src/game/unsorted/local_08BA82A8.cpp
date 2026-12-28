@@ -34,7 +34,7 @@ struct InsertOps {
 };
 
 void insert_vector(Game &game, u32 vector, u32 position, u32 count, u32 value, const InsertOps &ops) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     put(game, frame.at(0x20u), count);
     if (count == 0u) return;
     const u32 end = word(game, vector + 4u);

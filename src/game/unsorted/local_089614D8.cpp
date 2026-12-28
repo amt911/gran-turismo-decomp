@@ -38,7 +38,7 @@ GT_FUNCTION(0x089614D8u, func_089614D8, Word, (Game &game, Ptr<Object_089614D8> 
     if (self->f14 == 0u) {
         return 0u;
     }
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 mutex = self + 0x18u;
     gt_libc_page_heap_heap_lock(game, mutex);
     u32 a1 = 1u;  // func_08B344E0 sets $a1 = 1 / $a2 = 0 itself before the jump to the lock import

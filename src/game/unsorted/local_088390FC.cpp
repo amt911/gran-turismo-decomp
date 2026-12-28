@@ -35,7 +35,7 @@ u32 copy_blocks_of_0x70_in_16_byte_chunks(Runtime &rt, u32 source, u32 limit, u3
 
 void destroy_with_vtable(Game &game, u32 self, u32 vtable) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         put(game, self, vtable);
         const u32 held = word(game, self + 0x18u);
         if (held != 0u) {

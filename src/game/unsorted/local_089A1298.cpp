@@ -22,7 +22,7 @@ using namespace structured;
 // 0x089A1298 (object): stores vtable 0x08CCB3F0 and +0x38 0x08CCB5DC; resets the shared range (constructor 0x08BE5C0C),
 // releases it through 0x08A5BC54 when present and answers 0x089D8D30(object).
 GT_FUNCTION(0x089A1298u, func_089A1298, Word, (Game &game, Ptr<Object_089A0710> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f0 = 0x08CCB3F0u;
     object->f38 = 0x08CCB5DCu;
     func_08BE5C0C(game, pointer_cast<Object_08BE5C0C>(object->fA8.f0), object->fA8.f4, frame.at(0u));
@@ -34,7 +34,7 @@ GT_FUNCTION(0x089A1298u, func_089A1298, Word, (Game &game, Ptr<Object_089A0710> 
 // (a, b, round, limit, scale): 64-bit integer of the entry's word +0xC times `scale` (soft double), passed through 0x08ADCF48
 // when `round` is set; -1 when there is no entry.
 GT_FUNCTION(0x08ADD114u, func_08ADD114, DoubleWord, (Game &game, u32 a, u32 b, u32 round, u32 limit, u32, u32, u32, u32, float scale)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08ADCF48> entry = func_08ADBE98(game, a, b, 0u);
     if (entry == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     const u64 value = func_08B71CE0(game, entry->fC);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08ADD114u, func_08ADD114, DoubleWord, (Game &game, u32 a, u32 b, u
 // (0x08C4FB30), the vtable words 0x08D68B7C at +0x5C / +0x60 and zeros at +0x64..+0x6C. With a non-zero member at
 // +0x30 the work ends in the tail call 0x08B221B4(member, self); otherwise v0 = 0x08D68B7C.
 GT_FUNCTION(0x08B22204u, func_08B22204, Word, (Game &game, Ptr<Object_0892B9DC> self, Ptr<Object_08B22204_1> first, Ptr<Object_0892B9DC_1> second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CD9538u;
     func_08B28DCC(game, address_of(self->f4));
     self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(first);

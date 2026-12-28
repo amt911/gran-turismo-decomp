@@ -48,7 +48,7 @@ using namespace st_0887B0DC;
 // Lets go of the helper at +4 and the object at +0 of `self`. With bit 30 of +0x24 set, also releases the +0xC entries
 // (stride 0x38 from +0x2C), clears the count, +0x10, +0x14 and the bit.
 GT_FUNCTION(0x0887B0DCu, func_0887B0DC, Word, (Game &game, Ptr<Object_0887AA74> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08865F04_2> helper = word(game, self + 4u);
     if (helper != 0u) {
         call_virtual(game, helper, 0x18u, {helper});
@@ -86,7 +86,7 @@ GT_FUNCTION(0x0887B0DCu, func_0887B0DC, Word, (Game &game, Ptr<Object_0887AA74> 
 
 // Tears down `self`: 0x0887B0DC, then its 24 entries of 0x38 bytes (from +0x2C), last first, with their buffer at +0x10.
 GT_FUNCTION(0x0887B37Cu, func_0887B37C, Void, (Game &game, Ptr<Object_0887AA74> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_0887B0DC(game, self);
     const Ptr<Object_0887B060> begin = self + 0x2Cu;
     const Ptr<Object_08B8ED98> end = address_of(self->f56C);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x0887C4C4u, func_0887C4C4, Word, (Game &game, Ptr<Object_0887C4B4> 
     u32 result = 0u;
     Ptr<Object_0887C2BC> member = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if ((result = call_virtual(game, object, 0x28u, {object, value}).v0) != 0u) return result;
         member = owner->f4;
     }
@@ -120,7 +120,7 @@ GT_FUNCTION(0x0887C4C4u, func_0887C4C4, Word, (Game &game, Ptr<Object_0887C4B4> 
 // vtable and tail-calls 0x08B64654.
 GT_FUNCTION(0x0887C538u, func_0887C538, Void, (Game &game, Ptr<Object_0887C4B4> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CBFE88u;
         const Ptr<u32> next = self->f8;
         if (next != 0u) {
@@ -136,7 +136,7 @@ GT_FUNCTION(0x0887C538u, func_0887C538, Void, (Game &game, Ptr<Object_0887C4B4> 
 // Initialises `self`: a new 0x28-byte list object at +0x58, a new shared block owning it at +0x5C (bound through
 // 0x08B8E380) and `value` (a1) at +0x60.
 GT_FUNCTION(0x0887DE44u, func_0887DE44, Void, (Game &game, Ptr<Object_0887D38C> self, Ptr<Object_0886AF24> value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     self->f50 = 0u;
     self->f54 = 0u;
     const Ptr<Object_08BA3B84> list = static_cast<u32>(func_08B62344(game, 0x28u));
@@ -164,7 +164,7 @@ GT_FUNCTION(0x0887DE44u, func_0887DE44, Void, (Game &game, Ptr<Object_0887D38C> 
 
 // Calls 0x08882B20(self, source->field_74) and returns self.
 GT_FUNCTION(0x0887ED1Cu, func_0887ED1C, Word, (Game &game, Ptr<Object_08875418_1> self, Ptr<Object_0887ED1C_1> source, Ptr<u8> a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08882B20(game, self, source->f74, a2);
     return self;
 }
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08880468u, func_08880468, Word, (Game &game, Ptr<Object_08880468> 
     Ptr<Object_08880468_current> current = 0u;
     Ptr<Object_08880468_table> table = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (which != 0u && which != 1u) {
             return 1u;
         }
@@ -228,7 +228,7 @@ GT_FUNCTION(0x088807F8u, func_088807F8, Void, (Game &game, Ptr<Object_0886AAA4_1
 // base vtable and tail-calls 0x08B64654.
 GT_FUNCTION(0x08880808u, func_08880808, Void, (Game &game, Ptr<Object_08880468> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f0 = 0x08CC12A0u;
         const u32 next = self->fC.f4;
         if (next != 0u) {

@@ -47,7 +47,7 @@ GT_FUNCTION(0x0885BE34u, RaceOperator_set_replay_mode, Void, (Game &game, Ptr<Ob
 // then scans indices below the limit from 0x0885EC1C(self->4) with 0x0885E4DC(self->4, index) until one answers nonzero, and
 // stores that index at vtable +0x10. Returns 1.
 GT_FUNCTION(0x0885BF5Cu, func_0885BF5C, Word, (Game &game, Ptr<Object_0885BF5C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_088627F4(game, self->f4);
     func_08B2E2B8(game, 0x000493E0u);
     self->f0->f10 = 0xFFFFFFFFu;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x0885BF5Cu, func_0885BF5C, Word, (Game &game, Ptr<Object_0885BF5C> 
 // Walks the records (0x188 bytes each) of the table at *(*owner (a0)); for each with a nonzero byte at +0x16 and a word at
 // +0x1C other than -1, calls 0x0885EC98(owner->4, field). Returns 0 when there were records, the count otherwise.
 GT_FUNCTION(0x0885C2C8u, func_0885C2C8, Word, (Game &game, Ptr<Object_0885C2C8> owner)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0885C2C8_table> table = owner->f0;
     const s32 count = static_cast<s32>(table->f4);
     if (count <= 0) {

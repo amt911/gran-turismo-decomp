@@ -69,8 +69,8 @@ using namespace st_08AA0CAC;
 // Otherwise gets r = (*ref)->vtable[0xEC](*ref), handler = 0x08AA9AC8(self, r), calls *ref's vtable +0xEC again
 // (reporting a null *ref through 0x08A5BB7C with 0x08CB30B8), hands that to 0x08AAAB6C(self, r2), and tail-calls
 // handler->vtable[8](handler, self, ref).
-GT_FUNCTION(0x08AAACF4u, func_08AAACF4, Void, (Game &game, Ptr<Object_08AA8F38> self, Ptr<Object_08808608> ref)) {
-    if (ref->f0[0u] == 0u) {
+GT_FUNCTION(0x08AAACF4u, func_08AAACF4, Void, (Game &game, Ptr<Object_08AA8F38> self, Ptr<u32> ref)) {
+    if (*ref == 0u) {
         func_08AAAB6C(game, self, word(game, 0x08CDF804u));
         return;
     }
@@ -79,10 +79,10 @@ GT_FUNCTION(0x08AAACF4u, func_08AAACF4, Void, (Game &game, Ptr<Object_08AA8F38> 
     {
         Frame frame(game, 0x20u);
         const FrameRegisters_r2146 saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-        const Ptr<Object_0897783C_object> first = ref->f0[0u];
+        const Ptr<Object_0897783C_object> first = *ref;
         const u32 value = call_virtual(game, first, 0xECu, {first}).v0;
         handler = func_08AA9AC8(game, self, value);
-        const Ptr<Object_0897783C_object> second = ref->f0[0u];
+        const Ptr<Object_0897783C_object> second = *ref;
         if (second == 0u) gt_core_null_object_check(game);
         const u32 again = call_virtual(game, second, 0xECu, {second}).v0;
         func_08AAAB6C(game, self, again);

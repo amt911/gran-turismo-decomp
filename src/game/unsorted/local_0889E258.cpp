@@ -30,7 +30,7 @@ u32 decrement(Runtime &rt, u32 address) {
 } // namespace
 
 GT_FUNCTION(0x0889E258u, func_0889E258, Void, (Game &game, Ptr<Object_0889DD64> self, Ptr<Object_0889E258_1> source)) {
-    const Frame original_frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_0889E258_control> control = source->f4;
     const u32 raw = source->f0;
     if (control != 0u) increment(game, control + 4u);

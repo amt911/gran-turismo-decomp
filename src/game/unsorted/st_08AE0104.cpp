@@ -42,7 +42,7 @@ using namespace st_08AE0104;
 GT_FUNCTION(0x08AE0104u, func_08AE0104, Word, (Game &game, u32 object, u32 a1, u32 a2)) {
     const u32 first = clamp_to_128_838(a1);
     const u32 second = clamp_to_128_838(a2);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first_converted = func_08ADFC5C(game, first);
     const u32 second_converted = func_08ADFC5C(game, second);
     return func_08AE006C(game, object, first_converted, second_converted);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08AE0104u, func_08AE0104, Word, (Game &game, u32 object, u32 a1, u
 
 // Forwards a0-a2 to 0x08AE0830 with 0 as the fourth argument.
 GT_FUNCTION(0x08AE0814u, func_08AE0814, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08AE0830(game, a0, a1, a2, 0u, a4, a5, a6, a7);
 }
 
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08AE0814u, func_08AE0814, Word, (Game &game, u32 a0, u32 a1, u32 a
 GT_FUNCTION(0x08AE2434u, func_08AE2434, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     const u32 first = clamp_to_128_838(a1);
     const u32 second = clamp_to_128_838(a2);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first_converted = func_08ADFC5C(game, first);
     const u32 second_converted = func_08ADFC5C(game, second);
     func_08AE22E8(game, object, first_converted, second_converted);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08AE2434u, func_08AE2434, Void, (Game &game, u32 object, u32 a1, u
 // Clamps two floats (f12, f13) to the limits at 0x08CB6118..0x08CB6114 (NaN becomes the upper one), scales them by the float at
 // 0x08CB611C and passes the truncated values to 0x08AE22E8 with the object (a0).
 GT_FUNCTION(0x08AE24B0u, func_08AE24B0, Void, (Game &game, u32 object, u32, u32, u32, u32, u32, u32, u32, float first, float second)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const float highest = float_at(game, 0x08CB6114u);
     const float lowest = float_at(game, 0x08CB6118u);
     if (!(first < highest)) first = highest;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08AE24B0u, func_08AE24B0, Void, (Game &game, u32 object, u32, u32,
 
 // Sends the pair {0x15, a1}, built on the stack, to 0x08AE85E8 for the target held at object (a0) +0x98.
 GT_FUNCTION(0x08AE2980u, func_08AE2980, Word, (Game &game, Ptr<Object_08AE2980> object, u32 value, u32, u32, u32, u32, u32, u32)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 target = object->f98;
     put(game, frame.at(0x0u), 0x15u);
     put(game, frame.at(0x4u), value);
@@ -97,13 +97,13 @@ GT_FUNCTION(0x08AE30A8u, func_08AE30A8, Word, (Game &game, Ptr<Object_08AE30A8> 
 
 // Calls 0x08ADAB0C with the signed halfword at object (a0) +0x1C.
 GT_FUNCTION(0x08AE313Cu, func_08AE313C, Word, (Game &game, Ptr<Object_08AE313C> object, u32, u32, u32, u32, u32, u32, u32)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08ADAB0C(game, static_cast<u32>(object->f1C));
 }
 
 // Calls 0x08AE3604 with a0 and the word at a1 +4.
 GT_FUNCTION(0x08AE3AECu, func_08AE3AEC, Word, (Game &game, Ptr<Object_08AE3158> object, Ptr<Object_08AE3AEC_1> source, u32, u32, u32, u32, u32, u32)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08AE3604(game, object, source->f4);
 }
 
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08AE4BA4u, func_08AE4BA4, Word, (Game &, u32 preferred, u32 a1)) {
 // Handles the next code byte of a stream object (a1): the high nibble picks the command, the low one is its operand.
 // a0 goes to the 0x80 / 0x90 commands; a non-zero a2 sets byte +0x55 on an unknown command. Returns 0 only when 0xB0 fails.
 GT_FUNCTION(0x08AE5D60u, func_08AE5D60, Word, (Game &game, u32 value, Ptr<Object_08AE3678> object, u32 flag)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 read_method = object->f2C;
     const u32 previous_position = object->f48;
     u32 code;

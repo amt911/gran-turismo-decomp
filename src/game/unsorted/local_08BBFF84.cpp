@@ -18,7 +18,7 @@ u32 run_callback_r515(Game &game, u32 object) {
     u32 left = 1u;
     u32 dying = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 block = word(game, object + 0x2Cu);
         retain_block(game, block);
         const u32 flags = word(game, object + 0x34u);

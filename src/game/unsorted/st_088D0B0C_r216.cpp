@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088D0B0C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088F.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/088E.hpp"
@@ -28,9 +29,10 @@ using namespace st_088D0B0C_r216;
 // `first` (a vector the frame fills), `context` (the animation state). Uses 0x088FAC80, 0x088FB000, 0x088FB144,
 // 0x088FB028, 0x088FB17C and 0x088FB100; returns as the asm leaves v0.
 GT_FUNCTION(0x088D0B0Cu, func_088D0B0C, Void, (Game &game, Ptr<Object_0888C228_1> object, u32 first, Ptr<Object_08898918_1> context)) {
-    Frame frame(game, 0x30u);
-    func_088FAC80(game, frame.at(0u), context, first, object->f0);
-    const float value = float_at(game, frame.at(4u));
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_088FAC80, local_0, 0u);
+    func_088FAC80(game, &local_0, context, first, object->f0);
+    const float value = local_0.f4;
     if (value < 0.0f) return;
     object->f0 = value;
     const float clock = func_088FB000(game, context);
@@ -82,7 +84,7 @@ GT_FUNCTION(0x088DAA64u, func_088DAA64, Word, (Game &game, Ptr<Object_08865F04_2
 // the 0x134 object, virtual +0x64 on the 0x148 object, tracker virtual +0x10 with 1); kind 3 with bytes slot + 0x2A2 and
 // tracker + 9 set calls the tracker's virtual +0x10 with 0. Returns 0.
 GT_FUNCTION(0x088DF63Cu, func_088DF63C, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (func_088D9E58(game, object) == 0u) {
         return;
     }

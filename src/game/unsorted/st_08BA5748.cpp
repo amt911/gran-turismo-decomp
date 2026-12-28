@@ -20,7 +20,7 @@ using namespace structured;
 // Reinitialises the object at a0: installs the 0x08CC1488 vtable, rebuilds the part at +0x50 through 08B9A574 (a2 = a stack
 // slot), frees a non-null +0x50 with guest::free, then sets the 0x08CC1238 vtable and finishes with 08B64654.
 GT_FUNCTION(0x08BA5748u, func_08BA5748, Void, (Game &game, Ptr<Object_08BA5388> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f0 = 0x08CC1488u;
     func_08B9A574(game, object->f50.f0, object->f50.f4);
     const Ptr<u8> inner = pointer_cast<u8>(object->f50.f0);
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08BA5FA0u, func_08BA5FA0, Void, (Game &game, Ptr<Object_088853F0_1
     }
     u32 result;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         result = func_08AF802C(game, object);
     }
     call_address(game, target, {first, result});
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08BA6000u, func_08BA6000, Word, (Game &game, Ptr<Object_088853F0_1
     }
     u32 result;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const u32 inner = func_08AF802C(game, object);
         result = call_address(game, callback, {inner}).v0;
     }
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08BA6000u, func_08BA6000, Word, (Game &game, Ptr<Object_088853F0_1
 // Destroys the object at a0: 0x08CC18E0 vtable, releases the node at +0x1C, calls 08B8E5D8(+8, +0xC, sp), frees +8 if set,
 // sets the 0x08CBF518 vtable and calls 08B64654(object).
 GT_FUNCTION(0x08BA8B74u, func_08BA8B74, Void, (Game &game, Ptr<Object_088870B8> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_088877DC_block> child = self->f1C.f0;
     self->f0 = 0x08CC18E0u;
     if (child != 0u) release_block(game, child);

@@ -70,8 +70,9 @@ u32 checked_int_argument(Game &game, u32 argv, u32 index) {
 
 // A native without arguments: *out = the boolean `query` answers for the engine object.
 void return_query(Game &game, u32 out, u32 self, u32 (*query)(Game &, u32)) {
-    Frame frame(game, 0x20u);
-    const u32 engine = race_operator(game, frame.at(4u), self);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
+    const u32 engine = race_operator(game, address_of(local_4), self);
     const u32 answer = query(game, engine);
     return_bool(game, out, frame.at(0u), answer);
 }
@@ -95,7 +96,7 @@ GT_FUNCTION(0x0885BBD8u, RaceOperator_personal_id, DoubleWord, (Game &game, Ptr<
 // get_target_slot(handle, n) -> the index of the n-th slot (from 0) of the data (slots, count) that
 // func_0885D4CC accepts, or -1.
 GT_FUNCTION(0x0885BBF0u, RaceOperator_get_target_slot, Word, (Game &game, Ptr<Object_0885BBF0> handle, u32 number)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 remaining = number;
     for (s32 index = 0; index < handle->f0->f4; ++index) {
         const Ptr<Object_0885D4CC> slot = slot_address(game, handle, static_cast<u32>(index));
@@ -113,7 +114,7 @@ GT_FUNCTION(0x0885BC90u, RaceOperator_set_with_ghost, Void, (Game &game, Ptr<Obj
 // build_race(handle) -> func_08861B20(the word +0x4, the data's +0x7C, +0x80, +0x84, and +0x88 when the byte +0x19
 // is set), under the lock handle + 8.
 GT_FUNCTION(0x0885BD3Cu, RaceOperator_build_race, Word, (Game &game, Ptr<Object_0885BD3C> handle)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, handle + 8u);
     const Ptr<Object_0885BD3C_data> data = handle->f0;
     const u32 extra = data->f19 == 0u ? 0u : u32(data->f88);
@@ -125,7 +126,7 @@ GT_FUNCTION(0x0885BD3Cu, RaceOperator_build_race, Word, (Game &game, Ptr<Object_
 
 // is_online(handle) -> race_parameter::online_on(the object at +0x7C of the data).
 GT_FUNCTION(0x0885BE14u, RaceOperator_is_online, Word, (Game &game, Ptr<Object_0885BE14> handle)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return RaceParameter_online_on(game, handle->f0->f7C);
 }
 
@@ -188,23 +189,25 @@ GT_FUNCTION(0x0885C38Cu, RaceOperator_get_memory_assign_with_ghost, Word, (Game 
 
 // MRaceOperator.setOrganizer(organizer): with at least one argument.
 GT_FUNCTION(0x08824E88u, MRaceOperator_setOrganizer, Void, (Game &game, u32, u32 self, u32 argc, u32 argv)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
     if (signed_of(argc) <= 0) return;
-    const Ptr<Object_0885BB9C> engine = race_operator(game, frame.at(4u), self);
-    const u32 holder = frame.at(0u);
-    func_088297A8(game, holder, argv);
-    const Ptr<Object_0881B068> organizer = word(game, holder);
+    const Ptr<Object_0885BB9C> engine = race_operator(game, address_of(local_4), self);
+    GT_LOCAL(u32, holder, 0u);
+    func_088297A8(game, &holder, argv);
+    const Ptr<Object_0881B068> organizer = holder;
     if (organizer == 0u) gt_core_null_object_check(game);
     const u32 core = func_088294D0(game, organizer);
     RaceOperator_set_organizer(game, engine, core);
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
 }
 
 // MRaceOperator.getTargetSlot(index) -> integer, with at least one argument.
 GT_FUNCTION(0x0882689Cu, MRaceOperator_getTargetSlot, Void, (Game &game, u32 out, u32 self, u32 argc, Ptr<u32> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
     if (signed_of(argc) <= 0) return;
-    const u32 engine = race_operator(game, frame.at(4u), self);
+    const u32 engine = race_operator(game, address_of(local_4), self);
     const u32 index = checked_int_argument(game, argv, 0u);
     const u32 slot = RaceOperator_get_target_slot(game, engine, index);
     return_integer(game, out, frame.at(0u), slot);
@@ -217,31 +220,33 @@ GT_FUNCTION(0x08826070u, MRaceOperator_isOnline, Void, (Game &game, u32 out, u32
 
 // MRaceOperator.getTargetCarParameter(index): the car parameter of the target slot, when there is one.
 GT_FUNCTION(0x08826968u, MRaceOperator_getTargetCarParameter, Void, (Game &game, u32 out, u32 self, u32 argc, Ptr<u32> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
     if (signed_of(argc) <= 0) return;
-    const u32 engine = race_operator(game, frame.at(4u), self);
+    const u32 engine = race_operator(game, address_of(local_4), self);
     const u32 slot = RaceOperator_get_target_slot(game, engine, checked_int_argument(game, argv, 0u));
     if (signed_of(slot) < 0) return;
     const Ptr<Object_08857B24_1> car = RaceOperator_get_account_car_parameter(game, engine, slot);
     if (car == 0u) return;
-    const u32 made = frame.at(0u);
-    func_08857EE4(game, made, car, 0u);
-    hand_back(game, out, made);
+    GT_LOCAL(u32, made, 0u);
+    func_08857EE4(game, address_of(made), car, 0u);
+    hand_back(game, out, address_of(made));
 }
 
 // MRaceOperator.getTargetDriverParameter(index, driver): that driver parameter of the target slot, when there is one.
 GT_FUNCTION(0x088270E8u, MRaceOperator_getTargetDriverParameter, Void, (Game &game, u32 out, u32 self, u32 argc, Ptr<u32> argv)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
     if (signed_of(argc) <= 1) return;
-    const u32 engine = race_operator(game, frame.at(4u), self);
+    const u32 engine = race_operator(game, address_of(local_4), self);
     const u32 slot = RaceOperator_get_target_slot(game, engine, checked_int_argument(game, argv, 0u));
     if (signed_of(slot) < 0) return;
     const u32 driver = checked_int_argument(game, argv, 1u);
     const Ptr<Object_0884F2C4_1> parameter = RaceOperator_get_account_driver_parameter(game, engine, slot, driver);
     if (parameter == 0u) return;
-    const u32 made = frame.at(0u);
-    func_0884F674(game, made, parameter);
-    hand_back(game, out, made);
+    GT_LOCAL(u32, made, 0u);
+    func_0884F674(game, &made, parameter);
+    hand_back(game, out, address_of(made));
 }
 
 // MRaceOperator.isTheater() -> boolean.
@@ -251,8 +256,9 @@ GT_FUNCTION(0x08825FE4u, MRaceOperator_isTheater, Void, (Game &game, u32 out, u3
 
 // MRaceOperator.clear()
 GT_FUNCTION(0x08824CB0u, MRaceOperator_clear, Void, (Game &game, u32, u32 self)) {
-    Frame frame(game, 0x20u);
-    RaceOperator_clear(game, race_operator(game, frame.at(0u), self));
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    RaceOperator_clear(game, race_operator(game, address_of(local_0), self));
 }
 
 } // namespace gt::game

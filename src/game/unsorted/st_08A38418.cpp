@@ -13,7 +13,7 @@ using namespace structured;
 // (object, data, selector): offers the data to 0x08A4EE1C. If taken and flag 0x4000 of +0x58 is set, offers the converted
 // character 0x2E three times and returns 1; otherwise keeps the data's 6 bytes at +0x90 and returns 0.
 GT_FUNCTION(0x08A4F3CCu, func_08A4F3CC, Word, (Game &game, Ptr<Object_08A4F3CC> object, Ptr<Object_08A4EE1C_1> data, u32 selector)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 mode = selector & 0xFFu;
     const u32 accepted = func_08A4EE1C(game, pointer_cast<Object_08A4CDD8>(object), data, mode);
     if (accepted != 0u && (object->f58 & 0x4000u) != 0u) {

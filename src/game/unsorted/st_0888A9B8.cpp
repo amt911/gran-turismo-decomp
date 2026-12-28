@@ -47,7 +47,7 @@ GT_FUNCTION(0x0888A9B8u, func_0888A9B8, Word, (Game &game, Ptr<Object_0888A9B8> 
     const u32 field_18 = a4;
     const u32 field_1C = a5;
     const u32 flag = a6 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_0888A878> entry = address_of(object->fD78[index]);
     func_08B7C830(game, address_of(entry->f0[0u]), source, 0x10u);
     entry->f18 = field_18;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x0888B4E0u, func_0888B4E0, Void, (Game &game, Ptr<Object_0888B1F8> 
     const Ptr<Object_0888B1F8> object = a0;
     const u32 base = a1;
     const Ptr<u16> table = a2;
-    Frame frame(game, 0xD0u);
+    GT_FRAME(0xD0u);
     if (count <= 0) return;
     Ptr<u16> cursor = table;
     s32 done = 0;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x0888C03Cu, func_0888C03C, Word, (Game &game, Ptr<Object_0888B1F8> 
     const u32 first = a1;
     const u32 second = a2;
     const u32 third = a3;
-    Frame frame(game, 0xC0u);
+    GT_FRAME(0xC0u);
     const u32 callback = object->f2C;
     if (callback != 0u) call_pointer(game, callback, {first, second, object->f30, third});
     const Ptr<Object_08865F04_4> target = object->f18;
@@ -140,7 +140,8 @@ GT_FUNCTION(0x0888E81Cu, func_0888E81C, Word, (Game &game, Ptr<Object_0888B1F8> 
     const Ptr<Object_0888B1F8> object = a0;
     const u32 first = a1;
     const u32 second = a2;
-    Frame frame(game, 0x70u);
+    GT_FRAME(0x70u);
+    GT_LOCAL(u32, local_20, 0x20u);
     const Ptr<Object_0888E81C_record> record = func_0889417C(game, object->fC);
     const u32 flags = record->f0;
     const Ptr<Object_088D1858_2> enabled_byte = pointer_cast<Object_088D1858_2>(object->f4->f5E8.f28.f8);
@@ -169,7 +170,7 @@ GT_FUNCTION(0x0888E81Cu, func_0888E81C, Word, (Game &game, Ptr<Object_0888B1F8> 
             continue;
         }
         const u32 position = entry + 0x1BCu;
-        put(game, frame.at(0x20u), position);
+        local_20 = position;
         const Ptr<Object_0888E81C_other> other = func_088DA788(game, object->f4, which != 0u ? first : second);
         const u32 difference = frame.at(0xCu);
         const Ptr<Object_0888E81C_other_position> other_position = address_of(other->f1BC);
@@ -198,7 +199,7 @@ GT_FUNCTION(0x0888E81Cu, func_0888E81C, Word, (Game &game, Ptr<Object_0888B1F8> 
 // Teardown, only when the byte at +0x1D4 is set: destroys and frees the 4 objects at +0x1A0 and the 4 x 2 objects at
 // +0x1B0, releases the block at +0x184 and clears the byte.
 GT_FUNCTION(0x0888EA68u, func_0888EA68, Void, (Game &game, Ptr<Object_0888EA68> object)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 active = object->f1D4;
     if (active == 0u) return;
     for (u32 i = 0u; i < 4u; ++i) {
@@ -232,29 +233,29 @@ GT_FUNCTION(0x0888EA68u, func_0888EA68, Void, (Game &game, Ptr<Object_0888EA68> 
 GT_FUNCTION(0x08890330u, func_08890330, Void, (Game &game, u32 a0, u32 a1, s32 item, Ptr<Object_08866510_4> target)) {
     const u32 object = a0;
     const u32 key = a1;
-    Frame frame(game, 0x30u);
-    const u32 selection = frame.at(0u);
-    func_088A79AC(game, selection, 0u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_0881AFA0_1, selection, 0u);
+    func_088A79AC(game, &selection, 0u);
     const auto apply = [&] {
-        if (func_088902EC(game, object, key, selection) == 0u) return false;
+        if (func_088902EC(game, object, key, &selection) == 0u) return false;
         const Ptr<Object_08890330_record> record = func_0888FEF0(game, object, key);
         if (record == 0u) return false;
         if (item >= signed_of(func_0888FE78(game, object, key))) return false;
         const Ptr<Object_08890330_items> items = swapped_028(record->f14);
         const u32 id = items[item].f0;
-        CarParameter_car_code(game, selection);
+        CarParameter_car_code(game, address_of(selection));
         func_08897F60(game, target, swapped_028(id));
         return true;
     };
     const u32 success = apply() ? 1u : 0u;
-    func_088A7548(game, selection);
+    func_088A7548(game, &selection);
 }
 
 // Compacts the data of the two record tables (+0xE8 and +0xF0) of the object's big-endian header so that each block
 // follows the previous one, and takes the consumed bytes off the size at +0xC. A header with +4 zero is set up and
 // finished around it.
 GT_FUNCTION(0x08890788u, func_08890788, Void, (Game &game, Ptr<Object_0888F53C> object)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<Object_0888F53C_1> header = object->f0;
     const bool fresh = header->f4 == 0u;
     if (fresh) func_08890068(game, object);
@@ -294,7 +295,7 @@ GT_FUNCTION(0x08890D80u, func_08890D80, Void, (Game &game, Ptr<u32> a0, u32 a1, 
     const u32 value = a1;
     const Ptr<Object_08865F04_2> group = a2;
     const u32 item = a3;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08890CC8(game, object);
     const Ptr<Object_08890D80_structure> structure = func_0888F548(game, pointer_cast<Object_0888F53C>(object));
     structure->f64 = swapped_028(option & 0xFFu);

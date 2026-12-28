@@ -16,7 +16,7 @@ using namespace structured;
 // a write stream is flushed (0x08B7807C) and switched to reading, a pending ungetc buffer is freed (0x08B354A4), the buffer is
 // made (0x08B797F0) if missing, line/unbuffered streams flush the others (0x08B794F4) and the read hook (+0x20) fills it.
 GT_FUNCTION(0x08B7B0CCu, func_08B7B0CC, Word, (Game &game, Ptr<Object_08B6197C_1> fp)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<Object_08B7B0CC_reent> reent = func_08B796C4(game);
     if (reent->f38 == 0u) {

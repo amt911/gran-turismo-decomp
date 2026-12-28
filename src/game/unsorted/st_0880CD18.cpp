@@ -43,28 +43,28 @@ using namespace st_0880CD18;
 // Script native (out, -, argc, args): turns the first argument into a text, asks `lookup` whether the object's member at +0xE8
 // knows it, and stores that answer (0 or 1, also 0 without arguments) in `out` as an integer object.
 static u32 text_query_native_002(Game &game, u32 out, u32 a1, s32 count, u32 args, u32 lookup) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 flag = 0u;
     if (count > 0) {
-        const u32 object_holder = frame.at(0xCu);
-        func_0880B8F8(game, object_holder, a1);
-        const u32 object = word(game, object_holder);
+        GT_LOCAL(u32, object_holder, 0xCu);
+        func_0880B8F8(game, address_of(object_holder), a1);
+        const u32 object = object_holder;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = word(game, args);
         const u32 member = word(game, object + 0xE8u);
         if (value == 0u) gt_core_null_object_check(game);
-        const u32 text = frame.at(8u);
-        call_virtual(game, value, 0xCu, {text, value});
-        const u32 found = call_address(game, lookup, {member, text}).v0;
-        release_text_002(game.rt, game.ctx, word(game, text), frame.at(0u));
-        gt_core_holder_destroy(game, object_holder);
+        GT_LOCAL(u32, text, 8u);
+        call_virtual(game, value, 0xCu, {address_of(text), value});
+        const u32 found = call_address(game, lookup, {member, address_of(text)}).v0;
+        release_text_002(game.rt, game.ctx, text, frame.at(0u));
+        gt_core_holder_destroy(game, &object_holder);
         flag = found != 0u ? 1u : 0u;
     }
-    const u32 result = frame.at(4u);
-    adhoc_new_integer_object(game, result, flag);
-    const u32 made = word(game, result);
-    if (out != result) gt_core_holder_reset(game, out, made);
-    return gt_core_holder_destroy(game, result);
+    GT_LOCAL(u32, result, 4u);
+    adhoc_new_integer_object(game, address_of(result), flag);
+    const u32 made = result;
+    if (out != address_of(result)) gt_core_holder_reset(game, out, made);
+    return gt_core_holder_destroy(game, &result);
 }
 
 // Script native (out, -, argc, args): stores in `out` whether 0x0880B638 finds the first argument's text in the object.
@@ -87,7 +87,7 @@ GT_FUNCTION(0x0880CF40u, MSceneFace_loadCommandFile, Word, (Game &game, u32 out,
 GT_FUNCTION(0x0880DBCCu, func_0880DBCC, Void, (Game &game, Ptr<Object_0880DBCC> self, u32 index)) {
     u32 last_widget;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (signed_of(index) >= 10) {
             return;
         }
@@ -109,11 +109,11 @@ GT_FUNCTION(0x0880DBCCu, func_0880DBCC, Void, (Game &game, Ptr<Object_0880DBCC> 
 // Script native (out, -, argc, args) for the float at +0x2D4 of the object's member at +0xE8: with an argument it sets it,
 // otherwise it stores it in `out` as a float object.
 GT_FUNCTION(0x0880F470u, func_0880F470, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0880F470_3> args)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (count > 0) {
-        const u32 object_holder = frame.at(8u);
-        func_0880F0C0(game, object_holder, a1);
-        const Ptr<Object_0880F470_object> object = word(game, object_holder);
+        GT_LOCAL(Object_0880F0C0, object_holder, 8u);
+        func_0880F0C0(game, &object_holder, a1);
+        const Ptr<Object_0880F470_object> object = object_holder.f0;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0880F470_value> value = args->f0;
         const Ptr<Object_0880F470_member> member = object->fE8;
@@ -122,19 +122,19 @@ GT_FUNCTION(0x0880F470u, func_0880F470, Word, (Game &game, u32 out, u32 a1, s32 
         low_word_before(game, to_float);
         const float number = call_pointer(game, to_float, {value}).f0;
         member->f2D4 = number;
-        return gt_core_holder_destroy(game, object_holder);
+        return gt_core_holder_destroy(game, &object_holder.f0);
     }
-    const u32 object_holder = frame.at(0u);
-    func_0880F0C0(game, object_holder, a1);
-    const Ptr<Object_0880F470_object_v2> object = word(game, object_holder);
+    GT_LOCAL(Object_0880F0C0, object_holder, 0u);
+    func_0880F0C0(game, &object_holder, a1);
+    const Ptr<Object_0880F470_object_v2> object = object_holder.f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0880F470_member_v2> member = object->fE8;
-    const u32 result = frame.at(4u);
-    adhoc_new_float_object(game, result, member->f2D4);
-    const u32 made = word(game, result);
-    if (out != result) gt_core_holder_reset(game, out, made);
-    gt_core_holder_destroy(game, result);
-    return gt_core_holder_destroy(game, object_holder);
+    GT_LOCAL(u32, result, 4u);
+    adhoc_new_float_object(game, address_of(result), member->f2D4);
+    const u32 made = result;
+    if (out != address_of(result)) gt_core_holder_reset(game, out, made);
+    gt_core_holder_destroy(game, &result);
+    return gt_core_holder_destroy(game, &object_holder.f0);
 }
 
 // (source, destination): unrolls a ring of 100 records of 0x94 bytes (first index at +0xC, count at +0x10) into a flat list

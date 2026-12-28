@@ -1,6 +1,7 @@
 // Calling recompiled (or decompiled) guest functions from decompiled code (host/guest_call.cpp).
 #pragma once
 
+#include "gt/game_memory.hpp"
 #include "psprecomp/runtime.hpp"
 
 #include <cstdint>
@@ -39,6 +40,15 @@ struct GuestResult {
 GuestResult call_guest(psprecomp::Runtime &rt, psprecomp::AllegrexContext &caller, std::uint32_t address,
                        std::initializer_list<std::uint32_t> arguments, std::initializer_list<float> float_arguments);
 
+// A build with GT_FRAME_PATTERN fills every new frame with one byte, so that a variable read before it is written has the same value in both forms of the
+// game's memory, wherever the frame is (include/gt/locals.hpp).
+inline void fill_new_frame([[maybe_unused]] std::uint32_t low, [[maybe_unused]] std::uint32_t high) {
+#ifdef GT_FRAME_PATTERN
+    if (detail::memory == nullptr || low >= high) return;
+    if (std::uint8_t *room = detail::memory->raw_pointer(low, high - low); room != nullptr) std::memset(room, GT_FRAME_PATTERN, high - low);
+#endif
+}
+
 // Room on the guest stack for locals a guest callee needs the address of (a smart pointer it fills,
 // an output struct). Lowers ctx's sp by `bytes` (16-aligned) for as long as it lives, like the
 // original's frame; the harness ignores that dead stack when comparing.
@@ -47,6 +57,7 @@ public:
     GuestFrame(psprecomp::AllegrexContext &ctx, std::uint32_t bytes)
         : ctx_(ctx), saved_sp_(ctx.gpr[29]) {
         ctx_.gpr[29] = (saved_sp_ - bytes) & ~15u;
+        fill_new_frame(ctx_.gpr[29], saved_sp_);
     }
     ~GuestFrame() {
         if (!released_) ctx_.gpr[29] = saved_sp_;
@@ -76,6 +87,7 @@ public:
         : ctx_(ctx), saved_sp_(ctx.gpr[29]) {
         ctx_.gpr[29] = (saved_sp_ - bytes) & ~15u;
         base_ = ctx_.gpr[29];
+        fill_new_frame(base_, saved_sp_);
     }
     ~GuestVarFrame() {
         if (!left_by_throw_) ctx_.gpr[29] = saved_sp_;
@@ -86,7 +98,9 @@ public:
     std::uint32_t at(std::uint32_t offset) const { return base_ + offset; }
     // sp -= (n + add) & ~((1 << align_bits) - 1); returns the new sp (the alloca'd block).
     std::uint32_t alloca_bytes(std::uint32_t n, std::uint32_t add, unsigned align_bits) {
+        const std::uint32_t above = ctx_.gpr[29];
         ctx_.gpr[29] -= (n + add) & ~((1u << align_bits) - 1u);
+        fill_new_frame(ctx_.gpr[29], above);
         return ctx_.gpr[29];
     }
     // The body ends in a throw: sp stays lowered, as the guest unwinder expects.

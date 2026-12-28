@@ -31,7 +31,8 @@ u32 load_field(Runtime &rt, u32 address, FieldKind kind) {
 // (0x08A85B1C) or new_day_object (0x08A5FA8C); the caller's holder (a1) is reset from the stack holder, which is
 // then destroyed. v0 ends as the destroy's result.
 u32 compare_field(Game &game, u32 a0, u32 out, u32 a3, u32 slot, FieldKind kind, CompareOp op, u32 message, u32 emit) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = word(game, a3);
     const u32 field = load_field(game, a0 + 0x14u, kind);
     if (object == 0u) gt_core_null_object_check(game);
@@ -47,9 +48,9 @@ u32 compare_field(Game &game, u32 a0, u32 out, u32 a3, u32 slot, FieldKind kind,
     case CompareOp::ResultAtLeastUnsigned: argument_value = result >= field ? 1u : 0u; break;
     case CompareOp::Product: argument_value = static_cast<u32>(static_cast<s32>(field) * static_cast<s32>(result)); break;
     }
-    call_address(game, emit, {frame.at(0u), argument_value});
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    call_address(game, emit, {address_of(local_0), argument_value});
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

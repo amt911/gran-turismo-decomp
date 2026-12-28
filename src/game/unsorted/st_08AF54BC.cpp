@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B0DEB0u, func_08B0DEB0, Word, (Game &game, Ptr<Object_08AC0248_1
     u32 result = 0u;
     u32 target;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         const u32 callback = word(game, self + 0x48u);
         put(game, self + 0x48u, 0u);
@@ -82,15 +82,16 @@ GT_FUNCTION(0x08B0DEB0u, func_08B0DEB0, Word, (Game &game, Ptr<Object_08AC0248_1
 // and returns `out`.
 GT_FUNCTION(0x08B0F3A4u, func_08B0F3A4, Word, (Game &game, u32 out, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, Ptr<Object_08B0F3A4_4> source, u32 a5)) {
     const u32 mode = a5 & 0xFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
+    GT_LOCAL(Object_08B0F264_4, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     const u32 high = source->f4;
     const u32 low = source->f0;
-    put(game, frame.at(0xCu), high);
-    put(game, frame.at(8u), low);
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0u);
-    func_08B0F264(game, frame.at(0x10u), a1, a2, a3, frame.at(0u), mode);
+    local_0.fC = high;
+    local_0.f8 = low;
+    local_0.f0 = 0u;
+    local_0.f4 = 0u;
+    func_08B0F264(game, frame.at(0x10u), a1, a2, a3, &local_0, mode);
     copy_fifteen_words_r354(game, out, frame.at(0x10u));
     return out;
 }
@@ -99,7 +100,7 @@ GT_FUNCTION(0x08B0F3A4u, func_08B0F3A4, Word, (Game &game, u32 out, u32 a1, Ptr<
 // frame, t1 & 0xFF), copies the 15 words at frame + 0x10 to `out` and returns `out`.
 GT_FUNCTION(0x08B0F9C0u, func_08B0F9C0, Word, (Game &game, u32 out, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, u32 a4, u32 a5)) {
     const u32 mode = a5 & 0xFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     put(game, frame.at(0u), a3);
     put(game, frame.at(4u), a4);
@@ -111,7 +112,7 @@ GT_FUNCTION(0x08B0F9C0u, func_08B0F9C0, Word, (Game &game, u32 out, u32 a1, Ptr<
 // (out, a1, a2, a3 = mode byte): as 0x08B0F9C0 with the pair (0, 0) on the frame.
 GT_FUNCTION(0x08B0FA54u, func_08B0FA54, Word, (Game &game, u32 out, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3)) {
     const u32 mode = a3 & 0xFFu;
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);

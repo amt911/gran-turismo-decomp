@@ -49,15 +49,21 @@ using namespace st_08AF3870_r2147;
 // then four passes aim the view at the points' centre and solve a shift and a scale per axis. Writes view at self+0x60,
 // projection at self+0x20.
 GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, Ptr<Object_08AF3300> self, u32 camera, s32 count, u32 points, u32 transform)) {
-    Frame frame(game, 0x240u);
+    GT_FRAME(0x240u);
+    GT_LOCAL(float, local_10, 0x10u);
+    GT_LOCAL(float, local_1C, 0x1Cu);
+    GT_LOCAL(float, local_28, 0x28u);
+    GT_LOCAL(float, local_34, 0x34u);
+    GT_LOCAL(float, local_40, 0x40u);
+    GT_LOCAL(Vector3, local_4C, 0x4Cu);
     const u32 stack = frame.at(0x0u);
-    const u32 centre = frame.at(0x58u);
+    GT_LOCAL(Vector3, centre, 0x58u);
     const u32 eye = frame.at(0x64u);
-    const u32 up = frame.at(0x70u);
+    GT_LOCAL(u32[3], up, 0x70u);
     const u32 scales = frame.at(0x7Cu);
     const u32 shifts = frame.at(0x88u);
     const u32 camera_matrix = frame.at(0xB0u);
-    const u32 projection = frame.at(0xF0u);
+    GT_LOCAL(Object_08AF4B0C, projection, 0xF0u);
     const u32 view = frame.at(0x130u);
     const u32 view_transform = frame.at(0x170u);
     const u32 extents = frame.at(0x1B0u);
@@ -71,30 +77,30 @@ GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, Ptr<Object_08AF3300> 
 
     call_virtual(game, camera, 0xCu, {camera_matrix, camera});
     func_08B507B8(game, camera_matrix);
-    call_virtual(game, camera, 8u, {projection, camera});
-    const float aspect = func_08AF4B0C(game, projection);
+    call_virtual(game, camera, 8u, {address_of(projection), camera});
+    const float aspect = func_08AF4B0C(game, &projection);
 
-    put(game, centre, 0u);
+    bits(centre.x) = 0u;
     put(game, eye, word(game, frame.at(0xE0u)));
     put(game, eye + 4u, word(game, frame.at(0xE4u)));
-    put(game, centre + 4u, 0u);
+    bits(centre.y) = 0u;
     put(game, eye + 8u, word(game, frame.at(0xE8u)));
-    put(game, up, word(game, frame.at(0xC0u)));
-    put(game, centre + 8u, 0u);
-    put(game, up + 4u, word(game, frame.at(0xC4u)));
-    put(game, up + 8u, word(game, frame.at(0xC8u)));
+    up[0] = word(game, frame.at(0xC0u));
+    bits(centre.z) = 0u;
+    up[1] = word(game, frame.at(0xC4u));
+    up[2] = word(game, frame.at(0xC8u));
 
     u32 point = count > 0 ? word(game, points_slot) : 0u;
     for (s32 index = 0; index < count; ++index, point += 12u) {
         copy_vector_r2147(game, scales, point);
         func_08B4ACE0(game, shifts, word(game, transform_slot), scales);
-        func_08B4AA34(game, centre, centre, shifts);
+        func_08B4AA34(game, &centre.x, &centre.x, shifts);
     }
-    func_08B4A610(game, centre, static_cast<float>(count));
+    func_08B4A610(game, &centre, static_cast<float>(count));
 
     for (u32 pass = 0u; pass < 4u; ++pass) {
           // left by the two delay loops below
-        look_at_r2147(game.rt, game.ctx, view, eye, centre, up, stack);
+        look_at_r2147(game.rt, game.ctx, view, eye, address_of(centre), address_of(up[0]), stack);
         func_08B4E9CC(game, view_transform, view, word(game, transform_slot));
 
         put(game, extents + 4u, 0x7F7FFFFFu);
@@ -168,8 +174,8 @@ GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, Ptr<Object_08AF3300> 
             const float lower = float_at(game, extents + 4u);
             const float upper = float_at(game, extents + 0xCu);
             const float inverse_y = 1.0f / fitted_y;
-            put_float(game, projection, inverse_x);
-            put_float(game, projection + 0x14u, inverse_y);
+            projection.f0 = inverse_x;
+            projection.f14 = inverse_y;
             const float shift = func_08AF3270(game, fitted_y, window_low, window_high, lower, upper);
             put_float(game, shifts + 4u, shift);
         } else {
@@ -179,38 +185,38 @@ GT_FUNCTION(0x08AF3870u, func_08AF3870, Void, (Game &game, Ptr<Object_08AF3300> 
             const float window_high = self->fC[0u];
             const float lower = float_at(game, extents);
             const float upper = float_at(game, extents + 8u);
-            put_float(game, projection + 0x14u, inverse_y);
-            put_float(game, projection, inverse_x);
+            projection.f14 = inverse_y;
+            projection.f0 = inverse_x;
             const float shift = func_08AF3270(game, fitted_x, window_low, window_high, lower, upper);
             put_float(game, shifts, shift);
         }
 
-        put(game, frame.at(0x4Cu), word(game, centre));
-        put(game, frame.at(0x54u), word(game, centre + 8u));
-        put(game, frame.at(0x50u), word(game, centre + 4u));
-        func_08B4AA68(game, frame.at(0x4Cu), frame.at(0x4Cu), eye);
-        const float distance = std::sqrt(func_08B4A720(game, frame.at(0x4Cu)));
+        bits(local_4C.x) = bits(centre.x);
+        bits(local_4C.z) = bits(centre.z);
+        bits(local_4C.y) = bits(centre.y);
+        func_08B4AA68(game, &local_4C.x, &local_4C.x, eye);
+        const float distance = std::sqrt(func_08B4A720(game, &local_4C));
 
-        copy_column_r2147(game, frame.at(0x28u), view);
-        func_08B4A5E8(game, frame.at(0x28u), distance);
+        copy_column_r2147(game, address_of(local_28), view);
+        func_08B4A5E8(game, &local_28, distance);
         const float shift_x = float_at(game, shifts);
-        copy_vector_r2147(game, frame.at(0x34u), frame.at(0x28u));
-        func_08B4A5E8(game, frame.at(0x34u), shift_x);
+        copy_vector_r2147(game, address_of(local_34), address_of(local_28));
+        func_08B4A5E8(game, &local_34, shift_x);
 
-        copy_column_r2147(game, frame.at(0x10u), view + 4u);
-        func_08B4A5E8(game, frame.at(0x10u), distance);
+        copy_column_r2147(game, address_of(local_10), view + 4u);
+        func_08B4A5E8(game, &local_10, distance);
         const float shift_y = float_at(game, shifts + 4u);
-        copy_vector_r2147(game, frame.at(0x1Cu), frame.at(0x10u));
-        func_08B4A5E8(game, frame.at(0x1Cu), shift_y);
+        copy_vector_r2147(game, address_of(local_1C), address_of(local_10));
+        func_08B4A5E8(game, &local_1C, shift_y);
 
-        copy_vector_r2147(game, frame.at(0x40u), frame.at(0x34u));
-        func_08B4AA34(game, frame.at(0x40u), frame.at(0x40u), frame.at(0x1Cu));
-        func_08B4AA68(game, centre, centre, frame.at(0x40u));
+        copy_vector_r2147(game, address_of(local_40), address_of(local_34));
+        func_08B4AA34(game, &local_40, &local_40, &local_1C);
+        func_08B4AA68(game, &centre.x, &centre.x, &local_40);
     }
 
       // the delay slot of the pass loop's branch
-    look_at_r2147(game.rt, game.ctx, self + 0x60u, eye, centre, up, stack);
-    func_08B4E734(game, self + 0x20u, projection);
+    look_at_r2147(game.rt, game.ctx, self + 0x60u, eye, address_of(centre), address_of(up[0]), stack);
+    func_08B4E734(game, self + 0x20u, address_of(projection));
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0881D450 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/0885.hpp"
@@ -16,27 +17,27 @@ using namespace structured;
 // Builds a record at sp+8 from the object of the holder that 0x0881BD98 leaves at sp+4 (fetched via 0x0881B068), sets the
 // record's colour when its pair at +0x10/+0x14 is not -1:-1, builds the holder out at sp and swaps it into *out.
 GT_FUNCTION(0x0881D450u, MCarCollection_getRidingCar, Word, (Game &game, u32 out, u32 a1)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
-    const u32 holder = frame.at(4u);
-    const u32 record = frame.at(8u);
-    const u32 local = frame.at(0u);
-    func_0881BD98(game, holder, a1);
-    const Ptr<Object_0881B068> object = word(game, holder);
+    GT_LOCAL(u32, holder, 4u);
+    GT_LOCAL(Object_0881AFA0_1, record, 8u);
+    GT_LOCAL(u32, local, 0u);
+    func_0881BD98(game, &holder, a1);
+    const Ptr<Object_0881B068> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A774> found = func_0881B068(game, object);
-    gt_core_holder_destroy(game, holder);
-    func_088A79AC(game, record, 0u);
+    gt_core_holder_destroy(game, &holder);
+    func_088A79AC(game, &record, 0u);
     const u32 low = found->f10;
     const u32 high = found->f14;
     if (low != 0xFFFFFFFFu || high != 0xFFFFFFFFu) {
-        func_088A58A4(game, record, 0xFFFFFFFFu, low, high);
-        CarParameter_set_color(game, record, found->f0[0u].fC);
+        func_088A58A4(game, address_of(record), 0xFFFFFFFFu, low, high);
+        CarParameter_set_color(game, address_of(record), found->f0[0u].fC);
     }
-    func_08857EE4(game, local, record, 0u);
-    if (out != local) gt_core_holder_reset(game, out, word(game, local));
-    gt_core_holder_destroy(game, local);
-    return func_088A7548(game, record);
+    func_08857EE4(game, address_of(local), pointer_cast<Object_08857B24_1>(&record), 0u);
+    if (out != address_of(local)) gt_core_holder_reset(game, out, local);
+    gt_core_holder_destroy(game, &local);
+    return func_088A7548(game, &record);
 }
 
 } // namespace gt::game

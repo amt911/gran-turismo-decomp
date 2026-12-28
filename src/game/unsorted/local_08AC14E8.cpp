@@ -14,7 +14,7 @@ using namespace structured;
 // Looks for an item of a record (count at +0x3C, items of 0x2C bytes from +0x38) that matches the object, and hands it to
 // 0x08AC22EC with the object (1; 0 if none or null). With flag bit 0 at +0x3E the pointer at +0x38 is handed over untested.
 GT_FUNCTION(0x08AC14E8u, func_08AC14E8, Word, (Game &game, Ptr<Object_0887D38C> record, Ptr<Object_08AC14E8_1> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const auto finish = [&](Ptr<Object_08AC2204> item) -> u32 {
         if (item == 0u) return 0u;
         func_08AC22EC(game, item, object);
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08AC14E8u, func_08AC14E8, Word, (Game &game, Ptr<Object_0887D38C> 
 // Writes `count` words from `source` into the ring buffer of `self` (data at +0x20A0, position at +0x2090, size at +0x2098),
 // adds the bytes to the total at +0x209C and signals through the handle at +0x1C.
 GT_FUNCTION(0x08AECECCu, func_08AECECC, Void, (Game &game, Ptr<Object_08AEC6F8> self, u32 source, u32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 total = count << 2;
     u32 written = 0u;
     if (signed_of(total) > 0) {

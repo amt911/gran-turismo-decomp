@@ -28,12 +28,15 @@ u32 own_unaligned_word(Runtime &rt, u32 address) {
 
 // buffer's virtual `slot` reads into a 0x18-byte block and the state bits it set are or-ed in.
 u32 stream_extract(Game &game, u32 stream, u32 value, u32 slot) {
-    Frame frame(game, 0x40u);
-    func_08C55FDC(game, frame.at(0), stream, 0u);
-    if (u8_at(game, frame.at(0)) == 0u) {
+    GT_FRAME(0x40u);
+    GT_LOCAL(u8, local_0, 0u);
+    GT_LOCAL(u32[3], local_4, 4u);
+    GT_LOCAL(u32[2], local_10, 0x10u);
+    func_08C55FDC(game, &local_0, stream, 0u);
+    if (local_0 == 0u) {
         return stream;
     }
-    put(game, frame.at(0x04), 0u);
+    local_4[0] = 0u;
     const u32 base = stream + word(game, word(game, stream) - 0xCu);
     const u32 buffer = word(game, base + 0x84u);
     if (buffer == 0u) {
@@ -41,17 +44,17 @@ u32 stream_extract(Game &game, u32 stream, u32 value, u32 slot) {
         return static_cast<u32>(func_08B5A9FC(game));
     }
     put(game, frame.at(0x18), word(game, base + 0x78u));
-    put(game, frame.at(0x14), 0xFFFFFFFFu);
+    local_10[1] = 0xFFFFFFFFu;
     put(game, frame.at(0x1C), 0xFFFFFFFFu);
-    put(game, frame.at(0x10), 0u);
+    local_10[0] = 0u;
     high_word_before(game, 0xFFFFFFFFu);
     const u32 target = word(game, word(game, buffer) + slot);
-    const GuestResult result = call_pointer(game, target, {buffer, frame.at(0x18), frame.at(0x10), base, frame.at(0x04), value});
-    put(game, frame.at(0x08), result.v0);
-    put(game, frame.at(0x0C), result.v1);
+    const GuestResult result = call_pointer(game, target, {buffer, frame.at(0x18), address_of(local_10[0]), base, address_of(local_4[0]), value});
+    local_4[1] = result.v0;
+    local_4[2] = result.v1;
     put(game, frame.at(0x20), result.v0);
     put(game, frame.at(0x24), result.v1);
-    const u32 state = word(game, frame.at(0x04));
+    const u32 state = local_4[0];
     if (state != 0u) {
         const u32 target_stream = stream + word(game, word(game, stream) - 0xCu);
         func_08C54CFC(game, target_stream, word(game, target_stream + 0x14u) | state);
@@ -78,7 +81,7 @@ u32 tree_insert(Game &game, u32 tree, u32 force, u32 parent, u32 key, u32 copy) 
 // read directly (the 2 as two bytes, the 4 and 8 unaligned), anything else goes to the library copy 0x08B79A88.
 void read_and_advance(Game &game, u32 cursor, u32 destination, u32 size) {
     u32 answer = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 source = word(game, cursor);
     if (size == 2u) {
         put16(game, destination, (u8_at(game, source + 1u) << 8) | u8_at(game, source));
@@ -129,26 +132,26 @@ GT_FUNCTION(0x088F19DCu, func_088F19DC, Void, (Game &game, u32 cursor, Ptr<Objec
 // 0x08A36E44(scope object, string) takes it, the string is released (empty rep 0x08D74FD0, freed by 0x08B8542C) and the scope closed.
 // a2 <= 0 does nothing.
 GT_FUNCTION(0x08A37510u, MRText_load, Void, (Game &game, u32, u32 a1, u32 count, u32 holder)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (static_cast<s32>(count) <= 0) return;
-    const u32 scope = frame.at(8);
-    const u32 text = frame.at(4);
-    func_08A36FD0(game, scope, a1);
-    const Ptr<Object_08A36E44> scoped = word(game, frame.at(8));
+    GT_LOCAL(u32, scope, 8u);
+    GT_LOCAL(Object_08A36E44_1, text, 4u);
+    func_08A36FD0(game, &scope, a1);
+    const Ptr<Object_08A36E44> scoped = scope;
     if (scoped == 0u) gt_core_null_object_check(game);
     holder = Ptr<Object_08A37510_3>(holder)->f0;
     if (holder == 0u) gt_core_null_object_check(game);
-    call_virtual(game, holder, 0xCu, {text, holder});
-    func_08A36E44(game, scoped, text);
-    release_string(game, word(game, frame.at(4)), 0x08D74FD0u, 0x08B8542Cu, frame.at(0));
-    gt_core_holder_destroy(game, scope);
+    call_virtual(game, holder, 0xCu, {address_of(text), holder});
+    func_08A36E44(game, scoped, &text);
+    release_string(game, text.f0, 0x08D74FD0u, 0x08B8542Cu, frame.at(0));
+    gt_core_holder_destroy(game, &scope);
 }
 
 // 0x08B9355C (a0 = the owner, a1 = a tree node): like 0x08B95120 but each node also releases a shared holder (+0x18): the weak count
 // (+8) goes down and at the last one its virtual slot 0xC runs; then the string at +0x10 (empty rep 0x08D75298, freed by 0x08B93554) and
 // the node (0x08B35254); the left child (+8) goes on, the right child (+0xC) by recursion first.
 GT_FUNCTION(0x08B9355Cu, func_08B9355C, Void, (Game &game, Ptr<Object_08B9355C> owner, Ptr<Object_08B9355C_1> node)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     while (node != 0u) {
         func_08B9355C(game, owner, node->fC);
         const u32 shared = node->f18;

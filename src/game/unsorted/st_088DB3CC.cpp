@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088DB3CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088E.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/08B3.hpp"
@@ -20,7 +21,7 @@ using namespace structured;
 GT_FUNCTION(0x088DB3CCu, func_088DB3CC, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
     Ptr<Object_088E7E94> car = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<Object_088D9B9C_table> cars = self->fC0;
         self->f58[index].f4 = 0u;
         car = address_of(cars->f0[index]);
@@ -50,7 +51,7 @@ GT_FUNCTION(0x088DB990u, func_088DB990, Word, (Game &game, Ptr<Object_088DB990> 
     }
     Ptr<Object_088E7E94> car = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 lock = owner + 0xC8u;
         const s32 index = driver->f0;
         const u32 car_offset = static_cast<u32>(index) * 760u;
@@ -114,13 +115,17 @@ GT_FUNCTION(0x088DC180u, func_088DC180, Void, (Game &game, Ptr<Object_088DC180> 
 // Asks 0x088DC858 about entry a0 of object a1; when it answers nonzero, 0x088E4DFC fills stack buffers from the object's +0x640
 // and 0x088D2594 passes them to its +0x618. Marks byte +0x28 of the object.
 GT_FUNCTION(0x088DCF58u, func_088DCF58, Word, (Game &game, u32 index, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(Object_088E4DFC_2, local_8, 8u);
+    GT_LOCAL(Object_088D2594_2, local_10, 0x10u);
     const u32 wanted = func_088DC858(game, self, index);
     if (wanted != 0u) {
         const Ptr<Object_088DE24C_2> source = self->f5E8.f28.f2C.f4;
         const Ptr<Object_088D1858_2> target = pointer_cast<Object_088D1858_2>(self->f5E8.f28.f8);
-        func_088E4DFC(game, source, frame.at(0u), frame.at(8u), frame.at(4u), frame.at(0x10u));
-        func_088D2594(game, target, word(game, frame.at(8u)), frame.at(0x10u));
+        func_088E4DFC(game, source, &local_0, &local_8, &local_4, &local_10.f0[0]);
+        func_088D2594(game, target, local_8.f0, &local_10);
     }
     put8(game, self + 0x28u, 1u);
     return 1u;
@@ -131,7 +136,7 @@ GT_FUNCTION(0x088DCF58u, func_088DCF58, Word, (Game &game, u32 index, Ptr<Object
 GT_FUNCTION(0x088DD7D8u, func_088DD7D8, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     u32 index = 0u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         for (; signed_of(index) < signed_of(func_088D9F80(game, self)); ++index) {
             const u32 kind = func_088D636C(game, address_of(self->f4[0u]), index);
             const u32 hidden = func_088E85E8(game, address_of(self->fC0->f0[index]));
@@ -144,7 +149,7 @@ GT_FUNCTION(0x088DD7D8u, func_088DD7D8, Void, (Game &game, Ptr<Object_08865F04_2
 
 // Takes the next free car of race a0, searching round from the slot at +0xC4: returns its index, or -1 when every one is refused.
 GT_FUNCTION(0x088DE5F4u, func_088DE5F4, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_088DE24C(game, self, 1u, 0u);
     const s32 count = signed_of(func_088D9F80(game, self));
     u32 found = 0xFFFFFFFFu;
@@ -172,7 +177,7 @@ GT_FUNCTION(0x088DE5F4u, func_088DE5F4, Word, (Game &game, Ptr<Object_08865F04_2
 // Restarts race a0: every car with byte +0x2B4 set that 0x088E85E8 accepts gets the race's 64-bit value at +0x90 converted into
 // +0x2D0, then the attached objects are told and bytes +0x21 and +0x1E cleared.
 GT_FUNCTION(0x088DE740u, func_088DE740, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_088D6FD4(game, self, 0u, 0u, 0xFFFFFFFFu);
     u32 offset = 0u;
     for (s32 index = 0; index < signed_of(func_088D9F80(game, self)); ++index) {

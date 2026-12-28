@@ -17,7 +17,7 @@ using namespace structured;
 // counter at 0x08D75F48/0x08D75F4C and on (1, 0) sets up and releases the block at 0x08D75F5C then calls 0x08B77B1C.
 // Always advances 0x08D75F88/0x08D75F8C; on (1, 0) tail-calls 0x08BB1F48, otherwise returns 1.
 GT_FUNCTION(0x088BA30Cu, func_088BA30C, Word, (Game &game, u32 command, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (command != 1u) {
         return 1u;
     }

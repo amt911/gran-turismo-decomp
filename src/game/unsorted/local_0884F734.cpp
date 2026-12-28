@@ -21,7 +21,7 @@ using namespace structured;
 // Frees the block, then takes one from the counter at 0x08CE2CEC and returns the new count.
 GT_FUNCTION(0x0884F734u, func_0884F734, Word, (Game &game, u32 block)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         gt_libc_free(game, block);
     }
     const u32 count = word(game, 0x08CE2CECu) - 1u;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08944388u, func_08944388, Word, (Game &game, u32 value, u32 low, u
 
 // Calls the function of every node of the list with its argument; a node is {function, argument, next}.
 GT_FUNCTION(0x08ABD144u, func_08ABD144, Void, (Game &game, Ptr<Object_08ABD144> list)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (Ptr<Object_08ABD144> node = list; node != 0u; node = node->f8) {
         const u32 function = node->f0;
         call_pointer(game, function, {node->f4});
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08ABD144u, func_08ABD144, Void, (Game &game, Ptr<Object_08ABD144> 
 GT_FUNCTION(0x08B20C00u, func_08B20C00, Word, (Game &game)) {
     Ptr<Object_08B20C00_node> node = word(game, 0x08D74F44u);
     if (node == 0u) return 0x08D70000u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 answer = 0u;
     while (node != 0u) {
         const Ptr<Object_08B20C00_body> body = node->f4;
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B29E88u, gt_game_crc32, Word, (Game &game, u32 initial, Ptr<u8> 
 
 // The word behind the pointer that 0x08B62100's result holds, or 0 when that pointer is null.
 GT_FUNCTION(0x08B65C84u, func_08B65C84, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B65C84_object> object = Ptr<Object_08B65C84_given>(func_08B62100(game))->f0;
     if (object == 0u) return 0u;
     return object->f0;

@@ -13,7 +13,7 @@ namespace {
 // Two functions (a0 = this): destructor - vtable word 0x08CC16E8, the base setup 0x0888598C, the object held at +0xC released
 // twice (0x08885CEC and 0x08B64654) and the field cleared, then the base vtable word 0x08CBF428.
 u32 destroy_held_object(Game &game, u32 self) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     put(game, self, 0x08CC16E8u);
     func_0888598C(game, self);
     const u32 held = word(game, self + 0xCu);

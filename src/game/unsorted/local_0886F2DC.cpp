@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AC.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/shared.hpp"
@@ -35,34 +36,34 @@ static void release_text_514(Game &game, u32 data) {
 // when the tagged text 0x08C9F7B0 is missing, builds a record from the object's field at +0x1C, binds it and releases it
 // through 0x08B60804 / 0x08B93554. The slot at frame+0x10 is destroyed on every path.
 GT_FUNCTION(0x0886F2DCu, func_0886F2DC, Void, (Game &game, Ptr<Object_0886E980> object, u32 key)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const SavedAndReloaded saved(game, frame, {{31u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu},
          {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
-    const u32 slot4 = frame.at(0x4u);
-    const u32 slot8 = frame.at(0x8u);
-    const u32 slot12 = frame.at(0xCu);
-    const u32 slot16 = frame.at(0x10u);
-    const u32 slot20 = frame.at(0x14u);
-    func_08AC26D4(game, slot16, 0u);
+    GT_LOCAL(Object_08AC28B8, slot4, 4u);
+    GT_LOCAL(u32, slot8, 8u);
+    GT_LOCAL(Object_08AC2900, slot12, 0xCu);
+    GT_LOCAL(Object_08AC26D4, slot16, 0x10u);
+    GT_LOCAL(Object_0886C798, slot20, 0x14u);
+    func_08AC26D4(game, &slot16, 0u);
     const u32 tag = func_08AC2690(game, key);
     if (tag == 0x52455346u) {
-        func_08AC2730(game, slot12, key, 0u);
-        const Ptr<u8> path = func_08AC2900(game, slot12);
+        func_08AC2730(game, address_of(slot12), key, 0u);
+        const Ptr<u8> path = func_08AC2900(game, &slot12);
         func_08AC26DC(game);
         const u32 other = static_cast<u32>(func_08B7B8C4(game, path, 0x08C9F7B0u));
         if (other == 0u) {
-            func_08AC2730(game, slot8, key, 2u);
-            put(game, slot16, word(game, slot8));
+            func_08AC2730(game, address_of(slot8), key, 2u);
+            slot16.f0 = slot8;
             func_08AC26DC(game);
             const Ptr<Object_0886AF24> field = object->f1C;
-            const u32 size = func_08AC2900(game, slot16);
-            func_0886C798(game, slot20, field, size);
-            const u32 record = word(game, slot20);
-            func_08AC2730(game, slot4, key, 1u);
-            const u32 value = func_08AC28B8(game, slot4);
+            const u32 size = func_08AC2900(game, pointer_cast<Object_08AC2900>(&slot16));
+            func_0886C798(game, &slot20, field, size);
+            const u32 record = slot20.f0;
+            func_08AC2730(game, address_of(slot4), key, 1u);
+            const u32 value = func_08AC28B8(game, &slot4);
             func_0886EB48(game, object, record, value);
             func_08AC26DC(game);
-            release_text_514(game, word(game, slot20));
+            release_text_514(game, slot20.f0);
         }
     }
     func_08AC26DC(game);
@@ -73,7 +74,7 @@ GT_FUNCTION(0x0886F2DCu, func_0886F2DC, Void, (Game &game, Ptr<Object_0886E980> 
 // entry with both answers to 0x08896040; then virtual +0x1C on that object, sets byte self+0xA0 and calls 0x088910B8.
 // Returns 1 (0 when word(self) is clear).
 GT_FUNCTION(0x08891F04u, func_08891F04, Void, (Game &game, Ptr<Object_088910E4> self)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
          {21u, 0x24u}, {22u, 0x28u}, {30u, 0x2Cu}, {31u, 0x30u}});
     VisibleRegisters visible(game);

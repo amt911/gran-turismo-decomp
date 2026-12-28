@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/game/typed.hpp"
@@ -12,10 +13,11 @@ namespace {
 
 // Calls func_08B15CB8 to fill a 0x60-byte stack block, copies its result to `out`, and returns `out`.
 u32 fill_and_copy(Game &game, u32 out, u32 source, u32 first_word, u32 second_word) {
-    Frame frame(game, 0x60u);
-    put(game, frame.at(0), first_word);
-    put(game, frame.at(4), second_word);
-    func_08B15CB8(game, frame.at(0x10u), source, frame.at(0));
+    GT_FRAME(0x60u);
+    GT_LOCAL(Object_08B15CB8_2, local_0, 0u);
+    local_0.f0 = first_word;
+    local_0.f4 = second_word;
+    func_08B15CB8(game, frame.at(0x10u), source, &local_0);
     for (u32 block = 0; block < 0x30u; block += 0x10u) {
         for (u32 w = 0; w < 0x10u; w += 4u) {
             put(game, out + block + w, word(game, frame.at(0x10u + block + w)));

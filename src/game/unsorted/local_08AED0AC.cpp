@@ -219,7 +219,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
 GT_FUNCTION(0x08AED0ACu, func_08AED0AC, Word, (Game &game, u32, Ptr<Object_08AED0AC_1> holder)) {
     constexpr u32 kPollMicroseconds = 0x2710u;
     constexpr u32 kDebugFlags = 0x08CDFB3Cu;
-    Frame frame(game, 0x2090u);
+    GT_FRAME(0x2090u);
     const u32 buffer = frame.at(0x3Fu) & ~63u;
     const Ptr<Object_08AEC6F8> player = holder->f0;
     while (player->f10 != 0u) {

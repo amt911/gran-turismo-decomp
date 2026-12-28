@@ -16,7 +16,8 @@ using namespace structured;
 // self, source = four floats (w, x, y, z): builds four rows with 0x08B4A6A0 in the frame, adds 1 to the diagonal, zeros the upper-right
 // terms and the bottom row's first three, stores the matrix at self + 0x40 and hands it to 0x08B4E994 with entry self[+0x1C0] of self + 0x80.
 GT_FUNCTION(0x08AD17C4u, func_08AD17C4, Void, (Game &game, Ptr<Object_08AD17C4> self, Ptr<Vector4> source)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
+    GT_LOCAL(float[4], local_30, 0x30u);
     const Saved saved(game, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {31u, 0x4Cu}});
     save_floats(game, frame, 0x50u, 1u);
     const Ptr<Object_08AD17C4_matrix> matrix = address_of(self->f40);
@@ -24,20 +25,20 @@ GT_FUNCTION(0x08AD17C4u, func_08AD17C4, Void, (Game &game, Ptr<Object_08AD17C4> 
     const float x = source->y;
     const float y = source->z;
     const float z = source->w;
-    put_float(game, frame.at(0x34u), x);
-    put_float(game, frame.at(0x38u), y);
-    put_float(game, frame.at(0x3Cu), z);
+    local_30[1] = x;
+    local_30[2] = y;
+    local_30[3] = z;
     for (u32 row = 0u; row < 0x30u; row += 0x10u) {
         put_float(game, frame.at(row), w);
         put_float(game, frame.at(row + 4u), x);
         put_float(game, frame.at(row + 8u), y);
         put_float(game, frame.at(row + 0xCu), z);
     }
-    put_float(game, frame.at(0x30u), w);
+    local_30[0] = w;
     func_08B4A6A0(game, frame.at(0x00u), psp_mul(w, -2.0f));
     func_08B4A6A0(game, frame.at(0x10u), psp_mul(source->y, -2.0f));
     func_08B4A6A0(game, frame.at(0x20u), psp_mul(source->z, -2.0f));
-    func_08B4A6A0(game, frame.at(0x30u), psp_mul(source->w, -2.0f));
+    func_08B4A6A0(game, &local_30[0], psp_mul(source->w, -2.0f));
     // The original reads every word of the frame before it writes the matrix, which may overlap the frame.
     const float m00 = float_at(game, frame.at(0x00u)) + 1.0f;
     const float m11 = float_at(game, frame.at(0x14u)) + 1.0f;
@@ -48,9 +49,9 @@ GT_FUNCTION(0x08AD17C4u, func_08AD17C4, Void, (Game &game, Ptr<Object_08AD17C4> 
     const float m12 = float_at(game, frame.at(0x18u));
     const float m20 = float_at(game, frame.at(0x20u));
     const float m21 = float_at(game, frame.at(0x24u));
-    const float m30 = float_at(game, frame.at(0x30u));
-    const float m31 = float_at(game, frame.at(0x34u));
-    const float m32 = float_at(game, frame.at(0x38u));
+    const float m30 = local_30[0];
+    const float m31 = local_30[1];
+    const float m32 = local_30[2];
     matrix->f0 = m00;
     matrix->f4 = m01;
     matrix->f8 = m02;
@@ -66,7 +67,7 @@ GT_FUNCTION(0x08AD17C4u, func_08AD17C4, Void, (Game &game, Ptr<Object_08AD17C4> 
     put_float(game, frame.at(0x00u), m00);
     put_float(game, frame.at(0x14u), m11);
     put_float(game, frame.at(0x28u), m22);
-    put_float(game, frame.at(0x3Cu), 1.0f);
+    local_30[3] = 1.0f;
     put(game, frame.at(0x0Cu), 0u);
     put(game, frame.at(0x1Cu), 0u);
     put(game, frame.at(0x2Cu), 0u);

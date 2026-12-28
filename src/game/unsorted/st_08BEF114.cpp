@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BEF114 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A0.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/08BF.hpp"
 #include "gt/types/shared.hpp"
@@ -69,13 +70,13 @@ GT_FUNCTION(0x08BEF178u, func_08BEF178, Word, (Game &game, Ptr<float> a0, u32 la
 // Destructor of an object: sets its table, runs 0x08BEEA84 on the vectors at +0xE4 and +0xCC and frees their storage,
 // releases the string at +0x30, then runs the base destructors 0x0897D548 and 0x08B64654.
 GT_FUNCTION(0x08BEF228u, func_08BEF228, Void, (Game &game, Ptr<Object_0897D5D0> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f0 = 0x08CCE158u;
     func_08BEEA84(game, object->fE4.f0, object->fE4.f4);
     free_storage_886(game.rt, game.ctx, object + 0xE4u);
     func_08BEEA84(game, object->fCC.f0, object->fCC.f4);
     free_storage_886(game.rt, game.ctx, object + 0xCCu);
-    const u32 text = object->f30.f0[0u];
+    const u32 text = object->f30;
     release_string_886(game.rt, game.ctx, text, frame.at(0u));
     func_0897D548(game, pointer_cast<u32>(object));
     func_08B64654(game, object);
@@ -84,17 +85,18 @@ GT_FUNCTION(0x08BEF228u, func_08BEF228, Void, (Game &game, Ptr<Object_0897D5D0> 
 // Builds a local block with 0x0896418C, sets its +0x10 from the holder's +0x10 and hands it to 0x08A044D4 for the object.
 // Returns the object.
 GT_FUNCTION(0x08BEFE64u, func_08BEFE64, Void, (Game &game, u32 object, Ptr<Object_08BEFE64_1> holder)) {
-    Frame frame(game, 0x30u);
-    func_0896418C(game, frame.at(0u), holder);
+    GT_FRAME(0x30u);
+    GT_LOCAL(Object_08A03BB8_1, local_0, 0u);
+    func_0896418C(game, address_of(local_0), holder);
     const u32 field_10 = holder->f10;
-    put(game, frame.at(0x10u), field_10);
-    func_08A044D4(game, object, frame.at(0u));
+    local_0.f10 = field_10;
+    func_08A044D4(game, object, &local_0);
 }
 
 // Frees a binary tree of 0x18-byte nodes (tree, node): recurses into the child at +0xC, drops the weak holder at +0x14 and
 // the string at +0x10, frees the node and goes on with the child at +8.
 GT_FUNCTION(0x08BF738Cu, func_08BF738C, Void, (Game &game, Ptr<Object_08BF738C> tree, Ptr<Object_08BF738C_1> node)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     while (node != 0u) {
         func_08BF738C(game, tree, node->fC);
         const u32 holder = node->f14;
@@ -163,7 +165,7 @@ GT_FUNCTION(0x08BF9218u, func_08BF9218, Void, (Game &game, Ptr<u32> destination,
 // Allocates room for up to `requested` 8-byte elements (capped at 0x0FFFFFFF), halving the count while the allocation
 // fails. Returns the block and the count it holds, or 0 and 0.
 GT_FUNCTION(0x08BF9270u, func_08BF9270, DoubleWord, (Game &game, s32 requested)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     s32 count = requested > 0x0FFFFFFF ? 0x0FFFFFFF : requested;
     while (count > 0) {
         const u32 block = func_08B644BC(game, static_cast<u32>(count) * 8u);

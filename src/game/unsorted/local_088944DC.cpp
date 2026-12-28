@@ -39,7 +39,7 @@ void guarded_static(Game &game, u32 guard, u32 object, u32 vtable) {
 // The singleton with a zeroed word at +0x1C and no init call, then a tail call with this.
 GT_FUNCTION(0x088944DCu, func_088944DC, Word, (Game &game, Ptr<Object_088944DC> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088944DC_obj> obj = allocate(game, 0x24u);
         obj->f1C = 0u;
         self->f0 = obj;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x088944DCu, func_088944DC, Word, (Game &game, Ptr<Object_088944DC> 
 // Like the singletons, but the init gets this object + 0x82 and the result goes to a tail call with this.
 GT_FUNCTION(0x088D667Cu, func_088D667C, Word, (Game &game, Ptr<Object_08861CB0_1> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_088D5AA8_result> obj = allocate(game, 0x118u);
         func_088EF524(game, address_of(obj->f82));
         self->f0 = obj;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x088D667Cu, func_088D667C, Word, (Game &game, Ptr<Object_08861CB0_1
 
 GT_FUNCTION(0x088EF110u, func_088EF110, Word, (Game &game, Ptr<Object_088EEF20> self)) {
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const Ptr<Object_08BB86E4> obj = allocate(game, 0x3Cu);
         func_08B083E4(game, pointer_cast<Object_088A10B4>(obj));
         obj->f0 = 0x08CC3A20u;

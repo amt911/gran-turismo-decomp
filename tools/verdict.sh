@@ -28,6 +28,8 @@ heavy .venv/bin/python -m tools.recomp > "$logs/recomp.log" 2>&1 || { echo "reco
 # ccache (tools/setup.sh) only skips compiling units whose preprocessed content is identical: same objects as a clean build.
 launcher=""; [ -x tools/src/ccache/ccache-4.10.2-linux-x86_64/ccache ] && launcher="-DCMAKE_CXX_COMPILER_LAUNCHER=$PWD/tools/src/ccache/ccache-4.10.2-linux-x86_64/ccache"
 export CCACHE_DIR=${CCACHE_DIR:-$HOME/.cache/gt-verdict-ccache} CCACHE_MAXSIZE=${CCACHE_MAXSIZE:-20G}
+# With a precompiled header it keeps nothing without the first, and without the second it runs the preprocessor over all of it (8 s for a source of 1.3).
+export CCACHE_SLOPPINESS=pch_defines,time_macros CCACHE_DEPEND=1
 heavy sh -c "cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ $launcher > /dev/null && cmake --build build -j8" \
   > "$logs/build.log" 2>&1 || { echo "build failed"; tail -5 "$logs/build.log"; exit 1; }
 # pytest runs beside the synthetic groups and the gate, on the synthetic CPUs (it tests tools/, not the game: about 4 min

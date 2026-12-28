@@ -41,7 +41,7 @@ u32 sprite_colour(float raw, float limit) {
 // when the low byte of a2 is set.
 GT_FUNCTION(0x088C7948u, func_088C7948, Void, (Game &game, Ptr<Object_088C7948>, Ptr<Object_088C7948_1> vertices, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     vertices->fC = 1.0f;
     func_08B5A668(game, 0u, frame.at(0u), vertices, 0u, 0u);
     func_08B5A668(game, 1u, frame.at(0x10u), frame.at(0u), 0u, 0u);

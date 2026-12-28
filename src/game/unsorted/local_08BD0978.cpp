@@ -18,7 +18,7 @@ namespace {
 // new item (with the given vtable) to the node's sublist; if the flag is clear, calls the described member function at once instead.
 // `list_holder` points to the owner; `description` is a member function pointer (function or slot, then adjustment) applied to `object`.
 void insert_into_sorted_list(Game &game, u32 vtable, u32 list_holder, u32 key_source, u32 description, u32 object) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put(game, frame.at(0x10u), word(game, description));
     const u32 first_owner = word(game, list_holder);
     const u32 adjustment = word(game, description + 4u);

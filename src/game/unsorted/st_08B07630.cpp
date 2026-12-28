@@ -13,7 +13,7 @@ using namespace structured;
 
 // Calls 0x08B31AB4 with 0x08D69170 and stores whether it answered non-zero as the byte at self (a0)+0x11D; v0 is 0 or 1.
 GT_FUNCTION(0x08B09360u, func_08B09360, Void, (Game &game, Ptr<Object_08B09360> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = func_08B31AB4(game, 0x08D69170u);
     const u32 found = result != 0u ? 1u : 0u;
     self->f11D = found;

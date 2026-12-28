@@ -16,11 +16,11 @@ namespace {
 // +0x54 supplies the float, which is written at +0xF0+write_offset and at +0xF0+second_write_offset of the looked-up
 // object (and the flag byte at +0xF0+0xC4 set). v0 is the release call's result.
 u32 update_float_field(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 lookup, u32 read_offset, u32 write_offset, u32 second_write_offset, u32 missing_object_message, u32 missing_source_message, bool reload_text_into_a1 = false) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (static_cast<s32>(count) > 0) {
-        const u32 handle = frame.at(0u);
-        call_address(game, lookup, {handle, a1});
-        const u32 holder = word(game, handle);
+        GT_LOCAL(u32, handle, 0u);
+        call_address(game, lookup, {address_of(handle), a1});
+        const u32 holder = handle;
         if (holder == 0u) gt_core_null_object_check(game);
         const u32 object = word(game, source);
         if (object == 0u) gt_core_null_object_check(game);
@@ -29,19 +29,19 @@ u32 update_float_field(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 l
         put8(game, fields + 0xC4u, 1u);
         put_float(game, fields + write_offset, value);
         put_float(game, fields + second_write_offset, value);
-        return gt_core_holder_destroy(game, handle);
+        return gt_core_holder_destroy(game, &handle);
     }
-    const u32 handle = frame.at(4u);
-    call_address(game, lookup, {handle, a1});
-    const u32 object = word(game, handle);
+    GT_LOCAL(u32, handle, 4u);
+    call_address(game, lookup, {address_of(handle), a1});
+    const u32 object = handle;
     if (object == 0u) gt_core_null_object_check(game);
     const float value = float_at(game, object + read_offset);
-    const u32 text = frame.at(8u);
-    adhoc_new_float_object(game, text, value);
+    GT_LOCAL(u32, text, 8u);
+    adhoc_new_float_object(game, address_of(text), value);
     // The asm loads a1 = word(text) in the delay slot of `beq out, text`, so it holds on both paths.
-    if (out != text) gt_core_holder_reset(game, out, word(game, text));
-    gt_core_holder_destroy(game, text);
-    return gt_core_holder_destroy(game, handle);
+    if (out != address_of(text)) gt_core_holder_reset(game, out, text);
+    gt_core_holder_destroy(game, &text);
+    return gt_core_holder_destroy(game, &handle);
 }
 
 } // namespace

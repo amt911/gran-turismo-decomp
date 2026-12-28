@@ -9,7 +9,7 @@ using namespace structured;
 namespace {
 
 float out_float(Game &game, u32 self, u32 function, u32 position) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 outs[4] = {position == 1u ? frame.at(0u) : 0u, position == 2u ? frame.at(0u) : 0u,
                                    position == 3u ? frame.at(0u) : 0u, position == 4u ? frame.at(0u) : 0u};
     (void)call_address(game, function, {self, outs[0], outs[1], outs[2], outs[3]});

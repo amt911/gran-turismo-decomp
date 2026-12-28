@@ -51,7 +51,7 @@ static u32 sign_extended(std::int8_t value) { return static_cast<u32>(static_cas
 // function (func_08935B10 / func_08935B88); what they do isn't established, so they keep their addresses.
 template <class Test>
 static u32 copy_to_other_blocks(Game &game, u32 handle, Test test) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 count = test(data_of(game, handle).blocks(0).address());
     if (count != 0u) {
         for (u32 i = 1u; i != CarParameterData::blocks_count; ++i) {
@@ -90,7 +90,7 @@ GT_FUNCTION(0x088A5974u, CarParameter_set_quality_flag, Word, (Game &game, u32 h
 
 // color: hands the colour to func_08932748 for each of the three blocks; returns what the last call gives.
 GT_FUNCTION(0x088A599Cu, CarParameter_set_color, Word, (Game &game, u32 handle, u32 color)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 result = 0u;
     for (u32 i = 0u; i != CarParameterData::blocks_count; ++i) {
         result = func_08932748(game, data_of(game, handle).blocks(i).address(), color);
@@ -144,7 +144,7 @@ GT_FUNCTION(0x088A5EE0u, CarParameter_car_code, DoubleWord, (Game &game, u32 han
 
 // getTireCategories(handle, &front, &rear).
 GT_FUNCTION(0x088A6414u, CarParameter_tire_categories, Void, (Game &game, u32 handle, Ptr<Object_088A6414_1> front_out, Ptr<Object_088A6414_2> rear_out)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     front_out->f0 = func_08932D40(game, selected_block(data_of(game, handle)).address());
     rear_out->f0 = func_08932DA0(game, selected_block(data_of(game, handle)).address());
 }
@@ -158,7 +158,7 @@ GT_FUNCTION(0x088A5CD0u, CarParameter_end_parts_change, Void, (Game &game, u32 h
 // the early exit, the data pointer otherwise: a decompiled caller passes it on as its own result.
 GT_FUNCTION(0x088A5A0Cu, CarParameter_end_info, Word, (Game &game, u32 handle)) {
     if (const u32 done = data_of(game, handle).unk_4CC(); done != 0u) return done;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B64654(game, static_cast<u32>(data_of(game, handle).spec()));
     const View<CarParameterData> car = data_of(game, handle);
     car.spec() = 0u;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x088A5A0Cu, CarParameter_end_info, Word, (Game &game, u32 handle)) 
 
 // deepCopy(handle, other): func_088A5450 on the two data pointers.
 GT_FUNCTION(0x088A6C18u, CarParameter_deep_copy, Void, (Game &game, Ptr<Object_0881AFA0_1> handle, Ptr<Object_0881AFA0_1> other)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_088A5450(game, handle->f0[0u].f0, other->f0[0u].f0);
 }
 

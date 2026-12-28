@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B8.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/08A5.hpp"
@@ -54,30 +55,33 @@ void convert_entries(Game &game, u32 range, u32 holder_ref, u32 high_ref, u32 lo
 GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, Ptr<Object_08838380> result_ref, Ptr<Object_08838380_1> object, u32 query)) {
     constexpr u32 kFirstConstant = 0x08C9BB38u;
     constexpr u32 kSecondConstant = 0x08C9BB40u;
-    Frame frame(game, 0x90u);
-    const u32 element_holder = frame.at(0x34u);
-    const u32 first_holder = frame.at(0x38u);
-    const u32 second_holder = frame.at(0x3Cu);
+    GT_FRAME(0x90u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(Object_08B85EB8, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, element_holder, 0x34u);
+    GT_LOCAL(u32, first_holder, 0x38u);
+    GT_LOCAL(u32, second_holder, 0x3Cu);
 
     const Ptr<Object_08838380_table> table = object->f0;
     const u32 method = table->f14;
     const Ptr<Object_08838380_answer> answer = call_pointer(game, method, {object, query}).v0;
     const Ptr<Object_08838380_elements> elements = answer->f4;
-    func_08A813F4(game, pointer_cast<Object_08808608>(result_ref));
+    func_08A813F4(game, pointer_cast<u32>(result_ref));
     Ptr<Object_08838380_element> element = elements->f0;
     if (element == elements->f4) {
         return;
     }
     for (;;) {
         const u32 selector = element->f0;
-        func_08A813F4(game, element_holder);
+        func_08A813F4(game, &element_holder);
         Ptr<Object_08838380_item> item = element->f4;
         if (item != element->f8) {
             for (;;) {
                 const u32 value = item->f0;
-                func_08A813F4(game, first_holder);
-                func_08A813F4(game, second_holder);
-                Ptr<Object_08838380_holder> holder = word(game, first_holder);
+                func_08A813F4(game, &first_holder);
+                func_08A813F4(game, &second_holder);
+                Ptr<Object_08838380_holder> holder = first_holder;
                 u32 slot = holder_slot(game, holder);
                 {
                     u32 text = frame.at(0x2Cu);
@@ -85,14 +89,14 @@ GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, Ptr<Object_08838380> 
                     u32 allocator = frame.at(5u);
                     func_08B85EB8(game, text, kFirstConstant, allocator);
                     func_08A6D2D4(game, key, text);
-                    call_address(game, slot, {holder, key, second_holder});
+                    call_address(game, slot, {holder, key, address_of(second_holder)});
                     gt_core_holder_destroy(game, key);
                     release_text(game, text, allocator - 3u);
                 }
-                convert_entries(game, item + 4u, second_holder, frame.at(0x28u), frame.at(0x24u));
-                gt_core_holder_destroy(game, second_holder);
-                func_08A813F4(game, second_holder);
-                holder = word(game, first_holder);
+                convert_entries(game, item + 4u, address_of(second_holder), frame.at(0x28u), frame.at(0x24u));
+                gt_core_holder_destroy(game, &second_holder);
+                func_08A813F4(game, &second_holder);
+                holder = first_holder;
                 slot = holder_slot(game, holder);
                 {
                     u32 text = frame.at(0x1Cu);
@@ -100,31 +104,31 @@ GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, Ptr<Object_08838380> 
                     u32 allocator = frame.at(4u);
                     func_08B85EB8(game, text, kSecondConstant, allocator);
                     func_08A6D2D4(game, key, text);
-                    call_address(game, slot, {holder, key, second_holder});
+                    call_address(game, slot, {holder, key, address_of(second_holder)});
                     gt_core_holder_destroy(game, key);
                     release_text(game, text, allocator - 3u);
                 }
-                convert_entries(game, item + 0x10u, second_holder, frame.at(0x18u), frame.at(0x14u));
-                gt_core_holder_destroy(game, second_holder);
+                convert_entries(game, item + 0x10u, address_of(second_holder), frame.at(0x18u), frame.at(0x14u));
+                gt_core_holder_destroy(game, &second_holder);
                 const u32 name = func_088374A8(game, value);
-                holder = word(game, element_holder);
+                holder = element_holder;
                 slot = holder_slot(game, holder);
-                func_08B85EB8(game, frame.at(0x0Cu), name, frame.at(3u));
-                func_08A6D2D4(game, frame.at(0x10u), frame.at(0x0Cu));
-                call_address(game, slot, {holder, frame.at(0x10u), first_holder});
-                gt_core_holder_destroy(game, frame.at(0x10u));
-                release_text(game, frame.at(0x0Cu), 0u);
-                gt_core_holder_destroy(game, first_holder);
+                func_08B85EB8(game, &local_C, name, frame.at(3u));
+                func_08A6D2D4(game, &local_10, pointer_cast<u32>(&local_C));
+                call_address(game, slot, {holder, address_of(local_10), address_of(first_holder)});
+                gt_core_holder_destroy(game, &local_10);
+                release_text(game, address_of(local_C), 0u);
+                gt_core_holder_destroy(game, &first_holder);
                 ++item;
                 if (item == element->f8) break;
             }
         }
         const Ptr<Object_08838380_holder> outer = result_ref->f0;
         const u32 outer_slot = holder_slot(game, outer);
-        adhoc_new_integer_object(game, frame.at(0x08u), selector);
-        call_address(game, outer_slot, {outer, frame.at(0x08u), element_holder});
-        gt_core_holder_destroy(game, frame.at(0x08u));
-        gt_core_holder_destroy(game, element_holder);
+        adhoc_new_integer_object(game, address_of(local_8), selector);
+        call_address(game, outer_slot, {outer, address_of(local_8), address_of(element_holder)});
+        gt_core_holder_destroy(game, &local_8);
+        gt_core_holder_destroy(game, &element_holder);
         ++element;
         if (element == elements->f4) break;
     }

@@ -28,7 +28,7 @@ u32 call_with_v0(Game &game, u32 target, u32 v0, std::initializer_list<u32> argu
 // 0x08CBF428 / 0x08CC16A0 / 0x08CC2AD8 and func_088A7548(self + 8); finally 0x08CC2AE8 at self and func_08B64654(self).
 // v0 is that last call's.
 GT_FUNCTION(0x088A48C8u, func_088A48C8, Void, (Game &game, Ptr<Object_088A3654> self)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_088A7C14> field = self + 0x318u;
     self->f0[0u] = 0x08CC29A8u;
     func_088A3750(game, self);

@@ -44,13 +44,16 @@ void move_holder(Game &game, u32 destination, u32 temporary) {
 
 // With at least 3 arguments, calls 0x0885CCDC with their values and stores its answer in the result holder as a new bool object.
 GT_FUNCTION(0x08825960u, MRaceOperator_loadGhostReplay, Void, (Game &game, u32 result, u32 context, u32 count, Ptr<Object_08825960_3> arguments)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     if (signed_of(count) < 3) return;
-    const Ptr<Object_0885CCDC> operator_object = take_context_field(game, frame.at(8u), context);
+    const Ptr<Object_0885CCDC> operator_object = take_context_field(game, address_of(local_8), context);
     const u32 first = holder_value(game, arguments);
 
-    func_088418B4(game, frame.at(4u), arguments + 4u);
-    const Ptr<Object_0881B068> handle = word(game, frame.at(4u));
+    func_088418B4(game, &local_4, arguments + 4u);
+    const Ptr<Object_0881B068> handle = local_4;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885CCDC_2> handle_value = func_0884177C(game, handle);
 
@@ -63,117 +66,134 @@ GT_FUNCTION(0x08825960u, MRaceOperator_loadGhostReplay, Void, (Game &game, u32 r
     const u32 third = call_virtual(game, reloaded, 0xD8u, {reloaded}).v0;
 
     const u32 answer = func_0885CCDC(game, operator_object, first, handle_value, second, third);
-    gt_core_holder_destroy(game, frame.at(4u));
-    adhoc_new_bool_object(game, frame.at(0u), answer);
-    move_holder(game, result, frame.at(0u));
+    gt_core_holder_destroy(game, &local_4);
+    adhoc_new_bool_object(game, address_of(local_0), answer);
+    move_holder(game, result, address_of(local_0));
 }
 
 // With at least 2 arguments, passes their values to 0x0885C978 and stores a new integer object 0 in the result holder.
 GT_FUNCTION(0x0882650Cu, MRaceOperator_setAccountCarParameter, Void, (Game &game, u32 result, u32 context, u32 count, Ptr<Object_0882650C_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     if (signed_of(count) < 2) return;
-    const Ptr<Object_0885C2C0> operator_object = take_context_field(game, frame.at(8u), context);
+    const Ptr<Object_0885C2C0> operator_object = take_context_field(game, address_of(local_8), context);
     const u32 first = holder_value(game, arguments);
 
-    func_088547C4(game, frame.at(4u), address_of(arguments->f4));
-    const Ptr<Object_0881B068> handle = word(game, frame.at(4u));
+    func_088547C4(game, &local_4, address_of(arguments->f4));
+    const Ptr<Object_0881B068> handle = local_4;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881AFA0_1> second = func_08854678(game, handle);
-    gt_core_holder_destroy(game, frame.at(4u));
+    gt_core_holder_destroy(game, &local_4);
 
     func_0885C978(game, operator_object, first, second);
-    adhoc_new_integer_object(game, frame.at(0u), 0u);
-    move_holder(game, result, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), 0u);
+    move_holder(game, result, address_of(local_0));
 }
 
 // With at least 2 arguments: finds the target slot of the first and, if there is one, passes it with the second's value to
 // 0x0885C978. The result holder gets a bool object: whether a slot was found.
 GT_FUNCTION(0x08826A4Cu, MRaceOperator_setTargetCarParameter, Void, (Game &game, u32 result, u32 context, u32 count, Ptr<Object_08826A4C_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     if (signed_of(count) < 2) return;
-    const Ptr<Object_0885C2C0> operator_object = take_context_field(game, frame.at(8u), context);
+    const Ptr<Object_0885C2C0> operator_object = take_context_field(game, address_of(local_8), context);
     const u32 target = holder_value(game, arguments);
     const s32 slot = signed_of(RaceOperator_get_target_slot(game, pointer_cast<Object_0885BBF0>(operator_object), target));
     if (slot >= 0) {
-        func_088547C4(game, frame.at(4u), address_of(arguments->f4));
-        const Ptr<Object_0881B068> handle = word(game, frame.at(4u));
+        func_088547C4(game, &local_4, address_of(arguments->f4));
+        const Ptr<Object_0881B068> handle = local_4;
         if (handle == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881AFA0_1> value = func_08854678(game, handle);
-        gt_core_holder_destroy(game, frame.at(4u));
+        gt_core_holder_destroy(game, &local_4);
         func_0885C978(game, operator_object, static_cast<u32>(slot), value);
     }
-    adhoc_new_bool_object(game, frame.at(0u), slot >= 0 ? 1u : 0u);
-    move_holder(game, result, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), slot >= 0 ? 1u : 0u);
+    move_holder(game, result, address_of(local_0));
 }
 
 // With at least 3 arguments, passes their values to 0x0885C1D0 and stores a new integer object 0 in the result holder.
 GT_FUNCTION(0x08826E68u, MRaceOperator_setAccountDriverParameter, Void, (Game &game, u32 result, u32 context, u32 count, u32 arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     if (signed_of(count) < 3) return;
-    const u32 operator_object = take_context_field(game, frame.at(8u), context);
+    const u32 operator_object = take_context_field(game, address_of(local_8), context);
     const u32 first = holder_value(game, arguments);
     const u32 second = holder_value(game, arguments + 4u);
 
-    func_0884D660(game, frame.at(4u), arguments + 8u);
-    const u32 handle = word(game, frame.at(4u));
+    func_0884D660(game, &local_4, arguments + 8u);
+    const u32 handle = local_4;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885C1D0_3> third = func_0884D3D8(game, handle);
-    gt_core_holder_destroy(game, frame.at(4u));
+    gt_core_holder_destroy(game, &local_4);
 
     func_0885C1D0(game, operator_object, first, second, third);
-    adhoc_new_integer_object(game, frame.at(0u), 0u);
-    move_holder(game, result, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), 0u);
+    move_holder(game, result, address_of(local_0));
 }
 
 // With at least 2 arguments: stores in the result holder the account driver parameter they select, or what 0x08A76AA0 makes
 // when there is none.
 GT_FUNCTION(0x08826FB8u, MRaceOperator_getAccountDriverParameter, Void, (Game &game, u32 result, u32 context, u32 count, u32 arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     if (signed_of(count) < 2) return;
-    const u32 operator_object = take_context_field(game, frame.at(8u), context);
+    const u32 operator_object = take_context_field(game, address_of(local_8), context);
     const u32 first = holder_value(game, arguments);
     const u32 second = holder_value(game, arguments + 4u);
     const Ptr<Object_0884F2C4_1> parameter = RaceOperator_get_account_driver_parameter(game, operator_object, first, second);
     if (parameter != 0u) {
-        func_0884F674(game, frame.at(4u), parameter);
-        move_holder(game, result, frame.at(4u));
+        func_0884F674(game, &local_4, parameter);
+        move_holder(game, result, address_of(local_4));
     } else {
-        func_08A76AA0(game, frame.at(0u));
-        move_holder(game, result, frame.at(0u));
+        func_08A76AA0(game, address_of(local_0));
+        move_holder(game, result, address_of(local_0));
     }
 }
 
 // With at least 2 arguments, stores in the result holder a new bool object: whether their values name a valid driver.
 GT_FUNCTION(0x08827658u, MRaceOperator_checkValidDriver, Void, (Game &game, u32 result, u32 context, u32 count, u32 arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     if (signed_of(count) < 2) return;
-    const Ptr<Object_0885C1FC> operator_object = take_context_field(game, frame.at(4u), context);
+    const Ptr<Object_0885C1FC> operator_object = take_context_field(game, address_of(local_4), context);
     const u32 first = holder_value(game, arguments);
     const u32 second = holder_value(game, arguments + 4u);
     const u32 valid = RaceOperator_check_valid_driver(game, operator_object, first, second);
-    adhoc_new_bool_object(game, frame.at(0u), valid);
-    move_holder(game, result, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), valid);
+    move_holder(game, result, address_of(local_0));
 }
 
 // With at least 2 arguments: looks up the first with 0x0885C2C0 and, unless that gives -1, passes the index with the second's
 // value to 0x0885C978. The result holder gets a bool object: whether it was found.
 GT_FUNCTION(0x08827758u, MRaceOperator_setSlotCarParameter, Void, (Game &game, u32 result, u32 context, u32 count, Ptr<Object_08827758_3> arguments)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     if (signed_of(count) < 2) return;
-    const Ptr<Object_0885C2C0> operator_object = take_context_field(game, frame.at(8u), context);
+    const Ptr<Object_0885C2C0> operator_object = take_context_field(game, address_of(local_8), context);
     const u32 key = holder_value(game, arguments);
     const u32 index = func_0885C2C0(game, operator_object, key);
     low_word_before(game, 0xFFFFFFFFu);  // the "not found" constant is still in v0 at the next call
     if (index != 0xFFFFFFFFu) {
-        func_088547C4(game, frame.at(4u), address_of(arguments->f4));
-        const Ptr<Object_0881B068> handle = word(game, frame.at(4u));
+        func_088547C4(game, &local_4, address_of(arguments->f4));
+        const Ptr<Object_0881B068> handle = local_4;
         if (handle == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881AFA0_1> value = func_08854678(game, handle);
-        gt_core_holder_destroy(game, frame.at(4u));
+        gt_core_holder_destroy(game, &local_4);
         func_0885C978(game, operator_object, index, value);
     }
-    adhoc_new_bool_object(game, frame.at(0u), index + 1u != 0u ? 1u : 0u);
-    move_holder(game, result, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), index + 1u != 0u ? 1u : 0u);
+    move_holder(game, result, address_of(local_0));
 }
 
 } // namespace gt::game

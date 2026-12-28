@@ -158,7 +158,7 @@ GT_FUNCTION(0x08B34FD4u, gt_libc_page_heap_find_page, Word, (Game &game, Ptr<Obj
 // list and returns its descriptor to its descriptor block — which goes back into the heap's list
 // (by descending address) if it was full, or is freed too once all 145 descriptors are spare.
 GT_FUNCTION(0x08B34E44u, gt_libc_page_heap_release_page, Void, (Game &game, Ptr<Object_08B34E44> heap, u32 cls, Ptr<Object_08B34E44_2> page)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B34E44_after> block = page->f0;
     if (static_cast<s32>(cls) < static_cast<s32>(kSmallClasses)) {
         put(game, kHeap + kPageCount + cls * 4u, word(game, kHeap + kPageCount + cls * 4u) - 1u);
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08B350C8u, gt_libc_page_heap_remove_page_entry, Void, (Game &game,
 // With no table, a new "PDI:UBLOCK" table is appended; a full table first pushes its last entry into
 // the next table.
 GT_FUNCTION(0x08B356C8u, gt_libc_page_heap_insert_page, Word, (Game &game, Ptr<Object_08B356C8> heap, Ptr<Object_08B356C8_1> table, u32 position, Ptr<Object_08B356C8_3> entry)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (table == 0u) {
         const s32 id = static_cast<s32>(gt_libc_page_heap_alloc_block(game, kTableBlockName, 1u, 0x1000u, 0u));
         if (id <= 0) return 0u;
@@ -286,14 +286,14 @@ GT_FUNCTION(0x08B356C8u, gt_libc_page_heap_insert_page, Word, (Game &game, Ptr<O
 // alloc_block(name, type, size, addr) -> kernel block id: the four arguments as a struct, passed to
 // the allocating call with interrupts suspended.
 GT_FUNCTION(0x08B3564Cu, gt_libc_page_heap_alloc_block, Word, (Game &game, u32 name, u32 type, u32 size, u32 addr)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 state = call_address(game, kSuspendIntr, {}).v0;
-    const u32 args = frame.at(0u);
-    put(game, args + 0x0u, name);
-    put(game, args + 0x4u, type);
-    put(game, args + 0x8u, size);
-    put(game, args + 0xCu, addr);
-    const u32 id = func_08B35598(game, args);
+    GT_LOCAL(Object_08B35598, args, 0u);
+    args.f0 = name;
+    args.f4 = type;
+    args.f8 = size;
+    args.fC = addr;
+    const u32 id = func_08B35598(game, &args);
     (void)call_address(game, kResumeIntr, {state});
     return id;
 }

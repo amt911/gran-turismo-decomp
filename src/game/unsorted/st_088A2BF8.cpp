@@ -14,7 +14,7 @@ using namespace structured;
 // Builds the object (vtable 0x08CC27E8) for `count` items: counted 0x7C-byte items at +4, a table from 0x08B62344 filled by
 // 0x088A10B4 at +8 and a `count`-byte array set to 0xFF at +0xC. Arguments: object, count.
 GT_FUNCTION(0x088A2BF8u, func_088A2BF8, Void, (Game &game, Ptr<Object_088A11F8> object, u32 count)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x14u}, {17u, 0x4u}, {16u, 0x0u}});
     object->f0 = 0x08CC27E8u;
     const Ptr<Object_088A2BF8_block> block = static_cast<u32>(func_08B6461C(game, count * 0x7Cu + 4u));

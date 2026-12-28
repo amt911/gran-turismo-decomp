@@ -24,7 +24,7 @@ GT_FUNCTION(0x08AED98Cu, func_08AED98C, Word, (Game &game, u32 arg0, u32 arg1, u
 // then zeroes the 8 words at +0x514 and returns that address.
 GT_FUNCTION(0x08AEE490u, func_08AEE490, Void, (Game &game)) {
     constexpr u32 kBlock = 0x08D41AD0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (word(game, kBlock + 0x4DCu) == 0u) {
         return;
     }
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AEE490u, func_08AEE490, Void, (Game &game)) {
 // Polls the word at a0 up to ten times, calling 0x08C7A988(100000) between polls; returns the word when it turns non-zero,
 // else the last wait's answer.
 GT_FUNCTION(0x08AEE6E0u, func_08AEE6E0, Void, (Game &game, Ptr<Object_08AEE6E0> pointer)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     for (u32 tries = 0u;;) {
         const u32 value = pointer->f0;
         ++tries;

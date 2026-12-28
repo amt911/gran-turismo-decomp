@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AEE144u, func_08AEE144, Word, (Game &game, Ptr<s8> owner, u32 co
     constexpr u32 kDeleteThread = 0x08C7AAA0u;
     constexpr u32 kDeleteFlag = 0x08C7A9C8u;
     constexpr u32 kDeleteSema = 0x08C7A9E0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08AD8960(game, owner, 0x08C92378u, kTables, 0x10u);
     func_08AD8960(game, owner, 0x08C9238Cu, kTables + 4u, 0x4000u);
 

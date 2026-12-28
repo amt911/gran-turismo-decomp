@@ -37,7 +37,7 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 bytes) {
 // v0; the sign comes from `movz v0, -1, t0` — -1 for i = 0, +1 for i = 1 (the old draft had it the other way, hence
 // v0 = -60 where the original answers 60).
 GT_FUNCTION(0x0887C0A8u, func_0887C0A8, Word, (Game &game, Ptr<Object_0887C0A8> self, Ptr<Object_0887C0A8_1> owner)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
 
     const u32 table = owner->f60->fF0;
     const u32 first = func_08B21590(game, table, 0u);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x0887C0A8u, func_0887C0A8, Word, (Game &game, Ptr<Object_0887C0A8> 
 // mask stored at +0x17C is 0x00FFFFFF (`lui 0xFF; ori 0xFFFF`), not 0xFFFFFFFF: the gate's byte at +0x17F was FF where
 // the original had 0.
 GT_FUNCTION(0x0897B364u, func_0897B364, Word, (Game &game, Ptr<Object_08977674> self, u32 argument_value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
 
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     const Ptr<Object_08BEDD64> link = address_of(self->f18);
@@ -154,8 +154,8 @@ GT_FUNCTION(0x0897B364u, func_0897B364, Word, (Game &game, Ptr<Object_08977674> 
     self->f198 = 0u;
     for (u32 i = 0u; i < 4u; ++i) func_08A76AA0(game, self + 0x19Cu + 4u * i);
     put_float(game, self + 0x1D4u, 1.0f);
-    self->f1AC.f0[0u] = 0u;
-    self->f1AC.f0[1u] = 0u;
+    self->f1AC = 0u;
+    self->f1B0 = 0u;
     put8(game, self + 0x1B4u, 0u);
     put8(game, self + 0x1B5u, 0u);
     put(game, self + 0x1B8u, 0u);

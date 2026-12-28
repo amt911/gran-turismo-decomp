@@ -17,31 +17,31 @@ namespace {
 // `a1_reloaded`: the read shape's `lw a1, 8($sp)` sits in the delay slot of `beq text, appended`, so the asm runs it on both
 // paths and the release of `appended` sees a1 = word(appended) even when the store is skipped (set for 0x088572F8 only).
 u32 text_pair(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 read_fn, u32 write_fn, bool a1_reloaded = false) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (a2 != 0u) {
-        const u32 handle = frame.at(0u);
-        func_088547C4(game, handle, a1);
-        const u32 owner = word(game, handle);
+        GT_LOCAL(u32, handle, 0u);
+        func_088547C4(game, &handle, a1);
+        const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 object = func_08854678(game, owner);
         const u32 subject = word(game, holder);
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 value = call_pointer(game, word(game, word(game, subject) + 0x3Cu), {subject}).v0;
         call_address(game, write_fn, {object, value});
-        return gt_core_holder_destroy(game, handle);
+        return gt_core_holder_destroy(game, &handle);
     }
-    const u32 handle = frame.at(4u);
-    func_088547C4(game, handle, a1);
-    const u32 owner = word(game, handle);
+    GT_LOCAL(u32, handle, 4u);
+    func_088547C4(game, &handle, a1);
+    const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 object = func_08854678(game, owner);
     const u32 value = call_address(game, read_fn, {object}).v0;
-    const u32 appended = frame.at(8u);
-    adhoc_new_integer_object(game, appended, value);
-    const u32 appended_word = word(game, appended);
-    if (text != appended) gt_core_holder_reset(game, text, appended_word);
-    gt_core_holder_destroy(game, appended);
-    return gt_core_holder_destroy(game, handle);
+    GT_LOCAL(u32, appended, 8u);
+    adhoc_new_integer_object(game, address_of(appended), value);
+    const u32 appended_word = appended;
+    if (text != address_of(appended)) gt_core_holder_reset(game, text, appended_word);
+    gt_core_holder_destroy(game, &appended);
+    return gt_core_holder_destroy(game, &handle);
 }
 
 } // namespace

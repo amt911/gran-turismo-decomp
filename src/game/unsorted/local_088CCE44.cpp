@@ -32,7 +32,7 @@ GT_FUNCTION(0x088CCE44u, func_088CCE44, Void, (Game &game, Ptr<Object_088CB668> 
     const u32 seventh = later_argument(game, 6u);
     const u32 eighth = later_argument(game, 7u);
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         const SavedAndReloaded callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
         const SavedFloats floats(game, frame, 0x20u, 2u);
         VisibleRegisters visible(game);

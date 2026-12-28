@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B362B8u, gt_libc_sink_destroy, Word, (Game &game, Ptr<u32> sink)
 
 // string_sink_init(sink, buffer): base constructor, then the write pointer and the string vtable.
 GT_FUNCTION(0x08B37314u, gt_libc_string_sink_init, Void, (Game &game, Ptr<Object_08B37314> sink, u32 buffer)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_sink_init(game, pointer_cast<Object_08B36290>(sink));
     sink->f20 = buffer;
     sink->f0 = kStringSinkVtable;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B37314u, gt_libc_string_sink_init, Void, (Game &game, Ptr<Object
 
 // bounded_sink_init(sink, buffer, size): base constructor, then room, vtable and write pointer.
 GT_FUNCTION(0x08B3749Cu, gt_libc_bounded_sink_init, Void, (Game &game, Ptr<Object_08B3749C> sink, u32 buffer, u32 size)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_sink_init(game, pointer_cast<Object_08B36290>(sink));
     sink->f24 = size;
     sink->f0 = kBoundedSinkVtable;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B3749Cu, gt_libc_bounded_sink_init, Void, (Game &game, Ptr<Objec
 
 // string_sink_write(sink, data, length) -> length: appends without a bound.
 GT_FUNCTION(0x08B373A8u, gt_libc_string_sink_write, Word, (Game &game, Ptr<Object_08B372D4> sink, Ptr<u8> data, u32 length)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     gt_libc_memcpy(game, sink->f20, data, length);
     sink->f20 = sink->f20 + length;
     return length;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B373A8u, gt_libc_string_sink_write, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08B37540u, gt_libc_bounded_sink_write, Word, (Game &game, Ptr<Object_08B3744C> sink, Ptr<u8> data, u32 length_word)) {
     const s32 length = static_cast<s32>(length_word);
     const s32 room = static_cast<s32>(sink->f24);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (length < room) {
         gt_libc_memcpy(game, sink->f20, data, length_word);
         sink->f20 = sink->f20 + length_word;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08B37540u, gt_libc_bounded_sink_write, Word, (Game &game, Ptr<Obje
 
 // vsprintf(buffer, fmt, va) -> characters written; the output is NUL-terminated.
 GT_FUNCTION(0x08B373ECu, gt_libc_vsprintf, Word, (Game &game, u32 buffer, u32 fmt, u32 va)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 sink = frame.at(0u);
     gt_libc_string_sink_init(game, sink, buffer);
     const u32 count = func_08B36358(game, sink, fmt, va);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08B373ECu, gt_libc_vsprintf, Word, (Game &game, u32 buffer, u32 fm
 // vsnprintf(buffer, size, fmt, va) -> characters written, or -1 when the output (with its NUL)
 // didn't fit — then the buffer is left unterminated.
 GT_FUNCTION(0x08B375C8u, gt_libc_vsnprintf, Word, (Game &game, u32 buffer, u32 size, u32 fmt, u32 va)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const u32 sink = frame.at(0u);
     gt_libc_bounded_sink_init(game, sink, buffer, size);
     u32 count = func_08B36358(game, sink, fmt, va);

@@ -24,7 +24,7 @@ using namespace st_08B388D4;
 
 // Calls 0x08B3A3D0(table 0x08CB5584, a0) and returns 0xE.
 GT_FUNCTION(0x08B388D4u, func_08B388D4, Word, (Game &game, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B3A3D0(game, 0x08CB5584u, value);
     return 0xEu;
 }
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B3A410u, func_08B3A410, Void, (Game &game, Ptr<Object_08B3A410> 
 
 // If self+0x28 holds a pointer, calls 0x08B7E89C(word(self+0x2C), word(self+0x20), pointer) and clears the slot. Returns 0.
 GT_FUNCTION(0x08B3E06Cu, func_08B3E06C, Word, (Game &game, Ptr<Object_08B3DF88> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 pointer = self->f28;
     if (pointer != 0u) {
         func_08B7E89C(game, self->f2C, self->f20, pointer);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B3E06Cu, func_08B3E06C, Word, (Game &game, Ptr<Object_08B3DF88> 
 // answer. Returns a2 when done.
 GT_FUNCTION(0x08B3E1A8u, func_08B3E1A8, Word, (Game &game, Ptr<Object_08B3E1A8> self, Ptr<u8> cursor, u32 total)) {
     u32 result = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (total == 0u) {
         return total;
     }

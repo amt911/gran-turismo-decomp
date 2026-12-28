@@ -80,19 +80,19 @@ GT_FUNCTION(0x0884CF6Cu, func_0884CF6C, Word, (Game &game)) {
 // the record's 64-bit number into destination; else values[0] (text or number) sets that number and values[1], if given,
 // the halfword at +0x20.
 GT_FUNCTION(0x0884CF78u, MCarThin_getCarCode, Word, (Game &game, u32 destination, u32 key, s32 count, Ptr<Object_0884CF78_3> values)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     if (count <= 0) {
-        const u32 holder = frame.at(4u);
-        func_0884C868(game, holder, key);
-        const Ptr<Object_0884CF78_record> record = word(game, holder);
+        GT_LOCAL(u32, holder, 4u);
+        func_0884C868(game, &holder, key);
+        const Ptr<Object_0884CF78_record> record = holder;
         if (record == 0u) gt_core_null_object_check(game);
         const u32 low = record->f18;
         const u32 high = record->f1C;
-        const u32 result = frame.at(8u);
-        adhoc_new_long_object(game, result, 0u, low, high);
-        if (destination != result) gt_core_holder_reset(game, destination, word(game, result));
-        gt_core_holder_destroy(game, result);
-        return gt_core_holder_destroy(game, holder);
+        GT_LOCAL(u32, result, 8u);
+        adhoc_new_long_object(game, &result, 0u, low, high);
+        if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
+        gt_core_holder_destroy(game, &result);
+        return gt_core_holder_destroy(game, &holder);
     }
     u32 value = values->f0;
     if (value == 0u) gt_core_null_object_check(game);
@@ -102,19 +102,19 @@ GT_FUNCTION(0x0884CF78u, MCarThin_getCarCode, Word, (Game &game, u32 destination
         if (value == 0u) gt_core_null_object_check(game);
         const u32 string = frame.at(0x18u);
         call_virtual(game, value, 0xCu, {string, value});
-        const u32 holder = frame.at(0x14u);
-        func_0884C868(game, holder, key);
-        const Ptr<Object_0884CF78_record_v2> record = word(game, holder);
+        GT_LOCAL(u32, holder, 0x14u);
+        func_0884C868(game, &holder, key);
+        const Ptr<Object_0884CF78_record_v2> record = holder;
         if (record == 0u) gt_core_null_object_check(game);
         const u64 number = func_08930170(game, word(game, string));
         record->f18 = static_cast<u32>(number);
         record->f1C = static_cast<u32>(number >> 32);
-        gt_core_holder_destroy(game, holder);
+        gt_core_holder_destroy(game, &holder);
         release_string_708(game.rt, game.ctx, word(game, string), frame.at(0u));
     } else {
-        const u32 holder = frame.at(0x10u);
-        func_0884C868(game, holder, key);
-        const Ptr<Object_0884CF78_record_v3> record = word(game, holder);
+        GT_LOCAL(u32, holder, 0x10u);
+        func_0884C868(game, &holder, key);
+        const Ptr<Object_0884CF78_record_v3> record = holder;
         if (record == 0u) gt_core_null_object_check(game);
         value = values->f0;
         if (value == 0u) gt_core_null_object_check(game);
@@ -123,20 +123,20 @@ GT_FUNCTION(0x0884CF78u, MCarThin_getCarCode, Word, (Game &game, u32 destination
         const u32 high = both.v1;
         record->f18 = low;
         record->f1C = high;
-        gt_core_holder_destroy(game, holder);
+        gt_core_holder_destroy(game, &holder);
     }
     if (count < 2) {
         return 1u;
     }
-    const u32 holder = frame.at(0xCu);
-    func_0884C868(game, holder, key);
-    const Ptr<Object_0884CF78_record_v4> record = word(game, holder);
+    GT_LOCAL(u32, holder, 0xCu);
+    func_0884C868(game, &holder, key);
+    const Ptr<Object_0884CF78_record_v4> record = holder;
     if (record == 0u) gt_core_null_object_check(game);
     value = values->f4;
     if (value == 0u) gt_core_null_object_check(game);
     const u32 flags = call_virtual(game, value, 0x3Cu, {value}).v0;
     record->f20 = flags;
-    return gt_core_holder_destroy(game, holder);
+    return gt_core_holder_destroy(game, &holder);
 }
 
 // Calls 0x0884D3EC with the arguments (1, 0xFFFF).

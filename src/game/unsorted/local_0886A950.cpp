@@ -22,7 +22,7 @@ u32 sext(u32 value, unsigned bits) {
 }
 
 u32 compare_with_virtual(Game &game, u32 self, u32 other, u32 absent) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 result = absent;
     if (other != 0u) {
         const u32 value = call_pointer(game, word(game, word(game, self) + 0xCu), {self}).v0;
@@ -33,7 +33,7 @@ u32 compare_with_virtual(Game &game, u32 self, u32 other, u32 absent) {
 
 u32 make_listener(Game &game, u32 a0, u32 a1, u32 factory, u32 vtable) {
     u32 answer = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     answer = 1u;
     if (a0 == 1u) {
         low_word_before(game, 0xFFFFu); answer = 0xFFFFu;
@@ -72,20 +72,20 @@ GT_FUNCTION(0x089062A8u, func_089062A8, Word, (Game &game, u32 a0, u32 a1)) {
 // 0x08AAB760: formats a1's sign-extended byte with 0x08B37640(sp, 0x08CB3190, it) and 0x08B35F60(sp), passes the text to
 // 0x08BEED1C(a0, sp, text) and returns a0.
 GT_FUNCTION(0x08AAB760u, func_08AAB760, Void, (Game &game, u32 self, u32 a1)) {
-    Frame frame(game, 0x30u);
-    const u32 buffer = frame.at(0u);
-    gt_libc_sprintf(game, buffer, 0x08CB3190u, sext(a1 & 0xFFu, 8u));
-    const u32 text = gt_libc_strlen(game, buffer);
-    func_08BEED1C(game, self, buffer, text);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u8, buffer, 0u);
+    gt_libc_sprintf(game, address_of(buffer), 0x08CB3190u, sext(a1 & 0xFFu, 8u));
+    const u32 text = gt_libc_strlen(game, address_of(buffer));
+    func_08BEED1C(game, self, &buffer, text);
 }
 
 // 0x08AAB800: the same with a1's sign-extended half and 0x08CB3190.
 GT_FUNCTION(0x08AAB800u, func_08AAB800, Void, (Game &game, u32 self, u32 a1)) {
-    Frame frame(game, 0x30u);
-    const u32 buffer = frame.at(0u);
-    gt_libc_sprintf(game, buffer, 0x08CB3190u, sext(a1 & 0xFFFFu, 16u));
-    const u32 text = gt_libc_strlen(game, buffer);
-    func_08BEED1C(game, self, buffer, text);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u8, buffer, 0u);
+    gt_libc_sprintf(game, address_of(buffer), 0x08CB3190u, sext(a1 & 0xFFFFu, 16u));
+    const u32 text = gt_libc_strlen(game, address_of(buffer));
+    func_08BEED1C(game, self, &buffer, text);
 }
 
 } // namespace gt::game

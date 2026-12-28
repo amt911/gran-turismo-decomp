@@ -17,7 +17,7 @@ using namespace structured;
 
 // a0 = this, f12 = scale: 0x08885994(this->+0xC, this->+8), then finishes with the tail call 0x08884C80(this->+0xC, scale).
 GT_FUNCTION(0x08885B50u, func_08885B50, Void, (Game &game, Ptr<Object_0886AAA4_1> self, float scale)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08885994(game, pointer_cast<Object_088737EC>(self->fC), self->f8);
     {
         const Ptr<Object_088737EC> held = pointer_cast<Object_088737EC>(self->fC);
@@ -30,7 +30,7 @@ GT_FUNCTION(0x08885B50u, func_08885B50, Void, (Game &game, Ptr<Object_0886AAA4_1
 // a0 = this: destroys the members at +0x190 and +0x194 through their virtual +0x2C, runs the base teardown 0x08884B98,
 // frees the blocks behind +0x188 and +0x184, releases the reference at +0x6C and finally destroys the sub-object at +0x50.
 GT_FUNCTION(0x08885CECu, func_08885CEC, Void, (Game &game, Ptr<Object_088737EC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 member = word(game, self + 0x190u);
     if (member != 0u) {
         call_virtual(game, member, 0x2Cu, {member});
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08885CECu, func_08885CEC, Void, (Game &game, Ptr<Object_088737EC> 
 // a0 = this: stores vtable 0x08CC16E8, runs 0x0888598C(this), releases the object at +0xC (0x08885CEC, 0x08B64654), clears
 // +0xC, stores vtable 0x08CBF428 and finishes with the tail call 0x08B64654(this).
 GT_FUNCTION(0x08885E48u, func_08885E48, Void, (Game &game, Ptr<Object_0886AAA4_1> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CC16E8u;
     func_0888598C(game, pointer_cast<Object_0888598C>(self));
     const Ptr<Object_088737EC> held = pointer_cast<Object_088737EC>(self->fC);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08885E48u, func_08885E48, Void, (Game &game, Ptr<Object_0886AAA4_1
 // a0 = this: stores vtable 0x08CC16E8, runs 0x0888598C(this), releases the object at +0xC (0x08885CEC, 0x08B64654), clears
 // +0xC, stores vtable 0x08CBF428 (also left in v0).
 GT_FUNCTION(0x08885F14u, func_08885F14, Word, (Game &game, Ptr<Object_0886FA90> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     self->f0 = 0x08CC16E8u;
     func_0888598C(game, pointer_cast<Object_0888598C>(self));
     const Ptr<Object_088737EC> held = self->fC;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08886F5Cu, func_08886F5C, Word, (Game &game, Ptr<Object_08886E88> 
 
 // Copies the pair 0x08887094(a1, a2) returns into *a0 (word and shared pointer), retaining the shared pointer; returns a0.
 GT_FUNCTION(0x08887180u, func_08887180, Word, (Game &game, Ptr<Object_088870B8> out, u32 a1, u32 a2)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08887180_answer> answer = func_08887094(game, a1, a2);
     const Ptr<Object_08887180_answer> source = answer;
     out->f0 = source->f0;

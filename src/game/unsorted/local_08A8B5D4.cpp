@@ -16,7 +16,8 @@ namespace {
 // a0-entry +0x18 / +0x1C, that answer and the v1 the virtual call left go to a comparison helper (0x08B712B0 / 0x08B71394 /
 // 0x08B6683C / 0x08B71B30), whose answer and v1 build the predicate with 0x08A8B098. 0x08A8B098 reads a0/a2/a3 only.
 u32 predicate_from_member_call(Game &game, u32 a0, u32 destination, u32 a3, u32 compare) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 first = word(game, a0 + 0x18u);
     const u32 second = word(game, a0 + 0x1Cu);
     const u32 callable = word(game, a3);
@@ -27,31 +28,32 @@ u32 predicate_from_member_call(Game &game, u32 a0, u32 destination, u32 a3, u32 
     const u32 answer = both.v0;
     const u32 left_v1 = both.v1;  // the delay slot of the compare call copies the virtual call's v1 into a3
     const GuestResult compared = call_address(game, compare, {first, second, answer, left_v1});
-    func_08A8B098(game, frame.at(0u), second, compared.v0, compared.v1);
-    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08A8B098(game, &local_0, second, compared.v0, compared.v1);
+    if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // 0x08C3216C / 0x08C322AC (a0 = unused, a1 = tree, a2 = holder of the node): find the node (0x08C317CC / 0x08C318D0) into
 // the frame, then either release the helper's temporary with 0x08C3141C / 0x08C3144C or destroy the found node's value
 // through vtable slot 0xF4 and release the temporary. v0 = 0x08A5B9EC's answer.
 u32 map_erase(Game &game, u32 tree, u32 holder, u32 find, u32 release) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 position = frame.at(8u);
-    const u32 temporary = frame.at(4u);
+    GT_LOCAL(u32, temporary, 4u);
     call_address(game, find, {tree, position});
     const u32 node = word(game, holder);
     u32 result;
     if (node == 0u) {
-        call_address(game, release, {temporary, position, word(game, position), word(game, position + 4u)});
-        if (holder != temporary) gt_core_holder_reset(game, holder, word(game, temporary));
-        result = gt_core_holder_destroy(game, temporary);
+        call_address(game, release, {address_of(temporary), position, word(game, position), word(game, position + 4u)});
+        if (holder != address_of(temporary)) gt_core_holder_reset(game, holder, temporary);
+        result = gt_core_holder_destroy(game, &temporary);
     } else {
         const u32 vtable = word(game, node);
         const u32 destructor = word(game, vtable + 0xF4u);
-        call_address(game, release, {frame.at(0u), position, word(game, position), word(game, position + 4u)});
-        call_pointer(game, destructor, {node, frame.at(0u)});
-        result = gt_core_holder_destroy(game, frame.at(0u));
+        call_address(game, release, {address_of(local_0), position, word(game, position), word(game, position + 4u)});
+        call_pointer(game, destructor, {node, address_of(local_0)});
+        result = gt_core_holder_destroy(game, &local_0);
     }
     return result;
 }
@@ -68,22 +70,23 @@ u32 shape_key(Runtime &rt, u32 at, KeyKind kind) {
 }
 
 u32 tree_insert(Game &game, u32 tree, u32 holder, u32 find, u32 insert, KeyKind kind) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_8, 8u);
     const u32 key_at = frame.at(0u);
-    const u32 temporary = frame.at(4u);
+    GT_LOCAL(u32, temporary, 4u);
     call_address(game, find, {tree, key_at});
     const u32 node = word(game, holder);
     u32 result;
     if (node == 0u) {
-        call_address(game, insert, {frame.at(8u), shape_key(game, key_at, kind)});
-        if (holder != frame.at(8u)) gt_core_holder_reset(game, holder, word(game, frame.at(8u)));
-        result = gt_core_holder_destroy(game, frame.at(8u));
+        call_address(game, insert, {address_of(local_8), shape_key(game, key_at, kind)});
+        if (holder != address_of(local_8)) gt_core_holder_reset(game, holder, local_8);
+        result = gt_core_holder_destroy(game, &local_8);
     } else {
         const u32 vtable = word(game, node);
         const u32 destructor = word(game, vtable + 0xF4u);
-        call_address(game, insert, {temporary, shape_key(game, key_at, kind)});
-        call_pointer(game, destructor, {node, temporary});
-        result = gt_core_holder_destroy(game, temporary);
+        call_address(game, insert, {address_of(temporary), shape_key(game, key_at, kind)});
+        call_pointer(game, destructor, {node, address_of(temporary)});
+        result = gt_core_holder_destroy(game, &temporary);
     }
     return result;
 }

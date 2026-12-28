@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B2.hpp"
 #include "gt/types/08B7.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A8.hpp"
@@ -18,7 +19,7 @@ namespace {
 // Calls slot `slot` of the table of the object held by `holder` (the call goes through a1, the table stays in v0) and stores
 // the two result words at self+0x18 / +0x1C. `message` is what the null check finds in a0.
 u32 store_pair_from_virtual(Game &game, u32 self, u32 holder, u32 message, u32 slot) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 object = word(game, holder);
     if (object == 0u) call_address(game, 0x08A5BB7Cu, {message});
     const u32 table = word(game, object);
@@ -32,10 +33,10 @@ u32 store_pair_from_virtual(Game &game, u32 self, u32 holder, u32 message, u32 s
 
 // Builds a temporary from the table at `table`, looks up the word at source+offset in it and builds `self` from the answer.
 u32 build_and_bind(Game &game, u32 self, u32 source, u32 table, u32 offset) {
-    Frame frame(game, 0x20u);
-    const u32 temporary = frame.at(4u);
-    func_08B20920(game, temporary, table);
-    const u32 found = func_08B20968(game, temporary, word(game, source + offset));
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08B20920, temporary, 4u);
+    func_08B20920(game, &temporary, table);
+    const u32 found = func_08B20968(game, pointer_cast<Object_08B20968>(&temporary), word(game, source + offset));
     func_08B85EB8(game, self, found, frame.at(0u));
     return self;
 }

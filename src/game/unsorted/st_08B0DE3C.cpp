@@ -18,7 +18,7 @@ using namespace structured;
 GT_FUNCTION(0x08B0DE3Cu, func_08B0DE3C, Void, (Game &game, Ptr<Object_08AC0248_1> self)) {
     u32 target;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         call_virtual(game, self, 8u, {self});
         target = self->f0->f10;
     }
@@ -29,7 +29,7 @@ GT_FUNCTION(0x08B0DE3Cu, func_08B0DE3C, Void, (Game &game, Ptr<Object_08AC0248_1
 GT_FUNCTION(0x08B0E31Cu, func_08B0E31C, Void, (Game &game, Ptr<Object_08AC0248_1> self)) {
     const Ptr<Object_08ACD404_1> member = address_of(self->f4);
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         func_08B34888(game, member);
         put8(game, self + 0xE8u, 0u);
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B0E31Cu, func_08B0E31C, Void, (Game &game, Ptr<Object_08AC0248_1
 // (self): installs the vtables at self + 0 and self + 0xF8, releases the part at +0xF8 through 0x08B1FD74 and tail-calls 0x08B0DDDC.
 GT_FUNCTION(0x08B0E8DCu, func_08B0E8DC, Void, (Game &game, Ptr<Object_08B0E85C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         self->f0 = 0x08CD7C68u;
         self->fF8.f0 = 0x08CD7C98u;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B0E8DCu, func_08B0E8DC, Void, (Game &game, Ptr<Object_08B0E85C> 
 // (self): installs the vtables at self + 0 and self + 0xF8, releases the part at +0xF8 through 0x08B1FD74 and tail-calls 0x08B0DDDC.
 GT_FUNCTION(0x08B0E920u, func_08B0E920, Void, (Game &game, Ptr<Object_08B0E85C> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         self->f0 = 0x08CD7C68u;
         self->fF8.f0 = 0x08CD7C98u;
@@ -66,15 +66,16 @@ GT_FUNCTION(0x08B0E920u, func_08B0E920, Void, (Game &game, Ptr<Object_08B0E85C> 
 // on it, copies 12 words from object + 0xA8 and 3 words from object + 0xD8 into `record`, and passes it to 0x08B0EA58. 0x08B0DCA8
 // closes the frame; returns `record`.
 GT_FUNCTION(0x08B0EE34u, func_08B0EE34, Void, (Game &game, Ptr<Object_08B0EE34> record, u32 source, Ptr<Object_08B0EE34_2> pair)) {
-    Frame frame(game, 0x140u);
+    GT_FRAME(0x140u);
+    GT_LOCAL(Object_08B0DC34, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x130u}, {17u, 0x134u}, {18u, 0x138u}, {31u, 0x13Cu}});
     func_08B0CE58(game, pointer_cast<Object_08B0CE58>(record));
-    func_08B0DC34(game, frame.at(0u));
-    const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, frame.at(0u), source);
+    func_08B0DC34(game, &local_0);
+    const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, address_of(local_0), source);
     if (object != 0u) {
-        put(game, frame.at(0x120u), pair->f0);
-        put(game, frame.at(0x124u), pair->f4);
-        put8(game, frame.at(0x128u), 0u);
+        local_0.fF8.f28 = pair->f0;
+        local_0.fF8.f2C = pair->f4;
+        local_0.fF8.f30 = 0u;
         put(game, object + 0x7Cu, 1u);
         put(game, object + 0x94u, 9u);
         func_08B0DE3C(game, object);
@@ -86,20 +87,21 @@ GT_FUNCTION(0x08B0EE34u, func_08B0EE34, Void, (Game &game, Ptr<Object_08B0EE34> 
         record->f38 = tail_end;
         func_08B0EA58(game, object);
     }
-    func_08B0DCA8(game, frame.at(0u));
+    func_08B0DCA8(game, pointer_cast<Object_08B0DBF8>(&local_0));
 }
 
 // (record, source, pair): as 0x08B0EE34 with the value 5 stored at object + 0x94.
 GT_FUNCTION(0x08B0F608u, func_08B0F608, Void, (Game &game, Ptr<Object_08B0F608> record, u32 source, Ptr<Object_08B0F608_2> pair)) {
-    Frame frame(game, 0x140u);
+    GT_FRAME(0x140u);
+    GT_LOCAL(Object_08B0DC34, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x130u}, {17u, 0x134u}, {18u, 0x138u}, {31u, 0x13Cu}});
     func_08B0CE58(game, pointer_cast<Object_08B0CE58>(record));
-    func_08B0DC34(game, frame.at(0u));
-    const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, frame.at(0u), source);
+    func_08B0DC34(game, &local_0);
+    const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, address_of(local_0), source);
     if (object != 0u) {
-        put(game, frame.at(0x120u), pair->f0);
-        put(game, frame.at(0x124u), pair->f4);
-        put8(game, frame.at(0x128u), 0u);
+        local_0.fF8.f28 = pair->f0;
+        local_0.fF8.f2C = pair->f4;
+        local_0.fF8.f30 = 0u;
         put(game, object + 0x7Cu, 1u);
         put(game, object + 0x94u, 5u);
         func_08B0DE3C(game, object);
@@ -111,7 +113,7 @@ GT_FUNCTION(0x08B0F608u, func_08B0F608, Void, (Game &game, Ptr<Object_08B0F608> 
         record->f38 = tail_end;
         func_08B0EA58(game, object);
     }
-    func_08B0DCA8(game, frame.at(0u));
+    func_08B0DCA8(game, pointer_cast<Object_08B0DBF8>(&local_0));
 }
 
 // (record, -, value = 2 words, ranges = 2 pairs, t0 = mode byte): 0x08B0EA48 builds the record; when it is set, the object at
@@ -120,7 +122,7 @@ GT_FUNCTION(0x08B0F608u, func_08B0F608, Void, (Game &game, Ptr<Object_08B0F608> 
 // Returns the record.
 GT_FUNCTION(0x08B0F840u, func_08B0F840, Word, (Game &game, u32 a0, u32 a1, Ptr<Object_08B0F840_2> value, Ptr<Object_08B0F840_3> ranges, u32 a4)) {
     const u32 mode = a4 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, a0, a1);
     if (record != 0u) {

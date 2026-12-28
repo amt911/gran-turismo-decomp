@@ -30,7 +30,7 @@ namespace {
 // Scans the four entries func_08955300(owner, index) returns (index 0..3) for the first whose float at +0x90 is not 0
 // (f20 is held at 0 during the scan and restored at the end); answers 1 when one is found, 0 otherwise. a0 = owner.
 GT_FUNCTION(0x0895C0C8u, func_0895C0C8, Word, (Game &game, Ptr<Car> owner)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     for (u32 index = 0u; index != 4u; ++index) {
         const Ptr<Object_0895C0C8_entry> entry = func_08955300(game, owner, index);
         const float value = entry->f90;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x0895C0C8u, func_0895C0C8, Word, (Game &game, Ptr<Car> owner)) {
 // +0xC then +4 on each), releases the objects at +0x3C, +0x54 and +0x4C, frees the vector storage, releases +0x1C and
 // calls 0x08A780B0(self).
 GT_FUNCTION(0x08A63A6Cu, func_08A63A6C, Word, (Game &game, Ptr<Object_08A629FC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08C22DDC> vector = address_of(self->f24);
     self->f0 = 0x08CCB980u;
     for (;;) {
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A63A6Cu, func_08A63A6C, Word, (Game &game, Ptr<Object_08A629FC> 
 // Feeds the motion of the object (a0): its target at +0x10 receives +0x1C * +0x20 and +0x1C * +0x24 (0x08AE0520,
 // 0x08AE0620), the hook at 0x08CDFA84 gets 0.25 * +0x14, then tail-jumps to 0x08AE06B8(target, f12 = +0x18).
 GT_FUNCTION(0x08AD56ACu, func_08AD56AC, Void, (Game &game, Ptr<Object_08AD56AC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float scale = self->f1C;
     const float first = self->f20;
     const u32 target = self->f10;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08AD56ACu, func_08AD56AC, Void, (Game &game, Ptr<Object_08AD56AC> 
 // Under the lock at 0x08D47468, finds the first object of the list at 0x08D47460 whose virtual +0x1C accepts `value`
 // (a0) and answers what its virtual +0x28 gives, or 0 when none does.
 GT_FUNCTION(0x08B11258u, func_08B11258, DoubleWord, (Game &game, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B34888(game, 0x08D47468u);
     u32 found = 0u;
     for (Ptr<Object_08B11258_node> node = word(game, 0x08D47460u); node != 0u; node = node->f8) {

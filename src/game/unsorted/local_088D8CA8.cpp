@@ -27,7 +27,7 @@ u32 atomic_add(Runtime &rt, u32 address, s32 delta) {
 // reach zero). Then the two members at +0x698 / +0x69C... are 0x08B90024's business: the function ends with a tail
 // jump to it with destination + 0x698 and source + 0x20.
 GT_FUNCTION(0x088D8CA8u, func_088D8CA8, Void, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_088D8CA8_1> source)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const auto assign_ref = [&](Ptr<Object_088D8CA8_target_assign_ref> target, u32 value) {
         if (target->f0 == value) return;
         if (value != 0u) atomic_add(game, value + 4u, 1);

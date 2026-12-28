@@ -18,7 +18,7 @@ using namespace structured;
 GT_FUNCTION(0x08ACE898u, func_08ACE898, Word, (Game &game, Ptr<Object_08ACCB50> self)) {
     const Ptr<Object_08ACD7F4_1> record = self + 0x164u;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         for (;;) {
             gt_libc_page_heap_heap_lock(game, record);
             const u32 enabled = self->f305;

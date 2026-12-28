@@ -32,7 +32,7 @@ GT_FUNCTION(0x08949B04u, func_08949B04, Float, (Game &game, u32 base, float valu
 
 // Clamps `amount` to +-0x80 and scales the entry from func_08ADDCD4 via func_08ADFC5C into func_08AE0EB0; 0x80 when absent.
 GT_FUNCTION(0x08AE0FCCu, func_08AE0FCC, Word, (Game &game, u32 index, u32 amount, u32, u32, u32, u32, u32, u32, float value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08ADDF88> entry = func_08ADDCD4(game, static_cast<s32>(index), 0x08C912E8u);
     if (entry == 0u) return 0x80u;
     const s32 signed_amount = static_cast<s32>(amount);
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08AE0FCCu, func_08AE0FCC, Word, (Game &game, u32 index, u32 amount
 
 // Base constructor func_08AFB4E8(self), sets the vtable at +0 and clears +0xD4, then tail-calls func_08AFAF44 with the same arguments.
 GT_FUNCTION(0x08AFB5B4u, func_08AFB5B4, Word, (Game &game, Ptr<Object_08AFA874> self, u32 first, u32 second, u32 third, u32 arg4, u32 arg5, u32 arg6)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08AFB4E8(game, pointer_cast<Object_08AFA5C0>(self));
     self->f0 = 0x08CD78A0u;
     self->f2C.f20.f88 = 0u;
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08AFB5B4u, func_08AFB5B4, Word, (Game &game, Ptr<Object_08AFA874> 
 
 // Calls func_08B77954 with `value`, clearing the error word first; on -1 with an error word set, stores it through `out`.
 GT_FUNCTION(0x08B805F8u, func_08B805F8, Word, (Game &game, Ptr<Object_08B805F8> out, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     put(game, 0x08D774A8u, 0u);
     const u32 result = func_08B77954(game, value);
     if (result == 0xFFFFFFFFu) {

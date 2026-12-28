@@ -18,19 +18,23 @@ using namespace structured;
 // If `object` passes 0x08965CE8 and `child` passes 0x08966168, only 0x08968CCC(child, value) and 0x0896A8F8(child) run;
 // otherwise a qualifying child first gets its position (0x0896B7AC) applied through 0x0896A9C4.
 GT_FUNCTION(0x08A01B7Cu, func_08A01B7C, Void, (Game &game, Ptr<Object_08965BE0> object, Ptr<Object_08809BB0_1> value, Ptr<Object_08965BE0> child)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
     const Saved saved(game, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     VisibleRegisters visible(game);
     visible.set(0u, child);
     visible.set(1u, value);
     if (func_08965CE8(game, object) == 0u || func_08966168(game, child) == 0u) {
         if (func_08965CE8(game, child) != 0u && func_08968C38(game, pointer_cast<Object_08968C38>(child)) != 0u) {
-            func_0896B7AC(game, child, frame.at(0u), frame.at(4u));
-            const float x = float_at(game, frame.at(0u));
-            const float y = float_at(game, frame.at(4u));
-            put_float(game, frame.at(0xCu), x);
-            put_float(game, frame.at(8u), y);
-            func_0896A9C4(game, pointer_cast<Object_08808D54>(child), 0u, 0u, frame.at(0xCu), frame.at(8u));
+            func_0896B7AC(game, child, &local_0, &local_4);
+            const float x = local_0;
+            const float y = local_4;
+            local_C = x;
+            local_8 = y;
+            func_0896A9C4(game, pointer_cast<Object_08808D54>(child), 0u, 0u, &local_C, &local_8);
         }
     }
     func_08968CCC(game, pointer_cast<Object_08808D54>(child), value);

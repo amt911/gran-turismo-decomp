@@ -19,7 +19,7 @@ using namespace structured;
 // Gives the holder's object (self+4) the pair at source: a value into +0xF0 and a shared-pointer control block into +0xF4,
 // retaining the new block and releasing the old one.
 GT_FUNCTION(0x0886BB40u, func_0886BB40, Word, (Game &game, Ptr<Object_0886BB40> self, Ptr<Object_0886BB40_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_0886BB40_object> object = self->f4;
     const u32 value = source->f0;
     const u32 current = object->fF4;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x0886BB40u, func_0886BB40, Word, (Game &game, Ptr<Object_0886BB40> 
 
 // Passes the time base in seconds to the current object's virtual slot 0x11C (unless the flag byte is set), then to slot 0x120.
 GT_FUNCTION(0x08A1AAB8u, func_08A1AAB8, Word, (Game &game, Ptr<Object_08A1A8C0> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A1AAB8_object> object = func_08A1AA6C(game, self);
     if (object == 0u) return 0u;
     if (func_08B1A844(game) != 0u) return 0x08D00000u;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A1AAB8u, func_08A1AAB8, Word, (Game &game, Ptr<Object_08A1A8C0> 
 
 // Static constructor (construct = 1) or destructor (0) of the globals around 0x08D474C0-0x08D477F0, only when priority is 0xFFFF.
 GT_FUNCTION(0x08B12490u, func_08B12490, Word, (Game &game, u32 construct, u32 priority)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (construct == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
         func_08B28DCC(game, 0x08D477F0u);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B12490u, func_08B12490, Word, (Game &game, u32 construct, u32 pr
 GT_FUNCTION(0x08B30110u, func_08B30110, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
     const u32 handle = self->fC;
     if (static_cast<s32>(handle) < 0) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     call_address(game, 0x08C7AE78u, {handle});
     const u32 first = func_08B2E0B0(game);
     const u32 thread = func_08B35214(game);

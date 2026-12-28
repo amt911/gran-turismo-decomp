@@ -14,7 +14,7 @@ using namespace structured;
 namespace {
 
 u32 destroy_with_shared_members(Game &game, u32 self) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, self, 0x08CC2420u);
     const u32 handler = word(game, self + 0x34u);
     if (handler != 0u) {

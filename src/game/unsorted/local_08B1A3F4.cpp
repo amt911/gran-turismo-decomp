@@ -16,7 +16,7 @@ namespace {
 // Tears down `object`: takes every node from the list at +0x2C, releases the shared block at node +0x14 and frees the node,
 // then destroys the members at +0x54, +0x44 and +0x34 and ends in func_08B28BE0.
 void destroy_node_owner(Game &game, u32 object) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B19F60(game, object);
     for (;;) {
         const u32 node = func_08B1F2B8(game, object + 0x2Cu);

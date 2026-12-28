@@ -46,13 +46,13 @@ using namespace st_08825C00;
 // Calls 0x08A0F560(target, source); when source is not null, copies its float +0x84 and bytes +0x80, +0x81 into the target
 // and clears the target's word +0x78.
 GT_FUNCTION(0x08835168u, func_08835168, Void, (Game &game, Ptr<Object_088350E4> target, Ptr<Object_08835168_1> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08A0F560(game, pointer_cast<Object_089FF574>(target), source);
     if (source == 0u) return;
     const float value = float_at(game, source + 0x84u);
     const u32 byte_80 = u8_at(game, source + 0x80u);
     const u32 byte_81 = u8_at(game, source + 0x81u);
-    target->f7C.f8 = std::bit_cast<u32>(value);
+    target->f84 = value;
     put8(game, target + 0x80u, byte_80);
     put8(game, target + 0x81u, byte_81);
     target->f78 = 0u;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08835168u, func_08835168, Void, (Game &game, Ptr<Object_088350E4> 
 GT_FUNCTION(0x0883A45Cu, MSpecDB_loadMenuInfo, Word, (Game &game)) {
     u32 result = 0u;
     constexpr u32 kFlag = 0x08CE2C20u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 state = u8_at(game, kFlag);
     if (state != 0u) return state;
     func_08930864(game);
@@ -82,30 +82,30 @@ GT_FUNCTION(0x0883C5BCu, MSpecDB_getCarDriveTrain, Void, (Game &game, u32 out, s
     const u32 name2 = table->f8;
     const u32 name3 = table->fC;
     const u32 name4 = table->f10;
-    Frame frame(game, 0x1D0u);
+    GT_FRAME(0x1D0u);
     put(game, frame.at(0x14u), name0);
     put(game, frame.at(0x18u), name1);
     put(game, frame.at(0x1Cu), name2);
     put(game, frame.at(0x20u), name3);
     put(game, frame.at(0x24u), name4);
     if (count <= 0) return;
-    const u32 spec = frame.at(0x28u);
-    func_0893600C(game, spec);
+    GT_LOCAL(Object_0892C9F0, spec, 0x28u);
+    func_0893600C(game, &spec);
     const u64 code = func_0883B848(game, value);
-    func_08935B10(game, spec, static_cast<u32>(count), static_cast<u32>(code), static_cast<u32>(code >> 32));
+    func_08935B10(game, address_of(spec), static_cast<u32>(count), static_cast<u32>(code), static_cast<u32>(code >> 32));
     u32 source;
     u32 text;
     u32 name;
     u32 allocator;
     u32 scratch;
-    if (func_08932944(game, spec) == 0u) {
+    if (func_08932944(game, pointer_cast<Object_08932944>(&spec)) == 0u) {
         source = frame.at(0xCu);
         text = frame.at(0x10u);
         name = 0x08C9C45Cu;
         allocator = frame.at(3u);
         scratch = frame.at(1u);
     } else {
-        const u32 kind = func_08932890(game, spec);
+        const u32 kind = func_08932890(game, pointer_cast<Object_08932890>(&spec));
         source = frame.at(4u);
         text = frame.at(8u);
         name = word(game, frame.at(0x14u) + kind * 4u);
@@ -113,8 +113,8 @@ GT_FUNCTION(0x0883C5BCu, MSpecDB_getCarDriveTrain, Void, (Game &game, u32 out, s
         scratch = frame.at(0u);
     }
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(Ptr<Object_0883C5BC_source>(source)), name, allocator);
-    func_08A6D2D4(game, text, pointer_cast<Object_08808608>(Ptr<Object_0883C5BC_source>(source)));
-    if (out != text) gt_core_holder_reset(game, out, Ptr<Object_08808608>(text)->f0[0u]);
+    func_08A6D2D4(game, text, pointer_cast<u32>(Ptr<Object_0883C5BC_source>(source)));
+    if (out != text) gt_core_holder_reset(game, out, word(game, text));
     gt_core_holder_destroy(game, text);
     const u32 data = Ptr<Object_0883C5BC_source>(source)->f0;
     const u32 rep = data - 0xCu;

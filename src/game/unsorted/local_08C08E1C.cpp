@@ -17,7 +17,7 @@ namespace {
 // word at +0x10 of the second answer is copied to the destination's +0x10, and v0 = the destination (three
 // instances: 0x08BF0570, 0x08C08E1C, 0x08C13230).
 u32 tagged_pair_call(Game &game, u32 self, u32 holder, u32 base) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first_tag = word(game, holder + 0x18u);
     const u32 first_base = word(game, holder + 0x14u);
     const u32 first_argument = base + static_cast<u32>(static_cast<s32>(first_tag) >> 1);

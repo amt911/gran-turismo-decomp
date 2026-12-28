@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088A.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
@@ -27,7 +28,8 @@ inline float first_nan_add(float a, float b) { return std::isnan(a) ? a + a : a 
 // Camera-style follower: looks `key` up in *(holder) and updates the `result` block (state byte, heading pair, direction, counters)
 // from the found object and from the watcher at holder + 4. With no object it hands `result` to 0x088F0FBC.
 GT_FUNCTION(0x088F1588u, func_088F1588, Void, (Game &game, Ptr<Object_088F1588> result, Ptr<Object_088F024C_1> holder, u32 key)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(Object_088A444C, local_0, 0u);
     const Ptr<Object_088A444C_1> object = func_088DCD90(game, holder->f0, key);
     if (object == 0u) {
         func_088F0FBC(game, address_of(result->f0));
@@ -71,10 +73,10 @@ GT_FUNCTION(0x088F1588u, func_088F1588, Void, (Game &game, Ptr<Object_088F1588> 
     const float scaled_sin = psp_mul(sine, side);
     result->fC = scaled_cos;
     result->f8 = scaled_sin;
-    func_088A444C(game, frame.at(0u), object);
-    const float up = -float_at(game, frame.at(8u));
-    const float x = float_at(game, frame.at(0u));
-    const float z = float_at(game, frame.at(4u));
+    func_088A444C(game, &local_0, object);
+    const float up = -float_of(local_0.f8);
+    const float x = float_of(local_0.f0);
+    const float z = float_of(local_0.f4);
     const float length = first_nan_add(first_nan_add(psp_mul(x, x), nan_keeping_square(up)), psp_mul(z, z));
     result->f10 = x;
     result->f14 = up;
@@ -84,13 +86,13 @@ GT_FUNCTION(0x088F1588u, func_088F1588, Void, (Game &game, Ptr<Object_088F1588> 
     const float asked = call_virtual(game, watcher, 0x14u, {watcher}).f0;
     const float position = float_at(game, result);  // read before the 0x18 query runs
     if (call_virtual(game, watcher, 0x18u, {watcher, 6u}).v0 != 0u) {
-        func_088C50B8(game, frame.at(0u), watcher, 6u);
+        func_088C50B8(game, pointer_cast<Object_088C50B8>(&local_0), watcher, 6u);
         const u32 start = static_cast<u32>(result->f1C);
-        const u32 slot = func_088C50D4(game, frame.at(0u), start, position, asked);
+        const u32 slot = func_088C50D4(game, pointer_cast<Object_088C50B8>(&local_0), start, position, asked);
         const u32 narrowed = static_cast<u32>(static_cast<s32>(static_cast<s16>(slot)));
         result->f1C = narrowed;
         u32 index = narrowed - 1u;
-        if (static_cast<s32>(index) < 0) index = word(game, frame.at(0u)) - 1u;
+        if (static_cast<s32>(index) < 0) index = local_0.f0 - 1u;
         result->f20 = func_088F1000(game, index, watcher, 6u, position);
     }
     const u32 fade = result->f36;

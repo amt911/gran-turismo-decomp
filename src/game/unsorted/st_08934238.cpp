@@ -45,9 +45,10 @@ GT_FUNCTION(0x08B4AB04u, func_08B4AB04, Void, (Game &game, u32 result, u32 matri
 // Constructs `count` (a1) records of 0x1C bytes at a0 as copies of the record at a2 (a word and two vectors of 2-byte elements).
 // The count is kept at frame+0x10 before the first copy and checked again at the end of each record; it is left in v0.
 GT_FUNCTION(0x08BDE5B0u, func_08BDE5B0, Void, (Game &game, Ptr<Object_08BDE5B0> records, u32 count, Ptr<Object_08BDE5B0_2> source)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_10, 0x10u);
     if (count == 0u) return;
-    put(game, frame.at(0x10u), count);
+    local_10 = count;
     Ptr<Object_08BDE5B0> record = records;
     u32 index = 0u;
     do {
@@ -90,7 +91,7 @@ GT_FUNCTION(0x08BDE5B0u, func_08BDE5B0, Void, (Game &game, Ptr<Object_08BDE5B0> 
             record->f14 = second_end;
         }
         ++record;
-    } while (word(game, frame.at(0x10u)) != index);
+    } while (local_10 != index);
 }
 
 } // namespace gt::game

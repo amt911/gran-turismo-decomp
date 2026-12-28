@@ -15,7 +15,7 @@ using namespace structured;
 // Marks the object word(a0) when it is not yet marked (byte +0x52D): locks its mutex +0xEC, asks its vtable slot 0x50
 // for (object, -1), stores the answer's byte +6 and the object's +0x52D when non-zero; always unlocks the mutex.
 GT_FUNCTION(0x088E6B0Cu, func_088E6B0C, Void, (Game &game, Ptr<Object_088DE24C_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088EB410> object = self->f0;
     const s32 marked = object->f52D;
     if (marked != 0) {

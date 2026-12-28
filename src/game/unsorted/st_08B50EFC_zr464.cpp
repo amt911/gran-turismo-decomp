@@ -19,7 +19,7 @@ using namespace structured;
 GT_FUNCTION(0x08B5C7D0u, func_08B5C7D0, Word, (Game &game, Ptr<Object_08B5C7D0> a0, Ptr<Object_08B5C7D0_1> a1)) {
     const Ptr<Object_08B5C7D0> left = a0;
     const Ptr<Object_08B5C7D0_1> right = a1;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     u32 equal;
     {
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08B5C7D0u, func_08B5C7D0, Word, (Game &game, Ptr<Object_08B5C7D0> 
 GT_FUNCTION(0x08B5DDFCu, func_08B5DDFC, Void, (Game &game)) {
     constexpr u32 kObject = 0x08D726DCu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         func_08B5D788(game, kObject, 2u);
         put(game, 0x08D6E124u, kObject);

@@ -80,9 +80,9 @@ LoadReport load_mods(psprecomp::Runtime &rt, const std::filesystem::path &dir) {
             skip("duplicate mod id '" + manifest->id + "' (already used by " + first.first->second + ", also in " + name + ")");
             continue;
         }
-        if (manifest->api < GT_MOD_API_VERSION || manifest->api > GT_MOD_API_VERSION_9) {
+        if (manifest->api < GT_MOD_API_VERSION || manifest->api > GT_MOD_API_VERSION_10) {
             skip("api " + std::to_string(manifest->api) + " (host implements " + std::to_string(GT_MOD_API_VERSION) + " to " +
-                 std::to_string(GT_MOD_API_VERSION_9) + ")");
+                 std::to_string(GT_MOD_API_VERSION_10) + ")");
             continue;
         }
         const std::filesystem::path library = mod_dir / manifest->library;

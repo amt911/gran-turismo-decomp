@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BC9A34 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/08BC.hpp"
 #include "gt/types/08BD.hpp"
@@ -130,7 +131,7 @@ using namespace st_08BC9A34;
 // Builds a shared 0xA4-byte object with two names formatted from (name_a, name_b) and returns out, which receives
 // {object, control block}. a0 = out, a1 = word for +0x38, a2/a3 = the name sources, t0 = pointer to the holder.
 GT_FUNCTION(0x08BC9A34u, func_08BC9A34, Void, (Game &game, u32 out, Ptr<Object_088FC794> owner_word, u32 name_a, u32 name_b, Ptr<u32> holder_slot)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 object = static_cast<u32>(func_08B62344(game, 0xA4u));
     func_08AC0640(game, object);
     init_object_658(game, object, 0x08CC5200u, 0x08BC7ED8u, owner_word);
@@ -144,7 +145,7 @@ GT_FUNCTION(0x08BC9A34u, func_08BC9A34, Void, (Game &game, u32 out, Ptr<Object_0
 // Constructor: the object (a0) gets a new 0x2C-byte block of ten parts with their default factors, is bound to it by
 // 0x08BC5E74 and is flagged ready at +8. Returns the object.
 GT_FUNCTION(0x08BCBDF4u, func_08BCBDF4, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08BCBDF4_block> block = static_cast<u32>(func_08B62344(game, 0x2Cu));
     func_08BCBD68(game);
     func_08BCBCDC(game);
@@ -178,14 +179,15 @@ GT_FUNCTION(0x08BCBDF4u, func_08BCBDF4, Word, (Game &game, Ptr<Object_08B9BD70> 
 // Calls 0x08961928 with a copy of the shared pair pointed to by t1 (a0-a3 and t0 are passed on, reordered), holding a
 // reference for the duration of the call.
 GT_FUNCTION(0x08BCF9E4u, func_08BCF9E4, Void, (Game &game, u32 first, Ptr<Object_088D8B20_1> second, u32 third, Ptr<Object_0889C2C0_5> fourth, u32 fifth, Ptr<Object_08BCF9E4_5> pair)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(Object_08961928_6, local_0, 0u);
     const u32 block = pair->f4;
     const u32 value = pair->f0;
-    put(game, frame.at(4u), block);
-    put(game, frame.at(0u), value);
+    local_0.f4 = block;
+    local_0.f0 = value;
     retain_block(game, block);
-    func_08961928(game, second, third, 0x088FEFC0u, first, fourth, fifth, frame.at(0u));
-    release_block(game, word(game, frame.at(4u)));
+    func_08961928(game, second, third, 0x088FEFC0u, first, fourth, fifth, &local_0);
+    release_block(game, local_0.f4);
 }
 
 // Constructor: a0 = object, a1 = word for +4, a2 = byte for +0x14, t0/t1 = words for +0xC and +0x10. Sets bit 16 and

@@ -54,7 +54,7 @@ GT_FUNCTION(0x088E48E8u, func_088E48E8, DoubleWord, (Game &game, Ptr<Object_088D
 
 // Calls 0x08B0979C and hands what it returns, with the second argument, to 0x08B0A3A4. a1 = value. Returns 1.
 GT_FUNCTION(0x088E49ECu, func_088E49EC, Word, (Game &game, u32, u32 value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 target = func_08B0979C(game);
     func_08B0A3A4(game, target, value);
     return 1u;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x088E511Cu, func_088E511C, Word, (Game &game, Ptr<u32> a0)) {
 GT_FUNCTION(0x088E5C88u, func_088E5C88, Void, (Game &game, Ptr<Object_088DE24C_2> object, u32 a1)) {
     const u32 notify = a1 & 0xFFu;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         const Ptr<Object_088EB410> first_state = object->f0;
         const Ptr<Object_088E4C28_first> first_record = address_of(first_state->f128);
         put(game, first_record + 8u, 0u);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x088E5C88u, func_088E5C88, Void, (Game &game, Ptr<Object_088DE24C_2
 // a2 and a3 are passed on to that virtual.
 GT_FUNCTION(0x088E6648u, func_088E6648, Void, (Game &game, Ptr<Object_088DE24C_2> object, u32 a1, u32 third, u32 fourth)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (func_088E511C(game, pointer_cast<u32>(object)) == 0u) return;
         func_088E6548(game, object);
     }
@@ -122,7 +122,7 @@ GT_FUNCTION(0x088E6648u, func_088E6648, Void, (Game &game, Ptr<Object_088DE24C_2
 // Under the lock at +0xEC of the state *object, asks its virtual +0x50 for item number field_548, then passes the item's word +0x38 and
 // a1 to 0x08B09B5C. a0 = object, a1 = value. Returns 1 when that answers non-zero, 0 otherwise or with no item.
 GT_FUNCTION(0x088E7004u, func_088E7004, Word, (Game &game, Ptr<Object_088E7004> object, Ptr<Object_088D4768_1> value)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088E7004_current> state = object->f0;
     const s32 number = state->f548;
     if (number < 0) {
@@ -144,7 +144,7 @@ GT_FUNCTION(0x088E7004u, func_088E7004, Word, (Game &game, Ptr<Object_088E7004> 
 
 // Returns word +0x7C of what 0x088DF13C finds for (object->field_8, object->field_4), or 0 when field_8 is null. a0 = object.
 GT_FUNCTION(0x088E7228u, func_088E7228, Word, (Game &game, Ptr<Object_088E70C0> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08865F04_2> owner = object->f8;
     if (owner == 0u) {
         return 0u;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x088E7228u, func_088E7228, Word, (Game &game, Ptr<Object_088E70C0> 
 
 // Returns 0x088DD0E4(object->field_8, object->field_4), or 0 when field_8 is null. a0 = object.
 GT_FUNCTION(0x088E750Cu, func_088E750C, Word, (Game &game, Ptr<Object_088E70C0> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08865F04_2> owner = object->f8;
     if (owner == 0u) {
         return 0u;
@@ -168,7 +168,7 @@ GT_FUNCTION(0x088E750Cu, func_088E750C, Word, (Game &game, Ptr<Object_088E70C0> 
 GT_FUNCTION(0x088E7894u, func_088E7894, Void, (Game &game, Ptr<Object_088E7790> object, u32 first, u32 second, u32 third, float speed)) {
     Ptr<Object_088E7894_made> made = 0u;
     {
-        Frame frame(game, 0x30u);
+        GT_FRAME(0x30u);
         const Ptr<Object_08865F04_2> state = object->f0;
         const Ptr<Object_08865F04_2> field_14C = word(game, state + 0x14Cu);
         const Ptr<Object_08891080_2> handle = word(game, state + 0x148u);  // read before 0x088F8D58 runs
@@ -190,7 +190,7 @@ GT_FUNCTION(0x088E7894u, func_088E7894, Void, (Game &game, Ptr<Object_088E7790> 
 GT_FUNCTION(0x088E8184u, func_088E8184, Void, (Game &game, Ptr<Object_088E8184> object)) {
     Ptr<Object_088E8184_holder> holder = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         u32 busy = object->f11;
         holder = object->fC;
         while (busy != 0u) {
@@ -238,7 +238,7 @@ GT_FUNCTION(0x088E8184u, func_088E8184, Void, (Game &game, Ptr<Object_088E8184> 
 // Constructor of the object that 0x088E8184 resets: sets every field and creates the 0x3C-byte block kept at +0x2B0. a0 = object.
 // Returns -1.
 GT_FUNCTION(0x088E90F0u, func_088E90F0, Void, (Game &game, Ptr<Object_088E90F0> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     object->f8 = 9u;
     object->f0 = 0xFFFFFFFFu;
     object->f4 = 3u;

@@ -20,7 +20,7 @@ namespace {
 // bits 4-6 are 0x10 - and, with the code's sign bit set, one word is loaded from there. v0 = the advanced cursor.
 u32 read_record_argument(Game &game, u32 a0, u32 base, u32 start, u32 out, u32 reader_low, u32 reader_high) {
     const u32 code = a0 & 0xFFu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     u32 cursor = start;
     if (code == 0x50u) {
         const u32 aligned = (cursor + 3u) & 0xFFFFFFFCu;

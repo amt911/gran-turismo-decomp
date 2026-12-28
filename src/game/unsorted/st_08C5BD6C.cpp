@@ -14,7 +14,7 @@ using namespace structured;
 // Object setup: vtable 0x08CDB800 at +0, flag (a2 != 0) at +4, a1 at +8; then base constructor 0x08B60C98(object, 0, 0).
 GT_FUNCTION(0x08C5D538u, func_08C5D538, Word, (Game &game, Ptr<Object_08B60A94> object, Ptr<Object_08C5905C> a1, u32 a2)) {
     const u32 flag = a2 != 0u ? 1u : 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     object->f8 = a1;
     object->f4 = flag;
@@ -25,7 +25,7 @@ GT_FUNCTION(0x08C5D538u, func_08C5D538, Word, (Game &game, Ptr<Object_08B60A94> 
 // Same object setup as 08C5D538: vtable 0x08CDB800, flag (a2 != 0) at +4, a1 at +8, then 0x08B60C98(object, 0, 0).
 GT_FUNCTION(0x08C5D598u, func_08C5D598, Word, (Game &game, Ptr<Object_08B60A94> object, Ptr<Object_08C5905C> a1, u32 a2)) {
     const u32 flag = a2 != 0u ? 1u : 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     object->f8 = a1;
     object->f4 = flag;

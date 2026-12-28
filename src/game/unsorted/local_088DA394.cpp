@@ -33,7 +33,7 @@ float pair_dispatch(Game &game, u32 pair_address, OnSecond on_second, OnFirst on
 // The 64-bit words at +0x30 / +0x34 of the object at self + 0x130 minus the result of func_088D9C70(self);
 // all ones when the difference is negative.
 GT_FUNCTION(0x088DA394u, func_088DA394, DoubleWord, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_088DC180> state = word(game, self + 0x130u);
     const u32 total_low = state->f30;
     const u32 total_high = state->f34;
@@ -68,7 +68,7 @@ GT_FUNCTION(0x088FB17Cu, func_088FB17C, Float, (Game &game, Ptr<Object_08898918_
 
 // Writes the current time to the holder `out`: the scaled 64-bit clock goes to +0x14 / +0x18 of a new object.
 GT_FUNCTION(0x08A33C70u, MTime_getCurrentTime, Word, (Game &game, u32 out)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u64 clock = func_08B2DEE4(game);
     const u64 scaled = func_08B1B740(game, static_cast<u32>(clock), static_cast<u32>(clock >> 32));
     put(game, frame.at(0x4u), static_cast<u32>(scaled));
@@ -90,7 +90,8 @@ GT_FUNCTION(0x08A33C70u, MTime_getCurrentTime, Word, (Game &game, u32 out)) {
 // Multiplies the 64-bit number at self + 0x18 by the one the object's method (table slot 0x50) returns, makes a long
 // object of the product in a local holder and assigns it to `destination`.
 GT_FUNCTION(0x08A5E294u, func_08A5E294, Word, (Game &game, Ptr<Object_08A5E294> self, u32 destination, u32, Ptr<Object_08A5E294_3> object_address)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A5E294_object> object = object_address->f0;
     const u32 low = self->f18;
     const u32 high = self->f1C;
@@ -100,9 +101,9 @@ GT_FUNCTION(0x08A5E294u, func_08A5E294, Word, (Game &game, Ptr<Object_08A5E294> 
     high_word_before(game, table);
     const GuestResult answer = call_pointer(game, method, {object});
     const u64 product = pair(low, high) * pair(answer.v0, answer.v1);
-    adhoc_new_long_object(game, frame.at(0u), answer.a1, static_cast<u32>(product), static_cast<u32>(product >> 32));
-    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_long_object(game, &local_0, answer.a1, static_cast<u32>(product), static_cast<u32>(product >> 32));
+    if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace gt::game

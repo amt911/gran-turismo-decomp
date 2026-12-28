@@ -26,7 +26,7 @@ using namespace st_08940328;
 // Configures the record writer (argument 0) from the source bytes (argument 1) and the owner (argument 2): six fields
 // through 0x089448AC, then, when the target's byte +3 is zero, rebuilds its flags byte +7.
 GT_FUNCTION(0x08940328u, func_08940328, Void, (Game &game, Ptr<Car> writer, Ptr<Object_08940218_1> source, Ptr<Object_088A6068_1> owner)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     s32 byte6 = source->f6;
     const Ptr<CarState> target = writer->state;
     const Ptr<World> object = writer->world;
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08940328u, func_08940328, Void, (Game &game, Ptr<Car> writer, Ptr<
 // Builds a new record (0x08955300) for the object (argument 0): scale 1.0 at +0x5C, zeroed fields +0xA4..+0xB9, then
 // sets +0xB4, +0xB9, +0x5C and +0xB0 from the block at word(object) + 0x64 as 0x0895EA38 / 0x0895EA44 say.
 GT_FUNCTION(0x08940A98u, func_08940A98, Void, (Game &game, Ptr<Car> object, u32 a1)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08940A98_record> record = func_08955300(game, object, a1);
     record->f5C = 1.0f;
     record->fA4 = 0u;
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08940A98u, func_08940A98, Void, (Game &game, Ptr<Car> object, u32 
 // From the mode byte +0x510 and the speeds of the car at object + 8 decides a direction (0 or 1) and, when the byte
 // +0x5F8 asks for a change, calls 0x0895DCAC(object, direction) and may mark +0x5F9 with 2.
 GT_FUNCTION(0x0894A01Cu, func_0894A01C, Void, (Game &game, Ptr<Car> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<CarState> car = object->state;
     const s32 mode = car->f510;
     const u32 current = car->f5F8;

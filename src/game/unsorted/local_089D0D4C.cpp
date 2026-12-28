@@ -16,21 +16,23 @@ namespace {
 // `finish`, which fills sp; the result is assigned to a0 when a0 is not sp and both temporaries are destroyed.
 // v0 = the last destroy's.
 u32 build_through_count(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 make, u32 assert_source, u32 assert_temp, u32 build, u32 finish, u32 initial_value) {
-    Frame frame(game, 0x30u);
-    call_address(game, make, {frame.at(4u), a1});
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    call_address(game, make, {address_of(local_4), a1});
     u32 value = initial_value;
     if (static_cast<s32>(count) > 0) {
         const u32 object = word(game, source);
         if (object == 0u) gt_core_null_object_check(game);
         value = call_pointer(game, word(game, word(game, object) + 0x3Cu), {object}).v0;
     }
-    const u32 temporary = word(game, frame.at(4u));
+    const u32 temporary = local_4;
     if (temporary == 0u) gt_core_null_object_check(game);
     const u32 built = call_address(game, build, {temporary, value}).v0;
-    call_address(game, finish, {frame.at(0u), built});
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
-    return gt_core_holder_destroy(game, frame.at(4u));
+    call_address(game, finish, {address_of(local_0), built});
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    gt_core_holder_destroy(game, &local_0);
+    return gt_core_holder_destroy(game, &local_4);
 }
 
 } // namespace

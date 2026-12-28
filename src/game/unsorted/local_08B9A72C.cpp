@@ -32,7 +32,7 @@ void run_once(Game &game, u32 guard, Initialise initialise) {
     func_08B64494(game, guard);
 }
 bool initialise_statics_and_forward(Game &game, const StaticChain &chain, u32 object, StaticForward &forward) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (object == 0u) return false;
     const u32 value = call_virtual(game, object, 8u, {object}).v0;
     run_once(game, chain.outer_guard, [&] {

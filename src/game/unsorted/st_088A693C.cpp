@@ -52,7 +52,7 @@ using namespace st_088A693C;
 // `record` (a0), `buffer` (a1): clears `size` bytes of buffer (0x088A5740 gives the size, 0x08B36018 the memset), copies
 // 0x30 bytes of record+4 and the 0x180-byte block record+0x38+384*(s8)(record+8) after it; returns buffer+size.
 GT_FUNCTION(0x088A693Cu, func_088A693C, Word, (Game &game, Ptr<Object_088A693C> record, Ptr<u8> buffer)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     const u32 size = func_088A5740(game);
     gt_libc_memset(game, buffer, 0u, size);

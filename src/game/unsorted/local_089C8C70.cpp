@@ -29,7 +29,7 @@ void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
     constexpr u32 kLockAddress = 0x08CF4E98u;
     constexpr u32 kLanguageIndex = 0x08D69524u;
     constexpr u32 kKeyFormat = 0x08CA6664u;
-    Frame frame(game, 0xE0u);
+    GT_FRAME(0xE0u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
     const u32 map = self + 0x48u;
     const u32 header = self + 0x4Cu;

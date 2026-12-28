@@ -82,7 +82,7 @@ void assign_count(Game &game, u32 slot, u32 count) {
 // Past the deadline the shared pairs at +0x678/+0x67C, +0x680/+0x684, +0x688/+0x68C, +0x690/+0x694 are reset to {0, 0}
 // (releasing the old counted blocks), 0x08B90024/0x08B8FE44/0x08B35254 run on the member at +0x698, the deadline is cleared and v0 = 1.
 GT_FUNCTION(0x088D9588u, func_088D9588, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     const u32 flag = a1 & 0xFFu;
     const u32 deadline_low = word(game, self + 0x710u);
     const u32 deadline_high = word(game, self + 0x714u);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x088D9588u, func_088D9588, Word, (Game &game, Ptr<Object_08865F04_2
 // (an element copy: the pair at +0/+4, the 16-byte blocks at +8 and +0x18 when they differ, the word at +0x28) and calls the
 // sift 0x08C174D4(first, 0, count, saved last element at sp+8, key copy at sp+0x34), then frees the copies. v0 = 1.
 GT_FUNCTION(0x08C178B0u, func_08C178B0, Void, (Game &game, Ptr<Object_08A15800_1> first, u32 last_end, Ptr<Object_08C178B0_2> key)) {
-    Frame frame(game, 0x190u);
+    GT_FRAME(0x190u);
     u32 span = last_end - first;       // sp+0x124
     u32 span_less_one = span - 0x2Cu;  // sp+0x120
     u32 last_word = last_end - 4u;     // s4: one past the last element's final word

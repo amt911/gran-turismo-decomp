@@ -47,7 +47,7 @@ using namespace st_08B398CC;
 // (self): when word +0x58 is set calls 0x08B2CE7C(word +0x5C, that word); then when word +4 is set tail-calls
 // 0x08B2CE7C(word +0x5C, that word); otherwise returns word +4.
 GT_FUNCTION(0x08B3E5F8u, func_08B3E5F8, Void, (Game &game, Ptr<Object_08B3E5F8> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 first = self->f58;
     if (first != 0u) func_08B2CE7C(game, self->f5C, first);
     const u32 second = self->f4;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B3E65Cu, func_08B3E65C, Void, (Game &game, Ptr<Object_08B3E65C> 
 
 // (self): returns 1 when guest::memcmp(word +4, word +0x58, word +0xC) is non-zero, else 0.
 GT_FUNCTION(0x08B3E6BCu, func_08B3E6BC, Word, (Game &game, Ptr<Object_08B3E65C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 compared = gt_libc_memcmp(game, self->f4, self->f58, self->fC);
     return compared != 0u ? 1u : 0u;
 }
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B3E6BCu, func_08B3E6BC, Word, (Game &game, Ptr<Object_08B3E65C> 
 // (self): calls 0x08B3FA98(self + 0x12) then tail-calls 0x08B3E788(self).
 GT_FUNCTION(0x08B3F478u, func_08B3F478, Void, (Game &game, Ptr<Object_08B3E788> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B3FA98(game, address_of(self->f12));
     }
     func_08B3E788(game, self);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B3F478u, func_08B3F478, Void, (Game &game, Ptr<Object_08B3E788> 
 // (self): compares the 6-byte key at self+0x10 with an all-zero key on the frame; returns 1 when guest::memcmp reports a
 // difference, 0 when the keys are equal.
 GT_FUNCTION(0x08B3F910u, func_08B3F910, Word, (Game &game, Ptr<Object_08B3F7CC> self)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 key_at = frame.at(0u);
     put(game, key_at, 0u);
     put16(game, key_at + 4u, 0u);
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B3F910u, func_08B3F910, Word, (Game &game, Ptr<Object_08B3F7CC> 
 GT_FUNCTION(0x08B3FF44u, func_08B3FF44, Void, (Game &game, Ptr<u8> self, u32 second, u32 raw)) {
     const u32 masked = raw & 0xFFFFu;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B3F838(game, self);
         func_08B3FA3C(game, pointer_cast<Object_08B3FA3C>(self), masked);
     }
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08B3FF44u, func_08B3FF44, Void, (Game &game, Ptr<u8> self, u32 sec
 // memsets +0x454, +0x654 (0x200 bytes) and +0x854 (0x80 bytes) to zero, clears +0x8D8, then tail-calls 0x08B3EBFC(self + 0x8DC).
 GT_FUNCTION(0x08B3FF98u, func_08B3FF98, Word, (Game &game, Ptr<Object_08B08450> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         self->f93C = 0xFFFFFFFFu;
         for (u32 k = 0u; k < 8u; ++k) self->f910[k] = 0u;
         self->fC0 = 0xFFFFFFFFu;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08B3FF98u, func_08B3FF98, Word, (Game &game, Ptr<Object_08B08450> 
 
 // (self): calls 0x08B40238(self) and stores the low byte of its result at self + 0xB6; returns that result.
 GT_FUNCTION(0x08B402ACu, func_08B402AC, Void, (Game &game, Ptr<Object_08B08450> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = func_08B40238(game, self);
     self->fB6[0u] = result;
 }

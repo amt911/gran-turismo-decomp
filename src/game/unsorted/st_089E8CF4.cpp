@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089E8CF4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C0.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/089E.hpp"
@@ -45,7 +46,8 @@ using namespace st_089E8CF4;
 // Script-binding setup of an object (a0): registers its class, replaces the weak reference at +0x38, then binds its
 // properties and methods by name.
 GT_FUNCTION(0x089E8CF4u, func_089E8CF4, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    Frame frame(game, 0x120u);
+    GT_FRAME(0x120u);
+    GT_LOCAL(Object_08C0A010_2, local_8, 8u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x100u}, {17u, 0x104u}, {18u, 0x108u}, {19u, 0x10Cu}, {31u, 0x110u}});
 
     // The object's virtual +0x108 fills a string at frame+4, which is released right away.
@@ -113,9 +115,9 @@ GT_FUNCTION(0x089E8CF4u, func_089E8CF4, Word, (Game &game, Ptr<Object_08808D54> 
     func_08B87108(game, self, 0x08CA7C1Cu, 0x089E6FA0u);
     const u32 method_low = word(game, 0x08C8D6C8u);
     const u32 method_high = word(game, 0x08C8D6CCu);
-    put(game, frame.at(0xCu), method_high);
-    put(game, frame.at(0x8u), method_low);
-    func_08C0A010(game, self, 0x08CA7C2Cu, frame.at(0x8u));
+    local_8.f4 = method_high;
+    local_8.f0 = method_low;
+    func_08C0A010(game, self, 0x08CA7C2Cu, &local_8);
     func_08B878E8(game, self, 0x08CA7C38u, 0x089EBB1Cu, 0x089EBB1Cu);
     func_08B878E8(game, self, 0x08CA7C48u, 0x089EBC24u, 0x089EBC24u);
     return func_08B878E8(game, self, 0x08CA7C5Cu, 0x089EBD2Cu, 0x089EBD2Cu);

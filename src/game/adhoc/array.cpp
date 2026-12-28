@@ -26,32 +26,32 @@ using namespace gt::game::natives;
 // Arguments: result holder, self holder, argument count and argument array.
 GT_FUNCTION(0x08A9B05Cu, Array_resize, Void, (Game &game, u32 result, Ptr<Object_0881E0AC_3> self, u32 argc, Ptr<u32> argv)) {
     constexpr u32 kElements = 0x14u;  // std::vector<holder>: begin, end, capacity
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (argc == 0u) {
-        const u32 array = frame.at(0x8u);
-        func_08A98674(game, array, self);
-        const Ptr<Object_08A9B05C_elements> elements = word(game, array) + kElements;  // NULL is not checked
+        GT_LOCAL(u32, array, 8u);
+        func_08A98674(game, &array, self);
+        const Ptr<Object_08A9B05C_elements> elements = array + kElements;  // NULL is not checked
         const auto count = static_cast<s32>(elements->f4 - elements->f0) >> 2;
         return_integer(game, result, frame.at(0xCu), static_cast<u32>(count));
-        gt_core_holder_destroy(game, array);
+        gt_core_holder_destroy(game, &array);
         return;
     }
     if (argc != 1u) return;
-    const u32 array = frame.at(0x4u);
-    func_08A98674(game, array, self);
-    const Ptr<Object_08A9B05C_elements_v2> elements = word(game, array) + kElements;
+    GT_LOCAL(u32, array, 4u);
+    func_08A98674(game, &array, self);
+    const Ptr<Object_08A9B05C_elements_v2> elements = array + kElements;
     const u32 wanted = to_int(game, *argv);
-    const u32 nil = frame.at(0x0u);
-    func_08A76AA0(game, nil);
+    GT_LOCAL(u32, nil, 0u);
+    func_08A76AA0(game, address_of(nil));
     const u32 begin = elements->f0;
     const Ptr<u32> end = elements->f4;
     const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
     if (wanted < size)
         func_08B85798(game, pointer_cast<Object_089E8408_current>(elements), begin + wanted * 4u, end);
     else
-        func_08B85F30(game, pointer_cast<Object_089E8408_current>(elements), end, wanted - size, nil);
-    gt_core_holder_destroy(game, nil);
-    gt_core_holder_destroy(game, array);
+        func_08B85F30(game, pointer_cast<Object_089E8408_current>(elements), end, wanted - size, &nil);
+    gt_core_holder_destroy(game, &nil);
+    gt_core_holder_destroy(game, &array);
 }
 
 } // namespace gt::game

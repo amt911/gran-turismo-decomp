@@ -14,7 +14,7 @@ namespace {
 // the target gets (word +0, word +4, &local); the word at +0 the call leaves in the local is released by 0x08B35254 when it
 // is set, and v0 holds it (or the release's answer).
 void container_step(Game &game, u32 self, u32 target) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 first = word(game, self);
     const u32 second = word(game, self + 4u);
     const u32 third = word(game, self + 8u);

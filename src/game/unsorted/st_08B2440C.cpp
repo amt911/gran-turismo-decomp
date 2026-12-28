@@ -17,7 +17,7 @@ using namespace structured;
 // drained, the stop flag at +0x9C is set, or a round takes nothing. Returns the total bytes taken.
 GT_FUNCTION(0x08B2440Cu, func_08B2440C, Void, (Game &game, Ptr<Object_08B2440C> self, Ptr<u8> buffer, u32 remaining)) {
     u32 total = 0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     if (u8_at(game, self + 0x9Cu) != 0u) {
         return;
     }
@@ -59,8 +59,9 @@ GT_FUNCTION(0x08B24AE8u, func_08B24AE8, Word, (Game &game, Ptr<Object_08B245FC_1
 // size needs it, then relinks the first `order` lists sorted by (log, rank) and writes each node's path bits.
 // v0 = the last rank seen (-1 when nothing was built).
 GT_FUNCTION(0x08B26EB8u, func_08B26EB8, Word, (Game &game, Ptr<Object_08B26C84> self, s32 order, u32 size)) {
-    Frame frame(game, 0x40u);
-    put(game, frame.at(0x0u), size);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    local_0 = size;
     s32 block = static_cast<s32>(func_08B26D94(game, self, static_cast<u32>(order)));
     if (block < 0) {
         self->fE = 1u;
@@ -95,7 +96,7 @@ GT_FUNCTION(0x08B26EB8u, func_08B26EB8, Word, (Game &game, Ptr<Object_08B26C84> 
             } while (next >= 0);
             if (order != following) {
                 const u32 needed = func_08B26E14(game, self, static_cast<u32>(block), 0u);
-                if (word(game, frame.at(0x0u)) < needed) {
+                if (local_0 < needed) {
                     block = static_cast<s32>(func_08B26D94(game, self, static_cast<u32>(order)));
                     if (block < 0) {
                         self[order].fE = 1u;
@@ -189,7 +190,7 @@ GT_FUNCTION(0x08B27384u, func_08B27384, Void, (Game &game, Ptr<Object_08B272A0> 
 // Reads the byte at self+0x84 and, when it is not zero, calls 0x08B278A0(self, 0, 8 - byte) and returns its result;
 // otherwise returns 1.
 GT_FUNCTION(0x08B2797Cu, func_08B2797C, Word, (Game &game, Ptr<Object_08B272A0> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 value = self->f84;
     const u32 missing = static_cast<u32>(static_cast<s32>(static_cast<s8>(8u - value)));
     u32 result = 1u;
@@ -201,7 +202,7 @@ GT_FUNCTION(0x08B2797Cu, func_08B2797C, Word, (Game &game, Ptr<Object_08B272A0> 
 // base = source + 4 * min(count, 0x8000). The records at self: +0x10 = base + 2n, +0x18 = source, +0x20 = base,
 // +0x28 = n. v0 = n.
 GT_FUNCTION(0x08B28090u, func_08B28090, Void, (Game &game, Ptr<Object_08B272A0> self, Ptr<Object_08B28090_1> source, u32 count)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 result = func_08B28068(game, self, count);
     const u32 capped = count > 0x8000u ? 0x8000u : count;
     const Ptr<Object_08B28090_1> base = source + (capped << 2);

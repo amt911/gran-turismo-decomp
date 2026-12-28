@@ -42,7 +42,7 @@ GT_FUNCTION(0x089905C0u, func_089905C0, Word, (Game &game)) {
 // (self): constructor; calls 0x08994FD4(self), installs the vtables and fills the fields, including an array of 0x80
 // pointers to 0x08D74FD0 + 0xC at +0x228, then sets bit 0x40000 in the flags at +0xE0 (v1 = flags, v0 = 1).
 GT_FUNCTION(0x08990FFCu, func_08990FFC, Void, (Game &game, Ptr<Object_0898D854> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08994FD4(game, pointer_cast<Object_08994FD4>(self));
     self->f0 = 0x08CCC840u;
     self->f38.f0 = 0x08CCCA9Cu;

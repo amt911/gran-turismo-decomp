@@ -18,7 +18,7 @@ using namespace structured;
 // 0x08908DD0(entry, a1) float beats the running best (starting at 0x7F7FFFFF); v0 = best entry, v1 = the
 // best float's bits, f0 = the last callee's float.
 GT_FUNCTION(0x08908F70u, func_08908F70, DoubleWord, (Game &game, Ptr<Object_08908F70> self, Ptr<Vector3> other)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     float best = float_of(0x7F7FFFFFu);
     u32 best_entry = 0u;
     const u32 count = self->f4;
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08908F70u, func_08908F70, DoubleWord, (Game &game, Ptr<Object_0890
 // Looks up the first path segment (up to the first '/') in the list at scope+0xC via 0x08B7B8C4; returns the entry,
 // recurses on the rest after a '/', or returns 0. High result word is the last callee's.
 GT_FUNCTION(0x08B1DEB4u, func_08B1DEB4, DoubleWord, (Game &game, Ptr<Object_08B1DEB4> scope, Ptr<u8> path)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     Ptr<Object_08B1DEB4> result = 0u;
     const u64 slash_result = gt_libc_strchrnul(game, path, 0x2Fu);
     const Ptr<s8> slash = static_cast<u32>(slash_result);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B1DEB4u, func_08B1DEB4, DoubleWord, (Game &game, Ptr<Object_08B1
 // money_put::put for a digit string: copies the iterator at a1 and calls the international (flag byte a2 set, 0x08C6500C) or
 // local (0x08C65724) formatter with ios a3, fill character t0 and digits t1. Returns the iterator it gives back.
 GT_FUNCTION(0x08C65E3Cu, func_08C65E3C, DoubleWord, (Game &game, Ptr<Object_08C593D8> self, Ptr<Object_08C65E3C_1> source, u32 flag, Ptr<Object_08C6500C_2> ios, u32 fill, Ptr<Object_08C6500C_4> digits)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const u32 result = frame.at(0u);
     const u32 iterator = frame.at(8u);
     const u32 failed = source->f4;

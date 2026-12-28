@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B94540u, func_08B94540, Void, (Game &game, Ptr<Object_08B94540> 
     const u32 third = a2;
     const Ptr<u8> source = a3;
     const u32 count = a4;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B943A0(game, pointer_cast<Object_08B943A0>(object), offset, third, count);
     if (count != 0u) {
         const Ptr<Object_0880D054_2> destination = object->f0 + offset;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B95E40u, func_08B95E40, Word, (Game &game)) {
     constexpr Ptr<s8> guard = 0x08D750F0u;
     constexpr Ptr<Object_08B95E40_result> object = 0x08D752A8u;
     constexpr u32 name = 0x08D752B4u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
         object->f8 = 0x08CBF670u;
         object->f4 = name;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B975B8u, func_08B975B8, Word, (Game &game, Ptr<Object_08B975B8> 
     u32 target;
     bool finish = false;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         result = self;
         target = self->f8;
         if (target != 0u) {
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08B975B8u, func_08B975B8, Word, (Game &game, Ptr<Object_08B975B8> 
 GT_FUNCTION(0x08B9AC68u, func_08B9AC68, Void, (Game &game, Ptr<u32>, u32 object)) {
     if (object == 0u) return;
     {
-        Frame frame(game, 0x20u);
+        GT_FRAME(0x20u);
         const u32 second = object + 0x124u;
         const u32 first = object + 4u;
         if (second != 0u) {
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08B9AC68u, func_08B9AC68, Void, (Game &game, Ptr<u32>, u32 object)
 
 // Clone: allocates an 8-byte object with vtable 0x08CC02C0 and copies the float at +4. Returns the new object.
 GT_FUNCTION(0x08B9EE80u, func_08B9EE80, Word, (Game &game, Ptr<Object_08B9C1F8> source)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B9C1F8> copy = static_cast<u32>(func_08B62344(game, 8u));
     copy->f0 = 0x08CC02C0u;
     copy->f4 = source->f4;
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08B9EE80u, func_08B9EE80, Word, (Game &game, Ptr<Object_08B9C1F8> 
 // Constructor of the object at argument 0: allocates a 0x10-byte block, clears it and attaches it through 0x08B9D388, then
 // sets the byte at +8. Returns the object.
 GT_FUNCTION(0x08B9FCD0u, func_08B9FCD0, Word, (Game &game, Ptr<Object_08B9BD70> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Ptr<Object_08B9FCD0_block> block = static_cast<u32>(func_08B62344(game, 0x10u));
     func_08B9FC30(game);
     block->f8 = 0u;

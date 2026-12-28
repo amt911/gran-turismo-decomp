@@ -82,7 +82,18 @@ u32 make_record_14(Game &game, u32 pair) {
 
 // 0x0890BD30: see the file comment.
 GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1> self)) {
-    Frame frame(game, 0x100u);
+    GT_FRAME(0x100u);
+    GT_LOCAL(Object_08AF188C_1, local_38, 0x38u);
+    GT_LOCAL(u32, local_54, 0x54u);
+    GT_LOCAL(Object_08AF188C_1, local_58, 0x58u);
+    GT_LOCAL(Object_08AF188C_1, local_68, 0x68u);
+    GT_LOCAL(u32, local_84, 0x84u);
+    GT_LOCAL(Object_08AF188C_1, local_88, 0x88u);
+    GT_LOCAL(u32, local_94, 0x94u);
+    GT_LOCAL(Object_08AF188C_1, local_98, 0x98u);
+    GT_LOCAL(Object_08AF188C_1, local_A8, 0xA8u);
+    GT_LOCAL(Object_08AF188C_1, local_B8, 0xB8u);
+    GT_LOCAL(Object_08AF188C_1, local_C8, 0xC8u);
     // 0x0890BD3C: this[0] = an 8-byte holder whose record func_08AF2ECC builds.
     const Ptr<Object_08AF1068_1> holder = allocate(game, 8u);
     func_08AF2ECC(game, holder, 0u, 0u);
@@ -136,9 +147,9 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     const Ptr<Object_08AF11A0> container10 = self->f10;
     const Ptr<Object_08AF2238> record6 = make_record_24(game);
     func_08BDB484(game, frame.at(0xC0u), record6);
-    func_08BDB2C0(game, frame.at(0xC8u), frame.at(0xC0u));
-    func_08AF188C(game, container10, frame.at(0xC8u), 0x20u, 0u, 1u, 1u);
-    release_box(game, word(game, frame.at(0xCCu)));
+    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_C8), frame.at(0xC0u));
+    func_08AF188C(game, container10, &local_C8, 0x20u, 0u, 1u, 1u);
+    release_box(game, local_C8.f4);
     release_box(game, word(game, frame.at(0xC4u)));
 
     // 0x0890C084: a 0x18-byte record (func_08BDB2F4, vtable 0x08CD70E0) registered in this[0x10] (mask 8, value 0,
@@ -146,9 +157,9 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     const Ptr<Object_08AF23FC> record7 = allocate(game, 0x18u);
     func_08BDB2F4(game, record7, 0u, 0u);
     func_08BDB3C0(game, frame.at(0xB0u), record7);
-    func_08BDB2C0(game, frame.at(0xB8u), frame.at(0xB0u));
-    func_08AF188C(game, container10, frame.at(0xB8u), 8u, 0u, 1u, 1u);
-    release_box(game, word(game, frame.at(0xBCu)));
+    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_B8), frame.at(0xB0u));
+    func_08AF188C(game, container10, &local_B8, 8u, 0u, 1u, 1u);
+    release_box(game, local_B8.f4);
     release_box(game, word(game, frame.at(0xB4u)));
     // 0x0890C1AC: the holder's bytes +0x311..+0x313 cleared, then func_08AF11A0 on this[0x20] with 0x08CA174C.
     func_08AF12B0(game, container10, 0u);
@@ -159,9 +170,9 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     const Ptr<Object_08AF11A0> container20 = self->f20.f0;
     const Ptr<Object_08AF2238> record8 = make_record_24(game);
     func_08BDB484(game, frame.at(0xA0u), record8);
-    func_08BDB2C0(game, frame.at(0xA8u), frame.at(0xA0u));
-    func_08AF188C(game, container20, frame.at(0xA8u), 0x20u, 0u, 1u, 1u);
-    release_box(game, word(game, frame.at(0xACu)));
+    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_A8), frame.at(0xA0u));
+    func_08AF188C(game, container20, &local_A8, 0x20u, 0u, 1u, 1u);
+    release_box(game, local_A8.f4);
     release_box(game, word(game, frame.at(0xA4u)));
 
     // 0x0890C31C: a 0x28-byte record with vtable 0x08CD7068 (1.0 at +0x1C, 25.0 at +0x20, byte +0x24 = 0) in
@@ -179,12 +190,12 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     record9->f24 = 0u;
     record9->f4 = 0u;
     put(game, frame.at(0x90u), record9);
-    put(game, frame.at(0x94u), make_box(game, 0x08CC5750u, record9));
-    func_08B8E380(game, frame.at(0x94u), record9, record9, 1u);
-    func_08BDB2C0(game, frame.at(0x98u), frame.at(0x90u));
-    func_08AF188C(game, container20, frame.at(0x98u), 0x20000u, 1u, 1u, 1u);
-    release_box(game, word(game, frame.at(0x9Cu)));
-    release_box(game, word(game, frame.at(0x94u)));
+    local_94 = make_box(game, 0x08CC5750u, record9);
+    func_08B8E380(game, address_of(local_94), record9, record9, 1u);
+    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_98), frame.at(0x90u));
+    func_08AF188C(game, container20, &local_98, 0x20000u, 1u, 1u, 1u);
+    release_box(game, local_98.f4);
+    release_box(game, local_94);
 
     // 0x0890C4A8: a second 0x28-byte record, same vtable 0x08CD7068, floats 0xBB160000 / 0x3F7FFF00 / 25.0 and
     // byte +0x24 = 1, in this[0x20] (mask 0x40000, value 2, flags 0/0); pair +0x80, box 0x08CC5750 at +0x84,
@@ -201,12 +212,12 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     record10->f14 = 0u;
     record10->f15 = 0u;
     put(game, frame.at(0x80u), record10);
-    put(game, frame.at(0x84u), make_box(game, 0x08CC5750u, record10));
-    func_08B8E380(game, frame.at(0x84u), record10, record10, 1u);
-    func_08BDB2C0(game, frame.at(0x88u), frame.at(0x80u));
-    func_08AF188C(game, container20, frame.at(0x88u), 0x40000u, 2u, 0u, 0u);
-    release_box(game, word(game, frame.at(0x8Cu)));
-    release_box(game, word(game, frame.at(0x84u)));
+    local_84 = make_box(game, 0x08CC5750u, record10);
+    func_08B8E380(game, address_of(local_84), record10, record10, 1u);
+    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_88), frame.at(0x80u));
+    func_08AF188C(game, container20, &local_88, 0x40000u, 2u, 0u, 0u);
+    release_box(game, local_88.f4);
+    release_box(game, local_84);
 
     // 0x0890C63C: a 0x18-byte record (func_08BDB2F4 with both bytes zero) through func_08AF1B78 in this[0x20]
     // (mask 0x800, flags 1/1); box 0x08CC5780 at +0x70, copy at +0x78.
@@ -223,9 +234,9 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     const Ptr<Object_08AF23FC> record12 = allocate(game, 0x18u);
     func_08BDB2F4(game, record12, 0u, 0u);
     func_08BDB3C0(game, frame.at(0x60u), record12);
-    func_08BDB2C0(game, frame.at(0x68u), frame.at(0x60u));
-    func_08AF188C(game, container20, frame.at(0x68u), 8u, 1u, 1u, 1u);
-    release_box(game, word(game, frame.at(0x6Cu)));
+    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_68), frame.at(0x60u));
+    func_08AF188C(game, container20, &local_68, 8u, 1u, 1u, 1u);
+    release_box(game, local_68.f4);
     release_box(game, word(game, frame.at(0x64u)));
 
     // 0x0890C890: a 0x20-byte record with vtable 0x08CD7098 (floats 0xBB160000 / 0x3F7FFF00, bytes +0x14/+0x15
@@ -240,12 +251,12 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     record13->f14 = 0u;
     record13->f15 = 0u;
     put(game, frame.at(0x50u), record13);
-    put(game, frame.at(0x54u), make_box(game, 0x08CC5768u, record13));
-    func_08B8E380(game, frame.at(0x54u), record13, record13, 1u);
-    func_08BDB2C0(game, frame.at(0x58u), frame.at(0x50u));
-    func_08AF188C(game, container20, frame.at(0x58u), 1u, 2u, 0u, 0u);
-    release_box(game, word(game, frame.at(0x5Cu)));
-    release_box(game, word(game, frame.at(0x54u)));
+    local_54 = make_box(game, 0x08CC5768u, record13);
+    func_08B8E380(game, address_of(local_54), record13, record13, 1u);
+    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_58), frame.at(0x50u));
+    func_08AF188C(game, container20, &local_58, 1u, 2u, 0u, 0u);
+    release_box(game, local_58.f4);
+    release_box(game, local_54);
 
     // 0x0890CA18: a 0x18-byte record (func_08BDB2F4 with bytes +0x14/+0x15 = 1) through func_08AF1B78 (mask 0x10,
     // flags 0/0); box at +0x40, copy at +0x48.
@@ -260,9 +271,9 @@ GT_FUNCTION(0x0890BD30u, func_0890BD30, Void, (Game &game, Ptr<Object_08869D04_1
     // 0x0890CB40: a 0x14-byte record with vtable 0x08CD70B0 in this[0x20] (mask 0x10000, value 0, flags 1/1);
     // its box 0x08CC5798 (func_08BDB33C) at +0x30, copy at +0x38.
     const Ptr<Object_08AF23C0> record15 = make_record_14(game, frame.at(0x30u));
-    func_08BDB2C0(game, frame.at(0x38u), frame.at(0x30u));
-    func_08AF188C(game, container20, frame.at(0x38u), 0x10000u, 0u, 1u, 1u);
-    release_box(game, word(game, frame.at(0x3Cu)));
+    func_08BDB2C0(game, pointer_cast<Object_08BDB2C0>(&local_38), frame.at(0x30u));
+    func_08AF188C(game, container20, &local_38, 0x10000u, 0u, 1u, 1u);
+    release_box(game, local_38.f4);
     release_box(game, word(game, frame.at(0x34u)));
 
     // 0x0890CC70: the same 0x14-byte record through func_08AF1B78 (mask 0x400, flags 0/0); box at +0x20, copy at

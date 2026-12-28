@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A0F16Cu, func_08A0F16C, Word, (Game &game, Ptr<Object_089D83F4> 
     u32 tail;
     u32 tail_argument;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089D842C_table> table = self->f0;
         const u32 method = table->f1A4;
         tail = table->f1A8;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A0F858u, func_08A0F858, Word, (Game &game, Ptr<Object_08A0F858> 
     }
     u32 target = 0u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         for (;;) {
             const Ptr<Object_08A0F858_table> table = node->f0;
             const u32 method = table->f174;
@@ -88,9 +88,9 @@ GT_FUNCTION(0x08A0F858u, func_08A0F858, Word, (Game &game, Ptr<Object_08A0F858> 
 }
 
 // (out, source): resets the holder `out` to the empty holder 0x08CF6ED8, then tail-calls the cast 0x08A120A4(out, source).
-GT_FUNCTION(0x08A12150u, func_08A12150, Void, (Game &game, Ptr<Object_08808608> out, u32 source)) {
+GT_FUNCTION(0x08A12150u, func_08A12150, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08A76AB4(game, out, 0x08CF6ED8u);
     }
     func_08A120A4(game, out, source);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A12150u, func_08A12150, Void, (Game &game, Ptr<Object_08808608> 
 // unlocks and returns it.
 GT_FUNCTION(0x08A135B8u, func_08A135B8, Word, (Game &game, Ptr<Object_08A12AE0> self)) {
     const Ptr<Object_08ACD404_1> mutex = address_of(self->f10);
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     func_08B34888(game, mutex);
     const u32 value = word(game, self + 0x1C0u);
     func_08B34B24(game, mutex);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A135B8u, func_08A135B8, Word, (Game &game, Ptr<Object_08A12AE0> 
 // (self): runs 0x08B2E924(self), then tail-calls 0x08A14B14(self).
 GT_FUNCTION(0x08A14D6Cu, func_08A14D6C, Word, (Game &game, Ptr<Object_08A14B14> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B2E924(game);
     }
     return func_08A14B14(game, self);

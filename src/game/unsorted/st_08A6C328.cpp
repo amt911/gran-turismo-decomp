@@ -50,17 +50,17 @@ GT_FUNCTION(0x08A6F4CCu, func_08A6F4CC, Word, (Game &game)) {
 }
 
 // (target): 0x08A6C410 makes a holder, 0x08A6FA6C builds a second one from its value, and that one is stored in *target.
-GT_FUNCTION(0x08A6FBD0u, adhoc_init_26B010_downcase, Word, (Game &game, u32 target, Ptr<Object_08808608> a1)) {
-    Frame frame(game, 0x20u);
-    const u32 source = frame.at(0u);
-    const u32 built = frame.at(4u);
-    func_08A6C410(game, source, a1);
-    const u32 value = word(game, source);
+GT_FUNCTION(0x08A6FBD0u, adhoc_init_26B010_downcase, Word, (Game &game, u32 target, Ptr<u32> a1)) {
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, source, 0u);
+    GT_LOCAL(u32, built, 4u);
+    func_08A6C410(game, &source, a1);
+    const u32 value = source;
     if (value == 0u) gt_core_null_object_check(game);
-    func_08A6FA6C(game, built, value);
-    if (target != built) gt_core_holder_reset(game, target, word(game, built));
-    gt_core_holder_destroy(game, built);
-    return gt_core_holder_destroy(game, source);
+    func_08A6FA6C(game, address_of(built), value);
+    if (target != address_of(built)) gt_core_holder_reset(game, target, built);
+    gt_core_holder_destroy(game, &built);
+    return gt_core_holder_destroy(game, &source);
 }
 
 // Calls 0x08A701FC with (1, 0xFFFF).
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A719A0u, func_08A719A0, Word, (Game &game)) {
 // (reader): reads a UTF-8 style variable-length number with 0x08C24C50: the leading 1 bits of the first byte say how many
 // bytes follow, each adds 8 bits, and the mask keeps the value bits.
 GT_FUNCTION(0x08A71C1Cu, func_08A71C1C, Word, (Game &game, Ptr<Object_08A71B00> reader)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 mask = 0x7Fu;
     u32 value = func_08C24C50(game, reader);
     if ((value & 0x80u) != 0u) {

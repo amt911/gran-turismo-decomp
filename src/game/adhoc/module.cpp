@@ -1,5 +1,6 @@
 // Module: the Adhoc module system (initializer 0x27AF54: "Module"; load, defineModule, defineClass,
 // import, removeStatic, clearStatic, ...).
+#include "gt/types/shared.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08C2.hpp"
@@ -27,90 +28,92 @@ void to_symbol(Game &game, u32 object, u32 out) { call_virtual(game, object, kTo
 
 // Module.clearStatic(): clears the static members of the calling script's module.
 GT_FUNCTION(0x08A7D3CCu, Module_clearStatic, Void, (Game &game, u32, u32 source)) {
-    Frame frame(game, 0x20u);
-    const u32 holder = frame.at(0u);
-    func_08A7C3A4(game, holder, source);
-    const Ptr<Object_089675A0> module = word(game, holder);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, holder, 0u);
+    func_08A7C3A4(game, &holder, source);
+    const Ptr<Object_089675A0> module = holder;
     check_object(game, module);
     func_08A7D24C(game, module);
-    destroy(game, holder);
+    destroy(game, address_of(holder));
 }
 
 // Module.removeStatic(name), with exactly one argument.
 GT_FUNCTION(0x08A7E2B0u, Module_removeStatic, Void, (Game &game, u32, u32 source, u32 argc, Ptr<Object_08A7E2B0_3> argv)) {
-    Frame frame(game, 0x30u);
-    const u32 holder = frame.at(4u);
-    func_08A7C3A4(game, holder, source);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, holder, 4u);
+    func_08A7C3A4(game, &holder, source);
     if (argc == 1u) {
-        const Ptr<Object_08808D54> module = word(game, holder);
+        const Ptr<Object_08808D54> module = holder;
         check_object(game, module);
         const u32 object = argv->f0;
         check_object(game, object);
-        to_symbol(game, object, frame.at(0u));
-        func_08A7DE18(game, module, frame.at(0u));
-        (void)call_address(game, func_08A69D68_address, {frame.at(0u)});
+        to_symbol(game, object, address_of(local_0));
+        func_08A7DE18(game, module, address_of(local_0));
+        (void)call_address(game, func_08A69D68_address, {address_of(local_0)});
     }
-    destroy(game, holder);
+    destroy(game, address_of(holder));
 }
 
 // Module.defineModule(module) / defineModule(name, module).
 GT_FUNCTION(0x08A7CEC8u, Module_defineModule, Void, (Game &game, u32, u32 source, u32 argc, Ptr<Object_08A7CEC8_3> argv)) {
-    Frame frame(game, 0x30u);
-    const u32 holder = frame.at(0xCu);
-    func_08A7C3A4(game, holder, source);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, holder, 0xCu);
+    func_08A7C3A4(game, &holder, source);
     if (argc == 1u) {
-        const Ptr<Object_08808D54> module = word(game, holder);
+        const Ptr<Object_08808D54> module = holder;
         check_object(game, module);
-        const u32 other = frame.at(8u);
-        func_08A7C3A4(game, other, argv);
-        func_08A7CE50(game, module, other);
-        destroy(game, other);
+        GT_LOCAL(Object_08A7CE50_1, other, 8u);
+        func_08A7C3A4(game, pointer_cast<u32>(&other), argv);
+        func_08A7CE50(game, module, &other);
+        destroy(game, address_of(other));
     } else if (argc == 2u) {
-        const Ptr<Object_08808D54> module = word(game, holder);
+        const Ptr<Object_08808D54> module = holder;
         check_object(game, module);
         const u32 object = argv->f0;
         check_object(game, object);
-        const u32 symbol = frame.at(4u);
-        to_symbol(game, object, symbol);
-        func_08A7C3A4(game, frame.at(0u), argv + 4u);
-        func_08A7CBA8(game, module, symbol, frame.at(0u));
-        destroy(game, frame.at(0u));
-        (void)call_address(game, func_08A69D68_address, {symbol});
+        GT_LOCAL(u32, symbol, 4u);
+        to_symbol(game, object, address_of(symbol));
+        func_08A7C3A4(game, &local_0, argv + 4u);
+        func_08A7CBA8(game, module, address_of(symbol), address_of(local_0));
+        destroy(game, address_of(local_0));
+        (void)call_address(game, func_08A69D68_address, {address_of(symbol)});
     }
-    destroy(game, holder);
+    destroy(game, address_of(holder));
 }
 
 // Module.defineAttribute(name[, value = nil]).
 GT_FUNCTION(0x08A7CFE8u, Module_defineAttribute, Void, (Game &game, u32, u32 source, u32 argc, Ptr<Object_08A7CFE8_3> argv)) {
-    Frame frame(game, 0x40u);
-    const u32 holder = frame.at(0x10u);
-    func_08A7C3A4(game, holder, source);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, holder, 0x10u);
+    func_08A7C3A4(game, &holder, source);
     if (argc == 1u) {
-        const Ptr<Object_08808D54> module = word(game, holder);
+        const Ptr<Object_08808D54> module = holder;
         check_object(game, module);
         const u32 object = argv->f0;
         check_object(game, object);
         const u32 symbol = frame.at(0xCu);
         to_symbol(game, object, symbol);
-        const u32 value = frame.at(8u);
-        func_08A76AA0(game, value);
-        func_08C203C8(game, module, symbol, value);
-        destroy(game, value);
+        GT_LOCAL(u32, value, 8u);
+        func_08A76AA0(game, address_of(value));
+        func_08C203C8(game, module, symbol, &value);
+        destroy(game, address_of(value));
         (void)call_address(game, func_08A69D68_address, {symbol});
     } else if (argc == 2u) {
-        const Ptr<Object_08808D54> module = word(game, holder);
+        const Ptr<Object_08808D54> module = holder;
         check_object(game, module);
         const u32 object = argv->f0;
         check_object(game, object);
         const u32 symbol = frame.at(4u);
         to_symbol(game, object, symbol);
-        const u32 value = frame.at(0u);
-        func_08A76ABC(game, value, address_of(argv->f4));
-        func_08C203C8(game, module, symbol, value);
-        destroy(game, value);
+        GT_LOCAL(u32, value, 0u);
+        func_08A76ABC(game, address_of(value), address_of(argv->f4));
+        func_08C203C8(game, module, symbol, &value);
+        destroy(game, address_of(value));
         (void)call_address(game, func_08A69D68_address, {symbol});
     }
-    destroy(game, holder);
+    destroy(game, address_of(holder));
 }
 
 } // namespace gt::game

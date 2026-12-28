@@ -21,17 +21,17 @@ void bound_member_with_query(Game &game, u32 source, u32 count, u32 argument, u3
     const u32 pointer = word(game, holder);
     const u32 adjustment = word(game, holder + 4u);
     if (static_cast<s32>(count) <= 0) return;
-    Frame frame(game, 0x30u);
-    const u32 outer = frame.at(4u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, outer, 4u);
     u32 member = pointer;
-    if (first_build) func_089BEE4C(game, outer, source);
-    else func_089EE140(game, outer, source);
-    const u32 self = word(game, outer) + static_cast<u32>(static_cast<s32>(adjustment) >> 1);
+    if (first_build) func_089BEE4C(game, address_of(outer), source);
+    else func_089EE140(game, address_of(outer), source);
+    const u32 self = outer + static_cast<u32>(static_cast<s32>(adjustment) >> 1);
     if ((adjustment & 1u) != 0u) member = word(game, word(game, self) + pointer);
-    const u32 slot = frame.at(0u);
-    if (use == QueryUse::kFloat) func_08A87CD8(game, slot, argument);
-    else func_08A85940(game, slot, argument);
-    const u32 object = word(game, slot);
+    GT_LOCAL(u32, slot, 0u);
+    if (use == QueryUse::kFloat) func_08A87CD8(game, &slot, argument);
+    else func_08A85940(game, &slot, argument);
+    const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     if (use == QueryUse::kFloat) {
         const float result = func_08A87824(game, object);
@@ -42,8 +42,8 @@ void bound_member_with_query(Game &game, u32 source, u32 count, u32 argument, u3
         if (use == QueryUse::kRaw) call_address(game, member, {self, result});
         else call_address(game, member, {self, result != 0u ? 1u : 0u});
     }
-    gt_core_holder_destroy(game, slot);
-    gt_core_holder_destroy(game, outer);
+    gt_core_holder_destroy(game, &slot);
+    gt_core_holder_destroy(game, &outer);
 }
 
 } // namespace

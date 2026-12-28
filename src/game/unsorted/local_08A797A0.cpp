@@ -33,7 +33,7 @@ u32 move_holder_r512(Game &game, u32 out, u32 temporary) {
 // Text substring into the holder `out`. Mode 0 copies the whole text of the object in `source`; mode 1 drops as many
 // characters as virtual +0x3C of the object in `skip_source` says (empty text if that is all of them). Else returns 1.
 GT_FUNCTION(0x08A797A0u, Object_getByteData, Word, (Game &game, u32 out, Ptr<Object_08A797A0_1> source, u32 mode, Ptr<Object_08A797A0_3> skip_source)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     if (mode == 0u) {
         u32 object = source->f0;
         require_object_r512(game, object);
@@ -41,9 +41,9 @@ GT_FUNCTION(0x08A797A0u, Object_getByteData, Word, (Game &game, u32 out, Ptr<Obj
         object = source->f0;
         require_object_r512(game, object);
         const u32 length = call_virtual(game, object, 0xD8u, {object}).v0;
-        const u32 temporary = frame.at(8u);
-        func_08A950D0(game, temporary, characters, length, 0x10u);
-        return move_holder_r512(game, out, temporary);
+        GT_LOCAL(u32, temporary, 8u);
+        func_08A950D0(game, address_of(temporary), characters, length, 0x10u);
+        return move_holder_r512(game, out, address_of(temporary));
     }
     if (mode != 1u) return 1u;
     u32 object = skip_source->f0;
@@ -58,19 +58,19 @@ GT_FUNCTION(0x08A797A0u, Object_getByteData, Word, (Game &game, u32 out, Ptr<Obj
         object = source->f0;
         require_object_r512(game, object);
         const u32 length = call_virtual(game, object, 0xD8u, {object}).v0;
-        const u32 temporary = frame.at(4u);
-        func_08A950D0(game, temporary, characters, length - skip, 0x10u);
-        return move_holder_r512(game, out, temporary);
+        GT_LOCAL(u32, temporary, 4u);
+        func_08A950D0(game, address_of(temporary), characters, length - skip, 0x10u);
+        return move_holder_r512(game, out, address_of(temporary));
     }
-    const u32 temporary = frame.at(0u);
-    func_08A94CE8(game, temporary);
-    return move_holder_r512(game, out, temporary);
+    GT_LOCAL(u32, temporary, 0u);
+    func_08A94CE8(game, &temporary);
+    return move_holder_r512(game, out, address_of(temporary));
 }
 
 // Into the holder `out`: 0x08B712B0 applied to the 64-bit value at self+0x18 and the one virtual +0x58 of the object in
 // `operand` returns, wrapped by 0x08A8B098.
 GT_FUNCTION(0x08A8B2C8u, func_08A8B2C8, Word, (Game &game, Ptr<Object_08A8B2C8> self, u32 out, u32, Ptr<Object_08A8B2C8_3> operand)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const Ptr<Object_08A8B2C8_object> object = operand->f0;
     const u32 own_low = self->f18;
     const u32 own_high = self->f1C;
@@ -82,9 +82,9 @@ GT_FUNCTION(0x08A8B2C8u, func_08A8B2C8, Word, (Game &game, Ptr<Object_08A8B2C8> 
     const u64 outcome = func_08B712B0(game, own_low, own_high, other.v0, other.v1);
     const u32 outcome_low = static_cast<u32>(outcome);
     const u32 outcome_high = static_cast<u32>(outcome >> 32);
-    const u32 temporary = frame.at(0u);
-    func_08A8B098(game, temporary, 0u, outcome_low, outcome_high);
-    return move_holder_r512(game, out, temporary);
+    GT_LOCAL(u32, temporary, 0u);
+    func_08A8B098(game, &temporary, 0u, outcome_low, outcome_high);
+    return move_holder_r512(game, out, address_of(temporary));
 }
 
 } // namespace gt::game

@@ -19,7 +19,7 @@ using namespace structured;
 // v0 stays the object the first call answered on both paths.
 GT_FUNCTION(0x089BCC58u, func_089BCC58, Word, (Game &game, Ptr<Object_0896BA38> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089BCC58_answer> answer = func_08BFF624(game);
         if (answer->f14 != 0u) return answer;  // v0 stays the object the call answered
     }
@@ -30,7 +30,7 @@ GT_FUNCTION(0x089BCC58u, func_089BCC58, Word, (Game &game, Ptr<Object_0896BA38> 
 // v0 stays the object the first call answered on both paths.
 GT_FUNCTION(0x089C063Cu, func_089C063C, Word, (Game &game, Ptr<Object_089BE884> self)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Ptr<Object_089C063C_answer> answer = func_08BFFCE4(game);
         if (answer->f14 != 0u) return answer;  // v0 stays the object the call answered
     }

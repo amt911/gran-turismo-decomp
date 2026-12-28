@@ -23,7 +23,8 @@ static float add_from(float first, float second) { return std::isnan(first) ? fl
 // Advances one particle of an emitter by `step`: ages it, updates decay and growth, rescales the spawn ring (20-byte entries),
 // then moves the particle according to the flags at +0x100 (one-shot 0x800, surface snap 0x400, bounce 0x200, else free flight).
 GT_FUNCTION(0x088F7D54u, func_088F7D54, Void, (Game &game, Ptr<Object_088F6F04> object, Ptr<Object_088F7D54_1> emitter, float step)) {
-    Frame frame(game, 0x80u);
+    GT_FRAME(0x80u);
+    GT_LOCAL(float[4], local_0, 0u);
     const Ptr<Object_088F7D54_state> state = address_of(object->f34);  // +0x34 flags source, +0x38 decay, +0x6C growth, +0x70 log2 rate
     object->f30 += step;
 
@@ -93,9 +94,9 @@ GT_FUNCTION(0x088F7D54u, func_088F7D54, Void, (Game &game, Ptr<Object_088F6F04> 
         put_float(game, frame.at(0x20u), object->f0.y);
         put_float(game, frame.at(0x24u), object->f0.z);
         put_float(game, frame.at(0x28u), object->fC);
-        put_float(game, frame.at(0x4u), object->f10.x);
-        put_float(game, frame.at(0x8u), object->f10.y);
-        put_float(game, frame.at(0xCu), kept_z);
+        local_0[1] = object->f10.x;
+        local_0[2] = object->f10.y;
+        local_0[3] = kept_z;
         if ((flags & 0x200u) != 0u) {
             // Bounce against the plane, then recompute the height.
             put(game, frame.at(0x10u), 0u);
@@ -116,15 +117,15 @@ GT_FUNCTION(0x088F7D54u, func_088F7D54, Void, (Game &game, Ptr<Object_088F6F04> 
             func_088F6A74(game, inner, seed, spread, step);
             func_088F6804(game, address_of(object->f0), inner, step);
             if (func_088F7B48(game, address_of(object->f0), frame.at(0x1Cu), state + 0x1Cu) != 0u) {
-                if (func_088F6678(game, state + 0x1Cu, frame.at(0x1Cu), inner, frame.at(0u)) == 0u) put_float(game, frame.at(0u), 0.0f);
-                float remaining = float_at(game, frame.at(0u));
+                if (func_088F6678(game, state + 0x1Cu, frame.at(0x1Cu), inner, &local_0[0]) == 0u) local_0[0] = 0.0f;
+                float remaining = local_0[0];
                 if (remaining < 0.0f) {
                     remaining = 0.0f;
-                    put_float(game, frame.at(0u), 0.0f);
+                    local_0[0] = 0.0f;
                 }
                 if (step < remaining) {
                     remaining = step;
-                    put_float(game, frame.at(0u), step);
+                    local_0[0] = step;
                 }
                 object->f0.z = float_at(game, frame.at(0x24u));
                 object->fC = float_at(game, frame.at(0x28u));
@@ -132,10 +133,10 @@ GT_FUNCTION(0x088F7D54u, func_088F7D54, Void, (Game &game, Ptr<Object_088F6F04> 
                 step = step - remaining;
                 object->f0.y = float_at(game, frame.at(0x20u));
                 func_088F6804(game, address_of(object->f0), inner, remaining);
-                object->f10.x = float_at(game, frame.at(0x4u));
-                inner->y = float_at(game, frame.at(0x8u));
+                object->f10.x = local_0[1];
+                inner->y = local_0[2];
                 inner->z = kept_z;
-                func_088F6A74(game, inner, seed, spread, float_at(game, frame.at(0u)));
+                func_088F6A74(game, inner, seed, spread, local_0[0]);
                 func_088F66F8(game, state + 0x1Cu, inner);
                 if (func_088F77F4(game, inner, float_of(0x3F666666u), float_of(0x3F333333u), float_of(0x3E800000u)) != 0u) {
                     object->f100 |= 0x200u;

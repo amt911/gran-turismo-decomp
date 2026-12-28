@@ -27,7 +27,7 @@ void opaque_hook(Game &game, u32 self, u32 x, u32 flag, u32 offset) {
 // blocks +0x160 / +0x180 at +0x158, then everything undone.
 GT_FUNCTION(0x08A07B70u, func_08A07B70, Void, (Game &game, Ptr<Object_08A076B4> self, Ptr<Object_08809BB0_1> x)) {
     if ((self->f1A0 & 2u) == 0u) return;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const float alpha = func_089A8BF4(game, x);
     (void)func_089A8C0C(game, x, psp_mul(alpha, alpha));
     func_089C3DA8(game, func_089A8B20(game, x), self->f150, self->f154);
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A07B70u, func_08A07B70, Void, (Game &game, Ptr<Object_08A076B4> 
 GT_FUNCTION(0x08A07CE0u, func_08A07CE0, Word, (Game &game, Ptr<Object_08A076B4> self, Ptr<Object_08809BB0_1> x)) {
     const Ptr<Object_08A076B4_2> block = address_of(self->f130);
     if ((self->f1A0 & 1u) == 0u) return 0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const float alpha = func_089A8BF4(game, x);
     (void)func_089A8C0C(game, x, psp_mul(alpha, alpha));
     opaque_hook(game, self, x, 8u, 336u);

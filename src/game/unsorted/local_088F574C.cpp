@@ -24,7 +24,7 @@ using namespace structured;
 // Clears four 0x28-byte name records at 0x08CDD6E4, then initialises four 0x84-byte records at 0x08CE9C88: each is zeroed, bytes of
 // the table at 0x08CDD700 become scaled floats, and the name is attached.
 GT_FUNCTION(0x088F574Cu, func_088F574C, Word, (Game &game)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     const float scale = float_of(0x451F6000u);
     for (u32 index = 0u; index != 4u; ++index) func_0893A814(game, 0x08CDD6E4u + index * 0x28u, 0u);
     Ptr<Object_0893A854_1> name = 0x08CDD6E4u;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x088F574Cu, func_088F574C, Word, (Game &game)) {
 // Opens the file named from self+0xC plus a suffix and, for the record picked in self+0x1F4, reads it into a new buffer and stores the
 // record's +8 word in *slot. `mode`, `second` and `third` are passed through. Gives the buffer, or 0.
 GT_FUNCTION(0x08937918u, func_08937918, Word, (Game &game, Ptr<Object_08937918> self, u32 mode, u32 second, u32 third, Ptr<Object_08937918_4> slot)) {
-    Frame frame(game, 0x240u);
+    GT_FRAME(0x240u);
     const Ptr<Object_08938E50> records = address_of(self->f1F4);
     // Called by address: the a1 it leaves behind is the next call's second argument.
     const GuestResult busy = call_address(game, 0x0893656Cu, {self, mode, second, third});
@@ -59,18 +59,18 @@ GT_FUNCTION(0x08937918u, func_08937918, Word, (Game &game, Ptr<Object_08937918> 
     if (choice == 0xFFFFFFFFu) return 0u;
     const Ptr<Object_08937918_record> record = func_08938EF0(game, records, choice);
     const u32 file = frame.at(0x108u);
-    const u32 path = frame.at(8u);
+    GT_LOCAL(u8, path, 8u);
     func_08B0CC04(game, file);
-    func_08B7BB6C(game, path, self + 0xCu);
-    func_08B7B9AC(game, path, 0x08CA2220u);
+    func_08B7BB6C(game, address_of(path), self + 0xCu);
+    func_08B7B9AC(game, &path, 0x08CA2220u);
     Ptr<Object_0880D054_2> buffer = 0u;
-    if (signed_of(func_08B0C99C(game, file, path, 0u, 0u)) >= 0) {
+    if (signed_of(func_08B0C99C(game, file, address_of(path), 0u, 0u)) >= 0) {
         func_08B0C5C0(game, file, 0u, record->f4, 0u);
         buffer = func_08937AF4(game, record->f8);
-        const u32 request = frame.at(0u);  // {buffer, size}
-        put(game, request + 4u, record->f8);
-        put(game, request, buffer);
-        func_08B0C650(game, file, request);
+        GT_LOCAL(u32[2], request, 0u);  // {buffer, size}
+        request[1] = record->f8;
+        request[0] = buffer;
+        func_08B0C650(game, file, address_of(request[0]));
         func_08B0C778(game, file);
         slot->f0 = record->f8;
     }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08937918u, func_08937918, Word, (Game &game, Ptr<Object_08937918> 
 GT_FUNCTION(0x08A08B2Cu, func_08A08B2C, Word, (Game &game, Ptr<Object_089E1F4C> self)) {
     self->f0 = 0x08CBC288u;
     self->f38 = 0x08CBC4C0u;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_089F9B74(game, address_of(self->f10C));
     func_08C12060(game, self->f100.f0, self->f100.f4);
     if (const u32 data = self->f100.f0; data != 0u) gt_libc_free(game, data);

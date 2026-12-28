@@ -65,7 +65,7 @@ u32 median3(Game &game, u32 compare_at, u32 x, u32 y, u32 z) {
 } // namespace
 
 GT_FUNCTION(0x08B7A3BCu, func_08B7A3BC, Void, (Game &game, u32 base, u32 count, u32 size, u32 compare_at)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
     for (;;) {
         // SWAPINIT. The original re-tests only `size` when it jumps back here (base stays 4-aligned then, `size` times
         // the element count from the aligned base), so this is the same value on both entries.

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B3.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/types/08B7.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0891.hpp"
@@ -41,7 +43,9 @@ void release_holder(Game &game, u32 holder) {
 // word +0x10 of a0 is set) read the record's value and extent (0x08B75DA0 into sp and sp + 4; without a type code the words +8 / +0xC); a non-zero value
 // whose offset from the limit is within the extent (a2 - value < extent, unsigned) returns the record. v0 = that record, 0 when none.
 u32 find_node_covering(Game &game, u32 target, u32 node, u32 limit) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     u32 code = (word(game, target + 0x10u) >> 3) & 0xFFu;
     u32 selector = func_08B75EDC(game, code, target);
     if (word(game, node) == 0u) {
@@ -66,18 +70,18 @@ u32 find_node_covering(Game &game, u32 target, u32 node, u32 limit) {
             if (code == 0u) {
                 value = word(game, node + 8u);
                 extent = word(game, node + 0xCu);
-                put(game, frame.at(0u), value);
-                put(game, frame.at(4u), extent);
+                local_0 = value;
+                local_4 = extent;
                 candidate = value != 0u;
             } else {
                 const u32 kind = code & 0xFFu;
-                const u32 fetched = func_08B75DA0(game, kind, selector, node + 8u, frame.at(0u));
-                func_08B75DA0(game, kind & 0xFu, 0u, fetched, frame.at(4u));
+                const u32 fetched = func_08B75DA0(game, kind, selector, node + 8u, address_of(local_0));
+                func_08B75DA0(game, kind & 0xFu, 0u, fetched, address_of(local_4));
                 const u32 width = func_08B75C8C(game, kind);
                 u32 mask = 0xFFFFFFFFu;
                 if (width < 4u) mask = (1u << ((width << 3) & 31u)) - 1u;
-                value = word(game, frame.at(0u));
-                extent = word(game, frame.at(4u));
+                value = local_0;
+                extent = local_4;
                 candidate = (mask & value) != 0u;
             }
             if (candidate && (limit - value) < extent) {
@@ -146,7 +150,7 @@ PackedFloat pack_soft_float(u32 kind, u32 sign, s32 exponent, u32 mantissa) {
 // table at +0x14 (count +0x10; each non-zero entry plus the delta, then 0x088FD9F0(entry, delta) is called with the entry), and the tables at +0x1C and +0x24 (count +0x18, entries rebased the
 // same way). v0 = the magic for another object, else 0.
 void rebase_big_endian_object(Game &game, u32 self) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     constexpr u32 kMagic = 0x47636966u;
     if (wsbw(word(game, self)) != kMagic) return;
     const u32 delta = self - wsbw(word(game, self + 4u));
@@ -174,14 +178,15 @@ void rebase_big_endian_object(Game &game, u32 self) {
 u32 start_transfer(Game &game, u32 object, u32 first, u32 second, u32 a3) {
     u32 answer = 0u;
     const u32 flags = a3 & 0xFFFFu;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u8, local_0, 0u);
     const u32 stream = object + 0x70u;
     answer = u8_at(game, object + 0x8Cu);
     if (answer == 0u) {
         return 0u;
     }
     const u32 handle = call_address(game, 0x08C7AE10u, {stream, 0u, 0x2000u, 0u}).v0;
-    const u32 packet = frame.at(6u);
+    GT_LOCAL(Object_08B3F7CC, packet, 6u);
     if (static_cast<s32>(handle) < 0) {
         return 0u;
     }
@@ -190,13 +195,13 @@ u32 start_transfer(Game &game, u32 object, u32 first, u32 second, u32 a3) {
     func_08B3F8C0(game, slot + 4u, stream);
     put8(game, slot + 0x30u, 1u);
     put8(game, slot + 0x32u, 1u);
-    gt_libc_memset(game, frame.at(0u), 0xFFu, 6u);
-    func_08B3FA98(game, packet);
-    func_08B3F8C0(game, packet, frame.at(0u));
-    func_08B3FA3C(game, packet, flags);
+    gt_libc_memset(game, &local_0, 0xFFu, 6u);
+    func_08B3FA98(game, &packet);
+    func_08B3F8C0(game, &packet, pointer_cast<Object_08838DA8_1>(&local_0));
+    func_08B3FA3C(game, pointer_cast<Object_08B3FA3C>(&packet), flags);
     const u32 stored = word(game, slot);
-    const u32 size = func_08B3F8A0(game, packet);
-    const u32 length = func_08B3FA54(game, packet);
+    const u32 size = func_08B3F8A0(game, address_of(packet));
+    const u32 length = func_08B3FA54(game, pointer_cast<Object_08B3FA54>(&packet));
     const s32 result = static_cast<s32>(call_address(game, 0x08C7AE48u, {stored, size, length & 0xFFFFu, first, second, 0x000F4240u, 1u}).v0);
     if (result >= 0) {
         call_pointer(game, word(game, word(game, object) + 0xA8u), {object, slot});
@@ -211,7 +216,8 @@ u32 start_transfer(Game &game, u32 object, u32 first, u32 second, u32 a3) {
 // message record (halfwords a3 and the length, then the payload, 0x08B79A88) is built at sp + 0x10 and under the lock at +0x12C (0x08B344E0 / 0x08B3457C) delivered: kind 0 through 0x08B42A90(object, 0x4E2C, record, length + 0x14,
 // 1, 1, 0, 0), kind 2 through the record found by 0x08B3EE8C(object + 0x8DC) and 0x08B40950(object, record, 0x4E2C, sp, length + 0x14, 1). v0 = 1 when delivered or the kind is not 0 / 2, else 0.
 u32 send_message_record(Game &game, u32 object, u32 kind, u32 argument_value, u32 halfword, u32 payload, u32 length) {
-    Frame frame(game, 0x450u);
+    GT_FRAME(0x450u);
+    GT_LOCAL(Object_0880D054_2, local_14, 0x14u);
     if (call_pointer(game, word(game, word(game, object) + 0xA4u), {object}).v0 == 0u) {
         return 0u;
     }
@@ -227,7 +233,7 @@ u32 send_message_record(Game &game, u32 object, u32 kind, u32 argument_value, u3
     call_pointer(game, word(game, word(game, object) + 0x90u), {object});
     put16(game, frame.at(0x10u), static_cast<u16>(halfword));
     put16(game, frame.at(0x12u), static_cast<u16>(length));
-    gt_libc_memcpy(game, frame.at(0x14u), payload, length);
+    gt_libc_memcpy(game, &local_14, payload, length);
     gt_libc_page_heap_heap_lock(game, lock);
     bool delivered = true;
     if (kind == 0u) {
@@ -297,7 +303,11 @@ u32 pick_record_by_priority(Game &game, u32 self, s32 key) {
 // left part is sorted by a recursive call, the loop goes on with the right part. v0 = first + last of the final range, v1 = the last scan count (or the callee's), f0 the last float read.
 void sort_records_by_float(Game &game, u32 object, u32 base, s32 low, s32 high) {
     float kept_f0 = 0.0f;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     if (high < 0) return;
     const auto record = [&](s32 index) { return base + static_cast<u32>(index) * 16u; };
     do {
@@ -330,10 +340,10 @@ void sort_records_by_float(Game &game, u32 object, u32 base, s32 low, s32 high) 
             const u32 w4 = word(game, left + 4u);
             const u32 w8 = word(game, left + 8u);
             const u32 wc = word(game, left + 0xCu);
-            put(game, frame.at(4u), w4);
-            put(game, frame.at(0xCu), wc);
-            put(game, frame.at(0u), w0);
-            put(game, frame.at(8u), w8);
+            local_4 = w4;
+            local_C = wc;
+            local_0 = w0;
+            local_8 = w8;
             put(game, left + 4u, word(game, right + 4u));
             put(game, left + 0xCu, word(game, right + 0xCu));
             put(game, left + 8u, word(game, right + 8u));
@@ -356,7 +366,7 @@ void sort_records_by_float(Game &game, u32 object, u32 base, s32 low, s32 high) 
 // with the 0x58-byte block at sp + 0x10) and every other owner in the list gets the same notice. v0 = the last call's result.
 void announce_list_node(Game &game, u32 object, u32 key, u32 record, u32 kind, u32 low, u32 high) {
     u32 answer = 0u;
-    Frame frame(game, 0x90u);
+    GT_FRAME(0x90u);
     if (kind != 0xCu) return;
     const u32 list = object + 0x8DCu;
     const u32 node = func_08B3F144(game, list, key);
@@ -366,26 +376,26 @@ void announce_list_node(Game &game, u32 object, u32 key, u32 record, u32 kind, u
     put(game, node + 0x28u, 4u);
     const u32 half = u16_at(game, record + 8u);
     put16(game, node + 2u, static_cast<u16>(half == 0u ? u16_at(game, node) : half));
-    const u32 handle_slot = frame.at(0x18u);
-    const u32 block = frame.at(0x10u);
+    GT_LOCAL(Object_08B3E788, handle_slot, 0x18u);
+    GT_LOCAL(u8, block, 0x10u);
     const u32 halfword = call_virtual(game, object, 0x98u, {object}).v0;
     put16(game, object + 0xBD0u, static_cast<u16>(halfword));
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     put(game, frame.at(0xCu), 0u);
     func_08B40950(game, object, node, 0x4E22u, frame.at(0u), 0x10u, 1u);
-    func_08B3F478(game, handle_slot);
-    gt_libc_memset(game, block, 0u, 0x58u);
-    func_08B3E7FC(game, handle_slot, node);
-    func_08B42A90(game, object, 0x4E24u, block, 0x58u, 0u, 1u, 0u, 0u);
+    func_08B3F478(game, &handle_slot);
+    gt_libc_memset(game, &block, 0u, 0x58u);
+    func_08B3E7FC(game, &handle_slot, node);
+    func_08B42A90(game, object, 0x4E24u, &block, 0x58u, 0u, 1u, 0u, 0u);
     u32 cursor = func_08B3F3C8(game, list);
     if (cursor == 0u) return;
     answer = word(game, cursor);
     for (;;) {
         const u32 owner = answer;
         if (owner != 0u && owner != node) {
-            func_08B3E7FC(game, handle_slot, owner);
-            func_08B40950(game, object, node, 0x4E24u, block, 0x58u, 1u);
+            func_08B3E7FC(game, &handle_slot, owner);
+            func_08B40950(game, object, node, 0x4E24u, address_of(block), 0x58u, 1u);
         }
         cursor = word(game, cursor + 8u);
         if (cursor == 0u) return;
@@ -401,7 +411,7 @@ void init_float_pair(Game &game, u32 object, u32 source, u32 a2) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     const u32 flag = a2 & 0xFFu;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     put_float(game, object + 0xCu, (flag != 0u ? 0.0f : 1.0f));
     put(game, object + 0x1Cu, 0u);
     put(game, object + 0x2Cu, 0u);
@@ -440,7 +450,7 @@ void init_float_pair(Game &game, u32 object, u32 source, u32 a2) {
 // the holders at +0x10 and +8 are released; the object is then handed to 0x08B64654 as a tail call.
 void release_shared_members(Game &game, u32 self) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         u32 holder = word(game, self + 0x44u);
         put(game, self, 0x08CC6850u);
         if (holder != 0u) release_holder(game, holder);

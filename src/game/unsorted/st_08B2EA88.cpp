@@ -54,18 +54,19 @@ GT_FUNCTION(0x08B2F44Cu, func_08B2F44C, Word, (Game &game, Ptr<Object_08B2F44C> 
 // at the second argument, under the lock at object + 0x8FC.
 GT_FUNCTION(0x08B2F5D0u, func_08B2F5D0, Void, (Game &game, Ptr<Object_08B2F44C> object, Ptr<Object_08B2F5D0_1> source)) {
     const u32 lock = object + 0x8FCu;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 key = unaligned_word(game, source);
     const u32 key_byte5 = source->f5;
     const u32 key_byte4 = source->f4;
     put(game, frame.at(4u), 0u);
-    put(game, frame.at(0u), key);
+    local_0 = key;
     put8(game, frame.at(4u), key_byte4);
     put8(game, frame.at(5u), key_byte5);
     gt_libc_page_heap_heap_lock(game, lock);
     u32 entry = object + 0x9C0u;
     for (u32 index = 0u; index < 15u; ++index, entry += 0x98u) {
-        if (word(game, entry) == word(game, frame.at(0u)) && word(game, entry + 4u) == word(game, frame.at(4u))) {
+        if (word(game, entry) == local_0 && word(game, entry + 4u) == word(game, frame.at(4u))) {
             gt_libc_memset(game, entry, 0u, 0x98u);
         }
     }
@@ -75,7 +76,7 @@ GT_FUNCTION(0x08B2F5D0u, func_08B2F5D0, Void, (Game &game, Ptr<Object_08B2F44C> 
 // When the arguments are (1, 0xFFFF), calls 0x08B2F17C(0x1800, 1) and keeps the result at 0x08D69164.
 GT_FUNCTION(0x08B2F808u, func_08B2F808, Word, (Game &game, u32 kind, u32 priority)) {
     u32 result = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (kind != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     put(game, 0x08D69164u, (result = func_08B2F17C(game, 0x1800u, 1u)));
@@ -89,25 +90,26 @@ GT_FUNCTION(0x08B2F848u, func_08B2F848, Word, (Game &game)) {
 
 // Address of entry `index` (0x1A8 bytes each, from table + 0xB0) when 0x08B2F5AC(table, index) accepts it, else 0.
 GT_FUNCTION(0x08B2F854u, func_08B2F854, Word, (Game &game, Ptr<Object_08B2F44C> table, u32 index)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 entry = 0u;
     if (func_08B2F5AC(game, table, index) != 0u) entry = table + index * 0x1A8u + 0xB0u;
     return entry;
 }
 
-// 1 when the id at object + 0xC is not negative and 0x08C7AE80(id) is not negative either, else 0.
-GT_FUNCTION(0x08B2FE44u, func_08B2FE44, Word, (Game &game, Ptr<Object_08B2F44C> a0)) {
-    Frame frame(game, 0x10u);
+// 1 when the id at object + 0xC is not negative and sceNetAdhocMatchingSelectTarget (0x08C7AE80) with it and the three arguments is not
+// negative either, else 0.
+GT_FUNCTION(0x08B2FE44u, func_08B2FE44, Word, (Game &game, Ptr<Object_08B2F44C> a0, u32 target, u32 option_bytes, u32 option)) {
+    GT_FRAME(0x10u);
     const u32 id = a0->fC;
     bool valid = false;
-    if (signed_of(id) >= 0) valid = signed_of(call_address(game, 0x08C7AE80u, {id}).v0) >= 0;
+    if (signed_of(id) >= 0) valid = signed_of(call_address(game, 0x08C7AE80u, {id, target, option_bytes, option}).v0) >= 0;
     return valid ? 1u : 0u;
 }
 
 // When 0x08B319FC(object) is 3, makes sure the word at +0x18 is filled (0x08B318E4(0x2C00)) and answers whether it is
 // above zero; in any other state answers 1.
 GT_FUNCTION(0x08B31A64u, func_08B31A64, Word, (Game &game, Ptr<Object_08B31950> object)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 answer = 1u;
     if (func_08B319FC(game) == 3u) {
         u32 value = object->f18.f0;

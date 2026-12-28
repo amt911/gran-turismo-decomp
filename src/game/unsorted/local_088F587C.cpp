@@ -25,7 +25,7 @@ static float add_in_order(float a, float b) { return std::isnan(a) ? float_of(bi
 // Fills the 0x3C-byte record `out` from the car object `source` (`id` is stored at +2), unless the holder's byte +2 is
 // set. The weight at +0x2C comes from two curves of the gear's group.
 GT_FUNCTION(0x088F587Cu, func_088F587C, Void, (Game &game, Ptr<Object_088F587C> out, Ptr<Car> source, u32 id)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Ptr<CarState> holder = source->state;
     if (holder->f2 != 0u) return;
     const u32 reduced = func_08949A08(game, source->record);

@@ -115,7 +115,12 @@ void add_reference(Runtime &rt, u32 block) {
 } // namespace
 
 GT_FUNCTION(0x08AC8110u, func_08AC8110, Word, (Game &game, Ptr<Object_08AC7E5C> self)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
+    GT_LOCAL(Object_08AC7384_1, local_0, 0u);
+    GT_LOCAL(Object_08AC7384_2, local_4, 4u);
+    GT_LOCAL(Object_08AC7384_3, local_8, 8u);
+    GT_LOCAL(u32[2], local_C, 0xCu);
+    GT_LOCAL(u32[2], local_14, 0x14u);
     const u32 source = self + 0x34u;
     const u32 buffer = self + 0x640u;
     const Ptr<Object_08ACD404_1> mutex = address_of(self->f8);
@@ -124,9 +129,9 @@ GT_FUNCTION(0x08AC8110u, func_08AC8110, Word, (Game &game, Ptr<Object_08AC7E5C> 
     for (;;) {
         const u32 opened = func_08B0C99C(game, file, source, 0u, 0u);
         if (static_cast<s32>(opened) < 0) break;
-        put(game, frame.at(0x14u), buffer);
-        put(game, frame.at(0x18u), 0x20000u);  // the read size; the asm sets it in the delay slot of the test of `opened`
-        u32 position = func_08B0C650(game, file, frame.at(0x14u));
+        local_14[0] = buffer;
+        local_14[1] = 0x20000u;  // the read size; the asm sets it in the delay slot of the test of `opened`
+        u32 position = func_08B0C650(game, file, address_of(local_14[0]));
         if (static_cast<s32>(position) < 0) self->f566 = 0u;
         u32 blocks = 0u;
         if (self->f566 != 0u) {
@@ -166,25 +171,25 @@ GT_FUNCTION(0x08AC8110u, func_08AC8110, Word, (Game &game, Ptr<Object_08AC7E5C> 
                 func_08B2E2B8(game, 0x4E20u);
                 continue;
             }
-            if (func_08AC7384(game, decoder, frame.at(0u), frame.at(4u), frame.at(8u)) == 0u) {
+            if (func_08AC7384(game, decoder, &local_0, &local_4, &local_8) == 0u) {
                 self->f566 = 0u;
                 break;
             }
-            u32 length = word(game, frame.at(4u));
+            u32 length = local_4.f0;
             if (length == 0u) continue;
-            const u32 offset = word(game, frame.at(8u));
+            const u32 offset = local_8.f0;
             if (position != offset) {
                 const u64 seek = func_08B0C5C0(game, file, 0u, offset, 0u);
                 if (static_cast<s32>(static_cast<u32>(seek >> 32)) < 0) self->f566 = 0u;
                 if (self->f566 == 0u) break;
-                length = word(game, frame.at(4u));
+                length = local_4.f0;
                 position = offset;
             }
-            put(game, frame.at(0xCu), word(game, frame.at(0u)));
-            put(game, frame.at(0x10u), length);
-            const u32 read = func_08B0C650(game, file, frame.at(0xCu));
+            local_C[0] = local_0.f0;
+            local_C[1] = length;
+            const u32 read = func_08B0C650(game, file, address_of(local_C[0]));
             position += read;
-            if (read != word(game, frame.at(4u))) self->f566 = 0u;
+            if (read != local_4.f0) self->f566 = 0u;
             if (self->f566 == 0u) break;
             if (func_08AC7428(game, decoder, read) == 0u) self->f566 = 0u;
             if (self->f566 == 0u) break;
@@ -216,7 +221,7 @@ GT_FUNCTION(0x08AC8110u, func_08AC8110, Word, (Game &game, Ptr<Object_08AC7E5C> 
 }
 
 GT_FUNCTION(0x08B3EE94u, func_08B3EE94, Void, (Game &game, Ptr<Object_08B3EBF4> table, Ptr<u16> item)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const u32 pool = table->f2C;
     const u32 key = *item;
     const Ptr<Object_08B3EE94_node> node = new_node(game, pool, item);
@@ -226,7 +231,7 @@ GT_FUNCTION(0x08B3EE94u, func_08B3EE94, Void, (Game &game, Ptr<Object_08B3EBF4> 
 GT_FUNCTION(0x08BE476Cu, func_08BE476C, Void, (Game &game, Ptr<Object_08BE476C> out, Ptr<Object_08BE476C_1> pair_value, u32 size, u32 alignment)) {
     constexpr u32 kBlockVtable = 0x08CC2F90u;
     constexpr u32 kObjectHolderVtable = 0x08CC6928u;
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08BE476C_owner> owner = pair_value->f0;
     if (owner == 0u) {
         put(game, frame.at(8u), 0u);

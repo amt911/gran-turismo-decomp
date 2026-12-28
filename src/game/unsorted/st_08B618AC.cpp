@@ -194,7 +194,7 @@ using namespace st_08B618AC;
 // 64-bit result (sign-extended) of 0x08B7E88C on what 0x08B61664 gives for `object`, when the 64-bit value (a2 low, a3 high) is
 // 0..0x7FFFFFFF or 0xFFFFFFFF80000000..-1; otherwise -1. t0 goes on to 0x08B7E88C.
 GT_FUNCTION(0x08B618ACu, func_08B618AC, DoubleWord, (Game &game, Ptr<Object_08B61674> object, u32, u32 low, s32 high, u32 extra)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const bool in_range = (high == 0 && signed_of(low) >= 0) || (high == -1 && low >= 0x80000000u);
     if (!in_range) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08B618ACu, func_08B618AC, DoubleWord, (Game &game, Ptr<Object_08B6
 GT_FUNCTION(0x08B61FC8u, func_08B61FC8, Void, (Game &game, Ptr<Object_08B61FC8> list)) {
     if (list == 0u) return;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{31u, 0x8u}, {16u, 0x0u}, {17u, 0x4u}});
         Ptr<Object_08B61FC8_next> node = list->f0;
         while (node != 0u) {
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08B61FC8u, func_08B61FC8, Void, (Game &game, Ptr<Object_08B61FC8> 
 // If the state word at 0x08CE0E04 is set (a negative one is first handled by 0x08B62038), allocates 8 bytes and calls 0x08B6459C.
 // Returns 0x08D721A8.
 GT_FUNCTION(0x08B62100u, func_08B62100, Word, (Game &game)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     s32 state = s32_at(game, 0x08CE0E04u);
     if (state < 0) {
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08B646A8u, func_08B646A8, Word, (Game &, u32, u32, u32 a2, u32 a3,
 GT_FUNCTION(0x08B650ACu, func_08B650AC, Void, (Game &game, Ptr<Object_08B64CD0> object, u32, u32 buffer, u32 a3, u32 a4)) {
     const u32 byte_flag = a3 & 0xFFu;
     const u32 enabled = a4 != 0u ? 1u : 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     object->f4 = enabled;
     object->f0 = 0x08CDC170u;

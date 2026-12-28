@@ -18,21 +18,21 @@ using namespace structured;
 
 // Looks up the object for `source`, converts it, formats the string at +0x20 of the result and stores the text in the holder `out`.
 GT_FUNCTION(0x0884308Cu, func_0884308C, Void, (Game &game, u32 out, u32 source)) {
-    Frame frame(game, 0x30u);
-    const u32 holder_local = frame.at(0xCu);
-    const u32 record = frame.at(4u);
-    const u32 text = frame.at(8u);
-    func_088418B4(game, holder_local, source);
-    const Ptr<Object_0881B068> holder = word(game, holder_local);
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, holder_local, 0xCu);
+    GT_LOCAL(u32, record, 4u);
+    GT_LOCAL(u32, text, 8u);
+    func_088418B4(game, &holder_local, source);
+    const Ptr<Object_0881B068> holder = holder_local;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 converted = func_0884177C(game, holder);
-    gt_core_holder_destroy(game, holder_local);
+    gt_core_holder_destroy(game, &holder_local);
     const u32 value = func_0888EB9C(game, converted);
-    func_08B85EB8(game, record, value + 0x20u, frame.at(1u));
-    func_08A6D2D4(game, text, record);
-    if (out != text) gt_core_holder_reset(game, out, word(game, text));
-    gt_core_holder_destroy(game, text);
-    const u32 characters = word(game, record);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&record), value + 0x20u, frame.at(1u));
+    func_08A6D2D4(game, &text, &record);
+    if (out != address_of(text)) gt_core_holder_reset(game, out, text);
+    gt_core_holder_destroy(game, &text);
+    const u32 characters = record;
     const u32 block = characters - 0xCu;
     if (block == 0x08D74FD0u) return;
     if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) > 0) return;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x0884308Cu, func_0884308C, Void, (Game &game, u32 out, u32 source))
 // Finds the node with the signed key at `key` in the tree of `self` (root at +8, leftmost at +0xC), creating it when absent.
 // Returns the node, and in the high word the frame word whose low byte says whether it was created.
 GT_FUNCTION(0x08B94DF8u, func_08B94DF8, DoubleWord, (Game &game, Ptr<Object_08B93AB0> self, Ptr<s32> key)) {
-    Frame frame(game, 0x30u);
+    GT_FRAME(0x30u);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->f4.f4.f0);
     Ptr<Object_08B5F174> parent = address_of(self->f4);
     bool goes_left = true;

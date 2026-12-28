@@ -19,11 +19,12 @@ using namespace structured;
 // func_088824B8(self, value): calls 0x0888244C(word(self + 0xC), word(self + 8)), then stores the float value
 // at +0x16F8 of the object word(self + 0xC).
 GT_FUNCTION(0x088824B8u, func_088824B8, Void, (Game &game, Ptr<Object_0887E1B0> self, float value)) {
-    Frame frame(game, 0x20u);
-    put(game, frame.at(0x10u), bits_of(value));
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_10, 0x10u);
+    local_10 = bits_of(value);
     func_0888244C(game, pointer_cast<Object_0888244C>(self->f0.fC), self->f0.f8);
     const Ptr<Object_0888244C> object = pointer_cast<Object_0888244C>(self->f0.fC);
-    object->f16F8 = float_of(word(game, frame.at(0x10u)));
+    object->f16F8 = float_of(local_10);
 }
 
 // func_08884FE4(self): stores 1.0f at self+0x170 and returns it in f0.
@@ -81,7 +82,7 @@ GT_FUNCTION(0x0888A23Cu, func_0888A23C, Word, (Game &game, Ptr<Object_0888A23C> 
 
 // func_0888B29C(self): builds a 0x18-byte record in the frame (0x1B, 0, 0, 0, byte 0) and calls 0x088936A4(word(self+0x18), record).
 GT_FUNCTION(0x0888B29Cu, func_0888B29C, Word, (Game &game, Ptr<Object_0888B1F8> self)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     put(game, frame.at(0u), 0x1Bu);
     put(game, frame.at(8u), 0u);
     put(game, frame.at(0xCu), 0u);

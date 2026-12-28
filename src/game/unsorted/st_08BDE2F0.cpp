@@ -32,15 +32,18 @@ using namespace st_08BDE2F0;
 
 // Stores the float argument f12 at frame+0 and calls 0x0896A9C4(a0, 0, 0, frame+0, 0); returns what the call leaves.
 GT_FUNCTION(0x08BE96B0u, func_08BE96B0, Void, (Game &game, u32 object, float value)) {
-    Frame frame(game, 0x20u);
-    put_float(game, frame.at(0u), value);
-    func_0896A9C4(game, object, 0u, 0u, frame.at(0u), 0u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    local_0 = value;
+    func_0896A9C4(game, object, 0u, 0u, &local_0, 0u);
 }
 
 // Calls two functions picked from the pairs at self +0x14/+0x18 and +0x1C/+0x20 (an odd member holds a table offset; the
 // second call gets the first answer), then builds a holder from the result, assigns it to `output` and releases it.
 GT_FUNCTION(0x08BEB7BCu, func_08BEB7BC, Void, (Game &game, Ptr<Object_08BEB7BC> self, u32 output, Ptr<Object_08BEB7BC_2> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     const u32 member = self->f18;
     const u32 object = holder->f0;
     const u32 adjust = self->f14;
@@ -57,12 +60,12 @@ GT_FUNCTION(0x08BEB7BCu, func_08BEB7BC, Void, (Game &game, Ptr<Object_08BEB7BC> 
         second_function = self->f1C;
     }
     low_word_before(game, (second_member & 1u) != 0u ? second_target.address : 0u);
-    const Ptr<Object_08808608> result = call_address(game, second_function, {second_target, second_member, answer}).v0;
-    func_08B88F44(game, frame.at(4u), result);
-    func_08BE9EEC(game, frame.at(8u), frame.at(4u));
-    if (output != frame.at(8u)) gt_core_holder_reset(game, output, word(game, frame.at(8u)));
-    gt_core_holder_destroy(game, frame.at(8u));
-    const u32 text = word(game, frame.at(4u));
+    const Ptr<u32> result = call_address(game, second_function, {second_target, second_member, answer}).v0;
+    func_08B88F44(game, pointer_cast<Object_08B88F44>(&local_4), result);
+    func_08BE9EEC(game, address_of(local_8), &local_4);
+    if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
+    gt_core_holder_destroy(game, &local_8);
+    const u32 text = local_4;
     if (text - 0xCu != 0x08D74FD0u) {
         const u32 count = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) func_08B8542C(game, text - 0xCu);
@@ -72,7 +75,7 @@ GT_FUNCTION(0x08BEB7BCu, func_08BEB7BC, Void, (Game &game, Ptr<Object_08BEB7BC> 
 // Drops the record at `buffer` from the vector at `container` (0x30-byte records, end at +4): the later records move
 // down by one (the 0x2C bytes after +0), the end drops, the last record's destructor (vtable slot 0) runs; returns buffer.
 GT_FUNCTION(0x08BECA44u, func_08BECA44, Word, (Game &game, Ptr<Object_08BE5A78> container, u32 buffer)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_0897434C> end = pointer_cast<Object_0897434C>(container->f4);
     if (buffer + 0x30u != end) {
         const s32 units = signed_of(end - (buffer + 0x30u)) >> 4;
@@ -96,7 +99,7 @@ GT_FUNCTION(0x08BECA44u, func_08BECA44, Word, (Game &game, Ptr<Object_08BE5A78> 
 // Removes the record at `destination` from the vector at `self` (0x28-byte records, end at +4): the later records move
 // down by one (the 0x24 bytes after +0), the end drops, the last record's destructor (vtable slot 0) runs; returns destination.
 GT_FUNCTION(0x08BF4814u, func_08BF4814, Word, (Game &game, Ptr<Object_08BE5A78> self, u32 destination)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(self->f4);
     if (destination + 0x28u != end) {
         const s32 units = signed_of(end - (destination + 0x28u)) >> 3;

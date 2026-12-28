@@ -19,7 +19,7 @@ u32 pack_floats(Game &game, u32 floats) {
 GT_FUNCTION(0x08B57420u, func_08B57420, Word, (Game &game, u32 mode, u32 selector, Ptr<Object_08B57420_2> floats)) {
     constexpr u32 kJumpTable = 0x08C956C8u;
     constexpr u32 kListPointer = 0x08D6CE5Cu;
-    const Frame original_frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (mode == 2u) {
         return 2u;
     }

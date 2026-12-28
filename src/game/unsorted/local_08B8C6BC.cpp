@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A7.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
@@ -26,7 +27,9 @@ namespace {
 // The original tests first[0] against 0x08B867AC and first[1] against 0 on the way, and stores the same two words on
 // every path.
 u32 bound_node_u32(Game &game, u32 a0, u32 a1, u32 first, u32 second, u32 third, u32 vtable) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
     put(game, frame.at(0x10u), a0);
     const u32 f0 = word(game, first), f1 = word(game, first + 4u);
     const u32 s0 = word(game, second), t0 = word(game, third), s1 = word(game, second + 4u);
@@ -42,10 +45,10 @@ u32 bound_node_u32(Game &game, u32 a0, u32 a1, u32 first, u32 second, u32 third,
     put(game, object + 0x28u, t1);
     put(game, object + 0x24u, t0);
     func_08A69D68(game, frame.at(8u));
-    put(game, frame.at(0u), object);
-    func_08A5D414(game, frame.at(4u), frame.at(0u));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), frame.at(4u));
-    return gt_core_holder_destroy(game, frame.at(4u));
+    local_0 = object;
+    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A7C5C8(game, word(game, frame.at(0x10u)), &local_4);
+    return gt_core_holder_destroy(game, &local_4.f0);
 }
 
 // bound_node(out, _, first, second, third) with the member's vtable: the same bound-call node as batch 104's
@@ -56,7 +59,9 @@ u32 bound_node_u32(Game &game, u32 a0, u32 a1, u32 first, u32 second, u32 third,
 // The original tests first[0] against 0x08B867AC and first[1] against 0 on the way, and stores the same two words on
 // every path.
 void bound_node_void(Game &game, u32 a0, u32 a1, u32 first, u32 second, u32 third, u32 vtable) {
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
     put(game, frame.at(0x10u), a0);
     const u32 f0 = word(game, first), f1 = word(game, first + 4u);
     const u32 s0 = word(game, second), t0 = word(game, third), s1 = word(game, second + 4u);
@@ -72,10 +77,10 @@ void bound_node_void(Game &game, u32 a0, u32 a1, u32 first, u32 second, u32 thir
     put(game, object + 0x28u, t1);
     put(game, object + 0x24u, t0);
     func_08A69D68(game, frame.at(8u));
-    put(game, frame.at(0u), object);
-    func_08A5D414(game, frame.at(4u), frame.at(0u));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), frame.at(4u));
-    gt_core_holder_destroy(game, frame.at(4u));
+    local_0 = object;
+    func_08A5D414(game, &local_4.f0, address_of(local_0));
+    func_08A7C5C8(game, word(game, frame.at(0x10u)), &local_4);
+    gt_core_holder_destroy(game, &local_4.f0);
 }
 
 } // namespace

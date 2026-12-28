@@ -63,7 +63,7 @@ GT_FUNCTION(0x08865F04u, func_08865F04, Void, (Game &game, Ptr<Object_08865F04> 
 // the source's value and refines it twice through the outputs (the first n are 48 bytes apart) or a local holder.
 GT_FUNCTION(0x088661B8u, func_088661B8, Void, (Game &game, Ptr<u8> out, u32 size, Ptr<Object_088661B8_2> record, Ptr<Object_088661B8_3> source, s32 count, Ptr<Object_088661B8_5> outputs)) {
     constexpr u32 kLock = 0x08CE2DCCu;
-    Frame frame(game, 0x50u);
+    GT_FRAME(0x50u);
     gt_libc_memset(game, out, 0u, size);
     gt_libc_page_heap_heap_lock(game, kLock);
     func_088666E8(game);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08866FA8u, func_08866FA8, Void, (Game &game)) {
 
 // v0 = 0x08867150(word at *a0, a1, a2, a3, t0).
 GT_FUNCTION(0x0886724Cu, func_0886724C, Word, (Game &game, Ptr<Object_0886724C> a0, u32 a1, Ptr<Vector3> a2, Ptr<Object_08867150_3> a3, Ptr<float> a4)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     return func_08867150(game, a0->f0, a1, a2, a3, a4);
 }
 

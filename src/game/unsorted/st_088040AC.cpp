@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088040AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/08A5.hpp"
@@ -27,7 +28,7 @@ using namespace structured;
 // jump target a0 becomes that address (its upper half otherwise). The jump through t9 itself is the original `lui 0x0`.
 GT_FUNCTION(0x088040ACu, func_088040AC, Word, (Game &game)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_08B7684C(game, 0x08C7C430u, 0x08CE1404u);
     }
     const u32 flag = word(game, 0x08C7C42Cu);
@@ -39,7 +40,7 @@ GT_FUNCTION(0x088040ACu, func_088040AC, Word, (Game &game)) {
 // Teardown chain: runs the cleanup functions in order with the object and the extra argument, then tail-calls 0x08AC4398.
 GT_FUNCTION(0x088056F8u, func_088056F8, Void, (Game &game, Ptr<Object_088056F8> self, u32 value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         func_088057CC(game);
         func_08805B1C(game, self, value);
         func_08805774(game);
@@ -57,7 +58,7 @@ GT_FUNCTION(0x088056F8u, func_088056F8, Void, (Game &game, Ptr<Object_088056F8> 
 // Sends the object and an argument to 0x08B2E434 and the object's word to 0x08B36264, then runs 0x08805C70 and passes a
 // state with two cleared words to 0x08B19F10. Returns that last call's result.
 GT_FUNCTION(0x08805B1Cu, func_08805B1C, Void, (Game &game, Ptr<Object_088056F8> self, u32 value)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     func_08B2E434(game);
     func_08B36264(game, self->f0, value);
     func_08805C70(game);
@@ -73,7 +74,7 @@ GT_FUNCTION(0x08805CF4u, func_08805CF4, Word, (Game &game)) {
     const Ptr<s8> flag = 0x08CE28D0u;
     const u32 entry = 0x08CE28D8u;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         if (*flag == 0) {
             if (static_cast<u32>(func_08B6441C(game, flag)) != 0u) {
                 func_08AA3034(game, entry);
@@ -88,7 +89,7 @@ GT_FUNCTION(0x08805CF4u, func_08805CF4, Word, (Game &game)) {
 // Clears the object (0x08B36018(object, 0, 0x10488)), then fills 90 blocks of 10 records each at +0x5550 and +0x10050
 // with -1 and the flag 0x481907FF, 90 counter entries at +0x5550's block list and 102 (-1, flag) pairs at +0xFD20.
 GT_FUNCTION(0x08805D9Cu, func_08805D9C, Void, (Game &game, Ptr<Object_08805D9C> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     gt_libc_memset(game, address_of(object->f0), 0u, 0x00010488u);
     const u32 flag = 0x481907FFu;
     Ptr<Object_08805D9C_cursor> cursor = address_of(object->f10050);
@@ -146,12 +147,13 @@ GT_FUNCTION(0x08805D9Cu, func_08805D9C, Void, (Game &game, Ptr<Object_08805D9C> 
 // Initialises the object held at word(holder): formats a 0x64-length text with 0x08B86E98, releases it, then registers the
 // three handlers 0x08806408, 0x08806558 and 0x08806628 under names 0x08C97DFC, 0x08C97E08 and 0x08C97E10.
 GT_FUNCTION(0x088061D8u, func_088061D8, Void, (Game &game, Ptr<Object_088061D8> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08808D54> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    adhoc_new_integer_object(game, frame.at(0u), 0x64u);
-    func_08B86E98(game, object, 0x08C97DF0u, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), 0x64u);
+    func_08B86E98(game, object, 0x08C97DF0u, &local_0);
+    gt_core_holder_destroy(game, &local_0);
     struct Registration {
         u32 name;
         u32 handler;
@@ -167,16 +169,17 @@ GT_FUNCTION(0x088061D8u, func_088061D8, Void, (Game &game, Ptr<Object_088061D8> 
 // Builds a counted string and a 0x38-byte block on the frame, makes a handle for the block (frame +8), registers six
 // (name, function) pairs on the handle, attaches it to the object's word with 0x08A7CE50(0x08C9803C) and releases the handle.
 GT_FUNCTION(0x088089D4u, func_088089D4, Void, (Game &game, Ptr<Object_08805D60> object)) {
-    Frame frame(game, 0x20u);
-    const u32 handle_slot = frame.at(0x8u);
-    const u32 text = frame.at(0u);
-    func_08A69B3C(game, text, 0x08C9802Cu);
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, handle_slot, 8u);
+    GT_LOCAL(Object_08A69B3C, text, 0u);
+    func_08A69B3C(game, &text, 0x08C9802Cu);
     const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 0x4u);
-    func_08A7E914(game, block, text);
-    put(game, frame.at(0x4u), block);
-    func_08A76AB4(game, handle_slot, frame.at(0x4u));
-    func_08A69D68(game, text);
-    Ptr<Object_08808D54> handle = word(game, handle_slot);
+    func_08A7E914(game, block, &text.f0);
+    local_4 = block;
+    func_08A76AB4(game, &handle_slot, address_of(local_4));
+    func_08A69D68(game, &text.f0);
+    Ptr<Object_08808D54> handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 created = func_08808518(game);
     func_08A7CAD4(game, handle, 0x08C9803Cu, created);
@@ -184,14 +187,14 @@ GT_FUNCTION(0x088089D4u, func_088089D4, Void, (Game &game, Ptr<Object_08805D60> 
                                     {0x08C98064u, 0x088095C0u}, {0x08C98070u, 0x08809574u},
                                     {0x08C9807Cu, 0x08809528u}, {0x08C9808Cu, 0x088094DCu}};
     for (const auto &method : kMethods) {
-        const Ptr<Object_08808D54> current = word(game, handle_slot);
+        const Ptr<Object_08808D54> current = handle_slot;
         if (current == 0u) gt_core_null_object_check(game);
         func_08B86FB0(game, current, method[0], method[1]);
     }
     const Ptr<Object_08808D54> target = object->f0;
     if (target == 0u) gt_core_null_object_check(game);
-    func_08A7CE50(game, target, handle_slot);
-    gt_core_holder_destroy(game, handle_slot);
+    func_08A7CE50(game, target, pointer_cast<Object_08A7CE50_1>(&handle_slot));
+    gt_core_holder_destroy(game, &handle_slot);
 }
 
 } // namespace gt::game

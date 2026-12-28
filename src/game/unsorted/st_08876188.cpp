@@ -31,7 +31,7 @@ using namespace st_08876188;
 // at self+0x10 is set, calls its vtable slot 0 with (object, word(self+0xC)); clears self+0xC and self+0x10 and stores
 // the base vtable 0x08CBF428 at self. Leaves v0 = 0x08CBF428.
 GT_FUNCTION(0x08882DC0u, func_08882DC0, Word, (Game &game, Ptr<Object_08881A4C> self)) {
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {31u, 8u}});
     const Ptr<Object_088737EC> first = self->fC;
     const Ptr<Object_0886AF24> second = self->f8;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08882DC0u, func_08882DC0, Word, (Game &game, Ptr<Object_08881A4C> 
 // 1000.0f), passes it to 0x088D9C70(self+4, low, high, milliseconds, extra), converts the ticks to seconds through
 // 0x08B6EF68 (halving first when 0x08B6EE4C says they are not positive) and posts it to 0x088936A4(word(self+0x18)).
 GT_FUNCTION(0x0888B980u, func_0888B980, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 low, u32 high, s32 milliseconds, u32 extra)) {
-    Frame frame(game, 0xB0u);
+    GT_FRAME(0xB0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0xA0u}, {17u, 0xA4u}, {18u, 0xA8u}, {31u, 0xACu}});
     const float length = static_cast<float>(milliseconds) / 1000.0f;
     const Ptr<Object_08865F04_2> source = self->f4;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x0888B980u, func_0888B980, Word, (Game &game, Ptr<Object_0888B1F8> 
 // when some entry's first float is above 0, links a stack record into self[0xB88][0x68] and draws each element whose entry is lit.
 GT_FUNCTION(0x0889B810u, func_0889B810, Void, (Game &game, Ptr<Object_0889B810> self, u32 a1)) {
     const u32 flag = a1 & 0xFFu;
-    Frame frame(game, 0xA0u);
+    GT_FRAME(0xA0u);
     const Ptr<Object_0889B810_holder> holder = self->f58;
     put(game, frame.at(0x50u), flag);
     if (holder == 0u) return;

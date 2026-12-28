@@ -32,7 +32,7 @@ u32 flag_then_slot(Game &game, u32 self, u32 index, u32 slot_offset) {
 } // namespace
 
 GT_FUNCTION(0x089D9E8Cu, func_089D9E8C, Word, (Game &game, Ptr<Object_089D9E8C> a0, u32 a1, u32 a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const Ptr<Object_089D9E8C> self = a0;
         const u32 index = a1;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x089D9E8Cu, func_089D9E8C, Word, (Game &game, Ptr<Object_089D9E8C> 
 }
 
 GT_FUNCTION(0x089D9FF8u, func_089D9FF8, Word, (Game &game, Ptr<Object_089D9E8C> a0, u32 a1, Ptr<Object_089D7530_1> a2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     {
         const Ptr<Object_089D9E8C> self = a0;
         const u32 index = a1;

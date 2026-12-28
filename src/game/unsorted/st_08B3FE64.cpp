@@ -15,7 +15,7 @@ using namespace structured;
 // (self, argument): resets `self` with 0x08B3F838, stores `argument` with 0x08B3F7B4, then tail-calls 0x08B3F7A8(self, 2).
 GT_FUNCTION(0x08B3FE64u, func_08B3FE64, Word, (Game &game, Ptr<u8> self, u32 value)) {
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         func_08B3F838(game, self);
         func_08B3F7B4(game, pointer_cast<Object_08B3F7B4>(self), value);
@@ -28,7 +28,7 @@ GT_FUNCTION(0x08B3FE64u, func_08B3FE64, Word, (Game &game, Ptr<u8> self, u32 val
 GT_FUNCTION(0x08B40080u, func_08B40080, Void, (Game &game, Ptr<Object_08B08450> self)) {
     u32 target;
     {
-        Frame frame(game, 0x10u);
+        GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         const Ptr<Object_08B46270> first = self->fB0;
         call_virtual(game, first, 0x74u, {first, 0x08B41AD0u, self});
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08B40080u, func_08B40080, Void, (Game &game, Ptr<Object_08B08450> 
 // (0x4E21, frame block, 0xC, 1, the word at +0xC0) and stores -1 at +0xC0; on a negative answer it stores -1 at +0xC0
 // and 1 at +0xB8. v0 is the answer (or -1), v1 is 1 after the 1 path.
 GT_FUNCTION(0x08B408B0u, func_08B408B0, Void, (Game &game, Ptr<Object_08B08450> object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const u32 answer = call_virtual(game, object->fB0, 0x48u, {object->fB0, object->fC0}).v0;
     if (answer == 1u) {
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08B408B0u, func_08B408B0, Void, (Game &game, Ptr<Object_08B08450> 
 // whether it was non-zero. v1 holds the same answer.
 GT_FUNCTION(0x08B40950u, func_08B40950, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B40950_1> probe, u32 value2, u32 value3, u32 value4, u32 a5)) {
     const u32 byte5 = a5 & 0xFFu;
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
     if (call_virtual(game, self, 0xA4u, {self}).v0 == 0u) {
         return 0u;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08B40950u, func_08B40950, Word, (Game &game, Ptr<Object_08B08450> 
 
 // (self, probe, value2): calls 0x08B40950 with a three-word zero frame block as the out-record and the constants 4, 0xC, 1.
 GT_FUNCTION(0x08B40A40u, func_08B40A40, Void, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B40A40_1> probe, u32 value2)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     put(game, frame.at(8u), value2);
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08B40D30u, func_08B40D30, Void, (Game &game, u32 self, u32 a1, u32
 // + 0xC; a non-null result gets byte + 5 set to 1 and answers 1. Otherwise answers 0x18.
 GT_FUNCTION(0x08B41320u, func_08B41320, Void, (Game &game, u32 a0, u32 second, u32, Ptr<Object_08B41320_3> source, u32 kind)) {
     const u32 owner = a0 + 0x8DCu;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     if (kind != 0x18u) return;
     const u32 third = source->f8;
     const u32 fourth = source->fC;

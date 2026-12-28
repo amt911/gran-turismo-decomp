@@ -33,33 +33,38 @@ u32 assign_bool_582(Game &game, u32 target, u32 slot, u32 value) {
 
 // Writes the path's name (mode 0) or passes it to the owner object (mode 1); source is forwarded to the name lookup.
 GT_FUNCTION(0x08A09274u, func_08A09274, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_08A09274_3> args)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
     const auto release = [&](u32 data) {
         if (data - 0xCu != 0x08D74FD0u) {
             if (s32(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, data - 0xCu);
         }
     };
     if (mode == 0u) {
-        func_08A08228(game, frame.at(0xCu), source);
-        const Ptr<Object_08A08384_1> name = word(game, frame.at(0xCu));
+        func_08A08228(game, address_of(local_C), source);
+        const Ptr<Object_08A08384_1> name = local_C;
         if (name == 0u) gt_core_null_object_check(game);
-        func_08A08384(game, frame.at(0x10u), name);
-        func_08A6D2D4(game, frame.at(0x14u), frame.at(0x10u));
-        if (out != frame.at(0x14u)) gt_core_holder_reset(game, out, word(game, frame.at(0x14u)));
-        gt_core_holder_destroy(game, frame.at(0x14u));
-        release(word(game, frame.at(0x10u)));
-        return gt_core_holder_destroy(game, frame.at(0xCu));
+        func_08A08384(game, address_of(local_10), name);
+        func_08A6D2D4(game, &local_14, &local_10);
+        if (out != address_of(local_14)) gt_core_holder_reset(game, out, local_14);
+        gt_core_holder_destroy(game, &local_14);
+        release(local_10);
+        return gt_core_holder_destroy(game, &local_C);
     }
     if (mode == 1u) {
-        func_08A08228(game, frame.at(8u), source);
-        const u32 owner = word(game, frame.at(8u));
+        func_08A08228(game, address_of(local_8), source);
+        const u32 owner = local_8;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 object = args->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        call_virtual(game, object, 0xCu, {frame.at(4u), object});
-        func_08A07468(game, owner, frame.at(4u));
-        release(word(game, frame.at(4u)));
-        return gt_core_holder_destroy(game, frame.at(8u));
+        call_virtual(game, object, 0xCu, {address_of(local_4), object});
+        func_08A07468(game, owner, address_of(local_4));
+        release(local_4);
+        return gt_core_holder_destroy(game, &local_8);
     }
     return 1u;
 }
@@ -67,7 +72,7 @@ GT_FUNCTION(0x08A09274u, func_08A09274, Word, (Game &game, u32 out, u32 source, 
 // Takes the settings record reached from the object, refreshes it when its byte +4 is set, and stores the value of
 // 0x08B327AC(0x08D69170, 0) as a boolean object in the holder `object`.
 GT_FUNCTION(0x08A2B5DCu, MSystemUtility_disconnectAdHoc, Word, (Game &game, u32 object)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08B0980C> owner = func_08B0979C(game);
     const Ptr<Object_08B2F44C> record = func_08B09A04(game, owner);
     if (record->f4 != 0u) func_08B3027C(game, record);
@@ -78,7 +83,7 @@ GT_FUNCTION(0x08A2B5DCu, MSystemUtility_disconnectAdHoc, Word, (Game &game, u32 
 // Stores a boolean object in the holder target. With mode (a2) 1 the value is looked up by the key that the object in the
 // holder holder gives (virtual +0x3C), otherwise by key 0.
 GT_FUNCTION(0x08A2F1C8u, MPDINetwork_isInitializedCommunicator, Word, (Game &game, u32 target, u32, u32 mode, Ptr<Object_08A2F1C8_3> holder)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     u32 key = 0u;
     u32 slot = frame.at(0u);
     if (mode == 1u) {
@@ -93,14 +98,14 @@ GT_FUNCTION(0x08A2F1C8u, MPDINetwork_isInitializedCommunicator, Word, (Game &gam
 
 // Stores byte +6 of the singleton's settings record as a boolean object in the holder a0.
 GT_FUNCTION(0x08A30918u, MPDINetwork_isAdHocMatchingEntryOpen, Word, (Game &game, u32 target)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const Ptr<Object_08A30918_record> record = func_08B09A04(game, word(game, 0x08CF6648u));
     return assign_bool_582(game, target, frame.at(0u), record->f6);
 }
 
 // Stores the value of 0x08B31AB4(0x08D69170) as a boolean object in the holder a0.
 GT_FUNCTION(0x08A30D5Cu, MNetworkInterface_isUp, Word, (Game &game, u32 target)) {
-    Frame frame(game, 0x20u);
+    GT_FRAME(0x20u);
     const u32 value = func_08B31AB4(game, 0x08D69170u);
     return assign_bool_582(game, target, frame.at(0u), value);
 }

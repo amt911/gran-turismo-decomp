@@ -23,7 +23,9 @@ namespace {
 // (+0x18) to its neighbour's against the 2D point of `probe`; a hit adds a correction to body + 0x1C, the last case also marking
 // the record. Returns 0.
 GT_FUNCTION(0x088AC1D4u, func_088AC1D4, Float, (Game &game, Ptr<Object_088AC1D4> probe, Ptr<Object_088AB42C> body)) {
-    Frame frame(game, 0x60u);
+    GT_FRAME(0x60u);
+    GT_LOCAL(float[2], local_0, 0u);
+    GT_LOCAL(float[2], local_8, 8u);
     u32 entry = probe + 0x10u;
     const s32 shift = probe->fC;
     if (shift < 0) entry += static_cast<u32>(shift) << 4;
@@ -79,9 +81,9 @@ GT_FUNCTION(0x088AC1D4u, func_088AC1D4, Float, (Game &game, Ptr<Object_088AC1D4>
             if (!(edge_squared == zero)) ratio = fpu_sub(fpu_mul(edge_x, -x), cross_part) / edge_squared;
             const float out_y = fpu_add(y, fpu_mul(ratio, edge_y));
             const float out_x = fpu_add(x, fpu_mul(ratio, edge_x));
-            put_float(game, frame.at(0xCu), out_y);
-            put_float(game, frame.at(8u), out_x);
-            func_08B4AC30(game, address_of(total->f0), address_of(total->f0), frame.at(8u));
+            local_8[1] = out_y;
+            local_8[0] = out_x;
+            func_08B4AC30(game, address_of(total->f0), address_of(total->f0), &local_8[0]);
             func_088AB798(game, body, address_of(body->f18), 0u);
         };
         if (along < zero) {
@@ -102,22 +104,22 @@ GT_FUNCTION(0x088AC1D4u, func_088AC1D4, Float, (Game &game, Ptr<Object_088AC1D4>
         }
         const float away_x = fpu_sub(fpu_mul(along, ray_x), from_record_x);
         const float away_y = fpu_sub(fpu_mul(along, ray_y), from_record_y);
-        put_float(game, frame.at(0u), away_x);
-        put_float(game, frame.at(4u), away_y);
-        const float distance = func_08B4A708(game, frame.at(0u));
+        local_0[0] = away_x;
+        local_0[1] = away_y;
+        const float distance = func_08B4A708(game, pointer_cast<Object_088AB868_2>(&local_0[0]));
         if (float_of(0x3E800000u) < distance) {
             const float scale = signed_of(step) < 8 ? one - along : -along;
             const float scaled_y = fpu_mul(ray_y, scale);
             // The two branches differ only in which NaN operand comes first.
             const float scaled_x = signed_of(step) < 8 ? fpu_mul(scale, ray_x) : fpu_mul(ray_x, scale);
-            put_float(game, frame.at(4u), scaled_y);
-            put_float(game, frame.at(0u), scaled_x);
-            func_08B4AC0C(game, address_of(total->f0), address_of(total->f0), frame.at(0u));
+            local_0[1] = scaled_y;
+            local_0[0] = scaled_x;
+            func_08B4AC0C(game, address_of(total->f0), address_of(total->f0), &local_0[0]);
             func_088AB798(game, body, address_of(body->f18), 0u);
             step = next;
             continue;
         }
-        func_08B4AC0C(game, address_of(total->f0), address_of(total->f0), frame.at(0u));
+        func_08B4AC0C(game, address_of(total->f0), address_of(total->f0), &local_0[0]);
         func_088AB798(game, body, address_of(body->f18), 0u);
         const u32 flags = record->f20;
         const float direction_y = fpu_mul(ray_y, inverse_length);

@@ -13,7 +13,7 @@ using namespace structured;
 // Asks the two objects of each of the four slots of self (virtual +0x24) and returns how many answered yes; the first
 // `limit` of them are stored in the array `out`, when there is one. A set bit of the mask at self + 0x2C skips a slot.
 GT_FUNCTION(0x088F8BACu, func_088F8BAC, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<u32> out, u32 a2)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                         {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
     put(game, frame.at(0x0u), a2);
@@ -38,17 +38,18 @@ GT_FUNCTION(0x088F8BACu, func_088F8BAC, Word, (Game &game, Ptr<Object_08865F04_2
 // Collects into the array `out` (at most `limit`) the objects of the four slots of self that accept `subject` (virtual
 // +0x28); returns how many. A set bit of the mask at self + 0x2C skips a slot.
 GT_FUNCTION(0x088F8EE8u, func_088F8EE8, Word, (Game &game, u32 self, u32 subject, u32 a2, u32 a3)) {
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                         {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
-    put(game, frame.at(0x0u), a2);
+    local_0 = a2;
     put(game, frame.at(0x4u), a3);
     put(game, frame.at(0x8u), self + 0x2Cu);
     u32 count = 0u;
     for (u32 index = 0u; index != 4u; ++index) {
         const Ptr<u32> mask = word(game, frame.at(0x8u));
         if ((mask[index >> 5] >> (index & 31u)) & 1u) continue;
-        Ptr<u32> destination = word(game, frame.at(0x0u)) + count * 4u;
+        Ptr<u32> destination = local_0 + count * 4u;
         for (u32 side = 0u; side != 2u; ++side) {
             const u32 object = word(game, self + index * 8u + 4u + side * 4u);
             if (object == 0u || call_virtual(game, object, 0x28u, {object, subject}).v0 == 0u) continue;

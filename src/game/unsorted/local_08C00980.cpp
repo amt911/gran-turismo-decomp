@@ -15,7 +15,7 @@ namespace {
 // again). v0 / v1 are the last release's.
 void clear_circular_list(Game &game, u32 sentinel) {
     u32 kept_s0 = 0u;
-    Frame frame(game, 0x10u);
+    GT_FRAME(0x10u);
     u32 node = word(game, sentinel);
     if (node == sentinel) return;
     for (;;) {

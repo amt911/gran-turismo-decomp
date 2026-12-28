@@ -26,7 +26,7 @@ void release(Game &game, u32 chars, u32 allocator_slot) {
 GT_FUNCTION(0x08988264u, func_08988264, Void, (Game &game, Ptr<Object_08988264> self, Ptr<Object_08970758_1> lookup)) {
     constexpr u32 kText = 0x08CA3960u;
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
-    Frame frame(game, 0x40u);
+    GT_FRAME(0x40u);
     func_08B88F44(game, frame.at(0x8u), address_of(self->f4));
     func_08B85EB8(game, frame.at(0x4u), kText, frame.at(0x3u));
 
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08988264u, func_08988264, Void, (Game &game, Ptr<Object_08988264> 
     const u32 found = func_08987A74(game, lookup, frame.at(0x14u));
     if (found == 0x101u) {
         const Ptr<s8> entry = word(game, frame.at(0x14u));
-        const Ptr<u16> dst = self->f4.f8;
+        const Ptr<u16> dst = self->fC;
         const u32 value = func_08985D80(game, entry);
         *dst = value;
     }

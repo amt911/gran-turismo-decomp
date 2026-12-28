@@ -14,20 +14,23 @@ namespace {
 // second temporary at sp+8 comes from func_08824774, func_08A52AB8(sp, second, value, -1, 0, 0) builds the result,
 // which is assigned to a0 when a0 is not sp; both temporaries are released. v0 = the last release's answer.
 u32 build_value_from_temporaries(Game &game, u32 out, u32 a1, u32 accessor) {
-    Frame frame(game, 0x30u);
-    func_088248E4(game, frame.at(4u), a1);
-    u32 first = word(game, frame.at(4u));
+    GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    func_088248E4(game, &local_4, a1);
+    u32 first = local_4;
     if (first == 0u) gt_core_null_object_check(game);
     first = word(game, first + 0x14u);
-    gt_core_holder_destroy(game, frame.at(4u));
+    gt_core_holder_destroy(game, &local_4);
     const u32 value = call_address(game, accessor, {first}).v0;
-    func_08824774(game, frame.at(8u));
-    const u32 second = word(game, frame.at(8u));
+    func_08824774(game, address_of(local_8));
+    const u32 second = local_8;
     if (second == 0u) gt_core_null_object_check(game);
-    func_08A52AB8(game, frame.at(0u), second, value, 0xFFFFFFFFu, 0u, 0u);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
-    return gt_core_holder_destroy(game, frame.at(8u));
+    func_08A52AB8(game, &local_0, second, value, 0xFFFFFFFFu, 0u, 0u);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    gt_core_holder_destroy(game, &local_0);
+    return gt_core_holder_destroy(game, &local_8);
 }
 
 } // namespace
