@@ -23,12 +23,12 @@ using namespace structured;
 // null; a tree whose node count reaches 0 after an update or erase is destroyed and the dictionary's tree cleared.
 GT_FUNCTION(0x08A7A0D8u, func_08A7A0D8, Void, (Game &game, Ptr<Object_08A7A0D8> self, Ptr<u32> key, Ptr<Object_08A7546C_2> value)) {
     GT_FRAME(0x50u);
-    const u32 empty_ref = frame.at(0x00u);
-    const u32 empty_ref2 = frame.at(0x04u);
-    const u32 symbol = frame.at(0x08u);
-    const u32 symbol2 = frame.at(0x0Cu);
-    const u32 symbol3 = frame.at(0x10u);
-    const u32 symbol4 = frame.at(0x14u);
+    GT_LOCAL(u32, empty_ref, 0u);
+    GT_LOCAL(u32, empty_ref2, 4u);
+    GT_LOCAL(u32, symbol, 8u);
+    GT_LOCAL(u32, symbol2, 0xCu);
+    GT_LOCAL(u32, symbol3, 0x10u);
+    GT_LOCAL(u32, symbol4, 0x14u);
     const auto insert_node = [&](Ptr<Object_089BA6E8_2> tree, Ptr<Object_08B5F174> hint, Ptr<u32> empty, Ptr<u32> name, Ptr<u32> copy) {
         func_08A76AA0(game, empty);
         func_08A6972C(game, name, key);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A7A0D8u, func_08A7A0D8, Void, (Game &game, Ptr<Object_08A7A0D8> 
         const Ptr<Object_08B5F174> hint = func_08C25AF4(game, header, key);
         Ptr<Object_08B5F174> node = hint;
         if (hint == end || *key < hint->f10.f0)
-            node = insert_node(header, hint, empty_ref, symbol, symbol2);
+            node = insert_node(header, hint, &empty_ref, &symbol, &symbol2);
         else
             {}
         assign_value(node);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A7A0D8u, func_08A7A0D8, Void, (Game &game, Ptr<Object_08A7A0D8> 
         const Ptr<Object_08B5F174> hint = func_08C25AF4(game, tree, key);
         Ptr<Object_08B5F174> node = hint;
         if (hint == end || *key < hint->f10.f0)
-            node = insert_node(tree, hint, empty_ref2, symbol3, symbol4);
+            node = insert_node(tree, hint, &empty_ref2, &symbol3, &symbol4);
         else
             {}
         assign_value(node);
@@ -149,6 +149,7 @@ GT_FUNCTION(0x08A7BD0Cu, func_08A7BD0C, Word, (Game &game, u32 selector, u32 pri
 // virtual +0x40, signed on the high word. Built in a frame temporary that is dropped afterwards.
 GT_FUNCTION(0x08A83AC0u, func_08A83AC0, Word, (Game &game, Ptr<Object_08A83AC0> self, u32 out, u32, Ptr<Object_08A83AC0_3> ptr)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = ptr->f0;
     const u32 low = self->f18;
     const u32 high = self->f1C;
@@ -159,9 +160,9 @@ GT_FUNCTION(0x08A83AC0u, func_08A83AC0, Word, (Game &game, Ptr<Object_08A83AC0> 
     u32 flag = 0u;
     if (signed_of(high) < signed_of(result_hi)) flag = 1u;
     else if (high == result_hi && low < result_lo) flag = 1u;
-    adhoc_new_bool_object(game, frame.at(0u), flag);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), flag);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Resets the shared pointer at self+0x18 to `destination` (a1) through holder_reset unless it already is that pointer.
@@ -175,11 +176,12 @@ GT_FUNCTION(0x08A84990u, func_08A84990, Word, (Game &game, Ptr<Object_08A84508> 
 // holder `out` (a1) unless that is the slot, then destroys the slot.
 GT_FUNCTION(0x08A888F0u, func_08A888F0, Word, (Game &game, Ptr<Object_08A888F0> self, u32 out)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const float previous = self->f14;
     self->f14 = previous + 1.0f;
-    adhoc_new_float_object(game, frame.at(0u), previous);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_float_object(game, address_of(local_0), previous);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace gt::game

@@ -1,4 +1,7 @@
 // Functions from 08898000 on, in address order.
+#include "gt/types/0892.hpp"
+#include "gt/types/08B5.hpp"
+#include "gt/types/08BA.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0889.hpp"
@@ -371,9 +374,10 @@ GT_FUNCTION(0x088993E4u, func_088993E4, Word, (Game &game, Ptr<Object_08898FF8> 
 GT_FUNCTION(0x088994F8u, func_088994F8, Void, (Game &game, Ptr<Object_08898FF8> self, u32 i, Ptr<Object_088994F8_2> a2)) {
     if (self->fC == 0u) return;
     GT_FRAME(0x20u);
-    (void)func_0892B6B0(game, frame.at(0u), a2);
+    GT_LOCAL(Object_0892B6B0, local_0, 0u);
+    (void)func_0892B6B0(game, &local_0, a2);
     const u32 target = func_088F8D58(game, self->fC, i);
-    if (target != 0u) call_slot(game, target, 0x68u, {target, frame.at(0u)});
+    if (target != 0u) call_slot(game, target, 0x68u, {target, address_of(local_0)});
 }
 
 // Through the object at +0x40 of the record at +0xC (its virtual +0x1C gives r): func_088995CC(this, _,
@@ -832,6 +836,12 @@ GT_FUNCTION(0x0889B5E8u, func_0889B5E8, Void, (Game &game, Ptr<Object_08899D60> 
 // self+8 is set and the car has a reflection list). The result is what the original leaves in v0 on each path.
 GT_FUNCTION(0x0889BAB0u, func_0889BAB0, Word, (Game &game, Ptr<Object_0889BAB0> self, Ptr<Object_0889BAB0_1> scene)) {
     GT_FRAME(0x180u);
+    GT_LOCAL(Object_08BAC0D0_3, local_4, 4u);
+    GT_LOCAL(Object_08BAC0D0_2, local_8, 8u);
+    GT_LOCAL(Object_08BAC0D0_1, local_C, 0xCu);
+    GT_LOCAL(Object_08BAC0D0_4, local_10, 0x10u);
+    GT_LOCAL(Object_08BAC0D0_3, local_14, 0x14u);
+    GT_LOCAL(Object_08BAC0D0_2, local_18, 0x18u);
     const auto car = [&] { return u32(self->f4); };
     const auto car_virtual = [&](u32 slot) {
         const u32 object = word(game, car() + 0xB04u);
@@ -855,50 +865,50 @@ GT_FUNCTION(0x0889BAB0u, func_0889BAB0, Word, (Game &game, Ptr<Object_0889BAB0> 
     put(game, frame.at(0x130u), 0u);
     const GuestResult tint = car_virtual(0x4Cu);
     const u32 colour = frame.at(0x70u);
-    const u32 white = frame.at(0x88u);
+    GT_LOCAL(Object_08BAC0D0, white, 0x88u);
     put(game, frame.at(0x20u), tint.v0);
     put(game, frame.at(0x120u), tint.v0);
     put(game, frame.at(0x24u), tint.v1);
     put(game, frame.at(0x124u), tint.v1);
-    put_float(game, frame.at(0x14u), 0.0f);
+    local_14.f0 = 0.0f;
     put_float(game, frame.at(0x1Cu), 0.0f);
-    put_float(game, frame.at(0x18u), 0.0f);
-    put_float(game, frame.at(0x10u), 1.0f);
-    func_08BAC0D0(game, colour, frame.at(0x1Cu), frame.at(0x18u), frame.at(0x14u), frame.at(0x10u));
+    local_18.f0 = 0.0f;
+    local_10.f0 = 1.0f;
+    func_08BAC0D0(game, colour, frame.at(0x1Cu), &local_18, &local_14, &local_10);
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put_float(game, frame.at(offset), 1.0f);
-    func_08BAC0D0(game, white, frame.at(0xCu), frame.at(8u), frame.at(4u), frame.at(0u));
+    func_08BAC0D0(game, &white, &local_C, &local_8, &local_4, frame.at(0u));
     const float tint_level = float_at(game, frame.at(0x20u));
-    const u32 light_object = frame.at(0x40u);
+    GT_LOCAL(u32[4], light_object, 0x40u);
     put_float(game, frame.at(0x84u), 1.0f);
-    put(game, light_object, 0x08CC23D0u);
-    put(game, light_object + 8u, word(game, frame.at(0x24u)));
-    put(game, light_object + 0xCu, colour);
+    light_object[0] = 0x08CC23D0u;
+    light_object[2] = word(game, frame.at(0x24u));
+    light_object[3] = colour;
     put_float(game, frame.at(0x80u), 1.0f);
-    put(game, light_object + 4u, word(game, frame.at(0x20u)));
+    light_object[1] = word(game, frame.at(0x20u));
     if (light != 0u) {
         put(game, frame.at(0x130u), 1u);
-        call_virtual(game, light, 8u, {light, scene, light_object});
+        call_virtual(game, light, 8u, {light, scene, address_of(light_object[0])});
     }
-    const u32 projection = frame.at(0x98u);
-    put(game, light_object, 0x08CC23E0u);
-    func_08B56790(game, 1u, projection, 0u, 0u);
-    const u32 plane = frame.at(0x50u);
+    GT_LOCAL(Object_08AF4504_1, projection, 0x98u);
+    light_object[0] = 0x08CC23E0u;
+    func_08B56790(game, 1u, address_of(projection), 0u, 0u);
+    GT_LOCAL(Vector4, plane, 0x50u);
     const u32 ground_owner = word(game, car() + 0xB04u);
-    call_virtual(game, ground_owner, 0x20u, {ground_owner, plane});
+    call_virtual(game, ground_owner, 0x20u, {ground_owner, address_of(plane)});
     const u32 point = frame.at(0x34u);
     put_float(game, point + 8u, float_at(game, frame.at(0x30u)));
     put_float(game, point, float_at(game, transform));
-    put_float(game, point + 4u, -((psp_mul(float_at(game, plane), float_at(game, transform)) + psp_mul(float_at(game, plane + 8u), float_at(game, frame.at(0x30u)))) + float_at(game, plane + 0xCu)) / float_at(game, plane + 4u));
-    const float depth = func_08AF52E4(game, plane, point, projection);
+    put_float(game, point + 4u, -((psp_mul(plane.x, float_at(game, transform)) + psp_mul(plane.z, float_at(game, frame.at(0x30u)))) + plane.w) / plane.y);
+    const float depth = func_08AF52E4(game, &plane, point, pointer_cast<Object_08AF52E4_2>(&projection));
     const u32 matrix = frame.at(0xD8u);
-    if (0.0f < depth && !(float_at(game, plane + 4u) == 0.0f)) {
+    if (0.0f < depth && !(plane.y == 0.0f)) {
         func_08B5894C(game, psp_mul(-depth, float_at(game, 0x08CE2FE4u)));
         if (!(tint_level == 0.0f)) {
             func_08B569A0(game);
             func_08B56364(game, 0.0f, float_of(0x3C23D70Au), 0.0f);
-            const u32 flat = frame.at(0x60u);
-            func_08B55140(game, 0x65u, 0xDu, flat);
-            func_08AF5394(game, matrix, flat, plane);
+            GT_LOCAL(Object_08B55140_2, flat, 0x60u);
+            func_08B55140(game, 0x65u, 0xDu, &flat);
+            func_08AF5394(game, matrix, pointer_cast<Vector3>(&flat), &plane.x);
             func_08B566BC(game, matrix);
             func_08B566BC(game, car() + 0x460u);
             func_08B52E00(game, float_at(game, colour), float_at(game, colour + 4u), float_at(game, colour + 8u), float_at(game, colour + 0xCu));
@@ -908,16 +918,16 @@ GT_FUNCTION(0x0889BAB0u, func_0889BAB0, Word, (Game &game, Ptr<Object_0889BAB0> 
         func_08B569A0(game);
         func_08B56364(game, 0.0f, float_of(0x3C23D70Au), 0.0f);
         for (u32 offset = 0u; offset < 0x40u; offset += 4u) put(game, matrix + offset, word(game, 0x08CDD0C0u + offset));
-        const float height = float_at(game, plane + 4u);
-        put_float(game, frame.at(0x10Cu), -float_at(game, plane + 0xCu) / height);
-        put_float(game, frame.at(0xDCu), -float_at(game, plane) / height);
-        put_float(game, frame.at(0xFCu), -float_at(game, plane + 8u) / height);
+        const float height = plane.y;
+        put_float(game, frame.at(0x10Cu), -plane.w / height);
+        put_float(game, frame.at(0xDCu), -plane.x / height);
+        put_float(game, frame.at(0xFCu), -plane.z / height);
         func_08B566BC(game, matrix);
         func_08B566BC(game, car() + 0x460u);
         const float fade = car_virtual(0xECu).f0;
         func_08B52E00(game, float_at(game, colour), float_at(game, colour + 4u), float_at(game, colour + 8u), psp_mul(fade, float_at(game, colour + 0x14u)));
         func_08AFA170(game, list->f0, 2u, list, 0u);
-        func_08B52E00(game, float_at(game, white), float_at(game, white + 4u), float_at(game, white + 8u), float_at(game, white + 0xCu));
+        func_08B52E00(game, white.f0, white.f4, white.f8, white.fC);
         func_0889B810(game, car(), 1u);
         func_08B52E00(game, 1.0f, 1.0f, 1.0f, 1.0f);
         func_08B56940(game);
@@ -942,8 +952,8 @@ GT_FUNCTION(0x0889BAB0u, func_0889BAB0, Word, (Game &game, Ptr<Object_0889BAB0> 
     if (self->f8 != 0u && word(game, car() + 0x68u) != 0u) {
         func_08B56A00(game, 1u);
         func_08B569A0(game);
-        func_08AF4B4C(game, projection, 0.1f, 100.0f);
-        func_08B568DC(game, projection);
+        func_08AF4B4C(game, &projection, 0.1f, 100.0f);
+        func_08B568DC(game, address_of(projection));
         func_08B56A00(game, 0u);
         func_08B58960(game, 0.0f, float_of(0x3C23D70Au));
         func_08AFA170(game, word(game, car() + 0x68u), 0u, list, 0u);
@@ -966,7 +976,7 @@ GT_FUNCTION(0x0889BAB0u, func_0889BAB0, Word, (Game &game, Ptr<Object_0889BAB0> 
     } else {
         func_08AFA170(game, list->f0, foggy ? 5u : 0u, list, 0u);
         func_0889A3C0(game, car());
-        func_08B52E00(game, float_at(game, white), float_at(game, white + 4u), float_at(game, white + 8u), float_at(game, white + 0xCu));
+        func_08B52E00(game, white.f0, white.f4, white.f8, white.fC);
         func_0889B810(game, car(), 0u);
     }
     func_08B56940(game);

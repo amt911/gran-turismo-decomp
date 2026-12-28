@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B35DDC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/088F.hpp"
@@ -147,34 +148,34 @@ GT_FUNCTION(0x0895EE04u, func_0895EE04, Void,
 // `self`. Returns 1 when that happened, else 0.
 GT_FUNCTION(0x08A9FFD0u, func_08A9FFD0, Void, (Game &game, Ptr<u8> self, u32 value, u32 name)) {
     GT_FRAME(0x40u);
-    const u32 text = frame.at(8u);
-    func_08B85EB8(game, text, name, frame.at(1u));
-    const u32 accepted = func_08A69530(game, text);
-    const u32 data = word(game, text);
+    GT_LOCAL(u32, text, 8u);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
+    const u32 accepted = func_08A69530(game, &text);
+    const u32 data = text;
     release_string_102(game.rt, game.ctx, data, frame.at(0u));
     if (accepted == 0u) {
         return;
     }
 
-    const u32 owner = frame.at(0xCu);
-    const u32 found = frame.at(0x10u);
-    const u32 key = frame.at(4u);
-    func_08A9DD14(game, owner);
-    func_08A6D2D4(game, found, 0x08CFF348u);
-    const u32 handle = required_102(game.rt, game.ctx, word(game, owner), 0x08CB277Cu);
+    GT_LOCAL(u32, owner, 0xCu);
+    GT_LOCAL(u32, found, 0x10u);
+    GT_LOCAL(Object_08A69B3C, key, 4u);
+    func_08A9DD14(game, address_of(owner));
+    func_08A6D2D4(game, &found, 0x08CFF348u);
+    const u32 handle = required_102(game.rt, game.ctx, owner, 0x08CB277Cu);
     const Ptr<u32> slot = func_08A9BD30(game, handle);
     const u32 object = required_102(game.rt, game.ctx, *slot, 0x08CB2784u);
-    func_08A69B3C(game, key, name);
-    func_08A7BFD0(game, object, found, key);
-    func_08A69D68(game, key);
+    func_08A69B3C(game, &key, name);
+    func_08A7BFD0(game, object, address_of(found), address_of(key));
+    func_08A69D68(game, &key.f0);
 
-    const Ptr<Object_08A6BFFC> pending = word(game, found);
+    const Ptr<Object_08A6BFFC> pending = found;
     if (pending != 0u) {
         const Ptr<u8> made = func_08A6BFFC(game, pending);
         func_08B7C830(game, self, made, value);
     }
-    gt_core_holder_destroy(game, found);
-    gt_core_holder_destroy(game, owner);
+    gt_core_holder_destroy(game, &found);
+    gt_core_holder_destroy(game, &owner);
 }
 
 // Reserves room for count (a1) entries of stride (a2) bytes (count padded to a multiple of four) in the object (a0): runs
@@ -207,9 +208,11 @@ GT_FUNCTION(0x08B35DDCu, gt_libc_calloc, Word, (Game &game, u32 first, u32 secon
 GT_FUNCTION(0x08B4BDB0u, func_08B4BDB0, Void, (Game &game, Ptr<Vector4> object, float f0)) {
     const float half_angle = psp_mul(f0, 0.5f);
     GT_FRAME(0x20u);
-    func_08B498AC(game, frame.at(0u), frame.at(4u), half_angle);
-    const float first = float_at(game, frame.at(0u));
-    const float second = float_at(game, frame.at(4u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    func_08B498AC(game, address_of(local_0), &local_4, half_angle);
+    const float first = local_0;
+    const float second = local_4;
     object->y = 0.0f;
     object->w = second;
     object->x = first;
@@ -220,9 +223,11 @@ GT_FUNCTION(0x08B4BDB0u, func_08B4BDB0, Void, (Game &game, Ptr<Vector4> object, 
 GT_FUNCTION(0x08B4BEC8u, func_08B4BEC8, Void, (Game &game, Ptr<Vector4> object, float f0)) {
     const float half_angle = psp_mul(f0, 0.5f);
     GT_FRAME(0x20u);
-    func_08B498AC(game, frame.at(0u), frame.at(4u), half_angle);
-    const float first = float_at(game, frame.at(0u));
-    const float second = float_at(game, frame.at(4u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    func_08B498AC(game, address_of(local_0), &local_4, half_angle);
+    const float first = local_0;
+    const float second = local_4;
     object->x = 0.0f;
     object->w = second;
     object->y = first;
@@ -233,9 +238,11 @@ GT_FUNCTION(0x08B4BEC8u, func_08B4BEC8, Void, (Game &game, Ptr<Vector4> object, 
 GT_FUNCTION(0x08B4BFE0u, func_08B4BFE0, Void, (Game &game, Ptr<Vector4> object, float f0)) {
     const float half_angle = psp_mul(f0, 0.5f);
     GT_FRAME(0x20u);
-    func_08B498AC(game, frame.at(0u), frame.at(4u), half_angle);
-    const float first = float_at(game, frame.at(0u));
-    const float second = float_at(game, frame.at(4u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    func_08B498AC(game, address_of(local_0), &local_4, half_angle);
+    const float first = local_0;
+    const float second = local_4;
     object->x = 0.0f;
     object->w = second;
     object->z = first;

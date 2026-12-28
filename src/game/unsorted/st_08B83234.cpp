@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B83234 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A7.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/08A8.hpp"
 #include "gt/types/08A9.hpp"
@@ -292,15 +293,16 @@ GT_FUNCTION(0x08B891ECu, func_08B891EC, Void, (Game &game, Ptr<Object_08B891EC> 
 // to 0x08A7C5C8 for the object a0.
 GT_FUNCTION(0x08B89F70u, func_08B89F70, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32, u32 value)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A9718C> record = func_08A5BC20(game, 0x18u, 4u);
     func_08A80214(game, address_of(record->f0), name);
     record->f0 = 0x08CD45C8u;
-    const u32 holder = frame.at(4u);
+    GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
     record->f14 = value;
-    put(game, frame.at(0u), record);
-    func_08A5D414(game, holder, frame.at(0u));
-    func_08A7C5C8(game, owner, holder);
-    return gt_core_holder_destroy(game, holder);
+    local_0 = record;
+    func_08A5D414(game, &holder.f0, address_of(local_0));
+    func_08A7C5C8(game, owner, &holder);
+    return gt_core_holder_destroy(game, &holder.f0);
 }
 
 // Fills the holders of the array at (*a0)+0x14 with one new long object per 24-byte element of the vector a1, in order when
@@ -308,6 +310,7 @@ GT_FUNCTION(0x08B89F70u, func_08B89F70, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08B8A8A8u, func_08B8A8A8, Void, (Game &game, Ptr<u32> self, Ptr<Object_08B8A8A8_1> list, u32 a2)) {
     const u32 forward = a2 & 0xFFu;
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     const s32 bytes = signed_of(list->f4 - list->f0);
     const u32 count = static_cast<u32>(bytes >> 3) * 0xAAAAAAABu;  // exact division of the size by 24
     if (count == 0u) {
@@ -320,10 +323,10 @@ GT_FUNCTION(0x08B8A8A8u, func_08B8A8A8, Void, (Game &game, Ptr<u32> self, Ptr<Ob
         const Ptr<Object_0881B068> object = *self;
         const Ptr<Object_08B8A8A8_element> element = elements + chosen * 24u;
         const Ptr<Object_0899CB44_from> slot = object->f0[1u].f0 + index * 4u;
-        adhoc_new_long_object(game, frame.at(0u), elements, element->f0, element->f4);
+        adhoc_new_long_object(game, &local_0, elements, element->f0, element->f4);
         ++index;
-        if (slot != frame.at(0u)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), word(game, frame.at(0u)));
-        gt_core_holder_destroy(game, frame.at(0u));
+        if (slot != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), local_0);
+        gt_core_holder_destroy(game, &local_0);
     } while (index < count);
 }
 

@@ -1156,10 +1156,12 @@ GT_FUNCTION(0x08AD6570u, func_08AD6570, Word, (Game &game, Ptr<Object_08AD5F18> 
 GT_FUNCTION(0x08AD6600u, func_08AD6600, Word, (Game &game, Ptr<Object_08AD1D38_1>, Ptr<Object_08AD1F9C_2> out, Ptr<Object_08AD1D38_1>, u32 a3)) {
     out->f0 = 0u;
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     u32 result = 0u;
-    if (func_08ABC430(game, a3, frame.at(0u), frame.at(4u)) != 0u) {
-        out->f4 = (word(game, frame.at(4u)) << 1) | 1u;
-        out->f0 = word(game, frame.at(0u));
+    if (func_08ABC430(game, a3, &local_0, &local_4) != 0u) {
+        out->f4 = (local_4 << 1) | 1u;
+        out->f0 = local_0;
         result = 1u;
     }
     return result;
@@ -1379,9 +1381,11 @@ GT_FUNCTION(0x08AD7460u, func_08AD7460, Word, (Game &game, Ptr<Object_08AD735C> 
 GT_FUNCTION(0x08AD746Cu, func_08AD746C, Word, (Game &game, Ptr<Object_08AD746C> out, float scale, float next_f0)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
-    result = func_08B498AC(game, frame.at(0x0u), frame.at(0x4u), next_f0);
-    const float first = float_at(game, frame.at(0x0u));
-    const float second = float_at(game, frame.at(0x4u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    result = func_08B498AC(game, address_of(local_0), &local_4, next_f0);
+    const float first = local_0;
+    const float second = local_4;
     const float denominator = (first + second) + 1.0f;
     const float difference = (first - second) + 1.0f;
     const float inverse = 1.0f / denominator;
@@ -1406,9 +1410,11 @@ GT_FUNCTION(0x08AD74F8u, func_08AD74F8, Word, (Game &game, Ptr<Object_08AD746C> 
 GT_FUNCTION(0x08AD7504u, func_08AD7504, Word, (Game &game, Ptr<Object_08AD7504> out, float scale, float next_f0)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
-    result = func_08B498AC(game, frame.at(0x0u), frame.at(0x4u), next_f0);
-    const float second = float_at(game, frame.at(0x4u));
-    const float first = float_at(game, frame.at(0x0u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    result = func_08B498AC(game, address_of(local_0), &local_4, next_f0);
+    const float second = local_4;
+    const float first = local_0;
     const float side = second + 1.0f;
     const float denominator = (second + first) + 1.0f;
     const float difference = (first - second) + 1.0f;
@@ -1433,9 +1439,11 @@ GT_FUNCTION(0x08AD759Cu, func_08AD759C, Word, (Game &game, Ptr<Object_08AD7504> 
 GT_FUNCTION(0x08AD75A8u, func_08AD75A8, Word, (Game &game, Ptr<Object_08AD75A8> out, float scale, float angle, float divisor)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
-    result = func_08B498AC(game, frame.at(0u), frame.at(4u), angle);
-    const float half_sine = hot::psp_mul(float_at(game, frame.at(0u)), 0.5f);
-    const float cosine = float_at(game, frame.at(4u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    result = func_08B498AC(game, address_of(local_0), &local_4, angle);
+    const float half_sine = hot::psp_mul(local_0, 0.5f);
+    const float cosine = local_4;
     const float complement = 1.0f - cosine;
     const float ratio = half_sine / divisor;
     const float doubled = hot::psp_mul(cosine, -2.0f);
@@ -1463,9 +1471,11 @@ GT_FUNCTION(0x08AD7658u, func_08AD7658, Word, (Game &game, Ptr<Object_08AD75A8> 
 GT_FUNCTION(0x08AD7664u, func_08AD7664, Word, (Game &game, Ptr<Object_08AD7664> out, float scale, float angle, float divisor)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
-    result = func_08B498AC(game, frame.at(0u), frame.at(4u), angle);
-    const float half_sine = hot::psp_mul(float_at(game, frame.at(0u)), 0.5f);
-    const float cosine = float_at(game, frame.at(4u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    result = func_08B498AC(game, address_of(local_0), &local_4, angle);
+    const float half_sine = hot::psp_mul(local_0, 0.5f);
+    const float cosine = local_4;
     const float ratio = half_sine / divisor;
     const float negated_sum = -1.0f - cosine;
     const float doubled = hot::psp_mul(cosine, -2.0f);
@@ -1493,9 +1503,11 @@ GT_FUNCTION(0x08AD7724u, func_08AD7724, Word, (Game &game, Ptr<Object_08AD7664> 
 GT_FUNCTION(0x08AD7730u, func_08AD7730, Word, (Game &game, Ptr<Object_08AD7730> out, float scale, float angle, float divisor)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
-    result = func_08B498AC(game, frame.at(0u), frame.at(4u), angle);
-    const float ratio = hot::psp_mul(float_at(game, frame.at(0u)), 0.5f) / divisor;
-    const float doubled = hot::psp_mul(float_at(game, frame.at(4u)), -2.0f);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    result = func_08B498AC(game, address_of(local_0), &local_4, angle);
+    const float ratio = hot::psp_mul(local_0, 0.5f) / divisor;
+    const float doubled = hot::psp_mul(local_4, -2.0f);
     const float sum = ratio + 1.0f;
     const float difference = 1.0f - ratio;
     const float negated = -ratio;
@@ -1527,9 +1539,11 @@ GT_FUNCTION(0x08AD792Cu, func_08AD792C, Word, (Game &game, Ptr<Object_08AD77F0> 
 GT_FUNCTION(0x08AD7938u, func_08AD7938, Word, (Game &game, Ptr<Object_08AD7938> out, float scale, float next_f0, float divisor)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
-    result = func_08B498AC(game, frame.at(0x0u), frame.at(0x4u), next_f0);
-    const float ratio = hot::psp_mul(float_at(game, frame.at(0x0u)), 0.5f) / divisor;
-    const float doubled = hot::psp_mul(float_at(game, frame.at(0x4u)), -2.0f);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    result = func_08B498AC(game, address_of(local_0), &local_4, next_f0);
+    const float ratio = hot::psp_mul(local_0, 0.5f) / divisor;
+    const float doubled = hot::psp_mul(local_4, -2.0f);
     const float sum = ratio + 1.0f;
     const float difference = 1.0f - ratio;
     const float inverse = 1.0f / sum;
@@ -1553,9 +1567,11 @@ GT_FUNCTION(0x08AD79DCu, func_08AD79DC, Word, (Game &game, Ptr<Object_08AD7938> 
 GT_FUNCTION(0x08AD79E8u, func_08AD79E8, Word, (Game &game, Ptr<Object_08AD79E8> out, float scale, float angle, float divisor)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
-    result = func_08B498AC(game, frame.at(0u), frame.at(4u), angle);
-    const float ratio = hot::psp_mul(float_at(game, frame.at(0u)), 0.5f) / divisor;
-    const float doubled = hot::psp_mul(float_at(game, frame.at(4u)), -2.0f);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    result = func_08B498AC(game, address_of(local_0), &local_4, angle);
+    const float ratio = hot::psp_mul(local_0, 0.5f) / divisor;
+    const float doubled = hot::psp_mul(local_4, -2.0f);
     const float sum = ratio + 1.0f;
     const float difference = 1.0f - ratio;
     const float inverse = 1.0f / sum;

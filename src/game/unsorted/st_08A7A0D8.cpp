@@ -15,12 +15,13 @@ using namespace structured;
 // `second` (a3) to 0x08A81F80, then destroys it. v0 is left as the last call returns it (1 when mode != 1).
 GT_FUNCTION(0x08A82014u, adhoc_init_27E3E4_erase, Word, (Game &game, u32, u32 a1, u32 mode, u32 second)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (mode == 1u) {
-        func_08A810F4(game, frame.at(0u), a1);
-        const Ptr<Object_08A80F84> value = word(game, frame.at(0u));
+        func_08A810F4(game, &local_0, a1);
+        const Ptr<Object_08A80F84> value = local_0;
         if (value == 0u) gt_core_null_object_check(game);
         func_08A81F80(game, value, second);
-        return gt_core_holder_destroy(game, frame.at(0u));
+        return gt_core_holder_destroy(game, &local_0);
     }
     return 1u;
 }

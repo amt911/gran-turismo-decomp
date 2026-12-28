@@ -71,6 +71,8 @@ GT_FUNCTION(0x08C31FB4u, func_08C31FB4, Word, (Game &game, Ptr<Object_08C31FB4>,
 // with 0x08BE9EEC and stores the holder in a1. a0 = this.
 GT_FUNCTION(0x08C37320u, func_08C37320, Void, (Game &game, Ptr<Object_08C37320> self, u32 output, Ptr<Object_08C37320_2> holder)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     const u32 adjust = self->f18;
     const u32 base = holder->f0;
     const u32 entry = self->f14;
@@ -81,11 +83,11 @@ GT_FUNCTION(0x08C37320u, func_08C37320, Void, (Game &game, Ptr<Object_08C37320> 
     const u32 next_object = answer + static_cast<u32>(signed_of(next_adjust) >> 1);
     const u32 next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->f1C);
     low_word_before(game, (next_adjust & 1u) != 0u ? next_object : 0u);
-    call_address(game, next, {frame.at(4u), next_object, answer});
-    func_08BE9EEC(game, frame.at(8u), frame.at(4u));
-    if (output != frame.at(8u)) gt_core_holder_reset(game, output, word(game, frame.at(8u)));
-    gt_core_holder_destroy(game, frame.at(8u));
-    const u32 text = word(game, frame.at(4u));
+    call_address(game, next, {address_of(local_4), next_object, answer});
+    func_08BE9EEC(game, address_of(local_8), &local_4);
+    if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
+    gt_core_holder_destroy(game, &local_8);
+    const u32 text = local_4;
     const u32 block = text - 0xCu;
     if (block == 0x08D74FD0u) {
         return;

@@ -46,6 +46,7 @@ GT_FUNCTION(0x08B9479Cu, func_08B9479C, Void, (Game &game, u32 destination, u32 
 // right record (keys compared as strings), then sorts the heap of [begin, middle). `flag` is a byte kept in the frame.
 GT_FUNCTION(0x08BDAA80u, func_08BDAA80, Void, (Game &game, Ptr<Object_08BDA784> begin, Ptr<Object_08BDA4F0> middle, Ptr<Object_08BDA4F0> end, Ptr<Object_08BDA4F0> flag)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(Object_08BDA87C_3, local_0, 0u);
     const u32 span = middle - begin;
     const s32 count = signed_of(span) >> 3;
     put8(game, frame.at(0x10u), flag);
@@ -72,9 +73,9 @@ GT_FUNCTION(0x08BDAA80u, func_08BDAA80, Void, (Game &game, Ptr<Object_08BDA784> 
                 const u32 probe_high = word(game, cursor + 4u);
                 put(game, cursor, head);
                 put(game, cursor + 4u, head_high);
-                put(game, frame.at(4u), probe_high);
-                put(game, frame.at(0u), probe);
-                func_08BDA87C(game, begin, 0u, static_cast<u32>(count), frame.at(0u), cursor);
+                local_0.f4 = probe_high;
+                local_0.f0 = probe;
+                func_08BDA87C(game, begin, 0u, static_cast<u32>(count), &local_0, cursor);
             }
             cursor += 8u;
         } while (cursor < end);

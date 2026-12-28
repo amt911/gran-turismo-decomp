@@ -169,6 +169,7 @@ GT_FUNCTION(0x088E9A6Cu, func_088E9A6C, Void, (Game &game, Ptr<Object_08865F04_2
 // manager's virtual +0x28; when accepted, clears the words +0x560..+0x574 and returns 1, else 0.
 GT_FUNCTION(0x088EAC34u, func_088EAC34, Word, (Game &game, Ptr<Object_088EAA34> object, u32 a1)) {
     GT_FRAME(0x260u);
+    GT_LOCAL(u8, local_5, 5u);
     const Ptr<Object_08B08450> gate_manager = object->f538;
     const u32 flag = a1 & 0xFFu;
     if (call_virtual(game, gate_manager, 0x9Cu, {gate_manager}).v0 == 0u) {
@@ -180,7 +181,7 @@ GT_FUNCTION(0x088EAC34u, func_088EAC34, Word, (Game &game, Ptr<Object_088EAA34> 
     put(game, frame.at(0u), item);
     const u32 head = func_08B089F8(game, pointer_cast<Object_08B089F8>(source));
     put8(game, frame.at(4u), head);
-    func_08B7C830(game, frame.at(5u), 0x08C89F2Cu, 0x20u);
+    func_08B7C830(game, &local_5, 0x08C89F2Cu, 0x20u);
     const u32 size = func_088D4808(game);
     const Ptr<u8> payload = func_08B08AC0(game, object->fA8);
     gt_libc_memcpy(game, frame.at(0x25u), payload, size);
@@ -353,6 +354,7 @@ GT_FUNCTION(0x088EC3C4u, func_088EC3C4, Word, (Game &game, u32 index, u32, Ptr<O
 // id (virtual +0x68), its slot (+0x90) and its record (+0x70), and stores them at +0x598 / +0x5A8 under the heap lock.
 GT_FUNCTION(0x088EC42Cu, func_088EC42C, Void, (Game &game, Ptr<Object_088EC42C> object)) {
     GT_FRAME(0x90u);
+    GT_LOCAL(Object_088D4768_1, local_0, 0u);
     const u32 options = frame.at(0x28u);
     const u32 lock = object + 0xECu;
     gt_libc_memset(game, options, 0u, 0x40u);
@@ -365,9 +367,9 @@ GT_FUNCTION(0x088EC42Cu, func_088EC42C, Void, (Game &game, Ptr<Object_088EC42C> 
     const u32 session = func_08B0979C(game);
     const Ptr<u8> text = func_08B09974(game, session);
     func_08B7C830(game, frame.at(0x33u), text, 0x11u);
-    func_08B09F98(game, frame.at(0u));
+    func_08B09F98(game, &local_0);
     func_08B09528(game);
-    const u32 value_60 = func_08B09530(game, frame.at(0u));
+    const u32 value_60 = func_08B09530(game, &local_0);
     u32 manager = object->f538;
     put(game, frame.at(0x60u), value_60);
     const u32 field_584 = static_cast<u32>(object->f584);

@@ -81,16 +81,17 @@ GT_FUNCTION(0x08BA51C0u, func_08BA51C0, Void, (Game &game, Ptr<Object_08BA51C0> 
 // block of the member at +0x10, runs 0x08B4A774 on it and copies x, y, z to a1.
 GT_FUNCTION(0x08BA61DCu, func_08BA61DC, Void, (Game &game, Ptr<Object_08BA61DC> self, Ptr<Object_08BA61DC_1> out)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_088854DC_1, local_0, 0u);
     const u32 one = bits_of(1.0f);
     const Ptr<Object_088737EC> object = self->f8.f0;
     const s32 count = s16_at(game, object + 0x7Au);
     if (count > 0) {
-        put(game, frame.at(0xCu), one);
-        put(game, frame.at(0u), 0u);
-        put(game, frame.at(4u), 0u);
-        put(game, frame.at(8u), 0u);
-        func_088854DC(game, object, frame.at(0u), 0u);
-        func_08B4A774(game, frame.at(0u), self->f8.f0, frame.at(0u));
+        local_0.fC = one;
+        local_0.f0 = 0u;
+        local_0.f4 = 0u;
+        local_0.f8 = 0u;
+        func_088854DC(game, object, &local_0, 0u);
+        func_08B4A774(game, address_of(local_0), self->f8.f0, address_of(local_0));
     } else {
         const Ptr<Object_088853F0_1> source = self->f8.f4.f4;
         const Ptr<Object_088737EC> transform = self->f8.f4.f0;
@@ -98,15 +99,15 @@ GT_FUNCTION(0x08BA61DCu, func_08BA61DC, Void, (Game &game, Ptr<Object_08BA61DC> 
         const u32 z = word(game, block + 0xCu);
         const u32 x = word(game, block + 4u);
         const u32 y = word(game, block + 8u);
-        put(game, frame.at(8u), z);
-        put(game, frame.at(0u), x);
-        put(game, frame.at(4u), y);
-        put(game, frame.at(0xCu), one);
-        func_08B4A774(game, frame.at(0u), transform, frame.at(0u));
+        local_0.f8 = z;
+        local_0.f0 = x;
+        local_0.f4 = y;
+        local_0.fC = one;
+        func_08B4A774(game, address_of(local_0), transform, address_of(local_0));
     }
-    const u32 y = word(game, frame.at(4u));
-    const u32 z = word(game, frame.at(8u));
-    const u32 x = word(game, frame.at(0u));
+    const u32 y = local_0.f4;
+    const u32 z = local_0.f8;
+    const u32 x = local_0.f0;
     out->f4 = y;
     out->f0 = x;
     out->f8 = z;

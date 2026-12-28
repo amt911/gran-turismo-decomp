@@ -132,9 +132,9 @@ GT_FUNCTION(0x08A38F98u, func_08A38F98, Void, (Game &game, Ptr<Object_08A38BE0> 
 GT_FUNCTION(0x08A395B4u, func_08A395B4, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_08A395B4_3> source)) {
     GT_FRAME(0x20u);
     if (count > 0) {
-        const u32 holder = frame.at(8u);
-        func_08A391F0(game, holder, a1);
-        const Ptr<Object_08A38BE0> target = word(game, holder);
+        GT_LOCAL(u32, holder, 8u);
+        func_08A391F0(game, &holder, a1);
+        const Ptr<Object_08A38BE0> target = holder;
         if (target == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A395B4_object> object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -142,18 +142,18 @@ GT_FUNCTION(0x08A395B4u, func_08A395B4, Word, (Game &game, u32 out, u32 a1, s32 
         low_word_before(game, getter);
         const float value = call_pointer(game, getter, {object}).f0;
         func_08A38D28(game, target, value);
-        return gt_core_holder_destroy(game, holder);
+        return gt_core_holder_destroy(game, &holder);
     }
-    const u32 holder = frame.at(0u);
-    func_08A391F0(game, holder, a1);
-    const Ptr<Object_08A395B4_target> target = word(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    func_08A391F0(game, &holder, a1);
+    const Ptr<Object_08A395B4_target> target = holder;
     if (target == 0u) gt_core_null_object_check(game);
-    const u32 text = frame.at(4u);
-    adhoc_new_float_object(game, text, target->f20);
-    const u32 formatted = word(game, text);
-    if (out != text) gt_core_holder_reset(game, out, formatted);
-    gt_core_holder_destroy(game, text);
-    return gt_core_holder_destroy(game, holder);
+    GT_LOCAL(u32, text, 4u);
+    adhoc_new_float_object(game, address_of(text), target->f20);
+    const u32 formatted = text;
+    if (out != address_of(text)) gt_core_holder_reset(game, out, formatted);
+    gt_core_holder_destroy(game, &text);
+    return gt_core_holder_destroy(game, &holder);
 }
 
 // Sets up the screen `self`: opens it with the name at 0x08CAD378, then registers its handlers.

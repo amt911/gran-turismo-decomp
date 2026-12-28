@@ -38,7 +38,7 @@ using namespace st_08AB0788;
 // 0x08A5BB7C with 0x08CB3A78). Returns the holder's last v0 (the release count).
 GT_FUNCTION(0x08AB0788u, func_08AB0788, Word, (Game &game, Ptr<Object_08AB0788> holder, u32 target, u32, Ptr<Object_08AB0788_3> other)) {
     GT_FRAME(0x30u);
-    const u32 slot = frame.at(0u);
+    GT_LOCAL(u32, slot, 0u);
     const float number = static_cast<float>(holder->f14);
     const Ptr<Object_08AB0788_object> object = other->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -46,9 +46,9 @@ GT_FUNCTION(0x08AB0788u, func_08AB0788, Word, (Game &game, Ptr<Object_08AB0788> 
     const u32 method = table->f48;
     const u32 scaled = call_pointer(game, method, {object}).v0;
     const float answer = func_08B67720(game, number, static_cast<float>(signed_of(scaled)));
-    adhoc_new_integer_object(game, slot, static_cast<u32>(gt::trunc_word(answer)));
-    if (target != slot) gt_core_holder_reset(game, target, word(game, slot));
-    return gt_core_holder_destroy(game, slot);
+    adhoc_new_integer_object(game, address_of(slot), static_cast<u32>(gt::trunc_word(answer)));
+    if (target != address_of(slot)) gt_core_holder_reset(game, target, slot);
+    return gt_core_holder_destroy(game, &slot);
 }
 
 // Initialiser for the object at `object`: formats 0x08CB3DA8 into a text, passes it to the object's virtual +0x108,

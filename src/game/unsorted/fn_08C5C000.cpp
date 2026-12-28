@@ -13,6 +13,7 @@ using namespace structured;
 
 GT_FUNCTION(0x08C5D020u, func_08C5D020, Void, (Game &game, Ptr<Object_08B60EDC> self, Ptr<u8> name, u32 a2)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     self->f4 = a2 != 0u ? 1u : 0u;
     self->f0 = 0x08CDB798u;
     self->f8 = 0u;
@@ -20,13 +21,14 @@ GT_FUNCTION(0x08C5D020u, func_08C5D020, Void, (Game &game, Ptr<Object_08B60EDC> 
     self->f0 = 0x08CDB930u;
     if (gt_libc_strcmp(game, name, 0x08CB57E4u) == 0u) return;
     if (gt_libc_strcmp(game, name, 0x08CB57E8u) == 0u) return;
-    func_08B61B90(game, frame.at(0u), name);
+    func_08B61B90(game, address_of(local_0), name);
     func_08B60DB8(game, pointer_cast<Object_08B60DB8>(self));
-    func_08B61BC8(game, frame.at(0u));
+    func_08B61BC8(game, &local_0);
 }
 
 GT_FUNCTION(0x08C5D104u, func_08C5D104, Void, (Game &game, Ptr<Object_08B60EDC> self, Ptr<u8> name, u32 a2)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     self->f4 = a2 != 0u ? 1u : 0u;
     self->f0 = 0x08CDB798u;
     self->f8 = 0u;
@@ -34,9 +36,9 @@ GT_FUNCTION(0x08C5D104u, func_08C5D104, Void, (Game &game, Ptr<Object_08B60EDC> 
     self->f0 = 0x08CDB930u;
     if (gt_libc_strcmp(game, name, 0x08CB57E4u) == 0u) return;
     if (gt_libc_strcmp(game, name, 0x08CB57E8u) == 0u) return;
-    func_08B61B90(game, frame.at(0u), name);
+    func_08B61B90(game, address_of(local_0), name);
     func_08B60DB8(game, pointer_cast<Object_08B60DB8>(self));
-    func_08B61BC8(game, frame.at(0u));
+    func_08B61BC8(game, &local_0);
 }
 
 // Sets the vtable at +0 to 0x08CDB9E0 and the word at +4 to (a1 != 0); returns nothing.

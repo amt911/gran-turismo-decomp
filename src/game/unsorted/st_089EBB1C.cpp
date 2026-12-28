@@ -50,26 +50,26 @@ static u32 access_property_353(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 m
     const u32 mode = a2;
     const u32 text = a3;
     GT_FRAME(0x20u);
-    const u32 built = frame.at(0x0u);
-    const u32 holder = frame.at(0x4u);
-    const u32 value = frame.at(0x8u);
+    GT_LOCAL(u32, built, 0u);
+    GT_LOCAL(u32, holder, 4u);
+    GT_LOCAL(u32, value, 8u);
     if (mode == 0u) {
-        func_089E5E50(game, holder, a1);
-        const u32 held = word(game, holder);
+        func_089E5E50(game, address_of(holder), a1);
+        const u32 held = holder;
         if (held == 0u) gt_core_null_object_check(game);
-        call_address(game, make, {built, held});
-        if (destination != built) gt_core_holder_reset(game, destination, word(game, built));
-        gt_core_holder_destroy(game, built);
-        return gt_core_holder_destroy(game, holder);
+        call_address(game, make, {address_of(built), held});
+        if (destination != address_of(built)) gt_core_holder_reset(game, destination, built);
+        gt_core_holder_destroy(game, &built);
+        return gt_core_holder_destroy(game, &holder);
     }
     if (mode != 1u) return 1u;
-    func_089E5E50(game, holder, a1);
-    func_08A76ABC(game, value, text);
-    const u32 held = word(game, holder);
+    func_089E5E50(game, address_of(holder), a1);
+    func_08A76ABC(game, address_of(value), text);
+    const u32 held = holder;
     if (held == 0u) gt_core_null_object_check(game);
-    call_address(game, store, {held, value});
-    gt_core_holder_destroy(game, value);
-    return gt_core_holder_destroy(game, holder);
+    call_address(game, store, {held, address_of(value)});
+    gt_core_holder_destroy(game, &value);
+    return gt_core_holder_destroy(game, &holder);
 }
 
 // Calls the object's virtual +0x108 with the string `name`, swaps the weak reference at +0x38 for what `create` returns and
@@ -164,12 +164,12 @@ GT_FUNCTION(0x089EDA30u, func_089EDA30, Void, (Game &game, Ptr<Object_089EDA30> 
 // Refreshes the holder at object+0x240 from a string built by 0x089E4C14 and clears bit 7 of the flags at +0x60.
 GT_FUNCTION(0x089EFEB4u, func_089EFEB4, Void, (Game &game, Ptr<Object_089EFEB4> object, Ptr<u32> a1)) {
     GT_FRAME(0x20u);
-    const u32 built = frame.at(0x0u);
+    GT_LOCAL(u32, built, 0u);
     func_08B855E0(game, address_of(object->f238), a1);
-    func_089E4C14(game, built, 0x08CF6ED8u);
+    func_089E4C14(game, &built, 0x08CF6ED8u);
     const u32 holder = object + 0x240u;
-    if (holder != built) gt_core_holder_reset(game, holder, word(game, built));
-    gt_core_holder_destroy(game, built);
+    if (holder != address_of(built)) gt_core_holder_reset(game, holder, built);
+    gt_core_holder_destroy(game, &built);
     const u32 flags = with_bit_field(object->f60, 0u, 7u, 1u);
     object->f60 = flags;
 }
@@ -177,25 +177,25 @@ GT_FUNCTION(0x089EFEB4u, func_089EFEB4, Void, (Game &game, Ptr<Object_089EFEB4> 
 // (target, object): lets the object's virtual +8 fill a request on the stack, formats it with 0x089ECF44 and hands the text to 0x089EFEB4.
 GT_FUNCTION(0x089F0450u, func_089F0450, Void, (Game &game, Ptr<Object_089EFEB4> target, Ptr<Object_089F0450_1> object)) {
     GT_FRAME(0x40u);
-    const u32 text = frame.at(0x4u);
-    const u32 value = frame.at(0x8u);
+    GT_LOCAL(u32, text, 4u);
+    GT_LOCAL(u32, value, 8u);
     const u32 request = frame.at(0xCu);
     const Ptr<Object_089F0450_table> table = object->f0;
     const u32 empty_text = kEmptyStringBlock_353 + 0xCu;
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), empty_text);
-    put(game, value, empty_text);
+    value = empty_text;
     put(game, request, 0x08CCD9D8u);
-    put(game, frame.at(0x18u), value);
+    put(game, frame.at(0x18u), address_of(value));
     call_pointer(game, table->f8, {object, request, table});
     const u32 request_text = word(game, frame.at(0x10u));
     put(game, request, 0x08CCD990u);
     release_string_353(game.rt, game.ctx, request_text, frame.at(0x2u));
-    func_089ECF44(game, text, object, value);
-    func_089EFEB4(game, target, text);
-    const u32 formatted = word(game, text);
+    func_089ECF44(game, address_of(text), object, &value);
+    func_089EFEB4(game, target, &text);
+    const u32 formatted = text;
     release_string_353(game.rt, game.ctx, formatted, frame.at(0x1u));
-    const u32 filled = word(game, value);
+    const u32 filled = value;
     release_string_353(game.rt, game.ctx, filled, frame.at(0x0u));
 }
 

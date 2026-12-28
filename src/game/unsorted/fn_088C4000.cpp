@@ -1,4 +1,5 @@
 // Functions from 088C4000 on, in address order.
+#include "gt/types/088F.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/088C.hpp"
@@ -140,32 +141,36 @@ GT_FUNCTION(0x088C4D5Cu, func_088C4D5C, Void, (Game &game, Ptr<Object_088C4D5C> 
 // that fails).
 GT_FUNCTION(0x088C4DBCu, func_088C4DBC, Float, (Game &game, Ptr<Object_088C4D5C> self, Ptr<Object_088C4DBC_1> query)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(Object_088FBA1C_2, local_0, 0u);
+    GT_LOCAL(Vector3, local_8, 8u);
+    GT_LOCAL(Object_088D2D10_1, local_14, 0x14u);
     u32 low = query->f0;
     u32 high = query->f4;
     if (static_cast<s32>(high) <= 0) {
-        put(game, frame.at(72u), 0xFFFFFFFFu);
-        put(game, frame.at(68u), 0u);
-        put(game, frame.at(8u), bits(query->f8.x));
-        put(game, frame.at(12u), std::bit_cast<u32>(query->f8.y + 1000.0f));
-        put(game, frame.at(16u), bits(query->f8.z));
-        if (func_088FAB84(game, self->f10, frame.at(20u), frame.at(8u)) == 0u) {
+        local_14.f34 = 0xFFFFFFFFu;
+        local_14.f30 = 0u;
+        bits(local_8.x) = bits(query->f8.x);
+        bits(local_8.y) = std::bit_cast<u32>(query->f8.y + 1000.0f);
+        bits(local_8.z) = bits(query->f8.z);
+        if (func_088FAB84(game, self->f10, &local_14, &local_8) == 0u) {
             return 0.0f;
         }
-        high = word(game, frame.at(72u));
-        low = word(game, frame.at(68u));
+        high = local_14.f34;
+        low = local_14.f30;
     }
-    put(game, frame.at(0u), low);
-    put(game, frame.at(4u), high);
-    return func_088FBA1C(game, self->f10, address_of(query->f8), frame.at(0u));
+    local_0.f0 = low;
+    local_0.f4 = high;
+    return func_088FBA1C(game, self->f10, address_of(query->f8), &local_0);
 }
 
 // func_088C4E68(this, a, float *out) -> y of func_088FAC80(&pair, the object at +0x10, a); x into *out.
 GT_FUNCTION(0x088C4E68u, func_088C4E68, Float, (Game &game, Ptr<Object_088C4D5C> a0, u32 a1, Ptr<u32> out, float f0)) {
     const Ptr<Object_08898918_1> object = a0->f10;
     GT_FRAME(0x20u);
-    (void)func_088FAC80(game, frame.at(0u), object, a1, f0);
-    if (out != 0u) *out = word(game, frame.at(0u));
-    return float_at(game, frame.at(4u));
+    GT_LOCAL(Object_088FAC80, local_0, 0u);
+    (void)func_088FAC80(game, &local_0, object, a1, f0);
+    if (out != 0u) *out = bits(local_0.f0);
+    return local_0.f4;
 }
 
 GT_FUNCTION(0x088C4EB0u, func_088C4EB0, Word, (Game &game, Ptr<Object_088C4D5C> self)) {
@@ -192,10 +197,11 @@ GT_FUNCTION(0x088C4EB8u, func_088C4EB8, Word, (Game &game, Ptr<Object_088C4D5C> 
 // the object at +0x10.
 GT_FUNCTION(0x088C4F3Cu, func_088C4F3C, Word, (Game &game, Ptr<Object_088C4D5C> self, Ptr<Object_088AEFD4_1> x)) {
     GT_FRAME(0x20u);
-    (void)func_088AFAF0(game, frame.at(0u));
-    put(game, frame.at(4u), self->f10);
-    const u32 result = func_088AEFD4(game, frame.at(0u), x);
-    (void)func_088AFB14(game, frame.at(0u));
+    GT_LOCAL(Object_088AF0B0, local_0, 0u);
+    (void)func_088AFAF0(game, &local_0);
+    local_0.f4 = self->f10;
+    const u32 result = func_088AEFD4(game, pointer_cast<Object_088AEFD4>(&local_0), x);
+    (void)func_088AFB14(game, pointer_cast<Object_088AEFD4>(&local_0));
     return result;
 }
 
@@ -529,6 +535,10 @@ GT_FUNCTION(0x088C63FCu, func_088C63FC, Void, (Game &game, Ptr<Object_0889867C_1
 GT_FUNCTION(0x088C64ACu, func_088C64AC, Void, (Game &game, Ptr<Object_088C64AC> path, Ptr<Object_088C64AC> target, Ptr<Vector3> out_point, Ptr<float> out_angle, float t)) {
     u32 answer = 0u;
     GT_FRAME(0x60u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
     float x0 = path->f4;
     float y0 = path->f8;
     float x1 = target->f4;
@@ -547,12 +557,12 @@ GT_FUNCTION(0x088C64ACu, func_088C64AC, Void, (Game &game, Ptr<Object_088C64AC> 
         }
     } else {
         const float start_angle = path->f24; // f28
-        func_08B498AC(game, frame.at(0u), frame.at(4u), start_angle);
-        const float sine = float_at(game, frame.at(0u));
+        func_08B498AC(game, address_of(local_0), &local_4, start_angle);
+        const float sine = local_0;
         const float radius = path->f18; // f24
-        const float cosine = float_at(game, frame.at(4u));
+        const float cosine = local_4;
         const float negated = -sine;
-        put_float(game, frame.at(0u), negated);
+        local_0 = negated;
         const float center_x = x0 - hot::psp_mul(radius, cosine); // f27
         const float center_y = y0 + hot::psp_mul(negated, radius); // f26
         float from_angle = func_08B4A430(game, center_x - x0, y0 - center_y); // f21
@@ -568,9 +578,9 @@ GT_FUNCTION(0x088C64ACu, func_088C64AC, Void, (Game &game, Ptr<Object_088C64AC> 
             float sweep = radius;
             const float heading = from_angle + hot::psp_mul(t, to_angle);
             if (radius < 0.0f) sweep = -radius;
-            func_08B498AC(game, frame.at(8u), frame.at(0xCu), heading);
-            const float sin2 = float_at(game, frame.at(8u));
-            const float cos2 = float_at(game, frame.at(0xCu));
+            func_08B498AC(game, address_of(local_8), &local_C, heading);
+            const float sin2 = local_8;
+            const float cos2 = local_C;
             out_point->x = center_x - hot::psp_mul(sweep, sin2);
             out_point->y = center_y + hot::psp_mul(sweep, cos2);
         }
@@ -592,7 +602,8 @@ GT_FUNCTION(0x088C64ACu, func_088C64AC, Void, (Game &game, Ptr<Object_088C64AC> 
 
 GT_FUNCTION(0x088C686Cu, func_088C686C, Word, (Game &game, u32, Ptr<Object_088C686C_1> provider, Ptr<Object_088C686C_2> request)) {
     GT_FRAME(0x40u);
-    const u32 iterator = frame.at(8u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(Object_088C50B8, iterator, 8u);
     if ((request->f0 & 2u) != 0u) {
         request->f20 = 0xFFFFFFFFu;
         request->f24 = 0xFFFFFFFFu;
@@ -605,14 +616,14 @@ GT_FUNCTION(0x088C686Cu, func_088C686C, Word, (Game &game, u32, Ptr<Object_088C6
     if (position < 0.0f) position = position + length;
     else if (length <= position) position = position - length;
     if (position < length * 0.5f) position = position + length;
-    func_088C50B8(game, iterator, provider, request->f8);
-    const u32 count = word(game, frame.at(8u));
-    const Ptr<Object_088C686C_first_point> first_point = func_088C50C4(game, iterator, 0u);
+    func_088C50B8(game, &iterator, provider, request->f8);
+    const u32 count = iterator.f0;
+    const Ptr<Object_088C686C_first_point> first_point = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), 0u);
     if (position < float_of(first_point->f14)) {
         return 0xFFFFFFFFu;
     }
     const u32 last = count - 1u;
-    const Ptr<Object_088C686C_last_point> last_point = func_088C50C4(game, iterator, last);
+    const Ptr<Object_088C686C_last_point> last_point = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), last);
     if (float_of(last_point->f14) <= position) {
         return 0xFFFFFFFFu;
     }
@@ -622,9 +633,9 @@ GT_FUNCTION(0x088C686Cu, func_088C686C, Word, (Game &game, u32, Ptr<Object_088C6
     if (static_cast<s32>(last) > 0) {
         u32 probe = 0u;
         for (;;) {
-            const Ptr<Object_088C686C_here> here = func_088C50C4(game, iterator, probe);
+            const Ptr<Object_088C686C_here> here = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), probe);
             next_index = probe + 1u;
-            const Ptr<Object_088C686C_there> there = func_088C50C4(game, iterator, next_index);
+            const Ptr<Object_088C686C_there> there = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), next_index);
             const float here_key = float_of(here->f14);
             if (here_key <= position) {
                 const float there_key = float_of(there->f14);
@@ -641,8 +652,8 @@ GT_FUNCTION(0x088C686Cu, func_088C686C, Word, (Game &game, u32, Ptr<Object_088C6
             probe = next_index;
         }
     }
-    const Ptr<Object_088C64AC> a = func_088C50C4(game, iterator, index);
-    const Ptr<Object_088C64AC> b = func_088C50C4(game, iterator, next_index);
+    const Ptr<Object_088C64AC> a = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), index);
+    const Ptr<Object_088C64AC> b = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), next_index);
     u32 flags = request->f0;
     if ((flags & 1u) != 0u) {
         const float a4 = float(a->f4);
@@ -661,9 +672,9 @@ GT_FUNCTION(0x088C686Cu, func_088C686C, Word, (Game &game, u32, Ptr<Object_088C6
         const float dx = float(b->f4) - float(a->f4);
         const float dy = float(b->f8) - float(a->f8);
         const float angle = func_08B4A430(game, -dx, dy);
-        func_08B498AC(game, frame.at(0u), frame.at(4u), angle);
+        func_08B498AC(game, frame.at(0u), &local_4, angle);
         const float sine = std::bit_cast<float>(word(game, (frame.at(0u))));
-        const float cosine = std::bit_cast<float>(word(game, (frame.at(4u))));
+        const float cosine = std::bit_cast<float>(word(game, (address_of(local_4))));
         flags = request->f0;
         request->f38 = std::bit_cast<u32>(cosine);
         request->f34 = std::bit_cast<u32>(-sine);
@@ -747,9 +758,12 @@ GT_FUNCTION(0x088C6EB4u, func_088C6EB4, Word, (Game &game, u32, Ptr<Object_088C6
     constexpr u32 kFindBracketLoop = 0x088C6CB8u;
     constexpr u32 kFindBracket = 0x088C6B34u;
     GT_FRAME(0x50u);
-    const u32 iterator = frame.at(0x14u);
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(float, local_10, 0x10u);
+    GT_LOCAL(Object_088C50C4, iterator, 0x14u);
+    local_0 = 0u;
+    local_4 = 0u;
     if ((request->f0 & 2u) != 0u) {
         request->f20 = 0xFFFFFFFFu;
         request->f24 = 0xFFFFFFFFu;
@@ -761,11 +775,11 @@ GT_FUNCTION(0x088C6EB4u, func_088C6EB4, Word, (Game &game, u32, Ptr<Object_088C6
     float position = float_of(request->f10) + float_of(request->f14);
     if (position < 0.0f) position = position + length;
     else if (length <= position) position = position - length;
-    func_088C50B8(game, iterator, provider, request->f8);
+    func_088C50B8(game, pointer_cast<Object_088C50B8>(&iterator), provider, request->f8);
     const u32 finder = (request->f0 & 0x40u) != 0u ? kFindBracketLoop : kFindBracket;
-    const u32 bracket = call_pointer(game, finder, {iterator, request->fC, frame.at(0u), frame.at(4u)}, {position}).v0;
-    const Ptr<Object_088C64AC> first = func_088C50C4(game, iterator, word(game, frame.at(4u)));
-    const Ptr<Object_088C64AC> second = func_088C50C4(game, iterator, word(game, frame.at(0u)));
+    const u32 bracket = call_pointer(game, finder, {address_of(iterator), request->fC, address_of(local_0), address_of(local_4)}, {position}).v0;
+    const Ptr<Object_088C64AC> first = func_088C50C4(game, &iterator, local_4);
+    const Ptr<Object_088C64AC> second = func_088C50C4(game, &iterator, local_0);
     u32 flags = request->f0;
     if ((flags & 5u) != 0u) {
         float numerator;
@@ -799,9 +813,9 @@ GT_FUNCTION(0x088C6EB4u, func_088C6EB4, Word, (Game &game, u32, Ptr<Object_088C6
         func_088C64AC(game, first, second, out_position, out_direction, refined);
         flags = request->f0;
         if ((flags & 4u) != 0u) {
-            func_08B498AC(game, frame.at(0xCu), frame.at(0x10u), std::bit_cast<float>(word(game, (frame.at(8u)))));
+            func_08B498AC(game, frame.at(0xCu), &local_10, std::bit_cast<float>(word(game, (frame.at(8u)))));
             const float sine = std::bit_cast<float>(word(game, (frame.at(0xCu))));
-            const float cosine = std::bit_cast<float>(word(game, (frame.at(0x10u))));
+            const float cosine = std::bit_cast<float>(word(game, (address_of(local_10))));
             flags = request->f0;
             request->f38 = std::bit_cast<u32>(cosine);
             request->f34 = std::bit_cast<u32>(-sine);
@@ -814,16 +828,19 @@ GT_FUNCTION(0x088C6EB4u, func_088C6EB4, Word, (Game &game, u32, Ptr<Object_088C6
         request->f20 = second->f38;
         request->f24 = second->f3C;
     }
-    return word(game, frame.at(4u));
+    return local_4;
 }
 
 GT_FUNCTION(0x088C711Cu, func_088C711C, Word, (Game &game, u32, Ptr<Object_088C711C_1> provider, Ptr<Object_088C711C_2> request)) {
     constexpr u32 kFindBracketLoop = 0x088C6CB8u;
     constexpr u32 kFindBracket = 0x088C6B34u;
     GT_FRAME(0x50u);
-    const u32 iterator = frame.at(0x14u);
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(float, local_10, 0x10u);
+    GT_LOCAL(Object_088C50B8, iterator, 0x14u);
+    local_0 = 0u;
+    local_4 = 0u;
     if ((request->f0 & 2u) != 0u) {
         request->f20 = 0xFFFFFFFFu;
         request->f24 = 0xFFFFFFFFu;
@@ -835,11 +852,11 @@ GT_FUNCTION(0x088C711Cu, func_088C711C, Word, (Game &game, u32, Ptr<Object_088C7
     float position = float_of(request->f10);
     if (position < 0.0f) position = position + length;
     else if (length <= position) position = position - length;
-    func_088C50B8(game, iterator, provider, request->f8);
+    func_088C50B8(game, &iterator, provider, request->f8);
     const u32 finder = (request->f0 & 0x40u) != 0u ? kFindBracketLoop : kFindBracket;
-    const u32 bracket = call_address(game, finder, {iterator, request->fC, frame.at(0u), frame.at(4u)}, {position}).v0;
-    Ptr<Object_088C64AC> first = func_088C50C4(game, iterator, word(game, frame.at(4u)));
-    Ptr<Object_088C64AC> second = func_088C50C4(game, iterator, word(game, frame.at(0u)));
+    const u32 bracket = call_address(game, finder, {address_of(iterator), request->fC, address_of(local_0), address_of(local_4)}, {position}).v0;
+    Ptr<Object_088C64AC> first = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), local_4);
+    Ptr<Object_088C64AC> second = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), local_0);
     float numerator;
     float span;
     if (bracket == 2u) {
@@ -875,22 +892,22 @@ GT_FUNCTION(0x088C711Cu, func_088C711C, Word, (Game &game, u32, Ptr<Object_088C7
     if (remaining <= spent) {
         step = scaled + (span * remaining) / first_weight;
     } else {
-        u32 index = word(game, frame.at(0u));
+        u32 index = local_0;
         float weight = spent;
         u32 count = 0u;
         Ptr<Object_088C64AC> next = second;
         for (;;) {
-            put(game, frame.at(4u), index);
+            local_4 = index;
             index += 1u;
-            const s32 points = static_cast<s32>(word(game, frame.at(0x14u)));
+            const s32 points = static_cast<s32>(iterator.f0);
             remaining = remaining - weight;
-            put(game, frame.at(0u), index);
+            local_0 = index;
             if (!(static_cast<s32>(index) < points)) {
-                put(game, frame.at(0u), 0u);
+                local_0 = 0u;
                 index = 0u;
             }
-            next = func_088C50C4(game, iterator, index);
-            const u32 stored = word(game, frame.at(0u));
+            next = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), index);
+            const u32 stored = local_0;
             if (stored != 0u) {
                 span = float(next->f14) - float(second->f14);
             } else {
@@ -922,9 +939,9 @@ GT_FUNCTION(0x088C711Cu, func_088C711C, Word, (Game &game, u32, Ptr<Object_088C7
         func_088C64AC(game, from, to, out_position, out_direction, interp);
         flags = request->f0;
         if ((flags & 4u) != 0u) {
-            func_08B498AC(game, frame.at(0xCu), frame.at(0x10u), std::bit_cast<float>(word(game, (frame.at(8u)))));
+            func_08B498AC(game, frame.at(0xCu), &local_10, std::bit_cast<float>(word(game, (frame.at(8u)))));
             const float sine = std::bit_cast<float>(word(game, (frame.at(0xCu))));
-            const float cosine = std::bit_cast<float>(word(game, (frame.at(0x10u))));
+            const float cosine = std::bit_cast<float>(word(game, (address_of(local_10))));
             flags = request->f0;
             request->f38 = std::bit_cast<u32>(cosine);
             request->f34 = std::bit_cast<u32>(-sine);
@@ -937,7 +954,7 @@ GT_FUNCTION(0x088C711Cu, func_088C711C, Word, (Game &game, u32, Ptr<Object_088C7
         request->f20 = to->f38;
         request->f24 = to->f3C;
     }
-    return word(game, frame.at(4u));
+    return local_4;
 }
 
 // func_088C7474(this, source, request *r) -> whether the request was handled: its flags (+0x0) mark the
@@ -948,6 +965,7 @@ GT_FUNCTION(0x088C7474u, func_088C7474, Word, (Game &game, Ptr<Object_088C544C> 
     u32 result = 0u;
     if (source == 0u) return 0u;
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_088C50B8, local_0, 0u);
     if ((result = call_pointer(game, source->f0->f8, {source}).v0) == 0u) return result;
     low_word_before(game, 0u);   // the answer is v1 (`move v0, v1` at the end): 0 on the early exits below
     u32 flags = request->f0;
@@ -968,8 +986,8 @@ GT_FUNCTION(0x088C7474u, func_088C7474, Word, (Game &game, Ptr<Object_088C544C> 
     if ((flags & 16u) == 0u) return 1u;
     request->f4C = 0u;
     if (answer < 0) return 1u;
-    (void)func_088C50B8(game, frame.at(0u), source, request->f8);
-    request->f4C = func_088C50C4(game, frame.at(0u), static_cast<u32>(answer));
+    (void)func_088C50B8(game, &local_0, source, request->f8);
+    request->f4C = func_088C50C4(game, pointer_cast<Object_088C50C4>(&local_0), static_cast<u32>(answer));
     return 1u;
 }
 

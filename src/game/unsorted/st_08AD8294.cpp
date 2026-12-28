@@ -52,16 +52,16 @@ GT_FUNCTION(0x08AD8800u, func_08AD8800, Word, (Game &game, Ptr<s8> cursor, Ptr<u
     if (cursor == 0u) {
         return 0u;
     }
-    const u32 token = frame.at(0u);
-    const u32 decoded = frame.at(0x400u);
+    GT_LOCAL(s8, token, 0u);
+    GT_LOCAL(u8, decoded, 0x400u);
     u32 value;
     do {
-        cursor = func_08AD8754(game, cursor, token);
-        if (*cursor == 0 && s8_at(game, token) == 0) {
+        cursor = func_08AD8754(game, cursor, pointer_cast<u8>(&token));
+        if (*cursor == 0 && token == 0) {
             return 0u;
         }
-        value = func_08AD85F0(game, token, decoded, 0x08C908A4u, 0x08C908A8u);
-    } while (gt_libc_strcmp(game, decoded, wanted) != 0u);
+        value = func_08AD85F0(game, &token, &decoded, 0x08C908A4u, 0x08C908A8u);
+    } while (gt_libc_strcmp(game, &decoded, wanted) != 0u);
     func_08B7BB6C(game, out, value);
     return 1u;
 }

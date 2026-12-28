@@ -27,6 +27,7 @@ using namespace st_08A5EC30;
 // holder slot on the frame, resets the holder `target` to the new value when it is not the frame slot, and destroys the frame slot.
 GT_FUNCTION(0x08A5EC30u, func_08A5EC30, Word, (Game &game, Ptr<Object_08A5EC30> self, u32 target)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 low = self->f18;
     const u32 high = self->f1C;
     const u32 new_low = low + 1u;
@@ -34,9 +35,9 @@ GT_FUNCTION(0x08A5EC30u, func_08A5EC30, Word, (Game &game, Ptr<Object_08A5EC30> 
     const u32 new_high = carry + high;
     self->f18 = new_low;
     self->f1C = new_high;
-    adhoc_new_long_object(game, frame.at(0u), carry, low, high);
-    if (target != frame.at(0u)) gt_core_holder_reset(game, target, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_long_object(game, &local_0, carry, low, high);
+    if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Converts the word at self+0x14 through 0x08B71CE0 and, when that word is negative, passes the 64-bit result and the
@@ -56,14 +57,15 @@ GT_FUNCTION(0x08A5F5A0u, func_08A5F5A0, DoubleWord, (Game &game, Ptr<Object_08A5
 GT_FUNCTION(0x08A614A8u, adhoc_init_25D310_append, Word, (Game &game, u32, u32 destination, u32 a2, u32 value)) {
     if (a2 != 1u) return 1u;
     GT_FRAME(0x20u);
-    const u32 scratch = frame.at(4u);
-    func_08A61C18(game, scratch, value);
-    func_08A60D90(game, frame.at(0u), destination);
-    const Ptr<Object_08A61444> object = word(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, scratch, 4u);
+    func_08A61C18(game, &scratch, value);
+    func_08A60D90(game, &local_0, destination);
+    const Ptr<Object_08A61444> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A61444(game, object, scratch);
-    gt_core_holder_destroy(game, frame.at(0u));
-    return gt_core_holder_destroy(game, scratch);
+    func_08A61444(game, object, address_of(scratch));
+    gt_core_holder_destroy(game, &local_0);
+    return gt_core_holder_destroy(game, &scratch);
 }
 
 // Takes over the ring slot at this[0x20]: retains its old content, releases this[0x1C], stores the old content and puts

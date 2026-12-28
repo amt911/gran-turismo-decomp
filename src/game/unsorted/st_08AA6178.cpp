@@ -110,6 +110,9 @@ GT_FUNCTION(0x08AA961Cu, func_08AA961C, Void, (Game &game, Ptr<Object_08AA961C> 
 // 0x08C32A04, then empties the vector at +0x38 through 0x08C2FBF8(sp) and frees its buffer (0x08A5BC54) when set.
 GT_FUNCTION(0x08AA97D4u, func_08AA97D4, Void, (Game &game, Ptr<Object_08AA8F38> self)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const Ptr<Object_0896BF44> head = address_of(self->f8);
     const Ptr<Object_08AA97D4_node> sentinel = self + 0xCu;
     Ptr<Object_08AA97D4_node> node = pointer_cast<Object_08AA97D4_node>(self->f8.f4.f8.f0);
@@ -137,11 +140,11 @@ GT_FUNCTION(0x08AA97D4u, func_08AA97D4, Void, (Game &game, Ptr<Object_08AA8F38> 
     self->f38.f0 = 0u;
     self->f38.f8 = 0u;
     self->f38.f4 = 0u;
-    put(game, frame.at(4u), begin);
-    put(game, frame.at(0xCu), end);
-    put(game, frame.at(8u), middle);
+    local_4 = begin;
+    local_C = end;
+    local_8 = middle;
     func_08C2FBF8(game, address_of(*begin), middle);
-    const u32 freed = word(game, frame.at(4u));
+    const u32 freed = local_4;
     if (freed != 0u) func_08A5BC54(game, freed);
 }
 
@@ -150,6 +153,7 @@ GT_FUNCTION(0x08AA97D4u, func_08AA97D4, Void, (Game &game, Ptr<Object_08AA8F38> 
 // on the stack, 0x08A76ABC(self, value) stores it and 0x08A5B9EC drops the temporary; returns self.
 GT_FUNCTION(0x08AAC6BCu, func_08AAC6BC, Word, (Game &game, Ptr<Object_08AAC6BC> self, u32, Ptr<Object_08AAC6BC_2> object)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     Ptr<s8> source = object->f1C;
     if (source == 0u) {
         const Ptr<Object_08AAC6BC_fallback> fallback = object->f18;
@@ -157,9 +161,9 @@ GT_FUNCTION(0x08AAC6BCu, func_08AAC6BC, Word, (Game &game, Ptr<Object_08AAC6BC> 
         source = fallback->fC;
     }
     const s32 byte = *source;
-    adhoc_new_bool_object(game, frame.at(0u), byte != 0 ? 1u : 0u);
-    func_08A76ABC(game, self, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), byte != 0 ? 1u : 0u);
+    func_08A76ABC(game, self, &local_0);
+    gt_core_holder_destroy(game, &local_0);
     return self;
 }
 

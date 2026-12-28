@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/089C.hpp"
+#include "gt/types/08B8.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
@@ -39,27 +41,27 @@ GT_FUNCTION(0x08A14D94u, func_08A14D94, Void, (Game &game, Ptr<Object_08A14D94> 
     constexpr u32 kFormatText = 0x08CA9B40u;
     constexpr u32 kWorkerEntry = 0x08A14D6Cu;
     GT_FRAME(0xD0u);
-    const u32 registry_ref = frame.at(0xCu);
-    const u32 handle_ref = frame.at(0x10u);
+    GT_LOCAL(u32, registry_ref, 0xCu);
+    GT_LOCAL(Object_089C9F24_1, handle_ref, 0x10u);
     const Ptr<u8> name = address_of(self->f10D);
-    func_089C9C34(game, registry_ref);
-    func_089C4CC4(game, registry(game, registry_ref), name);
-    const Ptr<Object_089C5D04_1> found_in = registry(game, registry_ref);
-    const u32 text = frame.at(8u);
-    func_08B85EB8(game, text, kEmptyText, frame.at(3u));
-    func_089C5D04(game, handle_ref, found_in, text);
-    release(game, text, frame.at(1u));
-    if (word(game, handle_ref) == 0u) {
-        const u32 buffer = frame.at(0x24u);
-        gt_libc_snprintf(game, buffer, 0x80u, kFormatText, name);
-        const Ptr<Object_089C4FD4> owner = registry(game, registry_ref);
-        const u32 label = frame.at(4u);
-        func_08B85EB8(game, label, buffer, frame.at(2u));
-        func_089C9F24(game, owner, handle_ref, label, 1u);
-        release(game, label, frame.at(0u));
+    func_089C9C34(game, address_of(registry_ref));
+    func_089C4CC4(game, registry(game, address_of(registry_ref)), name);
+    const Ptr<Object_089C5D04_1> found_in = registry(game, address_of(registry_ref));
+    GT_LOCAL(Object_08B85EB8, text, 8u);
+    func_08B85EB8(game, &text, kEmptyText, frame.at(3u));
+    func_089C5D04(game, &handle_ref.f0, found_in, address_of(text));
+    release(game, address_of(text), frame.at(1u));
+    if (handle_ref.f0 == 0u) {
+        GT_LOCAL(u8, buffer, 0x24u);
+        gt_libc_snprintf(game, address_of(buffer), 0x80u, kFormatText, name);
+        const Ptr<Object_089C4FD4> owner = registry(game, address_of(registry_ref));
+        GT_LOCAL(Object_08B85EB8, label, 4u);
+        func_08B85EB8(game, &label, &buffer, frame.at(2u));
+        func_089C9F24(game, owner, &handle_ref, address_of(label), 1u);
+        release(game, address_of(label), frame.at(0u));
     }
-    func_089C6370(game, registry(game, registry_ref));
-    const Ptr<Object_08A14D94_entry> entry = func_089C4FD4(game, registry(game, registry_ref));
+    func_089C6370(game, registry(game, address_of(registry_ref)));
+    const Ptr<Object_08A14D94_entry> entry = func_089C4FD4(game, registry(game, address_of(registry_ref)));
     const Ptr<Object_08A1AA24> slot_object = address_of(self->f18);
     call_pointer(game, entry->f0->f124, {entry});
     func_08AD0018(game, slot_object);
@@ -73,8 +75,8 @@ GT_FUNCTION(0x08A14D94u, func_08A14D94, Void, (Game &game, Ptr<Object_08A14D94> 
     const Ptr<Object_08B1BA0C> handle = func_08B2E7DC(game, frame.at(0x1Cu), frame.at(0x14u), state);
     put(game, self + 0x104u, handle);
     func_08B2E214(game, address_of(handle->f0));
-    gt_core_holder_destroy(game, handle_ref);
-    gt_core_holder_destroy(game, registry_ref);
+    gt_core_holder_destroy(game, &handle_ref.f0);
+    gt_core_holder_destroy(game, &registry_ref);
 }
 
 } // namespace gt::game

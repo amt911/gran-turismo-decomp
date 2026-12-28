@@ -115,13 +115,16 @@ GT_FUNCTION(0x088D1034u, func_088D1034, Void, (Game &game, Ptr<Object_0888C228_1
 // angle helpers): counts the scene's active indices, turns three values of the list into angles and moves to the next state.
 GT_FUNCTION(0x088D13E0u, func_088D13E0, Void, (Game &game, Ptr<Object_0888C228_1> holder, u32 param, Ptr<Object_08865F04_2> context, Ptr<Object_08898918_1> object)) {
     GT_FRAME(0x80u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
 
     const Ptr<Object_088D13E0_scene> scene = func_088DCD28(game, context, param);
     const s32 count = signed_of(call_virtual(game, scene, 0x8Cu, {scene}).v0);
     const Ptr<Object_08865F04_2> inner = word(game, context + 0x14Cu);
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0u);
-    put(game, frame.at(8u), 0u);
+    bits(local_0) = 0u;
+    bits(local_4) = 0u;
+    bits(local_8) = 0u;
     const u32 list = call_virtual(game, inner, 0x2Cu, {inner}).v0;
     put(game, frame.at(0x30u), context->f5E8.f28.fC);
 
@@ -130,24 +133,24 @@ GT_FUNCTION(0x088D13E0u, func_088D13E0, Void, (Game &game, Ptr<Object_0888C228_1
         if (call_virtual(game, scene, 0x94u, {scene, static_cast<u32>(index)}).v0 != 0u) ++inside;
     }
 
-    call_virtual(game, list, 0x34u, {list, frame.at(0u)});
-    call_virtual(game, list, 0x3Cu, {list, frame.at(4u)});
-    call_virtual(game, list, 0x40u, {list, frame.at(8u)});
+    call_virtual(game, list, 0x34u, {list, address_of(local_0)});
+    call_virtual(game, list, 0x3Cu, {list, address_of(local_4)});
+    call_virtual(game, list, 0x40u, {list, address_of(local_8)});
 
-    const float raw0 = float_at(game, frame.at(0u));
+    const float raw0 = local_0;
     const float angle0 = func_088FB0C8(game, object, raw0);
-    const float raw1 = float_at(game, frame.at(4u));
-    put_float(game, frame.at(0u), angle0);
+    const float raw1 = local_4;
+    local_0 = angle0;
     const float angle1 = func_088FB0C8(game, object, raw1);
-    const float raw2 = float_at(game, frame.at(8u));
-    put_float(game, frame.at(4u), angle1);
+    const float raw2 = local_8;
+    local_4 = angle1;
     const float angle2 = func_088FB0C8(game, object, raw2);
-    const float start = float_at(game, frame.at(0u));
+    const float start = local_0;
     const float heading = holder->f0;
-    put_float(game, frame.at(8u), angle2);
+    local_8 = angle2;
     const float first_delta = func_088FB100(game, pointer_cast<Object_088FB100>(object), 0u, start, heading);
     const float second_delta =
-        func_088FB100(game, pointer_cast<Object_088FB100>(object), 0u, float_at(game, frame.at(8u)), holder->f0);
+        func_088FB100(game, pointer_cast<Object_088FB100>(object), 0u, local_8, holder->f0);
 
     const u32 state = holder->f54;
     // What the jump through the table at 0x08C89E94 leaves as the return value: the entry's address.
@@ -160,7 +163,7 @@ GT_FUNCTION(0x088D13E0u, func_088D13E0, Void, (Game &game, Ptr<Object_0888C228_1
         if (func_088D0F38(game, holder, param, context) != 0u) {
             holder->f54 = 3u;
         }
-        const u32 crossed = func_088FB144(game, pointer_cast<Object_088FB144>(object), float_at(game, frame.at(8u)), holder->f4, holder->f0);
+        const u32 crossed = func_088FB144(game, pointer_cast<Object_088FB144>(object), local_8, holder->f4, holder->f0);
         if (crossed != 0u) {
             holder->f54 = 5u;
             return;
@@ -189,21 +192,21 @@ GT_FUNCTION(0x088D13E0u, func_088D13E0, Void, (Game &game, Ptr<Object_0888C228_1
 
     // State 0, and any state above 6.
     if (inside == 0) return;
-    const s32 past_first = signed_of(func_088FB144(game, pointer_cast<Object_088FB144>(object), float_at(game, frame.at(0u)), holder->f4, holder->f0));
+    const s32 past_first = signed_of(func_088FB144(game, pointer_cast<Object_088FB144>(object), local_0, holder->f4, holder->f0));
     if (past_first > 0) {
         holder->f54 = 1u;
         return;
     }
-    const s32 past_second = signed_of(func_088FB144(game, pointer_cast<Object_088FB144>(object), float_at(game, frame.at(4u)), holder->f4, holder->f0));
+    const s32 past_second = signed_of(func_088FB144(game, pointer_cast<Object_088FB144>(object), local_4, holder->f4, holder->f0));
     if (past_second < 0) {
         holder->f54 = 1u;
         return;
     }
     if (count == inside) {
         const float range =
-            func_088FB100(game, pointer_cast<Object_088FB100>(object), 0u, float_at(game, frame.at(4u)), float_at(game, frame.at(0u)));
+            func_088FB100(game, pointer_cast<Object_088FB100>(object), 0u, local_4, local_0);
         const float offset =
-            func_088FB100(game, pointer_cast<Object_088FB100>(object), 0u, holder->f0, float_at(game, frame.at(0u)));
+            func_088FB100(game, pointer_cast<Object_088FB100>(object), 0u, holder->f0, local_0);
         if (offset < range) {
             if (0.0f < offset) {
                 holder->f54 = 1u;

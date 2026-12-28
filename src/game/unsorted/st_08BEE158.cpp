@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BEE158 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A7.hpp"
 #include "gt/types/08BF.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -66,8 +67,8 @@ static u32 call_member_chain_150(Game &game, u32 object, u32 base) {
 // a1 = text, a2 / a3 / t0 = the pairs.
 static u32 construct_holder_150(Game &game, u32 holder, u32 text, u32 first_pair, u32 second_pair, u32 third_pair, u32 vtable) {
     GT_FRAME(0x50u);
-    const u32 object_slot = frame.at(0x0u);
-    const u32 handle = frame.at(0x4u);
+    GT_LOCAL(u32, object_slot, 0u);
+    GT_LOCAL(Object_08A7C5C8_1, handle, 4u);
     const u32 name = frame.at(0x8u);
     const u32 holder_slot = frame.at(0x10u);
     put(game, holder_slot, holder);
@@ -88,10 +89,10 @@ static u32 construct_holder_150(Game &game, u32 holder, u32 text, u32 first_pair
     put(game, object + 0x28u, third_high);
     put(game, object + 0x24u, third_low);
     func_08A69D68(game, name);
-    put(game, object_slot, object);
-    func_08A5D414(game, handle, object_slot);
-    func_08A7C5C8(game, word(game, holder_slot), handle);
-    return gt_core_holder_destroy(game, handle);
+    object_slot = object;
+    func_08A5D414(game, &handle.f0, address_of(object_slot));
+    func_08A7C5C8(game, word(game, holder_slot), &handle);
+    return gt_core_holder_destroy(game, &handle.f0);
 }
 
 // Calls the two bound member functions of a0 in turn: the first on a1, the second on the first one's result.

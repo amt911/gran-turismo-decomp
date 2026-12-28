@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BE.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08A5.hpp"
@@ -24,34 +25,39 @@ u32 trunc_to_word(float value) {
 
 u32 convert_vector(Game &game, u32 destination, u32 source, u32 mode, u32 extra, u32 mode_0_call, u32 mode_1_call) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08BE9708_1, local_10, 0x10u);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
+    GT_LOCAL(u32, local_28, 0x28u);
     if (mode == 0u) {
-        const u32 holder = frame.at(8u);
-        put(game, frame.at(0x20u), 0u);
-        put(game, frame.at(0x24u), 0u);
-        put(game, frame.at(0x28u), 0u);
+        GT_LOCAL(u32, holder, 8u);
+        local_20 = 0u;
+        local_24 = 0u;
+        local_28 = 0u;
         put(game, frame.at(0x2Cu), 0u);
-        func_08969244(game, holder, source);
-        const u32 handle = word(game, holder);
+        func_08969244(game, address_of(holder), source);
+        const u32 handle = holder;
         if (handle == 0u) gt_core_null_object_check(game);
-        call_address(game, mode_0_call, {handle, frame.at(0x20u), frame.at(0x24u), frame.at(0x28u), frame.at(0x2Cu)});
-        gt_core_holder_destroy(game, holder);
-        const u32 temporary = frame.at(4u);
-        put(game, frame.at(0x10u), word(game, frame.at(0x20u)));
-        put(game, frame.at(0x14u), word(game, frame.at(0x24u)));
-        put(game, frame.at(0x18u), word(game, frame.at(0x28u)));
-        put(game, frame.at(0x1Cu), word(game, frame.at(0x2Cu)));
-        func_08BE9708(game, temporary, frame.at(0x10u));
-        const u32 next_a1 = word(game, temporary);
-        if (destination != temporary) gt_core_holder_reset(game, destination, next_a1);
-        return gt_core_holder_destroy(game, temporary);
+        call_address(game, mode_0_call, {handle, address_of(local_20), address_of(local_24), address_of(local_28), frame.at(0x2Cu)});
+        gt_core_holder_destroy(game, &holder);
+        GT_LOCAL(u32, temporary, 4u);
+        local_10.f0 = local_20;
+        local_10.f4 = local_24;
+        local_10.f8 = local_28;
+        local_10.fC = word(game, frame.at(0x2Cu));
+        func_08BE9708(game, address_of(temporary), &local_10);
+        const u32 next_a1 = temporary;
+        if (destination != address_of(temporary)) gt_core_holder_reset(game, destination, next_a1);
+        return gt_core_holder_destroy(game, &temporary);
     } else if (mode == 1u) {
         const u32 vector = frame.at(0x20u);
         func_08BE9114(game, vector, extra);
-        func_08969244(game, frame.at(0u), source);
-        const u32 handle = word(game, frame.at(0u));
+        func_08969244(game, address_of(local_0), source);
+        const u32 handle = local_0;
         if (handle == 0u) gt_core_null_object_check(game);
         call_address(game, mode_1_call, {handle, vector, frame.at(0x24u), frame.at(0x28u), frame.at(0x2Cu)});
-        return gt_core_holder_destroy(game, frame.at(0u));
+        return gt_core_holder_destroy(game, &local_0);
     } else {
         return 1u;
     }

@@ -271,12 +271,13 @@ GT_FUNCTION(0x08B395ACu, func_08B395AC, Void, (Game &game, Ptr<Object_08B395AC> 
 // 0x08CDA908 with a null owner. Both end by releasing the frame's object through 0x08C50CCC. Returns self.
 GT_FUNCTION(0x08B39804u, func_08B39804, Void, (Game &game, Ptr<Object_08B39804> self, Ptr<Object_08B388FC> object, Ptr<Object_08B39804_2> value)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08B396D4_2, local_0, 0u);
     object->f4 = value;
     object->f8.f0 = address_of(value->f0);
     const u32 status = func_08B39148(game, object);
-    put(game, frame.at(0u), status);
-    func_08B396D4(game, frame.at(4u), object, frame.at(0u));
-    const u32 kind = word(game, frame.at(0u));
+    local_0.f0 = status;
+    func_08B396D4(game, frame.at(4u), object, &local_0);
+    const u32 kind = local_0.f0;
     if (kind == 0xDu) {
         const Ptr<Object_08B38C00> owner = word(game, frame.at(8u));
         self->f0 = 0x08CDA8F8u;
@@ -303,11 +304,11 @@ GT_FUNCTION(0x08B3A65Cu, func_08B3A65C, Word, (Game &game, u32 first, u32 second
 // the object and a1 through 0x08B36358, releases the block with 0x08B3E06C and 0x08B3E028, and returns 0x08B36358's answer.
 GT_FUNCTION(0x08B3A710u, func_08B3A710, Word, (Game &game, u32 object, u32 value)) {
     GT_FRAME(0x80u);
-    const u32 block = frame.at(0u);
-    func_08B3DFD0(game, block, 1u, frame.at(0x30u), 0x40u);
-    const u32 answer = func_08B36358(game, block, object, value);
-    func_08B3E06C(game, block);
-    func_08B3E028(game, block);
+    GT_LOCAL(Object_08B3DF88, block, 0u);
+    func_08B3DFD0(game, pointer_cast<Object_08B3DFD0>(&block), 1u, frame.at(0x30u), 0x40u);
+    const u32 answer = func_08B36358(game, pointer_cast<Object_08B36358>(&block), object, value);
+    func_08B3E06C(game, &block);
+    func_08B3E028(game, &block);
     return answer;
 }
 

@@ -66,12 +66,13 @@ u32 predicate_pair_compare(Game &game, u32 self, u32 destination, u32 a3, u32 me
 // 0x088970A0.
 GT_FUNCTION(0x0884D8B0u, MCarDriverParameter_setRTAUnadjustable, Void, (Game &game, u32, u32 a1, u32 a2, Ptr<Object_0884D8B0_3> holder)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(a2) <= 0) return;
-    func_0884D660(game, frame.at(0), a1);
-    const u32 handle = word(game, frame.at(0));
+    func_0884D660(game, &local_0, a1);
+    const u32 handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088970A0> inner = func_0884D3D8(game, handle);
-    gt_core_holder_destroy(game, frame.at(0));
+    gt_core_holder_destroy(game, &local_0);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult value = call_virtual(game, object, 0x3Cu, {object});

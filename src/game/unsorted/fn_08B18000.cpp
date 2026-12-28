@@ -335,11 +335,11 @@ GT_FUNCTION(0x08B1916Cu, func_08B1916C, Word, (Game &game, Ptr<Object_08B18A58> 
 // it; returns self.
 GT_FUNCTION(0x08B19244u, func_08B19244, Void, (Game &game, Ptr<Object_08B18A58> self, Ptr<Object_08B19244_1> a1, Ptr<Object_089005B0_1> a2)) {
     GT_FRAME(0x20u);
-    const u32 slot = frame.at(0x0u);
+    GT_LOCAL(Object_08B18A58, slot, 0u);
     const Ptr<Object_08B19244_object> object = a1->f0;
-    call_address(game, object->fC, {slot, a1, a2});
-    func_08B18A58(game, self, slot);
-    func_08B18A98(game, slot);
+    call_address(game, object->fC, {address_of(slot), a1, a2});
+    func_08B18A58(game, self, &slot);
+    func_08B18A98(game, &slot);
 }
 
 GT_FUNCTION(0x08B19354u, func_08B19354, Word, (Game &game, Ptr<Object_08B1928C> a0, Ptr<u8> a1)) {
@@ -405,6 +405,7 @@ GT_FUNCTION(0x08B1965Cu, func_08B1965C, Word, (Game &game, Ptr<Object_08B18A58> 
 // argument for a part without brackets. A null string, or its end, copies `source` into `self`; a failed parse clears `self`.
 GT_FUNCTION(0x08B196B8u, func_08B196B8, Void, (Game &game, Ptr<Object_08B18A58> self, Ptr<Object_08B18A58> source, Ptr<s8> string, u32 fallback)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08B18A58, local_0, 0u);
     if (string == 0u) {
         func_08B18A58(game, self, source);
         return;
@@ -435,9 +436,9 @@ GT_FUNCTION(0x08B196B8u, func_08B196B8, Void, (Game &game, Ptr<Object_08B18A58> 
             clear();
             return;
         }
-        func_08B19538(game, frame.at(0u), pointer_cast<Object_08B19538_1>(source), value, selected);
-        func_08B18B18(game, source, frame.at(0u));
-        func_08B18A98(game, frame.at(0u));
+        func_08B19538(game, pointer_cast<Object_08B194E0>(&local_0), pointer_cast<Object_08B19538_1>(source), value, selected);
+        func_08B18B18(game, source, &local_0);
+        func_08B18A98(game, &local_0);
         if (token == 0u) break;
         if (closing != 0u) {
             const s32 after = closing->f1;
@@ -451,11 +452,13 @@ GT_FUNCTION(0x08B196B8u, func_08B196B8, Void, (Game &game, Ptr<Object_08B18A58> 
 // out; the temporaries destroyed (func_08B18A98).
 GT_FUNCTION(0x08B19814u, func_08B19814, Void, (Game &game, Ptr<Object_08B18A58> out, Ptr<Object_08B18A58> a1, Ptr<s8> a2, u32 a3)) {
     GT_FRAME(0x40u);
-    (void)func_08B18A58(game, frame.at(0u), a1);
-    (void)func_08B196B8(game, frame.at(12u), frame.at(0u), a2, a3);
-    (void)func_08B18A58(game, out, frame.at(12u));
-    (void)func_08B18A98(game, frame.at(12u));
-    (void)func_08B18A98(game, frame.at(0u));
+    GT_LOCAL(Object_08B18A58, local_0, 0u);
+    GT_LOCAL(Object_08B18A58, local_C, 0xCu);
+    (void)func_08B18A58(game, &local_0, a1);
+    (void)func_08B196B8(game, &local_C, &local_0, a2, a3);
+    (void)func_08B18A58(game, out, &local_C);
+    (void)func_08B18A98(game, &local_C);
+    (void)func_08B18A98(game, &local_0);
 }
 
 GT_FUNCTION(0x08B19894u, func_08B19894, Word, (Game &game)) {

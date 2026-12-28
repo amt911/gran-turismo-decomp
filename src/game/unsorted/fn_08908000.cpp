@@ -131,6 +131,10 @@ GT_FUNCTION(0x08909038u, func_08909038, Word, (Game &game, Ptr<Object_08909038> 
 // back out of the frame word the asm stores it in.
 GT_FUNCTION(0x08909520u, func_08909520, DoubleWord, (Game &game, Ptr<Object_08909468> self, Ptr<Vector3> key)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(float, local_14, 0x14u);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
     const Ptr<Object_08908F70> first = func_08909468(game, self, key);
     u32 flag = 1u;
     Ptr<Object_08908F70> answer = first;
@@ -143,13 +147,13 @@ GT_FUNCTION(0x08909520u, func_08909520, DoubleWord, (Game &game, Ptr<Object_0890
             for (;;) {
                 const Ptr<Object_08908F70> entry = self->f14 + (index << 6u);
                 const u64 score = func_08908F70(game, entry, key);
-                put(game, frame.at(0x14u), static_cast<u32>(score >> 32));
+                bits(local_14) = static_cast<u32>(score >> 32);
                 index += 1u;
-                const float value = float_at(game, frame.at(0x14u));
-                put(game, frame.at(0x10u), static_cast<u32>(score));
+                const float value = local_14;
+                local_10 = static_cast<u32>(score);
                 const bool lower = value < best;
-                put(game, frame.at(0x20u), static_cast<u32>(score));
-                put(game, frame.at(0x24u), static_cast<u32>(score >> 32));
+                local_20 = static_cast<u32>(score);
+                local_24 = static_cast<u32>(score >> 32);
                 if (lower) {
                     best = value;
                     best_entry = entry;
@@ -564,10 +568,11 @@ GT_FUNCTION(0x0890B00Cu, func_0890B00C, Void, (Game &)) {
 
 GT_FUNCTION(0x0890B06Cu, func_0890B06C, Word, (Game &game, u32 a0)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     constexpr u32 kTable = 0x08CDD7E8u;
     constexpr u32 kEnd = kTable + 8u;
-    put(game, frame.at(0x0u), a0);
-    const Ptr<Object_08BDA464_result> found = func_08BDA464(game, kTable, kEnd, frame.at(0x0u));
+    local_0 = a0;
+    const Ptr<Object_08BDA464_result> found = func_08BDA464(game, kTable, kEnd, address_of(local_0));
     return found != kEnd ? u32(found->f4) : 0xFFFFFFFFu;
 }
 

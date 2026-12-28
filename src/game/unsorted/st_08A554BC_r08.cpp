@@ -83,6 +83,7 @@ GT_FUNCTION(0x08A59434u, func_08A59434, Void, (Game &game, Ptr<Object_08A593B8>,
 // wraps it with 0x08A5FA8C into a frame holder, moves it to a1 and releases it.
 GT_FUNCTION(0x08A5FF2Cu, func_08A5FF2C, Word, (Game &game, Ptr<Object_08A5FF2C> self, u32 output, u32, Ptr<Object_08A5FF2C_3> holder)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A5FF2C_first> first = holder->f0;
     if (first == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A5FF2C_first_table> first_table = first->f0;
@@ -96,15 +97,16 @@ GT_FUNCTION(0x08A5FF2Cu, func_08A5FF2C, Word, (Game &game, Ptr<Object_08A5FF2C> 
     const u32 divisor = call_pointer(game, second_method, {second}).v0;
     // `divu` with no zero check: the Allegrex leaves the dividend as the remainder.
     const u32 index = divisor == 0u ? dividend : dividend % divisor;
-    func_08A5FA8C(game, frame.at(0u), index);
-    if (output != frame.at(0u)) gt_core_holder_reset(game, output, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08A5FA8C(game, &local_0, index);
+    if (output != address_of(local_0)) gt_core_holder_reset(game, output, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Takes the 64-bit value of virtual +0x58 of the object in holder a1, makes an object from it (0x08A8B098) and stores it
 // in the holder a0.
 GT_FUNCTION(0x08A79214u, Object_toDouble, Word, (Game &game, u32 out, Ptr<Object_08A79214_1> source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A79214_object> object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A79214_table> table = object->f0;
@@ -114,9 +116,9 @@ GT_FUNCTION(0x08A79214u, Object_toDouble, Word, (Game &game, u32 out, Ptr<Object
     const GuestResult both = call_address(game, method, {object, method});
     const u32 low = both.v0;
     const u32 high = both.v1;
-    func_08A8B098(game, frame.at(0u), 0u, low, high);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08A8B098(game, &local_0, 0u, low, high);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Flips the index of the table 0x08D00440, runs the 0x08B5908C / 0x08B58F84 pair, hands 0x08AFA9F8 the 0xD4-byte entry of

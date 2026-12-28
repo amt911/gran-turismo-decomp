@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A3A398 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089F.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A3.hpp"
@@ -23,6 +24,7 @@ using namespace structured;
 // object 0x08A3A9D0 holds for `name`, the temporary that the first object's +0xC virtual fills, and a float.
 static void apply_scaled_value_585(Game &game, u32 name, s32 count, u32 objects, u32 apply) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
     if (count <= 0) return;
     float value = 3.0f;
     if (count >= 2) {
@@ -36,11 +38,11 @@ static void apply_scaled_value_585(Game &game, u32 name, s32 count, u32 objects,
     const u32 first = word(game, objects);
     if (first == 0u) gt_core_null_object_check(game);
     call_virtual(game, first, 0xCu, {frame.at(0x8u), first});
-    func_08A3A9D0(game, frame.at(0x4u), name);
-    const u32 target = word(game, frame.at(0x4u));
+    func_08A3A9D0(game, &local_4, name);
+    const u32 target = local_4;
     if (target == 0u) gt_core_null_object_check(game);
     call_address(game, apply, {target, word(game, frame.at(0x8u))}, {value});
-    gt_core_holder_destroy(game, frame.at(0x4u));
+    gt_core_holder_destroy(game, &local_4);
 
     // Drop the temporary: a counted block whose header starts 0xC bytes before its data; the shared empty one is kept.
     const u32 data = word(game, frame.at(0x8u));
@@ -104,9 +106,11 @@ GT_FUNCTION(0x08A3B9E8u, MMusic_fadein, Void, (Game &game, u32, u32 name, s32 co
 // Looks up (a1, a2) with 0x08B0B36C and sets the object a0 from what it finds, or from the text at 0x08CF6ED8. Returns a0.
 GT_FUNCTION(0x08A3D720u, func_08A3D720, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0880D054_2> found = func_08B0B36C(game, a1, a2, frame.at(0u), frame.at(4u));
+    GT_LOCAL(u8, local_0, 0u);
+    GT_LOCAL(Object_089F0B04_3, local_4, 4u);
+    const Ptr<Object_0880D054_2> found = func_08B0B36C(game, a1, a2, &local_0, &local_4);
     if (found != 0u) {
-        func_08A44D9C(game, object, found, word(game, frame.at(4u)), u8_at(game, frame.at(0u)));
+        func_08A44D9C(game, object, found, local_4.f0, local_0);
     } else {
         func_08A44960(game, object, 0x08CF6ED8u);
     }

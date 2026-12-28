@@ -117,15 +117,16 @@ GT_FUNCTION(0x08A38A70u, func_08A38A70, Void, (Game &game, Ptr<Object_08A38A70> 
 // three words at +0x18, +0x1C and +0x20 are cleared, the mutex is unlocked (heap_unlock) and the holder is destroyed.
 GT_FUNCTION(0x08A39B70u, MPipe_clear, Word, (Game &game, u32, u32 key)) {
     GT_FRAME(0x20u);
-    func_08A39AF0(game, frame.at(0u), key);
-    const Ptr<Object_08A39B70_object> object = word(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    func_08A39AF0(game, &local_0, key);
+    const Ptr<Object_08A39B70_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     gt_libc_page_heap_heap_lock(game, object + 0x124u);
     object->f1C = 0u;
     object->f18 = 0u;
     object->f20 = 0u;
     gt_libc_page_heap_heap_unlock(game, object + 0x124u);
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // When `self` has a member at +0x14 and none at +0x18 yet: starts 0x08ABC990(member, - , word(+0x1C), float(+0x20),

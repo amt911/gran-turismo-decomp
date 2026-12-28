@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088FC45C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0890.hpp"
@@ -48,11 +49,11 @@ GT_FUNCTION(0x088FED3Cu, func_088FED3C, Word, (Game &game, Ptr<Object_088CEF14_4
     GT_FRAME(0x40u);
     func_088FE308(game, self);
     const Ptr<Object_08898918_1> object = self->f0;
-    const u32 request = frame.at(0u);
+    GT_LOCAL(Object_08963418_1, request, 0u);
     const u32 result = frame.at(8u);
-    put(game, request, 0x03200000u);
-    put(game, request + 4u, 0x05A00000u);
-    func_08963418(game, result, request);
+    request.f0 = 0x03200000u;
+    request.f4 = 0x05A00000u;
+    func_08963418(game, result, &request);
 
     for (u32 i = 0u; i < 2u; ++i) {
         const Ptr<Object_088FED3C_source> source = result + i * 8u;

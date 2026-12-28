@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A5.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
@@ -79,6 +80,8 @@ GT_FUNCTION(0x08A4E6F4u, func_08A4E6F4, Void, (Game &game, Ptr<Object_08A4CDD8> 
     const u32 scroll_flag = scroll & 0xFFu;
     const u32 draw_flag = draw & 0xFFu;
     GT_FRAME(0xA0u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A50634_3, local_4, 4u);
 
     float shift_x = 0.0f;
     float shift_y = 0.0f;
@@ -154,13 +157,13 @@ GT_FUNCTION(0x08A4E6F4u, func_08A4E6F4, Void, (Game &game, Ptr<Object_08A4CDD8> 
                         draw_layout_entry(game, self, frame.at(0x10u), frame.at(0x48u), centre_x, centre_y, far_x, far_y);
                     }
                 } else {
-                    func_08A50634(game, sprite_table, frame.at(0x8u), frame.at(0u), frame.at(0x4u));
+                    func_08A50634(game, sprite_table, frame.at(0x8u), &local_0, &local_4);
                     const Ptr<Object_08A4E6F4_placed_v2> placed = self->f98 + offset;
                     const float centre_x = shift_x + placed->f0;
                     const float centre_y = shift_y + placed->f4;
-                    const float ratio = 14.0f / static_cast<float>(s32_at(game, frame.at(0x4u)));
+                    const float ratio = 14.0f / static_cast<float>(s32_at(game, address_of(local_4)));
                     const float extent_x =
-                        psp_mul(psp_mul(ratio, static_cast<float>(s32_at(game, frame.at(0u)))), self->f20);
+                        psp_mul(psp_mul(ratio, static_cast<float>(s32_at(game, address_of(local_0)))), self->f20);
                     const float far_x = centre_x + extent_x;
                     const float far_y = centre_y + psp_mul(self->f24, 14.0f);
                     if (in_view(centre_x, centre_y, far_x, far_y)) {

@@ -120,9 +120,10 @@ GT_FUNCTION(0x0889608Cu, func_0889608C, Void, (Game &game, Ptr<Object_08895E74> 
 // then gives the buffer to 0x0894D9A0. Returns what the virtual call returned.
 GT_FUNCTION(0x08898744u, func_08898744, Word, (Game &game, Ptr<World> owner, Ptr<Object_088984E4> object, u32 source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u8, local_0, 0u);
     const u32 converted = func_0894D934(game, owner, source);
-    const u32 result = call_virtual(game, object, 0xCu, {object, converted, frame.at(0u)}).v0;
-    func_0894D9A0(game, owner, source, frame.at(0u));
+    const u32 result = call_virtual(game, object, 0xCu, {object, converted, address_of(local_0)}).v0;
+    func_0894D9A0(game, owner, source, &local_0);
     return result;
 }
 

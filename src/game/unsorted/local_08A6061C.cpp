@@ -21,11 +21,12 @@ void held_value_op(Game &game, u32 self, u32 out, u32 holder, void (*make)(Game 
     const u32 held = word(game, holder);
     const u32 mine = word(game, self + 0x14u);
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (held == 0u) gt_core_null_object_check(game);
     const u32 theirs = call_virtual(game, held, 0x4Cu, {held}).v0;
-    make(game, frame.at(0u), combine(mine, theirs));
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
+    make(game, address_of(local_0), combine(mine, theirs));
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

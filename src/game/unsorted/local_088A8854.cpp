@@ -16,7 +16,7 @@ namespace {
 // combines both (func_08B4AA34) and hands the result, with a slot holding `target`, to func_08BADADC.
 u32 float_vector_chain(Game &game, u32 self, u32 target, u32 offset) {
     GT_FRAME(0x60u);
-    const u32 second = frame.at(0u);
+    GT_LOCAL(float[3], second, 0u);
     const u32 first = frame.at(0xCu);
     const u32 combined = frame.at(0x18u);
     const u32 slot = frame.at(0x30u);
@@ -29,12 +29,12 @@ u32 float_vector_chain(Game &game, u32 self, u32 target, u32 offset) {
     const float first_scale = float_at(game, self + 0xCu);
     const float second_scale = float_at(game, self + 0x10u);
     func_08B4A5E8(game, first, first_scale);
-    put_float(game, second, float_at(game, other + offset));
-    put_float(game, second + 4u, float_at(game, other + offset + 4u));
-    put_float(game, second + 8u, float_at(game, other + offset + 8u));
-    func_08B4A5E8(game, second, second_scale);
+    second[0] = float_at(game, other + offset);
+    second[1] = float_at(game, other + offset + 4u);
+    second[2] = float_at(game, other + offset + 8u);
+    func_08B4A5E8(game, &second[0], second_scale);
     for (u32 i = 0u; i < 12u; i += 4u) put(game, combined + i, word(game, first + i));
-    func_08B4AA34(game, combined, combined, second);
+    func_08B4AA34(game, combined, combined, &second[0]);
     return func_08BADADC(game, slot, combined);
 }
 

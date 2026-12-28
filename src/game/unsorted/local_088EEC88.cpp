@@ -35,32 +35,35 @@ namespace {
 // does for the handle) answers its virtual `slot`, and `receive(handle, answer)` takes it; the scratch is released (0x08A5B9EC).
 u32 answer_into_handle(Game &game, u32 key, u32 count, u32 list, u32 first, u32 handle_class, u32 object_class, u32 slot, u32 receive) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     low_word_before(game, 1u);
     if (count != 1u) return 1u;
-    call_address(game, first, {frame.at(0u), key});
-    const u32 handle = word(game, frame.at(0u));
+    call_address(game, first, {address_of(local_0), key});
+    const u32 handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 object = word(game, list);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = call_pointer(game, word(game, word(game, object) + slot), {object}).v0;
     call_address(game, receive, {handle, answer});
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // `count == 1`: `first(frame +4, a1)` fills a second scratch with a handle; 0x08A71E70(frame +0, a3) builds a string, which is
 // copied into the handle's member at +0x14 (0x08A5BAD8) unless it is that member itself, and both scratches are released.
 u32 string_into_handle(Game &game, u32 key, u32 count, u32 list, u32 first, u32 klass) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     low_word_before(game, 1u);
     if (count != 1u) return 1u;
-    call_address(game, first, {frame.at(4u), key});
-    const u32 handle = word(game, frame.at(4u));
+    call_address(game, first, {address_of(local_4), key});
+    const u32 handle = local_4;
     if (handle == 0u) gt_core_null_object_check(game);
-    func_08A71E70(game, frame.at(0u), list);
+    func_08A71E70(game, &local_0, list);
     const u32 member = handle + 0x14u;
-    if (member != frame.at(0u)) gt_core_holder_reset(game, member, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
-    return gt_core_holder_destroy(game, frame.at(4u));
+    if (member != address_of(local_0)) gt_core_holder_reset(game, member, local_0);
+    gt_core_holder_destroy(game, &local_0);
+    return gt_core_holder_destroy(game, &local_4);
 }
 
 // Module registration entry: phase a0 = 1 and a1 = 0xFFFF registers the module (0x08A92114 with its table), then tail calls
@@ -119,9 +122,10 @@ u32 register_module_once(Game &game, u32 phase, u32 argument_value, u32 object, 
 // does for the handle) answers its virtual `slot` as a float, `receive(handle)` takes it in f12; the scratch is released (0x08A5B9EC).
 u32 float_answer_into_handle(Game &game, u32 key, u32 count, u32 list, u32 handle_class, u32 receive) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (count != 1u) return 1u;
-    func_0897DB50(game, frame.at(0u), key);
-    const u32 handle = word(game, frame.at(0u));
+    func_0897DB50(game, &local_0, key);
+    const u32 handle = local_0;
     if (handle == 0u) {
                           gt_core_null_object_check(game);
                       }
@@ -132,7 +136,7 @@ u32 float_answer_into_handle(Game &game, u32 key, u32 count, u32 list, u32 handl
     const float answer = call_pointer(game, word(game, word(game, object) + 0x54u), {object}).f0;
     const float next_f0 = answer;
     call_address(game, receive, {handle}, {next_f0});
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // A destructor: vtable `vtable`, and when the byte at +0x43 is set the objects at +8, +0x14, +0x1C and +0x24 are released
@@ -188,21 +192,21 @@ void half_angle_products(Game &game, u32 out, float f0, float second_angle, u32 
     const float half = std::bit_cast<float>(0x3F000000u);
     GT_FRAME(0x30u);
     const float next_f0 = f0 * half;
-    const u32 next_a1 = frame.at(4u);
-    const u32 next_a0 = frame.at(0u);
+    GT_LOCAL(float, next_a1, 4u);
+    GT_LOCAL(float, next_a0, 0u);
     {
-        func_08B498AC(game, next_a0, next_a1, next_f0);
+        func_08B498AC(game, address_of(next_a0), &next_a1, next_f0);
     }
     const float next_f0_2 = second_angle * half;
-    const u32 next_a0_2 = frame.at(8u);
-    const u32 next_a1_2 = frame.at(0xCu);
+    GT_LOCAL(float, next_a0_2, 8u);
+    GT_LOCAL(float, next_a1_2, 0xCu);
     {
-        func_08B498AC(game, next_a0_2, next_a1_2, next_f0_2);
+        func_08B498AC(game, address_of(next_a0_2), &next_a1_2, next_f0_2);
     }
-    const float first = float_at(game, frame.at(0u));
-    const float third = float_at(game, frame.at(8u));
-    const float fourth = float_at(game, frame.at(0xCu));
-    const float second = float_at(game, frame.at(4u));
+    const float first = next_a0;
+    const float third = next_a0_2;
+    const float fourth = next_a1_2;
+    const float second = next_a1;
     const float product_a = -(first * third);
     const float product_b = first * fourth;
     const float product_c = third * second;

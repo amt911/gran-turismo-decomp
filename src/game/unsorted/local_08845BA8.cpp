@@ -35,12 +35,14 @@ static u32 give_integer(Game &game, u32 output, u32 temporary, u32 value) {
 template <class Get, class Set>
 static u32 race_attribute(Game &game, u32 output, u32 self_handle, u32 count, u32 holder, Get get, Set set) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     if (static_cast<s32>(count) > 0) {
-        const u32 self = race_object(game, frame.at(8u), self_handle);
+        const u32 self = race_object(game, address_of(local_8), self_handle);
         const u32 value = held_value(game, holder);
         return set(game, self, value);
     }
-    const u32 self = race_object(game, frame.at(4u), self_handle);
+    const u32 self = race_object(game, address_of(local_4), self_handle);
     const u32 value = get(game, self);
     return give_integer(game, output, frame.at(0u), value);
 }

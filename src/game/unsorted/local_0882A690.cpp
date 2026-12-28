@@ -77,8 +77,9 @@ GT_FUNCTION(0x088CF6D8u, func_088CF6D8, Void, (Game &game, Ptr<Object_088CEA34> 
 // the head at sp+4 drops its count and the temporary is destroyed.
 GT_FUNCTION(0x0897F474u, func_0897F474, Word, (Game &game, u32, u32 source_value, u32, Ptr<Object_0897F474_3> source)) {
     GT_FRAME(0x30u);
-    func_0897E844(game, frame.at(8u), source_value);
-    const Ptr<Object_0897E2E0> first = word(game, frame.at(8u));
+    GT_LOCAL(u32, local_8, 8u);
+    func_0897E844(game, address_of(local_8), source_value);
+    const Ptr<Object_0897E2E0> first = local_8;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -90,7 +91,7 @@ GT_FUNCTION(0x0897F474u, func_0897F474, Word, (Game &game, u32, u32 source_value
         const u32 remaining = func_08B60804(game, temporary - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(remaining) <= 0) func_08B8542C(game, head);
     }
-    return gt_core_holder_destroy(game, frame.at(8u));
+    return gt_core_holder_destroy(game, &local_8);
 }
 
 // Calls 0x089948F4 on the object, then returns 0x089953B4(object, source).

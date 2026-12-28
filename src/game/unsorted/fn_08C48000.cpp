@@ -73,6 +73,10 @@ GT_FUNCTION(0x08C481C8u, func_08C481C8, Word, (Game &game, u32 source, Ptr<Objec
 // v0 = its answer, or word(first) on the early exit.
 GT_FUNCTION(0x08C48CDCu, func_08C48CDC, Void, (Game &game, Ptr<Object_08C48CDC> self, Ptr<Object_08C48CDC_1> first, Ptr<Object_08C48CDC_2> second)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const u32 first_a = first->f0;
     const u32 first_b = first->f4;
     const Ptr<Object_08C46DA4> first_c = first->f8;
@@ -84,11 +88,11 @@ GT_FUNCTION(0x08C48CDCu, func_08C48CDC, Void, (Game &game, Ptr<Object_08C48CDC> 
     put(game, frame.at(0x10u), first_a);
     put(game, frame.at(0x14u), first_b);
     put(game, frame.at(0x1Cu), first_d);
-    put(game, frame.at(0u), second_a);
-    put(game, frame.at(4u), second_b);
-    put(game, frame.at(0xCu), second_d);
+    local_0 = second_a;
+    local_4 = second_b;
+    local_C = second_d;
     put(game, frame.at(0x18u), first_c);
-    put(game, frame.at(8u), second_c);
+    local_8 = second_c;
     const auto base_of = [&](u32 node) -> u32 {
         const u32 base = self->f4->f0;
         return static_cast<u32>(static_cast<s32>(static_cast<s16>((((node - base) >> 4) * 0xEEEEEEEFu))));
@@ -823,7 +827,9 @@ GT_FUNCTION(0x08C4B5C8u, func_08C4B5C8, Void, (Game &game, Ptr<float> self, Ptr<
 // (func_08C498C4), the old block freed (func_08B35254) and begin / end / capacity updated.
 GT_FUNCTION(0x08C4BD80u, func_08C4BD80, Void, (Game &game, Ptr<Object_08C4B43C> vector, Ptr<Object_08C4AF5C> position, u32 count, Ptr<u32> value)) {
     GT_FRAME(0x70u);
-    put(game, frame.at(0x30u), count);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_30, 0x30u);
+    local_30 = count;
     if (count == 0u) return;
     Ptr<Object_08C498C4_1> end = vector->f4;
     const u32 room = (static_cast<u32>(signed_of((vector->f8 - end)) >> 3) * 0xAAAAAAABu);
@@ -860,7 +866,7 @@ GT_FUNCTION(0x08C4BD80u, func_08C4BD80, Void, (Game &game, Ptr<Object_08C4B43C> 
     }
     const Ptr<Object_08C498C4> begin = vector->f0;
     const u32 size = (static_cast<u32>(signed_of((end - begin)) >> 3) * 0xAAAAAAABu);
-    put(game, frame.at(8u), size);
+    local_8 = size;
     if (0x0AAAAAAAu - size < count) func_08B5ADDC(game, 0x08CB4AFCu);
     const u32 grow = size < count ? count : size;
     const u32 total = size + grow;

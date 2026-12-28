@@ -37,12 +37,12 @@ void destroy_holders(Game &game, u32 first, u32 last) {
 GT_FUNCTION(0x08824DA0u, MRaceOperator_setReplayMode, Void, (Game &game, u32, u32 context, u32 apply, Ptr<Object_08824DA0_3> holder)) {
     GT_FRAME(0x20u);
     if (signed_of(apply) <= 0) return;
-    const u32 slot = frame.at(0u);
-    func_088248E4(game, slot, context);
-    const Ptr<Object_08824DA0_held> held = word(game, slot);
+    GT_LOCAL(u32, slot, 0u);
+    func_088248E4(game, &slot, context);
+    const Ptr<Object_08824DA0_held> held = slot;
     if (held == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885BE34> operator_object = held->f14;
-    gt_core_holder_destroy(game, slot);
+    gt_core_holder_destroy(game, &slot);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 mode = call_virtual(game, object, 0x30u, {object}).v0;

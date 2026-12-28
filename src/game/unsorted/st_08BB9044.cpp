@@ -43,6 +43,8 @@ using namespace st_08BB9044;
 // assigned to the output; both temporaries are released.
 static void assign_member_string_r268(Game &game, u32 self, u32 output, u32 holder) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     const u32 adjust = word(game, self + 0x18u);
     const u32 object = word(game, holder);
     const u32 function = word(game, self + 0x14u);
@@ -62,15 +64,15 @@ static void assign_member_string_r268(Game &game, u32 self, u32 output, u32 hold
         second_target = word(game, self + 0x1Cu);
     }
     low_word_before(game, entry_v0);
-    call_address(game, second_target, {frame.at(4u), second_receiver, answer});
+    call_address(game, second_target, {address_of(local_4), second_receiver, answer});
 
-    func_08BE9EEC(game, frame.at(8u), frame.at(4u));
-    const u32 built = word(game, frame.at(8u));
-    if (output != frame.at(8u)) gt_core_holder_reset(game, output, built);
-    gt_core_holder_destroy(game, frame.at(8u));
+    func_08BE9EEC(game, address_of(local_8), &local_4);
+    const u32 built = local_8;
+    if (output != address_of(local_8)) gt_core_holder_reset(game, output, built);
+    gt_core_holder_destroy(game, &local_8);
 
     // Release of the temporary string; the shared empty one (header 0x08D74FD0) is left alone.
-    const u32 text = word(game, frame.at(4u));
+    const u32 text = local_4;
     const u32 header = text - 0xCu;
     if (header == 0x08D74FD0u) return;
     if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {

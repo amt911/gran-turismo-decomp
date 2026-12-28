@@ -15,10 +15,10 @@ using namespace structured;
 // 0x08A82C24(handle, -, its 64-bit result) follows; the slot is released. Otherwise v0 = 1.
 GT_FUNCTION(0x08A82FB0u, func_08A82FB0, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A82FB0_3> cell)) {
     GT_FRAME(0x20u);
-    const u32 scratch = frame.at(0u);
+    GT_LOCAL(u32, scratch, 0u);
     if (mode == 1u) {
-        func_08A82F70(game, scratch, a1);
-        const Ptr<Object_08A82C24> handle = word(game, scratch);
+        func_08A82F70(game, &scratch, a1);
+        const Ptr<Object_08A82C24> handle = scratch;
         if (handle == 0u) gt_core_null_object_check(game);
         const u32 object = cell->f0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -26,7 +26,7 @@ GT_FUNCTION(0x08A82FB0u, func_08A82FB0, Word, (Game &game, u32, u32 a1, u32 mode
         const u32 low = both.v0;
         const u32 high = both.v1;
         func_08A82C24(game, handle, 0u, low, high);
-        return gt_core_holder_destroy(game, scratch);
+        return gt_core_holder_destroy(game, &scratch);
     }
     return 1u;
 }

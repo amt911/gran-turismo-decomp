@@ -141,13 +141,14 @@ GT_FUNCTION(0x08A781D4u, func_08A781D4, Void, (Game &game, Ptr<Object_08A5B8B0> 
 // Arguments: self, helper_slot.
 GT_FUNCTION(0x08A78F54u, Object_toLong, Word, (Game &game, u32 self, Ptr<Object_08A78F54_1> helper_slot)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 helper = helper_slot->f0;
     if (helper == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, helper, 0x40u, {helper});
     const u32 answer = both.v0;
-    func_08A83160(game, frame.at(0u), helper_slot, answer, both.v1);
-    if (self != frame.at(0u)) gt_core_holder_reset(game, self, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08A83160(game, &local_0, helper_slot, answer, both.v1);
+    if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace gt::game

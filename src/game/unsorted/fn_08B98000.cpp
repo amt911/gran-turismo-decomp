@@ -33,6 +33,8 @@ GT_FUNCTION(0x08B98FA8u, func_08B98FA8, Void, (Game &game, Ptr<Object_08B9774C> 
 // pointer, control block), hands that object over in a shared pointer, and drops the three local references.
 GT_FUNCTION(0x08B98FB8u, func_08B98FB8, Void, (Game &game, Ptr<Object_08B98FB8> source)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const Ptr<Object_08B97610> inner = static_cast<u32>(func_08B62344(game, 0x30u));
     func_088B11D4(game, pointer_cast<Object_088AFB34>(inner));
     inner->f0 = 0x08CBFCA8u;
@@ -43,15 +45,15 @@ GT_FUNCTION(0x08B98FB8u, func_08B98FB8, Void, (Game &game, Ptr<Object_08B98FB8> 
     inner_block->f4 = 1u;
     inner_block->f8 = 1u;
     inner_block->fC = inner;
-    put(game, frame.at(0xCu), inner_block);
-    func_08B8E380(game, frame.at(0xCu), inner, inner, 1u);
+    local_C = inner_block;
+    func_08B8E380(game, address_of(local_C), inner, inner, 1u);
     put(game, frame.at(0x10u), source->f0);
     const Ptr<Object_08874820_new_block> source_block = source->f4;
     put(game, frame.at(0x14u), source_block);
     retain_block(game, source_block);
     const Ptr<Object_088B0418> object = static_cast<u32>(func_08B62344(game, 0x68u));
     func_088B0418(game, object, frame.at(0x10u), frame.at(8u));
-    put(game, frame.at(0u), object);
+    local_0 = object;
     const Ptr<Object_08B97770> object_block = static_cast<u32>(func_08B62344(game, 0x10u));
     object_block->f0 = 0x08CBFBF8u;
     object_block->f4 = 1u;
@@ -60,10 +62,10 @@ GT_FUNCTION(0x08B98FB8u, func_08B98FB8, Void, (Game &game, Ptr<Object_08B98FB8> 
     put(game, frame.at(4u), object_block);
     func_08B97820(game, frame.at(4u), object == 0u ? 0u : object + 0x20u, object);
     // The object's value as the slot holds it now, not the address of the slot.
-    func_088B0C18(game, word(game, frame.at(0u)));
+    func_088B0C18(game, local_0);
     release_block(game, word(game, frame.at(4u)));
     release_block(game, word(game, frame.at(0x14u)));
-    release_block(game, word(game, frame.at(0xCu)));
+    release_block(game, local_C);
 }
 
 GT_FUNCTION(0x08B99208u, func_08B99208, Word, (Game &game, Ptr<Object_08B977B8> a0)) {
@@ -218,6 +220,8 @@ GT_FUNCTION(0x08B9A248u, func_08B9A248, Void, (Game &game, Ptr<Object_08B995D0> 
 // hands both on, and drops the local references.
 GT_FUNCTION(0x08B9A258u, func_08B9A258, Void, (Game &game, Ptr<Object_08B9A258> source)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const Ptr<Object_088759BC> inner = static_cast<u32>(func_08B62344(game, 0x2Cu));
     func_088B11D4(game, pointer_cast<Object_088AFB34>(inner));
     inner->f0 = 0x08CBFCE0u;
@@ -227,8 +231,8 @@ GT_FUNCTION(0x08B9A258u, func_08B9A258, Void, (Game &game, Ptr<Object_08B9A258> 
     inner_block->f4 = 1u;
     inner_block->f8 = 1u;
     inner_block->fC = inner;
-    put(game, frame.at(0xCu), inner_block);
-    func_08B8E380(game, frame.at(0xCu), inner, inner, 1u);
+    local_C = inner_block;
+    func_08B8E380(game, address_of(local_C), inner, inner, 1u);
     const u32 holder = source->f4;
     const u32 value = source->f0;
     put(game, frame.at(0x14u), holder);
@@ -236,7 +240,7 @@ GT_FUNCTION(0x08B9A258u, func_08B9A258, Void, (Game &game, Ptr<Object_08B9A258> 
     retain_block(game, holder);
     const Ptr<Object_088B0418> outer = static_cast<u32>(func_08B62344(game, 0x68u));
     func_088B0418(game, outer, frame.at(0x10u), frame.at(8u));
-    put(game, frame.at(0u), outer);
+    local_0 = outer;
     const Ptr<Object_08B97770> outer_block = static_cast<u32>(func_08B62344(game, 0x10u));
     outer_block->f4 = 1u;
     outer_block->fC = outer;
@@ -244,10 +248,10 @@ GT_FUNCTION(0x08B9A258u, func_08B9A258, Void, (Game &game, Ptr<Object_08B9A258> 
     outer_block->f8 = 1u;
     put(game, frame.at(4u), outer_block);
     func_08B97820(game, frame.at(4u), outer == 0u ? 0u : outer + 0x20u, outer);
-    func_088B0C18(game, word(game, frame.at(0u)));
+    func_088B0C18(game, local_0);
     release_block(game, word(game, frame.at(4u)));
     release_block(game, word(game, frame.at(0x14u)));
-    release_block(game, word(game, frame.at(0xCu)));
+    release_block(game, local_C);
 }
 
 GT_FUNCTION(0x08B9A4A4u, func_08B9A4A4, Word, (Game &game, Ptr<Object_08B995F4> a0)) {

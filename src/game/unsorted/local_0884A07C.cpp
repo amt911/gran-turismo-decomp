@@ -23,13 +23,14 @@ namespace {
 // and reaches the release call at the end (func_0884A07C only; the other users keep their own register state).
 u32 convert_and_assign(Game &game, u32 output, u32 a1, s32 mode, u32 holder, u32 set, u32 get, bool flag, bool text_in_a1 = false) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     if (mode > 0) {
-        const u32 temporary = frame.at(8u);
-        func_08847008(game, temporary, a1);
-        const u32 object = word(game, temporary);
+        GT_LOCAL(u32, temporary, 8u);
+        func_08847008(game, &temporary, a1);
+        const u32 object = temporary;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 converted = func_08846E50(game, object);
-        gt_core_holder_destroy(game, temporary);
+        gt_core_holder_destroy(game, &temporary);
         const u32 subject = word(game, holder);
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 vtable = word(game, subject);
@@ -37,17 +38,17 @@ u32 convert_and_assign(Game &game, u32 output, u32 a1, s32 mode, u32 holder, u32
         const u32 answer = flag ? (result != 0u ? 1u : 0u) : result;
         return call_address(game, set, {converted, answer}).v0;
     }
-    const u32 temporary = frame.at(4u);
-    func_08847008(game, temporary, a1);
-    const u32 object = word(game, temporary);
+    GT_LOCAL(u32, temporary, 4u);
+    func_08847008(game, &temporary, a1);
+    const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08846E50(game, object);
-    gt_core_holder_destroy(game, temporary);
+    gt_core_holder_destroy(game, &temporary);
     const u32 text = call_address(game, get, {converted}).v0;
-    adhoc_new_integer_object(game, frame.at(0u), text);
-    const u32 assigned = word(game, frame.at(0u));
-    if (output != frame.at(0u)) gt_core_holder_reset(game, output, assigned);
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), text);
+    const u32 assigned = local_0;
+    if (output != address_of(local_0)) gt_core_holder_reset(game, output, assigned);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

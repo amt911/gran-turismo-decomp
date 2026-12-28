@@ -24,10 +24,10 @@ using namespace structured;
 GT_FUNCTION(0x088B0638u, func_088B0638, Void, (Game &game, Ptr<Object_088B0638> pair, Ptr<Object_088B0638_1> container, u32 key)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08ACD404_1> lock = container + 0x20u;
-    const u32 key_slot = frame.at(0x4u);
+    GT_LOCAL(Object_08B93CD8, key_slot, 4u);
     func_08B34888(game, lock);
-    func_08B93CD8(game, key_slot, key, frame.at(0x1u));
-    const Ptr<Object_08BAED18_result> node = func_08BAED18(game, address_of(container->f8), key_slot);
+    func_08B93CD8(game, &key_slot, key, frame.at(0x1u));
+    const Ptr<Object_08BAED18_result> node = func_08BAED18(game, address_of(container->f8), pointer_cast<Object_08BAED18_1>(&key_slot));
 
     Ptr<Object_088B0638_counted> counted = 0u;
     bool alive = false;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x088B0638u, func_088B0638, Void, (Game &game, Ptr<Object_088B0638> 
         pair->f4 = 0u;
     }
 
-    const u32 data = word(game, key_slot);
+    const u32 data = key_slot.f0;
     const u32 holder = data - 0xCu;
     if (holder != 0x08D75298u) {
         const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
@@ -68,13 +68,13 @@ GT_FUNCTION(0x088B17A8u, func_088B17A8, Word, (Game &game, Ptr<Object_088B16E0> 
         return 0u;
     }
     const u32 request = frame.at(0x0u);
-    const u32 result = frame.at(0x10u);
+    GT_LOCAL(Object_088BB178, result, 0x10u);
     put(game, request + 0xCu, 0xFFFFFFFFu);
     put(game, request, count);
     put(game, request + 0x4u, 0u);
     put(game, request + 0x8u, 0u);
-    func_088BB44C(game, result, element, request, matrix, index);
-    const float speed = func_088BDA50(game, object->f8, result, matrix, request, scale);
+    func_088BB44C(game, &result, element, request, matrix, index);
+    const float speed = func_088BDA50(game, object->f8, address_of(result), matrix, request, scale);
     return static_cast<u32>(gt::trunc_word(psp_mul(speed, float_of(0x40666666u))));
 }
 
@@ -82,17 +82,17 @@ GT_FUNCTION(0x088B17A8u, func_088B17A8, Word, (Game &game, Ptr<Object_088B16E0> 
 // block at +0x310.
 GT_FUNCTION(0x088B1A24u, func_088B1A24, Word, (Game &game, Ptr<Object_088B16E0> object, u32 source)) {
     GT_FRAME(0x20u);
-    const u32 reader = frame.at(0x0u);
+    GT_LOCAL(u32, reader, 0u);
     const u32 value = frame.at(0x8u);
-    put(game, reader, source);
-    func_08BB0EA4(game, reader, object + 0x329u);
-    func_08BB0ED0(game, reader, value);
+    reader = source;
+    func_08BB0EA4(game, address_of(reader), object + 0x329u);
+    func_08BB0ED0(game, address_of(reader), value);
     const u32 low = word(game, value);
     const u32 high = word(game, value + 4u);
     object->f308 = low;
     object->f30C = high;
-    func_088B4178(game, address_of(object->f310), reader);
-    return func_08BB0EFC(game, reader, object + 0x32Au);
+    func_088B4178(game, address_of(object->f310), address_of(reader));
+    return func_08BB0EFC(game, address_of(reader), object + 0x32Au);
 }
 
 // Saves the settings of the object a0 into the buffer a1: clears it, then writes the byte +0x329, the 64-bit word +0x308, the

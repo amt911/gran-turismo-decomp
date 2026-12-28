@@ -36,10 +36,12 @@ namespace {
 // the release's. The routes only compare count > 0.
 u32 holder_apply(Game &game, u32 out, u32 a1, u32 count, u32 items, u32 apply, u32 apply_empty) {
     GT_FRAME(0x30u);
-    (void)func_08A22050(game, frame.at(4u), a1);
-    const u32 object = word(game, frame.at(4u));
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    (void)func_08A22050(game, &local_4, a1);
+    const u32 object = local_4;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    (void)gt_core_holder_destroy(game, frame.at(4u));
+    (void)gt_core_holder_destroy(game, &local_4);
     const u32 target = object + 0x14u;
     if (static_cast<s32>(count) > 0) {
         const u32 first = word(game, items);
@@ -50,9 +52,9 @@ u32 holder_apply(Game &game, u32 out, u32 a1, u32 count, u32 items, u32 apply, u
         low_word_before(game, result); return result;
     }
     const float value = call_address(game, apply_empty, {target}).f0;
-    (void)adhoc_new_float_object(game, frame.at(0u), value);
-    if (out != frame.at(0u)) (void)gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    const u32 tail = gt_core_holder_destroy(game, frame.at(0u));
+    (void)adhoc_new_float_object(game, address_of(local_0), value);
+    if (out != address_of(local_0)) (void)gt_core_holder_reset(game, out, local_0);
+    const u32 tail = gt_core_holder_destroy(game, &local_0);
     return tail;
 }
 

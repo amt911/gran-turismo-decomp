@@ -287,6 +287,8 @@ GT_FUNCTION(0x08AC524Cu, func_08AC524C, Word, (Game &game, Ptr<Object_08AC4850> 
     const Ptr<Object_08ACD404_1> ring_lock = address_of(self->f30);
     const Ptr<Object_08B242AC> ring = address_of(self->f25C0);
     GT_FRAME(0xC0u);
+    GT_LOCAL(u32[3], local_C, 0xCu);
+    GT_LOCAL(u32[2], local_18, 0x18u);
     const u32 header = frame.at(0x20u);  // frame id, then size at +4 and flags at +8
 
     const auto byte = [&](Ptr<u8> address) -> u32 { return *address; };
@@ -605,10 +607,10 @@ GT_FUNCTION(0x08AC524Cu, func_08AC524C, Word, (Game &game, Ptr<Object_08AC4850> 
             gt_libc_page_heap_heap_lock(game, word(game, frame.at(0x4Cu)));
             self->f25C0.f20 = func_08AF0508(game, 0xFFFFFFFFu, 2u, self + 0x8A00u, 0x1000u);
             self->f25B3 = 1u;
-            put(game, frame.at(0x18u), 0x08AC5244u);
-            put(game, frame.at(0x1Cu), self);
+            local_18[0] = 0x08AC5244u;
+            local_18[1] = self;
             const u32 priority = func_08B2E134(game, func_08B2E314(game, 6u, 0u));
-            self->f25BC = func_08B1B96C(game, frame.at(0x18u), priority, 0u);
+            self->f25BC = func_08B1B96C(game, address_of(local_18[0]), priority, 0u);
             gt_libc_page_heap_heap_unlock(game, word(game, frame.at(0x4Cu)));
         }
 
@@ -635,8 +637,8 @@ GT_FUNCTION(0x08AC524Cu, func_08AC524C, Word, (Game &game, Ptr<Object_08AC4850> 
             block = queue->f10 + queue->f4 * queue->f14;
             func_08B34B24(game, ring_lock);
             if (block == 0u) {
-                put(game, frame.at(0x14u), 0u);
-                put(game, frame.at(0x10u), 0u);
+                local_C[2] = 0u;
+                local_C[1] = 0u;
                 return false;
             }
             return true;
@@ -662,29 +664,29 @@ GT_FUNCTION(0x08AC524Cu, func_08AC524C, Word, (Game &game, Ptr<Object_08AC4850> 
                 }
                 drained = byte(frame.at(0u)) != 0u;
             }
-            put(game, frame.at(0xCu), 0u);
-            const s32 decoded = static_cast<s32>(call_address(game, 0x08C7AD08u, {handle(), frame.at(0xCu)}).v0);
+            local_C[0] = 0u;
+            const s32 decoded = static_cast<s32>(call_address(game, 0x08C7AD08u, {handle(), address_of(local_C[0])}).v0);
             if (decoded < 0) {
                 stop_playing();
                 break;
             }
             if (decoded == 0) drained = true;
             const u32 samples = static_cast<u32>(decoded >> 2);
-            put(game, frame.at(0x10u), samples);
+            local_C[1] = samples;
             // The last chunk is padded with silence up to a whole block.
-            put(game, frame.at(0x14u), drained ? ((samples + 0x3FFu) & ~0x3FFu) - samples : 0u);
+            local_C[2] = drained ? ((samples + 0x3FFu) & ~0x3FFu) - samples : 0u;
 
-            while (word(game, frame.at(0x10u)) != 0u) {
+            while (local_C[1] != 0u) {
                 if (!playing()) break;
                 if (block == 0u && !take_block(0x7Cu)) break;
                 const u32 count = chunk(0x10u, 8u);
                 const u32 bytes = count << 2;
-                gt_libc_memcpy(game, block + (filled << 2), word(game, frame.at(0xCu)), bytes);
-                const u32 left = word(game, frame.at(0x10u)) - count;
-                const u32 source = word(game, frame.at(0xCu)) + bytes;
+                gt_libc_memcpy(game, block + (filled << 2), local_C[0], bytes);
+                const u32 left = local_C[1] - count;
+                const u32 source = local_C[0] + bytes;
                 filled += count;
-                put(game, frame.at(0xCu), source);
-                put(game, frame.at(0x10u), left);
+                local_C[0] = source;
+                local_C[1] = left;
                 if (filled == 0x400u) {
                     func_08B34888(game, word(game, frame.at(0x74u)));
                     block = 0u;
@@ -694,13 +696,13 @@ GT_FUNCTION(0x08AC524Cu, func_08AC524C, Word, (Game &game, Ptr<Object_08AC4850> 
                 }
             }
 
-            while (word(game, frame.at(0x14u)) != 0u) {
+            while (local_C[2] != 0u) {
                 if (!playing()) break;
                 if (block == 0u && !take_block(0x78u)) break;
                 const u32 count = chunk(0x14u, 4u);
                 gt_libc_memset(game, address_of(block->f0[filled * 4u]), 0u, count << 2);
                 filled += count;
-                put(game, frame.at(0x14u), word(game, frame.at(0x14u)) - count);
+                local_C[2] = local_C[2] - count;
                 if (filled == 0x400u) {
                     func_08B34888(game, ring_lock);
                     block = 0u;
@@ -940,6 +942,7 @@ GT_FUNCTION(0x08AC6C60u, func_08AC6C60, Word, (Game &game, u32 construct, u32 pr
 GT_FUNCTION(0x08AC6D38u, func_08AC6D38, Word, (Game &game)) {
     u32 result = 0u;
     GT_FRAME(0x40u);
+    GT_LOCAL(u32[2], local_0, 0u);
     const u32 count = func_08C1A1B8(game, 0x08CFFD74u);
     const u32 total = count * 0x27680u;
     const u32 memory = func_08B2B4D8(game, 0x80u, total);
@@ -959,9 +962,9 @@ GT_FUNCTION(0x08AC6D38u, func_08AC6D38, Word, (Game &game)) {
         slot->f8 = second;
         put(game, frame.at(0xCu), slot);
         put(game, frame.at(8u), 0x08AC7EDCu);
-        put(game, frame.at(0u), 0u);
-        put(game, frame.at(4u), 0x3000u);
-        const u32 thread = func_08B1B92C(game, frame.at(8u), frame.at(0u), 0u, 0u); result = thread;
+        local_0[0] = 0u;
+        local_0[1] = 0x3000u;
+        const u32 thread = func_08B1B92C(game, frame.at(8u), address_of(local_0[0]), 0u, 0u); result = thread;
         slot->f0 = thread;
     }
     return result;

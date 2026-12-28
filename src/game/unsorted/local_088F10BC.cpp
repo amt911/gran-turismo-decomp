@@ -90,14 +90,16 @@ GT_FUNCTION(0x08AD8C5Cu, func_08AD8C5C, Word, (Game &game, Ptr<Object_08AD8C5C> 
 // Formats (format, up to six arguments) into a stack buffer and hands the buffer and the out to func_08ADFEA0.
 GT_FUNCTION(0x08ADFF20u, func_08ADFF20, Void, (Game &game, u32 format, u32 out, u32 b, u32 c, u32 d, u32 e, u32 g, u32 h)) {
     GT_FRAME(0x430u);
-    put(game, frame.at(0x418u), b);
-    put(game, frame.at(0x41Cu), c);
-    put(game, frame.at(0x420u), d);
-    put(game, frame.at(0x424u), e);
-    put(game, frame.at(0x428u), g);
-    put(game, frame.at(0x42Cu), h);
-    gt_libc_vsprintf(game, frame.at(0u), format, frame.at(0x418u));
-    func_08ADFEA0(game, frame.at(0u), out);
+    GT_LOCAL(s8, local_0, 0u);
+    GT_LOCAL(u32[6], local_418, 0x418u);
+    local_418[0] = b;
+    local_418[1] = c;
+    local_418[2] = d;
+    local_418[3] = e;
+    local_418[4] = g;
+    local_418[5] = h;
+    gt_libc_vsprintf(game, address_of(local_0), format, address_of(local_418[0]));
+    func_08ADFEA0(game, &local_0, out);
 }
 
 // Sets the global at 0x08D471C0.

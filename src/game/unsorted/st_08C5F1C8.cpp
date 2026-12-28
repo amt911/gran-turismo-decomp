@@ -107,15 +107,17 @@ GT_FUNCTION(0x08C5F3E4u, func_08C5F3E4, Word, (Game &game, Ptr<Object_08B659B4> 
 // Calls 0x08C6E08C(a0, copy of the pair at a1, copy of the pair at a2).
 GT_FUNCTION(0x08C6EDBCu, func_08C6EDBC, Word, (Game &game, Ptr<Object_08C59B3C> object, Ptr<Object_08C6EDBC_1> first, Ptr<Object_08C6EDBC_2> second, Ptr<Object_08C6E08C_3> a3, u32 a4, u32 a5)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_08C6E08C_2, local_8, 8u);
+    GT_LOCAL(Object_08C6E08C_1, local_10, 0x10u);
     const u32 second_low = second->f0;
     const u32 first_high = first->f4;
     const u32 first_low = first->f0;
     const u32 second_high = second->f4;
-    put(game, frame.at(0x14u), first_high);
-    put(game, frame.at(0x10u), first_low);
-    put(game, frame.at(0xCu), second_high);
-    put(game, frame.at(8u), second_low);
-    return static_cast<u32>(func_08C6E08C(game, object, frame.at(0x10u), frame.at(8u), a3, a4, a5));
+    local_10.f4 = first_high;
+    local_10.f0 = first_low;
+    local_8.f4 = second_high;
+    local_8.f0 = second_low;
+    return static_cast<u32>(func_08C6E08C(game, object, &local_10, &local_8, a3, a4, a5));
 }
 
 // Forwards to 0x08B79618(a1, 1, a2, the word at a0+0x20).

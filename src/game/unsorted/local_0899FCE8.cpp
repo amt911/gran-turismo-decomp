@@ -31,14 +31,16 @@ u32 sext(u32 value, unsigned bits) {
 // with 0x08A5B9EC. a0 is unused; a1 / a2 / a3 = key, count, extra word.
 void query_and_receive(Game &game, u32 key, u32 count, u32 extra, u32 query, u32 klass, u32 receive) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     if (static_cast<s32>(count) <= 0) return;
-    func_089AB370(game, frame.at(4u), extra);
-    call_address(game, query, {frame.at(0u), key});
-    const u32 object = word(game, frame.at(0u));
+    func_089AB370(game, &local_4, extra);
+    call_address(game, query, {address_of(local_0), key});
+    const u32 object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
-    call_address(game, receive, {object, word(game, frame.at(4u))});
-    gt_core_holder_destroy(game, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(4u));
+    call_address(game, receive, {object, local_4});
+    gt_core_holder_destroy(game, &local_0);
+    gt_core_holder_destroy(game, &local_4);
 }
 
 // Destructor tail of the first kind: set the vtable, release the object at +0x10 unless it is the one 0x08B5C274 names, call the
@@ -80,15 +82,17 @@ void release_counted_buffer_then_base(Game &game, u32 self, u32 vtable_before, u
 // a null one) is given `receive(object, [frame + 4])`, and frame +4 then +0 are released with 0x08A5B9EC.
 u32 fill_pair_and_receive(Game &game, u32 key, u32 count, u32 extra, u32 first, u32 second, u32 klass, u32 receive) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     low_word_before(game, 1u);
     if (count != 1u) return 1u;
-    call_address(game, first, {frame.at(0u), key});
-    call_pointer(game, second, {frame.at(4u), extra});
-    const u32 object = word(game, frame.at(0u));
+    call_address(game, first, {address_of(local_0), key});
+    call_pointer(game, second, {address_of(local_4), extra});
+    const u32 object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
-    call_address(game, receive, {object, word(game, frame.at(4u))});
-    gt_core_holder_destroy(game, frame.at(4u));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    call_address(game, receive, {object, local_4});
+    gt_core_holder_destroy(game, &local_4);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Copy-constructs `count` 0x10-byte records at a0 from the one at a2 (0x08B9432C(dest, source), then the words at +4, +8, +0xC);

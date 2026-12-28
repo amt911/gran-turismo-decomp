@@ -47,21 +47,22 @@ GT_FUNCTION(0x08A17014u, func_08A17014, Void, (Game &game, Ptr<Vector4>, Ptr<Obj
     const float first = f0, second = f1;
     const float third = f2, fourth = f3;
     GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
     if (func_08966FB0(game, object) != 0u) {
-        put_float(game, frame.at(0u), first);
-        func_0896A9C4(game, object, frame.at(0u), 0u, 0u, 0u);
+        local_0 = first;
+        func_0896A9C4(game, object, &local_0, 0u, 0u, 0u);
     }
     if (func_08966FEC(game, object) != 0u) {
-        put_float(game, frame.at(0u), second);
-        func_0896A9C4(game, object, 0u, frame.at(0u), 0u, 0u);
+        local_0 = second;
+        func_0896A9C4(game, object, 0u, &local_0, 0u, 0u);
     }
     if (func_08967028(game, object) != 0u) {
-        put_float(game, frame.at(0u), third);
-        func_0896A9C4(game, object, 0u, 0u, frame.at(0u), 0u);
+        local_0 = third;
+        func_0896A9C4(game, object, 0u, 0u, &local_0, 0u);
     }
     if (func_08967064(game, object) != 0u) {
-        put_float(game, frame.at(0u), fourth);
-        func_0896A9C4(game, object, 0u, 0u, 0u, frame.at(0u));
+        local_0 = fourth;
+        func_0896A9C4(game, object, 0u, 0u, 0u, &local_0);
     }
 }
 
@@ -143,11 +144,14 @@ GT_FUNCTION(0x08A18270u, func_08A18270, Void, (Game &game, Ptr<Object_08A17B38> 
 // 0x08A18270 with four float values (f12-f15) instead of cells: they are stored on the stack and passed by address.
 GT_FUNCTION(0x08A1845Cu, func_08A1845C, Void, (Game &game, Ptr<Object_08A17B38> object, Ptr<Object_08808D54> target, float f0, float f1, float f2, float f3)) {
     GT_FRAME(0x20u);
-    put_float(game, frame.at(0u), f0);
-    put_float(game, frame.at(4u), f1);
-    put_float(game, frame.at(8u), f2);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    local_0 = f0;
+    local_4 = f1;
+    local_8 = f2;
     put_float(game, frame.at(0xCu), f3);
-    func_08A18270(game, object, target, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu));
+    func_08A18270(game, object, target, address_of(local_0), address_of(local_4), address_of(local_8), frame.at(0xCu));
 }
 
 // Joins the string from 0x08A19698(a0), a3 and t0 (a default when null) into the buffer a1 if their lengths sum to

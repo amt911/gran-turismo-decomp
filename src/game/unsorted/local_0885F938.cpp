@@ -27,11 +27,13 @@ GT_FUNCTION(0x0885F938u, func_0885F938, Void, (Game &game, Ptr<Object_0885DDD8> 
     u32 final_count = 0u;
     Ptr<Object_08865F04_2> target = 0u;
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     {
         const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                       {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
-        put(game, frame.at(4u), value);
-        put(game, frame.at(0u), count);
+        local_4 = value;
+        local_0 = count;
         u32 entry = self + index * 0x50u + 0x4120u;
         Ptr<Object_0885C1D0_3> record = records;
         for (u32 i = 0u; i != 2u; ++i) {
@@ -46,12 +48,12 @@ GT_FUNCTION(0x0885F938u, func_0885F938, Void, (Game &game, Ptr<Object_0885DDD8> 
                 const s32 selection = s8_at(game, entry + 4u);
                 u32 flag = second_flag;
                 if (selection != -1) flag = self->f4120[selection].f18;
-                func_0885DF24(game, self, index, word(game, frame.at(4u)), record, i, flag);
+                func_0885DF24(game, self, index, local_4, record, i, flag);
             }
             ++entry;
             ++record;
         }
-        final_count = word(game, frame.at(0u));
+        final_count = local_0;
         target = self->f5B4;
     }
     frame.close();

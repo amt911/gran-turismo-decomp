@@ -15,6 +15,7 @@ using namespace structured;
 // when the seek to the end asked by mode bit 1 fails (the file is then closed again).
 GT_FUNCTION(0x08C7835Cu, func_08C7835C, Word, (Game &game, Ptr<Object_08C53F94> buffer, u32 name, u32 mode)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(u32[8], local_20, 0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {31u, 0x50u}});
     const Ptr<Object_08B61528> file = address_of(buffer->f24);
     if (func_08B61534(game, pointer_cast<u32>(file)) != 0u) {
@@ -41,10 +42,10 @@ GT_FUNCTION(0x08C7835Cu, func_08C7835C, Word, (Game &game, Ptr<Object_08C53F94> 
     for (u32 i = 0u; i < 6u; ++i) buffer->f48[i] = area[i];
     if ((mode & 2u) != 0u) {
         // seekoff(result, buffer, offset 0, from the end = 2, mode)
-        call_virtual(game, buffer, 0x10u, {frame.at(0x20u), buffer, 0u, 0u, 2u, mode});
-        const u32 fields[8] = {word(game, frame.at(0x20u)), word(game, frame.at(0x24u)), word(game, frame.at(0x28u)),
-                               word(game, frame.at(0x2Cu)), word(game, frame.at(0x30u)), word(game, frame.at(0x34u)),
-                               word(game, frame.at(0x38u)), word(game, frame.at(0x3Cu))};
+        call_virtual(game, buffer, 0x10u, {address_of(local_20[0]), buffer, 0u, 0u, 2u, mode});
+        const u32 fields[8] = {local_20[0], local_20[1], local_20[2],
+                               local_20[3], local_20[4], local_20[5],
+                               local_20[6], local_20[7]};
         for (u32 i = 0u; i < 8u; ++i) put(game, frame.at(i * 4u), fields[i]);
         const u32 position = fields[0];
         const u32 state = fields[1];

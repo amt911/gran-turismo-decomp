@@ -925,10 +925,11 @@ GT_FUNCTION(0x08B1E43Cu, func_08B1E43C, Word, (Game &game)) {
 // the table's end sentinel).
 GT_FUNCTION(0x08B1E528u, func_08B1E528, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
     gt_libc_page_heap_heap_lock(game, 0x08D68B00u);
-    func_08C74A68(game, frame.at(4u), self, frame.at(1u));
-    const Ptr<Object_08B5F174> found = func_08C4E950(game, 0x08D68AE8u, frame.at(4u));
-    const u32 data = word(game, frame.at(4u));
+    func_08C74A68(game, &local_4, self, frame.at(1u));
+    const Ptr<Object_08B5F174> found = func_08C4E950(game, 0x08D68AE8u, pointer_cast<Object_08C4E950_1>(&local_4));
+    const u32 data = local_4;
     const u32 representation = data - 0xCu;
     const Ptr<Object_08A5D460> result = found != 0x08D68AECu ? u32(found->f10.f4) : 0u;
     if (representation != 0x08D77498u) {
@@ -1093,7 +1094,9 @@ GT_FUNCTION(0x08B1EFBCu, func_08B1EFBC, Float, (Game &game, Ptr<Object_08B1EDE8>
     float kept_f21 = 0.0f;
     const float f20 = kept_f20;
     const float f21 = kept_f21;
-    { GT_FRAME(0x20u); put(game, frame.at(0x14u), bits_of(f21)); kept_f21 = f0; put(game, frame.at(0x10u), bits_of(f20)); kept_f20 = f1; {
+    { GT_FRAME(0x20u);
+ GT_LOCAL(u32, local_10, 0x10u);
+ GT_LOCAL(u32, local_14, 0x14u); local_14 = bits_of(f21); kept_f21 = f0; local_10 = bits_of(f20); kept_f20 = f1; {
                                                                                                                                                                                                                                           const float result = func_08B1EF70(game, a0);
                                                                                                                                                                                                                                           answer = result;
                                                                                                                                                                                                                                       } kept_f20 = kept_f20 - kept_f21; kept_f20 = hot::psp_mul(kept_f20, answer); returned = kept_f21 + kept_f20; }
@@ -1191,24 +1194,25 @@ GT_FUNCTION(0x08B1F178u, func_08B1F178, Void, (Game &game)) {
 // a current that is not the end marker (object + 0x20) answers current, else 0x08B1F1C4(object) and again.
 GT_FUNCTION(0x08B1F2B8u, func_08B1F2B8, Word, (Game &game, Ptr<Object_08B1F1C4> self)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08B1F67C_1, local_0, 0u);
     const Ptr<Object_08B1F1C4> list = self + 0x10u;
     const u32 end_marker = self + 0x20u;
     Ptr<Object_08B19FF4> current = 0u;
     for (;;) {
-        current = func_08B1F67C(game, list, frame.at(0u));
+        current = func_08B1F67C(game, list, &local_0);
         const u32 length = func_08B1F4DC(game, pointer_cast<Object_08B1F4DC>(current));
-        const u32 found = func_08B1F4F4(game, list, current, word(game, frame.at(0u)));
+        const u32 found = func_08B1F4F4(game, list, current, local_0.f0);
         if ((found & 0xFFu) == 0u) continue;
         if (length == 0u) {
             current = 0u;
             break;
         }
-        const u32 offset = word(game, frame.at(0u));
+        const u32 offset = local_0.f0;
         const u32 done = func_08B1F5DC(game, list, current, length, offset, offset + 1u);
         if ((done & 0xFFu) == 0u) continue;
-        const u32 next = func_08B1F67C(game, self, frame.at(0u));
+        const u32 next = func_08B1F67C(game, self, &local_0);
         if (current == next) {
-            const u32 next_offset = word(game, frame.at(0u));
+            const u32 next_offset = local_0.f0;
             func_08B1F5DC(game, self, next, length, next_offset, next_offset + 1u);
         }
         if (current != end_marker) break;
@@ -1221,12 +1225,13 @@ GT_FUNCTION(0x08B1F2B8u, func_08B1F2B8, Word, (Game &game, Ptr<Object_08B1F1C4> 
 // until the last returns 1.
 GT_FUNCTION(0x08B1F3A8u, func_08B1F3A8, Word, (Game &game, Ptr<Object_08B1F1C4> x)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08B1F67C_1, local_0, 0u);
     u32 second;
     u32 done;
     do {
-        const u32 first = func_08B1F67C(game, x, frame.at(0u));
+        const u32 first = func_08B1F67C(game, x, &local_0);
         second = func_08B1F4DC(game, first);
-        done = func_08B1F4F4(game, x, first, word(game, frame.at(0u)));
+        done = func_08B1F4F4(game, x, first, local_0.f0);
     } while (((done ^ 1u) & 255u) != 0u);
     return second < 1u ? 1u : 0u;
 }

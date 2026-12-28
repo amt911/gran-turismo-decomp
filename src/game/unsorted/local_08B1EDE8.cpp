@@ -19,10 +19,12 @@ u32 mt_twist(u32 upper, u32 lower, u32 far, u32 seed0, u32 seed1) {
 
 GT_FUNCTION(0x08B1EDE8u, func_08B1EDE8, Void, (Game &game, Ptr<Object_08B1EDE8> state)) {
     GT_FRAME(0x10u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 seed0 = word(game, 0x08C93344u);
     const u32 seed1 = word(game, 0x08C93348u);
-    put(game, frame.at(0u), seed0);
-    put(game, frame.at(4u), seed1);
+    local_0 = seed0;
+    local_4 = seed1;
     for (u32 k = 0; k < 0xE3u; ++k) {
         state->f0[k] = mt_twist(state->f0[k], state->f0[k + 1u], state->f0[k + 397u], seed0, seed1);
     }

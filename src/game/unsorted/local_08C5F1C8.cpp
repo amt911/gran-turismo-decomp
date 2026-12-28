@@ -44,11 +44,13 @@ u64 write_field(Game &game, u32 format, u32 sink, u32 target_element, u32 buffer
 // writes it to the sink. Returns the sink in v0 and, in v1, the word holding the failed flag.
 GT_FUNCTION(0x08C5F1C8u, func_08C5F1C8, DoubleWord, (Game &game, u32, Ptr<Object_08C5F1C8_1> output, Ptr<Object_08C5F1C8_2> holder, u32, u32 value, u32 letter, u32 modifier)) {
     GT_FRAME(0x160u);
+    GT_LOCAL(u32, local_13C, 0x13Cu);
+    GT_LOCAL(u32, local_14C, 0x14Cu);
     // The caller's s3 and s7, as the prologue stores them: used only when the missing-element call comes back, which leaves them unset.
     const SavedAndReloaded saved(game, frame, {{16u, 0x130u}, {17u, 0x134u}, {18u, 0x138u}, {19u, 0x13Cu}, {20u, 0x140u},
                                    {21u, 0x144u}, {22u, 0x148u}, {23u, 0x14Cu}, {30u, 0x150u}, {31u, 0x154u}});
-    const u32 entry_s3 = word(game, frame.at(0x13Cu));
-    const u32 entry_s7 = word(game, frame.at(0x14Cu));
+    const u32 entry_s3 = local_13C;
+    const u32 entry_s7 = local_14C;
     const u32 format = frame.at(0u);
     const u32 sink = output->f0;
     const u32 failed_before = output->f4;

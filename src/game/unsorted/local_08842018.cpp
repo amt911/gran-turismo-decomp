@@ -39,11 +39,13 @@ static u32 move_to_holder_707(Game &game, u32 target, u32 temporary) {
 // object that 0x088418B4 reads from `source`.
 GT_FUNCTION(0x08842018u, func_08842018, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x20u);
-    func_088418B4(game, frame.at(4u), source);
-    const u32 object = unwrap_707(game, frame.at(4u));
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    func_088418B4(game, &local_4, source);
+    const u32 object = unwrap_707(game, address_of(local_4));
     const Ptr<Object_08842018_record> record = func_0888EB9C(game, object);
-    adhoc_new_integer_object(game, frame.at(0u), reverse_bytes_707(record->fE0));
-    return move_to_holder_707(game, target, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), reverse_bytes_707(record->fE0));
+    return move_to_holder_707(game, target, address_of(local_0));
 }
 
 // (self, -, source): when word(source) is zero, resets the slot self+0x14 with 0 unless source is that slot. Otherwise,
@@ -79,6 +81,7 @@ GT_FUNCTION(0x08A74758u, func_08A74758, Word, (Game &game, Ptr<Object_08A74418> 
 // one same plane of the view volume, by the matrix 0x08B56C34 gives.
 GT_FUNCTION(0x08B543B4u, func_08B543B4, Word, (Game &game, u32 count, u32 point)) {
     GT_FRAME(0x10u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const u32 matrix = func_08B56C34(game, 0x08D6D0E0u);
     for (u32 column = 0u; column < 4u; ++column)
         vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + column * 0x10u);
@@ -99,10 +102,10 @@ GT_FUNCTION(0x08B543B4u, func_08B543B4, Word, (Game &game, u32 count, u32 point)
         vfpu::compare3(game.ctx, 1u, 1u, 1u, 4u, 5u);
         vfpu::pack_ints(game.ctx, 1u, 0x00u, 0u, 4u);
         vfpu::pack_ints(game.ctx, 1u, 0x20u, 1u, 4u);
-        vfpu::store_scalar(game.rt, game.ctx, 0x00u, frame.at(0xCu));
-        all_below &= word(game, frame.at(0xCu));
-        vfpu::store_scalar(game.rt, game.ctx, 0x20u, frame.at(0xCu));
-        all_above &= word(game, frame.at(0xCu));
+        vfpu::store_scalar(game.rt, game.ctx, 0x00u, address_of(local_C));
+        all_below &= local_C;
+        vfpu::store_scalar(game.rt, game.ctx, 0x20u, address_of(local_C));
+        all_above &= local_C;
         if ((all_below | all_above) == 0u) return 1u;
         point += 0xCu;
         --count;

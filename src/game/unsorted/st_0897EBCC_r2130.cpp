@@ -31,11 +31,11 @@ using namespace st_0897EBCC_r2130;
 GT_FUNCTION(0x08990A1Cu, func_08990A1C, Word, (Game &game, Ptr<Object_0898D854> reader)) {
     GT_FRAME(0x150u);
     const u32 buffer = frame.at(0x1Cu);
-    const u32 slot_index = frame.at(0x18u);
+    GT_LOCAL(Object_0898D9E8_1, slot_index, 0x18u);
     const u32 string_holder = frame.at(0x10u);
-    const u32 line_holder = frame.at(0xCu);
+    GT_LOCAL(u32, line_holder, 0xCu);
     const u32 final_holder = frame.at(8u);
-    const u32 first_holder = frame.at(0x14u);
+    GT_LOCAL(u32, first_holder, 0x14u);
     // Drops the string a holder holds: the static empty string 0x08D74FD0 needs no release.
     const auto release_holder = [&](u32 holder, u32 flag) {
         if (holder - 0xCu != 0x08D74FD0u &&
@@ -55,17 +55,17 @@ GT_FUNCTION(0x08990A1Cu, func_08990A1C, Word, (Game &game, Ptr<Object_0898D854> 
     const u32 index = reader->f224.f0;
     const u32 limit = reader->f220.f0;
     put8(game, buffer + length, 0u);
-    put(game, slot_index, 0xFFFFFFFFu);
+    slot_index.f0 = 0xFFFFFFFFu;
     if (index != limit) {
-        put(game, slot_index, index);
-        func_0898D9E8(game, reader, slot_index, 0x80u, 0xFFFFFFFFu);
+        slot_index.f0 = index;
+        func_0898D9E8(game, reader, &slot_index, 0x80u, 0xFFFFFFFFu);
     } else {
-        put(game, first_holder, 0x08D74FDCu);
-        func_08B855E0(game, reader + 0x228u + index * 4u, first_holder);
-        release_holder(word(game, first_holder), frame.at(3u));
+        first_holder = 0x08D74FDCu;
+        func_08B855E0(game, reader + 0x228u + index * 4u, &first_holder);
+        release_holder(first_holder, frame.at(3u));
         const u32 current = reader->f224.f0;
         reader->f428[current] = 1u;
-        put(game, slot_index, current);
+        slot_index.f0 = current;
         func_0898D9E8(game, reader, address_of(reader->f224), 0x80u, 1u);
         if (reader->f224.f0 == reader->f220.f0)
             func_0898D9E8(game, reader, address_of(reader->f220), 0x80u, 1u);
@@ -79,18 +79,18 @@ GT_FUNCTION(0x08990A1Cu, func_08990A1C, Word, (Game &game, Ptr<Object_0898D854> 
             u32 end = position;
             s32 letter = s8_at(game, buffer + end);
             while (letter != '\n' && signed_of(end) < signed_of(stream_length)) letter = s8_at(game, buffer + ++end);
-            const Ptr<u32> slot = reader + 0x228u + word(game, slot_index) * 4u;
+            const Ptr<u32> slot = reader + 0x228u + slot_index.f0 * 4u;
             if (letter == '\n') {
                 put8(game, buffer + end, 0u);
                 func_08B85EB8(game, string_holder, buffer + start, frame.at(5u));
                 func_08B89054(game, pointer_cast<Object_08B89054>(slot), string_holder);
                 release_holder(word(game, string_holder), frame.at(2u));
-                put(game, line_holder, 0x08D74FDCu);
-                func_08B855E0(game, reader + 0x228u + reader->f224.f0 * 4u, line_holder);
-                release_holder(word(game, line_holder), frame.at(1u));
+                line_holder = 0x08D74FDCu;
+                func_08B855E0(game, reader + 0x228u + reader->f224.f0 * 4u, &line_holder);
+                release_holder(line_holder, frame.at(1u));
                 const u32 current = reader->f224.f0;
                 reader->f428[current] = 1u;
-                put(game, slot_index, current);
+                slot_index.f0 = current;
                 func_0898D9E8(game, reader, address_of(reader->f224), 0x80u, 1u);
                 if (reader->f224.f0 == reader->f220.f0)
                     func_0898D9E8(game, reader, address_of(reader->f220), 0x80u, 1u);

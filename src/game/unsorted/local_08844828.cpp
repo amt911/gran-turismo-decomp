@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AB.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/types/0899.hpp"
@@ -47,19 +48,19 @@ constexpr StreamSlots kByteSlots{1u, 4u, 8u};
 // results. Nothing happens for a count of zero or less.
 void convert_pair(Game &game, u32 second_argument, u32 count, u32 third_argument, u32 build, u32 message, u32 text_of, u32 combine) {
     GT_FRAME(0x30u);
-    const u32 first_temporary = frame.at(4u);
-    const u32 second_temporary = frame.at(0u);
+    GT_LOCAL(u32, first_temporary, 4u);
+    GT_LOCAL(u32, second_temporary, 0u);
     if (static_cast<s32>(count) <= 0) return;
-    call_address(game, build, {first_temporary, second_argument, count, third_argument});
-    u32 object = word(game, first_temporary);
+    call_address(game, build, {address_of(first_temporary), second_argument, count, third_argument});
+    u32 object = first_temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 first = call_address(game, text_of, {object}).v0;
-    gt_core_holder_destroy(game, first_temporary);
-    call_address(game, build, {second_temporary, third_argument, count, third_argument});
-    object = word(game, second_temporary);
+    gt_core_holder_destroy(game, &first_temporary);
+    call_address(game, build, {address_of(second_temporary), third_argument, count, third_argument});
+    object = second_temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 second = call_address(game, text_of, {object}).v0;
-    gt_core_holder_destroy(game, second_temporary);
+    gt_core_holder_destroy(game, &second_temporary);
     call_address(game, combine, {first, second});
 }
 
@@ -68,17 +69,17 @@ void convert_pair(Game &game, u32 second_argument, u32 count, u32 third_argument
 void apply_text(Game &game, u32 self, u32 a1, u32 apply) {
     u32 answer = 0u;
     GT_FRAME(0x30u);
-    const u32 text = frame.at(4u);
-    func_08AB85F0(game, text, a1);
-    const u32 first = func_08AB856C(game, text);
+    GT_LOCAL(Object_08AB85F0, text, 4u);
+    func_08AB85F0(game, &text, a1);
+    const u32 first = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
     const u32 converted = func_08B77BFC(game, first);
-    const u32 length = func_08AB856C(game, text);
-    answer = word(game, frame.at(0xCu));
+    const u32 length = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
+    answer = text.f8;
     if (static_cast<s32>(answer) > 0) {
         const u32 value = func_088756F0(game, self, 0u, length);
         call_address(game, apply, {self, value, converted});
     }
-    const u32 data = word(game, text);
+    const u32 data = text.f0;
     {
         const u32 representation = data - 0xCu;
         if (representation != 0x08D75298u) {
@@ -93,11 +94,12 @@ void apply_text(Game &game, u32 self, u32 a1, u32 apply) {
 // then `count` byte pairs are copied from word(a1+4) to word(a0), the count being read again after every pair.
 u32 copy_pairs(Game &game, u32 self, u32 range, u32 split_low, u32 split_high) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u16, local_0, 0u);
     const u32 begin = word(game, self);
     const u32 end = word(game, self + 4u);
     const u32 value = word(game, range);
     const u32 half = static_cast<u32>(static_cast<s32>((end - begin)) >> 1);
-    put16(game, frame.at(0u), static_cast<u16>(0u));
+    local_0 = static_cast<u16>(0u);
     if (value < half) {
         const u32 next_a1 = begin + (value << 1);
         {

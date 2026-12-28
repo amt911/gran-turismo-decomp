@@ -106,12 +106,12 @@ GT_FUNCTION(0x08ACC070u, func_08ACC070, Word, (Game &game, Ptr<Object_08ACB910> 
         const u32 opened = func_08B327AC(game, 0x08D69170u, 1u);
         if (opened == 0u) return 0u;
     }
-    const u32 block = frame.at(0u);
-    if (func_08ACB910(game, object, block) == 0u) {
+    GT_LOCAL(Object_08ACB788_1, block, 0u);
+    if (func_08ACB910(game, object, pointer_cast<Object_08ACB910_1>(&block)) == 0u) {
         return 0u;
     }
-    put(game, frame.at(0x30u), 0u);
-    return func_08ACBC78(game, object, block);
+    block.f0[3].f0 = 0u;
+    return func_08ACBC78(game, object, &block);
 }
 
 // Runs 0x08C7AF90 on the member at +0x2C8 of the object (a0) and, if that succeeds, 0x08C7AFB0 with `value` (a2) and a scratch
@@ -152,14 +152,15 @@ GT_FUNCTION(0x08ACD2ECu, func_08ACD2EC, Void, (Game &game, Ptr<Object_08ACCB50> 
 // 0x800, the object) and stores what 0x08B1B92C creates at +0xE4.
 GT_FUNCTION(0x08ACE96Cu, func_08ACE96C, Void, (Game &game, Ptr<Object_08ACCB50>, Ptr<Object_08ACD404_1> object)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32[2], local_0, 0u);
     object->fE8 = 1u;
-    put(game, frame.at(4u), 0x800u);
+    local_0[1] = 0x800u;
     put(game, frame.at(0xCu), object);
     put(game, frame.at(8u), 0x08ACD7E8u);
-    put(game, frame.at(0u), 0u);
+    local_0[0] = 0u;
     const u32 first = func_08B2E314(game, 3u, 0xFFFFFFFEu);
     const u32 second = func_08B2E134(game, first);
-    const u32 created = func_08B1B92C(game, frame.at(8u), frame.at(0u), second, 0u);
+    const u32 created = func_08B1B92C(game, frame.at(8u), address_of(local_0[0]), second, 0u);
     object->fE4 = created;
 }
 

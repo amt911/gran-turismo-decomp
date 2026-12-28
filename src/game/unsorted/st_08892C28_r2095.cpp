@@ -16,10 +16,12 @@ using namespace structured;
 GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, Ptr<Object_08892C28> self, u32 rows, u32 columns)) {
     constexpr u32 kFill = 0x481907FFu;
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{31u, 0x44u}, {30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu},
                        {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
-    put(game, frame.at(4u), rows);
+    local_4 = rows;
     put(game, frame.at(8u), columns);
 
     if (self->f4 > 0) {
@@ -68,7 +70,7 @@ GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, Ptr<Object_08892C28> 
             } while (index < self->f4);
         }
     }
-    const u32 stored_rows = word(game, frame.at(4u));
+    const u32 stored_rows = local_4;
     if (signed_of(stored_rows) <= 0) {
         return;
     }
@@ -76,7 +78,7 @@ GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, Ptr<Object_08892C28> 
     u32 names = self + 0x50u;
     u32 first_block = self;
     u32 second_block = self;
-    put(game, frame.at(0u), row);
+    local_0 = row;
     put(game, frame.at(0xCu), names);
     put(game, frame.at(0x10u), first_block);
     put(game, frame.at(0x14u), second_block);
@@ -111,13 +113,13 @@ GT_FUNCTION(0x08892C28u, func_08892C28, Void, (Game &game, Ptr<Object_08892C28> 
         }
         ++row;
         second_block += 0x200u;
-        put(game, frame.at(0u), row);
+        local_0 = row;
         put(game, frame.at(0x14u), second_block);
         first_block += 0x200u;
         put(game, frame.at(0x10u), first_block);
         names += 0x40u;
         put(game, frame.at(0xCu), names);
-    } while (word(game, frame.at(4u)) != row);
+    } while (local_4 != row);
 }
 
 } // namespace gt::game

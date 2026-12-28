@@ -42,6 +42,7 @@ static void fill_stack_table(Game &game, u32 self, u32 arg, u32 (*fill)(Game &, 
 // +0x24 remembers whether the format ended in a newline. Returns the end of the format string.
 GT_FUNCTION(0x089EC820u, func_089EC820, Word, (Game &game, Ptr<Object_08985DD4> self, u32 format)) {
     GT_FRAME(0x250u);
+    GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game, frame, {{19u, 0x21Cu}, {17u, 0x214u}, {31u, 0x224u}, {20u, 0x220u}, {18u, 0x218u}, {16u, 0x210u}});
     const u32 line_start = self->f24;
     const u32 variadic = frame.at(0x238u);
@@ -70,7 +71,7 @@ GT_FUNCTION(0x089EC820u, func_089EC820, Word, (Game &game, Ptr<Object_08985DD4> 
     }
     const u32 text = frame.at(4u);
     visible.set(4u, text);
-    put(game, frame.at(0u), variadic);
+    local_0 = variadic;
     const u32 length = gt_libc_vsnprintf(game, text, 0x200u, format, variadic);
     const Ptr<Object_08A71AB8> stream = self->f10;
     visible.set(0u, stream);

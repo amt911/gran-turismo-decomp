@@ -197,6 +197,10 @@ GT_FUNCTION(0x08C70FE0u, func_08C70FE0, Word, (Game &game, u32 a0, u32 a1)) {
 // reports failure or the stream's buffer cannot sync. Returns `object`.
 GT_FUNCTION(0x08C70FE8u, func_08C70FE8, Word, (Game &game, Ptr<u32> object, u32 value)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u8, local_4, 4u);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
     func_08C70314(game, frame.at(0x10u), object);
     if (u8_at(game, frame.at(0x10u)) != 0u) {
         const Ptr<Object_08C70FE8_derived> derived = object + word(game, *object - 0xCu);
@@ -213,10 +217,10 @@ GT_FUNCTION(0x08C70FE8u, func_08C70FE8, Word, (Game &game, Ptr<u32> object, u32 
         put8(game, local + 4u, empty);
         const u32 fill = static_cast<u32>(derived->f74);
         const GuestResult result = call_virtual(game, host, 0x8u, {host, local, derived, fill, value & 0xFFu});
-        put(game, frame.at(0u), result.v0);
-        put(game, frame.at(0x20u), result.v0);
-        put(game, frame.at(0x24u), result.v1);
-        put8(game, frame.at(4u), result.v1);
+        local_0 = result.v0;
+        local_20 = result.v0;
+        local_24 = result.v1;
+        local_4 = result.v1;
         if ((result.v1 & 0xFFu) != 0u) {
             const Ptr<Object_08C70FE8_owner> owner = object + word(game, *object - 0xCu);
             func_08C54CFC(game, pointer_cast<Object_08C54CFC>(owner), owner->f14 | 1u);
@@ -364,7 +368,7 @@ GT_FUNCTION(0x08C72614u, func_08C72614, Word, (Game &game, Ptr<u32> self, u32 ch
     const auto set_error = [&](Ptr<Object_08C72614_p_set_error> p) { (void)func_08C54CFC(game, pointer_cast<Object_08C54CFC>(p), p->f14 | 1u); };
     const u32 flag_slot = frame.at(0u);
     const u32 sentry_slot = frame.at(4u);
-    const u32 char_slot = frame.at(0x10u);
+    GT_LOCAL(u8, char_slot, 0x10u);
     const auto finish = [&]() {
         const Ptr<u32> sentry = word(game, sentry_slot);
         if ((word(game, part(sentry) + 0xCu) & 0x2000u) != 0u && func_08B62318(game) == 0u) {
@@ -375,7 +379,7 @@ GT_FUNCTION(0x08C72614u, func_08C72614, Word, (Game &game, Ptr<u32> self, u32 ch
         }
         return self;
     };
-    put8(game, char_slot, character);
+    char_slot = character;
     (void)func_08C70314(game, flag_slot, self);
     if (u8_at(game, flag_slot) != 0u) {
         const Ptr<Object_08B659B4> record = part(self);
@@ -393,11 +397,11 @@ GT_FUNCTION(0x08C72614u, func_08C72614, Word, (Game &game, Ptr<u32> self, u32 ch
             }
             Frame piece_frame(game, (count + 0x1Eu) & ~0xFu);
             const u32 piece = piece_frame.at(0u);
-            (void)func_08C5F3E4(game, record, static_cast<u32>(record->f74), piece, char_slot, count, 1u, 0u);
+            (void)func_08C5F3E4(game, record, static_cast<u32>(record->f74), piece, &char_slot, count, 1u, 0u);
             send(piece, count);
             return finish();
         }
-        send(char_slot, 1u);
+        send(address_of(char_slot), 1u);
     }
     return finish();
 }
@@ -885,22 +889,24 @@ GT_FUNCTION(0x08C73918u, func_08C73918, Word, (Game &game, Ptr<Object_08C73918> 
 // and answers the position where it answers 0, or -1 when a3 is longer than the string or the walk runs out.
 GT_FUNCTION(0x08C73920u, func_08C73920, Word, (Game &game, Ptr<Object_08C73920> self, Ptr<Object_08838DA8_1> other, u32 position, u32 count)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_10, 0x10u);
     const u32 data = self->f0;
     const u32 length = word(game, data - 0xCu);
     if (length < count) {
         return 0xFFFFFFFFu;
     }
     const u32 last = length - count;
-    put(game, frame.at(0x10u), position);
-    put(game, frame.at(0u), last);
+    local_10 = position;
+    local_0 = last;
     const u32 start = position < last ? position : last;  // `movz $v0, $sp, $a2`: the frame word unless a2 is below it
-    put(game, frame.at(0x10u), start);
-    u32 current = word(game, frame.at(0x10u));  // `lw $s0, 0x10($sp)`: the position is lived in the frame
+    local_10 = start;
+    u32 current = local_10;  // `lw $s0, 0x10($sp)`: the position is lived in the frame
     for (;;) {
         if (gt_libc_memcmp(game, data + current, other, count) == 0u) break;
         const u32 next = current - 1u;
-        put(game, frame.at(0x10u), next);
-        current = word(game, frame.at(0x10u));
+        local_10 = next;
+        current = local_10;
         if (current == 0xFFFFFFFFu) break;
     }
     return current;

@@ -53,11 +53,11 @@ GT_FUNCTION(0x08927A0Cu, func_08927A0C, Void, (Game &game, Ptr<Object_0891FC34_3
 // Formats a number taken from the source's float and builds the object from that text.
 GT_FUNCTION(0x08A87B50u, func_08A87B50, Word, (Game &game, Ptr<Object_08A876C8> self, Ptr<Object_08A87B50_1> source)) {
     GT_FRAME(0x40u);
-    const u32 text = frame.at(0x1u);
+    GT_LOCAL(u8, text, 1u);
     const u64 number = func_08B70F28(game, source->f14);
     const u32 leftover = later_argument(game, 3u);
-    gt_libc_snprintf(game, text, 0x20u, 0x08CB19BCu, leftover, static_cast<u32>(number), static_cast<u32>(number >> 32));
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(self), text, frame.at(0x0u));
+    gt_libc_snprintf(game, address_of(text), 0x20u, 0x08CB19BCu, leftover, static_cast<u32>(number), static_cast<u32>(number >> 32));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(self), &text, frame.at(0x0u));
     return self;
 }
 
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08A87B50u, func_08A87B50, Word, (Game &game, Ptr<Object_08A876C8> 
 // length and hands it to 0x08B7F220.
 GT_FUNCTION(0x08B7B5D8u, func_08B7B5D8, Word, (Game &game, u32 buffer, u32 format)) {
     GT_FRAME(0x90u);
-    const u32 va_list_slot = frame.at(0u);
+    GT_LOCAL(u32, va_list_slot, 0u);
     const u32 stream = frame.at(4u);
     const u32 variadic = frame.at(0x78u);
     for (u32 n = 0u; n < 6u; ++n) put(game, variadic + n * 4u, later_argument(game, 2u + n));
@@ -74,13 +74,13 @@ GT_FUNCTION(0x08B7B5D8u, func_08B7B5D8, Word, (Game &game, u32 buffer, u32 forma
     put16(game, stream + 0xCu, 4u);
     const u32 length = gt_libc_strlen(game, buffer);
     put(game, stream + 0x20u, 0x08B7B5D0u);
-    put(game, va_list_slot, variadic);
+    va_list_slot = variadic;
     put(game, stream + 0x14u, length);
     put(game, stream + 4u, length);
     put(game, stream + 0x30u, 0u);
     put(game, stream + 0x44u, 0u);
     const u32 locale = func_08B796C4(game);
-    return func_08B7F220(game, locale, stream, format, word(game, va_list_slot));
+    return func_08B7F220(game, locale, stream, format, va_list_slot);
 }
 
 } // namespace gt::game

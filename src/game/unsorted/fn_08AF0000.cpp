@@ -333,10 +333,12 @@ GT_FUNCTION(0x08AF1060u, func_08AF1060, Word, (Game &game, u32 a0)) {
 GT_FUNCTION(0x08AF1068u, func_08AF1068, Word, (Game &game, Ptr<Object_08AF1068> self, Ptr<Object_08AF1068_1> argument_value, u32 a2)) {
     const bool mode = (a2 & 0xFFu) != 0u;
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08C3EACC, local_4, 4u);
     if (mode) {
-        put(game, frame.at(0), self->f0);
-        put(game, frame.at(4), self->f4);
-        return func_08C3EACC(game, frame.at(4), frame.at(0), argument_value);
+        local_0 = self->f0;
+        local_4.f0 = self->f4;
+        return func_08C3EACC(game, &local_4, &local_0, argument_value);
     } else {
         return func_08C3EB78(game, self->f0, self->f4, argument_value);
     }
@@ -346,14 +348,15 @@ GT_FUNCTION(0x08AF1068u, func_08AF1068, Word, (Game &game, Ptr<Object_08AF1068> 
 // equals word(a0 + 8) it calls 0x08C3EBD8 instead; a null cursor is advanced without a write.
 GT_FUNCTION(0x08AF10C4u, func_08AF10C4, Word, (Game &game, Ptr<Object_08AF10C4> self, u32 value, float f0)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08C3EBD8_2, local_0, 0u);
     Ptr<Object_08C3EB40_1> cursor = pointer_cast<Object_08C3EB40_1>(self->f4);
     const u32 end = self->f8;
-    put_float(game, frame.at(4u), f0);
-    put(game, frame.at(0u), value);
+    local_0.f4 = f0;
+    local_0.f0 = value;
     if (cursor == end) {
-        return func_08C3EBD8(game, self, cursor, frame.at(0u));
+        return func_08C3EBD8(game, self, cursor, &local_0);
     }
-    const u32 amount = word(game, frame.at(4u));
+    const u32 amount = local_0.f4;
     if (cursor != 0u) {
         cursor->f0 = value;
         cursor->f4 = amount;
@@ -560,11 +563,13 @@ GT_FUNCTION(0x08AF1500u, func_08AF1500, DoubleWord, (Game &game, Ptr<Object_08AF
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (call_set(rt, ctx, 0x08AF2834u, {view}) != 0u) s3 = byte_u(rt, word(rt, self + 4u) + 0x311u) != 0u ? 1u : 0u;`; `if (call_set(rt, ctx, 0x08AF2840u, {view}) != 0u) s2 = byte_u(rt, word(rt, self + 4u) + 0x312u) != 0u ? 1u : 0u;`; `if (call_set(rt, ctx, 0x08AF2840u, {view}) != 0u) s5 = byte_u(rt, word(rt, self + 4u) + 0x313u) != 0u ? 1u : 0u;`; `if (byte_u(rt, d0 + 0x311u) != 0u || byte_u(rt, d0 + 0x312u) != 0u || byte_u(rt, d0 + 0x313u) != 0u) {`; `if (s3 != 0u) {`; `if (s2 != 0u) {`; `const u32 mask = (s3 != 0u ? 2u : 0u) | (s2 != 0u ? 4u : 0u) | (s5 != 0u ? 0x10u : 0u);`; `if (camera != 0u) (void)call_set(rt, ctx, 0x08B56790u, {6u, frame.at(0x80u), 0u, 0u});`; `if (signed_of(layers) > 0) {`; `if (shared != 0u) {`; `if (camera != 0u && byte_u(rt, r + 0x11u) != 0u) {`; `if (overlay != 0u && byte_u(rt, r + 0x10u) != 0u) (void)call_set(rt, ctx, slot_of(rt, overlay, 8u), {overlay, view});`; `if (camera != 0u) (void)call_set(rt, ctx, 0x08B568DCu, {frame.at(0x80u)});`.
 GT_FUNCTION(0x08AF1524u, func_08AF1524, Word, (Game &game, Ptr<Object_08AF11A0> self, Ptr<Object_08AF1524_1> view)) {
     GT_FRAME(0x140u);
+    GT_LOCAL(u32, local_100, 0x100u);
+    GT_LOCAL(u32, local_104, 0x104u);
     const u32 fp = func_08AF26E4(game, pointer_cast<Object_08AF26E4>(view));
     const u32 saved1 = func_08AF293C(game, pointer_cast<Object_08AF293C>(view));
-    put(game, frame.at(0x100u), saved1);
+    local_100 = saved1;
     const u32 saved2 = func_08AF2954(game, pointer_cast<Object_08AF2954>(view));
-    put(game, frame.at(0x104u), saved2);
+    local_104 = saved2;
     u32 s3 = 0u;
     u32 s2 = 0u;
     u32 s5 = 0u;
@@ -635,8 +640,8 @@ GT_FUNCTION(0x08AF1524u, func_08AF1524, Word, (Game &game, Ptr<Object_08AF11A0> 
     if (camera != 0u) (void)func_08B568DC(game, frame.at(0x80u));
     func_08B56940(game);
     func_08AF2828(game, view, fp);
-    func_08AF2948(game, view, word(game, frame.at(0x100u)));
-    return func_08AF2960(game, view, word(game, frame.at(0x104u)));
+    func_08AF2948(game, view, local_100);
+    return func_08AF2960(game, view, local_104);
 }
 
 GT_FUNCTION(0x08AF1DC8u, func_08AF1DC8, Void, (Game &game, Ptr<Object_08885F78_1> self, u32 a1, u32 a2)) {
@@ -762,8 +767,9 @@ GT_FUNCTION(0x08AF212Cu, func_08AF212C, Void, (Game &game, u32, Ptr<Object_08AF2
 // func_08AF2978(b, a, x).
 GT_FUNCTION(0x08AF213Cu, func_08AF213C, Word, (Game &game, Ptr<Object_08AF213C> a, Ptr<Object_08909B30_1> b)) {
     GT_FRAME(0x20u);
-    call_pointer(game, a->f0->f10, {a, frame.at(0u)});
-    const float x = func_08AF2758(game, b, frame.at(0u));
+    GT_LOCAL(Vector3, local_0, 0u);
+    call_pointer(game, a->f0->f10, {a, address_of(local_0)});
+    const float x = func_08AF2758(game, b, &local_0);
     return func_08AF2978(game, b, a, x);
 }
 
@@ -775,16 +781,18 @@ GT_FUNCTION(0x08AF2194u, func_08AF2194, Void, (Game &)) {
 // after), or to the GU offset (func_08B58960, the previous one from func_08B551A8 restored after).
 GT_FUNCTION(0x08AF22A4u, func_08AF22A4, Void, (Game &game, Ptr<Object_08AF22A4> self, Ptr<Object_08AF1068_1> x)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     if (self->f18 == 0.0f && self->f1C == 1.0f) {
         func_08AF24B0(game, pointer_cast<Object_08AF23FC>(self), x);
         return;
     }
     const Ptr<Object_08AFA404> camera = func_08AF2840(game, pointer_cast<Object_08AF2840>(x));
     if (camera == 0u) {
-        (void)func_08B551A8(game, frame.at(0u), frame.at(4u));
+        (void)func_08B551A8(game, &local_0, &local_4);
         (void)func_08B58960(game, self->f18, self->f1C);
         (void)func_08AF24B0(game, pointer_cast<Object_08AF23FC>(self), x);
-        func_08B58960(game, float_at(game, frame.at(0u)), float_at(game, frame.at(4u)));
+        func_08B58960(game, local_0, local_4);
         return;
     }
     const float saved_x = camera->f20, saved_y = camera->f24;

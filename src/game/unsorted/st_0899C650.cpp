@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0899C650 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
 #include "gt/types/0899.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/shared.hpp"
@@ -60,43 +61,45 @@ GT_FUNCTION(0x0899E65Cu, func_0899E65C, Word, (Game &game)) {
 // at owner+0x120 to owner+0x150 (also the returned f0) and sets the flags at owner+0x13C.
 GT_FUNCTION(0x0899FAB0u, func_0899FAB0, Void, (Game &game, Ptr<Object_0899D044> owner, Ptr<Object_08809BB0_1> argument_value)) {
     GT_FRAME(0x40u);
-    const u32 cursor = frame.at(8u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(float, local_C, 0xCu);
+    GT_LOCAL(u32, cursor, 8u);
     if (func_0899D044(game, owner) != 0u) {
         if (func_0899D3CC(game, owner) != 0u) {
-            put(game, frame.at(0xCu), 0u);
-            func_0896A9C4(game, pointer_cast<Object_08808D54>(owner->f158), frame.at(0xCu), 0u, 0u, 0u);
+            bits(local_C) = 0u;
+            func_0896A9C4(game, pointer_cast<Object_08808D54>(owner->f158), &local_C, 0u, 0u, 0u);
             const Ptr<Object_0899D044> holder = owner->f158;
-            func_0896A35C(game, pointer_cast<Object_08965BE0>(owner), 0u, 0u, frame.at(0xCu), 0u);
-            func_0896A9C4(game, pointer_cast<Object_08808D54>(holder), 0u, 0u, frame.at(0xCu), 0u);
+            func_0896A35C(game, pointer_cast<Object_08965BE0>(owner), 0u, 0u, &local_C, 0u);
+            func_0896A9C4(game, pointer_cast<Object_08808D54>(holder), 0u, 0u, &local_C, 0u);
         } else {
-            put(game, frame.at(0xCu), 0u);
-            func_0896A9C4(game, pointer_cast<Object_08808D54>(owner->f158), 0u, frame.at(0xCu), 0u, 0u);
+            bits(local_C) = 0u;
+            func_0896A9C4(game, pointer_cast<Object_08808D54>(owner->f158), 0u, &local_C, 0u, 0u);
             const Ptr<Object_0899D044> holder = owner->f158;
-            func_0896A35C(game, pointer_cast<Object_08965BE0>(owner), 0u, 0u, 0u, frame.at(0xCu));
-            func_0896A9C4(game, pointer_cast<Object_08808D54>(holder), 0u, 0u, 0u, frame.at(0xCu));
+            func_0896A35C(game, pointer_cast<Object_08965BE0>(owner), 0u, 0u, 0u, &local_C);
+            func_0896A9C4(game, pointer_cast<Object_08808D54>(holder), 0u, 0u, 0u, &local_C);
         }
     }
-    func_08A36C3C(game, cursor);
-    const Ptr<Object_08A34DA8> head = word(game, frame.at(8u));
+    func_08A36C3C(game, address_of(cursor));
+    const Ptr<Object_08A34DA8> head = cursor;
     if (head == 0u) gt_core_null_object_check(game);
     func_08A34DA8(game, head, 0x08CA4A14u);
-    gt_core_holder_destroy(game, cursor);
+    gt_core_holder_destroy(game, &cursor);
     owner->f13C = (owner->f13C | 8u) & ~0x10u;
     if (owner->f160 != 0u) {
-        const u32 first = frame.at(0x10u);
-        const u32 second = frame.at(0x14u);
-        const u32 temporary = frame.at(4u);
-        func_08A76AA0(game, first);
-        func_08A76AA0(game, second);
-        put(game, frame.at(0u), argument_value);
-        func_08A76AAC(game, temporary, frame.at(0u));
-        if (second != temporary) gt_core_holder_reset(game, second, word(game, frame.at(4u)));
-        gt_core_holder_destroy(game, temporary);
+        GT_LOCAL(u32, first, 0x10u);
+        GT_LOCAL(Object_08A5BAD8, second, 0x14u);
+        GT_LOCAL(u32, temporary, 4u);
+        func_08A76AA0(game, address_of(first));
+        func_08A76AA0(game, address_of(second));
+        local_0 = argument_value;
+        func_08A76AAC(game, address_of(temporary), address_of(local_0));
+        if (address_of(second) != address_of(temporary)) gt_core_holder_reset(game, &second, temporary);
+        gt_core_holder_destroy(game, &temporary);
         const u32 target = owner->f160;
         if (target == 0u) gt_core_null_object_check(game);
-        call_virtual(game, target, 0xCCu, {target, first, 1u, second});
-        gt_core_holder_destroy(game, second);
-        gt_core_holder_destroy(game, first);
+        call_virtual(game, target, 0xCCu, {target, address_of(first), 1u, address_of(second)});
+        gt_core_holder_destroy(game, &second.f0);
+        gt_core_holder_destroy(game, &first);
     }
     const u32 state = func_089AA910(game, argument_value);
     owner->f13C = with_bit_field(owner->f13C, state, 2u, 1u);

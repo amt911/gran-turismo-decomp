@@ -36,6 +36,18 @@ using namespace st_08B01804;
 // Answers the node, or 0; also fills the caller's walk state at the frame's sp.
 GT_FUNCTION(0x08B01804u, func_08B01804, Word, (Game &game, Ptr<Object_08AFD994_1> owner, u32 index, u32 key)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
+    GT_LOCAL(u32, local_28, 0x28u);
+    GT_LOCAL(u32, local_2C, 0x2Cu);
     const s32 slot = s16_at(game, owner->f0.f0 + index * 240u + 0xECu);
     if (slot < 0) {
         return 0u;
@@ -43,18 +55,18 @@ GT_FUNCTION(0x08B01804u, func_08B01804, Word, (Game &game, Ptr<Object_08AFD994_1
     const Ptr<Object_089AFA10_2> links = owner + 0x44u;
     const Ptr<Object_08B00E90_base> base = pointer_cast<Object_08B00E90_base>(links->f0);
     const Ptr<Object_08B01070> first = base + static_cast<u32>(slot) * 8u;
-    const u32 scratch = word(game, frame.at(0u));
-    put(game, frame.at(0x20u), scratch);
-    put(game, frame.at(0xCu), 0u);
-    put(game, frame.at(8u), first);
-    put(game, frame.at(4u), links);
-    put(game, frame.at(0x10u), scratch);
-    put(game, frame.at(0x14u), links);
-    put(game, frame.at(0x18u), first);
-    put(game, frame.at(0x1Cu), 0u);
-    put(game, frame.at(0x24u), links);
-    put(game, frame.at(0x28u), first);
-    put(game, frame.at(0x2Cu), 0u);
+    const u32 scratch = local_0;
+    local_20 = scratch;
+    local_C = 0u;
+    local_8 = first;
+    local_4 = links;
+    local_10 = scratch;
+    local_14 = links;
+    local_18 = first;
+    local_1C = 0u;
+    local_24 = links;
+    local_28 = first;
+    local_2C = 0u;
     for (Ptr<Object_08B01070> node = first; node != 0u;) {
         if (node->f2 == static_cast<s32>(key)) {
             return node;

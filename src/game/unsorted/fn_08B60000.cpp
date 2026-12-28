@@ -59,8 +59,9 @@ GT_FUNCTION(0x08B6085Cu, func_08B6085C, Word, (Game &game, Ptr<Object_08B60804> 
 // Returns the constant word at 0x08C95FF4 by way of the stack.
 GT_FUNCTION(0x08B608CCu, func_08B608CC, Word, (Game &game)) {
     GT_FRAME(0x10u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 value = word(game, 0x08C95FF4u);
-    put(game, frame.at(0x0u), value);
+    local_0 = value;
     return value;
 }
 
@@ -559,6 +560,7 @@ GT_FUNCTION(0x08B63648u, func_08B63648, Word, (Game &game, u32 source, Ptr<Objec
 // bytes at +0x14 and +0x15 and the pointers at +0xC and +0x10 through 0x08B63614 (the length goes to its out slot).
 GT_FUNCTION(0x08B637DCu, func_08B637DC, Word, (Game &game, Ptr<Object_08B63574_1> text, Ptr<Object_08B637DC_1> src, Ptr<Object_08B637DC_2> dest)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08B636A0_result> src_next = address_of(src->f1);
     u32 first = 0u;
     if (text != 0u) first = func_08B726FC(game, text);
@@ -578,13 +580,13 @@ GT_FUNCTION(0x08B637DCu, func_08B637DC, Word, (Game &game, Ptr<Object_08B63574_1
     if (nb == 0xFFu) {
         dest->fC = 0u;
     } else {
-        const Ptr<Object_08B637DC_cursor> end = func_08B63614(game, address_of(pos1->f0), frame.at(0u));
+        const Ptr<Object_08B637DC_cursor> end = func_08B63614(game, address_of(pos1->f0), address_of(local_0));
         cursor = end;
-        dest->fC = end + word(game, frame.at(0u));
+        dest->fC = end + local_0;
     }
     dest->f15 = static_cast<u32>(cursor->f0);
-    const u32 last = func_08B63614(game, address_of(cursor->f1), frame.at(0u));
-    dest->f10 = last + word(game, frame.at(0u));
+    const u32 last = func_08B63614(game, address_of(cursor->f1), address_of(local_0));
+    dest->f10 = last + local_0;
     return last;
 }
 
@@ -594,6 +596,7 @@ GT_FUNCTION(0x08B637DCu, func_08B637DC, Word, (Game &game, Ptr<Object_08B63574_1
 // sp) fills the frame word that answers.
 GT_FUNCTION(0x08B63924u, func_08B63924, Word, (Game &game, Ptr<Object_08B63924> self, u32 count)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 kind = self->f14;
     u32 scale = 0u;
     if (kind != 0xFFu) {
@@ -607,8 +610,8 @@ GT_FUNCTION(0x08B63924u, func_08B63924, Word, (Game &game, Ptr<Object_08B63924> 
               // the original loops on the report; it never returns
         }
     }
-    func_08B636A0(game, kind, self->f8, self->fC - scale, frame.at(0u));
-    return word(game, frame.at(0u));
+    func_08B636A0(game, kind, self->f8, self->fC - scale, address_of(local_0));
+    return local_0;
 }
 
 // 0x08B63A70(self, key, value, bias) → 1 when a record matched, 0 when the walk ran out: func_08B63614 decodes the
@@ -616,16 +619,18 @@ GT_FUNCTION(0x08B63924u, func_08B63924, Word, (Game &game, Ptr<Object_08B63924> 
 // key, &value) tests it, and the decode restarts from the answer until one fails.
 GT_FUNCTION(0x08B63A70u, func_08B63A70, Word, (Game &game, Ptr<Object_08B63924> self, u32 key, u32 a2, u32 a3)) {
     GT_FRAME(0x30u);
-    put(game, frame.at(0x10u), a2);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08B639D8_2, local_10, 0x10u);
+    local_10.f0 = a2;
     Ptr<u8> current = self->fC - a3 - 1u;
     for (;;) {
-        current = func_08B63614(game, current, frame.at(0u));
-        const u32 handle = word(game, frame.at(0u));
+        current = func_08B63614(game, current, address_of(local_0));
+        const u32 handle = local_0;
         if (handle == 0u) {
             return 0u;
         }
         const u32 object = func_08B63924(game, self, handle);
-        if (func_08B639D8(game, object, key, frame.at(0x10u)) != 0u) {
+        if (func_08B639D8(game, object, key, &local_10) != 0u) {
             return 1u;
         }
     }

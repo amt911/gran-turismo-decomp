@@ -65,6 +65,7 @@ using namespace st_08827890;
 GT_FUNCTION(0x08827890u, MRaceOperator_getSlotCarParameter, Void, (Game &game, u32 output, u32 context, u32 a2, u32 slot)) {
     if (signed_of(a2) <= 0) return;
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_0885C2C0> operation = operation_target_008(game.rt, game.ctx, frame.at(8u), context);
     const u32 source = checked_object_008(game.rt, game.ctx, slot, 0x08C99B24u);
     const u32 name = call_virtual(game, source, 0x3Cu, {source}).v0;
@@ -76,8 +77,8 @@ GT_FUNCTION(0x08827890u, MRaceOperator_getSlotCarParameter, Void, (Game &game, u
     }
     const Ptr<Object_08857B24_1> found = RaceOperator_get_account_car_parameter(game, operation, index);
     if (found == 0u) return;
-    func_08857EE4(game, frame.at(4u), found, 0u);
-    move_holder_008(game.rt, game.ctx, output, frame.at(4u));
+    func_08857EE4(game, address_of(local_4), found, 0u);
+    move_holder_008(game.rt, game.ctx, output, address_of(local_4));
 }
 
 // Like 0x08827890 with the fixed car parameter, which is used without a null test: only for a positive count (a2), the
@@ -85,6 +86,7 @@ GT_FUNCTION(0x08827890u, MRaceOperator_getSlotCarParameter, Void, (Game &game, u
 GT_FUNCTION(0x088279A4u, MRaceOperator_getSlotFixedCarParameter, Void, (Game &game, u32 output, u32 context, u32 a2, u32 slot)) {
     if (signed_of(a2) <= 0) return;
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_0885C2C0> operation = operation_target_008(game.rt, game.ctx, frame.at(8u), context);
     const u32 source = checked_object_008(game.rt, game.ctx, slot, 0x08C99B24u);
     const u32 name = call_virtual(game, source, 0x3Cu, {source}).v0;
@@ -95,8 +97,8 @@ GT_FUNCTION(0x088279A4u, MRaceOperator_getSlotFixedCarParameter, Void, (Game &ga
         return;
     }
     const Ptr<Object_08857B24_1> found = RaceOperator_get_account_fixed_car_parameter(game, operation, index);
-    func_08857EE4(game, frame.at(4u), found, 0u);
-    move_holder_008(game.rt, game.ctx, output, frame.at(4u));
+    func_08857EE4(game, address_of(local_4), found, 0u);
+    move_holder_008(game.rt, game.ctx, output, address_of(local_4));
 }
 
 // Static constructor / destructor of this unit's globals: a0 is 1 to build or 0 to tear down, a1 must be the priority
@@ -129,16 +131,16 @@ GT_FUNCTION(0x08829370u, func_08829370, Word, (Game &game, u32 build, u32 priori
 GT_FUNCTION(0x08829CC4u, MOrganizer_setEventCallback, Void, (Game &game, u32, u32 context, s32 count, Ptr<Object_08829CC4_3> arguments)) {
     if (count < 2) return;
     GT_FRAME(0x30u);
-    const u32 first = frame.at(4u);
-    const u32 second = frame.at(8u);
-    func_089AB370(game, first, pointer_cast<Object_089AB2C4_1>(arguments));
-    func_08829598(game, word(game, first));
-    func_08969244(game, second, address_of(arguments->f4));
-    func_08829604(game, word(game, second));
+    GT_LOCAL(u32, first, 4u);
+    GT_LOCAL(u32, second, 8u);
+    func_089AB370(game, &first, pointer_cast<Object_089AB2C4_1>(arguments));
+    func_08829598(game, first);
+    func_08969244(game, address_of(second), address_of(arguments->f4));
+    func_08829604(game, second);
     const u32 handle = current_handle_008(game.rt, game.ctx, frame.at(0u), context);
     func_0885E758(game, handle, 0x08831648u, 0u);
-    gt_core_holder_destroy(game, second);
-    gt_core_holder_destroy(game, first);
+    gt_core_holder_destroy(game, &second);
+    gt_core_holder_destroy(game, &first);
 }
 
 // With a count (a2) of at least 2: passes to 0x0885E68C the handle of context a1 and three values asked of the two objects in
@@ -161,11 +163,12 @@ GT_FUNCTION(0x0882A84Cu, MOrganizer_applyReplayBufferToCarAsGhost, Void, (Game &
 GT_FUNCTION(0x0882AB54u, MOrganizer_copyDriverParameter, Void, (Game &game, u32, u32 context, s32 count, u32 array)) {
     if (count < 3) return;
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08860FF8> handle = current_handle_008(game.rt, game.ctx, frame.at(4u), context);
-    func_0884D660(game, frame.at(0u), array + 8u);
-    const u32 converted = checked_object_008(game.rt, game.ctx, frame.at(0u), 0x08C9A32Cu);
+    func_0884D660(game, &local_0, array + 8u);
+    const u32 converted = checked_object_008(game.rt, game.ctx, address_of(local_0), 0x08C9A32Cu);
     const Ptr<Object_0885C1D0_3> third = func_0884D3D8(game, converted);
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
     u32 object = checked_object_008(game.rt, game.ctx, array, 0x08C9A2B4u);
     const u32 first = call_virtual(game, object, 0x3Cu, {object}).v0;
     object = checked_object_008(game.rt, game.ctx, array + 4u, 0x08C9A2B4u);

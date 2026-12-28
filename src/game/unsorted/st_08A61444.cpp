@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A61444 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C2.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08C1.hpp"
@@ -50,6 +51,7 @@ GT_FUNCTION(0x08A619FCu, func_08A619FC, Word, (Game &game, u32 selector, u32 mod
 // grows it when full), calls 0x08A615D4(this, 3) and returns the number of entries before the append. a0 = this.
 GT_FUNCTION(0x08A62D08u, func_08A62D08, Word, (Game &game, Ptr<Object_08A61584> self, u32 value)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08C22ED8_2, local_0, 0u);
     const Ptr<Object_08A726B0> owner = self->f3C;
     const u32 shared = owner->f1C;
     const Ptr<Object_08C1F670> node = func_08A5BC20(game, 0xCu, 4u);
@@ -61,9 +63,9 @@ GT_FUNCTION(0x08A62D08u, func_08A62D08, Word, (Game &game, Ptr<Object_08A61584> 
     Ptr<Object_08C1FC00_1> end = vector->f4;
     const u32 capacity = vector->f8;
     const s32 count = signed_of(end - begin) >> 2;
-    put(game, frame.at(0u), node);
+    local_0.f0 = node;
     if (end == capacity) {
-        func_08C22ED8(game, vector, pointer_cast<Object_08C22ED8_1>(end), frame.at(0u));
+        func_08C22ED8(game, vector, pointer_cast<Object_08C22ED8_1>(end), &local_0);
     } else {
         if (end != 0u) {
             end->f0 = pointer_cast<Object_08C1F654>(node);
@@ -104,15 +106,16 @@ GT_FUNCTION(0x08A6397Cu, func_08A6397C, Word, (Game &game, Ptr<Object_08A629FC> 
 // returns. a1 = machine, a2..t1 = arguments passed to 0x08A62DC8.
 GT_FUNCTION(0x08A64008u, func_08A64008, Void, (Game &game, u32 out, Ptr<Object_08A61584> machine, Ptr<u32> a2, u32 a3, u32 a4, u32 a5)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08A61E3C_1, local_0, 0u);
     func_08A62DC8(game, machine, a2, a3, a4, a5);
     func_08A76AA0(game, out);
     u32 state;
     while (true) {
         state = func_08A63F1C(game, machine, 0u);
         if (state == 2u) {
-            func_08A76AA0(game, frame.at(0u));
-            func_08A61E3C(game, machine, frame.at(0u));
-            gt_core_holder_destroy(game, frame.at(0u));
+            func_08A76AA0(game, address_of(local_0));
+            func_08A61E3C(game, machine, &local_0);
+            gt_core_holder_destroy(game, &local_0.f0);
             continue;
         }
         if (state == 1u || state == 0u) break;

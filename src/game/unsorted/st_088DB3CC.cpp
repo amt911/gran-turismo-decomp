@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088DB3CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088E.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/08B3.hpp"
@@ -115,12 +116,16 @@ GT_FUNCTION(0x088DC180u, func_088DC180, Void, (Game &game, Ptr<Object_088DC180> 
 // and 0x088D2594 passes them to its +0x618. Marks byte +0x28 of the object.
 GT_FUNCTION(0x088DCF58u, func_088DCF58, Word, (Game &game, u32 index, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(Object_088E4DFC_2, local_8, 8u);
+    GT_LOCAL(Object_088D2594_2, local_10, 0x10u);
     const u32 wanted = func_088DC858(game, self, index);
     if (wanted != 0u) {
         const Ptr<Object_088DE24C_2> source = self->f5E8.f28.f2C.f4;
         const Ptr<Object_088D1858_2> target = pointer_cast<Object_088D1858_2>(self->f5E8.f28.f8);
-        func_088E4DFC(game, source, frame.at(0u), frame.at(8u), frame.at(4u), frame.at(0x10u));
-        func_088D2594(game, target, word(game, frame.at(8u)), frame.at(0x10u));
+        func_088E4DFC(game, source, &local_0, &local_8, &local_4, &local_10.f0[0]);
+        func_088D2594(game, target, local_8.f0, &local_10);
     }
     put8(game, self + 0x28u, 1u);
     return 1u;

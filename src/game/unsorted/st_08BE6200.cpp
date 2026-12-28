@@ -89,22 +89,25 @@ GT_FUNCTION(0x08BE8BCCu, func_08BE8BCC, Word, (Game &game, Ptr<Object_089D503C> 
 // Stores the float argument f12 in a stack slot and calls 0x08966E24(a0, 0, &slot).
 GT_FUNCTION(0x08BE8E4Cu, func_08BE8E4C, Word, (Game &game, Ptr<Object_08808D54> a0, float f0)) {
     GT_FRAME(0x20u);
-    put_float(game, frame.at(0u), f0);
-    return func_08966E24(game, a0, 0u, frame.at(0u));
+    GT_LOCAL(float, local_0, 0u);
+    local_0 = f0;
+    return func_08966E24(game, a0, 0u, &local_0);
 }
 
 // Calls 0x0896A860(a0, 0, &slot) and returns the float it left in the slot.
 GT_FUNCTION(0x08BE93A4u, func_08BE93A4, Float, (Game &game, Ptr<Object_08965BE0> a0)) {
     GT_FRAME(0x20u);
-    func_0896A860(game, a0, 0u, frame.at(0u));
-    return float_at(game, frame.at(0u));
+    GT_LOCAL(float, local_0, 0u);
+    func_0896A860(game, a0, 0u, &local_0);
+    return local_0;
 }
 
 // Calls 0x0896A860(a0, &slot, 0) and returns the float it left in the slot.
 GT_FUNCTION(0x08BE93C8u, func_08BE93C8, Float, (Game &game, Ptr<Object_08965BE0> a0)) {
     GT_FRAME(0x20u);
-    func_0896A860(game, a0, frame.at(0u), 0u);
-    return float_at(game, frame.at(0u));
+    GT_LOCAL(float, local_0, 0u);
+    func_0896A860(game, a0, &local_0, 0u);
+    return local_0;
 }
 
 // Fills the float array [first, end) with the float at *source; v0 = the final `first`.

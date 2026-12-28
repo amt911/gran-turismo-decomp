@@ -83,6 +83,8 @@ GT_FUNCTION(0x0899D48Cu, func_0899D48C, Word, (Game &game, Ptr<Object_0899D044> 
 // and the call of 0x0896A9C4 with the values 256 and 24.
 GT_FUNCTION(0x0899D908u, func_0899D908, Void, (Game &game, Ptr<Object_0899D044> self)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
     func_089A2528(game, pointer_cast<Object_089A2528>(self));
 
     const u32 flags = with_bit_field(self->f13C | 3u, 0u, 2u, 5u);
@@ -110,9 +112,9 @@ GT_FUNCTION(0x0899D908u, func_0899D908, Void, (Game &game, Ptr<Object_0899D044> 
     func_08A76AA0(game, self + 0x168u);
     func_08A76AA0(game, self + 0x16Cu);
 
-    put_float(game, frame.at(4u), 256.0f);
-    put_float(game, frame.at(0u), 24.0f);
-    func_0896A9C4(game, pointer_cast<Object_08808D54>(self), 0u, 0u, frame.at(4u), frame.at(0u));
+    local_4 = 256.0f;
+    local_0 = 24.0f;
+    func_0896A9C4(game, pointer_cast<Object_08808D54>(self), 0u, 0u, &local_4, &local_0);
 
     const u32 state = self->fE0 | 0x20000u;
     const u32 options = self->f110 & ~1u;
@@ -215,12 +217,12 @@ GT_FUNCTION(0x089A5614u, func_089A5614, Word, (Game &game, Ptr<Object_089A4250> 
     if (skip != 0u || first_option == 0u || second_option == 0u) return 1u;
     if ((result = func_089A4250(game, self, target)) != 0u) return result;
 
-    const u32 holder = frame.at(0u);
-    func_089E4C2C(game, holder, self);
-    const u32 object = word(game, holder);
+    GT_LOCAL(Object_089A54A0_2, holder, 0u);
+    func_089E4C2C(game, address_of(holder), self);
+    const u32 object = holder.f0;
     if (object == 0u) gt_core_null_object_check(game);
-    if (call_virtual(game, object, 0x18u, {object, target}).v0 != 0u) func_089A54A0(game, self, target, holder);
-    return gt_core_holder_destroy(game, holder);
+    if (call_virtual(game, object, 0x18u, {object, target}).v0 != 0u) func_089A54A0(game, self, target, &holder);
+    return gt_core_holder_destroy(game, &holder.f0);
 }
 
 // Destructor of `self`: resets both vtables, frees the containers and members from +0x16C down to +0x13C, releases the

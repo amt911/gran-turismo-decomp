@@ -60,6 +60,8 @@ inline float ordered_mul_right(float left, float right) {
 // rate * (+0x1C); until the chunk index passes `segment` the block rotates by its heading via two 0x08B498AC evaluations.
 GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, Ptr<CarState> object, Ptr<Object_08959704_1> state, Ptr<Object_08959704_2> source, u32 count_word)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
     const s32 count = static_cast<s32>(count_word);
     const float total_span = ordered_mul(static_cast<float>(count), std::bit_cast<float>(0x39AEC33Fu));
     for (u32 offset = 0u; offset != 0x30u; offset += 0x10u) {
@@ -75,14 +77,14 @@ GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, Ptr<CarState> object,
     state->f30 = source->f30;
     if (count <= 0) return;
     // The sine/cosine pair of the source's heading (+0x10): this call writes it to (sp+4, sp).
-    func_08B498AC(game, frame.at(4u), frame.at(0u), source->f10);
+    func_08B498AC(game, address_of(local_4), &local_0, source->f10);
     const s32 budget = static_cast<s32>(u8_at(game, 0x08CDE1F6u)) * 300;
     s32 steps = count;
     if (budget > 0) steps = std::min(count, budget);
     const float side = source->f14;
     const float forward = source->f18;
-    const float cross = float_at(game, frame.at(0u));
-    const float along = float_at(game, frame.at(4u));
+    const float cross = local_0;
+    const float along = local_4;
     const float heading = ordered_sub(ordered_mul(forward, cross), ordered_mul(along, side));
     s32 chunk = static_cast<s32>(static_cast<u32>(steps) * 60u + 1500u) / 3000;  // (steps + 25) / 50, wrapping as the original
     float chunk_float = static_cast<float>(chunk);
@@ -114,9 +116,9 @@ GT_FUNCTION(0x08959704u, func_08959704, Void, (Game &game, Ptr<CarState> object,
         if (!(segments < index)) {
             const float speed_x = state->f20;
             const float speed_y = state->f24;
-            func_08B498AC(game, frame.at(0u), frame.at(4u), position);
-            const float s = float_at(game, frame.at(0u));
-            const float c = float_at(game, frame.at(4u));
+            func_08B498AC(game, address_of(local_0), &local_4, position);
+            const float s = local_0;
+            const float c = local_4;
             const float back = std::bit_cast<float>(std::bit_cast<u32>(s) ^ 0x80000000u);
             float vx = ordered_mul(rate, speed_x);
             float vy = ordered_mul(step_scale, speed_y);

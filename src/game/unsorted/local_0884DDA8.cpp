@@ -16,12 +16,13 @@ namespace {
 // the output. The temporary is always released; v0 is the last call's result.
 u32 convert_from_source(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 lookup, u32 missing_handle_message, u32 convert, u32 missing_object_message, u32 finish, u32 fallback) {
     GT_FRAME(0x30u);
-    const u32 handle = frame.at(4u);
-    call_address(game, lookup, {handle, a1});
-    const u32 holder = word(game, handle);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, handle, 4u);
+    call_address(game, lookup, {address_of(handle), a1});
+    const u32 holder = handle;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 converted = call_address(game, convert, {holder}).v0;
-    gt_core_holder_destroy(game, handle);
+    gt_core_holder_destroy(game, &handle);
     if (static_cast<s32>(count) > 0) {
         const u32 object = word(game, source);
         if (object == 0u) gt_core_null_object_check(game);
@@ -29,9 +30,9 @@ u32 convert_from_source(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 
         return call_address(game, finish, {converted, value}).v0;
     }
     const u32 text = call_address(game, fallback, {converted}).v0;
-    adhoc_new_integer_object(game, frame.at(0u), text);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), text);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

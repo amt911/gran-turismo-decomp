@@ -27,38 +27,38 @@ using namespace st_08A91AEC_zr458;
 GT_FUNCTION(0x08AAE4E4u, func_08AAE4E4, Void, (Game &game, u32 value, Ptr<Object_08AAE4E4_1> list)) {
     GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
-    const u32 first_slot = frame.at(0xCu);
-    const u32 second_slot = frame.at(0x8u);
-    const u32 third_slot = frame.at(0x4u);
-    const u32 value_slot = frame.at(0x0u);
+    GT_LOCAL(u32, first_slot, 0xCu);
+    GT_LOCAL(u32, second_slot, 8u);
+    GT_LOCAL(u32, third_slot, 4u);
+    GT_LOCAL(u32, value_slot, 0u);
 
-    func_08AAE358(game, first_slot, value);
-    const u32 first = word(game, first_slot);  // read before the release (its delay slot)
-    gt_core_holder_destroy(game, first_slot);
+    func_08AAE358(game, &first_slot, value);
+    const u32 first = first_slot;  // read before the release (its delay slot)
+    gt_core_holder_destroy(game, &first_slot);
     if (first != 0u) {
-        func_08AAE358(game, second_slot, value);
-        const u32 second = word(game, second_slot);
+        func_08AAE358(game, &second_slot, value);
+        const u32 second = second_slot;
         if (second == 0u) gt_core_null_object_check(game);
         func_08AAE4E4(game, second, list);
-        gt_core_holder_destroy(game, second_slot);
+        gt_core_holder_destroy(game, &second_slot);
     }
 
-    put(game, value_slot, value);
-    func_08AAE20C(game, third_slot, value_slot);
+    value_slot = value;
+    func_08AAE20C(game, &third_slot, address_of(value_slot));
 
     const Ptr<u32> finish = list->f4;
     const u32 end = list->f8;
     if (finish == end) {
-        func_08C3548C(game, list, finish, third_slot);
+        func_08C3548C(game, list, finish, address_of(third_slot));
     } else {
         Ptr<u32> next = finish;
         if (finish != 0u) {
-            func_08AAE214(game, finish, third_slot);
+            func_08AAE214(game, finish, &third_slot);
             next = list->f4;
         }
         list->f4 = next + 4u;
     }
-    gt_core_holder_destroy(game, third_slot);
+    gt_core_holder_destroy(game, &third_slot);
 }
 
 } // namespace gt::game

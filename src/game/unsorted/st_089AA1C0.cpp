@@ -80,21 +80,25 @@ GT_FUNCTION(0x089AA1C0u, func_089AA1C0, Void, (Game &game, Ptr<Object_08809BB0_1
 // reports through 0x0896A35C; returns bounds.
 GT_FUNCTION(0x08A00D00u, func_08A00D00, Word, (Game &game, Ptr<Vector4> bounds, Ptr<Object_08808D54> owner)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
     bounds->x = 0.0f;
     bounds->y = 0.0f;
     bounds->z = 0.0f;
     bounds->w = 0.0f;
     Ptr<Object_08808D54> node = owner->fE8.fC;
     while (node != 0u) {
-        put(game, frame.at(0u), 0u);
-        put(game, frame.at(4u), 0u);
-        put(game, frame.at(8u), 0u);
-        put(game, frame.at(0xCu), 0u);
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(node), frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu));
-        const float box_x = float_at(game, frame.at(0u));
-        const float box_y = float_at(game, frame.at(4u));
-        const float box_width = float_at(game, frame.at(8u));
-        const float box_height = float_at(game, frame.at(0xCu));
+        bits(local_0) = 0u;
+        bits(local_4) = 0u;
+        bits(local_8) = 0u;
+        bits(local_C) = 0u;
+        func_0896A35C(game, pointer_cast<Object_08965BE0>(node), &local_0, &local_4, &local_8, &local_C);
+        const float box_x = local_0;
+        const float box_y = local_4;
+        const float box_width = local_8;
+        const float box_height = local_C;
         const float x = bounds->x;
         const float left = x < box_x ? x : box_x;
         const float box_right = add_ordered_r490(box_x, box_width);

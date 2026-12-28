@@ -116,6 +116,7 @@ GT_FUNCTION(0x089DCD6Cu, func_089DCD6C, Void, (Game &game, Ptr<Object_089DCD6C> 
 // new one combines it with the last (x, y = max; z, w = min; z = x, w = y when z <= x or w <= y). 0x08C16984 grows it.
 GT_FUNCTION(0x08A15DA8u, func_08A15DA8, Void, (Game &game, Ptr<Object_08A15534> object, Ptr<Vector4> record)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Vector4, local_0, 0u);
     const Ptr<Object_08C16984> vector = address_of(object->f3C);
     const Ptr<Object_08C15F9C> end = vector->f4;
     const Ptr<Object_08C15F9C> begin = vector->f0;
@@ -158,12 +159,12 @@ GT_FUNCTION(0x08A15DA8u, func_08A15DA8, Void, (Game &game, Ptr<Object_08A15534> 
         w = y;
     }
     const u32 capacity = vector->f8;
-    put_float(game, frame.at(0u), x);
-    put_float(game, frame.at(4u), y);
-    put_float(game, frame.at(8u), z);
-    put_float(game, frame.at(0xCu), w);
+    local_0.x = x;
+    local_0.y = y;
+    local_0.z = z;
+    local_0.w = w;
     if (end == capacity) {
-        func_08C16984(game, vector, end, frame.at(0u));
+        func_08C16984(game, vector, end, &local_0);
         return;
     }
     Ptr<Object_08C15F9C> slot = end;

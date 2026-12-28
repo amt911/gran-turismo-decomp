@@ -50,7 +50,8 @@ GT_FUNCTION(0x089C4FDCu, func_089C4FDC, Void, (Game &game, Ptr<Object_089C4FD4> 
 // Calls 0x089C6610 with the caller's a0-a2 and a3 = its own stack pointer; returns the call's result.
 GT_FUNCTION(0x089C6760u, func_089C6760, Word, (Game &game, Ptr<Object_089C6610> arg0, u32 arg1, Ptr<u8> arg2)) {
     GT_FRAME(0x20u);
-    return func_089C6610(game, arg0, arg1, arg2, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    return func_089C6610(game, arg0, arg1, arg2, &local_0);
 }
 
 // Tail-calls 0x089C7710 with the global pointer at 0x08CF4E90 as a0.
@@ -71,6 +72,7 @@ GT_FUNCTION(0x089C8674u, func_089C8674, Word, (Game &game)) {
 GT_FUNCTION(0x089C8B14u, func_089C8B14, Word, (Game &game, Ptr<Object_089C8B14> result, u32, Ptr<Object_089C8B14_2> name)) {
     const u32 empty_text = 0x08D74FD0u + 0xCu;
     GT_FRAME(0xB0u);
+    GT_LOCAL(u32, local_4, 4u);
     put(game, frame.at(8u), empty_text);
     func_08B10204(game, frame.at(0x50u), name->f0, 1u);
     for (u32 offset = 0u; offset < 0x30u; offset += 0x10u) {
@@ -86,9 +88,9 @@ GT_FUNCTION(0x089C8B14u, func_089C8B14, Word, (Game &game, Ptr<Object_089C8B14> 
         result->f0 = empty_text;
     } else {
         const u32 found = word(game, frame.at(0x30u));
-        func_08C00AD4(game, frame.at(4u), found, word(game, frame.at(0x20u)), frame.at(2u));
-        func_08B855E0(game, frame.at(8u), frame.at(4u));
-        release_text_778(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(1u));
+        func_08C00AD4(game, pointer_cast<Object_08A44424>(&local_4), found, word(game, frame.at(0x20u)), frame.at(2u));
+        func_08B855E0(game, frame.at(8u), &local_4);
+        release_text_778(game.rt, game.ctx, local_4, frame.at(1u));
         gt_libc_free(game, found);
         func_08B88F44(game, pointer_cast<Object_08B88F44>(result), frame.at(8u));
     }

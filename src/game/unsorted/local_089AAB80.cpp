@@ -27,30 +27,36 @@ static float mul_r2064(float a, float b) { return std::isnan(a) ? quiet_r2064(a)
 // the lock at 0x08CF4A2C.
 GT_FUNCTION(0x089AAB80u, func_089AAB80, Void, (Game &game, Ptr<Object_089AA48C> object, Ptr<Object_08968668> aux)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_10, 0x10u);
+    GT_LOCAL(float, local_14, 0x14u);
+    GT_LOCAL(float, local_18, 0x18u);
+    GT_LOCAL(float, local_1C, 0x1Cu);
     u32 result = func_089AA48C(game, object);
     if (aux != 0u) result = func_089A3130(game, aux);
-    put(game, frame.at(0x10u), 0u);
-    put(game, frame.at(0x14u), 0u);
-    put(game, frame.at(0x18u), 0u);
-    put(game, frame.at(0x1Cu), 0u);
+    bits(local_10) = 0u;
+    bits(local_14) = 0u;
+    bits(local_18) = 0u;
+    bits(local_1C) = 0u;
     const Ptr<Vector4> record = address_of(object->fA0);
     if (result != 0u) {
-        func_08969B98(game, result, frame.at(0x10u), frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu));
-    } else if (frame.at(0x10u) != record) {
-        put_float(game, frame.at(0x1Cu), record->w);
-        put_float(game, frame.at(0x10u), record->x);
-        put_float(game, frame.at(0x14u), record->y);
-        put_float(game, frame.at(0x18u), record->z);
+        func_08969B98(game, result, &local_10, &local_14, &local_18, &local_1C);
+    } else if (address_of(local_10) != record) {
+        local_1C = record->w;
+        local_10 = record->x;
+        local_14 = record->y;
+        local_18 = record->z;
     }
     const float half = float_of(0x3F000000u);
-    const float y_new = add_r2064(float_at(game, frame.at(0x14u)), mul_r2064(float_at(game, frame.at(0x1Cu)), half));
-    const float x_new = add_r2064(float_at(game, frame.at(0x10u)), mul_r2064(float_at(game, frame.at(0x18u)), half));
-    put_float(game, frame.at(4u), y_new);
-    put_float(game, frame.at(0u), x_new);
-    func_089A8A78(game, pointer_cast<Object_08809BB0_1>(object), frame.at(0u), frame.at(4u));
+    const float y_new = add_r2064(local_14, mul_r2064(local_1C, half));
+    const float x_new = add_r2064(local_10, mul_r2064(local_18, half));
+    local_4 = y_new;
+    local_0 = x_new;
+    func_089A8A78(game, pointer_cast<Object_08809BB0_1>(object), &local_0, &local_4);
     gt_libc_page_heap_heap_lock(game, 0x08CF4A2Cu);
-    const float fy = float_at(game, frame.at(4u));
-    const float fx = float_at(game, frame.at(0u));
+    const float fy = local_4;
+    const float fx = local_0;
     object->fE8 = fy;
     object->fE4 = fx;
     gt_libc_page_heap_heap_unlock(game, 0x08CF4A2Cu);

@@ -52,14 +52,14 @@ GT_FUNCTION(0x089DEA00u, func_089DEA00, Word, (Game &game, Ptr<Object_0880E024_1
         empty_buffer(game, self + 0x104u + slot * 0xCu, frame.at(0x18u), func_08BF0BF0);
         empty_buffer(game, self + 0x11Cu + slot * 0xCu, frame.at(0xCu), func_08C06684);
     }
-    const u32 first = frame.at(8u);
-    func_089E4C14(game, first, 0x08CF6ED8u);
-    if (self + 0x138u != first) gt_core_holder_reset(game, self + 0x138u, word(game, first));
-    gt_core_holder_destroy(game, first);
-    const u32 second = frame.at(4u);
-    func_089E4C14(game, second, 0x08CF6ED8u);
-    if (self + 0x13Cu != second) gt_core_holder_reset(game, self + 0x13Cu, word(game, second));
-    return gt_core_holder_destroy(game, second);
+    GT_LOCAL(u32, first, 8u);
+    func_089E4C14(game, &first, 0x08CF6ED8u);
+    if (self + 0x138u != address_of(first)) gt_core_holder_reset(game, self + 0x138u, first);
+    gt_core_holder_destroy(game, &first);
+    GT_LOCAL(u32, second, 4u);
+    func_089E4C14(game, &second, 0x08CF6ED8u);
+    if (self + 0x13Cu != address_of(second)) gt_core_holder_reset(game, self + 0x13Cu, second);
+    return gt_core_holder_destroy(game, &second);
 }
 
 } // namespace gt::game

@@ -44,6 +44,7 @@ GT_FUNCTION(0x08B907C4u, func_08B907C4, Void, (Game &game, Ptr<Object_08B907C4> 
 // scheduler sources in the list at +0x4584. Takes the object pointer and returns nothing.
 GT_FUNCTION(0x08B907F8u, func_08B907F8, Void, (Game &game, Ptr<Object_0885DD70> self)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u8, local_0, 0u);
     func_08AD023C(game, pointer_cast<Object_08ACFF80>(self));
     self->f0 = 0x08CBF5E8u;
     self->f64 = 0x08CBF654u;
@@ -121,8 +122,8 @@ GT_FUNCTION(0x08B907F8u, func_08B907F8, Void, (Game &game, Ptr<Object_0885DD70> 
     }
     self->f400C.f0 = 0u;
     self->f400C.f4 = 0u;
-    put8(game, frame.at(0u), 0u);
-    func_08B8E4E0(game, self + 0x4014u, self + 0x4018u, frame.at(0u));
+    local_0 = 0u;
+    func_08B8E4E0(game, self + 0x4014u, self + 0x4018u, &local_0);
     self->f4018 = 0u;
     self->f4019 = 0u;
     func_08866388(game, address_of(self->f401C));
@@ -610,12 +611,12 @@ GT_FUNCTION(0x08B931BCu, func_08B931BC, Void, (Game &game, Ptr<Object_08B931BC> 
     const Ptr<Object_08B8E770_1> finish = vector->f4;
     const u32 room = static_cast<u32>(signed_of(vector->f8 - finish) >> 3);
     if (room >= count) {
-        const u32 value_copy = frame.at(0xCu);
+        GT_LOCAL(Object_08B92974_2, value_copy, 0xCu);
         const u32 value_low = value->f0;
         const u32 value_high = value->f4;
         const u32 after = static_cast<u32>(signed_of(finish - position) >> 3);
-        put(game, value_copy, value_low);
-        put(game, frame.at(0x10u), value_high);
+        value_copy.f0 = value_low;
+        value_copy.f4 = value_high;
         if (count < after) {
             func_08B8E770(game, finish - count * 8u, finish, pointer_cast<Object_08B8E770_2>(finish));
             const u32 inserted = word(game, count_slot);
@@ -631,15 +632,15 @@ GT_FUNCTION(0x08B931BCu, func_08B931BC, Void, (Game &game, Ptr<Object_08B931BC> 
                 Ptr<Object_08B8E770_1>(to)->f0 = Ptr<Object_08B931BC_from>(from)->f0;
                 Ptr<Object_08B8E770_1>(to)->f4 = Ptr<Object_08B931BC_from>(from)->f4;
             }
-            func_08B92974(game, position, position + word(game, count_slot) * 8u, value_copy);
+            func_08B92974(game, position, position + word(game, count_slot) * 8u, &value_copy);
         } else {
-            func_08B92BF8(game, pointer_cast<Object_08B92BF8>(finish), count - after, value_copy);
+            func_08B92BF8(game, pointer_cast<Object_08B92BF8>(finish), count - after, pointer_cast<Object_08B92BF8_2>(&value_copy));
             const u32 added = (word(game, count_slot) - after) * 8u;
             const Ptr<Object_08B8E770_1> new_finish = vector->f4 + added;
             vector->f4 = new_finish;
             func_08B92BC0(game, position, finish, pointer_cast<Object_08B92BC0_2>(new_finish));
             vector->f4 = vector->f4 + after * 8u;
-            func_08B92974(game, position, finish, value_copy);
+            func_08B92974(game, position, finish, &value_copy);
         }
         return;
     }

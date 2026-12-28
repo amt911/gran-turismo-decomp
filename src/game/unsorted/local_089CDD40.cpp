@@ -27,27 +27,28 @@ using HolderFromSource = void (*)(Game &, u32, u32);
 using AssignTemplate = void (*)(Game &, u32, u32, u32);
 void set_item_template(Game &game, u32 source, u32 count, u32 arguments, u32 name, HolderFromSource make_self, AssignTemplate assign) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
     if (count != 2u) return;
     VisibleRegisters visible(game);
-    const u32 self_holder = frame.at(0x4u);
-    const u32 template_holder = frame.at(0x8u);
-    const u32 key_holder = frame.at(0xCu);
+    GT_LOCAL(u32, self_holder, 4u);
+    GT_LOCAL(u32, template_holder, 8u);
+    GT_LOCAL(u32, key_holder, 0xCu);
     visible.set(0u, arguments);
-    visible.set(1u, self_holder);
-    visible.set(2u, key_holder);
-    visible.set(3u, template_holder);
-    make_self(game, self_holder, source);
-    func_089AB370(game, template_holder, arguments);
-    put(game, frame.at(0x0u), word(game, arguments + 4u));
-    func_08969188(game, key_holder, frame.at(0x0u));
-    const u32 self = word(game, self_holder);
+    visible.set(1u, address_of(self_holder));
+    visible.set(2u, address_of(key_holder));
+    visible.set(3u, address_of(template_holder));
+    make_self(game, address_of(self_holder), source);
+    func_089AB370(game, &template_holder, arguments);
+    local_0 = word(game, arguments + 4u);
+    func_08969188(game, &key_holder, address_of(local_0));
+    const u32 self = self_holder;
     visible.set(0u, self);
     if (self == 0u) call_address(game, 0x08A5BB7Cu, {name});
-    assign(game, self, word(game, template_holder), word(game, key_holder));
-    gt_core_holder_destroy(game, key_holder);
-    gt_core_holder_destroy(game, template_holder);
-    gt_core_holder_destroy(game, self_holder);
+    assign(game, self, template_holder, key_holder);
+    gt_core_holder_destroy(game, &key_holder);
+    gt_core_holder_destroy(game, &template_holder);
+    gt_core_holder_destroy(game, &self_holder);
 }
 // Leaves sp lowered when the body ends (GuestFrame::release). The frame of the comparison test has no such member.
 template <typename Kept>
@@ -75,16 +76,17 @@ GT_FUNCTION(0x08AD83B8u, func_08AD83B8, Word, (Game &game, u32 buffer, Ptr<u8> p
     const u32 extra_a = later_argument(game, 6u);
     const u32 extra_b = later_argument(game, 7u);
     GT_FRAME(0x830u);
-    put(game, frame.at(0x820u), value_a);
-    put(game, frame.at(0x824u), value_b);
-    put(game, frame.at(0x828u), extra_a);
-    put(game, frame.at(0x82Cu), extra_b);
+    GT_LOCAL(u32[4], local_820, 0x820u);
+    local_820[0] = value_a;
+    local_820[1] = value_b;
+    local_820[2] = extra_a;
+    local_820[3] = extra_b;
     const Ptr<Object_08AD83B8_slash> slash = func_08B7C9E4(game, path, 0x2Fu);
     const Ptr<u8> name = slash != 0u ? address_of(slash->f1) : path;
     gt_libc_sprintf(game, frame.at(0u), 0x08C9084Cu, buffer, name, first, second);
-    gt_libc_vsprintf(game, frame.at(0x400u), frame.at(0u), frame.at(0x820u));
+    gt_libc_vsprintf(game, frame.at(0x400u), frame.at(0u), address_of(local_820[0]));
     // The logger is variadic and saves these registers: what the earlier calls left in them is passed on.
-    return func_08AD8464(game, frame.at(0x400u), frame.at(0u), frame.at(0x820u), name, first, second, extra_a, extra_b);
+    return func_08AD8464(game, frame.at(0x400u), frame.at(0u), address_of(local_820[0]), name, first, second, extra_a, extra_b);
 }
 
 // Lists the entries of `object` in a stack buffer (0x08ADE3A8) and hands them to 0x08AE0F64 with the amount, clamped to

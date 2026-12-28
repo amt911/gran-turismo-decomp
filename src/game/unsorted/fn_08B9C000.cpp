@@ -1,4 +1,5 @@
 // Functions from 08B9C000 on, in address order.
+#include "gt/types/08B1.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/shared.hpp"
@@ -328,44 +329,44 @@ GT_FUNCTION(0x08B9CC90u, func_08B9CC90, Void, (Game &game, Ptr<Object_0887CC34_1
     GT_FRAME(0x80u);
     const u32 source = func_08B9BD68(game);
     if (source == 0u) return;
-    const u32 list = frame.at(0x34u);
-    const u32 slot = frame.at(0u);
-    const u32 text = frame.at(0x10u);
-    const u32 joined = frame.at(0x1Cu);
-    const u32 piece = frame.at(0x4u);
-    const u32 combined = frame.at(0x28u);
-    func_08B19154(game, list, source);
-    const u32 count = word(game, frame.at(0x38u));
+    GT_LOCAL(Object_08B18D64, list, 0x34u);
+    GT_LOCAL(u32, slot, 0u);
+    GT_LOCAL(Object_08B18A58, text, 0x10u);
+    GT_LOCAL(Object_08B18A58, joined, 0x1Cu);
+    GT_LOCAL(Object_08B18A58, piece, 4u);
+    GT_LOCAL(Object_08B18A58, combined, 0x28u);
+    func_08B19154(game, &list, source);
+    const u32 count = list.f4;
     if (static_cast<s32>(count) <= 0) return;
     const auto release_slot = [&](Ptr<Object_08B9CC90_value_release_slot> value) { call_pointer(game, value->f0->f4, {value}); };
     for (s32 index = 0;;) {
         const Ptr<Object_08B9CC90_vtable> vtable = object->f0;
-        const Ptr<Object_08B9CC90_holder> holder = word(game, frame.at(0x40u));
-        put(game, slot, 0u);
+        const Ptr<Object_08B9CC90_holder> holder = list.fC;
+        slot = 0u;
         const u32 holder_word = holder->f8;
-        const u32 found = call_pointer(game, vtable->fC, {object, slot, holder_word}).v0;
+        const u32 found = call_pointer(game, vtable->fC, {object, address_of(slot), holder_word}).v0;
         if (found != 0u) {
-            func_08B9CC58(game, text, argument_value);
-            func_08B196B8(game, joined, text, word(game, word(game, frame.at(0x40u)) + 8u), 0u);
-            func_08B18A98(game, text);
-            const Ptr<Object_08B9CC90_element> element = word(game, frame.at(0x40u));
+            func_08B9CC58(game, pointer_cast<Object_08B9BD70>(&text), argument_value);
+            func_08B196B8(game, &joined, &text, word(game, list.fC + 8u), 0u);
+            func_08B18A98(game, &text);
+            const Ptr<Object_08B9CC90_element> element = list.fC;
             const Ptr<Object_08B9CC90_first> first = call_pointer(game, element->f0->fC, {element}).v0;
-            call_pointer(game, first->f0->fC, {piece, first, slot});
-            func_08B18A58(game, combined, piece);
-            func_08B18A98(game, piece);
-            func_08B18BF0(game, joined, combined);
-            func_08B18A98(game, combined);
-            func_08B18A98(game, joined);
+            call_pointer(game, first->f0->fC, {address_of(piece), first, address_of(slot)});
+            func_08B18A58(game, &combined, &piece);
+            func_08B18A98(game, &piece);
+            func_08B18BF0(game, pointer_cast<Object_08B18BF0>(&joined), pointer_cast<Object_08B18BF0_1>(&combined));
+            func_08B18A98(game, &combined);
+            func_08B18A98(game, &joined);
         }
-        if (func_08B18CEC(game, list) == 0u) {
-            const u32 value = word(game, slot);
+        if (func_08B18CEC(game, pointer_cast<Object_08B18CEC>(&list)) == 0u) {
+            const u32 value = slot;
             if (value != 0u) release_slot(value);
             return;
         }
-        const u32 value = word(game, slot);
+        const u32 value = slot;
         if (value != 0u) release_slot(value);
         ++index;
-        const u32 limit = word(game, frame.at(0x38u));
+        const u32 limit = list.f4;
         if (index >= static_cast<s32>(limit)) return;
     }
 }

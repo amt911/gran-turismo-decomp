@@ -210,11 +210,12 @@ GT_FUNCTION(0x08B016F4u, func_08B016F4, Void, (Game &game, Ptr<Object_08AFD994_1
 // resolves the entry through 0x08C46E38 and updates self+0x2C with 0x08C46DDC if it changed. Returns the halfword.
 GT_FUNCTION(0x08B01778u, func_08B01778, Word, (Game &game, Ptr<Object_08AFD994_1> self, u32 index)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), index);
+    GT_LOCAL(u32, local_0, 0u);
+    local_0 = index;
     const Ptr<Object_08AFD524> entry = self->f0.f0 + index * 0xF0u;
     u32 result = entry->fE2 & 0x80u;
     if (result == 0u) {
-        const Ptr<Object_08C46DDC_1> value = func_08C46E38(game, self->f0.f2C, self->f0.f30, frame.at(0u));
+        const Ptr<Object_08C46DDC_1> value = func_08C46E38(game, self->f0.f2C, self->f0.f30, address_of(local_0));
         if (value != self->f0.f30) {
             func_08C46DDC(game, self + 0x2Cu, value);
         }

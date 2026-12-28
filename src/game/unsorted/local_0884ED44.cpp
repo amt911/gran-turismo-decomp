@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/0896.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08A1.hpp"
@@ -48,13 +49,14 @@ void adopt_holder(Game &game, u32 field, u32 holder) {
 // then lets up to two optional listeners, arguments[1] and arguments[2], contribute. count is the number of arguments.
 GT_FUNCTION(0x0884ED44u, MCarDriverParameter_setGroveAIParameter, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_0884ED44_3> arguments)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
     const s32 total = static_cast<s32>(count);
     if (total <= 0) return;
-    func_0884D660(game, frame.at(0x4u), source);
-    const u32 handle = word(game, frame.at(0x4u));
+    func_0884D660(game, &local_4, source);
+    const u32 handle = local_4;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088970EC> target = func_0884D3D8(game, handle);
-    gt_core_holder_destroy(game, frame.at(0x4u));
+    gt_core_holder_destroy(game, &local_4);
     CarDriverParameter_set_type(game, target, 1u);
 
     Ptr<u32> value = arguments->f0;
@@ -106,11 +108,12 @@ GT_FUNCTION(0x0884ED44u, MCarDriverParameter_setGroveAIParameter, Void, (Game &g
 // Refreshes the cached state at self+0x4508 from a lookup of key, keeping the two shared holders the lookup returns.
 GT_FUNCTION(0x08863630u, func_08863630, Void, (Game &game, Ptr<Object_08863348> self, u32 key)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_08963418_1, local_0, 0u);
     const Ptr<Object_08863630_state> state = self + 0x4508u;
     if (func_089624FC(game, pointer_cast<Object_088D8B20_1>(state)) != 0u) return;
-    put(game, frame.at(0x0u), key);
-    put(game, frame.at(0x4u), 0u);
-    func_08963418(game, frame.at(0x8u), frame.at(0x0u));
+    local_0.f0 = key;
+    local_0.f4 = 0u;
+    func_08963418(game, frame.at(0x8u), &local_0);
     const u32 head = word(game, frame.at(0x8u));
     const u32 current = self->f44DC.f20.f10;
     const u32 first = word(game, frame.at(0xCu));

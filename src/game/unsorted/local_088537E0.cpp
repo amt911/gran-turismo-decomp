@@ -17,13 +17,14 @@ namespace {
 // is that word whether or not 0x08A5BAD8 was called. attribute_accessor does not reload a1, so this copy does.
 u32 attribute_accessor_reload_a1(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 field) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(a2) > 0) {
-        const u32 handle = frame.at(8u);
-        func_088547C4(game, handle, a1);
-        const u32 owner = word(game, handle);
+        GT_LOCAL(u32, handle, 8u);
+        func_088547C4(game, &handle, a1);
+        const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 middle = func_08854678(game, owner);
-        gt_core_holder_destroy(game, handle);
+        gt_core_holder_destroy(game, &handle);
         const u32 storage = CarParameter_selected_block_address(game, middle);
         const u32 subject = word(game, holder);
         if (subject == 0u) gt_core_null_object_check(game);
@@ -32,17 +33,17 @@ u32 attribute_accessor_reload_a1(Game &game, u32 text, u32 a1, u32 a2, u32 holde
         put16(game, storage + field, static_cast<u16>(value));
         return value;
     }
-    const u32 handle = frame.at(4u);
-    func_088547C4(game, handle, a1);
-    const u32 owner = word(game, handle);
+    GT_LOCAL(u32, handle, 4u);
+    func_088547C4(game, &handle, a1);
+    const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 middle = func_08854678(game, owner);
-    gt_core_holder_destroy(game, handle);
+    gt_core_holder_destroy(game, &handle);
     const u32 storage = func_088A65E8(game, middle);
     const u32 value = u16_at(game, storage + field);
-    adhoc_new_integer_object(game, frame.at(0u), value);
-    if (text != frame.at(0u)) gt_core_holder_reset(game, text, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), value);
+    if (text != address_of(local_0)) gt_core_holder_reset(game, text, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

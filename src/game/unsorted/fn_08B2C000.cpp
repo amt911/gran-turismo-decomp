@@ -609,13 +609,14 @@ GT_FUNCTION(0x08B2DE38u, func_08B2DE38, Word, (Game &game, Ptr<u8> self, u32 a1)
 // 0x08B2DE94(frame + 8) and keeps its v0 / v1.
 GT_FUNCTION(0x08B2DF58u, func_08B2DF58, DoubleWord, (Game &game)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08B2DE94, local_8, 8u);
     if (call_address(game, 0x08C7B008u, {frame.at(0)}).v0 != 0u) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
-    if (call_address(game, 0x08C7B010u, {frame.at(8), frame.at(0)}).v0 != 0u) {
+    if (call_address(game, 0x08C7B010u, {address_of(local_8), frame.at(0)}).v0 != 0u) {
         return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     }
-    return func_08B2DE94(game, frame.at(8));
+    return func_08B2DE94(game, &local_8);
 }
 
 // ---- 0x08B2E064: r = 0x08C7A9E8(); r == 0x80020064 tails to 0x08B32A34(0x7D0), otherwise 0x08C7A988(). ----
@@ -953,6 +954,7 @@ GT_FUNCTION(0x08B2EAC8u, func_08B2EAC8, Word, (Game &game)) {
 // 0x08B34888, 0x08B34C1C and 0x08B34B24, then 0x08B28C44(sp + 4) and 0x08B28BE0(sp + 4) run. v0 = the last result.
 GT_FUNCTION(0x08B2EBE4u, func_08B2EBE4, Void, (Game &game, u32 function, u32 argument_value)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 current = call_address(game, 0x08C7A9E8u, {function, argument_value}).v0;
     if (current == word(game, 0x08D690F0u)) {
         if (function != 0u) call_address(game, function, {argument_value});
@@ -963,8 +965,8 @@ GT_FUNCTION(0x08B2EBE4u, func_08B2EBE4, Void, (Game &game, u32 function, u32 arg
     put(game, frame.at(0x34u), argument_value);
     func_08B34888(game, 0x08D690C4u);
     const u32 saved = word(game, 0x08D690C0u);
-    put(game, 0x08D690C0u, frame.at(0u));
-    put(game, frame.at(0u), saved);
+    put(game, 0x08D690C0u, address_of(local_0));
+    local_0 = saved;
     func_08B34B24(game, 0x08D690C4u);
     func_08B34888(game, 0x08D690C4u);
     func_08B34C1C(game, 0x08D690C4u);
@@ -1087,16 +1089,17 @@ GT_FUNCTION(0x08B2EFF0u, func_08B2EFF0, Word, (Game &game)) {
 // keeping the last answer at 0x08D69158. The block is zero, 0x1000, 0x08B2EFF8 and zero.
 GT_FUNCTION(0x08B2F060u, func_08B2F060, Void, (Game &game)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32[2], local_0, 0u);
     const u32 state = u8_at(game, 0x08D6915Cu);
     if (state != 0u) return;
     put8(game, 0x08D6915Cu, 1u);
-    put(game, frame.at(4u), 0x1000u);
+    local_0[1] = 0x1000u;
     put(game, frame.at(8u), 0x08B2EFF8u);
     put(game, frame.at(0xCu), 0u);
-    put(game, frame.at(0u), 0u);
+    local_0[0] = 0u;
     const u32 first = func_08B2E314(game, 0u, 0u);
     const u32 second = func_08B2E134(game, first);
-    const u32 result = func_08B1B92C(game, frame.at(8u), frame.at(0u), second, 0u);
+    const u32 result = func_08B1B92C(game, frame.at(8u), address_of(local_0[0]), second, 0u);
     put(game, 0x08D69158u, result);
 }
 

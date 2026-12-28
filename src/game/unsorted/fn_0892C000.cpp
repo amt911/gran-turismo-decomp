@@ -1,4 +1,5 @@
 // Functions from 0892C000 on, in address order.
+#include "gt/types/0893.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/types/shared.hpp"
@@ -425,7 +426,7 @@ GT_FUNCTION(0x0892E41Cu, func_0892E41C, Void, (Game &)) {
 // Then the header (offset 0) gives out+1 / +4, the unused slots are reset and single fields are copied from `source`.
 GT_FUNCTION(0x0892E51Cu, func_0892E51C, Void, (Game &game, Ptr<Object_0892C9F0> source, Ptr<Object_088A6068_1> out)) {
     GT_FRAME(0xD0u);
-    const u32 buffer = frame.at(0x20u);
+    GT_LOCAL(Object_0892CB48_2, buffer, 0x20u);
     gt_libc_memset(game, address_of(out->f0), 0u, 0x690u);
     out->f10A = 1000u;
     out->f10C = 100u;
@@ -437,92 +438,92 @@ GT_FUNCTION(0x0892E51Cu, func_0892E51C, Void, (Game &game, Ptr<Object_0892C9F0> 
     const auto present = [&](u32 offset) {
         return word(game, source + offset) != 0xFFFFFFFFu || word(game, source + offset + 4u) != 0xFFFFFFFFu;
     };
-    load(0x18u, buffer);
-    func_0892C9F0(game, source, out, buffer);
-    load(0x20u, buffer);
-    func_0892DBB4(game, source, out, buffer);
-    load(0x68u, buffer);
-    func_0892CA0C(game, source, out, buffer);
-    load(0x28u, buffer);
-    func_0892DC20(game, source, out, buffer);
-    load(0x30u, buffer);
-    func_0892CB48(game, source, out, buffer);
-    load(0x38u, buffer);
-    func_0892CD18(game, source, out, buffer);
-    load(0x40u, buffer);
-    func_0892CD74(game, source, out, buffer);
-    load(0x48u, buffer);
-    func_0892D898(game, source, out, buffer);
-    load(0x50u, buffer);
-    func_0892CDD4(game, source, out, buffer);
-    load(0x58u, buffer);
-    func_0892E2A4(game, source, out, buffer);
-    load(0x60u, buffer);
-    func_0892E12C(game, source, out, buffer);
+    load(0x18u, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892C9F0(game, source, out, pointer_cast<Object_0892C9F0_2>(&buffer));
+    load(0x20u, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892DBB4(game, source, out, pointer_cast<Object_0892DBB4_2>(&buffer));
+    load(0x68u, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892CA0C(game, source, out, pointer_cast<Object_0892CA0C_2>(&buffer));
+    load(0x28u, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892DC20(game, source, out, pointer_cast<Object_0892DC20_2>(&buffer));
+    load(0x30u, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892CB48(game, source, out, &buffer);
+    load(0x38u, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892CD18(game, source, out, pointer_cast<Object_0892CD18_2>(&buffer));
+    load(0x40u, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892CD74(game, source, out, pointer_cast<Object_0892CD74_2>(&buffer));
+    load(0x48u, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892D898(game, source, out, pointer_cast<u8>(&buffer));
+    load(0x50u, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892CDD4(game, source, out, pointer_cast<Object_0892CDD4_2>(&buffer));
+    load(0x58u, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892E2A4(game, source, out, address_of(buffer));
+    load(0x60u, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892E12C(game, source, out, address_of(buffer));
     if (present(0x70u)) {
-        load(0x70u, buffer);
-        func_0892CE18(game, source, out, buffer);
+        load(0x70u, pointer_cast<Object_0880D054_2>(&buffer));
+        func_0892CE18(game, source, out, pointer_cast<Object_0892CE18_2>(&buffer));
     }
-    load(0x78u, buffer);
-    func_0892CE74(game, source, out, buffer);
+    load(0x78u, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892CE74(game, source, out, pointer_cast<Object_0892CE74_2>(&buffer));
     if (present(0x80u)) {
-        load(0x80u, buffer);
-        func_0892CF40(game, source, out, buffer);
+        load(0x80u, pointer_cast<Object_0880D054_2>(&buffer));
+        func_0892CF40(game, source, out, pointer_cast<Object_0892CF40_2>(&buffer));
     }
     if (present(0x88u)) {
-        load(0x88u, buffer);
-        func_0892CF9C(game, source, out, buffer);
+        load(0x88u, pointer_cast<Object_0880D054_2>(&buffer));
+        func_0892CF9C(game, source, out, pointer_cast<Object_0892CF9C_2>(&buffer));
     }
     if (present(0x90u)) {
-        load(0x90u, buffer);
-        func_0892D108(game, source, out, buffer);
+        load(0x90u, pointer_cast<Object_0880D054_2>(&buffer));
+        func_0892D108(game, source, out, pointer_cast<Object_0892D108_2>(&buffer));
     }
     if (present(0x98u)) {
-        load(0x98u, buffer);
-        func_0892D164(game, source, out, buffer);
+        load(0x98u, pointer_cast<Object_0880D054_2>(&buffer));
+        func_0892D164(game, source, out, pointer_cast<Object_0892D164_2>(&buffer));
     }
     if (present(0xA0u)) {
-        load(0xA0u, buffer);
-        func_0892D1C0(game, source, out, buffer);
+        load(0xA0u, pointer_cast<Object_0880D054_2>(&buffer));
+        func_0892D1C0(game, source, out, pointer_cast<Object_0892D1C0_2>(&buffer));
     }
-    load(0xA8u, buffer);
-    func_0892D32C(game, source, out, buffer);
+    load(0xA8u, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892D32C(game, source, out, pointer_cast<Object_0892D32C_2>(&buffer));
     if (present(0xB0u)) {
-        load(0xB0u, buffer);
-        func_0892D3E0(game, source, out, buffer);
+        load(0xB0u, pointer_cast<Object_0880D054_2>(&buffer));
+        func_0892D3E0(game, source, out, pointer_cast<Object_0892D3E0_2>(&buffer));
     }
     if (present(0xB8u)) {
-        load(0xB8u, buffer);
-        func_0892D47C(game, source, out, buffer);
+        load(0xB8u, pointer_cast<Object_0880D054_2>(&buffer));
+        func_0892D47C(game, source, out, pointer_cast<Object_0892D47C_2>(&buffer));
     }
     if (present(0xC0u)) {
-        load(0xC0u, buffer);
-        func_0892D520(game, source, out, buffer);
+        load(0xC0u, pointer_cast<Object_0880D054_2>(&buffer));
+        func_0892D520(game, source, out, pointer_cast<Object_0892D520_2>(&buffer));
     }
     if (present(0xC8u)) {
-        load(0xC8u, buffer);
-        func_0892D5EC(game, source, out, buffer);
+        load(0xC8u, pointer_cast<Object_0880D054_2>(&buffer));
+        func_0892D5EC(game, source, out, address_of(buffer));
     }
     if (present(0xD0u)) {
-        load(0xD0u, buffer);
-        func_0892D648(game, source, out, buffer);
+        load(0xD0u, pointer_cast<Object_0880D054_2>(&buffer));
+        func_0892D648(game, source, out, pointer_cast<Object_0892D648_2>(&buffer));
     }
     if (present(0x100u)) {
-        load(0x100u, buffer);
-        func_0892D6A4(game, source, out, buffer);
+        load(0x100u, pointer_cast<Object_0880D054_2>(&buffer));
+        func_0892D6A4(game, source, out, pointer_cast<Object_0892D6A4_2>(&buffer));
     }
-    load(0xD8u, buffer);
-    func_0892D794(game, source, out, buffer);
-    load(0xE0u, buffer);
-    func_0892D730(game, source, out, buffer);
+    load(0xD8u, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892D794(game, source, out, pointer_cast<u8>(&buffer));
+    load(0xE0u, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892D730(game, source, out, pointer_cast<Object_0892D730_2>(&buffer));
     func_0892D700(game, source, out);
-    if (present(0xF8u)) load(0xF8u, buffer);
+    if (present(0xF8u)) load(0xF8u, pointer_cast<Object_0880D054_2>(&buffer));
     if (present(0xF0u)) {
-        load(0xF0u, buffer);
-        func_0892D71C(game, source, out, buffer);
+        load(0xF0u, pointer_cast<Object_0880D054_2>(&buffer));
+        func_0892D71C(game, source, out, pointer_cast<u16>(&buffer));
     }
-    func_089361A8(game, source, buffer);
-    func_0892E424(game, source, out, buffer);
+    func_089361A8(game, source, pointer_cast<Object_0880D054_2>(&buffer));
+    func_0892E424(game, source, out, pointer_cast<Object_0892E424_2>(&buffer));
     const u32 flags = out->f24;
     out->f25 = flags;
     out->f26 = (flags >> 1) & 0x7Fu;
@@ -850,6 +851,7 @@ GT_FUNCTION(0x0892FCD0u, func_0892FCD0, Void, (Game &game, Ptr<Object_0892C4B8_1
 // else the map is reset, the slot looked up and stored at +0x10 / +0x14 with the key at +8 / +0xC.
 GT_FUNCTION(0x0892FCE0u, func_0892FCE0, Word, (Game &game, Ptr<Object_0892C4B8_1> map, u32, u32 key_first, u32 key_second)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08937918_4, local_0, 0u);
     const u32 table = func_089363FC(game);
     if (func_0893656C(game, table, 0u, key_first, key_second) == 0x26u) {
         return 0u;
@@ -859,12 +861,12 @@ GT_FUNCTION(0x0892FCE0u, func_0892FCE0, Word, (Game &game, Ptr<Object_0892C4B8_1
     }
     func_0892FBE0(game, map);
     const Ptr<Object_08937918> again = func_089363FC(game);
-    const Ptr<Object_0880D054_2> slot = func_08937918(game, again, 1u, key_first, key_second, frame.at(0u));
+    const Ptr<Object_0880D054_2> slot = func_08937918(game, again, 1u, key_first, key_second, &local_0);
     if (slot == 0u) {
         return 0u;
     }
     map->f10 = pointer_cast<Object_0892F868_target>(slot);
-    map->f14 = word(game, frame.at(0u));
+    map->f14 = local_0.f0;
     map->f8 = key_first;
     map->fC = key_second;
     return 1u;

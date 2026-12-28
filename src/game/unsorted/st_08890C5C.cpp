@@ -37,6 +37,7 @@ using namespace st_08890C5C;
 // big-endian) are zero, adds the word at self+0 to the big-endian word at first+8; answers that value big-endian.
 GT_FUNCTION(0x08890C5Cu, func_08890C5C, Word, (Game &game, Ptr<u32> self, u32 a1)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
     const Ptr<Object_08890C5C_first> first = func_08890AC0(game, self, a1);
     const Ptr<Object_08890C5C_answer> answer = func_0888F548(game, pointer_cast<Object_0888F53C>(self));
@@ -44,8 +45,8 @@ GT_FUNCTION(0x08890C5Cu, func_08890C5C, Word, (Game &game, Ptr<u32> self, u32 a1
     if (byte_swapped_521(answer->f4) == 0u) {
         value = byte_swapped_521(byte_swapped_521(value) + *self);
     }
-    put(game, frame.at(0u), value);
-    return byte_swapped_521(word(game, frame.at(0u)));
+    local_0 = value;
+    return byte_swapped_521(local_0);
 }
 
 // Stores five words into the object (a0): a1..a3 at +0x8C..+0x94, t0 at +0x98, t1 at +0x9C.

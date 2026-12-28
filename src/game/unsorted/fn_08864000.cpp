@@ -1,4 +1,5 @@
 // Functions from 08864000 on, in address order.
+#include "gt/types/08AF.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/shared.hpp"
@@ -187,21 +188,21 @@ GT_FUNCTION(0x08866174u, func_08866174, Word, (Game &game)) {
 // func_088975D0 twice on it under the lock 0x08CE2DCC, destroys the temporaries and returns func_088A7548's v0.
 GT_FUNCTION(0x088662A8u, func_088662A8, Word, (Game &game, Ptr<u8> self, u32 a1in, Ptr<Object_088661B8_2> a2in)) {
     GT_FRAME(0x60u);
-    const u32 sp = frame.at(0u);
-    const u32 s2 = frame.at(8u);
+    GT_LOCAL(Object_0881AFA0_1, sp, 0u);
+    GT_LOCAL(Object_08866510_4, s2, 8u);
     gt_libc_memset(game, self, 0u, a1in);
     gt_libc_page_heap_heap_lock(game, 0x08CE2DCCu);
     func_088666E8(game);
     const Ptr<u8> obj = func_08866830(game, a2in, pointer_cast<Object_08866830_1>(self));
-    func_088A79AC(game, sp, 0u);
-    const Ptr<Object_088975D0_1> answer = func_088A6AB4(game, sp, obj);
+    func_088A79AC(game, &sp, 0u);
+    const Ptr<Object_088975D0_1> answer = func_088A6AB4(game, pointer_cast<Object_088661B8_3>(&sp), obj);
     Ptr<Object_088975D0_1> s1 = answer;
-    func_08897B8C(game, s2);
-    CarDriverParameter_set_type(game, s2, 0xFFFFFFFFu);
-    for (int n = 2; n > 0; --n) s1 = func_088975D0(game, s2, s1);
+    func_08897B8C(game, &s2);
+    CarDriverParameter_set_type(game, address_of(s2), 0xFFFFFFFFu);
+    for (int n = 2; n > 0; --n) s1 = func_088975D0(game, pointer_cast<Object_088975D0>(&s2), s1);
     gt_libc_page_heap_heap_unlock(game, 0x08CE2DCCu);
-    func_088978B4(game, s2);
-    return func_088A7548(game, sp);
+    func_088978B4(game, &s2);
+    return func_088A7548(game, &sp);
 }
 
 GT_FUNCTION(0x08866380u, func_08866380, Void, (Game &game, Ptr<u32> self)) {
@@ -427,6 +428,7 @@ GT_FUNCTION(0x08866CB0u, func_08866CB0, Word, (Game &game, Ptr<Object_08866CB0> 
 // virtual +8 decides whether its virtual +0xC(0) result (else 0) goes as the last argument of 0x0888A058(list, frame, 0x45D4 area, result).
 GT_FUNCTION(0x08866DF8u, func_08866DF8, Void, (Game &game, Ptr<Object_0885DD70> object, float scale)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(u32[2], local_0, 0u);
     const Ptr<Object_08865F04_2> child = object->f5AC;
     if (child == 0u) return;
     const Ptr<Object_0888E77C_2> record = child->f5C8;
@@ -460,8 +462,8 @@ GT_FUNCTION(0x08866DF8u, func_08866DF8, Void, (Game &game, Ptr<Object_0885DD70> 
         func_0890FDA4(game, owner, request, area, name, scale);
         request = object->f3F98;
     }
-    put(game, frame.at(0u), request);
-    put(game, frame.at(4u), name);
+    local_0[0] = request;
+    local_0[1] = name;
     u32 last = 0u;
     const Ptr<Object_08866DF8_holder> holder = pointer_cast<Object_08866DF8_holder>(record->f1C.f0);
     if (call_pointer(game, holder->f8, {name}).v0 != 0u) {
@@ -472,7 +474,7 @@ GT_FUNCTION(0x08866DF8u, func_08866DF8, Void, (Game &game, Ptr<Object_0885DD70> 
             }
         }
     }
-    func_0888A058(game, list, frame.at(0u), area, last);
+    func_0888A058(game, list, address_of(local_0[0]), area, last);
 }
 
 // func_08866FBC(this, float dt): one frame of the race screen — the race (+0x5AC) steps (func_088D776C), the
@@ -525,6 +527,11 @@ GT_FUNCTION(0x08867268u, func_08867268, Void, (Game &game, Ptr<Object_0885DD70> 
     const Ptr<Object_08865F04_2> owner = self->f5AC;
     if (owner == 0u) return;
     GT_FRAME(0x170u);
+    GT_LOCAL(u8, local_0, 0u);
+    GT_LOCAL(Object_08AFD06C, local_7C, 0x7Cu);
+    GT_LOCAL(Object_08AFD06C, local_98, 0x98u);
+    GT_LOCAL(Object_08AFD06C, local_B4, 0xB4u);
+    GT_LOCAL(Object_08AFD06C, local_D0, 0xD0u);
     constexpr u32 kRecord = 0x08CE2E0Cu;
     func_088DB4F8(game, owner);
     const Ptr<Object_08867D0C_1> source = address_of(self->f45D4);
@@ -558,8 +565,8 @@ GT_FUNCTION(0x08867268u, func_08867268, Void, (Game &game, Ptr<Object_0885DD70> 
     const u32 counter = self->f400C.f0;
     const u32 extra = self->f3FCC;
     if (static_cast<s32>(counter) <= 0) {
-        put8(game, frame.at(0), 0u);
-        func_08B8E4E0(game, self + 0x4014u + counter, self + 0x4015u, frame.at(0));
+        local_0 = 0u;
+        func_08B8E4E0(game, self + 0x4014u + counter, self + 0x4015u, &local_0);
     }
     const u32 incremented = self->f400C.f4 + 1u;
     self->f400C.f4 = static_cast<s32>(incremented) < 0 ? incremented : 0u;
@@ -627,10 +634,10 @@ GT_FUNCTION(0x08867268u, func_08867268, Void, (Game &game, Ptr<Object_0885DD70> 
     func_08B4E734(game, self + 0x4390u, self->f98 + 0xA0u);
     func_08867D0C(game, self, source);
     if (func_088D9CCC(game, self->f5AC) == 0u) func_08B2DBE0(game);
-    func_08AFD06C(game, frame.at(0xD0));
-    func_08AFD06C(game, frame.at(0xB4));
-    func_08AFD06C(game, frame.at(0x98));
-    func_08AFD06C(game, frame.at(0x7C));
+    func_08AFD06C(game, &local_D0);
+    func_08AFD06C(game, &local_B4);
+    func_08AFD06C(game, &local_98);
+    func_08AFD06C(game, &local_7C);
     constexpr u32 kVtable = 0x08CD7310u;
     put(game, object_a, kVtable);
     func_08AF484C(game, object_a);

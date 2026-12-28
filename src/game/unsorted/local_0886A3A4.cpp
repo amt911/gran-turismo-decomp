@@ -15,13 +15,14 @@ using namespace structured;
 // (self, source): passes a retained copy of the counted pair at *source to func_0886BB40(base + 0x4238, ...) and releases it.
 GT_FUNCTION(0x0886A3A4u, func_0886A3A4, Word, (Game &game, Ptr<Object_0886A3A4> self, Ptr<Object_0886A3A4_1> source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_0886BB40_1, local_0, 0u);
     const Ptr<Object_0886A3A4_base> base = self->f4;
     const u32 control = source->f4;
-    put(game, frame.at(4u), control);
-    put(game, frame.at(0u), source->f0);
+    local_0.f4 = control;
+    local_0.f0 = source->f0;
     retain_block(game, control);
-    const u32 result = func_0886BB40(game, address_of(base->f4238), frame.at(0u));
-    const u32 held = word(game, frame.at(4u));
+    const u32 result = func_0886BB40(game, address_of(base->f4238), &local_0);
+    const u32 held = local_0.f4;
     if (held == 0u) return result;
     if (!count_down(game, held + 4u)) return 1u;
     call_virtual(game, held, 8u, {held});

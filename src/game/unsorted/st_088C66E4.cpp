@@ -20,29 +20,29 @@ using namespace structured;
 // and hands `out` and the copy to 0x08B4A890.
 static void rescale_vector_036(Game &game, u32 source, u32 out, float scale) {
     GT_FRAME(0x30u);
-    const u32 work = frame.at(0x10u);
-    const u32 result = frame.at(0x0u);
+    GT_LOCAL(Vector4, work, 0x10u);
+    GT_LOCAL(float[4], result, 0u);
     const float w = float_at(game, source + 0xCu);
     const float z = float_at(game, source + 0x8u);
     const float y = float_at(game, source + 0x4u);
     const float x = float_at(game, source);
-    put_float(game, work + 0x8u, z);
-    put_float(game, work + 0xCu, w);
-    put_float(game, work + 0x4u, y);
-    put_float(game, work, x);
-    func_08B4A8D4(game, work, work, out);
-    const float squared = func_08B4A744(game, work);
-    func_08B4A6A0(game, work, 1.0f / std::sqrt(squared));
-    const float unit_x = float_at(game, work);
-    const float unit_y = float_at(game, work + 0x4u);
-    put_float(game, result, unit_x);
-    const float unit_z = float_at(game, work + 0x8u);
-    put_float(game, result + 0x4u, unit_y);
-    const float unit_w = float_at(game, work + 0xCu);
-    put_float(game, result + 0x8u, unit_z);
-    put_float(game, result + 0xCu, unit_w);
-    func_08B4A6A0(game, result, scale);
-    func_08B4A890(game, out, out, result);
+    work.z = z;
+    work.w = w;
+    work.y = y;
+    work.x = x;
+    func_08B4A8D4(game, &work.x, &work.x, out);
+    const float squared = func_08B4A744(game, &work);
+    func_08B4A6A0(game, &work.x, 1.0f / std::sqrt(squared));
+    const float unit_x = work.x;
+    const float unit_y = work.y;
+    result[0] = unit_x;
+    const float unit_z = work.z;
+    result[1] = unit_y;
+    const float unit_w = work.w;
+    result[2] = unit_z;
+    result[3] = unit_w;
+    func_08B4A6A0(game, &result[0], scale);
+    func_08B4A890(game, out, out, &result[0]);
 }
 
 // Advances a 0..1 position by the shortest angle difference divided by `rate`. a0 = the object, a1 = the record,
@@ -216,8 +216,8 @@ GT_FUNCTION(0x088C8070u, func_088C8070, Void, (Game &game, Ptr<Vector4> source, 
 // 0 to 0x11 get alpha 127, the first (counter -1) and the last (0x12) alpha 0.
 GT_FUNCTION(0x088C8130u, func_088C8130, Void, (Game &game, Ptr<Object_088C7948> object, u32 key)) {
     GT_FRAME(0x70u);
-    const u32 origin = frame.at(0x0u);
-    const u32 scratch = frame.at(0x10u);
+    GT_LOCAL(Vector4, origin, 0u);
+    GT_LOCAL(Object_088C7920_1, scratch, 0x10u);
     const u32 projected = frame.at(0x20u);
     const u32 total_slot = frame.at(0x30u);
     const u32 pair_slot = frame.at(0x34u);
@@ -226,10 +226,10 @@ GT_FUNCTION(0x088C8130u, func_088C8130, Void, (Game &game, Ptr<Object_088C7948> 
     const float x = point->x;
     const float y = point->y;
     const float z = point->z;
-    put_float(game, origin, x);
-    put_float(game, origin + 0x4u, y);
-    put_float(game, origin + 0x8u, z);
-    put_float(game, origin + 0xCu, 1.0f);
+    origin.x = x;
+    origin.y = y;
+    origin.z = z;
+    origin.w = 1.0f;
     put(game, pair_slot, 0xFFFFFFFFu);
     put(game, total_slot, 0u);
     func_08B56A00(game, 0u);
@@ -246,9 +246,9 @@ GT_FUNCTION(0x088C8130u, func_088C8130, Void, (Game &game, Ptr<Object_088C7948> 
         Ptr<Vector3> source = group + 0x8E4u;
         Ptr<Vector4> out = vertex;
         for (u32 side = 0u; side != 2u; ++side) {
-            func_088C7920(game, source, scratch);
-            func_088C8070(game, origin, scratch);
-            func_08B5A7F0(game, projected, scratch);
+            func_088C7920(game, source, &scratch);
+            func_088C8070(game, &origin, pointer_cast<float>(&scratch));
+            func_08B5A7F0(game, projected, address_of(scratch));
             bits(out->x) = colour;
             ++vertices;
             ++source;

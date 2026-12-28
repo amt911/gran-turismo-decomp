@@ -20,9 +20,10 @@ using namespace structured;
 // 0x088E7894(self, a1, &first, &second) with float f12 = the f13 argument.
 GT_FUNCTION(0x088E798Cu, func_088E798C, Void, (Game &game, Ptr<Object_088E7790> self, u32 value, float f0, float weight)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Vector3, local_C, 0xCu);
     const Ptr<Object_08865F04_2> owner = self->f0;
-    func_088D390C(game, pointer_cast<Object_088C9544_1>(owner->f5E8.f28.fC), frame.at(0u), frame.at(0xCu), 6u, f0, 0.0f);
-    func_088E7894(game, self, value, frame.at(0u), frame.at(0xCu), weight);
+    func_088D390C(game, pointer_cast<Object_088C9544_1>(owner->f5E8.f28.fC), frame.at(0u), &local_C, 6u, f0, 0.0f);
+    func_088E7894(game, self, value, frame.at(0u), address_of(local_C), weight);
 }
 
 // Attaches (`owner` (a1) nonzero: waits while +0x11 is set, sets +0x2C4 and +0xC; 0 when busy) or detaches

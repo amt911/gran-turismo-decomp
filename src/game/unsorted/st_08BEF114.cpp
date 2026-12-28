@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BEF114 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A0.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/08BF.hpp"
 #include "gt/types/shared.hpp"
@@ -85,10 +86,11 @@ GT_FUNCTION(0x08BEF228u, func_08BEF228, Void, (Game &game, Ptr<Object_0897D5D0> 
 // Returns the object.
 GT_FUNCTION(0x08BEFE64u, func_08BEFE64, Void, (Game &game, u32 object, Ptr<Object_08BEFE64_1> holder)) {
     GT_FRAME(0x30u);
-    func_0896418C(game, frame.at(0u), holder);
+    GT_LOCAL(Object_08A03BB8_1, local_0, 0u);
+    func_0896418C(game, address_of(local_0), holder);
     const u32 field_10 = holder->f10;
-    put(game, frame.at(0x10u), field_10);
-    func_08A044D4(game, object, frame.at(0u));
+    local_0.f10 = field_10;
+    func_08A044D4(game, object, &local_0);
 }
 
 // Frees a binary tree of 0x18-byte nodes (tree, node): recurses into the child at +0xC, drops the weak holder at +0x14 and

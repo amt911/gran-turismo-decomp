@@ -1,4 +1,5 @@
 // Functions from 088BC000 on, in address order.
+#include "gt/types/088C.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
@@ -254,12 +255,12 @@ GT_FUNCTION(0x088BCC9Cu, func_088BCC9C, Void, (Game &game, Ptr<Object_088BBA00_1
 GT_FUNCTION(0x088BCE94u, func_088BCE94, Float, (Game &game, Ptr<Object_088BBA00_1> follower, float speed)) {
     GT_FRAME(0x40u);
     const Ptr<Object_088BB57C> info = follower->f24;
-    const u32 iterator = frame.at(0u);
-    func_088C50B8(game, iterator, follower->f1C, info->f10);
+    GT_LOCAL(Object_088C50B8, iterator, 0u);
+    func_088C50B8(game, &iterator, follower->f1C, info->f10);
     const u32 start = info->f11;
-    const u32 from = (word(game, frame.at(0u)) ^ start) == 0u ? 0u : start;
-    const u32 next = func_088C5324(game, iterator, from);
-    const Ptr<Object_088BCE94_point> point = func_088C50C4(game, iterator, next);
+    const u32 from = (iterator.f0 ^ start) == 0u ? 0u : start;
+    const u32 next = func_088C5324(game, &iterator.f0, from);
+    const Ptr<Object_088BCE94_point> point = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), next);
     const Ptr<Object_088BC000_result> target = pointer_cast<Object_088BC000_result>(follower->f4.f4);
     const float dy = float_of(point->f8) - float(target->f14);
     const float dx = float_of(point->f4) - float(target->f10);
@@ -377,15 +378,15 @@ GT_FUNCTION(0x088BEC3Cu, func_088BEC3C, Float, (Game &game, Ptr<Object_088BBA00_
     const Ptr<Object_088BC9A8> pair_value = address_of(self->f4);  // s3: +0 the vehicle, +4 the world, +8 / +0xC the world table and index
     const Ptr<Object_088BB57C> state = self->f24;
     const Ptr<Object_088BB664_1> record = self->f18;
-    const u32 iterator = frame.at(0u);
+    GT_LOCAL(Object_088C50B8, iterator, 0u);
     const u32 mode = state->f10;
     state->f96 = 0u;
     if (mode == 4u) {
         return 1.0f;
     }
     const Ptr<Object_088BBED4> provider = self->f1C;
-    func_088C50B8(game, iterator, provider, mode);
-    const u32 count = word(game, iterator);
+    func_088C50B8(game, &iterator, provider, mode);
+    const u32 count = iterator.f0;
     const float length = call_pointer(game, provider->f0->f14, {provider}).f0;
     const Ptr<u32> entry = func_088DF13C(game, pair_value->f8, pair_value->fC);
     float along = float_of(*entry);
@@ -404,7 +405,7 @@ GT_FUNCTION(0x088BEC3Cu, func_088BEC3C, Float, (Game &game, Ptr<Object_088BBA00_
         if (!in_range) {
             current = index;
         } else {
-            const Ptr<Object_088BEC3C_point> point = func_088C50C4(game, iterator, current);
+            const Ptr<Object_088BEC3C_point> point = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), current);
             const float key = float_of(point->f14);
             if (!(along < key)) {
                 state->f11 += 1u;
@@ -424,7 +425,7 @@ GT_FUNCTION(0x088BEC3Cu, func_088BEC3C, Float, (Game &game, Ptr<Object_088BBA00_
             }
             if (!settled) {
                 if (current != 0u) {
-                    const Ptr<Object_088BEC3C_point_v2> point = func_088C50C4(game, iterator, current - 1u);
+                    const Ptr<Object_088BEC3C_point_v2> point = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), current - 1u);
                     const float key = float_of(point->f14);
                     if (key <= along) {
                         current = state->f11;
@@ -444,7 +445,7 @@ GT_FUNCTION(0x088BEC3Cu, func_088BEC3C, Float, (Game &game, Ptr<Object_088BBA00_
     if (count == slot) slot = 0u;
     const u32 flag = state->f13;
     const float reach = float(state->f1C);
-    const u32 s5 = func_088C5324(game, iterator, slot);
+    const u32 s5 = func_088C5324(game, &iterator.f0, slot);
     float f2 = 1.0f;  // the blend
     Ptr<Object_088BC31C_scale_object> world = pair_value->f4;
     if (((state->f12 - 3u) & 0xFFu) < 2u) {
@@ -461,7 +462,7 @@ GT_FUNCTION(0x088BEC3Cu, func_088BEC3C, Float, (Game &game, Ptr<Object_088BBA00_
         }
         const float f23 = f0 * f21_record;
         float f21 = float(world->f6C4);
-        const Ptr<Object_088BD288> s4 = func_088C50C4(game, iterator, s5);
+        const Ptr<Object_088BD288> s4 = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), s5);
         const Ptr<Object_088BB4B8_1> ahead = self->f14;
         const u32 phase = func_088B1A0C(game, self->f0);
         u32 phase_mode = 1u;
@@ -469,7 +470,7 @@ GT_FUNCTION(0x088BEC3Cu, func_088BEC3C, Float, (Game &game, Ptr<Object_088BBA00_
         float f20 = func_088BD288(game, s4, pair_value, record, ahead, phase_mode, f21, reach);
         world = pair_value->f4;
         if (world->f3 != 2 && world->fE == 0u) f20 = f20 + float(world->f6C4);
-        const u32 target = func_088C50C4(game, iterator, s5);
+        const u32 target = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), s5);
         const float f24 = func_088BD23C(game, target, f20);
         if (1.0f < f23) {
             f21 = f24 / f23;
@@ -506,11 +507,11 @@ GT_FUNCTION(0x088BEC3Cu, func_088BEC3C, Float, (Game &game, Ptr<Object_088BBA00_
                 }
             }
         }
-        const Ptr<Object_088BEC3C_p1> p1 = func_088C50C4(game, iterator, s5);
+        const Ptr<Object_088BEC3C_p1> p1 = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), s5);
         float lateral = float_of(p1->f4);
         world = pair_value->f4;
         lateral = lateral - float(world->f10);
-        const Ptr<Object_088BEC3C_p2> p2 = func_088C50C4(game, iterator, s5);
+        const Ptr<Object_088BEC3C_p2> p2 = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), s5);
         world = pair_value->f4;
         float forward = float_of(p2->f8);
         lateral = lateral * lateral;
@@ -561,26 +562,30 @@ GT_FUNCTION(0x088BEC3Cu, func_088BEC3C, Float, (Game &game, Ptr<Object_088BBA00_
 
 GT_FUNCTION(0x088BF3BCu, func_088BF3BC, Void, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Vector3> key, Ptr<Object_088BC574_2> position)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(Object_088BF1FC_4, local_8, 8u);
+    GT_LOCAL(Object_088BF1FC_4, local_10, 0x10u);
     auto byte_at = [&](Ptr<u8> address) { return u32(*address); };
     float sum = 0.0f;
     Ptr<Object_088BB4B8_1> params = self->f14;
     const Ptr<Object_088BB57C> state = self->f24;
     if ((byte_at(address_of(params->f9)) & 1u) != 0u) {
-        func_088BF1FC(game, self, byte_at(address_of(state->f10)), byte_at(address_of(state->f11)), key, frame.at(8u), sum);
+        func_088BF1FC(game, self, byte_at(address_of(state->f10)), byte_at(address_of(state->f11)), key, &local_8, sum);
         const float blend = state->f20;
         if (!(blend == sum)) {
-            func_088BF1FC(game, self, byte_at(address_of(state->f15)), byte_at(address_of(state->f11)), key, frame.at(0x10u), sum);
-            const float x0 = float_at(game, frame.at(8u));
-            const float y0 = float_at(game, frame.at(0xCu));
-            const float x1 = float_at(game, frame.at(0x10u));
-            const float y1 = float_at(game, frame.at(0x14u));
+            func_088BF1FC(game, self, byte_at(address_of(state->f15)), byte_at(address_of(state->f11)), key, &local_10, sum);
+            const float x0 = local_8.f0;
+            const float y0 = local_8.f4;
+            const float x1 = local_10.f0;
+            const float y1 = local_10.f4;
             const float weight = state->f20;
-            put_float(game, frame.at(8u), x0 + hot::psp_mul(x1 - x0, weight));
-            put_float(game, frame.at(0xCu), hot::psp_mul(y1 - y0, weight) + y0);
+            local_8.f0 = x0 + hot::psp_mul(x1 - x0, weight);
+            local_8.f4 = hot::psp_mul(y1 - y0, weight) + y0;
         }
-        func_08B498AC(game, frame.at(0u), frame.at(4u), self->f4.f4->f704);
-        const float projected = hot::psp_mul(float_at(game, frame.at(8u)), float_at(game, frame.at(4u))) +
-                                hot::psp_mul(float_at(game, frame.at(0xCu)), float_at(game, frame.at(0u)));
+        func_08B498AC(game, address_of(local_0), &local_4, self->f4.f4->f704);
+        const float projected = hot::psp_mul(local_8.f0, local_4) +
+                                hot::psp_mul(local_8.f4, local_0);
         params = self->f14;
         float gain = params->f7C;
         if (((byte_at(address_of(state->f10)) - 3u) & 0xFFu) < 2u) gain = params->f84;
@@ -810,23 +815,24 @@ GT_FUNCTION(0x088BFA4Cu, func_088BFA4C, Void, (Game &game, Ptr<Object_088BBA00_1
 // point handed to both calls); the second fills sp + 4 (its x) and sp + 8 (its y).
 GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Object_088BC574_2> position)) {
     GT_FRAME(0x60u);
-    const u32 point = frame.at(0xCu);   // three floats, filled by the first 0x088BF1FC call
-    const u32 target = frame.at(4u);    // two floats, filled by the second
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(Vector3, point, 0xCu);   // three floats, filled by the first 0x088BF1FC call
+    GT_LOCAL(Object_088B5E68, target, 4u);    // two floats, filled by the second
     const Ptr<Object_088BB57C> inner = self->f24;
     const Ptr<Object_088BC000_result> motion = pointer_cast<Object_088BC000_result>(self->f4.f4);
 
-    put_float(game, point, motion->f10);
-    put_float(game, point + 4u, motion->f14);
-    put_float(game, point + 8u, motion->f18);
+    point.x = motion->f10;
+    point.y = motion->f14;
+    point.z = motion->f18;
 
     const float angle = func_088BC31C(game, self);
-    GuestResult call = call_address(game, 0x088BF1FCu, {self, inner->f10, inner->f11, point, position}, {angle});
+    GuestResult call = call_address(game, 0x088BF1FCu, {self, inner->f10, inner->f11, address_of(point), position}, {angle});
     const float reach = call.f0;
     float weight = inner->f20;
     float f3 = weight;
 
     if (0.0f < weight) {
-        func_088BF1FC(game, self, inner->f15, inner->f11, point, target, reach);
+        func_088BF1FC(game, self, inner->f15, inner->f11, &point, pointer_cast<Object_088BF1FC_4>(&target), reach);
         const Ptr<Object_088BB4B8_1> followed = self->f14;
         if (followed->f8 == 1u) {
             const u32 remaining = func_088C4A08(game, self);
@@ -865,8 +871,8 @@ GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, Ptr<Object_088BBA00_1
                 // 0x088BFFEC: the distance to the target decides how much weight is left.
                 const float py = position->f4;
                 const float px = position->f0;
-                const float by = float_at(game, target + 4u);  // sp + 8: the second call's y (the draft read the point's slots)
-                const float bx = float_at(game, target);       // sp + 4: its x
+                const float by = target.f4;  // sp + 8: the second call's y (the draft read the point's slots)
+                const float bx = target.f0;       // sp + 4: its x
                 const float dy = py - by;
                 const float dx = px - bx;
                 const float distance2 = hot::psp_mul(dx, dx) + hot::psp_mul(dy, dy);
@@ -888,8 +894,8 @@ GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, Ptr<Object_088BBA00_1
         // 0x088C00F4: steer the position toward the second call's target by the remaining weight.
         const float px = position->f0;
         const float py = position->f4;
-        position->f0 = hot::psp_mul(float_at(game, target) - px, f3) + px;
-        position->f4 = hot::psp_mul(float_at(game, target + 4u) - py, f3) + py;
+        position->f0 = hot::psp_mul(target.f0 - px, f3) + px;
+        position->f4 = hot::psp_mul(target.f4 - py, f3) + py;
     }
 
     // 0x088C0130: f20 / f21 keep the position this frame, as the original keeps them in $f20 / $f21.
@@ -923,18 +929,18 @@ GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, Ptr<Object_088BBA00_1
         func_088B8F38(game, tracked, owning);
         if (func_088B5DA4(game, tracked) != 0u) {
             if (tracked->f198 != 0u) {
-                func_088B5E68(game, frame.at(4u), tracked);
-                const float near_y = float_at(game, frame.at(8u));
-                const float near_x = float_at(game, frame.at(4u));
-                const float base_x = float_at(game, frame.at(0xCu));
-                const float base_y = float_at(game, frame.at(0x10u));
+                func_088B5E68(game, &target, tracked);
+                const float near_y = target.f4;
+                const float near_x = target.f0;
+                const float base_x = point.x;
+                const float base_y = point.y;
                 const float rel_x = near_x - base_x;
                 const float rel_y = -near_y - base_y;
                 const float distance2 = hot::psp_mul(rel_x, rel_x) + hot::psp_mul(rel_y, rel_y);
                 const float turn = func_08B4A430(game, -rel_x, rel_y);
-                put_float(game, frame.at(0u), turn);
+                local_0 = turn;
                 const Ptr<Object_088B8F38_1> context = self->f2C;  // 0x088C01F4: reloaded after 0x08B4A430
-                const float bearing = func_0893C60C(game, frame.at(0u), address_of(context->f10));
+                const float bearing = func_0893C60C(game, &local_0, address_of(context->f10));
                 const u32 blocker = tracked->f198;  // 0x088C024C / 0x088C0264: reloaded after the calls
                 if (distance2 <= 16.0f || 0.17453292f <= std::fabs(bearing)) {
                     moved = 0u;
@@ -992,7 +998,7 @@ GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, Ptr<Object_088BBA00_1
     const Ptr<Object_088BC000_result> gate_holder = pointer_cast<Object_088BC000_result>(self->f4.f4);  // 0x088C0314 / 0x088C0324 / 0x088C0338: reloaded after the obstacle calls
     if (gate_holder->f3 != 0 && moved == 0u && !(steer <= 0.0f) &&
         inner->f51 == -1) {
-        func_088BC574(game, self, point, position, steer);  // f12 = steer (the callee keeps it in f24)
+        func_088BC574(game, self, pointer_cast<Object_088BC574_1>(&point), position, steer);  // f12 = steer (the callee keeps it in f24)
     } else {
         inner->f90 = 0.0f;
     }
@@ -1021,7 +1027,7 @@ GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, Ptr<Object_088BBA00_1
         position->f0 = hot::psp_mul(px - f20, blend) + f20;
         position->f4 = hot::psp_mul(py - f21, blend) + f21;
     } else {
-        if (steady) func_088BF3BC(game, self, point, position);
+        if (steady) func_088BF3BC(game, self, &point, position);
         // 0x088C04F0: the turn-back rate climbs back; a positive rate re-asks the object at +0x1C.
         const float rate = inner->f7C;
         if (0.0f < rate) {
@@ -1050,8 +1056,8 @@ GT_FUNCTION(0x088BFE70u, func_088BFE70, Word, (Game &game, Ptr<Object_088BBA00_1
     }
 
     // 0x088C0608: the kept position plus the source point is what the next frame reads back.
-    inner->f3C = float_at(game, point) + position->f0;
-    inner->f40 = float_at(game, point + 4u) + position->f4;
+    inner->f3C = point.x + position->f0;
+    inner->f40 = point.y + position->f4;
     return result;
 }
 

@@ -29,6 +29,7 @@ void tune(Game &game, u32 field, float first, float second, float third) {
 // v0 is 0x08B3457C's answer on both exits.
 GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, Ptr<Object_08911594_1> self, Ptr<Object_08911D88> context, u32 source)) {
     GT_FRAME(0xB0u);
+    GT_LOCAL(Vector3, local_0, 0u);
     gt_libc_page_heap_heap_lock(game, self);
     if (u8_at(game, self + 0x28u) != 0u) {
         // 0x08912894: already initialized.
@@ -95,16 +96,16 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, Ptr<Object_08911594_1
         self->f7CC = (min0 + max0) * 0.5f;
         self->f7D0 = max1;
         self->f7D4 = max2;
-        put_float(game, frame.at(0x00u), (min3 + max3) * 0.5f);
-        put_float(game, frame.at(0x04u), max4);
-        put_float(game, frame.at(0x08u), max5);
+        local_0.x = (min3 + max3) * 0.5f;
+        local_0.y = max4;
+        local_0.z = max5;
         put8(game, self + 0x30u, 1u);  // 0x08912240: sb v0 (1) at +0x30
-        const float dot = func_08B4A720(game, frame.at(0x00u));
+        const float dot = func_08B4A720(game, &local_0);
         const float inverse_length = 1.0f / std::sqrt(dot);
-        func_08B4A5E8(game, frame.at(0x00u), inverse_length);
-        self->f7D8 = float_at(game, frame.at(0x00u));
-        self->f7DC = float_at(game, frame.at(0x04u));
-        self->f7E0 = float_at(game, frame.at(0x08u));
+        func_08B4A5E8(game, &local_0.x, inverse_length);
+        self->f7D8 = local_0.x;
+        self->f7DC = local_0.y;
+        self->f7E0 = local_0.z;
     }
 
     // 0x08912294: the level-dependent pair, the five 0.7 factors and the state's main sub-object.

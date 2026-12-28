@@ -17,6 +17,7 @@ using namespace structured;
 // Sets bit 1 of *status when both or neither of that result and `right` are at the end (character -1).
 GT_FUNCTION(0x08C60DE8u, func_08C60DE8, DoubleWord, (Game &game, u32 self, Ptr<Object_08C60DE8_1> left, Ptr<Object_08C60DE8_2> right, Ptr<Object_08C5FBAC_3> context, u32 status, u32 extra_argument)) {
     GT_FRAME(0x70u);
+    GT_LOCAL(Object_08C5FBAC_2, local_8, 8u);
     put(game, frame.at(0x30u), status);
     const u32 left_stream = left->f0;
     const u32 left_character = left->f4;
@@ -44,9 +45,9 @@ GT_FUNCTION(0x08C60DE8u, func_08C60DE8, DoubleWord, (Game &game, u32 self, Ptr<O
     const u32 facet = entry->f8->f8;
     put(game, frame.at(0x14u), left_character);
     put(game, frame.at(0x10u), left_stream);
-    put(game, frame.at(0xCu), right_character);
-    put(game, frame.at(8u), right_stream);
-    const u64 result = func_08C5FBAC(game, self, frame.at(0x10u), frame.at(8u), context, word(game, frame.at(0x30u)), extra_argument, facet);
+    local_8.f4 = right_character;
+    local_8.f0 = right_stream;
+    const u64 result = func_08C5FBAC(game, self, frame.at(0x10u), &local_8, context, word(game, frame.at(0x30u)), extra_argument, facet);
     const u32 result_low = static_cast<u32>(result);
     const u32 result_high = static_cast<u32>(result >> 32);
     u32 stream = result_low;

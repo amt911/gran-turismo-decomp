@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/shared.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/0884.hpp"
@@ -40,60 +41,62 @@ void release_wide_string(Game &game, u32 data, u32 empty_cell, u32 flag_slot, u3
 // released). v0 is the last call's answer.
 GT_FUNCTION(0x088414ACu, MSpecDB_getTunerCarLabelList, Void, (Game &game, u32 out, s32 count, Ptr<Object_088414AC_2> holder)) {
     GT_FRAME(0x90u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_10, 0x10u);
     if (count <= 0) return;
     u32 object = holder->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    call_virtual(game, object, 0x0Cu, {frame.at(0x10u), object});
-    const u32 list = frame.at(0x14u);
-    const u32 name = frame.at(0x1Cu);
-    const u32 key_string = frame.at(0x18u);
-    const u32 element = frame.at(0x0Cu);
+    call_virtual(game, object, 0x0Cu, {address_of(local_10), object});
+    GT_LOCAL(u32, list, 0x14u);
+    GT_LOCAL(Object_08838DA8_1, name, 0x1Cu);
+    GT_LOCAL(u32, key_string, 0x18u);
+    GT_LOCAL(u32, element, 0xCu);
     u32 used = 0u;
     const u32 entries = SpecDB_get_car_label_count(game);
-    func_08A98C1C(game, list, entries);
+    func_08A98C1C(game, &list, entries);
     if (signed_of(entries) > 0) {
         u32 index = 0u;
         do {
-            const u32 status = func_0893119C(game, index, name, 0x40u);
+            const u32 status = func_0893119C(game, index, address_of(name), 0x40u);
             if (signed_of(status) < 0) {
                 ++index;
                 continue;
             }
-            const u64 key = func_08930170(game, name);
-            adhoc_new_long_object(game, key_string, name, static_cast<u32>(key), static_cast<u32>(key >> 32));
-            const Ptr<u8> mapped = func_0883B7F8(game, 1u, key_string);
-            const u32 found = gt_libc_strcmp(game, word(game, frame.at(0x10u)), mapped);
-            object = word(game, frame.at(0x14u));
+            const u64 key = func_08930170(game, &name);
+            adhoc_new_long_object(game, &key_string, address_of(name), static_cast<u32>(key), static_cast<u32>(key >> 32));
+            const Ptr<u8> mapped = func_0883B7F8(game, 1u, address_of(key_string));
+            const u32 found = gt_libc_strcmp(game, local_10, mapped);
+            object = list;
             if (found == 0u) {
                 if (object == 0u) (void)gt_core_null_object_check(game);
-                func_08B85EB8(game, frame.at(8u), name, frame.at(2u));
-                func_08A6D2D4(game, element, frame.at(8u));
+                func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_8), pointer_cast<u8>(&name), frame.at(2u));
+                func_08A6D2D4(game, &element, &local_8);
                 const u32 destination = Ptr<Object_088414AC_object>(object)->f14 + used * 4u;
-                if (destination != element) (void)gt_core_holder_reset(game, destination, word(game, frame.at(0xCu)));
-                gt_core_holder_destroy(game, element);
-                release_wide_string(game, word(game, frame.at(8u)), 0x08D74FD0u, frame.at(1u), 0x08B8542Cu);
+                if (destination != address_of(element)) (void)gt_core_holder_reset(game, destination, element);
+                gt_core_holder_destroy(game, &element);
+                release_wide_string(game, local_8, 0x08D74FD0u, frame.at(1u), 0x08B8542Cu);
                 ++used;
             }
-            gt_core_holder_destroy(game, key_string);
+            gt_core_holder_destroy(game, &key_string);
             ++index;
         } while (entries != index);
     }
-    object = word(game, frame.at(0x14u));
+    object = list;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const u32 spare = frame.at(4u);
+    GT_LOCAL(u32, spare, 4u);
     const Ptr<Object_088414AC_vector> vector = address_of(Ptr<Object_088414AC_object_v2>(object)->f14);
-    func_08A76AA0(game, spare);
+    func_08A76AA0(game, address_of(spare));
     const u32 size = static_cast<u32>(signed_of(vector->f4 - Ptr<Object_088414AC_object_v2>(object)->f14.f0) >> 2);
     const u32 first = Ptr<Object_088414AC_object_v2>(object)->f14.f0;
     if (used < size) {
         func_08B85798(game, pointer_cast<Object_089E8408_current>(vector), first + (used << 2), Ptr<Object_088414AC_object_v2>(object)->f14.f4);
     } else {
-        func_08B85F30(game, pointer_cast<Object_089E8408_current>(vector), Ptr<Object_088414AC_object_v2>(object)->f14.f4, used - size, spare);
+        func_08B85F30(game, pointer_cast<Object_089E8408_current>(vector), Ptr<Object_088414AC_object_v2>(object)->f14.f4, used - size, &spare);
     }
-    gt_core_holder_destroy(game, spare);
-    if (out != list) (void)gt_core_holder_reset(game, out, word(game, frame.at(0x14u)));
-    gt_core_holder_destroy(game, list);
-    release_wide_string(game, word(game, frame.at(0x10u)), 0x08D74FD0u, frame.at(0u), 0x08B8542Cu);
+    gt_core_holder_destroy(game, &spare);
+    if (out != address_of(list)) (void)gt_core_holder_reset(game, out, list);
+    gt_core_holder_destroy(game, &list);
+    release_wide_string(game, local_10, 0x08D74FD0u, frame.at(0u), 0x08B8542Cu);
 }
 
 } // namespace gt::game

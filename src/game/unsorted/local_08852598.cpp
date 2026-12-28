@@ -36,12 +36,12 @@ u32 attribute_accessor(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 fie
     u32 kept_v1 = 0u;
     GT_FRAME(0x20u);
     if (static_cast<s32>(a2) > 0) {
-        const u32 handle = frame.at(8u);
-        func_088547C4(game, handle, a1);
-        const u32 owner = word(game, handle);
+        GT_LOCAL(u32, handle, 8u);
+        func_088547C4(game, &handle, a1);
+        const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 converted = func_08854678(game, owner);
-        gt_core_holder_destroy(game, handle);
+        gt_core_holder_destroy(game, &handle);
         const u32 object = CarParameter_selected_block_address(game, converted);
         const u32 subject = word(game, holder);
         if (subject == 0u) gt_core_null_object_check(game);
@@ -50,18 +50,18 @@ u32 attribute_accessor(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 fie
         store_field(game, object + field, value, kind);
         return value;
     }
-    const u32 handle = frame.at(4u);
-    func_088547C4(game, handle, a1);
-    const u32 owner = word(game, handle);
+    GT_LOCAL(u32, handle, 4u);
+    func_088547C4(game, &handle, a1);
+    const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08854678(game, owner);
-    gt_core_holder_destroy(game, handle);
+    gt_core_holder_destroy(game, &handle);
     const u32 object = func_088A65E8(game, converted);
-    const u32 appended = frame.at(0u);
-    adhoc_new_integer_object(game, appended, load_field(game, object + field, kind));
-    const u32 line = word(game, appended);
-    if (text != appended) gt_core_holder_reset(game, text, line);
-    return gt_core_holder_destroy(game, appended);
+    GT_LOCAL(u32, appended, 0u);
+    adhoc_new_integer_object(game, address_of(appended), load_field(game, object + field, kind));
+    const u32 line = appended;
+    if (text != address_of(appended)) gt_core_holder_reset(game, text, line);
+    return gt_core_holder_destroy(game, &appended);
 }
 
 } // namespace

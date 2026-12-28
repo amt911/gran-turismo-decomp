@@ -74,16 +74,18 @@ GT_FUNCTION(0x08AC0B14u, func_08AC0B14, Void, (Game &game)) {
 // Calls 0x08AC1060(a0, a1, four zeroed words, a copy of the 8 bytes at a2, low byte of a3), all records on the stack.
 GT_FUNCTION(0x08AC1264u, func_08AC1264, Word, (Game &game, Ptr<Object_08AC0248_1> a0, u32 a1, Ptr<Object_08AC1264_2> source, u32 a3)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32[2], local_0, 0u);
+    GT_LOCAL(Object_08AC0880_2, local_8, 8u);
     const u32 flag = a3 & 0xFFu;
     const u32 low = source->f0;
     const u32 high = source->f4;
-    put(game, frame.at(8u), low);
-    put(game, frame.at(0xCu), high);
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0u);
-    put(game, frame.at(0x10u), 0u);
-    put(game, frame.at(0x14u), 0u);
-    return func_08AC1060(game, a0, a1, frame.at(0u), frame.at(8u), flag);
+    local_8.f0 = low;
+    local_8.f4 = high;
+    local_0[0] = 0u;
+    local_0[1] = 0u;
+    local_8.f8 = 0u;
+    local_8.fC = 0u;
+    return func_08AC1060(game, a0, a1, address_of(local_0[0]), &local_8, flag);
 }
 
 // Destructor of the object in a0: destroys its element array and the member at +4, then continues in the base release 0x08B64654.
@@ -124,10 +126,10 @@ GT_FUNCTION(0x08AC1654u, func_08AC1654, Word, (Game &game, Ptr<Object_0887D38C> 
 // into the two words at a1: for keys 0 and 1 of a record, the value 0x08AC2900 gives when 0x08AC2864 is not negative.
 GT_FUNCTION(0x08AC1934u, func_08AC1934, Void, (Game &game, Ptr<Object_0887D38C>, Ptr<Object_08AC1934_1> out, Ptr<Object_08AC1934_2> block)) {
     GT_FRAME(0x40u);
-    const u32 second_key = frame.at(0u);
-    const u32 first_key = frame.at(4u);
-    const u32 reader = frame.at(8u);
-    const u32 value = frame.at(0xCu);
+    GT_LOCAL(u32, second_key, 0u);
+    GT_LOCAL(u32, first_key, 4u);
+    GT_LOCAL(Object_08AC2730_1, reader, 8u);
+    GT_LOCAL(Object_08AC2900, value, 0xCu);
     out->f0 = 0u;
     out->f4 = 0u;
     const u32 first = block->f0;
@@ -138,19 +140,19 @@ GT_FUNCTION(0x08AC1934u, func_08AC1934, Void, (Game &game, Ptr<Object_0887D38C>,
     u32 record = block + first;
     s32 index = 0;
     do {
-        func_08AC26A4(game, reader, record);
-        const u32 kind = func_08AC2690(game, reader);
+        func_08AC26A4(game, pointer_cast<Object_08AC26A4>(&reader), record);
+        const u32 kind = func_08AC2690(game, pointer_cast<Object_08AC2690>(&reader));
         ++index;
         if (kind == 0x54524754u) {  // "TRGT"
-            func_08AC26D4(game, value, 0u);
-            func_08AC2730(game, first_key, reader, 0u);
-            put(game, value, word(game, first_key));
+            func_08AC26D4(game, pointer_cast<Object_08AC26D4>(&value), 0u);
+            func_08AC2730(game, address_of(first_key), &reader, 0u);
+            value.f0 = first_key;
             func_08AC26DC(game);
-            if (signed_of(func_08AC2864(game, value)) >= 0) out->f0 = func_08AC2900(game, value);
-            func_08AC2730(game, second_key, reader, 1u);
-            put(game, value, word(game, second_key));
+            if (signed_of(func_08AC2864(game, pointer_cast<Object_08AC2864>(&value))) >= 0) out->f0 = func_08AC2900(game, &value);
+            func_08AC2730(game, address_of(second_key), &reader, 1u);
+            value.f0 = second_key;
             func_08AC26DC(game);
-            if (signed_of(func_08AC2864(game, value)) >= 0) out->f4 = func_08AC2900(game, value);
+            if (signed_of(func_08AC2864(game, pointer_cast<Object_08AC2864>(&value))) >= 0) out->f4 = func_08AC2900(game, &value);
             func_08AC26DC(game);
         }
         const u32 size = u8_at(game, record + 6u);

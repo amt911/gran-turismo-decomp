@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B1.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/08AE.hpp"
@@ -21,6 +22,7 @@ using namespace structured;
 // 0x088DF4F8 on that record through 0x08B1A338 and drops the returned shared pointer.
 GT_FUNCTION(0x088E15BCu, func_088E15BC, Word, (Game &game, u32 index, Ptr<Object_088E15BC_1> object)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08B1A338_2, local_8, 8u);
     const u32 lock = object + 0xC8u;
     const Ptr<Object_088E15BC_task> task = word(game, object + 0x780u) + index * 8u;
     task->f0 = index;
@@ -29,9 +31,9 @@ GT_FUNCTION(0x088E15BCu, func_088E15BC, Word, (Game &game, u32 index, Ptr<Object
     gt_libc_page_heap_heap_lock(game, lock);
     func_088E7F94(game, slot, slot->f1C, 0u, 0u);
     gt_libc_page_heap_heap_unlock(game, lock);
-    put(game, frame.at(8u), 0x088DF4F8u);
-    put(game, frame.at(0xCu), task);
-    const Ptr<Object_08B1A0B4> left = func_08B1A338(game, frame.at(0u), address_of(object->f718), frame.at(8u));
+    local_8.f0 = 0x088DF4F8u;
+    local_8.f4 = task;
+    const Ptr<Object_08B1A0B4> left = func_08B1A338(game, frame.at(0u), address_of(object->f718), &local_8);
     const u32 block = word(game, frame.at(4u));
     if (block == 0u) return left;
     if (!count_down(game, block + 4u)) return 1u;

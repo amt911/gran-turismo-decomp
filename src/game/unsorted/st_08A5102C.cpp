@@ -63,27 +63,33 @@ GT_FUNCTION(0x08A527D8u, func_08A527D8, Word, (Game &game, Ptr<Object_08A527D8> 
 // func_08A56018(object, name, 0, p, q), fills `result` with func_08A57B54 and releases the pointers.
 GT_FUNCTION(0x08A52AB8u, func_08A52AB8, Void, (Game &game, Ptr<u32> result, u32 x, Ptr<u8> name, u32 count, u32 p, u32 q)) {
     GT_FRAME(0x50u);
-    put(game, frame.at(0x10u), x);
-    func_08A52AA8(game, frame.at(0x14u), frame.at(0x10u));
+    GT_LOCAL(Object_08A5BAB8_1, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(Object_08A5BAB8, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(Object_08A5BAD8, local_14, 0x14u);
+    local_10 = x;
+    func_08A52AA8(game, address_of(local_14), address_of(local_10));
     if (signed_of(count) >= 0) {
         const Ptr<Object_08A56884> block = func_08A5BC20(game, 0x44u, 4u);
-        func_08A5B70C(game, block, frame.at(0x14u), count);
-        put(game, frame.at(4u), block);
-        func_08A52AB0(game, frame.at(0xCu), frame.at(4u));
-        if (frame.at(0x14u) != frame.at(0xCu))
-            gt_core_holder_reset(game, frame.at(0x14u), word(game, frame.at(0xCu)));
-        gt_core_holder_destroy(game, frame.at(0xCu));
+        func_08A5B70C(game, block, &local_14.f0, count);
+        local_4 = block;
+        func_08A52AB0(game, address_of(local_C), address_of(local_4));
+        if (address_of(local_14) != address_of(local_C))
+            gt_core_holder_reset(game, &local_14, local_C);
+        gt_core_holder_destroy(game, &local_C);
     }
-    const u32 pointer = word(game, frame.at(0x14u));
+    const u32 pointer = local_14.f0;
     if (pointer == 0u) gt_core_null_object_check(game);
     call_virtual(game, pointer, 0x124u, {pointer});
     const Ptr<Object_08A56018> object = func_08A5BC20(game, 0x18u, 4u);
     func_08A56018(game, object, name, 0u, p, q);
-    put(game, frame.at(0u), object);
-    gt_core_holder_copy_2(game, frame.at(8u), frame.at(0u));
-    func_08A57B54(game, result, frame.at(0x14u), frame.at(8u), 0u);
-    gt_core_holder_destroy(game, frame.at(8u));
-    gt_core_holder_destroy(game, frame.at(0x14u));
+    local_0.f0 = object;
+    gt_core_holder_copy_2(game, &local_8, &local_0);
+    func_08A57B54(game, result, &local_14.f0, &local_8.f0, 0u);
+    gt_core_holder_destroy(game, &local_8.f0);
+    gt_core_holder_destroy(game, &local_14.f0);
 }
 
 // When *holder is null: walks the nodes from *(self+0x44) to the sentinel self+0x3C and for
@@ -94,6 +100,12 @@ GT_FUNCTION(0x08A52AB8u, func_08A52AB8, Void, (Game &game, Ptr<u32> result, u32 
 GT_FUNCTION(0x08A54104u, func_08A54104, Word, (Game &game, Ptr<Object_08A530B8> self, Ptr<Object_08A54104_1> object, Ptr<Object_08A54104_2> holder)) {
     Ptr<Object_08B5F174> result = 0u;
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
     if (holder->f0 == 0u) {
         Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->f38.f4.f8);
         const Ptr<Object_08B5F174> end = self + 0x3Cu;
@@ -115,11 +127,11 @@ GT_FUNCTION(0x08A54104u, func_08A54104, Word, (Game &game, Ptr<Object_08A530B8> 
             }
             const Ptr<Object_08A5D460> member = node->f10.f4;
             if (member == 0u) gt_core_null_object_check(game);
-            func_08A57B54(game, frame.at(0xCu), member + 0xCu, object + 0x18u, total);
-            const Ptr<Object_08A54104_1> built = word(game, frame.at(0xCu));
+            func_08A57B54(game, address_of(local_C), member + 0xCu, object + 0x18u, total);
+            const Ptr<Object_08A54104_1> built = local_C;
             if (built == 0u) gt_core_null_object_check(game);
             func_08A56824(game, built, holder);
-            gt_core_holder_destroy(game, frame.at(0xCu));
+            gt_core_holder_destroy(game, &local_C);
             const Ptr<Object_08B5F174> next = func_08B5F16C(game, node); result = next;
             if (next == end) break;
             node = next;
@@ -132,33 +144,33 @@ GT_FUNCTION(0x08A54104u, func_08A54104, Word, (Game &game, Ptr<Object_08A530B8> 
     }
     const u32 start = holder->f0;
     if (start == 0u) gt_core_null_object_check(game);
-    call_virtual(game, start, 0xA8u, {frame.at(0x10u), start});
+    call_virtual(game, start, 0xA8u, {address_of(local_10), start});
     for (;;) {
-        const Ptr<Object_08A54104_current> current = word(game, frame.at(0x10u));
+        const Ptr<Object_08A54104_current> current = local_10;
         if (current == 0u) gt_core_null_object_check(game);
         const u32 element = current->f14;
         if (call_virtual(game, element, 8u, {element}).v0 == 0u) {
-            return gt_core_holder_destroy(game, frame.at(0x10u));
+            return gt_core_holder_destroy(game, &local_10);
         }
         call_virtual(game, element, 0xCu, {element});
-        const Ptr<Object_08A54104_item> item = word(game, frame.at(0x10u));
+        const Ptr<Object_08A54104_item> item = local_10;
         if (item == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A54104_member> member = item->f14;
-        func_08A76ABC(game, frame.at(0x14u), address_of(member->f4));
-        const u32 first_item = word(game, frame.at(0x14u));
+        func_08A76ABC(game, address_of(local_14), address_of(member->f4));
+        const u32 first_item = local_14;
         if (first_item == 0u) gt_core_null_object_check(game);
-        call_virtual(game, first_item, 0x84u, {frame.at(4u), first_item, 0u});
-        const u32 second_item = word(game, frame.at(4u));
+        call_virtual(game, first_item, 0x84u, {address_of(local_4), first_item, 0u});
+        const u32 second_item = local_4;
         if (second_item == 0u) gt_core_null_object_check(game);
-        call_virtual(game, second_item, 0x5Cu, {frame.at(8u), second_item});
-        const u32 third_item = word(game, frame.at(0x14u));
+        call_virtual(game, second_item, 0x5Cu, {address_of(local_8), second_item});
+        const u32 third_item = local_14;
         if (third_item == 0u) gt_core_null_object_check(game);
-        call_virtual(game, third_item, 0x84u, {frame.at(0u), third_item, 1u});
-        func_08A565C0(game, object, frame.at(8u), frame.at(0u));
-        gt_core_holder_destroy(game, frame.at(0u));
-        func_08A69D68(game, frame.at(8u));
-        gt_core_holder_destroy(game, frame.at(4u));
-        gt_core_holder_destroy(game, frame.at(0x14u));
+        call_virtual(game, third_item, 0x84u, {address_of(local_0), third_item, 1u});
+        func_08A565C0(game, object, address_of(local_8), address_of(local_0));
+        gt_core_holder_destroy(game, &local_0);
+        func_08A69D68(game, &local_8);
+        gt_core_holder_destroy(game, &local_4);
+        gt_core_holder_destroy(game, &local_14);
     }
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BCCDE4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B1.hpp"
 #include "gt/types/08BC.hpp"
 #include "gt/types/08BD.hpp"
 #include "gt/functions/08AF.hpp"
@@ -130,10 +131,10 @@ GT_FUNCTION(0x08BCD6A8u, func_08BCD6A8, Void, (Game &game, Ptr<Object_08BCD6A8> 
 // Builds a temporary in the frame with 0x08BBD250, then returns 0x08BCE37C(word at a0, temporary) and destroys the temporary with 0x08B18A98.
 GT_FUNCTION(0x08BCF5D8u, func_08BCF5D8, Void, (Game &game, Ptr<Object_08BCF5D8> self, Ptr<Object_089000BC> a1)) {
     GT_FRAME(0x20u);
-    const u32 slot = frame.at(0u);
-    func_08BBD250(game, slot, a1);
-    func_08BCE37C(game, self->f0, slot);
-    func_08B18A98(game, slot);
+    GT_LOCAL(Object_08B18A58, slot, 0u);
+    func_08BBD250(game, pointer_cast<Object_08B9BD70>(&slot), a1);
+    func_08BCE37C(game, self->f0, &slot);
+    func_08B18A98(game, &slot);
 }
 
 // a0 = self. Retains the holder at +0x2C, calls the method at +0x30 (through the table when bit 0 of the flags at +0x34 is set) on

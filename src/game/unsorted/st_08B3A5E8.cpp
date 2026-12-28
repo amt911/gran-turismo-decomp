@@ -173,13 +173,13 @@ GT_FUNCTION(0x08B40718u, func_08B40718, Word, (Game &game, Ptr<Object_08B08450> 
 GT_FUNCTION(0x08B40A74u, func_08B40A74, Void, (Game &game, Ptr<Object_08B08450> object, u32 tag, u32 second, Ptr<Object_08B40A74_3> result, u32 third, u32 a5)) {
     const u32 flag = a5 & 0xFFu;
     GT_FRAME(0x70u);
-    const u32 record = frame.at(0u);
+    GT_LOCAL(Object_08B3E788, record, 0u);
     if (call_virtual(game, object, 0xA4u, {object}).v0 != 0u && call_virtual(game, object, 0xA0u, {object}).v0 == 0u) {
-        func_08B3F478(game, record);
-        if (func_08B4043C(game, object, record) != 0u) {
+        func_08B3F478(game, &record);
+        if (func_08B4043C(game, object, &record) != 0u) {
             result->f0 = 1u;
             result->f4 = tag;
-            func_08B40950(game, object, record, second, result, third, flag);
+            func_08B40950(game, object, pointer_cast<Object_08B40950_1>(&record), second, result, third, flag);
             return;
         }
     }

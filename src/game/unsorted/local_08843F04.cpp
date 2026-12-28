@@ -42,11 +42,12 @@ GT_FUNCTION(0x08843F04u, func_08843F04, Word, (Game &game, u32 target, u32)) {
 
 GT_FUNCTION(0x0896DC4Cu, func_0896DC4C, Word, (Game &game, u32 a0, u32)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
     {
         const u32 out = a0;
         const Ptr<Object_0896DC4C_object> object = produce(game, 0x08969244u, frame.at(0u), 0x08CA2880u);
-        put(game, frame.at(4u), object->f94);
-        func_08A76AAC(game, frame.at(8u), frame.at(4u));
+        local_4 = object->f94;
+        func_08A76AAC(game, frame.at(8u), address_of(local_4));
         {
             u32 temporary = frame.at(8u);
             u32 object_address = frame.at(0u);

@@ -55,6 +55,7 @@ GT_FUNCTION(0x0888BA60u, func_0888BA60, Word, (Game &game, Ptr<Object_0888B1F8> 
 GT_FUNCTION(0x0888BF70u, func_0888BF70, Word, (Game &game, Ptr<Object_0888B1F8> owner, u32 index, u32 a2, u32 descriptor, Ptr<Object_0888BF70_4> named)) {
     const u32 flag = a2 != 0u ? 1u : 0u;
     GT_FRAME(0xB0u);
+    GT_LOCAL(u8, local_18, 0x18u);
     put(game, frame.at(0u), 3u);
     put8(game, frame.at(0xCu), flag);
     put(game, frame.at(8u), index);
@@ -63,9 +64,9 @@ GT_FUNCTION(0x0888BF70u, func_0888BF70, Word, (Game &game, Ptr<Object_0888B1F8> 
     put(game, frame.at(0x14u), static_cast<u32>(pair >> 32));
     if (named != 0u) {
         const Ptr<u8> name = func_08896FB8(game, address_of(named->f20));
-        func_08B7C830(game, frame.at(0x18u), name, 0x80u);
+        func_08B7C830(game, &local_18, name, 0x80u);
     } else {
-        put8(game, frame.at(0x18u), 0u);
+        local_18 = 0u;
     }
     const Ptr<Object_08861538_1> counters = owner->f34;
     const Ptr<Object_0888B88C_uses> slot = address_of(counters->f1560[index]);
@@ -83,6 +84,7 @@ GT_FUNCTION(0x0888BF70u, func_0888BF70, Word, (Game &game, Ptr<Object_0888B1F8> 
 GT_FUNCTION(0x0888CFCCu, func_0888CFCC, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 key, u32 a2, u32 descriptor, Ptr<Object_0888CFCC_4> text_holder)) {
     const u32 flag = a2 != 0u ? 1u : 0u;
     GT_FRAME(0xB0u);
+    GT_LOCAL(u8, local_18, 0x18u);
     put(game, frame.at(0u), 2u);
     put(game, frame.at(8u), key);
     put8(game, frame.at(0xCu), flag);
@@ -91,9 +93,9 @@ GT_FUNCTION(0x0888CFCCu, func_0888CFCC, Word, (Game &game, Ptr<Object_0888B1F8> 
     put(game, frame.at(0x14u), static_cast<u32>(pair >> 32));
     if (text_holder != 0u) {
         const Ptr<u8> text = func_08896FB8(game, address_of(text_holder->f20));
-        func_08B7C830(game, frame.at(0x18u), text, 0x80u);
+        func_08B7C830(game, &local_18, text, 0x80u);
     } else {
-        put8(game, frame.at(0x18u), 0u);
+        local_18 = 0u;
     }
     func_088936A4(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
     const u32 object = func_088DA588(game, self->f4, key);

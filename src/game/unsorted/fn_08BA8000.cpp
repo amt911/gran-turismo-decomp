@@ -495,6 +495,7 @@ GT_FUNCTION(0x08BAAFC8u, func_08BAAFC8, Word, (Game &game, Ptr<Object_08BAA4E0_1
 
 GT_FUNCTION(0x08BAB0A0u, func_08BAB0A0, Void, (Game &game, Ptr<Object_08BAAD9C> self, Ptr<Object_08BAA4E0_1> position, u32 count, Ptr<Object_08BAACA0_2> value)) {
     GT_FRAME(0x100u);
+    GT_LOCAL(u32, local_8, 8u);
     if (count == 0u) return;
     const Ptr<Object_08BAA4E0_1> finish = self->f4;
     const u32 capacity = self->f8;
@@ -502,7 +503,7 @@ GT_FUNCTION(0x08BAB0A0u, func_08BAB0A0, Void, (Game &game, Ptr<Object_08BAAD9C> 
         // No room after `finish`: rebuild the vector with room for max(existing, count) more elements.
         const Ptr<Object_08BAA4E0> begin = self->f0;
         const u32 existing = (static_cast<u32>(static_cast<s32>(((finish - begin))) >> 2) * 0x2FA0BE83u);
-        put(game, frame.at(8u), existing);
+        local_8 = existing;
         if (0x017D05F4u - existing < count) func_08B5ADDC(game, 0x08CA0758u);
         const u32 wanted = existing + (existing < count ? count : existing);
         u32 new_bytes = 0u;

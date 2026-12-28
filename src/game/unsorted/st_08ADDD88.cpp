@@ -62,9 +62,10 @@ using namespace st_08ADDD88;
 GT_FUNCTION(0x08ADDE30u, func_08ADDE30, Word, (Game &game, Ptr<s8> self)) {
     constexpr u32 kPool = 0x08D40674u;
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08AD8960_2, local_0, 0u);
     gt_libc_memset(game, kPool, 0u, 0x2BCu);
-    func_08AD8960(game, self, 0x08C9100Cu, frame.at(0u), 0x20u);
-    const u32 count = word(game, frame.at(0u));
+    func_08AD8960(game, self, 0x08C9100Cu, &local_0, 0x20u);
+    const u32 count = local_0.f0;
     put(game, kPool + 0x30u, 0x1000u);
     put(game, kPool + 0x2Cu, 0x1000u);
     for (u32 slot = 0u; slot < 32u; ++slot) {

@@ -93,10 +93,10 @@ GT_FUNCTION(0x08AA2244u, func_08AA2244, Void, (Game &game, u32 self, Ptr<Object_
     const u32 method = table->f58;
     low_word_before(game, table);  // an empty method hands this back as its result
     const GuestResult result = call_address(game, method, {object, method});
-    const u32 slot = frame.at(0u);
-    func_08A8B098(game, slot, holder, result.v0, result.v1);
-    func_08A76ABC(game, self, slot);
-    gt_core_holder_destroy(game, slot);
+    GT_LOCAL(u32, slot, 0u);
+    func_08A8B098(game, &slot, holder, result.v0, result.v1);
+    func_08A76ABC(game, self, &slot);
+    gt_core_holder_destroy(game, &slot);
 }
 
 } // namespace gt::game

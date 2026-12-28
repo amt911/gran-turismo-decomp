@@ -28,10 +28,11 @@ using namespace st_08B78808;
 // Measures the string in argument 0, keeps {string, length, {&string, 1, length}} on the stack and runs 0x08B79074(argument 1, &record).
 GT_FUNCTION(0x08B78808u, func_08B78808, Void, (Game &game, u32 text, Ptr<Object_08B6197C_1> destination)) {
     GT_FRAME(0x30u);
-    put(game, frame.at(0u), text);
+    GT_LOCAL(u32[2], local_0, 0u);
+    local_0[0] = text;
     const u32 length = gt_libc_strlen(game, text);
-    put(game, frame.at(4u), length);
-    put(game, frame.at(8u), frame.at(0u));
+    local_0[1] = length;
+    put(game, frame.at(8u), address_of(local_0[0]));
     put(game, frame.at(0xCu), 1u);
     put(game, frame.at(0x10u), length);
     func_08B79074(game, destination, frame.at(8u));
@@ -322,7 +323,8 @@ GT_FUNCTION(0x08B7E820u, func_08B7E820, Word, (Game &game, u32 destination, u32 
 // Calls 0x08B80668(a0, a1, scratch) with a stack buffer as the third argument.
 GT_FUNCTION(0x08B807B8u, func_08B807B8, Word, (Game &game, u32 first, Ptr<u8> second)) {
     GT_FRAME(0x20u);
-    return func_08B80668(game, first, second, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    return func_08B80668(game, first, second, &local_0);
 }
 
 // isspace-like: bit 3 of the character class table at 0x08C96BD9 for a character below 0x100, else 0.

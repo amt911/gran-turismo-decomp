@@ -25,19 +25,21 @@ void release_string(Game &game, u32 release, u32 free_storage, u32 empty, u32 da
 // two shared temporaries need their reference counts dropped. v0 = the last call's.
 GT_FUNCTION(0x0883B600u, MSpecDB_initialize, Void, (Game &game, u32, u32 count, Ptr<Object_0883B600_2> a2)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(8u), 0x08D74FD0u + 0xCu);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    local_8 = 0x08D74FD0u + 0xCu;
     u32 argument_value = 0u;
     if (static_cast<s32>(count) > 0) {
         const Ptr<Object_0883B600_object> object = a2->f0;
         if (object != 0u) {
-            call_pointer(game, object->f0->fC, {frame.at(4u), object});
-            func_08B855E0(game, frame.at(8u), frame.at(4u));
-            release_string(game, 0x08B60804u, 0x08B8542Cu, 0x08D74FD0u, word(game, frame.at(4u)), frame.at(1u));
-            argument_value = word(game, frame.at(8u));
+            call_pointer(game, object->f0->fC, {address_of(local_4), object});
+            func_08B855E0(game, &local_8, &local_4);
+            release_string(game, 0x08B60804u, 0x08B8542Cu, 0x08D74FD0u, local_4, frame.at(1u));
+            argument_value = local_8;
         }
     }
     func_0892EE54(game, argument_value);
-    release_string(game, 0x08B60804u, 0x08B8542Cu, 0x08D74FD0u, word(game, frame.at(8u)), frame.at(0u));
+    release_string(game, 0x08B60804u, 0x08B8542Cu, 0x08D74FD0u, local_8, frame.at(0u));
 }
 
 } // namespace gt::game

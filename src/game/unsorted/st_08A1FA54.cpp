@@ -50,6 +50,9 @@ using namespace st_08A1FA54;
 GT_FUNCTION(0x08A1FA54u, MAX_LAPTIME1000_GetDateTimeStringShort, Void, (Game &game, u32 result, s32 argc, Ptr<Object_08A1FA54_2> argv)) {
     GuestResult both{};
     GT_FRAME(0xA0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u8, local_C, 0xCu);
     if (argc <= 0) return;
     const u32 first = argv->f0;
     if (first == 0u) gt_core_null_object_check(game);
@@ -66,27 +69,28 @@ GT_FUNCTION(0x08A1FA54u, MAX_LAPTIME1000_GetDateTimeStringShort, Void, (Game &ga
         low = call_virtual(game, object, 0x3Cu, {object}).v0;
         high = static_cast<u32>(signed_of(low) >> 31);
     }
-    func_08ABE778(game, low, high, frame.at(0xCu), 0x80u);
-    func_08B85EB8(game, frame.at(4u), frame.at(0xCu), frame.at(1u));
-    func_08A6D2D4(game, frame.at(8u), frame.at(4u));
-    if (result != frame.at(8u)) gt_core_holder_reset(game, result, word(game, frame.at(8u)));
-    gt_core_holder_destroy(game, frame.at(8u));
-    release_text_r344(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
+    func_08ABE778(game, low, high, &local_C, 0x80u);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), &local_C, frame.at(1u));
+    func_08A6D2D4(game, &local_8, &local_4);
+    if (result != address_of(local_8)) gt_core_holder_reset(game, result, local_8);
+    gt_core_holder_destroy(game, &local_8);
+    release_text_r344(game.rt, game.ctx, local_4, frame.at(0u));
 }
 
 // Script native (result, argc, argv): stores into `result` the float of argv[0] (virtual +0x54), passed through 0x08B48F54
 // and rounded to an integer value.
 GT_FUNCTION(0x08A25C7Cu, MUnit_GetTorqueForDisplay, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08A25C7C_2> list)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
     const Ptr<Object_08A25C7C_object> object = list->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const float value = call_pointer(game, object->f0->f54, {object}).f0;
     const float scaled = UnitSystem_get_torque_for_display(game, 0x08D6950Cu, value);
     const u32 whole = static_cast<u32>(gt::trunc_word(scaled + 0.5f));
-    adhoc_new_integer_object(game, frame.at(0u), whole);
-    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), whole);
+    if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
+    gt_core_holder_destroy(game, &local_0);
 }
 
 // Script native (result, argc, argv): formats the float of argv[0] (virtual +0x54), converted by the unit object 0x08D6950C
@@ -102,15 +106,15 @@ GT_FUNCTION(0x08A265F8u, MUnit_GetVelocityString, Void, (Game &game, u32 destina
     if (unit != 0u) value = UnitSystem_get_velocity_for_display(game, kUnit, value * float_of(0x3E8E38E4u));
     const u32 suffix = UnitSystem_get_unit_of_velocity(game, kUnit);
     const u32 tenths = static_cast<u32>(gt::trunc_word(value * 10.0f + 0.5f));
-    const u32 converted = frame.at(4u);
-    const u32 holder = frame.at(8u);
-    const u32 text = frame.at(0xCu);
-    gt_libc_sprintf(game, text, 0x08CAB284u, tenths, suffix);
-    func_08B85EB8(game, converted, text, frame.at(1u));
-    func_08A6D2D4(game, holder, converted);
-    if (destination != holder) gt_core_holder_reset(game, destination, word(game, holder));
-    gt_core_holder_destroy(game, holder);
-    release_text_r344(game.rt, game.ctx, word(game, converted), frame.at(0u));
+    GT_LOCAL(u32, converted, 4u);
+    GT_LOCAL(u32, holder, 8u);
+    GT_LOCAL(u8, text, 0xCu);
+    gt_libc_sprintf(game, address_of(text), 0x08CAB284u, tenths, suffix);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&converted), &text, frame.at(1u));
+    func_08A6D2D4(game, &holder, &converted);
+    if (destination != address_of(holder)) gt_core_holder_reset(game, destination, holder);
+    gt_core_holder_destroy(game, &holder);
+    release_text_r344(game.rt, game.ctx, converted, frame.at(0u));
 }
 
 // Tail call to 0x08A3A4CC with the member at +0x1C of `self` and a float of 0, after checking the member is not null.
@@ -128,29 +132,32 @@ GT_FUNCTION(0x08A35088u, func_08A35088, Void, (Game &game, Ptr<Object_08A34DBC> 
 // object in *holder (virtual +0xC) to 0x08A35160, else passes the value found with the string 0x08CAD024.
 GT_FUNCTION(0x08A3676Cu, MSound_load, Word, (Game &game, u32, u32 name, s32 count, Ptr<Object_08A3676C_3> holder)) {
     GT_FRAME(0x40u);
-    func_08A354EC(game, frame.at(0xCu), name);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    func_08A354EC(game, &local_C, name);
     if (count > 0) {
         const u32 object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xCu, {frame.at(0x10u), object});
-        func_08A354EC(game, frame.at(8u), name);
-        const Ptr<Object_08A34DBC> found = word(game, frame.at(8u));
+        func_08A354EC(game, &local_8, name);
+        const Ptr<Object_08A34DBC> found = local_8;
         u32 text = word(game, frame.at(0x10u));
         if (found == 0u) {
             gt_core_null_object_check(game);
             text = word(game, frame.at(0x10u));
         }
         func_08A35160(game, found, text);
-        gt_core_holder_destroy(game, frame.at(8u));
+        gt_core_holder_destroy(game, &local_8);
         release_text_r344(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(0u));
     } else {
-        func_08A354EC(game, frame.at(4u), name);
-        const Ptr<Object_08A34DBC> found = word(game, frame.at(4u));
+        func_08A354EC(game, &local_4, name);
+        const Ptr<Object_08A34DBC> found = local_4;
         if (found == 0u) gt_core_null_object_check(game);
         func_08A35160(game, found, 0x08CAD024u);
-        gt_core_holder_destroy(game, frame.at(4u));
+        gt_core_holder_destroy(game, &local_4);
     }
-    return gt_core_holder_destroy(game, frame.at(0xCu));
+    return gt_core_holder_destroy(game, &local_C);
 }
 
 // (flag): a non-zero low byte clears the global 0x08CF6750; zero creates the 0x9DC-byte object held there if missing. Returns the global.

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A98B10 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
+#include "gt/types/08B8.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/shared.hpp"
@@ -59,17 +61,18 @@ GT_FUNCTION(0x08A98B10u, func_08A98B10, Word, (Game &game, Ptr<Object_08A987EC> 
 // 0x08CB2698, the default holder is replaced by one made from `text` and `name`; then 0x08A9C1C0 constructs it. Returns object.
 GT_FUNCTION(0x08A9D0D4u, func_08A9D0D4, Void, (Game &game, u32 object, Ptr<Object_08A9BED4> text, Ptr<u32> name, u32 a3)) {
     GT_FRAME(0x60u);
-    const u32 holder = frame.at(0x14u);
-    const u32 extra = frame.at(0x8u);
+    GT_LOCAL(Object_08B8D96C, local_10, 0x10u);
+    GT_LOCAL(Object_08A5BAD8, holder, 0x14u);
+    GT_LOCAL(u32, extra, 8u);
     put(game, frame.at(0x20u), a3);
-    func_08A90470(game, holder, 0x08CF6ED8u);
+    func_08A90470(game, &holder.f0, 0x08CF6ED8u);
     const u32 length = word(game, *name - 0xCu);
     if (signed_of(length) >= 4) {
         const u32 start = length - 4u;
         if (length < start) func_08B5AEDC(game, 0x08CB2680u);
-        func_08B8D96C(game, frame.at(0x10u), pointer_cast<Object_08B8D8B4_1>(name), start, 4u);
+        func_08B8D96C(game, &local_10, pointer_cast<Object_08B8D8B4_1>(name), start, 4u);
         func_08B85EB8(game, frame.at(0x4u), 0x08CB2698u, frame.at(0x2u));
-        Ptr<Object_08838DA8_1> suffix = word(game, frame.at(0x10u));
+        Ptr<Object_08838DA8_1> suffix = local_10.f0;
         const Ptr<Object_08838DA8_1> expected = word(game, frame.at(0x4u));
         const u32 suffix_length = word(game, suffix - 0xCu);
         put(game, frame.at(0x18u), suffix_length);
@@ -79,19 +82,19 @@ GT_FUNCTION(0x08A9D0D4u, func_08A9D0D4, Void, (Game &game, u32 object, Ptr<Objec
         s32 order = signed_of(suffix_length - expected_length);
         const u32 compared = gt_libc_memcmp(game, suffix, expected, shorter->f0);
         if (compared != 0u) order = signed_of(compared);
-        if (release_string_600(game.rt, game.ctx, expected, frame.at(0x1u))) suffix = word(game, frame.at(0x10u));
+        if (release_string_600(game.rt, game.ctx, expected, frame.at(0x1u))) suffix = local_10.f0;
         release_string_600(game.rt, game.ctx, suffix, frame.at(0x0u));
         if (order == 0) {
-            const u32 replacement = frame.at(0xCu);
-            func_08A9C7B8(game, replacement, text, name);
-            gt_core_holder_reset(game, holder, word(game, replacement));
-            gt_core_holder_destroy(game, replacement);
+            GT_LOCAL(u32, replacement, 0xCu);
+            func_08A9C7B8(game, &replacement, text, name);
+            gt_core_holder_reset(game, &holder, replacement);
+            gt_core_holder_destroy(game, &replacement);
         }
     }
-    func_08A76AA0(game, extra);
-    func_08A9C1C0(game, object, text, holder, word(game, frame.at(0x20u)), extra, 0u, 0u);
-    gt_core_holder_destroy(game, extra);
-    gt_core_holder_destroy(game, holder);
+    func_08A76AA0(game, address_of(extra));
+    func_08A9C1C0(game, object, text, &holder.f0, word(game, frame.at(0x20u)), address_of(extra), 0u, 0u);
+    gt_core_holder_destroy(game, &extra);
+    gt_core_holder_destroy(game, &holder.f0);
 }
 
 // Runs 0x08A9D0D4 on `object` with (text, name) and the value text + 0x40; returns object.
@@ -161,15 +164,15 @@ GT_FUNCTION(0x08A9E3FCu, func_08A9E3FC, Word, (Game &game, Ptr<Object_08A9E3FC> 
 // 0x08B7C830. Returns 1 when that happened, else 0.
 GT_FUNCTION(0x08AA0800u, func_08AA0800, Word, (Game &game, Ptr<u8> object, u32 destination, u32 first_key, u32 second_key, u32 third_key)) {
     GT_FRAME(0x30u);
-    const u32 holder = frame.at(0u);
-    func_08A6D2D4(game, holder, 0x08CFF348u);
+    GT_LOCAL(u32, holder, 0u);
+    func_08A6D2D4(game, &holder, 0x08CFF348u);
     u32 converted = 0u;
-    if (func_08AA0690(game, holder, first_key, second_key, third_key) != 0u && word(game, holder) != 0u) {
-        const Ptr<u8> value = func_08A6BFFC(game, word(game, holder));
+    if (func_08AA0690(game, address_of(holder), first_key, second_key, third_key) != 0u && holder != 0u) {
+        const Ptr<u8> value = func_08A6BFFC(game, holder);
         func_08B7C830(game, object, value, destination);
         converted = 1u;
     }
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
     return converted;
 }
 

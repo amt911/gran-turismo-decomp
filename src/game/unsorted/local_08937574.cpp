@@ -19,23 +19,24 @@ namespace {
 // differ in the size, the two calls and the stored offset only.
 u32 register_indexed_object(Game &game, u32 self, u32 index, u32 size, u32 init, u32 store_offset, u32 name, u32 install, u32 fallback) {
     GT_FRAME(0x120u);
-    func_08B7BB6C(game, frame.at(0u), self + 0xCu);
+    GT_LOCAL(u8, local_0, 0u);
+    func_08B7BB6C(game, address_of(local_0), self + 0xCu);
     const u32 table_entry = word(game, 0x08CDDE40u + index * 4u);
-    func_08B7B9AC(game, frame.at(0u), table_entry);
+    func_08B7B9AC(game, &local_0, table_entry);
     const u32 created = static_cast<u32>(func_08B62344(game, size));
     call_address(game, init, {created});
     put(game, self + index * 4u + store_offset, created);
     if (func_08936498(game, self, index) == 0u) {
-        func_08B7B9AC(game, frame.at(0u), name);
-        return call_address(game, fallback, {word(game, self + index * 4u + store_offset), frame.at(0u)}).v0;
+        func_08B7B9AC(game, &local_0, name);
+        return call_address(game, fallback, {word(game, self + index * 4u + store_offset), address_of(local_0)}).v0;
     }
     // a1 = the buffer and a2 = the name literal are set before the branch; 0x089372C8 reads both.
-    const u32 first = func_089372C8(game, self, frame.at(0u), name);
+    const u32 first = func_089372C8(game, self, address_of(local_0), name);
     const u32 second = func_08937AFC(game, 0x10u, first);
     const u32 table2 = word(game, 0x08CDDE0Cu + word(game, self + 8u) * 4u);
-    func_08B7B9AC(game, frame.at(0u), table2);
-    func_08B7B9AC(game, frame.at(0u), name);
-    return call_address(game, install, {word(game, self + index * 4u + store_offset), frame.at(0u), second, first}).v0;
+    func_08B7B9AC(game, &local_0, table2);
+    func_08B7B9AC(game, &local_0, name);
+    return call_address(game, install, {word(game, self + index * 4u + store_offset), address_of(local_0), second, first}).v0;
 }
 
 } // namespace

@@ -43,12 +43,12 @@ GT_FUNCTION(0x08950770u, func_08950770, Word, (Game &game, Ptr<Object_0893EB08> 
 // 0x08951280 (a0 = dst, a1 = src): three helpers on two 0x110-byte stack blocks, then 0x089511BC on the second with a2 = a1.
 GT_FUNCTION(0x08951280u, func_08951280, Void, (Game &game, Ptr<Object_0893C2C0> a0, Ptr<Object_089511BC_2> a1)) {
     GT_FRAME(0x230u);
-    const u32 first = frame.at(0x110u);
-    const u32 second = frame.at(0x20u);
+    GT_LOCAL(Object_0894BFA0, first, 0x110u);
+    GT_LOCAL(Object_0893EB08, second, 0x20u);
     func_08958324(game, frame.at(0));
-    func_0894C460(game, first, a0, 0u, 0u);
-    func_0895077C(game, a0, second, first);
-    func_089511BC(game, second, first, a1);
+    func_0894C460(game, &first, a0, 0u, 0u);
+    func_0895077C(game, a0, &second, pointer_cast<Object_0895077C_2>(&first));
+    func_089511BC(game, pointer_cast<Object_089511BC>(&second), pointer_cast<Object_089511BC_1>(&first), a1);
 }
 
 // func_08951304(a0, a1, a2 = out, a3): a frame of 0x240 bytes holds two scratch objects (sp + 0 initialised by func_08958324, sp + 0x20 and sp + 0x110): func_08958324(sp); func_0894C460(sp + 0x110, a0, 0, 0); func_0895077C(a0, sp + 0x20, sp + 0x110, 0); func_0894CA04(sp + 0x110, a2, a3 or sp when a3 is zero); func_089511BC(sp + 0x20, sp + 0x110, a1); then the float at *a2 gets func_08947A30(sp + 0x20) added (f0) and the sum is stored back; v0 = the sum truncated toward zero.
@@ -56,15 +56,15 @@ GT_FUNCTION(0x08951280u, func_08951280, Void, (Game &game, Ptr<Object_0893C2C0> 
 GT_FUNCTION(0x08951304u, func_08951304, Void, (Game &game, Ptr<Object_0893C2C0> s4, Ptr<Object_089511BC_2> s5, Ptr<Object_08948D04_1> s3, u32 a3)) {
     GT_FRAME(0x240);
     const u32 s0 = a3 != 0u ? a3 : frame.at(0u);
-    const u32 s2 = frame.at(0x20u);
-    const u32 s1 = frame.at(0x110u);
+    GT_LOCAL(Object_0893EB08, s2, 0x20u);
+    GT_LOCAL(Object_0894BFA0, s1, 0x110u);
     func_08958324(game, frame.at(0u));
-    func_0894C460(game, s1, s4, 0u, 0u);
-    func_0895077C(game, s4, s2, s1);
-    func_0894CA04(game, s1, s3, s0);
-    func_089511BC(game, s2, s1, s5);
+    func_0894C460(game, &s1, s4, 0u, 0u);
+    func_0895077C(game, s4, &s2, pointer_cast<Object_0895077C_2>(&s1));
+    func_0894CA04(game, &s1, s3, s0);
+    func_089511BC(game, pointer_cast<Object_089511BC>(&s2), pointer_cast<Object_089511BC_1>(&s1), s5);
     float sum = s3->f0;
-    const float added = func_08947A30(game, s2);
+    const float added = func_08947A30(game, &s2);
     sum = sum + added;
     s3->f0 = sum;
 }

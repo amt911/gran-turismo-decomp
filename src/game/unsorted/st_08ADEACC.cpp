@@ -31,11 +31,13 @@ GT_FUNCTION(0x08ADEACCu, func_08ADEACC, Word, (Game &game, u32 index)) {
 // initialises the node (0x08AE68D8, 0x08ADC1CC) and splices it into the owner's list at +0x18. Answers the node, or 0 on failure.
 GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> owner, u32 first, u32 second, s32 count, Ptr<Object_08AE70C0_4> source)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     Saved saved(game.rt, game.ctx, frame,
                 {{30u, 0x30u}, {21u, 0x24u}, {20u, 0x20u}, {18u, 0x18u}, {31u, 0x34u}, {23u, 0x2Cu}, {22u, 0x28u},
                  {19u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
-    put(game, frame.at(0u), first);
-    put(game, frame.at(0x4u), second);
+    local_0 = first;
+    local_4 = second;
     const Ptr<Object_08AE740C> free = word(game, 0x08D409A4u + 0x4u);
     const Ptr<Object_08AE740C> node = static_cast<s32>(free->f8) >= 0 ? free : nullptr;
     if (node == 0u) {
@@ -114,7 +116,7 @@ GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> 
         back->f0 = node;
         return 0u;
     }
-    const u32 first_slot = word(game, frame.at(0u));
+    const u32 first_slot = local_0;
     node->f10 = owner;
     node->f8 = first_slot;
     const Ptr<Object_08AE6DCC> link = address_of(node->f14);
@@ -129,7 +131,7 @@ GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> 
     put(game, node + 0x28u, 0u);
     put(game, node + 0x2Cu, 0u);
     node->f14.f1C = 0.0f;
-    const u32 second_slot = word(game, frame.at(0x4u));
+    const u32 second_slot = local_4;
     node->f52 = 0xCu;
     put16(game, node + 0x34u, second_slot);
     node->f40 = 0x1000u;
@@ -143,7 +145,7 @@ GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> 
     node->f51 = 0u;
     func_08AE68D8(game, address_of(node->f5C));
     node->f5C.f0 = minus_one;
-    const u32 reloaded_second = word(game, frame.at(0x4u));
+    const u32 reloaded_second = local_4;
     node->fA8 = 0u;
     node->fAC = 0u;
     node->fB0 = 0u;

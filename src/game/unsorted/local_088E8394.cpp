@@ -68,20 +68,23 @@ u32 replace_member_object(Game &game, u32 self, u32 label, u32 creator) {
 // (0x08A5BAD8), and runs the handler a1 over the component (0x0899C97C, 0x089A9324) before releasing the three slots.
 void run_component_handler(Game &game, u32 self, u32 handler, u32 offset) {
     GT_FRAME(0x30u);
-    const u32 owner_slot = frame.at(0xCu);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, owner_slot, 0xCu);
     const u32 component = word(game, self + offset);
     if (component == 0u) return;
-    func_08A98C1C(game, owner_slot, 1u);
-    const u32 owner = word(game, owner_slot);
+    func_08A98C1C(game, &owner_slot, 1u);
+    const u32 owner = owner_slot;
     const u32 list = word(game, owner + 0x14u);
-    put(game, frame.at(4u), self);
-    func_08A76AAC(game, frame.at(8u), frame.at(4u));
-    if (list != frame.at(8u)) gt_core_holder_reset(game, list, word(game, frame.at(8u)));
-    gt_core_holder_destroy(game, frame.at(8u));
-    func_0899C97C(game, frame.at(0u), handler, self, self + offset, owner_slot);
-    func_089A9324(game, handler, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(0u));
-    gt_core_holder_destroy(game, owner_slot);
+    local_4 = self;
+    func_08A76AAC(game, address_of(local_8), address_of(local_4));
+    if (list != address_of(local_8)) gt_core_holder_reset(game, list, local_8);
+    gt_core_holder_destroy(game, &local_8);
+    func_0899C97C(game, address_of(local_0), handler, self, self + offset, address_of(owner_slot));
+    func_089A9324(game, handler, &local_0);
+    gt_core_holder_destroy(game, &local_0);
+    gt_core_holder_destroy(game, &owner_slot);
 }
 
 // 0x08A0E0F4 / 0x08A0E1BC: reads one value from the stream a1 (virtual +8 with a descriptor tagged 0x08CCD978 and a temporary

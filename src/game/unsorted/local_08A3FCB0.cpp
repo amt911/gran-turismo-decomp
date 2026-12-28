@@ -15,18 +15,18 @@ namespace {
 // second temporary's word, and both temporaries are released. v0 = the last release's answer.
 u32 pair_apply(Game &game, u32 destination, u32 a1, u32 first_build, u32 first_null_message) {
     GT_FRAME(0x30u);
-    const u32 first_slot = frame.at(0u);
-    const u32 second_slot = frame.at(4u);
-    call_address(game, first_build, {first_slot, a1});
-    func_08A3F848(game, second_slot);
-    const u32 first = word(game, first_slot);
+    GT_LOCAL(u32, first_slot, 0u);
+    GT_LOCAL(u32, second_slot, 4u);
+    call_address(game, first_build, {address_of(first_slot), a1});
+    func_08A3F848(game, &second_slot);
+    const u32 first = first_slot;
     if (first == 0u) gt_core_null_object_check(game);
-    const u32 second = word(game, second_slot);
+    const u32 second = second_slot;
     if (second == 0u) gt_core_null_object_check(game);
     func_08B2171C(game, second + 0x14u, first + 0x1Cu);
-    if (destination != second_slot) gt_core_holder_reset(game, destination, word(game, second_slot));
-    gt_core_holder_destroy(game, second_slot);
-    return gt_core_holder_destroy(game, first_slot);
+    if (destination != address_of(second_slot)) gt_core_holder_reset(game, destination, second_slot);
+    gt_core_holder_destroy(game, &second_slot);
+    return gt_core_holder_destroy(game, &first_slot);
 }
 
 } // namespace

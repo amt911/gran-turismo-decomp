@@ -33,26 +33,28 @@ u32 release_counted(Game &game, u32 control) {
 // directly or queues a 0x14-byte node on the owner; finally unlocks the owner and releases the holder twice.
 GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, Ptr<Object_088FBC1C> self, Ptr<Object_088D8B20_1> first, u32 second)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08BCCDE4> block = static_cast<u32>(func_08B62344(game, 0x548u));
     func_088FCA30(game, pointer_cast<Object_088FC794>(block), first, second, 1u);
     block->f0 = 0x08CC51A8u;
-    put(game, frame.at(0u), block);
+    local_0 = block;
     const Ptr<Object_08BBD564> counter = static_cast<u32>(func_08B62344(game, 0x10u));
     counter->f4 = 1u;
     counter->f0 = 0x08CC51B8u;
     counter->f8 = 1u;
     counter->fC = block;
-    put(game, frame.at(4u), counter);
-    func_08B8E380(game, frame.at(4u), block, block, 1u);
+    local_4 = counter;
+    func_08B8E380(game, address_of(local_4), block, block, 1u);
 
     const Ptr<Object_088FBC1C_result> old_object = self->f10;
-    const Ptr<Object_088FBC1C_result> new_object = word(game, frame.at(0u));
+    const Ptr<Object_088FBC1C_result> new_object = local_0;
     const Ptr<Object_088FC630_counted> old_block = self->f14;
-    const Ptr<Object_088FC630_counted> new_block = word(game, frame.at(4u));
-    put(game, frame.at(0u), old_object);
+    const Ptr<Object_088FC630_counted> new_block = local_4;
+    local_0 = old_object;
     self->f14 = new_block;
     self->f10 = new_object;
-    put(game, frame.at(4u), old_block);
+    local_4 = old_block;
     if (old_block != 0u) release_counted(game, old_block);
     const Ptr<Object_088FBC1C_result> object = self->f10;
 

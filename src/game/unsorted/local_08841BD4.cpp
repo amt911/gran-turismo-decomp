@@ -21,16 +21,18 @@ using namespace structured;
 // 0x088418B4 reads from `source`.
 GT_FUNCTION(0x08841BD4u, MReplayInfo_checkVersion, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x20u);
-    func_088418B4(game, frame.at(4u), source);
-    const Ptr<Object_0881B068> held = word(game, frame.at(4u));
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    func_088418B4(game, &local_4, source);
+    const Ptr<Object_0881B068> held = local_4;
     if (held == 0u) gt_core_null_object_check(game);
     const u32 object = func_0884177C(game, held);
-    gt_core_holder_destroy(game, frame.at(4u));
+    gt_core_holder_destroy(game, &local_4);
     const u32 record = func_0888EB9C(game, object);
     const u32 value = func_0888FC14(game, record);
-    adhoc_new_integer_object(game, frame.at(0u), value);
-    if (target != frame.at(0u)) gt_core_holder_reset(game, target, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), value);
+    if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Looks up the pair (first, second) in `owner` between 0x08939F4C and 0x08939F54. An entry found is copied to `out`

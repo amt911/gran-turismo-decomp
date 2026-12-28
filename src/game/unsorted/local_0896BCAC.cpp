@@ -131,6 +131,8 @@ GT_FUNCTION(0x08983CE8u, func_08983CE8, Word, (Game &game, Ptr<Object_08983CE8> 
 // the +0x110 word it stores last.
 GT_FUNCTION(0x0899DBA8u, func_0899DBA8, Word, (Game &game, Ptr<Object_0899D044> self)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
     func_089A2528(game, pointer_cast<Object_089A2528>(self));
     const u32 flags = ins(self->f13C | 3u, 0u, 2u, 5u);
     self->f0 = 0x08CCB5F8u;
@@ -155,9 +157,9 @@ GT_FUNCTION(0x0899DBA8u, func_0899DBA8, Word, (Game &game, Ptr<Object_0899D044> 
     func_08A76AA0(game, self + 0x164u);
     func_08A76AA0(game, self + 0x168u);
     func_08A76AA0(game, self + 0x16Cu);
-    put_float(game, frame.at(0x4u), 256.0f);
-    put_float(game, frame.at(0x0u), 24.0f);
-    func_0896A9C4(game, pointer_cast<Object_08808D54>(self), 0u, 0u, frame.at(0x4u), frame.at(0x0u));
+    local_4 = 256.0f;
+    local_0 = 24.0f;
+    func_0896A9C4(game, pointer_cast<Object_08808D54>(self), 0u, 0u, &local_4, &local_0);
     const u32 mode = ins(self->f110, 0u, 0u, 1u);
     self->f110 = mode;
     self->fE0 |= 0x20000u;
@@ -168,6 +170,8 @@ GT_FUNCTION(0x0899DBA8u, func_0899DBA8, Word, (Game &game, Ptr<Object_0899D044> 
 // v0 is the +0x110 word it stores last.
 GT_FUNCTION(0x089B6584u, func_089B6584, Word, (Game &game, Ptr<Object_0896F9DC> self)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
     const Ptr<Object_08B2068C> flags = self + 0x138u;
     func_089A2528(game, pointer_cast<Object_089A2528>(self));
     self->f0 = 0x08CCAC10u;
@@ -197,9 +201,9 @@ GT_FUNCTION(0x089B6584u, func_089B6584, Word, (Game &game, Ptr<Object_0896F9DC> 
     self->f168.f8 = 0.0f;
     self->f168.f4 = 0u;
     self->f174 = 0.0f;
-    put_float(game, frame.at(0x4u), 128.0f);
-    put_float(game, frame.at(0x0u), 24.0f);
-    func_0896A9C4(game, pointer_cast<Object_08808D54>(self), 0u, 0u, frame.at(0x4u), frame.at(0x0u));
+    local_4 = 128.0f;
+    local_0 = 24.0f;
+    func_0896A9C4(game, pointer_cast<Object_08808D54>(self), 0u, 0u, &local_4, &local_0);
     const u32 mode = ins(self->f110, 0u, 0u, 1u);
     self->f110 = mode;
     self->fE0 |= 0x20000u;

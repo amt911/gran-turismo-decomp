@@ -19,26 +19,26 @@ template <typename Lookup>
 u32 row_update(Game &game, Lookup lookup, u32 offset, u32 holder, u32 key, u32 mode, u32 source) {
     GT_FRAME(0x30u);
     if (mode == 0u) {
-        const u32 found = frame.at(4u);
-        lookup(game, found, key);
-        const u32 row = word(game, found);
+        GT_LOCAL(u32, found, 4u);
+        lookup(game, address_of(found), key);
+        const u32 row = found;
         if (row == 0u) gt_core_null_object_check(game);
-        const u32 made = frame.at(8u);
-        func_08A042F4(game, made, row + offset);
-        if (holder != made) gt_core_holder_reset(game, holder, word(game, made));
-        gt_core_holder_destroy(game, made);
-        return gt_core_holder_destroy(game, found);
+        GT_LOCAL(u32, made, 8u);
+        func_08A042F4(game, &made, row + offset);
+        if (holder != address_of(made)) gt_core_holder_reset(game, holder, made);
+        gt_core_holder_destroy(game, &made);
+        return gt_core_holder_destroy(game, &found);
     }
     if (mode != 1u) return 1u;
-    const u32 given_text = frame.at(0xCu);
-    func_08A03E58(game, given_text, source);
-    const u32 found = frame.at(0u);
-    lookup(game, found, key);
-    const u32 row = word(game, found);
-    u32 text = word(game, given_text);
+    GT_LOCAL(u32, given_text, 0xCu);
+    func_08A03E58(game, &given_text, source);
+    GT_LOCAL(u32, found, 0u);
+    lookup(game, address_of(found), key);
+    const u32 row = found;
+    u32 text = given_text;
     if (row == 0u) {
         gt_core_null_object_check(game);
-        text = word(game, given_text);
+        text = given_text;
     }
     if (text == 0u) gt_core_null_object_check(game);
     const u32 from = text + 0x20u;
@@ -47,8 +47,8 @@ u32 row_update(Game &game, Lookup lookup, u32 offset, u32 holder, u32 key, u32 m
         func_089641C4(game, to, from);
         put(game, to + 0x10u, word(game, from + 0x10u));
     }
-    gt_core_holder_destroy(game, found);
-    return gt_core_holder_destroy(game, given_text);
+    gt_core_holder_destroy(game, &found);
+    return gt_core_holder_destroy(game, &given_text);
 }
 
 } // namespace

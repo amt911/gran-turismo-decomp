@@ -29,9 +29,10 @@ namespace {
 // Builds a temporary value object on the stack from `value`, assigns it to `self`, destroys the temporary and returns `self`.
 u32 assign_built(Game &game, u32 self, void (*build)(Game &, u32, u32), u32 value) {
     GT_FRAME(0x20u);
-    build(game, frame.at(0u), value);
-    func_08A76ABC(game, self, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    build(game, address_of(local_0), value);
+    func_08A76ABC(game, self, &local_0);
+    gt_core_holder_destroy(game, &local_0);
     return self;
 }
 
@@ -40,6 +41,7 @@ u32 assign_built(Game &game, u32 self, void (*build)(Game &, u32, u32), u32 valu
 // Releases the child object and resets the three queues and the bit set of the object.
 GT_FUNCTION(0x088B1A90u, func_088B1A90, Word, (Game &game, Ptr<Object_088B16E0> self)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_08BB0C78_2, local_0, 0u);
     const Ptr<Object_088B1A90_child> child = word(game, self + 0x330u);
     if (child != 0u) {
         const Ptr<Object_088B1A90_table> table = child->f0;
@@ -64,8 +66,8 @@ GT_FUNCTION(0x088B1A90u, func_088B1A90, Word, (Game &game, Ptr<Object_088B16E0> 
     put(game, frame.at(0x10u), high);
     put(game, frame.at(0x20u), low);
     put(game, frame.at(0x24u), high);
-    put(game, frame.at(0x0u), 0u);
-    func_08BB0C78(game, address_of(pointers->f0[0u]), pointers + (pointer_count << 2u), frame.at(0x0u));
+    local_0.f0 = 0u;
+    func_08BB0C78(game, address_of(pointers->f0[0u]), pointers + (pointer_count << 2u), &local_0);
     const u32 bits = self->f2F0.f4;
     const Ptr<Object_08BB0C98_1> first = self->f2E4.f0;
     const Ptr<Object_088B1A90_map> map = pointer_cast<Object_088B1A90_map>(self->f2F0.f0);

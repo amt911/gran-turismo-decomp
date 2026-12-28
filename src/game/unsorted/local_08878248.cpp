@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C2.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08A6.hpp"
@@ -103,32 +105,32 @@ u32 find_in_tree(Game &game, u32 self, u32 node, u32 wanted, u32 extra, u32 itse
 // at least 3 releases the owner's first member (0x0886AFA8, then 0x0887CB18 on its +4); then the pair is released (release_tail).
 GT_FUNCTION(0x08878248u, func_08878248, Void, (Game &game, Ptr<Object_08878248> owner, u32 a1)) {
     GT_FRAME(0x30u);
-    const u32 pair_value = frame.at(0x10u);
-    const u32 slot = frame.at(4u);
-    func_08AB85F0(game, pair_value, a1);
-    func_088755E4(game, owner, slot, pair_value, 3u);
-    const u32 count = word(game, frame.at(0x18u));
+    GT_LOCAL(Object_088755E4_2, pair_value, 0x10u);
+    GT_LOCAL(Vector3, slot, 4u);
+    func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&pair_value), a1);
+    func_088755E4(game, owner, &slot.x, &pair_value, 3u);
+    const u32 count = pair_value.f8;
     if (static_cast<s32>(count) >= 3) {
         const Ptr<Object_08878248_head> head = func_0886AFA8(game, owner->f0);
-        func_0887CB18(game, address_of(head->f4), slot);
+        func_0887CB18(game, address_of(head->f4), &slot);
     }
-    release_tail(game, pair_value, frame.at(0u));
+    release_tail(game, address_of(pair_value), frame.at(0u));
 }
 
 // Two pairs of 0x08AB856C / 0x08B77BFC results; when the count at frame+0xC is positive, 0x0886CB54 gets the owner's first word, the
 // second pair value and the first one. Then the frame+4 pair is released (release_tail).
 GT_FUNCTION(0x088787F4u, func_088787F4, Void, (Game &game, Ptr<Object_088787F4> owner, u32 a1)) {
     GT_FRAME(0x30u);
-    const u32 slot = frame.at(4u);
-    func_08AB85F0(game, slot, a1);
-    const Ptr<s8> first = func_08AB856C(game, slot);
+    GT_LOCAL(Object_088755E4_2, slot, 4u);
+    func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&slot), a1);
+    const Ptr<s8> first = func_08AB856C(game, &slot);
     const u32 second = func_08B77BFC(game, first);
-    const Ptr<s8> third = func_08AB856C(game, slot);
+    const Ptr<s8> third = func_08AB856C(game, &slot);
     const u32 fourth = func_08B77BFC(game, third);
-    if (static_cast<s32>(word(game, frame.at(0xCu))) > 0) {
+    if (static_cast<s32>(slot.f8) > 0) {
         func_0886CB54(game, owner->f0, fourth, second);
     }
-    release_tail(game, slot, frame.at(0u));
+    release_tail(game, address_of(slot), frame.at(0u));
 }
 
 // Fills the pair at frame+4 through 0x08AB85F0 / 0x08AB856C and 0x088756F0; a handle from 0x0886A9A0 (with a1 = 4) that is nonzero goes to
@@ -136,15 +138,15 @@ GT_FUNCTION(0x088787F4u, func_088787F4, Void, (Game &game, Ptr<Object_088787F4> 
 GT_FUNCTION(0x08879670u, func_08879670, Void, (Game &game, Ptr<Object_088756F0> owner, u32 a1)) {
     {
         GT_FRAME(0x30u);
-        const u32 slot = frame.at(4u);
-        func_08AB85F0(game, slot, a1);
-        const Ptr<u8> found = func_08AB856C(game, slot);
+        GT_LOCAL(Object_088755E4_2, slot, 4u);
+        func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&slot), a1);
+        const Ptr<u8> found = func_08AB856C(game, &slot);
         const u32 handle = func_088756F0(game, owner, 0u, found);
         if (handle != 0u) {
             const u32 result = func_0886A9A0(game, handle, 4u);
             if (result != 0u) func_0887051C(game, result, 0.0f, 0.0f, 0.0f);
         }
-        release_tail(game, slot, frame.at(0u));
+        release_tail(game, address_of(slot), frame.at(0u));
     }
 }
 
@@ -173,14 +175,14 @@ GT_FUNCTION(0x088A1004u, func_088A1004, Void, (Game &game, Ptr<Object_088A1004> 
 // destination (0x08A76ABC), and both temporaries are released (0x08A5B9EC, then release_string_data). v0 is the destination.
 GT_FUNCTION(0x08A6FC50u, func_08A6FC50, Word, (Game &game, Ptr<Object_08A6BF88> destination, Ptr<Object_08A6FC50_1> table, u32 index)) {
     GT_FRAME(0x20u);
-    const u32 text = frame.at(4u);
-    const u32 temp = frame.at(8u);
+    GT_LOCAL(Object_08C24838, text, 4u);
+    GT_LOCAL(u32, temp, 8u);
     const Ptr<u8> byte_address = table->f14 + index;
-    func_08C24838(game, text, 1u, sext(*byte_address, 8u), frame.at(1u));
-    func_08A6D2D4(game, temp, text);
-    func_08A76ABC(game, destination, temp);
-    gt_core_holder_destroy(game, temp);
-    const u32 data = word(game, text);
+    func_08C24838(game, &text, 1u, sext(*byte_address, 8u), frame.at(1u));
+    func_08A6D2D4(game, &temp, &text.f0);
+    func_08A76ABC(game, destination, &temp);
+    gt_core_holder_destroy(game, &temp);
+    const u32 data = text.f0;
     {
         const u32 representation = data - 0xCu;
         if (representation != 0x08D74FD0u) {

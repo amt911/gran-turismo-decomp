@@ -53,6 +53,7 @@ GT_FUNCTION(0x088E8A44u, func_088E8A44, Void, (Game &game, Ptr<Object_088E7E94> 
 // stack; calls 0x088D1858(self + 0x30, quad, a1, a2, a3, t0) and 0x088D05BC(self + 0x200, a3, t0).
 GT_FUNCTION(0x088E8DE0u, func_088E8DE0, Void, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088D1858_2> arg1, Ptr<Object_08898918_1> arg2, Ptr<Object_08865F04_2> arg3, u32 arg4)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Vector4, local_0, 0u);
     const Ptr<Object_088A3710> member = self->fC;
     if (member == 0u) {
         return;
@@ -60,11 +61,11 @@ GT_FUNCTION(0x088E8DE0u, func_088E8DE0, Void, (Game &game, Ptr<Object_088E7E94> 
     call_virtual(game, member, 0x30u, {member, 0u});
     const Ptr<Object_088A3710> again = self->fC;
     const Ptr<Vector4> quad = call_virtual(game, again, 0x38u, {again}).v0;
-    put_float(game, frame.at(0u), quad->x);
-    put_float(game, frame.at(4u), quad->y);
-    put_float(game, frame.at(8u), quad->z);
-    put_float(game, frame.at(0xCu), quad->w);
-    func_088D1858(game, address_of(self->f30), frame.at(0u), arg1, arg2, arg3, arg4);
+    local_0.x = quad->x;
+    local_0.y = quad->y;
+    local_0.z = quad->z;
+    local_0.w = quad->w;
+    func_088D1858(game, address_of(self->f30), &local_0, arg1, arg2, arg3, arg4);
     func_088D05BC(game, address_of(self->f200), arg3, arg4);
 }
 

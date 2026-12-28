@@ -38,8 +38,9 @@ using namespace st_08B14E34_r2091;
 GT_FUNCTION(0x08B14E34u, func_08B14E34, Word, (Game &game, u32 target, u32, Ptr<u8> name, Ptr<Object_08B14E34_3> entries, u32 capacity, u32 a5)) {
     const u32 flag = a5 & 0xFFu;
     GT_FRAME(0x50u);
-    func_08B18534(game, frame.at(0u), name, entries, capacity, flag);
-    copy_words_r2091(game, target, frame.at(0u), 15u);
+    GT_LOCAL(Object_08B18534, local_0, 0u);
+    func_08B18534(game, &local_0, name, entries, capacity, flag);
+    copy_words_r2091(game, target, address_of(local_0), 15u);
     return target;
 }
 
@@ -257,16 +258,17 @@ GT_FUNCTION(0x08B3141Cu, func_08B3141C, Word, (Game &game, Ptr<Object_08B2F44C> 
 // -1 when the record is not of type 2, 0 for an empty or failed list, else the number of entries copied.
 GT_FUNCTION(0x08B31FACu, func_08B31FAC, Word, (Game &game, Ptr<Object_08B31FAC> record, Ptr<Object_08B31FAC_1> out, u32 count)) {
     GT_FRAME(0x1F0u);
+    GT_LOCAL(u32, local_0, 0u);
     u32 written = 0xFFFFFFFFu;
     if (record->f4 == 2u) {
-        put(game, frame.at(0u), 0u);
-        const s32 status = signed_of(call_address(game, 0x08C7AEF8u, {frame.at(0u), 0u}).v0);
+        local_0 = 0u;
+        const s32 status = signed_of(call_address(game, 0x08C7AEF8u, {address_of(local_0), 0u}).v0);
         if (status >= 0) {
-            if (word(game, frame.at(0u)) == 0u) {
+            if (local_0 == 0u) {
                 written = 0u;
             } else {
-                const s32 second_status = signed_of(call_address(game, 0x08C7AEF8u, {frame.at(0u), frame.at(4u)}).v0);
-                if (second_status >= 0 && word(game, frame.at(0u)) != 0u) {
+                const s32 second_status = signed_of(call_address(game, 0x08C7AEF8u, {address_of(local_0), frame.at(4u)}).v0);
+                if (second_status >= 0 && local_0 != 0u) {
                     u32 node = frame.at(4u);  // the first entry is in the buffer itself
                     Ptr<Object_08B31FAC_1> dest = out;
                     u32 copied = 0u;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088A5D50 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B4.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
@@ -73,12 +74,13 @@ GT_FUNCTION(0x088A7C78u, func_088A7C78, Word, (Game &game, Ptr<Object_088A7C78> 
 // frame buffer and stores the four floats at target+4, target, target+0xC and target+8.
 GT_FUNCTION(0x088A86BCu, func_088A86BC, Void, (Game &game, Ptr<Object_088A8568> source, Ptr<Vector4> target)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08B4FC34, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    func_08B4FC34(game, frame.at(0u), pointer_cast<Object_088A09DC_1>(source->f4), pointer_cast<Object_088A09DC_1>(source->f8), source->f10);
-    target->y = float_at(game, frame.at(4u));
-    target->x = float_at(game, frame.at(0u));
-    target->w = float_at(game, frame.at(0xCu));
-    target->z = float_at(game, frame.at(8u));
+    func_08B4FC34(game, &local_0, pointer_cast<Object_088A09DC_1>(source->f4), pointer_cast<Object_088A09DC_1>(source->f8), source->f10);
+    target->y = local_0.f0.y;
+    target->x = local_0.f0.x;
+    target->w = local_0.f0.w;
+    target->z = local_0.f0.z;
 }
 
 // `object` (a0), `slot` (a1): blends the 4-float blocks at word(object+4)+0x34 and word(object+8)+0x34 scaled by the

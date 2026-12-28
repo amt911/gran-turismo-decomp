@@ -19,6 +19,8 @@ using namespace structured;
 GT_FUNCTION(0x08C69534u, func_08C69534, DoubleWord,
             (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C69534_1> first_range, Ptr<Object_08C69534_2> second_range, Ptr<Object_08C684A4_3> format, Ptr<Object_08B61BD8_2> flags, Ptr<float> last_value)) {
     GT_FRAME(0x70u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(Object_08C684A4_2, local_14, 0x14u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u},
                                           {21u, 0x54u}, {22u, 0x58u}, {23u, 0x5Cu}, {31u, 0x60u}});
     const u32 second_stream = second_range->f0;
@@ -26,18 +28,18 @@ GT_FUNCTION(0x08C69534u, func_08C69534, DoubleWord,
     const u32 first_stream = first_range->f0;
     const u32 second_position = second_range->f4;
     put(game, frame.at(0x20u), first_position);
-    put(game, frame.at(0x18u), second_position);
+    local_14.f4 = second_position;
     put(game, frame.at(0x1Cu), first_stream);
-    put(game, frame.at(0x14u), second_stream);
+    local_14.f0 = second_stream;
     put(game, frame.at(8u), 0x08D77498u + 0xCu);
     func_08C75840(game, frame.at(8u), 0x20u);
-    const u64 converted = func_08C684A4(game, self, frame.at(0x1Cu), frame.at(0x14u), format, flags, frame.at(8u));
+    const u64 converted = func_08C684A4(game, self, frame.at(0x1Cu), &local_14, format, flags, frame.at(8u));
     put(game, frame.at(0x1Cu), static_cast<u32>(converted));
     put(game, frame.at(0x20u), static_cast<u32>(converted >> 32));
     put(game, frame.at(0x30u), static_cast<u32>(converted));
     put(game, frame.at(0x34u), static_cast<u32>(converted >> 32));
     const Ptr<u8> text = word(game, frame.at(8u));
-    put(game, frame.at(4u), func_08B5C230(game));
+    local_4 = func_08B5C230(game);
     func_08B61BD8(game, text, last_value, flags);
     const u32 stream = word(game, frame.at(0x1Cu));
     const u32 position = word(game, frame.at(0x20u));

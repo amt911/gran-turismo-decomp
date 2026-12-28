@@ -72,15 +72,15 @@ template <typename Convert, typename Set>
 void organizer_set(Game &game, u32 self, u32 argc, u32 argv, Convert convert, Set set) {
     if (signed_of(argc) <= 0) return;
     GT_FRAME(0x20u);
-    const u32 organizer = frame.at(0u);
-    const u32 value = frame.at(4u);
-    convert(game, value, argv);
-    func_088297A8(game, organizer, self);
-    const u32 target = word(game, organizer);
+    GT_LOCAL(u32, organizer, 0u);
+    GT_LOCAL(u32, value, 4u);
+    convert(game, address_of(value), argv);
+    func_088297A8(game, &organizer, self);
+    const u32 target = organizer;
     if (target == 0u) gt_core_null_object_check(game);
-    set(game, target, value);
-    gt_core_holder_destroy(game, organizer);
-    gt_core_holder_destroy(game, value);
+    set(game, target, address_of(value));
+    gt_core_holder_destroy(game, &organizer);
+    gt_core_holder_destroy(game, &value);
 }
 
 // An Adhoc argument as a whole number (its toInt()).
@@ -338,13 +338,13 @@ GT_FUNCTION(0x0882FEB0u, MOrganizer_getEntryControlType, Void, (Game &game, u32 
     if (signed_of(argc) <= 0) return;
     GT_FRAME(0x30u);
     const u32 entry = int_of_object(game, argv->f0);
-    const u32 organizer = frame.at(4u);
-    func_088297A8(game, organizer, self);
-    const Ptr<Object_0881B068> target = word(game, organizer);
+    GT_LOCAL(u32, organizer, 4u);
+    func_088297A8(game, &organizer, self);
+    const Ptr<Object_0881B068> target = organizer;
     if (target == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B068> core = func_088294D0(game, target);
     const Ptr<Object_08865F04_2> race = func_0885EDF8(game, core);
-    gt_core_holder_destroy(game, organizer);
+    gt_core_holder_destroy(game, &organizer);
     const u32 control = func_088DC858(game, race, entry);
     return_integer(game, result, frame.at(0u), control);
 }
@@ -379,16 +379,16 @@ GT_FUNCTION(0x08832BB4u, MOrganizer_getGameCondition, Void, (Game &game, u32 res
 // MOrganizer.getRaceSound() -> a copy of the race sound holder.
 GT_FUNCTION(0x08833C24u, MOrganizer_getRaceSound, Void, (Game &game, u32 result, u32 self)) {
     GT_FRAME(0x20u);
-    const u32 organizer = frame.at(0u);
-    const u32 sound = frame.at(4u);
-    func_088297A8(game, organizer, self);
-    const Ptr<Object_08829314> target = word(game, organizer);
+    GT_LOCAL(u32, organizer, 0u);
+    GT_LOCAL(u32, sound, 4u);
+    func_088297A8(game, &organizer, self);
+    const Ptr<Object_08829314> target = organizer;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 source = func_08829314(game, target);
-    func_08835AB8(game, sound, source);
-    gt_core_holder_destroy(game, organizer);
-    if (result != sound) gt_core_holder_reset(game, result, word(game, sound));
-    gt_core_holder_destroy(game, sound);
+    func_08835AB8(game, address_of(sound), source);
+    gt_core_holder_destroy(game, &organizer);
+    if (result != address_of(sound)) gt_core_holder_reset(game, result, sound);
+    gt_core_holder_destroy(game, &sound);
 }
 
 // MOrganizer.setBackRaceParameter(parameter), with at least one argument.
@@ -397,13 +397,13 @@ GT_FUNCTION(0x08829A78u, MOrganizer_setBackRaceParameter, Void, (Game &game, u32
     GT_FRAME(0x20u);
     const Ptr<Object_0881B068> core = organizer_core_at(game, frame.at(4u), self);
     const Ptr<Object_08829A78_race> race = func_0885EDF8(game, core);
-    const u32 parameter_holder = frame.at(0u);
-    func_08847008(game, parameter_holder, argv);
-    const u32 target = word(game, parameter_holder);
+    GT_LOCAL(u32, parameter_holder, 0u);
+    func_08847008(game, &parameter_holder, argv);
+    const u32 target = parameter_holder;
     if (target == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885BE70_1> parameter = func_08846E50(game, target);
     func_088D4824(game, address_of(race->fC), parameter);
-    gt_core_holder_destroy(game, parameter_holder);
+    gt_core_holder_destroy(game, &parameter_holder);
 }
 
 } // namespace gt::game

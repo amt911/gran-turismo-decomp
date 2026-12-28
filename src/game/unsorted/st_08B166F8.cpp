@@ -162,10 +162,10 @@ GT_FUNCTION(0x08B195ECu, func_08B195EC, Void, (Game &game, Ptr<Object_08B18A58> 
     GT_FRAME(0x20u);
     const u32 pointer = source->f0;
     if (pointer != 0u && extra != 0u) {
-        const u32 temporary = frame.at(0u);
-        func_08B194E0(game, temporary, pointer, source->f4, extra, option);
-        func_08B18A58(game, destination, temporary);
-        func_08B18A98(game, temporary);
+        GT_LOCAL(Object_08B18A58, temporary, 0u);
+        func_08B194E0(game, pointer_cast<Object_08B194E0>(&temporary), pointer, source->f4, extra, option);
+        func_08B18A58(game, destination, &temporary);
+        func_08B18A98(game, &temporary);
     } else {
         destination->f0 = 0u;
         destination->f4 = 0u;

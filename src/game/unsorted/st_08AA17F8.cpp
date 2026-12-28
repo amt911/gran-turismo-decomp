@@ -53,18 +53,18 @@ static void assign_converted_103(Game &game, u32 target, u32 kind, u32 slot, u32
     }
     const u32 object = word(game, slot);
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 source = frame.at(4u);
-    call_virtual(game, object, 0xCu, {source, object});
-    const u32 converted = frame.at(8u);
-    call_address(game, converter, {converted, source});
-    const u32 result = frame.at(0xCu);
-    func_08A6D2D4(game, result, converted);
-    if (target != result) gt_core_holder_reset(game, target, word(game, result));
-    gt_core_holder_destroy(game, result);
-    const u32 converted_data = word(game, converted);
+    GT_LOCAL(u32, source, 4u);
+    call_virtual(game, object, 0xCu, {address_of(source), object});
+    GT_LOCAL(u32, converted, 8u);
+    call_address(game, converter, {address_of(converted), address_of(source)});
+    GT_LOCAL(u32, result, 0xCu);
+    func_08A6D2D4(game, &result, &converted);
+    if (target != address_of(result)) gt_core_holder_reset(game, target, result);
+    gt_core_holder_destroy(game, &result);
+    const u32 converted_data = converted;
       // the upper half of the empty string's address
     release_string_103(game.rt, game.ctx, converted_data, frame.at(1u));
-    release_string_103(game.rt, game.ctx, word(game, source), frame.at(0u));
+    release_string_103(game.rt, game.ctx, source, frame.at(0u));
 }
 
 // For kind 1 (argument 1): the object in the slot (argument 2) makes a string through its virtual +0xC, 0x08B85EB8 derives
@@ -78,10 +78,10 @@ GT_FUNCTION(0x08AA17F8u, adhoc_init_29CDAC_ErrorAbort, Void, (Game &game, u32, u
     if (object == 0u) gt_core_null_object_check(game);
     const u32 source = frame.at(8u);
     call_virtual(game, object, 0xCu, {source, object});
-    const u32 converted = frame.at(4u);
-    func_08B85EB8(game, converted, word(game, source), frame.at(2u));
-    func_08A5CEB8(game, 0x08CB2A14u, 0x08CB2A78u, 0xA3u, 0x08C8FBDCu, converted);
-    release_string_103(game.rt, game.ctx, word(game, converted), frame.at(1u));
+    GT_LOCAL(u32, converted, 4u);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&converted), word(game, source), frame.at(2u));
+    func_08A5CEB8(game, 0x08CB2A14u, 0x08CB2A78u, 0xA3u, 0x08C8FBDCu, &converted);
+    release_string_103(game.rt, game.ctx, converted, frame.at(1u));
     const u32 source_data = word(game, source);
     release_string_103(game.rt, game.ctx, source_data, frame.at(0u));
 }
@@ -90,20 +90,21 @@ GT_FUNCTION(0x08AA17F8u, adhoc_init_29CDAC_ErrorAbort, Void, (Game &game, u32, u
 // +0x5C, assigns it to the handle in argument 0 and returns that handle.
 GT_FUNCTION(0x08AA2178u, func_08AA2178, Void, (Game &game, u32 self, Ptr<Object_08A69A0C_1> holder)) {
     GT_FRAME(0x30u);
-    const u32 source = frame.at(4u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, source, 4u);
     const u32 object = holder->f0;
-    const u32 pointer = frame.at(8u);
+    GT_LOCAL(u32, pointer, 8u);
     if (object == 0u) gt_core_null_object_check(game);
-    call_virtual(game, object, 0x5Cu, {source, object});
+    call_virtual(game, object, 0x5Cu, {address_of(source), object});
     const Ptr<Object_08A695FC> made = func_08A5BC20(game, 0x18u, 4u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(made));
     made->f0 = 0x08CB6B88u;
-    func_08A6972C(game, address_of(made->f14), source);
-    put(game, frame.at(0u), made);
-    func_08A76AB4(game, pointer, frame.at(0u));
-    func_08A76ABC(game, self, pointer);
-    gt_core_holder_destroy(game, pointer);
-    func_08A69D68(game, source);
+    func_08A6972C(game, address_of(made->f14), &source);
+    local_0 = made;
+    func_08A76AB4(game, &pointer, address_of(local_0));
+    func_08A76ABC(game, self, &pointer);
+    gt_core_holder_destroy(game, &pointer);
+    func_08A69D68(game, &source);
 }
 
 // Takes what the holder's object (argument 1) returns from its virtual +0x4C, wraps it in a temporary smart pointer,
@@ -113,10 +114,10 @@ GT_FUNCTION(0x08AA2420u, func_08AA2420, Void, (Game &game, u32 self, Ptr<Object_
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, object, 0x4Cu, {object}).v0;
-    const u32 pointer = frame.at(0u);
-    func_08A5FA8C(game, pointer, value);
-    func_08A76ABC(game, self, pointer);
-    gt_core_holder_destroy(game, pointer);
+    GT_LOCAL(u32, pointer, 0u);
+    func_08A5FA8C(game, &pointer, value);
+    func_08A76ABC(game, self, &pointer);
+    gt_core_holder_destroy(game, &pointer);
 }
 
 // Assigns to the handle in argument 0 a float object holding the smallest result of virtual +0x54 over the `count`
@@ -132,11 +133,11 @@ GT_FUNCTION(0x08AA3850u, Math_min, Word, (Game &game, u32 target, s32 count, Ptr
             if (!(smallest < value)) smallest = value;
         }
     }
-    const u32 made = frame.at(0u);
-    adhoc_new_float_object(game, made, smallest);
-    const u32 pointer = word(game, made);
-    if (target != made) gt_core_holder_reset(game, target, pointer);
-    return gt_core_holder_destroy(game, made);
+    GT_LOCAL(u32, made, 0u);
+    adhoc_new_float_object(game, address_of(made), smallest);
+    const u32 pointer = made;
+    if (target != address_of(made)) gt_core_holder_reset(game, target, pointer);
+    return gt_core_holder_destroy(game, &made);
 }
 
 // Assigns to the handle in argument 0 a float object holding the largest result of virtual +0x54 over the `count`
@@ -152,11 +153,11 @@ GT_FUNCTION(0x08AA3928u, Math_max, Word, (Game &game, u32 target, s32 count, Ptr
             if (largest < value) largest = value;
         }
     }
-    const u32 made = frame.at(0u);
-    adhoc_new_float_object(game, made, largest);
-    const u32 pointer = word(game, made);
-    if (target != made) gt_core_holder_reset(game, target, pointer);
-    return gt_core_holder_destroy(game, made);
+    GT_LOCAL(u32, made, 0u);
+    adhoc_new_float_object(game, address_of(made), largest);
+    const u32 pointer = made;
+    if (target != address_of(made)) gt_core_holder_reset(game, target, pointer);
+    return gt_core_holder_destroy(game, &made);
 }
 
 // (target handle, kind, slot): for kind 1, assigns the slot object's value converted by 0x08AA4748 to the target.
@@ -179,21 +180,21 @@ GT_FUNCTION(0x08AA6B80u, func_08AA6B80, Void, (Game &game, Ptr<Object_08AA6908_1
     const Ptr<u32> end = strings->f4;
     const Ptr<u32> begin = pointer_cast<u32>(self->f1C.f0);
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
-    const u32 filler = frame.at(4u);
-    put(game, filler, 0x08D74FD0u + 0xCu);
+    GT_LOCAL(u32, filler, 4u);
+    filler = 0x08D74FD0u + 0xCu;
     if (count < size) {
         func_08C311E0(game, strings, begin + count * 4u, self->f1C.f4);
     } else {
-        func_08C30F28(game, strings, self->f1C.f4, count - size, filler);
+        func_08C30F28(game, strings, self->f1C.f4, count - size, &filler);
     }
-    release_string_103(game.rt, game.ctx, word(game, filler), frame.at(1u));
-    const u32 text = frame.at(8u);
+    release_string_103(game.rt, game.ctx, filler, frame.at(1u));
+    GT_LOCAL(Object_08AA6908, text, 8u);
     u32 index = 0u;
     do {
         const Ptr<u32> entries = pointer_cast<u32>(self->f1C.f0);
-        func_08AA6908(game, text, self);
-        func_08B855E0(game, entries + index * 4u, text);
-        const u32 text_data = word(game, text);
+        func_08AA6908(game, &text, self);
+        func_08B855E0(game, entries + index * 4u, &text.f0);
+        const u32 text_data = text.f0;
         ++index;
         release_string_103(game.rt, game.ctx, text_data, frame.at(0u));
     } while (count != index);

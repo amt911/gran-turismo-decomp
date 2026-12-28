@@ -412,6 +412,9 @@ GT_FUNCTION(0x08C3C874u, func_08C3C874, Word, (Game &game, Ptr<Object_08C3C874> 
 // +0/+4/+8), moving the tail right when there is room and reallocating to twice the element count when full.
 GT_FUNCTION(0x08C3C898u, func_08C3C898, Void, (Game &game, Ptr<Object_08C3C898> self, Ptr<Object_08C3C7F0> position, Ptr<Object_08C3C898_2> value)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const s32 magic = static_cast<s32>(0xAAAAAAABu);
     Ptr<Object_08C3C7F0_1> end = self->f4;
 
@@ -429,16 +432,16 @@ GT_FUNCTION(0x08C3C898u, func_08C3C898, Void, (Game &game, Ptr<Object_08C3C898> 
             static_cast<u32>(static_cast<std::int64_t>(shifted) * static_cast<std::int64_t>(magic)));
         self->f4 = end + 0xCu;
         const u32 value_first = value->f0;
-        put(game, frame.at(0x0Cu), value->f8);
-        put(game, frame.at(0x04u), value_first);
-        put(game, frame.at(0x08u), value->f4);
+        local_C = value->f8;
+        local_4 = value_first;
+        local_8 = value->f4;
         for (s32 moved = 0; moved < shift; ++moved) {
             destination -= 0xCu;
             for (u32 i = 0; i < 0xCu; i += 4u) put(game, destination + 0xCu + i, word(game, destination + i));
         }
-        position->f0[0u].f4 = word(game, frame.at(0x08u));
-        position->f0[0u].f0 = word(game, frame.at(0x04u));
-        position->f0[0u].f8 = word(game, frame.at(0x0Cu));
+        position->f0[0u].f4 = local_8;
+        position->f0[0u].f0 = local_4;
+        position->f0[0u].f8 = local_C;
         return;
     }
 
@@ -791,13 +794,15 @@ GT_FUNCTION(0x08C3D12Cu, func_08C3D12C, Void, (Game &game, Ptr<Object_08C3D0C8> 
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (count == 0u) return;`; `if (!(room < count)) {`; `if (count < tail) {`; `if (0x3FFFFFFFu - size < count) (void)call_set(rt, ctx, 0x08B5ADDCu, {0x08CB4930u});`; `const u32 larger = size < count ? count : size;`; `if (total < size) total = 0x3FFFFFFFu;`; `if (0x3FFFFFFFu < total) (void)call_set(rt, ctx, 0x08B5A9C8u, {});`; `if (old_block != 0u) (void)call_set(rt, ctx, 0x08B64654u, {old_block});`
 GT_FUNCTION(0x08C3D298u, func_08C3D298, Void, (Game &game, Ptr<Object_08C3D0C8> self, Ptr<Object_08C3D0A4_1> position, u32 count, Ptr<Object_08C3D074_2> value)) {
     GT_FRAME(0x40u);
-    put(game, frame.at(0x10u), count);  // the delay slot of the beqz
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_10, 0x10u);
+    local_10 = count;  // the delay slot of the beqz
     if (count == 0u) return;
     const Ptr<Object_08C3D0A4_1> end = self->f4;
     const u32 room = static_cast<u32>(signed_of(self->f8 - end) >> 2);
     if (!(room < count)) {
-        const u32 copy = frame.at(4u);
-        put(game, copy, value->f0);
+        GT_LOCAL(Object_08C3D0A4_2, copy, 4u);
+        copy.f0 = value->f0;
         const u32 tail_bytes = end - position;
         const u32 tail = static_cast<u32>(signed_of(tail_bytes) >> 2);
         if (count < tail) {
@@ -806,20 +811,20 @@ GT_FUNCTION(0x08C3D298u, func_08C3D298, Void, (Game &game, Ptr<Object_08C3D0C8> 
             self->f4 = self->f4 + step;  // the delay slot of the jal
             const u32 overlap = (end - step - position) & ~3u;
             gt_libc_memmove(game, end - overlap, address_of(position->f0), overlap);
-            func_08C3D0A4(game, pointer_cast<u32>(position), position + step, copy);
+            func_08C3D0A4(game, pointer_cast<u32>(position), position + step, &copy);
         } else {
-            func_08C3CF94(game, pointer_cast<u32>(end), count - tail, copy);
+            func_08C3CF94(game, pointer_cast<u32>(end), count - tail, pointer_cast<Object_08C3CF6C_2>(&copy));
             const Ptr<Object_08C3D0A4_1> grown = self->f4 + ((count - tail) << 2);
             self->f4 = grown;
             gt_libc_memmove(game, address_of(grown->f0), address_of(position->f0), tail_bytes);
             self->f4 = self->f4 + (tail << 2);
-            func_08C3D0A4(game, pointer_cast<u32>(position), end, copy);
+            func_08C3D0A4(game, pointer_cast<u32>(position), end, &copy);
         }
         return;
     }
     const Ptr<Object_08AC9CC8_begin> begin = self->f0;
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
-    put(game, frame.at(4u), size);
+    local_4 = size;
     if (0x3FFFFFFFu - size < count) (void)func_08B5ADDC(game, 0x08CB4930u);
     const u32 larger = size < count ? count : size;
     u32 total = size + larger;
@@ -830,9 +835,9 @@ GT_FUNCTION(0x08C3D298u, func_08C3D298, Void, (Game &game, Ptr<Object_08C3D0C8> 
     u32 head = position - self->f0;
     gt_libc_memmove(game, pointer_cast<u8>(block), pointer_cast<u8>(self->f0), head);
     Ptr<u8> cursor = block + head;
-    func_08C3D09C(game, pointer_cast<u32>(cursor), word(game, frame.at(0x10u)), value);
+    func_08C3D09C(game, pointer_cast<u32>(cursor), local_10, value);
     const Ptr<Object_08C3D0A4_1> current_end = self->f4;
-    cursor += word(game, frame.at(0x10u)) << 2;
+    cursor += local_10 << 2;
     const u32 rest = current_end - position;
     gt_libc_memmove(game, cursor, address_of(position->f0), rest);
     const Ptr<Object_08AC9CC8_begin> old_block = self->f0;
@@ -1519,6 +1524,7 @@ GT_FUNCTION(0x08C3EACCu, func_08C3EACC, Word, (Game &game, Ptr<Object_08C3EACC> 
 GT_FUNCTION(0x08C3ED78u, func_08C3ED78, Void, (Game &game, Ptr<Object_08C3E840> first, Ptr<Object_08C3E840_1> last)) {
     float kept_f0 = 0.0f;
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08C3E6F0_3, local_0, 0u);
     const s32 size = static_cast<s32>(last - first);
     const bool small = (size >> 3) < 2;
     if (!small) {
@@ -1530,14 +1536,14 @@ GT_FUNCTION(0x08C3ED78u, func_08C3ED78, Void, (Game &game, Ptr<Object_08C3E840> 
             const u32 key_value = word(game, pivot - 4u);
             kept_f0 = Ptr<Object_08C3ED78_pivot>(pivot)->f0;
             const u32 key = first->f0;
-            put(game, frame.at(0u), key_value);
-            put_float(game, frame.at(4u), kept_f0);
+            local_0.f0 = key_value;
+            local_0.f4 = kept_f0;
             const s32 count = rest >> 3;
             hole -= 8u;
             const u32 second = bits(first->f4);
             Ptr<Object_08C3E840_1>(hole)->f0 = key;
             bits(Ptr<Object_08C3E840_1>(hole)->f4) = second;
-            func_08C3E6F0(game, pointer_cast<Object_08C3E628>(first), 0u, static_cast<u32>(count), frame.at(0u));
+            func_08C3E6F0(game, pointer_cast<Object_08C3E628>(first), 0u, static_cast<u32>(count), &local_0);
             pivot -= 8u;
             rest -= 8;
             more = count >= 2;

@@ -61,11 +61,11 @@ GT_FUNCTION(0x08B42204u, func_08B42204, Word, (Game &game, Ptr<Object_08B08450> 
 // Builds a local block from argument 2 (0x08B3FF90, then 0x08B3FA3C with 0x4E9C) and passes it to the virtual +0x60 of the helper at +0xB0.
 GT_FUNCTION(0x08B4257Cu, func_08B4257C, Void, (Game &game, Ptr<Object_08B4257C> self, u32, Ptr<Object_08B3F7CC> source)) {
     GT_FRAME(0x30u);
-    const u32 block = frame.at(0u);
-    func_08B3FF90(game, block, source);
-    func_08B3FA3C(game, block, 0x4E9Cu);
+    GT_LOCAL(Object_08B3F7CC, block, 0u);
+    func_08B3FF90(game, &block, source);
+    func_08B3FA3C(game, pointer_cast<Object_08B3FA3C>(&block), 0x4E9Cu);
     const u32 helper = self->fB0;
-    call_virtual(game, helper, 0x60u, {helper, 0x2714u, self + 0x990u, 0x348u, block, 1u});
+    call_virtual(game, helper, 0x60u, {helper, 0x2714u, self + 0x990u, 0x348u, address_of(block), 1u});
 }
 
 // If the virtual +0xA4 allows it, looks up a record with 0x08B4043C and returns its first half-word; -1 otherwise.
@@ -73,10 +73,10 @@ GT_FUNCTION(0x08B42974u, func_08B42974, Word, (Game &game, Ptr<Object_08B08450> 
     GT_FRAME(0x60u);
     u32 result = 0xFFFFFFFFu;
     if (call_virtual(game, self, 0xA4u, {self}).v0 != 0u) {
-        const u32 record = frame.at(0u);
-        func_08B3F478(game, record);
-        const u32 found = func_08B4043C(game, self, record);
-        const u32 number = u16_at(game, record);
+        GT_LOCAL(Object_08B3E788, record, 0u);
+        func_08B3F478(game, &record);
+        const u32 found = func_08B4043C(game, self, &record);
+        const u32 number = record.f0;
         if (found != 0u) result = number;
     }
     return result;
@@ -87,10 +87,10 @@ GT_FUNCTION(0x08B429D0u, func_08B429D0, Word, (Game &game, Ptr<Object_08B08450> 
     const u32 flag = a4 & 0xFFu;
     GT_FRAME(0x70u);
     if (call_virtual(game, self, 0xA4u, {self}).v0 != 0u && call_virtual(game, self, 0xA0u, {self}).v0 == 0u) {
-        const u32 record = frame.at(0u);
-        func_08B3F478(game, record);
-        if (func_08B4043C(game, self, record) != 0u) {
-            return func_08B40950(game, self, record, event, data, size, flag);
+        GT_LOCAL(Object_08B3E788, record, 0u);
+        func_08B3F478(game, &record);
+        if (func_08B4043C(game, self, &record) != 0u) {
+            return func_08B40950(game, self, pointer_cast<Object_08B40950_1>(&record), event, data, size, flag);
         }
     }
     return 0u;
@@ -100,6 +100,7 @@ GT_FUNCTION(0x08B429D0u, func_08B429D0, Word, (Game &game, Ptr<Object_08B08450> 
 // with both clocks, sends it every matching item of the first used list, and finishes with event 0x4E26.
 GT_FUNCTION(0x08B43FC8u, func_08B43FC8, Void, (Game &game, Ptr<Object_08B08450> self, u32 a1, u32, Ptr<Object_08B43FC8_3> message, u32 a4, u32, u32 a6, u32 a7)) {
     GT_FRAME(0x70u);
+    GT_LOCAL(u32, local_0, 0u);
     if (a4 != 0x10u) return;
     const Ptr<Object_08B42618_1> slot = func_08B3F098(game, address_of(self->f8DC), a1, a6, a7);
     if (slot == 0u) return;
@@ -140,7 +141,7 @@ GT_FUNCTION(0x08B43FC8u, func_08B43FC8, Void, (Game &game, Ptr<Object_08B08450> 
             const u32 field_1C = item->f1C;
             const Ptr<Object_08838DA8_1> field_4 = item->f4;
             const u32 slot_id = slot->f0;
-            put(game, frame.at(0u), slot_id);
+            local_0 = slot_id;
             func_08B42E74(game, self, number, field_28, group, field_18, field_1C, pointer_cast<u8>(field_4), field_8);
         }
     }

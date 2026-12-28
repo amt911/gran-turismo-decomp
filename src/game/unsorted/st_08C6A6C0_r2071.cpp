@@ -88,20 +88,26 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C5
     const Ptr<Object_08C6A6C0_1> stream_a = a1;
     const Ptr<Object_08C6A6C0_2> stream_b = a2;
     GT_FRAME(0x80u);
+    GT_LOCAL(u32, local_30, 0x30u);
+    GT_LOCAL(u32, local_34, 0x34u);
+    GT_LOCAL(u32, local_38, 0x38u);
+    GT_LOCAL(u32, local_3C, 0x3Cu);
+    GT_LOCAL(u32, local_40, 0x40u);
+    GT_LOCAL(u32, local_44, 0x44u);
     // The flag word pointer, the output pointer, b's node and the second name's state live in the frame and are read back from it.
-    const auto flags = [&] { return word(game, frame.at(0x38u)); };
-    const auto out = [&] { return word(game, frame.at(0x3Cu)); };
-    const auto b_node = [&] { return word(game, frame.at(0x30u)); };
-    const auto name_18 = [&] { return word(game, frame.at(0x34u)) != 0u; };
+    const auto flags = [&] { return local_38; };
+    const auto out = [&] { return local_3C; };
+    const auto b_node = [&] { return local_30; };
+    const auto name_18 = [&] { return local_34 != 0u; };
     const u32 format_flags = format->fC;
     Ptr<Object_08C6A6C0_a_node> a_node = stream_a->f0;
     const u32 b_start = stream_b->f0;
     u32 a_value = stream_a->f4;
     u32 b_value = stream_b->f4;
-    put(game, frame.at(0x3Cu), a5);
-    put(game, frame.at(0x40u), 0u);
-    put(game, frame.at(0x44u), 0u);
-    put(game, frame.at(0x38u), a4);
+    local_3C = a5;
+    local_40 = 0u;
+    local_44 = 0u;
+    local_38 = a4;
 
     if ((format_flags & 1u) == 0u) {
         // Without the flag the value is parsed as a number: only 0 and 1 are valid.
@@ -158,13 +164,13 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C5
         }
         a_current = a_value;
     }
-    put(game, frame.at(0x30u), 0u);
+    local_30 = 0u;
     u32 b_current = 0xFFFFFFFFu;
     if (b_start != 0u) {
-        put(game, frame.at(0x30u), b_start);
+        local_30 = b_start;
         if (b_value == 0xFFFFFFFFu) {
             b_value = peek_character_r2071(game.rt, game.ctx, b_start);
-            if (b_value == 0xFFFFFFFFu) put(game, frame.at(0x30u), 0u);
+            if (b_value == 0xFFFFFFFFu) local_30 = 0u;
         }
         b_current = b_value;
     }
@@ -173,7 +179,7 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C5
     bool check_lengths = false;
     u32 index = 0u;
     bool name_20 = true;  // the name at +0x1C (length +0x20) still matches
-    put(game, frame.at(0x34u), 1u);  // the name at +0x14 (length +0x18) still matches
+    local_34 = 1u;  // the name at +0x14 (length +0x18) still matches
     if ((a_current == 0xFFFFFFFFu) == (b_current == 0xFFFFFFFFu)) {
         if (item->f20 == 0u) {
             put8(game, out(), 0u);
@@ -207,11 +213,11 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C5
             }
             if (name_18()) {
                 if (index >= item->f18) {
-                    put(game, frame.at(0x34u), 1u);
+                    local_34 = 1u;
                     check_lengths = true;
                     break;
                 }
-                put(game, frame.at(0x34u), s8_at(game, item->f14 + index) == signed_of(character) ? 1u : 0u);
+                local_34 = s8_at(game, item->f14 + index) == signed_of(character) ? 1u : 0u;
             }
             if (!name_20 && !name_18()) {
                 put(game, flags(), word(game, flags()) | 4u);
@@ -235,7 +241,7 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C5
             if (b_node() != 0u) {
                 if (b_value == 0xFFFFFFFFu) {
                     b_value = peek_character_r2071(game.rt, game.ctx, b_node());
-                    if (b_value == 0xFFFFFFFFu) put(game, frame.at(0x30u), 0u);
+                    if (b_value == 0xFFFFFFFFu) local_30 = 0u;
                 }
                 b_next = b_value;
             }

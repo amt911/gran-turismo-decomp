@@ -31,14 +31,16 @@ u32 assign_and_destroy_797(Game &game, u32 destination, u32 temporary) {
 // what 0x08A76AAC builds when there is none.
 GT_FUNCTION(0x08A2F3FCu, MPDINetwork_getNP, Word, (Game &game, u32 destination)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 owner = func_08B099C8(game, word(game, 0x08CF6648u));
     if (owner != 0u) {
         func_08A31D60(game);
-        func_08A32174(game, frame.at(4u));
-        return assign_and_destroy_797(game, destination, frame.at(4u));
+        func_08A32174(game, &local_4);
+        return assign_and_destroy_797(game, destination, address_of(local_4));
     }
-    func_08A76AAC(game, frame.at(0u), 0x08CF6ED8u);
-    return assign_and_destroy_797(game, destination, frame.at(0u));
+    func_08A76AAC(game, address_of(local_0), 0x08CF6ED8u);
+    return assign_and_destroy_797(game, destination, address_of(local_0));
 }
 
 // Replaces the reference stored at `destination` with the one at `source_slot`: calls its virtual +0xC to take a new one,

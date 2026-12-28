@@ -20,9 +20,10 @@ GT_FUNCTION(0x088A66A4u, func_088A66A4, Void, (Game &game, u32 self, u32, u32 co
     u32 ended = 0u;
     {
         GT_FRAME(0x40u);
-        put(game, frame.at(0u), self);
+        GT_LOCAL(u32, local_0, 0u);
+        local_0 = self;
         const u32 condition = SpecDB_get_course_condition(game, course, extra);
-        const Ptr<Object_0892C9F0> records = word(game, word(game, frame.at(0u))) + 0x38u;
+        const Ptr<Object_0892C9F0> records = word(game, local_0) + 0x38u;
         Ptr<Object_0892C9F0> record = records;
         u32 walked = 0u;
         for (;;) {
@@ -30,7 +31,7 @@ GT_FUNCTION(0x088A66A4u, func_088A66A4, Void, (Game &game, u32 self, u32, u32 co
             const u32 rear = func_08932DA0(game, record);
             if (condition == 0u) {
                 if (front == first_wanted || front == second_wanted || rear == first_wanted || rear == second_wanted) {
-                    const Ptr<Object_0892C9F0> selected = CarParameter_selected_block_address(game, word(game, frame.at(0u)));
+                    const Ptr<Object_0892C9F0> selected = CarParameter_selected_block_address(game, local_0);
                     const u64 found = func_08932558(game, selected);
                     func_08934F78(game, static_cast<u32>(found), static_cast<u32>(found >> 32));
                     const u64 pair_a = func_0893389C(game);
@@ -52,9 +53,9 @@ GT_FUNCTION(0x088A66A4u, func_088A66A4, Void, (Game &game, u32 self, u32, u32 co
             ++record;
         }
 
-        CarParameter_begin_parts_change(game, word(game, frame.at(0u)));
+        CarParameter_begin_parts_change(game, local_0);
         const auto rekey = [&](u32 kind) {
-            const Ptr<Object_088A66A4_owner> owner = word(game, word(game, frame.at(0u)));
+            const Ptr<Object_088A66A4_owner> owner = word(game, local_0);
             return func_0892F95C(game, owner->f4C0, kind, first_wanted);
         };
         const auto rewrite = [&](u64 value) {
@@ -69,7 +70,7 @@ GT_FUNCTION(0x088A66A4u, func_088A66A4, Void, (Game &game, u32 self, u32, u32 co
         }
         const u64 rear_key = rekey(0x1Au);
         if (rear_key != ~u64{0}) rewrite(rear_key);
-        ended = word(game, frame.at(0u));
+        ended = local_0;
     }
     CarParameter_end_parts_change(game, ended);
 }
@@ -99,12 +100,13 @@ GT_FUNCTION(0x088AC10Cu, func_088AC10C, Void, (Game &game, Ptr<Object_088AC10C> 
 // Runs 0x08B4AC0C with the two floats (f12, f13) on the vector at object+8 and on the eight 0x44-byte entries from +0x74.
 GT_FUNCTION(0x088AC66Cu, func_088AC66C, Void, (Game &game, Ptr<Object_088AB42C> object, float x, float y)) {
     GT_FRAME(0x20u);
-    put_float(game, frame.at(0u), x);
-    put_float(game, frame.at(4u), y);
-    func_08B4AC0C(game, address_of(object->f4.f4), address_of(object->f4.f4), frame.at(0u));
+    GT_LOCAL(float[2], local_0, 0u);
+    local_0[0] = x;
+    local_0[1] = y;
+    func_08B4AC0C(game, address_of(object->f4.f4), address_of(object->f4.f4), &local_0[0]);
     Ptr<Object_088AC66C_entry> entry = object + 0x74u;
     for (u32 index = 0u; index != 8u; ++index, ++entry) {
-        func_08B4AC0C(game, address_of(entry->f0), address_of(entry->f0), frame.at(0u));
+        func_08B4AC0C(game, address_of(entry->f0), address_of(entry->f0), &local_0[0]);
     }
 }
 

@@ -123,13 +123,13 @@ GT_FUNCTION(0x088BAE08u, func_088BAE08, Void, (Game &game, Ptr<Object_088BAE08> 
 GT_FUNCTION(0x088BE160u, func_088BE160, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088BB57C> state = self->f24;
-    const u32 sequence = frame.at(0u);
-    func_088C50B8(game, sequence, self->f1C, state->f10);
-    const u32 length = word(game, sequence);
+    GT_LOCAL(Object_088C50B8, sequence, 0u);
+    func_088C50B8(game, &sequence, self->f1C, state->f10);
+    const u32 length = sequence.f0;
     func_088BB57C(game, state);
     s32 previous_index = signed_of(state->f11) - 1;
     if (previous_index < 0) previous_index = signed_of(static_cast<u32>(previous_index) + length);
-    const Ptr<Object_088BE160_entry> entry = func_088C50C4(game, sequence, static_cast<u32>(previous_index));
+    const Ptr<Object_088BE160_entry> entry = func_088C50C4(game, pointer_cast<Object_088C50C4>(&sequence), static_cast<u32>(previous_index));
     if (entry->f2 >= -0x7E) {
         const u32 kind_now = state->f13;
         const float value = state->f1C;
@@ -138,8 +138,8 @@ GT_FUNCTION(0x088BE160u, func_088BE160, Void, (Game &game, Ptr<Object_088BBA00_1
     }
     u32 position = state->f11;
     if (position == length) position = 0u;
-    const u32 key = func_088C5324(game, sequence, position);
-    const Ptr<u8> code = func_088C50C4(game, sequence, key);
+    const u32 key = func_088C5324(game, &sequence.f0, position);
+    const Ptr<u8> code = func_088C50C4(game, pointer_cast<Object_088C50C4>(&sequence), key);
     const u32 kind = *code;
     state->f13 = kind;
     if (kind == 0u) {
@@ -221,6 +221,7 @@ GT_FUNCTION(0x088BF978u, func_088BF978, Void, (Game &game, u32 index, u32 a1, Pt
 // restarted; then states 7 and 9 run 0x088BD0C4, any other updates, drops bit 0 of the flags at +0x2C and calls 0x088BFE70.
 GT_FUNCTION(0x088C066Cu, func_088C066C, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_088BC574_2, local_0, 0u);
     const Ptr<Object_088BB57C> record = self->f24;
     const float saved_value = record->f28;
     func_088BCA5C(game, self);
@@ -242,7 +243,7 @@ GT_FUNCTION(0x088C066Cu, func_088C066C, Void, (Game &game, Ptr<Object_088BBA00_1
         const Ptr<Object_088B8F38_1> flags = self->f2C;
         const u32 value = flags->f0 & ~1u;
         flags->f0 = value;
-        func_088BFE70(game, self, frame.at(0u));
+        func_088BFE70(game, self, &local_0);
     }
 }
 
@@ -251,6 +252,8 @@ GT_FUNCTION(0x088C066Cu, func_088C066C, Void, (Game &game, Ptr<Object_088BBA00_1
 GT_FUNCTION(0x088C2724u, func_088C2724, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
     const Ptr<Object_088BC9A8> members = address_of(self->f4);
     GT_FRAME(0x90u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
     const Ptr<Object_088BB57C> record = self->f24;
     record->f68 = 1u;
     Ptr<CarRecord> first = self->f4.f0;
@@ -298,12 +301,12 @@ GT_FUNCTION(0x088C2724u, func_088C2724, Void, (Game &game, Ptr<Object_088BBA00_1
     if (mode == 3) record->fE = 1u;
     if (record->fE != 0u) return;
 
-    const u32 sequence = frame.at(8u);
-    func_088C50B8(game, sequence, follower, record->f10);
-    const s32 length = s32_at(game, sequence);
+    GT_LOCAL(Object_088C50B8, sequence, 8u);
+    func_088C50B8(game, &sequence, follower, record->f10);
+    const s32 length = s32_at(game, address_of(sequence));
     s32 index = length + signed_of(record->f11) - 1;
     while (index >= length) index -= length;
-    const Ptr<Object_088C2724_step> step = func_088C50C4(game, sequence, static_cast<u32>(index));
+    const Ptr<Object_088C2724_step> step = func_088C50C4(game, pointer_cast<Object_088C50C4>(&sequence), static_cast<u32>(index));
     float span = step->f18;
     if (span < 0.0f) span = -span;
     if (span != 0.0f && !(1200.0f <= span)) {
@@ -334,9 +337,9 @@ GT_FUNCTION(0x088C2724u, func_088C2724, Void, (Game &game, Ptr<Object_088BBA00_1
     const float dy = float_at(game, frame.at(0x3Cu)) - anchor_now->f14;
     const float angle = func_08B4A430(game, -dx, dy);
     const Ptr<Object_088BC31C_scale_object> anchor_last = members->f4;
-    put_float(game, frame.at(4u), angle);
-    put_float(game, frame.at(0u), anchor_last->f704);
-    float turn = func_0893C60C(game, frame.at(4u), frame.at(0u));
+    local_4 = angle;
+    local_0 = anchor_last->f704;
+    float turn = func_0893C60C(game, &local_4, &local_0);
     if (turn < 0.0f) turn = -turn;
     if (float_of(0x3DD67750u) < turn) record->fE = 1u;
 }

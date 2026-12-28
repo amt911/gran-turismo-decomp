@@ -44,12 +44,12 @@ using namespace st_08B0BCBC_r2219;
 // v0 = 1 when every entry went through, 0 when the archive did not open, an entry aborted or one failed.
 GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> object, u32 source, u32 prefix, u32 root, u32 buffer_size)) {
     GT_FRAME(0x520u);
-    const u32 chunk = frame.at(0x0u);
-    const u32 request = frame.at(0x8u);
+    GT_LOCAL(u32[2], chunk, 0u);
+    GT_LOCAL(u32[2], request, 8u);
     const u32 path = frame.at(0x10u);
     const u32 other = frame.at(0x20u);
     const u32 status = frame.at(0x60u);
-    const u32 name_buffer = frame.at(0xE0u);
+    GT_LOCAL(u8, name_buffer, 0xE0u);
     const u32 archive = frame.at(0x1E0u);
     const u32 writer = frame.at(0x2F8u);
     put(game, frame.at(0x4E0u), prefix);
@@ -114,18 +114,18 @@ GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> 
                         const u32 size = signed_of(left) < signed_of(buffer_size) ? left : buffer_size;
                         const u32 end = done + size;
                         const u32 padding = signed_of(length) < signed_of(end) ? end - length : 0u;
-                        put(game, request + 4u, size);
-                        put(game, request, buffer);
-                        const u32 got = func_08B0C650(game, archive, request);
+                        request[1] = size;
+                        request[0] = buffer;
+                        const u32 got = func_08B0C650(game, archive, address_of(request[0]));
                         const u32 useful = got - padding;
                         done += got;
                         if (signed_of(got) < signed_of(size)) {
                             complete = false;
                             break;
                         }
-                        put(game, chunk, buffer);
-                        put(game, chunk + 4u, useful);
-                        const u32 wrote = func_08B0C508(game, writer, chunk);
+                        chunk[0] = buffer;
+                        chunk[1] = useful;
+                        const u32 wrote = func_08B0C508(game, writer, address_of(chunk[0]));
                         if (signed_of(wrote) < signed_of(useful)) {
                             complete = false;
                             break;
@@ -138,10 +138,10 @@ GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> 
                 const Ptr<Object_08B0BCBC_name> name = __builtin_bswap32(word(game, object->f4 + name_field));
                 if (name->f0 != '.' || name->f1 != '.') {
                     const Ptr<u8> prefix_now = word(game, frame.at(0x4E0u));
-                    put(game, path, name_buffer);
+                    put(game, path, address_of(name_buffer));
                     put(game, path + 4u, 0x80u);
                     put(game, path + 8u, 0u);
-                    put8(game, name_buffer, 0u);
+                    name_buffer = 0u;
                     func_08B23928(game, path, prefix_now);
                     func_08B23A70(game, path, __builtin_bswap32(word(game, object->f4 + name_field)));
                     if (!complete) {
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> 
                         put(game, other + 4u, 0x80u);
                         put(game, other + 8u, 0u);
                         put8(game, frame.at(0x160u), 0u);
-                        func_08B1CBFC(game, other, name_buffer);
+                        func_08B1CBFC(game, other, &name_buffer);
                         func_08B238C0(game, other);
                         func_08B0EC60(game, frame.at(0x450u), word(game, other));
                         copy_record_r2219(game, status, frame.at(0x450u));

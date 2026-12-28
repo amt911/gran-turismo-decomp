@@ -133,6 +133,7 @@ GT_FUNCTION(0x08BD44C4u, func_08BD44C4, Word, (Game &game, Ptr<Object_08BD343C> 
 // func_08AF1068(block, target, !func_08AF29C4(target)).
 GT_FUNCTION(0x08BD4724u, func_08BD4724, Void, (Game &game, Ptr<Object_08BD2DF4> self, Ptr<Object_08AF1068_1> target)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(Object_08BD2EB4_1, local_0, 0u);
     const u32 code = func_08BD2DC4(game, target, static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, self + 0x14u)))));
     if (self->f10 != 1u) {
         const u32 index = self->fC;
@@ -154,8 +155,8 @@ GT_FUNCTION(0x08BD4724u, func_08BD4724, Void, (Game &game, Ptr<Object_08BD2DF4> 
         const Ptr<Object_08BD4724_end> end = entry + table->f10 * 0x30u;
         for (u32 index = 0u; entry != end; entry += 0x30u, ++index) {
             if (func_089063A8(game, table, code, index) == 0u) continue;
-            put(game, frame.at(0u), index);
-            const Ptr<Object_08BD2F48> slot = func_08BD2EB4(game, self, frame.at(0u));
+            local_0.f0 = index;
+            const Ptr<Object_08BD2F48> slot = func_08BD2EB4(game, self, &local_0);
             const float answer = func_08906304(game, word(game, frame.at(0x20u)), entry + 4u);
             const float weight = answer;
             func_08AF10C4(game, block, slot, weight);
@@ -178,6 +179,7 @@ GT_FUNCTION(0x08BD4724u, func_08BD4724, Void, (Game &game, Ptr<Object_08BD2DF4> 
 GT_FUNCTION(0x08BD48FCu, func_08BD48FC, Word, (Game &game, Ptr<Object_08BD2DF4> self, Ptr<Object_08909B30_1> argument_value)) {
     u32 result = 0u;
     GT_FRAME(0x50u);
+    GT_LOCAL(Object_08BD2EB4_1, local_0, 0u);
     const u32 kind = self->f10;
     if (kind == 3u) {
         return func_08AF2978(game, argument_value, self, self->f18);
@@ -205,8 +207,8 @@ GT_FUNCTION(0x08BD48FCu, func_08BD48FC, Word, (Game &game, Ptr<Object_08BD2DF4> 
     if (record == end) return span;
     do {
         if ((result = func_089063A8(game, object, key, entry_index)) != 0u) {
-            put(game, frame.at(0u), entry_index);
-            const Ptr<Object_08BD2F48> value = func_08BD2EB4(game, self, frame.at(0u));
+            local_0.f0 = entry_index;
+            const Ptr<Object_08BD2F48> value = func_08BD2EB4(game, self, &local_0);
             const float formatted = func_08906304(game, formatter, record + 4u);
             result = func_08AF2978(game, argument_value, value, formatted);
         }

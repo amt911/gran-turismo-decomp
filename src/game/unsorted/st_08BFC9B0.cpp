@@ -64,14 +64,15 @@ GT_FUNCTION(0x08BFC9B0u, func_08BFC9B0, Word, (Game &game, u32 self, u32 base, u
 // which is stored to out (unless out is the local itself) and then destroyed.
 GT_FUNCTION(0x08C00298u, func_08C00298, Word, (Game &game, u32 self, u32 out, Ptr<Object_08C00298_2> base_slot)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 base = base_slot->f0;
     const Method_r517 first = bind_method_r517(game, self + 0x14u, base);
     const u32 middle = call_pointer(game, first.target, {first.object, first.code, base, first.adjust}).v0;
     const Method_r517 second = bind_method_r517(game, self + 0x1Cu, middle);
     const u32 result = call_pointer(game, second.target, {second.object, middle}).v0;
-    func_08B8C564(game, frame.at(0u), result);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08B8C564(game, address_of(local_0), result);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Calls the getter method at self+0x14 on *base_slot, converts source with 0x08B8C5D4 to a float and passes it
@@ -124,14 +125,15 @@ GT_FUNCTION(0x08C104F0u, func_08C104F0, Word, (Game &game, u32 self, u32 base)) 
 // which is stored to out (unless out is the local itself) and then destroyed.
 GT_FUNCTION(0x08C13EC0u, func_08C13EC0, Word, (Game &game, u32 self, u32 out, Ptr<Object_08C13EC0_2> base_slot)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 base = base_slot->f0;
     const Method_r517 first = bind_method_r517(game, self + 0x14u, base);
     const u32 middle = call_pointer(game, first.target, {first.object, first.code, base, first.adjust}).v0;
     const Method_r517 second = bind_method_r517(game, self + 0x1Cu, middle);
     const u32 result = call_pointer(game, second.target, {second.object, middle}).v0;
-    func_08BE9040(game, frame.at(0u), result);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08BE9040(game, address_of(local_0), result);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace gt::game

@@ -53,9 +53,10 @@ GT_FUNCTION(0x08931CA0u, func_08931CA0, Word, (Game &game, Ptr<Object_08838DA8> 
 // stored at self+0x18 and the function returns 1, otherwise 0.
 GT_FUNCTION(0x08931FF0u, func_08931FF0, Word, (Game &game, Ptr<Object_08838DA8> self, u32 a1, u32 value2, u32 value3)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08936748_4, local_0, 0u);
     func_08931B20(game, self);
     const Ptr<Object_08936748> handle = func_089363FC(game);
-    const Ptr<Object_08936748_result> found = func_08936748(game, handle, a1, value2, value3, frame.at(0u));
+    const Ptr<Object_08936748_result> found = func_08936748(game, handle, a1, value2, value3, &local_0);
     u32 answer = 0u;
     if (found != 0u) {
         self->f18 = found;

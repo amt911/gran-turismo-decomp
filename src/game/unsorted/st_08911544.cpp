@@ -137,16 +137,17 @@ GT_FUNCTION(0x0891635Cu, func_0891635C, Void, (Game &game, Ptr<Object_0891635C> 
 // copy; returns what that call leaves in v0.
 GT_FUNCTION(0x089163C4u, func_089163C4, Void, (Game &game, u32, Ptr<Vector4> source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(float[4], local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x10u}});
     const float x = source->x;
     const float y = source->y;
     const float z = source->z;
     const float w = source->w;
-    put_float(game, frame.at(0u), x);
-    put_float(game, frame.at(4u), y);
-    put_float(game, frame.at(8u), z);
-    put_float(game, frame.at(0xCu), w);
-    func_0891635C(game, 0x08CF205Cu, frame.at(0u));
+    local_0[0] = x;
+    local_0[1] = y;
+    local_0[2] = z;
+    local_0[3] = w;
+    func_0891635C(game, 0x08CF205Cu, &local_0[0]);
 }
 
 // Under the heap lock of the sub-object at object +0x38 (a0): stores the x of `vector` (a1) at object +0x1C, its z at

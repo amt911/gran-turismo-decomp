@@ -141,28 +141,28 @@ u32 build_then_call(Game &game, u32 a1_in, u32 a2_given, u32 a3_in, u32 final_ca
         return 1u;
     }
     const u32 slot0 = frame.at(0x0u);
-    const u32 slot4 = frame.at(0x4u);
+    GT_LOCAL(u32, slot4, 4u);
     const u32 slot8 = frame.at(0x8u);
     const u32 slot10 = frame.at(0x10u);
     const u32 slot14 = frame.at(0x14u);
-    const u32 slot18 = frame.at(0x18u);
-    const u32 slot2c = frame.at(0x2Cu);
+    GT_LOCAL(u32[5], slot18, 0x18u);
+    GT_LOCAL(u32, slot2c, 0x2Cu);
     u32 a1 = a1_in;
     u32 a2 = 1u;
-    func_089AB370(game, slot4, a1);
+    func_089AB370(game, &slot4, a1);
     put(game, slot10, 0x08CCFD88u);
-    put(game, frame.at(0x28u), 0u);
-    put(game, slot18, 0u);
-    put(game, frame.at(0x1Cu), 0u);
-    put(game, frame.at(0x20u), slot18);
-    put(game, frame.at(0x24u), slot18);
+    slot18[4] = 0u;
+    slot18[0] = 0u;
+    slot18[1] = 0u;
+    slot18[2] = address_of(slot18[0]);
+    slot18[3] = address_of(slot18[0]);
     const u32 entry = func_089FD934(game);
     put(game, slot0, entry);
     a1 = slot0;
     const u32 found = func_08BF9104(game, slot14, a1);
     a1 = found;
     u32 s1 = found;
-    const bool fresh = found == slot18 || word(game, slot0) < word(game, found + 0x10u);
+    const bool fresh = found == address_of(slot18[0]) || word(game, slot0) < word(game, found + 0x10u);
     if (fresh) {
         put(game, slot8, word(game, slot0));
         put(game, frame.at(0xCu), 0u);
@@ -176,14 +176,14 @@ u32 build_then_call(Game &game, u32 a1_in, u32 a2_given, u32 a3_in, u32 final_ca
     put(game, s1 + 0x14u, obj);
     a1 = a3_in;
     put(game, slot10, 0x08CCED68u);
-    func_08A76ABC(game, slot2c, a1);
-    const u32 s0 = word(game, slot4);
+    func_08A76ABC(game, address_of(slot2c), a1);
+    const u32 s0 = slot4;
     if (s0 == 0u) gt_core_null_object_check(game);
     call_address(game, final_call, {word(game, s0 + 0x14u), slot10, a2, a3_in});
     put(game, slot10, 0x08CCED68u);
-    gt_core_holder_destroy(game, slot2c);
+    gt_core_holder_destroy(game, &slot2c);
     func_089FD82C(game, slot10);
-    return gt_core_holder_destroy(game, slot4);
+    return gt_core_holder_destroy(game, &slot4);
 }
 
 } // namespace

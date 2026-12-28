@@ -401,9 +401,11 @@ GT_FUNCTION(0x08AEF93Cu, func_08AEF93C, Word, (Game &game)) {
 GT_FUNCTION(0x08AEF958u, func_08AEF958, Float, (Game &game, u32 a0)) {
     float kept_f1 = 0.0f;
     GT_FRAME(0x20u);
-    const u32 found = func_08AEF8E4(game, a0, frame.at(0u), frame.at(0x4u));
-    if (found != 0u && word(game, frame.at(0u)) == 1u) {
-        const u32 scaled = func_08B842AC(game, word(game, frame.at(0x4u)));
+    GT_LOCAL(Object_08AEF8E4_1, local_0, 0u);
+    GT_LOCAL(Object_08AEF8E4_2, local_4, 4u);
+    const u32 found = func_08AEF8E4(game, a0, &local_0, &local_4);
+    if (found != 0u && local_0.f0 == 1u) {
+        const u32 scaled = func_08B842AC(game, local_4.f0);
         kept_f1 = static_cast<float>(static_cast<s32>(scaled) >> 16);
         return hot::psp_mul(kept_f1, float_at(game, 0x08CB6158u));
     }
@@ -428,10 +430,12 @@ GT_FUNCTION(0x08AEFA40u, func_08AEFA40, Float, (Game &game, u32 a0, u32 a1)) {
 GT_FUNCTION(0x08AEFA5Cu, func_08AEFA5C, Float, (Game &game, u32 a0)) {
     float kept_f1 = 0.0f;
     GT_FRAME(0x20u);
-    const u32 found = func_08AEF8E4(game, a0, frame.at(0u), frame.at(0x4u));
+    GT_LOCAL(Object_08AEF8E4_1, local_0, 0u);
+    GT_LOCAL(Object_08AEF8E4_2, local_4, 4u);
+    const u32 found = func_08AEF8E4(game, a0, &local_0, &local_4);
     if (found != 0u) {
-        const u32 first = word(game, frame.at(0u));
-        const u32 second = word(game, frame.at(0x4u));
+        const u32 first = local_0.f0;
+        const u32 second = local_4.f0;
         const Ptr<Object_08AEFA5C_entry> entry = 0x08D41AD0u + ((first << 5) + second) * 2u;
         kept_f1 = static_cast<float>(static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(entry->f3A4)))));
         return hot::psp_mul(kept_f1, float_at(game, 0x08CB6160u));

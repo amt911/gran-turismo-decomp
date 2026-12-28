@@ -170,10 +170,12 @@ GT_FUNCTION(0x08A501E4u, func_08A501E4, Word, (Game &game, u32, u32 handle, u32 
 // (+0x84, +0x88), and announces the value of 0x08A50328 when it differs from the one at +0x8C.
 GT_FUNCTION(0x08A50AC0u, func_08A50AC0, Void, (Game &game, Ptr<Object_08A4CDD8> state, Ptr<Object_08A50288> sub, Ptr<Object_08A4F750_1> key)) {
     GT_FRAME(0x20u);
-    func_08A50634(game, sub, pointer_cast<Object_08A50634_1>(key), frame.at(0u), frame.at(4u));
-    const u32 first = word(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A50634_3, local_4, 4u);
+    func_08A50634(game, sub, pointer_cast<Object_08A50634_1>(key), &local_0, &local_4);
+    const u32 first = local_0;
     const bool first_changed = state->f84 != first;
-    const u32 second = word(game, frame.at(4u));
+    const u32 second = local_4.f0;
     if (first_changed || state->f88 != second) {
         state->f84 = first;
         state->f88 = second;

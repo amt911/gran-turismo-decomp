@@ -146,15 +146,18 @@ GT_FUNCTION(0x0881AFA0u, CarCollection_update_param_for_favorite, Word, (Game &g
 // (0x08A97A6C), otherwise the entry 0x0881AEC8 finds for the key (a2, a3, t0) becomes the value (0x08857EE4).
 GT_FUNCTION(0x0881E7D0u, MCarCollection_getFavorite, Void, (Game &game, u32 result, u32 a1, u32 argc, u32 argv)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_0881BF5C_4, local_C, 0xCu);
+    GT_LOCAL(Object_0881BF5C_3, local_10, 0x10u);
     if (signed_of(argc) <= 0) return;
-    const u32 owner_slot = frame.at(8u);
-    func_0881BD98(game, owner_slot, a1);
-    const Ptr<Object_0881A880> owner = func_0881B068(game, checked_holder_505(game.rt, game.ctx, owner_slot, 0x08C98F48u));
-    gt_core_holder_destroy(game, owner_slot);
-    func_0881BF5C(game, address_of(owner->f0), argc, argv, frame.at(0x10u), frame.at(0xCu));
-    const u32 key_low = word(game, frame.at(0x10u));
-    const u32 key_high = word(game, frame.at(0x14u));
-    const u32 extra = word(game, frame.at(0xCu));
+    GT_LOCAL(u32, owner_slot, 8u);
+    func_0881BD98(game, &owner_slot, a1);
+    const Ptr<Object_0881A880> owner = func_0881B068(game, checked_holder_505(game.rt, game.ctx, address_of(owner_slot), 0x08C98F48u));
+    gt_core_holder_destroy(game, &owner_slot);
+    func_0881BF5C(game, address_of(owner->f0), argc, argv, &local_10, &local_C);
+    const u32 key_low = local_10.f0;
+    const u32 key_high = local_10.f4;
+    const u32 extra = local_C.f0;
     if (key_low == 0xFFFFFFFFu && key_high == 0xFFFFFFFFu) {
         const u32 slot = frame.at(4u);
         adhoc_new_bool_object(game, slot, 0u);
@@ -162,8 +165,8 @@ GT_FUNCTION(0x0881E7D0u, MCarCollection_getFavorite, Void, (Game &game, u32 resu
         return;
     }
     const Ptr<Object_08857B24_1> entry = CarCollection_get_favorite(game, owner, 0u, key_low, key_high, extra);
-    func_08857EE4(game, frame.at(0u), entry, 0u);
-    move_holder_505(game.rt, game.ctx, result, frame.at(0u));
+    func_08857EE4(game, address_of(local_0), entry, 0u);
+    move_holder_505(game.rt, game.ctx, result, address_of(local_0));
 }
 
 // Binary search of `count` (a2) entries from offset a1 in the table at base (a0) with entry stride a3: asks

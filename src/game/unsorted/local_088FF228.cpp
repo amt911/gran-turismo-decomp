@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B1.hpp"
+#include "gt/types/08BA.hpp"
+#include "gt/types/08BC.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/shared.hpp"
@@ -91,6 +94,9 @@ GT_FUNCTION(0x088FF228u, func_088FF228, Void, (Game &game, Ptr<Object_088CEF14_4
     constexpr u32 kPathFormat5 = 0x08CA1254u;
     const u32 lock = self + 0x10u;
     GT_FRAME(0x300u);
+    GT_LOCAL(Object_08BCF9E4_5, local_14, 0x14u);
+    GT_LOCAL(Object_08BAEC80, local_20, 0x20u);
+    GT_LOCAL(Object_08B10170, local_200, 0x200u);
     gt_libc_page_heap_heap_lock(game, lock);
     if (self->fB == 0u || self->fA != 0u) {
         gt_libc_page_heap_heap_unlock(game, lock);
@@ -101,11 +107,11 @@ GT_FUNCTION(0x088FF228u, func_088FF228, Void, (Game &game, Ptr<Object_088CEF14_4
     const u32 length_slot = frame.at(0x4u);
     const u32 request_slot = frame.at(0x8u);
     const u32 key = frame.at(0xCu);
-    const u32 shared = frame.at(0x34u);        // {pointer, count}
+    GT_LOCAL(u32[2], shared, 0x34u);        // {pointer, count}
     const u32 first_path = frame.at(0x3Cu);
     const u32 second_path = frame.at(0x7Cu);
     const u32 third_path = frame.at(0xBCu);
-    const u32 name_path = frame.at(0xFCu);
+    GT_LOCAL(u8, name_path, 0xFCu);
     const u32 first_result = frame.at(0x140u);
     const u32 second_result = frame.at(0x180u);
 
@@ -119,9 +125,9 @@ GT_FUNCTION(0x088FF228u, func_088FF228, Void, (Game &game, Ptr<Object_088CEF14_4
     gt_libc_sprintf(game, first_path, kPathFormat1, key);
     gt_libc_sprintf(game, second_path, kPathFormat2, key);
     gt_libc_sprintf(game, third_path, kPathFormat3, key);
-    gt_libc_snprintf(game, name_path, 0x40u, kPathFormat4, name);
+    gt_libc_snprintf(game, address_of(name_path), 0x40u, kPathFormat4, name);
 
-    if (gt_libc_strcmp(game, name_path, address_of(self->f0->f44)) == 0u) {
+    if (gt_libc_strcmp(game, &name_path, address_of(self->f0->f44)) == 0u) {
         self->f8 = 1u;
         self->fA = 0u;
         self->fC = 0u;
@@ -137,15 +143,15 @@ GT_FUNCTION(0x088FF228u, func_088FF228, Void, (Game &game, Ptr<Object_088CEF14_4
     if (word(game, second_result) == 0u) {
         const u32 size = word(game, frame.at(0x190u));
         put(game, frame.at(0x2C0u), size);
-        fetch_shared(game, self, size, shared);
-        func_08B10170(game, frame.at(0x200u), first_path, word(game, shared), word(game, frame.at(0x2C0u)), 1u);
-        copy_result(game, first_result, frame.at(0x200u));
+        fetch_shared(game, self, size, address_of(shared[0]));
+        func_08B10170(game, &local_200, first_path, shared[0], word(game, frame.at(0x2C0u)), 1u);
+        copy_result(game, first_result, address_of(local_200));
         if (word(game, first_result) == 0u) {
             {
                 u32 temp = frame.at(0x2Cu);
                 const Ptr<Object_088FF228_target> target = address_of(self->f0->f28);
-                const u32 count = word(game, shared + 4u);
-                const u32 pointer = word(game, shared);
+                const u32 count = shared[1];
+                const u32 pointer = shared[0];
                 put(game, temp + 4u, count);
                 put(game, temp, pointer);
                 if (count != 0u) (void)add_word(game, count + 4u, 1u);
@@ -163,22 +169,22 @@ GT_FUNCTION(0x088FF228u, func_088FF228, Void, (Game &game, Ptr<Object_088CEF14_4
                 release(game, count);
             }
         }
-        func_08BAEC80(game, shared + 4u);
+        func_08BAEC80(game, pointer_cast<Object_08BAEC80>(&shared[1]));
     }
 
     func_08B0EC60(game, frame.at(0x240u), second_path);
     copy_result(game, first_result, frame.at(0x240u));
     const u32 second_size = word(game, frame.at(0x150u));
     if (word(game, first_result) == 0u) {
-        fetch_shared(game, self, second_size, shared);
-        func_08B10170(game, frame.at(0x280u), second_path, word(game, shared), second_size, 1u);
+        fetch_shared(game, self, second_size, address_of(shared[0]));
+        func_08B10170(game, frame.at(0x280u), second_path, shared[0], second_size, 1u);
         copy_result(game, second_result, frame.at(0x280u));
         if (word(game, second_result) == 0u) {
             {
                 u32 temp = frame.at(0x24u);
                 const Ptr<Object_088FF228_target_v2> target = address_of(self->f0->f34);
-                const u32 count = word(game, shared + 4u);
-                const u32 pointer = word(game, shared);
+                const u32 count = shared[1];
+                const u32 pointer = shared[0];
                 put(game, temp + 4u, count);
                 put(game, temp, pointer);
                 if (count != 0u) (void)add_word(game, count + 4u, 1u);
@@ -196,7 +202,7 @@ GT_FUNCTION(0x088FF228u, func_088FF228, Void, (Game &game, Ptr<Object_088CEF14_4
                 release(game, count);
             }
         }
-        release(game, word(game, shared + 4u));
+        release(game, shared[1]);
     }
 
     const Ptr<Object_088FF228_request> request = static_cast<u32>(func_08B62344(game, 0x3Cu));
@@ -206,15 +212,15 @@ GT_FUNCTION(0x088FF228u, func_088FF228, Void, (Game &game, Ptr<Object_088CEF14_4
     request->f0.f2C.f8.f0 = 0u;
     request->f0.f2C.f8.f4 = 0u;
     put(game, request_slot, request);
-    func_08BD25E4(game, frame.at(0x1Cu), self->f0, name_path, third_path, request_slot);
+    func_08BD25E4(game, frame.at(0x1Cu), self->f0, address_of(name_path), third_path, request_slot);
     func_08BD0C84(game, word(game, frame.at(0x1Cu)));
-    func_08BAEC80(game, frame.at(0x20u));
+    func_08BAEC80(game, &local_20);
     gt_libc_snprintf(game, second_result, 0x40u, kPathFormat5, key);
-    put(game, frame.at(0x14u), 0u);
-    put(game, frame.at(0x18u), 0u);
+    local_14.f0 = 0u;
+    local_14.f4 = 0u;
     const Ptr<Object_08898918_1> data = self->f0;
-    func_08BCF9E4(game, data + 0x3Cu, data + 0x10u, second_result, request_slot, 0x10u, frame.at(0x14u));
-    release(game, word(game, frame.at(0x18u)));
+    func_08BCF9E4(game, data + 0x3Cu, data + 0x10u, second_result, request_slot, 0x10u, &local_14);
+    release(game, local_14.f4);
 
     const Ptr<Object_088FF228_submitted> submitted = word(game, request_slot);
     func_08B34888(game, address_of(submitted->f0));
@@ -229,7 +235,7 @@ GT_FUNCTION(0x088FF228u, func_088FF228, Void, (Game &game, Ptr<Object_088CEF14_4
     if (self->f0->f20 == 0u || self->f9 == 0u) {
         self->f9 = 1u;
     } else {
-        func_08B7C830(game, address_of(self->f0->f44), name_path, 0x20u);
+        func_08B7C830(game, address_of(self->f0->f44), &name_path, 0x20u);
         const Ptr<Object_08898918_1> block = self->f0;
         if (block->f28.f0 != 0u) {
             const Ptr<Object_088FE3A4_owner> model = block->f20;

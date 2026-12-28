@@ -42,6 +42,7 @@ using namespace st_088F9E38;
 // On a match it calls 0x08B03A04, 0x08BBBC8C on the entry and then 0x08BBB790; on a miss it gives the last key seen.
 GT_FUNCTION(0x088F9E38u, func_088F9E38, Void, (Game &game, Ptr<Object_088F9E38> list, u32 key)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08BBB790_2, local_0, 0u);
     const Ptr<Object_088F9E38_holder> holder = list->f0;
     u32 cursor = holder->f4.f0;
     const u32 end = holder->f4.f4;
@@ -57,9 +58,9 @@ GT_FUNCTION(0x088F9E38u, func_088F9E38, Void, (Game &game, Ptr<Object_088F9E38> 
     func_08B03A04(game, holder->f1C, key);
     const Ptr<Object_08BBB790> target = func_08BBBC8C(game, address_of(list->f0->f4), cursor);
     const u32 limit = list->f0->f4.f4;
-    put(game, frame.at(0u), 0x08BBB694u);
-    put(game, frame.at(4u), 0u);
-    func_08BBB790(game, target, limit, frame.at(0u));
+    local_0.f0 = 0x08BBB694u;
+    local_0.f4 = 0u;
+    func_08BBB790(game, target, limit, &local_0);
 }
 
 // Builds a 0x20-byte object holding the value a1 into out[0], and puts in out[1] the function-local static at

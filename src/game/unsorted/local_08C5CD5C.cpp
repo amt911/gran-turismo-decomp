@@ -17,6 +17,7 @@ namespace {
 void keyed_constructor_a(Game &game, u32 self, u32 text, u32 a2, u32 first_vtable, u32 second_vtable, u32 base) {
     const u32 flag = a2 != 0u ? 1u : 0u;
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     put(game, self + 4u, flag);
     put(game, self, first_vtable);
     put(game, self + 8u, 0u);
@@ -24,9 +25,9 @@ void keyed_constructor_a(Game &game, u32 self, u32 text, u32 a2, u32 first_vtabl
     put(game, self, second_vtable);
     if (gt_libc_strcmp(game, text, 0x08CB57E4u) == 0u) return;
     if (gt_libc_strcmp(game, text, 0x08CB57E8u) == 0u) return;
-    func_08B61B90(game, frame.at(0), text);
-    call_address(game, base, {self, word(game, frame.at(0)), 0u});
-    func_08B61BC8(game, frame.at(0));
+    func_08B61B90(game, address_of(local_0), text);
+    call_address(game, base, {self, local_0, 0u});
+    func_08B61BC8(game, &local_0);
 }
 
 } // namespace

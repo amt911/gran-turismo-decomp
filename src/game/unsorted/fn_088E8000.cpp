@@ -492,8 +492,11 @@ GT_FUNCTION(0x088E9804u, func_088E9804, Void, (Game &game, u32 first, u32 second
 
 GT_FUNCTION(0x088E9838u, func_088E9838, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 from, u32 to)) {
     GT_FRAME(0x60u);
-    put(game, frame.at(8u), 0u);
-    put(game, frame.at(0xCu), 0u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(Object_088D0F98, local_8, 8u);
+    local_8.f0 = 0u;
+    bits(local_8.f4) = 0u;
     put(game, frame.at(0x10u), 0u);
     put(game, frame.at(0x14u), 0u);
     float value;
@@ -501,25 +504,25 @@ GT_FUNCTION(0x088E9838u, func_088E9838, Void, (Game &game, Ptr<Object_08865F04_2
         value = 1.0f;
     } else {
         const Ptr<Object_088E9838_first> first = func_088DA788(game, self, from);
-        put(game, frame.at(8u), first->f14);
+        local_8.f0 = first->f14;
         const Ptr<float> second = func_088DA788(game, self, from);
-        put_float(game, frame.at(0xCu), *second);
+        local_8.f4 = *second;
         const Ptr<Object_088E9838_third> third = func_088DA788(game, self, to);
         put(game, frame.at(0x10u), third->f14);
         const Ptr<float> fourth = func_088DA788(game, self, to);
         put_float(game, frame.at(0x14u), *fourth);
         if (RaceParameter_online_on(game, self + 4u) != 0u) {
             const Ptr<Object_088E9838_from_record> from_record = func_088DA788(game, self, from);
-            put(game, frame.at(8u), from_record->f18);
+            local_8.f0 = from_record->f18;
             const Ptr<Object_088E9838_to_record> to_record = func_088DA788(game, self, to);
             put(game, frame.at(0x10u), to_record->f18);
         }
-        const u64 pair = func_088D0F98(game, frame.at(8u), frame.at(0x10u), func_088FB028(game, func_088DB5C4(game, self)));
-        put(game, frame.at(4u), static_cast<u32>(pair >> 32));
+        const u64 pair = func_088D0F98(game, &local_8, frame.at(0x10u), func_088FB028(game, func_088DB5C4(game, self)));
+        bits(local_4) = static_cast<u32>(pair >> 32);
         put(game, frame.at(0x20u), static_cast<u32>(pair));
         put(game, frame.at(0x24u), static_cast<u32>(pair >> 32));
-        put(game, frame.at(0u), static_cast<u32>(pair));
-        float magnitude = float_at(game, frame.at(4u));
+        local_0 = static_cast<u32>(pair);
+        float magnitude = local_4;
         u32 count = static_cast<u32>(pair);
         u32 sign;
         if (signed_of(count) < 0) {
@@ -957,7 +960,7 @@ GT_FUNCTION(0x088EB388u, func_088EB388, Word, (Game &game, Ptr<Object_088EB388> 
 GT_FUNCTION(0x088EB410u, func_088EB410, Word, (Game &game, Ptr<Object_088EB410> self)) {
     GT_FRAME(0x150u);
     const u32 descriptor = frame.at(0u);
-    const u32 buffer = frame.at(0x20u);
+    GT_LOCAL(u8, buffer, 0x20u);
     for (u32 offset = 0u; offset < 0x18u; offset += 2u) put16(game, descriptor + offset, 0xFFFFu);
     put8(game, descriptor + 0x18u, 0u);
     put8(game, descriptor + 0x19u, 0u);
@@ -968,9 +971,9 @@ GT_FUNCTION(0x088EB410u, func_088EB410, Word, (Game &game, Ptr<Object_088EB410> 
     const Ptr<Object_088EB410_host> host2 = self->f538;
     const Ptr<s16> second = call_pointer(game, host2->f0->f70, {host2, first}).v0;
     self->f11C = second;
-    gt_libc_memset(game, buffer, 0u, 0x120u);
+    gt_libc_memset(game, &buffer, 0u, 0x120u);
     const Ptr<Object_088EB410_host> host3 = self->f538;
-    const u32 third = call_pointer(game, host3->f0->f68, {host3, static_cast<u32>(self->f580), 0x08CA0B14u, 0u, buffer, 1u}).v0;
+    const u32 third = call_pointer(game, host3->f0->f68, {host3, static_cast<u32>(self->f580), 0x08CA0B14u, 0u, address_of(buffer), 1u}).v0;
     self->f558 = third;
     const Ptr<Object_088EB410_host> host4 = self->f538;
     const u32 fourth = call_pointer(game, host4->f0->f70, {host4, third}).v0;

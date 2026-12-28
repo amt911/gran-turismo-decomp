@@ -62,10 +62,10 @@ GT_FUNCTION(0x08B011F0u, func_08B011F0, Word, (Game &game, Ptr<Object_08B011F0> 
 // (word +0x38, word +0x3C, &local) and, when the answer differs from word +0x3C, calls 0x08C471AC(a0 + 0x38, answer).
 GT_FUNCTION(0x08B015D4u, func_08B015D4, Word, (Game &game, Ptr<Object_08B015D4> self, u32 value)) {
     GT_FRAME(0x20u);
-    const u32 local = frame.at(0u);
+    GT_LOCAL(u32, local, 0u);
     const Ptr<Object_08C471AC> member = address_of(self->f38);
-    put(game, local, value);
-    const Ptr<Object_08C471AC_1> answer = func_08C47338(game, self->f38.f0, self->f38.f4, local);
+    local = value;
+    const Ptr<Object_08C471AC_1> answer = func_08C47338(game, self->f38.f0, self->f38.f4, address_of(local));
     if (self->f38.f4 != answer) return func_08C471AC(game, member, answer);
     return answer;
 }
@@ -76,6 +76,10 @@ GT_FUNCTION(0x08B015D4u, func_08B015D4, Word, (Game &game, Ptr<Object_08B015D4> 
 // at +0x74 and the template is copied there. v0 = the element's address.
 GT_FUNCTION(0x08B01B2Cu, func_08B01B2C, Word, (Game &game, Ptr<Object_08AFD994_1> self, u32 field_a, u32 field_b, u32 field_c, u32 field_d, u32 field_e)) {
     GT_FRAME(0xD0u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const Ptr<Object_089AFA10_2> vector = address_of(self->f60);
     const Ptr<Object_08C46CB0_1> table_member = self + 0x6Cu;
     const u32 element = frame.at(0x50u);
@@ -110,13 +114,13 @@ GT_FUNCTION(0x08B01B2Cu, func_08B01B2C, Word, (Game &game, Ptr<Object_08AFD994_1
         const u32 slot = element_at_624(game, word(game, self + 0x74u), selector);
         const Ptr<Object_08B01B2C_table> table = table_member->f8;
         put(game, frame.at(0x4Cu), 0u);
-        put(game, frame.at(0x00u), word(game, frame.at(0x40u)));
+        local_0 = word(game, frame.at(0x40u));
         put(game, frame.at(0x48u), slot);
         put(game, frame.at(0x44u), table);
-        put(game, frame.at(0x04u), table);
-        put(game, frame.at(0x08u), slot);
+        local_4 = table;
+        local_8 = slot;
         const u32 entry = element_at_624(game, table, selector);
-        put(game, frame.at(0x0Cu), 0u);
+        local_C = 0u;
         put(game, frame.at(0x10u), word(game, frame.at(0x30u)));
         put(game, frame.at(0x14u), table);
         put(game, frame.at(0x18u), entry);

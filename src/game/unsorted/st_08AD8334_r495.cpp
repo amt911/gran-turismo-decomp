@@ -48,6 +48,7 @@ GT_FUNCTION(0x08ADAFACu, func_08ADAFAC, Word, (Game &game, u32 a0, u32 key, u32 
 // +8 is not negative, fills it with the records 0x08ADB33C returns, links it at the head of 0x08D40634. v0 = block[8], or -1.
 GT_FUNCTION(0x08ADB508u, func_08ADB508, Word, (Game &game, Ptr<Object_08ADB33C> self)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08ADB33C_2, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     constexpr u32 kFile = 0x08C90D44u;
     constexpr u32 kList = 0x08D40634u;
@@ -104,14 +105,14 @@ GT_FUNCTION(0x08ADB508u, func_08ADB508, Word, (Game &game, Ptr<Object_08ADB33C> 
     block->f28 = marker;
     block->f30 = wave != 0u ? u32(wave->f4) : 0u;
     lookup_pair(0x34u, 0x38u, 0x44514553u);  // "SEQD"
-    const Ptr<Object_08ADB508_found_name> found_name = lookup(0x454D414Eu, frame.at(0u));  // "NAME", size written to the stack
+    const Ptr<Object_08ADB508_found_name> found_name = lookup(0x454D414Eu, &local_0);  // "NAME", size written to the stack
     block->f3C = found_name;
     const u32 field = found_name != 0u ? u32(found_name->f4) : 0u;
     const Ptr<Object_08ADB508_found_name> name = block->f3C;
     block->f40 = field;
     block->f44 = name != 0u ? (name->f0 & 1u) : 0u;
     block->f48 = name != 0u && (name->f0 & 2u) != 0u ? name + field * 8u + 8u : 0u;
-    block->f4C = name + word(game, frame.at(0u));
+    block->f4C = name + local_0.f0;
     // The "ADSR" lookup still has the name record in a3.
     const Ptr<Object_08ADB508_adsr> adsr = func_08ADB33C(game, self, 0x52534441u, 0u);
     block->f50 = adsr;

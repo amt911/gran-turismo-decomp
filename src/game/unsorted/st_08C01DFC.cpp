@@ -92,10 +92,10 @@ GT_FUNCTION(0x08C054C4u, func_08C054C4, Word, (Game &game, Ptr<Object_08C054C4> 
     low_word_before(game, next_function);
     const float value = call_pointer(game, next_function, {next_object, converted}).f0;
 
-    const u32 text = frame.at(0u);
-    func_08B8C5AC(game, text, value);
-    if (destination != text) gt_core_holder_reset(game, destination, word(game, text));
-    return gt_core_holder_destroy(game, text);
+    GT_LOCAL(u32, text, 0u);
+    func_08B8C5AC(game, address_of(text), value);
+    if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
+    return gt_core_holder_destroy(game, &text);
 }
 
 // Calls two member-function pointers of the entry (+0x14/+0x18, then +0x1C/+0x20) starting at object `base`, turns the second
@@ -155,8 +155,8 @@ GT_FUNCTION(0x08C0C518u, func_08C0C518, Void, (Game &game, Ptr<Object_08C0C3EC> 
     const Ptr<Object_08C0C518_4> block = a4;
     GT_FRAME(0x30u);
     const u32 converted = func_08AA2A30(game, block);
-    const u32 text = frame.at(0u);
-    func_089FA424(game, text, address_of(block->f4));
+    GT_LOCAL(Object_089F9D80, text, 0u);
+    func_089FA424(game, &text, address_of(block->f4));
     const u32 adjust = entry->f18;
     const u32 base = source->f0;
     const u32 member = entry->f14;
@@ -177,8 +177,8 @@ GT_FUNCTION(0x08C0C518u, func_08C0C518, Void, (Game &game, Ptr<Object_08C0C3EC> 
     } else {
         next_function = entry->f1C;
     }
-    call_pointer(game, next_function, {next_object, converted, text});
-    func_089F9B74(game, text);
+    call_pointer(game, next_function, {next_object, converted, address_of(text)});
+    func_089F9B74(game, pointer_cast<Object_089F9B34>(&text));
 }
 
 // Calls 0x08C0E654(element, skipped) for every 12-byte element of [first, end) except `skipped`.
@@ -222,14 +222,14 @@ GT_FUNCTION(0x08C0FC84u, func_08C0FC84, Void, (Game &game, Ptr<Object_08C0FC84> 
     const u32 next_object = owner + static_cast<u32>(signed_of(next_adjust) >> 1);
     const Ptr<u32> value = call_address(game, next_function, {next_object, next_adjust, owner}).v0;
 
-    const u32 text = frame.at(4u);
-    const u32 name = frame.at(8u);
-    func_08B88F44(game, text, value);
-    func_08BE9EEC(game, name, text);
-    const u32 characters = word(game, name);
-    if (destination != name) gt_core_holder_reset(game, destination, characters);
-    gt_core_holder_destroy(game, name);
-    release_string_441(game.rt, game.ctx, word(game, text), frame.at(0u));
+    GT_LOCAL(u32, text, 4u);
+    GT_LOCAL(u32, name, 8u);
+    func_08B88F44(game, pointer_cast<Object_08B88F44>(&text), value);
+    func_08BE9EEC(game, address_of(name), &text);
+    const u32 characters = name;
+    if (destination != address_of(name)) gt_core_holder_reset(game, destination, characters);
+    gt_core_holder_destroy(game, &name);
+    release_string_441(game.rt, game.ctx, text, frame.at(0u));
 }
 
 // Calls 0x089FB570(element, extra) for each 16-byte element of [first, end).

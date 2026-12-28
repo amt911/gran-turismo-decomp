@@ -332,7 +332,7 @@ GT_FUNCTION(0x08B51774u, func_08B51774, Word, (Game &game, Ptr<Object_08B51508> 
     GT_FRAME(0x30u);
     const u32 text = frame.at(0x1u);
     const u32 text_end = frame.at(0x7u);
-    const u32 slot = frame.at(0x0u);
+    GT_LOCAL(u8, slot, 0u);
     u32 cursor = text;
     do {
         const Ptr<Object_08B51774_token> token = func_08B51F38(game, self->fC20);
@@ -350,13 +350,13 @@ GT_FUNCTION(0x08B51774u, func_08B51774, Word, (Game &game, Ptr<Object_08B51508> 
         return func_08B51F7C(game, self->fC20, 0x08CB5770u);
     }
     for (;;) {
-        if (func_08B521A8(game, self->fC20, slot) == 0u) {
+        if (func_08B521A8(game, self->fC20, &slot) == 0u) {
             return 0u;
         }
-        s8 character = static_cast<s8>(u8_at(game, slot));
+        s8 character = static_cast<s8>(slot);
         if (character == 0x3C) {
             func_08B51774(game, self);
-            character = static_cast<s8>(u8_at(game, slot));
+            character = static_cast<s8>(slot);
         }
         if (character == 0x3E) {
             return 1u;

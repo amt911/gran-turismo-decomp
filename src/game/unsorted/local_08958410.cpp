@@ -52,10 +52,13 @@ GT_FUNCTION(0x08958410u, func_08958410, Float, (Game &game, Ptr<Car> self, u32 a
 // Has 0x08B2A0EC turn (hue, saturation, value) into three floats and packs them, x 255 and truncated, as bytes with 0xFF on top.
 GT_FUNCTION(0x08B2A230u, func_08B2A230, Word, (Game &game, float hue, float saturation, float value)) {
     GT_FRAME(0x20u);
-    func_08B2A0EC(game, frame.at(0u), frame.at(4u), frame.at(8u), hue, saturation, value);
-    const u32 first = truncated_word(psp_mul(float_at(game, frame.at(0u)), 255.0f));
-    const u32 second = truncated_word(psp_mul(float_at(game, frame.at(4u)), 255.0f));
-    const u32 third = truncated_word(psp_mul(float_at(game, frame.at(8u)), 255.0f));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    func_08B2A0EC(game, &local_0, &local_4, &local_8, hue, saturation, value);
+    const u32 first = truncated_word(psp_mul(local_0, 255.0f));
+    const u32 second = truncated_word(psp_mul(local_4, 255.0f));
+    const u32 third = truncated_word(psp_mul(local_8, 255.0f));
     return (first & 0xFFu) | ((second & 0xFFu) << 8) | ((third & 0xFFu) << 16) | 0xFF000000u;
 }
 

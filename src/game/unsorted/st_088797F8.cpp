@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088797F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AB.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
@@ -17,21 +18,22 @@ using namespace structured;
 // Object method (a0 = object): like func_08879720 with the shared float parse and the node's other setter (0x08870448).
 GT_FUNCTION(0x088797F8u, func_088797F8, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
     GT_FRAME(0x30u);
-    const u32 text = frame.at(0x10u);
-    func_08AB85F0(game, text, a1);
-    func_088755E4(game, self, frame.at(4u), text, 3u);
-    const Ptr<u8> name = func_08AB856C(game, text);
-    if (signed_of(word(game, frame.at(0x18u))) >= 3) {
+    GT_LOCAL(float[3], local_4, 4u);
+    GT_LOCAL(Object_08AB85F0, text, 0x10u);
+    func_08AB85F0(game, &text, a1);
+    func_088755E4(game, self, &local_4[0], pointer_cast<Object_088755E4_2>(&text), 3u);
+    const Ptr<u8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
+    if (signed_of(text.f8) >= 3) {
         const u32 found = func_088756F0(game, self, 0u, name);
         if (found != 0u) {
             const u32 converted = func_0886A9A0(game, found, 4u);
             const Ptr<Object_08870448> target = func_08B93734(game, converted);
             if (target != 0u) {
-                func_08870448(game, target, float_at(game, frame.at(4u)), float_at(game, frame.at(8u)), float_at(game, frame.at(0xCu)));
+                func_08870448(game, target, local_4[0], local_4[1], local_4[2]);
             }
         }
     }
-    const u32 data = word(game, frame.at(0x10u));
+    const u32 data = text.f0;
     const u32 header = data - 0xCu;
       // the shared empty header, which is never released
     if (header != 0x08D75298u && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {

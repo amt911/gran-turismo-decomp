@@ -20,11 +20,12 @@ using namespace structured;
 GT_FUNCTION(0x08A640ECu, func_08A640EC, Void, (Game &game, Ptr<Object_08A61584> self, u32 out)) {
     const Ptr<Object_08A61E3C_mine> value = address_of(self->f4C);
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (self->f50 == 2u) {
         if (out != value) (void)gt_core_holder_reset(game, out, value->f0);
-        (void)func_08A76AA0(game, frame.at(0u));
-        (void)gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(value), word(game, frame.at(0u)));
-        (void)gt_core_holder_destroy(game, frame.at(0u));
+        (void)func_08A76AA0(game, address_of(local_0));
+        (void)gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(value), local_0);
+        (void)gt_core_holder_destroy(game, &local_0);
         (void)func_08A63F1C(game, self, 0u);
     }
     if (self->f50 == 1u) {
@@ -37,11 +38,12 @@ GT_FUNCTION(0x08A640ECu, func_08A640EC, Void, (Game &game, Ptr<Object_08A61584> 
 // scope closed.
 GT_FUNCTION(0x08A64198u, adhoc_init_25E010_resume, Word, (Game &game, u32 argument_value, u32 a1)) {
     GT_FRAME(0x20u);
-    func_08A61C18(game, frame.at(0), a1);
-    const Ptr<Object_08A61584> object = word(game, frame.at(0));
+    GT_LOCAL(u32, local_0, 0u);
+    func_08A61C18(game, &local_0, a1);
+    const Ptr<Object_08A61584> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A640EC(game, object, argument_value);
-    return gt_core_holder_destroy(game, frame.at(0));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // 0x212 (0x08A641F4, a0 = object, a1 = pointer to the source object, a2, a3): 0x08A615D4 / 0x08A61BC0 set the object up
@@ -49,39 +51,42 @@ GT_FUNCTION(0x08A64198u, adhoc_init_25E010_resume, Word, (Game &game, u32 argume
 // 1 the two teardown calls follow. v0 = the temporary's destroy.
 GT_FUNCTION(0x08A641F4u, func_08A641F4, Void, (Game &game, Ptr<Object_08A61584> self, Ptr<Object_08A641F4_1> source, u32 arg2, u32 arg3)) {
     GT_FRAME(0x30u);
-    const u32 temporary = frame.at(4u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, temporary, 4u);
     func_08A615D4(game, self, 1u);
-    put(game, frame.at(0u), self);
-    func_08A61BC0(game, temporary, frame.at(0u));
+    local_0 = self;
+    func_08A61BC0(game, &temporary, address_of(local_0));
     const Ptr<Object_08A641F4_object> object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    call_pointer(game, object->f0->fD0, {object, temporary, arg2, arg3});
+    call_pointer(game, object->f0->fD0, {object, address_of(temporary), arg2, arg3});
     func_08A63F1C(game, self, 0u);
     if (self->f50 == 1u) {
         func_08A6158C(game, self);   // a0 = s1 = self (the stale a0 held it too)
         func_08A615D4(game, self, 0u);
     }
-    gt_core_holder_destroy(game, temporary);
+    gt_core_holder_destroy(game, &temporary);
 }
 
 GT_FUNCTION(0x08A642C8u, adhoc_init_25E010_wrap, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08A641F4_1> list)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
-    func_08A61C18(game, frame.at(0u), a1);
-    const Ptr<Object_08A61584> object = word(game, frame.at(0u));
+    func_08A61C18(game, &local_0, a1);
+    const Ptr<Object_08A61584> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A641F4(game, object, list, count - 1u, list + 4u);
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
 }
 
 GT_FUNCTION(0x08A64340u, func_08A64340, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08A641F4_1> list)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
-    func_08A61C18(game, frame.at(0u), a1);
-    const Ptr<Object_08A61584> object = word(game, frame.at(0u));
+    func_08A61C18(game, &local_0, a1);
+    const Ptr<Object_08A61584> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A641F4(game, object, list, count - 1u, list + 4u);
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

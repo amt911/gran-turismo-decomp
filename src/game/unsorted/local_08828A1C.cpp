@@ -23,18 +23,18 @@ using namespace structured;
 // handle (+0x14) has a spectator.
 GT_FUNCTION(0x08828A1Cu, MRaceOperator_exist_spectator, Word, (Game &game, u32 target, u32 source, u32 guard)) {
     GT_FRAME(0x30u);
-    const u32 temporary = frame.at(4u);
-    func_088248E4(game, temporary, source);
-    const Ptr<Object_08828A1C_value> value = word(game, temporary);
+    GT_LOCAL(u32, temporary, 4u);
+    func_088248E4(game, &temporary, source);
+    const Ptr<Object_08828A1C_value> value = temporary;
     if (value == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885D248> handle = value->f14;
-    const u32 destroyed = gt_core_holder_destroy(game, temporary);
+    const u32 destroyed = gt_core_holder_destroy(game, &temporary);
     if (static_cast<s32>(guard) > 0) return destroyed;
     const u32 exists = RaceOperator_exist_spectator(game, handle);
-    const u32 made = frame.at(0u);
-    adhoc_new_bool_object(game, made, exists);
-    if (target != made) gt_core_holder_reset(game, target, word(game, made));
-    return gt_core_holder_destroy(game, made);
+    GT_LOCAL(u32, made, 0u);
+    adhoc_new_bool_object(game, address_of(made), exists);
+    if (target != address_of(made)) gt_core_holder_reset(game, target, made);
+    return gt_core_holder_destroy(game, &made);
 }
 
 // Runs a request: while 0x088DC8C0 knows its id in the object, calls the handler at request+0x24 outside the lock and clears the

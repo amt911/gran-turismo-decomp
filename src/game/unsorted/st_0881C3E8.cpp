@@ -81,26 +81,26 @@ GT_FUNCTION(0x0881CBE8u, func_0881CBE8, Void, (Game &game, Ptr<Object_0881CAEC> 
 GT_FUNCTION(0x0881CDC4u, MCarCollection_addCar, Void, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
-    const u32 temporary = frame.at(8u);
-    func_0881BD98(game, temporary, a1);
-    const Ptr<Object_0881B068> object = word(game, temporary);
+    GT_LOCAL(u32, temporary, 8u);
+    func_0881BD98(game, &temporary, a1);
+    const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> owner = func_0881B068(game, object);
-    gt_core_holder_destroy(game, temporary);
+    gt_core_holder_destroy(game, &temporary);
 
-    const u32 id = frame.at(0x10u);
-    const u32 extra = frame.at(0xCu);
-    func_0881BF5C(game, address_of(owner->f0), count, source, id, extra);
-    const u32 low = word(game, id);
-    const u32 high = word(game, id + 4u);
+    GT_LOCAL(Object_0881BF5C_3, id, 0x10u);
+    GT_LOCAL(Object_0881BF5C_4, extra, 0xCu);
+    func_0881BF5C(game, address_of(owner->f0), count, source, &id, &extra);
+    const u32 low = id.f0;
+    const u32 high = id.f4;
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         const u32 holder = frame.at(4u);
         adhoc_new_bool_object(game, holder, 0u);
         hand_over_holder_004(game.rt, game.ctx, out, holder);
         return;
     }
-    const u32 found = func_0881B758(game, owner, 0u, low, high, word(game, extra));
-    func_0881AC84(game, owner, 0u, word(game, id), word(game, id + 4u), word(game, extra));
+    const u32 found = func_0881B758(game, owner, 0u, low, high, extra.f0);
+    func_0881AC84(game, owner, 0u, id.f0, id.f4, extra.f0);
     const u32 holder = frame.at(0u);
     adhoc_new_bool_object(game, holder, found);
     hand_over_holder_004(game.rt, game.ctx, out, holder);
@@ -111,25 +111,25 @@ GT_FUNCTION(0x0881CDC4u, MCarCollection_addCar, Void, (Game &game, u32 out, u32 
 GT_FUNCTION(0x0881CEF4u, MCarCollection_removeCar, Void, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
-    const u32 temporary = frame.at(8u);
-    func_0881BD98(game, temporary, a1);
-    const Ptr<Object_0881B068> object = word(game, temporary);
+    GT_LOCAL(u32, temporary, 8u);
+    func_0881BD98(game, &temporary, a1);
+    const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> owner = func_0881B068(game, object);
-    gt_core_holder_destroy(game, temporary);
+    gt_core_holder_destroy(game, &temporary);
 
-    const u32 id = frame.at(0x10u);
-    const u32 extra = frame.at(0xCu);
-    func_0881BF5C(game, address_of(owner->f0), count, source, id, extra);
-    const u32 low = word(game, id);
-    const Ptr<Object_0881A880> high = word(game, id + 4u);
+    GT_LOCAL(Object_0881BF5C_3, id, 0x10u);
+    GT_LOCAL(Object_0881BF5C_4, extra, 0xCu);
+    func_0881BF5C(game, address_of(owner->f0), count, source, &id, &extra);
+    const u32 low = id.f0;
+    const Ptr<Object_0881A880> high = id.f4;
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         const u32 holder = frame.at(4u);
         adhoc_new_bool_object(game, holder, 0u);
         hand_over_holder_004(game.rt, game.ctx, out, holder);
         return;
     }
-    const u32 found = func_0881B9B4(game, owner, 0u, low, high, word(game, extra));
+    const u32 found = func_0881B9B4(game, owner, 0u, low, high, extra.f0);
     const u32 holder = frame.at(0u);
     adhoc_new_bool_object(game, holder, found);
     hand_over_holder_004(game.rt, game.ctx, out, holder);
@@ -140,36 +140,36 @@ GT_FUNCTION(0x0881CEF4u, MCarCollection_removeCar, Void, (Game &game, u32 out, u
 GT_FUNCTION(0x0881D004u, MCarCollection_rideCar, Void, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
-    const u32 temporary = frame.at(0xCu);
-    func_0881BD98(game, temporary, a1);
-    const Ptr<Object_0881B068> object = word(game, temporary);
+    GT_LOCAL(u32, temporary, 0xCu);
+    func_0881BD98(game, &temporary, a1);
+    const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A774> owner = func_0881B068(game, object);
-    gt_core_holder_destroy(game, temporary);
+    gt_core_holder_destroy(game, &temporary);
 
-    const u32 id = frame.at(0x18u);
-    const u32 extra = frame.at(0x10u);
-    func_0881BF5C(game, pointer_cast<s32>(owner), count, source, id, extra);
-    const u32 low = word(game, id);
-    const u32 high = word(game, id + 4u);
+    GT_LOCAL(Object_0881BF5C_3, id, 0x18u);
+    GT_LOCAL(Object_0881BF5C_4, extra, 0x10u);
+    func_0881BF5C(game, pointer_cast<s32>(owner), count, source, &id, &extra);
+    const u32 low = id.f0;
+    const u32 high = id.f4;
     u32 holder;
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         owner->f10 = 0xFFFFFFFFu;
         owner->f14 = 0xFFFFFFFFu;
         holder = frame.at(8u);
-        const u32 value = word(game, extra);
+        const u32 value = extra.f0;
         owner->f0[0u].fC = value;
         adhoc_new_bool_object(game, holder, 0u);
     } else {
-        const u32 verdict = func_0881A8C0(game, owner, 0u, low, high, word(game, extra));
-        const u32 new_low = word(game, id);
+        const u32 verdict = func_0881A8C0(game, owner, 0u, low, high, extra.f0);
+        const u32 new_low = id.f0;
         if (signed_of(verdict) > 0) {
-            const u32 new_high = word(game, id + 4u);
+            const u32 new_high = id.f4;
             owner->f10 = new_low;
             owner->f14 = new_high;
-            const u32 value = word(game, extra);
+            const u32 value = extra.f0;
             owner->f0[0u].fC = value;
-            func_0881AC68(game, owner, value, word(game, id), word(game, id + 4u), word(game, extra));
+            func_0881AC68(game, owner, value, id.f0, id.f4, extra.f0);
             holder = frame.at(0u);
             adhoc_new_bool_object(game, holder, 1u);
         } else {

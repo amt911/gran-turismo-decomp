@@ -28,12 +28,12 @@ void release_string(Game &game, u32 chars, u32 scratch) {
 
 GT_FUNCTION(0x089912E8u, func_089912E8, Word, (Game &game, Ptr<Object_0898D854> self)) {
     GT_FRAME(0x30u);
-    const u32 ref = frame.at(0x4u);
+    GT_LOCAL(u32, ref, 4u);
     self->f0 = 0x08CCC840u;
     self->f38.f0 = 0x08CCCA9Cu;
-    func_08A399C0(game, ref, 0x08CF6ED8u);
-    if (self + 0x12Cu != ref) gt_core_holder_reset(game, self + 0x12Cu, word(game, ref));
-    gt_core_holder_destroy(game, ref);
+    func_08A399C0(game, &ref, 0x08CF6ED8u);
+    if (self + 0x12Cu != address_of(ref)) gt_core_holder_reset(game, self + 0x12Cu, ref);
+    gt_core_holder_destroy(game, &ref);
 
     const Ptr<u32> first = self + 0x228u;
     const Ptr<u32> end = self + 0x428u;

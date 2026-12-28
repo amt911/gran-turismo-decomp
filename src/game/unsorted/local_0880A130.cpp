@@ -40,35 +40,35 @@ u32 string_property(Game &game, u32 out, u32 caller_a1, u32 mode, u32 holder, co
     u32 answer = 0u;
     GT_FRAME(0x30u);
     if (mode == 0u) {
-        const u32 handle_slot = frame.at(4u);
-        const u32 result_slot = frame.at(8u);
-        call_address(game, handles.fill_handle, {handle_slot});
-        const u32 object = word(game, handle_slot);
+        GT_LOCAL(u32, handle_slot, 4u);
+        GT_LOCAL(u32, result_slot, 8u);
+        call_address(game, handles.fill_handle, {address_of(handle_slot)});
+        const u32 object = handle_slot;
         if (object == 0u) {
                               u32 message = handles.null_object_message; gt_core_null_object_check(game);
                           }
-        func_08A042F4(game, result_slot, object + field);
-        const u32 value = word(game, result_slot);
-        if (out != result_slot) gt_core_holder_reset(game, out, value);
-        gt_core_holder_destroy(game, result_slot);
-        return gt_core_holder_destroy(game, handle_slot);
+        func_08A042F4(game, &result_slot, object + field);
+        const u32 value = result_slot;
+        if (out != address_of(result_slot)) gt_core_holder_reset(game, out, value);
+        gt_core_holder_destroy(game, &result_slot);
+        return gt_core_holder_destroy(game, &handle_slot);
     }
     if (mode != 1u) return 1u;
-    const u32 text_slot = frame.at(0xCu);
-    func_08A03E58(game, text_slot, holder);
-    const u32 handle_slot = frame.at(0u);
-    call_address(game, handles.fill_handle, {handle_slot, caller_a1});
-    const u32 object = word(game, handle_slot);
+    GT_LOCAL(u32, text_slot, 0xCu);
+    func_08A03E58(game, &text_slot, holder);
+    GT_LOCAL(u32, handle_slot, 0u);
+    call_address(game, handles.fill_handle, {address_of(handle_slot), caller_a1});
+    const u32 object = handle_slot;
     if (object == 0u) {
                           u32 message = handles.null_object_message; gt_core_null_object_check(game);
                       }
     answer = word(game, object);
     const u32 setter = word(game, answer + 0x1BCu);
-    const u32 text = word(game, text_slot);
+    const u32 text = text_slot;
     if (text == 0u) gt_core_null_object_check(game);
     call_address(game, setter, {object, text + 0x20u});
-    gt_core_holder_destroy(game, handle_slot);
-    return gt_core_holder_destroy(game, text_slot);
+    gt_core_holder_destroy(game, &handle_slot);
+    return gt_core_holder_destroy(game, &text_slot);
 }
 
 // A string-valued field with a change flag (a0 the object, a1 the new string): when the string differs from the field at object + `field`

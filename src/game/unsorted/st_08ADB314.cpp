@@ -53,6 +53,7 @@ GT_FUNCTION(0x08ADC0F8u, func_08ADC0F8, Word, (Game &game, u32 self, s32 index))
 // selectors return 0 and are reported through 0x08AD83B8 when bit 0 of 0x08CDFB3C is set.
 GT_FUNCTION(0x08ADC348u, func_08ADC348, Word, (Game &game, u32 self, u32 selector, u32 second, u32 key)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08ADBF4C_2, local_0, 0u);
     const Ptr<Object_08ADC348_record> record = func_08ADB278(game, self, 0x08C90EC4u);
     Ptr<u8> answer = 0u;
     if (record == 0u) {
@@ -68,11 +69,11 @@ GT_FUNCTION(0x08ADC348u, func_08ADC348, Word, (Game &game, u32 self, u32 selecto
             answer = offset != 0u ? record->f14 + offset : 0x08C90E14u;
         }
     } else if (selector == 1u) {
-        const Ptr<Object_08ADC348_cursor> table = func_08ADBF4C(game, self, second, frame.at(0u));
+        const Ptr<Object_08ADC348_cursor> table = func_08ADBF4C(game, self, second, &local_0);
         if (table == 0u) {
             return 0u;
         }
-        const s32 count = signed_of(word(game, frame.at(0u)));
+        const s32 count = signed_of(local_0.f0);
         if (count > 0) {
             u32 cursor = table;
             for (s32 index = 0; index < count; ++index) {

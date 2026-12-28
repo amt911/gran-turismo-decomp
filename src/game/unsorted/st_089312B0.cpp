@@ -110,21 +110,22 @@ GT_FUNCTION(0x08936944u, func_08936944, Void, (Game &game, Ptr<Object_089364AC> 
 // Builds two text buffers on self+0xC, stores sizes at self+0x1EC/+0x1F0, returns the first size plus 0x08937CA0's answer.
 GT_FUNCTION(0x08937460u, func_08937460, Word, (Game &game, Ptr<Object_089364AC> self)) {
     GT_FRAME(0x120u);
+    GT_LOCAL(u8, local_0, 0u);
     const Ptr<Object_08937B28> first = static_cast<u32>(func_08B62344(game, 0xCu));
     func_08937B44(game, first);
     self->f1EC = first;
-    func_08B7BB6C(game, frame.at(0u), self + 0xCu);
-    func_08B7B9AC(game, frame.at(0u), 0x08CA220Cu);
-    const u32 first_size = func_08937BFC(game, self->f1EC, frame.at(0u));
-    func_08B7BB6C(game, frame.at(0u), self + 0xCu);
-    func_08B7B9AC(game, frame.at(0u), word(game, 0x08CDDE0Cu + self->f8 * 4u));
+    func_08B7BB6C(game, address_of(local_0), self + 0xCu);
+    func_08B7B9AC(game, &local_0, 0x08CA220Cu);
+    const u32 first_size = func_08937BFC(game, self->f1EC, address_of(local_0));
+    func_08B7BB6C(game, address_of(local_0), self + 0xCu);
+    func_08B7B9AC(game, &local_0, word(game, 0x08CDDE0Cu + self->f8 * 4u));
     const Ptr<Object_08937B28> second = static_cast<u32>(func_08B62344(game, 0xCu));
     func_08937B44(game, second);
     self->f1F0 = second;
-    func_08B7B9AC(game, frame.at(0u), 0x08CA21D8u);
+    func_08B7B9AC(game, &local_0, 0x08CA21D8u);
     const u32 third = func_089372C8(game, self, self + 0xCu, 0x08CA21D8u);
     const u32 scaled = func_08937AFC(game, 0x10u, third);
-    const u32 answer = func_08937CA0(game, pointer_cast<Object_08937CA0>(self->f1F0), frame.at(0u), scaled, third);
+    const u32 answer = func_08937CA0(game, pointer_cast<Object_08937CA0>(self->f1F0), address_of(local_0), scaled, third);
     return first_size + answer;
 }
 

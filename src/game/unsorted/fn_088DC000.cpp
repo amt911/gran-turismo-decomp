@@ -299,6 +299,7 @@ GT_FUNCTION(0x088DD984u, func_088DD984, Word, (Game &game, Ptr<Object_08865F04_2
 // session at race+0x640 and clears a 0x400-byte frame block. race is the race object.
 GT_FUNCTION(0x088DDB6Cu, func_088DDB6C, Void, (Game &game, Ptr<Object_08865F04_2> race)) {
     GT_FRAME(0x440u);
+    GT_LOCAL(u8, local_0, 0u);
     const auto session = [&]() { return u32(race->f5E8.f28.f2C.f4); };
     const auto record_session = [&](Ptr<Object_088DE24C_2> session_value, u32 key, u32 value) {
         (void)key;
@@ -394,8 +395,8 @@ GT_FUNCTION(0x088DDB6Cu, func_088DDB6C, Void, (Game &game, Ptr<Object_08865F04_2
             }
         }
         if (race->f5B0 != 0u) record(0x39u, race->f5B0);
-        (void)gt_libc_memset(game, frame.at(0u), 0u, 0x400u);
-        func_088E4168(game, session(), frame.at(0u), 0x400u);
+        (void)gt_libc_memset(game, &local_0, 0u, 0x400u);
+        func_088E4168(game, session(), address_of(local_0), 0x400u);
         if (func_088D9D50(game, race) == 0u) func_088E6E14(game, session(), 6u);
     }
     func_088D776C(game, race, 1u);
@@ -821,11 +822,13 @@ GT_FUNCTION(0x088DF790u, func_088DF790, Void, (Game &game, Ptr<Object_08865F04_2
 // the callback slot-0x54 release and 0x088D9CCC(self).
 GT_FUNCTION(0x088DFF0Cu, func_088DFF0C, Void, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_0889867C_1> second, u32 now_low, u32 now_high, u32 duration)) {
     GT_FRAME(0x40u);
-    put(game, frame.at(0x0u), now_low);
-    put(game, frame.at(0x4u), now_high);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    local_0 = now_low;
+    local_4 = now_high;
     // The frame time lives in the frame and is read again at every use.
-    const auto now_lo = [&]() { return word(game, frame.at(0x0u)); };
-    const auto now_hi = [&]() { return word(game, frame.at(0x4u)); };
+    const auto now_lo = [&]() { return static_cast<u32>(local_0); };
+    const auto now_hi = [&]() { return static_cast<u32>(local_4); };
 
     u32 alive = 0u;
     u32 other_type = 0u;

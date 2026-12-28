@@ -54,9 +54,9 @@ GT_FUNCTION(0x08A6CB30u, adhoc_init_26B010_toInt, Void, (Game &game, u32 out, Pt
     if (mode != 1u) {
         return;
     }
-    const u32 base_holder = frame.at(0u);
-    func_08A6C410(game, base_holder, source);
-    const Ptr<Object_08A6C228> base = word(game, base_holder);
+    GT_LOCAL(u32, base_holder, 0u);
+    func_08A6C410(game, &base_holder, source);
+    const Ptr<Object_08A6C228> base = base_holder;
     if (base == 0u) gt_core_null_object_check(game);
     const u32 object = operand->f0;
     require_object_r512(game.rt, game.ctx, object, 0x08CB06B8u);
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08A6CB30u, adhoc_init_26B010_toInt, Void, (Game &game, u32 out, Pt
     const u32 combined = func_08A6C228(game, base, value);
     adhoc_new_integer_object(game, temporary, combined);
     move_holder_r512(game.rt, game.ctx, out, temporary);
-    gt_core_holder_destroy(game, base_holder);
+    gt_core_holder_destroy(game, &base_holder);
 }
 
 // Into the holder `out`: the word at self+0x14 plus virtual +0x3C of the object in `operand`.

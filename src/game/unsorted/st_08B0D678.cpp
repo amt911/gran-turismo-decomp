@@ -223,16 +223,16 @@ GT_FUNCTION(0x08B0F264u, func_08B0F264, Void, (Game &game, u32 destination, u32 
     const u32 option = a5 & 0xFFu;
     GT_FRAME(0x150u);
     func_08B0CE58(game, destination);
-    const u32 lookup = frame.at(0u);
-    func_08B0DC34(game, lookup);
-    const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, lookup, key);
+    GT_LOCAL(Object_08B0DC34, lookup, 0u);
+    func_08B0DC34(game, &lookup);
+    const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, address_of(lookup), key);
     if (record != 0u) {
         const u32 high = pair->f4;
         const u32 low = pair->f0;
-        put(game, frame.at(0x124u), high);
-        put8(game, frame.at(0x10Cu), option);
-        put(game, frame.at(0x120u), low);
-        put8(game, frame.at(0x128u), 0u);
+        lookup.fF8.f2C = high;
+        lookup.fF8.f14 = option;
+        lookup.fF8.f28 = low;
+        lookup.fF8.f30 = 0u;
         put(game, record + 0x7Cu, 0u);
         func_08B0DE84(game, record, config);
         const u32 first = ranges->f0;
@@ -251,7 +251,7 @@ GT_FUNCTION(0x08B0F264u, func_08B0F264, Void, (Game &game, u32 destination, u32 
         copy_record_119(game, destination, record + 0xA8u);
         func_08B0EA58(game, record);
     }
-    func_08B0DCA8(game, lookup);
+    func_08B0DCA8(game, pointer_cast<Object_08B0DBF8>(&lookup));
 }
 
 // Runs 0x08B0F264 into a local record, with an empty pair and a1, a2, a3 and the byte t0 passed on, then copies the record to
@@ -259,11 +259,11 @@ GT_FUNCTION(0x08B0F264u, func_08B0F264, Void, (Game &game, u32 destination, u32 
 GT_FUNCTION(0x08B0F448u, func_08B0F448, Void, (Game &game, u32 destination, u32 key, Ptr<Object_08AC04B4_4> config, Ptr<Object_08B0F264_4> ranges, u32 a4)) {
     const u32 option = a4 & 0xFFu;
     GT_FRAME(0x60u);
-    const u32 pair = frame.at(0u);
+    GT_LOCAL(Object_08B0F264_3, pair, 0u);
     const u32 record = frame.at(0x10u);
-    put(game, pair, 0u);
-    put(game, pair + 4u, 0u);
-    func_08B0F264(game, record, key, config, pair, ranges, option);
+    pair.f0 = 0u;
+    pair.f4 = 0u;
+    func_08B0F264(game, record, key, config, &pair, ranges, option);
     copy_record_119(game, destination, record);
 }
 

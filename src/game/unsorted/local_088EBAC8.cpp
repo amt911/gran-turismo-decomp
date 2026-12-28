@@ -21,6 +21,7 @@ u32 own_call(Game &game, u32 target, std::initializer_list<u32> arguments = {}) 
 // four words read from a2/a3, then 0x08A5D414(local, record), 0x08A7C5C8(a0, local) and releases the local.
 void construct_record(Game &game, u32 out, u32 argument_value, u32 left, u32 right, u32 vtable) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 local = frame.at(4u);
     const u32 right_first = word(game, right);
     const u32 left_first = word(game, left);
@@ -33,8 +34,8 @@ void construct_record(Game &game, u32 out, u32 argument_value, u32 left, u32 rig
     put(game, memory + 0x14u, left_first);
     put(game, memory + 0x20u, right_second);
     put(game, memory + 0x1Cu, right_first);
-    put(game, frame.at(0u), memory);
-    own_call(game, 0x08A5D414u, {local, frame.at(0u)});
+    local_0 = memory;
+    own_call(game, 0x08A5D414u, {local, address_of(local_0)});
     own_call(game, 0x08A7C5C8u, {out, local});
     own_call(game, 0x08A5B9ECu, {local});
 }

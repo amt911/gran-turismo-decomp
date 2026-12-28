@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C2.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -29,6 +30,11 @@ void copy_value(Game &game, u32 from, u32 to) {
 // handlers and seven named members, each given by an 8-byte value.
 GT_FUNCTION(0x08A957C4u, func_08A957C4, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(Object_08C2D1E8_2, local_8, 8u);
+    GT_LOCAL(Object_08C2D1E8_2, local_10, 0x10u);
+    GT_LOCAL(Object_08C2D1E8_2, local_18, 0x18u);
+    GT_LOCAL(Object_08C2D384_2, local_20, 0x20u);
+    GT_LOCAL(Object_08C2D520_2, local_28, 0x28u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
     func_08B85EB8(game, text, 0x08CB21BCu, frame.at(1u));
@@ -56,16 +62,16 @@ GT_FUNCTION(0x08A957C4u, func_08A957C4, Word, (Game &game, Ptr<Object_08808D54> 
     func_08C2CB68(game, object, 0x08CB21D0u, frame.at(0x38u), frame.at(0x30u));
 
     // The rest take one value by address.
-    copy_value(game, 0x08C8F7ECu, frame.at(0x28u));
-    func_08C2D520(game, object, 0x08CB21D8u, frame.at(0x28u));
-    copy_value(game, 0x08C8F7E4u, frame.at(0x20u));
-    func_08C2D384(game, object, 0x08CB21E0u, frame.at(0x20u));
-    copy_value(game, 0x08C8F7DCu, frame.at(0x18u));
-    func_08C2D1E8(game, object, 0x08CF6FD0u, frame.at(0x18u));
-    copy_value(game, 0x08C8F7D4u, frame.at(0x10u));
-    func_08C2D1E8(game, object, 0x08CF6FC0u, frame.at(0x10u));
-    copy_value(game, 0x08C8F7CCu, frame.at(0x8u));
-    return func_08C2D1E8(game, object, 0x08CF6F9Cu, frame.at(0x8u));
+    copy_value(game, 0x08C8F7ECu, address_of(local_28));
+    func_08C2D520(game, object, 0x08CB21D8u, &local_28);
+    copy_value(game, 0x08C8F7E4u, address_of(local_20));
+    func_08C2D384(game, object, 0x08CB21E0u, &local_20);
+    copy_value(game, 0x08C8F7DCu, address_of(local_18));
+    func_08C2D1E8(game, object, 0x08CF6FD0u, &local_18);
+    copy_value(game, 0x08C8F7D4u, address_of(local_10));
+    func_08C2D1E8(game, object, 0x08CF6FC0u, &local_10);
+    copy_value(game, 0x08C8F7CCu, address_of(local_8));
+    return func_08C2D1E8(game, object, 0x08CF6F9Cu, &local_8);
 }
 
 } // namespace gt::game

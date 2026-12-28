@@ -20,15 +20,17 @@ using namespace structured;
 // 0x08A64008(&temp, object, self + 0x14, a, b, c), then releases the temporaries. Arguments: self, out, a, b, c.
 GT_FUNCTION(0x08A74CF4u, func_08A74CF4, Void, (Game &game, Ptr<Object_08A74974> self, u32 out, u32 a, u32 b, u32 c)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu},
                                         {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {31u, 0x2Cu}});
-    func_08A62AB8(game, frame.at(4u));
-    const Ptr<Object_08A61584> object = word(game, frame.at(4u));
+    func_08A62AB8(game, &local_4);
+    const Ptr<Object_08A61584> object = local_4;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A64008(game, frame.at(0u), object, address_of(self->f14), a, b, c);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(4u));
+    func_08A64008(game, address_of(local_0), object, address_of(self->f14), a, b, c);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    gt_core_holder_destroy(game, &local_0);
+    gt_core_holder_destroy(game, &local_4);
 }
 
 // Queries the object's virtual +0x78 method: nonzero returns the global at 0x08CDF7CC, otherwise the virtual +0x90
@@ -48,13 +50,14 @@ GT_FUNCTION(0x08A76D00u, func_08A76D00, Word, (Game &game, u32 object)) {
 // releases the slot. Arguments: self, a, key, c, d.
 GT_FUNCTION(0x08A77C54u, func_08A77C54, Void, (Game &game, u32 self, u32 a, u32 key, u32 c, u32 d)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu},
                                         {20u, 0x20u}, {31u, 0x24u}});
-    func_08A76AA0(game, frame.at(0u));
-    func_08A774B0(game, self, frame.at(0u), key);
-    const u32 object = word(game, frame.at(0u));
+    func_08A76AA0(game, address_of(local_0));
+    func_08A774B0(game, self, address_of(local_0), key);
+    const u32 object = local_0;
     if (object != 0u) call_virtual(game, object, 0xCCu, {object, a, c, d});
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
 }
 
 // Installs the vtable 0x08CD3C58, notifies 0x08C25BFC and frees the object at +0x10 if set, then tail-calls
@@ -78,22 +81,24 @@ GT_FUNCTION(0x08A7810Cu, func_08A7810C, Word, (Game &game, Ptr<Object_0881C378> 
 GT_FUNCTION(0x08A78B20u, func_08A78B20, Word, (Game &game, u32 out, Ptr<Object_08A78B20_1> a1)) {
     const Ptr<Object_08A78B20_owner> owner = a1->f0;
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     if (owner == 0u) gt_core_null_object_check(game);
-    adhoc_new_integer_object(game, frame.at(0u), owner->f4);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), owner->f4);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // As 0x08A78B20, with the word at +8 of the owner held at *owner_slot passed to 0x08A85B1C. Arguments: out, owner_slot.
 GT_FUNCTION(0x08A78B84u, func_08A78B84, Word, (Game &game, u32 out, Ptr<Object_08A78B84_1> a1)) {
     const Ptr<Object_08A78B84_owner> owner = a1->f0;
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     if (owner == 0u) gt_core_null_object_check(game);
-    adhoc_new_integer_object(game, frame.at(0u), owner->f8);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), owner->f8);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Wraps the object at *object_slot (asserted non-null) through 0x08A77444(&temp, object) into `destination` unless
@@ -101,11 +106,12 @@ GT_FUNCTION(0x08A78B84u, func_08A78B84, Word, (Game &game, u32 out, Ptr<Object_0
 GT_FUNCTION(0x08A78D20u, Object_getDeepCopy, Word, (Game &game, u32 destination, Ptr<Object_08A78D20_1> a1)) {
     const u32 object = a1->f0;
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A77444(game, frame.at(0u), object);
-    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08A77444(game, pointer_cast<Object_08A77444>(&local_0), object);
+    if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Calls 0x08A5CFB8(self, arg1), installs the vtable 0x08CD2758, copies arg2 into self+0x18 via 0x08A76ABC, then

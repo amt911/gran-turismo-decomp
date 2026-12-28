@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BBE8D0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/08BC.hpp"
 #include "gt/types/shared.hpp"
@@ -205,13 +206,14 @@ GT_FUNCTION(0x08BC0090u, func_08BC0090, Word, (Game &game, Ptr<Object_08BC0090> 
 // releases the copy.
 GT_FUNCTION(0x08BC0808u, func_08BC0808, Void, (Game &game, u32 first, Ptr<Object_088D8B20_1> second, u32 third, Ptr<Object_0889C2C0_5> fourth, u32 fifth, Ptr<Object_08BC0808_5> pointer)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08961928_6, local_0, 0u);
     const u32 block = pointer->f4;
     const u32 value = pointer->f0;
-    put(game, frame.at(4u), block);
-    put(game, frame.at(0u), value);
+    local_0.f4 = block;
+    local_0.f0 = value;
     retain_block(game, block);
-    func_08961928(game, second, third, 0x088FC2FCu, first, fourth, fifth, frame.at(0u));
-    release_block(game, word(game, frame.at(4u)));
+    func_08961928(game, second, third, 0x088FC2FCu, first, fourth, fifth, &local_0);
+    release_block(game, local_0.f4);
 }
 
 // Calls the member pointer (+0x30 / +0x34) on the object at +0x28, keeping the shared block at +0x2C alive meanwhile.
@@ -236,6 +238,8 @@ GT_FUNCTION(0x08BC0F50u, func_08BC0F50, Word, (Game &game, Ptr<Object_08BC0F50> 
 // then calls 0x08BBCFA0(a0).
 GT_FUNCTION(0x08BC1CB4u, func_08BC1CB4, Void, (Game &game, Ptr<Object_08BBCFA0> holder, Ptr<Object_08BC1CB4_1> key_holder)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08BBD3B4> object = holder->f0;
     if (object == 0u) return;
     func_08B34888(game, address_of(object->f6C));
@@ -247,9 +251,9 @@ GT_FUNCTION(0x08BC1CB4u, func_08BC1CB4, Void, (Game &game, Ptr<Object_08BBCFA0> 
         const Ptr<Object_08838DA8_1> key = key_holder->f0;
         do {
             const u32 length = word(game, entry->f8 - 0xCu);
-            put(game, frame.at(0u), length);
+            local_0 = length;
             const u32 key_length = word(game, key - 0xCu);
-            put(game, frame.at(4u), key_length);
+            local_4 = key_length;
             const u32 shorter = key_length < length ? key_length : length;
             const u32 difference = gt_libc_memcmp(game, entry->f8, key, shorter);
             if (difference == 0u && length == key_length) break;
@@ -270,12 +274,13 @@ GT_FUNCTION(0x08BC1CB4u, func_08BC1CB4, Void, (Game &game, Ptr<Object_08BBCFA0> 
 // (0x08B93CD8); then the base destructor 0x08B64654.
 GT_FUNCTION(0x08BC1E90u, func_08BC1E90, Void, (Game &game, Ptr<Object_08BC1DFC> object)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08B93CD8, local_4, 4u);
     const Ptr<Object_08BBCFA0> member = object->f4;
     object->f0 = 0x08CC5270u;
     if (member != 0u) {
-        func_08B93CD8(game, frame.at(4u), pointer_cast<u8>(object->f8), frame.at(1u));
-        func_08BC1CB4(game, member, frame.at(4u));
-        const u32 data = word(game, frame.at(4u));
+        func_08B93CD8(game, &local_4, pointer_cast<u8>(object->f8), frame.at(1u));
+        func_08BC1CB4(game, member, pointer_cast<Object_08BC1CB4_1>(&local_4));
+        const u32 data = local_4.f0;
         release_text_143(game.rt, game.ctx, data, frame.at(0u));
     }
     object->f0 = 0x08CC5288u;

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08853DF8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088A.hpp"
+#include "gt/types/08B8.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
@@ -96,47 +98,49 @@ GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output
 // (output, key): gives `output` a two-element list holding the front and rear tire categories of the key's entry.
 GT_FUNCTION(0x08855C68u, MCarParameter_getTireCategories, Word, (Game &game, u32 output, u32 key)) {
     GT_FRAME(0x40u);
-    const u32 front = frame.at(0xCu);
-    const u32 rear = frame.at(0x10u);
-    const u32 list = frame.at(0x14u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(Object_088A6414_1, front, 0xCu);
+    GT_LOCAL(Object_088A6414_2, rear, 0x10u);
+    GT_LOCAL(u32, list, 0x14u);
     const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(8u), key, 0x08C9E188u);
-    CarParameter_tire_categories(game, entry, front, rear);
-    func_08A98C1C(game, list, 2u);
+    CarParameter_tire_categories(game, entry, &front, &rear);
+    func_08A98C1C(game, &list, 2u);
 
-    const u32 front_element = word(game, word(game, list) + 0x14u);
-    adhoc_new_integer_object(game, frame.at(4u), word(game, front));
-    if (front_element != frame.at(4u)) gt_core_holder_reset(game, front_element, word(game, frame.at(4u)));
-    gt_core_holder_destroy(game, frame.at(4u));
+    const u32 front_element = word(game, list + 0x14u);
+    adhoc_new_integer_object(game, address_of(local_4), front.f0);
+    if (front_element != address_of(local_4)) gt_core_holder_reset(game, front_element, local_4);
+    gt_core_holder_destroy(game, &local_4);
 
-    const u32 elements = word(game, word(game, list) + 0x14u);
-    adhoc_new_integer_object(game, frame.at(0u), word(game, rear));
+    const u32 elements = word(game, list + 0x14u);
+    adhoc_new_integer_object(game, address_of(local_0), rear.f0);
     const u32 rear_element = elements + 4u;
-    if (rear_element != frame.at(0u)) gt_core_holder_reset(game, rear_element, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
+    if (rear_element != address_of(local_0)) gt_core_holder_reset(game, rear_element, local_0);
+    gt_core_holder_destroy(game, &local_0);
 
-    if (output != list) gt_core_holder_reset(game, output, word(game, list));
-    return gt_core_holder_destroy(game, list);
+    if (output != address_of(list)) gt_core_holder_reset(game, output, list);
+    return gt_core_holder_destroy(game, &list);
 }
 
 // (output, key): gives `output` a string object with the weight of the key's entry, formatted into a text.
 GT_FUNCTION(0x08856D40u, MCarParameter_getWeightString, Void, (Game &game, u32 output, Ptr<Object_0881BF5C_2> key)) {
     GT_FRAME(0xB0u);
-    const u32 buffer = frame.at(0x10u);
-    const u32 holder = frame.at(0xCu);
-    const u32 text = frame.at(4u);
-    const u32 result = frame.at(8u);
-    func_088547C4(game, holder, key);
-    const Ptr<Object_0881B068> found = word(game, holder);
+    GT_LOCAL(u8, buffer, 0x10u);
+    GT_LOCAL(u32, holder, 0xCu);
+    GT_LOCAL(Object_08B85EB8, text, 4u);
+    GT_LOCAL(u32, result, 8u);
+    func_088547C4(game, &holder, key);
+    const Ptr<Object_0881B068> found = holder;
     if (found == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A5A90> entry = func_08854678(game, found);
     const u32 weight = CarParameter_weight(game, entry);
-    gt_libc_snprintf(game, buffer, 0x80u, 0x08C9E518u, weight, 0x08C9E52Cu);
-    gt_core_holder_destroy(game, holder);
-    func_08B85EB8(game, text, buffer, frame.at(1u));
-    func_08A6D2D4(game, result, text);
-    if (output != result) gt_core_holder_reset(game, output, word(game, result));
-    gt_core_holder_destroy(game, result);
-    release_string_018(game.rt, game.ctx, text, frame.at(0u));
+    gt_libc_snprintf(game, address_of(buffer), 0x80u, 0x08C9E518u, weight, 0x08C9E52Cu);
+    gt_core_holder_destroy(game, &holder);
+    func_08B85EB8(game, &text, &buffer, frame.at(1u));
+    func_08A6D2D4(game, &result, pointer_cast<u32>(&text));
+    if (output != address_of(result)) gt_core_holder_reset(game, output, result);
+    gt_core_holder_destroy(game, &result);
+    release_string_018(game.rt, game.ctx, address_of(text), frame.at(0u));
 }
 
 } // namespace gt::game

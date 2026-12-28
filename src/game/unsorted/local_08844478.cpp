@@ -131,6 +131,7 @@ u32 release_object(Game &game, u32 object) {
 // pointer, `size` is the allocation, `constructor` builds it; returns the pointer.
 u32 manage_singleton(Game &game, u32 a0, u32 slot, u32 size, u32 constructor, u32 message, u32 self_address) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 destroy = a0 & 0xFFu;
     const u32 existing = word(game, slot);
     if (destroy != 0u) {
@@ -141,11 +142,11 @@ u32 manage_singleton(Game &game, u32 a0, u32 slot, u32 size, u32 constructor, u3
         call_address(game, constructor, {object});
         put(game, slot, object);
         gt_core_object_retain(game, object);
-        func_08A9DD14(game, frame.at(0u));
-        const u32 target = word(game, frame.at(0u));
+        func_08A9DD14(game, address_of(local_0));
+        const u32 target = local_0;
         if (target == 0u) gt_core_null_object_check(game);
         func_08A9BACC(game, target, self_address);
-        gt_core_holder_destroy(game, frame.at(0u));
+        gt_core_holder_destroy(game, &local_0);
     }
     return word(game, slot);
 }

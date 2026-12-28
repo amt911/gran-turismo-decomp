@@ -258,9 +258,10 @@ GT_FUNCTION(0x08BDA64Cu, func_08BDA64C, Void, (Game &game, Ptr<Object_08BDA574> 
 // index a2), then stores the pair at a3 there. t0 is a comparator byte.
 GT_FUNCTION(0x08BDA784u, func_08BDA784, Void, (Game &game, Ptr<Object_08BDA784> base, s32 hole, s32 top, Ptr<Object_08BDA784_3> pair, Ptr<Object_08BDA784> a4)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u8, local_0, 0u);
     const u32 before = static_cast<u32>(hole) - 1u;
     s32 parent = signed_of(before) / 2;
-    put8(game, frame.at(0u), a4);
+    local_0 = a4;
     const Ptr<u8> key = pair->f0;
     const u32 value = pair->f4;
     Ptr<Object_08BDA784> slot = base + static_cast<u32>(hole) * 8u;

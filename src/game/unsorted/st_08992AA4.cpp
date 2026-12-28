@@ -75,10 +75,10 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     object = *out;
     if (object == 0u) gt_core_null_object_check(game);
     if (call_virtual(game, object, 0x18u, {object, text}).v0 == 0u) {
-        const u32 fallback = frame.at(8u);
-        func_089E4C14(game, fallback, 0x08CF6ED8u);
-        if (out != fallback) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), word(game, fallback));
-        gt_core_holder_destroy(game, fallback);
+        GT_LOCAL(u32, fallback, 8u);
+        func_089E4C14(game, &fallback, 0x08CF6ED8u);
+        if (out != address_of(fallback)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), fallback);
+        gt_core_holder_destroy(game, &fallback);
         cached = 0u;
     }
     if ((owner->f138 & 2u) != 0u) func_08B3544C(game);

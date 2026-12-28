@@ -101,7 +101,7 @@ GT_FUNCTION(0x08AC98C0u, func_08AC98C0, Void, (Game &game, Ptr<Object_08AC9294>,
 // v0 = the last status (0x80001000 when nothing ran).
 GT_FUNCTION(0x08ACA674u, func_08ACA674, Word, (Game &game, u32, Ptr<Object_08ACA674_1> text, u32 destination, u32 length)) {
     GT_FRAME(0x70u);
-    const u32 count_slot = frame.at(0x0u);
+    GT_LOCAL(Object_08ACA378_2, count_slot, 0u);
     const u32 buffer = frame.at(0x4u);
     const u32 default_status = 0x80001000u;
     if (text == 0u) {
@@ -113,16 +113,16 @@ GT_FUNCTION(0x08ACA674u, func_08ACA674, Word, (Game &game, u32, Ptr<Object_08ACA
     if (destination == 0u || length == 0u) {
         return default_status;
     }
-    put(game, count_slot, 0u);
+    count_slot.f0 = 0u;
     u32 status = func_08ACA30C(game, address_of(text->f8), buffer, 0x40u);
     if (static_cast<s32>(status) < 0) {
         return status;
     }
-    status = func_08ACA438(game, address_of(text->f22C), count_slot);
+    status = func_08ACA438(game, address_of(text->f22C), &count_slot);
     if (static_cast<s32>(status) < 0) {
         return status;
     }
-    gt_libc_snprintf(game, destination, length, 0x08CB49A4u, buffer, word(game, count_slot));
+    gt_libc_snprintf(game, destination, length, 0x08CB49A4u, buffer, static_cast<u32>(count_slot.f0));
     return status;
 }
 

@@ -25,9 +25,9 @@ using namespace structured;
 GT_FUNCTION(0x08AAECB0u, func_08AAECB0, Void, (Game &game, Ptr<u32> dest, Ptr<Object_08AAE224_1> source)) {
     constexpr u32 kEmpty = 0x08D74FD0u;
     GT_FRAME(0x40u);
-    const u32 first_slot = frame.at(0x10u);
-    const u32 tail_slot = frame.at(0x8u);
-    const u32 element_slot = frame.at(0xCu);
+    GT_LOCAL(u32, first_slot, 0x10u);
+    GT_LOCAL(u32, tail_slot, 8u);
+    GT_LOCAL(u32, element_slot, 0xCu);
     const u32 last_slot = frame.at(0x4u);
 
     // The shared-pointer release: the block sits at data-0xC; 0x08B60804(data-4, -1) drops the count and
@@ -40,17 +40,17 @@ GT_FUNCTION(0x08AAECB0u, func_08AAECB0, Void, (Game &game, Ptr<u32> dest, Ptr<Ob
     };
 
     *dest = kEmpty + 0xCu;
-    func_08AAE358(game, first_slot, pointer_cast<Object_08AAE358_1>(source));
-    const u32 first = word(game, first_slot);
-    gt_core_holder_destroy(game, first_slot);
+    func_08AAE358(game, &first_slot, pointer_cast<Object_08AAE358_1>(source));
+    const u32 first = first_slot;
+    gt_core_holder_destroy(game, &first_slot);
     if (first != 0u) {
-        func_08AAE358(game, tail_slot, pointer_cast<Object_08AAE358_1>(source));
-        const Ptr<Object_08AAE224_1> tail = word(game, tail_slot);
+        func_08AAE358(game, &tail_slot, pointer_cast<Object_08AAE358_1>(source));
+        const Ptr<Object_08AAE224_1> tail = tail_slot;
         if (tail == 0u) gt_core_null_object_check(game);
-        func_08AAECB0(game, element_slot, tail);
-        func_08B89054(game, pointer_cast<Object_08B89054>(dest), element_slot);
-        release_element(word(game, element_slot), frame.at(1u));
-        gt_core_holder_destroy(game, tail_slot);
+        func_08AAECB0(game, &element_slot, tail);
+        func_08B89054(game, pointer_cast<Object_08B89054>(dest), pointer_cast<Object_08B89054_1>(&element_slot));
+        release_element(element_slot, frame.at(1u));
+        gt_core_holder_destroy(game, &tail_slot);
         func_08BEED1C(game, pointer_cast<Object_08BEED1C>(dest), 0x08CB39C8u, 2u);
     }
     func_08AAE224(game, last_slot, source);

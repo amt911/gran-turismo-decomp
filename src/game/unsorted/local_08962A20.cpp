@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08C3.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08AE.hpp"
@@ -41,6 +42,7 @@ GT_FUNCTION(0x08962A20u, func_08962A20, Word, (Game &game, Ptr<Object_08962918> 
 // then fills six sub-records at +0x40..+0x90.
 GT_FUNCTION(0x08AD71F8u, func_08AD71F8, Word, (Game &game, Ptr<Object_08AD71F8> self, u32 count, u32 kind)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08C3E19C_2, local_8, 8u);
     self->f6 = kind;
     self->f0 = 0x3F800000u;
     self->f4 = count;
@@ -54,9 +56,9 @@ GT_FUNCTION(0x08AD71F8u, func_08AD71F8, Word, (Game &game, Ptr<Object_08AD71F8> 
     self->f3C = block + bytes;
     self->f34 = block;
     self->f38 = block;
-    put(game, frame.at(0xCu), 0u);
-    put(game, frame.at(0x8u), 0u);
-    func_08C3E1CC(game, block, count, frame.at(0x8u));
+    local_8.f4 = 0u;
+    local_8.f0 = 0u;
+    func_08C3E1CC(game, block, count, &local_8);
     self->f38 = bytes + self->f34;  // read again: the constructor may write the header
     func_08B2AE10(game, address_of(self->f40), count);
     func_08B2AE10(game, address_of(self->f50), count);

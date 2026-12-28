@@ -66,9 +66,9 @@ GT_FUNCTION(0x0884085Cu, MSpecDB_checkGenericFlag, Void, (Game &game, u32 target
     } else {
         value = func_08937A60(game, characters, call_virtual(game, object, 0x3Cu, {object}).v0);
     }
-    const u32 temporary = frame.at(4u);
-    adhoc_new_bool_object(game, temporary, value);
-    keep_temporary(game, target, temporary);
+    GT_LOCAL(u32, temporary, 4u);
+    adhoc_new_bool_object(game, address_of(temporary), value);
+    keep_temporary(game, target, address_of(temporary));
     release_string(game, text);
 }
 
@@ -85,9 +85,9 @@ GT_FUNCTION(0x08849B8Cu, func_08849B8C, Void, (Game &game, u32 target, u32 sourc
     gt_core_holder_destroy(game, slot);
     if (!set) {
         const u64 number = func_088D5E80(game, object);
-        const u32 temporary = frame.at(4u);
-        adhoc_new_long_object(game, temporary, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32));
-        keep_temporary(game, target, temporary);
+        GT_LOCAL(u32, temporary, 4u);
+        adhoc_new_long_object(game, &temporary, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32));
+        keep_temporary(game, target, address_of(temporary));
         return;
     }
     u32 argument = checked_object(game, holder);

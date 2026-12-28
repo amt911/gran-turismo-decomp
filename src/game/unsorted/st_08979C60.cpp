@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08979C60 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/089A.hpp"
@@ -50,25 +51,25 @@ GT_FUNCTION(0x08979C60u, func_08979C60, Void, (Game &game, Ptr<Object_089771F4> 
     GT_FRAME(0x30u);
     const u32 enabled = self->f198;
     if (enabled == 0u) return;
-    const u32 view_slot = frame.at(0u);
-    const u32 converted = frame.at(4u);
-    const u32 name = frame.at(8u);
-    const u32 value = frame.at(0xCu);
-    func_08A76AAC(game, name, 0x08CF6ED8u);
-    func_08A76AA0(game, value);
-    put(game, view_slot, func_08977260(game, pointer_cast<Object_08977260>(self)));
-    func_089AB244(game, converted, view_slot);
-    gt_core_holder_reset(game, value, word(game, converted));
-    gt_core_holder_destroy(game, converted);
+    GT_LOCAL(u32, view_slot, 0u);
+    GT_LOCAL(u32, converted, 4u);
+    GT_LOCAL(u32, name, 8u);
+    GT_LOCAL(Object_08A5BAD8, value, 0xCu);
+    func_08A76AAC(game, address_of(name), 0x08CF6ED8u);
+    func_08A76AA0(game, address_of(value));
+    view_slot = func_08977260(game, pointer_cast<Object_08977260>(self));
+    func_089AB244(game, &converted, address_of(view_slot));
+    gt_core_holder_reset(game, &value, converted);
+    gt_core_holder_destroy(game, &converted);
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<Object_08979C60_object> object = self->f19C[i];
         if (object == 0u) continue;
         const Ptr<Object_08979C60_table> table = object->f0;
         low_word_before(game, table);
-        call_address(game, table->fCC, {object, name, 1u, value});
+        call_address(game, table->fCC, {object, address_of(name), 1u, address_of(value)});
     }
-    gt_core_holder_destroy(game, value);
-    gt_core_holder_destroy(game, name);
+    gt_core_holder_destroy(game, &value.f0);
+    gt_core_holder_destroy(game, &name);
 }
 
 // List owner, index: an index below the count (virtual +0x1C8) erases that 40-byte element of the list at +0xA8.
@@ -83,34 +84,34 @@ GT_FUNCTION(0x089A1F58u, func_089A1F58, Word, (Game &game, Ptr<Object_089A0710> 
             return func_08BF5450(game, list, element, element);
         }
     }
-    const u32 item = frame.at(0u);
-    func_089D76A8(game, item);
+    GT_LOCAL(u32[10], item, 0u);
+    func_089D76A8(game, pointer_cast<Object_089D76A8>(&item[0]));
     const Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(list->f4);
     const Ptr<Object_089A0774> capacity = pointer_cast<Object_089A0774>(list->f8);
-    put(game, item, 0x08CCE6E0u);
-    put(game, item + 0x20u, 0u);
-    put(game, item + 0x24u, 0u);
+    item[0] = 0x08CCE6E0u;
+    item[8] = 0u;
+    item[9] = 0u;
     if (end == capacity) {
-        func_08BF5120(game, list, end, item);
+        func_08BF5120(game, list, end, pointer_cast<Object_089A0774>(&item[0]));
     } else {
         Ptr<Object_089A0774> last = end;
         if (end != 0u) {
-            const u32 field_0c = word(game, item + 0xCu);
-            const u32 field_10 = word(game, item + 0x10u);
-            const u32 field_04 = word(game, item + 4u);
+            const u32 field_0c = item[3];
+            const u32 field_10 = item[4];
+            const u32 field_04 = item[1];
             bits(end->fC) = field_0c;
-            const u32 field_14 = word(game, item + 0x14u);
+            const u32 field_14 = item[5];
             bits(end->f10) = field_10;
             bits(end->f14) = field_14;
-            const u32 field_18 = word(game, item + 0x18u);
-            const u32 field_1c = word(game, item + 0x1Cu);
-            const u32 field_08 = word(game, item + 8u);
+            const u32 field_18 = item[6];
+            const u32 field_1c = item[7];
+            const u32 field_08 = item[2];
             end->f4[0u] = field_04;
             end->f4[1u] = field_08;
             bits(end->f18) = field_18;
             bits(end->f1C) = field_1c;
-            const u32 field_24 = word(game, item + 0x24u);
-            const u32 field_20 = word(game, item + 0x20u);
+            const u32 field_24 = item[9];
+            const u32 field_20 = item[8];
             end->f0 = 0x08CCE6E0u;
             bits(end->f24) = field_24;
             bits(end->f20) = field_20;
@@ -118,8 +119,8 @@ GT_FUNCTION(0x089A1F58u, func_089A1F58, Word, (Game &game, Ptr<Object_089A0710> 
         }
         list->f4 = last + 40u;
     }
-    put(game, item, 0x08CCE6E0u);
-    return func_089D6684(game, item);
+    item[0] = 0x08CCE6E0u;
+    return func_089D6684(game, &item[0]);
 }
 
 // Stores the shared value *value_at (weak reference) under the string key in the map at owner + 0x154, inserting
@@ -214,19 +215,19 @@ GT_FUNCTION(0x089B00BCu, func_089B00BC, Void, (Game &game, Ptr<Object_08809BB0_1
     if (live_first != live_second) {
         if (first != 0u && first->f4 != 0u) {
             const Ptr<Object_089771F4> listener = owner->f14;
-            const u32 event = frame.at(4u);
-            func_089F5948(game, event, owner, first);
-            func_0897783C(game, listener, event);
-            gt_core_holder_destroy(game, event);
+            GT_LOCAL(u32, event, 4u);
+            func_089F5948(game, address_of(event), owner, first);
+            func_0897783C(game, listener, &event);
+            gt_core_holder_destroy(game, &event);
         }
         const Ptr<Object_08808D54> current = second != 0u && second->f4 != 0u ? second : nullptr;
         func_089B0044(game, owner, current);
         if (second != 0u && second->f4 != 0u) {
             const Ptr<Object_089771F4> listener = owner->f14;
-            const u32 event = frame.at(0u);
-            func_089F5F9C(game, event, owner, second);
-            func_0897783C(game, listener, event);
-            gt_core_holder_destroy(game, event);
+            GT_LOCAL(u32, event, 0u);
+            func_089F5F9C(game, address_of(event), owner, second);
+            func_0897783C(game, listener, &event);
+            gt_core_holder_destroy(game, &event);
         }
     }
     if (second != 0u) gt_core_object_release_weak(game, second);

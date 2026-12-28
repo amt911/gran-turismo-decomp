@@ -121,7 +121,8 @@ GT_FUNCTION(0x08930170u, func_08930170, DoubleWord, (Game &game, Ptr<Object_0883
 // A quarter (rounded toward zero) of the word at +8 of the stack block that 0x08930D20(a0, a1, block) fills.
 GT_FUNCTION(0x08930DD8u, SpecDB_get_car_sell_price, Word, (Game &game, u32 a0, u32 a1)) {
     GT_FRAME(0x30u);
-    func_08930D20(game, a0, a1, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    func_08930D20(game, a0, a1, &local_0);
     return static_cast<u32>(s32_at(game, frame.at(8u)) / 4);
 }
 

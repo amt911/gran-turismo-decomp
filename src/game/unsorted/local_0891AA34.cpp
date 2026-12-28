@@ -24,15 +24,16 @@ namespace {
 // Gives what the scope's destructor gives.
 u32 copy_scoped_float_pair(Game &game, void (*make_scope)(Game &, u32, u32), u32 source) {
     GT_FRAME(0x20u);
-    make_scope(game, frame.at(0u), source);
-    const u32 object = word(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    make_scope(game, address_of(local_0), source);
+    const u32 object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 member = object + 0xF0u;
     const u32 first = word(game, member + 0x40u);
     const u32 second = word(game, member + 0x44u);
     put(game, member + 0xBCu, first);
     put(game, member + 0xC0u, second);
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088D6D58 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088E.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/088D.hpp"
@@ -154,10 +155,11 @@ GT_FUNCTION(0x088DB810u, func_088DB810, Word, (Game &game, Ptr<Object_08865F04_2
 // or hands the two words 0x088E48B0 wrote to the hook at +0x134 (virtual +0x3C); then 0x088E4910 closes it.
 GT_FUNCTION(0x088DBE80u, func_088DBE80, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_088E48B0_1, local_0, 0u);
     const Ptr<Object_088DE24C_2> source = object->f5E8.f28.f2C.f4;
     object->fB0 = 0u;
     if (func_088E48DC(game, source) == 0u) return;
-    if (func_088E48B0(game, object->f5E8.f28.f2C.f4, frame.at(0u)) == 0u) {
+    if (func_088E48B0(game, object->f5E8.f28.f2C.f4, &local_0) == 0u) {
         const Ptr<Object_088DC180> record = word(game, object + 0x130u);
         record->f1A = record->f0[0u].f1;
         object->f5BF = 1u;
@@ -165,7 +167,7 @@ GT_FUNCTION(0x088DBE80u, func_088DBE80, Void, (Game &game, Ptr<Object_08865F04_2
     } else {
         const Ptr<Object_0888B208> hook = word(game, object + 0x134u);
         if (hook != 0u) {
-            call_virtual(game, hook, 0x3Cu, {hook, frame.at(0u), word(game, frame.at(0u)), word(game, frame.at(4u))});
+            call_virtual(game, hook, 0x3Cu, {hook, address_of(local_0), local_0.f0, local_0.f4});
         }
     }
     func_088E4910(game, object->f5E8.f28.f2C.f4);

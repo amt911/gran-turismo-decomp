@@ -108,12 +108,13 @@ GT_FUNCTION(0x0881AA44u, func_0881AA44, Word, (Game &game, Ptr<Object_0881AA44> 
 GT_FUNCTION(0x0881D538u, MCarCollection_hasCar, Void, (Game &game, u32 result, u32 self, u32 argc, u32 argv)) {
     if (static_cast<s32>(argc) <= 0) return;
     GT_FRAME(0x40u);
-    const Ptr<s32> core = collection_core(game, self, frame.at(0x8u));
-    const u32 index = frame.at(0xCu);
-    const u32 code = frame.at(0x10u);
-    const u32 kind = func_0881BF5C(game, core, argc, argv, code, index);
-    const u32 low = word(game, code);
-    const u32 high = word(game, code + 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    const Ptr<s32> core = collection_core(game, self, address_of(local_8));
+    GT_LOCAL(Object_0881BF5C_4, index, 0xCu);
+    GT_LOCAL(Object_0881BF5C_3, code, 0x10u);
+    const u32 kind = func_0881BF5C(game, core, argc, argv, &code, &index);
+    const u32 low = code.f0;
+    const u32 high = code.f4;
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         return_bool(game, result, frame.at(0x4u), 0u);
         return;
@@ -122,7 +123,7 @@ GT_FUNCTION(0x0881D538u, MCarCollection_hasCar, Void, (Game &game, u32 result, u
     if (kind == 1u) {
         has = static_cast<s32>(func_0881A8F0(game, core, 0u, low, high)) > 0 ? 1u : 0u;
     } else if (kind == 2u) {
-        has = static_cast<s32>(func_0881A8C0(game, core, 0u, low, high, word(game, index))) > 0 ? 1u : 0u;
+        has = static_cast<s32>(func_0881A8C0(game, core, 0u, low, high, index.f0)) > 0 ? 1u : 0u;
     }
     return_bool(game, result, frame.at(0x0u), has);
 }
@@ -131,17 +132,18 @@ GT_FUNCTION(0x0881D538u, MCarCollection_hasCar, Void, (Game &game, u32 result, u
 GT_FUNCTION(0x0881E6C0u, MCarCollection_hasFavorite, Void, (Game &game, u32 result, u32 self, u32 argc, u32 argv)) {
     if (static_cast<s32>(argc) <= 0) return;
     GT_FRAME(0x40u);
-    const Ptr<Object_0881A880> core = collection_core(game, self, frame.at(0x8u));
-    const u32 index = frame.at(0xCu);
-    const u32 code = frame.at(0x10u);
-    const u32 kind = func_0881BF5C(game, address_of(core->f0), argc, argv, code, index);
-    const u32 low = word(game, code);
-    const u32 high = word(game, code + 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    const Ptr<Object_0881A880> core = collection_core(game, self, address_of(local_8));
+    GT_LOCAL(Object_0881BF5C_4, index, 0xCu);
+    GT_LOCAL(Object_0881BF5C_3, code, 0x10u);
+    const u32 kind = func_0881BF5C(game, address_of(core->f0), argc, argv, &code, &index);
+    const u32 low = code.f0;
+    const u32 high = code.f4;
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         return_bool(game, result, frame.at(0x4u), 0u);
         return;
     }
-    const u32 favorite = CarCollection_has_favorite(game, core, kind, low, high, word(game, index));
+    const u32 favorite = CarCollection_has_favorite(game, core, kind, low, high, index.f0);
     return_bool(game, result, frame.at(0x0u), favorite);
 }
 
@@ -154,7 +156,8 @@ GT_FUNCTION(0x0881D7ACu, MCarCollection_getOneCarMax, Void, (Game &game, u32 res
 // getMyAllCarCount() -> how many cars the player owns.
 GT_FUNCTION(0x0881D7F0u, MCarCollection_getMyAllCarCount, Void, (Game &game, u32 result, u32 self)) {
     GT_FRAME(0x20u);
-    const u32 core = collection_core(game, self, frame.at(0x4u));
+    GT_LOCAL(u32, local_4, 4u);
+    const u32 core = collection_core(game, self, address_of(local_4));
     const View<CarCollectionData> collection(game.rt.memory(), core);
     return_integer(game, result, frame.at(0x0u), static_cast<u32>(collection.my_all_car_count().value()));
 }
@@ -164,33 +167,36 @@ GT_FUNCTION(0x0881D7F0u, MCarCollection_getMyAllCarCount, Void, (Game &game, u32
 GT_FUNCTION(0x0881D674u, MCarCollection_getCarCount, Void, (Game &game, u32 result, u32 self, u32 argc, u32 argv)) {
     if (static_cast<s32>(argc) <= 0) return;
     GT_FRAME(0x40u);
-    const Ptr<s32> core = collection_core(game, self, frame.at(0x8u));
-    const u32 index = frame.at(0xCu);
-    const u32 code = frame.at(0x10u);
-    const u32 kind = func_0881BF5C(game, core, argc, argv, code, index);
-    const u32 low = word(game, code);
-    const u32 high = word(game, code + 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    const Ptr<s32> core = collection_core(game, self, address_of(local_8));
+    GT_LOCAL(Object_0881BF5C_4, index, 0xCu);
+    GT_LOCAL(Object_0881BF5C_3, code, 0x10u);
+    const u32 kind = func_0881BF5C(game, core, argc, argv, &code, &index);
+    const u32 low = code.f0;
+    const u32 high = code.f4;
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         return_integer(game, result, frame.at(0x4u), 0u);
         return;
     }
     u32 count = 0u;
     if (kind == 1u) count = func_0881A8F0(game, core, 0u, low, high);
-    else if (kind == 2u) count = func_0881A8C0(game, core, 0u, low, high, word(game, index));
+    else if (kind == 2u) count = func_0881A8C0(game, core, 0u, low, high, index.f0);
     return_integer(game, result, frame.at(0x0u), count);
 }
 
 // getRecentlyRodeCars() -> the recently driven cars (func_0881D994).
 GT_FUNCTION(0x0881DAD8u, MCarCollection_getRecentlyRodeCars, Void, (Game &game, u32 result, u32 self)) {
     GT_FRAME(0x20u);
-    const u32 core = collection_core(game, self, frame.at(0x4u));
+    GT_LOCAL(u32, local_4, 4u);
+    const u32 core = collection_core(game, self, address_of(local_4));
     return_list(game, result, frame.at(0x0u), with_words<func_0881D994>, core);
 }
 
 // getMyCarTypeCountEachMaker() -> the owned car types per maker (func_0881C89C(out, core, 1)).
 GT_FUNCTION(0x0881EFB8u, MCarCollection_getMyCarTypeCountEachMaker, Void, (Game &game, u32 result, u32 self)) {
     GT_FRAME(0x20u);
-    const u32 core = collection_core(game, self, frame.at(0x4u));
+    GT_LOCAL(u32, local_4, 4u);
+    const u32 core = collection_core(game, self, address_of(local_4));
     return_list(game, result, frame.at(0x0u), with_words<func_0881C89C>, core, 1u);
 }
 
@@ -198,7 +204,8 @@ GT_FUNCTION(0x0881EFB8u, MCarCollection_getMyCarTypeCountEachMaker, Void, (Game 
 // arguments. A null argument is reported (0x08C98EFC) and used anyway.
 GT_FUNCTION(0x0881EBE0u, MCarCollection_listupFavorite, Void, (Game &game, u32 result, u32 self, u32 argc, Ptr<Object_0881EBE0_3> argv)) {
     GT_FRAME(0x30u);
-    const u32 core = collection_core(game, self, frame.at(0x8u));
+    GT_LOCAL(u32, local_8, 8u);
+    const u32 core = collection_core(game, self, address_of(local_8));
     if (static_cast<s32>(argc) <= 0) {
         return_list(game, result, frame.at(0x0u), with_words<func_0881DD34>, core, 1u);
         return;

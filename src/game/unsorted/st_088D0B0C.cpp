@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088D0B0C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088F.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/088D.hpp"
@@ -70,12 +71,13 @@ GT_FUNCTION(0x088D2C30u, func_088D2C30, Word, (Game &game, Ptr<Object_088C9544_1
 // with the scale, and f0 is the pair's word +4 clamped at zero from below.
 GT_FUNCTION(0x088D2C8Cu, func_088D2C8C, Float, (Game &game, Ptr<Object_088D2C8C> self, u32 value, float scale)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_088FAC80, local_0, 0u);
     if (func_088DB5C4(game, self->f0) == 0u) {
         return 0.0f;
     }
     const Ptr<Object_08898918_1> second = func_088DB5C4(game, self->f0);
-    func_088FAC80(game, frame.at(0u), second, value, scale);
-    const float raw = float_at(game, frame.at(4u));
+    func_088FAC80(game, &local_0, second, value, scale);
+    const float raw = local_0.f4;
     return raw < 0.0f ? 0.0f : raw;
 }
 

@@ -38,24 +38,25 @@ void release_string(Game &game, u32 chars, u32 allocator) {
 
 GT_FUNCTION(0x088B0818u, func_088B0818, Void, (Game &game, Ptr<Object_088B0818> self, u32 key, Ptr<Object_088B0818_2> pair_value)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32[3], local_4, 4u);
     const Ptr<Object_08ACD404_1> lock = self + 0x20u;
     func_08B34888(game, lock);
     if (pair_value->f0 != 0u) {
-        func_08B93CD8(game, frame.at(4u), key, frame.at(2u));
-        const Ptr<Object_08B5F174> found = func_08BAEE1C(game, address_of(self->f8), frame.at(4u));
+        func_08B93CD8(game, pointer_cast<Object_08B93CD8>(&local_4[0]), key, frame.at(2u));
+        const Ptr<Object_08B5F174> found = func_08BAEE1C(game, address_of(self->f8), address_of(local_4[0]));
         bool insert = found == self + 0xCu;
         Ptr<Object_08B5F174> node = found;
         if (!insert) {
-            const u32 key_length = word(game, word(game, frame.at(4u)) - 0xCu);
+            const u32 key_length = word(game, local_4[0] - 0xCu);
             const u32 node_length = word(game, found->f10.f0 - 0xCu);
-            put(game, frame.at(8u), key_length);
-            put(game, frame.at(0xCu), node_length);
+            local_4[1] = key_length;
+            local_4[2] = node_length;
             const u32 shorter = node_length < key_length ? node_length : key_length;
-            const s32 compared = static_cast<s32>(gt_libc_memcmp(game, word(game, frame.at(4u)), found->f10.f0, shorter));
+            const s32 compared = static_cast<s32>(gt_libc_memcmp(game, local_4[0], found->f10.f0, shorter));
             insert = (compared != 0 ? compared : static_cast<s32>(key_length - node_length)) < 0;
         }
         if (insert) {
-            func_08B9432C(game, frame.at(0x10u), frame.at(4u));
+            func_08B9432C(game, frame.at(0x10u), pointer_cast<Object_088B0AA0>(&local_4[0]));
             put(game, frame.at(0x14u), 0u);
             put(game, frame.at(0x18u), 0u);
             node = func_08BAFA9C(game, address_of(self->f8), found, frame.at(0x10u));
@@ -70,7 +71,7 @@ GT_FUNCTION(0x088B0818u, func_088B0818, Void, (Game &game, Ptr<Object_088B0818> 
         release_counted(game, node->f10.f8);
         node->f10.f8 = control;
         release_counted(game, control);
-        release_string(game, word(game, frame.at(4u)), frame.at(0u));
+        release_string(game, local_4[0], frame.at(0u));
     }
     func_08B34B24(game, lock);
 }

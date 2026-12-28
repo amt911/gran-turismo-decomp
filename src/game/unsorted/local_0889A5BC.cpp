@@ -78,6 +78,8 @@ void quaternion_product(Game &game, u32 destination, u32 left, u32 right) {
 // self is the scene object, painter the active painter passed in a1.
 GT_FUNCTION(0x0889A5BCu, func_0889A5BC, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_08899D84> painter)) {
     GT_FRAME(0xB0u);
+    GT_LOCAL(u32[4], local_18, 0x18u);
+    GT_LOCAL(Vector3, local_40, 0x40u);
     const Ptr<Object_0889A5BC_list> list = address_of(self->f8E0);
     self->fB04 = painter;
     (void)call_virtual(game, painter, 0x10u, {painter, frame.at(0x28u)});
@@ -135,21 +137,21 @@ GT_FUNCTION(0x0889A5BCu, func_0889A5BC, Void, (Game &game, Ptr<Object_088737EC> 
         const u64 oriented = func_08BAC270(game, handle, frame.at(0x34u));
         const u32 oriented_low = static_cast<u32>(oriented);
         const u32 oriented_high = static_cast<u32>(oriented >> 32);
-        put(game, frame.at(0x18u), oriented_low);
-        put(game, frame.at(0x1Cu), oriented_high);
+        local_18[0] = oriented_low;
+        local_18[1] = oriented_high;
         put(game, frame.at(0x70u), oriented_low);
         put(game, frame.at(0x74u), oriented_high);  // the asm's `jal` delay slot
-        const u64 placed = func_08BAC25C(game, frame.at(0x5Cu), frame.at(0x18u));
+        const u64 placed = func_08BAC25C(game, frame.at(0x5Cu), address_of(local_18[0]));
         const u32 placed_low = static_cast<u32>(placed);
         const Ptr<Object_0889A5BC_placed_high> placed_high = static_cast<u32>(placed >> 32);
-        put(game, frame.at(0x20u), placed_low);
+        local_18[2] = placed_low;
         put(game, frame.at(0x70u), placed_low);
         put(game, frame.at(0x74u), placed_high);
-        put(game, frame.at(0x24u), placed_high);
+        local_18[3] = placed_high;
         const Ptr<float> high = placed_high->f4;  // the asm loads a2 before a1 (the delay slot)
         const Ptr<float> low = placed_high->f0;
-        func_08BAC428(game, frame.at(0x40u), low, high);
-        func_08BAC284(game, handle, word(game, frame.at(0x20u)), frame.at(0x40u));
+        func_08BAC428(game, &local_40.x, low, high);
+        func_08BAC284(game, handle, local_18[2], &local_40);
         const u64 product = func_08BAC248(game, frame.at(0x5Cu), destination);
         const Ptr<Vector4> product_low = static_cast<u32>(product);
         const Ptr<Vector4> product_high = static_cast<u32>(product >> 32);

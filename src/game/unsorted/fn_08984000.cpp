@@ -182,6 +182,8 @@ GT_FUNCTION(0x08984608u, func_08984608, Word, (Game &game, Ptr<Object_0897D5D0> 
 GT_FUNCTION(0x08984824u, func_08984824, Void, (Game &game, Ptr<Object_0897D5D0> self)) {
     Ptr<Object_08984824_answer> answer = 0u;
     GT_FRAME(0x80u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     const float one = std::bit_cast<float>(0x3F800000u);
     const Ptr<Object_08984824_first_sub> first_sub = self + 0x10u;
     const Ptr<Object_08984824_second_sub> second_sub = address_of(self->f50);
@@ -220,12 +222,12 @@ GT_FUNCTION(0x08984824u, func_08984824, Void, (Game &game, Ptr<Object_0897D5D0> 
     left->f0 = 0u;
     left->f4 = 0u;
     left->f8 = 0.0f;
-    put(game, frame.at(8u), 0u);  // the delay slot of the jal
+    local_8 = 0u;  // the delay slot of the jal
     const Ptr<Object_08984824_answer> block = func_08A5BC20(game, 0x20u, 4u);
     bits(left->f8) = block + 0x20u;
     left->f0 = block;
     left->f4 = block;  // the delay slot of the next jal
-    func_08BEF0EC(game, pointer_cast<u32>(block), 8u, frame.at(8u));
+    func_08BEF0EC(game, pointer_cast<u32>(block), 8u, &local_8);
     right->f0 = 0u;
     left->f4 = left->f0 + 0x20u;
     self->fDC = 0u;
@@ -233,12 +235,12 @@ GT_FUNCTION(0x08984824u, func_08984824, Void, (Game &game, Ptr<Object_0897D5D0> 
     self->fD8 = 0u;
     right->f4 = 0u;
     right->f8 = 0.0f;
-    put(game, frame.at(4u), 0u);  // the delay slot of the jal
+    local_4 = 0u;  // the delay slot of the jal
     const Ptr<Object_08984824_answer> second = func_08A5BC20(game, 0x20u, 4u);
     right->f0 = second;
     right->f4 = second;
     bits(right->f8) = second + 0x20u;  // the delay slot of the next jal
-    func_08BEF0EC(game, pointer_cast<u32>(second), 8u, frame.at(4u));
+    func_08BEF0EC(game, pointer_cast<u32>(second), 8u, &local_4);
     answer = right->f0 + 0x20u;
     right->f4 = answer;
 }

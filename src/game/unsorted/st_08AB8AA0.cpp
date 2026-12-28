@@ -28,9 +28,10 @@ GT_FUNCTION(0x08AB9120u, func_08AB9120, Void, (Game &game, Ptr<Object_08A237A8> 
 // Builds the pair (a1, a2) in two stack slots and passes it to 0x08AB9120 with dst = a0.
 GT_FUNCTION(0x08AB9144u, func_08AB9144, Void, (Game &game, Ptr<Object_08A237A8> dst, u32 a1, u32 a2)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a1);
-    put(game, frame.at(4u), a2);
-    func_08AB9120(game, dst, frame.at(0u));
+    GT_LOCAL(Object_08AB9120_1, local_0, 0u);
+    local_0.f0 = a1;
+    local_0.f4 = a2;
+    func_08AB9120(game, dst, &local_0);
 }
 
 // Adds delta (a1) to the field at self + 8 and subtracts it from self + 0xC; returns the new field at +0xC.

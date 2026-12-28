@@ -85,6 +85,8 @@ GT_FUNCTION(0x08C55D88u, func_08C55D88, Void, (Game &game, Ptr<Object_08C55664> 
 GT_FUNCTION(0x08C5BA40u, func_08C5BA40, DoubleWord, (Game &game, u32 out, Ptr<Object_08C5BA40_1> state, Ptr<Object_08C5BA40_2> source, u32 a3, u32 extra, Ptr<s8> cursor, u32 end)) {
     const u32 fill = static_cast<u32>(static_cast<s8>(a3));
     GT_FRAME(0x70u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u8, local_C, 0xCu);
     const u32 failed = state->f4;
     const u32 first_stream = state->f0;
     put(game, frame.at(0x34u), extra);
@@ -129,8 +131,8 @@ GT_FUNCTION(0x08C5BA40u, func_08C5BA40, DoubleWord, (Game &game, u32 out, Ptr<Ob
         put(game, frame.at(0x10u), next_stream);
         put8(game, frame.at(0x14u), next_failed);
         put(game, frame.at(0x20u), next_stream);
-        put(game, frame.at(0x8u), next_stream);
-        put8(game, frame.at(0xCu), next_failed);
+        local_8 = next_stream;
+        local_C = next_failed;
         ++cursor;
     }
     const u32 final_stream = word(game, frame.at(0x10u));

@@ -53,23 +53,23 @@ GT_FUNCTION(0x08A6F4D8u, func_08A6F4D8, Void, (Game &game, Ptr<u32> self, Ptr<Ob
     u32 found = func_08B7CA4C(game, text, separator);
     if (found != 0u) {
         const u32 separator_length = word(game, separator - 0xCu);
-        const u32 piece = frame.at(0x10u);
-        const u32 copy = frame.at(8u);
+        GT_LOCAL(u32, piece, 0x10u);
+        GT_LOCAL(u32, copy, 8u);
         do {
-            func_08C2486C(game, piece, pointer_cast<u8>(start), found, frame.at(3u));
-            append_copy(game, self, copy, piece);
+            func_08C2486C(game, pointer_cast<Object_08C2486C>(&piece), pointer_cast<u8>(start), found, frame.at(3u));
+            append_copy(game, self, address_of(copy), address_of(piece));
             start = found + separator_length;
-            gt_core_holder_destroy(game, copy);
+            gt_core_holder_destroy(game, &copy);
             found = func_08B7CA4C(game, start, separator);
-            release_cell(game, word(game, piece));
+            release_cell(game, piece);
         } while (found != 0u);
     }
-    const u32 rest = frame.at(0xCu);
-    const u32 copy = frame.at(4u);
-    func_08B85EB8(game, rest, pointer_cast<u8>(start), frame.at(2u));
-    append_copy(game, self, copy, rest);
-    gt_core_holder_destroy(game, copy);
-    release_cell(game, word(game, rest));
+    GT_LOCAL(u32, rest, 0xCu);
+    GT_LOCAL(u32, copy, 4u);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&rest), pointer_cast<u8>(start), frame.at(2u));
+    append_copy(game, self, address_of(copy), address_of(rest));
+    gt_core_holder_destroy(game, &copy);
+    release_cell(game, rest);
 }
 
 } // namespace gt::game

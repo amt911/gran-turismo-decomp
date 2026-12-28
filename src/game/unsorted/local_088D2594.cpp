@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/088D.hpp"
+#include "gt/types/08C3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/089B.hpp"
@@ -63,6 +65,7 @@ void run_once_guard(Game &game) {
 // step (the old first word, the insert's result or the cursor).
 void sort_float_records(Game &game, u32 first, u32 last) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08C3E7E0_1, local_0, 0u);
     if (first == last) return;
     u32 offset = 8u;
     if (first + 8u == last) return;
@@ -88,9 +91,9 @@ void sort_float_records(Game &game, u32 first, u32 last) {
             put(game, first, key_word);
             put_float(game, first + 4u, key);
         } else {
-            put(game, frame.at(0u), key_word);
-            put_float(game, frame.at(4u), key);
-            func_08C3E7E0(game, cursor, frame.at(0u));
+            local_0.f0 = key_word;
+            local_0.f4 = key;
+            func_08C3E7E0(game, cursor, &local_0);
         }
         cursor += 8u;
         offset += 8u;
@@ -227,20 +230,21 @@ u32 next_escaped_char(Game &game, u32 self) {
 // this + 0x2F8.
 void init_entry_table(Game &game, u32 self, u32 argument_value, u32 values) {
     GT_FRAME(0x40u);
-    const u32 record = frame.at(0xCu);
-    put(game, frame.at(0x10u), argument_value);
-    put(game, record, 0xFFFFFFFFu);
-    put(game, frame.at(0x14u), 0u);
-    func_088D1DAC(game, self + 0x22Cu, record);
+    GT_LOCAL(Object_088D1D90, local_0, 0u);
+    GT_LOCAL(Object_088D1D90, record, 0xCu);
+    record.f4 = argument_value;
+    record.f0 = 0xFFFFFFFFu;
+    record.f8 = 0u;
+    func_088D1DAC(game, self + 0x22Cu, &record);
     if (values == 0u) {
         for (u32 i = 0u; i != 0x10u; ++i) func_088D1D90(game, self + 0x238u + i * 0xCu);
     } else {
         u32 value = word(game, values);
         for (u32 i = 0u; i != 0x10u; ++i) {
-            put(game, frame.at(4u), value);
-            put(game, frame.at(0u), 0xFFFFFFFFu);
-            put(game, frame.at(8u), 0u);
-            func_088D1DAC(game, self + 0x238u + i * 0xCu, frame.at(0u));
+            local_0.f4 = value;
+            local_0.f0 = 0xFFFFFFFFu;
+            local_0.f8 = 0u;
+            func_088D1DAC(game, self + 0x238u + i * 0xCu, &local_0);
             if (i + 1u != 0x10u) value = word(game, values + (i + 1u) * 4u);
         }
     }

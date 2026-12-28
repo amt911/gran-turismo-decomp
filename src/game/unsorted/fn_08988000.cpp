@@ -236,15 +236,15 @@ GT_FUNCTION(0x08989620u, func_08989620, Word, (Game &game, u32 out, Ptr<Object_0
         return 1u;
     }
     GT_FRAME(0x30u);
-    const u32 made = frame.at(0u);
-    func_08A76AA0(game, made);
+    GT_LOCAL(u32, made, 0u);
+    func_08A76AA0(game, address_of(made));
     u32 holds = 0u;
-    const u32 value = word(game, made);
+    const u32 value = made;
     if (value != 0u) {
         gt_core_holder_reset(game, out, value);
         holds = 1u;
     }
-    gt_core_holder_destroy(game, made);
+    gt_core_holder_destroy(game, &made);
     return holds;
 }
 
@@ -257,12 +257,12 @@ GT_FUNCTION(0x089896CCu, func_089896CC, Void, (Game &game, u32 out, u32 source))
 // region at +0xF0 of it is reset (0x089833D0(object, 0, 0)) and the temporary is destroyed.
 GT_FUNCTION(0x089897D0u, MTextFace_TransientReset, Word, (Game &game, u32, u32 a1)) {
     GT_FRAME(0x20u);
-    const u32 sp = frame.at(0u);
-    func_089896CC(game, sp, a1);
-    const Ptr<Object_089897D0_object> object = word(game, sp);
+    GT_LOCAL(u32, sp, 0u);
+    func_089896CC(game, address_of(sp), a1);
+    const Ptr<Object_089897D0_object> object = sp;
     if (object == 0u) gt_core_null_object_check(game);
     func_089833D0(game, address_of(object->fF0));
-    return gt_core_holder_destroy(game, sp);
+    return gt_core_holder_destroy(game, &sp);
 }
 
 GT_FUNCTION(0x089898DCu, func_089898DC, Word, (Game &game, u32 self, u32 argument_value)) {

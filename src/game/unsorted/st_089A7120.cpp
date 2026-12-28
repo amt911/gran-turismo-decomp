@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089A7120 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/089D.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/shared.hpp"
@@ -47,12 +48,13 @@ GT_FUNCTION(0x089A8D3Cu, func_089A8D3C, Void, (Game &game, Ptr<Object_08809BB0_1
 // ratio_x is non-zero.
 GT_FUNCTION(0x089AB5D8u, MRenderContext_finish, Void, (Game &game, u32, u32 source, u32 mode)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (mode != 0u) return;
-    func_089AB370(game, frame.at(0u), source);
-    const Ptr<Object_089AB5D8_handle> handle = word(game, frame.at(0u));
+    func_089AB370(game, &local_0, source);
+    const Ptr<Object_089AB5D8_handle> handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
     func_0897BB68(game, handle->f14);
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
 }
 
 // Draws two segments forming a quad through virtual slot 0x10C of `object` (a0) with the vertex record built at sp from
@@ -79,9 +81,11 @@ GT_FUNCTION(0x089AC0A0u, func_089AC0A0, Word, (Game &game, u32 object, float f0,
 // matching word at sp+4/3/2/1; otherwise the plain text 0x08C8C74C with sp+0. v0 = object.
 GT_FUNCTION(0x089ACBB4u, func_089ACBB4, Word, (Game &game, u32 object, Ptr<Object_08809BB0_1> source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_089DFAAC_1, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const Ptr<Object_08808D54> pending = source->fC0;
     if (pending != 0u && source->fFC != 0u) {
-        func_089DFAAC(game, pending, frame.at(8u), frame.at(0xCu));
+        func_089DFAAC(game, pending, &local_8, &local_C);
         const bool first_set = source->fF0 != 0u;
         const bool second_set = source->fF4 != 0u;
         u32 text;
@@ -104,14 +108,16 @@ GT_FUNCTION(0x089ACBB4u, func_089ACBB4, Word, (Game &game, u32 object, Ptr<Objec
 // via 0x08A5BB7C(0x08CA50C4), 0x089AFC78 takes both handles and both are released with 0x08A5B9EC. v0 = 1.
 GT_FUNCTION(0x089AFE00u, MRenderContext_closePage, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_0880B184_2> extra)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     if (mode != 1u) return 1u;
-    func_089A354C(game, frame.at(4u), extra);
-    func_089AB370(game, frame.at(0u), source);
-    const Ptr<Object_08809BB0_1> handle = word(game, frame.at(0u));
+    func_089A354C(game, address_of(local_4), extra);
+    func_089AB370(game, &local_0, source);
+    const Ptr<Object_08809BB0_1> handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
-    func_089AFC78(game, handle, word(game, frame.at(4u)));
-    gt_core_holder_destroy(game, frame.at(0u));
-    return gt_core_holder_destroy(game, frame.at(4u));
+    func_089AFC78(game, handle, local_4);
+    gt_core_holder_destroy(game, &local_0);
+    return gt_core_holder_destroy(game, &local_4);
 }
 
 // Replaces `object`'s (a0) pointer at +0x40 with `value` (a1) under the lock 0x08CF4ACC: retains value (0x08A5BA08), releases

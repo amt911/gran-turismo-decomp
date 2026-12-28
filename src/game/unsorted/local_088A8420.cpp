@@ -27,17 +27,20 @@ using namespace structured;
 GT_FUNCTION(0x088A8420u, func_088A8420, Word, (Game &game, Ptr<Object_088A8420> self)) {
     if (self->f8 == 0u) return 0u;
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const u32 first = self->f14;
     const u32 second = self->f18;
     const u32 third = self->f1C;
     self->f14 = 0u;
     self->f18 = 0u;
     self->f1C = 0u;
-    put(game, frame.at(4u), first);
-    put(game, frame.at(12u), third);
-    put(game, frame.at(8u), second);
+    local_4 = first;
+    local_C = third;
+    local_8 = second;
     func_08BAC238(game, first, second);
-    if (const u32 block = word(game, frame.at(4u)); block != 0u) gt_libc_free(game, block);
+    if (const u32 block = local_4; block != 0u) gt_libc_free(game, block);
     const s32 slot = self->fC;
     if (slot >= 0) {
         func_08B03A04(game, self->f8, static_cast<u32>(slot));

@@ -17,12 +17,12 @@ using namespace structured;
 // +0x88 of it, otherwise the value stored there is copied as a new integer object into the holder `out`.
 GT_FUNCTION(0x0884DEA0u, MCarDriverParameter_user_number, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0884DEA0_3> source)) {
     GT_FRAME(0x30u);
-    const u32 found = frame.at(4u);
-    func_0884D660(game, found, a1);
-    const u32 holder = word(game, found);
+    GT_LOCAL(u32, found, 4u);
+    func_0884D660(game, &found, a1);
+    const u32 holder = found;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 converted = func_0884D3D8(game, holder);
-    gt_core_holder_destroy(game, found);
+    gt_core_holder_destroy(game, &found);
     if (count > 0) {
         const Ptr<Object_0884DEA0_target> target = func_08896FB0(game, converted);
         const u32 object = source->f0;
@@ -32,10 +32,10 @@ GT_FUNCTION(0x0884DEA0u, MCarDriverParameter_user_number, Word, (Game &game, u32
         return value;
     }
     const Ptr<Object_0884DEA0_target_v2> target = func_08896FB0(game, converted);
-    const u32 integer = frame.at(0u);
-    adhoc_new_integer_object(game, integer, target->f88);
-    if (out != integer) gt_core_holder_reset(game, out, word(game, integer));
-    return gt_core_holder_destroy(game, integer);
+    GT_LOCAL(u32, integer, 0u);
+    adhoc_new_integer_object(game, address_of(integer), target->f88);
+    if (out != address_of(integer)) gt_core_holder_reset(game, out, integer);
+    return gt_core_holder_destroy(game, &integer);
 }
 
 } // namespace gt::game

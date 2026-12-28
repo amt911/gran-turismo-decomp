@@ -131,16 +131,16 @@ GT_FUNCTION(0x08AD85F0u, func_08AD85F0, Word, (Game &game, Ptr<s8> source, Ptr<u
 // is nonzero, and stop when both the answer's byte and the buffer's first byte are zero. v0 = count.
 GT_FUNCTION(0x08AD87B4u, func_08AD87B4, Word, (Game &game, Ptr<u8> argument_value)) {
     GT_FRAME(0x410u);
-    const u32 buffer = frame.at(0u);
+    GT_LOCAL(u8, buffer, 0u);
     u32 count = 0u;
     for (;;) {
-        const Ptr<u8> answer = func_08AD8754(game, pointer_cast<s8>(argument_value), buffer);
+        const Ptr<u8> answer = func_08AD8754(game, pointer_cast<s8>(argument_value), &buffer);
         argument_value = answer;
         if (*answer != 0u) {
             ++count;
             continue;
         }
-        if (u8_at(game, buffer) == 0u) {
+        if (buffer == 0u) {
             return count;
         }
         ++count;
@@ -162,10 +162,11 @@ GT_FUNCTION(0x08AD88D4u, func_08AD88D4, Word, (Game &game, Ptr<s8> a0, Ptr<u8> n
 // logged (func_08AD8464 with 0x08C908B4) when bit 2 of 0x08CDFB3C is set; fallback when nothing is found.
 GT_FUNCTION(0x08AD8960u, func_08AD8960, Void, (Game &game, Ptr<s8> a0, Ptr<u8> name, Ptr<Object_08AD8960_2> out, u32 fallback)) {
     GT_FRAME(0x20u);
-    if (func_08AD8800(game, a0, name, frame.at(0u)) == 0u) {
+    GT_LOCAL(s8, local_0, 0u);
+    if (func_08AD8800(game, a0, name, address_of(local_0)) == 0u) {
         out->f0 = fallback;
     } else {
-        const u32 copy = func_08B77BFC(game, frame.at(0u));
+        const u32 copy = func_08B77BFC(game, &local_0);
         out->f0 = copy;
         if (const u32 verbose = word(game, 0x08CDFB3Cu) & 4u; verbose != 0u)
             (void)func_08AD8464(game, 0x08C908B4u, name, copy, verbose);

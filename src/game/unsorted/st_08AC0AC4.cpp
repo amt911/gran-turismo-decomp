@@ -32,22 +32,24 @@ GT_FUNCTION(0x08AC0AC4u, func_08AC0AC4, Void, (Game &game, u32 phase, u32 priori
 // 0x08AC2900's node is the result. Nothing found answers 0.
 GT_FUNCTION(0x08AC1788u, func_08AC1788, Word, (Game &game, Ptr<Object_0887D38C>, Ptr<Object_08AC1788_1> table)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08AC2690, local_0, 0u);
+    GT_LOCAL(Object_08AC2864, local_4, 4u);
     u32 cursor = table + table->f0;
     Ptr<u8> result = 0u;
     if (signed_of(table->f2) > 0) {
         s32 index = 0;
         for (;;) {
-            func_08AC26A4(game, frame.at(0u), cursor);
-            const u32 answer = func_08AC2690(game, frame.at(0u));
+            func_08AC26A4(game, pointer_cast<Object_08AC26A4>(&local_0), cursor);
+            const u32 answer = func_08AC2690(game, &local_0);
             ++index;
             bool found = false;
             if (answer == 0x4E414D45u) {  // "NAME"
-                func_08AC2730(game, frame.at(4u), frame.at(0u), 0u);
-                const u32 answer_2 = func_08AC2864(game, frame.at(4u));
+                func_08AC2730(game, address_of(local_4), pointer_cast<Object_08AC2730_1>(&local_0), 0u);
+                const u32 answer_2 = func_08AC2864(game, &local_4);
                 if (signed_of(answer_2) < 0) {
                     func_08AC26DC(game);
                 } else {
-                    const Ptr<u8> answer_3 = func_08AC2900(game, frame.at(4u));
+                    const Ptr<u8> answer_3 = func_08AC2900(game, pointer_cast<Object_08AC2900>(&local_4));
                     result = answer_3;
                     func_08AC26DC(game);
                     func_08AC26B4(game);

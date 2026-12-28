@@ -252,9 +252,10 @@ GT_FUNCTION(0x08B44528u, func_08B44528, Word, (Game &game, Ptr<Object_08B08450> 
 GT_FUNCTION(0x08B48308u, func_08B48308, Word, (Game &game, Ptr<Object_08B48308> self, u32 a1)) {
     const u32 id = a1 & 0xFFFFu;
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08B3F7CC, local_0, 0u);
     if (self->f38 == 0u) {
-        func_08B3FA98(game, frame.at(0u));
-        const u32 status = call_virtual(game, self, 0x54u, {self, id, frame.at(0u), 1u}).v0;
+        func_08B3FA98(game, &local_0);
+        const u32 status = call_virtual(game, self, 0x54u, {self, id, address_of(local_0), 1u}).v0;
         if (signed_of(status) >= 0) {
             const u32 handle = call_virtual(game, self, 0x80u, {self, status}).v0;
             if (handle != 0u) {

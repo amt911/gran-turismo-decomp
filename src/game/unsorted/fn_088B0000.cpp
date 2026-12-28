@@ -727,6 +727,7 @@ GT_FUNCTION(0x088B2C40u, func_088B2C40, Word, (Game &game, Ptr<Object_088984E4> 
 // Releases slot `index`: if its bit is set, tears the 1 KiB block down, links it into the free list and clears the bit.
 GT_FUNCTION(0x088B2C48u, func_088B2C48, Void, (Game &game, Ptr<Object_088B16E0> self, s32 index)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08BB0DF4_3, local_0, 0u);
     if (index < 0) return;
     const Ptr<Object_08BB0C58_1> pool = address_of(self->f2DC);
     if (!(index < static_cast<s32>(pool->f4))) {
@@ -747,8 +748,8 @@ GT_FUNCTION(0x088B2C48u, func_088B2C48, Void, (Game &game, Ptr<Object_088B16E0> 
     const u32 block = offset + pool->f0;
     const Ptr<Object_08BB0C98_1> tail = self->f2EC;
     const Ptr<Object_08BB0C98_1> head = self->f2E4.f0;
-    put(game, frame.at(0x0u), block);
-    const Ptr<Object_08BB0C98_1> end = func_08BB12AC(game, head, tail, frame.at(0x0u));
+    local_0.f0 = block;
+    const Ptr<Object_08BB0C98_1> end = func_08BB12AC(game, head, tail, &local_0);
     self->f2EC = end;
     const u32 size = list->f4;
     if (end != self->f2E4.f0 + (size << 2u)) end->f0[0u] = 0u;
@@ -793,6 +794,8 @@ GT_FUNCTION(0x088B2E4Cu, func_088B2E4C, Word, (Game &game, Ptr<Object_088984E4> 
 // array (v0 is its answer).
 GT_FUNCTION(0x088B2E68u, func_088B2E68, Word, (Game &game, Ptr<Object_088B16E0> self, u32 capacity, u32 owner)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08BB0C78_2, local_0, 0u);
+    GT_LOCAL(Object_08BB0C58_2, local_4, 4u);
     const Ptr<Object_08BB0C58_1> block = address_of(self->f2DC);
     self->f0 = 0x08CC30A0u;
     self->f4 = 0x08CC30B8u;
@@ -837,12 +840,12 @@ GT_FUNCTION(0x088B2E68u, func_088B2E68, Word, (Game &game, Ptr<Object_088B16E0> 
     put8(game, self + 0x328u, 0u);
     put(game, self + 0x32Cu, 0u);
     put(game, self + 0x330u, 0u);
-    put(game, frame.at(4u), 0u);
-    func_08BB0C58(game, address_of(self->f2CC[0u]), block, frame.at(4u));
-    put(game, frame.at(0u), 0u);
+    local_4.f0 = 0u;
+    func_08BB0C58(game, address_of(self->f2CC[0u]), block, &local_4);
+    local_0.f0 = 0u;
     const u32 count = words_base->f4;
     const Ptr<Object_08BB0C98_1> words = words_base->f0;
-    func_08BB0C78(game, address_of(words->f0[0u]), words + (count << 2), frame.at(0u));
+    func_08BB0C78(game, address_of(words->f0[0u]), words + (count << 2), &local_0);
     self->f2EC = words_base->f0;
     const u32 result = gt_libc_memset(game, pointer_cast<u8>(bits_base->f0), 0u, ((bits_base->f4 + 0x1Fu) >> 5) << 2);
     put8(game, self + 0x32Au, 0u);
@@ -853,6 +856,8 @@ GT_FUNCTION(0x088B2E68u, func_088B2E68, Word, (Game &game, Ptr<Object_088B16E0> 
 GT_FUNCTION(0x088B301Cu, func_088B301C, Word, (Game &game, Ptr<Object_088B16E0> self, u32 count, u32 extra)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08BB0C78_2, local_0, 0u);
+    GT_LOCAL(Object_08BB0C58_2, local_4, 4u);
     const Ptr<Object_08BB0C58_1> elements = address_of(self->f2DC);
     const Ptr<Object_088B2C48_list> pointers = address_of(self->f2E4);
     const Ptr<Object_088B2A04_bitmap> bits = address_of(self->f2F0);
@@ -892,11 +897,11 @@ GT_FUNCTION(0x088B301Cu, func_088B301C, Word, (Game &game, Ptr<Object_088B16E0> 
     put8(game, self + 0x328u, 0u);
     put(game, self + 0x32Cu, 0u);
     put(game, self + 0x330u, 0u);
-    put(game, frame.at(0x4u), 0u);
-    func_08BB0C58(game, address_of(self->f2CC[0u]), elements, frame.at(0x4u));
+    local_4.f0 = 0u;
+    func_08BB0C58(game, address_of(self->f2CC[0u]), elements, &local_4);
     const Ptr<Object_08BB0C98_1> first = pointers->f0;
-    put(game, frame.at(0x0u), 0u);
-    func_08BB0C78(game, address_of(first->f0[0u]), first + (pointers->f4 << 2), frame.at(0x0u));
+    local_0.f0 = 0u;
+    func_08BB0C78(game, address_of(first->f0[0u]), first + (pointers->f4 << 2), &local_0);
     self->f2EC = pointers->f0;
     result = gt_libc_memset(game, pointer_cast<u8>(bits->f0), 0u, ((bits->f4 + 0x1Fu) >> 5) << 2);
     put8(game, self + 0x32Au, 0u);

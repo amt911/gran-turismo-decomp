@@ -39,20 +39,22 @@ u32 send_value_636(Game &game, u32 handle, u32 value) {
 // Builds a temporary from the 64-bit value of *a1, makes the a0 result from it and releases it.
 GT_FUNCTION(0x088085B8u, func_088085B8, Word, (Game &game, u32 self, Ptr<Object_088085B8_1> source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u64 value = func_08931014(game, source->f0);
-    adhoc_new_long_object(game, frame.at(0u), source, static_cast<u32>(value), static_cast<u32>(value >> 32));
-    func_08A76ABC(game, self, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_long_object(game, &local_0, source, static_cast<u32>(value), static_cast<u32>(value >> 32));
+    func_08A76ABC(game, self, &local_0);
+    gt_core_holder_destroy(game, &local_0);
     return self;
 }
 
 // func_088085B8 with other constants:
 GT_FUNCTION(0x08808640u, func_08808640, Word, (Game &game, u32 self, Ptr<Object_08808640_1> source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u64 value = func_08930170(game, source->f0);
-    adhoc_new_long_object(game, frame.at(0u), source, static_cast<u32>(value), static_cast<u32>(value >> 32));
-    func_08A76ABC(game, self, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_long_object(game, &local_0, source, static_cast<u32>(value), static_cast<u32>(value >> 32));
+    func_08A76ABC(game, self, &local_0);
+    gt_core_holder_destroy(game, &local_0);
     return self;
 }
 
@@ -60,19 +62,19 @@ GT_FUNCTION(0x08808640u, func_08808640, Word, (Game &game, u32 self, Ptr<Object_
 // and releases both temporaries; returns what the last destroy left in v0.
 GT_FUNCTION(0x0884BA94u, MRaceParameter_getHashCode, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
-    const u32 temporary = frame.at(0u);
-    const u32 slot = frame.at(4u);
-    func_08847008(game, temporary, source);
-    const u32 object = word(game, temporary);
+    GT_LOCAL(u32, temporary, 0u);
+    GT_LOCAL(u32, slot, 4u);
+    func_08847008(game, &temporary, source);
+    const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088D47F4> found = func_08846E50(game, object);
     const u64 value = func_088D47F4(game, found);
     const u32 low = static_cast<u32>(value);
     const u32 high = static_cast<u32>(value >> 32);
-    adhoc_new_long_object(game, slot, source, low, high);
-    if (destination != slot) gt_core_holder_reset(game, destination, word(game, slot));
-    gt_core_holder_destroy(game, slot);
-    return gt_core_holder_destroy(game, temporary);
+    adhoc_new_long_object(game, &slot, source, low, high);
+    if (destination != address_of(slot)) gt_core_holder_reset(game, destination, slot);
+    gt_core_holder_destroy(game, &slot);
+    return gt_core_holder_destroy(game, &temporary);
 }
 
 // Element of the array at word(self + entry) with index word(self + 0x178) << 2 (entry = self + 12 * count + 0x160),

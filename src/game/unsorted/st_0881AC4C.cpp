@@ -111,25 +111,25 @@ GT_FUNCTION(0x0881EE14u, MCarCollection_updateParamForFavorite, Void, (Game &gam
     GT_FRAME(0x30u);
     if (argc <= 0) return;
 
-    const u32 owner_holder = frame.at(8u);
-    func_0881BD98(game, owner_holder, a1);
-    const Ptr<Object_0881B068> owner = word(game, owner_holder);
+    GT_LOCAL(u32, owner_holder, 8u);
+    func_0881BD98(game, &owner_holder, a1);
+    const Ptr<Object_0881B068> owner = owner_holder;
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> collection = func_0881B068(game, owner);
-    gt_core_holder_destroy(game, owner_holder);
+    gt_core_holder_destroy(game, &owner_holder);
 
-    const u32 entry_holder = frame.at(4u);
-    func_088547C4(game, entry_holder, argv);
-    const Ptr<Object_0881B068> entry_object = word(game, entry_holder);
+    GT_LOCAL(u32, entry_holder, 4u);
+    func_088547C4(game, &entry_holder, argv);
+    const Ptr<Object_0881B068> entry_object = entry_holder;
     if (entry_object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881AFA0_1> entry = func_08854678(game, entry_object);
-    gt_core_holder_destroy(game, entry_holder);
+    gt_core_holder_destroy(game, &entry_holder);
 
     const u32 updated = CarCollection_update_param_for_favorite(game, collection, entry);
-    const u32 made_holder = frame.at(0u);
-    adhoc_new_bool_object(game, made_holder, updated);
-    if (result != made_holder) gt_core_holder_reset(game, result, word(game, made_holder));
-    gt_core_holder_destroy(game, made_holder);
+    GT_LOCAL(u32, made_holder, 0u);
+    adhoc_new_bool_object(game, address_of(made_holder), updated);
+    if (result != address_of(made_holder)) gt_core_holder_reset(game, result, made_holder);
+    gt_core_holder_destroy(game, &made_holder);
 }
 
 // Forwards its two arguments to 0x0881F5CC with two zeros after them.
@@ -154,16 +154,16 @@ GT_FUNCTION(0x08820C0Cu, adhoc_init_01CC98_setEventCallback, Word, (Game &game, 
     if (count < 2) {
         return 1u;
     }
-    const u32 first_holder = frame.at(0u);
-    const u32 second_holder = frame.at(4u);
-    func_089AB370(game, first_holder, pointer_cast<Object_089AB2C4_1>(values));
-    func_08820A54(game, word(game, first_holder));
-    func_08969244(game, second_holder, address_of(values->f4));
-    func_08820B68(game, word(game, second_holder));
+    GT_LOCAL(u32, first_holder, 0u);
+    GT_LOCAL(u32, second_holder, 4u);
+    func_089AB370(game, &first_holder, pointer_cast<Object_089AB2C4_1>(values));
+    func_08820A54(game, first_holder);
+    func_08969244(game, address_of(second_holder), address_of(values->f4));
+    func_08820B68(game, second_holder);
     const u32 manager = func_08B0979C(game);
     func_08B0ABC0(game, manager, 0x08820DF8u, 0u);
-    gt_core_holder_destroy(game, second_holder);
-    return gt_core_holder_destroy(game, first_holder);
+    gt_core_holder_destroy(game, &second_holder);
+    return gt_core_holder_destroy(game, &first_holder);
 }
 
 } // namespace gt::game

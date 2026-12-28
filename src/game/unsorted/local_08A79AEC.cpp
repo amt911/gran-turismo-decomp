@@ -25,58 +25,58 @@ GT_FUNCTION(0x08A79AECu, func_08A79AEC, Word, (Game &game, u32 result, Ptr<Objec
     constexpr u32 kDictionaryText = 0x08CB0F20u;
     constexpr u32 kPairText = 0x08CB0E38u;
     GT_FRAME(0x50u);
-    const u32 container = frame.at(0xCu);
+    GT_LOCAL(u32, container, 0xCu);
     if (call_pointer(game, object->f0->f78, {object}).v0 != 0u) {
         const u32 size = call_pointer(game, object->f0->f7C, {object}).v0;
-        func_08A98C1C(game, container, size);
+        func_08A98C1C(game, &container, size);
         if (size != 0u) {
-            const u32 element = frame.at(8u);
+            GT_LOCAL(u32, element, 8u);
             u32 index = 0u;
             do {
-                const u32 target = word(game, word(game, container) + 0x14u) + 4u * index;
+                const u32 target = word(game, container + 0x14u) + 4u * index;
                 const u32 method = object->f0->f84;
-                call_pointer(game, method, {element, object, index});
+                call_pointer(game, method, {address_of(element), object, index});
                 ++index;
-                if (target != element) (void)gt_core_holder_reset(game, target, word(game, element));
-                gt_core_holder_destroy(game, element);
+                if (target != address_of(element)) (void)gt_core_holder_reset(game, target, element);
+                gt_core_holder_destroy(game, &element);
             } while (index != size);
         }
-        func_08A76ABC(game, result, container);
-        gt_core_holder_destroy(game, container);
+        func_08A76ABC(game, result, &container);
+        gt_core_holder_destroy(game, &container);
         return result;
     }
     if (call_pointer(game, object->f0->f90, {object}).v0 == 0u) {
         func_08A76AA0(game, result);
         return result;
     }
-    const u32 iterator_ref = frame.at(0x10u);
-    const u32 pair_ref = frame.at(0x14u);
-    const u32 key_slot = frame.at(4u);
-    const u32 value_slot = frame.at(0u);
-    func_08A813F4(game, container);
-    call_pointer(game, object->f0->fA8, {iterator_ref, object});
+    GT_LOCAL(u32, iterator_ref, 0x10u);
+    GT_LOCAL(u32, pair_ref, 0x14u);
+    GT_LOCAL(u32, key_slot, 4u);
+    GT_LOCAL(u32, value_slot, 0u);
+    func_08A813F4(game, &container);
+    call_pointer(game, object->f0->fA8, {address_of(iterator_ref), object});
     for (;;) {
-        Ptr<Object_08A79AEC_holder> holder = checked(game, iterator_ref, kIteratorText);
+        Ptr<Object_08A79AEC_holder> holder = checked(game, address_of(iterator_ref), kIteratorText);
         Ptr<Object_08A79AEC_inner> inner = holder->f14;
         if (call_pointer(game, inner->f0->f8, {inner}).v0 == 0u) break;
         inner = holder->f14;
-        call_pointer(game, inner->f0->fC, {inner, container});
-        holder = checked(game, iterator_ref, kIteratorText);
-        func_08A76ABC(game, pair_ref, address_of(holder->f14->f4));
-        const Ptr<Object_08A79AEC_dictionary> dictionary = checked(game, container, kDictionaryText);
+        call_pointer(game, inner->f0->fC, {inner, address_of(container)});
+        holder = checked(game, address_of(iterator_ref), kIteratorText);
+        func_08A76ABC(game, address_of(pair_ref), address_of(holder->f14->f4));
+        const Ptr<Object_08A79AEC_dictionary> dictionary = checked(game, address_of(container), kDictionaryText);
         const u32 setter = dictionary->f0->fA0;
-        Ptr<Object_08A79AEC_pair_value> pair_value = checked(game, pair_ref, kPairText);
-        call_pointer(game, pair_value->f0->f84, {key_slot, pair_value, 0u});
-        pair_value = checked(game, pair_ref, kPairText);
-        call_pointer(game, pair_value->f0->f84, {value_slot, pair_value, 1u});
-        call_pointer(game, setter, {dictionary, key_slot, value_slot});
-        gt_core_holder_destroy(game, value_slot);
-        gt_core_holder_destroy(game, key_slot);
-        gt_core_holder_destroy(game, pair_ref);
+        Ptr<Object_08A79AEC_pair_value> pair_value = checked(game, address_of(pair_ref), kPairText);
+        call_pointer(game, pair_value->f0->f84, {address_of(key_slot), pair_value, 0u});
+        pair_value = checked(game, address_of(pair_ref), kPairText);
+        call_pointer(game, pair_value->f0->f84, {address_of(value_slot), pair_value, 1u});
+        call_pointer(game, setter, {dictionary, address_of(key_slot), address_of(value_slot)});
+        gt_core_holder_destroy(game, &value_slot);
+        gt_core_holder_destroy(game, &key_slot);
+        gt_core_holder_destroy(game, &pair_ref);
     }
-    func_08A76ABC(game, result, container);
-    gt_core_holder_destroy(game, iterator_ref);
-    gt_core_holder_destroy(game, container);
+    func_08A76ABC(game, result, &container);
+    gt_core_holder_destroy(game, &iterator_ref);
+    gt_core_holder_destroy(game, &container);
     return result;
 }
 

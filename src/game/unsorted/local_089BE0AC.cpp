@@ -41,22 +41,22 @@ u32 make_singleton(Game &game, u32 self, u32 size, void (*init)(Game &, u32), u3
 // Reads a string property from `visitor` and hands it to the virtual +0x108 of `self`.
 GT_FUNCTION(0x089BE0ACu, func_089BE0AC, Void, (Game &game, Ptr<Object_089BE0AC> self, Ptr<Object_089BE0AC_1> visitor)) {
     GT_FRAME(0x40u);
-    const u32 text = frame.at(4u);
+    GT_LOCAL(u32, text, 4u);
     const u32 descriptor = frame.at(8u);
     const u32 apply = self->f0->f108;
     const Ptr<Object_089BE0AC_table> table = visitor->f0;
     put(game, descriptor + 0x8u, 0xFFFFFFFFu);
     put(game, descriptor + 0x4u, 0x08D74FDCu);
     put(game, descriptor, 0x08CCD9D8u);
-    put(game, text, 0x08D74FDCu);
-    put(game, descriptor + 0xCu, text);
+    text = 0x08D74FDCu;
+    put(game, descriptor + 0xCu, address_of(text));
     high_word_before(game, 0xFFFFFFFFu);
     call_pointer(game, table->f8, {visitor, descriptor, 0x08D74FDCu, table});
     const u32 data = word(game, descriptor + 0x4u);
     put(game, descriptor, 0x08CCD990u);
     release_string(game, data);
-    call_address(game, apply, {self, text});
-    release_string(game, word(game, text));
+    call_address(game, apply, {self, address_of(text)});
+    release_string(game, text);
 }
 
 // Makes the 0xD4-byte object and its static companion, storing both pointers in `self`.

@@ -20,12 +20,12 @@ using namespace structured;
 // without, stores a new integer object with its value into the holder `out`.
 GT_FUNCTION(0x08828ABCu, MRaceOperator_window_max, Word, (Game &game, u32 out, u32 source, u32 argc, Ptr<Object_08828ABC_3> args)) {
     GT_FRAME(0x30u);
-    const u32 holder = frame.at(4u);
-    func_088248E4(game, holder, source);
-    const Ptr<Object_08828ABC_object> object = word(game, holder);
+    GT_LOCAL(u32, holder, 4u);
+    func_088248E4(game, &holder, source);
+    const Ptr<Object_08828ABC_object> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885BBB0> store = object->f14;
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
     if (signed_of(argc) > 0) {
         const u32 argument = args->f0;
         if (argument == 0u) gt_core_null_object_check(game);
@@ -33,10 +33,10 @@ GT_FUNCTION(0x08828ABCu, MRaceOperator_window_max, Word, (Game &game, u32 out, u
         return RaceOperator_set_window_max(game, store, value);
     }
     const u32 current = RaceOperator_window_max(game, store);
-    const u32 result = frame.at(0u);
-    adhoc_new_integer_object(game, result, current);
-    if (out != result) gt_core_holder_reset(game, out, word(game, result));
-    return gt_core_holder_destroy(game, result);
+    GT_LOCAL(u32, result, 0u);
+    adhoc_new_integer_object(game, address_of(result), current);
+    if (out != address_of(result)) gt_core_holder_reset(game, out, result);
+    return gt_core_holder_destroy(game, &result);
 }
 
 // Sets the owner's selector (+0x4C) from the source, blends the two selected slots at the source's weight into a temporary,

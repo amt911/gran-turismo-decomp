@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A4B318 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B2.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A4.hpp"
@@ -123,12 +124,12 @@ GT_FUNCTION(0x08A4BA50u, pdistd_Deflate, Void, (Game &game, u32 out, s32 count, 
     GT_FRAME(0xD0u);
     if (count <= 0) return;
 
-    const u32 holder = frame.at(0u);
-    const u32 packer = frame.at(4u);
-    func_08B27FA8(game, packer);
+    GT_LOCAL(u32, holder, 0u);
+    GT_LOCAL(Object_08B272A0, packer, 4u);
+    func_08B27FA8(game, &packer);
     u32 object = args->f0;
-    put(game, frame.at(8u), 9u);
-    put(game, frame.at(0xCu), 3u);
+    packer.f4 = 9u;
+    packer.f8 = 3u;
     object = checked_object_092(game.rt, game.ctx, object);
     const Ptr<u8> data = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
     object = checked_object_092(game.rt, game.ctx, args->f0);
@@ -136,16 +137,16 @@ GT_FUNCTION(0x08A4BA50u, pdistd_Deflate, Void, (Game &game, u32 out, s32 count, 
 
     const u32 capacity = length + (length + 0xFFFEu) / 0xFFFFu * 8u + 0x20u;
     const Ptr<Object_0880D054_2> buffer = static_cast<u32>(gt_libc_malloc(game, capacity));
-    const u32 packed = func_08B28AA4(game, packer, data, length, address_of(buffer->f0[0u]), capacity);
-    const u32 packed_size = word(game, frame.at(0x98u));
+    const u32 packed = func_08B28AA4(game, &packer, data, length, address_of(buffer->f0[0u]), capacity);
+    const u32 packed_size = packer.f94;
     if (packed != 0u) {
-        func_08A44D9C(game, holder, buffer, packed_size, 1u);
-        move_holder_092(game.rt, game.ctx, out, holder);
+        func_08A44D9C(game, &holder, buffer, packed_size, 1u);
+        move_holder_092(game.rt, game.ctx, out, address_of(holder));
     } else {
         gt_libc_free(game, buffer);
         if (args != out) gt_core_holder_reset(game, out, args->f0);
     }
-    func_08B27FEC(game, packer);
+    func_08B27FEC(game, &packer);
 }
 
 // Unpacks the data of args[0] when it starts with the tag 0xFFF7EEC5 (then the negated size) and stores the object made from
@@ -167,12 +168,12 @@ GT_FUNCTION(0x08A4BBC0u, pdistd_Inflate, Void, (Game &game, u32 out, s32 count, 
     }
     const u32 size = 0u - unaligned_word(game, data + 4u);
     const Ptr<Object_0880D054_2> buffer = static_cast<u32>(gt_libc_malloc(game, size));
-    const u32 holder = frame.at(0u);
-    const u32 unpacker = frame.at(4u);
-    func_08B26B74(game, unpacker, buffer, data, 1u);
-    func_08B24DB4(game, unpacker);
-    func_08A44D9C(game, holder, buffer, size, 1u);
-    move_holder_092(game.rt, game.ctx, out, holder);
+    GT_LOCAL(u32, holder, 0u);
+    GT_LOCAL(Object_08B24DA4, unpacker, 4u);
+    func_08B26B74(game, &unpacker, buffer, data, 1u);
+    func_08B24DB4(game, &unpacker);
+    func_08A44D9C(game, &holder, buffer, size, 1u);
+    move_holder_092(game.rt, game.ctx, out, address_of(holder));
 }
 
 } // namespace gt::game

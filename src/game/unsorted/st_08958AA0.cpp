@@ -30,6 +30,7 @@ GT_FUNCTION(0x08958AA0u, func_08958AA0, Float, (Game &game, Ptr<Car> object)) {
 // buffer, passes it to 0x08959C9C when it does, and runs 0x0895A2F8 on the entry.
 GT_FUNCTION(0x08958F20u, func_08958F20, Void, (Game &game, Ptr<World> object)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(Object_08959C9C_1, local_0, 0u);
     const s32 count = signed_of(object->f8);
     for (s32 index = 0; index < count; ++index) {
         const Ptr<Object_08BDFFB0> element = func_0894CF40(game, object, static_cast<u32>(index));
@@ -39,9 +40,9 @@ GT_FUNCTION(0x08958F20u, func_08958F20, Void, (Game &game, Ptr<World> object)) {
         if (data->f3 != 4) continue;
         const Ptr<Object_088A11F8> handler = object->f1C;
         if (handler != 0u &&
-            call_virtual(game, handler, 0xCu, {handler, static_cast<u32>(index), frame.at(0u)}).v0 != 0u) {
+            call_virtual(game, handler, 0xCu, {handler, static_cast<u32>(index), address_of(local_0)}).v0 != 0u) {
             const u32 value = func_08958D40(game, object);
-            func_08959C9C(game, entry, frame.at(0u), value);
+            func_08959C9C(game, entry, &local_0, value);
         }
         const u32 value = func_08958D40(game, object);
         func_0895A2F8(game, entry, value);
@@ -52,6 +53,7 @@ GT_FUNCTION(0x08958F20u, func_08958F20, Void, (Game &game, Ptr<World> object)) {
 // and hands it to the handler at +0x1C (virtual +8) with the element's index.
 GT_FUNCTION(0x089590A4u, func_089590A4, Void, (Game &game, Ptr<World> object)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(Object_0895A0D8_1, local_0, 0u);
     const s32 count = signed_of(object->f8);
     for (s32 index = 0; index < count; ++index) {
         const Ptr<Object_08BDFFB0> element = func_0894CF40(game, object, static_cast<u32>(index));
@@ -61,12 +63,12 @@ GT_FUNCTION(0x089590A4u, func_089590A4, Void, (Game &game, Ptr<World> object)) {
         if (kind == 4) continue;
         func_08959B58(game, entry);
         const u32 value = func_08958D40(game, object);
-        func_0895A0D8(game, entry, frame.at(0u), value);
+        func_0895A0D8(game, entry, &local_0, value);
         const Ptr<Object_088A11F8> handler = object->f1C;
         if (handler != 0u) {
             const Ptr<Object_089590A4_table> table = handler->f0;
             low_word_before(game, table);
-            call_address(game, table->f8, {handler, static_cast<u32>(index), frame.at(0u)});
+            call_address(game, table->f8, {handler, static_cast<u32>(index), address_of(local_0)});
         }
     }
 }

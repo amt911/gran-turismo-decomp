@@ -23,13 +23,13 @@ float to_float(Game &game, u32 argv, u32 index) {
 
 GT_FUNCTION(0x08AA3AF8u, Math_lerp, Word, (Game &game, u32 out, u32, Ptr<u32> argv)) {
     GT_FRAME(0x30u);
-    const u32 text = frame.at(0u);
+    GT_LOCAL(u32, text, 0u);
     const float first = to_float(game, argv, 0u);
     const float second = to_float(game, argv, 1u);
     const float third = to_float(game, argv, 2u);
-    (void)adhoc_new_float_object(game, text, first + hot::psp_mul(third, second - first));
-    if (out != text) (void)gt_core_holder_reset(game, out, word(game, text));
-    return gt_core_holder_destroy(game, text);
+    (void)adhoc_new_float_object(game, address_of(text), first + hot::psp_mul(third, second - first));
+    if (out != address_of(text)) (void)gt_core_holder_reset(game, out, text);
+    return gt_core_holder_destroy(game, &text);
 }
 
 } // namespace gt::game

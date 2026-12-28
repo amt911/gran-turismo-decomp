@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A32A14 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B8.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/types/shared.hpp"
@@ -101,24 +102,25 @@ GT_FUNCTION(0x08A33430u, func_08A33430, Word, (Game &game, Ptr<Object_08A33430> 
 // Builds a new 0x24-byte object, wraps it in a temporary smart pointer and assigns that to the holder in argument 0.
 GT_FUNCTION(0x08A34788u, func_08A34788, Word, (Game &game, u32 holder)) {
     GT_FRAME(0x20u);
-    const u32 temporary = frame.at(4u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, temporary, 4u);
     const Ptr<Object_08A34280> object = func_08A5BC20(game, 0x24u, 4u);
     func_08A342CC(game, object);
-    put(game, frame.at(0u), object);
-    func_08A76AB4(game, temporary, frame.at(0u));
-    if (holder != temporary) gt_core_holder_reset(game, holder, word(game, temporary));
-    return gt_core_holder_destroy(game, temporary);
+    local_0 = object;
+    func_08A76AB4(game, &temporary, address_of(local_0));
+    if (holder != address_of(temporary)) gt_core_holder_reset(game, holder, temporary);
+    return gt_core_holder_destroy(game, &temporary);
 }
 
 // Sets up the object in argument 0: passes a text to its virtual +0x108, installs a new handle at +0x38 and registers its handlers.
 GT_FUNCTION(0x08A34BACu, func_08A34BAC, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
-    const u32 text = frame.at(4u);
+    GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
     const u32 set_text = table->f108;
-    func_08B85EB8(game, text, 0x08CACE80u, frame.at(1u));
-    call_address(game, set_text, {object, text});
-    release_text_363(game.rt, game.ctx, text, frame.at(0u));
+    func_08B85EB8(game, &text, 0x08CACE80u, frame.at(1u));
+    call_address(game, set_text, {object, address_of(text)});
+    release_text_363(game.rt, game.ctx, address_of(text), frame.at(0u));
     install_handle_363(game.rt, game.ctx, object);
     func_08B8850C(game, object, 0x08CF6F14u, 0x08A34788u);
     func_08B8A004(game, object, 0x08CF6F24u, 0x08A3449Cu);
@@ -168,15 +170,16 @@ GT_FUNCTION(0x08A35594u, func_08A35594, Void, (Game &game, Ptr<Object_08A34DBC> 
 // Only when argument 2 is 1: asks the object at *argument 3 (virtual +0x30) for a byte and hands it to a new object made from argument 1.
 GT_FUNCTION(0x08A356E0u, MSound_pauseStream, Word, (Game &game, u32, u32 source, u32 a2, Ptr<Object_08A356E0_3> a3)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (a2 != 1u) return 1u;
     const u32 provider = a3->f0;
     if (provider == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, provider, 0x30u, {provider}).v0 & 0xFFu;
-    func_08A354EC(game, frame.at(0u), source);
-    const u32 created = word(game, frame.at(0u));
+    func_08A354EC(game, &local_0, source);
+    const u32 created = local_0;
     if (created == 0u) gt_core_null_object_check(game);
     func_08A352F4(game, created, value);
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Continues in 0x08B48A74(object + 0x14, *argument 1, 0, -1).
@@ -187,12 +190,12 @@ GT_FUNCTION(0x08A36E44u, func_08A36E44, Void, (Game &game, Ptr<Object_08A36E44> 
 // Sets up the object in argument 0: passes a text to its virtual +0x108, installs a new handle at +0x38 and registers its handlers.
 GT_FUNCTION(0x08A37258u, func_08A37258, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
-    const u32 text = frame.at(4u);
+    GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
     const u32 set_text = table->f108;
-    func_08B85EB8(game, text, 0x08CAD0CCu, frame.at(1u));
-    call_address(game, set_text, {object, text});
-    release_text_363(game.rt, game.ctx, text, frame.at(0u));
+    func_08B85EB8(game, &text, 0x08CAD0CCu, frame.at(1u));
+    call_address(game, set_text, {object, address_of(text)});
+    release_text_363(game.rt, game.ctx, address_of(text), frame.at(0u));
     install_handle_363(game.rt, game.ctx, object);
     func_08B8850C(game, object, 0x08CF6F14u, 0x08A370FCu);
     func_08B8A004(game, object, 0x08CF6F24u, 0x08A36DD8u);

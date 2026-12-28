@@ -39,6 +39,8 @@ GT_FUNCTION(0x08C6D18Cu, func_08C6D18C, DoubleWord, (Game &game, Ptr<Object_08C5
     const Ptr<Object_08C6D18C_4> watcher = a4;
     const Ptr<u32> out = a5;
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32[2], local_C, 0xCu);
     const u32 flags = state->fC;
     const u32 b_node = record_b->f0;
     const u32 a_value = record_a->f4;
@@ -47,12 +49,12 @@ GT_FUNCTION(0x08C6D18Cu, func_08C6D18C, DoubleWord, (Game &game, Ptr<Object_08C5
     state->fC = (flags & 0xFFFFFFB5u) | 8u;
     put(game, frame.at(0x18u), a_value);
     put(game, frame.at(0x14u), a_node);
-    put(game, frame.at(0x10u), b_value);
-    put(game, frame.at(0x0Cu), b_node);
-    const u64 end = func_08C6C56C(game, self, frame.at(0x14u), frame.at(0x0Cu), state, watcher, frame.at(0u));
+    local_C[1] = b_value;
+    local_C[0] = b_node;
+    const u64 end = func_08C6C56C(game, self, frame.at(0x14u), address_of(local_C[0]), state, watcher, address_of(local_0));
     const u32 watched = watcher->f0;
     state->fC = flags;
-    if ((watched & 4u) == 0u) *out = word(game, frame.at(0u));
+    if ((watched & 4u) == 0u) *out = local_0;
     return pair(static_cast<u32>(end), static_cast<u32>(end >> 32));
 }
 

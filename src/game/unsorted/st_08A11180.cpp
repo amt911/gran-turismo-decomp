@@ -111,34 +111,34 @@ GT_FUNCTION(0x08A11A98u, func_08A11A98, Word, (Game &game, u32, u32 a1, u32 kind
     if (kind != 2u) {
         return 2u;
     }
-    const u32 target_holder = frame.at(0u);
-    const u32 value_holder = frame.at(4u);
-    const u32 handle_holder = frame.at(8u);
-    func_08A11A58(game, target_holder, a1);
-    func_089AB370(game, value_holder, pointer_cast<Object_089AB2C4_1>(source));
-    func_08969244(game, handle_holder, address_of(source->f4));
+    GT_LOCAL(u32, target_holder, 0u);
+    GT_LOCAL(u32, value_holder, 4u);
+    GT_LOCAL(u32, handle_holder, 8u);
+    func_08A11A58(game, address_of(target_holder), a1);
+    func_089AB370(game, &value_holder, pointer_cast<Object_089AB2C4_1>(source));
+    func_08969244(game, address_of(handle_holder), address_of(source->f4));
 
-    u32 target = word(game, target_holder);
-    u32 value = word(game, value_holder);
+    u32 target = target_holder;
+    u32 value = value_holder;
     if (target == 0u) {
         gt_core_null_object_check(game);
-        value = word(game, value_holder);
+        value = value_holder;
     }
     Ptr<Object_08A11A98_target>(target)->f1C = value;
 
-    target = word(game, target_holder);
-    u32 handle = word(game, handle_holder);
+    target = target_holder;
+    u32 handle = handle_holder;
     if (target == 0u) {
         gt_core_null_object_check(game);
-        handle = word(game, handle_holder);
+        handle = handle_holder;
     }
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const u32 previous = Ptr<Object_08A11A98_target_v2>(target)->f20;
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     Ptr<Object_08A11A98_target_v2>(target)->f20 = handle;
-    gt_core_holder_destroy(game, handle_holder);
-    gt_core_holder_destroy(game, value_holder);
-    return gt_core_holder_destroy(game, target_holder);
+    gt_core_holder_destroy(game, &handle_holder);
+    gt_core_holder_destroy(game, &value_holder);
+    return gt_core_holder_destroy(game, &target_holder);
 }
 
 // Script-binding setup of the object in a0: asks its virtual +0x108 for a name, replaces the weak handle at +0x38 and
@@ -170,8 +170,8 @@ GT_FUNCTION(0x08A123E8u, func_08A123E8, Word, (Game &game, Ptr<Object_08808D54> 
 // Returns 1 when accepted (or when the work is only started), 0 otherwise.
 GT_FUNCTION(0x08A12658u, func_08A12658, Word, (Game &game, Ptr<Object_08A1256C> self, Ptr<u32> request)) {
     GT_FRAME(0xA0u);
-    const u32 owned_flag = frame.at(0u);
-    const u32 size_slot = frame.at(4u);
+    GT_LOCAL(u8, owned_flag, 0u);
+    GT_LOCAL(u32, size_slot, 4u);
     u32 buffer;
     if (self->f10 != 0u) {
         if (self->f11 == 0u) {
@@ -187,22 +187,22 @@ GT_FUNCTION(0x08A12658u, func_08A12658, Word, (Game &game, Ptr<Object_08A1256C> 
             return 0u;
         }
         buffer = word(game, record + 0x20u);
-        put(game, size_slot, word(game, record + 0x10u));
-        put8(game, owned_flag, 1u);
+        size_slot = word(game, record + 0x10u);
+        owned_flag = 1u;
     } else {
         const Ptr<Object_0880BEB0_1> archive = self->fC;
         if (archive == 0u) {
             return 0u;
         }
-        buffer = func_089A3348(game, archive, request, owned_flag, size_slot);
+        buffer = func_089A3348(game, archive, request, &owned_flag, &size_slot);
         if (buffer == 0u) {
             return 0u;
         }
     }
-    if (call_virtual(game, self, 0x1Cu, {self, buffer, word(game, size_slot), u8_at(game, owned_flag)}).v0 != 0u) {
+    if (call_virtual(game, self, 0x1Cu, {self, buffer, size_slot, owned_flag}).v0 != 0u) {
         return 1u;
     }
-    if (u8_at(game, owned_flag) != 0u) gt_libc_free(game, buffer);
+    if (owned_flag != 0u) gt_libc_free(game, buffer);
     return 0u;
 }
 
@@ -210,21 +210,21 @@ GT_FUNCTION(0x08A12658u, func_08A12658, Word, (Game &game, Ptr<Object_08A1256C> 
 // when a0 comes first, 1 otherwise. 0x08A128FC first works on a stack copy of a1.
 GT_FUNCTION(0x08A129ECu, func_08A129EC, Word, (Game &game, Ptr<Object_08A128E0> record, Ptr<Object_08A128E0> other)) {
     GT_FRAME(0x30u);
-    const u32 copy = frame.at(0u);
+    GT_LOCAL(Object_08A128E0, copy, 0u);
     const u32 field_0 = other->f0;
     const u32 field_4 = other->f4;
     const u32 field_C = other->fC;
     const u32 field_10 = other->f10;
     const u32 field_8 = other->f8;
-    put(game, copy, field_0);
-    put(game, copy + 4u, field_4);
-    put(game, copy + 0xCu, field_C);
-    put(game, copy + 8u, field_8);
-    put(game, copy + 0x10u, field_10);
-    func_08A128FC(game, copy);
+    copy.f0 = field_0;
+    copy.f4 = field_4;
+    copy.fC = field_C;
+    copy.f8 = field_8;
+    copy.f10 = field_10;
+    func_08A128FC(game, &copy);
 
     const u32 key = record->f4;
-    const u32 other_key = word(game, copy + 4u);
+    const u32 other_key = copy.f4;
     if (key < other_key) {
         return 0u;
     }
@@ -232,8 +232,8 @@ GT_FUNCTION(0x08A129ECu, func_08A129EC, Word, (Game &game, Ptr<Object_08A128E0> 
         return 1u;
     }
     const u64 product = static_cast<u64>(record->f8) * record->fC;
-    const u64 other_product = static_cast<u64>(word(game, copy + 8u)) * word(game, copy + 0xCu);
-    const u64 left = product * word(game, copy + 0x10u);
+    const u64 other_product = static_cast<u64>(copy.f8) * copy.fC;
+    const u64 left = product * copy.f10;
     const u64 right = other_product * record->f10;
     return left < right ? 0u : 1u;
 }

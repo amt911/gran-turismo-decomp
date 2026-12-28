@@ -92,15 +92,15 @@ GT_FUNCTION(0x08A4085Cu, func_08A4085C, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08A40A54u, func_08A40A54, Void, (Game &game, u32, u32 a1, s32 count, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
-    const u32 target_holder = frame.at(0u);
-    const u32 value_holder = frame.at(4u);
-    func_08A3F76C(game, target_holder, a1);
-    func_08A6C410(game, value_holder, source);
-    const Ptr<Object_08A3EC10> object = word(game, target_holder);
+    GT_LOCAL(u32, target_holder, 0u);
+    GT_LOCAL(Object_08A4094C_1, value_holder, 4u);
+    func_08A3F76C(game, &target_holder, a1);
+    func_08A6C410(game, pointer_cast<u32>(&value_holder), source);
+    const Ptr<Object_08A3EC10> object = target_holder;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A4094C(game, object, value_holder);
-    gt_core_holder_destroy(game, value_holder);
-    gt_core_holder_destroy(game, target_holder);
+    func_08A4094C(game, object, &value_holder);
+    gt_core_holder_destroy(game, pointer_cast<u32>(&value_holder));
+    gt_core_holder_destroy(game, &target_holder);
 }
 
 // Static initialiser dispatch: when a0 is 1 and a1 is 0xFFFF, hands two descriptor sets to 0x08A92114.
@@ -129,18 +129,18 @@ GT_FUNCTION(0x08A40F7Cu, func_08A40F7C, Word, (Game &game, Ptr<Object_08A40F7C> 
 GT_FUNCTION(0x08A41824u, func_08A41824, Void, (Game &game, u32, u32 target_source, s32 count, Ptr<u32> value_source)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
-    const u32 target_holder = frame.at(0u);
-    const u32 value_holder = frame.at(4u);
-    func_08A6C410(game, value_holder, value_source);
-    func_08A40E90(game, target_holder, target_source);
-    const Ptr<Object_08A41824_target> target = word(game, target_holder);
+    GT_LOCAL(u32, target_holder, 0u);
+    GT_LOCAL(u32, value_holder, 4u);
+    func_08A6C410(game, &value_holder, value_source);
+    func_08A40E90(game, &target_holder, target_source);
+    const Ptr<Object_08A41824_target> target = target_holder;
     if (target == 0u) gt_core_null_object_check(game);
-    const u32 value_object = word(game, value_holder);
+    const u32 value_object = value_holder;
     if (value_object == 0u) gt_core_null_object_check(game);
     const Ptr<u32> value = func_08A6BF80(game, value_object);
     func_08B855E0(game, address_of(target->f44), value);
-    gt_core_holder_destroy(game, target_holder);
-    gt_core_holder_destroy(game, value_holder);
+    gt_core_holder_destroy(game, &target_holder);
+    gt_core_holder_destroy(game, &value_holder);
 }
 
 // Links a2 into the member at +0x44 of a new object, then builds a key from a1 and a holder of the object and passes the
@@ -181,9 +181,9 @@ GT_FUNCTION(0x08A442DCu, func_08A442DC, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08A449F8u, func_08A449F8, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A449F8_3> node_slot)) {
     GT_FRAME(0x30u);
     if (count <= 0) return;
-    const u32 holder = frame.at(0u);
-    func_08A449B8(game, holder, source);
-    const Ptr<Object_08A449F8_object> object = word(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    func_08A449B8(game, &holder, source);
+    const Ptr<Object_08A449F8_object> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A449F8_table> table = object->f0;
     u32 node = node_slot->f0;
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08A449F8u, func_08A449F8, Void, (Game &game, u32, u32 source, s32 
     if (node == 0u) gt_core_null_object_check(game);
     const u32 second = call_virtual(game, node, 0xD8u, {node}).v0;
     call_address(game, method, {object, 0u, first, second});
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
 }
 
 // When the count in a2 is not positive: makes a holder from a1, wraps its object's +0x18 word in a new integer object and
@@ -202,15 +202,15 @@ GT_FUNCTION(0x08A449F8u, func_08A449F8, Void, (Game &game, u32, u32 source, s32 
 GT_FUNCTION(0x08A44ADCu, func_08A44ADC, Void, (Game &game, u32 destination, u32 source, s32 count)) {
     GT_FRAME(0x20u);
     if (count > 0) return;
-    const u32 holder = frame.at(0u);
-    const u32 result_holder = frame.at(4u);
-    func_08A449B8(game, holder, source);
-    const Ptr<Object_08A44ADC_object> object = word(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    GT_LOCAL(u32, result_holder, 4u);
+    func_08A449B8(game, &holder, source);
+    const Ptr<Object_08A44ADC_object> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
-    adhoc_new_integer_object(game, result_holder, object->f18);
-    if (destination != result_holder) gt_core_holder_reset(game, destination, word(game, result_holder));
-    gt_core_holder_destroy(game, result_holder);
-    gt_core_holder_destroy(game, holder);
+    adhoc_new_integer_object(game, address_of(result_holder), object->f18);
+    if (destination != address_of(result_holder)) gt_core_holder_reset(game, destination, result_holder);
+    gt_core_holder_destroy(game, &result_holder);
+    gt_core_holder_destroy(game, &holder);
 }
 
 // When the count in a2 is positive: allocates and clears a buffer of the size the object at *a3 reports (virtual +0x3C),
@@ -223,12 +223,12 @@ GT_FUNCTION(0x08A44B64u, MBlob_reserve, Void, (Game &game, u32, u32 source, s32 
     const u32 size = call_virtual(game, data, 0x3Cu, {data}).v0;
     const Ptr<Object_0880D054_2> buffer = func_08B2B5E0(game, size);
     gt_libc_memset(game, address_of(buffer->f0[0u]), 0u, size);
-    const u32 holder = frame.at(0u);
-    func_08A449B8(game, holder, source);
-    const Ptr<Object_08A44424> object = word(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    func_08A449B8(game, &holder, source);
+    const Ptr<Object_08A44424> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A44598(game, object, buffer, size, 1u);
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A9FE54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08AA.hpp"
@@ -22,9 +23,10 @@ using namespace structured;
 // a1 = destination pair: calls 0x08AA1DE8 with the frame as a1 (a0 kept), then stores the resulting two words at *a1.
 GT_FUNCTION(0x08AA1EACu, func_08AA1EAC, Void, (Game &game, Ptr<Object_08AA1DE8> a0, Ptr<Object_08AA1EAC_1> out)) {
     GT_FRAME(0x20u);
-    func_08AA1DE8(game, a0, frame.at(0u));
-    const u32 low = word(game, frame.at(0u));
-    const u32 high = word(game, frame.at(4u));
+    GT_LOCAL(Object_08AA1DE8_1, local_0, 0u);
+    func_08AA1DE8(game, a0, &local_0);
+    const u32 low = local_0.f0;
+    const u32 high = local_0.f4;
     out->f0 = low;
     out->f4 = high;
 }
@@ -49,13 +51,24 @@ GT_FUNCTION(0x08AA2964u, func_08AA2964, Word, (Game &game, Ptr<Object_08AA2964> 
 // self = a0: registers getters and named values on self's object at +0 and returns self.
 GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_08A69B3C, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
+    GT_LOCAL(u32, local_28, 0x28u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
-    func_08A69B3C(game, frame.at(0u), 0x08CB2E2Cu);
+    func_08A69B3C(game, &local_0, 0x08CB2E2Cu);
     const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
-    func_08A7E914(game, block, frame.at(0u));
-    put(game, frame.at(4u), block);
-    func_08A76AB4(game, self, frame.at(4u));
-    func_08A69D68(game, frame.at(0u));
+    func_08A7E914(game, block, &local_0.f0);
+    local_4 = block;
+    func_08A76AB4(game, self, address_of(local_4));
+    func_08A69D68(game, &local_0.f0);
     const auto object_of_self = [&]() {
         const Ptr<Object_08A8220C> object = *self;
         if (object == 0u) gt_core_null_object_check(game);
@@ -80,15 +93,15 @@ GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<u32> self)) {
     };
     getter(0x08A88C04u);
     getter(0x08A6ACA8u);
-    built(0x08AA4468u, frame.at(0x28u));
-    built(0x08AB6AD0u, frame.at(0x24u));
-    named(frame.at(0x20u), 1u, 0x08CB2E38u);
-    named(frame.at(0x1Cu), 2u, 0x08CB2E40u);
-    named(frame.at(0x18u), 6u, 0x08CB2E48u);
-    named(frame.at(0x14u), 0u, 0x08CB2E50u);
-    named(frame.at(0x10u), 4u, 0x08CB2E58u);
-    named(frame.at(0xCu), 2u, 0x08CB2E5Cu);
-    named(frame.at(8u), 1u, 0x08CB2E64u);
+    built(0x08AA4468u, &local_28);
+    built(0x08AB6AD0u, &local_24);
+    named(&local_20, 1u, 0x08CB2E38u);
+    named(&local_1C, 2u, 0x08CB2E40u);
+    named(&local_18, 6u, 0x08CB2E48u);
+    named(&local_14, 0u, 0x08CB2E50u);
+    named(&local_10, 4u, 0x08CB2E58u);
+    named(&local_C, 2u, 0x08CB2E5Cu);
+    named(&local_8, 1u, 0x08CB2E64u);
     getter(0x08AB2AA4u);
     getter(0x08A68CD4u);
     getter(0x08AB5E50u);

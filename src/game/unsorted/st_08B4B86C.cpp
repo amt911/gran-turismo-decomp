@@ -132,6 +132,15 @@ GT_FUNCTION(0x08B50DD4u, func_08B50DD4, Void,
 // Float math wrapper around exp (f12 = x): reports overflow/underflow through matherr and errno and returns the result.
 GT_FUNCTION(0x08B67100u, func_08B67100, Float, (Game &game, float x)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
     const float result = func_08B6AB30(game, x);
     const u32 version = word(game, 0x08C96698u);
     if (version == 0xFFFFFFFFu) {
@@ -144,25 +153,25 @@ GT_FUNCTION(0x08B67100u, func_08B67100, Float, (Game &game, float x)) {
     if (!overflow && !(x < float_at(game, 0x08CB62C0u))) {
         return result;
     }
-    put(game, frame.at(0u), overflow ? 3u : 4u);
-    put(game, frame.at(4u), 0x08CB5E54u);
-    put(game, frame.at(0x20u), 0u);
+    local_0 = overflow ? 3u : 4u;
+    local_4 = 0x08CB5E54u;
+    local_20 = 0u;
     const u64 both = func_08B70F28(game, x);
     const u32 low = static_cast<u32>(both);
     const u32 high = static_cast<u32>(both >> 32);
-    put(game, frame.at(8u), low);
-    put(game, frame.at(0xCu), high);
-    put(game, frame.at(0x10u), low);
-    put(game, frame.at(0x14u), high);
+    local_8 = low;
+    local_C = high;
+    local_10 = low;
+    local_14 = high;
     if (!overflow) {
-        put(game, frame.at(0x18u), 0u);
-        put(game, frame.at(0x1Cu), 0u);
+        local_18 = 0u;
+        local_1C = 0u;
     } else if (version != 0u) {
-        put(game, frame.at(0x18u), word(game, 0x08C96690u));
-        put(game, frame.at(0x1Cu), word(game, 0x08C96694u));
+        local_18 = word(game, 0x08C96690u);
+        local_1C = word(game, 0x08C96694u);
     } else {
-        put(game, frame.at(0x18u), word(game, 0x08CB6600u));
-        put(game, frame.at(0x1Cu), word(game, 0x08CB6604u));
+        local_18 = word(game, 0x08CB6600u);
+        local_1C = word(game, 0x08CB6604u);
     }
     // Version 2 skips matherr; errno is set to ERANGE also when matherr answers 0.
     if (version == 2u || func_08B6E524(game) == 0u) {
@@ -171,15 +180,15 @@ GT_FUNCTION(0x08B67100u, func_08B67100, Float, (Game &game, float x)) {
     }
     u32 value_low;
     u32 value_high;
-    if (word(game, frame.at(0x20u)) != 0u) {
+    if (local_20 != 0u) {
         const Ptr<Object_08B67100_errno_address_v2> errno_address = func_08B77D40(game);
-        const u32 error = word(game, frame.at(0x20u));
-        value_low = word(game, frame.at(0x18u));
-        value_high = word(game, frame.at(0x1Cu));
+        const u32 error = local_20;
+        value_low = local_18;
+        value_high = local_1C;
         errno_address->f0 = error;
     } else {
-        value_low = word(game, frame.at(0x18u));
-        value_high = word(game, frame.at(0x1Cu));
+        value_low = local_18;
+        value_high = local_1C;
     }
     return func_08B71EC8(game, value_low, value_high);
 }

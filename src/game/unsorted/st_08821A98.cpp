@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08821A98 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0882.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/functions/0882.hpp"
@@ -29,11 +30,11 @@ using namespace structured;
 GT_FUNCTION(0x08821A98u, func_08821A98, Void, (Game &game, Ptr<Object_088219F8> self, Ptr<s8> text)) {
     GT_FRAME(0x110u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x100u}, {31u, 0x104u}});
-    const u32 buffer = frame.at(0x0u);
+    GT_LOCAL(Object_088219F8_1, buffer, 0u);
     const s32 first = *text;
     if (first == 0) return;
-    func_08B1AEAC(game, buffer, text, 0x80u);
-    func_088219F8(game, self, buffer);
+    func_08B1AEAC(game, &buffer.f0, text, 0x80u);
+    func_088219F8(game, self, &buffer);
 }
 
 // slot (a0) is a holder slot, count (a1) a count, holder (a2) a pointer to an object pointer; only when count > 0: builds
@@ -41,21 +42,22 @@ GT_FUNCTION(0x08821A98u, func_08821A98, Void, (Game &game, Ptr<Object_088219F8> 
 // into the slot, the holder is released, 0x08B60804 / 0x08B8542C run on the object taken from sp+8, and 0x08931C38 closes.
 GT_FUNCTION(0x0883F654u, MSpecDB_getCarsInRaceSet, Void, (Game &game, u32 slot, s32 count, Ptr<Object_0883F654_2> holder)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_8, 8u);
     if (count <= 0) return;
-    const u32 buffer = frame.at(0x10u);
-    func_08931B74(game, buffer);
+    GT_LOCAL(Object_08838DA8, buffer, 0x10u);
+    func_08931B74(game, &buffer);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {frame.at(8u), object});
-    const u32 converted = func_08931E54(game, buffer, word(game, frame.at(8u)));
+    const u32 converted = func_08931E54(game, &buffer, word(game, frame.at(8u)));
     u32 arg = word(game, frame.at(8u));
     if (converted != 0u) {
-        const u32 buf = frame.at(4u);
-        func_0883F508(game, buf, buffer, 0u);
-        const u32 released = word(game, buf);
-        if (slot != buf) gt_core_holder_reset(game, slot, released);
-        gt_core_holder_destroy(game, buf);
-        arg = word(game, frame.at(8u));
+        GT_LOCAL(u32, buf, 4u);
+        func_0883F508(game, &buf, &buffer, 0u);
+        const u32 released = buf;
+        if (slot != address_of(buf)) gt_core_holder_reset(game, slot, released);
+        gt_core_holder_destroy(game, &buf);
+        arg = local_8;
     }
     const u32 base = arg - 0xCu;
       // the compared constant, still in the result register at the next call
@@ -63,7 +65,7 @@ GT_FUNCTION(0x0883F654u, MSpecDB_getCarsInRaceSet, Void, (Game &game, u32 slot, 
         const u32 result = func_08B60804(game, arg - 4u, 0xFFFFFFFFu);
         if (signed_of(result) <= 0) func_08B8542C(game, base);
     }
-    func_08931C38(game, buffer);
+    func_08931C38(game, &buffer);
 }
 
 // Picks one of the sub-structures of word(self) by the flag bytes at +0x14..+0x18 (offsets 0x90, 0x100, 0xE4, 0xC8 or 0xAC),
@@ -99,7 +101,8 @@ GT_FUNCTION(0x0885BFE0u, func_0885BFE0, Word, (Game &game, Ptr<Object_0885BFE0> 
 // argument. Returns 1 on success, 0 on failure or timeout.
 GT_FUNCTION(0x0885CCDCu, func_0885CCDC, Word, (Game &game, Ptr<Object_0885CCDC> owner, u32 index, Ptr<Object_0885CCDC_2> source, u32 third, u32 a4)) {
     GT_FRAME(0x40u);
-    put(game, frame.at(0u), a4);  // sw t0, 0(sp): the last call reads it back
+    GT_LOCAL(u32, local_0, 0u);
+    local_0 = a4;  // sw t0, 0(sp): the last call reads it back
     const u32 lock = owner + 8u;
     const u32 slot_offset = index * 4u;
     gt_libc_page_heap_heap_lock(game, lock);
@@ -157,7 +160,7 @@ GT_FUNCTION(0x0885CCDCu, func_0885CCDC, Word, (Game &game, Ptr<Object_0885CCDC> 
         }
         ++tries;
     }
-    func_0885E68C(game, owner->f4, current, third, word(game, frame.at(0u)));
+    func_0885E68C(game, owner->f4, current, third, local_0);
     return 1u;
 }
 

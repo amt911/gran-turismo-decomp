@@ -29,35 +29,35 @@ using namespace structured;
 static u32 forward_holders_053(Game &game, u32 a1, u32 mode, u32 source, u32 slot) {
     GT_FRAME(0x30u);
     if (mode == 2u) {
-        const u32 target_holder = frame.at(8u);
-        const u32 first_holder = frame.at(4u);
-        const u32 second_holder = frame.at(0u);
-        func_08969244(game, target_holder, a1);
-        func_08A0FD80(game, first_holder, source);
-        func_08A0FD80(game, second_holder, source + 4u);
-        const u32 object = word(game, target_holder);
+        GT_LOCAL(u32, target_holder, 8u);
+        GT_LOCAL(u32, first_holder, 4u);
+        GT_LOCAL(u32, second_holder, 0u);
+        func_08969244(game, address_of(target_holder), a1);
+        func_08A0FD80(game, address_of(first_holder), source);
+        func_08A0FD80(game, address_of(second_holder), source + 4u);
+        const u32 object = target_holder;
         if (object == 0u) gt_core_null_object_check(game);
-        call_virtual(game, object, slot, {object, 0u, word(game, first_holder), word(game, second_holder)});
-        gt_core_holder_destroy(game, second_holder);
-        gt_core_holder_destroy(game, first_holder);
-        return gt_core_holder_destroy(game, target_holder);
+        call_virtual(game, object, slot, {object, 0u, first_holder, second_holder});
+        gt_core_holder_destroy(game, &second_holder);
+        gt_core_holder_destroy(game, &first_holder);
+        return gt_core_holder_destroy(game, &target_holder);
     }
     if (mode != 3u) return 3u;
-    const u32 target_holder = frame.at(0u);
-    const u32 first_holder = frame.at(4u);
-    const u32 second_holder = frame.at(8u);
-    const u32 third_holder = frame.at(0xCu);
-    func_08969244(game, target_holder, a1);
-    func_089AB370(game, first_holder, source);
-    func_08A0FD80(game, second_holder, source + 4u);
-    func_08A0FD80(game, third_holder, source + 8u);
-    const u32 object = word(game, target_holder);
+    GT_LOCAL(u32, target_holder, 0u);
+    GT_LOCAL(u32, first_holder, 4u);
+    GT_LOCAL(u32, second_holder, 8u);
+    GT_LOCAL(u32, third_holder, 0xCu);
+    func_08969244(game, address_of(target_holder), a1);
+    func_089AB370(game, &first_holder, source);
+    func_08A0FD80(game, address_of(second_holder), source + 4u);
+    func_08A0FD80(game, address_of(third_holder), source + 8u);
+    const u32 object = target_holder;
     if (object == 0u) gt_core_null_object_check(game);
-    call_virtual(game, object, slot, {object, word(game, first_holder), word(game, second_holder), word(game, third_holder)});
-    gt_core_holder_destroy(game, third_holder);
-    gt_core_holder_destroy(game, second_holder);
-    gt_core_holder_destroy(game, first_holder);
-    return gt_core_holder_destroy(game, target_holder);
+    call_virtual(game, object, slot, {object, first_holder, second_holder, third_holder});
+    gt_core_holder_destroy(game, &third_holder);
+    gt_core_holder_destroy(game, &second_holder);
+    gt_core_holder_destroy(game, &first_holder);
+    return gt_core_holder_destroy(game, &target_holder);
 }
 
 // Gear choice for the car of `self` (argument 0): returns the gear to change to, or -1 to keep the current one.
@@ -249,10 +249,10 @@ GT_FUNCTION(0x0896444Cu, func_0896444C, Word, (Game &game, u32 holder, s32 count
         if (object == 0u) gt_core_null_object_check(game);
         manager->f18 = call_virtual(game, object, 0x3Cu, {object}).v0;
     }
-    const u32 result = frame.at(0u);
-    adhoc_new_integer_object(game, result, previous);
-    if (holder != result) gt_core_holder_reset(game, holder, word(game, result));
-    return gt_core_holder_destroy(game, result);
+    GT_LOCAL(u32, result, 0u);
+    adhoc_new_integer_object(game, address_of(result), previous);
+    if (holder != address_of(result)) gt_core_holder_reset(game, holder, result);
+    return gt_core_holder_destroy(game, &result);
 }
 
 // Accessor of the flag byte at 0x08CF38F0: operation 0 puts it (0 / 1) into the holder at argument 0, operation 1 sets it
@@ -260,10 +260,10 @@ GT_FUNCTION(0x0896444Cu, func_0896444C, Word, (Game &game, u32 holder, s32 count
 GT_FUNCTION(0x089644E4u, func_089644E4, Word, (Game &game, u32 holder, u32 operation, Ptr<Object_089644E4_2> reference)) {
     GT_FRAME(0x20u);
     if (operation == 0u) {
-        const u32 result = frame.at(0u);
-        adhoc_new_integer_object(game, result, u8_at(game, 0x08CF38F0u) != 0u ? 1u : 0u);
-        if (holder != result) gt_core_holder_reset(game, holder, word(game, result));
-        return gt_core_holder_destroy(game, result);
+        GT_LOCAL(u32, result, 0u);
+        adhoc_new_integer_object(game, address_of(result), u8_at(game, 0x08CF38F0u) != 0u ? 1u : 0u);
+        if (holder != address_of(result)) gt_core_holder_reset(game, holder, result);
+        return gt_core_holder_destroy(game, &result);
     }
     if (operation != 1u) {
         return 1u;

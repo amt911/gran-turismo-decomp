@@ -29,11 +29,11 @@ GT_FUNCTION(0x08B42850u, func_08B42850, Void, (Game &game, Ptr<Object_08B08450> 
     const GuestResult both = call_virtual(game, object, 0x8Cu, {object, 0u});
     const u32 low = both.v0;
     const u32 high = both.v1;
-    const u32 builder = frame.at(0u);
-    func_08B47AB8(game, builder);
-    put(game, frame.at(0x14u), 0x2712u);
-    func_08B47AD4(game, builder, 0x20u);
-    const Ptr<Object_08B42850_record> record = func_08B47B40(game, builder, 0u);
+    GT_LOCAL(Object_08B47B28, builder, 0u);
+    func_08B47AB8(game, pointer_cast<u8>(&builder));
+    builder.f14 = 0x2712u;
+    func_08B47AD4(game, &builder.f0, 0x20u);
+    const Ptr<Object_08B42850_record> record = func_08B47B40(game, &builder, 0u);
 
     record->f8 = 0u;
     record->fC = 0u;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B42850u, func_08B42850, Void, (Game &game, Ptr<Object_08B08450> 
     const u32 difference_high = high - base_high - borrow;
     put(game, record + 0x18u, difference_low);
     record->f1C = difference_high;
-    func_08B42618(game, object, count, builder, 1u);
+    func_08B42618(game, object, count, pointer_cast<Object_08B42618_2>(&builder), 1u);
     func_08B47ACC(game);
 }
 
@@ -188,6 +188,7 @@ GT_FUNCTION(0x08B44420u, func_08B44420, Word, (Game &game, Ptr<Object_08B08450> 
 // state (+0x28) from the clock and the listed entry, registers it and notifies the manager.
 GT_FUNCTION(0x08B44C10u, func_08B44C10, Void, (Game &game, Ptr<Object_08B08450> manager, u32, u32, Ptr<Object_08B44C10_3> request, u32 a4)) {
     GT_FRAME(0x80u);
+    GT_LOCAL(Object_08B40A74_3, local_0, 0u);
     if (a4 != 0x58u) {
         return;
     }
@@ -237,11 +238,11 @@ GT_FUNCTION(0x08B44C10u, func_08B44C10, Void, (Game &game, Ptr<Object_08B08450> 
             put(game, record + 0x28u, 1u);
         } else {
             // Clears 0x58 bytes and copies the listed entry at +8 of them.
-            const u32 copy = frame.at(0x8u);
-            func_08B3F478(game, copy);
-            gt_libc_memset(game, frame.at(0u), 0u, 0x58u);
-            func_08B3E7FC(game, copy, pointer_cast<Object_08B3E7FC_1>(found));
-            func_08B40A74(game, manager, record->f0, 8u, frame.at(0u), 0x58u, 1u);
+            GT_LOCAL(Object_08B3E788, copy, 8u);
+            func_08B3F478(game, &copy);
+            gt_libc_memset(game, &local_0.f0, 0u, 0x58u);
+            func_08B3E7FC(game, &copy, pointer_cast<Object_08B3E7FC_1>(found));
+            func_08B40A74(game, manager, record->f0, 8u, &local_0, 0x58u, 1u);
         }
     }
 

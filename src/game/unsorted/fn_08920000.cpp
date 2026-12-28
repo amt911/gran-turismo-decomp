@@ -543,6 +543,11 @@ GT_FUNCTION(0x08921E24u, func_08921E24, Void, (Game &game, Ptr<Object_0891FC94> 
 // slerped at 0x08CDDD68 through the filter pairs at +0x1E0 / +0x264; then feeds pitch (func_08B4F3B0) and yaw (func_08B4F2E4).
 GT_FUNCTION(0x089223B8u, func_089223B8, Word, (Game &game, Ptr<Object_08920E78_1> self, u32 target)) {
     GT_FRAME(0x110u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_C, 0xCu);
+    GT_LOCAL(float, local_38, 0x38u);
+    GT_LOCAL(float, local_48, 0x48u);
     put(game, frame.at(0xA8u), target);
     const auto car = [&] { return u32(self->f8->f244); };
     const auto random = [&] {
@@ -581,11 +586,11 @@ GT_FUNCTION(0x089223B8u, func_089223B8, Word, (Game &game, Ptr<Object_08920E78_1
     float pitch_slip = 0.0f;
     float yaw_slip = 0.0f;
     if (self->fC == 1u) {
-        call_virtual(game, car(), 0xACu, {car(), frame.at(0u), frame.at(4u)});
+        call_virtual(game, car(), 0xACu, {car(), address_of(local_0), address_of(local_4)});
         float ratio = 0.0f;
-        if (!(float_at(game, frame.at(4u)) == 0.0f)) ratio = float_at(game, frame.at(0u)) / float_at(game, frame.at(4u));
-        call_virtual(game, car(), 0xB0u, {car(), frame.at(8u), frame.at(0xCu), frame.at(0x10u), frame.at(0x14u), frame.at(0x18u)});
-        const float product = psp_mul(float_at(game, frame.at(0xCu)), float_at(game, frame.at(0x18u)));
+        if (!(local_4 == 0.0f)) ratio = local_0 / local_4;
+        call_virtual(game, car(), 0xB0u, {car(), frame.at(8u), address_of(local_C), frame.at(0x10u), frame.at(0x14u), frame.at(0x18u)});
+        const float product = psp_mul(local_C, float_at(game, frame.at(0x18u)));
         float slip = 0.0f;
         if (1.0f < call_virtual(game, car(), 0xB4u, {car()}).f0) {
             slip = psp_mul(ratio, std::fabs(product / call_virtual(game, car(), 0xB4u, {car()}).f0));
@@ -625,11 +630,11 @@ GT_FUNCTION(0x089223B8u, func_089223B8, Word, (Game &game, Ptr<Object_08920E78_1
         put(game, frame.at(0xA0u), object);
         put(game, frame.at(0xA4u), rest);
         call_virtual(game, word(game, frame.at(0xA0u)), 0x24u, {forces, word(game, frame.at(0xA0u))});
-        copy4(frame.at(0x38u), forces);
-        func_08B4A8D4(game, frame.at(0x38u), frame.at(0x38u), word(game, frame.at(0xA4u)));
-        copy4(frame.at(0x48u), frame.at(0x38u));
-        func_08B4A6D4(game, frame.at(0x48u), float_at(game, 0x08CDDD68u));
-        copy4(frame.at(0x78u), frame.at(0x48u));
+        copy4(address_of(local_38), forces);
+        func_08B4A8D4(game, &local_38, &local_38, word(game, frame.at(0xA4u)));
+        copy4(address_of(local_48), address_of(local_38));
+        func_08B4A6D4(game, &local_48, float_at(game, 0x08CDDD68u));
+        copy4(frame.at(0x78u), address_of(local_48));
         for (u32 axis = 0u; axis < 3u; ++axis) {
             const Ptr<float> force = forces + axis * 4u;
             const u32 turn = frame.at(0x78u) + axis * 4u;

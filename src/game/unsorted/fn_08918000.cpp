@@ -311,6 +311,7 @@ GT_FUNCTION(0x08919114u, func_08919114, Float, (Game &game, Ptr<Object_08919114>
 // (flags go to self+0x410). The third argument is not read.
 GT_FUNCTION(0x089193B8u, func_089193B8, Word, (Game &game, Ptr<Object_08918B40> self, Ptr<Object_08865F04_2> car, u32, u32 cut)) {
     GT_FRAME(0x160u);
+    GT_LOCAL(float, local_24, 0x24u);
     const float kPi = float_of(0x40490FDBu);
     const float kTwoPi = float_of(0x40C90FDBu);
     const float kDegree = float_of(0x3C8EFA35u);
@@ -459,8 +460,8 @@ GT_FUNCTION(0x089193B8u, func_089193B8, Word, (Game &game, Ptr<Object_08918B40> 
     self->f10.f50 = func_08B66E88(game, float_at(game, direction + 4u));
     self->f10.f54 = func_08B66FBC(game, float_at(game, direction), float_at(game, direction + 8u)) - kPi;
     const float sway = self->f3F8;
-    func_08918CDC(game, frame.at(0x24u), self, address_of(shot->f6C), 1u, t);
-    self->f10.f58 = psp_mul(sway, psp_mul(float_at(game, frame.at(0x24u)), kDegree));
+    func_08918CDC(game, &local_24, self, address_of(shot->f6C), 1u, t);
+    self->f10.f58 = psp_mul(sway, psp_mul(local_24, kDegree));
     const float yaw = self->f10.f54;
     if (kPi < yaw) {
         self->f10.f54 = yaw - kTwoPi;
@@ -550,6 +551,8 @@ GT_FUNCTION(0x089193B8u, func_089193B8, Word, (Game &game, Ptr<Object_08918B40> 
 // its v0 is the function's — and the flags of 0x08C8A87C into +0x410.
 GT_FUNCTION(0x08919E50u, func_08919E50, Word, (Game &game, Ptr<Object_08918B40> self)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08926514> member_20C = address_of(self->f20C);
     const Ptr<Object_08926514> member_268 = address_of(self->f268);
     const u32 member_2C4 = self + 0x2C4u;
@@ -561,8 +564,8 @@ GT_FUNCTION(0x08919E50u, func_08919E50, Word, (Game &game, Ptr<Object_08918B40> 
     self->f0 = 0x08CC5AE8u;
     self->f1F8 = 0u;
     self->f1FC = 0u;
-    put(game, frame.at(4u), self + 0x31Cu);
-    put(game, frame.at(0u), self + 0x348u);
+    local_4 = self + 0x31Cu;
+    local_0 = self + 0x348u;
     self->f200 = 0u;
     func_089263EC(game, pointer_cast<Object_08926398>(member_20C));
     self->f20C.f0 = 0x08CC6198u;
@@ -574,8 +577,8 @@ GT_FUNCTION(0x08919E50u, func_08919E50, Word, (Game &game, Ptr<Object_08918B40> 
     self->f268.f2C.f0 = 0x08CC6150u;
     func_08926398(game, member_2C4);
     func_08926398(game, member_2F0);
-    func_08926398(game, word(game, frame.at(4u)));
-    func_08926398(game, word(game, frame.at(0u)));
+    func_08926398(game, local_4);
+    func_08926398(game, local_0);
     func_08926398(game, member_374);
     func_08926398(game, member_3A0);
     func_089263EC(game, member_3CC);
@@ -585,8 +588,8 @@ GT_FUNCTION(0x08919E50u, func_08919E50, Word, (Game &game, Ptr<Object_08918B40> 
     func_08926514(game, member_268, 0x08CDDB38u, 1u);
     func_08926488(game, member_2C4, 0x08CDDB68u, 1u);
     func_08926488(game, member_2F0, 0x08CDDB50u, 1u);
-    func_08926488(game, word(game, frame.at(4u)), 0x08CDDB98u, 1u);
-    func_08926488(game, word(game, frame.at(0u)), 0x08CDDB98u, 1u);
+    func_08926488(game, local_4, 0x08CDDB98u, 1u);
+    func_08926488(game, local_0, 0x08CDDB98u, 1u);
     func_08926488(game, member_374, 0x08CDDB80u, 1u);
     func_08926488(game, member_3A0, 0x08CDDB80u, 1u);
     func_08926488(game, pointer_cast<Object_08926488>(member_3CC), 0x08CDDB20u, 1u);
@@ -1009,15 +1012,15 @@ GT_FUNCTION(0x0891B028u, func_0891B028, Word, (Game &game, Ptr<Object_0891A454> 
         angles->z = 0.0f;
     }
 
-    const u32 right = frame.at(0x10u);
+    GT_LOCAL(Vector4, right, 0x10u);
     const u32 matrix = self + 0x10u;
-    put(game, frame.at(0x10u), 0u);
-    put_float(game, frame.at(0x14u), 1.0f);
-    put(game, frame.at(0x18u), 0u);
-    put(game, frame.at(0x1Cu), 0u);
-    func_08B4A774(game, right, matrix, right);
-    float length = func_08B4A744(game, right);
-    func_08B4A6A0(game, right, 1.0f / std::sqrt(length));
+    bits(right.x) = 0u;
+    right.y = 1.0f;
+    bits(right.z) = 0u;
+    bits(right.w) = 0u;
+    func_08B4A774(game, address_of(right), matrix, address_of(right));
+    float length = func_08B4A744(game, &right);
+    func_08B4A6A0(game, &right.x, 1.0f / std::sqrt(length));
     const u32 forward = frame.at(0x20u);
     put(game, frame.at(0x20u), 0u);
     put(game, frame.at(0x24u), 0u);
@@ -1038,15 +1041,15 @@ GT_FUNCTION(0x0891B028u, func_0891B028, Word, (Game &game, Ptr<Object_0891A454> 
         const float other = func_08B66524(game, yaw);
         const float along_z = psp_mul(negated, other);
         const float shifted_x = along_x + 0.0f;
-        func_08B4A6A0(game, right, -side_speed);
+        func_08B4A6A0(game, &right.x, -side_speed);
         const float zoom_step = move_y / 3.0f;
         const float distance = self->f80;
-        const float right_x = float_at(game, frame.at(0x10u));
+        const float right_x = right.x;
         const float minimum = float_of(0x358637BDu);
         const float base_z = along_z + 0.0f;
         delta_x = std::isnan(right_x) ? right_x + right_x : shifted_x + right_x;  // two NaNs: the original keeps the payload of right_x
-        const float right_y = float_at(game, frame.at(0x14u));
-        const float right_z = float_at(game, frame.at(0x18u));
+        const float right_y = right.y;
+        const float right_z = right.z;
         delta_y = right_y + 0.0f;
         float zoomed = distance + zoom_step;
         delta_z = base_z + right_z;

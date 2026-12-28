@@ -21,20 +21,21 @@ using namespace structured;
 GT_FUNCTION(0x0893C54Cu, func_0893C54C, Float, (Game &game, Ptr<float> a0)) {
     const float angle = *a0;
     GT_FRAME(0x20u);
-    put_float(game, frame.at(0u), angle);
+    GT_LOCAL(float, local_0, 0u);
+    local_0 = angle;
     const float pi = std::bit_cast<float>(0x40490FDBu), two_pi = std::bit_cast<float>(0x40C90FDBu), three_pi = std::bit_cast<float>(0x4116CBE4u);
     bool far = false;
     if (angle < -pi) {
         if (angle < -three_pi) far = true;
-        else put_float(game, frame.at(0u), angle + two_pi);
+        else local_0 = angle + two_pi;
     } else if (pi <= angle) {
         if (three_pi < angle) far = true;
-        else put_float(game, frame.at(0u), angle - two_pi);
+        else local_0 = angle - two_pi;
     }
     if (far) {
-        return func_0893C4F0(game, frame.at(0u));
+        return func_0893C4F0(game, &local_0);
     }
-    return float_at(game, frame.at(0u));
+    return local_0;
 }
 
 // func_0893C60C(a, b) -> angle(a) - angle(b), wrapped into [-pi, pi) by one turn.
@@ -223,8 +224,10 @@ GT_FUNCTION(0x0893D064u, func_0893D064, Float, (Game &game, Ptr<CarRecord> a0, u
     float kept_f21 = 0.0f;
     float kept_f20 = 0.0f;
     GT_FRAME(0x20u);
-    put_float(game, frame.at(0x14u), kept_f21);
-    put_float(game, frame.at(0x10u), kept_f20);
+    GT_LOCAL(float, local_10, 0x10u);
+    GT_LOCAL(float, local_14, 0x14u);
+    local_14 = kept_f21;
+    local_10 = kept_f20;
     const float first = a0->f1384[static_cast<s32>(selector) >> 1];
     float second = a0->f28[static_cast<s32>(selector) >> 1];
     if (!(first == 0.0f)) {
@@ -273,7 +276,7 @@ GT_FUNCTION(0x0893D0F4u, func_0893D0F4, Float, (Game &game, Ptr<CarRecord> self,
 // Ends storing the counts and wheel 0's position in the state; returns the grounded count.
 GT_FUNCTION(0x0893D188u, func_0893D188, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x70u);
-    const u32 grounded_slot = frame.at(0u);
+    GT_LOCAL(u32, grounded_slot, 0u);
     const Ptr<CarState> state = self->state;
     const bool driven = !(state->f0[1u] < 0x7Du);
     state->f698 = 0.0f;
@@ -287,7 +290,7 @@ GT_FUNCTION(0x0893D188u, func_0893D188, Void, (Game &game, Ptr<Car> self)) {
         state->f694 = wheel->f34;
         return;
     }
-    put(game, grounded_slot, 0u);
+    grounded_slot = 0u;
     u32 flagged = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<Object_0893D188_tyre> tyre = func_08955300(game, self, i);
@@ -296,7 +299,7 @@ GT_FUNCTION(0x0893D188u, func_0893D188, Void, (Game &game, Ptr<Car> self)) {
         if (wheel->f2C != 0u) continue;
         flagged += wheel->f2F & 1u;
         if (func_08954670(game, wheel) != 0u) {
-            put(game, grounded_slot, word(game, grounded_slot) + 1u);
+            grounded_slot = grounded_slot + 1u;
             tyre->fED = 1u;
         }
     }
@@ -336,7 +339,7 @@ GT_FUNCTION(0x0893D188u, func_0893D188, Void, (Game &game, Ptr<Car> self)) {
                     if (negative) bump = -bump;
                 }
                 bump = bump - 2.0f;
-                if (tyre->fED != 0u && word(game, grounded_slot) != 4u) bump = hot::psp_mul(bump, 0.5f);
+                if (tyre->fED != 0u && grounded_slot != 4u) bump = hot::psp_mul(bump, 0.5f);
                 if (static_cast<u32>(static_cast<s32>(static_cast<s8>((u8_at(game, surfaces + tyre->fE9 + 0x268u))))) != 0u)
                     bump = hot::psp_mul(bump, tyre->f4C);
                 tyre->fC4 = hot::psp_mul(bump, grip);
@@ -402,7 +405,7 @@ GT_FUNCTION(0x0893D188u, func_0893D188, Void, (Game &game, Ptr<Car> self)) {
     const u32 flags = state->fC & ~0x10u;
     const u32 x = wheel->f30;
     const u32 y = wheel->f34;
-    const u32 grounded = word(game, grounded_slot);
+    const u32 grounded = grounded_slot;
     state->fC = flags;
     state->f69D = grounded;
     state->f690 = x;

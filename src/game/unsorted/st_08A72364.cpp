@@ -15,42 +15,44 @@ using namespace structured;
 // its virtual slot 0x20 is called with (a2, sp+8), and both temporaries are destroyed. Returns 1 when the body ran, else 0.
 GT_FUNCTION(0x08A772E4u, func_08A772E4, Word, (Game &game, u32 self, Ptr<u32> input, u32 output)) {
     GT_FRAME(0x30u);
-    const u32 first = frame.at(4u);
-    const u32 second = frame.at(8u);
-    func_08A5D438(game, first);
-    func_08A77148(game, self, first, input);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, first, 4u);
+    GT_LOCAL(u32, second, 8u);
+    func_08A5D438(game, &first);
+    func_08A77148(game, self, pointer_cast<Object_08A77148_1>(&first), input);
     u32 result = 0u;
-    if (word(game, first) != 0u) {
-        put(game, frame.at(0u), self);
-        func_08A76AAC(game, second, frame.at(0u));
-        const u32 object = word(game, first);
+    if (first != 0u) {
+        local_0 = self;
+        func_08A76AAC(game, address_of(second), address_of(local_0));
+        const u32 object = first;
         result = 1u;
         if (object == 0u) gt_core_null_object_check(game);
-        call_virtual(game, object, 0x20u, {object, second, output});
-        gt_core_holder_destroy(game, second);
+        call_virtual(game, object, 0x20u, {object, address_of(second), output});
+        gt_core_holder_destroy(game, &second);
     }
-    gt_core_holder_destroy(game, first);
+    gt_core_holder_destroy(game, &first);
     return result;
 }
 
 // Like 0x08A772E4 but the output is a1 and the object's virtual slot 0x1C is called with (a1, sp+8).
 GT_FUNCTION(0x08A776F8u, func_08A776F8, Word, (Game &game, u32 self, u32 output, Ptr<u32> input)) {
     GT_FRAME(0x30u);
-    const u32 first = frame.at(4u);
-    const u32 second = frame.at(8u);
-    func_08A5D438(game, first);
-    func_08A77148(game, self, first, input);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, first, 4u);
+    GT_LOCAL(u32, second, 8u);
+    func_08A5D438(game, &first);
+    func_08A77148(game, self, pointer_cast<Object_08A77148_1>(&first), input);
     u32 result = 0u;
-    if (word(game, first) != 0u) {
-        put(game, frame.at(0u), self);
-        func_08A76AAC(game, second, frame.at(0u));
-        const u32 object = word(game, first);
+    if (first != 0u) {
+        local_0 = self;
+        func_08A76AAC(game, address_of(second), address_of(local_0));
+        const u32 object = first;
         result = 1u;
         if (object == 0u) gt_core_null_object_check(game);
-        call_virtual(game, object, 0x1Cu, {object, output, second});
-        gt_core_holder_destroy(game, second);
+        call_virtual(game, object, 0x1Cu, {object, output, address_of(second)});
+        gt_core_holder_destroy(game, &second);
     }
-    gt_core_holder_destroy(game, first);
+    gt_core_holder_destroy(game, &first);
     return result;
 }
 

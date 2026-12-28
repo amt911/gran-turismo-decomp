@@ -21,22 +21,24 @@ using namespace structured;
 GT_FUNCTION(0x08903208u, func_08903208, Word, (Game &game, Ptr<Object_08900DE8> object, Ptr<Object_088D2D10_1> destination, Ptr<u8> value, Ptr<Object_088FAB04_3> source)) {
     u32 result = 0u;
     GT_FRAME(0x50u);
+    GT_LOCAL(float, local_18, 0x18u);
+    GT_LOCAL(u8, local_24, 0x24u);
     if (object->f8C != 0u) {
         const Ptr<Object_0890171C_grid> field_90 = object->f90;
         if (field_90 != 0u) {
             const Ptr<float> inner = address_of(object->f20);
-            const u32 near_point = frame.at(0u);
-            const u32 far_point = frame.at(0xCu);
-            if ((result = func_088FB728(game, inner, near_point, far_point, pointer_cast<Object_088FB728_3>(value), address_of(source->f0))) != 0u) {
+            GT_LOCAL(Object_088FB728_1, near_point, 0u);
+            GT_LOCAL(Vector3, far_point, 0xCu);
+            if ((result = func_088FB728(game, inner, &near_point, &far_point, pointer_cast<Object_088FB728_3>(value), address_of(source->f0))) != 0u) {
                 const u32 top_level = object->f94 - 1u;
-                return func_08901DB8(game, object, destination, inner, near_point, far_point, 0u, top_level, 0u);
+                return func_08901DB8(game, object, destination, inner, &near_point.f0.x, &far_point.x, 0u, top_level, 0u);
             }
             return result;
         }
     }
-    gt_libc_memmove(game, frame.at(0x18u), value, 0xCu);
-    gt_libc_memmove(game, frame.at(0x24u), pointer_cast<u8>(source), 0xCu);
-    return func_08908A14(game, destination, object, frame.at(0x18u));
+    gt_libc_memmove(game, pointer_cast<u8>(&local_18), value, 0xCu);
+    gt_libc_memmove(game, &local_24, pointer_cast<u8>(source), 0xCu);
+    return func_08908A14(game, destination, object, &local_18);
 }
 
 // Prepares a query over the inner object at self+0x20 (0x088FB8F8) and, when it succeeds, walks the tree with 0x089041C8.
@@ -44,12 +46,12 @@ GT_FUNCTION(0x08903208u, func_08903208, Word, (Game &game, Ptr<Object_08900DE8> 
 GT_FUNCTION(0x08904970u, func_08904970, Word, (Game &game, Ptr<Object_08903350> self, Ptr<Object_088D2D10_1> query, Ptr<u8> third, Ptr<u8> fourth)) {
     GT_FRAME(0x40u);
     const Ptr<float> inner = address_of(self->f20);
-    const u32 near_point = frame.at(0u);
-    const u32 far_point = frame.at(0xCu);
+    GT_LOCAL(Object_088FB8F8_1, near_point, 0u);
+    GT_LOCAL(Object_088FB8F8_2, far_point, 0xCu);
     u32 result = 0u;
-    if (func_088FB8F8(game, inner, near_point, far_point, third, fourth) != 0u) {
+    if (func_088FB8F8(game, inner, &near_point, &far_point, third, fourth) != 0u) {
         const u32 top_level = self->f4C - 1u;
-        result = func_089041C8(game, self, query, inner, near_point, far_point, 0u, top_level, 0u);
+        result = func_089041C8(game, self, query, inner, &near_point.f0, &far_point.f0, 0u, top_level, 0u);
     }
     return result;
 }

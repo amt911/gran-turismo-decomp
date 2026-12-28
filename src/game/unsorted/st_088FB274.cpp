@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088FB274 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B1.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/shared.hpp"
@@ -91,11 +92,11 @@ GT_FUNCTION(0x089005A4u, func_089005A4, Word, (Game &game)) {
 // and destroys the message.
 GT_FUNCTION(0x089005B0u, func_089005B0, Word, (Game &game, Ptr<Object_089000CC> self, Ptr<Object_089005B0_1> target, Ptr<s8> payload, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x50u);
-    const u32 name = frame.at(0xCu);
-    const u32 message = frame.at(0x18u);
-    func_08BBD250(game, name, address_of(self->fC));
-    func_08B196B8(game, message, name, payload, 0u);
-    func_08B18A98(game, name);
+    GT_LOCAL(Object_08B18A58, name, 0xCu);
+    GT_LOCAL(Object_08B18A58, message, 0x18u);
+    func_08BBD250(game, pointer_cast<Object_08B9BD70>(&name), address_of(self->fC));
+    func_08B196B8(game, &message, &name, payload, 0u);
+    func_08B18A98(game, &name);
     const u32 handler = target->f0;
     u32 receiver;
     if (handler != 0u) {
@@ -113,13 +114,13 @@ GT_FUNCTION(0x089005B0u, func_089005B0, Word, (Game &game, Ptr<Object_089000CC> 
     }
     const Ptr<Object_08B19244_1> reply = func_08B18F18(game, receiver);
     if (reply != 0u) {
-        const u32 result = frame.at(0u);
-        func_08B19244(game, result, reply, target);
-        func_08B18BF0(game, message, result);
-        func_08B18A98(game, result);
+        GT_LOCAL(Object_08B18A58, result, 0u);
+        func_08B19244(game, &result, reply, target);
+        func_08B18BF0(game, pointer_cast<Object_08B18BF0>(&message), pointer_cast<Object_08B18BF0_1>(&result));
+        func_08B18A98(game, &result);
     }
     func_089000CC(game, self);
-    return func_08B18A98(game, message);
+    return func_08B18A98(game, &message);
 }
 
 } // namespace gt::game

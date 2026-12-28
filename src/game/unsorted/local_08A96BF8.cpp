@@ -32,13 +32,14 @@ void node_init(Game &game, u32 node, u32 value, u32 pair_address) {
 // byte at +0x14 of `self` and stores the result as a new integer object in `destination`.
 u32 store_combined(Game &game, u32 self, u32 destination, u32 list, u32 (*combine)(u32, u32)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = word(game, list);
     const u32 field = static_cast<u32>(s8_at(game, self + 0x14u));
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, object, 0x4Cu, {object}).v0;
-    adhoc_new_integer_object(game, frame.at(0u), combine(field, value));
-    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), combine(field, value));
+    if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 u32 combine_and(u32 field, u32 value) { return field & value; }
 u32 combine_or(u32 field, u32 value) { return field | value; }

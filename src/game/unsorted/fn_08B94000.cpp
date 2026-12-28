@@ -26,11 +26,12 @@ using namespace structured;
 GT_FUNCTION(0x08B9432Cu, func_08B9432C, Void, (Game &game, Ptr<Object_088B0AA0> self, Ptr<Object_088B0AA0> source)) {
     constexpr u32 kStringEmpty = 0x08D75298u;
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08838DA8_1> chars = source->f0;
     const Ptr<Object_08B854DC> rep = chars - 0xCu;
     Ptr<Object_08838DA8_1> stored = chars;
     if (static_cast<s32>(rep->f8) < 0) {
-        stored = func_08B94288(game, rep, frame.at(0u), 0u);
+        stored = func_08B94288(game, rep, address_of(local_0), 0u);
     } else if (rep != kStringEmpty) {
         (void)func_08B6085C(game, chars - 4u, 1u);
     }

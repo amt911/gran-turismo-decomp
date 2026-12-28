@@ -17,11 +17,12 @@ using namespace structured;
 // object hits the 0x08A5BB7C check), and destroys the slot with 0x08A5B9EC.
 GT_FUNCTION(0x08A870C8u, func_08A870C8, Word, (Game &game, Ptr<Object_08A86E70> holder)) {
     GT_FRAME(0x20u);
-    func_08A76AA0(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    func_08A76AA0(game, address_of(local_0));
     const Ptr<Object_08A870C8_object> object = holder->f14;
     if (object == 0u) gt_core_null_object_check(game);
-    call_virtual(game, object, 0x38u, {object, frame.at(0u), 0u, 0u});
-    return gt_core_holder_destroy(game, frame.at(0u));
+    call_virtual(game, object, 0x38u, {object, address_of(local_0), 0u, 0u});
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Constructor: runs 0x08A76ACC(this, value), stores the float value at +0x14 and the vtable 0x08CBBF20 at +0; v0 = vtable.
@@ -48,22 +49,24 @@ GT_FUNCTION(0x08A877D0u, func_08A877D0, Word, (Game &game, Ptr<Object_08A877D0> 
 // not the slot (0x08A5BAD8(arg1, slot)), then destroys the slot (0x08A5B9EC).
 GT_FUNCTION(0x08A88838u, func_08A88838, Word, (Game &game, Ptr<Object_08A88838> self, u32 arg1)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const float value = self->f14 + 1.0f;
     self->f14 = value;
-    adhoc_new_float_object(game, frame.at(0u), value);
-    if (arg1 != frame.at(0u)) gt_core_holder_reset(game, arg1, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_float_object(game, address_of(local_0), value);
+    if (arg1 != address_of(local_0)) gt_core_holder_reset(game, arg1, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Subtracts 1.0 from the float at self+0x14 (stored back), fills the slot with 0x08A87EEC(slot, f12), releases arg1 if it
 // is not the slot (0x08A5BAD8(arg1, slot)), then destroys the slot (0x08A5B9EC).
 GT_FUNCTION(0x08A88894u, func_08A88894, Word, (Game &game, Ptr<Object_08A88894> self, u32 arg1)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const float value = self->f14 - 1.0f;
     self->f14 = value;
-    adhoc_new_float_object(game, frame.at(0u), value);
-    if (arg1 != frame.at(0u)) gt_core_holder_reset(game, arg1, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_float_object(game, address_of(local_0), value);
+    if (arg1 != address_of(local_0)) gt_core_holder_reset(game, arg1, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Copies out = 0x08A76AB4(out, 0x08CF6ED8) then tail-calls 0x08A899F4(out, source).

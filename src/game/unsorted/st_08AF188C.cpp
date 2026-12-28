@@ -28,9 +28,10 @@ GT_FUNCTION(0x08AF188Cu, func_08AF188C, Void, (Game &game, Ptr<Object_08AF11A0> 
     const u32 flag_a = a4 & 0xFFu;
     const u32 flag_b = a5 & 0xFFu;
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08AF12D0_result> pool = self->f4;
     const u32 index = pool->f298;
-    put(game, frame.at(0u), value);
+    local_0 = value;
     pool->f298 = index + 1u;
     const Ptr<Object_08AF1524_r> record = address_of(pool->f18[index]);
     const Ptr<Object_08AF1524_object> object = holder->f0;
@@ -46,7 +47,7 @@ GT_FUNCTION(0x08AF188Cu, func_08AF188C, Void, (Game &game, Ptr<Object_08AF11A0> 
     }
     record->f11 = flag_b;
     record->f10 = flag_a;
-    record->fC = word(game, frame.at(0u));
+    record->fC = local_0;
     record->f8 = mask;
     if (shared != 0u) {
         release_block(game, shared);
@@ -79,6 +80,7 @@ GT_FUNCTION(0x08AF188Cu, func_08AF188C, Void, (Game &game, Ptr<Object_08AF11A0> 
 // then the node's own pose for every node not overridden. The override bitmap holds 256 nodes.
 GT_FUNCTION(0x08AF623Cu, func_08AF623C, Void, (Game &game, Ptr<Object_08AF623C> object, Ptr<Object_08AF5CE4> out, Ptr<Object_08AF623C_2> overrides, u32 count)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(Vector4, local_0, 0u);
     // Past node 255 the bitmap reads run into these saved registers.
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u}, {31u, 0x44u}});
     if (object->f9C == 0u) {
@@ -105,11 +107,11 @@ GT_FUNCTION(0x08AF623Cu, func_08AF623C, Void, (Game &game, Ptr<Object_08AF623C> 
         if ((mask >> (index & 31) & 1u) != 0u) {
             continue;
         }
-        func_08AF56D8(game, frame.at(0u), address_of(node->f40), address_of(node->f5C), node->fC);
-        const u32 x = word(game, frame.at(0u));
-        const u32 y = word(game, frame.at(4u));
-        const u32 z = word(game, frame.at(8u));
-        const u32 w = word(game, frame.at(0xCu));
+        func_08AF56D8(game, &local_0, address_of(node->f40), address_of(node->f5C), node->fC);
+        const u32 x = bits(local_0.x);
+        const u32 y = bits(local_0.y);
+        const u32 z = bits(local_0.z);
+        const u32 w = bits(local_0.w);
         bits(pose->f0) = x;
         bits(pose->f4) = y;
         bits(pose->f8) = z;
@@ -151,15 +153,19 @@ GT_FUNCTION(0x08AF92E8u, func_08AF92E8, Void, (Game &game, Ptr<Object_088853F0_1
 // answered non-zero.
 GT_FUNCTION(0x08AF9FB0u, func_08AF9FB0, Void, (Game &game, Ptr<Object_088853F0_1> self, u32 a1, Ptr<Object_08AF7FF8_1> first, u32 second)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
     u32 any = 0u;
     if (self->f34 != 0u) {
         const u64 range = func_08AF9DF0(game, self, a1, 0u, second);
         const Ptr<Object_08AF9FB0_begin> begin = static_cast<u32>(range);
         const u32 end = static_cast<u32>(range >> 32);
-        put(game, frame.at(0x10u), begin);
-        put(game, frame.at(0x14u), end);
-        put(game, frame.at(0u), begin);
-        put(game, frame.at(4u), end);
+        local_10 = begin;
+        local_14 = end;
+        local_0 = begin;
+        local_4 = end;
         for (Ptr<Object_08AF9FB0_begin> entry = begin; entry != end; ++entry) {
             const u32 answer = func_08AF9E88(game, self, entry->f4, first, second);
             any = (any | answer) != 0u ? 1u : 0u;
@@ -171,7 +177,8 @@ GT_FUNCTION(0x08AF9FB0u, func_08AF9FB0, Void, (Game &game, Ptr<Object_088853F0_1
 // object at self + 0x20.
 GT_FUNCTION(0x08AFD67Cu, func_08AFD67C, Void, (Game &game, Ptr<Object_08AFD67C> self, Ptr<float> out, Ptr<Object_08AFD67C_2> copy)) {
     GT_FRAME(0x50u);
-    const u32 position = frame.at(0x10u);
+    GT_LOCAL(u32[4], local_0, 0u);
+    GT_LOCAL(u32[3], position, 0x10u);
     const u32 result = frame.at(0x1Cu);
     const u32 field_4 = self->f4;
     const u32 field_8 = self->f8;
@@ -182,24 +189,24 @@ GT_FUNCTION(0x08AFD67Cu, func_08AFD67C, Void, (Game &game, Ptr<Object_08AFD67C> 
     copy->f0 = field_0;
     copy->fC = field_c;
     const Ptr<Object_08AFD67C_vector> vector = address_of(self->fD8->f24);
-    put(game, position, vector->f0);
-    put(game, position + 4u, vector->f4);
-    put(game, position + 8u, vector->f8);
-    const u64 pair = func_08BAE278(game, self, position);
-    put(game, frame.at(0u), static_cast<u32>(pair));
-    put(game, frame.at(4u), static_cast<u32>(pair >> 32));
+    position[0] = vector->f0;
+    position[1] = vector->f4;
+    position[2] = vector->f8;
+    const u64 pair = func_08BAE278(game, self, address_of(position[0]));
+    local_0[0] = static_cast<u32>(pair);
+    local_0[1] = static_cast<u32>(pair >> 32);
     put(game, frame.at(0x30u), static_cast<u32>(pair));
     put(game, frame.at(0x34u), static_cast<u32>(pair >> 32));
-    const u64 found = func_08C45F80(game, address_of(self->f20), frame.at(0u));
+    const u64 found = func_08C45F80(game, address_of(self->f20), address_of(local_0[0]));
     const Ptr<Object_08AFD67C_entry> entry = static_cast<u32>(found >> 32);
-    put(game, frame.at(8u), static_cast<u32>(found));
+    local_0[2] = static_cast<u32>(found);
     put(game, frame.at(0x30u), static_cast<u32>(found));
     put(game, frame.at(0x34u), entry);
-    put(game, frame.at(0xCu), entry);
+    local_0[3] = entry;
     const Ptr<Vector3> high = entry->f4;
     const Ptr<Vector4> low = entry->f0;
     func_08BAC284(game, result, low, high);
-    func_08BAC428(game, out, word(game, frame.at(8u)), result);
+    func_08BAC428(game, out, local_0[2], result);
 }
 
 } // namespace gt::game

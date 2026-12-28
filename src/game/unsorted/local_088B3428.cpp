@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08BB.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/0894.hpp"
@@ -98,6 +99,7 @@ float own_call_float(Game &game, u32 target, std::initializer_list<u32> argument
 // it (0x08A5B9EC). v0 = the flag the original keeps in s3.
 u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = word(game, source);
     if (object == 0u) {
         gt_core_holder_reset(game, destination, 0u);
@@ -109,13 +111,13 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
         return 1u;
     }
     // 08A76AA0 sets its own a1 (lui a1, 0x08CF6ED8): the original leaves the previous callee's a1, which it ignores.
-    func_08A76AA0(game, frame.at(0));
+    func_08A76AA0(game, address_of(local_0));
     u32 moved = 0u;
-    if (word(game, frame.at(0)) != 0u) {
-        gt_core_holder_reset(game, destination, word(game, frame.at(0)));
+    if (local_0 != 0u) {
+        gt_core_holder_reset(game, destination, local_0);
         moved = 1u;
     }
-    gt_core_holder_destroy(game, frame.at(0));
+    gt_core_holder_destroy(game, &local_0);
     return moved;
 }
 
@@ -128,6 +130,7 @@ GT_FUNCTION(0x088B3428u, func_088B3428, Word, (Game &game, Ptr<Object_088984E4> 
     u32 result = 0u;
     constexpr u32 kPool = 0x08D75F5Cu;
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
     self->f0 = 0x08CC30D0u;
     self->f4 = 0u;
     pool_construct_once(game);
@@ -164,7 +167,7 @@ GT_FUNCTION(0x088B3428u, func_088B3428, Word, (Game &game, Ptr<Object_088984E4> 
             bytes = 0x10u;
         }
         const u32 chunk = func_08B2B4D8(game, 0x10u, bytes);
-        put(game, frame.at(0), chunk);
+        local_0.f0 = chunk;
         if (chunk == 0u) {
             payload = 0u;
             break;
@@ -174,12 +177,12 @@ GT_FUNCTION(0x088B3428u, func_088B3428, Word, (Game &game, Ptr<Object_088984E4> 
         const u32 end = word(game, kPool + 8u);
         put(game, kPool + 0x18u, next_units + (next_units >> 1));
         if (begin == end) {
-            func_08BB13D4(game, kPool, pointer_cast<Object_08BB13D4_1>(begin), frame.at(0));
+            func_08BB13D4(game, kPool, pointer_cast<Object_08BB13D4_1>(begin), &local_0);
         } else {
             if (begin != 0u) begin->f0 = chunk;
             put(game, kPool + 4u, word(game, kPool + 4u) + 4u);
         }
-        const Ptr<Object_088B3428_chunk_again> chunk_again = word(game, frame.at(0));
+        const Ptr<Object_088B3428_chunk_again> chunk_again = local_0.f0;
         put(game, kPool + 0x1Cu, units + word(game, kPool + 0x1Cu));
         chunk_again->f4 = units;
         put(game, kPool + 0x20u, units + word(game, kPool + 0x20u));
@@ -370,7 +373,7 @@ GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, Ptr<CarRecord> self,
 GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_089861BC_1> a1)) {
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     GT_FRAME(0x50u);
-    const u32 holder = frame.at(8);
+    GT_LOCAL(u32, holder, 8u);
     u32 cursor = a1->f0;
     s32 c;
     do {
@@ -387,20 +390,20 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
     if (static_cast<u32>(c - 0x30) >= 10u) {
         return;
     }
-    put(game, holder, kEmptyStringRep + 0xCu);
+    holder = kEmptyStringRep + 0xCu;
     u32 next;  // s2: the address after the character at `cursor`
     for (;;) {
         {
             u32 ch = static_cast<u32>(c);
-            const u32 data = word(game, holder);
+            const u32 data = holder;
             const Ptr<Object_089861BC_rep> rep = data - 0xCu;
             const u32 new_length = rep->f0 + 1u;
             if (rep->f4 < new_length || static_cast<s32>(rep->f8) > 0) {
-                func_08B864EC(game, holder, new_length);
+                func_08B864EC(game, &holder, new_length);
             }
-            const u32 current = word(game, holder);
+            const u32 current = holder;
             put8(game, current + word(game, current - 0xCu), static_cast<u8>(ch));
-            const Ptr<u8> settled = word(game, holder);
+            const Ptr<u8> settled = holder;
             put(game, settled - 4u, 0u);
             put(game, settled - 0xCu, new_length);
             settled[new_length] = 0u;
@@ -409,16 +412,16 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
         c = *Ptr<s8>{cursor};
         if (c == 0) {
             // The number ended the text: nothing to convert.
-            string_release(game, word(game, holder), frame.at(3));
+            string_release(game, holder, frame.at(3));
             return;
         }
         if (static_cast<u32>(c - 0x30) >= 10u) break;
         cursor = next;
     }
     // A non-digit follows: the digits become the number this[3].
-    const u32 number = func_08B77BFC(game, word(game, holder));
+    const u32 number = func_08B77BFC(game, holder);
     self->fC = number;
-    const Ptr<Object_089861BC_digits_rep> digits_rep = word(game, holder) - 0xCu;
+    const Ptr<Object_089861BC_digits_rep> digits_rep = holder - 0xCu;
     if (digits_rep != kEmptyStringRep) {
         if (static_cast<s32>(func_08B60804(game, address_of(digits_rep->f8), 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, digits_rep);
@@ -435,7 +438,7 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
     if (c != 0x22) {
         return;
     }
-    put(game, holder, kEmptyStringRep + 0xCu);
+    holder = kEmptyStringRep + 0xCu;
     // `next` is the address of the first text byte, the loop reads on from the one after it.
     u32 text_cursor = next + 1u;
     s32 first = *Ptr<s8>{next};
@@ -452,15 +455,15 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
             }
             {
                 u32 ch_given = static_cast<u32>(ch);
-                const u32 data = word(game, holder);
+                const u32 data = holder;
                 const Ptr<Object_089861BC_rep_v2> rep = data - 0xCu;
                 const u32 new_length = rep->f0 + 1u;
                 if (rep->f4 < new_length || static_cast<s32>(rep->f8) > 0) {
-                    func_08B864EC(game, holder, new_length);
+                    func_08B864EC(game, &holder, new_length);
                 }
-                const u32 current = word(game, holder);
+                const u32 current = holder;
                 put8(game, current + word(game, current - 0xCu), static_cast<u8>(ch_given));
-                const Ptr<u8> settled = word(game, holder);
+                const Ptr<u8> settled = holder;
                 put(game, settled - 4u, 0u);
                 put(game, settled - 0xCu, new_length);
                 settled[new_length] = 0u;
@@ -472,7 +475,7 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
     }
     if (closed) {
         func_08B85EB8(game, frame.at(4), 0x08CA3958u, frame.at(2));
-        const Ptr<Object_08838DA8_1> parsed = word(game, holder);
+        const Ptr<Object_08838DA8_1> parsed = holder;
         const Ptr<Object_08838DA8_1> constant = word(game, frame.at(4));
         const u32 parsed_length = word(game, parsed - 0xCu);
         const u32 constant_rep = constant - 0xCu;
@@ -488,11 +491,11 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
                 func_08B8542C(game, constant_rep);
             }
         }
-        if (result == 0u) func_08B855E0(game, holder, address_of(self->f4));
-        func_08B855E0(game, self + 8u, holder);
+        if (result == 0u) func_08B855E0(game, &holder, address_of(self->f4));
+        func_08B855E0(game, self + 8u, &holder);
         result = 1u;
     }
-    const u32 final_data = word(game, holder);
+    const u32 final_data = holder;
     const u32 final_rep = final_data - 0xCu;
     if (final_rep != kEmptyStringRep) {
         if (static_cast<s32>(func_08B60804(game, final_data - 4u, 0xFFFFFFFFu)) <= 0) {

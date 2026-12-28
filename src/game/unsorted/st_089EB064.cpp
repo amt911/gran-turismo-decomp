@@ -147,14 +147,14 @@ GT_FUNCTION(0x089EEA4Cu, MGraphFace_changePoints, Void, (Game &game, u32, u32 re
     constexpr u32 array_name = 0x08CA7F04u;
     constexpr u32 number_name = 0x08CA7E0Cu;
     GT_FRAME(0x60u);
-    const u32 widget_holder = frame.at(0xCu);
-    func_089EE140(game, widget_holder, reference);
+    GT_LOCAL(u32, widget_holder, 0xCu);
+    func_089EE140(game, address_of(widget_holder), reference);
     if (count > 0) {
-        const Ptr<Object_089EEA4C_widget> widget = word(game, widget_holder);
+        const Ptr<Object_089EEA4C_widget> widget = widget_holder;
         require_object_078(game.rt, game.ctx, widget, widget_name);
-        const u32 array_holder = frame.at(0x10u);
-        func_08A98674(game, array_holder, address_of(arguments->f0));
-        const Ptr<Object_089EEA4C_array> array = word(game, array_holder);
+        GT_LOCAL(u32, array_holder, 0x10u);
+        func_08A98674(game, &array_holder, address_of(arguments->f0));
+        const Ptr<Object_089EEA4C_array> array = array_holder;
         require_object_078(game.rt, game.ctx, array, array_name);
         const Ptr<Object_089EEA4C_out> pairs = address_of(widget->f268);
         const s32 points = signed_of(array->f18 - array->f14) >> 2;
@@ -164,71 +164,71 @@ GT_FUNCTION(0x089EEA4Cu, MGraphFace_changePoints, Void, (Game &game, u32, u32 re
             require_object_078(game.rt, game.ctx, number, number_name);
             first = call_virtual(game, number, 0x3Cu, {number}).v0;
         }
-        const Ptr<Object_089EEA4C_current> current = word(game, widget_holder);
+        const Ptr<Object_089EEA4C_current> current = widget_holder;
         require_object_078(game.rt, game.ctx, current, widget_name);
         const u32 total = current->f264;
         if (points > 0 && signed_of(first) < signed_of(total)) {
-            const u32 element_holder = frame.at(8u);
-            const u32 pair_holder = frame.at(0x14u);
-            const u32 x_holder = frame.at(4u);
-            const u32 y_holder = frame.at(0u);
+            GT_LOCAL(Object_0881E0AC_3, element_holder, 8u);
+            GT_LOCAL(u32, pair_holder, 0x14u);
+            GT_LOCAL(u32, x_holder, 4u);
+            GT_LOCAL(u32, y_holder, 0u);
             u32 index = 0u;
             do {
-                const u32 source = word(game, array_holder);
+                const u32 source = array_holder;
                 require_object_078(game.rt, game.ctx, source, array_name);
-                call_virtual(game, source, 0x84u, {element_holder, source, index});
-                func_08A98674(game, pair_holder, element_holder);
-                gt_core_holder_destroy(game, element_holder);
+                call_virtual(game, source, 0x84u, {address_of(element_holder), source, index});
+                func_08A98674(game, &pair_holder, &element_holder);
+                gt_core_holder_destroy(game, &element_holder.f0);
 
-                const u32 pair = word(game, pair_holder);
+                const u32 pair = pair_holder;
                 const Ptr<Object_089EEA4C_out> out = pairs + (index + first) * 8u;
                 require_object_078(game.rt, game.ctx, pair, array_name);
-                call_virtual(game, pair, 0x84u, {x_holder, pair, 0u});
-                const Ptr<Object_089EEA4C_x_number> x_number = word(game, x_holder);
+                call_virtual(game, pair, 0x84u, {address_of(x_holder), pair, 0u});
+                const Ptr<Object_089EEA4C_x_number> x_number = x_holder;
                 require_object_078(game.rt, game.ctx, x_number, number_name);
                 const float x = call_pointer(game, x_number->f0->f54, {x_number}).f0;
 
-                const u32 pair_again = word(game, pair_holder);
+                const u32 pair_again = pair_holder;
                 require_object_078(game.rt, game.ctx, pair_again, array_name);
-                call_virtual(game, pair_again, 0x84u, {y_holder, pair_again, 1u});
-                const Ptr<Object_089EEA4C_y_number> y_number = word(game, y_holder);
+                call_virtual(game, pair_again, 0x84u, {address_of(y_holder), pair_again, 1u});
+                const Ptr<Object_089EEA4C_y_number> y_number = y_holder;
                 require_object_078(game.rt, game.ctx, y_number, number_name);
                 const float y = call_pointer(game, y_number->f0->f54, {y_number}).f0;
                 ++index;
 
                 out->f4 = y;
                 out->f0 = x;
-                gt_core_holder_destroy(game, y_holder);
-                gt_core_holder_destroy(game, x_holder);
-                gt_core_holder_destroy(game, pair_holder);
+                gt_core_holder_destroy(game, &y_holder);
+                gt_core_holder_destroy(game, &x_holder);
+                gt_core_holder_destroy(game, &pair_holder);
             } while (points != signed_of(index) && index != total - first);
         }
-        gt_core_holder_destroy(game, array_holder);
+        gt_core_holder_destroy(game, &array_holder);
     }
 
-    const Ptr<Object_089EDEDC> widget = word(game, widget_holder);
+    const Ptr<Object_089EDEDC> widget = widget_holder;
     Ptr<Object_089EDEDC> current = widget;
     if (widget == 0u) {
         require_object_078(game.rt, game.ctx, widget, widget_name);
-        current = word(game, widget_holder);
+        current = widget_holder;
     }
     require_object_078(game.rt, game.ctx, current, widget_name);
     func_089EDEDC(game, widget, current->f264);
-    gt_core_holder_destroy(game, widget_holder);
+    gt_core_holder_destroy(game, &widget_holder);
 }
 
 // Initialises `self` (a0): resets the holders at +0x240/+0x244, runs the base setup and, with a `source` (a1), copies its
 // settings from +0x22C to +0x264.
 GT_FUNCTION(0x089F01F4u, func_089F01F4, Void, (Game &game, Ptr<Object_089EDA30> self, Ptr<Object_0896E9F4_1> source)) {
     GT_FRAME(0x30u);
-    const u32 first = frame.at(4u);
-    func_089E4C14(game, first, 0x08CF6ED8u);
-    if (self + 0x240u != first) gt_core_holder_reset(game, self + 0x240u, word(game, first));
-    gt_core_holder_destroy(game, first);
-    const u32 second = frame.at(0u);
-    func_089E4C14(game, second, 0x08CF6ED8u);
-    if (self + 0x244u != second) gt_core_holder_reset(game, self + 0x244u, word(game, second));
-    gt_core_holder_destroy(game, second);
+    GT_LOCAL(u32, first, 4u);
+    func_089E4C14(game, &first, 0x08CF6ED8u);
+    if (self + 0x240u != address_of(first)) gt_core_holder_reset(game, self + 0x240u, first);
+    gt_core_holder_destroy(game, &first);
+    GT_LOCAL(u32, second, 0u);
+    func_089E4C14(game, &second, 0x08CF6ED8u);
+    if (self + 0x244u != address_of(second)) gt_core_holder_reset(game, self + 0x244u, second);
+    gt_core_holder_destroy(game, &second);
     func_089E1F4C(game, pointer_cast<Object_089E1F4C>(self), source);
     if (source == 0u) return;
 
@@ -254,31 +254,31 @@ GT_FUNCTION(0x089F01F4u, func_089F01F4, Void, (Game &game, Ptr<Object_089EDA30> 
 // Reads a text from the stream (a1), builds a value from it with 0x089ECF44 and stores it in the object (a0) with 0x089F0054.
 GT_FUNCTION(0x089F0304u, func_089F0304, Void, (Game &game, Ptr<Object_089F0054> self, u32 stream)) {
     GT_FRAME(0x40u);
-    const u32 name = frame.at(8u);
-    const u32 result = frame.at(4u);
-    put(game, name, 0x08D74FDCu);
-    read_through_078(game.rt, game.ctx, stream, frame.at(0xCu), 0x08CCD9D8u, name, frame.at(2u));
-    func_089ECF44(game, result, stream, name);
-    func_089F0054(game, self, result);
-    release_text_078(game.rt, game.ctx, word(game, result), frame.at(1u));
-    const u32 text = word(game, name);
+    GT_LOCAL(u32, name, 8u);
+    GT_LOCAL(u32, result, 4u);
+    name = 0x08D74FDCu;
+    read_through_078(game.rt, game.ctx, stream, frame.at(0xCu), 0x08CCD9D8u, address_of(name), frame.at(2u));
+    func_089ECF44(game, address_of(result), stream, &name);
+    func_089F0054(game, self, &result);
+    release_text_078(game.rt, game.ctx, result, frame.at(1u));
+    const u32 text = name;
     release_text_078(game.rt, game.ctx, text, frame.at(0u));
 }
 
 // Reads a float from the stream (a1) into +0x250 of the object (a0).
 GT_FUNCTION(0x089F059Cu, func_089F059C, Void, (Game &game, Ptr<Object_089F059C> self, u32 stream)) {
     GT_FRAME(0x30u);
-    const u32 value = frame.at(4u);
-    read_through_078(game.rt, game.ctx, stream, frame.at(8u), 0x08CCD9F0u, value, frame.at(0u));
-    self->f250 = word(game, value);
+    GT_LOCAL(u32, value, 4u);
+    read_through_078(game.rt, game.ctx, stream, frame.at(8u), 0x08CCD9F0u, address_of(value), frame.at(0u));
+    self->f250 = value;
 }
 
 // Reads a float from the stream (a1) into +0x234 of the object (a0).
 GT_FUNCTION(0x089F07B8u, func_089F07B8, Void, (Game &game, Ptr<Object_089F07B8> self, u32 stream)) {
     GT_FRAME(0x30u);
-    const u32 value = frame.at(4u);
-    read_through_078(game.rt, game.ctx, stream, frame.at(8u), 0x08CCD9F0u, value, frame.at(0u));
-    self->f234 = word(game, value);
+    GT_LOCAL(u32, value, 4u);
+    read_through_078(game.rt, game.ctx, stream, frame.at(8u), 0x08CCD9F0u, address_of(value), frame.at(0u));
+    self->f234 = value;
 }
 
 // Constructs the object (a0) from a1: a vector at +0x20 of `count` (a2) elements, converted from and then reset to the
@@ -297,10 +297,10 @@ GT_FUNCTION(0x089F12C4u, func_089F12C4, Void, (Game &game, Ptr<Object_089F0C90> 
     vector->f8 = block + bytes;
     self->f20 = block;
     vector->f4 = block;
-    const u32 holder = frame.at(4u);
-    func_08A76AA0(game, holder);
-    func_08B85AF4(game, block, count, holder);
-    gt_core_holder_destroy(game, holder);
+    GT_LOCAL(u32, holder, 4u);
+    func_08A76AA0(game, address_of(holder));
+    func_08B85AF4(game, block, count, &holder);
+    gt_core_holder_destroy(game, &holder);
     u32 begin = self->f20;
     vector->f4 = bytes + begin;
     if (signed_of(count) > 0) {

@@ -24,28 +24,28 @@ float component(Game &game, u32 object) {
 GT_FUNCTION(0x08A0EBF4u, MAdjustment_adjust, Void, (Game &game, u32 unused, u32 source, u32 count, Ptr<Object_08A0EBF4_3> pointers)) {
     GT_FRAME(0x40u);
     if (count == 3u) {
-        const u32 temporary = frame.at(0x04u);
-        func_08A0EBB4(game, temporary, source);
-        const Ptr<Object_08A0E918> object = word(game, frame.at(0x04u));
+        GT_LOCAL(u32, temporary, 4u);
+        func_08A0EBB4(game, &temporary, source);
+        const Ptr<Object_08A0E918> object = temporary;
         if (object == 0u) gt_core_null_object_check(game);
         const float first = component(game, pointers->f0);
         const float second = component(game, pointers->f4);
         const float third = component(game, pointers->f8);
         func_08A0E918(game, object, first, second, third, 0.0f);
-        gt_core_holder_destroy(game, temporary);
+        gt_core_holder_destroy(game, &temporary);
         return;
     }
     if (count == 4u) {
-        const u32 temporary = frame.at(0x00u);
-        func_08A0EBB4(game, temporary, source);
-        const Ptr<Object_08A0E918> object = word(game, frame.at(0x00u));
+        GT_LOCAL(u32, temporary, 0u);
+        func_08A0EBB4(game, &temporary, source);
+        const Ptr<Object_08A0E918> object = temporary;
         if (object == 0u) gt_core_null_object_check(game);
         const float first = component(game, pointers->f0);
         const float second = component(game, pointers->f4);
         const float third = component(game, pointers->f8);
         const float fourth = component(game, pointers->fC);
         func_08A0E918(game, object, first, second, third, fourth);
-        gt_core_holder_destroy(game, temporary);
+        gt_core_holder_destroy(game, &temporary);
         return;
     }
 }

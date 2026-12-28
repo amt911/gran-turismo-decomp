@@ -96,13 +96,15 @@ GT_FUNCTION(0x08C137D4u, func_08C137D4, Word, (Game &game, Ptr<Object_089F9B34> 
 GT_FUNCTION(0x08C21118u, func_08C21118, Void, (Game &game, u32, Ptr<Object_08A61584> object)) {
     constexpr u32 kStringEmpty = 0x08D74FD0u;
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(Object_08A61584_1, local_8, 8u);
     u32 text = object->f14;
     if (text == 0u) text = 0x08CB02B4u;
-    func_08B85EB8(game, frame.at(4u), text, frame.at(1u));
-    func_08AAF890(game, frame.at(8u), frame.at(4u), object->f18);
-    func_08A61584(game, object, frame.at(8u));
-    gt_core_holder_destroy(game, frame.at(8u));
-    release_string(game, word(game, frame.at(4u)), frame.at(0u), kStringEmpty);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), text, frame.at(1u));
+    func_08AAF890(game, &local_8.f0, address_of(local_4), object->f18);
+    func_08A61584(game, object, &local_8);
+    gt_core_holder_destroy(game, &local_8.f0);
+    release_string(game, local_4, frame.at(0u), kStringEmpty);
 }
 
 // func_08C2273C(this): this[0] = vtable; the strings at this[7] and this[6] are released (a representation other than the shared empty one loses a reference, func_08B60804(data - 4, -1),

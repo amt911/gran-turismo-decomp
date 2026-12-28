@@ -46,23 +46,26 @@ GT_FUNCTION(0x0884AC2Cu, MRaceParameter_rolling_player_grid, Word, (Game &game, 
 GT_FUNCTION(0x0884AF5Cu, MRaceParameter_packet_timeout_lag, Word, (Game &game, u32 output, u32 handle, u32 modeArg, Ptr<Object_0884AF5C_3> source)) {
     const s32 mode = signed_of(modeArg);
     GT_FRAME(0x30u);
-    const u32 holder = frame.at(4u);
-    func_08847008(game, holder, handle);
-    const u32 object = word(game, holder);
+    GT_LOCAL(u16, local_8, 8u);
+    GT_LOCAL(u16, local_A, 0xAu);
+    GT_LOCAL(u16, local_C, 0xCu);
+    GT_LOCAL(u32, holder, 4u);
+    func_08847008(game, &holder, handle);
+    const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08861CB0_1> converted = func_08846E50(game, object);
-    gt_core_holder_destroy(game, holder);
-    RaceParameter_packet_timeouts(game, converted, frame.at(8u), frame.at(0xAu), frame.at(0xCu));
+    gt_core_holder_destroy(game, &holder);
+    RaceParameter_packet_timeouts(game, converted, &local_8, &local_A, &local_C);
     if (mode > 0) {
         const u32 subject = source->f0;
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0 & 0xFFFFu;
-        const u32 first = u16_at(game, frame.at(8u));
-        const u32 second = u16_at(game, frame.at(0xAu));
-        put16(game, frame.at(0xCu), value);
+        const u32 first = local_8;
+        const u32 second = local_A;
+        local_C = value;
         return RaceParameter_set_packet_timeouts(game, converted, first, second, value);
     }
-    return assign_integer_016(game, output, frame.at(0u), u16_at(game, frame.at(0xCu)));
+    return assign_integer_016(game, output, frame.at(0u), local_C);
 }
 
 } // namespace gt::game

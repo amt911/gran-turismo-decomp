@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089B.hpp"
@@ -138,25 +139,26 @@ void collect_flags(Game &game, u32 argument_value, u32 count, u32 holder) {
     u32 answer = 0u;
     u32 kept_v1 = 0u;
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) < 2) return;
-    const u32 first_slot = frame.at(4u);
-    const u32 second_slot = frame.at(8u);
-    const u32 scratch_slot = frame.at(0xCu);
-    func_089AB370(game, first_slot, holder);
-    func_08A98674(game, second_slot, holder + 4u);
-    u32 object = word(game, second_slot);
+    GT_LOCAL(u32, first_slot, 4u);
+    GT_LOCAL(u32, second_slot, 8u);
+    GT_LOCAL(u32, scratch_slot, 0xCu);
+    func_089AB370(game, &first_slot, holder);
+    func_08A98674(game, &second_slot, holder + 4u);
+    u32 object = second_slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 items = static_cast<u32>(static_cast<s32>(word(game, object + 0x18u) - word(game, object + 0x14u)) >> 2);
     const u32 flags = static_cast<u32>(gt_libc_malloc(game, items));
     if (static_cast<s32>(items) > 0) {
-        object = word(game, second_slot);
+        object = second_slot;
         u32 index = 0u;
         do {
             if (object == 0u) gt_core_null_object_check(game);
             kept_v1 = word(game, object);
             answer = word(game, kept_v1 + 0x84u);
-            call_pointer(game, answer, {scratch_slot, object, index});
-            object = word(game, scratch_slot);
+            call_pointer(game, answer, {address_of(scratch_slot), object, index});
+            object = scratch_slot;
             if (object == 0u) gt_core_null_object_check(game);
             kept_v1 = word(game, object);
             answer_2 = word(game, kept_v1 + 0x3Cu);
@@ -164,18 +166,18 @@ void collect_flags(Game &game, u32 argument_value, u32 count, u32 holder) {
             kept_v1 = flags + index;
             put8(game, flags + index, static_cast<u8>(truth));
             ++index;
-            gt_core_holder_destroy(game, scratch_slot);
-            object = word(game, second_slot);
+            gt_core_holder_destroy(game, &scratch_slot);
+            object = second_slot;
         } while (items != index);
     }
-    func_089B6204(game, frame.at(0u), argument_value);
-    const u32 target = word(game, frame.at(0u));
+    func_089B6204(game, address_of(local_0), argument_value);
+    const u32 target = local_0;
     if (target == 0u) gt_core_null_object_check(game);
-    func_089B7CF8(game, target, word(game, first_slot), flags, items);
-    gt_core_holder_destroy(game, frame.at(0u));
+    func_089B7CF8(game, target, first_slot, flags, items);
+    gt_core_holder_destroy(game, &local_0);
     gt_libc_free(game, flags);
-    gt_core_holder_destroy(game, second_slot);
-    gt_core_holder_destroy(game, first_slot);
+    gt_core_holder_destroy(game, &second_slot);
+    gt_core_holder_destroy(game, &first_slot);
 }
 
 // 0x08A1BA98: for a count a2 > 0 reads a property through two handle slots (a1 passed to 0x08A1B570; the object behind slot sp + 0x10 gives
@@ -187,46 +189,47 @@ void read_property_pair(Game &game, u32 out, u32 argument_value, u32 count, u32 
     u32 answer = 0u;
     u32 kept_v1 = 0u;
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_08A1B3B8_1, local_14, 0x14u);
     if (static_cast<s32>(count) <= 0) return;
-    const u32 result_slot = frame.at(0xCu);
-    const u32 object_slot = frame.at(0x10u);
-    func_08A98C1C(game, result_slot, 2u);
-    func_08A94DA0(game, object_slot, holder);
-    u32 object = word(game, object_slot);
+    GT_LOCAL(u32, result_slot, 0xCu);
+    GT_LOCAL(u32, object_slot, 0x10u);
+    func_08A98C1C(game, &result_slot, 2u);
+    func_08A94DA0(game, &object_slot, holder);
+    u32 object = object_slot;
     if (object == 0u) gt_core_null_object_check(game);
     kept_v1 = word(game, object);
     answer = word(game, kept_v1 + 0xDCu);
     const u32 first = call_pointer(game, answer, {object, 0u}).v0;
-    object = word(game, object_slot);
-    put(game, frame.at(0x14u), first);
+    object = object_slot;
+    local_14.f0 = first;
     if (object == 0u) gt_core_null_object_check(game);
     kept_v1 = word(game, object);
     answer_2 = word(game, kept_v1 + 0xD8u);
-    const u32 text_slot = frame.at(8u);
+    GT_LOCAL(u32, text_slot, 8u);
     const u32 second = call_pointer(game, answer_2, {object}).v0;
-    put(game, frame.at(0x18u), second);
-    put(game, frame.at(0x1Cu), 0u);
-    func_08A1B570(game, text_slot, argument_value);
-    object = word(game, text_slot);
+    local_14.f4 = second;
+    local_14.f8.f0 = 0u;
+    func_08A1B570(game, &text_slot, argument_value);
+    object = text_slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 text = func_08A1B3CC(game, object);
-    gt_core_holder_destroy(game, text_slot);
-    const u32 target = word(game, result_slot);
+    gt_core_holder_destroy(game, &text_slot);
+    const u32 target = result_slot;
     const u32 member = word(game, target + 0x14u);
-    const u32 string_slot = frame.at(4u);
-    const u32 built = func_08A1B3B8(game, text, frame.at(0x14u));
-    adhoc_new_integer_object(game, string_slot, built);
-    if (member != string_slot) gt_core_holder_reset(game, member, word(game, string_slot));
-    gt_core_holder_destroy(game, string_slot);
-    const u32 target_again = word(game, result_slot);
+    GT_LOCAL(u32, string_slot, 4u);
+    const u32 built = func_08A1B3B8(game, text, &local_14);
+    adhoc_new_integer_object(game, address_of(string_slot), built);
+    if (member != address_of(string_slot)) gt_core_holder_reset(game, member, string_slot);
+    gt_core_holder_destroy(game, &string_slot);
+    const u32 target_again = result_slot;
     const u32 second_member = word(game, target_again + 0x14u) + 4u;
-    const u32 zero_slot = frame.at(0u);
-    adhoc_new_integer_object(game, zero_slot, word(game, frame.at(0x1Cu)));
-    if (second_member != zero_slot) gt_core_holder_reset(game, second_member, word(game, zero_slot));
-    gt_core_holder_destroy(game, zero_slot);
-    if (out != result_slot) gt_core_holder_reset(game, out, word(game, result_slot));
-    gt_core_holder_destroy(game, object_slot);
-    gt_core_holder_destroy(game, result_slot);
+    GT_LOCAL(u32, zero_slot, 0u);
+    adhoc_new_integer_object(game, address_of(zero_slot), local_14.f8.f0);
+    if (second_member != address_of(zero_slot)) gt_core_holder_reset(game, second_member, zero_slot);
+    gt_core_holder_destroy(game, &zero_slot);
+    if (out != address_of(result_slot)) gt_core_holder_reset(game, out, result_slot);
+    gt_core_holder_destroy(game, &object_slot);
+    gt_core_holder_destroy(game, &result_slot);
 }
 
 } // namespace

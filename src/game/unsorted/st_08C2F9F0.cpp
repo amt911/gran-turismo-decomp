@@ -111,6 +111,7 @@ GT_FUNCTION(0x08C31920u, func_08C31920, Word, (Game &game, Ptr<Object_08C313C4>,
 // empty string is passed instead, the object's slot 0xF4 then gets that string, and the string is destroyed.
 GT_FUNCTION(0x08C32FCCu, func_08C32FCC, Word, (Game &game, Ptr<Object_08C32FCC>, Ptr<Object_08AA8F38> target, Ptr<Object_08AA9B68_1> holder)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08AA9B68_1, local_0, 0u);
     u32 object = holder->f0;
     if (object == 0u) {
         return func_08C32AD4(game, target, holder);
@@ -120,12 +121,12 @@ GT_FUNCTION(0x08C32FCCu, func_08C32FCC, Word, (Game &game, Ptr<Object_08C32FCC>,
     if (kind != text_kind) {
         return func_08C32AD4(game, target, holder);
     }
-    func_08A76AA0(game, frame.at(0u));
-    func_08C32AD4(game, target, frame.at(0u));
+    func_08A76AA0(game, address_of(local_0));
+    func_08C32AD4(game, target, &local_0);
     object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    call_virtual(game, object, 0xF4u, {object, frame.at(0u)});
-    return gt_core_holder_destroy(game, frame.at(0u));
+    call_virtual(game, object, 0xF4u, {object, address_of(local_0)});
+    return gt_core_holder_destroy(game, &local_0.f0);
 }
 
 // Destroys every node of the list whose sentinel is the argument.

@@ -68,23 +68,25 @@ GT_FUNCTION(0x089E5B5Cu, func_089E5B5C, Float, (Game &game, Ptr<Object_089699D8>
 // of the first, and destroys them. Arguments: a1 = name, a2 = mode, a3 = source.
 GT_FUNCTION(0x089E6460u, MIconBox_enterDragMode, Word, (Game &game, u32, u32 name, u32 mode, Ptr<Object_089E6460_3> source)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     if (mode != 2u) return 2u;
-    const u32 text_a = frame.at(8u);
-    const u32 text_b = frame.at(0xCu);
-    const u32 text_c = frame.at(0x10u);
-    func_089E5E50(game, text_a, name);
+    GT_LOCAL(u32, text_a, 8u);
+    GT_LOCAL(u32, text_b, 0xCu);
+    GT_LOCAL(u32, text_c, 0x10u);
+    func_089E5E50(game, address_of(text_a), name);
     const u32 first = source->f0;
-    put(game, frame.at(4u), first);
-    func_089AB244(game, text_b, frame.at(4u));
+    local_4 = first;
+    func_089AB244(game, &text_b, address_of(local_4));
     const u32 second = source->f4;
-    put(game, frame.at(0u), second);
-    func_08969188(game, text_c, frame.at(0u));
-    const Ptr<Object_0899AFCC> object = word(game, text_a);
+    local_0 = second;
+    func_08969188(game, &text_c, address_of(local_0));
+    const Ptr<Object_0899AFCC> object = text_a;
     if (object == 0u) gt_core_null_object_check(game);
-    func_089E63F0(game, object, word(game, text_b), word(game, text_c));
-    gt_core_holder_destroy(game, text_c);
-    gt_core_holder_destroy(game, text_b);
-    return gt_core_holder_destroy(game, text_a);
+    func_089E63F0(game, object, text_b, text_c);
+    gt_core_holder_destroy(game, &text_c);
+    gt_core_holder_destroy(game, &text_b);
+    return gt_core_holder_destroy(game, &text_a);
 }
 
 // Calls 0x0899B180 on the object unless the record returned by 0x08C098CC has a non-zero word at +0x14.

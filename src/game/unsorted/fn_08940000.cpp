@@ -290,11 +290,23 @@ GT_FUNCTION(0x089419D8u, func_089419D8, Void, (Game &game, Ptr<Object_0893D6A4> 
     const u32 percentage = percentage_arg & 0xFFu;
     const s32 mode = signed_of(mode_arg);
     GT_FRAME(0x70u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    GT_LOCAL(float, local_10, 0x10u);
+    GT_LOCAL(float, local_14, 0x14u);
+    GT_LOCAL(float, local_18, 0x18u);
+    GT_LOCAL(float, local_1C, 0x1Cu);
+    GT_LOCAL(float, local_20, 0x20u);
+    GT_LOCAL(float, local_24, 0x24u);
+    GT_LOCAL(float, local_28, 0x28u);
+    GT_LOCAL(float, local_2C, 0x2Cu);
     const float factor = psp_mul(static_cast<float>(static_cast<s32>(percentage)), 0.01f);
     const s32 first_angle = record->f12;
     if ((mode == 1 || mode == 3) && first_angle > 0) {
-        func_0895EDD8(game, frame.at(0x28u), frame.at(0x2Cu), scale_in, factor, static_cast<float>(first_angle) / 100.0f);
-        output->f10[1u] = float_at(game, frame.at(0x2Cu));
+        func_0895EDD8(game, &local_28, &local_2C, scale_in, factor, static_cast<float>(first_angle) / 100.0f);
+        output->f10[1u] = local_2C;
     } else {
         const float other = static_cast<float>(record->f10);
         output->f10[1u] = psp_mul(factor, psp_mul(factor, other * 980.0f));
@@ -307,43 +319,43 @@ GT_FUNCTION(0x089419D8u, func_089419D8, Void, (Game &game, Ptr<Object_0893D6A4> 
         if (high > 0) {
             const s32 second_angle = record->f16;
             if (second_angle > 0) {
-                func_0895EE04(game, frame.at(0x10u), frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu), frame.at(0x20u), frame.at(0x24u), scale_in, output->f10[1u], factor, static_cast<float>(high) / 100.0f, static_cast<float>(second_angle) / 100.0f);
-                put_float(game, frame.at(0x0u), float_at(game, frame.at(0x20u)));
-                put_float(game, frame.at(0x4u), float_at(game, frame.at(0x24u)));
-                put_float(game, frame.at(0x8u), float_at(game, frame.at(0x10u)));
-                put_float(game, frame.at(0xCu), float_at(game, frame.at(0x18u)));
+                func_0895EE04(game, &local_10, &local_14, &local_18, &local_1C, &local_20, &local_24, scale_in, output->f10[1u], factor, static_cast<float>(high) / 100.0f, static_cast<float>(second_angle) / 100.0f);
+                local_0 = local_20;
+                local_4 = local_24;
+                local_8 = local_10;
+                local_C = local_18;
                 vectors_from_floats = true;
             }
         }
     }
     if (!vectors_from_floats) {
-        func_089416D4(game, frame.at(0x0u), frame.at(0x8u), frame.at(0x4u), frame.at(0xCu), record->f4, record->f5, record->f6, record->f7);
+        func_089416D4(game, &local_0, &local_8, &local_4, &local_C, record->f4, record->f5, record->f6, record->f7);
     }
-    func_08941750(game, frame.at(0x0u), frame.at(0x8u), frame.at(0x4u), frame.at(0xCu), factor, scale);
+    func_08941750(game, &local_0, &local_8, &local_4, &local_C, factor, scale);
     if (u8_at(game, 0x08CDE655u) != 0u) {
-        output->f18 = float_at(game, frame.at(0x0u));
-        output->f1C = float_at(game, frame.at(0x8u));
-        output->f20 = float_at(game, frame.at(0x4u));
-        output->f24 = float_at(game, frame.at(0xCu));
+        output->f18 = local_0;
+        output->f1C = local_8;
+        output->f20 = local_4;
+        output->f24 = local_C;
     } else {
-        func_08941784(game, address_of(output->f18), address_of(output->f1C), address_of(output->f20), float_at(game, frame.at(0x0u)), float_at(game, frame.at(0x8u)), float_at(game, frame.at(0x4u)), float_at(game, frame.at(0xCu)));
+        func_08941784(game, address_of(output->f18), address_of(output->f1C), address_of(output->f20), local_0, local_8, local_4, local_C);
     }
     if (vectors_from_floats) {
-        put_float(game, frame.at(0x0u), float_at(game, frame.at(0x20u)));
-        put_float(game, frame.at(0x4u), float_at(game, frame.at(0x24u)));
-        put_float(game, frame.at(0x8u), float_at(game, frame.at(0x14u)));
-        put_float(game, frame.at(0xCu), float_at(game, frame.at(0x1Cu)));
+        local_0 = local_20;
+        local_4 = local_24;
+        local_8 = local_14;
+        local_C = local_1C;
     } else {
-        func_089416D4(game, frame.at(0x0u), frame.at(0x8u), frame.at(0x4u), frame.at(0xCu), record->f8, record->f9, record->fA, record->fB);
+        func_089416D4(game, &local_0, &local_8, &local_4, &local_C, record->f8, record->f9, record->fA, record->fB);
     }
-    func_08941750(game, frame.at(0x0u), frame.at(0x8u), frame.at(0x4u), frame.at(0xCu), factor, scale);
+    func_08941750(game, &local_0, &local_8, &local_4, &local_C, factor, scale);
     if (u8_at(game, 0x08CDE655u) != 0u) {
-        output->f28 = float_at(game, frame.at(0x0u));
-        output->f2C = float_at(game, frame.at(0x8u));
-        output->f30 = float_at(game, frame.at(0x4u));
-        output->f34 = float_at(game, frame.at(0xCu));
+        output->f28 = local_0;
+        output->f2C = local_8;
+        output->f30 = local_4;
+        output->f34 = local_C;
     } else {
-        func_08941784(game, address_of(output->f28), address_of(output->f2C), address_of(output->f30), float_at(game, frame.at(0x0u)), float_at(game, frame.at(0x8u)), float_at(game, frame.at(0x4u)), float_at(game, frame.at(0xCu)));
+        func_08941784(game, address_of(output->f28), address_of(output->f2C), address_of(output->f30), local_0, local_8, local_4, local_C);
     }
     output->f38 = 0.0f;
     output->f50 = 0.0f;

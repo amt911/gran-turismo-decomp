@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C61C54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08C7.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C6.hpp"
@@ -101,8 +102,8 @@ GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
     put(game, frame.at(0x5Cu), error_state);
     put(game, frame.at(0x60u), units);
     // The original keeps its state in the frame and reads it back after calls, so these are the variables themselves.
-    const u32 groups = frame.at(0x00u);  // std::string of the digit counts between separators
-    const u32 digits = frame.at(0x04u);  // std::string of the amount
+    GT_LOCAL(Object_08C757D8, groups, 0u);  // std::string of the digit counts between separators
+    GT_LOCAL(Object_08C75524, digits, 4u);  // std::string of the amount
     const u32 pattern = frame.at(0x08u);  // four parts: 0 none, 1 space, 2 symbol, 3 sign, 4 value
     const u32 symbol_size = frame.at(0x20u);
     const u32 digit_atoms = frame.at(0x24u);
@@ -154,10 +155,10 @@ GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
     if (has_mandatory_sign) put(game, mandatory_sign, 1u);
     const u32 grouped = facet->f10;
     if (!has_mandatory_sign) put(game, mandatory_sign, 0u);
-    put(game, groups, 0x08D774A4u);  // the empty string
-    if (grouped != 0u) func_08C75840(game, groups, 0x20u);
-    put(game, digits, 0x08D774A4u);
-    func_08C75840(game, digits, 0x20u);
+    groups.f0 = 0x08D774A4u;  // the empty string
+    if (grouped != 0u) func_08C75840(game, pointer_cast<Object_08C75840>(&groups), 0x20u);
+    digits.f0 = 0x08D774A4u;
+    func_08C75840(game, pointer_cast<Object_08C75840>(&digits), 0x20u);
 
     const u32 format = facet->f34;
     put(game, sign_size, 0u);
@@ -251,7 +252,7 @@ GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
                 const u32 found = func_08B79998(game, word(game, digit_atoms), static_cast<u32>(character), 10u);  // memchr
                 if (found != 0u) {
                     const u32 digit = u8_at(game, word(game, 0x08CE0E18u) + (found - word(game, atoms)));
-                    push_back_r2282(game.rt, game.ctx, digits, digit);
+                    push_back_r2282(game.rt, game.ctx, address_of(digits), digit);
                     put(game, count, word(game, count) + 1u);
                 } else if (facet->f11 == character && word(game, point_found) == 0u) {
                     const u32 before = word(game, count);
@@ -265,7 +266,7 @@ GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
                         put(game, point_found, 0u);
                         break;
                     }
-                    push_back_r2282(game.rt, game.ctx, groups, group);
+                    push_back_r2282(game.rt, game.ctx, address_of(groups), group);
                     put(game, count, 0u);
                     put(game, point_found, 0u);
                 } else {
@@ -274,7 +275,7 @@ GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
                 advance_r2282(game.rt, game.ctx, first);
             }
             put(game, valid_flag, missing_digits ? 0u : 1u);
-            if (word(game, word(game, digits) - 0xCu) == 0u) put(game, valid_flag, 0u);
+            if (word(game, digits.f0 - 0xCu) == 0u) put(game, valid_flag, 0u);
             break;
         }
 
@@ -302,31 +303,31 @@ GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
 
     if (valid) {
         // Drop the leading zeros, keeping one digit.
-        if (word(game, word(game, digits) - 0xCu) >= 2u) {
-            const u32 nonzero = func_08C73830(game, digits, 0x30u, 0u);  // find_first_not_of('0')
+        if (word(game, digits.f0 - 0xCu) >= 2u) {
+            const u32 nonzero = func_08C73830(game, pointer_cast<Object_08C73830>(&digits), 0x30u, 0u);  // find_first_not_of('0')
             if (nonzero != 0u) {
-                const u32 length = word(game, word(game, digits) - 0xCu);
+                const u32 length = word(game, digits.f0 - 0xCu);
                 u32 erased = nonzero == 0xFFFFFFFFu ? length - 1u : nonzero;
                 if (erased >= length) erased = length;
-                func_08C74B68(game, digits, 0u, erased, 0u);
+                func_08C74B68(game, pointer_cast<Object_08C74B68>(&digits), 0u, erased, 0u);
             }
         }
         if (word(game, negative) != 0u) {
-            Ptr<s8> data = word(game, digits);
+            Ptr<s8> data = digits.f0;
             if (s32_at(game, data - 4u) >= 0) {
-                func_08C75524(game, digits);  // unshare the string
-                data = word(game, digits);
+                func_08C75524(game, &digits);  // unshare the string
+                data = digits.f0;
             }
             if (*data != '0') {
-                if (s32_at(game, data - 4u) >= 0) func_08C75524(game, digits);
-                func_08C74FAC(game, digits, 0u, 0u, 1u, 0x2Du);  // insert '-' in front
-                put(game, word(game, digits) - 4u, 0xFFFFFFFFu);
+                if (s32_at(game, data - 4u) >= 0) func_08C75524(game, &digits);
+                func_08C74FAC(game, address_of(digits), 0u, 0u, 1u, 0x2Du);  // insert '-' in front
+                put(game, digits.f0 - 4u, 0xFFFFFFFFu);
             }
         }
         bool grouping_matches = true;
-        if (word(game, word(game, groups) - 0xCu) != 0u) {
-            push_back_r2282(game.rt, game.ctx, groups, word(game, word(game, point_found) != 0u ? digits_before_point : count));
-            grouping_matches = func_08B60568(game, facet->f8, facet->fC, groups) != 0u;
+        if (word(game, groups.f0 - 0xCu) != 0u) {
+            push_back_r2282(game.rt, game.ctx, address_of(groups), word(game, word(game, point_found) != 0u ? digits_before_point : count));
+            grouping_matches = func_08B60568(game, facet->f8, facet->fC, pointer_cast<Object_08B60568_2>(&groups)) != 0u;
         }
         // After a decimal point there must be exactly the locale's number of fraction digits.
         if (word(game, point_found) != 0u && signed_of(facet->f2C) > 0 && facet->f2C != word(game, count)) valid = false;
@@ -334,7 +335,7 @@ GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
     }
 
     if (valid) {
-        func_08C766E8(game, word(game, frame.at(0x60u)), digits);  // swap
+        func_08C766E8(game, word(game, frame.at(0x60u)), pointer_cast<Object_08C766E8_1>(&digits));  // swap
     } else {
         const Ptr<u32> state = word(game, frame.at(0x5Cu));
         *state |= 4u;
@@ -346,8 +347,8 @@ GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
 
     put(game, frame.at(0x0Cu), first.buffer);
     put(game, frame.at(0x10u), first.cached);
-    func_08C757D8(game, digits);
-    func_08C757D8(game, groups);
+    func_08C757D8(game, pointer_cast<Object_08C757D8>(&digits));
+    func_08C757D8(game, &groups);
     put(game, frame.at(0x6Cu), word(game, frame.at(0x10u)));
     put(game, frame.at(0x68u), word(game, frame.at(0x0Cu)));
     return pair(word(game, frame.at(0x68u)), word(game, frame.at(0x6Cu)));

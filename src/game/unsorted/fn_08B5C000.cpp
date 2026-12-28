@@ -1036,8 +1036,9 @@ GT_FUNCTION(0x08B5F7ECu, func_08B5F7EC, Word, (Game &game, Ptr<u32> stream, Ptr<
     const u32 delimiter = static_cast<u32>(static_cast<s32>(static_cast<s8>(a2)));  // seb s7, a2
     const u32 delimiter_byte = delimiter & 0xFFu;                                                    // andi s6, s7, 0xFF
     GT_FRAME(0x50u);
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(stream), 1u);
-    if (u8_at(game, frame.at(0u)) == 0u) {
+    GT_LOCAL(u8, local_0, 0u);
+    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(stream), 1u);
+    if (local_0 == 0u) {
         const Ptr<Object_08B5F7EC_base> base = stream + word(game, *stream - 0xCu);
         func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 4u);
         return stream;

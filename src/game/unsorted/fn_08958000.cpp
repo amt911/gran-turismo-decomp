@@ -221,13 +221,14 @@ GT_FUNCTION(0x08958D50u, func_08958D50, Void, (Game &game, Ptr<World> self, u32 
 // listener (+0x1C) gets its snapshot (func_0895A0D8 with func_08958D40) through its virtual +0x8(i, &snapshot).
 GT_FUNCTION(0x0895900Cu, func_0895900C, Void, (Game &game, Ptr<World> self, u32 i)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(Object_0895A0D8_1, local_0, 0u);
     (void)func_0895A050(game, self, i);
     const Ptr<Car> car = func_0894CFF8(game, self, i);
     if (static_cast<s8>(u8(car->state->f3)) == 4) return;
     if (self->f1C == 0u) return;
-    (void)func_0895A0D8(game, car, frame.at(0u), func_08958D40(game, self));
+    (void)func_0895A0D8(game, car, &local_0, func_08958D40(game, self));
     const Ptr<Object_088A11F8> listener = self->f1C;
-    call_pointer(game, listener->f0->f8, {listener, i, frame.at(0u)});
+    call_pointer(game, listener->f0->f8, {listener, i, address_of(local_0)});
 }
 
 GT_FUNCTION(0x08959180u, func_08959180, Word, (Game &game, Ptr<World> a0, u32 a1)) {
@@ -574,6 +575,7 @@ GT_FUNCTION(0x0895B744u, func_0895B744, Word, (Game &game, Ptr<Car> self, Ptr<fl
 // a second weight at +8 from q[0x2C] and the [0x34] floats of 0x08955300(self, 2) and (self, 3). v0 = 0 or 1.
 GT_FUNCTION(0x0895B8C4u, func_0895B8C4, Void, (Game &game, Ptr<Car> self, float input)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(float, local_0, 0u);
     if (func_0895B59C(game, self) == 0u) {
         return;
     }
@@ -582,7 +584,7 @@ GT_FUNCTION(0x0895B8C4u, func_0895B8C4, Void, (Game &game, Ptr<Car> self, float 
     weights->f4 = 0.0f;
     weights->f8 = 0.0f;
     const Ptr<CarRecord> block = self->record;
-    func_08B498AC(game, frame.at(4u), frame.at(0u), settings->f51C);
+    func_08B498AC(game, frame.at(4u), &local_0, settings->f51C);
     const Ptr<Object_0895B8C4_table> table = 0x08CF35A0u;
     const auto band_weight = [](float value, float high, float band) {
         if (high <= value) return 1.0f;
@@ -594,7 +596,7 @@ GT_FUNCTION(0x0895B8C4u, func_0895B8C4, Void, (Game &game, Ptr<Car> self, float 
         const float rate = block->f10[0u];
         const float c = settings->speed;
         const float p = settings->f6C8 - hot::psp_mul(scale, rate);
-        const float d = (hot::psp_mul(c, float_at(game, frame.at(0u))) - hot::psp_mul(p, float_at(game, frame.at(4u)))) - c;
+        const float d = (hot::psp_mul(c, local_0) - hot::psp_mul(p, float_at(game, frame.at(4u)))) - c;
         const float left = hot::psp_mul(settings->f5FC[0u], block->f270.fA8[0u]);
         const float right = hot::psp_mul(settings->f5FC[1u], block->f270.fA8[1u]);
         const float slip = (left - right) - d;

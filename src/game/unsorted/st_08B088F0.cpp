@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B088F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B2.hpp"
@@ -168,11 +169,11 @@ GT_FUNCTION(0x08B098A8u, func_08B098A8, Word, (Game &game, Ptr<Object_08B09824> 
 // returns 0x08B096DC(a1, buffer); otherwise returns 0.
 GT_FUNCTION(0x08B0A034u, func_08B0A034, Word, (Game &game, u32 self, Ptr<Object_08838DA8_1> other)) {
     GT_FRAME(0x40u);
-    const u32 buffer = frame.at(0u);
-    func_08B09F98(game, buffer);
+    GT_LOCAL(Object_088D4768_1, buffer, 0u);
+    func_08B09F98(game, &buffer);
     const u32 found = func_08B09438(game);
     u32 result = 0u;
-    if (found != 0u) result = func_08B096DC(game, other, buffer);
+    if (found != 0u) result = func_08B096DC(game, other, pointer_cast<Object_08838DA8_1>(&buffer));
     return result;
 }
 

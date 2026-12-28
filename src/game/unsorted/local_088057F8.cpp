@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
+#include "gt/types/08B3.hpp"
+#include "gt/types/08B8.hpp"
+#include "gt/types/08C0.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/089D.hpp"
@@ -42,12 +46,13 @@ struct NamedHandler {
 // Makes a 0x38-byte entry named `title`, registers it on `object`, then adds every handler to the object's first word.
 void register_handler_set(Game &game, u32 object, u32 title, std::initializer_list<NamedHandler> handlers) {
     GT_FRAME(0x20u);
-    func_08A69B3C(game, frame.at(0x0u), title);
+    GT_LOCAL(Object_08A69B3C, local_0, 0u);
+    func_08A69B3C(game, &local_0, title);
     const u32 made = func_08A5BC20(game, 0x38u, 0x4u);
-    func_08A7E914(game, made, frame.at(0x0u));
+    func_08A7E914(game, made, &local_0.f0);
     put(game, frame.at(0x4u), made);
     func_08A76AB4(game, object, frame.at(0x4u));
-    func_08A69D68(game, frame.at(0x0u));
+    func_08A69D68(game, &local_0.f0);
     for (const NamedHandler &handler : handlers) {
         const u32 target = word(game, object);
         if (target == 0u) gt_core_null_object_check(game);
@@ -60,7 +65,8 @@ void register_handler_set(Game &game, u32 object, u32 title, std::initializer_li
 // Builds a container on the frame, registers six named handlers in it and releases it.
 GT_FUNCTION(0x088057F8u, func_088057F8, Void, (Game &game)) {
     GT_FRAME(0x50u);
-    func_08A9DD14(game, frame.at(0x24u));
+    GT_LOCAL(u32, local_24, 0x24u);
+    func_08A9DD14(game, address_of(local_24));
     struct Registration {
         u32 slot;
         u32 format;
@@ -74,34 +80,35 @@ GT_FUNCTION(0x088057F8u, func_088057F8, Void, (Game &game)) {
         {0x10u, 0x08C97D58u, 0x7u, 0x08809650u, 0x1u}, {0x0Cu, 0x08C97D60u, 0x6u, 0x08805D60u, 0x0u},
     };
     for (const Registration &entry : registrations) {
-        const Ptr<Object_08A9CB38> holder = word(game, frame.at(0x24u));
+        const Ptr<Object_08A9CB38> holder = local_24;
         if (holder == 0u) gt_core_null_object_check(game);
         func_08B85EB8(game, frame.at(entry.slot), entry.format, frame.at(entry.tag));
         func_08A9CB38(game, holder, frame.at(entry.slot), entry.handler);
         release_name(game, frame.at(entry.slot), frame.at(entry.base));
     }
-    gt_core_holder_destroy(game, frame.at(0x24u));
+    gt_core_holder_destroy(game, &local_24);
 }
 
 // Submits six commands for `object` once, storing each answer and stopping at the first negative one; +0x588 marks success.
 GT_FUNCTION(0x088EAD68u, func_088EAD68, Word, (Game &game, Ptr<Object_088EAA34> object)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_08B3E714, local_0, 0u);
     const u32 done = object->f588;
     if (done != 0u) return done;
-    func_08B3E73C(game, frame.at(0x0u));
+    func_08B3E73C(game, &local_0);
     const auto fill = [&](u32 first, u32 second, u32 flag) {
-        put(game, frame.at(0x0u), first);
-        put(game, frame.at(0x4u), second);
-        put8(game, frame.at(0x8u), flag);
-        put8(game, frame.at(0x9u), flag);
+        local_0.f0 = first;
+        local_0.f4 = second;
+        local_0.f8 = flag;
+        local_0.f9 = flag;
     };
     const auto send = [&](u32 name, u32 second_name) -> u32 {
-        func_08B3E778(game, frame.at(0x0u), name, second_name, object);
+        func_08B3E778(game, pointer_cast<Object_08B3E778>(&local_0), name, second_name, object);
         const Ptr<Object_08B08450> container = object->f538;
-        return call_virtual(game, container, 0x64u, {container, frame.at(0x0u)}).v0;
+        return call_virtual(game, container, 0x64u, {container, address_of(local_0)}).v0;
     };
     const auto submit = [&](u32 name, u32 second_name, u32 first, u32 second) -> u32 {
-        func_08B3E714(game, frame.at(0x0u));
+        func_08B3E714(game, &local_0);
         fill(first, second, 1u);
         return send(name, second_name);
     };
@@ -117,12 +124,12 @@ GT_FUNCTION(0x088EAD68u, func_088EAD68, Word, (Game &game, Ptr<Object_088EAA34> 
     const u32 fourth_id = submit(0x088EC328u, 0x088EC3C4u, 0x40u, 0x1F4u);
     object->f584 = fourth_id;
     if (static_cast<s32>(fourth_id) < 0) return fourth_id;
-    func_08B3E714(game, frame.at(0x0u));
+    func_08B3E714(game, &local_0);
     fill(word(game, 0x08CE9C54u), 0x3E8u, 1u);
     const u32 fifth_id = send(0u, 0u);
     put(game, 0x08CDD3ACu, fifth_id);
     if (static_cast<s32>(fifth_id) < 0) return fifth_id;
-    func_08B3E714(game, frame.at(0x0u));
+    func_08B3E714(game, &local_0);
     const u32 sixth_first = object->f590;
     const u32 sixth_second = object->f594;
     fill(sixth_first, sixth_second, 0u);
@@ -136,10 +143,21 @@ GT_FUNCTION(0x088EAD68u, func_088EAD68, Word, (Game &game, Ptr<Object_088EAA34> 
 // Names `object` through its virtual +0x108, replaces the reference at +0x38 and makes twenty registrations with table values.
 GT_FUNCTION(0x089D9080u, func_089D9080, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x110u);
+    GT_LOCAL(Object_08B85EB8, local_4, 4u);
+    GT_LOCAL(Object_08C05354_2, local_8, 8u);
+    GT_LOCAL(Object_08C0491C_2, local_10, 0x10u);
+    GT_LOCAL(Object_08C05354_2, local_18, 0x18u);
+    GT_LOCAL(Object_08C0491C_2, local_20, 0x20u);
+    GT_LOCAL(Object_08C05354_2, local_28, 0x28u);
+    GT_LOCAL(Object_08C0491C_2, local_30, 0x30u);
+    GT_LOCAL(Object_08C05354_2, local_38, 0x38u);
+    GT_LOCAL(Object_08C0491C_2, local_40, 0x40u);
+    GT_LOCAL(Object_08C05354_2, local_48, 0x48u);
+    GT_LOCAL(Object_08C0491C_2, local_50, 0x50u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, frame.at(0x4u), 0x08CA72D4u, frame.at(0x1u));
-    call_pointer(game, method, {object, frame.at(0x4u)});
-    release_name(game, frame.at(0x4u), frame.at(0x0u));
+    func_08B85EB8(game, &local_4, 0x08CA72D4u, frame.at(0x1u));
+    call_pointer(game, method, {object, address_of(local_4)});
+    release_name(game, address_of(local_4), frame.at(0x0u));
     const Ptr<Object_08808D54> sound = func_08A0F03C(game);
     if (sound != 0u) gt_core_object_retain_weak(game, sound);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
@@ -180,25 +198,25 @@ GT_FUNCTION(0x089D9080u, func_089D9080, Word, (Game &game, Ptr<Object_08808D54> 
     }
 
     copy_pair(0x08C8D258u, 0x50u);
-    func_08C0491C(game, object, 0x08CA7314u, frame.at(0x50u));
+    func_08C0491C(game, object, 0x08CA7314u, &local_50);
     copy_pair(0x08C8D250u, 0x48u);
-    func_08C05354(game, object, 0x08CA7328u, frame.at(0x48u));
+    func_08C05354(game, object, 0x08CA7328u, &local_48);
     copy_pair(0x08C8D248u, 0x40u);
-    func_08C0491C(game, object, 0x08CA733Cu, frame.at(0x40u));
+    func_08C0491C(game, object, 0x08CA733Cu, &local_40);
     copy_pair(0x08C8D240u, 0x38u);
-    func_08C05354(game, object, 0x08CA734Cu, frame.at(0x38u));
+    func_08C05354(game, object, 0x08CA734Cu, &local_38);
     copy_pair(0x08C8D238u, 0x30u);
-    func_08C0491C(game, object, 0x08CA735Cu, frame.at(0x30u));
+    func_08C0491C(game, object, 0x08CA735Cu, &local_30);
     copy_pair(0x08C8D230u, 0x28u);
-    func_08C05354(game, object, 0x08CA7374u, frame.at(0x28u));
+    func_08C05354(game, object, 0x08CA7374u, &local_28);
     copy_pair(0x08C8D228u, 0x20u);
-    func_08C0491C(game, object, 0x08CA738Cu, frame.at(0x20u));
+    func_08C0491C(game, object, 0x08CA738Cu, &local_20);
     copy_pair(0x08C8D220u, 0x18u);
-    func_08C05354(game, object, 0x08CA7398u, frame.at(0x18u));
+    func_08C05354(game, object, 0x08CA7398u, &local_18);
     copy_pair(0x08C8D218u, 0x10u);
-    func_08C0491C(game, object, 0x08CA73A4u, frame.at(0x10u));
+    func_08C0491C(game, object, 0x08CA73A4u, &local_10);
     copy_pair(0x08C8D210u, 0x8u);
-    return func_08C05354(game, object, 0x08CA73B0u, frame.at(0x8u));
+    return func_08C05354(game, object, 0x08CA73B0u, &local_8);
 }
 
 // Registers the set named at 0x08CA9EC8 on `object` with its nineteen handlers.

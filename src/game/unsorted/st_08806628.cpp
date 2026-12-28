@@ -22,9 +22,9 @@ GT_FUNCTION(0x08806628u, adhoc_init_0021D8_addExperiencePoint, Void, (Game &game
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = call_virtual(game, object, 0x3Cu, {object}).v0;
-    const u32 found = frame.at(4u);
-    func_08A57854(game, found, key);
-    const Ptr<Object_08806628_block> block = word(game, found);
+    GT_LOCAL(u32, found, 4u);
+    func_08A57854(game, &found, key);
+    const Ptr<Object_08806628_block> block = found;
     if (block == 0u) gt_core_null_object_check(game);
     Ptr<Object_08806628_record> record = block->f1C;
     if (record == 0u) {
@@ -32,7 +32,7 @@ GT_FUNCTION(0x08806628u, adhoc_init_0021D8_addExperiencePoint, Void, (Game &game
         if (inner == 0u) gt_core_null_object_check(game);
         record = inner->fC;
     }
-    gt_core_holder_destroy(game, found);
+    gt_core_holder_destroy(game, &found);
     s32 total = signed_of(answer + record->f8);
     const bool within_cap = total < 10001;
     record->f8 = static_cast<u32>(total);
@@ -40,11 +40,11 @@ GT_FUNCTION(0x08806628u, adhoc_init_0021D8_addExperiencePoint, Void, (Game &game
         total = 10000;
         record->f8 = static_cast<u32>(total);
     }
-    const u32 number = frame.at(0u);
-    adhoc_new_integer_object(game, number, static_cast<u32>(total));
-    const u32 value = word(game, number);
-    if (out != number) gt_core_holder_reset(game, out, value);
-    gt_core_holder_destroy(game, number);
+    GT_LOCAL(u32, number, 0u);
+    adhoc_new_integer_object(game, address_of(number), static_cast<u32>(total));
+    const u32 value = number;
+    if (out != address_of(number)) gt_core_holder_reset(game, out, value);
+    gt_core_holder_destroy(game, &number);
 }
 
 // Forwards to 0x0880855C with the constant arguments 1 and 0xFFFF.

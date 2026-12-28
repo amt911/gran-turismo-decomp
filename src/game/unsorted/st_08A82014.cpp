@@ -31,15 +31,16 @@ GT_FUNCTION(0x08A833DCu, func_08A833DC, Word, (Game &game, Ptr<Object_08A833DC> 
     const u32 low = self->f18;
     const u32 high = self->f1C;
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, object, 0x40u, {object});
     const u32 added_low = both.v0;
     const u32 added_high = both.v1;
     const u32 sum_low = low + added_low;
     const u32 sum_high = high + added_high + (sum_low < low ? 1u : 0u);
-    func_08A83160(game, frame.at(0u), 0u, sum_low, sum_high);
-    if (target != frame.at(0u)) gt_core_holder_reset(game, target, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    func_08A83160(game, &local_0, 0u, sum_low, sum_high);
+    if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Tail-calls 0x08A841F4 with the pointer stored at 0x08CFF4C8; leaves 0x08D00000 in v0 as the asm does.
@@ -51,12 +52,12 @@ GT_FUNCTION(0x08A84394u, func_08A84394, Word, (Game &game)) {
 // the stream buffer and returns `result`.
 GT_FUNCTION(0x08A843A0u, func_08A843A0, Word, (Game &game, Ptr<Object_08A82AA0> result, Ptr<Object_08A843A0_1> source)) {
     GT_FRAME(0x20u);
-    const u32 stream = frame.at(4u);
-    func_08AAB5DC(game, stream);
-    func_08AAB940(game, stream, 0u, source->f18, source->f1C);
-    const Ptr<u32> text = func_08AAB540(game, stream);
+    GT_LOCAL(u32, stream, 4u);
+    func_08AAB5DC(game, &stream);
+    func_08AAB940(game, address_of(stream), 0u, source->f18, source->f1C);
+    const Ptr<u32> text = func_08AAB540(game, &stream);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(result), text);
-    const u32 data = word(game, frame.at(4u));
+    const u32 data = stream;
     const u32 header = data - 0xCu;
     if (header != 0x08D74FD0u) {
         const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);

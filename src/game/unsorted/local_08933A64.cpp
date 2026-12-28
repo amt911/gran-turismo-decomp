@@ -16,9 +16,10 @@ namespace {
 
 u32 copy_id_string(Game &game, u32 id_low, u32 id_high, u32 target) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_0880D054_2, local_0, 0u);
     if (id_low == 0xFFFFFFFFu && id_high == 0xFFFFFFFFu) return 0xFFFFFFFFu;
     const u32 holder = func_089363FC(game);
-    const u32 found = static_cast<u32>(func_08936584(game, holder, 0u, id_low, id_high, frame.at(0u)));
+    const u32 found = static_cast<u32>(func_08936584(game, holder, 0u, id_low, id_high, &local_0));
     if (found == 0u) return 0u;
     const u32 again = func_089363FC(game);
     const u32 value = func_089365F8(game, again, 0u, id_low, id_high);

@@ -123,6 +123,7 @@ GT_FUNCTION(0x08BD837Cu, func_08BD837C, Void, (Game &game, Ptr<Object_08BD837C> 
     const u32 key = a2;
     const u32 pool_argument = a4;
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     if (pair->f0 == 0u) {
         out->f0 = 0u;
         out->f4 = 0u;
@@ -155,7 +156,7 @@ GT_FUNCTION(0x08BD837Cu, func_08BD837C, Void, (Game &game, Ptr<Object_08BD837C> 
     const Ptr<Object_08BC789C_shared> block = pair->f4;
     const Ptr<Object_08BBD3B4> owner = pair->f0;  // the manager, read again after the allocation
     if (block != 0u) count_up(game, block + 4u);
-    put(game, frame.at(0u), handle);
+    local_0 = handle;
     if (block != 0u) {
         count_up(game, block + 4u);
         count_up(game, block + 4u);
@@ -178,7 +179,7 @@ GT_FUNCTION(0x08BD837Cu, func_08BD837C, Void, (Game &game, Ptr<Object_08BD837C> 
     release_block(game, block);
     func_08B8E380(game, frame.at(4u), handle, handle);
     release_block(game, block);
-    node->fC = word(game, frame.at(0u));
+    node->fC = local_0;
     const u32 fresh = word(game, frame.at(4u));
     const Ptr<Object_08BC728C_slot> slot = address_of(node->f10);
     if (fresh != 0u) count_up(game, fresh + 8u);
@@ -188,7 +189,7 @@ GT_FUNCTION(0x08BD837Cu, func_08BD837C, Void, (Game &game, Ptr<Object_08BD837C> 
     }
     slot->f0 = fresh;
     const u32 result_block = word(game, frame.at(4u));
-    out->f0 = word(game, frame.at(0u));
+    out->f0 = local_0;
     out->f4 = result_block;
     if (result_block != 0u) {
         count_up(game, result_block + 4u);

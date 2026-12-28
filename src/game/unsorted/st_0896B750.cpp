@@ -55,8 +55,9 @@ using namespace st_0896B750;
 // Calls 0x0896A35C(object, 0, 0, 0, &out) and stores out times the float argument at object+0xC0; sets flag bit 20 at +0xE0.
 GT_FUNCTION(0x0896B750u, func_0896B750, Word, (Game &game, Ptr<Object_0896B750> object, float factor)) {
     GT_FRAME(0x30u);
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, frame.at(0u));
-    const float scaled = psp_mul(float_at(game, frame.at(0u)), factor);
+    GT_LOCAL(float, local_0, 0u);
+    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, &local_0);
+    const float scaled = psp_mul(local_0, factor);
     object->fE0 |= 0x00100000u;
     object->fC0 = scaled;
     return 0x00100000u;
@@ -65,8 +66,9 @@ GT_FUNCTION(0x0896B750u, func_0896B750, Word, (Game &game, Ptr<Object_0896B750> 
 // Gets a total from 0x0896A35C(object, 0, 0, &total, 0) and returns object+0xBC divided by it, or 0 unless it is positive.
 GT_FUNCTION(0x0896B97Cu, func_0896B97C, Float, (Game &game, Ptr<Object_0896B97C> object)) {
     GT_FRAME(0x20u);
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, frame.at(0u), 0u);
-    const float total = float_at(game, frame.at(0u));
+    GT_LOCAL(float, local_0, 0u);
+    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, &local_0, 0u);
+    const float total = local_0;
     float ratio = 0.0f;
     if (0.0f < total) ratio = object->fBC / total;
     return ratio;

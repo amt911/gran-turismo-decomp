@@ -70,7 +70,8 @@ GT_FUNCTION(0x08BDA3DCu, func_08BDA3DC, Void, (Game &game, Ptr<u32> self)) {
 // when it reaches the right one.
 GT_FUNCTION(0x08BDA6D8u, func_08BDA6D8, Word, (Game &game, Ptr<Object_08BDA6D8> holder, Ptr<Object_08BDA4F0> end, Ptr<Object_08BDA6D8_2> key_holder, Ptr<u8> a3)) {
     GT_FRAME(0x30u);
-    put8(game, frame.at(0u), a3);
+    GT_LOCAL(u8, local_0, 0u);
+    local_0 = a3;
     const Ptr<u8> key = key_holder->f0;
     Ptr<Object_08BDA6D8> left = holder;
     u32 right = end;

@@ -60,8 +60,9 @@ GT_FUNCTION(0x08B55630u, func_08B55630, Word, (Game &, u32 a0, u32 a1, u32 a2, u
 // self (a0): builds a 0x50-byte frame buffer with 0x08B55E30(sp) and passes it to 0x08B566E0(self, sp).
 GT_FUNCTION(0x08B55EC0u, func_08B55EC0, Void, (Game &game, Ptr<Object_08B55EC0> self, float f0, float f1, float f2, float f3, float f4, float f5)) {
     GT_FRAME(0x50u);
-    func_08B55E30(game, frame.at(0u), f0, f1, f2, f3, f4, f5);
-    func_08B566E0(game, self, frame.at(0u));
+    GT_LOCAL(Object_08B55E30, local_0, 0u);
+    func_08B55E30(game, &local_0, f0, f1, f2, f3, f4, f5);
+    func_08B566E0(game, self, address_of(local_0));
 }
 
 // self (a0): takes 0x40 off the slot word at self + 0xD00 + 4 * word(self + 0xD10), then ORs the 64-bit mask at

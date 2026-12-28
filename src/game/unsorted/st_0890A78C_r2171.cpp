@@ -77,6 +77,7 @@ using namespace st_0890A78C_r2171;
 GT_FUNCTION(0x0890A78Cu, func_0890A78C, Void, (Game &game, u32 at_40, Ptr<Object_0889C2C0_2> source, u32 built_from, u32 a3, Ptr<Object_0889C2C0_5> holder_slot, Ptr<Object_0890A78C_5> pair)) {
     const u32 flag = a3 & 0xFFu;
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_8, 8u);
     Saved saved(game.rt, game.ctx, frame, {{19u, 0x1Cu}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u},
                                  {17u, 0x14u}, {16u, 0x10u}, {31u, 0x30u}, {18u, 0x18u}});
 
@@ -139,19 +140,19 @@ GT_FUNCTION(0x0890A78Cu, func_0890A78C, Void, (Game &game, u32 at_40, Ptr<Object
     func_08B34888(game, address_of(block->f0));
     block->f0.f2C.f0 += 1u;
     func_08B34B24(game, address_of(block->f0));
-    put(game, frame.at(8u), holder);
+    local_8 = holder;
     func_08B34888(game, address_of(block->f0));
 
     // Three times the block's extra count is released and the block unlocked.
     drop_extra_r2171(game.rt, game.ctx, block);
-    if (word(game, frame.at(8u)) == 0u) call_virtual(game, object, 4u, {object});
+    if (local_8 == 0u) call_virtual(game, object, 4u, {object});
 
     func_08B34888(game, address_of(block->f0));
     drop_extra_r2171(game.rt, game.ctx, block);
 
-    func_08BD668C(game, frame.at(8u), object + 0x20u, object);
+    func_08BD668C(game, address_of(local_8), object + 0x20u, object);
     func_08BD7974(game, word(game, frame.at(4u)));
-    release_block(game, word(game, frame.at(8u)));
+    release_block(game, local_8);
 
     func_08B34888(game, address_of(block->f0));
     drop_extra_r2171(game.rt, game.ctx, block);

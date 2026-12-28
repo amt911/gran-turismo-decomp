@@ -26,6 +26,7 @@ using namespace structured;
 // runs 0x089A8978 on the elements of the list at +0x24 (unless byte +0x6D) and refreshes the holder if its value changed.
 GT_FUNCTION(0x089B02F0u, func_089B02F0, Word, (Game &game, Ptr<Object_08809BB0_1> self, float f0)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     self->f110 = f0;
     if (func_08B3453C(game, 0x08CF4A7Cu) != 0u) {
         if (self->f18.f24 != 0u) {
@@ -74,9 +75,9 @@ GT_FUNCTION(0x089B02F0u, func_089B02F0, Word, (Game &game, Ptr<Object_08809BB0_1
         const Ptr<Object_08968668> current = func_089AAC8C(game, self);
         if (expected != current) {
             const Ptr<Object_089771F4> owner = self->f14;
-            func_08A0BE48(game, frame.at(0u), self, found);
-            func_0897783C(game, owner, frame.at(0u));
-            gt_core_holder_destroy(game, frame.at(0u));
+            func_08A0BE48(game, address_of(local_0), self, found);
+            func_0897783C(game, owner, &local_0);
+            gt_core_holder_destroy(game, &local_0);
             func_089AB114(game, self, 0u);
         }
     }
@@ -91,18 +92,19 @@ GT_FUNCTION(0x089B2E88u, func_089B2E88, Word, (Game &game)) {
 // 0x089B30F8 fills a zeroed four-float block from a1 (also given the output a0); the block is then copied to a0.
 GT_FUNCTION(0x089B3190u, func_089B3190, Void, (Game &game, Ptr<Vector4> out, u32 source)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0x0u), 0u);
-    put(game, frame.at(0x4u), 0u);
-    put(game, frame.at(0x8u), 0u);
-    put(game, frame.at(0xCu), 0u);
-    func_089B30F8(game, frame.at(0u), source, out);
-    if (out == frame.at(0u)) return;
-    const float first = float_at(game, frame.at(0x0u));
-    const float last = float_at(game, frame.at(0xCu));
+    GT_LOCAL(Vector4, local_0, 0u);
+    bits(local_0.x) = 0u;
+    bits(local_0.y) = 0u;
+    bits(local_0.z) = 0u;
+    bits(local_0.w) = 0u;
+    func_089B30F8(game, &local_0, source, out);
+    if (out == address_of(local_0)) return;
+    const float first = local_0.x;
+    const float last = local_0.w;
     out->x = first;
     out->w = last;
-    const float second = float_at(game, frame.at(0x4u));
-    const float third = float_at(game, frame.at(0x8u));
+    const float second = local_0.y;
+    const float third = local_0.z;
     out->y = second;
     out->z = third;
 }

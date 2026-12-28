@@ -54,28 +54,28 @@ GT_FUNCTION(0x089F84C4u, func_089F84C4, Void, (Game &game, u32 list, u32 object,
         return target;
     };
     if (mode == 0u) {
-        const u32 handle = frame.at(4u);
-        const u32 holder = frame.at(8u);
-        const u32 built = frame.at(0xCu);
-        const Ptr<Object_089F7D30> target = resolve(handle);
+        GT_LOCAL(Object_089F7E5C, handle, 4u);
+        GT_LOCAL(u32, holder, 8u);
+        GT_LOCAL(Object_089F9B34, built, 0xCu);
+        const Ptr<Object_089F7D30> target = resolve(&handle);
         const Ptr<Object_089F9B34> source = func_089F7D30(game, target, 0u);
-        func_089FA280(game, built, source);
-        func_08C0C384(game, holder, built);
-        const u32 held = word(game, holder);
-        if (list != holder) gt_core_holder_reset(game, list, held);
-        gt_core_holder_destroy(game, holder);
-        func_089F9B74(game, built);
-        gt_core_holder_destroy(game, handle);
+        func_089FA280(game, &built, source);
+        func_08C0C384(game, address_of(holder), &built);
+        const u32 held = holder;
+        if (list != address_of(holder)) gt_core_holder_reset(game, list, held);
+        gt_core_holder_destroy(game, &holder);
+        func_089F9B74(game, &built);
+        gt_core_holder_destroy(game, &handle.f0);
     } else {
           // the `mode == 1` constant
         if (mode != 1u) return;
-        const u32 handle = frame.at(0u);
-        const u32 converted = frame.at(0x1Cu);
-        func_08C0C3C4(game, converted, point);
-        const Ptr<Object_089F7C44> target = resolve(handle);
-        func_089F7C44(game, target, converted);
-        gt_core_holder_destroy(game, handle);
-        func_089F9B74(game, converted);
+        GT_LOCAL(Object_089F7E5C, handle, 0u);
+        GT_LOCAL(Object_089F7BD4_1, converted, 0x1Cu);
+        func_08C0C3C4(game, pointer_cast<Object_089F9D80>(&converted), point);
+        const Ptr<Object_089F7C44> target = resolve(&handle);
+        func_089F7C44(game, target, &converted);
+        gt_core_holder_destroy(game, &handle.f0);
+        func_089F9B74(game, pointer_cast<Object_089F9B34>(&converted));
     }
 }
 
@@ -83,7 +83,7 @@ GT_FUNCTION(0x089F84C4u, func_089F84C4, Void, (Game &game, u32 list, u32 object,
 // temporaries and returns it.
 GT_FUNCTION(0x089F967Cu, func_089F967C, Void, (Game &game, Ptr<Object_089F78A4> object)) {
     GT_FRAME(0x70u);
-    const u32 source = frame.at(4u);
+    GT_LOCAL(u32, source, 4u);
     const u32 first = frame.at(0x24u);
     const u32 second = frame.at(0x34u);
     func_089D8E2C(game, pointer_cast<Object_089D83B8>(object));
@@ -96,15 +96,15 @@ GT_FUNCTION(0x089F967Cu, func_089F967C, Void, (Game &game, Ptr<Object_089F78A4> 
     object->fA8.f0 = pointer_cast<Object_089A0774>(block);
     object->fA8.f4 = pointer_cast<Object_08BECEAC_2>(block);
     object->fA8.f8 = pointer_cast<Object_0897434C>(block);
-    func_089D76A8(game, source);
-    put(game, source, 0x08CCFC90u);
+    func_089D76A8(game, pointer_cast<Object_089D76A8>(&source));
+    source = 0x08CCFC90u;
     func_089FA09C(game, first);
     func_089FA09C(game, second);
-    func_08BE834C(game, block, 0u, source);
-    put(game, source, 0x08CCFC90u);
+    func_08BE834C(game, block, 0u, pointer_cast<Object_08BE834C_2>(&source));
+    source = 0x08CCFC90u;
     func_089F9B74(game, second);
     func_089F9B74(game, first);
-    func_089D6684(game, source);
+    func_089D6684(game, &source);
     const Ptr<Object_08BE834C> begin = pointer_cast<Object_08BE834C>(object->fA8.f0);
     object->fA8.f4 = pointer_cast<Object_08BECEAC_2>(begin);
     object->fB4 = 0u;

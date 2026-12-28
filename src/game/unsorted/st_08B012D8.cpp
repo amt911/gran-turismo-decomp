@@ -39,6 +39,7 @@ using namespace st_08B012D8;
 // is handed to 0x08B014BC after 0x08C46CB0 moves the iterator on. The index left in the cursor goes back to list +4.
 GT_FUNCTION(0x08B012D8u, func_08B012D8, Void, (Game &game, Ptr<Object_08B012D8> list, Ptr<Object_08AFD994_1> owner)) {
     GT_FRAME(0xB0u);
+    GT_LOCAL(u32, local_40, 0x40u);
     const s32 head = list->f4;
     if (head < 0) {
         return;
@@ -54,7 +55,7 @@ GT_FUNCTION(0x08B012D8u, func_08B012D8, Void, (Game &game, Ptr<Object_08B012D8> 
     put16(game, cursor + 2u, 0xFFFFu);
     put16(game, cursor, node != 0u ? static_cast<u32>(head) : 0xFFFFFFFFu);
     put(game, iterator + 4u, pool);
-    put(game, iterator, word(game, frame.at(0x40u)));
+    put(game, iterator, local_40);
     put(game, iterator + 8u, node);
     put(game, iterator + 0xCu, 0u);
     node = word(game, iterator + 8u);
@@ -87,6 +88,7 @@ GT_FUNCTION(0x08B012D8u, func_08B012D8, Void, (Game &game, Ptr<Object_08B012D8> 
 // makes it the newest index, counts it and, if record bit 0x80 of +0xE2 is clear, lists its index. Returns the element.
 GT_FUNCTION(0x08B02938u, func_08B02938, Word, (Game &game, Ptr<Object_08AFD994_1> container, Ptr<Object_08B02938_1> record)) {
     GT_FRAME(0x90u);
+    GT_LOCAL(Object_08C48120, local_60, 0x60u);
     const Ptr<Object_08C48120_1> slot_address = container + 0xCu;
     const s32 slot = slot_address->f0;
     u32 element;
@@ -118,7 +120,7 @@ GT_FUNCTION(0x08B02938u, func_08B02938, Word, (Game &game, Ptr<Object_08AFD994_1
         put(game, frame.at(0x18u), table);
         put(game, frame.at(0x1Cu), at);
         put(game, frame.at(0x20u), 0u);
-        func_08C48120(game, frame.at(0x60u), slot_address, frame.at(0x14u));
+        func_08C48120(game, &local_60, slot_address, frame.at(0x14u));
         for (u32 offset = 0u; offset < 0xF0u; offset += 0x10u) {
             const u32 first = word(game, record + offset);
             const u32 second = word(game, record + offset + 4u);

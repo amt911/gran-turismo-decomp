@@ -20,10 +20,11 @@ using namespace structured;
 // at +0x16F8 of the object word(self + 0xC).
 GT_FUNCTION(0x088824B8u, func_088824B8, Void, (Game &game, Ptr<Object_0887E1B0> self, float value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0x10u), bits_of(value));
+    GT_LOCAL(u32, local_10, 0x10u);
+    local_10 = bits_of(value);
     func_0888244C(game, pointer_cast<Object_0888244C>(self->f0.fC), self->f0.f8);
     const Ptr<Object_0888244C> object = pointer_cast<Object_0888244C>(self->f0.fC);
-    object->f16F8 = float_of(word(game, frame.at(0x10u)));
+    object->f16F8 = float_of(local_10);
 }
 
 // func_08884FE4(self): stores 1.0f at self+0x170 and returns it in f0.

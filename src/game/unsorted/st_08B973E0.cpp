@@ -46,6 +46,8 @@ GT_FUNCTION(0x08B989A8u, func_08B989A8, Void, (Game &game, Ptr<Object_08B97610> 
 // two small holders, a copied pair of handles and a callback holder; destroys the temporaries at the end.
 GT_FUNCTION(0x08B99268u, func_08B99268, Void, (Game &game, Ptr<Object_08B99268> self)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_C, 0xCu);
     const Ptr<Object_08B975B8> inner = static_cast<u32>(func_08B62344(game, 0x2Cu));
     func_088B11D4(game, pointer_cast<Object_088AFB34>(inner));
     inner->f0 = 0x08CBFBC8u;
@@ -55,8 +57,8 @@ GT_FUNCTION(0x08B99268u, func_08B99268, Void, (Game &game, Ptr<Object_08B99268> 
     first->f4 = 1u;
     first->f8 = 1u;
     first->fC = inner;
-    put(game, frame.at(0xCu), first);
-    func_08B8E380(game, frame.at(0xCu), inner, inner, 1u);
+    local_C = first;
+    func_08B8E380(game, address_of(local_C), inner, inner, 1u);
     const u32 holder = self->f4;
     const Ptr<Object_08874C04_entry> pointer = self->f0;
     put(game, frame.at(0x14u), holder);
@@ -64,7 +66,7 @@ GT_FUNCTION(0x08B99268u, func_08B99268, Void, (Game &game, Ptr<Object_08B99268> 
     retain_block(game, holder);
     const Ptr<Object_088B0418> second = static_cast<u32>(func_08B62344(game, 0x68u));
     func_088B0418(game, second, frame.at(0x10u), frame.at(8u));
-    put(game, frame.at(0u), second);
+    local_0 = second;
     const Ptr<Object_08B97770> third = static_cast<u32>(func_08B62344(game, 0x10u));
     third->f4 = 1u;
     third->fC = second;
@@ -72,10 +74,10 @@ GT_FUNCTION(0x08B99268u, func_08B99268, Void, (Game &game, Ptr<Object_08B99268> 
     third->f8 = 1u;
     put(game, frame.at(4u), third);
     func_08B97820(game, frame.at(4u), second == 0u ? 0u : second + 0x20u, second);
-    func_088B0C18(game, word(game, frame.at(0u)));
+    func_088B0C18(game, local_0);
     release_block(game, word(game, frame.at(4u)));
     release_block(game, word(game, frame.at(0x14u)));
-    release_block(game, word(game, frame.at(0xCu)));
+    release_block(game, local_C);
 }
 
 // Destructor of an object holding four refcounted handles (+0x28, +0x20, +0x14, +0xC): sets vtable 0x08CC2F78, releases

@@ -120,13 +120,15 @@ GT_FUNCTION(0x08B2FC48u, func_08B2FC48, Word, (Game &game, Ptr<Object_08B2F44C> 
     const u32 wants_names = a3 & 0xFFu;
     const u32 only_known = a4 & 0xFFu;
     GT_FRAME(0x180u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u8, local_4, 4u);
     const u32 source = self->fC;
     if (signed_of(source) < 0) {
         return 0u;
     }
     const u32 list = frame.at(0x84u);
-    put(game, frame.at(0u), 0xC0u);
-    if (signed_of(call_address(game, 0x08C7AEA0u, {source, frame.at(0u), list}).v0) < 0 || limit == 0u) {
+    local_0 = 0xC0u;
+    if (signed_of(call_address(game, 0x08C7AEA0u, {source, address_of(local_0), list}).v0) < 0 || limit == 0u) {
         return 0xFFFFFFFFu;
     }
     u32 index = 0u;
@@ -156,8 +158,8 @@ GT_FUNCTION(0x08B2FC48u, func_08B2FC48, Word, (Game &game, Ptr<Object_08B2F44C> 
         if (wants_names != 0u) {
             if (record->f90 != 0u) {
                 func_08B7C830(game, address_of(record->f10), address_of(self->f1C), 0x80u);
-            } else if (signed_of(call_address(game, 0x08C7AF00u, {key, frame.at(4u)}).v0) >= 0) {
-                func_08B7C830(game, address_of(record->f10), frame.at(4u), 0x80u);
+            } else if (signed_of(call_address(game, 0x08C7AF00u, {key, address_of(local_4)}).v0) >= 0) {
+                func_08B7C830(game, address_of(record->f10), &local_4, 0x80u);
             }
         }
         ++index;

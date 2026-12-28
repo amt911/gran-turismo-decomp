@@ -79,6 +79,7 @@ GT_FUNCTION(0x08AC2730u, func_08AC2730, Void, (Game &game, u32 self, Ptr<Object_
 GT_FUNCTION(0x08AC39B0u, func_08AC39B0, Word, (Game &game, Ptr<Object_08AC2D10> self, s32 index, Ptr<u8> out, s32 limit)) {
     const u32 mutex = self + 0x18Cu;
     GT_FRAME(0x180u);
+    GT_LOCAL(u32, local_158, 0x158u);
     *out = 0u;
     const s32 count = signed_of(func_08AC38AC(game, self));
     if (count < 0) {
@@ -86,7 +87,7 @@ GT_FUNCTION(0x08AC39B0u, func_08AC39B0, Word, (Game &game, Ptr<Object_08AC2D10> 
     }
     if (count > 0) index = remainder(index, count);
     gt_libc_page_heap_heap_lock(game, mutex);
-    put(game, frame.at(0x158u), 0u);
+    local_158 = 0u;
     bool copied = false;
     if (func_08AC35F0(game, self, frame.at(0u), static_cast<u32>(index)) != 0u &&
         (word(game, frame.at(0u)) & 0x2000u) != 0u) {
@@ -188,13 +189,15 @@ GT_FUNCTION(0x08AC683Cu, func_08AC683C, Word, (Game &game, Ptr<u32> owner, Ptr<u
 // success; on failure sets the byte +0x28 and returns 0.
 GT_FUNCTION(0x08AC7384u, func_08AC7384, Word, (Game &game, Ptr<Object_08AC6FE0> object, Ptr<Object_08AC7384_1> out_first, Ptr<Object_08AC7384_2> out_second, Ptr<Object_08AC7384_3> out_third)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     gt_libc_page_heap_heap_lock(game, object);
-    const s32 status = signed_of(call_address(game, 0x08C7AB30u, {object->f2C, frame.at(0u), frame.at(4u), frame.at(8u)}).v0);
+    const s32 status = signed_of(call_address(game, 0x08C7AB30u, {object->f2C, address_of(local_0), address_of(local_4), frame.at(8u)}).v0);
     u32 success = 0u;
     if (status >= 0) {
-        const u32 second = word(game, frame.at(4u));
+        const u32 second = local_4;
         const u32 third = word(game, frame.at(8u));
-        const u32 first = word(game, frame.at(0u));
+        const u32 first = local_0;
         success = 1u;
         out_first->f0 = first;
         out_second->f0 = second;
@@ -210,14 +213,15 @@ GT_FUNCTION(0x08AC7384u, func_08AC7384, Word, (Game &game, Ptr<Object_08AC6FE0> 
 // gets the flag), 1 for two specific error codes (*a2 cleared), 2 for any other error (byte +0x28 set).
 GT_FUNCTION(0x08AC7548u, func_08AC7548, Word, (Game &game, Ptr<Object_08AC6FE0> object, Ptr<u8> buffer, Ptr<u32> destination)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     gt_libc_page_heap_heap_lock(game, object);
     const u32 handle = object->f2C;
-    put(game, frame.at(0u), 0u);
+    local_0 = 0u;
     put(game, frame.at(4u), 0u);
-    const u32 status = call_address(game, 0x08C7AB40u, {handle, buffer, destination, frame.at(0u), frame.at(4u)}).v0;
+    const u32 status = call_address(game, 0x08C7AB40u, {handle, buffer, destination, address_of(local_0), frame.at(4u)}).v0;
     u32 answer = 0u;
     if (signed_of(status) >= 0) {
-        object->f29 = word(game, frame.at(0u)) != 0u ? 1u : 0u;
+        object->f29 = local_0 != 0u ? 1u : 0u;
     } else if (status + 0x7F9CFFDDu < 2u) {
         *destination = 0u;
         answer = 1u;

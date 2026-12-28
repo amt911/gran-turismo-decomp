@@ -27,6 +27,29 @@ GT_FUNCTION(0x08B07ACCu, func_08B07ACC, Void, (Game &game, Ptr<Object_089AFA10_2
     float kept_f21 = 0.0f;
     float kept_f20 = 0.0f;
     GT_FRAME(0xF0u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
+    GT_LOCAL(u32, local_28, 0x28u);
+    GT_LOCAL(u32, local_2C, 0x2Cu);
+    GT_LOCAL(u32, local_30, 0x30u);
+    GT_LOCAL(u32, local_34, 0x34u);
+    GT_LOCAL(u32, local_38, 0x38u);
+    GT_LOCAL(u32, local_3C, 0x3Cu);
+    GT_LOCAL(u32, local_44, 0x44u);
+    GT_LOCAL(u32, local_48, 0x48u);
+    GT_LOCAL(u32, local_4C, 0x4Cu);
+    GT_LOCAL(u32, local_50, 0x50u);
+    GT_LOCAL(u32, local_54, 0x54u);
+    GT_LOCAL(u32, local_58, 0x58u);
+    GT_LOCAL(u32, local_5C, 0x5Cu);
     const float scale = psp_div(1.0f, f0);
     const float step = hot::psp_mul(scale, self->f4C);
     const s32 limit = signed_of(((static_cast<u32>(signed_of((self->f4 - self->f0)) >> 4)) * 0xB6DB6DB7u) - 6u);
@@ -53,13 +76,13 @@ GT_FUNCTION(0x08B07ACCu, func_08B07ACC, Void, (Game &game, Ptr<Object_089AFA10_2
     put(game, frame.at(0xA4u), record + 0x44u);
     put(game, frame.at(0x60u), leader);
     put(game, frame.at(0x68u), entry);
-    put(game, frame.at(0x4Cu), 0u);
-    put(game, frame.at(0x48u), entry);
-    put(game, frame.at(0x44u), record);
-    put(game, frame.at(0x50u), leader);
-    put(game, frame.at(0x54u), record);
-    put(game, frame.at(0x58u), entry);
-    put(game, frame.at(0x5Cu), 0u);
+    local_4C = 0u;
+    local_48 = entry;
+    local_44 = record;
+    local_50 = leader;
+    local_54 = record;
+    local_58 = entry;
+    local_5C = 0u;
     put(game, frame.at(0x64u), record);
     put(game, frame.at(0x6Cu), 0u);
     while (entry != 0u) {
@@ -70,15 +93,15 @@ GT_FUNCTION(0x08B07ACCu, func_08B07ACC, Void, (Game &game, Ptr<Object_089AFA10_2
             u32 writer = func_08B05788(game, self, entry, magic);
             Ptr<Object_08C49B00_1> node = bits(record->f0.f44) + (static_cast<u32>(first_child) << 3);
             {
-                const u32 stale = word(game, frame.at(0x20u));  // read before anything of this function writes it
-                put(game, frame.at(0x2Cu), 0u);
+                const u32 stale = local_20;  // read before anything of this function writes it
+                local_2C = 0u;
                 put(game, frame.at(0x70u), stale);
-                put(game, frame.at(0x28u), node);
-                put(game, frame.at(0x24u), record + 0x44u);
-                put(game, frame.at(0x30u), stale);
-                put(game, frame.at(0x34u), record + 0x44u);
-                put(game, frame.at(0x38u), node);
-                put(game, frame.at(0x3Cu), 0u);
+                local_28 = node;
+                local_24 = record + 0x44u;
+                local_30 = stale;
+                local_34 = record + 0x44u;
+                local_38 = node;
+                local_3C = 0u;
                 put(game, frame.at(0x74u), record + 0x44u);
                 put(game, frame.at(0x78u), node);
                 put(game, frame.at(0x7Cu), 0u);
@@ -86,15 +109,15 @@ GT_FUNCTION(0x08B07ACCu, func_08B07ACC, Void, (Game &game, Ptr<Object_089AFA10_2
             while (node != 0u) {
                 Ptr<Object_08B014BC_1> element = record->f60.f0 + static_cast<u32>(node->f4) * 84u;
                 {
-                    const u32 stale = word(game, frame.at(0u));
+                    const u32 stale = local_0;
                     put(game, frame.at(0x80u), stale);
-                    put(game, frame.at(0x0Cu), 0u);
-                    put(game, frame.at(0x08u), element);
-                    put(game, frame.at(0x04u), record + 0x60u);
-                    put(game, frame.at(0x10u), stale);
-                    put(game, frame.at(0x14u), record + 0x60u);
-                    put(game, frame.at(0x18u), element);
-                    put(game, frame.at(0x1Cu), 0u);
+                    local_C = 0u;
+                    local_8 = element;
+                    local_4 = record + 0x60u;
+                    local_10 = stale;
+                    local_14 = record + 0x60u;
+                    local_18 = element;
+                    local_1C = 0u;
                     put(game, frame.at(0x84u), record + 0x60u);
                     put(game, frame.at(0x88u), element);
                     put(game, frame.at(0x8Cu), 0u);

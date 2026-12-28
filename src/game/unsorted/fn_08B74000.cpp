@@ -14,7 +14,8 @@ using namespace structured;
 // Tags: 1 adds the operand to the built value, 2 copies a word of the object's old contents, 3 decodes the operand's string.
 GT_FUNCTION(0x08B7450Cu, func_08B7450C, Void, (Game &game, Ptr<Object_08B63574_1> object, Ptr<Object_08B7450C_1> table)) {
     GT_FRAME(0x520u);
-    const u32 length_out = frame.at(4u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, length_out, 4u);
     const u32 copy = frame.at(8u);
     for (u32 offset = 0u; offset < 0x4E8u; offset += 4u) put(game, copy + offset, word(game, object + offset));
 
@@ -23,8 +24,8 @@ GT_FUNCTION(0x08B7450Cu, func_08B7450C, Void, (Game &game, Ptr<Object_08B63574_1
     if (word(game, copy + 0x74u) == 0u) {
         source = object->f4CC;
         if (u8_at(game, 0x08D72BD1u) == 4u) {
-            put(game, frame.at(0u), source);
-            put(game, copy + 0x74u, frame.at(0u));
+            local_0 = source;
+            put(game, copy + 0x74u, address_of(local_0));
         } else {
             use_table = false;
         }
@@ -53,8 +54,8 @@ GT_FUNCTION(0x08B7450Cu, func_08B7450C, Void, (Game &game, Ptr<Object_08B63574_1
     if (!have_value) {
         // 0x08B77B04 does not return.
         if (announce) func_08B77B04(game);
-        const Ptr<Object_08B73D9C> start = func_08B727A4(game, source, length_out);
-        built = func_08B73ED0(game, start, start + word(game, length_out), copy, 0u);
+        const Ptr<Object_08B73D9C> start = func_08B727A4(game, source, address_of(length_out));
+        built = func_08B73ED0(game, start, start + length_out, copy, 0u);
     }
     object->f4CC = built;
 
@@ -66,8 +67,8 @@ GT_FUNCTION(0x08B7450Cu, func_08B7450C, Void, (Game &game, Ptr<Object_08B63574_1
             const Ptr<u8> slot = entry->f0;
             output->f0 = word(game, copy + slot * 4u);
         } else if (tag == 3u) {
-            const Ptr<Object_08B73D9C> start = func_08B727A4(game, entry->f0, length_out);
-            output->f0 = func_08B73ED0(game, start, start + word(game, length_out), copy, built);
+            const Ptr<Object_08B73D9C> start = func_08B727A4(game, entry->f0, address_of(length_out));
+            output->f0 = func_08B73ED0(game, start, start + length_out, copy, built);
         } else if (tag == 1u) {
             output->f0 = built + entry->f0;
         }
@@ -169,11 +170,11 @@ GT_FUNCTION(0x08B76638u, func_08B76638, Void, (Game &game, Ptr<Object_08B76150> 
                 take = record->f8[0u] != 0u;
             } else {
                 const u32 kind = encoding & 0xFFu;
-                const u32 decoded = frame.at(0x00u);
-                func_08B75DA0(game, kind, base, record + 8u, decoded);
+                GT_LOCAL(u32, decoded, 0u);
+                func_08B75DA0(game, kind, base, record + 8u, address_of(decoded));
                 const u32 size = func_08B75C8C(game, kind);
                 const u32 mask = size < 4u ? (1u << ((size << 3) & 31u)) - 1u : 0xFFFFFFFFu;
-                take = (word(game, decoded) & mask) != 0u;
+                take = (decoded & mask) != 0u;
             }
             if (take) {
                 const Ptr<Object_08B76638_list> list = list_slot->f0;

@@ -13,6 +13,7 @@ namespace {
 
 u32 holder_cast(Game &game, u32 out, u32 source, u32 class_of, u32 fallback, bool fallback_takes_source) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = word(game, source);
     if (object == 0u) {
         gt_core_holder_reset(game, out, 0u);
@@ -25,13 +26,13 @@ u32 holder_cast(Game &game, u32 out, u32 source, u32 class_of, u32 fallback, boo
         low_word_before(game, 1u);
         return 1u;
     }
-    call_address(game, fallback, {frame.at(0u), fallback_takes_source ? source : cls});
+    call_address(game, fallback, {address_of(local_0), fallback_takes_source ? source : cls});
     u32 holds = 0u;
-    if (const u32 made = word(game, frame.at(0u)); made != 0u) {
+    if (const u32 made = local_0; made != 0u) {
         gt_core_holder_reset(game, out, made);
         holds = 1u;
     }
-    gt_core_holder_destroy(game, frame.at(0u));
+    gt_core_holder_destroy(game, &local_0);
     return holds;
 }
 

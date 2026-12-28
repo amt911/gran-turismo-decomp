@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08936268 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B1.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/functions/0893.hpp"
@@ -114,13 +115,14 @@ GT_FUNCTION(0x08938DC8u, func_08938DC8, Void, (Game &game, u32 output, u32 a1)) 
 // its word +0x10, calls 0x08B10170 for `output` (a2) and returns `output`, else 0.
 GT_FUNCTION(0x08939044u, func_08939044, Word, (Game &game, u32, u32 owner, u32 output, u32 limit)) {
     GT_FRAME(0x120u);
+    GT_LOCAL(Object_08B10170, local_C0, 0xC0u);
     func_08B0EC60(game, frame.at(0x80u), owner);
     copy_words_755(game, frame.at(0x80u), frame.at(0u), 15u);
     if (word(game, frame.at(0x14u)) != 0u || limit < word(game, frame.at(0x10u))) {
         return 0u;
     }
-    func_08B10170(game, frame.at(0xC0u), owner, output, limit, 1u);
-    copy_words_755(game, frame.at(0xC0u), frame.at(0x40u), 15u);
+    func_08B10170(game, &local_C0, owner, output, limit, 1u);
+    copy_words_755(game, address_of(local_C0), frame.at(0x40u), 15u);
     return output;
 }
 

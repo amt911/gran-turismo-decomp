@@ -21,6 +21,7 @@ namespace {
 // non-null. v0 = 1 except when nothing was inserted.
 u32 assign_or_insert(Game &game, u32 out, u32 holder_ref, u32 kind_getter, u32 insert) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = word(game, holder_ref);
     u32 result = 1u;
     if (object == 0u) {
@@ -30,14 +31,14 @@ u32 assign_or_insert(Game &game, u32 out, u32 holder_ref, u32 kind_getter, u32 i
         if (gt_game_isInstanceOf(game, object, kind) != 0u) {
             gt_core_holder_reset(game, out, word(game, holder_ref));
         } else {
-            call_address(game, insert, {frame.at(0u), holder_ref});
-            const u32 value = word(game, frame.at(0u));
+            call_address(game, insert, {address_of(local_0), holder_ref});
+            const u32 value = local_0;
             if (value != 0u) {
                 gt_core_holder_reset(game, out, value);
             } else {
                 result = 0u;
             }
-            gt_core_holder_destroy(game, frame.at(0u));
+            gt_core_holder_destroy(game, &local_0);
         }
     }
     return result;

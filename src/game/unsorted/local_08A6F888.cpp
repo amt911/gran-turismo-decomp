@@ -15,10 +15,10 @@ namespace {
 // Writes to `out` a copy of the string of `source` with the 26 letters starting at `first_letter` shifted by `delta`.
 void convert_case(Game &game, u32 out, u32 source, u32 first_letter, u32 delta) {
     GT_FRAME(0x30u);
-    const u32 string_slot = frame.at(4u);
+    GT_LOCAL(u32, string_slot, 4u);
     const u32 holder = func_08A6BF80(game, source);
-    func_08B85EB8(game, string_slot, word(game, holder), frame.at(1u));
-    u32 data = word(game, string_slot);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&string_slot), word(game, holder), frame.at(1u));
+    u32 data = string_slot;
     const s32 length = s32_at(game, data - 0xCu);
     if (length > 0) {
         u32 converted = 0u;
@@ -27,13 +27,13 @@ void convert_case(Game &game, u32 out, u32 source, u32 first_letter, u32 delta) 
             bool past_end = index != 0u && !(index < word(game, data - 0xCu));
             if (!past_end) {
                 if (s32_at(game, data - 4u) >= 0) {
-                    func_08B88FF8(game, string_slot);
-                    data = word(game, string_slot);
+                    func_08B88FF8(game, &string_slot);
+                    data = string_slot;
                 }
                 const u32 character = static_cast<u32>(s8_at(game, data + index));
                 if (((character - first_letter) & 0xFFu) >= 0x1Au) {
                     ++index;
-                    data = word(game, string_slot);
+                    data = string_slot;
                     continue;
                 }
                 converted = static_cast<u32>(static_cast<s32>(static_cast<s8>(character + delta)));
@@ -46,16 +46,16 @@ void convert_case(Game &game, u32 out, u32 source, u32 first_letter, u32 delta) 
                 data = 0x08CB0794u;
             }
             if (s32_at(game, header + 8u) >= 0) {
-                func_08B88FF8(game, string_slot);
-                data = word(game, string_slot);
+                func_08B88FF8(game, &string_slot);
+                data = string_slot;
             }
             put8(game, data + index, converted);
             ++index;
-            data = word(game, string_slot);
+            data = string_slot;
         } while (static_cast<u32>(length) != index);
     }
-    func_08A6D2D4(game, out, string_slot);
-    data = word(game, string_slot);
+    func_08A6D2D4(game, out, &string_slot);
+    data = string_slot;
     const u32 representation = data - 0xCu;
     if (representation != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B8542C(game, representation);

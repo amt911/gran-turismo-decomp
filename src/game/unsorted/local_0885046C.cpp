@@ -50,7 +50,9 @@ u32 register_block_016(Game &game, u32 output, u32 handle, u32 list_address, u32
 // Returns the new count, or 0 when nothing is registered.
 GT_FUNCTION(0x0885046Cu, adhoc_init_04B808_getSettingInfoWing, Word, (Game &game, u32 output, Ptr<Object_0881BF5C_2> source)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088A5D0C> converted = resolve_016(game, frame.at(4u), source);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    const Ptr<Object_088A5D0C> converted = resolve_016(game, address_of(local_4), source);
     const Ptr<Object_0885046C_data> data = func_088A5D0C(game, converted);
     if (u8_at(game, data + 0x300u) == 0u) return 0u;
     const Ptr<Object_0885046C_block> block = func_08B2B5E0(game, 0x18u);
@@ -68,7 +70,7 @@ GT_FUNCTION(0x0885046Cu, adhoc_init_04B808_getSettingInfoWing, Word, (Game &game
     block->f8 = word_8;
     block->f10 = word_10;
     block->f14 = word_14;
-    return register_block_016(game, output, frame.at(0u), 0x08CE2CF0u, block);
+    return register_block_016(game, output, address_of(local_0), 0x08CE2CF0u, block);
 }
 
 // func_0896D850(this, x): inherits the low flag bits from its owner (func_08965CE0) when bit 12 of +0xE0

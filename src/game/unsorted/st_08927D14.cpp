@@ -251,8 +251,8 @@ GT_FUNCTION(0x089304D0u, func_089304D0, Word, (Game &game, Ptr<Object_08838DA8> 
     if (n <= 0) {
         return 0u;
     }
-    const u32 scratch = frame.at(0u);
-    put(game, scratch, flag);
+    GT_LOCAL(Object_08B1ED60, scratch, 0u);
+    scratch.f0 = flag;
     if (count <= 0) {
         return 1u;
     }
@@ -267,7 +267,7 @@ GT_FUNCTION(0x089304D0u, func_089304D0, Word, (Game &game, Ptr<Object_08838DA8> 
         const u32 divisor = func_08930458(game, first, second);
         u32 result = 0u;
         if (signed_of(divisor) > 0) {
-            const u32 value = flag != 0u ? func_08B1ED60(game, scratch)
+            const u32 value = flag != 0u ? func_08B1ED60(game, &scratch)
                                          : func_08B1ECC8(game);
             result = value % divisor;
         }

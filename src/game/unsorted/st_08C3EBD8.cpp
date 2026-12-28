@@ -151,7 +151,8 @@ GT_FUNCTION(0x08C40A80u, func_08C40A80, Word, (Game &game, Ptr<Object_08C40A80> 
     const u32 flag = a3;
     s32 count = signed_of(a1 - first) >> 2;
     GT_FRAME(0x30u);
-    put8(game, frame.at(0u), flag);
+    GT_LOCAL(u8, local_0, 0u);
+    local_0 = flag;
     if (count > 0) {
         const Ptr<u8> key = key_address->f0;
         do {
@@ -177,7 +178,8 @@ GT_FUNCTION(0x08C42424u, func_08C42424, DoubleWord, (Game &game, Ptr<Object_08C4
     const u32 flag = a3;
     s32 count = signed_of(a1 - first) >> 3;
     GT_FRAME(0x50u);
-    put8(game, frame.at(0x10u), flag);
+    GT_LOCAL(u8, local_10, 0x10u);
+    local_10 = flag;
     if (count > 0) {
         const Ptr<u8> key = key_address->f0;
         do {

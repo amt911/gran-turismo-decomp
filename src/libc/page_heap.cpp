@@ -288,12 +288,12 @@ GT_FUNCTION(0x08B356C8u, gt_libc_page_heap_insert_page, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x08B3564Cu, gt_libc_page_heap_alloc_block, Word, (Game &game, u32 name, u32 type, u32 size, u32 addr)) {
     GT_FRAME(0x30u);
     const u32 state = call_address(game, kSuspendIntr, {}).v0;
-    const u32 args = frame.at(0u);
-    put(game, args + 0x0u, name);
-    put(game, args + 0x4u, type);
-    put(game, args + 0x8u, size);
-    put(game, args + 0xCu, addr);
-    const u32 id = func_08B35598(game, args);
+    GT_LOCAL(Object_08B35598, args, 0u);
+    args.f0 = name;
+    args.f4 = type;
+    args.f8 = size;
+    args.fC = addr;
+    const u32 id = func_08B35598(game, &args);
     (void)call_address(game, kResumeIntr, {state});
     return id;
 }

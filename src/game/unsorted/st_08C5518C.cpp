@@ -102,9 +102,10 @@ GT_FUNCTION(0x08C55490u, func_08C55490, Void, (Game &game, Ptr<Object_08C550E4> 
 // something other than -1; -1 otherwise, setting bit 0 of the base's state when the method itself answered -1.
 GT_FUNCTION(0x08C565F4u, func_08C565F4, Word, (Game &game, Ptr<u32> object)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u8, local_0, 0u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(object), 1u);
-    if (u8_at(game, frame.at(0u)) == 0u) {
+    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    if (local_0 == 0u) {
         return 0xFFFFFFFFu;
     }
     const Ptr<Object_08C565F4_base> base = object + word(game, *object - 0xCu);
@@ -124,10 +125,11 @@ GT_FUNCTION(0x08C565F4u, func_08C565F4, Word, (Game &game, Ptr<u32> object)) {
 // On failure (no argument 1, or the call answers 0) sets bit 2 of the base's state. Returns the object.
 GT_FUNCTION(0x08C575B8u, func_08C575B8, Word, (Game &game, Ptr<u32> object, Ptr<Object_08B6065C_1> source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u8, local_0, 0u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(object), 0u);
+    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 0u);
     bool failed = source == 0u;
-    if (u8_at(game, frame.at(0u)) != 0u && source != 0u) {
+    if (local_0 != 0u && source != 0u) {
         const Ptr<Object_08C575B8_base> base = object + word(game, *object - 0xCu);
         failed = func_08B6065C(game, base->f78, source) == 0u;
     }
@@ -143,6 +145,7 @@ GT_FUNCTION(0x08C575B8u, func_08C575B8, Word, (Game &game, Ptr<u32> object, Ptr<
 GT_FUNCTION(0x08C59278u, func_08C59278, Word, (Game &game, Ptr<Object_08C59278> object, Ptr<Object_08C59278_1> first_pair, Ptr<Object_08C59278_2> second_pair, u32 a3)) {
     const u32 mode = a3 & 0xFFu;
     GT_FRAME(0x40u);
+    GT_LOCAL(u32[2], local_8, 8u);
     const Ptr<Object_08C59278_table> table = object->f0;
     const u32 second_low = second_pair->f0;
     const u32 first_high = first_pair->f4;
@@ -151,9 +154,9 @@ GT_FUNCTION(0x08C59278u, func_08C59278, Word, (Game &game, Ptr<Object_08C59278> 
     const u32 method = table->fC;
     put(game, frame.at(0x14u), first_high);
     put(game, frame.at(0x10u), first_low);
-    put(game, frame.at(0xCu), second_high);
-    put(game, frame.at(8u), second_low);
-    return call_pointer(game, method, {object, frame.at(0x10u), frame.at(8u), mode}).v0;
+    local_8[1] = second_high;
+    local_8[0] = second_low;
+    return call_pointer(game, method, {object, frame.at(0x10u), address_of(local_8[0]), mode}).v0;
 }
 
 } // namespace gt::game

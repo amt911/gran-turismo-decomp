@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A5.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/089A.hpp"
@@ -45,22 +46,23 @@ GT_FUNCTION(0x089377C4u, func_089377C4, Void, (Game &game, Ptr<Object_089364AC> 
 GT_FUNCTION(0x089ABDCCu, func_089ABDCC, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089ABDCC_1> holder)) {
     constexpr u32 kHeldLock = 0x08CF4ACCu;
     GT_FRAME(0x30u);
-    const u32 previous = frame.at(4u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A5BAD8, previous, 4u);
     const u32 slot = self + 0x68u;
-    func_089A6A7C(game, previous);
+    func_089A6A7C(game, &previous.f0);
     gt_libc_page_heap_heap_lock(game, kHeldLock);
-    if (previous != slot) gt_core_holder_reset(game, previous, bits(self->f18.f50));
-    const u32 held = word(game, frame.at(4u));
+    if (address_of(previous) != slot) gt_core_holder_reset(game, &previous, bits(self->f18.f50));
+    const u32 held = previous.f0;
     if (held != 0u) put8(game, self + 0x6Cu, func_089A7120(game, held));
-    func_089A7644(game, frame.at(0u), 0u);
-    if (slot != frame.at(0u)) gt_core_holder_reset(game, slot, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
+    func_089A7644(game, &local_0, 0u);
+    if (slot != address_of(local_0)) gt_core_holder_reset(game, slot, local_0);
+    gt_core_holder_destroy(game, &local_0);
     gt_libc_page_heap_heap_unlock(game, kHeldLock);
     func_08B1C47C(game);
-    Ptr<Object_089A6C20> old = word(game, frame.at(4u));
+    Ptr<Object_089A6C20> old = previous.f0;
     if (old != 0u) {
         func_089A81C4(game, old, self);
-        old = word(game, frame.at(4u));
+        old = previous.f0;
     }
     u32 next = holder->f0;
     if (next != 0u) {
@@ -75,12 +77,12 @@ GT_FUNCTION(0x089ABDCCu, func_089ABDCC, Void, (Game &game, Ptr<Object_08809BB0_1
         if (old == 0u) gt_core_null_object_check(game);
         func_089A6C20(game, old, 0u);
     }
-    const Ptr<Object_089A6C20> current = word(game, frame.at(4u));
+    const Ptr<Object_089A6C20> current = previous.f0;
     if (current != 0u) func_089A71C8(game, current, self);
     gt_libc_page_heap_heap_lock(game, kHeldLock);
-    if (slot != previous) gt_core_holder_reset(game, slot, word(game, frame.at(4u)));
+    if (slot != address_of(previous)) gt_core_holder_reset(game, slot, previous.f0);
     gt_libc_page_heap_heap_unlock(game, kHeldLock);
-    gt_core_holder_destroy(game, previous);
+    gt_core_holder_destroy(game, &previous.f0);
 }
 
 } // namespace gt::game

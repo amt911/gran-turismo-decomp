@@ -162,9 +162,11 @@ GT_FUNCTION(0x08ABC430u, func_08ABC430, Word, (Game &game, u32 key, Ptr<u32> a, 
 GT_FUNCTION(0x08ABC4C4u, func_08ABC4C4, Void, (Game &game, u32 key, u32 x, float pan, float pitch, float volume)) {
     u32 answer = 0u;
     GT_FRAME(0x30u);
-    answer = func_08ABC430(game, key, frame.at(0u), frame.at(4u));
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    answer = func_08ABC430(game, key, &local_0, &local_4);
     if (answer == 0u) return;
-    const Ptr<Object_08ABBFD8> voice = func_08ABBE00(game, word(game, frame.at(0u)), word(game, frame.at(4u)));
+    const Ptr<Object_08ABBFD8> voice = func_08ABBE00(game, local_0, local_4);
     if (voice == 0u) return;
     (void)func_08ABBF54(game, pointer_cast<Object_08ABBF54>(voice), pan, 1.0f);
     (void)func_08ABBF80(game, pointer_cast<Object_08ABBF80>(voice), pitch);
@@ -1201,6 +1203,9 @@ GT_FUNCTION(0x08ABE53Cu, func_08ABE53C, Word, (Game &game, u32 low, u32 high, Pt
 // in an order chosen by func_08B49688. A zero value goes to func_08B7C830 with the string at 0x08C906BC instead.
 GT_FUNCTION(0x08ABE8B8u, func_08ABE8B8, Void, (Game &game, u32 first, u32 second, Ptr<u8> buffer, u32 size)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(u32, local_24, 0x24u);
     if ((first | second) == 0u) {
         frame.close();
         func_08B7C830(game, buffer, 0x08C906BCu, size);
@@ -1211,8 +1216,8 @@ GT_FUNCTION(0x08ABE8B8u, func_08ABE8B8, Void, (Game &game, u32 first, u32 second
     const u32 high = static_cast<u32>(unpacked >> 32);
     put(game, frame.at(0x10u), low);
     put(game, frame.at(0x14u), high);
-    put(game, frame.at(0x20u), low);
-    put(game, frame.at(0x24u), high);
+    local_20 = low;
+    local_24 = high;
     const u32 sixth = u8_at(game, frame.at(0x16u));
     const u32 fifth = u8_at(game, frame.at(0x15u));
     const u32 fourth = u8_at(game, frame.at(0x14u));
@@ -1220,7 +1225,7 @@ GT_FUNCTION(0x08ABE8B8u, func_08ABE8B8, Void, (Game &game, u32 first, u32 second
     const u32 month = u8_at(game, frame.at(0x12u));
     const u32 year = static_cast<u32>(s16_at(game, frame.at(0x10u)));
     const u32 order = func_08B49688(game, word(game, 0x08D69524u));
-    put(game, frame.at(0u), sixth);
+    local_0 = sixth;
     if (order == 0u) {
         gt_libc_snprintf(game, buffer, size, 0x08CB46C4u, year, month, third, fourth, fifth);
     } else {

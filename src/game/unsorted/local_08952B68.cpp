@@ -88,6 +88,8 @@ constexpr Single kTwelfthThousandth = std::bit_cast<float>(0x39800000u);    // 1
 // record's targets with the per-gear rate tables, then the pedal, steering and brake values of the car's constants block.
 GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8> record)) {
     GT_FRAME(0xE0u);
+    GT_LOCAL(u8, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
     Ptr<CarState> constants = car->state;
     Ptr<CarRecord> chassis = car->record;
     // 0x08952B6C..0x08952C3C: 32 bytes copied (the original copies words when a1 is 4-aligned, halfwords otherwise,
@@ -677,8 +679,8 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
     // 0x08953CD0..0x08953D04: the position delta drives the physics helper, whose four outputs go to the frame.
     const Single position_now = Single(constants->f51C);
     const Single delta = pm(ps(position_now, single_at(game, frame.at(0x58u))), Single(constants->f4F8));
-    func_0894FE10(game, car, frame.at(4u), frame.at(0u), frame.at(8u), frame.at(0xCu), delta.v);
-    constants->f560 = float(single_at(game, frame.at(4u)));
+    func_0894FE10(game, car, &local_4, &local_0, frame.at(8u), frame.at(0xCu), delta.v);
+    constants->f560 = float(single_at(game, address_of(local_4)));
 
     // 0x08953CF8..0x08953DB4: the gear sub-state below 2 takes the pitch target from the helper's output.
     if (word(game, frame.at(0x38u)) < 2u) {
@@ -707,11 +709,11 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
     // two angles (0x08CF300C's dead zone) and their difference, then clamped.
     if (word(game, frame.at(0x34u)) < 2u) {
         bool clamp = true;
-        if (u8_at(game, frame.at(0u)) != 0u && u8_at(game, kState + 0x1C5u) != 0u && state38 == 3) {
+        if (local_0 != 0u && u8_at(game, kState + 0x1C5u) != 0u && state38 == 3) {
             constants->f520 = float(single_at(game, frame.at(0xCu)));
         } else {
             const Single dead = single_at(game, kK3);
-            const Single filtered = single_at(game, frame.at(4u));
+            const Single filtered = single_at(game, address_of(local_4));
             const Single first = filtered > dead ? filtered - dead : (filtered < -dead ? filtered + dead : 0.0f);
             const Single second = Single(constants->f6F8);
             const Single other = second > dead ? second - dead : (second < -dead ? second + dead : 0.0f);

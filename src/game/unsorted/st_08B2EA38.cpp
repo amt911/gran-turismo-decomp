@@ -96,12 +96,13 @@ GT_FUNCTION(0x08B30F84u, func_08B30F84, Word, (Game &game, Ptr<Object_08B2F44C> 
 // +4 is set and whose words at +8/+0xC equal the key, calls 0x08B31000(self, entry word 0, 0, 0).
 GT_FUNCTION(0x08B31150u, func_08B31150, Void, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2F5D0_1> source)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 packed = unaligned_word(game, source);
     const u32 byte5 = source->f5;
     const u32 byte4 = source->f4;
     s32 count = signed_of(self->f8F8);
     put(game, frame.at(4u), 0u);
-    put(game, frame.at(0u), packed);
+    local_0 = packed;
     put8(game, frame.at(4u), byte4);
     put8(game, frame.at(5u), byte5);
     if (count <= 0) return;
@@ -110,7 +111,7 @@ GT_FUNCTION(0x08B31150u, func_08B31150, Void, (Game &game, Ptr<Object_08B2F44C> 
         const Ptr<Object_08B31150_entry> entry = func_08B2F948(game, self, static_cast<u32>(index));
         const u32 link = entry->f4;
         ++index;
-        if (link != 0u && entry->f8 == word(game, frame.at(0u))) {
+        if (link != 0u && entry->f8 == local_0) {
             const u32 key_high = word(game, frame.at(4u));
             if (entry->fC == key_high) {
                 func_08B31000(game, self, entry->f0, 0u, 0u);

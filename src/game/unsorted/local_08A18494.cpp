@@ -21,81 +21,90 @@ float add_in_order(float a, float b) { return std::isnan(a) ? a + a : a + b; }
 GT_FUNCTION(0x08A18494u, func_08A18494, Void, (Game &game, Ptr<Object_08A17B38> self, Ptr<Object_08808D54> object)) {
     VisibleRegisters visible(game);
     GT_FRAME(0x50u);
+    GT_LOCAL(u8, local_0, 0u);
+    GT_LOCAL(u8, local_1, 1u);
+    GT_LOCAL(u8, local_2, 2u);
+    GT_LOCAL(u8, local_3, 3u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(u32, local_1C, 0x1Cu);
+    GT_LOCAL(u32, local_20, 0x20u);
+    GT_LOCAL(float, local_24, 0x24u);
     visible.set(0u, self);
     visible.set(1u, object);
-    const u32 x_slot = frame.at(4u);
-    const u32 y_slot = frame.at(8u);
-    const u32 width_slot = frame.at(0xCu);
-    const u32 height_slot = frame.at(0x10u);
-    func_08A1804C(game, self, object, x_slot, y_slot);
-    func_08A17CAC(game, pointer_cast<Object_08A17CAC>(self), object, width_slot, height_slot);
-    func_08A17CD8(game, pointer_cast<Object_08A17CD8>(self), object, frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu), frame.at(0x20u));
-    func_08A17D24(game, self, object, frame.at(0x24u), frame.at(0x28u));
-    func_08A17D50(game, pointer_cast<Object_08A17D50>(self), object, frame.at(0u), frame.at(1u));
-    func_08A17E90(game, self, object, frame.at(2u), frame.at(3u));
+    GT_LOCAL(float, x_slot, 4u);
+    GT_LOCAL(float, y_slot, 8u);
+    GT_LOCAL(float, width_slot, 0xCu);
+    GT_LOCAL(float, height_slot, 0x10u);
+    func_08A1804C(game, self, object, &x_slot, &y_slot);
+    func_08A17CAC(game, pointer_cast<Object_08A17CAC>(self), object, &width_slot, &height_slot);
+    func_08A17CD8(game, pointer_cast<Object_08A17CD8>(self), object, &local_14, &local_18, &local_1C, &local_20);
+    func_08A17D24(game, self, object, address_of(local_24), frame.at(0x28u));
+    func_08A17D50(game, pointer_cast<Object_08A17D50>(self), object, address_of(local_0), address_of(local_1));
+    func_08A17E90(game, self, object, address_of(local_2), address_of(local_3));
 
-    const float margin_width = static_cast<float>(signed_of(word(game, frame.at(0x14u)) + word(game, frame.at(0x18u))));
-    const float margin_height = static_cast<float>(signed_of(word(game, frame.at(0x1Cu)) + word(game, frame.at(0x20u))));
+    const float margin_width = static_cast<float>(signed_of(local_14 + local_18));
+    const float margin_height = static_cast<float>(signed_of(local_1C + local_20));
     const Ptr<Object_08A17D24_answer> child = self->f0;
     const bool fixed_width = child->f4 != 0u;
-    const float total_height = margin_height + float_at(game, height_slot);
-    float total_width = margin_width + float_at(game, width_slot);
+    const float total_height = margin_height + height_slot;
+    float total_width = margin_width + width_slot;
     if (fixed_width) {
         total_width = child->f10;
-        put_float(game, width_slot, total_width - margin_width);
+        width_slot = total_width - margin_width;
     }
-    if (u8_at(game, frame.at(0u)) != 0u) total_width = add_in_order(self->f4, total_width);
+    if (local_0 != 0u) total_width = add_in_order(self->f4, total_width);
 
     const u32 kind = func_08A17B38(game, self, object);
-    const float left = static_cast<float>(s32_at(game, frame.at(0x14u)));
+    const float left = static_cast<float>(s32_at(game, address_of(local_14)));
     if (kind == 2u) {
         const float far_edge = self->fC;
         const Ptr<Object_08A17D24_answer> layout = self->f0;
-        put_float(game, x_slot, (far_edge - total_width) + left);
+        x_slot = (far_edge - total_width) + left;
         self->fC = far_edge - (total_width + static_cast<float>(layout->f8));
     } else {
         const float near_edge = self->f8;
         const Ptr<Object_08A17D24_answer> layout = self->f0;
-        put_float(game, x_slot, near_edge + left);
+        x_slot = near_edge + left;
         self->f8 = add_in_order(total_width + static_cast<float>(layout->f8), near_edge);
     }
 
-    if (u8_at(game, frame.at(0u)) != 0u) {
-        if (u8_at(game, frame.at(2u)) != 0u) {
-            put_float(game, width_slot, add_in_order(self->f4, float_at(game, width_slot)));
+    if (local_0 != 0u) {
+        if (local_2 != 0u) {
+            width_slot = add_in_order(self->f4, width_slot);
         } else {
             const float scale = self->f4;
-            put_float(game, x_slot, add_in_order(psp_mul(scale, float_at(game, frame.at(0x24u))), float_at(game, x_slot)));
+            x_slot = add_in_order(psp_mul(scale, local_24), x_slot);
         }
     }
 
-    if (u8_at(game, frame.at(1u)) != 0u) {
+    if (local_1 != 0u) {
         const float top = self->f10;
         const float spare = (self->f14 - top) - total_height;
-        const bool stretch = u8_at(game, frame.at(3u)) != 0u;
-        const float margin_top = static_cast<float>(s32_at(game, frame.at(0x1Cu)));
+        const bool stretch = local_3 != 0u;
+        const float margin_top = static_cast<float>(s32_at(game, address_of(local_1C)));
         if (stretch) {
-            put_float(game, height_slot, add_in_order(float_at(game, height_slot), spare));
-            put_float(game, y_slot, top + margin_top);
+            height_slot = add_in_order(height_slot, spare);
+            y_slot = top + margin_top;
         } else {
-            put_float(game, y_slot, add_in_order(top + margin_top, psp_mul(spare, float_at(game, frame.at(0x28u)))));
+            y_slot = add_in_order(top + margin_top, psp_mul(spare, float_at(game, frame.at(0x28u))));
         }
     } else {
         const float bottom = self->f14;
         const float top = self->f10;
         if (0.0f < (bottom - top) - total_height) {
-            const float lowest = top + static_cast<float>(s32_at(game, frame.at(0x1Cu)));
-            if (float_at(game, y_slot) < lowest) {
-                put_float(game, y_slot, lowest);
+            const float lowest = top + static_cast<float>(s32_at(game, address_of(local_1C)));
+            if (y_slot < lowest) {
+                y_slot = lowest;
             } else {
-                const float highest = (bottom - static_cast<float>(s32_at(game, frame.at(0x20u)))) - float_at(game, height_slot);
-                if (highest < float_at(game, y_slot)) put_float(game, y_slot, highest);
+                const float highest = (bottom - static_cast<float>(s32_at(game, address_of(local_20)))) - height_slot;
+                if (highest < y_slot) y_slot = highest;
             }
         } else {
-            put_float(game, y_slot, top + static_cast<float>(s32_at(game, frame.at(0x1Cu))));
+            y_slot = top + static_cast<float>(s32_at(game, address_of(local_1C)));
         }
     }
-    func_08A1845C(game, self, object, float_at(game, x_slot), float_at(game, y_slot), float_at(game, width_slot), float_at(game, height_slot));
+    func_08A1845C(game, self, object, x_slot, y_slot, width_slot, height_slot);
 }
 
 } // namespace gt::game

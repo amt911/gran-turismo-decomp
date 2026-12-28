@@ -24,26 +24,26 @@ u32 swap_bytes(u32 value) {
 GT_FUNCTION(0x08A3E02Cu, MGpb_getKeyList, Word, (Game &game, u32 result_slot, u32 self_ref)) {
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     GT_FRAME(0x60u);
-    const u32 int_cell = frame.at(0x4u);     // the Int64 object Ref
-    const u32 text = frame.at(0x8u);         // the std::string
-    const u32 text_cell = frame.at(0xCu);    // the String object Ref
-    const u32 self = frame.at(0x10u);        // `self` cast
-    const u32 outer = frame.at(0x14u);       // the outer Array
+    GT_LOCAL(u32, int_cell, 4u);     // the Int64 object Ref
+    GT_LOCAL(u32, text, 8u);         // the std::string
+    GT_LOCAL(u32, text_cell, 0xCu);    // the String object Ref
+    GT_LOCAL(u32, self, 0x10u);        // `self` cast
+    GT_LOCAL(u32, outer, 0x14u);       // the outer Array
     const u32 pair_value = frame.at(0x18u);        // the pair_value Array
     const u32 allocator = frame.at(0x1u);    // the std::string allocator argument
     put(game, frame.at(0x20u), result_slot);
 
-    func_08A3D8B0(game, self, self_ref);
-    if (word(game, self) == 0u) (void)gt_core_null_object_check(game);
-    const Ptr<Object_08A3E02C_table> table = word(game, word(game, self) + 0x14u);
-    gt_core_holder_destroy(game, self);
+    func_08A3D8B0(game, &self, self_ref);
+    if (self == 0u) (void)gt_core_null_object_check(game);
+    const Ptr<Object_08A3E02C_table> table = word(game, self + 0x14u);
+    gt_core_holder_destroy(game, &self);
 
     const Ptr<Object_08A3E02C_native_table> native_table = table->f0;
     u32 count;
     if (native_table != 0u) count = native_table->fC;
     else count = swap_bytes(table->f4->fC);
 
-    func_08A98C1C(game, outer, count);
+    func_08A98C1C(game, &outer, count);
     if (static_cast<s32>(count) > 0) {
         for (u32 index = 0u; index != count; ++index) {
             func_08A98C1C(game, pair_value, 2u);
@@ -52,14 +52,14 @@ GT_FUNCTION(0x08A3E02Cu, MGpb_getKeyList, Word, (Game &game, u32 result_slot, u3
             u32 name;
             if (table->f0 != 0u) name = word(game, table->f0 + entry_offset + 0x10u);
             else name = swap_bytes(word(game, table->f4 + entry_offset + 0x20u));
-            func_08B85EB8(game, text, name, allocator);
-            func_08A6D2D4(game, text_cell, text);
-            if (first_slot != text_cell) (void)gt_core_holder_reset(game, first_slot, word(game, text_cell));
-            gt_core_holder_destroy(game, text_cell);
+            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), name, allocator);
+            func_08A6D2D4(game, &text_cell, &text);
+            if (first_slot != address_of(text_cell)) (void)gt_core_holder_reset(game, first_slot, text_cell);
+            gt_core_holder_destroy(game, &text_cell);
 
-            const u32 rep = word(game, text) - 0xCu;
+            const u32 rep = text - 0xCu;
             if (rep != kEmptyStringRep) {
-                if (static_cast<s32>(func_08B60804(game, word(game, text) - 4u, 0xFFFFFFFFu)) <= 0)
+                if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0)
                     func_08B8542C(game, rep);
             }
 
@@ -67,17 +67,17 @@ GT_FUNCTION(0x08A3E02Cu, MGpb_getKeyList, Word, (Game &game, u32 result_slot, u3
             u32 number;
             if (table->f0 != 0u) number = word(game, table->f0 + entry_offset + 0x18u);
             else number = swap_bytes(word(game, table->f4 + entry_offset + 0x28u));
-            func_08A83160(game, int_cell, 0u, number, static_cast<u32>(static_cast<s32>(number) >> 31));
-            if (second_slot != int_cell) (void)gt_core_holder_reset(game, second_slot, word(game, int_cell));
-            gt_core_holder_destroy(game, int_cell);
+            func_08A83160(game, &int_cell, 0u, number, static_cast<u32>(static_cast<s32>(number) >> 31));
+            if (second_slot != address_of(int_cell)) (void)gt_core_holder_reset(game, second_slot, int_cell);
+            gt_core_holder_destroy(game, &int_cell);
 
-            const u32 outer_slot = word(game, word(game, outer) + 0x14u) + index * 4u;
+            const u32 outer_slot = word(game, outer + 0x14u) + index * 4u;
             if (outer_slot != pair_value) (void)gt_core_holder_reset(game, outer_slot, word(game, pair_value));
             gt_core_holder_destroy(game, pair_value);
         }
     }
-    if (word(game, frame.at(0x20u)) != outer) (void)gt_core_holder_reset(game, word(game, frame.at(0x20u)), word(game, outer));
-    return gt_core_holder_destroy(game, outer);
+    if (word(game, frame.at(0x20u)) != address_of(outer)) (void)gt_core_holder_reset(game, word(game, frame.at(0x20u)), outer);
+    return gt_core_holder_destroy(game, &outer);
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088DE8D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B1.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/088E.hpp"
@@ -151,6 +152,7 @@ GT_FUNCTION(0x088E0A58u, func_088E0A58, Void, (Game &game, Ptr<Object_08865F04_2
 // when 0x088E8348 accepts its state (+0xC0, 0x2F8 bytes), queues task 0x088DCFD0 for it on +0x718 and marks it done.
 GT_FUNCTION(0x088E1404u, func_088E1404, Void, (Game &game, Ptr<Object_08865F04_2> owner)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_08B1A338_2, local_8, 8u);
     const u32 list_end = word(game, owner + 0x660u);
     const Ptr<Object_088E884C_1> list_begin = word(game, owner + 0x65Cu);
     const s32 room = signed_of(list_end - list_begin) >> 4;
@@ -178,9 +180,9 @@ GT_FUNCTION(0x088E1404u, func_088E1404, Void, (Game &game, Ptr<Object_08865F04_2
             func_08B2E05C(game);
             continue;
         }
-        put(game, frame.at(8u), 0x088DCFD0u);
-        put(game, frame.at(0xCu), entry);
-        func_08B1A338(game, frame.at(0u), address_of(owner->f718.f0), frame.at(8u));
+        local_8.f0 = 0x088DCFD0u;
+        local_8.f4 = entry;
+        func_08B1A338(game, frame.at(0u), address_of(owner->f718.f0), &local_8);
         release_block(game, word(game, frame.at(4u)));
         entry->f2C = 1u;
     }

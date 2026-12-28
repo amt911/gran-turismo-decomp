@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A4BCF0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08AC.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08C1.hpp"
 #include "gt/functions/08A4.hpp"
@@ -56,10 +57,10 @@ GT_FUNCTION(0x08A4C1E0u, pdistd_GetDiskFreeSize, Void, (Game &game, u32 destinat
     const u32 text = frame.at(8u);
     call_virtual(game, source, 0x0Cu, {text, source});
     const u64 number = func_08B0EA60(game, word(game, text));
-    const u32 made = frame.at(4u);
-    func_08A83160(game, made, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32));
-    if (destination != made) gt_core_holder_reset(game, destination, word(game, made));
-    gt_core_holder_destroy(game, made);
+    GT_LOCAL(u32, made, 4u);
+    func_08A83160(game, &made, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32));
+    if (destination != address_of(made)) gt_core_holder_reset(game, destination, made);
+    gt_core_holder_destroy(game, &made);
       // the empty string it is compared with
     release_string_093(game.rt, game.ctx, word(game, text), frame.at(0u));
 }
@@ -82,10 +83,10 @@ GT_FUNCTION(0x08A4C40Cu, pdistd_DecodeBase64, Void, (Game &game, u32 destination
     if (size >= 0) {
         const Ptr<Object_0880D054_2> copy = func_08B2B5E0(game, static_cast<u32>(size));
         gt_libc_memcpy(game, copy, address_of(buffer->f0), static_cast<u32>(size));
-        const u32 made = frame.at(4u);
-        func_08A44D9C(game, made, copy, static_cast<u32>(size), 1u);
-        if (destination != made) gt_core_holder_reset(game, destination, word(game, made));
-        gt_core_holder_destroy(game, made);
+        GT_LOCAL(u32, made, 4u);
+        func_08A44D9C(game, &made, copy, static_cast<u32>(size), 1u);
+        if (destination != address_of(made)) gt_core_holder_reset(game, destination, made);
+        gt_core_holder_destroy(game, &made);
     }
     gt_libc_free(game, buffer);
       // the empty string it is compared with
@@ -96,25 +97,25 @@ GT_FUNCTION(0x08A4C40Cu, pdistd_DecodeBase64, Void, (Game &game, u32 destination
 // count >= 2), waits for its answer and stores the fixed string for that answer in `destination`.
 GT_FUNCTION(0x08A4C9A4u, MSystemDialog_open, Word, (Game &game, u32 destination, s32 count, Ptr<Object_08A4C9A4_2> sources)) {
     GT_FRAME(0x40u);
-    const u32 state = frame.at(0x14u);
-    func_08ACCAB4(game, state);
+    GT_LOCAL(Object_08ACC6B4, state, 0x14u);
+    func_08ACCAB4(game, address_of(state));
 
     if (count == 1) {
         const u32 source = sources->f0;
         if (source == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, source, 0x3Cu, {source}).v0;
-        func_08ACC8C0(game, state, 0u, value);
+        func_08ACC8C0(game, &state, 0u, value);
     } else if (count >= 2) {
         const u32 first = sources->f0;
         if (first == 0u) gt_core_null_object_check(game);
-        const u32 letters = frame.at(0x0Cu);
-        call_virtual(game, first, 0x0Cu, {letters, first});
+        GT_LOCAL(u32, letters, 0xCu);
+        call_virtual(game, first, 0x0Cu, {address_of(letters), first});
 
-        const s32 length = s32_at(game, word(game, letters) - 0xCu);
+        const s32 length = s32_at(game, letters - 0xCu);
         // A string whose count (data - 4) is not negative is made private before a letter is read.
         const auto letter = [&](u32 index) {
-            if (s32_at(game, word(game, letters) - 4u) >= 0) func_08B88FF8(game, letters);
-            return s8_at(game, word(game, letters) + index);
+            if (s32_at(game, letters - 4u) >= 0) func_08B88FF8(game, &letters);
+            return s8_at(game, letters + index);
         };
         u32 flags = 0u;
         if (length > 0 && letter(0u) == 'N') flags = 1u;
@@ -123,39 +124,39 @@ GT_FUNCTION(0x08A4C9A4u, MSystemDialog_open, Word, (Game &game, u32 destination,
 
         const u32 second = sources->f4;
         if (second == 0u) gt_core_null_object_check(game);
-        const u32 text = frame.at(0x10u);
-        call_virtual(game, second, 0x0Cu, {text, second});
-        func_08ACC8D8(game, state, flags, word(game, text));
-        release_string_093(game.rt, game.ctx, word(game, text), frame.at(2u));
-        release_string_093(game.rt, game.ctx, word(game, letters), frame.at(1u));
+        GT_LOCAL(u32, text, 0x10u);
+        call_virtual(game, second, 0x0Cu, {address_of(text), second});
+        func_08ACC8D8(game, &state, flags, text);
+        release_string_093(game.rt, game.ctx, text, frame.at(2u));
+        release_string_093(game.rt, game.ctx, letters, frame.at(1u));
     }
 
     // -1 means no answer yet.
-    while (func_08ACC93C(game, state) == 0xFFFFFFFFu) {
+    while (func_08ACC93C(game, &state) == 0xFFFFFFFFu) {
         func_08B2E2B8(game, 0x3E8u);
         if (func_08B1A844(game) != 0u) {
-            func_08ACC624(game, state);
+            func_08ACC624(game, pointer_cast<Object_08ACC624>(&state));
             break;
         }
     }
 
     u32 answer_string;
-    switch (func_08ACC93C(game, state)) {
+    switch (func_08ACC93C(game, &state)) {
     case 0u: answer_string = 0x08CAF0ECu; break;
     case 1u: answer_string = 0x08CAF0F4u; break;
     case 2u: answer_string = 0x08CAF0F8u; break;
     case 3u: answer_string = 0x08CAF0DCu; break;
     default: answer_string = 0x08CAF0E4u; break;
     }
-    const u32 literal = frame.at(4u);
-    func_08B85EB8(game, literal, answer_string, frame.at(3u));
-    const u32 made = frame.at(8u);
-    func_08A6D2D4(game, made, literal);
-    if (destination != made) gt_core_holder_reset(game, destination, word(game, made));
-    gt_core_holder_destroy(game, made);
+    GT_LOCAL(u32, literal, 4u);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&literal), answer_string, frame.at(3u));
+    GT_LOCAL(u32, made, 8u);
+    func_08A6D2D4(game, &made, &literal);
+    if (destination != address_of(made)) gt_core_holder_reset(game, destination, made);
+    gt_core_holder_destroy(game, &made);
       // the empty string it is compared with
-    release_string_093(game.rt, game.ctx, word(game, literal), frame.at(0u));
-    return func_08ACC6BC(game, state);
+    release_string_093(game.rt, game.ctx, literal, frame.at(0u));
+    return func_08ACC6BC(game, &state);
 }
 
 // Calls 0x08A4D79C on the object with `setting`, then copies the object's floats at +0x34 / +0x38 to *out_x / *out_y.
@@ -190,16 +191,16 @@ GT_FUNCTION(0x08A4DDB8u, func_08A4DDB8, Void, (Game &game, Ptr<Object_08A4CD1C> 
 GT_FUNCTION(0x08A4E58Cu, func_08A4E58C, Void, (Game &game, Ptr<Object_08A4CDD8> object, u32 text, u32 a2)) {
     const u32 inverted = (a2 & 0xFFu) ^ 1u;
     GT_FRAME(0x40u);
-    const u32 scratch = frame.at(0u);
-    func_08A4DEC8(game, scratch, object, inverted);
+    GT_LOCAL(Object_08A4DE78, scratch, 0u);
+    func_08A4DEC8(game, &scratch, object, inverted);
     if ((object->f58 & 0x1000u) != 0u) {
-        func_08A4E198(game, scratch, text);
+        func_08A4E198(game, pointer_cast<Object_08A4DFB4>(&scratch), text);
     } else {
         const u32 length = gt_libc_strlen(game, text);
-        func_08A4E084(game, scratch, text, length);
+        func_08A4E084(game, &scratch, text, length);
     }
     func_08A4E6F4(game, object, 0u, inverted);
-    func_08A4DF28(game, scratch);
+    func_08A4DF28(game, &scratch);
 }
 
 } // namespace gt::game

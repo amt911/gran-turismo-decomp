@@ -66,15 +66,15 @@ GT_FUNCTION(0x08A4101Cu, func_08A4101C, Void, (Game &game, Ptr<u32> owner, Ptr<O
 // the holder and returns object.
 GT_FUNCTION(0x08A41348u, func_08A41348, Void, (Game &game, u32 object, Ptr<Object_08A40FB0_1> source, u32 a2)) {
     GT_FRAME(0x20u);
-    const u32 holder = frame.at(0u);
-    func_08A4101C(game, holder, source, a2);
-    const Ptr<Object_08A40BF8> result = word(game, holder);
+    GT_LOCAL(u32, holder, 0u);
+    func_08A4101C(game, &holder, source, a2);
+    const Ptr<Object_08A40BF8> result = holder;
     if (result == 0u) {
         func_08A40C14(game, object, 0x08CF6ED8u);
     } else {
         func_08A41258(game, object, result, 0u);
     }
-    gt_core_holder_destroy(game, holder);
+    gt_core_holder_destroy(game, &holder);
 }
 
 // Constructor body: runs 0x08A76ACC(self), installs the vtable 0x08CB88A8 and sets up two empty list headers at self + 0x14
@@ -108,10 +108,10 @@ GT_FUNCTION(0x08A43180u, func_08A43180, Void, (Game &game, Ptr<Object_08A418CC> 
 GT_FUNCTION(0x08A43F60u, MCipher_decrypt, Void, (Game &game, u32 out, s32 argc, Ptr<Object_08A43F60_2> args)) {
     GT_FRAME(0x40u);
     if (argc <= 0) return;
-    const u32 factory_holder = frame.at(4u);
-    const u32 text_holder = frame.at(0u);
-    func_08A44CCC(game, factory_holder);
-    const Ptr<Object_08A43F60_factory> factory = word(game, factory_holder);
+    GT_LOCAL(u32, factory_holder, 4u);
+    GT_LOCAL(u32, text_holder, 0u);
+    func_08A44CCC(game, &factory_holder);
+    const Ptr<Object_08A43F60_factory> factory = factory_holder;
     if (factory == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A43F60_factory_table> factory_table = factory->f0;
     const u32 create = factory_table->fE0;
@@ -122,11 +122,11 @@ GT_FUNCTION(0x08A43F60u, MCipher_decrypt, Void, (Game &game, u32 out, s32 argc, 
     if (object == 0u) gt_core_null_object_check(game);
     const u32 length = call_virtual(game, object, 0xD8u, {object}).v0;
     call_address(game, create, {factory, 0u, name, length});
-    Ptr<Object_08A43F60_current> current = word(game, factory_holder);
+    Ptr<Object_08A43F60_current> current = factory_holder;
     const Ptr<Object_08A43F60_current> previous = current;
     if (current == 0u) {
         gt_core_null_object_check(game);
-        current = word(game, factory_holder);
+        current = factory_holder;
     }
     const Ptr<Object_08B2A680> data = previous->f14;
     if (current == 0u) gt_core_null_object_check(game);
@@ -140,12 +140,12 @@ GT_FUNCTION(0x08A43F60u, MCipher_decrypt, Void, (Game &game, u32 out, s32 argc, 
         level = call_virtual(game, second, 0x3Cu, {second}).v0;
     }
     if (func_08B2A7EC(game, buffer, bound, data, size, level) != 0u) {
-        func_08A44D9C(game, text_holder, buffer, bound, 1u);
-        const u32 built = word(game, text_holder);
-        if (out != text_holder) gt_core_holder_reset(game, out, built);
-        gt_core_holder_destroy(game, text_holder);
+        func_08A44D9C(game, &text_holder, buffer, bound, 1u);
+        const u32 built = text_holder;
+        if (out != address_of(text_holder)) gt_core_holder_reset(game, out, built);
+        gt_core_holder_destroy(game, &text_holder);
     }
-    gt_core_holder_destroy(game, factory_holder);
+    gt_core_holder_destroy(game, &factory_holder);
 }
 
 // Destructor helper: when the byte flag at self + 0x1C is set, frees the member at self + 0x14 (guest::free) and clears that

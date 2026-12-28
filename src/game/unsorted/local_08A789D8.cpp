@@ -17,16 +17,16 @@ u32 virtual_name_assign_u32(Game &game, u32 self, u32 a1, u32 message, u32 slot,
     u32 answer = 0u;
     u32 kept_v1 = 0u;
     GT_FRAME(0x20u);
-    const u32 temporary = frame.at(0u);
+    GT_LOCAL(u32, temporary, 0u);
     const u32 object = word(game, a1);
     if (object == 0u) gt_core_null_object_check(game);
     kept_v1 = word(game, object);
     answer = word(game, kept_v1 + slot);
     const GuestResult got = call_pointer(game, answer, {object});
     low_word_before(game, got.v0);
-    call_address(game, maker, {temporary, got.v0});
-    if (self != temporary) gt_core_holder_reset(game, self, word(game, temporary));
-    return gt_core_holder_destroy(game, temporary);
+    call_address(game, maker, {address_of(temporary), got.v0});
+    if (self != address_of(temporary)) gt_core_holder_reset(game, self, temporary);
+    return gt_core_holder_destroy(game, &temporary);
 }
 
 } // namespace

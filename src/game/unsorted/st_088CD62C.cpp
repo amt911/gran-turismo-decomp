@@ -138,6 +138,7 @@ GT_FUNCTION(0x088D2E78u, func_088D2E78, Void, (Game &game, Ptr<Object_088D2A74> 
 // when it is set, moves the float at +4 on by 3 and calls 0x088D2D10 with a stack record. Returns the object.
 GT_FUNCTION(0x088D3424u, func_088D3424, Void, (Game &game, Ptr<Object_088D2FC8> self, Ptr<Object_088D2A74> owner, u32 flag, u32 value)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(Object_088D2D10_1, local_0, 0u);
     func_088D2F9C(game, pointer_cast<Object_088D2F9C>(self));
     const Ptr<Object_08865F04_2> head = owner->f0;
     const Ptr<Object_088CEF14_4> manager = word(game, head + 0x14u);
@@ -153,10 +154,10 @@ GT_FUNCTION(0x088D3424u, func_088D3424, Void, (Game &game, Ptr<Object_088D2FC8> 
     }
     if (self->f20 != 0u) {
         const float moved = self->f0.y + 3.0f;
-        put(game, frame.at(0x34u), 0xFFFFFFFFu);
-        put(game, frame.at(0x30u), 0u);
+        local_0.f34 = 0xFFFFFFFFu;
+        local_0.f30 = 0u;
         self->f0.y = moved;
-        func_088D2D10(game, pointer_cast<Object_088D2D10>(listener), frame.at(0u), address_of(self->f0));
+        func_088D2D10(game, pointer_cast<Object_088D2D10>(listener), &local_0, address_of(self->f0));
     }
 }
 

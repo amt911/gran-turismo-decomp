@@ -53,10 +53,10 @@ GT_FUNCTION(0x088184F0u, func_088184F0, Void, (Game &game, Ptr<Object_08817A5C> 
 GT_FUNCTION(0x08818680u, MCalendar_dateToDay, Word, (Game &game, u32 destination, s32 mode, Ptr<u32> holders)) {
     GT_FRAME(0x30u);
     if (mode < 3) {
-        const u32 temporary = frame.at(0u);
-        func_08A76AAC(game, temporary, 0x08CF6ED8u);
-        if (destination != temporary) gt_core_holder_reset(game, destination, word(game, temporary));
-        return gt_core_holder_destroy(game, temporary);
+        GT_LOCAL(u32, temporary, 0u);
+        func_08A76AAC(game, address_of(temporary), 0x08CF6ED8u);
+        if (destination != address_of(temporary)) gt_core_holder_reset(game, destination, temporary);
+        return gt_core_holder_destroy(game, &temporary);
     }
     u32 answers[3];
     for (u32 i = 0u; i < 3u; ++i) {
@@ -64,11 +64,11 @@ GT_FUNCTION(0x08818680u, MCalendar_dateToDay, Word, (Game &game, u32 destination
         if (object == 0u) gt_core_null_object_check(game);
         answers[i] = call_virtual(game, object, 0x3Cu, {object}).v0;
     }
-    const u32 temporary = frame.at(4u);
+    GT_LOCAL(u32, temporary, 4u);
     const u32 built = func_08B1B2F4(game, answers[0], answers[1], answers[2]);
-    func_08A5FA8C(game, temporary, built);
-    if (destination != temporary) gt_core_holder_reset(game, destination, word(game, temporary));
-    return gt_core_holder_destroy(game, temporary);
+    func_08A5FA8C(game, &temporary, built);
+    if (destination != address_of(temporary)) gt_core_holder_reset(game, destination, temporary);
+    return gt_core_holder_destroy(game, &temporary);
 }
 
 // Initialises the object a0 for a1 entries of 34 bytes: clears its two 0x190-byte tables at +0x34 and +0x1C4, allocates the
@@ -135,20 +135,20 @@ GT_FUNCTION(0x0881C378u, func_0881C378, Void, (Game &game, Ptr<Object_0881C378> 
 GT_FUNCTION(0x0881E8E4u, MCarCollection_getFavoriteByIndex, Void, (Game &game, u32 destination, u32 a1, s32 count, Ptr<Object_0881E8E4_3> object_pointer)) {
     GT_FRAME(0x30u);
     if (count <= 0) return;
-    const u32 text_holder = frame.at(4u);
-    func_0881BD98(game, text_holder, a1);
-    const Ptr<Object_0881B068> text = word(game, text_holder);
+    GT_LOCAL(u32, text_holder, 4u);
+    func_0881BD98(game, &text_holder, a1);
+    const Ptr<Object_0881B068> text = text_holder;
     if (text == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881AF04> number = func_0881B068(game, text);
-    gt_core_holder_destroy(game, text_holder);
+    gt_core_holder_destroy(game, &text_holder);
     const u32 object = object_pointer->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 collection = call_virtual(game, object, 0x3Cu, {object}).v0;
     const Ptr<Object_08857B24_1> favorite = CarCollection_get_favorite_by_index(game, number, collection);
-    const u32 result = frame.at(0u);
-    func_08857EE4(game, result, favorite, 0u);
-    if (destination != result) gt_core_holder_reset(game, destination, word(game, result));
-    gt_core_holder_destroy(game, result);
+    GT_LOCAL(u32, result, 0u);
+    func_08857EE4(game, address_of(result), favorite, 0u);
+    if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
+    gt_core_holder_destroy(game, &result);
 }
 
 // Static init / exit of the globals at 0x08CE2AD8: (1, 0xFFFF) sets up 0x08CE2AE0 and clears the two pointers; (0, 0xFFFF)
@@ -180,11 +180,11 @@ GT_FUNCTION(0x08820D1Cu, func_08820D1C, Void, (Game &game, u32 owner, u32 key)) 
     const u32 source = func_08820AC0(game);  // the asm sets no argument here
     if (target == 0u || source == 0u) return;
     const u32 name = frame.at(4u);
-    const u32 value = frame.at(8u);
+    GT_LOCAL(u32, value, 8u);
     func_08B85EB8(game, name, owner, frame.at(1u));
-    func_0899C764(game, value, target, source, name, key);
-    func_089A9324(game, target, value);
-    gt_core_holder_destroy(game, value);
+    func_0899C764(game, address_of(value), target, source, name, key);
+    func_089A9324(game, target, &value);
+    gt_core_holder_destroy(game, &value);
     // The string's header is 12 bytes before its text; the shared empty one is not counted.
     const u32 text = word(game, name);
     const u32 header = text - 0xCu;

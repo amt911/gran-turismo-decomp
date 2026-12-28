@@ -44,6 +44,10 @@ GT_FUNCTION(0x0887AB44u, func_0887AB44, Void, (Game &game, Ptr<Object_0887AA74> 
 // (+0x50) the 64-bit value 0x088854A8 gives for `value` on the owner's list. Returns the object.
 GT_FUNCTION(0x0887FA54u, func_0887FA54, Word, (Game &game, Ptr<Object_0887F704> object, Ptr<Object_0887FA54_1> owner, u32 value)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
     const Ptr<Object_08BA47E0> created = static_cast<u32>(func_08B62344(game, 0x60u));
     created->f0 = 0x08CC1218u;
     object->f0 = created;
@@ -58,10 +62,10 @@ GT_FUNCTION(0x0887FA54u, func_0887FA54, Word, (Game &game, Ptr<Object_0887F704> 
     const u64 entry = func_088854A8(game, address_of(owner->f74->f4));
     const u32 low = static_cast<u32>(entry);
     const u32 high = static_cast<u32>(entry >> 32);
-    put(game, frame.at(0x0u), low);
-    put(game, frame.at(0x4u), high);
-    put(game, frame.at(0x10u), low);
-    put(game, frame.at(0x14u), high);
+    local_0 = low;
+    local_4 = high;
+    local_10 = low;
+    local_14 = high;
     block->f50 = low;
     block->f54 = high;
     func_08B4E648(game, block + 0x10u);

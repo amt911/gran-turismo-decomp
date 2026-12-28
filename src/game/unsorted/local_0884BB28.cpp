@@ -30,19 +30,19 @@ using namespace structured;
 // release's result. The source word and the slot object are passed on.
 GT_FUNCTION(0x0884BB28u, MRaceParameter_getHashCodeForOnline, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
-    const u32 temporary = frame.at(0u);
-    const u32 slot = frame.at(4u);
-    func_08847008(game, temporary, source);
-    const u32 object = word(game, temporary);
+    GT_LOCAL(u32, temporary, 0u);
+    GT_LOCAL(u32, slot, 4u);
+    func_08847008(game, &temporary, source);
+    const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult found = call_address(game, 0x08846E50u, {object});
     const u64 value = func_088D4810(game, found.v0);
     const u32 low = static_cast<u32>(value);
     const u32 high = static_cast<u32>(value >> 32);
-    adhoc_new_long_object(game, slot, found.a1, low, high);
-    if (destination != slot) gt_core_holder_reset(game, destination, word(game, slot));
-    gt_core_holder_destroy(game, slot);
-    return gt_core_holder_destroy(game, temporary);
+    adhoc_new_long_object(game, &slot, found.a1, low, high);
+    if (destination != address_of(slot)) gt_core_holder_reset(game, destination, slot);
+    gt_core_holder_destroy(game, &slot);
+    return gt_core_holder_destroy(game, &temporary);
 }
 
 // Destroys the object at self: frees the blocks at +0xC and +8 (when set, clearing +4 first and the slot after), then
@@ -143,6 +143,8 @@ GT_FUNCTION(0x08A629FCu, func_08A629FC, Void, (Game &game, Ptr<Object_08A629FC> 
 // 0x08B566BC on the record and finishes with 0x08B053E8(self->0xD8) and 0x08B56940.
 GT_FUNCTION(0x08B05444u, func_08B05444, Void, (Game &game, Ptr<Object_08AFD524> self)) {
     GT_FRAME(0x70u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const bool flagged = (self->fE2 & 4u) != 0u;
     func_08B5A838(game, flagged ? 0.0f : 1.0f, flagged ? 1.0f : 0.0f, 0.0f, 1.0f);
     func_08B569A0(game);
@@ -151,8 +153,8 @@ GT_FUNCTION(0x08B05444u, func_08B05444, Void, (Game &game, Ptr<Object_08AFD524> 
     const Ptr<Vector3> high = static_cast<u32>(value >> 32);
     put(game, frame.at(0x50u), low);
     put(game, frame.at(0x54u), high);
-    put(game, frame.at(0u), low);
-    put(game, frame.at(4u), high);
+    local_0 = low;
+    local_4 = high;
     func_08C46184(game, frame.at(8u), low, high);
     func_08B566BC(game, frame.at(8u));
     func_08B053E8(game, self->fD8);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088F381C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/shared.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/08BA.hpp"
@@ -36,34 +37,41 @@ using namespace st_088F381C_r155;
 // gets the segment's unit normal, -(normal . start) at +0xC, 0.5, 0.5, 0 and t0 is returned; otherwise -1.
 GT_FUNCTION(0x088FA60Cu, func_088FA60C, Word, (Game &game, Ptr<Object_088FA60C> self, Ptr<Object_088FA60C_1> out, Ptr<Object_088FA60C_2> origin, u32 target, u32 answer)) {
     GT_FRAME(0xD0u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32[5], local_18, 0x18u);
+    GT_LOCAL(Vector3, local_2C, 0x2Cu);
+    GT_LOCAL(Object_088FAD1C, local_80, 0x80u);
 
     const u64 motion = func_08BAC270(game, target, origin);
     const Ptr<float> motion_low = static_cast<u32>(motion);
     const Ptr<float> motion_high = static_cast<u32>(motion >> 32);
     put(game, frame.at(0x70u), motion_low);
-    put(game, frame.at(0x18u), motion_low);
-    put(game, frame.at(0x4u), frame.at(0x18u));
+    local_18[0] = motion_low;
+    local_4 = address_of(local_18[0]);
     put(game, frame.at(0x74u), motion_high);
-    put(game, frame.at(0x1Cu), motion_high);
-    func_08BAC428(game, frame.at(0x2Cu), motion_low, motion_high);
+    local_18[1] = motion_high;
+    func_08BAC428(game, &local_2C.x, motion_low, motion_high);
 
-    const float minus_x = -float_at(game, frame.at(0x2Cu));
+    const float minus_x = -local_2C.x;
     const Ptr<Object_088FAD1C_1> segments = self->f4;
-    const float motion_z = float_at(game, frame.at(0x34u));
+    const float motion_z = local_2C.z;
     put_float(game, frame.at(0x40u), motion_z);
     put_float(game, frame.at(0x44u), minus_x);
     put_float(game, frame.at(0x38u), motion_z);
     put_float(game, frame.at(0x3Cu), minus_x);
     put(game, frame.at(0x10u), answer);
     put(game, frame.at(0x14u), answer);
-    func_088FAD1C(game, frame.at(0x80u), segments, frame.at(0x10u));
+    func_088FAD1C(game, &local_80, segments, frame.at(0x10u));
 
-    const Ptr<Object_088FA60C_points> points = word(game, frame.at(0x80u));
-    Ptr<s16> cursor = word(game, frame.at(0x84u));
-    const u32 end = word(game, frame.at(0x88u));
-    put(game, frame.at(0x20u), points);
-    put(game, frame.at(0x24u), cursor);
-    put(game, frame.at(0x28u), end);
+    const Ptr<Object_088FA60C_points> points = local_80.f0;
+    Ptr<s16> cursor = local_80.f4;
+    const u32 end = local_80.f8;
+    local_18[2] = points;
+    local_18[3] = cursor;
+    local_18[4] = end;
 
     u32 result = 0xFFFFFFFFu;
     while (cursor < end && points != 0u) {
@@ -90,8 +98,8 @@ GT_FUNCTION(0x088FA60Cu, func_088FA60C, Word, (Game &game, Ptr<Object_088FA60C> 
         const u32 pair_high = static_cast<u32>(pair >> 32);
         put(game, frame.at(0x70u), pair_low);
         put(game, frame.at(0x74u), pair_high);
-        put(game, frame.at(0x8u), pair_low);
-        put(game, frame.at(0xCu), pair_high);
+        local_8 = pair_low;
+        local_C = pair_high;
         func_08BBBF50(game, frame.at(0x58u), pair_low, pair_high);
 
         const float side_first = float_at(game, frame.at(0x58u)) + float_at(game, frame.at(0x5Cu));
@@ -108,16 +116,16 @@ GT_FUNCTION(0x088FA60Cu, func_088FA60C, Word, (Game &game, Ptr<Object_088FA60C> 
         const float start_z = points->f0[index].f8;
         const float end_z = float_at(game, second + 8u);
         const float start_x = points->f0[index].f0;
-        put_float(game, frame.at(0x30u), 0.0f);
-        put_float(game, frame.at(0x2Cu), end_z - start_z);
-        put_float(game, frame.at(0x34u), start_x - end_x);
-        const Ptr<Vector3> length = func_08BBBE8C(game, frame.at(0x2Cu));
-        put(game, frame.at(0x0u), length);
-        func_08BBBEF8(game, frame.at(0x2Cu), length);
+        local_2C.y = 0.0f;
+        local_2C.x = end_z - start_z;
+        local_2C.z = start_x - end_x;
+        const Ptr<Vector3> length = func_08BBBE8C(game, address_of(local_2C));
+        local_0 = length;
+        func_08BBBEF8(game, &local_2C, length);
 
-        const float normal_z = float_at(game, frame.at(0x34u));
-        const float normal_x = float_at(game, frame.at(0x2Cu));
-        const float normal_y = float_at(game, frame.at(0x30u));
+        const float normal_z = local_2C.z;
+        const float normal_x = local_2C.x;
+        const float normal_y = local_2C.y;
         out->f8 = normal_z;
         out->f0 = normal_x;
         out->f4 = normal_y;

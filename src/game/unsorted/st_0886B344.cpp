@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0886B344 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08B9.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/functions/0886.hpp"
@@ -104,35 +105,36 @@ GT_FUNCTION(0x0886BC5Cu, func_0886BC5C, Word, (Game &game, Ptr<Object_0886BC5C> 
 // gets (object, out, rest or 0 when there is no ':'). Returns that answer, or 0 without text or object.
 GT_FUNCTION(0x0886CBE8u, func_0886CBE8, Word, (Game &game, Ptr<Object_0886AF24> target, Ptr<Object_0886CBE8_1> out, u32 text)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_C, 0xCu);
     u32 result = 0u;
     if (text == 0u) {
         return result;
     }
-    const u32 whole = frame.at(8u);
-    func_08B93CD8(game, whole, text, frame.at(4u));
-    u32 colon = func_08B93BCC(game, whole, 0x3Au, 0u);
-    const u32 dot = func_08B93BCC(game, whole, 0x2Eu, 0u);
+    GT_LOCAL(Object_08B93BCC, whole, 8u);
+    func_08B93CD8(game, pointer_cast<Object_08B93CD8>(&whole), text, frame.at(4u));
+    u32 colon = func_08B93BCC(game, &whole, 0x3Au, 0u);
+    const u32 dot = func_08B93BCC(game, &whole, 0x2Eu, 0u);
     bool has_colon = true;
     if (colon == 0xFFFFFFFFu) {
         has_colon = false;
-        colon = word(game, word(game, whole) - 0xCu);
+        colon = word(game, whole.f0 - 0xCu);
     }
     u32 object;
     if (dot == 0xFFFFFFFFu || dot >= colon) {
-        func_08B9479C(game, frame.at(0xCu), whole, 0u, colon);
-        object = func_0886B9A4(game, pointer_cast<Object_0886B920>(target), word(game, frame.at(0xCu)), 0u);
-        release_string_716(game.rt, game.ctx, word(game, frame.at(0xCu)), frame.at(3u));
+        func_08B9479C(game, address_of(local_C), address_of(whole), 0u, colon);
+        object = func_0886B9A4(game, pointer_cast<Object_0886B920>(target), local_C, 0u);
+        release_string_716(game.rt, game.ctx, local_C, frame.at(3u));
     } else {
-        func_08B9479C(game, frame.at(0xCu), whole, 0u, dot);
+        func_08B9479C(game, address_of(local_C), address_of(whole), 0u, dot);
         const u32 start = dot + 1u;
         const u32 count = colon - dot - 1u;
-        if (word(game, word(game, whole) - 0xCu) < start) {
+        if (word(game, whole.f0 - 0xCu) < start) {
             func_08B5AEDC(game, 0x08C9F728u);
         }
-        func_08B9479C(game, frame.at(0x10u), whole, start, count);
-        object = func_0886B9A4(game, pointer_cast<Object_0886B920>(target), word(game, frame.at(0xCu)), word(game, frame.at(0x10u)));
+        func_08B9479C(game, frame.at(0x10u), address_of(whole), start, count);
+        object = func_0886B9A4(game, pointer_cast<Object_0886B920>(target), local_C, word(game, frame.at(0x10u)));
         release_string_716(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(2u));
-        release_string_716(game.rt, game.ctx, word(game, frame.at(0xCu)), frame.at(1u));
+        release_string_716(game.rt, game.ctx, local_C, frame.at(1u));
     }
     if (object != 0u) {
         const Ptr<Object_0886CBE8_vtable> vtable = Ptr<Object_0886CBE8_object>(object)->f0;
@@ -143,7 +145,7 @@ GT_FUNCTION(0x0886CBE8u, func_0886CBE8, Word, (Game &game, Ptr<Object_0886AF24> 
         }
         result = call_address(game, method, {object, out, rest}).v0;
     }
-    release_string_716(game.rt, game.ctx, word(game, whole), frame.at(0u));
+    release_string_716(game.rt, game.ctx, whole.f0, frame.at(0u));
     return result;
 }
 

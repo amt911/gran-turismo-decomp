@@ -181,12 +181,12 @@ GT_FUNCTION(0x08B411D4u, func_08B411D4, Word, (Game &game, Ptr<Object_08B08450> 
 // and stores the answer of the object's virtual +0x98 at record +0x38.
 GT_FUNCTION(0x08B41288u, func_08B41288, Void, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B41288_1> slot)) {
     GT_FRAME(0x40u);
-    const u32 temporary = frame.at(0u);
+    GT_LOCAL(Object_088D4768_1, temporary, 0u);
     const Ptr<Object_08B089A8> record = slot->f0;
-    func_08B09F98(game, temporary);
+    func_08B09F98(game, &temporary);
     func_08B0979C(game);
     func_08B09528(game);
-    func_08B09298(game, record + 0x10u, temporary);
+    func_08B09298(game, record + 0x10u, address_of(temporary));
     func_08B089A8(game, record, 0x100u, object->fAC);
     const u32 answer = call_virtual(game, object, 0x98u, {object}).v0;
     record->f38 = answer;

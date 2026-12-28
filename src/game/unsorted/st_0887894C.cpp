@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0887894C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0887.hpp"
@@ -36,11 +37,12 @@ GT_FUNCTION(0x0887B060u, func_0887B060, Void, (Game &game, Ptr<Object_0887B060> 
 // releases the temporary and finishes with 0x0887B40C(self, 0, 0).
 GT_FUNCTION(0x0887B980u, func_0887B980, Void, (Game &game, Ptr<Object_0887B060> self, u32 source, u32 second)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_08963418_1, local_0, 0u);
     self->f2C = source;
     self->f30 = second;
-    put(game, frame.at(0u), source);
-    put(game, frame.at(4u), second);
-    func_08963418(game, frame.at(8u), frame.at(0u));
+    local_0.f0 = source;
+    local_0.f4 = second;
+    func_08963418(game, frame.at(8u), &local_0);
     const auto assign_slot = [&](Ptr<Object_0887B980_slot_assign_slot> slot, u32 block) {
         if (block != slot->f0) {
             retain_block(game, block);

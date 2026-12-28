@@ -154,8 +154,8 @@ GT_FUNCTION(0x08C30AD0u, func_08C30AD0, Void, (Game &game, Ptr<Object_08C30AD0> 
         if (end != 0u) (void)func_08B88F44(game, end, end - 4u);
         const u32 grown = vector->f4 + 4u;
         vector->f4 = grown;
-        const u32 temp = frame.at(4u);
-        func_08B88F44(game, temp, value);
+        GT_LOCAL(u32, temp, 4u);
+        func_08B88F44(game, pointer_cast<Object_08B88F44>(&temp), value);
         const u32 top = vector->f4;
         u32 source = top - 8u;
         const u32 moved = static_cast<u32>(signed_of(source - position) >> 2);
@@ -167,9 +167,9 @@ GT_FUNCTION(0x08C30AD0u, func_08C30AD0, Void, (Game &game, Ptr<Object_08C30AD0> 
                 func_08B855E0(game, dest, source);
             }
         }
-        func_08B855E0(game, position, temp);
+        func_08B855E0(game, position, &temp);
           // v0 when the temporary holds the empty string
-        release_cell(game, word(game, temp), frame.at(0u));
+        release_cell(game, temp, frame.at(0u));
         return;
     }
     const Ptr<u32> begin = vector->f0;

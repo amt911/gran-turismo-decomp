@@ -906,11 +906,11 @@ GT_FUNCTION(0x08B4AAD0u, func_08B4AAD0, Void, (Game &game, Ptr<Vector3> out, Ptr
 
 GT_FUNCTION(0x08B4AB98u, func_08B4AB98, Void, (Game &game, u32 a0, u32 a1, Ptr<Object_08B4AB98_2> source)) {
     GT_FRAME(0x20u);
-    const u32 local = frame.at(0u);
-    put(game, local, source->f0);
-    put(game, local + 0x4u, source->f4);
-    put(game, local + 0x8u, source->f8);
-    func_08B4AB04(game, a0, a1, local);
+    GT_LOCAL(Vector3, local, 0u);
+    bits(local.x) = source->f0;
+    bits(local.y) = source->f4;
+    bits(local.z) = source->f8;
+    func_08B4AB04(game, a0, a1, &local);
 }
 
 // func_08B4ABCC(a, b) -> a.x * b.x + a.y * b.y (two-component dot product, in f0).
@@ -1002,11 +1002,12 @@ GT_FUNCTION(0x08B4AD10u, func_08B4AD10, Void, (Game &game, Ptr<Object_08B4AD10> 
 // func_08B4AD64(a0, a1, a2): copies the two floats at a2 to the stack and calls func_08B4AD10(a0, a1, the copy). v0 = its v0.
 GT_FUNCTION(0x08B4AD64u, func_08B4AD64, Void, (Game &game, Ptr<Object_08B4AD10> a0, Ptr<Object_08B4AD10_1> a1, Ptr<Object_089C5148_3> a2)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08B4AD10_2, local_0, 0u);
     const u32 second = bits(a2->f4);
     const u32 first = bits(a2->f0);
-    put(game, frame.at(4u), second);
-    put(game, frame.at(0u), first);
-    func_08B4AD10(game, a0, a1, frame.at(0u));
+    bits(local_0.f4) = second;
+    bits(local_0.f0) = first;
+    func_08B4AD10(game, a0, a1, &local_0);
 }
 
 // func_08B4AD90(a0, a1, v): copies the two floats of v to a frame and calls func_08B4AC9C(a0, a1, frame).
@@ -1014,11 +1015,12 @@ GT_FUNCTION(0x08B4AD90u, func_08B4AD90, Void, (Game &game, Ptr<Object_088AB868> 
     float kept_f0 = 0.0f;
     float kept_f1 = 0.0f;
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08B4AC9C_2, local_0, 0u);
     kept_f0 = v->f4;
     kept_f1 = v->f0;
-    put_float(game, frame.at(4u), kept_f0);
-    put_float(game, frame.at(0u), kept_f1);  // the jal's delay slot
-    func_08B4AC9C(game, a0, a1, frame.at(0u));
+    local_0.f4 = kept_f0;
+    local_0.f0 = kept_f1;  // the jal's delay slot
+    func_08B4AC9C(game, a0, a1, &local_0);
 }
 
 // func_08B4ACE0 with other constants:
@@ -1382,10 +1384,11 @@ GT_FUNCTION(0x08B4BA0Cu, func_08B4BA0C, Void, (Game &game, Ptr<Vector4> q, Ptr<V
 // func_08B4BA68(a0, a1): func_08B4B86C(a0, &tmp) fills three floats, copied to a1[0..2]. v0 = its v0.
 GT_FUNCTION(0x08B4BA68u, func_08B4BA68, Void, (Game &game, Ptr<Vector4> a0, Ptr<Object_08B4BA68_1> out, Ptr<Vector3> a2)) {
     GT_FRAME(0x20u);
-    func_08B4B86C(game, a0, frame.at(0u), a2);
-    const u32 y = word(game, frame.at(4u));
-    const u32 z = word(game, frame.at(8u));
-    const u32 x = word(game, frame.at(0u));
+    GT_LOCAL(Vector3, local_0, 0u);
+    func_08B4B86C(game, a0, &local_0, a2);
+    const u32 y = bits(local_0.y);
+    const u32 z = bits(local_0.z);
+    const u32 x = bits(local_0.x);
     bits(out->f0.y) = y;
     bits(out->f0.x) = x;
     bits(out->f0.z) = z;
@@ -1394,11 +1397,12 @@ GT_FUNCTION(0x08B4BA68u, func_08B4BA68, Void, (Game &game, Ptr<Vector4> a0, Ptr<
 // Copies the four floats that 0x08B4B4A0 answers to a1.
 GT_FUNCTION(0x08B4BAB0u, func_08B4BAB0, Void, (Game &game, Ptr<Vector4> self, Ptr<Object_08B4BAB0_1> out, Ptr<Vector4> a2)) {
     GT_FRAME(0x20u);
-    func_08B4B4A0(game, self, frame.at(0x0u), a2);
-    const u32 b = word(game, frame.at(0x4u));
-    const u32 c = word(game, frame.at(0x8u));
-    const u32 d = word(game, frame.at(0xCu));
-    const u32 a = word(game, frame.at(0x0u));
+    GT_LOCAL(Vector4, local_0, 0u);
+    func_08B4B4A0(game, self, &local_0, a2);
+    const u32 b = bits(local_0.y);
+    const u32 c = bits(local_0.z);
+    const u32 d = bits(local_0.w);
+    const u32 a = bits(local_0.x);
     bits(out->f0.y) = b;
     bits(out->f0.x) = a;
     bits(out->f0.w) = d;
@@ -1415,9 +1419,11 @@ GT_FUNCTION(0x08B4BB00u, func_08B4BB00, Void, (Game &game, Ptr<Vector4> out, Ptr
     kept_f0 = 0.5f;
     const float next_f0 = hot::psp_mul(f0, 0.5f);
     GT_FRAME(0x20u);
-    func_08B498AC(game, frame.at(0u), frame.at(4u), next_f0);
-    kept_f2 = float_at(game, frame.at(0u));
-    kept_f3 = float_at(game, frame.at(4u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    func_08B498AC(game, address_of(local_0), &local_4, next_f0);
+    kept_f2 = local_0;
+    kept_f3 = local_4;
     out->x = hot::psp_mul(axis->x, kept_f2);
     kept_f0 = hot::psp_mul(axis->y, kept_f2);
     out->y = kept_f0;
@@ -1429,32 +1435,34 @@ GT_FUNCTION(0x08B4BB00u, func_08B4BB00, Void, (Game &game, Ptr<Vector4> out, Ptr
 
 GT_FUNCTION(0x08B4BC24u, func_08B4BC24, Void, (Game &game, Ptr<Vector4> self, Ptr<Vector3> a1)) {
     GT_FRAME(0x20u);
-    const u32 local = frame.at(0u);
-    func_08B4BB74(game, local, a1);
-    func_08B4B858(game, self, local);
+    GT_LOCAL(Vector4, local, 0u);
+    func_08B4BB74(game, &local, a1);
+    func_08B4B858(game, self, &local);
 }
 
 GT_FUNCTION(0x08B4BC58u, func_08B4BC58, Void, (Game &game, Ptr<Vector4> self, Ptr<Vector3> a1)) {
     GT_FRAME(0x20u);
-    const u32 local = frame.at(0u);
-    func_08B4BB74(game, local, a1);
-    func_08B4B864(game, self, local);
+    GT_LOCAL(Vector4, local, 0u);
+    func_08B4BB74(game, &local, a1);
+    func_08B4B864(game, self, &local);
 }
 
 GT_FUNCTION(0x08B4BC8Cu, func_08B4BC8C, Void, (Game &game, Ptr<Vector4> self, Ptr<Vector3> a1, float f0)) {
     GT_FRAME(0x20u);
-    const u32 local = frame.at(0u);
-    func_08B4BB00(game, local, a1, f0);
-    func_08B4B858(game, self, local);
+    GT_LOCAL(Vector4, local, 0u);
+    func_08B4BB00(game, &local, a1, f0);
+    func_08B4B858(game, self, &local);
 }
 
 // Rotates a quaternion about one axis by the given angle.
 GT_FUNCTION(0x08B4BE38u, func_08B4BE38, Void, (Game &game, Ptr<Vector4> quaternion, float f0)) {
     const float half = hot::psp_mul(f0, 0.5f);
     GT_FRAME(0x20u);
-    func_08B498AC(game, frame.at(0x0u), frame.at(0x4u), half);
-    const float s = float_at(game, frame.at(0x0u));
-    const float c = float_at(game, frame.at(0x4u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    func_08B498AC(game, address_of(local_0), &local_4, half);
+    const float s = local_0;
+    const float c = local_4;
     const float x = quaternion->x;
     const float y = quaternion->y;
     const float z = quaternion->z;
@@ -1473,9 +1481,11 @@ GT_FUNCTION(0x08B4BE38u, func_08B4BE38, Void, (Game &game, Ptr<Vector4> quaterni
 GT_FUNCTION(0x08B4BF50u, func_08B4BF50, Void, (Game &game, Ptr<Vector4> quaternion, float f0)) {
     const float half = hot::psp_mul(f0, 0.5f);
     GT_FRAME(0x20u);
-    func_08B498AC(game, frame.at(0x0u), frame.at(0x4u), half);
-    const float s = float_at(game, frame.at(0x0u));
-    const float c = float_at(game, frame.at(0x4u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    func_08B498AC(game, address_of(local_0), &local_4, half);
+    const float s = local_0;
+    const float c = local_4;
     const float x = quaternion->x;
     const float y = quaternion->y;
     const float z = quaternion->z;

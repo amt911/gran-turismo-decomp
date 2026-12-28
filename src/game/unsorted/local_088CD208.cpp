@@ -47,38 +47,42 @@ GT_FUNCTION(0x088CD208u, func_088CD208, Void, (Game &game, Ptr<Object_088CB414> 
 // becomes a new integer object that goes to target.
 GT_FUNCTION(0x08A86078u, func_08A86078, Word, (Game &game, Ptr<Object_08A86078> holder, u32 target, u32, Ptr<Object_08A86078_3> other)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const float first = static_cast<float>(holder->f14);
     const u32 object = other->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const s32 second = signed_of(call_virtual(game, object, 0x3Cu, {object}).v0);
     const float answer = func_08B67720(game, first, static_cast<float>(second));
-    adhoc_new_integer_object(game, frame.at(0u), truncated_word(answer));
-    return hand_over_817(game, target, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), truncated_word(answer));
+    return hand_over_817(game, target, address_of(local_0));
 }
 
 // Makes a bool object telling whether other's virtual slot 0x54 (a float) is <= the float at self+0x14, and hands it to target.
 GT_FUNCTION(0x08A885A8u, func_08A885A8, Word, (Game &game, Ptr<Object_08A885A8> self, u32 target, u32, Ptr<Object_08A885A8_3> other)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = other->f0;
     const float limit = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
     const float value = call_virtual(game, object, 0x54u, {object}).f0;
-    adhoc_new_bool_object(game, frame.at(0u), value <= limit ? 1u : 0u);
-    return hand_over_817(game, target, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), value <= limit ? 1u : 0u);
+    return hand_over_817(game, target, address_of(local_0));
 }
 
 // Stores five coefficients of a filter at self, from a gain, an angle (sine and cosine from func_08B498AC) and a width
 // scaled by ln2 / 2 and passed through func_08B67C70. v0 is what that last call leaves.
 GT_FUNCTION(0x08AD77F0u, func_08AD77F0, Word, (Game &game, Ptr<Object_08AD77F0> self, float gain, float angle, float width)) {
     GT_FRAME(0x30u);
-    func_08B498AC(game, frame.at(0u), frame.at(4u), angle);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    func_08B498AC(game, address_of(local_0), &local_4, angle);
     const float half_ln2 = float_of(0x3EB17218u);
     const float scaled_width = psp_mul(width, half_ln2);
-    const float sine = float_at(game, frame.at(0u));
+    const float sine = local_0;
     const float scaled_angle = psp_mul(angle, scaled_width);
     const GuestResult shaped = call_address(game, 0x08B67C70u, {}, {scaled_angle / sine});
     const float alpha = psp_mul(sine, shaped.f0);
-    const float cosine = float_at(game, frame.at(4u));
+    const float cosine = local_4;
     const float sum = alpha + 1.0f;
     const float difference = 1.0f - alpha;
     const float doubled = psp_mul(cosine, -2.0f);

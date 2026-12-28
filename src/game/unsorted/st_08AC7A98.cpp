@@ -54,12 +54,14 @@ GT_FUNCTION(0x08AC899Cu, func_08AC899C, Void, (Game &game, u32 id, u32 value)) {
 GT_FUNCTION(0x08AC963Cu, func_08AC963C, Void, (Game &game, Ptr<Object_08AC9240> destination, u32 source, Ptr<u32> list, u32 count, u32 a4, u32 base)) {
     const u32 top = a4 << 24;
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     if (signed_of(count) <= 0) return;
     for (u32 i = 0u; i != count; ++i) {
         const Ptr<u8> entry = list[i];
-        if (func_08ADC4E0(game, source, entry, frame.at(0x0u), frame.at(0x4u), frame.at(0x8u)) == 0u) continue;
-        const u32 kind = word(game, frame.at(0x0u));
-        const u32 shifted = word(game, frame.at(0x4u)) << 8;
+        if (func_08ADC4E0(game, source, entry, &local_0, address_of(local_4), frame.at(0x8u)) == 0u) continue;
+        const u32 kind = local_0;
+        const u32 shifted = local_4 << 8;
         const u32 extra = word(game, frame.at(0x8u));
         const u32 mode = kind == 0u ? 0x00020000u : kind == 2u ? 0x00010000u : 0u;
         func_08AD372C(game, destination, entry, base + i, top | mode | shifted | extra);
@@ -86,8 +88,8 @@ GT_FUNCTION(0x08AC9B54u, func_08AC9B54, Word, (Game &game, Ptr<Object_08AC9294> 
     }
     func_08AD542C(game, block);
     const u32 payload = block->f10;
-    const u32 local = frame.at(0x4u);
-    const u32 entry = func_08ADC988(game, payload, local);
+    GT_LOCAL(u32, local, 4u);
+    const u32 entry = func_08ADC988(game, payload, &local);
     func_08AD36AC(game, record, entry);
     put(game, frame.at(0x0u), block);
     const Ptr<Object_08C3D0C8> list = address_of(record->f30);
@@ -100,7 +102,7 @@ GT_FUNCTION(0x08AC9B54u, func_08AC9B54, Word, (Game &game, Ptr<Object_08AC9294> 
         put(game, end, block);
         list->f4 = list->f4 + 4u;
     }
-    func_08AC963C(game, record, payload, local, entry, 0u, 0u);
+    func_08AC963C(game, record, payload, &local, entry, 0u, 0u);
     if (record == 0u) {
         return 0u;
     }
@@ -116,26 +118,26 @@ GT_FUNCTION(0x08ACAEB0u, func_08ACAEB0, Word, (Game &game, u32 self, Ptr<Object_
     if (key == 0u || func_08ACA4BC(game, address_of(key->f0)) == 0u || list == 0u || list->f4 == 0u) {
         return 0x80001000u;
     }
-    const u32 handle_slot = frame.at(0x0u);
-    const u32 count_slot = frame.at(0x4u);
+    GT_LOCAL(Object_08ACADA8_2, handle_slot, 0u);
+    GT_LOCAL(u32, count_slot, 4u);
     const u32 found = frame.at(0x8u);
     u32 answer = func_08ACA674(game, self, key, found, 0x81u);
     if (signed_of(answer) >= 0) {
-        answer = func_08ACADA8(game, self, found, handle_slot);
+        answer = func_08ACADA8(game, self, found, &handle_slot);
         if (signed_of(answer) >= 0) {
-            const u32 handle = word(game, handle_slot);
-            put(game, count_slot, 0u);
-            answer = func_08ACAE20(game, self, handle, count_slot);
+            const u32 handle = handle_slot.f0;
+            count_slot = 0u;
+            answer = func_08ACAE20(game, self, handle, &count_slot);
             if (signed_of(answer) >= 0) {
-                const u32 count = word(game, count_slot);
+                const u32 count = count_slot;
                 if (list->f4 < count) {
                     answer = 0x80001003u;
                 } else {
-                    answer = func_08ACA880(game, self, word(game, handle_slot), list->f0, count, address_of(list->f8));
+                    answer = func_08ACA880(game, self, handle_slot.f0, list->f0, count, address_of(list->f8));
                 }
             }
         }
-        const u32 handle = word(game, handle_slot);
+        const u32 handle = handle_slot.f0;
         if (signed_of(handle) >= 0) call_address(game, 0x08C7A840u, {handle});
     }
     return answer;
@@ -163,21 +165,21 @@ GT_FUNCTION(0x08ACBC10u, func_08ACBC10, Word, (Game &game, Ptr<Object_08ACB788> 
 GT_FUNCTION(0x08ACBD20u, func_08ACBD20, Word, (Game &game, Ptr<Object_08ACB910> self, Ptr<u8> data, u32 extra)) {
     GT_FRAME(0x70u);
     const u32 copy = frame.at(0x0u);
-    const u32 request = frame.at(0xCu);
+    GT_LOCAL(Object_08ACB788_1, request, 0xCu);
     if (func_08B31990(game) == 0u && func_08B327AC(game, 0x08D69170u, 2u) == 0u) {
         return 0u;
     }
-    if (func_08ACB910(game, self, request) == 0u) {
+    if (func_08ACB910(game, self, pointer_cast<Object_08ACB910_1>(&request)) == 0u) {
         return 0u;
     }
-    put(game, frame.at(0x3Cu), 5u);
+    request.f0[3].f0 = 5u;
     put(game, frame.at(0x8u), 0u);
     put(game, copy, 0u);
     put(game, frame.at(0x4u), 0u);
     if (data != 0u) func_08B7C830(game, copy, data, 8u);
     put(game, frame.at(0x8u), extra);
-    put(game, frame.at(0x40u), copy);
-    return func_08ACBC78(game, self, request);
+    request.f0[3].f4 = copy;
+    return func_08ACBC78(game, self, &request);
 }
 
 // Gives the word at +0x90 of the object a0, read under its lock at +0x60.

@@ -72,12 +72,13 @@ GT_FUNCTION(0x08B840F8u, func_08B840F8, Word, (Game &game, u32 a0, u32 a1, u32 a
 // sorts before its top, and heap-sorts it.
 GT_FUNCTION(0x08B8BC08u, func_08B8BC08, Void, (Game &game, Ptr<Object_08B8B33C_1> first, Ptr<Object_08B8B4A4_1> middle, Ptr<Object_08B8B4A4_1> last)) {
     GT_FRAME(0x90u);
+    GT_LOCAL(u32, local_60, 0x60u);
     // Exact division by 24 (shift, then the inverse of 3): a span that is no multiple wraps, it does not round.
     const s32 count = signed_of(static_cast<u32>(signed_of(middle - first) >> 3) * 0xAAAAAAABu);
     // The third argument of the final call: the capacity end of the last temporary made. With no temporary it is still
     // the caller's s0, read back from the slot where the prologue saves it.
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x60u}});
-    u32 last_capacity = word(game, frame.at(0x60u));
+    u32 last_capacity = local_60;
     put(game, frame.at(0x50u), middle);
     put(game, frame.at(0x54u), last);
     if (count >= 2) {

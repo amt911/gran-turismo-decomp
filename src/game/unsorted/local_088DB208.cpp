@@ -79,15 +79,18 @@ GT_FUNCTION(0x08A188E0u, func_08A188E0, Word, (Game &game, Ptr<Object_08A188E0> 
 // releases the temporaries and checks the head against 0x08D74FD0.
 GT_FUNCTION(0x08AB3420u, adhoc_init_2AF034_readLine, Void, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x30u);
-    func_08AB2D80(game, frame.at(8u), source);
-    const Ptr<Object_08A70D40> object = word(game, frame.at(8u));
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    func_08AB2D80(game, address_of(local_8), source);
+    const Ptr<Object_08A70D40> object = local_8;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08AB3330(game, frame.at(0xCu), object);
-    gt_core_holder_destroy(game, frame.at(8u));
-    func_08A6D2D4(game, frame.at(4u), frame.at(0xCu));
-    if (out != frame.at(4u)) gt_core_holder_reset(game, out, word(game, frame.at(4u)));
-    gt_core_holder_destroy(game, frame.at(4u));
-    const u32 temporary = word(game, frame.at(0xCu));
+    func_08AB3330(game, pointer_cast<Object_08AB3330>(&local_C), object);
+    gt_core_holder_destroy(game, &local_8);
+    func_08A6D2D4(game, &local_4, &local_C);
+    if (out != address_of(local_4)) gt_core_holder_reset(game, out, local_4);
+    gt_core_holder_destroy(game, &local_4);
+    const u32 temporary = local_C;
     const u32 head = temporary - 0xCu;
     if (head != 0x08D74FD0u) {
         const u32 result = func_08B60804(game, temporary - 4u, 0xFFFFFFFFu);

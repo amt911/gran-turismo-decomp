@@ -67,15 +67,15 @@ GT_FUNCTION(0x08A413B0u, func_08A413B0, Void, (Game &game, Ptr<Object_08A413B0> 
 // object for null, pushes the first into that object's vector with 0x08A413B0 and destroys both holders.
 GT_FUNCTION(0x08A41414u, func_08A41414, Word, (Game &game, u32, u32 source, u32 third, u32 other)) {
     GT_FRAME(0x20u);
-    const u32 first_holder = frame.at(4u);
-    const u32 second_holder = frame.at(0u);
-    func_08A40E90(game, first_holder, other);
-    func_08A40CF8(game, second_holder, source);
-    const Ptr<Object_08A413B0> object = word(game, second_holder);
+    GT_LOCAL(u32, first_holder, 4u);
+    GT_LOCAL(u32, second_holder, 0u);
+    func_08A40E90(game, &first_holder, other);
+    func_08A40CF8(game, &second_holder, source);
+    const Ptr<Object_08A413B0> object = second_holder;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A413B0(game, object, first_holder);
-    gt_core_holder_destroy(game, second_holder);
-    return gt_core_holder_destroy(game, first_holder);
+    func_08A413B0(game, object, &first_holder);
+    gt_core_holder_destroy(game, &second_holder);
+    return gt_core_holder_destroy(game, &first_holder);
 }
 
 } // namespace gt::game

@@ -30,10 +30,10 @@ bool last_bit_set(Runtime &rt, u32 bitset, s32 count) {
 
 GT_FUNCTION(0x0897B6E4u, func_0897B6E4, Word, (Game &game, Ptr<Object_089771F4> self)) {
     GT_FRAME(0x30u);
-    const u32 ref = frame.at(0);
-    func_08A76AB4(game, ref, 0x08CF6ED8u);
-    while (func_0897B5C0(game, self, ref) != 0u) {
-        const Ptr<Object_0897B6E4_node> node = word(game, ref);
+    GT_LOCAL(u32, ref, 0u);
+    func_08A76AB4(game, &ref, 0x08CF6ED8u);
+    while (func_0897B5C0(game, self, pointer_cast<Object_0897B5C0_1>(&ref)) != 0u) {
+        const Ptr<Object_0897B6E4_node> node = ref;
         if (node == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0897B6E4_table> table = node->f0;
         call_pointer(game, table->f108, {node});
@@ -43,7 +43,7 @@ GT_FUNCTION(0x0897B6E4u, func_0897B6E4, Word, (Game &game, Ptr<Object_089771F4> 
     func_089ABF68(game, owner);
     func_089A9570(game, owner);
     self->f1B5 = 0u;
-    return gt_core_holder_destroy(game, ref);
+    return gt_core_holder_destroy(game, &ref);
 }
 
 } // namespace gt::game

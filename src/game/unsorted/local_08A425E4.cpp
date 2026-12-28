@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08B8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
@@ -45,6 +47,16 @@ u32 call_name(Game &game, u32 child, u32 out_slot) {
 GT_FUNCTION(0x08A425E4u, func_08A425E4, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A40FB0_1> node, Ptr<u32> name, u32 depth)) {
     constexpr u32 kEmptyStringRep = 0x08D74FD0u;
     GT_FRAME(0xE0u);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(Object_08B88F44, local_14, 0x14u);
+    GT_LOCAL(u32, local_18, 0x18u);
+    GT_LOCAL(Object_08A42370, local_1C, 0x1Cu);
+    GT_LOCAL(Object_08B88F44, local_20, 0x20u);
+    GT_LOCAL(u32, local_28, 0x28u);
+    GT_LOCAL(Object_08B88F44, local_2C, 0x2Cu);
+    GT_LOCAL(u32, local_30, 0x30u);
+    GT_LOCAL(Object_08B88F44, local_34, 0x34u);
+    GT_LOCAL(Object_08B85EB8, local_3C, 0x3Cu);
     *out = kEmptyStringRep + 0xCu;
     put(game, frame.at(0xA0u), name);   // the original spills a2 / a3 to the frame at entry
     put(game, frame.at(0xA4u), depth);
@@ -61,107 +73,107 @@ GT_FUNCTION(0x08A425E4u, func_08A425E4, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     const auto element = [&](Ptr<u32> holder, u32 i) -> u32 { return word(game, word(game, array(holder) + 0x14u) + 4u * i); };
     if (word(game, *name - 0xCu) == 0u) {
         // A container: its children are written in order, each through the list the shared node holds under its name.
-        const u32 children = frame.at(0x4Cu);
-        func_08A416BC(game, children, node);
-        const u32 names = frame.at(0x48u);
-        const u32 shared = frame.at(0x40u);
-        const u32 fragment = frame.at(0x44u);
-        for (u32 i = 0u; i < count(children); ++i) {
-            const u32 child = element(children, i);
+        GT_LOCAL(u32, children, 0x4Cu);
+        func_08A416BC(game, &children, node);
+        GT_LOCAL(u32, names, 0x48u);
+        GT_LOCAL(u32, shared, 0x40u);
+        GT_LOCAL(Object_08A42370, fragment, 0x44u);
+        for (u32 i = 0u; i < count(&children); ++i) {
+            const u32 child = element(&children, i);
             if (child == 0u) (void)gt_core_null_object_check(game);
-            call_name(game, child, names);
-            func_08A4101C(game, shared, node, names);
-            const Ptr<Object_08A40BF8> found = word(game, shared);
+            call_name(game, child, address_of(names));
+            func_08A4101C(game, &shared, node, address_of(names));
+            const Ptr<Object_08A40BF8> found = shared;
             if (found == 0u) (void)gt_core_null_object_check(game);
-            func_08A42370(game, fragment, found, names, word(game, frame.at(0xA4u)) + 1u);
-            func_08B89054(game, pointer_cast<Object_08B89054>(out), fragment);
-            release_string(game, fragment, frame.at(0xEu));
-            gt_core_holder_destroy(game, shared);
-            release_string(game, names, frame.at(0xDu));
+            func_08A42370(game, &fragment, found, &names, word(game, frame.at(0xA4u)) + 1u);
+            func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&fragment));
+            release_string(game, address_of(fragment), frame.at(0xEu));
+            gt_core_holder_destroy(game, &shared);
+            release_string(game, address_of(names), frame.at(0xDu));
         }
-        gt_core_holder_destroy(game, children);
+        gt_core_holder_destroy(game, &children);
         return;
     }
     // The indentation: depth spaces, built in the 0x40-byte buffer at +0x54 and moved into the holder at +0x48.
-    const u32 indent = frame.at(0x48u);
-    put(game, indent, kEmptyStringRep + 0xCu);
+    GT_LOCAL(u32, indent, 0x48u);
+    indent = kEmptyStringRep + 0xCu;
     if (static_cast<s32>(depth) > 0) {
         const u32 spaces = frame.at(0x54u);
         gt_libc_memset(game, spaces, 0x20u, 0x40u);
         put8(game, spaces + word(game, frame.at(0xA4u)), 0u);
-        func_08B85EB8(game, frame.at(0x3Cu), spaces, frame.at(0xFu));
-        func_08B855E0(game, indent, frame.at(0x3Cu));
-        release_string(game, frame.at(0x3Cu), frame.at(0xCu));
+        func_08B85EB8(game, &local_3C, spaces, frame.at(0xFu));
+        func_08B855E0(game, &indent, pointer_cast<u32>(&local_3C));
+        release_string(game, address_of(local_3C), frame.at(0xCu));
     }
-    func_08B89054(game, pointer_cast<Object_08B89054>(out), indent);
+    func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&indent));
     // The opening tag.
-    const u32 opening = frame.at(0x38u);
-    func_08BEEED0(game, opening, 0x08CADD08u, word(game, frame.at(0xA0u)));
-    func_08B89054(game, pointer_cast<Object_08B89054>(out), opening);
-    release_string(game, opening, frame.at(0xBu));
+    GT_LOCAL(Object_08B89054_1, opening, 0x38u);
+    func_08BEEED0(game, pointer_cast<u32>(&opening), 0x08CADD08u, word(game, frame.at(0xA0u)));
+    func_08B89054(game, pointer_cast<Object_08B89054>(out), &opening);
+    release_string(game, address_of(opening), frame.at(0xBu));
     // The attributes: name, "=\"", value, "\"".
-    const u32 attrs = frame.at(0x4Cu);
-    func_08A41554(game, attrs, node);
-    for (u32 i = 0u; i < count(attrs); ++i) {
-        const u32 attribute = element(attrs, i);
+    GT_LOCAL(u32, attrs, 0x4Cu);
+    func_08A41554(game, &attrs, node);
+    for (u32 i = 0u; i < count(&attrs); ++i) {
+        const u32 attribute = element(&attrs, i);
         if (attribute == 0u) (void)gt_core_null_object_check(game);
         call_name(game, attribute, frame.at(0x54u));
-        func_08BEEED0(game, frame.at(0x30u), 0x08CADD0Cu, frame.at(0x54u));
-        func_08B88F44(game, frame.at(0x34u), frame.at(0x30u));
-        func_08BEED1C(game, frame.at(0x34u), 0x08CADD10u, 2u);
-        func_08B89054(game, pointer_cast<Object_08B89054>(out), frame.at(0x34u));
-        release_string(game, frame.at(0x34u), frame.at(0xAu));
-        release_string(game, frame.at(0x30u), frame.at(9u));
-        func_08A40FB0(game, frame.at(0x28u), node, frame.at(0x54u));
-        const Ptr<Object_08A425E4_value> value = word(game, frame.at(0x28u));
+        func_08BEEED0(game, &local_30, 0x08CADD0Cu, frame.at(0x54u));
+        func_08B88F44(game, &local_34, &local_30);
+        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&local_34), 0x08CADD10u, 2u);
+        func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_34));
+        release_string(game, address_of(local_34), frame.at(0xAu));
+        release_string(game, address_of(local_30), frame.at(9u));
+        func_08A40FB0(game, address_of(local_28), node, frame.at(0x54u));
+        const Ptr<Object_08A425E4_value> value = local_28;
         if (value == 0u) (void)gt_core_null_object_check(game);
-        func_08B88F44(game, frame.at(0x2Cu), address_of(value->f44));
-        func_08B89054(game, pointer_cast<Object_08B89054>(out), frame.at(0x2Cu));
-        release_string(game, frame.at(0x2Cu), frame.at(8u));
-        gt_core_holder_destroy(game, frame.at(0x28u));
+        func_08B88F44(game, &local_2C, address_of(value->f44));
+        func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_2C));
+        release_string(game, address_of(local_2C), frame.at(8u));
+        gt_core_holder_destroy(game, &local_28);
         func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), 0x08CADD14u, 1u);
         release_string(game, frame.at(0x54u), frame.at(7u));
     }
     // The value and the children decide whether the tag opens or closes itself.
-    const u32 kids = frame.at(0x50u);
+    GT_LOCAL(u32, kids, 0x50u);
     const Ptr<u32> member = address_of(node->f44);
-    func_08A416BC(game, kids, node);
+    func_08A416BC(game, &kids, node);
     func_08B88F44(game, frame.at(0x24u), member);
     bool content = word(game, word(game, frame.at(0x24u)) - 0xCu) != 0u;
-    if (!content) content = count(kids) != 0u;
+    if (!content) content = count(&kids) != 0u;
     release_string(game, frame.at(0x24u), frame.at(6u));
     if (!content) {
         func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), 0x08CADD28u, 4u);
     } else {
         func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), 0x08CADD18u, 1u);
-        func_08B88F44(game, frame.at(0x20u), member);
-        func_08B89054(game, pointer_cast<Object_08B89054>(out), frame.at(0x20u));
-        release_string(game, frame.at(0x20u), frame.at(5u));
-        if (count(kids) != 0u) (void)func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), 0x08CADD1Cu, 1u);
-        for (u32 i = 0u; i < count(kids); ++i) {
-            const u32 child = element(kids, i);
+        func_08B88F44(game, &local_20, member);
+        func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_20));
+        release_string(game, address_of(local_20), frame.at(5u));
+        if (count(&kids) != 0u) (void)func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), 0x08CADD1Cu, 1u);
+        for (u32 i = 0u; i < count(&kids); ++i) {
+            const u32 child = element(&kids, i);
             if (child == 0u) (void)gt_core_null_object_check(game);
             call_name(game, child, frame.at(0x54u));
-            func_08A4101C(game, frame.at(0x18u), node, frame.at(0x54u));
-            const Ptr<Object_08A40BF8> found = word(game, frame.at(0x18u));
+            func_08A4101C(game, &local_18, node, frame.at(0x54u));
+            const Ptr<Object_08A40BF8> found = local_18;
             if (found == 0u) (void)gt_core_null_object_check(game);
-            func_08A42370(game, frame.at(0x1Cu), found, frame.at(0x54u), word(game, frame.at(0xA4u)) + 1u);
-            func_08B89054(game, pointer_cast<Object_08B89054>(out), frame.at(0x1Cu));
-            release_string(game, frame.at(0x1Cu), frame.at(4u));
-            gt_core_holder_destroy(game, frame.at(0x18u));
+            func_08A42370(game, &local_1C, found, frame.at(0x54u), word(game, frame.at(0xA4u)) + 1u);
+            func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_1C));
+            release_string(game, address_of(local_1C), frame.at(4u));
+            gt_core_holder_destroy(game, &local_18);
             release_string(game, frame.at(0x54u), frame.at(3u));
         }
-        if (count(kids) != 0u) (void)func_08B89054(game, pointer_cast<Object_08B89054>(out), indent);
-        func_08BEEED0(game, frame.at(0x10u), 0x08CADD20u, word(game, frame.at(0xA0u)));
-        func_08B88F44(game, frame.at(0x14u), frame.at(0x10u));
-        func_08BEED1C(game, frame.at(0x14u), 0x08CADD24u, 2u);
-        func_08B89054(game, pointer_cast<Object_08B89054>(out), frame.at(0x14u));
-        release_string(game, frame.at(0x14u), frame.at(2u));
-        release_string(game, frame.at(0x10u), frame.at(1u));
+        if (count(&kids) != 0u) (void)func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&indent));
+        func_08BEEED0(game, &local_10, 0x08CADD20u, word(game, frame.at(0xA0u)));
+        func_08B88F44(game, &local_14, &local_10);
+        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&local_14), 0x08CADD24u, 2u);
+        func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_14));
+        release_string(game, address_of(local_14), frame.at(2u));
+        release_string(game, address_of(local_10), frame.at(1u));
     }
-    gt_core_holder_destroy(game, kids);
-    gt_core_holder_destroy(game, attrs);
-    release_string(game, indent, frame.at(0u));
+    gt_core_holder_destroy(game, &kids);
+    gt_core_holder_destroy(game, &attrs);
+    release_string(game, address_of(indent), frame.at(0u));
 }
 
 } // namespace gt::game

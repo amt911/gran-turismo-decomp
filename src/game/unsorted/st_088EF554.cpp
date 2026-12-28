@@ -157,20 +157,20 @@ GT_FUNCTION(0x088EF93Cu, func_088EF93C, Void, (Game &game, Ptr<Object_088DB5CC_1
 // of the index is cleared and 0x088EFC00 is told. An index outside the list does nothing.
 GT_FUNCTION(0x088EFC74u, func_088EFC74, Void, (Game &game, Ptr<Object_088DB5CC_1> object, u32 index)) {
     GT_FRAME(0x20u);
-    const u32 index_slot = frame.at(0u);
-    put(game, index_slot, index);
+    GT_LOCAL(Object_08BB8A38_3, index_slot, 0u);
+    index_slot.f0 = index;
     if (signed_of(index) < 0) return;
     if (signed_of(index) >= signed_of(object->fE0)) {
         return;
     }
-    const Ptr<u16> last = func_08BB8A64(game, object->fDC, object->fE4, index_slot);
+    const Ptr<u16> last = func_08BB8A64(game, object->fDC, object->fE4, &index_slot);
     object->fE4 = last;
     const u32 length = object->fE0;
     const Ptr<u16> end = address_of(object->fDC[length]);
     if (last != end) *last = 0xFFFFFFFFu;
-    const Ptr<u8> flag = word(game, object + 0xD4u) + word(game, index_slot);
+    const Ptr<u8> flag = word(game, object + 0xD4u) + index_slot.f0;
     *flag = 0u;
-    func_088EFC00(game, object, word(game, index_slot));
+    func_088EFC00(game, object, index_slot.f0);
 }
 
 // Destructor of `object` without the base step: releases its members.

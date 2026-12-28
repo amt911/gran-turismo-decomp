@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08AC.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0891.hpp"
@@ -75,25 +76,30 @@ GT_FUNCTION(0x08866B40u, func_08866B40, Void, (Game &game, Ptr<Object_0885DD70> 
 // key and passes it to 0x0886DF08 with `object`, then frees it if its header is not 0x08D75298 and its count went to zero.
 GT_FUNCTION(0x0886E4D8u, func_0886E4D8, Void, (Game &game, Ptr<Object_0886DE00> object, u32 key)) {
     GT_FRAME(0x40u);
-    func_08AC26D4(game, frame.at(0x10u), 0u);
+    GT_LOCAL(Object_08AC28B8, local_4, 4u);
+    GT_LOCAL(Object_08AC2900, local_C, 0xCu);
+    GT_LOCAL(Object_08AC26D4, local_10, 0x10u);
+    GT_LOCAL(Object_08AC2A8C_1, local_14, 0x14u);
+    GT_LOCAL(Object_0886C798, local_18, 0x18u);
+    func_08AC26D4(game, &local_10, 0u);
     const u32 tag = func_08AC2690(game, key);
     if (tag == 0x52455346u) {
-        func_08AC2730(game, frame.at(0xCu), key, 0u);
-        const Ptr<u8> cell = func_08AC2900(game, frame.at(0xCu));
+        func_08AC2730(game, address_of(local_C), key, 0u);
+        const Ptr<u8> cell = func_08AC2900(game, &local_C);
         func_08AC26DC(game);
         if (static_cast<u32>(func_08B7B8C4(game, cell, 0x08C9F788u)) == 0u) {
             func_08AC2730(game, frame.at(8u), key, 2u);
-            func_08AC2A8C(game, frame.at(8u), frame.at(0x14u), 0u);
+            func_08AC2A8C(game, frame.at(8u), &local_14, 0u);
             func_08AC26DC(game);
-            const u32 length = word(game, frame.at(0x14u));
+            const u32 length = local_14.f0;
             if (length != 0u) {
-                func_0886C798(game, frame.at(0x18u), object->f1C, length);
-                const u32 record = word(game, frame.at(0x18u));
-                func_08AC2730(game, frame.at(4u), key, 1u);
-                const u32 value = func_08AC28B8(game, frame.at(4u));
+                func_0886C798(game, &local_18, object->f1C, length);
+                const u32 record = local_18.f0;
+                func_08AC2730(game, address_of(local_4), key, 1u);
+                const u32 value = func_08AC28B8(game, &local_4);
                 func_0886DF08(game, object, record, value);
                 func_08AC26DC(game);
-                const u32 held = word(game, frame.at(0x18u));
+                const u32 held = local_18.f0;
                 const u32 header = held - 0xCu;
                 if (header != 0x08D75298u) {
                     const u32 count = func_08B60804(game, held - 4u, 0xFFFFFFFFu);

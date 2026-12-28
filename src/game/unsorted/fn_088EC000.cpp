@@ -896,6 +896,7 @@ GT_FUNCTION(0x088EFD04u, func_088EFD04, Word, (Game &game, Ptr<Object_088DB5CC_1
 // from two virtual calls is compared with the threshold of the element.
 GT_FUNCTION(0x088EFD54u, func_088EFD54, Void, (Game &game, Ptr<Object_088DB5CC_1> self, u32 value, u32, u32 index)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
     if (signed_of(index) < 0) return;
     const Ptr<Object_088EFD54_table> table = self + 0xD4u;
     if (!(signed_of(index) < signed_of(table->f4))) return;
@@ -903,7 +904,7 @@ GT_FUNCTION(0x088EFD54u, func_088EFD54, Void, (Game &game, Ptr<Object_088DB5CC_1
     const Ptr<Object_08865F04_2> source = self->f4.f0;
     const u32 upper = Ptr<Object_088EFD54_given>(func_088DF13C(game, source, index))->f14;
     const u32 lower = Ptr<Object_088EFD54_given_v2>(func_088DF13C(game, source, index))->f18;
-    put(game, frame.at(0u), signed_of(upper) < 1 ? 1u : 0u);
+    local_0 = signed_of(upper) < 1 ? 1u : 0u;
     if (func_088DD0E4(game, source, index) != 0u) return;
     if (self->f24.f0 != 1u) return;
     const Ptr<Object_08865F04_2> object = self->f4.f0;
@@ -939,9 +940,9 @@ GT_FUNCTION(0x088EFD54u, func_088EFD54, Void, (Game &game, Ptr<Object_088DB5CC_1
         visible = threshold < adjustment ? 0u : 1u;
     }
     Ptr<Object_088EFA1C_pairs> entries = array;
-    if (word(game, frame.at(0u)) != 0u || visible != 0u) {
+    if (local_0 != 0u || visible != 0u) {
         func_088F0F24(game, array->f8 + index * 8u, object, index, value, 1u);
-        if (word(game, frame.at(0u)) != 0u) return;
+        if (local_0 != 0u) return;
         entries = word(game, self + 0xCCu);
     }
     const Ptr<Object_088F0EF4> entry = entries->f8 + index * 8u;

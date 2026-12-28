@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088A2A64 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0883.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/shared.hpp"
@@ -164,26 +165,26 @@ GT_FUNCTION(0x088A6ABCu, func_088A6ABC, Word, (Game &game, Ptr<Object_088A6ABC> 
 // the word 0x08930EBC leaves beside the power (0xFFFF when it answers 0); all with the bytes swapped.
 GT_FUNCTION(0x088A6FB4u, func_088A6FB4, Void, (Game &game, Ptr<Object_088A61A4> self)) {
     GT_FRAME(0x30u);
-    const u32 half = frame.at(0u);
-    const u32 power = frame.at(4u);
+    GT_LOCAL(Object_0883B6D4_2, half, 0u);
+    GT_LOCAL(Object_0883B6D4_3, power, 4u);
     const Ptr<Object_088A61A4_base> parameter = self->f0;
     const s32 selected = parameter->f8;
     const u64 code = func_08932558(game, address_of(parameter->f38[selected]));
     CarParameter_begin_info(game, self);
-    CarParameter_power(game, self, power, half);
-    const s32 tenths = gt::trunc_word(float_at(game, power) * 10.0f);
+    CarParameter_power(game, self, &power.f0, &half.f0);
+    const s32 tenths = gt::trunc_word(power.f0 * 10.0f);
     self->f0->f4BA = swap_bytes_in_halves_319(static_cast<u32>(tenths) & 0xFFFFu);
     const float pp = CarParameter_pp(game, self);
     const s32 scaled_pp = gt::trunc_word(pp * 10000.0f);
     self->f0->f4BC = swap_bytes_in_halves_319(static_cast<u32>(scaled_pp) & 0xFFFFu);
     CarParameter_end_info(game, self);
-    const u32 answer = func_08930EBC(game, static_cast<u32>(code), static_cast<u32>(code >> 32), half, power);
+    const u32 answer = func_08930EBC(game, static_cast<u32>(code), static_cast<u32>(code >> 32), &half, &power);
     if (answer == 0u) {
         const Ptr<Object_088A61A4_base> target = self->f0;
         target->f4BE = 0xFFFFu;
         return;
     }
-    const u32 swapped = swap_bytes_in_halves_319(word(game, power));
+    const u32 swapped = swap_bytes_in_halves_319(power.f0);
     self->f0->f4BE = swapped;
 }
 

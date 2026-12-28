@@ -74,10 +74,10 @@ u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
     func_08B8A004(game, owner, 0x08CF6F24u, spec.setup_b);
     func_08B878E8(game, owner, spec.tag_c, spec.setup_c, spec.setup_c);
 
-    const u32 table_copy = frame.at(0x8u);
-    copy_table(game, table_copy, spec.table);
+    GT_LOCAL(u32, table_copy, 8u);
+    copy_table(game, address_of(table_copy), spec.table);
 
-    u32 pointer = word(game, table_copy);
+    u32 pointer = table_copy;
     u32 result = word(game, pointer);
     if (result != word(game, 0x08CF6FDCu)) {
         u32 argument = frame.at(0xCu);

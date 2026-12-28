@@ -91,9 +91,10 @@ GT_FUNCTION(0x08C55C74u, func_08C55C74, Word, (Game &game, Ptr<Object_08C55664> 
 // Sets state bit 1 when there is no buffer or the step back fails, and returns the object.
 GT_FUNCTION(0x08C566ECu, func_08C566EC, Word, (Game &game, Ptr<Object_08C566EC> object)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u8, local_0, 0u);
     object->f4 = 0u;
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(object), 1u);
-    if (u8_at(game, frame.at(0u)) != 0u) {
+    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    if (local_0 != 0u) {
         const u32 base_offset = word(game, object->f0 - 0xCu);
         const Ptr<Object_08C566EC_buffer> buffer = word(game, object + base_offset + 0x78u);
         bool failed = true;
@@ -121,10 +122,11 @@ GT_FUNCTION(0x08C566ECu, func_08C566EC, Word, (Game &game, Ptr<Object_08C566EC> 
 // (+0x78 of the virtual base) sets state bit 2.
 GT_FUNCTION(0x08C56B9Cu, func_08C56B9C, Word, (Game &game, Ptr<Object_08C56B9C> object)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u8, local_0, 0u);
     u32 result = 0xFFFFFFFFu;
     object->f4 = 0u;
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(object), 1u);
-    if (u8_at(game, frame.at(0u)) != 0u) {
+    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    if (local_0 != 0u) {
         const u32 base_offset = word(game, object->f0 - 0xCu);
         const Ptr<Object_08C56B9C_buffer> buffer = word(game, object + base_offset + 0x78u);
         const Ptr<u8> position = buffer->f8;
@@ -145,11 +147,12 @@ GT_FUNCTION(0x08C56B9Cu, func_08C56B9C, Word, (Game &game, Ptr<Object_08C56B9C> 
 // otherwise reports state bits (2 = end of buffer, 4 = nothing read) through 0x08C54CFC.
 GT_FUNCTION(0x08C57470u, func_08C57470, Word, (Game &game, Ptr<Object_08C57470> object)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u8, local_0, 0u);
     u32 result = 0xFFFFFFFFu;
     object->f4 = 0u;
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(object), 1u);
+    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     u32 flags = 0u;
-    if (u8_at(game, frame.at(0u)) != 0u) {
+    if (local_0 != 0u) {
         const u32 base_offset = word(game, object->f0 - 0xCu);
         const Ptr<Object_08C57470_buffer> buffer = word(game, object + base_offset + 0x78u);
         const Ptr<Object_08C57470_position> position = buffer->f8;

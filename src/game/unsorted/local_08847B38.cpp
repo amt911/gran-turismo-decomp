@@ -20,9 +20,10 @@ namespace {
 // below the string at key_at. The caller's a3 is stored as a byte at sp+0 (the empty comparator object).
 u32 search_records(Game &game, u32 begin, u32 end, u32 key_at, u32 comparator) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_0, 0u);
     s32 count = signed_of(end - begin) >> 3;
     u32 first = begin;
-    put8(game, frame.at(0u), comparator);
+    local_0 = comparator;
     if (count > 0) {
         const u32 key = word(game, key_at);
         do {

@@ -118,6 +118,7 @@ static u32 construct_records_147(Game &game, u32 source, u32 last, u32 destinati
 // Heap sort of the 8-byte pairs in [first, last): the top goes to the end and 0x08BDA87C sifts the pair it displaced into the smaller heap.
 GT_FUNCTION(0x08BDA9C8u, func_08BDA9C8, Void, (Game &game, Ptr<Object_08BDA784> first, u32 last)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08BDA87C_3, local_0, 0u);
     s32 bytes = signed_of(last - first);
     while (bytes >= 16) {
         const Ptr<u8> top_low = first->f0;
@@ -128,9 +129,9 @@ GT_FUNCTION(0x08BDA9C8u, func_08BDA9C8, Void, (Game &game, Ptr<Object_08BDA784> 
         put(game, last, top_low);
         put(game, last + 4u, top_high);
         bytes -= 8;
-        put(game, frame.at(4u), high);
-        put(game, frame.at(0u), low);
-        func_08BDA87C(game, first, 0u, static_cast<u32>(bytes >> 3), frame.at(0u), last + 4u);
+        local_0.f4 = high;
+        local_0.f0 = low;
+        func_08BDA87C(game, first, 0u, static_cast<u32>(bytes >> 3), &local_0, last + 4u);
     }
 }
 

@@ -21,28 +21,31 @@ using namespace structured;
 GT_FUNCTION(0x08AC12ACu, func_08AC12AC, Word, (Game &game, Ptr<Object_08AC0248_1> a0, u32 a1, u32 a2, Ptr<Object_08AC12AC_3> source, u32 a4)) {
     const u32 flags = a4 & 0xFFu;
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08AC0880_2, local_0, 0u);
     const u32 low = source->f0;
     const u32 high = source->f4;
-    put(game, frame.at(4u), high);
-    put(game, frame.at(0u), low);
-    put(game, frame.at(8u), 0u);
-    put(game, frame.at(0xCu), 0u);
-    return func_08AC1060(game, a0, a1, a2, frame.at(0u), flags);
+    local_0.f4 = high;
+    local_0.f0 = low;
+    local_0.f8 = 0u;
+    local_0.fC = 0u;
+    return func_08AC1060(game, a0, a1, a2, &local_0, flags);
 }
 
 // Calls 0x08AC0F08(a0, a1, a2, zeroes, value, flag byte): value is a copy of the two words at a3, the other stack blocks are zero.
 GT_FUNCTION(0x08AC12E4u, func_08AC12E4, Word, (Game &game, Ptr<Object_08AC0248_1> a0, u32 a1, Ptr<Object_08AC04B4_4> a2, Ptr<Object_08AC12E4_3> source, u32 a4)) {
     const u32 flags = a4 & 0xFFu;
     GT_FRAME(0x30u);
+    GT_LOCAL(Object_08AC0F08_3, local_0, 0u);
+    GT_LOCAL(Object_08AC0880_2, local_8, 8u);
     const u32 low = source->f0;
     const u32 high = source->f4;
-    put(game, frame.at(8u), low);
-    put(game, frame.at(0xCu), high);
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0u);
-    put(game, frame.at(0x10u), 0u);
-    put(game, frame.at(0x14u), 0u);
-    return func_08AC0F08(game, a0, a1, a2, frame.at(0u), frame.at(8u), flags);
+    local_8.f0 = low;
+    local_8.f4 = high;
+    local_0.f0 = 0u;
+    local_0.f4 = 0u;
+    local_8.f8 = 0u;
+    local_8.fC = 0u;
+    return func_08AC0F08(game, a0, a1, a2, &local_0, &local_8, flags);
 }
 
 // Makes a 0x44-byte object from a1 and a control block for it (counts 1, vtable 0x08CD65D8), stores both as the pair at a0

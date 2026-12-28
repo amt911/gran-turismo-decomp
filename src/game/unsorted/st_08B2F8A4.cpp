@@ -93,13 +93,14 @@ GT_FUNCTION(0x08B30538u, func_08B30538, Word, (Game &game, Ptr<Object_08B2F44C> 
 // Returns 1 when that call's result is non-negative, else 0.
 GT_FUNCTION(0x08B3209Cu, func_08B3209C, Word, (Game &game, Ptr<Object_08B3209C> destination, Ptr<Object_08B3209C_1> record)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32[2], local_0, 0u);
     put(game, frame.at(8u), 0u);
-    put(game, frame.at(4u), record->f0);
+    local_0[1] = record->f0;
     put(game, frame.at(0xCu), 0u);
     put(game, frame.at(0x10u), 0u);
     put(game, frame.at(0x14u), 0u);
     put(game, frame.at(0x18u), 0u);
-    put(game, frame.at(0u), 0u);
+    local_0[0] = 0u;
     func_08B7C830(game, frame.at(8u), address_of(record->f4), 8u);
     const Ptr<Object_08B3209C_tail> tail = address_of(record->fC);
     const u32 value = tail->f0;
@@ -110,7 +111,7 @@ GT_FUNCTION(0x08B3209Cu, func_08B3209C, Word, (Game &game, Ptr<Object_08B3209C> 
     put8(game, frame.at(0x14u), byte4);
     put8(game, frame.at(0x15u), byte5);
     put(game, frame.at(0x18u), 0u);
-    const u32 result = call_address(game, 0x08C7AEE0u, {frame.at(0u), byte4, byte5}).v0;
+    const u32 result = call_address(game, 0x08C7AEE0u, {address_of(local_0[0]), byte4, byte5}).v0;
     return (result >> 31) ^ 1u;
 }
 

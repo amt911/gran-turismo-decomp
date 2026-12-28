@@ -39,13 +39,15 @@ GT_FUNCTION(0x08880760u, func_08880760, Void, (Game &game, Ptr<Object_088737EC> 
 // Creates a 0x3C-byte object, wraps it in a holder and assigns that to the holder at `out`.
 GT_FUNCTION(0x089D53BCu, func_089D53BC, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_089D503C> object = func_08A5BC20(game, 0x3Cu, 4u);
     func_089D6378(game, pointer_cast<Object_089D5B74>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
     object->f0 = 0x08CC9888u;
-    put(game, frame.at(0u), object);
-    func_089D5E8C(game, frame.at(4u), frame.at(0u));
-    if (out != frame.at(4u)) gt_core_holder_reset(game, out, word(game, frame.at(4u)));
-    return gt_core_holder_destroy(game, frame.at(4u));
+    local_0 = object;
+    func_089D5E8C(game, address_of(local_4), address_of(local_0));
+    if (out != address_of(local_4)) gt_core_holder_reset(game, out, local_4);
+    return gt_core_holder_destroy(game, &local_4);
 }
 
 // Destructor: sets the class table, runs the base teardown, releases the holders at +0x34 and +0x30, then ends in func_08A780B0.

@@ -58,6 +58,28 @@ inline float fpu_mul_right(float left, float right) {
 // 0 otherwise (including when the receiver already holds a closer one).
 GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, Ptr<Object_088AB42C> receiver, Ptr<Object_088AB42C> other)) {
     GT_FRAME(0x110u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    GT_LOCAL(float, local_10, 0x10u);
+    GT_LOCAL(float, local_14, 0x14u);
+    GT_LOCAL(float, local_18, 0x18u);
+    GT_LOCAL(float, local_1C, 0x1Cu);
+    GT_LOCAL(float, local_20, 0x20u);
+    GT_LOCAL(float, local_28, 0x28u);
+    GT_LOCAL(float, local_30, 0x30u);
+    GT_LOCAL(float, local_38, 0x38u);
+    GT_LOCAL(float, local_40, 0x40u);
+    GT_LOCAL(float, local_48, 0x48u);
+    GT_LOCAL(float, local_50, 0x50u);
+    GT_LOCAL(float, local_58, 0x58u);
+    GT_LOCAL(float, local_60, 0x60u);
+    GT_LOCAL(float, local_68, 0x68u);
+    GT_LOCAL(float, local_70, 0x70u);
+    GT_LOCAL(float, local_78, 0x78u);
+    GT_LOCAL(float, local_80, 0x80u);
+    GT_LOCAL(float, local_88, 0x88u);
+    GT_LOCAL(Object_088AB868_2, local_A0, 0xA0u);
     const auto f = [&](u32 offset) { return float_at(game, frame.at(offset)); };
     const auto fs = [&](u32 offset, float value) { put_float(game, frame.at(offset), value); };
     if (4.0f < std::fabs(fpu_sub(receiver->f4.fC, other->f4.fC))) {
@@ -80,11 +102,11 @@ GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, Ptr<Object_088AB42C> 
     // The +0x2C/+0x30 gap vector and its squared length, then the +8/+0xC direction stepped towards it.
     fs(0x50u, other->f2C.f0);
     fs(0x54u, other->f2C.f4);
-    func_08B4AC30(game, frame.at(0x50u), frame.at(0x50u), address_of(receiver->f2C.f0));
-    const float span = func_08B4A708(game, frame.at(0x50u));
+    func_08B4AC30(game, &local_50, &local_50, address_of(receiver->f2C.f0));
+    const float span = func_08B4A708(game, pointer_cast<Object_088AB868_2>(&local_50));
     fs(0x58u, other->f4.f4);
     fs(0x5Cu, other->f4.f8);
-    func_08B4AC30(game, frame.at(0x58u), frame.at(0x58u), address_of(receiver->f4.f4));
+    func_08B4AC30(game, &local_58, &local_58, address_of(receiver->f4.f4));
     const float direction_x = f(0x58u);
     const float direction_y = f(0x5Cu);
     fs(0x60u, direction_x);
@@ -98,25 +120,25 @@ GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, Ptr<Object_088AB42C> 
             const float step = reach / span;
             fs(0x48u, f(0x50u));
             fs(0x4Cu, f(0x54u));
-            func_08B4A560(game, frame.at(0x48u), step);
-            func_08B4AC0C(game, frame.at(0x60u), frame.at(0x60u), frame.at(0x48u));
+            func_08B4A560(game, &local_48, step);
+            func_08B4AC0C(game, &local_60, &local_60, &local_48);
         } else {
-            func_08B4AC0C(game, frame.at(0x60u), frame.at(0x60u), frame.at(0x50u));
+            func_08B4AC0C(game, &local_60, &local_60, &local_50);
         }
     }
-    const float distance = std::sqrt(func_08B4A708(game, frame.at(0x60u)));
+    const float distance = std::sqrt(func_08B4A708(game, pointer_cast<Object_088AB868_2>(&local_60)));
     if (fpu_add(receiver->f3C4, other->f3C4) < distance) {
         return 0u;
     }
     // The +0x1C/+0x20 gap rotated by the two angle pairs of both objects.
     fs(0x68u, other->f18.f4);
     fs(0x6Cu, other->f18.f8);
-    func_08B4AC30(game, frame.at(0x68u), frame.at(0x68u), address_of(receiver->f18.f4));
+    func_08B4AC30(game, &local_68, &local_68, address_of(receiver->f18.f4));
     const float turn_x = fpu_sub(other->f4.f10, receiver->f4.f10);
     const float turn_y = fpu_sub(other->f18.f10, receiver->f18.f10);
-    func_08B67C24(game, frame.at(0x00u), frame.at(0x04u), -receiver->f4.f10);
-    put(game, frame.at(0xB0u), 0xFFFFFFFFu);
-    func_08B67C24(game, frame.at(0x08u), frame.at(0x0Cu), -receiver->f18.f10);
+    func_08B67C24(game, frame.at(0x00u), &local_4, -receiver->f4.f10);
+    bits(local_A0.f10) = 0xFFFFFFFFu;
+    func_08B67C24(game, &local_8, &local_C, -receiver->f18.f10);
     {
         const float dir_x = f(0x58u), dir_y = f(0x5Cu);
         const float d_x = f(0x68u), d_y = f(0x6Cu);
@@ -138,8 +160,8 @@ GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, Ptr<Object_088AB42C> 
         fs(0x78u, rot_78);
         fs(0x7Cu, rot_7c);
     }
-    func_08B67C24(game, frame.at(0x10u), frame.at(0x14u), turn_x);
-    func_08B67C24(game, frame.at(0x18u), frame.at(0x1Cu), turn_y);
+    func_08B67C24(game, &local_10, &local_14, turn_x);
+    func_08B67C24(game, &local_18, &local_1C, turn_y);
     float best = 2.0f;             // the parameter of the kept hit
     s32 best_outer = -1;
     float best_x = 0.0f, best_y = 0.0f;
@@ -167,8 +189,8 @@ GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, Ptr<Object_088AB42C> 
             fs(0x88u, rec_88);
             fs(0x8Cu, rec_8c);
         }
-        func_08B4AC0C(game, frame.at(0x80u), frame.at(0x80u), frame.at(0x70u));
-        func_08B4AC0C(game, frame.at(0x88u), frame.at(0x88u), frame.at(0x78u));
+        func_08B4AC0C(game, &local_80, &local_80, &local_70);
+        func_08B4AC0C(game, &local_88, &local_88, &local_78);
         for (u32 j = 0u; j != 8u; ++j) {
             const Ptr<Object_088ADD60_element> element = receiver + 0x280u + j * 0x28u;
             const float at_14 = element->f4.f10;
@@ -187,21 +209,21 @@ GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, Ptr<Object_088AB42C> 
             // The element's +4/+8 and +0xC/+0x10 corners and the sweep point, all relative to sp+0x80.
             fs(0x40u, element->f4.f0);
             fs(0x44u, element->f4.f4);
-            func_08B4AC30(game, frame.at(0x40u), frame.at(0x40u), frame.at(0x80u));
+            func_08B4AC30(game, &local_40, &local_40, &local_80);
             fs(0x90u, f(0x40u));
             fs(0x94u, f(0x44u));
             fs(0x38u, element->f4.f8);
             fs(0x3Cu, element->f4.fC);
-            func_08B4AC30(game, frame.at(0x38u), frame.at(0x38u), frame.at(0x80u));
+            func_08B4AC30(game, &local_38, &local_38, &local_80);
             fs(0x98u, f(0x38u));
             fs(0x9Cu, f(0x3Cu));
             fs(0x30u, f(0x88u));
             fs(0x34u, f(0x8Cu));
-            func_08B4AC30(game, frame.at(0x30u), frame.at(0x30u), frame.at(0x80u));
+            func_08B4AC30(game, &local_30, &local_30, &local_80);
             fs(0xA0u, f(0x30u));
             fs(0xA4u, f(0x34u));
-            const float side_a = func_08B4ABEC(game, frame.at(0x90u), frame.at(0xA0u));
-            const float side_b = func_08B4ABEC(game, frame.at(0x98u), frame.at(0xA0u));
+            const float side_a = func_08B4ABEC(game, frame.at(0x90u), &local_A0);
+            const float side_b = func_08B4ABEC(game, frame.at(0x98u), &local_A0);
             if (side_a < 0.0f && side_b < 0.0f) continue;
             if (0.0f < side_a && 0.0f < side_b) continue;
             const float width = fpu_sub(lower, upper);
@@ -217,11 +239,11 @@ GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, Ptr<Object_088AB42C> 
             if (!(parameter < best)) continue;
             fs(0x20u, f(0xA0u));
             fs(0x24u, f(0xA4u));
-            func_08B4A560(game, frame.at(0x20u), step);
+            func_08B4A560(game, &local_20, step);
             fs(0x28u, f(0x80u));
             fs(0x2Cu, f(0x84u));
-            put(game, frame.at(0xB0u), j);
-            func_08B4AC0C(game, frame.at(0x28u), frame.at(0x28u), frame.at(0x20u));
+            bits(local_A0.f10) = j;
+            func_08B4AC0C(game, &local_28, &local_28, &local_20);
             best = parameter;
             best_outer = static_cast<s32>(i);
             best_x = f(0x28u);
@@ -231,7 +253,7 @@ GT_FUNCTION(0x088ADD60u, func_088ADD60, Word, (Game &game, Ptr<Object_088AB42C> 
     if (best_outer < 0) {
         return 0u;
     }
-    const u32 best_inner = word(game, frame.at(0xB0u));
+    const u32 best_inner = bits(local_A0.f10);
     if (receiver->f439 != 0u && receiver->f3C8 < best) {
         return 0u;
     }

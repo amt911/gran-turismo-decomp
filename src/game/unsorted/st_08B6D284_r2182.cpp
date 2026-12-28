@@ -23,8 +23,12 @@ GT_FUNCTION(0x08B6D284u, func_08B6D284, DoubleWord, (Game &game, u32 a0, u32 a1,
     const u32 x_low = a0, x_high = a1;
     const u32 y_low = a2, y_high = a3;
     GT_FRAME(0x40u);
-    put(game, frame.at(8u), y_low);
-    put(game, frame.at(0xCu), y_high);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    local_8 = y_low;
+    local_C = y_high;
     if (signed_of(0x3E3FFFFFu) >= signed_of(x_high & 0x7FFFFFFFu)) {
         if (func_08B71DC8(game, x_low, x_high) == 0u) {
             return pair(x_low, x_high);
@@ -36,8 +40,8 @@ GT_FUNCTION(0x08B6D284u, func_08B6D284, DoubleWord, (Game &game, u32 a0, u32 a1,
     const u64 both_2 = func_08B71394(game, x_low, x_high, square_low, square_high);
     const u32 cube_low = static_cast<u32>(both_2);
     const u32 cube_high = static_cast<u32>(both_2 >> 32);
-    put(game, frame.at(0u), cube_low);
-    put(game, frame.at(4u), cube_high);
+    local_0 = cube_low;
+    local_4 = cube_high;
     const u64 both_3 = func_08B71394(game, square_low, square_high, word(game, 0x08CB68A0u), word(game, 0x08CB68A4u));
     u32 poly_low = static_cast<u32>(both_3);
     u32 poly_high = static_cast<u32>(both_3 >> 32);
@@ -62,12 +66,12 @@ GT_FUNCTION(0x08B6D284u, func_08B6D284, DoubleWord, (Game &game, u32 a0, u32 a1,
     const u32 c8c0_low = word(game, 0x08CB68C0u), c8c0_high = word(game, 0x08CB68C4u);
     poly_low = static_cast<u32>(both_10 = func_08B71328(game, poly_low, poly_high, c8c0_low, c8c0_high));
     poly_high = static_cast<u32>(both_10 >> 32);
-    const u32 first_low = word(game, frame.at(8u)), first_high = word(game, frame.at(0xCu));
+    const u32 first_low = local_8, first_high = local_C;
     if (use_y != 0u) {
         const u32 half_low =
             static_cast<u32>(both_11 = func_08B71394(game, first_low, first_high, word(game, 0x08CB68D0u), word(game, 0x08CB68D4u)));
         const u32 half_high = static_cast<u32>(both_11 >> 32);
-        const u64 both_12 = func_08B71394(game, word(game, frame.at(0u)), word(game, frame.at(4u)), poly_low, poly_high);
+        const u64 both_12 = func_08B71394(game, local_0, local_4, poly_low, poly_high);
         const u32 term_low = static_cast<u32>(both_12);
         const u32 term_high = static_cast<u32>(both_12 >> 32);
         const u64 both_13 = func_08B712B0(game, half_low, half_high, term_low, term_high);
@@ -76,11 +80,11 @@ GT_FUNCTION(0x08B6D284u, func_08B6D284, DoubleWord, (Game &game, u32 a0, u32 a1,
         const u64 both_14 = func_08B71394(game, square_low, square_high, mixed_low, mixed_high);
         const u32 square_mixed_low = static_cast<u32>(both_14);
         const u32 square_mixed_high = static_cast<u32>(both_14 >> 32);
-        const u64 both_15 = func_08B712B0(game, square_mixed_low, square_mixed_high, word(game, frame.at(8u)), word(game, frame.at(0xCu)));
+        const u64 both_15 = func_08B712B0(game, square_mixed_low, square_mixed_high, local_8, local_C);
         const u32 added_low = static_cast<u32>(both_15);
         const u32 added_high = static_cast<u32>(both_15 >> 32);
         const u32 c8c8_low = word(game, 0x08CB68C8u), c8c8_high = word(game, 0x08CB68CCu);
-        const u64 both_16 = func_08B71394(game, word(game, frame.at(0u)), word(game, frame.at(4u)), c8c8_low, c8c8_high);
+        const u64 both_16 = func_08B71394(game, local_0, local_4, c8c8_low, c8c8_high);
         const u32 scaled_low = static_cast<u32>(both_16);
         const u32 scaled_high = static_cast<u32>(both_16 >> 32);
         const u64 both_17 = func_08B71328(game, added_low, added_high, scaled_low, scaled_high);
@@ -97,7 +101,7 @@ GT_FUNCTION(0x08B6D284u, func_08B6D284, DoubleWord, (Game &game, u32 a0, u32 a1,
         const u64 both_20 = func_08B712B0(game, square_poly_low, square_poly_high, word(game, 0x08CB68C8u), word(game, 0x08CB68CCu));
         const u32 with_c8_low = static_cast<u32>(both_20);
         const u32 with_c8_high = static_cast<u32>(both_20 >> 32);
-        const u64 both_21 = func_08B71394(game, word(game, frame.at(0u)), word(game, frame.at(4u)), with_c8_low, with_c8_high);
+        const u64 both_21 = func_08B71394(game, local_0, local_4, with_c8_low, with_c8_high);
         const u32 correction_low = static_cast<u32>(both_21);
         const u32 correction_high = static_cast<u32>(both_21 >> 32);
         const u64 both_22 = func_08B71328(game, x_low, x_high, correction_low, correction_high);

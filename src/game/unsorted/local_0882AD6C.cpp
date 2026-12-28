@@ -21,17 +21,17 @@ namespace {
 // answers its virtual at `slot`, and `forward` gets both. With a2 <= 0 nothing happens and v0 is what it was on entry.
 void forward_converted_text(Game &game, u32 a1, u32 a2, u32 holder, u32 convert, u32 slot, u32 forward) {
     GT_FRAME(0x20u);
-    const u32 text = frame.at(0u);
+    GT_LOCAL(u32, text, 0u);
     if (static_cast<s32>(a2) > 0) {
-        func_088297A8(game, text, a1);
-        const u32 source = word(game, text);
+        func_088297A8(game, &text, a1);
+        const u32 source = text;
         {
             if (source == 0u) {
                                   gt_core_null_object_check(game);
                               }
         }
         const u32 converted = func_088294D0(game, source);
-        gt_core_holder_destroy(game, text);
+        gt_core_holder_destroy(game, &text);
         const u32 argument_value = call_address(game, convert, {converted}).v0;
         const u32 target = word(game, holder);
         {

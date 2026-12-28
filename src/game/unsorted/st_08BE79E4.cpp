@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BE79E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
+#include "gt/types/08A7.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/08BE.hpp"
@@ -77,8 +79,9 @@ static u32 call_member_chain_149(Game &game, u32 self, u32 base) {
 // hands a shared pointer to it to `self`.
 static void add_bound_item_149(Game &game, u32 self, u32 text, u32 pair, u32 third, u32 fourth, u32 vtable) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 name = frame.at(8u);
-    const u32 holder = frame.at(4u);
+    GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
     put(game, frame.at(0x10u), self);
     const u32 function = word(game, pair);
     const u32 adjust = word(game, pair + 4u);
@@ -97,10 +100,10 @@ static void add_bound_item_149(Game &game, u32 self, u32 text, u32 pair, u32 thi
     put(game, item + 0x28u, fourth_second);
     put(game, item + 0x24u, fourth_first);
     func_08A69D68(game, name);
-    put(game, frame.at(0u), item);
-    func_08A5D414(game, holder, frame.at(0u));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), holder);
-    gt_core_holder_destroy(game, holder);
+    local_0 = item;
+    func_08A5D414(game, &holder.f0, address_of(local_0));
+    func_08A7C5C8(game, word(game, frame.at(0x10u)), &holder);
+    gt_core_holder_destroy(game, &holder.f0);
 }
 
 // Copies the 0x60-byte records [a0, a1) to a2, skipping a null destination. Returns the destination end.
@@ -153,8 +156,10 @@ GT_FUNCTION(0x08BE9114u, func_08BE9114, Void, (Game &game, Ptr<Object_08BE9114> 
 // Wraps the four-word vector a1 in a new object, puts that in a second new object and hands it to a0. Returns a0.
 GT_FUNCTION(0x08BE9708u, func_08BE9708, Void, (Game &game, u32 out, Ptr<Object_08BE9708_1> vector)) {
     GT_FRAME(0x40u);
-    const u32 value_holder = frame.at(4u);
-    const u32 node_holder = frame.at(0xCu);
+    GT_LOCAL(Object_08A5BAB8_1, local_0, 0u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(Object_08A5BAB8, value_holder, 4u);
+    GT_LOCAL(u32, node_holder, 0xCu);
     const u32 w = vector->fC;
     const u32 x = vector->f0;
     const u32 y = vector->f4;
@@ -167,19 +172,19 @@ GT_FUNCTION(0x08BE9708u, func_08BE9708, Void, (Game &game, u32 out, Ptr<Object_0
     value->f14 = y;
     value->f18 = z;
     value->f10 = x;
-    put(game, frame.at(0u), value);
-    gt_core_holder_copy_2(game, value_holder, frame.at(0u));
+    local_0.f0 = value;
+    gt_core_holder_copy_2(game, &value_holder, &local_0);
 
     const Ptr<Object_08B8522C> node = func_08A5BC20(game, 0x18u, 4u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(node));
     node->f0 = 0x08CB6ED0u;
-    func_08A9B764(game, address_of(node->f14), value_holder);
+    func_08A9B764(game, address_of(node->f14), address_of(value_holder));
     node->fC = 0u;
-    put(game, frame.at(8u), node);
-    func_08A76AB4(game, node_holder, frame.at(8u));
-    gt_core_holder_destroy(game, value_holder);
-    func_08A76ABC(game, out, node_holder);
-    gt_core_holder_destroy(game, node_holder);
+    local_8 = node;
+    func_08A76AB4(game, &node_holder, address_of(local_8));
+    gt_core_holder_destroy(game, &value_holder.f0);
+    func_08A76ABC(game, out, &node_holder);
+    gt_core_holder_destroy(game, &node_holder);
 }
 
 // Adds to a0 an item (vtable 0x08CCDC00) named by the text a1, holding the pairs at a2, a3 and t0.
@@ -218,10 +223,10 @@ GT_FUNCTION(0x08BEAE1Cu, func_08BEAE1C, Word, (Game &game, Ptr<Object_08BEAE1C> 
         next_target = self->f1C;
     }
     const u32 result = call_pointer(game, next_target, {next_object, answer}, {first_scale, second_scale}).v0;
-    const u32 text = frame.at(0u);
-    func_08B8C564(game, text, result);
-    if (output != text) gt_core_holder_reset(game, output, word(game, text));
-    return gt_core_holder_destroy(game, text);
+    GT_LOCAL(u32, text, 0u);
+    func_08B8C564(game, address_of(text), result);
+    if (output != address_of(text)) gt_core_holder_reset(game, output, text);
+    return gt_core_holder_destroy(game, &text);
 }
 
 // Runs the two member function pointers of a0 in a chain, starting on the object a1; returns the second one's result.

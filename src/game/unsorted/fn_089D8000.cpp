@@ -1,4 +1,5 @@
 // Functions from 089D8000 on, in address order.
+#include "gt/types/08C0.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/089D.hpp"
@@ -689,15 +690,15 @@ GT_FUNCTION(0x089DB308u, func_089DB308, Word, (Game &game, u32 out, Ptr<Object_0
         return 1u;
     }
     GT_FRAME(0x30u);
-    const u32 made = frame.at(0u);
-    func_08A76AA0(game, made);
+    GT_LOCAL(u32, made, 0u);
+    func_08A76AA0(game, address_of(made));
     u32 holds = 0u;
-    const u32 value = word(game, made);
+    const u32 value = made;
     if (value != 0u) {
         gt_core_holder_reset(game, out, value);
         holds = 1u;
     }
-    gt_core_holder_destroy(game, made);
+    gt_core_holder_destroy(game, &made);
     return holds;
 }
 
@@ -762,6 +763,7 @@ GT_FUNCTION(0x089DB78Cu, func_089DB78C, Word, (Game &game)) {
 // the class members and methods on `object`. Returns what the last registration leaves.
 GT_FUNCTION(0x089DB7D0u, func_089DB7D0, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x70u);
+    GT_LOCAL(Object_08C06A78_2, local_8, 8u);
     const u32 name = frame.at(4u);
     const u32 set_name = object->f0->f108;
     func_08B85EB8(game, name, 0x08CA752Cu, frame.at(1u));
@@ -818,7 +820,7 @@ GT_FUNCTION(0x089DB7D0u, func_089DB7D0, Word, (Game &game, Ptr<Object_08808D54> 
     func_08C06BE0(game, object, 0x08CA74A8u, frame.at(0x18u), frame.at(0x10u));
     copy(0x8u, 0x08C8D3A4u);
     copy(0xCu, 0x08C8D3A8u);
-    func_08C06A78(game, object, 0x08CA7560u, frame.at(0x8u));
+    func_08C06A78(game, object, 0x08CA7560u, &local_8);
     func_08B87108(game, object, 0x08CA7568u, 0x089DEFBCu);
     func_08B87108(game, object, 0x08CA7570u, 0x089DEF28u);
     func_08B87108(game, object, 0x08CA7578u, 0x089DD4ECu);

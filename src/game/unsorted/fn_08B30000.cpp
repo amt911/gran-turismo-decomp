@@ -244,13 +244,17 @@ GT_FUNCTION(0x08B30660u, func_08B30660, Word, (Game &game, Ptr<Object_08B2F44C> 
 // is set, and 0x08B30660 is called with the packed record. Returns 0 when the loop ran, else the packed word.
 GT_FUNCTION(0x08B31328u, func_08B31328, Void, (Game &game, Ptr<Object_08B2F44C> object, Ptr<u8> record)) {
     GT_FRAME(0x150u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(Object_0880D054_2, local_28, 0x28u);
     u32 packed = 0u;
     for (u32 i = 0u; i < 4u; ++i) packed |= static_cast<u32>(record[i]) << (i * 8u);
     const u32 byte5 = record[5u];
     const u32 byte4 = record[4u];
     u32 count = object->f8F8;
     put(game, frame.at(0x14u), 0u);
-    put(game, frame.at(0x10u), packed);
+    local_10 = packed;
     put8(game, frame.at(0x14u), byte4);
     put8(game, frame.at(0x15u), byte5);
     if (static_cast<s32>(count) <= 0) return;
@@ -267,12 +271,12 @@ GT_FUNCTION(0x08B31328u, func_08B31328, Void, (Game &game, Ptr<Object_08B2F44C> 
             const u32 low = entry->fA0;
             put(game, frame.at(0x24u), high);
             put(game, frame.at(0x20u), low);
-            gt_libc_memcpy(game, frame.at(0x28u), address_of(entry->fA8), entry->f4);
+            gt_libc_memcpy(game, &local_28, address_of(entry->fA8), entry->f4);
             const Ptr<Object_08B31328_length> length = word(game, frame.at(0x1Cu));
-            const u32 first = word(game, frame.at(0x10u));
+            const u32 first = local_10;
             const u32 second = word(game, frame.at(0x14u));
-            put(game, frame.at(0u), 1u);
-            put(game, frame.at(4u), 0u);
+            local_0 = 1u;
+            local_4 = 0u;
             func_08B30660(game, object, entry + 0xA8u, first, second, frame.at(0x18u), length + 0x10u, 3u, 1u);
             count = object->f8F8;
         }
@@ -289,6 +293,8 @@ GT_FUNCTION(0x08B315F4u, func_08B315F4, Word, (Game &game, u32, u32 a1, Ptr<Obje
 // a timed wait until done or ten failures, clearing the slot and unlocking each time.
 GT_FUNCTION(0x08B31600u, func_08B31600, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
     const u32 mutex = self + 0x8FCu;
     u32 slot = self + 0x12B0u;
     for (u32 i = 0u; i < 0x20u; i += 1u, slot += 0x418u) {
@@ -301,9 +307,9 @@ GT_FUNCTION(0x08B31600u, func_08B31600, Void, (Game &game, Ptr<Object_08B2F44C> 
         const Ptr<u8> t1 = word(game, slot + 0x410u);
         const u32 t2 = word(game, slot + 0x414u);
         const u32 out = frame.at(0x10u);
-        put(game, frame.at(4u), out);
+        local_4 = out;
         put8(game, out, 0u);
-        put(game, frame.at(0u), 0u);
+        local_0 = 0u;
         if (func_08B30660(game, self, a2, a3b, t0, t1, t2, 0u, 0u) != 0u) {
             gt_libc_page_heap_heap_lock(game, mutex);
             field->f0 = 0u;
@@ -678,6 +684,7 @@ GT_FUNCTION(0x08B33294u, func_08B33294, Void, (Game &game)) {
 // Controller polling loop: reads the pad, tracks the headphone-like bit and the analog stick until the stop flag is set.
 GT_FUNCTION(0x08B333C8u, func_08B333C8, Word, (Game &game, Ptr<Object_08B333C8> self)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 stopped = self->fC;
     if (stopped != 0u) {
         return stopped;
@@ -693,9 +700,9 @@ GT_FUNCTION(0x08B333C8u, func_08B333C8, Word, (Game &game, Ptr<Object_08B333C8> 
             if (bit != last_bit) {
                 last_bit = bit;
                 if (bit == 0u) {
-                    put(game, frame.at(0x0u), 1u);
-                    if (call_address(game, 0x08C7B1D0u, {9u, frame.at(0x0u)}).v0 == 0u)
-                        globals->f10 = word(game, frame.at(0x0u)) < 1u ? 1u : 0u;
+                    local_0 = 1u;
+                    if (call_address(game, 0x08C7B1D0u, {9u, address_of(local_0)}).v0 == 0u)
+                        globals->f10 = local_0 < 1u ? 1u : 0u;
                 }
             }
             func_08B34D40(game, pointer_cast<Object_08B2C2C8>(self));
@@ -823,6 +830,7 @@ GT_FUNCTION(0x08B3377Cu, func_08B3377C, Void, (Game &game)) {
 // (0x08D70000); a missing a0 when the event bit 0x10 is set answers 0x10; the end of the loop answers 0.
 GT_FUNCTION(0x08B33790u, func_08B33790, Void, (Game &game, Ptr<u8> argument_value)) {
     GT_FRAME(0x80u);
+    GT_LOCAL(u32[2], local_0, 0u);
     const u32 counter = word(game, 0x08D6920Cu) + 1u;
     put(game, 0x08D6920Cu, counter);
     if (counter != 1u) {
@@ -835,9 +843,9 @@ GT_FUNCTION(0x08B33790u, func_08B33790, Void, (Game &game, Ptr<u8> argument_valu
             put8(game, 0x08D69210u, 1u);
         }
         if (call_address(game, 0x08C7B128u, {0x20u}).v0 != 0u) continue;
-        put(game, frame.at(0u), 8u);
-        if (call_address(game, 0x08C7B100u, {frame.at(0u)}).v0 != 0u) continue;
-        if ((word(game, frame.at(4u)) & 0x10u) != 0u) {
+        local_0[0] = 8u;
+        if (call_address(game, 0x08C7B100u, {address_of(local_0[0])}).v0 != 0u) continue;
+        if ((local_0[1] & 0x10u) != 0u) {
             if (argument_value == 0u) {
                 return;
             }

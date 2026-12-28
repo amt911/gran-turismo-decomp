@@ -67,28 +67,32 @@ GT_FUNCTION(0x08B436DCu, func_08B436DC, Void, (Game &game, Ptr<Object_08B08450> 
 // Lower bound of the string key at `key_at` in the records [begin, end).
 GT_FUNCTION(0x08C3FDC4u, func_08C3FDC4, Word, (Game &game, u32 begin, u32 end, u32 key_at, u32 comparator)) {
     GT_FRAME(0x30u);
-    put8(game, frame.at(0u), comparator);
+    GT_LOCAL(u8, local_0, 0u);
+    local_0 = comparator;
     return search_records(game, begin, end, key_at, false);
 }
 
 // Lower bound of the string key at `key_at` in the records [begin, end).
 GT_FUNCTION(0x08C40CF8u, func_08C40CF8, Word, (Game &game, u32 begin, u32 end, u32 key_at, u32 comparator)) {
     GT_FRAME(0x30u);
-    put8(game, frame.at(0u), comparator);
+    GT_LOCAL(u8, local_0, 0u);
+    local_0 = comparator;
     return search_records(game, begin, end, key_at, false);
 }
 
 // Upper bound of the string key at `key_at` in the records [begin, end).
 GT_FUNCTION(0x08C4230Cu, func_08C4230C, Word, (Game &game, u32 begin, Ptr<Object_08C4230C_1> end, Ptr<Object_08C4230C_2> key_at, u32 comparator)) {
     GT_FRAME(0x30u);
-    put8(game, frame.at(0u), comparator);
+    GT_LOCAL(u8, local_0, 0u);
+    local_0 = comparator;
     return search_records(game, begin, end, key_at, true);
 }
 
 // Lower bound of the string key at `key_at` in the records [begin, end).
 GT_FUNCTION(0x08C42398u, func_08C42398, Word, (Game &game, Ptr<Object_08C42398> begin, Ptr<Object_08C4230C_1> end, Ptr<Object_08C4230C_2> key_at, Ptr<u8> comparator)) {
     GT_FRAME(0x30u);
-    put8(game, frame.at(0u), comparator);
+    GT_LOCAL(u8, local_0, 0u);
+    local_0 = comparator;
     return search_records(game, begin, end, key_at, false);
 }
 

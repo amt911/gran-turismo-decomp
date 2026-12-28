@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
+#include "gt/types/08B8.hpp"
+#include "gt/types/shared.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08AB.hpp"
@@ -51,8 +54,9 @@ u32 call_virtual_v1(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 // their count word is not negative; the temporary is released (func_08B60804 / func_08B8542C unless the empty rep 0x08D74FD0).
 GT_FUNCTION(0x08AA3F44u, func_08AA3F44, Void, (Game &game, Ptr<Object_08AA3F44> target, Ptr<Object_08A5CC14> holder)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_2, 2u);
     const auto is_space = [](u32 c) { return c == 0xCu || c == 0x20u || c == 0xAu || c == 0xDu || c == 9u || c == 0xBu; };
-    const u32 temp = frame.at(4u);
+    GT_LOCAL(u32, temp, 4u);
     const Ptr<Object_08AA3F44_begin> begin = holder->f0;
     const u32 length = word(game, begin - 0xCu);
     const u32 end = begin + length;
@@ -81,28 +85,28 @@ GT_FUNCTION(0x08AA3F44u, func_08AA3F44, Void, (Game &game, Ptr<Object_08AA3F44> 
             stop = before;
         }
     }
-    func_08C309B4(game, temp, address_of(start->f0), stop, frame.at(1u));
-    u32 text = word(game, temp);
+    func_08C309B4(game, pointer_cast<Object_08C309B4>(&temp), address_of(start->f0), stop, frame.at(1u));
+    u32 text = temp;
     Ptr<s8> kept = text;
     if (signed_of(word(game, text - 4u)) >= 0) {
-        func_08B88FF8(game, temp);
-        text = word(game, temp);
+        func_08B88FF8(game, &temp);
+        text = temp;
         kept = text;
         if (signed_of(word(game, text - 4u)) >= 0) {
-            func_08B88FF8(game, temp);
-            text = word(game, temp);
+            func_08B88FF8(game, &temp);
+            text = temp;
         }
     }
     put8(game, frame.at(3u), 0x5Cu);
-    put8(game, frame.at(2u), 0x2Fu);
-    func_08C30980(game, kept, text + word(game, text - 0xCu), frame.at(3u), frame.at(2u));
-    text = word(game, temp);
+    local_2 = 0x2Fu;
+    func_08C30980(game, kept, text + word(game, text - 0xCu), frame.at(3u), &local_2);
+    text = temp;
     u32 size = word(game, text - 0xCu);
     if (!(signed_of(size) < 2)) {
         u32 last = size - 1u;
         if (signed_of(word(game, text - 0xCu + 8u)) >= 0) {
-            func_08B88FF8(game, temp);
-            text = word(game, temp);
+            func_08B88FF8(game, &temp);
+            text = temp;
         }
         if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, text + last)))) != 0x2Fu) {
             size = word(game, text - 0xCu);
@@ -110,28 +114,28 @@ GT_FUNCTION(0x08AA3F44u, func_08AA3F44, Void, (Game &game, Ptr<Object_08AA3F44> 
             bool reserve = word(game, text - 0xCu + 4u) < grown;
             if (!reserve && signed_of(word(game, text - 0xCu + 8u)) > 0) reserve = true;
             if (reserve) {
-                func_08B864EC(game, temp, grown);
-                text = word(game, temp);
+                func_08B864EC(game, &temp, grown);
+                text = temp;
             }
             put8(game, text + word(game, text - 0xCu), 0x2Fu);
-            const Ptr<u8> current = word(game, temp);
+            const Ptr<u8> current = temp;
             put(game, current - 4u, 0u);
             put(game, current - 0xCu, grown);
             current[grown] = 0u;
-            text = word(game, temp);
+            text = temp;
         }
     }
     const Ptr<Object_08AA3F44_destination> destination = address_of(target->f4);
     func_08B86674(game, pointer_cast<u32>(destination), word(game, text - 0xCu), 0u);
-    text = word(game, temp);
+    text = temp;
     Ptr<u8> source_begin = text;
     if (signed_of(word(game, text - 4u)) >= 0) {
-        func_08B88FF8(game, temp);
-        text = word(game, temp);
+        func_08B88FF8(game, &temp);
+        text = temp;
         source_begin = text;
         if (signed_of(word(game, text - 4u)) >= 0) {
-            func_08B88FF8(game, temp);
-            text = word(game, temp);
+            func_08B88FF8(game, &temp);
+            text = temp;
         }
     }
     Ptr<u8> destination_text = destination->f0;
@@ -141,7 +145,7 @@ GT_FUNCTION(0x08AA3F44u, func_08AA3F44, Void, (Game &game, Ptr<Object_08AA3F44> 
         destination_text = destination->f0;
     }
     gt_libc_memmove(game, destination_text, source_begin, source_end - source_begin);
-    release_string(game, temp, 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+    release_string(game, address_of(temp), 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
 }
 
 //REG HOT116(0x08AAADC8u, func_08AAADC8, Word);
@@ -156,32 +160,33 @@ GT_FUNCTION(0x08AA3F44u, func_08AA3F44, Void, (Game &game, Ptr<Object_08AA3F44> 
 // released (func_08B60804 / func_08B8542C unless the empty rep 0x08D74FD0), the value objects destroyed. Returns `target`.
 GT_FUNCTION(0x08AB398Cu, func_08AB398C, Void, (Game &game, u32 target, Ptr<Object_08A6BFFC> key, Ptr<Object_08AB398C_2> holder)) {
     GT_FRAME(0x70u);
+    GT_LOCAL(u32, local_18, 0x18u);
     constexpr u32 kEmptyRep = 0x08D74FD0u;
     constexpr u32 kRelease = 0x08B8542Cu;
     constexpr u32 kNullFirst = 0x08CB3C64u;
     constexpr u32 kNullHolder = 0x08CB3D04u;
     put(game, frame.at(0x30u), target);
-    const u32 first_string = frame.at(0x14u);
-    func_08B85EB8(game, first_string, 0x08CB3CF4u, frame.at(6u));
-    func_08A6F4D8(game, frame.at(0x18u), key, first_string);
-    release_string(game, first_string, kEmptyRep, kRelease, frame.at(4u));
-    const u32 result = frame.at(0x1Cu);
-    const u32 entry_copy = frame.at(0x20u);
+    GT_LOCAL(Object_08A6F4D8_2, first_string, 0x14u);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&first_string), 0x08CB3CF4u, frame.at(6u));
+    func_08A6F4D8(game, &local_18, key, &first_string);
+    release_string(game, address_of(first_string), kEmptyRep, kRelease, frame.at(4u));
+    GT_LOCAL(Object_08B89054, result, 0x1Cu);
+    GT_LOCAL(u32, entry_copy, 0x20u);
     const u32 second_object = frame.at(0x24u);
-    Ptr<Object_08AB398C_object> object = word(game, frame.at(0x18u));
+    Ptr<Object_08AB398C_object> object = local_18;
     Ptr<Object_08AB398C_first> first = checked(game, word(game, object->f14), kNullFirst);
-    call_virtual_v1(game, first, 0xCu, {result, first});
+    call_virtual_v1(game, first, 0xCu, {address_of(result), first});
     for (s32 index = 1;; ++index) {
-        Ptr<Object_08AB398C_table> table = checked(game, word(game, frame.at(0x18u)), kNullHolder);
+        Ptr<Object_08AB398C_table> table = checked(game, local_18, kNullHolder);
         const s32 count = signed_of(table->f18 - table->f14) >> 2;
         if (!(index < count)) break;
-        object = word(game, frame.at(0x18u));
-        func_08A6C410(game, entry_copy, object->f14 + static_cast<u32>(index) * 4u);
-        Ptr<Object_08A6BFFC> entry = checked(game, word(game, entry_copy), 0x08CB3CF8u);
-        const u32 literal = frame.at(0x10u);
-        func_08B85EB8(game, literal, 0x08CB3D00u, frame.at(5u));
-        func_08A6F4D8(game, second_object, entry, literal);
-        release_string(game, literal, kEmptyRep, kRelease, frame.at(3u));
+        object = local_18;
+        func_08A6C410(game, &entry_copy, object->f14 + static_cast<u32>(index) * 4u);
+        Ptr<Object_08A6BFFC> entry = checked(game, entry_copy, 0x08CB3CF8u);
+        GT_LOCAL(Object_08A6F4D8_2, literal, 0x10u);
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&literal), 0x08CB3D00u, frame.at(5u));
+        func_08A6F4D8(game, second_object, entry, &literal);
+        release_string(game, address_of(literal), kEmptyRep, kRelease, frame.at(3u));
         object = word(game, second_object);
         entry = checked(game, word(game, object->f14), kNullFirst);
         const s32 position = signed_of(call_virtual(game, entry, 0x3Cu, {entry}).v0);
@@ -190,27 +195,27 @@ GT_FUNCTION(0x08AB398Cu, func_08AB398C, Void, (Game &game, u32 target, Ptr<Objec
         if (position < holder_count) {
             const Ptr<Object_08AB398C_other> other = holder->f0;
             entry = checked(game, other->f14[position], kNullFirst);
-            const u32 piece = frame.at(0xCu);
-            call_virtual(game, entry, 0xCu, {piece, entry});
-            func_08B89054(game, result, piece);
-            release_string(game, piece, kEmptyRep, kRelease, frame.at(2u));
+            GT_LOCAL(Object_08B89054_1, piece, 0xCu);
+            call_virtual(game, entry, 0xCu, {address_of(piece), entry});
+            func_08B89054(game, &result, &piece);
+            release_string(game, address_of(piece), kEmptyRep, kRelease, frame.at(2u));
         }
         table = checked(game, word(game, second_object), kNullHolder);
         const u32 second_count = (table->f18 - table->f14) >> 2;
         if (!(second_count < 2u)) {
             object = word(game, second_object);
             entry = checked(game, object->f14->f4, kNullFirst);
-            const u32 piece = frame.at(8u);
-            call_virtual(game, entry, 0xCu, {piece, entry});
-            func_08B89054(game, result, piece);
-            release_string(game, piece, kEmptyRep, kRelease, frame.at(1u));
+            GT_LOCAL(Object_08B89054_1, piece, 8u);
+            call_virtual(game, entry, 0xCu, {address_of(piece), entry});
+            func_08B89054(game, &result, &piece);
+            release_string(game, address_of(piece), kEmptyRep, kRelease, frame.at(1u));
         }
         gt_core_holder_destroy(game, second_object);
-        gt_core_holder_destroy(game, entry_copy);
+        gt_core_holder_destroy(game, &entry_copy);
     }
-    func_08A6D2D4(game, word(game, frame.at(0x30u)), result);
-    release_string(game, result, kEmptyRep, kRelease, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(0x18u));
+    func_08A6D2D4(game, word(game, frame.at(0x30u)), pointer_cast<u32>(&result));
+    release_string(game, address_of(result), kEmptyRep, kRelease, frame.at(0u));
+    gt_core_holder_destroy(game, &local_18);
 }
 
 } // namespace gt::game

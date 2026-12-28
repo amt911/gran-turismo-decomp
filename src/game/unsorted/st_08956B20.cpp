@@ -233,6 +233,7 @@ GT_FUNCTION(0x089588BCu, func_089588BC, Void, (Game &game, Ptr<Car> self)) {
 // virtual +8 together with the argument.
 GT_FUNCTION(0x08958DF8u, func_08958DF8, Void, (Game &game, Ptr<World> owner, u32 passed)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(Object_0895A0D8_1, local_0, 0u);
     const Ptr<Object_089593B8> first = func_08959180(game, owner, passed);
     const Ptr<Car> unit = func_0894CFF8(game, owner, passed);
     const Ptr<Object_088A11F8> handle = owner->f1C;
@@ -240,9 +241,9 @@ GT_FUNCTION(0x08958DF8u, func_08958DF8, Void, (Game &game, Ptr<World> owner, u32
     func_089593B8(game, first);
     func_08959B58(game, unit);
     const u32 found = func_08958D40(game, owner);
-    func_0895A0D8(game, unit, frame.at(0u), found);
+    func_0895A0D8(game, unit, &local_0, found);
     const Ptr<Object_088A11F8> target = owner->f1C;
-    call_virtual(game, target, 8u, {target, passed, frame.at(0u)});
+    call_virtual(game, target, 8u, {target, passed, address_of(local_0)});
 }
 
 // f12 eased by the gain at 0x08CF3548 while it pushes state[+0x708] towards state[+0x6FC] (a0 = car object).

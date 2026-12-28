@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/types/08A6.hpp"
+#include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -29,23 +31,23 @@ u32 make_native_method_u32(Game &game, u32 owner, u32 a1, u32 a2, u32 a3, u32 ba
     const u32 data = word(game, a3);
     const u32 data_adjust = word(game, a3 + 4u);
     GT_FRAME(0x40u);
-    const u32 holder = frame.at(8u);
-    const u32 wrapped = frame.at(4u);
-    const u32 slot = frame.at(0u);
-    func_08A69B3C(game, holder, a1);
+    GT_LOCAL(Object_08A69B3C, holder, 8u);
+    GT_LOCAL(Object_08A7C5C8_1, wrapped, 4u);
+    GT_LOCAL(u32, slot, 0u);
+    func_08A69B3C(game, &holder, a1);
     const u32 object = func_08A5BC20(game, 0x24u, 4u);
-    call_address(game, base, {object, holder});
+    call_address(game, base, {object, address_of(holder)});
     put(game, object, vtable);
     put(game, object + 0x18u, adjust);
     put(game, object + 0x14u, method);
     put(game, object + 0x20u, data_adjust);
     put(game, object + 0x1Cu, data);
-    func_08A69D68(game, holder);  // a1 / a2 as the original leaves them (the method,
+    func_08A69D68(game, &holder.f0);  // a1 / a2 as the original leaves them (the method,
                                                                       // the `lui` of 0x08B867AC)
-    put(game, slot, object);
-    func_08A5D414(game, wrapped, slot);
-    func_08A7C5C8(game, owner, wrapped);
-    return gt_core_holder_destroy(game, wrapped);
+    slot = object;
+    func_08A5D414(game, &wrapped.f0, address_of(slot));
+    func_08A7C5C8(game, owner, &wrapped);
+    return gt_core_holder_destroy(game, &wrapped.f0);
 }
 
 // make_native_method(owner, name..., pair *a2, pair *a3) with the member's base constructor and vtable: a holder h from
@@ -60,23 +62,23 @@ void make_native_method_void(Game &game, u32 owner, u32 a1, u32 a2, u32 a3, u32 
     const u32 data = word(game, a3);
     const u32 data_adjust = word(game, a3 + 4u);
     GT_FRAME(0x40u);
-    const u32 holder = frame.at(8u);
-    const u32 wrapped = frame.at(4u);
-    const u32 slot = frame.at(0u);
-    func_08A69B3C(game, holder, a1);
+    GT_LOCAL(Object_08A69B3C, holder, 8u);
+    GT_LOCAL(Object_08A7C5C8_1, wrapped, 4u);
+    GT_LOCAL(u32, slot, 0u);
+    func_08A69B3C(game, &holder, a1);
     const u32 object = func_08A5BC20(game, 0x24u, 4u);
-    call_address(game, base, {object, holder});
+    call_address(game, base, {object, address_of(holder)});
     put(game, object, vtable);
     put(game, object + 0x18u, adjust);
     put(game, object + 0x14u, method);
     put(game, object + 0x20u, data_adjust);
     put(game, object + 0x1Cu, data);
-    func_08A69D68(game, holder);  // a1 / a2 as the original leaves them (the method,
+    func_08A69D68(game, &holder.f0);  // a1 / a2 as the original leaves them (the method,
                                                                       // the `lui` of 0x08B867AC)
-    put(game, slot, object);
-    func_08A5D414(game, wrapped, slot);
-    func_08A7C5C8(game, owner, wrapped);
-    gt_core_holder_destroy(game, wrapped);
+    slot = object;
+    func_08A5D414(game, &wrapped.f0, address_of(slot));
+    func_08A7C5C8(game, owner, &wrapped);
+    gt_core_holder_destroy(game, &wrapped.f0);
 }
 
 } // namespace

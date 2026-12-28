@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A4EE1C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/functions/08A4.hpp"
@@ -21,6 +22,8 @@ using namespace structured;
 GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> self, Ptr<Object_08A4EE1C_1> info, u32 a2)) {
     const u32 flag = a2 & 0xFFu;
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(Object_08A50634_3, local_4, 4u);
     const float extra_width = self->f64;
     const u32 kind = info->f0;
 
@@ -89,9 +92,9 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> 
         width = advance;
     } else {
         const Ptr<Object_08A50288> font = self->f78;
-        func_08A50634(game, font, pointer_cast<Object_08A50634_1>(info), frame.at(0u), frame.at(4u));
+        func_08A50634(game, font, pointer_cast<Object_08A50634_1>(info), &local_0, &local_4);
         const Ptr<Object_08A4EE1C_record_v2> record = func_08A50288(game, font, info);
-        const float scale = 14.0f / static_cast<float>(s32_at(game, frame.at(4u)));
+        const float scale = 14.0f / static_cast<float>(s32_at(game, address_of(local_4)));
         const float record_advance = psp_mul(static_cast<float>(record->f4), 0.015625f);
         along = psp_mul(scale, static_cast<float>(record->f0));
         advance = psp_mul(scale, record_advance);
@@ -120,8 +123,8 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> 
         if (func_08C1CCD0(game, 0x08CDF4A8u, 0x08CDF4F0u, address_of(info->f0)) != 0u) {
             func_08A4EE08(game, self, flag);
         } else {
-            put(game, frame.at(4u), self->f70);
-            if (func_08C1CD74(game, 0x08CDF4F0u, 0x08CDF56Cu, frame.at(4u)) != 0u) {
+            local_4.f0 = self->f70;
+            if (func_08C1CD74(game, 0x08CDF4F0u, 0x08CDF56Cu, &local_4.f0) != 0u) {
                 func_08A4E6F4(game, self, 1u, flag);
             }
         }

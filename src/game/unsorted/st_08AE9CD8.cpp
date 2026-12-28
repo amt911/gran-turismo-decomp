@@ -22,6 +22,7 @@ using namespace structured;
 // copies eight floats from frame +0x40 to frame +0, runs 0x08B4A6A0 and 0x08B4A8D4, and stores frame +0x10..+0x18 into self. v0 = self.
 GT_FUNCTION(0x08AF4CECu, func_08AF4CEC, Word, (Game &game, Ptr<Vector3> self, Ptr<Object_08AF4CEC_1> object)) {
     GT_FRAME(0x70u);
+    GT_LOCAL(float[3], local_10, 0x10u);
     const u32 buffer = frame.at(0x20u);
     call_virtual(game, object, 0xCu, {buffer});
     func_08B507B8(game, buffer);
@@ -34,10 +35,10 @@ GT_FUNCTION(0x08AF4CECu, func_08AF4CEC, Word, (Game &game, Ptr<Vector3> self, Pt
         put_float(game, frame.at(8u * pair), first);
     }
     func_08B4A6A0(game, frame.at(0u), amount);
-    func_08B4A8D4(game, frame.at(0x10u), frame.at(0x10u), frame.at(0u));
-    const float z = float_at(game, frame.at(0x18u));
-    const float x = float_at(game, frame.at(0x10u));
-    const float y = float_at(game, frame.at(0x14u));
+    func_08B4A8D4(game, &local_10[0], &local_10[0], frame.at(0u));
+    const float z = local_10[2];
+    const float x = local_10[0];
+    const float y = local_10[1];
     self->z = z;
     self->y = y;
     self->x = x;

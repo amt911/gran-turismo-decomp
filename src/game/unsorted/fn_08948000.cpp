@@ -98,6 +98,7 @@ GT_FUNCTION(0x08948CD4u, func_08948CD4, Void, (Game &game, Ptr<Object_08948CD4> 
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (signed_of(h) < 0) put16(rt, a0 + 0x588u, 0u);`; `if (g < floor_f) g = floor_f;`; `if (f1 < 0.0f) f1 = 0.0f;`; `else if (mode == 1u) {`; `if (std::bit_cast<float>(0x3F666666u) < t) put8(rt, s0 + 0x57Bu, 0u);`; `if (signed_of(low) < signed_of(high)) put16(rt, s0 + 0x58Cu, high);`; `if (f1 <= 0.0f || f3 <= 0.0f) {`; `if (!(std::bit_cast<float>(0x44130000u) <= f3)) {`; `if (signed_of(a0) < 0x80) a1 = signed_of(a0) > 0 ? (a0 & 0xFFu) : 1u;`.
 GT_FUNCTION(0x089491A0u, func_089491A0, Float, (Game &game, Ptr<Car> self, float t)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
     const Ptr<CarState> s0 = self->state;
     const Ptr<Object_0894BFA0> s2 = address_of(self->record->f170);
     const float f22 = func_0895549C(game, self);
@@ -110,7 +111,7 @@ GT_FUNCTION(0x089491A0u, func_089491A0, Float, (Game &game, Ptr<Car> self, float
         f12 = t;
     } else {
         const u32 a1 = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(s0->f58E))));
-        f23 = func_0894C240(game, s2, a1, a1, frame.at(0u));
+        f23 = func_0894C240(game, s2, a1, a1, &local_0);
         const u32 v0 = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(s0->f58E))));
         const float f2_in = s0->f584;
         bits(s0->f59C) = bits(s0->f584);
@@ -131,7 +132,7 @@ GT_FUNCTION(0x089491A0u, func_089491A0, Float, (Game &game, Ptr<Car> self, float
         }
         const u32 b1 = static_cast<u32>(static_cast<s32>(static_cast<s16>(s0->f588[0u])));
         const u32 b2 = static_cast<u32>(static_cast<s32>(static_cast<s16>(s0->f588[1u])));
-        const float next = func_0894C240(game, s2, b1, b2, frame.at(0u));
+        const float next = func_0894C240(game, s2, b1, b2, &local_0);
         const u32 v = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(s0->f58E))));
         f3 = hot::psp_mul(t, next);
         const float half_f = 0.5f, floor_f = std::bit_cast<float>(0x3D800000u);
@@ -201,9 +202,18 @@ GT_FUNCTION(0x089491A0u, func_089491A0, Float, (Game &game, Ptr<Car> self, float
 // third; entry 0 = (3 * entry 1 + entry 2) / 4, rounded toward zero.
 GT_FUNCTION(0x089494D4u, func_089494D4, Void, (Game &game, Ptr<Object_0893C2C0> self, u32 speed, Ptr<u16> out, u32 a3)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u8, local_0, 0u);
+    GT_LOCAL(u8, local_1, 1u);
+    GT_LOCAL(u8, local_2, 2u);
+    GT_LOCAL(u8, local_3, 3u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(float, local_8, 8u);
+    GT_LOCAL(float, local_C, 0xCu);
+    GT_LOCAL(float, local_10, 0x10u);
+    GT_LOCAL(float, local_14, 0x14u);
     if ((a3 & 0xFFu) != 0u) self->f156 = 0u;
-    func_089515C4(game, self, frame.at(0u), frame.at(1u), frame.at(2u), frame.at(3u), frame.at(0x10u), frame.at(0x14u));
-    func_089514A4(game, self, u8_at(game, frame.at(2u)), frame.at(4u), frame.at(8u), frame.at(0xCu));
+    func_089515C4(game, self, &local_0, &local_1, &local_2, &local_3, &local_10, &local_14);
+    func_089514A4(game, self, local_2, &local_4, &local_8, &local_C);
     const auto gears = static_cast<s32>(self->f155);
     const u32 row = gears < 5 ? 0u : (gears < 8 ? static_cast<u32>(gears - 5) : 2u);
     const Ptr<Object_089494D4_ratios> ratios = 0x08CDE070u + row * 6u;
@@ -220,7 +230,7 @@ GT_FUNCTION(0x089494D4u, func_089494D4, Void, (Game &game, Ptr<Object_0893C2C0> 
     const float r4 = 200.0f / byte_of(address_of(ratios->f4)), r0 = 200.0f / byte_of(address_of(ratios->f0)), r2 = 200.0f / byte_of(address_of(ratios->f2));
     const u32 rpm = self->fBD * 100u;
     float base = hot::psp_mul(static_cast<float>(static_cast<s32>(rpm)), std::bit_cast<float>(0x3DD67750u));
-    base = hot::psp_mul(base, float_at(game, frame.at(4u))) / meters;
+    base = hot::psp_mul(base, local_4) / meters;
     const float first = r5 + hot::psp_mul(blend, r4 - r5);
     float second = r1 + hot::psp_mul(blend, r0 - r1);
     const float third = r3 + hot::psp_mul(blend, r2 - r3);
@@ -387,11 +397,12 @@ GT_FUNCTION(0x08949C24u, func_08949C24, Float, (Game &game, Ptr<Object_08949C24>
         return value;
     }
     GT_FRAME(0x40u);
+    GT_LOCAL(float, local_0, 0u);
     float largest = 0.0f;
     s32 best = 90;
     for (s32 degrees = 0; degrees != 46; ++degrees) {
-        const float input = func_08949B9C(game, frame.at(0u), hot::psp_mul(static_cast<float>(degrees), kRadiansPerDegree));
-        const float value = hot::psp_mul(func_089467AC(game, curve, input), float_at(game, frame.at(0u)));
+        const float input = func_08949B9C(game, &local_0, hot::psp_mul(static_cast<float>(degrees), kRadiansPerDegree));
+        const float value = hot::psp_mul(func_089467AC(game, curve, input), local_0);
         if (largest < value) {
             largest = value;
             best = degrees;
@@ -787,7 +798,7 @@ GT_FUNCTION(0x0894B310u, func_0894B310, Void, (Game &game, Ptr<Car> car)) {
         if (signed_of(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8(settings->f3))))) == 2 || settings->fE != 0u) return course + same_offset;
         return course + static_cast<u32>(static_cast<s32>(static_cast<s8>(settings->f8))) * 4u + by_kind;
     };
-    const u32 sign = frame.at(0u);
+    GT_LOCAL(float, sign, 0u);
     float slip[4];
     float direction[4];
     float average = 0.0f;
@@ -805,17 +816,17 @@ GT_FUNCTION(0x0894B310u, func_0894B310, Void, (Game &game, Ptr<Car> car)) {
             if (tyre->f251 != 0u) {
                 speed = hot::psp_mul(hot::psp_mul(contact->f10, wheel->f2C) + hot::psp_mul(contact->fC, wheel->f30),
                                 state->f134C);
-                put_float(game, sign, 1.0f);
+                sign = 1.0f;
                 if (speed < 0.0f) {
                     speed = -speed;
-                    put_float(game, sign, -1.0f);
+                    sign = -1.0f;
                 }
             } else {
-                speed = func_08949B9C(game, sign, wheel->f24);
-                if (wheel->f30 < 0.0f) put_float(game, sign, -float_at(game, sign));
+                speed = func_08949B9C(game, &sign, wheel->f24);
+                if (wheel->f30 < 0.0f) sign = -sign;
             }
             slip[index] = speed;
-            direction[index] = float_at(game, sign);
+            direction[index] = sign;
             if (index < 2u) {
                 average = average + speed;
                 ++loaded;

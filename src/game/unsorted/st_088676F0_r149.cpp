@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088676F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/088A.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
@@ -22,6 +23,7 @@ using namespace structured;
 // the item's clamped weight, bumps *voices and starts new voices (0x088DA588/0x08892F74/0x08892FE4/0x088A3BD0) while they last.
 GT_FUNCTION(0x088676F0u, func_088676F0, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<u32>, Ptr<Object_088676F0_2> list, Ptr<Object_088676F0_3> counter, Ptr<Object_088676F0_4> voices, u32 skip)) {
     GT_FRAME(0xD0u);
+    GT_LOCAL(Object_088A3BD0_1, local_0, 0u);
     put(game, frame.at(0x84u), voices);
     put(game, frame.at(0x88u), skip);
     const Ptr<Object_08892F74> base = func_08893788(game, address_of(self->f600));
@@ -61,11 +63,11 @@ GT_FUNCTION(0x088676F0u, func_088676F0, Void, (Game &game, Ptr<Object_0885DD70> 
         func_08892FE4(game, base, counter->f0, closing);
         const Ptr<Object_088A3BD0> record = func_088DCD28(game, self->f5AC, payload);
         if (record != 0u && payload != skip) {
-            func_088A3BD0(game, record, frame.at(0u), frame.at(0x40u));
+            func_088A3BD0(game, record, &local_0, frame.at(0x40u));
             const u32 index = counter->f0;
-            base->f2644[index] = float_at(game, frame.at(0x18u));
-            base->f265C[index] = float_at(game, frame.at(0x1Cu));
-            base->f2674[index] = float_at(game, frame.at(0x14u));
+            base->f2644[index] = local_0.f18;
+            base->f265C[index] = local_0.f1C;
+            base->f2674[index] = local_0.f14;
             counter->f0 = index + 1u;
         } else {
             const u32 index = counter->f0;

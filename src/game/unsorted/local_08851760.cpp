@@ -26,8 +26,11 @@ u32 context_of_holder(Game &game, u32 local, u32 source) {
 // without, puts the field (sign or zero extended) in `out` as a new integer object.
 void half_field_native(Game &game, u32 out, u32 source, s32 argc, u32 argv, u32 offset, bool is_signed) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     if (argc > 0) {
-        const u32 context = context_of_holder(game, frame.at(8u), source);
+        const u32 context = context_of_holder(game, address_of(local_8), source);
         const u32 entry = CarParameter_selected_block_address(game, context);
         const u32 argument = word(game, argv);
         if (argument == 0u) gt_core_null_object_check(game);
@@ -35,12 +38,12 @@ void half_field_native(Game &game, u32 out, u32 source, s32 argc, u32 argv, u32 
         put16(game, entry + offset, value);
         return;
     }
-    const u32 context = context_of_holder(game, frame.at(4u), source);
+    const u32 context = context_of_holder(game, address_of(local_4), source);
     const u32 entry = func_088A65E8(game, context);
     const u32 field = is_signed ? static_cast<u32>(s16_at(game, entry + offset)) : u16_at(game, entry + offset);
-    adhoc_new_integer_object(game, frame.at(0u), field);
-    if (out != frame.at(0u)) gt_core_holder_reset(game, out, word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), field);
+    if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
+    gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

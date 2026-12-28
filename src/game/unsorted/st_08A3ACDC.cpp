@@ -20,16 +20,16 @@ using namespace structured;
 GT_FUNCTION(0x08A3ACDCu, MMusic_pause, Word, (Game &game, u32, u32 second, u32 mode, Ptr<Object_08A3ACDC_3> holder)) {
     if (mode != 1u) return 1u;
     GT_FRAME(0x20u);
-    const u32 temporary = frame.at(0u);
+    GT_LOCAL(u32, temporary, 0u);
     u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     u32 flag = call_virtual(game, object, 0x30u, {object}).v0;
-    func_08A3A9D0(game, temporary, second);
+    func_08A3A9D0(game, &temporary, second);
     flag &= 0xFFu;
-    object = word(game, temporary);
+    object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A3A4A0(game, object, flag);
-    return gt_core_holder_destroy(game, temporary);
+    return gt_core_holder_destroy(game, &temporary);
 }
 
 // Tail call to 0x08A3B5CC with the global word at 0x08CF67A0.

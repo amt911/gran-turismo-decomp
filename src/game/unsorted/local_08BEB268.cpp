@@ -29,6 +29,7 @@ void resolve_member(Runtime &rt, u32 base, u32 adjust, u32 pointer, u32 &object,
 void keyed_constructor_a(Game &game, u32 self, u32 text, u32 a2, u32 first_vtable, u32 second_vtable, u32 base) {
     const u32 flag = a2 != 0u ? 1u : 0u;
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     put(game, self + 4u, flag);
     put(game, self, first_vtable);
     put(game, self + 8u, 0u);
@@ -36,9 +37,9 @@ void keyed_constructor_a(Game &game, u32 self, u32 text, u32 a2, u32 first_vtabl
     put(game, self, second_vtable);
     if (gt_libc_strcmp(game, text, 0x08CB57E4u) == 0u) return;
     if (gt_libc_strcmp(game, text, 0x08CB57E8u) == 0u) return;
-    func_08B61B90(game, frame.at(0), text);
-    call_pointer(game, base, {self, word(game, frame.at(0)), 0u});
-    func_08B61BC8(game, frame.at(0));
+    func_08B61B90(game, address_of(local_0), text);
+    call_pointer(game, base, {self, local_0, 0u});
+    func_08B61BC8(game, &local_0);
 }
 
 // The same with the member at +8 built by 0x08B5C230(this, text, flag) and released / refilled around the parse.
@@ -62,6 +63,7 @@ u32 keyed_constructor_b(Game &game, u32 self, u32 text, u32 a2) {
 // object, the slot is assigned from it when it is not the frame itself, and the frame object is released.
 u32 member_pair_call(Game &game, u32 self, u32 slot, u32 base_pointer, u32 parse) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 adjust = word(game, self + 0x18u);
     const u32 base = word(game, base_pointer);
     const u32 pointer = word(game, self + 0x14u);
@@ -71,9 +73,9 @@ u32 member_pair_call(Game &game, u32 self, u32 slot, u32 base_pointer, u32 parse
     const u32 first = call_pointer(game, target, {object, pointer, base, adjust}).v0;
     resolve_member(game, first, word(game, self + 0x20u), word(game, self + 0x1Cu), object, target);
     const u32 second = call_pointer(game, target, {object, first}).v0;
-    call_address(game, parse, {frame.at(0), second});
-    if (slot != frame.at(0)) gt_core_holder_reset(game, slot, word(game, frame.at(0)));
-    return gt_core_holder_destroy(game, frame.at(0));
+    call_address(game, parse, {address_of(local_0), second});
+    if (slot != address_of(local_0)) gt_core_holder_reset(game, slot, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

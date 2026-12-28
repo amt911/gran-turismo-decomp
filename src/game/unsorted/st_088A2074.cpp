@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088A2074 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0893.hpp"
+#include "gt/types/0895.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
@@ -132,15 +134,16 @@ GT_FUNCTION(0x088A2CD4u, func_088A2CD4, Void, (Game &game, Ptr<Object_08891080_2
 // with them; `value` is passed on to 0x088A82F8 when 0x088A3844 says no.
 GT_FUNCTION(0x088A386Cu, func_088A386C, Void, (Game &game, Ptr<Object_088A3654> object, Ptr<Object_088A386C_1> flag, u32 value)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(Object_08955290_1, local_0, 0u);
     if (flag == 0u) return;
     const Ptr<Object_088AA698> part = object + 0x270u;
     const Ptr<Object_088A7C14> other_part = object + 0x318u;
-    func_08955290(game, object->f18, frame.at(0u));
+    func_08955290(game, object->f18, &local_0);
     const float x = func_08955260(game, object->f18);
     const float y = func_08955284(game, object->f18);
     const float z = func_0895526C(game, object->f18);
     const float w = func_08955284(game, object->f18);
-    func_088AAAE0(game, part, frame.at(0u), x, y, z, w);
+    func_088AAAE0(game, part, address_of(local_0), x, y, z, w);
     func_088A8420(game, pointer_cast<Object_088A8420>(other_part));
     const u32 state = func_088AA758(game, part);
     func_088A7C14(game, other_part, flag, state);
@@ -154,20 +157,24 @@ GT_FUNCTION(0x088A386Cu, func_088A386C, Void, (Game &game, Ptr<Object_088A3654> 
 // Returns 1 (also in v1) when there is an object, else 0.
 GT_FUNCTION(0x088A3BD0u, func_088A3BD0, Void, (Game &game, Ptr<Object_088A3BD0> self, Ptr<Object_088A3BD0_1> floats_out, Ptr<Object_088A3BD0_2> words_out)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_0893C320_1, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(Object_0893C320_4, local_C, 0xCu);
     const Ptr<Car> source = self->f18;
     if (source == 0u) {
         return;
     }
-    func_0893C320(game, source, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu));
+    func_0893C320(game, source, &local_0, &local_4, &local_8, &local_C);
     if (floats_out != 0u) {
         const s32 head = signed_of(func_08949E8C(game, self->f18));
-        const s32 third = s32_at(game, frame.at(0xCu));
-        const s32 second = s32_at(game, frame.at(8u));
+        const s32 third = s32_at(game, address_of(local_C));
+        const s32 second = s32_at(game, address_of(local_8));
         floats_out->f0 = static_cast<float>(head);
         floats_out->f4 = static_cast<float>(second);
         floats_out->f8 = static_cast<float>(third);
         const float field_0C = func_08955334(game, self->f18);
-        const s32 first = s32_at(game, frame.at(4u));
+        const s32 first = s32_at(game, address_of(local_4));
         floats_out->fC = field_0C;
         floats_out->f10 = static_cast<float>(first);
         floats_out->f14 = func_0895596C(game, self->f18);
@@ -179,7 +186,7 @@ GT_FUNCTION(0x088A3BD0u, func_088A3BD0, Void, (Game &game, Ptr<Object_088A3BD0> 
         floats_out->f2C = func_08955984(game, self->f18);
     }
     if (words_out != 0u) {
-        const u32 head = word(game, frame.at(0u));
+        const u32 head = local_0.f0;
         words_out->f28 = head;
         // The getter of each word, in the order of the words.
         static constexpr u32 getters[] = {0x0895534Cu, 0x08955540u, 0x089554C8u, 0x08955760u, 0x0895541Cu,

@@ -503,7 +503,8 @@ GT_FUNCTION(0x08ACD86Cu, func_08ACD86C, Void, (Game &game, Ptr<Object_08ACCD54>,
 GT_FUNCTION(0x08ACD920u, func_08ACD920, Word, (Game &game, Ptr<Object_08ACCD54> owner, Ptr<Object_08ACCD54_1> state)) {
     const u32 lock = state + 0x80u;
     GT_FRAME(0x2050u);
-    put(game, frame.at(0u), 1u);
+    GT_LOCAL(Object_08ACCD54_3, local_0, 0u);
+    local_0.f0 = 1u;
     u32 result = 0u;
     u32 attempts = 0u;
     u32 record = frame.at(0xCu);
@@ -536,7 +537,7 @@ GT_FUNCTION(0x08ACD920u, func_08ACD920, Word, (Game &game, Ptr<Object_08ACCD54> 
         } else {
             put(game, state + 0xC4u, word(game, state + 0xC4u) + 0x1053u);
         }
-        const u32 progressed = func_08ACCD54(game, owner, state, frame.at(0xCu), frame.at(0u));
+        const u32 progressed = func_08ACCD54(game, owner, state, frame.at(0xCu), &local_0);
         if (progressed != 0u) {
             put8(game, state + 0xD4u, 0u);
             func_08B2E2B8(game, 0x4E20u);
@@ -544,7 +545,7 @@ GT_FUNCTION(0x08ACD920u, func_08ACD920, Word, (Game &game, Ptr<Object_08ACCD54> 
         }
         put(game, frame.at(0x200Cu), 0x2000u);
         put(game, frame.at(0x2010u), word(game, state + 0xC4u));
-        put(game, frame.at(0u), 0u);
+        local_0.f0 = 0u;
         const u32 waited = func_08B24580(game, word(game, state + 0xA8u));
         if (waited != 0xFFFFFFFFu) {
             func_08B2440C(game, word(game, state + 0xA8u), frame.at(0xCu), 1u);
@@ -1014,6 +1015,7 @@ GT_FUNCTION(0x08ACE964u, func_08ACE964, Word, (Game &game, Ptr<Object_08ACCB50> 
 // +0xE8. v0 = that answer.
 GT_FUNCTION(0x08ACEA8Cu, func_08ACEA8C, Void, (Game &game, Ptr<Object_08ACCB50>, Ptr<Object_08ACEA1C_1> self)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32[2], local_0, 0u);
     const Ptr<u8> buffer = static_cast<u32>(gt_libc_memalign(game, 0x40u, 0x2000u));
     self->fE4 = buffer;
     gt_libc_memset(game, buffer, 0u, 0x2000u);
@@ -1021,13 +1023,13 @@ GT_FUNCTION(0x08ACEA8Cu, func_08ACEA8C, Void, (Game &game, Ptr<Object_08ACCB50>,
     const float value = self->fD8;
     func_08AF0A74(game, 0u, value, value);
     self->fED = 1u;
-    put(game, frame.at(0u), 0u);
-    put(game, frame.at(4u), 0x2800u);
+    local_0[0] = 0u;
+    local_0[1] = 0x2800u;
     put(game, frame.at(8u), 0x08ACE6D4u);
     put(game, frame.at(0xCu), self);
     const u32 ticket = func_08B2E314(game, 3u, 0xFFFFFFFFu);
     const u32 handle = func_08B2E134(game, ticket);
-    const u32 answer = func_08B1B92C(game, frame.at(8u), frame.at(0u), handle, 0u);
+    const u32 answer = func_08B1B92C(game, frame.at(8u), address_of(local_0[0]), handle, 0u);
     self->fE8 = answer;
 }
 

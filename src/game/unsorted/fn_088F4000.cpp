@@ -1,4 +1,5 @@
 // Functions from 088F4000 on, in address order.
+#include "gt/types/08BA.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/08AF.hpp"
@@ -124,6 +125,7 @@ GT_FUNCTION(0x088F4160u, func_088F4160, Void, (Game &game, Ptr<Object_088F2BA8> 
 // byte +0x38 = 0.
 GT_FUNCTION(0x088F469Cu, func_088F469C, Void, (Game &game, Ptr<Object_088F2BA8> self, u32 config)) {
     GT_FRAME(0x60u);
+    GT_LOCAL(float, local_0, 0u);
     if (config == 0u) return;
     const u32 done = self->f194;
     if (done != 0u) {
@@ -133,20 +135,20 @@ GT_FUNCTION(0x088F469Cu, func_088F469C, Void, (Game &game, Ptr<Object_088F2BA8> 
     const float tenth = std::bit_cast<float>(0x3DCCCCCDu);
     self->f2C = std::bit_cast<float>(0x43C80000u);
     self->f30 = tenth;
-    const u32 holder = frame.at(4u);
+    GT_LOCAL(Object_08BA0D34, holder, 4u);
     const auto release_holder = [&]() {
-        const u32 object = word(game, holder);
+        const u32 object = holder.f0;
         if (object != 0u) call_virtual(game, object, 4u, {object});
     };
     const auto lookup = [&](u32 name) {
-        put(game, holder, 0u);
-        return call_virtual(game, config, 0xCu, {config, holder, name}).v0 != 0u;
+        holder.f0 = 0u;
+        return call_virtual(game, config, 0xCu, {config, address_of(holder), name}).v0 != 0u;
     };
     float value = 0.0f;
     for (const auto &entry : {std::pair<u32, u32>{0x08CA0C18u, 0x2Cu}, std::pair<u32, u32>{0x08CA0C20u, 0x30u}}) {
         bool found = false;
         if (lookup(entry.first)) {
-            const Ptr<float> answer = func_08BA0D34(game, holder);
+            const Ptr<float> answer = func_08BA0D34(game, &holder);
             value = *answer;
             found = true;
         }
@@ -156,12 +158,12 @@ GT_FUNCTION(0x088F469Cu, func_088F469C, Void, (Game &game, Ptr<Object_088F2BA8> 
     func_08BBA1DC(game);
     bool found = false;
     if (lookup(0x08CA0C30u)) {
-        const Ptr<float> answer_2 = func_08BB9C24(game, holder);
-        put_float(game, frame.at(0u), *answer_2);
+        const Ptr<float> answer_2 = func_08BB9C24(game, address_of(holder));
+        local_0 = *answer_2;
         found = true;
     }
     release_holder();
-    if (found) self->f34 = float_at(game, frame.at(0u));
+    if (found) self->f34 = local_0;
     Ptr<u32> name_slot = 0x08C8A408u;
     Ptr<Object_088F469C_record> record = address_of(self->f40);
     const u32 values = frame.at(8u);
@@ -173,7 +175,7 @@ GT_FUNCTION(0x088F469Cu, func_088F469C, Void, (Game &game, Ptr<Object_088F2BA8> 
         func_08BBA094(game);
         bool present = false;
         if (lookup(*name_slot)) {
-            const Ptr<Object_088F469C_source> source = func_08BB9E4C(game, holder);
+            const Ptr<Object_088F469C_source> source = func_08BB9E4C(game, address_of(holder));
             const u32 fourth = source->fC;
             put(game, values, source->f0);
             put(game, values + 4u, source->f4);
@@ -350,8 +352,8 @@ GT_FUNCTION(0x088F5EA0u, func_088F5EA0, Void, (Game &game, Ptr<Object_088F5AFC> 
 // and func_088F74DC over the list; then restores the state.
 GT_FUNCTION(0x088F5F08u, func_088F5F08, Word, (Game &game, Ptr<Object_088F5AFC> self, u32 a1)) {
     GT_FRAME(0x160u);
-    const u32 state = frame.at(0u);
-    func_088F6FC8(game, state, a1);
+    GT_LOCAL(Object_088F6FC8, state, 0u);
+    func_088F6FC8(game, &state, a1);
     func_08B5711C(game, 0x481u);
     func_08B54FB8(game, 0x6Du);
     func_08B54FB8(game, 0x64u);
@@ -375,14 +377,14 @@ GT_FUNCTION(0x088F5F08u, func_088F5F08, Word, (Game &game, Ptr<Object_088F5AFC> 
     func_08B569A0(game);
     func_08B56510(game);
     func_08B54FB8(game, 2u);
-    for (Ptr<Object_088F5BB8_2> node = self->f4.f0; node != 0u; node = node->f108) func_088F7490(game, node, state);
+    for (Ptr<Object_088F5BB8_2> node = self->f4.f0; node != 0u; node = node->f108) func_088F7490(game, node, address_of(state));
     if (self->f18 != 0u && signed_of(self->f1C) >= 0) {
         func_08B58874(game, 2u);
         const u32 index = self->f1C;
         const Ptr<Object_088C7844_1> owner = self->f18;
         const Ptr<Object_08AF6CE0> entries = owner->f18;
         func_08AF6CE0(game, entries + index * 0x98u);
-        for (Ptr<Object_088F5BB8_2> node = self->f4.f0; node != 0u; node = node->f108) func_088F74DC(game, node, state);
+        for (Ptr<Object_088F5BB8_2> node = self->f4.f0; node != 0u; node = node->f108) func_088F74DC(game, node, address_of(state));
     }
     func_08B56940(game);
     func_08B54FB8(game, 0x8002u);

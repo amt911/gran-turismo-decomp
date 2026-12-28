@@ -18,13 +18,14 @@ namespace {
 // as a new integer object in `destination`. Returns what destroying the temporary holder returns.
 u32 add_to_member(Game &game, u32 destination, u32 list, u32 slot, u32 field_address, bool is_signed) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = word(game, list);
     const u32 field = is_signed ? static_cast<u32>(s8_at(game, field_address)) : u8_at(game, field_address);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, object, slot, {object}).v0;
-    adhoc_new_integer_object(game, frame.at(0u), field + value);
-    if (destination != frame.at(0u)) gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_integer_object(game, address_of(local_0), field + value);
+    if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace

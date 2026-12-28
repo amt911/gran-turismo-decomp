@@ -1,4 +1,6 @@
 // Functions from 08B8C000 on, in address order.
+#include "gt/types/08A6.hpp"
+#include "gt/types/08A7.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/0889.hpp"
@@ -32,10 +34,11 @@ using namespace structured;
 // func_XXXXXXXX (make node): see make_node.
 GT_FUNCTION(0x08B8C1E4u, func_08B8C1E4, Void, (Game &game, u32 owner)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08A69B3C, local_0, 0u);
     const Ptr<Object_08A59888> node = func_08A5BC20(game, 0x38u, 4u);
-    (void)func_08A69B3C(game, frame.at(0u), 0x08C99740u);
-    (void)func_08A52660(game, pointer_cast<Object_08A52660>(node), frame.at(0u));
-    (void)func_08A69D68(game, frame.at(0u));
+    (void)func_08A69B3C(game, &local_0, 0x08C99740u);
+    (void)func_08A52660(game, pointer_cast<Object_08A52660>(node), address_of(local_0));
+    (void)func_08A69D68(game, &local_0.f0);
     node->f0 = 0x08CB79B8u;
     put(game, frame.at(4u), node);
     func_08A52AB0(game, owner, frame.at(4u));
@@ -43,10 +46,11 @@ GT_FUNCTION(0x08B8C1E4u, func_08B8C1E4, Void, (Game &game, u32 owner)) {
 
 GT_FUNCTION(0x08B8C25Cu, func_08B8C25C, Void, (Game &game, u32 owner)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08A69B3C, local_0, 0u);
     const Ptr<Object_08A55AD0> node = func_08A5BC20(game, 0x38u, 4u);
-    (void)func_08A69B3C(game, frame.at(0u), 0x08C99748u);
-    (void)func_08A52660(game, pointer_cast<Object_08A52660>(node), frame.at(0u));
-    (void)func_08A69D68(game, frame.at(0u));
+    (void)func_08A69B3C(game, &local_0, 0x08C99748u);
+    (void)func_08A52660(game, pointer_cast<Object_08A52660>(node), address_of(local_0));
+    (void)func_08A69D68(game, &local_0.f0);
     node->f0 = 0x08CB7F98u;
     put(game, frame.at(4u), node);
     func_08A52AB0(game, owner, frame.at(4u));
@@ -278,9 +282,10 @@ GT_FUNCTION(0x08B8CF1Cu, func_08B8CF1C, Word, (Game &)) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): dest == the local holder (the reset is skipped).
 GT_FUNCTION(0x08B8CF24u, func_08B8CF24, Word, (Game &game, Ptr<Object_08A84CD0> self, u32 destination)) {
     GT_FRAME(0x20u);
-    (void)func_08A76ABC(game, frame.at(0u), address_of(self->f14->f4));
-    if (destination != frame.at(0u)) (void)gt_core_holder_reset(game, destination, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    (void)func_08A76ABC(game, address_of(local_0), address_of(self->f14->f4));
+    if (destination != address_of(local_0)) (void)gt_core_holder_reset(game, destination, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 GT_FUNCTION(0x08B8CF6Cu, func_08B8CF6C, Word, (Game &)) {
@@ -412,22 +417,27 @@ GT_FUNCTION(0x08B8D5C4u, func_08B8D5C4, Word, (Game &game, Ptr<s8> a0, Ptr<s8> a
 
 GT_FUNCTION(0x08B8D7D0u, func_08B8D7D0, Void, (Game &game, u32 self, u32 a1)) {
     GT_FRAME(0x20u);
-    (void)func_08A5DBE8(game, frame.at(0u), a1);
-    (void)func_08A76ABC(game, self, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    (void)func_08A5DBE8(game, address_of(local_0), a1);
+    (void)func_08A76ABC(game, self, &local_0);
+    gt_core_holder_destroy(game, &local_0);
 }
 
 GT_FUNCTION(0x08B8D810u, func_08B8D810, Void, (Game &game, Ptr<Object_08808D54> target, u32 a1, Ptr<u32> argument)) {
     GT_FRAME(0x30u);
-    (void)func_08A69B3C(game, frame.at(8u), a1);
-    (void)func_08A5DBE8(game, frame.at(0u), argument);
-    (void)func_08B8D7D0(game, frame.at(4u), frame.at(0u));
-    (void)func_08A744F0(game, frame.at(0xCu), frame.at(8u), frame.at(4u));
-    (void)func_08A7C5C8(game, target, frame.at(0xCu));
-    (void)gt_core_holder_destroy(game, frame.at(0xCu));
-    (void)gt_core_holder_destroy(game, frame.at(4u));
-    (void)gt_core_holder_destroy(game, frame.at(0u));
-    func_08A69D68(game, frame.at(8u));
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(Object_08A69B3C, local_8, 8u);
+    GT_LOCAL(Object_08A7C5C8_1, local_C, 0xCu);
+    (void)func_08A69B3C(game, &local_8, a1);
+    (void)func_08A5DBE8(game, address_of(local_0), argument);
+    (void)func_08B8D7D0(game, address_of(local_4), address_of(local_0));
+    (void)func_08A744F0(game, address_of(local_C), address_of(local_8), address_of(local_4));
+    (void)func_08A7C5C8(game, target, &local_C);
+    (void)gt_core_holder_destroy(game, &local_C.f0);
+    (void)gt_core_holder_destroy(game, &local_4);
+    (void)gt_core_holder_destroy(game, &local_0);
+    func_08A69D68(game, &local_8.f0);
 }
 
 GT_FUNCTION(0x08B8D9CCu, func_08B8D9CC, Word, (Game &game, Ptr<u32> a0)) {

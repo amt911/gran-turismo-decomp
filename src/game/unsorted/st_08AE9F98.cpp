@@ -78,15 +78,18 @@ GT_FUNCTION(0x08AEA178u, func_08AEA178, Word, (Game &game, Ptr<s8> text, Ptr<s8>
 // type 0x12 to 0x08AEA91C, otherwise logs and returns 0.
 GT_FUNCTION(0x08AEAA00u, func_08AEAA00, Word, (Game &game, u32 id, Ptr<u8> name)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0x0u), id);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    local_0 = id;
     u32 found;
     if (static_cast<s32>(id) >= 0) {
-        found = func_08ADC4E0(game, id, name, frame.at(0x4u), frame.at(0x8u), frame.at(0xCu));
+        found = func_08ADC4E0(game, id, name, &local_4, address_of(local_8), frame.at(0xCu));
     } else {
-        found = func_08ADC764(game, name, frame.at(0x0u), frame.at(0x4u), frame.at(0x8u), frame.at(0xCu));
+        found = func_08ADC764(game, name, address_of(local_0), &local_4, address_of(local_8), frame.at(0xCu));
     }
-    if (found != 0u && word(game, frame.at(0x4u)) == 0x12u) {
-        return func_08AEA91C(game, word(game, frame.at(0x0u)), word(game, frame.at(0x8u)));
+    if (found != 0u && local_4 == 0x12u) {
+        return func_08AEA91C(game, local_0, local_8);
     }
     if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
         func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91D20u, 0x2E6u, 0x08C91DCCu, name);

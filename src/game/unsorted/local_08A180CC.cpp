@@ -18,8 +18,15 @@ using namespace structured;
 // (width - x) / self->+0->+0xC when that count is positive, else 0.
 GT_FUNCTION(0x08A180CCu, func_08A180CC, Void, (Game &game, Ptr<Object_08A17C80> self, Ptr<Object_08966DA4> second)) {
     GT_FRAME(0x30u);
-    func_08A17EBC(game, pointer_cast<Object_08A17EBC>(self), second, frame.at(8u), frame.at(0xCu), frame.at(0x10u), frame.at(0x14u));
-    func_08A18088(game, self, second, frame.at(0u), frame.at(4u));
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    GT_LOCAL(float, local_18, 0x18u);
+    func_08A17EBC(game, pointer_cast<Object_08A17EBC>(self), second, address_of(local_8), address_of(local_C), address_of(local_10), address_of(local_14));
+    func_08A18088(game, self, second, &local_0, &local_4);
     const auto fit = [&](Ptr<u32> first_slot, Ptr<u32> second_slot, float limit, u32 &first, u32 &other) {
         first = *first_slot;
         other = *second_slot;
@@ -31,23 +38,23 @@ GT_FUNCTION(0x08A180CCu, func_08A180CC, Void, (Game &game, Ptr<Object_08A17C80> 
         *second_slot = other;
         *first_slot = first;
     };
-    const float width = float_at(game, frame.at(0u));
+    const float width = local_0;
     u32 w0;
     u32 w1;
-    fit(frame.at(8u), frame.at(0xCu), width, w0, w1);
-    const float height = float_at(game, frame.at(4u));
+    fit(&local_8, &local_C, width, w0, w1);
+    const float height = local_4;
     u32 h0;
     u32 h1;
-    fit(frame.at(0x10u), frame.at(0x14u), height, h0, h1);
+    fit(&local_10, &local_14, height, h0, h1);
     self->f8 = static_cast<float>(signed_of(w0));
     self->fC = width - static_cast<float>(signed_of(w1));
     self->f10 = static_cast<float>(signed_of(h0));
     self->f14 = height - static_cast<float>(signed_of(h1));
-    func_08A17C80(game, self, second, frame.at(0x18u), frame.at(0x1Cu));
+    func_08A17C80(game, self, second, address_of(local_18), frame.at(0x1Cu));
     const u32 count = self->f0->fC;
     float step = 0.0f;
     if (signed_of(count) > 0) {
-        step = (float_at(game, frame.at(0u)) - float_at(game, frame.at(0x18u))) / static_cast<float>(signed_of(count));
+        step = (local_0 - local_18) / static_cast<float>(signed_of(count));
     }
     self->f4 = step;
 }

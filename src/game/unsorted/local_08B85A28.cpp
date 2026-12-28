@@ -33,7 +33,8 @@ u32 find_keyed_entry(Game &game, u32 base, u32 a1, u32 a2, u32 a3, u32 search) {
     u32 answer = 0u;
     const u32 end = base + (a1 << 3);
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a2);
+    GT_LOCAL(u32, local_0, 0u);
+    local_0 = a2;
     u32 result = 0u;
     if (base != 0u) {
         const u32 next_a2 = frame.at(0u);

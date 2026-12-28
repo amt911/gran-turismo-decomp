@@ -24,47 +24,49 @@ using namespace structured;
 // stores the result of the object's virtual +0x3C (word at object+0) into the holder's +0x1C; any other mode returns 1.
 GT_FUNCTION(0x08AB57E4u, func_08AB57E4, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<Object_08AB57E4_3> object)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (mode == 0u) {
-        const u32 source = frame.at(4u);
-        const u32 text = frame.at(8u);
-        func_08AB57A4(game, source, a1);
-        const Ptr<Object_08AB57E4_held> held = word(game, source);
+        GT_LOCAL(u32, source, 4u);
+        GT_LOCAL(u32, text, 8u);
+        func_08AB57A4(game, address_of(source), a1);
+        const Ptr<Object_08AB57E4_held> held = source;
         if (held == 0u) gt_core_null_object_check(game);
         const u32 value = held->f1C;
-        adhoc_new_integer_object(game, text, value);
-        if (destination != text) gt_core_holder_reset(game, destination, word(game, text));
-        gt_core_holder_destroy(game, text);
-        return gt_core_holder_destroy(game, source);
+        adhoc_new_integer_object(game, address_of(text), value);
+        if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
+        gt_core_holder_destroy(game, &text);
+        return gt_core_holder_destroy(game, &source);
     }
     if (mode != 1u) return 1u;
-    func_08AB57A4(game, frame.at(0u), a1);
-    const Ptr<Object_08AB57E4_held_v2> held = word(game, frame.at(0u));
+    func_08AB57A4(game, address_of(local_0), a1);
+    const Ptr<Object_08AB57E4_held_v2> held = local_0;
     if (held == 0u) gt_core_null_object_check(game);
     const u32 inner = object->f0;
     if (inner == 0u) gt_core_null_object_check(game);
     const u32 result = call_virtual(game, inner, 0x3Cu, {inner}).v0;
     held->f1C = result;
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // (output): looks up the text 0x08AB61DC, builds a one-byte record from its character (0x08AB5EFC) and formats it into
 // `output` (0x08A6D2D4, copied via 0x08A5BAD8); the record's text is released at the end (v0 = that release's answer).
 GT_FUNCTION(0x08AB6564u, adhoc_init_2B2654_readChar, Void, (Game &game, u32 output, u32 a1)) {
     GT_FRAME(0x30u);
-    const u32 local = frame.at(0xCu);
-    const u32 record = frame.at(4u);
-    const u32 text = frame.at(8u);
-    func_08AB61DC(game, local, a1);
-    const u32 holder = word(game, local);
+    GT_LOCAL(u8, local_2, 2u);
+    GT_LOCAL(u32, local, 0xCu);
+    GT_LOCAL(u32, record, 4u);
+    GT_LOCAL(u32, text, 8u);
+    func_08AB61DC(game, address_of(local), a1);
+    const u32 holder = local;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 value = static_cast<u32>(func_08AB5EFC(game, holder));
-    put8(game, frame.at(2u), value);
-    gt_core_holder_destroy(game, local);
-    func_08C00AD4(game, record, frame.at(2u), 1u, frame.at(1u));
-    func_08A6D2D4(game, text, record);
-    if (output != text) gt_core_holder_reset(game, output, word(game, text));
-    gt_core_holder_destroy(game, text);
-    const u32 block = word(game, record);
+    local_2 = value;
+    gt_core_holder_destroy(game, &local);
+    func_08C00AD4(game, pointer_cast<Object_08A44424>(&record), &local_2, 1u, frame.at(1u));
+    func_08A6D2D4(game, &text, &record);
+    if (output != address_of(text)) gt_core_holder_reset(game, output, text);
+    gt_core_holder_destroy(game, &text);
+    const u32 block = record;
     const u32 inner = block - 0xCu;
     if (inner == 0x08D74FD0u) {
         return;

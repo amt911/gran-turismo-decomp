@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C1CA2C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A5.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
@@ -120,21 +121,21 @@ GT_FUNCTION(0x08C1FB10u, func_08C1FB10, Word, (Game &game, Ptr<Object_08A618AC> 
 // of the first one's object, stores the second through 0x08A61584 and destroys both.
 GT_FUNCTION(0x08C20224u, func_08C20224, Word, (Game &game, Ptr<Object_08A623B8> object, Ptr<Object_08A61584> context)) {
     GT_FRAME(0x30u);
-    const u32 source = frame.at(0u);
-    const u32 result = frame.at(4u);
+    GT_LOCAL(u32, source, 0u);
+    GT_LOCAL(Object_08A61584_1, result, 4u);
     const Ptr<u32> found = func_08A6159C(game, context, 2u);
-    func_08A76ABC(game, source, found);
-    u32 target = word(game, source);
+    func_08A76ABC(game, address_of(source), found);
+    u32 target = source;
     if (target == 0u) gt_core_null_object_check(game);
     call_virtual(game, target, 0xC0u, {target, found});
-    func_08A76AA0(game, result);
-    func_08A7858C(game, result, address_of(object->f8), 2u, pointer_cast<Object_08A7858C_3>(found));
-    target = word(game, source);
+    func_08A76AA0(game, address_of(result));
+    func_08A7858C(game, address_of(result), address_of(object->f8), 2u, pointer_cast<Object_08A7858C_3>(found));
+    target = source;
     if (target == 0u) gt_core_null_object_check(game);
-    call_virtual(game, target, 0xC4u, {target, result});
-    func_08A61584(game, context, result);
-    gt_core_holder_destroy(game, result);
-    return gt_core_holder_destroy(game, source);
+    call_virtual(game, target, 0xC4u, {target, address_of(result)});
+    func_08A61584(game, context, &result);
+    gt_core_holder_destroy(game, &result.f0);
+    return gt_core_holder_destroy(game, &source);
 }
 
 // Builds temporaries from the key at object + 8 (argument 0) and the table of argument 1, stores the last one through
@@ -142,20 +143,20 @@ GT_FUNCTION(0x08C20224u, func_08C20224, Word, (Game &game, Ptr<Object_08A623B8> 
 GT_FUNCTION(0x08C20838u, func_08C20838, Word, (Game &game, Ptr<Object_08A622CC> a0, Ptr<Object_08A61584> context)) {
     const Ptr<u32> key = address_of(a0->f8);
     GT_FRAME(0x30u);
-    const u32 lookup = frame.at(0u);
-    const u32 result = frame.at(4u);
-    const u32 holder = frame.at(8u);
+    GT_LOCAL(u32, lookup, 0u);
+    GT_LOCAL(Object_08A61584_1, result, 4u);
+    GT_LOCAL(Object_08A77148_1, holder, 8u);
     const Ptr<Object_08A7B0E8_2> table = func_08A6158C(game, context);
-    func_08A5D438(game, holder);
+    func_08A5D438(game, pointer_cast<u32>(&holder));
     const u32 owner = table->f0;
     if (owner == 0u) gt_core_null_object_check(game);
-    func_08A77148(game, owner, holder, key);
-    func_08A759E0(game, lookup, pointer_cast<Object_08A759E0_1>(key), 0u);
-    func_08A7B0E8(game, result, lookup, table, holder);
-    func_08A61584(game, context, result);
-    gt_core_holder_destroy(game, result);
-    func_08A69D68(game, lookup);
-    return gt_core_holder_destroy(game, holder);
+    func_08A77148(game, owner, &holder, key);
+    func_08A759E0(game, &lookup, pointer_cast<Object_08A759E0_1>(key), 0u);
+    func_08A7B0E8(game, address_of(result), address_of(lookup), table, address_of(holder));
+    func_08A61584(game, context, &result);
+    gt_core_holder_destroy(game, &result.f0);
+    func_08A69D68(game, &lookup);
+    return gt_core_holder_destroy(game, pointer_cast<u32>(&holder));
 }
 
 // When the owner's virtual slot 0xC (table offset 0x30) answers non-zero for argument 1, tail-calls 0x08A61DD4 with
@@ -177,20 +178,20 @@ GT_FUNCTION(0x08C217F4u, func_08C217F4, Word, (Game &game, Ptr<Object_08A6168C> 
 // copy of it, with object + 8 (argument 0), to 0x08C203C8.
 GT_FUNCTION(0x08C21C84u, func_08C21C84, Word, (Game &game, Ptr<Object_08A64AEC> object, Ptr<Object_08A61584> context)) {
     GT_FRAME(0x30u);
-    const u32 copy = frame.at(0u);
-    const u32 holder = frame.at(4u);
-    func_08A76AA0(game, holder);
+    GT_LOCAL(u32, copy, 0u);
+    GT_LOCAL(Object_08A5BAD8, holder, 4u);
+    func_08A76AA0(game, address_of(holder));
     const Ptr<Object_08A61DD4_object> owner = context->f34->f30;
     if (owner == 0u) gt_core_null_object_check(game);
     if (signed_of(owner->f34) >= 7) {
         const Ptr<Object_08C21C84_table> table = func_08A6158C(game, context);
-        if (table != holder) gt_core_holder_reset(game, holder, table->f0);
+        if (table != address_of(holder)) gt_core_holder_reset(game, &holder, table->f0);
     }
     const Ptr<Object_08808D54> target = func_08A61624(game, context);
-    func_08A76ABC(game, copy, holder);
-    func_08C203C8(game, target, object + 8u, copy);
-    gt_core_holder_destroy(game, copy);
-    return gt_core_holder_destroy(game, holder);
+    func_08A76ABC(game, address_of(copy), &holder.f0);
+    func_08C203C8(game, target, object + 8u, &copy);
+    gt_core_holder_destroy(game, &copy);
+    return gt_core_holder_destroy(game, &holder.f0);
 }
 
 // Destructor of an object with holders at +4 and +8: sets its vtable, destroys +8, sets the base vtable, destroys +4.

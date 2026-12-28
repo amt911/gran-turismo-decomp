@@ -26,9 +26,9 @@ namespace {
 GT_FUNCTION(0x08945664u, func_08945664, Void, (Game &game, Ptr<Car> car, Ptr<Object_08945630> control)) {
     constexpr u32 kRace = 0x08CDE508u;
     GT_FRAME(0x60u);
-    const u32 follower_slot = frame.at(0x4u);
-    const u32 lead_slot = frame.at(0x8u);
-    const u32 limit_slip_slot = frame.at(0x0u);
+    GT_LOCAL(u32, follower_slot, 4u);
+    GT_LOCAL(u32, lead_slot, 8u);
+    GT_LOCAL(u32, limit_slip_slot, 0u);
     const Ptr<CarState> constants = car->state;
     const u32 active = func_08945630(game, control);
     const Ptr<CarRecord> state = car->record;
@@ -36,20 +36,20 @@ GT_FUNCTION(0x08945664u, func_08945664, Void, (Game &game, Ptr<Car> car, Ptr<Obj
     constants->f731 = active;
     const Ptr<Object_0893EB08> drivetrain = address_of(state->f270);
     const bool assisted = kind == 2 || constants->fE != 0u;
-    put(game, follower_slot, 0u);
-    put(game, lead_slot, 0u);
+    follower_slot = 0u;
+    lead_slot = 0u;
     const u32 opponent = func_0894D050(game, car->world);
     if (!assisted) {
         const s32 result = static_cast<s32>(func_089445D8(game, car, 1u));
-        put(game, lead_slot, opponent);
-        put(game, follower_slot, 0u);
+        lead_slot = opponent;
+        follower_slot = 0u;
         if (result > 0) {
             const u32 follower = func_089444F8(game, car, 1, 0u, 0u);
-            put(game, follower_slot, follower);
-            put(game, lead_slot, opponent);
+            follower_slot = follower;
+            lead_slot = opponent;
             if (follower == 0u) {
                 constants->f731 = 0u;
-                put(game, lead_slot, opponent);
+                lead_slot = opponent;
             }
         }
     }
@@ -60,9 +60,9 @@ GT_FUNCTION(0x08945664u, func_08945664, Void, (Game &game, Ptr<Car> car, Ptr<Obj
         func_08945654(game, constants);
         return;
     }
-    const u32 lead = word(game, lead_slot);  // reloaded from the frame after the call
+    const u32 lead = lead_slot;  // reloaded from the frame after the call
     const bool limit_slip = lead == 0u && !manual && !assisted;
-    put(game, limit_slip_slot, limit_slip ? 1u : 0u);
+    limit_slip_slot = limit_slip ? 1u : 0u;
     if (constants->f57C <= 0.0f) return;
     if (constants->f5F9 == 0u) {
         frame.close();
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08945664u, func_08945664, Void, (Game &game, Ptr<Car> car, Ptr<Obj
         const Ptr<Object_08945664_tyre_state> tyre_state = func_0894268C(game, state, index, wheel->fE9);
         const float ratio = wheel->f3C;
         bool loaded;
-        if (word(game, limit_slip_slot) != 0u) {
+        if (limit_slip_slot != 0u) {
             float speed;
             if (tyre_state->f251 == 0u) {
                 const float factor = func_08B49CC8(game, wheel->f24);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08945664u, func_08945664, Void, (Game &game, Ptr<Car> car, Ptr<Obj
     const float demand = force / limit;
     const float gain = times(manual ? 3.0f : float(control->f20), wheel_term);
     float cut;
-    if (word(game, lead_slot) != 0u) {
+    if (lead_slot != 0u) {
         const u32 rpm = state->f170.fCC;
         const s32 excess = static_cast<s32>((rpm + drivetrain->f36[0u]) >> 1) - constants->f58E;
         cut = times(times(control->f20, 5.0f), static_cast<float>(excess)) / static_cast<float>(rpm);
@@ -157,13 +157,13 @@ GT_FUNCTION(0x08945664u, func_08945664, Void, (Game &game, Ptr<Car> car, Ptr<Obj
     const float span = 1.0f - lowest;
     float factor = plus(times(span, cut), lowest);
 
-    if (word(game, limit_slip_slot) != 0u) {
+    if (limit_slip_slot != 0u) {
         const float threshold = control->f28;
         float capped = 1.0f;
         if (threshold < slip) {
             float scale;
-            if (word(game, follower_slot) != 0u) {
-                const float follower_gain = func_0894F1A0(game, word(game, follower_slot));
+            if (follower_slot != 0u) {
+                const float follower_gain = func_0894F1A0(game, follower_slot);
                 scale = 1.0f - times(slip - threshold, follower_gain);
             } else {
                 scale = 1.0f - times(slip - threshold, control->f24);

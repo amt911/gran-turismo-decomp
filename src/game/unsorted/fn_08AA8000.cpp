@@ -1,4 +1,5 @@
 // Functions from 08AA8000 on, in address order.
+#include "gt/types/08A6.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08C0.hpp"
 #include "gt/types/shared.hpp"
@@ -258,12 +259,12 @@ GT_FUNCTION(0x08AA9960u, func_08AA9960, Void, (Game &game, Ptr<Object_08AA961C> 
 // is still in use; v0 = the word at +0x14 of the entry, or 0 when the entry is the end marker a0 + 0xC.
 GT_FUNCTION(0x08AA9AC8u, func_08AA9AC8, Word, (Game &game, Ptr<Object_08AA8F38> self, u32 second)) {
     GT_FRAME(0x20u);
-    const u32 block = frame.at(4);
-    func_08B85EB8(game, block, second, frame.at(1));
-    const Ptr<Object_08C00B08_result> entry = func_08C31E0C(game, address_of(self->f8), block);
-    const u32 node = word(game, block) - 0xCu;
+    GT_LOCAL(u32, block, 4u);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&block), second, frame.at(1));
+    const Ptr<Object_08C00B08_result> entry = func_08C31E0C(game, address_of(self->f8), address_of(block));
+    const u32 node = block - 0xCu;
     if (node != 0x08D74FD0u) {
-        const s32 order = static_cast<s32>(func_08B60804(game, word(game, block) - 4u, 0xFFFFFFFFu));
+        const s32 order = static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu));
         if (order <= 0) func_08B8542C(game, node);
     }
     return self + 0xCu == entry ? 0u : u32(entry->f14);
@@ -328,10 +329,10 @@ GT_FUNCTION(0x08AAB5F0u, func_08AAB5F0, Word, (Game &game, Ptr<u32> a0)) {
 // func_08BEED1C(self, buffer, func_08B35F60(buffer)).
 GT_FUNCTION(0x08AAB604u, func_08AAB604, Word, (Game &game, u32 self, Ptr<Object_08A54104_1> value)) {
     GT_FRAME(0x30u);
-    const u32 buffer = frame.at(0u);
-    gt_libc_sprintf(game, buffer, 0x08CB318Cu, value);
-    const u32 length = gt_libc_strlen(game, buffer);
-    func_08BEED1C(game, self, buffer, length);
+    GT_LOCAL(u8, buffer, 0u);
+    gt_libc_sprintf(game, address_of(buffer), 0x08CB318Cu, value);
+    const u32 length = gt_libc_strlen(game, address_of(buffer));
+    func_08BEED1C(game, self, &buffer, length);
     return self;
 }
 
@@ -381,37 +382,38 @@ GT_FUNCTION(0x08AAB738u, func_08AAB738, Word, (Game &game, Ptr<Object_08AAB738> 
 // 0x08AAB7B0: the same with a1's low byte zero-extended and 0x08CB3194.
 GT_FUNCTION(0x08AAB7B0u, func_08AAB7B0, Void, (Game &game, u32 self, u32 a1)) {
     GT_FRAME(0x30u);
-    const u32 buffer = frame.at(0u);
-    gt_libc_sprintf(game, buffer, 0x08CB3194u, a1 & 0xFFu);
-    const u32 text = gt_libc_strlen(game, buffer);
-    func_08BEED1C(game, self, buffer, text);
+    GT_LOCAL(u8, buffer, 0u);
+    gt_libc_sprintf(game, address_of(buffer), 0x08CB3194u, a1 & 0xFFu);
+    const u32 text = gt_libc_strlen(game, address_of(buffer));
+    func_08BEED1C(game, self, &buffer, text);
 }
 
 // 0x08AAB850: the same with a1's low half zero-extended and 0x08CB3194.
 GT_FUNCTION(0x08AAB850u, func_08AAB850, Void, (Game &game, u32 self, u32 a1)) {
     GT_FRAME(0x30u);
-    const u32 buffer = frame.at(0u);
-    gt_libc_sprintf(game, buffer, 0x08CB3194u, a1 & 0xFFFFu);
-    const u32 text = gt_libc_strlen(game, buffer);
-    func_08BEED1C(game, self, buffer, text);
+    GT_LOCAL(u8, buffer, 0u);
+    gt_libc_sprintf(game, address_of(buffer), 0x08CB3194u, a1 & 0xFFFFu);
+    const u32 text = gt_libc_strlen(game, address_of(buffer));
+    func_08BEED1C(game, self, &buffer, text);
 }
 
 // func_08AAB8A0(out, x) -> out, set by func_08BEED1C(out, text, its length) to x formatted with the
 // format at 0x08CB3190 (func_08B37640 / func_08B35F60).
 GT_FUNCTION(0x08AAB8A0u, func_08AAB8A0, Void, (Game &game, u32 out, u32 x)) {
     GT_FRAME(0x30u);
-    (void)gt_libc_sprintf(game, frame.at(0u), 0x08CB3190u, x);
-    const u32 length = gt_libc_strlen(game, frame.at(0u));
-    (void)func_08BEED1C(game, out, frame.at(0u), length);
+    GT_LOCAL(u8, local_0, 0u);
+    (void)gt_libc_sprintf(game, address_of(local_0), 0x08CB3190u, x);
+    const u32 length = gt_libc_strlen(game, address_of(local_0));
+    (void)func_08BEED1C(game, out, &local_0, length);
 }
 
 // 0x08AAB8F0: the same with a1 unchanged and 0x08CB3194.
 GT_FUNCTION(0x08AAB8F0u, func_08AAB8F0, Word, (Game &game, u32 self, u32 a1)) {
     GT_FRAME(0x30u);
-    const u32 buffer = frame.at(0u);
-    gt_libc_sprintf(game, buffer, 0x08CB3194u, a1);
-    const u32 text = gt_libc_strlen(game, buffer);
-    func_08BEED1C(game, self, buffer, text);
+    GT_LOCAL(u8, buffer, 0u);
+    gt_libc_sprintf(game, address_of(buffer), 0x08CB3194u, a1);
+    const u32 text = gt_libc_strlen(game, address_of(buffer));
+    func_08BEED1C(game, self, &buffer, text);
     return self;
 }
 
@@ -419,18 +421,20 @@ GT_FUNCTION(0x08AAB8F0u, func_08AAB8F0, Word, (Game &game, u32 self, u32 a1)) {
 // func_08BEED1C(this, &local, n).
 GT_FUNCTION(0x08AAB98Cu, func_08AAB98C, Void, (Game &game, u32 self, u32, u32, u32)) {
     GT_FRAME(0x30u);
-    (void)gt_libc_sprintf(game, frame.at(0u), 0x08CB31A0u);
-    const u32 n = gt_libc_strlen(game, frame.at(0u));
-    (void)func_08BEED1C(game, self, frame.at(0u), n);
+    GT_LOCAL(u8, local_0, 0u);
+    (void)gt_libc_sprintf(game, address_of(local_0), 0x08CB31A0u);
+    const u32 n = gt_libc_strlen(game, address_of(local_0));
+    (void)func_08BEED1C(game, self, &local_0, n);
 }
 
 // 0x08AABA34 (a0 = string object, a2/a3 = arguments): formats 0x08CB31B0 into a 0x50-byte frame buffer with the two
 // arguments in a3/t0 (t1 repeats a3), then 0x08BEED1C(this, buffer, length). v0 = this.
 GT_FUNCTION(0x08AABA34u, func_08AABA34, Word, (Game &game, u32 self, u32, u32 arg2, u32 arg3, u32, u32, u32, u32)) {
     GT_FRAME(0x50u);
-    gt_libc_snprintf(game, frame.at(0u), 0x40u, 0x08CB31B0u, arg3, arg2, arg3);
-    const u32 length = gt_libc_strlen(game, frame.at(0u));
-    func_08BEED1C(game, self, frame.at(0u), length);
+    GT_LOCAL(u8, local_0, 0u);
+    gt_libc_snprintf(game, address_of(local_0), 0x40u, 0x08CB31B0u, arg3, arg2, arg3);
+    const u32 length = gt_libc_strlen(game, address_of(local_0));
+    func_08BEED1C(game, self, &local_0, length);
     return self;
 }
 
@@ -524,30 +528,34 @@ GT_FUNCTION(0x08AABD24u, func_08AABD24, Word, (Game &game, u32 a0, u32 a1)) {
 GT_FUNCTION(0x08AABD2Cu, func_08AABD2C, Word, (Game &game, Ptr<Object_08AABD2C> output, u32, Ptr<Object_08AABD2C_2> field)) {
     // Builds the formatted text of the field's value and assigns it to the output string.
     GT_FRAME(0x20);
+    GT_LOCAL(u32, local_0, 0u);
     Ptr<u16> value = field->f1C;
     if (value == 0) {
         const Ptr<Object_08AABD2C_node> node = field->f18;
         if (node == 0) gt_core_null_object_check(game);
         value = node->fC;
     }
-    func_08AB022C(game, frame.at(0), *value);
-    func_08A76ABC(game, output, frame.at(0));
-    gt_core_holder_destroy(game, frame.at(0));
+    func_08AB022C(game, &local_0, *value);
+    func_08A76ABC(game, output, &local_0);
+    gt_core_holder_destroy(game, &local_0);
     return output;
 }
 
 GT_FUNCTION(0x08AABF00u, func_08AABF00, Word, (Game &game, u32 out)) {
     // Creates a named 0x38-byte object and returns it through a smart pointer assigned to a0.
     GT_FRAME(0x20u);
+    GT_LOCAL(Object_08A69B3C, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     const Ptr<Object_08AABD2C> object = func_08A5BC20(game, 0x38u, 4u);
-    func_08A69B3C(game, frame.at(0u), 0x08CB322Cu);
-    func_08A52660(game, pointer_cast<Object_08A52660>(object), frame.at(0u));
-    func_08A69D68(game, frame.at(0u));
+    func_08A69B3C(game, &local_0, 0x08CB322Cu);
+    func_08A52660(game, pointer_cast<Object_08A52660>(object), address_of(local_0));
+    func_08A69D68(game, &local_0.f0);
     object->f0 = 0x08CD4E58u;
-    put(game, frame.at(4u), object);
-    func_08A52AB0(game, frame.at(8u), frame.at(4u));
-    if (out != frame.at(8u)) gt_core_holder_reset(game, out, word(game, frame.at(8u)));
-    return gt_core_holder_destroy(game, frame.at(8u));
+    local_4 = object;
+    func_08A52AB0(game, address_of(local_8), address_of(local_4));
+    if (out != address_of(local_8)) gt_core_holder_reset(game, out, local_8);
+    return gt_core_holder_destroy(game, &local_8);
 }
 
 GT_FUNCTION(0x08AABF9Cu, func_08AABF9C, Word, (Game &game)) {

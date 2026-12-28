@@ -50,6 +50,7 @@ GT_FUNCTION(0x0893C6A8u, func_0893C6A8, Float, (Game &game, Ptr<float> a0, Ptr<f
     const Ptr<float> weight_b = a2;
     const Ptr<float> second = a3;
     GT_FRAME(0x30u);
+    GT_LOCAL(float, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}, {52u, 0x20u}});
     float a = func_0893C54C(game, source);
     float b = func_0893C54C(game, second);
@@ -60,8 +61,8 @@ GT_FUNCTION(0x0893C6A8u, func_0893C6A8, Float, (Game &game, Ptr<float> a0, Ptr<f
         a = a + float_of(0x40C90FDBu);
     }
     const float sum = a * *weight_a + b * *weight_b;
-    put_float(game, frame.at(0u), sum);
-    return func_0893C54C(game, frame.at(0u));
+    local_0 = sum;
+    return func_0893C54C(game, &local_0);
 }
 
 // Resets the record at word(self + 8) + 0x778 when 0x0893ECA4(self) is non-zero, and when it still is and the class byte

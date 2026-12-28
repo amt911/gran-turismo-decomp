@@ -81,23 +81,27 @@ struct Stream {
 // Decodes a compressed block from the stream at `self` using the two Huffman tables, writing literals and copies to the output.
 GT_FUNCTION(0x08B2531Cu, func_08B2531C, Word, (Game &game, Ptr<Object_08B24DA4> self, Ptr<Object_08B24DF8> first_table, Ptr<Object_08B2531C_2> second_table)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
+    GT_LOCAL(u32, local_C, 0xCu);
     Stream stream{game, self};
     const s32 root_bits_1 = first_table->f0[0u].f2;
     const s32 root_bits_2 = second_table->f2;
     stream.load();
     const u32 mask_1 = (1u << (static_cast<u32>(root_bits_1) & 31u)) - 1u;
     const u32 mask_2 = (1u << (static_cast<u32>(root_bits_2) & 31u)) - 1u;
-    put(game, frame.at(0x0u), first_table + 4u);
-    put(game, frame.at(0x4u), mask_2);
-    put(game, frame.at(0x8u), static_cast<u32>(root_bits_2));
-    put(game, frame.at(0xCu), static_cast<u32>(root_bits_1));
+    local_0 = first_table + 4u;
+    local_4 = mask_2;
+    local_8 = static_cast<u32>(root_bits_2);
+    local_C = static_cast<u32>(root_bits_1);
     u32 result = 0u;
     for (;;) {
-        Ptr<Object_08B2531C_entry> entry = word(game, frame.at(0x0u)) + ((stream.bits & mask_1) << 2);
+        Ptr<Object_08B2531C_entry> entry = local_0 + ((stream.bits & mask_1) << 2);
         s32 e = entry->f2;
         u32 value = entry->f0;
         if (e > 0) {
-            u32 previous = word(game, frame.at(0xCu));
+            u32 previous = local_C;
             for (;;) {
                 stream.drop(previous);
                 const u32 sub_mask = (1u << (static_cast<u32>(e) & 31u)) - 1u;
@@ -131,11 +135,11 @@ GT_FUNCTION(0x08B2531Cu, func_08B2531C, Word, (Game &game, Ptr<Object_08B24DA4> 
         const u32 length = (((1u << (extra_bits & 31u)) - 1u) & stream.bits) + value;
         stream.drop(extra_bits);
         if (length == 0u) break;
-        entry = address_of(second_table->f4[stream.bits & word(game, frame.at(0x4u))]);
+        entry = address_of(second_table->f4[stream.bits & local_4]);
         e = entry->f2;
         value = entry->f0;
         if (e > 0) {
-            u32 previous = word(game, frame.at(0x8u));
+            u32 previous = local_8;
             for (;;) {
                 stream.drop(previous);
                 const u32 sub_mask = (1u << (static_cast<u32>(e) & 31u)) - 1u;

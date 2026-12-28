@@ -55,17 +55,18 @@ GT_FUNCTION(0x08B2F44Cu, func_08B2F44C, Word, (Game &game, Ptr<Object_08B2F44C> 
 GT_FUNCTION(0x08B2F5D0u, func_08B2F5D0, Void, (Game &game, Ptr<Object_08B2F44C> object, Ptr<Object_08B2F5D0_1> source)) {
     const u32 lock = object + 0x8FCu;
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 key = unaligned_word(game, source);
     const u32 key_byte5 = source->f5;
     const u32 key_byte4 = source->f4;
     put(game, frame.at(4u), 0u);
-    put(game, frame.at(0u), key);
+    local_0 = key;
     put8(game, frame.at(4u), key_byte4);
     put8(game, frame.at(5u), key_byte5);
     gt_libc_page_heap_heap_lock(game, lock);
     u32 entry = object + 0x9C0u;
     for (u32 index = 0u; index < 15u; ++index, entry += 0x98u) {
-        if (word(game, entry) == word(game, frame.at(0u)) && word(game, entry + 4u) == word(game, frame.at(4u))) {
+        if (word(game, entry) == local_0 && word(game, entry + 4u) == word(game, frame.at(4u))) {
             gt_libc_memset(game, entry, 0u, 0x98u);
         }
     }

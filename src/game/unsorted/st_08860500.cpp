@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08860500 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/0896.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/shared.hpp"
@@ -61,6 +62,8 @@ using namespace st_08860500;
 // vector with `count` elements of two counted pairs, sets its two extra pairs and moves it into self+0x44A0.
 GT_FUNCTION(0x08863D8Cu, func_08863D8C, Void, (Game &game, Ptr<Object_08863348> self, u32 count, u32 block_x, u32 block_y, u32 block_z, u32 block_w)) {
     GT_FRAME(0xC0u);
+    GT_LOCAL(Object_08962AC0_2, local_4, 4u);
+    GT_LOCAL(Object_08962AC0_2, local_C, 0xCu);
     const u32 pair = self + 0x4490u;
     if (func_089624FC(game, pair) != 0u) return;
 
@@ -79,15 +82,15 @@ GT_FUNCTION(0x08863D8Cu, func_08863D8C, Void, (Game &game, Ptr<Object_08863348> 
 
     const u32 elements = frame.at(0x58u);
     for (u32 offset = 0x58u; offset <= 0x70u; offset += 4u) put(game, frame.at(offset), 0u);
-    put(game, frame.at(0x10u), static_cast<u32>(quotient(signed_of(block_z), signed_of(count))));
+    local_C.f4 = static_cast<u32>(quotient(signed_of(block_z), signed_of(count)));
     const u32 step_x = static_cast<u32>(quotient(signed_of(block_x), signed_of(count)));
-    put(game, frame.at(0xCu), step_x);
+    local_C.f0 = step_x;
     func_08B904D8(game, elements, count);
 
     if (signed_of(count) > 0) {
         for (u32 i = 0u; i != count; ++i) {
             const u32 element = frame.at(0x38u);
-            func_08962AC0(game, element, pair, frame.at(0xCu));
+            func_08962AC0(game, element, pair, &local_C);
             const Ptr<Object_08B8F81C_1> end = word(game, frame.at(0x5Cu));
             const u32 capacity_end = word(game, frame.at(0x60u));
             if (end == capacity_end) {
@@ -110,11 +113,11 @@ GT_FUNCTION(0x08863D8Cu, func_08863D8C, Void, (Game &game, Ptr<Object_08863348> 
     }
 
     const u64 key = func_089626C8(game, pair);
-    put(game, frame.at(4u), static_cast<u32>(key));
-    put(game, frame.at(8u), static_cast<u32>(key >> 32));
+    local_4.f0 = static_cast<u32>(key);
+    local_4.f4 = static_cast<u32>(key >> 32);
     put(game, frame.at(0x80u), static_cast<u32>(key));
     put(game, frame.at(0x84u), static_cast<u32>(key >> 32));
-    func_08962AC0(game, frame.at(0x28u), pair, frame.at(4u));
+    func_08962AC0(game, frame.at(0x28u), pair, &local_4);
     for (u32 offset = 0u; offset < 0x10u; offset += 8u) {
         const u32 data = word(game, frame.at(0x28u + offset));
         const u32 counted = word(game, frame.at(0x2Cu + offset));

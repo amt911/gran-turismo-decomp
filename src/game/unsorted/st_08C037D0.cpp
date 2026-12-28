@@ -53,6 +53,8 @@ using namespace st_08C037D0;
 // from that temporary and assigns it to `out`. a0 = self, a1 = out, a2 = holder.
 GT_FUNCTION(0x08C037D0u, func_08C037D0, Void, (Game &game, Ptr<Object_08C037D0> self, u32 output, Ptr<Object_08C037D0_2> holder)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_8, 8u);
     const u32 adjust = self->f18;
     const u32 object = holder->f0;
     const u32 function = self->f14;
@@ -61,12 +63,12 @@ GT_FUNCTION(0x08C037D0u, func_08C037D0, Void, (Game &game, Ptr<Object_08C037D0> 
     const u32 second_adjust = self->f20;
     const u32 second_function = self->f1C;
     const u32 second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
-    call_pointer(game, member_function_r312(game, answer, second_adjust, second_function), {frame.at(4u), second_receiver, answer});
-    func_08BE9EEC(game, frame.at(8u), frame.at(4u));
-    const u32 text = word(game, frame.at(8u));
-    if (output != frame.at(8u)) gt_core_holder_reset(game, output, text);
-    gt_core_holder_destroy(game, frame.at(8u));
-    const u32 characters = word(game, frame.at(4u));
+    call_pointer(game, member_function_r312(game, answer, second_adjust, second_function), {address_of(local_4), second_receiver, answer});
+    func_08BE9EEC(game, address_of(local_8), &local_4);
+    const u32 text = local_8;
+    if (output != address_of(local_8)) gt_core_holder_reset(game, output, text);
+    gt_core_holder_destroy(game, &local_8);
+    const u32 characters = local_4;
     const u32 header = characters - 0xCu;
     if (header == 0x08D74FD0u) {
           // the shared empty string is not released
@@ -80,10 +82,11 @@ GT_FUNCTION(0x08C037D0u, func_08C037D0, Void, (Game &game, Ptr<Object_08C037D0> 
 // Erases the 0x60-byte element at a1 from the vector a0: the later ones move down, the last is destroyed. Gives back a1.
 GT_FUNCTION(0x08C111CCu, func_08C111CC, Word, (Game &game, Ptr<Object_08BE6244> vector, Ptr<Object_08C111CC_1> position)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
     Ptr<Object_08C10EE8_2> end = pointer_cast<Object_08C10EE8_2>(vector->f4);
     Ptr<Object_08C111CC_source> source = position + 0x60u;
     const bool is_last = source == end;
-    put(game, frame.at(0u), position);
+    local_0 = position;
     if (!is_last) {
         // The exact division by 0x60 as compiled (shift, then the inverse of 3): a rest gives another count.
         const s32 count = signed_of(static_cast<u32>(signed_of(end - source) >> 5) * 0xAAAAAAABu);
@@ -121,7 +124,7 @@ GT_FUNCTION(0x08C111CCu, func_08C111CC, Word, (Game &game, Ptr<Object_08BE6244> 
     const Ptr<Object_08C10EE8_2> last = end - 0x60u;
     vector->f4 = pointer_cast<Object_08BE7730_1>(last);
     call_virtual(game, last, 0u, {last});
-    return word(game, frame.at(0u));
+    return local_0;
 }
 
 // Heap sift of holders: in `array` of `length`, moves the hole at index `start` down to a leaf, taking the child the

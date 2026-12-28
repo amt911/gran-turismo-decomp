@@ -316,6 +316,7 @@ GT_FUNCTION(0x0889DE18u, func_0889DE18, Word, (Game &game, Ptr<Object_0889DD64> 
 GT_FUNCTION(0x0889E01Cu, func_0889E01C, Void, (Game &game, Ptr<Object_0889DB2C> self, Ptr<Object_08881E10_1> second, u32 b, u32 c, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x60u);
+    GT_LOCAL(float[3], local_0, 0u);
     if (call_virtual(game, self, 0x20u, {self}).v0 == 0u) return;
     const u32 kind_code = call_virtual(game, c, 0x60u, {c}).v0;
     const u32 flags = call_virtual(game, c, 0x5Cu, {c}).v0;
@@ -346,10 +347,10 @@ GT_FUNCTION(0x0889E01Cu, func_0889E01C, Void, (Game &game, Ptr<Object_0889DB2C> 
         const float x = low_value < floor_value ? floor_value : low_value;
         const float y = mid_value < floor_value ? floor_value : mid_value;
         if (!(near_value < floor_value)) floor_value = near_value;
-        put_float(game, frame.at(0u), x);
-        put_float(game, frame.at(4u), y);
-        put_float(game, frame.at(8u), floor_value);
-        const u32 result = func_0889DEE4(game, b, frame.at(0xCu), frame.at(0u));
+        local_0[0] = x;
+        local_0[1] = y;
+        local_0[2] = floor_value;
+        const u32 result = func_0889DEE4(game, b, frame.at(0xCu), &local_0[0]);
         pass_flag = (result ^ 1u) & pass_flag;
         if (flag != 0u && kind_code == 1u && call_virtual(game, b, 0xFCu, {b}).v0 != 0u) flag_out = 1u;
     }

@@ -25,15 +25,17 @@ using namespace st_08B05444;
 // the scratch record built by 0x08BBBECC, and writes them with 0x08C46508 to `out` and `out+0xC`; v0 is that last call's result.
 GT_FUNCTION(0x08B057F0u, func_08B057F0, Void, (Game &game, Ptr<Object_08AFEC54_1> out, Ptr<Object_08B057F0_1> input, float scale)) {
     GT_FRAME(0x50u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(float, local_C, 0xCu);
     const u32 record = frame.at(0x10u);
     const u64 first = func_08C45EA8(game, input, scale);
     const Ptr<Vector3> first_low = static_cast<u32>(first);
     const u32 first_high = static_cast<u32>(first >> 32);
-    put(game, frame.at(0xCu), first_high);
+    bits(local_C) = first_high;
     put(game, frame.at(0x20u), first_low);
     put(game, frame.at(0x24u), first_high);
     put(game, frame.at(8u), first_low);
-    func_08BBBECC(game, record, first_low, frame.at(0xCu));
+    func_08BBBECC(game, record, first_low, &local_C);
     func_08C46508(game, address_of(out->f0), record);
     const u64 second = func_08C45EA8(game, input + 0xCu, scale);
     const Ptr<Vector3> second_low = static_cast<u32>(second);
@@ -41,7 +43,7 @@ GT_FUNCTION(0x08B057F0u, func_08B057F0, Void, (Game &game, Ptr<Object_08AFEC54_1
     put(game, frame.at(4u), second_high);
     put(game, frame.at(0x20u), second_low);
     put(game, frame.at(0x24u), second_high);
-    put(game, frame.at(0u), second_low);
+    local_0 = second_low;
     func_08BBBECC(game, record, second_low, frame.at(4u));
     func_08C46508(game, address_of(out->fC), record);
 }

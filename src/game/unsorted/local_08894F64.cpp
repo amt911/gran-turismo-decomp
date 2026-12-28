@@ -42,6 +42,7 @@ GT_FUNCTION(0x08894F64u, func_08894F64, Word, (Game &game, Ptr<Object_08894B70> 
 // on the stack (virtual 0x84), hands it to 08C34248(sink, temporary) and destroys it. v0 is the last call's.
 GT_FUNCTION(0x08C34270u, func_08C34270, Word, (Game &game, Ptr<Object_08C32AFC>, Ptr<Object_08AA8F38> sink, Ptr<Object_08C34270_2> holder)) {
     GT_FRAME(0x30u);
+    GT_LOCAL(u32, local_0, 0u);
     Ptr<Object_08C34270_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 count = call_virtual(game, object, 0x7Cu, {object}).v0;
@@ -53,9 +54,9 @@ GT_FUNCTION(0x08C34270u, func_08C34270, Word, (Game &game, Ptr<Object_08C32AFC>,
         const u32 function = table->f84;
         low_word_before(game, table);
         high_word_before(game, function);
-        call_address(game, function, {frame.at(0u), object, index});
-        func_08C34248(game, sink, frame.at(0u));
-        result = gt_core_holder_destroy(game, frame.at(0u));
+        call_address(game, function, {address_of(local_0), object, index});
+        func_08C34248(game, sink, &local_0);
+        result = gt_core_holder_destroy(game, &local_0);
     }
     return result;
 }

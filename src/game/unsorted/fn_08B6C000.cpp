@@ -604,6 +604,7 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, P
     const s32 bit = signed_of(bit_value);
     const s32 count = signed_of(count_value);
     GT_FRAME(0x190u);
+    GT_LOCAL(u32[2], local_148, 0x148u);
     // s0-s7, fp, ra and f20. The arrays below run over these and the argument slots when the table index is out of range,
     // and the original then carries on with what they hold.
     const SavedAndReloaded saved(game, frame, {{16u, 0x150u}, {17u, 0x154u}, {18u, 0x158u}, {19u, 0x15Cu}, {20u, 0x160u}, {21u, 0x164u},
@@ -616,9 +617,9 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, P
     put(game, frame.at(0x140u), static_cast<u32>(index));
     const s32 rows = s32_at(game, 0x08C9664Cu + table_index * 4u);
     const s32 columns = rows + terms;
-    put(game, frame.at(0x148u), table_index);
+    local_148[0] = table_index;
     put(game, frame.at(0x144u), out);
-    put(game, frame.at(0x14Cu), values);
+    local_148[1] = values;
     if (index < 0) {
         index = 0;
         put(game, frame.at(0x140u), 0u);
@@ -665,7 +666,7 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, P
             }
             put_float(game, frame.at(0xA0u) + static_cast<u32>(row) * 4u, sum);
         }
-        const s32 kind = s32_at(game, frame.at(0x148u));
+        const s32 kind = s32_at(game, address_of(local_148[0]));
         if (kind >= 3) {
             if (kind != 3) return static_cast<u32>(wheel) & 7u;
             // The pairs accumulate upward: y[k-1] += y[k], y[k] cleared (the subtract pair is the asm's).
@@ -836,7 +837,7 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, P
         s32 column = terms + first_new_row;
         // Index and values are read back from the frame.
         const u32 first_index = word(game, frame.at(0x140u));
-        const Ptr<s32> source_values = word(game, frame.at(0x14Cu));
+        const Ptr<s32> source_values = local_148[1];
         for (s32 row = first_new_row; row <= elements; ++row, ++column) {
             const Ptr<s32> value_slot = address_of(source_values[first_index + static_cast<u32>(row)]);
             put_float(game, frame.at(0x50u) + static_cast<u32>(column) * 4u, static_cast<float>(*value_slot));

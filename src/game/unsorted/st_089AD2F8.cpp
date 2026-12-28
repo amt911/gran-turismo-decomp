@@ -113,27 +113,29 @@ GT_FUNCTION(0x089AD2F8u, func_089AD2F8, Void, (Game &game, Ptr<Object_08809BB0_1
 // +0x248 of the object 0x089BEE4C looks up; otherwise builds the output from that object's +0x248.
 GT_FUNCTION(0x089C0450u, func_089C0450, Void, (Game &game, u32 out, u32 a1, s32 selector, Ptr<Object_089C0450_3> source_holder)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_8, 8u);
     if (selector > 0) {
-        func_089BEE4C(game, frame.at(8u), a1);
-        const Ptr<Object_089C0450_object> object = word(game, frame.at(8u));
+        func_089BEE4C(game, address_of(local_8), a1);
+        const Ptr<Object_089C0450_object> object = local_8;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089C0450_node> node = source_holder->f0;
         if (node == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089C0450_vtable> vtable = node->f0;
         const u32 value = call_pointer(game, vtable->f3C, {node}).v0;
         object->f248 = value;
-        gt_core_holder_destroy(game, frame.at(8u));
+        gt_core_holder_destroy(game, &local_8);
         return;
     }
-    func_089BEE4C(game, frame.at(0u), a1);
-    const Ptr<Object_089C0450_object_v2> object = word(game, frame.at(0u));
+    func_089BEE4C(game, address_of(local_0), a1);
+    const Ptr<Object_089C0450_object_v2> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = object->f248;
-    const u32 text = frame.at(4u);
-    adhoc_new_integer_object(game, text, value);
-    if (out != frame.at(4u)) gt_core_holder_reset(game, out, word(game, text));
-    gt_core_holder_destroy(game, frame.at(4u));
-    gt_core_holder_destroy(game, frame.at(0u));
+    GT_LOCAL(u32, text, 4u);
+    adhoc_new_integer_object(game, address_of(text), value);
+    if (out != address_of(text)) gt_core_holder_reset(game, out, text);
+    gt_core_holder_destroy(game, &text);
+    gt_core_holder_destroy(game, &local_0);
 }
 
 // Constructor: base 0x089B0EAC(self), vtable 0x08CCD190, +0x180 = -1, +0x184 = 2, member at +0x188 initialized by 0x08AFB4B4,

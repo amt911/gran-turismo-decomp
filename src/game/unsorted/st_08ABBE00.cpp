@@ -80,15 +80,16 @@ GT_FUNCTION(0x08ABD79Cu, func_08ABD79C, Word, (Game &game)) {
 // the first stack argument at sp+0).
 GT_FUNCTION(0x08ABDEECu, func_08ABDEEC, Word, (Game &game, u32 self, u32 second, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
     GT_FRAME(0x40u);
-    const u32 args = frame.at(0x28u);
-    put(game, args, a2);
-    put(game, args + 4u, a3);
-    put(game, args + 8u, a4);
-    put(game, args + 0xCu, a5);
-    put(game, args + 0x10u, a6);
-    put(game, args + 0x14u, a7);
-    put(game, frame.at(0u), args);
-    return call_virtual(game, self, 0x10u, {self, second, args}).v0;
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32[6], args, 0x28u);
+    args[0] = a2;
+    args[1] = a3;
+    args[2] = a4;
+    args[3] = a5;
+    args[4] = a6;
+    args[5] = a7;
+    local_0 = address_of(args[0]);
+    return call_virtual(game, self, 0x10u, {self, second, address_of(args[0])}).v0;
 }
 
 // Formats the 64-bit seconds (a0:a1) into buffer (a2) of size (a3) bytes: zero copies `size` bytes of the text at 0x08C906BC
@@ -97,6 +98,10 @@ GT_FUNCTION(0x08ABDEECu, func_08ABDEEC, Word, (Game &game, u32 self, u32 second,
 // 0x08D69524) is nonzero, 0x08CB46A8 (day, month, year, hour, minute).
 GT_FUNCTION(0x08ABE778u, func_08ABE778, Void, (Game &game, u32 low, u32 high, Ptr<u8> buffer, u32 size)) {
     GT_FRAME(0x40u);
+    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, local_4, 4u);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
     if ((low | high) == 0u) {
         frame.close();
         func_08B7C830(game, buffer, 0x08C906BCu, size);
@@ -110,10 +115,10 @@ GT_FUNCTION(0x08ABE778u, func_08ABE778, Void, (Game &game, u32 low, u32 high, Pt
     const u32 day = date >> 24u;
     const u32 hour = time & 0xFFu;
     const u32 minute = (time >> 8u) & 0xFFu;
-    put(game, frame.at(0u), date);
-    put(game, frame.at(4u), time);
-    put(game, frame.at(0x10u), date);
-    put(game, frame.at(0x14u), time);
+    local_0 = date;
+    local_4 = time;
+    local_10 = date;
+    local_14 = time;
     if (func_08B49688(game, word(game, 0x08D69524u)) != 0u)
         { frame.close(); gt_libc_snprintf(game, buffer, size, 0x08CB46A8u, day, month, year, hour, minute); }
     else

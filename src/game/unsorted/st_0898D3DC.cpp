@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0898D3DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/types/08A6.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0898.hpp"
@@ -28,6 +29,8 @@ using namespace structured;
 // finishes with the 0x0896A9C4 initialiser given a {256.0, 24.0} float pair in the frame.
 GT_FUNCTION(0x0898D3DCu, func_0898D3DC, Void, (Game &game, Ptr<Object_08969B48> self)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(float, local_0, 0u);
+    GT_LOCAL(float, local_4, 4u);
     func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
     self->f0 = 0x08CBC030u;
     self->f38.f0 = 0x08CBC26Cu;
@@ -41,48 +44,51 @@ GT_FUNCTION(0x0898D3DCu, func_0898D3DC, Void, (Game &game, Ptr<Object_08969B48> 
     put8(game, self + 0x1EBu, 0u);
     put(game, self + 0x1ECu, 0u);
     self->f1F0 = 0.0f;
-    put_float(game, frame.at(0x4u), 256.0f);
-    put_float(game, frame.at(0x0u), 24.0f);
-    func_0896A9C4(game, pointer_cast<Object_08808D54>(self), 0u, 0u, frame.at(0x4u), frame.at(0x0u));
+    local_4 = 256.0f;
+    local_0 = 24.0f;
+    func_0896A9C4(game, pointer_cast<Object_08808D54>(self), 0u, 0u, &local_4, &local_0);
 }
 
 // Looks up an object through the frame's smart pointer (0x0898E170), copies the two floats at object+0x170 into
 // object+0x1EC, then destroys the pointer; the missing object is reported to 0x08A5BB7C.
 GT_FUNCTION(0x0898E210u, MTextBoxFace_resetScale, Word, (Game &game, u32, u32 a1)) {
     GT_FRAME(0x20u);
-    func_0898E170(game, frame.at(0x0u), a1);
-    const Ptr<Object_0898E210_object> object = word(game, frame.at(0x0u));
+    GT_LOCAL(u32, local_0, 0u);
+    func_0898E170(game, address_of(local_0), a1);
+    const Ptr<Object_0898E210_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0898E210_base> base = address_of(object->f130);
     const u32 first = base->f40;
     const u32 second = base->f44;
     base->fBC = first;
     base->fC0 = second;
-    return gt_core_holder_destroy(game, frame.at(0x0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // When a2 > 0, looks up an object through the frame's smart pointer (0x0898E170), hands it with a3 to 0x0898E268
 // (reporting a null one to 0x08A5BB7C) and destroys the pointer.
 GT_FUNCTION(0x0898E2F4u, func_0898E2F4, Void, (Game &game, u32, u32 a1, u32 count, u32 extra)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
-    func_0898E170(game, frame.at(0x0u), a1);
-    const u32 object = word(game, frame.at(0x0u));
+    func_0898E170(game, address_of(local_0), a1);
+    const u32 object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_0898E268(game, object, extra);
-    gt_core_holder_destroy(game, frame.at(0x0u));
+    gt_core_holder_destroy(game, &local_0);
 }
 
 // Constructor of an object (a0 = self): builds the callback list in the frame, allocates a 0x38-byte object and
 // attaches it to self, then registers five (name, callback) pairs on self's holder; returns self.
 GT_FUNCTION(0x08991490u, func_08991490, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
-    func_08A69B3C(game, frame.at(0x0u), 0x08CA3F0Cu);
+    GT_LOCAL(Object_08A69B3C, local_0, 0u);
+    func_08A69B3C(game, &local_0, 0x08CA3F0Cu);
     const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 0x38u, 4u);
-    func_08A7E914(game, object, frame.at(0x0u));
+    func_08A7E914(game, object, &local_0.f0);
     put(game, frame.at(0x4u), object);
     func_08A76AB4(game, self, frame.at(0x4u));
-    func_08A69D68(game, frame.at(0x0u));
+    func_08A69D68(game, &local_0.f0);
     struct Pair {
         u32 name;
         u32 callback;

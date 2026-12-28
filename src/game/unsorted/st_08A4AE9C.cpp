@@ -55,10 +55,10 @@ GT_FUNCTION(0x08A4AE9Cu, pdistd_Exist, Void, (Game &game, u32 output, s32 enable
     call_pointer(game, source->f0->fC, {frame.at(8u), source});
     func_08B0EC60(game, frame.at(0x50u), word(game, frame.at(8u)));
     for (u32 i = 0u; i < 15u; ++i) put(game, frame.at(0x10u) + i * 4u, word(game, frame.at(0x50u) + i * 4u));
-    const u32 result = frame.at(4u);
-    adhoc_new_integer_object(game, result, word(game, frame.at(0x10u)) == 0u ? 1u : 0u);
-    if (output != result) gt_core_holder_reset(game, output, word(game, result));
-    gt_core_holder_destroy(game, result);
+    GT_LOCAL(u32, result, 4u);
+    adhoc_new_integer_object(game, address_of(result), word(game, frame.at(0x10u)) == 0u ? 1u : 0u);
+    if (output != address_of(result)) gt_core_holder_reset(game, output, result);
+    gt_core_holder_destroy(game, &result);
 
     // Drop the temporary string: the shared empty one is never released.
     const u32 text = word(game, frame.at(8u));
@@ -80,10 +80,10 @@ GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u3
         const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
         put(game, frame.at(0xCu), value);
         const u32 hash = gt_game_crc32(game, 0u, frame.at(0xCu), 4u);
-        const u32 result = frame.at(8u);
-        adhoc_new_integer_object(game, result, hash);
-        if (out != result) gt_core_holder_reset(game, out, word(game, result));
-        gt_core_holder_destroy(game, result);
+        GT_LOCAL(u32, result, 8u);
+        adhoc_new_integer_object(game, address_of(result), hash);
+        if (out != address_of(result)) gt_core_holder_reset(game, out, result);
+        gt_core_holder_destroy(game, &result);
         return;
     }
     object = checked_object_587(game.rt, game.ctx, holder);
@@ -97,10 +97,10 @@ GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u3
         put(game, frame.at(0x10u), low);
         put(game, frame.at(0x14u), high);
         const u32 hash = gt_game_crc32(game, 0u, frame.at(0x10u), 8u);
-        const u32 result = frame.at(4u);
-        adhoc_new_integer_object(game, result, hash);
-        if (out != result) gt_core_holder_reset(game, out, word(game, result));
-        gt_core_holder_destroy(game, result);
+        GT_LOCAL(u32, result, 4u);
+        adhoc_new_integer_object(game, address_of(result), hash);
+        if (out != address_of(result)) gt_core_holder_reset(game, out, result);
+        gt_core_holder_destroy(game, &result);
         return;
     }
     // Anything else: a buffer (virtual +0xDC) and its length (virtual +0xD8).
@@ -109,10 +109,10 @@ GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u3
     object = checked_object_587(game.rt, game.ctx, holder);
     const u32 length = call_virtual(game, object, 0xD8u, {object}).v0;
     const u32 hash = gt_game_crc32(game, 0u, data, length);
-    const u32 result = frame.at(0u);
-    adhoc_new_integer_object(game, result, hash);
-    if (out != result) gt_core_holder_reset(game, out, word(game, result));
-    gt_core_holder_destroy(game, result);
+    GT_LOCAL(u32, result, 0u);
+    adhoc_new_integer_object(game, address_of(result), hash);
+    if (out != address_of(result)) gt_core_holder_reset(game, out, result);
+    gt_core_holder_destroy(game, &result);
 }
 
 // Sets up the object a0: after 0x08B2EEB8, a new 0x2C-byte member is built and kept at +0x78, then a 0x1000-byte block at +0x98.

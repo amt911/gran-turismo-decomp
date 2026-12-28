@@ -858,9 +858,10 @@ GT_FUNCTION(0x089567C0u, func_089567C0, Void, (Game &game, Ptr<Car> self)) {
 // six fields of the +0x8 object, func_08945F6C(this, 0), func_08946130 and func_08956B20.
 GT_FUNCTION(0x08956DC8u, func_08956DC8, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u8, local_0, 0u);
     for (const u32 step : {0x0893CF04u, 0x0893D9ACu, 0x0893E0FCu, 0x0893CBCCu, 0x0893C804u})
         (void)call_address(game, step, {self});
-    (void)func_0893BE1C(game, self, frame.at(0u));
+    (void)func_0893BE1C(game, self, &local_0);
     for (const u32 step : {0x0893BB3Cu, 0x0893B494u, 0x08954870u}) (void)call_address(game, step, {self});
     const Ptr<CarState> object = self->state;
     (void)func_0893C3E4(game, address_of(object->forward), address_of(object->right), object + 52u, address_of(object->euler[0u]), address_of(object->euler[1u]), address_of(object->euler[2u]));

@@ -88,10 +88,11 @@ GT_FUNCTION(0x08C55554u, func_08C55554, Word, (Game &game, u32 a0, u32 target)) 
 GT_FUNCTION(0x08C56804u, func_08C56804, Word, (Game &game, Ptr<Object_08C56804> object, u32 a1)) {
     const s32 value = static_cast<s32>(static_cast<s8>(a1));
     GT_FRAME(0x20u);
+    GT_LOCAL(u8, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     object->f4 = 0u;
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(object), 1u);
-    if (u8_at(game, frame.at(0u)) == 0u) {
+    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    if (local_0 == 0u) {
         return object;
     }
     const u32 vtable = object->f0;
@@ -124,10 +125,11 @@ GT_FUNCTION(0x08C56804u, func_08C56804, Word, (Game &game, Ptr<Object_08C56804> 
 // 2 through 0x08C54CFC), any other byte setting the object's word +4.
 GT_FUNCTION(0x08C56CB4u, func_08C56CB4, Word, (Game &game, Ptr<Object_08B5FE68> object)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u8, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     object->f4 = 0u;
-    func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(object), 1u);
-    if (u8_at(game, frame.at(0u)) == 0u) {
+    func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
+    if (local_0 == 0u) {
         return object;
     }
     const Ptr<Object_08C56CB4_stream> stream = word(game, object + word(game, object->f0 - 0xCu) + 0x78u);

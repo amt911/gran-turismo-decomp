@@ -70,12 +70,12 @@ GT_FUNCTION(0x08B4BAF8u, func_08B4BAF8, Void, (Game &game, Ptr<Vector4> a0, Ptr<
 // Copies to `out` the four words that 0x08B4D05C builds from `source` in a local.
 GT_FUNCTION(0x08B4D080u, func_08B4D080, Void, (Game &game, Ptr<Object_08B4D080> out, Ptr<Vector4> a1)) {
     GT_FRAME(0x20u);
-    const u32 local = frame.at(0u);
-    func_08B4D05C(game, local, a1);
-    const u32 field_8 = word(game, local + 8u);
-    const u32 field_4 = word(game, local + 4u);
-    const u32 field_C = word(game, local + 0xCu);
-    const u32 field_0 = word(game, local);
+    GT_LOCAL(Object_08B4D05C, local, 0u);
+    func_08B4D05C(game, &local, a1);
+    const u32 field_8 = local.f8;
+    const u32 field_4 = local.f4;
+    const u32 field_C = local.fC;
+    const u32 field_0 = local.f0;
     out->f8 = field_8;
     out->f0 = field_0;
     out->fC = field_C;
@@ -115,19 +115,19 @@ GT_FUNCTION(0x08B4FE74u, func_08B4FE74, Void, (Game &game, Ptr<Vector4> out, Ptr
         out->z = 0.0f;
         return;
     }
-    const u32 axis = frame.at(0xCu);
+    GT_LOCAL(Vector3, axis, 0xCu);
     float angle;
     if (0.0f < cosine_plus_one) {
-        const u32 cross = frame.at(0x18u);
-        func_08B4A9D0(game, cross, from, to);
-        const u32 x = word(game, cross);
-        const u32 y = word(game, cross + 4u);
-        put(game, axis, x);
-        const u32 z = word(game, cross + 8u);
-        put(game, axis + 4u, y);
-        put(game, axis + 8u, z);
-        const float square = func_08B4A720(game, axis);
-        func_08B4A5E8(game, axis, 1.0f / std::sqrt(square));
+        GT_LOCAL(Vector3, cross, 0x18u);
+        func_08B4A9D0(game, &cross, from, to);
+        const u32 x = bits(cross.x);
+        const u32 y = bits(cross.y);
+        bits(axis.x) = x;
+        const u32 z = bits(cross.z);
+        bits(axis.y) = y;
+        bits(axis.z) = z;
+        const float square = func_08B4A720(game, &axis);
+        func_08B4A5E8(game, &axis.x, 1.0f / std::sqrt(square));
         float cosine = func_08B4A9A0(game, from, to);
         if (cosine < -1.0f) {
             cosine = -1.0f;
@@ -137,14 +137,14 @@ GT_FUNCTION(0x08B4FE74u, func_08B4FE74, Void, (Game &game, Ptr<Vector4> out, Ptr
         angle = func_08B49F3C(game, cosine);
     } else {
         // Opposite (or NaN): any axis across `to`, half a turn.
-        const u32 reference = frame.at(0u);
-        put_float(game, reference + 8u, 0.0f);
-        put_float(game, reference + 4u, 0.0f);
-        put_float(game, reference, 1.0f);
-        func_08B4F678(game, axis, to, reference);
+        GT_LOCAL(Vector3, reference, 0u);
+        reference.z = 0.0f;
+        reference.y = 0.0f;
+        reference.x = 1.0f;
+        func_08B4F678(game, &axis, to, &reference);
         angle = float_of(0x40490FDBu);
     }
-    func_08B4BB00(game, out, axis, angle);
+    func_08B4BB00(game, out, &axis, angle);
 }
 
 } // namespace gt::game

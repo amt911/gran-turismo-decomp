@@ -77,30 +77,33 @@ GT_FUNCTION(0x08A5DCF8u, func_08A5DCF8, Void, (Game &game, Ptr<u32> out, u32 sou
 // out (a0) with 0x08A76ABC. Returns out.
 GT_FUNCTION(0x08A5DF58u, func_08A5DF58, Word, (Game &game, Ptr<Object_08A5D750> out, u32, Ptr<Object_08A5DF58_2> holder)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, object, 0x50u, {object});
     const u32 low = both.v0;
     const u32 high = both.v1;
-    adhoc_new_long_object(game, frame.at(0u), 0u, low, high);
-    func_08A76ABC(game, out, frame.at(0u));
-    gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_long_object(game, &local_0, 0u, low, high);
+    func_08A76ABC(game, out, &local_0);
+    gt_core_holder_destroy(game, &local_0);
     return out;
 }
 
 // Stores into the holder (a1) a new boolean object that says whether the 64-bit value at +0x18 of object (a0) is zero.
 GT_FUNCTION(0x08A5EA7Cu, func_08A5EA7C, Word, (Game &game, Ptr<Object_08A5EA7C> object, u32 holder)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 high = object->f1C;
     const u32 low = object->f18;
-    adhoc_new_bool_object(game, frame.at(0u), (low | high) == 0u ? 1u : 0u);
-    if (holder != frame.at(0u)) gt_core_holder_reset(game, holder, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_bool_object(game, address_of(local_0), (low | high) == 0u ? 1u : 0u);
+    if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Pre-decrement of the 64-bit counter at +0x18 of object (a0): the holder (a1) gets a new long object with the new value.
 GT_FUNCTION(0x08A5EBCCu, func_08A5EBCC, Word, (Game &game, Ptr<Object_08A5EBCC> object, u32 holder)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 low = object->f18;
     const u32 high = object->f1C;
     const u32 next_low = low - 1u;
@@ -108,33 +111,35 @@ GT_FUNCTION(0x08A5EBCCu, func_08A5EBCC, Word, (Game &game, Ptr<Object_08A5EBCC> 
     const u32 next_high = carry + (high - 1u);
     object->f18 = next_low;
     object->f1C = next_high;
-    adhoc_new_long_object(game, frame.at(0u), carry, next_low, next_high);
-    if (holder != frame.at(0u)) gt_core_holder_reset(game, holder, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_long_object(game, &local_0, carry, next_low, next_high);
+    if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Post-decrement of the 64-bit counter at +0x18 of object (a0): the holder (a1) gets a new long object with the old value.
 GT_FUNCTION(0x08A5EC90u, func_08A5EC90, Word, (Game &game, Ptr<Object_08A5EC90> object, u32 holder)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 low = object->f18;
     const u32 high = object->f1C;
     const u32 next_low = low - 1u;
     const u32 carry = next_low < low ? 1u : 0u;  // of low + 0xFFFFFFFF
     object->f18 = next_low;
     object->f1C = carry + (high - 1u);
-    adhoc_new_long_object(game, frame.at(0u), carry, low, high);
-    if (holder != frame.at(0u)) gt_core_holder_reset(game, holder, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_long_object(game, &local_0, carry, low, high);
+    if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // The holder (a1) gets a new long object with the bitwise NOT of the 64-bit value at +0x18 of object (a0).
 GT_FUNCTION(0x08A5F054u, func_08A5F054, Word, (Game &game, Ptr<Object_08A5F054> object, u32 holder)) {
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     const u32 low = object->f18;
     const u32 high = object->f1C;
-    adhoc_new_long_object(game, frame.at(0u), holder, ~low, ~high);
-    if (holder != frame.at(0u)) gt_core_holder_reset(game, holder, word(game, frame.at(0u)));
-    return gt_core_holder_destroy(game, frame.at(0u));
+    adhoc_new_long_object(game, &local_0, holder, ~low, ~high);
+    if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Reset of self: 0x08A77FF8 on the base, the holder at +0x14 gets what 0x08A61BC0 makes from 0x08CF6ED8, and the list at
@@ -143,10 +148,11 @@ GT_FUNCTION(0x08A60E5Cu, func_08A60E5C, Void, (Game &game, Ptr<Object_08A60E10> 
     const Ptr<u32> holder = address_of(self->f14);
     const Ptr<Object_08C1F510> list = self + 0x18u;
     GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_0, 0u);
     func_08A77FF8(game, pointer_cast<Object_08A77FF8>(self));
-    func_08A61BC0(game, frame.at(0u), 0x08CF6ED8u);
-    if (holder != frame.at(0u)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), word(game, frame.at(0u)));
-    gt_core_holder_destroy(game, frame.at(0u));
+    func_08A61BC0(game, &local_0, 0x08CF6ED8u);
+    if (holder != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), local_0);
+    gt_core_holder_destroy(game, &local_0);
     func_08C1F510(game, list);
     self->f18 = list;
     list->f4 = list;
@@ -156,12 +162,13 @@ GT_FUNCTION(0x08A60E5Cu, func_08A60E5C, Void, (Game &game, Ptr<Object_08A60E10> 
 // holder's object unless it is self already.
 GT_FUNCTION(0x08A60FB0u, adhoc_init_25D310_getCurrent, Word, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
-    func_08A60D90(game, frame.at(0u), source);
-    const Ptr<Object_08A60BF4> object = word(game, frame.at(0u));
+    GT_LOCAL(u32, local_0, 0u);
+    func_08A60D90(game, &local_0, source);
+    const Ptr<Object_08A60BF4> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A60BF4_result> found = func_08A60BF4(game, object);
     if (found != self) gt_core_holder_reset(game, self, found->f0);
-    return gt_core_holder_destroy(game, frame.at(0u));
+    return gt_core_holder_destroy(game, &local_0);
 }
 
 // Destructor: installs the vtable 0x08CD2468, clears the list at +0x18, destroys the holder at +0x14 and tail-calls
