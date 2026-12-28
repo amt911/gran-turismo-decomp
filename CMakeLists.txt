@@ -175,6 +175,10 @@ add_library(gt_host_objs OBJECT
     host/pad_record.cpp
     host/pad_sequence.cpp
     host/gt_kernel.cpp
+    host/absent_answers.cpp
+    host/own_module.cpp
+    host/saves_folder.cpp
+    host/utility_dialog.cpp
     "${GT_LCS_HOST_DIR}/lcs_sas.cpp"
     "${GT_LCS_HOST_DIR}/lcs_media_decoder.cpp"
     host/gt_ge_exec.cpp
@@ -493,6 +497,13 @@ add_test(NAME internal_resolution COMMAND internal_resolution_tests)
 add_executable(pgf_tests host/tests/pgf_test.cpp host/pgf.cpp)
 target_include_directories(pgf_tests PRIVATE host)
 add_test(NAME pgf COMMAND pgf_tests)
+# Answers of the host to the game's system calls, each unit on its own.
+foreach(answers absent_answers own_module saves_folder utility_dialog)
+    add_executable(${answers}_tests host/tests/${answers}_test.cpp host/${answers}.cpp)
+    target_include_directories(${answers}_tests PRIVATE host)
+    target_link_libraries(${answers}_tests PRIVATE psprecomp_core)
+    add_test(NAME ${answers} COMMAND ${answers}_tests)
+endforeach()
 add_executable(synth_case_tests host/tests/synth_case_test.cpp host/synth_case.cpp host/synth_report.cpp)
 target_include_directories(synth_case_tests PRIVATE host)
 add_test(NAME synth_case COMMAND synth_case_tests)
