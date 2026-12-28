@@ -13,6 +13,7 @@ prints every registration inside the stubs and exits 1 when there is one.
 from __future__ import annotations
 
 import argparse
+import struct
 from pathlib import Path
 from typing import Sequence
 
@@ -26,6 +27,24 @@ def stub_range(elf: bytes) -> tuple[int, int]:
         if name == b".sceStub.text":
             return LOAD_BASE + header[3], LOAD_BASE + header[3] + header[5]
     raise ValueError("no .sceStub.text section")
+
+
+def imports_of(elf: bytes) -> list[tuple[int, str, int]]:
+    """(stub, library, number) of each function that the program imports: the tables that the console's loader reads."""
+    sections = list(_sections(elf))
+
+    def place(address: int) -> int:
+        return next(h[4] + address - h[3] for _, h in sections if h[3] and h[1] != 8 and h[3] <= address < h[3] + h[5])
+
+    found = []
+    table = next(h for name, h in sections if name.startswith(b".lib.stub") and h[5] > 8)
+    at = table[4]
+    while at < table[4] + table[5]:
+        name, _, words, _, count, numbers, stubs = struct.unpack_from("<IIBBHII", elf, at)
+        library = elf[place(name):].split(b"\0", 1)[0].decode()
+        found += [(LOAD_BASE + stubs + 8 * n, library, struct.unpack_from("<I", elf, place(numbers) + 4 * n)[0]) for n in range(count)]
+        at += words * 4
+    return found
 
 
 def stub_registrations(src: Path, start: int, end: int) -> list[tuple[Path, int]]:

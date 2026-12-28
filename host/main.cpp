@@ -11,6 +11,7 @@
 #include "game_window.hpp"
 #include "import_lists.hpp"
 #include "lcs_profile.hpp"
+#include "own_module.hpp"
 #include "probes.hpp"
 #include "psprecomp/common.hpp"
 #include "psprecomp/elf32.hpp"
@@ -178,6 +179,7 @@ int main(int argc, char **argv) {
         const auto module = elf.find_module_info(runtime.memory(), kLoadBase);
         if (!module) throw psprecomp::Error("PSP module info not found after relocation");
         runtime.cpu().set_gpr(28, module->gp);
+        gt::own_module::install(runtime, gt::own_module::describe(elf, *module, kLoadBase));
 
         // Which imports run in both runs of a case, which are recorded: host/import_lists.hpp.
         const auto &kReplaySafeNids = gt::replay_safe_nids();
@@ -229,11 +231,12 @@ int main(int argc, char **argv) {
         lcs::ge_worker_shutdown();
         if (runtime.stopped()) {
             std::cout << "Runtime stopped: " << runtime.stop_reason() << "\n";
-            // Only the wall-clock bound and the game ending its threads are expected ends; any other
+            // Only the wall-clock bound and the game ending itself or its threads are expected ends; any other
             // stop (a decompiled call to a non-function, a deadlock...) cut the run short, and a
             // diff run that stopped early has not compared what it should have.
             const std::string &reason = runtime.stop_reason();
             g_abnormal_stop = !reason.starts_with("Wall-clock limit reached") && reason != "All PSP threads completed" &&
+                              reason != gt::own_module::kEnded &&
                               reason != "Pad script done" &&  // GT_PAD_EXIT_AFTER
                               reason != "Synthetic cases done";  // GT_SYNTH
         }
