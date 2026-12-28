@@ -154,6 +154,12 @@ def test_a_field_that_is_a_pointer_gets_one():
     assert lines[1:4] == ["big->f14 = pointer_cast<Object_Pair>(methods_08CC1860);", "big->f18[1u]->f14 = &g_08D69174;", "big->f0.f0 = data_08D69178;"]
 
 
+def test_a_pointer_field_of_an_address_that_is_cast_where_it_is_used():
+    lines, _ = run("Ptr<Object_Big>(self)->f14 = 0x08CC1860u;", "Ptr<Object_Big>(self + 0x20u)->f14 = 0x08CC1860u;", "return 0u;", content={0x08CC1860: "methods"})
+    assert lines[:2] == ["Ptr<Object_Big>(self)->f14 = pointer_cast<Object_Pair>(methods_08CC1860);",
+                         "Ptr<Object_Big>(self + 0x20u)->f14 = pointer_cast<Object_Pair>(methods_08CC1860);"]
+
+
 def test_one_of_two_values():
     lines, _ = run("put(game, 0x08D69180u, 1u);", "return i != 0u ? 0x08D69174u : 0x08D69180u;")
     assert lines[1] == "return i != 0u ? data_08D69174.address : (&g_08D69180).address;"
