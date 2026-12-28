@@ -108,19 +108,13 @@ find_package(Threads REQUIRED)
 # Decompiled functions (src/) register themselves with GT_DECOMP; compiled straight into gt_native so the
 # static registrars are never dropped by the linker.
 file(GLOB_RECURSE GT_DECOMP_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp")
-<<<<<<< HEAD
-=======
 add_library(gt_game_objs OBJECT ${GT_DECOMP_SOURCES})
 target_include_directories(gt_game_objs PRIVATE host include "${GT_LCS_HOST_DIR}")
 target_link_libraries(gt_game_objs PRIVATE psprecomp_core)
->>>>>>> feat/native-memory-stack
 # A word where a float is wanted, or the other way round, is never meant in the decompiled code: the bits have to be kept (`float_of`, `bits_of`),
 # and C++ converts the number without a word (docs/FINDINGS.md).
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     set(GT_NUMBER_FLAGS -Werror=implicit-int-float-conversion -Werror=float-conversion)
-<<<<<<< HEAD
-    set_source_files_properties(${GT_DECOMP_SOURCES} PROPERTIES COMPILE_OPTIONS "${GT_NUMBER_FLAGS}")
-=======
     target_compile_options(gt_game_objs PRIVATE ${GT_NUMBER_FLAGS})
 endif()
 
@@ -129,10 +123,10 @@ endif()
 # The code that comes out is the same (docs/FINDINGS.md, 2026-12-28).
 option(GT_PRECOMPILED_HEADERS "The headers of the game are read once for all its sources (clang)" ON)
 if(GT_PRECOMPILED_HEADERS AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    file(GLOB GT_GAME_HEADERS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/include/gt/types/*.hpp" "${CMAKE_SOURCE_DIR}/include/gt/functions/*.hpp")
+    file(GLOB GT_GAME_HEADERS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/include/gt/types/*.hpp" "${CMAKE_SOURCE_DIR}/include/gt/functions/*.hpp"
+        "${CMAKE_SOURCE_DIR}/include/gt/globals/*.hpp")
     target_precompile_headers(gt_game_objs PRIVATE "${CMAKE_SOURCE_DIR}/include/gt/game/typed.hpp" "${CMAKE_SOURCE_DIR}/include/gt/vfpu.hpp" ${GT_GAME_HEADERS})
     target_compile_options(gt_game_objs PRIVATE "SHELL:-Xclang -fno-pch-timestamp")  # so that ccache can give one back
->>>>>>> feat/native-memory-stack
 endif()
 
 # Everything both executables share. An OBJECT library, so the GT_DECOMP registrars in src/ are
