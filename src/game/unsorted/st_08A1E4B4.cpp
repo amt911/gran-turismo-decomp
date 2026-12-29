@@ -13,10 +13,10 @@
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B2.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/video_memory.hpp"
 
 #include <algorithm>
 
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A1EC18u, func_08A1EC18, Void,
     head_out->f0 = head;
     gt_libc_memcpy(game, head, address_of(buffer->f0[0u]), head_size_out->f0);
     if (tail_size != 0u) {
-        tail_out->f0 = func_08B59AC8(game, tail_size);
+        tail_out->f0 = render::take_video_memory(game, tail_size);
         tail_size_out->f0 = tail_size;
         gt_libc_memcpy(game, tail_out->f0, address_of(buffer->f0[head_size]), tail_size);
     }

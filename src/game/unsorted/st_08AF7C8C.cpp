@@ -5,12 +5,12 @@
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B0.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/pictures.hpp"
 
 #include <algorithm>
 
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08AF7C8Cu, func_08AF7C8C, Word, (Game &game, u32 index, u32 field_
 
 // Tail call to 0x08B52B08 with a pointer to arg0+0x2C, arg1, arg2 and a3 = 0.
 GT_FUNCTION(0x08AFA57Cu, func_08AFA57C, Word, (Game &game, Ptr<Object_08AFA3F0> a0, u32 a1, u32 a2)) {
-    return func_08B52B08(game, address_of(a0->f2C), a1, a2);
+    return render::picture_pixel(game, address_of(a0->f2C), a1, a2);
 }
 
 // Loads the pointer at arg0+0x4C and tail-calls 0x08AFC7C8 with it (v0 holds it too); returns v0 = 0 when it is null.

@@ -1,8 +1,10 @@
 // Functions that share the helpers of this file.
 #include "gt/types/088C.hpp"
 #include "gt/functions/088C.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/transforms.hpp"
 
 namespace gt::game {
 
@@ -42,15 +44,15 @@ u32 sprite_colour(float raw, float limit) {
 GT_FUNCTION(0x088C9918u, func_088C9918, Void, (Game &game, Ptr<Object_088C9918>, Ptr<Object_088C9918_1> vertices, u32 flag)) {
     GT_FRAME(0x90u);
     vertices->fC = 1.0f;
-    func_08B5A668(game, 0u, frame.at(0u), vertices, 0u, 0u);
-    func_08B5A668(game, 1u, frame.at(0x10u), frame.at(0u), 0u, 0u);
+    render::transform_vector_with(game, 0u, frame.at(0u), vertices, 0u, 0u);
+    render::transform_vector_with(game, 1u, frame.at(0x10u), frame.at(0u), 0u, 0u);
     const u32 colour = sprite_colour(float_at(game, frame.at(0x18u)), 12.0f);
-    const Ptr<Object_088C7948_out> out = func_08B550E0(game, 0x60u);
-    func_08B56A00(game, 0u);
+    const Ptr<Object_088C7948_out> out = render::take_vertices(game, 0x60u);
+    render::select_matrices(game, 0u);
     const u32 projected = frame.at(0x20u);
     for (u32 index = 0u; index != 4u; ++index) {
         put_float(game, vertices + index * 0x10u + 0xCu, 1.0f);
-        func_08B5A7F0(game, projected + index * 0x10u, vertices + index * 0x10u);
+        render::transform_vector(game, projected + index * 0x10u, vertices + index * 0x10u);
     }
     // Four 0x18-byte vertices (u, v, colour, x, y, z). `out` may be any address, so loads and stores keep the original order.
     const auto copy = [&](u32 to, u32 from) { put(game, out + to, word(game, frame.at(from))); };
@@ -106,12 +108,12 @@ GT_FUNCTION(0x088C9918u, func_088C9918, Void, (Game &game, Ptr<Object_088C9918>,
     copy(0x54u, 0x40u);
     copy(0x58u, 0x44u);
     copy(0x5Cu, 0x48u);
-    func_08B569A0(game);
-    func_08B56510(game);
-    func_08B555F8(game, out);
-    func_08B556A0(game, 0u, 0u, 0x103u, 0u, 3u, 0x103u);
-    func_08B55588(game, 4u, 4u);
-    func_08B56940(game);
+    render::push_matrix(game);
+    render::load_identity(game);
+    render::set_vertices(game, out);
+    render::set_vertex_format(game, 0u, 0u, 0x103u, 0u, 3u, 0x103u);
+    render::draw_vertices(game, 4u, 4u);
+    render::pop_matrix(game);
 }
 
 } // namespace gt::game

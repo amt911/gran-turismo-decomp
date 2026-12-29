@@ -25,6 +25,7 @@
 #include "gt/functions/08C1.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/platform/fonts.hpp"
+#include "gt/render/lights.hpp"
 
 namespace gt::game {
 
@@ -130,7 +131,7 @@ GT_FUNCTION(0x08A50AB0u, func_08A50AB0, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08A50AB8u, func_08A50AB8, Void, (Game &game, Ptr<Object_08A4CDD8>, u32 a1)) {
-    func_08B57DE8(game, a1);
+    render::set_colour(game, a1);
 }
 
 GT_FUNCTION(0x08A50F48u, func_08A50F48, Word, (Game &, Ptr<Object_08A50F48> self)) {

@@ -166,6 +166,8 @@
 #include "gt/functions/08C3.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/textures.hpp"
 #include "gt/vfpu.hpp"
 
 #include <algorithm>
@@ -502,9 +504,9 @@ void apply_two_flags(Game &game, u32 object) {
     if ((first | second) == 0) return;
     {
         GT_FRAME(0x10u);
-        (void)func_08B55AAC(game, 5u, first == 0 ? 1u : 0u);
+        (void)render::set_texture_option(game, 5u, first == 0 ? 1u : 0u);
     }
-    func_08B55AAC(game, 6u, second == 0 ? 1u : 0u);
+    render::set_texture_option(game, 6u, second == 0 ? 1u : 0u);
 }
 
 void release_string(Game &game, u32 data) {
@@ -4530,7 +4532,7 @@ GT_FUNCTION(0x08A11008u, func_08A11008, Void, (Game &game, Ptr<Object_08A11008> 
     self->f60 = (flags & ~(1u << 16u)) | ((value & 1u) << 16u);
 }
 
-// func_08A125D0(this, x): when the virtual +0x20 gives r: func_08B52578(r's +0x18), then x's two flags
+// func_08A125D0(this, x): when the virtual +0x20 gives r: render::use_texture(r's +0x18), then x's two flags
 // (as func_089C4B24).
 GT_FUNCTION(0x08A125D0u, func_08A125D0, Void, (Game &game, Ptr<Object_08A1256C> self, Ptr<Object_08809BB0_1> x)) {
     Ptr<Object_08A125D0_answer> answer = 0u;
@@ -4538,7 +4540,7 @@ GT_FUNCTION(0x08A125D0u, func_08A125D0, Void, (Game &game, Ptr<Object_08A1256C> 
         GT_FRAME(0x10u);
         answer = call_pointer(game, self->f0->f20, {self, x}).v0;
         if (answer == 0u) return;
-        (void)func_08B52578(game, answer->f18);
+        (void)render::use_texture(game, answer->f18);
     }
     apply_two_flags(game, x);
 }

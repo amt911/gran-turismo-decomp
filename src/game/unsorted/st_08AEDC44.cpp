@@ -16,6 +16,8 @@
 #include "gt/game/typed.hpp"
 #include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/pixels.hpp"
 
 #include <algorithm>
 
@@ -101,7 +103,7 @@ GT_FUNCTION(0x08AF1378u, func_08AF1378, Void, (Game &game, Ptr<Object_08AF1378> 
         func_08B4E734(game, block, frame.at(0u));
         func_08B507B8(game, block);
     } else {
-        func_08B56790(game, 6u, block, 0u, 1u);
+        render::get_matrix(game, 6u, block, 0u, 1u);
     }
     self->f2C0.f40.x = -block->f20;
     self->f2C0.f40.y = -block->f24;
@@ -117,19 +119,19 @@ GT_FUNCTION(0x08AF219Cu, func_08AF219C, Word, (Game &game, Ptr<Object_08AF219C> 
     const Ptr<Object_08AF219C> self = a0;
     const Ptr<Object_08AF1068_1> a1 = a1_given;
     GT_FRAME(0x50u);
-    func_08B56A00(game, 1u);
-    func_08B569A0(game);
-    func_08B567F4(game, frame.at(0u));
+    render::select_matrices(game, 1u);
+    render::push_matrix(game);
+    render::store_matrix(game, frame.at(0u));
     const float scale = self->f20;
     put_float(game, frame.at(0x38u), psp_mul(float_at(game, frame.at(0x38u)), scale));
-    func_08B568DC(game, frame.at(0u));
-    func_08B56A00(game, 0u);
+    render::load_matrix(game, frame.at(0u));
+    render::select_matrices(game, 0u);
     func_08AF22A4(game, pointer_cast<Object_08AF22A4>(self), a1);
-    func_08B56A00(game, 1u);
-    func_08B56940(game);
-    func_08B56A00(game, 0u);
+    render::select_matrices(game, 1u);
+    render::pop_matrix(game);
+    render::select_matrices(game, 0u);
     answer = self->f24; result = answer;
-    if (answer != 0u) return func_08B58218(game, 4u);
+    if (answer != 0u) return render::clear(game, 4u);
     return result;
 }
 

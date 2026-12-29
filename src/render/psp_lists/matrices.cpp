@@ -152,9 +152,9 @@ GT_FUNCTION(0x08B55EC0u, func_08B55EC0, Void, (Game &game, Ptr<render::Matrices>
     func_08B566E0(game, self, address_of(local_0));
 }
 
-GT_FUNCTION(0x08B55EF4u, func_08B55EF4, Void, (Game &game, float f0, float f1, float f2, float f3, float f4, float f5)) {
+GT_FUNCTION(0x08B55EF4u, PspLists_orthographic, Void, (Game &game, float left, float right, float bottom, float top, float nearest, float farthest)) {
     render_state->pending |= Pending::Matrices;
-    func_08B55EC0(game, address_of(render_state->matrices), f0, f1, f2, f3, f4, f5);
+    func_08B55EC0(game, address_of(render_state->matrices), left, right, bottom, top, nearest, farthest);
 }
 
 // 0x08B55F14 (a0 = an object, f12 = degrees): the 4x4 matrix at +0xD00 + 4 * word(+0xD10) is multiplied by a rotation about
@@ -188,9 +188,9 @@ GT_FUNCTION(0x08B55F14u, func_08B55F14, Word, (Game &game, Ptr<render::Matrices>
     return 0x3C360B61u;
 }
 
-GT_FUNCTION(0x08B55FB0u, func_08B55FB0, Word, (Game &game, float f0)) {
+GT_FUNCTION(0x08B55FB0u, PspLists_rotate_z, Word, (Game &game, float angle)) {
     render_state->pending |= Pending::Matrices;
-    return func_08B55F14(game, address_of(render_state->matrices), f0);
+    return func_08B55F14(game, address_of(render_state->matrices), angle);
 }
 
 // Rotates the current matrix of the stack at a0 by f12 degrees and marks it dirty.
@@ -232,12 +232,12 @@ GT_FUNCTION(0x08B55FD0u, func_08B55FD0, Word, (Game &game, Ptr<render::Matrices>
     return 0x3C360B61u;
 }
 
-// func_08B5606C: sets bit 1 of the state block's flag word (+0x6C) and tail-calls func_08B55FD0(0x08D6D0E0).
-GT_FUNCTION(0x08B5606Cu, func_08B5606C, Word, (Game &game, float f0)) {
+// PspLists_rotate_y: sets bit 1 of the state block's flag word (+0x6C) and tail-calls func_08B55FD0(0x08D6D0E0).
+GT_FUNCTION(0x08B5606Cu, PspLists_rotate_y, Word, (Game &game, float angle)) {
     u32 kept_v1 = 0u;
     kept_v1 = render_state->pending | Pending::Matrices;
     render_state->pending = kept_v1;
-    return func_08B55FD0(game, address_of(render_state->matrices), f0);
+    return func_08B55FD0(game, address_of(render_state->matrices), angle);
 }
 
 // 0x08B5608C rotates in the plane of the columns 1 and 2 ([0, C, S] and [0, -S, C]); the same routine with columns 0 and 1 is 0x08B55F14,
@@ -246,9 +246,9 @@ GT_FUNCTION(0x08B5608Cu, func_08B5608C, Word, (Game &game, Ptr<render::Matrices>
     return rotate_current_matrix(game, block, f0, 0u, 1u, 9u, 2u, 22u);
 }
 
-GT_FUNCTION(0x08B56128u, func_08B56128, Word, (Game &game, float f0)) {
+GT_FUNCTION(0x08B56128u, PspLists_rotate_x, Word, (Game &game, float angle)) {
     render_state->pending |= Pending::Matrices;
-    return func_08B5608C(game, address_of(render_state->matrices), f0);
+    return func_08B5608C(game, address_of(render_state->matrices), angle);
 }
 
 // Rotates the current matrix of the stack at a0 by f12 degrees around the axis (f13, f14, f15) and marks it dirty.
@@ -320,10 +320,10 @@ GT_FUNCTION(0x08B56148u, func_08B56148, Void, (Game &game, Ptr<render::Matrices>
 // 0x08B56250: the matrices become pending, and the tail call 0x08B56148 with the
 // command block 0x08D6D0E0. The flag store is the jump's delay slot; v0 is the state block address the asm leaves.
 // ---------------------------------------------------------------------------------------------------------------
-GT_FUNCTION(0x08B56250u, func_08B56250, Void, (Game &game, float f0, float f1, float f2, float f3)) {
+GT_FUNCTION(0x08B56250u, PspLists_rotate, Void, (Game &game, float angle, float x, float y, float z)) {
     const u32 flags = render_state->pending | Pending::Matrices;
     render_state->pending = flags;
-    func_08B56148(game, address_of(render_state->matrices), f0, f1, f2, f3);
+    func_08B56148(game, address_of(render_state->matrices), angle, x, y, z);
 }
 
 // 0x08B56270 (a0 = a matrix holder, f12 / f13 / f14 = three scales): the matrix is the word at
@@ -353,9 +353,9 @@ GT_FUNCTION(0x08B56270u, func_08B56270, Void, (Game &game, Ptr<render::Matrices>
     // second word of the first OR, a3 = the second word of the second OR, t0 = the matrix pointer.
 }
 
-GT_FUNCTION(0x08B562E0u, func_08B562E0, Void, (Game &game, float f0, float f1, float f2)) {
+GT_FUNCTION(0x08B562E0u, PspLists_scale, Void, (Game &game, float x, float y, float z)) {
     render_state->pending |= Pending::Matrices;
-    func_08B56270(game, address_of(render_state->matrices), f0, f1, f2);
+    func_08B56270(game, address_of(render_state->matrices), x, y, z);
 }
 
 // 0x08B56300: transforms (f12, f13, f14, 1) by the current matrix's transpose (vhtfm4 C010, E100, C000) and stores it as the
@@ -379,9 +379,9 @@ GT_FUNCTION(0x08B56300u, func_08B56300, Word, (Game &game, Ptr<render::Matrices>
     return result;
 }
 
-GT_FUNCTION(0x08B56364u, func_08B56364, Word, (Game &game, float f0, float f1, float f2)) {
+GT_FUNCTION(0x08B56364u, PspLists_translate, Word, (Game &game, float x, float y, float z)) {
     render_state->pending |= Pending::Matrices;
-    return func_08B56300(game, address_of(render_state->matrices), f0, f1, f2);
+    return func_08B56300(game, address_of(render_state->matrices), x, y, z);
 }
 
 // 0x08B56384 (a0 = this): ORs the pairs at +0xD18/+0xD20 and +0xD1C/+0xD24 back into +0xD18/+0xD1C, takes the record at
@@ -396,8 +396,8 @@ GT_FUNCTION(0x08B56384u, func_08B56384, Void, (Game &game, Ptr<render::Matrices>
     func_08B57F2C(game, record, record);
 }
 
-// func_08B563C0(): bit 1 of the flags, then func_08B56384(block) (tail call).
-GT_FUNCTION(0x08B563C0u, func_08B563C0, Void, (Game &game)) {
+// PspLists_invert_matrix(): bit 1 of the flags, then func_08B56384(block) (tail call).
+GT_FUNCTION(0x08B563C0u, PspLists_invert_matrix, Void, (Game &game)) {
     render_state->pending = render_state->pending | Pending::Matrices;
     func_08B56384(game, address_of(render_state->matrices));
 }
@@ -415,10 +415,10 @@ GT_FUNCTION(0x08B563E0u, func_08B563E0, Void, (Game &game, Ptr<render::Matrices>
     for (unsigned row = 0u; row < 4u; ++row) vfpu::store_quad(game.rt, game.ctx, 0x20u + 0u * 4u + row, matrix + 16u * row);
 }
 
-// func_08B56434(): func_08B563E0(0x08D6D0E0) and then the graphics library's flag word (+0x6C of its state) gets bit 1 set. v0 = the new flags, v1 = the state's
+// PspLists_transpose_matrix(): func_08B563E0(0x08D6D0E0) and then the graphics library's flag word (+0x6C of its state) gets bit 1 set. v0 = the new flags, v1 = the state's
 // address.
 // Branches: none, the function is straight-line.
-GT_FUNCTION(0x08B56434u, func_08B56434, Void, (Game &game)) {
+GT_FUNCTION(0x08B56434u, PspLists_transpose_matrix, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
         func_08B563E0(game, address_of(render_state->matrices));
@@ -442,8 +442,8 @@ GT_FUNCTION(0x08B56468u, func_08B56468, Void, (Game &game, Ptr<render::Matrices>
     self->stale = high | add_high;
 }
 
-// func_08B564A8(): the flag word D_08D6CE6C gets bit 2 and the tail jump func_08B56468(0x08D6D0E0) follows (v0 = 0x08D6CE00, v1 = the new flags).
-GT_FUNCTION(0x08B564A8u, func_08B564A8, Void, (Game &game)) {
+// PspLists_clear_translation(): the flag word D_08D6CE6C gets bit 2 and the tail jump func_08B56468(0x08D6D0E0) follows (v0 = 0x08D6CE00, v1 = the new flags).
+GT_FUNCTION(0x08B564A8u, PspLists_clear_translation, Void, (Game &game)) {
     const u32 flags = render_state->pending | Pending::Matrices;
     render_state->pending = flags;
     func_08B56468(game, address_of(render_state->matrices));
@@ -462,7 +462,7 @@ GT_FUNCTION(0x08B564C8u, func_08B564C8, Void, (Game &game, Ptr<render::Matrices>
     for (unsigned column = 0u; column < 4u; ++column) vfpu::store_quad(game.rt, game.ctx, 0u * 4u + column, matrix + 16u * column);
 }
 
-GT_FUNCTION(0x08B56510u, func_08B56510, Void, (Game &game)) {
+GT_FUNCTION(0x08B56510u, PspLists_load_identity, Void, (Game &game)) {
     render_state->pending |= Pending::Matrices;
     func_08B564C8(game, address_of(render_state->matrices));
 }
@@ -479,10 +479,10 @@ GT_FUNCTION(0x08B56530u, func_08B56530, Void, (Game &game, Ptr<render::Matrices>
 }
 
 // Sets bit 1 of the graphics state's flag word (0x08D6CE00 + 0x6C, also left in v0) and tail-calls 0x08B56530(0x08D6D0E0, a0).
-GT_FUNCTION(0x08B565F8u, func_08B565F8, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B565F8u, PspLists_multiply_matrix_unaligned, Void, (Game &game, u32 matrix)) {
     const u32 flags = render_state->pending | Pending::Matrices;
     render_state->pending = flags;
-    func_08B56530(game, address_of(render_state->matrices), a0);
+    func_08B56530(game, address_of(render_state->matrices), matrix);
 }
 
 // 0x08B5661C (a0 = an object): the 4x4 matrix at the object's +0xD00 + 4 * word(+0xD10) is multiplied by M000
@@ -512,10 +512,10 @@ GT_FUNCTION(0x08B56674u, func_08B56674, Word, (Game &game, Ptr<render::Matrices>
     return func_08B5661C(game, a0);
 }
 
-// func_08B566BC(x): bit 1 of the flags, then func_08B56674(block, x).
-GT_FUNCTION(0x08B566BCu, func_08B566BC, Word, (Game &game, u32 a0)) {
+// PspLists_multiply_matrix(x): bit 1 of the flags, then func_08B56674(block, x).
+GT_FUNCTION(0x08B566BCu, PspLists_multiply_matrix, Word, (Game &game, u32 matrix)) {
     render_state->pending |= Pending::Matrices;
-    return func_08B56674(game, address_of(render_state->matrices), a0);
+    return func_08B56674(game, address_of(render_state->matrices), matrix);
 }
 
 // 0x08B566E0 (a1 = four matrix columns): loads VFPU C000..C030 from a1 and tail calls func_08B5661C.
@@ -541,10 +541,10 @@ GT_FUNCTION(0x08B566F8u, func_08B566F8, Void, (Game &game, Ptr<render::Matrices>
 }
 
 // Calls 0x08B566F8 on the command block 0x08D6D0E0 with a1, the low bytes of a2 and a3 as booleans, and a0 last.
-GT_FUNCTION(0x08B56790u, func_08B56790, Void, (Game &game, u32 value, u32 a1, u32 a2, u32 a3)) {
-    const u32 first_flag = (a2 & 0xFFu) != 0u ? 1u : 0u;
-    const u32 second_flag = (a3 & 0xFFu) != 0u ? 1u : 0u;
-    func_08B566F8(game, address_of(render_state->matrices), a1, first_flag, second_flag, value);
+GT_FUNCTION(0x08B56790u, PspLists_get_matrix, Void, (Game &game, u32 which, u32 out, u32 transposed, u32 inverted)) {
+    const u32 first_flag = (transposed & 0xFFu) != 0u ? 1u : 0u;
+    const u32 second_flag = (inverted & 0xFFu) != 0u ? 1u : 0u;
+    func_08B566F8(game, address_of(render_state->matrices), out, first_flag, second_flag, which);
 }
 
 // ---- 0x08B567B0: the 0x40-byte record selected by a0->+0xD10 at a0 + 0xD00 is copied to a1 (a column a row at a time,
@@ -567,8 +567,8 @@ GT_FUNCTION(0x08B567B0u, func_08B567B0, Void, (Game &game, Ptr<render::Matrices>
     vfpu::store_quad_right(game.rt, game.ctx, 3u, destination + 0x30u);
 }
 
-GT_FUNCTION(0x08B567F4u, func_08B567F4, Void, (Game &game, u32 a0)) {
-    func_08B567B0(game, address_of(render_state->matrices), a0);
+GT_FUNCTION(0x08B567F4u, PspLists_store_matrix, Void, (Game &game, u32 out)) {
+    func_08B567B0(game, address_of(render_state->matrices), out);
 }
 
 // a0 = the object, a1 = a matrix: copies it to the current entry ([a0 + 0xD00 + 4 * [a0 + 0xD10]]) and merges the
@@ -608,8 +608,8 @@ GT_FUNCTION(0x08B56858u, func_08B56858, Word, (Game &game, Ptr<render::Matrices>
     return low;
 }
 
-// func_08B568DC(matrix = a0): the graphics library's flag word D_08D6CE6C gets bit 2 and the tail jump func_08B56858(0x08D6D0E0, matrix) follows (v1 = 0x08D6CE00, v0 = the new flags).
-GT_FUNCTION(0x08B568DCu, func_08B568DC, Word, (Game &game, u32 matrix)) {
+// PspLists_load_matrix(matrix = a0): the graphics library's flag word D_08D6CE6C gets bit 2 and the tail jump func_08B56858(0x08D6D0E0, matrix) follows (v1 = 0x08D6CE00, v0 = the new flags).
+GT_FUNCTION(0x08B568DCu, PspLists_load_matrix, Word, (Game &game, u32 matrix)) {
     const u32 flags = render_state->pending | Pending::Matrices;
     render_state->pending = flags;
     return func_08B56858(game, address_of(render_state->matrices), matrix);
@@ -628,7 +628,7 @@ GT_FUNCTION(0x08B56900u, func_08B56900, Word, (Game &game, Ptr<render::Matrices>
 }
 
 // The same with bit 1 of the flags set first.
-GT_FUNCTION(0x08B56940u, func_08B56940, Word, (Game &game)) {
+GT_FUNCTION(0x08B56940u, PspLists_pop_matrix, Word, (Game &game)) {
     render_state->pending |= Pending::Matrices;
     return func_08B56900(game, address_of(render_state->matrices));
 }
@@ -651,7 +651,7 @@ GT_FUNCTION(0x08B56960u, func_08B56960, Word, (Game &game, Ptr<render::Matrices>
     return next;
 }
 
-GT_FUNCTION(0x08B569A0u, func_08B569A0, Word, (Game &game)) {
+GT_FUNCTION(0x08B569A0u, PspLists_push_matrix, Word, (Game &game)) {
     return func_08B56960(game, address_of(render_state->matrices));
 }
 
@@ -671,9 +671,9 @@ GT_FUNCTION(0x08B569ACu, func_08B569AC, Void, (Game &game, Ptr<render::Matrices>
     }
 }
 
-// func_08B56A00(x): func_08B569AC(block, x); func_08B569A0(): func_08B56960(block); func_08B567F4(x): func_08B567B0(block, x).
-GT_FUNCTION(0x08B56A00u, func_08B56A00, Void, (Game &game, u32 a0)) {
-    func_08B569AC(game, address_of(render_state->matrices), a0);
+// PspLists_select_matrices(x): func_08B569AC(block, x); PspLists_push_matrix(): func_08B56960(block); PspLists_store_matrix(x): func_08B567B0(block, x).
+GT_FUNCTION(0x08B56A00u, PspLists_select_matrices, Void, (Game &game, u32 which)) {
+    func_08B569AC(game, address_of(render_state->matrices), which);
 }
 
 GT_FUNCTION(0x08B56A10u, func_08B56A10, Void, (Game &game, Ptr<Object_08B56A10> a0)) {

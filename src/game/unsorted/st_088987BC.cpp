@@ -8,12 +8,12 @@
 #include "gt/types/0889.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/functions/088F.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/visibility.hpp"
 
 #include <algorithm>
 
@@ -129,7 +129,7 @@ GT_FUNCTION(0x0889A19Cu, func_0889A19C, Word, (Game &game, Ptr<Object_0889A19C> 
     if (deep->f30 + 0xF0u == 0u) {
         return 0u;
     }
-    const float first = func_08B54288(game, block + 4u);
+    const float first = render::size_on_screen(game, block + 4u);
     const float scaled = psp_mul(psp_mul(psp_mul(first, block->f0), g_08CE2FE0), scale);
     const u32 result = scaled < 1.0f ? 1u : 0u;
     self->fB09 = result;

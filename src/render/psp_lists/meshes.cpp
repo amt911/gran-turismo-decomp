@@ -29,7 +29,7 @@ void emit_color_words(u32 low24_source, u32 high8_source) {
 
 void write_record_state(Game &game, u32 self) {
     GT_FRAME(0x10u);
-    func_08B59838(game);
+    PspLists_send_pending(game);
     const u32 flags = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x16u))))) & 0xFFFFu;
     const bool colored = (flags & 0x14u) != 0u;
     if (colored) {
@@ -59,7 +59,7 @@ void write_record_state(Game &game, u32 self) {
     }
     const u32 enabled = word(game, self + 0x18u) & 0x1Eu;
     if (enabled != 0u) func_08B571AC(game, enabled);
-    func_08B5711C(game, 0x1DC0u);
+    PspLists_leave_switches(game, 0x1DC0u);
 }
 
 // A GE command pair whose address is split over two words: bits 24-31 go into bits 16-23 of the first, the low 24 bits into
@@ -82,18 +82,18 @@ static void put_reference_130(Runtime &rt, u32 target, u32 address, bool state, 
 
 } // namespace
 
-// func_08B52D70(a0, a1, a2): a tail call of func_08B54F24(0x08D695C8, a0, a1, a2); v0 / v1 stay a0 / a1.
+// PspLists_start_mesh_copies(a0, a1, a2): a tail call of func_08B54F24(0x08D695C8, a0, a1, a2); v0 / v1 stay a0 / a1.
 // Branches the routes do not take: none (a straight line).
-GT_FUNCTION(0x08B52D70u, func_08B52D70, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    func_08B54F24(game, &g_08D695C8, a0, a1);
+GT_FUNCTION(0x08B52D70u, PspLists_start_mesh_copies, Void, (Game &game, u32 start, u32 bytes, u32 unused)) {
+    func_08B54F24(game, &g_08D695C8, start, bytes);
 }
 
-// func_08B52D90(x): func_08B54CE4(0x08D695C8, x).
-GT_FUNCTION(0x08B52D90u, func_08B52D90, Word, (Game &game, u32)) {
+// PspLists_age_mesh_copies(x): func_08B54CE4(0x08D695C8, x).
+GT_FUNCTION(0x08B52D90u, PspLists_age_mesh_copies, Word, (Game &game, u32 unused)) {
     return func_08B54CE4(game, &g_08D695C8);
 }
 
-// func_08B5A2E8 with other constants:
+// PspLists_unlock with other constants:
 GT_FUNCTION(0x08B52DA0u, func_08B52DA0, Word, (Game &game)) {
     static_cast<void>(game.rt);
     return func_08B54E98(game, &g_08D695C8, 0x200u);
@@ -114,22 +114,22 @@ GT_FUNCTION(0x08B52DC8u, func_08B52DC8, Void, (Game &game)) {
 }
 
 // static_init rows
-GT_FUNCTION(0x08B52DDCu, func_08B52DDC, Word, (Game &game, float f0, float f1, float f2, float f3)) {
+GT_FUNCTION(0x08B52DDCu, PspLists_set_mesh_ambient, Word, (Game &game, float red, float green, float blue, float alpha)) {
     u32 result = 0u;
     u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08B57E40(game, f0, f1, f2, f3); result = answer;
+    answer = func_08B57E40(game, red, green, blue, alpha); result = answer;
     g_08CE0DCC = answer;
     return result;
 }
 
-// func_08B52E00(f15): f15 * the float at 0x08CB6184 goes to func_08B57E40; its result is stored at 0x08CE0DC8. v0 = that result.
-GT_FUNCTION(0x08B52E00u, func_08B52E00, Void, (Game &game, float f0, float f1, float f2, float f3)) {
+// PspLists_set_mesh_ambient_low(f15): f15 * the float at 0x08CB6184 goes to func_08B57E40; its result is stored at 0x08CE0DC8. v0 = that result.
+GT_FUNCTION(0x08B52E00u, PspLists_set_mesh_ambient_low, Void, (Game &game, float red, float green, float blue, float alpha)) {
     float kept_f0 = 0.0f;
     GT_FRAME(0x10u);
     kept_f0 = g_08CB6184;
-    const float next_f3 = hot::psp_mul(f3, kept_f0);
-    const u32 result = func_08B57E40(game, f0, f1, f2, next_f3);
+    const float next_f3 = hot::psp_mul(alpha, kept_f0);
+    const u32 result = func_08B57E40(game, red, green, blue, next_f3);
     g_08CE0DC8 = result;
 }
 
@@ -258,7 +258,8 @@ GT_FUNCTION(0x08B53210u, func_08B53210, Word, (Game &game, u32 x, u32 first, u32
 // Patches the u16 count (self+0xC) of 8-byte entries of the table at self+4: each entry's first byte is a kind, its upper
 // 24 bits an offset into the block at *self, where a command pair is written from the entry's value (list, scale, factor,
 // index_base and stride are the sources the kinds use).
-GT_FUNCTION(0x08B53258u, func_08B53258, Void, (Game &game, Ptr<Object_08B53258> self, Ptr<Object_08B531B4> list, Ptr<Object_08B52730> scale, u32 factor, Ptr<Object_08AF6D2C_1> index_base, u32 stride)) {
+GT_FUNCTION(0x08B53258u, func_08B53258, Void, (Game &game, Ptr<Object_08B53258> self, Ptr<Object_08B531B4> list, Ptr<Object_08B52730> scale, u32 factor,
+            Ptr<Object_08AF6D2C_1> index_base, u32 stride)) {
     GT_FRAME(0x40u);
     if (self->fC == 0u) return;
     bool referenced = false;
@@ -318,17 +319,17 @@ GT_FUNCTION(0x08B5358Cu, func_08B5358C, Word, (Game &game, Ptr<Object_08B53258> 
     return func_08B57138(game, 0xFFFFu);
 }
 
-// func_08B5371C(enable, r, g, b): two 3-word records at 0x08CE0DA8 and 0x08CE0DB8: with `enable` (low byte) nonzero they take the shifted
+// PspLists_set_mesh_lights(enable, r, g, b): two 3-word records at 0x08CE0DA8 and 0x08CE0DB8: with `enable` (low byte) nonzero they take the shifted
 // components (c + 24) << 24 = r', g', b' as {r', g', b'} and {r' + 1, g' + 1, b' + 1}; without it both start with 0x0B000000 (the other words
 // stay). v0 = b' + 1, or 0x08CE0000 when `enable` is 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): enable == 0 (the 0x0B000000 stores, v0 = 0x08CE0000).
-GT_FUNCTION(0x08B5371Cu, func_08B5371C, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08B5371Cu, PspLists_set_mesh_lights, Void, (Game &game, u32 on, u32 first, u32 second, u32 third)) {
     constexpr Ptr<Object_08B5371C_kLow> kLow = &g_08CE0DA8;
     constexpr u32 kHigh = &g_08CE0DB8;
-    const u32 r = render::command(Command::Light0 + a1);
-    const u32 g = render::command(Command::Light0 + a2);
-    const u32 b = render::command(Command::Light0 + a3);
-    if ((a0 & 255u) == 0u) {
+    const u32 r = render::command(Command::Light0 + first);
+    const u32 g = render::command(Command::Light0 + second);
+    const u32 b = render::command(Command::Light0 + third);
+    if ((on & 255u) == 0u) {
         kLow->f0 = render::command(Command::Return);
         put(game, kHigh, render::command(Command::Return));
         return;
@@ -342,16 +343,17 @@ GT_FUNCTION(0x08B5371Cu, func_08B5371C, Void, (Game &game, u32 a0, u32 a1, u32 a
 }
 
 // swapped rows
-GT_FUNCTION(0x08B5378Cu, func_08B5378C, Void, (Game &game, u32 a, Ptr<Object_08B531B4> a1)) {
-    func_08B531B4(game, a1, a);
+GT_FUNCTION(0x08B5378Cu, PspLists_relocate_textures, Void, (Game &game, u32 distance, Ptr<Object_08B531B4> textures)) {
+    func_08B531B4(game, textures, distance);
 }
 
-GT_FUNCTION(0x08B5379Cu, func_08B5379C, Void, (Game &game, u32 a, Ptr<Object_08B53258> a1, u32 a2, u32 a3, u32 a4)) {
-    func_08B53528(game, a1, a, a2, a3, a4);
+GT_FUNCTION(0x08B5379Cu, PspLists_relocate_mesh, Void, (Game &game, u32 distance, Ptr<Object_08B53258> mesh, u32 other_distance, u32 from, u32 to)) {
+    func_08B53528(game, mesh, distance, other_distance, from, to);
 }
 
-GT_FUNCTION(0x08B537ACu, func_08B537AC, Void, (Game &game, Ptr<Object_08B53258> a0, Ptr<Object_08B531B4> a1, Ptr<Object_08B52730> a2, u32 a3, Ptr<Object_08AF6D2C_1> a4, u32 a5)) {
-    func_08B53258(game, a0, a1, a2, a3, a4, a5);
+GT_FUNCTION(0x08B537ACu, PspLists_link_mesh, Void, (Game &game, Ptr<Object_08B53258> mesh, Ptr<Object_08B531B4> textures, Ptr<Object_08B52730> materials,
+            u32 material_bytes, Ptr<Object_08AF6D2C_1> animated, u32 texture_bytes)) {
+    func_08B53258(game, mesh, textures, materials, material_bytes, animated, texture_bytes);
 }
 
 GT_FUNCTION(0x08B537B4u, func_08B537B4, Void, (Game &)) {
@@ -363,9 +365,9 @@ GT_FUNCTION(0x08B537BCu, func_08B537BC, Void, (Game &)) {
 GT_FUNCTION(0x08B537C4u, func_08B537C4, Void, (Game &)) {
 }
 
-// func_08B537CC(a, b): func_08B5358C(b, a).
-GT_FUNCTION(0x08B537CCu, func_08B537CC, Word, (Game &game, u32 a, Ptr<Object_08B53258> b, u32 a2, u32 a3, float f0)) {
-    return func_08B5358C(game, b, a, a2, a3, f0);
+// PspLists_draw_mesh(a, b): func_08B5358C(b, a).
+GT_FUNCTION(0x08B537CCu, PspLists_draw_mesh, Word, (Game &game, u32 unused_1, Ptr<Object_08B53258> mesh, u32 unused_2, u32 unused_3, float unused_4)) {
+    return func_08B5358C(game, mesh, unused_1, unused_2, unused_3, unused_4);
 }
 
 GT_FUNCTION(0x08B537DCu, func_08B537DC, Void, (Game &)) {
@@ -402,13 +404,13 @@ GT_FUNCTION(0x08B53838u, func_08B53838, Word, (Game &game)) {
     return func_08B53814(game, 1u, 0xFFFFu);
 }
 
-// func_08B53844(x): records x at 0x08D695C4 and appends 0x2C000000 | bits(K - x) >> 8 and 0x2D000000 | bits(x) >> 8, K the float at 0x08CB618C.
-GT_FUNCTION(0x08B53844u, func_08B53844, Void, (Game &game, float x)) {
-    const float complement = g_08CB618C - x;
+// PspLists_set_morph(x): records x at 0x08D695C4 and appends 0x2C000000 | bits(K - x) >> 8 and 0x2D000000 | bits(x) >> 8, K the float at 0x08CB618C.
+GT_FUNCTION(0x08B53844u, PspLists_set_morph, Void, (Game &game, float amount)) {
+    const float complement = g_08CB618C - amount;
     const u32 second = render::command(Command::Morph0, complement);
-    const u32 first = render::command(Command::Morph1, x);
+    const u32 first = render::command(Command::Morph1, amount);
     const Ptr<render::List> list = render_state->list;
-    g_08D695C4 = x;
+    g_08D695C4 = amount;
     list->word[0] = second;
     list->word[1] = first;
     render_state->list = list + 8u;

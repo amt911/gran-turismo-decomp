@@ -20,9 +20,9 @@
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B1.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/visibility.hpp"
 
 #include <algorithm>
 
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08899B38u, func_08899B38, Word, (Game &game, u32 object)) {
     put_float(game, high, x + 8.0f);
     put_float(game, high + 4u, y + 8.0f);
     put_float(game, high + 8u, z + 8.0f);
-    const u32 hit = func_08B54474(game, low, high);
+    const u32 hit = render::box_visible(game, low, high);
     return hit != 0u ? 1u : 0u;
 }
 

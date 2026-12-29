@@ -8,10 +8,12 @@
 #include "gt/functions/088D.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/transforms.hpp"
 
 #include <algorithm>
 
@@ -119,8 +121,8 @@ GT_FUNCTION(0x088C7D50u, func_088C7D50, Void, (Game &game, Ptr<Object_088C7948> 
         put(game, sp + 0x14u, 0xFFFFFFFFu);
     }
     const u32 count = state->fACC;
-    put(game, sp + 0x18u, func_08B550E0(game, count << 4));
-    func_08B56A00(game, 0u);
+    put(game, sp + 0x18u, render::take_vertices(game, count << 4));
+    render::select_matrices(game, 0u);
     Ptr<Object_088C7D50_cursor> cursor = word(game, sp + 0x18u);
     if (signed_of(count) > 0) {
         u32 column = 0u;
@@ -136,7 +138,7 @@ GT_FUNCTION(0x088C7D50u, func_088C7D50, Void, (Game &game, Ptr<Object_088C7948> 
             const Ptr<Vector3> record = entry;
             ++entry;
             func_088C7920(game, record, sp);
-            func_08B5A7F0(game, sp, sp);
+            render::transform_vector(game, sp, sp);
             cursor->f0 = colour;
             cursor->f4 = word(game, sp);
             cursor->f8 = word(game, sp + 4u);
@@ -148,12 +150,12 @@ GT_FUNCTION(0x088C7D50u, func_088C7D50, Void, (Game &game, Ptr<Object_088C7948> 
             }
         }
     }
-    func_08B569A0(game);
-    func_08B56510(game);
-    func_08B555F8(game, word(game, sp + 0x18u));
-    func_08B556A0(game, 0u, 0u, 0x103u, 0u, 3u, 0u);
-    func_08B55588(game, 4u, count);
-    func_08B56940(game);
+    render::push_matrix(game);
+    render::load_identity(game);
+    render::set_vertices(game, word(game, sp + 0x18u));
+    render::set_vertex_format(game, 0u, 0u, 0x103u, 0u, 3u, 0u);
+    render::draw_vertices(game, 4u, count);
+    render::pop_matrix(game);
 }
 
 // a0 = the object (word +4 = a finder), a1 = a position vector (3 floats, updated in place). 0x088D2D10(word(a0 + 4),

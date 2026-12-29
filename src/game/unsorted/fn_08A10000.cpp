@@ -38,6 +38,9 @@
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08C1.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/pixels.hpp"
+#include "gt/render/transforms.hpp"
 
 #include <bit>
 
@@ -645,7 +648,7 @@ GT_FUNCTION(0x08A12B28u, func_08A12B28, Word, (Game &game)) {
     const float next_f1 = 1.0f;
     const float next_f2 = 1.0f;
     const float next_f3 = 1.0f;
-    return func_08B5A838(game, next_f0, next_f1, next_f2, next_f3);
+    return render::set_colour_from(game, next_f0, next_f1, next_f2, next_f3);
 }
 
 GT_FUNCTION(0x08A12B40u, func_08A12B40, Void, (Game &)) {
@@ -901,8 +904,8 @@ GT_FUNCTION(0x08A13004u, func_08A13004, Word, (Game &game, Ptr<Object_08A12AE0> 
 }
 
 // func_08A133DC(this): under the lock +0x10, the virtual +0x18 updates this and the five words +0x78..+0x88
-// are copied out; with a texture (+0x78) the GU draws it (func_08B55AF8 and the 2D states), ending with
-// func_08B55B90.
+// are copied out; with a texture (+0x78) the GU draws it (render::set_texture and the 2D states), ending with
+// render::flush_texture.
 GT_FUNCTION(0x08A133DCu, func_08A133DC, Void, (Game &game, Ptr<Object_08A12AE0> self)) {
     const Ptr<Object_08ACD404_1> lock = address_of(self->f10);
     u32 texture;
@@ -925,18 +928,18 @@ GT_FUNCTION(0x08A133DCu, func_08A133DC, Void, (Game &game, Ptr<Object_08A12AE0> 
         local_0 = texture;
         (void)func_08B34B24(game, lock);
         if (texture == 0u) return;
-        (void)func_08B55AF8(game, 0u, texture, 3u, 512u);
-        (void)func_08B558F8(game, 0u, 9u, 9u);
-        (void)func_08B55820(game, 1.0f, 1.0f);
+        (void)render::set_texture(game, 0u, texture, 3u, 512u);
+        (void)render::set_texture_size_powers(game, 0u, 9u, 9u);
+        (void)render::set_texture_scale(game, 1.0f, 1.0f);
         (void)func_08B570E4(game);
-        (void)func_08B557E0(game, 0.0f, 0.0f);
+        (void)render::set_texture_offset(game, 0.0f, 0.0f);
         for (const auto [state, value] : {std::pair{9u, 0u}, std::pair{5u, 1u}, std::pair{6u, 1u}, std::pair{8u, 0u},
                                           std::pair{3u, 1u}, std::pair{4u, 1u}})
-            (void)func_08B55AAC(game, state, value);
-        (void)func_08B58874(game, 2u);
-        (void)func_08B54FB8(game, 109u);
+            (void)render::set_texture_option(game, state, value);
+        (void)render::enable(game, 2u);
+        (void)render::disable(game, 109u);
     }
-    func_08B55B90(game);
+    render::flush_texture(game);
 }
 
 GT_FUNCTION(0x08A13518u, func_08A13518, Word, (Game &game, Ptr<Object_08A12AE0> self)) {

@@ -54,30 +54,30 @@ GT_FUNCTION(0x08B5236Cu, func_08B5236C, Void,
 
 // Writes into the display list at *self the address `value` (when not zero; also kept at self+0x44), then one command pair
 // per buffer of self (1 to 8) pointing at consecutive parts of `cursor`, each sized from the format kind at self+0x24.
-GT_FUNCTION(0x08B5240Cu, func_08B5240C, Void, (Game &game, Ptr<Object_08AF6D2C_1> self, u32 cursor, u32 value)) {
+GT_FUNCTION(0x08B5240Cu, PspLists_place_texture, Void, (Game &game, Ptr<Object_08AF6D2C_1> texture, u32 pixels, u32 palette)) {
     GT_FRAME(0x20u);
-    u32 list = self->f0;
+    u32 list = texture->f0;
     if (list == 0u) return;
-    put(game, self + 0x44u, value);
-    if (value != 0u) {
+    put(game, texture + 0x44u, palette);
+    if (palette != 0u) {
         const u32 first = word(game, list);
         const u32 second = word(game, list + 4u);
-        put(game, list, (first & 0xFF000000u) | (value & 0x00FFFFFFu));
-        put(game, list + 4u, (second & 0xFF000000u) | ((value & 0xFF000000u) >> 8));
+        put(game, list, (first & 0xFF000000u) | (palette & 0x00FFFFFFu));
+        put(game, list + 4u, (second & 0xFF000000u) | ((palette & 0xFF000000u) >> 8));
         list += 8u;
     }
-    const u32 kind = self->f18.fC & 0xFu;
+    const u32 kind = texture->f18.fC & 0xFu;
     const u32 factor = func_08B52320(game, kind);
-    const u32 entries = (self->f18.fA & 7u) + 1u;
+    const u32 entries = (texture->f18.fA & 7u) + 1u;
     const s32 minimum_scale = kind - 8u < 3u ? 4 : 1;
-    u32 group = self + 0x40u;
+    u32 group = texture + 0x40u;
     s32 advance = 0;
     for (u32 index = 0u; index < entries; ++index) {
-        put(game, group + 8u, cursor);
+        put(game, group + 8u, pixels);
         const u32 first = word(game, list);
         const u32 second = word(game, list + 4u);
-        put(game, list, (first & 0xFF000000u) | (cursor & 0x00FFFFFFu));
-        put(game, list + 4u, (second & ~0x00FF0000u) | ((cursor & 0xFF000000u) >> 8));
+        put(game, list, (first & 0xFF000000u) | (pixels & 0x00FFFFFFu));
+        put(game, list + 4u, (second & ~0x00FF0000u) | ((pixels & 0xFF000000u) >> 8));
         list += 0xCu;
         const u32 width = u16_at(game, group + 0xCu);
         const u32 shift = u8_at(game, group + 0xFu);
@@ -85,46 +85,46 @@ GT_FUNCTION(0x08B5240Cu, func_08B5240C, Void, (Game &game, Ptr<Object_08AF6D2C_1
         s32 scale = signed_of(1u << (shift & 31u));
         if (scale < minimum_scale) scale = minimum_scale;
         advance = signed_of(factor * width * static_cast<u32>(scale)) / 8;
-        cursor += static_cast<u32>(advance);
+        pixels += static_cast<u32>(advance);
     }
 }
 
 // func_08876B7C with other constants:
 GT_FUNCTION(0x08B52550u, func_08B52550, Void, (Game &game, Ptr<Object_08AF6D2C_1> a0, u32 a1)) {
-    func_08B5240C(game, a0, a1, 0u);
+    PspLists_place_texture(game, a0, a1, 0u);
 }
 
 GT_FUNCTION(0x08B52558u, func_08B52558, Void, (Game &)) {
 }
 
 // self (a0), a1, a2: clears *self and tail-calls 0x08B5596C(a1, a2, self + 0x18).
-GT_FUNCTION(0x08B52560u, func_08B52560, Void, (Game &game, Ptr<Object_08AF6D2C_1> self, u32 a1, u32 a2)) {
-    self->f0 = 0u;
-    func_08B5596C(game, a1, a2, address_of(self->f18));
+GT_FUNCTION(0x08B52560u, PspLists_set_texture_option_of, Void, (Game &game, Ptr<Object_08AF6D2C_1> texture, u32 option, u32 value)) {
+    texture->f0 = 0u;
+    func_08B5596C(game, option, value, address_of(texture->f18));
 }
 
 // Colour-lookup upload for the block in a0: saves its 11 parameter words (block+0x18) and appends to the display list either
 // a two-word reference (block[0] set) or the base commands, one triple per row (block+0x40) and, for types 4-7, two more.
-GT_FUNCTION(0x08B52578u, func_08B52578, Word, (Game &game, Ptr<Object_08AF6CE0> block)) {
+GT_FUNCTION(0x08B52578u, PspLists_use_texture, Word, (Game &game, Ptr<Object_08AF6CE0> texture)) {
     constexpr u32 kState = &render_state;
-    const Ptr<Object_08B52578_params> params = address_of(block->f18);
+    const Ptr<Object_08B52578_params> params = address_of(texture->f18);
     for (u32 i = 0u; i < 11u; ++i) render_state->texture_commands[i] = params->f0[i];
-    const u32 reference = block->f0;
+    const u32 reference = texture->f0;
     if (reference != 0u) {
         const Ptr<render::List> list = render_state->list;
         list->word[0] = render::base_of(reference);
-        list->word[1] = render::command(Command::Call, block->f0);
+        list->word[1] = render::command(Command::Call, texture->f0);
         render_state->texture_changed = 0x800u;
         render_state->list = list + 8u;
     } else {
-        const u32 base = block->f8;
+        const u32 base = texture->f8;
         const Ptr<render::List> list = render_state->list;
         list->word[0] = render::command(Command::TextureScaleU, base >> 8);
-        list->word[1] = render::command(Command::TextureScaleV, block->fC >> 8);
-        list->word[2] = render::command(Command::TextureOffsetU, block->f10 >> 8);
-        list->word[3] = render::command(Command::TextureOffsetV, block->f14 >> 8);
+        list->word[1] = render::command(Command::TextureScaleV, texture->fC >> 8);
+        list->word[2] = render::command(Command::TextureOffsetU, texture->f10 >> 8);
+        list->word[3] = render::command(Command::TextureOffsetV, texture->f14 >> 8);
         u32 out = list + 0x10u;
-        u32 row = block + 0x40u;
+        u32 row = texture + 0x40u;
         u32 size = 0u;
         s32 rows_done = 0;
         do {
@@ -141,8 +141,8 @@ GT_FUNCTION(0x08B52578u, func_08B52578, Word, (Game &game, Ptr<Object_08AF6CE0> 
             out += 0xCu;
         } while (signed_of(params->fA) >= rows_done);
         if (((params->fC - 4u) & 0xFFu) < 4u) {
-            put(game, out, render::command(Command::Palette, block->f40.f4));
-            put(game, out + 4u, render::command(Command::PaletteTop, u8_at(game, block + 0x47u) << 16));
+            put(game, out, render::command(Command::Palette, texture->f40.f4));
+            put(game, out + 4u, render::command(Command::PaletteTop, u8_at(game, texture + 0x47u) << 16));
             out += 8u;
         }
         render_state->texture_changed = 0xFFFu;
@@ -155,29 +155,29 @@ GT_FUNCTION(0x08B52578u, func_08B52578, Word, (Game &game, Ptr<Object_08AF6CE0> 
 }
 
 // Replaces the top byte of the seven words at self+0..0x18 with fixed GE command numbers. Returns the new word at +0x18.
-GT_FUNCTION(0x08B52730u, func_08B52730, Void, (Game &game, Ptr<Object_08B52730> self)) {
-    const u32 field_18 = self->f18;
-    const u32 field_00 = self->f0;
-    const u32 field_04 = self->f4;
-    const u32 field_08 = self->f8;
-    const u32 field_0c = self->fC;
-    const u32 field_10 = self->f10;
-    const u32 field_14 = self->f14;
+GT_FUNCTION(0x08B52730u, PspLists_make_material_list, Void, (Game &game, Ptr<Object_08B52730> material)) {
+    const u32 field_18 = material->f18;
+    const u32 field_00 = material->f0;
+    const u32 field_04 = material->f4;
+    const u32 field_08 = material->f8;
+    const u32 field_0c = material->fC;
+    const u32 field_10 = material->f10;
+    const u32 field_14 = material->f14;
     const u32 last_command = render::command(Command::Return, field_18);
-    self->f18 = last_command;
-    self->f0 = render::command(Command::MaterialEmitted, field_00);
-    self->f4 = render::command(Command::MaterialAmbient, field_04);
-    self->f8 = render::command(Command::MaterialAlpha, field_08);
-    self->fC = render::command(Command::MaterialDiffuse, field_0c);
-    self->f10 = render::command(Command::MaterialSpecular, field_10);
-    self->f14 = render::command(Command::MaterialShine, field_14);
+    material->f18 = last_command;
+    material->f0 = render::command(Command::MaterialEmitted, field_00);
+    material->f4 = render::command(Command::MaterialAmbient, field_04);
+    material->f8 = render::command(Command::MaterialAlpha, field_08);
+    material->fC = render::command(Command::MaterialDiffuse, field_0c);
+    material->f10 = render::command(Command::MaterialSpecular, field_10);
+    material->f14 = render::command(Command::MaterialShine, field_14);
 }
 
 // Gets a block of a1 bytes from 0x08B59AC8 and, when there is one and a2 is not null, copies a2 into it. Returns the block.
-GT_FUNCTION(0x08B527B4u, func_08B527B4, Word, (Game &game, u32, u32 size, Ptr<u8> source)) {
+GT_FUNCTION(0x08B527B4u, PspLists_copy_to_video_memory, Word, (Game &game, u32 unused, u32 bytes, Ptr<u8> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0880D054_2> block = func_08B59AC8(game, size);
-    if (block != 0u && source != 0u) gt_libc_memcpy(game, block, source, size);
+    const Ptr<Object_0880D054_2> block = PspLists_take_video_memory(game, bytes);
+    if (block != 0u && source != 0u) gt_libc_memcpy(game, block, source, bytes);
     return block;
 }
 

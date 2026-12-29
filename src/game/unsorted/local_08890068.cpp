@@ -8,11 +8,11 @@
 #include "gt/functions/0889.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08B2.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/video_memory.hpp"
 
 namespace gt::game {
 
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08963418u, func_08963418, Void, (Game &game, Ptr<Object_08963418> 
         if (local_block != 0u) ref_release(game, local_block);
     }
     if (second_id != 0u) {
-        const u32 name = func_08B59AC8(game, second_id);
+        const u32 name = render::take_video_memory(game, second_id);
         func_08BE43E4(game, frame.at(8u), name, 0x08B59ADCu);
         func_08BE449C(game, frame.at(0x10u), frame.at(8u), second_id, 0u);
         answer_2 = word(game, frame.at(0x10u));

@@ -2,9 +2,13 @@
 #include "gt/types/0889.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/08AF.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/pixels.hpp"
+#include "gt/render/transforms.hpp"
+#include "gt/render/visibility.hpp"
 
 #include <algorithm>
 
@@ -29,13 +33,13 @@ GT_FUNCTION(0x0889973Cu, func_0889973C, Word, (Game &game, Ptr<Object_0889973C> 
     put(game, frame.at(0x90u), third_state);
     func_08AF284C(game, graphics, 0u);
     func_08AF2858(game, graphics, 0u);
-    func_08B56A00(game, 1u);
-    func_08B567F4(game, matrix);
+    render::select_matrices(game, 1u);
+    render::store_matrix(game, matrix);
     float scale = float_at(game, matrix) * float_of(0x3FE38E39u);  // 16 / 9
     scale = scale / float_at(game, matrix + 0x14u);
     const float margin_ratio = float_of(0x3DF5C28Fu);  // 0.12
     scale = scale * float_of(0x3EB33333u);             // 0.35
-    func_08B551D0(game, address_of(viewport[0]), address_of(viewport[1]), address_of(viewport[2]), address_of(viewport[3]));
+    render::get_viewport(game, address_of(viewport[0]), address_of(viewport[1]), address_of(viewport[2]), address_of(viewport[3]));
     const float full_width = static_cast<float>(s32_at(game, address_of(viewport[2])));
     const float full_height = static_cast<float>(s32_at(game, address_of(viewport[3])));
     const u32 x = viewport[0];
@@ -44,38 +48,38 @@ GT_FUNCTION(0x0889973Cu, func_0889973C, Word, (Game &game, Ptr<Object_0889973C> 
     u32 left = x + static_cast<u32>(gt::trunc_word(psp_mul(scale * -0.5f + 0.5f, full_width)));
     const u32 height = y + static_cast<u32>(gt::trunc_word(psp_mul(full_height, margin_ratio)));
     const u32 top = y;
-    func_08B58A54(game, left, top, width, height);
-    func_08B58978(game, left, top, width, height);
+    render::set_viewport(game, left, top, width, height);
+    render::set_scissor(game, left, top, width, height);
     u32 bottom = top + height;
     const u32 right = left + width;
-    func_08B562E0(game, psp_mul(margin_ratio / scale, 2.5f), 2.5f, 1.0f);
-    func_08B540E0(game, float_of(0x3DAC0831u));  // 0.084
-    func_08B56A00(game, 0u);
-    func_08B587F8(game, 1u);
-    func_08B567F4(game, saved_matrix);
-    func_08B56510(game);
-    func_08B562E0(game, 1.0f, 1.0f, -1.0f);
-    func_08B566BC(game, saved_matrix);
+    render::scale(game, psp_mul(margin_ratio / scale, 2.5f), 2.5f, 1.0f);
+    render::set_size_scale(game, float_of(0x3DAC0831u));  // 0.084
+    render::select_matrices(game, 0u);
+    render::set_front_face(game, 1u);
+    render::store_matrix(game, saved_matrix);
+    render::load_identity(game);
+    render::scale(game, 1.0f, 1.0f, -1.0f);
+    render::multiply_matrix(game, saved_matrix);
     func_08AF2930(game, graphics, 2u);
-    func_08B58218(game, 4u);
+    render::clear(game, 4u);
     const u32 widget = self->fB84;
     call_virtual(game, widget, 0u, {widget, graphics});
-    func_08B587F8(game, 0u);
-    func_08B58874(game, 0x70u);
-    func_08B58A74(game, 1u);
-    func_08B581BC(game, 0.0f);
-    func_08B58218(game, 4u);
-    func_08B581BC(game, 1.0f);
-    func_08B540E0(game, 1.0f);
-    func_08B58A54(game, viewport[0], viewport[1], viewport[2], viewport[3]);
-    func_08B58978(game, viewport[0], viewport[1], viewport[2], viewport[3]);
+    render::set_front_face(game, 0u);
+    render::enable(game, 0x70u);
+    render::set_depth_written(game, 1u);
+    render::set_clear_depth(game, 0.0f);
+    render::clear(game, 4u);
+    render::set_clear_depth(game, 1.0f);
+    render::set_size_scale(game, 1.0f);
+    render::set_viewport(game, viewport[0], viewport[1], viewport[2], viewport[3]);
+    render::set_scissor(game, viewport[0], viewport[1], viewport[2], viewport[3]);
     func_08AFBF3C(game);
-    func_08B54FB8(game, 2u);
-    func_08B5A838(game, 0.0f, 0.0f, 0.0f, 1.0f);
-    func_08B5547C(game, left, bottom, left, top);
-    func_08B5547C(game, right - 1u, bottom, right - 1u, top);
+    render::disable(game, 2u);
+    render::set_colour_from(game, 0.0f, 0.0f, 0.0f, 1.0f);
+    render::fill_rectangle(game, left, bottom, left, top);
+    render::fill_rectangle(game, right - 1u, bottom, right - 1u, top);
     bottom -= 1u;
-    func_08B5547C(game, left, bottom, right, bottom);
+    render::fill_rectangle(game, left, bottom, right, bottom);
     func_08AF2930(game, graphics, first_state);
     func_08AF284C(game, graphics, second_state);
     func_08AF2858(game, graphics, word(game, frame.at(0x90u)));

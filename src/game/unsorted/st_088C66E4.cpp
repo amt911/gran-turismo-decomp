@@ -7,9 +7,11 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/transforms.hpp"
 
 #include <algorithm>
 
@@ -233,10 +235,10 @@ GT_FUNCTION(0x088C8130u, func_088C8130, Void, (Game &game, Ptr<Object_088C7948> 
     origin.w = 1.0f;
     put(game, pair_slot, 0xFFFFFFFFu);
     put(game, total_slot, 0u);
-    func_08B56A00(game, 0u);
-    const u32 block = func_08B550E0(game, 0x280u);
+    render::select_matrices(game, 0u);
+    const u32 block = render::take_vertices(game, 0x280u);
     put(game, block_slot, block);
-    func_08B56A00(game, 0u);
+    render::select_matrices(game, 0u);
     u32 vertex = word(game, block_slot);
     u32 group = object;
     u32 vertices;
@@ -249,7 +251,7 @@ GT_FUNCTION(0x088C8130u, func_088C8130, Void, (Game &game, Ptr<Object_088C7948> 
         for (u32 side = 0u; side != 2u; ++side) {
             func_088C7920(game, source, &scratch);
             func_088C8070(game, &origin, pointer_cast<float>(&scratch));
-            func_08B5A7F0(game, projected, address_of(scratch));
+            render::transform_vector(game, projected, address_of(scratch));
             bits(out->x) = colour;
             ++vertices;
             ++source;
@@ -265,12 +267,12 @@ GT_FUNCTION(0x088C8130u, func_088C8130, Void, (Game &game, Ptr<Object_088C7948> 
         put(game, total_slot, next_total);
         group += 0x18u;
     } while (word(game, pair_slot) != 0x13u);
-    func_08B569A0(game);
-    func_08B56510(game);
-    func_08B555F8(game, word(game, block_slot));
-    func_08B556A0(game, 0u, 0u, 0x103u, 0u, 3u, 0u);
-    func_08B55588(game, 4u, vertices);
-    func_08B56940(game);
+    render::push_matrix(game);
+    render::load_identity(game);
+    render::set_vertices(game, word(game, block_slot));
+    render::set_vertex_format(game, 0u, 0u, 0x103u, 0u, 3u, 0u);
+    render::draw_vertices(game, 4u, vertices);
+    render::pop_matrix(game);
 }
 
 // Normalizes the vector at a0 and applies it with factor 0.05 to the object at a1.

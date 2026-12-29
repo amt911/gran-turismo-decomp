@@ -106,7 +106,7 @@ And 34 generated structs described the state, not 15. `render::List`, `Light`, `
 
 ## Task 4: `render::`
 
-**Files:** create `config/render.tsv` (address, name, area, evidence), `tools/render_names.py`, `tools/tests/test_render_names.py`, and by the tool `include/gt/render/{state,matrix,light,texture,draw,transfer}.hpp`;
+**Files:** create `config/render.tsv` (address, name, result, evidence), `tools/render_names.py`, `tools/tests/test_render_names.py`, and by the tool `include/gt/render/{state,matrix,light,texture,draw,transfer}.hpp`;
 modify `config/symbol_addrs.txt`, the 188 callers. The library's sources move to `src/render/psp_lists/`.
 
 **Interfaces, produced:** `render::NAME(Game &game, …)`, inline, with the parameters of the function that it calls, which is called `PspLists_NAME`. This is the place where step 3 puts the second backend.
@@ -116,13 +116,25 @@ modify `config/symbol_addrs.txt`, the 188 callers. The library's sources move to
   inside another of its source, or what comes out would depend on which others are beside it). 377 moved: 372 the same, 5 different (a helper with another namespace, other registers),
   the 5 equal to the original with random inputs in both modes. The 247 that stay in the sources they left: the same.
   Ruling: the struct has the name `state.hpp`, so the headers of the functions are called as the sources (`gt/render/matrices.hpp`, `gt/render/pixels.hpp`…).
-- [ ] Tool, test first: it refuses a name used twice, a function that the game calls and has no line, a line without evidence, and a name for a function that is not in the library.
-- [ ] A ctest calls each of the 37 + 35 functions with fixed arguments, empties the pending bits and compares the numbers of the commands that come out with the table. **It is the
+- [x] Tool, test first: it refuses a name used twice, a function that the game calls and has no line, a line without evidence, and a name for a function that is not in the library.
+  *166 functions are called by the rest of the game. 149 have a name; 17 keep their address with the reason next to it: 14 do nothing, one returns its last argument, and
+  `08B52A48` calls itself without end, in the original too (`08B52D24` calls it).*
+  Ruling: no `area` column. The area is the source where the function is, and the first line of that source says what it is.
+  Ruling: a `result` column. `void` when no caller reads what the function leaves in v0, so that a second backend does not have to give it.
+  Ruling: three forms of evidence. `writes COMMAND…` and `numbers: …` are checked by the ctest; `read: …` is what a person read in its code.
+- [x] A ctest calls each function with fixed arguments, empties the pending bits and compares the numbers of the commands that come out with the table. **It is the
   evidence of the name**, and it fails if somebody swaps two.
-- [ ] The 102 others are read one by one. Named with the reason, or left with their address and listed in the spec.
-- [ ] The callers use `render::`. `tools.same_code`: all `same`.
-- [ ] A hook put at the address of a library function is still called (test, in both forms).
-- [ ] Commit.
+  *`host/tests/render_names_test.cpp`, in both forms of the memory: 60 names by the commands and 27 by the numbers that they leave in a matrix or a point. It found two wrong names
+  (`08B52A48`, `08B52D24`) and a parameter with its meaning the other way round (`transposed`). Where two names with the same parameters write the same command, the table gives the
+  value too. Seven swaps were tried, one at a time: all of them fail the test (an eighth does not compile). The inverse of a matrix, `08B57F2C`, is one of the last 22 functions; the original's code was run apart to see
+  that it is one, and the test puts its own there.*
+- [x] The others are read one by one. Named with the reason, or left with their address and listed in the table (62 names).
+- [x] The callers use `render::`. `tools.same_code`: all `same`.
+  *3,810 functions of the sources that changed: 3,804 `same`, 6 `different`. The 6 differ only in which `render::` function the compiler left as a call; five are equal to the original with
+  random inputs, and `08C437F8` differs from it before and after in the same way (its reading position inside the data that it reads, which only a random input can do).*
+  Ruling: the numbers that go to `enable`, `disable` and `set_light` keep their value. Names for them are another step.
+- [x] A hook put at the address of a library function is still called (test, in both forms).
+- [x] Commit.
 
 ## Task 5: close
 

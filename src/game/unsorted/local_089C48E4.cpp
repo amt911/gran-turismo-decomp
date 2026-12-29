@@ -2,8 +2,9 @@
 #include "gt/types/0880.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/functions/089C.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/lists.hpp"
+#include "gt/render/pixels.hpp"
 
 namespace gt::game {
 
@@ -32,9 +33,9 @@ GT_FUNCTION(0x089C48E4u, func_089C48E4, Void, (Game &game, Ptr<Object_08809BB0_1
     const u32 y = static_cast<u32>(trunc_w_s(float_at(game, rect + 4u) + 0.5f));
     const u32 width = static_cast<u32>(trunc_w_s(float_at(game, rect + 8u)));
     const u32 height = static_cast<u32>(trunc_w_s(float_at(game, rect + 0xCu)));
-    func_08B58874(game, 0x77u);
-    func_08B58978(game, x, y, width, height);
-    func_08B59838(game);
+    render::enable(game, 0x77u);
+    render::set_scissor(game, x, y, width, height);
+    render::send_pending(game);
 }
 
 } // namespace gt::game

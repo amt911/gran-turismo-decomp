@@ -10,11 +10,14 @@
 #include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/08AF.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/lights.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/pixels.hpp"
 
 #include <bit>
 #include <cmath>
@@ -350,7 +353,7 @@ GT_FUNCTION(0x088F5EA0u, func_088F5EA0, Void, (Game &game, Ptr<Object_088F5AFC> 
 }
 
 // func_088F5F08(self): one draw pass: builds a 0x150-byte state on the stack (func_088F6FC8), sets the render
-// state (func_08B54FB8 / 08B5877C / 08B58A74 / 08B58AD0 / 08B58874 / 08B584D0 / 08B55AAC ... calls with the
+// state (render::disable / 08B5877C / 08B58A74 / 08B58AD0 / 08B58874 / 08B584D0 / 08B55AAC ... calls with the
 // original's constants), runs func_088F7490(node, state) over the list self+4 (next at +0x108), and when self+0x18 is set
 // and self+0x1C >= 0 calls func_08AF6CE0(entries + index x 0x98, 0, entries, self+0x18) with entries = (self+0x18)+0x18
 // and func_088F74DC over the list; then restores the state.
@@ -358,42 +361,42 @@ GT_FUNCTION(0x088F5F08u, func_088F5F08, Word, (Game &game, Ptr<Object_088F5AFC> 
     GT_FRAME(0x160u);
     GT_LOCAL(Object_088F6FC8, state, 0u);
     func_088F6FC8(game, &state, a1);
-    func_08B5711C(game, 0x481u);
-    func_08B54FB8(game, 0x6Du);
-    func_08B54FB8(game, 0x64u);
-    func_08B54FB8(game, 0x78u);
-    func_08B5877C(game, 6u, 0.05f);
-    func_08B54FB8(game, 0x6Cu);
-    func_08B58A74(game, 0u);
-    func_08B58AD0(game, 1u, 1u, 1u, 1u);
-    func_08B54FB8(game, 0x6Au);
-    func_08B58874(game, 0x8002u);
-    func_08B584D0(game, 0x400u, 0x302u, 1u);
-    func_08B55AAC(game, 0u, 1u);
-    func_08B55AAC(game, 2u, 0x8000u);
-    func_08B55AAC(game, 1u, 0u);
-    func_08B55AAC(game, 5u, 1u);
-    func_08B55AAC(game, 6u, 1u);
-    func_08B55AAC(game, 4u, 1u);
-    func_08B55AAC(game, 3u, 1u);
-    func_08B55B90(game);
-    func_08B56A00(game, 0u);
-    func_08B569A0(game);
-    func_08B56510(game);
-    func_08B54FB8(game, 2u);
+    render::leave_switches(game, 0x481u);
+    render::disable(game, 0x6Du);
+    render::disable(game, 0x64u);
+    render::disable(game, 0x78u);
+    render::set_alpha_test_scaled(game, 6u, 0.05f);
+    render::disable(game, 0x6Cu);
+    render::set_depth_written(game, 0u);
+    render::set_colour_written(game, 1u, 1u, 1u, 1u);
+    render::disable(game, 0x6Au);
+    render::enable(game, 0x8002u);
+    render::set_blend(game, 0x400u, 0x302u, 1u);
+    render::set_texture_option(game, 0u, 1u);
+    render::set_texture_option(game, 2u, 0x8000u);
+    render::set_texture_option(game, 1u, 0u);
+    render::set_texture_option(game, 5u, 1u);
+    render::set_texture_option(game, 6u, 1u);
+    render::set_texture_option(game, 4u, 1u);
+    render::set_texture_option(game, 3u, 1u);
+    render::flush_texture(game);
+    render::select_matrices(game, 0u);
+    render::push_matrix(game);
+    render::load_identity(game);
+    render::disable(game, 2u);
     for (Ptr<Object_088F5BB8_2> node = self->f4.f0; node != 0u; node = node->f108) func_088F7490(game, node, address_of(state));
     if (self->f18 != 0u && signed_of(self->f1C) >= 0) {
-        func_08B58874(game, 2u);
+        render::enable(game, 2u);
         const u32 index = self->f1C;
         const Ptr<Object_088C7844_1> owner = self->f18;
         const Ptr<Object_08AF6CE0> entries = owner->f18;
         func_08AF6CE0(game, entries + index * 0x98u);
         for (Ptr<Object_088F5BB8_2> node = self->f4.f0; node != 0u; node = node->f108) func_088F74DC(game, node, address_of(state));
     }
-    func_08B56940(game);
-    func_08B54FB8(game, 0x8002u);
-    func_08B58A74(game, 1u);
-    return func_08B58874(game, 0x6Du);
+    render::pop_matrix(game);
+    render::disable(game, 0x8002u);
+    render::set_depth_written(game, 1u);
+    return render::enable(game, 0x6Du);
 }
 
 // The parent gets this, a1 and a2; the count in a2 is divided by 2147483648/... (multu by 0x07A44C6B, high word >> 3)

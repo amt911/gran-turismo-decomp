@@ -18,9 +18,9 @@ inline u32 read_scalar_bits(auto &context, u32 index) { return context.vfpu_scal
 
 } // namespace
 
-// func_08B540E0(x): the float at 0x08CE0DD0 = x * K, K the float at 0x08CB6190.
-GT_FUNCTION(0x08B540E0u, func_08B540E0, Void, (Game &game, float f0)) {
-    const float next_f0 = hot::psp_mul(f0, g_08CB6190);
+// PspLists_set_size_scale(x): the float at 0x08CE0DD0 = x * K, K the float at 0x08CB6190.
+GT_FUNCTION(0x08B540E0u, PspLists_set_size_scale, Void, (Game &game, float scale)) {
+    const float next_f0 = hot::psp_mul(scale, g_08CB6190);
     g_08CE0DD0 = next_f0;
 }
 
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B54180u, func_08B54180, Float, (Game &game, u32 a0)) {
     return func_08B54104(game, a0, next_a1, next_a2, next_f0);
 }
 
-// func_08B5420C with other constants:
+// PspLists_size_on_screen_with with other constants:
 GT_FUNCTION(0x08B541B4u, func_08B541B4, Float, (Game &game, u32 self, u32 a1)) {
     u32 handle = 0u;
     u32 result = 0u;
@@ -77,20 +77,20 @@ GT_FUNCTION(0x08B541B4u, func_08B541B4, Float, (Game &game, u32 self, u32 a1)) {
 
 // 0x08B5420C (a0 = an object): 0x08B56E20(0x08D6D0E0) after taking the global handle at 0x08D6DDE0, then the constant at
 // 0x08CE0DD0 into f12, four words of 0x08CB6A60 into C000, and a tail call 0x08B54104(object, handle, result).
-GT_FUNCTION(0x08B5420Cu, func_08B5420C, Float, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08B5420Cu, PspLists_size_on_screen_with, Float, (Game &game, u32 point, u32 projection)) {
     u32 handle = 0u;
     u32 result = 0u;
     {
         GT_FRAME(0x10u);
         handle = render_state->matrices.world;
-        result = func_08B56E20(game, address_of(render_state->matrices), a1);
+        result = func_08B56E20(game, address_of(render_state->matrices), projection);
     }
     const float next_f0 = g_08CE0DD0;
     vfpu::load_quad(game.rt, game.ctx, 0u, data_08CB6A60);
-    return func_08B54104(game, self, handle, result, next_f0);
+    return func_08B54104(game, point, handle, result, next_f0);
 }
 
-// func_08B54288 with other constants:
+// PspLists_size_on_screen with other constants:
 GT_FUNCTION(0x08B54264u, func_08B54264, Float, (Game &game, u32 a0)) {
     vfpu::load_column(game.rt, game.ctx, 0u, 0u, data_08CB6A70);
     const u32 next_a2 = render_state->matrices.projection;
@@ -99,14 +99,14 @@ GT_FUNCTION(0x08B54264u, func_08B54264, Float, (Game &game, u32 a0)) {
     return func_08B54104(game, a0, next_a1, next_a2, next_f0);
 }
 
-// func_08B54288: loads the vector at 0x08CB6A80 into VFPU C000 and tail-calls func_08B54104(a0, the words at
+// PspLists_size_on_screen: loads the vector at 0x08CB6A80 into VFPU C000 and tail-calls func_08B54104(a0, the words at
 // 0x08D6DDE0 / 0x08D6DDE4, f12 = the float at 0x08CE0DD0).
-GT_FUNCTION(0x08B54288u, func_08B54288, Float, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B54288u, PspLists_size_on_screen, Float, (Game &game, u32 point)) {
     vfpu::load_column(game.rt, game.ctx, 0u, 0u, data_08CB6A80);
     const u32 next_a2 = render_state->matrices.projection;
     const float next_f0 = g_08CE0DD0;
     const u32 next_a1 = render_state->matrices.world;
-    return func_08B54104(game, a0, next_a1, next_a2, next_f0);
+    return func_08B54104(game, point, next_a1, next_a2, next_f0);
 }
 
 // Tests `count` points (3 floats each) against the view volume of the matrix at 0x08D6E090: the per-plane flags are folded with
@@ -156,9 +156,9 @@ GT_FUNCTION(0x08B542ACu, func_08B542AC, Word, (Game &game, u32 count, u32 points
     return vfpu::condition(game.ctx, 4u) ? 0u : 1u;
 }
 
-// func_08B5436C: copies the 4x4 matrix func_08B56C34(0x08D6D0E0) returns to the state block's +0x1290, through VFPU
+// PspLists_keep_view: copies the 4x4 matrix func_08B56C34(0x08D6D0E0) returns to the state block's +0x1290, through VFPU
 // M000 (left loaded); v0 = the state block (0x08D6CE00).
-GT_FUNCTION(0x08B5436Cu, func_08B5436C, Void, (Game &game)) {
+GT_FUNCTION(0x08B5436Cu, PspLists_keep_view, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 matrix = func_08B56C34(game, address_of(render_state->matrices));
     for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, column, matrix + 0x10u * column);
@@ -168,19 +168,19 @@ GT_FUNCTION(0x08B5436Cu, func_08B5436C, Void, (Game &game)) {
 
 // Can any of `count` points (x y z each, at any alignment) be inside the view? 0 when all of them are outside
 // one same plane of the view volume, by the matrix 0x08B56C34 gives.
-GT_FUNCTION(0x08B543B4u, func_08B543B4, Word, (Game &game, u32 count, u32 point)) {
+GT_FUNCTION(0x08B543B4u, PspLists_any_point_visible, Word, (Game &game, u32 count, u32 points)) {
     GT_FRAME(0x10u);
     GT_LOCAL(u32, local_C, 0xCu);
     const u32 matrix = func_08B56C34(game, address_of(render_state->matrices));
     for (u32 column = 0u; column < 4u; ++column)
         vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + column * 0x10u);
-    // One sign bit for each axis: every point so far is outside of that plane.
+    // One sign bit for each axis: every points so far is outside of that plane.
     u32 all_below = 0x00808080u;
     u32 all_above = 0x00808080u;
     do {
-        const u32 x = unaligned_word(game, point);
-        const u32 y = unaligned_word(game, point + 4u);
-        const u32 z = unaligned_word(game, point + 8u);
+        const u32 x = unaligned_word(game, points);
+        const u32 y = unaligned_word(game, points + 4u);
+        const u32 z = unaligned_word(game, points + 8u);
         vfpu::move_to(game.ctx, x, 0x00u);
         vfpu::move_to(game.ctx, y, 0x20u);
         vfpu::move_to(game.ctx, z, 0x40u);
@@ -196,17 +196,17 @@ GT_FUNCTION(0x08B543B4u, func_08B543B4, Word, (Game &game, u32 count, u32 point)
         vfpu::store_scalar(game.rt, game.ctx, 0x20u, address_of(local_C));
         all_above &= local_C;
         if ((all_below | all_above) == 0u) return 1u;
-        point += 0xCu;
+        points += 0xCu;
         --count;
     } while (count != 0u);
     return 0u;
 }
 
-// func_08B54474(a, b): a in VFPU C000 (S000..S002), b in C010 (S010..S012), then func_08B55BC0(0x08D6D0E0).
-GT_FUNCTION(0x08B54474u, func_08B54474, Word, (Game &game, u32 a, u32 b)) {
+// PspLists_box_visible(a, b): a in VFPU C000 (S000..S002), b in C010 (S010..S012), then func_08B55BC0(0x08D6D0E0).
+GT_FUNCTION(0x08B54474u, PspLists_box_visible, Word, (Game &game, u32 lowest, u32 highest)) {
     GT_FRAME(0x10u);
-    for (u32 row = 0u; row < 3u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, a + 4u * row);
-    for (u32 row = 0u; row < 3u; ++row) vfpu::load_scalar(game.rt, game.ctx, 1u + row * 0x20u, b + 4u * row);
+    for (u32 row = 0u; row < 3u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, lowest + 4u * row);
+    for (u32 row = 0u; row < 3u; ++row) vfpu::load_scalar(game.rt, game.ctx, 1u + row * 0x20u, highest + 4u * row);
     return func_08B55BC0(game, address_of(render_state->matrices));
 }
 

@@ -12,7 +12,6 @@
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -22,6 +21,7 @@
 #include "gt/platform/machine.hpp"
 #include "gt/platform/network.hpp"
 #include "gt/platform/threads.hpp"
+#include "gt/render/lists.hpp"
 
 namespace gt::game {
 
@@ -1093,7 +1093,7 @@ GT_FUNCTION(0x08B2EFDCu, func_08B2EFDC, Void, (Game &game, u32 a0, u32 a1)) {
 // implementation the caller's a0 unchanged, as the original does)
 // 0x08B2EFF0: j 0x08B599E0; addiu a0, zero, 0x1
 GT_FUNCTION(0x08B2EFF0u, func_08B2EFF0, Word, (Game &game)) {
-    return func_08B599E0(game, 0x1u);
+    return render::wait_vblanks(game, 0x1u);
 }
 
 // 0x08B2F060: one-time setup behind the byte at 0x08D6915C. The byte gates the body: a nonzero byte returns it in

@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B56FD8u, func_08B56FD8, Word, (Game &game, Ptr<Object_08B56FD8> 
     put_float(game, sp + 0x34u, m1c);
     put_float(game, sp + 0x38u, m2c);
     put_float(game, sp + 0x3Cu, constant);
-    return func_08B566BC(game, sp);
+    return PspLists_multiply_matrix(game, sp);
 }
 
 GT_FUNCTION(0x08B5706Cu, func_08B5706C, Void, (Game &)) {

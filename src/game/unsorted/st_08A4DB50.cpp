@@ -11,7 +11,6 @@
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B2.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/functions/08A4.hpp"
@@ -19,6 +18,10 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/lists.hpp"
+#include "gt/render/shapes.hpp"
+#include "gt/render/texture_copies.hpp"
 
 #include <algorithm>
 
@@ -184,14 +187,14 @@ GT_FUNCTION(0x08A50AC0u, func_08A50AC0, Void, (Game &game, Ptr<Object_08A4CDD8> 
     if (first_changed || state->f88 != second) {
         state->f84 = first;
         state->f88 = second;
-        func_08B544B0(game, data_08CF6930, data_08C8E8D0, first, second);
+        render::make_palette_copies(game, data_08CF6930, data_08C8E8D0, first, second);
     }
     const u32 current = func_08A50328(game, sub, key);
     const u32 previous = state->f8C;
     if (current == previous) return;
     state->f8C = current;
-    func_08B54694(game, current, data_08CF6930);
-    func_08B55B90(game);
+    render::copy_palettes(game, current, data_08CF6930);
+    render::flush_texture(game);
 }
 
 // Draws the sprite a0 as a quad from (f12, f13) to (f14, f15) with texture coordinates (f16, f17) to (f18, f19), using the
@@ -220,8 +223,8 @@ GT_FUNCTION(0x08A50CF4u, func_08A50CF4, Void,
             put_float(game, coordinates + 4u, v_top);
             put_float(game, coordinates + 8u, u_right);
             put_float(game, coordinates + 0xCu, v_bottom);
-            func_08B59838(game);
-            func_08B53D2C(game, 6u, texture, 2u, positions, coordinates);
+            render::send_pending(game);
+            render::draw_coloured_points(game, 6u, texture, 2u, positions, coordinates);
             return;
         }
         const float corners[4][2] = {{left, top}, {right, top}, {left, bottom}, {right, bottom}};
@@ -232,8 +235,8 @@ GT_FUNCTION(0x08A50CF4u, func_08A50CF4, Void,
             put_float(game, coordinates + i * 8u, texture_corners[i][0]);
             put_float(game, coordinates + i * 8u + 4u, texture_corners[i][1]);
         }
-        func_08B59838(game);
-        func_08B53D2C(game, 4u, texture, 4u, positions, coordinates);
+        render::send_pending(game);
+        render::draw_coloured_points(game, 4u, texture, 4u, positions, coordinates);
         return;
     }
     const float scale_y = renderer->f4C;
@@ -258,8 +261,8 @@ GT_FUNCTION(0x08A50CF4u, func_08A50CF4, Void,
     put_float(game, image + 0x10u, height);
     put_float(game, image + 0x18u, scaled_width);
     put_float(game, image + 0x1Cu, scaled_height);
-    func_08B59838(game);
-    func_08B53D2C(game, 6u, image, 2u, sprite_positions, sprite_coordinates);
+    render::send_pending(game);
+    render::draw_coloured_points(game, 6u, image, 2u, sprite_positions, sprite_coordinates);
 }
 
 // Resets the object a0: clears its fields up to +0x2F (the halfword at +0x1C becomes 0x400), runs 0x08B28D34 on the member at

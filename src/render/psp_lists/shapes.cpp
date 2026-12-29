@@ -110,7 +110,7 @@ void draw_points_h00(Runtime &rt, AllegrexContext &ctx, u32 primitive, u32 matri
 // Draws `count` (a2) 2D points (a3, 8 bytes each) through the 3x3 matrix a1 as the primitive a0: takes count 16-byte vertices
 // from the top of the graphics state's vertex area, puts the commands that draw them in the display list and returns the
 // advanced list pointer (0 when count is 0).
-GT_FUNCTION(0x08B53898u, func_08B53898, Void, (Game &game, u32 primitive, u32 matrix, u32 count, u32 points)) {
+GT_FUNCTION(0x08B53898u, PspLists_draw_points, Void, (Game &game, u32 shape, u32 matrix, u32 count, u32 points)) {
     if (count == 0u) return;
     const u32 vertices = render_state->vertices_top - count * 16u;
     render_state->vertices_top = vertices;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08B53898u, func_08B53898, Void, (Game &game, u32 primitive, u32 ma
     const u32 base = render::base_of(vertices);
     const u32 address = render::command(Command::Vertices, vertices);
     const u32 vertex_type = render::command(Command::VertexFormat, 0x00019Cu);
-    const u32 prim = render::draw(primitive, count);
+    const u32 prim = render::draw(shape, count);
     list->word[0] = base;
     list->word[1] = address;
     list->word[2] = vertex_type;
@@ -152,32 +152,33 @@ GT_FUNCTION(0x08B53898u, func_08B53898, Void, (Game &game, u32 primitive, u32 ma
     render_state->list = list + 0x10u;
 }
 
-// func_08B53978(prim, uv_matrix, count, uvs, t0 = words, t1 = colors, f12 = alpha): the general form of
-// func_08B53898 / func_08B53D2C. With `words` each vertex starts with two of its words (8 bytes a vertex) and is 24 bytes,
+// PspLists_draw_textured_points(prim, uv_matrix, count, uvs, t0 = words, t1 = colors, f12 = alpha): the general form of
+// PspLists_draw_points / PspLists_draw_coloured_points. With `words` each vertex starts with two of its words (8 bytes a vertex) and is 24 bytes,
 // type 0x19F; without, 16 bytes, type 0x19C. With `colors` (four floats a vertex) each vertex's colour is the colour
 // clamped to [0, 1] times (255, 255, 255, alpha x 255), packed to bytes (vsat0, vmul, vf2in 23, vi2uc) into the lane
-// before (u, v, z); without, the lane holds the float at the state block's +0x2C4 as func_08B53898. count 0 does nothing.
-GT_FUNCTION(0x08B53978u, func_08B53978, Void, (Game &game, u32 prim, u32 uv_matrix, u32 count, Ptr<Object_089C5148_3> uvs, Ptr<Object_089C5148_4> words, u32 colors, float f0)) {
+// before (u, v, z); without, the lane holds the float at the state block's +0x2C4 as PspLists_draw_points. count 0 does nothing.
+GT_FUNCTION(0x08B53978u, PspLists_draw_textured_points, Void, (Game &game, u32 shape, u32 matrix, u32 count, Ptr<Object_089C5148_3> points,
+            Ptr<Object_089C5148_4> texture_places, u32 colours, float opacity)) {
     if (count == 0u) return;
-    const bool wide = words != 0u;
+    const bool wide = texture_places != 0u;
     const u32 stride = wide ? 24u : 16u;
     const u32 vertices = render_state->vertices_top - count * stride;
     render_state->vertices_top = vertices;
-    if (colors != 0u) {
-        const u32 alpha = std::bit_cast<u32>(f0);
+    if (colours != 0u) {
+        const u32 alpha = std::bit_cast<u32>(opacity);
         v::unary(game.ctx, 0u, 0x01u, 0x00u, 4u);              // vmov.q C010, C000
         v::unary(game.ctx, 0u, 0x02u, 0x00u, 4u);              // vmov.q C020, C000
         if (wide) {
-            v::load_scalar(game.rt, game.ctx, 0x01u, uv_matrix);
+            v::load_scalar(game.rt, game.ctx, 0x01u, matrix);
             v::move_to(game.ctx, alpha, 0x60u);                // mtv S003
-            v::load_scalar(game.rt, game.ctx, 0x21u, uv_matrix + 0xCu);
-            v::load_scalar(game.rt, game.ctx, 0x41u, uv_matrix + 0x18u);
+            v::load_scalar(game.rt, game.ctx, 0x21u, matrix + 0xCu);
+            v::load_scalar(game.rt, game.ctx, 0x41u, matrix + 0x18u);
             v::unary(game.ctx, 0u, 0x04u, 0x00u, 4u);          // vmov.q C100, C000
-            v::load_scalar(game.rt, game.ctx, 0x02u, uv_matrix + 4u);
+            v::load_scalar(game.rt, game.ctx, 0x02u, matrix + 4u);
             v::load_half(game.ctx, 0x04u, 0x5BF8u);            // vfim.s S100, 255
-            v::load_scalar(game.rt, game.ctx, 0x22u, uv_matrix + 0x10u);
+            v::load_scalar(game.rt, game.ctx, 0x22u, matrix + 0x10u);
             v::load_half(game.ctx, 0x24u, 0x5BF8u);            // vfim.s S101, 255
-            v::load_scalar(game.rt, game.ctx, 0x42u, uv_matrix + 0x1Cu);
+            v::load_scalar(game.rt, game.ctx, 0x42u, matrix + 0x1Cu);
             v::load_half(game.ctx, 0x44u, 0x5BF8u);            // vfim.s S102, 255
             v::unary(game.ctx, 0u, 0x05u, 0x01u, 4u);          // vmov.q C110, C010
             v::binary(game.ctx, v::Binary::Mul, 0x64u, 0x64u, 0x04u, 1u);  // vmul.s S103, S103, S100
@@ -185,50 +186,50 @@ GT_FUNCTION(0x08B53978u, func_08B53978, Void, (Game &game, u32 prim, u32 uv_matr
             v::vector_init(game.ctx, 0x63u, 1u, false);        // vzero.s S033 (the blez's delay slot)
             for (u32 i = 0u; i < count && static_cast<s32>(count) > 0; ++i) {
                 const u32 at = vertices + 8u + 24u * i;
-                v::load_quad(game.rt, game.ctx, 0x01u, colors);     // lv.q C010
-                v::load_scalar(game.rt, game.ctx, 0x00u, uvs);
+                v::load_quad(game.rt, game.ctx, 0x01u, colours);     // lv.q C010
+                v::load_scalar(game.rt, game.ctx, 0x00u, points);
                 v::unary(game.ctx, 4u, 0x01u, 0x01u, 4u);      // vsat0.q C010, C010
-                v::load_scalar(game.rt, game.ctx, 0x20u, uvs + 4u);
-                put(game, at - 8u, bits(words->f0));
+                v::load_scalar(game.rt, game.ctx, 0x20u, points + 4u);
+                put(game, at - 8u, bits(texture_places->f0));
                 v::binary(game.ctx, v::Binary::Mul, 0x01u, 0x01u, 0x04u, 4u);  // vmul.q C010, C010, C100
-                put(game, at - 4u, bits(words->f4));
-                colors += 0x10u;
-                ++uvs;
+                put(game, at - 4u, bits(texture_places->f4));
+                colours += 0x10u;
+                ++points;
                 v::float_to_int(game.ctx, 16u, 0x01u, 0x01u, 23u, 4u);  // vf2in.q C010, C010, 23
                 v::pack_ints(game.ctx, 0u, 0x03u, 0x01u, 4u);  // vi2uc.q S030, C010
-                ++words;
+                ++texture_places;
                 v::dot(game.ctx, 0x23u, 0x05u, 0x00u, 3u);     // vdot.t S031, C110, C000
                 v::dot(game.ctx, 0x43u, 0x02u, 0x00u, 3u);     // vdot.t S032, C020, C000
                 v::store_quad_left(game.rt, game.ctx, 0x03u, at + 0xCu);
                 v::store_quad_right(game.rt, game.ctx, 0x03u, at);
             }
         } else {
-            v::load_scalar(game.rt, game.ctx, 0x01u, uv_matrix);
+            v::load_scalar(game.rt, game.ctx, 0x01u, matrix);
             v::move_to(game.ctx, alpha, 0x60u);                // mtv S003
-            v::load_scalar(game.rt, game.ctx, 0x21u, uv_matrix + 0xCu);
-            v::load_scalar(game.rt, game.ctx, 0x41u, uv_matrix + 0x18u);
+            v::load_scalar(game.rt, game.ctx, 0x21u, matrix + 0xCu);
+            v::load_scalar(game.rt, game.ctx, 0x41u, matrix + 0x18u);
             v::unary(game.ctx, 0u, 0x04u, 0x00u, 4u);          // vmov.q C100, C000
             v::vector_init(game.ctx, 0x45u, 1u, true);         // vone.s S112
             v::load_half(game.ctx, 0x04u, 0x5BF8u);            // vfim.s S100, 255
-            v::load_scalar(game.rt, game.ctx, 0x02u, uv_matrix + 4u);
+            v::load_scalar(game.rt, game.ctx, 0x02u, matrix + 4u);
             v::load_half(game.ctx, 0x24u, 0x5BF8u);            // vfim.s S101, 255
-            v::load_scalar(game.rt, game.ctx, 0x22u, uv_matrix + 0x10u);
+            v::load_scalar(game.rt, game.ctx, 0x22u, matrix + 0x10u);
             v::load_half(game.ctx, 0x44u, 0x5BF8u);            // vfim.s S102, 255
-            v::load_scalar(game.rt, game.ctx, 0x42u, uv_matrix + 0x1Cu);
+            v::load_scalar(game.rt, game.ctx, 0x42u, matrix + 0x1Cu);
             v::binary(game.ctx, v::Binary::Mul, 0x64u, 0x64u, 0x04u, 1u);  // vmul.s S103, S103, S100
             v::unary(game.ctx, 0u, 0x06u, 0x01u, 4u);          // vmov.q C120, C010
             v::vector_init(game.ctx, 0x63u, 1u, false);        // vzero.s S033 (the blez's delay slot)
             for (u32 i = 0u; i < count && static_cast<s32>(count) > 0; ++i) {
                 const u32 at = vertices + 16u * i;
-                v::load_quad(game.rt, game.ctx, 0x00u, colors);     // lv.q C000
+                v::load_quad(game.rt, game.ctx, 0x00u, colours);     // lv.q C000
                 v::unary(game.ctx, 0u, 0x01u, 0x05u, 4u);      // vmov.q C010, C110
-                v::load_scalar(game.rt, game.ctx, 0x01u, uvs);
+                v::load_scalar(game.rt, game.ctx, 0x01u, points);
                 v::unary(game.ctx, 4u, 0x00u, 0x00u, 4u);      // vsat0.q C000, C000
-                v::load_scalar(game.rt, game.ctx, 0x21u, uvs + 4u);
+                v::load_scalar(game.rt, game.ctx, 0x21u, points + 4u);
                 v::binary(game.ctx, v::Binary::Mul, 0x00u, 0x00u, 0x04u, 4u);  // vmul.q C000, C000, C100
                 v::unary(game.ctx, 0u, 0x05u, 0x01u, 4u);      // vmov.q C110, C010
-                colors += 0x10u;
-                ++uvs;
+                colours += 0x10u;
+                ++points;
                 v::float_to_int(game.ctx, 16u, 0x00u, 0x00u, 23u, 4u);  // vf2in.q C000, C000, 23
                 v::pack_ints(game.ctx, 0u, 0x03u, 0x00u, 4u);  // vi2uc.q S030, C000
                 v::dot(game.ctx, 0x23u, 0x06u, 0x05u, 3u);     // vdot.t S031, C120, C110
@@ -240,33 +241,33 @@ GT_FUNCTION(0x08B53978u, func_08B53978, Void, (Game &game, u32 prim, u32 uv_matr
     } else {
         v::unary(game.ctx, 0u, 0x01u, 0x00u, 4u);              // vmov.q C010, C000
         if (wide) {
-            v::load_scalar(game.rt, game.ctx, 0x00u, uv_matrix);
-            v::load_scalar(game.rt, game.ctx, 0x20u, uv_matrix + 0xCu);
-            v::load_scalar(game.rt, game.ctx, 0x40u, uv_matrix + 0x18u);
+            v::load_scalar(game.rt, game.ctx, 0x00u, matrix);
+            v::load_scalar(game.rt, game.ctx, 0x20u, matrix + 0xCu);
+            v::load_scalar(game.rt, game.ctx, 0x40u, matrix + 0x18u);
             v::load_scalar(game.rt, game.ctx, 0x02u, address_of(render_state->colour));
         } else {
             v::load_scalar(game.rt, game.ctx, 0x02u, address_of(render_state->colour));
-            v::load_scalar(game.rt, game.ctx, 0x00u, uv_matrix);
-            v::load_scalar(game.rt, game.ctx, 0x20u, uv_matrix + 0xCu);
-            v::load_scalar(game.rt, game.ctx, 0x40u, uv_matrix + 0x18u);
+            v::load_scalar(game.rt, game.ctx, 0x00u, matrix);
+            v::load_scalar(game.rt, game.ctx, 0x20u, matrix + 0xCu);
+            v::load_scalar(game.rt, game.ctx, 0x40u, matrix + 0x18u);
         }
-        v::load_scalar(game.rt, game.ctx, 0x01u, uv_matrix + 4u);
+        v::load_scalar(game.rt, game.ctx, 0x01u, matrix + 4u);
         v::vector_init(game.ctx, 0x62u, 1u, false);            // vzero.s S023
         v::vector_init(game.ctx, 0x43u, 1u, true);             // vone.s S032
-        v::load_scalar(game.rt, game.ctx, 0x21u, uv_matrix + 0x10u);
-        v::load_scalar(game.rt, game.ctx, 0x41u, uv_matrix + 0x1Cu);
+        v::load_scalar(game.rt, game.ctx, 0x21u, matrix + 0x10u);
+        v::load_scalar(game.rt, game.ctx, 0x41u, matrix + 0x1Cu);
         v::unary(game.ctx, 0u, 0x04u, 0x00u, 4u);              // vmov.q C100, C000 (the blez's delay slot)
         for (u32 i = 0u; i < count && static_cast<s32>(count) > 0; ++i) {
             const u32 at = wide ? vertices + 8u + 24u * i : vertices + 16u * i;
             v::unary(game.ctx, 0u, 0x00u, 0x03u, 4u);          // vmov.q C000, C030
-            v::load_scalar(game.rt, game.ctx, 0x00u, uvs);
-            v::load_scalar(game.rt, game.ctx, 0x20u, uvs + 4u);
+            v::load_scalar(game.rt, game.ctx, 0x00u, points);
+            v::load_scalar(game.rt, game.ctx, 0x20u, points + 4u);
             if (wide) {
-                put(game, at - 8u, bits(words->f0));
-                put(game, at - 4u, bits(words->f4));
-                ++words;
+                put(game, at - 8u, bits(texture_places->f0));
+                put(game, at - 4u, bits(texture_places->f4));
+                ++texture_places;
             }
-            ++uvs;
+            ++points;
             v::unary(game.ctx, 0u, 0x03u, 0x00u, 4u);          // vmov.q C030, C000
             v::dot(game.ctx, 0x22u, 0x04u, 0x03u, 3u);         // vdot.t S021, C100, C030
             v::dot(game.ctx, 0x42u, 0x01u, 0x03u, 3u);         // vdot.t S022, C010, C030
@@ -274,12 +275,12 @@ GT_FUNCTION(0x08B53978u, func_08B53978, Void, (Game &game, u32 prim, u32 uv_matr
             v::store_quad_right(game.rt, game.ctx, 0x02u, at);
         }
     }
-    emit_primitive(game, prim, count, vertices, wide ? 0x19Fu : 0x19Cu);
+    emit_primitive(game, shape, count, vertices, wide ? 0x19Fu : 0x19Cu);
 }
 
 // Draws `count` (a2) 2D points (a3) through the 3x3 matrix a1 as the primitive a0, with 8 bytes of color each when t0 is not 0.
-GT_FUNCTION(0x08B53D2Cu, func_08B53D2C, Void, (Game &game, u32 a0, Ptr<Object_08B53D2C_1> a1, u32 count, u32 a3, u32 a4)) {
-    if (count != 0u) draw_points_h00(game.rt, game.ctx, a0, a1, count, a3, a4);
+GT_FUNCTION(0x08B53D2Cu, PspLists_draw_coloured_points, Void, (Game &game, u32 shape, Ptr<Object_08B53D2C_1> matrix, u32 count, u32 points, u32 colours)) {
+    if (count != 0u) draw_points_h00(game.rt, game.ctx, shape, matrix, count, points, colours);
 }
 
 // Writes a3's two coordinates per vertex and a colour into a new block of a1 vertices of the display list and appends

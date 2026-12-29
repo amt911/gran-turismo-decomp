@@ -6,10 +6,11 @@
 #include "gt/types/08C4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/visibility.hpp"
 
 #include <algorithm>
 
@@ -139,7 +140,7 @@ GT_FUNCTION(0x08C437F8u, func_08C437F8, Word, (Game &game, Ptr<Object_088853F0_1
                 block = frame.at(0u);
             }
             const float value = stream_float_468(game, start + 0xDu);
-            const float scale = func_08B5420C(game, block, g_08CE0A08);
+            const float scale = render::size_on_screen_with(game, block, g_08CE0A08);
             spacing = psp_mul(value, scale) * 1000.0f;
             next = cursor->f0;
         }
@@ -170,7 +171,7 @@ GT_FUNCTION(0x08C437F8u, func_08C437F8, Word, (Game &game, Ptr<Object_088853F0_1
     case 11: {  // a run of 12-byte entries, followed by a jump taken when they are not accepted
         const u32 count = start->f1;
         cursor->f0 = start + 2u + count * 12u;
-        if ((context->f28 & 1u) == 0u && func_08B543B4(game, count, start + 2u) == 0u) {
+        if ((context->f28 & 1u) == 0u && render::any_point_visible(game, count, start + 2u) == 0u) {
             jump_relative_468(game, cursor, cursor->f0);
         } else {
             cursor->f0 = cursor->f0 + 2u;
@@ -181,25 +182,25 @@ GT_FUNCTION(0x08C437F8u, func_08C437F8, Word, (Game &game, Ptr<Object_088853F0_1
     case 13: {
         const u32 value = start->f1;
         cursor->f0 = start + 2u;
-        func_08B56A00(game, value);
+        render::select_matrices(game, value);
         break;
     }
 
     case 14:
-        func_08B569A0(game);
+        render::push_matrix(game);
         break;
 
     case 15:
-        func_08B56940(game);
+        render::pop_matrix(game);
         break;
 
     case 16:
-        func_08B568DC(game, start + 1u);
+        render::load_matrix(game, start + 1u);
         cursor->f0 = cursor->f0 + 0x40u;
         break;
 
     case 17:
-        func_08B565F8(game, start + 1u);
+        render::multiply_matrix_unaligned(game, start + 1u);
         cursor->f0 = cursor->f0 + 0x40u;
         break;
 
@@ -219,7 +220,7 @@ GT_FUNCTION(0x08C437F8u, func_08C437F8, Word, (Game &game, Ptr<Object_088853F0_1
         const float z = stream_float_468(game, start + 9u);
         const float w = stream_float_468(game, start + 0xDu);
         cursor->f0 = start + 0x11u;
-        func_08B56250(game, x, y, z, w);
+        render::rotate(game, x, y, z, w);
         break;
     }
 
@@ -260,7 +261,7 @@ GT_FUNCTION(0x08C437F8u, func_08C437F8, Word, (Game &game, Ptr<Object_088853F0_1
     case 45: {
         const u32 entry = table_entry();
         cursor->f0 = start + 3u;
-        func_08B565F8(game, entry);
+        render::multiply_matrix_unaligned(game, entry);
         break;
     }
 
@@ -282,7 +283,7 @@ GT_FUNCTION(0x08C437F8u, func_08C437F8, Word, (Game &game, Ptr<Object_088853F0_1
         const float y = entry->y;
         const float z = entry->z;
         const float w = entry->w;
-        func_08B56250(game, x, y, z, w);
+        render::rotate(game, x, y, z, w);
         break;
     }
 
@@ -330,7 +331,7 @@ GT_FUNCTION(0x08C437F8u, func_08C437F8, Word, (Game &game, Ptr<Object_088853F0_1
     }
 
     case 62:
-        func_08B569A0(game);
+        render::push_matrix(game);
         cursor->f0 = cursor->f0 + 2u;
         break;
 
@@ -339,13 +340,13 @@ GT_FUNCTION(0x08C437F8u, func_08C437F8, Word, (Game &game, Ptr<Object_088853F0_1
         const float y = stream_float_468(game, start + 5u);
         const float z = stream_float_468(game, start + 9u);
         cursor->f0 = start + 0xDu;
-        func_08B56364(game, x, y, z);
+        render::translate(game, x, y, z);
         const Ptr<Object_08C437F8_base> second = cursor->f0;
         const float second_x = stream_float_468(game, second);
         const float second_y = stream_float_468(game, second + 4u);
         const float second_z = stream_float_468(game, second + 8u);
         cursor->f0 = second + 0xCu;
-        func_08B562E0(game, second_x, second_y, second_z);
+        render::scale(game, second_x, second_y, second_z);
         break;
     }
 

@@ -17,11 +17,12 @@
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08B0.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C2.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/transforms.hpp"
 
 
 namespace gt::game {
@@ -149,8 +150,8 @@ GT_FUNCTION(0x08B05444u, func_08B05444, Void, (Game &game, Ptr<Object_08AFD524> 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     const bool flagged = (self->fE2 & 4u) != 0u;
-    func_08B5A838(game, flagged ? 0.0f : 1.0f, flagged ? 1.0f : 0.0f, 0.0f, 1.0f);
-    func_08B569A0(game);
+    render::set_colour_from(game, flagged ? 0.0f : 1.0f, flagged ? 1.0f : 0.0f, 0.0f, 1.0f);
+    render::push_matrix(game);
     const u64 value = func_08C45F08(game, self, self + 0x20u);
     const Ptr<Vector4> low = static_cast<u32>(value);
     const Ptr<Vector3> high = static_cast<u32>(value >> 32);
@@ -159,9 +160,9 @@ GT_FUNCTION(0x08B05444u, func_08B05444, Void, (Game &game, Ptr<Object_08AFD524> 
     local_0 = low;
     local_4 = high;
     func_08C46184(game, frame.at(8u), low, high);
-    func_08B566BC(game, frame.at(8u));
+    render::multiply_matrix(game, frame.at(8u));
     func_08B053E8(game, self->fD8);
-    func_08B56940(game);
+    render::pop_matrix(game);
 }
 
 } // namespace gt::game

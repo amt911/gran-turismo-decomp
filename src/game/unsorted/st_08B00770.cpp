@@ -6,11 +6,11 @@
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B3.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/drawing.hpp"
 
 #include <algorithm>
 
@@ -267,7 +267,7 @@ GT_FUNCTION(0x08B05370u, func_08B05370, Void, (Game &game, Ptr<Object_08B05370> 
     for (s32 done = 0; done < signed_of(bit_field(self->f1FC, 25u, 5u)); ++done, ++pair) {
         const u32 first = pair->f0;
         const u32 second = pair->f1;
-        func_08B556C0(game, self + first * 16u, self + second * 16u);
+        render::draw_line(game, self + first * 16u, self + second * 16u);
     }
 }
 

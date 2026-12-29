@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B58D08u, func_08B58D08, Void, (Game &game, u32 a0, u32 a1, u32 a
     func_08B589A0(game, &render_state);
 }
 
-GT_FUNCTION(0x08B58E1Cu, func_08B58E1C, Word, (Game &game)) {
+GT_FUNCTION(0x08B58E1Cu, PspLists_drawn_picture, Word, (Game &game)) {
     return render_state->picture;
 }
 
@@ -96,8 +96,8 @@ GT_FUNCTION(0x08B58E28u, func_08B58E28, Void, (Game &game, u32 a0, u32 a1, u32 a
 
 // Restarts the display list for the object a0 (or, when a0 is null, the one the graphics state keeps at +0x2D4) and
 // stores what platform::ge_list_enqueue answers at state+0x34.
-GT_FUNCTION(0x08B58E84u, func_08B58E84, Void, (Game &game, Ptr<render::OpenList> a0)) {
-    Ptr<render::OpenList> object = a0;
+GT_FUNCTION(0x08B58E84u, PspLists_send_list, Void, (Game &game, Ptr<render::OpenList> list)) {
+    Ptr<render::OpenList> object = list;
     const Ptr<render::State> state = &render_state;
     GT_FRAME(0x10u);
     if (object == 0u) object = state->ended_list;
@@ -107,12 +107,12 @@ GT_FUNCTION(0x08B58E84u, func_08B58E84, Void, (Game &game, Ptr<render::OpenList>
     state->sent_list = list_id;
 }
 
-// func_08B58EE4: closes the graphics library's display list. func_08B59ED0(0x08D6DE70), then at the state block
+// PspLists_end_list: closes the graphics library's display list. func_08B59ED0(0x08D6DE70), then at the state block
 // (0x08D6CE00): +0x2D4 = +0x2D0; the GE commands FINISH (0x0F) and END (0x0C) are written at the write pointer, which moves
 // past them; +0x2D0 = the next entry of the list it points to ((+0x2D0)->+4), and when there is one, its +0xC
 // object gets the two words that point the GE at the new write pointer (0x10 with the high byte, 0x08 with the low 24
 // bits). When +0x64 is 0 it tail-calls the import at platform::dcache_writeback_all (after vflush / sync, which a host does not need).
-GT_FUNCTION(0x08B58EE4u, func_08B58EE4, Void, (Game &game)) {
+GT_FUNCTION(0x08B58EE4u, PspLists_end_list, Void, (Game &game)) {
     u32 answer = 0u;
     GT_FRAME(0x10u);
     func_08B59ED0(game, address_of(render_state->video_blocks));
@@ -136,12 +136,12 @@ GT_FUNCTION(0x08B58EE4u, func_08B58EE4, Void, (Game &game)) {
     platform::dcache_writeback_all(game);
 }
 
-// func_08B58F84(): the graphics library starts a new display-list node: when a previous node (state + 0x2D0) exists its word +0xC gets the list pointer and the list pointer moves on by 8; then a 16-byte node
+// PspLists_begin_list(): the graphics library starts a new display-list node: when a previous node (state + 0x2D0) exists its word +0xC gets the list pointer and the list pointer moves on by 8; then a 16-byte node
 // {0, previous, next, 0} is taken from the list (pointer += 0x10) and becomes the current node, the list gets the command words 0x13000000, 0x10000000, 0x3C000000 and the block of twelve words of 0x3D...
 // (0x3D3F8000 in three of them), the flag word (+0x6C) becomes 0xFFF, bits 0-2 of the halfword at +0xFF8 are set, +0x44 / +0x48 = 0x3FFFF and the words +0x38, +0x3C, +0x12D0..+0x12DC are cleared.
 // v0 = the new node, v1 = the new halfword.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a previous node (the word at state + 0x2D0 non-zero: its +0xC gets the list pointer, which moves on by 8).
-GT_FUNCTION(0x08B58F84u, func_08B58F84, Void, (Game &game)) {
+GT_FUNCTION(0x08B58F84u, PspLists_begin_list, Void, (Game &game)) {
     constexpr u32 kOne = render::command(Command::ViewMatrix, 1.0f);
     if (render_state->open_list != 0u) {
         const Ptr<render::List> jump = render_state->list;
@@ -177,16 +177,16 @@ GT_FUNCTION(0x08B58F84u, func_08B58F84, Void, (Game &game)) {
     render_state->f12D0[2u] = 0u;
 }
 
-// func_08B5908C(a, b): the graphics state takes +84 = +92 = a, +88 = b, +96 = a + b, +720 = 0; when the word +100 is nonzero, a memory barrier and
+// PspLists_set_list_memory(a, b): the graphics state takes +84 = +92 = a, +88 = b, +96 = a + b, +720 = 0; when the word +100 is nonzero, a memory barrier and
 // func_08C7AAD8(a, b) (tail call); else v0 = the state's address.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): the word +100 zero (returns; v0 stays the state's address, which
 // the function leaves in r2).
-GT_FUNCTION(0x08B5908Cu, func_08B5908C, Void, (Game &game, u32 a, u32 b)) {
+GT_FUNCTION(0x08B5908Cu, PspLists_set_list_memory, Void, (Game &game, u32 start, u32 bytes)) {
     const u32 enabled = render_state->uncached;
-    render_state->vertices_top = a + b;
-    render_state->block = a;
-    render_state->block_bytes = b;
-    render_state->list = a;
+    render_state->vertices_top = start + bytes;
+    render_state->block = start;
+    render_state->block_bytes = bytes;
+    render_state->list = start;
     render_state->open_list = 0u;
     if (enabled == 0u) return;
     game.rt.memory().memory_barrier();
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08B5908Cu, func_08B5908C, Void, (Game &game, u32 a, u32 b)) {
 
 // ---- 0x08B590D0: resets the graphics library's state — platform::ge_draw_sync(0), then platform::ge_list_sync(word(0x08D6CE00 + 0x34), 0)
 // when that word is set, and the word is cleared. v0 is that call's result, or 0. ----
-GT_FUNCTION(0x08B590D0u, func_08B590D0, Void, (Game &game)) {
+GT_FUNCTION(0x08B590D0u, PspLists_wait_for_list, Void, (Game &game)) {
     GT_FRAME(0x10u);
     platform::ge_draw_sync(game, 0u);
     const u32 handle = render_state->sent_list;
@@ -536,8 +536,8 @@ GT_FUNCTION(0x08B597B4u, func_08B597B4, Void, (Game &game, Ptr<render::State> se
     self->list = list;
 }
 
-// func_08B59838(): the flag word +0x6C of the state; when nonzero, func_08B59118(state, flags) (tail call).
-GT_FUNCTION(0x08B59838u, func_08B59838, Void, (Game &game)) {
+// PspLists_send_pending(): the flag word +0x6C of the state; when nonzero, func_08B59118(state, flags) (tail call).
+GT_FUNCTION(0x08B59838u, PspLists_send_pending, Void, (Game &game)) {
     const u32 flags = render_state->pending;
     if (flags == 0u) return;
     func_08B59118(game, &render_state, flags);
@@ -574,7 +574,7 @@ GT_FUNCTION(0x08B5985Cu, func_08B5985C, Word, (Game &game, Ptr<render::State> se
 }
 
 // Calls platform::display_wait_vblank_start_cb `count` times (signed; none when not positive) and returns the word at 0x08D6CE20.
-GT_FUNCTION(0x08B599E0u, func_08B599E0, Word, (Game &game, u32 count)) {
+GT_FUNCTION(0x08B599E0u, PspLists_wait_vblanks, Word, (Game &game, u32 count)) {
     GT_FRAME(0x10u);
     for (s32 index = 0; index < static_cast<s32>(count); ++index) platform::display_wait_vblank_start_cb(game);
     return render_state->vblanks;
@@ -583,15 +583,15 @@ GT_FUNCTION(0x08B599E0u, func_08B599E0, Word, (Game &game, u32 count)) {
 // 0x08B59A24 (a0 = a count, a1 = a base, a2 = a flag byte): with a positive count, wait until the graphics state's
 // counter at 0x08D6CE20 has moved a0 (minus one when the flag is zero) past a1, polling func_08C7AC18; a zero flag
 // polls once more. v0 = the counter.
-GT_FUNCTION(0x08B59A24u, func_08B59A24, Word, (Game &game, u32 count, u32 base, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x08B59A24u, PspLists_wait_vblanks_since, Word, (Game &game, u32 count, u32 start, u32 past)) {
+    const u32 flag = past & 0xFFu;
     GT_FRAME(0x20u);
     if (signed_of(count) > 0) {
         const u32 wanted = count - (flag < 1u ? 1u : 0u);
-        if ((render_state->vblanks - base) < wanted) {
+        if ((render_state->vblanks - start) < wanted) {
             do {
                 platform::display_wait_vblank_start_cb(game);
-            } while ((render_state->vblanks - base) < wanted);
+            } while ((render_state->vblanks - start) < wanted);
         }
     }
     if (flag == 0u) platform::display_wait_vblank_start_cb(game);

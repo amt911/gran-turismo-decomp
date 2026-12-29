@@ -38,6 +38,14 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C0.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/lights.hpp"
+#include "gt/render/lists.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/pixels.hpp"
+#include "gt/render/shapes.hpp"
+#include "gt/render/textures.hpp"
+#include "gt/render/transforms.hpp"
 
 #include <bit>
 
@@ -208,7 +216,7 @@ GT_FUNCTION(0x089C44B0u, func_089C44B0, Void, (Game &game, Ptr<Object_089771F4> 
 }
 
 GT_FUNCTION(0x089C4558u, func_089C4558, Word, (Game &game, u32 a0)) {
-    return func_08B599E0(game, a0);
+    return render::wait_vblanks(game, a0);
 }
 
 GT_FUNCTION(0x089C4560u, func_089C4560, Word, (Game &game)) {
@@ -230,23 +238,23 @@ GT_FUNCTION(0x089C460Cu, func_089C460C, Word, (Game &game, Ptr<Object_089C460C> 
 }
 
 // func_089C4614(): resets the GU state for 2D drawing — states 100..120 on, 109 / 105 off, full colour
-// masks, the viewport (func_08B55EF4 with the screen size at 0x08CDE760 / 0x08CDE764, depth 0..100).
+// masks, the viewport (render::orthographic with the screen size at 0x08CDE760 / 0x08CDE764, depth 0..100).
 GT_FUNCTION(0x089C4614u, func_089C4614, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08B587F8(game, 0u);
+        (void)render::set_front_face(game, 0u);
         for (const u32 state : {100u, 106u, 2u, 108u, 0x8002u, 111u, 112u, 113u, 116u, 117u, 120u})
-            (void)func_08B54FB8(game, state);
-        (void)func_08B58874(game, 109u);
-        (void)func_08B58874(game, 105u);
-        (void)func_08B58AD0(game, 1u, 1u, 1u, 1u);
-        (void)func_08B58A74(game, 0u);
-        (void)func_08B56A00(game, 1u);
-        (void)func_08B56510(game);
-        (void)func_08B55EF4(game, 0.0f, g_08CDE764, g_08CDE760, 0.0f, 0.0f, 100.0f);
-        func_08B56A00(game, 0u);
+            (void)render::disable(game, state);
+        (void)render::enable(game, 109u);
+        (void)render::enable(game, 105u);
+        (void)render::set_colour_written(game, 1u, 1u, 1u, 1u);
+        (void)render::set_depth_written(game, 0u);
+        (void)render::select_matrices(game, 1u);
+        (void)render::load_identity(game);
+        (void)render::orthographic(game, 0.0f, g_08CDE764, g_08CDE760, 0.0f, 0.0f, 100.0f);
+        render::select_matrices(game, 0u);
     }
-    func_08B56510(game);
+    render::load_identity(game);
 }
 
 // func_089C46F4(this, const float rgba[4]): packs rgba scaled by the current entry's width, stores
@@ -259,17 +267,17 @@ GT_FUNCTION(0x089C46F4u, func_089C46F4, Word, (Game &game, Ptr<Object_08809BB0_1
         packed = func_08964254(game, rgba, width);
     }
     self->f178.f8 = packed;
-    return func_08B57DE8(game, packed);
+    return render::set_colour(game, packed);
 }
 
-// func_089C4738(this, const float rect[4], blend): GU sprite state (func_08B583D0(1, 128 when blending, 128),
-// func_08B58388) and the rect drawn as two vertices of the template at 0x08C8CC30 (func_08B53898(6, ...)).
+// func_089C4738(this, const float rect[4], blend): GU sprite state (render::set_stencil_test(1, 128 when blending, 128),
+// render::set_stencil_action) and the rect drawn as two vertices of the template at 0x08C8CC30 (render::draw_points(6, ...)).
 GT_FUNCTION(0x089C4738u, func_089C4738, Void, (Game &game, Ptr<Object_08809BB0_1>, Ptr<Vector4> rect, u32 a2)) {
     const bool blend = (a2 & 0xFFu) != 0u;
     GT_FRAME(0x50u);
     GT_LOCAL(u32[4], local_0, 0u);
-    (void)func_08B583D0(game, 1u, blend ? 128u : 0u, 128u);
-    (void)func_08B58388(game, 0x8000u, 0x8000u, 0x8023u);
+    (void)render::set_stencil_test(game, 1u, blend ? 128u : 0u, 128u);
+    (void)render::set_stencil_action(game, 0x8000u, 0x8000u, 0x8023u);
     const float x = rect->x, y = rect->y;
     const float right = x + rect->z, bottom = y + rect->w;
     local_0[0] = std::bit_cast<u32>(x);
@@ -277,42 +285,42 @@ GT_FUNCTION(0x089C4738u, func_089C4738, Void, (Game &game, Ptr<Object_08809BB0_1
     local_0[2] = std::bit_cast<u32>(right);
     local_0[3] = std::bit_cast<u32>(bottom);
     for (u32 i = 0; i < 36u; i += 4u) put(game, frame.at(16u + i), word(game, data_08C8CC30 + i));
-    (void)func_08B59838(game);
-    func_08B53898(game, 6u, frame.at(16u), 2u, address_of(local_0[0]));
+    (void)render::send_pending(game);
+    render::draw_points(game, 6u, frame.at(16u), 2u, address_of(local_0[0]));
 }
 
 // func_08B2EFF0 with other constants:
 GT_FUNCTION(0x089C4808u, func_089C4808, Word, (Game &game)) {
-    return func_08B54FB8(game, 0x71u);
+    return render::disable(game, 0x71u);
 }
 
 // Runs the same routine for 0x8002 and then for 0x6F.
 GT_FUNCTION(0x089C48B4u, func_089C48B4, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        func_08B54FB8(game, 0x8002u);
+        render::disable(game, 0x8002u);
     }
-    return func_08B54FB8(game, 0x6Fu);
+    return render::disable(game, 0x6Fu);
 }
 
 GT_FUNCTION(0x089C48D4u, func_089C48D4, Word, (Game &game)) {
-    return func_08B58874(game, 0x77u);
+    return render::enable(game, 0x77u);
 }
 
 GT_FUNCTION(0x089C48DCu, func_089C48DC, Word, (Game &game)) {
-    return func_08B54FB8(game, 0x77u);
+    return render::disable(game, 0x77u);
 }
 
 // func_089C4990(this, float out[4], const float rect[4]): the rect projected to screen pixels through the
-// current GU matrix (func_08B567F4) and screen size (func_08B551D0): x, y, width, height.
+// current GU matrix (render::store_matrix) and screen size (render::get_viewport): x, y, width, height.
 GT_FUNCTION(0x089C4990u, func_089C4990, Void, (Game &game, Ptr<Object_08809BB0_1>, Ptr<Object_089C4990_1> out, Ptr<Vector4> rect)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    (void)func_08B551D0(game, 0u, 0u, address_of(local_0), address_of(local_4));
-    (void)func_08B56A00(game, 1u);
-    (void)func_08B567F4(game, frame.at(8u));
-    (void)func_08B56A00(game, 0u);
+    (void)render::get_viewport(game, 0u, 0u, address_of(local_0), address_of(local_4));
+    (void)render::select_matrices(game, 1u);
+    (void)render::store_matrix(game, frame.at(8u));
+    (void)render::select_matrices(game, 0u);
     const float y = rect->y, h = rect->w, x = rect->x, w = rect->z;
     const float m5 = float_at(game, frame.at(28u)), m0 = float_at(game, frame.at(8u));
     const float m13 = float_at(game, frame.at(60u)), m12 = float_at(game, frame.at(56u));
@@ -337,9 +345,9 @@ GT_FUNCTION(0x089C4A98u, func_089C4A98, Void, (Game &)) {
 // 0x089C4AA0: first = 0x08B55100(self), stored at *a1; second = 0x08B55108(self), stored at *a2; returns second.
 GT_FUNCTION(0x089C4AA0u, func_089C4AA0, Word, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089C4AA0_1> first_out, Ptr<Object_089C4AA0_2> second_out)) {
     GT_FRAME(0x10u);
-    const u32 first = func_08B55100(game);
+    const u32 first = render::screen_width(game);
     first_out->f0 = first;
-    const u32 second = func_08B55108(game);
+    const u32 second = render::screen_height(game);
     second_out->f0 = second;
     return second;
 }
@@ -444,23 +452,23 @@ GT_FUNCTION(0x089C4FD4u, func_089C4FD4, Word, (Game &game, Ptr<Object_089C4FD4> 
 }
 
 // func_089C507C(this): when the list +0x12C..+0x130 is not empty, draws func_089ABBB0(this) with GU
-// state 113 off (func_08B58AD0(0, 0, 0, 0) masks), then restores it: masks (1, 1, 1, 1), state 113,
-// func_08B583D0(2, 0, 128) and func_08B58388(0x8000, 0x8000, 0x8000).
+// state 113 off (render::set_colour_written(0, 0, 0, 0) masks), then restores it: masks (1, 1, 1, 1), state 113,
+// render::set_stencil_test(2, 0, 128) and render::set_stencil_action(0x8000, 0x8000, 0x8000).
 GT_FUNCTION(0x089C507Cu, func_089C507C, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
     if (self->f12C.f0 == self->f12C.f4) {
         return;
     }
     {
         GT_FRAME(0x10u);
-        (void)func_08B58AD0(game, 0u, 0u, 0u, 0u);
-        (void)func_08B58874(game, 113u);
+        (void)render::set_colour_written(game, 0u, 0u, 0u, 0u);
+        (void)render::enable(game, 113u);
         (void)func_089ABBB0(game, pointer_cast<Object_089A8CA8>(self));
-        (void)func_08B54FB8(game, 113u);
-        (void)func_08B58AD0(game, 1u, 1u, 1u, 1u);
-        (void)func_08B58874(game, 113u);
-        func_08B583D0(game, 2u, 0u, 128u);
+        (void)render::disable(game, 113u);
+        (void)render::set_colour_written(game, 1u, 1u, 1u, 1u);
+        (void)render::enable(game, 113u);
+        render::set_stencil_test(game, 2u, 0u, 128u);
     }
-    func_08B58388(game, 0x8000u, 0x8000u, 0x8000u);
+    render::set_stencil_action(game, 0x8000u, 0x8000u, 0x8000u);
 }
 
 // Whether both counts of the block at +0x188 are positive.
@@ -471,8 +479,8 @@ GT_FUNCTION(0x089C5120u, func_089C5120, Word, (Game &game, Ptr<Object_08809BB0_1
     return result;
 }
 
-// func_089C54B8(self): self[0x25C] <= 0: v0 = self[0x18C]; when that is above 0 (signed) func_08AFAC7C(self + 0x188) runs and v0 is its answer. Otherwise o = func_08AFAA04(self), (w, h) = (o[0x18], o[0x1C]): func_08AFAC7C(self + 0x188), func_08AFAD8C(self + 0x188, w, h, o[0xC], 0, 0), the slot 0x24 of o fills 0x88 bytes at sp + 0x90 (a0 = sp + 0x90, a1 = o), which are copied to sp + 0 and given to func_08B52578(sp);
-// func_08B58874(2), func_08B54FB8(0x6D), func_08B5A838(1.0f x4), func_08AFA5C0(self + 0x188), func_089C5394(f12..f19 = 0, 0, (float)w, (float)h, 0, 0, (float)w, (float)h), func_08B58874(0x6D), func_08B54FB8(2), the slot 0x18 of o, q = func_08AFAA78(self + 0x188, 0) and q[8] = (float)(int)self[0x18C] * 2^-9, q[0xC] = (float)(int)self[0x190] * 2^-9; v0 = q.
+// func_089C54B8(self): self[0x25C] <= 0: v0 = self[0x18C]; when that is above 0 (signed) func_08AFAC7C(self + 0x188) runs and v0 is its answer. Otherwise o = func_08AFAA04(self), (w, h) = (o[0x18], o[0x1C]): func_08AFAC7C(self + 0x188), func_08AFAD8C(self + 0x188, w, h, o[0xC], 0, 0), the slot 0x24 of o fills 0x88 bytes at sp + 0x90 (a0 = sp + 0x90, a1 = o), which are copied to sp + 0 and given to render::use_texture(sp);
+// render::enable(2), render::disable(0x6D), render::set_colour_from(1.0f x4), func_08AFA5C0(self + 0x188), func_089C5394(f12..f19 = 0, 0, (float)w, (float)h, 0, 0, (float)w, (float)h), render::enable(0x6D), render::disable(2), the slot 0x18 of o, q = func_08AFAA78(self + 0x188, 0) and q[8] = (float)(int)self[0x18C] * 2^-9, q[0xC] = (float)(int)self[0x190] * 2^-9; v0 = q.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x089C54B8u, func_089C54B8, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     u32 result = 0u;
@@ -491,16 +499,16 @@ GT_FUNCTION(0x089C54B8u, func_089C54B8, Word, (Game &game, Ptr<Object_08809BB0_1
     func_08AFAD8C(game, block, width, height, object->fC, 0u, 0u);
     call_pointer(game, object->f0->f24, {frame.at(0x90u), object});
     for (u32 offset = 0u; offset != 0x88u; offset += 4u) put(game, frame.at(offset), word(game, frame.at(0x90u + offset)));
-    func_08B52578(game, frame.at(0u));
-    func_08B58874(game, 2u);
-    func_08B54FB8(game, 0x6Du);
-    func_08B5A838(game, 1.0f, 1.0f, 1.0f, 1.0f);
+    render::use_texture(game, frame.at(0u));
+    render::enable(game, 2u);
+    render::disable(game, 0x6Du);
+    render::set_colour_from(game, 1.0f, 1.0f, 1.0f, 1.0f);
     func_08AFA5C0(game, block);
     const float fw = static_cast<float>(signed_of(width));
     const float fh = static_cast<float>(signed_of(height));
     func_089C5394(game, 0.0f, 0.0f, fw, fh, 0.0f, 0.0f, fw, fh);
-    func_08B58874(game, 0x6Du);
-    func_08B54FB8(game, 2u);
+    render::enable(game, 0x6Du);
+    render::disable(game, 2u);
     call_pointer(game, object->f0->f18, {object});
     const Ptr<Object_089C54B8_q> q = func_08AFAA78(game, block);
     const float scale = std::bit_cast<float>(0x3B000000u);

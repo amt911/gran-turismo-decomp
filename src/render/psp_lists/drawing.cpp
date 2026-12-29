@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B54F54u, func_08B54F54, Word, (Game &game, Ptr<render::State> se
 
 // The graphics library's enable / disable table: a state number maps to a bit of the state block, which func_08B54F54 sets.
 // 0x77 and 0x78 clear a byte (+0x148 / +0x240) and set a flag of the flag word (+0x6C) themselves; other states touch nothing.
-GT_FUNCTION(0x08B54FB8u, func_08B54FB8, Word, (Game &game, u32 state)) {
+GT_FUNCTION(0x08B54FB8u, PspLists_disable, Word, (Game &game, u32 what)) {
     constexpr Ptr<render::State> gu_state = &render_state;
     const auto set_bit = [&](u32 bit) { return func_08B54F54(game, gu_state, 1u << (bit & 31u)); };
     const auto set_state_flag = [&](Ptr<u8> byte, u32 flag) {
@@ -100,20 +100,20 @@ GT_FUNCTION(0x08B54FB8u, func_08B54FB8, Word, (Game &game, u32 state)) {
         gu_state->pending = flags;
         return flags;
     };
-    const u32 index = state - 0x64u;
-    if (state < 0x6Eu) {
-        if (state >= 0x6Cu) return set_bit(index);
-        if (state == 2u) return set_bit(7u);
-        if (state >= 2u && index < 7u) return set_bit(index);
+    const u32 index = what - 0x64u;
+    if (what < 0x6Eu) {
+        if (what >= 0x6Cu) return set_bit(index);
+        if (what == 2u) return set_bit(7u);
+        if (what >= 2u && index < 7u) return set_bit(index);
         return 0u;
     }
-    if (state == 0x77u) return set_state_flag(address_of(gu_state->scissor_on), render::Pending::Scissor);
-    if (state < 0x78u) {
-        if (state - 0x6Fu < 7u) return set_bit(index);
+    if (what == 0x77u) return set_state_flag(address_of(gu_state->scissor_on), render::Pending::Scissor);
+    if (what < 0x78u) {
+        if (what - 0x6Fu < 7u) return set_bit(index);
         return 0u;
     }
-    if (state == 0x78u) return set_state_flag(address_of(gu_state->material_from_vertex_on), render::Pending::Material);
-    if (state == 0x8002u) return set_bit(0xAu);
+    if (what == 0x78u) return set_state_flag(address_of(gu_state->material_from_vertex_on), render::Pending::Material);
+    if (what == 0x8002u) return set_bit(0xAu);
     return 0x8002u;
 }
 
@@ -137,20 +137,20 @@ GT_FUNCTION(0x08B550A8u, func_08B550A8, Void, (Game &game, u32 x)) {
     render_state->list = list + 8u;
 }
 
-// func_08B550E0(n): state +0x60 -= (n + 3) & ~3.
-GT_FUNCTION(0x08B550E0u, func_08B550E0, Word, (Game &game, u32 a0)) {
+// PspLists_take_vertices(n): state +0x60 -= (n + 3) & ~3.
+GT_FUNCTION(0x08B550E0u, PspLists_take_vertices, Word, (Game &game, u32 bytes)) {
     u32 result = 0u;
     u32 answer = 0u;
-    answer = render_state->vertices_top - ((a0 + 3u) & ~3u); result = answer;  // the new value stays in v0
+    answer = render_state->vertices_top - ((bytes + 3u) & ~3u); result = answer;  // the new value stays in v0
     render_state->vertices_top = answer;
     return result;
 }
 
-GT_FUNCTION(0x08B55100u, func_08B55100, Word, (Game &)) {
+GT_FUNCTION(0x08B55100u, PspLists_screen_width, Word, (Game &)) {
     return 480u;
 }
 
-GT_FUNCTION(0x08B55108u, func_08B55108, Word, (Game &)) {
+GT_FUNCTION(0x08B55108u, PspLists_screen_height, Word, (Game &)) {
     return 272u;
 }
 
@@ -169,29 +169,29 @@ GT_FUNCTION(0x08B55138u, func_08B55138, Word, (Game &)) {
     return 2u;
 }
 
-// func_08B55140(light, 13, out): the place of a light as the game gave it, and 1 as the fourth number when it is somewhere (0: as far as the sun).
+// PspLists_get_light(light, 13, out): the place of a light as the game gave it, and 1 as the fourth number when it is somewhere (0: as far as the sun).
 // Another number instead of 13, or no place to write to, does nothing.
-GT_FUNCTION(0x08B55140u, func_08B55140, Void, (Game &game, u32 a0, u32 a1, Ptr<Object_08B55140_2> out)) {
-    const Ptr<render::Light> light = address_of(render_state->lights[a0 - 101u]);
-    if (out == 0u) return;
-    if (a1 != 13u) return;
-    out->f0 = bits(light->given.x);
-    out->f4 = bits(light->given.y);
-    out->f8 = bits(light->given.z);
-    out->fC = light->near != 0u ? u32(g_08CB61A0) : 0u;
+GT_FUNCTION(0x08B55140u, PspLists_get_light, Void, (Game &game, u32 number, u32 what, Ptr<Object_08B55140_2> values)) {
+    const Ptr<render::Light> light = address_of(render_state->lights[number - 101u]);
+    if (values == 0u) return;
+    if (what != 13u) return;
+    values->f0 = bits(light->given.x);
+    values->f4 = bits(light->given.y);
+    values->f8 = bits(light->given.z);
+    values->fC = light->near != 0u ? u32(g_08CB61A0) : 0u;
 }
 
-GT_FUNCTION(0x08B551A8u, func_08B551A8, Void, (Game &game, Ptr<u32> a0, Ptr<u32> a1)) {
+GT_FUNCTION(0x08B551A8u, PspLists_get_depth_range, Void, (Game &game, Ptr<u32> nearest, Ptr<u32> farthest)) {
     float kept_f0 = 0.0f;
-    if (a0 != 0u) { kept_f0 = render_state->depth_near; *a0 = bits_of(kept_f0); }
-    if (a1 == 0u) return;
+    if (nearest != 0u) { kept_f0 = render_state->depth_near; *nearest = bits_of(kept_f0); }
+    if (farthest == 0u) return;
     kept_f0 = render_state->depth_far;
-    *a1 = bits_of(kept_f0);
+    *farthest = bits_of(kept_f0);
 }
 
 // Each non-null pointer receives the halfword +0x130 / +0x132 / +0x134 / +0x136 of the state (sign-extended).
-GT_FUNCTION(0x08B551D0u, func_08B551D0, Void, (Game &game, u32 first, u32 second, u32 third, u32 fourth)) {
-    const u32 outputs[] = {first, second, third, fourth};
+GT_FUNCTION(0x08B551D0u, PspLists_get_viewport, Void, (Game &game, u32 x, u32 y, u32 width, u32 height)) {
+    const u32 outputs[] = {x, y, width, height};
     Ptr<s16> source = address_of(render_state->view_x);
     for (const u32 out : outputs) {
         if (out != 0u) put(game, out, static_cast<u32>(*source));
@@ -201,8 +201,8 @@ GT_FUNCTION(0x08B551D0u, func_08B551D0, Void, (Game &game, u32 first, u32 second
 
 // Draws a textured rectangle: the first four floats are its corners (x, y, x, y), scaled and moved by the 2D transform of the
 // graphics state, the last four the texture coordinates of the corners. Both go on as pairs of 16-bit integers.
-GT_FUNCTION(0x08B55218u, func_08B55218, Void, (Game &game, float left, float top, float right, float bottom,
-                                             float start_u, float start_v, float end_u, float end_v)) {
+GT_FUNCTION(0x08B55218u, PspLists_draw_textured_rectangle_scaled, Void, (Game &game, float left, float top, float right, float bottom, float start_u,
+            float start_v, float end_u, float end_v)) {
     constexpr Ptr<render::State> state = &render_state;
     // VFPU registers; a lane is its column plus 0x20 per row.
     constexpr u32 c000 = 0x00u;
@@ -275,11 +275,12 @@ GT_FUNCTION(0x08B552ECu, func_08B552EC, Void, (Game &game, Ptr<render::State> st
 
 // Packs four pairs of 16-bit arguments (low, high) into words, asks 0x08B59118 for command 0xBFD on the graphics state and
 // passes the four words to 0x08B552EC.
-GT_FUNCTION(0x08B55378u, func_08B55378, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    const u32 first = (a0 & 0xFFFFu) | (a1 << 16);
-    const u32 second = (a2 & 0xFFFFu) | (a3 << 16);
-    const u32 third = (a4 & 0xFFFFu) | (a5 << 16);
-    const u32 fourth = (a6 & 0xFFFFu) | (a7 << 16);
+GT_FUNCTION(0x08B55378u, PspLists_draw_textured_rectangle, Void, (Game &game, u32 left, u32 top, u32 right, u32 bottom, u32 start_u, u32 start_v, u32 end_u,
+            u32 end_v)) {
+    const u32 first = (left & 0xFFFFu) | (top << 16);
+    const u32 second = (right & 0xFFFFu) | (bottom << 16);
+    const u32 third = (start_u & 0xFFFFu) | (start_v << 16);
+    const u32 fourth = (end_u & 0xFFFFu) | (end_v << 16);
     {
         GT_FRAME(0x20u);
         func_08B59118(game, &render_state, Pending::All & ~(Pending::Matrices | Pending::Lights));
@@ -310,11 +311,11 @@ GT_FUNCTION(0x08B553F8u, func_08B553F8, Void, (Game &game, Ptr<render::State> se
     self->list = commands + 0x10u;
 }
 
-// func_08B5547C(a0, a1, a2, a3): two packed words p = (a0 & 0xFFFF) | (a1 << 16) and q = (a2 & 0xFFFF) | (a3 << 16); what is pending is written, but for the matrices and the lights, and then the tail call func_08B553F8(state, p, q).
+// PspLists_fill_rectangle(a0, a1, a2, a3): two packed words p = (a0 & 0xFFFF) | (a1 << 16) and q = (a2 & 0xFFFF) | (a3 << 16); what is pending is written, but for the matrices and the lights, and then the tail call func_08B553F8(state, p, q).
 // Branches: none, the function is straight-line.
-GT_FUNCTION(0x08B5547Cu, func_08B5547C, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 first = (a0 & 0xFFFFu) | (a1 << 16);
-    const u32 second = (a2 & 0xFFFFu) | (a3 << 16);
+GT_FUNCTION(0x08B5547Cu, PspLists_fill_rectangle, Void, (Game &game, u32 left, u32 top, u32 right, u32 bottom)) {
+    const u32 first = (left & 0xFFFFu) | (top << 16);
+    const u32 second = (right & 0xFFFFu) | (bottom << 16);
     {
         GT_FRAME(0x10u);
         func_08B59118(game, &render_state, Pending::All & ~(Pending::Matrices | Pending::Lights));
@@ -358,29 +359,29 @@ GT_FUNCTION(0x08B55558u, func_08B55558, Word, (Game &game, u32 a0)) {
 }
 
 // Stores a0 clamped to at most 0xFFFF at 0x08D6D0C0 and returns it.
-GT_FUNCTION(0x08B55570u, func_08B55570, Void, (Game &game, u32 requested)) {
-    const u32 value = 0xFFFFu < requested ? 0xFFFFu : requested;
+GT_FUNCTION(0x08B55570u, PspLists_set_flat_depth, Void, (Game &game, u32 depth)) {
+    const u32 value = 0xFFFFu < depth ? 0xFFFFu : depth;
     render_state->flat_depth = value;
 }
 
-// func_08B55588(kind, value): flushes the graphics state when its flags are nonzero (func_08B59118(state, flags)), then appends
+// PspLists_draw_vertices(kind, value): flushes the graphics state when its flags are nonzero (func_08B59118(state, flags)), then appends
 // 0x04000000 | (kind & 7) << 16 | value & 0xFFFF to the display list; v0 = the list pointer before.
-GT_FUNCTION(0x08B55588u, func_08B55588, Word, (Game &game, u32 kind, u32 value)) {
+GT_FUNCTION(0x08B55588u, PspLists_draw_vertices, Word, (Game &game, u32 shape, u32 vertices)) {
     const u32 flags = render_state->pending;
     if (flags != 0u) {
         GT_FRAME(0x10u);
         (void)func_08B59118(game, &render_state, flags);
     }
     const Ptr<render::List> list = render_state->list;
-    list->word[0] = render::draw(kind, value);
+    list->word[0] = render::draw(shape, vertices);
     render_state->list = list + 4u;
     return list;
 }
 
-// func_08B555F8(x): state +0x2D8 = x; appends 0x10000000 | (x >> 24) << 16 and 0x01000000 | x & 0xFFFFFF.
-GT_FUNCTION(0x08B555F8u, func_08B555F8, Void, (Game &game, u32 x)) {
-    render_state->vertices = x;
-    append(render::base_of(x), render::command(Command::Vertices, x));
+// PspLists_set_vertices(x): state +0x2D8 = x; appends 0x10000000 | (x >> 24) << 16 and 0x01000000 | x & 0xFFFFFF.
+GT_FUNCTION(0x08B555F8u, PspLists_set_vertices, Void, (Game &game, u32 vertices)) {
+    render_state->vertices = vertices;
+    append(render::base_of(vertices), render::command(Command::Vertices, vertices));
 }
 
 // Packs a0 (3 bits) and a1-a5 (2 bits each) into a word: a0 << 14 | a1 << 9 | a2 << 7 | a3 << 5 | (a4 | 4) << 2 | a5.
@@ -404,18 +405,18 @@ GT_FUNCTION(0x08B55678u, func_08B55678, Void, (Game &game, u32 value)) {
     render_state->list = list + 4u;
 }
 
-GT_FUNCTION(0x08B556A0u, func_08B556A0, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08B556A0u, PspLists_set_vertex_format, Void, (Game &game, u32 weights, u32 weight, u32 normal, u32 colour, u32 texture, u32 place)) {
     u32 made = 0u;
     {
         GT_FRAME(0x10u);
-        made = func_08B55630(game, a0, a1, a2, a3, a4, a5);
+        made = func_08B55630(game, weights, weight, normal, colour, texture, place);
     }
     func_08B55678(game, made);
 }
 
 // Draws the line from the 3-float point a0 to the point a1 with the current colour: two vertices below the pointer at
 // state+0x60 and their draw commands. Returns the address of the commands.
-GT_FUNCTION(0x08B556C0u, func_08B556C0, Void, (Game &game, Ptr<Vector3> from, Ptr<Vector3> to)) {
+GT_FUNCTION(0x08B556C0u, PspLists_draw_line, Void, (Game &game, Ptr<Vector3> from, Ptr<Vector3> to)) {
     const Ptr<render::State> state = &render_state;
     GT_FRAME(0x10u);
     const u32 dirty = state->pending;
@@ -439,24 +440,24 @@ GT_FUNCTION(0x08B556C0u, func_08B556C0, Void, (Game &game, Ptr<Vector3> from, Pt
 
 // 0x08B557B0: the four float arguments are copied into a 0x20-byte frame and handed to 0x08B5A878 as two pointers
 // (sp, sp+8); v0 = its result.
-GT_FUNCTION(0x08B557B0u, func_08B557B0, Word, (Game &game, float f0, float f1, float f2, float f3)) {
+GT_FUNCTION(0x08B557B0u, PspLists_fill_rectangle_in_space, Word, (Game &game, float left, float top, float right, float bottom)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B5A878, local_0, 0u);
     GT_LOCAL(Object_08B5A878_1, local_8, 8u);
-    local_0.f0 = f0;
-    local_0.f4 = f1;
-    local_8.f0 = f2;
-    local_8.f4 = f3;
+    local_0.f0 = left;
+    local_0.f4 = top;
+    local_8.f0 = right;
+    local_8.f4 = bottom;
     return func_08B5A878(game, &local_0, &local_8);
 }
 
-GT_FUNCTION(0x08B557E0u, func_08B557E0, Void, (Game &game, float f0, float f1)) {
-    append(render::command(Command::TextureOffsetU, f0), render::command(Command::TextureOffsetV, f1));
+GT_FUNCTION(0x08B557E0u, PspLists_set_texture_offset, Void, (Game &game, float u, float v)) {
+    append(render::command(Command::TextureOffsetU, u), render::command(Command::TextureOffsetV, v));
 }
 
-// func_08B55820(x, y) / func_08B557E0(x, y): append two words, the top bytes 0x48 / 0x49 and 0x4A / 0x4B, each with the float's bits >> 8.
-GT_FUNCTION(0x08B55820u, func_08B55820, Void, (Game &game, float f0, float f1)) {
-    append(render::command(Command::TextureScaleU, f0), render::command(Command::TextureScaleV, f1));
+// PspLists_set_texture_scale(x, y) / PspLists_set_texture_offset(x, y): append two words, the top bytes 0x48 / 0x49 and 0x4A / 0x4B, each with the float's bits >> 8.
+GT_FUNCTION(0x08B55820u, PspLists_set_texture_scale, Void, (Game &game, float u, float v)) {
+    append(render::command(Command::TextureScaleU, u), render::command(Command::TextureScaleV, v));
 }
 
 // Appends the two GE commands for a color (argument 0) to the display list and updates the graphics state for drawing with
@@ -481,14 +482,14 @@ GT_FUNCTION(0x08B55860u, func_08B55860, Void, (Game &game, u32 color, u32 mode, 
     state->list = list + 8u;
 }
 
-// func_08B558F8(a, b, c): appends (a + 184) << 24 | c << 8 | b.
-GT_FUNCTION(0x08B558F8u, func_08B558F8, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    append(render::command(Command::TextureSize0 + a0, ((a2 & 0xFFu) << 8) | (a1 & 0xFFu)));
+// PspLists_set_texture_size_powers(a, b, c): appends (a + 184) << 24 | c << 8 | b.
+GT_FUNCTION(0x08B558F8u, PspLists_set_texture_size_powers, Void, (Game &game, u32 level, u32 width_power, u32 height_power)) {
+    append(render::command(Command::TextureSize0 + level, ((height_power & 0xFFu) << 8) | (width_power & 0xFFu)));
 }
 
 // Packs the widths of two counts (a1, a2) for the object a0 and appends the word to the table cursor.
-GT_FUNCTION(0x08B55924u, func_08B55924, Void, (Game &game, u32 object, u32 first_count, u32 second_count)) {
-    pack_bit_widths(object, first_count, second_count);
+GT_FUNCTION(0x08B55924u, PspLists_set_texture_size, Void, (Game &game, u32 level, u32 width, u32 height)) {
+    pack_bit_widths(level, width, height);
 }
 
 // Sets field `index` (a0) of the block (a2) from `value` (a1) and returns the mask of the group changed, 0 for no field.
@@ -528,11 +529,11 @@ GT_FUNCTION(0x08B5596Cu, func_08B5596C, Word, (Game &game, u32 index, u32 value,
     return changed;
 }
 
-// func_08B55AAC(a0, a1): func_08B5596C(a0, a1, 0x08D6D048) returns a mask; it is or-ed into the words +0x27C and +0x278 of the state, and flag 0x80 is
+// PspLists_set_texture_option(a0, a1): func_08B5596C(a0, a1, 0x08D6D048) returns a mask; it is or-ed into the words +0x27C and +0x278 of the state, and flag 0x80 is
 // set in +0x6C. v0 = mask | the old +0x278, v1 = the state.
-GT_FUNCTION(0x08B55AACu, func_08B55AAC, Void, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08B55AACu, PspLists_set_texture_option, Void, (Game &game, u32 option, u32 value)) {
     GT_FRAME(0x10u);
-    const u32 mask = func_08B5596C(game, a0, a1, pointer_cast<Object_08B5596C_2>(address_of(render_state->texture_commands[0])));
+    const u32 mask = func_08B5596C(game, option, value, pointer_cast<Object_08B5596C_2>(address_of(render_state->texture_commands[0])));
     const u32 high = render_state->texture_changed;
     const u32 low = render_state->texture_given;
     const u32 flags = render_state->pending;
@@ -541,17 +542,17 @@ GT_FUNCTION(0x08B55AACu, func_08B55AAC, Void, (Game &game, u32 a0, u32 a1)) {
     render_state->texture_given = mask | low;
 }
 
-// func_08B55AF8(a0, a1, a2, a3): appends two commands (((a0 + 0xA0) << 24 | a1's low 24 bits, ((a0 + 0xA8) << 24 | a1's top byte << 16 | a3's low
+// PspLists_set_texture(a0, a1, a2, a3): appends two commands (((a0 + 0xA0) << 24 | a1's low 24 bits, ((a0 + 0xA8) << 24 | a1's top byte << 16 | a3's low
 // 11 bits) and sets the pending flags: when flag 8 of state[0x278] is clear or the byte at +0x254 differs from a2, state[0x278] gets 8, [0x27C] gets 8
 // and the byte is set to a2; then flags 0x800 are set in +0x278 / +0x27C and 0x80 in +0x6C.
-GT_FUNCTION(0x08B55AF8u, func_08B55AF8, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08B55AF8u, PspLists_set_texture, Void, (Game &game, u32 level, u32 pixels, u32 format, u32 row)) {
     const u32 pending = render_state->texture_given;
-    const u32 second = render::command(Command::TextureWidth0 + a0, ((a1 >> 24) << 16) | (a3 & 0x7FFu));
-    const u32 first = render::command(Command::Texture0 + a0, a1);
-    if ((pending & 8u) == 0u || a2 != render_state->texture_format) {
+    const u32 second = render::command(Command::TextureWidth0 + level, ((pixels >> 24) << 16) | (row & 0x7FFu));
+    const u32 first = render::command(Command::Texture0 + level, pixels);
+    if ((pending & 8u) == 0u || format != render_state->texture_format) {
         const u32 other = render_state->texture_changed;
         render_state->texture_given = pending | 8u;
-        render_state->texture_format = static_cast<u8>(a2);
+        render_state->texture_format = static_cast<u8>(format);
         render_state->texture_changed = other | 8u;
     }
     const Ptr<render::List> list = render_state->list;
@@ -566,8 +567,8 @@ GT_FUNCTION(0x08B55AF8u, func_08B55AF8, Void, (Game &game, u32 a0, u32 a1, u32 a
     render_state->texture_given = low | 0x800u;
 }
 
-// func_08B55B90(): sets bit 11 in the words +0x278 and +0x27C and bit 7 in the flags.
-GT_FUNCTION(0x08B55B90u, func_08B55B90, Void, (Game &game)) {
+// PspLists_flush_texture(): sets bit 11 in the words +0x278 and +0x27C and bit 7 in the flags.
+GT_FUNCTION(0x08B55B90u, PspLists_flush_texture, Void, (Game &game)) {
     const u32 second = render_state->texture_changed;
     const u32 first = render_state->texture_given;
     const u32 flags = render_state->pending;

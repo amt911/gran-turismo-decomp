@@ -4,9 +4,9 @@
 // output and the generated code were reading aids only). Their classes aren't known yet, so they keep their addresses as names.
 //
 // Read one by one:
-//  - display-list writers over the state at 0x08D6CE00 (write pointer +0x5C, flags +0x6C): func_08B54694, func_08B55AAC, func_08B58C9C, func_08B55AF8
-//    and func_08B57780;
-//  - float helpers: func_08B4AD64 (a pair through func_08B4AD10), func_08B57D6C / func_08B52E00 (a float handed to the VFPU loader func_08B57E40),
+//  - display-list writers over the state at 0x08D6CE00 (write pointer +0x5C, flags +0x6C): render::copy_palettes, render::set_texture_option, func_08B58C9C, render::set_texture
+//    and render::set_ambient_from;
+//  - float helpers: func_08B4AD64 (a pair through func_08B4AD10), render::set_fog_colour / render::set_mesh_ambient_low (a float handed to the VFPU loader func_08B57E40),
 //    func_08B67C24 (func_08B66524 / func_08B662C4 of an angle), func_08B49F3C (pi/2 minus func_08B49D98), func_08B4BA68, func_08AF432C and its caller
 //    func_08872484;
 //  - func_08B71EC8 and func_08B70F28 (unpack a value through a helper and hand the words, with sticky bits folded into a3 / t0 / t1, to the next one);
@@ -22,7 +22,7 @@
 //  - "guarded static object, constructor without a size" (35 instructions; batch 70's shape): 8 functions.
 //
 // Written but not registered (the gate could not compare them: the original reaches an import the harness does not replay, or blocks): func_08AD96A0,
-// func_08AEB908, func_08AEB930, func_08B0C650, func_08B33A24, func_08B52D58, func_08B58E28, func_08B58E84, func_08B590D0, func_08B83C84 and func_08B84270.
+// func_08AEB908, func_08AEB930, func_08B0C650, func_08B33A24, render::show_picture, func_08B58E28, render::send_list, render::wait_for_list, func_08B83C84 and func_08B84270.
 //
 // Every call_guest / tail_call passes the argument registers the original sets before the jal (a0-a3, t0-t3): the ones it leaves alone keep
 // the caller's value, which call_guest copies from ctx. Where the original ends with a tail call to an import stub, v0 is set as the original leaves it
@@ -30,6 +30,12 @@
 
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/lights.hpp"
+#include "gt/render/lists.hpp"
+#include "gt/render/meshes.hpp"
+#include "gt/render/pictures.hpp"
+#include "gt/render/texture_copies.hpp"
 #include "guest_call.hpp"
 
 #include <bit>
@@ -104,8 +110,8 @@ void guarded_static_plain(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 } // namespace gt::game
 
 #define HOT76(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_76::name, gt::ReturnKind::kind)
-// HOT76(0x08B590D0u, func_08B590D0, Word);  // not comparable: import stub platform::ge_draw_sync (sceGe_user::0xB287BD61) (99 cases)
-// HOT76(0x08B58E84u, func_08B58E84, Word);  // not comparable: import stub platform::ge_draw_sync (sceGe_user::0xB287BD61) (99 cases)
+// HOT76(0x08B590D0u, render::wait_for_list, Word);  // not comparable: import stub platform::ge_draw_sync (sceGe_user::0xB287BD61) (99 cases)
+// HOT76(0x08B58E84u, render::send_list, Word);  // not comparable: import stub platform::ge_draw_sync (sceGe_user::0xB287BD61) (99 cases)
 // HOT76(0x08B0C650u, func_08B0C650, Word);  // not comparable: kernel isolation (LwMutex contention) in func_08B0C43C (69 cases)
 
 // Batch 140 (2026-10-25): the rows above, verified by synthetic cases; a commented registration had no comparable

@@ -22,12 +22,12 @@
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/matrices.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -105,7 +105,7 @@ void emit_record_groups(Game &game, u32 self, u32 argument_value) {
     const u32 raw_count = word(game, block + 0x48u);
     if (raw_count == 0u) return;
     const s32 count = std::min(static_cast<s32>(raw_count), 0x10);
-    func_08B569A0(game);
+    render::push_matrix(game);
     if (count > 0) {
         u32 slot = self + 0x4A0u;
         u32 group_offset = 0u;
@@ -129,9 +129,9 @@ void emit_record_groups(Game &game, u32 self, u32 argument_value) {
                     mode = 1u;
                     if (kind != 1u) {
                         mode = 2u;
-                        func_08B568DC(game, self + (static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (record + 0xEu))))) << 6) + 0x4A0u);
+                        render::load_matrix(game, self + (static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (record + 0xEu))))) << 6) + 0x4A0u);
                     } else {
-                        func_08B56510(game);
+                        render::load_identity(game);
                         func_0889AB88(game, word(game, frame.at(0x38u)), static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (record + 0xEu))))), block);
                     }
                     last_index = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (record + 0xEu)))));
@@ -146,7 +146,7 @@ void emit_record_groups(Game &game, u32 self, u32 argument_value) {
             put(game, frame.at(0x30u), group_offset);
         } while (static_cast<u32>(count) != done);
     }
-    func_08B56940(game);
+    render::pop_matrix(game);
 }
 
 // 0x089C5E4C (a0 = the destination object): reads a handle through 0x08A9DD14 (the string 0x08CA6398 reports a missing one), converts it with
@@ -387,13 +387,13 @@ void aim_through_virtuals(Game &game, u32 object, u32 index, u32 table) {
     const float degrees = std::bit_cast<float>(0x42652EE0u);
     const float second = float_at(game, frame.at(4u));
     const float third = float_at(game, frame.at(8u));
-    func_08B56364(game, float_at(game, frame.at(0u)), second, third);
+    render::translate(game, float_at(game, frame.at(0u)), second, third);
     const float first_angle = call_pointer(game, word(game, word(game, holder) + 0x14u), {holder}).f0;
-    func_08B5606C(game, hot::psp_mul(first_angle, degrees));
+    render::rotate_y(game, hot::psp_mul(first_angle, degrees));
     const float second_angle = hot::psp_mul(call_pointer(game, word(game, word(game, holder) + 0x10u), {holder}).f0, degrees);
-    func_08B55FB0(game, hot::psp_mul(odd ? -1.0f : 1.0f, second_angle));
+    render::rotate_z(game, hot::psp_mul(odd ? -1.0f : 1.0f, second_angle));
     const float spin = call_pointer(game, word(game, word(game, part) + 0x28u), {part}).f0;
-    func_08B56364(game, hot::psp_mul(odd ? 0.5f : -0.5f, spin), 0.0f, 0.0f);
+    render::translate(game, hot::psp_mul(odd ? 0.5f : -0.5f, spin), 0.0f, 0.0f);
 }
 
 // 0x089CE23C (a0 = the object, a1 = a key): with the flag 0x10 in the word +0x14C the scale f20 = 0x089CD978 / 0x089CD19C and the offset f21 = 0x089CD910 * [+0x140] + [+0x124]

@@ -7,12 +7,14 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B3.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/textures.hpp"
+#include "gt/render/transforms.hpp"
 
 #include <array>
 #include <bit>
@@ -82,7 +84,7 @@ GT_FUNCTION(0x08AFC484u, func_08AFC484, Word,
     func_08AFBF3C(game);
     const Ptr<Object_08AFC484_vtable> vtable = self->f0;
     call_pointer(game, vtable->f18, {self});
-    func_08B5A838(game, f22, f23, f24, f25);
+    render::set_colour_from(game, f22, f23, f24, f25);
     const float w = static_cast<float>(static_cast<s32>(self->f18));
     const float h = static_cast<float>(static_cast<s32>(self->f1C));
     const float x = hot::psp_mul(w, f21);
@@ -90,7 +92,7 @@ GT_FUNCTION(0x08AFC484u, func_08AFC484, Word,
     const float x_end = x + hot::psp_mul(w, f26);
     const float y_end = y + hot::psp_mul(h, f27);
     frame.close();
-    return func_08B557B0(game, x, y, x_end, y_end);
+    return render::fill_rectangle_in_space(game, x, y, x_end, y_end);
 }
 
 // Reverses the bytes of each word of an array.
@@ -640,14 +642,14 @@ GT_FUNCTION(0x08AFD45Cu, func_08AFD45C, Word, (Game &game, Ptr<Object_08AFD45C> 
     return grid->f0 + index * 28u;
 }
 
-// func_08AFD484(this, x): func_08C45D0C(x, this), then func_08B52730 on each of the +0x4 x +0x6 28-byte cells
+// func_08AFD484(this, x): func_08C45D0C(x, this), then render::make_material_list on each of the +0x4 x +0x6 28-byte cells
 // at +0x0.
 GT_FUNCTION(0x08AFD484u, func_08AFD484, Void, (Game &game, Ptr<Object_08AFD45C> self, Ptr<Object_08AF7460_1> a1)) {
     GT_FRAME(0x10u);
     (void)func_08C45D0C(game, a1, self);
     if (self->f0 == 0u) return;
     for (s32 i = 0; i < static_cast<s32>(self->f4 * self->f6); ++i)
-        func_08B52730(game, self->f0 + static_cast<u32>(i) * 28u);
+        render::make_material_list(game, self->f0 + static_cast<u32>(i) * 28u);
 }
 
 // func_08AFD524(this, n): the half at +0xE6 = n + 1 when n + 1 is below it (signed); v0 = that comparison.

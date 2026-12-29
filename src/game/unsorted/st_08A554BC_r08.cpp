@@ -17,10 +17,12 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/lights.hpp"
+#include "gt/render/lists.hpp"
+#include "gt/render/pixels.hpp"
 
 #include <algorithm>
 
@@ -137,8 +139,8 @@ GT_FUNCTION(0x08ACF010u, func_08ACF010, Void, (Game &game, Ptr<Object_08ACEFD4> 
         const u32 step = 1u - previous;
         const u32 first = table->f0[step];
         table->fC = step;
-        func_08B5908C(game, first, second);
-        func_08B58F84(game);
+        render::set_list_memory(game, first, second);
+        render::begin_list(game);
         u32 entry = base + self->fB8.f28.f18 * 0xD4u;
         if (base->f426 != 0u) entry += 0x1A8u;
         func_08AFA9F8(game, entry);
@@ -152,9 +154,9 @@ GT_FUNCTION(0x08ACF010u, func_08ACF010, Void, (Game &game, Ptr<Object_08ACEFD4> 
             const float scaled = psp_mul(static_cast<float>(s32_at(game, self + 0xF0u)), scale);
             if (!(limit <= scaled)) index = self->fB8.f28.f18;
         }
-        func_08B571F4(game, data_08CDFA88 + (index << 6));
+        render::set_dither(game, data_08CDFA88 + (index << 6));
     }
-    func_08B58874(game, 0x6Du);
+    render::enable(game, 0x6Du);
 }
 
 // Module initialiser for (initialize (a0) 1, priority (a1) 0xFFFF): registers the 2-byte table 0x08C90808 at

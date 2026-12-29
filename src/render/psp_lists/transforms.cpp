@@ -54,24 +54,24 @@ static u32 append_draw_644(Ptr<render::State> state, u32 vertices, u32 vertex_ty
 
 } // namespace
 
-GT_FUNCTION(0x08B5A558u, func_08B5A558, Void, (Game &game, u32 matrix_source, u32 target, u32 point, u32 a3, u32 a4)) {
-    transform_point(game, matrix_source, target, point, a3, a4, true);
+GT_FUNCTION(0x08B5A558u, PspLists_transform_point_with, Void, (Game &game, u32 which, u32 out, u32 point, u32 transposed, u32 inverted)) {
+    transform_point(game, which, out, point, transposed, inverted, true);
 }
 
-GT_FUNCTION(0x08B5A5E0u, func_08B5A5E0, Void, (Game &game, u32 matrix_source, u32 target, u32 point, u32 a3, u32 a4)) {
-    transform_point(game, matrix_source, target, point, a3, a4, false);
+GT_FUNCTION(0x08B5A5E0u, PspLists_transform_direction_with, Void, (Game &game, u32 which, u32 out, u32 direction, u32 transposed, u32 inverted)) {
+    transform_point(game, which, out, direction, transposed, inverted, false);
 }
 
-// func_08B5A668(a0, out, v, transpose, t0 = flag): out = M x v for the 4x4 matrix func_08B56FAC(0x08D6D0E0, a0,
+// PspLists_transform_vector_with(a0, out, v, transpose, t0 = flag): out = M x v for the 4x4 matrix func_08B56FAC(0x08D6D0E0, a0,
 // (t0 & 0xFF) != 0) returns, M taken as stored (vtfm4.q C010, M100, C000, in the bnez's delay slot, so always) and,
 // when the low byte of `transpose` is 0, transposed after it (E100), as the asm does.
-GT_FUNCTION(0x08B5A668u, func_08B5A668, Void, (Game &game, u32 first, u32 out, u32 v, u32 a3, u32 a4)) {
-    const u32 transpose = a3 & 0xFFu;
+GT_FUNCTION(0x08B5A668u, PspLists_transform_vector_with, Void, (Game &game, u32 which, u32 out, u32 vector, u32 transposed, u32 inverted)) {
+    const u32 transpose = transposed & 0xFFu;
     GT_FRAME(0x10u);
-    const u32 next_a4 = a4 & (0xFFu);
-    const u32 matrix = func_08B56FAC(game, address_of(render_state->matrices), first, next_a4 != 0u ? 1u : 0u);
+    const u32 next_a4 = inverted & (0xFFu);
+    const u32 matrix = func_08B56FAC(game, address_of(render_state->matrices), which, next_a4 != 0u ? 1u : 0u);
     for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + 0x10u * column);
-    for (u32 row = 0u; row < 4u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, v + 4u * row);
+    for (u32 row = 0u; row < 4u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, vector + 4u * row);
     vfpu::transform(game.ctx, 1u, 0x04u, 0u, 4u, 4u);
     if (transpose == 0u) vfpu::transform(game.ctx, 1u, 0x24u, 0u, 4u, 4u);
     vfpu::store_quad_left(game.rt, game.ctx, 1u, out + 0xCu);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B5A668u, func_08B5A668, Void, (Game &game, u32 first, u32 out, u
 
 // 0x08B5A6F0: a1 -> (x, y, z, 1) transformed by the matrix 0x08B56EC0 gives for the shared block (transposed, vtfm4 E100) and
 // written to the unaligned buffer a0.
-GT_FUNCTION(0x08B5A6F0u, func_08B5A6F0, Void, (Game &game, u32 target, u32 point)) {
+GT_FUNCTION(0x08B5A6F0u, PspLists_transform_point_back, Void, (Game &game, u32 out, u32 point)) {
     GT_FRAME(0x10u);
     const u32 matrix = func_08B56EC0(game, address_of(render_state->matrices), render_state->matrices.stack);
     for (unsigned column = 0u; column < 4u; ++column) vfpu::load_column(game.rt, game.ctx, 1u, column, matrix + 16u * column);
@@ -89,14 +89,14 @@ GT_FUNCTION(0x08B5A6F0u, func_08B5A6F0, Void, (Game &game, u32 target, u32 point
     vfpu::load_scalar(game.rt, game.ctx, 0x40u, point + 8u);
     vfpu::vector_init(game.ctx, 0x60u, 1u, true);
     vfpu::transform(game.ctx, 1u, 0x24u, 0u, 4u, 4u);
-    vfpu::store_quad_left(game.rt, game.ctx, 1u, target + 0xCu);
-    vfpu::store_quad_right(game.rt, game.ctx, 1u, target);
+    vfpu::store_quad_left(game.rt, game.ctx, 1u, out + 0xCu);
+    vfpu::store_quad_right(game.rt, game.ctx, 1u, out);
 }
 
-// func_08B5A75C(out, p): out = the first three lanes of current matrix x (p, 1).
-GT_FUNCTION(0x08B5A75Cu, func_08B5A75C, Void, (Game &game, Ptr<Vector4> out, u32 p)) {
+// PspLists_transform_point(out, p): out = the first three lanes of current matrix x (p, 1).
+GT_FUNCTION(0x08B5A75Cu, PspLists_transform_point, Void, (Game &game, Ptr<Vector4> out, u32 point)) {
     const u32 matrix = current_matrix();
-    for (u32 row = 0u; row < 3u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, p + 4u * row);
+    for (u32 row = 0u; row < 3u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, point + 4u * row);
     vfpu::vector_init(game.ctx, 0x60u, 1u, true);
     for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + 0x10u * column);
     vfpu::transform(game.ctx, 1u, 0x24u, 0u, 4u, 4u);
@@ -105,10 +105,10 @@ GT_FUNCTION(0x08B5A75Cu, func_08B5A75C, Void, (Game &game, Ptr<Vector4> out, u32
     vfpu::store_scalar(game.rt, game.ctx, 0x41u, out + 8u);
 }
 
-// func_08B5A7A8(out, p): out = current matrix x (p, 1) (vtfm4.q C010, E100, C000 with S003 = 1), stored svl / svr.
-GT_FUNCTION(0x08B5A7A8u, func_08B5A7A8, Void, (Game &game, u32 out, Ptr<Object_088F7BE8> p)) {
+// PspLists_transform_point_to_vector(out, p): out = current matrix x (p, 1) (vtfm4.q C010, E100, C000 with S003 = 1), stored svl / svr.
+GT_FUNCTION(0x08B5A7A8u, PspLists_transform_point_to_vector, Void, (Game &game, u32 out, Ptr<Object_088F7BE8> point)) {
     const u32 matrix = current_matrix();
-    for (u32 row = 0u; row < 3u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, p + 4u * row);
+    for (u32 row = 0u; row < 3u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, point + 4u * row);
     vfpu::vector_init(game.ctx, 0x60u, 1u, true);
     for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + 0x10u * column);
     vfpu::transform(game.ctx, 1u, 0x24u, 0u, 4u, 4u);
@@ -116,19 +116,19 @@ GT_FUNCTION(0x08B5A7A8u, func_08B5A7A8, Void, (Game &game, u32 out, Ptr<Object_0
     vfpu::store_quad_right(game.rt, game.ctx, 1u, out);
 }
 
-// func_08B5A7F0(out, v): out = current matrix x v (a 4-vector), stored svl / svr.
-GT_FUNCTION(0x08B5A7F0u, func_08B5A7F0, Void, (Game &game, u32 out, u32 v)) {
+// PspLists_transform_vector(out, v): out = current matrix x v (a 4-vector), stored svl / svr.
+GT_FUNCTION(0x08B5A7F0u, PspLists_transform_vector, Void, (Game &game, u32 out, u32 vector)) {
     const u32 matrix = current_matrix();
-    for (u32 row = 0u; row < 4u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, v + 4u * row);
+    for (u32 row = 0u; row < 4u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, vector + 4u * row);
     for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + 0x10u * column);
     vfpu::transform(game.ctx, 1u, 0x24u, 0u, 4u, 4u);
     vfpu::store_quad_left(game.rt, game.ctx, 1u, out + 0xCu);
     vfpu::store_quad_right(game.rt, game.ctx, 1u, out);
 }
 
-// func_08B5A838(f12..f15 = r, g, b, a): the colour clamped to [0, 1], scaled by 255, rounded and packed into bytes
+// PspLists_set_colour_from(f12..f15 = r, g, b, a): the colour clamped to [0, 1], scaled by 255, rounded and packed into bytes
 // (vsat0, vfim 255, vscl, vf2in 23, vi2uc), stored as the word at 0x08D6D0C4.
-GT_FUNCTION(0x08B5A838u, func_08B5A838, Word, (Game &game, float red, float green, float blue, float alpha)) {
+GT_FUNCTION(0x08B5A838u, PspLists_set_colour_from, Word, (Game &game, float red, float green, float blue, float alpha)) {
     gt::vfpu::move_to(game.ctx, bits_of(red), 0x01u);
     gt::vfpu::move_to(game.ctx, bits_of(green), 0x21u);
     gt::vfpu::move_to(game.ctx, bits_of(blue), 0x41u);

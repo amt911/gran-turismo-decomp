@@ -20,7 +20,7 @@ using render::Command;
 
 // Initialises the display state block at 0x08D6CE00: clears it, fills its settings and a 12-word command table,
 // starts the display through the 0x08C7Axxx calls and sets up two buffers. No arguments.
-GT_FUNCTION(0x08B5A344u, func_08B5A344, Void, (Game &game)) {
+GT_FUNCTION(0x08B5A344u, PspLists_start_library, Void, (Game &game)) {
     constexpr Ptr<render::State> state = &render_state;
     const Ptr<u32> command_table = address_of(render_state->texture_commands[0]);
     GT_FRAME(0x20u);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B5A344u, func_08B5A344, Void, (Game &game)) {
 }
 
 // Shuts down the graphics library (state block 0x08D6CE00) and clears the byte at 0x08D6E0F0.
-GT_FUNCTION(0x08B5A4FCu, func_08B5A4FC, Word, (Game &game)) {
+GT_FUNCTION(0x08B5A4FCu, PspLists_stop_library, Word, (Game &game)) {
     u32 result = 0u;
     const Ptr<render::State> state = &render_state;
     GT_FRAME(0x10u);

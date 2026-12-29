@@ -2,11 +2,11 @@
 #include "gt/globals/08CDD.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/functions/088F.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/drawing.hpp"
 
 #include <algorithm>
 
@@ -122,7 +122,7 @@ GT_FUNCTION(0x088F7C30u, func_088F7C30, Word, (Game &game, Ptr<Object_088F7C30> 
         const float y = record->f4;
         const u32 colour = record->fC;
         const float half = z * 3.0f * view_scale;
-        const Ptr<Object_088F7C30_block> block = func_08B550E0(game, 0x60u);
+        const Ptr<Object_088F7C30_block> block = render::take_vertices(game, 0x60u);
 
         for (u32 i = 0u; i != 4u; ++i) {
             const Ptr<Object_088F7C30_block> vertex = block + i * 0x18u;
@@ -133,10 +133,10 @@ GT_FUNCTION(0x088F7C30u, func_088F7C30, Word, (Game &game, Ptr<Object_088F7C30> 
             vertex->f10 = (i & 2u) != 0u ? y + half : y - half;
             vertex->f14 = z;
         }
-        func_08B555F8(game, block);
-        func_08B556A0(game, 0u, 0u, 0x103u, 0u, 3u, 0x103u);
+        render::set_vertices(game, block);
+        render::set_vertex_format(game, 0u, 0u, 0x103u, 0u, 3u, 0x103u);
     }
-    return func_08B55588(game, 4u, 4u);
+    return render::draw_vertices(game, 4u, 4u);
 }
 
 // The least non-negative value (virtual +0x2C) among the objects that 0x088F8DB4 gives for the four slots of a0 that are

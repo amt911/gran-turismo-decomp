@@ -16,14 +16,14 @@ namespace gt::game {
 using namespace structured;
 using render::Command;
 
-// func_08B544B0(a0, a1, bytes, count): writes a command run into the graphics library's display list (pointer D_08D6CE5C): n = (bytes + 3) & ~3 rounded to words / 4; D_08D6CDE4 = the list pointer + 8; each of the `count` entries stores the words {0xEB000000 | (offset & 0x3FF), 0xEC000000 | ((i & 0x3FF) << 10), 0xEE000000 | ((n - 1) & 0x3FF), 0xEA000000} at the list pointer + 8 + 16 * i
-// (the offset grows by n); a jump word {0x10000000 | (end >> 24) << 16, 0x08000000 | (end & 0xFFFFFF)} opens the run and 0x0B000000 closes it; D_08D6CE5C = end. Then func_08B55AF8(0, a0, 4, 0x40), func_08B55860(a1, 3, 0x10), func_08B55924(0, 0x20, 0x20), func_08B557E0(0.0f, 0.0f), func_08B55820(n0 * D_08CB6198, count * D_08CB6198) with the float of `bytes` rounded and of `count`, ten func_08B55AAC(state, value) calls and a tail call to func_08B59838.
+// PspLists_make_palette_copies(a0, a1, bytes, count): writes a command run into the graphics library's display list (pointer D_08D6CE5C): n = (bytes + 3) & ~3 rounded to words / 4; D_08D6CDE4 = the list pointer + 8; each of the `count` entries stores the words {0xEB000000 | (offset & 0x3FF), 0xEC000000 | ((i & 0x3FF) << 10), 0xEE000000 | ((n - 1) & 0x3FF), 0xEA000000} at the list pointer + 8 + 16 * i
+// (the offset grows by n); a jump word {0x10000000 | (end >> 24) << 16, 0x08000000 | (end & 0xFFFFFF)} opens the run and 0x0B000000 closes it; D_08D6CE5C = end. Then PspLists_set_texture(0, a0, 4, 0x40), func_08B55860(a1, 3, 0x10), PspLists_set_texture_size(0, 0x20, 0x20), PspLists_set_texture_offset(0.0f, 0.0f), PspLists_set_texture_scale(n0 * D_08CB6198, count * D_08CB6198) with the float of `bytes` rounded and of `count`, ten PspLists_set_texture_option(state, value) calls and a tail call to PspLists_send_pending.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `const u32 words = static_cast<u32>(signed_of(signed_of(aligned) < 0 ? aligned + 3u : align`; `if (signed_of(count) > 0)`
-GT_FUNCTION(0x08B544B0u, func_08B544B0, Void, (Game &game, u32 target, u32 second, u32 a2, u32 count)) {
+GT_FUNCTION(0x08B544B0u, PspLists_make_palette_copies, Void, (Game &game, u32 target, u32 second, u32 bytes, u32 count)) {
     GT_FRAME(0x10u);
-    const u32 aligned = (a2 + 3u) & ~3u;  // s0
+    const u32 aligned = (bytes + 3u) & ~3u;  // s0
     const Ptr<render::List> list = render_state->list;   // t3
-    const u32 words = static_cast<u32>(signed_of(signed_of(aligned) < 0 ? aligned + 3u : aligned) >> 2);  // a2
+    const u32 words = static_cast<u32>(signed_of(signed_of(aligned) < 0 ? aligned + 3u : aligned) >> 2);  // bytes
     g_08D6CDE4 = list + 8u;
     u32 offset = 3u;       // t0
     u32 closing = 2u;      // v0
@@ -45,31 +45,31 @@ GT_FUNCTION(0x08B544B0u, func_08B544B0, Void, (Game &game, u32 target, u32 secon
     list->word[1u] = render::command(Command::Jump, end);
     list->word[0u] = render::base_of(end);
     render_state->list = end;  // the delay slot of the jal
-    func_08B55AF8(game, 0u, target, 4u, 0x40u);
+    PspLists_set_texture(game, 0u, target, 4u, 0x40u);
     func_08B55860(game, second, 3u, 0x10u);
-    func_08B55924(game, 0u, 0x20u, 0x20u);
-    func_08B557E0(game, 0.0f, 0.0f);
+    PspLists_set_texture_size(game, 0u, 0x20u, 0x20u);
+    PspLists_set_texture_offset(game, 0.0f, 0.0f);
     const float scale = g_08CB6198;
     const float f12 = static_cast<float>(signed_of(aligned)), f13 = static_cast<float>(signed_of(count));
-    func_08B55820(game, hot::psp_mul(f12, scale), hot::psp_mul(f13, scale));
+    PspLists_set_texture_scale(game, hot::psp_mul(f12, scale), hot::psp_mul(f13, scale));
     for (const auto [state, value] : {std::pair<u32, u32>{9u, 0u}, {0xDu, 0u}, {8u, 0u}, {0x10u, 0u}, {0xEu, 0u}, {0xFu, 0xFFu}, {5u, 1u}, {6u, 1u}, {4u, 1u}, {3u, 1u}})
-        func_08B55AAC(game, state, value);
-    func_08B59838(game);
+        PspLists_set_texture_option(game, state, value);
+    PspLists_send_pending(game);
 }
 
-// func_08B54694(a0, a1): appends seven command words to the list: 0xB2/0xB3 and 0xB4/0xB5 pairs carrying a0 and a1 (24 low bits in the first of each
+// PspLists_copy_palettes(a0, a1): appends seven command words to the list: 0xB2/0xB3 and 0xB4/0xB5 pairs carrying a0 and a1 (24 low bits in the first of each
 // pair, the top byte of the argument in bits 16-23 of the second, 0x100 and 0x10 in the low bits), 0x10 / 0x0A words built from the word at 0x08D6CDE4
 // (top byte, low 24 bits) and the terminating 0xCC000000. v0 = 0xCC000000, v1 = the new write pointer.
 // Branches the routes do not take (checked against the asm by hand): none, the function is straight-line.
-GT_FUNCTION(0x08B54694u, func_08B54694, Void, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08B54694u, PspLists_copy_palettes, Void, (Game &game, u32 from, u32 to)) {
     const u32 t7 = g_08D6CDE4;
     const Ptr<render::List> list = render_state->list;
-    const u32 second = render::command(Command::CopyFromWidth, ((a0 >> 24) << 16) | 0x100u);
-    const u32 fourth = render::command(Command::CopyToWidth, ((a1 >> 24) << 16) | 0x10u);
+    const u32 second = render::command(Command::CopyFromWidth, ((from >> 24) << 16) | 0x100u);
+    const u32 fourth = render::command(Command::CopyToWidth, ((to >> 24) << 16) | 0x10u);
     const u32 fifth = render::base_of(t7);
     const u32 sixth = render::command(Command::Call, t7);
-    const u32 first = render::command(Command::CopyFrom, a0);
-    const u32 third = render::command(Command::CopyTo, a1);
+    const u32 first = render::command(Command::CopyFrom, from);
+    const u32 third = render::command(Command::CopyTo, to);
     list->word[0] = first;
     list->word[1] = second;
     list->word[2] = third;

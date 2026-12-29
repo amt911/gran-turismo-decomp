@@ -33,13 +33,13 @@ s32 max_of(s32 a, s32 b) {
 
 } // namespace
 
-GT_FUNCTION(0x08B59AC8u, func_08B59AC8, Word, (Game &game, u32 a0)) {
-    return func_08B5A270(game, address_of(render_state->video_blocks), static_cast<u32>(static_cast<s32>(a0 + 8191u) >> 13));
+GT_FUNCTION(0x08B59AC8u, PspLists_take_video_memory, Word, (Game &game, u32 bytes)) {
+    return func_08B5A270(game, address_of(render_state->video_blocks), static_cast<u32>(static_cast<s32>(bytes + 8191u) >> 13));
 }
 
-// func_08B59ADC(x): func_08B59F6C(block2, x); func_08B59AC8(n): func_08B5A270(block2, (n + 8191) >> 13).
-GT_FUNCTION(0x08B59ADCu, func_08B59ADC, Word, (Game &game, u32 a0)) {
-    return func_08B59F6C(game, address_of(render_state->video_blocks), a0);
+// PspLists_give_video_memory(x): func_08B59F6C(block2, x); PspLists_take_video_memory(n): func_08B5A270(block2, (n + 8191) >> 13).
+GT_FUNCTION(0x08B59ADCu, PspLists_give_video_memory, Word, (Game &game, u32 address)) {
+    return func_08B59F6C(game, address_of(render_state->video_blocks), address);
 }
 
 // Size of the global block in units of 8 KiB, shifted up.
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08B59B10u, func_08B59B10, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08B59B18u, func_08B59B18, Word, (Game &game, u32 a0)) {
-    return func_08B59AC8(game, a0);
+    return PspLists_take_video_memory(game, a0);
 }
 
 GT_FUNCTION(0x08B59B20u, func_08B59B20, Word, (Game &game)) {
@@ -348,13 +348,13 @@ GT_FUNCTION(0x08B5A270u, func_08B5A270, Word, (Game &game, Ptr<render::VideoMemo
     return result;
 }
 
-// func_08B5A2D4(): the import platform::lock_lw_mutex_cb(state, 1, 0) (tail call).
-GT_FUNCTION(0x08B5A2D4u, func_08B5A2D4, Void, (Game &game)) {
+// PspLists_lock(): the import platform::lock_lw_mutex_cb(state, 1, 0) (tail call).
+GT_FUNCTION(0x08B5A2D4u, PspLists_lock, Void, (Game &game)) {
     platform::lock_lw_mutex_cb(game, &render_state, 1, 0u);
 }
 
 // Runs the helper on the graphics state with 1.
-GT_FUNCTION(0x08B5A2E8u, func_08B5A2E8, Word, (Game &game)) {
+GT_FUNCTION(0x08B5A2E8u, PspLists_unlock, Word, (Game &game)) {
     static_cast<void>(game.rt);
     return platform::unlock_lw_mutex(game, &render_state, 0x1);
 }

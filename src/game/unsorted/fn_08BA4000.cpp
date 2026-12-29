@@ -16,11 +16,11 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/matrices.hpp"
 
 namespace gt::game {
 
@@ -992,8 +992,8 @@ GT_FUNCTION(0x08BA62CCu, func_08BA62CC, Word, (Game &game, Ptr<Object_08BA62CC> 
 // The node is read again for 0x08884D6C, after the count.
 GT_FUNCTION(0x08BA6470u, func_08BA6470, Word, (Game &game, Ptr<Object_08BA61DC> self, u32, u32 arg2)) {
     GT_FRAME(0x20u);
-    func_08B569A0(game);
-    func_08B566BC(game, self->f8.f0);
+    render::push_matrix(game);
+    render::multiply_matrix(game, self->f8.f0);
     u32 index = 0u;
     Ptr<Object_088737EC> node = self->f8.f0;
     for (;;) {
@@ -1015,7 +1015,7 @@ GT_FUNCTION(0x08BA6470u, func_08BA6470, Word, (Game &game, Ptr<Object_08BA61DC> 
         ++index;
     }
     frame.close();
-    return func_08B56940(game);
+    return render::pop_matrix(game);
 }
 
 // Assigns the {value, shared block} pair at source to the spare one of the two slots of the object.
