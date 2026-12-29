@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 089EB064 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA7.hpp"
+#include "gt/globals/08CBA.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/types/0899.hpp"
@@ -30,7 +36,7 @@ namespace {
 // Drops one reference to the counted text whose characters are at `text` (the shared empty text 0x08D74FD0 is never freed).
 static void release_text_078(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 block = text - 0xCu;
-    if (block == 0x08D74FD0u) return;
+    if (block == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {block, scratch});
 }
 
@@ -38,14 +44,14 @@ static void release_text_078(Runtime &rt, AllegrexContext &ctx, u32 text, u32 sc
 static void read_through_078(Runtime &rt, AllegrexContext &ctx, u32 stream, u32 reader, u32 reader_table, u32 output,
                              u32 scratch) {
     const u32 table = word(rt, stream);
-    put(rt, reader + 4u, 0x08D74FDCu);
+    put(rt, reader + 4u, &g_08D74FDC);
     put(rt, reader + 8u, 0xFFFFFFFFu);
     put(rt, reader + 0xCu, output);
     put(rt, reader, reader_table);
     call_pointer(rt, ctx, word(rt, table + 8u), {stream, reader, table});
     const u32 text = word(rt, reader + 4u);
-    put(rt, reader, 0x08CCD990u);
-    give(ctx, 0x08CCD990u);
+    put(rt, reader, methods_08CCD990);
+    give(ctx, methods_08CCD990);
     release_text_078(rt, ctx, text, scratch);
 }
 
@@ -68,7 +74,7 @@ using namespace st_089EB064;
 // `self` (a0), hands each cell's object to 0x08A009CC with `target` (a1) and serves the pending request at +0x1D8.
 GT_FUNCTION(0x089EB064u, func_089EB064, Word, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> target)) {
     u32 result = 0u;
-    constexpr u32 lock = 0x08CF575Cu;
+    constexpr u32 lock = &g_08CF575C;
     {
         GT_FRAME(0x30u);
         func_08A00AB0(game, pointer_cast<Object_08A00AB0>(self), target);
@@ -123,7 +129,7 @@ GT_FUNCTION(0x089EB064u, func_089EB064, Word, (Game &game, Ptr<Object_0899AFCC> 
 GT_FUNCTION(0x089EBE18u, func_089EBE18, Word, (Game &game, Ptr<Object_089EBE18> self, u32 stream)) {
     GT_FRAME(0x30u);
     const u32 value = frame.at(1u);
-    read_through_078(game.rt, game.ctx, stream, frame.at(4u), 0x08CCD9C0u, value, frame.at(0u));
+    read_through_078(game.rt, game.ctx, stream, frame.at(4u), methods_08CCD9C0, value, frame.at(0u));
     const u32 flag = u8_at(game, value) != 0u ? 1u : 0u;
     self->f150 = with_bit_field(self->f150, flag, 4u, 1u);
     return flag;
@@ -133,7 +139,7 @@ GT_FUNCTION(0x089EBE18u, func_089EBE18, Word, (Game &game, Ptr<Object_089EBE18> 
 GT_FUNCTION(0x089EC7BCu, func_089EC7BC, Word, (Game &game, Ptr<Object_08985E1C> self, u32 value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A71AB8> stream = self->f10;
-    require_object_078(game.rt, game.ctx, stream, 0x08CA7CD0u);
+    require_object_078(game.rt, game.ctx, stream, text_08CA7CD0);
     func_08A71AB8(game, stream, value);
     const u32 written = self->f28 + 1u;
     self->f28 = written;
@@ -143,9 +149,9 @@ GT_FUNCTION(0x089EC7BCu, func_089EC7BC, Word, (Game &game, Ptr<Object_08985E1C> 
 // Fills the float pairs at +0x268 of the widget built from a1, from the array of number pairs in the script arguments (a3);
 // a2 is the argument count, and with two or more the second argument is the first index to fill.
 GT_FUNCTION(0x089EEA4Cu, MGraphFace_changePoints, Void, (Game &game, u32, u32 reference, s32 count, Ptr<Object_089EEA4C_3> arguments)) {
-    constexpr u32 widget_name = 0x08CA7EB4u;
-    constexpr u32 array_name = 0x08CA7F04u;
-    constexpr u32 number_name = 0x08CA7E0Cu;
+    constexpr u32 widget_name = text_08CA7EB4;
+    constexpr u32 array_name = text_08CA7F04;
+    constexpr u32 number_name = text_08CA7E0C;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, widget_holder, 0xCu);
     func_089EE140(game, address_of(widget_holder), reference);
@@ -222,11 +228,11 @@ GT_FUNCTION(0x089EEA4Cu, MGraphFace_changePoints, Void, (Game &game, u32, u32 re
 GT_FUNCTION(0x089F01F4u, func_089F01F4, Void, (Game &game, Ptr<Object_089EDA30> self, Ptr<Object_0896E9F4_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, first, 4u);
-    func_089E4C14(game, &first, 0x08CF6ED8u);
+    func_089E4C14(game, &first, &g_08CF6ED8);
     if (self + 0x240u != address_of(first)) gt_core_holder_reset(game, self + 0x240u, first);
     gt_core_holder_destroy(game, &first);
     GT_LOCAL(u32, second, 0u);
-    func_089E4C14(game, &second, 0x08CF6ED8u);
+    func_089E4C14(game, &second, &g_08CF6ED8);
     if (self + 0x244u != address_of(second)) gt_core_holder_reset(game, self + 0x244u, second);
     gt_core_holder_destroy(game, &second);
     func_089E1F4C(game, pointer_cast<Object_089E1F4C>(self), source);
@@ -256,8 +262,8 @@ GT_FUNCTION(0x089F0304u, func_089F0304, Void, (Game &game, Ptr<Object_089F0054> 
     GT_FRAME(0x40u);
     GT_LOCAL(u32, name, 8u);
     GT_LOCAL(u32, result, 4u);
-    name = 0x08D74FDCu;
-    read_through_078(game.rt, game.ctx, stream, frame.at(0xCu), 0x08CCD9D8u, address_of(name), frame.at(2u));
+    name = &g_08D74FDC;
+    read_through_078(game.rt, game.ctx, stream, frame.at(0xCu), methods_08CCD9D8, address_of(name), frame.at(2u));
     func_089ECF44(game, address_of(result), stream, &name);
     func_089F0054(game, self, &result);
     release_text_078(game.rt, game.ctx, result, frame.at(1u));
@@ -269,7 +275,7 @@ GT_FUNCTION(0x089F0304u, func_089F0304, Void, (Game &game, Ptr<Object_089F0054> 
 GT_FUNCTION(0x089F059Cu, func_089F059C, Void, (Game &game, Ptr<Object_089F059C> self, u32 stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, value, 4u);
-    read_through_078(game.rt, game.ctx, stream, frame.at(8u), 0x08CCD9F0u, address_of(value), frame.at(0u));
+    read_through_078(game.rt, game.ctx, stream, frame.at(8u), methods_08CCD9F0, address_of(value), frame.at(0u));
     self->f250 = value;
 }
 
@@ -277,7 +283,7 @@ GT_FUNCTION(0x089F059Cu, func_089F059C, Void, (Game &game, Ptr<Object_089F059C> 
 GT_FUNCTION(0x089F07B8u, func_089F07B8, Void, (Game &game, Ptr<Object_089F07B8> self, u32 stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, value, 4u);
-    read_through_078(game.rt, game.ctx, stream, frame.at(8u), 0x08CCD9F0u, address_of(value), frame.at(0u));
+    read_through_078(game.rt, game.ctx, stream, frame.at(8u), methods_08CCD9F0, address_of(value), frame.at(0u));
     self->f234 = value;
 }
 
@@ -288,7 +294,7 @@ GT_FUNCTION(0x089F12C4u, func_089F12C4, Void, (Game &game, Ptr<Object_089F0C90> 
     const Ptr<Object_089F1120_range> vector = self + 0x20u;
     const u32 bytes = count * 4u;
     func_089FD978(game, pointer_cast<Object_089FD978>(self));
-    self->f0 = 0x08CBA5F8u;
+    self->f0 = methods_08CBA5F8;
     func_08A76ABC(game, self + 0x1Cu, parent);
     self->f20 = 0u;
     vector->f4 = 0u;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A0F0BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/08A0.hpp"
 #include "gt/types/08A1.hpp"
@@ -91,7 +92,7 @@ GT_FUNCTION(0x08A0F858u, func_08A0F858, Word, (Game &game, Ptr<Object_08A0F858> 
 GT_FUNCTION(0x08A12150u, func_08A12150, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A76AB4(game, out, 0x08CF6ED8u);
+        func_08A76AB4(game, out, &g_08CF6ED8);
     }
     func_08A120A4(game, out, source);
 }

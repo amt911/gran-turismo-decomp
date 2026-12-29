@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08B0.hpp"
@@ -28,7 +29,7 @@ GT_FUNCTION(0x089372C8u, func_089372C8, Word, (Game &game, Ptr<Object_089364AC>,
     GT_LOCAL(u32, local_180, 0x180u);
     GT_LOCAL(u8, scratch, 0x80u);
     u32 best = 0u;
-    for (Ptr<u32> entry = 0x08CDDE0Cu; entry != 0x08CDDE30u; ++entry) {
+    for (Ptr<u32> entry = table_08CDDE0C; entry != data_08CDDE30; ++entry) {
         func_08B7BB6C(game, address_of(scratch), name);
         func_08B7B9AC(game, &scratch, *entry);
         func_08B7B9AC(game, &scratch, second);

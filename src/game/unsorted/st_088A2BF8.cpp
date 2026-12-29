@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088A2BF8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08B6.hpp"
@@ -16,7 +17,7 @@ using namespace structured;
 GT_FUNCTION(0x088A2BF8u, func_088A2BF8, Void, (Game &game, Ptr<Object_088A11F8> object, u32 count)) {
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x14u}, {17u, 0x4u}, {16u, 0x0u}});
-    object->f0 = 0x08CC27E8u;
+    object->f0 = pointer_cast<Object_089590A4_table>(methods_08CC27E8);
     const Ptr<Object_088A2BF8_block> block = static_cast<u32>(func_08B6461C(game, count * 0x7Cu + 4u));
     block->f0 = count;
     const Ptr<Object_088A0EB4> items = address_of(block->f4);

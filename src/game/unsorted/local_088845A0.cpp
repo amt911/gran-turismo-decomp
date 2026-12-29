@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/088A.hpp"
@@ -35,8 +38,8 @@ GT_FUNCTION(0x088845A0u, func_088845A0, Word, (Game &game, Ptr<Object_088845A0> 
         }
         const Ptr<Object_0886FA90> member = address_of(self->f54);
         const u32 first_array = self + 0xDCu;
-        self->f54.f0 = 0x08CC2590u;
-        member->f4 = 0x08CC26B4u;
+        self->f54.f0 = methods_08CC2590;
+        member->f4 = methods_08CC26B4;
         if (first_array != 0u) {
             for (u32 element = self + 0x12Cu; element != first_array;) {
                 element -= 0x14u;
@@ -50,10 +53,10 @@ GT_FUNCTION(0x088845A0u, func_088845A0, Word, (Game &game, Ptr<Object_088845A0> 
                 call_virtual(game, element, 0u, {element});
             }
         }
-        member->f0 = 0x08CBF428u;
-        member->f4 = 0x08CC16A0u;
+        member->f0 = methods_08CBF428;
+        member->f4 = methods_08CC16A0;
         block = self->f50;
-        if (block == 0u) return 0x08CBF428u;
+        if (block == 0u) return methods_08CBF428;
         if (!count_down(game, block + 4u)) return 1u;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return 1u;

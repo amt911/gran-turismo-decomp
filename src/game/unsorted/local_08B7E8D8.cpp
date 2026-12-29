@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CE1.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B7.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
@@ -14,7 +17,7 @@ namespace {
 
 // Reads "hh[:mm[:ss]]" into the three halfwords at the start of the frame; the result is that of sscanf.
 s32 scan_time(Game &game, u32 text, u32 sp) {
-    return signed_of(func_08B7B5D8(game, text, 0x08CB6020u, sp, sp + 0xCu, sp + 2u, sp + 0xCu, sp + 4u, sp + 0xCu));
+    return signed_of(func_08B7B5D8(game, text, text_08CB6020, sp, sp + 0xCu, sp + 2u, sp + 0xCu, sp + 4u, sp + 0xCu));
 }
 u32 seconds_of(Game &game, u32 sp) {
     return u16_at(game, sp + 4u) + u16_at(game, sp) * 3600u + u16_at(game, sp + 2u) * 60u;
@@ -25,25 +28,25 @@ u32 seconds_of(Game &game, u32 sp) {
 // Sets the time zone names, offsets and daylight rules from the TZ environment variable (newlib's tzset).
 // `reent` is the C library's reentrancy structure.
 GT_FUNCTION(0x08B7E8D8u, func_08B7E8D8, Void, (Game &game, u32 reent)) {
-    constexpr u32 kTzNames = 0x08CE1238u;
-    constexpr u32 kDaylight = 0x08D72E24u;
-    constexpr u32 kHasDaylight = 0x08D72E28u;
-    constexpr u32 kPrevious = 0x08D72E2Cu;
-    constexpr u32 kRules = 0x08CE11FCu;
-    constexpr u32 kRuleYear = 0x08D72E20u;
-    constexpr u32 kZoneName = 0x08D72E3Cu;
-    constexpr u32 kStandardName = 0x08D72E30u;
-    constexpr u32 kNameFormat = 0x08CB6010u;
+    constexpr u32 kTzNames = &g_08CE1238;
+    constexpr u32 kDaylight = &g_08D72E24;
+    constexpr u32 kHasDaylight = &g_08D72E28;
+    constexpr u32 kPrevious = &g_08D72E2C;
+    constexpr u32 kRules = &g_08CE11FC;
+    constexpr u32 kRuleYear = &g_08D72E20;
+    constexpr u32 kZoneName = data_08D72E3C;
+    constexpr u32 kStandardName = data_08D72E30;
+    constexpr u32 kNameFormat = text_08CB6010;
 
     GT_SHARED_FRAME(0x50u);
     const u32 sp = frame.at(0u);
-    Ptr<u8> text = func_08B807B8(game, reent, 0x08CB6008u);
+    Ptr<u8> text = func_08B807B8(game, reent, text_08CB6008);
     if (text == 0u) {
         func_08B7E8C8(game);
-        put(game, kTzNames + 4u, 0x08CB600Cu);
+        put(game, kTzNames + 4u, text_08CB600C);
         put(game, kDaylight, 0u);
         put(game, kHasDaylight, 0u);
-        put(game, kTzNames, 0x08CB600Cu);
+        put(game, kTzNames, text_08CB600C);
         func_08B7E8D0(game);
         return;
     }
@@ -119,7 +122,7 @@ GT_FUNCTION(0x08B7E8D8u, func_08B7E8D8, Void, (Game &game, u32 reent)) {
     for (u32 index = 0u; index != 2u; ++index) {
         const u32 kind = *text;
         if (kind == 'M') {
-            const u32 fields = func_08B7B5D8(game, text, 0x08CB6034u, sp + 6u, sp + 0xCu, sp + 8u, sp + 0xCu, sp + 0xAu, sp + 0xCu);
+            const u32 fields = func_08B7B5D8(game, text, text_08CB6034, sp + 6u, sp + 0xCu, sp + 8u, sp + 0xCu, sp + 0xAu, sp + 0xCu);
             const bool parsed = fields == 3u;
             const u32 month = parsed ? u16_at(game, sp + 6u) : 0u;
             const bool month_ok = month != 0u && month < 0xDu;

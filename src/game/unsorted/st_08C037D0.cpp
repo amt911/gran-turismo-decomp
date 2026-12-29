@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C037D0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/08C0.hpp"
@@ -70,7 +71,7 @@ GT_FUNCTION(0x08C037D0u, func_08C037D0, Void, (Game &game, Ptr<Object_08C037D0> 
     gt_core_holder_destroy(game, &local_8);
     const u32 characters = local_4;
     const u32 header = characters - 0xCu;
-    if (header == 0x08D74FD0u) {
+    if (header == &g_08D74FD0) {
           // the shared empty string is not released
         return;
     }

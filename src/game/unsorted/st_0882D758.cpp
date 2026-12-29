@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0882D758 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/functions/0885.hpp"
@@ -30,11 +32,11 @@ GT_FUNCTION(0x08857FC4u, func_08857FC4, Void, (Game &game, Ptr<Object_08857FC4> 
         self->f14 = 0u;
     }
     self->f14 = holder;
-    const Ptr<s8> guard = 0x08D751E0u;
-    const Ptr<Object_08B859C4_1> static_helper = 0x08D751E8u;
+    const Ptr<s8> guard = &g_08D751E0;
+    const Ptr<Object_08B859C4_1> static_helper = pointer_cast<Object_08B859C4_1>(&g_08D751E8);
     const s32 initialised = *guard;
     if (initialised == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        static_helper->f0 = 0x08CBF2D8u;
+        static_helper->f0 = methods_08CBF2D8;
         func_08B64494(game, pointer_cast<Object_08B64494>(guard));
     }
     self->f18 = static_helper;

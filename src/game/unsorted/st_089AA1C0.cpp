@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089AA1C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8E.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/089E.hpp"
@@ -159,7 +160,7 @@ GT_FUNCTION(0x08A1D07Cu, func_08A1D07C, Word, (Game &game, Ptr<Object_08A1CB1C> 
     request->f580 = word(game, frame.at(0x9Cu));
     request->f581 = 6u;
     u32 defaults[4];
-    for (u32 i = 0u; i < 4u; ++i) defaults[i] = word(game, 0x08C8E450u + i * 4u);
+    for (u32 i = 0u; i < 4u; ++i) defaults[i] = table_08C8E450[i];
     request->f584 = settings->f0;
     request->f588 = settings->f4;
     request->f58C = settings->f4;

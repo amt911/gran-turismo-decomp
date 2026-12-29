@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0881.hpp"
@@ -55,7 +57,7 @@ GT_FUNCTION(0x08811E30u, func_08811E30, Void, (Game &game, Ptr<Object_08811E30> 
     const Ptr<Object_08811E30_overlay> overlay = self->f178;
     self->f294 = seconds;
     GT_LOCAL(u32, record, 4u);
-    func_08A69B3C(game, &local_0, 0x08C98878u);
+    func_08A69B3C(game, &local_0, text_08C98878);
     func_08969160(game, &record);
     func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(overlay), address_of(record), address_of(local_0));
     const Ptr<Object_0880E024_1> window = record;
@@ -94,7 +96,7 @@ GT_FUNCTION(0x08811E30u, func_08811E30, Void, (Game &game, Ptr<Object_08811E30> 
     const u32 last = thousands - 10u * (thousands / 10u);
     std::array<float, 4> f;
     if (last != 0u) f = table_row(game, *list, last, 0x300u);
-    else f = record_floats(game, 0x08CE29F0u);
+    else f = record_floats(game, &g_08CE29F0);
     func_089DB078(game, window, 6u, f[0], f[1], f[2], f[3]);
     const u32 flags = self->f178->fE0 | 0x4000u;
     self->f178->fE0 = flags;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088C66E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE3.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088C.hpp"
@@ -188,7 +189,7 @@ GT_FUNCTION(0x088C75C4u, func_088C75C4, Void, (Game &game, Ptr<Object_088C5BF0_1
 GT_FUNCTION(0x088C7C40u, func_088C7C40, Word, (Game &game, u32 mode, u32 selector)) {
     if (mode == 1u && selector == 0xFFFFu) {
         GT_FRAME(0x10u);
-        const Ptr<Object_088C7C40_table> table = 0x08CE30D4u;
+        const Ptr<Object_088C7C40_table> table = pointer_cast<Object_088C7C40_table>(&g_08CE30D4);
         table->f10 = 0xFFFFFFFFu;
         table->f18 = 0u;
         table->f4 = 0u;
@@ -196,14 +197,14 @@ GT_FUNCTION(0x088C7C40u, func_088C7C40, Word, (Game &game, u32 mode, u32 selecto
         table->fC = 0xFFFFFFFFu;
         table->f14 = 0u;
         table->f0 = 0u;
-        func_08B28DCC(game, 0x08CE30F0u);
+        func_08B28DCC(game, &g_08CE30F0);
         // The original spins in empty delay loops here.
         table->fAC8 = 1u;
         table->fACC = 0u;
         table->fAC4 = 1u;
         return table;
     }
-    if (mode == 0u && selector == 0xFFFFu) return func_08B28DC4(game, 0x08CE30F0u);
+    if (mode == 0u && selector == 0xFFFFu) return func_08B28DC4(game, &g_08CE30F0);
     return 0xFFFFu;
 }
 

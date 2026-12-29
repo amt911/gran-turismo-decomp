@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08A61444 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CCB.hpp"
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08CD3.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08C2.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
@@ -42,9 +47,9 @@ GT_FUNCTION(0x08A619FCu, func_08A619FC, Word, (Game &game, u32 selector, u32 mod
         GT_FRAME(0x10u);
         if (selector != 1u) return 1u;
         if (mode != 0xFFFFu) return 0xFFFFu;
-        func_08A92114(game, 0x08CFF1E0u, 0x08CB0214u, 0x5Cu, 0x08A615E4u, 0x08A62170u, 0x08A61608u);
+        func_08A92114(game, &g_08CFF1E0, text_08CB0214, 0x5Cu, 0x08A615E4u, 0x08A62170u, 0x08A61608u);
     }
-    return func_08B1A8E4(game, 0x08CFF1FCu, 0x08A61614u, 0u);
+    return func_08B1A8E4(game, &g_08CFF1FC, 0x08A61614u, 0u);
 }
 
 // Appends a 12-byte node {vtable 0x08CD3660, value a1, this[0x3C][0x1C]} to the vector at this+0x24 (0x08C22ED8
@@ -56,7 +61,7 @@ GT_FUNCTION(0x08A62D08u, func_08A62D08, Word, (Game &game, Ptr<Object_08A61584> 
     const u32 shared = owner->f1C;
     const Ptr<Object_08C1F670> node = func_08A5BC20(game, 0xCu, 4u);
     node->f4 = value;
-    node->f0 = 0x08CD3660u;
+    node->f0 = methods_08CD3660;
     node->f8 = shared;
     const Ptr<Object_08C22ED8> vector = address_of(self->f24);
     const u32 begin = self->f24.f0;
@@ -82,7 +87,7 @@ GT_FUNCTION(0x08A62D08u, func_08A62D08, Word, (Game &game, Ptr<Object_08A61584> 
 GT_FUNCTION(0x08A6397Cu, func_08A6397C, Word, (Game &game, Ptr<Object_08A629FC> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C22DDC> vector = address_of(self->f24);
-    self->f0 = 0x08CCB980u;
+    self->f0 = methods_08CCB980;
     while ((signed_of(vector->f4 - self->f24.f0) >> 2) != 0) {
         const u32 object = word(game, vector->f4 - 4u);
         call_virtual(game, object, 0xCu, {object, self});
@@ -128,16 +133,16 @@ GT_FUNCTION(0x08A64008u, func_08A64008, Void, (Game &game, u32 out, Ptr<Object_0
 GT_FUNCTION(0x08A64668u, func_08A64668, Word, (Game &game, Ptr<Object_08A64594> self, u32 second)) {
     GT_FRAME(0x10u);
     func_08A644FC(game, pointer_cast<Object_08A644FC>(self), 0x1Cu, second);
-    self->f0 = 0x08CD2CF0u;
-    return 0x08CD2CF0u;
+    self->f0 = methods_08CD2CF0;
+    return methods_08CD2CF0;
 }
 
 // One-time setup of the static object at 0x08CFF288 guarded by the byte at 0x08CFF270 (0x08B6441C checks the guard,
 // 0x08A64D64 builds, 0x08B64494 takes the guard, 0x08B77B1C registers destructor 0x08A64E14); returns 0x08CFF288.
 GT_FUNCTION(0x08A64D88u, func_08A64D88, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<s8> once_flag = 0x08CFF270u;
-    const Ptr<Object_08A63714> object = 0x08CFF288u;
+    const Ptr<s8> once_flag = table_08CFF270;
+    const Ptr<Object_08A63714> object = pointer_cast<Object_08A63714>(&g_08CFF288);
     if (*once_flag == 0) {
         if (static_cast<u32>(func_08B6441C(game, once_flag)) == 0u) {
             return object;

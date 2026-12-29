@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0888D2E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC1.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/0889.hpp"
@@ -65,7 +66,7 @@ GT_FUNCTION(0x0888D82Cu, func_0888D82C, Word, (Game &game, Ptr<Object_0888B1F8> 
 
 // Initializes self: vtable 0x08CC1B78 at +0, the six arguments at +4..+0x18, and zeros at +0x34 and +0x1C..+0x2C.
 GT_FUNCTION(0x0888E77Cu, func_0888E77C, Void, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_08865F04_2> a1, Ptr<Object_0888E77C_2> a2, u32 a3, Ptr<Object_0888E77C_4> a4, Ptr<Object_08865F04_2> a5, Ptr<Object_08865F04_4> a6)) {
-    self->f0 = 0x08CC1B78u;
+    self->f0 = pointer_cast<Object_0888D088_table>(methods_08CC1B78);
     self->f4 = a1;
     self->f8 = a2;
     self->fC = a3;

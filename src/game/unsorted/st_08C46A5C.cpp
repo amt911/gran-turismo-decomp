@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C46A5C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08CDA.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08C4.hpp"
 #include "gt/types/08C5.hpp"
@@ -49,12 +51,12 @@ GT_FUNCTION(0x08C4C6A4u, func_08C4C6A4, Void, (Game &game, Ptr<u32>, Ptr<Object_
 // when set, then stores the 0x08CD9428 vtable and returns it.
 GT_FUNCTION(0x08C4F9A8u, func_08C4F9A8, Word, (Game &game, Ptr<Object_08C4F1B4> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CD93D8u;
+    self->f0 = pointer_cast<Object_08C4F1B4_0>(methods_08CD93D8);
     func_08C4F124(game, word(game, self + 8u), self->f8.f4);
     const u32 owned = word(game, self + 8u);
     if (owned != 0u) gt_libc_free(game, owned);
-    self->f0 = 0x08CD9428u;
-    return 0x08CD9428u;
+    self->f0 = pointer_cast<Object_08C4F1B4_0>(methods_08CD9428);
+    return methods_08CD9428;
 }
 
 // Sets the vtable 0x08CDA8F8 on the object at a0; when its +4 owner is set, drops the owner's count at +4 by one and, if
@@ -63,7 +65,7 @@ GT_FUNCTION(0x08C5068Cu, func_08C5068C, Void, (Game &game, Ptr<Object_08C5068C> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B379E0_owner> owner = self->f4;
-        self->f0 = 0x08CDA8F8u;
+        self->f0 = methods_08CDA8F8;
         if (owner != 0u) {
             const u32 count = owner->f4 - 1u;
             owner->f4 = count;
@@ -79,7 +81,7 @@ GT_FUNCTION(0x08C506E8u, func_08C506E8, Void, (Game &game, Ptr<Object_08C5060C> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B380C4_object> owner = self->f4;
-        self->f0 = 0x08CDA8F8u;
+        self->f0 = methods_08CDA8F8;
         if (owner != 0u) {
             const u32 count = owner->f4 - 1u;
             owner->f4 = count;
@@ -95,7 +97,7 @@ GT_FUNCTION(0x08C50C70u, func_08C50C70, Void, (Game &game, Ptr<Object_08B39804> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B38C00> owner = self->f4;
-        self->f0 = 0x08CDA8F8u;
+        self->f0 = methods_08CDA8F8;
         if (owner != 0u) {
             const u32 count = owner->f4 - 1u;
             owner->f4 = count;
@@ -109,8 +111,8 @@ GT_FUNCTION(0x08C50C70u, func_08C50C70, Void, (Game &game, Ptr<Object_08B39804> 
 // zero, tail-calls the owner's virtual slot +4 with the owner. v0 = 0x08CDA8F8 or the new count.
 GT_FUNCTION(0x08C50CCCu, func_08C50CCC, Word, (Game &game, Ptr<Object_08B39804> self)) {
     const Ptr<Object_08B38C00> owner = self->f4;
-    self->f0 = 0x08CDA8F8u;
-    if (owner == 0u) return 0x08CDA8F8u;
+    self->f0 = methods_08CDA8F8;
+    if (owner == 0u) return methods_08CDA8F8;
     const u32 count = owner->f4 - 1u;
     owner->f4 = count;
     if (count != 0u) return count;
@@ -123,8 +125,8 @@ GT_FUNCTION(0x08C50CCCu, func_08C50CCC, Word, (Game &game, Ptr<Object_08B39804> 
 // zero, tail-calls the owner's virtual slot +4 with the owner. v0 = 0x08CDA8F8 or the new count.
 GT_FUNCTION(0x08C50D0Cu, func_08C50D0C, Word, (Game &game, Ptr<Object_08C5068C> self)) {
     const Ptr<Object_08B379E0_owner> owner = self->f4;
-    self->f0 = 0x08CDA8F8u;
-    if (owner == 0u) return 0x08CDA8F8u;
+    self->f0 = methods_08CDA8F8;
+    if (owner == 0u) return methods_08CDA8F8;
     const u32 count = owner->f4 - 1u;
     owner->f4 = count;
     if (count != 0u) return count;
@@ -139,7 +141,7 @@ GT_FUNCTION(0x08C50D4Cu, func_08C50D4C, Void, (Game &game, Ptr<Object_08C5068C> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B379E0_owner> owner = self->f4;
-        self->f0 = 0x08CDA8F8u;
+        self->f0 = methods_08CDA8F8;
         if (owner != 0u) {
             const u32 count = owner->f4 - 1u;
             owner->f4 = count;

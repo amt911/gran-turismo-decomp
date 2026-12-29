@@ -1,4 +1,10 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8A.hpp"
+#include "gt/globals/08C9A.hpp"
+#include "gt/globals/08C9C.hpp"
+#include "gt/globals/08C9D.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
@@ -186,48 +192,48 @@ u32 getter_then_setter_args(Game &game, u32 self, u32 first, u32 a2, u32 third, 
 
 // func_XXXXXXXX (target setting): see target_setting_row.
 GT_FUNCTION(0x0882EB50u, MOrganizer_window_max, Void, (Game &game, u32 out, u32 a1, u32 n, u32 holder)) {
-    target_setting_void(game, out, a1, n, holder, {0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x08C9A2B4u, 0x0885E734u, 0x0885E728u, false, 8u});
+    target_setting_void(game, out, a1, n, holder, {0x088297A8u, text_08C9A2F8, 0x088294D0u, text_08C9A2B4, 0x0885E734u, 0x0885E728u, false, 8u});
 }
 
 // func_XXXXXXXX (target setting, bool): see target_setting_bool_row.
 GT_FUNCTION(0x088343FCu, MOrganizer_pauseRace, Void, (Game &game, u32 out, u32 a1, u32 n, u32 holder)) {
-    target_setting_void(game, out, a1, n, holder, {0x088297A8u, 0x08C9A2F8u, 0x088294D0u, 0x08C9A2B4u, 0x0885EF78u, 0x0885EF5Cu, true, 4u});
+    target_setting_void(game, out, a1, n, holder, {0x088297A8u, text_08C9A2F8, 0x088294D0u, text_08C9A2B4, 0x0885EF78u, 0x0885EF5Cu, true, 4u});
 }
 
 GT_FUNCTION(0x08848EB8u, MRaceParameter_race_type, Void, (Game &game, u32 out, u32 a1, u32 n, u32 holder)) {
-    target_setting_void(game, out, a1, n, holder, {0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D5A24u, 0x088D62FCu, false, 8u});
+    target_setting_void(game, out, a1, n, holder, {0x08847008u, text_08C9CBBC, 0x08846E50u, text_08C9CB80, 0x088D5A24u, 0x088D62FCu, false, 8u});
 }
 
 GT_FUNCTION(0x08848FC8u, MRaceParameter_start_type, Void, (Game &game, u32 out, u32 a1, u32 n, u32 holder)) {
-    target_setting_void(game, out, a1, n, holder, {0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D5A14u, 0x088D6358u, false, 8u});
+    target_setting_void(game, out, a1, n, holder, {0x08847008u, text_08C9CBBC, 0x08846E50u, text_08C9CB80, 0x088D5A14u, 0x088D6358u, false, 8u});
 }
 
 GT_FUNCTION(0x088490D8u, MRaceParameter_complete_type, Void, (Game &game, u32 out, u32 a1, u32 n, u32 holder)) {
-    target_setting_void(game, out, a1, n, holder, {0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D5A04u, 0x088D63D4u, false, 8u});
+    target_setting_void(game, out, a1, n, holder, {0x08847008u, text_08C9CBBC, 0x08846E50u, text_08C9CB80, 0x088D5A04u, 0x088D63D4u, false, 8u});
 }
 
 GT_FUNCTION(0x088491E8u, MRaceParameter_finish_type, Void, (Game &game, u32 out, u32 a1, u32 n, u32 holder)) {
-    target_setting_void(game, out, a1, n, holder, {0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D59F4u, 0x088D6204u, false, 8u});
+    target_setting_void(game, out, a1, n, holder, {0x08847008u, text_08C9CBBC, 0x08846E50u, text_08C9CB80, 0x088D59F4u, 0x088D6204u, false, 8u});
 }
 
 GT_FUNCTION(0x08849518u, MRaceParameter_time_to_start, Void, (Game &game, u32 out, u32 a1, u32 n, u32 holder)) {
-    target_setting_void(game, out, a1, n, holder, {0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D5958u, 0x088D5E70u, false, 8u});
+    target_setting_void(game, out, a1, n, holder, {0x08847008u, text_08C9CBBC, 0x08846E50u, text_08C9CB80, 0x088D5958u, 0x088D5E70u, false, 8u});
 }
 
 GT_FUNCTION(0x0884996Cu, MRaceParameter_racers_max, Void, (Game &game, u32 out, u32 a1, u32 n, u32 holder)) {
-    target_setting_void(game, out, a1, n, holder, {0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D5A70u, 0x088D5DA8u, false, 8u});
+    target_setting_void(game, out, a1, n, holder, {0x08847008u, text_08C9CBBC, 0x08846E50u, text_08C9CB80, 0x088D5A70u, 0x088D5DA8u, false, 8u});
 }
 
 GT_FUNCTION(0x0884A8FCu, MRaceParameter_penalty_level, Void, (Game &game, u32 out, u32 a1, u32 n, u32 holder)) {
-    target_setting_void(game, out, a1, n, holder, {0x08847008u, 0x08C9CBBCu, 0x08846E50u, 0x08C9CB80u, 0x088D4CC4u, 0x088D4CB8u, false, 8u});
+    target_setting_void(game, out, a1, n, holder, {0x08847008u, text_08C9CBBC, 0x08846E50u, text_08C9CB80, 0x088D4CC4u, 0x088D4CB8u, false, 8u});
 }
 
 GT_FUNCTION(0x0884E180u, MCarDriverParameter_assist_tcs, Void, (Game &game, u32 out, u32 a1, u32 n, u32 holder)) {
-    target_setting_void(game, out, a1, n, holder, {0x0884D660u, 0x08C9D198u, 0x0884D3D8u, 0x08C9D158u, 0x08896FECu, 0x08896FDCu, true, 4u});
+    target_setting_void(game, out, a1, n, holder, {0x0884D660u, text_08C9D198, 0x0884D3D8u, text_08C9D158, 0x08896FECu, 0x08896FDCu, true, 4u});
 }
 
 GT_FUNCTION(0x08BC3FE4u, func_08BC3FE4, Word, (Game &game)) {
-    return static_object_record_u32(game, 0x08D76160u, 0x08D7649Cu, 0x08C8A47Cu, 0x08CC5160u);
+    return static_object_record_u32(game, data_08D76160, data_08D7649C, data_08C8A47C, methods_08CC5160);
 }
 
 // func_XXXXXXXX (getter, then setter with the value): see getter_then_setter_value.

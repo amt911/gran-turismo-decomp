@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/08AB.hpp"
@@ -38,11 +40,11 @@ GT_FUNCTION(0x0880F364u, func_0880F364, Void, (Game &game, u32, u32 source, u32 
     Ptr<Object_08808D54> node = func_08968A38(game, member->fC4);
     while (node != 0u) {
         const Ptr<u8> name = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(node));
-        if (static_cast<u32>(gt_libc_strcmp(game, name, 0x08C98714u)) == 0u) {
+        if (static_cast<u32>(gt_libc_strcmp(game, name, text_08C98714)) == 0u) {
             member->fCC = node;
         } else {
             const Ptr<u8> other_name = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(node));
-            if (static_cast<u32>(gt_libc_strcmp(game, other_name, 0x08C9871Cu)) == 0u) member->fC8 = node;
+            if (static_cast<u32>(gt_libc_strcmp(game, other_name, text_08C9871C)) == 0u) member->fC8 = node;
         }
         node = func_08968A38(game, node);
     }
@@ -99,7 +101,7 @@ GT_FUNCTION(0x08AB6E80u, adhoc_init_2B2AD0_GetFileSize, Void, (Game &game, u32 s
     gt_core_holder_destroy(game, &local_8);
     const u32 temporary = local_4;
     const u32 head = temporary - 0xCu;
-    if (head != 0x08D74FD0u) {
+    if (head != &g_08D74FD0) {
         const u32 remaining = func_08B60804(game, temporary - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(remaining) <= 0) func_08B8542C(game, head);
     }

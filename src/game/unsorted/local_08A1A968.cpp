@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08CD3.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08CD9.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08A8.hpp"
 #include "gt/types/08C1.hpp"
@@ -22,7 +27,7 @@ using namespace structured;
 // Destructor: sets the vtable, destroys the member at +0x68, then the base.
 GT_FUNCTION(0x08A1A968u, func_08A1A968, Void, (Game &game, Ptr<Object_08A1A8C0> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CD0698u;
+    self->f0 = methods_08CD0698;
     func_08B28DC4(game, self + 0x68u);
     frame.close();
     func_08ACFFC4(game, pointer_cast<Object_08ACFF80>(self));
@@ -31,7 +36,7 @@ GT_FUNCTION(0x08A1A968u, func_08A1A968, Void, (Game &game, Ptr<Object_08A1A8C0> 
 // Destructor: sets the vtable, destroys the holders at +0x1C and +0x18, then the base.
 GT_FUNCTION(0x08A8A650u, func_08A8A650, Word, (Game &game, Ptr<Object_08A8A1B0> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CD3438u;
+    self->f0 = methods_08CD3438;
     gt_core_holder_destroy(game, self + 0x1Cu);
     gt_core_holder_destroy(game, address_of(self->f18));
     frame.close();
@@ -41,7 +46,7 @@ GT_FUNCTION(0x08A8A650u, func_08A8A650, Word, (Game &game, Ptr<Object_08A8A1B0> 
 // Destructor: sets the vtable, destroys the member at +4, then releases through func_08C4C3E0 with the part at +0x2C.
 GT_FUNCTION(0x08B083A8u, func_08B083A8, Void, (Game &game, Ptr<Object_088A10B4> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CD79E0u;
+    self->f0 = pointer_cast<Object_088A0EB4>(methods_08CD79E0);
     func_08B28DCC(game, address_of(self->f4));
     frame.close();
     func_08C4C3E0(game, self + 0x2Cu, self);
@@ -50,7 +55,7 @@ GT_FUNCTION(0x08B083A8u, func_08B083A8, Void, (Game &game, Ptr<Object_088A10B4> 
 // Destructor: sets the vtable, destroys the members, then the base.
 GT_FUNCTION(0x08B24158u, func_08B24158, Word, (Game &game, Ptr<Object_08B240C0> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CD9600u;
+    self->f0 = methods_08CD9600;
     func_08B28BE0(game);
     func_08B28BE0(game);
     func_08B28DC4(game, self + 0x1Cu);
@@ -66,7 +71,7 @@ GT_FUNCTION(0x08C10EE8u, func_08C10EE8, Void, (Game &game, Ptr<Object_08C10EE8> 
         u32 fields[7];
         for (u32 i = 0u; i < 7u; ++i) fields[i] = word(game, element + 4u + 4u * i);
         for (u32 i = 0u; i < 7u; ++i) destination->f0[0u].f4[i] = fields[i];
-        destination->f0[0u].f0 = 0x08CCFF88u;
+        destination->f0[0u].f0 = methods_08CCFF88;
         func_0896418C(game, destination + 0x20u, element + 0x20u);
         destination->f0[0u].f30 = word(game, element + 0x30u);
         func_0896418C(game, destination + 0x40u, element + 0x40u);

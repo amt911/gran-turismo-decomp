@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08920064 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8A.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/0892.hpp"
@@ -87,7 +89,7 @@ GT_FUNCTION(0x089219DCu, func_089219DC, Word, (Game &game)) {
 // +0x1C a flags word; they come from the owner's object at +0x244 (virtual +0xC8) or from defaults.
 GT_FUNCTION(0x08921AF0u, func_08921AF0, Void, (Game &game, Ptr<Object_08921AF0> record, Ptr<Object_0891FC34_3> owner, u32 kind)) {
     GT_FRAME(0x40u);
-    const u32 default_flags = word(game, 0x08C8A87Cu);
+    const u32 default_flags = g_08C8A87C;
     for (u32 offset = 0u; offset < 0x18u; offset += 4u) put(game, record + offset, 0u);
     record->f18 = 50.0f;
     record->f1C = default_flags;
@@ -172,8 +174,8 @@ GT_FUNCTION(0x0892647Cu, func_0892647C, Word, (Game &game)) {
 
 // Adds one to the counter at 0x08CF28BC and returns the value it had.
 GT_FUNCTION(0x08927128u, func_08927128, Word, (Game &game)) {
-    const u32 before = word(game, 0x08CF28BCu);
-    put(game, 0x08CF28BCu, before + 1u);
+    const u32 before = g_08CF28BC;
+    g_08CF28BC = before + 1u;
     return before;
 }
 

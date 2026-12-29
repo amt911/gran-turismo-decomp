@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 0883F508 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9C.hpp"
+#include "gt/globals/08CBD.hpp"
+#include "gt/globals/08CBE.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/types/0889.hpp"
@@ -78,7 +83,7 @@ GT_FUNCTION(0x088424D8u, MReplayInfo_getDriverParameter, Word, (Game &game, u32 
 GT_FUNCTION(0x08843B60u, func_08843B60, Void, (Game &game, Ptr<Object_08843B00> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CBD898u;
+        self->f0 = methods_08CBD898;
         const u32 member = self->f14.f4;
         if (member != 0u) {
             const Ptr<Object_088D43A8> other = self->f14.f0;
@@ -98,11 +103,11 @@ GT_FUNCTION(0x08845F08u, func_08845F08, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 virtual_call = object->f0->f108;
-    func_08B85EB8(game, text, 0x08C9CA90u, frame.at(1u));
+    func_08B85EB8(game, text, text_08C9CA90, frame.at(1u));
     call_address(game, virtual_call, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) func_08B8542C(game, header);
     }
@@ -111,12 +116,12 @@ GT_FUNCTION(0x08845F08u, func_08845F08, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, 0x08CF6F14u, 0x08846234u);
-    func_08B87108(game, object, 0x08C9CACCu, 0x08845910u);
-    func_08B878E8(game, object, 0x08C9CAD8u, 0x08845BA8u, 0x08845BA8u);
-    func_08B878E8(game, object, 0x08C9CAE4u, 0x088467D4u, 0x088467D4u);
-    func_08B878E8(game, object, 0x08C9CAF4u, 0x08845CB0u, 0x08845CB0u);
-    return func_08B878E8(game, object, 0x08C9CB08u, 0x088464ECu, 0x088464ECu);
+    func_08B8850C(game, object, &g_08CF6F14, 0x08846234u);
+    func_08B87108(game, object, text_08C9CACC, 0x08845910u);
+    func_08B878E8(game, object, text_08C9CAD8, 0x08845BA8u, 0x08845BA8u);
+    func_08B878E8(game, object, text_08C9CAE4, 0x088467D4u, 0x088467D4u);
+    func_08B878E8(game, object, text_08C9CAF4, 0x08845CB0u, 0x08845CB0u);
+    return func_08B878E8(game, object, text_08C9CB08, 0x088464ECu, 0x088464ECu);
 }
 
 // Handler `target` (a0) for the key `key` (a1), direction `flag` (a2), `value` (a3): with flag == 0 builds the value list
@@ -135,8 +140,8 @@ GT_FUNCTION(0x088464ECu, func_088464EC, Word, (Game &game, u32 target, u32 key, 
         GT_LOCAL(u32, first, 0x10u);
         func_08A98C1C(game, &first, 2u);
         const u32 packed = bits->f0[0u];
-        const u32 sum = u8_at(game, 0x08CBEC60u + (packed >> 24)) + u8_at(game, 0x08CBEC60u + ((packed >> 16) & 0xFFu)) +
-                        u8_at(game, 0x08CBEC60u + ((packed >> 8) & 0xFFu)) + u8_at(game, 0x08CBEC60u + (packed & 0xFFu));
+        const u32 sum = u8_at(game, data_08CBEC60 + (packed >> 24)) + u8_at(game, data_08CBEC60 + ((packed >> 16) & 0xFFu)) +
+                        u8_at(game, data_08CBEC60 + ((packed >> 8) & 0xFFu)) + u8_at(game, data_08CBEC60 + (packed & 0xFFu));
         GT_LOCAL(u32, second, 0xCu);
         func_08A98C1C(game, &second, sum & 0xFFu);
         u32 used = 0u;
@@ -246,7 +251,7 @@ GT_FUNCTION(0x0884AE4Cu, MRaceParameter_packet_timeout_latency, Word, (Game &gam
 GT_FUNCTION(0x0884C590u, func_0884C590, Void, (Game &game, Ptr<Object_0884C52C> self, u32, u32 arg2, u32 arg3, u32 arg4)) {
     GT_FRAME(0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CBD348u;
+    self->f0 = methods_08CBD348;
     self->f18 = arg2;
     self->f1C = arg3;
     self->f20 = arg4;
@@ -259,7 +264,7 @@ GT_FUNCTION(0x0884C664u, func_0884C664, Void, (Game &game, Ptr<Object_0884C52C> 
     GT_FRAME(0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f22 = arg5;
-    self->f0 = 0x08CBD348u;
+    self->f0 = methods_08CBD348;
     self->f18 = arg2;
     self->f1C = arg3;
     self->f20 = arg4;

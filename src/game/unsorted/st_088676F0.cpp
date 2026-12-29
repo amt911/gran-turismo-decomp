@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088676F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
@@ -57,9 +59,9 @@ GT_FUNCTION(0x08869D70u, func_08869D70, Void, (Game &game, Ptr<Object_08869C6C> 
 GT_FUNCTION(0x0886A2ECu, func_0886A2EC, Word, (Game &game, Ptr<Object_08869C6C> self)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    self->f0 = 0x08CBF680u;
+    self->f0 = methods_08CBF680;
     const Ptr<u32> helper = self->f8;
-    if (helper == 0u) return 0x08CBF680u;
+    if (helper == 0u) return methods_08CBF680;
     result = call_virtual(game, helper, 0u, {helper, self->f4}).v0;
     self->f8 = 0u;
     self->f4 = 0u;
@@ -71,9 +73,9 @@ GT_FUNCTION(0x0886A2ECu, func_0886A2EC, Word, (Game &game, Ptr<Object_08869C6C> 
 GT_FUNCTION(0x0886A348u, func_0886A348, Word, (Game &game, Ptr<Object_08869C6C> self)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    self->f0 = 0x08CBF680u;
+    self->f0 = methods_08CBF680;
     const Ptr<u32> helper = self->f8;
-    if (helper == 0u) return 0x08CBF680u;
+    if (helper == 0u) return methods_08CBF680;
     result = call_virtual(game, helper, 0u, {helper, self->f4}).v0;
     self->f8 = 0u;
     self->f4 = 0u;
@@ -98,12 +100,12 @@ GT_FUNCTION(0x0886B1ACu, func_0886B1AC, Void, (Game &game, Ptr<Object_0886AF24> 
 
 // (self): under guest::heap_lock(0x08CE2E30) calls 0x08B1FBEC(0x08CE2E58 + 12 * word(0x08CE2E88), self), then unlocks.
 GT_FUNCTION(0x0886B5A4u, func_0886B5A4, Void, (Game &game, Ptr<Object_0886B5A4> self)) {
-    constexpr u32 kRecord = 0x08CE2E30u;
+    constexpr u32 kRecord = &g_08CE2E30;
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, kRecord);
-        const u32 index = word(game, 0x08CE2E88u);
-        func_08B1FBEC(game, 0x08CE2E58u + index * 12u, self);
+        const u32 index = g_08CE2E88->f0;
+        func_08B1FBEC(game, &g_08CE2E58 + index * 12u, self);
         frame.close();
         gt_libc_page_heap_heap_unlock(game, kRecord);
     }

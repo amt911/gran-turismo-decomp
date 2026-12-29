@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08825C00 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/shared.hpp"
@@ -26,7 +27,7 @@ namespace {
 // v0 is left to the caller: the original's copies of this differ in what they put there.
 static void release_text_r2001(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 

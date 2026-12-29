@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD6.hpp"
 #include "gt/types/08BF.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/types/shared.hpp"
@@ -31,7 +32,7 @@ GT_FUNCTION(0x08A95150u, func_08A95150, Word, (Game &game, Ptr<u32> out, u32 arg
 GT_FUNCTION(0x08AD5B80u, func_08AD5B80, Word, (Game &game, Ptr<Object_08AD5834> self)) {
     GT_FRAME(0x10u);
     func_08AD7CC0(game, pointer_cast<Object_08AD7CC0>(self));
-    self->f0[0u].f0 = 0x08CD6EA0u;
+    self->f0[0u].f0 = methods_08CD6EA0;
     func_08C3E0BC(game, address_of(self->f48), self);
     self->f10C = 0u;
     for (u32 k = 0u; k < 2u; ++k) {

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A905B4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBE.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A9.hpp"
@@ -60,7 +62,7 @@ GT_FUNCTION(0x08A905B4u, func_08A905B4, Word, (Game &game, Ptr<Object_08A905B4> 
 
 // Calls 0x08A906F8 on the global object at 0x08CFF600.
 GT_FUNCTION(0x08A907C0u, func_08A907C0, Word, (Game &game)) {
-    return func_08A906F8(game, word(game, 0x08CFF600u));
+    return func_08A906F8(game, g_08CFF600);
 }
 
 // Assigns the pointer held at self+0x14 to the holder `destination`, unless that is the same holder.
@@ -77,7 +79,7 @@ GT_FUNCTION(0x08A92230u, func_08A92230, Word, (Game &game)) {
 
 // Calls 0x08A92DF8 on the global object at 0x08CFF628.
 GT_FUNCTION(0x08A92F54u, func_08A92F54, Word, (Game &game)) {
-    return func_08A92DF8(game, word(game, 0x08CFF628u));
+    return func_08A92DF8(game, g_08CFF628);
 }
 
 // Calls 0x08A936A8 with (1, 0xFFFF).
@@ -87,7 +89,7 @@ GT_FUNCTION(0x08A936F8u, func_08A936F8, Word, (Game &game)) {
 
 // Calls 0x08A94338 on the global object at 0x08CFF648.
 GT_FUNCTION(0x08A94448u, func_08A94448, Word, (Game &game)) {
-    return func_08A94338(game, word(game, 0x08CFF648u));
+    return func_08A94338(game, g_08CFF648);
 }
 
 // Copy assignment: self takes a fresh aligned copy of other's buffer (data +0x14, size +0x18/+0x1C, alignment +0x20).
@@ -124,7 +126,7 @@ GT_FUNCTION(0x08A95680u, func_08A95680, Word, (Game &game, Ptr<Object_08A94498> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0880D054_2> data = self->f14;
-        self->f0 = 0x08CBE0E0u;
+        self->f0 = pointer_cast<Object_08A93794_answer>(methods_08CBE0E0);
         if (data != 0u) gt_libc_free(game, data);
     }
     return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
@@ -132,7 +134,7 @@ GT_FUNCTION(0x08A95680u, func_08A95680, Word, (Game &game, Ptr<Object_08A94498> 
 
 // Calls 0x08A957C4 on the global object at 0x08CFF664.
 GT_FUNCTION(0x08A95A1Cu, func_08A95A1C, Word, (Game &game)) {
-    return func_08A957C4(game, word(game, 0x08CFF664u));
+    return func_08A957C4(game, g_08CFF664);
 }
 
 } // namespace gt::game

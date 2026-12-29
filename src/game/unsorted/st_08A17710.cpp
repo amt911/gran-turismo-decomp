@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 08A17710 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08CAA.hpp"
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08C1.hpp"
@@ -29,7 +36,7 @@ namespace {
 // empty string is left alone; v0 is not written here.
 static void release_string_085(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -37,18 +44,18 @@ static void release_string_085(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
 static void construct_with_member_085(Runtime &rt, AllegrexContext &ctx, u32 object) {
     GuestFrame frame(ctx, 0x10u);
     call(rt, ctx, 0x08A76ACCu, {object});
-    put(rt, object, 0x08CD0A28u);
+    put(rt, object, methods_08CD0A28);
     const u32 member = call(rt, ctx, 0x08B62344u, {0x60Cu});
     call(rt, ctx, 0x08ACB6A0u, {member});
     put(rt, member + 0x608u, 0u);
     put(rt, object + 0x14u, member);
-    const u32 guard = 0x08D77128u;
-    const u32 descriptor = 0x08D77130u;
+    const u32 guard = table_08D77128;
+    const u32 descriptor = &g_08D77130;
     const s32 initialised = s8_at(rt, guard);
     give(ctx, static_cast<u32>(initialised));
     if (initialised == 0 && call(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
-        put(rt, descriptor, 0x08CD0DB8u);
-        give(ctx, 0x08CD0DB8u);
+        put(rt, descriptor, methods_08CD0DB8);
+        give(ctx, methods_08CD0DB8);
         call(rt, ctx, 0x08B64494u, {guard, 0x08D70000u});
     }
     put(rt, object + 0x18u, descriptor);
@@ -67,7 +74,7 @@ using namespace st_08A17710;
 // Under the lock at 0x08CF6250, makes a 0x10-byte record holding a copy of the string `name` and a weak reference to
 // `target`, and hands it to 0x08B5C078 with the value of 0x08A17698.
 GT_FUNCTION(0x08A17710u, func_08A17710, Void, (Game &game, Ptr<u32> name, Ptr<Object_08A1256C> target)) {
-    const u32 lock = 0x08CF6250u;
+    const u32 lock = &g_08CF6250;
     GT_FRAME(0x30u);
     const u32 scratch = frame.at(0u);
     GT_LOCAL(u32[2], text, 4u);
@@ -123,19 +130,19 @@ GT_FUNCTION(0x08A1917Cu, func_08A1917C, Word, (Game &game, Ptr<Object_08A18E28> 
     GT_LOCAL(u32, text, 8u);
     GT_LOCAL(u32, member_text, 4u);
     func_08AAB5DC(game, &text);
-    func_08AABA8C(game, address_of(text), 0x08CA9CB0u);
+    func_08AABA8C(game, address_of(text), text_08CA9CB0);
     const u32 name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 stream = func_08AABA8C(game, address_of(text), name);
-    func_08AABA8C(game, stream, 0x08CA9CBCu);
+    func_08AABA8C(game, stream, table_08CA9CBC);
     const u32 member = object->f14;
     if (member == 0u) {
-        func_08AABA8C(game, address_of(text), 0x08CA9CC0u);
+        func_08AABA8C(game, address_of(text), text_08CA9CC0);
     } else {
         call_virtual(game, member, 0xCu, {address_of(member_text), member});
         func_08AAB710(game, address_of(text), address_of(member_text));
         release_string_085(game.rt, game.ctx, member_text, frame.at(1u));
     }
-    func_08AABA8C(game, address_of(text), 0x08CA9CC8u);
+    func_08AABA8C(game, address_of(text), table_08CA9CC8);
     const Ptr<u32> characters = func_08AAB540(game, &text);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(result), characters);
     release_string_085(game.rt, game.ctx, text, frame.at(0u));
@@ -146,19 +153,19 @@ GT_FUNCTION(0x08A1917Cu, func_08A1917C, Word, (Game &game, Ptr<Object_08A18E28> 
 GT_FUNCTION(0x08A19698u, func_08A19698, Word, (Game &game)) {
     GT_FRAME(0x90u);
     GT_LOCAL(u8, local_6, 6u);
-    const Ptr<Object_08A19698_cache> cache = 0x08CF63CCu;
+    const Ptr<Object_08A19698_cache> cache = &g_08CF63CC;
     const u32 cached = cache->f0;
     if (cached != 0u) return cached;
-    const Ptr<Object_08A19698_initial> initial = 0x08C8E350u;
+    const Ptr<Object_08A19698_initial> initial = pointer_cast<Object_08A19698_initial>(text_08C8E350);
     const u32 directory = frame.at(0u);
     const u32 tail = initial->f4;
     const u32 head = initial->f0;
     put16(game, frame.at(4u), tail);
     put(game, directory, head);
     gt_libc_memset(game, &local_6, 0u, 0x7Au);
-    func_08A9FFD0(game, directory, 0x80u, 0x08CA9CF8u);
-    const u32 path = 0x08CF634Cu;
-    gt_libc_snprintf(game, path, 0x80u, 0x08CA9D0Cu, directory);
+    func_08A9FFD0(game, directory, 0x80u, text_08CA9CF8);
+    const u32 path = data_08CF634C;
+    gt_libc_snprintf(game, path, 0x80u, text_08CA9D0C, directory);
     cache->f0 = path;
     return path;
 }
@@ -181,7 +188,7 @@ GT_FUNCTION(0x08A1BCC4u, func_08A1BCC4, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 scratch = frame.at(0u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, 0x08CAA104u, frame.at(1u));
+    func_08B85EB8(game, text, text_08CAA104, frame.at(1u));
     call_pointer(game, method, {object, text});
     release_string_085(game.rt, game.ctx, word(game, text), scratch);
     const Ptr<Object_08808D54> context = func_08A76A94(game);
@@ -189,10 +196,10 @@ GT_FUNCTION(0x08A1BCC4u, func_08A1BCC4, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, context);
-    result = func_08B8850C(game, object, 0x08CF6F14u, 0x08A1C020u);
+    result = func_08B8850C(game, object, &g_08CF6F14, 0x08A1C020u);
     static constexpr u32 methods[][2] = {
-        {0x08CAA134u, 0x08A1B720u}, {0x08CAA144u, 0x08A1B7B4u}, {0x08CAA154u, 0x08A1B848u}, {0x08CAA160u, 0x08A1B8DCu},
-        {0x08CAA16Cu, 0x08A1B970u}, {0x08CAA178u, 0x08A1BA04u}, {0x08CAA184u, 0x08A1BA98u}, {0x08CAA194u, 0x08A1BC30u},
+        {text_08CAA134, 0x08A1B720u}, {text_08CAA144, 0x08A1B7B4u}, {text_08CAA154, 0x08A1B848u}, {text_08CAA160, 0x08A1B8DCu},
+        {text_08CAA16C, 0x08A1B970u}, {text_08CAA178, 0x08A1BA04u}, {text_08CAA184, 0x08A1BA98u}, {text_08CAA194, 0x08A1BC30u},
     };
     for (const auto &entry : methods) result = func_08B87108(game, object, entry[0], entry[1]);
     return result;
@@ -203,14 +210,14 @@ GT_FUNCTION(0x08A1BCC4u, func_08A1BCC4, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08A1C94Cu, func_08A1C94C, Void, (Game &game, Ptr<Object_08A1C49C> object)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = 0x08CD0B38u;
+    object->f0 = methods_08CD0B38;
     const u32 member = static_cast<u32>(func_08B62344(game, 1u));
     object->f14 = member;
-    const Ptr<s8> guard = 0x08D77118u;
-    const Ptr<Object_08C1919C> descriptor = 0x08D77120u;
+    const Ptr<s8> guard = &g_08D77118;
+    const Ptr<Object_08C1919C> descriptor = &g_08D77120;
     const s32 initialised = *guard;
     if (initialised == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        descriptor->f0 = 0x08CD0D88u;
+        descriptor->f0 = pointer_cast<Object_08C1919C_0>(methods_08CD0D88);
         func_08B64494(game, pointer_cast<Object_08B64494>(guard));
     }
     object->f18 = descriptor;
@@ -224,7 +231,7 @@ GT_FUNCTION(0x08A1D728u, func_08A1D728, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 scratch = frame.at(0u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, 0x08CAA370u, frame.at(1u));
+    func_08B85EB8(game, text, text_08CAA370, frame.at(1u));
     call_pointer(game, method, {object, text});
     release_string_085(game.rt, game.ctx, word(game, text), scratch);
     const Ptr<Object_08808D54> context = func_08A76A94(game);
@@ -232,11 +239,11 @@ GT_FUNCTION(0x08A1D728u, func_08A1D728, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, context);
-    result = func_08B8850C(game, object, 0x08CF6F14u, 0x08A1EB54u);
+    result = func_08B8850C(game, object, &g_08CF6F14, 0x08A1EB54u);
     static constexpr u32 methods[][2] = {
-        {0x08CAA384u, 0x08A1E09Cu}, {0x08CAA390u, 0x08A1E97Cu}, {0x08CAA39Cu, 0x08A1E07Cu}, {0x08CAA3A8u, 0x08A1E95Cu},
-        {0x08CAA3B4u, 0x08A1E05Cu}, {0x08CAA3C0u, 0x08A1E93Cu}, {0x08CAA3CCu, 0x08A1E430u}, {0x08CAA3D8u, 0x08A1E410u},
-        {0x08CAA3E4u, 0x08A1E3F0u}, {0x08CAA3F4u, 0x08A1E3D0u}, {0x08CAA400u, 0x08A1E03Cu},
+        {text_08CAA384, 0x08A1E09Cu}, {text_08CAA390, 0x08A1E97Cu}, {text_08CAA39C, 0x08A1E07Cu}, {text_08CAA3A8, 0x08A1E95Cu},
+        {text_08CAA3B4, 0x08A1E05Cu}, {text_08CAA3C0, 0x08A1E93Cu}, {text_08CAA3CC, 0x08A1E430u}, {text_08CAA3D8, 0x08A1E410u},
+        {text_08CAA3E4, 0x08A1E3F0u}, {text_08CAA3F4, 0x08A1E3D0u}, {text_08CAA400, 0x08A1E03Cu},
     };
     for (const auto &entry : methods) result = func_08B87108(game, object, entry[0], entry[1]);
     return result;

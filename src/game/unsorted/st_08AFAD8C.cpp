@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AFAD8C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD7.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
@@ -21,8 +22,8 @@ static u32 construct_and_init_623(Game &game, u32 object, u32 a1, u32 a2, u32 a3
     const u32 fifth = a5;
     {
         GT_FRAME(0x20u);
-        put(game, object, 0x08CD7738u);
-        put(game, object + 0x28u, 0x08CD777Cu);
+        put(game, object, methods_08CD7738);
+        put(game, object + 0x28u, methods_08CD777C);
         put_float(game, object + 0x24u, 1.0f);
         for (u32 offset = 4u; offset <= 0x20u; offset += 4u) put(game, object + offset, 0u);
         func_08B5284C(game, object + 0x2Cu);
@@ -92,7 +93,7 @@ GT_FUNCTION(0x08AFB51Cu, func_08AFB51C, Word, (Game &game, Ptr<Object_08AFA874> 
     {
         GT_FRAME(0x20u);
         func_08AFB4E8(game, pointer_cast<Object_08AFA5C0>(object));
-        object->f0 = 0x08CD78A0u;
+        object->f0 = methods_08CD78A0;
         object->f2C.f20.f88 = 0u;
     }
     return func_08AFAF44(game, object, first, second, third, fourth, fifth, sixth);

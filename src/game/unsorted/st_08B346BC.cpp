@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B346BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08C5.hpp"
@@ -177,9 +179,9 @@ GT_FUNCTION(0x08B35598u, func_08B35598, Word, (Game &game, Ptr<Object_08B35598> 
         put(game, frame.at(0u), 0u);
         call_address(game, 0x08C7A950u, {handle, frame.at(0u)});
         const u32 size = object->f8;
-        const u32 region_size = word(game, 0x08D694C0u);
+        const u32 region_size = g_08D694C0;
         const u32 address = word(game, frame.at(0u));
-        const u32 region = word(game, 0x08D694C4u);
+        const u32 region = g_08D694C4;
         const u32 end = address + ((size + 0xFFu) & 0xFFFFFF00u);
         const u32 region_end = region + ((region_size + 0xFFu) & 0xFFFFFF00u);
         if (region < end && address < region_end) {
@@ -243,10 +245,10 @@ GT_FUNCTION(0x08B380C4u, func_08B380C4, Void, (Game &game, Ptr<Object_08B37B34> 
     const Ptr<Object_08B380C4_object> object = handle->f4;
     const Ptr<Object_08B37C24_table> slot = buckets + bucket * 4u;
     const Ptr<Object_08C5060C> head = slot->f0;
-    node->f0 = 0x08CDA8F8u;
+    node->f0 = methods_08CDA8F8;
     node->f4 = object;
     if (object != 0u) object->f4 += 1u;
-    node->f0 = 0x08CDA8E8u;
+    node->f0 = methods_08CDA8E8;
     node->f8.f0 = value;
     node->f8.f4 = head;
     slot->f0 = node;
@@ -266,10 +268,10 @@ GT_FUNCTION(0x08B396D4u, func_08B396D4, Void, (Game &game, Ptr<Object_08B395AC_2
             const Ptr<Object_08B38C00> value = static_cast<u32>(func_08B62344(game, 0x24u));
             func_08B38C78(game, value, 2u, pointer_cast<Object_08B38C78_2>(result), rest);
             const u32 joined = frame.at(0u);
-            put(game, joined, 0x08CDA8F8u);
+            put(game, joined, methods_08CDA8F8);
             put(game, joined + 4u, value);
             if (value != 0u) value->f4 += 1u;
-            put(game, joined, 0x08CDA908u);
+            put(game, joined, methods_08CDA908);
             take_value_125(game.rt, game.ctx, result, joined);
             func_08C50CCC(game, joined);
         }
@@ -294,16 +296,16 @@ GT_FUNCTION(0x08B3A1C4u, func_08B3A1C4, Void, (Game &game, Ptr<Object_08B395AC_2
         const u32 first = frame.at(0x18u);
         const u32 second = frame.at(0x10u);
         put(game, first + 4u, 0u);
-        put(game, first, 0x08CDA908u);
+        put(game, first, methods_08CDA908);
         put(game, second + 4u, 0u);
-        put(game, second, 0x08CDA908u);
+        put(game, second, methods_08CDA908);
         const Ptr<Object_08B38C00> value = static_cast<u32>(func_08B62344(game, 0x24u));
         func_08B38C78(game, value, 5u, first, second);
         const u32 wrapper = frame.at(0x20u);
-        put(game, wrapper, 0x08CDA8F8u);
+        put(game, wrapper, methods_08CDA8F8);
         put(game, wrapper + 4u, value);
         if (value != 0u) value->f4 += 1u;
-        put(game, wrapper, 0x08CDA908u);
+        put(game, wrapper, methods_08CDA908);
         take_value_125(game.rt, game.ctx, result, wrapper);
         func_08C50CCC(game, wrapper);
         func_08C50CCC(game, second);

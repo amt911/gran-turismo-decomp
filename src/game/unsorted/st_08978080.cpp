@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08978080 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB8.hpp"
+#include "gt/globals/08CC9.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0897.hpp"
@@ -173,10 +179,10 @@ GT_FUNCTION(0x0897C460u, func_0897C460, Word, (Game &game, Ptr<Object_089771F4> 
     func_089AA95C(game, asked, &local_8, &local_C);
     const float first = float_of(local_8.f0);
     const float second = float_of(local_C.f0);
-    const u32 entry = word(game, 0x08CDE768u + direction * 4u);
+    const u32 entry = table_08CDE768[direction];
     const Ptr<Object_089D549C> block = func_08A5BC20(game, 0x40u, 4u);
     func_089D6378(game, pointer_cast<Object_089D5B74>(block), asked, record_object, entry, offset, 0u, first, second);
-    block->f0 = 0x08CC9758u;
+    block->f0 = methods_08CC9758;
     block->f3C = 0u;
     local_0 = block;
     func_089D5E8C(game, address_of(local_4), address_of(local_0));
@@ -191,39 +197,39 @@ GT_FUNCTION(0x0897C460u, func_0897C460, Word, (Game &game, Ptr<Object_089771F4> 
 GT_FUNCTION(0x0897D930u, func_0897D930, Word, (Game &game, Ptr<Object_0897D76C> self, u32 source)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CB8E48u;
+    self->f0 = methods_08CB8E48;
     for (u32 column = 0u; column < 3u; ++column) {
         for (u32 row = 0u; row < 3u; ++row) {
             const u32 offset = row * 0xCu + column * 4u;
             put(game, self + 0x14u + offset, word(game, source + offset));
         }
     }
-    return 0x08CB8E48u;
+    return methods_08CB8E48;
 }
 
 // Under the lock 0x08CF4100, assigns to a0 the string made from the owner a1 and releases the temporary string. Returns a0.
 GT_FUNCTION(0x0897F134u, func_0897F134, Void, (Game &game, u32 self, Ptr<Object_0897E2E0> owner)) {
     GT_FRAME(0x20u);
-    gt_libc_page_heap_heap_lock(game, 0x08CF4100u);
+    gt_libc_page_heap_heap_lock(game, &g_08CF4100);
     func_08B88F44(game, frame.at(4u), owner->f1E4 + 8u);
     func_08B85EB8(game, self, word(game, frame.at(4u)), frame.at(1u));
     const u32 data = word(game, frame.at(4u));
     const u32 representation = data - 0xCu;
-    if (representation != 0x08D74FD0u) {
+    if (representation != &g_08D74FD0) {
         const s32 previous = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
         if (previous <= 0) func_08B8542C(game, representation);
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF4100u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF4100);
 }
 
 // Constructor of a0: base constructor 0x089ECAE0, its vtable, an empty string at +0x30 and zero at +0x34.
 GT_FUNCTION(0x08985EE8u, func_08985EE8, Word, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_08985EE8_1> a1)) {
     GT_FRAME(0x10u);
     func_089ECAE0(game, pointer_cast<Object_089EC798>(self), a1);
-    self->f0 = 0x08CCE1A8u;
-    self->f30 = 0x08D74FDCu;
+    self->f0 = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
+    self->f30 = &g_08D74FDC;
     self->f34 = 0u;
-    return 0x08CCE1A8u;
+    return methods_08CCE1A8;
 }
 
 // Destructor of a0: releases the string at +0x30 unless it is the shared empty one, then 0x089ECC78 and 0x08B64654.
@@ -231,8 +237,8 @@ GT_FUNCTION(0x08986058u, func_08986058, Void, (Game &game, Ptr<Object_08970758_1
     GT_FRAME(0x20u);
     const u32 data = self->f30;
     const u32 representation = data - 0xCu;
-    self->f0 = 0x08CCE1A8u;
-    if (representation != 0x08D74FD0u) {
+    self->f0 = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
+    if (representation != &g_08D74FD0) {
         const s32 previous = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
         if (previous <= 0) func_08B8542C(game, representation);
     }

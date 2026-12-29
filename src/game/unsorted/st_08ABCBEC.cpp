@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08ABCBEC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/game/typed.hpp"
@@ -33,7 +34,7 @@ GT_FUNCTION(0x08ABCBECu, func_08ABCBEC, Void, (Game &game, Ptr<Object_08ABCBEC> 
 // Tail-calls the virtual +0x40 of the global object at 0x08CFFAAC with the low byte of the argument.
 GT_FUNCTION(0x08ABCE94u, func_08ABCE94, Word, (Game &game, u32 a0)) {
     const u32 value = a0 & 0xFFu;
-    const Ptr<Object_08ABCE94_object> object = word(game, 0x08CFFAACu);
+    const Ptr<Object_08ABCE94_object> object = g_08CFFAAC;
     const Ptr<Object_08ABCE94_table> table = object->f0;
     low_word_before(game, table);
     return call_address(game, table->f40, {object, value}).v0;

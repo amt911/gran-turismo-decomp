@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BEBF8C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/08BF.hpp"
 #include "gt/types/shared.hpp"
@@ -92,7 +94,7 @@ GT_FUNCTION(0x08BEE778u, func_08BEE778, Void, (Game &game, Ptr<Object_089FD5AC> 
 GT_FUNCTION(0x08BEEED0u, func_08BEEED0, Void, (Game &game, Ptr<u32> out, Ptr<u8> text, Ptr<Object_0897F1D8_1> other)) {
     GT_FRAME(0x20u);
     const u32 length = gt_libc_strlen(game, text);
-    *out = 0x08D74FD0u + 0xCu;
+    *out = pointer_cast<u32>(&g_08D74FDC);
     const Ptr<u8> other_data = other->f0;
     const u32 total = length + word(game, other_data - 0xCu);
     func_08B864EC(game, pointer_cast<u32>(out), total);
@@ -167,7 +169,7 @@ GT_FUNCTION(0x08BF15D4u, func_08BF15D4, Void, (Game &game, Ptr<Object_08BF15D4> 
         return;
     }
     u32 count = static_cast<u32>(signed_of(end - vector->f0) >> 3);
-    if (count == 0x1FFFFFFFu) count = static_cast<u32>(func_08B5ADDC(game, 0x08CA43E0u));
+    if (count == 0x1FFFFFFFu) count = static_cast<u32>(func_08B5ADDC(game, text_08CA43E0));
     u32 bytes = 8u;
     if (count != 0u) {
         const u32 doubled = count << 1;

@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08CBB.hpp"
+#include "gt/globals/08CBE.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/0886.hpp"
@@ -34,15 +39,15 @@ using namespace structured;
 // Constructor of `self`: base constructor, vtable 0x08CBBBC0, a 16-byte member at +0x18, the one-time static record at +0x1C
 // and the member's handle at +0x14.
 GT_FUNCTION(0x0882D838u, func_0882D838, Void, (Game &game, Ptr<Object_0882C16C> self)) {
-    constexpr u32 kGuard = 0x08D75160u;
-    constexpr u32 kRecord = 0x08D75168u;
-    constexpr u32 kEmptyName = 0x08CF6ED8u;
+    constexpr u32 kGuard = &g_08D75160;
+    constexpr u32 kRecord = &g_08D75168;
+    constexpr u32 kEmptyName = &g_08CF6ED8;
     GT_FRAME(0x20u);
     VisibleRegisters visible(game);
     visible.set(2u, self);
     visible.set(1u, 0x08CF0000u);
     func_08A2A154(game, pointer_cast<Object_08A2A154>(self));
-    self->f0 = 0x08CBBBC0u;
+    self->f0 = methods_08CBBBC0;
     const Ptr<Object_08860050> member = func_08B62344(game, 0x10u);
     visible.set(0u, member);
     func_08865D1C(game, member);
@@ -53,7 +58,7 @@ GT_FUNCTION(0x0882D838u, func_0882D838, Void, (Game &game, Ptr<Object_0882C16C> 
     visible.set(3u, kRecord);
     visible.set(0u, self + 0x18u);
     if (u8_at(game, kGuard) == 0u && static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
-        put(game, kRecord, 0x08CBE908u);
+        put(game, kRecord, methods_08CBE908);
         func_08B64494(game, kGuard);
     }
     const Ptr<Object_08860050> owner = self->f18.f0;
@@ -192,7 +197,7 @@ GT_FUNCTION(0x08A1CECCu, func_08A1CECC, Word, (Game &game, Ptr<Object_08A1CB1C> 
     inner->f60 = third;
     func_08B7C830(game, address_of(self->f8.f64), text_c, 0xDu);
     // lwl/lwr and swl/swr of the 16-byte constant: the third and fourth words are completed after the first stores.
-    constexpr u32 kConstant = 0x08C8E450u;
+    constexpr u32 kConstant = table_08C8E450;
     const Ptr<u8> target = self + 0x5E4u;
     const u32 word_0 = word(game, kConstant);
     const u32 word_1 = word(game, kConstant + 4u);

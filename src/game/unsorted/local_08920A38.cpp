@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/functions/0892.hpp"
@@ -31,7 +32,7 @@ GT_FUNCTION(0x08920A38u, func_08920A38, Void, (Game &game, Ptr<Object_0892020C> 
         self->fC = target;
     } else {
         const float current = self->fC;
-        roll = current + psp_mul(target - current, psp_mul(float_at(game, 0x08CDDD68u), 12.0f));
+        roll = current + psp_mul(target - current, psp_mul(g_08CDDD68, 12.0f));
         self->fC = roll;
     }
     if (self->f8->f24C[0u] != 0u) roll = -roll;

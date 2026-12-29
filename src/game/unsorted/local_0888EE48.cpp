@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAC.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/shared.hpp"
@@ -19,18 +22,18 @@ using namespace structured;
 namespace {
 
 constexpr u32 kRegistrations[][2] = {
-    {0x08CAC3C8u, 0x08A2E410u}, {0x08CAC3DCu, 0x08A2EDE4u}, {0x08CAC3E8u, 0x08A2DFCCu}, {0x08CAC3F4u, 0x08A2EEDCu},
-    {0x08CAC40Cu, 0x08A2E39Cu}, {0x08CAC424u, 0x08A2F1C8u}, {0x08CAC440u, 0x08A2E328u}, {0x08CAC45Cu, 0x08A2DFD8u},
-    {0x08CAC468u, 0x08A2DFE4u}, {0x08CAC474u, 0x08A2F29Cu}, {0x08CAC484u, 0x08A2F34Cu}, {0x08CAC494u, 0x08A2F3FCu},
-    {0x08CAC49Cu, 0x08A2F494u}, {0x08CAC4ACu, 0x08A2E264u}, {0x08CAC4C0u, 0x08A2E128u}, {0x08CAC4D0u, 0x08A2F4E8u},
-    {0x08CAC4E0u, 0x08A2F530u}, {0x08CAC4F0u, 0x08A2DFF8u}, {0x08CAC504u, 0x08A2E000u}, {0x08CAC518u, 0x08A2DFF0u},
-    {0x08CAC524u, 0x08A2F5B0u}, {0x08CAC530u, 0x08A2F628u}, {0x08CAC544u, 0x08A2F6A0u}, {0x08CAC550u, 0x08A2F750u},
-    {0x08CAC560u, 0x08A2E008u}, {0x08CAC570u, 0x08A2E014u}, {0x08CAC580u, 0x08A2E660u}, {0x08CAC58Cu, 0x08A2E6D4u},
-    {0x08CAC5A8u, 0x08A2E0A8u}, {0x08CAC5B4u, 0x08A2F800u}, {0x08CAC5BCu, 0x08A2F858u}, {0x08CAC5C8u, 0x08A2F8A8u},
-    {0x08CAC5DCu, 0x08A2DF3Cu}, {0x08CAC5F0u, 0x08A2FB84u}, {0x08CAC608u, 0x08A2FE90u}, {0x08CAC624u, 0x08A3013Cu},
-    {0x08CAC640u, 0x08A30418u}, {0x08CAC658u, 0x08A30468u}, {0x08CAC678u, 0x08A30594u}, {0x08CAC698u, 0x08A30870u},
-    {0x08CAC6ACu, 0x08A308C0u}, {0x08CAC6C4u, 0x08A30918u}, {0x08CAC6E0u, 0x08A2DF60u}, {0x08CAC6F8u, 0x08A2DF84u},
-    {0x08CAC710u, 0x08A2DFA8u},
+    {text_08CAC3C8, 0x08A2E410u}, {text_08CAC3DC, 0x08A2EDE4u}, {text_08CAC3E8, 0x08A2DFCCu}, {text_08CAC3F4, 0x08A2EEDCu},
+    {text_08CAC40C, 0x08A2E39Cu}, {text_08CAC424, 0x08A2F1C8u}, {text_08CAC440, 0x08A2E328u}, {text_08CAC45C, 0x08A2DFD8u},
+    {text_08CAC468, 0x08A2DFE4u}, {text_08CAC474, 0x08A2F29Cu}, {text_08CAC484, 0x08A2F34Cu}, {text_08CAC494, 0x08A2F3FCu},
+    {text_08CAC49C, 0x08A2F494u}, {text_08CAC4AC, 0x08A2E264u}, {text_08CAC4C0, 0x08A2E128u}, {text_08CAC4D0, 0x08A2F4E8u},
+    {text_08CAC4E0, 0x08A2F530u}, {text_08CAC4F0, 0x08A2DFF8u}, {text_08CAC504, 0x08A2E000u}, {text_08CAC518, 0x08A2DFF0u},
+    {text_08CAC524, 0x08A2F5B0u}, {text_08CAC530, 0x08A2F628u}, {text_08CAC544, 0x08A2F6A0u}, {text_08CAC550, 0x08A2F750u},
+    {text_08CAC560, 0x08A2E008u}, {text_08CAC570, 0x08A2E014u}, {text_08CAC580, 0x08A2E660u}, {text_08CAC58C, 0x08A2E6D4u},
+    {text_08CAC5A8, 0x08A2E0A8u}, {text_08CAC5B4, 0x08A2F800u}, {text_08CAC5BC, 0x08A2F858u}, {text_08CAC5C8, 0x08A2F8A8u},
+    {text_08CAC5DC, 0x08A2DF3Cu}, {text_08CAC5F0, 0x08A2FB84u}, {text_08CAC608, 0x08A2FE90u}, {text_08CAC624, 0x08A3013Cu},
+    {text_08CAC640, 0x08A30418u}, {text_08CAC658, 0x08A30468u}, {text_08CAC678, 0x08A30594u}, {text_08CAC698, 0x08A30870u},
+    {text_08CAC6AC, 0x08A308C0u}, {text_08CAC6C4, 0x08A30918u}, {text_08CAC6E0, 0x08A2DF60u}, {text_08CAC6F8, 0x08A2DF84u},
+    {text_08CAC710, 0x08A2DFA8u},
 };
 
 void copy_words(Runtime &rt, u32 to, u32 from, u32 count) {
@@ -107,10 +110,10 @@ GT_FUNCTION(0x08A2E8CCu, func_08A2E8CC, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 make = table->f108;  // the slot, read before the call (its delay slot)
-    func_08B85EB8(game, frame.at(4u), 0x08CAC3BCu, frame.at(1u));
+    func_08B85EB8(game, frame.at(4u), text_08CAC3BC, frame.at(1u));
     call_pointer(game, make, {self, frame.at(4u)});
     const u32 made = word(game, frame.at(4u));
-    if (made - 0xCu != 0x08D74FD0u) {
+    if (made - 0xCu != &g_08D74FD0) {
         // Not the static block: 0x08B60804 says whether the payload may be freed (a count); 0 when it may.
         if (static_cast<s32>(func_08B60804(game, made - 4u, 0xFFFFFFFFu)) <= 0)
             func_08B8542C(game, made - 0xCu);
@@ -120,7 +123,7 @@ GT_FUNCTION(0x08A2E8CCu, func_08A2E8CC, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, holder);
-    result = func_08B8850C(game, self, 0x08CF6F14u, 0x08C1AA40u);
+    result = func_08B8850C(game, self, &g_08CF6F14, 0x08C1AA40u);
     for (const auto &registration : kRegistrations)
         result = func_08B87108(game, self, registration[0], registration[1]);
     return result;

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D77.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08B0.hpp"
@@ -11,7 +12,7 @@ using namespace structured;
 namespace {
 
 u32 all_items_answer(Game &game, u32 slot) {
-    u32 node = word(game, 0x08D7734Cu);
+    u32 node = g_08D7734C;
     if (node == 0u) return 1u;
     do {
         const u32 item = word(game, node + 4u);

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08927D14 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8A.hpp"
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CF2.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/types/0891.hpp"
@@ -177,7 +181,7 @@ GT_FUNCTION(0x0892B974u, func_0892B974, Void, (Game &game, Ptr<Object_0892B974> 
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        self->f0 = 0x08CC6740u;
+        self->f0 = methods_08CC6740;
         const u32 held = member->f4;
         if (held != 0u) {
             call_virtual(game, held, 0u, {held, member->f0});
@@ -196,7 +200,7 @@ GT_FUNCTION(0x0892BC00u, func_0892BC00, Word, (Game &game, Ptr<Object_0892B974> 
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-        self->f0 = 0x08CC6740u;
+        self->f0 = methods_08CC6740;
         const u32 held = member->f4;
         if (held != 0u) {
             call_virtual(game, held, 0u, {held, member->f0});
@@ -212,7 +216,7 @@ GT_FUNCTION(0x0892BC00u, func_0892BC00, Word, (Game &game, Ptr<Object_0892B974> 
 GT_FUNCTION(0x0892C8DCu, func_0892C8DC, Word, (Game &game, Ptr<u8> self)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-    Ptr<Object_0892C8DC_entry> entry = 0x08C8AB10u;
+    Ptr<Object_0892C8DC_entry> entry = &g_08C8AB10;
     for (u32 index = 0u; index != 0x72u; ++index, ++entry) {
         if (gt_libc_strcmp(game, entry->f0, self) == 0u) {
             return index;
@@ -228,15 +232,15 @@ GT_FUNCTION(0x0892EE54u, func_0892EE54, Void, (Game &game, u32 self)) {
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     func_08936DBC(game);
     const Ptr<Object_089364AC> answer = func_089363FC(game);
-    func_089378D4(game, answer, word(game, 0x08D69524u), self);
-    Ptr<u32> first = 0x08CF297Cu;
-    Ptr<u32> second = 0x08CF296Cu;
+    func_089378D4(game, answer, g_08D69524->f0, self);
+    Ptr<u32> first = &g_08CF297C;
+    Ptr<u32> second = table_08CF296C;
     do {
         *first = 0u;
         ++first;
         *second = 0u;
         ++second;
-    } while (first != 0x08CF2984u);
+    } while (first != data_08CF2984);
 }
 
 // (a0 = owner, a1 = pairs, a2 = values, a3 = count, t0 = flag): n = 0x0893205C(); for n > 0 and count > 0, for each
@@ -331,7 +335,7 @@ GT_FUNCTION(0x08931B74u, func_08931B74, Void, (Game &game, Ptr<Object_08838DA8> 
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        self->f0 = 0x08CC67A8u;
+        self->f0 = methods_08CC67A8;
         self->f4 = func_08937AF4(game, 0xA0u);
         func_0893168C(game, self);
     }

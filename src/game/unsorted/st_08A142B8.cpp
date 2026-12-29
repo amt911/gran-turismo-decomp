@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A142B8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08C1.hpp"
 #include "gt/types/shared.hpp"
@@ -51,7 +52,7 @@ GT_FUNCTION(0x08A14650u, MMenuGameObjectManager_pauseRender, Word, (Game &game, 
 
 // Tail call to 0x08A14980 with a0 = *0x08CF6230; v0 = 0x08CF0000 on entry (the tail callee's return).
 GT_FUNCTION(0x08A14B08u, func_08A14B08, Word, (Game &game)) {
-    return func_08A14980(game, word(game, 0x08CF6230u));
+    return func_08A14980(game, g_08CF6230);
 }
 
 // Dispatches on the mode at +0 of self: 0 calls 0x08A15800(self, a1, a2, 0), 1 or 2 calls 0x08A15BA8(self, a1, a2, 1); any
@@ -80,12 +81,12 @@ GT_FUNCTION(0x08A175A8u, func_08A175A8, Void, (Game &game)) {
 // slot 0xC with 1; otherwise the list from 0x08A17698 is walked for the first node whose +0xC equals key and 0x08C18DDC(list,
 // node) is called for it. The lock is released by a tail call to 0x08B3457C.
 GT_FUNCTION(0x08A17A28u, func_08A17A28, Void, (Game &game, u32 key)) {
-    constexpr u32 lock = 0x08CF6250u;
+    constexpr u32 lock = &g_08CF6250;
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
-        if (word(game, 0x08CF6248u) == key) {
-            const u32 object = word(game, 0x08CF6240u);
+        if (g_08CF6248 == key) {
+            const u32 object = g_08CF6240;
             if (object != 0u) call_virtual(game, object, 0xCu, {object, 1u});
         } else {
             const Ptr<u32> list = func_08A17698(game);

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08BC1DFC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/08B9.hpp"
@@ -42,7 +46,7 @@ GT_FUNCTION(0x08BC1DFCu, func_08BC1DFC, Void, (Game &game, Ptr<Object_08BC1DFC> 
     func_08BC1CB4(game, value, pointer_cast<Object_08BC1CB4_1>(&slot));
     const u32 handle = slot.f0;
     const u32 body = handle - 0xCu;
-    if (body != 0x08D75298u) {
+    if (body != data_08D75298) {
         const u32 remaining = func_08B60804(game, handle - 4u, 0xFFFFFFFFu);
         if (signed_of(remaining) <= 0) func_08B93554(game, body);
     }
@@ -55,19 +59,19 @@ GT_FUNCTION(0x08BC1F40u, func_08BC1F40, Word, (Game &game, Ptr<Object_08BC1DFC> 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B93CD8, moved, 4u);
     const Ptr<Object_08BBCFA0> held = self->f4;
-    self->f0 = 0x08CC5270u;
+    self->f0 = pointer_cast<Object_08BBD540_table>(methods_08CC5270);
     if (held != 0u) {
         func_08B93CD8(game, &moved, pointer_cast<u8>(self->f8), frame.at(1u));
         func_08BC1CB4(game, held, pointer_cast<Object_08BC1CB4_1>(&moved));
         const u32 object = moved.f0;
         const u32 inner = object - 0xCu;
-        if (inner != 0x08D75298u) {
+        if (inner != data_08D75298) {
             const u32 remaining = func_08B60804(game, object - 4u, 0xFFFFFFFFu);
             if (signed_of(remaining) <= 0) func_08B93554(game, inner);
         }
     }
-    self->f0 = 0x08CC5288u;
-    return 0x08CC5288u;
+    self->f0 = pointer_cast<Object_08BBD540_table>(methods_08CC5288);
+    return methods_08CC5288;
 }
 
 // Tears down the object at a0 and sets its vtable to 0x08CC4310 and then to its own. It releases the shared members at +0x53C, +0x38,
@@ -80,7 +84,7 @@ GT_FUNCTION(0x08BC26B0u, func_08BC26B0, Void, (Game &game, Ptr<Object_088FC794> 
     u32 released = 0u;
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CC4310u;
+        self->f0 = methods_08CC4310;
         func_08B34888(game, address_of(owner->f0));
         if (owner->f0.f2C.f0 != 0u && u8_at(game, owner + 0x30u) == 0u) {
             put8(game, owner + 0x30u, 1u);
@@ -96,12 +100,12 @@ GT_FUNCTION(0x08BC26B0u, func_08BC26B0, Void, (Game &game, Ptr<Object_088FC794> 
             self->f528.f4 = 0u;
             self->f528.f0 = 0u;
         }
-        self->f6C.f8 = 0x08CC5454u;
-        self->f6C.f4 = 0x08CC5438u;
-        self->f6C.f8 = 0x08CC4320u;
-        self->f6C.f4 = 0x08CD7118u;
-        self->f6C.f0 = 0x08CC4338u;
-        self->f3C = 0x08CC4358u;
+        self->f6C.f8 = methods_08CC5454;
+        self->f6C.f4 = methods_08CC5438;
+        self->f6C.f8 = methods_08CC4320;
+        self->f6C.f4 = methods_08CD7118;
+        self->f6C.f0 = methods_08CC4338;
+        self->f3C = methods_08CC4358;
         release_block(game, self->f38);
         release_block(game, self->f2C);
         release_block(game, self->f1C);
@@ -153,7 +157,7 @@ GT_FUNCTION(0x08BC3AC0u, func_08BC3AC0, Word, (Game &game, u32, Ptr<Object_08BC3
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08BBE3D0> object = static_cast<u32>(func_08B62344(game, 0x8u));
-        object->f0 = 0x08CC4F50u;
+        object->f0 = pointer_cast<Object_08BC3AC0_vtable>(methods_08CC4F50);
         func_08C7464C(game, object + 4u, source);
         previous = slot->f0;
         slot->f0 = object;

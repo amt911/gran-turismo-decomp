@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08A4484C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAD.hpp"
+#include "gt/globals/08CAE.hpp"
+#include "gt/globals/08CAF.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/functions/08A4.hpp"
@@ -27,7 +32,7 @@ namespace {
 // is left alone. `scratch` is a stack byte the free routine takes.
 static void release_string_091(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
@@ -64,7 +69,7 @@ static void compare_records_091(Runtime &rt, AllegrexContext &ctx, bool when_dif
     const GuestResult size = call_method_091(rt, ctx, record, 0xD8u, output);
     u32 leftover = size.a1;
     u32 other = word(rt, other_slot);
-    if (other == 0u) leftover = call_full(rt, ctx, guest::null_object_check, {0x08CADDF4u, leftover}).a1;
+    if (other == 0u) leftover = call_full(rt, ctx, guest::null_object_check, {text_08CADDF4, leftover}).a1;
     const GuestResult other_size = call_method_091(rt, ctx, other, 0xD8u, leftover);
     leftover = other_size.a1;
 
@@ -75,7 +80,7 @@ static void compare_records_091(Runtime &rt, AllegrexContext &ctx, bool when_dif
         const GuestResult bytes = call_method_091(rt, ctx, record, 0xDCu, 0u);
         leftover = bytes.a1;
         other = word(rt, other_slot);
-        if (other == 0u) leftover = call_full(rt, ctx, guest::null_object_check, {0x08CADDF4u, leftover}).a1;
+        if (other == 0u) leftover = call_full(rt, ctx, guest::null_object_check, {text_08CADDF4, leftover}).a1;
         const GuestResult other_bytes = call_method_091(rt, ctx, other, 0xDCu, 0u);
         const GuestResult length = call_method_091(rt, ctx, record, 0xD8u, other_bytes.a1);
         const u32 order = call(rt, ctx, guest::memcmp, {bytes.v0, other_bytes.v0, length.v0});
@@ -143,17 +148,17 @@ GT_FUNCTION(0x08A4ABE4u, pdistd_GetFileStatus, Void, (Game &game, u32 output, s3
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, record + offset, word(game, parsed + offset));
     GT_LOCAL(u32, table, 0x24u);
     func_08A6BA44(game, &table);
-    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFD8u, record, frame.at(0x1Cu));
-    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFE0u, record + 4u, frame.at(0x18u));
-    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFE8u, record + 8u, frame.at(0x14u));
-    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFF4u, record + 0x18u, frame.at(0x10u));
+    put_integer_091(game.rt, game.ctx, address_of(table), text_08CAEFD8, record, frame.at(0x1Cu));
+    put_integer_091(game.rt, game.ctx, address_of(table), text_08CAEFE0, record + 4u, frame.at(0x18u));
+    put_integer_091(game.rt, game.ctx, address_of(table), text_08CAEFE8, record + 8u, frame.at(0x14u));
+    put_integer_091(game.rt, game.ctx, address_of(table), text_08CAEFF4, record + 0x18u, frame.at(0x10u));
 
-    const u32 long_entry = func_08A6BBE8(game, &table, 0x08CAF004u);
+    const u32 long_entry = func_08A6BBE8(game, &table, text_08CAF004);
     GT_LOCAL(u32, long_holder, 0xCu);
     adhoc_new_long_object(game, &long_holder, 0u, word(game, record + 0x10u), word(game, record + 0x14u));
     move_into_entry_091(game.rt, game.ctx, long_entry, address_of(long_holder));
 
-    const u32 zero_entry = func_08A6BBE8(game, &table, 0x08CAF00Cu);
+    const u32 zero_entry = func_08A6BBE8(game, &table, text_08CAF00C);
     const u32 zero_holder = frame.at(8u);
     adhoc_new_integer_object(game, zero_holder, 0u);
     move_into_entry_091(game.rt, game.ctx, zero_entry, zero_holder);
@@ -185,7 +190,7 @@ GT_FUNCTION(0x08A4AFB4u, pdistd_ReadFile, Void, (Game &game, u32 output, s32 cou
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, copy + offset, word(game, filled + offset));
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, descriptor + offset, word(game, copy + offset));
     GT_LOCAL(Object_08A5BAD8, name, 0x20u);
-    func_08A76AAC(game, address_of(name), 0x08CF6ED8u);
+    func_08A76AAC(game, address_of(name), &g_08CF6ED8);
     if (word(game, descriptor) == 0u) {
         GT_LOCAL(u32, temporary, 0x28u);
         func_08A44D9C(game, &temporary, word(game, descriptor + 0x20u), word(game, descriptor + 0x10u), 1u);
@@ -194,15 +199,15 @@ GT_FUNCTION(0x08A4AFB4u, pdistd_ReadFile, Void, (Game &game, u32 output, s32 cou
     }
     GT_LOCAL(u32, table, 0x24u);
     func_08A6BA44(game, &table);
-    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFD8u, descriptor, frame.at(0x18u));
-    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFE0u, descriptor + 4u, frame.at(0x14u));
-    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFE8u, descriptor + 8u, frame.at(0x10u));
-    put_integer_091(game.rt, game.ctx, address_of(table), 0x08CAEFF4u, descriptor + 0x18u, frame.at(0xCu));
+    put_integer_091(game.rt, game.ctx, address_of(table), text_08CAEFD8, descriptor, frame.at(0x18u));
+    put_integer_091(game.rt, game.ctx, address_of(table), text_08CAEFE0, descriptor + 4u, frame.at(0x14u));
+    put_integer_091(game.rt, game.ctx, address_of(table), text_08CAEFE8, descriptor + 8u, frame.at(0x10u));
+    put_integer_091(game.rt, game.ctx, address_of(table), text_08CAEFF4, descriptor + 0x18u, frame.at(0xCu));
 
-    const u32 name_entry = func_08A6BBE8(game, &table, 0x08CAF014u);
+    const u32 name_entry = func_08A6BBE8(game, &table, text_08CAF014);
     if (name_entry != address_of(name)) gt_core_holder_reset(game, name_entry, name.f0);
 
-    const u32 zero_entry = func_08A6BBE8(game, &table, 0x08CAF00Cu);
+    const u32 zero_entry = func_08A6BBE8(game, &table, text_08CAF00C);
     const u32 zero_holder = frame.at(8u);
     adhoc_new_integer_object(game, zero_holder, 0u);
     move_into_entry_091(game.rt, game.ctx, zero_entry, zero_holder);

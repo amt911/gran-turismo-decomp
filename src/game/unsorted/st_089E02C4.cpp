@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089E02C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A5.hpp"
@@ -22,7 +23,7 @@ static void release_text_r2133(gt::game::structured::Runtime &rt, gt::game::stru
                                gt::game::structured::u32 text, gt::game::structured::u32 scratch) {
     using namespace gt::game::structured;
     const u32 header = text - 12u;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 

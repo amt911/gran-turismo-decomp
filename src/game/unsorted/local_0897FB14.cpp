@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/08B6.hpp"
@@ -19,7 +20,7 @@ namespace {
 // not the shared empty 0x08D74FD0, 0x08B60804(&temporary - 4, -1) drops a reference and a non-positive answer goes on to
 // 0x08B8542C(&temporary - 0xC). The 16 functions differ only in the two getters they call.
 void walk_list(Game &game, u32 self, u32 first_call, u32 list_call) {
-    constexpr u32 kEmptyTemporary = 0x08D74FD0u;
+    constexpr u32 kEmptyTemporary = &g_08D74FD0;
     GT_FRAME(0x50u);
     const u32 text = frame.at(0x4u);
     const u32 flag = frame.at(0x2u);

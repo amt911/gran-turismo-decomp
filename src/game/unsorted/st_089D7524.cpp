@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089D7524 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF5.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/089D.hpp"
@@ -50,7 +51,7 @@ GT_FUNCTION(0x089D8EB8u, func_089D8EB8, Word, (Game &game, Ptr<Object_089D83B8> 
 
 // Returns 0x08CF0000 and tail-calls 0x089D9080 with the word at 0x08CF5294.
 GT_FUNCTION(0x089D95C4u, func_089D95C4, Word, (Game &game)) {
-    return func_089D9080(game, word(game, 0x08CF5294u));
+    return func_089D9080(game, g_08CF5294);
 }
 
 // Copies the word at src+0x10 into self+0x170+0x10 after 0x089641C4(self+0x170), unless src is already self+0x170.
@@ -81,7 +82,7 @@ GT_FUNCTION(0x089DB14Cu, func_089DB14C, Word, (Game &game, Ptr<Object_089DB14C> 
     const u32 flags_a3 = a3 & 0xFFu;
     {
         GT_FRAME(0x20u);
-        gt_libc_page_heap_heap_lock(game, 0x08CF5400u);
+        gt_libc_page_heap_heap_lock(game, &g_08CF5400);
         if (flags_a1 != 0u) self->f140 |= 0x400u;
         if (flags_a2 != 0u) self->f140 |= 0x800u;
         if (flags_a3 != 0u) self->f140 |= 0x1000u;
@@ -89,7 +90,7 @@ GT_FUNCTION(0x089DB14Cu, func_089DB14C, Word, (Game &game, Ptr<Object_089DB14C> 
             self->f1BC = 1u;
         }
     }
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, 0x08CF5400u));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08CF5400));
 }
 
 // Copies the word at src+0x10 into self+0x190+0x10 after 0x089641C4(self+0x190), unless src is already self+0x190.

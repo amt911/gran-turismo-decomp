@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08961928 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/functions/0896.hpp"
@@ -28,7 +29,7 @@ GT_FUNCTION(0x08965A80u, func_08965A80, Word, (Game &game, Ptr<Object_08965984> 
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        self->f0 = 0x08CC6970u;
+        self->f0 = methods_08CC6970;
         const u32 member = self->f20;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08856EF8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9E.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/functions/0885.hpp"
@@ -94,11 +97,11 @@ GT_FUNCTION(0x08858AC4u, func_08858AC4, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = self->f0->f108;
-    func_08B85EB8(game, text, 0x08C9E5D0u, frame.at(1u));
+    func_08B85EB8(game, text, text_08C9E5D0, frame.at(1u));
     call_address(game, method, {self, text});
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const s32 uses = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, header);
     }
@@ -107,9 +110,9 @@ GT_FUNCTION(0x08858AC4u, func_08858AC4, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, shared);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08858D90u);
-    func_08B87108(game, self, 0x08C9E5DCu, 0x08858958u);
-    return func_08B87108(game, self, 0x08C9E5E8u, 0x08858870u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08858D90u);
+    func_08B87108(game, self, text_08C9E5DC, 0x08858958u);
+    return func_08B87108(game, self, text_08C9E5E8, 0x08858870u);
 }
 
 // MRaceOperator::clear: under the mutex at a0 + 8, resets the fields of the object a0 points to, its parts, its helper at

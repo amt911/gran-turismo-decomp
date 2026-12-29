@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B42850 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08B4.hpp"
@@ -296,7 +298,7 @@ GT_FUNCTION(0x08B451A0u, func_08B451A0, Void, (Game &game, Ptr<Object_08B08450> 
     {
         GT_FRAME(0x20u);
         func_08B08840(game, pointer_cast<Object_08B08420>(self));
-        self->f0 = 0x08CDA9A0u;
+        self->f0 = pointer_cast<Object_088EAB7C_vtable>(methods_08CDA9A0);
         self->fC0 = 0xFFFFFFFFu;
         self->fAD = 0u;
         self->fB0 = 0u;
@@ -326,8 +328,8 @@ GT_FUNCTION(0x08B451A0u, func_08B451A0, Void, (Game &game, Ptr<Object_08B08450> 
         self->f988 = 0u;
         self->f98C = 0u;
         func_08B3FA98(game, address_of(self->fBB8));
-        put(game, 0x08D69500u, 0u);
-        put(game, 0x08D694FCu, 0u);
+        g_08D69500 = 0u;
+        g_08D694FC = 0u;
     }
       // the `lui` of the two globals
     func_08B3FF98(game, self);

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B53898 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D6C.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/functions/08B5.hpp"
@@ -18,9 +20,9 @@ namespace {
 
 namespace v = gt::vfpu;
 
-constexpr u32 kGraphicsState_r185 = 0x08D6CE00u;
-constexpr u32 kDisplayList_r185 = 0x08D6CE00u + 0x5Cu;
-constexpr u32 kVertexCursor_r185 = 0x08D6CE00u + 0x60u;
+constexpr u32 kGraphicsState_r185 = &g_08D6CE00;
+constexpr u32 kDisplayList_r185 = &g_08D6CE5C;
+constexpr u32 kVertexCursor_r185 = data_08D6CE60;
 
 enum Vector_r185 : u32 {
     C000 = 0x00u, C010 = 0x01u, C020 = 0x02u, C030 = 0x03u, C100 = 0x04u,
@@ -53,7 +55,7 @@ GT_FUNCTION(0x08B59118u, func_08B59118, Void, (Game &game, Ptr<Object_08B552EC> 
     u32 bits = flags & mask;
     if (bits == 0u) return;
     object->f6C = ~mask & flags;
-    u32 entry = 0x08CE0E54u;
+    u32 entry = methods_08CE0E54;
     u32 shift = clz(bits);
     do {
         entry -= shift * 4u + 4u;  // one entry back per bit, the clear ones above included

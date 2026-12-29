@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AA48E0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB3.hpp"
+#include "gt/globals/08CD5.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -37,7 +41,7 @@ GT_FUNCTION(0x08AA48E0u, adhoc_init_2A0468_IsAbsolute, Void, (Game &game, u32 se
     gt_core_holder_destroy(game, &local_8);
     const u32 text = local_4;
     const u32 representation = text - 0xCu;
-    if (representation == 0x08D74FD0u) return;
+    if (representation == &g_08D74FD0) return;
     const s32 remaining = static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
     if (remaining <= 0) func_08B8542C(game, representation);
 }
@@ -54,7 +58,7 @@ GT_FUNCTION(0x08AA49B8u, adhoc_init_2A0468_GetCurrentDir, Void, (Game &game, u32
     gt_core_holder_destroy(game, &second_slot);
     const u32 text = text_slot;
     const u32 representation = text - 0xCu;
-    if (representation == 0x08D74FD0u) return;
+    if (representation == &g_08D74FD0) return;
     const s32 remaining = static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
     if (remaining <= 0) func_08B8542C(game, representation);
 }
@@ -77,7 +81,7 @@ GT_FUNCTION(0x08AA95E8u, func_08AA95E8, Void, (Game &game, u32 result, Ptr<Objec
 // containers at +0x20 and +8 and the holder at +4.
 GT_FUNCTION(0x08AA96B4u, func_08AA96B4, Word, (Game &game, Ptr<Object_08AA961C> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CD5358u;
+    self->f0 = methods_08CD5358;
     func_08C2FBF8(game, self->f20.f4.f10.f4, self->f20.f4.f10.f8);
     const Ptr<u32> block = self->f20.f4.f10.f4;
     if (block != 0u) func_08A5BC54(game, block);
@@ -107,7 +111,7 @@ GT_FUNCTION(0x08AA9B68u, func_08AA9B68, Void, (Game &game, Ptr<Object_08AA8F38> 
 GT_FUNCTION(0x08AAB940u, func_08AAB940, Void, (Game &game, u32 self, u32, u32, u32)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
-    gt_libc_sprintf(game, address_of(local_0), 0x08CB3198u);
+    gt_libc_sprintf(game, address_of(local_0), text_08CB3198);
     const u32 length = gt_libc_strlen(game, address_of(local_0));
     func_08BEED1C(game, self, &local_0, length);
 }
@@ -116,7 +120,7 @@ GT_FUNCTION(0x08AAB940u, func_08AAB940, Void, (Game &game, u32 self, u32, u32, u
 // with the table at 0x08CDFA60 and returns a0.
 GT_FUNCTION(0x08AAE2D4u, func_08AAE2D4, Void, (Game &game, u32 result, Ptr<Object_08AAE2D4_1> object)) {
     GT_FRAME(0x20u);
-    const u32 name = word(game, 0x08CDFA60u + object->f14 * 4u);
+    const u32 name = table_08CDFA60[object->f14];
     func_08B85EB8(game, result, name, frame.at(0u));
 }
 

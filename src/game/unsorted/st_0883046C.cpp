@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 0883046C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C88.hpp"
+#include "gt/globals/08C9A.hpp"
+#include "gt/globals/08C9B.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/shared.hpp"
@@ -33,7 +38,7 @@ namespace {
 static u32 script_context_010(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 source) {
     call(rt, ctx, 0x088297A8u, {holder, source});
     const u32 held = word(rt, holder);
-    if (held == 0u) call(rt, ctx, guest::null_object_check, {0x08C9A2F8u});
+    if (held == 0u) call(rt, ctx, guest::null_object_check, {text_08C9A2F8});
     const u32 context = call(rt, ctx, 0x088294D0u, {held});
     call(rt, ctx, guest::holder_destroy, {holder});
     return context;
@@ -42,7 +47,7 @@ static u32 script_context_010(Runtime &rt, AllegrexContext &ctx, u32 holder, u32
 // The object a smart pointer holds, reported through the release-build check when it is null.
 static u32 checked_object_010(Runtime &rt, AllegrexContext &ctx, u32 pointer) {
     const u32 object = word(rt, pointer);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08C9A2B4u});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08C9A2B4});
     return object;
 }
 
@@ -55,8 +60,8 @@ static void move_holder_010(Runtime &rt, AllegrexContext &ctx, u32 destination, 
 // Drops one use of a reference-counted string given its characters; the shared empty string is left alone.
 static void release_string_010(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 scratch) {
     const u32 header = characters - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);
+    if (header == &g_08D74FD0) return;
     const u32 uses = call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu});
     if (signed_of(uses) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
@@ -231,7 +236,7 @@ GT_FUNCTION(0x088357A0u, func_088357A0, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(u32[2], local_10, 0x10u);
     GT_LOCAL(u32[2], local_18, 0x18u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, frame.at(4u), 0x08C9B5DCu, frame.at(1u));
+    func_08B85EB8(game, frame.at(4u), text_08C9B5DC, frame.at(1u));
     call_address(game, method, {object, frame.at(4u)});
     release_string_010(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
 
@@ -241,28 +246,28 @@ GT_FUNCTION(0x088357A0u, func_088357A0, Word, (Game &game, Ptr<Object_08808D54> 
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, found);
 
-    func_08B8850C(game, object, 0x08CF6F14u, 0x08835760u);
-    func_08B8A004(game, object, 0x08CF6F24u, 0x088355B4u);
+    func_08B8850C(game, object, &g_08CF6F14, 0x08835760u);
+    func_08B8A004(game, object, table_08CF6F24, 0x088355B4u);
 
-    const u32 first_low = word(game, 0x08C880D4u);
-    const u32 first_high = word(game, 0x08C880D8u);
-    const u32 second_low = word(game, 0x08C880CCu);
-    const u32 second_high = word(game, 0x08C880D0u);
+    const u32 first_low = method_08C880D4[0u];
+    const u32 first_high = g_08C880D8;
+    const u32 second_low = method_08C880CC[0u];
+    const u32 second_high = g_08C880D0;
     put(game, frame.at(0x20u), first_low);
     put(game, frame.at(0x24u), first_high);
     local_18[0] = second_low;
     local_18[1] = second_high;
-    func_08B8C958(game, object, 0x08C9B5ECu, frame.at(0x20u), address_of(local_18[0]));
+    func_08B8C958(game, object, text_08C9B5EC, frame.at(0x20u), address_of(local_18[0]));
 
-    const u32 third_low = word(game, 0x08C880C4u);
-    const u32 third_high = word(game, 0x08C880C8u);
-    const u32 fourth_low = word(game, 0x08C880BCu);
-    const u32 fourth_high = word(game, 0x08C880C0u);
+    const u32 third_low = method_08C880C4[0u];
+    const u32 third_high = g_08C880C8;
+    const u32 fourth_low = method_08C880BC[0u];
+    const u32 fourth_high = g_08C880C0;
     local_10[0] = third_low;
     local_10[1] = third_high;
     local_8[0] = fourth_low;
     local_8[1] = fourth_high;
-    return func_08B8C7DC(game, object, 0x08C9B5F4u, address_of(local_10[0]), address_of(local_8[0]));
+    return func_08B8C7DC(game, object, text_08C9B5F4, address_of(local_10[0]), address_of(local_8[0]));
 }
 
 } // namespace gt::game

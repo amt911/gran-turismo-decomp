@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0890B218 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/shared.hpp"
@@ -19,21 +21,21 @@ using namespace structured;
 // which the first caller through the guard byte at 0x08D769D0 initialises.
 static u32 make_settings_746(Game &game, u32 out) {
     u32 result = 0u;
-    constexpr u32 guard = 0x08D769D0u;
-    constexpr u32 shared_static = 0x08D769D8u;
+    constexpr u32 guard = &g_08D769D0;
+    constexpr u32 shared_static = &g_08D769D8;
     GT_FRAME(0x10u);
     const u32 settings = static_cast<u32>(func_08B62344(game, 0x18u));
     put8(game, settings + 4u, 1u);
     put(game, settings, 0u);
     put(game, settings + 0x14u, 0x3CBF258Cu);
-    put(game, settings + 8u, 0x08CC57B0u);
+    put(game, settings + 8u, methods_08CC57B0);
     put(game, settings + 0xCu, 0x40333333u);   // 2.8f
     put(game, settings + 0x10u, 0x461C4000u);  // 10000.0f
     put(game, out, settings);
     const s32 initialised = s8_at(game, guard);
     result = static_cast<u32>(initialised);
     if (initialised == 0 && (result = static_cast<u32>(func_08B6441C(game, guard))) != 0u) {
-        put(game, shared_static, 0x08CC5660u);
+        put(game, shared_static, methods_08CC5660);
         result = static_cast<u32>(func_08B64494(game, guard));
     }
     put(game, out + 4u, shared_static);

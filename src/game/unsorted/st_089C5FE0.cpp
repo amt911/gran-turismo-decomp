@@ -1,4 +1,13 @@
 // Structured rewrites of functions from 089C5FE0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CC9.hpp"
+#include "gt/globals/08CCA.hpp"
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
@@ -35,7 +44,7 @@ GT_FUNCTION(0x089C66F4u, func_089C66F4, Void, (Game &game, u32 self, Ptr<Object_
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_0880D054_2> answer = func_089C6610(game, first, second, &local_0, &local_4);
     if (answer == 0u) {
-        func_08A44960(game, self, 0x08CF6ED8u);
+        func_08A44960(game, self, &g_08CF6ED8);
     } else {
         func_08A44D9C(game, self, answer, local_4, local_0);
     }
@@ -72,17 +81,17 @@ GT_FUNCTION(0x089C7CD4u, func_089C7CD4, Void, (Game &game, Ptr<Object_089C72A0> 
         gt_core_holder_destroy(game, &output);
         const Ptr<Object_08808D54> keep = word_slot;
         GT_LOCAL(u32, tail, 4u);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&tail), 0x08C8CC2Cu, frame.at(0x2u));
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&tail), table_08C8CC2C, frame.at(0x2u));
         func_089C79F0(game, object, 0x21u, keep, &tail);
         const u32 tail_data = tail;
         const u32 tail_header = tail_data - 0xCu;
-        if (tail_header != 0x08D74FD0u) {
+        if (tail_header != &g_08D74FD0) {
             const u32 left = func_08B60804(game, tail_data - 0x4u, 0xFFFFFFFFu);
             if (signed_of(left) <= 0) func_08B8542C(game, tail_header);
         }
         const u32 line_data = word(game, line);
         const u32 line_header = line_data - 0xCu;
-        if (line_header != 0x08D74FD0u) {
+        if (line_header != &g_08D74FD0) {
             const u32 left = func_08B60804(game, line_data - 0x4u, 0xFFFFFFFFu);
             if (signed_of(left) <= 0) func_08B8542C(game, line_header);
         }
@@ -96,14 +105,14 @@ GT_FUNCTION(0x089C7CD4u, func_089C7CD4, Void, (Game &game, Ptr<Object_089C72A0> 
 GT_FUNCTION(0x089C970Cu, func_089C970C, Word, (Game &game, Ptr<Object_089C970C> self, u32 holder, Ptr<u32> first, Ptr<u32> second)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(u8, buffer, 8u);
-    gt_libc_page_heap_heap_lock(game, 0x08CF4E98u);
-    const u32 index = func_08B49634(game, word(game, 0x08D69524u));
-    gt_libc_snprintf(game, address_of(buffer), 0x80u, 0x08CA6664u, u32(*first), index, u32(*second));
+    gt_libc_page_heap_heap_lock(game, &g_08CF4E98);
+    const u32 index = func_08B49634(game, g_08D69524->f0);
+    gt_libc_snprintf(game, address_of(buffer), 0x80u, text_08CA6664, u32(*first), index, u32(*second));
     func_08B85EB8(game, frame.at(4u), &buffer, frame.at(1u));
     const Ptr<Object_08C00EB8_result> node = func_08C00EB8(game, address_of(self->f48), frame.at(4u));
     const u32 text = word(game, frame.at(4u));
     const u32 owned = text - 0xCu;
-    if (owned != 0x08D74FD0u) {
+    if (owned != &g_08D74FD0) {
         const s32 verdict = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (verdict <= 0) func_08B8542C(game, owned);
     }
@@ -112,7 +121,7 @@ GT_FUNCTION(0x089C970Cu, func_089C970C, Word, (Game &game, Ptr<Object_089C970C> 
         flag = 1u;
         if (node + 0x14u != holder) gt_core_holder_reset(game, holder, node->f14);
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF4E98u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF4E98);
     return flag;
 }
 
@@ -121,8 +130,8 @@ GT_FUNCTION(0x089C970Cu, func_089C970C, Word, (Game &game, Ptr<Object_089C970C> 
 GT_FUNCTION(0x089CBA20u, func_089CBA20, Word, (Game &game, Ptr<Object_08966DA4> self)) {
     GT_FRAME(0x10u);
     func_08A0D658(game, pointer_cast<Object_089A2528>(self));
-    self->f0 = 0x08CC9FD8u;
-    self->f38 = 0x08CCA230u;
+    self->f0 = methods_08CC9FD8;
+    self->f38 = methods_08CCA230;
     self->f120 = 2u;
     self->f124 = 0.0f;
     self->f128 = 0.0f;
@@ -151,7 +160,7 @@ GT_FUNCTION(0x089CC068u, func_089CC068, Word, (Game &game, Ptr<Object_089CBF70> 
     const u32 result = func_08B1ABB0(game, word(game, frame.at(0x4u)));
     const u32 pointer = word(game, frame.at(0x4u));
     const u32 block = pointer - 0xCu;
-    if (block != 0x08D74FD0u) {
+    if (block != &g_08D74FD0) {
         const s32 left = signed_of(func_08B60804(game, pointer - 0x4u, 0xFFFFFFFFu));
         if (left <= 0) func_08B8542C(game, block);
     }
@@ -162,11 +171,11 @@ GT_FUNCTION(0x089CC068u, func_089CC068, Word, (Game &game, Ptr<Object_089CBF70> 
 // header is the empty block 0x08D74FD0, with the count call and free as in 0x089CC068), then calls 0x08A5BB5C(self).
 GT_FUNCTION(0x089CC4C0u, func_089CC4C0, Word, (Game &game, Ptr<Object_089CBF70> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CCF240u;
+    self->f0 = pointer_cast<Object_08989264_table>(methods_08CCF240);
     const auto drop_string = [&](Ptr<u32> address, u32 pad) {
         const Ptr<Object_0897783C_object> data = *address;
         const u32 header = data - 0xCu;
-        if (header == 0x08D74FD0u) return;
+        if (header == &g_08D74FD0) return;
         const u32 count = func_08B60804(game, data - 0x4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) func_08B8542C(game, header);
     };
@@ -181,12 +190,12 @@ GT_FUNCTION(0x089CC4C0u, func_089CC4C0, Word, (Game &game, Ptr<Object_089CBF70> 
 GT_FUNCTION(0x089CC760u, func_089CC760, Word, (Game &game, Ptr<Object_089CBF70> self)) {
     GT_FRAME(0x10u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
-    const u32 empty = 0x08D74FD0u + 0xCu;
+    const u32 empty = &g_08D74FDC;
     self->f14 = empty;
-    self->f0 = 0x08CCF240u;
+    self->f0 = pointer_cast<Object_08989264_table>(methods_08CCF240);
     self->fC = empty;
     self->f10 = empty;
-    return 0x08CCF240u;
+    return methods_08CCF240;
 }
 
 // Picks an output float at sp+0 for a4 (t0) when self[0x120] is zero, else for a3; asserts self[0x188] is non-null

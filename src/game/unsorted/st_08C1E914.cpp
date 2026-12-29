@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08C1E914 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08B5.hpp"
@@ -37,7 +40,7 @@ static u32 member_target_202(Runtime &rt, u32 base, u32 function, u32 encoded, u
 // Drops one use of the string whose characters start at data (header 0xC bytes below); the shared empty string is left alone.
 static void release_string_202(Runtime &rt, AllegrexContext &ctx, u32 data, u32 tag) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {header, tag});
 }
@@ -102,7 +105,7 @@ GT_FUNCTION(0x08C22B54u, func_08C22B54, Void, (Game &game, Ptr<Object_08A61750> 
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, local_10, 0x10u);
     const s32 count = signed_of(self->f8.f0);
-    local_10 = 0x08D74FD0u + 0xCu;
+    local_10 = &g_08D74FDC;
     if (count > 0) {
         s32 index = 0;
         do {
@@ -131,7 +134,7 @@ GT_FUNCTION(0x08C23080u, func_08C23080, Word, (Game &game, Ptr<Object_08A616DC> 
     GT_LOCAL(Object_08A7FD4C_1, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     func_08A5D438(game, &local_4.f0);
-    func_08A76AB4(game, &local_8, 0x08CF6ED8u);
+    func_08A76AB4(game, &local_8, &g_08CF6ED8);
     const Ptr<Object_08808D54> converted = func_08A61624(game, key);
     func_08A7FD4C(game, converted, &local_4, address_of(self->f8));
     const Ptr<Object_08C23080_object> object = local_4.f0;
@@ -172,7 +175,7 @@ GT_FUNCTION(0x08C25730u, func_08C25730, Void, (Game &game, Ptr<Object_08A75ED8> 
 
     u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2);
     if (size == 0x3FFFFFFFu) {
-        const u32 answer = static_cast<u32>(func_08B5ADDC(game, 0x08CB0DECu));
+        const u32 answer = static_cast<u32>(func_08B5ADDC(game, text_08CB0DEC));
         size = answer;
     }
     const u32 capacity = size == 0u ? 1u : size * 2u;

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B78808 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08B7.hpp"
@@ -250,7 +252,7 @@ GT_FUNCTION(0x08B7A0A8u, func_08B7A0A8, Word, (Game &game, Ptr<Object_08B35E30> 
     u32 key = object->f37C;
     const u32 owner = call_address(game, 0x08C7A888u, {object}).v0;
     const u32 offset = static_cast<u32>(signed_of(key) % 32) * 4u;
-    Ptr<Object_08B7A0A8_table> table = 0x08D72D1Cu;
+    Ptr<Object_08B7A0A8_table> table = pointer_cast<Object_08B7A0A8_table>(&g_08D72D1C);
     Ptr<Object_08B7A0A8_entry> entry = table + offset;
     while (true) {
         if (entry->f84 == key) {
@@ -331,7 +333,7 @@ GT_FUNCTION(0x08B807B8u, func_08B807B8, Word, (Game &game, u32 first, Ptr<u8> se
 
 // isspace-like: bit 3 of the character class table at 0x08C96BD9 for a character below 0x100, else 0.
 GT_FUNCTION(0x08B807D4u, func_08B807D4, Word, (Game &game, u32 character)) {
-    return character < 0x100u ? u8_at(game, 0x08C96BD9u + character) & 8u : 0u;
+    return character < 0x100u ? table_08C96BD9[character] & 8u : 0u;
 }
 
 // Pushes the block in argument 1 onto the free list of its size class (block+4) in the arena's table at +0x4C.

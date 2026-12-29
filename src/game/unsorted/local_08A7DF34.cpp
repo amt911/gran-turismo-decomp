@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -52,7 +54,7 @@ GT_FUNCTION(0x08A7DF34u, func_08A7DF34, Void, (Game &game, Ptr<Object_08808D54> 
                 gt_core_null_object_check(game);
                 first = temporary.f0;
             }
-            const u32 value = func_08A5D444(game, checked(game, first, 0x08CB1358u));
+            const u32 value = func_08A5D444(game, checked(game, first, text_08CB1358));
             func_08A7DE18(game, second, value);
         }
         gt_core_holder_destroy(game, &other);
@@ -73,7 +75,7 @@ GT_FUNCTION(0x08A7DF34u, func_08A7DF34, Void, (Game &game, Ptr<Object_08808D54> 
                 gt_core_null_object_check(game);
                 first = other;
             }
-            const u32 value = func_08A5D444(game, checked(game, first, 0x08CB1358u));
+            const u32 value = func_08A5D444(game, checked(game, first, text_08CB1358));
             func_08A7DE18(game, second, value);
         }
         gt_core_holder_destroy(game, &temporary.f0);
@@ -94,7 +96,7 @@ GT_FUNCTION(0x08A7DF34u, func_08A7DF34, Void, (Game &game, Ptr<Object_08808D54> 
     func_08A69D68(game, &scratch);
     const Ptr<u32> begin_built = local_1C[0];
     local_1C[1] = begin_built + bytes;
-    func_08A6A23C(game, begin_built, 0x08CF6FDCu);
+    func_08A6A23C(game, begin_built, pointer_cast<Object_08A6A23C_1>(&g_08CF6FDC));
 
     for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(size - 1u); ++index) {
         const Ptr<u32> element = local_1C[0] + (index + 1u) * 4u;
@@ -107,19 +109,19 @@ GT_FUNCTION(0x08A7DF34u, func_08A7DF34, Void, (Game &game, Ptr<Object_08808D54> 
     func_08A76744(game, &range, address_of(local_1C[0]));
     func_08A76AA0(game, address_of(temporary));
     func_08A7DBB0(game, result, address_of(temporary), &range.f0[0]);
-    func_08A76AB4(game, &other, 0x08CF6ED8u);
+    func_08A76AB4(game, &other, &g_08CF6ED8);
     if (func_08A7C28C(game, address_of(other), &temporary) != 0u) {
         func_08A759E0(game, &local_C, pointer_cast<Object_08A759E0_1>(source), size - 1u);
-        const u32 shared = word(game, 0x08CF6FA0u);
+        const u32 shared = g_08CF6FA0;
         const u32 built = local_C;
         func_08A69D68(game, &local_C);
         if (built != shared) {
-            const Ptr<Object_08808D54> target = checked(game, other, 0x08CB1360u);
+            const Ptr<Object_08808D54> target = checked(game, other, text_08CB1360);
             func_08A759E0(game, &local_8, pointer_cast<Object_08A759E0_1>(source), size - 1u);
             func_08A7DE18(game, target, address_of(local_8));
             func_08A69D68(game, &local_8);
         } else {
-            func_08A7D24C(game, checked(game, other, 0x08CB1360u));
+            func_08A7D24C(game, checked(game, other, text_08CB1360));
         }
     }
 

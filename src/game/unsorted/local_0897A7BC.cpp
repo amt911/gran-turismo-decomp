@@ -1,4 +1,15 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CAD.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC0.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08A4.hpp"
@@ -22,7 +33,7 @@ u32 sext(u32 value, unsigned bits) {
 }
 
 void drop_string_reference(Game &game, Frame &frame, u32 data) {
-    constexpr u32 kEmptyStreamText = 0x08D74FD0u;
+    constexpr u32 kEmptyStreamText = &g_08D74FD0;
     const u32 representation = data - 0xCu;
     if (representation == kEmptyStreamText) return;
     const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
@@ -116,72 +127,72 @@ u32 guard_static_pair(Game &game, const StaticPair &p) {
 } // namespace
 
 GT_FUNCTION(0x0897A7BCu, MUpdateContext_getGpbBinary, Void, (Game &game, u32 out, u32 a1, u32 mode, u32 holder)) {
-    apply_member_string_void(game, out, a1, mode, holder, {false, 0x8u, 0xCu, 0x089C9C34u, 0x08CA3268u, 0x08CA2F84u, 0x089C66F4u});
+    apply_member_string_void(game, out, a1, mode, holder, {false, 0x8u, 0xCu, 0x089C9C34u, text_08CA3268, text_08CA2F84, 0x089C66F4u});
 }
 
 GT_FUNCTION(0x089C7610u, MManager_getGpbBinary, Void, (Game &game, u32 out, u32 a1, u32 mode, u32 holder)) {
-    apply_member_string_void(game, out, a1, mode, holder, {false, 0x8u, 0xCu, 0x089C5850u, 0x08CA63A0u, 0x08CA6304u, 0x089C66F4u});
+    apply_member_string_void(game, out, a1, mode, holder, {false, 0x8u, 0xCu, 0x089C5850u, text_08CA63A0, text_08CA6304, 0x089C66F4u});
 }
 
 GT_FUNCTION(0x08A41E4Cu, MDomNode_getFirstNode, Void, (Game &game, u32 out, u32 a1, u32 mode, u32 holder)) {
-    apply_member_string_void(game, out, a1, mode, holder, {false, 0x8u, 0xCu, 0x08A40E90u, 0x08CADBFCu, 0x08CADB98u, 0x08A41348u});
+    apply_member_string_void(game, out, a1, mode, holder, {false, 0x8u, 0xCu, 0x08A40E90u, text_08CADBFC, text_08CADB98, 0x08A41348u});
 }
 
 // func_08B95FB4 with other constants:
 GT_FUNCTION(0x08B95A60u, func_08B95A60, Word, (Game &game)) {
-    return guard_static_pair(game, {0x08D75028u, 0x08D75020u, 0x08D750F0u, 0x08D752A8u, 0x08CBF670u, 0x08D752FCu, 0x08CBF928u});
+    return guard_static_pair(game, {data_08D75028, data_08D75020, &g_08D750F0, &g_08D752A8, data_08CBF670, data_08D752FC, data_08CBF928});
 }
 
 GT_FUNCTION(0x08B95FB4u, func_08B95FB4, Word, (Game &game)) {
-    return guard_static_pair(game, {0x08D75028u, 0x08D75020u, 0x08D750F0u, 0x08D752A8u, 0x08CBF670u, 0x08D752FCu, 0x08CBF928u});
+    return guard_static_pair(game, {data_08D75028, data_08D75020, &g_08D750F0, &g_08D752A8, data_08CBF670, data_08D752FC, data_08CBF928});
 }
 
 GT_FUNCTION(0x08B96658u, func_08B96658, Word, (Game &game)) {
-    return guard_static_pair(game, {0x08D75068u, 0x08D75060u, 0x08D750F0u, 0x08D752A8u, 0x08CBF670u, 0x08D752B8u, 0x08CBF670u});
+    return guard_static_pair(game, {&g_08D75068, &g_08D75060, &g_08D750F0, &g_08D752A8, data_08CBF670, &g_08D752B8, data_08CBF670});
 }
 
 GT_FUNCTION(0x08B96D3Cu, func_08B96D3C, Word, (Game &game)) {
-    return guard_static_pair(game, {0x08D75078u, 0x08D75070u, 0x08D750F0u, 0x08D752A8u, 0x08CBF670u, 0x08D75380u, 0x08CBF9F0u});
+    return guard_static_pair(game, {data_08D75078, data_08D75070, &g_08D750F0, &g_08D752A8, data_08CBF670, data_08D75380, data_08CBF9F0});
 }
 
 GT_FUNCTION(0x08B981C8u, func_08B981C8, Word, (Game &game)) {
-    return guard_static_pair(game, {0x08D750B8u, 0x08D750B0u, 0x08D750F0u, 0x08D752A8u, 0x08CBF670u, 0x08D753D4u, 0x08CBFCD0u});
+    return guard_static_pair(game, {data_08D750B8, data_08D750B0, &g_08D750F0, &g_08D752A8, data_08CBF670, data_08D753D4, data_08CBFCD0});
 }
 
 GT_FUNCTION(0x08BA5D8Cu, func_08BA5D8C, Word, (Game &game)) {
-    return guard_static_pair(game, {0x08D750D8u, 0x08D750D0u, 0x08D750F0u, 0x08D752A8u, 0x08CBF670u, 0x08D75DD4u, 0x08CC0FD8u});
+    return guard_static_pair(game, {data_08D750D8, data_08D750D0, &g_08D750F0, &g_08D752A8, data_08CBF670, data_08D75DD4, data_08CC0FD8});
 }
 
 GT_FUNCTION(0x08BA706Cu, func_08BA706C, Word, (Game &game)) {
-    return guard_static_pair(game, {0x08D750E8u, 0x08D750E0u, 0x08D750F0u, 0x08D752A8u, 0x08CBF670u, 0x08D75E58u, 0x08CC1850u});
+    return guard_static_pair(game, {data_08D750E8, data_08D750E0, &g_08D750F0, &g_08D752A8, data_08CBF670, data_08D75E58, data_08CC1850});
 }
 
 // Two guarded one-time initialisers: each tests a flag byte, calls 0x08B6441C when it is zero, and on success writes a 3-word record and calls 0x08B64494. Returns 0x08D772AC.
 GT_FUNCTION(0x08C44A58u, func_08C44A58, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (sext(u8_at(game, 0x08D74FA8u), 8u) == 0u) {
-        if (static_cast<u32>(func_08B6441C(game, 0x08D74FA8u)) != 0u) {
-            if (sext(u8_at(game, 0x08D74FC8u), 8u) == 0u) {
-                if (static_cast<u32>(func_08B6441C(game, 0x08D74FC8u)) != 0u) {
-                    put(game, 0x08D7729Cu + 8u, 0x08CD7988u);
-                    put(game, 0x08D7729Cu + 4u, 0x08D772A8u);
-                    put(game, 0x08D7729Cu, 0u);
-                    func_08B64494(game, 0x08D74FC8u);
+    if (sext(g_08D74FA8->f0, 8u) == 0u) {
+        if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA8))) != 0u) {
+            if (sext(g_08D74FC8->f0, 8u) == 0u) {
+                if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FC8))) != 0u) {
+                    g_08D772A4 = data_08CD7988;
+                    g_08D772A0 = data_08D772A8;
+                    g_08D7729C = 0u;
+                    func_08B64494(game, &g_08D74FC8);
                 }
             }
-            put(game, 0x08D772B8u, 0x08D7729Cu);
-            func_08B64494(game, 0x08D74FA8u);
+            g_08D772B8 = &g_08D7729C;
+            func_08B64494(game, &g_08D74FA8);
         }
     }
-    if (sext(u8_at(game, 0x08D74FA0u), 8u) == 0u) {
-        if (static_cast<u32>(func_08B6441C(game, 0x08D74FA0u)) != 0u) {
-            put(game, 0x08D772ACu + 8u, 0x08CD7988u);
-            put(game, 0x08D772ACu + 4u, 0x08D772B8u);
-            put(game, 0x08D772ACu, 0u);
-            func_08B64494(game, 0x08D74FA0u);
+    if (sext(g_08D74FA0->f0, 8u) == 0u) {
+        if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D74FA0))) != 0u) {
+            g_08D772B4 = data_08CD7988;
+            g_08D772B0 = &g_08D772B8;
+            g_08D772AC = 0u;
+            func_08B64494(game, &g_08D74FA0);
         }
     }
-    return 0x08D772ACu;
+    return &g_08D772AC;
 }
 
 } // namespace gt::game

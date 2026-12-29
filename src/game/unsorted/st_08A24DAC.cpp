@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A24DAC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBE.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
@@ -45,15 +48,15 @@ using namespace st_08A24DAC;
 static u32 destroy_with_singleton_582(Game &game, u32 object) {
     {
         GT_FRAME(0x20u);
-        put(game, object, 0x08CBE590u);
-        const u32 singleton = word(game, 0x08CF6648u);
+        put(game, object, methods_08CBE590);
+        const u32 singleton = g_08CF6648;
         if (singleton != 0u) {
-            const u32 flag = u8_at(game, 0x08CF664Cu);
+            const u32 flag = g_08CF664C;
             if (flag != 0u) {
                 func_08B097AC(game, singleton);
                 func_08B64654(game, singleton);
-                put(game, 0x08CF6648u, 0u);
-                put8(game, 0x08CF664Cu, 0u);
+                g_08CF6648 = 0u;
+                g_08CF664C = 0u;
             }
         }
     }
@@ -67,12 +70,12 @@ GT_FUNCTION(0x08A24DACu, func_08A24DAC, Word, (Game &game, Ptr<Object_08A24D04> 
     func_08AB9270(game, object);
     func_08AB9284(game, address_of(object->f10));
     func_08AB9284(game, address_of(object->f34));
-    object->f68 = 0x08D74FDCu;
+    object->f68 = &g_08D74FDC;
     object->f88 = 1.0f;
     object->f58 = 0u;
     object->f5C = 0u;
     object->f60 = 0u;
-    object->f64 = 0x08D74FDCu;
+    object->f64 = &g_08D74FDC;
     object->f6C = 0u;
     object->f70 = 0u;
     object->f74 = 1.0f;
@@ -118,8 +121,8 @@ GT_FUNCTION(0x08A2703Cu, func_08A2703C, Word, (Game &game, Ptr<Object_08A2703C> 
 
 // One-time setup of the static entry at 0x08CF65B0, guarded by the byte at 0x08CF65A8; returns the entry.
 GT_FUNCTION(0x08A2C248u, func_08A2C248, Word, (Game &game)) {
-    const Ptr<s8> guard = 0x08CF65A8u;
-    const u32 entry = 0x08CF65B0u;
+    const Ptr<s8> guard = table_08CF65A8;
+    const u32 entry = &g_08CF65B0;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
         func_08AA3034(game, entry);
@@ -133,7 +136,7 @@ GT_FUNCTION(0x08A2C248u, func_08A2C248, Word, (Game &game)) {
 GT_FUNCTION(0x08A2D338u, func_08A2D338, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A76AB4(game, out, 0x08CF6ED8u);
+        func_08A76AB4(game, out, &g_08CF6ED8);
     }
     func_08A2D22C(game, out, source);
 }
@@ -142,13 +145,13 @@ GT_FUNCTION(0x08A2D338u, func_08A2D338, Void, (Game &game, Ptr<u32> out, u32 sou
 GT_FUNCTION(0x08A2DE64u, func_08A2DE64, Word, (Game &game, Ptr<Object_08A2DE64> object)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = 0x08CBE590u;
-    const u32 existing = word(game, 0x08CF6648u);
+    object->f0 = methods_08CBE590;
+    const u32 existing = g_08CF6648;
     if (existing == 0u) {
         const Ptr<Object_08B0ACDC> singleton = static_cast<u32>(func_08B62344(game, 8u));
         func_08B0ACDC(game, singleton);
-        put(game, 0x08CF6648u, singleton);
-        put8(game, 0x08CF664Cu, 1u);
+        g_08CF6648 = singleton;
+        g_08CF664C = 1u;
         return 0x08CF0000u;
     }
     return existing;

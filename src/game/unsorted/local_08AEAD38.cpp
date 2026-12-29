@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D41.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
@@ -14,7 +17,7 @@ using namespace structured;
 namespace {
 
 u32 teardown_block(Game &game) {
-    constexpr u32 kBlock = 0x08D41AD0u;
+    constexpr u32 kBlock = &g_08D41AD0;
     put(game, kBlock + 0x90u, 0u);
     func_08AEBCB8(game, kBlock + 0x64u);
     func_08AEBCB8(game, kBlock + 0x3Cu);
@@ -33,10 +36,10 @@ u32 teardown_block(Game &game) {
 } // namespace
 
 GT_FUNCTION(0x08AEAD38u, func_08AEAD38, Word, (Game &game, Ptr<s8> handle)) {
-    constexpr u32 kBlock = 0x08D41AD0u;
-    constexpr u32 kDebugFlags = 0x08CDFB3Cu;
-    constexpr u32 kDebugContext = 0x08CDFB40u;
-    constexpr u32 kDebugFile = 0x08C91F50u;
+    constexpr u32 kBlock = &g_08D41AD0;
+    constexpr u32 kDebugFlags = &g_08CDFB3C;
+    constexpr u32 kDebugContext = &g_08CDFB40;
+    constexpr u32 kDebugFile = text_08C91F50;
     GT_FRAME(0x50u);
     // Setting slots in the frame.
     GT_LOCAL(Object_08AD8960_2, list_count, 0u);
@@ -63,24 +66,24 @@ GT_FUNCTION(0x08AEAD38u, func_08AEAD38, Word, (Game &game, Ptr<s8> handle)) {
     const auto setting = [&](Ptr<u8> name, Ptr<Object_08AD8960_2> destination, u32 fallback) {
         func_08AD8960(game, handle, name, destination, fallback);
     };
-    setting(0x08C91DECu, kBlock + 0x4u, 1u);
-    setting(0x08C91E00u, kBlock + 0x498u, 1u);
-    setting(0x08C91E10u, &list_count, 0x20u);
-    setting(0x08C91E24u, &stream_count, 0x100u);
-    setting(0x08C91E38u, &voices_a, 2u);
-    setting(0x08C91E4Cu, &voices_b, 2u);
-    setting(0x08C91E60u, &extra_count, voices_a.f0 + voices_b.f0);
-    setting(0x08C91E74u, kBlock + 0x46Cu, 0x10u);
-    setting(0x08C91E84u, kBlock + 0x468u, 1u);
-    setting(0x08C91E94u, kBlock + 0x470u, 0xC000u);
-    setting(0x08C91EA8u, kBlock + 0x4D8u, 0u);
-    setting(0x08C91EB8u, &list_size, 0x10u);
-    setting(0x08C91EC8u, &first_size, 0u);
-    setting(0x08C91ED8u, &second_size, 1u);
-    setting(0x08C91EE8u, &two_lists, 0u);
-    setting(0x08C91EFCu, &second_rate, 0x3E8u);
-    setting(0x08C91F10u, kBlock + 0x94u, 0x4000u);
-    setting(0x08C91F24u, kBlock + 0x30u, 1u);
+    setting(text_08C91DEC, kBlock + 0x4u, 1u);
+    setting(text_08C91E00, kBlock + 0x498u, 1u);
+    setting(text_08C91E10, &list_count, 0x20u);
+    setting(text_08C91E24, &stream_count, 0x100u);
+    setting(text_08C91E38, &voices_a, 2u);
+    setting(text_08C91E4C, &voices_b, 2u);
+    setting(text_08C91E60, &extra_count, voices_a.f0 + voices_b.f0);
+    setting(text_08C91E74, kBlock + 0x46Cu, 0x10u);
+    setting(text_08C91E84, kBlock + 0x468u, 1u);
+    setting(text_08C91E94, kBlock + 0x470u, 0xC000u);
+    setting(text_08C91EA8, kBlock + 0x4D8u, 0u);
+    setting(text_08C91EB8, &list_size, 0x10u);
+    setting(text_08C91EC8, &first_size, 0u);
+    setting(text_08C91ED8, &second_size, 1u);
+    setting(text_08C91EE8, &two_lists, 0u);
+    setting(text_08C91EFC, &second_rate, 0x3E8u);
+    setting(text_08C91F10, kBlock + 0x94u, 0x4000u);
+    setting(text_08C91F24, kBlock + 0x30u, 1u);
 
     const s32 wanted = static_cast<s32>(list_count.f0);
     list_count.f0 = wanted < 0 ? 0u : static_cast<u32>(wanted < 0x20 ? wanted : 0x20);
@@ -97,23 +100,23 @@ GT_FUNCTION(0x08AEAD38u, func_08AEAD38, Word, (Game &game, Ptr<s8> handle)) {
         put(game, kBlock + 0x34u, 0x08AEB7BCu);
     }
 
-    const u32 sema = call_address(game, 0x08C7A998u, {0x08C91F34u, 0u, 1u, 1u, 0u}).v0;
+    const u32 sema = call_address(game, 0x08C7A998u, {text_08C91F34, 0u, 1u, 1u, 0u}).v0;
     put(game, kBlock + 0xCu, sema);
     if ((static_cast<s32>(sema) < 0)) {
         if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kDebugContext), kDebugFile, 0x20Fu, 0x08C91F90u);
+        func_08AD83B8(game, word(game, kDebugContext), kDebugFile, 0x20Fu, text_08C91F90);
     }
         return teardown_block(game);
     }
-    if ((static_cast<s32>(call_address(game, 0x08C7AAB0u, {kBlock + 0x10u, 0x08C91F40u, 0u, 0u, 0u}).v0) < 0)) {
+    if ((static_cast<s32>(call_address(game, 0x08C7AAB0u, {kBlock + 0x10u, text_08C91F40, 0u, 0u, 0u}).v0) < 0)) {
         if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kDebugContext), kDebugFile, 0x21Cu, 0x08C91F70u);
+        func_08AD83B8(game, word(game, kDebugContext), kDebugFile, 0x21Cu, text_08C91F70);
     }
         return teardown_block(game);
     }
     if (func_08B82420(game) != 0u) {
         if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kDebugContext), kDebugFile, 0x224u, 0x08C91F5Cu);
+        func_08AD83B8(game, word(game, kDebugContext), kDebugFile, 0x224u, text_08C91F5C);
     }
         return teardown_block(game);
     }

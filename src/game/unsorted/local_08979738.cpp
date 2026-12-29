@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08CA8.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/089B.hpp"
@@ -73,23 +77,23 @@ u32 string_of_field(Game &game, u32 target, u32 a1, u32 producer, u32 field, u32
 } // namespace
 
 GT_FUNCTION(0x08979738u, MUpdateContext_getCountOfTickCallback, Word, (Game &game, u32 target, u32 a1)) {
-    return string_of_getter(game, target, a1, 0x08978000u, 0x08977760u, 0x08CA2F94u);
+    return string_of_getter(game, target, a1, 0x08978000u, 0x08977760u, text_08CA2F94);
 }
 
 GT_FUNCTION(0x0898AEA8u, func_0898AEA8, Word, (Game &game, u32 target, u32 a1)) {
-    return string_of_object_getter(game, target, a1, 0x089896CCu, 0x08989414u, 0x08CA39F0u);
+    return string_of_object_getter(game, target, a1, 0x089896CCu, 0x08989414u, text_08CA39F0);
 }
 
 GT_FUNCTION(0x089BBD28u, func_089BBD28, Word, (Game &game, u32 target, u32 a1)) {
-    return string_of_field(game, target, a1, 0x089BB3A8u, 0x54u, 0x08CA5CB0u);
+    return string_of_field(game, target, a1, 0x089BB3A8u, 0x54u, text_08CA5CB0);
 }
 
 GT_FUNCTION(0x089C0160u, MMovieFace_isPause, Word, (Game &game, u32 target, u32 a1)) {
-    return string_of_getter(game, target, a1, 0x089BEE4Cu, 0x089BF490u, 0x08CA5EB4u);
+    return string_of_getter(game, target, a1, 0x089BEE4Cu, 0x089BF490u, text_08CA5EB4);
 }
 
 GT_FUNCTION(0x089F2BA8u, MFrameImageFace_getRImagePath, Word, (Game &game, u32 target, u32 a1)) {
-    return string_of_object_getter(game, target, a1, 0x089F2518u, 0x089F1744u, 0x08CA8158u);
+    return string_of_object_getter(game, target, a1, 0x089F2518u, 0x089F1744u, text_08CA8158);
 }
 
 } // namespace gt::game

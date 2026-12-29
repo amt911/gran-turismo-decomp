@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0890AE00 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA1.hpp"
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/08BD.hpp"
@@ -39,7 +41,7 @@ GT_FUNCTION(0x0890B19Cu, func_0890B19C, Void, (Game &game, u32 mode, u32 priorit
     if (priority != 0xFFFFu) {
         return;
     }
-    const Ptr<Object_08BDA574> block = 0x08CDD7E8u;
+    const Ptr<Object_08BDA574> block = &g_08CDD7E8;
     const Ptr<Object_08BDA4F0> member = address_of(block->f8);
     {
         GT_FRAME(0x10u);
@@ -84,7 +86,7 @@ GT_FUNCTION(0x0890EF6Cu, func_0890EF6C, Word, (Game &game, Ptr<Object_0890EF6C> 
     const u32 field_C8 = object->fC8;
     put(game, frame.at(4u), field_B8);
     put(game, frame.at(0u), field_C8);
-    out->f8 = (result = func_08ABC388(game, 0x08CA1784u, frame.at(0u)));
+    out->f8 = (result = func_08ABC388(game, text_08CA1784, frame.at(0u)));
     return result;
 }
 

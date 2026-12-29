@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AE3158 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -50,35 +54,35 @@ using namespace st_08AE3158;
 // user, column and frame count and links it into the owner's list at +0x14. Returns the node, or 0.
 GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, Ptr<Object_08AE3158> owner, u32 user, u32 column, u32 mode, u32 count)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_08AE3158_free_list> free_list = 0x08D4095Cu;
+    const Ptr<Object_08AE3158_free_list> free_list = pointer_cast<Object_08AE3158_free_list>(&g_08D4095C);
     const Ptr<Object_08AE3158_result> head = free_list->f4;
     const Ptr<Object_08AE3158_result> node = signed_of(head->f8) >= 0 ? head : nullptr;
     if (node == 0u) {
-        if ((word(game, 0x08CDFB3Cu) & 2u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C9145Cu, 0x1B2u, 0x08C914E8u, count);
+        if ((g_08CDFB3C->f0 & 2u) != 0u) {
+            func_08AD83B8(game, g_08CDFB44, text_08C9145C, 0x1B2u, text_08C914E8, count);
         }
         return 0u;
     }
     if (mode != 0u && mode != 1u) {
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C9145Cu, 0x1C3u, 0x08C914BCu, mode);
+        if ((g_08CDFB3C->f0 & 1u) != 0u) {
+            func_08AD83B8(game, g_08CDFB40->f0, text_08C9145C, 0x1C3u, text_08C914BC, mode);
         }
         unlink_node_616(game, node);
         link_before_616(game, free_list, node);
         return 0u;
     }
-    const float total = mode == 0u ? float_at(game, 0x08CB6120u) : 500000.0f;
+    const float total = mode == 0u ? g_08CB6120 : 500000.0f;
     const float scale = total / static_cast<float>(signed_of(count));
     const u32 slot = func_08AE69F4(game, mode, owner->f10);
     if (signed_of(slot) < 0) {
-        if ((word(game, 0x08CDFB3Cu) & 2u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C9145Cu, 0x1C9u, 0x08C914D8u);
+        if ((g_08CDFB3C->f0 & 2u) != 0u) {
+            func_08AD83B8(game, g_08CDFB44, text_08C9145C, 0x1C9u, text_08C914D8);
         }
         unlink_node_616(game, node);
         link_before_616(game, free_list, node);
         return 0u;
     }
-    const Ptr<Object_08AE3158_mode_entry> mode_entry = 0x08CDFC70u + (column * 2u + mode) * 4u;
+    const Ptr<Object_08AE3158_mode_entry> mode_entry = methods_08CDFC70 + (column * 2u + mode) * 4u;
     node->f1A = slot;
     node->f8 = user;
     node->f3E = count;
@@ -92,10 +96,10 @@ GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, Ptr<Object_08AE3158> 
     node->f3C = column;
     node->f24 = owner->f10 + 0xA8u;
     node->f28 = mode_entry->f0;
-    node->f2C = word(game, 0x08CDFC80u + column * 4u);
-    node->f30 = word(game, 0x08CDFC88u + column * 4u);
-    node->f34 = word(game, 0x08CDFC90u + column * 4u);
-    const u32 field_38 = word(game, 0x08CDFC98u + column * 4u);
+    node->f2C = methods_08CDFC80[column];
+    node->f30 = methods_08CDFC88[column];
+    node->f34 = methods_08CDFC90[column];
+    const u32 field_38 = methods_08CDFC98[column];
     node->f50 = scale;
     node->f38 = field_38;
     node->f40 = 0u;
@@ -236,7 +240,7 @@ GT_FUNCTION(0x08AE4B68u, func_08AE4B68, Word, (Game &game, Ptr<Object_08AE3158> 
 // If the block at 0x08D40978 is in use, releases its three handles (+0x24, +0x3C, +0x54) and clears its 0xC0 bytes.
 GT_FUNCTION(0x08AE687Cu, func_08AE687C, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE687C_table> table = 0x08D40978u;
+    const Ptr<Object_08AE687C_table> table = pointer_cast<Object_08AE687C_table>(&g_08D40978);
     if (table->f0 == 0u) return;
     func_08AD85C8(game, table->f24);
     func_08AD85C8(game, table->f3C);
@@ -289,17 +293,17 @@ GT_FUNCTION(0x08AE6BCCu, func_08AE6BCC, Void, (Game &game, Ptr<Object_08AE6BCC> 
         func_08AE6920(game, pointer_cast<s16>(object), kind, limit);
         return;
     }
-    const Ptr<Object_08AE6BCC_head> head = word(game, 0x08D409C0u);
+    const Ptr<Object_08AE6BCC_head> head = g_08D409C0;
     const Ptr<Object_08AE6BCC_head> node = head->f8 < 0 ? nullptr : head;
     if (node == 0u) {
-        if ((word(game, 0x08CDFB3Cu) & 2u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C91908u, 0x2EAu, 0x08C91994u);
+        if ((g_08CDFB3C->f0 & 2u) != 0u) {
+            func_08AD83B8(game, g_08CDFB44, text_08C91908, 0x2EAu, text_08C91994);
         }
         return;
     }
-    const float duration = static_cast<float>(signed_of(frames)) * float_at(game, 0x08CB6138u);
+    const float duration = static_cast<float>(signed_of(frames)) * g_08CB6138;
     node->f10 = object;
-    const float rate = float_at(game, 0x08CB613Cu) / duration;
+    const float rate = g_08CB613C / duration;
     node->f14 = kind;
     node->f16 = limit;
     node->f18 = current;
@@ -321,7 +325,7 @@ GT_FUNCTION(0x08AE6DCCu, func_08AE6DCC, Void, (Game &game, Ptr<Object_08AE6DCC> 
         func_08AE6920(game, object, static_cast<u32>(kind), static_cast<u32>(target));
     }
     unlink_node_616(game, node);
-    (void)(link_before_616(game, 0x08D409BCu, node));
+    (void)(link_before_616(game, &g_08D409BC, node));
 }
 
 // Picks a record of the {first, last} index range a0 in group a2 and returns its word +0: kind (a3) 0 / 1 the highest
@@ -337,7 +341,7 @@ GT_FUNCTION(0x08AE991Cu, func_08AE991C, Word, (Game &game, Ptr<Object_08AE9798> 
         s32 best_rank = -1;
         s32 total = 0;
         if (last >= first) {
-            Ptr<Object_08AE991C_record> record = word(game, 0x08D40A3Cu) + static_cast<u32>(first) * 0x38u;
+            Ptr<Object_08AE991C_record> record = g_08D40A3C + static_cast<u32>(first) * 0x38u;
             for (s32 index = first; index <= last; ++index, ++record) {
                 if ((record->f4 & 1u) == 0u || record->f8 != group) continue;
                 ++total;
@@ -361,7 +365,7 @@ GT_FUNCTION(0x08AE991Cu, func_08AE991C, Word, (Game &game, Ptr<Object_08AE9798> 
         s32 total = 0;
         s32 eligible = 0;
         if (last >= first) {
-            Ptr<Object_08AE991C_record_v2> record = word(game, 0x08D40A3Cu) + static_cast<u32>(first) * 0x38u;
+            Ptr<Object_08AE991C_record_v2> record = g_08D40A3C + static_cast<u32>(first) * 0x38u;
             for (s32 index = first; index <= last; ++index, ++record) {
                 if ((record->f4 & 1u) == 0u || record->f8 != group) continue;
                 ++total;
@@ -377,7 +381,7 @@ GT_FUNCTION(0x08AE991Cu, func_08AE991C, Word, (Game &game, Ptr<Object_08AE9798> 
         const s32 chosen = remainder(signed_of(func_08AD9E2C(game)), eligible);
         s32 seen = 0;
         if (last >= first) {
-            Ptr<Object_08AE991C_record_v3> record = word(game, 0x08D40A3Cu) + static_cast<u32>(first) * 0x38u;
+            Ptr<Object_08AE991C_record_v3> record = g_08D40A3C + static_cast<u32>(first) * 0x38u;
             for (s32 index = first; index <= last; ++index, ++record) {
                 if ((record->f4 & 1u) == 0u || record->f8 != group) continue;
                 if (record->f6 < key) continue;
@@ -386,13 +390,13 @@ GT_FUNCTION(0x08AE991Cu, func_08AE991C, Word, (Game &game, Ptr<Object_08AE9798> 
                 }
             }
         }
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91AB4u, 0x1BFu, 0x08C91B00u, static_cast<u32>(total), static_cast<u32>(seen), static_cast<u32>(chosen));
+        if ((g_08CDFB3C->f0 & 1u) != 0u) {
+            func_08AD83B8(game, g_08CDFB40->f0, text_08C91AB4, 0x1BFu, text_08C91B00, static_cast<u32>(total), static_cast<u32>(seen), static_cast<u32>(chosen));
         }
         return 0xFFFFFFFFu;
     }
-    if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91AB4u, 0x1CBu, 0x08C91AE4u, static_cast<u32>(kind), static_cast<u32>(wanted), range);
+    if ((g_08CDFB3C->f0 & 1u) != 0u) {
+        func_08AD83B8(game, g_08CDFB40->f0, text_08C91AB4, 0x1CBu, text_08C91AE4, static_cast<u32>(kind), static_cast<u32>(wanted), range);
     }
     return 0xFFFFFFFFu;
 }

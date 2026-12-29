@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CDE.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/0894.hpp"
@@ -80,7 +82,7 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, Ptr<Car> a0)) {
     } else if (slide != 0u) {
         const float a = obj->f534;
         const float f22c = float_of(0x3DCCCCCDu);
-        const float t = (a >= f22c) ? table(game, 0x08CDDF9Cu, f21) : table(game, 0x08CDDF48u, f21);
+        const float t = (a >= f22c) ? table(game, data_08CDDF9C, f21) : table(game, data_08CDDF48, f21);
         if (a >= f22c) f31 = hot::psp_mul(t, (a - f22c)) / float_of(0x3F666666u);
         else f31 = hot::psp_mul(t, (a - f22c)) / float_of(0xBDCCCCCDu);
         if (!(f31 <= 0.0f)) {
@@ -177,7 +179,7 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, Ptr<Car> a0)) {
                 else f5 = hot::psp_mul(f20, f2);
             }
             if (tbl_path) {
-                const float t = table(game, 0x08CDDF3Cu, f28);
+                const float t = table(game, &g_08CDDF3C, f28);
                 f5 = (f20 < t) ? f20 : t;
                 f21 = obj->speed;
                 s5 = 0u;
@@ -284,8 +286,8 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, Ptr<Car> a0)) {
         f5 = 0.0f;
         if (!(f3b < f0) && !(f20 <= 0.0f)) {
             const float f12 = hot::psp_mul(f4, kSixty) / kTwoPi;
-            if (own2->f270.f12 == 1u) f5 = hot::psp_mul(f20, table(game, 0x08CDE010u, f12));
-            else f5 = hot::psp_mul(f20, table(game, 0x08CDDFCCu, f12));
+            if (own2->f270.f12 == 1u) f5 = hot::psp_mul(f20, table(game, data_08CDE010, f12));
+            else f5 = hot::psp_mul(f20, table(game, data_08CDDFCC, f12));
         }
     }
     obj->f5C4 += hot::psp_mul(f5, f30);

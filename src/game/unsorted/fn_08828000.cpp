@@ -1,4 +1,8 @@
 // Functions from 08828000 on, in address order.
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08CEA.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/shared.hpp"
@@ -55,7 +59,7 @@ GT_FUNCTION(0x08828494u, MRaceOperator_race_parameter, Void, (Game &game, u32 ou
 }
 
 GT_FUNCTION(0x088292D0u, func_088292D0, Word, (Game &game)) {
-    return word(game, 0x08CE2B54u);
+    return g_08CE2B54;
 }
 
 GT_FUNCTION(0x088292DCu, func_088292DC, Word, (Game &game)) {
@@ -63,13 +67,13 @@ GT_FUNCTION(0x088292DCu, func_088292DC, Word, (Game &game)) {
     u32 answer = 0u;
     GT_FRAME(0x10u);
     answer = func_08A9212C(game); result = answer;
-    put(game, 0x08CE2B54u, answer);
+    g_08CE2B54 = answer;
     return result;
 }
 
 GT_FUNCTION(0x08829300u, func_08829300, Word, (Game &game)) {
-    put(game, 0x08CE2B54u, 0u);
-    return ((0x08CE2B54u + 0x8000u) & 0xFFFF0000u);
+    g_08CE2B54 = 0u;
+    return ((data_08CEAB54) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0882930Cu, func_0882930C, Word, (Game &game)) {
@@ -110,7 +114,7 @@ GT_FUNCTION(0x08829368u, MOrganizer_setForceAllVisionList, Void, (Game &)) {
 // func_0882214C with other constants:
 GT_FUNCTION(0x08829458u, func_08829458, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), word(game, 0x08CE2B90u));
+    put(game, frame.at(0u), g_08CE2B90);
     func_08A53224(game, self, frame.at(0u));
     return self;
 }
@@ -120,7 +124,7 @@ GT_FUNCTION(0x08829490u, func_08829490, Void, (Game &game, u32 a0)) {
     {
         u32 slot = frame.at(0x0u);
         const u32 self = a0;
-        put(game, slot, word(game, 0x08CE2B8Cu));
+        put(game, slot, g_08CE2B8C);
         func_08A53224(game, self, slot);
     }
 }
@@ -138,14 +142,14 @@ GT_FUNCTION(0x08829598u, func_08829598, Void, (Game &game, u32 a0)) {
         GT_FRAME(0x10u);
         {
             u32 value = a0;
-            gt_libc_page_heap_heap_lock(game, 0x08CE2B64u);
+            gt_libc_page_heap_heap_lock(game, &g_08CE2B64);
             if (value != 0u) gt_core_object_retain_weak(game, value);
-            const u32 old = word(game, 0x08CE2B60u);
+            const u32 old = g_08CE2B60;
             if (old != 0u) gt_core_object_release_weak(game, old);
-            put(game, 0x08CE2B60u, value);
+            g_08CE2B60 = value;
         }
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CE2B64u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CE2B64);
 }
 
 GT_FUNCTION(0x08829604u, func_08829604, Void, (Game &game, u32 a0)) {
@@ -153,14 +157,14 @@ GT_FUNCTION(0x08829604u, func_08829604, Void, (Game &game, u32 a0)) {
         GT_FRAME(0x10u);
         {
             u32 value = a0;
-            gt_libc_page_heap_heap_lock(game, 0x08CE2B64u);
+            gt_libc_page_heap_heap_lock(game, &g_08CE2B64);
             if (value != 0u) gt_core_object_retain_weak(game, value);
-            const u32 old = word(game, 0x08CE2B5Cu);
+            const u32 old = g_08CE2B5C;
             if (old != 0u) gt_core_object_release_weak(game, old);
-            put(game, 0x08CE2B5Cu, value);
+            g_08CE2B5C = value;
         }
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CE2B64u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CE2B64);
 }
 
 GT_FUNCTION(0x08829670u, func_08829670, Word, (Game &game, u32 a0, u32 a1)) {
@@ -216,7 +220,7 @@ GT_FUNCTION(0x088296FCu, func_088296FC, Word, (Game &game, Ptr<u32> out, Ptr<Obj
 }
 
 GT_FUNCTION(0x088297A8u, func_088297A8, Void, (Game &game, Ptr<u32> out, Ptr<Object_088296FC_1> source)) {
-    func_08A2A218(game, out, 0x08CF6ED8u);  // a holder that holds nothing
+    func_08A2A218(game, out, &g_08CF6ED8);  // a holder that holds nothing
     func_088296FC(game, out, source);
 }
 
@@ -526,7 +530,7 @@ GT_FUNCTION(0x0882AF64u, MOrganizer_setOverRideMipMapLv, Void, (Game &game, u32,
         const Ptr<Object_0882AF64_object> object = a3->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = call_pointer(game, object->f0->f3C, {object}).v0;
-        put(game, 0x08CE0A00u, value);
+        g_08CE0A00->f0 = value;
     }
 }
 

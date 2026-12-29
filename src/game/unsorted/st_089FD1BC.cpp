@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 089FD1BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08C8D.hpp"
+#include "gt/globals/08CA8.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0898.hpp"
@@ -32,7 +39,7 @@ namespace {
 // Drops one reference to the string whose characters start at `text` (header 0xC bytes before); the static empty string is left alone.
 static void release_string_355(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -64,28 +71,28 @@ using namespace st_089FD1BC;
 // Sets up `self`: calls its virtual +0x108 with a name, replaces the weakly held object at +0x38 with a new one, registers two handlers.
 GT_FUNCTION(0x089FD1BCu, func_089FD1BC, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    call_with_name_355(game.rt, game.ctx, self, 0x08CA878Cu, frame.at(4u), frame.at(1u), frame.at(0u));
+    call_with_name_355(game.rt, game.ctx, self, text_08CA878C, frame.at(4u), frame.at(1u), frame.at(0u));
     const Ptr<Object_08808D54> made = func_089BA3DC(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, made);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x089FCE88u);
-    return func_08B8A004(game, self, 0x08CF6F24u, 0x089FD0D8u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x089FCE88u);
+    return func_08B8A004(game, self, table_08CF6F24, 0x089FD0D8u);
 }
 
 // Sets up `self`: calls its virtual +0x108 with a name, replaces the weakly held object at +0x38 with a new one, registers three handlers.
 GT_FUNCTION(0x089FDE5Cu, func_089FDE5C, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    call_with_name_355(game.rt, game.ctx, self, 0x08CA8818u, frame.at(4u), frame.at(1u), frame.at(0u));
+    call_with_name_355(game.rt, game.ctx, self, text_08CA8818, frame.at(4u), frame.at(1u), frame.at(0u));
     const Ptr<Object_08808D54> made = func_08A76A94(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, made);
-    func_08B8D51C(game, self, 0x08CA8820u, 0x089FDC8Cu, 0u);
-    func_08B878E8(game, self, 0x08CA8828u, 0x089FDD0Cu, 0x089FDD0Cu);
-    return func_08B87108(game, self, 0x08CA8834u, 0x089FDBBCu);
+    func_08B8D51C(game, self, text_08CA8820, 0x089FDC8Cu, 0u);
+    func_08B878E8(game, self, text_08CA8828, 0x089FDD0Cu, 0x089FDD0Cu);
+    return func_08B87108(game, self, text_08CA8834, 0x089FDBBCu);
 }
 
 // Mode dispatcher (a2 = mode, a3 = value): mode 0 runs 0x089B8BA0 on the object's member +0x78, mode 1 passes a holder made from the value
@@ -170,7 +177,7 @@ GT_FUNCTION(0x08A00E2Cu, func_08A00E2C, Void, (Game &game, Ptr<Object_08A00E2C> 
 GT_FUNCTION(0x08A02110u, func_08A02110, Word, (Game &game, Ptr<Object_08A02110> self, u32 a1)) {
     const u32 force = a1 & 0xFFu;
     GT_FRAME(0x30u);
-    const u32 lock = 0x08CF5D34u;
+    const u32 lock = &g_08CF5D34;
     gt_libc_page_heap_heap_lock(game, lock);
     if (force != 0u || self->f108 == 0u) {
         const u32 held = self + 0x108u;
@@ -184,7 +191,7 @@ GT_FUNCTION(0x08A02110u, func_08A02110, Word, (Game &game, Ptr<Object_08A02110> 
             gt_core_holder_destroy(game, &made_holder);
         } else {
             GT_LOCAL(u32, empty_holder, 0u);
-            func_089E4C14(game, &empty_holder, 0x08CF6ED8u);
+            func_089E4C14(game, &empty_holder, &g_08CF6ED8);
             if (held != address_of(empty_holder)) gt_core_holder_reset(game, held, empty_holder);
             gt_core_holder_destroy(game, &empty_holder);
         }
@@ -200,17 +207,17 @@ GT_FUNCTION(0x08A03354u, func_08A03354, Void, (Game &game, Ptr<Object_08A03354> 
     GT_LOCAL(u32, text_slot, 4u);
     GT_LOCAL(u32, format_slot, 8u);
     const u32 sink = frame.at(0xCu);
-    const u32 empty_text = 0x08D74FD0u + 0xCu;
+    const u32 empty_text = &g_08D74FDC;
     const Ptr<u32> target = address_of(self->f104);
     const Ptr<Object_08A03354_vtable> vtable = object->f0;
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), empty_text);
     format_slot = empty_text;
-    put(game, sink, 0x08CCD9D8u);
+    put(game, sink, methods_08CCD9D8);
     put(game, frame.at(0x18u), address_of(format_slot));
     call_pointer(game, vtable->f8, {object, sink, vtable});
     const u32 sink_text = word(game, frame.at(0x10u));
-    put(game, sink, 0x08CCD990u);
+    put(game, sink, methods_08CCD990);
     release_string_355(game.rt, game.ctx, sink_text, frame.at(2u));
     func_089ECF44(game, address_of(text_slot), object, &format_slot);
     func_08B855E0(game, target, &text_slot);
@@ -231,14 +238,14 @@ GT_FUNCTION(0x08A073E0u, func_08A073E0, Void, (Game &game, Ptr<Object_089E1F4C>,
     put(game, frame.at(4u), 0u);
     const u32 method = vtable->f10C;
     low_word_before(game, 0x08C90000u);  // v0 holds the upper half of the global's address when the method starts
-    call_address(game, method, {object, word(game, 0x08C8CC00u), 2u, frame.at(0u), 0u, 0u});
+    call_address(game, method, {object, g_08C8CC00, 2u, frame.at(0u), 0u, 0u});
 }
 
 // Builds into `result` (a0) from the name that 0x08B20968 gives for bits 6-7 of record+0x1A0 (a1 = record); returns `result`.
 GT_FUNCTION(0x08A08384u, func_08A08384, Void, (Game &game, u32 result, Ptr<Object_08A08384_1> record)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, names, 4u);
-    func_08B20920(game, &names, 0x08C8DDACu);
+    func_08B20920(game, &names, data_08C8DDAC);
     const u32 name = func_08B20968(game, pointer_cast<Object_08B20968>(&names), bit_field(record->f1A0, 6u, 2u));
     func_08B85EB8(game, result, name, frame.at(0u));
 }

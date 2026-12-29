@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AA.hpp"
@@ -21,7 +23,7 @@ namespace {
 // clears +0x2C, +0x30 and +0x34, and returns what that call left in v0.
 u32 init_object(Game &game, u32 self) {
     GT_FRAME(0x10u);
-    put(game, self, 0x08CD9350u);
+    put(game, self, methods_08CD9350);
     const u32 left = func_08B28DCC(game, self + 4u);
     put(game, self + 0x34u, 0u);
     put(game, self + 0x2Cu, 0u);
@@ -83,7 +85,7 @@ GT_FUNCTION(0x08AA6664u, func_08AA6664, Word, (Game &game, Ptr<Object_08AA5D2C> 
         put(game, frame.at(0x20u), low);
         local_8 = high & 0xFFu;
         const u32 rep = field - 0xCu;
-        if (rep != 0x08D74FD0u) {
+        if (rep != &g_08D74FD0) {
             const u32 answer = func_08B60804(game, field - 4u, 0xFFFFFFFFu);
             if (static_cast<s32>(answer) <= 0) func_08B8542C(game, rep);
         }

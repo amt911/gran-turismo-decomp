@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089CD048 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF5.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/shared.hpp"
@@ -43,10 +44,10 @@ GT_FUNCTION(0x089CE564u, func_089CE564, Void, (Game &game, Ptr<Object_0896E9F4_1
     const u32 flag = a2 & 0xFFu;
     {
         GT_FRAME(0x20u);
-        gt_libc_page_heap_heap_lock(game, 0x08CF5134u);
+        gt_libc_page_heap_heap_lock(game, &g_08CF5134);
         func_089CE508(game, object, source, flag);
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF5134u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
 }
 
 // Runs 0x089CE694(object, source, flag & 0xFF) under the heap lock 0x08CF5134, then unlocks it.
@@ -54,20 +55,20 @@ GT_FUNCTION(0x089CE6F0u, func_089CE6F0, Void, (Game &game, Ptr<Object_0896E9F4_1
     const u32 flag = a2 & 0xFFu;
     {
         GT_FRAME(0x20u);
-        gt_libc_page_heap_heap_lock(game, 0x08CF5134u);
+        gt_libc_page_heap_heap_lock(game, &g_08CF5134);
         func_089CE694(game, object, source, flag);
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF5134u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
 }
 
 // Runs 0x089CE964(object, source, third) under the heap lock 0x08CF5134, then unlocks it.
 GT_FUNCTION(0x089CE9B8u, func_089CE9B8, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 third)) {
     {
         GT_FRAME(0x20u);
-        gt_libc_page_heap_heap_lock(game, 0x08CF5134u);
+        gt_libc_page_heap_heap_lock(game, &g_08CF5134);
         func_089CE964(game, object, source, third);
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF5134u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
 }
 
 // Runs 0x089CEAE8(object, source, flag & 0xFF) under the heap lock 0x08CF5134, then unlocks it.
@@ -75,10 +76,10 @@ GT_FUNCTION(0x089CEB44u, func_089CEB44, Void, (Game &game, Ptr<Object_0896E9F4_1
     const u32 flag = a2 & 0xFFu;
     {
         GT_FRAME(0x20u);
-        gt_libc_page_heap_heap_lock(game, 0x08CF5134u);
+        gt_libc_page_heap_heap_lock(game, &g_08CF5134);
         func_089CEAE8(game, object, source, flag);
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF5134u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
 }
 
 // Runs 0x089CEC74(object, source, flag & 0xFF) under the heap lock 0x08CF5134, then unlocks it.
@@ -86,10 +87,10 @@ GT_FUNCTION(0x089CECD0u, func_089CECD0, Void, (Game &game, Ptr<Object_0896E9F4_1
     const u32 flag = a2 & 0xFFu;
     {
         GT_FRAME(0x20u);
-        gt_libc_page_heap_heap_lock(game, 0x08CF5134u);
+        gt_libc_page_heap_heap_lock(game, &g_08CF5134);
         func_089CEC74(game, object, source, flag);
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF5134u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
 }
 
 // Runs 0x089CEE00(object, source, flag & 0xFF) under the heap lock 0x08CF5134, then unlocks it.
@@ -97,10 +98,10 @@ GT_FUNCTION(0x089CEE5Cu, func_089CEE5C, Void, (Game &game, Ptr<Object_0896E9F4_1
     const u32 flag = a2 & 0xFFu;
     {
         GT_FRAME(0x20u);
-        gt_libc_page_heap_heap_lock(game, 0x08CF5134u);
+        gt_libc_page_heap_heap_lock(game, &g_08CF5134);
         func_089CEE00(game, object, source, flag);
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF5134u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
 }
 
 // When mode (a2) is 2, fills three smart pointers on the stack (0x089CD62C, 0x089AB244, 0x08969188), checks the first

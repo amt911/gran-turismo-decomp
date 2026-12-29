@@ -1,5 +1,6 @@
 // shape_batch_39: one function per code shape that had no decompiled sibling (tools.function_list added them on 2026-12-22). Written from the asm;
 // the siblings that differ only in constants are written by tools.family_clone from these bodies.
+#include "gt/globals/08D72.hpp"
 #include "gt/fpu.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
@@ -35,7 +36,7 @@ void func_08B7296C(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     u32 first = self;
     if (index < 0x133) {
-        first = rt.memory().load8(0x08D72BB4u + static_cast<u32>(index));
+        first = rt.memory().load8(table_08D72BB4 + static_cast<u32>(index));
         const u32 entry = word(rt, self + static_cast<u32>(index) * 4u);
         if (first == 4u) {
             ctx.gpr[2] = word(rt, entry);

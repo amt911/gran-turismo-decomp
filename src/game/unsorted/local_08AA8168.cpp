@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -16,9 +18,9 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyStringData = 0x08D74FDCu;
-constexpr u32 kStringObject = 0x08D74FD0u;
-constexpr u32 kTypeCharacters = 0x08CB2FFCu;
+constexpr u32 kEmptyStringData = &g_08D74FDC;
+constexpr u32 kStringObject = &g_08D74FD0;
+constexpr u32 kTypeCharacters = text_08CB2FFC;
 
 s32 signed_byte(Game &game, u32 address) { return s8_at(game, address); }
 

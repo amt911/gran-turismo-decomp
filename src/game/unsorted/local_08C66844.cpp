@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
@@ -23,7 +25,7 @@ u32 number_cache(Game &game, u32 locale_at, u32 index, u32 slot) {
     u32 cache = word(game, slot);
     if (cache != 0u) return cache;
     cache = func_08B62344(game, 0x68u);
-    put(game, cache, 0x08CDBAD8u);
+    put(game, cache, methods_08CDBAD8);
     put(game, cache + 4u, 0u);
     put(game, cache + 8u, 0u);
     put(game, cache + 0xCu, 0u);
@@ -72,7 +74,7 @@ u64 format_float(Game &game, u32 self, u32 iterator, u32 ios, u32 fill, u32 modi
     const u32 fp = frame.at(0u);
     const u32 locale_at = ios + 0x6Cu;
 
-    const u32 index = func_08B5C2B0(game, 0x08D77484u);
+    const u32 index = func_08B5C2B0(game, &g_08D77484);
     const u32 facets = word(game, word(game, ios + 0x6Cu) + 0xCu);
     put(game, fp + 0x138u, 0u);
     const u32 slot = facets + (index << 2);

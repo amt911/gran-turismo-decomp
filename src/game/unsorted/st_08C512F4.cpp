@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C512F4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/shared.hpp"
@@ -45,7 +46,7 @@ GT_FUNCTION(0x08C55284u, func_08C55284, Word, (Game &game, Ptr<Object_08C550E4> 
     GT_FRAME(0x20u);
     const Ptr<Object_08B6534C> part = address_of(object->fC);
     func_08B65660(game, part);
-    const Ptr<Object_08C55284_table> table = 0x08CDB0E0u;
+    const Ptr<Object_08C55284_table> table = pointer_cast<Object_08C55284_table>(&g_08CDB0E0);
     const u32 first_base_vtable = table->f4;
     const u32 second_base_vtable = table->fC;
     part->f74 = 0u;
@@ -56,9 +57,9 @@ GT_FUNCTION(0x08C55284u, func_08C55284, Word, (Game &game, Ptr<Object_08C550E4> 
     const u32 second_value = table->f10;
     put(game, object + first_offset, first_value);
     put(game, object + 8u + second_offset, second_value);
-    object->f0 = 0x08CDB10Cu;
-    object->fC.f0 = 0x08CDB134u;
-    object->f8 = 0x08CDB120u;
+    object->f0 = methods_08CDB10C;
+    object->fC.f0 = methods_08CDB134;
+    object->f8 = methods_08CDB120;
     part->f70 = 0u;
     part->f75 = 0u;
     part->f78 = 0u;
@@ -74,9 +75,9 @@ GT_FUNCTION(0x08C55C74u, func_08C55C74, Word, (Game &game, Ptr<Object_08C55664> 
     GT_FRAME(0x10u);
     const Ptr<Object_08C55D38> part = address_of(object->f8);
     func_08B65660(game, pointer_cast<Object_08B6534C>(part));
-    object->f8.f0 = 0x08CDB188u;
+    object->f8.f0 = methods_08CDB188;
     part->f74 = 0u;
-    object->f0 = 0x08CDB174u;
+    object->f0 = methods_08CDB174;
     object->f4 = 0u;
     part->f70 = 0u;
     part->f75 = 0u;
@@ -217,7 +218,7 @@ GT_FUNCTION(0x08C5942Cu, func_08C5942C, Word, (Game &game, u32 output, u32 a1, P
 GT_FUNCTION(0x08C5A1C4u, func_08C5A1C4, Void, (Game &game, Ptr<Object_08B610C0> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CDB7F0u;
+        object->f0 = methods_08CDB7F0;
         const Ptr<Object_0880D054_2> previous = object->f10;
         if (previous != func_08B5C274(game)) {
             const Ptr<Object_0880D054_2> owned = object->f10;

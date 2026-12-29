@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0898DC1C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/08A4.hpp"
@@ -23,7 +24,7 @@ GT_FUNCTION(0x0898DC1Cu, func_0898DC1C, Void, (Game &game, Ptr<Object_0898D854> 
         self->f4B8 = current + (target - current) * 0.2f;
     }
     func_0898D9C0(game, pointer_cast<Object_0898D9C0>(self));
-    const Ptr<Object_0898DC1C_global> global = word(game, 0x08CF68E8u);
+    const Ptr<Object_0898DC1C_global> global = g_08CF68E8;
     const float base = global->f68;
     const float scale = global->f24;
     const float unit = psp_mul(base + 14.0f, scale);
@@ -47,7 +48,7 @@ GT_FUNCTION(0x0898DC1Cu, func_0898DC1C, Void, (Game &game, Ptr<Object_0898D854> 
             if (limit <= cursor) {  // NaN goes on, as the unordered `c.le` does
                 return;
             }
-            func_08A4D738(game, word(game, 0x08CF68E8u), 0.0f, cursor);
+            func_08A4D738(game, g_08CF68E8, 0.0f, cursor);
             const u32 value = func_0898DB58(game, self, local_0.f0);
             const u32 accumulate = self->f4C0;
             const float total = self->f4B8 + static_cast<float>(static_cast<s32>(value));

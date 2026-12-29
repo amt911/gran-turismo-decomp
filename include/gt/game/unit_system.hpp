@@ -11,6 +11,7 @@
 // the field without such a name is unk_10. Struct and namespace names are ours, not GT's.
 #pragma once
 
+#include "gt/globals/08D69.hpp"
 #include "gt/guest.hpp"
 
 #include <cstdint>
@@ -18,7 +19,7 @@
 namespace gt::game {
 
 // Where GT keeps the one UnitSystem (.bss).
-inline constexpr std::uint32_t kUnitSystemAddress = 0x08D6950Cu;
+inline constexpr std::uint32_t kUnitSystemAddress = &g_08D6950C;
 
 struct UnitSystem : guest::Layout {
     // 0 = km/h, 1 = mph (anything else prints "VVV"): UnitSystem::get_unit_of_velocity (0x08B48BFC), read by

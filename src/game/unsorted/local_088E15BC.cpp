@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/0893.hpp"
@@ -45,7 +47,7 @@ GT_FUNCTION(0x088E15BCu, func_088E15BC, Word, (Game &game, u32 index, Ptr<Object
 // Destructor-like: sets the table of `self`, runs its two base steps and ends with that of the member at +0xA0.
 GT_FUNCTION(0x08939008u, func_08939008, Word, (Game &game, Ptr<Object_08938E50> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC67F8u;
+    self->f0 = methods_08CC67F8;
     func_08938F18(game, self);
     func_08938F50(game, self);
     frame.close();
@@ -55,7 +57,7 @@ GT_FUNCTION(0x08939008u, func_08939008, Word, (Game &game, Ptr<Object_08938E50> 
 // Destructor-like: sets the table of `self`, runs its base step and ends with that of the member at +0x14.
 GT_FUNCTION(0x0893A09Cu, func_0893A09C, Word, (Game &game, Ptr<Object_08939F4C> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC6808u;
+    self->f0 = methods_08CC6808;
     func_08939FEC(game, self);
     frame.close();
     return func_08B28DC4(game, self + 0x14u);
@@ -63,7 +65,7 @@ GT_FUNCTION(0x0893A09Cu, func_0893A09C, Word, (Game &game, Ptr<Object_08939F4C> 
 
 // Resets `self`: releases the entries listed at +0x38 and the owner at +0x34, then moves its node to the ring at 0x08D409A4.
 GT_FUNCTION(0x08AE740Cu, func_08AE740C, Word, (Game &game, Ptr<Object_08AE740C> self)) {
-    constexpr Ptr<Object_08AE740C> ring_head = 0x08D409A4u;
+    constexpr Ptr<Object_08AE740C> ring_head = pointer_cast<Object_08AE740C>(&g_08D409A4);
     GT_FRAME(0x10u);
     func_08AE6E4C(game, address_of(self->f14));
     for (s32 index = 0; index < s8_at(game, self + 0x36u); ++index) {

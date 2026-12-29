@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089868A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB7.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/089E.hpp"
@@ -30,7 +31,7 @@ static void append_zr925(Runtime &rt, AllegrexContext &ctx, u32 text, u32 charac
     data = word(rt, text);
     put(rt, data - 12u, new_size);
     put(rt, data - 4u, 0u);
-    put8(rt, data + new_size, u8_at(rt, 0x08CB7430u));
+    put8(rt, data + new_size, u8_at(rt, &g_08CB7430));
 }
 
 static bool is_digit_zr925(u32 character) { return character - '0' < 10u; }

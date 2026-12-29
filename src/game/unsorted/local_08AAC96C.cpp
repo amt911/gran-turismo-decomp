@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB3.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AA.hpp"
@@ -51,7 +53,7 @@ Quat load_quat(Runtime &rt, u32 base) {
 
 void own_release_block(Game &game, u32 block, u32 flag) {
     const u32 header = block - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, header);
 }
@@ -67,7 +69,7 @@ void own_release_block(Game &game, u32 block, u32 flag) {
 GT_FUNCTION(0x08AAC96Cu, func_08AAC96C, Word, (Game &game, Ptr<Object_08AAC96C> self, Ptr<u32> holder)) {
     GT_FRAME(0x50u);
     if (word(game, *holder - 0xCu) == 0u) { return 0u;  }
-    func_08B85EB8(game, frame.at(4u), 0x08CB3374u, frame.at(2u));
+    func_08B85EB8(game, frame.at(4u), text_08CB3374, frame.at(2u));
     const Ptr<Object_08838DA8_1> temporary = word(game, frame.at(4u));
     const u32 wanted = word(game, *holder - 0xCu);
     const u32 available = word(game, temporary - 0xCu);

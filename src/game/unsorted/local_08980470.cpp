@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CA5.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/089B.hpp"
@@ -70,19 +73,19 @@ u32 string_of_field(Game &game, u32 target, u32 a1, u32 producer, u32 field, u32
 } // namespace
 
 GT_FUNCTION(0x08980470u, MToolTipFace_isScrolling, Word, (Game &game, u32 target, u32 a1)) {
-    return string_of_getter(game, target, a1, 0x0897E844u, 0x0897E39Cu, 0x08CA3400u);
+    return string_of_getter(game, target, a1, 0x0897E844u, 0x0897E39Cu, text_08CA3400);
 }
 
 GT_FUNCTION(0x08999FC0u, MScrollBox_getVolumeRatio, Word, (Game &game, u32 target, u32 a1)) {
-    return string_of_float_getter(game, target, a1, 0x08999AD4u, 0x089996B8u, 0x08CA4598u);
+    return string_of_float_getter(game, target, a1, 0x08999AD4u, 0x089996B8u, text_08CA4598);
 }
 
 GT_FUNCTION(0x089BA2F8u, func_089BA2F8, Word, (Game &game, u32 target, u32 a1)) {
-    return string_of_field(game, target, a1, 0x089BA1E4u, 0x1Cu, 0x08CA5C04u);
+    return string_of_field(game, target, a1, 0x089BA1E4u, 0x1Cu, text_08CA5C04);
 }
 
 GT_FUNCTION(0x089BBDB0u, func_089BBDB0, Word, (Game &game, u32 target, u32 a1)) {
-    return string_of_field(game, target, a1, 0x089BB3A8u, 0x50u, 0x08CA5CB0u);
+    return string_of_field(game, target, a1, 0x089BB3A8u, 0x50u, text_08CA5CB0);
 }
 
 } // namespace gt::game

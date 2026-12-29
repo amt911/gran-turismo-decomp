@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B2EA38 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C93.hpp"
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
@@ -19,7 +22,7 @@ using namespace structured;
 // 0x08B28BE0. Returns 0xFFFF.
 GT_FUNCTION(0x08B2EA38u, func_08B2EA38, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) func_08B28D34(game, 0x08D690C4u);
+        if (priority == 0xFFFFu) func_08B28D34(game, &g_08D690C4);
     } else if (phase == 0u && priority == 0xFFFFu) {
         func_08B28BE0(game);
     }
@@ -29,9 +32,9 @@ GT_FUNCTION(0x08B2EA38u, func_08B2EA38, Void, (Game &game, u32 phase, u32 priori
 // 0x08B1C7A8. Returns 0xFFFF.
 GT_FUNCTION(0x08B2F120u, func_08B2F120, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) func_08B1C548(game, 0x08D69138u);
+        if (priority == 0xFFFFu) func_08B1C548(game, &g_08D69138);
     } else if (phase == 0u && priority == 0xFFFFu) {
-        func_08B1C7A8(game, 0x08D69138u);
+        func_08B1C7A8(game, &g_08D69138);
     }
 }
 
@@ -124,8 +127,8 @@ GT_FUNCTION(0x08B31150u, func_08B31150, Void, (Game &game, Ptr<Object_08B2F44C> 
 // Constructor: calls 0x08B22C74(self, a1, 0x08C93B34), then sets the vtable 0x08CDA820 at self and returns it in v0.
 GT_FUNCTION(0x08B32A98u, func_08B32A98, Void, (Game &game, Ptr<Object_08B32A98> self, u32 a1)) {
     GT_FRAME(0x10u);
-    func_08B22C74(game, pointer_cast<Object_08B22C04>(self), a1, 0x08C93B34u);
-    self->f0 = 0x08CDA820u;
+    func_08B22C74(game, pointer_cast<Object_08B22C04>(self), a1, text_08C93B34);
+    self->f0 = methods_08CDA820;
 }
 
 } // namespace gt::game

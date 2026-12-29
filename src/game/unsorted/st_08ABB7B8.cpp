@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08ABB7B8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/game/typed.hpp"
@@ -49,7 +50,7 @@ GT_FUNCTION(0x08ABBB60u, func_08ABBB60, Word, (Game &game, Ptr<Object_08ABBB60> 
             return call_address(game, table->f30, {object}).v0;
         }
     }
-    return 0x08C905F4u;
+    return data_08C905F4;
 }
 
 // Forwards to virtual +0x18 of the object *a0 as (object, a0, a1, a2, the low byte of a3).

@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08CD6.hpp"
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D4F.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/08AD.hpp"
@@ -55,11 +60,11 @@ GT_FUNCTION(0x088A8420u, func_088A8420, Word, (Game &game, Ptr<Object_088A8420> 
 // Releases the string at +0x78, sets the vtables +0 and +0x38, then calls func_08A101F8(self).
 GT_FUNCTION(0x089D8D30u, func_089D8D30, Word, (Game &game, Ptr<Object_089D83B8> self)) {
     const u32 text = self->f78;
-    self->f0 = 0x08CBCDE0u;
-    self->f38 = 0x08CBCFCCu;
+    self->f0 = methods_08CBCDE0;
+    self->f38 = methods_08CBCFCC;
     GT_FRAME(0x20u);
     const u32 rep = text - 12u;
-    if (rep != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0)
+    if (rep != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0)
         func_08B8542C(game, rep);
     return func_08A101F8(game, pointer_cast<Object_089FF574>(self));
 }
@@ -67,7 +72,7 @@ GT_FUNCTION(0x089D8D30u, func_089D8D30, Word, (Game &game, Ptr<Object_089D83B8> 
 // Initializes the header fields of self and constructs two 16-byte entries at +4 and +0x14.
 GT_FUNCTION(0x08AD7D5Cu, func_08AD7D5C, Word, (Game &game, Ptr<Object_08AD7CC0> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CD6FC8u;
+    self->f0 = methods_08CD6FC8;
     self->f2C = 0xC8u;
     self->f38 = 1.0f;
     self->f24 = 0u;
@@ -90,11 +95,11 @@ GT_FUNCTION(0x08B15C30u, func_08B15C30, Word, (Game &game, Ptr<Object_08B15934> 
     GT_FRAME(0x10u);
     func_08B0CDC8(game, pointer_cast<Object_08B0C23C>(self));
     self->f18 = 0x08B15FC0u;
-    self->f0 = 0x08CD9070u;
-    self->f34 = 0x08D4F8A8u;
+    self->f0 = methods_08CD9070;
+    self->f34 = &g_08D4F8A8;
     self->f38 = 0x200u;
     self->f1C = 0u;
-    return 0x08D4F8A8u;
+    return &g_08D4F8A8;
 }
 
 // Moves a reference from *source_slot into *out, releasing the previous reference through its vtable.

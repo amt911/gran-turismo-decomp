@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B5C3F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C95.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08CE0.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08C5.hpp"
@@ -167,7 +171,7 @@ GT_FUNCTION(0x08B60DB8u, func_08B60DB8, Word, (Game &game, Ptr<Object_08B60DB8> 
         object = static_cast<u32>(func_08B62344(game, 0x68u));
         object->f24 = 0u;
         object->f25 = 0u;
-        object->f0 = 0x08CDBAD8u;
+        object->f0 = methods_08CDBAD8;
         object->f4 = 0u;
         object->f8 = 0u;
         object->fC = 0u;
@@ -181,26 +185,26 @@ GT_FUNCTION(0x08B60DB8u, func_08B60DB8, Word, (Game &game, Ptr<Object_08B60DB8> 
     }
     object->f24 = 0x2Eu;
     const Ptr<Object_08C595BC> stored = self->f8;
-    object->f8 = 0x08C95DFCu;
+    object->f8 = data_08C95DFC;
     stored->f25 = 0x2Cu;
     object->fC = 0u;
     object->f10 = 0u;
     for (u32 i = 0u; i != 0x24u; ++i) {
-        const Ptr<u8> from = word(game, 0x08CE0E10u) + i;
+        const Ptr<u8> from = g_08CE0E10 + i;
         const Ptr<Object_08C595BC> target = self->f8;
         target->f26[i] = *from;
     }
     for (u32 i = 0u; i != 0x1Au; ++i) {
-        const Ptr<u8> from = word(game, 0x08CE0E14u) + i;
+        const Ptr<u8> from = g_08CE0E14 + i;
         const Ptr<Object_08C595BC> target = self->f8;
         target->f4A[i] = *from;
     }
     const Ptr<Object_08C595BC> filled = self->f8;
-    filled->f14 = 0x08CB5980u;
+    filled->f14 = text_08CB5980;
     filled->f20 = 5u;
     filled->f18 = 4u;
-    filled->f1C = 0x08CB5988u;
-    return 0x08CB5988u;
+    filled->f1C = text_08CB5988;
+    return text_08CB5988;
 }
 
 // (state, value): when 0x08B61534(state) is idle and value is set, waits on 0x08B61974(state) (retrying while the error word

@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 089F1550 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08C8D.hpp"
+#include "gt/globals/08CA8.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0898.hpp"
@@ -27,7 +32,7 @@ namespace {
 
 // Drops one use of the reference-counted string whose characters start at `data` (the shared empty string is left alone).
 static void release_string_079(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    constexpr u32 kEmptyHeader = 0x08D74FD0u;
+    constexpr u32 kEmptyHeader = &g_08D74FD0;
     const u32 header = data - 0xCu;
     give(ctx, kEmptyHeader);
     if (header == kEmptyHeader) return;
@@ -79,7 +84,7 @@ GT_FUNCTION(0x089F1550u, func_089F1550, Void, (Game &game, Ptr<Object_089F1550> 
 // Builds eight position / texture-coordinate pairs from the two coordinate tables (scaled by the floats at size+0x18/+0x1C)
 // and passes them to the sink's virtual +0x10C. Model kind 1 has no colours; kind 4 blends its four corner colours.
 GT_FUNCTION(0x089F2028u, func_089F2028, Void, (Game &game, Ptr<Object_089E1C90> model, Ptr<Object_08809BB0_1> sink, Ptr<Object_089F2028_2> size, Ptr<float> table_a, Ptr<float> table_b)) {
-    constexpr u32 kLabelAddress = 0x08C8CC14u;
+    constexpr u32 kLabelAddress = &g_08C8CC14;
     GT_FRAME(0x160u);
     const u32 blended = frame.at(0u);
     const u32 positions = frame.at(0x10u);
@@ -156,7 +161,7 @@ GT_FUNCTION(0x089F4360u, func_089F4360, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, 0x08CA8158u, frame.at(1u));
+    func_08B85EB8(game, text, text_08CA8158, frame.at(1u));
     call_address(game, method, {object, text});
     release_string_079(game.rt, game.ctx, word(game, text), frame.at(0u));
 
@@ -166,10 +171,10 @@ GT_FUNCTION(0x089F4360u, func_089F4360, Word, (Game &game, Ptr<Object_08808D54> 
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
 
-    result = func_08B8850C(game, object, 0x08CF6F14u, 0x089F3C90u);
+    result = func_08B8850C(game, object, &g_08CF6F14, 0x089F3C90u);
     static constexpr u32 kHandlers[][2] = {
-        {0x08CA81D8u, 0x089F2A10u}, {0x08CA81E8u, 0x089F2A98u}, {0x08CA81F8u, 0x089F2B20u}, {0x08CA8208u, 0x089F2BA8u},
-        {0x08CA8218u, 0x089F2C30u}, {0x08CA8228u, 0x089F2CB8u}, {0x08CA8238u, 0x089F2D40u}, {0x08CA8248u, 0x089F2558u},
+        {text_08CA81D8, 0x089F2A10u}, {text_08CA81E8, 0x089F2A98u}, {text_08CA81F8, 0x089F2B20u}, {text_08CA8208, 0x089F2BA8u},
+        {text_08CA8218, 0x089F2C30u}, {text_08CA8228, 0x089F2CB8u}, {text_08CA8238, 0x089F2D40u}, {text_08CA8248, 0x089F2558u},
     };
     for (const auto &handler : kHandlers) result = func_08B87108(game, object, handler[0], handler[1]);
     return result;
@@ -229,7 +234,7 @@ GT_FUNCTION(0x089F7298u, func_089F7298, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x70u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, 0x08CA83ECu, frame.at(1u));
+    func_08B85EB8(game, text, text_08CA83EC, frame.at(1u));
     call_address(game, method, {object, text});
     release_string_079(game.rt, game.ctx, word(game, text), frame.at(0u));
 
@@ -239,8 +244,8 @@ GT_FUNCTION(0x089F7298u, func_089F7298, Word, (Game &game, Ptr<Object_08808D54> 
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
 
-    func_08B8850C(game, object, 0x08CF6F14u, 0x089F6EA0u);
-    result = func_08B8A004(game, object, 0x08CF6F24u, 0x089F6C34u);
+    func_08B8850C(game, object, &g_08CF6F14, 0x089F6EA0u);
+    result = func_08B8A004(game, object, table_08CF6F24, 0x089F6C34u);
 
     struct Accessors {
         u32 getter;
@@ -251,10 +256,10 @@ GT_FUNCTION(0x089F7298u, func_089F7298, Word, (Game &game, Ptr<Object_08808D54> 
         u32 add;
     };
     static constexpr Accessors kAccessors[] = {
-        {0x08C8DA54u, 0x08C8DA4Cu, 0x58u, 0x50u, 0x08CA8398u, 0x08C0B958u},
-        {0x08C8DA44u, 0x08C8DA3Cu, 0x48u, 0x40u, 0x08CA8480u, 0x08C0B958u},
-        {0x08C8DA34u, 0x08C8DA2Cu, 0x38u, 0x30u, 0x08CA848Cu, 0x08C0B958u},
-        {0x08C8DA24u, 0x08C8DA1Cu, 0x28u, 0x20u, 0x08CA83B8u, 0x08C0B7DCu},
+        {method_08C8DA54, method_08C8DA4C, 0x58u, 0x50u, text_08CA8398, 0x08C0B958u},
+        {method_08C8DA44, method_08C8DA3C, 0x48u, 0x40u, text_08CA8480, 0x08C0B958u},
+        {method_08C8DA34, method_08C8DA2C, 0x38u, 0x30u, text_08CA848C, 0x08C0B958u},
+        {method_08C8DA24, method_08C8DA1C, 0x28u, 0x20u, text_08CA83B8, 0x08C0B7DCu},
     };
     for (const Accessors &entry : kAccessors) {
         const u32 getter_high = word(game, entry.getter + 4u);
@@ -277,9 +282,9 @@ GT_FUNCTION(0x089F7298u, func_089F7298, Word, (Game &game, Ptr<Object_08808D54> 
         u32 name;
     };
     static constexpr Single kSingles[] = {
-        {0x08C8DA14u, 0x18u, 0x08CA838Cu},
-        {0x08C8DA0Cu, 0x10u, 0x08CA8498u},
-        {0x08C8DA04u, 0x8u, 0x08CA84A0u},
+        {method_08C8DA14, 0x18u, text_08CA838C},
+        {method_08C8DA0C, 0x10u, text_08CA8498},
+        {method_08C8DA04, 0x8u, text_08CA84A0},
     };
     for (const Single &entry : kSingles) {
         const u32 high = word(game, entry.source + 4u);

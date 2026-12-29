@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BC34DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/08BB.hpp"
@@ -25,7 +27,7 @@ using namespace structured;
 GT_FUNCTION(0x08BC34DCu, func_08BC34DC, Word, (Game &game, Ptr<Object_08BBDCF4> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBDCF4> object = static_cast<u32>(func_08B62344(game, 8u));
-    object->f0 = 0x08CC4FE0u;
+    object->f0 = pointer_cast<Object_08BC38C0_table>(methods_08CC4FE0);
     object->f4 = self->f4;
     return object;
 }
@@ -109,7 +111,7 @@ GT_FUNCTION(0x08BC7948u, func_08BC7948, Void, (Game &game, Ptr<Object_08BC7948> 
     retain_block(game, counted);
     const Ptr<Object_08BC207C> block = static_cast<u32>(func_08B62344(game, 0x18u));
     block->f4 = 1u;
-    block->f0 = 0x08CC5258u;
+    block->f0 = methods_08CC5258;
     block->f8 = 1u;
     block->fC = object;
     block->f10 = target;

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -19,7 +20,7 @@ namespace {
 // Releases the text block whose data is at `data`, leaving the empty string in v0; a positive reference count
 // keeps it, otherwise the block header is freed.
 static void release_text(Game &game, u32 data) {
-    constexpr u32 kEmptyString = 0x08D74FD0u;
+    constexpr u32 kEmptyString = &g_08D74FD0;
     const u32 header = data - 0xCu;
     low_word_before(game, kEmptyString);
     if (header == kEmptyString) return;
@@ -40,8 +41,8 @@ GT_FUNCTION(0x08A625E8u, func_08A625E8, Void, (Game &game, Ptr<Object_08A625E8> 
     visible.set(3u, self + 0x18u);
     visible.set(4u, address_of(text));
     func_08A75F54(game, address_of(self->f8), stream);
-    visible.set(5u, 0x08D74FD0u);
-    text = 0x08D74FD0u + 0xCu;
+    visible.set(5u, &g_08D74FD0);
+    text = &g_08D74FDC;
     GT_LOCAL(Object_08A69654, first, 8u);
     visible.set(0u, address_of(first));
     func_08AA69A0(game, stream, &text);

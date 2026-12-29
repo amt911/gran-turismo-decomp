@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC0.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
@@ -33,7 +37,7 @@ u64 total_over_list(Game &game, u32 slot) {
     GT_FRAME(0x10u);
     u32 low_total = 0u;
     u32 high_total = 0u;
-    for (u32 node = word(game, 0x08D7734Cu); node != 0u;) {
+    for (u32 node = g_08D7734C; node != 0u;) {
         const u32 object = word(game, node + 4u);
         const GuestResult result = call_virtual(game, object, slot, {object});
         node = word(game, node);
@@ -48,19 +52,19 @@ u64 total_over_list(Game &game, u32 slot) {
 
 // Destructor of `self`: releases the handle held at +0x70.
 GT_FUNCTION(0x0887E290u, func_0887E290, Void, (Game &game, Ptr<Object_0887E1F8> self)) {
-    release_slot(game, self, 0x08CC0FE8u, 0x70u, with_words<func_0886A858>);
+    release_slot(game, self, methods_08CC0FE8, 0x70u, with_words<func_0886A858>);
     func_08B64654(game, self);
 }
 
 // Destructor of `self`: releases the handle held at +0x70.
 GT_FUNCTION(0x0887E2F8u, func_0887E2F8, Void, (Game &game, Ptr<Object_0887E218> self)) {
-    release_slot(game, self, 0x08CC1020u, 0x70u, with_words<func_0886A858>);
+    release_slot(game, self, methods_08CC1020, 0x70u, with_words<func_0886A858>);
     func_08B64654(game, self);
 }
 
 // Destructor of `self`: releases the handle held at +0x70.
 GT_FUNCTION(0x0887E3C8u, func_0887E3C8, Void, (Game &game, Ptr<Object_0887E268> self)) {
-    release_slot(game, self, 0x08CC1090u, 0x70u, with_words<func_0886A858>);
+    release_slot(game, self, methods_08CC1090, 0x70u, with_words<func_0886A858>);
     func_08B64654(game, self);
 }
 
@@ -76,7 +80,7 @@ GT_FUNCTION(0x08B0D5FCu, func_08B0D5FC, DoubleWord, (Game &game)) {
 
 // Destructor of `self`: releases the handle held at +0x4.
 GT_FUNCTION(0x08C3F0A0u, func_08C3F0A0, Void, (Game &game, Ptr<Object_08AF11A0> self)) {
-    release_slot(game, self, 0x08CD7000u, 0x4u, with_words<func_08AF20E8>);
+    release_slot(game, self, methods_08CD7000, 0x4u, with_words<func_08AF20E8>);
     func_08B64654(game, self);
 }
 

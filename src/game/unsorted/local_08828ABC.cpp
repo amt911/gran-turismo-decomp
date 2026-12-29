@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/shared.hpp"
@@ -89,8 +90,8 @@ GT_FUNCTION(0x0889E534u, func_0889E534, Word, (Game &game, Ptr<Object_0889DD7C> 
         to->f10 = value_10;
     }
 
-    put(game, blended, 0x08CC2590u);
-    put(game, blended + 4u, 0x08CC26B4u);
+    put(game, blended, methods_08CC2590);
+    put(game, blended + 4u, methods_08CC26B4);
     // Virtual slot 0 of each entry; v0 holds the table and v1 the method when the callee starts.
     const auto destroy = [&](Ptr<Object_0889E534_entry_destroy> entry) {
         const Ptr<Object_0889E534_table> table = entry->f0;

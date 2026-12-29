@@ -1,4 +1,12 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8B.hpp"
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08C8D.hpp"
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CA8.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089A.hpp"
@@ -42,7 +50,7 @@ u32 register_component(Game &game, u32 object, Frame &frame, const ComponentSite
 
     const u32 record = word(game, handle);
     const u32 entry = record - 0xCu;
-    if (entry != 0x08D74FD0u) {
+    if (entry != &g_08D74FD0) {
         const u32 status = func_08B60804(game, record - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(status) <= 0) func_08B8542C(game, entry);
     }
@@ -57,7 +65,7 @@ u32 register_component(Game &game, u32 object, Frame &frame, const ComponentSite
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, result);
 
-    func_08B8850C(game, object, 0x08CF6F14u, site.slot_name);
+    func_08B8850C(game, object, &g_08CF6F14, site.slot_name);
     func_08B878E8(game, object, site.first_name, site.first_arg, site.first_arg);
     returned = func_08B878E8(game, object, site.second_name, site.second_arg, site.second_arg);
     for (const TableCall &call : site.tables) {
@@ -75,25 +83,25 @@ u32 register_component(Game &game, u32 object, Frame &frame, const ComponentSite
 // 0x089757A4: component registration (see register_component); its literal pairs are at frame + 0x20 .. + 0x8.
 GT_FUNCTION(0x089757A4u, func_089757A4, Word, (Game &game, Ptr<Object_08808D54> a0)) {
     Frame frame(game, 0x40u);
-    return register_component(game, a0, frame, {0x08CA2D44u, 0x08975B80u, 0x08CA2CC0u, 0x08974C20u, 0x08CA2CCCu, 0x08974D24u,
-                                        {{0x20u, 0x08C8BD84u, 0x08CA2D70u, 0x08BECD5Cu}, {0x18u, 0x08C8BD7Cu, 0x08CA2D80u, 0x08BED2FCu},
-                                         {0x10u, 0x08C8BD74u, 0x08CA2D90u, 0x08BECD5Cu}, {0x08u, 0x08C8BD6Cu, 0x08CA2D9Cu, 0x08BED2FCu}}});
+    return register_component(game, a0, frame, {text_08CA2D44, 0x08975B80u, text_08CA2CC0, 0x08974C20u, text_08CA2CCC, 0x08974D24u,
+                                        {{0x20u, method_08C8BD84, text_08CA2D70, 0x08BECD5Cu}, {0x18u, method_08C8BD7C, text_08CA2D80, 0x08BED2FCu},
+                                         {0x10u, method_08C8BD74, text_08CA2D90, 0x08BECD5Cu}, {0x08u, method_08C8BD6C, text_08CA2D9C, 0x08BED2FCu}}});
 }
 
 // 0x089A1AFC: component registration (see register_component).
 GT_FUNCTION(0x089A1AFCu, func_089A1AFC, Word, (Game &game, Ptr<Object_08808D54> a0)) {
     Frame frame(game, 0x40u);
-    return register_component(game, a0, frame, {0x08CA4AE0u, 0x089A1EC8u, 0x08CA4A5Cu, 0x089A0F88u, 0x08CA4A68u, 0x089A1084u,
-                                        {{0x20u, 0x08C8C550u, 0x08CA4B0Cu, 0x08BF4B20u}, {0x18u, 0x08C8C548u, 0x08CA4B1Cu, 0x08BF508Cu},
-                                         {0x10u, 0x08C8C540u, 0x08CA4B2Cu, 0x08BF4B20u}, {0x08u, 0x08C8C538u, 0x08CA4B38u, 0x08BF508Cu}}});
+    return register_component(game, a0, frame, {text_08CA4AE0, 0x089A1EC8u, text_08CA4A5C, 0x089A0F88u, text_08CA4A68, 0x089A1084u,
+                                        {{0x20u, method_08C8C550, text_08CA4B0C, 0x08BF4B20u}, {0x18u, method_08C8C548, text_08CA4B1C, 0x08BF508Cu},
+                                         {0x10u, method_08C8C540, text_08CA4B2C, 0x08BF4B20u}, {0x08u, method_08C8C538, text_08CA4B38, 0x08BF508Cu}}});
 }
 
 // 0x089F8F9C: component registration (see register_component).
 GT_FUNCTION(0x089F8F9Cu, func_089F8F9C, Word, (Game &game, Ptr<Object_08808D54> a0)) {
     Frame frame(game, 0x40u);
-    return register_component(game, a0, frame, {0x08CA8554u, 0x089F97D0u, 0x08CA84CCu, 0x089F83A8u, 0x08CA84D8u, 0x089F84C4u,
-                                        {{0x20u, 0x08C8DAD8u, 0x08CA8584u, 0x08C0C758u}, {0x18u, 0x08C8DAD0u, 0x08CA8594u, 0x08C0C9FCu},
-                                         {0x10u, 0x08C8DAC8u, 0x08CA85A4u, 0x08C0C758u}, {0x08u, 0x08C8DAC0u, 0x08CA85B0u, 0x08C0C9FCu}}});
+    return register_component(game, a0, frame, {text_08CA8554, 0x089F97D0u, text_08CA84CC, 0x089F83A8u, text_08CA84D8, 0x089F84C4u,
+                                        {{0x20u, method_08C8DAD8, text_08CA8584, 0x08C0C758u}, {0x18u, method_08C8DAD0, text_08CA8594, 0x08C0C9FCu},
+                                         {0x10u, method_08C8DAC8, text_08CA85A4, 0x08C0C758u}, {0x08u, method_08C8DAC0, text_08CA85B0, 0x08C0C9FCu}}});
 }
 
 } // namespace gt::game

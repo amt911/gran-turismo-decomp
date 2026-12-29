@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB0.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A9.hpp"
@@ -71,7 +72,7 @@ u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 a
 } // namespace
 
 GT_FUNCTION(0x08A5E7BCu, func_08A5E7BC, Word, (Game &game, Ptr<Object_08A5E7BC> pair_value, u32 out, u32, Ptr<Object_08A5E7BC_3> holder_ref)) {
-    return pair_compare_emit(game, pair_value, out, holder_ref, 0x08CB0080u, 0x50u, PairOrder::UnsignedLess);
+    return pair_compare_emit(game, pair_value, out, holder_ref, text_08CB0080, 0x50u, PairOrder::UnsignedLess);
 }
 
 GT_FUNCTION(0x08C32724u, func_08C32724, Word, (Game &game, Ptr<Object_08C3140C>, u32 map, Ptr<Object_08C32724_2> holder)) {

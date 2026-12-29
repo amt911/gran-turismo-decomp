@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A74CF4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08CD3.hpp"
+#include "gt/globals/08CDF.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
@@ -40,10 +43,10 @@ GT_FUNCTION(0x08A76D00u, func_08A76D00, Word, (Game &game, u32 object)) {
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const u32 first = call_virtual(game, object, 0x78u, {object}).v0;
     if (first != 0u) {
-        return word(game, 0x08CDF7CCu);
+        return g_08CDF7CC;
     }
     const u32 second = call_virtual(game, object, 0x90u, {object}).v0;
-    return word(game, second == 0u ? 0x08CDF804u : 0x08CDF7C8u);
+    return word(game, second == 0u ? (&g_08CDF804).address : (&g_08CDF7C8).address);
 }
 
 // Looks up the object 0x08A774B0(self, &slot, key) finds and, when non-null, calls its virtual +0xCC(a, c, d); then
@@ -67,7 +70,7 @@ GT_FUNCTION(0x08A7810Cu, func_08A7810C, Word, (Game &game, Ptr<Object_0881C378> 
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         const Ptr<Object_089BA6E8_2> object = self->f10;
-        self->f0 = 0x08CD3C58u;
+        self->f0 = methods_08CD3C58;
         if (object != 0u) {
             func_08C25BFC(game, object, object->f4.f4);
             func_08A5BC54(game, object);
@@ -121,7 +124,7 @@ GT_FUNCTION(0x08A7B08Cu, func_08A7B08C, Void, (Game &game, Ptr<Object_08A7ADD0> 
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
         func_08A5CFB8(game, pointer_cast<Object_08A5CFB8>(self), arg1);
-        self->f0 = 0x08CD2758u;
+        self->f0 = methods_08CD2758;
         func_08A76ABC(game, self + 0x18u, arg2);
     }
     func_08A5D424(game, self + 0x1Cu, arg3);

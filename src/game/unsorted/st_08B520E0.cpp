@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B520E0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C95.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08D6C.hpp"
+#include "gt/globals/08D6D.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/shared.hpp"
@@ -26,7 +30,7 @@ GT_FUNCTION(0x08B520ECu, func_08B520EC, Word, (Game &game)) {
 GT_FUNCTION(0x08B52320u, func_08B52320, Word, (Game &game, u32 kind)) {
     u32 value = 0u;
     if (kind < 11u) {
-        switch (word(game, 0x08C955B8u + kind * 4u)) {
+        switch (methods_08C955B8[kind]) {
         case 0x08B52344u: value = 8u; break;
         case 0x08B52354u: value = 16u; break;
         case 0x08B5235Cu: value = 32u; break;
@@ -40,9 +44,9 @@ GT_FUNCTION(0x08B52320u, func_08B52320, Word, (Game &game, u32 kind)) {
 // Colour-lookup upload for the block in a0: saves its 11 parameter words (block+0x18) and appends to the display list either
 // a two-word reference (block[0] set) or the base commands, one triple per row (block+0x40) and, for types 4-7, two more.
 GT_FUNCTION(0x08B52578u, func_08B52578, Word, (Game &game, Ptr<Object_08AF6CE0> block)) {
-    constexpr u32 kState = 0x08D6CE00u;
+    constexpr u32 kState = &g_08D6CE00;
     const Ptr<Object_08B52578_params> params = address_of(block->f18);
-    for (u32 i = 0u; i < 11u; ++i) put(game, 0x08D6D048u + i * 4u, params->f0[i]);
+    for (u32 i = 0u; i < 11u; ++i) table_08D6D048[i] = params->f0[i];
     const u32 reference = block->f0;
     if (reference != 0u) {
         const Ptr<Object_08B52578_list> list = word(game, kState + 0x5Cu);
@@ -136,12 +140,12 @@ GT_FUNCTION(0x08B54E98u, func_08B54E98, Word, (Game &game, Ptr<Object_08B54810> 
 // Stores a0 clamped to at most 0xFFFF at 0x08D6D0C0 and returns it.
 GT_FUNCTION(0x08B55570u, func_08B55570, Void, (Game &game, u32 requested)) {
     const u32 value = 0xFFFFu < requested ? 0xFFFFu : requested;
-    put(game, 0x08D6D0C0u, value);
+    g_08D6D0C0 = value;
 }
 
 // Keeps a0 in the graphics state (+0x2DC) and appends the command 0x12 with its low 24 bits to the display list.
 GT_FUNCTION(0x08B55678u, func_08B55678, Void, (Game &game, u32 value)) {
-    constexpr u32 kState = 0x08D6CE00u;
+    constexpr u32 kState = &g_08D6CE00;
     const Ptr<Object_08B55678_list> list = word(game, kState + 0x5Cu);
     const u32 command = with_bit_field(0x12000000u, value, 0, 24);
     put(game, kState + 0x2DCu, value);
@@ -192,11 +196,11 @@ GT_FUNCTION(0x08B55E30u, func_08B55E30, Void, (Game &game, Ptr<Object_08B55E30> 
     const float x0 = f0, x1 = f1;
     const float y0 = f2, y1 = f3;
     const float z0 = f4, z1 = f5;
-    const float one = float_at(game, 0x08CB61B0u);
+    const float one = g_08CB61B0;
     const float inverse_x = one / (x0 - x1);
     const float inverse_y = one / (y0 - y1);
     const float inverse_z = one / (z0 - z1);
-    const float scale = float_at(game, 0x08CB61B4u);
+    const float scale = g_08CB61B4;
     matrix->f3C = one;
     for (const u32 offset : {0x4u, 0x8u, 0xCu, 0x10u, 0x18u, 0x1Cu, 0x20u}) put(game, matrix + offset, 0u);
     matrix->f30 = psp_mul(inverse_x, x0 + x1);

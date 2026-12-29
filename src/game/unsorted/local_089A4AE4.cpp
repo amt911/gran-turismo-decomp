@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089B.hpp"
@@ -21,7 +22,7 @@ namespace {
 // temporary's header (word - 0xC) is not the shared empty 0x08D74FD0, 0x08B60804(word - 4, -1) drops a reference and a
 // non-positive answer goes on to 0x08B8542C(word - 0xC, &byte). The v0/v1 of the consumer are also parked in the frame.
 void walk_list(Game &game, u32 self, u32 prepare, u32 head) {
-    constexpr u32 kEmpty = 0x08D74FD0u;
+    constexpr u32 kEmpty = &g_08D74FD0;
     GT_FRAME(0x50u);
     const u32 text = frame.at(0x4u);
     const u32 flag = frame.at(0x2u);

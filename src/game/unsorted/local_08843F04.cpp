@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9C.hpp"
+#include "gt/globals/08CA2.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/functions/0884.hpp"
@@ -26,7 +28,7 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 // func_08843F04(target): the same wrapper reading the byte at +0x81.
 GT_FUNCTION(0x08843F04u, func_08843F04, Word, (Game &game, u32 target, u32)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08843404> object = produce(game, 0x088435A8u, frame.at(0u), 0x08C9C7CCu);
+    const Ptr<Object_08843404> object = produce(game, 0x088435A8u, frame.at(0u), text_08C9C7CC);
     const Ptr<Object_08843F04_entry> entry = func_08843404(game, object);
     adhoc_new_bool_object(game, frame.at(4u), entry->f81);
     {
@@ -45,7 +47,7 @@ GT_FUNCTION(0x0896DC4Cu, func_0896DC4C, Word, (Game &game, u32 a0, u32)) {
     GT_LOCAL(u32, local_4, 4u);
     {
         const u32 out = a0;
-        const Ptr<Object_0896DC4C_object> object = produce(game, 0x08969244u, frame.at(0u), 0x08CA2880u);
+        const Ptr<Object_0896DC4C_object> object = produce(game, 0x08969244u, frame.at(0u), text_08CA2880);
         local_4 = object->f94;
         func_08A76AAC(game, frame.at(8u), address_of(local_4));
         {

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A85810 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A8.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A7.hpp"
@@ -48,7 +51,7 @@ GT_FUNCTION(0x08A85810u, func_08A85810, Word, (Game &game)) {
 
 // Tail-calls 0x08A86910 with the global word at 0x08CFF51C.
 GT_FUNCTION(0x08A86AB0u, func_08A86AB0, Word, (Game &game)) {
-    return func_08A86910(game, word(game, 0x08CFF51Cu));
+    return func_08A86910(game, g_08CFF51C);
 }
 
 // Tail-calls 0x08A86DC4 with the constants (1, 0xFFFF).
@@ -58,7 +61,7 @@ GT_FUNCTION(0x08A86E14u, func_08A86E14, Word, (Game &game)) {
 
 // Tail-calls 0x08A87558 with the global word at 0x08CFF53C.
 GT_FUNCTION(0x08A87678u, func_08A87678, Word, (Game &game)) {
-    return func_08A87558(game, word(game, 0x08CFF53Cu));
+    return func_08A87558(game, g_08CFF53C);
 }
 
 // Tail-calls 0x08A87AF4 with the constants (1, 0xFFFF).
@@ -68,7 +71,7 @@ GT_FUNCTION(0x08A87B44u, func_08A87B44, Word, (Game &game)) {
 
 // Tail-calls 0x08A889E4 with the global word at 0x08CFF558.
 GT_FUNCTION(0x08A88B74u, func_08A88B74, Word, (Game &game)) {
-    return func_08A889E4(game, word(game, 0x08CFF558u));
+    return func_08A889E4(game, g_08CFF558);
 }
 
 // Calls self's virtual slot 0x120, then returns the result of 0x08B0C56C(self+0x20) minus (field_13C - field_140).
@@ -101,7 +104,7 @@ GT_FUNCTION(0x08A88E40u, func_08A88E40, Word, (Game &game)) {
 // member at +0x20, releases the reference-counted block behind +0x1C and ends with 0x08A72308.
 GT_FUNCTION(0x08A893A8u, func_08A893A8, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CCF110u;
+    self->f0 = pointer_cast<Object_08A88C48_table>(methods_08CCF110);
     func_08A88DA4(game, self);
     if (u8_at(game, self + 0x144u) != 0u) {
         const Ptr<u8> owned = self->f20.f20.fF8.f0;
@@ -110,7 +113,7 @@ GT_FUNCTION(0x08A893A8u, func_08A893A8, Word, (Game &game, Ptr<Object_08A88C48> 
     func_08B0C808(game, address_of(self->f20));
     const u32 data = self->f1C;
     const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {  // not the shared empty one
+    if (header != &g_08D74FD0) {  // not the shared empty one
         const s32 count = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
         if (count <= 0) func_08B8542C(game, header);
     }

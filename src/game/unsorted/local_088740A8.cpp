@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CE3.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/shared.hpp"
@@ -56,7 +57,7 @@ GT_FUNCTION(0x088BE83Cu, func_088BE83C, Void, (Game &game, Ptr<Object_088BBA00_1
     } else {
         radius = object->f4.f4->f6C4;
     }
-    const float value = func_088BB914(game, radius, a - float_at(game, 0x08CE304Cu), 0.75f, b);
+    const float value = func_088BB914(game, radius, a - g_08CE304C, 0.75f, b);
     const u32 tag = record->f12;
     const bool short_tag = tag - 3u < 2u;
     record->f28 = value;

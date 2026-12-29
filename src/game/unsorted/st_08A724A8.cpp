@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A724A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -15,7 +16,7 @@ using namespace structured;
 
 // Tail-jumps to 0x08A72364 with the global object at 0x08CFF3B4 (v0 left as 0x08D00000, the base of that global).
 GT_FUNCTION(0x08A724A8u, func_08A724A8, Word, (Game &game)) {
-    return func_08A72364(game, word(game, 0x08CFF3B4u));
+    return func_08A72364(game, g_08CFF3B4);
 }
 
 // Tail-jumps to 0x08A72FF0 with the two arguments (1, 0xFFFF).
@@ -43,7 +44,7 @@ GT_FUNCTION(0x08A738A8u, func_08A738A8, Word, (Game &game, Ptr<Object_08A738A8> 
 
 // Tail-jumps to 0x08A7414C with the global object at 0x08CFF3D8 (v0 left as 0x08D00000).
 GT_FUNCTION(0x08A742ECu, func_08A742EC, Word, (Game &game)) {
-    return func_08A7414C(game, word(game, 0x08CFF3D8u));
+    return func_08A7414C(game, g_08CFF3D8);
 }
 
 // Tail-jumps to 0x08A76F94 with the two arguments (1, 0xFFFF).
@@ -53,7 +54,7 @@ GT_FUNCTION(0x08A76FE4u, func_08A76FE4, Word, (Game &game)) {
 
 // Tail-jumps to 0x08A7A614 with the global object at 0x08CFF40C (v0 left as 0x08D00000).
 GT_FUNCTION(0x08A7AD80u, func_08A7AD80, Word, (Game &game)) {
-    return func_08A7A614(game, word(game, 0x08CFF40Cu));
+    return func_08A7A614(game, g_08CFF40C);
 }
 
 // Tail-jumps to 0x08A7ADEC with the two arguments (1, 0xFFFF).
@@ -63,7 +64,7 @@ GT_FUNCTION(0x08A7AE3Cu, func_08A7AE3C, Word, (Game &game)) {
 
 // Tail-jumps to 0x08A7B358 with the global object at 0x08CFF428 (v0 left as 0x08D00000).
 GT_FUNCTION(0x08A7B420u, func_08A7B420, Word, (Game &game)) {
-    return func_08A7B358(game, word(game, 0x08CFF428u));
+    return func_08A7B358(game, g_08CFF428);
 }
 
 } // namespace gt::game

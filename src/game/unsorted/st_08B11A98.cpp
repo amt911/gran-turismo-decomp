@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B11A98 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C92.hpp"
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
@@ -34,7 +38,7 @@ GT_FUNCTION(0x08B11F30u, func_08B11F30, Void, (Game &game, Ptr<Object_08B0CE24> 
 // Reads a varint from the byte stream at the word pointed to by a0, stores the new position back, and returns the number.
 // Each byte is mapped through the table at 0x08C92BC0; bit 7 of the mapped byte says another digit follows.
 GT_FUNCTION(0x08B12268u, func_08B12268, Word, (Game &game, Ptr<Object_08B12268> slot)) {
-    constexpr u32 kTable = 0x08C92BC0u;
+    constexpr u32 kTable = table_08C92BC0;
     Ptr<u8> cursor = slot->f0;
     u32 mapped = u8_at(game, kTable + *cursor);
     ++cursor;
@@ -57,11 +61,11 @@ GT_FUNCTION(0x08B1262Cu, func_08B1262C, Word, (Game &game, Ptr<Object_08B1262C> 
     put(game, frame.at(0u), frame.at(0xCu));
     put(game, frame.at(8u), 0u);
     put8(game, frame.at(0xCu), 0u);
-    const Ptr<u8> answer = func_08B1D7F0(game, 0x08CB4B88u, 0u);
+    const Ptr<u8> answer = func_08B1D7F0(game, text_08CB4B88, 0u);
     func_08B1CBFC(game, frame.at(0u), answer);
-    const Ptr<u8> answer_2 = func_08B1D7F0(game, 0x08CB4BA0u, 0u);
+    const Ptr<u8> answer_2 = func_08B1D7F0(game, text_08CB4BA0, 0u);
     func_08B1CD8C(game, frame.at(0u), answer_2);
-    func_08B23928(game, self, 0x08CB4BC0u);
+    func_08B23928(game, self, text_08CB4BC0);
     func_08B23A70(game, self, word(game, frame.at(0u)));
     return self;
 }
@@ -78,9 +82,9 @@ GT_FUNCTION(0x08B12CA8u, func_08B12CA8, Word, (Game &game, Ptr<Object_08B0CE24> 
         owner->f4 = 0x15u;
     } else {
         const u32 object = handle->f0;
-        gt_libc_page_heap_heap_lock(game, 0x08D477F0u);
-        func_08B2B800(game, 0x08D477D4u, pointer_cast<Object_08B2B800_1>(handle));
-        gt_libc_page_heap_heap_unlock(game, 0x08D477F0u);
+        gt_libc_page_heap_heap_lock(game, &g_08D477F0);
+        func_08B2B800(game, &g_08D477D4, pointer_cast<Object_08B2B800_1>(handle));
+        gt_libc_page_heap_heap_unlock(game, &g_08D477F0);
         owner->f10 = 0u;
         const u32 answer = func_08B33A24(game, object);
         result = 0;
@@ -183,7 +187,7 @@ GT_FUNCTION(0x08B15C84u, func_08B15C84, Void, (Game &game, Ptr<Object_08B159BC> 
     {
         GT_FRAME(0x10u);
         func_08B0E008(game, pointer_cast<Object_08B0DC34>(self));
-        self->f0 = 0x08CD9088u;
+        self->f0 = pointer_cast<Object_08B159BC_0>(methods_08CD9088);
     }
     func_08B15C30(game, address_of(self->fF8));
 }

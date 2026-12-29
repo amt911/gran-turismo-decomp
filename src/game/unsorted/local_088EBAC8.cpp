@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD4.hpp"
+#include "gt/globals/08CD5.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/08C2.hpp"
 #include "gt/functions/088E.hpp"
@@ -85,11 +87,11 @@ GT_FUNCTION(0x08C2B76Cu, func_08C2B76C, Word, (Game &game, u32 source, u32 last,
 }
 
 GT_FUNCTION(0x08C2DA9Cu, func_08C2DA9C, Void, (Game &game, Ptr<Object_08808D54> out, u32 argument_value, u32 left, u32 right)) {
-    construct_record(game, out, argument_value, left, right, 0x08CD46E8u);
+    construct_record(game, out, argument_value, left, right, methods_08CD46E8);
 }
 
 GT_FUNCTION(0x08C37934u, func_08C37934, Void, (Game &game, Ptr<Object_08808D54> out, u32 argument_value, u32 left, u32 right)) {
-    construct_record(game, out, argument_value, left, right, 0x08CD5720u);
+    construct_record(game, out, argument_value, left, right, methods_08CD5720);
 }
 
 } // namespace gt::game

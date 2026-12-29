@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C87.hpp"
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/functions/0880.hpp"
@@ -82,7 +85,7 @@ void element_at(Game &game, u32 out, u32 list, u32 index) { call_virtual(game, l
 // Ten rows: the row at +0xDC + 4n, three of its parts from +0x194 + 12n. Stops at the first missing row.
 void build_rows(Game &game, u32 stack, u32 self, u32 list) {
     u32 names[10];
-    for (u32 n = 0u; n < 10u; ++n) names[n] = word(game, 0x08C87D68u + 4u * n);
+    for (u32 n = 0u; n < 10u; ++n) names[n] = word(game, data_08C87D68 + 4u * n);
     for (u32 n = 0u; n < 10u; ++n) put(game, stack + 0x194u + 4u * n, names[n]);
     for (u32 n = 0u; n < 10u; ++n) {
         make_name(game, stack, 0x40u, word(game, stack + 0x194u + 4u * n));
@@ -92,8 +95,8 @@ void build_rows(Game &game, u32 stack, u32 self, u32 list) {
         put(game, self + 0xDCu + 4u * n, row);
         drop_name(game, stack, 0x40u);
         if (row == 0u) break;
-        const u32 label = find(game, stack, row, 0x08C98BE8u, 0x3Cu);
-        const u32 value = find(game, stack, row, 0x08C98BF4u, 0x38u);
+        const u32 label = find(game, stack, row, text_08C98BE8, 0x3Cu);
+        const u32 value = find(game, stack, row, text_08C98BF4, 0x38u);
         const u32 label_part = word(game, label + 0x90u);
         put(game, self + 0x194u + 12u * n, label_part);
         put(game, self + 0x198u + 12u * n, word(game, label_part + 0x54u));
@@ -101,112 +104,112 @@ void build_rows(Game &game, u32 stack, u32 self, u32 list) {
     }
 }
 void build_widgets(Game &game, u32 stack, u32 self, u32 root, u32 record) {
-    const u32 main = find_into(game, stack, root, 0x08C988D0u, 0x184u, self + 0x164u);
+    const u32 main = find_into(game, stack, root, text_08C988D0, 0x184u, self + 0x164u);
     if (main != 0u) {
-        find_into(game, stack, main, 0x08C988D8u, 0x180u, self + 0x104u);
-        find_into(game, stack, word(game, self + 0x104u), 0x08C988E0u, 0x17Cu, self + 0x24u);
-        const u32 bar = find(game, stack, main, 0x08C988ECu, 0x178u);
-        find_flag(game, stack, bar, 0x08C988F8u, 0x174u, record, true);
-        find_flag(game, stack, bar, 0x08C98900u, 0x170u, record, false);
-        find_into(game, stack, bar, 0x08C9890Cu, 0x16Cu, self + 0x28u);
-        find_into(game, stack, main, 0x08C98910u, 0x168u, self + 0x108u);
-        find_into(game, stack, word(game, self + 0x108u), 0x08C9891Cu, 0x164u, self + 0x2Cu);
-        find_into(game, stack, word(game, self + 0x108u), 0x08C9892Cu, 0x160u, self + 0x30u);
-        find_into(game, stack, word(game, self + 0x108u), 0x08C98934u, 0x15Cu, self + 0x34u);
-        find_nested(game, stack, main, 0x08C98948u, 0x158u, 0x08C98954u, 0x154u, self + 0x38u);
-        find_nested(game, stack, main, 0x08C98960u, 0x150u, 0x08C98968u, 0x14Cu, self + 0x3Cu);
-        find_nested(game, stack, main, 0x08C98974u, 0x148u, 0x08C9897Cu, 0x144u, self + 0x40u);
-        find_nested(game, stack, main, 0x08C98988u, 0x140u, 0x08C98990u, 0x13Cu, self + 0x11Cu);
-        find_nested(game, stack, main, 0x08C98988u, 0x138u, 0x08C989A0u, 0x134u, self + 0x120u);
-        find_nested(game, stack, main, 0x08C98988u, 0x130u, 0x08C989B0u, 0x12Cu, self + 0x124u);
-        find_into(game, stack, main, 0x08C989C0u, 0x128u, self + 0xA4u);
-        find_into(game, stack, word(game, self + 0xA4u), 0x08C989C8u, 0x124u, self + 0xA8u);
+        find_into(game, stack, main, text_08C988D8, 0x180u, self + 0x104u);
+        find_into(game, stack, word(game, self + 0x104u), text_08C988E0, 0x17Cu, self + 0x24u);
+        const u32 bar = find(game, stack, main, text_08C988EC, 0x178u);
+        find_flag(game, stack, bar, text_08C988F8, 0x174u, record, true);
+        find_flag(game, stack, bar, text_08C98900, 0x170u, record, false);
+        find_into(game, stack, bar, text_08C9890C, 0x16Cu, self + 0x28u);
+        find_into(game, stack, main, text_08C98910, 0x168u, self + 0x108u);
+        find_into(game, stack, word(game, self + 0x108u), text_08C9891C, 0x164u, self + 0x2Cu);
+        find_into(game, stack, word(game, self + 0x108u), text_08C9892C, 0x160u, self + 0x30u);
+        find_into(game, stack, word(game, self + 0x108u), text_08C98934, 0x15Cu, self + 0x34u);
+        find_nested(game, stack, main, text_08C98948, 0x158u, text_08C98954, 0x154u, self + 0x38u);
+        find_nested(game, stack, main, text_08C98960, 0x150u, text_08C98968, 0x14Cu, self + 0x3Cu);
+        find_nested(game, stack, main, text_08C98974, 0x148u, text_08C9897C, 0x144u, self + 0x40u);
+        find_nested(game, stack, main, text_08C98988, 0x140u, text_08C98990, 0x13Cu, self + 0x11Cu);
+        find_nested(game, stack, main, text_08C98988, 0x138u, text_08C989A0, 0x134u, self + 0x120u);
+        find_nested(game, stack, main, text_08C98988, 0x130u, text_08C989B0, 0x12Cu, self + 0x124u);
+        find_into(game, stack, main, text_08C989C0, 0x128u, self + 0xA4u);
+        find_into(game, stack, word(game, self + 0xA4u), text_08C989C8, 0x124u, self + 0xA8u);
     }
 
-    const u32 panel = find_into(game, stack, root, 0x08C989D4u, 0x120u, self + 0x10Cu);
+    const u32 panel = find_into(game, stack, root, text_08C989D4, 0x120u, self + 0x10Cu);
     if (word(game, self + 0x10Cu) != 0u) {
-        find_into(game, stack, panel, 0x08C989DCu, 0x11Cu, self + 0x44u);
-        find_into(game, stack, panel, 0x08C989ECu, 0x118u, self + 0x48u);
-        find_into(game, stack, panel, 0x08C989F8u, 0x114u, self + 0x110u);
-        find_into(game, stack, panel, 0x08C98A0Cu, 0x110u, self + 0x114u);
-        find_into(game, stack, panel, 0x08C989DCu, 0x10Cu, self + 0x118u);
+        find_into(game, stack, panel, text_08C989DC, 0x11Cu, self + 0x44u);
+        find_into(game, stack, panel, text_08C989EC, 0x118u, self + 0x48u);
+        find_into(game, stack, panel, text_08C989F8, 0x114u, self + 0x110u);
+        find_into(game, stack, panel, text_08C98A0C, 0x110u, self + 0x114u);
+        find_into(game, stack, panel, text_08C989DC, 0x10Cu, self + 0x118u);
     }
 
-    find_into(game, stack, root, 0x08C98A1Cu, 0x108u, self + 0x4Cu);
-    const u32 help = find_into(game, stack, root, 0x08C98A28u, 0x104u, self + 0x128u);
+    find_into(game, stack, root, text_08C98A1C, 0x108u, self + 0x4Cu);
+    const u32 help = find_into(game, stack, root, text_08C98A28, 0x104u, self + 0x128u);
     if (help != 0u) {
         show(game, help);
-        find_into(game, stack, help, 0x08C98A38u, 0x100u, self + 0x50u);
-        find_into(game, stack, help, 0x08C98A40u, 0xFCu, self + 0x54u);
-        find_into(game, stack, help, 0x08C98A48u, 0xF8u, self + 0x58u);
+        find_into(game, stack, help, text_08C98A38, 0x100u, self + 0x50u);
+        find_into(game, stack, help, text_08C98A40, 0xFCu, self + 0x54u);
+        find_into(game, stack, help, text_08C98A48, 0xF8u, self + 0x58u);
     }
 
-    const u32 lower = find_into(game, stack, root, 0x08C98A54u, 0xF4u, self + 0x12Cu);
+    const u32 lower = find_into(game, stack, root, text_08C98A54, 0xF4u, self + 0x12Cu);
     if (lower != 0u) {
         show(game, lower);
-        find_into(game, stack, lower, 0x08C98A60u, 0xF0u, self + 0x130u);
-        find_into(game, stack, lower, 0x08C98A68u, 0xECu, self + 0x140u);
-        find_into(game, stack, word(game, self + 0x130u), 0x08C98A60u, 0xE8u, self + 0x5Cu);
-        find_into(game, stack, word(game, self + 0x140u), 0x08C98A68u, 0xE4u, self + 0x60u);
-        find_into(game, stack, word(game, self + 0x140u), 0x08C98A70u, 0xE0u, self + 0x64u);
-        find_into(game, stack, word(game, self + 0x140u), 0x08C98A78u, 0xDCu, self + 0x68u);
-        find_into(game, stack, word(game, self + 0x140u), 0x08C98A80u, 0xD8u, self + 0x6Cu);
-        find_into(game, stack, word(game, self + 0x130u), 0x08C98A88u, 0xD4u, self + 0x134u);
-        find_into(game, stack, word(game, self + 0x130u), 0x08C98A98u, 0xD0u, self + 0x138u);
-        find_into(game, stack, word(game, self + 0x130u), 0x08C98AA4u, 0xCCu, self + 0x13Cu);
-        find_into(game, stack, word(game, self + 0x140u), 0x08C98AB4u, 0xC8u, self + 0x144u);
-        find_into(game, stack, word(game, self + 0x140u), 0x08C98AC4u, 0xC4u, self + 0x148u);
-        find_into(game, stack, lower, 0x08C98AD4u, 0xC0u, self + 0x178u);
-        find_into(game, stack, lower, 0x08C98ADCu, 0xBCu, self + 0x88u);
+        find_into(game, stack, lower, text_08C98A60, 0xF0u, self + 0x130u);
+        find_into(game, stack, lower, text_08C98A68, 0xECu, self + 0x140u);
+        find_into(game, stack, word(game, self + 0x130u), text_08C98A60, 0xE8u, self + 0x5Cu);
+        find_into(game, stack, word(game, self + 0x140u), text_08C98A68, 0xE4u, self + 0x60u);
+        find_into(game, stack, word(game, self + 0x140u), text_08C98A70, 0xE0u, self + 0x64u);
+        find_into(game, stack, word(game, self + 0x140u), text_08C98A78, 0xDCu, self + 0x68u);
+        find_into(game, stack, word(game, self + 0x140u), text_08C98A80, 0xD8u, self + 0x6Cu);
+        find_into(game, stack, word(game, self + 0x130u), text_08C98A88, 0xD4u, self + 0x134u);
+        find_into(game, stack, word(game, self + 0x130u), text_08C98A98, 0xD0u, self + 0x138u);
+        find_into(game, stack, word(game, self + 0x130u), text_08C98AA4, 0xCCu, self + 0x13Cu);
+        find_into(game, stack, word(game, self + 0x140u), text_08C98AB4, 0xC8u, self + 0x144u);
+        find_into(game, stack, word(game, self + 0x140u), text_08C98AC4, 0xC4u, self + 0x148u);
+        find_into(game, stack, lower, text_08C98AD4, 0xC0u, self + 0x178u);
+        find_into(game, stack, lower, text_08C98ADC, 0xBCu, self + 0x88u);
     }
 
-    const u32 tabs = find_into(game, stack, root, 0x08C98AE8u, 0xB8u, self + 0x168u);
+    const u32 tabs = find_into(game, stack, root, text_08C98AE8, 0xB8u, self + 0x168u);
     if (tabs != 0u) {
-        find_into(game, stack, tabs, 0x08C98AF4u, 0xB4u, self + 0x16Cu);
-        find_into(game, stack, tabs, 0x08C98AFCu, 0xB0u, self + 0x170u);
-        find_into(game, stack, tabs, 0x08C98B04u, 0xACu, self + 0x174u);
-        find_into(game, stack, word(game, self + 0x16Cu), 0x08C98B0Cu, 0xA8u, self + 0x70u);
-        find_into(game, stack, word(game, self + 0x170u), 0x08C98B0Cu, 0xA4u, self + 0x74u);
-        find_into(game, stack, word(game, self + 0x174u), 0x08C98B0Cu, 0xA0u, self + 0x78u);
-        find_into(game, stack, word(game, self + 0x16Cu), 0x08C98B14u, 0x9Cu, self + 0x7Cu);
-        find_into(game, stack, word(game, self + 0x170u), 0x08C98B14u, 0x98u, self + 0x80u);
-        find_into(game, stack, word(game, self + 0x174u), 0x08C98B14u, 0x94u, self + 0x84u);
+        find_into(game, stack, tabs, text_08C98AF4, 0xB4u, self + 0x16Cu);
+        find_into(game, stack, tabs, text_08C98AFC, 0xB0u, self + 0x170u);
+        find_into(game, stack, tabs, text_08C98B04, 0xACu, self + 0x174u);
+        find_into(game, stack, word(game, self + 0x16Cu), text_08C98B0C, 0xA8u, self + 0x70u);
+        find_into(game, stack, word(game, self + 0x170u), text_08C98B0C, 0xA4u, self + 0x74u);
+        find_into(game, stack, word(game, self + 0x174u), text_08C98B0C, 0xA0u, self + 0x78u);
+        find_into(game, stack, word(game, self + 0x16Cu), text_08C98B14, 0x9Cu, self + 0x7Cu);
+        find_into(game, stack, word(game, self + 0x170u), text_08C98B14, 0x98u, self + 0x80u);
+        find_into(game, stack, word(game, self + 0x174u), text_08C98B14, 0x94u, self + 0x84u);
     }
 
-    find_into(game, stack, root, 0x08C98B20u, 0x90u, self + 0x150u);
-    find_into(game, stack, word(game, self + 0x150u), 0x08C98B24u, 0x8Cu, self + 0x8Cu);
-    find_into(game, stack, root, 0x08C98B30u, 0x88u, self + 0x154u);
-    find_into(game, stack, word(game, self + 0x154u), 0x08C98B38u, 0x84u, self + 0x90u);
-    find_into(game, stack, root, 0x08C98B48u, 0x80u, self + 0x14Cu);
-    find_into(game, stack, word(game, self + 0x14Cu), 0x08C98B54u, 0x7Cu, self + 0x94u);
+    find_into(game, stack, root, text_08C98B20, 0x90u, self + 0x150u);
+    find_into(game, stack, word(game, self + 0x150u), text_08C98B24, 0x8Cu, self + 0x8Cu);
+    find_into(game, stack, root, text_08C98B30, 0x88u, self + 0x154u);
+    find_into(game, stack, word(game, self + 0x154u), text_08C98B38, 0x84u, self + 0x90u);
+    find_into(game, stack, root, text_08C98B48, 0x80u, self + 0x14Cu);
+    find_into(game, stack, word(game, self + 0x14Cu), text_08C98B54, 0x7Cu, self + 0x94u);
 
-    const u32 footer = find_into(game, stack, root, 0x08C98B60u, 0x78u, self + 0x158u);
+    const u32 footer = find_into(game, stack, root, text_08C98B60, 0x78u, self + 0x158u);
     if (footer != 0u) {
-        find_into(game, stack, footer, 0x08C98B60u, 0x74u, self + 0x98u);
-        find_into(game, stack, footer, 0x08C98B6Cu, 0x70u, self + 0x9Cu);
-        find_into(game, stack, footer, 0x08C98B78u, 0x6Cu, self + 0xA0u);
+        find_into(game, stack, footer, text_08C98B60, 0x74u, self + 0x98u);
+        find_into(game, stack, footer, text_08C98B6C, 0x70u, self + 0x9Cu);
+        find_into(game, stack, footer, text_08C98B78, 0x6Cu, self + 0xA0u);
     }
 
-    const u32 options = find_into(game, stack, root, 0x08C98B80u, 0x68u, self + 0xACu);
+    const u32 options = find_into(game, stack, root, text_08C98B80, 0x68u, self + 0xACu);
     if (options != 0u) {
-        find_into(game, stack, options, 0x08C98B80u, 0x64u, self + 0xB0u);
-        find_into(game, stack, options, 0x08C98B8Cu, 0x60u, self + 0xB4u);
-        find_into(game, stack, options, 0x08C98B98u, 0x5Cu, self + 0xB8u);
-        find_into(game, stack, options, 0x08C98BA4u, 0x58u, self + 0xBCu);
-        find_into(game, stack, options, 0x08C98BB0u, 0x54u, self + 0xC0u);
+        find_into(game, stack, options, text_08C98B80, 0x64u, self + 0xB0u);
+        find_into(game, stack, options, text_08C98B8C, 0x60u, self + 0xB4u);
+        find_into(game, stack, options, text_08C98B98, 0x5Cu, self + 0xB8u);
+        find_into(game, stack, options, text_08C98BA4, 0x58u, self + 0xBCu);
+        find_into(game, stack, options, text_08C98BB0, 0x54u, self + 0xC0u);
     }
 
-    const u32 list = find(game, stack, root, 0x08C98BBCu, 0x50u);
+    const u32 list = find(game, stack, root, text_08C98BBC, 0x50u);
     if (list != 0u) {
         put(game, self + 0x15Cu, list);
-        find_into(game, stack, list, 0x08C98BC8u, 0x4Cu, self + 0xD0u);
-        find_into(game, stack, list, 0x08C98BD0u, 0x48u, self + 0xD4u);
+        find_into(game, stack, list, text_08C98BC8, 0x4Cu, self + 0xD0u);
+        find_into(game, stack, list, text_08C98BD0, 0x48u, self + 0xD4u);
         const u32 first = word(game, word(game, self + 0xD4u) + 0x90u);
         put(game, self + 0x180u, first);
         const u32 second = word(game, first + 0x54u);
         put(game, self + 0x184u, second);
         put(game, self + 0x188u, word(game, second + 0x54u));
-        find_into(game, stack, list, 0x08C98BDCu, 0x44u, self + 0xD8u);
+        find_into(game, stack, list, text_08C98BDC, 0x44u, self + 0xD8u);
         const u32 third = word(game, list + 0x90u);
         put(game, self + 0x18Cu, third);
         put(game, self + 0x190u, word(game, third + 0x54u));
@@ -300,7 +303,7 @@ void load_title(Game &game, u32 stack, u32 self, u32 data) {
     func_0880DE48(game, self, word(game, stack + 0xCu));
     const u32 chars = word(game, stack + 0xCu);
     const u32 body = chars - 12u;
-    if (body != 0x08D74FD0u) {
+    if (body != &g_08D74FD0) {
         const s32 before = static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu));
         if (before <= 0) func_08B8542C(game, body);
     }
@@ -308,7 +311,7 @@ void load_title(Game &game, u32 stack, u32 self, u32 data) {
 // Four limits from descriptor +0x10, each scaled and capped at 99999999.
 void load_limits(Game &game, u32 stack, u32 self, u32 data) {
     const u32 language = func_08ABDC28(game);
-    const bool differs = static_cast<u32>(gt_libc_strcmp(game, language, 0x08C98C18u)) != 0u;
+    const bool differs = static_cast<u32>(gt_libc_strcmp(game, language, text_08C98C18)) != 0u;
     const u32 factor = differs ? 1u : 0x64u;
     const u32 list_at = data + 0x10u;
     for (u32 n = 0u; n != 4u; ++n) {
@@ -341,7 +344,7 @@ void reset_state(Game &game, u32 stack, u32 self, u32 root) {
         put(game, pairs, 0u);
         put(game, pairs + 4u, 0u);
     }
-    make_name(game, stack, 4u, 0x08C98C1Cu);
+    make_name(game, stack, 4u, text_08C98C1C);
     func_08A7BFD0(game, root, self + 0x2D8u, stack + 4u);
     drop_name(game, stack, 4u);
     put8(game, self + 8u, 1u);
@@ -366,10 +369,10 @@ GT_FUNCTION(0x08813284u, func_08813284, Void, (Game &game, Ptr<Object_0880DE48> 
 
     for (u32 n = 0u; n != 4u; ++n) {
         const Ptr<Object_08813284_root> widget = self->f24[n + 35u];
-        const Ptr<Object_08813284_child> child = find(game, stack, widget, 0x08C98C00u, 0x34u);
+        const Ptr<Object_08813284_child> child = find(game, stack, widget, text_08C98C00, 0x34u);
         func_08A0F114(game, child->f90);
     }
-    find_into(game, stack, root, 0x08C98C08u, 0x30u, self + 0x160u);
+    find_into(game, stack, root, text_08C98C08, 0x30u, self + 0x160u);
 
     load_points(game, stack, self, data);
     load_colours(game, stack, self, data);

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AE6920 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
+#include "gt/globals/08D41.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -38,11 +41,11 @@ GT_FUNCTION(0x08AE6B34u, func_08AE6B34, Void, (Game &game, u32 object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AE6B34_head> node = func_08AE655C(game, object, 0u);
     if (node == 0u) return;
-    func_08AE85E8(game, object, 0x08CDFDB8u);
+    func_08AE85E8(game, object, &g_08CDFDB8);
     func_08AE6E4C(game, address_of(node->f28));
     const Ptr<Object_08AE6B34_head> next = node->f0;
     node->fC = 0u;
-    constexpr u32 kSentinel = 0x08D4098Cu;
+    constexpr u32 kSentinel = &g_08D4098C;
     if (next != node) {
         next->f4 = node->f4;
         const Ptr<Object_08AE6B34_head> previous = node->f4;
@@ -61,7 +64,7 @@ GT_FUNCTION(0x08AE6B34u, func_08AE6B34, Void, (Game &game, u32 object)) {
 // Stores a2 at +0x14 and a1 at +0x10 of record a0 (56 bytes each) in the array at *(0x08D40A3C).
 GT_FUNCTION(0x08AE9E94u, func_08AE9E94, Void, (Game &game, u32 index, u32 a1, u32 a2)) {
     const u32 offset = (index * 8u - index) * 8u;
-    const Ptr<Object_08AE9E94_record> record = word(game, 0x08D40A3Cu) + offset;
+    const Ptr<Object_08AE9E94_record> record = g_08D40A3C + offset;
     record->f14 = a2;
     record->f10 = a1;
 }
@@ -69,7 +72,7 @@ GT_FUNCTION(0x08AE9E94u, func_08AE9E94, Void, (Game &game, u32 index, u32 a1, u3
 // Shuts down the subsystem if it is running: deletes the handle, runs 0x08B84698 and frees the pending record block.
 // No arguments; state lives at 0x08D41AD0.
 GT_FUNCTION(0x08AEC1A4u, func_08AEC1A4, Void, (Game &game)) {
-    constexpr u32 kState = 0x08D41AD0u;
+    constexpr u32 kState = &g_08D41AD0;
     GT_FRAME(0x10u);
     if (word(game, kState + 0x494u) == 0u) {
           // the high half of the state address
@@ -126,7 +129,7 @@ GT_FUNCTION(0x08AEF714u, func_08AEF714, Void, (Game &game, Ptr<Object_08AEF1D0> 
         func_08AEF1D0(game, self, scope);
         return;
     case 5u:
-        put16(game, 0x08D41AD0u + 0x424u + handle * 2u, scope);
+        table_08D41EF4[handle] = scope;
         func_08AEDBF8(game, self->f1C, scope);
         return;
     default:

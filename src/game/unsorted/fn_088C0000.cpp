@@ -1,4 +1,5 @@
 // Functions from 088C0000 on, in address order.
+#include "gt/globals/08CE3.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/shared.hpp"
@@ -373,7 +374,7 @@ GT_FUNCTION(0x088C12B0u, func_088C12B0, Word, (Game &game, Ptr<Object_088BBA00_1
                     a1 = s2->fF;
                 } else {
                     // 0x088C15E0..0x088C1644: s2 + 0x14 = 1, then s7 = 1 unless s2's own factor is smaller.
-                    const float global = float_at(game, 0x08CE304Cu);
+                    const float global = g_08CE304C;
                     const float rate = s6->f38;
                     f20 = rate + global;
                     s2->f14 = 1u;

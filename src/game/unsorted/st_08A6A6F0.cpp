@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A6A6F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
@@ -25,8 +29,8 @@ namespace {
 // empty string 0x08D74FD0 is left alone. `scratch` is a stack byte handed to the deallocator.
 static void release_string_594(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) {
-        give(ctx, 0x08D74FD0u);
+    if (header == &g_08D74FD0) {
+        give(ctx, &g_08D74FD0);
         return;
     }
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
@@ -64,7 +68,7 @@ static u32 init_groups_594(Game &game, u32 object, u32 first, u32 a2, u32 a3, u3
 // Destructor of the object: sets its vtable, releases the string at +0x1C and runs the base destructor 0x08A72308.
 GT_FUNCTION(0x08A6B4A0u, func_08A6B4A0, Word, (Game &game, Ptr<Object_08A6ACEC> object)) {
     GT_FRAME(0x20u);
-    object->f0 = 0x08CD2338u;
+    object->f0 = methods_08CD2338;
     func_08A6AFBC(game, object);
     release_string_594(game.rt, game.ctx, object->f1C, frame.at(0u));
     return func_08A72308(game, pointer_cast<Object_08A71A2C>(object));
@@ -73,7 +77,7 @@ GT_FUNCTION(0x08A6B4A0u, func_08A6B4A0, Word, (Game &game, Ptr<Object_08A6ACEC> 
 // Destructor of the object: sets its vtable, releases the string at +0x1C and runs the base destructor 0x08A72308.
 GT_FUNCTION(0x08A6B518u, func_08A6B518, Word, (Game &game, Ptr<Object_08A6ACEC> object)) {
     GT_FRAME(0x20u);
-    object->f0 = 0x08CD2338u;
+    object->f0 = methods_08CD2338;
     func_08A6AFBC(game, object);
     release_string_594(game.rt, game.ctx, object->f1C, frame.at(0u));
     return func_08A72308(game, pointer_cast<Object_08A71A2C>(object));
@@ -83,7 +87,7 @@ GT_FUNCTION(0x08A6B518u, func_08A6B518, Word, (Game &game, Ptr<Object_08A6ACEC> 
 GT_FUNCTION(0x08A6B590u, func_08A6B590, Void, (Game &game, Ptr<Object_08A6ACEC> object, Ptr<u32> value)) {
     GT_FRAME(0x10u);
     func_08A719F0(game, pointer_cast<Object_08A719F0>(object));
-    object->f0 = 0x08CD2338u;
+    object->f0 = methods_08CD2338;
     func_08B88F44(game, object + 0x1Cu, value);
     object->f14 = 0u;
     object->f20 = 0u;
@@ -135,7 +139,7 @@ GT_FUNCTION(0x08A7043Cu, func_08A7043C, Word, (Game &game, Ptr<Object_08A70424> 
 GT_FUNCTION(0x08A70A48u, func_08A70A48, Word, (Game &game, Ptr<Object_08A70940> object)) {
     GT_FRAME(0x20u);
     const u32 data = object->f18;
-    object->f0 = 0x08CCD860u;
+    object->f0 = methods_08CCD860;
     release_string_594(game.rt, game.ctx, data, frame.at(0u));
     gt_core_holder_destroy(game, address_of(object->f14));
     return func_08A780B0(game, pointer_cast<Object_0881C378>(object));
@@ -193,7 +197,7 @@ GT_FUNCTION(0x08A74B34u, func_08A74B34, Word, (Game &game, Ptr<Object_08A74974> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, stream, 4u);
     func_08AAB5DC(game, &stream);
-    const u32 opened = func_08AABA8C(game, address_of(stream), 0x08CB0C94u);
+    const u32 opened = func_08AABA8C(game, address_of(stream), text_08CB0C94);
     const Ptr<Object_08A74B34_holder> holder = state->f14;
     if (holder == 0u) gt_core_null_object_check(game);
     Ptr<Object_08A74B34_item> item = holder->f14;
@@ -203,10 +207,10 @@ GT_FUNCTION(0x08A74B34u, func_08A74B34, Word, (Game &game, Ptr<Object_08A74974> 
     }
     const u32 item_text = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(item));
     const u32 after_item = func_08AABA8C(game, opened, item_text);
-    const u32 separated = func_08AABA8C(game, after_item, 0x08CB0CACu);
+    const u32 separated = func_08AABA8C(game, after_item, text_08CB0CAC);
     const u32 state_text = func_08A5D454(game, pointer_cast<Object_08A5D454>(state));
     const u32 after_state = func_08AABA8C(game, separated, state_text);
-    func_08AABA8C(game, after_state, 0x08CB0CB0u);
+    func_08AABA8C(game, after_state, table_08CB0CB0);
     const Ptr<u32> result = func_08AAB540(game, &stream);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(out), result);
     release_string_594(game.rt, game.ctx, stream, frame.at(0u));

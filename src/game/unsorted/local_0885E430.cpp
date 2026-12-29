@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D77.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0889.hpp"
@@ -110,12 +111,12 @@ GT_FUNCTION(0x08ADF794u, func_08ADF794, Void, (Game &game, Ptr<u32> list, u32 co
 
 // Pushes `node` on the list at 0x08D773DC, with +0x8 = first_value and +0xC = second_value.
 GT_FUNCTION(0x08B1A8E4u, func_08B1A8E4, Word, (Game &game, Ptr<Object_08B1A8E4> node, u32 first_value, u32 second_value)) {
-    return push_list_node(game, node, 0x08D773DCu, first_value, second_value);
+    return push_list_node(game, node, &g_08D773DC, first_value, second_value);
 }
 
 // As func_08B1A8E4, on the list at 0x08D773F8.
 GT_FUNCTION(0x08B2DC78u, func_08B2DC78, Word, (Game &game, Ptr<Object_08B1A8E4> node, u32 first_value, u32 second_value)) {
-    return push_list_node(game, node, 0x08D773F8u, first_value, second_value);
+    return push_list_node(game, node, &g_08D773F8, first_value, second_value);
 }
 
 // Copies twelve words from the object's data (word +8, at +0x64) to `out`.

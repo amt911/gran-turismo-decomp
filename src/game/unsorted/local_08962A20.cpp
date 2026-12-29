@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D41.hpp"
 #include "gt/types/08C3.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/08AD.hpp"
@@ -73,7 +74,7 @@ GT_FUNCTION(0x08AD71F8u, func_08AD71F8, Word, (Game &game, Ptr<Object_08AD71F8> 
 GT_FUNCTION(0x08AEED10u, func_08AEED10, Void, (Game &game, u32 first, u32 second, Ptr<u8> third, u32 fourth, u32 fifth, Ptr<Object_0880D054_2> sixth, u32 seventh)) {
     constexpr u32 wait_semaphore = 0x08C7AA20u;
     constexpr u32 signal_semaphore = 0x08C7AA08u;
-    constexpr Ptr<Object_08AEED10_queue> queue = 0x08D41AD0u;
+    constexpr Ptr<Object_08AEED10_queue> queue = pointer_cast<Object_08AEED10_queue>(&g_08D41AD0);
     GT_FRAME(0x30u);
     call_address(game, wait_semaphore, {queue->f4F4, 1u, 0u});
     call_address(game, wait_semaphore, {queue->f4F8, 1u, 0u});

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AA19C8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB2.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08AA.hpp"
@@ -135,18 +136,18 @@ GT_FUNCTION(0x08AA30ECu, func_08AA30EC, Void, (Game &game, Ptr<u32> self)) {
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     GT_LOCAL(Object_08A69B3C, list, 0u);
     const u32 slot = frame.at(4u);
-    func_08A69B3C(game, &list, 0x08CB2BCCu);
+    func_08A69B3C(game, &list, text_08CB2BCC);
     const Ptr<Object_08A7D4E4> allocated = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, allocated, &list.f0);
     put(game, slot, allocated);
     func_08A76AB4(game, self, slot);
     func_08A69D68(game, &list.f0);
     const Handler handlers[18] = {
-        {0x08CB2BDCu, 0x08AA34F0u}, {0x08CB2BE0u, 0x08AA3568u}, {0x08CB2BE4u, 0x08AA35E4u}, {0x08CB2BE8u, 0x08AA3660u},
-        {0x08CB2BECu, 0x08AA36DCu}, {0x08CB2BF4u, 0x08AA3758u}, {0x08CB2BFCu, 0x08AA37D4u}, {0x08CB2C04u, 0x08AA3850u},
-        {0x08CB2C08u, 0x08AA3928u}, {0x08CB2C0Cu, 0x08AA39FCu}, {0x08CB2C14u, 0x08AA3AF8u}, {0x08CB2C1Cu, 0x08AA3BE8u},
-        {0x08CB2C24u, 0x08AA3C5Cu}, {0x08CB2C28u, 0x08AA3CD8u}, {0x08CB2C30u, 0x08AA3D54u}, {0x08CB2C38u, 0x08AA3DD0u},
-        {0x08CB2C40u, 0x08AA3E4Cu}, {0x08CB2C48u, 0x08AA3EC8u},
+        {text_08CB2BDC, 0x08AA34F0u}, {text_08CB2BE0, 0x08AA3568u}, {text_08CB2BE4, 0x08AA35E4u}, {text_08CB2BE8, 0x08AA3660u},
+        {text_08CB2BEC, 0x08AA36DCu}, {text_08CB2BF4, 0x08AA3758u}, {text_08CB2BFC, 0x08AA37D4u}, {text_08CB2C04, 0x08AA3850u},
+        {text_08CB2C08, 0x08AA3928u}, {text_08CB2C0C, 0x08AA39FCu}, {text_08CB2C14, 0x08AA3AF8u}, {text_08CB2C1C, 0x08AA3BE8u},
+        {text_08CB2C24, 0x08AA3C5Cu}, {text_08CB2C28, 0x08AA3CD8u}, {text_08CB2C30, 0x08AA3D54u}, {text_08CB2C38, 0x08AA3DD0u},
+        {text_08CB2C40, 0x08AA3E4Cu}, {text_08CB2C48, 0x08AA3EC8u},
     };
     for (const Handler &handler : handlers) {
         const Ptr<Object_08A8220C> target = *self;
@@ -155,7 +156,7 @@ GT_FUNCTION(0x08AA30ECu, func_08AA30EC, Void, (Game &game, Ptr<u32> self)) {
     }
     const Ptr<Object_08A8220C> target = *self;
     if (target == 0u) gt_core_null_object_check(game);
-    func_08C307DC(game, target, 0x08CB2C50u, 0x08AA30A0u);
+    func_08C307DC(game, target, text_08CB2C50, 0x08AA30A0u);
 }
 
 // Calls virtual 0x54 of the object held by *a2 (assert 0x08CB2BB8 when null), converts its float result with

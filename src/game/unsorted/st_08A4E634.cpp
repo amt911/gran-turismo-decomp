@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A4E634 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAF.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08A5.hpp"
@@ -27,12 +31,12 @@ namespace {
 // when that is 0, the word at +0xC of the object at strings+0x18.
 static u32 string_position_094(Runtime &rt, AllegrexContext &ctx, u32 cell, u32 strings) {
     u32 entry = word(rt, cell);
-    if (entry == 0u) call(rt, ctx, guest::null_object_check, {0x08CAF594u});
+    if (entry == 0u) call(rt, ctx, guest::null_object_check, {text_08CAF594});
     const u32 offset = word(rt, entry + 0x10u);
     u32 start = word(rt, strings + 0x1Cu);
     if (start == 0u) {
         const u32 fallback = word(rt, strings + 0x18u);
-        if (fallback == 0u) call(rt, ctx, guest::null_object_check, {0x08CAF540u});
+        if (fallback == 0u) call(rt, ctx, guest::null_object_check, {text_08CAF540});
         start = word(rt, fallback + 0xCu);
     }
     return start + offset;
@@ -80,7 +84,7 @@ GT_FUNCTION(0x08A4F8B4u, func_08A4F8B4, Word, (Game &game, Ptr<Object_08A4F76C> 
         result = call_address(game, 0x08C7AC90u, {handle, option, 0u, address_of(status)}).v0;
         if (status != 0u) result = 0u;
     } else {
-        constexpr Ptr<Object_08A4F8B4_entry> table = 0x08CDF64Cu;  // entries of 0x14 bytes, the key at +0x10
+        constexpr Ptr<Object_08A4F8B4_entry> table = &g_08CDF64C;  // entries of 0x14 bytes, the key at +0x10
         gt_libc_memset(game, block, 0u, 0xA8u);
         Ptr<Object_08838DA8_1> key = table->f10;
         put(game, block, 0x41200000u);  // 10.0f
@@ -157,17 +161,17 @@ GT_FUNCTION(0x08A50B8Cu, func_08A50B8C, Void, (Game &game, Ptr<Object_08A4CDD8> 
     func_08B55AAC(game, 4u, 1u);
     func_08B55AAC(game, 3u, 1u);
     func_08B55B90(game);
-    const Ptr<Object_08A50B8C_table> table = word(game, 0x08CF68E8u);
+    const Ptr<Object_08A50B8C_table> table = g_08CF68E8;
     if (table->f6C != 0u) {
         func_08B569A0(game);
         return;
     }
     func_08B551D0(game, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu));
     const float width = static_cast<float>(s32_at(game, frame.at(8u)));
-    const float divisor_x = float_at(game, word(game, 0x08CF68E8u) + 8u);
+    const float divisor_x = float_at(game, g_08CF68E8 + 8u);
     const float height = static_cast<float>(s32_at(game, frame.at(0xCu)));
     object->f7C = width / divisor_x;
-    const Ptr<Object_08A50B8C_current> current = word(game, 0x08CF68E8u);
+    const Ptr<Object_08A50B8C_current> current = g_08CF68E8;
     object->f80 = height / current->fC;
 }
 
@@ -177,11 +181,11 @@ GT_FUNCTION(0x08A52C1Cu, func_08A52C1C, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x30u);
     const u32 method = self->f0->f108;
     const u32 string = frame.at(4u);
-    func_08B85EB8(game, string, 0x08CAF4A8u, frame.at(1u));
+    func_08B85EB8(game, string, text_08CAF4A8, frame.at(1u));
     call_pointer(game, method, {self, string});
     const u32 characters = word(game, string);
     const u32 header = characters - 0xCu;
-    if (header != 0x08D74FD0u) {  // not the shared empty string
+    if (header != &g_08D74FD0) {  // not the shared empty string
         if (signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, header);
         }
@@ -191,9 +195,9 @@ GT_FUNCTION(0x08A52C1Cu, func_08A52C1C, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, created);
-    func_08B8A004(game, self, 0x08CF6FE0u, 0x08A52F9Cu);
-    func_08B8A004(game, self, 0x08CF6F34u, 0x08A52F9Cu);
-    return func_08B87108(game, self, 0x08CAF518u, 0x08A52EC4u);
+    func_08B8A004(game, self, table_08CF6FE0, 0x08A52F9Cu);
+    func_08B8A004(game, self, table_08CF6F34, 0x08A52F9Cu);
+    return func_08B87108(game, self, text_08CAF518, 0x08A52EC4u);
 }
 
 // Builds into a0 from the source a1: a2 is a size (negative: skip the sized copy), a3 and t0 go to the second object's

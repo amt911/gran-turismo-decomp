@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0889349C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/functions/0889.hpp"
@@ -99,7 +100,7 @@ GT_FUNCTION(0x0889836Cu, func_0889836C, Word, (Game &game, Ptr<Object_08865F04_2
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088C4D5C> first = word(game, self + 0x38u);
-        self->f0 = 0x08CC20A8u;
+        self->f0 = pointer_cast<Object_088910E4>(methods_08CC20A8);
         if (first != 0u) call_virtual(game, first, 4u, {first});
         const Ptr<Object_08898FF8> second = word(game, self + 0x30u);
         put(game, self + 0x38u, 0u);

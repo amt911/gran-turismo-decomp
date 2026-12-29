@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B7E564 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C97.hpp"
+#include "gt/globals/08CE1.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
@@ -15,7 +18,7 @@ using namespace structured;
 GT_FUNCTION(0x08B80874u, func_08B80874, Word, (Game &game, Ptr<u32> self, Ptr<u16> second, Ptr<u8> name, u32 fourth, Ptr<u32> out)) {
     GT_FRAME(0x10u);
     if (name == 0u) {
-        name = 0x08C97584u;
+        name = table_08C97584;
         second = 0u;
         fourth = 1u;
     }
@@ -33,14 +36,14 @@ GT_FUNCTION(0x08B80990u, func_08B80990, Word, (Game &game, s32 year)) {
     if (year < 1970) {
         return 0u;
     }
-    constexpr Ptr<Object_08B80990_rule> rules = 0x08CE11FCu;
-    constexpr Ptr<u32> rules_end = 0x08CE1234u;  // the flag "first rule is earlier" follows the two rules
-    constexpr u32 month_lengths = 0x08C97588u;  // 12 words for a common year, then 12 for a leap year
+    constexpr Ptr<Object_08B80990_rule> rules = pointer_cast<Object_08B80990_rule>(&g_08CE11FC);
+    constexpr Ptr<u32> rules_end = &g_08CE1234;  // the flag "first rule is earlier" follows the two rules
+    constexpr u32 month_lengths = data_08C97588;  // 12 words for a common year, then 12 for a leap year
 
     // Days from 1970 to the start of the year.
     const u32 year_days = static_cast<u32>((year - 1969) / 4) + static_cast<u32>(year - 1970) * 365u -
                           static_cast<u32>((year - 1901) / 100) + static_cast<u32>((year - 1601) / 400);
-    put(game, 0x08D72E20u, static_cast<u32>(year));
+    g_08D72E20 = static_cast<u32>(year);
     const bool leap = (year & 3) == 0 && (year % 100 != 0 || year % 400 == 0);
 
     for (u32 rule = rules; rule != rules_end; rule += 0x1Cu) {

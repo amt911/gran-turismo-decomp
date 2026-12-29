@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08CB6.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
 
@@ -18,58 +20,58 @@ GT_FUNCTION(0x08B65F0Cu, func_08B65F0C, Float, (Game &game, float x)) {
     s32 id;
     if (signed_of(ix) > 0x507FFFFF) {
         if (signed_of(ix) > 0x7F800000) return x + x;
-        if (signed_of(hx) <= 0) return (-constant(0x08CB6264u)) - constant(0x08CB6268u);
-        return constant(0x08CB6264u) + constant(0x08CB6268u);
+        if (signed_of(hx) <= 0) return (-constant(data_08CB6264)) - constant(data_08CB6268);
+        return constant(data_08CB6264) + constant(data_08CB6268);
     }
     if (signed_of(ix) > 0x3EDFFFFF) {
         const float magnitude = func_08B663A4(game, x);
         if (signed_of(ix) > 0x3F97FFFF) {
             if (signed_of(ix) > 0x401BFFFF) {
                 id = 3;
-                x = constant(0x08CB627Cu) / magnitude;
+                x = constant(data_08CB627C) / magnitude;
             } else {
                 id = 2;
-                const float three_halves = constant(0x08CB6278u);
+                const float three_halves = constant(data_08CB6278);
                 const float scaled = psp_mul(magnitude, three_halves);
                 const float numerator = magnitude - three_halves;
-                x = numerator / (scaled + constant(0x08CB6270u));
+                x = numerator / (scaled + constant(data_08CB6270));
             }
         } else if (signed_of(ix) > 0x3F2FFFFF) {
             id = 1;
-            const float one = constant(0x08CB6270u);
+            const float one = constant(data_08CB6270);
             x = (magnitude - one) / (magnitude + one);
         } else {
             id = 0;
             const float doubled = magnitude + magnitude;
-            const float numerator = doubled - constant(0x08CB6270u);
-            x = numerator / (magnitude + constant(0x08CB6274u));
+            const float numerator = doubled - constant(data_08CB6270);
+            x = numerator / (magnitude + constant(data_08CB6274));
         }
     } else {
         id = -1;
         if (!(signed_of(ix) > 0x30FFFFFF)) {
-            if (constant(0x08CB6270u) < x + constant(0x08CB626Cu)) return x;
+            if (constant(data_08CB6270) < x + constant(data_08CB626C)) return x;
         }
     }
     const float z = psp_mul(x, x);
     const float w = psp_mul(z, z);
-    float even = psp_mul(w, constant(0x08CB6280u));
-    float odd = psp_mul(w, constant(0x08CB6298u));
-    even = even + constant(0x08CB6284u);
+    float even = psp_mul(w, constant(data_08CB6280));
+    float odd = psp_mul(w, constant(data_08CB6298));
+    even = even + constant(data_08CB6284);
     even = psp_mul(w, even);
-    odd = odd + constant(0x08CB629Cu);
-    even = even + constant(0x08CB6288u);
+    odd = odd + constant(data_08CB629C);
+    even = even + constant(data_08CB6288);
     odd = psp_mul(w, odd);
     even = psp_mul(w, even);
-    odd = odd + constant(0x08CB62A0u);
-    even = even + constant(0x08CB628Cu);
+    odd = odd + constant(data_08CB62A0);
+    even = even + constant(data_08CB628C);
     odd = psp_mul(w, odd);
     even = psp_mul(w, even);
-    odd = odd + constant(0x08CB62A4u);
-    even = even + constant(0x08CB6290u);
+    odd = odd + constant(data_08CB62A4);
+    even = even + constant(data_08CB6290);
     odd = psp_mul(w, odd);
     even = psp_mul(w, even);
-    odd = odd + constant(0x08CB62A8u);
-    even = even + constant(0x08CB6294u);
+    odd = odd + constant(data_08CB62A8);
+    even = even + constant(data_08CB6294);
     odd = psp_mul(w, odd);
     even = psp_mul(z, even);
     if (id < 0) {
@@ -78,9 +80,9 @@ GT_FUNCTION(0x08B65F0Cu, func_08B65F0C, Float, (Game &game, float x)) {
     }
     float rest = even + odd;
     rest = psp_mul(x, rest);
-    rest = rest - float_at(game, 0x08C96024u + static_cast<u32>(id) * 4u);
+    rest = rest - float_at(game, data_08C96024 + static_cast<u32>(id) * 4u);
     rest = rest - x;
-    const float result = float_at(game, 0x08C96034u + static_cast<u32>(id) * 4u) - rest;
+    const float result = float_at(game, data_08C96034 + static_cast<u32>(id) * 4u) - rest;
     return signed_of(hx) >= 0 ? result : -result;
 }
 
@@ -96,47 +98,47 @@ GT_FUNCTION(0x08B6DFD0u, func_08B6DFD0, Float, (Game &game, u32 iy, float x, flo
         if (truncated_word(x) == 0u) {
             if ((ix | (iy + 1u)) == 0u) {
                 const float magnitude = func_08B663A4(game, x);
-                return constant(0x08CB6520u) / magnitude;
+                return constant(data_08CB6520) / magnitude;
             }
             if (iy == 1u) return x;
-            return constant(0x08CB6524u) / x;
+            return constant(data_08CB6524) / x;
         }
     } else if (signed_of(ix) > 0x3F2CA13F) {
         if (signed_of(hx) < 0) {
             x = -x;
             y = -y;
         }
-        const float high = constant(0x08CB6528u) - x;
-        const float low = constant(0x08CB652Cu) - y;
+        const float high = constant(data_08CB6528) - x;
+        const float low = constant(data_08CB652C) - y;
         y = 0.0f;
         x = high + low;
     }
     const float z = psp_mul(x, x);
     const float w = psp_mul(z, z);
-    float odd = psp_mul(w, constant(0x08CB6548u));
-    float even = psp_mul(w, constant(0x08CB6530u));
-    odd = odd + constant(0x08CB654Cu);
-    even = even + constant(0x08CB6534u);
+    float odd = psp_mul(w, constant(data_08CB6548));
+    float even = psp_mul(w, constant(data_08CB6530));
+    odd = odd + constant(data_08CB654C);
+    even = even + constant(data_08CB6534);
     odd = psp_mul(w, odd);
     even = psp_mul(w, even);
-    odd = odd + constant(0x08CB6550u);
-    even = even + constant(0x08CB6538u);
+    odd = odd + constant(data_08CB6550);
+    even = even + constant(data_08CB6538);
     odd = psp_mul(w, odd);
     even = psp_mul(w, even);
-    odd = odd + constant(0x08CB6554u);
-    even = even + constant(0x08CB653Cu);
+    odd = odd + constant(data_08CB6554);
+    even = even + constant(data_08CB653C);
     odd = psp_mul(w, odd);
     even = psp_mul(w, even);
-    odd = odd + constant(0x08CB6558u);
-    even = even + constant(0x08CB6540u);
+    odd = odd + constant(data_08CB6558);
+    even = even + constant(data_08CB6540);
     odd = psp_mul(w, odd);
     const float xz = psp_mul(x, z);
     float tail = psp_mul(w, even);
-    odd = odd + constant(0x08CB655Cu);
-    tail = tail + constant(0x08CB6544u);
+    odd = odd + constant(data_08CB655C);
+    tail = tail + constant(data_08CB6544);
     odd = psp_mul(z, odd);
     tail = tail + odd;
-    const float last = psp_mul(xz, constant(0x08CB6560u));
+    const float last = psp_mul(xz, constant(data_08CB6560));
     float inner = psp_mul(xz, tail);
     inner = y + inner;
     float rest = psp_mul(z, inner);
@@ -149,19 +151,19 @@ GT_FUNCTION(0x08B6DFD0u, func_08B6DFD0, Float, (Game &game, u32 iy, float x, flo
         float quotient = psp_mul(sum, sum) / (sum + step);
         quotient = quotient - rest;
         quotient = x - quotient;
-        quotient = psp_mul(quotient, constant(0x08CB6564u));
+        quotient = psp_mul(quotient, constant(data_08CB6564));
         const float inside = step + quotient;
         return psp_mul(sign, inside);
     }
     if (iy == 1u) return sum;
-    float inverse = constant(0x08CB6524u) / sum;
+    float inverse = constant(data_08CB6524) / sum;
     const float head = float_of(bits_of(sum) & ~0xFFFu);
     float correction = head - x;
     correction = rest - correction;
     const float cut = float_of(bits_of(inverse) & ~0xFFFu);
     float product = psp_mul(head, cut);
     const float scaled = psp_mul(correction, cut);
-    product = product + constant(0x08CB6520u);
+    product = product + constant(data_08CB6520);
     product = product + scaled;
     inverse = psp_mul(inverse, product);
     return cut + inverse;

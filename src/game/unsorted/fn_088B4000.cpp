@@ -1,4 +1,7 @@
 // Functions from 088B4000 on, in address order.
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CE3.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/088C.hpp"
@@ -94,7 +97,7 @@ GT_FUNCTION(0x088B42C8u, func_088B42C8, Void, (Game &game, Ptr<Object_088B42C8> 
 
 // Batch 165 rows (tools.family_rows).
 GT_FUNCTION(0x088B4384u, func_088B4384, Word, (Game &)) {
-    return 0x08CE3034u;
+    return &g_08CE3034;
 }
 
 GT_FUNCTION(0x088B4390u, func_088B4390, Word, (Game &)) {
@@ -102,7 +105,7 @@ GT_FUNCTION(0x088B4390u, func_088B4390, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x088B4398u, func_088B4398, Void, (Game &game, Ptr<Object_088B4398> self)) {
-    self->f0 = 0x08CC3240u;
+    self->f0 = methods_08CC3240;
     func_08B64654(game, self);
 }
 
@@ -411,7 +414,7 @@ GT_FUNCTION(0x088B4AE8u, func_088B4AE8, Void, (Game &game, Ptr<Object_088B4894> 
 GT_FUNCTION(0x088B4CF4u, func_088B4CF4, Word, (Game &game, Ptr<Object_088B4398> self)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC31B8u;
+    self->f0 = methods_08CC31B8;
     self->f4.f0 = 0u;
     self->f4.f4 = 0u;
     self->f4.f10 = 0xFFFFFFFFu;
@@ -433,7 +436,7 @@ GT_FUNCTION(0x088B4CF4u, func_088B4CF4, Word, (Game &game, Ptr<Object_088B4398> 
 // func_088B4DB4(this): constructor — vtable 0x08CC31B8, members cleared (+0x14 = -1), three entries' +0x344 cleared
 // (stride 0x48 from +0x304), func_088B5D24(+0x260), more members cleared.
 GT_FUNCTION(0x088B4DB4u, func_088B4DB4, Void, (Game &game, Ptr<Object_088B4398> self)) {
-    self->f0 = 0x08CC31B8u;
+    self->f0 = methods_08CC31B8;
     self->f4.f4 = 0u;
     self->f4.f0 = 0u;
     self->f4.f10 = 0xFFFFFFFFu;
@@ -452,13 +455,13 @@ GT_FUNCTION(0x088B4DB4u, func_088B4DB4, Void, (Game &game, Ptr<Object_088B4398> 
 }
 
 GT_FUNCTION(0x088B4E74u, func_088B4E74, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = 0x08CC3240u;
-    return 0x08CC3240u;
+    *a0 = methods_08CC3240;
+    return methods_08CC3240;
 }
 
 GT_FUNCTION(0x088B4E84u, func_088B4E84, Word, (Game &game, Ptr<Object_088B4398> a0)) {
-    a0->f0 = 0x08CC3240u;
-    return 0x08CC3240u;
+    a0->f0 = methods_08CC3240;
+    return methods_08CC3240;
 }
 
 // Forwards to the child's method at +0x28 once every resource is loaded; else 0.0.
@@ -717,7 +720,7 @@ GT_FUNCTION(0x088B5ED4u, func_088B5ED4, Word, (Game &game, Ptr<Object_088B5ED4> 
     }
     default: break;
     }
-    return 0x08C89D9Cu + (selector << 2);
+    return methods_08C89D9C + (selector << 2);
 }
 
 // 0x088B6600: the row of a0's 72-byte table at +0xA4 that the byte at a1 selects (row = a0 + 0xA4 + byte * 72). Byte 0xFF

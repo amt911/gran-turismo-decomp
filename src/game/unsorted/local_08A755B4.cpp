@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CD3.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A6.hpp"
@@ -18,7 +21,7 @@ namespace {
 
 void own_release_block(Game &game, u32 block, u32 scratch) {
     const u32 header = block - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     const s32 count = static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu));
     if (count <= 0) func_08B8542C(game, header);
 }
@@ -33,10 +36,10 @@ GT_FUNCTION(0x08A755B4u, func_08A755B4, Word, (Game &game, Ptr<Object_08A7531C> 
     const Ptr<u32> t2 = sp + 8u;
     const Ptr<Object_08A755B4_t3> t3 = sp + 0xCu;
     func_08A98220(game, address_of(out->f0), source);
-    out->f0 = 0x08CD3AE8u;
-    func_08A7F8E8(game, t1, arg, 0u, 0x08CB0D94u);
+    out->f0 = methods_08CD3AE8;
+    func_08A7F8E8(game, t1, arg, 0u, text_08CB0D94);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(t2), t1);
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(t2), 0x08CB0D94u, 2u);
+    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(t2), text_08CB0D94, 2u);
     const Ptr<Object_08A755B4_inner> inner = source->f0;
     const Ptr<u8> s2 = inner->f4;
     func_08B88F44(game, pointer_cast<Object_08B88F44>(t3), t2);

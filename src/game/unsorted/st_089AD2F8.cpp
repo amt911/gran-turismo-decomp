@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 089AD2F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/shared.hpp"
@@ -23,14 +28,14 @@ namespace {
 // The object in a holder slot; a null one is reported first.
 static u32 held_object_r230(Runtime &rt, AllegrexContext &ctx, u32 slot) {
     const u32 object = word(rt, slot);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA59E4u});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA59E4});
     return object;
 }
 
 // Drops one use of a string's characters and frees its block on the last one; the shared empty string is left alone.
 static void release_text_r230(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 scratch) {
     const u32 block = characters - 0xCu;
-    if (block == 0x08D74FD0u) return;
+    if (block == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {block, scratch});
 }
@@ -144,14 +149,14 @@ GT_FUNCTION(0x089C0450u, func_089C0450, Void, (Game &game, u32 out, u32 a1, s32 
 GT_FUNCTION(0x089C4590u, func_089C4590, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089771F4> a1)) {
     GT_FRAME(0x10u);
     func_089B0EAC(game, pointer_cast<Object_089A8CA8>(self), a1);
-    self->f0 = 0x08CCD190u;
+    self->f0 = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
     self->f178.f8 = 0xFFFFFFFFu;
     self->f178.fC = 2u;
     func_08AFB4B4(game, self + 0x188u);
     put(game, self + 0x25Cu, 0u);
-    const float first_whole = static_cast<float>(gt::trunc_word(float_at(game, 0x08CDE760u)));
-    const float second_whole = static_cast<float>(gt::trunc_word(float_at(game, 0x08CDE764u)));
-    const Ptr<Object_089C4590_target> target = word(game, 0x08CF68E8u);
+    const float first_whole = static_cast<float>(gt::trunc_word(g_08CDE760));
+    const float second_whole = static_cast<float>(gt::trunc_word(g_08CDE764));
+    const Ptr<Object_089C4590_target> target = g_08CF68E8;
     target->fC = first_whole;
     target->f8 = second_whole;
 }

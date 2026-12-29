@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08C0.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/0899.hpp"
@@ -39,11 +43,11 @@ GT_FUNCTION(0x089D31C0u, func_089D31C0, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08C0333C_2, local_190, 0x190u);
     const u32 text = frame.at(4u);
     const u32 setup = object->f0->f108;
-    func_08B85EB8(game, text, 0x08CA69B8u, frame.at(1u));
+    func_08B85EB8(game, text, text_08CA69B8, frame.at(1u));
     call_pointer(game, setup, {object, text});
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         if (signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
     }
 
@@ -52,68 +56,68 @@ GT_FUNCTION(0x089D31C0u, func_089D31C0, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, linked);
-    func_08B8850C(game, object, 0x08CF6F14u, 0x089D0BA0u);
+    func_08B8850C(game, object, &g_08CF6F14, 0x089D0BA0u);
 
-    add_with_pairs(game, func_08C03728, object, 0x08CA6A64u, frame.at(0x1A0u), 0x08C8CF98u);
+    add_with_pairs(game, func_08C03728, object, text_08CA6A64, frame.at(0x1A0u), method_08C8CF98);
 
-    copy_pair(game, address_of(local_190), 0x08C8CF88u);
-    func_08C0333C(game, object, 0x08CA6A70u, &local_190, 0u);
+    copy_pair(game, address_of(local_190), method_08C8CF88);
+    func_08C0333C(game, object, text_08CA6A70, &local_190, 0u);
 
-    add_with_pairs(game, func_08C03728, object, 0x08CA6A84u, frame.at(0x188u), 0x08C8CF80u);
-    add_with_pairs(game, func_08C03728, object, 0x08CA67CCu, frame.at(0x178u), 0x08C8CF70u);
-    add_with_pairs(game, func_08C03728, object, 0x08CA67D8u, frame.at(0x168u), 0x08C8CF60u);
-    add_with_pairs(game, func_08C0305C, object, 0x08CA67E4u, frame.at(0x158u), 0x08C8CF50u);
-    add_with_pairs(game, func_08C0305C, object, 0x08CA67F8u, frame.at(0x148u), 0x08C8CF40u);
-    add_with_pairs(game, func_08C0305C, object, 0x08CA6804u, frame.at(0x138u), 0x08C8CF30u);
-    add_with_pairs(game, func_08C031D8, object, 0x08CA6838u, frame.at(0x128u), 0x08C8CF20u);
-    add_with_pairs(game, func_08C031D8, object, 0x08CA6848u, frame.at(0x118u), 0x08C8CF10u);
-    add_with_pairs(game, func_08C031D8, object, 0x08CA6850u, frame.at(0x108u), 0x08C8CF00u);
-    add_with_pairs(game, func_08C031D8, object, 0x08CA686Cu, frame.at(0xF8u), 0x08C8CEF0u);
-    add_with_pairs(game, func_08C031D8, object, 0x08CA687Cu, frame.at(0xE8u), 0x08C8CEE0u);
+    add_with_pairs(game, func_08C03728, object, text_08CA6A84, frame.at(0x188u), method_08C8CF80);
+    add_with_pairs(game, func_08C03728, object, text_08CA67CC, frame.at(0x178u), method_08C8CF70);
+    add_with_pairs(game, func_08C03728, object, text_08CA67D8, frame.at(0x168u), method_08C8CF60);
+    add_with_pairs(game, func_08C0305C, object, text_08CA67E4, frame.at(0x158u), method_08C8CF50);
+    add_with_pairs(game, func_08C0305C, object, text_08CA67F8, frame.at(0x148u), method_08C8CF40);
+    add_with_pairs(game, func_08C0305C, object, text_08CA6804, frame.at(0x138u), method_08C8CF30);
+    add_with_pairs(game, func_08C031D8, object, text_08CA6838, frame.at(0x128u), method_08C8CF20);
+    add_with_pairs(game, func_08C031D8, object, text_08CA6848, frame.at(0x118u), method_08C8CF10);
+    add_with_pairs(game, func_08C031D8, object, text_08CA6850, frame.at(0x108u), method_08C8CF00);
+    add_with_pairs(game, func_08C031D8, object, text_08CA686C, frame.at(0xF8u), method_08C8CEF0);
+    add_with_pairs(game, func_08C031D8, object, text_08CA687C, frame.at(0xE8u), method_08C8CEE0);
 
-    func_08B878E8(game, object, 0x08CA6890u, 0x089D0BE0u, 0x089D0BE0u);
+    func_08B878E8(game, object, text_08CA6890, 0x089D0BE0u, 0x089D0BE0u);
 
-    add_with_pairs(game, func_08C031D8, object, 0x08CA6858u, frame.at(0xD8u), 0x08C8CED0u);
-    add_with_pairs(game, func_08C0305C, object, 0x08CA6810u, frame.at(0xC8u), 0x08C8CEC0u);
-    add_with_pairs(game, func_08C0305C, object, 0x08CA6820u, frame.at(0xB8u), 0x08C8CEB0u);
-    add_with_pairs(game, func_08C0305C, object, 0x08CA682Cu, frame.at(0xA8u), 0x08C8CEA0u);
-    copy_pair(game, frame.at(0x98u), 0x08C8CE90u);
-    copy_pair(game, frame.at(0x90u), 0x08C8CE88u);
-    func_08C02EE0(game, object, 0x08CA68A4u, frame.at(0x98u), frame.at(0x90u));
+    add_with_pairs(game, func_08C031D8, object, text_08CA6858, frame.at(0xD8u), method_08C8CED0);
+    add_with_pairs(game, func_08C0305C, object, text_08CA6810, frame.at(0xC8u), method_08C8CEC0);
+    add_with_pairs(game, func_08C0305C, object, text_08CA6820, frame.at(0xB8u), method_08C8CEB0);
+    add_with_pairs(game, func_08C0305C, object, text_08CA682C, frame.at(0xA8u), method_08C8CEA0);
+    copy_pair(game, frame.at(0x98u), method_08C8CE90);
+    copy_pair(game, frame.at(0x90u), method_08C8CE88);
+    func_08C02EE0(game, object, text_08CA68A4, frame.at(0x98u), frame.at(0x90u));
 
-    func_08B878E8(game, object, 0x08CA6A90u, 0x089D2EC4u, 0x089D2EC4u);
-    func_08B878E8(game, object, 0x08CA6AA0u, 0x089D2FCCu, 0x089D2FCCu);
-    func_08B878E8(game, object, 0x08CA6AB0u, 0x089D30D4u, 0x089D30D4u);
+    func_08B878E8(game, object, text_08CA6A90, 0x089D2EC4u, 0x089D2EC4u);
+    func_08B878E8(game, object, text_08CA6AA0, 0x089D2FCCu, 0x089D2FCCu);
+    func_08B878E8(game, object, text_08CA6AB0, 0x089D30D4u, 0x089D30D4u);
 
     static constexpr u32 handlers[][2] = {
-        {0x08CA6AC0u, 0x089D0D4Cu}, {0x08CA6ACCu, 0x089D0E28u}, {0x08CA6AD8u, 0x089CDD40u}, {0x08CA6AE8u, 0x089D0F04u},
-        {0x08CA6AF8u, 0x089D02B8u}, {0x08CA6B08u, 0x089D0F94u}, {0x08CA6B18u, 0x089CF6D4u}, {0x08CA6B28u, 0x089D1118u},
-        {0x08CA6B38u, 0x089CEEBCu}, {0x08CA6B48u, 0x089D11E4u}, {0x08CA6B5Cu, 0x089CED30u}, {0x08CA6B70u, 0x089D12B0u},
-        {0x08CA6B84u, 0x089CEBA4u}, {0x08CA6B98u, 0x089D137Cu}, {0x08CA6BA8u, 0x089CEA18u}, {0x08CA6BB8u, 0x089D1448u},
-        {0x08CA6BC8u, 0x089CE750u}, {0x08CA6BD8u, 0x089D1514u}, {0x08CA6BECu, 0x089CE5C4u}, {0x08CA6C00u, 0x089CFDA0u},
-        {0x08CA6C10u, 0x089CF2B0u},
+        {text_08CA6AC0, 0x089D0D4Cu}, {text_08CA6ACC, 0x089D0E28u}, {text_08CA6AD8, 0x089CDD40u}, {text_08CA6AE8, 0x089D0F04u},
+        {text_08CA6AF8, 0x089D02B8u}, {text_08CA6B08, 0x089D0F94u}, {text_08CA6B18, 0x089CF6D4u}, {text_08CA6B28, 0x089D1118u},
+        {text_08CA6B38, 0x089CEEBCu}, {text_08CA6B48, 0x089D11E4u}, {text_08CA6B5C, 0x089CED30u}, {text_08CA6B70, 0x089D12B0u},
+        {text_08CA6B84, 0x089CEBA4u}, {text_08CA6B98, 0x089D137Cu}, {text_08CA6BA8, 0x089CEA18u}, {text_08CA6BB8, 0x089D1448u},
+        {text_08CA6BC8, 0x089CE750u}, {text_08CA6BD8, 0x089D1514u}, {text_08CA6BEC, 0x089CE5C4u}, {text_08CA6C00, 0x089CFDA0u},
+        {text_08CA6C10, 0x089CF2B0u},
     };
     for (const auto &entry : handlers) func_08B87108(game, object, entry[0], entry[1]);
 
-    copy_pair(game, address_of(local_88), 0x08C8CE80u);
-    func_08C034DC(game, object, 0x08CA6C20u, &local_88);
+    copy_pair(game, address_of(local_88), method_08C8CE80);
+    func_08C034DC(game, object, text_08CA6C20, &local_88);
 
-    func_08B878E8(game, object, 0x08CA68B4u, 0x089D15E0u, 0x089D15E0u);
+    func_08B878E8(game, object, text_08CA68B4, 0x089D15E0u, 0x089D15E0u);
 
-    add_with_pairs(game, func_08C0305C, object, 0x08CA68C4u, frame.at(0x80u), 0x08C8CE78u);
-    add_with_pairs(game, func_08C0305C, object, 0x08CA68D0u, frame.at(0x70u), 0x08C8CE68u);
-    add_with_pairs(game, func_08C0305C, object, 0x08CA68DCu, frame.at(0x60u), 0x08C8CE58u);
-    add_with_pairs(game, func_08C0305C, object, 0x08CA68ECu, frame.at(0x50u), 0x08C8CE48u);
-    add_with_pairs(game, func_08C0305C, object, 0x08CA6C2Cu, frame.at(0x40u), 0x08C8CE38u);
-    add_with_pairs(game, func_08C031D8, object, 0x08CA68FCu, frame.at(0x30u), 0x08C8CE28u);
-    add_with_pairs(game, func_08C0305C, object, 0x08CA690Cu, frame.at(0x20u), 0x08C8CE18u);
+    add_with_pairs(game, func_08C0305C, object, text_08CA68C4, frame.at(0x80u), method_08C8CE78);
+    add_with_pairs(game, func_08C0305C, object, text_08CA68D0, frame.at(0x70u), method_08C8CE68);
+    add_with_pairs(game, func_08C0305C, object, text_08CA68DC, frame.at(0x60u), method_08C8CE58);
+    add_with_pairs(game, func_08C0305C, object, text_08CA68EC, frame.at(0x50u), method_08C8CE48);
+    add_with_pairs(game, func_08C0305C, object, text_08CA6C2C, frame.at(0x40u), method_08C8CE38);
+    add_with_pairs(game, func_08C031D8, object, text_08CA68FC, frame.at(0x30u), method_08C8CE28);
+    add_with_pairs(game, func_08C0305C, object, text_08CA690C, frame.at(0x20u), method_08C8CE18);
 
-    func_08B878E8(game, object, 0x08CA6C34u, 0x089D2FCCu, 0x089D2FCCu);
-    func_08B878E8(game, object, 0x08CA6C48u, 0x089D30D4u, 0x089D30D4u);
+    func_08B878E8(game, object, text_08CA6C34, 0x089D2FCCu, 0x089D2FCCu);
+    func_08B878E8(game, object, text_08CA6C48, 0x089D30D4u, 0x089D30D4u);
 
-    copy_pair(game, frame.at(0x10u), 0x08C8CE08u);
-    copy_pair(game, frame.at(0x8u), 0x08C8CE00u);
-    return func_08C02EE0(game, object, 0x08CA68A4u, frame.at(0x10u), frame.at(0x8u));
+    copy_pair(game, frame.at(0x10u), method_08C8CE08);
+    copy_pair(game, frame.at(0x8u), method_08C8CE00);
+    return func_08C02EE0(game, object, text_08CA68A4, frame.at(0x10u), frame.at(0x8u));
 }
 
 } // namespace gt::game

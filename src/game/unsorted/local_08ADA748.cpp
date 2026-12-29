@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08C92.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08AF.hpp"
@@ -32,72 +35,72 @@ u32 lookup_getter(Game &game, u32 a0, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u3
 } // namespace
 
 GT_FUNCTION(0x08ADA748u, func_08ADA748, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08AD9E74u, 0x08C90C68u, Load::Half, 0x10u, 0u);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08AD9E74u, text_08C90C68, Load::Half, 0x10u, 0u);
 }
 
 // func_08ADAF7C with other constants:
 GT_FUNCTION(0x08ADAF4Cu, func_08ADAF4C, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08AD9E74u, 0x08C90D04u, Load::Byte, 0x14u, 0u);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08AD9E74u, text_08C90D04, Load::Byte, 0x14u, 0u);
 }
 
 GT_FUNCTION(0x08ADAF7Cu, func_08ADAF7C, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08AD9E74u, 0x08C90D10u, Load::Byte, 0x15u, 0u);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08AD9E74u, text_08C90D10, Load::Byte, 0x15u, 0u);
 }
 
 GT_FUNCTION(0x08ADB248u, func_08ADB248, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08AD9E74u, 0x08C90D3Cu, Load::Byte, 0x17u, 0u);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08AD9E74u, text_08C90D3C, Load::Byte, 0x17u, 0u);
 }
 
 GT_FUNCTION(0x08ADBB1Cu, func_08ADBB1C, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADB278u, 0x08C90DF4u, Load::Word, 0x14u, 0u);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADB278u, text_08C90DF4, Load::Word, 0x14u, 0u);
 }
 
 GT_FUNCTION(0x08ADBD28u, func_08ADBD28, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADB278u, 0x08C90E4Cu, Load::Word, 0x1A4u, 0u);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADB278u, text_08C90E4C, Load::Word, 0x1A4u, 0u);
 }
 
 GT_FUNCTION(0x08ADC2E8u, func_08ADC2E8, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADB278u, 0x08C90EACu, Load::Word, 0x198u, 0u);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADB278u, text_08C90EAC, Load::Word, 0x198u, 0u);
 }
 
 GT_FUNCTION(0x08ADC318u, func_08ADC318, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADB278u, 0x08C90EB8u, Load::Byte, 0x10u, 0u);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADB278u, text_08C90EB8, Load::Byte, 0x10u, 0u);
 }
 
 GT_FUNCTION(0x08ADC9D0u, func_08ADC9D0, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADB278u, 0x08C90F34u, Load::Word, 0x30u, 0u);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADB278u, text_08C90F34, Load::Word, 0x30u, 0u);
 }
 
 GT_FUNCTION(0x08AE0B7Cu, func_08AE0B7C, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADDCD4u, 0x08C91214u, Load::Word, 0x94u, 0u);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADDCD4u, text_08C91214, Load::Word, 0x94u, 0u);
 }
 
 GT_FUNCTION(0x08AE0CA8u, func_08AE0CA8, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADDCD4u, 0x08C9123Cu, Load::Word, 0xD0u, 0u);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADDCD4u, text_08C9123C, Load::Word, 0xD0u, 0u);
 }
 
 GT_FUNCTION(0x08AE0D98u, func_08AE0D98, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADDCD4u, 0x08C91268u, Load::UnsignedByte, 0xE4u, 0xFFFFFFFFu);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADDCD4u, text_08C91268, Load::UnsignedByte, 0xE4u, 0xFFFFFFFFu);
 }
 
 GT_FUNCTION(0x08AE0DC8u, func_08AE0DC8, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADDCD4u, 0x08C91280u, Load::UnsignedByte, 0xE5u, 0xFFFFFFFFu);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADDCD4u, text_08C91280, Load::UnsignedByte, 0xE5u, 0xFFFFFFFFu);
 }
 
 GT_FUNCTION(0x08AE0E50u, func_08AE0E50, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADDCD4u, 0x08C912B0u, Load::Byte, 0xE6u, 0xFFFFFFFFu);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADDCD4u, text_08C912B0, Load::Byte, 0xE6u, 0xFFFFFFFFu);
 }
 
 GT_FUNCTION(0x08AE0E80u, func_08AE0E80, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADDCD4u, 0x08C912CCu, Load::Byte, 0xE7u, 0xFFFFFFFFu);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADDCD4u, text_08C912CC, Load::Byte, 0xE7u, 0xFFFFFFFFu);
 }
 
 GT_FUNCTION(0x08AE1CF0u, func_08AE1CF0, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADDCD4u, 0x08C913BCu, Load::Half, 0xEAu, 0xFFFFFFFFu);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08ADDCD4u, text_08C913BC, Load::Half, 0xEAu, 0xFFFFFFFFu);
 }
 
 GT_FUNCTION(0x08AF09B0u, func_08AF09B0, Word, (Game &game, u32 a0, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08AEFD90u, 0x08C926B8u, Load::Word, 0x24u, 0xFFFFFFFFu);
+    return lookup_getter(game, a0, a2, a3, a4, a5, a6, a7, 0x08AEFD90u, text_08C926B8, Load::Word, 0x24u, 0xFFFFFFFFu);
 }
 
 } // namespace gt::game

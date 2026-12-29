@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/08A0.hpp"
@@ -56,8 +58,8 @@ void finish_member(Game &game, u32 self, u32 member) {
 } // namespace
 
 GT_FUNCTION(0x089A81C4u, func_089A81C4, Void, (Game &game, Ptr<Object_089A6C20> self, Ptr<Object_08809BB0_1> arg)) {
-    constexpr u32 kMutex = 0x08CF4994u;
-    constexpr u32 kEmptyRefGlobal = 0x08CF6ED8u;
+    constexpr u32 kMutex = data_08CF4994;
+    constexpr u32 kEmptyRefGlobal = &g_08CF6ED8;
     Frame frame(game, 0xA0u);
 
     const Ptr<Object_089A81C4_target> target = func_089A717C(game, self);

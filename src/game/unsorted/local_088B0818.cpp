@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D75.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
@@ -27,7 +28,7 @@ void release_counted(Game &game, u32 control) {
 }
 
 void release_string(Game &game, u32 chars, u32 allocator) {
-    constexpr u32 kEmptyRep = 0x08D75298u;
+    constexpr u32 kEmptyRep = data_08D75298;
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyRep) return;
     if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;

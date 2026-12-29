@@ -1,4 +1,6 @@
 // Functions from 08C6C000 on, in address order.
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08C6.hpp"
@@ -48,7 +50,7 @@ GT_FUNCTION(0x08C6E03Cu, func_08C6E03C, Word, (Game &game, Ptr<Object_08C59B3C> 
 // Builds in the string at `output` the result of formatting each NUL-separated piece of a pattern (made from [begin, end)) with `source`,
 // keeping the NULs between the pieces. The text buffers are taken from the stack. Returns `output`.
 GT_FUNCTION(0x08C6F004u, func_08C6F004, Word, (Game &game, Ptr<Object_08C6F004> output, u32 source, Ptr<u8> begin, u32 end)) {
-    constexpr u32 kEmptyRep = 0x08D77498u;
+    constexpr u32 kEmptyRep = &g_08D77498;
     GT_FRAME(0x50u);
     const u32 base = frame.at(0u);
     const SavedAndReloaded saved(game, frame, {{30u, 0x40u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {16u, 0x20u},
@@ -57,7 +59,7 @@ GT_FUNCTION(0x08C6F004u, func_08C6F004, Word, (Game &game, Ptr<Object_08C6F004> 
     func_08C74968(game, base + 4u, begin, end, base + 2u);
     Ptr<u8> pattern = word(game, base + 4u);
     const u32 pattern_length = word(game, pattern - 0xCu);
-    const u32 fill = u8_at(game, 0x08CDBE28u);
+    const u32 fill = g_08CDBE28;
     output->f0 = kEmptyRep + 0xCu;
     const u32 pattern_end = pattern + pattern_length;
     u32 span = (end - begin) << 1;
@@ -115,7 +117,7 @@ GT_FUNCTION(0x08C6F55Cu, func_08C6F55C, Word, (Game &game, Ptr<Object_08C6F458> 
 }
 
 GT_FUNCTION(0x08C6F628u, func_08C6F628, Void, (Game &game, Ptr<Object_08C6F458> self)) {
-    self->f0[0u] = 0x08CDBDF0u;
+    self->f0[0u] = methods_08CDBDF0;
     {
         GT_FRAME(0x10u);
         func_08B5D34C(game, address_of(self->f1C));
@@ -265,7 +267,7 @@ GT_FUNCTION(0x08C6FA80u, func_08C6FA80, Word, (Game &game, Ptr<u32> self, Ptr<u3
 // the word at +0x24 to -1 and the word at +0x20 to a1.
 GT_FUNCTION(0x08C6FD74u, func_08C6FD74, Void, (Game &game, Ptr<Object_08C6F458> self, Ptr<Object_08B6197C_1> arg)) {
     GT_FRAME(0x10u);
-    self->f0[0u] = 0x08CDBDF0u;
+    self->f0[0u] = methods_08CDBDF0;
     self->f0[1u] = 0u;
     self->f0[2u] = 0u;
     self->f0[3u] = 0u;
@@ -274,14 +276,14 @@ GT_FUNCTION(0x08C6FD74u, func_08C6FD74, Void, (Game &game, Ptr<Object_08C6F458> 
     self->f0[6u] = 0u;
     func_08B5E0EC(game, address_of(self->f1C));
     self->f24 = 0xFFFFFFFFu;
-    self->f0[0u] = 0x08CDBD28u;
+    self->f0[0u] = methods_08CDBD28;
     self->f20 = arg;
 }
 
 // func_08C6FDE4: the record at a0 is set up (vtable, zeroed words), a base call on a0+0x1C, then its vtable and fields.
 GT_FUNCTION(0x08C6FDE4u, func_08C6FDE4, Word, (Game &game, Ptr<Object_08C6F458> self, Ptr<Object_08B6197C_1> a1)) {
     GT_FRAME(0x10u);
-    self->f0[0u] = 0x08CDBDF0u;
+    self->f0[0u] = methods_08CDBDF0;
     self->f0[1u] = 0u;
     self->f0[2u] = 0u;
     self->f0[3u] = 0u;
@@ -290,13 +292,13 @@ GT_FUNCTION(0x08C6FDE4u, func_08C6FDE4, Word, (Game &game, Ptr<Object_08C6F458> 
     self->f0[6u] = 0u;
     func_08B5E0EC(game, address_of(self->f1C));
     self->f24 = 0xFFFFFFFFu;
-    self->f0[0u] = 0x08CDBD28u;
+    self->f0[0u] = methods_08CDBD28;
     self->f20 = a1;
-    return 0x08CDBD28u;
+    return methods_08CDBD28;
 }
 
 GT_FUNCTION(0x08C6FE54u, func_08C6FE54, Void, (Game &game, Ptr<Object_08C6F458> a0)) {
-    a0->f0[0u] = 0x08CDBDF0u;
+    a0->f0[0u] = methods_08CDBDF0;
     func_08B5D34C(game, address_of(a0->f1C));
 }
 

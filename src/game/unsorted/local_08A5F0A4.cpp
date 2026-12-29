@@ -1,4 +1,13 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08C8F.hpp"
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CB3.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -58,7 +67,7 @@ u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
 
     const u32 built = word(game, scratch);
     const u32 block = built - 0xCu;
-    if (block != 0x08D74FD0u) {
+    if (block != &g_08D74FD0) {
         const u32 cleanup = func_08B60804(game, built - 0x4u, 0xFFFFFFFFu);
         if (static_cast<s32>(cleanup) <= 0) func_08B8542C(game, block);
     }
@@ -70,8 +79,8 @@ u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
     if (previous != 0u) gt_core_object_release_weak(game, previous);
 
     put(game, owner + 0x38u, replacement);
-    func_08B8850C(game, owner, 0x08CF6F14u, spec.setup_a);
-    func_08B8A004(game, owner, 0x08CF6F24u, spec.setup_b);
+    func_08B8850C(game, owner, &g_08CF6F14, spec.setup_a);
+    func_08B8A004(game, owner, table_08CF6F24, spec.setup_b);
     func_08B878E8(game, owner, spec.tag_c, spec.setup_c, spec.setup_c);
 
     GT_LOCAL(u32, table_copy, 8u);
@@ -79,7 +88,7 @@ u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
 
     u32 pointer = table_copy;
     u32 result = word(game, pointer);
-    if (result != word(game, 0x08CF6FDCu)) {
+    if (result != g_08CF6FDC) {
         u32 argument = frame.at(0xCu);
         u32 next = frame.at(0x14u);
         do {
@@ -88,7 +97,7 @@ u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
             argument += 0xCu;
             result = word(game, pointer);
             next += 0xCu;
-        } while (result != word(game, 0x08CF6FDCu));
+        } while (result != g_08CF6FDC);
     }
     return result;
 }
@@ -97,37 +106,37 @@ u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
 
 // Rebuilds the owner's table and runs the 0x08C1F298 visitor over each entry until the sentinel.
 GT_FUNCTION(0x08A5F0A4u, func_08A5F0A4, Word, (Game &game, Ptr<Object_08808D54> owner)) {
-    return owner_rebuild(game, owner, {0x08CB00E8u, 0x08A5E0C8u, 0x08A5DD38u, 0x08A5D8E0u, 0x08CB00F0u, 0x08C8EA94u, 0x08C1F298u});
+    return owner_rebuild(game, owner, {text_08CB00E8, 0x08A5E0C8u, 0x08A5DD38u, 0x08A5D8E0u, text_08CB00F0, data_08C8EA94, 0x08C1F298u});
 }
 
 // Rebuilds the owner's table and runs the 0x08C1F4C8 visitor over each entry until the sentinel.
 GT_FUNCTION(0x08A608E4u, func_08A608E4, Word, (Game &game, Ptr<Object_08808D54> owner)) {
-    return owner_rebuild(game, owner, {0x08CB0160u, 0x08A5FC4Cu, 0x08A5F8F0u, 0x08A5F50Cu, 0x08CB0168u, 0x08C8EBE8u, 0x08C1F4C8u});
+    return owner_rebuild(game, owner, {text_08CB0160, 0x08A5FC4Cu, 0x08A5F8F0u, 0x08A5F50Cu, text_08CB0168, data_08C8EBE8, 0x08C1F4C8u});
 }
 
 // Rebuilds the owner's table and runs the 0x08C24E6C visitor over each entry until the sentinel.
 GT_FUNCTION(0x08A7414Cu, func_08A7414C, Word, (Game &game, Ptr<Object_08808D54> owner)) {
-    return owner_rebuild(game, owner, {0x08CB0C10u, 0x08A7350Cu, 0x08A73208u, 0x08A72E4Cu, 0x08CB0C18u, 0x08C8EEC4u, 0x08C24E6Cu});
+    return owner_rebuild(game, owner, {text_08CB0C10, 0x08A7350Cu, 0x08A73208u, 0x08A72E4Cu, text_08CB0C18, data_08C8EEC4, 0x08C24E6Cu});
 }
 
 // Rebuilds the owner's table and runs the 0x08C29AD8 visitor over each entry until the sentinel.
 GT_FUNCTION(0x08A841F4u, func_08A841F4, Word, (Game &game, Ptr<Object_08808D54> owner)) {
-    return owner_rebuild(game, owner, {0x08CB16F4u, 0x08A83340u, 0x08A82FB0u, 0x08A82C30u, 0x08CB16FCu, 0x08C8F1F8u, 0x08C29AD8u});
+    return owner_rebuild(game, owner, {text_08CB16F4, 0x08A83340u, 0x08A82FB0u, 0x08A82C30u, text_08CB16FC, data_08C8F1F8, 0x08C29AD8u});
 }
 
 // Rebuilds the owner's table and runs the 0x08C2A294 visitor over each entry until the sentinel.
 GT_FUNCTION(0x08A86910u, func_08A86910, Word, (Game &game, Ptr<Object_08808D54> owner)) {
-    return owner_rebuild(game, owner, {0x08CB1884u, 0x08A85CDCu, 0x08A85980u, 0x08A855E0u, 0x08CB1888u, 0x08C8F394u, 0x08C2A294u});
+    return owner_rebuild(game, owner, {text_08CB1884, 0x08A85CDCu, 0x08A85980u, 0x08A855E0u, text_08CB1888, data_08C8F394, 0x08C2A294u});
 }
 
 // Rebuilds the owner's table and runs the 0x08C2D750 visitor over each entry until the sentinel.
 GT_FUNCTION(0x08A96EC0u, func_08A96EC0, Word, (Game &game, Ptr<Object_08808D54> owner)) {
-    return owner_rebuild(game, owner, {0x08CB2250u, 0x08A96280u, 0x08A95F7Cu, 0x08A95BC0u, 0x08CB2258u, 0x08C8F830u, 0x08C2D750u});
+    return owner_rebuild(game, owner, {text_08CB2250, 0x08A96280u, 0x08A95F7Cu, 0x08A95BC0u, text_08CB2258, data_08C8F830, 0x08C2D750u});
 }
 
 // Rebuilds the owner's table and runs the 0x08C377C8 visitor over each entry until the sentinel.
 GT_FUNCTION(0x08AB102Cu, func_08AB102C, Word, (Game &game, Ptr<Object_08808D54> owner)) {
-    return owner_rebuild(game, owner, {0x08CB3AE0u, 0x08AB03ECu, 0x08AB00E8u, 0x08AAFD0Cu, 0x08CB3AE8u, 0x08C90018u, 0x08C377C8u});
+    return owner_rebuild(game, owner, {text_08CB3AE0, 0x08AB03ECu, 0x08AB00E8u, 0x08AAFD0Cu, text_08CB3AE8, data_08C90018, 0x08C377C8u});
 }
 
 } // namespace gt::game

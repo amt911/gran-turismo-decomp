@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089A6F84 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF4.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/shared.hpp"
@@ -21,10 +22,10 @@ using namespace structured;
 GT_FUNCTION(0x089A6F84u, func_089A6F84, Void, (Game &game, Ptr<Object_089A6C20> self, u32 value)) {
     {
         GT_FRAME(0x10u);
-        gt_libc_page_heap_heap_lock(game, 0x08CF4994u);
+        gt_libc_page_heap_heap_lock(game, data_08CF4994);
         self->f1C = value;
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF4994u);
+    gt_libc_page_heap_heap_unlock(game, data_08CF4994);
 }
 
 // Forwards (a0, a2, a3) to 0x08978080: the second argument is dropped and the last two move down one.
@@ -47,7 +48,7 @@ GT_FUNCTION(0x089A9300u, func_089A9300, Word, (Game &game)) {
 // writes +0xFA = 1 unless both flags are zero; tail-calls the unlock.
 GT_FUNCTION(0x089AA9BCu, func_089AA9BC, Word, (Game &game, Ptr<Object_089773D0_2> object, float x, float y)) {
     GT_FRAME(0x20u);
-    const u32 lock = 0x08CF4A2Cu;
+    const u32 lock = data_08CF4A2C;
     gt_libc_page_heap_heap_lock(game, lock);
     if (object->fF8 == 0u) object->fE4 = x;
     if (object->fF9 == 0u) object->fE8 = y;
@@ -76,7 +77,7 @@ GT_FUNCTION(0x089AA9BCu, func_089AA9BC, Word, (Game &game, Ptr<Object_089773D0_2
 // flags, and writes +0xFA = 1 unless both flags are zero; tail-calls the unlock.
 GT_FUNCTION(0x089AAA94u, func_089AAA94, Word, (Game &game, Ptr<Object_089773D0_2> self, float dx, float dy)) {
     GT_FRAME(0x20u);
-    const u32 lock = 0x08CF4A2Cu;
+    const u32 lock = data_08CF4A2C;
     gt_libc_page_heap_heap_lock(game, lock);
     if (self->fF8 == 0u) self->fE4 += dx;
     if (self->fF9 == 0u) self->fE8 += dy;

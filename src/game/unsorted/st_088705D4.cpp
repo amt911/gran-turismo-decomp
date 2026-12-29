@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088705D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/shared.hpp"
@@ -77,8 +80,8 @@ GT_FUNCTION(0x088829A0u, func_088829A0, Void, (Game &game, Ptr<Object_088829A0> 
             call_virtual(game, object, 0x2Cu, {object});
             put(game, self + offset, 0u);
         }
-        self->f54 = 0x08CC2590u;
-        self->f58 = 0x08CC26B4u;
+        self->f54 = methods_08CC2590;
+        self->f58 = methods_08CC26B4;
         if (self + 0xDCu != 0u) {
             for (u32 offset = 0x12Cu; offset != 0xDCu;) {
                 offset -= 0x14u;
@@ -91,8 +94,8 @@ GT_FUNCTION(0x088829A0u, func_088829A0, Void, (Game &game, Ptr<Object_088829A0> 
                 call_virtual(game, self + offset, 0u, {self + offset});
             }
         }
-        self->f54 = 0x08CBF428u;
-        self->f58 = 0x08CC16A0u;
+        self->f54 = methods_08CBF428;
+        self->f58 = methods_08CC16A0;
         block = self->f50;
         if (block == 0u) {
             return;

@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08C95.hpp"
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/08A0.hpp"
 #include "gt/types/08B4.hpp"
@@ -43,7 +47,7 @@ u32 tail_virtual_578(Game &game, u32 self, u32 slot, u32 argument) {
 GT_FUNCTION(0x0886978Cu, func_0886978C, Void, (Game &game, Ptr<Object_0886978C> self, u32 value)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, self);
-    const Ptr<Object_0886E008> object = func_0886A020(game, address_of(self->f1B0), 0x08C9F650u, 0u);
+    const Ptr<Object_0886E008> object = func_0886A020(game, address_of(self->f1B0), text_08C9F650, 0u);
     if (object != 0u) func_0886E008(game, object, value);
     frame.close();
     gt_libc_page_heap_heap_unlock(game, self);
@@ -76,7 +80,7 @@ GT_FUNCTION(0x08A0F15Cu, func_08A0F15C, Word, (Game &game, u32 self)) {
 // 1-3 of the group) or func_08A0F0CC / func_08A0F114 (positions 4 and 5) with (self).
 GT_FUNCTION(0x08A0F1B4u, func_08A0F1B4, Word, (Game &game, Ptr<Object_089D83F4> self)) {
     const u32 kind = bit_field(self->f60, 20u, 4u);
-    const u32 address = 0x08C8E090u + kind * 4u;
+    const u32 address = methods_08C8E090 + kind * 4u;
     if (kind == 0u) return address;
     {
         GT_FRAME(0x10u);
@@ -96,7 +100,7 @@ GT_FUNCTION(0x08A0F1B4u, func_08A0F1B4, Word, (Game &game, Ptr<Object_089D83F4> 
 // (positions 1-3 of the group) or func_08A0F0CC / func_08A0F114 (positions 4 and 5) with (self).
 GT_FUNCTION(0x08A0F344u, func_08A0F344, Word, (Game &game, Ptr<Object_08A0F344> self)) {
     const u32 mode = self->f63 & 0xFu;
-    const u32 address = 0x08C8E0D0u + mode * 4u;
+    const u32 address = methods_08C8E0D0 + mode * 4u;
     if (mode == 0u) return address;
     {
         GT_FRAME(0x10u);
@@ -113,17 +117,17 @@ GT_FUNCTION(0x08A0F344u, func_08A0F344, Word, (Game &game, Ptr<Object_08A0F344> 
 
 // Builds, once, the table of 14 pairs from the (index, a, b) triples; returns the flag byte if already built, else 1.
 GT_FUNCTION(0x08B4956Cu, func_08B4956C, Word, (Game &game)) {
-    if (u8_at(game, 0x08D69598u) != 0u) return 0x08D70000u;
-    Ptr<Object_08B4956C_triple> triple = 0x08C9550Cu;
+    if (g_08D69598 != 0u) return 0x08D70000u;
+    Ptr<Object_08B4956C_triple> triple = &g_08C9550C;
     for (u32 i = 0u; i != 14u; ++i, ++triple) {
         const u32 index = triple->f0;
         const u32 first = triple->f4;
         const u32 second = triple->f8;
-        const Ptr<Object_08B4956C_entry> entry = index * 8u + 0x08D69528u;
+        const Ptr<Object_08B4956C_entry> entry = index * 8u + data_08D69528;
         entry->f4 = second;
         entry->f0 = first;
     }
-    put8(game, 0x08D69598u, 1u);
+    g_08D69598 = 1u;
     return 1u;
 }
 

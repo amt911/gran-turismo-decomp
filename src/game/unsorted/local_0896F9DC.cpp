@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA2.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
@@ -76,12 +77,12 @@ u32 object_call(Game &game, u32 self, u32 item, u32 value, u32 literal) {
 
 // Builds the object from the holder at self+0x60 with the given literal and invokes its 0xCC slot; returns child result.
 GT_FUNCTION(0x0896F9DCu, func_0896F9DC, Word, (Game &game, Ptr<Object_0896F9DC> self, u32 item, u32 value)) {
-    return object_call(game, self, item, value, 0x08CA2B30u);
+    return object_call(game, self, item, value, text_08CA2B30);
 }
 
 // Builds the object from the holder at self+0x60 with the given literal and invokes its 0xCC slot; returns child result.
 GT_FUNCTION(0x0896FE3Cu, func_0896FE3C, Word, (Game &game, Ptr<Object_0896F9DC> self, Ptr<Object_08809BB0_1> item, u32 value)) {
-    return object_call(game, self, item, value, 0x08CA2B48u);
+    return object_call(game, self, item, value, text_08CA2B48);
 }
 
 } // namespace gt::game

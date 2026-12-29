@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/shared.hpp"
@@ -38,7 +39,7 @@ u64 owner_slot_query(Game &game, u32 self, u32 slot) {
 // Stores a vtable, calls the method at +0x2C on the object's sub-object (when set), then the second object's
 // method at slot 0 with the first object as the record; both pointers are cleared. Returns the second vtable.
 GT_FUNCTION(0x08870FBCu, func_08870FBC, Word, (Game &game, Ptr<Object_0886FA90> self)) {
-    self->f0 = 0x08CBF948u;
+    self->f0 = methods_08CBF948;
     GT_FRAME(0x10u);
     const Ptr<Object_088737EC> first_obj = self->fC;
     const u32 x = word(game, first_obj + 0x80u);
@@ -53,8 +54,8 @@ GT_FUNCTION(0x08870FBCu, func_08870FBC, Word, (Game &game, Ptr<Object_0886FA90> 
         self->fC = 0u;
         self->f10 = 0u;
     }
-    self->f0 = 0x08CBF428u;
-    return 0x08CBF428u;
+    self->f0 = methods_08CBF428;
+    return methods_08CBF428;
 }
 
 // Calls func_0890EFC0, then drops a reference on the object at +4; when the counts reach zero it calls the

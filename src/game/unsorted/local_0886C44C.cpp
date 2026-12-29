@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
@@ -15,7 +16,7 @@ namespace {
 
 void release_counted_map(Game &game, u32 text, u32 slot) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D75298u) return;
+    if (header == data_08D75298) return;
     const s32 count = static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
     if (count <= 0) func_08B93554(game, header);
 }
@@ -51,7 +52,7 @@ GT_FUNCTION(0x0886C44Cu, func_0886C44C, Void, (Game &game, Ptr<Object_0886C44C> 
     }
     if (insert) {
         const u32 pair_value = frame.at(0x18u);
-        put(game, frame.at(8u), 0x08D75298u + 0xCu);
+        put(game, frame.at(8u), table_08D752A4);
         func_08B9432C(game, pair_value, pointer_cast<Object_088B0AA0>(&key));
         func_08B9432C(game, frame.at(0x1Cu), frame.at(8u));
         node = func_08B94A58(game, map, found, pair_value);

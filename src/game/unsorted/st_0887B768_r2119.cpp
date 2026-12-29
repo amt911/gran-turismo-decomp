@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0887B768 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C89.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0888.hpp"
@@ -80,12 +81,12 @@ GT_FUNCTION(0x0887B768u, func_0887B768, Word, (Game &game, Ptr<Object_0887AA74> 
     const u32 counter = word(game, pool + 0x24u);
     put(game, pool + 0x24u, with_bit_field(counter, (counter << 2 >> 2) + 1u, 0u, 30u));
     func_0887B40C(game, record + 0x2Cu, 0u, 0u);
-    put(game, frame.at(0u), word(game, 0x08C89830u));
-    put(game, frame.at(4u), word(game, 0x08C89830u + 4u));
-    put(game, frame.at(8u), word(game, 0x08C89830u + 8u));
-    put(game, frame.at(0xCu), word(game, 0x08C89824u));
-    put(game, frame.at(0x10u), word(game, 0x08C89824u + 4u));
-    put(game, frame.at(0x14u), word(game, 0x08C89824u + 8u));
+    put(game, frame.at(0u), g_08C89830);
+    put(game, frame.at(4u), g_08C89834);
+    put(game, frame.at(8u), g_08C89838);
+    put(game, frame.at(0xCu), g_08C89824);
+    put(game, frame.at(0x10u), g_08C89828);
+    put(game, frame.at(0x14u), g_08C8982C);
     const Ptr<Object_08891080_2> owner = word(game, pool);
     call_virtual(game, owner, 0x24u, {owner, slot, word(game, frame.at(0u)), owner, word(game, frame.at(4u)), word(game, frame.at(8u)), word(game, frame.at(0x14u))});
     const Ptr<Object_08891080_2> reloaded = word(game, pool);

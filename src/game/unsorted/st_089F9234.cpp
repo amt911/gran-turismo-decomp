@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089F9234 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/functions/089F.hpp"
@@ -20,19 +23,19 @@ GT_FUNCTION(0x089F9234u, func_089F9234, Void, (Game &game, Ptr<Object_089F7C44> 
     const Saved callers(game.rt, game.ctx, frame, {{18u, 0x38u}, {16u, 0x30u}, {19u, 0x3Cu}, {31u, 0x40u}, {17u, 0x34u}});
     GT_LOCAL(Object_089F7BD4_1, temporary, 4u);
     const u32 record = frame.at(0x14u);
-    const u32 empty_header = 0x08D74FD0u;
+    const u32 empty_header = &g_08D74FD0;
     func_089FA09C(game, pointer_cast<Object_089F9B34>(&temporary));
 
     const Ptr<Object_089F9234_table> table = source->f0;
     put(game, frame.at(0x18u), empty_header + 0xCu);
     put(game, frame.at(0x1Cu), 0xFFFFFFFFu);
-    put(game, record, 0x08CCFCB0u);
+    put(game, record, methods_08CCFCB0);
     put(game, frame.at(0x20u), address_of(temporary));
     call_pointer(game, table->f8, {source, record, table});
 
     const u32 text = word(game, frame.at(0x18u));
     const u32 header = text - 0xCu;
-    put(game, record, 0x08CCD990u);
+    put(game, record, methods_08CCD990);
       // still in v0 for the callees when the string is the empty one
     if (header != empty_header) {
         const s32 remaining = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));

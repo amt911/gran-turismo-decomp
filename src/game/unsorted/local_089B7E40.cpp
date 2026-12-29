@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAD.hpp"
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089A.hpp"
@@ -22,7 +26,7 @@ using namespace structured;
 namespace {
 
 void drop_string_reference(Game &game, Frame &frame, u32 data) {
-    constexpr u32 kEmptyStreamText = 0x08D74FD0u;
+    constexpr u32 kEmptyStreamText = &g_08D74FD0;
     const u32 representation = data - 0xCu;
     if (representation == kEmptyStreamText) return;
     const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
@@ -245,37 +249,37 @@ GT_FUNCTION(0x08A1BA98u, MVoucher_indexLoadFile, Void, (Game &game, u32 out, u32
 // 0x08A3DC54: registers a script object (builds its string 0x08CAD8CC, then ten `target(object, name, callback)` registrations: 0x08B8850C, 0x08B8A004 and eight 0x08B87108).
 GT_FUNCTION(0x08A3DC54u, func_08A3DC54, Word, (Game &game, Ptr<Object_08A3DC54> a0)) {
     constexpr Step steps[] = {
-        {0x08B8850Cu, StepKind::Callback, 0x08CF6F14u, 0x08A3E6BCu, 0u},
-        {0x08B8A004u, StepKind::Callback, 0x08CF6F24u, 0x08A3E424u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD918u, 0x08A3E424u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD920u, 0x08A3DA14u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD928u, 0x08A3E350u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD938u, 0x08A3E250u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD93Cu, 0x08A3E02Cu, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD948u, 0x08A3DE1Cu, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD954u, 0x08A3D940u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CAD964u, 0x08A3D8F0u, 0u},
+        {0x08B8850Cu, StepKind::Callback, &g_08CF6F14, 0x08A3E6BCu, 0u},
+        {0x08B8A004u, StepKind::Callback, table_08CF6F24, 0x08A3E424u, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CAD918, 0x08A3E424u, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CAD920, 0x08A3DA14u, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CAD928, 0x08A3E350u, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CAD938, 0x08A3E250u, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CAD93C, 0x08A3E02Cu, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CAD948, 0x08A3DE1Cu, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CAD954, 0x08A3D940u, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CAD964, 0x08A3D8F0u, 0u},
     };
-    return register_script_object(game, a0, 0x30u, 0x08CAD8CCu, steps, std::size(steps));
+    return register_script_object(game, a0, 0x30u, text_08CAD8CC, steps, std::size(steps));
 }
 
 // 0x08A7EF54: registers a script object (builds its string 0x08CB13D8, then twelve registrations: 0x08B8850C, 0x08B8A004, one 0x08B878E8 with the callback also as a3, nine 0x08B87108).
 GT_FUNCTION(0x08A7EF54u, func_08A7EF54, Word, (Game &game, Ptr<Object_08A3DC54> a0)) {
     constexpr Step steps[] = {
-        {0x08B8850Cu, StepKind::Callback, 0x08CF6F14u, 0x08A7FCD0u, 0u},
-        {0x08B8A004u, StepKind::Callback, 0x08CF6F24u, 0x08A7D140u, 0u},
-        {0x08B878E8u, StepKind::SameThird, 0x08CB13E0u, 0x08A7F258u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB13E8u, 0x08A7F140u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB13F0u, 0x08A7CEC8u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB1400u, 0x08A7CD30u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB140Cu, 0x08A7C6D4u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB141Cu, 0x08A7CFE8u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB142Cu, 0x08A7EB58u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB1434u, 0x08A7FBE8u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB1444u, 0x08A7E2B0u, 0u},
-        {0x08B87108u, StepKind::Callback, 0x08CB1454u, 0x08A7D3CCu, 0u},
+        {0x08B8850Cu, StepKind::Callback, &g_08CF6F14, 0x08A7FCD0u, 0u},
+        {0x08B8A004u, StepKind::Callback, table_08CF6F24, 0x08A7D140u, 0u},
+        {0x08B878E8u, StepKind::SameThird, text_08CB13E0, 0x08A7F258u, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CB13E8, 0x08A7F140u, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CB13F0, 0x08A7CEC8u, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CB1400, 0x08A7CD30u, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CB140C, 0x08A7C6D4u, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CB141C, 0x08A7CFE8u, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CB142C, 0x08A7EB58u, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CB1434, 0x08A7FBE8u, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CB1444, 0x08A7E2B0u, 0u},
+        {0x08B87108u, StepKind::Callback, text_08CB1454, 0x08A7D3CCu, 0u},
     };
-    return register_script_object(game, a0, 0x20u, 0x08CB13D8u, steps, std::size(steps));
+    return register_script_object(game, a0, 0x20u, text_08CB13D8, steps, std::size(steps));
 }
 
 GT_FUNCTION(0x08B78180u, func_08B78180, Void, (Game &game, Ptr<u8> buffer, u32 size, Ptr<Object_08B6197C_1> reader)) {

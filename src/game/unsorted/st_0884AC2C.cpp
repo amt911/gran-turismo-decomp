@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0884AC2C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9D.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0889.hpp"
@@ -30,7 +33,7 @@ static void assign_integer_016(Runtime &rt, AllegrexContext &ctx, u32 output, u3
 static u32 resolve_016(Runtime &rt, AllegrexContext &ctx, u32 holder) {
     call(rt, ctx, 0x088547C4u, {holder, argument(ctx, 1)});
     const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08C9D3BCu});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08C9D3BC});
     const u32 converted = call(rt, ctx, 0x08854678u, {object});
     call(rt, ctx, guest::holder_destroy, {holder});
     return converted;
@@ -64,16 +67,16 @@ static void register_block_016(Runtime &rt, AllegrexContext &ctx, u32 output, u3
     call(rt, ctx, 0x08A52AB8u, {handle, word(rt, list_address), block, 0xFFFFFFFFu, 0x0884F734u, 0u});
     if (output != handle) call(rt, ctx, guest::holder_reset, {output, word(rt, handle)});
     call(rt, ctx, guest::holder_destroy, {handle});
-    const u32 count = word(rt, 0x08CE2CECu) + 1u;
-    put(rt, 0x08CE2CECu, count);
+    const u32 count = word(rt, &g_08CE2CEC) + 1u;
+    put(rt, &g_08CE2CEC, count);
     give(ctx, count);
 }
 
 // Drops one reference of the string whose characters are at `characters`; the shared empty string is left alone.
 static void release_string_016(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 scratch) {
     const u32 header = characters - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }

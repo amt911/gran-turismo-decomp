@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B09C54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D47.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
@@ -16,7 +17,7 @@ using namespace structured;
 // Tail-calls 0x08B1F7B4(0x08D47414, self + 0x2C) when self is non-null; returns self (v0) otherwise.
 GT_FUNCTION(0x08B09C54u, func_08B09C54, Word, (Game &game, u32 self)) {
     if (self == 0u) return self;
-    return func_08B1F7B4(game, 0x08D47414u, self + 0x2Cu);
+    return func_08B1F7B4(game, &g_08D47414, self + 0x2Cu);
 }
 
 // Calls 0x08B09264(self, value), then tail-calls 0x08B09298(self, value).
@@ -31,7 +32,7 @@ GT_FUNCTION(0x08B0A0CCu, func_08B0A0CC, Void, (Game &game, Ptr<Object_088D4768_1
 // Tail-calls 0x08B1F9B4(0x08D47414, self + 0x2C) when self is non-null; returns self (v0) otherwise.
 GT_FUNCTION(0x08B0A1CCu, func_08B0A1CC, Word, (Game &game, Ptr<Object_088E49C8_1> self)) {
     if (self == 0u) return self;
-    return func_08B1F9B4(game, 0x08D47414u, address_of(self->f2C));
+    return func_08B1F9B4(game, &g_08D47414, address_of(self->f2C));
 }
 
 // Under the mutex at self+0x48 (guest::heap_lock / guest::heap_unlock), walks the 16-slot ring at self from index +4 toward

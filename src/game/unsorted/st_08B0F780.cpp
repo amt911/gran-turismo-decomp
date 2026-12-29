@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B0F780 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C92.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/08B1.hpp"
@@ -82,15 +84,15 @@ GT_FUNCTION(0x08B0F920u, func_08B0F920, Void, (Game &game, u32 destination, u32 
 // 0x08D47498 and clears the byte at 0x08D47495.
 GT_FUNCTION(0x08B106F0u, func_08B106F0, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08B106F0_next> node = word(game, 0x08D47460u); node != 0u;) {
+    for (Ptr<Object_08B106F0_next> node = g_08D47460; node != 0u;) {
         const u32 object = node->f0;
         const Ptr<Object_08B106F0_next> next = node->f8;
         const u32 answer = call_virtual(game, object, 0x34u, {object, node}).v0;
-        const u32 kept = word(game, 0x08D47498u);
-        put(game, 0x08D47498u, answer != 0u ? answer : kept);
+        const u32 kept = g_08D47498;
+        g_08D47498 = answer != 0u ? answer : kept;
         node = next;
     }
-    put8(game, 0x08D47495u, 0u);
+    g_08D47495 = 0u;
     return 0x08D40000u;
 }
 
@@ -133,10 +135,10 @@ GT_FUNCTION(0x08B1094Cu, func_08B1094C, Word, (Game &game, u32, Ptr<Object_08B10
 // `selector` (a0) zero answers the greatest one; else the first non-zero one whose virtual +0x1C accepts the selector.
 GT_FUNCTION(0x08B11148u, func_08B11148, DoubleWord, (Game &game, u32 selector)) {
     GT_FRAME(0x30u);
-    func_08B34888(game, 0x08D47468u);
+    func_08B34888(game, &g_08D47468);
     u32 best_low = 0u;
     u32 best_high = 0u;
-    for (Ptr<Object_08B11148_node> node = word(game, 0x08D47460u); node != 0u; node = node->f8) {
+    for (Ptr<Object_08B11148_node> node = g_08D47460; node != 0u; node = node->f8) {
         const u32 object = node->f0;
         const GuestResult both = call_virtual(game, object, 0x24u, {object});
         const u32 low = both.v0;
@@ -152,7 +154,7 @@ GT_FUNCTION(0x08B11148u, func_08B11148, DoubleWord, (Game &game, u32 selector)) 
             best_high = high;
         }
     }
-    func_08B34B24(game, 0x08D47468u);
+    func_08B34B24(game, &g_08D47468);
     return pair(best_low, best_high);
 }
 
@@ -160,7 +162,7 @@ GT_FUNCTION(0x08B11148u, func_08B11148, DoubleWord, (Game &game, u32 selector)) 
 // entry, or on a miss 0, or (bit 0 of the table header) the entry before the insertion point.
 GT_FUNCTION(0x08B130D4u, func_08B130D4, Word, (Game &game, Ptr<Object_08B0CE24>, Ptr<Object_08B1257C> table, Ptr<u8> text, u32 length)) {
     GT_FRAME(0x40u);
-    const u32 fold = 0x08C92BC0u;
+    const u32 fold = table_08C92BC0;
     const u32 header_high = u8_at(game, fold + table->f1);
     const u32 header = u8_at(game, fold + table->f0) | header_high << 8;
     u32 high = bit_field(header, 1, 11);
@@ -244,9 +246,9 @@ GT_FUNCTION(0x08B14864u, func_08B14864, Word, (Game &game, Ptr<Object_08B0CE24> 
         return result;
     }
     func_08B1065C(game, self, request);
-    gt_libc_page_heap_heap_lock(game, 0x08D477F0u);
-    const Ptr<Object_08B14864_cell> cell = func_08B2B7D8(game, 0x08D477D4u);
-    gt_libc_page_heap_heap_unlock(game, 0x08D477F0u);
+    gt_libc_page_heap_heap_lock(game, &g_08D477F0);
+    const Ptr<Object_08B14864_cell> cell = func_08B2B7D8(game, &g_08D477D4);
+    gt_libc_page_heap_heap_unlock(game, &g_08D477F0);
     cell->f0 = result;
     u32 offset = index * 64u;
     if (s32_at(game, address_of(slot)) < 0) offset += word(game, self + 0x254u);

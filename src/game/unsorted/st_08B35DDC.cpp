@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B35DDC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/088C.hpp"
@@ -49,7 +52,7 @@ static u32 required_102(Runtime &rt, AllegrexContext &ctx, u32 object, u32 name)
 // is the second argument of the free.
 static void release_string_102(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -161,10 +164,10 @@ GT_FUNCTION(0x08A9FFD0u, func_08A9FFD0, Void, (Game &game, Ptr<u8> self, u32 val
     GT_LOCAL(u32, found, 0x10u);
     GT_LOCAL(Object_08A69B3C, key, 4u);
     func_08A9DD14(game, address_of(owner));
-    func_08A6D2D4(game, &found, 0x08CFF348u);
-    const u32 handle = required_102(game.rt, game.ctx, owner, 0x08CB277Cu);
+    func_08A6D2D4(game, &found, &g_08CFF348);
+    const u32 handle = required_102(game.rt, game.ctx, owner, text_08CB277C);
     const Ptr<u32> slot = func_08A9BD30(game, handle);
-    const u32 object = required_102(game.rt, game.ctx, *slot, 0x08CB2784u);
+    const u32 object = required_102(game.rt, game.ctx, *slot, text_08CB2784);
     func_08A69B3C(game, &key, name);
     func_08A7BFD0(game, object, address_of(found), address_of(key));
     func_08A69D68(game, &key.f0);

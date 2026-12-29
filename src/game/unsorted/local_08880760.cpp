@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBB.hpp"
+#include "gt/globals/08CC9.hpp"
+#include "gt/globals/08CD3.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08CDA.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/08A3.hpp"
@@ -43,7 +48,7 @@ GT_FUNCTION(0x089D53BCu, func_089D53BC, Word, (Game &game, u32 out)) {
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_089D503C> object = func_08A5BC20(game, 0x3Cu, 4u);
     func_089D6378(game, pointer_cast<Object_089D5B74>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
-    object->f0 = 0x08CC9888u;
+    object->f0 = methods_08CC9888;
     local_0 = object;
     func_089D5E8C(game, address_of(local_4), address_of(local_0));
     if (out != address_of(local_4)) gt_core_holder_reset(game, out, local_4);
@@ -54,7 +59,7 @@ GT_FUNCTION(0x089D53BCu, func_089D53BC, Word, (Game &game, u32 out)) {
 GT_FUNCTION(0x08A3AE60u, func_08A3AE60, Word, (Game &game, Ptr<Object_08A3A480> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CBB9A0u;
+        object->f0 = methods_08CBB9A0;
         func_08A3A6FC(game, object);
         gt_core_holder_destroy(game, object + 0x34u);
         gt_core_holder_destroy(game, address_of(object->f30));
@@ -66,7 +71,7 @@ GT_FUNCTION(0x08A3AE60u, func_08A3AE60, Word, (Game &game, Ptr<Object_08A3A480> 
 GT_FUNCTION(0x08A9425Cu, func_08A9425C, Word, (Game &game, Ptr<Object_08A93698> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CD3B28u;
+        object->f0 = pointer_cast<Object_08A93698_0>(methods_08CD3B28);
         func_08A93704(game, object);
         gt_core_holder_destroy(game, object + 0x20u);
         gt_core_holder_destroy(game, address_of(object->f1C));
@@ -78,7 +83,7 @@ GT_FUNCTION(0x08A9425Cu, func_08A9425C, Word, (Game &game, Ptr<Object_08A93698> 
 GT_FUNCTION(0x08B0C844u, func_08B0C844, Word, (Game &game, Ptr<Object_08AC0290_1> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CD7B80u;
+        object->f0 = methods_08CD7B80;
         func_08B0C778(game, object);
         func_08B0DDF0(game, address_of(object->f20));
     }
@@ -89,7 +94,7 @@ GT_FUNCTION(0x08B0C844u, func_08B0C844, Word, (Game &game, Ptr<Object_08AC0290_1
 GT_FUNCTION(0x08B447D4u, func_08B447D4, Word, (Game &game, Ptr<Object_08B08450> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CDA9A0u;
+        object->f0 = pointer_cast<Object_088EAB7C_vtable>(methods_08CDA9A0);
         func_08B404C8(game, object);
         func_08B28DC4(game, object + 0x12Cu);
         func_08B2C3BC(game, address_of(object->fCC));

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AF4F84 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08CE0.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B5.hpp"
@@ -40,7 +42,7 @@ GT_FUNCTION(0x08AF6FE0u, func_08AF6FE0, Void, (Game &game, Ptr<Object_08AF6FE0> 
 
 // Returns 0 when the float argument is above the threshold at 0x08CE0A14, 1 when above half of it, 2 when above a quarter, else 3.
 GT_FUNCTION(0x08AF826Cu, func_08AF826C, Word, (Game &game, float value)) {
-    const float threshold = float_at(game, 0x08CE0A14u);
+    const float threshold = g_08CE0A14;
     if (threshold < value) {
         return 0u;
     }
@@ -77,10 +79,10 @@ GT_FUNCTION(0x08AFAC20u, func_08AFAC20, Word, (Game &game, Ptr<Object_08AFA3F0> 
 
 // Initialises the object at a0: vtable 0x08CD7798 at +0, zeros at +4..+0x20, 1.0f at +0x24 (f0 = 1.0f).
 GT_FUNCTION(0x08AFB324u, func_08AFB324, Word, (Game &game, Ptr<Object_08AFB068> object)) {
-    object->f0 = 0x08CD7798u;
+    object->f0 = methods_08CD7798;
     object->f24 = 1.0f;
     for (u32 offset = 4u; offset < 0x24u; offset += 4u) put(game, object + offset, 0u);
-    return 0x08CD7798u;
+    return methods_08CD7798;
 }
 
 } // namespace gt::game

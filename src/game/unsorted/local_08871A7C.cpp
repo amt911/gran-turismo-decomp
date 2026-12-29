@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08C8A.hpp"
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/0892.hpp"
@@ -87,7 +92,7 @@ GT_FUNCTION(0x08871A7Cu, func_08871A7C, Void, (Game &game, Ptr<Object_08871A7C> 
     if (func_0886B444(game, self->f8, 4u) != 0u) tween_restart(game, rig_slot->f0 + 4u, 0u);
     Ptr<Object_08871A7C_first> first = address_of(rig_slot->f0->f4);
     if (!(first->f1C < first->f14) &&
-        first->f18 == float_at(game, 0x08D75378u)) {
+        first->f18 == g_08D75378) {
         func_0890AF20(game, camera, scratch);
         put(game, rig_slot->f0 + 4u, word(game, scratch));
     }
@@ -126,7 +131,7 @@ GT_FUNCTION(0x08871A7Cu, func_08871A7C, Void, (Game &game, Ptr<Object_08871A7C> 
         call_virtual(game, scene, 0xB8u, {scene, 2u, scratch});
         func_0887C90C(game);
         for (u32 i = 0u; i < 6u; ++i) {
-            call_virtual(game, scene, 0xB8u, {scene, word(game, 0x08C8918Cu + i * 4u), scratch});
+            call_virtual(game, scene, 0xB8u, {scene, table_08C8918C[i], scratch});
             func_0887C914(game);
         }
         const float answer_5 = call_slot(game, scene, 0xBCu, {scene}).f0;
@@ -161,7 +166,7 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, Ptr<Object_08920C68> 
     const auto copy = [&](u32 to, u32 from) {
         for (u32 i = 0u; i < 16u; i += 4u) put(game, to + i, word(game, from + i));
     };
-    constexpr u32 kScale = 0x08CDDD68u;
+    constexpr u32 kScale = &g_08CDDD68;
     const Ptr<Object_08920064_result> owner = self->fC->f244;
     copy(at(0x3Cu), call_virtual(game, owner, 0x38u, {owner}).v0);
     func_08B4A8D4(game, at(0x3Cu), at(0x3Cu), address_of(self->f10));
@@ -192,7 +197,7 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, Ptr<Object_08920C68> 
     func_08B4F3B0(game, turn, -matrix->f54);
     const Ptr<float> lanes = at(0x7Cu);
     func_08B4A774(game, lanes, turn, at(0x6Cu));
-    const float low = -float_at(game, 0x08C8A638u);
+    const float low = -g_08C8A638;
     bool flagged = false;
     for (u32 i = 0u; i < 3u; ++i) {
         put(game, at(i * 4u), 0u);
@@ -293,7 +298,7 @@ GT_FUNCTION(0x08B20DB0u, func_08B20DB0, Word, (Game &game, Ptr<Object_08B20D10> 
     const auto has = [&](u32 set, u32 flag) { return func_08B21410(game, set, flag) != 0u; };
     if (listed) {
         const u32 other = flag_set(0x08B20A78u, at(0x4B0u));
-        for (Ptr<Object_08B20DB0_entry> entry = 0x08CE0A34u; u32(entry->f0) != 0xFFFFu; ++entry) {
+        for (Ptr<Object_08B20DB0_entry> entry = &g_08CE0A34; u32(entry->f0) != 0xFFFFu; ++entry) {
             const u32 key = entry->f0;
             func_08B21758(game, flags, key, func_08B21410(game, other, entry->f2));
         }

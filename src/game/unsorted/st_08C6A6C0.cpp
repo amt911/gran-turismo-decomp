@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C6A6C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/types/shared.hpp"
@@ -113,16 +114,16 @@ GT_FUNCTION(0x08C6FF80u, func_08C6FF80, Word, (Game &game, Ptr<Object_08C6FF80> 
     const Ptr<Object_08B6534C> part = address_of(object->f4);
     GT_FRAME(0x10u);
     func_08B65660(game, part);
-    object->f4.f0 = 0x08CDBDA8u;
+    object->f4.f0 = methods_08CDBDA8;
     part->f74 = 0u;
     part->f84 = 0u;
-    object->f0 = 0x08CDBD94u;
+    object->f0 = methods_08CDBD94;
     part->f70 = 0u;
     part->f75 = 0u;
     part->f78 = 0u;
     part->f7C = 0u;
     part->f80 = 0u;
-    return 0x08CDBD94u;
+    return methods_08CDBD94;
 }
 
 // Writes through the sink at +0x78 of the stream's virtual base (virtual 0x30, data a1, count a2); a short write sets the

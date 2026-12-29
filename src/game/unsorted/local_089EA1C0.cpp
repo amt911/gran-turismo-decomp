@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089E.hpp"
@@ -315,8 +316,8 @@ GT_FUNCTION(0x089EA1C0u, func_089EA1C0, Void, (Game &game, Ptr<Object_089699D8> 
         }
         GT_LOCAL(u32, low_holder, 0x30u);   // s7
         GT_LOCAL(u32, high_holder, 0x34u);  // fp
-        func_08A983D8(game, &low_holder, 0x08CF6ED8u);
-        func_08A983D8(game, &high_holder, 0x08CF6ED8u);
+        func_08A983D8(game, &low_holder, &g_08CF6ED8);
+        func_08A983D8(game, &high_holder, &g_08CF6ED8);
 
         // ---- 0x9E8: the cells of the new window that were already visible count down (func_089E716C, func_089E7020);
         // the ones outside the previous window are marked and placed.

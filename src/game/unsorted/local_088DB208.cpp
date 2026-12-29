@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/08A1.hpp"
@@ -92,7 +94,7 @@ GT_FUNCTION(0x08AB3420u, adhoc_init_2AF034_readLine, Void, (Game &game, u32 out,
     gt_core_holder_destroy(game, &local_4);
     const u32 temporary = local_C;
     const u32 head = temporary - 0xCu;
-    if (head != 0x08D74FD0u) {
+    if (head != &g_08D74FD0) {
         const u32 result = func_08B60804(game, temporary - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(result) <= 0) func_08B8542C(game, head);
     }
@@ -101,7 +103,7 @@ GT_FUNCTION(0x08AB3420u, adhoc_init_2AF034_readLine, Void, (Game &game, u32 out,
 // strcasecmp: folds bytes through the ctype table at 0x08C96BD9 while equal and nonzero, then returns
 // fold(first) - fold(second) in v0 and the last second byte + 0x20 in v1.
 GT_FUNCTION(0x08B7B8C4u, func_08B7B8C4, DoubleWord, (Game &game, u32 first, u32 second)) {
-    constexpr Ptr<u8> table = 0x08C96BD9u;
+    constexpr Ptr<u8> table = table_08C96BD9;
     u32 c1 = *Ptr<u8>{first};
     u32 c2;
     const auto fold_signed = [&](u32 byte) {

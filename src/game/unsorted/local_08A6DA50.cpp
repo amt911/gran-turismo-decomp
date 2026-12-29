@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B7.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -41,7 +42,7 @@ void compare_member_string(Game &game, u32 object, u32 result, u32 passed_on, u3
     if (result != address_of(local_8)) gt_core_holder_reset(game, result, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 header = local_4;
-    if (header - 0xCu != 0x08D74FD0u) {
+    if (header - 0xCu != &g_08D74FD0) {
         const u32 released = func_08B60804(game, header - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(released) <= 0) func_08B8542C(game, header - 0xCu);
     }

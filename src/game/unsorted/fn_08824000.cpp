@@ -1,4 +1,11 @@
 // Functions from 08824000 on, in address order.
+#include "gt/globals/08C99.hpp"
+#include "gt/globals/08C9A.hpp"
+#include "gt/globals/08CBD.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08CEA.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/0885.hpp"
@@ -18,7 +25,7 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x0882462Cu, func_0882462C, Word, (Game &game)) {
-    return word(game, 0x08CE2B34u);
+    return g_08CE2B34;
 }
 
 GT_FUNCTION(0x08824638u, func_08824638, Word, (Game &game)) {
@@ -26,13 +33,13 @@ GT_FUNCTION(0x08824638u, func_08824638, Word, (Game &game)) {
     u32 answer = 0u;
     GT_FRAME(0x10u);
     answer = func_08A9212C(game); result = answer;
-    put(game, 0x08CE2B34u, answer);
+    g_08CE2B34 = answer;
     return result;
 }
 
 GT_FUNCTION(0x0882465Cu, func_0882465C, Word, (Game &game)) {
-    put(game, 0x08CE2B34u, 0u);
-    return ((0x08CE2B34u + 0x8000u) & 0xFFFF0000u);
+    g_08CE2B34 = 0u;
+    return ((data_08CEAB34) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08824668u, func_08824668, Word, (Game &game)) {
@@ -44,7 +51,7 @@ GT_FUNCTION(0x08824670u, func_08824670, Word, (Game &game, Ptr<Object_08824670> 
     u32 result = 0u;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CBD458u;
+    self->f0 = methods_08CBD458;
     const Ptr<Object_0885C3C8> block = static_cast<u32>(func_08B62344(game, 0x30u));
     result = func_0885C5C0(game, block);
     self->f14 = block;
@@ -54,7 +61,7 @@ GT_FUNCTION(0x08824670u, func_08824670, Word, (Game &game, Ptr<Object_08824670> 
 GT_FUNCTION(0x088246C0u, func_088246C0, Void, (Game &game, Ptr<Object_08824670> self)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CBD458u;
+    self->f0 = methods_08CBD458;
     const Ptr<Object_0885C3C8> block = static_cast<u32>(func_08B62344(game, 0x30u));
     func_0885C5C0(game, block);
     self->f14 = block;
@@ -69,7 +76,7 @@ GT_FUNCTION(0x08824718u, func_08824718, Word, (Game &game, u32 phase, u32 priori
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return func_08A92114(game, 0x08CE2B20u, 0x08C99B08u, 0x18u, 0x08824638u, 0x088257FCu, 0x0882465Cu);
+        return func_08A92114(game, &g_08CE2B20, text_08C99B08, 0x18u, 0x08824638u, 0x088257FCu, 0x0882465Cu);
     }
     return 0xFFFFu;
 }
@@ -79,7 +86,7 @@ GT_FUNCTION(0x08824774u, func_08824774, Void, (Game &game, u32 a0)) {
     {
         u32 slot = frame.at(0x0u);
         const u32 self = a0;
-        put(game, slot, word(game, 0x08CE2B3Cu));
+        put(game, slot, g_08CE2B3C);
         func_08A53224(game, self, slot);
     }
 }
@@ -125,7 +132,7 @@ GT_FUNCTION(0x08824838u, func_08824838, Word, (Game &game, Ptr<u32> out, Ptr<Obj
 }
 
 GT_FUNCTION(0x088248E4u, func_088248E4, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    func_08A76AB4(game, out, 0x08CF6ED8u);  // a holder that holds nothing
+    func_08A76AB4(game, out, &g_08CF6ED8);  // a holder that holds nothing
     func_08824838(game, out, source);
 }
 
@@ -245,18 +252,18 @@ GT_FUNCTION(0x08824FC0u, func_08824FC0, Void, (Game &game, Ptr<u32> out)) {
 }
 
 GT_FUNCTION(0x08825010u, func_08825010, Word, (Game &game, Ptr<Object_08824670> self)) {
-    self->f0 = 0x08CBD458u;
+    self->f0 = methods_08CBD458;
     return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08825020u, func_08825020, Word, (Game &game, Ptr<Object_08824670> self)) {
-    self->f0 = 0x08CBD458u;
+    self->f0 = methods_08CBD458;
     return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
 }
 
 // func_08835DA0 with other constants:
 GT_FUNCTION(0x08825030u, func_08825030, Void, (Game &game, Ptr<Object_08824670> self)) {
-    self->f0 = 0x08CBD458u;
+    self->f0 = methods_08CBD458;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -269,35 +276,35 @@ GT_FUNCTION(0x08825030u, func_08825030, Void, (Game &game, Ptr<Object_08824670> 
 // reference to the handle of func_08A76A94 at +0x38, then registers its constructor, destructor, methods and properties by name.
 GT_FUNCTION(0x0882506Cu, func_0882506C, Word, (Game &game, Ptr<Object_08808D54> self)) {
     static constexpr u32 methods[][2] = {
-        {0x08C99B94u, 0x08824E88u}, {0x08C99BA4u, 0x08825848u}, {0x08C99BB0u, 0x088258D4u}, {0x08C99BBCu, 0x08824E38u},
-        {0x08C99BC8u, 0x08824DA0u}, {0x08C99BD8u, 0x08825960u}, {0x08C99BE8u, 0x08825AE8u}, {0x08C99BF0u, 0x08824D50u},
-        {0x08C99BFCu, 0x08825B74u}, {0x08C99C10u, 0x08824D00u}, {0x08C99C20u, 0x08825C00u}, {0x08C99C30u, 0x08824CB0u},
-        {0x08C99C38u, 0x08825FE4u}, {0x08C99C44u, 0x08824C60u}, {0x08C99C54u, 0x08826070u}, {0x08C99C60u, 0x08824C10u},
-        {0x08C99C70u, 0x08824BC0u}, {0x08C99C84u, 0x08824B70u}, {0x08C99C9Cu, 0x08824B20u}, {0x08C99CB8u, 0x088260FCu},
-        {0x08C99CD0u, 0x08824AD0u}, {0x08C99CE4u, 0x088261CCu}, {0x08C99CF8u, 0x0882629Cu}, {0x08C99D08u, 0x08826328u},
-        {0x08C99D24u, 0x088263B4u}, {0x08C99D38u, 0x08826440u}, {0x08C99D4Cu, 0x0882650Cu}, {0x08C99D64u, 0x08826628u},
-        {0x08C99D7Cu, 0x08826700u}, {0x08C99D94u, 0x088249F8u}, {0x08C99DACu, 0x088267D0u}, {0x08C99DBCu, 0x08824924u},
-        {0x08C99DCCu, 0x0882689Cu}, {0x08C99DDCu, 0x08826968u}, {0x08C99DF4u, 0x08826A4Cu}, {0x08C99E0Cu, 0x08826B80u},
-        {0x08C99E28u, 0x08826C50u}, {0x08C99E48u, 0x08826D9Cu}, {0x08C99E64u, 0x08826E68u}, {0x08C99E80u, 0x08826FB8u},
-        {0x08C99E9Cu, 0x088270E8u}, {0x08C99EB8u, 0x08827200u}, {0x08C99ED4u, 0x0882736Cu}, {0x08C99EF0u, 0x088274C0u},
-        {0x08C99F08u, 0x0882758Cu}, {0x08C99F24u, 0x08827658u}, {0x08C99F38u, 0x08827758u}, {0x08C99F4Cu, 0x08827890u},
-        {0x08C99F60u, 0x088279A4u}, {0x08C99F7Cu, 0x08827AB4u}, {0x08C99F94u, 0x08827B98u}, {0x08C99FACu, 0x08827D0Cu},
-        {0x08C99FC4u, 0x08827E7Cu}, {0x08C99FE0u, 0x08827F50u}, {0x08C99FFCu, 0x08828024u}, {0x08C9A018u, 0x088280F8u},
-        {0x08C9A038u, 0x088281CCu}, {0x08C9A058u, 0x088282A0u},
+        {text_08C99B94, 0x08824E88u}, {text_08C99BA4, 0x08825848u}, {text_08C99BB0, 0x088258D4u}, {text_08C99BBC, 0x08824E38u},
+        {text_08C99BC8, 0x08824DA0u}, {text_08C99BD8, 0x08825960u}, {text_08C99BE8, 0x08825AE8u}, {text_08C99BF0, 0x08824D50u},
+        {text_08C99BFC, 0x08825B74u}, {text_08C99C10, 0x08824D00u}, {text_08C99C20, 0x08825C00u}, {text_08C99C30, 0x08824CB0u},
+        {text_08C99C38, 0x08825FE4u}, {text_08C99C44, 0x08824C60u}, {text_08C99C54, 0x08826070u}, {text_08C99C60, 0x08824C10u},
+        {text_08C99C70, 0x08824BC0u}, {text_08C99C84, 0x08824B70u}, {text_08C99C9C, 0x08824B20u}, {text_08C99CB8, 0x088260FCu},
+        {text_08C99CD0, 0x08824AD0u}, {text_08C99CE4, 0x088261CCu}, {text_08C99CF8, 0x0882629Cu}, {text_08C99D08, 0x08826328u},
+        {text_08C99D24, 0x088263B4u}, {text_08C99D38, 0x08826440u}, {text_08C99D4C, 0x0882650Cu}, {text_08C99D64, 0x08826628u},
+        {text_08C99D7C, 0x08826700u}, {text_08C99D94, 0x088249F8u}, {text_08C99DAC, 0x088267D0u}, {text_08C99DBC, 0x08824924u},
+        {text_08C99DCC, 0x0882689Cu}, {text_08C99DDC, 0x08826968u}, {text_08C99DF4, 0x08826A4Cu}, {text_08C99E0C, 0x08826B80u},
+        {text_08C99E28, 0x08826C50u}, {text_08C99E48, 0x08826D9Cu}, {text_08C99E64, 0x08826E68u}, {text_08C99E80, 0x08826FB8u},
+        {text_08C99E9C, 0x088270E8u}, {text_08C99EB8, 0x08827200u}, {text_08C99ED4, 0x0882736Cu}, {text_08C99EF0, 0x088274C0u},
+        {text_08C99F08, 0x0882758Cu}, {text_08C99F24, 0x08827658u}, {text_08C99F38, 0x08827758u}, {text_08C99F4C, 0x08827890u},
+        {text_08C99F60, 0x088279A4u}, {text_08C99F7C, 0x08827AB4u}, {text_08C99F94, 0x08827B98u}, {text_08C99FAC, 0x08827D0Cu},
+        {text_08C99FC4, 0x08827E7Cu}, {text_08C99FE0, 0x08827F50u}, {text_08C99FFC, 0x08828024u}, {text_08C9A018, 0x088280F8u},
+        {text_08C9A038, 0x088281CCu}, {text_08C9A058, 0x088282A0u},
     };
     static constexpr u32 properties[][2] = {
-        {0x08C9A074u, 0x08828374u}, {0x08C9A080u, 0x08828494u}, {0x08C9A090u, 0x088285ACu}, {0x08C9A0A0u, 0x088286B8u},
-        {0x08C9A0B4u, 0x088287C4u}, {0x08C9A0CCu, 0x088288DCu}, {0x08C9A0E0u, 0x0882897Cu}, {0x08C9A0F8u, 0x08828A1Cu},
-        {0x08C9A108u, 0x08828ABCu}, {0x08C9A114u, 0x08828BA4u}, {0x08C9A124u, 0x08828C8Cu},
+        {text_08C9A074, 0x08828374u}, {text_08C9A080, 0x08828494u}, {text_08C9A090, 0x088285ACu}, {text_08C9A0A0, 0x088286B8u},
+        {text_08C9A0B4, 0x088287C4u}, {text_08C9A0CC, 0x088288DCu}, {text_08C9A0E0, 0x0882897Cu}, {text_08C9A0F8, 0x08828A1Cu},
+        {text_08C9A108, 0x08828ABCu}, {text_08C9A114, 0x08828BA4u}, {text_08C9A124, 0x08828C8Cu},
     };
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
     const u32 set_name = self->f0->f108;
-    func_08B85EB8(game, name, 0x08C99B4Cu, frame.at(1u));
+    func_08B85EB8(game, name, text_08C99B4C, frame.at(1u));
     call_pointer(game, set_name, {self, name});
     const u32 text = word(game, name);
     const u32 representation = text - 0xCu;
-    if (representation != 0x08D74FD0u) {
+    if (representation != &g_08D74FD0) {
         if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, representation);
     }
     const Ptr<Object_08808D54> handle = func_08A76A94(game);
@@ -305,8 +312,8 @@ GT_FUNCTION(0x0882506Cu, func_0882506C, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, handle);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08825808u);
-    func_08B8A004(game, self, 0x08CF6F24u, 0x08824710u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08825808u);
+    func_08B8A004(game, self, table_08CF6F24, 0x08824710u);
     for (const auto &method : methods) func_08B87108(game, self, method[0], method[1]);
     u32 last = 0u;
     for (const auto &property : properties) last = func_08B878E8(game, self, property[0], property[1], property[1]);

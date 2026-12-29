@@ -1,4 +1,6 @@
 // Functions from 08AA4000 on, in address order.
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08AA.hpp"
@@ -53,7 +55,7 @@ GT_FUNCTION(0x08AA45F8u, func_08AA45F8, Void, (Game &game, u32 a0)) {
     {
         u32 slot = frame.at(0x0u);
         const u32 self = a0;
-        func_08B85EB8(game, self, 0x08CB2D80u, slot);
+        func_08B85EB8(game, self, table_08CB2D80, slot);
     }
 }
 
@@ -73,8 +75,8 @@ GT_FUNCTION(0x08AA462Cu, func_08AA462C, Word, (Game &game, u32 result, Ptr<u32> 
             const u32 offset2 = word(game, vt2 - 0xCu);
             u32 a0 = result;
             if (offset2 < r) {
-                a0 = 0x08CB2D84u;
-                func_08B5AEDC(game, 0x08CB2D84u);
+                a0 = pointer_cast<u32>(text_08CB2D84);
+                func_08B5AEDC(game, text_08CB2D84);
             }
             func_08B8D96C(game, a0, pointer_cast<Object_08B8D8B4_1>(s0), r, 0xFFFFFFFFu);
         }
@@ -111,8 +113,8 @@ GT_FUNCTION(0x08AA4748u, func_08AA4748, Void, (Game &game, u32 out, Ptr<u32> pat
     Ptr<Object_08AA4748_start> start = buffer;
     if ((c - 65u < 26u || c - 97u < 26u) && s8_at(game, buffer + 1u) == ':') start = frame.at(3u);
     if (u32 at = func_08B7C9E4(game, address_of(start->f0), '/'); at == 0u) {
-        start->f1 = u8_at(game, 0x08CB2D9Du);
-        start->f0 = u8_at(game, 0x08CB2D9Cu);
+        start->f1 = g_08CB2D9D;
+        start->f0 = g_08CB2D9C;
     } else if (*Ptr<s8>{at} != '/') {
         Ptr<s8>{at}[1u] = 0u;
     } else {
@@ -149,10 +151,10 @@ GT_FUNCTION(0x08AA4850u, func_08AA4850, Void, (Game &game, u32 self, Ptr<u32> a1
 // 0x08D74FD0) and both vectors destroyed (0x08C2FBF8) and freed (0x08A5BC54). v0 = the last call's result, or the capacity in words.
 GT_FUNCTION(0x08AA4C64u, func_08AA4C64, Void, (Game &game, Ptr<Object_08AA4C64> out, Ptr<Object_08AA4C64_1> path)) {
     GT_FRAME(0x80u);
-    constexpr u32 kEmptyRep = 0x08D74FD0u;
-    constexpr u32 kDotDot = 0x08CB2DFCu;
-    constexpr u32 kDot = 0x08CB2D9Cu;
-    constexpr u32 kSlash = 0x08CB2D80u;
+    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kDotDot = text_08CB2DFC;
+    constexpr u32 kDot = &g_08CB2D9C;
+    constexpr u32 kSlash = table_08CB2D80;
     const u32 vec_a = frame.at(0x28u);  // pieces: begin, end, capacity
     const u32 vec_b = frame.at(0x34u);  // the normalised pieces
     GT_LOCAL(u32, piece, 0x18u);  // a temporary string
@@ -740,11 +742,11 @@ GT_FUNCTION(0x08AA6824u, func_08AA6824, Word, (Game &game, Ptr<Object_08AA6824> 
     self->f1C = block;
     self->f20 = block;
     self->f24 = block;
-    local_4 = 0x08D74FDCu;
+    local_4 = &g_08D74FDC;
     func_08C30E0C(game, block, 0u, &local_4);
     const u32 tail = local_4;
      // the query gets the slot word as v0
-    if (tail - 0xCu != 0x08D74FD0u) {
+    if (tail - 0xCu != &g_08D74FD0) {
         if (static_cast<s32>(func_08B60804(game, tail - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, tail - 0xCu);
         }
@@ -761,7 +763,7 @@ GT_FUNCTION(0x08AA6824u, func_08AA6824, Word, (Game &game, Ptr<Object_08AA6824> 
 GT_FUNCTION(0x08AA6908u, func_08AA6908, Void, (Game &game, Ptr<Object_08AA6908> target, Ptr<Object_08AA6908_1> source)) {
     GT_FRAME(0x10u);
     const u32 built = func_08AA65E4(game, source);
-    target->f0 = 0x08D74FDCu;
+    target->f0 = &g_08D74FDC;
     if (built != 0u) {
         func_08B86674(game, address_of(target->f0), built, 0u);
         if (signed_of(word(game, target->f0 - 4u)) >= 0) func_08B88FF8(game, pointer_cast<u32>(target));
@@ -792,7 +794,7 @@ GT_FUNCTION(0x08AA69A0u, func_08AA69A0, Word, (Game &game, Ptr<Object_08A616DC_1
 
 GT_FUNCTION(0x08AA6A4Cu, func_08AA6A4C, Word, (Game &game, Ptr<Object_08AA5D2C> writer)) {
     u32 result = 0u;
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
     GT_FRAME(0x30u);
     const u32 header = writer + 8u;
     const u32 count = writer->f4.f4.f10.f0;

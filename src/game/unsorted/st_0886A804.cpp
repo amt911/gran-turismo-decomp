@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0886A804 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
@@ -18,7 +19,7 @@ GT_FUNCTION(0x0886A804u, func_0886A804, Void, (Game &game, Ptr<Object_0886A804> 
         GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         func_0886BFC0(game, address_of(self->f4238));
-        self->f4240 = 0x08CBF6E8u;
+        self->f4240 = methods_08CBF6E8;
         func_0886D88C(game, address_of(self->f4238));
         func_08B28DC4(game, self + 0x4210u);
     }

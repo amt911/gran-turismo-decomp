@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AF802C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C92.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/functions/08AF.hpp"
@@ -38,7 +40,7 @@ GT_FUNCTION(0x08AF802Cu, func_08AF802C, Word, (Game &game, Ptr<Object_088853F0_1
 // For an index within the bounds at 0x08D4725C/0x08D47260, takes the object's 48-byte entry (+0x38) and tail calls
 // 0x08AF84B0(entry, 0, object +0x94), except that mode 1 with bit 9 of the entry set returns 1 and mode 2 without it returns 2.
 GT_FUNCTION(0x08AF8500u, func_08AF8500, Void, (Game &game, Ptr<Object_088853F0_1> object, s32 index, u32, u32, u32 mode, float f0)) {
-    const Ptr<Object_08AF8500_bounds> bounds = 0x08D4725Cu;
+    const Ptr<Object_08AF8500_bounds> bounds = pointer_cast<Object_08AF8500_bounds>(&g_08D4725C);
     if (index < bounds->f0) {
         return;
     }
@@ -84,7 +86,7 @@ GT_FUNCTION(0x08AF8750u, func_08AF8750, Word, (Game &game, Ptr<Object_08AF8750> 
         return 1u;
     }
     const u32 offset = frame.at(0u);
-    func_08B5A6F0(game, offset, 0x08C92A5Cu);
+    func_08B5A6F0(game, offset, data_08C92A5C);
     const float dx = float_at(game, offset) - sub->f0;
     put_float(game, offset, dx);
     const float dy = float_at(game, offset + 4u) - sub->f4;

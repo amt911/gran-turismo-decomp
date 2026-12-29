@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B27780 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08CE0.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -35,7 +37,7 @@ GT_FUNCTION(0x08B27780u, func_08B27780, Void, (Game &game, Ptr<Object_08B272A0> 
 
     const Ptr<Object_08B26C84> records = self->f50;
     s32 index = 0x12;
-    while (index >= 0 && records[u8_at(game, 0x08CE0C64u + static_cast<u32>(index))].f0 == 0u) --index;
+    while (index >= 0 && records[u8_at(game, data_08CE0C64 + static_cast<u32>(index))].f0 == 0u) --index;
     const s32 count = index + 1;
     const bool raised = count < 4;
     self->f54 = raised ? 4u : static_cast<u32>(count);
@@ -57,7 +59,7 @@ GT_FUNCTION(0x08B27C28u, func_08B27C28, Word, (Game &game, Ptr<Object_08B272A0> 
     if (self->f54 != 0u) {
         s32 index = 0;
         do {
-            const Ptr<Object_08B26C84> record = u8_at(game, 0x08CE0C64u + static_cast<u32>(index)) * 16u + self->f50;
+            const Ptr<Object_08B26C84> record = u8_at(game, data_08CE0C64 + static_cast<u32>(index)) * 16u + self->f50;
             const u32 value = record->fE;
             const u32 passed = func_08B278A0(game, self, value, 3u);
             ++index;
@@ -94,9 +96,9 @@ GT_FUNCTION(0x08B27C28u, func_08B27C28, Word, (Game &game, Ptr<Object_08B272A0> 
 GT_FUNCTION(0x08B27F74u, func_08B27F74, Word, (Game &game, Ptr<Object_08B272A0> self)) {
     GT_FRAME(0x10u);
     func_08B27250(game, pointer_cast<Object_08B27198>(self));
-    self->f0 = 0x08CD9678u;
+    self->f0 = methods_08CD9678;
     self->fA4 = 0u;
-    return 0x08CD9678u;
+    return methods_08CD9678;
 }
 
 // Size bound for a block of at most 0x8000 bytes (second argument): built from that length and what 0x08B28068(a0, a1) returns.

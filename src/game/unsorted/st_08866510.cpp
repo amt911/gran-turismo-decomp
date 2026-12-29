@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08866510 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/088E.hpp"
@@ -43,7 +46,7 @@ using namespace st_08866510;
 // (a, -, record, source, outputs): under the lock 0x08CE2DCC resolves `a` in `record`; with the flag +8 the source's value is
 // refined into both outputs (48 bytes apart) when +9 is set; with only +9 a fresh local resolves it, and each output takes the chained result.
 GT_FUNCTION(0x08866510u, func_08866510, Void, (Game &game, Ptr<Object_08866510> a, u32, Ptr<Object_08866510_2> record, Ptr<Object_08866510_3> source, Ptr<Object_08866510_4> outputs)) {
-    constexpr u32 kLock = 0x08CE2DCCu;
+    constexpr u32 kLock = &g_08CE2DCC;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0881AFA0_1, local_0, 0u);
     gt_libc_page_heap_heap_lock(game, kLock);
@@ -80,7 +83,7 @@ GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, Ptr<Object_088756F0> 
     const float number = func_08B71EC8(game, low, static_cast<u32>(both >> 32));
     const Ptr<u8> string = func_08AB856C(game, text);
     if (s32_at(game, frame.at(0xCu)) > 0) {
-        const u32 entry = func_088756F0(game, self, 0x08CA0088u, string);
+        const u32 entry = func_088756F0(game, self, text_08CA0088, string);
         if (entry != 0u) {
             const Ptr<Object_0887E1B0> part = func_0886A9A0(game, entry, 2u);
             if (part != 0u) func_08881A5C(game, part, number);
@@ -88,7 +91,7 @@ GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, Ptr<Object_088756F0> 
     }
     const u32 data = word(game, frame.at(4u));
     const u32 block = data - 0xCu;
-    const u32 sentinel = 0x08D75298u;
+    const u32 sentinel = data_08D75298;
     if (block != sentinel) {
         if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B93554(game, block);

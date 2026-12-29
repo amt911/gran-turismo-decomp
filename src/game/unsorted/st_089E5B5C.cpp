@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089E5B5C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC8.hpp"
+#include "gt/globals/08CF5.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0899.hpp"
 #include "gt/types/089E.hpp"
@@ -109,16 +111,16 @@ GT_FUNCTION(0x089E6B00u, func_089E6B00, Word, (Game &game, Ptr<Object_089699D8> 
 
 // Calls 0x089E8CF4 on the object held in the global at 0x08CF564C.
 GT_FUNCTION(0x089E94F8u, func_089E94F8, Word, (Game &game)) {
-    return func_089E8CF4(game, word(game, 0x08CF564Cu));
+    return func_089E8CF4(game, g_08CF564C);
 }
 
 // Constructor step: runs 0x08993DEC(object, 0), then sets the vtables at +0x38 and +0.
 GT_FUNCTION(0x089ECFE0u, func_089ECFE0, Word, (Game &game, Ptr<Object_089ECFE0> object)) {
     GT_FRAME(0x10u);
     func_08993DEC(game, pointer_cast<Object_08993DEC>(object), 0u);
-    object->f38 = 0x08CC8EA0u;
-    object->f0 = 0x08CC8C48u;
-    return 0x08CC8EA0u;
+    object->f38 = methods_08CC8EA0;
+    object->f0 = methods_08CC8C48;
+    return methods_08CC8EA0;
 }
 
 // Calls 0x089ED060(1, 0xFFFF).
@@ -128,7 +130,7 @@ GT_FUNCTION(0x089ED0B0u, func_089ED0B0, Word, (Game &game)) {
 
 // Calls 0x089ED3D4 on the object held in the global at 0x08CF579C.
 GT_FUNCTION(0x089ED4B4u, func_089ED4B4, Word, (Game &game)) {
-    return func_089ED3D4(game, word(game, 0x08CF579Cu));
+    return func_089ED3D4(game, g_08CF579C);
 }
 
 // Calls 0x089ED584(1, 0xFFFF).
@@ -138,7 +140,7 @@ GT_FUNCTION(0x089ED5D4u, func_089ED5D4, Word, (Game &game)) {
 
 // Calls 0x089ED8F8 on the object held in the global at 0x08CF57B8.
 GT_FUNCTION(0x089ED9D8u, func_089ED9D8, Word, (Game &game)) {
-    return func_089ED8F8(game, word(game, 0x08CF57B8u));
+    return func_089ED8F8(game, g_08CF57B8);
 }
 
 // Calls 0x089EDC38(1, 0xFFFF).

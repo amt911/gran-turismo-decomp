@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B5240C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D6C.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/shared.hpp"
@@ -153,13 +155,13 @@ GT_FUNCTION(0x08B53258u, func_08B53258, Void, (Game &game, Ptr<Object_08B53258> 
             if (scale != 0u) {
                 const Ptr<Object_08B53258_record> record = scale + entry->f4 * factor;
                 if ((record->f18 & 2u) != 0u) {
-                    put_reference_130(game, target, 0x08CE0DB8u, true, referenced);
+                    put_reference_130(game, target, &g_08CE0DB8, true, referenced);
                 } else {
-                    put_reference_130(game, target, 0x08CE0DA8u, false, referenced);
+                    put_reference_130(game, target, &g_08CE0DA8, false, referenced);
                 }
             }
         } else if (kind == 0x81u) {
-            if (scale != 0u) put_reference_130(game, target, 0x08CE0DA8u, false, referenced);
+            if (scale != 0u) put_reference_130(game, target, &g_08CE0DA8, false, referenced);
         }
     }
       // the failed `index < count` test
@@ -259,15 +261,15 @@ GT_FUNCTION(0x08B55378u, func_08B55378, Void, (Game &game, u32 a0, u32 a1, u32 a
     const u32 fourth = (a6 & 0xFFFFu) | (a7 << 16);
     {
         GT_FRAME(0x20u);
-        func_08B59118(game, 0x08D6CE00u, 0xBFDu);
+        func_08B59118(game, pointer_cast<Object_08B552EC>(&g_08D6CE00), 0xBFDu);
     }
-    func_08B552EC(game, 0x08D6CE00u, first, second, third, fourth);
+    func_08B552EC(game, pointer_cast<Object_08B552EC>(&g_08D6CE00), first, second, third, fourth);
 }
 
 // Appends the two GE commands for a color (argument 0) to the display list and updates the graphics state for drawing with
 // `mode` (argument 1) and `count` items (argument 2). Returns the number of groups (8 per group for mode 3, else 16).
 GT_FUNCTION(0x08B55860u, func_08B55860, Void, (Game &game, u32 color, u32 mode, u32 count)) {
-    const Ptr<Object_08B55860_state> state = 0x08D6CE00u;
+    const Ptr<Object_08B55860_state> state = pointer_cast<Object_08B55860_state>(&g_08D6CE00);
     const u32 group_size = mode == 3u ? 8u : 0x10u;
     const u32 group_shift = mode == 3u ? 3u : 4u;
     const u32 flags_27c = state->f27C;
@@ -295,7 +297,7 @@ GT_FUNCTION(0x08B5730Cu, func_08B5730C, Void, (Game &game, u32 mode, u32 kind, u
     if (kind >= 5u) {
         return;
     }
-    const Ptr<Object_08B5730C_list_pointer> list_pointer = 0x08D6CE00u + 0x5Cu;
+    const Ptr<Object_08B5730C_list_pointer> list_pointer = pointer_cast<Object_08B5730C_list_pointer>(&g_08D6CE5C);
     const Ptr<Object_08B5730C_list> list = list_pointer->f0;
     const u32 low = value & 0x00FFFFFFu;
     const u32 high = value >> 24;

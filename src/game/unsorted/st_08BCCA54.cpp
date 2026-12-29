@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BCCA54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/08BC.hpp"
@@ -79,8 +80,8 @@ static u32 destroy_bound_145(Game &game, u32 object, u32 vtable) {
         function = word(game, object + 0xCu);
     }
     call_pointer(game, function, {target, static_cast<u32>(adjust)});
-    put(game, object, 0x08CC52E0u);
-    return 0x08CC52E0u;
+    put(game, object, methods_08CC52E0);
+    return methods_08CC52E0;
 }
 
 // Update of the object at a0: handles the pending flag at +0x538, then sets every not yet set flag byte of the nodes in
@@ -114,7 +115,7 @@ GT_FUNCTION(0x08BCF61Cu, func_08BCF61C, Word, (Game &game, Ptr<Object_08BBD828> 
 
 // Destructor of a bound-callback object (vtable 0x08CC53F8) at a0: runs its member function once.
 GT_FUNCTION(0x08BCF86Cu, func_08BCF86C, Word, (Game &game, Ptr<Object_08BBBFC4> object)) {
-    return destroy_bound_145(game, object, 0x08CC53F8u);
+    return destroy_bound_145(game, object, methods_08CC53F8);
 }
 
 // Fires the callback of the object at a0 while holding a reference, and returns the word it left at +0x1C.
@@ -190,7 +191,7 @@ GT_FUNCTION(0x08BD5F20u, func_08BD5F20, Void, (Game &game, Ptr<Object_08BBCFA0> 
             if (node->f14 != 0u) {
                 const Ptr<Object_08BD6054> entry = static_cast<u32>(func_08B62344(game, 0x14u));
                 const Ptr<Object_08BBD1B8> list = address_of(node->f18);
-                entry->f0 = 0x08CC55F8u;
+                entry->f0 = methods_08CC55F8;
                 entry->f8 = receiver;
                 entry->f10 = selector;
                 entry->fC = function_field;
@@ -217,7 +218,7 @@ GT_FUNCTION(0x08BD5F20u, func_08BD5F20, Void, (Game &game, Ptr<Object_08BBCFA0> 
 
 // Destructor of a bound-callback object (vtable 0x08CC55F8) at a0: runs its member function once.
 GT_FUNCTION(0x08BD6054u, func_08BD6054, Word, (Game &game, Ptr<Object_08BD6054> object)) {
-    return destroy_bound_145(game, object, 0x08CC55F8u);
+    return destroy_bound_145(game, object, methods_08CC55F8);
 }
 
 } // namespace gt::game

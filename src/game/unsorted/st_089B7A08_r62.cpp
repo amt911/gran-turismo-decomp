@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089B7A08 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A5.hpp"
@@ -19,14 +21,14 @@ namespace {
 // `class_name` (0x08CA59E4 in this batch) and the slot is read again.
 static u32 held_object_r62(Runtime &rt, AllegrexContext &ctx, u32 slot) {
     const u32 object = word(rt, slot);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA59E4u});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA59E4});
     return object;
 }
 
 // Drops one reference to the string whose characters are at `text` (its header is 0xC bytes before, the count 4 before;
 // the shared empty string 0x08D74FD0 is never counted); v0 keeps the empty header when nothing is freed.
 static void release_text_r62(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 kEmptyHeader = 0x08D74FD0u;
+    constexpr u32 kEmptyHeader = &g_08D74FD0;
     const u32 header = text - 0xCu;
     give(ctx, kEmptyHeader);
     if (header == kEmptyHeader) return;

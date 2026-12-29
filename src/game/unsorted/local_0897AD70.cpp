@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/functions/0897.hpp"
@@ -20,7 +21,7 @@ namespace {
 
 // Drops one reference of a string's representation (12 bytes before the data) and frees it after the last one; the empty one is left alone.
 void drop_text(Game &game, u32 data) {
-    constexpr u32 empty = 0x08D74FD0u;
+    constexpr u32 empty = &g_08D74FD0;
     const u32 representation = data - 0xCu;
     if (representation == empty) return;
     if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, representation);

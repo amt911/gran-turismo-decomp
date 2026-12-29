@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0886ECD4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
@@ -134,7 +135,7 @@ GT_FUNCTION(0x08880BACu, func_08880BAC, Void, (Game &game, Ptr<Object_08880874> 
         func_08880874(game, self);
         release_block(game, self->f34);
         const u32 block = self->f18;
-        self->f20 = 0x08CBF368u;
+        self->f20 = methods_08CBF368;
         release_block(game, block);
         last = self->f10;
         if (last == 0u) return;

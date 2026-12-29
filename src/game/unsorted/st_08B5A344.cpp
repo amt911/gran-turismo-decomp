@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 08B5A344 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C95.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08D6C.hpp"
+#include "gt/globals/08D6D.hpp"
+#include "gt/globals/08D6E.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08B8.hpp"
@@ -20,14 +27,14 @@ using namespace structured;
 // Initialises the display state block at 0x08D6CE00: clears it, fills its settings and a 12-word command table,
 // starts the display through the 0x08C7Axxx calls and sets up two buffers. No arguments.
 GT_FUNCTION(0x08B5A344u, func_08B5A344, Void, (Game &game)) {
-    constexpr Ptr<Object_08B84B5C_2> state = 0x08D6CE00u;
-    constexpr Ptr<u32> command_table = 0x08D6D048u;
+    constexpr Ptr<Object_08B84B5C_2> state = &g_08D6CE00;
+    constexpr Ptr<u32> command_table = table_08D6D048;
     GT_FRAME(0x20u);
-    put8(game, 0x08D6E0F0u, 1u);
+    g_08D6E0F0 = 1u;
     call_address(game, 0x08C7A9B0u, {0u, 0x4000u});
     gt_libc_memset(game, address_of(state->f0), 0u, 0x12F0u);
 
-    const float scale = float_at(game, 0x08CB620Cu);
+    const float scale = g_08CB620C;
     state->f70 = 0x20u;
     state->fC0 = 4u;
     state->f13C = scale;
@@ -47,13 +54,13 @@ GT_FUNCTION(0x08B5A344u, func_08B5A344, Void, (Game &game)) {
     state->f12E0 = 0u;
     state->f12E4 = 0u;
     call_address(game, 0x08C7AC00u, {0u, 0x1E0u, 0x110u});
-    call_address(game, 0x08C7AC40u, {0x08C95980u, 0u, 0xFFFFFFFFu, 0u});
+    call_address(game, 0x08C7AC40u, {data_08C95980, 0u, 0xFFFFFFFFu, 0u});
     const u32 field_2C = call_address(game, 0x08C7AC30u, {}).v0;
     state->f2C = field_2C;
     const u32 field_28 = call_address(game, 0x08C7AC50u, {}).v0;
     state->f28 = field_28;
     state->f4C = 1u;
-    call_address(game, 0x08C7AAB0u, {state, 0x08CB5774u, 0x300u, 0u, 0u});
+    call_address(game, 0x08C7AAB0u, {state, text_08CB5774, 0x300u, 0u, 0u});
     state->f20 = 0u;
     state->f24 = 0u;
     func_08B84B5C(game, 0u, 0x08B5A330u, state);
@@ -65,11 +72,11 @@ GT_FUNCTION(0x08B5A344u, func_08B5A344, Void, (Game &game)) {
     put(game, frame.at(0x0u), 0x08B5A2F8u);
     const u32 field_30 = call_address(game, 0x08C7AC38u, {frame.at(0x0u)}).v0;
     state->f30 = field_30;
-    func_08B56B70(game, 0x08D6D0E0u);
+    func_08B56B70(game, &g_08D6D0E0);
 
     const s32 bytes = signed_of(state->f2C);
     const u32 base = state->f28;
-    func_08B59C90(game, 0x08D6DE70u, base, static_cast<u32>(bytes / 0x2000 - 1));
+    func_08B59C90(game, pointer_cast<Object_08B59C14>(&g_08D6DE70), base, static_cast<u32>(bytes / 0x2000 - 1));
 }
 
 // Builds the object (a0) from the source (a1) with value a2 at +0: copies two arrays of `count` references (retaining each
@@ -232,10 +239,10 @@ GT_FUNCTION(0x08B61A80u, func_08B61A80, Void, (Game &game, u32 text, Ptr<Object_
     }
     const u32 current_locale = func_08B79794(game, 0u, 0u);
     const Ptr<u8> saved_locale = func_08B7BBF4(game, current_locale);
-    func_08B79794(game, 0u, 0x08CB5B14u);
+    func_08B79794(game, 0u, table_08CB5B14);
     const Ptr<u32> error = func_08B77D40(game);
     *error = 0u;
-    const u32 matched = func_08B7B5D8(game, text, 0x08CB5B18u, frame.at(0x0u));
+    const u32 matched = func_08B7B5D8(game, text, text_08CB5B18, frame.at(0x0u));
 
     if (matched != 0u && matched != 0xFFFFFFFFu && *Ptr<u32>{func_08B77D40(game)} != 0x22u) {
         const u32 low = word(game, frame.at(0x0u));
@@ -259,7 +266,7 @@ GT_FUNCTION(0x08B61CDCu, func_08B61CDC, Void, (Game &game, Ptr<u8> text, Ptr<Obj
     }
     const u32 current_locale = func_08B79794(game, 0u, 0u);
     const Ptr<u8> saved_locale = func_08B7BBF4(game, current_locale);
-    func_08B79794(game, 0u, 0x08CB5B14u);
+    func_08B79794(game, 0u, table_08CB5B14);
     const Ptr<u32> error = func_08B77D40(game);
     *error = 0u;
     const u64 value = func_08B7DC1C(game, text, frame.at(0x0u));
@@ -278,9 +285,9 @@ GT_FUNCTION(0x08B61CDCu, func_08B61CDC, Void, (Game &game, Ptr<u8> text, Ptr<Obj
 // Frees the block at a0: a block of the 512-byte pool at 0x08D6E1A0 has its bit cleared in the used mask with interrupts
 // suspended; any other goes to free() from 0x50 bytes before.
 GT_FUNCTION(0x08B61DF4u, func_08B61DF4, Void, (Game &game, u32 block)) {
-    constexpr u32 pool_begin = 0x08D6E1A0u;
-    constexpr u32 pool_end = 0x08D721A0u;
-    constexpr Ptr<Object_08B61DF4_used_mask> used_mask = 0x08D6E194u;
+    constexpr u32 pool_begin = data_08D6E1A0;
+    constexpr u32 pool_end = data_08D721A0;
+    constexpr Ptr<Object_08B61DF4_used_mask> used_mask = &g_08D6E194;
     {
         GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
@@ -290,7 +297,7 @@ GT_FUNCTION(0x08B61DF4u, func_08B61DF4, Void, (Game &game, u32 block)) {
             const u32 interrupts = call_address(game, 0x08C7A888u, {block, pool_begin}).v0;
             const u32 used = used_mask->f0;
             used_mask->f0 = used & ~(1u << (slot & 31u));
-            put(game, 0x08D6E198u, interrupts);
+            g_08D6E198 = interrupts;
             call_address(game, 0x08C7A8A8u, {interrupts, used});
             return;
         }

@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 089EBB1C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA8.hpp"
+#include "gt/globals/08CBA.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089E.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/shared.hpp"
@@ -24,7 +31,7 @@ using namespace gt::game::structured;
 namespace {
 
 // The empty string's block: a string holds a pointer to its characters, 0xC bytes into its block (reference count at +8).
-static constexpr u32 kEmptyStringBlock_353 = 0x08D74FD0u;
+static constexpr u32 kEmptyStringBlock_353 = &g_08D74FD0;
 
 // Drops one reference of the string whose characters are at `text` and frees its block when that was the last one.
 static void release_string_353(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
@@ -87,8 +94,8 @@ static u32 rebuild_child_353(Game &game, u32 self, u32 name, u32 create, u32 fir
     const u32 previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, child);
-    func_08B8850C(game, self, 0x08CF6F14u, first_handler);
-    return func_08B8A004(game, self, 0x08CF6F24u, second_handler);
+    func_08B8850C(game, self, &g_08CF6F14, first_handler);
+    return func_08B8A004(game, self, table_08CF6F24, second_handler);
 }
 
 // Property accessor (destination string, -, mode, text): mode 0 reads through 0x089E4D5C, mode 1 writes through 0x089EBB00.
@@ -109,7 +116,7 @@ GT_FUNCTION(0x089EBD2Cu, func_089EBD2C, Word, (Game &game, u32 a0, u32 a1, u32 a
 // Destructor of `self`: frees the vector at +0x14, releases the holder at +0x10 and the strings at +8 and +4, then the base.
 GT_FUNCTION(0x089ECE50u, func_089ECE50, Void, (Game &game, Ptr<Object_089EC798> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CCFA30u;
+    self->f0 = methods_08CCFA30;
     func_089EC798(game, self);
     func_08C0A850(game, self->f14, self->f18);
     const u32 begin = self->f14;
@@ -139,7 +146,7 @@ GT_FUNCTION(0x089EDA30u, func_089EDA30, Void, (Game &game, Ptr<Object_089EDA30> 
     u32 last_fourth = 0u;
     {
         GT_FRAME(0x10u);
-        func_08B34880(game, 0x08CF587Cu);
+        func_08B34880(game, &g_08CF587C);
         put_float(game, self + 0x258u, 1.0f);
         u32 from = source;
         Ptr<Object_089EDA30_to> to = address_of(self->f264);
@@ -158,7 +165,7 @@ GT_FUNCTION(0x089EDA30u, func_089EDA30, Void, (Game &game, Ptr<Object_089EDA30> 
         last_word = word(game, from);
         to->f0 = last_word;
     }
-    func_08B34B1C(game, 0x08CF587Cu);
+    func_08B34B1C(game, &g_08CF587C);
 }
 
 // Refreshes the holder at object+0x240 from a string built by 0x089E4C14 and clears bit 7 of the flags at +0x60.
@@ -166,7 +173,7 @@ GT_FUNCTION(0x089EFEB4u, func_089EFEB4, Void, (Game &game, Ptr<Object_089EFEB4> 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, built, 0u);
     func_08B855E0(game, address_of(object->f238), a1);
-    func_089E4C14(game, &built, 0x08CF6ED8u);
+    func_089E4C14(game, &built, &g_08CF6ED8);
     const u32 holder = object + 0x240u;
     if (holder != address_of(built)) gt_core_holder_reset(game, holder, built);
     gt_core_holder_destroy(game, &built);
@@ -185,11 +192,11 @@ GT_FUNCTION(0x089F0450u, func_089F0450, Void, (Game &game, Ptr<Object_089EFEB4> 
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), empty_text);
     value = empty_text;
-    put(game, request, 0x08CCD9D8u);
+    put(game, request, methods_08CCD9D8);
     put(game, frame.at(0x18u), address_of(value));
     call_pointer(game, table->f8, {object, request, table});
     const u32 request_text = word(game, frame.at(0x10u));
-    put(game, request, 0x08CCD990u);
+    put(game, request, methods_08CCD990);
     release_string_353(game.rt, game.ctx, request_text, frame.at(0x2u));
     func_089ECF44(game, address_of(text), object, &value);
     func_089EFEB4(game, target, &text);
@@ -201,13 +208,13 @@ GT_FUNCTION(0x089F0450u, func_089F0450, Void, (Game &game, Ptr<Object_089EFEB4> 
 
 // Rebuilds the child of `self` (string 0x08CA8058, factory 0x089FD934, handlers 0x089F1468 and 0x089F15E4).
 GT_FUNCTION(0x089F0F5Cu, func_089F0F5C, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    return rebuild_child_353(game, self, 0x08CA8058u, 0x089FD934u, 0x089F1468u, 0x089F15E4u);
+    return rebuild_child_353(game, self, text_08CA8058, 0x089FD934u, 0x089F1468u, 0x089F15E4u);
 }
 
 // Destructor of `self`: destroys the range at +0x20, frees its storage, releases the holder at +0x1C and runs 0x089FDE00.
 GT_FUNCTION(0x089F10A0u, func_089F10A0, Word, (Game &game, Ptr<Object_089F0C90> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CBA5F8u;
+    self->f0 = methods_08CBA5F8;
     func_08B856B0(game, self->f20, self->f24, frame.at(0x0u));
     const u32 begin = self->f20;
     if (begin != 0u) {
@@ -221,12 +228,12 @@ GT_FUNCTION(0x089F10A0u, func_089F10A0, Word, (Game &game, Ptr<Object_089F0C90> 
 
 // Rebuilds the child of `self` (string 0x08CA82D8, factory 0x089FEDFC, handlers 0x089F59B8 and 0x089F5660).
 GT_FUNCTION(0x089F57A8u, func_089F57A8, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    return rebuild_child_353(game, self, 0x08CA82D8u, 0x089FEDFCu, 0x089F59B8u, 0x089F5660u);
+    return rebuild_child_353(game, self, text_08CA82D8, 0x089FEDFCu, 0x089F59B8u, 0x089F5660u);
 }
 
 // Rebuilds the child of `self` (string 0x08CA8358, factory 0x089FEDFC, handlers 0x089F600C and 0x089F5CB4).
 GT_FUNCTION(0x089F5DFCu, func_089F5DFC, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    return rebuild_child_353(game, self, 0x08CA8358u, 0x089FEDFCu, 0x089F600Cu, 0x089F5CB4u);
+    return rebuild_child_353(game, self, text_08CA8358, 0x089FEDFCu, 0x089F600Cu, 0x089F5CB4u);
 }
 
 // Runs 0x08A105B8 on `self` and, when bit 9 of its flags at +0x60 is set, clears the word at +0x78.

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A91AEC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/types/08AD.hpp"
@@ -30,10 +34,10 @@ GT_FUNCTION(0x08A939B0u, func_08A939B0, Word, (Game &game, Ptr<Object_08A93698> 
 // flag word at 0x08CDFB3C is odd. Returns the table slot address in v0.
 GT_FUNCTION(0x08ADEA5Cu, func_08ADEA5C, Void, (Game &game, u32 index, u32 value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADEA5C_slot> slot = 0x08D40674u + index * 4u;
+    const Ptr<Object_08ADEA5C_slot> slot = &g_08D40674 + index * 4u;
     if (index >= 0x20u) {
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C90FE4u, 0x2C9u, 0x08C9101Cu, index);
+        if ((g_08CDFB3C->f0 & 1u) != 0u) {
+            func_08AD83B8(game, g_08CDFB40->f0, text_08C90FE4, 0x2C9u, text_08C9101C, index);
             return;
         }
         return;

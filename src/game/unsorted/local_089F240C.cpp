@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
@@ -57,19 +59,19 @@ GT_FUNCTION(0x089F240Cu, func_089F240C, Void, (Game &game, u32 map, Ptr<Object_0
 
 // Builds the string 0x08CB0080 for destination from self and list, then releases the temporary holder.
 GT_FUNCTION(0x08A5ED84u, func_08A5ED84, Word, (Game &game, Ptr<Object_08A5ED84> self, u32 destination, u32, Ptr<Object_08A5ED84_3> list)) {
-    return or_pair_into_string(game, 0x08CB0080u, 0x08A5DEE8u, self, destination, list);
+    return or_pair_into_string(game, text_08CB0080, 0x08A5DEE8u, self, destination, list);
 }
 
 // 0x08B11080: opens the root 0x08D47468 (0x08B34888), walks the list headed at 0x08D47460 (node + 8 is the next) and asks each node's
 // object: vtable +0x1C with (object, a0) first; when that is non-zero, vtable +0x20 with the object, and the walk stops at that
 // node. The root is closed again (0x08B34B24). Returns the stop value in v0 and the last v1 of the second call in v1.
 GT_FUNCTION(0x08B11080u, func_08B11080, DoubleWord, (Game &game, u32 query)) {
-    constexpr Ptr<Object_08ACD404_1> root = 0x08D47468u;
+    constexpr Ptr<Object_08ACD404_1> root = &g_08D47468;
     GT_FRAME(0x20u);
     func_08B34888(game, root);
     u32 found = 0u;
     u32 last_high = 0u;
-    Ptr<Object_08B11080_node> node = word(game, 0x08D47460u);
+    Ptr<Object_08B11080_node> node = g_08D47460;
     while (node != 0u) {
         const u32 object = node->f0;
         if (call_virtual(game, object, 0x1Cu, {object, query}).v0 != 0u) {

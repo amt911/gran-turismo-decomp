@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089164E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/0892.hpp"
@@ -172,7 +175,7 @@ GT_FUNCTION(0x08918CDCu, func_08918CDC, Void, (Game &game, Ptr<float> out, Ptr<O
         for (u32 i = 0u; i < count; ++i) {
             const u32 entry = list[i];
             if (entry != 0u) {
-                const float value = func_08907A44(game, entry, u8_at(game, 0x08CF212Cu), fill);
+                const float value = func_08907A44(game, entry, g_08CF212C, fill);
                 out[i] = value;
             }
         }
@@ -200,7 +203,7 @@ GT_FUNCTION(0x0891A8F0u, func_0891A8F0, Void, (Game &game, Ptr<Object_0891A698> 
 GT_FUNCTION(0x0891FDE8u, func_0891FDE8, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
     {
         GT_FRAME(0x20u);
-        self->f0 = 0x08CC5DC8u;
+        self->f0 = pointer_cast<Object_0891C64C_table>(methods_08CC5DC8);
         for (u32 i = 0u; i < 13u; ++i) {
             const u32 object = self->f250[i].f0;
             if (object != 0u) {
@@ -218,15 +221,15 @@ GT_FUNCTION(0x08922CF8u, func_08922CF8, Void, (Game &game, Ptr<Object_08920BA8> 
     {
         GT_FRAME(0x20u);
         func_08925FE4(game, pointer_cast<Object_08925FE4>(self), a1);
-        self->f0 = 0x08CC5EC0u;
+        self->f0 = methods_08CC5EC0;
         for (u32 i = 0u; i < 5u; ++i) func_08926398(game, address_of(self->f1C[i]));
         self->f8 = extra;
-        func_08926488(game, self + 0x1Cu, 0x08CDDD08u, 1u);
-        func_08926488(game, self + 0x48u, 0x08CDDCD8u, 1u);
-        func_08926488(game, self + 0x74u, 0x08CDDCF0u, 1u);
-        func_08926488(game, self + 0xA0u, 0x08CDDCF0u, 1u);
+        func_08926488(game, self + 0x1Cu, &g_08CDDD08, 1u);
+        func_08926488(game, self + 0x48u, &g_08CDDCD8, 1u);
+        func_08926488(game, self + 0x74u, &g_08CDDCF0, 1u);
+        func_08926488(game, self + 0xA0u, &g_08CDDCF0, 1u);
     }
-    func_08926488(game, self + 0xCCu, 0x08CDDCF0u, 1u);
+    func_08926488(game, self + 0xCCu, &g_08CDDCF0, 1u);
 }
 
 } // namespace gt::game

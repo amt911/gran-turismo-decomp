@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B8D750 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/shared.hpp"
@@ -93,7 +95,7 @@ GT_FUNCTION(0x08B8F2B4u, func_08B8F2B4, Word, (Game &game, Ptr<Object_08B8EBC4> 
     put(game, frame.at(8u), object);
     const Ptr<Object_08B8EB80> block = static_cast<u32>(func_08B62344(game, 0x10u));
     block->f4 = 1u;
-    block->f0 = 0x08CBF458u;
+    block->f0 = methods_08CBF458;
     block->f8 = 1u;
     block->fC = object;
     put(game, frame.at(0xCu), block);
@@ -137,24 +139,24 @@ GT_FUNCTION(0x08B93734u, func_08B93734, Word, (Game &game, u32 self)) {
             return 0u;
         }
         type = call_virtual(game, self, 8u, {self}).v0;
-        if (s8_at(game, 0x08D75068u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D75068u)) != 0u) {
-            if (s8_at(game, 0x08D750F0u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D750F0u)) != 0u) {
-                put(game, 0x08D752B0u, 0x08CBF670u);
-                put(game, 0x08D752ACu, 0x08D752B4u);
-                put(game, 0x08D752A8u, 0u);
-                func_08B64494(game, 0x08D750F0u);
+        if (g_08D75068 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D75068)) != 0u) {
+            if (s8_at(game, &g_08D750F0) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D750F0))) != 0u) {
+                g_08D752B0 = data_08CBF670;
+                g_08D752AC = data_08D752B4;
+                g_08D752A8->f0 = 0u;
+                func_08B64494(game, &g_08D750F0);
             }
-            put(game, 0x08D752C4u, 0x08D752A8u);
-            func_08B64494(game, 0x08D75068u);
+            g_08D752C4 = &g_08D752A8;
+            func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75068));
         }
-        if (s8_at(game, 0x08D75060u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D75060u)) != 0u) {
-            put(game, 0x08D752C0u, 0x08CBF670u);
-            put(game, 0x08D752BCu, 0x08D752C4u);
-            put(game, 0x08D752B8u, 0u);
-            func_08B64494(game, 0x08D75060u);
+        if (g_08D75060 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D75060)) != 0u) {
+            g_08D752C0 = data_08CBF670;
+            g_08D752BC = &g_08D752C4;
+            g_08D752B8 = 0u;
+            func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75060));
         }
     }
-    return func_08B93430(game, self, type, 0x08D752B8u, 0u);
+    return func_08B93430(game, self, type, &g_08D752B8, 0u);
 }
 
 // Finds the byte `value` in the string held at `holder` from `position` on (0x08B79998); returns its offset, or -1.

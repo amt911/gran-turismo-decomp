@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/types/shared.hpp"
@@ -23,7 +26,7 @@ namespace {
 // Drops one reference of the string at `text` and frees its block (at text - 0xC) with the last one; the empty string stays.
 void drop_string(Game &game, u32 text) {
     const u32 block = text - 0xCu;
-    if (block == 0x08D74FD0u) return;
+    if (block == &g_08D74FD0) return;
     const u32 left = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
     if (signed_of(left) <= 0) func_08B8542C(game, block);
 }
@@ -50,7 +53,7 @@ GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, Ptr<Object_089675A0> 
     if (node == list) {
         if (ready_holder(game, self) == 0u) return;
         GT_LOCAL(u32, key, 0x20u);
-        func_08A6972C(game, &key, 0x08CF6F08u);
+        func_08A6972C(game, &key, &g_08CF6F08);
         const Ptr<Object_08A930E8_found> found = func_08BFE7D0(game, container, &key);
         Ptr<Object_08A930E8_found> placed = found;
         if (found == container + 4u || key < found->f10) {
@@ -75,7 +78,7 @@ GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, Ptr<Object_089675A0> 
         return;
     }
     const u32 temporary = frame.at(8u);
-    func_08B85EB8(game, temporary, 0x08CB1FD0u, frame.at(3u));
+    func_08B85EB8(game, temporary, text_08CB1FD0, frame.at(3u));
     const Ptr<Object_08838DA8_1> text = word(game, temporary);
     const Ptr<Object_08838DA8_1> node_text = node->f0.f8;
     const u32 node_length = word(game, node_text - 0xCu);
@@ -96,7 +99,7 @@ GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, Ptr<Object_089675A0> 
     const Ptr<Object_08808D54> holder = ready_holder(game, self);
     call_virtual(game, holder, 0x11Cu, {holder, first, container, list});
     GT_LOCAL(u32, name, 0x10u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&name), 0x08CB1FD0u, frame.at(4u));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&name), text_08CB1FD0, frame.at(4u));
     const Ptr<Object_08A930E8_front> head = list->f0;
     const u32 fresh = func_08A5BC20(game, 0xCu, 4u);
     if (fresh + 8u != 0u) func_08B88F44(game, fresh + 8u, &name);

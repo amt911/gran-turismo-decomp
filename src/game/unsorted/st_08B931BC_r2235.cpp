@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B931BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CCE.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08BF.hpp"
 #include "gt/functions/08A5.hpp"
@@ -40,7 +42,7 @@ void func_08C75268(Runtime &rt, AllegrexContext &ctx) {
     const u32 callers_s0 = exchange_s0_r2235(ctx, string);
     if (length < position) {
         give(ctx, 1u);
-        throw_call(frame, ctx, 0x08B5AEDCu, 0x08C752BCu, {0x08CB5908u});  // the out-of-range throw: does not return
+        throw_call(frame, ctx, 0x08B5AEDCu, 0x08C752BCu, {text_08CB5908});  // the out-of-range throw: does not return
         return;
     }
     const u32 rest = length - position;
@@ -75,7 +77,7 @@ GT_FUNCTION(0x08BF3EA4u, func_08BF3EA4, Word, (Game &game, u32 out, u32 a1, Ptr<
     func_08A69B3C(game, record, a1);
     const Ptr<Object_08BF3AF8> object = func_08A5BC20(game, 0x2Cu, 4u);
     func_08A98220(game, address_of(object->f0), record);
-    object->f0 = 0x08CCE4F8u;
+    object->f0 = methods_08CCE4F8;
     object->f18 = first_high;
     object->f14 = first_low;
     object->f20 = second_high;

@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 0898EDC8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CCC.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/types/0899.hpp"
 #include "gt/types/shared.hpp"
@@ -34,7 +41,7 @@ static u32 checked_object_061(Runtime &rt, AllegrexContext &ctx, u32 object, u32
 // Drops one use of a string: `data` points at its characters, the header lies 0xC before and the use count 4 before.
 static void release_string_061(Runtime &rt, AllegrexContext &ctx, u32 data, u32 flag) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;  // the shared empty string
+    if (header == &g_08D74FD0) return;  // the shared empty string
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, flag});
 }
 
@@ -55,7 +62,7 @@ static void call_with_constant_pair_061(Runtime &rt, AllegrexContext &ctx, u32 t
     put(rt, copy, low);
     put(rt, copy + 4u, high);
     give(ctx, table);
-    call(rt, ctx, 0x08BF0A6Cu, {object, name, copy, 0x08CF4498u, low, high});
+    call(rt, ctx, 0x08BF0A6Cu, {object, name, copy, &g_08CF4498, low, high});
 }
 
 // sum = from * (1 - t) + to * t for pairs of floats; `left` and `right` are the blocks holding the two scaled pairs.
@@ -92,11 +99,11 @@ GT_FUNCTION(0x0898EDC8u, func_0898EDC8, Word, (Game &game, u32 out, u32 context,
     GT_LOCAL(u32, found, 8u);
     if (mode == 0u) {
         func_0898E170(game, address_of(found), context);
-        const Ptr<Object_0898EDC8_record> record = checked_object_061(game.rt, game.ctx, found, 0x08CA3CB8u);
+        const Ptr<Object_0898EDC8_record> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
         const u32 flag = record->f168;
         u32 made;
         if (flag != 0u) {
-            const Ptr<Object_0898EDC8_target> target = checked_object_061(game.rt, game.ctx, found, 0x08CA3CB8u);
+            const Ptr<Object_0898EDC8_target> target = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
             made = frame.at(4u);
             adhoc_new_integer_object(game, made, target->f16C);
         } else {
@@ -108,14 +115,14 @@ GT_FUNCTION(0x0898EDC8u, func_0898EDC8, Word, (Game &game, u32 out, u32 context,
     } else {
         if (mode != 1u) return 1u;
         func_0898E170(game, address_of(found), context);
-        const u32 object = checked_object_061(game.rt, game.ctx, *source, 0x08CA3C7Cu);
+        const u32 object = checked_object_061(game.rt, game.ctx, *source, text_08CA3C7C);
         const s32 number = signed_of(call_virtual(game, object, 0x3Cu, {object}).v0);
-        const Ptr<Object_0898EDC8_record_v2> record = checked_object_061(game.rt, game.ctx, found, 0x08CA3CB8u);
+        const Ptr<Object_0898EDC8_record_v2> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
         if (number < 0) {
             record->f168 = 0u;
         } else {
             record->f168 = mode;
-            const Ptr<Object_0898EDC8_target_v2> target = checked_object_061(game.rt, game.ctx, found, 0x08CA3CB8u);
+            const Ptr<Object_0898EDC8_target_v2> target = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
             target->f16C = static_cast<u32>(number);
         }
     }
@@ -129,7 +136,7 @@ GT_FUNCTION(0x0898F26Cu, func_0898F26C, Word, (Game &game, u32 out, u32 context,
     if (mode == 0u) {
         GT_LOCAL(u32, found, 4u);
         func_0898E170(game, address_of(found), context);
-        const Ptr<Object_0898F26C_record> record = checked_object_061(game.rt, game.ctx, found, 0x08CA3CB8u);
+        const Ptr<Object_0898F26C_record> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
         const float value = record->f1EC;
         GT_LOCAL(u32, made, 8u);
         adhoc_new_float_object(game, address_of(made), value);
@@ -140,8 +147,8 @@ GT_FUNCTION(0x0898F26Cu, func_0898F26C, Word, (Game &game, u32 out, u32 context,
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, found, 0u);
     func_0898E170(game, address_of(found), context);
-    const Ptr<Object_0898F26C_record_v2> record = checked_object_061(game.rt, game.ctx, found, 0x08CA3CB8u);
-    const Ptr<Object_0898F26C_object> object = checked_object_061(game.rt, game.ctx, *source, 0x08CA3C7Cu);
+    const Ptr<Object_0898F26C_record_v2> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
+    const Ptr<Object_0898F26C_object> object = checked_object_061(game.rt, game.ctx, *source, text_08CA3C7C);
     const u32 method = object->f0->f54;
     low_word_before(game, method);
     const float value = call_pointer(game, method, {object}).f0;
@@ -156,7 +163,7 @@ GT_FUNCTION(0x0898FC74u, func_0898FC74, Word, (Game &game, u32 out, u32 context,
     if (mode == 0u) {
         GT_LOCAL(u32, found, 4u);
         func_0898E170(game, address_of(found), context);
-        const Ptr<Object_0898FC74_record> record = checked_object_061(game.rt, game.ctx, found, 0x08CA3CB8u);
+        const Ptr<Object_0898FC74_record> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
         const float value = func_089833AC(game, address_of(record->f130));
         GT_LOCAL(u32, made, 8u);
         adhoc_new_float_object(game, address_of(made), value);
@@ -167,8 +174,8 @@ GT_FUNCTION(0x0898FC74u, func_0898FC74, Word, (Game &game, u32 out, u32 context,
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, found, 0u);
     func_0898E170(game, address_of(found), context);
-    checked_object_061(game.rt, game.ctx, found, 0x08CA3CB8u);
-    const u32 object = checked_object_061(game.rt, game.ctx, *source, 0x08CA3C7Cu);
+    checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
+    const u32 object = checked_object_061(game.rt, game.ctx, *source, text_08CA3C7C);
     call_virtual(game, object, 0x54u, {object});
     return gt_core_holder_destroy(game, &found);
 }
@@ -180,7 +187,7 @@ GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context,
     if (mode == 0u) {
         GT_LOCAL(u32, found, 0xCu);
         func_0898E170(game, address_of(found), context);
-        const Ptr<Object_089905CC_record> record = checked_object_061(game.rt, game.ctx, found, 0x08CA3CB8u);
+        const Ptr<Object_089905CC_record> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
         GT_LOCAL(u32, made, 0x10u);
         func_08A6D2D4(game, &made, address_of(record->f160));
         if (out != address_of(made)) gt_core_holder_reset(game, out, made);
@@ -190,8 +197,8 @@ GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context,
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, found, 8u);
     func_0898E170(game, address_of(found), context);
-    const Ptr<Object_089905CC_record_v2> record = checked_object_061(game.rt, game.ctx, found, 0x08CA3CB8u);
-    const Ptr<Object_089905CC_object> object = checked_object_061(game.rt, game.ctx, *source, 0x08CA3C7Cu);
+    const Ptr<Object_089905CC_record_v2> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
+    const Ptr<Object_089905CC_object> object = checked_object_061(game.rt, game.ctx, *source, text_08CA3C7C);
     const Ptr<Object_089905CC_table> table = object->f0;
     GT_LOCAL(u32, text, 4u);
     const u32 method = table->fC;
@@ -207,11 +214,11 @@ GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context,
 // string at +0x160, its members and bases, then frees its 0x4D0 bytes.
 GT_FUNCTION(0x08990720u, func_08990720, Void, (Game &game, Ptr<Object_0898D854> self)) {
     GT_FRAME(0x30u);
-    self->f0 = 0x08CCC840u;
-    self->f38.f0 = 0x08CCCA9Cu;
+    self->f0 = methods_08CCC840;
+    self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCCA9C);
     const Ptr<u32> holder = address_of(self->f12C);
     GT_LOCAL(u32, empty, 4u);
-    func_08A399C0(game, &empty, 0x08CF6ED8u);
+    func_08A399C0(game, &empty, &g_08CF6ED8);
     if (holder != address_of(empty)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), empty);
     gt_core_holder_destroy(game, &empty);
     const Ptr<u32> strings = self + 0x228u;
@@ -221,7 +228,7 @@ GT_FUNCTION(0x08990720u, func_08990720, Void, (Game &game, Ptr<Object_0898D854> 
             release_string_061(game.rt, game.ctx, *Ptr<u32>{slot}, frame.at(3u));
         }
     }
-    self->f130 = 0x08CCE158u;
+    self->f130 = methods_08CCE158;
     destroy_word_vector_061(game.rt, game.ctx, self + 0x214u, frame.at(2u));
     destroy_word_vector_061(game.rt, game.ctx, self + 0x1FCu, frame.at(1u));
     release_string_061(game.rt, game.ctx, word(game, self + 0x160u), frame.at(0u));
@@ -238,7 +245,7 @@ GT_FUNCTION(0x08994994u, func_08994994, Word, (Game &game, u32 out, u32 context,
     if (mode == 0u) {
         GT_LOCAL(u32, found, 8u);
         func_08994954(game, address_of(found), context);
-        const Ptr<Object_089699D8> record = checked_object_061(game.rt, game.ctx, found, 0x08CA41DCu);
+        const Ptr<Object_089699D8> record = checked_object_061(game.rt, game.ctx, found, text_08CA41DC);
         const u32 value = func_089948A8(game, record);
         GT_LOCAL(u32, made, 0x10u);
         GT_LOCAL(u32, number, 0xCu);
@@ -251,7 +258,7 @@ GT_FUNCTION(0x08994994u, func_08994994, Word, (Game &game, u32 out, u32 context,
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, found, 4u);
     func_08994954(game, address_of(found), context);
-    const Ptr<Object_08808D54> record = checked_object_061(game.rt, game.ctx, found, 0x08CA41DCu);
+    const Ptr<Object_08808D54> record = checked_object_061(game.rt, game.ctx, found, text_08CA41DC);
     GT_LOCAL(u32, made, 0u);
     func_08A0EBB4(game, &made, source);
     func_08994574(game, record, made);

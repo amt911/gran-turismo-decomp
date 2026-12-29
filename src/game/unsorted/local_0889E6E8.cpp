@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/08B2.hpp"
@@ -15,7 +16,7 @@ namespace {
 
 u32 destroy_with_shared_members(Game &game, u32 self) {
     GT_FRAME(0x20u);
-    put(game, self, 0x08CC2420u);
+    put(game, self, methods_08CC2420);
     const u32 handler = word(game, self + 0x34u);
     if (handler != 0u) {
         call_virtual(game, handler, 0u, {handler, word(game, self + 0x30u)});
@@ -54,8 +55,8 @@ u32 destroy_with_shared_members(Game &game, u32 self) {
         if (second != 0u) call_virtual(game, second, 0u, {second, first});
     }
     for (const u32 offset : {0x20u, 0x18u, 0x10u, 8u}) release_block(game, word(game, self + offset));
-    put(game, self, 0x08CC24F0u);
-    return 0x08CC24F0u;
+    put(game, self, methods_08CC24F0);
+    return methods_08CC24F0;
 }
 
 } // namespace

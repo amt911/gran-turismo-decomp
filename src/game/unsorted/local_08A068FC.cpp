@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCF.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089D.hpp"
@@ -35,7 +36,7 @@ u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
     kept_f0 = 1.0f;
     put_float(game, frame.at(0x40u), 1.0f);
     put(game, frame.at(0x50u), 0xFFFFFFFFu);
-    put(game, frame.at(0x0u), 0x08CCFF88u);
+    put(game, frame.at(0x0u), methods_08CCFF88);
     for (u32 at = 0x20u; at <= 0x2Cu; at += 4u) put_float(game, frame.at(at), 1.0f);
     put(game, frame.at(0x30u), 0xFFFFFFFFu);
     for (u32 at = 0x44u; at <= 0x4Cu; at += 4u) put_float(game, frame.at(at), 1.0f);
@@ -51,7 +52,7 @@ u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
             put(game, end + 0x8u, word(game, frame.at(0x8u)));
             put_float(game, end + 0x18u, float_at(game, frame.at(0x18u)));
             put_float(game, end + 0x1Cu, float_at(game, frame.at(0x1Cu)));
-            put(game, end + 0x0u, 0x08CCFF88u);
+            put(game, end + 0x0u, methods_08CCFF88);
             kept_f0 = float_at(game, frame.at(0x1Cu));
             func_0896418C(game, end + 0x20u, frame.at(0x20u));
             put(game, end + 0x30u, word(game, frame.at(0x30u)));
@@ -61,7 +62,7 @@ u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
         }
         put(game, vec + 0x4u, end + 0x60u);
     }
-    put(game, temp, 0x08CCFF88u);
+    put(game, temp, methods_08CCFF88);
     return func_089D6684(game, temp);
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA2.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/08A5.hpp"
@@ -89,7 +90,7 @@ GT_FUNCTION(0x088569CCu, MCarParameter_getTorque, Word, (Game &game, u32 arg0, u
 }
 
 GT_FUNCTION(0x0896E8F0u, MWidget_getAllocateSize, Word, (Game &game, u32 arg0, u32 a1)) {
-    return wait_pair_value(game, arg0, a1, 0x08969244u, 0x08CA2880u, 0x0896B7ACu, false);
+    return wait_pair_value(game, arg0, a1, 0x08969244u, text_08CA2880, 0x0896B7ACu, false);
 }
 
 } // namespace gt::game

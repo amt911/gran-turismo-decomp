@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08C05DAC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CD4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08C0.hpp"
@@ -64,7 +67,7 @@ GT_FUNCTION(0x08C05DACu, func_08C05DAC, Void, (Game &game, Ptr<Object_08C04620> 
     gt_core_holder_destroy(game, &local_8);
     const u32 text = local_4;
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) {  // the shared empty string is not counted
+    if (header == &g_08D74FD0) {  // the shared empty string is not counted
         return;
     }
     if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -115,7 +118,7 @@ GT_FUNCTION(0x08C1FC90u, func_08C1FC90, Word, (Game &game, Ptr<Object_08A61C58_1
 
     u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2) * 0xAAAAAAABu;
     if (size == 0x15555555u) {
-        const u32 answer = static_cast<u32>(func_08B5ADDC(game, 0x08CB026Cu));
+        const u32 answer = static_cast<u32>(func_08B5ADDC(game, text_08CB026C));
         size = answer;
     }
     const u32 capacity = size == 0u ? 1u : size * 2u;
@@ -152,7 +155,7 @@ GT_FUNCTION(0x08C28418u, func_08C28418, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 pair_second = pair->f4;
     const Ptr<Object_08C28218> object = func_08A5BC20(game, 0x24u, 4u);
     func_08A80214(game, address_of(object->f0), owner);
-    object->f0 = 0x08CD4180u;
+    object->f0 = methods_08CD4180;
     object->f18 = range_second;
     object->f14 = range_first;
     object->f20 = pair_second;

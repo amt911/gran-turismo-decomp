@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
@@ -15,7 +17,7 @@ namespace {
 // When `base` is true it also calls the base destructor. Returns the last vtable written to the object.
 u32 destroy_handles(Game &game, u32 self, bool base) {
     GT_FRAME(0x30u);
-    const u32 empty = 0x08D75298u;
+    const u32 empty = data_08D75298;
     auto release = [&](u32 data) {
         const u32 header = data - 0xCu;
         if (header == empty) return;
@@ -23,9 +25,9 @@ u32 destroy_handles(Game &game, u32 self, bool base) {
         if (static_cast<s32>(left) > 0) return;
         func_08B93554(game, header);
     };
-    put(game, self + 0x0u, 0x08CBFCF8u);
+    put(game, self + 0x0u, methods_08CBFCF8);
     release(word(game, self + 0x30u));
-    put(game, self + 0x0u, 0x08CBFD38u);
+    put(game, self + 0x0u, methods_08CBFD38);
     const u32 handles = self + 0x14u;
     u32 pair = self + 0x24u;
     for (;;) {
@@ -45,9 +47,9 @@ u32 destroy_handles(Game &game, u32 self, bool base) {
         release(word(game, slot));
         at = slot;
     }
-    put(game, self + 0x0u, 0x08CBFB70u);
+    put(game, self + 0x0u, methods_08CBFB70);
     if (base) func_08B64654(game, self);
-    return 0x08CBFB70u;
+    return methods_08CBFB70;
 }
 
 } // namespace

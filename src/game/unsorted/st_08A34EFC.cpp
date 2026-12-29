@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A34EFC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A3.hpp"
@@ -19,7 +20,7 @@ GT_FUNCTION(0x08A34EFCu, func_08A34EFC, Word, (Game &game)) {
 
 // Tail-calls 0x08A35C30 with a0 = the pointer stored at 0x08CF66F4; v0 is set to 0x08CF0000.
 GT_FUNCTION(0x08A35EE0u, func_08A35EE0, Word, (Game &game)) {
-    return func_08A35C30(game, word(game, 0x08CF66F4u));
+    return func_08A35C30(game, g_08CF66F4);
 }
 
 // Tail-calls 0x08A36DE8 with a0 = 1 and a1 = 0xFFFF.
@@ -29,7 +30,7 @@ GT_FUNCTION(0x08A36E38u, func_08A36E38, Word, (Game &game)) {
 
 // Tail-calls 0x08A37258 with a0 = the pointer stored at 0x08CF6710; v0 is set to 0x08CF0000.
 GT_FUNCTION(0x08A37398u, func_08A37398, Word, (Game &game)) {
-    return func_08A37258(game, word(game, 0x08CF6710u));
+    return func_08A37258(game, g_08CF6710);
 }
 
 // Tail-calls 0x08A37654 with a0 = 1 and a1 = 0xFFFF.
@@ -39,7 +40,7 @@ GT_FUNCTION(0x08A376A4u, func_08A376A4, Word, (Game &game)) {
 
 // Tail-calls 0x08A37998 with a0 = the pointer stored at 0x08CF672C; v0 is set to 0x08CF0000.
 GT_FUNCTION(0x08A37AD8u, func_08A37AD8, Word, (Game &game)) {
-    return func_08A37998(game, word(game, 0x08CF672Cu));
+    return func_08A37998(game, g_08CF672C);
 }
 
 // Tail-calls 0x08A37E34 with a0 = 1 and a1 = 0xFFFF.
@@ -49,7 +50,7 @@ GT_FUNCTION(0x08A37E84u, func_08A37E84, Word, (Game &game)) {
 
 // Tail-calls 0x08A388AC with a0 = the pointer stored at 0x08CF6748; v0 is set to 0x08CF0000.
 GT_FUNCTION(0x08A38A20u, func_08A38A20, Word, (Game &game)) {
-    return func_08A388AC(game, word(game, 0x08CF6748u));
+    return func_08A388AC(game, g_08CF6748);
 }
 
 // Returns a float from the fields of the object in a0: 1.0 when field+0x18 <= field+0x14, otherwise

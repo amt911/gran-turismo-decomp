@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B1A9E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D68.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
@@ -18,11 +20,11 @@ using namespace structured;
 // then unless the walk was already done calls the +8 hook of every entry in the list at 0x08D773DC with its +0xC
 // argument, and finally tail-calls the finalizer at 0x08D68A28 when there is one. v0 ends as the finalizer address.
 GT_FUNCTION(0x08B1A9E4u, func_08B1A9E4, Void, (Game &game)) {
-    constexpr u32 kShutdownLock = 0x08D689E4u;
-    constexpr u32 kShutdownFlag = 0x08D689E0u;
-    constexpr u32 kWalkedFlag = 0x08D68A2Fu;
-    constexpr u32 kShutdownList = 0x08D773DCu;
-    constexpr u32 kFinalizer = 0x08D68A28u;
+    constexpr u32 kShutdownLock = &g_08D689E4;
+    constexpr u32 kShutdownFlag = &g_08D689E0;
+    constexpr u32 kWalkedFlag = &g_08D68A2F;
+    constexpr u32 kShutdownList = &g_08D773DC;
+    constexpr u32 kFinalizer = &g_08D68A28;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, kShutdownLock);
     put8(game, kShutdownFlag, 1u);

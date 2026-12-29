@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BDE2F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/shared.hpp"
@@ -66,7 +67,7 @@ GT_FUNCTION(0x08BEB7BCu, func_08BEB7BC, Void, (Game &game, Ptr<Object_08BEB7BC> 
     if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 text = local_4;
-    if (text - 0xCu != 0x08D74FD0u) {
+    if (text - 0xCu != &g_08D74FD0) {
         const u32 count = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) func_08B8542C(game, text - 0xCu);
     }

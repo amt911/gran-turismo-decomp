@@ -4,6 +4,10 @@
 // Runtime 0x08B35840 (ELF vaddr 0x331840). Name evidence: malloc(size) is memalign(4, size); the
 // function rounds the alignment up to a power of two (at least 4) and returns an address aligned to
 // it, or NULL; ~1.2 million calls on the way to a race. Heap layout: src/libc/page_heap.hpp.
+#include "gt/globals/08C93.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
@@ -25,13 +29,13 @@ namespace {
 // it, or NULL; ~1.2 million calls on the way to a race. Heap layout: src/libc/page_heap.hpp.
 
 constexpr u32 kBlockHeadAddr = 0x08C7A950u;  // sceKernelGetBlockHeadAddr(id, void **out) (import stub)
-constexpr u32 kDescriptorBlockName = 0x08CB5518u;  // "PDI:MBLOCK"
-constexpr u32 kPageBlockName = 0x08CB5524u;        // "PDI:ABLOCK"
-constexpr u32 kHighBlockLimit = 0x08CE0DA4u;       // pages up to this size come from the top of memory
+constexpr u32 kDescriptorBlockName = text_08CB5518;  // "PDI:MBLOCK"
+constexpr u32 kPageBlockName = text_08CB5524;        // "PDI:ABLOCK"
+constexpr u32 kHighBlockLimit = data_08CE0DA4;       // pages up to this size come from the top of memory
 
-constexpr u32 kLockObject = 0x08D69278u;  // the heap's mutex object
-constexpr u32 kHeap = 0x08D692A0u;        // the heap state
-constexpr u32 kSlotSizes = 0x08C93B4Cu;   // u16[43]: slot size of each small size class
+constexpr u32 kLockObject = &g_08D69278;  // the heap's mutex object
+constexpr u32 kHeap = data_08D692A0;        // the heap state
+constexpr u32 kSlotSizes = data_08C93B4C;   // u16[43]: slot size of each small size class
 constexpr u32 kSmallClasses = 43u;
 
 constexpr u32 kDescriptorBlocks = 0x00u;      // descriptor blocks with spare descriptors

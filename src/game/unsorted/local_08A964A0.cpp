@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CB3.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08AB.hpp"
@@ -71,11 +73,11 @@ u32 divide_through(Game &game, u32 self, u32 out, u32 a3, u32 vtable_offset, u32
 } // namespace
 
 GT_FUNCTION(0x08A964A0u, func_08A964A0, Word, (Game &game, u32 self, u32 out, u32, u32 a3)) {
-    return divide_through(game, self, out, a3, 0x34u, 0x08CB21E8u, Field::SignedByte, true, true, 0x08A85B1Cu);
+    return divide_through(game, self, out, a3, 0x34u, text_08CB21E8, Field::SignedByte, true, true, 0x08A85B1Cu);
 }
 
 GT_FUNCTION(0x08AB06CCu, func_08AB06CC, Word, (Game &game, u32 self, u32 out, u32, u32 a3)) {
-    return divide_through(game, self, out, a3, 0x48u, 0x08CB3A78u, Field::UnsignedHalf, false, false, 0x08A85B1Cu);
+    return divide_through(game, self, out, a3, 0x48u, text_08CB3A78, Field::UnsignedHalf, false, false, 0x08A85B1Cu);
 }
 
 } // namespace gt::game

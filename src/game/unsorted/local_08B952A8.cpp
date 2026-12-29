@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CBF.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/08C2.hpp"
 #include "gt/types/08C4.hpp"
@@ -27,7 +31,7 @@ GT_FUNCTION(0x08B952A8u, func_08B952A8, Void, (Game &game, Ptr<Object_08B952A8> 
     u32 capacity;
     if (0x3FFFFFFCu - length < count) {
         // The call throws. Should it return, the original goes on with what it leaves in the registers.
-        const GuestResult report = call_address(game, 0x08B5ADDCu, {0x08C9F710u, length, count});
+        const GuestResult report = call_address(game, 0x08B5ADDCu, {text_08C9F710, length, count});
         length = report.a1;
         capacity = report.v0;
         text = report.v1;
@@ -55,7 +59,7 @@ GT_FUNCTION(0x08B952A8u, func_08B952A8, Void, (Game &game, Ptr<Object_08B952A8> 
     text = string->f0;
     put(game, text - 4u, 0u);
     put(game, text - 0xCu, total);
-    put8(game, text + total, u8_at(game, 0x08CBF760u));
+    put8(game, text + total, g_08CBF760);
 }
 
 // Reserves room for `count` 4-byte elements in the vector {begin, end, capacity end}; more than 0x3FFFFFFF raises an error.
@@ -64,9 +68,9 @@ GT_FUNCTION(0x08C219C4u, func_08C219C4, Void, (Game &game, Ptr<Object_08C219C4> 
     GT_FRAME(0x30u);
     Ptr<Object_08C219C4> pointer = vector;
     if (0x3FFFFFFFu < count) {
-        const GuestResult report = call_address(game, 0x08B5ADDCu, {0x08CB02C0u, count});
+        const GuestResult report = call_address(game, 0x08B5ADDCu, {text_08CB02C0, count});
         count = report.a1;
-        pointer = 0x08CB02C0u;
+        pointer = pointer_cast<Object_08C219C4>(text_08CB02C0);
     }
     const u32 begin = pointer->f0;
     const u32 capacity = static_cast<u32>(signed_of(pointer->f8 - begin) >> 2);
@@ -90,9 +94,9 @@ GT_FUNCTION(0x08C4F32Cu, func_08C4F32C, Void, (Game &game, Ptr<Object_08C4F32C> 
     GT_FRAME(0x30u);
     Ptr<Object_08C4F32C> pointer = vector;
     if (0x0FFFFFFFu < wanted) {
-        const GuestResult report = call_address(game, 0x08B5ADDCu, {0x08CB538Cu, wanted});
+        const GuestResult report = call_address(game, 0x08B5ADDCu, {text_08CB538C, wanted});
         wanted = report.a1;
-        pointer = 0x08CB538Cu;
+        pointer = pointer_cast<Object_08C4F32C>(text_08CB538C);
     }
     const u32 capacity_end = pointer->f8;
     const Ptr<Object_08C4F218> begin = pointer->f0;

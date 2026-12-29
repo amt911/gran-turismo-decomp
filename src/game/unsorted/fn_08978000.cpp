@@ -1,4 +1,10 @@
 // Functions from 08978000 on, in address order.
+#include "gt/globals/08C8B.hpp"
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CBB.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0897.hpp"
@@ -28,7 +34,7 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08978000u, func_08978000, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    func_08A76AB4(game, out, 0x08CF6ED8u);  // a holder that holds nothing
+    func_08A76AB4(game, out, &g_08CF6ED8);  // a holder that holds nothing
     func_08977F54(game, out, source);
 }
 
@@ -36,7 +42,7 @@ GT_FUNCTION(0x08978000u, func_08978000, Void, (Game &game, Ptr<u32> out, u32 sou
 GT_FUNCTION(0x08978040u, func_08978040, Word, (Game &game, Ptr<u32> self, u32 handle)) {
     {
         GT_FRAME(0x10u);
-        func_08A76AB4(game, self, 0x08CF6ED8u);
+        func_08A76AB4(game, self, &g_08CF6ED8);
     }
     return func_08977F54(game, self, handle);
 }
@@ -185,7 +191,7 @@ GT_FUNCTION(0x089788CCu, func_089788CC, Void, (Game &game, Ptr<Object_089788CC> 
 GT_FUNCTION(0x08978C74u, func_08978C74, Void, (Game &game, Ptr<Object_08977674> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CBB740u;
+        self->f0 = pointer_cast<Object_08977674_0>(methods_08CBB740);
         u32 member = self + 0x1ACu;
         member -= 4u;
         for (u32 remaining = 4u; remaining != 0u; --remaining, member -= 4u) gt_core_holder_destroy(game, member);
@@ -233,7 +239,7 @@ GT_FUNCTION(0x089798C0u, func_089798C0, Void, (Game &game, u32 a0, u32 a1)) {
     GT_FRAME(0x20u);
     const u32 destination = a0 + a1 * 4u + 0x19Cu;
     GT_LOCAL(u32, slot, 0u);
-    func_08A76AAC(game, address_of(slot), 0x08CF6ED8u);
+    func_08A76AAC(game, address_of(slot), &g_08CF6ED8);
     if (destination != address_of(slot)) gt_core_holder_reset(game, destination, slot);
     gt_core_holder_destroy(game, &slot);
 }
@@ -260,11 +266,11 @@ GT_FUNCTION(0x08979D50u, func_08979D50, Word, (Game &game, Ptr<Object_08808D54> 
 
     const u32 name_text = frame.at(4u);
     const u32 lookup_method = self->f0->f108;
-    func_08B85EB8(game, name_text, 0x08CA2F94u, frame.at(1u));
+    func_08B85EB8(game, name_text, text_08CA2F94, frame.at(1u));
     call_address(game, lookup_method, {self, name_text});
     const u32 text = word(game, name_text);
     const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
     }
 
@@ -275,33 +281,33 @@ GT_FUNCTION(0x08979D50u, func_08979D50, Word, (Game &game, Ptr<Object_08808D54> 
     put(game, self + 0x38u, found);
 
     static const Binding attributes[] = {
-        {0x08CA2FE8u, 0x08978E78u}, {0x08CA2FFCu, 0x08978F6Cu}, {0x08CA300Cu, 0x08979060u}};
+        {text_08CA2FE8, 0x08978E78u}, {text_08CA2FFC, 0x08978F6Cu}, {text_08CA300C, 0x08979060u}};
     for (const Binding &attribute : attributes) func_08B878E8(game, self, attribute.name, attribute.handler, attribute.handler);
-    func_08B8D51C(game, self, 0x08CA301Cu, 0x08979154u, 0u);
+    func_08B8D51C(game, self, text_08CA301C, 0x08979154u, 0u);
 
     static const Binding first_methods[] = {
-        {0x08CA3024u, 0x08979174u}, {0x08CA3038u, 0x08979240u}, {0x08CA3050u, 0x0897930Cu}, {0x08CA3064u, 0x08979410u},
-        {0x08CA307Cu, 0x0897AFF0u}, {0x08CA3090u, 0x089772B8u}, {0x08CA30A4u, 0x08979514u}};
+        {text_08CA3024, 0x08979174u}, {text_08CA3038, 0x08979240u}, {text_08CA3050, 0x0897930Cu}, {text_08CA3064, 0x08979410u},
+        {text_08CA307C, 0x0897AFF0u}, {text_08CA3090, 0x089772B8u}, {text_08CA30A4, 0x08979514u}};
     for (const Binding &method : first_methods) func_08B87108(game, self, method.name, method.handler);
 
-    const u32 pair_low = word(game, 0x08C8BE28u);
-    const u32 pair_high = word(game, 0x08C8BE2Cu);
+    const u32 pair_low = method_08C8BE28[0u];
+    const u32 pair_high = g_08C8BE2C;
     local_38.f0 = pair_low;
     local_38.f4 = pair_high;
-    func_08BEE500(game, self, 0x08CA30B8u, &local_38);
+    func_08BEE500(game, self, text_08CA30B8, &local_38);
 
     static const Binding middle_methods[] = {
-        {0x08CA30CCu, 0x0897BFECu}, {0x08CA30DCu, 0x089786D0u}, {0x08CA30ECu, 0x0897AEE4u}, {0x08CA30F8u, 0x0897AD70u},
-        {0x08CA3108u, 0x0897ABF8u}, {0x08CA3118u, 0x0897AAB4u}, {0x08CA3120u, 0x0897A9C4u}, {0x08CA3130u, 0x0897A8BCu},
-        {0x08CA3140u, 0x0897A7BCu}, {0x08CA3150u, 0x0897A588u}, {0x08CA315Cu, 0x0897A244u}, {0x08CA3168u, 0x089780E0u},
-        {0x08CA317Cu, 0x08978248u}, {0x08CA3190u, 0x089795ACu}};
+        {text_08CA30CC, 0x0897BFECu}, {text_08CA30DC, 0x089786D0u}, {text_08CA30EC, 0x0897AEE4u}, {text_08CA30F8, 0x0897AD70u},
+        {text_08CA3108, 0x0897ABF8u}, {text_08CA3118, 0x0897AAB4u}, {text_08CA3120, 0x0897A9C4u}, {text_08CA3130, 0x0897A8BCu},
+        {text_08CA3140, 0x0897A7BCu}, {text_08CA3150, 0x0897A588u}, {text_08CA315C, 0x0897A244u}, {text_08CA3168, 0x089780E0u},
+        {text_08CA317C, 0x08978248u}, {text_08CA3190, 0x089795ACu}};
     for (const Binding &method : middle_methods) func_08B87108(game, self, method.name, method.handler);
 
-    func_08B86FB0(game, self, 0x08CA31A4u, 0x08978080u);
+    func_08B86FB0(game, self, text_08CA31A4, 0x08978080u);
 
     static const Binding last_methods[] = {
-        {0x08CA31ACu, 0x089772D0u}, {0x08CA31C4u, 0x089772D8u}, {0x08CA31DCu, 0x08979820u}, {0x08CA31ECu, 0x08979910u},
-        {0x08CA3200u, 0x08979738u}, {0x08CA3218u, 0x08979A20u}, {0x08CA322Cu, 0x0897837Cu}};
+        {text_08CA31AC, 0x089772D0u}, {text_08CA31C4, 0x089772D8u}, {text_08CA31DC, 0x08979820u}, {text_08CA31EC, 0x08979910u},
+        {text_08CA3200, 0x08979738u}, {text_08CA3218, 0x08979A20u}, {text_08CA322C, 0x0897837Cu}};
     for (const Binding &method : last_methods) func_08B87108(game, self, method.name, method.handler);
 
     // Each of these takes two 64-bit values, copied to the stack from the constants.
@@ -316,9 +322,9 @@ GT_FUNCTION(0x08979D50u, func_08979D50, Word, (Game &game, Ptr<Object_08808D54> 
         put(game, frame.at(second_slot + 4u), second_high);
         return func_08BEE39C(game, self, name, frame.at(first_slot), frame.at(second_slot));
     };
-    bind_ranges(0x08CA3238u, 0x08C8BE20u, 0x30u, 0x08C8BE18u, 0x28u);
-    bind_ranges(0x08CA3244u, 0x08C8BE10u, 0x20u, 0x08C8BE08u, 0x18u);
-    return bind_ranges(0x08CA324Cu, 0x08C8BE00u, 0x10u, 0x08C8BDF8u, 0x08u);
+    bind_ranges(text_08CA3238, pointer_cast<Object_08979D50_first_source_bind_ranges>(method_08C8BE20), 0x30u, pointer_cast<Object_08979D50_second_source_bind_ranges>(method_08C8BE18), 0x28u);
+    bind_ranges(text_08CA3244, pointer_cast<Object_08979D50_first_source_bind_ranges>(method_08C8BE10), 0x20u, pointer_cast<Object_08979D50_second_source_bind_ranges>(method_08C8BE08), 0x18u);
+    return bind_ranges(text_08CA324C, pointer_cast<Object_08979D50_first_source_bind_ranges>(method_08C8BE00), 0x10u, pointer_cast<Object_08979D50_second_source_bind_ranges>(method_08C8BDF8), 0x08u);
 }
 
 // Fills the string at `out` from the arguments: type 2 looks a value up by name, above 2 reads a course entry.
@@ -327,7 +333,7 @@ GT_FUNCTION(0x0897A244u, MUpdateContext_translate, Void, (Game &game, u32 out, u
     const auto release = [&](Ptr<Object_0897A244_string_at_release> string_at, u32 scratch) {
         const u32 data = string_at->f0;
         const u32 rep = data - 12u;
-        if (rep == 0x08D74FD0u) return;
+        if (rep == &g_08D74FD0) return;
         if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, rep);
     };
     if (type == 2) {
@@ -409,7 +415,7 @@ GT_FUNCTION(0x0897A9C4u, MUpdateContext_loadGpbFromMC, Void, (Game &game, u32, u
         call_address(game, hook, {object, address_of(local_4)});
         const u32 value = local_4;
         const u32 record = value - 0x0Cu;
-        if (record != 0x08D74FD0u) {
+        if (record != &g_08D74FD0) {
             const u32 sign = func_08B60804(game, value - 4u, 0xFFFFFFFFu);
             if (static_cast<s32>(sign) <= 0) func_08B8542C(game, record);
         }
@@ -443,7 +449,7 @@ GT_FUNCTION(0x0897AEE4u, MUpdateContext_loadFile, Void, (Game &game, u32 self, u
     }
     const u32 holder = word(game, frame.at(0x10u));
     const u32 inner = holder - 0xCu;
-    if (inner != 0x08D74FD0u) {
+    if (inner != &g_08D74FD0) {
         const u32 released = func_08B60804(game, holder - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(released) <= 0) func_08B8542C(game, inner);
     }

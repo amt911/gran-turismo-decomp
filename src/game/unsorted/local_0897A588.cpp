@@ -1,4 +1,13 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8B.hpp"
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/089C.hpp"
@@ -25,7 +34,7 @@ using namespace structured;
 namespace {
 
 void release_string(Game &game, u32 address, u32 pad) {
-    constexpr u32 kStringEmpty = 0x08D74FD0u;
+    constexpr u32 kStringEmpty = &g_08D74FD0;
     const u32 representation = word(game, address);
     const u32 block = representation - 0xCu;
     if (block == kStringEmpty) return;
@@ -89,11 +98,11 @@ void unload_gpb(Game &game, u32 a1, u32 mode, u32 objects, u32 pair_ctor, u32 em
 } // namespace
 
 GT_FUNCTION(0x0897A588u, MUpdateContext_unloadGpb, Void, (Game &game, u32, u32 a1, u32 mode, u32 objects)) {
-    unload_gpb(game, a1, mode, objects, 0x089C9C34u, 0x08CA3268u, 0x08CA2F84u, 0x08C8BDBCu);
+    unload_gpb(game, a1, mode, objects, 0x089C9C34u, text_08CA3268, text_08CA2F84, table_08C8BDBC);
 }
 
 GT_FUNCTION(0x089C9238u, MManager_unloadGpb, Void, (Game &game, u32, u32 a1, u32 mode, u32 objects)) {
-    unload_gpb(game, a1, mode, objects, 0x089C5850u, 0x08CA63A0u, 0x08CA6304u, 0x08C8CC2Cu);
+    unload_gpb(game, a1, mode, objects, 0x089C5850u, text_08CA63A0, text_08CA6304, table_08C8CC2C);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -126,12 +135,12 @@ GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, Ptr<u32> container, P
     if (func_08A8917C(game, it, container, 1u) != 0u) {
         func_08985F2C(game, record, pointer_cast<Object_08985EE8_1>(&iterator));
         local_14[1] = 0xFFFFFFFFu;
-        local_10 = 0x08CCED90u;
-        local_14[0] = 0x08D74FD0u + 0xCu;  // `addiu v1, s7, 0xC`
+        local_10 = methods_08CCED90;
+        local_14[0] = &g_08D74FDC;  // `addiu v1, s7, 0xC`
         local_14[2] = out;
         const Ptr<Object_089C9CE4_object> object = word(game, record);
         call_pointer(game, object->f8, {record, address_of(local_10)});
-        local_10 = 0x08CCD990u;  // the delay slot of the release's first test
+        local_10 = methods_08CCD990;  // the delay slot of the release's first test
         release_string(game, address_of(local_14[0]), frame.at(1u));
         if (out->f0 != 0u) {
             if (u8_at(game, frame.at(0x4Cu)) != 0u) {
@@ -154,7 +163,7 @@ GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, Ptr<u32> container, P
     }
     if (settled == 0u) {
         GT_LOCAL(u32, fallback, 4u);
-        func_089BAC3C(game, &fallback, 0x08CF6ED8u);
+        func_089BAC3C(game, &fallback, &g_08CF6ED8);
         if (out != address_of(fallback)) (void)gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), fallback);
         gt_core_holder_destroy(game, &fallback);
         result = 0u;

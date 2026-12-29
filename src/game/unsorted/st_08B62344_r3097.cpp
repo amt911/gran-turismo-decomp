@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B62344 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -15,8 +17,8 @@ namespace {
 static void throw_bad_alloc_r3097(GuestFrame &frame, AllegrexContext &ctx, u32 size, u32 exception) {
     ctx.gpr[16] = size;
     ctx.gpr[17] = 0x08D70000u;
-    give_pair(ctx, exception, 0x08CDBE58u);
-    gt::throw_call(frame, ctx, 0x08B62498u, 0x08B623D0u, {exception, 0x08CDBE34u, 0x08B6240Cu});
+    give_pair(ctx, exception, methods_08CDBE58);
+    gt::throw_call(frame, ctx, 0x08B62498u, 0x08B623D0u, {exception, data_08CDBE34, 0x08B6240Cu});
 }
 
 } // namespace
@@ -35,14 +37,14 @@ void func_08B62344(Runtime &rt, AllegrexContext &ctx) {
         u32 block = call(rt, ctx, guest::malloc, {size});
         registers.set(1, 0x08D70000u);
         while (block == 0u) {
-            const u32 handler = word(rt, 0x08D721B4u);
+            const u32 handler = word(rt, &g_08D721B4);
             if (handler == 0u) break;
             call_pointer(rt, ctx, handler);
             block = call(rt, ctx, guest::malloc, {size});
         }
         if (block != 0u) return;
         exception = call(rt, ctx, 0x08B61E98u, {4u});
-        put(rt, exception, 0x08CDBE58u);
+        put(rt, exception, methods_08CDBE58);
     }
     throw_bad_alloc_r3097(frame, ctx, size, exception);
 }

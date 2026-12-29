@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B840F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/shared.hpp"
@@ -62,10 +63,10 @@ GT_FUNCTION(0x08B840F8u, func_08B840F8, Word, (Game &game, u32 a0, u32 a1, u32 a
     const u32 arg4 = a4;
     const u32 arg5 = a5;
     GT_FRAME(0x10u);
-    if (word(game, 0x08D740F8u) == 0u) {
+    if (g_08D740F8 == 0u) {
         return 0x80420100u;
     }
-    return call_address(game, 0x08C7B020u, {0x08D74100u, arg0, arg1, arg2, arg3, arg4, arg5, 0x80420000u}).v0;
+    return call_address(game, 0x08C7B020u, {data_08D74100, arg0, arg1, arg2, arg3, arg4, arg5, 0x80420000u}).v0;
 }
 
 // Partial sort of 24-byte records: makes a heap of [first, middle), swaps into it every record of [middle, last) that

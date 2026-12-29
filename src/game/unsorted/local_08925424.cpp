@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/functions/0891.hpp"
@@ -30,11 +31,11 @@ GT_FUNCTION(0x08925424u, func_08925424, Word, (Game &game, Ptr<Object_0891FC34_3
     GT_FRAME(0x20u);
     const Ptr<Object_0891FC34_2> sub_a = address_of(self->f200);
     const Ptr<Object_0891FC34_2> sub_b = address_of(self->f220);
-    const u32 object_vtable = 0x08CC5E20u;
+    const u32 object_vtable = methods_08CC5E20;
     const float fifty = 50.0f;
 
     func_08926D60(game, pointer_cast<u32>(self));
-    self->f0 = 0x08CC5DC8u;
+    self->f0 = pointer_cast<Object_0891C64C_table>(methods_08CC5DC8);
     self->f248 = 0xFFFFFFFFu;
     self->f244 = 0u;
     for (u32 i = 0u; i < 4u; ++i) self->f24C[i] = 0u;
@@ -144,12 +145,12 @@ GT_FUNCTION(0x08925424u, func_08925424, Word, (Game &game, Ptr<Object_0891FC34_3
     self->f250[10u].f0 = pointer_cast<Object_0891FD68_object>(at_278);
 
     // Object 0x08CC5E40 with its own vtable; the 0x08CC5E60 object gets no zero word.
-    const u32 holder_270 = vtable_object(game, 0x08CC5E40u);
+    const u32 holder_270 = vtable_object(game, methods_08CC5E40);
     const Ptr<Object_0891FC94> step_270 = alloc(game, 0x10u);
     func_0891FC94(game, step_270, holder_270, self);
     const Ptr<u32> at_270 = alloc(game, 8u);
     func_08925FE4(game, pointer_cast<Object_08925FE4>(at_270), step_270);
-    *at_270 = 0x08CC5E60u;
+    *at_270 = methods_08CC5E60;
     self->f250[8u].f0 = pointer_cast<Object_0891FD68_object>(at_270);
 
     const u32 holder_280 = vtable_object(game, object_vtable);

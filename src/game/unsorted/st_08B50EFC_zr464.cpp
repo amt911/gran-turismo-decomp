@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B50EFC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D6E.hpp"
+#include "gt/globals/08D72.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
@@ -59,12 +62,12 @@ GT_FUNCTION(0x08B5C7D0u, func_08B5C7D0, Word, (Game &game, Ptr<Object_08B5C7D0> 
         if (compared != 0u) difference = compared;
         equal = difference < 1u ? 1u : 0u;
         // Release the two temporaries, except the shared representation at 0x08D77498.
-        if (second - 0xCu != 0x08D77498u) {
+        if (second - 0xCu != &g_08D77498) {
             if (signed_of(func_08B60804(game, second - 4u, 0xFFFFFFFFu)) <= 0)
                 func_08C74884(game, second - 0xCu);
             first = word(game, frame.at(0x8u));
         }
-        if (first - 0xCu != 0x08D77498u) {
+        if (first - 0xCu != &g_08D77498) {
             if (signed_of(func_08B60804(game, first - 4u, 0xFFFFFFFFu)) <= 0)
                 func_08C74884(game, first - 0xCu);
         }
@@ -75,16 +78,16 @@ GT_FUNCTION(0x08B5C7D0u, func_08B5C7D0, Word, (Game &game, Ptr<Object_08B5C7D0> 
 // Builds the two-word object at 0x08D726DC through 0x08B5D788(object, 2), stores it in the globals 0x08D6E120 and
 // 0x08D6E124 and tail-calls 0x08B5C14C(0x08D726D8, object).
 GT_FUNCTION(0x08B5DDFCu, func_08B5DDFC, Void, (Game &game)) {
-    constexpr u32 kObject = 0x08D726DCu;
+    constexpr u32 kObject = &g_08D726DC;
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         func_08B5D788(game, kObject, 2u);
-        put(game, 0x08D6E124u, kObject);
-        put(game, 0x08D6E120u, kObject);
+        g_08D6E124 = kObject;
+        g_08D6E120 = kObject;
     }
       // the upper half of the global's address, still in v0
-    func_08B5C14C(game, 0x08D726D8u, kObject);
+    func_08B5C14C(game, &g_08D726D8, kObject);
 }
 
 } // namespace gt::game

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
@@ -34,7 +36,7 @@ GT_FUNCTION(0x088F65E4u, func_088F65E4, Void, (Game &game, Ptr<Object_088F65E4> 
 // 0 or less) unless it is the shared empty one. Returns 0x0897D548(object).
 GT_FUNCTION(0x08BEF6F4u, func_08BEF6F4, Word, (Game &game, Ptr<Object_0897D5D0> object)) {
     GT_FRAME(0x20u);
-    object->f0 = 0x08CCE158u;
+    object->f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCE158);
     const Ptr<Object_089ACCA0_1> list_e4 = address_of(object->fE4);
     func_08BEEA84(game, list_e4->f0, list_e4->f4);
     const Ptr<Object_08984824_answer> begin_e4 = list_e4->f0;
@@ -45,7 +47,7 @@ GT_FUNCTION(0x08BEF6F4u, func_08BEF6F4, Word, (Game &game, Ptr<Object_0897D5D0> 
     if (begin_cc != 0u) func_08A5BC54(game, begin_cc);
     const u32 owner = object->f30;
     const u32 header = owner - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 released = func_08B60804(game, owner - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(released) <= 0) func_08B8542C(game, header);
     }

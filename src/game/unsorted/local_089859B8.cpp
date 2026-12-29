@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/0898.hpp"
@@ -22,9 +25,9 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyStringRep = 0x08D74FD0u;
-constexpr u32 kEmptyString = 0x08D74FDCu;
-constexpr u32 kPropertyBase = 0x08CCD990u;
+constexpr u32 kEmptyStringRep = &g_08D74FD0;
+constexpr u32 kEmptyString = &g_08D74FDC;
+constexpr u32 kPropertyBase = methods_08CCD990;
 
 // Releases the string data at `data` unless it is the shared empty one.
 void release_string(Game &game, u32 data) {
@@ -38,7 +41,7 @@ void visit_string(Game &game, u32 visitor, u32 text, u32 descriptor, bool vtable
     put(game, descriptor + 0x8u, 0xFFFFFFFFu);
     put(game, descriptor + 0x4u, kEmptyString);
     put(game, text, kEmptyString);
-    put(game, descriptor, 0x08CCD9D8u);
+    put(game, descriptor, methods_08CCD9D8);
     put(game, descriptor + 0xCu, text);
     const u32 target = word(game, word(game, visitor) + 0x8u);
     if (vtable_in_a3) {
@@ -70,7 +73,7 @@ GT_FUNCTION(0x089A5F94u, func_089A5F94, Void, (Game &game, Ptr<Object_089A5F94> 
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08B20920, local_8, 8u);
     visit_string(game, visitor, address_of(local_4), frame.at(16u), true);
-    func_08B20920(game, &local_8, 0x08C8C55Cu);
+    func_08B20920(game, &local_8, data_08C8C55C);
     const u32 found = func_08B20A54(game, pointer_cast<Object_08B209C4>(&local_8), local_4, 0u);
     self->f120 = found;
     release_string(game, local_4);

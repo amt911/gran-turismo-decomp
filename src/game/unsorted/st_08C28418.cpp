@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C28418 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08C2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -96,7 +97,7 @@ GT_FUNCTION(0x08C2BA70u, func_08C2BA70, Void, (Game &game, u32 self, Ptr<Object_
         const Ptr<Object_08C4F1B4> characters = node->f10.fC;
         const Ptr<Object_08B5F174> next = node->f8.f0;
         const u32 representation = characters - 0xCu;
-        if (representation != 0x08D74FD0u) {
+        if (representation != &g_08D74FD0) {
             const s32 uses_before = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
             if (uses_before <= 0) func_08B8542C(game, representation);
         }

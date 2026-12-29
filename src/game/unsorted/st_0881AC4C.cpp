@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0881AC4C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/functions/0881.hpp"
@@ -32,11 +34,11 @@ static void integer_field_accessor_704(Runtime &rt, AllegrexContext &ctx, u32 fi
         const u32 owner_holder = frame.at(8u);
         call(rt, ctx, 0x0881BD98u, {owner_holder});
         const u32 owner = word(rt, owner_holder);
-        if (owner == 0u) call(rt, ctx, guest::null_object_check, {0x08C98F48u});
+        if (owner == 0u) call(rt, ctx, guest::null_object_check, {text_08C98F48});
         const u32 object = call(rt, ctx, 0x0881B068u, {owner});
         call(rt, ctx, guest::holder_destroy, {owner_holder});
         const u32 subject = word(rt, value_holder);
-        if (subject == 0u) call(rt, ctx, guest::null_object_check, {0x08C98EFCu});
+        if (subject == 0u) call(rt, ctx, guest::null_object_check, {text_08C98EFC});
         const u32 value = call_virtual(rt, ctx, subject, 0x3Cu, {subject});
         put(rt, object + field, value);
         return;
@@ -44,7 +46,7 @@ static void integer_field_accessor_704(Runtime &rt, AllegrexContext &ctx, u32 fi
     const u32 owner_holder = frame.at(4u);
     call(rt, ctx, 0x0881BD98u, {owner_holder});
     const u32 owner = word(rt, owner_holder);
-    if (owner == 0u) call(rt, ctx, guest::null_object_check, {0x08C98F48u});
+    if (owner == 0u) call(rt, ctx, guest::null_object_check, {text_08C98F48});
     const u32 object = call(rt, ctx, 0x0881B068u, {owner});
     call(rt, ctx, guest::holder_destroy, {owner_holder});
     const u32 made_holder = frame.at(0u);
@@ -102,7 +104,7 @@ GT_FUNCTION(0x0881BC1Cu, func_0881BC1C, Word, (Game &game, Ptr<Object_0881B068> 
 
 // Forwards to 0x0881C3E8 with the global word at 0x08CE2AC0.
 GT_FUNCTION(0x0881C890u, func_0881C890, Word, (Game &game)) {
-    return func_0881C3E8(game, word(game, 0x08CE2AC0u));
+    return func_0881C3E8(game, g_08CE2AC0);
 }
 
 // Script native (result, -, argc, argv): with arguments, stores in *result a new bool object holding what

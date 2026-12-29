@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/08B4.hpp"
@@ -15,9 +18,9 @@ using namespace structured;
 namespace {
 
 static void construct_object_315(Game &game, u32 self) {
-    const u32 empty_list = 0x08D752A4u;
+    const u32 empty_list = table_08D752A4;
 
-    put(game, self + 0x50u, 0x08CC1798u);
+    put(game, self + 0x50u, methods_08CC1798);
     put(game, self + 0x40u, 0u);
     put(game, self + 0x44u, 0u);
     put(game, self + 0x48u, 0u);
@@ -27,7 +30,7 @@ static void construct_object_315(Game &game, u32 self) {
     put(game, self + 0x64u, field_64 & ~3u);
 
     const u32 part = static_cast<u32>(func_08B62344(game, 0xECu));
-    put(game, part, 0x08CC1800u);
+    put(game, part, methods_08CC1800);
     put(game, part + 4u, 0u);
     put(game, part + 8u, 0u);
     for (u32 offset = 0xCu; offset < 0x14u; offset += 4u) put(game, part + offset, empty_list);
@@ -38,12 +41,12 @@ static void construct_object_315(Game &game, u32 self) {
     put8(game, part + 0x24u, 0u);
     put8(game, part + 0x25u, 0u);
     const u32 part_flags = word(game, part + 0x24u);
-    put(game, part, 0x08CC17C0u);
+    put(game, part, methods_08CC17C0);
     put(game, part + 0x24u, with_bit_field(part_flags, 0u, 16u, 1u));
     put(game, self + 0x68u, part);
 
     const u32 node = static_cast<u32>(func_08B62344(game, 0x10u));
-    put(game, node, 0x08CC1840u);
+    put(game, node, methods_08CC1840);
     put(game, node + 4u, 1u);
     put(game, node + 8u, 1u);
     put(game, node + 0xCu, part);
@@ -76,7 +79,7 @@ static void construct_object_315(Game &game, u32 self) {
     }
 
     func_08B4E648(game, self);
-    func_08B945C4(game, self + 0x188u, 0x08C89A48u, 0u);
+    func_08B945C4(game, self + 0x188u, table_08C89A48, 0u);
     func_08884DA0(game, self, 1u);
     for (u32 i = 0u; i < 2u; ++i) {
         put(game, self + 0x174u + i * 4u, 0u);

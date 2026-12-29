@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D75.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -15,9 +16,9 @@ namespace {
 // Returns a block (its data pointer, 8 past the header) to the pool's circular free list, merging it with its neighbours.
 // Sets the pool up on first use.
 static void free_block(Game &game, u32 pointer) {
-    constexpr u32 kPool = 0x08D75F5Cu;
-    constexpr u32 kGuard = 0x08D75F50u;
-    constexpr u32 kListHead = 0x08D75F68u;
+    constexpr u32 kPool = &g_08D75F5C;
+    constexpr u32 kGuard = &g_08D75F50;
+    constexpr u32 kListHead = &g_08D75F68;
     if (s8_at(game, kGuard) == 0 && static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
         put(game, kPool + 0x18u, 0x1001u);
         put(game, kPool + 0xCu, kListHead);
@@ -66,8 +67,8 @@ static void free_block(Game &game, u32 pointer) {
 // Per-frame housekeeping of the allocator state (0x08D75F9C): walks the pair at +0x24/+0x28 with 08BB1B20 and frees the
 // buffer at +0x24 when set, then walks the pair at +0/+4 with 08BB1B30 (clearing +0x14) and frees the buffer at +0.
 GT_FUNCTION(0x088B82DCu, func_088B82DC, Word, (Game &game)) {
-    constexpr u32 kState = 0x08D75F9Cu;
-    constexpr u32 kPool = 0x08D75F5Cu;
+    constexpr u32 kState = &g_08D75F9C;
+    constexpr u32 kPool = &g_08D75F5C;
     GT_FRAME(0x30u);
     func_08BB1B20(game, word(game, kState + 0x24u), word(game, kState + 0x28u));
     u32 pointer = word(game, kState + 0x24u);

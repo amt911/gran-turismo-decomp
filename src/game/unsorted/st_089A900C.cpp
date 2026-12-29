@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089A900C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D6C.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
@@ -18,7 +19,7 @@ namespace v = gt::vfpu;
 
 // The graphics library's state: +0x5C the end of the display list, +0x60 the start of the vertex memory in use (it grows down),
 // +0x170 / +0x180 the scale and offset of the 2D coordinates, +0x2C4 the depth of 2D vertices.
-constexpr u32 kGraphicsState_h00 = 0x08D6CE00u;
+constexpr u32 kGraphicsState_h00 = &g_08D6CE00;
 
 // The vector registers these functions work in (columns of matrices 0, 1 and 4) and the lanes of a column.
 enum Vector_h00 : u32 { C000 = 0x00u, C010 = 0x01u, C020 = 0x02u, C030 = 0x03u, C100 = 0x04u, C110 = 0x05u, C400 = 0x10u, C410 = 0x11u };

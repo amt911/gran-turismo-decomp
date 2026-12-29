@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/functions/0892.hpp"
@@ -58,12 +59,12 @@ GT_FUNCTION(0x0892E424u, func_0892E424, Void, (Game &game, Ptr<Object_0892C9F0>,
 
 // Calls method 0x14 of every object of the list at 0x08CFFA28 (next pointer at +4).
 GT_FUNCTION(0x08AB9FC0u, func_08AB9FC0, Word, (Game &game)) {
-    return for_each_by_link(game, 0x08CFFA28u, 0x08D00000u, 4u, 0x14u);
+    return for_each_by_link(game, &g_08CFFA28, 0x08D00000u, 4u, 0x14u);
 }
 
 // Calls method 0x10 of every object of the list at 0x08CFFA24 (next pointer at +8).
 GT_FUNCTION(0x08ABA1B4u, func_08ABA1B4, Word, (Game &game)) {
-    return for_each_by_link(game, 0x08CFFA24u, 0x08D00000u, 8u, 0x10u);
+    return for_each_by_link(game, &g_08CFFA24, 0x08D00000u, 8u, 0x10u);
 }
 
 // Determinant of a 4x4 matrix by 2x2 minors: eight elements in the float registers, the other eight on the caller's stack.

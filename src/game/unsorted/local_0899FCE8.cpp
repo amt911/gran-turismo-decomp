@@ -1,4 +1,14 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CA7.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D40.hpp"
+#include "gt/globals/08D75.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/089A.hpp"
@@ -48,7 +58,7 @@ void query_and_receive(Game &game, u32 key, u32 count, u32 extra, u32 query, u32
 u32 release_members_then_base(Game &game, u32 self) {
     {
         GT_FRAME(0x10u);
-        put(game, self, 0x08CDB7F0u);
+        put(game, self, methods_08CDB7F0);
         const u32 held = word(game, self + 0x10u);
         const u32 shared = func_08B5C274(game);
         if (held != shared) {
@@ -74,7 +84,7 @@ void release_counted_buffer_then_base(Game &game, u32 self, u32 vtable_before, u
         const u32 references = func_08B60804(game, buffer - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) <= 0) call_address(game, release, {body, frame.at(0u)});
     }
-    put(game, self, 0x08CBFF70u);
+    put(game, self, methods_08CBFF70);
     func_08B64654(game, self);
 }
 
@@ -120,7 +130,7 @@ void construct_records(Game &game, u32 dest, u32 count, u32 source) {
 // stores into a0[] every node whose flag bit 1 (+0x8B) is clear and whose half at `half_offset` (a2 != 0), or else whose byte
 // at +0xE9 is not positive and half at `half_offset`, equals a1; v0 = how many.
 u32 collect_matching(Game &game, u32 out, u32 wanted, u32 use_half, u32 half_offset) {
-    const u32 head = word(game, 0x08D4067Cu);
+    const u32 head = g_08D4067C;
     u32 node = static_cast<s32>(word(game, head + 8u)) < 0 ? 0u : head;
     u32 found = 0u;
     while (node != 0u) {
@@ -150,39 +160,39 @@ u32 collect_matching(Game &game, u32 out, u32 wanted, u32 use_half, u32 half_off
 } // namespace
 
 GT_FUNCTION(0x0899FCE8u, MScaleBar_openPopup, Void, (Game &game, u32, u32 key, u32 count, u32 extra)) {
-    query_and_receive(game, key, count, extra, 0x0899DD60u, 0x08CA496Cu, 0x0899FCC8u);
+    query_and_receive(game, key, count, extra, 0x0899DD60u, text_08CA496C, 0x0899FCC8u);
 }
 
 GT_FUNCTION(0x089A7C00u, MRootTransition_pageOut, Void, (Game &game, u32, u32 key, u32 count, u32 extra)) {
-    query_and_receive(game, key, count, extra, 0x089A6B34u, 0x08CA4F8Cu, 0x089A7A38u);
+    query_and_receive(game, key, count, extra, 0x089A6B34u, text_08CA4F8C, 0x089A7A38u);
 }
 
 GT_FUNCTION(0x089A7E7Cu, MRootTransition_syncIn, Void, (Game &game, u32, u32 key, u32 count, u32 extra)) {
-    query_and_receive(game, key, count, extra, 0x089A6B34u, 0x08CA4F8Cu, 0x089A7E14u);
+    query_and_receive(game, key, count, extra, 0x089A6B34u, text_08CA4F8C, 0x089A7E14u);
 }
 
 GT_FUNCTION(0x089A7EFCu, MRootTransition_syncOut, Void, (Game &game, u32, u32 key, u32 count, u32 extra)) {
-    query_and_receive(game, key, count, extra, 0x089A6B34u, 0x08CA4F8Cu, 0x089A7C80u);
+    query_and_receive(game, key, count, extra, 0x089A6B34u, text_08CA4F8C, 0x089A7C80u);
 }
 
 GT_FUNCTION(0x089A8144u, MRootTransition_pageIn, Void, (Game &game, u32, u32 key, u32 count, u32 extra)) {
-    query_and_receive(game, key, count, extra, 0x089A6B34u, 0x08CA4F8Cu, 0x089A7F7Cu);
+    query_and_receive(game, key, count, extra, 0x089A6B34u, text_08CA4F8C, 0x089A7F7Cu);
 }
 
 GT_FUNCTION(0x089AB9FCu, func_089AB9FC, Word, (Game &game, u32, u32 key, u32 count, u32 extra)) {
-    return fill_pair_and_receive(game, key, count, extra, 0x089AB370u, 0x08969244u, 0x08CA50C4u, 0x089AB114u);
+    return fill_pair_and_receive(game, key, count, extra, 0x089AB370u, 0x08969244u, text_08CA50C4, 0x089AB114u);
 }
 
 GT_FUNCTION(0x089B7988u, MOptionMenu_openPopup, Void, (Game &game, u32, u32 key, u32 count, u32 extra)) {
-    query_and_receive(game, key, count, extra, 0x089B6204u, 0x08CA5920u, 0x089B796Cu);
+    query_and_receive(game, key, count, extra, 0x089B6204u, text_08CA5920, 0x089B796Cu);
 }
 
 GT_FUNCTION(0x089CF2B0u, MListBox_leaveDragMode, Word, (Game &game, u32, u32 key, u32 count, u32 extra)) {
-    return fill_pair_and_receive(game, key, count, extra, 0x089CD62Cu, 0x089AB370u, 0x08CA69B8u, 0x089CF190u);
+    return fill_pair_and_receive(game, key, count, extra, 0x089CD62Cu, 0x089AB370u, text_08CA69B8, 0x089CF190u);
 }
 
 GT_FUNCTION(0x089E6FA0u, MIconBox_leaveDragMode, Word, (Game &game, u32, u32 key, u32 count, u32 extra)) {
-    return fill_pair_and_receive(game, key, count, extra, 0x089E5E50u, 0x089AB370u, 0x08CA7A10u, 0x089E6EECu);
+    return fill_pair_and_receive(game, key, count, extra, 0x089E5E50u, 0x089AB370u, text_08CA7A10, 0x089E6EECu);
 }
 
 GT_FUNCTION(0x08ADE328u, func_08ADE328, Word, (Game &game, Ptr<u32> out, u32 wanted, u32 use_half)) {
@@ -202,11 +212,11 @@ GT_FUNCTION(0x08BBEFC8u, func_08BBEFC8, Void, (Game &game, Ptr<Object_088B0AA0> 
 }
 
 GT_FUNCTION(0x08BC3A40u, func_08BC3A40, Void, (Game &game, Ptr<Object_08BBE3D0> self)) {
-    release_counted_buffer_then_base(game, self, 0x08CC4F50u, 0x08D77498u, 0x08C74884u);
+    release_counted_buffer_then_base(game, self, methods_08CC4F50, &g_08D77498, 0x08C74884u);
 }
 
 GT_FUNCTION(0x08BC3BC0u, func_08BC3BC0, Void, (Game &game, Ptr<Object_08BBDC2C> self)) {
-    release_counted_buffer_then_base(game, self, 0x08CC4F08u, 0x08D75298u, 0x08B93554u);
+    release_counted_buffer_then_base(game, self, methods_08CC4F08, data_08D75298, 0x08B93554u);
 }
 
 GT_FUNCTION(0x08C5A09Cu, func_08C5A09C, Word, (Game &game, Ptr<Object_08B610C0> self)) {

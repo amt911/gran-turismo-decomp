@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08895B80 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088C.hpp"
@@ -60,11 +62,11 @@ GT_FUNCTION(0x08895D88u, func_08895D88, Void, (Game &game, Ptr<Object_08894B70> 
     func_0892B440(game, address_of(record->f20));
     record->f40 = 0u;
     object->f1C = record;
-    const Ptr<s8> guard = 0x08D75ED8u;
-    const Ptr<u32> pair = 0x08D75EE0u;
+    const Ptr<s8> guard = &g_08D75ED8;
+    const Ptr<u32> pair = &g_08D75EE0;
     if (*guard == 0) {
         if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-            *pair = 0x08CC1F30u;
+            *pair = methods_08CC1F30;
             func_08B64494(game, pointer_cast<Object_08B64494>(guard));
         }
     }

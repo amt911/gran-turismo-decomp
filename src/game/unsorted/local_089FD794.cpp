@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCF.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089F.hpp"
@@ -25,7 +26,7 @@ u32 call_virtual_at(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 GT_FUNCTION(0x089FD794u, func_089FD794, Void, (Game &game, Ptr<Object_089FD794> self)) {
     {
         GT_FRAME(0x20u);
-        self->f0 = 0x08CCFD88u;
+        self->f0 = methods_08CCFD88;
         const u32 end = self + 8u;
         Ptr<Object_089FD794_node> node = pointer_cast<Object_089FD794_node>(self->f4.fC);
         if (node != end) {

@@ -1,4 +1,11 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/types/0886.hpp"
@@ -30,7 +37,7 @@ namespace {
 // Releases a temporary string, whose refcounted header sits 12 bytes before the text; scratch is the address the deallocation is handed.
 // leftover is updated to what the last call made leaves in the second argument register.
 void drop_text(Game &game, u32 text, u32 scratch, u32 &leftover) {
-    if (text - 0xCu == 0x08D74FD0u) return;
+    if (text - 0xCu == &g_08D74FD0) return;
     const GuestResult left = call_address(game, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
     leftover = left.a1;
     if (static_cast<s32>(left.v0) <= 0) leftover = call_address(game, 0x08B8542Cu, {text - 0xCu, scratch}).a1;
@@ -133,7 +140,7 @@ GT_FUNCTION(0x08A19834u, func_08A19834, Word, (Game &game, u32 initialise, u32 p
     GT_FRAME(0x60u);
     if (initialise != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_0897D534(game, 0x08CF6298u, 0x08CA9D1Cu, 0x08A1A08Cu, 0x08A19F24u);
+    func_0897D534(game, &g_08CF6298, text_08CA9D1C, 0x08A1A08Cu, 0x08A19F24u);
     const auto add = [&](Ptr<Object_08BE8DE8> entry, u32 name, Ptr<Object_08A19834_source_add> source, u32 slot) {
         const u32 second = source->f4;
         const u32 first = source->f0;
@@ -141,34 +148,34 @@ GT_FUNCTION(0x08A19834u, func_08A19834, Word, (Game &game, u32 initialise, u32 p
         put(game, frame.at(slot + 4u), second);
         return func_08C18EB0(game, entry, name, frame.at(slot));
     };
-    add(0x08CF633Cu, 0x08CA9D2Cu, 0x08C8E418u, 0x48u);
-    add(0x08CF632Cu, 0x08CA9D38u, 0x08C8E410u, 0x40u);
-    add(0x08CF631Cu, 0x08CA9D44u, 0x08C8E408u, 0x38u);
-    add(0x08CF630Cu, 0x08CA9D54u, 0x08C8E400u, 0x30u);
-    add(0x08CF62FCu, 0x08CA9D60u, 0x08C8E3F8u, 0x28u);
-    add(0x08CF62ECu, 0x08CA9D68u, 0x08C8E3F0u, 0x20u);
-    add(0x08CF62DCu, 0x08CA9D70u, 0x08C8E3E8u, 0x18u);
-    add(0x08CF62CCu, 0x08CA9D78u, 0x08C8E3E0u, 0x10u);
-    add(0x08CF62BCu, 0x08CA9D7Cu, 0x08C8E3D8u, 0x8u);
-    return add(0x08CF62ACu, 0x08CA9D88u, 0x08C8E3D0u, 0x0u);
+    add(&g_08CF633C, text_08CA9D2C, pointer_cast<Object_08A19834_source_add>(method_08C8E418), 0x48u);
+    add(&g_08CF632C, text_08CA9D38, pointer_cast<Object_08A19834_source_add>(method_08C8E410), 0x40u);
+    add(&g_08CF631C, text_08CA9D44, pointer_cast<Object_08A19834_source_add>(method_08C8E408), 0x38u);
+    add(&g_08CF630C, text_08CA9D54, pointer_cast<Object_08A19834_source_add>(method_08C8E400), 0x30u);
+    add(&g_08CF62FC, text_08CA9D60, pointer_cast<Object_08A19834_source_add>(method_08C8E3F8), 0x28u);
+    add(&g_08CF62EC, text_08CA9D68, pointer_cast<Object_08A19834_source_add>(method_08C8E3F0), 0x20u);
+    add(&g_08CF62DC, text_08CA9D70, pointer_cast<Object_08A19834_source_add>(method_08C8E3E8), 0x18u);
+    add(&g_08CF62CC, text_08CA9D78, pointer_cast<Object_08A19834_source_add>(method_08C8E3E0), 0x10u);
+    add(&g_08CF62BC, text_08CA9D7C, pointer_cast<Object_08A19834_source_add>(method_08C8E3D8), 0x8u);
+    return add(&g_08CF62AC, text_08CA9D88, pointer_cast<Object_08A19834_source_add>(method_08C8E3D0), 0x0u);
 }
 
 // Destructor of self: drops the helper object, destroys the eight embedded members and releases four shared holders.
 GT_FUNCTION(0x08BD5394u, func_08BD5394, Void, (Game &game, Ptr<Object_08BD2D60> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0890153C> helper = self->f13C;
-    self->f0 = 0x08CC5488u;
+    self->f0 = methods_08CC5488;
     if (helper != 0u) func_08AF75A0(game, helper);
     func_08909D98(game, address_of(self->f144));
     release_block(game, self->f140);
     for (const u32 member : {0x110u, 0xE4u, 0xC8u, 0x9Cu, 0x80u, 0x64u, 0x48u, 0x1Cu}) {
-        put(game, self + member, 0x08CC1730u);
+        put(game, self + member, methods_08CC1730);
         func_08AF20E8(game, self + member);
     }
     release_block(game, self->f18);
     release_block(game, self->f10);
     release_block(game, self->f8);
-    self->f0 = 0x08CD7118u;
+    self->f0 = methods_08CD7118;
 }
 
 } // namespace gt::game

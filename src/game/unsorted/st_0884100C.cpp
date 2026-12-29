@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0884100C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
@@ -32,7 +33,7 @@ namespace {
 // Drops one reference of the string whose characters start at `text` (header 0xC below); the empty string is left alone.
 static void release_string_r147(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) {
+    if (header == &g_08D74FD0) {
         give(ctx, header);
         return;
     }

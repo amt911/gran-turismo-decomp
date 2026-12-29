@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -85,7 +86,7 @@ u32 dispatch_builder(Game &game, u32 destination, u32 a1, u32 a2, u32 a3, u32 ho
 // 0x08A8B718: 0 < v0 (unsigned).
 // 0x08A8B7B8: 0 < v0 (signed).
 GT_FUNCTION(0x08A8B7B8u, func_08A8B7B8, Word, (Game &game, Ptr<Object_08A8B7B8> self, u32 destination, u32, Ptr<Object_08A8B7B8_3> a3)) {
-    return predicate_pair_compare(game, self, destination, a3, 0x08CB1BE8u, 0x08B71A90u, PairOrder::GreaterThanZeroSigned);
+    return predicate_pair_compare(game, self, destination, a3, text_08CB1BE8, 0x08B71A90u, PairOrder::GreaterThanZeroSigned);
 }
 
 // 0x08BFFC10 / 0x08C0AF24 / 0x08C0B060 / 0x08C0B204 / 0x08C1984C / 0x08C1B07C: dispatch through the holder in t0 and

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A24A2C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/functions/08A2.hpp"
@@ -46,7 +47,7 @@ GT_FUNCTION(0x08A29BECu, MSystemConfiguration_GetOSDUserName, Void, (Game &game,
     gt_core_holder_destroy(game, copied);
     const u32 data = word(game, text);
     const u32 block = data - 0xCu;
-    if (block == 0x08D74FD0u) return;
+    if (block == &g_08D74FD0) return;
     if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, block);
 }

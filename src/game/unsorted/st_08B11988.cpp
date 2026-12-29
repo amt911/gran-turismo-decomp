@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B11988 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C93.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/functions/08B1.hpp"
@@ -15,8 +19,8 @@ using namespace structured;
 
 // Resets the object at `self`: 0x08CD7CA8 vtable, then the sub-objects at +0x64, +0x58, +0x4C, +0x40 and (tail call) +0x14.
 GT_FUNCTION(0x08B11988u, func_08B11988, Void, (Game &game, Ptr<Object_08B11830> self)) {
-    constexpr u32 kVtable = 0x08CD7CA8u;
-    constexpr u32 kMemberVtable = 0x08CD7C98u;
+    constexpr u32 kVtable = methods_08CD7CA8;
+    constexpr u32 kMemberVtable = methods_08CD7C98;
     {
         GT_FRAME(0x10u);
         self->f0 = kVtable;
@@ -34,10 +38,10 @@ GT_FUNCTION(0x08B11988u, func_08B11988, Void, (Game &game, Ptr<Object_08B11830> 
 // tail-calls 0x08B28DC4 on it. Otherwise returns 0xFFFF.
 GT_FUNCTION(0x08B154D4u, func_08B154D4, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return func_08B28DCC(game, 0x08D47840u);
+        if (priority == 0xFFFFu) return func_08B28DCC(game, &g_08D47840);
         return 0xFFFFu;
     }
-    if (phase == 0u && priority == 0xFFFFu) return func_08B28DC4(game, 0x08D47840u);
+    if (phase == 0u && priority == 0xFFFFu) return func_08B28DC4(game, &g_08D47840);
     return 0xFFFFu;
 }
 
@@ -75,20 +79,20 @@ GT_FUNCTION(0x08B18D64u, func_08B18D64, Word, (Game &game, Ptr<Object_08B18D64> 
 GT_FUNCTION(0x08B20D10u, func_08B20D10, Word, (Game &game, Ptr<Object_08B20D10> self, u32 arg)) {
     GT_FRAME(0x10u);
     func_08B22C04(game, pointer_cast<Object_08B22C04>(self));
-    self->f8 = 0x08C9376Cu;
-    self->f0 = 0x08CD94F8u;
+    self->f8 = data_08C9376C;
+    self->f0 = methods_08CD94F8;
     self->fC = arg;
-    return 0x08C9376Cu;
+    return data_08C9376C;
 }
 
 // Constructor: calls 0x08B22C04(self, arg), sets vtable 0x08CD94F8 at +0, 0x08C9376C at +8 and stores arg at +0xC.
 GT_FUNCTION(0x08B213ACu, func_08B213AC, Word, (Game &game, Ptr<Object_08B20D10> self, u32 arg)) {
     GT_FRAME(0x10u);
     func_08B22C04(game, pointer_cast<Object_08B22C04>(self));
-    self->f8 = 0x08C9376Cu;
-    self->f0 = 0x08CD94F8u;
+    self->f8 = data_08C9376C;
+    self->f0 = methods_08CD94F8;
     self->fC = arg;
-    return 0x08C9376Cu;
+    return data_08C9376C;
 }
 
 // strcmp(word(self), name (a1)); returns word(self + 4) on a match, else 0.

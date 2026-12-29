@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088779F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/0886.hpp"
@@ -30,7 +34,7 @@ namespace {
 // dropped (0x08B60804) and the last one frees it (0x08B93554); `scratch` is the stack byte handed to the free.
 static void release_string_312(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D75298u) return;
+    if (header == data_08D75298) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B93554u, {header, scratch});
     }
@@ -105,7 +109,7 @@ GT_FUNCTION(0x088782F8u, func_088782F8, Void, (Game &game, Ptr<Object_088756F0> 
     const u32 kept = func_088755B4(game, self, first);
     const Ptr<u8> name = func_08AB856C(game, reader);
     if (s32_at(game, frame.at(0xCu)) > 0) {
-        const u32 found = func_088756F0(game, self, 0x08CA0088u, name);
+        const u32 found = func_088756F0(game, self, text_08CA0088, name);
         if (found != 0u) {
             const u32 part = func_0886A9A0(game, found, 2u);
             if (part != 0u) func_08881D28(game, part, kept);
@@ -166,8 +170,8 @@ GT_FUNCTION(0x08879190u, func_08879190, Void, (Game &game, Ptr<Object_08879190> 
     GT_LOCAL(u32, local_8, 8u);
     const u32 reader = frame.at(0xCu);
     func_08AB85F0(game, reader, a1);
-    const u32 start = word(game, 0x08C8981Cu);
-    const u32 length = word(game, 0x08C8981Cu + 4u);
+    const u32 start = g_08C8981C;
+    const u32 length = g_08C89820;
     local_4 = start;
     local_8 = length;
     func_08875658(game, self, &local_4, reader, 2u);
@@ -175,7 +179,7 @@ GT_FUNCTION(0x08879190u, func_08879190, Void, (Game &game, Ptr<Object_08879190> 
 
     if (s32_at(game, frame.at(0x14u)) >= 2) {
         const u32 object = func_0886B2F4(game, self->f0);
-        if (object != 0u && func_0886A950(game, object, 0x08CA008Cu) != 0u) {
+        if (object != 0u && func_0886A950(game, object, text_08CA008C) != 0u) {
             const Ptr<Object_088852C4> target = func_0886A9A0(game, object, 2u);
             if (s32_at(game, address_of(local_4)) < 0) {
                 func_088852C4(game, target, local_8 != 0u ? 1u : 0u);
@@ -317,7 +321,7 @@ GT_FUNCTION(0x0887A830u, func_0887A830, Void, (Game &game, Ptr<Object_088756F0> 
     func_08AB85F0(game, reader, a1);
     const u32 name = func_08AB856C(game, reader);
     if (s32_at(game, frame.at(0x10u)) > 0) {
-        const Ptr<Object_0886DF90> found = func_088756F0(game, self, 0x08CA0084u, 0x08CA0074u);
+        const Ptr<Object_0886DF90> found = func_088756F0(game, self, text_08CA0084, text_08CA0074);
         if (found != 0u) {
             func_0886C798(game, &local_4, self->f0, name);
             func_0886DF90(game, found, local_4.f0);
@@ -333,14 +337,14 @@ GT_FUNCTION(0x0887A830u, func_0887A830, Void, (Game &game, Ptr<Object_088756F0> 
 GT_FUNCTION(0x0887AC44u, func_0887AC44, Void, (Game &game, Ptr<Object_08869D28_1> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CBFDA8u;
+        self->f0 = methods_08CBFDA8;
         const Ptr<u32> child = self->f8;
         if (child != 0u) {
             call_virtual(game, child, 0u, {child, self->f4});
             self->f8 = 0u;
             self->f4 = 0u;
         }
-        self->f0 = 0x08CBFDE8u;
+        self->f0 = methods_08CBFDE8;
     }
     func_08B64654(game, self);
 }

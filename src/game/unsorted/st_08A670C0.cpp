@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A670C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
@@ -34,7 +37,7 @@ GT_FUNCTION(0x08A670C0u, func_08A670C0, Void, (Game &game, Ptr<Object_08A67074> 
     GT_FRAME(0x10u);
     put8(game, self + 4u, 0x26u);
     const u32 flags = self->f4;
-    self->f0 = 0x08CD2E80u;
+    self->f0 = methods_08CD2E80;
     self->f4 = flags & 0xFFu;
     func_08A75D04(game, address_of(self->f8), a1);
     put(game, self + 0x14u, 0u);
@@ -46,11 +49,11 @@ GT_FUNCTION(0x08A71844u, func_08A71844, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, 0x08CB0A24u, frame.at(1u));
+    func_08B85EB8(game, text, text_08CB0A24, frame.at(1u));
     call_pointer(game, method, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) func_08B8542C(game, header);
     }
@@ -59,12 +62,12 @@ GT_FUNCTION(0x08A71844u, func_08A71844, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B87108(game, object, 0x08CB0A34u, 0x08A71370u);
-    func_08B87108(game, object, 0x08CB0A3Cu, 0x08A70F80u);
-    func_08B87108(game, object, 0x08CB0A44u, 0x08A7150Cu);
-    func_08B87108(game, object, 0x08CB0A48u, 0x08A70FD4u);
-    func_08B87108(game, object, 0x08CB0A50u, 0x08A71594u);
-    return func_08B878E8(game, object, 0x08CB0A58u, 0x08A71294u, 0x08A71294u);
+    func_08B87108(game, object, text_08CB0A34, 0x08A71370u);
+    func_08B87108(game, object, text_08CB0A3C, 0x08A70F80u);
+    func_08B87108(game, object, text_08CB0A44, 0x08A7150Cu);
+    func_08B87108(game, object, text_08CB0A48, 0x08A70FD4u);
+    func_08B87108(game, object, text_08CB0A50, 0x08A71594u);
+    return func_08B878E8(game, object, text_08CB0A58, 0x08A71294u, 0x08A71294u);
 }
 
 // Constructor: formats 0x08CB0AC8 into the buffer at frame+4, calls the object's virtual +0x108 (object, text),
@@ -73,11 +76,11 @@ GT_FUNCTION(0x08A72364u, func_08A72364, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, 0x08CB0AC8u, frame.at(1u));
+    func_08B85EB8(game, text, text_08CB0AC8, frame.at(1u));
     call_pointer(game, method, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) func_08B8542C(game, header);
     }
@@ -86,11 +89,11 @@ GT_FUNCTION(0x08A72364u, func_08A72364, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B87108(game, object, 0x08CB0AD0u, 0x08A71F70u);
-    func_08B87108(game, object, 0x08CB0AD8u, 0x08A7210Cu);
-    func_08B87108(game, object, 0x08CB0AE0u, 0x08A71EC8u);
-    func_08B87108(game, object, 0x08CB0AE8u, 0x08A71F1Cu);
-    return func_08B8D51C(game, object, 0x08CB0AF0u, 0x08A724B4u, 0u);
+    func_08B87108(game, object, text_08CB0AD0, 0x08A71F70u);
+    func_08B87108(game, object, text_08CB0AD8, 0x08A7210Cu);
+    func_08B87108(game, object, text_08CB0AE0, 0x08A71EC8u);
+    func_08B87108(game, object, text_08CB0AE8, 0x08A71F1Cu);
+    return func_08B8D51C(game, object, text_08CB0AF0, 0x08A724B4u, 0u);
 }
 
 // Copies the tree at `src` into `dst`: releases dst's old +0x10 block, copies the +0xC field, and when src has a +0x10

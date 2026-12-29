@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
@@ -22,7 +25,7 @@ using namespace structured;
 namespace {
 
 void release_string(Game &game, u32 data, u32 allocator) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
     if (data - 0xCu == kEmptyStringRep) return;
     if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B8542C(game, data - 0xCu);
@@ -33,13 +36,13 @@ void release_string(Game &game, u32 data, u32 allocator) {
 
 // ---- 0x089C3E4C ----
 GT_FUNCTION(0x089C3E4Cu, func_089C3E4C, Void, (Game &game, Ptr<Object_089C3E4C> self, Ptr<Object_08970758_1> stream)) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
-    constexpr u32 kDefaults = 0x08C8CBDCu;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kDefaults = data_08C8CBDC;
     GT_FRAME(0x70u);
     const u32 name_at = frame.at(8u);
     const u32 literal_at = frame.at(4u);
     func_08B88F44(game, name_at, address_of(self->f4));
-    func_08B85EB8(game, literal_at, 0x08CA62FCu, frame.at(3u));
+    func_08B85EB8(game, literal_at, text_08CA62FC, frame.at(3u));
     u32 name = word(game, name_at);
     const Ptr<Object_08838DA8_1> literal = word(game, literal_at);
     const u32 name_length = word(game, name - 0xCu);
@@ -100,7 +103,7 @@ GT_FUNCTION(0x089C9F24u, func_089C9F24, Word, (Game &game, Ptr<Object_089C4FD4> 
         if (object == 0u) gt_core_null_object_check(game);
         return object;
     };
-    func_08B85EB8(game, frame.at(4u), 0x08CA6680u, frame.at(2u));
+    func_08B85EB8(game, frame.at(4u), text_08CA6680, frame.at(2u));
     func_089C8818(game, address_of(local_8), source, frame.at(4u));
     release_string(game, word(game, frame.at(4u)), frame.at(1u));
     func_08B2E05C(game);

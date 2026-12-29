@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF2.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
 #include "gt/types/0895.hpp"
@@ -63,19 +66,19 @@ inline Single absf(Single a) { return Single(std::bit_cast<float>(std::bit_cast<
 inline Single single_at(Game &game, u32 address) { return Single(float_at(game, address)); }
 inline void put_single(Game &game, u32 address, Single value) { put_float(game, address, value.v); }
 inline Single arc_tangent(Game &game, Single a, Single b) { return Single(func_08B4A430(game, a.v, b.v)); }
-inline constexpr u32 kState = 0x08CDE230u;
-inline constexpr u32 kParamsA = 0x08CF323Cu;
-inline constexpr u32 kParamsB = 0x08CF312Cu;
-inline constexpr u32 kParamsC = 0x08CF301Cu;
-inline constexpr u32 kTableA = 0x08CF2FECu;
-inline constexpr u32 kTableB = 0x08CDE10Cu;  // the disasm tool shows 0x08CEE10C (a [LO] annotation 0x10000 too high); the original loads 0x08CDE10C
-inline constexpr u32 kTwoPointSeven = 0x08CF3018u;
-inline constexpr u32 kLimitA = 0x08CF3010u;
-inline constexpr u32 kLimitB = 0x08CF3014u;
-inline constexpr u32 kK3 = 0x08CF300Cu;
-inline constexpr u32 kK4 = 0x08CF3004u;
-inline constexpr u32 kK5 = 0x08CF3008u;
-inline constexpr u32 kBlend = 0x08CDE108u;
+inline constexpr u32 kState = data_08CDE230;
+inline constexpr u32 kParamsA = &g_08CF323C;
+inline constexpr u32 kParamsB = &g_08CF312C;
+inline constexpr u32 kParamsC = &g_08CF301C;
+inline constexpr u32 kTableA = &g_08CF2FEC;
+inline constexpr u32 kTableB = data_08CDE10C;  // the disasm tool shows 0x08CEE10C (a [LO] annotation 0x10000 too high); the original loads 0x08CDE10C
+inline constexpr u32 kTwoPointSeven = &g_08CF3018;
+inline constexpr u32 kLimitA = &g_08CF3010;
+inline constexpr u32 kLimitB = &g_08CF3014;
+inline constexpr u32 kK3 = &g_08CF300C;
+inline constexpr u32 kK4 = &g_08CF3004;
+inline constexpr u32 kK5 = &g_08CF3008;
+inline constexpr u32 kBlend = &g_08CDE108;
 constexpr Single kTwoPointSevenValue = std::bit_cast<float>(0x4031C71Du);   // 2.7777778
 constexpr Single kFivePointFiveValue = std::bit_cast<float>(0x40B1C71Du);   // 5.5555556
 constexpr Single kNegativeTwo = std::bit_cast<float>(0xC0000000u);          // -2.0
@@ -786,11 +789,11 @@ GT_FUNCTION(0x08952B68u, func_08952B68, Void, (Game &game, Ptr<Car> car, Ptr<u8>
         Single target = static_cast<float>(steer_amount) * kTwelfthThousandth;
         const u32 high = word(game, frame.at(0x40u)) & 0x60u;
         if (high == 0x20u) {
-            target = Single(func_08960BE8(game, 0x08CF2FCCu, 0u, target.v));
+            target = Single(func_08960BE8(game, pointer_cast<Vector4>(&g_08CF2FCC), 0u, target.v));
         } else if (high == 0x40u) {
-            target = Single(func_08960BE8(game, 0x08CF2FBCu, 0u, target.v));
+            target = Single(func_08960BE8(game, pointer_cast<Vector4>(&g_08CF2FBC), 0u, target.v));
         } else if (high == 0u) {
-            target = Single(func_08960BE8(game, 0x08CF2FDCu, 0u, target.v));
+            target = Single(func_08960BE8(game, pointer_cast<Vector4>(&g_08CF2FDC), 0u, target.v));
         }
         target += (1.0f - target) * single_at(game, kBlend);
         const Single current = Single(first_constants->throttle);

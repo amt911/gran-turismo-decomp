@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C437F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08C4.hpp"
@@ -89,14 +91,14 @@ GT_FUNCTION(0x08C437F8u, func_08C437F8, Word, (Game &game, Ptr<Object_088853F0_1
             const Ptr<Object_08AF6474_2> object = context->f4;
             row = signed_of(call_virtual(game, object, 0x10u, {object, static_cast<u32>(code), table, context}).v0);
         } else if (code == 10000) {
-            if (word(game, 0x08D472B0u) == 1u) row = 1;
+            if (g_08D472B0 == 1u) row = 1;
             else if (mode == 5u) row = 2;
         } else if (code == 10001) {
             if (mode == 1u || mode == 4u) row = 1;
             else if (mode == 2u) row = 2;
         } else if (code == 10002) {
-            if (word(game, 0x08D47268u) == 0u) row = 1;
-            else if (word(game, 0x08D47264u) == 1u) row = 2;
+            if (g_08D47268 == 0u) row = 1;
+            else if (g_08D47264 == 1u) row = 2;
         }
         const Ptr<Object_08C437F8_base> base = cursor->f0;
         if (row < signed_of(count)) {
@@ -126,7 +128,7 @@ GT_FUNCTION(0x08C437F8u, func_08C437F8, Word, (Game &game, Ptr<Object_088853F0_1
     case 8: {  // a 12-byte block and a float give a spacing, which yields the index of the displacement to follow
         u32 next = start + 1u;
         float spacing = 0.0f;
-        if (u8_at(game, 0x08CE0A0Du) != 0u) {
+        if (g_08CE0A0D != 0u) {
             u32 block = 0u;
             const Ptr<Object_08AF6474_2> object = context->f4;
             if (object != 0u) block = call_virtual(game, object, 0x14u, {object, index, table, context}).v0;
@@ -137,7 +139,7 @@ GT_FUNCTION(0x08C437F8u, func_08C437F8, Word, (Game &game, Ptr<Object_088853F0_1
                 block = frame.at(0u);
             }
             const float value = stream_float_468(game, start + 0xDu);
-            const float scale = func_08B5420C(game, block, word(game, 0x08CE0A08u));
+            const float scale = func_08B5420C(game, block, g_08CE0A08);
             spacing = psp_mul(value, scale) * 1000.0f;
             next = cursor->f0;
         }

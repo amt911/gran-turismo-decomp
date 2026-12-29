@@ -1,4 +1,10 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9C.hpp"
+#include "gt/globals/08C9D.hpp"
+#include "gt/globals/08CAC.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/0898.hpp"
@@ -82,7 +88,7 @@ void apply_text(Game &game, u32 self, u32 a1, u32 apply) {
     const u32 data = text.f0;
     {
         const u32 representation = data - 0xCu;
-        if (representation != 0x08D75298u) {
+        if (representation != data_08D75298) {
             const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) func_08B93554(game, representation);
         }
@@ -133,15 +139,15 @@ u32 copy_pairs(Game &game, u32 self, u32 range, u32 split_low, u32 split_high) {
 } // namespace
 
 GT_FUNCTION(0x08844828u, MGadgetCondition_deepCopy, Void, (Game &game, u32, u32 second_argument, u32 count, u32 third_argument)) {
-    convert_pair(game, second_argument, count, third_argument, 0x088447E8u, 0x08C9C948u, 0x08844634u, 0x08893C40u);
+    convert_pair(game, second_argument, count, third_argument, 0x088447E8u, text_08C9C948, 0x08844634u, 0x08893C40u);
 }
 
 GT_FUNCTION(0x08845910u, MGameCondition_deepCopy, Void, (Game &game, u32, u32 second_argument, u32 count, u32 third_argument)) {
-    convert_pair(game, second_argument, count, third_argument, 0x088458D0u, 0x08C9CA90u, 0x08845798u, 0x08894098u);
+    convert_pair(game, second_argument, count, third_argument, 0x088458D0u, text_08C9CA90, 0x08845798u, 0x08894098u);
 }
 
 GT_FUNCTION(0x0884DA48u, MCarDriverParameter_deepCopy, Void, (Game &game, u32, u32 second_argument, u32 count, u32 third_argument)) {
-    convert_pair(game, second_argument, count, third_argument, 0x0884D660u, 0x08C9D198u, 0x0884D3D8u, 0x08897470u);
+    convert_pair(game, second_argument, count, third_argument, 0x0884D660u, text_08C9D198, 0x0884D3D8u, 0x08897470u);
 }
 
 GT_FUNCTION(0x08879354u, func_08879354, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
@@ -159,7 +165,7 @@ GT_FUNCTION(0x0892A1F4u, func_0892A1F4, Word, (Game &game, Ptr<Object_0892A1F4> 
 }
 
 GT_FUNCTION(0x089724D8u, func_089724D8, Word, (Game &game, Ptr<Object_089724D8> self, Ptr<Object_089724D8_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089724D8_1> stream = a1;
@@ -168,10 +174,10 @@ GT_FUNCTION(0x089724D8u, func_089724D8, Word, (Game &game, Ptr<Object_089724D8> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -188,7 +194,7 @@ GT_FUNCTION(0x089724D8u, func_089724D8, Word, (Game &game, Ptr<Object_089724D8> 
 
 GT_FUNCTION(0x08984A40u, func_08984A40, Word, (Game &game, Ptr<Object_08984A40> self, Ptr<Object_08984A40_1> a1)) {
     u32 kept_v1 = 0u;
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_08984A40_1> stream = a1;
@@ -197,10 +203,10 @@ GT_FUNCTION(0x08984A40u, func_08984A40, Word, (Game &game, Ptr<Object_08984A40> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -217,7 +223,7 @@ GT_FUNCTION(0x08984A40u, func_08984A40, Word, (Game &game, Ptr<Object_08984A40> 
 
 GT_FUNCTION(0x08984BBCu, func_08984BBC, Word, (Game &game, Ptr<Object_08984BBC> self, Ptr<Object_08984BBC_1> a1)) {
     u32 kept_v1 = 0u;
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_08984BBC_1> stream = a1;
@@ -226,10 +232,10 @@ GT_FUNCTION(0x08984BBCu, func_08984BBC, Word, (Game &game, Ptr<Object_08984BBC> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -247,7 +253,7 @@ GT_FUNCTION(0x08984BBCu, func_08984BBC, Word, (Game &game, Ptr<Object_08984BBC> 
 // Reads a byte from the stream a1: it goes to self + 0x37, and the byte at self + 0xC4 becomes 1.
 GT_FUNCTION(0x08984DE0u, func_08984DE0, Word, (Game &game, Ptr<Object_08984DE0> self, Ptr<Object_08984DE0_1> a1)) {
     u32 kept_v1 = 0u;
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_08984DE0_1> stream = a1;
@@ -256,10 +262,10 @@ GT_FUNCTION(0x08984DE0u, func_08984DE0, Word, (Game &game, Ptr<Object_08984DE0> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -276,7 +282,7 @@ GT_FUNCTION(0x08984DE0u, func_08984DE0, Word, (Game &game, Ptr<Object_08984DE0> 
 
 // func_089D41E0 with other constants:
 GT_FUNCTION(0x08999214u, func_08999214, Word, (Game &game, Ptr<Object_08999214> self, Ptr<Object_08999214_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_08999214_1> stream = a1;
@@ -285,10 +291,10 @@ GT_FUNCTION(0x08999214u, func_08999214, Word, (Game &game, Ptr<Object_08999214> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -304,7 +310,7 @@ GT_FUNCTION(0x08999214u, func_08999214, Word, (Game &game, Ptr<Object_08999214> 
 }
 
 GT_FUNCTION(0x08999370u, func_08999370, Word, (Game &game, Ptr<Object_08999370> self, Ptr<Object_08999370_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_08999370_1> stream = a1;
@@ -313,10 +319,10 @@ GT_FUNCTION(0x08999370u, func_08999370, Word, (Game &game, Ptr<Object_08999370> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -332,7 +338,7 @@ GT_FUNCTION(0x08999370u, func_08999370, Word, (Game &game, Ptr<Object_08999370> 
 }
 
 GT_FUNCTION(0x089A6160u, func_089A6160, Word, (Game &game, Ptr<Object_089A6160> self, Ptr<Object_089A6160_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089A6160_1> stream = a1;
@@ -341,10 +347,10 @@ GT_FUNCTION(0x089A6160u, func_089A6160, Word, (Game &game, Ptr<Object_089A6160> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -360,7 +366,7 @@ GT_FUNCTION(0x089A6160u, func_089A6160, Word, (Game &game, Ptr<Object_089A6160> 
 }
 
 GT_FUNCTION(0x089A62D8u, func_089A62D8, Word, (Game &game, Ptr<Object_089A62D8> self, Ptr<Object_089A62D8_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089A62D8_1> stream = a1;
@@ -369,10 +375,10 @@ GT_FUNCTION(0x089A62D8u, func_089A62D8, Word, (Game &game, Ptr<Object_089A62D8> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -388,7 +394,7 @@ GT_FUNCTION(0x089A62D8u, func_089A62D8, Word, (Game &game, Ptr<Object_089A62D8> 
 }
 
 GT_FUNCTION(0x089BE400u, func_089BE400, Word, (Game &game, Ptr<Object_089BE400> self, Ptr<Object_089BE400_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089BE400_1> stream = a1;
@@ -397,10 +403,10 @@ GT_FUNCTION(0x089BE400u, func_089BE400, Word, (Game &game, Ptr<Object_089BE400> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -417,7 +423,7 @@ GT_FUNCTION(0x089BE400u, func_089BE400, Word, (Game &game, Ptr<Object_089BE400> 
 
 // Reads a byte from the stream a1 into bit 5 of the word at self + 0x14C.
 GT_FUNCTION(0x089D3EF0u, func_089D3EF0, Word, (Game &game, Ptr<Object_089D3EF0> self, Ptr<Object_089D3EF0_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089D3EF0_1> stream = a1;
@@ -426,10 +432,10 @@ GT_FUNCTION(0x089D3EF0u, func_089D3EF0, Word, (Game &game, Ptr<Object_089D3EF0> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -445,7 +451,7 @@ GT_FUNCTION(0x089D3EF0u, func_089D3EF0, Word, (Game &game, Ptr<Object_089D3EF0> 
 }
 
 GT_FUNCTION(0x089D3FACu, func_089D3FAC, Word, (Game &game, Ptr<Object_089D3FAC> self, Ptr<Object_089D3FAC_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089D3FAC_1> stream = a1;
@@ -454,10 +460,10 @@ GT_FUNCTION(0x089D3FACu, func_089D3FAC, Word, (Game &game, Ptr<Object_089D3FAC> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -473,7 +479,7 @@ GT_FUNCTION(0x089D3FACu, func_089D3FAC, Word, (Game &game, Ptr<Object_089D3FAC> 
 }
 
 GT_FUNCTION(0x089D41E0u, func_089D41E0, Word, (Game &game, Ptr<Object_089D41E0> self, Ptr<Object_089D41E0_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089D41E0_1> stream = a1;
@@ -482,10 +488,10 @@ GT_FUNCTION(0x089D41E0u, func_089D41E0, Word, (Game &game, Ptr<Object_089D41E0> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -501,7 +507,7 @@ GT_FUNCTION(0x089D41E0u, func_089D41E0, Word, (Game &game, Ptr<Object_089D41E0> 
 }
 
 GT_FUNCTION(0x089D44ECu, func_089D44EC, Word, (Game &game, Ptr<Object_089D44EC> self, Ptr<Object_089D44EC_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089D44EC_1> stream = a1;
@@ -510,10 +516,10 @@ GT_FUNCTION(0x089D44ECu, func_089D44EC, Word, (Game &game, Ptr<Object_089D44EC> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -530,7 +536,7 @@ GT_FUNCTION(0x089D44ECu, func_089D44EC, Word, (Game &game, Ptr<Object_089D44EC> 
 
 // Reads a byte from the stream a1 into bit 2 of the word at self + 0x140 (the flag setter family).
 GT_FUNCTION(0x089DF454u, func_089DF454, Word, (Game &game, Ptr<Object_089DF454> self, Ptr<Object_089DF454_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089DF454_1> stream = a1;
@@ -539,10 +545,10 @@ GT_FUNCTION(0x089DF454u, func_089DF454, Word, (Game &game, Ptr<Object_089DF454> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -559,7 +565,7 @@ GT_FUNCTION(0x089DF454u, func_089DF454, Word, (Game &game, Ptr<Object_089DF454> 
 
 // Reads a byte from the stream a1 into bit 1 of the word at self + 0x140.
 GT_FUNCTION(0x089DF510u, func_089DF510, Word, (Game &game, Ptr<Object_089DF510> self, Ptr<Object_089DF510_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089DF510_1> stream = a1;
@@ -568,10 +574,10 @@ GT_FUNCTION(0x089DF510u, func_089DF510, Word, (Game &game, Ptr<Object_089DF510> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -588,7 +594,7 @@ GT_FUNCTION(0x089DF510u, func_089DF510, Word, (Game &game, Ptr<Object_089DF510> 
 
 // Reads a byte from the stream a1 into bit 0 of the word at self + 0x140.
 GT_FUNCTION(0x089DF5CCu, func_089DF5CC, Word, (Game &game, Ptr<Object_089DF5CC> self, Ptr<Object_089DF5CC_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089DF5CC_1> stream = a1;
@@ -597,10 +603,10 @@ GT_FUNCTION(0x089DF5CCu, func_089DF5CC, Word, (Game &game, Ptr<Object_089DF5CC> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -616,7 +622,7 @@ GT_FUNCTION(0x089DF5CCu, func_089DF5CC, Word, (Game &game, Ptr<Object_089DF5CC> 
 }
 
 GT_FUNCTION(0x089DF928u, func_089DF928, Word, (Game &game, Ptr<Object_089DF928> self, Ptr<Object_089DF928_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089DF928_1> stream = a1;
@@ -625,10 +631,10 @@ GT_FUNCTION(0x089DF928u, func_089DF928, Word, (Game &game, Ptr<Object_089DF928> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -645,7 +651,7 @@ GT_FUNCTION(0x089DF928u, func_089DF928, Word, (Game &game, Ptr<Object_089DF928> 
 
 // Reads a byte from the stream a1 into bit 4 of the word at self + 0x1B0.
 GT_FUNCTION(0x089E403Cu, func_089E403C, Word, (Game &game, Ptr<Object_089E403C> self, Ptr<Object_089E403C_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089E403C_1> stream = a1;
@@ -654,10 +660,10 @@ GT_FUNCTION(0x089E403Cu, func_089E403C, Word, (Game &game, Ptr<Object_089E403C> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -673,7 +679,7 @@ GT_FUNCTION(0x089E403Cu, func_089E403C, Word, (Game &game, Ptr<Object_089E403C> 
 }
 
 GT_FUNCTION(0x089E40F8u, func_089E40F8, Word, (Game &game, Ptr<Object_089E40F8> self, Ptr<Object_089E40F8_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089E40F8_1> stream = a1;
@@ -682,10 +688,10 @@ GT_FUNCTION(0x089E40F8u, func_089E40F8, Word, (Game &game, Ptr<Object_089E40F8> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -702,7 +708,7 @@ GT_FUNCTION(0x089E40F8u, func_089E40F8, Word, (Game &game, Ptr<Object_089E40F8> 
 
 // Reads a byte from the stream a1 into bit 4 of the word at self + 0x1B0.
 GT_FUNCTION(0x089E41B4u, func_089E41B4, Word, (Game &game, Ptr<Object_089E41B4> self, Ptr<Object_089E41B4_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089E41B4_1> stream = a1;
@@ -711,10 +717,10 @@ GT_FUNCTION(0x089E41B4u, func_089E41B4, Word, (Game &game, Ptr<Object_089E41B4> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -730,7 +736,7 @@ GT_FUNCTION(0x089E41B4u, func_089E41B4, Word, (Game &game, Ptr<Object_089E41B4> 
 }
 
 GT_FUNCTION(0x089E4908u, func_089E4908, Word, (Game &game, Ptr<Object_089E4908> self, Ptr<Object_089E4908_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_089E4908_1> stream = a1;
@@ -739,10 +745,10 @@ GT_FUNCTION(0x089E4908u, func_089E4908, Word, (Game &game, Ptr<Object_089E4908> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -759,7 +765,7 @@ GT_FUNCTION(0x089E4908u, func_089E4908, Word, (Game &game, Ptr<Object_089E4908> 
 
 // Reads a byte from the stream a1 into bit 2 of the word at self + 0x110.
 GT_FUNCTION(0x08A0311Cu, func_08A0311C, Word, (Game &game, Ptr<Object_08A0311C> self, Ptr<Object_08A0311C_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_08A0311C_1> stream = a1;
@@ -768,10 +774,10 @@ GT_FUNCTION(0x08A0311Cu, func_08A0311C, Word, (Game &game, Ptr<Object_08A0311C> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -787,7 +793,7 @@ GT_FUNCTION(0x08A0311Cu, func_08A0311C, Word, (Game &game, Ptr<Object_08A0311C> 
 }
 
 GT_FUNCTION(0x08A031D8u, func_08A031D8, Word, (Game &game, Ptr<Object_08A031D8> self, Ptr<Object_08A031D8_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_08A031D8_1> stream = a1;
@@ -796,10 +802,10 @@ GT_FUNCTION(0x08A031D8u, func_08A031D8, Word, (Game &game, Ptr<Object_08A031D8> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -816,7 +822,7 @@ GT_FUNCTION(0x08A031D8u, func_08A031D8, Word, (Game &game, Ptr<Object_08A031D8> 
 
 // Reads a byte from the stream a1 into bit 3 of the word at self + 0x110.
 GT_FUNCTION(0x08A034A0u, func_08A034A0, Word, (Game &game, Ptr<Object_08A034A0> self, Ptr<Object_08A034A0_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_08A034A0_1> stream = a1;
@@ -825,10 +831,10 @@ GT_FUNCTION(0x08A034A0u, func_08A034A0, Word, (Game &game, Ptr<Object_08A034A0> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -847,7 +853,7 @@ GT_FUNCTION(0x08A034A0u, func_08A034A0, Word, (Game &game, Ptr<Object_08A034A0> 
 GT_FUNCTION(0x08A0AA60u, func_08A0AA60, Word, (Game &game, Ptr<Object_08A0AA60> self, Ptr<Object_08A0AA60_1> a1)) {
     u32 result = 0u;
     u32 answer = 0u;
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     constexpr StreamSlots kWordSlots{4u, 8u, 0xCu};
     GT_FRAME(0x30u);
     {
@@ -857,10 +863,10 @@ GT_FUNCTION(0x08A0AA60u, func_08A0AA60, Word, (Game &game, Ptr<Object_08A0AA60> 
         put(game, frame.at(kWordSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kWordSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kWordSlots.text + 8u), frame.at(kWordSlots.value));
-        put(game, descriptor, 0x08CCD978u);
+        put(game, descriptor, methods_08CCD978);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kWordSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -877,7 +883,7 @@ GT_FUNCTION(0x08A0AA60u, func_08A0AA60, Word, (Game &game, Ptr<Object_08A0AA60> 
 
 // Bit 16 of the word at self + 0x60 takes the low bit of the byte that the stream a1 yields.
 GT_FUNCTION(0x08A10F4Cu, func_08A10F4C, Word, (Game &game, Ptr<Object_08A10F4C> self, Ptr<Object_08A10F4C_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_08A10F4C_1> stream = a1;
@@ -886,10 +892,10 @@ GT_FUNCTION(0x08A10F4Cu, func_08A10F4C, Word, (Game &game, Ptr<Object_08A10F4C> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -906,7 +912,7 @@ GT_FUNCTION(0x08A10F4Cu, func_08A10F4C, Word, (Game &game, Ptr<Object_08A10F4C> 
 
 // Bit 17 of the word at self + 0x60 takes the low bit of the byte that the stream a1 yields.
 GT_FUNCTION(0x08A110C4u, func_08A110C4, Word, (Game &game, Ptr<Object_08A110C4> self, Ptr<Object_08A110C4_1> a1)) {
-    constexpr u32 kEmptyRepresentation = 0x08D74FD0u;
+    constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
         const Ptr<Object_08A110C4_1> stream = a1;
@@ -915,10 +921,10 @@ GT_FUNCTION(0x08A110C4u, func_08A110C4, Word, (Game &game, Ptr<Object_08A110C4> 
         put(game, frame.at(kByteSlots.text), kEmptyRepresentation + 0xCu);
         put(game, frame.at(kByteSlots.text + 4u), 0xFFFFFFFFu);
         put(game, frame.at(kByteSlots.text + 8u), frame.at(kByteSlots.value));
-        put(game, descriptor, 0x08CCD9C0u);
+        put(game, descriptor, methods_08CCD9C0);
         call_pointer(game, vtable->f8, {stream, descriptor, vtable});
         const u32 data = word(game, frame.at(kByteSlots.text));
-        put(game, descriptor, 0x08CCD990u);
+        put(game, descriptor, methods_08CCD990);
         {
             const u32 representation = data - 0xCu;
             if (representation != kEmptyRepresentation) {
@@ -934,7 +940,7 @@ GT_FUNCTION(0x08A110C4u, func_08A110C4, Word, (Game &game, Ptr<Object_08A110C4> 
 }
 
 GT_FUNCTION(0x08A2D378u, MPDINetworkUserId_deepCopy, Void, (Game &game, u32, u32 second_argument, u32 count, u32 third_argument)) {
-    convert_pair(game, second_argument, count, third_argument, 0x08A2D338u, 0x08CAC2A8u, 0x08A2D1B8u, 0x08B09298u);
+    convert_pair(game, second_argument, count, third_argument, 0x08A2D338u, text_08CAC2A8, 0x08A2D1B8u, 0x08B09298u);
 }
 
 } // namespace gt::game

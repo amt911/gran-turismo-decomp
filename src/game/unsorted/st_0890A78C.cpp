@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0890A78C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CE9.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0890.hpp"
@@ -67,7 +69,7 @@ GT_FUNCTION(0x0890AD68u, func_0890AD68, Word, (Game &game, Ptr<Object_0890AD68> 
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x10u}});
     word_pointer->f0 = 0u;
-    const Ptr<Object_08AB7EC4> global = word(game, 0x08CE9F68u);
+    const Ptr<Object_08AB7EC4> global = g_08CE9F68;
     if (global == 0u) {
         return 0u;
     }
@@ -78,7 +80,7 @@ GT_FUNCTION(0x0890AD68u, func_0890AD68, Word, (Game &game, Ptr<Object_0890AD68> 
     object->f0 = 0x1u;
     object->f4 = handle;
     object->f8 = 0x20u;
-    const u32 value = func_08AB7F5C(game, word(game, 0x08CE9F68u), third);
+    const u32 value = func_08AB7F5C(game, g_08CE9F68, third);
     word_pointer->f0 = value;
     return object;
 }
@@ -119,7 +121,7 @@ GT_FUNCTION(0x089107A0u, func_089107A0, Void, (Game &game, u32 self, u32 index, 
     } else if (value < 127.0f) {
         level = static_cast<u32>(static_cast<s32>(static_cast<s8>(gt::trunc_word(value))));
     }
-    const Ptr<u8> address = self * 24u + 0x08CDD81Cu + index;
+    const Ptr<u8> address = self * 24u + data_08CDD81C + index;
     *address = level;
 }
 

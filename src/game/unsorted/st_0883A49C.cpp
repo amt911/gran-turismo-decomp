@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 0883A49C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9D.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CBD.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/08A6.hpp"
@@ -27,7 +32,7 @@ using namespace structured;
 // v0 is the flag byte (unchanged when clear; 0x08930910's result when set).
 GT_FUNCTION(0x0883A49Cu, MSpecDB_unloadMenuInfo, Word, (Game &game)) {
     u32 result = 0u;
-    constexpr u32 kFlag = 0x08CE2C20u;
+    constexpr u32 kFlag = &g_08CE2C20;
     GT_FRAME(0x10u);
     const u32 flag = u8_at(game, kFlag);
     if (flag != 0u) {
@@ -57,7 +62,7 @@ GT_FUNCTION(0x0883D988u, MSpecDB_getCarSellPrice, Void, (Game &game, u32 destina
 // Copy-constructs `out` (a0) from `source` (a1) with the 0x08CF6ED8 constructor and then tail-calls 0x08841808(out, source).
 GT_FUNCTION(0x088418B4u, func_088418B4, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
-    func_08A76AB4(game, out, 0x08CF6ED8u);
+    func_08A76AB4(game, out, &g_08CF6ED8);
     frame.close();
     func_08841808(game, out, source);
 }
@@ -67,7 +72,7 @@ GT_FUNCTION(0x088418B4u, func_088418B4, Void, (Game &game, Ptr<u32> out, u32 sou
 GT_FUNCTION(0x08845A78u, func_08845A78, Word, (Game &game, Ptr<Object_08845A78> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CBD678u;
+        self->f0 = methods_08CBD678;
         const Ptr<Object_08845A78_owned> owned = pointer_cast<Object_08845A78_owned>(self->f14.f4);
         if (owned != 0u) {
             call_pointer(game, *owned->f0, {owned, self->f14.f0});
@@ -94,10 +99,10 @@ GT_FUNCTION(0x0884C244u, func_0884C244, Word, (Game &game, Ptr<Object_08846E60> 
     const Ptr<Object_0884C244_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 fill = object->f0->f9C;
-    func_08A69B3C(game, &local_8, 0x08C9D04Cu);
+    func_08A69B3C(game, &local_8, text_08C9D04C);
     const Ptr<Object_08A695FC> created = func_08A5BC20(game, 0x18u, 4u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(created));
-    created->f0 = 0x08CB6B88u;
+    created->f0 = pointer_cast<u8>(methods_08CB6B88);
     func_08A6972C(game, address_of(created->f14), &local_8.f0);
     local_C = created;
     func_08A76AB4(game, &local_14, address_of(local_C));
@@ -112,10 +117,10 @@ GT_FUNCTION(0x0884C244u, func_0884C244, Word, (Game &game, Ptr<Object_08846E60> 
         const Ptr<Object_0884C244_object> second = holder->f0;
         if (second == 0u) gt_core_null_object_check(game);
         const u32 fill2 = second->f0->f9C;
-        func_08A69B3C(game, &local_0, 0x08C9D054u);
+        func_08A69B3C(game, &local_0, text_08C9D054);
         const Ptr<Object_08A695FC> created2 = func_08A5BC20(game, 0x18u, 4u);
         func_08A76ACC(game, pointer_cast<Object_08A76ACC>(created2));
-        created2->f0 = 0x08CB6B88u;
+        created2->f0 = pointer_cast<u8>(methods_08CB6B88);
         func_08A6972C(game, address_of(created2->f14), &local_0.f0);
         local_4 = created2;
         func_08A76AB4(game, &local_10, address_of(local_4));
@@ -136,12 +141,12 @@ GT_FUNCTION(0x0884C244u, func_0884C244, Word, (Game &game, Ptr<Object_08846E60> 
 GT_FUNCTION(0x0884C52Cu, func_0884C52C, Word, (Game &game, Ptr<Object_0884C52C> self, u32 first, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CBD348u;
+    self->f0 = methods_08CBD348;
     self->f18 = second;
     self->f1C = third;
     self->f20 = fourth;
     self->f22 = 0u;
-    return 0x08CBD348u;
+    return methods_08CBD348;
 }
 
 // Constructor: 0x08A76ACC(self); sets vtable 0x08CBD348, +0x18 = a2, +0x1C = a3, half +0x20 = t0, half +0x22 = t1.
@@ -149,11 +154,11 @@ GT_FUNCTION(0x0884C5F4u, func_0884C5F4, Word, (Game &game, Ptr<Object_0884C52C> 
     GT_FRAME(0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f22 = fifth;
-    self->f0 = 0x08CBD348u;
+    self->f0 = methods_08CBD348;
     self->f18 = second;
     self->f1C = third;
     self->f20 = fourth;
-    return 0x08CBD348u;
+    return methods_08CBD348;
 }
 
 // Allocates a 0x28-byte record, fills it with 0x0884C590(record, a1, a2, a3, t0), stores it in the stack word and hands
@@ -184,7 +189,7 @@ GT_FUNCTION(0x0884D550u, func_0884D550, Word, (Game &game, Ptr<Object_0884D3E0> 
 // Copy-constructs `out` (a0) from `source` (a1) with the 0x08CF6ED8 constructor and then tail-calls 0x08858784(out, source).
 GT_FUNCTION(0x08858830u, func_08858830, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
-    func_08A76AB4(game, out, 0x08CF6ED8u);
+    func_08A76AB4(game, out, &g_08CF6ED8);
     frame.close();
     func_08858784(game, out, source);
 }

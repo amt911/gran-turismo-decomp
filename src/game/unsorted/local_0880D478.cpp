@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/types/shared.hpp"
@@ -57,12 +61,12 @@ GT_FUNCTION(0x0880D478u, func_0880D478, Word, (Game &game, Ptr<Object_0880B9D0> 
                 self->fE8.f0 = 0u;
             }
             self->fE8.f0 = pointer_cast<Object_0880C020>(block);
-            visible.set(1u, 0x08D750F8u);
-            if (s8_at(game, 0x08D750F8u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D750F8u)) != 0u) {
-                put(game, 0x08D75100u, 0x08CBCD90u);
-                func_08B64494(game, 0x08D750F8u);
+            visible.set(1u, &g_08D750F8);
+            if (g_08D750F8 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D750F8)) != 0u) {
+                g_08D75100 = methods_08CBCD90;
+                func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D750F8));
             }
-            self->fE8.f4 = 0x08D75100u;
+            self->fE8.f4 = &g_08D75100;
         }
     }
     return func_0880B5E8(game, pointer_cast<Object_0880B5E8>(self->fE8.f0), value);
@@ -101,7 +105,7 @@ GT_FUNCTION(0x08C75C94u, func_08C75C94, Word, (Game &game, Ptr<Object_08C75C94> 
             put(game, scratch.at(0u), 0x08C75D90u);
         }
         low_word_before(game, 1u);
-        func_08B5AEDC(game, 0x08CB591Cu);
+        func_08B5AEDC(game, text_08CB591C);
         // No epilogue: falls into the next function, with the argument registers as the call left them.
         return func_08C75D90(game, later_argument(game, 0u), later_argument(game, 1u));
     }
@@ -130,7 +134,7 @@ GT_FUNCTION(0x08C75C94u, func_08C75C94, Word, (Game &game, Ptr<Object_08C75C94> 
     data = string->f0;
     put(game, data - 4u, 0u);
     put(game, data - 0xCu, new_length);
-    data[new_length] = u8_at(game, 0x08CDBE28u);
+    data[new_length] = g_08CDBE28;
     frame.~Frame();
     registers.~VisibleRegisters();
     return string;

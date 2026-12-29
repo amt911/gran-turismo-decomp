@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AC7A98 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08AD.hpp"
@@ -37,15 +39,15 @@ GT_FUNCTION(0x08AC899Cu, func_08AC899C, Void, (Game &game, u32 id, u32 value)) {
         if (value != 0xFFFFu) return;
         {
             GT_FRAME(0x10u);
-            func_08B28DCC(game, 0x08CFFF6Cu);
-            func_08B2EE10(game, 0x08CFFF58u, 2u, 0x300u);
-            func_08B2EE10(game, 0x08CFFF44u, 2u, 0x301u);
-            func_08B2EE10(game, 0x08CFFF30u, 2u, 0x302u);
+            func_08B28DCC(game, &g_08CFFF6C);
+            func_08B2EE10(game, &g_08CFFF58, 2u, 0x300u);
+            func_08B2EE10(game, &g_08CFFF44, 2u, 0x301u);
+            func_08B2EE10(game, &g_08CFFF30, 2u, 0x302u);
         }
-        func_08AD454C(game, 0x08CFFE40u);
+        func_08AD454C(game, pointer_cast<Object_08AD454C>(&g_08CFFE40));
     } else if (id != 0u) {
     } else {
-        if (value == 0xFFFFu) func_08B28DC4(game, 0x08CFFF6Cu);
+        if (value == 0xFFFFu) func_08B28DC4(game, &g_08CFFF6C);
     }
 }
 
@@ -166,7 +168,7 @@ GT_FUNCTION(0x08ACBD20u, func_08ACBD20, Word, (Game &game, Ptr<Object_08ACB910> 
     GT_FRAME(0x70u);
     const u32 copy = frame.at(0x0u);
     GT_LOCAL(Object_08ACB788_1, request, 0xCu);
-    if (func_08B31990(game) == 0u && func_08B327AC(game, 0x08D69170u, 2u) == 0u) {
+    if (func_08B31990(game) == 0u && func_08B327AC(game, &g_08D69170, 2u) == 0u) {
         return 0u;
     }
     if (func_08ACB910(game, self, pointer_cast<Object_08ACB910_1>(&request)) == 0u) {
@@ -199,7 +201,7 @@ GT_FUNCTION(0x08ACC704u, func_08ACC704, Void, (Game &game, Ptr<Object_08ACB30C> 
         self->f60.f2C.f8.f0 = 0xFFFFFFFFu;
         self->f60.f2C.f4 = 0u;
         // A 13-way jump table in the original: 0, 1, 1, 2, ... 0xB.
-        const u32 setting = word(game, 0x08D69524u);
+        const u32 setting = g_08D69524->f0;
         u32 selected = 0u;
         if (setting < 0xDu) selected = setting < 2u ? setting : setting - 1u;
         block->f4 = selected;

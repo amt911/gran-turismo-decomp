@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/types/shared.hpp"
@@ -50,7 +52,7 @@ GT_FUNCTION(0x0883B848u, func_0883B848, DoubleWord, (Game &game, Ptr<Object_0883
     const u64 id = func_08930170(game, word(game, frame.at(4u)));
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+    if (header != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
     return id;
 }
 
@@ -69,7 +71,7 @@ GT_FUNCTION(0x08A56784u, func_08A56784, Void, (Game &game, Ptr<Object_08A54104_1
 // with func_08A5BB5C and returns its result.
 GT_FUNCTION(0x08A9DEE4u, func_08A9DEE4, Word, (Game &game, Ptr<Object_08A9CEFC> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CD48C0u;
+    self->f0 = methods_08CD48C0;
     func_08A9DCB0(game, 1u);
     gt_core_holder_destroy(game, self + 0x78u);
     gt_core_holder_destroy(game, self + 0x74u);
@@ -77,7 +79,7 @@ GT_FUNCTION(0x08A9DEE4u, func_08A9DEE4, Word, (Game &game, Ptr<Object_08A9CEFC> 
     for (const u32 offset : {0x48u, 0x44u}) {
         const u32 text = word(game, self + offset);
         const u32 header = text - 0xCu;
-        if (header != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+        if (header != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
     }
     gt_core_holder_destroy(game, self + 0x40u);
     gt_core_holder_destroy(game, self + 0x3Cu);

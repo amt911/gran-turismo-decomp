@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0892F878 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/functions/0892.hpp"
@@ -135,7 +136,7 @@ GT_FUNCTION(0x08930F8Cu, func_08930F8C, Word, (Game &game, Ptr<Object_08930F8C> 
     }
     const u32 manager = func_089363FC(game);
     const u32 value = func_08936578(game, manager, second, static_cast<u32>(entry), static_cast<u32>(entry >> 32));
-    const u32 found = func_08938CB4(game, word(game, 0x08CF2980u), value, second);
+    const u32 found = func_08938CB4(game, g_08CF2980, value, second);
     return found != 0u ? 1u : 0u;
 }
 

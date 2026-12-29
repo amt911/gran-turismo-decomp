@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CB3.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08AB.hpp"
@@ -32,15 +34,15 @@ u32 virtual_name_assign_u32(Game &game, u32 self, u32 a1, u32 message, u32 slot,
 } // namespace
 
 GT_FUNCTION(0x08A789D8u, func_08A789D8, Word, (Game &game, u32 self, u32 a1)) {
-    return virtual_name_assign_u32(game, self, a1, 0x08CB0E38u, 0x14u, 0x08A85B1Cu);
+    return virtual_name_assign_u32(game, self, a1, text_08CB0E38, 0x14u, 0x08A85B1Cu);
 }
 
 GT_FUNCTION(0x08A78DF8u, Object_toByte, Word, (Game &game, u32 self, u32 a1)) {
-    return virtual_name_assign_u32(game, self, a1, 0x08CB0E38u, 0x34u, 0x08A960C0u);
+    return virtual_name_assign_u32(game, self, a1, text_08CB0E38, 0x34u, 0x08A960C0u);
 }
 
 GT_FUNCTION(0x08AB4CECu, adhoc_init_2B0EE8_toInt, Word, (Game &game, u32 self, u32 a1)) {
-    return virtual_name_assign_u32(game, self, a1, 0x08CB3E0Cu, 0x3Cu, 0x08A85B1Cu);
+    return virtual_name_assign_u32(game, self, a1, text_08CB3E0C, 0x3Cu, 0x08A85B1Cu);
 }
 
 } // namespace gt::game

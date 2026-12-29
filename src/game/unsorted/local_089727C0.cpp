@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/0880.hpp"
@@ -24,18 +27,18 @@ using namespace structured;
 // object (a0), after releasing the temporary std::string the reader left in the frame.
 GT_FUNCTION(0x089727C0u, func_089727C0, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_089727C0_1> stream)) {
     GT_FRAME(0x30u);
-    const u32 empty_rep = 0x08D74FD0u;
+    const u32 empty_rep = &g_08D74FD0;
     VisibleRegisters visible(game);
     visible.set(0u, empty_rep);
     visible.set(2u, object);
     put(game, frame.at(8u), empty_rep + 0x0Cu);
     put(game, frame.at(12u), 0xFFFFFFFFu);
     put(game, frame.at(16u), frame.at(1u));
-    put(game, frame.at(4u), 0x08CCD9C0u);
+    put(game, frame.at(4u), methods_08CCD9C0);
     const Ptr<Object_089727C0_vtable> vtable = stream->f0;
     call_pointer(game, vtable->f8, {stream, frame.at(4u), vtable});
     const u32 data = word(game, frame.at(8u));
-    put(game, frame.at(4u), 0x08CCD990u);
+    put(game, frame.at(4u), methods_08CCD990);
     const u32 owner = data - 0xCu;
     visible.set(1u, owner);
     if (owner != empty_rep) {
@@ -64,7 +67,7 @@ GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> 
         visible.set(4u, address_of(found));
         func_08A76AA0(game, address_of(found));
         visible.set(0u, address_of(name));
-        func_08A69B3C(game, &name, 0x08CA5978u);
+        func_08A69B3C(game, &name, text_08CA5978);
         func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(object), address_of(found), address_of(name));
         func_08A69D68(game, &name.f0);
         const u32 value = found.f0;
@@ -89,7 +92,7 @@ GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> 
         const Ptr<Object_08808D54> owner = object->f120;
         visible.set(1u, owner);
         visible.set(0u, address_of(name));
-        func_08A69B3C(game, &name, 0x08CA5980u);
+        func_08A69B3C(game, &name, text_08CA5980);
         func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(owner), address_of(found), address_of(name));
         func_08A69D68(game, &name.f0);
         const u32 value = found;
@@ -114,7 +117,7 @@ GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> 
         const Ptr<Object_08808D54> owner = object->f120;
         visible.set(1u, owner);
         visible.set(0u, address_of(name));
-        func_08A69B3C(game, &name, 0x08CA5988u);
+        func_08A69B3C(game, &name, text_08CA5988);
         func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(owner), address_of(found), address_of(name));
         func_08A69D68(game, &name.f0);
         const u32 value = found.f0;
@@ -135,14 +138,14 @@ GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> 
         GT_LOCAL(Object_08A69B3C, second_name, 4u);
         GT_LOCAL(Object_08A69B3C, third_name, 0u);
         visible.set(0u, address_of(first_name));
-        func_08A69B3C(game, &first_name, 0x08CA5990u);
+        func_08A69B3C(game, &first_name, text_08CA5990);
         func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(object), object + 0x12Cu, address_of(first_name));
         func_08A69D68(game, &first_name.f0);
         visible.set(0u, address_of(second_name));
-        func_08A69B3C(game, &second_name, 0x08CA599Cu);
+        func_08A69B3C(game, &second_name, text_08CA599C);
         func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(object), object + 0x130u, address_of(second_name));
         func_08A69D68(game, &second_name.f0);
-        func_08A69B3C(game, &third_name, 0x08CA59ACu);
+        func_08A69B3C(game, &third_name, text_08CA59AC);
         func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(object), object + 0x134u, address_of(third_name));
         func_08A69D68(game, &third_name.f0);
     }

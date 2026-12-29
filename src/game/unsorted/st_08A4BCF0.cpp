@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A4BCF0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08C1.hpp"
@@ -30,7 +32,7 @@ namespace {
 // the shared empty string is never counted. `allocator` is the stack byte handed to the deallocation.
 static void release_string_093(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, allocator});
     }
@@ -142,11 +144,11 @@ GT_FUNCTION(0x08A4C9A4u, MSystemDialog_open, Word, (Game &game, u32 destination,
 
     u32 answer_string;
     switch (func_08ACC93C(game, &state)) {
-    case 0u: answer_string = 0x08CAF0ECu; break;
-    case 1u: answer_string = 0x08CAF0F4u; break;
-    case 2u: answer_string = 0x08CAF0F8u; break;
-    case 3u: answer_string = 0x08CAF0DCu; break;
-    default: answer_string = 0x08CAF0E4u; break;
+    case 0u: answer_string = text_08CAF0EC; break;
+    case 1u: answer_string = text_08CAF0F4; break;
+    case 2u: answer_string = text_08CAF0F8; break;
+    case 3u: answer_string = text_08CAF0DC; break;
+    default: answer_string = text_08CAF0E4; break;
     }
     GT_LOCAL(u32, literal, 4u);
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&literal), answer_string, frame.at(3u));

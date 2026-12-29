@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C05FCC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCF.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/089F.hpp"
@@ -149,7 +150,7 @@ GT_FUNCTION(0x08C07A2Cu, func_08C07A2C, Word, (Game &game, u32 binding, u32 obje
 
 // Makes a held object with vtable 0x08CCF910. Arguments: owner, text, pair, pair, pair.
 GT_FUNCTION(0x08C09C5Cu, func_08C09C5C, Void, (Game &game, u32 owner, u32 text, u32 pair, u32 third, u32 fourth)) {
-    make_held_object_153(game, owner, text, pair, third, fourth, 0x08CCF910u);
+    make_held_object_153(game, owner, text, pair, third, fourth, methods_08CCF910);
 }
 
 // Two chained bound member calls (see call_bound_pair_153). Arguments: binding, object.
@@ -159,7 +160,7 @@ GT_FUNCTION(0x08C0A51Cu, func_08C0A51C, Word, (Game &game, u32 binding, u32 obje
 
 // Makes a held object with vtable 0x08CCFC00. Arguments: owner, text, pair, pair, pair.
 GT_FUNCTION(0x08C0B6BCu, func_08C0B6BC, Void, (Game &game, u32 owner, u32 text, u32 pair, u32 third, u32 fourth)) {
-    make_held_object_153(game, owner, text, pair, third, fourth, 0x08CCFC00u);
+    make_held_object_153(game, owner, text, pair, third, fourth, methods_08CCFC00);
 }
 
 // Converts `value` with 0x08AA2A30, runs the two bound members of `binding` on *source, turns the answer into a holder
@@ -194,7 +195,7 @@ GT_FUNCTION(0x08C0C8F4u, func_08C0C8F4, Word, (Game &game, Ptr<Object_08808D54> 
     func_08A69B3C(game, &name, text);
     const Ptr<Object_08C0C3EC> object = func_08A5BC20(game, 0x24u, 4u);
     func_08A80214(game, address_of(object->f0), address_of(name));
-    object->f0 = 0x08CCFD40u;
+    object->f0 = methods_08CCFD40;
     object->f18 = second;
     object->f14 = first;
     object->f20 = third_second;
@@ -234,7 +235,7 @@ GT_FUNCTION(0x08C0D458u, func_08C0D458, Word, (Game &game, Ptr<Object_08BE5A78> 
             end->f14 = field_14;
             end->f18 = field_18;
             end->f1C = field_1c;
-            end->f0 = 0x08CCFC90u;
+            end->f0 = methods_08CCFC90;
             func_089FA280(game, end + 0x20u, address_of(record->f20));
             func_089FA280(game, end + 0x30u, record + 0x30u);
             end = pointer_cast<Object_089F7908>(vector->f4);

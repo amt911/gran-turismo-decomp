@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A566A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08CD2.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -92,7 +94,7 @@ GT_FUNCTION(0x08A57F78u, func_08A57F78, Void, (Game &game, Ptr<Object_08A56018> 
     {
         GT_FRAME(0x10u);
         const u32 release = self->f14;
-        self->f0 = 0x08CD2100u;
+        self->f0 = methods_08CD2100;
         if (release != 0u) {
             const Ptr<u8> pointer = self->fC;
             if (pointer != 0u) call_pointer(game, release, {pointer});
@@ -108,7 +110,7 @@ GT_FUNCTION(0x08A57F78u, func_08A57F78, Void, (Game &game, Ptr<Object_08A56018> 
 GT_FUNCTION(0x08A58054u, func_08A58054, Void, (Game &game, Ptr<Object_08A54104_1> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CB7730u;
+        self->f0 = pointer_cast<Object_08A56CD8_table>(methods_08CB7730);
         gt_core_holder_destroy(game, self + 0x18u);
         gt_core_holder_destroy(game, address_of(self->f14));
         func_08A780B0(game, pointer_cast<Object_0881C378>(self));

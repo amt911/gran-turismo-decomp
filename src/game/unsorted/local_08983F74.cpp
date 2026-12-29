@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D6C.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08B5.hpp"
@@ -23,7 +28,7 @@ namespace {
 
 void release_cell(Game &game, u32 data, u32 flag) {
       // the delay slot of the beq
-    if (data - 0xCu == 0x08D74FD0u) return;
+    if (data - 0xCu == &g_08D74FD0) return;
     const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
       // the delay slot of the bgtz
     if (signed_of(references) <= 0) (void)func_08B8542C(game, data - 0xCu);
@@ -42,7 +47,7 @@ u32 ins_bits(u32 target, u32 source, unsigned pos, unsigned size) {
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (visible != 0u)`
 GT_FUNCTION(0x08983F74u, func_08983F74, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08809BB0_1> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A4CDD8> record = word(game, 0x08CF68E8u);  // s0, the delay slot of the first jal
+    const Ptr<Object_08A4CDD8> record = g_08CF68E8;  // s0, the delay slot of the first jal
     const float scale = func_089A8BF4(game, object);  // f20
     func_08A4D57C(game, record, self->f30);
     record->f20 = self->fBC;
@@ -109,7 +114,7 @@ GT_FUNCTION(0x08B544B0u, func_08B544B0, Void, (Game &game, u32 target, u32 secon
     const u32 aligned = (a2 + 3u) & ~3u;  // s0
     const Ptr<Object_08B544B0_at_> list = word(game, hot::kGuListPointer);   // t3
     const u32 words = static_cast<u32>(signed_of(signed_of(aligned) < 0 ? aligned + 3u : aligned) >> 2);  // a2
-    put(game, 0x08D6CDE4u, list + 8u);
+    g_08D6CDE4 = list + 8u;
     u32 offset = 3u;       // t0
     u32 closing = 2u;      // v0
     if (signed_of(count) > 0) {
@@ -134,7 +139,7 @@ GT_FUNCTION(0x08B544B0u, func_08B544B0, Void, (Game &game, u32 target, u32 secon
     func_08B55860(game, second, 3u, 0x10u);
     func_08B55924(game, 0u, 0x20u, 0x20u);
     func_08B557E0(game, 0.0f, 0.0f);
-    const float scale = float_at(game, 0x08CB6198u);
+    const float scale = g_08CB6198;
     const float f12 = static_cast<float>(signed_of(aligned)), f13 = static_cast<float>(signed_of(count));
     func_08B55820(game, hot::psp_mul(f12, scale), hot::psp_mul(f13, scale));
     for (const auto [state, value] : {std::pair<u32, u32>{9u, 0u}, {0xDu, 0u}, {8u, 0u}, {0x10u, 0u}, {0xEu, 0u}, {0xFu, 0xFFu}, {5u, 1u}, {6u, 1u}, {4u, 1u}, {3u, 1u}})
@@ -174,7 +179,7 @@ GT_FUNCTION(0x08C30AD0u, func_08C30AD0, Void, (Game &game, Ptr<Object_08C30AD0> 
     }
     const Ptr<u32> begin = vector->f0;
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
-    if (size == 0x3FFFFFFFu) (void)func_08B5ADDC(game, 0x08CB2DA0u);
+    if (size == 0x3FFFFFFFu) (void)func_08B5ADDC(game, text_08CB2DA0);
     u32 bytes = 4u;
     if (size != 0u) {
         const u32 doubled = size << 1;

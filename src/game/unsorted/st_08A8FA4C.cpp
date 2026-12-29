@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A8FA4C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/types/08AA.hpp"
@@ -25,7 +26,7 @@ namespace {
 // Releases the string reference whose characters are at `data` (its header is 12 bytes below, the shared empty one
 // 0x08D74FD0 is never released): 0x08B60804(data - 4, -1) says whether it was the last reference, then 0x08B8542C frees it.
 static void release_string_r128(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    if (data - 0xCu == 0x08D74FD0u) return;
+    if (data - 0xCu == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {data - 0xCu, scratch});
 }

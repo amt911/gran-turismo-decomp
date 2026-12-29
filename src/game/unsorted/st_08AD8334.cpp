@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AD8334 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/game/typed.hpp"
@@ -14,7 +15,7 @@ using namespace structured;
 // at +0x38), whose offset leads into the data at object[0x14]; `column` indexes that one (count at +4). v0 = the entry or 0.
 GT_FUNCTION(0x08ADBFE0u, func_08ADBFE0, Word, (Game &game, u32 a0, s32 row, s32 column)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADBFE0_object> object = func_08ADB278(game, a0, 0x08C90E78u);
+    const Ptr<Object_08ADBFE0_object> object = func_08ADB278(game, a0, text_08C90E78);
     if (object == 0u) {
         return 0u;
     }
@@ -48,7 +49,7 @@ GT_FUNCTION(0x08ADBFE0u, func_08ADBFE0, Word, (Game &game, u32 a0, s32 row, s32 
 // or 0 when there is no object, the table is null, the index is negative or past the count.
 GT_FUNCTION(0x08ADC094u, func_08ADC094, Word, (Game &game, u32 a0, s32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADC094_object> object = func_08ADB278(game, a0, 0x08C90E80u);
+    const Ptr<Object_08ADC094_object> object = func_08ADB278(game, a0, text_08C90E80);
     if (object == 0u) {
         return 0u;
     }

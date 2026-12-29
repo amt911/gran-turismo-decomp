@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBD.hpp"
+#include "gt/globals/08CBE.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0889.hpp"
@@ -33,13 +36,13 @@ GT_FUNCTION(0x088452D4u, func_088452D4, Word, (Game &game, Ptr<Object_08844BB8> 
     u32 result = 0u;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CBD788u;
+    self->f0 = methods_08CBD788;
     const u32 node = static_cast<u32>(func_08B62344(game, 8u));
     func_08893F7C(game, node);
     func_08893C40(game, node, argument_value);
     self->f14.f0 = node;
-    (void)(result = singleton_once(game, 0x08D751A0u, 0x08D751A8u, 0x08CBEC38u));
-    self->f14.f4 = 0x08D751A8u;
+    (void)(result = singleton_once(game, &g_08D751A0, &g_08D751A8, methods_08CBEC38));
+    self->f14.f4 = &g_08D751A8;
     return result;
 }
 

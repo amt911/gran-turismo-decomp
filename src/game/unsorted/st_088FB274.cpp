@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088FB274 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE9.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0890.hpp"
@@ -57,7 +59,7 @@ GT_FUNCTION(0x088FBF4Cu, func_088FBF4C, Word, (Game &game)) {
 
 // Reads a big-endian word from the table at global 0x08CE9EF8 indexed by the member at object+0x14.
 GT_FUNCTION(0x088FD9ACu, func_088FD9AC, Word, (Game &game, Ptr<Object_088FD9AC> a0)) {
-    const u32 index = word(game, 0x08CE9EF8u);
+    const u32 index = g_08CE9EF8;
     const Ptr<u32> base = byte_swapped_743(a0->f14) + (index << 2);
     return byte_swapped_743(*base);
 }
@@ -77,7 +79,7 @@ GT_FUNCTION(0x088FDC18u, func_088FDC18, Float, (Game &game, Ptr<Object_088FD9AC>
 
 // Same lookup as 0x088FD9AC: a big-endian word from the table at 0x08CE9EF8 indexed by object+0x14.
 GT_FUNCTION(0x088FDDD4u, func_088FDDD4, Word, (Game &game, Ptr<Object_088FDDD4> a0)) {
-    const u32 index = word(game, 0x08CE9EF8u);
+    const u32 index = g_08CE9EF8;
     const Ptr<u32> base = byte_swapped_743(a0->f14) + (index << 2);
     return byte_swapped_743(*base);
 }
@@ -102,15 +104,15 @@ GT_FUNCTION(0x089005B0u, func_089005B0, Word, (Game &game, Ptr<Object_089000CC> 
     if (handler != 0u) {
         receiver = call_virtual(game, handler, 8u, {handler}).v0;
     } else {
-        if (u8_at(game, 0x08D75290u) == 0u) {
-            if (static_cast<u32>(func_08B6441C(game, 0x08D75290u)) != 0u) {
-                put(game, 0x08D75878u + 4u, 0u);
-                put(game, 0x08D75878u + 8u, 0u);
-                put(game, 0x08D75878u, 0u);
-                func_08B64494(game, 0x08D75290u);
+        if (u8_at(game, &g_08D75290) == 0u) {
+            if (static_cast<u32>(func_08B6441C(game, &g_08D75290)) != 0u) {
+                g_08D7587C = 0u;
+                g_08D75880 = 0u;
+                g_08D75878 = 0u;
+                func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75290));
             }
         }
-        receiver = 0x08D75878u;
+        receiver = &g_08D75878;
     }
     const Ptr<Object_08B19244_1> reply = func_08B18F18(game, receiver);
     if (reply != 0u) {

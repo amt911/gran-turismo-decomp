@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CE0.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/game/typed.hpp"
@@ -100,9 +101,9 @@ struct Reader {
         }
     }
 };
-constexpr u32 kOrderTable = 0x08CE0C50u;
-constexpr u32 kLengthBase = 0x08CE0BD4u;
-constexpr u32 kDistBase = 0x08CE0B5Cu;
+constexpr u32 kOrderTable = data_08CE0C50;
+constexpr u32 kLengthBase = data_08CE0BD4;
+constexpr u32 kDistBase = data_08CE0B5C;
 
 } // namespace
 

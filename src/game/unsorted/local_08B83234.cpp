@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D72.hpp"
+#include "gt/globals/08D73.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
@@ -10,10 +13,10 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kMixerChannels = 0x08D73CD4u;       // 8 channels of 0x40 bytes
-constexpr u32 kMixerPending = 0x08D73ED4u;        // the changes waiting for a fade to end, one per channel
-constexpr u32 kMixerEncodedBlock = 0x08D740E0u;   // holds the address of the 0x10-byte block to decode
-constexpr u32 kMixerSampleBuffer = 0x08D740E4u;   // holds the address of the 0x70-byte sample stage
+constexpr u32 kMixerChannels = table_08D73CD4;       // 8 channels of 0x40 bytes
+constexpr u32 kMixerPending = table_08D73ED4;        // the changes waiting for a fade to end, one per channel
+constexpr u32 kMixerEncodedBlock = &g_08D740E0;   // holds the address of the 0x10-byte block to decode
+constexpr u32 kMixerSampleBuffer = &g_08D740E4;   // holds the address of the 0x70-byte sample stage
 
 void load_encoded_block(Game &game, u32 from) {
     const u32 to = word(game, kMixerEncodedBlock);
@@ -230,7 +233,7 @@ GT_FUNCTION(0x08B83234u, func_08B83234, Word, (Game &game, u32, u32 output)) {
     GT_LOCAL(u32, cursor_slot, 0x1Cu);
     output_slot = output;
     pass_slot = 0u;
-    while (word(game, 0x08D72E50u) == 0u) {
+    while (g_08D72E50 == 0u) {
         const u32 pass = pass_slot;
         any_slot = 0u;
         pass_times_8_slot = pass * 8u;
@@ -238,7 +241,7 @@ GT_FUNCTION(0x08B83234u, func_08B83234, Word, (Game &game, u32, u32 output)) {
         row_index_slot = 0u;
         s32 next_row;
         do {
-            const Ptr<Object_08B83234_row> row = row_offset_slot + 0x08D72ED4u;
+            const Ptr<Object_08B83234_row> row = row_offset_slot + data_08D72ED4;
             playing_slot = 0u;
             for (u32 i = 0u; i < 0x70u; ++i) put8(game, row + i, 0u);
             cursor_slot = kMixerChannels;
@@ -266,8 +269,8 @@ GT_FUNCTION(0x08B83234u, func_08B83234, Word, (Game &game, u32, u32 output)) {
             any_slot = any;
             row_offset_slot = next_offset;
         } while (next_row < 16);
-        if (any_slot == 0u) call_address(game, 0x08C7AA10u, {word(game, 0x08D740E8u), 1u, 0x20u, 0u, 0u});
-        const u32 buffer = (pass_times_8_slot - pass_slot) * 0x100u + 0x08D72ED4u;
+        if (any_slot == 0u) call_address(game, 0x08C7AA10u, {g_08D740E8, 1u, 0x20u, 0u, 0u});
+        const u32 buffer = (pass_times_8_slot - pass_slot) * 0x100u + data_08D72ED4;
         call_address(game, 0x08C7ABA0u, {word(game, output_slot + 4u), 0x8000u, buffer});
         pass_slot = pass_slot ^ 1u;
     }

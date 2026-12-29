@@ -1,4 +1,12 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08CD3.hpp"
+#include "gt/globals/08CD4.hpp"
+#include "gt/globals/08CD5.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
@@ -85,275 +93,275 @@ void make_native_method_void(Game &game, u32 owner, u32 a1, u32 a2, u32 a3, u32 
 
 // Template of its family (77 more members, batch 142 rows below).
 GT_FUNCTION(0x08BE9F78u, func_08BE9F78, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCDD20u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCDD20);
 }
 
 GT_FUNCTION(0x08BEA6B8u, func_08BEA6B8, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A98220u, 0x08CCDA50u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A98220u, methods_08CCDA50);
 }
 
 GT_FUNCTION(0x08BEAC80u, func_08BEAC80, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCDD68u);
+    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCDD68);
 }
 
 GT_FUNCTION(0x08BECC54u, func_08BECC54, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCDE50u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCDE50);
 }
 
 GT_FUNCTION(0x08BED1F4u, func_08BED1F4, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCDE98u);
+    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCDE98);
 }
 
 GT_FUNCTION(0x08BEE3F8u, func_08BEE3F8, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCE068u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCE068);
 }
 
 GT_FUNCTION(0x08BF218Cu, func_08BF218C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCE2A0u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCE2A0);
 }
 
 GT_FUNCTION(0x08BF2FFCu, func_08BF2FFC, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCE3C0u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCE3C0);
 }
 
 GT_FUNCTION(0x08BF3198u, func_08BF3198, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCE378u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCE378);
 }
 
 GT_FUNCTION(0x08BF4A18u, func_08BF4A18, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCE730u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCE730);
 }
 
 GT_FUNCTION(0x08BF4F84u, func_08BF4F84, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCE778u);
+    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCE778);
 }
 
 GT_FUNCTION(0x08BF7E0Cu, func_08BF7E0C, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A98220u, 0x08CCE9E8u);
+    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A98220u, methods_08CCE9E8);
 }
 
 GT_FUNCTION(0x08BFB53Cu, func_08BFB53C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCEAE0u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCEAE0);
 }
 
 GT_FUNCTION(0x08BFCB60u, func_08BFCB60, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCED20u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCED20);
 }
 
 GT_FUNCTION(0x08BFCCFCu, func_08BFCCFC, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCECD8u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCECD8);
 }
 
 GT_FUNCTION(0x08BFCE98u, func_08BFCE98, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCEC48u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCEC48);
 }
 
 GT_FUNCTION(0x08BFD034u, func_08BFD034, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCEB28u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCEB28);
 }
 
 GT_FUNCTION(0x08BFE1E0u, func_08BFE1E0, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCEEC8u);
+    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCEEC8);
 }
 
 GT_FUNCTION(0x08BFE330u, func_08BFE330, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A98220u, 0x08CCEE80u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A98220u, methods_08CCEE80);
 }
 
 GT_FUNCTION(0x08BFF920u, func_08BFF920, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A98220u, 0x08CCEFB0u);
+    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A98220u, methods_08CCEFB0);
 }
 
 GT_FUNCTION(0x08C03234u, func_08C03234, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A98220u, 0x08CCF290u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A98220u, methods_08CCF290);
 }
 
 GT_FUNCTION(0x08C033D4u, func_08C033D4, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCF320u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCF320);
 }
 
 GT_FUNCTION(0x08C04814u, func_08C04814, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCF5C8u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCF5C8);
 }
 
 GT_FUNCTION(0x08C0524Cu, func_08C0524C, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCF610u);
+    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCF610);
 }
 
 GT_FUNCTION(0x08C06970u, func_08C06970, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCF730u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCF730);
 }
 
 GT_FUNCTION(0x08C0860Cu, func_08C0860C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCF790u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCF790);
 }
 
 GT_FUNCTION(0x08C09F08u, func_08C09F08, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCF9E8u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCF9E8);
 }
 
 GT_FUNCTION(0x08C0C650u, func_08C0C650, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCFCF8u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCFCF8);
 }
 
 GT_FUNCTION(0x08C0FDFCu, func_08C0FDFC, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCFEB0u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCFEB0);
 }
 
 GT_FUNCTION(0x08C0FF98u, func_08C0FF98, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCFE68u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCFE68);
 }
 
 GT_FUNCTION(0x08C107D4u, func_08C107D4, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A98220u, 0x08CCFF40u);
+    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A98220u, methods_08CCFF40);
 }
 
 GT_FUNCTION(0x08C10C90u, func_08C10C90, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CCFFD8u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CCFFD8);
 }
 
 GT_FUNCTION(0x08C11030u, func_08C11030, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD0020u);
+    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD0020);
 }
 
 GT_FUNCTION(0x08C14234u, func_08C14234, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A98220u, 0x08CD0230u);
+    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A98220u, methods_08CD0230);
 }
 
 GT_FUNCTION(0x08C14388u, func_08C14388, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A98220u, 0x08CD01E8u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A98220u, methods_08CD01E8);
 }
 
 GT_FUNCTION(0x08C144DCu, func_08C144DC, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A98220u, 0x08CD01A0u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A98220u, methods_08CD01A0);
 }
 
 GT_FUNCTION(0x08C14F9Cu, func_08C14F9C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD0278u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD0278);
 }
 
 GT_FUNCTION(0x08C1E268u, func_08C1E268, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD2120u);
+    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD2120);
 }
 
 GT_FUNCTION(0x08C264F4u, func_08C264F4, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD3D68u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD3D68);
 }
 
 GT_FUNCTION(0x08C26CD4u, func_08C26CD4, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD4038u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD4038);
 }
 
 GT_FUNCTION(0x08C26E70u, func_08C26E70, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD3FF0u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD3FF0);
 }
 
 GT_FUNCTION(0x08C2700Cu, func_08C2700C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD3FA8u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD3FA8);
 }
 
 GT_FUNCTION(0x08C271A8u, func_08C271A8, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD3F60u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD3F60);
 }
 
 GT_FUNCTION(0x08C274E0u, func_08C274E0, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD3ED0u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD3ED0);
 }
 
 GT_FUNCTION(0x08C2767Cu, func_08C2767C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD3E88u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD3E88);
 }
 
 GT_FUNCTION(0x08C27818u, func_08C27818, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD3E40u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD3E40);
 }
 
 GT_FUNCTION(0x08C279B4u, func_08C279B4, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD3DF8u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD3DF8);
 }
 
 GT_FUNCTION(0x08C2D418u, func_08C2D418, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD4460u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD4460);
 }
 
 GT_FUNCTION(0x08C2F3B0u, func_08C2F3B0, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD4848u);
+    return make_native_method_u32(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD4848);
 }
 
 GT_FUNCTION(0x08C2F840u, func_08C2F840, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD4770u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD4770);
 }
 
 GT_FUNCTION(0x08C387F4u, func_08C387F4, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD5AD0u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD5AD0);
 }
 
 GT_FUNCTION(0x08C38990u, func_08C38990, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD5A88u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD5A88);
 }
 
 GT_FUNCTION(0x08C38CC8u, func_08C38CC8, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD59F8u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD59F8);
 }
 
 GT_FUNCTION(0x08C38E64u, func_08C38E64, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD59B0u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD59B0);
 }
 
 GT_FUNCTION(0x08C3919Cu, func_08C3919C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD5920u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD5920);
 }
 
 GT_FUNCTION(0x08C39338u, func_08C39338, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD58D8u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD58D8);
 }
 
 GT_FUNCTION(0x08C394D4u, func_08C394D4, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD5890u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD5890);
 }
 
 GT_FUNCTION(0x08C3980Cu, func_08C3980C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD5800u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD5800);
 }
 
 GT_FUNCTION(0x08C399A8u, func_08C399A8, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD57B8u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD57B8);
 }
 
 GT_FUNCTION(0x08C3A928u, func_08C3A928, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD5DE8u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD5DE8);
 }
 
 GT_FUNCTION(0x08C3AAC4u, func_08C3AAC4, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD5DA0u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD5DA0);
 }
 
 GT_FUNCTION(0x08C3ADFCu, func_08C3ADFC, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD5D10u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD5D10);
 }
 
 GT_FUNCTION(0x08C3AF98u, func_08C3AF98, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD5CC8u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD5CC8);
 }
 
 GT_FUNCTION(0x08C3B2D0u, func_08C3B2D0, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD5C38u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD5C38);
 }
 
 GT_FUNCTION(0x08C3B46Cu, func_08C3B46C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD5BF0u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD5BF0);
 }
 
 GT_FUNCTION(0x08C3B608u, func_08C3B608, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD5BA8u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD5BA8);
 }
 
 GT_FUNCTION(0x08C3B7A4u, func_08C3B7A4, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD5B60u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD5B60);
 }
 
 GT_FUNCTION(0x08C3B940u, func_08C3B940, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 a2, u32 a3)) {
-    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, 0x08CD5B18u);
+    make_native_method_void(game, owner, a1, a2, a3, 0x08A80214u, methods_08CD5B18);
 }
 
 } // namespace gt::game

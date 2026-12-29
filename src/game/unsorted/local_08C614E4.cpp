@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
@@ -43,7 +45,7 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
     const auto release = [&](u32 slot, u32 frame_base) {
         const u32 data = word(game, slot);
         const u32 record = data - 0xCu;
-        if (record == 0x08D77498u) return;
+        if (record == &g_08D77498) return;
         if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
         func_08C74884(game, record);
     };
@@ -96,7 +98,7 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
     put(game, sp(0x38u), lower);
 
     // The second facet (key 0x08D721D4) and its cache state at +0x1C; the table its global at 0x08CE0E18 points to.
-    const u32 global = word(game, 0x08CE0E18u);
+    const u32 global = g_08CE0E18;
     const u32 cache = func_08B64C80(game, source);
     const u32 state = static_cast<u32>(s8_at(game, cache + 0x1Cu));
     if (state == 1u) {
@@ -123,7 +125,7 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
 } // namespace
 
 GT_FUNCTION(0x08C614E4u, func_08C614E4, Word, (Game &game, Ptr<Object_08C58EBC> self, Ptr<Object_08B64C80> source)) {
-    return locale_fill(game, self, source, 0x08D77494u);
+    return locale_fill(game, self, source, &g_08D77494);
 }
 
 } // namespace gt::game

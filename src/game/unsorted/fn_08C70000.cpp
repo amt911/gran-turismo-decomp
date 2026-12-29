@@ -1,4 +1,6 @@
 // Functions from 08C70000 on, in address order.
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C6.hpp"
@@ -69,8 +71,8 @@ GT_FUNCTION(0x08C709A4u, func_08C709A4, Void, (Game &game, Ptr<Object_08C709A4> 
 GT_FUNCTION(0x08C709B8u, func_08C709B8, Void, (Game &game, Ptr<Object_08C6FF80> a0)) {
     Ptr<Object_08C6FF80> answer = 0u;
     u32 kept_v1 = 0u;
-    a0->f0 = 0x08CDBD94u;
-    kept_v1 = 0x08CDB088u;
+    a0->f0 = methods_08CDBD94;
+    kept_v1 = methods_08CDB088;
     answer = a0;
     const Ptr<Object_08B6534C> next_a0 = address_of(a0->f4);
     answer->f4.f0 = kept_v1;
@@ -86,8 +88,8 @@ GT_FUNCTION(0x08C709DCu, func_08C709DC, Void, (Game &game, Ptr<Object_08C709A4> 
 GT_FUNCTION(0x08C709F0u, func_08C709F0, Void, (Game &game, Ptr<Object_08C6FF80> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CDBD94u;
-        self->f4.f0 = 0x08CDB088u;
+        self->f0 = methods_08CDBD94;
+        self->f4.f0 = methods_08CDB088;
         func_08B6543C(game, address_of(self->f4));
     }
     func_08B64654(game, self);
@@ -415,17 +417,17 @@ GT_FUNCTION(0x08C72BDCu, func_08C72BDC, Word, (Game &game, u32 a0, u32 a1)) {
 }
 
 GT_FUNCTION(0x08C72BE4u, func_08C72BE4, Void, (Game &game, Ptr<Object_08C5457C> a0)) {
-    a0->f0 = 0x08CDBDF0u;
+    a0->f0 = methods_08CDBDF0;
     func_08B5D34C(game, address_of(a0->f1C));
 }
 
 GT_FUNCTION(0x08C72BF8u, func_08C72BF8, Void, (Game &game, Ptr<Object_08C5457C> a0)) {
-    a0->f0 = 0x08CDBDF0u;
+    a0->f0 = methods_08CDBDF0;
     func_08B5D34C(game, address_of(a0->f1C));
 }
 
 GT_FUNCTION(0x08C72C0Cu, func_08C72C0C, Void, (Game &game, Ptr<Object_08C5457C> self)) {
-    self->f0 = 0x08CDBDF0u;
+    self->f0 = methods_08CDBDF0;
     {
         GT_FRAME(0x10u);
         func_08B5D34C(game, address_of(self->f1C));
@@ -523,7 +525,7 @@ GT_FUNCTION(0x08C72E20u, func_08C72E20, Word, (Game &game, Ptr<Object_08C72E20> 
 
 // Constructor: vtable, six zero words, then the member at +0x1C.
 GT_FUNCTION(0x08C72E34u, func_08C72E34, Void, (Game &game, Ptr<Object_08C5457C> self)) {
-    self->f0 = 0x08CDBDF0u;
+    self->f0 = methods_08CDBDF0;
     self->f4 = 0u;
     self->f8 = 0u;
     self->fC = 0u;
@@ -535,7 +537,7 @@ GT_FUNCTION(0x08C72E34u, func_08C72E34, Void, (Game &game, Ptr<Object_08C5457C> 
 
 // func_08C72E34 with other constants:
 GT_FUNCTION(0x08C72E64u, func_08C72E64, Void, (Game &game, Ptr<Object_08C5457C> self)) {
-    self->f0 = 0x08CDBDF0u;
+    self->f0 = methods_08CDBDF0;
     self->f4 = 0u;
     self->f8 = 0u;
     self->fC = 0u;
@@ -598,7 +600,7 @@ GT_FUNCTION(0x08C72F14u, func_08C72F14, Word, (Game &game, Ptr<Object_08C5457C> 
     const Ptr<Object_0880D054_2> third = source->fC;
     const Ptr<Object_0880D054_2> fourth = source->f10;
     const Ptr<Object_0880D054_2> fifth = source->f14;
-    self->f0 = 0x08CDBDF0u;
+    self->f0 = methods_08CDBDF0;
     self->f4 = first;
     self->f8 = second;
     self->fC = third;
@@ -616,7 +618,7 @@ GT_FUNCTION(0x08C72F60u, func_08C72F60, Word, (Game &game, Ptr<Object_08C5457C> 
     const Ptr<Object_0880D054_2> third = source->fC;
     const Ptr<Object_0880D054_2> fourth = source->f10;
     const Ptr<Object_0880D054_2> fifth = source->f14;
-    self->f0 = 0x08CDBDF0u;
+    self->f0 = methods_08CDBDF0;
     self->f4 = first;
     self->f8 = second;
     self->fC = third;
@@ -726,7 +728,7 @@ GT_FUNCTION(0x08C734C4u, func_08C734C4, Word, (Game &game, Ptr<Object_08C734C4> 
 }
 
 GT_FUNCTION(0x08C734D0u, func_08C734D0, Word, (Game &)) {
-    return 0x08D77498u;
+    return &g_08D77498;
 }
 
 GT_FUNCTION(0x08C734DCu, func_08C734DC, Void, (Game &game, Ptr<Object_08C734DC> self)) {
@@ -869,7 +871,7 @@ GT_FUNCTION(0x08C7388Cu, func_08C7388C, Word, (Game &game, Ptr<Object_08C7388C> 
 }
 
 GT_FUNCTION(0x08C738DCu, func_08C738DC, Word, (Game &)) {
-    return 0x08D77498u;
+    return &g_08D77498;
 }
 
 // True when the address lies outside the string's buffer.
@@ -1012,7 +1014,7 @@ GT_FUNCTION(0x08C73F3Cu, func_08C73F3C, Word, (Game &game, Ptr<Object_08C73F3C> 
 
 // Sets the length of a string and writes the terminator.
 GT_FUNCTION(0x08C73F64u, func_08C73F64, Word, (Game &game, Ptr<Object_08C73F64> self, u32 length)) {
-    const u8 terminator = u8_at(game, 0x08CDBE28u);
+    const u8 terminator = g_08CDBE28;
     const Ptr<Object_08C73F64_result> end = self + length;
     self->f8 = 0u;
     self->f0 = length;

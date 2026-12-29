@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0896E0EC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA2.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/shared.hpp"
@@ -30,7 +31,7 @@ static void four_floats_property_r508(Runtime &rt, AllegrexContext &ctx, u32 rea
     call(rt, ctx, 0x08969244u, {object_ref, self_ref, argc, argv});
     if (argc == 0u) {
         const u32 object = word(rt, object_ref);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA2880u});
+        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {text_08CA2880});
         call(rt, ctx, reader, {values, object});
         call(rt, ctx, 0x08A98C1Cu, {array_ref, 4u});
         for (u32 i = 0u; i < 4u; ++i) {
@@ -50,13 +51,13 @@ static void four_floats_property_r508(Runtime &rt, AllegrexContext &ctx, u32 rea
         for (u32 i = 0u; i < 4u; ++i) {
             const u32 array = word(rt, array_ref);
             const u32 element = word(rt, word(rt, array + 0x14u) + i * 4u);
-            if (element == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA2878u});
+            if (element == 0u) call(rt, ctx, 0x08A5BB7Cu, {text_08CA2878});
             const u32 to_float = word(rt, word(rt, element) + 0x54u);
             give(ctx, to_float);
             put_float(rt, values + i * 4u, call_float(rt, ctx, to_float, {element}));
         }
         const u32 object = word(rt, object_ref);
-        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA2880u});
+        if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {text_08CA2880});
         call(rt, ctx, writer, {object, values});
         call(rt, ctx, 0x08A5B9ECu, {array_ref});
     } else {
@@ -96,7 +97,7 @@ static u32 dispatch_event_r508(Runtime &rt, AllegrexContext &ctx, GuestFrame &fr
     call(rt, ctx, 0x08A5B9ECu, {frame.at(4u)});
 
     const u32 target = word(rt, target_ref);
-    if (target == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CA2878u});
+    if (target == 0u) call(rt, ctx, 0x08A5BB7Cu, {text_08CA2878});
     const u32 table = word(rt, target);
     const u32 lookup = word(rt, table + 0xCCu);
     give(ctx, table);
@@ -129,7 +130,7 @@ GT_FUNCTION(0x0896F5ACu, func_0896F5AC, Word, (Game &game, Ptr<Object_0896F5AC> 
     if ((object->f60 & 4u) == 0u || (object->fE0 & 0x04000000u) == 0u) {
         return 1u;
     }
-    return dispatch_event_r508(game.rt, game.ctx, frame, object, first, second, 0x08CA2B20u, 0x04000000u, 1u);
+    return dispatch_event_r508(game.rt, game.ctx, frame, object, first, second, text_08CA2B20, 0x04000000u, 1u);
 }
 
 // Notifies the object (a0) about `sender` (a2) and `child` (a1), then sends it the event named at 0x08CA2B54 when its two
@@ -144,7 +145,7 @@ GT_FUNCTION(0x0897006Cu, func_0897006C, Word, (Game &game, Ptr<Object_08808D54> 
     if ((object->f60 & 4u) == 0u || (object->fE0 & 0x10000000u) == 0u) {
         return 0u;
     }
-    return dispatch_event_r508(game.rt, game.ctx, frame, object, child, sender, 0x08CA2B54u, 0x10000000u, 0u);
+    return dispatch_event_r508(game.rt, game.ctx, frame, object, child, sender, text_08CA2B54, 0x10000000u, 0u);
 }
 
 } // namespace gt::game

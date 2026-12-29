@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A1.hpp"
@@ -31,7 +33,7 @@ u32 member_of(Game &game, u32 node) {
 }
 
 void release_string(Game &game, u32 data, u32 scratch) {
-    constexpr u32 kEmptyRep = 0x08D74FD0u;
+    constexpr u32 kEmptyRep = &g_08D74FD0;
     const u32 rep = data - 0xCu;
       // the compare's address is the result when nothing is dropped
     if (rep == kEmptyRep) return;
@@ -42,13 +44,13 @@ void release_string(Game &game, u32 data, u32 scratch) {
 } // namespace
 
 GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> self, Ptr<Object_08A192D4_1> out)) {
-    constexpr u32 kEmptyRep = 0x08D74FD0u;
+    constexpr u32 kEmptyRep = &g_08D74FD0;
     GT_FRAME(0x90u);
     GT_LOCAL(u32, name, 0xCu);
     GT_LOCAL(Object_089E8408_current, name_vector, 0x34u);
     Ptr<Object_08808D54> klass = self->f14;
     if (klass == 0u) gt_core_null_object_check(game);
-    func_08A7F8E8(game, &name, klass, 0u, 0x08CA9CCCu);
+    func_08A7F8E8(game, &name, klass, 0u, text_08CA9CCC);
     func_08A76724(game, &name_vector, address_of(name));
     func_08A8DB8C(game, out, address_of(name_vector));
     func_08A75A88(game, &name_vector.f0[0]);
@@ -91,7 +93,7 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> 
                 func_08A7C0E0(game, &owner_ref, address_of(owner_slot));
                 const Ptr<Object_08808D54> owner = owner_ref;
                 if (owner == 0u) gt_core_null_object_check(game);
-                func_08A7F8E8(game, &text, owner, 0u, 0x08CA9CCCu);
+                func_08A7F8E8(game, &text, owner, 0u, text_08CA9CCC);
                 func_08A76724(game, &lookup_name, address_of(text));
                 func_08A8CE2C(game, pointer_cast<Object_08A8CE2C>(&found), out, pointer_cast<Object_08A8CE2C_2>(&lookup_name));
                 func_08A75A88(game, &lookup_name.f0[0]);

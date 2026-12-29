@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B7450C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
@@ -127,9 +129,9 @@ GT_FUNCTION(0x08B767D0u, func_08B767D0, Void, (Game &game, Ptr<Object_08B5F174> 
         record->f4.f0 = pointer_cast<Object_08B5F2B8_1>(field_4);
         record->f8.f0 = field_8;
         handle = call_address(game, 0x08C7A888u, {object, 0xFFFFFFFFu, field_4, field_8}).v0;
-        record->f10.f4 = word(game, 0x08D72CF8u);
-        put(game, 0x08D72CF8u, record);
-        put(game, 0x08D72CECu, handle);
+        record->f10.f4 = g_08D72CF8;
+        g_08D72CF8 = record;
+        g_08D72CEC->f0 = handle;
     }
     call_address(game, 0x08C7A8A8u, {handle});
 }
@@ -175,8 +177,8 @@ GT_FUNCTION(0x08B783B8u, func_08B783B8, Word, (Game &game, Ptr<u32> reent, u32 c
 GT_FUNCTION(0x08B794F4u, func_08B794F4, Word, (Game &game, u32 block, u32 callback)) {
     GT_FRAME(0x20u);
     u32 result = 0u;
-    if (word(game, 0x08CE0E60u) != block) walk_records_134(game.rt, game.ctx, block + 0x25Cu, callback, result);
-    walk_records_134(game.rt, game.ctx, word(game, 0x08CE0E60u) + 0x25Cu, callback, result);
+    if (g_08CE0E60 != block) walk_records_134(game.rt, game.ctx, block + 0x25Cu, callback, result);
+    walk_records_134(game.rt, game.ctx, g_08CE0E60 + 0x25Cu, callback, result);
     return result;
 }
 

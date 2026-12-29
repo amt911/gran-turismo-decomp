@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0896.hpp"
@@ -43,7 +44,7 @@ GT_FUNCTION(0x088A25A8u, func_088A25A8, Word, (Game &game, Ptr<Object_08891080_2
 // Fills out[0..3] (two shared pointers, owner, request) from the request {size, name}: allocates size bytes under
 // owner into out[0..1] (func_08BE476C), and when name != 0 creates the named text record into out[2..3] (func_08BE449C).
 GT_FUNCTION(0x08963814u, func_08963814, Void, (Game &game, Ptr<Object_08963814> out, u32 owner, Ptr<Object_08963814_2> request)) {
-    constexpr u32 kControlVtable = 0x08CC2FA8u;
+    constexpr u32 kControlVtable = methods_08CC2FA8;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BF9C34 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08BF.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/game/typed.hpp"
@@ -38,7 +39,7 @@ static u32 member_function_664(Runtime &rt, u32 object, u32 adjust, u32 function
 // alone. `scratch` is the stack slot the free routine takes.
 static void release_string_664(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }

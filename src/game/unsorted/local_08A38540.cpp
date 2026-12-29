@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
@@ -17,10 +18,10 @@ namespace {
 // The guarded sceSas effect calls: setter(core, first, second), unless the state is 0 or the lock query (state 1) answers 1.
 void sas_effect_setter(Game &game, u32 setter, u32 first, u32 second) {
     GT_FRAME(0x10u);
-    const u32 state = word(game, 0x08D740F8u);
+    const u32 state = g_08D740F8;
     if (state == 0u) return;
-    if (state == 1u && call_address(game, 0x08C7B0D8u, {0x08D74100u, 1u}).v0 == 1u) return;
-    call_address(game, setter, {0x08D74100u, first, second});
+    if (state == 1u && call_address(game, 0x08C7B0D8u, {data_08D74100, 1u}).v0 == 1u) return;
+    call_address(game, setter, {data_08D74100, first, second});
 }
 
 // The number held by the script value at `source`, read through a temporary holder at `slot`.

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9D.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -38,11 +39,11 @@ u32 convert_from_source(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 
 } // namespace
 
 GT_FUNCTION(0x0884DDA8u, MCarDriverParameter_type, Word, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
-    return convert_from_source(game, out, a1, count, source, 0x0884D660u, 0x08C9D198u, 0x0884D3D8u, 0x08C9D158u, 0x08897574u, 0x088977D4u);
+    return convert_from_source(game, out, a1, count, source, 0x0884D660u, text_08C9D198, 0x0884D3D8u, text_08C9D158, 0x08897574u, 0x088977D4u);
 }
 
 GT_FUNCTION(0x0884E8DCu, MCarDriverParameter_special_driver_model_identity, Word, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
-    return convert_from_source(game, out, a1, count, source, 0x0884D660u, 0x08C9D198u, 0x0884D3D8u, 0x08C9D158u, 0x08897130u, 0x08897118u);
+    return convert_from_source(game, out, a1, count, source, 0x0884D660u, text_08C9D198, 0x0884D3D8u, text_08C9D158, 0x08897130u, 0x08897118u);
 }
 
 } // namespace gt::game

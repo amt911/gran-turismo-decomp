@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/shared.hpp"
@@ -17,7 +18,7 @@ using namespace structured;
 namespace {
 
 void release_counted(Game &game, u32 text, u32 slot) {
-    constexpr u32 kEmptyString = 0x08D74FD0u;
+    constexpr u32 kEmptyString = &g_08D74FD0;
     const u32 header = text - 0xCu;
     if (header == kEmptyString) return;
     const s32 count = static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu));

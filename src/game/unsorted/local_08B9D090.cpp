@@ -1,4 +1,11 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08C8A.hpp"
+#include "gt/globals/08CC0.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08D75.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/functions/08BB.hpp"
@@ -48,72 +55,72 @@ u64 static_pair(Game &game, u32 guard, u32 object, u32 inner, u32 outer) {
 
 // Initialises the static pair guarded at 08D754B8, returning its object.
 GT_FUNCTION(0x08B9D090u, func_08B9D090, DoubleWord, (Game &game)) {
-    return static_pair(game, 0x08D754B8u, 0x08D75928u, 0x08C89848u, 0x08CC0DC8u);
+    return static_pair(game, data_08D754B8, data_08D75928, data_08C89848, methods_08CC0DC8);
 }
 
 // Initialises the static pair guarded at 08D75620, returning its object.
 GT_FUNCTION(0x08B9D2BCu, func_08B9D2BC, DoubleWord, (Game &game)) {
-    return static_pair(game, 0x08D75620u, 0x08D75960u, 0x08C89848u, 0x08CC0D08u);
+    return static_pair(game, data_08D75620, data_08D75960, data_08C89848, methods_08CC0D08);
 }
 
 // Initialises the static pair guarded at 08D754D8, returning its object.
 GT_FUNCTION(0x08B9D4E8u, func_08B9D4E8, DoubleWord, (Game &game)) {
-    return static_pair(game, 0x08D754D8u, 0x08D75998u, 0x08C89848u, 0x08CC0BF8u);
+    return static_pair(game, data_08D754D8, data_08D75998, data_08C89848, methods_08CC0BF8);
 }
 
 // Initialises the static pair guarded at 08D754E0, returning its object.
 GT_FUNCTION(0x08B9D714u, func_08B9D714, DoubleWord, (Game &game)) {
-    return static_pair(game, 0x08D754E0u, 0x08D759D0u, 0x08C89848u, 0x08CC07C8u);
+    return static_pair(game, data_08D754E0, data_08D759D0, data_08C89848, methods_08CC07C8);
 }
 
 // Initialises the static pair guarded at 08D75500, returning its object.
 GT_FUNCTION(0x08B9D958u, func_08B9D958, DoubleWord, (Game &game)) {
-    return static_pair(game, 0x08D75500u, 0x08D75A08u, 0x08C89848u, 0x08CC05C8u);
+    return static_pair(game, data_08D75500, data_08D75A08, data_08C89848, methods_08CC05C8);
 }
 
 // Initialises the static pair guarded at 08D75540, returning its object.
 GT_FUNCTION(0x08B9DB84u, func_08B9DB84, DoubleWord, (Game &game)) {
-    return static_pair(game, 0x08D75540u, 0x08D75A40u, 0x08C89848u, 0x08CC02D8u);
+    return static_pair(game, data_08D75540, data_08D75A40, data_08C89848, methods_08CC02D8);
 }
 
 // Initialises the static pair guarded at 08D75548, returning its object.
 GT_FUNCTION(0x08B9E47Cu, func_08B9E47C, DoubleWord, (Game &game)) {
-    return static_pair(game, 0x08D75548u, 0x08D75AE8u, 0x08C89848u, 0x08CC0110u);
+    return static_pair(game, data_08D75548, data_08D75AE8, data_08C89848, methods_08CC0110);
 }
 
 // Initialises the static pair guarded at 08D75550, returning its object.
 GT_FUNCTION(0x08B9E6A8u, func_08B9E6A8, DoubleWord, (Game &game)) {
-    return static_pair(game, 0x08D75550u, 0x08D75B20u, 0x08C89848u, 0x08CC0028u);
+    return static_pair(game, data_08D75550, data_08D75B20, data_08C89848, methods_08CC0028);
 }
 
 // Initialises the static pair guarded at 08D76028, returning its object.
 GT_FUNCTION(0x08BB964Cu, func_08BB964C, DoubleWord, (Game &game)) {
-    return static_pair(game, 0x08D76028u, 0x08D76090u, 0x08C8A384u, 0x08CC3D58u);
+    return static_pair(game, data_08D76028, data_08D76090, data_08C8A384, methods_08CC3D58);
 }
 
 // Initialises the static pair guarded at 08D76020, returning its object.
 GT_FUNCTION(0x08BB9860u, func_08BB9860, DoubleWord, (Game &game)) {
-    return static_pair(game, 0x08D76020u, 0x08D760C8u, 0x08C8A384u, 0x08CC3C98u);
+    return static_pair(game, data_08D76020, data_08D760C8, data_08C8A384, methods_08CC3C98);
 }
 
 // Initialises the static pair guarded at 08D761F0, returning its object.
 GT_FUNCTION(0x08BC50ACu, func_08BC50AC, DoubleWord, (Game &game)) {
-    return static_pair(game, 0x08D761F0u, 0x08D766D8u, 0x08C8A47Cu, 0x08CC4CD0u);
+    return static_pair(game, data_08D761F0, data_08D766D8, data_08C8A47C, methods_08CC4CD0);
 }
 
 // Initialises the static pair guarded at 08D76208, returning its object.
 GT_FUNCTION(0x08BC593Cu, func_08BC593C, DoubleWord, (Game &game)) {
-    return static_pair(game, 0x08D76208u, 0x08D76750u, 0x08C8A47Cu, 0x08CC4940u);
+    return static_pair(game, data_08D76208, data_08D76750, data_08C8A47C, methods_08CC4940);
 }
 
 // Initialises the static pair guarded at 08D76260, returning its object.
 GT_FUNCTION(0x08BC5DA8u, func_08BC5DA8, DoubleWord, (Game &game)) {
-    return static_pair(game, 0x08D76260u, 0x08D767ACu, 0x08C8A47Cu, 0x08CC4560u);
+    return static_pair(game, data_08D76260, data_08D767AC, data_08C8A47C, methods_08CC4560);
 }
 
 // Initialises the static pair guarded at 08D761F8, returning its object.
 GT_FUNCTION(0x08BC6018u, func_08BC6018, DoubleWord, (Game &game)) {
-    return static_pair(game, 0x08D761F8u, 0x08D767E4u, 0x08C8A47Cu, 0x08CC4428u);
+    return static_pair(game, data_08D761F8, data_08D767E4, data_08C8A47C, methods_08CC4428);
 }
 
 } // namespace gt::game

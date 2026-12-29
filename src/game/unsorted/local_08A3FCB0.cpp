@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAD.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B2.hpp"
@@ -32,7 +33,7 @@ u32 pair_apply(Game &game, u32 destination, u32 a1, u32 first_build, u32 first_n
 } // namespace
 
 GT_FUNCTION(0x08A3FCB0u, func_08A3FCB0, Word, (Game &game, u32 destination, u32 a1)) {
-    return pair_apply(game, destination, a1, 0x08A3F76Cu, 0x08CADA50u);
+    return pair_apply(game, destination, a1, 0x08A3F76Cu, text_08CADA50);
 }
 
 } // namespace gt::game

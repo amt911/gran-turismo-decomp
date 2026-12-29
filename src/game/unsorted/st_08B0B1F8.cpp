@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B0B1F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/game/typed.hpp"
@@ -34,11 +36,11 @@ GT_FUNCTION(0x08B0B1F8u, func_08B0B1F8, Word, (Game &game, Ptr<Object_08B0B1F8> 
 
 // Initialises self (arg 0) with vtable 0x08CD7B98 and links its node at self+4 at the head of the list at 0x08D7734C.
 GT_FUNCTION(0x08B0D800u, func_08B0D800, Void, (Game &game, Ptr<Object_08B0CE8C> self)) {
-    self->f0 = 0x08CD7B98u;
-    const u32 next = word(game, 0x08D7734Cu);
+    self->f0 = pointer_cast<Object_08B0D01C_table>(methods_08CD7B98);
+    const u32 next = g_08D7734C;
     self->f8 = self;
     self->f4 = next;
-    put(game, 0x08D7734Cu, self + 4u);
+    g_08D7734C = self + 4u;
 }
 
 // Sets up the fields of the object at self (arg 0): +0x54, +0x6C, +0x74, +0x78 and +0x70.

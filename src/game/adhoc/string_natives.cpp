@@ -1,6 +1,7 @@
 // Methods of Adhoc's String class (initializer 0x26B010: toInt, toLong, toULong, upcase, substr, ...)
 // and pdistd.AsciiStringHash. A string object keeps a libstdc++ std::string; self is fetched as
 // a string (kSelfAsString) or converted with toString (vslot 3).
+#include "gt/globals/08CB0.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/functions/08A4.hpp"
@@ -21,7 +22,7 @@ using namespace natives;
 
 constexpr u32 kToLongSlot = 0x40u;
 constexpr u32 kToULongSlot = 0x50u;
-constexpr u32 kSubstrWhat = 0x08CB07A8u;
+constexpr u32 kSubstrWhat = text_08CB07A8;
 
 // The native-page calls go through their address constants: natives.hpp already declares them.
 inline void destroy_holder(Game &game, u32 holder) {

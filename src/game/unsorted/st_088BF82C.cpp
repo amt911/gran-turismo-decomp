@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088BF82C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE3.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/088C.hpp"
@@ -70,25 +72,25 @@ GT_FUNCTION(0x088C35F0u, func_088C35F0, Word, (Game &game, u32 key, u32 priority
         if (priority != 0xFFFFu) {
             return 0xFFFFu;
         }
-        const u32 old_low = word(game, 0x08D75F48u);
-        const u32 old_high = word(game, 0x08D75F4Cu);
+        const u32 old_low = g_08D75F48;
+        const u32 old_high = g_08D75F4C;
         const u32 low = old_low + 1u;
-        put(game, 0x08CE304Cu, 0x3F0E38E4u);  // a float
+        bits(g_08CE304C) = 0x3F0E38E4u;  // a float
         const u32 carry = low < old_low ? 1u : 0u;
         const u32 high = carry + old_high;
-        put(game, 0x08D75F48u, low);
-        put(game, 0x08D75F4Cu, high);
+        g_08D75F48 = low;
+        g_08D75F4C = high;
         if (low != key || high != 0u) {
             return carry;
         }
-        const Ptr<s8> guard = 0x08D75F50u;
+        const Ptr<s8> guard = pointer_cast<s8>(&g_08D75F50);
         const s32 initialised = *guard;
         if (initialised != 0) {
             return static_cast<u32>(initialised);
         }
         if ((result = static_cast<u32>(func_08B6441C(game, guard))) == 0u) return result;
-        const Ptr<Object_088C35F0_record> record = 0x08D75F5Cu;
-        const u32 buffer = 0x08D75F68u;
+        const Ptr<Object_088C35F0_record> record = pointer_cast<Object_088C35F0_record>(&g_08D75F5C);
+        const u32 buffer = &g_08D75F68;
         record->f18 = 0x1001u;
         record->fC = buffer;
         record->f10 = 0u;

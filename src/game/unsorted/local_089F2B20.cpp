@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA8.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -30,7 +31,7 @@ u32 string_of_object_getter(Game &game, u32 target, u32 a1, u32 producer, u32 ge
 } // namespace
 
 GT_FUNCTION(0x089F2B20u, MFrameImageFace_getLImagePath, Word, (Game &game, u32 target, u32 a1)) {
-    return string_of_object_getter(game, target, a1, 0x089F2518u, 0x089F173Cu, 0x08CA8158u);
+    return string_of_object_getter(game, target, a1, 0x089F2518u, 0x089F173Cu, text_08CA8158);
 }
 
 } // namespace gt::game

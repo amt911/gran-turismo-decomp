@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AC8A40 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D00.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/shared.hpp"
@@ -30,7 +31,7 @@ GT_FUNCTION(0x08AC8A4Cu, func_08AC8A4C, Void, (Game &game)) {
 // Calls 0x08AD343C with 0x08D00000 and returns its result.
 GT_FUNCTION(0x08AC8D84u, func_08AC8D84, Word, (Game &game, Ptr<Object_08AC8BDC>, Ptr<u8> a1)) {
     GT_FRAME(0x10u);
-    return func_08AD343C(game, 0x08D00000u, a1);
+    return func_08AD343C(game, pointer_cast<Object_08AD343C>(&g_08D00000), a1);
 }
 
 // Tail-calls 0x08AC8E2C with (1, 0xFFFF).
@@ -48,7 +49,7 @@ GT_FUNCTION(0x08AC8F68u, func_08AC8F68, Void, (Game &game)) {
 // bytes +0xC / +0xD = 1, +4 = that word, +8 = the word at +0x10; v0 = 1 then, else 0.
 GT_FUNCTION(0x08AC8FDCu, func_08AC8FDC, Word, (Game &game, Ptr<Object_08AC8BDC>, Ptr<u8> a1, u32 name)) {
     GT_FRAME(0x90u);
-    const Ptr<Object_08AD337C_result> object = func_08AD337C(game, 0x08D00000u, a1);
+    const Ptr<Object_08AD337C_result> object = func_08AD337C(game, pointer_cast<Object_08AD3310>(&g_08D00000), a1);
     if (object == 0u) {
         return 0u;
     }
@@ -73,7 +74,7 @@ GT_FUNCTION(0x08AC8FDCu, func_08AC8FDC, Word, (Game &game, Ptr<Object_08AC8BDC>,
 // Frees 0x08B2B6F4(0x08D00178) with guest::free.
 GT_FUNCTION(0x08AC939Cu, func_08AC939C, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 block = func_08B2B6F4(game, 0x08D00178u);
+    const u32 block = func_08B2B6F4(game, pointer_cast<Object_08AD68C8>(&g_08D00178));
     frame.close();
     gt_libc_free(game, block);
 }
@@ -106,7 +107,7 @@ GT_FUNCTION(0x08AC99F4u, func_08AC99F4, Word, (Game &game, u32 self, u32 value))
         func_08AD38E4(game, record);
         record->fC[1u] = self;
         record->fC[2u] = value;
-        func_08B1FBEC(game, 0x08D00114u, record);
+        func_08B1FBEC(game, &g_08D00114, record);
     }
     return record;
 }

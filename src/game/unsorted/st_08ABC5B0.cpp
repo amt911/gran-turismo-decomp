@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08ABC5B0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD6.hpp"
+#include "gt/globals/08CDC.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/shared.hpp"
@@ -40,12 +43,12 @@ GT_FUNCTION(0x08ABCC1Cu, func_08ABCC1C, Void, (Game &game, Ptr<Object_08ABCC1C> 
 
 // Tail-calls 0x08ABD144 with the pointer stored at 0x08CFFABC.
 GT_FUNCTION(0x08ABD180u, func_08ABD180, Void, (Game &game)) {
-    func_08ABD144(game, word(game, 0x08CFFABCu));
+    func_08ABD144(game, g_08CFFABC);
 }
 
 // Tail-calls 0x08ABD144 with the pointer stored at 0x08CFFAB8.
 GT_FUNCTION(0x08ABD18Cu, func_08ABD18C, Void, (Game &game)) {
-    func_08ABD144(game, word(game, 0x08CFFAB8u));
+    func_08ABD144(game, g_08CFFAB8);
 }
 
 // Tail-calls 0x08ABD6BC with (1, 0xFFFF).
@@ -60,7 +63,7 @@ GT_FUNCTION(0x08ABD718u, func_08ABD718, Word, (Game &game)) {
 
 // Returns the 64-bit value stored at 0x08CDC588.
 GT_FUNCTION(0x08ABD78Cu, func_08ABD78C, DoubleWord, (Game &game)) {
-    return pair(word(game, 0x08CDC588u), word(game, 0x08CDC58Cu));
+    return pair(g_08CDC588, g_08CDC58C);
 }
 
 // Tail-calls 0x08ABDF94 with (1, 0xFFFF).
@@ -77,7 +80,7 @@ GT_FUNCTION(0x08ABDFFCu, func_08ABDFFC, Void, (Game &game)) {
 // self+0x1C, calls 0x08B28DCC, 0x08ABF694 and the heap lock on self+0x11C, fills each row's first word with value, then unlocks.
 GT_FUNCTION(0x08ABF30Cu, func_08ABF30C, Void, (Game &game, Ptr<Object_08869CCC_1> self, u32 value)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CD6390u;
+    self->f0 = pointer_cast<Object_08869254_table>(methods_08CD6390);
     self->f8 = 1.0f;
     self->f4 = 0u;
     const Ptr<Object_08ABEAEC_slot_base> table = address_of(self->f1C);

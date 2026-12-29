@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AF54BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/shared.hpp"
@@ -48,10 +49,10 @@ using namespace st_08AF54BC;
 // If the handler at 0x08D47348 is set, stores the word at 0x08D47344 at a0+0x1C and tail-calls the handler with a0.
 // v0 is 0x08D40000 (the address half) on both paths.
 GT_FUNCTION(0x08B09538u, func_08B09538, Word, (Game &game, Ptr<Object_08B09538> a0)) {
-    const u32 handler = word(game, 0x08D47348u);
+    const u32 handler = g_08D47348;
     if (handler == 0u) return 0x08D40000u;
-    a0->f1C = word(game, 0x08D47344u);
-    return call_address(game, word(game, 0x08D47348u), {a0}).v0;
+    a0->f1C = g_08D47344;
+    return call_address(game, g_08D47348, {a0}).v0;
 }
 
 // (self): when the callback at +0x48 is set, clears it and calls it with (word at +0x4C, self); then, when the

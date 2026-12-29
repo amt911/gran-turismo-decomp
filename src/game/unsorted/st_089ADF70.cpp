@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 089ADF70 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/089B.hpp"
@@ -34,7 +40,7 @@ namespace {
 // before). The shared empty string at 0x08D74FD0 is never released.
 static void release_string_067(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -140,11 +146,11 @@ GT_FUNCTION(0x089AFC78u, func_089AFC78, Void, (Game &game, Ptr<Object_08809BB0_1
     const u32 tree = frame.at(0x10u);
     const u32 end_node = frame.at(0x14u);
 
-    gt_libc_page_heap_heap_lock(game, 0x08CF4A04u);
+    gt_libc_page_heap_heap_lock(game, data_08CF4A04);
     gt_core_object_retain(game, object);
     object->f138 |= 0x200u;
     func_089AFA10(game, self, self + 0x30u, address_of(self->f18));
-    put(game, record, 0x08CCFD88u);
+    put(game, record, methods_08CCFD88);
     put(game, frame.at(0x24u), 0u);
     put(game, end_node, 0u);
     put(game, frame.at(0x18u), 0u);
@@ -158,20 +164,20 @@ GT_FUNCTION(0x089AFC78u, func_089AFC78, Void, (Game &game, Ptr<Object_08809BB0_1
         node = func_08BF99BC(game, tree, node, address_of(entry[0]));
     }
     const Ptr<Object_08BF8BFC> block = static_cast<u32>(func_08B62344(game, 0xCu));
-    block->f0 = 0x08CCEA88u;
+    block->f0 = methods_08CCEA88;
     block->f4 = 0x08BF8A7Cu;
     block->f8 = 0u;
     node->f10.f4 = block;
-    put(game, record, 0x08CCEA78u);
+    put(game, record, methods_08CCEA78);
     put(game, frame.at(0x28u), object);
     func_089A931C(game, self, record);
     call_virtual(game, object, 0x164u, {object, self});
     func_089A9314(game, self, record);
     gt_core_object_release(game, pointer_cast<Object_08A5B970>(object));
     func_08A5BC6C(game);
-    put(game, record, 0x08CCEA78u);
+    put(game, record, methods_08CCEA78);
     func_089FD82C(game, record);
-    gt_libc_page_heap_heap_unlock(game, 0x08CF4A04u);
+    gt_libc_page_heap_heap_unlock(game, data_08CF4A04);
 }
 
 // With argument 2 (count) of 2 or more: collects values of the source (argument 3) into a temporary vector (its own items
@@ -260,14 +266,14 @@ GT_FUNCTION(0x089B35BCu, func_089B35BC, Word, (Game &game, u32 initialise, u32 p
         return 1u;
     }
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08A92114(game, 0x08CF4B78u, 0x08CA5630u, 0x130u, 0x089B3418u, 0x089B3CD8u, 0x089B343Cu);
-    func_0897D534(game, 0x08CF4B68u, 0x08CA5630u, 0x089B437Cu, 0x089B3A58u);
-    const u32 high = word(game, 0x08C8C918u);
-    const u32 low = word(game, 0x08C8C914u);
+    func_08A92114(game, &g_08CF4B78, text_08CA5630, 0x130u, 0x089B3418u, 0x089B3CD8u, 0x089B343Cu);
+    func_0897D534(game, &g_08CF4B68, text_08CA5630, 0x089B437Cu, 0x089B3A58u);
+    const u32 high = g_08C8C918;
+    const u32 low = method_08C8C914[0u];
     GT_LOCAL(Object_08BFD208_2, pair, 0u);
     pair.f0 = low;
     pair.f4 = high;
-    return func_08BFD208(game, 0x08CF4B94u, 0x08CA563Cu, &pair);
+    return func_08BFD208(game, &g_08CF4B94, text_08CA563C, &pair);
 }
 
 // When argument 2 is positive: gets an object from 0x089B3840 and passes it to 0x089B34B0 with whether virtual +0x3C of

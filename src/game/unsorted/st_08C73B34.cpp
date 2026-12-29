@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C73B34 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08CDC.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
@@ -47,10 +49,10 @@ GT_FUNCTION(0x08C73F4Cu, func_08C73F4C, Word, (Game &game, Ptr<Object_08C73F4C> 
 GT_FUNCTION(0x08C79828u, func_08C79828, Void, (Game &game, Ptr<Object_08C79828> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CDC314u;
-        self->fAC.f0 = 0x08CDC328u;
+        self->f0 = methods_08CDC314;
+        self->fAC.f0 = methods_08CDC328;
         func_08C786B4(game, address_of(self->f8));
-        const Ptr<Object_08C79828_word_table> word_table = 0x08CDC2F8u;
+        const Ptr<Object_08C79828_word_table> word_table = &g_08CDC2F8;
         const u32 base = word_table->f4;
         const u32 second = word_table->f8;
         const u32 offset = word(game, base - 0xCu);
@@ -58,7 +60,7 @@ GT_FUNCTION(0x08C79828u, func_08C79828, Void, (Game &game, Ptr<Object_08C79828> 
         const Ptr<Object_08C79828_second_slot> second_slot = self + offset;
         second_slot->f0 = second;
         self->f4 = 0u;
-        self->fAC.f0 = 0x08CDB088u;
+        self->fAC.f0 = methods_08CDB088;
     }
     func_08B6543C(game, address_of(self->fAC));
 }

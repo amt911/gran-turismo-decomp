@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAE.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
@@ -21,58 +24,58 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyStringRep = 0x08D74FD0u;      // the shared empty rep
-constexpr u32 kEmptyStringChars = 0x08D74FDCu;    // its characters (rep + 0xC)
+constexpr u32 kEmptyStringRep = &g_08D74FD0;      // the shared empty rep
+constexpr u32 kEmptyStringChars = &g_08D74FDC;    // its characters (rep + 0xC)
 constexpr u32 kSnprintf = 0x08B3767Cu;
 
 // The Adhoc value helpers.
 constexpr u32 kToStringSlot = 0x0Cu;              // std::string toString(this) (into *out)
 constexpr u32 kToFloatSlot = 0x54u;               
 // The text and unit helpers.
-constexpr u32 kUnitSettings = 0x08D6950Cu;        
+constexpr u32 kUnitSettings = &g_08D6950C;        
 // The .rodata texts (tools.disasm resolves the lui/addiu pairs to these addresses).
-constexpr u32 kTextSpace = 0x08CAEC4Cu;           // " "
-constexpr u32 kTextPsLower = 0x08CAEC50u;         // "ps"
-constexpr u32 kTextPs = 0x08CAEC54u;              // "PS"
-constexpr u32 kTextPercentD = 0x08CAEC60u;        // "%d"
-constexpr u32 kTextKgmUpper = 0x08CAEC64u;        // "KGM"
-constexpr u32 kTextKgm = 0x08CAED2Cu;             // "kgm" (the tag's input unit)
-constexpr u32 kTextKgfm = 0x08CAEC68u;            // "kgfm" (the display torque unit)
-constexpr u32 kTextPercent1f = 0x08CAEC70u;       // "%.1f"
-constexpr u32 kTextKmLUpper = 0x08CAEC78u;        // "km/l"
-constexpr u32 kTextKmL = 0x08CAEC80u;             // "km/L"
-constexpr u32 kTextKmhUpper = 0x08CAEC88u;        // "KM/H"
-constexpr u32 kTextKmh = 0x08CAEC90u;             // "km/h"
-constexpr u32 kTextKgPsUpper = 0x08CAEC98u;       // "KG/PS"
-constexpr u32 kTextHp = 0x08CAECA0u;              // "HP"
-constexpr u32 kTextPercent2f = 0x08CAECA4u;       // "%.2f"
-constexpr u32 kTextHpPerKg = 0x08CAECACu;         // "HP/kg"
-constexpr u32 kTextBhp = 0x08CAECB4u;             // "BHP"
-constexpr u32 kTextBhpPerKg = 0x08CAECB8u;        // "BHP/kg"
-constexpr u32 kTextCh = 0x08CAECC0u;              // "ch"
-constexpr u32 kTextChPerKg = 0x08CAECC4u;         // "ch/kg"
-constexpr u32 kTextCv = 0x08CAECCCu;              // "CV"
-constexpr u32 kTextCvPerKg = 0x08CAECD0u;         // "CV/kg"
-constexpr u32 kTextKw = 0x08CAECD8u;              // "kW"
-constexpr u32 kTextKwPerKg = 0x08CAECDCu;         // "kW/kg"
-constexpr u32 kTextPf = 0x08CAECE4u;              // "PF"
-constexpr u32 kTextPfPerKg = 0x08CAECE8u;         // "PF/kg"
-constexpr u32 kTextRpmUpper = 0x08CAECF0u;        // "RPM"
-constexpr u32 kTextRpm = 0x08CAECF4u;             // "rpm"
-constexpr u32 kTextKmUpper = 0x08CAECF8u;         // "KM"
-constexpr u32 kTextKm = 0x08CAECFCu;              // "km"
-constexpr u32 kTextMUpper = 0x08CAED00u;          // "M"
-constexpr u32 kTextM = 0x08CAED04u;               // "m"
-constexpr u32 kTextFt = 0x08CAED0Cu;              // "ft"
-constexpr u32 kTextInches = 0x08CAED10u;          // "inches"
-constexpr u32 kTextCm = 0x08CAED18u;              // "cm"
-constexpr u32 kTextMmUpper = 0x08CAED1Cu;         // "MM"
-constexpr u32 kTextMm = 0x08CAED20u;              // "mm"
-constexpr u32 kTextOpen = 0x08CAED24u;            // "("
-constexpr u32 kTextClose = 0x08CAED28u;           // ")"
-constexpr u32 kTextKgPs = 0x08CAED30u;            // "kg/ps"
-constexpr u32 kTextCmUpper = 0x08CAED08u;         // "CM"
-constexpr u32 kTextSubstrWhat = 0x08CAEC34u;      
+constexpr u32 kTextSpace = table_08CAEC4C;           // " "
+constexpr u32 kTextPsLower = text_08CAEC50;         // "ps"
+constexpr u32 kTextPs = text_08CAEC54;              // "PS"
+constexpr u32 kTextPercentD = text_08CAEC60;        // "%d"
+constexpr u32 kTextKgmUpper = text_08CAEC64;        // "KGM"
+constexpr u32 kTextKgm = text_08CAED2C;             // "kgm" (the tag's input unit)
+constexpr u32 kTextKgfm = text_08CAEC68;            // "kgfm" (the display torque unit)
+constexpr u32 kTextPercent1f = text_08CAEC70;       // "%.1f"
+constexpr u32 kTextKmLUpper = text_08CAEC78;        // "km/l"
+constexpr u32 kTextKmL = text_08CAEC80;             // "km/L"
+constexpr u32 kTextKmhUpper = text_08CAEC88;        // "KM/H"
+constexpr u32 kTextKmh = text_08CAEC90;             // "km/h"
+constexpr u32 kTextKgPsUpper = text_08CAEC98;       // "KG/PS"
+constexpr u32 kTextHp = text_08CAECA0;              // "HP"
+constexpr u32 kTextPercent2f = text_08CAECA4;       // "%.2f"
+constexpr u32 kTextHpPerKg = text_08CAECAC;         // "HP/kg"
+constexpr u32 kTextBhp = text_08CAECB4;             // "BHP"
+constexpr u32 kTextBhpPerKg = text_08CAECB8;        // "BHP/kg"
+constexpr u32 kTextCh = text_08CAECC0;              // "ch"
+constexpr u32 kTextChPerKg = text_08CAECC4;         // "ch/kg"
+constexpr u32 kTextCv = text_08CAECCC;              // "CV"
+constexpr u32 kTextCvPerKg = text_08CAECD0;         // "CV/kg"
+constexpr u32 kTextKw = text_08CAECD8;              // "kW"
+constexpr u32 kTextKwPerKg = text_08CAECDC;         // "kW/kg"
+constexpr u32 kTextPf = text_08CAECE4;              // "PF"
+constexpr u32 kTextPfPerKg = text_08CAECE8;         // "PF/kg"
+constexpr u32 kTextRpmUpper = text_08CAECF0;        // "RPM"
+constexpr u32 kTextRpm = text_08CAECF4;             // "rpm"
+constexpr u32 kTextKmUpper = text_08CAECF8;         // "KM"
+constexpr u32 kTextKm = text_08CAECFC;              // "km"
+constexpr u32 kTextMUpper = table_08CAED00;          // "M"
+constexpr u32 kTextM = table_08CAED04;               // "m"
+constexpr u32 kTextFt = text_08CAED0C;              // "ft"
+constexpr u32 kTextInches = text_08CAED10;          // "inches"
+constexpr u32 kTextCm = text_08CAED18;              // "cm"
+constexpr u32 kTextMmUpper = text_08CAED1C;         // "MM"
+constexpr u32 kTextMm = text_08CAED20;              // "mm"
+constexpr u32 kTextOpen = table_08CAED24;            // "("
+constexpr u32 kTextClose = table_08CAED28;           // ")"
+constexpr u32 kTextKgPs = text_08CAED30;            // "kg/ps"
+constexpr u32 kTextCmUpper = text_08CAED08;         // "CM"
+constexpr u32 kTextSubstrWhat = text_08CAEC34;      
 constexpr float kHorsepowerPerPs = std::bit_cast<float>(0x3F7C76F3u);  // 0.98619
 constexpr float kKilowattPerPs = std::bit_cast<float>(0x3F3C49BAu);    // 0.7355
 constexpr float kThousand = std::bit_cast<float>(0x447A0000u);         // 1000

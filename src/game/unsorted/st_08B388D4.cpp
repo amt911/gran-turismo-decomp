@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B388D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
@@ -25,7 +26,7 @@ using namespace st_08B388D4;
 // Calls 0x08B3A3D0(table 0x08CB5584, a0) and returns 0xE.
 GT_FUNCTION(0x08B388D4u, func_08B388D4, Word, (Game &game, u32 value)) {
     GT_FRAME(0x10u);
-    func_08B3A3D0(game, 0x08CB5584u, value);
+    func_08B3A3D0(game, text_08CB5584, value);
     return 0xEu;
 }
 

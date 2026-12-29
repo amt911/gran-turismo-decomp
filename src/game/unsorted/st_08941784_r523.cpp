@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08941784 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
 #include "gt/types/shared.hpp"
@@ -15,7 +16,7 @@ using namespace gt::game::structured;
 
 // Maps an extent through the config gain curve: table 0x08CF2F54, the offset of the low knot, the offset of the high knot.
 static float gain_curve_r523(Runtime &rt, float extent, u32 low_offset, u32 high_offset) {
-    constexpr u32 table = 0x08CF2F54u;
+    constexpr u32 table = &g_08CF2F54;
     const float low = float_at(rt, table + low_offset);
     if (!(low < extent)) return 0.0f;
     const float high = float_at(rt, table + high_offset);
@@ -44,7 +45,7 @@ GT_FUNCTION(0x08947AD8u, func_08947AD8, Float, (Game &game, Ptr<Car> a0)) {
     const Ptr<CarState> constants = a0->state;
     const float revs = static_cast<float>(constants->f58E);
     const float sum = constants->f57C + constants->f580;
-    const float c = float_at(game, 0x08CF2EA4u);
+    const float c = g_08CF2EA4;
     const float scaled = psp_mul(psp_mul(sum, revs), float_of(0x38DBC304u));
     const float denominator = c + (scaled + c);
     float ratio = constants->f534 / (scaled / denominator);

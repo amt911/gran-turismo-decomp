@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D68.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089C.hpp"
@@ -30,7 +31,7 @@ u32 send_value_636(Game &game, u32 handle, u32 value) {
     put(game, frame.at(0u), value);
     low_word_before(game, value);
     const GuestResult answer = call_address(game, 0x08C7A828u, {handle, 0x03416102u, frame.at(0u), 4u, 0u, 0u});
-    if (signed_of(answer.v0) < 0) put(game, 0x08D68CF8u, 7u);
+    if (signed_of(answer.v0) < 0) g_08D68CF8 = 7u;
     return answer.v0;
 }
 

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08C2.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -61,7 +62,7 @@ u32 find_or_build_node(Game &game, Frame &frame, u32 self, u32 owner, u32 slots)
         const u32 first = word(game, cursor);
         if (first != 0u && call_virtual(game, first, 0x18u, {first}).v0 != 0u) {
             put(game, frame.at(0x40u), func_08A759BC(game, header));
-            func_08A76AB4(game, next, 0x08CF6ED8u);
+            func_08A76AB4(game, next, &g_08CF6ED8);
             func_08A76AA0(game, name);
             u32 current = word(game, cursor);
             if (s32_at(game, frame.at(0x40u)) >= 2) {  // read back: the calls above may have written it

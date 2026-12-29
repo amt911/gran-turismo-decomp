@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D6C.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0889.hpp"
@@ -91,7 +92,7 @@ GT_FUNCTION(0x08B54D28u, func_08B54D28, Word, (Game &game, Ptr<Object_08B54810> 
         }
         list->f10 = 0u;
     }
-    if (word(game, 0x08D6CDE8u) >= 500u) return commands;
+    if (g_08D6CDE8 >= 500u) return commands;
     const Ptr<Object_08B54858_1> entry = func_08B54984(game, cache, list, size);
     if (entry == 0u) return commands;
 

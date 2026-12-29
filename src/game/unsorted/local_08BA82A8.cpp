@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA0.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
@@ -109,7 +110,7 @@ void insert_vector(Game &game, u32 vector, u32 position, u32 count, u32 value, c
 }
 
 constexpr InsertOps kInsert82A8{0x08BA8164u, 0x08BA7770u, 0x08BA8024u, 0x08BA8074u,
-                                0x08BA8114u, 0x08BA80C4u, 0x088875CCu, 0x08B8E5D8u, 0x08CA0718u};
+                                0x08BA8114u, 0x08BA80C4u, 0x088875CCu, 0x08B8E5D8u, text_08CA0718};
 
 } // namespace
 

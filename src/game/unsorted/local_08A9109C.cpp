@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/types/08C2.hpp"
@@ -44,7 +46,7 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
 GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<Object_08A907CC> function, Ptr<Object_08A616DC_1> stream)) {
     GT_FRAME(0x100u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
-    constexpr u32 kEmpty = 0x08D74FD0u;
+    constexpr u32 kEmpty = &g_08D74FD0;
     const auto code = [&] {
         const Ptr<Object_08A907CC_object> object = function->f30;
         if (object == 0u) (void)gt_core_null_object_check(game);
@@ -59,7 +61,7 @@ GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<Object_08A907CC> 
     // built at sp+name / +4 / +8 from a nil value at sp+value
     const auto resize = [&](Ptr<Object_08C2C1FC> list, u32 count, u32 name, u32 value) {
         func_08A76AA0(game, sp(value));
-        func_08A6972C(game, sp(name), 0x08CF6FDCu);
+        func_08A6972C(game, sp(name), &g_08CF6FDC);
         put(game, sp(name + 4u), 0xFFFFFFFFu);
         func_08A76ABC(game, sp(name + 8u), sp(value));
         const Ptr<u32> begin = pointer_cast<u32>(list->f0);

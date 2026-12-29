@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B8543C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C97.hpp"
+#include "gt/globals/08C9F.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -18,7 +20,7 @@ void func_08B8543C(Runtime &rt, AllegrexContext &ctx) {
     if (limit < requested) {
         Saved saved(rt, ctx, frame, {{16u, 0u}, {31u, 4u}});
         give(ctx, 0x3FFF0000u);
-        throw_call(frame, ctx, 0x08B5ADDCu, 0x08B85468u, {0x08C97B8Cu, old, limit});
+        throw_call(frame, ctx, 0x08B5ADDCu, 0x08B85468u, {text_08C97B8C, old, limit});
         return;
     }
     u32 capacity = requested;
@@ -50,7 +52,7 @@ void func_08B93B20(Runtime &rt, AllegrexContext &ctx) {
     if (max_length < requested) {
         Saved saved(rt, ctx, frame, {{16u, 0u}, {31u, 4u}});
         give(ctx, 0x3FFF0000u);
-        throw_call(frame, ctx, 0x08B5ADDCu, 0x08B93B4Cu, {0x08C9F670u, old, max_length});
+        throw_call(frame, ctx, 0x08B5ADDCu, 0x08B93B4Cu, {text_08C9F670, old, max_length});
         return;
     }
     u32 length = requested;

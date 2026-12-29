@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D40.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08B7.hpp"
@@ -50,7 +51,7 @@ GT_FUNCTION(0x08ADBD84u, func_08ADBD84, Word, (Game &game, Ptr<u8> name)) {
     slots.close();
     VariableFrame frame(game, 0x30u);
     func_08AEB808(game);
-    const Ptr<u32> entries = frame.alloca_bytes(word(game, 0x08D40630u) * 4u, 0xFu, 4);
+    const Ptr<u32> entries = frame.alloca_bytes(g_08D40630 * 4u, 0xFu, 4);
     const s32 total = signed_of(func_08ADB39C(game, entries));
     func_08AEB82C(game);
     for (s32 index = 0; index < total; ++index) {

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08ACD404 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD6.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08AD.hpp"
@@ -101,7 +102,7 @@ GT_FUNCTION(0x08ACE6E0u, func_08ACE6E0, Void, (Game &game, Ptr<Object_08ACCB50> 
 GT_FUNCTION(0x08ACFA08u, func_08ACFA08, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
     GT_FRAME(0x20u);
     func_08ABCEB4(game, pointer_cast<Object_08ABCEB4>(self));
-    self->f0 = 0x08CD6B38u;
+    self->f0 = methods_08CD6B38;
     for (u32 group = 0u; group < 2u; ++group) {
         const Ptr<u32> base = self + 0x8Cu + group * 0x18u;
         for (u32 offset = 0u; offset < 5u; ++offset) base[offset] = 0u;

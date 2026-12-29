@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AD44B4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
@@ -70,7 +73,7 @@ GT_FUNCTION(0x08AD44B4u, func_08AD44B4, Word, (Game &game, Ptr<Object_08AD44B4> 
 // off only 0x08AD98F0 runs, and a full ring reports through 0x08AD83B8 when the flag at 0x08CDFB3C is set.
 GT_FUNCTION(0x08AD9A04u, func_08AD9A04, Void, (Game &game, u32 index, u32 first, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x10u);
-    constexpr u32 kTable = 0x08D405D0u;
+    constexpr u32 kTable = &g_08D405D0;
     const Ptr<Object_08AD9A04_ring> ring = word(game, kTable + 0x18u) + index * 16u;
     const u32 enabled = word(game, kTable + 0xCu);
     if (enabled == 0u) {
@@ -78,8 +81,8 @@ GT_FUNCTION(0x08AD9A04u, func_08AD9A04, Void, (Game &game, u32 index, u32 first,
         return;
     }
     if (!(signed_of(ring->f4) < s32_at(game, kTable + 0x1Cu))) {
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u)
-            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C9085Cu, 0x58Cu, 0x08C90A34u);
+        if ((g_08CDFB3C->f0 & 1u) != 0u)
+            func_08AD83B8(game, g_08CDFB40->f0, text_08C9085C, 0x58Cu, text_08C90A34);
         return;
     }
     const Ptr<Object_08AD9A04_slot> slot = ring->f0 + ring->f8 * 16u;
@@ -101,7 +104,7 @@ GT_FUNCTION(0x08AD9A04u, func_08AD9A04, Void, (Game &game, u32 index, u32 first,
 // object are cleared with guest::memset.
 GT_FUNCTION(0x08AE2EB4u, func_08AE2EB4, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE2EB4_object> object = 0x08D40930u;
+    const Ptr<Object_08AE2EB4_object> object = pointer_cast<Object_08AE2EB4_object>(&g_08D40930);
     if (object->f0 != 0u) {
         func_08AD85C8(game, object->f24);
         func_08AD85C8(game, object->f3C);

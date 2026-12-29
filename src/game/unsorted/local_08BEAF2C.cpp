@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B7.hpp"
@@ -83,7 +85,7 @@ GT_FUNCTION(0x08C74DD8u, func_08C74DD8, Word, (Game &game, Ptr<u32> self, Ptr<u8
     Ptr<Object_0880D054_2> buffer = *self;
     const u32 old_length = word(game, buffer - 0xCu);
     if (length > 0x3FFFFFFCu) {
-        return static_cast<u32>(func_08B5ADDC(game, 0x08CB58A0u));
+        return static_cast<u32>(func_08B5ADDC(game, text_08CB58A0));
     }
     if (!(source < buffer || buffer + old_length < source || static_cast<s32>(word(game, buffer - 0x4u)) > 0)) {
         const u32 offset = source - buffer;
@@ -99,7 +101,7 @@ GT_FUNCTION(0x08C74DD8u, func_08C74DD8, Word, (Game &game, Ptr<u32> self, Ptr<u8
         }
         put(game, buffer - 0x4u, 0u);
         put(game, buffer - 0xCu, length);
-        buffer->f0[length] = u8_at(game, 0x08CDBE28u);
+        buffer->f0[length] = g_08CDBE28;
         return self;
     }
     frame.close();

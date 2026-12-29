@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/types/shared.hpp"
@@ -85,7 +86,7 @@ GT_FUNCTION(0x08A3C544u, MMusic_getGroups, Word, (Game &game, u32 out, u32 sourc
             if (element != address_of(element_holder)) gt_core_holder_reset(game, element, element_holder);
             gt_core_holder_destroy(game, &element_holder);
             const u32 data = text;
-            if (data - 0xCu != 0x08D74FD0u) {
+            if (data - 0xCu != &g_08D74FD0) {
                 const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
                 if (static_cast<s32>(references) <= 0) func_08B8542C(game, data - 0xCu);
             }

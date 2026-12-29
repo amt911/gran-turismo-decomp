@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B2E434 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D68.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
@@ -26,20 +28,20 @@ GT_FUNCTION(0x08B2E434u, func_08B2E434, Void, (Game &game)) {
     call_address(game, 0x08C7AA80u, {handle, record});
     const u32 other = call_address(game, 0x08C7A888u, {}).v0;
     const u32 position = ~func_08B2E13C(game, word(game, first_key));
-    const u32 count = word(game, 0x08D68D88u);
+    const u32 count = g_08D68D88->f0;
     if (signed_of(position) < signed_of(count)) {
         for (u32 i = count; signed_of(position) < signed_of(i); --i) {
-            const Ptr<Object_08B2E434_from> from = 0x08D68DC0u + (i - 1u) * 12u;
+            const Ptr<Object_08B2E434_from> from = &g_08D68DC0 + (i - 1u) * 12u;
             from->fC = from->f0;
             from->f10 = from->f4;
             from->f14 = from->f8;
         }
     }
-    const Ptr<Object_08B2E434_row> row = 0x08D68DC0u + position * 12u;
+    const Ptr<Object_08B2E434_row> row = &g_08D68DC0 + position * 12u;
     const u32 second = word(game, first_key);
     const u32 third = word(game, second_key);
     row->f8 = third + second;
-    put(game, 0x08D68D88u, count + 1u);
+    g_08D68D88->f0 = count + 1u;
     row->f0 = handle;
     row->f4 = second;
     call_address(game, 0x08C7A8A8u, {other});
@@ -52,10 +54,10 @@ GT_FUNCTION(0x08B2ECF0u, func_08B2ECF0, Word, (Game &game, u32 mode, u32 priorit
     if (priority != 0xFFFFu) return 0xFFFFu;
     {
         GT_FRAME(0x10u);
-        func_08B2EE10(game, 0x08D69124u, 2u, 0x100u);
-        func_08B2EE10(game, 0x08D69110u, 2u, 0x101u);
+        func_08B2EE10(game, &g_08D69124, 2u, 0x100u);
+        func_08B2EE10(game, &g_08D69110, 2u, 0x101u);
     }
-    return func_08B2EE10(game, 0x08D690FCu, 2u, 0x102u);
+    return func_08B2EE10(game, &g_08D690FC, 2u, 0x102u);
 }
 
 // Under the lock at self+0x8FC, builds a 0x18-byte descriptor on the stack (0xE, 0, 0, 0, 4, self+0x12A8) and

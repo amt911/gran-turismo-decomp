@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088AE41C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/shared.hpp"
@@ -47,7 +49,7 @@ GT_FUNCTION(0x088B0638u, func_088B0638, Void, (Game &game, Ptr<Object_088B0638> 
 
     const u32 data = key_slot.f0;
     const u32 holder = data - 0xCu;
-    if (holder != 0x08D75298u) {
+    if (holder != data_08D75298) {
         const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(references) <= 0) func_08B93554(game, holder);
     }
@@ -229,8 +231,8 @@ GT_FUNCTION(0x088B260Cu, func_088B260C, Word, (Game &game, Ptr<Object_088B16E0> 
 GT_FUNCTION(0x088B32FCu, func_088B32FC, Word, (Game &game, Ptr<Object_088B16E0> object)) {
     GT_FRAME(0x20u);
     Ptr<Object_08BB0C98_1> buffer = object->f310.f8.f0;
-    object->f0 = 0x08CC30A0u;
-    object->f4 = 0x08CC30B8u;
+    object->f0 = pointer_cast<Object_088B3DE8_table>(methods_08CC30A0);
+    object->f4 = methods_08CC30B8;
     if (buffer != 0u) func_08B61FC0(game, buffer);
     object->f310.f8.f4 = 0u;
 
@@ -264,8 +266,8 @@ GT_FUNCTION(0x088B32FCu, func_088B32FC, Word, (Game &game, Ptr<Object_088B16E0> 
     object->f2DC.f4 = 0u;
     object->f2DC.f0 = 0u;
     func_08AF20E8(game, address_of(object->f4));
-    object->f0 = 0x08CC31A0u;
-    return 0x08CC31A0u;
+    object->f0 = pointer_cast<Object_088B3DE8_table>(methods_08CC31A0);
+    return methods_08CC31A0;
 }
 
 } // namespace gt::game

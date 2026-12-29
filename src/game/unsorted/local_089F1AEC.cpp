@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/types/089E.hpp"
@@ -279,7 +280,7 @@ GT_FUNCTION(0x089F1AECu, func_089F1AEC, Void, (Game &game, Ptr<Object_089E1C90> 
     }
 
     const Ptr<Object_08988F44_answer> vtable = target->f0;
-    const u32 shared = word(game, 0x08C8CC14u);
+    const u32 shared = g_08C8CC14;
     const u32 draw = vtable->f10C;
     call_pointer(game, draw, {target, shared, 4u, sp + 0x40u, coordinates, used_colors});
 }

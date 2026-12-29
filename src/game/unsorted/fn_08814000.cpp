@@ -1,4 +1,9 @@
 // Functions from 08814000 on, in address order.
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08CEA.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/shared.hpp"
@@ -70,7 +75,7 @@ GT_FUNCTION(0x088171E4u, func_088171E4, Void, (Game &game, u32 source)) {
     const float ac = hot::psp_mul(a, sc);
     const float sum = as + bc;
     const float difference = ac - bs;
-    constexpr u32 kTransform = 0x08CE2A04u;
+    constexpr u32 kTransform = &g_08CE2A04;
     put_float(game, kTransform + 0xCu, -ss);
     put(game, kTransform + 0x20u, 0u);
     put_float(game, kTransform + 0x1Cu, half_height - sum);
@@ -91,8 +96,8 @@ GT_FUNCTION(0x088173A4u, func_088173A4, Void, (Game &)) {
 // --- 0x088175B8 (a0 = a host object): builds the table of 17 subsystem handles at 0x08CE2A38 once, registers each with the host and
 // runs the host's per-subsystem set-up calls ---------------------------------------------------------------------------------------------
 GT_FUNCTION(0x088175B8u, func_088175B8, Word, (Game &game, Ptr<Object_088175B8> host)) {
-    constexpr u32 kGuard = 0x08CE2A30u;
-    constexpr u32 kTable = 0x08CE2A38u;
+    constexpr u32 kGuard = &g_08CE2A30;
+    constexpr u32 kTable = &g_08CE2A38;
     constexpr u32 kBuilders[] = {0x0884D394u, 0x088586B4u, 0x08854634u, 0x0884C458u, 0x088292D0u, 0x0882462Cu,
                                  0x088350A0u, 0x08846E0Cu, 0x08845754u, 0x088445F0u, 0x088433C0u, 0x08841738u,
                                  0x08835934u, 0x088373F4u, 0x08838D64u, 0x0881A768u, 0x08817918u};
@@ -137,12 +142,12 @@ GT_FUNCTION(0x088175B8u, func_088175B8, Word, (Game &game, Ptr<Object_088175B8> 
     object = host->f0;
     if (object == 0u) gt_core_null_object_check(game);
     adhoc_new_integer_object(game, address_of(local_4), 4u);
-    func_08B86E98(game, object, 0x08C98C80u, &local_4);
+    func_08B86E98(game, object, text_08C98C80, &local_4);
     gt_core_holder_destroy(game, &local_4);
     object = host->f0;
     if (object == 0u) gt_core_null_object_check(game);
     adhoc_new_integer_object(game, address_of(local_0), 2u);
-    func_08B86E98(game, object, 0x08C98C8Cu, &local_0);
+    func_08B86E98(game, object, text_08C98C8C, &local_0);
     gt_core_holder_destroy(game, &local_0);
     func_088213BC(game, host);
     func_0881FDEC(game, host);
@@ -150,7 +155,7 @@ GT_FUNCTION(0x088175B8u, func_088175B8, Word, (Game &game, Ptr<Object_088175B8> 
 }
 
 GT_FUNCTION(0x08817918u, func_08817918, Word, (Game &game)) {
-    return word(game, 0x08CE2A94u);
+    return g_08CE2A94;
 }
 
 GT_FUNCTION(0x08817960u, func_08817960, Word, (Game &game, Ptr<u32> a0)) {
@@ -182,13 +187,13 @@ GT_FUNCTION(0x08817A1Cu, func_08817A1C, Word, (Game &game)) {
     u32 answer = 0u;
     GT_FRAME(0x10u);
     answer = func_08A9212C(game); result = answer;
-    put(game, 0x08CE2A94u, answer);
+    g_08CE2A94 = answer;
     return result;
 }
 
 GT_FUNCTION(0x08817A40u, func_08817A40, Word, (Game &game)) {
-    put(game, 0x08CE2A94u, 0u);
-    return ((0x08CE2A94u + 0x8000u) & 0xFFFF0000u);
+    g_08CE2A94 = 0u;
+    return ((data_08CEAA94) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08817A4Cu, func_08817A4C, Word, (Game &game)) {
@@ -200,7 +205,7 @@ GT_FUNCTION(0x08817A54u, func_08817A54, Word, (Game &game, Ptr<Object_08817A54> 
 }
 
 GT_FUNCTION(0x08817A5Cu, func_08817A5C, Word, (Game &game)) {
-    return word(game, 0x08CDF7C4u);
+    return g_08CDF7C4;
 }
 
 GT_FUNCTION(0x08817B08u, func_08817B08, Word, (Game &)) {
@@ -276,7 +281,7 @@ GT_FUNCTION(0x08817F20u, func_08817F20, Word, (Game &game, Ptr<u32> out, Ptr<Obj
 }
 
 GT_FUNCTION(0x08817FCCu, func_08817FCC, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    func_08A76AB4(game, out, 0x08CF6ED8u);  // a holder that holds nothing
+    func_08A76AB4(game, out, &g_08CF6ED8);  // a holder that holds nothing
     func_08817F20(game, out, source);
 }
 

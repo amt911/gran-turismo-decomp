@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A6.hpp"
@@ -26,7 +27,7 @@ void release_cell(Game &game, u32 data, u32 flag, u32 empty, u32 dispose) {
 // 4), func_08B85EB8 makes a string at frame +4 from its answer, func_08A6D2D4 gives it to target, and the string is
 // released. v0 = target.
 GT_FUNCTION(0x08A4064Cu, func_08A4064C, Void, (Game &game, u32 target, Ptr<Object_08A4064C_1> formatter, u32 argument_value, u32 a3)) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);

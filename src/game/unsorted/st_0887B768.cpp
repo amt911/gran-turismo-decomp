@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0887B768 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/functions/0888.hpp"
@@ -19,7 +21,7 @@ using namespace structured;
 // and word(self+0xC)), clears both fields, stores vtable 0x08CBF428 and tail-calls 0x08B64654(self).
 GT_FUNCTION(0x08882928u, func_08882928, Void, (Game &game, Ptr<Object_08881A4C> self)) {
     GT_FRAME(0x10u);
-    const u32 table = 0x08CC1460u;
+    const u32 table = methods_08CC1460;
     const Ptr<Object_088737EC> first = self->fC;
     const Ptr<Object_0886AF24> second = self->f8;
     self->f0 = table;
@@ -31,7 +33,7 @@ GT_FUNCTION(0x08882928u, func_08882928, Void, (Game &game, Ptr<Object_08881A4C> 
         self->f10 = 0u;
         self->fC = 0u;
     }
-    self->f0 = 0x08CBF428u;
+    self->f0 = methods_08CBF428;
     frame.close();
     func_08B64654(game, self);
 }

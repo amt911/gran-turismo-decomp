@@ -1,4 +1,13 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C97.hpp"
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CBD.hpp"
+#include "gt/globals/08CBE.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CD1.hpp"
+#include "gt/globals/08D75.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0889.hpp"
@@ -45,17 +54,17 @@ u32 guarded_init(Game &game, u32 self, u32 argument, u32 vtable, u32 size, void 
 
 // Constructor of an object with table 0x08CBD898: a 0x88-byte member built from `argument`, and a shared static at +0x18.
 GT_FUNCTION(0x08844180u, func_08844180, Word, (Game &game, u32 self, u32 argument)) {
-    return guarded_init(game, self, argument, 0x08CBD898u, 0x88u, with_words<func_088D4508>, 0x08D75190u, 0x08D75198u, 0x08CBEC08u);
+    return guarded_init(game, self, argument, methods_08CBD898, 0x88u, with_words<func_088D4508>, &g_08D75190, &g_08D75198, methods_08CBEC08);
 }
 
 // Constructor of an object with table 0x08CBD678: an 8-byte member built from `argument`, and a shared static at +0x18.
 GT_FUNCTION(0x0884607Cu, func_0884607C, Word, (Game &game, u32 self, u32 argument)) {
-    return guarded_init(game, self, argument, 0x08CBD678u, 0x8u, with_words<func_08894574>, 0x08D751B0u, 0x08D751B8u, 0x08CBED68u);
+    return guarded_init(game, self, argument, methods_08CBD678, 0x8u, with_words<func_08894574>, &g_08D751B0, &g_08D751B8, methods_08CBED68);
 }
 
 // Constructor of an object with table 0x08CBE6A0: a 0x28-byte member built from `argument`, and a shared static at +0x18.
 GT_FUNCTION(0x08A2D930u, func_08A2D930, Word, (Game &game, u32 self, u32 argument)) {
-    return guarded_init(game, self, argument, 0x08CBE6A0u, 0x28u, with_words<func_08B0A0CC>, 0x08D77148u, 0x08D77150u, 0x08CD1E00u);
+    return guarded_init(game, self, argument, methods_08CBE6A0, 0x28u, with_words<func_08B0A0CC>, &g_08D77148, table_08D77150, methods_08CD1E00);
 }
 
 // basic_string::resize(self, size, fill): appends size - length copies of fill, or cuts the tail down to size.
@@ -66,7 +75,7 @@ GT_FUNCTION(0x08B86674u, func_08B86674, Word, (Game &game, Ptr<u32> self, u32 si
     {
         GT_FRAME(0x10u);
         length = word(game, *self - 0xCu);
-        if (size > 0x3FFFFFFCu) func_08B5ADDC(game, 0x08C97C18u);
+        if (size > 0x3FFFFFFCu) func_08B5ADDC(game, text_08C97C18);
     }
     if (length < size) return func_08B86598(game, self, size - length, fill);
     if (size < length) return func_08B8634C(game, pointer_cast<Object_08B8634C>(self), size, length - size, 0u);
@@ -80,7 +89,7 @@ GT_FUNCTION(0x08B945C4u, func_08B945C4, Void, (Game &game, Ptr<Object_089F09EC_1
     {
         GT_FRAME(0x10u);
         u32 length = word(game, data - 0xCu);
-        if (count > 0x3FFFFFFCu) length = static_cast<u32>(func_08B5ADDC(game, 0x08C9F6DCu) >> 32);
+        if (count > 0x3FFFFFFCu) length = static_cast<u32>(func_08B5ADDC(game, text_08C9F6DC) >> 32);
         const bool outside = begin < data || data + length < begin;
         if (!outside && s32_at(game, data - 4u) <= 0) {
             const u32 offset = begin - data;
@@ -102,7 +111,7 @@ GT_FUNCTION(0x08B945C4u, func_08B945C4, Void, (Game &game, Ptr<Object_089F09EC_1
             }
             put(game, target - 4u, 0u);
             put(game, target - 0xCu, count);
-            target->f0[count] = u8_at(game, 0x08CBF760u);
+            target->f0[count] = g_08CBF760;
             return;
         }
     }
@@ -115,10 +124,10 @@ GT_FUNCTION(0x08BAFD74u, func_08BAFD74, Void, (Game &game, Ptr<Object_088B0AA0> 
     GT_FRAME(0x20u);
     const Ptr<Object_08838DA8_1> data = self->f0;
     u32 length = word(game, data - 0xCu);
-    if (length < position) length = static_cast<u32>(func_08B5AEDC(game, 0x08CA09E0u) >> 32);
+    if (length < position) length = static_cast<u32>(func_08B5AEDC(game, text_08CA09E0) >> 32);
     bool before = false;
     if (0x3FFFFFFCu - length < count) {
-        const u64 result = func_08B5ADDC(game, 0x08CA09E0u);
+        const u64 result = func_08B5ADDC(game, text_08CA09E0);
         before = static_cast<u32>(result) != 0u;
         length = static_cast<u32>(result >> 32);
     } else {

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C5E3A0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/types/08C7.hpp"
@@ -31,7 +32,7 @@ GT_FUNCTION(0x08C5E3A0u, func_08C5E3A0, Word, (Game &game, Ptr<Object_08C5A97C> 
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
     self->f4 = flag;
-    self->f0 = 0x08CDB7C0u;
+    self->f0 = methods_08CDB7C0;
     const u32 member = func_08B5C230(game);
     self->f8 = member;
     return member;
@@ -43,7 +44,7 @@ GT_FUNCTION(0x08C5E3F8u, func_08C5E3F8, Word, (Game &game, Ptr<Object_08C5A97C> 
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
     self->f4 = flag;
-    self->f0 = 0x08CDB7C0u;
+    self->f0 = methods_08CDB7C0;
     const u32 member = func_08B5C230(game);
     self->f8 = member;
     return member;

@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8F.hpp"
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08C2.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/08A5.hpp"
@@ -37,11 +41,11 @@ GT_FUNCTION(0x08A957C4u, func_08A957C4, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08C2D520_2, local_28, 0x28u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, 0x08CB21BCu, frame.at(1u));
+    func_08B85EB8(game, text, text_08CB21BC, frame.at(1u));
     call_pointer(game, method, {object, text});
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const s32 uses = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, header);
     }
@@ -50,28 +54,28 @@ GT_FUNCTION(0x08A957C4u, func_08A957C4, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, 0x08CF6F14u, 0x08A955F8u);
-    func_08B8A004(game, object, 0x08CF6F24u, 0x08A94DE0u);
+    func_08B8850C(game, object, &g_08CF6F14, 0x08A955F8u);
+    func_08B8A004(game, object, table_08CF6F24, 0x08A94DE0u);
 
     // Two members take a pair of 8-byte values each, passed by address.
-    copy_value(game, 0x08C8F80Cu, frame.at(0x48u));
-    copy_value(game, 0x08C8F804u, frame.at(0x40u));
-    func_08C2CB68(game, object, 0x08CB21C8u, frame.at(0x48u), frame.at(0x40u));
-    copy_value(game, 0x08C8F7FCu, frame.at(0x38u));
-    copy_value(game, 0x08C8F7F4u, frame.at(0x30u));
-    func_08C2CB68(game, object, 0x08CB21D0u, frame.at(0x38u), frame.at(0x30u));
+    copy_value(game, method_08C8F80C, frame.at(0x48u));
+    copy_value(game, method_08C8F804, frame.at(0x40u));
+    func_08C2CB68(game, object, text_08CB21C8, frame.at(0x48u), frame.at(0x40u));
+    copy_value(game, method_08C8F7FC, frame.at(0x38u));
+    copy_value(game, method_08C8F7F4, frame.at(0x30u));
+    func_08C2CB68(game, object, text_08CB21D0, frame.at(0x38u), frame.at(0x30u));
 
     // The rest take one value by address.
-    copy_value(game, 0x08C8F7ECu, address_of(local_28));
-    func_08C2D520(game, object, 0x08CB21D8u, &local_28);
-    copy_value(game, 0x08C8F7E4u, address_of(local_20));
-    func_08C2D384(game, object, 0x08CB21E0u, &local_20);
-    copy_value(game, 0x08C8F7DCu, address_of(local_18));
-    func_08C2D1E8(game, object, 0x08CF6FD0u, &local_18);
-    copy_value(game, 0x08C8F7D4u, address_of(local_10));
-    func_08C2D1E8(game, object, 0x08CF6FC0u, &local_10);
-    copy_value(game, 0x08C8F7CCu, address_of(local_8));
-    return func_08C2D1E8(game, object, 0x08CF6F9Cu, &local_8);
+    copy_value(game, method_08C8F7EC, address_of(local_28));
+    func_08C2D520(game, object, text_08CB21D8, &local_28);
+    copy_value(game, method_08C8F7E4, address_of(local_20));
+    func_08C2D384(game, object, text_08CB21E0, &local_20);
+    copy_value(game, method_08C8F7DC, address_of(local_18));
+    func_08C2D1E8(game, object, table_08CF6FD0, &local_18);
+    copy_value(game, method_08C8F7D4, address_of(local_10));
+    func_08C2D1E8(game, object, table_08CF6FC0, &local_10);
+    copy_value(game, method_08C8F7CC, address_of(local_8));
+    return func_08C2D1E8(game, object, table_08CF6F9C, &local_8);
 }
 
 } // namespace gt::game

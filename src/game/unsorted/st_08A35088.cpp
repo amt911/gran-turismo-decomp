@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A35088 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCB.hpp"
+#include "gt/globals/08CCE.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A3.hpp"
@@ -50,7 +52,7 @@ GT_FUNCTION(0x08A3523Cu, func_08A3523C, Void, (Game &game, Ptr<Object_08A3523C> 
 GT_FUNCTION(0x08A357FCu, func_08A357FC, Word, (Game &game, Ptr<Object_08A34DBC> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CCE588u;
+        self->f0 = methods_08CCE588;
         func_08A35114(game, self);
         gt_core_holder_destroy(game, self + 0x1Cu);
         gt_core_holder_destroy(game, self + 0x18u);
@@ -64,7 +66,7 @@ GT_FUNCTION(0x08A357FCu, func_08A357FC, Word, (Game &game, Ptr<Object_08A34DBC> 
 GT_FUNCTION(0x08A35848u, func_08A35848, Word, (Game &game, Ptr<Object_08A34DBC> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CCE588u;
+        self->f0 = methods_08CCE588;
         func_08A35114(game, self);
         gt_core_holder_destroy(game, self + 0x1Cu);
         gt_core_holder_destroy(game, self + 0x18u);
@@ -90,7 +92,7 @@ GT_FUNCTION(0x08A3713Cu, func_08A3713C, Void, (Game &game, u32 holder, Ptr<Objec
 GT_FUNCTION(0x08A38A70u, func_08A38A70, Void, (Game &game, Ptr<Object_08A38A70> self)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CCB088u;
+    self->f0 = methods_08CCB088;
     self->f18 = 1.0f;
     self->f14 = 0u;
     self->f1C = 0u;

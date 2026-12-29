@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A5F250 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08C1.hpp"
@@ -30,7 +34,7 @@ GT_FUNCTION(0x08A5F250u, func_08A5F250, Word, (Game &game, Ptr<Object_08A5D750> 
     func_08B88F44(game, pointer_cast<Object_08B88F44>(result), text);
     const u32 data = stream;
     const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const s32 count = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
         if (count <= 0) func_08B8542C(game, header);
     }
@@ -72,7 +76,7 @@ GT_FUNCTION(0x08A60168u, func_08A60168, Word, (Game &game, Ptr<Object_08A60168> 
 
 // Tail call to 0x08A608E4 with the object at 0x08CFF1B8; v0 is preset to 0x08D00000.
 GT_FUNCTION(0x08A60A84u, func_08A60A84, Word, (Game &game)) {
-    return func_08A608E4(game, word(game, 0x08CFF1B8u));
+    return func_08A608E4(game, g_08CFF1B8);
 }
 
 // Tail call to 0x08A60BFC with build 1 and priority 0xFFFF.
@@ -85,8 +89,8 @@ GT_FUNCTION(0x08A60C4Cu, func_08A60C4C, Word, (Game &game)) {
 GT_FUNCTION(0x08A60E10u, func_08A60E10, Void, (Game &game, Ptr<Object_08A60E10> self)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CD2468u;
-    func_08A61BC0(game, address_of(self->f14), 0x08CF6ED8u);
+    self->f0 = methods_08CD2468;
+    func_08A61BC0(game, address_of(self->f14), &g_08CF6ED8);
     const Ptr<Object_08C1F510> ring = self + 0x18u;
     self->f18 = ring;
     ring->f4 = ring;
@@ -94,7 +98,7 @@ GT_FUNCTION(0x08A60E10u, func_08A60E10, Void, (Game &game, Ptr<Object_08A60E10> 
 
 // Tail call to 0x08A61310 with the object at 0x08CFF1D4; v0 is preset to 0x08D00000.
 GT_FUNCTION(0x08A61438u, func_08A61438, Word, (Game &game)) {
-    return func_08A61310(game, word(game, 0x08CFF1D4u));
+    return func_08A61310(game, g_08CFF1D4);
 }
 
 // Tail call to 0x08A619FC with build 1 and priority 0xFFFF.
@@ -119,7 +123,7 @@ GT_FUNCTION(0x08A61D78u, func_08A61D78, Word, (Game &game, Ptr<Object_08A61D78> 
 
 // Tail call to 0x08A62010 with the object at 0x08CFF1F4; v0 is preset to 0x08D00000.
 GT_FUNCTION(0x08A62170u, func_08A62170, Word, (Game &game)) {
-    return func_08A62010(game, word(game, 0x08CFF1F4u));
+    return func_08A62010(game, g_08CFF1F4);
 }
 
 } // namespace gt::game

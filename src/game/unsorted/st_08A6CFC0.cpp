@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A6CFC0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A6.hpp"
@@ -30,7 +32,7 @@ static void append_words_097(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 
         const u32 item = items + index * 4u;
         const u32 object = word(rt, holder);
         give(ctx, object);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB0774u});
+        if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CB0774});
         const u32 vector = object + 0x14u;
         u32 end = word(rt, vector + 4u);
         const u32 capacity = word(rt, vector + 8u);
@@ -50,8 +52,8 @@ static void append_words_097(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 
 // Drops one use of the string whose characters start at `data` (the shared empty string is left alone).
 static void release_string_097(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
@@ -66,7 +68,7 @@ static void compare_strings_097(Runtime &rt, AllegrexContext &ctx, bool greater)
     GuestFrame frame(ctx, 0x40u);
     const u32 result = frame.at(8u);
     const u32 member = word(rt, args);
-    if (member == 0u) call(rt, ctx, guest::null_object_check, {0x08CB06B8u});
+    if (member == 0u) call(rt, ctx, guest::null_object_check, {text_08CB06B8});
     call_virtual(rt, ctx, member, 0xCu, {frame.at(4u), member});
     const u32 own = word(rt, self + 0x14u);
     const u32 other = word(rt, frame.at(4u));
@@ -254,7 +256,7 @@ GT_FUNCTION(0x08A70820u, func_08A70820, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 name = frame.at(4u);
     const u32 method = table->f108;
-    func_08B85EB8(game, name, 0x08CB0964u, frame.at(1u));
+    func_08B85EB8(game, name, text_08CB0964, frame.at(1u));
     call_address(game, method, {self, name});
     release_string_097(game.rt, game.ctx, word(game, name), frame.at(0u));
     const Ptr<Object_08808D54> created = func_08A76A94(game);
@@ -262,19 +264,19 @@ GT_FUNCTION(0x08A70820u, func_08A70820, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, created);
-    func_08B87108(game, self, 0x08CB0974u, 0x08A705F8u);
-    func_08B87108(game, self, 0x08CB097Cu, 0x08A704C8u);
-    return func_08B878E8(game, self, 0x08CB0984u, 0x08A7051Cu, 0x08A7051Cu);
+    func_08B87108(game, self, text_08CB0974, 0x08A705F8u);
+    func_08B87108(game, self, text_08CB097C, 0x08A704C8u);
+    return func_08B878E8(game, self, text_08CB0984, 0x08A7051Cu, 0x08A7051Cu);
 }
 
 // Script method (out, value, mode, args), mode 3 only: see invoke_with_text_097.
 GT_FUNCTION(0x08A71370u, adhoc_init_26D844_read, Word, (Game &game, u32 out, u32 value, u32 mode, Ptr<Object_08A71370_3> args)) {
-    return invoke_with_text_097(game, out, value, mode, args, 0x08CB098Cu, 0x08CB09F4u);
+    return invoke_with_text_097(game, out, value, mode, args, text_08CB098C, text_08CB09F4);
 }
 
 // The same method as 0x08A71370 for another class (other class names for the null checks).
 GT_FUNCTION(0x08A71F70u, adhoc_init_26E364_read, Word, (Game &game, u32 out, u32 value, u32 mode, Ptr<Object_08A71370_3> args)) {
-    return invoke_with_text_097(game, out, value, mode, args, 0x08CB0A60u, 0x08CB0A94u);
+    return invoke_with_text_097(game, out, value, mode, args, text_08CB0A60, text_08CB0A94);
 }
 
 } // namespace gt::game

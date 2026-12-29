@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C7A470 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08CDC.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/types/shared.hpp"
@@ -23,7 +25,7 @@ GT_FUNCTION(0x08C7A470u, func_08C7A470, Word, (Game &game, Ptr<Object_08C553B0> 
     func_08B65660(game, pointer_cast<Object_08B6534C>(ios));
 
     // Construction vtables from the table of vtables, placed at the virtual-base offsets each of them names.
-    const Ptr<Object_08C7A470_vtables> vtables = 0x08CDC420u;
+    const Ptr<Object_08C7A470_vtables> vtables = &g_08CDC420;
     const u32 second = vtables->f8;
     const u32 first = vtables->f4;
     const u32 third = vtables->f10;
@@ -36,7 +38,7 @@ GT_FUNCTION(0x08C7A470u, func_08C7A470, Word, (Game &game, Ptr<Object_08C553B0> 
     const u32 second_virtual = vtables->fC;
     const u32 third_virtual = vtables->f14;
     const u32 first_virtual = vtables->f18;
-    stream->fB0.f0 = 0x08CDB088u;
+    stream->fB0.f0 = methods_08CDB088;
     second_base->f0 = second_virtual;
     third_base->f0 = third_virtual;
     stream->f0 = first;
@@ -54,9 +56,9 @@ GT_FUNCTION(0x08C7A470u, func_08C7A470, Word, (Game &game, Ptr<Object_08C553B0> 
     ios->f84 = 0u;
     func_08C54A7C(game, stream + base_offset, 0u);
 
-    stream->f0 = 0x08CDC454u;
-    stream->fB0.f0 = 0x08CDC47Cu;
-    stream->f8 = 0x08CDC468u;
+    stream->f0 = methods_08CDC454;
+    stream->fB0.f0 = methods_08CDC47C;
+    stream->f8 = methods_08CDC468;
     const Ptr<Object_08C7863C> buffer = address_of(stream->fC);
     func_08C771D4(game, pointer_cast<Object_08C53F94>(buffer));
     func_08C54A7C(game, pointer_cast<Object_08B658FC>(ios), buffer);

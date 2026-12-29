@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAD.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/functions/08A3.hpp"
@@ -100,11 +101,11 @@ u32 apply_binary(Binary binary, u32 field, u32 value) {
 } // namespace
 
 GT_FUNCTION(0x08A3FC30u, func_08A3FC30, Word, (Game &game, u32 holder, u32 a1)) {
-    return report_value(game, holder, a1, 0x08A3F76Cu, 0x08CADA50u, 0x08A6D2D4u, Reported::Address, 0x108u, false);
+    return report_value(game, holder, a1, 0x08A3F76Cu, text_08CADA50, 0x08A6D2D4u, Reported::Address, 0x108u, false);
 }
 
 GT_FUNCTION(0x08A417A4u, func_08A417A4, Word, (Game &game, u32 holder, u32 a1)) {
-    return report_value(game, holder, a1, 0x08A40E90u, 0x08CADBFCu, 0x08A416BCu, Reported::Object, 0u, true);
+    return report_value(game, holder, a1, 0x08A40E90u, text_08CADBFC, 0x08A416BCu, Reported::Object, 0u, true);
 }
 
 GT_FUNCTION(0x08A6071Cu, func_08A6071C, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A6071C_3> a3)) {

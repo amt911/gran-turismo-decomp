@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08866A90 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
@@ -31,13 +34,13 @@ static u32 destroy_members_715(Game &game, u32 self) {
 
     const u32 buffer = word(game, self + 0x1A4u);
     const u32 size = word(game, self + 0x1A8u);
-    put(game, self + 0x1A0u, 0x08CD70F8u);
+    put(game, self + 0x1A0u, methods_08CD70F8);
     func_08B8E4D0(game, buffer, size);
     const u32 storage = word(game, self + 0x1A4u);
     if (storage != 0u) {
         gt_libc_free(game, storage);
     }
-    put(game, self + 0x1A0u, 0x08CD7118u);
+    put(game, self + 0x1A0u, methods_08CD7118);
     func_0890B62C(game, self + 0x90u);
 
     const u32 holder = self + 0x80u;
@@ -108,17 +111,17 @@ GT_FUNCTION(0x08869F64u, func_08869F64, Void, (Game &game, Ptr<Object_08869D04> 
 GT_FUNCTION(0x0886A704u, func_0886A704, Word, (Game &game, Ptr<Object_08869C6C> self)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    self->f0 = 0x08CBF680u;
+    self->f0 = methods_08CBF680;
     const Ptr<Object_0886A5C8> handle = static_cast<u32>(func_08B62344(game, 0x4244u));
     func_0886A5C8(game, handle);
     self->f4 = handle;
 
-    const Ptr<s8> guard = 0x08D752D0u;
-    const Ptr<u32> shared_object = 0x08D752D8u;
+    const Ptr<s8> guard = &g_08D752D0;
+    const Ptr<u32> shared_object = &g_08D752D8;
     if (*guard != 0) {
         result = 0x08D70000u;
     } else if ((result = static_cast<u32>(func_08B6441C(game, guard))) != 0u) {
-        *shared_object = 0x08CBF690u;
+        *shared_object = methods_08CBF690;
         result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(guard)));
     }
     self->f8 = shared_object;

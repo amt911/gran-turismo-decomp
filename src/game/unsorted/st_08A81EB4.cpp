@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A81EB4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8F.hpp"
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08C2.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A8.hpp"
@@ -122,11 +125,11 @@ GT_FUNCTION(0x08A84B28u, func_08A84B28, Word, (Game &game, Ptr<Object_08A84B28> 
     GT_LOCAL(u32[2], local_18, 0x18u);
     const u32 text = frame.at(0x4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, 0x08CB176Cu, frame.at(0x1u));
+    func_08B85EB8(game, text, text_08CB176C, frame.at(0x1u));
     call_address(game, method, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) func_08B8542C(game, header);
     }
@@ -135,24 +138,24 @@ GT_FUNCTION(0x08A84B28u, func_08A84B28, Word, (Game &game, Ptr<Object_08A84B28> 
     const u32 old = object->f38;
     if (old != 0u) gt_core_object_release_weak(game, old);
     object->f38 = handle;
-    const u32 pair_a_lo = word(game, 0x08C8F364u);
-    const u32 pair_a_hi = word(game, 0x08C8F368u);
-    const u32 pair_b_lo = word(game, 0x08C8F360u);
-    const u32 pair_b_hi = word(game, 0x08C8F35Cu);
+    const u32 pair_a_lo = method_08C8F364[0u];
+    const u32 pair_a_hi = g_08C8F368;
+    const u32 pair_b_lo = g_08C8F360;
+    const u32 pair_b_hi = method_08C8F35C[0u];
     put(game, frame.at(0x20u), pair_a_lo);
     put(game, frame.at(0x24u), pair_a_hi);
     local_18[0] = pair_b_hi;
     local_18[1] = pair_b_lo;
-    func_08C2A004(game, object, 0x08CB177Cu, frame.at(0x20u), address_of(local_18[0]));
-    const u32 pair_c_lo = word(game, 0x08C8F354u);
-    const u32 pair_c_hi = word(game, 0x08C8F358u);
-    const u32 pair_d_lo = word(game, 0x08C8F350u);
-    const u32 pair_d_hi = word(game, 0x08C8F34Cu);
+    func_08C2A004(game, object, text_08CB177C, frame.at(0x20u), address_of(local_18[0]));
+    const u32 pair_c_lo = method_08C8F354[0u];
+    const u32 pair_c_hi = g_08C8F358;
+    const u32 pair_d_lo = g_08C8F350;
+    const u32 pair_d_hi = method_08C8F34C[0u];
     local_10[0] = pair_c_lo;
     local_10[1] = pair_c_hi;
     local_8[0] = pair_d_hi;
     local_8[1] = pair_d_lo;
-    return func_08C2A004(game, object, 0x08CB1784u, address_of(local_10[0]), address_of(local_8[0]));
+    return func_08C2A004(game, object, text_08CB1784, address_of(local_10[0]), address_of(local_8[0]));
 }
 
 // Renders the text of the object, releases it unless it is the empty header, stores a new handle from 0x08A76A94 at
@@ -161,11 +164,11 @@ GT_FUNCTION(0x08A84DF0u, func_08A84DF0, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, 0x08CB17F0u, frame.at(1u));
+    func_08B85EB8(game, text, text_08CB17F0, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 record = word(game, text);
     const u32 owner = record - 0xCu;
-    if (owner != 0x08D74FD0u) {
+    if (owner != &g_08D74FD0) {
         const u32 count = func_08B60804(game, record - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) func_08B8542C(game, owner);
     }
@@ -174,7 +177,7 @@ GT_FUNCTION(0x08A84DF0u, func_08A84DF0, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, pointer);
-    return func_08B8D51C(game, object, 0x08CB17FCu, 0x08A85320u, 0u);
+    return func_08B8D51C(game, object, text_08CB17FC, 0x08A85320u, 0u);
 }
 
 // Builds a display string in the frame buffer from the +0x14 member of `source` (asserting it is non-null), hands it
@@ -183,17 +186,17 @@ GT_FUNCTION(0x08A86E70u, func_08A86E70, Word, (Game &game, Ptr<Object_08A86E70> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
     func_08AAB5DC(game, &text);
-    const u32 beginning = func_08AABA8C(game, address_of(text), 0x08CB18F8u);
+    const u32 beginning = func_08AABA8C(game, address_of(text), text_08CB18F8);
     const u32 member = source->f14;
     if (member == 0u) gt_core_null_object_check(game);
     const u32 rendered = func_08A5D454(game, member);
     const u32 with_member = func_08AABA8C(game, beginning, rendered);
-    func_08AABA8C(game, with_member, 0x08CB191Cu);
+    func_08AABA8C(game, with_member, table_08CB191C);
     const Ptr<u32> finished = func_08AAB540(game, &text);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(object), finished);
     const u32 data = text;
     const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 count = func_08B60804(game, data - 0x4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) func_08B8542C(game, header);
     }

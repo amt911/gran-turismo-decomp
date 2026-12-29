@@ -1,4 +1,6 @@
 // Functions from 0885C000 on, in address order.
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/0885.hpp"
@@ -365,7 +367,7 @@ GT_FUNCTION(0x0885D56Cu, func_0885D56C, Word, (Game &game, Ptr<Object_0885D4CC> 
 GT_FUNCTION(0x0885D5E0u, func_0885D5E0, Word, (Game &game, Ptr<Object_0885D5E0> object)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
-    for (u32 i = 0; i < 4u; ++i) object->f0[i] = u8_at(game, 0x08C9F588u + i);
+    for (u32 i = 0; i < 4u; ++i) object->f0[i] = table_08C9F588[i];
     CarParameter_clear(game, address_of(object->f50));
     CarParameter_clear(game, address_of(object->f120));
     object->f15 = 1u;
@@ -596,7 +598,7 @@ GT_FUNCTION(0x0885E2F0u, func_0885E2F0, Word, (Game &game, Ptr<Object_0885E2F0> 
 
 // Templates of their families (pending members; the other members are the batch 165 rows below).
 GT_FUNCTION(0x0885E2F8u, func_0885E2F8, Word, (Game &)) {
-    return 0x08CE2D90u;
+    return &g_08CE2D90;
 }
 
 GT_FUNCTION(0x0885E304u, func_0885E304, Void, (Game &)) {

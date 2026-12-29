@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/shared.hpp"
@@ -56,7 +58,7 @@ u32 member_call_pair(Game &game, u32 self, u32 out, u32 holder, u32 finish) {
 GT_FUNCTION(0x08BA8AA8u, func_08BA8AA8, Word, (Game &game, Ptr<Object_088870B8> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088877DC_block> control = self->f1C.f0;
-    self->f0 = 0x08CC18E0u;
+    self->f0 = methods_08CC18E0;
     if (control != 0u) {
         if (release(game, control + 4u) == 1u) {
             call_pointer(game, control->f0->f8, {control});
@@ -68,8 +70,8 @@ GT_FUNCTION(0x08BA8AA8u, func_08BA8AA8, Word, (Game &game, Ptr<Object_088870B8> 
     func_08B8E5D8(game, pointer_cast<Object_088875CC>(self->f8.f0), self->f8.f4, frame.at(0u));
     const Ptr<Object_08BA7AC8> owned = pointer_cast<Object_08BA7AC8>(self->f8.f0);
     if (owned != 0u) gt_libc_free(game, owned);
-    self->f0 = 0x08CBF518u;
-    return 0x08CBF518u;
+    self->f0 = methods_08CBF518;
+    return methods_08CBF518;
 }
 
 GT_FUNCTION(0x08BEE6ACu, func_08BEE6AC, Word, (Game &game, Ptr<Object_08BEE6AC> self, u32 out, u32 holder)) {

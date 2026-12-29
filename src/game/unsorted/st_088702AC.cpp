@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088702AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0888.hpp"
@@ -25,7 +27,7 @@ namespace {
 // Releases the reference to a temporary string (data pointer; its header is 12 bytes below) unless it is the empty one.
 static void release_text_r46(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header != 0x08D75298u && signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
+    if (header != data_08D75298 && signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B93554u, {header, scratch});
     }
 }
@@ -94,7 +96,7 @@ GT_FUNCTION(0x088708E8u, func_088708E8, Void, (Game &game, Ptr<Object_0886AAA4_1
     GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {31u, 0x2Cu}, {16u, 0x10u}});
-    constexpr u32 kEmptyText = 0x08D75298u;
+    constexpr u32 kEmptyText = data_08D75298;
     if (handle != 0u) {
         const Ptr<Object_088737EC> record = pointer_cast<Object_088737EC>(object->fC);
         const u32 length = gt_libc_strlen(game, handle);
@@ -152,7 +154,7 @@ GT_FUNCTION(0x0887894Cu, func_0887894C, Void, (Game &game, Ptr<Object_088756F0> 
     func_08875658(game, self, &local_4, pointer_cast<Object_088755E4_2>(&text), 1u);
     const Ptr<u8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
     if (signed_of(text.f8) > 0) {
-        const u32 found = func_088756F0(game, self, 0x08CA0088u, name);
+        const u32 found = func_088756F0(game, self, text_08CA0088, name);
         if (found != 0u) {
             const Ptr<Object_08881C38> converted = func_0886A9A0(game, found, 2u);
             if (converted != 0u) func_08881C38(game, converted, local_4);

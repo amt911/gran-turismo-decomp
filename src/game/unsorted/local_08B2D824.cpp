@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08D68.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
@@ -37,13 +39,13 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32[2], local_10, 0x10u);
     GT_LOCAL(u32[3], local_18, 0x18u);
-    constexpr u32 kState = 0x08D68CF8u;
+    constexpr u32 kState = &g_08D68CF8;
     const u32 argument_word = a1->f0;
     // 0x08C7A980(0x08CB5454, 2, 0, 0x10000, 1, {8, 0x40}).
     local_10[0] = 8u;
     local_10[1] = 0x40u;
     const s32 handle = static_cast<s32>(
-        call_address(game, 0x08C7A980u, {0x08CB5454u, 2u, 0u, 0x10000u, 1u, address_of(local_10[0])}).v0);
+        call_address(game, 0x08C7A980u, {text_08CB5454, 2u, 0u, 0x10000u, 1u, address_of(local_10[0])}).v0);
     if (handle < 0) {
         put(game, kState, 2u);
         return 0u;
@@ -58,7 +60,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
     local_18[0] = 0xCu;
     local_18[1] = argument_word;
     local_18[2] = 0u;
-    if (static_cast<s32>(call_address(game, 0x08C7A820u, {0x08CB542Cu, 0x03435005u, address_of(local_18[0]), 0xCu, frame.at(0x24u), 0x10u}).v0) < 0) {
+    if (static_cast<s32>(call_address(game, 0x08C7A820u, {text_08CB542C, 0x03435005u, address_of(local_18[0]), 0xCu, frame.at(0x24u), 0x10u}).v0) < 0) {
         call_address(game, 0x08C7A9B8u, {file});  // the state store is the delay slot of the jump out, after the close
         put(game, kState, 3u);
         return 0u;
@@ -74,7 +76,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
     if (static_cast<s32>(func_08B2D7D8(game, stream_handle)) < 0) call_address(game, 0x08C7A9B8u, {file});
     // The header: 0x08D68D50's word at the stream buffer (an unaligned store), then four bytes.
     const u32 header_target = local_0[0];
-    put_unaligned_word(game, header_target, word(game, 0x08D68D50u));
+    put_unaligned_word(game, header_target, g_08D68D50);
     if (static_cast<s32>(call_address(game, 0x08C7A818u, {stream_handle, local_0[0], 4u}).v0) < 0) {
         put(game, kState, 6u);  // the delay slot of the close
         call_address(game, 0x08C7A9B8u, {file});
@@ -97,13 +99,13 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
     }
     // Copy the block at 0x08D68D54 (0x08D68D50 bytes) through the stream buffer, 0x10000 at a time. A failing
     // 0x08B2D7D8 skips the copy and goes straight to 0x08B2D2CC with the block's base as the cursor.
-    u32 remaining = word(game, 0x08D68D50u);
+    u32 remaining = g_08D68D50;
     u32 piece = static_cast<u32>(smin(static_cast<s32>(remaining), 0x10000));
-    Ptr<u8> source = word(game, 0x08D68D54u);
+    Ptr<u8> source = g_08D68D54;
     const bool seek_failed = static_cast<s32>(func_08B2D7D8(game, stream_handle)) < 0;
     u32 cursor;
     if (seek_failed) {
-        cursor = word(game, 0x08D68D54u);
+        cursor = g_08D68D54;
     } else {
         if (remaining != 0u) {
             for (;;) {
@@ -126,7 +128,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
         if (static_cast<s32>(func_08B2D78C(game, stream_handle)) >= 0) {
             call_address(game, 0x08C7A830u, {stream_handle, buffer, 4u});
         }
-        cursor = word(game, 0x08D68D54u);
+        cursor = g_08D68D54;
     }
     buffer = local_0[0];  // s3, loaded in the delay slot of the next call: before it
     const bool skip_tail = static_cast<s32>(func_08B2D2CC(game, stream_handle)) < 0;
@@ -145,7 +147,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
             }
             const u32 differs = gt_libc_memcmp(game, buffer, cursor, static_cast<u32>(count)) != 0u ? 1u : 0u;
             const u32 offset = static_cast<u32>(count) + local_C;
-            const bool inside = offset < word(game, 0x08D68D50u);
+            const bool inside = offset < g_08D68D50;
             if (inside) cursor += static_cast<u32>(count);
             total += differs;
             local_C = offset;

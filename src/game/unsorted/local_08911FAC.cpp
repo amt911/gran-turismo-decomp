@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA1.hpp"
+#include "gt/globals/08CF1.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0891.hpp"
@@ -49,10 +51,10 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, Ptr<Object_08911594_1
 
     // 0x08912074: kind 2 or 3 takes the second table and +1.25, anything else the first and -1.25.
     const u32 kind = call_virtual(game, source, 0x88u, {source}).v0;
-    Ptr<Vector3> table = 0x08CF1BF0u;
+    Ptr<Vector3> table = &g_08CF1BF0;
     float first = -1.25f;
     if (kind - 2u < 2u) {
-        table = 0x08CF1BFCu;
+        table = &g_08CF1BFC;
         first = 1.25f;
     }
     self->f7B4 = 0u;
@@ -147,7 +149,7 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, Ptr<Object_08911594_1
 
     // 0x08912428: the state's scale from the source's second byte and its 0x08CF1B10 table entry.
     const s32 scale_index = s8_at(game, self + 0x31u);
-    const Ptr<Object_08911FAC_scale_entry> scale_entry = 0x08CF1B10u + 8u * static_cast<u32>(scale_index);
+    const Ptr<Object_08911FAC_scale_entry> scale_entry = data_08CF1B10 + 8u * static_cast<u32>(scale_index);
     put_float(game, self + 0x114u, scale_entry->f0);
     put_float(game, self + 0x118u, scale_entry->f4);
     func_08911ED8(game, context, self + 0xE4u, self + 0x8Cu);
@@ -165,22 +167,22 @@ GT_FUNCTION(0x08911FACu, func_08911FAC, Void, (Game &game, Ptr<Object_08911594_1
     // 0x089124F0 / 0x08912550 / 0x089125C0 / 0x08912630: four sub-objects and their slot tuning.
     {
         Ptr<Object_08911D88_1> field = self + 0xECu;
-        func_08911F48(game, context, field, 0x08CA19E8u);
+        func_08911F48(game, context, field, text_08CA19E8);
     }
     tune(game, self + 0xECu, 0.5f, 90.0f, 270.0f);
     {
         Ptr<Object_08911D88_1> field = self + 0xF4u;
-        func_08911F48(game, context, field, 0x08CA19F0u);
+        func_08911F48(game, context, field, text_08CA19F0);
     }
     tune(game, self + 0xF4u, 0.5f, 90.0f, 270.0f);
     {
         Ptr<Object_08911D88_1> field = self + 0xFCu;
-        func_08911F48(game, context, field, 0x08CA19FCu);
+        func_08911F48(game, context, field, text_08CA19FC);
     }
     tune(game, self + 0xFCu, 0.5f, 90.0f, 270.0f);
     {
         Ptr<Object_08911D88_1> field = self + 0x104u;
-        func_08911F48(game, context, field, 0x08CA1A04u);
+        func_08911F48(game, context, field, text_08CA1A04);
     }
     tune(game, self + 0x104u, 0.31f, 135.0f, 225.0f);
     // 0x089126A4: one more sub-object (self + 0x10C), created and not tuned (the draft missed this call).

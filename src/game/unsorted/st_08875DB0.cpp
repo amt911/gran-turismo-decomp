@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08875DB0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC1.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/functions/0887.hpp"
@@ -49,13 +50,13 @@ GT_FUNCTION(0x0887FA54u, func_0887FA54, Word, (Game &game, Ptr<Object_0887F704> 
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
     const Ptr<Object_08BA47E0> created = static_cast<u32>(func_08B62344(game, 0x60u));
-    created->f0 = 0x08CC1218u;
+    created->f0 = pointer_cast<Object_08BA49E4_table>(methods_08CC1218);
     object->f0 = created;
     const Ptr<Object_08BA49E4> control = static_cast<u32>(func_08B62344(game, 0x10u));
     control->f4 = 1u;
     control->f8 = 1u;
     control->fC = created;
-    control->f0 = 0x08CC1258u;
+    control->f0 = methods_08CC1258;
     object->f4 = control;
     func_08B8E380(game, object + 0x4u, created, created, 1u);
     const Ptr<Object_08BA47E0> block = object->f0;

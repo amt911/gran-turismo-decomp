@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9C.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
@@ -26,7 +29,7 @@ using namespace structured;
 namespace {
 
 void drop_string_reference(Game &game, Frame &frame, u32 data) {
-    constexpr u32 kEmptyStreamText = 0x08D74FD0u;
+    constexpr u32 kEmptyStreamText = &g_08D74FD0;
     const u32 representation = data - 0xCu;
     if (representation == kEmptyStreamText) return;
     const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
@@ -105,7 +108,7 @@ void construct_slot_object(Game &game, u32 object, u32 a1) {
     const bool allocate = (a1 & 0xFFu) != 0u;
     GT_FRAME(0x10u);
     func_088EE6C0(game, object);
-    put(game, object, 0x08CC38B8u);
+    put(game, object, methods_08CC38B8);
     put(game, object + 0x58Cu, 0xFFFFFFFFu);
     put(game, object + 0x594u, 0x64u);
     put(game, object + 0x558u, 0xFFFFFFFFu);
@@ -270,11 +273,11 @@ GT_FUNCTION(0x0882D66Cu, MOrganizer_setCarCameraMotion, Void, (Game &game, u32, 
 }
 
 GT_FUNCTION(0x0883DCD8u, MSpecDB_getMakerCode, Void, (Game &game, u32 out, u32 count, u32 argument_value)) {
-    format_into_string(game, out, count, argument_value, 0x08C9C490u);
+    format_into_string(game, out, count, argument_value, text_08C9C490);
 }
 
 GT_FUNCTION(0x0883DDB8u, MSpecDB_getMakerLabel, Void, (Game &game, u32 out, u32 count, u32 argument_value)) {
-    format_into_string(game, out, count, argument_value, 0x08C9C478u);
+    format_into_string(game, out, count, argument_value, text_08C9C478);
 }
 
 GT_FUNCTION(0x088475D8u, MRaceParameter_setPenaltyParameter, Void, (Game &game, u32, u32 argument_value, u32 count, u32 holder)) {

@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9B.hpp"
+#include "gt/globals/08C9C.hpp"
+#include "gt/globals/08CAA.hpp"
+#include "gt/globals/08CAB.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/08A1.hpp"
@@ -51,42 +55,42 @@ void add_long_constant(Game &game, u32 holder, u32 value, u32 name, u32 high) {
 // Makes the script class of MSpecDB in `holder`, adds two integer constants and its methods. Gives the holder.
 GT_FUNCTION(0x0883A4D8u, func_0883A4D8, Word, (Game &game, Ptr<Object_0883A4D8> holder)) {
     static constexpr u32 kMethods[][2] = {
-        {0x08C9BD9Cu, 0x0883BA58u}, {0x08C9BDACu, 0x0883BB48u}, {0x08C9BDB8u, 0x0883BAA0u},
-        {0x08C9BDC8u, 0x0883B600u}, {0x08C9BDD4u, 0x0883A3D4u}, {0x08C9BDE0u, 0x0883BB54u},
-        {0x08C9BDECu, 0x0883F9A8u}, {0x08C9BDFCu, 0x0883FB1Cu}, {0x08C9BE18u, 0x0883BBD8u},
-        {0x08C9BE24u, 0x0883BD04u}, {0x08C9BE38u, 0x0883BD4Cu}, {0x08C9BE4Cu, 0x0883BE74u},
-        {0x08C9BE5Cu, 0x0883BF90u}, {0x08C9BE68u, 0x0883BFE8u}, {0x08C9BE7Cu, 0x0883C0BCu},
-        {0x08C9BE88u, 0x0883C1C8u}, {0x08C9BE98u, 0x0883C2FCu}, {0x08C9BEA8u, 0x0883C390u},
-        {0x08C9BEB8u, 0x0883C4B4u}, {0x08C9BEC8u, 0x0883C5BCu}, {0x08C9BEDCu, 0x0883C758u},
-        {0x08C9BEF0u, 0x0883C7ECu}, {0x08C9BF00u, 0x0883C988u}, {0x08C9BF14u, 0x0883CB34u},
-        {0x08C9BF24u, 0x0883CCC8u}, {0x08C9BF38u, 0x0883CE74u}, {0x08C9BF48u, 0x0883CFFCu},
-        {0x08C9BF5Cu, 0x0883D184u}, {0x08C9BF70u, 0x0883D30Cu}, {0x08C9BF84u, 0x0883D494u},
-        {0x08C9BFA0u, 0x0883D648u}, {0x08C9BFB0u, 0x0883D73Cu}, {0x08C9BFC4u, 0x0883D800u},
-        {0x08C9BFD4u, 0x0883D8C8u}, {0x08C9BFE0u, 0x0883D928u}, {0x08C9BFECu, 0x0883D988u},
-        {0x08C9BFFCu, 0x0883D9E8u}, {0x08C9C00Cu, 0x0883DA48u}, {0x08C9C024u, 0x0883DACCu},
-        {0x08C9C038u, 0x0883DB94u}, {0x08C9C04Cu, 0x0883DC54u}, {0x08C9C064u, 0x0883DCD8u},
-        {0x08C9C074u, 0x0883DDB8u}, {0x08C9C084u, 0x0883DE98u}, {0x08C9C094u, 0x0883DF78u},
-        {0x08C9C0A4u, 0x0883E058u}, {0x08C9C0B8u, 0x0883E228u}, {0x08C9C0CCu, 0x0883E3E0u},
-        {0x08C9C0E0u, 0x0883E534u}, {0x08C9C0F0u, 0x0883E6B0u}, {0x08C9C104u, 0x0883E7CCu},
-        {0x08C9C114u, 0x0883E924u}, {0x08C9C130u, 0x0883E9A8u}, {0x08C9C13Cu, 0x0883EB00u},
-        {0x08C9C14Cu, 0x0883EC3Cu}, {0x08C9C158u, 0x0883F654u}, {0x08C9C16Cu, 0x0883ED54u},
-        {0x08C9C180u, 0x0883F10Cu}, {0x08C9C194u, 0x0883F1FCu}, {0x08C9C1B0u, 0x0883F2E8u},
-        {0x08C9C1C4u, 0x0883F40Cu}, {0x08C9C1D8u, 0x0883F73Cu}, {0x08C9C1E8u, 0x0883F8E8u},
-        {0x08C9C1FCu, 0x0883F948u}, {0x08C9C210u, 0x0883FD7Cu}, {0x08C9C22Cu, 0x0883A45Cu},
-        {0x08C9C23Cu, 0x0883A49Cu}, {0x08C9C24Cu, 0x0883FF50u}, {0x08C9C260u, 0x088400B4u},
-        {0x08C9C278u, 0x08840278u}, {0x08C9C288u, 0x088402C8u}, {0x08C9C294u, 0x08840390u},
-        {0x08C9C2A8u, 0x088404F4u}, {0x08C9C2C0u, 0x088406B8u}, {0x08C9C2D0u, 0x08840780u},
-        {0x08C9C2E0u, 0x088407D0u}, {0x08C9C2ECu, 0x0884085Cu}, {0x08C9C300u, 0x08840A0Cu},
-        {0x08C9C318u, 0x08840C7Cu}, {0x08C9C32Cu, 0x08840D00u}, {0x08C9C338u, 0x0884100Cu},
-        {0x08C9C34Cu, 0x0884125Cu}, {0x08C9C360u, 0x088414ACu}, {0x08C9C378u, 0x08840D84u},
-        {0x08C9C390u, 0x08840F04u}, {0x08C9C398u, 0x08840FA8u},
+        {text_08C9BD9C, 0x0883BA58u}, {text_08C9BDAC, 0x0883BB48u}, {text_08C9BDB8, 0x0883BAA0u},
+        {text_08C9BDC8, 0x0883B600u}, {text_08C9BDD4, 0x0883A3D4u}, {text_08C9BDE0, 0x0883BB54u},
+        {text_08C9BDEC, 0x0883F9A8u}, {text_08C9BDFC, 0x0883FB1Cu}, {text_08C9BE18, 0x0883BBD8u},
+        {text_08C9BE24, 0x0883BD04u}, {text_08C9BE38, 0x0883BD4Cu}, {text_08C9BE4C, 0x0883BE74u},
+        {text_08C9BE5C, 0x0883BF90u}, {text_08C9BE68, 0x0883BFE8u}, {text_08C9BE7C, 0x0883C0BCu},
+        {text_08C9BE88, 0x0883C1C8u}, {text_08C9BE98, 0x0883C2FCu}, {text_08C9BEA8, 0x0883C390u},
+        {text_08C9BEB8, 0x0883C4B4u}, {text_08C9BEC8, 0x0883C5BCu}, {text_08C9BEDC, 0x0883C758u},
+        {text_08C9BEF0, 0x0883C7ECu}, {text_08C9BF00, 0x0883C988u}, {text_08C9BF14, 0x0883CB34u},
+        {text_08C9BF24, 0x0883CCC8u}, {text_08C9BF38, 0x0883CE74u}, {text_08C9BF48, 0x0883CFFCu},
+        {text_08C9BF5C, 0x0883D184u}, {text_08C9BF70, 0x0883D30Cu}, {text_08C9BF84, 0x0883D494u},
+        {text_08C9BFA0, 0x0883D648u}, {text_08C9BFB0, 0x0883D73Cu}, {text_08C9BFC4, 0x0883D800u},
+        {text_08C9BFD4, 0x0883D8C8u}, {text_08C9BFE0, 0x0883D928u}, {text_08C9BFEC, 0x0883D988u},
+        {text_08C9BFFC, 0x0883D9E8u}, {text_08C9C00C, 0x0883DA48u}, {text_08C9C024, 0x0883DACCu},
+        {text_08C9C038, 0x0883DB94u}, {text_08C9C04C, 0x0883DC54u}, {text_08C9C064, 0x0883DCD8u},
+        {text_08C9C074, 0x0883DDB8u}, {text_08C9C084, 0x0883DE98u}, {text_08C9C094, 0x0883DF78u},
+        {text_08C9C0A4, 0x0883E058u}, {text_08C9C0B8, 0x0883E228u}, {text_08C9C0CC, 0x0883E3E0u},
+        {text_08C9C0E0, 0x0883E534u}, {text_08C9C0F0, 0x0883E6B0u}, {text_08C9C104, 0x0883E7CCu},
+        {text_08C9C114, 0x0883E924u}, {text_08C9C130, 0x0883E9A8u}, {text_08C9C13C, 0x0883EB00u},
+        {text_08C9C14C, 0x0883EC3Cu}, {text_08C9C158, 0x0883F654u}, {text_08C9C16C, 0x0883ED54u},
+        {text_08C9C180, 0x0883F10Cu}, {text_08C9C194, 0x0883F1FCu}, {text_08C9C1B0, 0x0883F2E8u},
+        {text_08C9C1C4, 0x0883F40Cu}, {text_08C9C1D8, 0x0883F73Cu}, {text_08C9C1E8, 0x0883F8E8u},
+        {text_08C9C1FC, 0x0883F948u}, {text_08C9C210, 0x0883FD7Cu}, {text_08C9C22C, 0x0883A45Cu},
+        {text_08C9C23C, 0x0883A49Cu}, {text_08C9C24C, 0x0883FF50u}, {text_08C9C260, 0x088400B4u},
+        {text_08C9C278, 0x08840278u}, {text_08C9C288, 0x088402C8u}, {text_08C9C294, 0x08840390u},
+        {text_08C9C2A8, 0x088404F4u}, {text_08C9C2C0, 0x088406B8u}, {text_08C9C2D0, 0x08840780u},
+        {text_08C9C2E0, 0x088407D0u}, {text_08C9C2EC, 0x0884085Cu}, {text_08C9C300, 0x08840A0Cu},
+        {text_08C9C318, 0x08840C7Cu}, {text_08C9C32C, 0x08840D00u}, {text_08C9C338, 0x0884100Cu},
+        {text_08C9C34C, 0x0884125Cu}, {text_08C9C360, 0x088414ACu}, {text_08C9C378, 0x08840D84u},
+        {text_08C9C390, 0x08840F04u}, {text_08C9C398, 0x08840FA8u},
     };
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    make_script_class(game, holder, 0x08C9BD74u, frame.at(0u), frame.at(4u));
-    add_long_constant(game, holder, address_of(local_C), 0x08C9BD84u, 0xFFFFFFFFu);
-    add_long_constant(game, holder, address_of(local_8), 0x08C9BD90u, 0u);
+    make_script_class(game, holder, text_08C9BD74, frame.at(0u), frame.at(4u));
+    add_long_constant(game, holder, address_of(local_C), text_08C9BD84, 0xFFFFFFFFu);
+    add_long_constant(game, holder, address_of(local_8), text_08C9BD90, 0u);
     register_methods(game, holder, kMethods);
     return holder;
 }
@@ -94,15 +98,15 @@ GT_FUNCTION(0x0883A4D8u, func_0883A4D8, Word, (Game &game, Ptr<Object_0883A4D8> 
 // Registers on the class in *holder 11 methods, one integer constant (0x481907FF) and 7 more methods.
 GT_FUNCTION(0x08A1ED68u, func_08A1ED68, Word, (Game &game, Ptr<Object_08858E20> holder)) {
     static constexpr u32 kFirst[][2] = {
-        {0x08CAA490u, 0x08A1EBE4u}, {0x08CAA4A4u, 0x08A1EBECu}, {0x08CAA4B8u, 0x08A1EBF4u},
-        {0x08CAA4C8u, 0x08A1EBFCu}, {0x08CAA4E0u, 0x08A1EC04u}, {0x08CAA4F8u, 0x08A1FE40u},
-        {0x08CAA50Cu, 0x08A1FCECu}, {0x08CAA520u, 0x08A1FBA0u}, {0x08CAA534u, 0x08A1FA54u},
-        {0x08CAA54Cu, 0x08A1F8FCu}, {0x08CAA55Cu, 0x08A1F7C0u},
+        {text_08CAA490, 0x08A1EBE4u}, {text_08CAA4A4, 0x08A1EBECu}, {text_08CAA4B8, 0x08A1EBF4u},
+        {text_08CAA4C8, 0x08A1EBFCu}, {text_08CAA4E0, 0x08A1EC04u}, {text_08CAA4F8, 0x08A1FE40u},
+        {text_08CAA50C, 0x08A1FCECu}, {text_08CAA520, 0x08A1FBA0u}, {text_08CAA534, 0x08A1FA54u},
+        {text_08CAA54C, 0x08A1F8FCu}, {text_08CAA55C, 0x08A1F7C0u},
     };
     static constexpr u32 kSecond[][2] = {
-        {0x08CAA57Cu, 0x08A1ED00u}, {0x08CAA588u, 0x08A1F130u}, {0x08CAA598u, 0x08A1EC0Cu},
-        {0x08CAA5A8u, 0x08A1F5D4u}, {0x08CAA5B8u, 0x08A1F520u}, {0x08CAA5C8u, 0x08A1F174u},
-        {0x08CAA5DCu, 0x08A1F328u},
+        {text_08CAA57C, 0x08A1ED00u}, {text_08CAA588, 0x08A1F130u}, {text_08CAA598, 0x08A1EC0Cu},
+        {text_08CAA5A8, 0x08A1F5D4u}, {text_08CAA5B8, 0x08A1F520u}, {text_08CAA5C8, 0x08A1F174u},
+        {text_08CAA5DC, 0x08A1F328u},
     };
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -110,7 +114,7 @@ GT_FUNCTION(0x08A1ED68u, func_08A1ED68, Word, (Game &game, Ptr<Object_08858E20> 
     const Ptr<Object_08808D54> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     adhoc_new_integer_object(game, address_of(local_0), 0x481907FFu);
-    func_08B86E98(game, object, 0x08CAA56Cu, &local_0);
+    func_08B86E98(game, object, text_08CAA56C, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return register_methods(game, holder, kSecond);
 }
@@ -118,29 +122,29 @@ GT_FUNCTION(0x08A1ED68u, func_08A1ED68, Word, (Game &game, Ptr<Object_08858E20> 
 // Makes the script class of MSystemBGM in `holder` and registers its 13 methods.
 GT_FUNCTION(0x08A20010u, func_08A20010, Void, (Game &game, u32 holder)) {
     static constexpr u32 kMethods[][2] = {
-        {0x08CAA6D0u, 0x08A2041Cu}, {0x08CAA6D8u, 0x08A20414u}, {0x08CAA6E0u, 0x08A2040Cu},
-        {0x08CAA6E8u, 0x08A20404u}, {0x08CAA6F0u, 0x08A203FCu}, {0x08CAA6F8u, 0x08A20360u},
-        {0x08CAA700u, 0x08A1FF94u}, {0x08CAA70Cu, 0x08A206E8u}, {0x08CAA718u, 0x08A20424u},
-        {0x08CAA724u, 0x08A20514u}, {0x08CAA734u, 0x08A2055Cu}, {0x08CAA740u, 0x08A205ACu},
-        {0x08CAA74Cu, 0x08A205FCu},
+        {text_08CAA6D0, 0x08A2041Cu}, {text_08CAA6D8, 0x08A20414u}, {text_08CAA6E0, 0x08A2040Cu},
+        {text_08CAA6E8, 0x08A20404u}, {text_08CAA6F0, 0x08A203FCu}, {text_08CAA6F8, 0x08A20360u},
+        {text_08CAA700, 0x08A1FF94u}, {text_08CAA70C, 0x08A206E8u}, {text_08CAA718, 0x08A20424u},
+        {text_08CAA724, 0x08A20514u}, {text_08CAA734, 0x08A2055Cu}, {text_08CAA740, 0x08A205ACu},
+        {text_08CAA74C, 0x08A205FCu},
     };
     GT_FRAME(0x20u);
-    make_script_class(game, holder, 0x08CAA6BCu, frame.at(0u), frame.at(4u));
+    make_script_class(game, holder, text_08CAA6BC, frame.at(0u), frame.at(4u));
     register_methods(game, holder, kMethods);
 }
 
 // Makes the script class of MSystemPatch in `holder` and registers its 16 methods.
 GT_FUNCTION(0x08A270ACu, func_08A270AC, Void, (Game &game, u32 holder)) {
     static constexpr u32 kMethods[][2] = {
-        {0x08CAB3F0u, 0x08A26E98u}, {0x08CAB3F8u, 0x08A26EA0u}, {0x08CAB3FCu, 0x08A26EA8u},
-        {0x08CAB404u, 0x08A2741Cu}, {0x08CAB410u, 0x08A27460u}, {0x08CAB420u, 0x08A27808u},
-        {0x08CAB42Cu, 0x08A274A8u}, {0x08CAB438u, 0x08A274F0u}, {0x08CAB444u, 0x08A26EB0u},
-        {0x08CAB454u, 0x08A26F30u}, {0x08CAB460u, 0x08A27538u}, {0x08CAB470u, 0x08A26EC4u},
-        {0x08CAB480u, 0x08A27610u}, {0x08CAB490u, 0x08A26E28u}, {0x08CAB4A0u, 0x08A276E8u},
-        {0x08CAB4B0u, 0x08A277C0u},
+        {text_08CAB3F0, 0x08A26E98u}, {text_08CAB3F8, 0x08A26EA0u}, {text_08CAB3FC, 0x08A26EA8u},
+        {text_08CAB404, 0x08A2741Cu}, {text_08CAB410, 0x08A27460u}, {text_08CAB420, 0x08A27808u},
+        {text_08CAB42C, 0x08A274A8u}, {text_08CAB438, 0x08A274F0u}, {text_08CAB444, 0x08A26EB0u},
+        {text_08CAB454, 0x08A26F30u}, {text_08CAB460, 0x08A27538u}, {text_08CAB470, 0x08A26EC4u},
+        {text_08CAB480, 0x08A27610u}, {text_08CAB490, 0x08A26E28u}, {text_08CAB4A0, 0x08A276E8u},
+        {text_08CAB4B0, 0x08A277C0u},
     };
     GT_FRAME(0x20u);
-    make_script_class(game, holder, 0x08CAB3D8u, frame.at(0u), frame.at(4u));
+    make_script_class(game, holder, text_08CAB3D8, frame.at(0u), frame.at(4u));
     register_methods(game, holder, kMethods);
 }
 

@@ -2,6 +2,7 @@
 // fetches `self` as its engine class (the *As* helpers take the native's self in a1, which these
 // calls leave untouched), converts the arguments, calls the engine and drops its holders, in the
 // original's order.
+#include "gt/globals/08CA5.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/089B.hpp"
@@ -44,7 +45,7 @@ constexpr u32 kApplyAppendSlot = 0x250u;    // option menu->apply_append(context
 constexpr u32 kDispatchEventSlot = 0x108u;  // event->dispatch() -> int
 constexpr u32 kRenderContextEvents = 0x14u;  // render context +0x14: its update context (event queue)
 constexpr u32 kCompositeChildCount = 0xF0u;
-constexpr u32 kNodePathSeparator = 0x08CA5DA8u;
+constexpr u32 kNodePathSeparator = text_08CA5DA8;
 
 // What the originals do with a null pointer: report it, and use it anyway.
 u32 checked(Game &game, u32 object) {

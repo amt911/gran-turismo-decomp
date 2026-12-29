@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A40850 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A4.hpp"
@@ -21,7 +23,7 @@ namespace {
 // Drops one reference to the string whose characters start at `data` (header 0xC bytes before) and frees it on the last one; the shared empty string is left alone.
 static void release_string_802(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -37,12 +39,12 @@ using namespace st_08A40850;
 
 // Forwards the object held in the global at 0x08CF6828 to 0x08A4076C.
 GT_FUNCTION(0x08A40850u, func_08A40850, Word, (Game &game)) {
-    return func_08A4076C(game, word(game, 0x08CF6828u));
+    return func_08A4076C(game, g_08CF6828);
 }
 
 // Forwards the object held in the global at 0x08CF6840 to 0x08A4085C.
 GT_FUNCTION(0x08A40940u, func_08A40940, Word, (Game &game)) {
-    return func_08A4085C(game, word(game, 0x08CF6840u));
+    return func_08A4085C(game, g_08CF6840);
 }
 
 // Calls 0x08A40B58 with the fixed arguments (1, 0xFFFF).
@@ -52,12 +54,12 @@ GT_FUNCTION(0x08A40BECu, func_08A40BEC, Word, (Game &game)) {
 
 // Forwards the object held in the global at 0x08CF6878 to 0x08A42028.
 GT_FUNCTION(0x08A42210u, func_08A42210, Word, (Game &game)) {
-    return func_08A42028(game, word(game, 0x08CF6878u));
+    return func_08A42028(game, g_08CF6878);
 }
 
 // Forwards the object held in the global at 0x08CF6860 to 0x08A4221C.
 GT_FUNCTION(0x08A42364u, func_08A42364, Word, (Game &game)) {
-    return func_08A4221C(game, word(game, 0x08CF6860u));
+    return func_08A4221C(game, g_08CF6860);
 }
 
 // For a positive count (argument 2): builds a text from the object in *object_slot (argument 3) through its virtual +0xC,
@@ -93,7 +95,7 @@ GT_FUNCTION(0x08A43D84u, func_08A43D84, Word, (Game &game)) {
 
 // Forwards the object held in the global at 0x08CF6894 to 0x08A442DC.
 GT_FUNCTION(0x08A443D4u, func_08A443D4, Word, (Game &game)) {
-    return func_08A442DC(game, word(game, 0x08CF6894u));
+    return func_08A442DC(game, g_08CF6894);
 }
 
 // Writes `length` bytes from `source` at `offset` of the growable buffer (data +0x14, capacity +0x18). When they do not

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A57CB0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD1.hpp"
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08CD4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08C1.hpp"
@@ -66,9 +70,9 @@ GT_FUNCTION(0x08A58E68u, func_08A58E68, Word, (Game &game, Ptr<Object_08A58DEC>,
 GT_FUNCTION(0x08A5A764u, func_08A5A764, Word, (Game &game, Ptr<Object_08A56884>, u32 size_arg)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C1E594> object = static_cast<u32>(func_08B62344(game, 0x14u));
-    object->f0 = 0x08CD1F30u;
+    object->f0 = methods_08CD1F30;
     func_08A76AA0(game, object + 4u);
-    object->f0 = 0x08CD22B8u;
+    object->f0 = methods_08CD22B8;
     put(game, frame.at(0u), size_arg);
     func_08A76AAC(game, object + 8u, frame.at(0u));
     put8(game, object + 0xCu, 0u);
@@ -126,11 +130,11 @@ GT_FUNCTION(0x08A5CCA8u, func_08A5CCA8, Word, (Game &game, Ptr<u32> self, u32 va
     args[4] = a6;
     args[5] = a7;
     func_08A5CB28(game);
-    *self = 0x08D74FDCu;
+    *self = pointer_cast<u32>(&g_08D74FDC);
     func_08A9E138(game, &block, self);
     sp = address_of(args[0]);
     func_08A9E20C(game, pointer_cast<Object_08A9E20C>(&block), value, address_of(args[0]));
-    block.f0 = 0x08CD48E0u;
+    block.f0 = methods_08CD48E0;
     func_08A9E848(game, &block.f0);
     return self;
 }

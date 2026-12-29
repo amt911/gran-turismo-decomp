@@ -185,3 +185,15 @@ One pull request for the three, because each header costs a full verdict. Part 3
 - **Not tried:** Android and Windows. The code for Windows is written and has never run. `GT_POINTER_BASE`, for a system without those addresses, is built and played here: three routes, 594 files, all equal to the checked form's.
 - **Not made:** the option that gives each request of memory to the PC's own allocator, and the example mod, which goes in `gt-mods` when this is on main.
 
+## Results: part 3 (2026-12-28)
+
+| | |
+| --- | --- |
+| Names | 12,898: 4,996 texts, 1,706 tables of methods, 4,759 variables with their type and 1,437 rows of data without a known length; about 30,000 uses |
+| Compared with the original | 31,388 of 32,851 functions compile to the same instructions; of the other 1,463, 1,452 without a new difference by random inputs and 11 that the tool cannot run, read side by side |
+| The two forms, playing | 19 routes, each in both forms: the memory, the pictures, the files and the saves are the same (110 to 313 files each) |
+| Whether the comparison can fail | with one variable eight bytes away, exactly its two words differ in each of the ten copies of the memory |
+
+- The variables stay at the addresses of the original in both forms: a saved game, the tables of the disc and the code that is not decompiled yet reach them there. The table
+  (`config/globals.tsv`) has a place for a better name and type, which the tool keeps.
+- A silent conversion between a word and a float does not compile any more in `src/`.

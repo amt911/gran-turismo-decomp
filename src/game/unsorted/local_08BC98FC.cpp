@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -55,7 +58,7 @@ void owner_release(Game &game, u32 self, u32 vtable) {
             if (first != 0u) call_virtual(game, first, 8u, {first});
             if (second != 0u) call_virtual(game, second, 0u, {second, first});
         }
-        put(game, self, 0x08CBF488u);
+        put(game, self, methods_08CBF488);
     }
     func_08B64654(game, self);
 }
@@ -64,27 +67,27 @@ void owner_release(Game &game, u32 self, u32 vtable) {
 
 // Destructor of an owner with the table 0x08CC5240: see owner_release.
 GT_FUNCTION(0x08BC98FCu, func_08BC98FC, Void, (Game &game, Ptr<Object_08B8E338> self)) {
-    owner_release(game, self, 0x08CC5240u);
+    owner_release(game, self, methods_08CC5240);
 }
 
 // Destructor of an owner with the table 0x08CC53E0: see owner_release.
 GT_FUNCTION(0x08BD24ACu, func_08BD24AC, Void, (Game &game, Ptr<Object_08BCF828> self)) {
-    owner_release(game, self, 0x08CC53E0u);
+    owner_release(game, self, methods_08CC53E0);
 }
 
 // Destructor of an owner with the table 0x08CC5570: see owner_release.
 GT_FUNCTION(0x08BD523Cu, func_08BD523C, Void, (Game &game, Ptr<Object_08BD3608> self)) {
-    owner_release(game, self, 0x08CC5570u);
+    owner_release(game, self, methods_08CC5570);
 }
 
 // Destructor of an owner with the table 0x08CC6910: see owner_release.
 GT_FUNCTION(0x08BE2E44u, func_08BE2E44, Void, (Game &game, Ptr<Object_08BE0668> self)) {
-    owner_release(game, self, 0x08CC6910u);
+    owner_release(game, self, methods_08CC6910);
 }
 
 // Destructor of an owner with the table 0x08CC68A8: see owner_release.
 GT_FUNCTION(0x08BE3A00u, func_08BE3A00, Void, (Game &game, Ptr<Object_08BE068C> self)) {
-    owner_release(game, self, 0x08CC68A8u);
+    owner_release(game, self, methods_08CC68A8);
 }
 
 } // namespace gt::game

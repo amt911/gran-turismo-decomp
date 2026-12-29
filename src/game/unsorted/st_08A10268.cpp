@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 08A10268 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08CB9.hpp"
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089F.hpp"
@@ -34,8 +41,8 @@ namespace {
 static void release_text_357(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 data = word(rt, text);
     const u32 header = data - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -79,8 +86,8 @@ GT_FUNCTION(0x08A10268u, func_08A10268, Word, (Game &game, Ptr<Object_089FF574> 
     {
         GT_FRAME(0x10u);
         const u32 owner = word(game, self + 0x74u);
-        self->f0 = 0x08CB9110u;
-        self->f38 = 0x08CB92DCu;
+        self->f0 = methods_08CB9110;
+        self->f38 = methods_08CB92DC;
         if (owner != 0u) gt_core_object_release_weak(game, owner);
         gt_core_holder_destroy(game, self + 0x70u);
         gt_core_holder_destroy(game, self + 0x6Cu);
@@ -96,13 +103,13 @@ GT_FUNCTION(0x08A11D04u, func_08A11D04, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const u32 method = self->f0->f108;
-    func_08B85EB8(game, &text, 0x08CA98D8u, frame.at(1u));
+    func_08B85EB8(game, &text, text_08CA98D8, frame.at(1u));
     call_pointer(game, method, {self, address_of(text)});
     release_text_357(game.rt, game.ctx, address_of(text), frame.at(0u));
     const u32 handle = func_08965418(game);
     replace_held_357(game.rt, game.ctx, self, handle);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08A11C60u);
-    return func_08B8A004(game, self, 0x08CF6F24u, 0x08A11A98u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08A11C60u);
+    return func_08B8A004(game, self, table_08CF6F24, 0x08A11A98u);
 }
 
 // a2 > 0 enables it; a3 is a holder of the object asked. The yes/no answer goes to byte +0x1D of the string.
@@ -160,7 +167,7 @@ GT_FUNCTION(0x08A13FC8u, func_08A13FC8, Word, (Game &game, Ptr<Object_08A12AE0> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], local_0, 0u);
     func_089C1614(game, pointer_cast<u32>(self));
-    self->f0 = 0x08CD0418u;
+    self->f0 = pointer_cast<Object_08A12AE0_0>(methods_08CD0418);
     self->fC = 0u;
     func_08B28D34(game, address_of(self->f10));
 
@@ -203,7 +210,7 @@ GT_FUNCTION(0x08A13FC8u, func_08A13FC8, Word, (Game &game, Ptr<Object_08A12AE0> 
     func_08A128E0(game, self + 0x1E0u, 0u, 0u);
     func_08ACCC38(game);
     func_08ACCBA0(game, view, 0u);
-    return func_08ACF184(game, word(game, 0x08CFFAACu), 1u);
+    return func_08ACF184(game, g_08CFFAAC, 1u);
 }
 
 // Gives the object at a0+0x18 a value: 0 when the flag in a1 (low byte) is set, otherwise the one 0x089C4FD4 reads
@@ -230,7 +237,7 @@ GT_FUNCTION(0x08A14778u, func_08A14778, Void, (Game &game, u32 owner)) {
     const Ptr<Object_08C15DA4> object = func_08A5BC20(game, 0x1B0u, 4u);
     func_08A2A154(game, pointer_cast<Object_08A2A154>(object));
     const Ptr<Object_08A1A8C0> member = address_of(object->f18);
-    object->f0 = 0x08CD04B0u;
+    object->f0 = methods_08CD04B0;
     func_08A1A914(game, member);
     func_08B28D34(game, object + 0xACu);
     func_08B28D34(game, object + 0xD8u);
@@ -240,11 +247,11 @@ GT_FUNCTION(0x08A14778u, func_08A14778, Void, (Game &game, u32 owner)) {
     put(game, object + 0x104u, 0u);
     put(game, object + 0x108u, 0u);
     put8(game, object + 0x10Cu, 0u);
-    for (u32 offset = 0u; offset < 0x80u; offset += 4u) put_unaligned(game, name + offset, word(game, 0x08C8E2B0u + offset));
-    for (u32 offset = 0u; offset < 0x20u; offset += 4u) put_unaligned(game, code + offset, word(game, 0x08C8E290u + offset));
+    for (u32 offset = 0u; offset < 0x80u; offset += 4u) put_unaligned(game, name + offset, word(game, data_08C8E2B0 + offset));
+    for (u32 offset = 0u; offset < 0x20u; offset += 4u) put_unaligned(game, code + offset, word(game, &g_08C8E290 + offset));
     gt_libc_memset(game, name, 0u, 0x80u);
     gt_libc_memset(game, code, 0u, 0x20u);
-    func_08B7C830(game, name, 0x08CA9A84u, 0x80u);
+    func_08B7C830(game, name, text_08CA9A84, 0x80u);
     object->f14 = member;
     put(game, frame.at(0u), object);
     func_08A2A218(game, owner, frame.at(0u));
@@ -256,19 +263,19 @@ GT_FUNCTION(0x08A14980u, func_08A14980, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const u32 method = self->f0->f108;
-    func_08B85EB8(game, &text, 0x08CA9A6Cu, frame.at(1u));
+    func_08B85EB8(game, &text, text_08CA9A6C, frame.at(1u));
     call_pointer(game, method, {self, address_of(text)});
     release_text_357(game.rt, game.ctx, address_of(text), frame.at(0u));
     const u32 handle = func_08A2A110(game);
     replace_held_357(game.rt, game.ctx, self, handle);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08A14940u);
-    func_08B87108(game, self, 0x08CA9AACu, 0x08A14FF0u);
-    func_08B87108(game, self, 0x08CA9AB8u, 0x08A146ECu);
-    func_08B87108(game, self, 0x08CA9AC4u, 0x08A14650u);
-    func_08B87108(game, self, 0x08CA9AD0u, 0x08A1503Cu);
-    func_08B87108(game, self, 0x08CA9AE0u, 0x08A1511Cu);
-    func_08B87108(game, self, 0x08CA9AE8u, 0x08A1424Cu);
-    return func_08B87108(game, self, 0x08CA9AF0u, 0x08A14254u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08A14940u);
+    func_08B87108(game, self, text_08CA9AAC, 0x08A14FF0u);
+    func_08B87108(game, self, text_08CA9AB8, 0x08A146ECu);
+    func_08B87108(game, self, text_08CA9AC4, 0x08A14650u);
+    func_08B87108(game, self, text_08CA9AD0, 0x08A1503Cu);
+    func_08B87108(game, self, text_08CA9AE0, 0x08A1511Cu);
+    func_08B87108(game, self, text_08CA9AE8, 0x08A1424Cu);
+    return func_08B87108(game, self, text_08CA9AF0, 0x08A14254u);
 }
 
 // When the level in a2 is positive: builds a string from the object referenced by a3 (virtual +0xC) and passes it to

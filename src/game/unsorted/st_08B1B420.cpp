@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B1B420 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D68.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08B2.hpp"
@@ -88,7 +90,7 @@ GT_FUNCTION(0x08B1E14Cu, func_08B1E14C, Word, (Game &game, Ptr<Object_08B1E14C> 
         GT_FRAME(0x10u);
         item = func_08B1E048(game, object->fC);
         if (item == 0u) {
-            if (u8_at(game, 0x08D68AE0u) != 0u) {
+            if (g_08D68AE0 != 0u) {
                 return 0x08D70000u;
             }
             item = (result = call_virtual(game, object, 0xCu, {object, 0u}).v0);
@@ -103,15 +105,15 @@ GT_FUNCTION(0x08B1E14Cu, func_08B1E14C, Word, (Game &game, Ptr<Object_08B1E14C> 
 // Static constructor / destructor of the object at 0x08D68AE8: argument 0 is 1 to build and 0 to tear down,
 // argument 1 is the priority, which must be 0xFFFF.
 GT_FUNCTION(0x08B1E484u, func_08B1E484, Word, (Game &game, u32 construct, u32 priority)) {
-    const Ptr<Object_08C4E874> object = 0x08D68AE8u;
+    const Ptr<Object_08C4E874> object = pointer_cast<Object_08C4E874>(&g_08D68AE8);
     {
         GT_FRAME(0x10u);
         if (construct == 1u) {
             if (priority != 0xFFFFu) {
                 return 0xFFFFu;
             }
-            func_08B28DCC(game, 0x08D68B00u);
-            const u32 table = 0x08D68AECu;
+            func_08B28DCC(game, &g_08D68B00);
+            const u32 table = pointer_cast<Object_08B1E14C_table>(&g_08D68AEC);
             object->f10 = table;
             object->f14 = 0u;
             object->f4 = 0u;
@@ -127,7 +129,7 @@ GT_FUNCTION(0x08B1E484u, func_08B1E484, Word, (Game &game, u32 construct, u32 pr
         }
         func_08C4E874(game, object, object->f8);
     }
-    return func_08B28DC4(game, 0x08D68B00u);
+    return func_08B28DC4(game, &g_08D68B00);
 }
 
 // Restarts the object (argument 0): notifies the old target, rebuilds it with 0x08B38568 (argument 1 passed on) under a
@@ -205,7 +207,7 @@ GT_FUNCTION(0x08B20A78u, func_08B20A78, Void, (Game &game, u32 object, Ptr<Objec
 // destroy (in reverse order), argument 1 is the priority, which must be 0xFFFF.
 GT_FUNCTION(0x08B212D8u, func_08B212D8, Word, (Game &game, u32 construct, u32 priority)) {
     u32 result = 0u;
-    const Ptr<Object_08B20D10> first = 0x08D68B50u;
+    const Ptr<Object_08B20D10> first = &g_08D68B50;
     {
         GT_FRAME(0x10u);
         if (construct != 1u) {
@@ -229,13 +231,13 @@ GT_FUNCTION(0x08B212D8u, func_08B212D8, Word, (Game &game, u32 construct, u32 pr
 // Constructor of the object in argument 0: its vtable, the members at +4, +0x34 and +0x40, and an empty holder at +0x5C.
 GT_FUNCTION(0x08B21B8Cu, func_08B21B8C, Void, (Game &game, Ptr<Object_0892B9DC> object)) {
     GT_FRAME(0x10u);
-    object->f0 = 0x08CD9538u;
+    object->f0 = methods_08CD9538;
     func_08B28DCC(game, address_of(object->f4));
     object->f4.f28.f0 = 0u;
     object->f4.f28.f4 = 0u;
     func_08C4FB18(game, object + 0x34u, object);
     func_08C4FB30(game, object + 0x40u);
-    const u32 table = 0x08D68B7Cu;
+    const u32 table = pointer_cast<Object_08B1EB50_old_table>(&g_08D68B7C);
     object->f4.f28.f2C.f8.f0 = table;
     put(game, object + 0x6Cu, 0u);
     object->f4.f28.f2C.f4 = table;

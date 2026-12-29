@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/08B9.hpp"
@@ -46,7 +50,7 @@ void release(Game &game, u32 control) {
 
 // ---- 0x08874C04 ----
 GT_FUNCTION(0x08874C04u, func_08874C04, Word, (Game &game, Ptr<Object_08874C04> self, Ptr<Object_0886AF24> loader, Ptr<u8> path)) {
-    constexpr u32 kEmptyText = 0x08D75298u;
+    constexpr u32 kEmptyText = data_08D75298;
     GT_FRAME(0x240u);
     GT_LOCAL(u32[2], holder, 0u);
     const u32 prefix = frame.at(8u);
@@ -58,7 +62,7 @@ GT_FUNCTION(0x08874C04u, func_08874C04, Word, (Game &game, Ptr<Object_08874C04> 
 
     if ((u16_at(game, member->f0 + 0x26u) & 1u) != 0u) {
         const Ptr<Object_08B973D0> object = static_cast<u32>(func_08B62344(game, 0x68u));
-        object->f0 = 0x08CBFB30u;
+        object->f0 = pointer_cast<Object_08B973E0_table>(methods_08CBFB30);
         object->f4 = 0u;
         object->f8 = 0u;
         object->fC = kEmptyText + 0xCu;
@@ -67,11 +71,11 @@ GT_FUNCTION(0x08874C04u, func_08874C04, Word, (Game &game, Ptr<Object_08874C04> 
         put8(game, object + 0x24u, 0u);
         put8(game, object + 0x25u, 0u);
         const u32 bits = object->f24;
-        object->f0 = 0x08CBFAF0u;
+        object->f0 = pointer_cast<Object_08B973E0_table>(methods_08CBFAF0);
         object->f24 = bits & ~0x10000u;
         holder[0] = object;
         const Ptr<Object_08B977DC> control = static_cast<u32>(func_08B62344(game, 0x10u));
-        control->f0 = 0x08CBFBB0u;
+        control->f0 = methods_08CBFBB0;
         control->f4 = 1u;
         control->fC = object;
         control->f8 = 1u;
@@ -125,12 +129,12 @@ GT_FUNCTION(0x08874C04u, func_08874C04, Word, (Game &game, Ptr<Object_08874C04> 
 
     Ptr<u8> name = path;
     Ptr<u8> extra = 0u;
-    if (gt_libc_strcmp(game, prefix, 0x08C9F99Cu) == 0u) {
-        gt_libc_sprintf(game, first_name, 0x08C9F9A4u, body);
+    if (gt_libc_strcmp(game, prefix, text_08C9F99C) == 0u) {
+        gt_libc_sprintf(game, first_name, text_08C9F9A4, body);
         const u32 present = func_0886AF64(game, loader);
         name = first_name;
         if (present != 0u) {
-            gt_libc_sprintf(game, second_name, 0x08C9F9B8u, body);
+            gt_libc_sprintf(game, second_name, text_08C9F9B8, body);
             extra = second_name;
         }
     }
@@ -204,7 +208,7 @@ GT_FUNCTION(0x088D81C4u, func_088D81C4, Word, (Game &game, Ptr<Object_088D81C4> 
 
                     const Ptr<Object_08BAEEBC> node = static_cast<u32>(func_08B62344(game, 0x18u));
                     node->f4 = 1u;
-                    node->f0 = 0x08CC2F90u;
+                    node->f0 = methods_08CC2F90;
                     node->fC = value;
                     node->f8 = 1u;
                     node->f10 = object;

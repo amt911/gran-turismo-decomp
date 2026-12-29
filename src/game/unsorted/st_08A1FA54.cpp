@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08A1FA54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAB.hpp"
+#include "gt/globals/08CAD.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/types/08A3.hpp"
@@ -29,8 +34,8 @@ namespace {
 // Drops the script string whose characters start at `text` (header at text - 0xC); the shared empty string is left alone.
 static void release_text_r344(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
     const u32 block = text - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (block == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);
+    if (block == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {block, allocator});
 }
@@ -86,7 +91,7 @@ GT_FUNCTION(0x08A25C7Cu, MUnit_GetTorqueForDisplay, Void, (Game &game, u32 desti
     const Ptr<Object_08A25C7C_object> object = list->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const float value = call_pointer(game, object->f0->f54, {object}).f0;
-    const float scaled = UnitSystem_get_torque_for_display(game, 0x08D6950Cu, value);
+    const float scaled = UnitSystem_get_torque_for_display(game, &g_08D6950C, value);
     const u32 whole = static_cast<u32>(gt::trunc_word(scaled + 0.5f));
     adhoc_new_integer_object(game, address_of(local_0), whole);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
@@ -101,7 +106,7 @@ GT_FUNCTION(0x08A265F8u, MUnit_GetVelocityString, Void, (Game &game, u32 destina
     const u32 object = handle_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     float value = call_slot(game, object, 0x54u, {object}).f0;
-    constexpr u32 kUnit = 0x08D6950Cu;
+    constexpr u32 kUnit = &g_08D6950C;
     const u32 unit = word(game, kUnit);
     if (unit != 0u) value = UnitSystem_get_velocity_for_display(game, kUnit, value * float_of(0x3E8E38E4u));
     const u32 suffix = UnitSystem_get_unit_of_velocity(game, kUnit);
@@ -109,7 +114,7 @@ GT_FUNCTION(0x08A265F8u, MUnit_GetVelocityString, Void, (Game &game, u32 destina
     GT_LOCAL(u32, converted, 4u);
     GT_LOCAL(u32, holder, 8u);
     GT_LOCAL(u8, text, 0xCu);
-    gt_libc_sprintf(game, address_of(text), 0x08CAB284u, tenths, suffix);
+    gt_libc_sprintf(game, address_of(text), text_08CAB284, tenths, suffix);
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&converted), &text, frame.at(1u));
     func_08A6D2D4(game, &holder, &converted);
     if (destination != address_of(holder)) gt_core_holder_reset(game, destination, holder);
@@ -154,7 +159,7 @@ GT_FUNCTION(0x08A3676Cu, MSound_load, Word, (Game &game, u32, u32 name, s32 coun
         func_08A354EC(game, &local_4, name);
         const Ptr<Object_08A34DBC> found = local_4;
         if (found == 0u) gt_core_null_object_check(game);
-        func_08A35160(game, found, 0x08CAD024u);
+        func_08A35160(game, found, text_08CAD024);
         gt_core_holder_destroy(game, &local_4);
     }
     return gt_core_holder_destroy(game, &local_C);
@@ -165,13 +170,13 @@ GT_FUNCTION(0x08A37DD0u, func_08A37DD0, Word, (Game &game, u32 a0)) {
     const u32 flag = a0 & 0xFFu;
     GT_FRAME(0x10u);
     if (flag != 0u) {
-        put(game, 0x08CF6750u, 0u);
-    } else if (word(game, 0x08CF6750u) == 0u) {
+        g_08CF6750 = 0u;
+    } else if (g_08CF6750 == 0u) {
         const Ptr<Object_08A37D58> object = func_08A5BC20(game, 0x9DCu, 4u);
         func_08A37D94(game, object);
-        put(game, 0x08CF6750u, object);
+        g_08CF6750 = object;
     }
-    return word(game, 0x08CF6750u);
+    return g_08CF6750;
 }
 
 } // namespace gt::game

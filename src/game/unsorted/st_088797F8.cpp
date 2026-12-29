@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088797F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/functions/0886.hpp"
@@ -36,7 +37,7 @@ GT_FUNCTION(0x088797F8u, func_088797F8, Void, (Game &game, Ptr<Object_088756F0> 
     const u32 data = text.f0;
     const u32 header = data - 0xCu;
       // the shared empty header, which is never released
-    if (header != 0x08D75298u && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (header != data_08D75298 && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B93554(game, header);
     }
 }

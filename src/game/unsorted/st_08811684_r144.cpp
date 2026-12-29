@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08811684 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C87.hpp"
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/functions/0881.hpp"
@@ -32,10 +35,10 @@ GT_FUNCTION(0x08817A68u, func_08817A68, Word, (Game &game, u32 selector, u32 cod
             return 1u;
         }
         if (code != 0xFFFFu) return 0xFFFFu;
-        func_08B2095C(game, 0x08CE2AA4u, 0x08C87DD0u, 5u);
-        func_08B2095C(game, 0x08CE2A9Cu, 0x08C87DA8u, 5u);
+        func_08B2095C(game, &g_08CE2AA4, data_08C87DD0, 5u);
+        func_08B2095C(game, &g_08CE2A9C, data_08C87DA8, 5u);
     }
-    return func_08A92114(game, 0x08CE2A80u, 0x08C98D3Cu, 0x1Cu, 0x08817A1Cu, 0x08818C2Cu, 0x08817A40u);
+    return func_08A92114(game, &g_08CE2A80, text_08C98D3C, 0x1Cu, 0x08817A1Cu, 0x08818C2Cu, 0x08817A40u);
 }
 
 // For every row (0x22 bytes, pointer at table + 0x30, row count at table + 0) and each of its 32 entries with a flag nibble set, counts
@@ -56,7 +59,7 @@ GT_FUNCTION(0x0881B820u, func_0881B820, Word, (Game &game, Ptr<Object_0881A880> 
                 if ((record->f2[entry] & 0xFu) == 0u) continue;
                 const u32 key = record->f0;
                 // A nonzero answer ends the row.
-                if (func_0892C810(game, 0x08C98F20u, record, key, 0u) != 0u) break;
+                if (func_0892C810(game, text_08C98F20, record, key, 0u) != 0u) break;
                 // a1 is left as the previous call left it.
                 const s32 known = signed_of(func_0881A8C0(game, self, record, key, 0u, entry));
                 if (known > 0) continue;

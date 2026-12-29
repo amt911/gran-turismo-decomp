@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CD7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
@@ -19,7 +22,7 @@ namespace {
 // Destroys the object at self: resets its vtable, releases its subobject members and fields, and optionally frees the subobject.
 u32 destroy_body(Game &game, u32 self, bool delete_inner) {
     GT_FRAME(0x20u);
-    put(game, self, 0x08CBF748u);
+    put(game, self, methods_08CBF748);
     func_0886BF44(game, self, 0u);
     for (u32 round = 0u; round != 4u; ++round) func_0886B600(game);
     const u32 inner = word(game, self + 4u);
@@ -35,9 +38,9 @@ u32 destroy_body(Game &game, u32 self, bool delete_inner) {
     func_08B93D3C(game, inner + 0x1DCu, word(game, inner + 0x1DCu + 8u));
     func_08B95080(game, inner + 0x1C4u, word(game, inner + 0x1C4u + 8u));
     const u32 first_block = word(game, inner + 0x13Cu);
-    put(game, inner + 0xF8u, 0x08CC6850u);
+    put(game, inner + 0xF8u, methods_08CC6850);
     if (first_block != 0u) release_block(game, first_block);
-    put(game, part, 0x08CC6838u);
+    put(game, part, methods_08CC6838);
     func_08B28DC4(game, part + 0x18u);
     const u32 second_block = word(game, part + 0x10u);
     if (second_block != 0u) release_block(game, second_block);
@@ -47,10 +50,10 @@ u32 destroy_body(Game &game, u32 self, bool delete_inner) {
     if (fourth_block != 0u) release_block(game, fourth_block);
     func_0887D4EC(game, inner + 0x88u);
     func_0890AFC0(game, inner + 0x60u);
-    put(game, inner + 0x38u, 0x08CBFF08u);
+    put(game, inner + 0x38u, methods_08CBFF08);
     func_0887C8E8(game, inner + 0x3Cu);
-    put(game, inner + 0x38u, 0x08CD7118u);
-    put(game, inner, 0x08CBF758u);
+    put(game, inner + 0x38u, methods_08CD7118);
+    put(game, inner, methods_08CBF758);
     func_08B1FD74(game, inner);
     if (delete_inner) func_08B64654(game, inner);
     return inner;

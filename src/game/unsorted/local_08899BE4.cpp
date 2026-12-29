@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/08A5.hpp"
@@ -35,7 +37,7 @@ void set_up_screen_state(Game &game) {
         for (const u32 state : {3u, 4u, 5u, 6u}) func_08B55AAC(game, state, 0u);
         func_08B55AAC(game, 0u, 1u);
         func_08B55AAC(game, 8u, 0u);
-        func_08B55AF8(game, 0u, 0x08CDD0A0u, 3u, 4u);
+        func_08B55AF8(game, 0u, data_08CDD0A0, 3u, 4u);
         func_08B55924(game, 0u, 4u, 2u);
         const float next_f0_2 = 1.0f;
         const float next_f1_2 = 1.0f;
@@ -208,7 +210,7 @@ u32 find_matching_index(Game &game, u32 list, u32 text, s32 first, s32 span) {
         func_08A76AA0(game, address_of(local_0));
         func_08A76ABC(game, pair_a, text);
         func_08A76ABC(game, pair_b, word(game, list + 0x14u) + offset);
-        func_08A7858C(game, address_of(local_0), 0x08CF6FC0u, 2u, pair_a);
+        func_08A7858C(game, address_of(local_0), table_08CF6FC0, 2u, pair_a);
         const u32 object = local_0;
         if (object == 0u) gt_core_null_object_check(game);
         const bool found = call_pointer(game, word(game, word(game, object) + 0x30u), {object}).v0 != 0u;

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/functions/0889.hpp"
@@ -34,10 +37,10 @@ GT_FUNCTION(0x0889436Cu, func_0889436C, Word, (Game &game, Ptr<Object_0889436C> 
     const Ptr<Object_0889436C_copy> node = static_cast<u32>(func_08B62344(game, 0x24u));
     node->f1C = 0u;
     self->f0 = node;
-    singleton_once(game, 0x08D75EC8u, 0x08D75ED0u, 0x08CC1DD8u);
+    singleton_once(game, data_08D75EC8, &g_08D75ED0, methods_08CC1DD8);
     const Ptr<Object_0889436C_src> src = a1in->f0;
     const Ptr<Object_0889436C_copy> copy = self->f0;
-    self->f4 = 0x08D75ED0u;
+    self->f4 = &g_08D75ED0;
     for (u32 block = 0u; block < 0x20u; block += 0x10u) {
         const u32 first = word(game, src + block);
         const u32 second = word(game, src + block + 4u);
@@ -62,14 +65,14 @@ GT_FUNCTION(0x088A78D4u, func_088A78D4, Word, (Game &game, Ptr<Object_088A78D4> 
     if (next_a2 != 0u) {
         obj = func_08B2B3EC(game, 0x4D8u);
         func_088A73E4(game, obj);
-        Ptr<Object_088A5450>(obj)->f0 = 0x08CC2BE8u;
+        Ptr<Object_088A5450>(obj)->f0 = methods_08CC2BE8;
     } else {
         obj = static_cast<u32>(func_08B62344(game, 0x4D8u));
         func_088A7310(game, obj);
     }
     out->f0 = obj;
-    singleton_once(game, 0x08D75F28u, 0x08D75F30u, 0x08CC2C00u);
-    out->f4 = 0x08D75F30u;
+    singleton_once(game, &g_08D75F28, &g_08D75F30, methods_08CC2C00);
+    out->f4 = &g_08D75F30;
     frame.close();
     return func_088A5450(game, out->f0, a1in->f0);
 }

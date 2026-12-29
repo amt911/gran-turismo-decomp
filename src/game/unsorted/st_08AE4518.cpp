@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AE4518 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -68,7 +71,7 @@ GT_FUNCTION(0x08AE5BA8u, func_08AE5BA8, Void, (Game &game, Ptr<Object_08AE3678> 
 // answers the record, or 0 (first reporting through 0x08AD83B8 when a1 is non-null and 0x08CDFB3C bit 1 is set).
 GT_FUNCTION(0x08AE655Cu, func_08AE655C, Word, (Game &game, s32 index, u32 reporter)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE655C_table> table = 0x08D40978u;
+    const Ptr<Object_08AE655C_table> table = pointer_cast<Object_08AE655C_table>(&g_08D40978);
     if (index >= 0) {
         const s32 last = static_cast<s32>(table->f28 - 1u);
         if (!(last < index)) {
@@ -78,8 +81,8 @@ GT_FUNCTION(0x08AE655Cu, func_08AE655C, Word, (Game &game, s32 index, u32 report
             }
         }
     }
-    if (reporter != 0u && (word(game, 0x08CDFB3Cu) & 2u) != 0u) {
-        func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C91908u, 0x17Cu, 0x08C91914u);
+    if (reporter != 0u && (g_08CDFB3C->f0 & 2u) != 0u) {
+        func_08AD83B8(game, g_08CDFB44, text_08C91908, 0x17Cu, text_08C91914);
     }
     return 0u;
 }

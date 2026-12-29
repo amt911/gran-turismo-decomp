@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BC3CE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CCF.hpp"
 #include "gt/types/08A0.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/08BC.hpp"
@@ -68,7 +71,7 @@ using namespace st_08BC3CE8_r549;
 GT_FUNCTION(0x08BC3CE8u, func_08BC3CE8, Word, (Game &game, u32, Ptr<Object_08BC3CE8_1> slot, Ptr<Object_08BC3CE8_2> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE560> object = static_cast<u32>(func_08B62344(game, 0x14u));
-    object->f0 = 0x08CC4D00u;
+    object->f0 = pointer_cast<Object_08BC3CE8_vtable>(methods_08CC4D00);
     const u32 first = source->f0;
     const u32 second = source->f4;
     const u32 third = source->f8;
@@ -93,7 +96,7 @@ GT_FUNCTION(0x08BC3CE8u, func_08BC3CE8, Word, (Game &game, u32, Ptr<Object_08BC3
 GT_FUNCTION(0x08BC3F18u, func_08BC3F18, Word, (Game &game, u32, Ptr<Object_08BC3F18_1> slot, Ptr<Object_08BC3F18_2> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE628> object = static_cast<u32>(func_08B62344(game, 0x14u));
-    object->f0 = 0x08CC4458u;
+    object->f0 = pointer_cast<Object_08BC3F18_vtable>(methods_08CC4458);
     const u32 first = source->f0;
     const u32 second = source->f4;
     const u32 third = source->f8;
@@ -163,7 +166,7 @@ GT_FUNCTION(0x08BD837Cu, func_08BD837C, Void, (Game &game, Ptr<Object_08BD837C> 
     }
     const Ptr<Object_08BD6718> created = static_cast<u32>(func_08B62344(game, 0x18u));
     created->f4 = 1u;
-    created->f0 = 0x08CC55E0u;
+    created->f0 = methods_08CC55E0;
     created->f8 = 1u;
     created->fC = handle;
     created->f10 = owner;
@@ -222,7 +225,7 @@ GT_FUNCTION(0x08BDE2F0u, func_08BDE2F0, Void, (Game &game, Ptr<Object_08BDE18C_2
 // Then 0x089D6684 destroys the temporary, and its result is returned.
 GT_FUNCTION(0x08BE81A0u, func_08BE81A0, Word, (Game &game, Ptr<Object_08A04C14> self, u32 index)) {
     const Ptr<Object_08BE6244> container = address_of(self->fA8);
-    const u32 vtable = 0x08CCFF88u;
+    const u32 vtable = pointer_cast<Object_08BC3F18_vtable>(methods_08CCFF88);
     GT_FRAME(0x70u);
     const u32 temporary = frame.at(0u);
     func_089D76A8(game, temporary);

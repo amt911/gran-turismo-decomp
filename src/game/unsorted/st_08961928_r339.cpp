@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08961928 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/shared.hpp"
@@ -89,7 +90,7 @@ GT_FUNCTION(0x08961928u, func_08961928, Void, (Game &game, Ptr<Object_088D8B20_1
     const Ptr<Object_08BE0828_2> self = static_cast<u32>(func_08B62344(game, 0x6Cu));
     func_08AC0640(game, pointer_cast<Object_08AC0640>(self));
     self->f30 = 0x08BE27C4u;
-    self->f0 = 0x08CC68D0u;
+    self->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC68D0);
     self->f38 = block;
     self->f20 = 0u;
     self->f24 = 0u;
@@ -120,7 +121,7 @@ GT_FUNCTION(0x08961928u, func_08961928, Void, (Game &game, Ptr<Object_088D8B20_1
     const Ptr<Object_08BE0668> wrapper = static_cast<u32>(func_08B62344(game, 0x14u));
     wrapper->f4 = 1u;
     wrapper->f8 = 1u;
-    wrapper->f0 = 0x08CC6910u;
+    wrapper->f0 = methods_08CC6910;
     wrapper->fC = self;
     wrapper->f10 = control;
     add_control_reference_r339(game.rt, game.ctx, control);

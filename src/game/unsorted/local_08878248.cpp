@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08C2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/0887.hpp"
@@ -53,7 +55,7 @@ u32 copy_record(Runtime &rt, u32 source, u32 destination) {
 void release_tail(Game &game, u32 slot, u32 frame_slot) {
     const u32 value = word(game, slot);
     const u32 header = value - 0xCu;
-    if (header == 0x08D75298u) {
+    if (header == data_08D75298) {
         return;
     }
     const s32 released = static_cast<s32>(func_08B60804(game, value - 4u, 0xFFFFFFFFu));
@@ -185,7 +187,7 @@ GT_FUNCTION(0x08A6FC50u, func_08A6FC50, Word, (Game &game, Ptr<Object_08A6BF88> 
     const u32 data = text.f0;
     {
         const u32 representation = data - 0xCu;
-        if (representation != 0x08D74FD0u) {
+        if (representation != &g_08D74FD0) {
             const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) func_08B8542C(game, representation);
         }

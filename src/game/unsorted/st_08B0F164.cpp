@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B0F164 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
@@ -19,9 +21,9 @@ using namespace structured;
 // Sets vtable 0x08CD7CA8, runs 0x08B10F7C(self) and 0x08B28BE0(self + 0x64), installs vtable 0x08CD7C98 at the
 // sub-objects +0x58, +0x4C, +0x40 (each through 0x08B1FD74), then 0x08B28BE0(self + 0x14) and tails 0x08B64654(self).
 static void reset_object_406(Game &game, u32 self) {
-    constexpr u32 kMarker = 0x08CD7C98u;
+    constexpr u32 kMarker = methods_08CD7C98;
     GT_FRAME(0x10u);
-    put(game, self, 0x08CD7CA8u);
+    put(game, self, methods_08CD7CA8);
     func_08B10F7C(game, self);
     func_08B28BE0(game);
     for (const u32 offset : {0x58u, 0x4Cu, 0x40u}) {
@@ -96,13 +98,13 @@ GT_FUNCTION(0x08B10B38u, func_08B10B38, Void, (Game &game, Ptr<Object_08B10A7C> 
 // returns 1 when any call returned nonzero, else 0.
 GT_FUNCTION(0x08B113B4u, func_08B113B4, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    func_08B34888(game, 0x08D47468u);
+    func_08B34888(game, &g_08D47468);
     u32 any = 0u;
-    for (Ptr<Object_08B113B4_node> node = word(game, 0x08D47460u); node != 0u; node = node->f8) {
+    for (Ptr<Object_08B113B4_node> node = g_08D47460; node != 0u; node = node->f8) {
         const u32 object = node->f0;
         if (call_virtual(game, object, 0x30u, {object}).v0 != 0u) any = 1u;
     }
-    func_08B34B24(game, 0x08D47468u);
+    func_08B34B24(game, &g_08D47468);
 }
 
 // Constructor of the object at `self`: resets it like 08B11918 (0x08CD7CA8, sub-objects, 0x08B64654 tail).

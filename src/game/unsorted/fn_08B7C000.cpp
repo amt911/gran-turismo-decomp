@@ -1,4 +1,5 @@
 // Functions from 08B7C000 on, in address order.
+#include "gt/globals/08C96.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08B7.hpp"
 #include "gt/types/shared.hpp"
@@ -14,7 +15,7 @@ using namespace structured;
 // (signed) values differ, at the byte n - 1, or when the byte of s1 is zero or the byte of s2 is zero; v0 = lowered(last byte of s1) - lowered(last byte of s2) (zero-extended). n == 0 returns v0 = 0.
 // Branches the routes do not take (checked against the asm by hand): n == 0, the exit at the last of n bytes, the exits on a zero byte of either string, and the upper-case adjustment (+0x20): every compared case ended at the first pair whose lowered bytes differ and with no upper-case letter in the (sign-extended) first pass.
 GT_FUNCTION(0x08B7C598u, func_08B7C598, Word, (Game &game, u32 first, u32 second, u32 count)) {
-    const u32 kTable = 0x08C96BD9u;
+    const u32 kTable = table_08C96BD9;
     if (count == 0u) {
         return 0u;
     }
@@ -131,7 +132,7 @@ GT_FUNCTION(0x08B7E564u, func_08B7E564, DoubleWord, (Game &game, u32 errno_out, 
     GT_LOCAL(u32, local_4, 4u);
     // The errno pointer and the sign stay in the frame and are read back after the calls.
     local_4 = errno_out;
-    constexpr Ptr<u8> character_classes = 0x08C96BD9u;  // bit 0 upper case, bit 1 lower case, bit 2 digit, bit 3 space
+    constexpr Ptr<u8> character_classes = table_08C96BD9;  // bit 0 upper case, bit 1 lower case, bit 2 digit, bit 3 space
 
     u32 cursor = text;
     s32 character = *Ptr<s8>{cursor};
@@ -217,7 +218,7 @@ GT_FUNCTION(0x08B7E89Cu, func_08B7E89C, Word, (Game &game, u32 a0, u32 a1, u32 a
 
 // func_08B7E8A4(i) -> i + 32 when bit 0 of the byte at 0x08C96BD9 + i is set, else i.
 GT_FUNCTION(0x08B7E8A4u, func_08B7E8A4, Word, (Game &game, u32 a0)) {
-    return (u8_at(game, 0x08C96BD9u + a0) & 1u) != 0u ? a0 + 32u : a0;
+    return (table_08C96BD9[a0] & 1u) != 0u ? a0 + 32u : a0;
 }
 
 GT_FUNCTION(0x08B7E8C8u, func_08B7E8C8, Void, (Game &)) {

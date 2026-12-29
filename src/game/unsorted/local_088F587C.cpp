@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CE9.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0894.hpp"
@@ -46,7 +47,7 @@ GT_FUNCTION(0x088F587Cu, func_088F587C, Void, (Game &game, Ptr<Object_088F587C> 
         float scale = state->f104;
         if (reduced != 0u) scale = scale * 0.8f;
         const u32 offset = group * 132u;
-        constexpr u32 curves = 0x08CE9C88u;
+        constexpr u32 curves = &g_08CE9C88;
         const float across = func_089467AC(game, curves + offset + 0x20u, scale);
         const float along = func_089467AC(game, curves + offset + 0x6Cu, state->f100);
         const Ptr<Object_088F587C_settings> settings = curves + offset;

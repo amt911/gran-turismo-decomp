@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9B.hpp"
+#include "gt/globals/08CB5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
@@ -188,11 +190,11 @@ void insert_aux_void(Game &game, u32 vec, u32 position, u32 value, const InsertA
 } // namespace
 
 GT_FUNCTION(0x08B8D028u, func_08B8D028, Void, (Game &game, Ptr<Object_08B8D028> vec, Ptr<Object_08B8D028_1> position, Ptr<Object_08B8D028_2> value)) {
-    insert_aux_void(game, vec, position, value, InsertAux{2u, 1u, 0x7FFFFFFFu, 0x08C9BA58u, 0x08B8CFF0u, 0x08B8CFE0u});
+    insert_aux_void(game, vec, position, value, InsertAux{2u, 1u, 0x7FFFFFFFu, text_08C9BA58, 0x08B8CFF0u, 0x08B8CFE0u});
 }
 
 GT_FUNCTION(0x08C4F48Cu, func_08C4F48C, Word, (Game &game, Ptr<Object_08C4F48C> vec, Ptr<Object_08C4F48C_1> position, Ptr<Object_08C4F48C_2> value)) {
-    return insert_aux(game, vec, position, value, InsertAux{8u, 3u, 0x1FFFFFFFu, 0x08CB539Cu, 0x08C4F17Cu, 0x08C4F16Cu});
+    return insert_aux(game, vec, position, value, InsertAux{8u, 3u, 0x1FFFFFFFu, text_08CB539C, 0x08C4F17Cu, 0x08C4F16Cu});
 }
 
 } // namespace gt::game

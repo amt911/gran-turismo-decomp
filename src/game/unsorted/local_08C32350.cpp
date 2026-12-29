@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08C3.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -16,7 +17,7 @@ namespace {
 void release_string(Game &game, u32 slot, u32 frame_base) {
     const u32 text = word(game, slot);
     const u32 rep = text - 0xCu;
-    if (rep == 0x08D74FD0u) return;
+    if (rep == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, rep);
 }
@@ -59,7 +60,7 @@ GT_FUNCTION(0x08C33268u, func_08C33268, Void, (Game &game, Ptr<Object_08C33268>,
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, key, 0xCu);
-    key = 0x08D74FDCu;
+    key = &g_08D74FDC;
     func_08C32AAC(game, a1, &key);
     const Ptr<Object_08C33268_object> object = out->f0;
     if (object == 0u) {

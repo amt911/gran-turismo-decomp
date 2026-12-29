@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/functions/0883.hpp"
@@ -18,7 +19,7 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+constexpr u32 kEmptyStringRep = &g_08D74FD0;
 
 void release_string(Game &game, u32 data) {
     const u32 rep = data - 12u;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BB6BFC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -16,9 +17,9 @@ using namespace structured;
 // neighbours; the allocator state at 0x08D75F5C is set up on first use.
 GT_FUNCTION(0x08BB6BFCu, func_08BB6BFC, Void, (Game &game, u32 pointer)) {
     GT_FRAME(0x10u);
-    constexpr Ptr<s8> guard = 0x08D75F50u;
-    constexpr Ptr<Object_08BB6BFC_state> state = 0x08D75F5Cu;
-    constexpr Ptr<Object_08BB6BFC_block> sentinel = 0x08D75F68u;
+    constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D75F50);
+    constexpr Ptr<Object_08BB6BFC_state> state = pointer_cast<Object_08BB6BFC_state>(&g_08D75F5C);
+    constexpr Ptr<Object_08BB6BFC_block> sentinel = pointer_cast<Object_08BB6BFC_block>(&g_08D75F68);
       // the `lui` of the guard's address
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
         state->f18 = 0x1001u;

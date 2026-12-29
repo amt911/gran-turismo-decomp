@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BDD458 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/types/08BD.hpp"
 #include "gt/types/08BE.hpp"
@@ -33,12 +35,12 @@ static void destroy_members_660(Runtime &rt, AllegrexContext &ctx, u32 first) {
 
 // The destructor part 08BDD458 and 08BDD558 share: both member arrays go and ten vtable words drop to the base one.
 static void destroy_arrays_660(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    put(rt, object, 0x08CC5FC0u);
-    give(ctx, 0x08CC5FC0u);
+    put(rt, object, methods_08CC5FC0);
+    give(ctx, methods_08CC5FC0);
     if (object + 0x264u != 0u) destroy_members_660(rt, ctx, object + 0x264u);
     give(ctx, object + 0x1E0u);
     if (object + 0x1E0u != 0u) destroy_members_660(rt, ctx, object + 0x1E0u);
-    const u32 base_vtable = 0x08CC6130u;
+    const u32 base_vtable = methods_08CC6130;
     give(ctx, base_vtable);
     for (const u32 offset : {0x10u, 0x1A0u, 0x174u, 0x144u, 0x118u, 0xECu, 0xC0u, 0x94u, 0x68u, 0x3Cu}) {
         put(rt, object + offset, base_vtable);
@@ -133,7 +135,7 @@ GT_FUNCTION(0x08BDDC68u, func_08BDDC68, Void, (Game &game, Ptr<Object_0892A58C> 
 GT_FUNCTION(0x08BE0128u, func_08BE0128, Void, (Game &game, Ptr<Object_08961468> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CC6838u;
+        object->f0 = methods_08CC6838;
         func_08B28DC4(game, object + 0x18u);
         release_block(game, object->f10);
         release_block(game, object->f8);
@@ -146,7 +148,7 @@ GT_FUNCTION(0x08BE0724u, func_08BE0724, Void, (Game &game, Ptr<Object_08BE06B0> 
     {
         GT_FRAME(0x10u);
         const u32 flags = object->f10;
-        object->f0 = 0x08CC68C0u;
+        object->f0 = methods_08CC68C0;
         const u32 adjustment = static_cast<u32>(signed_of(flags) >> 1);
         const Ptr<Object_08BE0724_target> target = object->f8 + adjustment;
         u32 method = 0u;
@@ -157,7 +159,7 @@ GT_FUNCTION(0x08BE0724u, func_08BE0724, Void, (Game &game, Ptr<Object_08BE06B0> 
             method = object->fC;
         }
         call_pointer(game, method, {target, adjustment});
-        object->f0 = 0x08CC52E0u;
+        object->f0 = methods_08CC52E0;
     }
     func_08B64654(game, object);
 }

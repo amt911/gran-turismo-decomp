@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B1E390 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
@@ -24,7 +25,7 @@ GT_FUNCTION(0x08B1E390u, func_08B1E390, Word, (Game &game, Ptr<u8> self, u32 a1)
     if (self != 0u) {
         result = 1u;
         if (func_08B7DF7C(game, pointer_cast<s8>(self), 0u, 0xAu) == 0u) {
-            static constexpr u32 strings[4] = {0x08CB5374u, 0x08CB537Cu, 0x08CB5380u, 0x08CB5388u};
+            static constexpr u32 strings[4] = {text_08CB5374, text_08CB537C, text_08CB5380, text_08CB5388};
             result = 0u;
             for (const u32 string : strings) {
                 if (static_cast<u32>(func_08B7B8C4(game, self, string)) == 0u) {

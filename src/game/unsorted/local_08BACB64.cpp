@@ -1,4 +1,10 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/08AF.hpp"
@@ -43,7 +49,7 @@ void release_holder(Game &game, u32 holder) {
 
 void release_string(Game &game, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D75298u) return;
+    if (header == data_08D75298) return;
     if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B93554(game, header);
 }
@@ -53,7 +59,7 @@ void release_string(Game &game, u32 data, u32 scratch) {
 // 0x08CC3000 at the end, and the last holder at 0x24 only releases its +8 count through the +0xC virtual. v0 = 0x08CC3000.
 u32 destroy_chain_08BE(Game &game, u32 self) {
     GT_FRAME(0x20u);
-    put(game, self, 0x08CC6868u);
+    put(game, self, methods_08CC6868);
     release_holder(game, word(game, self + 0x84u));
     release_holder(game, word(game, self + 0x7Cu));
     release_holder(game, word(game, self + 0x74u));
@@ -61,19 +67,19 @@ u32 destroy_chain_08BE(Game &game, u32 self) {
     release_holder(game, word(game, self + 0x4Cu));
     release_holder(game, word(game, self + 0x44u));
     release_holder(game, word(game, self + 0x3Cu));
-    put(game, self, 0x08CC6888u);
+    put(game, self, methods_08CC6888);
     release_holder(game, word(game, self + 0x2Cu));
     const u32 last = word(game, self + 0x24u);
     if (last != 0u && own_count_down(game, last + 8u)) call_vtable(game, last, 0xCu);
-    put(game, self, 0x08CC3000u);
-    return 0x08CC3000u;
+    put(game, self, methods_08CC3000);
+    return methods_08CC3000;
 }
 
 // 0x08BD9C44 / 0x08BDA004 (a0 = the object): the same chain shape with 0x168, 0x160, 0x154, 0x14C, 0x144, the string block at
 // 0x54, 0x50, 0x48 and 0x3C (the vtable 0x08CC5588 is installed first), then a call of 0x08BD6D84(this) and — for 0x08BDA004 only — 0x08B64654(this), whose result is v0.
 void destroy_chain_08BD_void(Game &game, u32 self, bool trailing) {
     GT_FRAME(0x20u);
-    put(game, self, 0x08CC5588u);  // the class's vtable, before the members go
+    put(game, self, methods_08CC5588);  // the class's vtable, before the members go
     release_holder(game, word(game, self + 0x168u));
     release_holder(game, word(game, self + 0x160u));
     release_holder(game, word(game, self + 0x154u));
@@ -108,12 +114,12 @@ GT_FUNCTION(0x08BACB64u, func_08BACB64, Void, (Game &game, Ptr<Object_08BACAE8> 
         }
     }
     for (const u32 offset : {0xB74u, 0xB68u, 0xB58u, 0xB4Cu, 0xB40u, 0xB30u, 0xB20u}) {
-        put(game, sub + offset, 0x08CC1730u);
+        put(game, sub + offset, methods_08CC1730);
         func_08AF20E8(game, sub + offset);
     }
-    sub->fB14.f0 = 0x08CC22B0u;
+    sub->fB14.f0 = methods_08CC22B0;
     func_08AF86DC(game, address_of(sub->fB14.f0));
-    sub->fB0C.f0 = 0x08CC2288u;
+    sub->fB0C.f0 = methods_08CC2288;
     func_08AF86DC(game, address_of(sub->fB0C.f0));
     func_08BAC238(game, sub->f8E0.f0, sub->f8E0.f4);
     const u32 table = sub->f8E0.f0;

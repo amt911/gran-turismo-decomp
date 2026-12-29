@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08970508 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8B.hpp"
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08B2.hpp"
@@ -29,7 +33,7 @@ namespace {
 // Builds the descriptor a stream's virtual +8 reads through: its type, a name (the static empty string), no limit and
 // where the value goes.
 static void make_reader_055(Runtime &rt, u32 reader, u32 type, u32 destination) {
-    put(rt, reader + 4u, 0x08D74FDCu);
+    put(rt, reader + 4u, &g_08D74FDC);
     put(rt, reader + 8u, 0xFFFFFFFFu);
     put(rt, reader + 0xCu, destination);
     put(rt, reader, type);
@@ -39,9 +43,9 @@ static void make_reader_055(Runtime &rt, u32 reader, u32 type, u32 destination) 
 static void destroy_reader_055(Runtime &rt, AllegrexContext &ctx, u32 reader, u32 scratch) {
     const u32 name = word(rt, reader + 4u);
     const u32 header = name - 0xCu;
-    put(rt, reader, 0x08CCD990u);
-    give(ctx, 0x08CCD990u);
-    if (header == 0x08D74FD0u) return;
+    put(rt, reader, methods_08CCD990);
+    give(ctx, methods_08CCD990);
+    if (header == &g_08D74FD0) return;
     const s32 uses = signed_of(call(rt, ctx, 0x08B60804u, {name - 4u, 0xFFFFFFFFu}));
     if (uses <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
@@ -101,7 +105,7 @@ static u32 add_record_055(Game &game, u32 self, s32 index, u32 source_offset) {
     func_089D76A8(game, record);
     const u32 end = word(game, records + 4u);
     const u32 capacity = word(game, records + 8u);
-    put(game, record, 0x08CCDE00u);
+    put(game, record, methods_08CCDE00);
     for (u32 offset = 0x20u; offset <= 0x2Cu; offset += 4u) put(game, record + offset, 0u);
     if (end != capacity) {
         if (end != 0u) {
@@ -111,18 +115,18 @@ static u32 add_record_055(Game &game, u32 self, s32 index, u32 source_offset) {
     } else {
         func_08BED390(game, records, end, record);
     }
-    put(game, record, 0x08CCDE00u);
+    put(game, record, methods_08CCDE00);
     return func_089D6684(game, record);
 }
 
 // Shows the value (a1) as text on the object (a0) when its flag 4 is set, using the format at 0x08CA2B74.
 GT_FUNCTION(0x08970508u, func_08970508, Word, (Game &game, Ptr<Object_08970508> object, u32 value)) {
-    return show_value_text_055(game, object, value, 0x08CA2B74u);
+    return show_value_text_055(game, object, value, text_08CA2B74);
 }
 
 // Shows the value (a1) as text on the object (a0) when its flag 4 is set, using the format at 0x08CA2B84.
 GT_FUNCTION(0x08970630u, func_08970630, Word, (Game &game, Ptr<Object_08970508> object, u32 value)) {
-    return show_value_text_055(game, object, value, 0x08CA2B84u);
+    return show_value_text_055(game, object, value, text_08CA2B84);
 }
 
 // Loads a word from the stream (a1) and calls 0x089664D4(self, word).
@@ -131,7 +135,7 @@ GT_FUNCTION(0x08971294u, func_08971294, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08971294_table> table = stream->f0;
     const u32 reader = frame.at(0x8u);
-    make_reader_055(game, reader, 0x08CCD978u, address_of(local_4));
+    make_reader_055(game, reader, methods_08CCD978, address_of(local_4));
     call_pointer(game, table->f8, {stream, reader, table});
     destroy_reader_055(game.rt, game.ctx, reader, frame.at(0u));
     return func_089664D4(game, self, local_4);
@@ -142,7 +146,7 @@ GT_FUNCTION(0x08971F10u, func_08971F10, Word, (Game &game, Ptr<Object_08965BE0> 
     GT_FRAME(0x30u);
     const Ptr<Object_08971F10_table> table = stream->f0;
     const u32 reader = frame.at(0x4u);
-    make_reader_055(game, reader, 0x08CCD9C0u, frame.at(0x1u));
+    make_reader_055(game, reader, methods_08CCD9C0, frame.at(0x1u));
     call_pointer(game, table->f8, {stream, reader, table});
     destroy_reader_055(game.rt, game.ctx, reader, frame.at(0u));
     const u32 enabled = u8_at(game, frame.at(0x1u));
@@ -154,7 +158,7 @@ GT_FUNCTION(0x08972E2Cu, func_08972E2C, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x40u);
     GT_LOCAL(float, text, 4u);
     const u32 reader = frame.at(0x8u);
-    make_reader_055(game, reader, 0x08CCD9F0u, address_of(text));
+    make_reader_055(game, reader, methods_08CCD9F0, address_of(text));
     call_virtual(game, stream, 8u, {stream, reader});
     destroy_reader_055(game.rt, game.ctx, reader, frame.at(0u));
     return func_08966E24(game, self, &text, 0u);
@@ -165,7 +169,7 @@ GT_FUNCTION(0x08972EF0u, func_08972EF0, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x40u);
     GT_LOCAL(float, text, 4u);
     const u32 reader = frame.at(0x8u);
-    make_reader_055(game, reader, 0x08CCD9F0u, address_of(text));
+    make_reader_055(game, reader, methods_08CCD9F0, address_of(text));
     call_virtual(game, stream, 8u, {stream, reader});
     destroy_reader_055(game.rt, game.ctx, reader, frame.at(0u));
     return func_08966E24(game, self, 0u, &text);
@@ -215,7 +219,7 @@ GT_FUNCTION(0x089780E0u, MUpdateContext_setNarrowingMode, Void, (Game &game, u32
     GT_LOCAL(Object_08B20920, lookup, 8u);
     func_08978000(game, &target_holder, a1);
     func_08A6C410(game, &name_holder, address_of(objects->f0));
-    func_08B20920(game, &lookup, 0x08C8BDACu);
+    func_08B20920(game, &lookup, data_08C8BDAC);
     const Ptr<Object_08A6BFFC> name = name_holder;
     if (name == 0u) gt_core_null_object_check(game);
     const Ptr<u8> key = func_08A6BFFC(game, name);

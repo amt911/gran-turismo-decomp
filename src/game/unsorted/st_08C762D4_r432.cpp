@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C762D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C7.hpp"
@@ -27,7 +28,7 @@ void func_08C762D4(Runtime &rt, AllegrexContext &ctx) {
         if (size < position) {
             give(ctx, 1u);  // the `size < position` test
             throw_call(frame, ctx, 0x08B5AEDCu, 0x08C7631Cu,
-                       {0x08CB58D8u, argument(ctx, 1), argument(ctx, 2), text, count, count, position});
+                       {text_08CB58D8, argument(ctx, 1), argument(ctx, 2), text, count, count, position});
             return;
         }
         const u32 remaining = size - position;

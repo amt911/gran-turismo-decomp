@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A1D904 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A2.hpp"
@@ -24,12 +26,12 @@ using namespace st_08A1D904;
 
 // Tail call to 0x08A1D728 with a0 = the word at 0x08CF6460; no arguments of its own.
 GT_FUNCTION(0x08A1D904u, func_08A1D904, Word, (Game &game)) {
-    return func_08A1D728(game, word(game, 0x08CF6460u));
+    return func_08A1D728(game, g_08CF6460);
 }
 
 // Tail call to 0x08A4D2F8 with a0 = the word at 0x08CF68E8; no arguments of its own.
 GT_FUNCTION(0x08A1EC0Cu, MAX_LAPTIME1000_ClearFontCache, Word, (Game &game)) {
-    return func_08A4D2F8(game, word(game, 0x08CF68E8u));
+    return func_08A4D2F8(game, g_08CF68E8);
 }
 
 // Tail call to 0x08A20AE4 with a0 = 1, a1 = 0xFFFF; takes no arguments.
@@ -39,7 +41,7 @@ GT_FUNCTION(0x08A20B34u, func_08A20B34, Word, (Game &game)) {
 
 // Tail call to 0x08A21054 with a0 = the word at 0x08CF6484; no arguments of its own.
 GT_FUNCTION(0x08A211B0u, func_08A211B0, Word, (Game &game)) {
-    return func_08A21054(game, word(game, 0x08CF6484u));
+    return func_08A21054(game, g_08CF6484);
 }
 
 // Constructor of self (a0): calls 0x08A76ACC(self), then stores vtable 0x08CD0808 at +0, 1.0f at +0x1C and 0 at
@@ -49,7 +51,7 @@ GT_FUNCTION(0x08A21550u, func_08A21550, Void, (Game &game, Ptr<Object_08A2150C> 
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f1C = 1.0f;
-    self->f0 = 0x08CD0808u;
+    self->f0 = methods_08CD0808;
     self->f14 = 0u;
     self->f18 = 0u;
 }
@@ -61,7 +63,7 @@ GT_FUNCTION(0x08A21684u, func_08A21684, Word, (Game &game)) {
 
 // Tail call to 0x08A21AF8 with a0 = the word at 0x08CF64A0; no arguments of its own.
 GT_FUNCTION(0x08A21C3Cu, func_08A21C3C, Word, (Game &game)) {
-    return func_08A21AF8(game, word(game, 0x08CF64A0u));
+    return func_08A21AF8(game, g_08CF64A0);
 }
 
 // Tail call to 0x08A21EE4 with a0 = 1, a1 = 0xFFFF; takes no arguments.
@@ -71,7 +73,7 @@ GT_FUNCTION(0x08A21F78u, func_08A21F78, Void, (Game &game)) {
 
 // Tail call to 0x08A22E38 with a0 = the word at 0x08CF64BC; no arguments of its own.
 GT_FUNCTION(0x08A2310Cu, func_08A2310C, Word, (Game &game)) {
-    return func_08A22E38(game, word(game, 0x08CF64BCu));
+    return func_08A22E38(game, g_08CF64BC);
 }
 
 // Tail call to 0x08A239C0 with a0 = 1, a1 = 0xFFFF; takes no arguments.

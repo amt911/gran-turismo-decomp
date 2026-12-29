@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/functions/0887.hpp"
@@ -35,7 +37,7 @@ void release_shared(Game &game, u32 object) {
 GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
-    constexpr u32 kEmptyData = 0x08D75298u + 0xCu;
+    constexpr u32 kEmptyData = table_08D752A4;
 
     self->f0 = 0u;
     for (u32 offset = 4u; offset <= 0x28u; offset += 4u) put(game, self + offset, 0u);
@@ -44,7 +46,7 @@ GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> 
     u32 index = 0;
     do {
         const Ptr<Object_088756C8> object = static_cast<u32>(func_08B62344(game, 0x38u));
-        object->f0 = 0x08CBFD38u;
+        object->f0 = pointer_cast<Object_088756C8_kept_v1>(methods_08CBFD38);
         object->f4 = 0u;
         object->f8 = 0u;
         object->fC = kEmptyData;
@@ -56,13 +58,13 @@ GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> 
         put8(game, object + 0x24u, 0u);
         put8(game, object + 0x25u, 0u);
         const u32 flags = object->f24;
-        object->f0 = 0x08CBFCF8u;
+        object->f0 = pointer_cast<Object_088756C8_kept_v1>(methods_08CBFCF8);
         object->f24 = flags & ~0x00010000u;  // ins v0, zero, 16, 1
         object->f30 = kEmptyData;
 
         local_0 = object;
         const Ptr<Object_08B995F4> control = static_cast<u32>(func_08B62344(game, 0x10u));
-        control->f0 = 0x08CBFD78u;
+        control->f0 = methods_08CBFD78;
         control->f4 = 1u;
         control->f8 = 1u;
         control->fC = object;

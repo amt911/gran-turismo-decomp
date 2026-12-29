@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAD.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
@@ -45,11 +46,11 @@ u32 report_value(Game &game, u32 holder, u32 a1, u32 constructor, u32 error_text
 } // namespace
 
 GT_FUNCTION(0x08A39C4Cu, MPipe_size, Word, (Game &game, u32 holder, u32 a1)) {
-    return report_value(game, holder, a1, 0x08A39AF0u, 0x08CAD480u, 0x08A85B1Cu, Reported::Word, 0x20u, true);
+    return report_value(game, holder, a1, 0x08A39AF0u, text_08CAD480, 0x08A85B1Cu, Reported::Word, 0x20u, true);
 }
 
 GT_FUNCTION(0x08A4163Cu, func_08A4163C, Word, (Game &game, u32 holder, u32 a1)) {
-    return report_value(game, holder, a1, 0x08A40E90u, 0x08CADBFCu, 0x08A41554u, Reported::Object, 0u, true);
+    return report_value(game, holder, a1, 0x08A40E90u, text_08CADBFC, 0x08A41554u, Reported::Object, 0u, true);
 }
 
 } // namespace gt::game

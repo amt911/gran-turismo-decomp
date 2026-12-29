@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088E.hpp"
@@ -61,9 +64,9 @@ void construct(Game &game, u32 self, u32 owner) {
         w(offset, 0u);
     w(0x154u, 0u);
     func_08AD04AC(game, self + 0x158u);
-    w(0x5E0u, 0x08CC4160u);
+    w(0x5E0u, methods_08CC4160);
     b(0x58Cu, 1u);
-    w(0x5D8u, 0x08CC4140u);
+    w(0x5D8u, methods_08CC4140);
     for (const u32 offset : {0x590u, 0x594u, 0x598u, 0x59Cu, 0x5A0u, 0x5A4u, 0x5A8u, 0x5ACu, 0x5B0u}) w(offset, 0u);
     for (u32 offset = 0x5B4u; offset <= 0x5C1u; ++offset) b(offset, 0u);
     for (const u32 offset : {0x5C4u, 0x5C8u, 0x5CCu, 0x5D0u, 0x5D4u, 0x5DCu}) w(offset, 0u);
@@ -76,11 +79,11 @@ void construct(Game &game, u32 self, u32 owner) {
     w(0x610u, member);
 
     // The function-local static at 0x08D75FF0 (guard byte 0x08D75FE8): its vtable word is set once.
-    constexpr u32 kGuard = 0x08D75FE8u;
-    constexpr u32 kStatic = 0x08D75FF0u;
+    constexpr u32 kGuard = &g_08D75FE8;
+    constexpr u32 kStatic = &g_08D75FF0;
     if (s8_at(game, kGuard) == 0) {
         if (static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
-            put(game, kStatic, 0x08CC3748u);
+            put(game, kStatic, methods_08CC3748);
             func_08B64494(game, kGuard);
         }
     }

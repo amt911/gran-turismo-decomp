@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089FEC18 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC7.hpp"
+#include "gt/globals/08CF5.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08A0.hpp"
 #include "gt/types/shared.hpp"
@@ -36,7 +38,7 @@ GT_FUNCTION(0x089FEE90u, func_089FEE90, Word, (Game &game)) {
 
 // Passes the word at 0x08CF5C44 to 0x089FEE9C.
 GT_FUNCTION(0x089FEF64u, func_089FEF64, Word, (Game &game)) {
-    return func_089FEE9C(game, word(game, 0x08CF5C44u));
+    return func_089FEE9C(game, g_08CF5C44);
 }
 
 // Tail call of 0x089FF260(1, 0xFFFF).
@@ -48,8 +50,8 @@ GT_FUNCTION(0x089FF388u, func_089FF388, Word, (Game &game)) {
 GT_FUNCTION(0x089FFDA0u, func_089FFDA0, Word, (Game &game, Ptr<Object_089FF16C> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CC73A8u;
-        object->f38 = 0x08CC7588u;
+        object->f0 = methods_08CC73A8;
+        object->f38 = methods_08CC7588;
         func_089B8884(game, address_of(object->f78));
     }
     return func_08A101F8(game, pointer_cast<Object_089FF574>(object));
@@ -67,7 +69,7 @@ GT_FUNCTION(0x089FFF6Cu, func_089FFF6C, Word, (Game &game, u32 object)) {
 
 // Passes the word at 0x08CF5C70 to 0x08A00010.
 GT_FUNCTION(0x08A001C8u, func_08A001C8, Word, (Game &game)) {
-    return func_08A00010(game, word(game, 0x08CF5C70u));
+    return func_08A00010(game, g_08CF5C70);
 }
 
 // Tail call of 0x08A00648(1, 0xFFFF).
@@ -134,7 +136,7 @@ GT_FUNCTION(0x08A027C8u, func_08A027C8, Word, (Game &game, u32 object)) {
 
 // Passes the word at 0x08CF5CCC to 0x08A02D70.
 GT_FUNCTION(0x08A03070u, func_08A03070, Word, (Game &game)) {
-    return func_08A02D70(game, word(game, 0x08CF5CCCu));
+    return func_08A02D70(game, g_08CF5CCC);
 }
 
 } // namespace gt::game

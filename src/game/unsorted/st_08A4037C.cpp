@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A4037C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAD.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A3.hpp"
@@ -27,8 +30,8 @@ namespace {
 // empty string is not counted. `scratch` is a stack byte the deallocation takes.
 static void release_string_366(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) {
-        give(ctx, 0x08D74FD0u);
+    if (header == &g_08D74FD0) {
+        give(ctx, &g_08D74FD0);
         return;
     }
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
@@ -63,29 +66,29 @@ using namespace st_08A4037C;
 // Set-up of the object in a0: replaces its held object (+0x38) and registers eight named handlers on it.
 GT_FUNCTION(0x08A4037Cu, func_08A4037C, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    replace_held_object_366(game.rt, game.ctx, self, 0x08CADA50u, frame.at(0u));
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08A40294u);
-    func_08B87108(game, self, 0x08CADA94u, 0x08A3F7ACu);
-    func_08B878E8(game, self, 0x08CADA9Cu, 0x08A3FC30u, 0x08A40A54u);
-    func_08B8D51C(game, self, 0x08CADAA8u, 0x08A3FCB0u, 0u);
-    func_08B8D51C(game, self, 0x08CADAB0u, 0x08A3FD58u, 0u);
-    func_08B8D51C(game, self, 0x08CADAB8u, 0x08A3FE08u, 0u);
-    func_08B86FB0(game, self, 0x08CADAC0u, 0x08A3F6C4u);
-    return func_08B86FB0(game, self, 0x08CADAD8u, 0x08A3F258u);
+    replace_held_object_366(game.rt, game.ctx, self, text_08CADA50, frame.at(0u));
+    func_08B8850C(game, self, &g_08CF6F14, 0x08A40294u);
+    func_08B87108(game, self, text_08CADA94, 0x08A3F7ACu);
+    func_08B878E8(game, self, text_08CADA9C, 0x08A3FC30u, 0x08A40A54u);
+    func_08B8D51C(game, self, text_08CADAA8, 0x08A3FCB0u, 0u);
+    func_08B8D51C(game, self, text_08CADAB0, 0x08A3FD58u, 0u);
+    func_08B8D51C(game, self, text_08CADAB8, 0x08A3FE08u, 0u);
+    func_08B86FB0(game, self, text_08CADAC0, 0x08A3F6C4u);
+    return func_08B86FB0(game, self, text_08CADAD8, 0x08A3F258u);
 }
 
 // Set-up of the object in a0: replaces its held object (+0x38) and registers one named handler on it.
 GT_FUNCTION(0x08A4076Cu, func_08A4076C, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    replace_held_object_366(game.rt, game.ctx, self, 0x08CADA70u, frame.at(0u));
-    return func_08B8D51C(game, self, 0x08CADAF8u, 0x08A3FA58u, 0u);
+    replace_held_object_366(game.rt, game.ctx, self, text_08CADA70, frame.at(0u));
+    return func_08B8D51C(game, self, text_08CADAF8, 0x08A3FA58u, 0u);
 }
 
 // Set-up of the object in a0: replaces its held object (+0x38) and registers one named handler on it.
 GT_FUNCTION(0x08A4085Cu, func_08A4085C, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    replace_held_object_366(game.rt, game.ctx, self, 0x08CADA5Cu, frame.at(0u));
-    return func_08B8D51C(game, self, 0x08CADB00u, 0x08A3F9D8u, 0u);
+    replace_held_object_366(game.rt, game.ctx, self, text_08CADA5C, frame.at(0u));
+    return func_08B8D51C(game, self, text_08CADB00, 0x08A3F9D8u, 0u);
 }
 
 // Handler: when the count in a2 is positive, builds two holders (the second from a3) and passes them to 0x08A4094C.
@@ -111,9 +114,9 @@ GT_FUNCTION(0x08A40B58u, func_08A40B58, Word, (Game &game, u32 mode, u32 priorit
             return 1u;
         }
         if (priority != 0xFFFFu) return 0xFFFFu;
-        func_08A92114(game, 0x08CF6864u, 0x08CADB58u, 0x48u, 0x08A40AF0u, 0x08A42210u, 0x08A40B14u);
+        func_08A92114(game, &g_08CF6864, text_08CADB58, 0x48u, 0x08A40AF0u, 0x08A42210u, 0x08A40B14u);
     }
-    return func_08A92114(game, 0x08CF684Cu, 0x08CADB64u, 0x20u, 0x08A40B28u, 0x08A42364u, 0x08A40B4Cu);
+    return func_08A92114(game, &g_08CF684C, text_08CADB64, 0x20u, 0x08A40B28u, 0x08A42364u, 0x08A40B4Cu);
 }
 
 // Whether the lookup 0x08C1B84C on the container at a0 + 0x2C returns something other than a0 + 0x30 (its end).
@@ -171,9 +174,9 @@ GT_FUNCTION(0x08A43288u, func_08A43288, Void, (Game &game, Ptr<Object_08A43288> 
 // Set-up of the object in a0: replaces its held object (+0x38) and registers two named handlers on it.
 GT_FUNCTION(0x08A442DCu, func_08A442DC, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    replace_held_object_366(game.rt, game.ctx, self, 0x08CADD98u, frame.at(0u));
-    func_08B86FB0(game, self, 0x08CADDA0u, 0x08A4412Cu);
-    return func_08B86FB0(game, self, 0x08CADDA8u, 0x08A43F60u);
+    replace_held_object_366(game.rt, game.ctx, self, text_08CADD98, frame.at(0u));
+    func_08B86FB0(game, self, text_08CADDA0, 0x08A4412Cu);
+    return func_08B86FB0(game, self, text_08CADDA8, 0x08A43F60u);
 }
 
 // When the count in a2 is positive: makes a holder from a1 and calls its virtual +0xE0 with two values taken from the

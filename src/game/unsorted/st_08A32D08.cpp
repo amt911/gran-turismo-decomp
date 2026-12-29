@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A32D08 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
@@ -25,14 +27,14 @@ using namespace st_08A32D08;
 
 // Forwards the word at 0x08CF66A0 to 0x08A32BF4.
 GT_FUNCTION(0x08A32D08u, func_08A32D08, Word, (Game &game)) {
-    return func_08A32BF4(game, word(game, 0x08CF66A0u));
+    return func_08A32BF4(game, g_08CF66A0);
 }
 
 // The entry of the word table at 0x08CDECFC for the object's byte at +0x16, counted from 1 and taken mod 12 (entry 0 when below 1).
 GT_FUNCTION(0x08A331D4u, func_08A331D4, Word, (Game &game, Ptr<Object_08A331D4> a0)) {
     const s32 slot = static_cast<s32>(a0->f14.f2) - 1;
     const u32 index = slot < 0 ? 0u : static_cast<u32>(slot % 12);
-    return word(game, 0x08CDECFCu + index * 4u);
+    return table_08CDECFC[index];
 }
 
 // Runs 0x08A33274 with the arguments 1 and 0xFFFF.
@@ -42,7 +44,7 @@ GT_FUNCTION(0x08A332C4u, func_08A332C4, Word, (Game &game)) {
 
 // Forwards the word at 0x08CF66BC to 0x08A33D28.
 GT_FUNCTION(0x08A33FA0u, func_08A33FA0, Word, (Game &game)) {
-    return func_08A33D28(game, word(game, 0x08CF66BCu));
+    return func_08A33D28(game, g_08CF66BC);
 }
 
 // Passes the member at +0x14 of the object to 0x08B2E224, if there is one.
@@ -72,7 +74,7 @@ GT_FUNCTION(0x08A3420Cu, func_08A3420C, Void, (Game &game, Ptr<Object_08A341A4> 
 
 // Forwards the word at 0x08CF66D8 to 0x08A34BAC.
 GT_FUNCTION(0x08A34D28u, func_08A34D28, Word, (Game &game)) {
-    return func_08A34BAC(game, word(game, 0x08CF66D8u));
+    return func_08A34BAC(game, g_08CF66D8);
 }
 
 // Runs 0x08ABC4C4 on a1 with 0x7FFFFFFF, the three floats rotated: the first one goes last.

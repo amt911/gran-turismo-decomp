@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B62884 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDC.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
@@ -36,7 +38,7 @@ GT_FUNCTION(0x08B62884u, func_08B62884, Word, (Game &game, Ptr<Object_08B6259C> 
 // to the table). v0 = that item.
 GT_FUNCTION(0x08B64C80u, func_08B64C80, Word, (Game &game, Ptr<Object_08B64C80> object)) {
     GT_FRAME(0x10u);
-    const u32 index = func_08B5C2B0(game, 0x08D721D4u);
+    const u32 index = func_08B5C2B0(game, &g_08D721D4);
     const Ptr<Object_08B64C80_descriptor> descriptor = object->f0;
     const Ptr<u32> table = descriptor->f4;
     return table[index];
@@ -48,7 +50,7 @@ GT_FUNCTION(0x08B64C80u, func_08B64C80, Word, (Game &game, Ptr<Object_08B64C80> 
 GT_FUNCTION(0x08B64F08u, func_08B64F08, Void, (Game &game, Ptr<Object_08B64CD0> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CDC170u;
+        object->f0 = methods_08CDC170;
         func_08B61BC8(game, address_of(object->f8));
         if (object->fC != 0u) {
             const u32 pointer = object->f18;
@@ -62,7 +64,7 @@ GT_FUNCTION(0x08B64F08u, func_08B64F08, Void, (Game &game, Ptr<Object_08B64CD0> 
 // Calls 0x08B60804(0x08D72B98, 1) and returns its result plus 4.
 GT_FUNCTION(0x08B655C4u, func_08B655C4, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return func_08B60804(game, 0x08D72B98u, 1u) + 4u;
+    return func_08B60804(game, &g_08D72B98, 1u) + 4u;
 }
 
 // (a0, a1): returns the pair v0 = a0, v1 = a3 = a1 & 0x7FFFFFFF.

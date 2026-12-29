@@ -1,4 +1,12 @@
 // Functions from 08818000 on, in address order.
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08CBE.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08CEA.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
@@ -48,7 +56,7 @@ GT_FUNCTION(0x08818064u, func_08818064, Word, (Game &game, u32, u32 a1)) {
 GT_FUNCTION(0x088180BCu, func_088180BC, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        func_08A76AB4(game, self, 0x08CF6ED8u);
+        func_08A76AB4(game, self, &g_08CF6ED8);
     }
     return func_08817F20(game, self, argument_value);
 }
@@ -71,7 +79,7 @@ GT_FUNCTION(0x088187ACu, MCalendar_dayToWeekDay, Word, (Game &game, u32 out, u32
         if (out != address_of(local_4)) gt_core_holder_reset(game, out, local_4);
         return gt_core_holder_destroy(game, &local_4);
     }
-    func_08A76AAC(game, address_of(local_0), 0x08CF6ED8u);
+    func_08A76AAC(game, address_of(local_0), &g_08CF6ED8);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
@@ -81,7 +89,7 @@ GT_FUNCTION(0x08818C38u, MCalendar_dayToDate, Void, (Game &game, u32 out, s32 co
     GT_FRAME(0x70u);
     if (count <= 0) {
         GT_LOCAL(u32, empty, 8u);
-        func_08A76AAC(game, address_of(empty), 0x08CF6ED8u);
+        func_08A76AAC(game, address_of(empty), &g_08CF6ED8);
         if (out != address_of(empty)) gt_core_holder_reset(game, out, empty);
         gt_core_holder_destroy(game, &empty);
         return;
@@ -111,17 +119,17 @@ GT_FUNCTION(0x08818C38u, MCalendar_dayToDate, Void, (Game &game, u32 out, s32 co
         gt_core_holder_destroy(game, text);
         const u32 data = word(game, name_string);
         const u32 rep = data - 12u;
-        if (rep != 0x08D74FD0u) {
+        if (rep != &g_08D74FD0) {
             if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
                 func_08B8542C(game, rep);
             }
         }
     };
-    append(0x08C98E94u, 0x28u, 0x2Cu, 5u, 0x24u, [&]() { return static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, frame.at(0x30u))))); }, 2u);
+    append(text_08C98E94, 0x28u, 0x2Cu, 5u, 0x24u, [&]() { return static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, frame.at(0x30u))))); }, 2u);
     target = word(game, result_string);
-    append(0x08C98E9Cu, 0x1Cu, 0x20u, 4u, 0x18u, [&]() { return static_cast<u32>(u8_at(game, frame.at(0x32u))); }, 1u);
+    append(text_08C98E9C, 0x1Cu, 0x20u, 4u, 0x18u, [&]() { return static_cast<u32>(u8_at(game, frame.at(0x32u))); }, 1u);
     target = word(game, result_string);
-    append(0x08C98EA4u, 0x10u, 0x14u, 3u, 0xCu, [&]() { return static_cast<u32>(u8_at(game, frame.at(0x33u))); }, 0u);
+    append(text_08C98EA4, 0x10u, 0x14u, 3u, 0xCu, [&]() { return static_cast<u32>(u8_at(game, frame.at(0x33u))); }, 0u);
     if (out != result_string) gt_core_holder_reset(game, out, word(game, result_string));
     gt_core_holder_destroy(game, result_string);
 }
@@ -157,10 +165,10 @@ GT_FUNCTION(0x08818F28u, MCalendar_putRunCourseEvent, Void, (Game &game, u32, u3
     const u32 text_holder = record->fC;
     if (text_holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, text_holder, 0xCu, {frame.at(0x14u), text_holder});
-    const u32 text_result = func_08B20A54(game, 0x08CE2A9Cu, word(game, frame.at(0x14u)), 0u);
+    const u32 text_result = func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CE2A9C), word(game, frame.at(0x14u)), 0u);
     const u32 text = word(game, frame.at(0x14u));
     const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 left = func_08B60804(game, text - 0x4u, 0xFFFFFFFFu);
         if (signed_of(left) <= 0) func_08B8542C(game, header);
     }
@@ -195,21 +203,21 @@ GT_FUNCTION(0x08818F28u, MCalendar_putRunCourseEvent, Void, (Game &game, u32, u3
 GT_FUNCTION(0x0881A5B4u, func_0881A5B4, Void, (Game &game, Ptr<Object_08817A5C> self)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CBE1F0u;
+    self->f0 = methods_08CBE1F0;
     const Ptr<Object_0881A5B4_member> member = static_cast<u32>(func_08B62344(game, 0x39E4u));
     func_08B89CD4(game, address_of(member->f4));
     const Ptr<Object_0881A5B4_slot> slot = address_of(self->f14);
     slot->f0 = member;
-    const Ptr<s8> guard = 0x08D75118u;
+    const Ptr<s8> guard = &g_08D75118;
     const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u) {
         const u32 acquired = static_cast<u32>(func_08B6441C(game, guard));
         if (acquired != 0u) {
-            put(game, 0x08D75120u, 0x08CBE310u);
+            g_08D75120 = methods_08CBE310;
             func_08B64494(game, pointer_cast<Object_08B64494>(guard));
         }
     }
-    slot->f4 = 0x08D75120u;
+    slot->f4 = &g_08D75120;
 }
 
 // Holders made by a builder (build_and_assign): func_0881A6C4 (func_0881A664(local, 0)), func_08809608 (func_08808F2C(local,
@@ -244,7 +252,7 @@ GT_FUNCTION(0x0881A708u, func_0881A708, Word, (Game &game, Ptr<u32> self, u32 ar
 }
 
 GT_FUNCTION(0x0881A768u, func_0881A768, Word, (Game &game)) {
-    return word(game, 0x08CE2AC0u);
+    return g_08CE2AC0;
 }
 
 GT_FUNCTION(0x0881A774u, func_0881A774, Void, (Game &game, Ptr<Object_0881A774> a0)) {
@@ -331,13 +339,13 @@ GT_FUNCTION(0x0881B030u, func_0881B030, Word, (Game &game)) {
     u32 answer = 0u;
     GT_FRAME(0x10u);
     answer = func_08A9212C(game); result = answer;
-    put(game, 0x08CE2AC0u, answer);
+    g_08CE2AC0 = answer;
     return result;
 }
 
 GT_FUNCTION(0x0881B054u, func_0881B054, Word, (Game &game)) {
-    put(game, 0x08CE2AC0u, 0u);
-    return ((0x08CE2AC0u + 0x8000u) & 0xFFFF0000u);
+    g_08CE2AC0 = 0u;
+    return ((data_08CEAAC0) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0881B060u, func_0881B060, Word, (Game &game)) {
@@ -349,7 +357,7 @@ GT_FUNCTION(0x0881B068u, func_0881B068, Word, (Game &game, Ptr<Object_0881B068> 
 }
 
 GT_FUNCTION(0x0881B070u, func_0881B070, Word, (Game &game)) {
-    return word(game, 0x08CDF7C4u);
+    return g_08CDF7C4;
 }
 
 GT_FUNCTION(0x0881B07Cu, func_0881B07C, Word, (Game &game, u32 phase, u32 priority)) {
@@ -358,7 +366,7 @@ GT_FUNCTION(0x0881B07Cu, func_0881B07C, Word, (Game &game, u32 phase, u32 priori
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return func_08A92114(game, 0x08CE2AACu, 0x08C98F04u, 0x1Cu, 0x0881B030u, 0x0881C890u, 0x0881B054u);
+        return func_08A92114(game, &g_08CE2AAC, text_08C98F04, 0x1Cu, 0x0881B030u, 0x0881C890u, 0x0881B054u);
     }
     return 0xFFFFu;
 }
@@ -408,7 +416,7 @@ GT_FUNCTION(0x0881BCECu, func_0881BCEC, Word, (Game &game, Ptr<u32> out, Ptr<Obj
 }
 
 GT_FUNCTION(0x0881BD98u, func_0881BD98, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    func_08A76AB4(game, out, 0x08CF6ED8u);  // a holder that holds nothing
+    func_08A76AB4(game, out, &g_08CF6ED8);  // a holder that holds nothing
     func_0881BCEC(game, out, source);
 }
 
@@ -430,7 +438,7 @@ GT_FUNCTION(0x0881BE7Cu, func_0881BE7C, Void, (Game &game, u32, u32 a1, u32 n, P
 GT_FUNCTION(0x0881BF1Cu, func_0881BF1C, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        func_08A76AB4(game, self, 0x08CF6ED8u);
+        func_08A76AB4(game, self, &g_08CF6ED8);
     }
     return func_0881BCEC(game, self, argument_value);
 }

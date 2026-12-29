@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B2EA88 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
@@ -79,7 +80,7 @@ GT_FUNCTION(0x08B2F808u, func_08B2F808, Word, (Game &game, u32 kind, u32 priorit
     GT_FRAME(0x10u);
     if (kind != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    put(game, 0x08D69164u, (result = func_08B2F17C(game, 0x1800u, 1u)));
+    g_08D69164->f0 = (result = func_08B2F17C(game, 0x1800u, 1u));
     return result;
 }
 

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C36494 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CD5.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08AB.hpp"
@@ -66,7 +68,7 @@ GT_FUNCTION(0x08C36CE8u, func_08C36CE8, Void, (Game &game, u32 owner, u32 text, 
     func_08A69B3C(game, temporary, text);
     const Ptr<Object_08C36BAC> object = func_08A5BC20(game, 0x2Cu, 4u);
     func_08A98220(game, address_of(object->f0), temporary);
-    object->f0 = 0x08CD5690u;
+    object->f0 = methods_08CD5690;
     object->f18 = second;
     object->f14 = first;
     object->f20 = fourth;
@@ -150,12 +152,12 @@ GT_FUNCTION(0x08C37F8Cu, func_08C37F8C, Word, (Game &game, Ptr<Object_08C37F8C> 
 
 // Builds the paired object with vtable 0x08CD5968 (see make_paired_205): owner, text, two word pairs.
 GT_FUNCTION(0x08C39000u, func_08C39000, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 pair, u32 other)) {
-    make_paired_205(game, owner, a1, pair, other, 0x08CD5968u);
+    make_paired_205(game, owner, a1, pair, other, methods_08CD5968);
 }
 
 // Builds the paired object with vtable 0x08CD5C80 (see make_paired_205): owner, text, two word pairs.
 GT_FUNCTION(0x08C3B134u, func_08C3B134, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 pair, u32 other)) {
-    make_paired_205(game, owner, a1, pair, other, 0x08CD5C80u);
+    make_paired_205(game, owner, a1, pair, other, methods_08CD5C80);
 }
 
 // Destroys the holders (4 bytes each) in [first, last).
@@ -195,7 +197,7 @@ GT_FUNCTION(0x08C3BBB8u, func_08C3BBB8, Void, (Game &game, Ptr<Object_08B8A03C> 
     }
     u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2);
     if (size == 0x3FFFFFFFu) {
-        size = static_cast<u32>(func_08B5ADDC(game, 0x08CB425Cu));
+        size = static_cast<u32>(func_08B5ADDC(game, text_08CB425C));
     }
     u32 bytes = 4u;
     if (size != 0u) {
@@ -220,11 +222,11 @@ GT_FUNCTION(0x08C3BBB8u, func_08C3BBB8, Void, (Game &game, Ptr<Object_08B8A03C> 
 GT_FUNCTION(0x08C3BF2Cu, func_08C3BF2C, Word, (Game &game, Ptr<Object_08AB70A4> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C3BDF8_list> vector = object + 0x14u;
-    object->f0 = 0x08CD5E80u;
+    object->f0 = methods_08CD5E80;
     func_08C351DC(game, vector->f0, vector->f4, frame.at(0u));
     const Ptr<u32> begin = vector->f0;
     if (begin != 0u) func_08A5BC54(game, begin);
-    object->f0 = 0x08CD5E30u;
+    object->f0 = methods_08CD5E30;
     gt_core_holder_destroy(game, address_of(object->fC));
     return func_08A5BB5C(game, address_of(object->f0));
 }

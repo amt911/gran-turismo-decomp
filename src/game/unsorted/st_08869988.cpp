@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08869988 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD7.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -36,7 +37,7 @@ void func_08869988(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x0887AF08u, {self + 0x74u});
     call(rt, ctx, 0x08B04D98u, {self + 0x80u, 0u, 0u, 0u});
     call(rt, ctx, 0x0890BD30u, {self + 0x90u});
-    put(rt, self + 0x1A0u, 0x08CD70F8u);
+    put(rt, self + 0x1A0u, methods_08CD70F8);
     put(rt, self + 0x1A4u, 0u);
     put(rt, self + 0x1A8u, 0u);
     put(rt, self + 0x1ACu, 0u);

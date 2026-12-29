@@ -1,4 +1,10 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CC0.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08D75.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
@@ -253,15 +259,15 @@ GT_FUNCTION(0x08A22C08u, func_08A22C08, Word, (Game &game, u32 out, u32 a1, u32 
 
 // func_XXXXXXXX (guarded static object with a size): see guarded_static_sized.
 GT_FUNCTION(0x08B9FC30u, func_08B9FC30, Void, (Game &game)) {
-    guarded_static_sized(game, 0x08D75678u, 0x08D75BBCu, 0x08CA0198u, 0x08B9FBECu, 3u, 0x08CC0CE0u, 0x08B9D41Cu);
+    guarded_static_sized(game, data_08D75678, data_08D75BBC, data_08CA0198, 0x08B9FBECu, 3u, methods_08CC0CE0, 0x08B9D41Cu);
 }
 
 GT_FUNCTION(0x08B9FE44u, func_08B9FE44, Void, (Game &game)) {
-    guarded_static_sized(game, 0x08D75458u, 0x08D75BD0u, 0x08CA019Cu, 0x08B9FE00u, 4u, 0x08CC0BD0u, 0x08B9D648u);
+    guarded_static_sized(game, data_08D75458, data_08D75BD0, text_08CA019C, 0x08B9FE00u, 4u, methods_08CC0BD0, 0x08B9D648u);
 }
 
 GT_FUNCTION(0x08BA1704u, func_08BA1704, Void, (Game &game)) {
-    guarded_static_sized(game, 0x08D75648u, 0x08D75C34u, 0x08CA01CCu, 0x08B9FFD0u, 4u, 0x08CC05A0u, 0x08B9DAB8u);
+    guarded_static_sized(game, data_08D75648, data_08D75C34, text_08CA01CC, 0x08B9FFD0u, 4u, methods_08CC05A0, 0x08B9DAB8u);
 }
 
 // func_XXXXXXXX (for each element, call a member function pointer): see for_each_ptmf.
@@ -278,15 +284,15 @@ GT_FUNCTION(0x08BB8D60u, func_08BB8D60, Void, (Game &game, u32 first, u32 last, 
 }
 
 GT_FUNCTION(0x08BBA094u, func_08BBA094, Void, (Game &game)) {
-    guarded_static_sized(game, 0x08D76060u, 0x08D76100u, 0x08CA0BB8u, 0x08BB976Cu, 4u, 0x08CC3D30u, 0x08BB97B0u);
+    guarded_static_sized(game, data_08D76060, data_08D76100, text_08CA0BB8, 0x08BB976Cu, 4u, methods_08CC3D30, 0x08BB97B0u);
 }
 
 GT_FUNCTION(0x08BC5B70u, func_08BC5B70, Void, (Game &game)) {
-    guarded_static_sized(game, 0x08D76280u, 0x08D76788u, 0x08CA0E48u, 0x08BC5A9Cu, 4u, 0x08CC4918u, 0x08BC5AE0u);
+    guarded_static_sized(game, data_08D76280, data_08D76788, text_08CA0E48, 0x08BC5A9Cu, 4u, methods_08CC4918, 0x08BC5AE0u);
 }
 
 GT_FUNCTION(0x08BC624Cu, func_08BC624C, Void, (Game &game)) {
-    guarded_static_sized(game, 0x08D76278u, 0x08D7681Cu, 0x08CA0E8Cu, 0x08BC6178u, 4u, 0x08CC4400u, 0x08BC61BCu);
+    guarded_static_sized(game, data_08D76278, data_08D7681C, text_08CA0E8C, 0x08BC6178u, 4u, methods_08CC4400, 0x08BC61BCu);
 }
 
 GT_FUNCTION(0x08BD368Cu, func_08BD368C, Void, (Game &game, u32 source, u32 dest, u32 value)) {

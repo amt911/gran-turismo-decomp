@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08BA9338 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CC3.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/08BB.hpp"
@@ -70,7 +75,7 @@ GT_FUNCTION(0x08BAABC8u, func_08BAABC8, Void, (Game &game, Ptr<Object_08BAABC8> 
         }
         put_unaligned(game, slot + 0xA0u, source->fA0);
         const u32 field_A8 = source->fA8;
-        slot->fA4 = 0x08CC3528u;
+        slot->fA4 = methods_08CC3528;
         slot->fA8 = field_A8;
     }
 }
@@ -108,8 +113,8 @@ GT_FUNCTION(0x08BAC9ECu, func_08BAC9EC, Void, (Game &game, u32 a0, Ptr<Object_08
 // first, and leaves the base vtables.
 GT_FUNCTION(0x08BAE598u, func_08BAE598, Void, (Game &game, Ptr<Object_08899D84> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CC2CB8u;
-    self->f4 = 0x08CC2DDCu;
+    self->f0 = pointer_cast<Object_08899D84_0>(methods_08CC2CB8);
+    self->f4 = methods_08CC2DDC;
     const Ptr<Object_088A4D18_v1> small_members = self + 0x114u;
     if (small_members != 0u) {
         u32 member = self + 0x144u;
@@ -126,8 +131,8 @@ GT_FUNCTION(0x08BAE598u, func_08BAE598, Void, (Game &game, Ptr<Object_08899D84> 
             call_virtual(game, member, 0u, {member});
         }
     }
-    self->f0 = 0x08CBF428u;
-    self->f4 = 0x08CC16A0u;
+    self->f0 = pointer_cast<Object_08899D84_0>(methods_08CBF428);
+    self->f4 = methods_08CC16A0;
 }
 
 // Runs the member function stored at +0x28..+0x34 of a0 while holding the shared block at +0x2C; then, unless the flags (and
@@ -234,7 +239,7 @@ GT_FUNCTION(0x08BB13D4u, func_08BB13D4, Void, (Game &game, Ptr<Object_08BB13D4> 
         return;
     }
     const u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2);
-    if (size == 0x3FFFFFFFu) func_08B5ADDC(game, 0x08CA0A30u);
+    if (size == 0x3FFFFFFFu) func_08B5ADDC(game, text_08CA0A30);
     u32 bytes = 4u;
     bool allocate = true;
     if (size != 0u) {

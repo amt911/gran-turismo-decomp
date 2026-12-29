@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0885BFE0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/shared.hpp"
@@ -94,15 +96,15 @@ GT_FUNCTION(0x0885E360u, func_0885E360, Word, (Game &game, u32 selector, u32 pri
         if (priority == 0xFFFFu) {
             {
                 GT_FRAME(0x10u);
-                func_0890974C(game, 0x08CE2D90u);
+                func_0890974C(game, &g_08CE2D90);
             }
-            return func_08B88CD4(game, 0x08CE2D7Cu, 0x08C9F58Cu, 0x08CE2D90u);
+            return func_08B88CD4(game, &g_08CE2D7C, text_08C9F58C, &g_08CE2D90);
         }
         return 0xFFFFu;
     }
     if (selector == 0u) {
         result = 0xFFFFu;
-        if (priority == 0xFFFFu) return func_08B88DAC(game, 0x08CE2D7Cu);
+        if (priority == 0xFFFFu) return func_08B88DAC(game, &g_08CE2D7C);
     }
     return result;
 }

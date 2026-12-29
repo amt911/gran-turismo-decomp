@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AFAF44 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD7.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08B0.hpp"
@@ -60,7 +61,7 @@ GT_FUNCTION(0x08AFB4E8u, func_08AFB4E8, Void, (Game &game, Ptr<Object_08AFA5C0> 
     {
         GT_FRAME(0x10u);
         func_08AFB360(game, pointer_cast<Object_08AFB068>(self));
-        self->f0[0u].f0 = 0x08CD77F0u;
+        self->f0[0u].f0 = methods_08CD77F0;
     }
     func_08B52B48(game, self + 0x2Cu);
 }

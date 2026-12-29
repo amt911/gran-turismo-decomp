@@ -2,6 +2,10 @@
 // (GT_PROBE_SYMBOLS over every undone function). Their classes and subsystems aren't known yet, so
 // they keep their addresses as names; each comment says what the code does. Written from the asm.
 
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08CE6.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/fpu.hpp"
 #include "gt/vfpu.hpp"
 #include "decomp_registry.hpp"
@@ -76,7 +80,7 @@ std::uint32_t current_entry(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
 namespace gt::game {
 namespace {
 
-constexpr std::uint32_t kBigRecords = 0x08CE6E10u;      // 0xB60-byte records
+constexpr std::uint32_t kBigRecords = data_08CE6E10;      // 0xB60-byte records
 
 } // namespace
 
@@ -180,7 +184,7 @@ namespace {
 namespace gt::game {
 namespace {
 
-constexpr std::uint32_t kNotifyDisabled = 0x08CFFB70u;   // a global flag byte: notifications off
+constexpr std::uint32_t kNotifyDisabled = &g_08CFFB70;   // a global flag byte: notifications off
 } // namespace
 
 // func_08ABF9B4 / ..990 / ..96C / ..948 / ..924(list): unless notifications are off (0x08CFFB70),
@@ -294,7 +298,7 @@ namespace {
 namespace gt::game {
 namespace {
 
-constexpr std::uint32_t kContext9138 = 0x08D69138u; // the object func_08B2EFDC passes first
+constexpr std::uint32_t kContext9138 = &g_08D69138; // the object func_08B2EFDC passes first
 
 // `body(this)` between `enter(this)` and the tail call `leave(this)`.
 void bracketed_by(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t enter, std::uint32_t body,
@@ -912,7 +916,7 @@ void func_08A14FF0(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
     (void)call_guest(rt, ctx, 0x08A14610u, {frame.at(0u)});
     const std::uint32_t object = word(rt, frame.at(0u));
-    if (object == 0u) (void)call_guest(rt, ctx, 0x08A5BB7Cu, {0x08CA9A6Cu});
+    if (object == 0u) (void)call_guest(rt, ctx, 0x08A5BB7Cu, {text_08CA9A6C});
     (void)call_guest(rt, ctx, 0x08A14D94u, {object});
     (void)call_guest(rt, ctx, 0x08A5B9ECu, {frame.at(0u)});
 }

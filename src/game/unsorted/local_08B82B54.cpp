@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D73.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
@@ -25,12 +27,12 @@ GT_FUNCTION(0x08B82B54u, func_08B82B54, Word, (Game &game, u32 index, u32 x, u32
     if (index >= 8u) { return (0x8044u << 16) | 5u;  }
     if (x >= 0x80u) { return (0x8044u << 16) | 0xAu;  }
     if (y >= 0x80u) { return (0x8044u << 16) | 0xAu;  }
-    const Ptr<Object_08B82B54_cell> cell = 0x08D73CD4u + (index << 6);
+    const Ptr<Object_08B82B54_cell> cell = table_08D73CD4 + (index << 6);
     if (cell->f0 == 0u && (cell->f18 & 0x400u) == 0u) {
         return (0x8044u << 16) | 6u;
     }
     if (cell->f1C != 0u) {
-        const Ptr<Object_08B82B54_twin> twin = 0x08D73ED4u + (index << 6);
+        const Ptr<Object_08B82B54_twin> twin = table_08D73ED4 + (index << 6);
         twin->f1C = 1u;
         twin->f2C = 0u;
         twin->f20 = 0u;
@@ -42,7 +44,7 @@ GT_FUNCTION(0x08B82B54u, func_08B82B54, Word, (Game &game, u32 index, u32 x, u32
         twin->f28 = 0u;
         return 0u;
     }
-    const u32 owner = word(game, 0x08D740E8u);
+    const u32 owner = g_08D740E8;
     cell->f30 = 0u;
     cell->f1C = 1u;
     cell->f2C = 0u;

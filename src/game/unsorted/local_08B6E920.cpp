@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
 
@@ -56,22 +57,22 @@ GT_FUNCTION(0x08B6E920u, func_08B6E920, Float, (Game &game, float x)) {
             if (magnitude > 0x3F851591u) {
                 stage = 0;
             } else if (sign != 0u) {
-                float t = ordered_add(x, float_at(game, 0x08CB6574u));
-                x = ordered_sub(t, float_at(game, 0x08CB657Cu));
-                lo = ordered_sub(ordered_sub(t, x), float_at(game, 0x08CB657Cu));
+                float t = ordered_add(x, g_08CB6574);
+                x = ordered_sub(t, g_08CB657C);
+                lo = ordered_sub(ordered_sub(t, x), g_08CB657C);
                 k = -1;
                 stage = 1;
             } else {
-                float t = ordered_sub(x, float_at(game, 0x08CB6574u));
-                x = ordered_sub(t, float_at(game, 0x08CB6578u));
-                lo = ordered_sub(ordered_sub(t, x), float_at(game, 0x08CB6578u));
+                float t = ordered_sub(x, g_08CB6574);
+                x = ordered_sub(t, g_08CB6578);
+                lo = ordered_sub(ordered_sub(t, x), g_08CB6578);
                 k = 1;
                 stage = 1;
             }
         } else if (magnitude > 0x32FFFFFFu) {
             stage = 2;
         } else {
-            const float t = ordered_add(x, float_at(game, 0x08CB6590u));
+            const float t = ordered_add(x, g_08CB6590);
             return ordered_sub(x, ordered_sub(t, t));
         }
     } else {
@@ -79,43 +80,43 @@ GT_FUNCTION(0x08B6E920u, func_08B6E920, Float, (Game &game, float x)) {
             return ordered_add(x, x);
         }
         if (magnitude == 0x7F800000u) {
-            return sign == 0u ? x : float_at(game, 0x08CB6568u);
+            return sign == 0u ? x : g_08CB6568;
         }
         if (sign != 0u) {
-            if (ordered_add(x, float_at(game, 0x08CB6570u)) < 0.0f) {
-                return float_at(game, 0x08CB6568u);
+            if (ordered_add(x, g_08CB6570) < 0.0f) {
+                return g_08CB6568;
             }
             stage = 0;
         } else if (magnitude > 0x42B17217u) {
-            return float_at(game, 0x08CB656Cu);
+            return g_08CB656C;
         } else {
             stage = 0;
         }
     }
     if (stage == 0) {
-        float scaled = ordered_mul(x, float_at(game, 0x08CB6580u));
-        const float half = sign == 0u ? float_at(game, 0x08CB6584u) : float_at(game, 0x08CB6588u);
+        float scaled = ordered_mul(x, g_08CB6580);
+        const float half = sign == 0u ? g_08CB6584 : g_08CB6588;
         scaled = ordered_add(half, scaled);
         k = static_cast<s32>(truncated_word(scaled));
         const float kf = static_cast<float>(k);
-        const float hi_term = ordered_mul(kf, float_at(game, 0x08CB658Cu));
-        const float lo_term = ordered_mul(kf, float_at(game, 0x08CB6578u));
+        const float hi_term = ordered_mul(kf, g_08CB658C);
+        const float lo_term = ordered_mul(kf, g_08CB6578);
         const float t = ordered_add(x, hi_term);
         x = ordered_sub(t, lo_term);
         lo = ordered_sub(ordered_sub(t, x), lo_term);
         stage = 1;
     }
-    const float half = float_at(game, 0x08CB6584u);
-    const float one = float_at(game, 0x08CB65A8u);
+    const float half = g_08CB6584;
+    const float one = g_08CB65A8;
     const float hfx = ordered_mul(x, half);
     const float hxs = ordered_mul(x, hfx);
-    float series = ordered_add(ordered_mul(hxs, float_at(game, 0x08CB6594u)), float_at(game, 0x08CB6598u));
-    series = ordered_sub(ordered_mul(hxs, series), float_at(game, 0x08CB659Cu));
-    series = ordered_add(ordered_mul(hxs, series), float_at(game, 0x08CB65A0u));
-    series = ordered_sub(ordered_mul(hxs, series), float_at(game, 0x08CB65A4u));
+    float series = ordered_add(ordered_mul(hxs, g_08CB6594), g_08CB6598);
+    series = ordered_sub(ordered_mul(hxs, series), g_08CB659C);
+    series = ordered_add(ordered_mul(hxs, series), g_08CB65A0);
+    series = ordered_sub(ordered_mul(hxs, series), g_08CB65A4);
     series = ordered_add(ordered_mul(hxs, series), one);
-    const float term = ordered_sub(float_at(game, 0x08CB65ACu), ordered_mul(hfx, series));
-    const float denom = ordered_sub(float_at(game, 0x08CB65B0u), ordered_mul(x, term));
+    const float term = ordered_sub(g_08CB65AC, ordered_mul(hfx, series));
+    const float denom = ordered_sub(g_08CB65B0, ordered_mul(x, term));
     const float e = ordered_mul(hxs, ordered_div(ordered_sub(series, term), denom));
     if (k == 0) {
         return ordered_sub(x, ordered_sub(ordered_mul(x, e), hxs));
@@ -126,8 +127,8 @@ GT_FUNCTION(0x08B6E920u, func_08B6E920, Float, (Game &game, float x)) {
         return ordered_sub(ordered_mul(ordered_sub(x, shifted), half), half);
     }
     if (k == 1) {
-        if (x < float_at(game, 0x08CB65B4u)) {
-            return ordered_mul(ordered_sub(shifted, ordered_add(x, half)), float_at(game, 0x08CB65B8u));
+        if (x < g_08CB65B4) {
+            return ordered_mul(ordered_sub(shifted, ordered_add(x, half)), g_08CB65B8);
         }
         const float twice = ordered_add(ordered_sub(x, shifted), ordered_sub(x, shifted));
         return ordered_add(twice, one);

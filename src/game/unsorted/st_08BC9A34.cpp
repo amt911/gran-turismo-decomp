@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BC9A34 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/08BC.hpp"
@@ -134,12 +136,12 @@ GT_FUNCTION(0x08BC9A34u, func_08BC9A34, Void, (Game &game, u32 out, Ptr<Object_0
     GT_FRAME(0x30u);
     const u32 object = static_cast<u32>(func_08B62344(game, 0xA4u));
     func_08AC0640(game, object);
-    init_object_658(game, object, 0x08CC5200u, 0x08BC7ED8u, owner_word);
+    init_object_658(game, object, methods_08CC5200, 0x08BC7ED8u, owner_word);
     const u32 first_name = func_089312DC(game, name_a, name_b);
-    gt_libc_snprintf(game, object + 0x3Cu, 0x20u, 0x08CA0F38u, first_name);
+    gt_libc_snprintf(game, object + 0x3Cu, 0x20u, text_08CA0F38, first_name);
     const u32 second_name = func_089312DC(game, name_a, name_b);
-    gt_libc_snprintf(game, object + 0x5Cu, 0x20u, 0x08CA0F40u, second_name);
-    share_object_658(game.rt, game.ctx, out, object, *holder_slot, 0x08CC5240u, 0x08BBD79Cu);
+    gt_libc_snprintf(game, object + 0x5Cu, 0x20u, text_08CA0F40, second_name);
+    share_object_658(game.rt, game.ctx, out, object, *holder_slot, methods_08CC5240, 0x08BBD79Cu);
 }
 
 // Constructor: the object (a0) gets a new 0x2C-byte block of ten parts with their default factors, is bound to it by
@@ -196,7 +198,7 @@ GT_FUNCTION(0x08BD3650u, func_08BD3650, Void, (Game &game, Ptr<Object_08BD2DF4> 
     put8(game, object + 0x14u, a2);
     put8(game, object + 0x15u, 0u);
     const u32 flags = object->f14;
-    object->f0 = 0x08CC54A8u;
+    object->f0 = methods_08CC54A8;
     object->f4 = a1;
     object->fC = a4;
     object->f10 = a5;
@@ -207,7 +209,7 @@ GT_FUNCTION(0x08BD3650u, func_08BD3650, Void, (Game &game, Ptr<Object_08BD2DF4> 
 // Constructor: a0 = object, a1 = word for +4, a2 = byte for +0x24, t0 = five words copied to +0xC, t1 = word for +0x20.
 // Sets bit 16 and clears bit 17 of the flags word at +0x24.
 GT_FUNCTION(0x08BD3F30u, func_08BD3F30, Void, (Game &game, Ptr<Object_08BD343C> object, Ptr<Object_08AF7FF8_1> a1, u32 a2, u32, Ptr<Object_08BD3F30_4> source, u32 a5)) {
-    object->f0 = 0x08CC54E0u;
+    object->f0 = methods_08CC54E0;
     object->f4 = a1;
     const u32 word_4 = source->f10;
     const u32 word_0 = source->f0;

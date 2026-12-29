@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C11A30 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/08BE.hpp"
@@ -25,7 +27,7 @@ namespace {
 // Drops one use of the reference counted string whose characters are at `text` (the shared empty string is left alone).
 static void release_text_r14(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -60,7 +62,7 @@ GT_FUNCTION(0x08C11A30u, func_08C11A30, Word, (Game &game, Ptr<Object_08BE6244> 
             const float w = value->f18;
             const float extra = value->f1C;
             const u32 field_8 = value->f4[1u];
-            end->f0[0u].f0 = 0x08CCFF88u;
+            end->f0[0u].f0 = methods_08CCFF88;
             end->f0[0u].f4[0u] = field_4;
             end->f0[0u].f4[1u] = field_8;
             end->f0[0u].fC = x;

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0880410C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C87.hpp"
+#include "gt/globals/08CDC.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -15,10 +17,10 @@ GT_FUNCTION(0x0880410Cu, func_0880410C, Word, (Game &game, u32 first, u32 second
     GT_FRAME(0x20u);
     call_address(game, 0x08C7A940u, {0x05050010u});
     call_address(game, 0x08C7A958u, {0x00030306u});
-    const u32 stack_size = word(game, 0x08CDC59Cu);
-    const u32 priority = word(game, 0x08CDC598u) << 10;
-    const u32 attributes = word(game, 0x08CDC594u) | 0x80000000u;
-    const u32 thread = call_address(game, 0x08C7AA18u, {0x08C87C78u, 0x08804220u, stack_size, priority, attributes, 0u}).v0;
+    const u32 stack_size = g_08CDC59C;
+    const u32 priority = g_08CDC598 << 10;
+    const u32 attributes = g_08CDC594 | 0x80000000u;
+    const u32 thread = call_address(game, 0x08C7AA18u, {text_08C87C78, 0x08804220u, stack_size, priority, attributes, 0u}).v0;
     call_address(game, 0x08C7A9D0u, {thread, first, second});
     return 0u;
 }

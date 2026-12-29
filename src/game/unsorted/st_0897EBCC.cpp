@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0897EBCC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/functions/0897.hpp"
@@ -45,7 +46,7 @@ GT_FUNCTION(0x0897FFA4u, func_0897FFA4, Word, (Game &game, u32 object, u32 a1, u
         func_0897E6A4(game, handle, &local_4);
         const u32 data = local_4;
         const u32 header = data - 0xCu;
-        if (header != 0x08D74FD0u) {
+        if (header != &g_08D74FD0) {
             if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0)
                 func_08B8542C(game, header);
         }
@@ -113,7 +114,7 @@ GT_FUNCTION(0x0898071Cu, func_0898071C, Word, (Game &game, u32 object, u32 a1, u
         self->f1B4 = mode;
         const u32 data = local_4;
         const u32 header = data - 0xCu;
-        if (header != 0x08D74FD0u) {
+        if (header != &g_08D74FD0) {
             if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0)
                 func_08B8542C(game, header);
         }

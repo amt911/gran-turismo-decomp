@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CD6.hpp"
+#include "gt/globals/08D75.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08AC.hpp"
@@ -58,19 +62,19 @@ void make_heap_8(Game &game, u32 first, u32 a1, u32 sift) {
 } // namespace
 
 GT_FUNCTION(0x088AB254u, func_088AB254, Void, (Game &game, Ptr<Object_088AA698> out)) {
-    new_with_static(game, out, 0x2E0u, 0x088AB1F0u, 0x08D75F38u, 0x08CC2EA8u);
+    new_with_static(game, out, 0x2E0u, 0x088AB1F0u, table_08D75F38, methods_08CC2EA8);
 }
 
 GT_FUNCTION(0x08AC42FCu, func_08AC42FC, Void, (Game &game, Ptr<Object_08AC3308> out)) {
-    new_with_static(game, out, 0xDACu, 0x08AC41F4u, 0x08D77198u, 0x08CD6660u);
+    new_with_static(game, out, 0xDACu, 0x08AC41F4u, &g_08D77198, methods_08CD6660);
 }
 
 GT_FUNCTION(0x08ACC220u, func_08ACC220, Void, (Game &game, u32 out)) {
-    new_with_static(game, out, 0xD4u, 0x08ACB73Cu, 0x08D77240u, 0x08CD6A70u);
+    new_with_static(game, out, 0xD4u, 0x08ACB73Cu, data_08D77240, methods_08CD6A70);
 }
 
 GT_FUNCTION(0x08ACCAB4u, func_08ACCAB4, Void, (Game &game, u32 out)) {
-    new_with_static(game, out, 0x35Cu, 0x08ACC2BCu, 0x08D77250u, 0x08CD6AF8u);
+    new_with_static(game, out, 0x35Cu, 0x08ACC2BCu, data_08D77250, methods_08CD6AF8);
 }
 
 GT_FUNCTION(0x08B929A0u, func_08B929A0, Void, (Game &game, Ptr<Object_08B929A0> first, Ptr<Object_08B929A0_1> a1)) {

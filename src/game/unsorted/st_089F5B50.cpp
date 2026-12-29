@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089F5B50 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF5.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/shared.hpp"
@@ -29,7 +30,7 @@ GT_FUNCTION(0x089F5B50u, func_089F5B50, Word, (Game &game)) {
 
 // Tail call to 0x089F5DFC with a0 = the word at 0x08CF59C8; v0 holds 0x08CF0000 on entry.
 GT_FUNCTION(0x089F5EF4u, func_089F5EF4, Word, (Game &game)) {
-    return func_089F5DFC(game, word(game, 0x08CF59C8u));
+    return func_089F5DFC(game, g_08CF59C8);
 }
 
 // Tail call to 0x089F63BC with a0 = 1 and a1 = 0xFFFF.
@@ -39,7 +40,7 @@ GT_FUNCTION(0x089F65E4u, func_089F65E4, Word, (Game &game)) {
 
 // Tail call to 0x089F7298 with a0 = the word at 0x08CF59F4; v0 holds 0x08CF0000 on entry.
 GT_FUNCTION(0x089F7534u, func_089F7534, Word, (Game &game)) {
-    return func_089F7298(game, word(game, 0x08CF59F4u));
+    return func_089F7298(game, g_08CF59F4);
 }
 
 // Tail call to 0x089F7944 with a0 = 1 and a1 = 0xFFFF.
@@ -49,7 +50,7 @@ GT_FUNCTION(0x089F7B08u, func_089F7B08, Word, (Game &game)) {
 
 // Tail call to 0x089F8F9C with a0 = the word at 0x08CF5AB0; v0 holds 0x08CF0000 on entry.
 GT_FUNCTION(0x089F9164u, func_089F9164, Word, (Game &game)) {
-    return func_089F8F9C(game, word(game, 0x08CF5AB0u));
+    return func_089F8F9C(game, g_08CF5AB0);
 }
 
 // Forwards to 0x08C0CA90(self + 0xA8, array + index * 64) for the 64-byte element `index` (a1) of the array at self +

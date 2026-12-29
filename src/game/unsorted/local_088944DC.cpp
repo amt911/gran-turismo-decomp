@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/088E.hpp"
@@ -43,8 +46,8 @@ GT_FUNCTION(0x088944DCu, func_088944DC, Word, (Game &game, Ptr<Object_088944DC> 
         const Ptr<Object_088944DC_obj> obj = allocate(game, 0x24u);
         obj->f1C = 0u;
         self->f0 = obj;
-        guarded_static(game, 0x08D75EC8u, 0x08D75ED0u, 0x08CC1DD8u);
-        self->f4 = 0x08D75ED0u;
+        guarded_static(game, data_08D75EC8, &g_08D75ED0, methods_08CC1DD8);
+        self->f4 = &g_08D75ED0;
     }
     return func_0889406C(game, pointer_cast<Object_0889406C>(self));
 }
@@ -56,8 +59,8 @@ GT_FUNCTION(0x088D667Cu, func_088D667C, Word, (Game &game, Ptr<Object_08861CB0_1
         const Ptr<Object_088D5AA8_result> obj = allocate(game, 0x118u);
         func_088EF524(game, address_of(obj->f82));
         self->f0 = obj;
-        guarded_static(game, 0x08D75FD8u, 0x08D75FE0u, 0x08CC36F8u);
-        self->f4 = 0x08D75FE0u;
+        guarded_static(game, &g_08D75FD8, &g_08D75FE0, methods_08CC36F8);
+        self->f4 = pointer_cast<Object_08BB8500>(&g_08D75FE0);
     }
     return func_088D5AFC(game, self);
 }
@@ -67,7 +70,7 @@ GT_FUNCTION(0x088EF110u, func_088EF110, Word, (Game &game, Ptr<Object_088EEF20> 
         GT_FRAME(0x20u);
         const Ptr<Object_08BB86E4> obj = allocate(game, 0x3Cu);
         func_08B083E4(game, pointer_cast<Object_088A10B4>(obj));
-        obj->f0 = 0x08CC3A20u;
+        obj->f0 = methods_08CC3A20;
         obj->f38 = self;
         self->f0 = obj;
         const Ptr<Object_088EEF20_block> arr = static_cast<u32>(func_08B6461C(game, 0x240u));

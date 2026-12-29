@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8B.hpp"
 #include "gt/types/0894.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
@@ -290,8 +291,8 @@ GT_FUNCTION(0x08944AACu, func_08944AAC, Void, (Game &game, Ptr<CarRecord> object
             lateral = divide_r3218(multiply_r3218(float_at(game, frame.at(0x94u)), carried), inertia);
         }
         const float spread = multiply_r3218(float_at(game, frame.at(0x88u)), carried);
-        const u32 initial_second = word(game, 0x08C8B3B4u);
-        const u32 initial_first = word(game, 0x08C8B3B0u);
+        const u32 initial_second = g_08C8B3B4;
+        const u32 initial_first = g_08C8B3B0;
         put(game, frame.at(0x44u), initial_second);
         put(game, frame.at(0x40u), initial_first);
 

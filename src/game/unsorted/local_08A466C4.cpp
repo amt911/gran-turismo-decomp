@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAE.hpp"
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CDF.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
@@ -45,7 +48,7 @@ u32 walk_table_entries(Game &game, u32 owner, u32 type_name, u32 table_begin, u3
 } // namespace
 
 GT_FUNCTION(0x08A466C4u, func_08A466C4, Word, (Game &game, Ptr<Object_08A466C4> owner)) {
-    return walk_table_entries(game, owner, 0x08CAE414u, 0x08CDEFD8u, 0x08CDF018u, 0x08CAE370u);
+    return walk_table_entries(game, owner, text_08CAE414, data_08CDEFD8, data_08CDF018, text_08CAE370);
 }
 
 } // namespace gt::game

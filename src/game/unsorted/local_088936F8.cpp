@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D6C.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/0897.hpp"
@@ -93,8 +94,8 @@ GT_FUNCTION(0x08B54CE4u, func_08B54CE4, Word, (Game &game, Ptr<Object_08B54810> 
     GT_FRAME(0x10u);
     func_08B54A64(game, self, 2u);
     self->f8 += 1u;
-    put(game, 0x08D6CDECu, 0u);
-    put(game, 0x08D6CDE8u, 0u);
+    g_08D6CDEC = 0u;
+    g_08D6CDE8 = 0u;
     return 0x08D70000u;
 }
 

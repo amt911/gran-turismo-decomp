@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08978E78 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8B.hpp"
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/0897.hpp"
@@ -27,7 +32,7 @@ namespace {
 // Drops one reference of the string whose characters start at `text` (the count is 4 bytes before them) and frees it on the
 // last one; the shared empty string is left alone. `scratch` is a stack slot the deallocation receives.
 static void release_string_056(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    const u32 empty_header = 0x08D74FD0u;
+    const u32 empty_header = &g_08D74FD0;
     const u32 header = text - 0xCu;
     give(ctx, empty_header);
     if (header == empty_header) return;
@@ -178,7 +183,7 @@ GT_FUNCTION(0x0897AFF0u, MUpdateContext_getPadDeviceName, Word, (Game &game, u32
 GT_FUNCTION(0x0897E2E0u, func_0897E2E0, Word, (Game &game, Ptr<Object_0897E2E0> self)) {
     put8(game, self + 0x205u, 0u);
     float duration;
-    switch (s32_at(game, 0x08D69524u)) {
+    switch (s32_at(game, &g_08D69524)) {
     case 10: duration = 6.0f; break;
     case 0: duration = 7.0f; break;
     case 11:
@@ -208,21 +213,21 @@ GT_FUNCTION(0x0897E594u, func_0897E594, Word, (Game &game, u32 construct, u32 pr
         GT_LOCAL(Object_08BEEA60_2, local_0, 0u);
         if (construct == 1u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
-            func_08B28DCC(game, 0x08CF4100u);
-            func_08A92114(game, 0x08CF40D4u, 0x08CA33B8u, 0x240u, 0x0897E298u, 0x0897F128u, 0x0897E2BCu);
-            func_0897D534(game, 0x08CF40C4u, 0x08CA33B8u, 0x0897FCCCu, 0x0897FC88u);
-            const u32 pair_high = word(game, 0x08C8BF1Cu);
-            const u32 pair_low = word(game, 0x08C8BF18u);
+            func_08B28DCC(game, &g_08CF4100);
+            func_08A92114(game, &g_08CF40D4, text_08CA33B8, 0x240u, 0x0897E298u, 0x0897F128u, 0x0897E2BCu);
+            func_0897D534(game, &g_08CF40C4, text_08CA33B8, 0x0897FCCCu, 0x0897FC88u);
+            const u32 pair_high = g_08C8BF1C;
+            const u32 pair_low = method_08C8BF18[0u];
             local_0.f0 = pair_low;
             local_0.f4 = pair_high;
-            return func_08BEEA60(game, 0x08CF40F0u, 0x08CA33C8u, &local_0);
+            return func_08BEEA60(game, &g_08CF40F0, text_08CA33C8, &local_0);
         }
         if (construct != 0u) {
             return 1u;
         }
         if (priority != 0xFFFFu) return 0xFFFFu;
     }
-    return func_08B28DC4(game, 0x08CF4100u);
+    return func_08B28DC4(game, &g_08CF4100);
 }
 
 } // namespace gt::game

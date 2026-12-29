@@ -123,7 +123,8 @@ endif()
 # The code that comes out is the same (docs/FINDINGS.md, 2026-12-28).
 option(GT_PRECOMPILED_HEADERS "The headers of the game are read once for all its sources (clang)" ON)
 if(GT_PRECOMPILED_HEADERS AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    file(GLOB GT_GAME_HEADERS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/include/gt/types/*.hpp" "${CMAKE_SOURCE_DIR}/include/gt/functions/*.hpp")
+    file(GLOB GT_GAME_HEADERS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/include/gt/types/*.hpp" "${CMAKE_SOURCE_DIR}/include/gt/functions/*.hpp"
+        "${CMAKE_SOURCE_DIR}/include/gt/globals/*.hpp")
     target_precompile_headers(gt_game_objs PRIVATE "${CMAKE_SOURCE_DIR}/include/gt/game/typed.hpp" "${CMAKE_SOURCE_DIR}/include/gt/vfpu.hpp" ${GT_GAME_HEADERS})
     target_compile_options(gt_game_objs PRIVATE "SHELL:-Xclang -fno-pch-timestamp")  # so that ccache can give one back
 endif()
@@ -175,6 +176,10 @@ add_library(gt_host_objs OBJECT
     host/pad_record.cpp
     host/pad_sequence.cpp
     host/gt_kernel.cpp
+    host/absent_answers.cpp
+    host/own_module.cpp
+    host/saves_folder.cpp
+    host/utility_dialog.cpp
     "${GT_LCS_HOST_DIR}/lcs_sas.cpp"
     "${GT_LCS_HOST_DIR}/lcs_media_decoder.cpp"
     host/gt_ge_exec.cpp
@@ -493,6 +498,13 @@ add_test(NAME internal_resolution COMMAND internal_resolution_tests)
 add_executable(pgf_tests host/tests/pgf_test.cpp host/pgf.cpp)
 target_include_directories(pgf_tests PRIVATE host)
 add_test(NAME pgf COMMAND pgf_tests)
+# Answers of the host to the game's system calls, each unit on its own.
+foreach(answers absent_answers own_module saves_folder utility_dialog)
+    add_executable(${answers}_tests host/tests/${answers}_test.cpp host/${answers}.cpp)
+    target_include_directories(${answers}_tests PRIVATE host)
+    target_link_libraries(${answers}_tests PRIVATE psprecomp_core)
+    add_test(NAME ${answers} COMMAND ${answers}_tests)
+endforeach()
 add_executable(synth_case_tests host/tests/synth_case_test.cpp host/synth_case.cpp host/synth_report.cpp)
 target_include_directories(synth_case_tests PRIVATE host)
 add_test(NAME synth_case COMMAND synth_case_tests)
@@ -555,7 +567,7 @@ if(GT_NUMBER_FLAGS)
     set(GT_NUMBER_MISTAKES "6\\;implicit conversion from" "7\\;implicit conversion turns" "11\\;implicit conversion turns")
 endif()
 foreach(mistake "0;^$" "1;the field late is outside its struct or not aligned" "2;the field crooked is outside its struct or not aligned"
-        "3;the field wheel is outside its struct or not aligned" "4;Ptr<Engine>" "5;deleted" "8;deleted" "9;deleted" "10;deleted" "12;deleted"
+        "3;the field wheel is outside its struct or not aligned" "4;Ptr<Engine>" "5;deleted" "8;deleted" "9;deleted" "10;deleted" "12;deleted" "13;deleted" "14;deleted"
         ${GT_NUMBER_MISTAKES})
     list(GET mistake 0 number)
     list(GET mistake 1 message)

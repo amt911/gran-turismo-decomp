@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC8.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D47.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
 #include "gt/types/08AF.hpp"
@@ -27,14 +31,14 @@ namespace {
 // v0 = 0x089E2430's result.
 u32 destroy_object_with_members(Game &game, u32 self) {
     GT_FRAME(0x20u);
-    put(game, self, 0x08CC8288u);
-    put(game, self + 0x38u, 0x08CC84C4u);
+    put(game, self, methods_08CC8288);
+    put(game, self + 0x38u, methods_08CC84C4);
     for (u32 offset = 0x268u; offset >= 0x24Cu; offset -= 4u) gt_core_holder_destroy(game, self + offset);
     const u32 offsets[8] = {0x248u, 0x244u, 0x240u, 0x23Cu, 0x238u, 0x234u, 0x230u, 0x22Cu};
     for (unsigned i = 0; i < 8u; ++i) {
         const u32 value = word(game, self + offsets[i]);
         const u32 object = value - 0xCu;
-        if (object == 0x08D74FD0u) continue;
+        if (object == &g_08D74FD0) continue;
         if (static_cast<s32>(func_08B60804(game, value - 0x4u, 0xFFFFFFFFu)) > 0) continue;
         func_08B8542C(game, object);
     }
@@ -127,26 +131,26 @@ GT_FUNCTION(0x089F3F30u, func_089F3F30, Word, (Game &game, Ptr<Object_089E1C90> 
 GT_FUNCTION(0x08AF8CACu, func_08AF8CAC, Float, (Game &game, Ptr<Object_08AF8CAC> self)) {
     GT_FRAME(0x50u);
     s32 count = static_cast<s32>(self->f12);
-    const s32 limit = static_cast<s32>(word(game, 0x08CE0A04u));
+    const s32 limit = static_cast<s32>(g_08CE0A04);
     if (limit >= 0) {
         // `slt` then `movz`: the local byte unless the limit is below it, so the smaller of the two.
         put(game, frame.at(0x1Cu), static_cast<u32>(count));
-        count = static_cast<s32>(word(game, limit < count ? 0x08CE0A04u : frame.at(0x1Cu)));
+        count = static_cast<s32>(word(game, limit < count ? (&g_08CE0A04).address : frame.at(0x1Cu)));
     }
     if (count <= 0) {
         return 0.0f;
     }
-    const float scaled = own_call_float(game, 0x08B5420Cu, {self + 4u, word(game, 0x08CE0A08u)});
-    const float value = hot::psp_mul(hot::psp_mul(scaled, self->f0), float_at(game, 0x08CE0A1Cu));
+    const float scaled = own_call_float(game, 0x08B5420Cu, {self + 4u, g_08CE0A08});
+    const float value = hot::psp_mul(hot::psp_mul(scaled, self->f0), g_08CE0A1C);
     float band = 0.0f < value ? value : 0.0f;
     if (!(band < 1.0f)) band = 1.0f;
-    const float ratio = float_at(game, 0x08D4726Cu);
+    const float ratio = g_08D4726C;
     float fraction;
     if (0.99f < ratio) {
         fraction = 1.0f;
     } else {
         // pow(2, global) then pow(band, that), mapped through the ratio
-        const float exponent = own_call_float(game, 0x08B67720u, {}, {2.0f, float_at(game, 0x08D47270u)});
+        const float exponent = own_call_float(game, 0x08B67720u, {}, {2.0f, g_08D47270});
         const float powered = own_call_float(game, 0x08B67720u, {}, {band, exponent});
         fraction = (powered - ratio) / (1.0f - ratio);
     }
@@ -156,7 +160,7 @@ GT_FUNCTION(0x08AF8CACu, func_08AF8CAC, Float, (Game &game, Ptr<Object_08AF8CAC>
     const float floored = own_call_float(game, 0x08B663B4u, {}, {position});
     float step = position - floored;
     step = step - 0.5f;
-    step = step / float_at(game, 0x08CE0A18u);
+    step = step / g_08CE0A18;
     step = step + 0.5f;
     float tail = 0.0f < step ? step : 0.0f;
     if (!(tail < 1.0f)) tail = 1.0f;

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C4935C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D75.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08C4.hpp"
 #include "gt/functions/08B6.hpp"
@@ -397,21 +399,21 @@ GT_FUNCTION(0x08C4E6B0u, func_08C4E6B0, Word, (Game &game, Ptr<Object_08C4E6B0> 
     if (held != 0u) {
         type = call_virtual(game, held, 8u, {held}).v0;
     } else {
-        type = 0x08D75878u;
-        if (s8_at(game, 0x08D75290u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D75290u)) != 0u) {
-            put(game, 0x08D75878u + 4u, 0u);
-            put(game, 0x08D75878u + 8u, 0u);
-            put(game, 0x08D75878u, 0u);
-            func_08B64494(game, 0x08D75290u);
+        type = &g_08D75878;
+        if (g_08D75290 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D75290)) != 0u) {
+            g_08D7587C = 0u;
+            g_08D75880 = 0u;
+            g_08D75878 = 0u;
+            func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75290));
         }
     }
-    if (s8_at(game, 0x08D77378u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D77378u)) != 0u) {
-        put(game, 0x08D77380u + 8u, 0u);
-        put(game, 0x08D77380u + 4u, 0u);
-        put(game, 0x08D77380u, 0u);
-        func_08B64494(game, 0x08D77378u);
+    if (g_08D77378 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D77378)) != 0u) {
+        g_08D77388 = 0u;
+        g_08D77384 = 0u;
+        g_08D77380 = 0u;
+        func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D77378));
     }
-    if (type != 0x08D77380u) {
+    if (type != &g_08D77380) {
         return 0u;
     }
     return handle->f0 + 8u;

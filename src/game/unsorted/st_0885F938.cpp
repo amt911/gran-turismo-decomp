@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0885F938 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
@@ -42,7 +43,7 @@ using namespace st_0885F938;
 GT_FUNCTION(0x088A2FA4u, func_088A2FA4, Word, (Game &game, Ptr<Object_088A2FA4> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 8u}, {31u, 0xCu}, {17u, 4u}, {16u, 0u}});
-    self->f0 = 0x08CC27E8u;
+    self->f0 = methods_08CC27E8;
     const u32 bytes = self->fC;
     if (bytes != 0u) func_08B61FC0(game, bytes);
     const u32 member = self->f8;
@@ -59,8 +60,8 @@ GT_FUNCTION(0x088A2FA4u, func_088A2FA4, Word, (Game &game, Ptr<Object_088A2FA4> 
         }
         func_08B61FC0(game, item - 4u);
     }
-    self->f0 = 0x08CC2990u;
-    return 0x08CC2990u;
+    self->f0 = methods_08CC2990;
+    return methods_08CC2990;
 }
 
 // `holder` (a0) points to the owner word; takes the level record owner+0x38+384*(s8)(owner+8) through 0x08932558 and

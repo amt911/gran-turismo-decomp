@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A5FFE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
@@ -45,7 +47,7 @@ static void attach_described_string_096(Game &game, u32 source, u32 mode, u32 ho
     gt_core_holder_destroy(game, &made_slot);
     const u32 text = text_slot;
     const u32 block = text - 0xCu;
-    if (block != 0x08D74FD0u) {
+    if (block != &g_08D74FD0) {
         if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, block);
         }
@@ -116,7 +118,7 @@ GT_FUNCTION(0x08A6222Cu, func_08A6222C, Word, (Game &game, u32 self, Ptr<Object_
     func_08B88F44(game, self, converted);
     const u32 text = temporary;
     const u32 block = text - 0xCu;
-    if (block != 0x08D74FD0u) {
+    if (block != &g_08D74FD0) {
         if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, block);
         }
@@ -131,7 +133,7 @@ GT_FUNCTION(0x08A6AC10u, func_08A6AC10, Word, (Game &game, Ptr<Object_08A695FC> 
     GT_LOCAL(u32, temporary, 4u);
     const Ptr<Object_08A695FC> object = func_08A5BC20(game, 0x18u, 4u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = 0x08CB6B88u;
+    object->f0 = pointer_cast<u8>(methods_08CB6B88);
     func_08A6972C(game, address_of(object->f14), address_of(source->f14));
     local_0 = object;
     func_08A76AB4(game, &temporary, address_of(local_0));

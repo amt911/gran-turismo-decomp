@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BBA65C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/08BB.hpp"
@@ -102,27 +105,27 @@ GT_FUNCTION(0x08BC11DCu, func_08BC11DC, Void, (Game &game, u32, Ptr<Object_08BC1
 GT_FUNCTION(0x08BC12ACu, func_08BC12AC, Word, (Game &game, Ptr<Object_08BC12AC> self)) {
     GT_FRAME(0x10u);
     const u32 first_block = self->fA0;
-    self->f0 = 0x08CC5200u;
+    self->f0 = methods_08CC5200;
     release_block(game, first_block);
     release_block(game, self->f98);
     release_block(game, self->f8C);
     release_block(game, self->f84);
     const u32 base_block = self->f2C;
-    self->f0 = 0x08CC5220u;
+    self->f0 = methods_08CC5220;
     release_block(game, base_block);
     const u32 weak_block = self->f24;
     if (weak_block != 0u && count_down(game, weak_block + 8u)) {
         call_virtual(game, weak_block, 0xCu, {weak_block, 1u});
     }
-    self->f0 = 0x08CC3000u;
-    return 0x08CC3000u;
+    self->f0 = methods_08CC3000;
+    return methods_08CC3000;
 }
 
 // Clones the 0x18-byte object in a0: allocates a new one with vtable 0x08CC4970 and copies the words +4 to +0x14.
 GT_FUNCTION(0x08BC31A0u, func_08BC31A0, Word, (Game &game, Ptr<Object_08BBDDBC> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBDDBC> copy = static_cast<u32>(func_08B62344(game, 0x18u));
-    copy->f0 = 0x08CC4970u;
+    copy->f0 = pointer_cast<Object_08BC3D94_vtable>(methods_08CC4970);
     const u32 field_14 = source->f14;
     const u32 field_4 = source->f4;
     const u32 field_8 = source->f8;
@@ -140,7 +143,7 @@ GT_FUNCTION(0x08BC31A0u, func_08BC31A0, Word, (Game &game, Ptr<Object_08BBDDBC> 
 GT_FUNCTION(0x08BC31FCu, func_08BC31FC, Word, (Game &game, Ptr<Object_08BBE628> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE628> copy = static_cast<u32>(func_08B62344(game, 0x14u));
-    copy->f0 = 0x08CC4458u;
+    copy->f0 = pointer_cast<Object_08BC3F18_vtable>(methods_08CC4458);
     const u32 field_10 = source->f10;
     const u32 field_4 = source->f4;
     const u32 field_8 = source->f8;
@@ -156,7 +159,7 @@ GT_FUNCTION(0x08BC31FCu, func_08BC31FC, Word, (Game &game, Ptr<Object_08BBE628> 
 GT_FUNCTION(0x08BC32D4u, func_08BC32D4, Word, (Game &game, Ptr<Object_08BBE560> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE560> copy = static_cast<u32>(func_08B62344(game, 0x14u));
-    copy->f0 = 0x08CC4D00u;
+    copy->f0 = pointer_cast<Object_08BC3CE8_vtable>(methods_08CC4D00);
     const u32 field_8 = source->f8;
     const u32 field_4 = source->f4;
     const u32 field_C = source->fC;
@@ -171,7 +174,7 @@ GT_FUNCTION(0x08BC32D4u, func_08BC32D4, Word, (Game &game, Ptr<Object_08BBE560> 
 GT_FUNCTION(0x08BC3428u, func_08BC3428, Word, (Game &game, Ptr<Object_08BBDF4C> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBDF4C> copy = static_cast<u32>(func_08B62344(game, 8u));
-    copy->f0 = 0x08CC5070u;
+    copy->f0 = methods_08CC5070;
     copy->f4 = source->f4;
     return copy;
 }
@@ -180,7 +183,7 @@ GT_FUNCTION(0x08BC3428u, func_08BC3428, Word, (Game &game, Ptr<Object_08BBDF4C> 
 GT_FUNCTION(0x08BC3464u, func_08BC3464, Word, (Game &game, Ptr<Object_08BBDA9C> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBDA9C> copy = static_cast<u32>(func_08B62344(game, 8u));
-    copy->f0 = 0x08CC5028u;
+    copy->f0 = pointer_cast<Object_08BC382C_table>(methods_08CC5028);
     copy->f4 = source->f4;
     return copy;
 }
@@ -189,7 +192,7 @@ GT_FUNCTION(0x08BC3464u, func_08BC3464, Word, (Game &game, Ptr<Object_08BBDA9C> 
 GT_FUNCTION(0x08BC34A0u, func_08BC34A0, Word, (Game &game, Ptr<Object_08BBE014> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBE014> copy = static_cast<u32>(func_08B62344(game, 8u));
-    copy->f0 = 0x08CC50B8u;
+    copy->f0 = methods_08CC50B8;
     copy->f4 = source->f4;
     return copy;
 }

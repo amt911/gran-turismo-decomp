@@ -45,6 +45,8 @@ using s32 = std::int32_t;
 
 template <typename T>
 struct Ptr;
+template <typename T, u32 Address>
+struct Global;  // gt/globals.hpp
 
 namespace detail {
 
@@ -143,7 +145,6 @@ void store(u32 address, T value) {
     else memory->store32(address, static_cast<u32>(value));
 }
 
-
 // What reads and writes have in common: Self says load() and store().
 template <typename Self, typename V>
 struct Access {
@@ -238,6 +239,8 @@ struct Ptr {
     constexpr Ptr(V at) : address(static_cast<u32>(at)) {}
     template <u32 Offset>
     Ptr(const detail::Field<u32, Offset> &at) : address(at) {}
+    template <u32 At>
+    Ptr(const Global<u32, At> &variable) : address(variable) {}
     constexpr Ptr(std::nullptr_t) : address(0u) {}
     constexpr operator u32() const { return address; }
 
@@ -370,6 +373,8 @@ struct Ptr {
     Ptr() = default;
     template <std::integral V>
     constexpr Ptr(V at) : address(static_cast<u32>(at)) {}
+    template <u32 At>
+    Ptr(const Global<u32, At> &variable) : address(variable) {}
     constexpr Ptr(std::nullptr_t) : address(0u) {}
     Ptr(const detail::Bits &at) : address(at) {}
     template <typename Object>
@@ -473,7 +478,7 @@ Ptr<Ptr<T>> address_of(const detail::Link<T> &field) {
 // The same address seen as a pointer to another struct.
 template <typename To, typename From>
     requires(!std::integral<From>)  // a pointer, or a field that is one
-Ptr<To> pointer_cast(const From &pointer) {
+constexpr Ptr<To> pointer_cast(const From &pointer) {
     return static_cast<u32>(pointer);
 }
 #ifdef GT_PLAIN_MEMORY

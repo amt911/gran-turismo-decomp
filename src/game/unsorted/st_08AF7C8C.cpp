@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AF7C8C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/shared.hpp"
@@ -29,12 +30,12 @@ using namespace st_08AF7C8C;
 // Stores the record (a1, a2, a3, t0) at 0x08D471C4 + index * 16 (index = a0) and clears the word at 0x08D471C0.
 // v0 = 0x08D40000 (the upper half of that address).
 GT_FUNCTION(0x08AF7C8Cu, func_08AF7C8C, Word, (Game &game, u32 index, u32 field_0, u32 field_4, u32 field_8, u32 field_c)) {
-    const Ptr<Object_08AF7C8C_entry> entry = 0x08D471C4u + index * 16u;
+    const Ptr<Object_08AF7C8C_entry> entry = &g_08D471C4 + index * 16u;
     entry->fC = field_c;
     entry->f0 = field_0;
     entry->f4 = field_4;
     entry->f8 = field_8;
-    put(game, 0x08D471C0u, 0u);
+    g_08D471C0 = 0u;
     return 0x08D40000u;
 }
 

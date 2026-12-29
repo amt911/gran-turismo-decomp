@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089E0768 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0899.hpp"
 #include "gt/types/089B.hpp"
@@ -163,7 +166,7 @@ GT_FUNCTION(0x089E0768u, func_089E0768, Void,
 // Resets the object (a0; a1 is passed on to its builders): empties the vectors at +0x168 and +0x174, runs two builders with
 // temporary strings, reloads the strings at +0x184/+0x188/+0x18C and releases a string made from object+0x1E0.
 GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, Ptr<Object_0899AFCC> object, Ptr<Object_08809BB0_1> extra)) {
-    constexpr u32 source_text = 0x08CF6ED8u;
+    constexpr u32 source_text = &g_08CF6ED8;
     GT_FRAME(0x60u);
     func_08994B6C(game, object, extra);
     const u32 field_19C = word(game, object + 0x19Cu);
@@ -190,7 +193,7 @@ GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, Ptr<Object_0899AFCC> 
         gt_core_holder_destroy(game, temporary);
     }
 
-    constexpr u32 empty_cell = 0x08D74FD0u;
+    constexpr u32 empty_cell = &g_08D74FD0;
     put(game, frame.at(4u), empty_cell + 0xCu);
     func_08BEEF60(game, frame.at(4u), address_of(object->f1E0));
     const u32 text = word(game, frame.at(4u));
@@ -234,16 +237,16 @@ GT_FUNCTION(0x089FB3A4u, func_089FB3A4, Word, (Game &game, u32 size)) {
 // 0x08CCD990 and releases the record's string (unless it is the empty one, when func_08B60804(text-4, -1) is not
 // positive, func_08B8542C(rep, &record) frees it).
 GT_FUNCTION(0x08A0A398u, func_08A0A398, Void, (Game &game, u32 self, Ptr<u32> object)) {
-    constexpr u32 kEmpty = 0x08D74FD0u;
+    constexpr u32 kEmpty = &g_08D74FD0;
     GT_FRAME(0x30u);
     const u32 record = frame.at(4u);
-    put(game, record, 0x08CCD9F0u);
+    put(game, record, methods_08CCD9F0);
     put(game, frame.at(8u), kEmpty + 0xCu);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), self + 0x11Cu);
     call_virtual(game, object, 8u, {object, record, self + 0x11Cu, *object});
     const u32 text = word(game, frame.at(8u));
-    put(game, record, 0x08CCD990u);
+    put(game, record, methods_08CCD990);
     const u32 rep = text - 0xCu;
     if (rep == kEmpty) return;
     if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;

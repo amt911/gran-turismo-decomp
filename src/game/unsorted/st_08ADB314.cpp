@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08ADB314 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -21,7 +24,7 @@ GT_FUNCTION(0x08ADB314u, func_08ADB314, Word, (Game &game, Ptr<u32> p)) {
 // Walks the list at 0x08D40634 from its +4 node: while the node's +8 word is non-negative, calls 0x08ADBA04(node + 8).
 // Returns 0, with v1 = the sign flag of the last node looked at.
 GT_FUNCTION(0x08ADBAD0u, func_08ADBAD0, Void, (Game &game)) {
-    constexpr u32 kHead = 0x08D40634u;
+    constexpr u32 kHead = &g_08D40634;
     GT_FRAME(0x10u);
     for (;;) {
         const Ptr<Object_08ADBAD0_node> node = word(game, kHead + 4u);
@@ -35,13 +38,13 @@ GT_FUNCTION(0x08ADBAD0u, func_08ADBAD0, Void, (Game &game)) {
 // 0 .. word(rec+0x6C)-1, answers word(rec+0x14) + word(table + 12*index + 0x10), or 0x08C90E14 when that word is 0; else 0.
 GT_FUNCTION(0x08ADC0F8u, func_08ADC0F8, Word, (Game &game, u32 self, s32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADC0F8_record> record = func_08ADB278(game, self, 0x08C90E8Cu);
+    const Ptr<Object_08ADC0F8_record> record = func_08ADB278(game, self, text_08C90E8C);
     Ptr<s8> answer = 0u;
     if (record != 0u) {
         const Ptr<Object_08ADC0F8_table> table = record->f68;
         if (table != 0u && index >= 0 && index <= signed_of(record->f6C - 1u)) {
             const u32 offset = table->f10[index].f0;
-            answer = offset != 0u ? record->f14 + offset : 0x08C90E14u;
+            answer = offset != 0u ? record->f14 + offset : table_08C90E14.address;
         }
     }
     return answer;
@@ -54,7 +57,7 @@ GT_FUNCTION(0x08ADC0F8u, func_08ADC0F8, Word, (Game &game, u32 self, s32 index))
 GT_FUNCTION(0x08ADC348u, func_08ADC348, Word, (Game &game, u32 self, u32 selector, u32 second, u32 key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08ADBF4C_2, local_0, 0u);
-    const Ptr<Object_08ADC348_record> record = func_08ADB278(game, self, 0x08C90EC4u);
+    const Ptr<Object_08ADC348_record> record = func_08ADB278(game, self, text_08C90EC4);
     Ptr<u8> answer = 0u;
     if (record == 0u) {
         return 0u;
@@ -66,7 +69,7 @@ GT_FUNCTION(0x08ADC348u, func_08ADC348, Word, (Game &game, u32 self, u32 selecto
         const Ptr<Object_08ADC348_named> named = func_08ADBE98(game, self, second, 0u);
         if (named != 0u) {
             const u32 offset = named->f4;
-            answer = offset != 0u ? record->f14 + offset : 0x08C90E14u;
+            answer = offset != 0u ? record->f14 + offset : table_08C90E14.address;
         }
     } else if (selector == 1u) {
         const Ptr<Object_08ADC348_cursor> table = func_08ADBF4C(game, self, second, &local_0);
@@ -90,10 +93,10 @@ GT_FUNCTION(0x08ADC348u, func_08ADC348, Word, (Game &game, u32 self, u32 selecto
         const Ptr<Object_08ADC348_named_v2> named = func_08ADBFE0(game, self, second, key);
         if (named != 0u) {
             const u32 offset = named->f4;
-            answer = offset != 0u ? record->f14 + offset : 0x08C90E14u;
+            answer = offset != 0u ? record->f14 + offset : table_08C90E14.address;
         }
-    } else if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C90D44u, 0x446u, 0x08C90ED0u, selector);
+    } else if ((g_08CDFB3C->f0 & 1u) != 0u) {
+        func_08AD83B8(game, g_08CDFB40->f0, text_08C90D44, 0x446u, text_08C90ED0, selector);
     }
     return answer;
 }
@@ -130,7 +133,7 @@ GT_FUNCTION(0x08ADC8DCu, func_08ADC8DC, Word, (Game &game, u32 self, Ptr<u32> ou
 // Forwards to 0x08ADC8DC(a0, a1, 0x40, 0x08C90F28) and returns its result.
 GT_FUNCTION(0x08ADC9ACu, func_08ADC9AC, Word, (Game &game, u32 a0, Ptr<u32> a1, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    return func_08ADC8DC(game, a0, a1, 0x40u, 0x08C90F28u);
+    return func_08ADC8DC(game, a0, a1, 0x40u, text_08C90F28);
 }
 
 // a0 = self, a1 = index, a2 = output pointer. Looks up self's record 0x08C90FD0 (0x08ADB278); when it has a table at +0x28
@@ -138,7 +141,7 @@ GT_FUNCTION(0x08ADC9ACu, func_08ADC9AC, Word, (Game &game, u32 a0, Ptr<u32> a1, 
 // word(table + 8*index + 0xC); otherwise answers 0.
 GT_FUNCTION(0x08ADCEC4u, func_08ADCEC4, Word, (Game &game, u32 self, s32 index, Ptr<u32> out)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADCDE8_found> record = func_08ADB278(game, self, 0x08C90FD0u);
+    const Ptr<Object_08ADCDE8_found> record = func_08ADB278(game, self, text_08C90FD0);
     u32 answer = 0u;
     if (record != 0u) {
         const Ptr<Object_08ADCDE8_table> table = record->f28;
@@ -153,7 +156,7 @@ GT_FUNCTION(0x08ADCEC4u, func_08ADCEC4, Word, (Game &game, u32 self, s32 index, 
 // a0 = self. Drops the counter at 0x08D40640 when self->+0x78 is set; when self->+0x70 is set drops 0x08D40648 and calls
 // 0x08ADD504(self); then, unless 0x08D40640 or 0x08D40644 is positive, calls 0x08ADEB40(0).
 GT_FUNCTION(0x08ADD674u, func_08ADD674, Void, (Game &game, Ptr<Object_08ADD674> self, Ptr<Object_08ADD674>, Ptr<Object_08ADD674>, Ptr<Object_08ADD674>)) {
-    constexpr u32 kCounters = 0x08D40628u;
+    constexpr u32 kCounters = &g_08D40628;
     GT_FRAME(0x10u);
     if (self->f78 != 0u) put(game, kCounters + 0x40u, word(game, kCounters + 0x40u) - 1u);
     if (self->f70 != 0u) {

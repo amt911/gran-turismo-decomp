@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A11180 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08AC.hpp"
@@ -32,7 +35,7 @@ namespace {
 static std::pair<u32, u32> copy_pair_084(Runtime &rt, const GuestFrame &frame, u32 source) {
     const u32 low = word(rt, source);
     const u32 high = word(rt, source + 4u);
-    const u32 slot = frame.at(source - 0x08C8E178u);
+    const u32 slot = frame.at(source - method_08C8E178);
     put(rt, slot, low);
     put(rt, slot + 4u, high);
     return {low, high};
@@ -44,7 +47,7 @@ static void bind_two_pairs_084(Runtime &rt, AllegrexContext &ctx, const GuestFra
     const u32 first_high = copy_pair_084(rt, frame, source).second;
     const u32 second_high = copy_pair_084(rt, frame, source - 8u).second;
     call(rt, ctx, function,
-         {object, name, frame.at(source - 0x08C8E178u), frame.at(source - 0x08C8E180u), first_high, second_high});
+         {object, name, frame.at(source - method_08C8E178), frame.at(source - method_08C8E180), first_high, second_high});
 }
 
 } // namespace
@@ -63,12 +66,12 @@ GT_FUNCTION(0x08A11180u, func_08A11180, Word, (Game &game, Ptr<Object_08808D54> 
     Frame frame(game, 0x100u);
     const u32 name_slot = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, name_slot, 0x08CA97A4u, frame.at(1u));
+    func_08B85EB8(game, name_slot, text_08CA97A4, frame.at(1u));
     call_pointer(game, method, {object, name_slot});
 
     const u32 text = word(game, name_slot);
     const u32 rep = text - 0xCu;
-    if (rep != 0x08D74FD0u) {
+    if (rep != &g_08D74FD0) {
         const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, rep);
     }
@@ -79,29 +82,29 @@ GT_FUNCTION(0x08A11180u, func_08A11180, Word, (Game &game, Ptr<Object_08808D54> 
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
 
-    static constexpr u32 value_names[] = {0x08CA97C4u, 0x08CA95FCu, 0x08CA960Cu, 0x08CA97D0u, 0x08CA97D8u,
-                                          0x08CA9614u, 0x08CA961Cu, 0x08CA97E0u, 0x08CA97E8u, 0x08CA97F4u};
-    u32 source = 0x08C8E260u;
+    static constexpr u32 value_names[] = {text_08CA97C4, text_08CA95FC, text_08CA960C, text_08CA97D0, text_08CA97D8,
+                                          text_08CA9614, text_08CA961C, text_08CA97E0, text_08CA97E8, text_08CA97F4};
+    u32 source = data_08C8E260;
     for (const u32 name : value_names) {
         const auto [low, high] = copy_pair_084(game, frame, source);
-        func_08C150A4(game, object, name, frame.at(source - 0x08C8E178u));
+        func_08C150A4(game, object, name, frame.at(source - method_08C8E178));
         source -= 8u;
     }
 
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14C48u, object, 0x08CA96BCu, 0x08C8E210u);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14C48u, object, 0x08CA96D4u, 0x08C8E200u);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14F40u, object, 0x08CA96E4u, 0x08C8E1F0u);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14F40u, object, 0x08CA96FCu, 0x08C8E1E0u);
-    func_08B8D51C(game, object, 0x08CA97FCu, 0x08A10358u, 0u);
-    func_08B8D51C(game, object, 0x08CA9808u, 0x08A103E0u, 0u);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, 0x08CA9814u, 0x08C8E1D0u);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, 0x08CA9824u, 0x08C8E1C0u);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, 0x08CA9834u, 0x08C8E1B0u);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, 0x08CA9844u, 0x08C8E1A0u);
-    func_08B878E8(game, object, 0x08CA9604u, 0x08A10468u, 0x08A10468u);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14C48u, object, 0x08CA9854u, 0x08C8E190u);
-    const auto [low, high] = copy_pair_084(game, frame, 0x08C8E180u);
-    return func_08C15C70(game, object, 0x08CA985Cu, 0u, frame.at(8u));
+    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14C48u, object, text_08CA96BC, method_08C8E210);
+    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14C48u, object, text_08CA96D4, method_08C8E200);
+    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14F40u, object, text_08CA96E4, method_08C8E1F0);
+    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14F40u, object, text_08CA96FC, method_08C8E1E0);
+    func_08B8D51C(game, object, text_08CA97FC, 0x08A10358u, 0u);
+    func_08B8D51C(game, object, text_08CA9808, 0x08A103E0u, 0u);
+    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, text_08CA9814, method_08C8E1D0);
+    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, text_08CA9824, method_08C8E1C0);
+    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, text_08CA9834, method_08C8E1B0);
+    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, text_08CA9844, method_08C8E1A0);
+    func_08B878E8(game, object, text_08CA9604, 0x08A10468u, 0x08A10468u);
+    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14C48u, object, text_08CA9854, data_08C8E190);
+    const auto [low, high] = copy_pair_084(game, frame, method_08C8E180);
+    return func_08C15C70(game, object, text_08CA985C, 0u, frame.at(8u));
 }
 
 // Event handler: when a2 is 2, builds three holders from a3, stores the first field into the target's +0x1C and swaps
@@ -147,12 +150,12 @@ GT_FUNCTION(0x08A123E8u, func_08A123E8, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 name_slot = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, name_slot, 0x08CA9930u, frame.at(1u));
+    func_08B85EB8(game, name_slot, text_08CA9930, frame.at(1u));
     call_pointer(game, method, {object, name_slot});
 
     const u32 text = word(game, name_slot);
     const u32 rep = text - 0xCu;
-    if (rep != 0x08D74FD0u) {
+    if (rep != &g_08D74FD0) {
         const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, rep);
     }
@@ -162,8 +165,8 @@ GT_FUNCTION(0x08A123E8u, func_08A123E8, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
-    func_08B878E8(game, object, 0x08CA997Cu, 0x08A122E0u, 0x08A12218u);
-    return func_08B878E8(game, object, 0x08CA9988u, 0x08A12364u, 0x08A12190u);
+    func_08B878E8(game, object, text_08CA997C, 0x08A122E0u, 0x08A12218u);
+    return func_08B878E8(game, object, text_08CA9988, 0x08A12364u, 0x08A12190u);
 }
 
 // Loads something for `this` (a0) from the request in a1: builds or looks up a buffer and hands it to virtual +0x1C.

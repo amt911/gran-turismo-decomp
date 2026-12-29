@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B93B20 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC0.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/shared.hpp"
@@ -73,12 +76,12 @@ GT_FUNCTION(0x08B94540u, func_08B94540, Void, (Game &game, Ptr<Object_08B94540> 
 
 // Once-only setup of the static object at 0x08D752A8, behind the guard byte at 0x08D750F0. Returns the object.
 GT_FUNCTION(0x08B95E40u, func_08B95E40, Word, (Game &game)) {
-    constexpr Ptr<s8> guard = 0x08D750F0u;
-    constexpr Ptr<Object_08B95E40_result> object = 0x08D752A8u;
-    constexpr u32 name = 0x08D752B4u;
+    constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D750F0);
+    constexpr Ptr<Object_08B95E40_result> object = &g_08D752A8;
+    constexpr u32 name = data_08D752B4;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        object->f8 = 0x08CBF670u;
+        object->f8 = data_08CBF670;
         object->f4 = name;
         object->f0 = 0u;
         func_08B64494(game, pointer_cast<Object_08B64494>(guard));
@@ -137,7 +140,7 @@ GT_FUNCTION(0x08B9AC68u, func_08B9AC68, Void, (Game &game, Ptr<u32>, u32 object)
 GT_FUNCTION(0x08B9EE80u, func_08B9EE80, Word, (Game &game, Ptr<Object_08B9C1F8> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C1F8> copy = static_cast<u32>(func_08B62344(game, 8u));
-    copy->f0 = 0x08CC02C0u;
+    copy->f0 = pointer_cast<Object_08B9F434_table>(methods_08CC02C0);
     copy->f4 = source->f4;
     return copy;
 }

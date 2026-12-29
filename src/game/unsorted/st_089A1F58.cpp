@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089A1F58 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08CF4.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089A.hpp"
@@ -153,15 +155,15 @@ GT_FUNCTION(0x089A91D4u, func_089A91D4, Word, (Game &game, u32 mode, u32 id)) {
         }
         if (id != 0xFFFFu) return 0xFFFFu;
         if (mode == 1u) {
-            for (u32 text = 0x08CF4ACCu; text >= 0x08CF49DCu; text -= 0x28u) func_08B28DCC(game, text);
+            for (u32 text = data_08CF4ACC; text >= data_08CF49DC; text -= 0x28u) func_08B28DCC(game, text);
         } else {
-            for (u32 text = 0x08CF49DCu; text != 0x08CF4ACCu; text += 0x28u) func_08B28DC4(game, text);
+            for (u32 text = data_08CF49DC; text != data_08CF4ACC; text += 0x28u) func_08B28DC4(game, text);
         }
     }
     if (mode == 1u) {
-        return func_08A92114(game, 0x08CF49C0u, 0x08CA5070u, 0x180u, 0x089A88C4u, 0x089B2E88u, 0x089A88E8u);
+        return func_08A92114(game, &g_08CF49C0, text_08CA5070, 0x180u, 0x089A88C4u, 0x089B2E88u, 0x089A88E8u);
     } else {
-        return func_08B28DC4(game, 0x08CF4ACCu);
+        return func_08B28DC4(game, data_08CF4ACC);
     }
 }
 

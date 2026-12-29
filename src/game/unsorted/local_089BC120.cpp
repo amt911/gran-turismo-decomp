@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA5.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089B.hpp"
 #include "gt/functions/0897.hpp"
@@ -85,7 +86,7 @@ u32 leave_widget_state(Game &game, u32 self, u32 x, u32 bit, u32 own, u32 items,
 // The widget is destroyed: "onDestroy", virtuals +0x154 on the items and +0x13C on itself, flag 0x20.
 GT_FUNCTION(0x089BC120u, func_089BC120, Void, (Game &game, Ptr<Object_08968668> self, u32 x)) {
     Frame frame(game, 0x40u);
-    leave_widget_state(game, self, x, 5u, 316u, 340u, 0x08CA5D00u, true, 1u, frame);
+    leave_widget_state(game, self, x, 5u, 316u, 340u, text_08CA5D00, true, 1u, frame);
 }
 
 // The widget loads: flag 0x40, virtuals +0x140 on itself and +0x158 on the items, then the script event "onLoad" (when flag 4 is set).
@@ -102,19 +103,19 @@ GT_FUNCTION(0x089BC2CCu, func_089BC2CC, Void, (Game &game, Ptr<Object_08968668> 
         call_address(game, method, {self, x});
     }
     call_widget_items(game, self, x, 344u, 0u);
-    if (!set && (self->f60 & 4u) != 0u) fire_widget_event(game, self, x, 0x08CA5D0Cu, false, 1u, frame);
+    if (!set && (self->f60 & 4u) != 0u) fire_widget_event(game, self, x, text_08CA5D0C, false, 1u, frame);
 }
 
 // The widget unloads: "onUnload", virtuals +0x15C on the items and +0x144 on itself, flag 0x40.
 GT_FUNCTION(0x089BC460u, func_089BC460, Void, (Game &game, Ptr<Object_08968668> self, u32 x)) {
     Frame frame(game, 0x40u);
-    leave_widget_state(game, self, x, 6u, 324u, 348u, 0x08CA5D14u, false, 1u, frame);
+    leave_widget_state(game, self, x, 6u, 324u, 348u, text_08CA5D14, false, 1u, frame);
 }
 
 // The widget is finalized: "onFinalize" (two values), virtuals +0x164 on the items and +0x14C on itself, flag 0x80.
 GT_FUNCTION(0x089BC60Cu, func_089BC60C, Word, (Game &game, Ptr<Object_08968668> self, u32 x)) {
     Frame frame(game, 0x50u);
-    return leave_widget_state(game, self, x, 7u, 332u, 356u, 0x08CA5D20u, true, 2u, frame);
+    return leave_widget_state(game, self, x, 7u, 332u, 356u, text_08CA5D20, true, 2u, frame);
 }
 
 } // namespace gt::game

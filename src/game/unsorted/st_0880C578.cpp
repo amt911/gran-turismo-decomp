@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0880C578 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDC.hpp"
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/089D.hpp"
@@ -20,7 +22,7 @@ using namespace structured;
 // Hands the object held by the global at 0x08CE2994 to 0x0880C3A8.
 GT_FUNCTION(0x0880C578u, func_0880C578, Word, (Game &game)) {
       // high half of the global's address, still in v0 when the callee starts
-    return func_0880C3A8(game, word(game, 0x08CE2994u));
+    return func_0880C3A8(game, g_08CE2994);
 }
 
 // Calls 0x0880D6E8(1, 0xFFFF).
@@ -31,7 +33,7 @@ GT_FUNCTION(0x0880D738u, func_0880D738, Word, (Game &game)) {
 // Hands the object held by the global at 0x08CE29CC to 0x0880DA5C.
 GT_FUNCTION(0x0880DB3Cu, func_0880DB3C, Word, (Game &game)) {
       // high half of the global's address, still in v0 when the callee starts
-    return func_0880DA5C(game, word(game, 0x08CE29CCu));
+    return func_0880DA5C(game, g_08CE29CC);
 }
 
 // (table, index < 10): sets flag 0x4000 at +0xE0 of the entry's object; then, if the float at +0x90 of the first object of its
@@ -75,14 +77,14 @@ GT_FUNCTION(0x0880DE34u, func_0880DE34, Word, (Game &game)) {
 // Hands the object held by the global at 0x08CE29E8 to 0x0880FA20.
 GT_FUNCTION(0x0880FBF4u, func_0880FBF4, Word, (Game &game)) {
       // high half of the global's address, still in v0 when the callee starts
-    return func_0880FA20(game, word(game, 0x08CE29E8u));
+    return func_0880FA20(game, g_08CE29E8);
 }
 
 // Returns the entry of the four-word table at 0x08CDC5FC selected by the object's byte at +4, or 0 when it is out of range.
 GT_FUNCTION(0x08817934u, func_08817934, Word, (Game &game, Ptr<Object_08817934> object)) {
     const u32 kind = object->f4;
     u32 value = 0u;
-    if (kind < 4u) value = word(game, 0x08CDC5FCu + kind * 4u);
+    if (kind < 4u) value = table_08CDC5FC[kind];
     return value;
 }
 
@@ -134,7 +136,7 @@ GT_FUNCTION(0x08818168u, func_08818168, Void, (Game &game, Ptr<Object_08818168> 
 // Hands the object held by the global at 0x08CE2A94 to 0x08818A04.
 GT_FUNCTION(0x08818C2Cu, func_08818C2C, Word, (Game &game)) {
       // high half of the global's address, still in v0 when the callee starts
-    return func_08818A04(game, word(game, 0x08CE2A94u));
+    return func_08818A04(game, g_08CE2A94);
 }
 
 // Calls 0x0881AB64 with the object and its member at +0x1C4.

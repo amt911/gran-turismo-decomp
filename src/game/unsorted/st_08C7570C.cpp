@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C7570C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -27,7 +28,7 @@ void func_08C7570C(Runtime &rt, AllegrexContext &ctx) {
         // No epilogue: if the range error returns, it runs on into the next function with the frame still open.
         kept_register_r3009(ctx, 16u) = position;
         kept_register_r3009(ctx, 17u) = string;
-        throw_call(frame, ctx, 0x08B5AEDCu, 0x08C75770u, {0x08CB581Cu});
+        throw_call(frame, ctx, 0x08B5AEDCu, 0x08C75770u, {text_08CB581C});
         return;
     }
     if (s32_at(rt, data - 4u) >= 0) {

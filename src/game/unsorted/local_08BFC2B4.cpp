@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
@@ -37,7 +38,7 @@ void adjusted_member_call_v0(Game &game, u32 self, u32 a1, u32 out) {
 
     const u32 v1 = word(game, tmp);
     const u32 s0 = v1 - 0xCu;
-    if (s0 != 0x08D74FD0u) {
+    if (s0 != &g_08D74FD0) {
         const u32 r = func_08B60804(game, v1 - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(r) <= 0) {
             func_08B8542C(game, s0);

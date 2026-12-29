@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CC7.hpp"
+#include "gt/globals/08D68.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08AE.hpp"
@@ -33,8 +36,8 @@ void put_packed_colour(Game &game, u32 address, u32 red, u32 green, u32 blue, u3
 // +0xA8, frees it with 0x08A5BC54 when it has storage, then runs the base constructor 0x089D8D30 and gives its result.
 GT_FUNCTION(0x089F86F8u, func_089F86F8, Word, (Game &game, Ptr<Object_089F78A4> object)) {
     GT_FRAME(0x20u);
-    object->f0 = 0x08CC7C38u;
-    object->f38 = 0x08CC7E24u;
+    object->f0 = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
+    object->f38 = methods_08CC7E24;
     const Ptr<Object_08BE834C> end = pointer_cast<Object_08BE834C>(object->fA8.f4);
     func_08BE5B74(game, pointer_cast<Object_08BE5B74>(object->fA8.f0), end, frame.at(0u));
     const Ptr<Object_08BE834C> data = pointer_cast<Object_08BE834C>(object->fA8.f0);
@@ -89,13 +92,13 @@ GT_FUNCTION(0x08AE753Cu, func_08AE753C, Word, (Game &game, Ptr<Object_08AE753C> 
 // Closes according to the state word 0x08D68CFC: 2 closes both 0x08CB5400 and 0x08CB541C, 3 runs 0x08C7B160 first,
 // 1 closes only the second. Clears the state.
 GT_FUNCTION(0x08B2D45Cu, func_08B2D45C, Void, (Game &game)) {
-    constexpr Ptr<Object_08B2D45C_state_address> state_address = 0x08D68CFCu;
+    constexpr Ptr<Object_08B2D45C_state_address> state_address = &g_08D68CFC;
     GT_FRAME(0x10u);
     const u32 state = state_address->f0;
     if (state == 1u || state == 2u || state == 3u) {
         if (state == 3u) call_address(game, 0x08C7B160u, {later_argument(game, 0u)});  // sceUsbDeactivate: a0 is what was left there
-        if (state != 1u) call_address(game, 0x08C7B158u, {0x08CB5400u, 0u, 0u});
-        call_address(game, 0x08C7B158u, {0x08CB541Cu, 0u, 0u});
+        if (state != 1u) call_address(game, 0x08C7B158u, {text_08CB5400, 0u, 0u});
+        call_address(game, 0x08C7B158u, {text_08CB541C, 0u, 0u});
     }
     state_address->f0 = 0u;
 }

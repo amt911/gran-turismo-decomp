@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AEDD28 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D41.hpp"
+#include "gt/globals/08D42.hpp"
+#include "gt/globals/08D46.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/types/08AF.hpp"
@@ -57,9 +60,9 @@ using namespace st_08AEDD28;
 // them into 0x08D46040), optionally passes them to the callback at block+0x490, scales by +0x40/+0x42 and mixes or
 // overwrites the output, then 0x08AED010 ends the voice. Returns the caller's mode word from stack slot 8.
 GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> output, u32 frames_in, u32 a2)) {
-    constexpr u32 kBlock = 0x08D41AD0u;
-    constexpr u32 kTable = 0x08D42040u;
-    constexpr u32 kMix = 0x08D46040u;
+    constexpr u32 kBlock = &g_08D41AD0;
+    constexpr u32 kTable = data_08D42040;
+    constexpr u32 kMix = data_08D46040;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

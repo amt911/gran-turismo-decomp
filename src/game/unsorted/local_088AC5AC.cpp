@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D40.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08B6.hpp"
@@ -114,7 +115,7 @@ GT_FUNCTION(0x08AE1554u, func_08AE1554, Void, (Game &game, u32 object, u32 amoun
     const SavedFloats caller_float(game, frame, 0x30u, 1u);
     func_08AEB808(game);
     VariableFrame alloca_frame(game, 0u);
-    const Ptr<u32> entries = alloca_frame.alloca_bytes(word(game, 0x08D4069Cu) * 4u, 0xFu, 4u);
+    const Ptr<u32> entries = alloca_frame.alloca_bytes(g_08D4069C * 4u, 0xFu, 4u);
     const u32 count = func_08ADE4AC(game, entries, object, 0u);
     func_08AEB82C(game);
     const s32 clamped = amount < -0x80 ? -0x80 : (amount < 0x80 ? amount : 0x80);

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088A2A64 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08BA.hpp"
@@ -25,7 +27,7 @@ namespace {
 // The constructor body 0x088A7310 and 0x088A73E4 share: vtable, the member at +0xC, three 0x180-byte records from +0x38.
 static void construct_car_parameter_319(Runtime &rt, AllegrexContext &ctx, u32 self) {
     GuestFrame frame(ctx, 0x10u);
-    put(rt, self, 0x08CC2BD0u);
+    put(rt, self, methods_08CC2BD0);
     call(rt, ctx, 0x08958324u, {self + 0xCu});
     u32 record = self + 0x38u;
     for (s32 i = 0; i < 3; ++i) {
@@ -201,8 +203,8 @@ GT_FUNCTION(0x088A73E4u, func_088A73E4, Void, (Game &game, Ptr<Object_088A5450> 
 // Makes a new 0x4D8-byte car parameter (`kind` != 0 picks the other allocator and vtable 0x08CC2BE8), stores it in out[0]
 // and a static object, built on first use, in out[1]; then clears it.
 GT_FUNCTION(0x088A79ACu, func_088A79AC, Void, (Game &game, Ptr<Object_0881AFA0_1> out, u32 a1)) {
-    constexpr Ptr<s8> guard = 0x08D75F28u;
-    constexpr Ptr<Object_08BAE120> shared = 0x08D75F30u;
+    constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D75F28);
+    constexpr Ptr<Object_08BAE120> shared = pointer_cast<Object_08BAE120>(&g_08D75F30);
     const u32 kind = a1 & 0xFFu;
     {
         GT_FRAME(0x10u);
@@ -210,14 +212,14 @@ GT_FUNCTION(0x088A79ACu, func_088A79AC, Void, (Game &game, Ptr<Object_0881AFA0_1
         if (kind != 0u) {
             parameter = func_08B2B3EC(game, 0x4D8u);
             func_088A73E4(game, parameter);
-            Ptr<Object_088A5450>(parameter)->f0 = 0x08CC2BE8u;
+            Ptr<Object_088A5450>(parameter)->f0 = methods_08CC2BE8;
         } else {
             parameter = static_cast<u32>(func_08B62344(game, 0x4D8u));
             func_088A7310(game, parameter);
         }
         out->f0[0u].f0 = parameter;
         if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-            shared->f0 = 0x08CC2C00u;
+            shared->f0 = methods_08CC2C00;
             func_08B64494(game, pointer_cast<Object_08B64494>(guard));
         }
         out->f4 = shared;

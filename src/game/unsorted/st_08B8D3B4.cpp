@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B8D3B4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08CBE.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088A.hpp"
@@ -89,9 +91,9 @@ GT_FUNCTION(0x08B8E080u, func_08B8E080, Word, (Game &game, Ptr<Object_08A58DEC> 
     {
         GT_FRAME(0x10u);
         const u32 child = self->f38;
-        self->f0 = 0x08CBEDF8u;
+        self->f0 = methods_08CBEDF8;
         if (child != 0u) call_virtual(game, child, 4u, {child});
-        self->f0 = 0x08CB7440u;
+        self->f0 = methods_08CB7440;
     }
     return func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(self));
 }

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AAB0B4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB3.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -19,7 +23,7 @@ namespace {
 // Drops one reference to the string whose characters are at `data` (header 12 bytes before; the empty one is never freed).
 static void release_string_822(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
 }
 
@@ -63,7 +67,7 @@ static u32 map_node_822(Runtime &rt, AllegrexContext &ctx, u32 map, u32 end, u32
 // The stream held at +4 of the record reader, passed through the release-build null check.
 static u32 reader_stream_822(Runtime &rt, AllegrexContext &ctx, u32 self) {
     const u32 stream = word(rt, self + 4u);
-    if (stream == 0u) call(rt, ctx, guest::null_object_check, {0x08CB30B0u});
+    if (stream == 0u) call(rt, ctx, guest::null_object_check, {text_08CB30B0});
     return stream;
 }
 
@@ -84,7 +88,7 @@ GT_FUNCTION(0x08AABB68u, func_08AABB68, Word, (Game &game)) {
 
 // Calls 0x08AABE14 on the object held in the global at 0x08CFF834.
 GT_FUNCTION(0x08AABEF4u, func_08AABEF4, Word, (Game &game)) {
-    return func_08AABE14(game, word(game, 0x08CFF834u));
+    return func_08AABE14(game, g_08CFF834);
 }
 
 // Forwards to 0x08AABFE0 with (1, 0xFFFF).
@@ -94,7 +98,7 @@ GT_FUNCTION(0x08AAC030u, func_08AAC030, Word, (Game &game)) {
 
 // Calls 0x08AAC2DC on the object held in the global at 0x08CFF850.
 GT_FUNCTION(0x08AAC3BCu, func_08AAC3BC, Word, (Game &game)) {
-    return func_08AAC2DC(game, word(game, 0x08CFF850u));
+    return func_08AAC2DC(game, g_08CFF850);
 }
 
 // Forwards to 0x08AAC4A8 with (1, 0xFFFF).
@@ -104,12 +108,12 @@ GT_FUNCTION(0x08AAC4F8u, func_08AAC4F8, Word, (Game &game)) {
 
 // Calls 0x08AAC7A8 on the object held in the global at 0x08CFF86C.
 GT_FUNCTION(0x08AAC888u, func_08AAC888, Word, (Game &game)) {
-    return func_08AAC7A8(game, word(game, 0x08CFF86Cu));
+    return func_08AAC7A8(game, g_08CFF86C);
 }
 
 // Address of word slot `index` of the 26 at `slots`, or of the spare slot when out of range.
 GT_FUNCTION(0x08AAC938u, func_08AAC938, Word, (Game &, u32 slots, u32 index)) {
-    return index < 0x1Au ? slots + index * 4u : 0x08CF6FDCu;
+    return index < 0x1Au ? slots + index * 4u : (&g_08CF6FDC).address;
 }
 
 // Evicts `key` from the 2048-entry cache at `table` (16 bytes: key, check = key+0x14, owner, holder) when the entry still
@@ -130,8 +134,8 @@ GT_FUNCTION(0x08AAD700u, func_08AAD700, Void, (Game &game, u32 table, Ptr<Object
     GT_LOCAL(u32, fresh, 0u);
     entry->f0 = 0u;
     entry->f4 = 0u;
-    func_08A6A23C(game, address_of(entry->f8), 0x08CF6FDCu);
-    func_08A5D414(game, &fresh, 0x08CF6ED8u);
+    func_08A6A23C(game, address_of(entry->f8), pointer_cast<Object_08A6A23C_1>(&g_08CF6FDC));
+    func_08A5D414(game, &fresh, &g_08CF6ED8);
     if (holder != address_of(fresh)) gt_core_holder_reset(game, holder, fresh);
     gt_core_holder_destroy(game, &fresh);
 }

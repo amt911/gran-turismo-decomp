@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088CCE44 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/shared.hpp"
@@ -65,7 +66,7 @@ GT_FUNCTION(0x088CEDC4u, func_088CEDC4, Word, (Game &game, Ptr<Object_088CEA34> 
         object->f150 = 0.0f;
         object->f154 = 0.0f;
         object->f158 = 0.0f;
-        func_088CEA7C(game, object, 0x08CDD21Cu);
+        func_088CEA7C(game, object, &g_08CDD21C);
         object->fA0 = 0u;
         object->fA4 = 0u;
         object->fA5 = 0u;

@@ -8,6 +8,8 @@
 // Name evidence: snprintf from its call sites ("%s/%s/rtext.rt2" into a 0x80 buffer, the catalogue
 // texts "%d kg"); the others are its siblings by shape (the unbounded twin, their v- cores, the
 // sinks those build on the stack).
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
@@ -26,9 +28,9 @@ namespace {
 // every run of output). Two sinks matter here:
 //   string sink   +0x20 write pointer                    (sprintf: unbounded)
 //   bounded sink  +0x20 write pointer, +0x24 room left   (snprintf: -1 when the output didn't fit)
-constexpr std::uint32_t kSinkVtable = 0x08CDA878u;
-constexpr std::uint32_t kStringSinkVtable = 0x08CDA898u;
-constexpr std::uint32_t kBoundedSinkVtable = 0x08CDA8B8u;
+constexpr std::uint32_t kSinkVtable = methods_08CDA878;
+constexpr std::uint32_t kStringSinkVtable = methods_08CDA898;
+constexpr std::uint32_t kBoundedSinkVtable = methods_08CDA8B8;
 constexpr std::uint32_t kWritePointer = 0x20u;
 constexpr std::uint32_t kRoomLeft = 0x24u;
 
@@ -136,8 +138,8 @@ GT_FUNCTION(0x08B362F0u, gt_libc_parse_decimal, Word, (Game &game, Ptr<Object_08
 
 // func_08B36264(a, b): stores its two arguments in two globals.
 GT_FUNCTION(0x08B36264u, func_08B36264, Void, (Game &game, u32 first, u32 second)) {
-    put(game, 0x08D694CCu, first);
-    put(game, 0x08D694C8u, second);
+    g_08D694CC = first;
+    g_08D694C8 = second;
 }
 
 } // namespace gt::game

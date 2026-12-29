@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CE3.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/shared.hpp"
@@ -60,8 +62,8 @@ void assign_reference(Game &game, u32 slot, u32 control) {
 GT_FUNCTION(0x088BE248u, func_088BE248, Float, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Vector4> input, Ptr<float> out)) {
     GT_FRAME(0x60u);
     const u32 sp = frame.at(0u);
-    init_static_float(game, 0x08CE3070u, 0x08CE30B8u, 0x3F490FDBu);
-    init_static_float(game, 0x08CE3068u, 0x08CE30B4u, 0x3F060A92u);
+    init_static_float(game, data_08CE3070, &g_08CE30B8, 0x3F490FDBu);
+    init_static_float(game, data_08CE3068, &g_08CE30B4, 0x3F060A92u);
     const Ptr<Object_088BC9A8> pair_value = address_of(self->f4);
     const Ptr<Object_088BB57C> s5 = self->f24;
     const float lean = pair_value->f4->f6C4;
@@ -208,7 +210,7 @@ GT_FUNCTION(0x088BE248u, func_088BE248, Float, (Game &game, Ptr<Object_088BBA00_
                     }
                 }
             }
-            const float limit = float_at(game, 0x08CE30B8u);
+            const float limit = g_08CE30B8;
             if (limit < f2) {
                 f2 = limit;
             } else {
@@ -216,15 +218,15 @@ GT_FUNCTION(0x088BE248u, func_088BE248, Float, (Game &game, Ptr<Object_088BBA00_
                 if (f2 < neg) f2 = neg;
             }
         } else {
-            init_static_float(game, 0x08CE3060u, 0x08CE30B0u, 0x3EB2B8C2u);
-            const float f1 = float_at(game, 0x08CE30B0u);
+            init_static_float(game, data_08CE3060, &g_08CE30B0, 0x3EB2B8C2u);
+            const float f1 = g_08CE30B0;
             f2 = input->z;
             if (f2 < -f1) {
-                f2 = -float_at(game, 0x08CE30B4u);
+                f2 = -g_08CE30B4;
             } else if (f1 < f2) {
-                f2 = float_at(game, 0x08CE30B4u);
+                f2 = g_08CE30B4;
             } else {
-                const float ratio = float_at(game, 0x08CE30B4u) / f1;
+                const float ratio = g_08CE30B4 / f1;
                 f2 = hot::psp_mul(f2, ratio);
             }
         }
@@ -251,7 +253,7 @@ GT_FUNCTION(0x08B8F81Cu, func_08B8F81C, Void, (Game &game, Ptr<Object_08B8F81C> 
         // Full: grow.
         const Ptr<Object_08B8F680> begin = vector->f0;
         const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 4);
-        if (size == kMaxRecords) func_08B5ADDC(game, 0x08C9F5E8u);
+        if (size == kMaxRecords) func_08B5ADDC(game, text_08C9F5E8);
         u32 capacity = 1u;
         Ptr<Object_08B8F680> buffer = 0u;
         bool allocate = true;

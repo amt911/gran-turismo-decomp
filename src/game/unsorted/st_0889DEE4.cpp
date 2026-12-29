@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0889DEE4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
@@ -35,7 +36,7 @@ static u32 reset_records_724(Game &game, u32 self) {
 static u32 clear_parts_724(Game &game, u32 self) {
     const u32 first_part = self + 0x10u;
     const u32 second_part = self + 0x44u;
-    constexpr u32 vtable = 0x08CC27C0u;
+    constexpr u32 vtable = methods_08CC27C0;
     put(game, second_part, 0u);
     put(game, first_part, 0u);
     put(game, self, vtable);
@@ -131,7 +132,7 @@ GT_FUNCTION(0x088A0F44u, func_088A0F44, Void, (Game &game, Ptr<Object_088A0EB4> 
 GT_FUNCTION(0x088A10B4u, func_088A10B4, Void, (Game &game, Ptr<Object_088A10B4> self, s32 count, Ptr<Object_088A0EB4> array)) {
     GT_FRAME(0x10u);
     func_08B083E4(game, self);
-    constexpr Ptr<Object_088A0EB4> vtable = 0x08CC27D0u;
+    constexpr Ptr<Object_088A0EB4> vtable = pointer_cast<Object_088A0EB4>(methods_08CC27D0);
     self->f0 = vtable;
     self->f4.f28.f10 = pointer_cast<Object_08B34748_answer>(array);
     self->f4.f28.fC = static_cast<u32>(count);

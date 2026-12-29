@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08891F04 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B3.hpp"
@@ -32,7 +33,7 @@ GT_FUNCTION(0x08ABE3A4u, func_08ABE3A4, Void, (Game &game, u32 low, u32 high, s3
     GT_FRAME(0xA0u);
     // The caller's registers stay in the frame: a text buffer that reaches up here reads them.
     const Saved saved(game.rt, game.ctx, frame, {{19u, 0x8Cu}, {18u, 0x88u}, {17u, 0x84u}, {31u, 0x90u}, {16u, 0x80u}});
-    gt_libc_snprintf(game, buffer, size, 0x08CB467Cu, static_cast<u32>(decimals), low, high);
+    gt_libc_snprintf(game, buffer, size, text_08CB467C, static_cast<u32>(decimals), low, high);
     const s32 length = signed_of(gt_libc_strlen(game, buffer));
     put8(game, frame.at(0x7Fu), 0u);
     s32 position = 0x7E;

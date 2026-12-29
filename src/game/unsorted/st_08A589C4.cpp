@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A589C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -31,7 +32,7 @@ GT_FUNCTION(0x08A58BB8u, func_08A58BB8, Word, (Game &game, Ptr<Object_08A58910> 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     func_08A76AA0(game, address_of(local_0));
-    func_08A77C54(game, self->f4, address_of(local_0), 0x08CF6FE0u, 0u, 0u);
+    func_08A77C54(game, self->f4, address_of(local_0), table_08CF6FE0, 0u, 0u);
     const u32 body = local_0;
     if (body == 0u) {
         gt_core_null_object_check(game);
@@ -44,7 +45,7 @@ GT_FUNCTION(0x08A58BB8u, func_08A58BB8, Word, (Game &game, Ptr<Object_08A58910> 
 
 // Tail call 0x08A58CE8 with a0 = *(0x08CF6E40); v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A58DE0u, func_08A58DE0, Word, (Game &game)) {
-    return func_08A58CE8(game, word(game, 0x08CF6E40u));
+    return func_08A58CE8(game, g_08CF6E40);
 }
 
 // Tail call 0x08A591A4 with a0 = 1, a1 = 0xFFFF.
@@ -54,7 +55,7 @@ GT_FUNCTION(0x08A591F4u, func_08A591F4, Word, (Game &game)) {
 
 // Tail call 0x08A594A8 with a0 = *(0x08CF6E60); v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A59588u, func_08A59588, Word, (Game &game)) {
-    return func_08A594A8(game, word(game, 0x08CF6E60u));
+    return func_08A594A8(game, g_08CF6E60);
 }
 
 // Tail call 0x08A59674 with a0 = 1, a1 = 0xFFFF.
@@ -81,7 +82,7 @@ GT_FUNCTION(0x08A598FCu, func_08A598FC, Void, (Game &game, Ptr<Object_08A59888>,
 
 // Tail call 0x08A5996C with a0 = *(0x08CF6E7C); v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A59A4Cu, func_08A59A4C, Word, (Game &game)) {
-    return func_08A5996C(game, word(game, 0x08CF6E7Cu));
+    return func_08A5996C(game, g_08CF6E7C);
 }
 
 // Tail call 0x08A59B38 with a0 = 1, a1 = 0xFFFF.
@@ -91,7 +92,7 @@ GT_FUNCTION(0x08A59B88u, func_08A59B88, Word, (Game &game)) {
 
 // Tail call 0x08A59E34 with a0 = *(0x08CF6E98); v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A59F14u, func_08A59F14, Word, (Game &game)) {
-    return func_08A59E34(game, word(game, 0x08CF6E98u));
+    return func_08A59E34(game, g_08CF6E98);
 }
 
 // Tail call 0x08A5A000 with a0 = 1, a1 = 0xFFFF.

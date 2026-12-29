@@ -4,6 +4,7 @@
 // the asm leaves it on every path. No names: none has evidence.
 // Audits: `tools.sp_loads` reports one load the C++ models (func_08A41414 reloads s0 from sp + 0, the word a callee
 // stored there); `tools.literal_check` needs the eight `--allow` literals listed in the batch report.
+#include "gt/globals/08CDC.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "gt/vfpu.hpp"
@@ -121,8 +122,8 @@ void func_08B643A8(Runtime &rt, AllegrexContext &ctx) {
     put8(rt, self + 1u, static_cast<u32>(state + 1));  // the branch's delay slot
     if (state != 0) {
         const u32 object = call_set(rt, ctx, 0x08B61E98u, {4u});
-        put(rt, object, 0x08CDC0D0u);
-        throw_call(frame, ctx, 0x08B62498u, 0x08B6441Cu, {object, 0x08CDC098u, 0x08B64364u});
+        put(rt, object, methods_08CDC0D0);
+        throw_call(frame, ctx, 0x08B62498u, 0x08B6441Cu, {object, data_08CDC098, 0x08B64364u});
         return;
     }
     ctx.gpr[2] = 1u;

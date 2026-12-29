@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0889B4A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08BA.hpp"
@@ -64,7 +67,7 @@ static void construct_holder_031(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32
     const u32 skip_last_step = a5 & 0xFFu;
     {
         GT_FRAME(0x30u);
-        put(game, self, 0x08CC2420u);
+        put(game, self, methods_08CC2420);
         copy_shared_pair_031(game.rt, game.ctx, self + 4u, source_a);
         copy_shared_pair_031(game.rt, game.ctx, self + 0x14u, source_b);
         const u32 item = static_cast<u32>(func_08B62344(game, 0x3Cu));
@@ -110,7 +113,7 @@ GT_FUNCTION(0x0889B4A8u, func_0889B4A8, Void, (Game &game, Ptr<Object_0889A100> 
         if (owner != 0u) {
             const Ptr<Object_08AF7FF8_1> child = owner->f68;
             if (child != 0u) {
-                func_08AF93DC(game, child->f0, child, 0x08C89A88u, 0xEu);
+                func_08AF93DC(game, child->f0, child, &g_08C89A88, 0xEu);
                 child->f4 = address_of(self->fB0C);
             }
         }
@@ -160,8 +163,8 @@ GT_FUNCTION(0x0889D738u, func_0889D738, Word, (Game &game, u32 a0, u32 a1, u32 a
 GT_FUNCTION(0x0889DA58u, func_0889DA58, Void, (Game &game, Ptr<Object_0889D8A0> a0, u32 a1)) {
     const Ptr<Object_0889D8A0> out = a0;
     const u32 count = a1;
-    constexpr Ptr<s8> guard = 0x08D75EF8u;
-    constexpr Ptr<u32> holder = 0x08D75F00u;
+    constexpr Ptr<s8> guard = &g_08D75EF8;
+    constexpr Ptr<u32> holder = &g_08D75F00;
     GT_FRAME(0x10u);
     const Ptr<Object_0889D8A0_object> object = static_cast<u32>(func_08B62344(game, 0x34u));
     func_08B28DCC(game, address_of(object->f0));
@@ -177,7 +180,7 @@ GT_FUNCTION(0x0889DA58u, func_0889DA58, Void, (Game &game, Ptr<Object_0889D8A0> 
     gt_libc_page_heap_heap_unlock(game, object);
     out->f0 = object;
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        *holder = 0x08CC23F0u;
+        *holder = methods_08CC23F0;
         func_08B64494(game, pointer_cast<Object_08B64494>(guard));
     }
     out->f4 = holder;

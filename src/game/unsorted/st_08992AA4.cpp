@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08992AA4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/shared.hpp"
@@ -34,7 +37,7 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     const u32 flag_b = a4 & 0xFFu;
     u32 cached = a5 & 0xFFu;
     GT_FRAME(0x60u);
-    func_089E4C14(game, out, 0x08CF6ED8u);
+    func_089E4C14(game, out, &g_08CF6ED8);
     if (cached != 0u) {
         if (func_089A41A8(game, owner, out, text) != 0u || func_089A4284(game, owner, out, text) != 0u) {
             return;
@@ -42,7 +45,7 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     }
     put(game, frame.at(0x20u), 0u);  // the saved state, stored on both paths
     if ((owner->f138 & 2u) != 0u) put(game, frame.at(0x20u), func_08B3544C(game));
-    func_08B85EB8(game, frame.at(4u), 0x08CA4EF8u, frame.at(1u));
+    func_08B85EB8(game, frame.at(4u), text_08CA4EF8, frame.at(1u));
     const Ptr<Object_08838DA8_1> chars = *text;
     const Ptr<Object_08838DA8_1> other = word(game, frame.at(4u));
     const u32 length = word(game, chars - 0xCu);
@@ -53,7 +56,7 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     const u32 order = gt_libc_memcmp(game, chars, other, other_length < length ? other_length : length);
     if (order != 0u) difference = order;
     const u32 other_header = other - 0xCu;
-    if (other_header != 0x08D74FD0u && signed_of(func_08B60804(game, other - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (other_header != &g_08D74FD0 && signed_of(func_08B60804(game, other - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B8542C(game, other_header);
     }
     u32 temporary;
@@ -76,7 +79,7 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     if (object == 0u) gt_core_null_object_check(game);
     if (call_virtual(game, object, 0x18u, {object, text}).v0 == 0u) {
         GT_LOCAL(u32, fallback, 8u);
-        func_089E4C14(game, &fallback, 0x08CF6ED8u);
+        func_089E4C14(game, &fallback, &g_08CF6ED8);
         if (out != address_of(fallback)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), fallback);
         gt_core_holder_destroy(game, &fallback);
         cached = 0u;

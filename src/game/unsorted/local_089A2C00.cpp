@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CF4.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/08A9.hpp"
@@ -24,13 +27,13 @@ struct NamedEntry {
 GT_FUNCTION(0x089A2C00u, func_089A2C00, Word, (Game &game, u32 phase, u32 key)) {
     u32 result = 0u;
     static const NamedEntry entries[] = {
-        {0x08C8C5E8u, 0x08CF4938u, 0x08CA4C08u, 0x68u}, {0x08C8C5E0u, 0x08CF4928u, 0x08CA4C14u, 0x60u},
-        {0x08C8C5D8u, 0x08CF4918u, 0x08CA4C28u, 0x58u}, {0x08C8C5D0u, 0x08CF4908u, 0x08CA4C38u, 0x50u},
-        {0x08C8C5C8u, 0x08CF48F8u, 0x08CA4C4Cu, 0x48u}, {0x08C8C5C0u, 0x08CF48E8u, 0x08CA4C50u, 0x40u},
-        {0x08C8C5B8u, 0x08CF48D8u, 0x08CA4C58u, 0x38u}, {0x08C8C5B0u, 0x08CF48C8u, 0x08CA4C6Cu, 0x30u},
-        {0x08C8C5A8u, 0x08CF48B8u, 0x08CA4C74u, 0x28u}, {0x08C8C5A0u, 0x08CF48A8u, 0x08CA4C8Cu, 0x20u},
-        {0x08C8C598u, 0x08CF4898u, 0x08CA4CA0u, 0x18u}, {0x08C8C590u, 0x08CF4888u, 0x08CA4CB4u, 0x10u},
-        {0x08C8C588u, 0x08CF4878u, 0x08CA4CCCu, 0x08u}, {0x08C8C580u, 0x08CF4868u, 0x08CA4CE0u, 0x00u},
+        {method_08C8C5E8, data_08CF4938, text_08CA4C08, 0x68u}, {method_08C8C5E0, data_08CF4928, text_08CA4C14, 0x60u},
+        {method_08C8C5D8, data_08CF4918, text_08CA4C28, 0x58u}, {method_08C8C5D0, data_08CF4908, text_08CA4C38, 0x50u},
+        {method_08C8C5C8, data_08CF48F8, text_08CA4C4C, 0x48u}, {method_08C8C5C0, data_08CF48E8, text_08CA4C50, 0x40u},
+        {method_08C8C5B8, data_08CF48D8, text_08CA4C58, 0x38u}, {method_08C8C5B0, data_08CF48C8, text_08CA4C6C, 0x30u},
+        {method_08C8C5A8, data_08CF48B8, text_08CA4C74, 0x28u}, {method_08C8C5A0, data_08CF48A8, text_08CA4C8C, 0x20u},
+        {method_08C8C598, data_08CF4898, text_08CA4CA0, 0x18u}, {method_08C8C590, data_08CF4888, text_08CA4CB4, 0x10u},
+        {method_08C8C588, data_08CF4878, text_08CA4CCC, 0x08u}, {method_08C8C580, data_08CF4868, text_08CA4CE0, 0x00u},
     };
     GT_FRAME(0x80u);
     if (phase != 1u) {
@@ -38,13 +41,13 @@ GT_FUNCTION(0x089A2C00u, func_089A2C00, Word, (Game &game, u32 phase, u32 key)) 
         if (phase != 0u) return 0xFFFFu;
         if (key != 0xFFFFu) return 0xFFFFu;
         frame.close();
-        return func_08B28DC4(game, 0x08CF4950u);
+        return func_08B28DC4(game, &g_08CF4950);
     }
     if (key != 0xFFFFu) return 0xFFFFu;
-    func_08B28DCC(game, 0x08CF4950u);
-    func_08B2095C(game, 0x08CF4948u, 0x08C8C55Cu, 3u);
-    func_08A92114(game, 0x08CF484Cu, 0x08CA4BFCu, 0x190u, 0x089A2B64u, 0x089A4AD8u, 0x089A2B88u);
-    result = func_0897D534(game, 0x08CF483Cu, 0x08CA4BFCu, 0x089A4C9Cu, 0x089A4C58u);
+    func_08B28DCC(game, &g_08CF4950);
+    func_08B2095C(game, &g_08CF4948, data_08C8C55C, 3u);
+    func_08A92114(game, &g_08CF484C, text_08CA4BFC, 0x190u, 0x089A2B64u, 0x089A4AD8u, 0x089A2B88u);
+    result = func_0897D534(game, &g_08CF483C, text_08CA4BFC, 0x089A4C9Cu, 0x089A4C58u);
     for (const NamedEntry &entry : entries) {
         const u32 low = word(game, entry.source);
         const u32 high = word(game, entry.source + 4u);

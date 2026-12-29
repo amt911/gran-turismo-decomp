@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089193B8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0891.hpp"
@@ -18,15 +20,15 @@ GT_FUNCTION(0x0891A344u, func_0891A344, Word, (Game &game, Ptr<Object_08918B40> 
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        self->f0 = 0x08CC5AE8u;
+        self->f0 = methods_08CC5AE8;
         const Ptr<Object_0891A698> member = self->f204;
         if (member != 0u) {
             call_virtual(game, member, 4u, {member});
             self->f204 = 0u;
         }
-        self->f20C.f0 = 0x08CC6130u;
+        self->f20C.f0 = methods_08CC6130;
         for (const u32 offset : {0x3CCu, 0x3A0u, 0x374u, 0x348u, 0x31Cu, 0x2F0u, 0x2C4u, 0x294u, 0x268u, 0x238u}) {
-            put(game, self + offset, 0x08CC6130u);
+            put(game, self + offset, methods_08CC6130);
         }
     }
     return func_08925FF8(game, address_of(self->f0));

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C1530C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB1.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08C2.hpp"
 #include "gt/types/shared.hpp"
@@ -34,10 +35,10 @@ static u32 ask_predicate_r518(Runtime &rt, AllegrexContext &ctx, u32 self, u32 h
     if (left_holder != left) call(rt, ctx, 0x08A5BAD8u, {left_holder, word(rt, left)});
     if (right_holder != right) call(rt, ctx, 0x08A5BAD8u, {right_holder, word(rt, right)});
     u32 predicate = word(rt, owner + 0x2Cu);
-    if (predicate == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});
+    if (predicate == 0u) call(rt, ctx, 0x08A5BB7Cu, {text_08CB15A0});
     call_virtual(rt, ctx, predicate, 0xCCu, {predicate, result_holder, 2u, left_holder});
     predicate = word(rt, result_holder);
-    if (predicate == 0u) call(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});
+    if (predicate == 0u) call(rt, ctx, 0x08A5BB7Cu, {text_08CB15A0});
     const u32 answer = call_virtual(rt, ctx, predicate, 0x30u, {predicate});
     for (u32 holder = end; holder != left_holder;) {
         holder -= 4u;

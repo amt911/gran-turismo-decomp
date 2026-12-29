@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A9.hpp"
@@ -15,9 +17,9 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyText = 0x08D74FDCu;
-constexpr u32 kEmptyString = 0x08D74FD0u;
-constexpr u32 kTypeLetters = 0x08CB2FFCu;
+constexpr u32 kEmptyText = &g_08D74FDC;
+constexpr u32 kEmptyString = &g_08D74FD0;
+constexpr u32 kTypeLetters = text_08CB2FFC;
 constexpr s32 kStar = 0x2A;
 
 bool is_space(s32 c) { return c == 0x0C || c == 0x20 || c == 0x0A || c == 0x0D || c == 0x09 || c == 0x0B; }

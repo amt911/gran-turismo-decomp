@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0895BC94 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/0895.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/08BA.hpp"
@@ -54,15 +57,15 @@ using namespace st_0895BC94;
 // 0x08CDE4F8) by 0.01 into the floats at 0x08CDE500, 0x08CDE4FC, 0x08CDE4F4, 0x08CDE4F0, sets the flag and answers 1;
 // once set, answers 0x08CE0000.
 GT_FUNCTION(0x0895BC94u, func_0895BC94, Void, (Game &game)) {
-    const Ptr<u8> flag = 0x08CF35ECu;
+    const Ptr<u8> flag = table_08CF35EC;
     const float scale = float_of(0x3C23D70Au);
     if (*flag != 0u) {
         return;
     }
-    put_float(game, 0x08CDE500u, static_cast<float>(u8_at(game, 0x08CDE505u)) * scale);
-    put_float(game, 0x08CDE4FCu, static_cast<float>(u8_at(game, 0x08CDE504u)) * scale);
-    put_float(game, 0x08CDE4F4u, static_cast<float>(u8_at(game, 0x08CDE4F9u)) * scale);
-    put_float(game, 0x08CDE4F0u, static_cast<float>(u8_at(game, 0x08CDE4F8u)) * scale);
+    g_08CDE500 = static_cast<float>(g_08CDE505) * scale;
+    g_08CDE4FC = static_cast<float>(g_08CDE504) * scale;
+    g_08CDE4F4 = static_cast<float>(g_08CDE4F9) * scale;
+    g_08CDE4F0 = static_cast<float>(g_08CDE4F8) * scale;
     *flag = 1u;
 }
 
@@ -83,10 +86,10 @@ GT_FUNCTION(0x0895F158u, func_0895F158, Word, (Game &game, Ptr<Object_08955774> 
 GT_FUNCTION(0x0895FF70u, func_0895FF70, Word, (Game &game, Ptr<Object_0895FF70> object)) {
     u32 ready = 1u;
     if (object->f30 == 0u) {
-        if (u8_at(game, 0x08CDE70Du) == 0u) {
+        if (g_08CDE70D == 0u) {
             ready = 0u;
         } else if (object->f32 == 0u) {
-            if (u8_at(game, 0x08CF3650u) != 0u || object->f33 == 0u) ready = 0u;
+            if (g_08CF3650 != 0u || object->f33 == 0u) ready = 0u;
         }
     }
     return ready;
@@ -139,7 +142,7 @@ GT_FUNCTION(0x08962AC0u, func_08962AC0, Void, (Game &game, Ptr<Object_08962AC0> 
             const Ptr<Object_08BAED0C> answer_4 = static_cast<u32>(func_08B62344(game, 0x18u));
             const Ptr<Object_08BAED0C> block = answer_4;
             block->f4 = 1u;
-            block->f0 = 0x08CC2FA8u;
+            block->f0 = methods_08CC2FA8;
             block->f8 = 1u;
             block->fC = text;
             block->f10 = base;

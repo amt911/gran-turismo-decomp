@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/089C.hpp"
@@ -19,7 +21,7 @@ u32 sext(u32 value, unsigned bits) {
 }
 
 u32 registered_object(Game &game, u32 slot) {
-    constexpr u32 kLock = 0x08CE2AE0u;
+    constexpr u32 kLock = &g_08CE2AE0;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, kLock);
     const u32 object = word(game, slot);
@@ -41,11 +43,11 @@ u32 record_bit(Game &game, u32 self, u32 key, u32 offset, bool half, u32 shift, 
 } // namespace
 
 GT_FUNCTION(0x08820AC0u, func_08820AC0, Word, (Game &game)) {
-    return registered_object(game, 0x08CE2AD8u);
+    return registered_object(game, &g_08CE2AD8);
 }
 
 GT_FUNCTION(0x08820B14u, func_08820B14, Word, (Game &game)) {
-    return registered_object(game, 0x08CE2ADCu);
+    return registered_object(game, &g_08CE2ADC);
 }
 
 GT_FUNCTION(0x089CF030u, func_089CF030, Word, (Game &game, Ptr<Object_0896E9F4_1> a0, u32 a1)) {
@@ -78,7 +80,7 @@ GT_FUNCTION(0x08AE69A0u, func_08AE69A0, Word, (Game &game, Ptr<u16> table, u32 i
     const u32 flags = sext(table[1u], 16u);
     const u32 bit = static_cast<u32>(static_cast<s32>(flags) >> (index & 31u)) & 1u;
     if (bit != 0u) return sext(*entry, 16u);
-    else return word(game, 0x08CDFD84u + (index << 2));
+    else return table_08CDFD84[index];
 }
 
 // 0x08C55090: stores the low byte of a1 (sign-extended) as the signed byte at +0x74 of a0 and returns the byte it replaced.

@@ -1,4 +1,5 @@
 // Functions from 08BB4000 on, in address order.
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/shared.hpp"
@@ -31,20 +32,20 @@ GT_FUNCTION(0x08BB404Cu, func_08BB404C, Void, (Game &game, Ptr<Object_08BB404C> 
         insert_left = key_at < node_at ? 1u : 0u;
     }
 
-    const Ptr<Object_08BB13D4> list = 0x08D75F5Cu;
-    if (u8_at(game, 0x08D75F50u) == 0u) {
-        if (static_cast<u32>(func_08B6441C(game, 0x08D75F50u)) != 0u) {
+    const Ptr<Object_08BB13D4> list = &g_08D75F5C;
+    if (g_08D75F50->f0 == 0u) {
+        if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D75F50))) != 0u) {
             list->f18 = 0x1001u;
-            list->fC = 0x08D75F68u;
+            list->fC = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
             list->f10 = 0u;
             list->f4 = 0u;
             list->f8 = 0u;
-            list->f14 = 0x08D75F68u;
+            list->f14 = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
             list->f1C = 0u;
             list->f20 = 0u;
             list->f24 = 0u;
             list->f0 = 0u;
-            func_08B64494(game, 0x08D75F50u);
+            func_08B64494(game, &g_08D75F50);
             func_08B77B1C(game, 0x088B8234u);
         }
     }
@@ -208,16 +209,16 @@ GT_FUNCTION(0x08BB4368u, func_08BB4368, Void, (Game &game, Ptr<Object_08BB404C> 
 GT_FUNCTION(0x08BB6964u, func_08BB6964, Word, (Game &game, u32 request)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
-    constexpr Ptr<Object_08BB13D4> state = 0x08D75F5Cu;
-    constexpr Ptr<u8> guard = 0x08D75F50u;
+    constexpr Ptr<Object_08BB13D4> state = &g_08D75F5C;
+    constexpr Ptr<u8> guard = pointer_cast<u8>(&g_08D75F50);
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(*guard))) == 0u) {
         if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard))) != 0u) {
             state->f18 = 0x1001u;
-            state->fC = 0x08D75F68u;
+            state->fC = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
             state->f10 = 0u;
             state->f4 = 0u;
             state->f8 = 0u;
-            state->f14 = 0x08D75F68u;
+            state->f14 = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
             state->f1C = 0u;
             state->f20 = 0u;
             state->f24 = 0u;

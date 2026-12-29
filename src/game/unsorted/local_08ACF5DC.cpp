@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD6.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/shared.hpp"
@@ -63,7 +64,7 @@ void release_record(Game &game, u32 record) {
 } // namespace
 
 GT_FUNCTION(0x08ACF5DCu, func_08ACF5DC, Void, (Game &game, Ptr<Object_08ACEFD4> self)) {
-    constexpr u32 kVtable = 0x08CD6B38u;
+    constexpr u32 kVtable = methods_08CD6B38;
     constexpr u32 kElementSize = 0xD4u;
     constexpr u32 kRecordSize = 0x18u;
     GT_FRAME(0x20u);

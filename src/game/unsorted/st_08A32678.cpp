@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08A32678 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAC.hpp"
+#include "gt/globals/08CD1.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/types/08C1.hpp"
@@ -76,11 +81,11 @@ GT_FUNCTION(0x08A32678u, func_08A32678, Void, (Game &game, u32, u32 source, s32 
 GT_FUNCTION(0x08A32BF4u, func_08A32BF4, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 method = self->f0->f108;
-    func_08B85EB8(game, frame.at(4u), 0x08CACBA8u, frame.at(1u));
+    func_08B85EB8(game, frame.at(4u), text_08CACBA8, frame.at(1u));
     call_pointer(game, method, {self, frame.at(4u)});
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u) {  // not the shared empty string
+    if (header != &g_08D74FD0) {  // not the shared empty string
         const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, header);
     }
@@ -89,9 +94,9 @@ GT_FUNCTION(0x08A32BF4u, func_08A32BF4, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, object);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08A32AE4u);
-    func_08B87108(game, self, 0x08CACC0Cu, 0x08A32678u);
-    return func_08B8D51C(game, self, 0x08CACC14u, 0x08A327A4u, 0u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08A32AE4u);
+    func_08B87108(game, self, text_08CACC0C, 0x08A32678u);
+    return func_08B8D51C(game, self, text_08CACC14, 0x08A327A4u, 0u);
 }
 
 // Script method (-, self, argument count, argument array): calls 08A34FB8 on self's object with the value made from args[0] and
@@ -117,7 +122,7 @@ GT_FUNCTION(0x08A36240u, MSound_fadeInMusic, Void, (Game &game, u32, u32 self, s
     const u32 text = word(game, frame.at(8u));
     const u32 header = text - 0xCu;
       // the shared empty string
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, header);
     }
@@ -128,13 +133,13 @@ GT_FUNCTION(0x08A36240u, MSound_fadeInMusic, Void, (Game &game, u32, u32 self, s
 GT_FUNCTION(0x08A37B88u, func_08A37B88, Void, (Game &game, Ptr<Object_08A378C8> self)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CD17F0u;
+    self->f0 = methods_08CD17F0;
     self->f14 = static_cast<u32>(func_08B62344(game, 1u));
-    const Ptr<s8> guard = 0x08D77160u;
-    const Ptr<Object_08C1B394> descriptor = 0x08D77168u;
+    const Ptr<s8> guard = &g_08D77160;
+    const Ptr<Object_08C1B394> descriptor = &g_08D77168;
     const bool ready = *guard != 0;
     if (!ready && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        descriptor->f0 = 0x08CD1E30u;
+        descriptor->f0 = methods_08CD1E30;
         func_08B64494(game, pointer_cast<Object_08B64494>(guard));
     }
     self->f18 = descriptor;
@@ -294,10 +299,10 @@ GT_FUNCTION(0x08A3B330u, func_08A3B330, Void, (Game &game, Ptr<Object_08A3B330> 
     const u32 first_slot = object + 0x30u;
     const u32 second_slot = object + 0x34u;
     if (count == 0u) {
-        func_08A76AAC(game, address_of(local_4), 0x08CF6ED8u);
+        func_08A76AAC(game, address_of(local_4), &g_08CF6ED8);
         if (first_slot != address_of(local_4)) gt_core_holder_reset(game, first_slot, local_4);
         gt_core_holder_destroy(game, &local_4);
-        func_08A76AAC(game, address_of(local_0), 0x08CF6ED8u);
+        func_08A76AAC(game, address_of(local_0), &g_08CF6ED8);
         if (second_slot != address_of(local_0)) gt_core_holder_reset(game, second_slot, local_0);
         gt_core_holder_destroy(game, &local_0);
     } else {

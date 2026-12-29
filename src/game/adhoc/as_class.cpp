@@ -10,6 +10,7 @@
 // Name evidence: the natives that call them right before using the object as that class
 // (e.g. 0x088547C4 before MCarParameter methods: src/game/adhoc/game_natives.cpp).
 
+#include "gt/globals/08CF6.hpp"
 #include "decomp_registry.hpp"
 #include "guest_call.hpp"
 
@@ -18,7 +19,7 @@
 namespace gt::adhoc {
 namespace {
 
-constexpr std::uint32_t kEmptyHolder = 0x08CF6ED8u;  // a holder that holds nothing
+constexpr std::uint32_t kEmptyHolder = &game::g_08CF6ED8;  // a holder that holds nothing
 
 struct AsClass {
     std::uint32_t copy;  // holder_copy instance (holder *to, const holder *from)

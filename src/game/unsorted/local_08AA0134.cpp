@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/functions/08A5.hpp"
@@ -32,7 +33,7 @@ bool release_string(Game &game, u32 text, u32 empty, u32 free_function, u32 scra
 // 0x08AA0134 (a0 = name, f12 = value): when the name is accepted, builds the object for it and stores the value.
 GT_FUNCTION(0x08AA0134u, func_08AA0134, Word, (Game &game, u32 name, float value)) {
     float kept_f20 = 0.0f;
-    constexpr u32 kEmptyRep = 0x08D74FD0u;
+    constexpr u32 kEmptyRep = &g_08D74FD0;
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A69B3C, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);

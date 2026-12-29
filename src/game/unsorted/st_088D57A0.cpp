@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088D57A0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CE9.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/088E.hpp"
@@ -29,7 +31,7 @@ GT_FUNCTION(0x088D5FDCu, func_088D5FDC, Void, (Game &game, Ptr<Object_088D5FDC> 
         const u32 low = __builtin_bswap32(record->f2C);
         result = func_089312DC(game, low, high);
     }
-    gt_libc_snprintf(game, first, second, 0x08CA0AACu, result);
+    gt_libc_snprintf(game, first, second, text_08CA0AAC, result);
 }
 
 // (holder, first, second): like 0x088D5FDC, the fourth argument of the tail call 0x08B3767C is the answer of 0x089312DC and the
@@ -43,7 +45,7 @@ GT_FUNCTION(0x088D6048u, func_088D6048, Void, (Game &game, Ptr<Object_088D5FDC> 
         const u32 low = __builtin_bswap32(record->f2C);
         result = func_089312DC(game, low, high);
     }
-    gt_libc_snprintf(game, first, second, 0x08CA0AB4u, result);
+    gt_libc_snprintf(game, first, second, text_08CA0AB4, result);
 }
 
 // (holder): 0x0892FFE0(bswap(word(*holder + 0x2C)), bswap(word(*holder + 0x28)), 0x08CE9BE8, 0x40) runs; v0 = 0x08CE9BE8 unless
@@ -53,8 +55,8 @@ GT_FUNCTION(0x088D60B4u, func_088D60B4, Word, (Game &game, Ptr<Object_08861CB0_1
     const Ptr<Object_088D5AA8_result> record = a0->f0;
     const u32 high = __builtin_bswap32(record->f28);
     const u32 low = __builtin_bswap32(record->f2C);
-    const u32 answer = func_0892FFE0(game, low, high, 0x08CE9BE8u, 0x40u);
-    return answer == 0u ? 0u : 0x08CE9BE8u;
+    const u32 answer = func_0892FFE0(game, low, high, table_08CE9BE8, 0x40u);
+    return answer == 0u ? 0u : table_08CE9BE8.address;
 }
 
 // (object, key): 0x088D4D88(object) gives a table; with no table v0 = key. Otherwise the key is searched among the first four

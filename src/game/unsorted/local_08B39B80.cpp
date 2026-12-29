@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CDA.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08C5.hpp"
@@ -37,7 +39,7 @@ void assign_handle(Game &game, u32 destination, u32 source) {
 }
 
 void empty_handle(Runtime &rt, u32 object) {
-    constexpr u32 kEmptyHandle = 0x08CDA908u;
+    constexpr u32 kEmptyHandle = methods_08CDA908;
     put(rt, object, kEmptyHandle);
     put(rt, object + 4u, 0u);
 }
@@ -47,8 +49,8 @@ void empty_handle(Runtime &rt, u32 object) {
 // 0x08B39B80 (a0 = result object, a1 = parser state, a2 = pointer to a status word): builds a handle for the status in *a2 (6, 7, 8 or 4 choose how),
 // updates *a2 and returns the result object holding the handle. v0 = a0.
 GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, Ptr<Object_08B395AC_2> result, Ptr<Object_08B388FC> state, Ptr<Object_08B396D4_2> status)) {
-    constexpr u32 kEmptyHandle = 0x08CDA908u;
-    constexpr u32 kHandleOwner = 0x08CDA8F8u;
+    constexpr u32 kEmptyHandle = methods_08CDA908;
+    constexpr u32 kHandleOwner = methods_08CDA8F8;
     GT_FRAME(0xF0u);
     const u32 current = frame.at(0xA8u);  // the handle being built
     func_08B398CC(game, current, state, status);
@@ -97,7 +99,7 @@ GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, Ptr<Object_08B395AC_2
             const u32 found = func_08B38B40(game, state, &first, &count);
             status->f0 = found;
             if (found != 5u) {
-                status->f0 = func_08B388D4(game, 0x08CB5620u);
+                status->f0 = func_08B388D4(game, text_08CB5620);
                 result->f0 = kEmptyHandle;
                 result->f4 = 0u;
                 func_08C50CCC(game, current);

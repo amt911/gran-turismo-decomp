@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A5102C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -178,9 +181,9 @@ GT_FUNCTION(0x08A54104u, func_08A54104, Word, (Game &game, Ptr<Object_08A530B8> 
 // *(member+8))), sets the vtable 0x08CB7440 and tail-calls func_08A7D4E4(self).
 GT_FUNCTION(0x08A55058u, func_08A55058, Word, (Game &game, Ptr<Object_08A52660> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CB75B8u;
+    self->f0 = methods_08CB75B8;
     func_08C1D728(game, self + 0x38u, self->f40);
-    self->f0 = 0x08CB7440u;
+    self->f0 = methods_08CB7440;
     frame.close();
     return func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(self));
 }
@@ -188,7 +191,7 @@ GT_FUNCTION(0x08A55058u, func_08A55058, Word, (Game &game, Ptr<Object_08A52660> 
 // func_08A52AB0(a0, 0x08CF6ED8), then tail-calls func_08A5524C with the same two arguments.
 GT_FUNCTION(0x08A55338u, func_08A55338, Word, (Game &game, u32 self, u32 argument_value)) {
     GT_FRAME(0x10u);
-    func_08A52AB0(game, self, 0x08CF6ED8u);
+    func_08A52AB0(game, self, &g_08CF6ED8);
     frame.close();
     return func_08A5524C(game, self, argument_value);
 }
@@ -196,7 +199,7 @@ GT_FUNCTION(0x08A55338u, func_08A55338, Word, (Game &game, u32 self, u32 argumen
 // func_08A52AB0(a0, 0x08CF6ED8), then tail-calls func_08A55984 with the same two arguments.
 GT_FUNCTION(0x08A55A70u, func_08A55A70, Word, (Game &game, u32 self, u32 argument_value)) {
     GT_FRAME(0x10u);
-    func_08A52AB0(game, self, 0x08CF6ED8u);
+    func_08A52AB0(game, self, &g_08CF6ED8);
     frame.close();
     return func_08A55984(game, self, argument_value);
 }
@@ -224,7 +227,7 @@ GT_FUNCTION(0x08A55B48u, func_08A55B48, Void, (Game &game, Ptr<Object_08A55AD0>,
 GT_FUNCTION(0x08A56018u, func_08A56018, Void, (Game &game, Ptr<Object_08A56018> self, Ptr<u8> data, u32 size, u32 name, u32 allocate)) {
     GT_FRAME(0x20u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
-    self->f0 = 0x08CD2100u;
+    self->f0 = methods_08CD2100;
     self->f14 = name;
     self->fC = data;
     self->f10 = size;
@@ -241,11 +244,11 @@ GT_FUNCTION(0x08A560DCu, func_08A560DC, Word, (Game &game, Ptr<Object_08A56018> 
     u32 result = 0u;
     GT_FRAME(0x20u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
-    self->f0 = 0x08CD2100u;
+    self->f0 = methods_08CD2100;
     self->f14 = name;
     self->fC = data;
     self->f10 = size;
-    if (data != 0u || size == 0u) return 0x08CD2100u;
+    if (data != 0u || size == 0u) return methods_08CD2100;
     const Ptr<u8> allocated = allocate != 0u ? Ptr<u8>(call_pointer(game, allocate, {16u, size}).v0) : Ptr<u8>(static_cast<u32>(gt_libc_memalign(game, 16u, size)));
     self->fC = allocated;
     result = gt_libc_memset(game, allocated, 0u, size);

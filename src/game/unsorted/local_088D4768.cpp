@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/shared.hpp"
@@ -61,18 +62,18 @@ GT_FUNCTION(0x088D4768u, func_088D4768, Word, (Game &game, Ptr<Object_088D46B8> 
 // (0x08B64494 ends the init and 0x08B77B1C registers 0x08A17704). v0 = 0x08CF6280 on every path.
 GT_FUNCTION(0x08A17698u, func_08A17698, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<u8> once = 0x08CF6278u;
+    const Ptr<u8> once = table_08CF6278;
     if (sext(*once, 8u) == 0u) {
         const u32 guard = static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(once)));
         if (guard != 0u) {
-            const Ptr<Object_08A17698_ring> ring = 0x08CF6280u;
+            const Ptr<Object_08A17698_ring> ring = pointer_cast<Object_08A17698_ring>(&g_08CF6280);
             ring->f4 = ring;
-            put(game, 0x08CF6280u, ring);
+            g_08CF6280 = ring;
             func_08B64494(game, pointer_cast<Object_08B64494>(once));
             func_08B77B1C(game, 0x08A17704u);
         }
     }
-    return 0x08CF6280u;
+    return &g_08CF6280;
 }
 
 GT_FUNCTION(0x08ACD4F0u, func_08ACD4F0, Void, (Game &game, Ptr<Object_08ACCB50>, Ptr<Object_08ACD404_1> object)) {

@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08C92.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
+#include "gt/globals/08D41.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/types/shared.hpp"
@@ -46,7 +51,7 @@ GT_FUNCTION(0x08AE16ECu, func_08AE16EC, Void, (Game &game, u32 level, float scal
     visible.set(0u, level);
     func_08AEB808(game);
     VariableFrame buffer(game, 0u);
-    const Ptr<u32> entries = buffer.alloca_bytes(word(game, 0x08D4069Cu) * 4u, 0xFu, 4u);
+    const Ptr<u32> entries = buffer.alloca_bytes(g_08D4069C * 4u, 0xFu, 4u);
     const u32 count = func_08ADE2B4(game, entries, 0u);
     visible.set(1u, count);
     func_08AEB82C(game);
@@ -62,15 +67,15 @@ GT_FUNCTION(0x08AE16ECu, func_08AE16EC, Void, (Game &game, u32 level, float scal
 GT_FUNCTION(0x08AEDA20u, func_08AEDA20, Word, (Game &game, u32 index, u32 complain)) {
     const u32 extra0 = later_argument(game, 6u);
     const u32 extra1 = later_argument(game, 7u);
-    constexpr u32 kBlock = 0x08D41AD0u;
+    constexpr u32 kBlock = &g_08D41AD0;
     GT_SHARED_FRAME(0x10u);
     const Saved saved(game, frame, {{31u, 0x0u}});
     if (signed_of(index) >= 0 && signed_of(index) <= signed_of(word(game, kBlock + 0x47Cu) - 1u)) {
         const Ptr<Object_08AEDA20_result> record = word(game, kBlock + 0x478u) + index * 0x60B0u;
         if (record != 0u && record->f3A == 0u) return record;
     }
-    if (complain != 0u && (word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91F50u, 0x9D4u, 0x08C92334u, complain, index, extra0, extra1);
+    if (complain != 0u && (g_08CDFB3C->f0 & 1u) != 0u) {
+        func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0x9D4u, text_08C92334, complain, index, extra0, extra1);
     }
     return 0u;
 }

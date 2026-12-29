@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C97.hpp"
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CA7.hpp"
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08CB0.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/089F.hpp"
@@ -135,7 +140,7 @@ GT_FUNCTION(0x08B85F30u, func_08B85F30, Void, (Game &game, Ptr<Object_089E8408_c
         with_words<func_08B856B0>,
         [](Game &game, u32 copy) { gt_core_holder_destroy(game, copy); },
         assign_holder,
-        0x08C97BD8u, 2u, 0x0u, 0x40u, 0x10u, 0x8u, 0xCu};
+        text_08C97BD8, 2u, 0x0u, 0x40u, 0x10u, 0x8u, 0xCu};
     fill_insert(game, row, vector, position, count, value);
 }
 
@@ -152,7 +157,7 @@ GT_FUNCTION(0x08C02A4Cu, func_08C02A4C, Void, (Game &game, Ptr<Object_089E8408_c
         with_words<func_08C02614>,
         [](Game &game, u32 copy) { gt_core_holder_destroy(game, copy); },
         assign_holder,
-        0x08CA69C4u, 2u, 0x0u, 0x40u, 0x10u, 0x8u, 0xCu};
+        text_08CA69C4, 2u, 0x0u, 0x40u, 0x10u, 0x8u, 0xCu};
     fill_insert(game, row, vector, position, count, value);
 }
 
@@ -169,7 +174,7 @@ GT_FUNCTION(0x08C0729Cu, func_08C0729C, Void, (Game &game, Ptr<Object_089E8408_c
         [](Game &game, u32 first, u32 last, u32) { func_08C06684(game, first, last); },
         nullptr,
         [](Game &game, u32 to, u32 from) { func_089641C4(game, to, from); },
-        0x08CA75D0u, 4u, 0x10u, 0x50u, 0x20u, 0x10u, 0x8u};
+        text_08CA75D0, 4u, 0x10u, 0x50u, 0x20u, 0x10u, 0x8u};
     fill_insert(game, row, vector, position, count, value);
 }
 
@@ -186,7 +191,7 @@ GT_FUNCTION(0x08C12BDCu, func_08C12BDC, Void, (Game &game, Ptr<Object_089E8408_c
         [](Game &game, u32 first, u32 last, u32) { func_08C12060(game, first, last); },
         with_words<func_089F9B74>,
         [](Game &game, u32 to, u32 from) { func_089FB570(game, to, from); },
-        0x08CA9108u, 4u, 0x10u, 0x50u, 0x20u, 0xCu, 0x8u};
+        text_08CA9108, 4u, 0x10u, 0x50u, 0x20u, 0xCu, 0x8u};
     fill_insert(game, row, vector, position, count, value);
 }
 
@@ -203,7 +208,7 @@ GT_FUNCTION(0x08C254A8u, func_08C254A8, Void, (Game &game, Ptr<Object_089E8408_c
         [](Game &game, u32 first, u32 last, u32) { func_08C24F04(game, first, last); },
         with_words<func_08A69D68>,
         [](Game &game, u32 to, u32 from) { func_08A6A23C(game, to, from); },
-        0x08CB0DD4u, 2u, 0x0u, 0x40u, 0x10u, 0x8u, 0xCu};
+        text_08CB0DD4, 2u, 0x0u, 0x40u, 0x10u, 0x8u, 0xCu};
     fill_insert(game, row, vector, position, count, value);
 }
 

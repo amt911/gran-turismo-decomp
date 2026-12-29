@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08CB6.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -52,38 +54,38 @@ GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 lx, u32 hx,
         };
         const auto negated = [](const Dbl &a) { return Dbl{a.lo, a.hi ^ 0x80000000u}; };
 
-        const Dbl one = load(0x08CB66C8u);
-        const Dbl inf = load(0x08CB66D0u);
-        const Dbl ivln2_h = load(0x08CB66D8u);
-        const Dbl ivln2_l = load(0x08CB66E0u);
-        const Dbl neg_quarter = load(0x08CB66E8u);
-        const Dbl third = load(0x08CB66F0u);
-        const Dbl half = load(0x08CB66F8u);
-        const Dbl neg_ivln2 = load(0x08CB6700u);
-        const Dbl two53 = load(0x08CB6708u);
-        const Dbl L6 = load(0x08CB6710u);
-        const Dbl L5 = load(0x08CB6718u);
-        const Dbl L4 = load(0x08CB6720u);
-        const Dbl L3 = load(0x08CB6728u);
-        const Dbl L2 = load(0x08CB6730u);
-        const Dbl L1 = load(0x08CB6738u);
-        const Dbl three = load(0x08CB6740u);
-        const Dbl cp_h = load(0x08CB6748u);
-        const Dbl cp_l = load(0x08CB6750u);
-        const Dbl cp = load(0x08CB6758u);
-        const Dbl neg_one = load(0x08CB6760u);
-        const Dbl huge = load(0x08CB6768u);
-        const Dbl ovt = load(0x08CB6770u);
-        const Dbl tiny = load(0x08CB6778u);
-        const Dbl lg2_h = load(0x08CB6780u);
-        const Dbl lg2 = load(0x08CB6788u);
-        const Dbl lg2_l = load(0x08CB6790u);
-        const Dbl P5 = load(0x08CB6798u);
-        const Dbl P4_abs = load(0x08CB67A0u);  // the table holds |P4|; the original subtracts it
-        const Dbl P3 = load(0x08CB67A8u);
-        const Dbl P2_abs = load(0x08CB67B0u);  // and |P2| likewise
-        const Dbl P1 = load(0x08CB67B8u);
-        const Dbl two = load(0x08CB67C0u);
+        const Dbl one = load(&g_08CB66C8);
+        const Dbl inf = load(&g_08CB66D0);
+        const Dbl ivln2_h = load(&g_08CB66D8);
+        const Dbl ivln2_l = load(&g_08CB66E0);
+        const Dbl neg_quarter = load(&g_08CB66E8);
+        const Dbl third = load(&g_08CB66F0);
+        const Dbl half = load(&g_08CB66F8);
+        const Dbl neg_ivln2 = load(&g_08CB6700);
+        const Dbl two53 = load(&g_08CB6708);
+        const Dbl L6 = load(&g_08CB6710);
+        const Dbl L5 = load(&g_08CB6718);
+        const Dbl L4 = load(&g_08CB6720);
+        const Dbl L3 = load(&g_08CB6728);
+        const Dbl L2 = load(&g_08CB6730);
+        const Dbl L1 = load(&g_08CB6738);
+        const Dbl three = load(&g_08CB6740);
+        const Dbl cp_h = load(&g_08CB6748);
+        const Dbl cp_l = load(&g_08CB6750);
+        const Dbl cp = load(&g_08CB6758);
+        const Dbl neg_one = load(&g_08CB6760);
+        const Dbl huge = load(&g_08CB6768);
+        const Dbl ovt = load(&g_08CB6770);
+        const Dbl tiny = load(&g_08CB6778);
+        const Dbl lg2_h = load(&g_08CB6780);
+        const Dbl lg2 = load(&g_08CB6788);
+        const Dbl lg2_l = load(&g_08CB6790);
+        const Dbl P5 = load(&g_08CB6798);
+        const Dbl P4_abs = load(&g_08CB67A0);  // the table holds |P4|; the original subtracts it
+        const Dbl P3 = load(&g_08CB67A8);
+        const Dbl P2_abs = load(&g_08CB67B0);  // and |P2| likewise
+        const Dbl P1 = load(&g_08CB67B8);
+        const Dbl two = load(&g_08CB67C0);
         const Dbl zero{0u, 0u};
 
         u32 yisint = 0;
@@ -266,7 +268,7 @@ GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 lx, u32 hx,
                         }
                     }
                     const Dbl axn{scaled.lo, interval};
-                    const Dbl bp = load(0x08C96068u + 8u * k);
+                    const Dbl bp = load(data_08C96068 + 8u * k);
                     const Dbl u = sub(axn, bp);
                     const Dbl v = divd(one, add(axn, bp));
                     const Dbl s = mul(u, v);
@@ -297,8 +299,8 @@ GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 lx, u32 hx,
                     const Dbl p_hz{0u, p_h.hi};
                     const Dbl z_h = mul(cp_h, p_hz);
                     const Dbl p_l = sub(vv, sub(p_hz, uu));
-                    const Dbl dp_h = load(0x08C96048u + 8u * k);
-                    const Dbl z_l = add(add(mul(cp_l, p_hz), mul(p_l, cp)), load(0x08C96058u + 8u * k));
+                    const Dbl dp_h = load(data_08C96048 + 8u * k);
+                    const Dbl z_l = add(add(mul(cp_l, p_hz), mul(p_l, cp)), load(data_08C96058 + 8u * k));
                     const Dbl n_as_double = from_int(n);
                     const Dbl t1 = add(add(add(z_h, z_l), dp_h), n_as_double);
                     const Dbl t1z{0u, t1.hi};

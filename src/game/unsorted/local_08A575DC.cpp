@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D63.hpp"
+#include "gt/globals/08D68.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -44,12 +46,12 @@ GT_FUNCTION(0x08B187E4u, func_08B187E4, Word, (Game &game, u32 mode, u32 priorit
     u32 result = 0xFFFFu;
     if (mode == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
-        for (Ptr<Object_08B0DC34> object = 0x08D63C88u; object != 0x08D68888u; ++object) result = func_08B0DC34(game, object);
+        for (Ptr<Object_08B0DC34> object = &g_08D63C88; object != &g_08D68888; ++object) result = func_08B0DC34(game, object);
         return result;
     }
     if (mode != 0u) return 0xFFFFu;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    for (u32 object = 0x08D68888u; object != 0x08D63C88u;) {
+    for (u32 object = &g_08D68888; object != &g_08D63C88;) {
         object -= 0x130u;
         result = call_virtual(game, object, 0u, {object}).v0;
     }

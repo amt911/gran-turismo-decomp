@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0899.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/08BF.hpp"
@@ -23,7 +27,7 @@ using namespace structured;
 // Under the global lock, takes over the pending index of `self` (+0x19C into +0x1A0), then, for a non-negative index, updates its entry
 // and notifies the listeners at +0x188 (code 2) and, if the index changed, +0x18C (code 3). `value` is the word handed to them.
 GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<Object_0899AFCC> self, u32 value)) {
-    constexpr u32 kLock = 0x08CF575Cu;
+    constexpr u32 kLock = &g_08CF575C;
     GT_FRAME(0x70u);
     const u32 base = frame.at(0u);
     const Ptr<u32> key = base + 0x20u;
@@ -37,7 +41,7 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<Object_0899AFCC> 
     }
     gt_libc_page_heap_heap_unlock(game, kLock);
     if (static_cast<s32>(index) < 0) return;
-    func_08A983D8(game, key, 0x08CF6ED8u);
+    func_08A983D8(game, key, &g_08CF6ED8);
     if (func_089E7700(game, pointer_cast<Object_089699D8>(self), index) == 0u) {
         func_089E75AC(game, pointer_cast<Object_089699D8>(self), index, 1u);
         func_089E7020(game, pointer_cast<Object_089699D8>(self), index, 0u);
@@ -91,7 +95,7 @@ GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<Object_0899AFCC> 
 // With room the later elements slide up one place; without it the elements move to a larger buffer.
 GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, Ptr<Object_08BE5A78> container, Ptr<Object_089A0774> position, Ptr<Object_089A0774> source)) {
     constexpr u32 kElement = 0x28u;
-    constexpr u32 kVtable = 0x08CCE6E0u;
+    constexpr u32 kVtable = methods_08CCE6E0;
     GT_FRAME(0x50u);
     const u32 base = frame.at(0u);
     // The words at +4 to +0x1C of an element, all read before the first is written.
@@ -104,7 +108,7 @@ GT_FUNCTION(0x08BF5120u, func_08BF5120, Void, (Game &game, Ptr<Object_08BE5A78> 
     if (end == container->f8) {
         u32 count = static_cast<u32>(static_cast<s32>(end - container->f0) >> 3) * 0xCCCCCCCDu;
         // The test below reads what the length error leaves, should it return.
-        if (count == 0x06666666u) count = static_cast<u32>(func_08B5ADDC(game, 0x08CA4B44u));
+        if (count == 0x06666666u) count = static_cast<u32>(func_08B5ADDC(game, text_08CA4B44));
         u32 capacity = 0xFFFFFFF0u;
         if (count == 0u) {
             capacity = kElement;

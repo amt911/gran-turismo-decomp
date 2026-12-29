@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AB8AA0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/functions/08AB.hpp"
@@ -58,19 +60,19 @@ GT_FUNCTION(0x08AB9448u, func_08AB9448, Word, (Game &game, Ptr<Object_08AB9448> 
 
 // Tail call 0x08B1F9B4(0x08CFF988, a0 + 8).
 GT_FUNCTION(0x08AB95DCu, func_08AB95DC, Word, (Game &game, Ptr<Object_08AB95DC> a0)) {
-    return func_08B1F9B4(game, 0x08CFF988u, address_of(a0->f8));
+    return func_08B1F9B4(game, &g_08CFF988, address_of(a0->f8));
 }
 
 // Tail call 0x08B1F7B4(0x08CFF988, a0 + 8).
 GT_FUNCTION(0x08AB95ECu, func_08AB95EC, Word, (Game &game, u32 a0)) {
-    return func_08B1F7B4(game, 0x08CFF988u, a0 + 8u);
+    return func_08B1F7B4(game, &g_08CFF988, a0 + 8u);
 }
 
 // Walks the global list at 0x08D7717C and asks each node's object through vtable slot 0x40 with (object, a0).
 // Returns 1 when any answers non-zero, else 0.
 GT_FUNCTION(0x08AB9624u, func_08AB9624, Word, (Game &game, u32 argument_value)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08AB9624_node> node = word(game, 0x08D7717Cu);
+    Ptr<Object_08AB9624_node> node = g_08D7717C;
     if (node == 0u) {
         return 0u;
     }
@@ -90,7 +92,7 @@ GT_FUNCTION(0x08AB9624u, func_08AB9624, Word, (Game &game, u32 argument_value)) 
 // Returns 1 when any answers non-zero, else 0.
 GT_FUNCTION(0x08AB98E8u, func_08AB98E8, Word, (Game &game, u32 argument_value)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08AB98E8_node> node = word(game, 0x08D7717Cu);
+    Ptr<Object_08AB98E8_node> node = g_08D7717C;
     if (node == 0u) {
         return 0u;
     }
@@ -109,8 +111,8 @@ GT_FUNCTION(0x08AB98E8u, func_08AB98E8, Word, (Game &game, u32 argument_value)) 
 // No arguments: walks the global list at 0x08D7717C, inserts each node's record into the table at 0x08CFFA10 (via 0x08B1FC10) before the
 // first entry whose +8 value is not below the record's virtual +8 value, calls virtual +0x10 on every table entry, then tail-calls 0x08ABA264.
 GT_FUNCTION(0x08AB9B04u, func_08AB9B04, Void, (Game &game)) {
-    constexpr u32 kList = 0x08D7717Cu;
-    constexpr u32 kTable = 0x08CFFA10u;
+    constexpr u32 kList = &g_08D7717C;
+    constexpr u32 kTable = &g_08CFFA10;
     {
         GT_FRAME(0x20u);
         Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {31u, 0x18u}, {21u, 0x14u}, {19u, 0x0Cu},
@@ -137,12 +139,12 @@ GT_FUNCTION(0x08AB9B04u, func_08AB9B04, Void, (Game &game)) {
 
 // Tail call 0x08B1F9B4(0x08CFF9BC, a0 + 8).
 GT_FUNCTION(0x08AB9C28u, func_08AB9C28, Void, (Game &game, Ptr<Object_08AB9C28> a0)) {
-    func_08B1F9B4(game, 0x08CFF9BCu, address_of(a0->f8));
+    func_08B1F9B4(game, &g_08CFF9BC, address_of(a0->f8));
 }
 
 // Tail call 0x08B1F7B4(0x08CFF9BC, a0 + 8).
 GT_FUNCTION(0x08AB9C38u, func_08AB9C38, Void, (Game &game, u32 a0)) {
-    func_08B1F7B4(game, 0x08CFF9BCu, a0 + 8u);
+    func_08B1F7B4(game, &g_08CFF9BC, a0 + 8u);
 }
 
 } // namespace gt::game

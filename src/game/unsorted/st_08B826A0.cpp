@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B826A0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08D72.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
@@ -20,15 +23,15 @@ using namespace structured;
 // then clears three words; answers 0x80440002 unless it ran, then 0.
 GT_FUNCTION(0x08B82FFCu, func_08B82FFC, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    if (word(game, 0x08D72E4Cu) == 1u) {
-        call_address(game, 0x08C7ABB8u, {word(game, 0x08D740D8u), 1u});
-        const Ptr<Object_08B82FFC_table> table = 0x08D740ECu;
+    if (g_08D72E4C == 1u) {
+        call_address(game, 0x08C7ABB8u, {g_08D740D8, 1u});
+        const Ptr<Object_08B82FFC_table> table = pointer_cast<Object_08B82FFC_table>(table_08D740EC);
         call_address(game, 0x08C7ABB8u, {table->f0, 1u});
         call_address(game, 0x08C7ABB8u, {table->f4, 1u});
         call_address(game, 0x08C7ABB8u, {table->f8, 1u});
-        put(game, 0x08D740E4u, 0u);
-        put(game, 0x08D72E4Cu, 0u);
-        put(game, 0x08D740E0u, 0u);
+        g_08D740E4 = 0u;
+        g_08D72E4C = 0u;
+        g_08D740E0 = 0u;
     }
 }
 
@@ -36,13 +39,13 @@ GT_FUNCTION(0x08B82FFCu, func_08B82FFC, Void, (Game &game)) {
 // 0x08C7B058(0x08D74100, address, size, flags).
 GT_FUNCTION(0x08B83C84u, func_08B83C84, Word, (Game &game, u32 address, u32 size, u32 flags)) {
     GT_FRAME(0x10u);
-    if (word(game, 0x08D740F8u) == 0u) {
+    if (g_08D740F8 == 0u) {
         return 0x80420100u;
     }
     if (address == 0u || (address & 0x3Fu) != 0u) {
         return 0x80420005u;
     }
-    return call_address(game, 0x08C7B058u, {0x08D74100u, address, size, flags}).v0;
+    return call_address(game, 0x08C7B058u, {data_08D74100, address, size, flags}).v0;
 }
 
 // Deleting destructor of `object`: installs the vtable 0x08CB6FE0, releases the 26 pointers object+0xA0..+0x3C and the one at
@@ -50,7 +53,7 @@ GT_FUNCTION(0x08B83C84u, func_08B83C84, Word, (Game &game, u32 address, u32 size
 GT_FUNCTION(0x08B85D54u, func_08B85D54, Void, (Game &game, Ptr<Object_089675A0> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CB6FE0u;
+        object->f0 = methods_08CB6FE0;
         if (object + 0x3Cu != 0u && object + 0x3Cu != object + 0xA4u) {
             for (u32 i = 0u, cursor = object + 0xA0u; i < 0x1Au; ++i, cursor -= 4u) {
                 const u32 pointer = word(game, cursor);

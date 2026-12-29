@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A7BD98 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -20,10 +22,10 @@ namespace {
 // True when the words at +0x14 and +0x18 of `self` match those of the object `*slot` points to; a null object is reported first.
 static bool same_key_words_815(Runtime &rt, AllegrexContext &ctx, u32 self, u32 slot) {
     const u32 first = word(rt, slot);
-    if (first == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1538u});
+    if (first == 0u) call(rt, ctx, guest::null_object_check, {text_08CB1538});
     if (word(rt, self + 0x14u) != word(rt, first + 0x14u)) return false;
     const u32 second = word(rt, slot);
-    if (second == 0u) call(rt, ctx, guest::null_object_check, {0x08CB1538u});
+    if (second == 0u) call(rt, ctx, guest::null_object_check, {text_08CB1538});
     return word(rt, self + 0x18u) == word(rt, second + 0x18u);
 }
 
@@ -67,7 +69,7 @@ GT_FUNCTION(0x08A7C194u, func_08A7C194, Word, (Game &game, u32 first, u32 second
 
 // Forwards to 0x08A7EF54 with the global object at 0x08CFF448.
 GT_FUNCTION(0x08A7F134u, func_08A7F134, Word, (Game &game)) {
-    return func_08A7EF54(game, word(game, 0x08CFF448u));
+    return func_08A7EF54(game, g_08CFF448);
 }
 
 // Forwards to 0x08A8040C with the arguments (1, 0xFFFF).
@@ -91,7 +93,7 @@ GT_FUNCTION(0x08A809A8u, func_08A809A8, Word, (Game &game, u32 self, u32 slot)) 
 
 // Forwards to 0x08A80D88 with the global object at 0x08CFF490.
 GT_FUNCTION(0x08A80EC4u, func_08A80EC4, Word, (Game &game)) {
-    return func_08A80D88(game, word(game, 0x08CFF490u));
+    return func_08A80D88(game, g_08CFF490);
 }
 
 // Forwards to 0x08A80F28 with the arguments (1, 0xFFFF).

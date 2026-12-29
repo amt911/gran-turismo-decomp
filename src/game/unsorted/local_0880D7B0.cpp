@@ -1,4 +1,11 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBD.hpp"
+#include "gt/globals/08CBE.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC0.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08CD1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0881.hpp"
@@ -99,60 +106,60 @@ GT_FUNCTION(0x0880D7B0u, func_0880D7B0, Word, (Game &game, u32 output, u32 input
 }
 
 GT_FUNCTION(0x08818430u, func_08818430, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CBE1F0u, 0x14u, 0x08A780B0u);
+    return release_member_then_tail(game, self, methods_08CBE1F0, 0x14u, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x0881C2B8u, func_0881C2B8, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CBE450u, 0x14u, 0x08A780B0u);
+    return release_member_then_tail(game, self, methods_08CBE450, 0x14u, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x0883903Cu, func_0883903C, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CBDAB8u, 0x14u, 0x08A780B0u);
+    return release_member_then_tail(game, self, methods_08CBDAB8, 0x14u, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x088419A0u, func_088419A0, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CBD9A8u, 0x14u, 0x08A780B0u);
+    return release_member_then_tail(game, self, methods_08CBD9A8, 0x14u, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08843AA0u, func_08843AA0, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CBD898u, 0x14u, 0x08A780B0u);
+    return release_member_then_tail(game, self, methods_08CBD898, 0x14u, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08844B58u, func_08844B58, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CBD788u, 0x14u, 0x08A780B0u);
+    return release_member_then_tail(game, self, methods_08CBD788, 0x14u, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08847A08u, func_08847A08, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CBD568u, 0x14u, 0x08A780B0u);
+    return release_member_then_tail(game, self, methods_08CBD568, 0x14u, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x0884DBE4u, func_0884DBE4, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CBD018u, 0x14u, 0x08A780B0u);
+    return release_member_then_tail(game, self, methods_08CBD018, 0x14u, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08854D84u, func_08854D84, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CBD238u, 0x14u, 0x08A780B0u);
+    return release_member_then_tail(game, self, methods_08CBD238, 0x14u, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08858994u, func_08858994, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CBD128u, 0x14u, 0x08A780B0u);
+    return release_member_then_tail(game, self, methods_08CBD128, 0x14u, 0x08A780B0u);
 }
 
 // func_08818430 with other constants:
 GT_FUNCTION(0x08869C6Cu, func_08869C6C, Void, (Game &game, Ptr<Object_08869C6C> self)) {
-    release_member_then_tail_void(game, self, 0x08CBF680u, 0x4u, 0x08B64654u);
+    release_member_then_tail_void(game, self, methods_08CBF680, 0x4u, 0x08B64654u);
 }
 
 GT_FUNCTION(0x0887E490u, func_0887E490, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CC1020u, 0x70u, 0x0886A858u);
+    return release_member_then_tail(game, self, methods_08CC1020, 0x70u, 0x0886A858u);
 }
 
 GT_FUNCTION(0x0887E5D0u, func_0887E5D0, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CC0FE8u, 0x70u, 0x0886A858u);
+    return release_member_then_tail(game, self, methods_08CC0FE8, 0x70u, 0x0886A858u);
 }
 
 GT_FUNCTION(0x0887E820u, func_0887E820, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CC1090u, 0x70u, 0x0886A858u);
+    return release_member_then_tail(game, self, methods_08CC1090, 0x70u, 0x0886A858u);
 }
 
 GT_FUNCTION(0x08976938u, func_08976938, Word, (Game &game, u32 output, u32 input)) {
@@ -228,11 +235,11 @@ GT_FUNCTION(0x08A0C648u, func_08A0C648, Word, (Game &game, u32 output, u32 input
 }
 
 GT_FUNCTION(0x08A1B5F0u, func_08A1B5F0, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CD0C48u, 0x14u, 0x08A780B0u);
+    return release_member_then_tail(game, self, methods_08CD0C48, 0x14u, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08A1D5F8u, func_08A1D5F8, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CD0A28u, 0x14u, 0x08A780B0u);
+    return release_member_then_tail(game, self, methods_08CD0A28, 0x14u, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08A2A238u, func_08A2A238, Word, (Game &game, Ptr<u32> output, u32 input)) {
@@ -240,7 +247,7 @@ GT_FUNCTION(0x08A2A238u, func_08A2A238, Word, (Game &game, Ptr<u32> output, u32 
 }
 
 GT_FUNCTION(0x08A2D4E0u, func_08A2D4E0, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CBE6A0u, 0x14u, 0x08A780B0u);
+    return release_member_then_tail(game, self, methods_08CBE6A0, 0x14u, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08A3171Cu, func_08A3171C, Word, (Game &game, Ptr<u32> output, u32 input)) {
@@ -248,7 +255,7 @@ GT_FUNCTION(0x08A3171Cu, func_08A3171C, Word, (Game &game, Ptr<u32> output, u32 
 }
 
 GT_FUNCTION(0x08A31958u, func_08A31958, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CD14C0u, 0x14u, 0x08A780B0u);
+    return release_member_then_tail(game, self, methods_08CD14C0, 0x14u, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08A376D0u, func_08A376D0, Word, (Game &game, Ptr<u32> output, u32 input)) {
@@ -256,7 +263,7 @@ GT_FUNCTION(0x08A376D0u, func_08A376D0, Word, (Game &game, Ptr<u32> output, u32 
 }
 
 GT_FUNCTION(0x08A37868u, func_08A37868, Word, (Game &game, u32 self)) {
-    return release_member_then_tail(game, self, 0x08CD17F0u, 0x14u, 0x08A780B0u);
+    return release_member_then_tail(game, self, methods_08CD17F0, 0x14u, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08A43DFCu, func_08A43DFC, Word, (Game &game, Ptr<u32> output, u32 input)) {

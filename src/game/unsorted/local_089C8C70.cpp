@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/089F.hpp"
@@ -17,7 +21,7 @@ using namespace structured;
 namespace {
 
 void release_string(Game &game, u32 slot, u32 allocator) {
-    constexpr u32 kEmptyRep = 0x08D74FD0u;
+    constexpr u32 kEmptyRep = &g_08D74FD0;
     const u32 chars = word(game, slot);
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyRep) return;
@@ -26,9 +30,9 @@ void release_string(Game &game, u32 slot, u32 allocator) {
 }
 
 void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
-    constexpr u32 kLockAddress = 0x08CF4E98u;
-    constexpr u32 kLanguageIndex = 0x08D69524u;
-    constexpr u32 kKeyFormat = 0x08CA6664u;
+    constexpr u32 kLockAddress = &g_08CF4E98;
+    constexpr u32 kLanguageIndex = &g_08D69524;
+    constexpr u32 kKeyFormat = text_08CA6664;
     GT_FRAME(0xE0u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
     const u32 map = self + 0x48u;

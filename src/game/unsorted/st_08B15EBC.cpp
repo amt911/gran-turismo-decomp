@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B15EBC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD9.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B0.hpp"
@@ -40,7 +41,7 @@ GT_FUNCTION(0x08B165ACu, func_08B165AC, Void, (Game &game, Ptr<Object_08B165AC> 
     GT_FRAME(0x20u);
     func_08B11830(game, pointer_cast<Object_08B11830>(self));
     self->f10 = third;
-    self->f0 = 0x08CD90B8u;
+    self->f0 = methods_08CD90B8;
     self->fA0 = first;
     self->fA4 = second;
 }
@@ -50,7 +51,7 @@ GT_FUNCTION(0x08B17C44u, func_08B17C44, Void, (Game &game, Ptr<Object_08B179F0> 
     {
         GT_FRAME(0x10u);
         func_08B11830(game, pointer_cast<Object_08B11830>(self));
-        self->f0 = 0x08CD91C8u;
+        self->f0 = methods_08CD91C8;
     }
     func_08C4C82C(game, address_of(self->fA0.f0));
 }
@@ -61,7 +62,7 @@ GT_FUNCTION(0x08B17C44u, func_08B17C44, Void, (Game &game, Ptr<Object_08B179F0> 
 GT_FUNCTION(0x08B17F30u, func_08B17F30, Word, (Game &game, Ptr<Object_08B17F30> self, Ptr<Object_08B17F30_1> source)) {
     GT_FRAME(0x10u);
     func_08B26AD4(game, pointer_cast<Object_08B24DA4>(self));
-    self->f0 = 0x08CD9270u;
+    self->f0 = methods_08CD9270;
     func_08B28D34(game, address_of(self->f182C));
     self->f182C.f2C.f0 = 0u;
     const Ptr<Object_08B17F30_cursor> entries = self + 0x1864u;
@@ -91,7 +92,7 @@ GT_FUNCTION(0x08B17F30u, func_08B17F30, Word, (Game &game, Ptr<Object_08B17F30> 
 GT_FUNCTION(0x08B18264u, func_08B18264, Void, (Game &game, Ptr<Object_08B17F30> self, Ptr<Object_08B18264_1> source)) {
     GT_FRAME(0x10u);
     func_08B26AD4(game, pointer_cast<Object_08B24DA4>(self));
-    self->f0 = 0x08CD9270u;
+    self->f0 = methods_08CD9270;
     func_08B28D34(game, address_of(self->f182C));
     self->f182C.f2C.f0 = 0u;
     const Ptr<Object_08B17F30_cursor> entries = self + 0x1864u;

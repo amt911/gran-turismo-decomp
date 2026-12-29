@@ -2,6 +2,8 @@
 // and verified by synthetic cases (component registrations through a temporary handle, two-way setters, guarded table
 // lookups, polling loops, record copies and list insertions).
 // No names: none has evidence.
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -132,7 +134,7 @@ void register_component(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
     ctx.gpr[16] = entry;
     ctx.gpr[5] = 0xFFFFFFFFu;
     ctx.gpr[4] = record - 4u;
-    if (entry != 0x08D74FD0u) {
+    if (entry != &g_08D74FD0) {
         const u32 status = call_set(rt, ctx, 0x08B60804u, {record - 4u, 0xFFFFFFFFu});
         ctx.gpr[4] = entry;
         ctx.gpr[5] = frame.at(0u);
@@ -149,7 +151,7 @@ void register_component(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx,
     if (previous != 0u) call_set(rt, ctx, 0x08A5B930u, {previous});
     put(rt, object + 0x38u, result);
 
-    call_set(rt, ctx, 0x08B8850Cu, {object, 0x08CF6F14u, site.slot_name});
+    call_set(rt, ctx, 0x08B8850Cu, {object, &g_08CF6F14, site.slot_name});
     call_set(rt, ctx, 0x08B878E8u, {object, site.first_name, site.first_arg, site.first_arg});
     call_set(rt, ctx, 0x08B878E8u, {object, site.second_name, site.second_arg, site.second_arg});
     for (const TableCall &call : site.tables) table_call(rt, ctx, frame, object, call);

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
@@ -47,9 +49,9 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
     constexpr float kPiOver30 = float_of(0x3DD67750u);  // 0.1047198
     constexpr float kRate = float_of(0x3C88AB7Cu);    // 1/60
     constexpr float kGravity = float_of(0x411CCCCDu); // 9.8
-    constexpr u32 kGain1 = 0x08CF3570u;            // the spring gains, written by 0x089594D8
-    constexpr u32 kGain2 = 0x08CF3588u;
-    constexpr u32 kTable = 0x08CDE1F4u;            // the byte block the same function fills
+    constexpr u32 kGain1 = data_08CF3570;            // the spring gains, written by 0x089594D8
+    constexpr u32 kGain2 = data_08CF3588;
+    constexpr u32 kTable = &g_08CDE1F4;            // the byte block the same function fills
 
     // 0x0895A340: the first record and the two fields the state machine compares.
     Ptr<CarState> state = object->state;
@@ -404,7 +406,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
         const float lateral = car->f10[0u];
         if (u8_at(game, kTable + 0x23u) != 0u) {
             const float limit = float_at(game, frame.at(0x10u)) * lateral * car->f14C *
-                                float_at(game, 0x08CF356Cu);
+                                g_08CF356C;
             if (limit < drift) drift = limit;
             else if (drift < -limit) drift = -limit;
         }
@@ -446,7 +448,7 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
         }
 
         // 0x0895AF10: clamp the pair_value's x to the lane limit.
-        const float clamp = float_at(game, 0x08CF3568u);
+        const float clamp = g_08CF3568;
         if (clamp < f20) f20 = clamp;
         else if (f20 < -clamp) f20 = -clamp;
 
@@ -457,18 +459,18 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
         float term;
         if (!pose_valid) term = lateral_other - lateral_term;
         else term = f22 * (-gain_lat);
-        const float spring_term = f24 * float_at(game, 0x08CF3564u);
+        const float spring_term = f24 * g_08CF3564;
         float f6 = flag_98 != 0u ? 0.0f : term - spring_term;
         {
             const float share = (float_at(game, frame.at(0x10u)) + float_at(game, frame.at(0x14u))) /
                                 car->f68;
             if (u8_at(game, kTable + 0x22u) != 0u) {
-                const float limit = share * float_at(game, 0x08CF3560u);
+                const float limit = share * g_08CF3560;
                 if (limit < f6) f6 = limit;
                 else if (f6 < -limit) f6 = -limit;
             }
             // 0x0895AFD8: the heading correction, clamped to the lane's own limit.
-            const float reach = float_at(game, 0x08CF355Cu);
+            const float reach = g_08CF355C;
             const float turn = f6 * state->f58.z;
             float f5 = f22 + f6 * kRate;
             float heading;
@@ -487,12 +489,12 @@ GT_FUNCTION(0x0895A2F8u, func_0895A2F8, Void, (Game &game, Ptr<Car> object, u32 
             const float side = f3 * f23;
             if (0.0f < side) {
                 if (u8_at(game, kTable + 0x20u) != 0u) {
-                    const float limit = share * float_at(game, 0x08CF3558u);
+                    const float limit = share * g_08CF3558;
                     if (limit < f3) f3 = limit;
                     else if (f3 < -limit) f3 = -limit;
                 }
             } else if (u8_at(game, kTable + 0x21u) != 0u) {
-                const float limit = share * float_at(game, 0x08CF3554u);
+                const float limit = share * g_08CF3554;
                 if (limit < f3) f3 = limit;
                 else if (f3 < -limit) f3 = -limit;
             }

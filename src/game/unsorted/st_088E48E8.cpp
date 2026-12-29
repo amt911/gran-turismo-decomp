@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088E48E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC3.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0889.hpp"
@@ -286,7 +287,7 @@ GT_FUNCTION(0x088E90F0u, func_088E90F0, Void, (Game &game, Ptr<Object_088E90F0> 
     object->f2C4 = 3u;
     object->f2E0 = 0u;
     object->f2E4 = 0u;
-    object->f2E8 = 0x08CC3778u;
+    object->f2E8 = methods_08CC3778;
     object->f2F4 = 0u;
     object->f2EC = 0u;
     object->f2F0 = 0u;

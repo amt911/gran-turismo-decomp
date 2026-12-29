@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08A7FA70 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8F.hpp"
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08CD4.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0893.hpp"
@@ -29,7 +35,7 @@ namespace {
 
 // Drops one use of the shared text at `text` (header 0xC bytes before it); the static empty text is never freed.
 static void release_text_099(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 kEmptyText = 0x08D74FD0u;
+    constexpr u32 kEmptyText = &g_08D74FD0;
     const u32 header = text - 0xCu;
     give(ctx, kEmptyText);
     if (header == kEmptyText) return;
@@ -83,10 +89,10 @@ GT_FUNCTION(0x08A7FA70u, func_08A7FA70, Word, (Game &game, u32 object, Ptr<Objec
     func_08A7C0F0(game, &value_holder, value);
     gt_core_holder_destroy(game, &record_holder);
 
-    const u32 stream = func_08AABA8C(game, address_of(builder), 0x08CB14A8u);
-    func_08A7F8E8(game, &text, source, value_holder, 0x08CB14B4u);
+    const u32 stream = func_08AABA8C(game, address_of(builder), text_08CB14A8);
+    func_08A7F8E8(game, &text, source, value_holder, text_08CB14B4);
     const u32 appended = func_08AAB710(game, stream, address_of(text));
-    func_08AABA8C(game, appended, 0x08CB14B8u);
+    func_08AABA8C(game, appended, table_08CB14B8);
     release_text_099(game.rt, game.ctx, text, frame.at(0x1u));
 
     const Ptr<u32> result = func_08AAB540(game, &builder);
@@ -123,10 +129,10 @@ GT_FUNCTION(0x08A812D4u, func_08A812D4, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, name, 0u);
     const u32 holder = frame.at(0x4u);
-    func_08A69B3C(game, &name, 0x08CB15ECu);
+    func_08A69B3C(game, &name, text_08CB15EC);
     const Ptr<Object_089382B0_1> node = func_08A5BC20(game, 0x18u, 4u);
     func_08A86BDC(game, address_of(node->f0), address_of(name));
-    node->f0 = 0x08CD4658u;
+    node->f0 = methods_08CD4658;
     node->f14 = 0x08A80F14u;
     const Ptr<Object_08A86E70> wrapper = func_08A5BC20(game, 0x18u, 4u);
     func_08A86FA8(game, wrapper, node);
@@ -141,7 +147,7 @@ GT_FUNCTION(0x08A8207Cu, func_08A8207C, Void, (Game &game, Ptr<u32> object, Ptr<
     GT_FRAME(0x30u);
     GT_LOCAL(u32, created, 0u);
     GT_LOCAL(u32, found, 4u);
-    func_08A983D8(game, object, 0x08CF6ED8u);
+    func_08A983D8(game, object, &g_08CF6ED8);
     func_08A818A0(game, address_of(found), list, key);
     if (found != 0u) {
         const Ptr<Object_08A8207C_entry> entry = func_08C29370(game, address_of(list->f14), address_of(found));
@@ -165,17 +171,17 @@ GT_FUNCTION(0x08A8207Cu, func_08A8207C, Void, (Game &game, Ptr<u32> object, Ptr<
 // Class setup of the object a0: refreshes its +0x38 and registers its properties and methods by name.
 GT_FUNCTION(0x08A823E4u, func_08A823E4, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
-    replace_field_38_099(game.rt, game.ctx, object, 0x08CB1628u, frame.at(0x0u));
-    func_08B8850C(game, object, 0x08CF6F14u, 0x08A81508u);
-    func_08B8A004(game, object, 0x08CF6F24u, 0x08A81548u);
+    replace_field_38_099(game.rt, game.ctx, object, text_08CB1628, frame.at(0x0u));
+    func_08B8850C(game, object, &g_08CF6F14, 0x08A81508u);
+    func_08B8A004(game, object, table_08CF6F24, 0x08A81548u);
     static constexpr u32 kMethods[][2] = {
-        {0x08CB162Cu, 0x08A81838u}, {0x08CB1634u, 0x08A81F34u}, {0x08CB163Cu, 0x08A815B8u},
-        {0x08CB1644u, 0x08A82014u}, {0x08CB164Cu, 0x08A82170u}, {0x08CB1654u, 0x08A81E4Cu},
+        {text_08CB162C, 0x08A81838u}, {text_08CB1634, 0x08A81F34u}, {text_08CB163C, 0x08A815B8u},
+        {text_08CB1644, 0x08A82014u}, {text_08CB164C, 0x08A82170u}, {text_08CB1654, 0x08A81E4Cu},
     };
     for (const auto &method : kMethods) {
         func_08B87108(game, object, method[0], method[1]);
     }
-    return func_08B8D51C(game, object, 0x08CB165Cu, 0x08A8163Cu, 0u);
+    return func_08B8D51C(game, object, text_08CB165C, 0x08A8163Cu, 0u);
 }
 
 // Class setup of the object a0: refreshes its +0x38 and registers two members, each described by a pair of words.
@@ -186,7 +192,7 @@ GT_FUNCTION(0x08A87558u, func_08A87558, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 text = frame.at(0x4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
     const u32 method = table->f108;
-    func_08B85EB8(game, text, 0x08CB194Cu, frame.at(0x1u));
+    func_08B85EB8(game, text, text_08CB194C, frame.at(0x1u));
     call_address(game, method, {object, text});
     release_text_099(game.rt, game.ctx, word(game, text), frame.at(0x0u));
     const Ptr<Object_08808D54> found = func_08A76A94(game);
@@ -194,18 +200,18 @@ GT_FUNCTION(0x08A87558u, func_08A87558, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
 
-    const u32 first_low = word(game, 0x08C8F4F4u);
-    const u32 first_high = word(game, 0x08C8F4F8u);
+    const u32 first_low = method_08C8F4F4[0u];
+    const u32 first_high = g_08C8F4F8;
     put(game, object + 0x38u, found);
     local_10.f0 = first_low;
     local_10.f4 = first_high;
-    func_08C2A53C(game, object, 0x08CF6FC0u, &local_10);
+    func_08C2A53C(game, object, table_08CF6FC0, &local_10);
 
-    const u32 second_high = word(game, 0x08C8F4F0u);
-    const u32 second_low = word(game, 0x08C8F4ECu);
+    const u32 second_high = g_08C8F4F0;
+    const u32 second_low = method_08C8F4EC[0u];
     local_8.f0 = second_low;
     local_8.f4 = second_high;
-    return func_08C2A53C(game, object, 0x08CF6F9Cu, &local_8);
+    return func_08C2A53C(game, object, table_08CF6F9C, &local_8);
 }
 
 // Native method: asks the object *a3 twice for its virtual +0x54, combines the second answer with the float at a0+0x14
@@ -257,23 +263,23 @@ GT_FUNCTION(0x08A886C8u, func_08A886C8, Word, (Game &game, Ptr<Object_08A886C8> 
 // words) of a stack copy of the table at 0x08C8F518 until the name starts with the end word at 0x08CF6FDC.
 GT_FUNCTION(0x08A889E4u, func_08A889E4, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x120u);
-    replace_field_38_099(game.rt, game.ctx, object, 0x08CB19CCu, frame.at(0x0u));
-    func_08B8850C(game, object, 0x08CF6F14u, 0x08A889A0u);
-    func_08B8A004(game, object, 0x08CF6F24u, 0x08A87DC4u);
-    func_08B878E8(game, object, 0x08CB19D4u, 0x08A8781Cu, 0x08A8781Cu);
+    replace_field_38_099(game.rt, game.ctx, object, text_08CB19CC, frame.at(0x0u));
+    func_08B8850C(game, object, &g_08CF6F14, 0x08A889A0u);
+    func_08B8A004(game, object, table_08CF6F24, 0x08A87DC4u);
+    func_08B878E8(game, object, text_08CB19D4, 0x08A8781Cu, 0x08A8781Cu);
 
     for (u32 offset = 0u; offset < 0xF0u; offset += 4u) {
-        put(game, frame.at(0x8u + offset), word(game, 0x08C8F518u + offset));
+        put(game, frame.at(0x8u + offset), word(game, data_08C8F518 + offset));
     }
     u32 entry = frame.at(0x8u);
     Ptr<Object_08C2A6F4_1> name = word(game, entry);
-    u32 end_word = word(game, 0x08CF6FDCu);
+    u32 end_word = g_08CF6FDC;
     u32 first_word = name->f0;
     while (first_word != end_word) {
         func_08C2A7B8(game, object, name, entry + 4u);
         entry += 0xCu;
         name = word(game, entry);
-        end_word = word(game, 0x08CF6FDCu);
+        end_word = g_08CF6FDC;
         first_word = name->f0;
     }
     return first_word;
@@ -283,7 +289,7 @@ GT_FUNCTION(0x08A889E4u, func_08A889E4, Word, (Game &game, Ptr<Object_08808D54> 
 // +0x1C and runs the base destructor 0x08A72308.
 GT_FUNCTION(0x08A89308u, func_08A89308, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CCF110u;
+    self->f0 = pointer_cast<Object_08A88C48_table>(methods_08CCF110);
     func_08A88DA4(game, self);
     const u32 owns_handle = u8_at(game, self + 0x144u);
     if (owns_handle != 0u) {
@@ -308,10 +314,10 @@ GT_FUNCTION(0x08A8956Cu, func_08A8956C, Word, (Game &game, u32 self, u32 source)
 // Class setup of the object a0: refreshes its +0x38 and registers its properties and accessors.
 GT_FUNCTION(0x08A89B78u, func_08A89B78, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
-    replace_field_38_099(game.rt, game.ctx, object, 0x08CB1B08u, frame.at(0x0u));
-    func_08B8850C(game, object, 0x08CF6F14u, 0x08A89E08u);
-    func_08B8A004(game, object, 0x08CF6F24u, 0x08A8A034u);
-    return func_08B878E8(game, object, 0x08CB1B14u, 0x08A89C9Cu, 0x08A89F5Cu);
+    replace_field_38_099(game.rt, game.ctx, object, text_08CB1B08, frame.at(0x0u));
+    func_08B8850C(game, object, &g_08CF6F14, 0x08A89E08u);
+    func_08B8A004(game, object, table_08CF6F24, 0x08A8A034u);
+    return func_08B878E8(game, object, text_08CB1B14, 0x08A89C9Cu, 0x08A89F5Cu);
 }
 
 } // namespace gt::game

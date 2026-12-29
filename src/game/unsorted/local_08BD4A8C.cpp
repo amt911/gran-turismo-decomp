@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08BA.hpp"
@@ -81,7 +82,7 @@ GT_FUNCTION(0x08BD4A8Cu, func_08BD4A8C, Word, (Game &game, Ptr<Object_08AC032C> 
 
                 const Ptr<Object_08BAEEBC> created = static_cast<u32>(func_08B62344(game, 0x18u));
                 created->f4 = 1u;
-                created->f0 = 0x08CC2F90u;
+                created->f0 = methods_08CC2F90;
                 created->f8 = 1u;
                 created->fC = data;
                 created->f10 = source;

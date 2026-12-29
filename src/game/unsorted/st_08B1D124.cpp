@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B1D124 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C93.hpp"
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D68.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08B3.hpp"
@@ -69,7 +73,7 @@ GT_FUNCTION(0x08B1D348u, func_08B1D348, Void, (Game &game, Ptr<Object_08B1CEF0> 
 // (kind 5), or the word at +8; a missing entry returns a1.
 GT_FUNCTION(0x08B1D900u, func_08B1D900, Word, (Game &game, u32 key, u32 fallback)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B1D900_holder> holder = static_cast<u32>(func_08B1DEB4(game, 0x08D68A94u, key));
+    const Ptr<Object_08B1D900_holder> holder = static_cast<u32>(func_08B1DEB4(game, &g_08D68A94, key));
     u32 result = fallback;
     if (holder != 0u) {
         const Ptr<Object_08B1D900_entry> entry = holder->f0;
@@ -95,11 +99,11 @@ GT_FUNCTION(0x08B1D900u, func_08B1D900, Word, (Game &game, u32 key, u32 fallback
 // Constructor: sets the vtable, links the object into the list at 0x08D773E8, stores key a1 and
 // flag a2, and tail-calls 0x08B1E1C0.
 GT_FUNCTION(0x08B1E1E0u, func_08B1E1E0, Word, (Game &game, Ptr<Object_08B1E11C> object, u32 key, u32 flag)) {
-    object->f0 = 0x08CD9370u;
+    object->f0 = methods_08CD9370;
     const Ptr<Object_08B1E1E0_node> node = address_of(object->f4);
     node->f4 = object;
-    object->f4.f0 = word(game, 0x08D773E8u);
-    put(game, 0x08D773E8u, node);
+    object->f4.f0 = g_08D773E8;
+    g_08D773E8 = node;
     object->f10 = flag;
     object->fC = key;
     return func_08B1E1C0(game, object);
@@ -108,11 +112,11 @@ GT_FUNCTION(0x08B1E1E0u, func_08B1E1E0, Word, (Game &game, Ptr<Object_08B1E11C> 
 // Constructor (same as 08B1E1E0): sets the vtable, links the object into the list at 0x08D773E8,
 // stores key a1 and flag a2, and tail-calls 0x08B1E1C0.
 GT_FUNCTION(0x08B1E334u, func_08B1E334, Void, (Game &game, Ptr<Object_08B1E11C> object, u32 key, u32 flag)) {
-    object->f0 = 0x08CD9370u;
+    object->f0 = methods_08CD9370;
     const Ptr<Object_08B1E1E0_node> node = address_of(object->f4);
     node->f4 = object;
-    object->f4.f0 = word(game, 0x08D773E8u);
-    put(game, 0x08D773E8u, node);
+    object->f4.f0 = g_08D773E8;
+    g_08D773E8 = node;
     object->f10 = flag;
     object->fC = key;
     func_08B1E1C0(game, object);
@@ -159,10 +163,10 @@ GT_FUNCTION(0x08B201E0u, func_08B201E0, Word, (Game &game, Ptr<Object_08B201E0> 
     self->f4 = 0u;
     self->f8 = 0u;
     self->fC = 0u;
-    for (u32 i = 0u; i < 0x100u; i += 4u) put(game, self + 0x10u + i, word(game, 0x08C9366Cu + i));
+    for (u32 i = 0u; i < 0x100u; i += 4u) put(game, self + 0x10u + i, word(game, data_08C9366C + i));
     self->f110 = 0u;
-    for (u32 i = 0u; i < 0x100u; i += 4u) put(game, self + 0x114u + i, word(game, 0x08C9356Cu + i));
-    for (u32 i = 0u; i < 0x20u; i += 4u) put(game, self + 0x214u + i, word(game, 0x08C9354Cu + i));
+    for (u32 i = 0u; i < 0x100u; i += 4u) put(game, self + 0x114u + i, word(game, data_08C9356C + i));
+    for (u32 i = 0u; i < 0x20u; i += 4u) put(game, self + 0x214u + i, word(game, data_08C9354C + i));
     gt_libc_memset(game, address_of(self->f214), 0u, 0x20u);
     self->f234 = 0x14u;
     self->f238 = 5u;
@@ -181,10 +185,10 @@ GT_FUNCTION(0x08B20330u, func_08B20330, Word, (Game &game, Ptr<Object_08B20330> 
     self->f4 = 0u;
     self->f8 = 0u;
     self->fC = 0u;
-    for (u32 i = 0u; i < 0x100u; i += 4u) put(game, self + 0x10u + i, word(game, 0x08C9366Cu + i));
+    for (u32 i = 0u; i < 0x100u; i += 4u) put(game, self + 0x10u + i, word(game, data_08C9366C + i));
     self->f110 = 0u;
-    for (u32 i = 0u; i < 0x100u; i += 4u) put(game, self + 0x114u + i, word(game, 0x08C9356Cu + i));
-    for (u32 i = 0u; i < 0x20u; i += 4u) put(game, self + 0x214u + i, word(game, 0x08C9354Cu + i));
+    for (u32 i = 0u; i < 0x100u; i += 4u) put(game, self + 0x114u + i, word(game, data_08C9356C + i));
+    for (u32 i = 0u; i < 0x20u; i += 4u) put(game, self + 0x214u + i, word(game, data_08C9354C + i));
     gt_libc_memset(game, address_of(self->f214), 0u, 0x20u);
     self->f234 = 0x14u;
     self->f238 = 5u;

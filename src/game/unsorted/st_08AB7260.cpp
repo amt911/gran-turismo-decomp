@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AB7260 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/shared.hpp"
@@ -24,7 +26,7 @@ namespace {
 // Drops one reference of the string whose characters are at `text`; frees it on the last one (the empty string is kept).
 static void release_string_r169(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {header + 8u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {header, allocator});
 }
@@ -60,11 +62,11 @@ GT_FUNCTION(0x08AB7260u, func_08AB7260, Void, (Game &game, Ptr<Object_08AB6F7C_1
     if (difference != 0u) {
         func_08AB6F7C(game, address_of(local_8), self);
         const Ptr<Object_08838DA8_1> value = self->f14;
-        func_08A767EC(game, output, 0x08CB428Cu, static_cast<u32>(local_8), value);
+        func_08A767EC(game, output, text_08CB428C, static_cast<u32>(local_8), value);
         release_string_r169(game.rt, game.ctx, local_8, frame.at(1u));
     } else {
         func_08AB6F7C(game, address_of(local_4), self);
-        func_08A767EC(game, output, 0x08CB42A0u, static_cast<u32>(local_4));
+        func_08A767EC(game, output, text_08CB42A0, static_cast<u32>(local_4));
         release_string_r169(game.rt, game.ctx, local_4, frame.at(0u));
     }
 }

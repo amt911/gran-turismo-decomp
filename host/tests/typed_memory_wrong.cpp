@@ -1,5 +1,6 @@
 // Each case is a mistake the compiler has to refuse (include/gt/memory.hpp). CTest compiles the file once per case, with WRONG set to its
 // number, and looks for the message; with WRONG=0 it must compile.
+#include "gt/globals.hpp"
 #include "gt/memory.hpp"
 
 using gt::Ptr;
@@ -20,6 +21,8 @@ GT_STRUCT(Engine, 0x8) {
     GT_MEMBER(Wheel, wheel, 0x0);
 #endif
 };
+
+GT_GLOBAL(float, g_grip, 0x08810000u);
 
 gt::u32 torque(Ptr<Engine> engine) { return engine->torque; }  // a struct is checked where it is used
 
@@ -47,7 +50,13 @@ float use(Ptr<Wheel> wheel) {
 #elif WRONG == 12
     Ptr<Engine>(wheel.address)->torque = 1.0f;
     return wheel->load;
+#elif WRONG == 13
+    g_grip = 0x3F000000u;
+    return g_grip;
+#elif WRONG == 14
+    return g_grip == 0u ? 1.0f : 2.0f;
 #else
+    g_grip = 0.5f;
     gt::bits(wheel->load) = 0x3F000000u;
     wheel->load = wheel->load + 1.0f;
     return gt::bits(wheel->load) == 0u || wheel->load == 0.0f ? 0.0f : -wheel->load;

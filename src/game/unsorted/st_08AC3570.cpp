@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AC3570 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
@@ -66,7 +67,7 @@ GT_FUNCTION(0x08AC3A98u, func_08AC3A98, Word, (Game &game, Ptr<Object_08AC30B4> 
     const u32 length = gt_libc_strlen(game, frame.at(0u));
     u32 result = 0u;
     if (signed_of(length) >= 5) {
-        if (static_cast<u32>(func_08B7B8C4(game, frame.at(0u) + length - 4u, 0x08CB46FCu)) == 0u) {
+        if (static_cast<u32>(func_08B7B8C4(game, frame.at(0u) + length - 4u, text_08CB46FC)) == 0u) {
             const u32 text = self + 0xC12u;
             const u32 total = length + gt_libc_strlen(game, text);
             if (signed_of(total) < limit) {

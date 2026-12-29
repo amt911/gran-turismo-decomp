@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A1F174 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAA.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
@@ -19,7 +21,7 @@ namespace {
 // Drops one reference to the reference-counted string whose characters start at `text`; the shared empty string is left
 // alone. `scratch` is the stack slot passed to the final free call.
 static void release_string_086(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 kEmptyString = 0x08D74FD0u;
+    constexpr u32 kEmptyString = &g_08D74FD0;
     const u32 header = text - 0xCu;
     if (header == kEmptyString) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
@@ -65,8 +67,8 @@ GT_FUNCTION(0x08A20EC0u, func_08A20EC0, Word, (Game &game, u32 out, u32 a1, s32 
     if (level > 0) {
         GT_LOCAL(u32, holder, 8u);
         func_08A20CC8(game, &holder, a1);
-        const Ptr<Object_08A20EC0_object> object = checked_object_086(game.rt, game.ctx, holder, 0x08CAA7F4u);
-        const Ptr<Object_08A20EC0_source> source = checked_object_086(game.rt, game.ctx, *reference, 0x08CAA7ECu);
+        const Ptr<Object_08A20EC0_object> object = checked_object_086(game.rt, game.ctx, holder, text_08CAA7F4);
+        const Ptr<Object_08A20EC0_source> source = checked_object_086(game.rt, game.ctx, *reference, text_08CAA7EC);
         const Ptr<Object_08A20EC0_table> table = source->f0;
         const u32 method = table->f54;
         low_word_before(game, method);
@@ -76,7 +78,7 @@ GT_FUNCTION(0x08A20EC0u, func_08A20EC0, Word, (Game &game, u32 out, u32 a1, s32 
     }
     GT_LOCAL(u32, holder, 0u);
     func_08A20CC8(game, &holder, a1);
-    const Ptr<Object_08A20EC0_object_v2> object = checked_object_086(game.rt, game.ctx, holder, 0x08CAA7F4u);
+    const Ptr<Object_08A20EC0_object_v2> object = checked_object_086(game.rt, game.ctx, holder, text_08CAA7F4);
     const u32 result = frame.at(4u);
     adhoc_new_float_object(game, result, object->f1C);
     move_holder_086(game.rt, game.ctx, out, result);
@@ -91,12 +93,12 @@ GT_FUNCTION(0x08A213C0u, MStreamPlayer_load, Void, (Game &game, u32 out, u32 key
     const u32 text_holder = frame.at(0xCu);
     GT_LOCAL(u32, lookup_holder, 4u);
     const u32 result_holder = frame.at(8u);
-    const Ptr<Object_08A213C0_argument> argument = checked_object_086(game.rt, game.ctx, *args, 0x08CAA7ECu);
+    const Ptr<Object_08A213C0_argument> argument = checked_object_086(game.rt, game.ctx, *args, text_08CAA7EC);
     const Ptr<Object_08A213C0_table> table = argument->f0;
     const u32 method = table->fC;
     call_pointer(game, method, {text_holder, argument});
     func_08A20CC8(game, &lookup_holder, key);
-    const Ptr<Object_08A20858> lookup = checked_object_086(game.rt, game.ctx, lookup_holder, 0x08CAA7F4u);
+    const Ptr<Object_08A20858> lookup = checked_object_086(game.rt, game.ctx, lookup_holder, text_08CAA7F4);
     const u32 answer = func_08A20AA4(game, lookup, word(game, text_holder));
     adhoc_new_bool_object(game, result_holder, answer);
     move_holder_086(game.rt, game.ctx, out, result_holder);
@@ -113,7 +115,7 @@ GT_FUNCTION(0x08A21928u, func_08A21928, Word, (Game &game, u32 out, u32 a1, s32 
     func_08A21818(game, &holder, a1);
     const Ptr<Object_08A21928_temporary> temporary = holder;
     if (count > 0) {
-        const Ptr<Object_08A21928_object> object = checked_object_086(game.rt, game.ctx, *source, 0x08CAA8B4u);
+        const Ptr<Object_08A21928_object> object = checked_object_086(game.rt, game.ctx, *source, text_08CAA8B4);
         const Ptr<Object_08A21928_table> table = object->f0;
         const u32 method = table->f54;
         low_word_before(game, method);

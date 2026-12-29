@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C5518C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
@@ -76,7 +77,7 @@ GT_FUNCTION(0x08C5518Cu, func_08C5518C, Word, (Game &game, Ptr<Object_08C5518C> 
 // 0x08B6543C and goes on in 0x08B64654.
 GT_FUNCTION(0x08C55490u, func_08C55490, Void, (Game &game, Ptr<Object_08C550E4> self)) {
     {
-        const Ptr<Object_08C55490_layout> layout = 0x08CDB0E0u;
+        const Ptr<Object_08C55490_layout> layout = pointer_cast<Object_08C55490_layout>(&g_08CDB0E0);
         const u32 member_table = layout->fC;
         const u32 main_table = layout->f4;
         GT_FRAME(0x10u);
@@ -92,7 +93,7 @@ GT_FUNCTION(0x08C55490u, func_08C55490, Void, (Game &game, Ptr<Object_08C550E4> 
         self->f4 = 0u;
         self->f0 = main_table;
         main_base->f0 = main_value;
-        self->fC.f0 = 0x08CDB088u;
+        self->fC.f0 = methods_08CDB088;
         func_08B6543C(game, address_of(self->fC));
     }
     func_08B64654(game, self);

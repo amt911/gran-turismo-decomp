@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088C54AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08CC3.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/shared.hpp"
@@ -37,7 +39,7 @@ GT_FUNCTION(0x088C54ACu, func_088C54AC, Word, (Game &game, Ptr<Object_088C541C> 
     if (key >= 6u) {
         return 0u;
     }
-    constexpr u32 kTable = 0x08C89E7Cu;
+    constexpr u32 kTable = methods_08C89E7C;
     const u32 handler = word(game, kTable + key * 4u);
     s32 index;
     switch (handler) {
@@ -80,9 +82,9 @@ GT_FUNCTION(0x088C55FCu, func_088C55FC, Float, (Game &game, Ptr<Object_088C541C>
 GT_FUNCTION(0x088C6454u, func_088C6454, Word, (Game &game, Ptr<Object_0889867C_1> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    self->f0 = 0x08CC3348u;
+    self->f0 = pointer_cast<Object_0889867C_1_0>(methods_08CC3348);
     const Ptr<Object_088C541C> block = static_cast<u32>(func_08B62344(game, 0x18u));
-    block->f0 = 0x08CC3420u;
+    block->f0 = methods_08CC3420;
     block->f4 = 0u;
     block->f8 = 0.0f;
     block->fC = 0u;

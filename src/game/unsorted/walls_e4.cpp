@@ -25,6 +25,8 @@
 // 0x089C9F24 (a0 = self, a1 = holder, a2 = name, a3 = flag byte): builds a path, opens it and runs the holder's virtuals.
 //
 // 0x089B7574 (a0 = object, a1 = text): a per-frame update of a scrolling control.
+#include "gt/globals/08CA1.hpp"
+#include "gt/globals/08CC5.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -159,7 +161,7 @@ void start_task(Runtime &rt, AllegrexContext &ctx) {
     put(rt, self, object);
     const u32 block = call(rt, ctx, kAllocate, {0x10u});
     put(rt, block + 4u, 1u);
-    put(rt, block, 0x08CC5518u);
+    put(rt, block, methods_08CC5518);
     put(rt, block + 8u, 1u);
     put(rt, block + 0xCu, object);
     put(rt, self + 4u, block);
@@ -173,9 +175,9 @@ void start_task(Runtime &rt, AllegrexContext &ctx) {
     call(rt, ctx, 0x08AC0640u, {task});
     put(rt, task + 0x30u, 0x08BD4A8Cu);
     put(rt, task + 0x38u, first_object);
-    put(rt, task, 0x08CC5530u);
+    put(rt, task, methods_08CC5530);
     for (const u32 offset : {0x20u, 0x24u, 0x28u, 0x2Cu, 0x34u, 0x80u, 0x84u}) put(rt, task + offset, 0u);
-    constexpr u32 kTaskName = 0x08CA16CCu;
+    constexpr u32 kTaskName = text_08CA16CC;
     for (u32 offset = 0u; offset < 0xCu; offset += 4u) put(rt, task + 0x3Cu + offset, word(rt, kTaskName + offset));
     rt.memory().store8(task + 0x48u, rt.memory().load8(kTaskName + 0xCu));
 
@@ -188,7 +190,7 @@ void start_task(Runtime &rt, AllegrexContext &ctx) {
     const u32 counted = call(rt, ctx, kAllocate, {0x14u});
     put(rt, counted + 4u, 1u);
     put(rt, counted + 8u, 1u);
-    put(rt, counted, 0x08CC5570u);
+    put(rt, counted, methods_08CC5570);
     put(rt, counted + 0xCu, task);
     put(rt, counted + 0x10u, owner);
     ctx.gpr[16] = counted;
@@ -207,7 +209,7 @@ void start_task(Runtime &rt, AllegrexContext &ctx) {
     put(rt, frame.at(4u), made_block);
     put(rt, frame.at(0u), made);
     if (made_block != 0u) put(rt, made_block + 4u, word(rt, made_block + 4u) + 1u);
-    call(rt, ctx, 0x0890A78Cu, {made + 0x144u, name, 0x08CA16DCu, 0u, owner_pointer, frame.at(0u)});
+    call(rt, ctx, 0x0890A78Cu, {made + 0x144u, name, text_08CA16DC, 0u, owner_pointer, frame.at(0u)});
     release_block(rt, ctx, word(rt, frame.at(4u)));
 }
 

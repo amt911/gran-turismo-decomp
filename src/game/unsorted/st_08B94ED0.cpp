@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08B94ED0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC0.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/08B8.hpp"
@@ -28,7 +33,7 @@ using namespace gt::game::structured;
 namespace {
 
 // The shared body of every empty string (length, capacity, count; the text follows at +0xC).
-static constexpr u32 kEmptyStringRep_139 = 0x08D75298u;
+static constexpr u32 kEmptyStringRep_139 = data_08D75298;
 
 // Drops one use of the string whose text is at `data`; the last use frees its body. The empty body is never counted.
 static void release_string_139(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
@@ -88,7 +93,7 @@ GT_FUNCTION(0x08B953B4u, func_08B953B4, Void, (Game &game, Ptr<Object_0886C798> 
         const u32 placed = string->f0;
         put(game, placed - 4u, 0u);
         put(game, placed - 0xCu, total);
-        put8(game, placed + total, u8_at(game, 0x08CBF760u));
+        put8(game, placed + total, g_08CBF760);
     }
 }
 
@@ -115,7 +120,7 @@ GT_FUNCTION(0x08B958E8u, func_08B958E8, Void, (Game &game, Ptr<u32>, Ptr<Object_
     }
     release_string_139(game.rt, game.ctx, object->f134, frame.at(1u));
     release_string_139(game.rt, game.ctx, object->f130, frame.at(0u));
-    object->f90 = 0x08CD71E8u;
+    object->f90 = methods_08CD71E8;
     func_08AF484C(game, address_of(object->f90));
     func_0886FCA4(game, object + 0x64u);
     func_088733F4(game, object);
@@ -160,7 +165,7 @@ GT_FUNCTION(0x08B9A5C4u, func_08B9A5C4, Void, (Game &game, Ptr<Object_08B9A5C4> 
         return;
     }
     const u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2);
-    if (size == 0x3FFFFFFFu) func_08B5ADDC(game, 0x08CA0058u);
+    if (size == 0x3FFFFFFFu) func_08B5ADDC(game, text_08CA0058);
     u32 bytes = 4u;  // one element for an empty vector
     if (size != 0u) {
         const u32 count = size * 2u;
@@ -180,7 +185,7 @@ GT_FUNCTION(0x08B9A5C4u, func_08B9A5C4, Void, (Game &game, Ptr<Object_08B9A5C4> 
 
 // One-time initialiser behind the guard byte 0x08D75680: fills in the object of 0x08B9BCB8 and hands it to 0x08B18DFC.
 GT_FUNCTION(0x08B9E3B8u, func_08B9E3B8, Void, (Game &game)) {
-    const Ptr<s8> guard = 0x08D75680u;
+    const Ptr<s8> guard = table_08D75680;
     {
         GT_FRAME(0x10u);
         if (*guard != 0) {
@@ -191,7 +196,7 @@ GT_FUNCTION(0x08B9E3B8u, func_08B9E3B8, Void, (Game &game)) {
         const Ptr<Object_08B9E3B8_object> object = static_cast<u32>(func_08B9BCB8(game));
         const u32 field_2C = func_08B9BDE0(game);
         object->f30 = field_30;
-        object->f8 = 0x08CA0148u;
+        object->f8 = text_08CA0148;
         object->f2C = field_2C;
         const u32 instance = static_cast<u32>(func_08B9BCB8(game));
         func_08B18DFC(game, instance);
@@ -228,7 +233,7 @@ GT_FUNCTION(0x08BA23ECu, func_08BA23EC, Word, (Game &game, Ptr<Object_08B9BD70> 
 
 // Constructs the eight 0x74-byte records at a0, then the guarded static object 0x08D75DC0 (guard byte 0x08D75640).
 GT_FUNCTION(0x08BA3718u, func_08BA3718, Void, (Game &game, Ptr<Object_08BA3718> records)) {
-    const Ptr<s8> guard = 0x08D75640u;
+    const Ptr<s8> guard = table_08D75640;
     {
         GT_FRAME(0x10u);
         for (u32 i = 0u; i < 8u; ++i) {
@@ -248,10 +253,10 @@ GT_FUNCTION(0x08BA3718u, func_08BA3718, Void, (Game &game, Ptr<Object_08BA3718> 
             return;
         }
         if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
-        const Ptr<Object_08B9B1D4> object = 0x08D75DC0u;
-        func_08BA1A10(game, object, 0x08CA02E4u, 0x3Cu);
+        const Ptr<Object_08B9B1D4> object = &g_08D75DC0;
+        func_08BA1A10(game, object, text_08CA02E4, 0x3Cu);
         object->f10 = 8u;
-        object->f0 = 0x08CC0B80u;
+        object->f0 = methods_08CC0B80;
         func_08B9E328(game);
     }
     func_08B64494(game, pointer_cast<Object_08B64494>(guard));

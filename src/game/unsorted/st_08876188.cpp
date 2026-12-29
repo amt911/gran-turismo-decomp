@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08876188 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/0889.hpp"
@@ -35,7 +39,7 @@ GT_FUNCTION(0x08882DC0u, func_08882DC0, Word, (Game &game, Ptr<Object_08881A4C> 
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {31u, 8u}});
     const Ptr<Object_088737EC> first = self->fC;
     const Ptr<Object_0886AF24> second = self->f8;
-    self->f0 = 0x08CC1460u;
+    self->f0 = methods_08CC1460;
     func_08882854(game, first, second);
     const Ptr<Object_08882928_helper> object = self->f10;
     if (object != 0u) {
@@ -43,8 +47,8 @@ GT_FUNCTION(0x08882DC0u, func_08882DC0, Word, (Game &game, Ptr<Object_08881A4C> 
         self->fC = 0u;
         self->f10 = 0u;
     }
-    self->f0 = 0x08CBF428u;
-    return 0x08CBF428u;
+    self->f0 = methods_08CBF428;
+    return methods_08CBF428;
 }
 
 // Builds a 0x13 record in the frame with a 64-bit tick count (low, high) and the millisecond duration (milliseconds /
@@ -107,7 +111,7 @@ GT_FUNCTION(0x0889B810u, func_0889B810, Void, (Game &game, Ptr<Object_0889B810> 
     if (lit == 0u) return;
     const Ptr<Object_08AF7FF8_1> owner = self->fB88->f68;
     const u32 record = frame.at(0u);
-    put(game, record, 0x08CC2260u);
+    put(game, record, methods_08CC2260);
     put(game, record + 4u, owner);
     put(game, record + 8u, 0u);
     owner->f4 = record;
@@ -130,9 +134,9 @@ GT_FUNCTION(0x0889B810u, func_0889B810, Void, (Game &game, Ptr<Object_0889B810> 
         if (word(game, frame.at(0x50u)) == 0u) {
             func_08B56128(game, angle);
             func_08B55FB0(game, entry->z);
-            scale = float_at(game, 0x08CE2FE0u + 8u);
+            scale = g_08CE2FE8;
         } else {
-            scale = float_at(game, 0x08CE2FE0u + 0xCu);
+            scale = g_08CE2FEC;
         }
         const float size = psp_mul(scale, entry->y);
         func_08B562E0(game, size, size, size);
@@ -145,7 +149,7 @@ GT_FUNCTION(0x0889B810u, func_0889B810, Void, (Game &game, Ptr<Object_0889B810> 
         count = list->f38;
     }
     owner->f4 = 0u;
-    put(game, record, 0x08CC2260u);
+    put(game, record, methods_08CC2260);
     func_08AF86DC(game, record);
 }
 

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08CD0.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08C1.hpp"
 #include "gt/types/shared.hpp"
@@ -36,7 +39,7 @@ GT_FUNCTION(0x08A151FCu, func_08A151FC, Word, (Game &game, u32 arg0)) {
     const u32 sp = frame.at(0u);
     const Ptr<Object_08C15DA4> obj = func_08A5BC20(game, 0x1B0u, 4u);
     func_08A2A154(game, pointer_cast<Object_08A2A154>(obj));
-    obj->f0 = 0x08CD04B0u;
+    obj->f0 = methods_08CD04B0;
     const Ptr<Object_08A1A8C0> s2 = address_of(obj->f18);
     func_08A1A914(game, s2);
     func_08B28D34(game, obj + 0xACu);
@@ -46,9 +49,9 @@ GT_FUNCTION(0x08A151FCu, func_08A151FC, Word, (Game &game, u32 arg0)) {
     put(game, obj + 0x104u, 0u);
     put(game, obj + 0x108u, 0u);
     put8(game, obj + 0x10Cu, 0u);
-    copy_bytes(game, 0x08C8E2B0u, s1, 0x80u);
+    copy_bytes(game, data_08C8E2B0, s1, 0x80u);
 
-    const Ptr<Object_08A151FC_table> table = 0x08C8E290u;
+    const Ptr<Object_08A151FC_table> table = &g_08C8E290;
     own_put_unaligned(game, obj + 0x18Du, table->f0);
     own_put_unaligned(game, obj + 0x191u, table->f4);
     own_put_unaligned(game, obj + 0x195u, table->f8);
@@ -59,7 +62,7 @@ GT_FUNCTION(0x08A151FCu, func_08A151FC, Word, (Game &game, u32 arg0)) {
     own_put_unaligned(game, obj + 0x1A9u, table->f1C);
     gt_libc_memset(game, s1, 0u, 0x80u);
     gt_libc_memset(game, obj + 0x18Du, 0u, 0x20u);
-    func_08B7C830(game, s1, 0x08CA9A84u, 0x80u);
+    func_08B7C830(game, s1, text_08CA9A84, 0x80u);
     obj->f14 = s2;
 
     put(game, sp, obj);  // delay slot of the call below

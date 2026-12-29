@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B10170 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B3.hpp"
@@ -65,7 +66,7 @@ GT_FUNCTION(0x08B10170u, func_08B10170, Void, (Game &game, Ptr<Object_08B10170> 
 // word is cleared to 0 in every case. A non-zero state leaves 2 in v0 unless the callee changes it.
 GT_FUNCTION(0x08B324CCu, func_08B324CC, Void, (Game &game, Ptr<Object_08B31950> a0)) {
     GT_FRAME(0x10u);
-    const u32 state = word(game, 0x08D69168u);
+    const u32 state = g_08D69168;
     if (state != 0u) {
         if (state == 1u) {
             func_08B32350(game);
@@ -73,7 +74,7 @@ GT_FUNCTION(0x08B324CCu, func_08B324CC, Void, (Game &game, Ptr<Object_08B31950> 
             func_08B32460(game, a0);
         }
     }
-    put(game, 0x08D69168u, 0u);
+    g_08D69168 = 0u;
 }
 
 } // namespace gt::game

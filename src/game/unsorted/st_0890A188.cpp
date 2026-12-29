@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0890A188 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/0891.hpp"
@@ -95,7 +97,7 @@ GT_FUNCTION(0x0890A188u, func_0890A188, Void,
     const Ptr<Object_08BD0B30> task = static_cast<u32>(func_08B62344(game, 0x16Cu));
     func_08AC0640(game, pointer_cast<Object_08AC0640>(task));
     task->f30 = 0x08BD8780u;
-    task->f0 = 0x08CC5588u;
+    task->f0 = pointer_cast<Object_08BD5EFC_table>(methods_08CC5588);
     task->f38 = object;
     for (u32 offset = 0x20u; offset <= 0x2Cu; offset += 4u) put(game, task + offset, 0u);
     task->f34 = 0u;
@@ -130,7 +132,7 @@ GT_FUNCTION(0x0890A188u, func_0890A188, Void,
     const Ptr<Object_08BD5EFC> control = static_cast<u32>(func_08B62344(game, 0x14u));
     control->f4 = 1u;
     control->f8 = 1u;
-    control->f0 = 0x08CC55C8u;
+    control->f0 = methods_08CC55C8;
     control->fC = task;
     control->f10 = user;
     hold_user_046(game.rt, game.ctx, user);
@@ -248,7 +250,7 @@ GT_FUNCTION(0x0891601Cu, func_0891601C, Void, (Game &game, Ptr<u32> list, Ptr<Ob
 // Request handler (a0 = what, a1 = 0xFFFF to act): 1 resets the record at 0x08CF205C and returns it, 0 tail calls
 // 0x08B28DC4 on the record's part at 0x08CF2094; every other case returns 0xFFFF.
 GT_FUNCTION(0x089161F0u, func_089161F0, Word, (Game &game, u32 request, u32 selector)) {
-    constexpr Ptr<Object_089161F0_record> record = 0x08CF205Cu;
+    constexpr Ptr<Object_089161F0_record> record = pointer_cast<Object_089161F0_record>(&g_08CF205C);
     if (request == 1u && selector == 0xFFFFu) {
         GT_FRAME(0x10u);
         record->fC = 0xFFFFFFFFu;
@@ -257,13 +259,13 @@ GT_FUNCTION(0x089161F0u, func_089161F0, Word, (Game &game, u32 request, u32 sele
         record->f10 = 0u;
         record->f14 = 0u;
         record->f0 = 0u;
-        func_08B28DCC(game, 0x08CF2094u);
+        func_08B28DCC(game, &g_08CF2094);
         record->f34 = 1.0f;
         for (u32 offset = 0x1Cu; offset <= 0x30u; offset += 4u) put(game, record + offset, 0u);
-        for (u32 address = 0x08CF2064u; address != 0x08CF2068u; ++address) *Ptr<u8>{address} = 0u;
+        for (u32 address = data_08CF2064; address != data_08CF2068; ++address) *Ptr<u8>{address} = 0u;
         return record;
     }
-    if (request == 0u && selector == 0xFFFFu) return func_08B28DC4(game, 0x08CF2094u);
+    if (request == 0u && selector == 0xFFFFu) return func_08B28DC4(game, &g_08CF2094);
     return 0xFFFFu;
 }
 

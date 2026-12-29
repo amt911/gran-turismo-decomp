@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A7A0D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08A8.hpp"
 #include "gt/types/shared.hpp"
@@ -130,7 +132,7 @@ GT_FUNCTION(0x08A7BD0Cu, func_08A7BD0C, Word, (Game &game, u32 selector, u32 pri
         if (selector == 1u) {
             result = 0xFFFFu;
             if (priority == 0xFFFFu) {
-                result = func_08B28DCC(game, 0x08CFF450u);
+                result = func_08B28DCC(game, &g_08CFF450);
                 target = 0x08A92114u;
             }
         } else if (selector == 0u) {
@@ -139,9 +141,9 @@ GT_FUNCTION(0x08A7BD0Cu, func_08A7BD0C, Word, (Game &game, u32 selector, u32 pri
         }
     }
     if (target == 0x08A92114u)
-        return func_08A92114(game, 0x08CFF434u, 0x08CB131Cu, 0x38u, 0x08A7BC90u, 0x08A7F134u, 0x08A7BCB4u);
+        return func_08A92114(game, &g_08CFF434, text_08CB131C, 0x38u, 0x08A7BC90u, 0x08A7F134u, 0x08A7BCB4u);
     else if (target == 0x08B28DC4u)
-        return func_08B28DC4(game, 0x08CFF450u);
+        return func_08B28DC4(game, &g_08CFF450);
     return result;
 }
 

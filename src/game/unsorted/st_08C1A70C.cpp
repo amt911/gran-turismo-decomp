@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C1A70C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD1.hpp"
+#include "gt/globals/08CD4.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08C1.hpp"
 #include "gt/types/08C2.hpp"
@@ -150,10 +152,10 @@ GT_FUNCTION(0x08C2626Cu, func_08C2626C, Word, (Game &game, Ptr<Object_08C2626C> 
 GT_FUNCTION(0x08C2815Cu, func_08C2815C, Word, (Game &game, Ptr<Object_08C27D08> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD4108u;
+        self->f0 = methods_08CD4108;
         func_08C00860(game, self + 0xCu, word(game, self + 0x14u));
         gt_core_holder_destroy(game, self + 8u);
-        self->f0 = 0x08CD1F30u;
+        self->f0 = methods_08CD1F30;
     }
     return gt_core_holder_destroy(game, address_of(self->f4));
 }

@@ -1,4 +1,12 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08C95.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D40.hpp"
+#include "gt/globals/08D6E.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/08C3.hpp"
 #include "gt/types/shared.hpp"
@@ -30,7 +38,7 @@ namespace {
 void run_once_guard(Game &game) {
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    constexpr u32 kFlag = 0x08D6E11Cu;
+    constexpr u32 kFlag = &g_08D6E11C;
     bool tail = false;
     {
         GT_FRAME(0x10u);
@@ -54,7 +62,7 @@ void run_once_guard(Game &game) {
                 }
             }
         }
-        kept_v1 = word(game, 0x08D6E124u);
+        kept_v1 = g_08D6E124;
         tail = kept_v1 == 0u;
     }
     if (tail) func_08B5DDFC(game);
@@ -109,7 +117,7 @@ u32 assign_string(Game &game, u32 self, u32 a1) {
     u32 old_data = word(game, self);
     const u32 other_data = word(game, a1);
     if (old_data - 0xCu != other_data - 0xCu) {
-        constexpr u32 kEmpty = 0x08D77498u;
+        constexpr u32 kEmpty = &g_08D77498;
         u32 new_data = 0u;
         if (static_cast<s32>(word(game, other_data - 0xCu + 8u)) < 0) {
             new_data = func_08C74458(game, other_data - 0xCu, frame.at(0u), 0u);
@@ -200,7 +208,7 @@ u32 next_escaped_char(Game &game, u32 self) {
                 const u32 cursor = word(game, self + 8u);
                 const u32 index = u8_at(game, cursor) - 0x30u;
                 if (index < 0x47u) {
-                    const u32 target = word(game, 0x08C950F0u + index * 4u);
+                    const u32 target = methods_08C950F0[index];
                     u32 code = 0u;
                     bool known = true;
                     switch (target) {
@@ -257,16 +265,16 @@ void init_entry_table(Game &game, u32 self, u32 argument_value, u32 values) {
 void construct_with_limits(Game &game, u32 self) {
     GT_FRAME(0x10u);
     func_089E20D0(game, self);
-    put(game, self, 0x08CBF080u);
-    constexpr u32 kEmptyData = 0x08D74FD0u + 0xCu;
-    put(game, self + 0x38u, 0x08CBF2BCu);
+    put(game, self, methods_08CBF080);
+    constexpr u32 kEmptyData = &g_08D74FDC;
+    put(game, self + 0x38u, methods_08CBF2BC);
     put_float(game, self + 0x234u, 2.0f);
     put(game, self + 0x22Cu, 1u);
     put(game, self + 0x23Cu, kEmptyData);
     put(game, self + 0x238u, kEmptyData);
     put(game, self + 0x230u, 0u);
-    func_089E4C14(game, self + 0x240u, 0x08CF6ED8u);
-    func_089E4C14(game, self + 0x244u, 0x08CF6ED8u);
+    func_089E4C14(game, self + 0x240u, &g_08CF6ED8);
+    func_089E4C14(game, self + 0x244u, &g_08CF6ED8);
     put_float(game, self + 0x254u, 1.0f);
     put_float(game, self + 0x258u, -1.0f);
     put(game, self + 0x248u, 0u);
@@ -286,10 +294,10 @@ void construct_with_limits(Game &game, u32 self) {
 // count * 0x58 bytes (0x08AD84B4; count at +0x28) into +0x24 and, when that succeeds, links the two list heads (+4 and +0x14 point at
 // themselves, -1 sentinels), fills the block (0x08AD8C18) and sets the ready word. Returns 1 on success, 0 otherwise.
 u32 init_pool_record(Game &game, u32 a0) {
-    constexpr u32 kRecord = 0x08D405FCu;
+    constexpr u32 kRecord = &g_08D405FC;
     GT_FRAME(0x10u);
     for (u32 offset = 0u; offset <= 0x28u; offset += 4u) put(game, kRecord + offset, 0u);
-    func_08AD8960(game, a0, 0x08C90B90u, kRecord + 0x28u, 0x20u);
+    func_08AD8960(game, a0, text_08C90B90, kRecord + 0x28u, 0x20u);
     const u32 count = word(game, kRecord + 0x28u);
     const u32 bytes = static_cast<u32>(static_cast<s32>(count) * 0x58);
     const u32 block = func_08AD84B4(game, bytes, 1u);

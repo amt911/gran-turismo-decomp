@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089BBC34 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/089B.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
@@ -77,7 +78,7 @@ GT_FUNCTION(0x089BDD18u, func_089BDD18, Word, (Game &game, Ptr<Object_089B3448> 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    const u32 special_key = word(game, 0x08CF6F10u);
+    const u32 special_key = g_08CF6F10;
     if (*key == special_key) {
         const Ptr<Object_089B3448> built = func_089BAB0C(game, self);
         local_0 = built;

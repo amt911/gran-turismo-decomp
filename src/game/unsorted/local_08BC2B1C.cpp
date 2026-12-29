@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08CD7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -39,7 +41,7 @@ void destroy_then_delete_2b1c(Game &game, u32 self) {
     local_C = kept_s3;
     local_8 = kept_s2;
     local_0 = kept_s0;
-    put(game, self, 0x08CC4310u);
+    put(game, self, methods_08CC4310);
     u32 inner = word(game, self + 4u);
     func_08B34888(game, inner);
     if (word(game, inner + 0x2Cu) != 0u && u8_at(game, inner + 0x30u) == 0u) {
@@ -56,10 +58,10 @@ void destroy_then_delete_2b1c(Game &game, u32 self) {
         put(game, self + 0x52Cu, 0u);
         put(game, self + 0x528u, 0u);
     }
-    put(game, self + 0x74u, 0x08CC4320u);
-    put(game, self + 0x70u, 0x08CD7118u);
-    put(game, self + 0x6Cu, 0x08CC4338u);
-    put(game, self + 0x3Cu, 0x08CC4358u);
+    put(game, self + 0x74u, methods_08CC4320);
+    put(game, self + 0x70u, methods_08CD7118);
+    put(game, self + 0x6Cu, methods_08CC4338);
+    put(game, self + 0x3Cu, methods_08CC4358);
     release_refcounted(game, word(game, self + 0x38u));
     release_refcounted(game, word(game, self + 0x2Cu));
     release_refcounted(game, word(game, self + 0x1Cu));

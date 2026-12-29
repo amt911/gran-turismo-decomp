@@ -1,4 +1,12 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08C8A.hpp"
+#include "gt/globals/08CC0.hpp"
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/08A0.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/functions/08B6.hpp"
@@ -43,19 +51,19 @@ u64 static_object_record(Game &game, u32 guard, u32 object, u32 pointer, u32 cla
 // Releases a text record unless it is the static empty record or its reference count stays positive.
 void release_text_083(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
 }
 
 // Builds a record on the stack, reads a text through `stream`'s virtual method, and releases the previous text.
 void read_record_083(Game &game, u32 stream, u32 record, u32 tag, u32 target, u32 third) {
-    put(game, record + 4u, 0x08D74FD0u + 0xCu);
+    put(game, record + 4u, &g_08D74FDC);
     put(game, record + 8u, 0xFFFFFFFFu);
     put(game, record, tag);
     put(game, record + 0xCu, target);
     call_virtual(game, stream, 8u, {stream, record, third});
     const u32 text = word(game, record + 4u);
-    put(game, record, 0x08CCD990u);
+    put(game, record, methods_08CCD990);
     release_text_083(game, text);
 }
 
@@ -65,7 +73,7 @@ void read_record_083(Game &game, u32 stream, u32 record, u32 tag, u32 target, u3
 GT_FUNCTION(0x08A0E284u, func_08A0E284, Word, (Game &game, Ptr<Object_08976D14> self, Ptr<Object_08A0E284_1> stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, value, 4u);
-    read_record_083(game, stream, frame.at(8u), 0x08CCD978u, address_of(value), stream->f0);
+    read_record_083(game, stream, frame.at(8u), methods_08CCD978, address_of(value), stream->f0);
     return func_08A0D024(game, self, value);
 }
 
@@ -73,18 +81,18 @@ GT_FUNCTION(0x08A0E284u, func_08A0E284, Word, (Game &game, Ptr<Object_08976D14> 
 GT_FUNCTION(0x08A0E33Cu, func_08A0E33C, Word, (Game &game, Ptr<Object_08976D14> self, Ptr<Object_08A0E33C_1> stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, value, 4u);
-    read_record_083(game, stream, frame.at(8u), 0x08CCD978u, address_of(value), stream->f0);
+    read_record_083(game, stream, frame.at(8u), methods_08CCD978, address_of(value), stream->f0);
     return func_08A0D4F8(game, self, value);
 }
 
 // Initialises the static object record guarded at 0x08D754D0 and returns it.
 GT_FUNCTION(0x08B9E208u, func_08B9E208, DoubleWord, (Game &game)) {
-    return static_object_record(game, 0x08D754D0u, 0x08D75AACu, 0x08C89848u, 0x08CC01D0u);
+    return static_object_record(game, data_08D754D0, data_08D75AAC, data_08C89848, methods_08CC01D0);
 }
 
 // Initialises the static object record guarded at 0x08D761C0 and returns it.
 GT_FUNCTION(0x08BBD034u, func_08BBD034, DoubleWord, (Game &game)) {
-    return static_object_record(game, 0x08D761C0u, 0x08D7644Cu, 0x08C8A47Cu, 0x08CC43B8u);
+    return static_object_record(game, data_08D761C0, data_08D7644C, data_08C8A47C, methods_08CC43B8);
 }
 
 } // namespace gt::game

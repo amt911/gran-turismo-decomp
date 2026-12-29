@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BEF114 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A0.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/08BF.hpp"
@@ -26,7 +28,7 @@ namespace {
 // reference is left. The shared empty string at 0x08D74FD0 is not counted.
 static void release_string_886(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     const s32 remaining = signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
     if (remaining <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
@@ -71,7 +73,7 @@ GT_FUNCTION(0x08BEF178u, func_08BEF178, Word, (Game &game, Ptr<float> a0, u32 la
 // releases the string at +0x30, then runs the base destructors 0x0897D548 and 0x08B64654.
 GT_FUNCTION(0x08BEF228u, func_08BEF228, Void, (Game &game, Ptr<Object_0897D5D0> object)) {
     GT_FRAME(0x20u);
-    object->f0 = 0x08CCE158u;
+    object->f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCE158);
     func_08BEEA84(game, object->fE4.f0, object->fE4.f4);
     free_storage_886(game.rt, game.ctx, object + 0xE4u);
     func_08BEEA84(game, object->fCC.f0, object->fCC.f4);

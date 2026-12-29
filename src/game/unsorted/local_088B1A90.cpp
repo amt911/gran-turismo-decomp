@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C97.hpp"
+#include "gt/globals/08CB6.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/types/08A9.hpp"
@@ -129,14 +131,14 @@ GT_FUNCTION(0x08AA20B0u, func_08AA20B0, Void, (Game &game, u32 self, u32 value))
 GT_FUNCTION(0x08B821A4u, func_08B821A4, DoubleWord, (Game &game, u32 index)) {
     GT_FRAME(0x20u);
     if (static_cast<s32>(index) < 0x18) {
-        const Ptr<Object_08B821A4_entry> entry = 0x08C97640u + (index << 3u);
+        const Ptr<Object_08B821A4_entry> entry = data_08C97640 + (index << 3u);
         const u32 low = entry->f0;
         return pair(low, entry->f4);
     }
-    u32 low = word(game, 0x08CB6998u);
-    u32 high = word(game, 0x08CB699Cu);
-    const u32 key_low = word(game, 0x08CB69A0u);
-    const u32 key_high = word(game, 0x08CB69A4u);
+    u32 low = g_08CB6998;
+    u32 high = g_08CB699C;
+    const u32 key_low = g_08CB69A0;
+    const u32 key_high = g_08CB69A4;
     for (u32 i = 0u; i != index; ++i) {
         const u64 next = func_08B71394(game, low, high, key_low, key_high);
         low = static_cast<u32>(next);

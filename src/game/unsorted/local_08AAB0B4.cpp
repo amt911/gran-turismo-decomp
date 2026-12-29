@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD5.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08C3.hpp"
 #include "gt/types/shared.hpp"
@@ -21,7 +23,7 @@ namespace {
 void release_string(Game &game, u32 slot) {
     const u32 text = word(game, slot);
     const u32 rep = text - 0xCu;
-    if (rep == 0x08D74FD0u) return;
+    if (rep == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, rep);
 }
@@ -71,7 +73,7 @@ GT_FUNCTION(0x08AAB0B4u, func_08AAB0B4, Void, (Game &game, Ptr<Object_08AA8F38> 
                 put(game, frame.at(0x20u), node);
                 node->f8 = value;
                 node->f4 = 0u;
-                node->f0 = 0x08CD5368u;
+                node->f0 = methods_08CD5368;
                 const Ptr<Object_08B5F174> position = func_08C31D6C(game, map, &key[0]);
                 Ptr<Object_08B5F174> entry = position;
                 bool insert = position == found;
@@ -111,7 +113,7 @@ GT_FUNCTION(0x08AAB0B4u, func_08AAB0B4, Void, (Game &game, Ptr<Object_08AA8F38> 
         const Ptr<Object_08C30F28> vector = address_of(self->f38);
         const Ptr<Object_08AA6178_1> begin = vector->f0;
         const u32 size = (vector->f4 - begin) >> 2u;
-        local_4 = 0x08D74FDCu;
+        local_4 = &g_08D74FDC;
         if (count < size)
             func_08C311E0(game, vector, begin + count * 4u, self->f38.f4);
         else

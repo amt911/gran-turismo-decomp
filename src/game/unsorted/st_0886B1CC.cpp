@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0886B1CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
@@ -51,7 +53,7 @@ using namespace st_0886B1CC;
 // clears both words, sets the base vtable and goes on to 0x08B64654.
 static void destroy_node_309(Game &game, u32 node, u32 own_vtable) {
     const u32 link = node + 0xCu;
-    const u32 base_vtable = 0x08CBF428u;
+    const u32 base_vtable = methods_08CBF428;
     {
         GT_FRAME(0x10u);
         put(game, node, own_vtable);
@@ -92,8 +94,8 @@ GT_FUNCTION(0x0886B1CCu, func_0886B1CC, Word, (Game &game, Ptr<Object_0886AF24> 
 // Under the lock, advances the ring of four 12-byte queues at 0x08CE2E58 (index at +0x30): empties the next queue, calling
 // slot 4 of each node's object, then stores the new index and unlocks.
 GT_FUNCTION(0x0886B600u, func_0886B600, Void, (Game &game)) {
-    const u32 lock = 0x08CE2E30u;
-    const Ptr<Object_0886B600_queues> queues = 0x08CE2E58u;
+    const u32 lock = &g_08CE2E30;
+    const Ptr<Object_0886B600_queues> queues = pointer_cast<Object_0886B600_queues>(&g_08CE2E58);
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, lock);
@@ -229,27 +231,27 @@ GT_FUNCTION(0x0886E9FCu, func_0886E9FC, Word, (Game &game, Ptr<Object_0886E980> 
 
 // (node): destructor step of the node class with vtable 0x08CBF8E0.
 GT_FUNCTION(0x0886F9B4u, func_0886F9B4, Void, (Game &game, u32 node)) {
-    destroy_node_309(game, node, 0x08CBF8E0u);
+    destroy_node_309(game, node, methods_08CBF8E0);
 }
 
 // (node): destructor step of the node class with vtable 0x08CBF840.
 GT_FUNCTION(0x0886FB60u, func_0886FB60, Void, (Game &game, Ptr<Object_0886F824> node)) {
-    destroy_node_309(game, node, 0x08CBF840u);
+    destroy_node_309(game, node, methods_08CBF840);
 }
 
 // (node): destructor step of the node class with vtable 0x08CBF868.
 GT_FUNCTION(0x0886FD0Cu, func_0886FD0C, Void, (Game &game, Ptr<Object_0886F85C> node)) {
-    destroy_node_309(game, node, 0x08CBF868u);
+    destroy_node_309(game, node, methods_08CBF868);
 }
 
 // (node): destructor step of the node class with vtable 0x08CBF890.
 GT_FUNCTION(0x0886FEB8u, func_0886FEB8, Void, (Game &game, Ptr<Object_0886FDB0> node)) {
-    destroy_node_309(game, node, 0x08CBF890u);
+    destroy_node_309(game, node, methods_08CBF890);
 }
 
 // (node): destructor step of the node class with vtable 0x08CBF8B8.
 GT_FUNCTION(0x08870064u, func_08870064, Void, (Game &game, u32 node)) {
-    destroy_node_309(game, node, 0x08CBF8B8u);
+    destroy_node_309(game, node, methods_08CBF8B8);
 }
 
 } // namespace gt::game

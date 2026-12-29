@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C741BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B7.hpp"
@@ -59,7 +60,7 @@ GT_FUNCTION(0x08C75D90u, func_08C75D90, Word, (Game &game, Ptr<Object_08C75D90> 
         const Ptr<u8> placed = string->f0;
         put(game, placed - 4u, 0u);
         put(game, placed - 0xCu, needed);
-        placed[needed] = u8_at(game, 0x08CDBE28u);
+        placed[needed] = g_08CDBE28;
     }
     return string;
 }

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08C3A0A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD5.hpp"
+#include "gt/globals/08CD6.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/08AD.hpp"
@@ -65,12 +69,12 @@ GT_FUNCTION(0x08C3A0A8u, func_08C3A0A8, Word, (Game &game, Ptr<Object_08C3A0A8> 
 GT_FUNCTION(0x08C3BDF8u, func_08C3BDF8, Void, (Game &game, Ptr<Object_08AB70A4> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C3BDF8_list> list = self + 0x14u;
-    self->f0 = 0x08CD5E80u;
+    self->f0 = methods_08CD5E80;
     const u32 list_end = list->f4;
     func_08C351DC(game, list->f0, list_end, frame.at(0u));
     const Ptr<u32> begin = list->f0;
     if (begin != 0u) func_08A5BC54(game, begin);
-    self->f0 = 0x08CD5E30u;
+    self->f0 = methods_08CD5E30;
     gt_core_holder_destroy(game, address_of(self->fC));
     func_08A5BB5C(game, address_of(self->f0));
     func_08A5BC54(game, self);
@@ -82,12 +86,12 @@ GT_FUNCTION(0x08C3BE94u, func_08C3BE94, Void, (Game &game, Ptr<Object_08AB6F7C_1
     GT_FRAME(0x20u);
     const Ptr<Object_08838DA8_1> text = self->f14;
     const u32 header = text - 0xCu;
-    self->f0 = 0x08CD5E58u;
-    if (header != 0x08D74FD0u) {
+    self->f0 = methods_08CD5E58;
+    if (header != &g_08D74FD0) {
         const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, header);
     }
-    self->f0 = 0x08CD5E30u;
+    self->f0 = methods_08CD5E30;
     gt_core_holder_destroy(game, address_of(self->fC));
     func_08A5BB5C(game, address_of(self->f0));
     func_08A5BC54(game, self);
@@ -99,12 +103,12 @@ GT_FUNCTION(0x08C3BFB8u, func_08C3BFB8, Word, (Game &game, Ptr<Object_08AB6F7C_1
     GT_FRAME(0x20u);
     const Ptr<Object_08838DA8_1> text = self->f14;
     const u32 header = text - 0xCu;
-    self->f0 = 0x08CD5E58u;
-    if (header != 0x08D74FD0u) {
+    self->f0 = methods_08CD5E58;
+    if (header != &g_08D74FD0) {
         const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, header);
     }
-    self->f0 = 0x08CD5E30u;
+    self->f0 = methods_08CD5E30;
     gt_core_holder_destroy(game, address_of(self->fC));
     return func_08A5BB5C(game, address_of(self->f0));
 }
@@ -126,14 +130,14 @@ GT_FUNCTION(0x08C3C3C8u, func_08C3C3C8, Word, (Game &game, Ptr<Object_08C3C1B4> 
 GT_FUNCTION(0x08C3C4E0u, func_08C3C4E0, Void, (Game &game, Ptr<u32> self, u32 a1, u32 a2)) {
     GT_FRAME(0x10u);
     func_08B24954(game, pointer_cast<Object_08B24954>(self), a1, 8u, a2);
-    *self = 0x08CD6350u;
+    *self = methods_08CD6350;
 }
 
 // Constructor of the object at a0 (vtable 0x08CD6708): the base constructor 0x08B24954 with a1, a size of 0x1000 and a2.
 GT_FUNCTION(0x08C3CC64u, func_08C3CC64, Void, (Game &game, Ptr<u32> self, u32 a1, u32 a2)) {
     GT_FRAME(0x10u);
     func_08B24954(game, pointer_cast<Object_08B24954>(self), a1, 0x1000u, a2);
-    *self = 0x08CD6708u;
+    *self = methods_08CD6708;
 }
 
 // Slot number of the address a1 in the pool a0 (+4 first slot, +8 area size, +0xC slot size, both rounded up to 4), or -1
@@ -193,7 +197,7 @@ GT_FUNCTION(0x08C3EE20u, func_08C3EE20, Void, (Game &game, Ptr<Object_08C3E840> 
 GT_FUNCTION(0x08C3F180u, func_08C3F180, Word, (Game &game, Ptr<Object_08AF11A0> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD7000u;
+        self->f0 = methods_08CD7000;
         const u32 owner = self->f8;
         if (owner != 0u) {
             call_virtual(game, owner, 0u, {owner, self->f4});
@@ -210,11 +214,11 @@ GT_FUNCTION(0x08C3F524u, func_08C3F524, Void, (Game &game, Ptr<Object_08869D1C_1
     GT_FRAME(0x20u);
     const Ptr<u32> begin = self->f4;
     const u32 end = self->f8;
-    self->f0 = 0x08CD70F8u;
+    self->f0 = methods_08CD70F8;
     func_08B8E4D0(game, begin, end);
     const Ptr<u32> storage = self->f4;
     if (storage != 0u) gt_libc_free(game, storage);
-    self->f0 = 0x08CD7118u;
+    self->f0 = methods_08CD7118;
     func_08B64654(game, self);
 }
 

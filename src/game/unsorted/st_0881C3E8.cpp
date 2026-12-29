@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0881C3E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBE.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/088A.hpp"
@@ -37,9 +39,9 @@ using namespace st_0881C3E8;
 // Constructor of an object with a 0x448-byte record at +0x14 and, at +0x18, the table entry built once behind a guard byte.
 static u32 construct_record_owner_004(Game &game, u32 object) {
     u32 result = 0u;
-    constexpr u32 vtable = 0x08CBE450u;
-    constexpr u32 guard = 0x08D75128u;
-    constexpr u32 entry = 0x08D75130u;
+    constexpr u32 vtable = methods_08CBE450;
+    constexpr u32 guard = &g_08D75128;
+    constexpr u32 entry = &g_08D75130;
     GT_FRAME(0x20u);
     func_08A76ACC(game, object);
     put(game, object, vtable);
@@ -57,7 +59,7 @@ static u32 construct_record_owner_004(Game &game, u32 object) {
         build = static_cast<u32>(func_08B6441C(game, guard)) != 0u;
     }
     if (build) {
-        put(game, entry, 0x08CBE560u);
+        put(game, entry, methods_08CBE560);
         result = static_cast<u32>(func_08B64494(game, guard));
     } else {
         result = 0x08D70000u;  // the upper half of the guard's address

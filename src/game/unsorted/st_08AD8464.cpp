@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AD8464 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08B7.hpp"
@@ -34,7 +35,7 @@ GT_FUNCTION(0x08ADA488u, func_08ADA488, Word, (Game &game, u32 a0, u32 a1, u32 a
 // growth down to a multiple of `round`, storing step/round/aligned/base at +0x30/+0x34/+0x28/+0x2C.
 GT_FUNCTION(0x08ADA644u, func_08ADA644, Word, (Game &game, u32 a0, u32 step, u32 round)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADA094_source> record = func_08AD9E74(game, a0, 0x08C90C4Cu);
+    const Ptr<Object_08ADA094_source> record = func_08AD9E74(game, a0, text_08C90C4C);
     if (record == 0u) return record;
     const u32 offset = record->f1C;
     u32 aligned = offset;
@@ -52,7 +53,7 @@ GT_FUNCTION(0x08ADA644u, func_08ADA644, Word, (Game &game, u32 a0, u32 step, u32
 // 0x08B79A88, reported with 0x08ADA778), setting the buffer's +0x15 byte after each chunk; answers the bytes copied.
 GT_FUNCTION(0x08ADABE0u, func_08ADABE0, Word, (Game &game, u32 owner, u32 source, u32 count)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ADABE0_buffer> buffer = func_08AD9E74(game, owner, 0x08C90CDCu);
+    const Ptr<Object_08ADABE0_buffer> buffer = func_08AD9E74(game, owner, text_08C90CDC);
     if (buffer == 0u) return 0u;
     u32 done = 0u;
     if (static_cast<s32>(count) <= 0) return 0u;

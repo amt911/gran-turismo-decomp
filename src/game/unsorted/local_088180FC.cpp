@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CD1.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/types/08AD.hpp"
@@ -58,7 +60,7 @@ GT_FUNCTION(0x088180FCu, func_088180FC, Word, (Game &game, u32 self, u32 block))
 GT_FUNCTION(0x0887E6F0u, func_0887E6F0, Word, (Game &game, Ptr<Object_0887E240> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CC1058u;
+        self->f0 = methods_08CC1058;
         release_pair(game, self + 0x70u);
     }
     return func_0886A858(game, pointer_cast<Object_08854CAC>(self));
@@ -80,7 +82,7 @@ GT_FUNCTION(0x08A39078u, func_08A39078, Word, (Game &game, u32 self, u32 block))
 GT_FUNCTION(0x08A3DB0Cu, func_08A3DB0C, Word, (Game &game, Ptr<Object_08A3DB0C> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD13B0u;
+        self->f0 = methods_08CD13B0;
         func_08A3D718(game, self->f14.f0);
         release_pair(game, self + 0x14u);
     }

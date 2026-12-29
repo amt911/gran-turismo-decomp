@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089B.hpp"
@@ -16,7 +18,7 @@ using namespace structured;
 namespace {
 
 void release_counted(Game &game, u32 pointer, u32 marker) {
-    if (pointer - 0xCu == 0x08D74FD0u) return;
+    if (pointer - 0xCu == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, pointer - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, pointer - 0xCu);
 }
@@ -37,7 +39,7 @@ GT_FUNCTION(0x089B8F38u, func_089B8F38, Void, (Game &game, Ptr<Object_089B8F38> 
     if (node->f48 != 0u) func_089B8BAC(game, pointer_cast<Object_089B8804>(node->f48), node);
     const Ptr<Object_08808D54> manager = self->f4;
     call_pointer(game, manager->f0->f18C, {manager, holder});
-    func_08B344EC(game, 0x08CF4C2Cu);
+    func_08B344EC(game, &g_08CF4C2C);
     const Ptr<Object_08808D54> next = holder->f50;
     const Ptr<Object_08808D54> previous = holder->f54;  // the asm tests this before the stores below
     if (next != 0u) {
@@ -59,7 +61,7 @@ GT_FUNCTION(0x089B8F38u, func_089B8F38, Void, (Game &game, Ptr<Object_089B8F38> 
     holder->f50 = 0u;
     holder->f54 = 0u;
     func_089BA6CC(game, holder, 0u);
-    func_08B34584(game, 0x08CF4C2Cu);
+    func_08B34584(game, pointer_cast<Object_08B34584>(&g_08CF4C2C));
     const Ptr<Object_08808D54> object = self->f4;
     const u32 described = func_08A7BCC0(game, holder);
     func_08A7DE18(game, object, described);

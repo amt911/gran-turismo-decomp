@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0899.hpp"
 #include "gt/functions/089C.hpp"
@@ -21,7 +23,7 @@ namespace {
 // Drops one reference of a string's data (the count is at -4, the block starts at -12); the shared empty string is never counted.
 void release_string_data(Game &game, u32 data) {
     const u32 block = data - 12u;
-    if (block == 0x08D74FD0u) return;
+    if (block == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B8542C(game, block);
     }
@@ -35,14 +37,14 @@ void read_string_then(Game &game, u32 self, u32 visitor, Apply apply) {
     const u32 descriptor = frame.at(8u);
     const u32 table = word(game, visitor);
     put(game, descriptor + 0x8u, 0xFFFFFFFFu);
-    put(game, descriptor + 0x4u, 0x08D74FDCu);
-    text = 0x08D74FDCu;
-    put(game, descriptor, 0x08CCD9D8u);
+    put(game, descriptor + 0x4u, &g_08D74FDC);
+    text = &g_08D74FDC;
+    put(game, descriptor, methods_08CCD9D8);
     put(game, descriptor + 0xCu, address_of(text));
-    high_word_before(game, 0x08D74FDCu);
+    high_word_before(game, &g_08D74FDC);
     call_pointer(game, word(game, table + 0x8u), {visitor, descriptor, table});
     const u32 name = word(game, descriptor + 0x4u);
-    put(game, descriptor, 0x08CCD990u);
+    put(game, descriptor, methods_08CCD990);
     release_string_data(game, name);
     apply(game, self, address_of(text));
     release_string_data(game, text);

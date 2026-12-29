@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C59D38 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/functions/08B3.hpp"
@@ -48,7 +50,7 @@ static u32 peek_210(Runtime &rt, AllegrexContext &ctx, u32 stream, u32 position)
 // Drops one reference to the shared string whose text is at `data` (the shared empty one at 0x08D77498 is left alone).
 static void release_string_210(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D77498u) return;
+    if (header == &g_08D77498) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0)
         call(rt, ctx, 0x08C74884u, {header, scratch});
 }
@@ -69,11 +71,11 @@ static u32 format_in_c_locale_210(Game &game, u32 buffer, u32 format, u32 a3, u3
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
     u32 saved_locale = 0u;
     const u32 locale = func_08B79794(game, 4u, 0u);
-    if (gt_libc_strcmp(game, locale, 0x08CB5818u) != 0u) {
+    if (gt_libc_strcmp(game, locale, table_08CB5818) != 0u) {
         const u32 length = gt_libc_strlen(game, locale);
         saved_locale = static_cast<u32>(func_08B6461C(game, length + 1u));
         func_08B7BB6C(game, saved_locale, locale);
-        func_08B79794(game, 4u, 0x08CB5818u);
+        func_08B79794(game, 4u, table_08CB5818);
     }
     const u32 written = gt_libc_sprintf(game, buffer, format, first_value, a3, third_value, fourth_value);
     if (saved_locale != 0u) {

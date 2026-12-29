@@ -1,4 +1,5 @@
 // Functions from 08850000 on, in address order.
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/functions/0885.hpp"
@@ -36,11 +37,11 @@ GT_FUNCTION(0x0885017Cu, adhoc_init_04B808_getSettingInfoSteer, Word, (Game &gam
     block->fC = word3;
     block->f0 = word0;
     block->f8 = word2;
-    func_08A52AB8(game, &sp[0], word(game, 0x08CE2CFCu), pointer_cast<u8>(block), 0xFFFFFFFFu, 0x0884F734u, 0u);
+    func_08A52AB8(game, &sp[0], g_08CE2CFC, pointer_cast<u8>(block), 0xFFFFFFFFu, 0x0884F734u, 0u);
     if (out != address_of(sp[0])) gt_core_holder_reset(game, out, sp[0]);
     gt_core_holder_destroy(game, &sp[0]);
-    const u32 counter = word(game, 0x08CE2CECu) + 1u;
-    put(game, 0x08CE2CECu, counter);
+    const u32 counter = g_08CE2CEC + 1u;
+    g_08CE2CEC = counter;
     return counter;
 }
 

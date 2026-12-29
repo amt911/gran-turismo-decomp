@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A8A034 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A8.hpp"
 #include "gt/types/08A9.hpp"
@@ -29,14 +30,14 @@ GT_FUNCTION(0x08A8A034u, func_08A8A034, Void, (Game &game, u32, u32 name, u32 se
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, string_slot, 8u);
     GT_LOCAL(u32, scratch, 4u);
-    string_slot = 0x08D74FDCu;
+    string_slot = &g_08D74FDC;
     if (selector == 1u) {
         const u32 pointer = pointer_address->f0;
         if (pointer == 0u) gt_core_null_object_check(game);
         call_virtual(game, pointer, 0xCu, {address_of(scratch), pointer});
         func_08B855E0(game, &string_slot, &scratch);
         const u32 head = scratch;
-        if (head - 0xCu != 0x08D74FD0u) {
+        if (head - 0xCu != &g_08D74FD0) {
             if (static_cast<s32>(func_08B60804(game, head - 4u, 0xFFFFFFFFu)) <= 0)
                 func_08B8542C(game, head - 0xCu);
         }
@@ -47,7 +48,7 @@ GT_FUNCTION(0x08A8A034u, func_08A8A034, Void, (Game &game, u32, u32 name, u32 se
     func_08A89F54(game, holder, &string_slot);
     gt_core_holder_destroy(game, &local_C);
     const u32 head = string_slot;
-    if (head - 0xCu != 0x08D74FD0u) {
+    if (head - 0xCu != &g_08D74FD0) {
         if (static_cast<s32>(func_08B60804(game, head - 4u, 0xFFFFFFFFu)) <= 0)
             func_08B8542C(game, head - 0xCu);
     }

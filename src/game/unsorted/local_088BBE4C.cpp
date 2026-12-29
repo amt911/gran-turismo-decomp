@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
@@ -96,19 +97,19 @@ GT_FUNCTION(0x08A8BC94u, func_08A8BC94, Word, (Game &game, Ptr<Object_08A8BC0C> 
 }
 
 GT_FUNCTION(0x08C58E34u, func_08C58E34, Word, (Game &game, u32 self)) {
-    return release_four_then_base(game, self, 0x08CDBAB8u);
+    return release_four_then_base(game, self, methods_08CDBAB8);
 }
 
 GT_FUNCTION(0x08C58EBCu, func_08C58EBC, Word, (Game &game, Ptr<Object_08C58EBC> self)) {
-    return release_four_then_base(game, self, 0x08CDBAB8u);
+    return release_four_then_base(game, self, methods_08CDBAB8);
 }
 
 GT_FUNCTION(0x08C58FD4u, func_08C58FD4, Word, (Game &game, u32 self)) {
-    return release_four_then_base(game, self, 0x08CDBAC8u);
+    return release_four_then_base(game, self, methods_08CDBAC8);
 }
 
 GT_FUNCTION(0x08C5905Cu, func_08C5905C, Word, (Game &game, Ptr<Object_08C5905C> self)) {
-    return release_four_then_base(game, self, 0x08CDBAC8u);
+    return release_four_then_base(game, self, methods_08CDBAC8);
 }
 
 } // namespace gt::game
