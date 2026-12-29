@@ -60,7 +60,8 @@ std::vector<std::pair<std::uint32_t, std::uint32_t>> list_memory() {
     if (blocks.empty()) return all;
     for (const auto &[block, bytes] : blocks) all.emplace_back(block, block + bytes);
     const auto &state = game::render_state;
-    for (const u32 word : {address_of(state->list).address, address_of(state->open_list).address, address_of(state->ended_list).address}) all.emplace_back(word, word + 4u);
+    // The library's places in it, and where the last copy of palettes was written (PspLists_make_palette_copies).
+    for (const u32 word : {address_of(state->list).address, address_of(state->open_list).address, address_of(state->ended_list).address, 0x08D6CDE4u}) all.emplace_back(word, word + 4u);
     return all;
 }
 
