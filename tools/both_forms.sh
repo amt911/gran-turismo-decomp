@@ -43,6 +43,11 @@ play() { # NAME BUILD LATE ROUTE: the first press of the script LATE vblanks lat
 
 differ() { # ROUTE NAME: what differs from the first run of the checked form
     local a=$out/first.$1 b=$out/$2.$1 f what n
+    if [ ! -s "$a/lists" ] || [ ! -s "$b/lists" ]; then echo "the lists of commands: none was written"
+    else awk 'NR == FNR { first[FNR] = $0; lists = FNR; next }
+         FNR <= lists && first[FNR] != $0 { if (!bad++) { split($0, word, " "); name = "list " word[1] ", of vblank " word[3] } }
+         END { if (FNR != lists) print "the lists of commands: " lists " and " FNR
+               if (bad) print "the lists of commands: the first is " name " (" bad " of " lists " differ)" }' "$a/lists" "$b/lists"; fi
     { (cd "$a" && find ram frames audio save -type f) ; (cd "$b" && find ram frames audio save -type f); } 2> /dev/null | sort -u | while read -r f; do
         cmp -s "$a/$f" "$b/$f" && continue
         case $2:$f in plain:ram/ram_*.bin)
@@ -58,11 +63,6 @@ differ() { # ROUTE NAME: what differs from the first run of the checked form
         [ "$n" = "$what" ] || echo "${f##*/}: only $n of its ${what:-?} calls to the system were written (GT_FORMS_CALLS=$calls)"
     done
     what=$(cmp "$a/trace" "$b/trace" 2>&1) || echo "the calls to the system: ${what##*, }"
-    if [ ! -s "$a/lists" ] || [ ! -s "$b/lists" ]; then echo "the lists of commands: none was written"; return; fi
-    awk 'NR == FNR { first[FNR] = $0; lists = FNR; next }
-         FNR <= lists && first[FNR] != $0 { if (!bad++) { split($0, word, " "); name = "list " word[1] ", of vblank " word[3] } }
-         END { if (FNR != lists) print "the lists of commands: " lists " and " FNR
-               if (bad) print "the lists of commands: the first is " name " (" bad " of " lists " differ)" }' "$a/lists" "$b/lists"
 }
 
 running() { jobs -rp | wc -l; }

@@ -76,6 +76,14 @@ def test_the_first_list_of_commands_that_differs_is_named(tree: Path) -> None:
     assert "the lists of commands: the first is list 1, of vblank 8 (2 of 3 differ)" in done.stdout
 
 
+def test_the_lists_are_told_before_the_files(tree: Path) -> None:
+    """Six lines are shown for each route: a wrong command also changes more than six pictures."""
+    plain = tree / "build-plain" / "gt_native"
+    plain.write_text(plain.read_text().replace("hash 000000000000000$i", "hash 1").replace('echo "$i" > "$GT_FRAME_DUMP', 'echo "x" > "$GT_FRAME_DUMP'))
+    done = compare(tree)
+    assert "the lists of commands: the first is list 0, of vblank 7 (3 of 3 differ)" in done.stdout, done.stdout
+
+
 def test_a_list_too_many_is_not_the_same(tree: Path) -> None:
     plain = tree / "build-plain" / "gt_native"
     plain.write_text(plain.read_text().replace("for i in 0 1 2;", "for i in 0 1 2 3;"))
