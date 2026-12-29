@@ -373,9 +373,9 @@ GT_FUNCTION(0x08B55140u, func_08B55140, Void, (Game &game, u32 a0, u32 a1, Ptr<O
     const Ptr<render::Light> light = address_of(render_state->lights[a0 - 101u]);
     if (out == 0u) return;
     if (a1 != 13u) return;
-    out->f0 = light->given.x;
-    out->f4 = light->given.y;
-    out->f8 = light->given.z;
+    out->f0 = bits(light->given.x);
+    out->f4 = bits(light->given.y);
+    out->f8 = bits(light->given.z);
     out->fC = light->near != 0u ? u32(g_08CB61A0) : 0u;
 }
 
