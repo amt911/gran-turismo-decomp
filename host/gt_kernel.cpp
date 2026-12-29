@@ -47,6 +47,10 @@
 #include "lcs_menu.hpp"
 #include "psmf_hle.hpp"
 #include "font_hle.hpp"
+#include "absent_answers.hpp"
+#include "saves_folder.hpp"
+#include "thread_stack.hpp"
+#include "utility_dialog.hpp"
 #include "fiber.hpp"
 #include "kernel_isolation.hpp"
 #include "kernel_replay_state.hpp"
@@ -2734,6 +2738,15 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
             set_success(ctx);
         });
 
+    runtime.register_hle("SysMemUserForUser", 0xF919F628u,  // sceKernelTotalFreeMemSize: the free blocks too, not only the largest
+        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
+            const std::uint32_t low = (partition_table.next_address + 0xFFu) & ~0xFFu;
+            const std::uint32_t high = thread_table.next_stack_top & ~0xFFu;
+            std::uint32_t total = high > low ? high - low : 0u;
+            for (const auto &range : g_free_memory_ranges) total += range.size;
+            ctx.set_gpr(2, total);
+        });
+
     // --- ModuleMgrForUser ---
     auto own_module_id = [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 0x112u); };
     runtime.register_hle("ModuleMgrForUser", 0xF0A26395u, own_module_id);  // sceKernelGetModuleId
@@ -2827,6 +2840,15 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
         });
     runtime.register_hle("ThreadManForUser", 0x6652B8CAu,  // sceKernelSetAlarm: accepted, not fired yet
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, static_cast<std::uint32_t>(g_next_fake_uid++)); });
+
+    runtime.register_hle("ThreadManForUser", 0x7E65B999u,  // sceKernelCancelAlarm: none of them is waiting to fire
+        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { set_success(ctx); });
+    runtime.register_hle("ThreadManForUser", 0x52089CA1u,  // sceKernelGetThreadStackFreeSize(uid)
+        [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+            const auto requested = static_cast<std::int32_t>(ctx.gpr[4]);
+            const auto it = thread_table.threads.find(requested == 0 ? thread_table.current_uid : requested);
+            ctx.set_gpr(2, it == thread_table.threads.end() ? 0x80020198u : gt::untouched_stack(rt.memory(), it->second.stack_bottom, it->second.stack_top));
+        });
 
     runtime.register_hle("ThreadManForUser", 0x17C1684Eu,  // sceKernelReferThreadStatus(uid, info)
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
@@ -2943,6 +2965,11 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ge_worker_wait_idle(2); set_success(ctx); });
     runtime.register_hle("sceAudio", 0x01562BA3u,  // sceAudioOutput2Reserve(samples)
         [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { g_output2_samples = ctx.gpr[4]; set_success(ctx); });
+    runtime.register_hle("sceAudio", 0x43196845u,  // sceAudioOutput2Release()
+        [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
+            ctx.set_gpr(2, g_output2_samples != 0u ? 0u : 0x80260008u);  // not reserved (PPSSPP v1.20.4, Core/HLE/ErrorCodes.h)
+            g_output2_samples = 0u;
+        });
     runtime.register_hle("sceAudio", 0x2D53F36Eu,  // sceAudioOutput2OutputBlocking(vol, buf): blocks one buffer
         [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
             // GT's whole mix (SAS) goes out here: 16-bit stereo at 44.1 kHz. Sent to the host's
@@ -3006,6 +3033,16 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
     runtime.register_hle("sceMp3", 0x35750070u, succeed);           // sceMp3InitResource (PPSSPP: 0)
     runtime.register_hle("scePspNpDrm_user", 0xA1336091u, succeed); // sceNpDrmSetLicenseeKey (PPSSPP: 0)
     gt::psmf::install_hle(runtime);
+    gt::absent::install(runtime);
+    gt::dialogs::install(runtime);
+    gt::saves::install(runtime, [&runtime] { return savedata_root(runtime); });
+    // The standard files (PPSSPP v1.20.4, Core/HLE/sceIo.cpp:130). Nothing is open on them here.
+    runtime.register_hle("StdioForUser", 0x172D316Eu, succeed);     // sceKernelStdin -> 0
+    runtime.register_hle("StdioForUser", 0xA6BAB2E9u, [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 1u); });  // sceKernelStdout
+    runtime.register_hle("StdioForUser", 0xF78BA90Au, [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 2u); });  // sceKernelStderr
+    // sceIoIoctl: no file of this host takes commands (PPSSPP: SCE_KERNEL_ERROR_ERRNO_FUNCTION_NOT_SUPPORTED)
+    runtime.register_hle("IoFileMgrForUser", 0x63632449u, [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) { ctx.set_gpr(2, 0x8001B000u); });
+    runtime.register_hle("sceUmdUser", 0x6AF9B50Au, succeed);       // sceUmdCancelWaitDriveStat: nobody waits for the disc
     runtime.register_hle("sceMpeg", 0xA11C7026u, succeed);          // sceMpegAvcDecodeMode (PPSSPP: 0)
     runtime.register_hle("sceMpeg", 0x4571CC64u, succeed);          // sceMpegAvcDecodeFlush (PPSSPP: 0)
     runtime.register_hle("sceMpeg", 0xC02CF6B5u,  // sceMpegQueryPcmEsSize(mpeg, es_size, out_size)
