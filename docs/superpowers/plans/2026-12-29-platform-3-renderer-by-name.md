@@ -54,7 +54,7 @@ goes through the bits that are on and calls one writer for each from a table (fo
 
 ## Task 1: compare every list, word for word
 
-**Files:** create `host/list_walk.hpp`, `host/list_log.{hpp,cpp}`, `tests/unit/list_log_test.cpp`; modify `host/ge_trace.cpp`, `host/gt_kernel.cpp` (`lcs::draw`), `tools/both_forms.sh`.
+**Files:** create `host/list_walk.hpp`, `host/list_log.{hpp,cpp}`, `host/tests/list_log_test.cpp`; modify `host/ge_trace.cpp`, `host/gt_kernel.cpp` (`lcs::draw`), `tools/both_forms.sh`.
 
 **Interfaces, produced:**
 - `template <class Visit> ListEnd walk_list(const GuestMemory &memory, u32 list, Visit visit)`; `visit(address, word)`; `enum class ListEnd { Finished, TooLong, OutsideMemory }`.
@@ -72,7 +72,7 @@ goes through the bits that are on and calls one writer for each from a table (fo
 
 ## Task 2: the commands have names
 
-**Files:** create `include/gt/render/commands.hpp`, `tests/unit/render_commands_test.cpp`; modify the library's sources.
+**Files:** create `include/gt/render/commands.hpp`, `host/tests/render_commands_test.cpp`; modify the library's sources.
 
 **Interfaces, produced:** `enum class Command : u8` with every command that the library writes, each with its evidence in a comment; `constexpr u32 command(Command which, u32 value)`, which
 puts the number in the top byte and keeps 24 bits of the value.
