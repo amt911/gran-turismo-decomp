@@ -12,16 +12,16 @@ using namespace structured;
 
 namespace {
 
-// Frame 0x10: index = worker(a0..a3); the entry is a0 + index * 16. Index 0xFF gives 0. Otherwise the entry's +0xC word is a2,
-// the worker runs on (a0, a0 + 0x204, 3, index) and v0 is the entry's +8 word.
-u32 indexed_entry(Game &game, u32 a0, u32 a1, u32 a2, u32 worker) {
+// Frame 0x10: index = worker(entries..a3); the entry is entries + index * 16. Index 0xFF gives 0. Otherwise the entry's +0xC word is entry_value,
+// the worker runs on (entries, entries + 0x204, 3, index) and v0 is the entry's +8 word.
+u32 indexed_entry(Game &game, u32 entries, u32 a1, u32 entry_value, u32 worker) {
     GT_FRAME(0x10u);
-    const u32 index = call_address(game, worker, {a0, a1, a2}).v0;
-    const u32 entry = a0 + (index << 4);
+    const u32 index = call_address(game, worker, {entries, a1, entry_value}).v0;
+    const u32 entry = entries + (index << 4);
     u32 result = 0u;
     if (index != 0xFFu) {
-        put(game, entry + 0xCu, a2);
-        func_08B59B7C(game, a0, a0 + 0x204u, 3u, index);
+        put(game, entry + 0xCu, entry_value);
+        func_08B59B7C(game, entries, entries + 0x204u, 3u, index);
         result = word(game, entry + 8u);
     }
     return result;
@@ -52,8 +52,8 @@ GT_FUNCTION(0x08B59AECu, func_08B59AEC, Word, (Game &game)) {
 GT_FUNCTION(0x08B59B10u, func_08B59B10, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08B59B18u, func_08B59B18, Word, (Game &game, u32 a0)) {
-    return PspLists_take_video_memory(game, a0);
+GT_FUNCTION(0x08B59B18u, func_08B59B18, Word, (Game &game, u32 bytes)) {
+    return PspLists_take_video_memory(game, bytes);
 }
 
 GT_FUNCTION(0x08B59B20u, func_08B59B20, Word, (Game &game)) {
@@ -90,11 +90,11 @@ GT_FUNCTION(0x08B59B7Cu, func_08B59B7C, Void, (Game &game, Ptr<render::VideoMemo
     ends->last = index;
 }
 
-// The record r = a0 + 16*a2 holds two link bytes, first = r[2] and second = r[3] (0xFF = none). second goes to a1 (+0) when
+// The record r = a0 + 16*index holds two link bytes, first = r[2] and second = r[3] (0xFF = none). second goes to a1 (+0) when
 // first is 0xFF, else to +3 of record `first`; first goes to a1+1 when second is 0xFF, else to +2 of record `second`; then
 // r[0] = 0. v0 = r, v1 = second << 4.
-GT_FUNCTION(0x08B59BC0u, func_08B59BC0, Void, (Game &game, Ptr<render::VideoMemory> table, Ptr<render::PieceList> out, u32 a2)) {
-    const Ptr<render::VideoPiece> record = address_of(table->pieces[a2]);
+GT_FUNCTION(0x08B59BC0u, func_08B59BC0, Void, (Game &game, Ptr<render::VideoMemory> table, Ptr<render::PieceList> out, u32 index)) {
+    const Ptr<render::VideoPiece> record = address_of(table->pieces[index]);
     const u32 first = record->before;
     const u32 second = record->after;
     if (first == 0xFFu) out->first = second;
@@ -331,15 +331,15 @@ GT_FUNCTION(0x08B5A018u, func_08B5A018, Word, (Game &game, Ptr<render::VideoMemo
     return static_cast<u32>(free_index);
 }
 
-GT_FUNCTION(0x08B5A204u, func_08B5A204, Word, (Game &game, Ptr<render::VideoMemory> a0, u32 a1, u32 a2)) {
-    return indexed_entry(game, a0, a1, a2, 0x08B5A018u);
+GT_FUNCTION(0x08B5A204u, func_08B5A204, Word, (Game &game, Ptr<render::VideoMemory> entries, u32 a1, u32 entry_value)) {
+    return indexed_entry(game, entries, a1, entry_value, 0x08B5A018u);
 }
 
-// Looks up the slot of value a1 in the table a0; unless it is 0xFF, prepares that record and returns its word at
+// Looks up the slot of value wanted in the table a0; unless it is 0xFF, prepares that record and returns its word at
 // table + slot * 16 + 8. Returns 0 for slot 0xFF.
-GT_FUNCTION(0x08B5A270u, func_08B5A270, Word, (Game &game, Ptr<render::VideoMemory> table, u32 a1)) {
+GT_FUNCTION(0x08B5A270u, func_08B5A270, Word, (Game &game, Ptr<render::VideoMemory> table, u32 wanted)) {
     GT_FRAME(0x10u);
-    const u32 slot = func_08B5A018(game, table, a1);
+    const u32 slot = func_08B5A018(game, table, wanted);
     u32 result = 0u;
     if (slot != 0xFFu) {
         func_08B59B38(game, table, address_of(table->given), 2u, slot);
@@ -359,15 +359,15 @@ GT_FUNCTION(0x08B5A2E8u, PspLists_unlock, Word, (Game &game)) {
     return platform::unlock_lw_mutex(game, &render_state, 0x1);
 }
 
-// If the callback at a1 + 0x12E0 is set, tail-calls it with the same a0 and a1 = a2.
-GT_FUNCTION(0x08B5A2F8u, func_08B5A2F8, Void, (Game &game, u32 a0, Ptr<Object_08B5A2F8_1> a1, u32 a2)) {
-    const u32 callback = a1->f12E0;
+// If the callback at object + 0x12E0 is set, tail-calls it with the same a0 and object = a2.
+GT_FUNCTION(0x08B5A2F8u, func_08B5A2F8, Void, (Game &game, u32 a0, Ptr<Object_08B5A2F8_1> object, u32 a2)) {
+    const u32 callback = object->f12E0;
     if (callback != 0u) call_address(game, callback, {a0, a2, a2});
 }
 
-// If the callback at a1 + 0x12E4 is set, tail-calls it with the same a0 and a1 = a2.
-GT_FUNCTION(0x08B5A314u, func_08B5A314, Void, (Game &game, u32 a0, Ptr<Object_08B5A314_1> a1, u32 a2)) {
-    const u32 callback = a1->f12E4;
+// If the callback at object + 0x12E4 is set, tail-calls it with the same a0 and object = a2.
+GT_FUNCTION(0x08B5A314u, func_08B5A314, Void, (Game &game, u32 a0, Ptr<Object_08B5A314_1> object, u32 a2)) {
+    const u32 callback = object->f12E4;
     if (callback != 0u) call_address(game, callback, {a0, a2, a2});
 }
 

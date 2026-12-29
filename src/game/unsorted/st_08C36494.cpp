@@ -26,7 +26,7 @@ using namespace structured;
 
 // Builds the 0x24-byte object with the given vtable from two word pairs (arguments 2 and 3), wraps it in a holder and hands
 // that to 0x08A7C5C8 for the owner (argument 0). Argument 1 goes to the temporary's constructor 0x08A69B3C.
-static void make_paired_205(Game &game, u32 owner, u32 a1, u32 pair, u32 other, u32 vtable) {
+static void make_paired_205(Game &game, u32 owner, u32 text, u32 pair, u32 other, u32 vtable) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, pointer_slot, 0u);
     GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
@@ -35,7 +35,7 @@ static void make_paired_205(Game &game, u32 owner, u32 a1, u32 pair, u32 other, 
     const u32 second = word(game, pair + 4u);
     const u32 other_first = word(game, other);
     const u32 other_second = word(game, other + 4u);
-    func_08A69B3C(game, &temporary, a1);
+    func_08A69B3C(game, &temporary, text);
     const u32 object = func_08A5BC20(game, 0x24u, 4u);
     func_08A80214(game, object, address_of(temporary));
     put(game, object, vtable);
@@ -121,10 +121,10 @@ GT_FUNCTION(0x08C37B5Cu, func_08C37B5C, Word, (Game &game, Ptr<Object_08AB5518> 
 
 // Like 0x08C37540 with a temporary as the output: 0x08A76ABC builds it from argument 4, two bound member calls of the
 // binding (argument 0) run on the object *argument 2 and fill it, then it is destroyed.
-GT_FUNCTION(0x08C37F8Cu, func_08C37F8C, Word, (Game &game, Ptr<Object_08C37F8C> binding, u32, Ptr<Object_08C37F8C_2> base_pointer, u32, Ptr<u32> a4)) {
+GT_FUNCTION(0x08C37F8Cu, func_08C37F8C, Word, (Game &game, Ptr<Object_08C37F8C> binding, u32, Ptr<Object_08C37F8C_2> base_pointer, u32, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
-    func_08A76ABC(game, address_of(temporary), a4);
+    func_08A76ABC(game, address_of(temporary), source);
     const u32 first_adjust = binding->f18;
     const u32 base = base_pointer->f0;
     const u32 first_field = binding->f14;
@@ -151,13 +151,13 @@ GT_FUNCTION(0x08C37F8Cu, func_08C37F8C, Word, (Game &game, Ptr<Object_08C37F8C> 
 }
 
 // Builds the paired object with vtable 0x08CD5968 (see make_paired_205): owner, text, two word pairs.
-GT_FUNCTION(0x08C39000u, func_08C39000, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 pair, u32 other)) {
-    make_paired_205(game, owner, a1, pair, other, methods_08CD5968);
+GT_FUNCTION(0x08C39000u, func_08C39000, Void, (Game &game, Ptr<Object_08808D54> owner, u32 text_08CB3FA4, u32 pair, u32 other)) {
+    make_paired_205(game, owner, text_08CB3FA4, pair, other, methods_08CD5968);
 }
 
 // Builds the paired object with vtable 0x08CD5C80 (see make_paired_205): owner, text, two word pairs.
-GT_FUNCTION(0x08C3B134u, func_08C3B134, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32 pair, u32 other)) {
-    make_paired_205(game, owner, a1, pair, other, methods_08CD5C80);
+GT_FUNCTION(0x08C3B134u, func_08C3B134, Void, (Game &game, Ptr<Object_08808D54> owner, u32 text_08CB4108, u32 pair, u32 other)) {
+    make_paired_205(game, owner, text_08CB4108, pair, other, methods_08CD5C80);
 }
 
 // Destroys the holders (4 bytes each) in [first, last).

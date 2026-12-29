@@ -24,11 +24,11 @@ using namespace structured;
 // When count > 0: fetches a handle (0x088297A8 into a stack slot, 0x088294D0 on it, 0x08A5B9EC, 0x0885EDF8), gets an
 // object from the slot the caller passed (a method at +0x3C, and at +0x30 for a second slot when count >= 2, the second
 // result defaulting to 1), then 0x088D6928 with the handle's value. Calls 0x08A5BB7C with a message when a pointer is null.
-GT_FUNCTION(0x0882C07Cu, MOrganizer_getPilotInVehicle, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_0882C07C_3> slot)) {
+GT_FUNCTION(0x0882C07Cu, MOrganizer_getPilotInVehicle, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_0882C07C_3> slot)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {
-        func_088297A8(game, &local_0, a1);
+        func_088297A8(game, &local_0, source);
         Ptr<Object_0881B068> handle = local_0;
         if (handle == 0u) gt_core_null_object_check(game);
         handle = func_088294D0(game, handle);
@@ -114,15 +114,15 @@ GT_FUNCTION(0x0882D9B8u, func_0882D9B8, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-// 0x0882E8B0 (a0 = output, a1): a temporary at sp+8 comes from 0x088297A8, 0x088294D0 / 0x0885E710 reduce it and
+// 0x0882E8B0 (a0 = output, source): a temporary at sp+8 comes from 0x088297A8, 0x088294D0 / 0x0885E710 reduce it and
 // 0x08917A98 classifies it; the answer picks the result at sp+4 (0) or sp (1), which 0x08A85B1C builds and which is
 // assigned to a0 when it is not that temporary. v0 = the last destroy's.
-GT_FUNCTION(0x0882E8B0u, MOrganizer_getCamearMeterDispMode, Word, (Game &game, u32 out, u32 a1)) {
+GT_FUNCTION(0x0882E8B0u, MOrganizer_getCamearMeterDispMode, Word, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    func_088297A8(game, &local_8, a1);
+    func_088297A8(game, &local_8, source);
     const Ptr<Object_0881B068> first = local_8;
     if (first == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885E710> reduced = func_088294D0(game, first);
@@ -143,10 +143,10 @@ GT_FUNCTION(0x0882E8B0u, MOrganizer_getCamearMeterDispMode, Word, (Game &game, u
 // 0x08A5BB7C(0x08C9A2F8), unwrap it (0x088294D0), destroy the temporary, chain 0x0885E710(handle) and
 // 0x08917918(first, 1), build the message at sp with 0x08A85B1C(sp, second), assign it to a0 and destroy sp.
 // v0 = the last destroy's. Branches: the null holder and a0 == sp (assignment skipped).
-GT_FUNCTION(0x0882E98Cu, MOrganizer_getCamearType, Word, (Game &game, u32 target, u32 a1)) {
+GT_FUNCTION(0x0882E98Cu, MOrganizer_getCamearType, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
-    func_088297A8(game, temporary, a1);
+    func_088297A8(game, temporary, source);
     const Ptr<Object_0881B068> handle = word(game, temporary);
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885E710> inner = func_088294D0(game, handle);
@@ -210,11 +210,11 @@ GT_FUNCTION(0x0882F04Cu, MOrganizer_getVehicleTripKm, Void, (Game &game, u32 tar
 // right away; func_0885E9D8(object) answers a 64-bit value whose (-1, -1) leaves v0 = -1, else it is asked
 // again and func_08A5DEE8(sp, -1, low, high) builds a value object that func_08A5BAD8 assigns to a0 unless it is
 // the frame address; func_08A5B9EC releases it.
-GT_FUNCTION(0x0882F5C0u, MOrganizer_getCurrentCourseCode, Word, (Game &game, u32 out, u32 a1)) {
+GT_FUNCTION(0x0882F5C0u, MOrganizer_getCurrentCourseCode, Word, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_088297A8(game, &local_4, a1);
+    func_088297A8(game, &local_4, source);
     const Ptr<Object_0881B068> holder = local_4;
     if (holder == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885E9D8> object = func_088294D0(game, holder);
@@ -278,11 +278,11 @@ GT_FUNCTION(0x0882F7A0u, MOrganizer_startSession, Void, (Game &game, u32 out, u3
 
 // 0x0882FB48: the one member of the insert family that converts before it destroys the temporary — 0x0885EDF8's record
 // is read at +0x5BA (a byte) and func_08A97A6C builds the value at frame+0 from it.
-GT_FUNCTION(0x0882FB48u, MOrganizer_isLoopSessionMode, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x0882FB48u, MOrganizer_isLoopSessionMode, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    func_088297A8(game, &temporary, a1);
+    func_088297A8(game, &temporary, source);
     const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B068> found = func_088294D0(game, object);

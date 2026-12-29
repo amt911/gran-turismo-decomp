@@ -85,11 +85,11 @@ GT_FUNCTION(0x08818948u, MCalendar_gameDayToDay, Word, (Game &game, u32 out, s32
     return counted_range(game, out, count, holder_ref, true);
 }
 
-// 0x08A1F520 (a1 = a selector, a2 = a pointer to the holder pointer): selector 0 answers 0x08A4D2F0(word 0x08CF68E8),
+// 0x08A1F520 (a1 = a selector, holder = a pointer to the holder pointer): selector 0 answers 0x08A4D2F0(word 0x08CF68E8),
 // any selector other than 1 answers 1, and 1 releases the holder's object: its virtual +0xC writes into sp + 4,
 // 0x08A4D2F0(0x08CF68E8, sp[1]) runs, and the block at sp[1] (reported through 0x08A5BB7C(0x08CAA480) when the holder is
 // null) is freed through 0x08B60804(-1) and 0x08B8542C unless it is the shared empty 0x08D74FD0 or 0x08B60804 answers > 0.
-GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32, Ptr<u8> which, Ptr<Object_08A1F520_2> a2)) {
+GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32, Ptr<u8> which, Ptr<Object_08A1F520_2> holder)) {
     GT_FRAME(0x20u);
     if (which == 0u) {
         func_08A4D2F0(game, g_08CF68E8, which);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32
     if (which != 1u) {
         return;
     }
-    const Ptr<Object_08A1F520_object> object = a2->f0;
+    const Ptr<Object_08A1F520_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_pointer(game, object->f0->fC, {frame.at(4u), object});
     func_08A4D2F0(game, g_08CF68E8, word(game, frame.at(4u)));

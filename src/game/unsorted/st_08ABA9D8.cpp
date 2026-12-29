@@ -62,9 +62,9 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08ABA9D8;
 
-// a1 points to a node whose +8 holds an object; if non-null, tail-calls the object's virtual slot +0x3C(object, node).
-GT_FUNCTION(0x08ABA9D8u, func_08ABA9D8, Word, (Game &game, Ptr<Object_08ABA43C>, Ptr<Object_08ABA9D8_1> a1)) {
-    const Ptr<Object_08ABA9D8_node> node = a1->f8;
+// entry points to a node whose +8 holds an object; if non-null, tail-calls the object's virtual slot +0x3C(object, node).
+GT_FUNCTION(0x08ABA9D8u, func_08ABA9D8, Word, (Game &game, Ptr<Object_08ABA43C>, Ptr<Object_08ABA9D8_1> entry)) {
+    const Ptr<Object_08ABA9D8_node> node = entry->f8;
     if (node == 0u) {
         return 0u;
     }

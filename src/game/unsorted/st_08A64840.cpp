@@ -132,15 +132,15 @@ GT_FUNCTION(0x08A6933Cu, adhoc_init_265208_writeLine, Word, (Game &game, u32, u3
     return gt_core_holder_destroy(game, &target);
 }
 
-// Handler (a0, a1, mode=a2, holder=a3): returns 1 unless mode == 1; then fills sp+8 via 0x08A68F54, checks it and the holder's
+// Handler (a0, source, mode=a2, holder=a3): returns 1 unless mode == 1; then fills sp+8 via 0x08A68F54, checks it and the holder's
 // object, calls virtual slot 0xC into sp+4, normalises the object if the word at -4 is non-negative, passes the byte at sp+4
 // to 0x08A68D78, releases the sp+4 object and destroys sp+8.
-GT_FUNCTION(0x08A69420u, adhoc_init_265208_writeChar, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A69420_3> holder)) {
+GT_FUNCTION(0x08A69420u, adhoc_init_265208_writeChar, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_08A69420_3> holder)) {
     GT_FRAME(0x30u);
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, target, 8u);
     GT_LOCAL(u32, value, 4u);
-    func_08A68F54(game, address_of(target), a1);
+    func_08A68F54(game, address_of(target), source);
     const Ptr<Object_08A68D78> handle = target;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A69420_object> object = holder->f0;

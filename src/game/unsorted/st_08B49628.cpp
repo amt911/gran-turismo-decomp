@@ -53,25 +53,25 @@ GT_FUNCTION(0x08B49628u, func_08B49628, Word, (Game &game)) {
 }
 
 // 0x08B4B7B4(object, other, object): multiplies `object` in place by `other` on its left.
-GT_FUNCTION(0x08B4B864u, func_08B4B864, Void, (Game &game, Ptr<Vector4> object, Ptr<Vector4> a1)) {
-    func_08B4B7B4(game, object, a1, object);
+GT_FUNCTION(0x08B4B864u, func_08B4B864, Void, (Game &game, Ptr<Vector4> object, Ptr<Vector4> left_operand)) {
+    func_08B4B7B4(game, object, left_operand, object);
 }
 
 // 0x08B4BA68(object, source, source).
-GT_FUNCTION(0x08B4BAA8u, func_08B4BAA8, Void, (Game &game, Ptr<Vector4> a0, Ptr<Object_08B4BA68_1> source)) {
-    func_08B4BA68(game, a0, source, address_of(source->f0));
+GT_FUNCTION(0x08B4BAA8u, func_08B4BAA8, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<Object_08B4BA68_1> source)) {
+    func_08B4BA68(game, quaternion, source, address_of(source->f0));
 }
 
 // 0x08B4BAB0(object, source, source).
-GT_FUNCTION(0x08B4BAF8u, func_08B4BAF8, Void, (Game &game, Ptr<Vector4> a0, Ptr<Object_08B4BAB0_1> source)) {
-    func_08B4BAB0(game, a0, source, address_of(source->f0));
+GT_FUNCTION(0x08B4BAF8u, func_08B4BAF8, Void, (Game &game, Ptr<Vector4> self, Ptr<Object_08B4BAB0_1> source)) {
+    func_08B4BAB0(game, self, source, address_of(source->f0));
 }
 
 // Copies to `out` the four words that 0x08B4D05C builds from `source` in a local.
-GT_FUNCTION(0x08B4D080u, func_08B4D080, Void, (Game &game, Ptr<Object_08B4D080> out, Ptr<Vector4> a1)) {
+GT_FUNCTION(0x08B4D080u, func_08B4D080, Void, (Game &game, Ptr<Object_08B4D080> out, Ptr<Vector4> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B4D05C, local, 0u);
-    func_08B4D05C(game, &local, a1);
+    func_08B4D05C(game, &local, source);
     const u32 field_8 = local.f8;
     const u32 field_4 = local.f4;
     const u32 field_C = local.fC;

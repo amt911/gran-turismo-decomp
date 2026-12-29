@@ -170,8 +170,8 @@ GT_FUNCTION(0x08B84698u, func_08B84698, Void, (Game &game)) {
 }
 
 // Builds a holder with 0x08A9B748 from the data at 0x08CF6ED8 and stores what it holds in the holder at object + 0x14.
-GT_FUNCTION(0x08B85394u, func_08B85394, Word, (Game &game, Ptr<Object_08B8522C> a0)) {
-    const Ptr<u32> member = address_of(a0->f14);
+GT_FUNCTION(0x08B85394u, func_08B85394, Word, (Game &game, Ptr<Object_08B8522C> self)) {
+    const Ptr<u32> member = address_of(self->f14);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local, 0u);
     func_08A9B748(game, address_of(local), &g_08CF6ED8);

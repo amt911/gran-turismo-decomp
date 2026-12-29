@@ -93,20 +93,20 @@ u32 string_assign(Game &game, u32 self, u32 value, u32 offset, u32 first_call, u
 
 } // namespace
 
-GT_FUNCTION(0x08835B2Cu, func_08835B2C, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return map_insert(game, a0, a1, 0x08835940u);
+GT_FUNCTION(0x08835B2Cu, func_08835B2C, Word, (Game &game, Ptr<u32> map, u32 holder)) {
+    return map_insert(game, map, holder, 0x08835940u);
 }
 
-GT_FUNCTION(0x088434FCu, func_088434FC, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return map_insert(game, a0, a1, 0x088433FCu);
+GT_FUNCTION(0x088434FCu, func_088434FC, Word, (Game &game, Ptr<u32> map, u32 holder)) {
+    return map_insert(game, map, holder, 0x088433FCu);
 }
 
-GT_FUNCTION(0x08A324ECu, func_08A324EC, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return map_insert(game, a0, a1, 0x08A32270u);
+GT_FUNCTION(0x08A324ECu, func_08A324EC, Word, (Game &game, Ptr<u32> map, u32 holder)) {
+    return map_insert(game, map, holder, 0x08A32270u);
 }
 
-GT_FUNCTION(0x08A93B7Cu, func_08A93B7C, Void, (Game &game, u32 a0, u32 a1)) {
-    map_insert(game, a0, a1, 0x08A93690u);
+GT_FUNCTION(0x08A93B7Cu, func_08A93B7C, Void, (Game &game, u32 map, u32 holder)) {
+    map_insert(game, map, holder, 0x08A93690u);
 }
 
 GT_FUNCTION(0x08B854DCu, func_08B854DC, Word, (Game &game, Ptr<Object_08B854DC> self, u32 value, u32 offset)) {

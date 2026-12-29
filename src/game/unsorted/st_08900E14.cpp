@@ -34,8 +34,8 @@ GT_FUNCTION(0x08900F20u, func_08900F20, Float, (Game &game, Ptr<Object_08900F20>
 }
 
 // Reduces the angle f12 modulo the period at self + 0x14 into (-period, period]; returns the remainder in f0.
-GT_FUNCTION(0x0890103Cu, func_0890103C, Float, (Game &game, Ptr<Object_08900DE8> a0, float angle)) {
-    const float period = a0->f14;
+GT_FUNCTION(0x0890103Cu, func_0890103C, Float, (Game &game, Ptr<Object_08900DE8> self, float angle)) {
+    const float period = self->f14;
     if (period < angle) {
         const float steps = static_cast<float>(trunc_word(angle / period));
         angle -= period * steps;
@@ -48,8 +48,8 @@ GT_FUNCTION(0x0890103Cu, func_0890103C, Float, (Game &game, Ptr<Object_08900DE8>
 
 // Fills out[0..2] from entry *index of the 12-byte table at obj + 0x78: out[0] = obj->+0x84,
 // out[1] = obj->+0x8C + (packed & 0xFFFFFF) * 2, out[2] = out[1] + (packed >> 24) * 2. Returns out.
-GT_FUNCTION(0x089032FCu, func_089032FC, Void, (Game &game, Ptr<Object_089032FC> out, Ptr<Object_089032FC_1> obj, Ptr<Object_088FAD1C_2> a2)) {
-    const u32 index = a2->f0;
+GT_FUNCTION(0x089032FCu, func_089032FC, Void, (Game &game, Ptr<Object_089032FC> out, Ptr<Object_089032FC_1> obj, Ptr<Object_088FAD1C_2> object)) {
+    const u32 index = object->f0;
     const Ptr<Object_089032FC_entry> entry = obj->f78 + index * 12u;
     const u32 first_value = obj->f84;
     const u32 packed = entry->f8;

@@ -21,43 +21,37 @@ namespace gt::game {
 
 using namespace structured;
 
-// Calls two members of the class of a0 through computed-offset descriptors: the offset at a0+0x18 (low bit = virtual
-// slot at a0+0x14) selects the first member on *a2, the offset at a0+0x20 (slot at a0+0x1C) selects the second on the
-// first result, into frame temporaries; copies the temporary at frame+4 into a1 when different, then destroys both.
-GT_FUNCTION(0x08C29CA4u, func_08C29CA4, Word, (Game &game, Ptr<Object_08C29CA4> a0, u32 a1, Ptr<Object_08C29CA4_2> a2)) {
-    const Ptr<Object_08C29CA4> self = a0;
-    const u32 destination = a1;
-    const Ptr<Object_08C29CA4_2> holder = a2;
+// Calls two members of the class of `self` through computed-offset descriptors: the offset at self+0x18 (low bit = virtual
+// slot at self+0x14) selects the first member on *holder, the offset at self+0x20 (slot at self+0x1C) selects the second on the
+// first result, into frame temporaries; copies the temporary at frame+4 into `destination` when different, then destroys both.
+GT_FUNCTION(0x08C29CA4u, func_08C29CA4, Word, (Game &game, Ptr<Object_08C29CA4> self, u32 destination, Ptr<Object_08C29CA4_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 adjust = self->f18;
+    const u32 first_adjust = self->f18;
     const u32 base = holder->f0;
-    const u32 pointer = self->f14;
-    const Ptr<Object_08C29CA4_target> target = base + static_cast<u32>(signed_of(adjust) >> 1);
-    const u32 function = (adjust & 1u) != 0u ? word(game, target->f0 + pointer) : pointer;
-    const u32 result = call_pointer(game, function, {target, pointer, base, adjust}).v0;
-    const u32 adjust2 = self->f20;
-    const Ptr<Object_08C29CA4_target2> target2 = result + static_cast<u32>(signed_of(adjust2) >> 1);
-    const u32 pointer2 = self->f1C;
-    const u32 function2 = (adjust2 & 1u) != 0u ? word(game, target2->f0 + pointer2) : pointer2;
-    call_pointer(game, function2, {address_of(local_0), target2});
+    const u32 first_member = self->f14;
+    const Ptr<Object_08C29CA4_target> first_target = base + static_cast<u32>(signed_of(first_adjust) >> 1);
+    const u32 first_function = (first_adjust & 1u) != 0u ? word(game, first_target->f0 + first_member) : first_member;
+    const u32 first_result = call_pointer(game, first_function, {first_target, first_member, base, first_adjust}).v0;
+    const u32 second_adjust = self->f20;
+    const Ptr<Object_08C29CA4_target2> second_target = first_result + static_cast<u32>(signed_of(second_adjust) >> 1);
+    const u32 second_member = self->f1C;
+    const u32 second_function = (second_adjust & 1u) != 0u ? word(game, second_target->f0 + second_member) : second_member;
+    call_pointer(game, second_function, {address_of(local_0), second_target});
     func_08BF7C60(game, address_of(local_4), &local_0);
     if (destination != address_of(local_4)) gt_core_holder_reset(game, destination, local_4);
     gt_core_holder_destroy(game, &local_4);
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// Vector append of the value at a2: if position (a1) is the end and there is room, 0x08A76ABC copies the element in place;
+// Vector append of *value: if `position` is the end and there is room, 0x08A76ABC copies the element in place;
 // otherwise 0x08B8A03C grows. Returns the address of the element at index (position - begin) / 4.
-GT_FUNCTION(0x08C2F2E4u, func_08C2F2E4, Void, (Game &game, Ptr<Object_08B8A03C> a0, Ptr<Object_08B859C4_1> a1, Ptr<u32> a2)) {
-    const Ptr<Object_08B8A03C> self = a0;
-    const Ptr<Object_08B859C4_1> position = a1;
-    const Ptr<u32> value = a2;
+GT_FUNCTION(0x08C2F2E4u, func_08C2F2E4, Void, (Game &game, Ptr<Object_08B8A03C> self, Ptr<Object_08B859C4_1> position, Ptr<u32> value)) {
     GT_FRAME(0x10u);
     Ptr<Object_08B859C4_1> end = self->f4;
-    const u32 capacity = self->f8;
-    if (end != capacity && end == position) {
+    const u32 capacity_end = self->f8;
+    if (end != capacity_end && end == position) {
         if (end != 0u) {
             func_08A76ABC(game, end, value);
             end = self->f4;

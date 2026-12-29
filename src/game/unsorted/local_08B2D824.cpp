@@ -26,7 +26,7 @@ void put_unaligned_word(Runtime &rt, u32 address, u32 value) {
 
 } // namespace
 
-// 0x08B2D824 (a0 unused, a1 = an argument block whose first word it reads): a worker entry. It opens 0x08CB5454 (the
+// 0x08B2D824 (a0 unused, object = an argument block whose first word it reads): a worker entry. It opens 0x08CB5454 (the
 // first result must not be negative), prepares a stream from it (platform::try_allocate_from_fixed_pool / platform::devctl / platform::open) and writes a
 // header: the word of 0x08D68D50 at the stream buffer, four bytes, then four bytes of zeros; the unaligned word the
 // header covers is checked. It then copies the block at 0x08D68D54 (0x08D68D50 bytes, 0x10000 at a time, 08C7A818
@@ -34,7 +34,7 @@ void put_unaligned_word(Runtime &rt, u32 address, u32 value) {
 // 08B36170 against the block and counting the matches, until a chunk is shorter than 0x10000. Finally the count is
 // written (twice), the stream is closed and the thread state 0x08D68CF8 goes 5 -> 1; v0 = platform::exit_delete_thread(0)'s result.
 // Error paths close the handle, set the state (2, 3, 4, 6 or 7) and keep going (or answer 0 for the first two).
-GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D824_1> a1)) {
+GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D824_1> object)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32[2], local_0, 0u);
     GT_LOCAL(u32, local_8, 8u);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
     GT_LOCAL(u32[2], local_10, 0x10u);
     GT_LOCAL(u32[3], local_18, 0x18u);
     constexpr u32 kState = &g_08D68CF8;
-    const u32 argument_word = a1->f0;
+    const u32 argument_word = object->f0;
     // platform::create_fixed_pool(0x08CB5454, 2, 0, 0x10000, 1, {8, 0x40}).
     local_10[0] = 8u;
     local_10[1] = 0x40u;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B2D824u, func_08B2D824, Word, (Game &game, u32, Ptr<Object_08B2D
         platform::delete_fixed_pool(game, file);
     }
     if (static_cast<s32>(func_08B2D78C(game, stream_handle)) < 0)
-        platform::delete_fixed_pool(game, file);  // a1 = [sp] was loaded in the branch's delay slot
+        platform::delete_fixed_pool(game, file);  // object = [sp] was loaded in the branch's delay slot
     if (platform::read(game, stream_handle, local_0[0], 4) < 0) {
         put(game, kState, 7u);  // the delay slot of the close
         platform::delete_fixed_pool(game, file);

@@ -105,11 +105,11 @@ u32 find_in_tree(Game &game, u32 self, u32 node, u32 wanted, u32 extra, u32 itse
 
 // Fills the pair at frame+0x10 through 0x088755E4 (with the owner, frame+4 and the pair; its count at frame+0x18), and when the count is
 // at least 3 releases the owner's first member (0x0886AFA8, then 0x0887CB18 on its +4); then the pair is released (release_tail).
-GT_FUNCTION(0x08878248u, func_08878248, Void, (Game &game, Ptr<Object_08878248> owner, u32 a1)) {
+GT_FUNCTION(0x08878248u, func_08878248, Void, (Game &game, Ptr<Object_08878248> owner, u32 text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_088755E4_2, pair_value, 0x10u);
     GT_LOCAL(Vector3, slot, 4u);
-    func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&pair_value), a1);
+    func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&pair_value), text);
     func_088755E4(game, owner, &slot.x, &pair_value, 3u);
     const u32 count = pair_value.f8;
     if (static_cast<s32>(count) >= 3) {
@@ -121,10 +121,10 @@ GT_FUNCTION(0x08878248u, func_08878248, Void, (Game &game, Ptr<Object_08878248> 
 
 // Two pairs of 0x08AB856C / 0x08B77BFC results; when the count at frame+0xC is positive, 0x0886CB54 gets the owner's first word, the
 // second pair value and the first one. Then the frame+4 pair is released (release_tail).
-GT_FUNCTION(0x088787F4u, func_088787F4, Void, (Game &game, Ptr<Object_088787F4> owner, u32 a1)) {
+GT_FUNCTION(0x088787F4u, func_088787F4, Void, (Game &game, Ptr<Object_088787F4> owner, u32 text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_088755E4_2, slot, 4u);
-    func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&slot), a1);
+    func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&slot), text);
     const Ptr<s8> first = func_08AB856C(game, &slot);
     const u32 second = func_08B77BFC(game, first);
     const Ptr<s8> third = func_08AB856C(game, &slot);
@@ -135,13 +135,13 @@ GT_FUNCTION(0x088787F4u, func_088787F4, Void, (Game &game, Ptr<Object_088787F4> 
     release_tail(game, address_of(slot), frame.at(0u));
 }
 
-// Fills the pair at frame+4 through 0x08AB85F0 / 0x08AB856C and 0x088756F0; a handle from 0x0886A9A0 (with a1 = 4) that is nonzero goes to
+// Fills the pair at frame+4 through 0x08AB85F0 / 0x08AB856C and 0x088756F0; a handle from 0x0886A9A0 (with text = 4) that is nonzero goes to
 // 0x0887051C with three zero floats. The pair is then released (release_tail).
-GT_FUNCTION(0x08879670u, func_08879670, Void, (Game &game, Ptr<Object_088756F0> owner, u32 a1)) {
+GT_FUNCTION(0x08879670u, func_08879670, Void, (Game &game, Ptr<Object_088756F0> owner, u32 text)) {
     {
         GT_FRAME(0x30u);
         GT_LOCAL(Object_088755E4_2, slot, 4u);
-        func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&slot), a1);
+        func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&slot), text);
         const Ptr<u8> found = func_08AB856C(game, &slot);
         const u32 handle = func_088756F0(game, owner, 0u, found);
         if (handle != 0u) {
@@ -195,12 +195,12 @@ GT_FUNCTION(0x08A6FC50u, func_08A6FC50, Word, (Game &game, Ptr<Object_08A6BF88> 
     return destination;
 }
 
-// 0x08B272D4 (a0 = an object, a1 = a byte value): takes the next free slot (the 15-bit counter at +0x1C, plus one) for the value. Its
+// 0x08B272D4 (a0 = an object, value_word = a byte value): takes the next free slot (the 15-bit counter at +0x1C, plus one) for the value. Its
 // index entry (a half pair at table + 4 * slot, table = word +0x18) and the value-to-slot half (at values + 2 * value, values = word +0x14)
 // are rewired: a counted free list (+0x1E) is used first; else an old slot that the value's table points to is cleared. The slot's byte
 // (at word +0x10 + slot) takes the value. Always returns -1.
-GT_FUNCTION(0x08B272D4u, func_08B272D4, Void, (Game &game, Ptr<Object_08B272A0> object, u32 a1)) {
-    const u32 value = a1 & 0xFFu;
+GT_FUNCTION(0x08B272D4u, func_08B272D4, Void, (Game &game, Ptr<Object_08B272A0> object, u32 value_word)) {
+    const u32 value = value_word & 0xFFu;
     const Ptr<Object_08B28090_1> table = object->f18;
     const Ptr<Object_08B27F4C_1> values = object->f14;
     const u32 slot = (object->f1C + 1u) & 0x7FFFu;

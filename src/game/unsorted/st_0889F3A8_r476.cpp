@@ -42,10 +42,9 @@ using namespace st_0889F3A8_r476;
 // Tells the object 0x088A2364 of `first` and `second`, then, for each that is not -1, stores the other's low byte in the
 // byte table at *(this + 0xC).
 GT_FUNCTION(0x088A24D0u, func_088A24D0, Word, (Game &game, Ptr<Object_088A11F8> self, u32 first, u32 second)) {
-    Ptr<u8> result = 0u;
     GT_FRAME(0x10u);
     func_088A2364(game, self, first);
-    result = func_088A2364(game, self, second);
+    Ptr<u8> result = func_088A2364(game, self, second);
     // v0 is the second call's result unless a store below leaves its address there.
     if (first != 0xFFFFFFFFu) {
         const Ptr<u8> address = self->fC + first;

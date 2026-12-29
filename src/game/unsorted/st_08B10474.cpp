@@ -92,7 +92,6 @@ GT_FUNCTION(0x08B10E58u, func_08B10E58, Void, (Game &game, Ptr<Object_08B10E58> 
 // Constructor of the object at a0: vtable 0x08CD7CA8, the members at +4, +0x14, +0x40, +0x4C, +0x58 and +0x64 initialised,
 // the words at +0x10 and +0x90..+0x98 and the byte at +0x9C cleared.
 GT_FUNCTION(0x08B118A4u, func_08B118A4, Word, (Game &game, Ptr<Object_08B11830> object)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     object->f0 = methods_08CD7CA8;
     func_08C4C88C(game, address_of(object->f4), object);
@@ -101,7 +100,7 @@ GT_FUNCTION(0x08B118A4u, func_08B118A4, Word, (Game &game, Ptr<Object_08B11830> 
     func_08C4C82C(game, object + 0x40u);
     func_08C4C82C(game, object + 0x4Cu);
     func_08C4C82C(game, object + 0x58u);
-    result = func_08B28D34(game, address_of(object->f64));
+    const u32 result = func_08B28D34(game, address_of(object->f64));
     put8(game, object + 0x9Cu, 0u);
     object->f64.f2C.f0 = 0u;
     object->f64.f2C.f4 = 0u;
@@ -172,11 +171,11 @@ GT_FUNCTION(0x08B1222Cu, func_08B1222C, Void, (Game &game, Ptr<u8> destination, 
     }
 }
 
-// Reloads the state record at +0x10 of the holder (a1) for the object (a0): releases its handle (+0), advances its offset (+4)
+// Reloads the state record at +0x10 of the holder (holder) for the object (a0): releases its handle (+0), advances its offset (+4)
 // by the object's +0x254 if +0x10 is positive, and stores the new handle from 0x08B11F8C, marking +0x10 as -1.
-GT_FUNCTION(0x08B1297Cu, func_08B1297C, Void, (Game &game, Ptr<Object_08B0CE24> object, Ptr<Object_08B1297C_1> a1)) {
+GT_FUNCTION(0x08B1297Cu, func_08B1297C, Void, (Game &game, Ptr<Object_08B0CE24> object, Ptr<Object_08B1297C_1> holder)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B1297C_state> state = a1->f10;
+    const Ptr<Object_08B1297C_state> state = holder->f10;
     const s32 old_handle = signed_of(state->f0);
     if (old_handle >= 0) func_08B33A24(game, static_cast<u32>(old_handle));
     const s32 advance = signed_of(state->f10);

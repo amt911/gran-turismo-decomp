@@ -48,10 +48,10 @@ using namespace st_08A6A6F0;
 
 // Sets up an object from four group sizes: stores their running totals and, when the grand total is positive, points +0 at
 // the array of words at +0x20 and zeroes it.
-static u32 init_groups_594(Game &game, u32 object, u32 first, u32 a2, u32 a3, u32 a4) {
-    const u32 second_end = first + a2;
-    const u32 third_end = second_end + a3;
-    const u32 total = third_end + a4;
+static u32 init_groups_594(Game &game, u32 object, u32 first, u32 second_group_size, u32 third_group_size, u32 fourth_group_size) {
+    const u32 second_end = first + second_group_size;
+    const u32 third_end = second_end + third_group_size;
+    const u32 total = third_end + fourth_group_size;
     put(game, object + 8u, first);
     put(game, object + 0xCu, second_end);
     put(game, object + 0x1Cu, third_end);
@@ -171,14 +171,14 @@ GT_FUNCTION(0x08A7111Cu, func_08A7111C, Word, (Game &game, Ptr<Object_08A70D40> 
     return written;
 }
 
-// Initialises the object (a0) from four group sizes (a1, a2, a3, t0), see init_groups_594.
-GT_FUNCTION(0x08A726B0u, func_08A726B0, Void, (Game &game, Ptr<Object_08A726B0> object, u32 first, u32 a2, u32 a3, u32 a4)) {
-    init_groups_594(game, object, first, a2, a3, a4);
+// Initialises `object` from four group sizes, see init_groups_594.
+GT_FUNCTION(0x08A726B0u, func_08A726B0, Void, (Game &game, Ptr<Object_08A726B0> object, u32 first, u32 second, u32 third, u32 fourth)) {
+    init_groups_594(game, object, first, second, third, fourth);
 }
 
-// Initialises the object (a0) from four group sizes (a1, a2, a3, t0), see init_groups_594.
-GT_FUNCTION(0x08A727C0u, func_08A727C0, Word, (Game &game, Ptr<Object_08A726B0> object, u32 first, u32 a2, u32 a3, u32 a4)) {
-    return init_groups_594(game, object, first, a2, a3, a4);
+// Initialises `object` from four group sizes, see init_groups_594.
+GT_FUNCTION(0x08A727C0u, func_08A727C0, Word, (Game &game, Ptr<Object_08A726B0> object, u32 first, u32 second, u32 third, u32 fourth)) {
+    return init_groups_594(game, object, first, second, third, fourth);
 }
 
 // Calls 0x08A62DC8 on the object that the handle (a1) points to, with self + 0x14 and the three other arguments.

@@ -17,18 +17,17 @@ namespace gt::game {
 using namespace structured;
 
 // Tail-calls guest::strcmp on the byte-reversed word stored at *arg0.
-GT_FUNCTION(0x08B0B870u, func_08B0B870, Word, (Game &game, Ptr<u8> a0, Ptr<u32> a1)) {
-    const Ptr<u8> value = __builtin_bswap32(*a1);
-    return gt_libc_strcmp(game, a0, value);
+GT_FUNCTION(0x08B0B870u, func_08B0B870, Word, (Game &game, Ptr<u8> string, Ptr<u32> reversed_address)) {
+    const Ptr<u8> value = __builtin_bswap32(*reversed_address);
+    return gt_libc_strcmp(game, string, value);
 }
 
 // Calls 0x08B0B34C with a stack out-parameter, then 0x08B0B104 on the returned object; if that fails returns the
 // out-parameter, otherwise returns the negated unaligned word at object+4 (0 when the object is null).
-GT_FUNCTION(0x08B0B87Cu, func_08B0B87C, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08B0B87Cu, func_08B0B87C, Word, (Game &game, u32 self, u32 key)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_0880D054_2> answer = func_08B0B34C(game, a0, a1, &local_0);
-    const Ptr<Object_0880D054_2> object = answer;
+    const Ptr<Object_0880D054_2> object = func_08B0B34C(game, self, key, &local_0);
     if (object != 0u) {
         const u32 answer_2 = func_08B0B104(game, object);
         if (answer_2 == 0u) return local_0;
@@ -86,13 +85,11 @@ GT_FUNCTION(0x08B1029Cu, func_08B1029C, Word, (Game &game, Ptr<Object_08AC0248_1
 // and links it: back pointer at +8, function pointer 0x08B102D0 at +4 (which is also the return value).
 GT_FUNCTION(0x08B1039Cu, func_08B1039C, Void, (Game &game, Ptr<Object_08B1039C> self)) {
     GT_FRAME(0x10u);
-    const u32 answer = call_virtual(game, self, 0x10u, {self}).v0;
-    const u32 value = answer;
+    const u32 value = call_virtual(game, self, 0x10u, {self}).v0;
     const Ptr<Object_08B1BA0C> answer_2 = func_08B1B900(game, self + 0x94u, value);
-    const Ptr<Object_08B1BA0C> block = answer_2;
-    self->f90 = block;
-    block->f8 = self;
-    block->f4 = 0x08B102D0u;
+    self->f90 = answer_2;
+    answer_2->f8 = self;
+    answer_2->f4 = 0x08B102D0u;
 }
 
 // Clears holder+0xC; if it held an object, calls the object's virtual slot +0x14 and tail-calls 0x08B18088 on it.
@@ -113,12 +110,12 @@ GT_FUNCTION(0x08B104F8u, func_08B104F8, Void, (Game &game, u32, Ptr<Object_08B10
 
 // Gets the object at self+0x54; if non-null, calls its virtual slot +8 and, when that returns nonzero, tail-calls
 // 0x08B0C290 on the result.
-GT_FUNCTION(0x08B106ACu, func_08B106AC, Void, (Game &game, Ptr<Object_08AC0248_1> a0)) {
+GT_FUNCTION(0x08B106ACu, func_08B106AC, Void, (Game &game, Ptr<Object_08AC0248_1> self)) {
     bool tail = false;
     Ptr<Object_08B0C290> result = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08C3C65C> object = word(game, a0 + 0x54u);
+        const Ptr<Object_08C3C65C> object = word(game, self + 0x54u);
         if (object != 0u) {
             const Ptr<Object_08B0C290> answer = call_virtual(game, object, 8u, {object}).v0;
             result = answer;

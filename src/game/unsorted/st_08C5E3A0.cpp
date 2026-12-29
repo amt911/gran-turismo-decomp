@@ -25,10 +25,10 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08C5E3A0;
 
-// Constructor of the object at a0: vtable 0x08CDB7C0 at +0, the boolean flag (a1 != 0) at +4, and the base built by
+// Constructor of the object at a0: vtable 0x08CDB7C0 at +0, the boolean flag (raw_flag != 0) at +4, and the base built by
 // 0x08B5C230 at +8.
-GT_FUNCTION(0x08C5E3A0u, func_08C5E3A0, Word, (Game &game, Ptr<Object_08C5A97C> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5E3A0u, func_08C5E3A0, Word, (Game &game, Ptr<Object_08C5A97C> self, u32 raw_flag)) {
+    const u32 flag = raw_flag != 0u ? 1u : 0u;
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
     self->f4 = flag;
@@ -38,9 +38,9 @@ GT_FUNCTION(0x08C5E3A0u, func_08C5E3A0, Word, (Game &game, Ptr<Object_08C5A97C> 
     return member;
 }
 
-// The same constructor as 0x08C5E3A0: vtable 0x08CDB7C0 at +0, the boolean flag (a1 != 0) at +4, base 0x08B5C230 at +8.
-GT_FUNCTION(0x08C5E3F8u, func_08C5E3F8, Word, (Game &game, Ptr<Object_08C5A97C> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+// The same constructor as 0x08C5E3A0: vtable 0x08CDB7C0 at +0, the boolean flag (raw_flag != 0) at +4, base 0x08B5C230 at +8.
+GT_FUNCTION(0x08C5E3F8u, func_08C5E3F8, Word, (Game &game, Ptr<Object_08C5A97C> self, u32 raw_flag)) {
+    const u32 flag = raw_flag != 0u ? 1u : 0u;
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
     self->f4 = flag;
@@ -50,10 +50,10 @@ GT_FUNCTION(0x08C5E3F8u, func_08C5E3F8, Word, (Game &game, Ptr<Object_08C5A97C> 
     return member;
 }
 
-// Sets the byte at +0x74 of the sub-object (this + the offset word at vtable - 0xC) to the low byte of a1; the first time
+// Sets the byte at +0x74 of the sub-object (this + the offset word at vtable - 0xC) to the low byte of value_word; the first time
 // (flag byte +0x75 = 0) it calls 0x08C5477C(object, 0x20) and sets the flag. Returns this.
-GT_FUNCTION(0x08C6FEE4u, func_08C6FEE4, Word, (Game &game, Ptr<Object_08C6FEE4> self, u32 a1)) {
-    const u32 value = a1 & 0xFFu;
+GT_FUNCTION(0x08C6FEE4u, func_08C6FEE4, Word, (Game &game, Ptr<Object_08C6FEE4> self, u32 value_word)) {
+    const u32 value = value_word & 0xFFu;
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
     const u32 vtable = self->f0;
@@ -67,22 +67,22 @@ GT_FUNCTION(0x08C6FEE4u, func_08C6FEE4, Word, (Game &game, Ptr<Object_08C6FEE4> 
     return self;
 }
 
-// Tail call 0x08C735D0 with a1 = the characters of the string at a1 and a3 = its length word (-0xC from the characters).
-GT_FUNCTION(0x08C73718u, func_08C73718, Word, (Game &game, u32 a0, Ptr<Object_08C73718_1> a1, u32 a2)) {
-    const u32 data = a1->f0;
-    return func_08C735D0(game, a0, data, a2, word(game, data - 0xCu));
+// Tail call 0x08C735D0 with the characters of `string` and its length word (-0xC from the characters).
+GT_FUNCTION(0x08C73718u, func_08C73718, Word, (Game &game, u32 slot, Ptr<Object_08C73718_1> string, u32 offset)) {
+    const u32 characters = string->f0;
+    return func_08C735D0(game, slot, characters, offset, word(game, characters - 0xCu));
 }
 
-// Tail call 0x08C7366C with a1 = the characters of the string at a1 and a3 = its length word (-0xC from the characters).
-GT_FUNCTION(0x08C73724u, func_08C73724, Word, (Game &game, u32 a0, Ptr<Object_08C73724_1> a1, u32 a2)) {
-    const Ptr<u8> data = a1->f0;
-    return func_08C7366C(game, a0, data, a2, word(game, data - 0xCu));
+// Tail call 0x08C7366C with the characters of `string` and its length word (-0xC from the characters).
+GT_FUNCTION(0x08C73724u, func_08C73724, Word, (Game &game, u32 self, Ptr<Object_08C73724_1> string, u32 bound)) {
+    const Ptr<u8> characters = string->f0;
+    return func_08C7366C(game, self, characters, bound, word(game, characters - 0xCu));
 }
 
-// Tail call 0x08C73920 with a1 = the characters of the string at a1 and a3 = its length word (-0xC from the characters).
-GT_FUNCTION(0x08C739C4u, func_08C739C4, Word, (Game &game, u32 a0, Ptr<Object_08C739C4_1> a1, u32 a2, u32, u32, u32, u32, u32)) {
-    const Ptr<Object_08838DA8_1> data = a1->f0;
-    return func_08C73920(game, a0, data, a2, word(game, data - 0xCu));
+// Tail call 0x08C73920 with the characters of `string` and its length word (-0xC from the characters).
+GT_FUNCTION(0x08C739C4u, func_08C739C4, Word, (Game &game, u32 self, Ptr<Object_08C739C4_1> string, u32 position, u32, u32, u32, u32, u32)) {
+    const Ptr<Object_08838DA8_1> characters = string->f0;
+    return func_08C73920(game, self, characters, position, word(game, characters - 0xCu));
 }
 
 } // namespace gt::game

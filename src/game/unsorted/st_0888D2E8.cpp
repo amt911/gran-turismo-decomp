@@ -28,9 +28,9 @@ using namespace st_0888D2E8;
 // For each of the count halfword keys: when 0x088DB2C8(self->+4, key) finds the key, 0x0888D088 runs with the
 // entry's +0x70 value; otherwise self's virtual slot 0x6C runs with the key pointer. low/high are the low bytes
 // of t0/t1.
-GT_FUNCTION(0x0888D2E8u, func_0888D2E8, Void, (Game &game, Ptr<Object_0888B1F8> self, u32 second, Ptr<u16> keys, u32 count, u32 a4, u32 a5)) {
-    const u32 low = a4 & 0xFFu;
-    const u32 high = a5 & 0xFFu;
+GT_FUNCTION(0x0888D2E8u, func_0888D2E8, Void, (Game &game, Ptr<Object_0888B1F8> self, u32 second, Ptr<u16> keys, u32 count, u32 low_word, u32 high_word)) {
+    const u32 low = low_word & 0xFFu;
+    const u32 high = high_word & 0xFFu;
     if (signed_of(count) <= 0) return;
     GT_FRAME(0x40u);
     const u32 slot = frame.at(0u);
@@ -48,8 +48,8 @@ GT_FUNCTION(0x0888D2E8u, func_0888D2E8, Void, (Game &game, Ptr<Object_0888B1F8> 
 
 // Looks up the object at *(self + 4) for key first and sets bit 0 (flag zero) or bit 1 of its byte +0x198; the
 // flag-zero path also queues a 0x18-tagged record (second at +8, first at +0xC) through 0x088936A4.
-GT_FUNCTION(0x0888D82Cu, func_0888D82C, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second, u32 a3)) {
-    const u32 flag = a3 & 0xFFu;
+GT_FUNCTION(0x0888D82Cu, func_0888D82C, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0xB0u);
     if (flag == 0u) {
         const Ptr<Object_0888D82C_object> object = func_088DA788(game, self->f4, first);
@@ -65,14 +65,14 @@ GT_FUNCTION(0x0888D82Cu, func_0888D82C, Word, (Game &game, Ptr<Object_0888B1F8> 
 }
 
 // Initializes self: vtable 0x08CC1B78 at +0, the six arguments at +4..+0x18, and zeros at +0x34 and +0x1C..+0x2C.
-GT_FUNCTION(0x0888E77Cu, func_0888E77C, Void, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_08865F04_2> a1, Ptr<Object_0888E77C_2> a2, u32 a3, Ptr<Object_0888E77C_4> a4, Ptr<Object_08865F04_2> a5, Ptr<Object_08865F04_4> a6)) {
+GT_FUNCTION(0x0888E77Cu, func_0888E77C, Void, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_08865F04_2> field_4, Ptr<Object_0888E77C_2> field_8, u32 field_C, Ptr<Object_0888E77C_4> field_10, Ptr<Object_08865F04_2> field_14, Ptr<Object_08865F04_4> field_18)) {
     self->f0 = pointer_cast<Object_0888D088_table>(methods_08CC1B78);
-    self->f4 = a1;
-    self->f8 = a2;
-    self->fC = a3;
-    self->f10 = a4;
-    self->f14 = a5;
-    self->f18 = a6;
+    self->f4 = field_4;
+    self->f8 = field_8;
+    self->fC = field_C;
+    self->f10 = field_10;
+    self->f14 = field_14;
+    self->f18 = field_18;
     self->f34 = 0u;
     self->f1C = 0u;
     self->f20 = 0u;

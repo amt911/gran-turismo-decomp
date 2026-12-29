@@ -21,13 +21,13 @@ namespace gt::game {
 
 using namespace structured;
 
-// Reads the float at P+0x40+index*0x40+0x14, where P = 0x088C541C(a0, 4) is an entry of kind >= 6 and `key` (a1) picks
+// Reads the float at P+0x40+index*0x40+0x14, where P = 0x088C541C(self, 4) is an entry of kind >= 6 and `key` (a1) picks
 // the index through the table 0x08C89E7C; stores it at `out` (a2). v0 = 1 when stored, else 0; v1 = P, or the table address
 // once the table was reached.
-GT_FUNCTION(0x088C54ACu, func_088C54AC, Word, (Game &game, Ptr<Object_088C541C> a0, u32 key, Ptr<float> out)) {
+GT_FUNCTION(0x088C54ACu, func_088C54AC, Word, (Game &game, Ptr<Object_088C541C> self, u32 key, Ptr<float> out)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const Ptr<Object_088C54AC_entry> entry = func_088C541C(game, a0, 4u);
+    const Ptr<Object_088C54AC_entry> entry = func_088C541C(game, self, 4u);
     if (entry == 0u) {
         return 0u;
     }
@@ -60,12 +60,12 @@ GT_FUNCTION(0x088C54ACu, func_088C54AC, Word, (Game &game, Ptr<Object_088C541C> 
     return 1u;
 }
 
-// f0 = the float at +0x14 of entry (a1 + 3) of the table 0x088C541C(a0, 4) (64-byte entries from table + 0x40) when the
+// f0 = the float at +0x14 of entry (a1 + 3) of the table 0x088C541C(self, 4) (64-byte entries from table + 0x40) when the
 // entry is in range, else 0.0.
-GT_FUNCTION(0x088C55FCu, func_088C55FC, Float, (Game &game, Ptr<Object_088C541C> a0, u32 index)) {
+GT_FUNCTION(0x088C55FCu, func_088C55FC, Float, (Game &game, Ptr<Object_088C541C> self, u32 index)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    const Ptr<Object_088C55FC_table> table = func_088C541C(game, a0, 4u);
+    const Ptr<Object_088C55FC_table> table = func_088C541C(game, self, 4u);
     if (table != 0u) {
         const Ptr<Object_088C55FC_rows> rows = address_of(table->f40);
         if (rows != 0u) {

@@ -51,11 +51,11 @@ using namespace st_08BEC948;
 // Prepares through 0x08AA2A30(t0), makes two virtual calls from the self tables at +0x14/+0x18 and +0x1C/+0x20, copies the
 // float pair the second returns into a stack holder, calls 0x08BE90D8(sp, sp+4), resets out from sp unless out == sp and
 // destroys the stack holder.
-GT_FUNCTION(0x08BEC948u, func_08BEC948, Word, (Game &game, Ptr<Object_08BEC948> self, u32 out, Ptr<Object_08BEC948_2> pointer, u32, u32 a4)) {
+GT_FUNCTION(0x08BEC948u, func_08BEC948, Word, (Game &game, Ptr<Object_08BEC948> self, u32 out, Ptr<Object_08BEC948_2> pointer, u32, u32 prepare_input)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08BE90D8_1, local_4, 4u);
-    const u32 prepared = func_08AA2A30(game, a4);
+    const u32 prepared = func_08AA2A30(game, prepare_input);
     const u32 member = self->f18;
     const u32 object = pointer->f0;
     const u32 adjust = self->f14;

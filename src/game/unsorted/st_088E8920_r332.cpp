@@ -15,9 +15,9 @@ namespace gt::game {
 using namespace structured;
 
 // Whether the object (a0) may act: marked (+0x2B4), state 1 (+4), then either (+0x1C is 1) no mirror (+0x2E4) or one
-// with byte +3 set, or (otherwise) byte +0x10 set; finally force (a1) or byte +0x2B7 clear.
-GT_FUNCTION(0x088E8920u, func_088E8920, Word, (Game &game, Ptr<Object_088E7E94> self, u32 a1)) {
-    const u32 force = a1 & 0xFFu;
+// with byte +3 set, or (otherwise) byte +0x10 set; finally force (force_word) or byte +0x2B7 clear.
+GT_FUNCTION(0x088E8920u, func_088E8920, Word, (Game &game, Ptr<Object_088E7E94> self, u32 force_word)) {
+    const u32 force = force_word & 0xFFu;
     if (self->f2B4 == 0u || self->f4 != 1u) {
         return 0u;
     }
@@ -145,8 +145,6 @@ GT_FUNCTION(0x088EE010u, func_088EE010, Word, (Game &game, Ptr<Object_088ECF3C> 
 // closed (byte +0x1A) or the next write index (+0x19, modulo 4) equals the byte +0x18; then tail-calls the unlock.
 GT_FUNCTION(0x088EE154u, func_088EE154, Word, (Game &game, Ptr<Object_088EC56C_2> self, u32 value)) {
     const u32 lock = self + 0xC4u;
-    Ptr<Object_088ECA38_kept_v1> ring = 0u;
-    u32 limit = 0u;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088ECA38_kept_v1> present = self->f11C;
@@ -154,12 +152,12 @@ GT_FUNCTION(0x088EE154u, func_088EE154, Word, (Game &game, Ptr<Object_088EC56C_2
             return present;
         }
         gt_libc_page_heap_heap_lock(game, lock);
-        ring = self->f11C;
+        const Ptr<Object_088ECA38_kept_v1> ring = self->f11C;
         const u32 closed = ring->f1A;
         if (closed != 0u) {
         } else {
             const u32 index = ring->f19;
-            limit = ring->f18;
+            const u32 limit = ring->f18;
             const u32 next = (index + 1u) & 3u;
             if (next != limit) {
                 ring->f10[index] = value;

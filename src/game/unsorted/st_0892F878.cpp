@@ -33,16 +33,16 @@ using namespace structured;
 using namespace st_0892F878;
 
 // The 64-bit value at +8 of entry `index` (16 bytes each) of the table at object+0x10.
-GT_FUNCTION(0x0892F878u, func_0892F878, DoubleWord, (Game &game, Ptr<Object_0892C4B8_1> a0, u32 a1)) {
-    const Ptr<Object_0892F868_target> table = a0->f10;
-    const Ptr<Object_0892F878_entry> entry = address_of(table->f0[a1]);
+GT_FUNCTION(0x0892F878u, func_0892F878, DoubleWord, (Game &game, Ptr<Object_0892C4B8_1> self, u32 index)) {
+    const Ptr<Object_0892F868_target> table = self->f10;
+    const Ptr<Object_0892F878_entry> entry = address_of(table->f0[index]);
     return pair(entry->f8, entry->fC);
 }
 
 // The word at +0x10 of entry `index` (16 bytes each) of the table at object+0x10.
-GT_FUNCTION(0x0892F890u, func_0892F890, Word, (Game &game, Ptr<Object_0892C4B8_1> a0, u32 a1)) {
-    const Ptr<Object_0892F868_target> table = a0->f10;
-    return table->f10[a1].f0;
+GT_FUNCTION(0x0892F890u, func_0892F890, Word, (Game &game, Ptr<Object_0892C4B8_1> self, u32 index)) {
+    const Ptr<Object_0892F868_target> table = self->f10;
+    return table->f10[index].f0;
 }
 
 // A field of the record of the entry that 0x0892F95C finds for (a0, kind = a1, a2); the kind picks the field.
@@ -119,11 +119,11 @@ GT_FUNCTION(0x08930170u, func_08930170, DoubleWord, (Game &game, Ptr<Object_0883
     return func_08930110(game, object);
 }
 
-// A quarter (rounded toward zero) of the word at +8 of the stack block that 0x08930D20(a0, a1, block) fills.
-GT_FUNCTION(0x08930DD8u, SpecDB_get_car_sell_price, Word, (Game &game, u32 a0, u32 a1)) {
+// A quarter (rounded toward zero) of the word at +8 of the stack block that 0x08930D20(pair, a1, block) fills.
+GT_FUNCTION(0x08930DD8u, SpecDB_get_car_sell_price, Word, (Game &game, u32 pair, u32 a1)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08930D20(game, a0, a1, &local_0);
+    func_08930D20(game, pair, a1, &local_0);
     return static_cast<u32>(s32_at(game, frame.at(8u)) / 4);
 }
 
@@ -141,20 +141,20 @@ GT_FUNCTION(0x08930F8Cu, func_08930F8C, Word, (Game &game, Ptr<Object_08930F8C> 
 }
 
 // Ten times the byte at +0x89 of the record at object+4.
-GT_FUNCTION(0x089318C4u, func_089318C4, Word, (Game &game, Ptr<Object_089318C4> a0)) {
-    const Ptr<Object_089318C4_record> record = a0->f4;
+GT_FUNCTION(0x089318C4u, func_089318C4, Word, (Game &game, Ptr<Object_089318C4> self)) {
+    const Ptr<Object_089318C4_record> record = self->f4;
     return record->f89 * 10u;
 }
 
 // Ten times the byte at +0x5E of the record at object+4.
-GT_FUNCTION(0x089318DCu, func_089318DC, Word, (Game &game, Ptr<Object_089318DC> a0)) {
-    const Ptr<Object_089318DC_record> record = a0->f4;
+GT_FUNCTION(0x089318DCu, func_089318DC, Word, (Game &game, Ptr<Object_089318DC> self)) {
+    const Ptr<Object_089318DC_record> record = self->f4;
     return record->f5E * 10u;
 }
 
 // The 64-bit value at +8 of the record at object+4.
-GT_FUNCTION(0x08931900u, func_08931900, DoubleWord, (Game &game, Ptr<Object_08930F8C> a0)) {
-    const Ptr<Object_08931900_record> record = a0->f4;
+GT_FUNCTION(0x08931900u, func_08931900, DoubleWord, (Game &game, Ptr<Object_08930F8C> self)) {
+    const Ptr<Object_08931900_record> record = self->f4;
     return pair(record->f8, record->fC);
 }
 

@@ -82,9 +82,9 @@ GT_FUNCTION(0x08C55D88u, func_08C55D88, Void, (Game &game, Ptr<Object_08C55664> 
 }
 
 // Format-string scanner over [t1, t2): plain characters go to the stream of the {stream, failed} state at a1; each '%'
-// conversion (optionally modified by E or O) goes to virtual +8 of a0 with a2, a3 and t0. Returns the state's stream.
-GT_FUNCTION(0x08C5BA40u, func_08C5BA40, DoubleWord, (Game &game, u32 out, Ptr<Object_08C5BA40_1> state, Ptr<Object_08C5BA40_2> source, u32 a3, u32 extra, Ptr<s8> cursor, u32 end)) {
-    const u32 fill = static_cast<u32>(static_cast<s8>(a3));
+// conversion (optionally modified by E or O) goes to virtual +8 of a0 with a2, fill_character and t0. Returns the state's stream.
+GT_FUNCTION(0x08C5BA40u, func_08C5BA40, DoubleWord, (Game &game, u32 out, Ptr<Object_08C5BA40_1> state, Ptr<Object_08C5BA40_2> source, u32 fill_character, u32 extra, Ptr<s8> cursor, u32 end)) {
+    const u32 fill = static_cast<u32>(static_cast<s8>(fill_character));
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u8, local_C, 0xCu);

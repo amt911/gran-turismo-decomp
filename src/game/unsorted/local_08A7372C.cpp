@@ -46,13 +46,13 @@ u32 field_at(Runtime &rt, u32 address, Field kind) {
     return 0u;
 }
 
-u32 divide_through(Game &game, u32 self, u32 out, u32 a3, u32 vtable_offset, u32 guard_text, Field kind, bool is_signed, bool quotient, u32 builder) {
+u32 divide_through(Game &game, u32 self, u32 out, u32 arguments, u32 vtable_offset, u32 guard_text, Field kind, bool is_signed, bool quotient, u32 builder) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    u32 holder = word(game, a3);
+    u32 holder = word(game, arguments);
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, vtable_offset, {holder});
-    holder = word(game, a3);
+    holder = word(game, arguments);
     const u32 dividend = field_at(game, self + 0x14u, kind);
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 divisor = call_virtual(game, holder, vtable_offset, {holder}).v0;
@@ -71,8 +71,8 @@ u32 divide_through(Game &game, u32 self, u32 out, u32 a3, u32 vtable_offset, u32
 
 } // namespace
 
-GT_FUNCTION(0x08A7372Cu, func_08A7372C, Word, (Game &game, u32 self, u32 out, u32, Ptr<Object_08A7372C_3> a3)) {
-    return divide_through(game, self, out, a3, 0x38u, text_08CB0BA8, Field::SignedHalf, true, true, 0x08A85B1Cu);
+GT_FUNCTION(0x08A7372Cu, func_08A7372C, Word, (Game &game, u32 self, u32 out, u32, Ptr<Object_08A7372C_3> arguments)) {
+    return divide_through(game, self, out, arguments, 0x38u, text_08CB0BA8, Field::SignedHalf, true, true, 0x08A85B1Cu);
 }
 
 } // namespace gt::game

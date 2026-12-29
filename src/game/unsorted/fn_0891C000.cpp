@@ -113,12 +113,11 @@ GT_FUNCTION(0x0891C4D8u, func_0891C4D8, Void, (Game &game, Ptr<Object_0891A568> 
 // func_0891C528 (a0 = object): func_08926D60(object) touches the base vtable, 0x08CC5BF0 replaces it, func_08B62344(0xF0)
 // allocates the member initialised by func_0891C35C and kept at +0x1F8; v0 is that call's.
 GT_FUNCTION(0x0891C528u, func_0891C528, Word, (Game &game, Ptr<Object_0891A568> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_08926D60(game, address_of(self->f0));
     self->f0 = methods_08CC5BF0;
     const Ptr<Object_0891A698> block = static_cast<u32>(func_08B62344(game, 0xF0u));
-    result = func_0891C35C(game, block);
+    const u32 result = func_0891C35C(game, block);
     self->f1F8 = block;
     return result;
 }
@@ -184,12 +183,12 @@ GT_FUNCTION(0x0891C6C0u, func_0891C6C0, Void, (Game &game, Ptr<Object_0891C6A0> 
 }
 
 // func_0891C6F4(this) -> 1 when func_089273B4(the object at +0x1E0) holds, else the word at 0x08C8A87C.
-GT_FUNCTION(0x0891C6F4u, func_0891C6F4, Word, (Game &game, Ptr<Object_0891C6A0> a0)) {
+GT_FUNCTION(0x0891C6F4u, func_0891C6F4, Word, (Game &game, Ptr<Object_0891C6A0> self)) {
     constexpr u32 kFallbackA87C = &g_08C8A87C;
     u32 result;
     {
         GT_FRAME(0x10u);
-        result = func_089273B4(game, a0->f1E0);
+        result = func_089273B4(game, self->f1E0);
     }
     return result != 0u ? 1u : word(game, kFallbackA87C);
 }
@@ -468,15 +467,15 @@ GT_FUNCTION(0x0891E5BCu, func_0891E5BC, Void, (Game &game, Ptr<float> out, Ptr<O
     func_0891E2A8(game, out, target, frame.at(0xC0u), scale);
 }
 
-// 0x0891EB20(self = a0, ramp = a1, flag = a2): advances the four-phase ramp held on `ramp` (float value at +0x218,
+// 0x0891EB20(self = a0, ramp = a1, flag = listed): advances the four-phase ramp held on `ramp` (float value at +0x218,
 // phase at +0x21C, "started" flag at +0x220, row at +0x224, table selector at +0x228), clamps the progress to 1.0 and
 // calls 0x0891E2A8(self, ramp, &copy, progress) with one 0x48-byte row of the table the selector picks
 // (1: 0x08CF2604, 2: 0x08CF252C, 3: 0x08CF2454, else 0x08CF26DC), row `ramp->+0x224`, copied onto the frame. Phase 0
 // with a negative row first draws a seed (0x08B1ED60(0x08CF28A8) -> 0x08B1EFF8 -> x4, trunc.w.s) into +0x228, or 3 when
 // the flag byte is set; phase 3 clears the ramp's +0x1E0 side (0x089281E4) and moves to phase 4. v0 = self.
 // The compared cases need a1 = a ramp object whose +0x218..+0x228 and +0x1E0 live in guest memory (shapes: a1 struct 576).
-GT_FUNCTION(0x0891EB20u, func_0891EB20, Void, (Game &game, Ptr<float> self, Ptr<Object_0891C6A0> ramp, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x0891EB20u, func_0891EB20, Void, (Game &game, Ptr<float> self, Ptr<Object_0891C6A0> ramp, u32 listed)) {
+    const u32 flag = listed & 0xFFu;
     Frame frame(game, 0x70u);
     const u32 state = ramp->f21C;
     float progress = 0.0f;
@@ -647,10 +646,10 @@ GT_FUNCTION(0x0891F6CCu, func_0891F6CC, Word, (Game &game, Ptr<Object_0891C6A0> 
 
 // func_0891FC94(this, a, b): constructor — base func_08925FE4(this, a, b), vtable 0x08CC5F00, +0x8 = b,
 // +0xC cleared.
-GT_FUNCTION(0x0891FC94u, func_0891FC94, Void, (Game &game, Ptr<Object_0891FC94> self, u32 a1, Ptr<Object_0891FC34_3> b)) {
+GT_FUNCTION(0x0891FC94u, func_0891FC94, Void, (Game &game, Ptr<Object_0891FC94> self, u32 value, Ptr<Object_0891FC34_3> b)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08925FE4(game, pointer_cast<Object_08925FE4>(self), a1);
+        (void)func_08925FE4(game, pointer_cast<Object_08925FE4>(self), value);
     }
     self->f8 = b;
     self->f0 = methods_08CC5F00;
@@ -658,10 +657,10 @@ GT_FUNCTION(0x0891FC94u, func_0891FC94, Void, (Game &game, Ptr<Object_0891FC94> 
 }
 
 // func_0891FCD8(this, a, b, c): func_08925FE4(this, a), +0x8 = c, vtable 0x08CC5FE0, +0xC = b.
-GT_FUNCTION(0x0891FCD8u, func_0891FCD8, Void, (Game &game, Ptr<Object_0891FCD8> self, Ptr<Object_0891FC34> a1, Ptr<Object_0891FC34_2> b, Ptr<Object_0891FC34_3> c)) {
+GT_FUNCTION(0x0891FCD8u, func_0891FCD8, Void, (Game &game, Ptr<Object_0891FCD8> self, Ptr<Object_0891FC34> value, Ptr<Object_0891FC34_2> b, Ptr<Object_0891FC34_3> c)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08925FE4(game, pointer_cast<Object_08925FE4>(self), a1);
+        (void)func_08925FE4(game, pointer_cast<Object_08925FE4>(self), value);
     }
     self->f8 = c;
     self->f0 = methods_08CC5FE0;
@@ -669,10 +668,10 @@ GT_FUNCTION(0x0891FCD8u, func_0891FCD8, Void, (Game &game, Ptr<Object_0891FCD8> 
 }
 
 // func_0891FD28(this, a, b): func_08925FE4(this, a), +0x8 = b, vtable 0x08CC5FA0.
-GT_FUNCTION(0x0891FD28u, func_0891FD28, Void, (Game &game, Ptr<Object_0891FD28> self, u32 a1, Ptr<Object_0891FC34_3> b)) {
+GT_FUNCTION(0x0891FD28u, func_0891FD28, Void, (Game &game, Ptr<Object_0891FD28> self, u32 value, Ptr<Object_0891FC34_3> b)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08925FE4(game, pointer_cast<Object_08925FE4>(self), a1);
+        (void)func_08925FE4(game, pointer_cast<Object_08925FE4>(self), value);
     }
     self->f8 = b;
     self->f0 = methods_08CC5FA0;
@@ -699,8 +698,8 @@ GT_FUNCTION(0x0891FF24u, func_0891FF24, Void, (Game &game, Ptr<Object_0891FC34_3
 }
 
 // Classifies the state at +0x1FC through the original's jump table.
-GT_FUNCTION(0x0891FFCCu, func_0891FFCC, Word, (Game &game, Ptr<Object_0891FC34_3> a0)) {
-    const u32 state = a0->f1FC;
+GT_FUNCTION(0x0891FFCCu, func_0891FFCC, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
+    const u32 state = self->f1FC;
     u32 result = 2u;
     if (state < 0x22u) {
         const u32 target = methods_08C8A648[state];

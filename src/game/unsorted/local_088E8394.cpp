@@ -120,16 +120,12 @@ u32 apply_stream_value_twice(Game &game, u32 self, u32 stream, u32 first, u32 se
 // 0x088E7EA0 returns (byte +5 set) has the link's +0x14 word as its first word, not equal to the kind: stores that word into *a1 and
 // returns 1, unless the word is 1, where it returns 1 only when the object's byte +4 equals the link's byte +0x3F. Otherwise 0.
 GT_FUNCTION(0x088E8394u, func_088E8394, Word, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088E8394_1> out)) {
-    Ptr<Object_088E8394_answer> answer = 0u;
     GT_FRAME(0x20u);
     u32 result = 0u;
     const Ptr<Object_088E82AC_mirror> link = pointer_cast<Object_088E82AC_mirror>(self->f2E4);
     const u32 kind = self->f4;
     if (link != 0u && kind != 3u && sext(link->f0, 8) != 0xFFFFFFFFu && sext(link->f37, 8) != 0u) {
-        {
-            const Ptr<Object_088E8394_answer> result = func_088E7EA0(game, self);
-            answer = result;
-        }
+        const Ptr<Object_088E8394_answer> answer = func_088E7EA0(game, self);
         const Ptr<Object_088E8394_answer> object = answer;
         if (object != 0u && sext(object->f5, 8) != 0u) {
             const u32 expected = link->f14;

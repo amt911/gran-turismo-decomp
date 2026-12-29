@@ -45,50 +45,50 @@ using namespace structured;
 using namespace st_08A63C5C;
 
 // Writes the tag byte at +4 (clearing the upper bits of that word), a byte value at +8 and the vtable at +0.
-static u32 init_byte_value_811(Game &game, u32 object, u32 a1, u32 tag, u32 vtable) {
+static u32 init_byte_value_811(Game &game, u32 object, u32 byte_value, u32 tag, u32 vtable) {
     put8(game, object + 4u, tag);
     const u32 header = word(game, object + 4u) & 0xFFu;
-    put8(game, object + 8u, a1);
+    put8(game, object + 8u, byte_value);
     put(game, object + 4u, header);
     put(game, object, vtable);
     return vtable;
 }
 
-// Sets the tag byte (a1) and vtable 0x08CD2868 of the object in a0, then continues in 0x08A6972C on object+8 with a2.
-GT_FUNCTION(0x08A644FCu, func_08A644FC, Void, (Game &game, Ptr<Object_08A644FC> object, u32 a1, Ptr<u32> a2)) {
-    put8(game, object + 4u, a1);
+// Sets the tag byte (tag) and vtable 0x08CD2868 of the object in a0, then continues in 0x08A6972C on object+8 with source.
+GT_FUNCTION(0x08A644FCu, func_08A644FC, Void, (Game &game, Ptr<Object_08A644FC> object, u32 tag, Ptr<u32> source)) {
+    put8(game, object + 4u, tag);
     const u32 header = object->f4 & 0xFFu;
     object->f0 = methods_08CD2868;
     object->f4 = header;
-    func_08A6972C(game, address_of(object->f8), a2);
+    func_08A6972C(game, address_of(object->f8), source);
 }
 
-// Sets the tag byte (a1) and vtable 0x08CD2868 of the object in a0, then continues in 0x08A6972C on object+8 with a2.
-GT_FUNCTION(0x08A64528u, func_08A64528, Word, (Game &game, Ptr<Object_08A644FC> object, u32 a1, Ptr<u32> a2)) {
-    put8(game, object + 4u, a1);
+// Sets the tag byte (tag) and vtable 0x08CD2868 of the object in a0, then continues in 0x08A6972C on object+8 with source.
+GT_FUNCTION(0x08A64528u, func_08A64528, Word, (Game &game, Ptr<Object_08A644FC> object, u32 tag, Ptr<u32> source)) {
+    put8(game, object + 4u, tag);
     const u32 header = object->f4 & 0xFFu;
     object->f0 = methods_08CD2868;
     object->f4 = header;
-    return func_08A6972C(game, address_of(object->f8), a2);
+    return func_08A6972C(game, address_of(object->f8), source);
 }
 
 // Sets tag 0x22 and vtable 0x08CD2DE0 of the object in a0, then continues in 0x08A6972C on object+8.
-GT_FUNCTION(0x08A66AD0u, func_08A66AD0, Void, (Game &game, Ptr<Object_08A627A8> object, Ptr<u32> a1)) {
+GT_FUNCTION(0x08A66AD0u, func_08A66AD0, Void, (Game &game, Ptr<Object_08A627A8> object, Ptr<u32> source)) {
     put8(game, object + 4u, 0x22u);
     const u32 header = object->f4 & 0xFFu;
     object->f0 = methods_08CD2DE0;
     object->f4 = header;
-    func_08A6972C(game, address_of(object->f8), a1);
+    func_08A6972C(game, address_of(object->f8), source);
 }
 
-// Constructs the value object in a0: tag 0x41, the byte a1 at +8, vtable 0x08CD35E8.
-GT_FUNCTION(0x08A68B2Cu, func_08A68B2C, Word, (Game &game, Ptr<Object_08A68B2C> object, u32 a1)) {
-    return init_byte_value_811(game, object, a1, 0x41u, methods_08CD35E8);
+// Constructs the value object in a0: tag 0x41, the byte byte_value at +8, vtable 0x08CD35E8.
+GT_FUNCTION(0x08A68B2Cu, func_08A68B2C, Word, (Game &game, Ptr<Object_08A68B2C> object, u32 byte_value)) {
+    return init_byte_value_811(game, object, byte_value, 0x41u, methods_08CD35E8);
 }
 
-// Constructs the value object in a0: tag 0x41, the byte a1 at +8, vtable 0x08CD35E8.
-GT_FUNCTION(0x08A68B54u, func_08A68B54, Void, (Game &game, Ptr<Object_08A63714> object, u32 a1)) {
-    init_byte_value_811(game, object, a1, 0x41u, methods_08CD35E8);
+// Constructs the value object in a0: tag 0x41, the byte byte_value at +8, vtable 0x08CD35E8.
+GT_FUNCTION(0x08A68B54u, func_08A68B54, Void, (Game &game, Ptr<Object_08A63714> object, u32 byte_value)) {
+    init_byte_value_811(game, object, byte_value, 0x41u, methods_08CD35E8);
 }
 
 // Calls 0x08A68DA4 with the fixed arguments 1 and 0xFFFF.

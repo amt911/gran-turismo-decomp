@@ -18,14 +18,14 @@ namespace {
 // assigned from it and the temporary released.
 // reread_after_call: the asm reloads the halves at sp+0xA and sp+0xC (`lhu`) after the member's virtual call, so a
 // callee that writes them is seen; the cached values are only right when nothing can write them in between.
-u32 set_three_halves(Game &game, u32 output, u32 a1, s32 mode, u32 other, unsigned slot, bool reread_after_call = false) {
+u32 set_three_halves(Game &game, u32 output, u32 source, s32 mode, u32 other, unsigned slot, bool reread_after_call = false) {
     u32 halves[3]{};
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u16, local_A, 0xAu);
     GT_LOCAL(u16, local_C, 0xCu);
     GT_LOCAL(u32, temporary, 4u);  // s3
-    func_08847008(game, &temporary, a1);
+    func_08847008(game, &temporary, source);
     const u32 object = temporary;  // s0
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08846E50(game, object);
@@ -56,8 +56,8 @@ u32 set_three_halves(Game &game, u32 output, u32 a1, s32 mode, u32 other, unsign
 
 } // namespace
 
-GT_FUNCTION(0x0884AD3Cu, MRaceParameter_packet_timeout_interval, Word, (Game &game, u32 output, u32 a1, s32 mode, Ptr<Object_0884AD3C_3> other)) {
-    return set_three_halves(game, output, a1, mode, other, 0u, true);
+GT_FUNCTION(0x0884AD3Cu, MRaceParameter_packet_timeout_interval, Word, (Game &game, u32 output, u32 source, s32 mode, Ptr<Object_0884AD3C_3> other)) {
+    return set_three_halves(game, output, source, mode, other, 0u, true);
 }
 
 } // namespace gt::game

@@ -35,9 +35,9 @@ using namespace structured;
 // func_089E4F44(self, unused, event): if func_0896EFAC(self) is non-zero returns it; else reads the key at event+0x28 and for
 // the keys 0xFEE4-0xFEE7/0xFF51/0xFF53/0xFF96/0xFF98 stores self[0x1AC] = func_089E4EA0(self), and for
 // 0xFEE4-0xFEE7/0xFF52/0xFF54/0xFF97/0xFF99 stores self[0x1B0] = func_089E4EC8(self); returns 1 if either was stored, else 0.
-GT_FUNCTION(0x089E4F44u, func_089E4F44, Word, (Game &game, Ptr<Object_0899AFCC> self, u32 a1, Ptr<Object_089E4F44_2> event)) {
+GT_FUNCTION(0x089E4F44u, func_089E4F44, Word, (Game &game, Ptr<Object_0899AFCC> self, u32 item, Ptr<Object_089E4F44_2> event)) {
     GT_FRAME(0x10u);
-    const u32 busy = func_0896EFAC(game, pointer_cast<Object_0896ED94>(self), a1, event);
+    const u32 busy = func_0896EFAC(game, pointer_cast<Object_0896ED94>(self), item, event);
     if (busy != 0u) {
         return busy;
     }
@@ -149,11 +149,11 @@ GT_FUNCTION(0x089E68F8u, func_089E68F8, Word, (Game &game, Ptr<Object_0899AFCC> 
     return func_0899AFCC(game, self);
 }
 
-// func_089E8340(self, a1, a2): index = func_089E4DE0(self, a1, a2); if index is in [0, func_089E6B00(self)) returns the
+// func_089E8340(self, index_word, row): index = func_089E4DE0(self, index_word, row); if index is in [0, func_089E6B00(self)) returns the
 // float at func_089E5A1C(self, index)+0x1C, otherwise self[0x164].
-GT_FUNCTION(0x089E8340u, func_089E8340, Float, (Game &game, Ptr<Object_089699D8> self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x089E8340u, func_089E8340, Float, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row)) {
     GT_FRAME(0x10u);
-    const s32 index = static_cast<s32>(func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), a1, a2));
+    const s32 index = static_cast<s32>(func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), index_word, row));
     if (index < 0) {
         return self->f150.f14;
     }
@@ -165,11 +165,11 @@ GT_FUNCTION(0x089E8340u, func_089E8340, Float, (Game &game, Ptr<Object_089699D8>
     return entry->f1C;
 }
 
-// func_089E83A4(self, a1, a2): index = func_089E4DE0(self, a1, a2); if index is in [0, func_089E6B00(self)) returns the
+// func_089E83A4(self, index_word, row): index = func_089E4DE0(self, index_word, row); if index is in [0, func_089E6B00(self)) returns the
 // float at func_089E5A1C(self, index)+0x18, otherwise self[0x160].
-GT_FUNCTION(0x089E83A4u, func_089E83A4, Float, (Game &game, Ptr<Object_089699D8> self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x089E83A4u, func_089E83A4, Float, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row)) {
     GT_FRAME(0x10u);
-    const s32 index = static_cast<s32>(func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), a1, a2));
+    const s32 index = static_cast<s32>(func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), index_word, row));
     if (index < 0) {
         return self->f150.f8[0u].f8;
     }
@@ -273,10 +273,10 @@ GT_FUNCTION(0x089EF8A8u, func_089EF8A8, Void, (Game &game, Ptr<Object_089EDA30> 
 // func_089F0054(object): func_08B855E0(object+0x23C); builds a scratch holder at sp with func_089E4C14(sp, 0x08CF6ED8);
 // unless object+0x244 is that scratch, assigns it with func_08A5BAD8(object+0x244, *sp); destroys the scratch; clears
 // bit 7 of object[0x60] and returns that word.
-GT_FUNCTION(0x089F0054u, func_089F0054, Void, (Game &game, Ptr<Object_089F0054> object, Ptr<u32> a1)) {
+GT_FUNCTION(0x089F0054u, func_089F0054, Void, (Game &game, Ptr<Object_089F0054> object, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
-    func_08B855E0(game, address_of(object->f23C), a1);
+    func_08B855E0(game, address_of(object->f23C), source);
     const u32 entry = object + 0x244u;
     func_089E4C14(game, &slot, &g_08CF6ED8);
     if (entry != address_of(slot)) gt_core_holder_reset(game, entry, slot);

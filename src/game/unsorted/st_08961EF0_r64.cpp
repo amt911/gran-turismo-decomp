@@ -14,11 +14,11 @@ using namespace structured;
 
 // Object holder (argument 0): replaces it with a new Adhoc integer holding bit 9 of the word at +0x138 of the object that
 // 0x089A354C fetches.
-GT_FUNCTION(0x089A3FECu, MRootWindow_isClosed, Word, (Game &game, u32 self, Ptr<Object_0880B184_2> a1)) {
+GT_FUNCTION(0x089A3FECu, MRootWindow_isClosed, Word, (Game &game, u32 self, Ptr<Object_0880B184_2> window_holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, value, 0u);
     GT_LOCAL(u32, source, 4u);
-    func_089A354C(game, address_of(source), a1);
+    func_089A354C(game, address_of(source), window_holder);
     const Ptr<Object_089A3FEC_object> object = source;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 flag = bit_field(object->f138, 9u, 1u);

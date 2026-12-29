@@ -93,12 +93,12 @@ GT_FUNCTION(0x08B8A9E0u, func_08B8A9E0, Void, (Game &game, Ptr<Object_08B8A9E0> 
 
 // Makes a 0x18-byte object (vtable 0x08CBEB68, +0x14 = a3), wraps it in a smart pointer on the frame, hands that to
 // 0x08A7C5C8(a0, pointer) and destroys the pointer.
-GT_FUNCTION(0x08B8D470u, func_08B8D470, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32, u32 value)) {
+GT_FUNCTION(0x08B8D470u, func_08B8D470, Word, (Game &game, Ptr<Object_08808D54> owner, u32 text, u32, u32 value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A69B3C, name, 8u);
     GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
-    func_08A69B3C(game, &name, a1);
+    func_08A69B3C(game, &name, text);
     const Ptr<Object_08B8D388> object = func_08A5BC20(game, 0x18u, 4u);
     func_08A98220(game, address_of(object->f0), address_of(name));
     object->f0 = methods_08CBEB68;
@@ -142,10 +142,10 @@ GT_FUNCTION(0x08B90DB0u, func_08B90DB0, Void, (Game &game, Ptr<Object_088676F0_2
 }
 
 // Unguarded insertion into an ascending run of (float key, signed tag) records that ends at a0: the larger records move up one
-// place and the record at a1 goes into the hole.
-GT_FUNCTION(0x08B92A3Cu, func_08B92A3C, Void, (Game &game, Ptr<Object_08B92A3C> hole, Ptr<Object_08B92A3C_1> a1)) {
-    const float key = a1->f0;
-    const u32 tag = a1->f4;
+// place and the record at object goes into the hole.
+GT_FUNCTION(0x08B92A3Cu, func_08B92A3C, Void, (Game &game, Ptr<Object_08B92A3C> hole, Ptr<Object_08B92A3C_1> object)) {
+    const float key = object->f0;
+    const u32 tag = object->f4;
     for (;;) {
         const Ptr<Object_08B92A3C> previous = hole - 8u;
         const float previous_key = previous->f0;
@@ -168,10 +168,10 @@ GT_FUNCTION(0x08B92A3Cu, func_08B92A3C, Void, (Game &game, Ptr<Object_08B92A3C> 
     hole->f4 = tag;
 }
 
-// Quicksort partition of the (float key, signed tag) records in [a0, a1) around the pivot record at a2. Returns the cut.
-GT_FUNCTION(0x08B92AA4u, func_08B92AA4, Word, (Game &game, Ptr<Object_08B92AA4> up, u32 down, Ptr<Object_08B92AA4_2> a2)) {
-    const float pivot_key = a2->f0;
-    const s32 pivot_tag = a2->f4;
+// Quicksort partition of the (float key, signed tag) records in [a0, a1) around the pivot record at object. Returns the cut.
+GT_FUNCTION(0x08B92AA4u, func_08B92AA4, Word, (Game &game, Ptr<Object_08B92AA4> up, u32 down, Ptr<Object_08B92AA4_2> object)) {
+    const float pivot_key = object->f0;
+    const s32 pivot_tag = object->f4;
     for (;;) {
         float up_key = up->f0;
         while (up_key < pivot_key || (!(pivot_key < up_key) && signed_of(up->f4) < pivot_tag)) {

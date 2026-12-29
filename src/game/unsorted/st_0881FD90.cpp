@@ -67,12 +67,12 @@ GT_FUNCTION(0x08829538u, func_08829538, Void, (Game &game, Ptr<Object_0881B068> 
 }
 
 // When a2 > 0 (signed): fills a stack holder with 0x088297A8(holder), takes its object (null check 0x08A5BB7C), gets
-// 0x088294D0(object), destroys the holder (guest::holder_destroy) and passes the result with a1 = 0 to 0x0885E18C.
-GT_FUNCTION(0x088298E8u, MOrganizer_setBufferDecryptManager, Void, (Game &game, u32, u32 a1, s32 count)) {
+// 0x088294D0(object), destroys the holder (guest::holder_destroy) and passes the result with source = 0 to 0x0885E18C.
+GT_FUNCTION(0x088298E8u, MOrganizer_setBufferDecryptManager, Void, (Game &game, u32, u32 source, s32 count)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
     if (count <= 0) return;
-    func_088297A8(game, &holder, a1);
+    func_088297A8(game, &holder, source);
     const Ptr<Object_0881B068> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 item = func_088294D0(game, object);
@@ -83,11 +83,11 @@ GT_FUNCTION(0x088298E8u, MOrganizer_setBufferDecryptManager, Void, (Game &game, 
 // If a2 < 2 (signed) returns at once. Otherwise: takes an item from a stack holder via 0x088297A8/0x088294D0 (null checks
 // with 0x08A5BB7C), and if *a3 is set, a second item via 0x08847008/0x08846E50; then calls vtable+0x3C of the object at a3+4
 // and finally 0x0885F844(item, second item or 0, that result).
-GT_FUNCTION(0x0882B5ACu, MOrganizer_replaceNextGridWithSort, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_0882B5AC_3> pair)) {
+GT_FUNCTION(0x0882B5ACu, MOrganizer_replaceNextGridWithSort, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_0882B5AC_3> pair)) {
     GT_FRAME(0x30u);
     if (count < 2) return;
     GT_LOCAL(u32, probe, 4u);
-    func_088297A8(game, &probe, a1);
+    func_088297A8(game, &probe, source);
     const Ptr<Object_0881B068> object = probe;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885E41C> item = func_088294D0(game, object);

@@ -190,19 +190,19 @@ GT_FUNCTION(0x08A5AA18u, func_08A5AA18, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Variant dispatch (self, -, kind, cell): when kind == 1, fetches a handle into frame+0, calls the object [cell]'s virtual +0x50,
 // passes the handle, the call's two result words to 0x08A5D8D4 and releases the scratch slot. Otherwise v0 = 1.
-GT_FUNCTION(0x08A5DD38u, func_08A5DD38, Word, (Game &game, u32, u32 a1, u32 kind, Ptr<Object_08A5DD38_3> cell)) {
+GT_FUNCTION(0x08A5DD38u, func_08A5DD38, Word, (Game &game, u32, u32 source, u32 kind, Ptr<Object_08A5DD38_3> cell)) {
     {
         GT_FRAME(0x20u);
         GT_LOCAL(u32, scratch, 0u);
         if (kind == 1u) {
-            func_08A5DCF8(game, &scratch, a1);
+            func_08A5DCF8(game, &scratch, source);
             const Ptr<Object_08A5D8D4> handle = scratch;
             if (handle == 0u) gt_core_null_object_check(game);
             const u32 inner = cell->f0;
             if (inner == 0u) gt_core_null_object_check(game);
             const GuestResult both = call_virtual(game, inner, 0x50u, {inner});
             const u32 result = both.v0;
-            func_08A5D8D4(game, handle, a1, result, both.v1);
+            func_08A5D8D4(game, handle, source, result, both.v1);
             return gt_core_holder_destroy(game, &scratch);
         }
     }

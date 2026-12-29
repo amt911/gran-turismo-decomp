@@ -98,13 +98,12 @@ GT_FUNCTION(0x08ADF39Cu, func_08ADF39C, Word, (Game &game, u32 self, u32 first, 
 // For entry a0: drops the slot it holds (+0x22); when a2 > 0 takes a new one with 0x08ADA488(a1, a2, a3), and lets the
 // entry's table (+0x90, +0x1C) give two parameters for 0x08ADA644.
 GT_FUNCTION(0x08AE0830u, func_08AE0830, Word, (Game &game, u32 index, u32 first, s32 count, u32 third, u32, u32, u32, u32)) {
-    u32 result = 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08ADDF88> entry = func_08ADDCD4(game, index, text_08C91198);
     if (entry == 0u) return entry;
     const s32 held = entry->f22;
-    result = static_cast<u32>(held);
+    u32 result = static_cast<u32>(held);
     if (held >= 0) {
         func_08ADA528(game, static_cast<u32>(held));
         result = 0xFFFFFFFFu;

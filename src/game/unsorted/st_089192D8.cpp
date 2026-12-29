@@ -46,10 +46,9 @@ GT_FUNCTION(0x089192D8u, func_089192D8, Word, (Game &game, Ptr<Object_08918EF4> 
 
 // (a0 = object): runs 0x08926C2C(object), then stores 10.0f at object+0xA8; v0 is the call's result.
 GT_FUNCTION(0x0891A508u, func_0891A508, Word, (Game &game, Ptr<Object_0891A454> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    result = func_08926C2C(game, pointer_cast<Object_08926C2C>(self));
+    const u32 result = func_08926C2C(game, pointer_cast<Object_08926C2C>(self));
     self->fA8 = 10.0f;
     return result;
 }
@@ -63,25 +62,25 @@ GT_FUNCTION(0x0891A660u, func_0891A660, Word, (Game &game, Ptr<Object_0891A568> 
     return func_089262EC(game, pointer_cast<Object_089262EC>(self->f1F8));
 }
 
-// (a0 = owner): tail-calls virtual slot 0x14 on the member pointer at owner+0x1FC with the same arguments.
-GT_FUNCTION(0x0891C64Cu, func_0891C64C, Word, (Game &game, Ptr<Object_0891C614> a0)) {
-    const Ptr<Object_0891FC34_3> member = a0->f1FC;
+// (self = owner): tail-calls virtual slot 0x14 on the member pointer at owner+0x1FC with the same arguments.
+GT_FUNCTION(0x0891C64Cu, func_0891C64C, Word, (Game &game, Ptr<Object_0891C614> self)) {
+    const Ptr<Object_0891FC34_3> member = self->f1FC;
     const Ptr<Object_0891C64C_table> table = member->f0;
     low_word_before(game, table);
     return call_address(game, table->f14, {member}).v0;
 }
 
-// (a0 = owner): tail-calls virtual slot 0x1C on the member pointer at owner+0x1FC with the same arguments.
-GT_FUNCTION(0x0891C660u, func_0891C660, Word, (Game &game, Ptr<Object_0891C614> a0)) {
-    const Ptr<Object_0891FC34_3> member = a0->f1FC;
+// (self = owner): tail-calls virtual slot 0x1C on the member pointer at owner+0x1FC with the same arguments.
+GT_FUNCTION(0x0891C660u, func_0891C660, Word, (Game &game, Ptr<Object_0891C614> self)) {
+    const Ptr<Object_0891FC34_3> member = self->f1FC;
     const Ptr<Object_0891C64C_table> table = member->f0;
     low_word_before(game, table);
     return call_address(game, table->f1C, {member}).v0;
 }
 
-// (a0 = owner): if the member pointer at owner+0x1FC is null, returns it (v0 = 0); else tail-calls its virtual slot 0x38.
-GT_FUNCTION(0x0891C67Cu, func_0891C67C, Word, (Game &game, Ptr<Object_0891C614> a0)) {
-    const Ptr<Object_0891FC34_3> object = a0->f1FC;
+// (self = owner): if the member pointer at owner+0x1FC is null, returns it (v0 = 0); else tail-calls its virtual slot 0x38.
+GT_FUNCTION(0x0891C67Cu, func_0891C67C, Word, (Game &game, Ptr<Object_0891C614> self)) {
+    const Ptr<Object_0891FC34_3> object = self->f1FC;
     if (object == 0u) {
         return object;
     }

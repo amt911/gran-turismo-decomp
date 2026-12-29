@@ -128,18 +128,18 @@ GT_FUNCTION(0x08C54BECu, func_08C54BEC, Word, (Game &game, Ptr<Object_08C54BEC> 
 }
 
 // func_0896615C with other constants:
-GT_FUNCTION(0x08C54BF8u, func_08C54BF8, Word, (Game &game, Ptr<Object_08C54BF8> a0)) {
-    return a0->f14 & 1u;
+GT_FUNCTION(0x08C54BF8u, func_08C54BF8, Word, (Game &game, Ptr<Object_08C54BF8> self)) {
+    return self->f14 & 1u;
 }
 
 // func_08AC2230 with other constants:
-GT_FUNCTION(0x08C54C04u, func_08C54C04, Word, (Game &game, Ptr<Object_08C54C04> a0)) {
-    return (a0->f14 >> 1) & 1u;
+GT_FUNCTION(0x08C54C04u, func_08C54C04, Word, (Game &game, Ptr<Object_08C54C04> self)) {
+    return (self->f14 >> 1) & 1u;
 }
 
 // True when bit 0 or 2 of the flags at +0x14 is set.
-GT_FUNCTION(0x08C54C10u, func_08C54C10, Word, (Game &game, Ptr<Object_08C54C10> a0)) {
-    return (a0->f14 & 0x5u) != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C54C10u, func_08C54C10, Word, (Game &game, Ptr<Object_08C54C10> self)) {
+    return (self->f14 & 0x5u) != 0u ? 1u : 0u;
 }
 
 // 0x08C54C20 (a0 = the answer, a1 = an object with a child at +0x78, a2 = a value): func_08B5C450(a0, a1 + 0x6C),
@@ -167,13 +167,10 @@ GT_FUNCTION(0x08C54C20u, func_08C54C20, Word, (Game &game, u32 self, Ptr<Object_
 // 0x08C54CFC: stores the bits at +0x14 (with bit 0 set when the word at +0x78 is 0) and throws (0x08B5AA30) when any of them is
 // in the mask at +0x10; v0 = that intersection.
 GT_FUNCTION(0x08C54CFCu, func_08C54CFC, Word, (Game &game, Ptr<Object_08C54CFC> object, u32 bits)) {
-    u32 result = 0u;
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     object->f14 = object->f78 == 0u ? (bits | 1u) : bits;
-    kept_v1 = object->f14;
-    answer = object->f10 & kept_v1; result = answer;
-    if (answer != 0u) {
+    const u32 value = object->f14;
+    const u32 result = object->f10 & value;
+    if (result != 0u) {
         GT_FRAME(0x10u);
         return func_08B5AA30(game, text_08CB57D0);
     }
@@ -190,11 +187,10 @@ GT_FUNCTION(0x08C54D74u, func_08C54D74, Word, (Game &game, Ptr<Object_08C54D74> 
 // The stream state setters (a0 = the object, a1 = the bits): the exception mask is the word at +0x10, the state the word at +0x14.
 // 0x08C54D8C ORs the bits into the state and calls 0x08B6250C when any of them is in the mask (v0 = the new state).
 GT_FUNCTION(0x08C54D8Cu, func_08C54D8C, Word, (Game &game, Ptr<Object_08C54D8C> object, u32 bits)) {
-    u32 kept_v1 = 0u;
     const u32 state = object->f14 | bits;
-    kept_v1 = bits & object->f10;
+    const u32 value = bits & object->f10;
     object->f14 = state;
-    if (kept_v1 != 0u) {
+    if (value != 0u) {
         GT_FRAME(0x10u);
         return func_08B6250C(game);
     }
@@ -208,8 +204,8 @@ GT_FUNCTION(0x08C54DC0u, func_08C54DC0, Word, (Game &game, Ptr<Object_08C54DC0> 
 }
 
 // Whether any of bits 0 and 2 of the word at self+0x14 is set.
-GT_FUNCTION(0x08C54DD4u, func_08C54DD4, Word, (Game &game, Ptr<Object_08C54DD4> a0)) {
-    const u32 flags = a0->f14 & 0x5u;
+GT_FUNCTION(0x08C54DD4u, func_08C54DD4, Word, (Game &game, Ptr<Object_08C54DD4> self)) {
+    const u32 flags = self->f14 & 0x5u;
     return flags != 0u ? 1u : 0u;
 }
 
@@ -302,41 +298,41 @@ GT_FUNCTION(0x08C553B0u, func_08C553B0, Word, (Game &game, Ptr<Object_08C553B0> 
     return place_00;
 }
 
-GT_FUNCTION(0x08C553FCu, func_08C553FC, Void, (Game &game, Ptr<u32> a0)) {
-    const u32 offset = word(game, *a0 - 0xCu);
-    func_08C5541C(game, a0 + offset);
+GT_FUNCTION(0x08C553FCu, func_08C553FC, Void, (Game &game, Ptr<u32> self)) {
+    const u32 offset = word(game, *self - 0xCu);
+    func_08C5541C(game, self + offset);
 }
 
-GT_FUNCTION(0x08C55410u, func_08C55410, Void, (Game &game, u32 a0)) {
-    func_08C5541C(game, a0 + 0xFFFFFFF8u);
+GT_FUNCTION(0x08C55410u, func_08C55410, Void, (Game &game, u32 self)) {
+    func_08C5541C(game, self + 0xFFFFFFF8u);
 }
 
-// 0x08C5541C: links the 0xC-byte record at a0 to the two entries of the table at 0x08CDB0E0 (their pointers are the table's
-// words, relative to the entries' own +-0xC), sets the vtable 0x08CDB088 at +0xC, and tail-calls 0x08B6543C(a0+0xC, linked a1, linked a2, a3).
+// 0x08C5541C: links the 0xC-byte record `self` to the two entries of the table at 0x08CDB0E0 (their pointers are the table's
+// words, relative to the entries' own +-0xC), sets the vtable 0x08CDB088 at +0xC, and tail-calls 0x08B6543C on self+0xC.
 GT_FUNCTION(0x08C5541Cu, func_08C5541C, Void, (Game &game, Ptr<Object_08C550E4> self)) {
     const Ptr<Object_08C5541C_table> table = pointer_cast<Object_08C5541C_table>(&g_08CDB0E0);
-    const u32 link_a = table->fC;
-    const u32 link_b = table->f4;
-    const u32 link_c = table->f8;
-    const Ptr<Object_08C5541C_a1> a1 = self + word(game, link_a - 0xCu);
-    const Ptr<Object_08C5541C_a2> a2 = self + word(game, link_b - 0xCu);
-    const u32 t0 = table->f10;
-    self->f8 = link_a;
-    a1->f8 = t0;
+    const u32 first_link = table->fC;
+    const u32 second_link = table->f4;
+    const u32 second_entry_value = table->f8;
+    const Ptr<Object_08C5541C_a1> first_entry = self + word(game, first_link - 0xCu);
+    const Ptr<Object_08C5541C_a2> second_entry = self + word(game, second_link - 0xCu);
+    const u32 first_entry_value = table->f10;
+    self->f8 = first_link;
+    first_entry->f8 = first_entry_value;
     self->f4 = 0u;
-    self->f0 = link_b;
-    a2->f0 = link_c;
+    self->f0 = second_link;
+    second_entry->f0 = second_entry_value;
     self->fC.f0 = methods_08CDB088;
     func_08B6543C(game, address_of(self->fC));
 }
 
-GT_FUNCTION(0x08C55470u, func_08C55470, Void, (Game &game, Ptr<u32> a0)) {
-    const u32 offset = word(game, *a0 - 0xCu);
-    func_08C55490(game, a0 + offset);
+GT_FUNCTION(0x08C55470u, func_08C55470, Void, (Game &game, Ptr<u32> self)) {
+    const u32 offset = word(game, *self - 0xCu);
+    func_08C55490(game, self + offset);
 }
 
-GT_FUNCTION(0x08C55484u, func_08C55484, Void, (Game &game, u32 a0)) {
-    func_08C55490(game, a0 + 0xFFFFFFF8u);
+GT_FUNCTION(0x08C55484u, func_08C55484, Void, (Game &game, u32 self)) {
+    func_08C55490(game, self + 0xFFFFFFF8u);
 }
 
 // Constructor of a class with virtual bases: installs the vtable pointers from the VTT.
@@ -362,20 +358,20 @@ GT_FUNCTION(0x08C55504u, func_08C55504, Void, (Game &game, Ptr<Object_08C55504> 
     self->f8 = table6;
 }
 
-GT_FUNCTION(0x08C55560u, func_08C55560, Word, (Game &game, Ptr<Object_08C55560> self, u32 a1)) {
+GT_FUNCTION(0x08C55560u, func_08C55560, Word, (Game &game, Ptr<Object_08C55560> self, u32 function)) {
     {
         GT_FRAME(0x10u);
         const u32 table = self->f0;
-        low_word_before(game, table); call_address(game, a1, {self + word(game, table - 0xCu)});
+        low_word_before(game, table); call_address(game, function, {self + word(game, table - 0xCu)});
     }
     return self;
 }
 
-GT_FUNCTION(0x08C55594u, func_08C55594, Word, (Game &game, Ptr<Object_08C55594> self, u32 a1)) {
+GT_FUNCTION(0x08C55594u, func_08C55594, Word, (Game &game, Ptr<Object_08C55594> self, u32 function)) {
     {
         GT_FRAME(0x10u);
         const u32 table = self->f0;
-        low_word_before(game, table); call_address(game, a1, {self + word(game, table - 0xCu)});
+        low_word_before(game, table); call_address(game, function, {self + word(game, table - 0xCu)});
     }
     return self;
 }
@@ -398,18 +394,18 @@ GT_FUNCTION(0x08C555D8u, func_08C555D8, Word, (Game &game, Ptr<Object_08B5FB4C> 
 }
 
 // Sets a field of the virtual base; returns this.
-GT_FUNCTION(0x08C55634u, func_08C55634, Word, (Game &game, Ptr<Object_08C55634> self, u32 a1)) {
+GT_FUNCTION(0x08C55634u, func_08C55634, Word, (Game &game, Ptr<Object_08C55634> self, u32 value)) {
     const u32 table = self->f0;
     const u32 offset = word(game, table - 0xCu);
-    put(game, self + offset + 0x4u, a1);
+    put(game, self + offset + 0x4u, value);
     return self;
 }
 
-// Stores a1 at +8 of the base at a0 plus the vtable offset -0xC; returns a0.
-GT_FUNCTION(0x08C5564Cu, func_08C5564C, Word, (Game &game, Ptr<Object_08C5564C> self, u32 a1)) {
+// Stores value at +8 of the base at a0 plus the vtable offset -0xC; returns a0.
+GT_FUNCTION(0x08C5564Cu, func_08C5564C, Word, (Game &game, Ptr<Object_08C5564C> self, u32 value)) {
     const u32 table = self->f0;
     const Ptr<Object_08C5564C_base> base = self + word(game, table + 0xFFFFFFF4u);
-    base->f8 = a1;
+    base->f8 = value;
     return self;
 }
 
@@ -425,17 +421,17 @@ GT_FUNCTION(0x08C5573Cu, func_08C5573C, Word, (Game &game, Ptr<u32> stream, u32 
     return stream;
 }
 
-// Sets the bits a1 in the state of the virtual base.
-GT_FUNCTION(0x08C55788u, func_08C55788, Word, (Game &game, Ptr<u32> self, u32 a1)) {
+// Sets the bits bits in the state of the virtual base.
+GT_FUNCTION(0x08C55788u, func_08C55788, Word, (Game &game, Ptr<u32> self, u32 bits)) {
     const Ptr<Object_08C55788_base> base = self + word(game, *self - 0xCu);
-    const u32 state = base->fC | a1;
+    const u32 state = base->fC | bits;
     base->fC = state;
     return self;
 }
 
-// Clears the bits a1 in the state of the virtual base.
-GT_FUNCTION(0x08C557A8u, func_08C557A8, Word, (Game &game, Ptr<u32> self, u32 a1)) {
-    const u32 mask = ~a1;
+// Clears the bits bits in the state of the virtual base.
+GT_FUNCTION(0x08C557A8u, func_08C557A8, Word, (Game &game, Ptr<u32> self, u32 bits)) {
+    const u32 mask = ~bits;
     const Ptr<Object_08C557A8_base> base = self + word(game, *self - 0xCu);
     const u32 state = base->fC & mask;
     base->fC = state;
@@ -467,9 +463,9 @@ GT_FUNCTION(0x08C55D18u, func_08C55D18, Void, (Game &game, Ptr<Object_08C55D18> 
     put(game, self + offset, second);
 }
 
-GT_FUNCTION(0x08C55D38u, func_08C55D38, Void, (Game &game, Ptr<Object_08C55D38> a0)) {
-    const u32 offset = word(game, a0->f0 - 0xCu);
-    func_08C55D4C(game, a0 + offset);
+GT_FUNCTION(0x08C55D38u, func_08C55D38, Void, (Game &game, Ptr<Object_08C55D38> self)) {
+    const u32 offset = word(game, self->f0 - 0xCu);
+    func_08C55D4C(game, self + offset);
 }
 
 // 0x08C55D4C: vtable words at +0 and +8, a zero at +4, a tail call on this + 8 (v0 = this, v1 = the second vtable).
@@ -480,9 +476,9 @@ GT_FUNCTION(0x08C55D4Cu, func_08C55D4C, Void, (Game &game, Ptr<Object_08C55664> 
     func_08B6543C(game, self + 8u);
 }
 
-GT_FUNCTION(0x08C55D74u, func_08C55D74, Void, (Game &game, Ptr<Object_08C55D38> a0)) {
-    const u32 offset = word(game, a0->f0 - 0xCu);
-    func_08C55D88(game, a0 + offset);
+GT_FUNCTION(0x08C55D74u, func_08C55D74, Void, (Game &game, Ptr<Object_08C55D38> self)) {
+    const u32 offset = word(game, self->f0 - 0xCu);
+    func_08C55D88(game, self + offset);
 }
 
 // Installs the vtables of a stream and its virtual base from the VTT.
@@ -571,12 +567,12 @@ GT_FUNCTION(0x08C561C8u, func_08C561C8, Word, (Game &game, Ptr<u32> stream, u32 
 }
 
 // Tail call to 0x08C561C8 with the same arguments.
-GT_FUNCTION(0x08C564A0u, func_08C564A0, Void, (Game &game, u32 a0, Ptr<u8> a1)) {
-    func_08C561C8(game, a0, a1);
+GT_FUNCTION(0x08C564A0u, func_08C564A0, Void, (Game &game, u32 stream, Ptr<u8> out)) {
+    func_08C561C8(game, stream, out);
 }
 
-GT_FUNCTION(0x08C564A8u, func_08C564A8, Word, (Game &game, u32 a0, Ptr<u8> a1)) {
-    return func_08C561C8(game, a0, a1);
+GT_FUNCTION(0x08C564A8u, func_08C564A8, Word, (Game &game, u32 stream, Ptr<u8> out)) {
+    return func_08C561C8(game, stream, out);
 }
 
 // Reads one character from the stream's buffer; a -1 end marker sets the stream's state bits 1|2 and returns the
@@ -612,12 +608,12 @@ GT_FUNCTION(0x08C564B0u, func_08C564B0, Word, (Game &game, Ptr<Object_08C564B0> 
 }
 
 // Tail call to 0x08C564B0 with the same arguments.
-GT_FUNCTION(0x08C565E4u, func_08C565E4, Void, (Game &game, u32 a0, Ptr<u8> a1)) {
-    func_08C564B0(game, a0, a1);
+GT_FUNCTION(0x08C565E4u, func_08C565E4, Void, (Game &game, u32 self, Ptr<u8> out)) {
+    func_08C564B0(game, self, out);
 }
 
-GT_FUNCTION(0x08C565ECu, func_08C565EC, Word, (Game &game, u32 a0, Ptr<u8> a1)) {
-    return func_08C564B0(game, a0, a1);
+GT_FUNCTION(0x08C565ECu, func_08C565EC, Word, (Game &game, u32 self, Ptr<u8> out)) {
+    return func_08C564B0(game, self, out);
 }
 
 // -------------------------------------------------------------------------------------------------------------------------

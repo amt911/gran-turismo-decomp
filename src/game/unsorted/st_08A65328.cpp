@@ -19,26 +19,26 @@ namespace gt::game {
 using namespace structured;
 
 // Constructor: writes the class byte 7 at +4, the vtable 0x08CD29A8 at +0, sets up +8 and +0xC (with a2), then tail-calls 0x08A5D438(self + 0x18).
-GT_FUNCTION(0x08A65328u, func_08A65328, Word, (Game &game, Ptr<Object_08A62518> self, Ptr<u32> a1, u32 extra)) {
+GT_FUNCTION(0x08A65328u, func_08A65328, Word, (Game &game, Ptr<Object_08A62518> self, Ptr<u32> source, u32 extra)) {
     {
         GT_FRAME(0x10u);
         put8(game, self + 4u, 7u);
         self->f0 = methods_08CD29A8;
         self->f4 &= 0xFFu;
-        func_08A6972C(game, address_of(self->f8), a1);
+        func_08A6972C(game, address_of(self->f8), source);
         func_08A75D04(game, self + 0xCu, extra);
     }
     return func_08A5D438(game, address_of(self->f18));
 }
 
 // Constructor: writes the class byte 7 at +4, the vtable 0x08CD29A8 at +0, sets up +8 and +0xC (with a2), then tail-calls 0x08A5D438(self + 0x18).
-GT_FUNCTION(0x08A6538Cu, func_08A6538C, Void, (Game &game, Ptr<Object_08A62518> self, Ptr<u32> a1, u32 extra)) {
+GT_FUNCTION(0x08A6538Cu, func_08A6538C, Void, (Game &game, Ptr<Object_08A62518> self, Ptr<u32> source, u32 extra)) {
     {
         GT_FRAME(0x10u);
         put8(game, self + 4u, 7u);
         self->f0 = methods_08CD29A8;
         self->f4 &= 0xFFu;
-        func_08A6972C(game, address_of(self->f8), a1);
+        func_08A6972C(game, address_of(self->f8), source);
         func_08A75D04(game, self + 0xCu, extra);
     }
     func_08A5D438(game, address_of(self->f18));
@@ -99,27 +99,25 @@ GT_FUNCTION(0x08A66204u, func_08A66204, Word, (Game &game)) {
 }
 
 // Constructor of self: class byte 0x24 at +4 (rest of word cleared), vtable 0x08CD2E30 at +0, member +8 constructed by 0x08A75D04, +0x14 cleared.
-GT_FUNCTION(0x08A66DB8u, func_08A66DB8, Word, (Game &game, Ptr<Object_08A66D6C> self, u32 a1)) {
-    u32 result = 0u;
+GT_FUNCTION(0x08A66DB8u, func_08A66DB8, Word, (Game &game, Ptr<Object_08A66D6C> self, u32 src)) {
     GT_FRAME(0x10u);
     put8(game, self + 4u, 0x24u);
     const u32 flags = self->f4 & 0xFFu;
     self->f0 = methods_08CD2E30;
     self->f4 = flags;
-    result = func_08A75D04(game, address_of(self->f8), a1);
+    const u32 result = func_08A75D04(game, address_of(self->f8), src);
     put(game, self + 0x14u, 0u);
     return result;
 }
 
 // Constructor of self: class byte 0x26 at +4 (rest of word cleared), vtable 0x08CD2E80 at +0, member +8 constructed by 0x08A75D04, +0x14 cleared.
-GT_FUNCTION(0x08A67074u, func_08A67074, Word, (Game &game, Ptr<Object_08A67074> self, u32 a1)) {
-    u32 result = 0u;
+GT_FUNCTION(0x08A67074u, func_08A67074, Word, (Game &game, Ptr<Object_08A67074> self, u32 src)) {
     GT_FRAME(0x10u);
     put8(game, self + 4u, 0x26u);
     const u32 flags = self->f4 & 0xFFu;
     self->f0 = methods_08CD2E80;
     self->f4 = flags;
-    result = func_08A75D04(game, address_of(self->f8), a1);
+    const u32 result = func_08A75D04(game, address_of(self->f8), src);
     put(game, self + 0x14u, 0u);
     return result;
 }
@@ -146,11 +144,11 @@ GT_FUNCTION(0x08A68C3Cu, func_08A68C3C, Word, (Game &game)) {
     return object;
 }
 
-// Calls the virtual at vtable+0x108(self, arg, word(arg - 0xC)) where arg = word(a1), then tail-calls 0x08A68D78(self, 0xA).
-GT_FUNCTION(0x08A68E00u, func_08A68E00, Void, (Game &game, Ptr<Object_08A68D78> self, Ptr<Object_08A68E00_1> a1)) {
+// Calls the virtual at vtable+0x108(self, arg, word(arg - 0xC)) where arg = word(object), then tail-calls 0x08A68D78(self, 0xA).
+GT_FUNCTION(0x08A68E00u, func_08A68E00, Void, (Game &game, Ptr<Object_08A68D78> self, Ptr<Object_08A68E00_1> object)) {
     {
         GT_FRAME(0x10u);
-        const u32 arg = a1->f0;
+        const u32 arg = object->f0;
         const u32 third = word(game, arg - 0xCu);
         call_virtual(game, self, 0x108u, {self, arg, third});
     }

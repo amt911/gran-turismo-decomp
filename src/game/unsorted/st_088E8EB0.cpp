@@ -129,11 +129,11 @@ GT_FUNCTION(0x088EAB20u, func_088EAB20, Word, (Game &game, Ptr<Object_088EAA34> 
 
 // Query the member at self+0x538: its virtual +0xA0(self, byte), else its virtual +0x38(self, word(self+0xA8), byte).
 // When either answers nonzero, word +0x560 is cleared and the result is 2; otherwise 0.
-GT_FUNCTION(0x088EABC8u, func_088EABC8, Word, (Game &game, Ptr<Object_088EAA34> self, u32 a1)) {
-    const u32 byte = a1 & 0xFFu;
+GT_FUNCTION(0x088EABC8u, func_088EABC8, Word, (Game &game, Ptr<Object_088EAA34> self, u32 byte_word)) {
+    const u32 byte = byte_word & 0xFFu;
     GT_FRAME(0x10u);
     const Ptr<Object_08B08450> member = self->f538;
-    if (call_virtual(game, member, 0xA0u, {member, a1}).v0 != 0u) {
+    if (call_virtual(game, member, 0xA0u, {member, byte_word}).v0 != 0u) {
         self->f560 = 0u;
         return 2u;
     }
@@ -146,8 +146,8 @@ GT_FUNCTION(0x088EABC8u, func_088EABC8, Word, (Game &game, Ptr<Object_088EAA34> 
 }
 
 // Forward (byte a1) to the member at self+0x538's virtual +0x8C.
-GT_FUNCTION(0x088EB1BCu, func_088EB1BC, Word, (Game &game, Ptr<Object_088EB1BC> a0, u32 a1)) {
-    const Ptr<Object_088EB1BC_object> object = a0->f538;
+GT_FUNCTION(0x088EB1BCu, func_088EB1BC, Word, (Game &game, Ptr<Object_088EB1BC> self, u32 a1)) {
+    const Ptr<Object_088EB1BC_object> object = self->f538;
     const Ptr<Object_088EB1BC_table> table = object->f0;
     const u32 target = table->f8C;
     return call_pointer(game, target, {object, a1 & 0xFFu}).v0;
@@ -168,8 +168,8 @@ GT_FUNCTION(0x088EB3B0u, func_088EB3B0, Word, (Game &game, Ptr<Object_088EB3B0> 
 }
 
 // Forward to the member at self+0x538's virtual +0xE8.
-GT_FUNCTION(0x088EB714u, func_088EB714, Word, (Game &game, Ptr<Object_088EB714> a0)) {
-    const Ptr<Object_088EB714_object> object = a0->f538;
+GT_FUNCTION(0x088EB714u, func_088EB714, Word, (Game &game, Ptr<Object_088EB714> self)) {
+    const Ptr<Object_088EB714_object> object = self->f538;
     const Ptr<Object_088EB714_table> table = object->f0;
     const u32 target = table->fE8;
     return call_pointer(game, target, {object}).v0;

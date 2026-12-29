@@ -102,11 +102,11 @@ GT_FUNCTION(0x08A80F78u, func_08A80F78, Word, (Game &game)) {
 }
 
 // Only when `mode` (a2) is 1: gets a temporary object, passes it with `extra` (a3) to 0x08A816C4 and destroys it.
-GT_FUNCTION(0x08A81838u, adhoc_init_27E3E4_each, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A816C4_1> extra)) {
+GT_FUNCTION(0x08A81838u, adhoc_init_27E3E4_each, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_08A816C4_1> extra)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode != 1u) return 1u;
-    func_08A810F4(game, &local_0, a1);
+    func_08A810F4(game, &local_0, source);
     const Ptr<Object_08A816C4> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A816C4(game, object, extra);
@@ -114,11 +114,11 @@ GT_FUNCTION(0x08A81838u, adhoc_init_27E3E4_each, Word, (Game &game, u32, u32 a1,
 }
 
 // Only when `mode` (a2) is 1: gets a temporary object, passes it with `extra` (a3) to 0x08A81C60 and destroys it.
-GT_FUNCTION(0x08A81E4Cu, adhoc_init_27E3E4_insert, Word, (Game &game, u32, u32 a1, u32 mode, u32 extra)) {
+GT_FUNCTION(0x08A81E4Cu, adhoc_init_27E3E4_insert, Word, (Game &game, u32, u32 source, u32 mode, u32 extra)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode != 1u) return 1u;
-    func_08A810F4(game, &local_0, a1);
+    func_08A810F4(game, &local_0, source);
     const Ptr<Object_08A80F84> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A81C60(game, object, extra);

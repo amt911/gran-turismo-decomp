@@ -84,11 +84,11 @@ GT_FUNCTION(0x08C1EB1Cu, func_08C1EB1C, Word, (Game &game, Ptr<Object_08C1E594> 
 
 // Lower bound of the signed key at argument 1 in the binary tree of argument 0 (root at +8; nodes: left +8, right +0xC,
 // key +0x10). Gives the node, or the header (tree + 4) when every key is smaller.
-GT_FUNCTION(0x08C1ED14u, func_08C1ED14, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<s32> a1)) {
+GT_FUNCTION(0x08C1ED14u, func_08C1ED14, Word, (Game &game, Ptr<Object_089BA6E8_2> tree, Ptr<s32> search_key)) {
     Ptr<Object_08B5F174> node = tree->f4.f4;
     Ptr<Object_08B5F174> bound = tree + 4u;
     if (node != 0u) {
-        const s32 key = *a1;
+        const s32 key = *search_key;
         do {
             if (signed_of(node->f10.f0) < key) {
                 node = node->fC.f0;
@@ -144,8 +144,8 @@ GT_FUNCTION(0x08C20224u, func_08C20224, Word, (Game &game, Ptr<Object_08A623B8> 
 
 // Builds temporaries from the key at object + 8 (argument 0) and the table of argument 1, stores the last one through
 // 0x08A61584 and destroys them.
-GT_FUNCTION(0x08C20838u, func_08C20838, Word, (Game &game, Ptr<Object_08A622CC> a0, Ptr<Object_08A61584> context)) {
-    const Ptr<u32> key = address_of(a0->f8);
+GT_FUNCTION(0x08C20838u, func_08C20838, Word, (Game &game, Ptr<Object_08A622CC> self, Ptr<Object_08A61584> context)) {
+    const Ptr<u32> key = address_of(self->f8);
     GT_FRAME(0x30u);
     GT_LOCAL(u32, lookup, 0u);
     GT_LOCAL(Object_08A61584_1, result, 4u);

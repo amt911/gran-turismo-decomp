@@ -42,9 +42,9 @@ using namespace st_08C34FE8;
 
 // Searches the binary tree rooted at self[8] (sentinel self + 4) for the key: the node with the same word +0x14 and the same
 // text as the key, or the sentinel when there is none.
-GT_FUNCTION(0x08C34FE8u, func_08C34FE8, Word, (Game &game, Ptr<Object_08C345A8> a0, Ptr<Object_08C34FE8_1> a1)) {
-    const Ptr<Object_08C345A8> self = a0;
-    const Ptr<Object_08C34FE8_1> key = a1;
+GT_FUNCTION(0x08C34FE8u, func_08C34FE8, Word, (Game &game, Ptr<Object_08C345A8> value, Ptr<Object_08C34FE8_1> key_record)) {
+    const Ptr<Object_08C345A8> self = value;
+    const Ptr<Object_08C34FE8_1> key = key_record;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -146,9 +146,9 @@ GT_FUNCTION(0x08C35920u, func_08C35920, Void, (Game &game, Ptr<Object_08C356C8_1
 
 // Insertion sort of the array [begin, end) of 0xC-byte records: fewer than 17 records go straight to 0x08C35A60, otherwise the
 // first 0xC0 bytes do, then each later record is copied to a temporary record, inserted with 0x08C35920 and its string released.
-GT_FUNCTION(0x08C35C80u, func_08C35C80, Void, (Game &game, Ptr<Object_08C35A60> a0, Ptr<Object_08C356C8_1> a1)) {
-    const Ptr<Object_08C35A60> begin = a0;
-    const Ptr<Object_08C356C8_1> end = a1;
+GT_FUNCTION(0x08C35C80u, func_08C35C80, Void, (Game &game, Ptr<Object_08C35A60> value, Ptr<Object_08C356C8_1> array_end)) {
+    const Ptr<Object_08C35A60> begin = value;
+    const Ptr<Object_08C356C8_1> end = array_end;
     GT_FRAME(0x30u);
     // The caller's s0-s3 and ra, where the prologue stores them: the test sees them in the live stack.
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});

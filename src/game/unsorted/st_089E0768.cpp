@@ -253,10 +253,10 @@ GT_FUNCTION(0x08A0A398u, func_08A0A398, Void, (Game &game, u32 self, Ptr<u32> ob
     func_08B8542C(game, rep);
 }
 
-// Calls 0x089670A0(a1) and returns 2 when its result is 2 or 3, else 1.
-GT_FUNCTION(0x08A17B38u, func_08A17B38, Word, (Game &game, Ptr<Object_08A17B38>, Ptr<Object_08808D54> a1)) {
+// Calls 0x089670A0(object) and returns 2 when its result is 2 or 3, else 1.
+GT_FUNCTION(0x08A17B38u, func_08A17B38, Word, (Game &game, Ptr<Object_08A17B38>, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x10u);
-    const u32 result = func_089670A0(game, a1);
+    const u32 result = func_089670A0(game, object);
     return result - 2u < 2u ? 2u : 1u;
 }
 

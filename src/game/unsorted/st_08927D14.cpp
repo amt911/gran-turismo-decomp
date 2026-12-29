@@ -82,8 +82,8 @@ GT_FUNCTION(0x0892A650u, func_0892A650, Word, (Game &game, Ptr<Object_0892A58C> 
 // jump-table dispatcher of the parameter block's commands; each command returns at once or ends in a tail call. The
 // block is written at +2 / +7 / +0x14 (bytes), +0x2C (float) and +0x34 (word). Commands 9, 10, 14 and 15 share the
 // gate `flag != 0 ? amount != 0 : amount >= 0x4000`; v0 is left as the last scratch value (void).
-GT_FUNCTION(0x0892AE14u, func_0892AE14, Void, (Game &game, u32 flags_word, Ptr<Object_0892AE14_1> table, Ptr<Object_0892A7F0_3> parameters, u32 command, u32 amount, u32 a5)) {
-    const u32 flags = a5 & 0xFFu;
+GT_FUNCTION(0x0892AE14u, func_0892AE14, Void, (Game &game, u32 flags_word, Ptr<Object_0892AE14_1> table, Ptr<Object_0892A7F0_3> parameters, u32 command, u32 amount, u32 gate_flag)) {
+    const u32 flags = gate_flag & 0xFFu;
     GT_FRAME(0x10u);  // the frame itself is never addressed (the tail callees get the caller's stack)
     const auto passes = [&] { return flags == 0u ? signed_of(amount) >= 0x4000 : amount != 0u; };
     if (command >= 0x14u) return;

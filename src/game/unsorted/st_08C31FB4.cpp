@@ -206,20 +206,20 @@ GT_FUNCTION(0x08C3BDB0u, func_08C3BDB0, Void, (Game &game, Ptr<Object_08AB7190> 
     func_08A5BC54(game, self);
 }
 
-// Constructor: base 0x08B1E334(this, a1, a2 & 0xFF), vtable 0x08CD1DB8, field_14 = 0, then tail-calls 0x08B1E1C0(this).
-GT_FUNCTION(0x08C3C1F4u, func_08C3C1F4, Void, (Game &game, Ptr<Object_08C1A28C> self, u32 a1, u32 a2)) {
+// Constructor: base 0x08B1E334(this, key, a2 & 0xFF), vtable 0x08CD1DB8, field_14 = 0, then tail-calls 0x08B1E1C0(this).
+GT_FUNCTION(0x08C3C1F4u, func_08C3C1F4, Void, (Game &game, Ptr<Object_08C1A28C> self, u32 key, u32 a2)) {
     {
         GT_FRAME(0x10u);
-        func_08B1E334(game, pointer_cast<Object_08B1E11C>(self), a1, a2 & 0xFFu);
+        func_08B1E334(game, pointer_cast<Object_08B1E11C>(self), key, a2 & 0xFFu);
         self->f0 = methods_08CD1DB8;
         self->f14 = 0u;
     }
     func_08B1E1C0(game, self);
 }
 
-// Tail-calls virtual +8 of the object at this+0x14; returns 0 when there is none. a0 = this.
-GT_FUNCTION(0x08C3CEDCu, func_08C3CEDC, Word, (Game &game, Ptr<Object_08C3CEDC> a0)) {
-    const Ptr<Object_08C3CEDC_child> child = a0->f14;
+// Tail-calls virtual +8 of the object at this+0x14; returns 0 when there is none. self = this.
+GT_FUNCTION(0x08C3CEDCu, func_08C3CEDC, Word, (Game &game, Ptr<Object_08C3CEDC> self)) {
+    const Ptr<Object_08C3CEDC_child> child = self->f14;
     if (child == 0u) {
         return 0u;
     }

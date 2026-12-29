@@ -108,9 +108,9 @@ GT_FUNCTION(0x089626C8u, func_089626C8, DoubleWord, (Game &game, u32 object)) {
 
 // Sets up `object`: feeds its first word and the third argument to the member at +8, caches that member's 0x80 query at
 // +0x3C and calls 0x08B28D34 on the member at +0x40.
-GT_FUNCTION(0x08962918u, func_08962918, Void, (Game &game, Ptr<Object_08962918> object, u32 a1, u32 value)) {
+GT_FUNCTION(0x08962918u, func_08962918, Void, (Game &game, Ptr<Object_08962918> object, u32 from, u32 value)) {
     GT_FRAME(0x20u);
-    func_08BE43B0(game, pointer_cast<Object_08BE43B0>(object), a1);
+    func_08BE43B0(game, pointer_cast<Object_08BE43B0>(object), from);
     const Ptr<Object_08BE3F0C> member = address_of(object->f8);
     func_08BE3FB4(game, member, object->f0, value);
     object->f8.fC.f28.f0 = func_08BE3B38(game, pointer_cast<Object_08BE3B38>(member), 0x80u);

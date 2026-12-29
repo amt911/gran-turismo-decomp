@@ -62,12 +62,12 @@ GT_FUNCTION(0x08AE6B34u, func_08AE6B34, Void, (Game &game, u32 object)) {
     head->f0 = node;
 }
 
-// Stores a2 at +0x14 and a1 at +0x10 of record a0 (56 bytes each) in the array at *(0x08D40A3C).
-GT_FUNCTION(0x08AE9E94u, func_08AE9E94, Void, (Game &game, u32 index, u32 a1, u32 a2)) {
+// Stores context at +0x14 and value at +0x10 of record a0 (56 bytes each) in the array at *(0x08D40A3C).
+GT_FUNCTION(0x08AE9E94u, func_08AE9E94, Void, (Game &game, u32 index, u32 value, u32 context)) {
     const u32 offset = (index * 8u - index) * 8u;
     const Ptr<Object_08AE9E94_record> record = g_08D40A3C + offset;
-    record->f14 = a2;
-    record->f10 = a1;
+    record->f14 = context;
+    record->f10 = value;
 }
 
 // Shuts down the subsystem if it is running: deletes the handle, runs 0x08B84698 and frees the pending record block.

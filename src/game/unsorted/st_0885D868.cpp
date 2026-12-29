@@ -69,25 +69,25 @@ GT_FUNCTION(0x0885E22Cu, func_0885E22C, Word, (Game &game, u32 object, u32 value
     return func_088CB430(game, found, value);
 }
 
-// The signed halfword at +0x1E of 80-byte entry a1 (from +0x4120 of the data a0 points to), or -1 when the entry's byte +0x18 is set.
-GT_FUNCTION(0x0885E570u, func_0885E570, Word, (Game &game, Ptr<Object_0885E4D0> a0, u32 a1)) {
-    const Ptr<Object_0885E570_entry> entry = address_of(a0->f0->f4120[a1]);
+// The signed halfword at +0x1E of 80-byte entry index (from +0x4120 of the data self points to), or -1 when the entry's byte +0x18 is set.
+GT_FUNCTION(0x0885E570u, func_0885E570, Word, (Game &game, Ptr<Object_0885E4D0> self, u32 index)) {
+    const Ptr<Object_0885E570_entry> entry = address_of(self->f0->f4120[index]);
     s32 result = -1;
     if (entry->f18 == 0u) result = entry->f1E;
     return static_cast<u32>(result);
 }
 
-// Calls 0x0885E170 on the object a0 points to, the other arguments unchanged.
-GT_FUNCTION(0x0885EF5Cu, func_0885EF5C, Word, (Game &game, Ptr<Object_0885EF5C> a0)) {
+// Calls 0x0885E170 on the object self points to, the other arguments unchanged.
+GT_FUNCTION(0x0885EF5Cu, func_0885EF5C, Word, (Game &game, Ptr<Object_0885EF5C> self)) {
     GT_FRAME(0x10u);
-    return func_0885E170(game, a0->f0);
+    return func_0885E170(game, self->f0);
 }
 
-// When the flag a2 is set: asks 0x088DA588 about the handle of a0 and calls virtual +0x1C of the answer with 1;
-// then, if the flag a3 is set too, goes on to 0x0885F66C(a0, a1).
-GT_FUNCTION(0x0885F6ECu, func_0885F6EC, Void, (Game &game, Ptr<Object_0885F66C> self, u32 slot, u32 a2, u32 a3)) {
-    const u32 enabled = a2 & 0xFFu;
-    const u32 refresh = a3 & 0xFFu;
+// When the flag enabled_word is set: asks 0x088DA588 about the handle of a0 and calls virtual +0x1C of the answer with 1;
+// then, if the flag refresh_word is set too, goes on to 0x0885F66C(a0, a1).
+GT_FUNCTION(0x0885F6ECu, func_0885F6EC, Void, (Game &game, Ptr<Object_0885F66C> self, u32 slot, u32 enabled_word, u32 refresh_word)) {
+    const u32 enabled = enabled_word & 0xFFu;
+    const u32 refresh = refresh_word & 0xFFu;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0885F6EC_data> data = self->f0;
@@ -139,9 +139,8 @@ GT_FUNCTION(0x08865F7Cu, func_08865F7C, Void, (Game &game, Ptr<Object_08865E54> 
     const u32 key = func_0892BB04(game, owner);
     const s32 count = signed_of(func_088F8EE8(game, self->fC, key, frame.at(0u), 4u));
     if (count <= 0) return;
-    Ptr<Object_08865F7C_object> object = 0u;
     for (s32 i = 0; i < count; ++i) {
-        object = word(game, frame.at(static_cast<u32>(i) * 4u));
+        const Ptr<Object_08865F7C_object> object = word(game, frame.at(static_cast<u32>(i) * 4u));
         object->fB = value & 0xFFu;
     }
 }

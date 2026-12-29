@@ -33,7 +33,6 @@ u32 source_at(Game &game, u32 source, u32 offset, u32 index) {
 } // namespace
 
 GT_FUNCTION(0x088877DCu, func_088877DC, Void, (Game &game, Ptr<Object_088870B8> container, Ptr<Object_088877DC_1> table_owner, Ptr<Object_088877DC_2> source)) {
-    u32 answer = 0u;
     GT_FRAME(0x70u);
     GT_LOCAL(u32[2], local_8, 8u);
     u32 count = 0u;      // s6
@@ -120,7 +119,7 @@ GT_FUNCTION(0x088877DCu, func_088877DC, Void, (Game &game, Ptr<Object_088870B8> 
                 Ptr<Object_088877DC_slot> slot = address_of(container->f1C);
                 Ptr<Object_088877DC_block> new_block = word(game, frame.at(0x14u));
                 const Ptr<Object_088877DC_block> old = slot->f0;
-                  // v0 on the way out when both blocks are the same (null) one
+                // v0 on the way out when both blocks are the same (null) one
                 if (new_block != old) {
                     if (new_block != 0u) count_up(game, new_block + 4u);
                     if (old != 0u) own_release_block(game, old);
@@ -152,7 +151,7 @@ GT_FUNCTION(0x088877DCu, func_088877DC, Void, (Game &game, Ptr<Object_088870B8> 
                 const Ptr<Object_088877DC_table> table = table_owner->f4;
                 const s32 records =
                     (static_cast<s32>(table->f24) - static_cast<s32>(table->f20)) >> 4;
-                answer = record_index < records ? 1u : 0u;   // the slt, v0 on the way out of the last turn
+                const u32 answer = record_index < records ? 1u : 0u;   // the slt, v0 on the way out of the last turn
                 if (answer == 0u) continue;
                 const u32 record = table->f20 + static_cast<u32>(record_index) * 16u;
                 const Ptr<Object_0888832C_1> factory = container->f14;
@@ -162,7 +161,7 @@ GT_FUNCTION(0x088877DCu, func_088877DC, Void, (Game &game, Ptr<Object_088870B8> 
                     Ptr<Object_088877DC_slot_v2> slot = address_of(element->f4);
                     Ptr<Object_088877DC_block> new_block = local_8[1];
                     const Ptr<Object_088877DC_block> old = slot->f0;
-                      // v0 on the way out when both blocks are the same (null) one
+                    // v0 on the way out when both blocks are the same (null) one
                     if (new_block != old) {
                         if (new_block != 0u) count_up(game, new_block + 4u);
                         if (old != 0u) own_release_block(game, old);

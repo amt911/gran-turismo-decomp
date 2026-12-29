@@ -58,10 +58,10 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08B088F0;
 
-// Copies 0xC0 bytes from source (a1) to destination (a0) + 0xE4, 16 bytes per step, word by word when both are 4-aligned and
-// byte by byte otherwise; leaves the end addresses in a2/a3, the end in t0 and the last words in v0/v1/a0/a1.
-GT_FUNCTION(0x08B088F0u, func_08B088F0, Void, (Game &game, Ptr<Object_08B088F0> a0, Ptr<Object_08B088F0_1> source)) {
-    Ptr<Object_08B088F0_destination> destination = address_of(a0->fE4);
+// Copies 0xC0 bytes from source (a1) to destination (self) + 0xE4, 16 bytes per step, word by word when both are 4-aligned and
+// byte by byte otherwise; leaves the end addresses in a2/a3, the end in t0 and the last words in v0/v1/self/a1.
+GT_FUNCTION(0x08B088F0u, func_08B088F0, Void, (Game &game, Ptr<Object_08B088F0> self, Ptr<Object_08B088F0_1> source)) {
+    Ptr<Object_08B088F0_destination> destination = address_of(self->fE4);
     const u32 end = source + 0xC0u;
     const bool aligned = ((source | destination) & 3u) == 0u;
     u32 from = source;

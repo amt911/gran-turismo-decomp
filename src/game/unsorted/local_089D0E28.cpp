@@ -17,11 +17,11 @@ namespace {
 // one when the count is not positive, else the source's virtual +0x3C) goes through the site's own builder and
 // `finish`, which fills sp; the result is assigned to a0 when a0 is not sp and both temporaries are destroyed.
 // v0 = the last destroy's.
-u32 build_through_count(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 make, u32 assert_source, u32 assert_temp, u32 build, u32 finish, u32 initial_value) {
+u32 build_through_count(Game &game, u32 out, u32 make_source, u32 count, u32 source, u32 make, u32 assert_source, u32 assert_temp, u32 build, u32 finish, u32 initial_value) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    call_address(game, make, {address_of(local_4), a1});
+    call_address(game, make, {address_of(local_4), make_source});
     u32 value = initial_value;
     if (static_cast<s32>(count) > 0) {
         const u32 object = word(game, source);
@@ -39,12 +39,12 @@ u32 build_through_count(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 
 
 } // namespace
 
-GT_FUNCTION(0x089D0E28u, MListBox_decIndex, Word, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
-    return build_through_count(game, out, a1, count, source, 0x089CD62Cu, text_08CA697C, text_08CA69B8, 0x089CF9D4u, 0x08A97A6Cu, 1u);
+GT_FUNCTION(0x089D0E28u, MListBox_decIndex, Word, (Game &game, u32 out, u32 make_source, u32 count, u32 source)) {
+    return build_through_count(game, out, make_source, count, source, 0x089CD62Cu, text_08CA697C, text_08CA69B8, 0x089CF9D4u, 0x08A97A6Cu, 1u);
 }
 
-GT_FUNCTION(0x089E96FCu, MIconBox_moveUp, Word, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
-    return build_through_count(game, out, a1, count, source, 0x089E5E50u, text_08CA78D8, text_08CA7A10, 0x089E7E4Cu, 0x08A85B1Cu, 1u);
+GT_FUNCTION(0x089E96FCu, MIconBox_moveUp, Word, (Game &game, u32 out, u32 make_source, u32 count, u32 source)) {
+    return build_through_count(game, out, make_source, count, source, 0x089E5E50u, text_08CA78D8, text_08CA7A10, 0x089E7E4Cu, 0x08A85B1Cu, 1u);
 }
 
 } // namespace gt::game

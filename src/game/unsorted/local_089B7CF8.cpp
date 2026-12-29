@@ -48,10 +48,10 @@ bool walk_flagged_nodes(Game &game, u32 object, u32 argument_value, u32 bytes, s
 
 } // namespace
 
-GT_FUNCTION(0x089B7CF8u, func_089B7CF8, Void, (Game &game, Ptr<Object_089B7CF8> a0, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x089B7CF8u, func_089B7CF8, Void, (Game &game, Ptr<Object_089B7CF8> object, u32 request, u32 bytes, u32 limit)) {
     u32 tail_object = 0u;
     u32 tail_argument = 0u;
-    if (walk_flagged_nodes(game, a0, a1, a2, a3, tail_object, tail_argument)) func_089B7C80(game, tail_object, tail_argument, 0u);
+    if (walk_flagged_nodes(game, object, request, bytes, limit, tail_object, tail_argument)) func_089B7C80(game, tail_object, tail_argument, 0u);
 }
 
 } // namespace gt::game

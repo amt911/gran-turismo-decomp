@@ -37,11 +37,11 @@ GT_FUNCTION(0x08956758u, func_08956758, Void, (Game &game, Ptr<Car> object, floa
     }
 }
 
-// Calls 0x08959180(a0, a1, a2, a3, t0) for a record; when the record's +0xA4 flag is set, stores (record[0x38] - record[0]) / 3
+// Calls 0x08959180(self, index, a2, a3, t0) for a record; when the record's +0xA4 flag is set, stores (record[0x38] - record[0]) / 3
 // (signed) at a2, the flag at a3, record[0xA8] at t0 and returns 1; otherwise returns 0.
-GT_FUNCTION(0x089592BCu, func_089592BC, Word, (Game &game, Ptr<World> a0, u32 a1, Ptr<u32> outQuotient, Ptr<Object_089592BC_3> outFlag, Ptr<Object_089592BC_4> outExtra)) {
+GT_FUNCTION(0x089592BCu, func_089592BC, Word, (Game &game, Ptr<World> self, u32 index, Ptr<u32> outQuotient, Ptr<Object_089592BC_3> outFlag, Ptr<Object_089592BC_4> outExtra)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_089593B8> record = func_08959180(game, a0, a1);
+    const Ptr<Object_089593B8> record = func_08959180(game, self, index);
     const u32 flag = record->fA4;
     u32 found = 0u;
     if (flag != 0u) {

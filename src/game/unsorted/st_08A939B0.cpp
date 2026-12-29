@@ -60,16 +60,16 @@ GT_FUNCTION(0x08A96B50u, func_08A96B50, Word, (Game &game, Ptr<Object_08A96B50> 
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// Calls the callback stored at self+0x14 with (a1, a2, a3, t0) if it is set; tail call.
-GT_FUNCTION(0x08A9718Cu, func_08A9718C, Void, (Game &game, Ptr<Object_08A9718C> self, u32 a1, u32 a2, u32 a3, u32 a4)) {
+// Calls the callback stored at self+0x14 with the four arguments if it is set; tail call.
+GT_FUNCTION(0x08A9718Cu, func_08A9718C, Void, (Game &game, Ptr<Object_08A9718C> self, u32 first, u32 second, u32 third, u32 fourth)) {
     const u32 callback = self->f14;
-    if (callback != 0u) call_address(game, callback, {a1, a2, a3, a4});
+    if (callback != 0u) call_address(game, callback, {first, second, third, fourth});
 }
 
-// Calls the callback stored at self+0x14 with (a1, a2, a3) if it is set; tail call.
-GT_FUNCTION(0x08A97260u, func_08A97260, Void, (Game &game, Ptr<Object_089382B0_1> self, u32 a1, u32 a2, u32 a3)) {
+// Calls the callback stored at self+0x14 with the three arguments if it is set; tail call.
+GT_FUNCTION(0x08A97260u, func_08A97260, Void, (Game &game, Ptr<Object_089382B0_1> self, u32 first, u32 second, u32 third)) {
     const u32 callback = self->f14;
-    if (callback != 0u) call_address(game, callback, {a1, a2, a3});
+    if (callback != 0u) call_address(game, callback, {first, second, third});
 }
 
 // Runs the base constructor 0x08A76ACC(self, value), stores the low byte of value at
@@ -92,12 +92,12 @@ GT_FUNCTION(0x08A98250u, func_08A98250, Word, (Game &game, Ptr<u32> self, u32 a1
     return methods_08CD4730;
 }
 
-// Container (a0) and an object (a1) holding a range at +0x14: an empty range builds an empty
+// Container (a0) and an object (object) holding a range at +0x14: an empty range builds an empty
 // value with 0x08A76AA0(container); otherwise builds the last element with 0x08A76ABC(temp, end-4),
 // steps the range end back, drops it with 0x08A5B9EC, assigns it with 0x08A76ABC(container, temp)
 // and drops the temporary. Returns the container.
-GT_FUNCTION(0x08A983F0u, func_08A983F0, Void, (Game &game, u32 self, Ptr<Object_08A983F0_1> a1)) {
-    const Ptr<Object_08A983F0_range> range = address_of(a1->f14);
+GT_FUNCTION(0x08A983F0u, func_08A983F0, Void, (Game &game, u32 self, Ptr<Object_08A983F0_1> object)) {
+    const Ptr<Object_08A983F0_range> range = address_of(object->f14);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
@@ -113,13 +113,13 @@ GT_FUNCTION(0x08A983F0u, func_08A983F0, Void, (Game &game, u32 self, Ptr<Object_
     }
 }
 
-// Builds a slot with 0x08A76AAC(&slot, a1) on the stack, calls 0x08AA7464(self, last, &slot), drops the slot with 0x08A5B9EC and returns self.
-GT_FUNCTION(0x08A984F8u, func_08A984F8, Word, (Game &game, u32 self, u32 a1, Ptr<Object_08A984F8_2> last)) {
+// Builds a slot with 0x08A76AAC(&slot, value) on the stack, calls 0x08AA7464(self, last, &slot), drops the slot with 0x08A5B9EC and returns self.
+GT_FUNCTION(0x08A984F8u, func_08A984F8, Word, (Game &game, u32 self, u32 value, Ptr<Object_08A984F8_2> last)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
     GT_LOCAL(Object_08AA7464_2, slot, 4u);
-    local_0 = a1;
+    local_0 = value;
     func_08A76AAC(game, address_of(slot), address_of(local_0));
     func_08AA7464(game, self, last, &slot);
     gt_core_holder_destroy(game, &slot.f0);

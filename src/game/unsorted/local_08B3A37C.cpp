@@ -38,13 +38,12 @@ void release_string(Game &game, u32 chars, u32 frame_address) {
 // func_08B3A37C(state): a generator step. The state word becomes next = state * 17 + 17; the answer mixes the byte-swapped bit reversal r of next: r ^ rotr(r * 257 + 0x101, 16)
 // (r * 257 is (r << 8) + r). v1 = r as the instructions leave it.
 GT_FUNCTION(0x08B3A37Cu, func_08B3A37C, Word, (Game &game, Ptr<Object_08B3A37C> state)) {
-    u32 result = 0u;
     const u32 current = state->f0;
     const u32 next = (current << 4) + current + 0x11u;
     const u32 r = byte_swap(bit_reverse(next));
     u32 mixed = (r << 8) + r + 0x101u;
     mixed = (mixed >> 16) | (mixed << 16);
-    result = r ^ mixed;
+    const u32 result = r ^ mixed;
     state->f0 = next;
     return result;
 }

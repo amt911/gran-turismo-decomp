@@ -106,10 +106,10 @@ GT_FUNCTION(0x08B46AA0u, func_08B46AA0, Void, (Game &game, Ptr<Object_08B46270> 
     }
 }
 
-// If the object a0 is open (byte +0x8C), sends to id a1 from its socket and queues a record for it, copying the block into a2.
+// If the object a0 is open (byte +0x8C), sends to id id_word from its socket and queues a record for it, copying the block into a2.
 // Returns 1 on success, 0 otherwise.
-GT_FUNCTION(0x08B46C78u, func_08B46C78, Word, (Game &game, Ptr<Object_08B46270> object, u32 a1, Ptr<Object_08B3F7CC> output)) {
-    const u32 id = a1 & 0xFFFFu;
+GT_FUNCTION(0x08B46C78u, func_08B46C78, Word, (Game &game, Ptr<Object_08B46270> object, u32 id_word, Ptr<Object_08B3F7CC> output)) {
+    const u32 id = id_word & 0xFFFFu;
     GT_FRAME(0x20u);
     if (u8_at(game, object + 0x8Cu) == 0u) {
         return 0u;
@@ -131,10 +131,10 @@ GT_FUNCTION(0x08B46C78u, func_08B46C78, Word, (Game &game, Ptr<Object_08B46270> 
     return 1u;
 }
 
-// If the object a0 is open (byte +0x8C), connects to port a1 and queues a record for it. Returns the record's first word
+// If the object a0 is open (byte +0x8C), connects to port port_word and queues a record for it. Returns the record's first word
 // (the handle), or -1.
-GT_FUNCTION(0x08B46ED8u, func_08B46ED8, Word, (Game &game, Ptr<Object_08B46270> object, u32 a1)) {
-    const u32 port = a1 & 0xFFFFu;
+GT_FUNCTION(0x08B46ED8u, func_08B46ED8, Word, (Game &game, Ptr<Object_08B46270> object, u32 port_word)) {
+    const u32 port = port_word & 0xFFFFu;
     GT_FRAME(0x20u);
     if (u8_at(game, object + 0x8Cu) == 0u) {
         return 0xFFFFFFFFu;
@@ -156,8 +156,8 @@ GT_FUNCTION(0x08B46ED8u, func_08B46ED8, Word, (Game &game, Ptr<Object_08B46270> 
 
 // Builds a request on the stack from a1-a3 and the object's virtual +0x3C, then passes it to the virtual +0x64 with t0 and
 // the low byte of t1. Returns what that virtual returned.
-GT_FUNCTION(0x08B47D10u, func_08B47D10, Word, (Game &game, u32 self, u32 value, Ptr<u8> second, u32 third, u32 extra, u32 a5)) {
-    const u32 flag = a5 & 0xFFu;
+GT_FUNCTION(0x08B47D10u, func_08B47D10, Word, (Game &game, u32 self, u32 value, Ptr<u8> second, u32 third, u32 extra, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x550u);
     const u32 request = frame.at(0u);
     func_08B47AB8(game, request);
@@ -221,10 +221,10 @@ GT_FUNCTION(0x08B48A74u, func_08B48A74, Void, (Game &game, Ptr<Object_08B487AC> 
     func_08B48A68(game, self, buffer);
 }
 
-// Adds f12 times column a2 to column a1 of the 4x4 float matrix at a0. Returns the address of the target column.
-GT_FUNCTION(0x08B4E24Cu, func_08B4E24C, Void, (Game &game, u32 matrix, u32 a1, u32 a2, float scale)) {
-    const u32 target = matrix + a1 * 4u;
-    const u32 source = matrix + a2 * 4u;
+// Adds f12 times column source_column to column index of the 4x4 float matrix at a0. Returns the address of the target column.
+GT_FUNCTION(0x08B4E24Cu, func_08B4E24C, Void, (Game &game, u32 matrix, u32 index, u32 source_column, float scale)) {
+    const u32 target = matrix + index * 4u;
+    const u32 source = matrix + source_column * 4u;
     for (u32 offset = 0u; offset < 0x40u; offset += 0x10u) {
         const float added = float_at(game, source + offset) * scale;
         put_float(game, target + offset, float_at(game, target + offset) + added);

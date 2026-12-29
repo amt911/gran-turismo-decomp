@@ -153,11 +153,11 @@ GT_FUNCTION(0x08A76E94u, func_08A76E94, Word, (Game &game, Ptr<Object_08808D54> 
 
 // (self, -, a2, arg): returns 1. When a2 == 1, 0x08A76ABC(frame) yields the object at frame + 0 (checked through
 // 0x08A5BB7C with 0x08CB0E38 when null), calls its virtual +0xE8(object, arg) and destroys the holder at frame.
-GT_FUNCTION(0x08A77BE4u, func_08A77BE4, Word, (Game &game, u32, Ptr<u32> a1, u32 mode, u32 arg)) {
+GT_FUNCTION(0x08A77BE4u, func_08A77BE4, Word, (Game &game, u32, Ptr<u32> source, u32 mode, u32 arg)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode != 1u) return 1u;
-    func_08A76ABC(game, address_of(local_0), a1);
+    func_08A76ABC(game, address_of(local_0), source);
     const u32 owner = local_0;
     if (owner == 0u) gt_core_null_object_check(game);
     call_virtual(game, owner, 0xE8u, {owner, arg});

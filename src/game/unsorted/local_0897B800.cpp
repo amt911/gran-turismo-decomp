@@ -99,10 +99,10 @@ GT_FUNCTION(0x0897B800u, func_0897B800, Void, (Game &game, Ptr<Object_089771F4> 
         const Ptr<Object_0897B800_object> object = *holder;
         if (object == 0u) gt_core_null_object_check(game);
         if (object->f14 == 0u) {
-                                                         const u32 node = func_08A5BC20(game, 0x0Cu, 4u);
-                                                         if (node + 8u != 0u) func_08973DB0(game, node + 8u, holder);
-                                                         func_08B5C078(game, pointer_cast<Object_089613A8>(Ptr<Object_0897B800_node_v5>(node)), list_a);
-                                                     }
+            const u32 node = func_08A5BC20(game, 0x0Cu, 4u);
+            if (node + 8u != 0u) func_08973DB0(game, node + 8u, holder);
+            func_08B5C078(game, pointer_cast<Object_089613A8>(Ptr<Object_0897B800_node_v5>(node)), list_a);
+        }
     }
     // v0 = the local list's first node (0x0897BA70), or the sentinel the walk ends on (delay slot at 0x0897BAE0): the
     // local list in both cases. 0x08BEDDC4 leaves v0 alone on an empty list, so it is the return value then.

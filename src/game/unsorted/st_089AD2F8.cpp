@@ -116,12 +116,12 @@ GT_FUNCTION(0x089AD2F8u, func_089AD2F8, Void, (Game &game, Ptr<Object_08809BB0_1
 
 // a0 = output, a2 = selector, a3 = pointer to the source object: selector > 0 stores the source's virtual slot 0x3C at
 // +0x248 of the object 0x089BEE4C looks up; otherwise builds the output from that object's +0x248.
-GT_FUNCTION(0x089C0450u, func_089C0450, Void, (Game &game, u32 out, u32 a1, s32 selector, Ptr<Object_089C0450_3> source_holder)) {
+GT_FUNCTION(0x089C0450u, func_089C0450, Void, (Game &game, u32 out, u32 source, s32 selector, Ptr<Object_089C0450_3> source_holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_8, 8u);
     if (selector > 0) {
-        func_089BEE4C(game, address_of(local_8), a1);
+        func_089BEE4C(game, address_of(local_8), source);
         const Ptr<Object_089C0450_object> object = local_8;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089C0450_node> node = source_holder->f0;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x089C0450u, func_089C0450, Void, (Game &game, u32 out, u32 a1, s32 
         gt_core_holder_destroy(game, &local_8);
         return;
     }
-    func_089BEE4C(game, address_of(local_0), a1);
+    func_089BEE4C(game, address_of(local_0), source);
     const Ptr<Object_089C0450_object_v2> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = object->f248;

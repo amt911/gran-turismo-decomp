@@ -114,14 +114,14 @@ GT_FUNCTION(0x088DF63Cu, func_088DF63C, Void, (Game &game, Ptr<Object_08865F04_2
     }
 }
 
-// Forwards to the virtual at +0x84 of the object the holder a0 points at, with the fourth argument masked to a byte; v0 holds
+// Forwards to the virtual at +0x84 of the object the holder points at, with the fourth argument masked to a byte; v0 holds
 // the object's table when the target starts.
-GT_FUNCTION(0x088E46F0u, func_088E46F0, Word, (Game &game, Ptr<Object_088DE24C_2> a0, u32 a1, u32 a2, u32 a3)) {
-    const Ptr<Object_088EB410> object = a0->f0;
+GT_FUNCTION(0x088E46F0u, func_088E46F0, Word, (Game &game, Ptr<Object_088DE24C_2> holder, u32 first, u32 second, u32 flag)) {
+    const Ptr<Object_088EB410> object = holder->f0;
     const Ptr<Object_088E444C_table> table = object->f0;
     const u32 target = table->f84;
     low_word_before(game, table);
-    return call_address(game, target, {object, a1, a2, a3 & 0xFFu}).v0;
+    return call_address(game, target, {object, first, second, flag & 0xFFu}).v0;
 }
 
 } // namespace gt::game

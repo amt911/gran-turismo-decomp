@@ -33,13 +33,13 @@ using namespace structured;
 using namespace st_08A670C0;
 
 // Constructor: stores byte 0x26 at self+4 (clearing the other three bytes), sets vtable 0x08CD2E80, builds self+8 and clears self+0x14.
-GT_FUNCTION(0x08A670C0u, func_08A670C0, Void, (Game &game, Ptr<Object_08A67074> self, u32 a1)) {
+GT_FUNCTION(0x08A670C0u, func_08A670C0, Void, (Game &game, Ptr<Object_08A67074> self, u32 src)) {
     GT_FRAME(0x10u);
     put8(game, self + 4u, 0x26u);
     const u32 flags = self->f4;
     self->f0 = methods_08CD2E80;
     self->f4 = flags & 0xFFu;
-    func_08A75D04(game, address_of(self->f8), a1);
+    func_08A75D04(game, address_of(self->f8), src);
     put(game, self + 0x14u, 0u);
 }
 

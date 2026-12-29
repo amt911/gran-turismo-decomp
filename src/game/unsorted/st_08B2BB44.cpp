@@ -22,8 +22,7 @@ using namespace structured;
 // If self+0x40 is non-zero, clears it and tail-calls 0x08B7A3BC(word(self+0x44), word(self+0x48), 8, 0x08B2B8D0);
 // returns the word that was at self+0x40.
 GT_FUNCTION(0x08B2BB44u, func_08B2BB44, Void, (Game &game, Ptr<Object_08B2B918> self)) {
-    u32 answer = 0u;
-    answer = self->f0.f28.f18;
+    const u32 answer = self->f0.f28.f18;
     if (answer == 0u) return;
     const Ptr<Object_08B2B9BC_entries> arg0 = self->f0.f28.f1C;
     const u32 arg1 = self->f0.f28.f20;

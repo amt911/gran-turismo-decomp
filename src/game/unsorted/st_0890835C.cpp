@@ -13,11 +13,11 @@ namespace gt::game {
 using namespace structured;
 
 // Segment (a2) against `count` (t0) triangles of mesh a1; writes the closest crossing into hit a0. Returns 1 if found.
-GT_FUNCTION(0x0890835Cu, func_0890835C, Word, (Game &game, Ptr<float> hit, Ptr<Object_08900DE8> mesh, Ptr<float> segment, Ptr<u32> indices, s32 count, float f0, float f1)) {
+GT_FUNCTION(0x0890835Cu, func_0890835C, Word, (Game &game, Ptr<float> hit, Ptr<Object_08900DE8> mesh, Ptr<float> segment, Ptr<u32> indices, s32 count, float min_distance, float max_distance)) {
     GT_FRAME(0x30u);
     const float epsilon = float_of(0x358637BDu);
-    const float near_limit = f0 - epsilon;
-    const float far_limit = f1 + epsilon;
+    const float near_limit = min_distance - epsilon;
+    const float far_limit = max_distance + epsilon;
     u32 found = 0u;
     if (count > 0) {
         const Ptr<Object_0890171C_a> vertices = mesh->f80;

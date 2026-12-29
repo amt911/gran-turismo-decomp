@@ -38,37 +38,37 @@ GT_FUNCTION(0x088E43D0u, func_088E43D0, Void, (Game &game, Ptr<Object_088DE24C_2
     call_address(game, target, {helper, first, second});
 }
 
-// Forwards to the virtual at +0x20 of the object the holder a0 points at (a1 untouched).
-GT_FUNCTION(0x088E444Cu, func_088E444C, Word, (Game &game, Ptr<Object_088DE24C_2> a0)) {
-    const Ptr<Object_088EB410> object = a0->f0;
+// Forwards to the virtual at +0x20 of the object the holder self points at (a1 untouched).
+GT_FUNCTION(0x088E444Cu, func_088E444C, Word, (Game &game, Ptr<Object_088DE24C_2> self)) {
+    const Ptr<Object_088EB410> object = self->f0;
     const Ptr<Object_088E444C_table> table = object->f0;
     const u32 target = table->f20;
     return call_pointer(game, target, {object}).v0;
 }
 
-// Forwards to the virtual at +0x7C of the object the holder a0 points at with (object, a1, 0, 0, 0, -1).
-GT_FUNCTION(0x088E46BCu, func_088E46BC, Void, (Game &game, Ptr<Object_088DE24C_2> a0, u32 a1)) {
-    const Ptr<Object_088EB410> object = a0->f0;
+// Forwards to the virtual at +0x7C of the object the holder self points at with (object, index, 0, 0, 0, -1).
+GT_FUNCTION(0x088E46BCu, func_088E46BC, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 index)) {
+    const Ptr<Object_088EB410> object = self->f0;
     const Ptr<Object_088E444C_table> table = object->f0;
     const u32 target = table->f7C;
-    call_address(game, target, {object, a1, 0u, 0u, 0u, 0xFFFFFFFFu});
+    call_address(game, target, {object, index, 0u, 0u, 0u, 0xFFFFFFFFu});
 }
 
-// Forwards to the virtual at +0x80 of the object the holder a0 points at.
-GT_FUNCTION(0x088E46DCu, func_088E46DC, Word, (Game &game, Ptr<Object_088DE24C_2> a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    const Ptr<Object_088EB410> object = a0->f0;
+// Forwards to the virtual at +0x80 of the object the holder points at.
+GT_FUNCTION(0x088E46DCu, func_088E46DC, Word, (Game &game, Ptr<Object_088DE24C_2> holder, u32 first, u32 second, u32 third, u32 fourth)) {
+    const Ptr<Object_088EB410> object = holder->f0;
     const Ptr<Object_088E444C_table> table = object->f0;
     const u32 target = table->f80;
     low_word_before(game, table);
-    return call_address(game, target, {object, a1, a2, a3, a4}).v0;
+    return call_address(game, target, {object, first, second, third, fourth}).v0;
 }
 
-// Forwards to the virtual at +0x88 of the object the holder a0 points at.
-GT_FUNCTION(0x088E4704u, func_088E4704, Void, (Game &game, Ptr<Object_088DE24C_2> a0, u32 a1)) {
-    const Ptr<Object_088EB410> object = a0->f0;
+// Forwards to the virtual at +0x88 of the object the holder self points at.
+GT_FUNCTION(0x088E4704u, func_088E4704, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 tail_argument)) {
+    const Ptr<Object_088EB410> object = self->f0;
     const Ptr<Object_088E444C_table> table = object->f0;
     const u32 target = table->f88;
-    call_address(game, target, {object, a1});
+    call_address(game, target, {object, tail_argument});
 }
 
 // True when the virtual +0x38 of the object the holder a0 points at answers non-zero and the object's bytes +0x525 and
@@ -86,15 +86,15 @@ GT_FUNCTION(0x088E4AA8u, func_088E4AA8, Word, (Game &game, Ptr<Object_088DE24C_2
     return result;
 }
 
-// Stores a1..t1 into the words +0xB0..+0xC0 of the object the holder a0 points at (re-reading the pointer per store);
-// v0 is the object pointer.
-GT_FUNCTION(0x088E4B08u, func_088E4B08, Void, (Game &game, Ptr<Object_088DE24C_2> holder, u32 a1, u32 a2, u32 a3, Ptr<Object_08865F04_2> a4, Ptr<Object_08862C90> a5)) {
-    holder->f0->f28[3u].f10 = a1;
-    holder->f0->f28[3u].f14 = a2;
-    holder->f0->f28[3u].f18 = a3;
-    holder->f0->f28[3u].f1C = a4;
+// Stores the five arguments into the words +0xB0..+0xC0 of the object the holder points at (re-reading the pointer per store);
+// the result is the object pointer.
+GT_FUNCTION(0x088E4B08u, func_088E4B08, Void, (Game &game, Ptr<Object_088DE24C_2> holder, u32 first, u32 second, u32 third, Ptr<Object_08865F04_2> fourth, Ptr<Object_08862C90> fifth)) {
+    holder->f0->f28[3u].f10 = first;
+    holder->f0->f28[3u].f14 = second;
+    holder->f0->f28[3u].f18 = third;
+    holder->f0->f28[3u].f1C = fourth;
     const Ptr<Object_088EB410> object = holder->f0;
-    object->f28[3u].f20 = a5;
+    object->f28[3u].f20 = fifth;
 }
 
 // Under the lock at owner+0x1C8, copies the record at owner+0x178 (halfwords at +0/+2, words at +8/+0xC, sixteen words
@@ -110,9 +110,8 @@ GT_FUNCTION(0x088E4DFCu, func_088E4DFC, Void, (Game &game, Ptr<Object_088DE24C_2
     pair_out->f0 = pair_low;
     pair_out->f4 = pair_high;
     *half_out = s16_at(game, record + 2u);
-    u32 last_word = 0u;
     for (u32 index = 0; index != 0x10u; ++index) {
-        last_word = word(game, record + 0x10u + index * 4u);
+        const u32 last_word = word(game, record + 0x10u + index * 4u);
         words_out[index] = last_word;
     }
     gt_libc_page_heap_heap_unlock(game, holder->f0 + 0x1C8u);

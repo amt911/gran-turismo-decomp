@@ -64,13 +64,13 @@ GT_FUNCTION(0x0892D32Cu, func_0892D32C, Void, (Game &game, Ptr<Object_0892C9F0> 
 }
 
 // func_0892D47C(source, out, buffer): func_0892D3E0's scaling, then the section's byte +7 to out+0x161.
-GT_FUNCTION(0x0892D47Cu, func_0892D47C, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> a1, Ptr<Object_0892D47C_2> a2)) {
-    scale_handling(game, a1, a2);
-    a1->f161 = a2->f7;
+GT_FUNCTION(0x0892D47Cu, func_0892D47C, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> object, Ptr<Object_0892D47C_2> section)) {
+    scale_handling(game, object, section);
+    object->f161 = section->f7;
 }
 
-GT_FUNCTION(0x0892D5ECu, func_0892D5EC, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> a1, u32 a2)) {
-    scale_limits(game, a1, a2, 0u);
+GT_FUNCTION(0x0892D5ECu, func_0892D5EC, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> destination, u32 buffer)) {
+    scale_limits(game, destination, buffer, 0u);
 }
 
 } // namespace gt::game

@@ -56,7 +56,7 @@ GT_FUNCTION(0x088DA4B8u, func_088DA4B8, DoubleWord, (Game &game, Ptr<Object_088D
 }
 
 // func_088DAF90(self): -1 unless self->+0x14 is set and the byte at self+0x1E is non-zero; then 0x088FE620(inner).
-GT_FUNCTION(0x088DAF90u, func_088DAF90, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
+GT_FUNCTION(0x088DAF90u, func_088DAF90, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 key)) {
     const Ptr<Object_088CEF14_4> inner = word(game, self + 0x14u);
     if (inner == 0u) {
         return 0xFFFFFFFFu;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x088DAF90u, func_088DAF90, Word, (Game &game, Ptr<Object_08865F04_2
     if (u8_at(game, self + 0x1Eu) == 0u) {
         return 0xFFFFFFFFu;
     }
-    return func_088FE620(game, inner, a1);
+    return func_088FE620(game, inner, key);
 }
 
 // func_088DB09C(self) -> 64-bit pair: the words at self->+0x130 + 0x40 and +0x44.
@@ -92,9 +92,9 @@ GT_FUNCTION(0x088DB974u, func_088DB974, Void, (Game &game, Ptr<Object_08865F04_2
 // 0x088E49D0) or yielding to 0x08B1A844 / 0x08B2E2B8(1000); a failed wait answers 0. Stores 0x088D9C70(self)'s pair at
 // self->+0x130 + 0x48/+0x4C; unless `force` is set, waits until the inner byte +0 is 0xFF. Then sends the pair from
 // 0x088D5E80(self+4) to 0x088E6A9C(inner, 0, pair), sets the byte at self+0x5B5 and answers 1.
-GT_FUNCTION(0x088DC32Cu, func_088DC32C, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1, u32 a2)) {
-    const u32 flag = a1 & 0xFFu;
-    const bool force = (a2 & 0xFFu) != 0u;
+GT_FUNCTION(0x088DC32Cu, func_088DC32C, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 flag_word, u32 force_word)) {
+    const u32 flag = flag_word & 0xFFu;
+    const bool force = (force_word & 0xFFu) != 0u;
     GT_FRAME(0x10u);
     if (flag == 0u) {
         return 1u;

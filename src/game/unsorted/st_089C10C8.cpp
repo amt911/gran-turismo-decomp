@@ -23,13 +23,13 @@ using namespace structured;
 
 // When count (a2) is 2 or more, builds three smart pointers (one by itself, one from source (a3), one from source+4), checks
 // the first and third for null, passes them to 0x089C1440 and destroys them.
-GT_FUNCTION(0x089C151Cu, MMovieFace_load, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_089C151C_3> source)) {
+GT_FUNCTION(0x089C151Cu, MMovieFace_load, Void, (Game &game, u32, u32 receiver, s32 count, Ptr<Object_089C151C_3> source)) {
     if (count < 2) return;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, first_holder, 0u);
     GT_LOCAL(u32, second_holder, 4u);
     GT_LOCAL(u32, third_holder, 8u);
-    func_089BEE4C(game, address_of(first_holder), a1);
+    func_089BEE4C(game, address_of(first_holder), receiver);
     func_089AB370(game, &second_holder, pointer_cast<Object_089AB2C4_1>(source));
     func_08A6C410(game, &third_holder, address_of(source->f4));
     const Ptr<Object_089C1440> first = first_holder;

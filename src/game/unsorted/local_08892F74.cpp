@@ -13,8 +13,8 @@ using namespace structured;
 
 namespace {
 
-bool length_fits(Game &game, u32 a2, u32 limit) {
-    const bool fits = gt_libc_strlen(game, a2) < limit;
+bool length_fits(Game &game, u32 string, u32 limit) {
+    const bool fits = gt_libc_strlen(game, string) < limit;
     return fits;
 }
 
@@ -53,9 +53,10 @@ GT_FUNCTION(0x08892FE4u, func_08892FE4, Void, (Game &game, Ptr<Object_08892F74> 
     if (fits) func_08B7BB6C(game, base + (index << 3u) + 0x260Cu, text);
 }
 
-GT_FUNCTION(0x08C0D8F8u, func_08C0D8F8, Void, (Game &game, Ptr<Object_08C0D8F8> a0, u32 a1, Ptr<Object_08C0D8F8_2> a2)) {
+// constructs `count` items of 0x20 bytes at `destination` from `source` (see construct_with_extra_word)
+GT_FUNCTION(0x08C0D8F8u, func_08C0D8F8, Void, (Game &game, Ptr<Object_08C0D8F8> destination, u32 count, Ptr<Object_08C0D8F8_2> source)) {
     GT_FRAME(0x20u);
-    construct_with_extra_word(game, a0, a1, a2);
+    construct_with_extra_word(game, destination, count, source);
 }
 
 } // namespace gt::game

@@ -111,8 +111,8 @@ GT_FUNCTION(0x08C65F04u, func_08C65F04, DoubleWord, (Game &game, Ptr<Object_08C5
         const u32 c_locale = func_08B5C230(game);
         put(game, base + 4u, c_locale);
         // a3 is not set for this call: it goes as the previous callee left it.
-        const u32 leftover_a3 = later_argument(game, 3u);
-        const u32 length = func_08C6F354(game, printed, 0u, text_08CB5810, leftover_a3, value_low, value_high, base + 4u, 0u);
+        const u32 leftover_argument = later_argument(game, 3u);
+        const u32 length = func_08C6F354(game, printed, 0u, text_08CB5810, leftover_argument, value_low, value_high, base + 4u, 0u);
         put(game, base + 0x134u, length);
         put(game, base + 0x130u, printed + length);
         Frame wide_frame(game, 0x150u);

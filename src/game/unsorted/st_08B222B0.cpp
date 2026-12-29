@@ -79,8 +79,8 @@ GT_FUNCTION(0x08B238C0u, func_08B238C0, Void, (Game &game, Ptr<Object_08B1262C> 
 // Bit-stream writer (writer, value, count): stores the low `count` bits of value (count = signed byte; 0 writes nothing and
 // returns 1) at the bit position byte(writer+0x84) of the pointer word(writer+0x80). Returns 0 when the stream end
 // word(writer+0x78) is reached, otherwise saves position and pointer and returns 1.
-GT_FUNCTION(0x08B278A0u, func_08B278A0, Word, (Game &game, Ptr<Object_08B272A0> writer, u32 value, u32 a2)) {
-    const s32 count = static_cast<s8>(a2 & 0xFFu);
+GT_FUNCTION(0x08B278A0u, func_08B278A0, Word, (Game &game, Ptr<Object_08B272A0> writer, u32 value, u32 count_byte)) {
+    const s32 count = static_cast<s8>(count_byte & 0xFFu);
     if (count == 0) {
         return 1u;
     }

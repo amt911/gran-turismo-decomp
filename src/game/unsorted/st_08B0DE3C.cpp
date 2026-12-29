@@ -117,15 +117,14 @@ GT_FUNCTION(0x08B0F608u, func_08B0F608, Void, (Game &game, Ptr<Object_08B0F608> 
     func_08B0DCA8(game, pointer_cast<Object_08B0DBF8>(&local_0));
 }
 
-// (record, -, value = 2 words, ranges = 2 pairs, t0 = mode byte): 0x08B0EA48 builds the record; when it is set, the object at
-// record + 0x54 gets its vtable slot +8 called, and the returned item takes the mode byte at +0x14, the value at +0x28/+0x2C and a
-// zero at +0x30. Clears record + 0x7C, copies the first range (when non-zero) to record + 0x6C/+0x70 and the second to +0x74/+0x78.
-// Returns the record.
-GT_FUNCTION(0x08B0F840u, func_08B0F840, Word, (Game &game, u32 a0, u32 a1, Ptr<Object_08B0F840_2> value, Ptr<Object_08B0F840_3> ranges, u32 a4)) {
-    const u32 mode = a4 & 0xFFu;
+// 0x08B0EA48 builds the record; when it is set, the object at record + 0x54 gets its vtable slot +8 called, and the returned item takes
+// the mode byte at +0x14, the value at +0x28/+0x2C and a zero at +0x30. Clears record + 0x7C, copies the first range (when non-zero) to
+// record + 0x6C/+0x70 and the second to +0x74/+0x78. Returns the record.
+GT_FUNCTION(0x08B0F840u, func_08B0F840, Word, (Game &game, u32 first, u32 second, Ptr<Object_08B0F840_2> value, Ptr<Object_08B0F840_3> ranges, u32 mode_word)) {
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-    const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, a0, a1);
+    const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, first, second);
     if (record != 0u) {
         const Ptr<Object_08C3C65C> owner = word(game, record + 0x54u);
         const Ptr<Object_08B0F840_item> item = call_virtual(game, owner, 8u, {owner}).v0;

@@ -36,11 +36,11 @@ GT_FUNCTION(0x0889D2A0u, func_0889D2A0, Word, (Game &game, Ptr<Object_0889D2A0> 
     return self->f2;
 }
 
-// 0x0889D2A8: kind = 0x0889D2A0(a0); the jump table at 0x08C89C28 maps 0 -> 0, 16 and 17 -> 2, 32 and 33 -> 1, every other
+// 0x0889D2A8: kind = 0x0889D2A0(self); the jump table at 0x08C89C28 maps 0 -> 0, 16 and 17 -> 2, 32 and 33 -> 1, every other
 // index below 0x22 -> 3 (and so does an index above); v0 = that.
-GT_FUNCTION(0x0889D2A8u, func_0889D2A8, Word, (Game &game, Ptr<Object_0889D2A0> a0)) {
+GT_FUNCTION(0x0889D2A8u, func_0889D2A8, Word, (Game &game, Ptr<Object_0889D2A0> self)) {
     GT_FRAME(0x10u);
-    const u32 kind = func_0889D2A0(game, a0);
+    const u32 kind = func_0889D2A0(game, self);
     u32 result = 3u;
     if (kind < 0x22u) {
         if (kind == 0u) result = 0u;
@@ -149,11 +149,11 @@ GT_FUNCTION(0x0889D338u, func_0889D338, Void, (Game &game, Ptr<Object_0889D338> 
     }
 }
 
-// 0x0889D6B8 (a0 = object, a1 = argument): calls every (function, argument) pair of the 8-byte entries of the array at
-// +0x28 of the object a0 points at — the count at +0x30 is re-read after each call and the array base too — then
+// 0x0889D6B8 (holder = object, a1 = argument): calls every (function, argument) pair of the 8-byte entries of the array at
+// +0x28 of the object holder points at — the count at +0x30 is re-read after each call and the array base too — then
 // 0x08B3457C on it (a tail call).
-GT_FUNCTION(0x0889D6B8u, func_0889D6B8, Word, (Game &game, Ptr<Object_0889D6B8> a0, u32 argument_value)) {
-    const Ptr<Object_0889D6B8_self> self = a0->f0;
+GT_FUNCTION(0x0889D6B8u, func_0889D6B8, Word, (Game &game, Ptr<Object_0889D6B8> holder, u32 argument_value)) {
+    const Ptr<Object_0889D6B8_self> self = holder->f0;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, self);
     for (u32 index = 0u; index < self->f30; ++index) {
@@ -168,8 +168,8 @@ GT_FUNCTION(0x0889D6B8u, func_0889D6B8, Word, (Game &game, Ptr<Object_0889D6B8> 
 
 // func_0889D8A0(this, a, b): under the lock of the object +0x0: appends the pair (a, b) to its array (+0x28, count +0x30, capacity
 // +0x2C) when there is room; the lock released (tail call).
-GT_FUNCTION(0x0889D8A0u, func_0889D8A0, Void, (Game &game, Ptr<Object_0889D8A0> a0, u32 a, u32 b)) {
-    const Ptr<Object_0889D8A0_object> object = a0->f0;
+GT_FUNCTION(0x0889D8A0u, func_0889D8A0, Void, (Game &game, Ptr<Object_0889D8A0> self, u32 a, u32 b)) {
+    const Ptr<Object_0889D8A0_object> object = self->f0;
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, object);
@@ -222,29 +222,29 @@ GT_FUNCTION(0x0889DD14u, func_0889DD14, Word, (Game &game, Ptr<Object_0889DB2C> 
 }
 
 // func_088A3710 with other constants:
-GT_FUNCTION(0x0889DD54u, func_0889DD54, Word, (Game &game, Ptr<Object_0889DB2C> a0, u32 a1)) {
-    return func_08899E44(game, address_of(a0->f28), a1);
+GT_FUNCTION(0x0889DD54u, func_0889DD54, Word, (Game &game, Ptr<Object_0889DB2C> self, u32 value)) {
+    return func_08899E44(game, address_of(self->f28), value);
 }
 
 GT_FUNCTION(0x0889DD5Cu, func_0889DD5C, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x0889DD64u, func_0889DD64, Word, (Game &game, Ptr<Object_0889DD64> a0)) {
-    return func_08899D60(game, address_of(a0->f28));
+GT_FUNCTION(0x0889DD64u, func_0889DD64, Word, (Game &game, Ptr<Object_0889DD64> self)) {
+    return func_08899D60(game, address_of(self->f28));
 }
 
 GT_FUNCTION(0x0889DD6Cu, func_0889DD6C, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x0889DD74u, func_0889DD74, Word, (Game &game, Ptr<Object_0889DB2C> a0)) {
-    return func_08913524(game, address_of(a0->f30));
+GT_FUNCTION(0x0889DD74u, func_0889DD74, Word, (Game &game, Ptr<Object_0889DB2C> self)) {
+    return func_08913524(game, address_of(self->f30));
 }
 
-// The member at a0+0x3698, or null when its word at +8 is zero.
-GT_FUNCTION(0x0889DD7Cu, func_0889DD7C, Word, (Game &game, Ptr<Object_0889DD7C> a0)) {
-    const Ptr<Object_0886FA90> member = address_of(a0->f3698);
+// The member at self+0x3698, or null when its word at +8 is zero.
+GT_FUNCTION(0x0889DD7Cu, func_0889DD7C, Word, (Game &game, Ptr<Object_0889DD7C> self)) {
+    const Ptr<Object_0886FA90> member = address_of(self->f3698);
     const Ptr<Object_0886AF24> content = member->f8;
     return content != 0u ? member.address : 0u;
 }
@@ -252,28 +252,28 @@ GT_FUNCTION(0x0889DD7Cu, func_0889DD7C, Word, (Game &game, Ptr<Object_0889DD7C> 
 GT_FUNCTION(0x0889DD8Cu, func_0889DD8C, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x0889DD94u, func_0889DD94, Void, (Game &game, Ptr<Object_0889DD7C> a0, Ptr<Object_0889DB3C_1> a1, Ptr<Object_08899D84> a2)) {
-    func_0889DB3C(game, address_of(a0->f4), a1, a2);
+GT_FUNCTION(0x0889DD94u, func_0889DD94, Void, (Game &game, Ptr<Object_0889DD7C> self, Ptr<Object_0889DB3C_1> source, Ptr<Object_08899D84> value)) {
+    func_0889DB3C(game, address_of(self->f4), source, value);
 }
 
-GT_FUNCTION(0x0889DD9Cu, func_0889DD9C, Void, (Game &game, Ptr<Object_0889DD7C> a0, u32 a1, Ptr<Object_0889DBAC_2> a2)) {
-    func_0889DBAC(game, address_of(a0->f4), a1, a2);
+GT_FUNCTION(0x0889DD9Cu, func_0889DD9C, Void, (Game &game, Ptr<Object_0889DD7C> self, u32 first, Ptr<Object_0889DBAC_2> second)) {
+    func_0889DBAC(game, address_of(self->f4), first, second);
 }
 
 // func_08BAE05C with other constants:
-GT_FUNCTION(0x0889DDB4u, func_0889DDB4, Word, (Game &game, Ptr<Object_0889DD7C> a0)) {
-    const Ptr<Object_0889DB2C> next_a0 = address_of(a0->f4);
+GT_FUNCTION(0x0889DDB4u, func_0889DDB4, Word, (Game &game, Ptr<Object_0889DD7C> self)) {
+    const Ptr<Object_0889DB2C> member = address_of(self->f4);
     {
                   GT_FRAME(0x10u);
                   {
-                      const u32 result = func_0889DD14(game, next_a0);
+                      const u32 result = func_0889DD14(game, member);
                       return result;
                   }
               }
 }
 
-GT_FUNCTION(0x0889DDD0u, func_0889DDD0, Word, (Game &game, Ptr<Object_0889DD7C> a0, u32 a1)) {
-    return func_0889DD54(game, address_of(a0->f4), a1);
+GT_FUNCTION(0x0889DDD0u, func_0889DDD0, Word, (Game &game, Ptr<Object_0889DD7C> self, u32 value)) {
+    return func_0889DD54(game, address_of(self->f4), value);
 }
 
 GT_FUNCTION(0x0889DDD8u, func_0889DDD8, Word, (Game &game, Ptr<Object_0889DD7C>)) {
@@ -281,13 +281,13 @@ GT_FUNCTION(0x0889DDD8u, func_0889DDD8, Word, (Game &game, Ptr<Object_0889DD7C>)
 }
 
 // func_0888EB6C with other constants:
-GT_FUNCTION(0x0889DDE0u, func_0889DDE0, Word, (Game &game, Ptr<Object_0889DD7C> a0)) {
-    return func_0889DD74(game, address_of(a0->f4));
+GT_FUNCTION(0x0889DDE0u, func_0889DDE0, Word, (Game &game, Ptr<Object_0889DD7C> self)) {
+    return func_0889DD74(game, address_of(self->f4));
 }
 
 // func_08926AB8 with other constants:
-GT_FUNCTION(0x0889DDE8u, func_0889DDE8, Void, (Game &game, Ptr<Object_0889DB2C> a0, Ptr<Object_0889DDE8_1> dest)) {
-    const Ptr<Vector4> source = address_of(a0->f38);
+GT_FUNCTION(0x0889DDE8u, func_0889DDE8, Void, (Game &game, Ptr<Object_0889DB2C> self, Ptr<Object_0889DDE8_1> dest)) {
+    const Ptr<Vector4> source = address_of(self->f38);
     const float x = source->x;
     const float y = source->y;
     const float z = source->z;
@@ -298,8 +298,8 @@ GT_FUNCTION(0x0889DDE8u, func_0889DDE8, Void, (Game &game, Ptr<Object_0889DB2C> 
     dest->fC = bits_of(w);
 }
 
-GT_FUNCTION(0x0889DE10u, func_0889DE10, Void, (Game &game, Ptr<Object_0889DD7C> a0, Ptr<Object_0889DDE8_1> a1)) {
-    func_0889DDE8(game, address_of(a0->f4), a1);
+GT_FUNCTION(0x0889DE10u, func_0889DE10, Void, (Game &game, Ptr<Object_0889DD7C> self, Ptr<Object_0889DDE8_1> dest)) {
+    func_0889DDE8(game, address_of(self->f4), dest);
 }
 
 // func_0889DE18(this): func_0889B5E8(+0x28), then func_08911780(+0x30).
@@ -517,23 +517,23 @@ GT_FUNCTION(0x0889FCE8u, func_0889FCE8, Void, (Game &game, Ptr<Object_0889FC80> 
     position->f8 = z;
 }
 
-// Bit field of a word in the object at a0+0x8.
-GT_FUNCTION(0x0889FD38u, func_0889FD38, Word, (Game &game, Ptr<Object_0889FC80> a0)) {
-    const Ptr<Object_088A09DC_1> object = a0->f8;
+// Bit field of a word in the object at self+0x8.
+GT_FUNCTION(0x0889FD38u, func_0889FD38, Word, (Game &game, Ptr<Object_0889FC80> self)) {
+    const Ptr<Object_088A09DC_1> object = self->f8;
     const u32 flags = object->f48;
     return (flags >> 2u) & 0x1u;
 }
 
-// Bit field of a word in the object at a0+0x8.
-GT_FUNCTION(0x0889FD48u, func_0889FD48, Word, (Game &game, Ptr<Object_0889FC80> a0)) {
-    const Ptr<Object_088A09DC_1> object = a0->f8;
+// Bit field of a word in the object at self+0x8.
+GT_FUNCTION(0x0889FD48u, func_0889FD48, Word, (Game &game, Ptr<Object_0889FC80> self)) {
+    const Ptr<Object_088A09DC_1> object = self->f8;
     const u32 flags = object->f48;
     return (flags >> 3u) & 0x1u;
 }
 
-// Bit field of a word in the object at a0+0x8.
-GT_FUNCTION(0x0889FD58u, func_0889FD58, Word, (Game &game, Ptr<Object_0889FC80> a0)) {
-    const Ptr<Object_088A09DC_1> object = a0->f8;
+// Bit field of a word in the object at self+0x8.
+GT_FUNCTION(0x0889FD58u, func_0889FD58, Word, (Game &game, Ptr<Object_0889FC80> self)) {
+    const Ptr<Object_088A09DC_1> object = self->f8;
     const u32 flags = object->f48;
     return (flags >> 4u) & 0x1u;
 }
@@ -556,28 +556,28 @@ GT_FUNCTION(0x0889FD90u, func_0889FD90, DoubleWord, (Game &)) {
     return pair(std::bit_cast<u32>(1.0f), std::bit_cast<u32>(1.0f));
 }
 
-// Bit field of a word in the object at a0+0xC.
-GT_FUNCTION(0x0889FDB4u, func_0889FDB4, Word, (Game &game, Ptr<Object_0889FC80> a0)) {
-    const Ptr<Object_088A09DC_1> object = a0->fC;
+// Bit field of a word in the object at self+0xC.
+GT_FUNCTION(0x0889FDB4u, func_0889FDB4, Word, (Game &game, Ptr<Object_0889FC80> self)) {
+    const Ptr<Object_088A09DC_1> object = self->fC;
     const u32 flags = object->fABC;
     return (flags >> 22u) & 0xfu;
 }
 
-// Bit field of a word in the object at a0+0x8.
-GT_FUNCTION(0x0889FDE0u, func_0889FDE0, Word, (Game &game, Ptr<Object_0889FC80> a0)) {
-    const Ptr<Object_088A09DC_1> object = a0->f8;
+// Bit field of a word in the object at self+0x8.
+GT_FUNCTION(0x0889FDE0u, func_0889FDE0, Word, (Game &game, Ptr<Object_0889FC80> self)) {
+    const Ptr<Object_088A09DC_1> object = self->f8;
     const u32 flags = object->fABC;
     return (flags >> 13u) & 0x7u;
 }
 
 // Address of element a1 (28 bytes each) of the array at +0x18.
-GT_FUNCTION(0x0889FDF0u, func_0889FDF0, Word, (Game &, Ptr<Object_0889FC80> a0, u32 index)) {
-    return (index << 5u) - (index << 2u) + a0 + 0x18u;
+GT_FUNCTION(0x0889FDF0u, func_0889FDF0, Word, (Game &, Ptr<Object_0889FC80> owner, u32 index)) {
+    return (index << 5u) - (index << 2u) + owner + 0x18u;
 }
 
 // Address of element a1 (20 bytes each) of the array at +0x88.
-GT_FUNCTION(0x0889FE08u, func_0889FE08, Word, (Game &, Ptr<Object_0889FC80> a0, u32 index)) {
-    return (index << 2u) + (index << 4u) + a0 + 0x88u;
+GT_FUNCTION(0x0889FE08u, func_0889FE08, Word, (Game &, Ptr<Object_0889FC80> owner, u32 index)) {
+    return (index << 2u) + (index << 4u) + owner + 0x88u;
 }
 
 // Weighted sum of one field of the two objects at +8 and +0xC.
@@ -666,9 +666,9 @@ GT_FUNCTION(0x0889FF20u, func_0889FF20, Float, (Game &game, Ptr<Object_0889FC80>
     return leftTerm + rightTerm;
 }
 
-// Weighted sum (+0x10, +0x14) of float a1 of the two tables at +8 and +0xC.
-GT_FUNCTION(0x0889FF48u, func_0889FF48, Float, (Game &game, Ptr<Object_0889FC80> self, u32 a1)) {
-    const u32 offset = a1 << 2;
+// Weighted sum (+0x10, +0x14) of float index of the two tables at +8 and +0xC.
+GT_FUNCTION(0x0889FF48u, func_0889FF48, Float, (Game &game, Ptr<Object_0889FC80> self, u32 index)) {
+    const u32 offset = index << 2;
     const Ptr<Object_0889FF48_first> first = self->f8 + offset;
     const Ptr<Object_0889FF48_second> second = self->fC + offset;
     const float a = first->fB8;
@@ -679,9 +679,9 @@ GT_FUNCTION(0x0889FF48u, func_0889FF48, Float, (Game &game, Ptr<Object_0889FC80>
     return hot::psp_mul(first_weight, a) + weighted;
 }
 
-// Bit field of a word in the object at a0+0x8.
-GT_FUNCTION(0x0889FF7Cu, func_0889FF7C, Word, (Game &game, Ptr<Object_0889FC80> a0)) {
-    const Ptr<Object_088A09DC_1> object = a0->f8;
+// Bit field of a word in the object at self+0x8.
+GT_FUNCTION(0x0889FF7Cu, func_0889FF7C, Word, (Game &game, Ptr<Object_0889FC80> self)) {
+    const Ptr<Object_088A09DC_1> object = self->f8;
     const u32 flags = object->fABC;
     return (flags >> 3u) & 0x7u;
 }
@@ -699,56 +699,66 @@ GT_FUNCTION(0x0889FF8Cu, func_0889FF8C, Float, (Game &game, Ptr<Object_0889FC80>
 }
 
 // func_089316D0 with other constants:
-GT_FUNCTION(0x0889FFB4u, func_0889FFB4, Word, (Game &game, Ptr<Object_0889FC80> a0)) {
-    Ptr<Object_088A09DC_1> kept_v1 = 0u;
-    kept_v1 = a0->fC;
-    return u16_at(game, kept_v1 + 0xAB4u);
+GT_FUNCTION(0x0889FFB4u, func_0889FFB4, Word, (Game &game, Ptr<Object_0889FC80> self)) {
+    const Ptr<Object_088A09DC_1> inner = self->fC;
+    return u16_at(game, inner + 0xAB4u);
 }
 
-GT_FUNCTION(0x0889FFC0u, func_0889FFC0, Word, (Game &game, Ptr<Object_0889FC80> a0)) {
-    Ptr<Object_088A09DC_1> kept_v1 = 0u;
-    kept_v1 = a0->fC;
-    return u16_at(game, kept_v1 + 0xAB6u);
+GT_FUNCTION(0x0889FFC0u, func_0889FFC0, Word, (Game &game, Ptr<Object_0889FC80> self)) {
+    const Ptr<Object_088A09DC_1> inner = self->fC;
+    return u16_at(game, inner + 0xAB6u);
 }
 
-// Bit field of a word in the object at a0+0x8.
-GT_FUNCTION(0x0889FFCCu, func_0889FFCC, Word, (Game &game, Ptr<Object_0889FC80> a0)) {
-    const Ptr<Object_088A09DC_1> object = a0->f8;
+// Bit field of a word in the object at self+0x8.
+GT_FUNCTION(0x0889FFCCu, func_0889FFCC, Word, (Game &game, Ptr<Object_0889FC80> self)) {
+    const Ptr<Object_088A09DC_1> object = self->f8;
     const u32 flags = object->fABC;
     return (flags >> 26u) & 0x7u;
 }
 
+// Weighted sum of two six-float records into `out`.
 GT_FUNCTION(0x0889FFDCu, func_0889FFDC, Void, (Game &game, Ptr<Object_0889FC80> self, Ptr<Object_0889FFDC_1> out)) {
-    // Weighted sum of two six-float records into a1.
-    const Ptr<Object_088A09DC_1> a = self->f8;
-    const Ptr<Object_088A09DC_1> b = self->fC;
-    const float wb = self->f14;
-    const float wa = self->f10;
+    const Ptr<Object_088A09DC_1> first = self->f8;
+    const Ptr<Object_088A09DC_1> second = self->fC;
+    const float second_weight = self->f14;
+    const float first_weight = self->f10;
     // every product before the sums, as the original: with two NaNs the first operand's stays
-    const float a0 = (std::isnan(wa) ? std::bit_cast<float>(std::bit_cast<u32>(wa) | 0x00400000u) : hot::psp_mul(wa, a->fA0));
-    const float b0 = (std::isnan(wb) ? std::bit_cast<float>(std::bit_cast<u32>(wb) | 0x00400000u) : hot::psp_mul(wb, b->fA0));
-    const float a5 = (std::isnan(wa) ? std::bit_cast<float>(std::bit_cast<u32>(wa) | 0x00400000u) : hot::psp_mul(wa, a->fB4));
-    const float b5 = (std::isnan(wb) ? std::bit_cast<float>(std::bit_cast<u32>(wb) | 0x00400000u) : hot::psp_mul(wb, b->fB4));
-    const float a1 = (std::isnan(wa) ? std::bit_cast<float>(std::bit_cast<u32>(wa) | 0x00400000u) : hot::psp_mul(wa, a->fA4));
-    const float b1 = (std::isnan(wb) ? std::bit_cast<float>(std::bit_cast<u32>(wb) | 0x00400000u) : hot::psp_mul(wb, b->fA4));
-    const float a2 = (std::isnan(wa) ? std::bit_cast<float>(std::bit_cast<u32>(wa) | 0x00400000u) : hot::psp_mul(wa, a->fA8));
-    const float b2 = (std::isnan(wb) ? std::bit_cast<float>(std::bit_cast<u32>(wb) | 0x00400000u) : hot::psp_mul(wb, b->fA8));
-    const float a3 = (std::isnan(wa) ? std::bit_cast<float>(std::bit_cast<u32>(wa) | 0x00400000u) : hot::psp_mul(wa, a->fAC));
-    const float b3 = (std::isnan(wb) ? std::bit_cast<float>(std::bit_cast<u32>(wb) | 0x00400000u) : hot::psp_mul(wb, b->fAC));
-    const float a4 = (std::isnan(wa) ? std::bit_cast<float>(std::bit_cast<u32>(wa) | 0x00400000u) : hot::psp_mul(wa, a->fB0));
-    const float b4 = (std::isnan(wb) ? std::bit_cast<float>(std::bit_cast<u32>(wb) | 0x00400000u) : hot::psp_mul(wb, b->fB0));
-    const float v0 = (std::isnan(a0) ? std::bit_cast<float>(std::bit_cast<u32>(a0) | 0x00400000u) : a0 + b0);
-    const float v1 = (std::isnan(a1) ? std::bit_cast<float>(std::bit_cast<u32>(a1) | 0x00400000u) : a1 + b1);
-    const float v2 = (std::isnan(a2) ? std::bit_cast<float>(std::bit_cast<u32>(a2) | 0x00400000u) : a2 + b2);
-    const float v3 = (std::isnan(a3) ? std::bit_cast<float>(std::bit_cast<u32>(a3) | 0x00400000u) : a3 + b3);
-    const float v4 = (std::isnan(a4) ? std::bit_cast<float>(std::bit_cast<u32>(a4) | 0x00400000u) : a4 + b4);
-    const float v5 = (std::isnan(a5) ? std::bit_cast<float>(std::bit_cast<u32>(a5) | 0x00400000u) : a5 + b5);
-    out->f0 = v0;
-    out->f14 = v5;
-    out->f4 = v1;
-    out->f8 = v2;
-    out->fC = v3;
-    out->f10 = v4;
+    const float first_0 = (std::isnan(first_weight) ? std::bit_cast<float>(std::bit_cast<u32>(first_weight) | 0x00400000u)
+                                                    : hot::psp_mul(first_weight, first->fA0));
+    const float second_0 = (std::isnan(second_weight) ? std::bit_cast<float>(std::bit_cast<u32>(second_weight) | 0x00400000u)
+                                                      : hot::psp_mul(second_weight, second->fA0));
+    const float first_5 = (std::isnan(first_weight) ? std::bit_cast<float>(std::bit_cast<u32>(first_weight) | 0x00400000u)
+                                                    : hot::psp_mul(first_weight, first->fB4));
+    const float second_5 = (std::isnan(second_weight) ? std::bit_cast<float>(std::bit_cast<u32>(second_weight) | 0x00400000u)
+                                                      : hot::psp_mul(second_weight, second->fB4));
+    const float first_1 = (std::isnan(first_weight) ? std::bit_cast<float>(std::bit_cast<u32>(first_weight) | 0x00400000u)
+                                                    : hot::psp_mul(first_weight, first->fA4));
+    const float second_1 = (std::isnan(second_weight) ? std::bit_cast<float>(std::bit_cast<u32>(second_weight) | 0x00400000u)
+                                                      : hot::psp_mul(second_weight, second->fA4));
+    const float first_2 = (std::isnan(first_weight) ? std::bit_cast<float>(std::bit_cast<u32>(first_weight) | 0x00400000u)
+                                                    : hot::psp_mul(first_weight, first->fA8));
+    const float second_2 = (std::isnan(second_weight) ? std::bit_cast<float>(std::bit_cast<u32>(second_weight) | 0x00400000u)
+                                                      : hot::psp_mul(second_weight, second->fA8));
+    const float first_3 = (std::isnan(first_weight) ? std::bit_cast<float>(std::bit_cast<u32>(first_weight) | 0x00400000u)
+                                                    : hot::psp_mul(first_weight, first->fAC));
+    const float second_3 = (std::isnan(second_weight) ? std::bit_cast<float>(std::bit_cast<u32>(second_weight) | 0x00400000u)
+                                                      : hot::psp_mul(second_weight, second->fAC));
+    const float first_4 = (std::isnan(first_weight) ? std::bit_cast<float>(std::bit_cast<u32>(first_weight) | 0x00400000u)
+                                                    : hot::psp_mul(first_weight, first->fB0));
+    const float second_4 = (std::isnan(second_weight) ? std::bit_cast<float>(std::bit_cast<u32>(second_weight) | 0x00400000u)
+                                                      : hot::psp_mul(second_weight, second->fB0));
+    const float sum_0 = (std::isnan(first_0) ? std::bit_cast<float>(std::bit_cast<u32>(first_0) | 0x00400000u) : first_0 + second_0);
+    const float sum_1 = (std::isnan(first_1) ? std::bit_cast<float>(std::bit_cast<u32>(first_1) | 0x00400000u) : first_1 + second_1);
+    const float sum_2 = (std::isnan(first_2) ? std::bit_cast<float>(std::bit_cast<u32>(first_2) | 0x00400000u) : first_2 + second_2);
+    const float sum_3 = (std::isnan(first_3) ? std::bit_cast<float>(std::bit_cast<u32>(first_3) | 0x00400000u) : first_3 + second_3);
+    const float sum_4 = (std::isnan(first_4) ? std::bit_cast<float>(std::bit_cast<u32>(first_4) | 0x00400000u) : first_4 + second_4);
+    const float sum_5 = (std::isnan(first_5) ? std::bit_cast<float>(std::bit_cast<u32>(first_5) | 0x00400000u) : first_5 + second_5);
+    out->f0 = sum_0;
+    out->f14 = sum_5;
+    out->f4 = sum_1;
+    out->f8 = sum_2;
+    out->fC = sum_3;
+    out->f10 = sum_4;
 }
 
 } // namespace gt::game

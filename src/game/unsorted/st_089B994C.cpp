@@ -44,7 +44,6 @@ GT_FUNCTION(0x089B994Cu, func_089B994C, Word, (Game &game, Ptr<Object_089B92E8> 
 // // a0 = 1 and a1 = 0xFFFF registers a static object: two setup calls, then six 8-byte table entries copied to
 // the frame and each registered with 0x08BFE6E0. Otherwise v0 is the tested argument's 1 or 0xFFFF.
 GT_FUNCTION(0x089BA75Cu, func_089BA75C, Word, (Game &game, u32 first, u32 second)) {
-    u32 result = 0u;
     GT_FRAME(0x40u);
     if (first != 1u) {
         return 1u;
@@ -53,7 +52,7 @@ GT_FUNCTION(0x089BA75Cu, func_089BA75C, Word, (Game &game, u32 first, u32 second
         return 0xFFFFu;
     }
     func_08A92114(game, &g_08CF4CD0, text_08CA5C28, 0x64u, 0x089BA3F0u, 0x089BE7E4u, 0x089BA414u);
-    result = func_0897D534(game, &g_08CF4CC0, text_08CA5C28, 0x089BCE00u, 0x089BCC98u);
+    u32 result = func_0897D534(game, &g_08CF4CC0, text_08CA5C28, 0x089BCE00u, 0x089BCC98u);
     struct Entry {
         u32 table;
         u32 slot;
@@ -172,10 +171,10 @@ GT_FUNCTION(0x089BF170u, func_089BF170, Word, (Game &game, Ptr<Object_089BF170> 
     return self + 0x264u;
 }
 
-// // a0 = self, a1 = value (low byte kept): locks self+0x2B0 (0x08B344E0), calls virtual +0x60 of the object at
+// // a0 = self, flag = value (low byte kept): locks self+0x2B0 (0x08B344E0), calls virtual +0x60 of the object at
 // self+0x264 with value when present, unlocks self+0x2B0 (0x08B3457C).
-GT_FUNCTION(0x089BF39Cu, func_089BF39C, Void, (Game &game, Ptr<Object_089BF39C> self, u32 a1)) {
-    const u32 value = a1 & 0xFFu;
+GT_FUNCTION(0x089BF39Cu, func_089BF39C, Void, (Game &game, Ptr<Object_089BF39C> self, u32 flag)) {
+    const u32 value = flag & 0xFFu;
     const u32 base = self + 0x2B0u;
     {
         GT_FRAME(0x10u);

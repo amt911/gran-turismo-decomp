@@ -12,14 +12,14 @@ namespace {
 
 // --- one argument of a serialized record ----------------------------------------------------------------
 // 0x08B636A0, 0x08B72830 and 0x08B75DA0 hold the same body, differing only in the two readers the width nibble 1 and 9
-// reach and in the jump table. a0 = a type code (its low nibble picks the width, its bit 7 a dereference and bits 4-6 the
+// reach and in the jump table. code_word = a type code (its low nibble picks the width, its bit 7 a dereference and bits 4-6 the
 // base), a1 = the base an offset field is added to, a2 = the record cursor, a3 = the out word. The widths: 0/3/11 read an
 // unaligned word and step 4, 4/12 the same but step 8, 2 an unsigned half, 10 a signed one, 1/9 hand the cursor to a reader
 // that answers the value in a stack word, 5-8 (and 13-15) are the format error. A code 0x50 aligns the cursor up to the next
 // word instead and takes the word there. A value other than 0 gets the base added - the record's own address when the code's
 // bits 4-6 are 0x10 - and, with the code's sign bit set, one word is loaded from there. v0 = the advanced cursor.
-u32 read_record_argument(Game &game, u32 a0, u32 base, u32 start, u32 out, u32 reader_low, u32 reader_high) {
-    const u32 code = a0 & 0xFFu;
+u32 read_record_argument(Game &game, u32 code_word, u32 base, u32 start, u32 out, u32 reader_low, u32 reader_high) {
+    const u32 code = code_word & 0xFFu;
     GT_FRAME(0x30u);
     u32 cursor = start;
     if (code == 0x50u) {
@@ -86,16 +86,16 @@ u32 read_record_argument(Game &game, u32 a0, u32 base, u32 start, u32 out, u32 r
 
 } // namespace
 
-GT_FUNCTION(0x08B636A0u, func_08B636A0, Word, (Game &game, u32 a0, u32 base, Ptr<u8> start, u32 out)) {
-    return read_record_argument(game, a0, base, start, out, 0x08B63614u, 0x08B63648u);
+GT_FUNCTION(0x08B636A0u, func_08B636A0, Word, (Game &game, u32 code_word, u32 base, Ptr<u8> start, u32 out)) {
+    return read_record_argument(game, code_word, base, start, out, 0x08B63614u, 0x08B63648u);
 }
 
-GT_FUNCTION(0x08B72830u, func_08B72830, Word, (Game &game, u32 a0, u32 base, Ptr<u8> start, u32 out)) {
-    return read_record_argument(game, a0, base, start, out, 0x08B727A4u, 0x08B727D8u);
+GT_FUNCTION(0x08B72830u, func_08B72830, Word, (Game &game, u32 code_word, u32 base, Ptr<u8> start, u32 out)) {
+    return read_record_argument(game, code_word, base, start, out, 0x08B727A4u, 0x08B727D8u);
 }
 
-GT_FUNCTION(0x08B75DA0u, func_08B75DA0, Word, (Game &game, u32 a0, u32 base, Ptr<u8> start, u32 out)) {
-    return read_record_argument(game, a0, base, start, out, 0x08B75D14u, 0x08B75D48u);
+GT_FUNCTION(0x08B75DA0u, func_08B75DA0, Word, (Game &game, u32 code_word, u32 base, Ptr<u8> start, u32 out)) {
+    return read_record_argument(game, code_word, base, start, out, 0x08B75D14u, 0x08B75D48u);
 }
 
 } // namespace gt::game

@@ -89,18 +89,18 @@ GT_FUNCTION(0x08B29070u, func_08B29070, Word, (Game &game, u32 lo, u32 hi)) {
     return result;
 }
 
-// CRC a0 updated over the a2 bytes at a1, most significant byte first (table at 0x08CD9E88).
-GT_FUNCTION(0x08B29E00u, func_08B29E00, Word, (Game &game, u32 crc, Ptr<u8> a1, u32 a2)) {
-    const u32 end = a1 + a2;
-    for (u32 cursor = a1; cursor != end; ++cursor) {
+// CRC a0 updated over the length bytes at label, most significant byte first (table at 0x08CD9E88).
+GT_FUNCTION(0x08B29E00u, func_08B29E00, Word, (Game &game, u32 crc, Ptr<u8> label, u32 length)) {
+    const u32 end = label + length;
+    for (u32 cursor = label; cursor != end; ++cursor) {
         crc = word(game, data_08CD9E88 + (u32(*Ptr<u8>{cursor}) ^ (crc >> 24)) * 4u) ^ (crc << 8);
     }
     return crc;
 }
 
 // Forwards its second and third arguments to the allocator core (memalign).
-GT_FUNCTION(0x08B2B06Cu, func_08B2B06C, Word, (Game &game, Ptr<u32>, u32 a1, u32 a2)) {
-    return static_cast<u32>(gt_libc_memalign(game, a1, a2));
+GT_FUNCTION(0x08B2B06Cu, func_08B2B06C, Word, (Game &game, Ptr<u32>, u32 align, u32 size)) {
+    return static_cast<u32>(gt_libc_memalign(game, align, size));
 }
 
 // Sets the vtable of object a0 and pushes its link at +4 onto the list headed at 0x08D773F4.
@@ -155,12 +155,12 @@ GT_FUNCTION(0x08B2B828u, func_08B2B828, Void, (Game &game, Ptr<Object_08B2B828> 
     }
 }
 
-// If the block that follows header a1 (at a1 + 4 + size, size = word(a1) without its low two bits) is a2, a1 takes it
+// If the block that follows header a1 (at a1 + 4 + size, size = word(a1) without its low two bits) is following_block, a1 takes it
 // in: the size grows and word +4 is taken from it. Returns a1 then, else 0.
-GT_FUNCTION(0x08B2BEE0u, func_08B2BEE0, Word, (Game &game, Ptr<Object_08B2B918>, Ptr<Object_08B2BEE0_1> block, Ptr<Object_08B2BEE0_1> a2)) {
+GT_FUNCTION(0x08B2BEE0u, func_08B2BEE0, Word, (Game &game, Ptr<Object_08B2B918>, Ptr<Object_08B2BEE0_1> block, Ptr<Object_08B2BEE0_1> following_block)) {
     const u32 size = block->f0;
     const Ptr<Object_08B2BEE0_next> next = block + 4u + (size & ~3u);
-    if (next != a2) {
+    if (next != following_block) {
         return 0u;
     }
     const u32 next_size = next->f0;

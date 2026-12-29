@@ -138,8 +138,8 @@ GT_FUNCTION(0x08AD6AB8u, func_08AD6AB8, Void, (Game &game, Ptr<Object_08AD6AB8> 
     for (u32 offset = 0x50u; offset <= 0x90u; offset += 0x10u) func_08B2AE10(game, self + offset, count);
 }
 
-// Calls 0x08AD7E28(a0, a1, a2, a3 & 0xFF), then tail-calls 0x08AD7EB0 with the same four arguments.
-GT_FUNCTION(0x08AD800Cu, func_08AD800C, Void, (Game &game, Ptr<Object_08AD7E28> first, u32 second, u32 third, u32 a3)) {
+// Calls 0x08AD7E28(a0, a1, a2, flag & 0xFF), then tail-calls 0x08AD7EB0 with the same four arguments.
+GT_FUNCTION(0x08AD800Cu, func_08AD800C, Void, (Game &game, Ptr<Object_08AD7E28> first, u32 second, u32 third, u32 flag)) {
     {
         GT_FRAME(0x20u);
         func_08AD7E28(game, first, second, third);

@@ -157,11 +157,11 @@ GT_FUNCTION(0x08A57714u, func_08A57714, Void, (Game &game, Ptr<Object_08A54104_1
 
 // (self, -, mode, extra): returns 2; when mode is 2, fetches a handle with 0x08A57854, calls the object at word(extra)'s
 // virtual +0x3C, passes handle, that result and extra+4 to 0x08A5670C and releases the handle.
-GT_FUNCTION(0x08A57894u, adhoc_init_254118_setElement, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A57894_3> extra)) {
+GT_FUNCTION(0x08A57894u, adhoc_init_254118_setElement, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_08A57894_3> extra)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode == 2u) {
-        func_08A57854(game, &local_0, a1);
+        func_08A57854(game, &local_0, source);
         const Ptr<Object_08A54104_1> handle = local_0;
         if (handle == 0u) gt_core_null_object_check(game);
         const u32 object = extra->f0;
@@ -176,13 +176,13 @@ GT_FUNCTION(0x08A57894u, adhoc_init_254118_setElement, Word, (Game &game, u32, u
 
 // (self, -, mode, argument_slot): returns 1; when mode is 1, fetches a holder with 0x08A57854, calls the object at
 // word(argument_slot)'s virtual +0x5C into a stack record, copies it to self through 0x08A56630 and drops the temporaries.
-GT_FUNCTION(0x08A57BD4u, adhoc_init_254118_getMember, Word, (Game &game, u32 self, u32 a1, u32 mode, Ptr<Object_08A57BD4_3> argument_slot)) {
+GT_FUNCTION(0x08A57BD4u, adhoc_init_254118_getMember, Word, (Game &game, u32 self, u32 source, u32 mode, Ptr<Object_08A57BD4_3> argument_slot)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     if (mode != 1u) return 1u;
-    func_08A57854(game, &local_4, a1);
+    func_08A57854(game, &local_4, source);
     const Ptr<Object_08A56630_1> holder = local_4;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 node = argument_slot->f0;

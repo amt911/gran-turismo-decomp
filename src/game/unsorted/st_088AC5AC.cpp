@@ -53,10 +53,10 @@ namespace gt::game {
 
 using namespace structured;
 
-// Builds the object at self from a1 through 0x08B93CD8 (with a stack dummy as third argument) and returns self.
-GT_FUNCTION(0x088B04F4u, func_088B04F4, Void, (Game &game, u32 self, u32 a1)) {
+// Builds the object at self from source through 0x08B93CD8 (with a stack dummy as third argument) and returns self.
+GT_FUNCTION(0x088B04F4u, func_088B04F4, Void, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
-    func_08B93CD8(game, self, a1, frame.at(0u));
+    func_08B93CD8(game, self, source, frame.at(0u));
 }
 
 // Returns the index 0x088B16A4 gives for the key a1. When out (a2) and the entry at self[index] + 0x2CC exist, copies

@@ -44,8 +44,6 @@ void release_string(Game &game, u32 slot, u32 scratch) {
 // 0x08AA0DAC (a0 = result object, which is returned): fills a table of 38 callee results at 0x08CFF710 once (a guard byte at 0x08CFF708),
 // registers each with the owner of a0, then makes a series of string-keyed registrations on the owner of a0.
 GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x70u);
     GT_LOCAL(u32, text_a, 0x3Cu);
     GT_LOCAL(u32, text_b, 0x40u);
@@ -130,7 +128,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
             func_08B64494(game, kGuard);
         }
     }
-    answer = word(game, kTable);
+    const u32 answer = word(game, kTable);
     if (answer != 0u) {
         Ptr<u32> entry = kTable;
         Ptr<Object_08A8220C> owner = *self;
@@ -139,7 +137,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
             const u32 current = entry;
             ++entry;
             func_08A7CC30(game, pointer_cast<Object_08808D54>(owner), word(game, current));
-            answer_2 = word(game, current + 4u);
+            const u32 answer_2 = word(game, current + 4u);
             if (answer_2 == 0u) break;
             owner = *self;
         }

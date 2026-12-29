@@ -32,8 +32,9 @@ u32 copy_blocks_of_0x70_in_16_byte_chunks(Runtime &rt, u32 source, u32 limit, u3
 
 } // namespace
 
-GT_FUNCTION(0x08C4B0D0u, func_08C4B0D0, Void, (Game &game, Ptr<Object_08C4B078> a0, u32 a1, u32 a2)) {
-    (void)(copy_blocks_of_0x70_in_16_byte_chunks(game, a0, a1, a2));
+// copies the 0x70-byte blocks from `source` up to `end` into `destination`
+GT_FUNCTION(0x08C4B0D0u, func_08C4B0D0, Void, (Game &game, Ptr<Object_08C4B078> source, u32 end, u32 destination)) {
+    (void)(copy_blocks_of_0x70_in_16_byte_chunks(game, source, end, destination));
 }
 
 } // namespace gt::game

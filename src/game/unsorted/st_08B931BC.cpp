@@ -33,8 +33,8 @@ GT_FUNCTION(0x08B939A8u, func_08B939A8, Void, (Game &game, Ptr<u32>, Ptr<Object_
 }
 
 // Copies the words (floats) of [first, last) to `to`, skipping the store while `to` is null. Returns the end of the destination.
-GT_FUNCTION(0x08B9A594u, func_08B9A594, Word, (Game &game, Ptr<u32> a0, u32 last, Ptr<u32> to)) {
-    for (Ptr<u32> from = a0; from != last; ++from) {
+GT_FUNCTION(0x08B9A594u, func_08B9A594, Word, (Game &game, Ptr<u32> value, u32 last, Ptr<u32> to)) {
+    for (Ptr<u32> from = value; from != last; ++from) {
         if (to != 0u) *to = *from;
         ++to;
     }
@@ -53,43 +53,43 @@ GT_FUNCTION(0x08B9AE20u, func_08B9AE20, Void, (Game &game, Ptr<Object_0887CA00> 
 }
 
 // Drops a reference of the object (second argument) counted at +0x3FC; the last one sends it to 0x08B64654.
-GT_FUNCTION(0x08B9B03Cu, func_08B9B03C, Void, (Game &game, u32, u32 a1)) {
-    drop_reference_875(game, a1, 0x3FCu);
+GT_FUNCTION(0x08B9B03Cu, func_08B9B03C, Void, (Game &game, u32, u32 object)) {
+    drop_reference_875(game, object, 0x3FCu);
 }
 
 // Drops a reference of the object (second argument) counted at +0x10; the last one sends it to 0x08B64654.
-GT_FUNCTION(0x08B9B1FCu, func_08B9B1FC, Void, (Game &game, u32, u32 a1)) {
-    drop_reference_875(game, a1, 0x10u);
+GT_FUNCTION(0x08B9B1FCu, func_08B9B1FC, Void, (Game &game, u32, u32 object)) {
+    drop_reference_875(game, object, 0x10u);
 }
 
 // Drops a reference of the object (second argument) counted at +0x3EC; the last one sends it to 0x08B64654.
-GT_FUNCTION(0x08B9B270u, func_08B9B270, Void, (Game &game, u32, u32 a1)) {
-    drop_reference_875(game, a1, 0x3ECu);
+GT_FUNCTION(0x08B9B270u, func_08B9B270, Void, (Game &game, u32, u32 object)) {
+    drop_reference_875(game, object, 0x3ECu);
 }
 
 // Drops a reference of the object (second argument) counted at +0x10; the last one sends it to 0x08B64654.
-GT_FUNCTION(0x08B9B2F8u, func_08B9B2F8, Void, (Game &game, u32, u32 a1)) {
-    drop_reference_875(game, a1, 0x10u);
+GT_FUNCTION(0x08B9B2F8u, func_08B9B2F8, Void, (Game &game, u32, u32 object)) {
+    drop_reference_875(game, object, 0x10u);
 }
 
 // Drops a reference of the object (second argument) counted at +0x74; the last one sends it to 0x08B64654.
-GT_FUNCTION(0x08B9B354u, func_08B9B354, Void, (Game &game, u32, u32 a1)) {
-    drop_reference_875(game, a1, 0x74u);
+GT_FUNCTION(0x08B9B354u, func_08B9B354, Void, (Game &game, u32, u32 object)) {
+    drop_reference_875(game, object, 0x74u);
 }
 
 // Drops a reference of the object (second argument) counted at +0x1C; the last one sends it to 0x08B64654.
-GT_FUNCTION(0x08B9B3E4u, func_08B9B3E4, Void, (Game &game, u32, u32 a1)) {
-    drop_reference_875(game, a1, 0x1Cu);
+GT_FUNCTION(0x08B9B3E4u, func_08B9B3E4, Void, (Game &game, u32, u32 object)) {
+    drop_reference_875(game, object, 0x1Cu);
 }
 
 // Drops a reference of the object (second argument) counted at +0x1C; the last one sends it to 0x08B64654.
-GT_FUNCTION(0x08B9B458u, func_08B9B458, Void, (Game &game, u32, u32 a1)) {
-    drop_reference_875(game, a1, 0x1Cu);
+GT_FUNCTION(0x08B9B458u, func_08B9B458, Void, (Game &game, u32, u32 object)) {
+    drop_reference_875(game, object, 0x1Cu);
 }
 
 // Drops a reference of the object (second argument) counted at +0x4; the last one sends it to 0x08B64654.
-GT_FUNCTION(0x08B9B4CCu, func_08B9B4CC, Void, (Game &game, u32, u32 a1)) {
-    drop_reference_875(game, a1, 0x4u);
+GT_FUNCTION(0x08B9B4CCu, func_08B9B4CC, Void, (Game &game, u32, u32 object)) {
+    drop_reference_875(game, object, 0x4u);
 }
 
 } // namespace gt::game

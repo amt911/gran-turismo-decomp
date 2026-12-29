@@ -26,7 +26,6 @@ constexpr u32 lane_h01(u32 column, u32 index) { return column + index * 0x20u; }
 // from the whole text; otherwise from what 0x0886B31C answers for the character that stopped the scan. Returns `result`.
 GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> result, Ptr<Object_0886AF24> output, Ptr<s8> text)) {
     GT_FRAME(0x30u);
-    u32 count = 0u;
     if (text == 0u) {
         func_08B93CD8(game, pointer_cast<Object_08B93CD8>(result), table_08C8913C, frame.at(0x4u));
         return;
@@ -38,7 +37,7 @@ GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> 
     }
     if (character != 0) {
         u32 cursor = text;
-        count = 0u;
+        u32 count = 0u;
         for (;;) {
             const u32 code = static_cast<u32>(character);
             const bool alphanumeric = code - 'a' < 26u || code - 'A' < 26u || code - '0' < 10u;

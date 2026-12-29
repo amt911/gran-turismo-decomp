@@ -211,7 +211,7 @@ GT_FUNCTION(0x089B09CCu, func_089B09CC, Word, (Game &game, Ptr<Object_08809BB0_1
 }
 
 // Fills the point list of a named object from a script value (indexed pairs or a registered resource) and stores it.
-GT_FUNCTION(0x089EED04u, func_089EED04, Word, (Game &game, u32 self, u32 a1, s32 count, Ptr<Object_0881E0AC_3> values)) {
+GT_FUNCTION(0x089EED04u, func_089EED04, Word, (Game &game, u32 self, u32 object_holder, s32 count, Ptr<Object_0881E0AC_3> values)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -222,7 +222,7 @@ GT_FUNCTION(0x089EED04u, func_089EED04, Word, (Game &game, u32 self, u32 a1, s32
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_20, 0x20u);
-    func_089EE140(game, address_of(local_18), a1);
+    func_089EE140(game, address_of(local_18), object_holder);
     Ptr<Object_089EED04_original> owner = local_18;
     if (count > 0) {
         u32 value = values->f0;

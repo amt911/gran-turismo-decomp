@@ -74,12 +74,12 @@ bool objects_match(Game &game, u32 left, u32 right) {
 // sp + 4 and takes its member at +0x14 (the slot is released, 0x08A5B9EC), calls the vtable slot +0x3C of the object at *a3 (a0 = that
 // object) for a value, asks `query` (member, value), and hands {result sp, value, query result, v1 of the last call} to 0x08A5DEE8.
 // The result is copied to a0 when it is not sp itself (0x08A5BAD8) and sp is released.
-void init_member_copy(Game &game, u32 dest, u32 a1, u32 count, u32 holder_pointer, u32 query) {
+void init_member_copy(Game &game, u32 dest, u32 source, u32 count, u32 holder_pointer, u32 query) {
     if (static_cast<s32>(count) <= 0) return;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, slot, 4u);
     GT_LOCAL(u32, result, 0u);
-    func_088248E4(game, &slot, a1);
+    func_088248E4(game, &slot, source);
     const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 member = word(game, object + 0x14u);
@@ -143,29 +143,29 @@ void destroy_bound_result(Game &game, u32 dest, s32 count, u32 holder, u32 gette
 } // namespace
 
 // Copies the member of an object built into a slot (0x08826700 is the same with another query).
-GT_FUNCTION(0x088261CCu, MRaceOperator_getSeriesCourseCode, Void, (Game &game, u32 dest, u32 a1, u32 count, u32 holder_pointer)) {
-    init_member_copy(game, dest, a1, count, holder_pointer, 0x0885BCA8u);
+GT_FUNCTION(0x088261CCu, MRaceOperator_getSeriesCourseCode, Void, (Game &game, u32 dest, u32 source, u32 count, u32 holder_pointer)) {
+    init_member_copy(game, dest, source, count, holder_pointer, 0x0885BCA8u);
 }
 
 // Same as 0x088261CC with query 0x0885C138.
-GT_FUNCTION(0x08826700u, MRaceOperator_getAccountPersonalID, Void, (Game &game, u32 dest, u32 a1, u32 count, u32 holder_pointer)) {
-    init_member_copy(game, dest, a1, count, holder_pointer, 0x0885C138u);
+GT_FUNCTION(0x08826700u, MRaceOperator_getAccountPersonalID, Void, (Game &game, u32 dest, u32 source, u32 count, u32 holder_pointer)) {
+    init_member_copy(game, dest, source, count, holder_pointer, 0x0885C138u);
 }
 
-// Compares two objects (a0, a1 point to pointers to them): 1 when they match (see objects_match), else 0.
-GT_FUNCTION(0x088977E4u, func_088977E4, Word, (Game &game, Ptr<Object_088977E4> a0, Ptr<Object_088977E4_1> a1, u32, u32, u32, u32, u32, u32)) {
+// Compares two objects (self, object point to pointers to them): 1 when they match (see objects_match), else 0.
+GT_FUNCTION(0x088977E4u, func_088977E4, Word, (Game &game, Ptr<Object_088977E4> self, Ptr<Object_088977E4_1> object, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x20u);
-    return objects_match(game, a0->f0, a1->f0) ? 1u : 0u;
+    return objects_match(game, self->f0, object->f0) ? 1u : 0u;
 }
 
 // Same comparison as 0x088977E4 (a copy).
-GT_FUNCTION(0x08898110u, func_08898110, Void, (Game &game, Ptr<Object_088661B8_5> a0, Ptr<Object_08898110_1> a1)) {
+GT_FUNCTION(0x08898110u, func_08898110, Void, (Game &game, Ptr<Object_088661B8_5> self, Ptr<Object_08898110_1> object)) {
     GT_FRAME(0x20u);
-    (void)(objects_match(game, a0->f0, a1->f0) ? 1u : 0u);
+    (void)(objects_match(game, self->f0, object->f0) ? 1u : 0u);
 }
 
-GT_FUNCTION(0x088A7628u, func_088A7628, Word, (Game &game, Ptr<Object_088A7628> a0, Ptr<Object_088A7628_1> record)) {
-    const Ptr<Object_088A7628_object> object = a0->f0;
+GT_FUNCTION(0x088A7628u, func_088A7628, Word, (Game &game, Ptr<Object_088A7628> converted, Ptr<Object_088A7628_1> record)) {
+    const Ptr<Object_088A7628_object> object = converted->f0;
     const u32 tag = record->f0;
     const u32 scale = sext(object->f8, 8u);
     const Ptr<Object_088A7628_dst> slot = object + ((scale << 9) - (scale << 7)) + 0x38u;
@@ -196,13 +196,13 @@ GT_FUNCTION(0x088A7628u, func_088A7628, Word, (Game &game, Ptr<Object_088A7628> 
 }
 
 // Reads the bit fields of a table into out with 0x089383E4 (see read_bit_fields); returns the count.
-GT_FUNCTION(0x08938428u, func_08938428, Void, (Game &game, Ptr<Object_089382B0> a0, u32 a1, u32 a2)) {
-    (void)(read_bit_fields(game, a0, a1, a2, 0x089383E4u));
+GT_FUNCTION(0x08938428u, func_08938428, Void, (Game &game, Ptr<Object_089382B0> self, u32 table, u32 out)) {
+    (void)(read_bit_fields(game, self, table, out, 0x089383E4u));
 }
 
 // Same as 0x08938428 with callee 0x08939370.
-GT_FUNCTION(0x089393B4u, func_089393B4, Void, (Game &game, Ptr<Object_089382B0> a0, Ptr<u8> a1, Ptr<u8> a2)) {
-    (void)(read_bit_fields(game, a0, a1, a2, 0x08939370u));
+GT_FUNCTION(0x089393B4u, func_089393B4, Void, (Game &game, Ptr<Object_089382B0> self, Ptr<u8> table, Ptr<u8> out)) {
+    (void)(read_bit_fields(game, self, table, out, 0x08939370u));
 }
 
 // Destroys the bound result of a holder (see destroy_bound_result, getter 0x08B1D900).

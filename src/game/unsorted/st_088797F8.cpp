@@ -17,11 +17,11 @@ namespace gt::game {
 using namespace structured;
 
 // Object method (a0 = object): like func_08879720 with the shared float parse and the node's other setter (0x08870448).
-GT_FUNCTION(0x088797F8u, func_088797F8, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
+GT_FUNCTION(0x088797F8u, func_088797F8, Void, (Game &game, Ptr<Object_088756F0> self, u32 source_text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float[3], local_4, 4u);
     GT_LOCAL(Object_08AB85F0, text, 0x10u);
-    func_08AB85F0(game, &text, a1);
+    func_08AB85F0(game, &text, source_text);
     func_088755E4(game, self, &local_4[0], pointer_cast<Object_088755E4_2>(&text), 3u);
     const Ptr<u8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
     if (signed_of(text.f8) >= 3) {
@@ -46,7 +46,6 @@ GT_FUNCTION(0x088797F8u, func_088797F8, Void, (Game &game, Ptr<Object_088756F0> 
 // +0xC, clears +0x364, then for each of the +0x366 records at +0x128 runs the object's virtual +0x10, +0x14, +0x24
 // and +0x14 again, and clears +0x366.
 GT_FUNCTION(0x0887C3ACu, func_0887C3AC, Word, (Game &game, Ptr<Object_0887C3AC> object)) {
-    u32 returned = 0u;
     GT_FRAME(0x20u);
     if (object->f364 > 0) {
         u32 entry = object + 0xCu;
@@ -59,7 +58,7 @@ GT_FUNCTION(0x0887C3ACu, func_0887C3AC, Word, (Game &game, Ptr<Object_0887C3AC> 
     }
     const s32 span_count = object->f366;
     object->f364 = 0u;
-    returned = static_cast<u32>(span_count);
+    u32 returned = static_cast<u32>(span_count);
     if (span_count > 0) {
         u32 record = object;
         u32 span = object + 0x12Cu;

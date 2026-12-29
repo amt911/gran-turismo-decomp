@@ -152,46 +152,46 @@ GT_FUNCTION(0x08A2D22Cu, func_08A2D22C, Void, (Game &game, Ptr<u32> destination,
     assign_from_holder_void(game, destination, source, 0x08A2D114u);
 }
 
-GT_FUNCTION(0x08A2E4C8u, func_08A2E4C8, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A2DDACu, kNilHolder, false); }
+GT_FUNCTION(0x08A2E4C8u, func_08A2E4C8, Word, (Game &game, Ptr<u32> out, u32 source)) {
+    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A2DDACu, kNilHolder, false); }
 
-GT_FUNCTION(0x08A52264u, func_08A52264, Word, (Game &game, u32 a0, u32 a1)) {
-    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A52164u, kNilHolder, false); }
+GT_FUNCTION(0x08A52264u, func_08A52264, Word, (Game &game, u32 out, u32 source)) {
+    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A52164u, kNilHolder, false); }
 
-GT_FUNCTION(0x08A5973Cu, func_08A5973C, Word, (Game &game, u32 a0, u32 a1)) {
-    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A5963Cu, kNilHolder, false); }
+GT_FUNCTION(0x08A5973Cu, func_08A5973C, Word, (Game &game, u32 out, u32 source)) {
+    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A5963Cu, kNilHolder, false); }
 
-GT_FUNCTION(0x08A59C00u, func_08A59C00, Word, (Game &game, u32 a0, u32 a1)) {
-    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A59B00u, kNilHolder, false); }
+GT_FUNCTION(0x08A59C00u, func_08A59C00, Word, (Game &game, u32 out, u32 source)) {
+    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A59B00u, kNilHolder, false); }
 
-GT_FUNCTION(0x08A5A0C8u, func_08A5A0C8, Word, (Game &game, u32 a0, u32 a1)) {
-    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A59FC8u, kNilHolder, false); }
+GT_FUNCTION(0x08A5A0C8u, func_08A5A0C8, Word, (Game &game, u32 out, u32 source)) {
+    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A59FC8u, kNilHolder, false); }
 
 // 0x08A82EC0: the one instance whose fallback takes the source instead of the class.
-GT_FUNCTION(0x08A82EC0u, func_08A82EC0, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return holder_cast(game, a0, a1, 0x08A82A68u, 0x08AA23A8u, true);
+GT_FUNCTION(0x08A82EC0u, func_08A82EC0, Word, (Game &game, Ptr<u32> out, u32 source)) {
+    return holder_cast(game, out, source, 0x08A82A68u, 0x08AA23A8u, true);
 }
 
-GT_FUNCTION(0x08A8A3B8u, func_08A8A3B8, Word, (Game &game, u32 a0, u32 a1)) {
-    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A8A178u, kNilHolder, false); }
+GT_FUNCTION(0x08A8A3B8u, func_08A8A3B8, Word, (Game &game, u32 out, u32 source)) {
+    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A8A178u, kNilHolder, false); }
 
-GT_FUNCTION(0x08A8C1ECu, func_08A8C1EC, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A8BF90u, kNilHolder, false); }
+GT_FUNCTION(0x08A8C1ECu, func_08A8C1EC, Word, (Game &game, Ptr<u32> out, u32 source)) {
+    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A8BF90u, kNilHolder, false); }
 
-GT_FUNCTION(0x08A9B8FCu, func_08A9B8FC, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, a0, a1, 0x08A9B7A4u, kNilHolder, false); }
+GT_FUNCTION(0x08A9B8FCu, func_08A9B8FC, Word, (Game &game, Ptr<u32> out, u32 source)) {
+    constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A9B7A4u, kNilHolder, false); }
 
 // ---------------------------------------------------------------------------------------------------------------
-// 0x08AE074C (a0 = an index into the global object table, f12 = a float): look the object up with
-// 0x08ADDCD4(a0, 0x08C91180); a null answer returns v0 = 0. Otherwise clamp the float to [0, float at 0x08CB60B0]
+// 0x08AE074C (index = an index into the global object table, f12 = a float): look the object up with
+// 0x08ADDCD4(index, 0x08C91180); a null answer returns v0 = 0. Otherwise clamp the float to [0, float at 0x08CB60B0]
 // (the upper bound first: a NaN fails `x < bound` and becomes the bound), scale it by the float at 0x08CB60B4,
 // truncate toward zero and hand it to 0x08AD8CB0(object + 0x3C, 10, value). v0 = that call's result.
 // Branches: the null lookup; the three clamp outcomes (below zero, inside, not below the upper bound). The
 // `mov.s f1, f0` in the bc1fl delay slot runs only when the branch is taken, so it is the "x >= bound" answer;
 // the compare's answer is not re-read where the branch was taken.
-GT_FUNCTION(0x08AE074Cu, func_08AE074C, Word, (Game &game, u32 a0, u32, u32, u32, u32, u32, u32, u32, float input)) {
+GT_FUNCTION(0x08AE074Cu, func_08AE074C, Word, (Game &game, u32 index, u32, u32, u32, u32, u32, u32, u32, float input)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ADDF88> object = func_08ADDCD4(game, a0, text_08C91180);
+    const Ptr<Object_08ADDF88> object = func_08ADDCD4(game, index, text_08C91180);
     if (object == 0u) return object;
     const float upper = g_08CB60B0;
     float value = 0.0f;

@@ -219,14 +219,13 @@ GT_FUNCTION(0x088C5BF0u, func_088C5BF0, Word, (Game &game, Ptr<Object_088C544C> 
     return result;
 }
 
-// --- 0x0894E9C0 (a0 = scene object; *(a0 + 8) a table of floats, *(a0 + 0xC) the per-lane arrays): the per-frame update of the four lane items
+// --- 0x0894E9C0 (`object` = scene object; object + 8 a table of floats, object + 0xC the per-lane arrays): the per-frame update of the four lane items
 // (object + 08955300 / 089554A8): a first pass stores the lane timing, a second moves each item towards a target with a speed and
 // clamps it, a third (when the byte at 0x08CDE700 is set) integrates a second set of values, then each lane's pose is
 // rebuilt (positions through 0x08B498AC, an angle through 0x0893C60C) and the last pass stores a vector length (0x08B49D7C).
-// v0 = the last 0x08B49D7C call's result.
 GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
-    const Ptr<CarState> settings = object->state;
-    const Ptr<CarRecord> lanes = object->record;
+    const Ptr<CarState> state = object->state;
+    const Ptr<CarRecord> record = object->record;
     constexpr float kPi = std::bit_cast<float>(0x40490FDBu);
     GT_FRAME(0x70u);
     GT_LOCAL(float, local_0, 0u);
@@ -234,8 +233,8 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
     GT_LOCAL(float, local_8, 8u);
     GT_LOCAL(float, local_C, 0xCu);
     GT_LOCAL(float, local_10, 0x10u);
-    float lead = 0.0f;                  // f20
-    u32 has_lead = 0u;                  // s5
+    float lead = 0.0f;
+    u32 has_lead = 0u;
     if (func_08958904(game, object) != 0u) {
         func_08958974(game, object);
         lead = func_08958940(game, object);
@@ -243,8 +242,8 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
     }
     for (u32 lane = 0u; lane != 4u; ++lane) {
         const Ptr<Object_0894E9C0_item> item = func_08955300(game, object, lane);
-        const float value = func_0894E87C(game, lanes, lane, has_lead, settings->f520, lead);
-        item->f10 = value;
+        const float timing = func_0894E87C(game, record, lane, has_lead, state->f520, lead);
+        item->f10 = timing;
     }
     func_08950314(game, object);
     if (func_0894E714(game) != 0u) {
@@ -252,10 +251,10 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
         const float half = 0.5f;
         for (u32 lane = 0u; lane != 4u; ++lane) {
             const Ptr<Object_0894E9C0_item_v2> item = func_08955300(game, object, lane);
-            const float speed = func_0895549C(game, object);
+            const float step = func_0895549C(game, object);
             const u32 kind = table_08CDE0E8[item->fE9];
             const bool direct = (kind ^ 1u) < 1u;
-            const u32 pair_value = static_cast<u32>(static_cast<s32>(lane) >> 1) << 2;
+            const u32 pair_offset = static_cast<u32>(static_cast<s32>(lane) >> 1) << 2;
             const u32 mode = func_0894E714(game);
             float target;
             float position;
@@ -264,15 +263,14 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
                     target = 0.0f;
                     position = item->f14;
                 } else if (item->f70 == 0.0f) {
-                    float lead_value = item->f10;
+                    const float own = item->f10;
                     const Ptr<Object_0894E9C0_other> other = func_089551B0(game, object);
-                    lead_value = lead_value - other->f58[lane];
-                    const float limit = float_at(game, pair_value + kTable + 8u);
+                    const float difference = own - other->f58[lane];
+                    const float limit = float_at(game, pair_offset + kTable + 8u);
                     position = item->f14;
-                    lead_value = hot::psp_mul(lead_value, half);
-                    const float negative = -limit;
-                    target = position - lead_value;
-                    if (target < negative) target = negative;
+                    target = position - hot::psp_mul(difference, half);
+                    const float lower = -limit;
+                    if (target < lower) target = lower;
                     else if (limit < target) target = limit;
                 } else if (item->f30 < 0.0f) {
                     local_C = item->f28 - kPi;
@@ -302,40 +300,38 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
                     target = hot::psp_mul(angle + base, half);
                 }
             }
-            float delta = target - position;
-            const Ptr<Object_0894E9C0_entry> entry = pair_value + kTable;
-            const float rate = item->f18;
-            float gain = hot::psp_mul(entry->f10, delta);
-            const float damping = hot::psp_mul(entry->f18, rate);
-            float limit = entry->f8;
+            const float error = target - position;
+            const Ptr<Object_0894E9C0_entry> gains = pair_offset + kTable;
+            const float velocity = item->f18;
+            const float pull = hot::psp_mul(gains->f10, error);
+            const float damping = hot::psp_mul(gains->f18, velocity);
+            float limit = gains->f8;
             float scale = 1.0f;
             const u32 style = word(game, kTable + 4u);
-            delta = gain - damping;
+            const float correction = pull - damping;
             if (style != 0u) {
                 const float twice = item->f58 + item->f58;
-                scale = psp_div(twice, float_at(game, lanes + pair_value + 0x13D8u));
+                scale = psp_div(twice, float_at(game, record + pair_offset + 0x13D8u));
             }
-            float acceleration;
+            float change;
             if (style == 2u) {
-                delta = hot::psp_mul(delta, scale);
-                acceleration = hot::psp_mul(delta, speed);
+                change = hot::psp_mul(hot::psp_mul(correction, scale), step);
             } else if (style == 3u) {
-                delta = hot::psp_mul(delta, scale);
                 limit = hot::psp_mul(limit, scale);
-                acceleration = hot::psp_mul(delta, speed);
+                change = hot::psp_mul(hot::psp_mul(correction, scale), step);
             } else if (style == 1u) {
-                acceleration = hot::psp_mul(delta, speed);
+                change = hot::psp_mul(correction, step);
                 limit = hot::psp_mul(limit, scale);
             } else {
-                acceleration = hot::psp_mul(delta, speed);
+                change = hot::psp_mul(correction, step);
             }
-            acceleration = rate + acceleration;
-            position = position + hot::psp_mul(speed, acceleration);
-            item->f18 = acceleration;
-            item->f14 = position;
+            const float next_velocity = velocity + change;
+            const float next_position = position + hot::psp_mul(step, next_velocity);
+            item->f18 = next_velocity;
+            item->f14 = next_position;
             if (func_0894E714(game) == 2u) {
                 const float reference = item->f10;
-                const float offset = position - reference;
+                const float offset = next_position - reference;
                 if (limit < offset) {
                     item->f14 = limit + reference;
                     item->f18 = 0.0f;
@@ -343,10 +339,10 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
                     item->f18 = 0.0f;
                     item->f14 = reference - limit;
                 }
-            } else if (limit < position) {
+            } else if (limit < next_position) {
                 item->f14 = limit;
                 item->f18 = 0.0f;
-            } else if (position < -limit) {
+            } else if (next_position < -limit) {
                 item->f14 = -limit;
                 item->f18 = 0.0f;
             }
@@ -356,47 +352,47 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
         const u32 kLimits = &g_08CF35F0;
         for (u32 lane = 0u; lane != 4u; ++lane) {
             const Ptr<Object_0894E9C0_item_v3> item = func_08955300(game, object, lane);
-            const u32 pair_value = static_cast<u32>(static_cast<s32>(lane) >> 1);
-            float f21 = hot::psp_mul(item->f74, lanes->f13F0[pair_value]);
-            float f20 = lanes->f13E8[pair_value];
+            const u32 pair = static_cast<u32>(static_cast<s32>(lane) >> 1);
+            float wanted = hot::psp_mul(item->f74, record->f13F0[pair]);
+            const float input_base = record->f13E8[pair];
             func_08945ECC(game, object);
-            f20 = f20 + func_089468C0(game, &g_08CF3614, 0.0f);
-            float curve = func_089468C0(game, &g_08CF3630, f20);
+            const float input = input_base + func_089468C0(game, &g_08CF3614, 0.0f);
+            const float reduction = func_089468C0(game, &g_08CF3630, input);
+            // towards zero by the reduction, stopping there
             bool settled = false;
-            if (0.0f <= f21) {
-                f21 = f21 - curve;
-                if (f21 < 0.0f) { f21 = 0.0f; settled = true; }
+            if (0.0f <= wanted) {
+                wanted = wanted - reduction;
+                if (wanted < 0.0f) { wanted = 0.0f; settled = true; }
             } else {
-                f21 = f21 + curve;
-                if (0.0f < f21) { f21 = 0.0f; settled = true; }
+                wanted = wanted + reduction;
+                if (0.0f < wanted) { wanted = 0.0f; settled = true; }
             }
-            if (!settled && f21 != 0.0f) {
-                curve = func_089468C0(game, &g_08CF3644, f20);
-                f21 = hot::psp_mul(f21, curve);
-                float bound = float_at(game, kLimits + 4u);
-                if (bound < f21) f21 = bound;
-                else if (f21 < -bound) f21 = -bound;
-                if (pair_value == 1u) f21 = -f21;
+            if (!settled && wanted != 0.0f) {
+                const float factor = func_089468C0(game, &g_08CF3644, input);
+                wanted = hot::psp_mul(wanted, factor);
+                const float bound = float_at(game, kLimits + 4u);
+                if (bound < wanted) wanted = bound;
+                else if (wanted < -bound) wanted = -bound;
+                if (pair == 1u) wanted = -wanted;
             }
+            // a damped spring takes fF0 towards the wanted value; the result is added to f10
             const float step = func_0895549C(game, object);
-            float f4 = item->fF0;
+            const float offset = item->fF0;
             const float spring = float_at(game, kLimits + 8u);
             const float drag = float_at(game, kLimits + 0xCu);
-            const float error = f21 - f4;
-            float velocity = item->fF4;
-            float total = item->f10;
-            const float drag_term = hot::psp_mul(drag, velocity);
-            const float spring_term = hot::psp_mul(spring, error);
-            velocity = velocity + hot::psp_mul(step, spring_term - drag_term);
-            const float moved = hot::psp_mul(step, velocity);
-            item->fF4 = velocity;
-            f4 = f4 + moved;
-            total = f4 + total;
-            item->fF0 = f4;
-            item->f10 = total;
+            const float error = wanted - offset;
+            const float velocity = item->fF4;
+            const float total = item->f10;
+            const float next_velocity = velocity + hot::psp_mul(step, hot::psp_mul(spring, error) - hot::psp_mul(drag, velocity));
+            const float moved = hot::psp_mul(step, next_velocity);
+            item->fF4 = next_velocity;
+            const float next_offset = offset + moved;
+            const float next_total = next_offset + total;
+            item->fF0 = next_offset;
+            item->f10 = next_total;
         }
     }
-    u32 table = lanes;
+    u32 lane_record = record;
     for (u32 lane = 0u; lane != 4u; ++lane) {
         const Ptr<Object_0894E9C0_source> source = func_08955300(game, object, lane);
         const Ptr<Object_0894E9C0_pose> pose = func_089554A8(game, object, lane);
@@ -406,12 +402,12 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
         else pose->f8 = source->f14;
         func_08B498AC(game, pose, pose + 4u, source->f10);
         func_08B498AC(game, pose + 0xCu, pose + 0x10u, pose->f8);
-        pose->f14 = float_at(game, table + 0x30u);
-        pose->f18 = float_at(game, table + 0x40u);
-        table += 4u;
+        pose->f14 = float_at(game, lane_record + 0x30u);
+        pose->f18 = float_at(game, lane_record + 0x40u);
+        lane_record += 4u;
         source->f24 = 0.0f;
         if (source->f70 != 0.0f) {
-            float angle = pose->f8;
+            const float angle = pose->f8;
             local_10 = angle;
             if (source->f30 < 0.0f) local_10 = angle + kPi;
             const float wrapped = func_0893C60C(game, &local_10, address_of(source->f28));
@@ -422,13 +418,13 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
     for (u32 lane = 0u; lane != 4u; ++lane) {
         const Ptr<Object_0894E9C0_source_v2> source = func_08955300(game, object, lane);
         const Ptr<Object_0894E9C0_pose_v2> pose = func_089554A8(game, object, lane);
-        const float vx = pose->fC;
-        const float vy = pose->f10;
+        const float sine = pose->fC;
+        const float cosine = pose->f10;
         const float scale = source->f34;
         const float base_x = source->f2C;
         const float base_y = source->f30;
-        const float x = hot::psp_mul(vx, scale) + base_x;
-        const float y = base_y - hot::psp_mul(scale, vy);
+        const float x = hot::psp_mul(sine, scale) + base_x;
+        const float y = base_y - hot::psp_mul(scale, cosine);
         source->f44 = x;
         const float length = func_08B49D7C(game, hot::psp_mul(x, x) + hot::psp_mul(y, y));
         source->f48 = y;

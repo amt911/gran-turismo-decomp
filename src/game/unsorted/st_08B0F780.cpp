@@ -65,10 +65,9 @@ GT_FUNCTION(0x08B0F780u, func_08B0F780, Word, (Game &game, u32 key, u32 field_98
     return result;
 }
 
-// Has 0x08B0F264 fill a 60-byte structure (from the caller's a1-a3, a zeroed 16-byte block and the low byte of t0) and
-// copies it to `destination` (a0), which it answers.
-GT_FUNCTION(0x08B0F920u, func_08B0F920, Void, (Game &game, u32 destination, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, u32 a4)) {
-    const u32 flags = a4 & 0xFFu;
+// Has 0x08B0F264 fill a 60-byte structure (with zeroed ranges and the low byte of `mode_word`) and copies it to `destination`.
+GT_FUNCTION(0x08B0F920u, func_08B0F920, Void, (Game &game, u32 destination, u32 key, Ptr<Object_08AC04B4_4> config, u32 pair, u32 mode_word)) {
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, zeroed, 0u);
     const u32 result = frame.at(0x10u);
@@ -76,7 +75,7 @@ GT_FUNCTION(0x08B0F920u, func_08B0F920, Void, (Game &game, u32 destination, u32 
     zeroed.f4 = 0u;
     zeroed.f8 = 0u;
     zeroed.fC = 0u;
-    func_08B0F264(game, result, a1, a2, a3, &zeroed, flags);
+    func_08B0F264(game, result, key, config, pair, &zeroed, mode);
     copy_struct_120(game, destination, result, 60u);
 }
 
@@ -209,11 +208,11 @@ GT_FUNCTION(0x08B130D4u, func_08B130D4, Word, (Game &game, Ptr<Object_08B0CE24>,
 // Stores 0x08B14724(self, index, slot) in *slot. When positive, calls 0x08B11F8C(self, self+0x12C, index * 64); otherwise,
 // or if that fails, calls it with self+0xAC and *(self+0x254) + index * 64. (a0 = self, a1 = index, a2 = slot)
 GT_FUNCTION(0x08B147E0u, func_08B147E0, Word, (Game &game, Ptr<Object_08B0CE24> self, u32 index, Ptr<Object_08B147E0_2> slot)) {
-    u32 result = 0u;
     const u32 offset = index * 64u;
     {
         GT_FRAME(0x10u);
-        const u32 found = func_08B14724(game, self); result = found;
+        const u32 found = func_08B14724(game, self);
+        u32 result = found;
         slot->f0 = found;
         if (signed_of(found) > 0 && signed_of((result = func_08B11F8C(game, self, address_of(self->f12C), offset))) >= 0) return result;
     }

@@ -45,8 +45,6 @@ void assign_holder(Game &game, u32 slot, u32 value) {
 } // namespace
 
 GT_FUNCTION(0x0886473Cu, func_0886473C, Void, (Game &game, Ptr<Object_0885F3C0> self)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x50u);
     const u32 temporary = frame.at(0x10u);
     for (u32 i = 0u; i < 7u; ++i) put(game, temporary + i * 4u, 0u);
@@ -64,10 +62,10 @@ GT_FUNCTION(0x0886473Cu, func_0886473C, Void, (Game &game, Ptr<Object_0885F3C0> 
         const u32 begin = word(game, frame.at(0x04u));
         if (begin != 0u) gt_libc_free(game, begin);
         func_08B90024(game, address_of(self->f44A0), temporary);
-        answer = word(game, frame.at(0x1Cu));
+        const u32 answer = word(game, frame.at(0x1Cu));
         self->f44A0.fC = answer;
         assign_holder(game, self + 0x44B0u, word(game, frame.at(0x20u)));
-        answer_2 = word(game, frame.at(0x24u));
+        const u32 answer_2 = word(game, frame.at(0x24u));
         self->f44A0.f14 = answer_2;
         assign_holder(game, self + 0x44B8u, word(game, frame.at(0x28u)));
     }

@@ -38,10 +38,10 @@ GT_FUNCTION(0x08B2F120u, func_08B2F120, Void, (Game &game, u32 phase, u32 priori
     }
 }
 
-// When a2 >= 4 and the table at a1 holds 1..16 records, copies them into self+0x928 (stride 0x98) under the lock at
+// When table_size >= 4 and the table at a1 holds 1..16 records, copies them into self+0x928 (stride 0x98) under the lock at
 // self+0x8FC, taking self+0x12A8 from a record matching self+0xA0/+0xA4; goes to 0x08B2F690 if it stops being -1.
-GT_FUNCTION(0x08B2FAD0u, func_08B2FAD0, Void, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2FAD0_1> table, u32 a2)) {
-    if (signed_of(a2) < 4) return;
+GT_FUNCTION(0x08B2FAD0u, func_08B2FAD0, Void, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2FAD0_1> table, u32 table_size)) {
+    if (signed_of(table_size) < 4) return;
     bool selected = false;
     {
         GT_FRAME(0x20u);

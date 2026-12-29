@@ -125,11 +125,11 @@ GT_FUNCTION(0x08A2E128u, MPDINetwork_setupTimeout, Void, (Game &game, u32, u32, 
 
 // (result holder, object ref): makes a second object with 0x08A3F988, copies the member +0x14 (through its virtual +0x10)
 // and the 0xED bytes at +0x18 from the source into it, and returns it in the holder.
-GT_FUNCTION(0x08A3FE08u, func_08A3FE08, Word, (Game &game, u32 out, u32 a1)) {
+GT_FUNCTION(0x08A3FE08u, func_08A3FE08, Word, (Game &game, u32 out, u32 source_reference)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, source_holder, 0u);
     GT_LOCAL(u32, clone_holder, 4u);
-    func_08A3F76C(game, &source_holder, a1);
+    func_08A3F76C(game, &source_holder, source_reference);
     func_08A3F988(game, &clone_holder);
     const Ptr<Object_08A3FE08_source> source = source_holder;
     Ptr<Object_08A3FE08_clone> clone = clone_holder;

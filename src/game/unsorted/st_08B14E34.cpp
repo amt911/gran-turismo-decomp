@@ -21,9 +21,9 @@ namespace gt::game {
 using namespace structured;
 
 // Rounds size up to 64 bytes and tail-calls the aligned allocator (0x08B2B4D8 when the flag byte is set, 0x08B35840 otherwise) for 64 bytes.
-GT_FUNCTION(0x08B15490u, func_08B15490, Word, (Game &game, u32 a0, u32 a1)) {
-    const u32 size = (a0 + 63u) & ~63u;
-    const u32 allocator = (a1 & 0xFFu) != 0u ? 0x08B2B4D8u : 0x08B35840u;
+GT_FUNCTION(0x08B15490u, func_08B15490, Word, (Game &game, u32 size_bytes, u32 allocator_flag)) {
+    const u32 size = (size_bytes + 63u) & ~63u;
+    const u32 allocator = (allocator_flag & 0xFFu) != 0u ? 0x08B2B4D8u : 0x08B35840u;
     return call_pointer(game, allocator, {64u, size}).v0;
 }
 

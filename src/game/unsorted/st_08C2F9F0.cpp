@@ -57,8 +57,8 @@ using namespace structured;
 using namespace st_08C2F9F0;
 
 // Destroys every node of the list whose sentinel is the argument.
-GT_FUNCTION(0x08C2F9F0u, func_08C2F9F0, Void, (Game &game, Ptr<Object_08C2F9F0> a0)) {
-    destroy_nodes_445(game.rt, game.ctx, a0);
+GT_FUNCTION(0x08C2F9F0u, func_08C2F9F0, Void, (Game &game, Ptr<Object_08C2F9F0> sentinel)) {
+    destroy_nodes_445(game.rt, game.ctx, sentinel);
 }
 
 // Makes a counted string from the characters [begin, end) and returns its character pointer; an empty range gives the shared
@@ -133,8 +133,8 @@ GT_FUNCTION(0x08C32FCCu, func_08C32FCC, Word, (Game &game, Ptr<Object_08C32FCC>,
 }
 
 // Destroys every node of the list whose sentinel is the argument.
-GT_FUNCTION(0x08C35220u, func_08C35220, Void, (Game &game, u32 a0)) {
-    destroy_nodes_445(game.rt, game.ctx, a0);
+GT_FUNCTION(0x08C35220u, func_08C35220, Void, (Game &game, u32 list)) {
+    destroy_nodes_445(game.rt, game.ctx, list);
 }
 
 } // namespace gt::game

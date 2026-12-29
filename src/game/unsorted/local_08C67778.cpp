@@ -14,17 +14,17 @@ namespace {
 // low byte lands at local - 4 and is read back as the word starting there (the other three bytes are the frame's own
 // content, as in the original), s0 keeps v0, and v0 = s0 / v1 = that word.
 u64 call_through_pair(Game &game, u32 self, u32 pair_value, u32 third, u32 a3, u32 a4, u32 target) {
-    u32 kept_s0 = 0u;
+    u32 target_result = 0u;
     const u32 fourth = static_cast<u32>(static_cast<s32>(static_cast<s8>((a3) & 0xFFu)));
     GT_FRAME(0x30u);
     const u32 local = frame.at(8u);
     put8(game, frame.at(0xCu), u8_at(game, pair_value + 4u));
     put(game, local, word(game, pair_value));
     const GuestResult result = call_address(game, target, {self, local, third, fourth, a4});
-    kept_s0 = result.v0;
+    target_result = result.v0;
     put(game, frame.at(0x14u), result.v1);
     put8(game, frame.at(4u), u8_at(game, frame.at(0x14u)));
-    return pair(kept_s0, word(game, frame.at(4u)));
+    return pair(target_result, word(game, frame.at(4u)));
 }
 
 } // namespace

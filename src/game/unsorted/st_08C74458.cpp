@@ -65,10 +65,10 @@ GT_FUNCTION(0x08C75840u, func_08C75840, Void, (Game &game, Ptr<Object_08C75840> 
     string->f0 = block;
 }
 
-// Appends one character (a1, sign-extended from a byte) to the string a0: grows the buffer with 0x08C75840 when the length
+// Appends one character (raw_character, sign-extended from a byte) to the string a0: grows the buffer with 0x08C75840 when the length
 // plus one exceeds the capacity or it is shared; writes the byte, clears the flag, sets the length and the terminator.
-GT_FUNCTION(0x08C758FCu, func_08C758FC, Word, (Game &game, Ptr<Object_08C758FC> string, u32 a1)) {
-    const u32 character = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
+GT_FUNCTION(0x08C758FCu, func_08C758FC, Word, (Game &game, Ptr<Object_08C758FC> string, u32 raw_character)) {
+    const u32 character = static_cast<u32>(static_cast<s32>(static_cast<s8>(raw_character)));
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     Ptr<u8> data = string->f0;

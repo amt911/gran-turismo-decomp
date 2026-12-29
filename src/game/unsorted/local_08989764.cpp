@@ -31,14 +31,14 @@ u64 struct_copy_call(Game &game, u32 self, u32 record, u32 third, u32 a3, u32 a4
 }
 
 // --- a pointer with a new object behind it, or the answer of a construction call ---------------------------------
-// 0x088152F8, 0x0897E8DC, 0x08989764 and 0x08989824 (a0 unused, a1 = a holder, a2 = first, a3 = second): the construction
+// 0x088152F8, 0x0897E8DC, 0x08989764 and 0x08989824 (a0 unused, holder = a holder, a2 = first, a3 = second): the construction
 // `construct(holder)` writes a new object to the stack (null is an error: the string `text`); then either the word at
 // object + `member` (088152F8: its owned member at +0xE8) or the object's sub-object at `member` takes (first, second)
 // through `use`, and the record is released (0x08A5B9EC(sp)). v0 = that last release's result.
-u32 construct_through_holder(Game &game, u32 a1, u32 first, u32 second, u32 construct, u32 text, u32 use, u32 member, bool dereference) {
+u32 construct_through_holder(Game &game, u32 holder, u32 first, u32 second, u32 construct, u32 text, u32 use, u32 member, bool dereference) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    call_address(game, construct, {address_of(local_0), a1});
+    call_address(game, construct, {address_of(local_0), holder});
     const u32 object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     if (dereference) {
@@ -51,8 +51,8 @@ u32 construct_through_holder(Game &game, u32 a1, u32 first, u32 second, u32 cons
 
 } // namespace
 
-GT_FUNCTION(0x08989764u, MTextFace_Reflect, Word, (Game &game, u32, u32 a1, u32 first, u32 second)) {
-    return construct_through_holder(game, a1, first, second, 0x089896CCu, text_08CA39F0, 0x08983A18u, 0xF0u, false);
+GT_FUNCTION(0x08989764u, MTextFace_Reflect, Word, (Game &game, u32, u32 holder, u32 first, u32 second)) {
+    return construct_through_holder(game, holder, first, second, 0x089896CCu, text_08CA39F0, 0x08983A18u, 0xF0u, false);
 }
 
 GT_FUNCTION(0x08C6843Cu, func_08C6843C, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, Ptr<Object_08C6843C_1> record, u32 third, u32 a3, u32 a4, u32 sixth)) {

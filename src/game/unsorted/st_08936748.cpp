@@ -172,11 +172,11 @@ GT_FUNCTION(0x089398DCu, func_089398DC, Word, (Game &game, Ptr<Object_08938E50> 
     }
 }
 
-// owner (a0), level (a1), scale (a2), x (a3), y (t0): stores 1.0 into *scale and the owner's +0x748/+0x749 bytes into *x/*y
+// owner (car), level (a1), scale (a2), x (a3), y (t0): stores 1.0 into *scale and the owner's +0x748/+0x749 bytes into *x/*y
 // when present, scales the +0x740 float by the table 0x08CF2990's +0x78 (resetting it in state 2), writes the level
 // 0/1/2 into *level, and returns the scaled float in f0.
-GT_FUNCTION(0x0893AE60u, func_0893AE60, Float, (Game &game, Ptr<Car> a0, Ptr<Object_0893AE60_1> level, Ptr<float> scale, Ptr<u32> x, Ptr<u32> y)) {
-    const Ptr<CarState> owner = a0->state;
+GT_FUNCTION(0x0893AE60u, func_0893AE60, Float, (Game &game, Ptr<Car> car, Ptr<Object_0893AE60_1> level, Ptr<float> scale, Ptr<u32> x, Ptr<u32> y)) {
+    const Ptr<CarState> owner = car->state;
     if (scale != 0u) *scale = 1.0f;
     if (x != 0u) *x = static_cast<u32>(owner->f748);
     if (y != 0u) *y = static_cast<u32>(owner->f749);

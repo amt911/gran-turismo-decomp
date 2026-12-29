@@ -59,11 +59,11 @@ using namespace st_0881F5CC_r319;
 // a0 = unused, a2 = count, a3 = pointer to a pair of object pointers. Does nothing when count < 2; otherwise queries
 // virtual slot 0x3C on both objects and passes the two values, with a skill id fetched through a temporary holder,
 // to guest::set_ai_skill.
-GT_FUNCTION(0x0884D6A0u, MCarDriverParameter_setAISkill, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_0884D6A0_3> pair)) {
+GT_FUNCTION(0x0884D6A0u, MCarDriverParameter_setAISkill, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_0884D6A0_3> pair)) {
     GT_FRAME(0x30u);
     if (signed_of(count) < 2) return;
     GT_LOCAL(u32, slot, 0u);
-    func_0884D660(game, &slot, a1);
+    func_0884D660(game, &slot, source);
     const u32 handle = slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0889722C> skill = func_0884D3D8(game, handle);
@@ -77,14 +77,13 @@ GT_FUNCTION(0x0884D6A0u, MCarDriverParameter_setAISkill, Void, (Game &game, u32,
     CarDriverParameter_set_ai_skill(game, skill, first_value, second_value);
 }
 
-// a0 = text holder, a2 = direction (> 0 writes), a3 = object holder. Reads or writes the u16 at +0x136 of the
+// a0 = text holder, count = direction (> 0 writes), a3 = object holder. Reads or writes the u16 at +0x136 of the
 // object returned by 0x088A6608 (write) or 0x088A65E8 (read) through a virtual slot-0x3C value or an integer object.
-GT_FUNCTION(0x08851A6Cu, func_08851A6C, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_08851A6C_3> holder)) {
-    u32 result = 0u;
+GT_FUNCTION(0x08851A6Cu, func_08851A6C, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08851A6C_3> holder)) {
     GT_FRAME(0x20u);
-    if (signed_of(a2) > 0) {
+    if (signed_of(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, a1);
+        func_088547C4(game, &handle, source);
         const Ptr<Object_0881B068> owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
@@ -92,12 +91,13 @@ GT_FUNCTION(0x08851A6Cu, func_08851A6C, Word, (Game &game, u32 text, Ptr<Object_
         const Ptr<Object_08851A6C_object> object = CarParameter_selected_block_address(game, container);
         const u32 subject = holder->f0;
         if (subject == 0u) gt_core_null_object_check(game);
-        const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0; result = value;
+        const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0;
+        const u32 result = value;
         object->f136 = value;
         return result;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, a1);
+    func_088547C4(game, &handle, source);
     const Ptr<Object_0881B068> owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);

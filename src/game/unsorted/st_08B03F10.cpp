@@ -115,8 +115,8 @@ GT_FUNCTION(0x08B04A40u, func_08B04A40, Void, (Game &game, Ptr<Object_08B03CE4> 
 
 // Takes the flag at [object]->0x1A8 when it is clear (sets it to 1), stores the low byte of `value` at [object]+0, then clears
 // the flag again when it is 1. The ll/sc pairs are plain loads and stores.
-GT_FUNCTION(0x08B09040u, func_08B09040, Void, (Game &game, Ptr<Object_08B089DC> object, u32 a1)) {
-    const u32 value = a1 & 0xFFu;
+GT_FUNCTION(0x08B09040u, func_08B09040, Void, (Game &game, Ptr<Object_08B089DC> object, u32 value_word)) {
+    const u32 value = value_word & 0xFFu;
     const Ptr<Object_08B08D54_flag> flag = address_of(object->f0->f1A8);
     const u32 locked = flag->f0;
     if (locked != 0u) return;

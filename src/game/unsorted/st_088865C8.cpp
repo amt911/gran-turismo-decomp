@@ -276,18 +276,18 @@ GT_FUNCTION(0x0888F390u, func_0888F390, Word, (Game &game)) {
     return first + second;
 }
 
-// Forwards the eight register arguments to 0x0888F558 with a ninth argument of 1 on the stack.
-GT_FUNCTION(0x0888FBD8u, func_0888FBD8, Void, (Game &game, u32 a0, Ptr<Object_08865F04_2> a1, u32 a2, Ptr<Object_08865F04_2> a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+// Forwards its eight arguments to 0x0888F558 with a ninth argument of 1 on the stack.
+GT_FUNCTION(0x0888FBD8u, func_0888FBD8, Void, (Game &game, u32 stream, Ptr<Object_08865F04_2> source, u32 replay, Ptr<Object_08865F04_2> sizer, u32 buffer_owner, u32 holder, u32 count, u32 selected)) {
     Frame frame(game, 0x20u);
     put(game, frame.at(0u), 1u);
-    func_0888F558(game, a0, a1, a2, a3, a4, a5, a6, a7);
+    func_0888F558(game, stream, source, replay, sizer, buffer_owner, holder, count, selected);
 }
 
 // Forwards the eight register arguments to 0x0888F558 with a ninth argument of 0 on the stack.
-GT_FUNCTION(0x0888FBF8u, func_0888FBF8, Void, (Game &game, Ptr<Object_0888F53C> a0, Ptr<Object_08865F04_2> a1, u32 a2, Ptr<Object_08865F04_2> a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+GT_FUNCTION(0x0888FBF8u, func_0888FBF8, Void, (Game &game, Ptr<Object_0888F53C> stream, Ptr<Object_08865F04_2> source, u32 replay, Ptr<Object_08865F04_2> sizer, u32 buffer_owner, u32 holder, u32 count, u32 selected)) {
     Frame frame(game, 0x20u);
     put(game, frame.at(0u), 0u);
-    func_0888F558(game, a0, a1, a2, a3, a4, a5, a6, a7);
+    func_0888F558(game, stream, source, replay, sizer, buffer_owner, holder, count, selected);
 }
 
 } // namespace gt::game

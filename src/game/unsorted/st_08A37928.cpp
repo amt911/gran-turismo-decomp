@@ -123,9 +123,9 @@ GT_FUNCTION(0x08A38128u, func_08A38128, Void, (Game &game, Ptr<Object_08A37D58> 
 }
 
 // Stores two floats at +0x14 / +0x18, runs 0x08A38D28(self, 0) and keeps the float of 0x08A38BE0(self) at +0x2C.
-GT_FUNCTION(0x08A38F98u, func_08A38F98, Void, (Game &game, Ptr<Object_08A38BE0> self, float f0, float second)) {
+GT_FUNCTION(0x08A38F98u, func_08A38F98, Void, (Game &game, Ptr<Object_08A38BE0> self, float from, float second)) {
     GT_FRAME(0x10u);
-    self->f14 = f0;
+    self->f14 = from;
     self->f18 = second;
     func_08A38D28(game, self, 0.0f);
     self->f24.f8 = func_08A38BE0(game, self);
@@ -133,11 +133,11 @@ GT_FUNCTION(0x08A38F98u, func_08A38F98, Void, (Game &game, Ptr<Object_08A38BE0> 
 
 // (out string, -, count, source pointer): for a positive count hands the source's virtual +0x54 float to 0x08A38D28 on
 // the looked-up object; otherwise formats that object's float at +0x20 into `out`.
-GT_FUNCTION(0x08A395B4u, func_08A395B4, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_08A395B4_3> source)) {
+GT_FUNCTION(0x08A395B4u, func_08A395B4, Word, (Game &game, u32 out, u32 object_reference, s32 count, Ptr<Object_08A395B4_3> source)) {
     GT_FRAME(0x20u);
     if (count > 0) {
         GT_LOCAL(u32, holder, 8u);
-        func_08A391F0(game, &holder, a1);
+        func_08A391F0(game, &holder, object_reference);
         const Ptr<Object_08A38BE0> target = holder;
         if (target == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A395B4_object> object = source->f0;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08A395B4u, func_08A395B4, Word, (Game &game, u32 out, u32 a1, s32 
         return gt_core_holder_destroy(game, &holder);
     }
     GT_LOCAL(u32, holder, 0u);
-    func_08A391F0(game, &holder, a1);
+    func_08A391F0(game, &holder, object_reference);
     const Ptr<Object_08A395B4_target> target = holder;
     if (target == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, text, 4u);
@@ -185,8 +185,8 @@ GT_FUNCTION(0x08A39FA4u, func_08A39FA4, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // (self, flag): stores the flag byte at +0x2C and, if there is an object at +0x18, passes the flag on to it.
-GT_FUNCTION(0x08A3A4A0u, func_08A3A4A0, Void, (Game &game, Ptr<Object_08A3A4A0> self, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x08A3A4A0u, func_08A3A4A0, Void, (Game &game, Ptr<Object_08A3A4A0> self, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08ABCBEC> object = self->f18;
     self->f2C = flag;
     if (object != 0u) func_08ABCBEC(game, object, flag);

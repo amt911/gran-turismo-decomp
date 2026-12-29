@@ -108,11 +108,9 @@ GT_FUNCTION(0x08871A7Cu, func_08871A7C, Void, (Game &game, Ptr<Object_08871A7C> 
         tween_restart(game, rig + 0x4Cu, std::bit_cast<u32>(answer_2));
     }
     const float answer_3 = call_virtual(game, clock, 0x1Cu, {clock}).f0;
-    const float tick = answer_3;
     const float answer_4 = func_0886B0F8(game, self->f8);
-    const float rate = answer_4;
     rig = rig_slot->f0;
-    const float step = hot::psp_mul(hot::psp_mul(tick, rate), 60.0f);
+    const float step = hot::psp_mul(hot::psp_mul(answer_3, answer_4), 60.0f);
     for (const u32 offset : {4u, 0x28u, 0x4Cu}) tween_step(game, rig + offset, step);
     u32 scene = func_0886A9A0(game, self->f4, 5u);
     if (scene != 0u) {
@@ -146,7 +144,7 @@ GT_FUNCTION(0x08871A7Cu, func_08871A7C, Void, (Game &game, Ptr<Object_08871A7C> 
     func_0890AEF8(game);
     func_0887C9F8(game);
     rig = rig_slot->f0;
-      // the float-only setters keep v0 = the rig the original loads before each
+    // the float-only setters keep v0 = the rig the original loads before each
     func_0887C998(game);
     rig = rig_slot->f0;
     func_0887C9C8(game);

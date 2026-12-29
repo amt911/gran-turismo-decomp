@@ -290,7 +290,6 @@ GT_FUNCTION(0x08B78F3Cu, func_08B78F3C, Word, (Game &game, Ptr<u32> error, Ptr<O
 
 // Constructs the context object at a0: links, cleared fields, the random generator seed at +0xB0 and a zeroed block at +0x268.
 GT_FUNCTION(0x08B7A13Cu, func_08B7A13C, Word, (Game &game, Ptr<Object_08B7A13C> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     self->f8 = self + 0x2C4u;
     self->fC = self + 0x320u;
@@ -322,7 +321,7 @@ GT_FUNCTION(0x08B7A13Cu, func_08B7A13C, Word, (Game &game, Ptr<Object_08B7A13C> 
     self->f254 = 0u;
     self->f1D4 = 0u;
     for (u32 offset = 0x258u; offset <= 0x264u; offset += 4u) put(game, self + offset, 0u);
-    result = gt_libc_memset(game, address_of(self->f268), 0u, 0x114u);
+    const u32 result = gt_libc_memset(game, address_of(self->f268), 0u, 0x114u);
     self->f37C = 0u;
     return result;
 }

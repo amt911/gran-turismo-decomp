@@ -83,13 +83,13 @@ GT_FUNCTION(0x08A12944u, func_08A12944, Word, (Game &game, Ptr<Object_08A12944> 
 }
 
 // Forwards to 0x08ACCC80 with the member at object+0x240 and 0.
-GT_FUNCTION(0x08A12C28u, func_08A12C28, DoubleWord, (Game &game, Ptr<Object_08A12AE0> a0)) {
-    return func_08ACCC80(game, address_of(a0->f240));
+GT_FUNCTION(0x08A12C28u, func_08A12C28, DoubleWord, (Game &game, Ptr<Object_08A12AE0> self)) {
+    return func_08ACCC80(game, address_of(self->f240));
 }
 
 // Forwards to 0x08ACCC8C with the member at object+0x240 and 0.
-GT_FUNCTION(0x08A12C34u, func_08A12C34, DoubleWord, (Game &game, Ptr<Object_08A12AE0> a0)) {
-    return func_08ACCC8C(game, address_of(a0->f240));
+GT_FUNCTION(0x08A12C34u, func_08A12C34, DoubleWord, (Game &game, Ptr<Object_08A12AE0> self)) {
+    return func_08ACCC8C(game, address_of(self->f240));
 }
 
 // Forwards to 0x08A1425C with the constants (1, 0xFFFF).

@@ -127,12 +127,12 @@ void construct_node_void(Game &game, u32 owner, u32 name, u32 first, u32 second,
 // 0x088771CC: reads a value pair into a frame slot (0x08AB85F0, 0x08AB856C, 0x08B77BF4, 0x08B71EC8) and, when the pair's
 // second word is positive, hands the float it came with to the object 0x088757B0 finds for 0x08CA0074 (0x08AF4470); the string
 // it read is dropped.
-GT_FUNCTION(0x088771CCu, func_088771CC, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
+GT_FUNCTION(0x088771CCu, func_088771CC, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
     constexpr u32 kEmptyNotifierText = data_08D75298;
     {
         Frame frame(game, 0x40u);
         const u32 text = frame.at(4u);
-        func_08AB85F0(game, text, a1);
+        func_08AB85F0(game, text, source);
         const Ptr<u8> answer = func_08AB856C(game, text);
         const u64 both = func_08B77BF4(game, answer);
         const u32 low = static_cast<u32>(both);
@@ -146,10 +146,10 @@ GT_FUNCTION(0x088771CCu, func_088771CC, Void, (Game &game, Ptr<Object_088756F0> 
     }
 }
 
-GT_FUNCTION(0x088F6F04u, func_088F6F04, Void, (Game &game, Ptr<Object_088F6F04> object, u32 source, u32 a2, float f0)) {
-    const u32 flags = a2 & 0xFFu;
+GT_FUNCTION(0x088F6F04u, func_088F6F04, Void, (Game &game, Ptr<Object_088F6F04> object, u32 source, u32 flags_word, float tick)) {
+    const u32 flags = flags_word & 0xFFu;
     const u32 kind = object->fFD;
-    const float scaled = f0 * 4096.0f;
+    const float scaled = tick * 4096.0f;
     if (kind >= 6u) {
         return;
     }
@@ -158,9 +158,8 @@ GT_FUNCTION(0x088F6F04u, func_088F6F04, Void, (Game &game, Ptr<Object_088F6F04> 
     const s32 quotient = static_cast<s32>((static_cast<s64>(static_cast<s32>(base_index)) * 0x2AAAAAABLL) >> 32);
     const u32 index = base_index - 6u * static_cast<u32>(quotient);
     const Ptr<Object_088F6F04_record> record = address_of(object->f74[index]);
-    u32 last_word = 0u;
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) {
-        last_word = word(game, source + offset);
+        const u32 last_word = word(game, source + offset);
         put(game, record + offset, last_word);
     }
     // The float to unsigned conversion: at or above 2^31 it converts (value - 2^31) and sets bit 31.
@@ -232,13 +231,13 @@ GT_FUNCTION(0x08C2F54Cu, func_08C2F54C, Void, (Game &game, Ptr<Object_08808D54> 
     construct_node_void(game, owner, name, first, second, methods_08CD4800);
 }
 
-// func_08C746F0(count = a0, character = a1 & 0xFF): a counted string of `count` copies of the byte `character`, at the end
+// func_08C746F0(count = a0, character = fill_byte & 0xFF): a counted string of `count` copies of the byte `character`, at the end
 // of a block from func_08C74398(count, 0): block[0] = count, block[8] = 0, a single character is stored inline (the jal's
 // delay slot) instead of letting func_08B36018(chars, character, count) fill it, and the byte at 0x08CDBE28 terminates it.
 // count == 0 returns the shared empty string at 0x08D77498 + 0xC and allocates nothing. v0 = the characters.
-GT_FUNCTION(0x08C746F0u, func_08C746F0, Word, (Game &game, u32 count, u32 a1)) {
+GT_FUNCTION(0x08C746F0u, func_08C746F0, Word, (Game &game, u32 count, u32 fill_byte)) {
     const u32 empty_text = table_08D774A4;
-    const u32 character = sext(a1, 8);
+    const u32 character = sext(fill_byte, 8);
     GT_FRAME(0x20u);
     if (count == 0u) {
         return empty_text;

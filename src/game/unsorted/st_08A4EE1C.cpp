@@ -66,16 +66,16 @@ GT_FUNCTION(0x08A50198u, func_08A50198, Word, (Game &game, u32, u32 object)) {
     return 0u;
 }
 
-// Forwards to 0x08A50FCC with the member at a0+0xC, if there is one.
-GT_FUNCTION(0x08A503C8u, func_08A503C8, Word, (Game &game, Ptr<Object_08A503C8> a0)) {
-    const Ptr<Object_08A50FCC> member = a0->fC;
+// Forwards to 0x08A50FCC with the member at self+0xC, if there is one.
+GT_FUNCTION(0x08A503C8u, func_08A503C8, Word, (Game &game, Ptr<Object_08A503C8> self)) {
+    const Ptr<Object_08A50FCC> member = self->fC;
     if (member != 0u) return func_08A50FCC(game, member);
     return member;
 }
 
-// Forwards to 0x08A50F50 with the member at a0+0xC, if there is one.
-GT_FUNCTION(0x08A503E4u, func_08A503E4, Word, (Game &game, Ptr<Object_08A503E4> a0)) {
-    const Ptr<Object_08A50F50> member = a0->fC;
+// Forwards to 0x08A50F50 with the member at self+0xC, if there is one.
+GT_FUNCTION(0x08A503E4u, func_08A503E4, Word, (Game &game, Ptr<Object_08A503E4> self)) {
+    const Ptr<Object_08A50F50> member = self->fC;
     if (member != 0u) return func_08A50F50(game, member);
     return member;
 }
@@ -98,9 +98,9 @@ GT_FUNCTION(0x08A50634u, func_08A50634, Void, (Game &game, Ptr<Object_08A50288> 
     second_out->f0 = fallback->f5;
 }
 
-// Draws the sprite a0 over the quad (f12..f15) with the whole texture: coordinates (0, 0) to (1, 1) for 0x08A50CF4.
-GT_FUNCTION(0x08A50EA8u, func_08A50EA8, Void, (Game &game, Ptr<Object_08A4CDD8> a0, float f0, float f1, float f2, float f3)) {
-    func_08A50CF4(game, a0, f0, f1, f2, f3, 0.0f, 0.0f, 1.0f, 1.0f);
+// Draws the sprite over the quad from (left, top) to (right, bottom) with the whole texture: coordinates (0, 0) to (1, 1).
+GT_FUNCTION(0x08A50EA8u, func_08A50EA8, Void, (Game &game, Ptr<Object_08A4CDD8> sprite, float left, float top, float right, float bottom)) {
+    func_08A50CF4(game, sprite, left, top, right, bottom, 0.0f, 0.0f, 1.0f, 1.0f);
 }
 
 // Consumes the pending flag at a0+0x5D: when set, clears it and forwards to 0x08B28C74 with the member at +0x30.

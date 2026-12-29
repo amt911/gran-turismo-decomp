@@ -46,7 +46,6 @@ GT_FUNCTION(0x08ADDCD4u, func_08ADDCD4, Word, (Game &game, s32 index, u32 report
 // Finds the object for (owner, 0x08C9114C) and sets its signed 16-bit fields +0x24/+0x26 to x/y clamped to [-0x1000, 0x1000];
 // when either differs, the object is refreshed with 0x08ADDF88(object, 1). v0: 0x1000 with no object, else the last field read or the refresh result.
 GT_FUNCTION(0x08AE006Cu, func_08AE006C, Word, (Game &game, u32 owner, s32 x, s32 y)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_08ADDF88> object = func_08ADDCD4(game, owner, text_08C9114C);
     if (object == 0u) return 0x1000u;
@@ -58,7 +57,7 @@ GT_FUNCTION(0x08AE006Cu, func_08AE006C, Word, (Game &game, u32 owner, s32 x, s32
         current = s16(object->f26);
         changed = current != signed_of(clamped_y);
     }
-    result = static_cast<u32>(current);
+    const u32 result = static_cast<u32>(current);
     if (changed) {
         object->f24 = clamped_x;
         object->f26 = clamped_y;

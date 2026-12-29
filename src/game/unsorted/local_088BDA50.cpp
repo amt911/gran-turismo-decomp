@@ -27,11 +27,10 @@ float own_call_float(Game &game, u32 target, std::initializer_list<u32> argument
 // Gate detail: "vfpu[0]: original 0xBDDDDCC1, decompiled 0xBDD38504". The earlier draft wrapped the second index the
 // wrong way (the asm's movz subtracts when !(next < count)) and kept the larger answer (bc1fl branches on the false
 // case, so the second answer only wins when it is not larger), which sent a different key pair to 0x088BD8F8.
-GT_FUNCTION(0x088BDA50u, func_088BDA50, Float, (Game &game, Ptr<Object_088B1C94> self, u32 first, Ptr<Object_088BA628> second, Ptr<Object_088BDA50_3> holder, float f0_given)) {
-    float phase = f0_given;  // the delay slot of the first jalr
+GT_FUNCTION(0x088BDA50u, func_088BDA50, Float, (Game &game, Ptr<Object_088B1C94> self, u32 first, Ptr<Object_088BA628> second, Ptr<Object_088BDA50_3> holder, float initial_phase)) {
+    float phase = initial_phase;  // the delay slot of the first jalr
     GT_FRAME(0x40u);
-    const float answer = call_slot(game, self, 0x14u, {self}).f0;
-    const float period = answer;
+    const float period = call_slot(game, self, 0x14u, {self}).f0;
     if (period <= 0.0f) {  // c.le.s $f0, 0 with bc1t
         return 0.0f;  // mov.s $f21, $f1 (the delay slot)
     }

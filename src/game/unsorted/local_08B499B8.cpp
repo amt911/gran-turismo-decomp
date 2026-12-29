@@ -50,10 +50,10 @@ u32 ptmf_function(Runtime &rt, u32 object, u32 pointer, u32 adjust) {
 
 } // namespace
 
-// func_08B499B8(x): sin(x) for a float x: |x| reduced modulo 2 pi (trunc(|x| / 2 pi) periods subtracted), folded to |.. - pi| - pi/2 and the polynomial above. Result in f0 (f12 = the reduced angle).
+// func_08B499B8(x): sin(x) for a float x: |x| reduced modulo 2 pi (trunc(|x| / 2 pi) periods subtracted), folded to |.. - pi| - pi/2 and the polynomial above. Result in angle (f12 = the reduced angle).
 // Branches: none, the function is straight-line.
-GT_FUNCTION(0x08B499B8u, func_08B499B8, Float, (Game &, float f0)) {
-    float x = std::bit_cast<float>(std::bit_cast<u32>((f0)) & 0x7FFFFFFFu);
+GT_FUNCTION(0x08B499B8u, func_08B499B8, Float, (Game &, float angle)) {
+    float x = std::bit_cast<float>(std::bit_cast<u32>((angle)) & 0x7FFFFFFFu);
     const float scaled = hot::psp_mul(x, float_of(0x3E22F983u));
     const u32 periods = truncated_word(scaled);
     x = x + hot::psp_mul(static_cast<float>(static_cast<s32>(periods)), float_of(0xC0C90FDBu));
@@ -63,11 +63,11 @@ GT_FUNCTION(0x08B499B8u, func_08B499B8, Float, (Game &, float f0)) {
     return sine_polynomial(x);
 }
 
-// func_08B49CC8(x): cos(x): the same reduction of |x - pi/2|. Result in f0 (f12 = the reduced angle).
+// func_08B49CC8(x): cos(x): the same reduction of |x - pi/2|. Result in angle (f12 = the reduced angle).
 // Branches: none, the function is straight-line.
-GT_FUNCTION(0x08B49CC8u, func_08B49CC8, Float, (Game &, float f0)) {
+GT_FUNCTION(0x08B49CC8u, func_08B49CC8, Float, (Game &, float angle)) {
     const float half_pi = float_of(0x3FC90FDBu);
-    float x = std::bit_cast<float>(std::bit_cast<u32>((f0 - half_pi)) & 0x7FFFFFFFu);
+    float x = std::bit_cast<float>(std::bit_cast<u32>((angle - half_pi)) & 0x7FFFFFFFu);
     const float scaled = hot::psp_mul(x, float_of(0x3E22F983u));
     const u32 periods = truncated_word(scaled);
     x = x + hot::psp_mul(static_cast<float>(static_cast<s32>(periods)), float_of(0xC0C90FDBu));

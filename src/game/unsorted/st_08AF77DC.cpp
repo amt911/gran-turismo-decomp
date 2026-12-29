@@ -80,7 +80,7 @@ static void forward_through_virtual_114(Game &game, u32 self, u32 first, u32 sec
 
 // Advances a runner by the frame delta (f12) over the 8-byte segments of the table at +8, forwards or backwards; a0 = its
 // state block. +0x10 = distance in the segment, +0xC/+0xE = indices, +0x14 = settle count, +0x16 = direction, +1 = mode.
-GT_FUNCTION(0x08AF77DCu, func_08AF77DC, Void, (Game &game, Ptr<Object_08AF77DC> self, float f0)) {
+GT_FUNCTION(0x08AF77DCu, func_08AF77DC, Void, (Game &game, Ptr<Object_08AF77DC> self, float frame_delta)) {
     s32 settle = self->f14;
     if (settle > 0) {
         return;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08AF77DCu, func_08AF77DC, Void, (Game &game, Ptr<Object_08AF77DC> 
     u32 index = self->fC;
     const Ptr<Object_08AF77DC_table> table = self->f8;
     float last = self->f10;
-    float remaining = last + f0;
+    float remaining = last + frame_delta;
     self->f10 = remaining;
     for (;;) {
         const float length = std::fabs(float(table[index & 0xFFFFu].f0));
@@ -213,8 +213,8 @@ GT_FUNCTION(0x08AF8590u, func_08AF8590, Void, (Game &game, Ptr<Object_08AF8590> 
 
 // Runs 0x08AF9784(self, source, flag); with the flag set, fills self + 0x30 from the source and, when that is non-zero,
 // passes it with the source's four words to 0x08B5379C.
-GT_FUNCTION(0x08AF9794u, func_08AF9794, Void, (Game &game, Ptr<Object_08AF9784> self, Ptr<Object_08AF7460_1> source, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x08AF9794u, func_08AF9794, Void, (Game &game, Ptr<Object_08AF9784> self, Ptr<Object_08AF7460_1> source, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     Ptr<Object_08B53258> value = 0u;
     {
         GT_FRAME(0x10u);
@@ -228,8 +228,8 @@ GT_FUNCTION(0x08AF9794u, func_08AF9794, Void, (Game &game, Ptr<Object_08AF9784> 
 }
 
 // Runs 0x08AFA208(self, a1, flag, index, a3) for every index below the count at self + 0x10.
-GT_FUNCTION(0x08AFA364u, func_08AFA364, Void, (Game &game, Ptr<Object_088853F0_1> self, Ptr<Object_08AFA364_1> source, u32 a2, Ptr<Object_08AF7FF8_1> extra)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x08AFA364u, func_08AFA364, Void, (Game &game, Ptr<Object_088853F0_1> self, Ptr<Object_08AFA364_1> source, u32 bit, Ptr<Object_08AF7FF8_1> extra)) {
+    const u32 flag = bit & 0xFFu;
     GT_FRAME(0x20u);
     for (s32 index = 0; index < signed_of(self->f10); ++index) {
         func_08AFA208(game, self, source, flag, static_cast<u32>(index), extra);
@@ -246,25 +246,25 @@ GT_FUNCTION(0x08AFA6CCu, func_08AFA6CC, Void, (Game &game, u32 self, u32 first, 
     forward_through_virtual_114(game, self, first, second, third, fourth, object, sixth, seventh);
 }
 
-// Formats a name from a1/a2, builds a record from it and the source (a3); if that leaves no error, builds a second one
-// from the source, a0 and a1 * a2 * 12 bytes. v0 = 1 when the record ends as zero.
-GT_FUNCTION(0x08AFC55Cu, func_08AFC55C, Word, (Game &game, u32 data, u32 width, u32 height, u32 source, u32 a4, u32 a5, u32 a6, u32 a7)) {
+// Formats a name from width/height and the four values after `source`, builds a record from it and the source; if that leaves no error,
+// builds a second one from the source, data and width * height * 12 bytes. Returns 1 when the record ends as zero.
+GT_FUNCTION(0x08AFC55Cu, func_08AFC55C, Word, (Game &game, u32 data, u32 width, u32 height, u32 source, u32 third, u32 fourth, u32 fifth, u32 sixth)) {
     GT_SHARED_FRAME(0x360u);
-    GT_LOCAL(Object_08B0EF1C, local_2C0, 0x2C0u);
-    GT_LOCAL(Object_08B0EF1C, local_300, 0x300u);
+    GT_LOCAL(Object_08B0EF1C, name_record, 0x2C0u);
+    GT_LOCAL(Object_08B0EF1C, data_record, 0x300u);
     const u32 name = frame.at(0xC0u);
     const u32 status = frame.at(0x80u);
-    gt_libc_sprintf(game, name, text_08CB4AC4, width, height, a4, a5, a6, a7);
+    gt_libc_sprintf(game, name, text_08CB4AC4, width, height, third, fourth, fifth, sixth);
     func_08B0CE58(game, status);
     const u32 length = gt_libc_strlen(game, name);
-    func_08B0F6F0(game, &local_2C0, source, name, length);
-    copy_record_114(game, frame.at(0x40u), address_of(local_2C0));
+    func_08B0F6F0(game, &name_record, source, name, length);
+    copy_record_114(game, frame.at(0x40u), address_of(name_record));
     copy_record_114(game, status, frame.at(0x40u));
     if (word(game, status) != 0u) {
         return 0u;
     }
-    func_08B0EF1C(game, &local_300, source, data, width * height * 12u);
-    copy_record_114(game, frame.at(0u), address_of(local_300));
+    func_08B0EF1C(game, &data_record, source, data, width * height * 12u);
+    copy_record_114(game, frame.at(0u), address_of(data_record));
     copy_record_114(game, status, frame.at(0u));
     return word(game, status) == 0u ? 1u : 0u;
 }

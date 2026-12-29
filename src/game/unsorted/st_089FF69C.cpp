@@ -176,13 +176,13 @@ GT_FUNCTION(0x08A01FFCu, MComposite_arrangeColAuto, Void, (Game &game, u32, u32 
     apply_three_values_081(game, script, count, values, 1u);
 }
 
-// Stores into the string at a0 the text that 0x08A76AAC makes from the value of the object of script a1.
-GT_FUNCTION(0x08A0255Cu, func_08A0255C, Word, (Game &game, u32 string, u32 a1)) {
+// Stores into the string at a0 the text that 0x08A76AAC makes from the value of the object of script source.
+GT_FUNCTION(0x08A0255Cu, func_08A0255C, Word, (Game &game, u32 string, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, target, 8u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, value, 0u);
-    func_08A01338(game, address_of(target), a1);
+    func_08A01338(game, address_of(target), source);
     const Ptr<Object_08A00B0C> object = target;
     if (object == 0u) gt_core_null_object_check(game);
     value = func_08A00B0C(game, object);

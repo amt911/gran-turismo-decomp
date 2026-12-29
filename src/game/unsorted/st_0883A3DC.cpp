@@ -67,9 +67,9 @@ using namespace st_0883A3DC;
 
 // Fills a table of 8-byte pairs with 0x08930338 and returns the pair of entry `index` (a3): the one at +0 for selector
 // (a2) 0, the one at +0x18 for selector 1 or 2; -1 / -1 for any other selector or when the call fails.
-GT_FUNCTION(0x0883A3DCu, func_0883A3DC, DoubleWord, (Game &game, u32 a0, u32 a1, s32 selector, u32 index)) {
+GT_FUNCTION(0x0883A3DCu, func_0883A3DC, DoubleWord, (Game &game, u32 name_low, u32 name_high, s32 selector, u32 index)) {
     GT_FRAME(0x60u);
-    if (func_08930338(game, a0, a1, frame.at(0u)) != 0u) {
+    if (func_08930338(game, name_low, name_high, frame.at(0u)) != 0u) {
         const u32 entry = frame.at(0u) + index * 8u;
         if (selector == 0) {
             return pair(word(game, entry), word(game, entry + 4u));
@@ -108,11 +108,11 @@ GT_FUNCTION(0x0883EB00u, MSpecDB_getRaceLabel, Void, (Game &game, u32 object, s3
     release_string_707(game.rt, game.ctx, local_4, frame.at(0u));
 }
 
-// With count (a1) of 2 or more: looks up the value of the first holder of the pair `holders` (a2) and, when found, puts
+// With count (argument_count) of 2 or more: looks up the value of the first holder of the pair `holders` (a2) and, when found, puts
 // into `destination` (a0) the string 0x0883F508 formats with the second holder's virtual +0x3C result.
-GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destination, u32 a1, Ptr<Object_0883F73C_2> holders)) {
+GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destination, u32 argument_count, Ptr<Object_0883F73C_2> holders)) {
     GuestResult both{};
-    const bool too_few = signed_of(a1) < 2;
+    const bool too_few = signed_of(argument_count) < 2;
     GT_FRAME(0x50u);
     if (too_few) return;
     u32 first = holders->f0;

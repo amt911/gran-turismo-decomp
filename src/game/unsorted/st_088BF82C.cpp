@@ -108,8 +108,8 @@ GT_FUNCTION(0x088C35F0u, func_088C35F0, Word, (Game &game, u32 key, u32 priority
 
 // Calls virtual +8 of `object` (a0) on a frame query built from (f12, f14, -f13) and the two words at a1; stores the flag byte
 // it leaves to a2 and, when clear, writes the two words back to a1. Returns the frame float at +0xC, or 0 when the flag is set.
-GT_FUNCTION(0x088C5834u, func_088C5834, Float, (Game &game, Ptr<Object_088C5834> object, Ptr<Object_088C5834_1> pair, Ptr<Object_088C5834_2> flag_out, float x, float f1, float z)) {
-    const float y = -f1;
+GT_FUNCTION(0x088C5834u, func_088C5834, Float, (Game &game, Ptr<Object_088C5834> object, Ptr<Object_088C5834_1> pair, Ptr<Object_088C5834_2> flag_out, float x, float planar_y, float z)) {
+    const float y = -planar_y;
     GT_FRAME(0x60u);
     const u32 query = frame.at(0u);
     func_089545BC(game, query);
@@ -277,9 +277,9 @@ GT_FUNCTION(0x088CC058u, func_088CC058, Void, (Game &game, Ptr<Object_088CB910>,
     func_08B4A890(game, output, output, offset);
 }
 
-// Returns the word at +0x38 of the object held at a0+4, or 0 when there is none (the second result word is 0).
-GT_FUNCTION(0x088CE544u, func_088CE544, DoubleWord, (Game &game, Ptr<Object_088CE240> a0)) {
-    const Ptr<Object_088CE240_object> object = a0->f4;
+// Returns the word at +0x38 of the object held at self+4, or 0 when there is none (the second result word is 0).
+GT_FUNCTION(0x088CE544u, func_088CE544, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
+    const Ptr<Object_088CE240_object> object = self->f4;
     u32 value = 0u;
     if (object != 0u) value = object->f38;
     return pair(value, 0u);

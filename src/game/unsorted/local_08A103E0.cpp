@@ -24,11 +24,11 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 
 } // namespace
 
-GT_FUNCTION(0x08A103E0u, func_08A103E0, Word, (Game &game, u32 a0, u32)) {
+GT_FUNCTION(0x08A103E0u, func_08A103E0, Word, (Game &game, u32 value, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     {
-        const u32 out = a0;
+        const u32 out = value;
         const Ptr<Object_08A103E0_object> object = produce(game, 0x08A0FD80u, frame.at(0u), text_08CA97A4);
         local_4 = object->f50;
         func_08A76AAC(game, frame.at(8u), address_of(local_4));
@@ -44,10 +44,10 @@ GT_FUNCTION(0x08A103E0u, func_08A103E0, Word, (Game &game, u32 a0, u32)) {
     }
 }
 
-GT_FUNCTION(0x08A358F0u, MSound_isPlayingStream, Word, (Game &game, u32 a0, u32)) {
+GT_FUNCTION(0x08A358F0u, MSound_isPlayingStream, Word, (Game &game, u32 result_holder, u32)) {
     GT_FRAME(0x20u);
     {
-        const u32 out = a0;
+        const u32 out = result_holder;
         const Ptr<Object_08A34F08> object = produce(game, 0x08A354ECu, frame.at(0u), text_08CACF04);
         const u32 value = func_08A34F08(game, object);
         adhoc_new_integer_object(game, frame.at(4u), value);

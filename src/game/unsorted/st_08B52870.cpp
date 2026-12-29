@@ -106,17 +106,14 @@ GT_FUNCTION(0x08B5FE68u, func_08B5FE68, Word, (Game &game, Ptr<Object_08B5FE68> 
     return stream;
 }
 
-// 0x08B61664(a0, a1, a2), then tail-calls 0x08B61484(result, a1, a2) after closing its frame.
-GT_FUNCTION(0x08B617A8u, func_08B617A8, Word, (Game &game, Ptr<Object_08B61674> a0, u32 a1, u32 a2)) {
-    const Ptr<Object_08B61674> first = a0;
-    const u32 second = a1;
-    const u32 third = a2;
-    u32 found;
+// Calls 0x08B61664 on the object, then, with its own frame closed, 0x08B61484 on the result with the buffer and count.
+GT_FUNCTION(0x08B617A8u, func_08B617A8, Word, (Game &game, Ptr<Object_08B61674> object, u32 buffer, u32 count)) {
+    u32 stream;
     {
         GT_FRAME(0x10u);
-        found = func_08B61664(game, pointer_cast<Object_08B61664>(first));
+        stream = func_08B61664(game, pointer_cast<Object_08B61664>(object));
     }
-    return func_08B61484(game, found, second, third);
+    return func_08B61484(game, stream, buffer, count);
 }
 
 } // namespace gt::game

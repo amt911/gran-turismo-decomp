@@ -100,9 +100,9 @@ GT_FUNCTION(0x08B34190u, func_08B34190, Word, (Game &game)) {
 }
 
 // Counts uses of `object` under the key 0x08B2E6DC gives (key +0x18, count +0x20); returns 1 if the key was new or the same.
-// With the flag (a1 byte) it gets a value from 0x08B2E0B0, kept at +0x1C while +0x24 < 0, or passed to 0x08B2E0A4 on a mismatch.
-GT_FUNCTION(0x08B34890u, func_08B34890, Word, (Game &game, Ptr<Object_08B34890> object, u32 a1)) {
-    const bool flag = (a1 & 0xFFu) != 0u;
+// With the flag (flag_byte byte) it gets a value from 0x08B2E0B0, kept at +0x1C while +0x24 < 0, or passed to 0x08B2E0A4 on a mismatch.
+GT_FUNCTION(0x08B34890u, func_08B34890, Word, (Game &game, Ptr<Object_08B34890> object, u32 flag_byte)) {
+    const bool flag = (flag_byte & 0xFFu) != 0u;
     GT_FRAME(0x20u);
     u32 extra = 0xFFFFFFFFu;
     const u32 key = func_08B2E6DC(game);
@@ -132,9 +132,9 @@ GT_FUNCTION(0x08B34890u, func_08B34890, Word, (Game &game, Ptr<Object_08B34890> 
 }
 
 // 0x08B34890 on `object` with the flag clear.
-GT_FUNCTION(0x08B349A8u, func_08B349A8, Void, (Game &game, Ptr<Object_08B34890> a0)) {
+GT_FUNCTION(0x08B349A8u, func_08B349A8, Void, (Game &game, Ptr<Object_08B34890> object)) {
     GT_FRAME(0x10u);
-    func_08B34890(game, a0, 0u);
+    func_08B34890(game, object, 0u);
 }
 
 // Calls 0x08B3553C(1, 0xFFFF).

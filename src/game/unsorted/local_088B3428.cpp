@@ -131,7 +131,6 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
 // (a first-fit search of its free list, growing it with a new chunk when nothing fits), then this[1] = a new 0x338-byte object
 // built by func_088B301C(object, x, y). v0 = that call's.
 GT_FUNCTION(0x088B3428u, func_088B3428, Word, (Game &game, Ptr<Object_088984E4> self, u32 x, u32 y)) {
-    u32 result = 0u;
     constexpr u32 kPool = &g_08D75F5C;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
@@ -198,187 +197,117 @@ GT_FUNCTION(0x088B3428u, func_088B3428, Word, (Game &game, Ptr<Object_088984E4> 
     pool_construct_once(game);
     if (payload != 0u) pool_free_block(game, payload - 8u, word(game, kPool + 0x14u));
     const Ptr<Object_088B16E0> object = static_cast<u32>(func_08B62344(game, 0x338u));
-    result = func_088B301C(game, object, x, y);
+    const u32 result = func_088B301C(game, object, x, y);
     self->f4 = object;
     return result;
 }
 
-// 0x08948D04 (this = a0, params = a1): a float score from the state at `this` (offsets 0x20, 0x24, 0x68, 0x3A4, 0x418, 0x1350..0x1408, 0x13CC..0x13E0,
-// 0x140F, 0x141C) and params[0] / params[1], using func_08949A08 / func_08947A30 (the time term), two func_0894268C records (kinds 0 and 2), func_08946C58 /
-// func_089467AC (per-record curves) and func_08B49D7C (a power-like function). v0 untouched; f0 = the score * 0.8 (ReturnKind::Float).
+// A float score of the car `self`, from its state and params->f0 / params->f4: func_08949A08 / func_08947A30 give the time term, func_0894268C two records
+// (kinds 0 and 2), func_08946C58 / func_089467AC the curves of each record and func_08B49D7C is a power-like function. Returns the score times 0.8.
 GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, Ptr<CarRecord> self, Ptr<Object_08948D04_1> params)) {
     GT_FRAME(0x50u);
-    float f20 = params->f0;
+    const float base_time = params->f0;
     func_08949A08(game, self);
-    float f0 = func_08947A30(game, address_of(self->f270));
-    float f2 = self->f1400;
-    float f5 = float_of(0x3ECCCCCDu);
-    float f1 = self->f1404[1u];
-    f2 = f2 - f5;
-    float f3 = self->f1404[0u];
-    s32 v0 = self->f13E0;
-    const float f6 = float_of(0x3F000000u);
-    f3 = f3 + f1;
-    f2 = hot::psp_mul(f2, f5);
-    v0 = v0 - 0x41A;
-    f3 = hot::psp_mul(f3, f6);
-    f2 = f2 + f5;
-    const float f7 = static_cast<float>(v0);
-    f5 = self->f1350[1u];
-    float f4 = self->f1350[0u];
-    f1 = 0.0f;
-    f3 = f3 - f2;
-    f4 = f4 + f5;
-    const bool negative = f7 < f1;
-    f5 = float_of(0x3F800000u);
-    const float f25 = f20 + f0;
-    float f28 = hot::psp_mul(f4, f6);
-    const float f30 = f3 + f5;
+    const float time_term = func_08947A30(game, address_of(self->f270));
+    const float raised_1400 = hot::psp_mul(self->f1400 - float_of(0x3ECCCCCDu), float_of(0x3ECCCCCDu)) + float_of(0x3ECCCCCDu);
+    const float average_1404 = hot::psp_mul(self->f1404[0u] + self->f1404[1u], 0.5f);
+    const float below_limit = static_cast<float>(self->f13E0 - 0x41A);
+    const float average_1350 = hot::psp_mul(self->f1350[0u] + self->f1350[1u], 0.5f);
+    const bool negative = below_limit < 0.0f;
+    const float total_time = base_time + time_term;
+    const float balance_factor = average_1404 - raised_1400 + 1.0f;
+    float weight = average_1350;
     if (negative) {
-        f0 = hot::psp_mul(f7, f7);
-        f1 = float_of(0x480D0400u);
-        f2 = float_of(0x3F59999Au);
-        f0 = f0 / f1;
-        f0 = f0 + f2;
-        if (f0 < f5) f0 = f5;
-        f28 = hot::psp_mul(f28, f0);
+        float boost = hot::psp_mul(below_limit, below_limit) / float_of(0x480D0400u) + float_of(0x3F59999Au);
+        if (boost < 1.0f) boost = 1.0f;
+        weight = hot::psp_mul(weight, boost);
     }
     if (self->f140F == 7u) {
-        f0 = self->f141C;
-        f1 = self->f13CC;
-        f2 = float_of(0x3F800000u);
-        f0 = f0 / f1;
-        f0 = f0 + f2;
-        f28 = hot::psp_mul(f28, f0);
+        const float ratio_factor = self->f141C / self->f13CC + 1.0f;
+        weight = hot::psp_mul(weight, ratio_factor);
     }
     const Ptr<Object_08948D04_record_a> record_a = func_0894268C(game, self, 0u, 0u);
     const Ptr<Object_08948D04_record_b> record_b = func_0894268C(game, self, 2u, 0u);
-    f0 = self->f1404[0u];
-    f2 = float_of(0x451C4002u);
-    float f22 = self->f13D0[0u];
-    f0 = hot::psp_mul(f0, f2);
-    f1 = self->f1404[1u];
-    float f21 = self->f13D0[1u];
-    const float f24 = float_of(0x3F000000u);
-    f1 = hot::psp_mul(f1, f2);
-    f22 = f22 + f0;
-    f3 = record_a->f8;
-    f4 = record_b->f8;
-    f21 = f21 + f1;
-    f22 = hot::psp_mul(f22, f24);
-    f1 = self->f360[0u].f44;
-    f2 = self->f20[1u];
-    f0 = self->f20[0u];
-    f22 = f22 + f1;
-    f2 = hot::psp_mul(f3, f2);
-    f0 = hot::psp_mul(f4, f0);
-    f21 = hot::psp_mul(f21, f24);
-    f1 = self->f360[1u].f44;
-    const float curve_a_arg = f22;
-    f2 = f2 + f0;
-    f21 = f21 + f1;
-    f0 = self->f1350[0u];
-    f1 = self->f1350[1u];
-    const float f26 = hot::psp_mul(f3, f0);
-    f0 = float_of(0x3F308D3Du);
-    const float f27 = hot::psp_mul(f4, f1);
-    const float f29 = hot::psp_mul(f2, f0);
-    f0 = own_call_float(game, 0x08946C58u, {self, 0u}, curve_a_arg);
-    f20 = f0;
-    const float curve_b_arg = f21;
-    f0 = own_call_float(game, 0x08946C58u, {self, 2u}, curve_b_arg);
-    const float f23_first = f0;
-    f0 = own_call_float(game, 0x089467ACu, {record_a + 0x224u}, f20);
-    f20 = f0;
-    f0 = own_call_float(game, 0x089467ACu, {record_b + 0x224u}, f23_first);
-    f0 = hot::psp_mul(f27, f0);
-    f20 = hot::psp_mul(f26, f20);
+    const float added_scale = float_of(0x451C4002u);
+    const float first_sum = self->f13D0[0u] + hot::psp_mul(self->f1404[0u], added_scale);
+    const float second_sum = self->f13D0[1u] + hot::psp_mul(self->f1404[1u], added_scale);
+    const float first_factor = record_a->f8;
+    const float second_factor = record_b->f8;
+    const float first_load = hot::psp_mul(first_sum, 0.5f) + self->f360[0u].f44;
+    const float mixed = hot::psp_mul(first_factor, self->f20[1u]) + hot::psp_mul(second_factor, self->f20[0u]);
+    const float second_load = hot::psp_mul(second_sum, 0.5f) + self->f360[1u].f44;
+    const float first_scaled = hot::psp_mul(first_factor, self->f1350[0u]);
+    const float second_scaled = hot::psp_mul(second_factor, self->f1350[1u]);
+    const float scaled_mixed = hot::psp_mul(mixed, float_of(0x3F308D3Du));
+    const float first_curve_input = own_call_float(game, 0x08946C58u, {self, 0u}, first_load);
+    const float second_curve_input = own_call_float(game, 0x08946C58u, {self, 2u}, second_load);
+    const float first_curve = own_call_float(game, 0x089467ACu, {record_a + 0x224u}, first_curve_input);
+    const float second_curve = own_call_float(game, 0x089467ACu, {record_b + 0x224u}, second_curve_input);
+    const float second_gain = hot::psp_mul(second_scaled, second_curve);
+    const float first_gain = hot::psp_mul(first_scaled, first_curve);
     const u32 mode = self->f270.f0;
-    f21 = hot::psp_mul(f21, f0);
-    f22 = hot::psp_mul(f22, f20);
-    f21 = f21 + f21;
-    f22 = f22 + f22;
+    const float second_product = hot::psp_mul(second_load, second_gain);
+    const float first_product = hot::psp_mul(first_load, first_gain);
+    const float second_capacity = second_product + second_product;
+    const float first_capacity = first_product + first_product;
     const float speed_scale = float_of(0x40FAE148u);
+    float first_demand;
+    float second_demand;
     if (mode == 0u) {
-        f1 = hot::psp_mul(f25, speed_scale);
-        f3 = 0.0f;
+        second_demand = hot::psp_mul(total_time, speed_scale);
+        first_demand = 0.0f;
     } else if (mode == 1u) {
-        f3 = hot::psp_mul(f25, speed_scale);
-        f1 = 0.0f;
+        first_demand = hot::psp_mul(total_time, speed_scale);
+        second_demand = 0.0f;
     } else {
-        f1 = hot::psp_mul(f25, f24);
-        f1 = hot::psp_mul(f1, speed_scale);
-        f3 = f1;
+        second_demand = hot::psp_mul(hot::psp_mul(total_time, 0.5f), speed_scale);
+        first_demand = second_demand;
     }
-    f3 = hot::psp_mul(f3, f3);
-    f2 = hot::psp_mul(f22, f22);
-    f4 = 0.0f;
-    f1 = hot::psp_mul(f1, f1);
-    f0 = hot::psp_mul(f21, f21);
-    float f12 = f2 - f3;
-    float f23 = f0 - f1;
-    if (f12 < f4) f12 = f4;
-    if (f23 < f4) f23 = f4;
-    f0 = own_call_float(game, 0x08B49D7Cu, {}, f12);
-    f20 = f0;
-    f0 = own_call_float(game, 0x08B49D7Cu, {}, f23);
-    f2 = f20 / f22;
-    f1 = float_of(0x3DCCCCCDu);
-    f0 = f0 / f21;
-    if (f2 < f1) f2 = f1;
-    if (f0 < f1) f0 = f1;
-    f1 = hot::psp_mul(f0, f27);
-    f20 = hot::psp_mul(f2, f26);
-    f12 = float_of(0x3F866666u);
-    f0 = float_of(0x3F000000u);
-    f20 = f20 + f1;
-    f20 = hot::psp_mul(f20, f0);
-    f0 = own_call_float(game, 0x08B49D7Cu, {}, f12);
-    f12 = float_of(0x3F8D1EB7u);
-    f12 = hot::psp_mul(f0, f12);
-    f0 = own_call_float(game, 0x08B49D7Cu, {}, f12);
-    f12 = f0;
-    f0 = own_call_float(game, 0x08B49D7Cu, {}, f12);
-    f2 = float_of(0x3F800000u);
-    f0 = f0 - f2;
-    f3 = self->f68;
-    f4 = params->f4;
-    f1 = float_of(0x41E80000u);
-    f0 = hot::psp_mul(f0, f1);
-    const float f5_final = f29 - f2;
-    f4 = std::sqrt(f4);
-    f1 = std::sqrt(f3);
-    f0 = hot::psp_mul(f0, f5_final);
-    f0 = f0 + f2;
-    f20 = hot::psp_mul(f20, f0);
-    f0 = float_of(0x40200000u);
-    f20 = hot::psp_mul(f20, f20);
-    f20 = hot::psp_mul(f25, f20);
-    f20 = hot::psp_mul(f25, f20);
-    f20 = hot::psp_mul(f20, f4);
-    f3 = hot::psp_mul(f3, f1);
-    f20 = f20 / f3;
-    f20 = hot::psp_mul(f30, f20);
-    f20 = hot::psp_mul(f28, f20);
-    f20 = std::sqrt(f20);
-    f20 = std::sqrt(f20);
-    f20 = std::sqrt(f20);
-    f20 = f20 / f0;
-    f0 = float_of(0x3F4CCCCDu);
-    f0 = hot::psp_mul(f20, f0);
-    return f0;
+    float first_spare_squared = hot::psp_mul(first_capacity, first_capacity) - hot::psp_mul(first_demand, first_demand);
+    float second_spare_squared = hot::psp_mul(second_capacity, second_capacity) - hot::psp_mul(second_demand, second_demand);
+    if (first_spare_squared < 0.0f) first_spare_squared = 0.0f;
+    if (second_spare_squared < 0.0f) second_spare_squared = 0.0f;
+    const float first_spare = own_call_float(game, 0x08B49D7Cu, {}, first_spare_squared);
+    const float second_spare = own_call_float(game, 0x08B49D7Cu, {}, second_spare_squared);
+    float first_share = first_spare / first_capacity;
+    const float least_share = float_of(0x3DCCCCCDu);
+    float second_share = second_spare / second_capacity;
+    if (first_share < least_share) first_share = least_share;
+    if (second_share < least_share) second_share = least_share;
+    const float grip = hot::psp_mul(hot::psp_mul(first_share, first_scaled) + hot::psp_mul(second_share, second_scaled), 0.5f);
+    const float first_power = own_call_float(game, 0x08B49D7Cu, {}, float_of(0x3F866666u));
+    const float second_power = own_call_float(game, 0x08B49D7Cu, {}, hot::psp_mul(first_power, float_of(0x3F8D1EB7u)));
+    const float third_power = own_call_float(game, 0x08B49D7Cu, {}, second_power);
+    const float power_excess = third_power - 1.0f;
+    const float value_68 = self->f68;
+    const float param_4 = params->f4;
+    const float scaled_excess = hot::psp_mul(power_excess, float_of(0x41E80000u));
+    const float mixed_excess = scaled_mixed - 1.0f;
+    const float root_param = std::sqrt(param_4);
+    const float root_68 = std::sqrt(value_68);
+    const float correction = hot::psp_mul(scaled_excess, mixed_excess) + 1.0f;
+    const float corrected_grip = hot::psp_mul(grip, correction);
+    const float grip_squared = hot::psp_mul(corrected_grip, corrected_grip);
+    const float timed = hot::psp_mul(total_time, hot::psp_mul(total_time, grip_squared));
+    const float numerator = hot::psp_mul(timed, root_param);
+    const float denominator = hot::psp_mul(value_68, root_68);
+    const float balanced = hot::psp_mul(balance_factor, numerator / denominator);
+    const float weighted = hot::psp_mul(weight, balanced);
+    const float eighth_root = std::sqrt(std::sqrt(std::sqrt(weighted)));
+    const float score = eighth_root / float_of(0x40200000u);
+    return hot::psp_mul(score, float_of(0x3F4CCCCDu));
 }
 
-// 0x089861BC (this = a0, cursor = a1: a1[0] = the text pointer): parses `#<digits> "<text>"`. Leading white space is skipped, '#' must follow, then
+// 0x089861BC (this = a0, cursor = object: object[0] = the text pointer): parses `#<digits> "<text>"`. Leading white space is skipped, '#' must follow, then
 // white space and a digit; the digits are collected in a string (sp + 8), converted with func_08B77BFC into this[3], white space is skipped again and a
 // '"' must follow; the quoted text goes into the string again (an unterminated quote answers 0). A text equal (func_08B36170 compare, length
 // difference when equal prefixes) to the constant at 0x08CA3958 (built with func_08B85EB8) is not copied into this[1]; the text always goes to this[2]
 // (func_08B855E0). v0 = 1 when the whole form parsed, else 0 (the string temporaries released on every path).
-GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_089861BC_1> a1)) {
+GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_089861BC_1> object)) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, holder, 8u);
-    u32 cursor = a1->f0;
+    u32 cursor = object->f0;
     s32 c;
     do {
         c = *Ptr<s8>{cursor};
@@ -446,7 +375,6 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
     // `next` is the address of the first text byte, the loop reads on from the one after it.
     u32 text_cursor = next + 1u;
     s32 first = *Ptr<s8>{next};
-    u32 result = 0u;  // s0
     bool closed = false;
     if (first == 0) {
         // no text at all: the string (empty) is released below, answer 0
@@ -487,7 +415,7 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
         put(game, frame.at(0xC), parsed_length);
         const Ptr<Object_089861BC_limit_at_> limit_at = constant_length < parsed_length ? frame.at(0x10) : frame.at(0xC);
         put(game, frame.at(0x10), constant_length);
-        result = parsed_length - constant_length;
+        u32 result = parsed_length - constant_length;
         const u32 compared = gt_libc_memcmp(game, parsed, constant, limit_at->f0);
         if (compared != 0u) result = compared;
         if (constant_rep != kEmptyStringRep) {

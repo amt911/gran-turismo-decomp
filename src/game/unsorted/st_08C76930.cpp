@@ -41,10 +41,10 @@ using namespace structured;
 using namespace st_08C76930;
 
 // (output word, three arguments for 0x08C76750): stores what 0x08C76750 answers in the output word.
-GT_FUNCTION(0x08C76A38u, func_08C76A38, Word, (Game &game, Ptr<u32> out, Ptr<u8> a1, u32 a2, u32)) {
+GT_FUNCTION(0x08C76A38u, func_08C76A38, Word, (Game &game, Ptr<u32> out, Ptr<u8> begin, u32 end, u32)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    *out = (result = func_08C76750(game, a1, a2));
+    *out = (result = func_08C76750(game, begin, end));
     return result;
 }
 

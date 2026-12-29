@@ -121,8 +121,8 @@ GT_FUNCTION(0x08AAF9C8u, func_08AAF9C8, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Makes a 0x18-byte object from the low half of argument 1 and stores it through 0x08A76AB4 into argument 0.
-GT_FUNCTION(0x08AB022Cu, func_08AB022C, Void, (Game &game, Ptr<u32> destination, u32 a1)) {
-    const u32 value = a1 & 0xFFFFu;
+GT_FUNCTION(0x08AB022Cu, func_08AB022C, Void, (Game &game, Ptr<u32> destination, u32 value_word)) {
+    const u32 value = value_word & 0xFFFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_08AAFBB8> object = func_08A5BC20(game, 0x18u, 4u);
     func_08AAFBF8(game, object, value);
@@ -131,8 +131,8 @@ GT_FUNCTION(0x08AB022Cu, func_08AB022C, Void, (Game &game, Ptr<u32> destination,
 }
 
 // Makes a 0x18-byte object from the low byte of argument 1 and stores it through 0x08A76AB4 into argument 0.
-GT_FUNCTION(0x08AB19B0u, func_08AB19B0, Void, (Game &game, Ptr<u32> destination, u32 a1)) {
-    const u32 value = a1 & 0xFFu;
+GT_FUNCTION(0x08AB19B0u, func_08AB19B0, Void, (Game &game, Ptr<u32> destination, u32 value_word)) {
+    const u32 value = value_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_08AB133C> object = func_08A5BC20(game, 0x18u, 4u);
     func_08AB137C(game, object, value);

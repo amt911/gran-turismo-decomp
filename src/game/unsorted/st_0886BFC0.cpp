@@ -54,9 +54,9 @@ GT_FUNCTION(0x0886BFC0u, func_0886BFC0, Void, (Game &game, Ptr<Object_0886AF24> 
 }
 
 // (object): resets the list at member(+4)+0x1F4 around the node at +0x1F8 and leaves 0x08B95120's result in v0.
-GT_FUNCTION(0x0886C74Cu, func_0886C74C, Void, (Game &game, Ptr<Object_0886C74C> a0)) {
+GT_FUNCTION(0x0886C74Cu, func_0886C74C, Void, (Game &game, Ptr<Object_0886C74C> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0886C74C_base> base = a0->f4;
+    const Ptr<Object_0886C74C_base> base = self->f4;
     const Ptr<Object_08B95120> block = address_of(base->f1F4);
     const u32 node = base + 0x1F8u;
     func_08B95120(game, block, block->f8);

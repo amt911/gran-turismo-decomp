@@ -67,10 +67,10 @@ GT_FUNCTION(0x08A4101Cu, func_08A4101C, Void, (Game &game, Ptr<u32> owner, Ptr<O
 // (object, source): fills the holder on the frame with 0x08A4101C(object, source) (the list element is at object + 0x18) and
 // reports it to 0x08A40C14 (empty, 0x08CF6ED8) or 0x08A41258 (the object at frame.at(0)) with a zero third argument; destroys
 // the holder and returns object.
-GT_FUNCTION(0x08A41348u, func_08A41348, Void, (Game &game, u32 object, Ptr<Object_08A40FB0_1> source, u32 a2)) {
+GT_FUNCTION(0x08A41348u, func_08A41348, Void, (Game &game, u32 object, Ptr<Object_08A40FB0_1> source, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
-    func_08A4101C(game, &holder, source, a2);
+    func_08A4101C(game, &holder, source, value);
     const Ptr<Object_08A40BF8> result = holder;
     if (result == 0u) {
         func_08A40C14(game, object, &g_08CF6ED8);

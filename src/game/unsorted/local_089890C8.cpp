@@ -160,34 +160,35 @@ const StaticRow kRows089F63BC[] = {{data_08CF5A6C, text_08CA8378, method_08C8D9D
 
 } // namespace
 
-GT_FUNCTION(0x089890C8u, func_089890C8, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x089890C8u, func_089890C8, Word, (Game &game, u32 argument0, u32 argument1)) {
     static const StaticInit init{0x40u, 0x08CA0000u, 0x08CF0000u, true, data_08CF42D0, text_08CA3970, 0x200u, 0x08988EECu,
                                  0x0898A0C0u, 0x08988F10u, 0x0898AB10u, 0x0898AACCu, 0x08BEFD08u, kRows089890C8, 5u};
-    return static_init(game, a0, a1, init);
+    return static_init(game, argument0, argument1, init);
 }
 
-GT_FUNCTION(0x0899D690u, func_0899D690, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x0899D690u, func_0899D690, Word, (Game &game, u32 argument0, u32 argument1)) {
     static const StaticInit init{0x50u, 0x08CF0000u, 0x08CA0000u, false, data_08CF46E8, text_08CA48A0, 0x170u, 0x0899D014u,
                                  0x0899E65Cu, 0x0899D038u, 0x0899E22Cu, 0x0899E1E8u, 0x08BF40C0u, kRows0899D690, 8u};
-    return static_init(game, a0, a1, init);
+    return static_init(game, argument0, argument1, init);
 }
 
-GT_FUNCTION(0x089CA7B0u, func_089CA7B0, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x089CA7B0u, func_089CA7B0, Word, (Game &game, u32 argument0, u32 argument1)) {
     static const StaticInit init{0x40u, 0x08CA0000u, 0x08CF0000u, true, data_08CF4EC0, text_08CA66A0, 0x170u, 0x089CA6D4u,
                                  0x089CAF80u, 0x089CA6F8u, 0x089CB144u, 0x089CB100u, 0x08C01DC0u, kRows089CA7B0, 5u};
-    return static_init(game, a0, a1, init);
+    return static_init(game, argument0, argument1, init);
 }
 
-GT_FUNCTION(0x089F63BCu, func_089F63BC, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x089F63BCu, func_089F63BC, Word, (Game &game, u32 argument0, u32 argument1)) {
     static const StaticInit init{0x50u, 0x08CF0000u, 0x08CB0000u, false, data_08CF59D0, text_08CA836C, 0xA0u, 0x089F60F8u,
                                  0x089F7534u, 0x089F611Cu, 0x089F7098u, 0x089F6F30u, 0x08C0B584u, kRows089F63BC, 8u};
-    return static_init(game, a0, a1, init);
+    return static_init(game, argument0, argument1, init);
 }
 
-GT_FUNCTION(0x08B94A58u, func_08B94A58, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, Ptr<Object_08B94A58_2> a2)) {
+// inserts `key` into `tree`, trying the place at `hint` first
+GT_FUNCTION(0x08B94A58u, func_08B94A58, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, Ptr<Object_08B94A58_2> key)) {
     const HintInsert & callees = {0x08B948FCu, 0x08B947FCu};
     GT_FRAME(0x60u);
-    return insert_with_hint(game, a0, a1, a2, callees);
+    return insert_with_hint(game, tree, hint, key, callees);
 }
 
 GT_FUNCTION(0x08C47208u, func_08C47208, Word, (Game &game, Ptr<u32> first, u32 last, u32 value_address)) {

@@ -72,9 +72,9 @@ GT_FUNCTION(0x08BE241Cu, func_08BE241C, Void, (Game &game, Ptr<Object_08BE079C_2
 
 // Takes a node of at least `size` bytes (rounded up to `alignment`) with an aligned start from the list at list+4,
 // splitting it with 0x08BE3BD0 as needed, and moves it to the list at list+8. Returns the node, or 0.
-GT_FUNCTION(0x08BE3C80u, func_08BE3C80, Word, (Game &game, Ptr<Object_08BE3BD0> list, u32 a1, u32 a2)) {
-    const u32 alignment_mask = a2 - 1u;
-    const u32 size = (alignment_mask + a1) & ~alignment_mask;
+GT_FUNCTION(0x08BE3C80u, func_08BE3C80, Word, (Game &game, Ptr<Object_08BE3BD0> list, u32 requested_size, u32 mode)) {
+    const u32 alignment_mask = mode - 1u;
+    const u32 size = (alignment_mask + requested_size) & ~alignment_mask;
     GT_FRAME(0x20u);
     for (Ptr<Object_08BE3BD0_1> node = list->f4.f0; node != 0u; node = node->f8) {
         u32 capacity = node->f18;

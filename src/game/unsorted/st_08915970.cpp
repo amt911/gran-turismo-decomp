@@ -36,9 +36,9 @@ GT_FUNCTION(0x089167B4u, func_089167B4, Void, (Game &game, Ptr<Object_089164E8> 
     self->fA0 = value;
 }
 
-// Returns 0.0f; when the holder's object (word at a0 + 4) is set, tail-calls its virtual at vtable + 0x48 with the object.
-GT_FUNCTION(0x0891768Cu, func_0891768C, Float, (Game &game, Ptr<Object_0886CBE8_1> a0)) {
-    const Ptr<Object_089175C0_inner> object = bits(a0->f4);
+// Returns 0.0f; when the holder's object (word at self + 4) is set, tail-calls its virtual at vtable + 0x48 with the object.
+GT_FUNCTION(0x0891768Cu, func_0891768C, Float, (Game &game, Ptr<Object_0886CBE8_1> self)) {
+    const Ptr<Object_089175C0_inner> object = bits(self->f4);
     if (object == 0u) return 0.0f;
     float_before(game, 0.0f);
     return call_slot(game, object, 0x48u, {object}).f0;

@@ -15,13 +15,13 @@ namespace gt::game {
 
 using namespace structured;
 
-// self = a0, table = a1, index = a2 (8-byte entries), argument_value = a3: copies entry words +0xC and +0x10 to self+0x28
+// self = a0, table = a1, index = index (8-byte entries), argument_value = a3: copies entry words +0xC and +0x10 to self+0x28
 // and self+0x24, runs 0x08AD7CA0(self + 4, entry) and 0x08AD7CA0(self + 0x14, entry), then tail-calls 0x08AD8308(self, a3).
-GT_FUNCTION(0x08AD8334u, func_08AD8334, Word, (Game &game, Ptr<Object_08AD7CC0> self, Ptr<Object_08AD5CE8_1> table, u32 a2, u32 argument_value)) {
+GT_FUNCTION(0x08AD8334u, func_08AD8334, Word, (Game &game, Ptr<Object_08AD7CC0> self, Ptr<Object_08AD5CE8_1> table, u32 index, u32 argument_value)) {
     {
         GT_FRAME(0x20u);
-        self->f28 = table->fC[a2].f0;
-        self->f24 = table->fC[a2].f4;
+        self->f28 = table->fC[index].f0;
+        self->f24 = table->fC[index].f4;
         // Only the first call has the table, the entry and a3 set; the second takes what the first one left.
         func_08AD7CA0(game, address_of(self->f4[0u]));
         func_08AD7CA0(game, address_of(self->f4[1u]));
@@ -29,11 +29,11 @@ GT_FUNCTION(0x08AD8334u, func_08AD8334, Word, (Game &game, Ptr<Object_08AD7CC0> 
     return func_08AD8308(game, pointer_cast<Object_08AD8308>(self), argument_value);
 }
 
-// Looks up the entry 0x08AD9E74 gives for (a0, 0x08C90D1C, a2, a3, t0). With one, under the lock (0x08AEB808 / 0x08AEB82C),
+// Looks up the entry 0x08AD9E74 gives for (index, 0x08C90D1C, a2, a3, t0). With one, under the lock (0x08AEB808 / 0x08AEB82C),
 // stores a1, a2, t0 and a3 clamped to [0, the entry's word +0x2C] at +0x48, +0x50, +0x4C, +0x54, then runs 0x08ADB03C on it.
-GT_FUNCTION(0x08ADAFACu, func_08ADAFAC, Word, (Game &game, u32 a0, u32 key, u32 second, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08ADAFACu, func_08ADAFAC, Word, (Game &game, u32 index, u32 key, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ADB03C> entry = func_08AD9E74(game, a0, text_08C90D1C);
+    const Ptr<Object_08ADB03C> entry = func_08AD9E74(game, index, text_08C90D1C);
     if (entry == 0u) return entry;
     const s32 limit = signed_of(entry->f2C);
     const s32 clamped = limit < static_cast<s32>(third) ? limit : static_cast<s32>(third);

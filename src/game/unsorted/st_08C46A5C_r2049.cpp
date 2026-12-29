@@ -11,36 +11,33 @@ namespace gt::game {
 using namespace structured;
 
 // out[k] = sum_j v[j] * m[4*j + k] for a 4-float vector v and 4x4 row-major matrix m (the products are psp_mul, and a
-// +0.0f on the first term normalises -0.0); out == v reads all of v first and stores k = 0, 1, 3, 2, leaving v0/v1 = out[0]/out[1].
-// Otherwise each out[k] is stored right after its sum. In the out == v arm v1 and v0 hold the bits of out[1] and out[0].
-GT_FUNCTION(0x08C46A5Cu, func_08C46A5C, Void, (Game &game, Ptr<float> a0, Ptr<float> a1, Ptr<Vector4> a2)) {
-    const Ptr<float> out = a0;
-    const Ptr<float> matrix = a1;
-    const Ptr<Vector4> vector = a2;
+// +0.0f on the first term normalises -0.0); out == v reads all of v first and stores k = 0, 1, 3, 2.
+// Otherwise each out[k] is stored right after its sum.
+GT_FUNCTION(0x08C46A5Cu, func_08C46A5C, Void, (Game &game, Ptr<float> out, Ptr<float> matrix, Ptr<Vector4> vector)) {
     GT_FRAME(0x30u);
     if (out == vector) {
-        const float c0 = vector->x, c1 = vector->y;
-        const float c2 = vector->z, c3 = vector->w;
-        float r[4];
-        for (u32 k = 0u; k < 4u; ++k) {
-            const float a = psp_mul(c0, matrix[k]);
-            const float b = psp_mul(c1, matrix[k + 4u]);
-            const float c = psp_mul(c2, matrix[k + 8u]);
-            const float d = psp_mul(c3, matrix[k + 12u]);
-            r[k] = (((a + 0.0f) + b) + c) + d;
+        const float x = vector->x, y = vector->y;
+        const float z = vector->z, w = vector->w;
+        float sums[4];
+        for (u32 column = 0u; column < 4u; ++column) {
+            const float from_x = psp_mul(x, matrix[column]);
+            const float from_y = psp_mul(y, matrix[column + 4u]);
+            const float from_z = psp_mul(z, matrix[column + 8u]);
+            const float from_w = psp_mul(w, matrix[column + 12u]);
+            sums[column] = (((from_x + 0.0f) + from_y) + from_z) + from_w;
         }
-        bits(*out) = bits_of(r[0]);
-        bits(out[1u]) = bits_of(r[1]);
-        bits(out[3u]) = bits_of(r[3]);
-        bits(out[2u]) = bits_of(r[2]);
+        bits(*out) = bits_of(sums[0]);
+        bits(out[1u]) = bits_of(sums[1]);
+        bits(out[3u]) = bits_of(sums[3]);
+        bits(out[2u]) = bits_of(sums[2]);
         return;
     }
-    for (u32 k = 0u; k < 4u; ++k) {
-        const float a = psp_mul(vector->x, matrix[k]);
-        const float b = psp_mul(vector->y, matrix[k + 4u]);
-        const float c = psp_mul(vector->z, matrix[k + 8u]);
-        const float d = psp_mul(vector->w, matrix[k + 12u]);
-        out[k] = (((a + 0.0f) + b) + c) + d;
+    for (u32 column = 0u; column < 4u; ++column) {
+        const float from_x = psp_mul(vector->x, matrix[column]);
+        const float from_y = psp_mul(vector->y, matrix[column + 4u]);
+        const float from_z = psp_mul(vector->z, matrix[column + 8u]);
+        const float from_w = psp_mul(vector->w, matrix[column + 12u]);
+        out[column] = (((from_x + 0.0f) + from_y) + from_z) + from_w;
     }
 }
 

@@ -24,16 +24,16 @@ float dot3(float a0, float b0, float a1, float b1, float a2, float b2) {
 } // namespace
 
 // --- 0x08AFE3F8 ---
-// (a0 = object, a1 = output 3x3, a2 = a source). The math library returns two matrices (+0 and +4 of one record); their
+// (a0 = object, a1 = output 3x3, source_object = a source). The math library returns two matrices (+0 and +4 of one record); their
 // product (left columns 4 apart, right rows 0x10 apart) is built with the asm's three-term dot, then 0x08C467DC fills the
 // second operand at sp+0xC0 from word(word(sp+0x74)) and the product of that with the first one is written to a1.
-GT_FUNCTION(0x08AFE3F8u, func_08AFE3F8, Void, (Game &game, Ptr<Object_08AFD67C> object, u32 out, Ptr<Object_08AFD67C> a2)) {
+GT_FUNCTION(0x08AFE3F8u, func_08AFE3F8, Void, (Game &game, Ptr<Object_08AFD67C> object, u32 out, Ptr<Object_08AFD67C> source_object)) {
     GT_FRAME(0x150u);
     GT_LOCAL(u32[4], local_68, 0x68u);
     GT_LOCAL(Object_08C460E4, local_78, 0x78u);
     const u32 product_target = frame.at(0x9Cu);
 
-    const Ptr<Object_08AFD67C> source = func_08C45EC0(game, a2);
+    const Ptr<Object_08AFD67C> source = func_08C45EC0(game, source_object);
     const u32 first = source->f0;
     const u32 second = source->f4;
     const u32 third = source->f8;

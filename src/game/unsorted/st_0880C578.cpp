@@ -94,12 +94,12 @@ GT_FUNCTION(0x08817AFCu, func_08817AFC, Word, (Game &game)) {
 }
 
 // Calls 0x08817A54, then virtual 0xDC(object, 0) of the object held at argument 1, and hands both results to 0x08817C2C.
-GT_FUNCTION(0x08817EBCu, func_08817EBC, Word, (Game &game, Ptr<Object_08817A5C> a0, Ptr<Object_08817EBC_1> holder)) {
+GT_FUNCTION(0x08817EBCu, func_08817EBC, Word, (Game &game, Ptr<Object_08817A5C> self, Ptr<Object_08817EBC_1> holder)) {
     u32 first;
     u32 second;
     {
         GT_FRAME(0x10u);
-        first = func_08817A54(game, pointer_cast<Object_08817A54>(a0));
+        first = func_08817A54(game, pointer_cast<Object_08817A54>(self));
         const u32 object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         second = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
@@ -109,8 +109,8 @@ GT_FUNCTION(0x08817EBCu, func_08817EBC, Word, (Game &game, Ptr<Object_08817A5C> 
 
 // Appends the 0x94-byte record at argument 1 to the array of the container at argument 0 + 4 (count at +4, records from +0x10),
 // after calling 0x08B89DAC when the word at +0xC is 0x64; ends in 0x08B89DD4(container, 1).
-GT_FUNCTION(0x08818168u, func_08818168, Void, (Game &game, Ptr<Object_08818168> a0, Ptr<Object_08818168_1> source)) {
-    const Ptr<Object_08B89DAC> container = address_of(a0->f4);
+GT_FUNCTION(0x08818168u, func_08818168, Void, (Game &game, Ptr<Object_08818168> self, Ptr<Object_08818168_1> source)) {
+    const Ptr<Object_08B89DAC> container = address_of(self->f4);
     u32 final_word;
     {
         GT_FRAME(0x10u);
@@ -140,9 +140,9 @@ GT_FUNCTION(0x08818C2Cu, func_08818C2C, Word, (Game &game)) {
 }
 
 // Calls 0x0881AB64 with the object and its member at +0x1C4.
-GT_FUNCTION(0x0881AC30u, func_0881AC30, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 a2, Ptr<Object_0881A880> a3, u32 a4)) {
+GT_FUNCTION(0x0881AC30u, func_0881AC30, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 key, Ptr<Object_0881A880> tag, u32 extra)) {
     GT_FRAME(0x10u);
-    func_0881AB64(game, object, address_of(object->f1C4), a2, a3, a4);
+    func_0881AB64(game, object, address_of(object->f1C4), key, tag, extra);
 }
 
 } // namespace gt::game

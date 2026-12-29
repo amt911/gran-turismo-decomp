@@ -280,18 +280,18 @@ GT_FUNCTION(0x08AE7618u, func_08AE7618, Word,
     return result;
 }
 
-// a0 = record of 12-byte entries from +0x1A, a1 = float array, f12 = scale: for the four entries whose halfword +6 is
-// set, adds scale * (s16)+8 * 0x08CB6140 * 0x08CB6144 / (s16)+0xA to the float at a1 and stores its fractional part.
-GT_FUNCTION(0x08AE87F8u, func_08AE87F8, Void, (Game &game, Ptr<Object_08AE87C4> a0, Ptr<float> slot, float scale)) {
-    const float k1 = g_08CB6140;
-    const float k2 = g_08CB6144;
-    Ptr<Object_08AE87F8_record> record = a0 + 0x1Au;
+// For the four 12-byte entries of the source (from +0x1A) whose halfword +6 is set, adds
+// scale * (s16)+8 * 0x08CB6140 * 0x08CB6144 / (s16)+0xA to the matching float and stores its fractional part.
+GT_FUNCTION(0x08AE87F8u, func_08AE87F8, Void, (Game &game, Ptr<Object_08AE87C4> source, Ptr<float> slot, float scale)) {
+    const float first_factor = g_08CB6140;
+    const float second_factor = g_08CB6144;
+    Ptr<Object_08AE87F8_record> record = source + 0x1Au;
     for (s32 i = 3; i >= 0; --i) {
         if (record->f6 != 0) {
             const float numerator = static_cast<float>(record->f8);
-            const float scaled = psp_mul(psp_mul(psp_mul(scale, numerator), k1), k2);
-            const float term = scaled / static_cast<float>(record->fA);
-            const float total = *slot + term;
+            const float scaled = psp_mul(psp_mul(psp_mul(scale, numerator), first_factor), second_factor);
+            const float step = scaled / static_cast<float>(record->fA);
+            const float total = *slot + step;
             const float whole = static_cast<float>(gt::trunc_word(total));  // trunc.w.s then cvt.s.w
             *slot = total - whole;
         }

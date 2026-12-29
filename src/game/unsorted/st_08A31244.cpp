@@ -123,13 +123,12 @@ GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32
 
 // Constructor of the object in a0: base constructor, vtable 0x08CB8AC8, the member at +0x14, the one at +0x18 built from it.
 GT_FUNCTION(0x08A32B74u, func_08A32B74, Word, (Game &game, Ptr<Object_08A32B74> object)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
     constexpr u32 vtable = methods_08CB8AC8;
     object->f0 = vtable;
     func_08A431F8(game, address_of(object->f14));
-    result = func_08A32A14(game, object + 0x18u, address_of(object->f14));
+    const u32 result = func_08A32A14(game, object + 0x18u, address_of(object->f14));
     object->f42C = 0u;
     return result;
 }

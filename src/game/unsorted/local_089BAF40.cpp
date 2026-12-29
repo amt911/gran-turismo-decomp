@@ -189,14 +189,14 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
 // the four floats of the block 0x089DA904(shape) — each element replaced through a temporary holder
 // at sp+0x10 / sp+0xC / sp+8 / sp+4 that 0x08A87EEC($f12) builds — and the vector replaces *out.
 // Mode 1: the object's slot 0x7C gives a count, up to four floats are read from the sub-objects the
-// object's slot 0x84 (a0 = sp, a1 = object, a2 = index) answers, each through that object's slot
+// object's slot 0x84 (a0 = sp, source = object, a2 = index) answers, each through that object's slot
 // 0x54, into sp+0x20..sp+0x2C (all 1.0 first, sp+0x30 = -1); the shape is then updated through
 // 0x089DA90C(shape, sp+0x20). Any other mode does nothing but the shape's destruction. v0 is the
 // last call's (the shape holder's destruction at sp+0x14), not a constant.
-u32 image_shape_floats(Game &game, u32 out, u32 a1, u32 mode, u32 holder_pointer) {
+u32 image_shape_floats(Game &game, u32 out, u32 source, u32 mode, u32 holder_pointer) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, shape_slot, 0x14u);
-    func_089DB3B4(game, address_of(shape_slot), a1);  // a1 is the caller's, never set here
+    func_089DB3B4(game, address_of(shape_slot), source);  // source is the caller's, never set here
       // the asm's v0 = 1 before the mode test
     if (mode == 0u) {
         func_08A98C1C(game, frame.at(0x20u), 4u);
@@ -242,11 +242,11 @@ u32 image_shape_floats(Game &game, u32 out, u32 a1, u32 mode, u32 holder_pointer
     return gt_core_holder_destroy(game, &shape_slot);
 }
 
-u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 peer, u32 a5) {
+u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 peer, u32 mode_word) {
     GT_FRAME(0x5A0u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08B3F7CC, local_8, 8u);
-    const u32 mode = a5 & 0xFFu;
+    const u32 mode = mode_word & 0xFFu;
     if (u8_at(game, self + 0x8Cu) == 0u) return 0u;   // 0x08B47A7C: no message yet, nothing to destroy
     if (signed_of(peer) < 0) return 0u;
     u32 result;
@@ -572,35 +572,39 @@ GT_FUNCTION(0x089BAF40u, func_089BAF40, Void, (Game &game, Ptr<Object_08808D54> 
     scene_lookup(game, self, argument_value);
 }
 
-GT_FUNCTION(0x089DC808u, func_089DC808, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_089DC808_3> holder_pointer)) {
-    return image_shape_floats(game, out, a1, mode, holder_pointer);
+GT_FUNCTION(0x089DC808u, func_089DC808, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_089DC808_3> holder_pointer)) {
+    return image_shape_floats(game, out, source, mode, holder_pointer);
 }
 
-GT_FUNCTION(0x08AC48D0u, func_08AC48D0, Word, (Game &game, Ptr<Object_08AC43FC> a0, u32 a1, u32 a2)) {
-    return buffered_read(game, a0, a1, a2);
+// reads `size` bytes into `destination` through the window that `self` keeps
+GT_FUNCTION(0x08AC48D0u, func_08AC48D0, Word, (Game &game, Ptr<Object_08AC43FC> self, u32 destination, u32 size)) {
+    return buffered_read(game, self, destination, size);
 }
 
 GT_FUNCTION(0x08B39148u, func_08B39148, Word, (Game &game, Ptr<Object_08B388FC> self)) {
     return token_dispatch(game, self);
 }
 
-GT_FUNCTION(0x08B477D4u, func_08B477D4, Word, (Game &game, Ptr<Object_08B46270> a0, u32 a1, Ptr<u8> a2, u32 a3, u32 a4, u32 a5)) {
-    return reply_exchange(game, a0, a1, a2, a3, a4, a5);
+GT_FUNCTION(0x08B477D4u, func_08B477D4, Word, (Game &game, Ptr<Object_08B46270> self, u32 first, Ptr<u8> second, u32 third, u32 peer, u32 mode)) {
+    return reply_exchange(game, self, first, second, third, peer, mode);
 }
 
-GT_FUNCTION(0x08BAFA9Cu, func_08BAFA9C, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, u32 a2)) {
+// inserts `key` into `tree`, trying the place at `hint` first
+GT_FUNCTION(0x08BAFA9Cu, func_08BAFA9C, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, u32 key)) {
     GT_FRAME(0x60u);
-    return insert_with_hint(game, a0, a1, a2, 0x08BAF940u, 0x08BAF828u);
+    return insert_with_hint(game, tree, hint, key, 0x08BAF940u, 0x08BAF828u);
 }
 
-GT_FUNCTION(0x08C335FCu, func_08C335FC, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, u32 a2)) {
+// inserts `key` into `tree`, trying the place at `hint` first
+GT_FUNCTION(0x08C335FCu, func_08C335FC, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, u32 key)) {
     GT_FRAME(0x60u);
-    return insert_with_hint(game, a0, a1, a2, 0x08C334A0u, 0x08C333A0u);
+    return insert_with_hint(game, tree, hint, key, 0x08C334A0u, 0x08C333A0u);
 }
 
-GT_FUNCTION(0x08C4ECB0u, func_08C4ECB0, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, u32 a2)) {
+// inserts `key` into `tree`, trying the place at `hint` first
+GT_FUNCTION(0x08C4ECB0u, func_08C4ECB0, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, u32 key)) {
     GT_FRAME(0x60u);
-    return insert_with_hint(game, a0, a1, a2, 0x08C4EB54u, 0x08C4EA54u);
+    return insert_with_hint(game, tree, hint, key, 0x08C4EB54u, 0x08C4EA54u);
 }
 
 // --- a 4x4 linear solve with partial pivoting ---

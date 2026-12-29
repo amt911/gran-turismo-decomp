@@ -73,12 +73,12 @@ GT_FUNCTION(0x08B0A13Cu, func_08B0A13C, Word, (Game &game, Ptr<Object_08B0A13C> 
 
 // (self, a1, key): resolves the key (word at 0x08CE0A24 when key is 0) through 0x08B0A458(self, key); 1 for key 1, and
 // for key 5 a record from self's fields is handed to the resolved object's virtual +0x10, whose non-zero answer gives 1.
-GT_FUNCTION(0x08B0A52Cu, func_08B0A52C, Word, (Game &game, Ptr<Object_08B0980C> a0, Ptr<Object_08B0A52C_1> self, u32 key_argument)) {
+GT_FUNCTION(0x08B0A52Cu, func_08B0A52C, Word, (Game &game, Ptr<Object_08B0980C> resolver, Ptr<Object_08B0A52C_1> self, u32 key_argument)) {
     const u32 key = key_argument != 0u ? key_argument : g_08CE0A24;
     u32 answer = 0u;
     {
         GT_FRAME(0x30u);
-        const Ptr<Object_08B08450> object = func_08B0A458(game, a0, key);
+        const Ptr<Object_08B08450> object = func_08B0A458(game, resolver, key);
         if (object != 0u) {
             if (key == 1u) {
                 answer = 1u;
@@ -154,8 +154,8 @@ GT_FUNCTION(0x08B0AC14u, func_08B0AC14, Word, (Game &game, u32 which, u32 tag)) 
 
 // (object, key): searches the table at word(object+4) (big-endian count at +0xC, 16-byte entries from +0x20 with a big-endian
 // id at +4 and value at +8) and returns the value of the first entry whose id is key, else 0.
-GT_FUNCTION(0x08B0B294u, func_08B0B294, Word, (Game &game, Ptr<Object_08B0B294> a0, u32 key)) {
-    const Ptr<Object_08B0B1F8> table = a0->f4;
+GT_FUNCTION(0x08B0B294u, func_08B0B294, Word, (Game &game, Ptr<Object_08B0B294> self, u32 key)) {
+    const Ptr<Object_08B0B1F8> table = self->f4;
     if (table == 0u) {
         return 0u;
     }
@@ -186,15 +186,15 @@ GT_FUNCTION(0x08B0B2E0u, func_08B0B2E0, Word, (Game &game, Ptr<Object_08B0B2E0> 
     return result;
 }
 
-// (a0, a1, ok, size): record = 0x08B0B34C(a0, a1, size); if found and 0x08B0B104(record) is non-zero, allocates the
+// (self, key, ok, size): record = 0x08B0B34C(self, key, size); if found and 0x08B0B104(record) is non-zero, allocates the
 // negated unaligned word at record+4 bytes, builds the result in a frame object through 0x08B26B74 / 0x08B24DB4, sets
 // *ok = 1 and *size, returns the block; if found and rejected sets *ok = 0 and returns the record; returns 0 when no record.
-GT_FUNCTION(0x08B0B36Cu, func_08B0B36C, Word, (Game &game, u32 a0, u32 a1, Ptr<u8> okay, Ptr<Object_089F0B04_3> size)) {
+GT_FUNCTION(0x08B0B36Cu, func_08B0B36C, Word, (Game &game, u32 self, u32 key, Ptr<u8> okay, Ptr<Object_089F0B04_3> size)) {
     Ptr<Object_0880D054_2> result = 0u;
     {
         GT_FRAME(0x1850u);
         GT_LOCAL(Object_08B24DA4, local_0, 0u);
-        const Ptr<Object_0880D054_2> record = func_08B0B34C(game, a0, a1, address_of(size->f0));
+        const Ptr<Object_0880D054_2> record = func_08B0B34C(game, self, key, address_of(size->f0));
         result = record;
         if (record != 0u) {
             if (func_08B0B104(game, record) == 0u) {

@@ -129,16 +129,16 @@ GT_FUNCTION(0x088F19DCu, func_088F19DC, Void, (Game &game, u32 cursor, Ptr<Objec
     read_and_advance(game, cursor, destination, size);
 }
 
-// 0x08A37510 (a0, a1, a2 = a count, a3 = a holder): a2 > 0: a scope 0x08A36FD0(scope, a1, a2, a3) gives an object (null-checked), the
-// holder's object (+0, null-checked) answers its virtual slot 0xC into a string on the frame (a0 = the string, a1 = the object),
+// 0x08A37510 (a0, source, a2 = a count, a3 = a holder): a2 > 0: a scope 0x08A36FD0(scope, source, a2, a3) gives an object (null-checked), the
+// holder's object (+0, null-checked) answers its virtual slot 0xC into a string on the frame (a0 = the string, source = the object),
 // 0x08A36E44(scope object, string) takes it, the string is released (empty rep 0x08D74FD0, freed by 0x08B8542C) and the scope closed.
 // a2 <= 0 does nothing.
-GT_FUNCTION(0x08A37510u, MRText_load, Void, (Game &game, u32, u32 a1, u32 count, u32 holder)) {
+GT_FUNCTION(0x08A37510u, MRText_load, Void, (Game &game, u32, u32 source, u32 count, u32 holder)) {
     GT_FRAME(0x30u);
     if (static_cast<s32>(count) <= 0) return;
     GT_LOCAL(u32, scope, 8u);
     GT_LOCAL(Object_08A36E44_1, text, 4u);
-    func_08A36FD0(game, &scope, a1);
+    func_08A36FD0(game, &scope, source);
     const Ptr<Object_08A36E44> scoped = scope;
     if (scoped == 0u) gt_core_null_object_check(game);
     holder = Ptr<Object_08A37510_3>(holder)->f0;

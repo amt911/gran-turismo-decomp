@@ -71,9 +71,9 @@ GT_FUNCTION(0x0899CA9Cu, func_0899CA9C, Word, (Game &game, Ptr<Object_0899C4F4> 
 }
 
 // Tells whether `code` (a1) belongs to a small set of character codes; which set depends on the answer of 0x0899D3CC.
-GT_FUNCTION(0x0899D48Cu, func_0899D48C, Word, (Game &game, Ptr<Object_0899D044> a0, u32 code)) {
+GT_FUNCTION(0x0899D48Cu, func_0899D48C, Word, (Game &game, Ptr<Object_0899D044> self, u32 code)) {
     GT_FRAME(0x10u);
-    const u32 mode = func_0899D3CC(game, a0);
+    const u32 mode = func_0899D3CC(game, self);
     bool listed;
     if (mode != 0u) {
         if (code == 0xFEE7u) listed = true;
@@ -213,17 +213,17 @@ GT_FUNCTION(0x089A4284u, func_089A4284, Word, (Game &game, Ptr<Object_089A41A8> 
     return found ? 1u : 0u;
 }
 
-// When the flags at self+0x138 allow it (bytes a2 zero, a3 and t0 non-zero, 0x089A4250 zero), makes a holder for `self`,
-// offers `target` (a1) to its virtual +0x18 and, if accepted, runs 0x089A54A0. Early exits return 1.
-GT_FUNCTION(0x089A5614u, func_089A5614, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> target, u32 a2, u32 a3, u32 a4)) {
-    u32 result = 0u;
-    const u32 skip = a2 & 0xFFu;
-    const u32 first_option = a3 & 0xFFu;
-    const u32 second_option = a4 & 0xFFu;
+// When the flags at self+0x138 allow it (skip byte zero, both option bytes non-zero, 0x089A4250 zero), makes a holder for `self`,
+// offers `target` to its virtual +0x18 and, if accepted, runs 0x089A54A0. Early exits on the flags and bytes return 1.
+GT_FUNCTION(0x089A5614u, func_089A5614, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> target, u32 skip_word, u32 first_word, u32 second_word)) {
+    const u32 skip = skip_word & 0xFFu;
+    const u32 first_option = first_word & 0xFFu;
+    const u32 second_option = second_word & 0xFFu;
     GT_FRAME(0x20u);
     if ((self->f138 & 5u) != 1u) return 1u;
     if (skip != 0u || first_option == 0u || second_option == 0u) return 1u;
-    if ((result = func_089A4250(game, self, target)) != 0u) return result;
+    const u32 found = func_089A4250(game, self, target);
+    if (found != 0u) return found;
 
     GT_LOCAL(Object_089A54A0_2, holder, 0u);
     func_089E4C2C(game, address_of(holder), self);

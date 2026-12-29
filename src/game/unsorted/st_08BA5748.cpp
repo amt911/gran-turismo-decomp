@@ -74,34 +74,34 @@ GT_FUNCTION(0x08BA8B74u, func_08BA8B74, Void, (Game &game, Ptr<Object_088870B8> 
     func_08B64654(game, self);
 }
 
-// Stores a, b, c and the two words pointed to by t0 into self[0..4]; returns self.
-GT_FUNCTION(0x08BAA464u, func_08BAA464, Void, (Game &game, Ptr<Object_08BAA464> self, u32 a1, Ptr<Object_08867D0C_1> a2, u32 a3, Ptr<Object_08BAA464_4> pair)) {
-    const u32 low = pair->f0;
-    const u32 high = pair->f4;
-    self->f0 = a1;
-    self->f4 = a2;
-    self->f8 = a3;
-    self->f10 = high;
-    self->fC = low;
+// Stores three values and the two words of `pair` into the first five fields of `self`, the two words in swapped order.
+GT_FUNCTION(0x08BAA464u, func_08BAA464, Void, (Game &game, Ptr<Object_08BAA464> self, u32 first, Ptr<Object_08867D0C_1> second, u32 third, Ptr<Object_08BAA464_4> pair)) {
+    const u32 pair_first = pair->f0;
+    const u32 pair_second = pair->f4;
+    self->f0 = first;
+    self->f4 = second;
+    self->f8 = third;
+    self->f10 = pair_second;
+    self->fC = pair_first;
 }
 
-// Stores a, b, c and the two words pointed to by t0 into self[0..4]; returns self.
-GT_FUNCTION(0x08BAA488u, func_08BAA488, Void, (Game &game, Ptr<Object_08BAA488> self, u32 a1, u32 a2, u32 a3, Ptr<Object_08BAA488_4> pair)) {
-    const u32 low = pair->f0;
-    const u32 high = pair->f4;
-    self->f0 = a1;
-    self->f4 = a2;
-    self->f8 = a3;
-    self->f10 = high;
-    self->fC = low;
+// Stores three values and the two words of `pair` into the first five fields of `self`, the two words in swapped order.
+GT_FUNCTION(0x08BAA488u, func_08BAA488, Void, (Game &game, Ptr<Object_08BAA488> self, u32 first, u32 second, u32 third, Ptr<Object_08BAA488_4> pair)) {
+    const u32 pair_first = pair->f0;
+    const u32 pair_second = pair->f4;
+    self->f0 = first;
+    self->f4 = second;
+    self->f8 = third;
+    self->f10 = pair_second;
+    self->fC = pair_first;
 }
 
-// Copies four floats through the pointers a1..t0 into destination[0..3]; v0 is left as the last loaded float (f0 bit 0x8).
-GT_FUNCTION(0x08BAC0D0u, func_08BAC0D0, Void, (Game &game, Ptr<Object_08BAC0D0> destination, Ptr<Object_08BAC0D0_1> a1, Ptr<Object_08BAC0D0_2> a2, Ptr<Object_08BAC0D0_3> a3, Ptr<Object_08BAC0D0_4> a4)) {
-    destination->f0 = a1->f0;
-    destination->f4 = a2->f0;
-    destination->f8 = a3->f0;
-    destination->fC = a4->f0;
+// Copies four floats, each through its own pointer, into the four fields of `destination`.
+GT_FUNCTION(0x08BAC0D0u, func_08BAC0D0, Void, (Game &game, Ptr<Object_08BAC0D0> destination, Ptr<Object_08BAC0D0_1> first, Ptr<Object_08BAC0D0_2> second, Ptr<Object_08BAC0D0_3> third, Ptr<Object_08BAC0D0_4> fourth)) {
+    destination->f0 = first->f0;
+    destination->f4 = second->f0;
+    destination->f8 = third->f0;
+    destination->fC = fourth->f0;
 }
 
 } // namespace gt::game

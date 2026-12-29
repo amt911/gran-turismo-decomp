@@ -102,12 +102,12 @@ GT_FUNCTION(0x08BED6FCu, func_08BED6FC, Word, (Game &game, Ptr<Object_08BE5A78> 
 
 // Makes a 0x18-byte object (vtable 0x08CCE118, +0x14 = the fifth argument), wraps it in a counted pointer and hands that to
 // 0x08A7C5C8 for `owner`.
-GT_FUNCTION(0x08BEEB08u, func_08BEEB08, Void, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32, u32, u32 value)) {
+GT_FUNCTION(0x08BEEB08u, func_08BEEB08, Void, (Game &game, Ptr<Object_08808D54> owner, u32 text, u32, u32, u32 value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
     GT_LOCAL(Object_08A69B3C, record, 8u);
-    func_08A69B3C(game, &record, a1);
+    func_08A69B3C(game, &record, text);
     const Ptr<Object_08BEEA94> object = func_08A5BC20(game, 0x18u, 4u);
     func_08A98220(game, address_of(object->f0), address_of(record));
     object->f0 = methods_08CCE118;
@@ -120,17 +120,17 @@ GT_FUNCTION(0x08BEEB08u, func_08BEEB08, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Stores in *out what 0x08BEEC3C answers for the other three arguments, and returns it.
-GT_FUNCTION(0x08BEECE8u, func_08BEECE8, Word, (Game &game, Ptr<Object_08BEECE8> out, Ptr<u8> a1, u32 a2, u32)) {
+GT_FUNCTION(0x08BEECE8u, func_08BEECE8, Word, (Game &game, Ptr<Object_08BEECE8> out, Ptr<u8> begin, u32 end, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0880D054_2> result = func_08BEEC3C(game, a1, a2);
+    const Ptr<Object_0880D054_2> result = func_08BEEC3C(game, begin, end);
     out->f0 = result;
     return result;
 }
 
 // basic_string::replace(position, erase, count, fill): checks the new length, lets 0x08B8634C make room and writes `count`
 // copies of the character. Returns the string.
-GT_FUNCTION(0x08BEFC38u, func_08BEFC38, Void, (Game &game, Ptr<Object_089868A8_1> string, u32 position, u32 erase, u32 count, u32 a4)) {
-    const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(a4)));
+GT_FUNCTION(0x08BEFC38u, func_08BEFC38, Void, (Game &game, Ptr<Object_089868A8_1> string, u32 position, u32 erase, u32 count, u32 character)) {
+    const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
     GT_FRAME(0x20u);
     const u32 length = word(game, string->f0 - 0xCu);
     if (0x3FFFFFFCu - (length - erase) < count) func_08B5ADDC(game, text_08CA3938);  // length error

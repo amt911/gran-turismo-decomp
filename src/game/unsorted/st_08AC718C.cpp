@@ -52,9 +52,8 @@ GT_FUNCTION(0x08AC87E4u, func_08AC87E4, Word, (Game &game)) {
 
 // Runs 0x08AD5B80(self+8) and then links self: word at +4 = self, word at +0 = 0.
 GT_FUNCTION(0x08AC8B7Cu, func_08AC8B7C, Word, (Game &game, Ptr<Object_08AC8B7C> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
-    result = func_08AD5B80(game, address_of(self->f8));
+    const u32 result = func_08AD5B80(game, address_of(self->f8));
     self->f4 = self;
     self->f0 = 0u;
     return result;

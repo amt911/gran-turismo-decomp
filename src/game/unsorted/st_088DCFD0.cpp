@@ -125,10 +125,10 @@ GT_FUNCTION(0x088DF3CCu, func_088DF3CC, Word, (Game &game, Ptr<Object_08865F04_2
     return ready < signed_of(settings->f0[0u].fA) ? 0u : 1u;
 }
 
-// Joins with key (a1) and a flag byte (a2): returns 0 if 0x088DC1F0 or 0x088E44BC refuses, else notifies the handler at +0x148
+// Joins with key (a1) and a flag byte (flag_word): returns 0 if 0x088DC1F0 or 0x088E44BC refuses, else notifies the handler at +0x148
 // and ends with 0x088DC32C(object, flag, 0).
-GT_FUNCTION(0x088DFA68u, func_088DFA68, Word, (Game &game, Ptr<Object_08865F04_2> object, Ptr<Object_088D46B8> key, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x088DFA68u, func_088DFA68, Word, (Game &game, Ptr<Object_08865F04_2> object, Ptr<Object_088D46B8> key, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     if (func_088DC1F0(game, object) == 0u) {
         return 0u;
@@ -157,10 +157,10 @@ GT_FUNCTION(0x088DFA68u, func_088DFA68, Word, (Game &game, Ptr<Object_08865F04_2
     return func_088DC32C(game, object, flag, 0u);
 }
 
-// Refreshes the screen at +0x640 from the object: optional reset (flag a1), a local profile, each slot shown or hidden, then
+// Refreshes the screen at +0x640 from the object: optional reset (flag flag_word), a local profile, each slot shown or hidden, then
 // the two counts.
-GT_FUNCTION(0x088DFDA0u, func_088DFDA0, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x088DFDA0u, func_088DFDA0, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     if (flag != 0u) {
@@ -200,11 +200,11 @@ GT_FUNCTION(0x088DFDA0u, func_088DFDA0, Void, (Game &game, Ptr<Object_08865F04_2
     func_088E698C(game, second_screen, total);
 }
 
-// Forwards to virtual +0x7C of the object held at a0, with (object, a1, 0, 0, 1, -1).
-GT_FUNCTION(0x088E469Cu, func_088E469C, Void, (Game &game, Ptr<Object_088DE24C_2> a0, u32 a1)) {
-    const Ptr<Object_088EB410> object = a0->f0;
+// Forwards to virtual +0x7C of the object held at owner, with (object, index, 0, 0, 1, -1).
+GT_FUNCTION(0x088E469Cu, func_088E469C, Void, (Game &game, Ptr<Object_088DE24C_2> owner, u32 index)) {
+    const Ptr<Object_088EB410> object = owner->f0;
     const Ptr<Object_088E444C_table> table = object->f0;
-    call_address(game, table->f7C, {object, a1, 0u, 0u, 1u, 0xFFFFFFFFu});
+    call_address(game, table->f7C, {object, index, 0u, 0u, 1u, 0xFFFFFFFFu});
 }
 
 // Takes and clears the signed byte at offset (a1) + 0x460 of the structure held at a0, under its lock at +0x1C8.
@@ -218,9 +218,9 @@ GT_FUNCTION(0x088E4754u, func_088E4754, Word, (Game &game, Ptr<Object_088DE24C_2
     return static_cast<u32>(value);
 }
 
-// When byte +0x52C of the structure held at a0 is set, copies its 8 bytes at +0x500 to a1 and returns 1; else 0.
-GT_FUNCTION(0x088E48B0u, func_088E48B0, Word, (Game &game, Ptr<Object_088DE24C_2> a0, Ptr<Object_088E48B0_1> out)) {
-    const Ptr<Object_088EB410> object = a0->f0;
+// When byte +0x52C of the structure held at self is set, copies its 8 bytes at +0x500 to a1 and returns 1; else 0.
+GT_FUNCTION(0x088E48B0u, func_088E48B0, Word, (Game &game, Ptr<Object_088DE24C_2> self, Ptr<Object_088E48B0_1> out)) {
+    const Ptr<Object_088EB410> object = self->f0;
     if (object->f52C == 0u) {
         return 0u;
     }

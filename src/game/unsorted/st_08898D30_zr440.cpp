@@ -111,11 +111,11 @@ GT_FUNCTION(0x0889914Cu, func_0889914C, Word, (Game &game, Ptr<Object_08898FF8> 
 
 // Calls virtual +0x44 of object; if it returns a child, calls virtual +8 of the child (its f0) and calls 0x08B56128 with
 // (f12 = f0 * 57.2958f). Leaves v0 untouched when the first call returns null.
-GT_FUNCTION(0x08899D84u, func_08899D84, Void, (Game &game, Ptr<Object_08899D84> object, u32 a1)) {
+GT_FUNCTION(0x08899D84u, func_08899D84, Void, (Game &game, Ptr<Object_08899D84> object, u32 index)) {
     float value;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08899D84_child> child = call_virtual(game, object, 0x44u, {object, a1}).v0;
+        const Ptr<Object_08899D84_child> child = call_virtual(game, object, 0x44u, {object, index}).v0;
         if (child == 0u) return;
         const Ptr<Object_08899D84_table> table = child->f0;
         low_word_before(game, table);

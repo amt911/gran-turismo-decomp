@@ -19,8 +19,8 @@ namespace gt::game {
 using namespace structured;
 
 // Passes two members of the object (argument 0) as arguments 2 and 0 to 0x0890F1C0.
-GT_FUNCTION(0x0885F430u, func_0885F430, Void, (Game &game, Ptr<Object_0885F430> self, u32 a1)) {
-    func_0890F1C0(game, address_of(self->f4518), a1, self + 0x4508u);
+GT_FUNCTION(0x0885F430u, func_0885F430, Void, (Game &game, Ptr<Object_0885F430> self, u32 owner)) {
+    func_0890F1C0(game, address_of(self->f4518), owner, self + 0x4508u);
 }
 
 // Sets two flag bytes on the object reached through *self and its +0x5AC member; leaves *self in v0.
@@ -31,16 +31,16 @@ GT_FUNCTION(0x0885F444u, func_0885F444, Word, (Game &game, Ptr<Object_0885F444> 
     return owner;
 }
 
-// Calls 0x0885FAA4(*self, a1, -1); returns its result.
-GT_FUNCTION(0x0885FC2Cu, func_0885FC2C, Word, (Game &game, Ptr<Object_0885FC2C> self, u32 a1)) {
+// Calls 0x0885FAA4(*self, index, -1); returns its result.
+GT_FUNCTION(0x0885FC2Cu, func_0885FC2C, Word, (Game &game, Ptr<Object_0885FC2C> self, u32 index)) {
     GT_FRAME(0x10u);
-    return func_0885FAA4(game, self->f0, a1, 0xFFFFFFFFu);
+    return func_0885FAA4(game, self->f0, index, 0xFFFFFFFFu);
 }
 
 // Calls 0x08860C80(*self, index, value, -1); returns its result.
-GT_FUNCTION(0x08860FD8u, func_08860FD8, Word, (Game &game, Ptr<Object_08860FD8> self, u32 a1, Ptr<Object_0881AFA0_1> a2)) {
+GT_FUNCTION(0x08860FD8u, func_08860FD8, Word, (Game &game, Ptr<Object_08860FD8> self, u32 index, Ptr<Object_0881AFA0_1> source)) {
     GT_FRAME(0x10u);
-    return func_08860C80(game, self->f0, a1, a2, 0xFFFFFFFFu);
+    return func_08860C80(game, self->f0, index, source, 0xFFFFFFFFu);
 }
 
 // When index (a1) is not negative: looks up the car in the owner's table, deep-copies it into `source` (a2) when both
@@ -56,15 +56,15 @@ GT_FUNCTION(0x08861C2Cu, func_08861C2C, Void, (Game &game, Ptr<Object_0885E430> 
 }
 
 // Sets byte +0x5C0 of the owner's +0x5AC member to 1; returns the owner.
-GT_FUNCTION(0x088622B8u, func_088622B8, Word, (Game &game, Ptr<Object_088622B8> a0)) {
-    const Ptr<Object_0882A588_result> owner = a0->f0;
+GT_FUNCTION(0x088622B8u, func_088622B8, Word, (Game &game, Ptr<Object_088622B8> self)) {
+    const Ptr<Object_0882A588_result> owner = self->f0;
     owner->f5AC->f5C0 = 1u;
     return owner;
 }
 
 // Forwards to 0x08864B60 with the object's fields +0x74 and +0x84 as arguments 2 and 3.
-GT_FUNCTION(0x08865D10u, func_08865D10, Void, (Game &game, Ptr<Object_08863348> self, u32 a1)) {
-    func_08864B60(game, self, a1, self->f74, self->f84);
+GT_FUNCTION(0x08865D10u, func_08865D10, Void, (Game &game, Ptr<Object_08863348> self, u32 count)) {
+    func_08864B60(game, self, count, self->f74, self->f84);
 }
 
 // Tail-calls 0x088664B4(1, 0xFFFF).

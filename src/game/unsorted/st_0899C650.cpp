@@ -30,9 +30,9 @@ GT_FUNCTION(0x0899C650u, func_0899C650, Word, (Game &game)) {
 }
 
 // Runs the update for self: 0x0897006C(self), then 0x0899D0D0 and 0x0899D108 with self and the float at self+0x120; returns 1.
-GT_FUNCTION(0x0899D38Cu, func_0899D38C, Word, (Game &game, Ptr<Object_0899D044> self, Ptr<Object_08809BB0_1> a1, u32 a2)) {
+GT_FUNCTION(0x0899D38Cu, func_0899D38C, Word, (Game &game, Ptr<Object_0899D044> self, Ptr<Object_08809BB0_1> child, u32 sender)) {
     GT_FRAME(0x10u);
-    func_0897006C(game, pointer_cast<Object_08808D54>(self), a1, a2);
+    func_0897006C(game, pointer_cast<Object_08808D54>(self), child, sender);
     func_0899D0D0(game, pointer_cast<Object_0899D06C>(self), self->f120);
     func_0899D108(game, pointer_cast<Object_0899D06C>(self), self->f120);
     return 1u;
@@ -153,13 +153,12 @@ GT_FUNCTION(0x089A1584u, func_089A1584, Word, (Game &game, Ptr<Object_089A0774> 
 
 // Calls 0x08BF4BE8(self); if its word at +0x14 is set returns it, otherwise tail-calls 0x089D8EB8(self).
 GT_FUNCTION(0x089A1628u, func_089A1628, Word, (Game &game, Ptr<Object_089A0710> self)) {
-    Ptr<Object_089A1628_record> result = 0u;
     u32 record;
     {
         GT_FRAME(0x10u);
         record = func_08BF4BE8(game);
     }
-    result = record;
+    const Ptr<Object_089A1628_record> result = record;
     if (Ptr<Object_089A1628_record>(record)->f14 == 0u) return func_089D8EB8(game, pointer_cast<Object_089D83B8>(self));
     return result;
 }

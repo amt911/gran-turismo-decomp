@@ -81,11 +81,11 @@ static void float_member_070(Game &game, u32 out, u32 a1, u32 mode, u32 value_re
 
 // Accessor of the float at +0x244 of the object that 0x089BEE4C yields. mode (a2) > 0 passes the value referenced by a3
 // (virtual +0x54) to 0x089BF568; otherwise the member is boxed into a float object stored in the holder `out` (a0).
-GT_FUNCTION(0x089C0360u, func_089C0360, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_089C0360_3> value_ref)) {
+GT_FUNCTION(0x089C0360u, func_089C0360, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_089C0360_3> value_ref)) {
     GT_FRAME(0x20u);
     if (signed_of(mode) > 0) {
         GT_LOCAL(u32, target_holder, 8u);
-        func_089BEE4C(game, address_of(target_holder), a1);
+        func_089BEE4C(game, address_of(target_holder), receiver);
         const Ptr<Object_089BF568> target = target_holder;
         if (target == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089C0360_source> source = value_ref->f0;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x089C0360u, func_089C0360, Word, (Game &game, u32 out, u32 a1, u32 
         return gt_core_holder_destroy(game, &target_holder);
     } else {
         GT_LOCAL(u32, source_holder, 0u);
-        func_089BEE4C(game, address_of(source_holder), a1);
+        func_089BEE4C(game, address_of(source_holder), receiver);
         const Ptr<Object_089C0360_source_v2> source = source_holder;
         if (source == 0u) gt_core_null_object_check(game);
         const float value = source->f244;
@@ -110,13 +110,13 @@ GT_FUNCTION(0x089C0360u, func_089C0360, Word, (Game &game, u32 out, u32 a1, u32 
 }
 
 // Get / set of the float at +0x90: (out holder a0, mode a2, value reference a3).
-GT_FUNCTION(0x089C2AC8u, func_089C2AC8, Void, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_089C2AC8_3> value_ref)) {
-    float_member_070(game, out, a1, mode, value_ref, 0x90u);
+GT_FUNCTION(0x089C2AC8u, func_089C2AC8, Void, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_089C2AC8_3> value_ref)) {
+    float_member_070(game, out, receiver, mode, value_ref, 0x90u);
 }
 
 // Get / set of the float at +0x94: (out holder a0, mode a2, value reference a3).
-GT_FUNCTION(0x089C2BB0u, func_089C2BB0, Void, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_089C2AC8_3> value_ref)) {
-    float_member_070(game, out, a1, mode, value_ref, 0x94u);
+GT_FUNCTION(0x089C2BB0u, func_089C2BB0, Void, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_089C2AC8_3> value_ref)) {
+    float_member_070(game, out, receiver, mode, value_ref, 0x94u);
 }
 
 // Allocates a 0x2C-byte object, constructs it with 0x089C3684(object, a1, a2, f12, f13) and hands a pointer to it to
@@ -199,12 +199,12 @@ GT_FUNCTION(0x089C7128u, func_089C7128, Word, (Game &game, Ptr<Object_089C7128> 
 
 // When count (a2) > 0: has the object referenced by a3 build a string (virtual +0xC) and passes it to virtual +0x108 of
 // the object that 0x089C5850 yields.
-GT_FUNCTION(0x089C7418u, MManager_loadGpbFromMC, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_089C7418_3> value_ref)) {
+GT_FUNCTION(0x089C7418u, MManager_loadGpbFromMC, Void, (Game &game, u32, u32 receiver, u32 count, Ptr<Object_089C7418_3> value_ref)) {
     GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, target_holder, 8u);
     GT_LOCAL(u32, text_slot, 4u);
-    func_089C5850(game, &target_holder, a1);
+    func_089C5850(game, &target_holder, receiver);
     const Ptr<Object_089C7418_target> target = target_holder;
     if (target == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089C7418_table> table = target->f0;
@@ -219,13 +219,13 @@ GT_FUNCTION(0x089C7418u, MManager_loadGpbFromMC, Void, (Game &game, u32, u32 a1,
 
 // When count (a2) > 0: has the object referenced by a3 build a string (virtual +0xC), asks 0x089C677C of the object that
 // 0x089C5850 yields about it, and stores the answer as an integer object in the holder `out` (a0).
-GT_FUNCTION(0x089C7508u, MManager_existGpbBinary, Void, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_089C7508_3> value_ref)) {
+GT_FUNCTION(0x089C7508u, MManager_existGpbBinary, Void, (Game &game, u32 out, u32 receiver, u32 count, Ptr<Object_089C7508_3> value_ref)) {
     GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, target_holder, 8u);
     GT_LOCAL(Object_089A32C4_1, text_slot, 4u);
     GT_LOCAL(u32, boxed, 0xCu);
-    func_089C5850(game, &target_holder, a1);
+    func_089C5850(game, &target_holder, receiver);
     const Ptr<Object_089C677C> target = target_holder;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 source = value_ref->f0;

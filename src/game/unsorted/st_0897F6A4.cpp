@@ -32,7 +32,6 @@ using namespace structured;
 // object + 0x1E4, compares it with the list head's entry (0x08B36170), releases the temporary and unlocks; a non-zero
 // comparison calls 0x0897E2E0(object).
 GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<Object_0897E2E0> self, Ptr<Object_0897F6A4_1> holder)) {
-    u32 returned = 0u;
     constexpr u32 kLock = &g_08CF4100;
     constexpr u32 kEmptyRep = &g_08D74FD0;
     GT_FRAME(0x40u);
@@ -88,19 +87,19 @@ GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<Object_0897E2E0> 
         if (signed_of(func_08B60804(game, other - 4u, 0xFFFFFFFFu)) <= 0)
             func_08B8542C(game, other_rep);
     }
-    returned = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kLock));
+    const u32 returned = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kLock));
     if (result != 0u) return func_0897E2E0(game, self);
     return returned;
 }
 
 // When mode (a2) is 1: if the object referenced by a3 is an instance of the class from 0x089B92A4, its list of children
 // is sorted into two containers of a new object; that object (or a default one) is then given to 0x089C7F40.
-GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_089C80DC_3> value_ref)) {
+GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u32 manager_holder, u32 mode, Ptr<Object_089C80DC_3> value_ref)) {
     GT_FRAME(0x30u);
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, target_holder, 4u);
     GT_LOCAL(Object_08A5BAD8, result_holder, 8u);
-    func_089C5850(game, &target_holder, a1);
+    func_089C5850(game, &target_holder, manager_holder);
     func_08A02AB8(game, address_of(result_holder));
     const u32 source = value_ref->f0;
     if (source == 0u) gt_core_null_object_check(game);

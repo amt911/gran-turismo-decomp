@@ -40,10 +40,10 @@ GT_FUNCTION(0x08882928u, func_08882928, Void, (Game &game, Ptr<Object_08881A4C> 
 
 // self = manager, key, ids = u16 id list, count, flag_a, flag_b. When 0x088D4C50(word(self+4)+4) is zero, activates each object 0x088DA588
 // returns; then scans the ids until one reports through 0x088D6204/0x088DB2C8; finally posts a 0x25 record per id.
-GT_FUNCTION(0x0888BD14u, func_0888BD14, Word, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_0888BD14_1> key, Ptr<u16> ids, s32 count, u32 a4, u32 a5)) {
+GT_FUNCTION(0x0888BD14u, func_0888BD14, Word, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_0888BD14_1> key, Ptr<u16> ids, s32 count, u32 flag_a_word, u32 flag_b_word)) {
     u32 result = 0u;
-    const u32 flag_a = a4 & 0xFFu;
-    const u32 flag_b = a5 & 0xFFu;
+    const u32 flag_a = flag_a_word & 0xFFu;
+    const u32 flag_b = flag_b_word & 0xFFu;
     GT_FRAME(0xE0u);
     const u32 found = RaceParameter_endless(game, address_of(self->f4->f4[0u]));
     if (found == 0u) {

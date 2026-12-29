@@ -30,9 +30,9 @@ GT_FUNCTION(0x08C01EDCu, func_08C01EDC, Void, (Game &game, Ptr<u8> dest, u32 end
     } while (end != cursor);
 }
 
-// Copies the word at src+0x10 into the sub-object at self+0x1C0 after 0x089641C4(sub) when the two differ; a0 is the outer object.
-GT_FUNCTION(0x08C0810Cu, func_08C0810C, Void, (Game &game, Ptr<Object_08C0810C> a0, Ptr<Object_08C0810C_1> src)) {
-    const Ptr<Object_08C0810C_sub> sub = address_of(a0->f1C0);
+// Copies the word at src+0x10 into the sub-object at self+0x1C0 after 0x089641C4(sub) when the two differ; self is the outer object.
+GT_FUNCTION(0x08C0810Cu, func_08C0810C, Void, (Game &game, Ptr<Object_08C0810C> self, Ptr<Object_08C0810C_1> src)) {
+    const Ptr<Object_08C0810C_sub> sub = address_of(self->f1C0);
     GT_FRAME(0x10u);
     if (src != sub) {
         func_089641C4(game, sub, src);
@@ -40,9 +40,9 @@ GT_FUNCTION(0x08C0810Cu, func_08C0810C, Void, (Game &game, Ptr<Object_08C0810C> 
     }
 }
 
-// Tail-calls 0x08A0AE60 with a0 = object + 0x20 and a1 = 0.
-GT_FUNCTION(0x08C10128u, func_08C10128, Float, (Game &game, u32 a0)) {
-    return func_08A0AE60(game, a0 + 0x20u);
+// Tail-calls 0x08A0AE60 with self = object + 0x20 and a1 = 0.
+GT_FUNCTION(0x08C10128u, func_08C10128, Float, (Game &game, u32 self)) {
+    return func_08A0AE60(game, self + 0x20u);
 }
 
 // If a1 (object) is non-null, calls 0x08A1B380(object) and then tail-calls 0x08B64654(object); a0 is set to it either way.

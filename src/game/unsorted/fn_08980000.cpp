@@ -147,9 +147,9 @@ GT_FUNCTION(0x089833FCu, func_089833FC, Void, (Game &game, Ptr<Object_089833FC> 
 }
 
 // Whether the flag at +0x37 applies in the current mode (not in modes 0, 11, 12, 13).
-GT_FUNCTION(0x08983404u, func_08983404, Word, (Game &game, Ptr<Object_08983404> a0)) {
+GT_FUNCTION(0x08983404u, func_08983404, Word, (Game &game, Ptr<Object_08983404> self)) {
     u32 result = 0u;
-    if (a0->f37 != 0u) {
+    if (self->f37 != 0u) {
         const u32 mode = g_08D69524->f0;
         const bool excluded = mode < 0xEu && ((1u << (mode & 31u)) & 0x3801u) != 0u;
         if (!excluded) result = 1u;
@@ -159,11 +159,11 @@ GT_FUNCTION(0x08983404u, func_08983404, Word, (Game &game, Ptr<Object_08983404> 
 
 // func_08983440(this): copies the renderer's floats at +0x34/+0x38 to +0xAC/+0xB0 and clears
 // the renderer's flag 0x2000 (+0x58).
-GT_FUNCTION(0x08983440u, func_08983440, Void, (Game &game, Ptr<Object_0897D5D0> a0)) {
+GT_FUNCTION(0x08983440u, func_08983440, Void, (Game &game, Ptr<Object_0897D5D0> self)) {
     constexpr u32 kRenderer = &g_08CF68E8;
     const Ptr<Object_08983440_renderer> renderer = word(game, kRenderer);
-    a0->fAC = renderer->f34;
-    a0->fB0 = renderer->f38;
+    self->fAC = renderer->f34;
+    self->fB0 = renderer->f38;
     const u32 flags = renderer->f58 & ~0x2000u;
     renderer->f58 = flags;
 }

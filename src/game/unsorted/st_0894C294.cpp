@@ -82,10 +82,10 @@ GT_FUNCTION(0x0894C294u, func_0894C294, Void, (Game &game, Ptr<Object_0893C2C0> 
     destination->fF4[1u] = second_strength / second_square;
 }
 
-// Sets up object: +0xDC = max(a2, 0), +0x20 = whether a1 is set, then runs the set-up calls with the byte a3 for the first one.
-GT_FUNCTION(0x0894D094u, func_0894D094, Void, (Game &game, Ptr<World> object, u32 enabled, s32 requested, u32 a3)) {
+// Sets up object: +0xDC = max(a2, 0), +0x20 = whether a1 is set, then runs the set-up calls with the byte mode_word for the first one.
+GT_FUNCTION(0x0894D094u, func_0894D094, Void, (Game &game, Ptr<World> object, u32 enabled, s32 requested, u32 mode_word)) {
     const u32 amount = static_cast<u32>(requested > 0 ? requested : 0);
-    const u32 mode = a3 & 0xFFu;
+    const u32 mode = mode_word & 0xFFu;
     {
         GT_FRAME(0x10u);
         object->fDC = amount;
@@ -156,8 +156,8 @@ GT_FUNCTION(0x0894F63Cu, func_0894F63C, Void, (Game &game, Ptr<Car> object)) {
 }
 
 // Index of the signed byte argument in the 8-entry table at 0x08CDE0A0, or the value itself when it is not there.
-GT_FUNCTION(0x0895064Cu, func_0895064C, Word, (Game &game, u32 a0)) {
-    const s32 wanted = static_cast<s8>(a0);
+GT_FUNCTION(0x0895064Cu, func_0895064C, Word, (Game &game, u32 value)) {
+    const s32 wanted = static_cast<s8>(value);
     for (u32 index = 0u; index < 8u; ++index) {
         if (s8_at(game, table_08CDE0A0 + index) == wanted) {
             return index;
@@ -167,8 +167,8 @@ GT_FUNCTION(0x0895064Cu, func_0895064C, Word, (Game &game, u32 a0)) {
 }
 
 // The float argument times 3.8197 (0x40747645), clamped to [-1, 1].
-GT_FUNCTION(0x08952550u, func_08952550, Float, (Game &, float f0)) {
-    float value = f0 * float_of(0x40747645u);
+GT_FUNCTION(0x08952550u, func_08952550, Float, (Game &, float input)) {
+    float value = input * float_of(0x40747645u);
     if (1.0f < value) {
         value = 1.0f;
     } else if (value < -1.0f) {

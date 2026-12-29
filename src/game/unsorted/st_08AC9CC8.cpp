@@ -24,8 +24,8 @@ using namespace structured;
 
 // (self, name, create): returns the looked-up entry + 0x28; on a miss with create (low byte) builds the entry: one object per word of a
 // list for the name at 0x08CB4948, else a single object made from the name. Returns 0 when nothing is found or made.
-GT_FUNCTION(0x08AC9CC8u, func_08AC9CC8, Word, (Game &game, Ptr<Object_08AC9294> self, Ptr<u8> name, u32 a2)) {
-    const u32 create = a2 & 0xFFu;
+GT_FUNCTION(0x08AC9CC8u, func_08AC9CC8, Word, (Game &game, Ptr<Object_08AC9294> self, Ptr<u8> name, u32 create_word)) {
+    const u32 create = create_word & 0xFFu;
     GT_FRAME(0x1040u);
     GT_LOCAL(Object_08C3D074_2, local_4, 4u);
     constexpr u32 kListName = text_08CB4948;
@@ -136,10 +136,10 @@ GT_FUNCTION(0x08ACA138u, func_08ACA138, Word, (Game &game)) {
     return func_08ACA02C(game, 1u, 0xFFFFu);
 }
 
-// Maps the error code in a0 to the 0x8000xxxx code the game reports; unknown codes give 0x80001063.
-GT_FUNCTION(0x08ACA144u, func_08ACA144, Word, (Game &, u32 a0)) {
+// Maps the error code in handle to the 0x8000xxxx code the game reports; unknown codes give 0x80001063.
+GT_FUNCTION(0x08ACA144u, func_08ACA144, Word, (Game &, u32 handle)) {
     u32 result;
-    switch (a0) {
+    switch (handle) {
     case 0x80550901u:
     case 0x80550902u:
     case 0x80550906u:

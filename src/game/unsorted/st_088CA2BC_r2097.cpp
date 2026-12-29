@@ -39,10 +39,10 @@ GT_FUNCTION(0x088D5028u, func_088D5028, Void, (Game &game, Ptr<Object_08861CB0_1
     }
 }
 
-// Returns the byte-swapped halfword at +0x66 of the table behind object a0, at entry a1, sign-extended.
-GT_FUNCTION(0x088D61C4u, func_088D61C4, Word, (Game &game, Ptr<Object_08861CB0_1> a0, u32 a1)) {
-    const Ptr<Object_088D5AA8_result> table = a0->f0;
-    const u32 halfword = table->f66[a1];
+// Returns the byte-swapped halfword at +0x66 of the table behind object self, at entry index, sign-extended.
+GT_FUNCTION(0x088D61C4u, func_088D61C4, Word, (Game &game, Ptr<Object_08861CB0_1> self, u32 index)) {
+    const Ptr<Object_088D5AA8_result> table = self->f0;
+    const u32 halfword = table->f66[index];
     const u32 swapped = ((halfword & 0xFFu) << 8) | (halfword >> 8);
     return static_cast<u32>(static_cast<s32>(static_cast<s16>(swapped)));
 }

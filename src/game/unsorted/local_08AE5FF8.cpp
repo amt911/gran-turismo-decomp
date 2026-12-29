@@ -21,14 +21,14 @@ s32 trunc_w_s(float value) {
 } // namespace
 
 // Runs a track's events until its time runs out: reads each delta, dispatches the event and advances the clock.
-GT_FUNCTION(0x08AE5FF8u, func_08AE5FF8, Word, (Game &game, u32 player, Ptr<Object_08AE3678> track, s32 step, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+GT_FUNCTION(0x08AE5FF8u, func_08AE5FF8, Word, (Game &game, u32 player, Ptr<Object_08AE3678> track, s32 step, u32 fourth, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     const auto read_delta = [&]() {
         u32 total = 0u;
         u32 byte;
         do {
-            byte = call_pointer(game, track->f34, {track, track, static_cast<u32>(step), a3, a4, a5, a6, a7}).v0;
+            byte = call_pointer(game, track->f34, {track, track, static_cast<u32>(step), fourth, fifth, sixth, seventh, eighth}).v0;
             total = (total << 7u) | (byte & 0x7Fu);
         } while ((byte & 0x80u) != 0u);
         return static_cast<s32>(total);
@@ -44,8 +44,8 @@ GT_FUNCTION(0x08AE5FF8u, func_08AE5FF8, Word, (Game &game, u32 player, Ptr<Objec
     }
     s32 events = 0;
     for (;;) {
-        const u32 state = track->f55;
-        if (static_cast<s8>(state) != 0) break;
+        const u32 stopped = track->f55;
+        if (static_cast<s8>(stopped) != 0) break;
         if (static_cast<s32>(track->f4C) > 0) break;
         if (static_cast<s32>(call_pointer(game, track->f38, {track}).v0) <= 0) break;
         if (events >= 0x4000) break;
@@ -70,9 +70,9 @@ GT_FUNCTION(0x08AE5FF8u, func_08AE5FF8, Word, (Game &game, u32 player, Ptr<Objec
         track->f55 = 1u;
         return 1u;
     }
-    const u32 clock = track->f4C - static_cast<u32>(step);
-    track->f4C = clock;
-    return clock;
+    const u32 next_clock = track->f4C - static_cast<u32>(step);
+    track->f4C = next_clock;
+    return next_clock;
 }
 
 } // namespace gt::game

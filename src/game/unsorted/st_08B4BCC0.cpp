@@ -12,8 +12,8 @@ using namespace structured;
 
 // Rotates the quaternion at a0 by the angular step a1 scaled by f12: builds a delta from half the angle and the
 // product of both, then combines them into a0.
-GT_FUNCTION(0x08B4BCC0u, func_08B4BCC0, Void, (Game &game, Ptr<Vector4> rotation, Ptr<Vector3> step, float f0)) {
-    const float half = psp_mul(f0, 0.5f);
+GT_FUNCTION(0x08B4BCC0u, func_08B4BCC0, Void, (Game &game, Ptr<Vector4> rotation, Ptr<Vector3> step, float step_scale)) {
+    const float half = psp_mul(step_scale, 0.5f);
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);

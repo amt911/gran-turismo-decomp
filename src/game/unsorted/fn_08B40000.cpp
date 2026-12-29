@@ -55,12 +55,12 @@ GT_FUNCTION(0x08B40230u, func_08B40230, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08B402D4u, func_08B402D4, Word, (Game &game, Ptr<Object_08B08450> a0)) {
-    return gt_libc_page_heap_heap_lock(game, a0 + 0x12Cu);
+GT_FUNCTION(0x08B402D4u, func_08B402D4, Word, (Game &game, Ptr<Object_08B08450> self)) {
+    return gt_libc_page_heap_heap_lock(game, self + 0x12Cu);
 }
 
-GT_FUNCTION(0x08B402DCu, func_08B402DC, Word, (Game &game, Ptr<Object_08B08450> a0)) {
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, a0 + 0x12Cu));
+GT_FUNCTION(0x08B402DCu, func_08B402DC, Word, (Game &game, Ptr<Object_08B08450> self)) {
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self + 0x12Cu));
 }
 
 GT_FUNCTION(0x08B404A8u, func_08B404A8, Word, (Game &game, Ptr<Object_08B08450> self)) {
@@ -137,8 +137,8 @@ GT_FUNCTION(0x08B40514u, func_08B40514, Word, (Game &game, Ptr<Object_08B08450> 
 }
 
 // True when the s16 entry `index` (< 0x20) matches what virtual +0x90 reports.
-GT_FUNCTION(0x08B4080Cu, func_08B4080C, Word, (Game &game, Ptr<Object_08B4080C> self, u32 a1)) {
-    const s32 index = static_cast<s16>(a1);
+GT_FUNCTION(0x08B4080Cu, func_08B4080C, Word, (Game &game, Ptr<Object_08B4080C> self, u32 value)) {
+    const s32 index = static_cast<s16>(value);
     GT_FRAME(0x10u);
     u32 result = 0u;
     if (index < 0x20) {
@@ -180,9 +180,9 @@ GT_FUNCTION(0x08B413F0u, func_08B413F0, Void, (Game &game, Ptr<Object_08B413F0> 
     object->f924 = static_cast<u32>(half >> 32);
 }
 
-GT_FUNCTION(0x08B41560u, func_08B41560, Word, (Game &game, Ptr<Object_08B08450> a0, u32 key)) {
+GT_FUNCTION(0x08B41560u, func_08B41560, Word, (Game &game, Ptr<Object_08B08450> owner, u32 key)) {
     // Finds the used slot with this key and returns the value behind its object.
-    const Ptr<Object_08B41560_table> table = a0 + 0x454;
+    const Ptr<Object_08B41560_table> table = owner + 0x454;
     const u32 count = table->f480;
     u32 result = 0;
     for (u32 index = 0; index != count; ++index) {
@@ -201,9 +201,9 @@ GT_FUNCTION(0x08B41560u, func_08B41560, Word, (Game &game, Ptr<Object_08B08450> 
 }
 
 // Calls func_08B41954 with its two arguments swapped.
-GT_FUNCTION(0x08B41AD0u, func_08B41AD0, Word, (Game &game, Ptr<Object_08B41954_1> first, Ptr<Object_08B08450> second, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+GT_FUNCTION(0x08B41AD0u, func_08B41AD0, Word, (Game &game, Ptr<Object_08B41954_1> first, Ptr<Object_08B08450> second, u32 extra_1, u32 extra_2, u32 extra_3, u32 extra_4, u32 extra_5, u32 extra_6)) {
     GT_FRAME(0x10u);
-    return func_08B41954(game, second, first, a2, a3, a4, a5, a6, a7);
+    return func_08B41954(game, second, first, extra_1, extra_2, extra_3, extra_4, extra_5, extra_6);
 }
 
 // 0x08B41FAC (a0 = object with a table at +0x8DC, a1 = a key): 0x08B3F3C8(+0x8DC) answers the first node; each node's word
@@ -324,10 +324,10 @@ GT_FUNCTION(0x08B4235Cu, func_08B4235C, Word, (Game &game, Ptr<Object_08B08450> 
     return result;
 }
 
-// 0x08B426A8 (a0 = an object, a1 = a key, a2 = a word, a3 = a byte): looks the key up in the table at a0 + 0x8DC through 0x08B3EE18 and, only
+// 0x08B426A8 (a0 = an object, a1 = a key, a2 = a word, flags_word = a byte): looks the key up in the table at a0 + 0x8DC through 0x08B3EE18 and, only
 // when it is found, passes the entry with the object, a2 and the byte to 0x08B42618 and returns its answer; otherwise v0 = 0.
-GT_FUNCTION(0x08B426A8u, func_08B426A8, Void, (Game &game, Ptr<Object_08B08450> object, u32 key, Ptr<Object_08B42618_2> argument_value, u32 a3)) {
-    const u32 flags = a3 & 0xFFu;
+GT_FUNCTION(0x08B426A8u, func_08B426A8, Void, (Game &game, Ptr<Object_08B08450> object, u32 key, Ptr<Object_08B42618_2> argument_value, u32 flags_word)) {
+    const u32 flags = flags_word & 0xFFu;
     GT_FRAME(0x10u);
     const Ptr<Object_08B42618_1> found = func_08B3EE18(game, address_of(object->f8DC), key);
     u32 answer = 0u;

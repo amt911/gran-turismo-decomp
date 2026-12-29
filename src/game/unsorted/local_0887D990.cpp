@@ -99,10 +99,10 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 count) {
 
 u32 call_virtual_v1(Game &game, u32 object, u32 slot, std::initializer_list<u32> arguments) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 method_address = 0u;
     low_word_before(game, word(game, object)); answer = word(game, object);
-    kept_v1 = word(game, answer + slot);
-    return call_address(game, kept_v1, arguments).v0;
+    method_address = word(game, answer + slot);
+    return call_address(game, method_address, arguments).v0;
 }
 
 u32 checked(Game &game, u32 object, u32 message) {
@@ -142,9 +142,7 @@ u32 return_to_class(Game &game, u32 key, u32 item, u32 key_slot) {
 // on self->+0x60 end it when non-zero, func_0887D38C(self) when zero; with scale > 0 the object self->+0x50 gets
 // slot 0x34 and slot 0x38(0.0) when its slot 0x1C holds, else slot 0x38(scale x 60.0).
 GT_FUNCTION(0x0887D990u, func_0887D990, Void, (Game &game, Ptr<Object_0887D38C> self, float scale)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
-    Ptr<Object_0886A9E0_table> kept_v1 = 0u;
+    Ptr<Object_0886A9E0_table> inner = 0u;
     GT_FRAME(0x40u);
     const Ptr<Object_08BA3B84> area = pointer_cast<Object_08BA3B84>(self->f58.f0);
     bool through_release = false;
@@ -174,10 +172,10 @@ GT_FUNCTION(0x0887D990u, func_0887D990, Void, (Game &game, Ptr<Object_0887D38C> 
                 self->f50 = pointer;
                 if (fresh != self->f54) {
                     if (fresh != 0u) {
-                                         Ptr<Object_0886A9E0_table> address = address_of(fresh->f4);
-                                         address->f0 += 1u;
-                                         kept_v1 = address;
-                                     }
+                        Ptr<Object_0886A9E0_table> address = address_of(fresh->f4);
+                        address->f0 += 1u;
+                        inner = address;
+                    }
                     const Ptr<Object_0887D3BC_block> old = self->f54;
                     if (old != 0u) release_shared(game, old);
                     self->f54 = fresh;
@@ -200,13 +198,13 @@ GT_FUNCTION(0x0887D990u, func_0887D990, Void, (Game &game, Ptr<Object_0887D38C> 
         object = self->f50;
         call_virtual(game, object, 0x34u, {object});
         object = self->f50;
-        kept_v1 = object->f0;
-        answer = word(game, kept_v1 + 0x38u);
+        inner = object->f0;
+        const u32 answer = word(game, inner + 0x38u);
         call_pointer(game, answer, {object}, {0.0f});
     } else {
         object = self->f50;
-        kept_v1 = object->f0;
-        answer_2 = word(game, kept_v1 + 0x38u);
+        inner = object->f0;
+        const u32 answer_2 = word(game, inner + 0x38u);
         call_pointer(game, answer_2, {object}, {hot::psp_mul(scale, std::bit_cast<float>(0x42700000u))});
     }
 }
@@ -467,7 +465,6 @@ GT_FUNCTION(0x089C06C0u, func_089C06C0, Word, (Game &game, Ptr<Object_089BE884> 
 // func_08B36170 (a non-zero difference ends it); equal ones ask func_08987A74(target, empty string) twice and, when that
 // answers 0x102, run func_089FB374 / func_089FB570 / func_089F9B74 on self->+0xC; then func_0898682C(target, 1).
 GT_FUNCTION(0x089FB5B4u, func_089FB5B4, Void, (Game &game, Ptr<Object_089FB5B4> self, Ptr<Object_08970758_1> target)) {
-    u32 answer = 0u;
     GT_FRAME(0xC0u);
     GT_LOCAL(u32[3], local_18, 0x18u);
     GT_LOCAL(Object_089F7BD4_1, local_24, 0x24u);
@@ -497,7 +494,7 @@ GT_FUNCTION(0x089FB5B4u, func_089FB5B4, Void, (Game &game, Ptr<Object_089FB5B4> 
             local_44 = methods_08CCE190;
             put(game, frame.at(0x48u), kEmptyString + 0xCu);
             ++index;
-            answer = vtable->f8;
+            const u32 answer = vtable->f8;
             call_pointer(game, answer, {target, address_of(local_44), methods_08CCE190, vtable});
             local_44 = methods_08CCD990;
             release_string(game, frame.at(0x48u), kEmptyString, kStringFree, frame.at(5u));

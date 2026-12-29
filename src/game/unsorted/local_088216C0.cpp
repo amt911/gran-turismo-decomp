@@ -147,39 +147,39 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
 
 GT_FUNCTION(0x08AE8A1Cu, func_08AE8A1C, Void, (Game &game, Ptr<Object_08AE8A1C> object, Ptr<Object_08AE8A1C_1> params)) {
     GT_FRAME(0x50u);
-    s32 t2 = 0;
+    s32 variant = 0;
     const s32 flags = params->f2;
-    const Ptr<Object_08AE8A1C_table> table = object->f10; // t0
-    s32 scale = object->f40; // a3
-    const Ptr<Object_08AE8A1C_extra> extra = table->f10;   // t1
+    const Ptr<Object_08AE8A1C_table> table = object->f10;
+    s32 scale = object->f40;
+    const Ptr<Object_08AE8A1C_extra> extra = table->f10;
     if ((flags & 0x10) != 0) scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(params->f8)) >> 12);
     if (table->f14 == 1u) {
-        t2 = object->fB;
-        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(table->f3A[t2].f0)))) >> 7);
-        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(table->f3A[t2].f1)))) >> 7);
-        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(extra->fD4[t2])))) >> 7);
+        variant = object->fB;
+        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(table->f3A[variant].f0)))) >> 7);
+        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(table->f3A[variant].f1)))) >> 7);
+        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(extra->fD4[variant])))) >> 7);
     }
-    s32 x = scale;
-    if ((flags & 4) != 0) x = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(params->f4)) >> 12);
-    s32 y = scale;
-    if ((flags & 8) != 0) y = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(params->f6)) >> 12);
-    const s32 half_x = object->f48;
-    const s32 half_y = object->f4A;
+    s32 scale_x = scale;
+    if ((flags & 4) != 0) scale_x = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(params->f4)) >> 12);
+    s32 scale_y = scale;
+    if ((flags & 8) != 0) scale_y = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(params->f6)) >> 12);
+    const s32 factor_x = object->f48;
+    const s32 factor_y = object->f4A;
     const s32 mode = object->f50;
-    x = (static_cast<s32>(static_cast<u32>(x) * static_cast<u32>(half_x)) >> 12);
-    y = (static_cast<s32>(static_cast<u32>(y) * static_cast<u32>(half_y)) >> 12);
-    s32 first = x;
-    if (mode == 1) first = signed_square12(x);
-    put(game, frame.at(4u), static_cast<u32>(first));
-    s32 second = y;
-    if (mode == 1) second = signed_square12(y);
-    put(game, frame.at(8u), static_cast<u32>(second));
-    s32 position = object->f42; // s0
+    const s32 x = (static_cast<s32>(static_cast<u32>(scale_x) * static_cast<u32>(factor_x)) >> 12);
+    const s32 y = (static_cast<s32>(static_cast<u32>(scale_y) * static_cast<u32>(factor_y)) >> 12);
+    s32 x_out = x;
+    if (mode == 1) x_out = signed_square12(x);
+    put(game, frame.at(4u), static_cast<u32>(x_out));
+    s32 y_out = y;
+    if (mode == 1) y_out = signed_square12(y);
+    put(game, frame.at(8u), static_cast<u32>(y_out));
+    s32 position = object->f42;
     if ((flags & 0x20) != 0) position += params->fA;
     if (table->f14 == 1u) {
-        position += (static_cast<s32>(table->f3A[t2].f2) - 0x40) << 4;
+        position += (static_cast<s32>(table->f3A[variant].f2) - 0x40) << 4;
     }
-    const u32 byte_flags = extra->f11; // s4 / s1
+    const u32 byte_flags = extra->f11;
     if ((byte_flags & 0xCu) != 0u) {
         const s32 base = static_cast<s32>(func_08AE69A0(game, address_of(extra->f70), 5u));
         position -= base;
@@ -191,23 +191,23 @@ GT_FUNCTION(0x08AE8A1Cu, func_08AE8A1C, Void, (Game &game, Ptr<Object_08AE8A1C> 
     put(game, frame.at(0xCu), static_cast<u32>(position));
     s32 limit = 0x1000;
     if ((flags & 0x1000) != 0) limit = params->f18;
-    const u32 count_byte = object->f30.f6; // t0 / a3
+    const u32 count_byte = object->f30.f6;
     put(game, frame.at(0x10u), static_cast<u32>(limit));
     put(game, frame.at(0x24u), static_cast<u32>(static_cast<s32>(static_cast<s8>(count_byte))));
     put(game, frame.at(0x20u), 0u);
-    s32 a0 = object->f44;
-    s32 a1 = object->f46;
-    if ((flags & 0x40) != 0) a0 = (static_cast<s32>(static_cast<u32>(a0) * static_cast<u32>(params->fC)) >> 12);
-    if ((flags & 0x80) != 0) a1 = (static_cast<s32>(static_cast<u32>(a1) * static_cast<u32>(params->fE)) >> 12);
-    s32 a2 = a0;
-    if (mode == 1) a2 = signed_square12(a0);
-    put(game, frame.at(0x14u), static_cast<u32>(a2));
-    a2 = a1;
-    if (mode == 1) a2 = signed_square12(a1);
-    put(game, frame.at(0x18u), static_cast<u32>(a2));
+    s32 first = object->f44;
+    s32 second = object->f46;
+    if ((flags & 0x40) != 0) first = (static_cast<s32>(static_cast<u32>(first) * static_cast<u32>(params->fC)) >> 12);
+    if ((flags & 0x80) != 0) second = (static_cast<s32>(static_cast<u32>(second) * static_cast<u32>(params->fE)) >> 12);
+    s32 first_out = first;
+    if (mode == 1) first_out = signed_square12(first);
+    put(game, frame.at(0x14u), static_cast<u32>(first_out));
+    s32 second_out = second;
+    if (mode == 1) second_out = signed_square12(second);
+    put(game, frame.at(0x18u), static_cast<u32>(second_out));
     s32 count = static_cast<s8>(count_byte);
     if (count <= 0) return;
-    u32 cell = object + 0x30u; // s0
+    u32 cell = object + 0x30u;
     for (s32 i = 0; i < count; ) {
         const s32 id = s16_at(game, cell + 8u);
         cell += 2u;

@@ -19,11 +19,11 @@ bool guard_acquire(Game &game, u32 guard) {
 }
 
 // 0x0887FFBC.
-void construct_pair_holder(Game &game, u32 self, u32 a1, u32 a2) {
+void construct_pair_holder(Game &game, u32 self, u32 name, u32 index) {
     GT_FRAME(0x20u);
     constexpr u32 kGuard = &g_08D75E08;
     constexpr u32 kInstance = &g_08D75E10;
-    func_0886AD04(game, self, a1, a2);
+    func_0886AD04(game, self, name, index);
     put(game, self, methods_08CC11C8);
     put(game, self + 0x70u, methods_08CC1204);
     const u32 block = static_cast<u32>(func_08B62344(game, 0x78u));
@@ -54,8 +54,8 @@ void construct_pair_holder(Game &game, u32 self, u32 a1, u32 a2) {
 
 } // namespace
 
-GT_FUNCTION(0x0887FFBCu, func_0887FFBC, Void, (Game &game, Ptr<Object_0887F704> self, Ptr<u8> a1, Ptr<Object_0886AF24> a2)) {
-    construct_pair_holder(game, self, a1, a2);
+GT_FUNCTION(0x0887FFBCu, func_0887FFBC, Void, (Game &game, Ptr<Object_0887F704> self, Ptr<u8> name, Ptr<Object_0886AF24> object)) {
+    construct_pair_holder(game, self, name, object);
 }
 
 } // namespace gt::game

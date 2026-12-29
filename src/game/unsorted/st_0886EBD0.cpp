@@ -97,13 +97,13 @@ GT_FUNCTION(0x0886F0E0u, func_0886F0E0, Void, (Game &game, Ptr<Object_0886F0E0> 
 
 // Constructor: builds the 0x1D0-byte member kept at +0x70, sets the shared static at 0x08D752F8 once (kept at +0x74) and
 // ends in 0x0886AAA4(object, member).
-GT_FUNCTION(0x0886F5FCu, func_0886F5FC, Void, (Game &game, Ptr<Object_0886E980> object, Ptr<u8> a1, Ptr<Object_0886AF24> a2)) {
+GT_FUNCTION(0x0886F5FCu, func_0886F5FC, Void, (Game &game, Ptr<Object_0886E980> object, Ptr<u8> name, Ptr<Object_0886AF24> index)) {
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D752F0);
     const Ptr<u32> shared = &g_08D752F8;
     u32 attached;
     {
         GT_FRAME(0x20u);
-        func_0886AD04(game, pointer_cast<Object_08854CAC>(object), a1, a2);
+        func_0886AD04(game, pointer_cast<Object_08854CAC>(object), name, index);
         object->f0 = methods_08CBF7D8;
         const Ptr<Object_08872150> member = static_cast<u32>(func_08B62344(game, 0x1D0u));
         func_0887347C(game, member);
@@ -328,14 +328,13 @@ GT_FUNCTION(0x0887347Cu, func_0887347C, Void, (Game &game, Ptr<Object_08872150> 
 // (holder, mode, source): in mode 1, drops the object in `holder` (virtual slot 0x2C), makes a new one from `source` (slot
 // 0x18) and sets it up; the last virtual call (slot 0x28) is a tail jump. Any other mode returns 1.
 GT_FUNCTION(0x088737ECu, func_088737EC, Word, (Game &game, Ptr<Object_088737EC> holder, u32 mode, u32 source)) {
-    Ptr<Object_088737EC_result> result = 0u;
     u32 last;
     u32 table;
     {
         GT_FRAME(0x10u);
         if (mode != 1u) return 1u;
         const Ptr<Object_088737EC_result> old = holder->f0;
-        result = old;
+        Ptr<Object_088737EC_result> result = old;
         if (old != 0u) {
             const Ptr<Object_088737EC_methods> methods = old->f0;
             low_word_before(game, methods);

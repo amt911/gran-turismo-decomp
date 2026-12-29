@@ -78,8 +78,8 @@ GT_FUNCTION(0x088A3FF0u, func_088A3FF0, Void, (Game &game, Ptr<Object_088A3654> 
 
 // Records float argument 0 as a whole percentage at +0xBC, adds a step chosen by that level to the counter at +0xC0 (while
 // below 30000) and accumulates at +0xC4 a term from 0x08B499B8(float argument 1), scaled by float argument 2.
-GT_FUNCTION(0x088CF5F4u, func_088CF5F4, Void, (Game &game, Ptr<Object_088CEA34> object, float f0, float phase, float scale)) {
-    const s32 level = gt::trunc_word(f0 * 100.0f);
+GT_FUNCTION(0x088CF5F4u, func_088CF5F4, Void, (Game &game, Ptr<Object_088CEA34> object, float rate, float phase, float scale)) {
+    const s32 level = gt::trunc_word(rate * 100.0f);
     GT_FRAME(0x20u);
     const u32 counter = object->fC0;
     const bool below_limit = signed_of(counter) < 0x7530;
@@ -127,8 +127,8 @@ GT_FUNCTION(0x088F63C8u, func_088F63C8, Void, (Game &game, Ptr<Object_088F63C8> 
 // Calls 0x08B49D7C with f13 * f12 and writes six floats through arguments 0-5: two values scaled by f16 and f15 over f14,
 // their doubles, and the constants 0.3 and 0.7.
 GT_FUNCTION(0x0895EE04u, func_0895EE04, Void,
-            (Game &game, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> first_double_out, Ptr<float> second_double_out, Ptr<float> low_out, Ptr<float> high_out, float f0, float f1, float divisor, float first_factor, float second_factor)) {
-    const float input = psp_mul(f1, f0);
+            (Game &game, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> first_double_out, Ptr<float> second_double_out, Ptr<float> low_out, Ptr<float> high_out, float scale_in, float input_value, float divisor, float first_factor, float second_factor)) {
+    const float input = psp_mul(input_value, scale_in);
     GT_FRAME(0x30u);
     const float result = func_08B49D7C(game, input);
     const float doubled = result + result;
@@ -208,8 +208,8 @@ GT_FUNCTION(0x08B35DDCu, gt_libc_calloc, Word, (Game &game, u32 first, u32 secon
 }
 
 // object (a0): calls 0x08B498AC with f12 / 2 to get two floats; stores them at +0 and +0xC, zeros at +4 and +8.
-GT_FUNCTION(0x08B4BDB0u, func_08B4BDB0, Void, (Game &game, Ptr<Vector4> object, float f0)) {
-    const float half_angle = psp_mul(f0, 0.5f);
+GT_FUNCTION(0x08B4BDB0u, func_08B4BDB0, Void, (Game &game, Ptr<Vector4> object, float angle)) {
+    const float half_angle = psp_mul(angle, 0.5f);
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -223,8 +223,8 @@ GT_FUNCTION(0x08B4BDB0u, func_08B4BDB0, Void, (Game &game, Ptr<Vector4> object, 
 }
 
 // object (a0): calls 0x08B498AC with f12 / 2; stores the two floats at +4 and +0xC, zeros at +0 and +8.
-GT_FUNCTION(0x08B4BEC8u, func_08B4BEC8, Void, (Game &game, Ptr<Vector4> object, float f0)) {
-    const float half_angle = psp_mul(f0, 0.5f);
+GT_FUNCTION(0x08B4BEC8u, func_08B4BEC8, Void, (Game &game, Ptr<Vector4> object, float angle)) {
+    const float half_angle = psp_mul(angle, 0.5f);
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -238,8 +238,8 @@ GT_FUNCTION(0x08B4BEC8u, func_08B4BEC8, Void, (Game &game, Ptr<Vector4> object, 
 }
 
 // object (a0): calls 0x08B498AC with f12 / 2; stores the two floats at +8 and +0xC, zeros at +0 and +4.
-GT_FUNCTION(0x08B4BFE0u, func_08B4BFE0, Void, (Game &game, Ptr<Vector4> object, float f0)) {
-    const float half_angle = psp_mul(f0, 0.5f);
+GT_FUNCTION(0x08B4BFE0u, func_08B4BFE0, Void, (Game &game, Ptr<Vector4> object, float angle)) {
+    const float half_angle = psp_mul(angle, 0.5f);
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);

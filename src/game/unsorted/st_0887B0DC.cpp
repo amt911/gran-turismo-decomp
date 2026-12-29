@@ -167,16 +167,15 @@ GT_FUNCTION(0x0887DE44u, func_0887DE44, Void, (Game &game, Ptr<Object_0887D38C> 
 }
 
 // Calls 0x08882B20(self, source->field_74) and returns self.
-GT_FUNCTION(0x0887ED1Cu, func_0887ED1C, Word, (Game &game, Ptr<Object_08875418_1> self, Ptr<Object_0887ED1C_1> source, Ptr<u8> a2)) {
+GT_FUNCTION(0x0887ED1Cu, func_0887ED1C, Word, (Game &game, Ptr<Object_08875418_1> self, Ptr<Object_0887ED1C_1> source, Ptr<u8> name)) {
     GT_FRAME(0x10u);
-    func_08882B20(game, self, source->f74, a2);
+    func_08882B20(game, self, source->f74, name);
     return self;
 }
 
 // Replaces listener `which` (0 or 1) in the block at owner+0xC by `listener` (may be 0): the old one gets virtual +0x2C;
 // the new one gives the handle to store (+0x18), which is then given its kind, owner and name, and tail-called at +0x28.
 GT_FUNCTION(0x08880468u, func_08880468, Word, (Game &game, Ptr<Object_08880468> owner, u32 which, u32 listener)) {
-    Ptr<Object_088811F8> result = 0u;
     Ptr<Object_08880468_current> current = 0u;
     Ptr<Object_08880468_table> table = 0u;
     {
@@ -196,7 +195,7 @@ GT_FUNCTION(0x08880468u, func_08880468, Word, (Game &game, Ptr<Object_08880468> 
             block = owner->fC.f0;
             put(game, block + slot, 0u);
         }
-        result = block;
+        const Ptr<Object_088811F8> result = block;
         if (listener == 0u) return result;
         const Ptr<Object_088811F8> target_block = owner->fC.f0;
         const u32 handle = call_virtual(game, listener, 0x18u, {listener}).v0;

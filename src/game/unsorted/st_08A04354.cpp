@@ -164,7 +164,6 @@ GT_FUNCTION(0x08A056D8u, func_08A056D8, Word, (Game &game, u32 result, u32 sourc
 
 // Registers a component class on `self`: names it, replaces the weak reference at +0x38 and declares its script members.
 GT_FUNCTION(0x08A06244u, func_08A06244, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    u32 result = 0u;
     GT_FRAME(0x40u);
     const u32 name = frame.at(4u);
     const u32 set_name = self->f0->f108;
@@ -178,7 +177,7 @@ GT_FUNCTION(0x08A06244u, func_08A06244, Word, (Game &game, Ptr<Object_08808D54> 
     put(game, self + 0x38u, parent);
     func_08B8850C(game, self, &g_08CF6F14, 0x08A066F0u);
     func_08B878E8(game, self, text_08CA8E2C, 0x08A05528u, 0x08A05528u);
-    result = func_08B878E8(game, self, text_08CA8E38, 0x08A056D8u, 0x08A056D8u);
+    u32 result = func_08B878E8(game, self, text_08CA8E38, 0x08A056D8u, 0x08A056D8u);
     struct Member {
         u32 declare;
         u32 label;

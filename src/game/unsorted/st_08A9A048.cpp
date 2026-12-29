@@ -27,14 +27,14 @@ GT_FUNCTION(0x08A9A948u, func_08A9A948, Void, (Game &game, u32 self, Ptr<Object_
     func_08A76ABC(game, self, argument_value);
 }
 
-// When selector (a2) is 1, builds a handle (0x08A98674) and wraps it through 0x08A9A948 into the output; replaces *self with the
+// When selector (selector) is 1, builds a handle (0x08A98674) and wraps it through 0x08A9A948 into the output; replaces *self with the
 // output when it differs and releases both temporaries. Answers 1.
-GT_FUNCTION(0x08A9A994u, Array_unshift, Word, (Game &game, u32 self, Ptr<Object_0881E0AC_3> a1, u32 a2, Ptr<u32> extra)) {
+GT_FUNCTION(0x08A9A994u, Array_unshift, Word, (Game &game, u32 self, Ptr<Object_0881E0AC_3> source, u32 selector, Ptr<u32> extra)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, handle_slot, 4u);
     GT_LOCAL(u32, out_slot, 0u);
-    if (a2 == 1u) {
-        func_08A98674(game, &handle_slot, a1);
+    if (selector == 1u) {
+        func_08A98674(game, &handle_slot, source);
         const Ptr<Object_08A9A948_1> handle = handle_slot;
         if (handle == 0u) gt_core_null_object_check(game);
         func_08A9A948(game, address_of(out_slot), handle, extra);
@@ -45,13 +45,13 @@ GT_FUNCTION(0x08A9A994u, Array_unshift, Word, (Game &game, u32 self, Ptr<Object_
     return 1u;
 }
 
-// When selector (a2) is 1, builds a handle (0x08A98674) and appends value to the container at owner + 0x14 (0x08B8A03C when
+// When selector (selector) is 1, builds a handle (0x08A98674) and appends value to the container at owner + 0x14 (0x08B8A03C when
 // full, otherwise a slot at the end), then releases the handle. Answers 1.
-GT_FUNCTION(0x08A9AA30u, Array_push, Word, (Game &game, u32, Ptr<Object_0881E0AC_3> a1, u32 a2, Ptr<u32> value)) {
+GT_FUNCTION(0x08A9AA30u, Array_push, Word, (Game &game, u32, Ptr<Object_0881E0AC_3> source, u32 selector, Ptr<u32> value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    if (a2 == 1u) {
-        func_08A98674(game, &local_0, a1);
+    if (selector == 1u) {
+        func_08A98674(game, &local_0, source);
         const Ptr<Object_08A9AA30_owner> owner = local_0;
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08B8A03C> begin = address_of(owner->f14);
@@ -138,9 +138,9 @@ GT_FUNCTION(0x08A9C778u, func_08A9C778, Word, (Game &game, Ptr<Object_08A9BED4> 
 }
 
 // Calls 0x08BEED1C on the object at self + 0x20 and answers a2 (the third argument).
-GT_FUNCTION(0x08A9E32Cu, func_08A9E32C, Word, (Game &game, Ptr<Object_08A9E0F4> self, Ptr<u8> a1, u32 result)) {
+GT_FUNCTION(0x08A9E32Cu, func_08A9E32C, Word, (Game &game, Ptr<Object_08A9E0F4> self, Ptr<u8> text, u32 result)) {
     GT_FRAME(0x10u);
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(self->f20), a1, result);
+    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(self->f20), text, result);
     return result;
 }
 

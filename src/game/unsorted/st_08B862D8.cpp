@@ -43,18 +43,18 @@ GT_FUNCTION(0x08B862D8u, func_08B862D8, Word, (Game &game, Ptr<Object_08A89B20> 
 
 // Runs 0x08A535A4(a0, &holder, a2, a3, t0) with a stack holder built by 0x08A69B3C and released by 0x08A69D68.
 // Returns whatever the last call leaves in v0.
-GT_FUNCTION(0x08B86BE8u, func_08B86BE8, Void, (Game &game, Ptr<Object_0881B068> first, u32 a1, u32 third, u32 fourth, u32 fifth)) {
+GT_FUNCTION(0x08B86BE8u, func_08B86BE8, Void, (Game &game, Ptr<Object_0881B068> first, u32 text, u32 third, u32 fourth, u32 fifth)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A69B3C, holder, 0u);
-    func_08A69B3C(game, &holder, a1);
+    func_08A69B3C(game, &holder, text);
     func_08A535A4(game, first, &holder.f0, third, fourth, fifth);
     func_08A69D68(game, &holder.f0);
 }
 
-// Forwards the call to the object at a0+0x14: its vtable method at +0x120 (checked with 0x08A5BB7C when null), tail call.
-GT_FUNCTION(0x08B86D74u, func_08B86D74, Word, (Game &game, Ptr<Object_08A54104_1> a0)) {
+// Forwards the call to the object at self+0x14: its vtable method at +0x120 (checked with 0x08A5BB7C when null), tail call.
+GT_FUNCTION(0x08B86D74u, func_08B86D74, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A56358_result> object = a0->f14;
+    const Ptr<Object_08A56358_result> object = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 method = object->f0->f120;
     frame.close();
@@ -70,12 +70,12 @@ GT_FUNCTION(0x08B87544u, func_08B87544, Word, (Game &game, Ptr<Object_08A80F84> 
 
 // Builds a 0x1C-byte record (0x08A5BC20, 0x08A98220) with table 0x08CB8CE8, stores a3 at +0x14 and t0 at +0x18, then
 // passes it to 0x08A7C5C8(a0, &slot) with a shared pointer slot built by 0x08A5D414 and released by 0x08A5B9EC.
-GT_FUNCTION(0x08B8782Cu, func_08B8782C, Word, (Game &game, Ptr<Object_08808D54> owner, u32 a1, u32, u32 count, u32 extra)) {
+GT_FUNCTION(0x08B8782Cu, func_08B8782C, Word, (Game &game, Ptr<Object_08808D54> owner, u32 text, u32, u32 count, u32 extra)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A69B3C, scratch, 8u);
     GT_LOCAL(Object_08A7C5C8_1, slot, 4u);
-    func_08A69B3C(game, &scratch, a1);
+    func_08A69B3C(game, &scratch, text);
     const Ptr<Object_08B87684> object = func_08A5BC20(game, 0x1Cu, 4u);
     func_08A98220(game, address_of(object->f0), address_of(scratch));
     object->f0 = methods_08CB8CE8;

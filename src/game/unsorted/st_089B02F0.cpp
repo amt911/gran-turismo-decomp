@@ -25,10 +25,10 @@ using namespace structured;
 
 // Update of the object in a0 with f12 stored at +0x110: under lock 0x08CF4A7C applies a pending change (byte +0x3C), then
 // runs 0x089A8978 on the elements of the list at +0x24 (unless byte +0x6D) and refreshes the holder if its value changed.
-GT_FUNCTION(0x089B02F0u, func_089B02F0, Word, (Game &game, Ptr<Object_08809BB0_1> self, float f0)) {
+GT_FUNCTION(0x089B02F0u, func_089B02F0, Word, (Game &game, Ptr<Object_08809BB0_1> self, float value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    self->f110 = f0;
+    self->f110 = value;
     if (func_08B3453C(game, data_08CF4A7C) != 0u) {
         if (self->f18.f24 != 0u) {
             self->f18.f24 = 0u;

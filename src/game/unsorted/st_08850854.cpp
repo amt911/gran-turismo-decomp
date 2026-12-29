@@ -40,9 +40,9 @@ using namespace st_08850854;
 
 // Script accessor of one integer field of a block, `field` bytes into it and 1 or 2 bytes wide. Arguments: the output
 // holder, the source of the block, a flag (> 0 writes) and the holder of the new value.
-static u32 block_attribute_017(Game &game, u32 output, u32 source, u32 a2, u32 new_value_holder, u32 field, bool halfword) {
+static u32 block_attribute_017(Game &game, u32 output, u32 source, u32 count, u32 new_value_holder, u32 field, bool halfword) {
     u32 returned = 0u;
-    const bool writing = signed_of(a2) > 0;
+    const bool writing = signed_of(count) > 0;
     GT_FRAME(0x20u);
     if (writing) {
         const u32 converted = converted_value_017(game.rt, game.ctx, frame.at(8u), source);
@@ -99,44 +99,44 @@ GT_FUNCTION(0x08851670u, adhoc_init_04B808_equalSettings, Word, (Game &game, u32
     return gt_core_holder_destroy(game, &result);
 }
 
-// Reads or writes the byte at +0x142 of a block: a0 output, a1 block source, a2 > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x08852188u, func_08852188, Word, (Game &game, u32 output, u32 source, u32 a2, u32 new_value_holder)) {
-    return block_attribute_017(game, output, source, a2, new_value_holder, 0x142u, false);
+// Reads or writes the byte at +0x142 of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
+GT_FUNCTION(0x08852188u, func_08852188, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+    return block_attribute_017(game, output, source, count, new_value_holder, 0x142u, false);
 }
 
-// Reads or writes the byte at +0x12A of a block: a0 output, a1 block source, a2 > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x08852DB8u, func_08852DB8, Word, (Game &game, u32 output, u32 source, u32 a2, u32 new_value_holder)) {
-    return block_attribute_017(game, output, source, a2, new_value_holder, 0x12Au, false);
+// Reads or writes the byte at +0x12A of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
+GT_FUNCTION(0x08852DB8u, func_08852DB8, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+    return block_attribute_017(game, output, source, count, new_value_holder, 0x12Au, false);
 }
 
-// Reads or writes the halfword at +0x10E of a block: a0 output, a1 block source, a2 > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x088531C8u, func_088531C8, Word, (Game &game, u32 output, u32 source, u32 a2, u32 new_value_holder)) {
-    return block_attribute_017(game, output, source, a2, new_value_holder, 0x10Eu, true);
+// Reads or writes the halfword at +0x10E of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
+GT_FUNCTION(0x088531C8u, func_088531C8, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+    return block_attribute_017(game, output, source, count, new_value_holder, 0x10Eu, true);
 }
 
-// Reads or writes the halfword at +0x110 of a block: a0 output, a1 block source, a2 > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x088532CCu, func_088532CC, Word, (Game &game, u32 output, u32 source, u32 a2, u32 new_value_holder)) {
-    return block_attribute_017(game, output, source, a2, new_value_holder, 0x110u, true);
+// Reads or writes the halfword at +0x110 of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
+GT_FUNCTION(0x088532CCu, func_088532CC, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+    return block_attribute_017(game, output, source, count, new_value_holder, 0x110u, true);
 }
 
-// Reads or writes the halfword at +0x112 of a block: a0 output, a1 block source, a2 > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x088533D0u, func_088533D0, Word, (Game &game, u32 output, u32 source, u32 a2, u32 new_value_holder)) {
-    return block_attribute_017(game, output, source, a2, new_value_holder, 0x112u, true);
+// Reads or writes the halfword at +0x112 of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
+GT_FUNCTION(0x088533D0u, func_088533D0, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+    return block_attribute_017(game, output, source, count, new_value_holder, 0x112u, true);
 }
 
-// Reads or writes the halfword at +0x11E of a block: a0 output, a1 block source, a2 > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x088539E8u, func_088539E8, Word, (Game &game, u32 output, u32 source, u32 a2, u32 new_value_holder)) {
-    return block_attribute_017(game, output, source, a2, new_value_holder, 0x11Eu, true);
+// Reads or writes the halfword at +0x11E of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
+GT_FUNCTION(0x088539E8u, func_088539E8, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+    return block_attribute_017(game, output, source, count, new_value_holder, 0x11Eu, true);
 }
 
-// Reads or writes the byte at +0x155 of a block: a0 output, a1 block source, a2 > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x08853BF0u, func_08853BF0, Word, (Game &game, u32 output, u32 source, u32 a2, u32 new_value_holder)) {
-    return block_attribute_017(game, output, source, a2, new_value_holder, 0x155u, false);
+// Reads or writes the byte at +0x155 of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
+GT_FUNCTION(0x08853BF0u, func_08853BF0, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+    return block_attribute_017(game, output, source, count, new_value_holder, 0x155u, false);
 }
 
-// Reads or writes the byte at +0x161 of a block: a0 output, a1 block source, a2 > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x08853CF4u, func_08853CF4, Word, (Game &game, u32 output, u32 source, u32 a2, u32 new_value_holder)) {
-    return block_attribute_017(game, output, source, a2, new_value_holder, 0x161u, false);
+// Reads or writes the byte at +0x161 of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
+GT_FUNCTION(0x08853CF4u, func_08853CF4, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+    return block_attribute_017(game, output, source, count, new_value_holder, 0x161u, false);
 }
 
 } // namespace gt::game

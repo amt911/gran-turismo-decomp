@@ -86,12 +86,12 @@ GT_FUNCTION(0x08899410u, func_08899410, Float, (Game &game, Ptr<Object_08898FF8>
     return call_address(game, table->f10, {object, value}).f0;
 }
 
-// Releases the shared-pointer block at a0+4: virtual +8 on the last use, then tail-calls virtual +0xC on the last weak use.
-GT_FUNCTION(0x0889B624u, func_0889B624, Void, (Game &game, Ptr<Object_0889B624> a0)) {
+// Releases the shared-pointer block at self+4: virtual +8 on the last use, then tail-calls virtual +0xC on the last weak use.
+GT_FUNCTION(0x0889B624u, func_0889B624, Void, (Game &game, Ptr<Object_0889B624> self)) {
     Ptr<Object_0889B624_block> block = 0u;
     {
         GT_FRAME(0x10u);
-        block = a0->f4;
+        block = self->f4;
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;

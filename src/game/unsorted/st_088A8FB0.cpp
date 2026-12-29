@@ -15,8 +15,8 @@ namespace gt::game {
 using namespace structured;
 
 // Asks the object at +0xC (a1 = the incoming a1, unchanged), or answers 0.0 without one.
-GT_FUNCTION(0x088A8FB0u, func_088A8FB0, Float, (Game &game, Ptr<Object_08899D84> a0)) {
-    const Ptr<Car> object = a0->fC;
+GT_FUNCTION(0x088A8FB0u, func_088A8FB0, Float, (Game &game, Ptr<Object_08899D84> self)) {
+    const Ptr<Car> object = self->fC;
     if (object == 0u) {
         return 0.0f;
     }
@@ -24,8 +24,8 @@ GT_FUNCTION(0x088A8FB0u, func_088A8FB0, Float, (Game &game, Ptr<Object_08899D84>
 }
 
 // Asks the object at +0xC (a1 = the incoming a1, unchanged), or answers 0.0 without one.
-GT_FUNCTION(0x088A93B0u, func_088A93B0, Float, (Game &game, Ptr<Object_08899D84> a0)) {
-    const Ptr<Car> object = a0->fC;
+GT_FUNCTION(0x088A93B0u, func_088A93B0, Float, (Game &game, Ptr<Object_08899D84> self)) {
+    const Ptr<Car> object = self->fC;
     if (object == 0u) {
         return 0.0f;
     }
@@ -33,8 +33,8 @@ GT_FUNCTION(0x088A93B0u, func_088A93B0, Float, (Game &game, Ptr<Object_08899D84>
 }
 
 // Asks the object at +0xC (a1 = the incoming a1, unchanged), or answers 0.0 without one.
-GT_FUNCTION(0x088A93D0u, func_088A93D0, Float, (Game &game, Ptr<Object_08899D84> a0)) {
-    const Ptr<Car> object = a0->fC;
+GT_FUNCTION(0x088A93D0u, func_088A93D0, Float, (Game &game, Ptr<Object_08899D84> self)) {
+    const Ptr<Car> object = self->fC;
     if (object == 0u) {
         return 0.0f;
     }
@@ -43,38 +43,35 @@ GT_FUNCTION(0x088A93D0u, func_088A93D0, Float, (Game &game, Ptr<Object_08899D84>
 
 // Calls 0x088FACE8 on the object at self+0x1C with the rectangle at self+0 and the pair at self+0x10 / 0x14; when
 // that second word is negative, 0x088FAB84 first computes the pair from the centre of the rectangle.
-GT_FUNCTION(0x088AB5D0u, func_088AB5D0, Void, (Game &game, Ptr<Object_088AB5D0> a0, u32 a1, Ptr<Object_088AB42C> a2)) {
-    const Ptr<Object_088AB5D0> self = a0;
-    const u32 first = a1;
-    const Ptr<Object_088AB42C> second = a2;
+GT_FUNCTION(0x088AB5D0u, func_088AB5D0, Void, (Game &game, Ptr<Object_088AB5D0> self, u32 first, Ptr<Object_088AB42C> second)) {
     GT_FRAME(0x70u);
-    GT_LOCAL(Object_088FACE8_1, local_0, 0u);
-    GT_LOCAL(Vector3, local_8, 8u);
-    GT_LOCAL(Object_088D2D10_1, local_14, 0x14u);
-    u32 flags = self->f10;
-    u32 count = self->f14;
+    GT_LOCAL(Object_088FACE8_1, pair, 0u);
+    GT_LOCAL(Vector3, centre, 8u);
+    GT_LOCAL(Object_088D2D10_1, query, 0x14u);
+    u32 pair_first = self->f10;
+    u32 pair_second = self->f14;
     const Ptr<Object_08898918_1> object = self->f1C;
-    if (signed_of(count) < 0) {
+    if (signed_of(pair_second) < 0) {
         const float sum_x = self->f0 + self->f8;
         const float sum_y = self->f4 + self->fC;
         const float raised = self->f18 + 1.0f;
-        local_14.f34 = 0xFFFFFFFFu;
-        local_8.x = sum_x * 0.5f;
-        local_8.y = raised;
-        local_8.z = sum_y * 0.5f;
-        local_14.f30 = 0u;
-        const u32 found = func_088FAB84(game, object, &local_14, &local_8);
+        query.f34 = 0xFFFFFFFFu;
+        centre.x = sum_x * 0.5f;
+        centre.y = raised;
+        centre.z = sum_y * 0.5f;
+        query.f30 = 0u;
+        const u32 found = func_088FAB84(game, object, &query, &centre);
         if (found == 0u) return;
-        count = local_14.f34;
-        flags = local_14.f30;
+        pair_second = query.f34;
+        pair_first = query.f30;
     }
-    const float height = self->fC;
-    const float x = self->f0;
-    const float y = self->f4;
-    const float width = self->f8;
-    local_0.f4 = count;
-    local_0.f0 = flags;
-    func_088FACE8(game, object, &local_0, first, second, x, y, width, height);
+    const float end_y = self->fC;
+    const float start_x = self->f0;
+    const float start_y = self->f4;
+    const float end_x = self->f8;
+    pair.f4 = pair_second;
+    pair.f0 = pair_first;
+    func_088FACE8(game, object, &pair, first, second, start_x, start_y, end_x, end_y);
 }
 
 } // namespace gt::game

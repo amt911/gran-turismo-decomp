@@ -42,7 +42,7 @@ struct PropertyHandles {
 // A string property (a0 the output slot, a1 kept for the filler, a2 the mode, a3 a holder): reading copies the string field at object +
 // `field` into the result slot (0x08A042F4); writing copies the holder's string into the slot at sp + 0xC (0x08A03E58), asks the object
 // for the handle (a1 as the caller had it) and hands the string's characters to its virtual +0x1BC (null message `null_string_message`).
-u32 string_property(Game &game, u32 out, u32 caller_a1, u32 mode, u32 holder, const PropertyHandles &handles, u32 field, u32 null_string_message) {
+u32 string_property(Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder, const PropertyHandles &handles, u32 field, u32 null_string_message) {
     u32 answer = 0u;
     GT_FRAME(0x30u);
     if (mode == 0u) {
@@ -63,7 +63,7 @@ u32 string_property(Game &game, u32 out, u32 caller_a1, u32 mode, u32 holder, co
     GT_LOCAL(u32, text_slot, 0xCu);
     func_08A03E58(game, &text_slot, holder);
     GT_LOCAL(u32, handle_slot, 0u);
-    call_address(game, handles.fill_handle, {address_of(handle_slot), caller_a1});
+    call_address(game, handles.fill_handle, {address_of(handle_slot), filler_argument});
     const u32 object = handle_slot;
     if (object == 0u) {
                           u32 message = handles.null_object_message; gt_core_null_object_check(game);
@@ -86,7 +86,7 @@ u32 set_string_field(Game &game, u32 self, u32 text, u32 field, u32 flag) {
     u32 answer_3 = 0u;
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 vtable = 0u;
     constexpr u32 kEmptyStreamText = &g_08D74FD0;
     GT_FRAME(0x30u);
     const u32 field_address = self + field;
@@ -121,8 +121,8 @@ u32 set_string_field(Game &game, u32 self, u32 text, u32 field, u32 flag) {
             if (remaining <= 0) func_08B8542C(game, representation);
         }
     }
-    kept_v1 = word(game, self);
-    answer_3 = word(game, kept_v1 + 0x230u);
+    vtable = word(game, self);
+    answer_3 = word(game, vtable + 0x230u);
     return call_pointer(game, answer_3, {self, 1u}).v0;
 }
 
@@ -134,7 +134,7 @@ void set_string_field_void(Game &game, u32 self, u32 text, u32 field, u32 flag) 
     u32 answer_3 = 0u;
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 vtable = 0u;
     constexpr u32 kEmptyStreamText = &g_08D74FD0;
     GT_FRAME(0x30u);
     const u32 field_address = self + field;
@@ -169,8 +169,8 @@ void set_string_field_void(Game &game, u32 self, u32 text, u32 field, u32 flag) 
             if (remaining <= 0) func_08B8542C(game, representation);
         }
     }
-    kept_v1 = word(game, self);
-    answer_3 = word(game, kept_v1 + 0x230u);
+    vtable = word(game, self);
+    answer_3 = word(game, vtable + 0x230u);
     call_pointer(game, answer_3, {self, 1u});
 }
 
@@ -210,16 +210,16 @@ GT_FUNCTION(0x0880A130u, func_0880A130, Word, (Game &game, Ptr<Object_08808D54> 
     return register_script_object(game, self, {text_08C98254, 0x08A003B4u, 0x0880A464u, 0x08B87108u, text_08C98264, 0x08809E90u, text_08C9826C, 0x08809DFCu});
 }
 
-GT_FUNCTION(0x089804F8u, func_089804F8, Word, (Game &game, u32 out, u32 caller_a1, u32 mode, u32 holder)) {
-    return string_property(game, out, caller_a1, mode, holder, {0x0897E844u, text_08CA3400, 0u}, 0x100u, text_08CA36A8);
+GT_FUNCTION(0x089804F8u, func_089804F8, Word, (Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder)) {
+    return string_property(game, out, filler_argument, mode, holder, {0x0897E844u, text_08CA3400, 0u}, 0x100u, text_08CA36A8);
 }
 
-GT_FUNCTION(0x0898B318u, func_0898B318, Word, (Game &game, u32 out, u32 caller_a1, u32 mode, u32 holder)) {
-    return string_property(game, out, caller_a1, mode, holder, {0x089896CCu, text_08CA39F0, 0u}, 0x100u, text_08CA3C54);
+GT_FUNCTION(0x0898B318u, func_0898B318, Word, (Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder)) {
+    return string_property(game, out, filler_argument, mode, holder, {0x089896CCu, text_08CA39F0, 0u}, 0x100u, text_08CA3C54);
 }
 
-GT_FUNCTION(0x0898E480u, func_0898E480, Word, (Game &game, u32 out, u32 caller_a1, u32 mode, u32 holder)) {
-    return string_property(game, out, caller_a1, mode, holder, {0x0898E170u, text_08CA3CB8, 0u}, 0x140u, text_08CA3CF4);
+GT_FUNCTION(0x0898E480u, func_0898E480, Word, (Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder)) {
+    return string_property(game, out, filler_argument, mode, holder, {0x0898E170u, text_08CA3CB8, 0u}, 0x140u, text_08CA3CF4);
 }
 
 GT_FUNCTION(0x089E2F88u, func_089E2F88, Void, (Game &game, u32 self, u32 text)) {

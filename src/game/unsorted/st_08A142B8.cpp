@@ -26,9 +26,9 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08A142B8;
 
-// Tail call to 0x08B7C830 with a0 = a0 + 0x10D, a1 = *a1 and a2 = 0x80.
-GT_FUNCTION(0x08A142B8u, func_08A142B8, Void, (Game &game, Ptr<Object_08A142B8> base, Ptr<Object_08A142B8_1> a1)) {
-    const Ptr<u8> entry = a1->f0;
+// Tail call to 0x08B7C830 with a0 = a0 + 0x10D, object = *object and a2 = 0x80.
+GT_FUNCTION(0x08A142B8u, func_08A142B8, Void, (Game &game, Ptr<Object_08A142B8> base, Ptr<Object_08A142B8_1> object)) {
+    const Ptr<u8> entry = object->f0;
     func_08B7C830(game, address_of(base->f10D), entry, 0x80u);
 }
 

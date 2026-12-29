@@ -38,8 +38,8 @@ using namespace structured;
 using namespace st_08875860;
 
 // Forwards to 0x088756F0 with the first argument and 0x08C9FF6C in place of the second; the original second argument moves to a2.
-GT_FUNCTION(0x08875860u, func_08875860, Word, (Game &game, Ptr<Object_088756F0> a0, Ptr<u8> a1)) {
-    return func_088756F0(game, a0, text_08C9FF6C, a1);
+GT_FUNCTION(0x08875860u, func_08875860, Word, (Game &game, Ptr<Object_088756F0> owner, Ptr<u8> qualifier_argument)) {
+    return func_088756F0(game, owner, text_08C9FF6C, qualifier_argument);
 }
 
 // Looks up the object held at *self through 0x0886B010 and, when found, tail-calls 0x0886B060 on it.
@@ -69,26 +69,26 @@ GT_FUNCTION(0x088758C0u, func_088758C0, Void, (Game &game, Ptr<Object_088758C0> 
 }
 
 // Tail-calls 0x08876188 with the caller's first two arguments and flags (1, 0).
-GT_FUNCTION(0x08876B50u, func_08876B50, Void, (Game &game, u32 a0, u32 a1)) {
-    func_08876188(game, a0, a1, 1u, 0u);
+GT_FUNCTION(0x08876B50u, func_08876B50, Void, (Game &game, u32 object, u32 arguments)) {
+    func_08876188(game, object, arguments, 1u, 0u);
 }
 
 // Tail-calls 0x08876188 with the caller's first two arguments and flags (0, 0).
-GT_FUNCTION(0x08876B5Cu, func_08876B5C, Void, (Game &game, u32 a0, u32 a1)) {
-    func_08876188(game, a0, a1, 0u, 0u);
+GT_FUNCTION(0x08876B5Cu, func_08876B5C, Void, (Game &game, u32 object, u32 arguments)) {
+    func_08876188(game, object, arguments, 0u, 0u);
 }
 
 // Tail-calls 0x08876188 with the caller's first two arguments and flags (0, 1).
-GT_FUNCTION(0x08876B68u, func_08876B68, Void, (Game &game, u32 a0, u32 a1)) {
-    func_08876188(game, a0, a1, 0u, 1u);
+GT_FUNCTION(0x08876B68u, func_08876B68, Void, (Game &game, u32 object, u32 arguments)) {
+    func_08876188(game, object, arguments, 0u, 1u);
 }
 
 // Builds a text and its number through 0x08B77BFC; when the count at frame+0xC is positive passes it to owner->[0] through
 // 0x0886D3AC, then releases the text.
-GT_FUNCTION(0x088788A4u, func_088788A4, Void, (Game &game, Ptr<Object_088788A4> owner, u32 a1)) {
+GT_FUNCTION(0x088788A4u, func_088788A4, Void, (Game &game, Ptr<Object_088788A4> owner, u32 source_text)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
-    func_08AB85F0(game, text, a1);
+    func_08AB85F0(game, text, source_text);
     const Ptr<Object_08838DA8_1> first = func_08AB856C(game, text);
     const Ptr<s8> second = func_08AB856C(game, text);
     const u32 number = func_08B77BFC(game, second);

@@ -21,13 +21,13 @@ GT_FUNCTION(0x08A4A2DCu, pdistd_GetHeapTotalSize, Void, (Game &)) {
 GT_FUNCTION(0x08A4A2E4u, pdistd_DumpMemoryBlock, Void, (Game &)) {
 }
 
-// 0x08A4A350 (a1 = a signed count, a2 = a pointer to the holder): 1000, or with a count above zero the virtual at
-// +0x3C of the object at *a2 (0x08CAED38 names it when that is null); the answer goes to 0x08B2E2B8 as a0.
-GT_FUNCTION(0x08A4A350u, pdistd_DelayThread, Word, (Game &game, u32, u32 a1, Ptr<Object_08A4A350_2> a2)) {
+// 0x08A4A350 (count = a signed count, holder = a pointer to the holder): 1000, or with a count above zero the virtual at
+// +0x3C of the object at *holder (0x08CAED38 names it when that is null); the answer goes to 0x08B2E2B8 as a0.
+GT_FUNCTION(0x08A4A350u, pdistd_DelayThread, Word, (Game &game, u32, u32 count, Ptr<Object_08A4A350_2> holder)) {
     GT_FRAME(0x10u);
     u32 value = 0x3E8u;
-    if (static_cast<s32>(a1) > 0) {
-        const Ptr<Object_08A4A350_object> object = a2->f0;
+    if (static_cast<s32>(count) > 0) {
+        const Ptr<Object_08A4A350_object> object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         value = call_pointer(game, object->f0->f3C, {object}).v0;
     }

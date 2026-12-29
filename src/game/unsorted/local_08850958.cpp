@@ -21,10 +21,10 @@ u32 call_value(Game &game, u32 object) {
 
 } // namespace
 
-GT_FUNCTION(0x08850958u, adhoc_init_04B808_getGearRatioTuningRange, Word, (Game &game, u32 a0, u32, u32, Ptr<Object_08850958_3> argv)) {
+GT_FUNCTION(0x08850958u, adhoc_init_04B808_getGearRatioTuningRange, Word, (Game &game, u32 destination, u32, u32, Ptr<Object_08850958_3> argv)) {
     GT_FRAME(0xA0u);
     GT_LOCAL(u32, local_8, 8u);
-    put(game, frame.at(0x60u), a0);
+    put(game, frame.at(0x60u), destination);
     Ptr<Object_08850958_object> object = argv->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 count = call_value(game, object);

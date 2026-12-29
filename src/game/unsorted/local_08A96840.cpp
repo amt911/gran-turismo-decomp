@@ -28,13 +28,13 @@ u32 load_field(Runtime &rt, u32 address, FieldKind kind) {
 }
 
 // The Adhoc comparison family: `this + 0x14` holds the left operand (signed byte/half for lb/lh, unsigned for lbu/lhu, a word
-// for lw); a3 is a holder whose word 0 is the right operand; its vtable slot is called with (object). The two are compared
+// for lw); arguments is a holder whose word 0 is the right operand; its vtable slot is called with (object). The two are compared
 // (xor ==/!= 0, `>=` in the field's own signedness, or multiplied), an Adhoc bool/int/day object is built into a stack holder,
 // and the caller's holder (a1) is reset from it. `emit` is one of new_bool_object / new_integer_object / new_day_object.
-u32 compare_field(Game &game, u32 self, u32 out, u32 a3, u32 slot, FieldKind kind, CompareOp op, u32 message, u32 emit) {
+u32 compare_field(Game &game, u32 self, u32 out, u32 arguments, u32 slot, FieldKind kind, CompareOp op, u32 message, u32 emit) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 object = word(game, a3);
+    const u32 object = word(game, arguments);
     const u32 field = load_field(game, self + 0x14u, kind);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 table = word(game, object);
@@ -60,12 +60,12 @@ u32 compare_field(Game &game, u32 self, u32 out, u32 a3, u32 slot, FieldKind kin
 
 } // namespace
 
-GT_FUNCTION(0x08A96840u, func_08A96840, Word, (Game &game, u32 self, u32 out, u32, u32 a3)) {
-    return compare_field(game, self, out, a3, 0x34u, FieldKind::Byte, CompareOp::FieldAtLeast, text_08CB21E8, 0x08A97A6Cu);
+GT_FUNCTION(0x08A96840u, func_08A96840, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
+    return compare_field(game, self, out, arguments, 0x34u, FieldKind::Byte, CompareOp::FieldAtLeast, text_08CB21E8, 0x08A97A6Cu);
 }
 
-GT_FUNCTION(0x08AB2158u, func_08AB2158, Word, (Game &game, u32 self, u32 out, u32, u32 a3)) {
-    return compare_field(game, self, out, a3, 0x44u, FieldKind::UnsignedByte, CompareOp::FieldAtLeast, text_08CB3AF0, 0x08A97A6Cu);
+GT_FUNCTION(0x08AB2158u, func_08AB2158, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
+    return compare_field(game, self, out, arguments, 0x44u, FieldKind::UnsignedByte, CompareOp::FieldAtLeast, text_08CB3AF0, 0x08A97A6Cu);
 }
 
 } // namespace gt::game

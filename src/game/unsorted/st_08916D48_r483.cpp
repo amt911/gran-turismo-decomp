@@ -32,14 +32,14 @@ using namespace st_08916D48_r483;
 // Updates the object's helper (+4) from a source and a provider (virtual +0x6C fills a frame point): re-keys the helper when
 // the source's handle (+0xC, virtual +8) changed, averages the provider's point into the helper, and forwards the results to
 // an optional receiver (t0). a2 is the flag that gates the whole update.
-GT_FUNCTION(0x08916D48u, func_08916D48, Void, (Game &game, Ptr<Object_08916AC0> self, Ptr<Object_08916D48_1> source, u32 flag, Ptr<Object_08916AC0_1> provider, Ptr<Object_08916D48_4> receiver, u32 a5)) {
+GT_FUNCTION(0x08916D48u, func_08916D48, Void, (Game &game, Ptr<Object_08916AC0> self, Ptr<Object_08916D48_1> source, u32 flag, Ptr<Object_08916AC0_1> provider, Ptr<Object_08916D48_4> receiver, u32 update_argument)) {
     GT_FRAME(0x30u);
     if (flag == 0u) return;
     if (provider == 0u) return;
     const Ptr<Object_0890B014> helper = address_of(self->f4);
     const u32 handle = source->fC;
     if (handle != 0u) {
-        const u32 key = call_virtual(game, handle, 8u, {handle, source, flag, provider, receiver, a5}).v0;
+        const u32 key = call_virtual(game, handle, 8u, {handle, source, flag, provider, receiver, update_argument}).v0;
         const bool stale = self->f14 == 0u || key != self->f10;
         if (stale) {
             func_0890AF70(game);

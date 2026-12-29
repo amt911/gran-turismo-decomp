@@ -10,8 +10,8 @@ using namespace structured;
 
 namespace {
 
-u32 held_object(Game &game, u32 a1, u32 holder) {
-    func_0880F0C0(game, holder, a1);
+u32 held_object(Game &game, u32 source, u32 holder) {
+    func_0880F0C0(game, holder, source);
     const u32 object = word(game, holder);
     if (object == 0u) (void)gt_core_null_object_check(game);
     return object;
@@ -20,21 +20,20 @@ u32 held_object(Game &game, u32 a1, u32 holder) {
 } // namespace
 
 // func_0880F1A8(): func_0880DE40(object->+0xE8) on the held object.
-GT_FUNCTION(0x0880F1A8u, func_0880F1A8, Word, (Game &game, u32, u32 a1)) {
+GT_FUNCTION(0x0880F1A8u, func_0880F1A8, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_0880F1A8_object> object = held_object(game, a1, address_of(local_0));
+    const Ptr<Object_0880F1A8_object> object = held_object(game, source, address_of(local_0));
     func_0880DE40(game, object->fE8);
     return gt_core_holder_destroy(game, &local_0);
 }
 
 // func_0880F27C(): clears the byte at (object->+0xE8)+8 on the held object.
-GT_FUNCTION(0x0880F27Cu, func_0880F27C, Word, (Game &game, u32, u32 a1)) {
-    Ptr<Object_0880F27C_answer> answer = 0u;
+GT_FUNCTION(0x0880F27Cu, func_0880F27C, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_0880F27C_object> object = held_object(game, a1, address_of(local_0));
-    answer = object->fE8;
+    const Ptr<Object_0880F27C_object> object = held_object(game, source, address_of(local_0));
+    const Ptr<Object_0880F27C_answer> answer = object->fE8;
     answer->f8 = 0u;
     return gt_core_holder_destroy(game, &local_0);
 }

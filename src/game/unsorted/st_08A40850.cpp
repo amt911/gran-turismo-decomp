@@ -64,11 +64,11 @@ GT_FUNCTION(0x08A42364u, func_08A42364, Word, (Game &game)) {
 
 // For a positive count (argument 2): builds a text from the object in *object_slot (argument 3) through its virtual +0xC,
 // and stores the holder that 0x08A6D2D4 makes from it in the owner (argument 0). The temporaries are released.
-GT_FUNCTION(0x08A424A0u, func_08A424A0, Void, (Game &game, u32 owner, u32 a1, s32 count, Ptr<Object_08A424A0_3> object_slot)) {
+GT_FUNCTION(0x08A424A0u, func_08A424A0, Void, (Game &game, u32 owner, u32 source, s32 count, Ptr<Object_08A424A0_3> object_slot)) {
     GT_FRAME(0x40u);
     if (count <= 0) return;
     GT_LOCAL(u32, holder, 8u);
-    func_08A40CF8(game, &holder, a1);
+    func_08A40CF8(game, &holder, source);
     const Ptr<Object_08A40BF8> entry = holder;
     if (entry == 0u) gt_core_null_object_check(game);
     const u32 object = object_slot->f0;
@@ -121,10 +121,10 @@ GT_FUNCTION(0x08A44704u, func_08A44704, Word, (Game &game)) {
 
 // For a buffer (argument 0) with data at +0x14, hands the data, argument 1 and the size at +0x18 less one to 0x08B7C830.
 // Without data it returns 0.
-GT_FUNCTION(0x08A44710u, func_08A44710, Void, (Game &game, Ptr<Object_08A44710> buffer, Ptr<u8> a1)) {
+GT_FUNCTION(0x08A44710u, func_08A44710, Void, (Game &game, Ptr<Object_08A44710> buffer, Ptr<u8> src)) {
     const Ptr<u8> data = buffer->f14;
     if (data == 0u) return;
-    func_08B7C830(game, data, a1, buffer->f18 - 1u);
+    func_08B7C830(game, data, src, buffer->f18 - 1u);
 }
 
 } // namespace gt::game

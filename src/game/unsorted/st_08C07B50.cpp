@@ -61,8 +61,8 @@ GT_FUNCTION(0x08C07B50u, func_08C07B50, Void, (Game &game, Ptr<Object_08C07B50> 
 // Looks up the first virtual through the slots at self+0x14/0x18 on *base, feeds the result to the second slot
 // pair at +0x1C/0x20, copies word(selected+0x10) into a 0x10-byte holder at sp+0x10, moves it into *destination
 // and destroys the temporary. Arguments: self, destination holder, base pointer.
-GT_FUNCTION(0x08C08C6Cu, func_08C08C6C, Word, (Game &game, Ptr<Object_08C08C6C> self, u32 destination, Ptr<Object_08C08C6C_2> a2)) {
-    const u32 base = a2->f0;
+GT_FUNCTION(0x08C08C6Cu, func_08C08C6C, Word, (Game &game, Ptr<Object_08C08C6C> self, u32 destination, Ptr<Object_08C08C6C_2> object)) {
+    const u32 base = object->f0;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08BEFE64_1, local_10, 0x10u);
@@ -146,8 +146,8 @@ GT_FUNCTION(0x08C12584u, func_08C12584, Void, (Game &game, Ptr<Object_08C12584> 
 
 // Same two virtual lookups and temporary-holder move as 08C08C6C, on the same slot layout of self.
 // Arguments: self, destination holder, base pointer.
-GT_FUNCTION(0x08C13080u, func_08C13080, Word, (Game &game, Ptr<Object_08C13080> self, u32 destination, Ptr<Object_08C13080_2> a2)) {
-    const u32 base = a2->f0;
+GT_FUNCTION(0x08C13080u, func_08C13080, Word, (Game &game, Ptr<Object_08C13080> self, u32 destination, Ptr<Object_08C13080_2> object)) {
+    const u32 base = object->f0;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08BEFE64_1, local_10, 0x10u);

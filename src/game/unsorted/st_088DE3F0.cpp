@@ -95,8 +95,8 @@ GT_FUNCTION(0x088DF394u, func_088DF394, Word, (Game &game, Ptr<Object_08865F04_2
 // Sets self up for a key: 0x088D4824(self + 4, arg1), 0x088DF790(self), 0x088D5028(self + 4, *(self + 0x130) + 0x5C),
 // then checks 0x088D4C9C(self + 4) (returning 0 early on 0x088DC1F0 == 0 or 0x088E4EF8 == 0), drives the handler at
 // self + 0x148, updates self's state, sets up the race-type objects and returns 0x088DC32C(self, flag, 1).
-GT_FUNCTION(0x088DFB68u, func_088DFB68, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_0885BE70_1> arg1, u32 key, u32, u32 a4)) {
-    const u32 flag = a4 & 0xFFu;
+GT_FUNCTION(0x088DFB68u, func_088DFB68, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_0885BE70_1> arg1, u32 key, u32, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08861CB0_1> inner = address_of(self->f4[0u]);
     GT_FRAME(0x20u);
     func_088D4824(game, inner, arg1);

@@ -15,19 +15,16 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x089401FCu, func_089401FC, Void, (Game &game, Ptr<Car> a0)) {
-    Ptr<CarState> answer = 0u;
-    float kept_f0 = 0.0f;
-    answer = a0->state;
-    kept_f0 = answer->f714;
-    bits(answer->f718) = bits_of(kept_f0);
+GT_FUNCTION(0x089401FCu, func_089401FC, Void, (Game &game, Ptr<Car> self)) {
+    const Ptr<CarState> answer = self->state;
+    const float source_value = answer->f714;
+    bits(answer->f718) = bits_of(source_value);
 }
 
-GT_FUNCTION(0x0894020Cu, func_0894020C, Void, (Game &game, Ptr<Car> a0, float f0)) {
-    Ptr<CarState> answer = 0u;
-    answer = a0->state;
-    bits(answer->f714) = bits_of(f0);
-    func_089401FC(game, a0);
+GT_FUNCTION(0x0894020Cu, func_0894020C, Void, (Game &game, Ptr<Car> self, float value)) {
+    const Ptr<CarState> answer = self->state;
+    bits(answer->f714) = bits_of(value);
+    func_089401FC(game, self);
 }
 
 GT_FUNCTION(0x08940BA8u, func_08940BA8, Void, (Game &game, Ptr<Car> self)) {
@@ -236,19 +233,17 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
 
 // Scales four floats in place: the a0 and a2 words by f13, the a1 and a3 words by f12, updating f13
 // and f12 to the products.
-GT_FUNCTION(0x08941750u, func_08941750, Void, (Game &game, Ptr<float> a, Ptr<float> b, Ptr<float> c, Ptr<float> d, float f0, float f1)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = hot::psp_mul(*a, f1);
-    bits(*a) = bits_of(kept_f1);
-    kept_f0 = *c;
-    const float next_f1 = hot::psp_mul(f1, kept_f0);
-    bits(*c) = bits_of(next_f1);
-    kept_f0 = hot::psp_mul(*b, f0);
-    bits(*b) = bits_of(kept_f0);
-    kept_f1 = *d;
-    const float next_f0 = hot::psp_mul(f0, kept_f1);
-    bits(*d) = bits_of(next_f0);
+GT_FUNCTION(0x08941750u, func_08941750, Void, (Game &game, Ptr<float> a, Ptr<float> b, Ptr<float> c, Ptr<float> d, float factor, float scale)) {
+    float operand_value = hot::psp_mul(*a, scale);
+    bits(*a) = bits_of(operand_value);
+    float product_value = *c;
+    const float scaled_scale_product = hot::psp_mul(scale, product_value);
+    bits(*c) = bits_of(scaled_scale_product);
+    product_value = hot::psp_mul(*b, factor);
+    bits(*b) = bits_of(product_value);
+    operand_value = *d;
+    const float scaled_factor_product = hot::psp_mul(factor, operand_value);
+    bits(*d) = bits_of(scaled_factor_product);
 }
 
 // 0x089418AC: stores whether the byte at 0x08CDE656 is set (0 or 1) at 0x08CF2A48. When it is, the four bytes of each of the two
@@ -370,9 +365,9 @@ GT_FUNCTION(0x089419D8u, func_089419D8, Void, (Game &game, Ptr<Object_0893D6A4> 
 
 // func_0894268C(this, row, column) -> &this->slots[table[row / 2][column]] (slots of 0x268 bytes at
 // +0x4A8; the byte table, rows of 0x18, at +0x1318).
-GT_FUNCTION(0x0894268Cu, func_0894268C, Word, (Game &game, Ptr<CarRecord> self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x0894268Cu, func_0894268C, Word, (Game &game, Ptr<CarRecord> self, u32 a1, u32 column)) {
     const auto row = static_cast<u32>(static_cast<s32>(a1) >> 1);
-    const u32 slot = u8_at(game, self + row * 0x18u + a2 + 0x1318u);
+    const u32 slot = u8_at(game, self + row * 0x18u + column + 0x1318u);
     return self + slot * 0x268u + 0x4A8u;
 }
 

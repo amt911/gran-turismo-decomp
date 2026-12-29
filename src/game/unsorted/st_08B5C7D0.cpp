@@ -15,9 +15,9 @@ namespace gt::game {
 using namespace structured;
 
 // Forwards a0 and t1 to 0x08C7464C and returns a0.
-GT_FUNCTION(0x08B608A0u, func_08B608A0, Word, (Game &game, u32 value, u32, u32, u32, u32, u32 a5)) {
+GT_FUNCTION(0x08B608A0u, func_08B608A0, Word, (Game &game, u32 value, u32, u32, u32, u32, u32 source)) {
     GT_FRAME(0x10u);
-    func_08C7464C(game, value, a5);
+    func_08C7464C(game, value, source);
     return value;
 }
 
@@ -58,25 +58,20 @@ GT_FUNCTION(0x08B60FA4u, func_08B60FA4, Void, (Game &game, Ptr<Object_08B60F40> 
     func_08B64654(game, self);
 }
 
-// (a0, a1, a2 = count, a3, t0): when count is non-zero, 0x08B61484(0x08B61664(a0), a1, count) is the answer if it differs
-// from count; otherwise 0x08B61484(0x08B61664(a0), a3, t0) is added to the total.
-GT_FUNCTION(0x08B617E4u, func_08B617E4, Word, (Game &game, Ptr<Object_08B61528> a0, Ptr<Object_0880D054_2> a1, u32 a2, Ptr<u8> a3, u32 a4)) {
-    const Ptr<Object_08B61528> target = a0;
-    const Ptr<Object_0880D054_2> first_pointer = a1;
-    const u32 count = a2;
-    const Ptr<u8> second_pointer = a3;
-    const u32 second_count = a4;
+// When `first_count` is not zero, what 0x08B61484 answers for the first data on the stream of `self` is returned if it differs
+// from `first_count`; otherwise what it answers for the second data is added to the total.
+GT_FUNCTION(0x08B617E4u, func_08B617E4, Word, (Game &game, Ptr<Object_08B61528> self, Ptr<Object_0880D054_2> first_data, u32 first_count, Ptr<u8> second_data, u32 second_count)) {
     GT_FRAME(0x20u);
     u32 total = 0u;
-    if (count != 0u) {
-        const u32 stream = func_08B61664(game, pointer_cast<Object_08B61664>(target));
-        total = func_08B61484(game, stream, first_pointer, count);
-        if (total != count) {
+    if (first_count != 0u) {
+        const u32 stream = func_08B61664(game, pointer_cast<Object_08B61664>(self));
+        total = func_08B61484(game, stream, first_data, first_count);
+        if (total != first_count) {
             return total;
         }
     }
-    const u32 stream = func_08B61664(game, pointer_cast<Object_08B61664>(target));
-    total += func_08B61484(game, stream, second_pointer, second_count);
+    const u32 stream = func_08B61664(game, pointer_cast<Object_08B61664>(self));
+    total += func_08B61484(game, stream, second_data, second_count);
     return total;
 }
 

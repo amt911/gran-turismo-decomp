@@ -74,10 +74,10 @@ u32 divide_field_by_virtual(Game &game, u32 self, u32 out, u32 pointer, u32 guar
 } // namespace
 
 // 0x0887EA84: builds the sub-object at +0x70 of a0 from a fresh object, then the function-local static at 0x08D75DF0.
-GT_FUNCTION(0x0887EA84u, func_0887EA84, Void, (Game &game, Ptr<Object_0887E8F0> self, Ptr<u8> a1, u32 a2)) {
+GT_FUNCTION(0x0887EA84u, func_0887EA84, Void, (Game &game, Ptr<Object_0887E8F0> self, Ptr<u8> name, u32 index)) {
     {
         GT_FRAME(0x20u);
-        func_0886AD04(game, pointer_cast<Object_08854CAC>(self), a1, a2);
+        func_0886AD04(game, pointer_cast<Object_08854CAC>(self), name, index);
         self->f0 = methods_08CC10C8;
         const Ptr<Object_0886AAA4_1> obj = static_cast<u32>(func_08B62344(game, 0x14u));
         func_08881248(game, pointer_cast<Object_08880468>(obj));

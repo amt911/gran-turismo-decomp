@@ -147,14 +147,14 @@ GT_FUNCTION(0x08C48CDCu, func_08C48CDC, Void, (Game &game, Ptr<Object_08C48CDC> 
     func_08C46DAC(game, node, end_index, self, node);
 }
 
-// --- 0x08C48FC4: inserts the halfword index a1 into the sorted run that ends at a0, comparing against the floats at
-// +0x98 of the records *(a2) (a count, times four) in the table *(a2 + 4) index by record index. The run is walked
+// --- 0x08C48FC4: inserts the halfword index inserted_index into the sorted run that ends at a0, comparing against the floats at
+// +0x98 of the records *(object) (a count, times four) in the table *(object + 4) index by record index. The run is walked
 // backwards from a0 - 2, shifting a neighbour up while the new element's float is below it. v0 = the last
 // neighbour's record address (table + neighbour * 0xF0 + count * 4), as the original leaves it.
-GT_FUNCTION(0x08C48FC4u, func_08C48FC4, Void, (Game &game, Ptr<u16> end, u32 a1, Ptr<Object_08C48FC4_2> a2)) {
-    const u32 index = static_cast<u32>(static_cast<s32>(static_cast<s16>((a1))));
-    const u32 count_offset = a2->f0 << 2u;
-    const Ptr<Object_08C48FC4_table_base> table_base = a2->f4;
+GT_FUNCTION(0x08C48FC4u, func_08C48FC4, Void, (Game &game, Ptr<u16> end, u32 inserted_index, Ptr<Object_08C48FC4_2> object)) {
+    const u32 index = static_cast<u32>(static_cast<s32>(static_cast<s16>((inserted_index))));
+    const u32 count_offset = object->f0 << 2u;
+    const Ptr<Object_08C48FC4_table_base> table_base = object->f4;
     const u32 new_offset = (index << 8u) - (index << 4u);  // the asm's `sll 8` / `sll 4` difference
     Ptr<u16> hole = end;
     u32 position = end - 2u;
@@ -173,14 +173,14 @@ GT_FUNCTION(0x08C48FC4u, func_08C48FC4, Void, (Game &game, Ptr<u16> end, u32 a1,
     *hole = static_cast<u16>(index);  // the jr's delay slot
 }
 
-// 0x08C491E4 (a0 = the low end of a range of s16 indices, a1 = the high end, a2 = the pivot index as an s16,
+// 0x08C491E4 (a0 = the low end of a range of s16 indices, a1 = the high end, raw_pivot_index = the pivot index as an s16,
 // a3 = a descriptor whose word +0 is a fixed byte offset and whose word +4 holds the record table at its word 0):
 // one partition step of a sort over 0xF0-byte records keyed by the float at +0x98. The low index advances while
 // its key is below the pivot's and the high one steps back while the pivot's is below its key; when they cross the
 // answer is the low end, else the two indices are swapped and the walk repeats (the pivot key and its address stay
 // in registers; the table pointer is re-read after the stores). No frame: a leaf.
-GT_FUNCTION(0x08C491E4u, func_08C491E4, Word, (Game &game, Ptr<u16> begin, u32 high, u32 a2, Ptr<Object_08C491E4_3> descriptor)) {
-    const s32 pivot_index = static_cast<s16>(static_cast<u16>(a2));
+GT_FUNCTION(0x08C491E4u, func_08C491E4, Word, (Game &game, Ptr<u16> begin, u32 high, u32 raw_pivot_index, Ptr<Object_08C491E4_3> descriptor)) {
+    const s32 pivot_index = static_cast<s16>(static_cast<u16>(raw_pivot_index));
     const Ptr<Object_08C491E4_table_holder> table_holder = descriptor->f4;
     const u32 fixed = descriptor->f0 << 2;
     u32 table = table_holder->f0;
@@ -281,8 +281,8 @@ GT_FUNCTION(0x08C498D4u, func_08C498D4, Void, (Game &, u32 cursor, u32 last)) {
     while (cursor != last) cursor += 0x4u;
 }
 
-GT_FUNCTION(0x08C498E4u, func_08C498E4, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = methods_08CD79C8;
+GT_FUNCTION(0x08C498E4u, func_08C498E4, Word, (Game &game, Ptr<u32> self)) {
+    *self = methods_08CD79C8;
     return methods_08CD79C8;
 }
 
@@ -411,9 +411,9 @@ GT_FUNCTION(0x08C49EB8u, func_08C49EB8, Void, (Game &, u32 cursor, u32 last)) {
     while (cursor != last) cursor += 0x8u;
 }
 
-// Same copy as func_08C47104 (records from a0 up to a1 into a2, skipped while the destination is null); v0 = the destination after the last record.
-GT_FUNCTION(0x08C49EC8u, func_08C49EC8, Void, (Game &game, Ptr<Object_08C49EC8> a0, u32 end, Ptr<Object_08C49EC8_2> destination)) {
-    for (Ptr<Object_08C49EC8> source = a0; source != end; ++source) {
+// Same copy as func_08C47104 (records from value up to a1 into a2, skipped while the destination is null); v0 = the destination after the last record.
+GT_FUNCTION(0x08C49EC8u, func_08C49EC8, Void, (Game &game, Ptr<Object_08C49EC8> value, u32 end, Ptr<Object_08C49EC8_2> destination)) {
+    for (Ptr<Object_08C49EC8> source = value; source != end; ++source) {
         if (destination != 0u) {
             const u16 h0 = source->f0;
             const u16 h1 = source->f2;
@@ -451,8 +451,8 @@ GT_FUNCTION(0x08C49F74u, func_08C49F74, Void, (Game &game, Ptr<u8> source, u32 l
     }
 }
 
-GT_FUNCTION(0x08C4A9ECu, func_08C4A9EC, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = methods_08CD79C8;
+GT_FUNCTION(0x08C4A9ECu, func_08C4A9EC, Word, (Game &game, Ptr<u32> self)) {
+    *self = methods_08CD79C8;
     return methods_08CD79C8;
 }
 
@@ -541,22 +541,18 @@ GT_FUNCTION(0x08C4ACC8u, func_08C4ACC8, Word, (Game &, Ptr<Object_08C4ACC8> firs
 
 // func_08C4ACD0(v, s): v x= *s (three floats; *s is read again after each store, as the asm does).
 GT_FUNCTION(0x08C4ACD0u, func_08C4ACD0, Void, (Game &game, Ptr<Object_08BAE2B0> v, Ptr<float> s)) {
-    float kept_f0 = 0.0f;
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = *s;
-    kept_f0 = v->f0;
-    kept_f2 = v->f4;
-    kept_f3 = v->f8;
-    kept_f0 = hot::psp_mul(kept_f0, kept_f1);
-    v->f0 = kept_f0;
-    kept_f1 = *s;
-    kept_f2 = hot::psp_mul(kept_f2, kept_f1);
-    v->f4 = kept_f2;
-    kept_f0 = *s;
-    kept_f3 = hot::psp_mul(kept_f3, kept_f0);
-    v->f8 = kept_f3;
+    float factor = *s;
+    float x_component = v->f0;
+    float y_component = v->f4;
+    float z_component = v->f8;
+    x_component = hot::psp_mul(x_component, factor);
+    v->f0 = x_component;
+    factor = *s;
+    y_component = hot::psp_mul(y_component, factor);
+    v->f4 = y_component;
+    x_component = *s;
+    z_component = hot::psp_mul(z_component, x_component);
+    v->f8 = z_component;
 }
 
 // 0x08C4AD04 (a0 = source, a1 = end, a2 = destination): copies records of 0x70 bytes from [a0, a1) to a2 and answers the end of
@@ -598,11 +594,11 @@ GT_FUNCTION(0x08C4AD60u, func_08C4AD60, Void, (Game &game, Ptr<Object_08C4AD60> 
     }
 }
 
-// Fills the 0x18-byte records from a0 up to a1 (exclusive) with the six words at a2 (the same block in every record).
-// Does nothing when a0 == a1. v1 = the block's first word, v0 = its last (sixth) word, as last read.
-GT_FUNCTION(0x08C4AF5Cu, func_08C4AF5C, Void, (Game &game, Ptr<Object_08C4AF5C> a0, Ptr<Object_08C498C4_1> end, Ptr<Object_08C4AF5C_2> block)) {
-    if (end == a0) return;
-    Ptr<Object_08C4AF5C> record = a0;
+// Fills the 0x18-byte records from position up to a1 (exclusive) with the six words at a2 (the same block in every record).
+// Does nothing when position == a1. v1 = the block's first word, v0 = its last (sixth) word, as last read.
+GT_FUNCTION(0x08C4AF5Cu, func_08C4AF5C, Void, (Game &game, Ptr<Object_08C4AF5C> position, Ptr<Object_08C498C4_1> end, Ptr<Object_08C4AF5C_2> block)) {
+    if (end == position) return;
+    Ptr<Object_08C4AF5C> record = position;
     do {
         const u32 first = block->f0;
         const u32 second = block->f4;
@@ -645,13 +641,11 @@ GT_FUNCTION(0x08C4AFB4u, func_08C4AFB4, Void, (Game &game, Ptr<Object_08C4AF5C> 
 }
 
 GT_FUNCTION(0x08C4B014u, func_08C4B014, Void, (Game &game, Ptr<Object_08C4B014> dest, Ptr<Object_08BF0C9C_1> end, Ptr<Object_08C4B014_2> source)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     while (dest != end) {
-        answer = source->f0;
-        kept_v1 = source->f2;
+        const u32 answer = source->f0;
+        const u32 value = source->f2;
         dest->f0 = answer;
-        dest->f2 = kept_v1;
+        dest->f2 = value;
         ++dest;
     }
 }

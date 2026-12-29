@@ -76,18 +76,18 @@ GT_FUNCTION(0x088A2A64u, func_088A2A64, Word, (Game &game, Ptr<Object_088A0EB4> 
 }
 
 // -1.0, or when the member at self + 0x18 is set, what 0x08945EF8 gives for it (and argument 1) divided by 1000.
-GT_FUNCTION(0x088A3B24u, func_088A3B24, Float, (Game &game, Ptr<Object_088A3654> a0, u32 a1)) {
+GT_FUNCTION(0x088A3B24u, func_088A3B24, Float, (Game &game, Ptr<Object_088A3654> self, u32 query)) {
     GT_FRAME(0x10u);
-    const Ptr<Car> member = a0->f18;
+    const Ptr<Car> member = self->f18;
     if (member == 0u) return -1.0f;
-    const float value = func_08945EF8(game, member, a1);
+    const float value = func_08945EF8(game, member, query);
     return value / 1000.0f;
 }
 
 // Converts the table at (*holder)->0x4C8 + 0x1C30 (a count, then per-entry data) into floats at `out`: a header of 2 * count,
 // then 16 bytes per entry: two values over 100 and two halfwords over the largest halfword of the list at +0x1A (at least 1).
-GT_FUNCTION(0x088A5B3Cu, func_088A5B3C, Void, (Game &game, Ptr<Object_088A5B3C> a0, u32 out)) {
-    const Ptr<Object_088A5B3C_table> table = address_of(a0->f0->f4C8->f1C30);
+GT_FUNCTION(0x088A5B3Cu, func_088A5B3C, Void, (Game &game, Ptr<Object_088A5B3C> converted, u32 out)) {
+    const Ptr<Object_088A5B3C_table> table = address_of(converted->f0->f4C8->f1C30);
     const s32 count = table->f0;
     float largest = 1.0f;
     for (s32 i = 0; i < count; ++i) {
@@ -127,9 +127,9 @@ GT_FUNCTION(0x088A5E5Cu, func_088A5E5C, Void, (Game &game, Ptr<Object_0881AFA0_1
 }
 
 // True when the two objects have the same 64-bit car code.
-GT_FUNCTION(0x088A5F00u, func_088A5F00, Word, (Game &game, Ptr<Object_0881AFA0_1> a0, u32 other)) {
+GT_FUNCTION(0x088A5F00u, func_088A5F00, Word, (Game &game, Ptr<Object_0881AFA0_1> handle, u32 other)) {
     GT_FRAME(0x10u);
-    const u64 first = CarParameter_car_code(game, a0);
+    const u64 first = CarParameter_car_code(game, handle);
     const u64 second = CarParameter_car_code(game, other);
     return first == second ? 1u : 0u;
 }
@@ -191,21 +191,21 @@ GT_FUNCTION(0x088A6FB4u, func_088A6FB4, Void, (Game &game, Ptr<Object_088A61A4> 
 }
 
 // Constructs the car parameter object at `self`: vtable, its three records, version 0x65, and clears the fields from +0x4C0.
-GT_FUNCTION(0x088A7310u, func_088A7310, Void, (Game &game, Ptr<Object_088A5450> a0)) {
-    construct_car_parameter_319(game.rt, game.ctx, a0);
+GT_FUNCTION(0x088A7310u, func_088A7310, Void, (Game &game, Ptr<Object_088A5450> self)) {
+    construct_car_parameter_319(game.rt, game.ctx, self);
 }
 
 // The same construction as 0x088A7310 (the other copy of the constructor).
-GT_FUNCTION(0x088A73E4u, func_088A73E4, Void, (Game &game, Ptr<Object_088A5450> a0)) {
-    construct_car_parameter_319(game.rt, game.ctx, a0);
+GT_FUNCTION(0x088A73E4u, func_088A73E4, Void, (Game &game, Ptr<Object_088A5450> self)) {
+    construct_car_parameter_319(game.rt, game.ctx, self);
 }
 
 // Makes a new 0x4D8-byte car parameter (`kind` != 0 picks the other allocator and vtable 0x08CC2BE8), stores it in out[0]
 // and a static object, built on first use, in out[1]; then clears it.
-GT_FUNCTION(0x088A79ACu, func_088A79AC, Void, (Game &game, Ptr<Object_0881AFA0_1> out, u32 a1)) {
+GT_FUNCTION(0x088A79ACu, func_088A79AC, Void, (Game &game, Ptr<Object_0881AFA0_1> out, u32 kind_word)) {
     constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D75F28);
     constexpr Ptr<Object_08BAE120> shared = pointer_cast<Object_08BAE120>(&g_08D75F30);
-    const u32 kind = a1 & 0xFFu;
+    const u32 kind = kind_word & 0xFFu;
     {
         GT_FRAME(0x10u);
         u32 parameter;

@@ -96,9 +96,9 @@ GT_FUNCTION(0x08940328u, func_08940328, Void, (Game &game, Ptr<Car> writer, Ptr<
 
 // Builds a new record (0x08955300) for the object (argument 0): scale 1.0 at +0x5C, zeroed fields +0xA4..+0xB9, then
 // sets +0xB4, +0xB9, +0x5C and +0xB0 from the block at word(object) + 0x64 as 0x0895EA38 / 0x0895EA44 say.
-GT_FUNCTION(0x08940A98u, func_08940A98, Void, (Game &game, Ptr<Car> object, u32 a1)) {
+GT_FUNCTION(0x08940A98u, func_08940A98, Void, (Game &game, Ptr<Car> object, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08940A98_record> record = func_08955300(game, object, a1);
+    const Ptr<Object_08940A98_record> record = func_08955300(game, object, index);
     record->f5C = 1.0f;
     record->fA4 = 0u;
     record->fA8 = 1.0f;

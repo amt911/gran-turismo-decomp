@@ -30,8 +30,8 @@ u32 vector_scalar(Game &game, u32 scalar, u32 spare) {
 // Multiplies the current matrix by a rotation about one axis through the angle f12
 // (degrees; the angle is reduced modulo 4 turns of 0.25 with vf2iz, then vrot builds sine and cosine into two columns of the identity)
 // and marks what is out of date. v0 is the constant 0x3C360B61 (the angle scale, left by the original).
-u32 rotate_current_matrix(Game &game, Ptr<render::Matrices> block, float f0, u32 identity_column, u32 first_column, u32 first_pattern, u32 second_column, u32 second_pattern) {
-    const u32 angle = std::bit_cast<u32>(f0);
+u32 rotate_current_matrix(Game &game, Ptr<render::Matrices> block, float value, u32 identity_column, u32 first_column, u32 first_pattern, u32 second_column, u32 second_pattern) {
+    const u32 angle = std::bit_cast<u32>(value);
     const u32 matrix = block->top[block->stack];
     const u32 unsent = block->unsent_word | block->touches_unsent_word;
     vfpu::move_to(game.ctx, angle, 0x08u);
@@ -123,10 +123,10 @@ GT_FUNCTION(0x08B55BC0u, func_08B55BC0, Word, (Game &game, Ptr<render::Matrices>
 
 // Builds in a0 a 4x4 orthographic projection matrix from left/right (f12, f13), top/bottom (f14, f15) and the two depth
 // planes (f16, f17).
-GT_FUNCTION(0x08B55E30u, func_08B55E30, Void, (Game &game, Ptr<Object_08B55E30> matrix, float f0, float f1, float f2, float f3, float f4, float f5)) {
-    const float x0 = f0, x1 = f1;
-    const float y0 = f2, y1 = f3;
-    const float z0 = f4, z1 = f5;
+GT_FUNCTION(0x08B55E30u, func_08B55E30, Void, (Game &game, Ptr<Object_08B55E30> matrix, float left, float value, float bottom, float top, float nearest, float farthest)) {
+    const float x0 = left, x1 = value;
+    const float y0 = bottom, y1 = top;
+    const float z0 = nearest, z1 = farthest;
     const float one = g_08CB61B0;
     const float inverse_x = one / (x0 - x1);
     const float inverse_y = one / (y0 - y1);
@@ -145,10 +145,10 @@ GT_FUNCTION(0x08B55E30u, func_08B55E30, Void, (Game &game, Ptr<Object_08B55E30> 
 }
 
 // self (a0): builds a 0x50-byte frame buffer with 0x08B55E30(sp) and passes it to 0x08B566E0(self, sp).
-GT_FUNCTION(0x08B55EC0u, func_08B55EC0, Void, (Game &game, Ptr<render::Matrices> self, float f0, float f1, float f2, float f3, float f4, float f5)) {
+GT_FUNCTION(0x08B55EC0u, func_08B55EC0, Void, (Game &game, Ptr<render::Matrices> self, float left, float value, float bottom, float top, float nearest, float farthest)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B55E30, local_0, 0u);
-    func_08B55E30(game, &local_0, f0, f1, f2, f3, f4, f5);
+    func_08B55E30(game, &local_0, left, value, bottom, top, nearest, farthest);
     func_08B566E0(game, self, address_of(local_0));
 }
 
@@ -160,8 +160,8 @@ GT_FUNCTION(0x08B55EF4u, PspLists_orthographic, Void, (Game &game, float left, f
 // 0x08B55F14 (a0 = an object, f12 = degrees): the 4x4 matrix at +0xD00 + 4 * word(+0xD10) is multiplied by a rotation about
 // the third axis (the angle in quarter turns, reduced modulo 4 first: vrot gives the sine and cosine in C000 / C010, C020 and
 // C030 are the unit vectors) and stored back; the words at +0xD18 / +0xD1C are OR'ed with +0xD20 / +0xD24. v0 = 0x3C360B61.
-GT_FUNCTION(0x08B55F14u, func_08B55F14, Word, (Game &game, Ptr<render::Matrices> self, float f0)) {
-    const u32 angle_bits = std::bit_cast<u32>(f0);
+GT_FUNCTION(0x08B55F14u, func_08B55F14, Word, (Game &game, Ptr<render::Matrices> self, float angle)) {
+    const u32 angle_bits = std::bit_cast<u32>(angle);
     const u32 index = self->stack;
     const u32 flags_a = self->unsent_word;
     const u32 extra_a = self->touches_unsent_word;
@@ -194,8 +194,8 @@ GT_FUNCTION(0x08B55FB0u, PspLists_rotate_z, Word, (Game &game, float angle)) {
 }
 
 // Rotates the current matrix of the stack at a0 by f12 degrees and marks it dirty.
-GT_FUNCTION(0x08B55FD0u, func_08B55FD0, Word, (Game &game, Ptr<render::Matrices> stack, float f0)) {
-    const u32 angle = std::bit_cast<u32>(f0);
+GT_FUNCTION(0x08B55FD0u, func_08B55FD0, Word, (Game &game, Ptr<render::Matrices> stack, float value)) {
+    const u32 angle = std::bit_cast<u32>(value);
     const u32 index = stack->stack;
     const u32 flags = stack->unsent_word;
     const u32 mask = stack->touches_unsent_word;
@@ -234,16 +234,16 @@ GT_FUNCTION(0x08B55FD0u, func_08B55FD0, Word, (Game &game, Ptr<render::Matrices>
 
 // PspLists_rotate_y: sets bit 1 of the state block's flag word (+0x6C) and tail-calls func_08B55FD0(0x08D6D0E0).
 GT_FUNCTION(0x08B5606Cu, PspLists_rotate_y, Word, (Game &game, float angle)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = render_state->pending | Pending::Matrices;
-    render_state->pending = kept_v1;
+    u32 pending_flags = 0u;
+    pending_flags = render_state->pending | Pending::Matrices;
+    render_state->pending = pending_flags;
     return func_08B55FD0(game, address_of(render_state->matrices), angle);
 }
 
 // 0x08B5608C rotates in the plane of the columns 1 and 2 ([0, C, S] and [0, -S, C]); the same routine with columns 0 and 1 is 0x08B55F14,
 // which no synthetic case reached and is left recompiled.
-GT_FUNCTION(0x08B5608Cu, func_08B5608C, Word, (Game &game, Ptr<render::Matrices> block, float f0)) {
-    return rotate_current_matrix(game, block, f0, 0u, 1u, 9u, 2u, 22u);
+GT_FUNCTION(0x08B5608Cu, func_08B5608C, Word, (Game &game, Ptr<render::Matrices> block, float angle)) {
+    return rotate_current_matrix(game, block, angle, 0u, 1u, 9u, 2u, 22u);
 }
 
 GT_FUNCTION(0x08B56128u, PspLists_rotate_x, Word, (Game &game, float angle)) {
@@ -252,7 +252,7 @@ GT_FUNCTION(0x08B56128u, PspLists_rotate_x, Word, (Game &game, float angle)) {
 }
 
 // Rotates the current matrix of the stack at a0 by f12 degrees around the axis (f13, f14, f15) and marks it dirty.
-GT_FUNCTION(0x08B56148u, func_08B56148, Void, (Game &game, Ptr<render::Matrices> stack, float f0, float f1, float f2, float f3)) {
+GT_FUNCTION(0x08B56148u, func_08B56148, Void, (Game &game, Ptr<render::Matrices> stack, float value, float rotation_axis_x, float rotation_axis_y, float rotation_axis_z)) {
     const u32 index = stack->stack;
     const u32 flags = stack->unsent_word;
     const u32 other_flags = stack->stale;
@@ -265,14 +265,14 @@ GT_FUNCTION(0x08B56148u, func_08B56148, Void, (Game &game, Ptr<render::Matrices>
     vfpu::load_quad(game.rt, game.ctx, 13u, matrix + 0x10u);
     vfpu::load_quad(game.rt, game.ctx, 14u, matrix + 0x20u);
     vfpu::load_quad(game.rt, game.ctx, 15u, matrix + 0x30u);
-    const u32 axis_x = std::bit_cast<u32>(f1);
+    const u32 axis_x = std::bit_cast<u32>(rotation_axis_x);
     stack->unsent_word = dirty;
     vfpu::move_to(game.ctx, axis_x, 9u);
-    const u32 axis_y = std::bit_cast<u32>(f2);
+    const u32 axis_y = std::bit_cast<u32>(rotation_axis_y);
     stack->stale = other_dirty;
     vfpu::move_to(game.ctx, axis_y, 41u);
-    const u32 angle = std::bit_cast<u32>(f0);
-    const u32 axis_z = std::bit_cast<u32>(f3);
+    const u32 angle = std::bit_cast<u32>(value);
+    const u32 axis_z = std::bit_cast<u32>(rotation_axis_z);
     vfpu::move_to(game.ctx, angle, 8u);
     vfpu::move_to(game.ctx, axis_z, 73u);
     vfpu::dot(game.ctx, 105u, 9u, 9u, 3u);
@@ -329,14 +329,14 @@ GT_FUNCTION(0x08B56250u, PspLists_rotate, Void, (Game &game, float angle, float 
 // 0x08B56270 (a0 = a matrix holder, f12 / f13 / f14 = three scales): the matrix is the word at
 // a0 + 0xD00 + 4 * word(a0 + 0xD10); its column C020 is scaled by f12, C030 by f13 and C010 by f14, and the four words
 // at +0xD18..+0xD24 are ORed in pairs (v0 = the first pair, v1 = the second). No frame.
-GT_FUNCTION(0x08B56270u, func_08B56270, Void, (Game &game, Ptr<render::Matrices> self, float f0, float f1, float f2)) {
+GT_FUNCTION(0x08B56270u, func_08B56270, Void, (Game &game, Ptr<render::Matrices> self, float scale_x, float scale_y, float scale_z)) {
     const u32 matrix = self->top[self->stack];
-    vfpu::move_to(game.ctx, std::bit_cast<u32>(f0), 0u);        // mtv v0, S000
+    vfpu::move_to(game.ctx, std::bit_cast<u32>(scale_x), 0u);        // mtv v0, S000
     vfpu::load_quad(game.rt, game.ctx, 2u, matrix);                           // lv.q C020, 0x0
-    vfpu::move_to(game.ctx, std::bit_cast<u32>(f1), 32u);       // mtv a1, S001
+    vfpu::move_to(game.ctx, std::bit_cast<u32>(scale_y), 32u);       // mtv a1, S001
     vfpu::load_quad(game.rt, game.ctx, 3u, matrix + 0x10u);                   // lv.q C030, 0x10
     vfpu::load_quad(game.rt, game.ctx, 1u, matrix + 0x20u);                   // lv.q C010, 0x20
-    vfpu::move_to(game.ctx, std::bit_cast<u32>(f2), 64u);       // mtv a1, S002
+    vfpu::move_to(game.ctx, std::bit_cast<u32>(scale_z), 64u);       // mtv a1, S002
     const u32 low = self->unsent_word;
     const u32 high = self->stale;
     vfpu::scale(game.ctx, 1u, 1u, 64u, 4u);                              // vscl.q C010, C010, S002
@@ -360,20 +360,20 @@ GT_FUNCTION(0x08B562E0u, PspLists_scale, Void, (Game &game, float x, float y, fl
 
 // 0x08B56300: transforms (f12, f13, f14, 1) by the current matrix's transpose (vhtfm4 C010, E100, C000) and stores it as the
 // matrix's fourth column (+0x30); merges the pending words; v0 ends as the bits of f14, v1 as the merged high word.
-GT_FUNCTION(0x08B56300u, func_08B56300, Word, (Game &game, Ptr<render::Matrices> block, float f0, float f1, float f2)) {
+GT_FUNCTION(0x08B56300u, func_08B56300, Word, (Game &game, Ptr<render::Matrices> block, float translation_x, float translation_y, float translation_z)) {
     u32 result = 0u;
     const u32 matrix = block->top[block->stack];
-    vfpu::move_to(game.ctx, std::bit_cast<u32>(f0), 0x00u);
+    vfpu::move_to(game.ctx, std::bit_cast<u32>(translation_x), 0x00u);
     for (unsigned column = 0u; column < 4u; ++column) vfpu::load_column(game.rt, game.ctx, 1u, column, matrix + 16u * column);
-    vfpu::move_to(game.ctx, std::bit_cast<u32>(f1), 0x20u);
-    vfpu::move_to(game.ctx, std::bit_cast<u32>(f2), 0x40u);
+    vfpu::move_to(game.ctx, std::bit_cast<u32>(translation_y), 0x20u);
+    vfpu::move_to(game.ctx, std::bit_cast<u32>(translation_z), 0x40u);
     {
         const u32 low = block->unsent_word | block->touches_unsent_word;
         const u32 high = block->stale | block->touches_stale;
         block->unsent_word = low;
         block->stale = high;
     }
-    result = std::bit_cast<u32>(f2);   // mfc1 v0, f14 after the merge: v0 ends as the third float's bits
+    result = std::bit_cast<u32>(translation_z);   // mfc1 v0, f14 after the merge: v0 ends as the third float's bits
     vfpu::transform(game.ctx, 1u, 0x24u, 0u, 4u, 3u);
     vfpu::store_quad(game.rt, game.ctx, 1u, matrix + 0x30u);
     return result;
@@ -503,13 +503,13 @@ GT_FUNCTION(0x08B5661Cu, func_08B5661C, Word, (Game &game, Ptr<render::Matrices>
     return flags_a | extra_a;
 }
 
-// 0x08B56674 (a0 = the command block, a1 = the source): sixteen lv.s (S000,S020,S040,S060,S001,...) of the source's
-// 0x40 bytes; the tail jump keeps a0 / a1 as they are.
-GT_FUNCTION(0x08B56674u, func_08B56674, Word, (Game &game, Ptr<render::Matrices> a0, u32 source)) {
+// 0x08B56674 (self = the command block, a1 = the source): sixteen lv.s (S000,S020,S040,S060,S001,...) of the source's
+// 0x40 bytes; the tail jump keeps self / a1 as they are.
+GT_FUNCTION(0x08B56674u, func_08B56674, Word, (Game &game, Ptr<render::Matrices> self, u32 source)) {
     for (u32 column = 0u; column != 4u; ++column)
         for (u32 row = 0u; row != 4u; ++row)
             vfpu::load_scalar(game.rt, game.ctx, column + row * 0x20u, source + 0x10u * column + 4u * row);
-    return func_08B5661C(game, a0);
+    return func_08B5661C(game, self);
 }
 
 // PspLists_multiply_matrix(x): bit 1 of the flags, then func_08B56674(block, x).
@@ -519,16 +519,16 @@ GT_FUNCTION(0x08B566BCu, PspLists_multiply_matrix, Word, (Game &game, u32 matrix
 }
 
 // 0x08B566E0 (a1 = four matrix columns): loads VFPU C000..C030 from a1 and tail calls func_08B5661C.
-GT_FUNCTION(0x08B566E0u, func_08B566E0, Void, (Game &game, Ptr<render::Matrices> a0, u32 matrix)) {
+GT_FUNCTION(0x08B566E0u, func_08B566E0, Void, (Game &game, Ptr<render::Matrices> self, u32 matrix)) {
     for (u32 column = 0u; column < 4u; ++column) vfpu::load_column(game.rt, game.ctx, 0u, column, matrix + 0x10u * column);
-    func_08B5661C(game, a0);
+    func_08B5661C(game, self);
 }
 
-// (a0, out, a2, a3, t0): the matrix 0x08B56FAC(a0, t0, a3 & 0xFF) returns, written to the unaligned `out`, as it is
-// when the low byte of a2 is 0, else transposed.
-GT_FUNCTION(0x08B566F8u, func_08B566F8, Void, (Game &game, Ptr<render::Matrices> self, u32 out, u32 a2, u32 a3, u32 source)) {
-    const u32 transpose = a2 & 0xFFu;
-    const u32 flag = a3 & 0xFFu;
+// (a0, out, transpose_word, flag_word, t0): the matrix 0x08B56FAC(a0, t0, flag_word & 0xFF) returns, written to the unaligned `out`, as it is
+// when the low byte of transpose_word is 0, else transposed.
+GT_FUNCTION(0x08B566F8u, func_08B566F8, Void, (Game &game, Ptr<render::Matrices> self, u32 out, u32 transpose_word, u32 flag_word, u32 source)) {
+    const u32 transpose = transpose_word & 0xFFu;
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     const u32 matrix = func_08B56FAC(game, self, source, flag);
     for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, column, matrix + 0x10u * column);
@@ -676,13 +676,13 @@ GT_FUNCTION(0x08B56A00u, PspLists_select_matrices, Void, (Game &game, u32 which)
     func_08B569AC(game, address_of(render_state->matrices), which);
 }
 
-GT_FUNCTION(0x08B56A10u, func_08B56A10, Void, (Game &game, Ptr<Object_08B56A10> a0)) {
-    float kept_f0 = 0.0f;
-    kept_f0 = g_08CB61B8;
-    a0->f10 = 0u;
-    a0->f0 = bits_of(kept_f0);
-    kept_f0 = g_08CB61BC;
-    a0->f4 = bits_of(kept_f0);
+GT_FUNCTION(0x08B56A10u, func_08B56A10, Void, (Game &game, Ptr<Object_08B56A10> self)) {
+    float initial_value = 0.0f;
+    initial_value = g_08CB61B8;
+    self->f10 = 0u;
+    self->f0 = bits_of(initial_value);
+    initial_value = g_08CB61BC;
+    self->f4 = bits_of(initial_value);
 }
 
 // a0 = the object: copies the matrix at [a0 + 0xD00] to +0x700 and sets the dirty bits 0x01C001C0 / 0x01C00180.
@@ -707,16 +707,16 @@ GT_FUNCTION(0x08B56A30u, func_08B56A30, DoubleWord, (Game &game, Ptr<render::Mat
 // result is stored at +0x7C0. v0 is block + 0x7C0 either way.
 GT_FUNCTION(0x08B56A88u, func_08B56A88, Word, (Game &game, Ptr<render::Matrices> block)) {
     GT_FRAME(0x50u);
-    const float next_f0 = 0.0f;
-    const float next_f3 = 0.0f;
+    const float left = 0.0f;
+    const float top = 0.0f;
     const u32 flags = block->stale;
     if ((flags & 0x200u) != 0u) {
-        const float next_f1 = block->fD30;
-        const float next_f2 = block->fD34;
-        const float next_f4 = block->fD28;
-        const float next_f5 = block->fD2C;
+        const float right = block->fD30;
+        const float bottom = block->fD34;
+        const float nearest = block->fD28;
+        const float farthest = block->fD2C;
         block->stale = flags & ~0x200u;
-        func_08B55E30(game, frame.at(0u), next_f0, next_f1, next_f2, next_f3, next_f4, next_f5);
+        func_08B55E30(game, frame.at(0u), left, right, bottom, top, nearest, farthest);
         {
             u32 address = frame.at(0u);
             for (unsigned column = 0u; column < 4u; ++column) vfpu::load_column(game.rt, game.ctx, 0u, column, address + 16u * column);
@@ -928,9 +928,9 @@ GT_FUNCTION(0x08B56F34u, func_08B56F34, Word, (Game &game, Ptr<render::Matrices>
     return address_of(block->since_kept);
 }
 
-GT_FUNCTION(0x08B56FACu, func_08B56FAC, Word, (Game &game, Ptr<render::Matrices> a0, u32 a1, u32 a2)) {
-    const u32 next_a2 = a2 & (0xFFu);
-    return call_address(game, next_a2 == 0u ? 0x08B56E20u : 0x08B56EC0u, {a0, a1, next_a2}).v0;
+GT_FUNCTION(0x08B56FACu, func_08B56FAC, Word, (Game &game, Ptr<render::Matrices> matrices, u32 source, u32 flag)) {
+    const u32 flag_byte = flag & (0xFFu);
+    return call_address(game, flag_byte == 0u ? 0x08B56E20u : 0x08B56EC0u, {matrices, source, flag_byte}).v0;
 }
 
 } // namespace gt::game

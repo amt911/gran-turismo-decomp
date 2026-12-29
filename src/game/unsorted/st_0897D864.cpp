@@ -37,11 +37,11 @@ GT_FUNCTION(0x0897E39Cu, func_0897E39C, Word, (Game &game, Ptr<Object_0897E39C> 
 }
 
 // Calls 0x089BD4DC and, when the result is non-null, tail-calls 0x089A2BF8(result, 0); returns otherwise.
-GT_FUNCTION(0x0897E3D0u, func_0897E3D0, Void, (Game &game, Ptr<Object_0897E2E0> a0)) {
+GT_FUNCTION(0x0897E3D0u, func_0897E3D0, Void, (Game &game, Ptr<Object_0897E2E0> self)) {
     u32 result;
     {
         GT_FRAME(0x10u);
-        result = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(a0));
+        result = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
     }
     if (result != 0u) func_089A2BF8(game, result, 0u);
 }

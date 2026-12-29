@@ -26,15 +26,15 @@ u32 load_field(Runtime &rt, u32 address, FieldKind kind) {
     return 0u;
 }
 
-// The Adhoc comparison family. `self + 0x14` holds the left operand; a3 is a holder whose word 0 is the right
+// The Adhoc comparison family. `self + 0x14` holds the left operand; arguments is a holder whose word 0 is the right
 // operand's object, called through vtable `slot`. `emit` is new_bool_object (0x08A97A6C), new_integer_object
 // (0x08A85B1C) or new_day_object (0x08A5FA8C); the caller's holder (a1) is reset from the stack holder, which is
 // then destroyed. v0 ends as the destroy's result.
-u32 compare_field(Game &game, u32 a0, u32 out, u32 a3, u32 slot, FieldKind kind, CompareOp op, u32 message, u32 emit) {
+u32 compare_field(Game &game, u32 self, u32 out, u32 arguments, u32 slot, FieldKind kind, CompareOp op, u32 message, u32 emit) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 object = word(game, a3);
-    const u32 field = load_field(game, a0 + 0x14u, kind);
+    const u32 object = word(game, arguments);
+    const u32 field = load_field(game, self + 0x14u, kind);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 table = word(game, object);
     const u32 result = call_pointer(game, word(game, table + slot), {object}).v0;
@@ -55,8 +55,8 @@ u32 compare_field(Game &game, u32 a0, u32 out, u32 a3, u32 slot, FieldKind kind,
 
 } // namespace
 
-GT_FUNCTION(0x08A73BD0u, func_08A73BD0, Word, (Game &game, u32 a0, u32 out, u32, Ptr<Object_08A73BD0_3> a3)) {
-    return compare_field(game, a0, out, a3, 0x38u, FieldKind::SignedHalf, CompareOp::ResultAtLeast, text_08CB0BA8, 0x08A97A6Cu);
+GT_FUNCTION(0x08A73BD0u, func_08A73BD0, Word, (Game &game, u32 self, u32 out, u32, Ptr<Object_08A73BD0_3> arguments)) {
+    return compare_field(game, self, out, arguments, 0x38u, FieldKind::SignedHalf, CompareOp::ResultAtLeast, text_08CB0BA8, 0x08A97A6Cu);
 }
 
 } // namespace gt::game

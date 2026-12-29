@@ -75,7 +75,7 @@ GT_FUNCTION(0x089DA210u, func_089DA210, Word, (Game &game, Ptr<Object_089DA210> 
 
 // Formats or parses the value at +0xE8 of the object 0x089DB3B4 builds in the frame: a0 result string, a2 mode (0: format the
 // number into a0; 1: parse object a3's slot-0xC string into +0xE8). Returns 0x08A5B9EC's result.
-GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_089DC10C_3> holder)) {
+GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 target_handle, u32 mode, Ptr<Object_089DC10C_3> holder)) {
     constexpr u32 kEmptyString = &g_08D74FD0;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_4, 4u);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 a1, u
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(Object_08B20920, local_14, 0x14u);
     GT_LOCAL(Object_08B20920, local_1C, 0x1Cu);
-    func_089DB3B4(game, address_of(local_C), a1);
+    func_089DB3B4(game, address_of(local_C), target_handle);
     if (mode == 0u) {
         func_08B20920(game, &local_1C, data_08CDEAB8);
         const Ptr<Object_089DC10C_object> object = local_C;
@@ -123,11 +123,11 @@ GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 a1, u
 
 // Mode a2 0 passes the object 0x089DB3B4 builds in the frame to 0x089DDCC4 with the output slot sp, copies the slot into a0
 // (08A5BAD8) when a0 is not the slot and releases it; mode 1 passes the object and a3 to 0x089DEBD4. Releases the object.
-GT_FUNCTION(0x089DF050u, func_089DF050, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_089DCE68_1> arg)) {
+GT_FUNCTION(0x089DF050u, func_089DF050, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_089DCE68_1> arg)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, object_slot, 4u);
-    func_089DB3B4(game, address_of(object_slot), a1);
+    func_089DB3B4(game, address_of(object_slot), source);
     if (mode == 0u) {
         const Ptr<Object_089DDCC4_1> object = object_slot;
         if (object == 0u) gt_core_null_object_check(game);

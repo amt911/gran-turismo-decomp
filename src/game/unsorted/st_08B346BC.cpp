@@ -75,8 +75,8 @@ GT_FUNCTION(0x08B346BCu, func_08B346BC, Void, (Game &game, Ptr<Object_08B346BC> 
 
 // Takes the recursive lock (argument 0): +0x18 owner thread, +0x20 depth, +0/+4 queue of waiters; a waiter sleeps and retries.
 // With the flag (argument 1) set, a negative +0x24 takes the earlier depth and +0x1C the id from 0x08B2E0B0.
-GT_FUNCTION(0x08B34748u, func_08B34748, Void, (Game &game, Ptr<Object_08ACD404_1> lock, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x08B34748u, func_08B34748, Void, (Game &game, Ptr<Object_08ACD404_1> lock, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
     const Ptr<Object_08B34748_answer> thread = func_08B2E6DC(game);
     bool queued;

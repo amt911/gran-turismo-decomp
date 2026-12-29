@@ -67,15 +67,15 @@ GT_FUNCTION(0x08B655C4u, func_08B655C4, Word, (Game &game)) {
     return func_08B60804(game, &g_08D72B98, 1u) + 4u;
 }
 
-// (a0, a1): returns the pair v0 = a0, v1 = a3 = a1 & 0x7FFFFFFF.
-GT_FUNCTION(0x08B6E268u, func_08B6E268, DoubleWord, (Game &, u32 low, u32 a1)) {
-    const u32 high = a1 & 0x7FFFFFFFu;
+// (a0, high_word): returns the pair v0 = a0, v1 = a3 = high_word & 0x7FFFFFFF.
+GT_FUNCTION(0x08B6E268u, func_08B6E268, DoubleWord, (Game &, u32 low, u32 high_word)) {
+    const u32 high = high_word & 0x7FFFFFFFu;
     return pair(low, high);
 }
 
-// Returns ((a1 & 0x7FFFFFFF) + 0x80100000) >> 31 (the new a1 is the masked value plus 0x80100000).
-GT_FUNCTION(0x08B6E27Cu, func_08B6E27C, Word, (Game &, u32, u32 a1)) {
-    const u32 value = (a1 & 0x7FFFFFFFu) + 0x80100000u;
+// Returns ((high_word & 0x7FFFFFFF) + 0x80100000) >> 31 (the new high_word is the masked value plus 0x80100000).
+GT_FUNCTION(0x08B6E27Cu, func_08B6E27C, Word, (Game &, u32, u32 high_word)) {
+    const u32 value = (high_word & 0x7FFFFFFFu) + 0x80100000u;
     return value >> 31;
 }
 

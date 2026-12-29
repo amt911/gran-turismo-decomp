@@ -310,9 +310,9 @@ GT_FUNCTION(0x08B89F70u, func_08B89F70, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Fills the holders of the array at (*a0)+0x14 with one new long object per 24-byte element of the vector a1, in order when
-// the low byte of a2 is set and reversed when it is not. Returns 0, or 0xAAAAAAAB for an empty vector.
-GT_FUNCTION(0x08B8A8A8u, func_08B8A8A8, Void, (Game &game, Ptr<u32> self, Ptr<Object_08B8A8A8_1> list, u32 a2)) {
-    const u32 forward = a2 & 0xFFu;
+// the low byte of flag is set and reversed when it is not. Returns 0, or 0xAAAAAAAB for an empty vector.
+GT_FUNCTION(0x08B8A8A8u, func_08B8A8A8, Void, (Game &game, Ptr<u32> self, Ptr<Object_08B8A8A8_1> list, u32 flag)) {
+    const u32 forward = flag & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const s32 bytes = signed_of(list->f4 - list->f0);

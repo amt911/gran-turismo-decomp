@@ -162,7 +162,9 @@ def test_a_missing_function_and_a_source_that_does_not_compile_fail(repo, capsys
     assert "08000010 missing src/a.cpp" in capsys.readouterr().out
     path.write_text(old + "nonsense\n")
     assert main(["--base", "HEAD"]) == 1
-    assert "does not compile" in capsys.readouterr().err
+    said = capsys.readouterr()
+    assert "does not compile" in said.err
+    assert said.out.splitlines()[-1].endswith(", 1 sources DO NOT COMPILE")  # whoever reads only the last line has to see it
 
 
 def test_a_function_that_moved_to_another_source_is_compared(repo, capsys):
