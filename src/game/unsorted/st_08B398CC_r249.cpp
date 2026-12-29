@@ -15,6 +15,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/commands.hpp"
 
 #include <algorithm>
 
@@ -47,6 +48,7 @@ static void assign_handle_r249(Runtime &rt, AllegrexContext &ctx, u32 destinatio
 namespace gt::game {
 
 using namespace structured;
+using render::Command;
 using namespace st_08B398CC_r249;
 
 // (out, source, state_holder): builds a {table, pointer} handle at out and advances the state. State 0 makes a payload from
@@ -223,28 +225,28 @@ GT_FUNCTION(0x08B57598u, func_08B57598, Word, (Game &game, u32 mode, u32 format,
     switch (*entry) {
     case 0x08B575D0u: {
         const u32 value = func_08B57F14(game, source);
-        return append({0x54000000u | bit_field(value, 0u, 24u)});
+        return append({render::command(Command::MaterialEmitted, value)});
     }
     case 0x08B575FCu: {
         const u32 value = func_08B57F14(game, source);
-        return append({0x55000000u | bit_field(value, 0u, 24u)});
+        return append({render::command(Command::MaterialAmbient, value)});
     }
     case 0x08B57628u: {
         const u32 value = func_08B57F14(game, source);
-        return append({0x56000000u | bit_field(value, 0u, 24u), 0x58000000u | value >> 24});
+        return append({render::command(Command::MaterialDiffuse, value), render::command(Command::MaterialAlpha, value >> 24)});
     }
     case 0x08B57664u: {
         const u32 value = func_08B57F14(game, source);
-        return append({0x57000000u | bit_field(value, 0u, 24u)});
+        return append({render::command(Command::MaterialSpecular, value)});
     }
     case 0x08B57690u: {
         const u32 value = func_08B57F14(game, source);
-        return append({0x55000000u | bit_field(value, 0u, 24u), 0x56000000u | bit_field(value, 0u, 24u),
-                          0x58000000u | value >> 24});
+        return append({render::command(Command::MaterialAmbient, value), render::command(Command::MaterialDiffuse, value),
+                          render::command(Command::MaterialAlpha, value >> 24)});
     }
     case 0x08B576D8u: {
         const float converted = static_cast<float>(signed_of(source->f0));
-        const u32 command = 0x5B000000u | bit_field(bits_of(converted), 8u, 24u);
+        const u32 command = render::command(Command::MaterialShine, converted);
         append({command});
         return command;
     }

@@ -19,10 +19,12 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/commands.hpp"
 
 namespace gt::game {
 
 using namespace structured;
+using render::Command;
 
 namespace {
 
@@ -121,19 +123,19 @@ GT_FUNCTION(0x08B544B0u, func_08B544B0, Void, (Game &game, u32 target, u32 secon
         u32 at = list;       // a1
         u32 position = 0u;   // t0
         for (u32 i = 0u; i != count; ++i, at += 0x10u) {
-            put(game, at + 8u, ins_bits(0xEB000000u, position, 0u, 10u));
-            put(game, at + 0xCu, ins_bits(0xEC000000u, i, 10u, 10u));
+            put(game, at + 8u, render::command(Command::CopyFromPlace, position & 0x3FFu));
+            put(game, at + 0xCu, render::command(Command::CopyToPlace, (i & 0x3FFu) << 10u));
             position += words;
-            put(game, at + 0x10u, ins_bits(0xEE000000u, words - 1u, 0u, 10u));
-            put(game, at + 0x14u, 0xEA000000u);
+            put(game, at + 0x10u, render::command(Command::CopySize, (words - 1u) & 0x3FFu));
+            put(game, at + 0x14u, render::command(Command::CopyStart));
         }
         offset = (count << 2) + 3u;
         closing = (count << 2) + 2u;
     }
     const u32 end = list + (offset << 2);  // t0
-    list->f0[closing] = 0x0B000000u;
-    list->f0[1u] = ins_bits(0x08000000u, end, 0u, 24u);
-    list->f0[0u] = ins_bits(0x10000000u, end >> 24, 16u, 8u);
+    list->f0[closing] = render::command(Command::Return);
+    list->f0[1u] = render::command(Command::Jump, end);
+    list->f0[0u] = render::base_of(end);
     put(game, hot::kGuListPointer, end);  // the delay slot of the jal
     func_08B55AF8(game, 0u, target, 4u, 0x40u);
     func_08B55860(game, second, 3u, 0x10u);

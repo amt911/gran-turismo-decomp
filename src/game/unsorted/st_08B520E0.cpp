@@ -9,12 +9,14 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/commands.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
 
 using namespace structured;
+using render::Command;
 
 // Forwards to 0x08B5209C with the fixed arguments (1, 0xFFFF).
 GT_FUNCTION(0x08B520E0u, func_08B520E0, Word, (Game &game)) {
@@ -50,41 +52,37 @@ GT_FUNCTION(0x08B52578u, func_08B52578, Word, (Game &game, Ptr<Object_08AF6CE0> 
     const u32 reference = block->f0;
     if (reference != 0u) {
         const Ptr<Object_08B52578_list> list = word(game, kState + 0x5Cu);
-        list->f0 = with_bit_field(0x10000000u, reference >> 24, 16, 8);
-        list->f4 = with_bit_field(0x0A000000u, block->f0, 0, 24);
+        list->f0 = render::base_of(reference);
+        list->f4 = render::command(Command::Call, block->f0);
         put(game, kState + 0x27Cu, 0x800u);
         put(game, kState + 0x5Cu, list + 8u);
     } else {
         const u32 base = block->f8;
         const Ptr<Object_08B52578_list_v2> list = word(game, kState + 0x5Cu);
-        list->f0 = with_bit_field(0x48000000u, base >> 8, 0, 24);
-        list->f4 = with_bit_field(0x49000000u, block->fC >> 8, 0, 24);
-        list->f8 = with_bit_field(0x4A000000u, block->f10 >> 8, 0, 24);
-        list->fC = with_bit_field(0x4B000000u, block->f14 >> 8, 0, 24);
+        list->f0 = render::command(Command::TextureScaleU, base >> 8);
+        list->f4 = render::command(Command::TextureScaleV, block->fC >> 8);
+        list->f8 = render::command(Command::TextureOffsetU, block->f10 >> 8);
+        list->fC = render::command(Command::TextureOffsetV, block->f14 >> 8);
         u32 out = list + 0x10u;
         u32 row = block + 0x40u;
-        u32 first_tag = 0xA0000000u;
-        u32 second_tag = 0xA8000000u;
-        u32 third_tag = 0xB8000000u;
+        u32 size = 0u;
         s32 rows_done = 0;
         do {
-            put(game, out, with_bit_field(first_tag, word(game, row + 8u), 0, 24));
+            put(game, out, render::command(Command::Texture0 + size, word(game, row + 8u)));
             ++rows_done;
             const u32 format = u8_at(game, row + 0xBu);
             const u32 width = u16_at(game, row + 0xCu);
-            put(game, out + 4u, with_bit_field(with_bit_field(second_tag, format, 16, 8), width, 0, 11));
+            put(game, out + 4u, render::command(Command::TextureWidth0 + size, format << 16 | (width & 0x7FFu)));
             const u32 high = u8_at(game, row + 0xFu);
             const u32 low = u8_at(game, row + 0xEu);
-            put(game, out + 8u, with_bit_field(with_bit_field(third_tag, high, 8, 8), low, 0, 8));
-            first_tag += 0x01000000u;
-            second_tag += 0x01000000u;
-            third_tag += 0x01000000u;
+            put(game, out + 8u, render::command(Command::TextureSize0 + size, high << 8 | low));
+            ++size;
             row += 8u;
             out += 0xCu;
         } while (signed_of(params->fA) >= rows_done);
         if (((params->fC - 4u) & 0xFFu) < 4u) {
-            put(game, out, with_bit_field(0xB0000000u, block->f40.f4, 0, 24));
-            put(game, out + 4u, with_bit_field(0xB1000000u, u8_at(game, block + 0x47u), 16, 8));
+            put(game, out, render::command(Command::Palette, block->f40.f4));
+            put(game, out + 4u, render::command(Command::PaletteTop, u8_at(game, block + 0x47u) << 16));
             out += 8u;
         }
         put(game, kState + 0x27Cu, 0xFFFu);
@@ -147,7 +145,7 @@ GT_FUNCTION(0x08B55570u, func_08B55570, Void, (Game &game, u32 requested)) {
 GT_FUNCTION(0x08B55678u, func_08B55678, Void, (Game &game, u32 value)) {
     constexpr u32 kState = &g_08D6CE00;
     const Ptr<Object_08B55678_list> list = word(game, kState + 0x5Cu);
-    const u32 command = with_bit_field(0x12000000u, value, 0, 24);
+    const u32 command = render::command(Command::VertexFormat, value);
     put(game, kState + 0x2DCu, value);
     list->f0 = command;
     put(game, kState + 0x5Cu, list + 4u);

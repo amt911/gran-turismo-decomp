@@ -3,6 +3,7 @@
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/commands.hpp"
 #include "gt/game/structured.hpp"
 #include "gt/vfpu.hpp"
 
@@ -88,10 +89,10 @@ void draw_points_h00(Runtime &rt, AllegrexContext &ctx, u32 primitive, u32 matri
 
     const u32 list = word(rt, kGraphicsState_h00 + 0x5Cu);
     const u32 vertex_type = colors != 0u ? 0x19Fu : 0x19Cu;
-    put(rt, list, 0x10000000u | (vertices >> 24) << 16);                                  // BASE
-    put(rt, list + 4u, 0x01000000u | (vertices & 0x00FFFFFFu));                           // VADDR
-    put(rt, list + 8u, 0x12000000u | vertex_type);                                        // VTYPE
-    put(rt, list + 0xCu, 0x04000000u | (primitive & 7u) << 16 | (count & 0xFFFFu));       // PRIM
+    put(rt, list, render::base_of(vertices));
+    put(rt, list + 4u, render::command(render::Command::Vertices, vertices));
+    put(rt, list + 8u, render::command(render::Command::VertexFormat, vertex_type));
+    put(rt, list + 0xCu, render::draw(primitive, count));
     put(rt, kGraphicsState_h00 + 0x5Cu, list + 0x10u);
     give(ctx, list + 0x10u);
 }

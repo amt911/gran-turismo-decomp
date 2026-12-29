@@ -19,12 +19,14 @@
 #include "gt/platform/screen.hpp"
 #include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/commands.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
 
 using namespace structured;
+using render::Command;
 
 // Initialises the display state block at 0x08D6CE00: clears it, fills its settings and a 12-word command table,
 // starts the display through the 0x08C7Axxx calls and sets up two buffers. No arguments.
@@ -47,7 +49,7 @@ GT_FUNCTION(0x08B5A344u, func_08B5A344, Void, (Game &game)) {
     state->fC4 = scale;
     state->f138 = 0u;
     state->f74 = 0u;
-    for (u32 command = 0xC0u; command != 0xCCu; ++command) command_table[command - 0xC0u] = command << 24;
+    for (u32 which = 0u; which != 12u; ++which) command_table[which] = render::command(Command::TextureMapping + which);
 
     state->f25D = 0xFFu;
     state->f255 = 1u;

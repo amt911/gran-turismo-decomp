@@ -2,10 +2,12 @@
 #include "gt/globals/08D6C.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/commands.hpp"
 
 namespace gt::game {
 
 using namespace structured;
+using render::Command;
 
 namespace {
 
@@ -25,7 +27,7 @@ void set_flags(Runtime &rt, u32 bits) {
 
 // func_08B550A8(x) -> the new list pointer: appends 0x10000000 | (x >> 24) << 16 and 0x0A000000 | x & 0xFFFFFF.
 GT_FUNCTION(0x08B550A8u, func_08B550A8, Void, (Game &game, u32 x)) {
-    (void)(append_two(game, 0x10000000u | (((x >> 24) & 0xFFu) << 16), 0x0A000000u | (x & 0x00FFFFFFu)));
+    (void)(append_two(game, render::base_of(x), render::command(Command::Call, x)));
 }
 
 GT_FUNCTION(0x08B55EF4u, func_08B55EF4, Void, (Game &game, float f0, float f1, float f2, float f3, float f4, float f5)) {

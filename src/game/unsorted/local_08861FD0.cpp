@@ -10,12 +10,14 @@
 #include "gt/functions/0888.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/commands.hpp"
 #include "gt/vfpu.hpp"
 
 
 namespace gt::game {
 
 using namespace structured;
+using render::Command;
 
 namespace {
 
@@ -112,8 +114,8 @@ GT_FUNCTION(0x08B54D28u, func_08B54D28, Word, (Game &game, Ptr<Object_08B54810> 
         if (u8_at(game, address) != 0u) continue;
         const u32 target = address->f4 + copy;
         const Ptr<Object_08B54D28_command> command = (address->f0 >> 8) + copy;
-        command->f4 = 0x01000000u | (target & 0x00FFFFFFu);
-        command->f0 = 0x10000000u | (target >> 24) << 16;
+        command->f4 = render::command(Command::Vertices, target);
+        command->f0 = render::base_of(target);
         entries = list->fC;
     }
     return entry->f4;

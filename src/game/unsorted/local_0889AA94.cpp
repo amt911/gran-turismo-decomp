@@ -10,10 +10,12 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/commands.hpp"
 
 namespace gt::game {
 
 using namespace structured;
+using render::Command;
 
 namespace {
 
@@ -92,8 +94,8 @@ GT_FUNCTION(0x08B595C8u, func_08B595C8, Word, (Game &game, Ptr<Object_08B595C8> 
     const s32 iy = trunc_w_s(y);
     const u32 second = static_cast<u32>(ix < 15 ? ix : 15) - 8u + base_y;
     const u32 first = static_cast<u32>(iy < 15 ? iy : 15) - 8u + base_x;
-    list->f0 = 0x4C000000u | (first & 0xFFFFu);
-    list->f4 = 0x4D000000u | (second & 0xFFFFu);
+    list->f0 = render::command(Command::ScreenOffsetX, first & 0xFFFFu);
+    list->f4 = render::command(Command::ScreenOffsetY, second & 0xFFFFu);
     self->f5C = list + 8u;
     return list + 8u;
 }

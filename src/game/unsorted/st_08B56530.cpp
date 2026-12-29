@@ -3,6 +3,7 @@
 #include "gt/types/08B5.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/commands.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -25,6 +26,7 @@ static void move_to_867(AllegrexContext &ctx, u32 bits, u32 scalar) { ctx.set_vf
 namespace gt::game {
 
 using namespace structured;
+using render::Command;
 using namespace st_08B56530;
 
 // Sets bit 1 of the graphics state's flag word (0x08D6CE00 + 0x6C, also left in v0) and tail-calls 0x08B56530(0x08D6D0E0, a0).
@@ -70,7 +72,7 @@ GT_FUNCTION(0x08B571D0u, func_08B571D0, Void, (Game &game, u32 a0)) {
 
 // Appends one word command to the display list at a0 + 0x5C: top byte (a1 + 3 * a2) << 24 with the low 24 bits of a3; v0 is the word.
 GT_FUNCTION(0x08B577D0u, func_08B577D0, Void, (Game &game, Ptr<Object_08B577D0> state, u32 a, u32 b, u32 c)) {
-    const u32 command = ((a + b * 3u) << 24) | bit_field(c, 0u, 24u);
+    const u32 command = render::command(Command(a + b * 3u), c);
     const Ptr<Object_08B577D0_cursor> cursor = state->f5C;
     cursor->f0 = command;
     state->f5C = cursor + 4u;

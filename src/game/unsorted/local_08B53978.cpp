@@ -2,6 +2,7 @@
 #include "gt/types/089C.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/commands.hpp"
 #include "gt/vfpu.hpp"
 
 #include <bit>
@@ -9,15 +10,16 @@
 namespace gt::game {
 
 using namespace structured;
+using render::Command;
 
 namespace {
 
 u32 emit_primitive(Game &game, u32 prim, u32 count, u32 vertices, u32 vertex_type) {
     const u32 list = word(game, hot::kGuListPointer);
-    const u32 base = 0x10000000u | ((vertices >> 24) & 0xFFu) << 16;
-    const u32 address = 0x01000000u | (vertices & 0x00FFFFFFu);
-    const u32 type = 0x12000000u | vertex_type;
-    const u32 draw = 0x04000000u | (prim & 7u) << 16 | (count & 0xFFFFu);
+    const u32 base = render::base_of(vertices);
+    const u32 address = render::command(Command::Vertices, vertices);
+    const u32 type = render::command(Command::VertexFormat, vertex_type);
+    const u32 draw = render::draw(prim, count);
     const u32 end = list + 0x10u;
     put(game, list, base);
     put(game, list + 4u, address);

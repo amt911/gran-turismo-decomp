@@ -8,12 +8,14 @@
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/commands.hpp"
 #include "gt/vfpu.hpp"
 
 
 namespace gt::game {
 
 using namespace structured;
+using render::Command;
 
 namespace {
 
@@ -110,10 +112,10 @@ GT_FUNCTION(0x08B53898u, func_08B53898, Void, (Game &game, u32 primitive, u32 ma
         }
     }
     const Ptr<Object_08B53898_list> list = word(game, kDisplayList_r185);
-    const u32 base = 0x10000000u | (vertices >> 24) << 16;
-    const u32 address = 0x01000000u | (vertices & 0x00FFFFFFu);
-    const u32 vertex_type = 0x12000000u | 0x19Cu;
-    const u32 prim = 0x04000000u | (primitive & 7u) << 16 | (count & 0xFFFFu);
+    const u32 base = render::base_of(vertices);
+    const u32 address = render::command(Command::Vertices, vertices);
+    const u32 vertex_type = render::command(Command::VertexFormat, 0x00019Cu);
+    const u32 prim = render::draw(primitive, count);
     list->f0 = base;
     list->f4 = address;
     list->f8 = vertex_type;

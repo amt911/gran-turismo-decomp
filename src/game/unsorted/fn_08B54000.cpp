@@ -8,6 +8,7 @@
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/commands.hpp"
 #include "gt/vfpu.hpp"
 
 #include <bit>
@@ -15,6 +16,7 @@
 namespace gt::game {
 
 using namespace structured;
+using render::Command;
 
 // func_08B540E0(x): the float at 0x08CE0DD0 = x * K, K the float at 0x08CB6190.
 GT_FUNCTION(0x08B540E0u, func_08B540E0, Void, (Game &game, float f0)) {
@@ -111,19 +113,19 @@ GT_FUNCTION(0x08B54474u, func_08B54474, Word, (Game &game, u32 a, u32 b)) {
 GT_FUNCTION(0x08B54694u, func_08B54694, Void, (Game &game, u32 a0, u32 a1)) {
     const u32 t7 = g_08D6CDE4;
     const Ptr<Object_08B54694_list> list = word(game, hot::kGuListPointer);
-    const u32 second = 0xB3000000u | ((a0 >> 24) << 16) | 0x100u;
-    const u32 fourth = 0xB5000000u | ((a1 >> 24) << 16) | 0x10u;
-    const u32 fifth = 0x10000000u | ((t7 >> 24) << 16);
-    const u32 sixth = 0x0A000000u | (t7 & 0xFFFFFFu);
-    const u32 first = 0xB2000000u | (a0 & 0xFFFFFFu);
-    const u32 third = 0xB4000000u | (a1 & 0xFFFFFFu);
+    const u32 second = render::command(Command::CopyFromWidth, ((a0 >> 24) << 16) | 0x100u);
+    const u32 fourth = render::command(Command::CopyToWidth, ((a1 >> 24) << 16) | 0x10u);
+    const u32 fifth = render::base_of(t7);
+    const u32 sixth = render::command(Command::Call, t7);
+    const u32 first = render::command(Command::CopyFrom, a0);
+    const u32 third = render::command(Command::CopyTo, a1);
     list->f0 = first;
     list->f4 = second;
     list->f8 = third;
     list->fC = fourth;
     list->f10 = fifth;
     list->f14 = sixth;
-    list->f18 = 0xCC000000u;
+    list->f18 = render::command(Command::TextureSync);
     put(game, hot::kGuListPointer, list + 0x1Cu);
 }
 
@@ -172,7 +174,7 @@ GT_FUNCTION(0x08B547B4u, func_08B547B4, Void, (Game &game, Ptr<Object_08AF6D2C_1
     u32 index = 0xC0u;
     u32 cell = table;
     do {
-        put(game, cell, index << 24);
+        put(game, cell, render::command(Command(index)));
         index += 1u;
         cell += 4u;
     } while (index != 0xCBu);
@@ -409,10 +411,10 @@ GT_FUNCTION(0x08B553F8u, func_08B553F8, Void, (Game &game, Ptr<Object_08B553F8> 
     put(game, list - 0x18u, second);
     put(game, list - 0x10u, first);
     const Ptr<Object_08B553F8_commands> commands = self->f5C;
-    commands->f0 = 0x10000000u | (((new_list >> 24) & 0xFFu) << 16);
-    commands->f4 = 0x01000000u | (new_list & 0xFFFFFFu);
-    commands->f8 = 0x1280011Cu;
-    commands->fC = 0x04010002u;
+    commands->f0 = render::base_of(new_list);
+    commands->f4 = render::command(Command::Vertices, new_list);
+    commands->f8 = render::command(Command::VertexFormat, 0x80011Cu);
+    commands->fC = render::draw(1u, 2u);
     self->f5C = commands + 0x10u;
 }
 
@@ -472,7 +474,7 @@ GT_FUNCTION(0x08B55588u, func_08B55588, Word, (Game &game, u32 kind, u32 value))
         (void)func_08B59118(game, hot::kGuState, flags);
     }
     const Ptr<u32> list = word(game, hot::kGuListPointer);
-    *list = 0x04000000u | ((kind & 7u) << 16) | (value & 0xFFFFu);
+    *list = render::draw(kind, value);
     put(game, hot::kGuListPointer, list + 4u);
     return list;
 }
@@ -517,8 +519,8 @@ GT_FUNCTION(0x08B55AACu, func_08B55AAC, Void, (Game &game, u32 a0, u32 a1)) {
 // and the byte is set to a2; then flags 0x800 are set in +0x278 / +0x27C and 0x80 in +0x6C.
 GT_FUNCTION(0x08B55AF8u, func_08B55AF8, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
     const u32 pending = word(game, hot::kGuState + 0x278u);
-    const u32 second = ((a0 + 0xA8u) << 24) | ((a1 >> 24) << 16) | (a3 & 0x7FFu);
-    const u32 first = ((a0 + 0xA0u) << 24) | (a1 & 0xFFFFFFu);
+    const u32 second = render::command(Command::TextureWidth0 + a0, ((a1 >> 24) << 16) | (a3 & 0x7FFu));
+    const u32 first = render::command(Command::Texture0 + a0, a1);
     if ((pending & 8u) == 0u || a2 != u8_at(game, hot::kGuState + 0x254u)) {
         const u32 other = word(game, hot::kGuState + 0x27Cu);
         put(game, hot::kGuState + 0x278u, pending | 8u);
@@ -1374,9 +1376,9 @@ GT_FUNCTION(0x08B571F4u, func_08B571F4, Void, (Game &game, Ptr<Object_08B571F4> 
         if (v > 7) v = 7;
         return static_cast<u32>(v) & 0xFu;
     };
-    for (u32 command = 226u; command != 230u; ++command) {
-        const u32 packed = (command << 24) | (nibble(address_of(values->fC)) << 12) | (nibble(address_of(values->f8)) << 8) |
-                                     (nibble(address_of(values->f4)) << 4) | nibble(address_of(values->f0));
+    for (u32 row = 0u; row != 4u; ++row) {
+        const u32 packed = render::command(Command::Dither0 + row, (nibble(address_of(values->fC)) << 12) | (nibble(address_of(values->f8)) << 8) |
+                                                                       (nibble(address_of(values->f4)) << 4) | nibble(address_of(values->f0)));
         *list = packed;
         ++values;
         ++list;
@@ -1408,8 +1410,8 @@ GT_FUNCTION(0x08B57300u, func_08B57300, Word, (Game &game, u32 a0, u32, u32 a2))
 // a0 + 0x244; v0 = the first command word (0x5C prefix).
 GT_FUNCTION(0x08B57714u, func_08B57714, Word, (Game &game, Ptr<Object_08B57714> self, u32 value)) {
     const Ptr<Object_08B57714_pointer> pointer = self->f5C;
-    const u32 first = 0x5C000000u | (value & 0xFFFFFFu);
-    const u32 second = 0x5D000000u | ((value >> 24) & 0xFFu);
+    const u32 first = render::command(Command::AmbientColour, value);
+    const u32 second = render::command(Command::AmbientAlpha, value >> 24);
     self->f244 = value;
     pointer->f0 = first;
     pointer->f4 = second;
@@ -1479,7 +1481,7 @@ GT_FUNCTION(0x08B57938u, func_08B57938, Void, (Game &game, Ptr<Object_08B577F8> 
     const u32 bits = std::bit_cast<u32>(f0);
     const Ptr<Object_08B577F8_cursor> list = self->f5C;
     const u32 argument_value = bits >> 8;
-    const u32 command = (code << 24) | (argument_value & 0xFFFFFFu);
+    const u32 command = render::command(Command(code), argument_value);
     list->f0 = command;
     self->f5C = list + 4u;
 }
@@ -1523,7 +1525,7 @@ GT_FUNCTION(0x08B57AB8u, func_08B57AB8, Void, (Game &game, u32 id, u32 kind, Ptr
 GT_FUNCTION(0x08B57D40u, func_08B57D40, Void, (Game &game, u32 value)) {
     const Ptr<Object_08B57D40_base> base = pointer_cast<Object_08B57D40_base>(&g_08D6CE00);
     const Ptr<Object_08B57D40_next> write = base->f5C;
-    const u32 command = 0xCF000000u | (value & 0xFFFFFFu);
+    const u32 command = render::command(Command::FogColour, value);
     const Ptr<Object_08B57D40_next> next = write + 4u;
     write->f0 = command;
     base->f190 = value;
@@ -1542,8 +1544,8 @@ GT_FUNCTION(0x08B57D6Cu, func_08B57D6C, Void, (Game &game, float f0, float f1, f
 GT_FUNCTION(0x08B57D90u, func_08B57D90, Word, (Game &game, float near_value, float far_value)) {
     const float quotient = g_08CB61CC / (far_value - near_value);
     const Ptr<Object_08B57D90_list> list = word(game, hot::kGuListPointer);
-    list->f0 = 0xCD000000u | (std::bit_cast<u32>(far_value) >> 8);
-    list->f4 = 0xCE000000u | (std::bit_cast<u32>(quotient) >> 8);
+    list->f0 = render::command(Command::FogEnd, far_value);
+    list->f4 = render::command(Command::FogScale, quotient);
     put_float(game, hot::kGuState + 408u, far_value);
     put(game, hot::kGuListPointer, list + 8u);
     put_float(game, hot::kGuState + 404u, near_value);

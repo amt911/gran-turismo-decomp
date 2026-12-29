@@ -12,6 +12,7 @@
 #include "gt/platform/screen.hpp"
 #include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/commands.hpp"
 
 #include <algorithm>
 
@@ -26,8 +27,8 @@ namespace {
 // vertex type and the primitive), moves the write pointer past them and returns where they were written.
 static u32 append_draw_644(Runtime &rt, u32 state, u32 vertices, u32 vertex_type, u32 primitive) {
     const u32 packet = word(rt, state + 0x5Cu);
-    put(rt, packet, 0x10000000u | ((vertices >> 24) << 16));
-    put(rt, packet + 4u, 0x01000000u | (vertices & 0x00FFFFFFu));
+    put(rt, packet, render::base_of(vertices));
+    put(rt, packet + 4u, render::command(render::Command::Vertices, vertices));
     put(rt, packet + 8u, vertex_type);
     put(rt, packet + 0xCu, primitive);
     put(rt, state + 0x5Cu, packet + 0x10u);
@@ -42,6 +43,7 @@ static u32 append_draw_644(Runtime &rt, u32 state, u32 vertices, u32 vertex_type
 namespace gt::game {
 
 using namespace structured;
+using render::Command;
 using namespace st_08B5293C;
 
 // Stores a rectangle in the object a0: the origin (a1, a2) at +0x10/+0x14 and the far corner origin + (a3, t0) at
@@ -90,7 +92,7 @@ GT_FUNCTION(0x08B552ECu, func_08B552EC, Void, (Game &game, Ptr<Object_08B552EC> 
     put(game, end - 8u, a2);
     put(game, end - 0x1Cu, second_color);
     put(game, end - 0x14u, first_color);
-    (void)(append_draw_644(game, state, vertices, 0x1280011Eu, 0x04060002u));
+    (void)(append_draw_644(game, state, vertices, render::command(Command::VertexFormat, 0x80011Eu), render::draw(6u, 2u)));
 }
 
 // Draws the line from the 3-float point a0 to the point a1 with the current colour: two vertices below the pointer at
@@ -114,7 +116,7 @@ GT_FUNCTION(0x08B556C0u, func_08B556C0, Void, (Game &game, Ptr<Vector3> from, Pt
     second->f4 = to->x;
     second->f8 = to->y;
     second->fC = to->z;
-    (void)(append_draw_644(game, state, first, 0x1200019Cu, 0x04010002u));
+    (void)(append_draw_644(game, state, first, render::command(Command::VertexFormat, 0x00019Cu), render::draw(1u, 2u)));
 }
 
 // Calls 0x08B566F8 on the command block 0x08D6D0E0 with a1, the low bytes of a2 and a3 as booleans, and a0 last.
@@ -240,7 +242,7 @@ GT_FUNCTION(0x08B5A878u, func_08B5A878, Word, (Game &game, Ptr<Object_08B5A878> 
     const float to_y = to->f4;
     second->fC = 0u;
     second->f8 = to_y;
-    return append_draw_644(game, state, first, 0x1200019Cu, 0x04060002u);
+    return append_draw_644(game, state, first, render::command(Command::VertexFormat, 0x00019Cu), render::draw(6u, 2u));
 }
 
 } // namespace gt::game

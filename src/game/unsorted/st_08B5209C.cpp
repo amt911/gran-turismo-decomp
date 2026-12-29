@@ -5,12 +5,14 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/commands.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
 
 using namespace structured;
+using render::Command;
 
 // a1 (s8): looks up the record from 0x08B51F38; returns 1 when the record exists, has byte +0xC set and byte +4 equals a1, else 0.
 GT_FUNCTION(0x08B520F8u, func_08B520F8, Word, (Game &game, Ptr<Object_08B51EE8> a0, u32 a1)) {
@@ -82,7 +84,7 @@ GT_FUNCTION(0x08B572C8u, func_08B572C8, Word, (Game &game, u32 mode, float f0)) 
     if (mode == 2u) return 2u;
     const u32 bits = bits_of(f0);
     const Ptr<u32> list = word(game, hot::kGuListPointer);
-    *list = 0x5B000000u | ((bits >> 8) & 0x00FFFFFFu);
+    *list = render::command(Command::MaterialShine, bits >> 8);
     put(game, hot::kGuListPointer, list + 4u);
     return bits >> 8;
 }
@@ -91,9 +93,9 @@ GT_FUNCTION(0x08B572C8u, func_08B572C8, Word, (Game &game, u32 mode, float f0)) 
 // from src, each word >> 8 with (tag + 1) << 24 in the top byte; stores the advanced pointer back.
 GT_FUNCTION(0x08B59194u, func_08B59194, Void, (Game &game, Ptr<Object_08B59194> object, u32 tag, Ptr<Object_08B59194_2> src)) {
     u32 out = object->f5C;
-    put(game, out, tag << 24);
+    put(game, out, render::command(Command(tag)));
     out += 4u;
-    const u32 top = (tag + 1u) << 24;
+    const u32 top = render::command(Command(tag + 1u));
     for (u32 row = 0u; row < 4u; ++row) {
         const u32 w0 = (src->f0 >> 8) | top;
         const u32 w1 = (src->f4 >> 8) | top;

@@ -8,6 +8,7 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/commands.hpp"
 
 #include <algorithm>
 
@@ -20,9 +21,9 @@ namespace {
 
 // A GE command pair whose address is split over two words: bits 24-31 go into bits 16-23 of the first, the low 24 bits into
 // the second. The second word is stored first.
-static void put_command_pair_130(Runtime &rt, u32 target, u32 high_command, u32 low_command, u32 address) {
-    put(rt, target + 4u, low_command | (address & 0x00FFFFFFu));
-    put(rt, target, high_command | ((address >> 24) << 16));
+static void put_command_pair_130(Runtime &rt, u32 target, render::Command which, u32 address) {
+    put(rt, target + 4u, render::command(which, address));
+    put(rt, target, render::base_of(address));
 }
 
 // Emits the pair that refers to `address` unless the last one emitted was already of this state; then two zero words.
@@ -31,7 +32,7 @@ static void put_reference_130(Runtime &rt, u32 target, u32 address, bool state, 
         put(rt, target + 4u, 0u);
         put(rt, target, 0u);
     } else {
-        put_command_pair_130(rt, target, 0x10000000u, 0x0A000000u, address);
+        put_command_pair_130(rt, target, render::Command::Call, address);
         current = state;
     }
 }
@@ -44,6 +45,7 @@ static void put_reference_130(Runtime &rt, u32 target, u32 address, bool state, 
 namespace gt::game {
 
 using namespace structured;
+using render::Command;
 using namespace st_08B5240C;
 
 // Writes into the display list at *self the address `value` (when not zero; also kept at self+0x44), then one command pair
@@ -92,14 +94,14 @@ GT_FUNCTION(0x08B52730u, func_08B52730, Void, (Game &game, Ptr<Object_08B52730> 
     const u32 field_0c = self->fC;
     const u32 field_10 = self->f10;
     const u32 field_14 = self->f14;
-    const u32 last_command = 0x0B000000u | (field_18 & 0x00FFFFFFu);
+    const u32 last_command = render::command(Command::Return, field_18);
     self->f18 = last_command;
-    self->f0 = 0x54000000u | (field_00 & 0x00FFFFFFu);
-    self->f4 = 0x55000000u | (field_04 & 0x00FFFFFFu);
-    self->f8 = 0x58000000u | (field_08 & 0x00FFFFFFu);
-    self->fC = 0x56000000u | (field_0c & 0x00FFFFFFu);
-    self->f10 = 0x57000000u | (field_10 & 0x00FFFFFFu);
-    self->f14 = 0x5B000000u | (field_14 & 0x00FFFFFFu);
+    self->f0 = render::command(Command::MaterialEmitted, field_00);
+    self->f4 = render::command(Command::MaterialAmbient, field_04);
+    self->f8 = render::command(Command::MaterialAlpha, field_08);
+    self->fC = render::command(Command::MaterialDiffuse, field_0c);
+    self->f10 = render::command(Command::MaterialSpecular, field_10);
+    self->f14 = render::command(Command::MaterialShine, field_14);
 }
 
 // Sets up the texture described by `texture` into the display list object `list`: the image with its row size rounded up
@@ -133,24 +135,24 @@ GT_FUNCTION(0x08B53258u, func_08B53258, Void, (Game &game, Ptr<Object_08B53258> 
         const u32 target = base + (entry->f0 >> 8);
         const u32 kind = u8_at(game, entry);
         if (kind == 0u) {
-            put_command_pair_130(game, target, 0x10000000u, 0x01000000u, base + entry->f4);
+            put_command_pair_130(game, target, Command::Vertices, base + entry->f4);
         } else if (kind == 1u) {
             if (scale != 0u) {
-                put_command_pair_130(game, target, 0x10000000u, 0x0A000000u, scale + factor * entry->f4);
+                put_command_pair_130(game, target, Command::Call, scale + factor * entry->f4);
             }
         } else if (kind == 2u) {
             if (list == 0u) continue;
             if (index_base != 0u) {
                 const u32 address = word(game, index_base + entry->f4 * stride);
-                put_command_pair_130(game, target, 0x10000000u, 0x0A000000u, address);
+                put_command_pair_130(game, target, Command::Call, address);
             } else {
                 const Ptr<Object_08B5314C> name = list->f0;
                 if (name == 0u) continue;
                 const u32 address = func_08B531FC(game, name, entry->f4);
-                put_command_pair_130(game, target, 0x10000000u, 0x0A000000u, address);
+                put_command_pair_130(game, target, Command::Call, address);
             }
         } else if (kind == 3u) {
-            put_command_pair_130(game, target, 0x10000000u, 0x09000000u, base + entry->f4);
+            put_command_pair_130(game, target, Command::JumpIfHidden, base + entry->f4);
         } else if (kind == 0x80u) {
             if (scale != 0u) {
                 const Ptr<Object_08B53258_record> record = scale + entry->f4 * factor;
@@ -283,8 +285,8 @@ GT_FUNCTION(0x08B55860u, func_08B55860, Void, (Game &game, u32 color, u32 mode, 
     state->f27C = flags_27c | 0x30u;
     state->f278 = flags_278 | 0x30u;
     state->f6C = flags_6c | 0x80u;
-    list->f0 = 0xB0000000u | (color & 0x00FFFFFFu);
-    list->f4 = 0xB1000000u | ((color >> 24) << 16);
+    list->f0 = render::command(Command::Palette, color);
+    list->f4 = render::command(Command::PaletteTop, (color >> 24) << 16);
     state->f5C = list + 8u;
 }
 
@@ -299,28 +301,26 @@ GT_FUNCTION(0x08B5730Cu, func_08B5730C, Void, (Game &game, u32 mode, u32 kind, u
     }
     const Ptr<Object_08B5730C_list_pointer> list_pointer = pointer_cast<Object_08B5730C_list_pointer>(&g_08D6CE5C);
     const Ptr<Object_08B5730C_list> list = list_pointer->f0;
-    const u32 low = value & 0x00FFFFFFu;
-    const u32 high = value >> 24;
     u32 command = 0u;
     switch (kind) {
     case 0u:
     case 3u:
     case 4u:
-        command = (kind == 0u ? 0x55000000u : kind == 3u ? 0x54000000u : 0x57000000u) | low;
+        command = render::command(kind == 0u ? Command::MaterialAmbient : kind == 3u ? Command::MaterialEmitted : Command::MaterialSpecular, value);
         list->f0 = command;
         list_pointer->f0 = list + 4u;
         break;
     case 1u:
-        command = 0x56000000u | low;
+        command = render::command(Command::MaterialDiffuse, value);
         list->f0 = command;
-        list->f4 = 0x58000000u | high;
+        list->f4 = render::command(Command::MaterialAlpha, value >> 24);
         list_pointer->f0 = list + 8u;
         break;
     default:
-        command = 0x55000000u | low;
+        command = render::command(Command::MaterialAmbient, value);
         list->f0 = command;
-        list->f4 = 0x56000000u | low;
-        list->f8 = 0x58000000u | high;
+        list->f4 = render::command(Command::MaterialDiffuse, value);
+        list->f8 = render::command(Command::MaterialAlpha, value >> 24);
         list_pointer->f0 = list + 12u;
         break;
     }
@@ -332,27 +332,27 @@ GT_FUNCTION(0x08B5985Cu, func_08B5985C, Word, (Game &game, Ptr<Object_08B5985C> 
     Ptr<Object_08B5985C_list> list = self->f5C;
     for (u32 index = 0u; index < 4u; ++index) {
         if (self->f1A8[index].f1A == 0u || self->f1A8[index].f1B == 0u) continue;
-        const u32 command_step = index * 0x03000000u;
+        const u32 number = index * 3u;  // three commands for each light
         const u32 value_18 = self->f1A8[index].f0;
         const u32 value_1c = self->f1A8[index].f4;
         const u32 value_20 = self->f1A8[index].f8;
         self->f1A8[index].f1B = 0u;
-        list->f0 = (0x63000000u + command_step) | (value_18 >> 8);
-        list->f4 = (0x64000000u + command_step) | (value_1c >> 8);
-        list->f8 = (0x65000000u + command_step) | (value_20 >> 8);
+        list->f0 = render::command(Command::LightPosition0X + number, value_18 >> 8);
+        list->f4 = render::command(Command::LightPosition0Y + number, value_1c >> 8);
+        list->f8 = render::command(Command::LightPosition0Z + number, value_20 >> 8);
         u32 mode = 0u;
         Ptr<Object_08B5985C_next> next = address_of(list->fC);
         if (self->f1A8[index].f18 != 0u) {
             const u32 value_24 = self->f1A8[index].fC;
             const u32 value_28 = self->f1A8[index].f10;
             const u32 value_2c = self->f1A8[index].f14;
-            list->fC.f0 = (0x6F000000u + command_step) | (value_24 >> 8);
-            put(game, list + 0x10u, (0x70000000u + command_step) | (value_28 >> 8));
-            put(game, list + 0x14u, (0x71000000u + command_step) | (value_2c >> 8));
+            list->fC.f0 = render::command(Command::LightDirection0X + number, value_24 >> 8);
+            put(game, list + 0x10u, render::command(Command::LightDirection0Y + number, value_28 >> 8));
+            put(game, list + 0x14u, render::command(Command::LightDirection0Z + number, value_2c >> 8));
             next = address_of(list->f18);
             mode = self->f1A8[index].f19 == 0u ? 1u : 2u;
         }
-        next->f0 = with_bit_field(with_bit_field(0x5F000000u + index * 0x01000000u, mode, 8u, 2u), 1u, 0u, 2u);
+        next->f0 = render::command(Command::LightType0 + index, mode << 8u | 1u);
         list = next + 4u;
     }
     self->f5C = list;

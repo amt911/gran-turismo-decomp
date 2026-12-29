@@ -14,6 +14,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/commands.hpp"
 #include "gt/vfpu.hpp"
 
 #include <bit>
@@ -21,6 +22,7 @@
 namespace gt::game {
 
 using namespace structured;
+using render::Command;
 
 // The float of a 2x2 table picked by the parity of the two (incremented) indices.
 GT_FUNCTION(0x08B503ACu, func_08B503AC, Float, (Game &game, Ptr<float> table, u32 a1, u32 a2)) {
@@ -911,12 +913,12 @@ GT_FUNCTION(0x08B5314Cu, func_08B5314C, Void, (Game &game, Ptr<Object_08B5314C> 
 GT_FUNCTION(0x08B5371Cu, func_08B5371C, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
     constexpr Ptr<Object_08B5371C_kLow> kLow = &g_08CE0DA8;
     constexpr u32 kHigh = &g_08CE0DB8;
-    const u32 r = (a1 + 24u) << 24;
-    const u32 g = (a2 + 24u) << 24;
-    const u32 b = (a3 + 24u) << 24;
+    const u32 r = render::command(Command::Light0 + a1);
+    const u32 g = render::command(Command::Light0 + a2);
+    const u32 b = render::command(Command::Light0 + a3);
     if ((a0 & 255u) == 0u) {
-        kLow->f0 = 0x0B000000u;
-        put(game, kHigh, 0x0B000000u);
+        kLow->f0 = render::command(Command::Return);
+        put(game, kHigh, render::command(Command::Return));
         return;
     }
     put(game, kHigh + 8u, b + 1u);
@@ -986,8 +988,8 @@ GT_FUNCTION(0x08B53814u, func_08B53814, Word, (Game &game, u32 initialise, u32 p
 // func_08B53844(x): records x at 0x08D695C4 and appends 0x2C000000 | bits(K - x) >> 8 and 0x2D000000 | bits(x) >> 8, K the float at 0x08CB618C.
 GT_FUNCTION(0x08B53844u, func_08B53844, Void, (Game &game, float x)) {
     const float complement = g_08CB618C - x;
-    const u32 second = 0x2C000000u | (std::bit_cast<u32>(complement) >> 8);
-    const u32 first = 0x2D000000u | (std::bit_cast<u32>(x) >> 8);
+    const u32 second = render::command(Command::Morph0, complement);
+    const u32 first = render::command(Command::Morph1, x);
     const Ptr<Object_08B53844_list> list = word(game, hot::kGuListPointer);
     g_08D695C4 = x;
     list->f0 = second;
@@ -1080,10 +1082,10 @@ GT_FUNCTION(0x08B53EFCu, func_08B53EFC, Void, (Game &game, u32 primitive, u32 ma
         }
     }
     const Ptr<Object_08B53EFC_list> list = state->f5C;
-    const u32 base = 0x10000000u | ((vertices >> 24) << 16);
-    const u32 draw = 0x04000000u | ((primitive & 7u) << 16) | (count & 0xFFFFu);
-    const u32 address = 0x01000000u | (vertices & 0x00FFFFFFu);
-    const u32 format = 0x1200019Cu;
+    const u32 base = render::base_of(vertices);
+    const u32 draw = render::draw(primitive, count);
+    const u32 address = render::command(Command::Vertices, vertices);
+    const u32 format = render::command(Command::VertexFormat, 0x00019Cu);
     list->f0 = base;
     list->f4 = address;
     list->f8 = format;
