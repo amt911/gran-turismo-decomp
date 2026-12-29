@@ -31,7 +31,9 @@
 #include "vblank_pacer.hpp"
 #include "lcs_profile.hpp"
 #include "display_window.hpp"
+#include "draw/direct.hpp"
 #include "lcs_ge_exec.hpp"
+#include "lcs_render_config.hpp"
 #include "ge_renderer.hpp"
 #include "ge_gpu_backend.hpp"
 #include "lcs_audio_output.hpp"
@@ -1046,8 +1048,9 @@ bool skip_next_frame() {
     return true;
 }
 
+// `picture`: what the library wrote for that list, when it draws without lists.
 void execute_ge_list_frame(psprecomp::Runtime &rt, std::uint32_t list_address, std::uint64_t vblank,
-                           bool skip_screen_draws = false) {
+                           const gt::render::Picture *picture = nullptr, bool skip_screen_draws = false) {
     if (perf_log_enabled() && list_address != g_ge_last_list_address) {
         perf_ge_frames.fetch_add(1u);
         if (skip_screen_draws) perf_frames_skipped.fetch_add(1u);
@@ -1061,7 +1064,8 @@ void execute_ge_list_frame(psprecomp::Runtime &rt, std::uint32_t list_address, s
     ge_set_frameskip(skip_screen_draws, g_screen_buffers[0], g_screen_buffers[1]);
     const auto list_begin = std::chrono::steady_clock::now();
     const std::int64_t frame_log_list_us = gt::frame_log() != nullptr ? gt::frame_log_now_us() : 0;
-    execute_ge_list_rendered(rt.memory(), list_address);
+    if (picture != nullptr) execute_picture_rendered(rt.memory(), *picture);
+    else execute_ge_list_rendered(rt.memory(), list_address);
     if (gt::FrameLog *log = gt::frame_log())  // GT_FRAME_LOG: the GE worker's time on this list
         log->add_span({'L', frame_log_list_us, gt::frame_log_now_us(), 0});
     if (perf_log_enabled())
@@ -1387,9 +1391,13 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
 // Draws a list of the game: here, or in the GE thread when there is one. A list of the vblank's own handler is only read.
 gt::host::Drawn draw(std::uint32_t list) {
     auto &rt = gt::host::console();
-    gt::trace_ge_list(rt.memory(), list, display_vblank_index);
-    gt::log_list(rt.memory(), list, display_vblank_index);
+    const auto picture = gt::draw::picture_of(list);
+    if (picture == nullptr) {
+        gt::trace_ge_list(rt.memory(), list, display_vblank_index);
+        gt::log_list(rt.memory(), list, display_vblank_index);
+    }
     const auto read = [&]() -> gt::host::Drawn {
+        if (picture != nullptr) return {true, 0u};  // `end_list` always writes its end, with the number 0
         const GeListPrescan scan = prescan_ge_list(rt.memory(), list);
         return {scan.finished, scan.finish_argument};
     };
@@ -1398,7 +1406,7 @@ gt::host::Drawn draw(std::uint32_t list) {
     ge_worker_wait_idle(0);
     lcs_menu_enqueue();
     if (!ge_async_enabled()) {
-        execute_ge_list_frame(rt, list, display_vblank_index);
+        execute_ge_list_frame(rt, list, display_vblank_index, picture.get());
         return {rendered_list_finished(), rendered_finish_argument()};
     }
     // One decision per frame (from one flip to the next): a frame whose lists straddle a vblank
@@ -1410,7 +1418,7 @@ gt::host::Drawn draw(std::uint32_t list) {
         skip = g_skip_frame;
     }
     const gt::host::Drawn drawn = read();
-    ge_worker_submit([&rt, list, vblank = display_vblank_index, skipped = skip] { execute_ge_list_frame(rt, list, vblank, skipped); });
+    ge_worker_submit([&rt, list, picture, vblank = display_vblank_index, skipped = skip] { execute_ge_list_frame(rt, list, vblank, picture.get(), skipped); });
     return drawn;
 }
 
@@ -1418,6 +1426,7 @@ gt::host::Drawn draw(std::uint32_t list) {
 
 void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start) {
     start_threads();
+    gt::draw::use_direct(rendering_direct());
     lcs_menu_init(runtime);
 
     ThreadRecord module_thread{};

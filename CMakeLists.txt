@@ -206,6 +206,7 @@ add_library(gt_host_objs OBJECT
     host/gt_kernel.cpp
     host/absent_answers.cpp
     host/gt_ge_exec.cpp
+    host/draw/direct.cpp
     host/texture_dump.cpp
     host/texture_name.cpp
     host/texture_coverage.cpp
@@ -578,16 +579,24 @@ add_test(NAME guest_view COMMAND guest_view_tests)
 # The game's graphics library by name: each function that writes commands, called by its name, against what config/render.tsv says that it writes.
 file(GLOB GT_RENDER_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/render/psp_lists/*.cpp")
 foreach(form checked plain)
-    add_executable(render_names_${form}_tests host/tests/render_names_test.cpp ${GT_RENDER_SOURCES} host/game_window.cpp host/direct_call.cpp
+    add_executable(render_names_${form}_tests host/tests/render_names_test.cpp ${GT_RENDER_SOURCES} host/draw/direct.cpp host/game_window.cpp host/direct_call.cpp
         host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
     target_include_directories(render_names_${form}_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
     target_link_libraries(render_names_${form}_tests PRIVATE psprecomp_core)
     target_compile_definitions(render_names_${form}_tests PRIVATE GT_RENDER_TABLE="${CMAKE_SOURCE_DIR}/config/render.tsv"
         GT_COMMANDS_HEADER="${CMAKE_SOURCE_DIR}/include/gt/render/commands.hpp")
     add_test(NAME render_names_${form} COMMAND render_names_${form}_tests)
+    # The same calls with lists and without them: the renderer has to get the same draws.
+    add_executable(direct_draw_${form}_tests host/tests/direct_draw_test.cpp ${GT_RENDER_SOURCES} host/draw/direct.cpp host/gt_ge_exec.cpp
+        host/ge_state_revision.cpp host/game_window.cpp host/direct_call.cpp host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
+    target_include_directories(direct_draw_${form}_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
+    target_link_libraries(direct_draw_${form}_tests PRIVATE psprecomp_core)
+    add_test(NAME direct_draw_${form} COMMAND direct_draw_${form}_tests)
 endforeach()
 target_compile_options(render_names_checked_tests PRIVATE -UGT_PLAIN_MEMORY)
+target_compile_options(direct_draw_checked_tests PRIVATE -UGT_PLAIN_MEMORY)
 target_compile_options(render_names_plain_tests PRIVATE ${GT_PLAIN_FLAGS} -UGT_POINTER_BASE)
+target_compile_options(direct_draw_plain_tests PRIVATE ${GT_PLAIN_FLAGS} -UGT_POINTER_BASE)
 # Pointers and structs over the game's memory, in their three forms, and the mistakes the compiler refuses.
 foreach(form checked plain based)
     add_executable(typed_memory_${form}_tests host/tests/typed_memory_test.cpp host/game_window.cpp)

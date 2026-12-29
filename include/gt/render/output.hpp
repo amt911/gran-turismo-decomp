@@ -1,9 +1,10 @@
 // The one place where the graphics library's commands go out. A function of the library works out its commands and gives them to `write`; nobody else adds to
-// the list that is open. What is kept to be read many times (the lists of a model, of a texture and of a material) is data of its owner and does not pass here.
+// the list that is open. Without lists they go to the picture that is open (picture.hpp), and the list stays as it is. What is kept to be read many times (the lists of a model, of a texture and of a material) is data of its owner and does not pass here.
 #pragma once
 
 #include "gt/globals/08D6C.hpp"
 #include "gt/render/commands.hpp"
+#include "gt/render/picture.hpp"
 #include "gt/render/state.hpp"
 
 #include <concepts>
@@ -15,6 +16,7 @@ class Output {
 public:
     explicit Output(Ptr<State> state) : state_(state), at_(state->list) {}
     void add(u32 word) {
+        if (picture_ != nullptr) return picture_->words.push_back(word);
         at_->word[0] = word;
         at_ = at_ + 4u;
     }
@@ -26,11 +28,16 @@ public:
 private:
     Ptr<State> state_;
     Ptr<List> at_;
+    Picture *picture_ = picture();
 };
 
 // Writes some commands (`command(...)`, `draw(...)`) and gives where the first one is.
 template <std::same_as<u32>... Words> inline Ptr<List> write(Ptr<State> state, Words... words) {
     const Ptr<List> list = state->list;
+    if (Picture *const open = picture()) {
+        open->words.insert(open->words.end(), {words...});
+        return list;
+    }
     u32 count = 0u;
     ((list->word[count++] = words), ...);
     state->list = list + 4u * count;

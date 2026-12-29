@@ -19,6 +19,7 @@
 
 #include "lcs_ge_exec.hpp"
 
+#include "draw/direct.hpp"
 #include "ge_gpu_backend.hpp"
 #include "ge_renderer.hpp"
 #include "ge_state_revision.hpp"
@@ -140,98 +141,136 @@ std::uint32_t relative_address(std::uint32_t data24) {
     return (ge_offset_address + extended) & 0x0FFFFFFFu;
 }
 
-}  // namespace
+// What comes after a command: the next one, or somewhere else.
+struct Next {
+    enum Kind { Follows, Jump, Call, Return, End } kind = Follows;
+    std::uint32_t address = 0u;
+};
 
-void execute_ge_list_rendered(psprecomp::GuestMemory &memory, std::uint32_t list_address) {
+// Does one command. `op_pc`: where it is, 0 when it is not in memory.
+Next execute_command(psprecomp::GuestMemory &memory, std::uint32_t word, std::uint32_t op_pc) {
+    const std::uint32_t command = word >> 24u;
+    const std::uint32_t data = word & 0x00FFFFFFu;
+    ge_revision.on_command(command, ge_commands[command], data);
+    ge_commands[command] = data;
+
+    if (command >= 0x2Au && command <= 0x3Fu)
+        update_ge_transform_state(ge_transform, command, data);
+
+    switch (command) {
+    case 0x00u:
+        break;
+    case 0x01u:
+        ge_vertex_address = relative_address(data);
+        break;
+    case 0x02u:
+        ge_index_address = relative_address(data);
+        break;
+    case 0x10u:
+        ge_base_register = data;
+        break;
+    case 0x13u:
+        ge_offset_address = data << 8u;
+        break;
+    case 0x08u:
+        return {Next::Jump, relative_address(data)};
+    case 0x09u:
+        break;
+    case 0x0Au:
+        return {Next::Call, relative_address(data)};
+    case 0x0Bu:
+        return {Next::Return};
+    case 0x0Fu:
+        ge_finish_seen = true;
+        ge_finish_arg = data;
+        break;
+    case 0x0Cu:
+        return {Next::End};
+    case 0xEAu:
+        flush_ge_deferred_rasterization(memory);  // earlier draws read the old contents
+        execute_block_transfer(memory, data);
+        ge_revision.on_block_transfer();  // guest memory changed under the cached texture state
+        break;
+    case 0xC4u:  // CLOAD: GT_TEXTURE_DUMP names indexed textures after the palette as loaded here, like PPSSPP
+        if (gt::texture_dump::enabled()) gt::texture_dump::on_clut_load(memory, ge_commands);
+        break;
+    case 0x04u: {
+        GeRenderStats stats{};
+        std::string error;
+        lcs_set_ge_command(op_pc);
+        if (gt::texture_dump::enabled() && (ge_commands[0x1Eu] & 1u) != 0u)
+            gt::texture_dump::on_textured_draw(memory, ge_commands, ge_vertex_address, ge_index_address, data);
+        // The revision lets the renderer reuse the draw state, lighting and transform of the previous draw
+        // (docs/superpowers/specs/2026-10-16-ge-fast-path-design.md).
+        // GT_GE_NO_REVISION=1 passes none (the caches never hit), to measure what they save.
+        static const bool no_revision = std::getenv("GT_GE_NO_REVISION") != nullptr;
+        const std::uint64_t revision = no_revision ? 0u : ge_revision.value();
+        if (!render_ge_primitive(memory, ge_commands, ge_transform, ge_vertex_address,
+                                 ge_index_address, data, stats, error, 1u, revision, revision, revision)) {
+            return {Next::End};
+        }
+        ge_vertex_address = stats.next_vertex_address;
+        ge_index_address = stats.next_index_address;
+        break;
+    }
+    default:
+        break;
+    }
+    return {};
+}
+
+// Reads commands from memory until they end (false), or until the ones that were called return to who called them (true).
+bool execute_from(psprecomp::GuestMemory &memory, std::uint32_t pc, bool called) {
+    std::array<std::uint32_t, 16> call_stack{};
+    std::uint32_t call_depth = 0u;
+    ListReader reader(memory);
+    for (std::uint32_t executed = 0u; executed < kMaxCommands; ++executed) {
+        std::uint32_t word = 0u;
+        if (!reader.read(pc, word)) return false;
+        const std::uint32_t op_pc = pc;
+        pc = (pc + 4u) & 0x0FFFFFFFu;
+        const Next next = execute_command(memory, word, op_pc);
+        switch (next.kind) {
+        case Next::Follows:
+            break;
+        case Next::Call:
+            if (call_depth < call_stack.size()) call_stack[call_depth++] = pc;
+            [[fallthrough]];
+        case Next::Jump:
+            pc = next.address;
+            break;
+        case Next::Return:
+            if (call_depth != 0u) pc = call_stack[--call_depth];
+            else if (called) return true;
+            break;
+        case Next::End:
+            return false;
+        }
+    }
+    return false;
+}
+
+void begin_execution() {
     lcs::ge_renderer_forget_content_hashes();  // texture/palette hashes are remembered only within a list
     ge_revision.on_list_start();  // the caches keyed by the revision start over with the list
     ge_finish_seen = false;
     ge_finish_arg = 0u;
+}
+
+}  // namespace
+
+void execute_ge_list_rendered(psprecomp::GuestMemory &memory, std::uint32_t list_address) {
+    begin_execution();
     if (list_address == 0u) return;
+    (void)execute_from(memory, list_address, false);
+    flush_ge_deferred_rasterization(memory);
+}
 
-    std::array<std::uint32_t, 16> call_stack{};
-    std::uint32_t call_depth = 0u;
-    std::uint32_t pc = list_address;
-    ListReader reader(memory);
-
-    for (std::uint32_t executed = 0u; executed < kMaxCommands; ++executed) {
-        std::uint32_t word = 0u;
-        if (!reader.read(pc, word)) break;
-        const std::uint32_t op_pc = pc;
-        pc = (pc + 4u) & 0x0FFFFFFFu;
-        const std::uint32_t command = word >> 24u;
-        const std::uint32_t data = word & 0x00FFFFFFu;
-        ge_revision.on_command(command, ge_commands[command], data);
-        ge_commands[command] = data;
-
-        if (command >= 0x2Au && command <= 0x3Fu)
-            update_ge_transform_state(ge_transform, command, data);
-
-        switch (command) {
-        case 0x00u:
-            break;
-        case 0x01u:
-            ge_vertex_address = relative_address(data);
-            break;
-        case 0x02u:
-            ge_index_address = relative_address(data);
-            break;
-        case 0x10u:
-            ge_base_register = data;
-            break;
-        case 0x13u:
-            ge_offset_address = data << 8u;
-            break;
-        case 0x08u:
-            pc = relative_address(data);
-            break;
-        case 0x09u:
-            break;
-        case 0x0Au:
-            if (call_depth < call_stack.size()) call_stack[call_depth++] = pc;
-            pc = relative_address(data);
-            break;
-        case 0x0Bu:
-            if (call_depth != 0u) pc = call_stack[--call_depth];
-            break;
-        case 0x0Fu:
-            ge_finish_seen = true;
-            ge_finish_arg = data;
-            break;
-        case 0x0Cu:
-            flush_ge_deferred_rasterization(memory);
-            return;
-        case 0xEAu:
-            flush_ge_deferred_rasterization(memory);  // earlier draws read the old contents
-            execute_block_transfer(memory, data);
-            ge_revision.on_block_transfer();  // guest memory changed under the cached texture state
-            break;
-        case 0xC4u:  // CLOAD: GT_TEXTURE_DUMP names indexed textures after the palette as loaded here, like PPSSPP
-            if (gt::texture_dump::enabled()) gt::texture_dump::on_clut_load(memory, ge_commands);
-            break;
-        case 0x04u: {
-            GeRenderStats stats{};
-            std::string error;
-            lcs_set_ge_command(op_pc);
-            if (gt::texture_dump::enabled() && (ge_commands[0x1Eu] & 1u) != 0u)
-                gt::texture_dump::on_textured_draw(memory, ge_commands, ge_vertex_address, ge_index_address, data);
-            // The revision lets the renderer reuse the draw state, lighting and transform of the previous draw
-            // (docs/superpowers/specs/2026-10-16-ge-fast-path-design.md).
-            // GT_GE_NO_REVISION=1 passes none (the caches never hit), to measure what they save.
-            static const bool no_revision = std::getenv("GT_GE_NO_REVISION") != nullptr;
-            const std::uint64_t revision = no_revision ? 0u : ge_revision.value();
-            if (!render_ge_primitive(memory, ge_commands, ge_transform, ge_vertex_address,
-                                     ge_index_address, data, stats, error, 1u, revision, revision, revision)) {
-                flush_ge_deferred_rasterization(memory);
-                return;
-            }
-            ge_vertex_address = stats.next_vertex_address;
-            ge_index_address = stats.next_index_address;
-            break;
-        }
-        default:
-            break;
-        }
+void execute_picture_rendered(psprecomp::GuestMemory &memory, const gt::render::Picture &picture) {
+    begin_execution();
+    for (const std::uint32_t word : picture.words) {
+        const Next next = execute_command(memory, word, 0u);
+        if (next.kind == Next::End || (next.kind == Next::Call && !execute_from(memory, next.address, true))) break;
     }
     flush_ge_deferred_rasterization(memory);
 }
