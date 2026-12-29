@@ -5006,3 +5006,16 @@ Rules: something that stands in for a part refuses what the part refuses. "The s
 is the first sign that it did not.
 
 Found: 2026-12-29 · host/tests/strip_groups_test.cpp, tools/patches/lcs-recomp/0080-groups-of-strips.patch
+
+## The graphics gate was not looking at what we changed (2026-12-29)
+
+`tools/gpu_gate.sh` compares what the card draws with the software renderer. Two things were wrong with it, and one hid the other:
+
+- It wrote no picture. SDL (2.32 over SDL 3) now gives Vulkan a window to present to with `SDL_VIDEODRIVER=offscreen`, so the pictures went there and none came back. It ended with
+  2, as it should. With `dummy` there is no such window and they come back (patch 0066).
+- Once repaired it passed, 79 of 79, and that said nothing: without `--decomp on` gt_play runs the recompiled code, which writes its lists in the PSP's memory whatever `Direct` says.
+
+Now it plays our code, the game says when it hands over its first picture without a list, and the gate fails when it should have and did not.
+Rule: a check of a new way of doing something has to show that the new way was used. Before a green result is believed, look for what only the new code can leave.
+
+Found: 2026-12-29 · tools/gpu_gate.sh, host/gt_kernel.cpp
