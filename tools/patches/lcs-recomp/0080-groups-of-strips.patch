@@ -49,7 +49,7 @@ the same byte by byte. A race sends 15,496 strips a picture, of 1,305 different 
                  fast.eligible = true;
                  fast.revision = draw_state_revision;
                  fast.write_clock = write_clock;
-@@ -5467,6 +5488,192 @@
+@@ -5467,6 +5488,194 @@
                   data24(commands[0xDFu]), passes, total, bit7);
  }
  
@@ -162,6 +162,8 @@ the same byte by byte. A race sends 15,496 strips a picture, of 1,305 different 
 +        fast.revision != draw_state_revision || fast.dual_pass != g_dual_pass || g_dual_pass != DualPass::None ||
 +        g_frameskip.load(std::memory_order_relaxed) || !ge_gpu_backend_active() || fast.write_clock != ge_gpu_backend_write_clock())
 +        return 0u;
++    // A draw that looked at the content of its texture again says so, and the ones after it do not: the next strip opens the batch that they join, as it always did.
++    if (fast.worked_out && fast.draw.texture_content_signature != 0u) return 0u;
 +    VertexLayout layout;
 +    std::string error;
 +    if (!build_vertex_layout_cached(data24(commands[0x12u]), layout, error) || layout.type != fast.layout_type) return 0u;
