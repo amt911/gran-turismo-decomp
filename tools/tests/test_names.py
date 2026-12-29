@@ -2,7 +2,7 @@
 
 import pytest
 
-from tools.names import Name, changes_of, problems, read_table, rename, symbols, table_text
+from tools.names import Name, changes_of, declared, problems, read_table, rename, symbols, table_text
 
 TEXT = "08B64654\trelease\tStringStream\tours\tgives its two blocks back\n08C00000\tcopy_words\t-\tlibrary\tnewlib: bcopy\n"
 
@@ -37,7 +37,7 @@ def test_a_good_table_has_no_problems():
 @pytest.mark.parametrize(
     ("text", "what"),
     [
-        (TEXT.replace("08C00000", "08C00004"), "no source defines it"),
+        (TEXT.replace("08C00000", "08C00004"), "the game has no such function"),
         (TEXT.replace("newlib: bcopy", ""), "no evidence"),
         (TEXT.replace("release", "Release"), "no name"),
         (TEXT.replace("copy_words", "new"), "no name"),
@@ -87,3 +87,8 @@ def test_the_symbols_of_the_table_replace_the_ones_it_wrote_before():
     after = symbols(before, table())
     assert after == ("gt::kept = 0x08800000; // by hand\nStringStream::release = 0x08B64654; // config/names.tsv\ncopy_words = 0x08C00000; // config/names.tsv\n")
     assert symbols(after, table()) == after
+
+
+def test_a_function_that_is_only_declared_can_have_a_name_too():
+    header = "GT_DECLARE_GUEST(0x08B62344u, func_08B62344, Word, (Game &game, u32 a0), (game, a0))\nGT_DECLARE(0x08B62348u, String_copy, Void, (Game &game))\n"
+    assert declared(header) == {0x08B62344: "func_08B62344", 0x08B62348: "String_copy"}

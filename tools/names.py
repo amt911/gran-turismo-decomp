@@ -31,6 +31,7 @@ KINDS = ("game", "library", "ours")
 PLACES = ("src", "include", "host", "tests")
 _MARK = "// config/names.tsv"
 _HEAD = "# What each function is called (tools/names.py). Class `-`: none. Kinds: game, library, ours.\n# address\tname\tclass\tkind\tevidence\n"
+_DECLARED = re.compile(r"^GT_DECLARE\w*\(0x([0-9A-F]{8})u, (\w+),", re.MULTILINE)
 _WORD = re.compile(r"\b[A-Za-z_]\w*")
 _RESERVED = frozenset("""alignas alignof and and_eq asm auto bitand bitor bool break case catch char class compl concept const consteval constexpr constinit
 continue decltype default delete do double else enum explicit export extern false float for friend goto if inline int long mutable namespace new noexcept not not_eq
@@ -76,6 +77,11 @@ def table_text(table: Mapping[int, Name]) -> str:
     return _HEAD + "".join(f"{a:08X}\t{n.name}\t{n.owner}\t{n.kind}\t{n.evidence}\n" for a, n in sorted(table.items()))
 
 
+def declared(header: str) -> dict[int, str]:
+    """The functions of a header of include/gt/functions/: also the ones that no source has yet."""
+    return {int(address, 16): name for address, name in _DECLARED.findall(header)}
+
+
 def changes_of(table: Mapping[int, Name], defined: Mapping[int, str], others: Mapping[int, str]) -> dict[str, str]:
     """From the name that each function has in the sources to the one it should have. One that nobody names goes back to its address."""
     wanted = {a: table[a].identifier if a in table else others.get(a, f"func_{a:08X}") for a in defined}
@@ -93,7 +99,7 @@ def problems(table: Mapping[int, Name], defined: Mapping[int, str], others: Mapp
     for address, n in sorted(table.items()):
         where = f"{address:08X} {n.identifier}"
         if address not in defined:
-            said.append(f"{where}: no source defines it")
+            said.append(f"{where}: the game has no such function")
         if not n.evidence:
             said.append(f"{where}: no evidence")
         if not re.fullmatch(r"[a-z][a-z0-9_]*", n.name) or n.identifier in _RESERVED:
@@ -132,7 +138,8 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over t
     table = read_table(TABLE.read_text())
     paths = [p for place in PLACES for p in sorted(Path(place).rglob("*")) if p.suffix in (".cpp", ".hpp") and not p.is_relative_to(signature_header.OUT)]
     sources = {str(p): p.read_text() for p in paths}
-    defined = {a: d.name for path, text in sources.items() if path.startswith("src/") for a, d in definitions(text).items()}
+    defined = {a: name for header in sorted(signature_header.OUT.glob("*.hpp")) for a, name in declared(header.read_text()).items()}
+    defined |= {a: d.name for path, text in sources.items() if path.startswith("src/") for a, d in definitions(text).items()}
     before = SYMBOLS.read_text()
     by_hand = symbols(before, {})
     others = {a: name for a, name in identifiers(by_hand, defined).items() if name != f"func_{a:08X}"}

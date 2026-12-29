@@ -1,2 +1,21 @@
 # What each function is called (tools/names.py). Class `-`: none. Kinds: game, library, ours.
 # address	name	class	kind	evidence
+08A5BC20	allocate_memory	-	ours	memalign(alignment, size), at least 4, 8 or 16 by the size, tried again until there is a block
+08A5BC54	free_memory	-	ours	free of the C library, with nothing else
+08A69B3C	from_text	Symbol	ours	looks the text up in the table of texts at 08CFF060, which adds it when it is new; 0 for an empty one
+08A69D68	release	Symbol	ours	one user less of the entry that Symbol::from_text gives; the last one deletes it
+08A6D2D4	make	StringObject	ours	a new object of 24 bytes with a copy of the string, counted by the holder that it gets
+08B28DC4	delete_mutex	LightMutex	ours	sceKernelDeleteLwMutex
+08B28DCC	create	LightMutex	ours	sceKernelCreateLwMutex on the block that it gets, with two words of its own at zero
+08B34888	acquire	RecursiveLock	ours	takes the lock, or one level more when the thread has it; waits in its queue when another does
+08B34B24	release	RecursiveLock	ours	one level less of the lock; at zero it wakes the ones that wait
+08B60804	exchange_and_add	-	library	libstdc++ __exchange_and_add: adds with the interrupts off and gives what was there before
+08B62344	operator_new	-	library	libstdc++ operator new(size): the callers build an object in what it gives
+08B6441C	cxa_guard_acquire	-	library	libstdc++ __cxa_guard_acquire: 1 when the static variable has to be built, with the lock taken
+08B64494	cxa_guard_release	-	library	libstdc++ __cxa_guard_release: marks the static variable as built and leaves the lock
+08B64654	operator_delete	-	library	libstdc++ operator delete(void *): gives the block back when there is one
+08B7C830	libc_strncpy	-	library	newlib strncpy: at most count bytes, and zeros after the end
+08B8542C	free_block	String	ours	gives back the block of a string: 08B855E0 passes it to string_assign for that
+08B855E0	assign	String	library	libstdc++ basic_string::assign(const basic_string &)
+08B85EB8	from_text	String	library	libstdc++ basic_string(const char *, const allocator &)
+08B88F44	copy	String	library	libstdc++ basic_string(const basic_string &): shares the characters and counts one more
