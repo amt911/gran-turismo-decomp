@@ -112,7 +112,10 @@ GT_FUNCTION(0x08B52578u, PspLists_use_texture, Word, (Game &game, Ptr<Object_08A
     for (u32 i = 0u; i < 11u; ++i) render_state->texture_commands[i] = params->f0[i];
     const u32 reference = texture->f0;
     if (reference != 0u) {
-        render::write_call(&render_state, reference);
+        render::Output out(&render_state);
+        out.add(render::base_of(reference));
+        out.add(render::command(Command::Call, texture->f0));
+        out.end();
         render_state->texture_changed = 0x800u;
     } else {
         const u32 base = texture->f8;
