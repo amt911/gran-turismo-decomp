@@ -51,5 +51,5 @@
   difference; 11 do not run in that tool and were read side by side (names in the place of numbers, nothing else).
 - A build that refuses a silent conversion between a word and a float (`-Werror=implicit-int-float-conversion`, `-Werror=float-conversion`): with a type on each variable, that
   mistake would have been easy to make and hard to see.
-- Both forms leave the same in three routes (race 171 files, garage 191, saved game 232). With one variable eight bytes away in the plain form (`g_08CF6648`), the race ends all the
+- Both forms leave the same in 22 routes: race (171 files), garage (191), saved game (232), and 19 more on the laptop, from 110 to 313 files each. With one variable eight bytes away in the plain form (`g_08CF6648`), the race ends all the
   same and exactly its two words differ, in each of the ten copies of the memory from vblank 3,000 on. (Not four bytes: there is another variable there.)
