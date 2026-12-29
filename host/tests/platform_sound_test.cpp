@@ -145,6 +145,10 @@ void songs() {
     do host::atrac_decode_data(0, kOut, kSaid, kSaid + 4u, 0u), counts.push_back(said(0));
     while (said(1) == 0u && counts.size() < 20u);
     check(counts == std::vector<u32>{1024u, 952u, 1024u, 976u}, "once more from the loop, and then the end");
+    song(kFile + 68u, 0x0270u, 3000u, 3000u, 3000u);
+    host::atrac_set_data(0, kBuffer, kFile + 68u), host::atrac_set_loop_num(0, -1);
+    for (int i = 0; i < 4; ++i) host::atrac_decode_data(0, kOut, kSaid, kSaid + 4u, 0u);
+    check(said(0) == 0u && said(1) == 1u, "a loop with nothing in it is the end, or the game would wait for ever");
     song(kFile, 0x0001u);
     check(host::atrac_set_data(0, kBuffer, kFile) == kUnknown && host::atrac_get_sound_sample(0, kSaid, 0u, 0u) == 0 && said() == 2999u, "a file of another kind changes nothing");
     song(kFile - 12u, 0xFFFEu, 0u);

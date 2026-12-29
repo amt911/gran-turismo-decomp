@@ -260,7 +260,7 @@ s32 host::atrac_decode_data(s32 atrac, u32 out, u32 samples, u32 end, u32 remain
     song->position += count;
     song->waiting -= std::min(song->waiting, about.frame_bytes);
     put(samples, count);
-    put(end, song->position >= about.samples && song->loops == 0 ? 1u : 0u);
+    put(end, count == 0u || (song->position >= about.samples && song->loops == 0) ? 1u : 0u);  // no samples: a loop with nothing in it
     put(remaining_frames, song->waiting / about.frame_bytes);
     return 0;
 }
