@@ -19,11 +19,11 @@ using namespace structured;
 // Object method (a0 = holder): calls the virtual +0x14 and +0x18 (with f12 = 0x3C888889) of holder->field_0, then for
 // each index below holder->+0xC whose bit in the mask at +0x28 is set calls holder->field_0's virtual +0x50 and the
 // picked object's virtual +0xD8. Leaves v0 = 0.
-GT_FUNCTION(0x0887AB44u, func_0887AB44, Void, (Game &game, Ptr<Object_0887AA74> holder, u32 a1, float f0)) {
+GT_FUNCTION(0x0887AB44u, func_0887AB44, Void, (Game &game, Ptr<Object_0887AA74> holder, u32 a1, float step)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08891080_2> object = word(game, holder);
     if (object == 0u) return;
-    call_virtual(game, object, 0x14u, {object, a1, 0u, 0u}, {f0});
+    call_virtual(game, object, 0x14u, {object, a1, 0u, 0u}, {step});
     const Ptr<Object_08891080_2> again = word(game, holder);
     call_virtual(game, again, 0x18u, {again, 0u, 0u, 0u}, {float_of(0x3C888889u)});
     if (signed_of(word(game, holder + 0xCu)) <= 0) return;

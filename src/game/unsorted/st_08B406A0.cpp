@@ -48,18 +48,17 @@ GT_FUNCTION(0x08B407B0u, func_08B407B0, Word, (Game &game, Ptr<Object_08B08450> 
     return static_cast<u32>(static_cast<s32>(static_cast<s16>(found)));
 }
 
-// Dispatch step: with t0 (mode) >= 4 and a handler at a0+0x24, tail-calls it with fields of the record at a3; otherwise
-// returns v0 = a3.
-GT_FUNCTION(0x08B40BA8u, func_08B40BA8, Void, (Game &game, Ptr<Object_08B40BA8> self, u32, u32, Ptr<Object_08B40BA8_3> record, u32 mode, u32 a5, u32 a6, u32 a7)) {
+// Dispatch step: with `mode` at least 4 and a handler in the object at +0x24, calls it with fields of `record`.
+GT_FUNCTION(0x08B40BA8u, func_08B40BA8, Void, (Game &game, Ptr<Object_08B40BA8> self, u32, u32, Ptr<Object_08B40BA8_3> record, u32 mode, u32 extra_first, u32 extra_second, u32 extra_third)) {
     if (mode < 4u) return;
     const u32 handler = self->f24;
     if (handler == 0u) return;
-    const u32 second = self->f28;
+    const u32 handler_argument = self->f28;
     const Ptr<Object_08B40BA8_pair> pair = address_of(record->f10);
     const u32 high_half = pair->f2;
-    const u32 first = record->fC;
+    const u32 first_word = record->fC;
     const u32 low_half = record->f10.f0;
-    call_address(game, handler, {first, low_half, record + 0x14u, high_half, second, a5, a6, a7});
+    call_address(game, handler, {first_word, low_half, record + 0x14u, high_half, handler_argument, extra_first, extra_second, extra_third});
 }
 
 // With t0 (mode) == 12, looks up the halfword at record+0xA in self+0x8DC; when an object comes back, marks its byte +4,
@@ -83,7 +82,7 @@ GT_FUNCTION(0x08B40D54u, func_08B40D54, Void, (Game &game, Ptr<Object_08B08450> 
 // nonzero, passes that to 0x08B40950(object, answer, 0x2715, frame, 0xC, 1). Returns 0xC for any other mode and the
 // 0x08B3F098 result (v0 = 0) when it is zero. After a scan, a1 of that call is the index where the scan stopped, not the caller's a1.
 GT_FUNCTION(0x08B4173Cu, func_08B4173C, Void,
-            (Game &game, Ptr<Object_08B08450> object, u32 arg_a1, u32, Ptr<Object_08B4173C_3> record, u32 mode, u32, u32 selector, u32 replacement)) {
+            (Game &game, Ptr<Object_08B08450> object, u32 id, u32, Ptr<Object_08B4173C_3> record, u32 mode, u32, u32 selector, u32 replacement)) {
     GT_FRAME(0x20u);
     if (mode != 0xCu) {
         return;
@@ -96,7 +95,7 @@ GT_FUNCTION(0x08B4173Cu, func_08B4173C, Void,
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     put16(game, frame.at(8u), key);
-    u32 passed = arg_a1;
+    u32 passed = id;
     if (count != 0u) {
         u32 index = 0u;
         for (; index != count; ++index) {

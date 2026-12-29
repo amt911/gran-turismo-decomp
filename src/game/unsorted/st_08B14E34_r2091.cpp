@@ -39,8 +39,8 @@ using namespace structured;
 using namespace st_08B14E34_r2091;
 
 // Builds a 0x3C-byte record in the frame with 0x08B18534(name, entries, capacity, flag) (arguments 2 to 5) and copies it to target. Returns target.
-GT_FUNCTION(0x08B14E34u, func_08B14E34, Word, (Game &game, u32 target, u32, Ptr<u8> name, Ptr<Object_08B14E34_3> entries, u32 capacity, u32 a5)) {
-    const u32 flag = a5 & 0xFFu;
+GT_FUNCTION(0x08B14E34u, func_08B14E34, Word, (Game &game, u32 target, u32, Ptr<u8> name, Ptr<Object_08B14E34_3> entries, u32 capacity, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B18534, local_0, 0u);
     func_08B18534(game, &local_0, name, entries, capacity, flag);
@@ -70,8 +70,8 @@ GT_FUNCTION(0x08B16824u, func_08B16824, Word, (Game &game, u32 self, Ptr<Object_
 
 // Reads the directory `name` (argument 1) into up to `capacity` (argument 3) 64-byte entries at argument 2 (null: only counts);
 // argument 4 set also parses the value of each entry that is not type 3. Error at +0 and count at +0x10 of argument 0.
-GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> self, Ptr<u8> name, Ptr<Object_08B14E34_3> entries, u32 capacity, u32 a4)) {
-    const u32 parse_values = a4 & 0xFFu;
+GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> self, Ptr<u8> name, Ptr<Object_08B14E34_3> entries, u32 capacity, u32 flag)) {
+    const u32 parse_values = flag & 0xFFu;
     GT_FRAME(0x330u);
     const u32 result = frame.at(0u);      // copy of the parse result
     const u32 builder = frame.at(0x40u);  // {buffer, capacity, length}, the 0x100-byte buffer follows

@@ -62,17 +62,14 @@ GT_FUNCTION(0x088BBD58u, func_088BBD58, Float, (Game &game, Ptr<u32>, Ptr<Object
 // 0x08B3EA88 (a0 = object, a1 = a value): index = trunc(100 * a1 / word(a0 + 0x644)) clamped to [.., count - 1], 1 when not
 // positive; v0 / v1 = the pair at a0 + 0x320 + index * 8 (the arithmetic is the FPU's: divide, multiply, truncate toward zero).
 GT_FUNCTION(0x08B3EA88u, func_08B3EA88, DoubleWord, (Game &game, Ptr<Object_08B3E908> self, s32 value)) {
-    float kept_f0 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
     const s32 count = static_cast<s32>(self->f644);
-    kept_f1 = static_cast<float>(value);
-    kept_f0 = static_cast<float>(value);
-    kept_f2 = static_cast<float>(count);
-    kept_f1 = 100.0f;
-    kept_f0 = hot::psp_mul(kept_f0 / kept_f2, kept_f1);
-    const s32 scaled = trunc_w_s(kept_f0);
-    kept_f0 = std::bit_cast<float>(static_cast<u32>(scaled));  // `trunc.w.s` leaves the integer's bits in f0 (`mfc1`)
+    float percent_scale = static_cast<float>(value);
+    float percent_index = static_cast<float>(value);
+    const float count_divisor = static_cast<float>(count);
+    percent_scale = 100.0f;
+    percent_index = hot::psp_mul(percent_index / count_divisor, percent_scale);
+    const s32 scaled = trunc_w_s(percent_index);
+    percent_index = std::bit_cast<float>(static_cast<u32>(scaled));  // `trunc.w.s` leaves the integer's bits in f0 (`mfc1`)
     s32 index;
     if (scaled > 0) {
         index = scaled < count ? scaled : count - 1;

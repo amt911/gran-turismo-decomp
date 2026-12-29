@@ -87,7 +87,6 @@ static u32 destroy_bound_145(Game &game, u32 object, u32 vtable) {
 // Update of the object at a0: handles the pending flag at +0x538, then sets every not yet set flag byte of the nodes in
 // the list at +0x540 from 0x08BBD828.
 GT_FUNCTION(0x08BCF61Cu, func_08BCF61C, Word, (Game &game, Ptr<Object_08BBD828> self)) {
-    u32 returned = 0u;
     GT_FRAME(0x30u);
     const u32 pending = self->f538;
     if (pending != 0u) {
@@ -98,7 +97,7 @@ GT_FUNCTION(0x08BCF61Cu, func_08BCF61C, Word, (Game &game, Ptr<Object_08BBD828> 
         func_08900350(game, part);
     }
     func_0890633C(game);
-    returned = func_08906378(game, address_of(self->f34));
+    u32 returned = func_08906378(game, address_of(self->f34));
 
     const Ptr<Object_08BCF61C_head> head = address_of(self->f540);
     for (Ptr<Object_08BCF61C_node> node = head->f0; node != head; node = node->f0) {

@@ -44,15 +44,15 @@ GT_FUNCTION(0x08AE91CCu, func_08AE91CC, Void, (Game &game, Ptr<Object_08AE8FAC> 
     }
 }
 
-// a0 = record index: returns the signed byte at record+4 (record = table[index], 56 bytes each).
-GT_FUNCTION(0x08AE9EB8u, func_08AE9EB8, Word, (Game &game, u32 a0)) {
-    const Ptr<Object_08AE9EB8_record> record = g_08D40A3C + a0 * 56u;
+// index = record index: returns the signed byte at record+4 (record = table[index], 56 bytes each).
+GT_FUNCTION(0x08AE9EB8u, func_08AE9EB8, Word, (Game &game, u32 index)) {
+    const Ptr<Object_08AE9EB8_record> record = g_08D40A3C + index * 56u;
     return static_cast<u32>(record->f4);
 }
 
-// a0 = record index: returns the 64-bit field at record+0x28 (record = table[index], 56 bytes each).
-GT_FUNCTION(0x08AE9ED8u, func_08AE9ED8, DoubleWord, (Game &game, u32 a0)) {
-    const Ptr<Object_08AE9ED8_record> record = g_08D40A3C + a0 * 56u;
+// index = record index: returns the 64-bit field at record+0x28 (record = table[index], 56 bytes each).
+GT_FUNCTION(0x08AE9ED8u, func_08AE9ED8, DoubleWord, (Game &game, u32 index)) {
+    const Ptr<Object_08AE9ED8_record> record = g_08D40A3C + index * 56u;
     return pair(record->f28, record->f2C);
 }
 

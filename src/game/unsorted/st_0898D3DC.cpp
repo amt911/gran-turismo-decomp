@@ -59,10 +59,10 @@ GT_FUNCTION(0x0898D3DCu, func_0898D3DC, Void, (Game &game, Ptr<Object_08969B48> 
 
 // Looks up an object through the frame's smart pointer (0x0898E170), copies the two floats at object+0x170 into
 // object+0x1EC, then destroys the pointer; the missing object is reported to 0x08A5BB7C.
-GT_FUNCTION(0x0898E210u, MTextBoxFace_resetScale, Word, (Game &game, u32, u32 a1)) {
+GT_FUNCTION(0x0898E210u, MTextBoxFace_resetScale, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_0898E170(game, address_of(local_0), a1);
+    func_0898E170(game, address_of(local_0), source);
     const Ptr<Object_0898E210_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0898E210_base> base = address_of(object->f130);
@@ -75,11 +75,11 @@ GT_FUNCTION(0x0898E210u, MTextBoxFace_resetScale, Word, (Game &game, u32, u32 a1
 
 // When a2 > 0, looks up an object through the frame's smart pointer (0x0898E170), hands it with a3 to 0x0898E268
 // (reporting a null one to 0x08A5BB7C) and destroys the pointer.
-GT_FUNCTION(0x0898E2F4u, func_0898E2F4, Void, (Game &game, u32, u32 a1, u32 count, u32 extra)) {
+GT_FUNCTION(0x0898E2F4u, func_0898E2F4, Void, (Game &game, u32, u32 source, u32 count, u32 extra)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
-    func_0898E170(game, address_of(local_0), a1);
+    func_0898E170(game, address_of(local_0), source);
     const u32 object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_0898E268(game, object, extra);

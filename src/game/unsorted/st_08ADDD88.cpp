@@ -97,11 +97,11 @@ GT_FUNCTION(0x08ADDE30u, func_08ADDE30, Word, (Game &game, Ptr<s8> self)) {
     return 1u;
 }
 
-// 0x08ADFDE0 (a0 = table index, a1 = value): 0x08ADDCD4(a0, 0x08C91144) names the record; 0x08ADFCEC(record, a1)
+// 0x08ADFDE0 (index = table index, a1 = value): 0x08ADDCD4(index, 0x08C91144) names the record; 0x08ADFCEC(record, a1)
 // when set. v0 = that answer (0 when the name is not found).
-GT_FUNCTION(0x08ADFDE0u, func_08ADFDE0, Word, (Game &game, u32 a0, u32 value, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08ADFDE0u, func_08ADFDE0, Word, (Game &game, u32 index, u32 value, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, a0, text_08C91144);
+    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, index, text_08C91144);
     if (found != 0u) {
         return func_08ADFCEC(game, found, value);
     }
@@ -111,9 +111,9 @@ GT_FUNCTION(0x08ADFDE0u, func_08ADFDE0, Word, (Game &game, u32 a0, u32 value, u3
 // Looks up the record that 0x08ADDCD4 finds (key 0x08C9121C). When it exists, the record's byte (signed), halfword (signed),
 // word, word and byte (unsigned) go to the pointers a1..t1 that are set; returns 1 when found, else 0.
 GT_FUNCTION(0x08AE0BACu, func_08AE0BAC, Void,
-            (Game &game, u32 a0, Ptr<u32> out_byte, Ptr<u32> out_half, Ptr<Object_08AE0BAC_3> out_word, Ptr<Object_08AE0BAC_4> out_word2, Ptr<u32> out_byte2, u32, u32)) {
+            (Game &game, u32 index, Ptr<u32> out_byte, Ptr<u32> out_half, Ptr<Object_08AE0BAC_3> out_word, Ptr<Object_08AE0BAC_4> out_word2, Ptr<u32> out_byte2, u32, u32)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ADDF88> record = func_08ADDCD4(game, a0, text_08C9121C);
+    const Ptr<Object_08ADDF88> record = func_08ADDCD4(game, index, text_08C9121C);
     if (record == 0u) {
         return;
     }
@@ -138,10 +138,10 @@ GT_FUNCTION(0x08AE0CD8u, func_08AE0CD8, Void, (Game &game, u32 object, u32 arg))
     func_08AD9A04(game, 0u, 0u, inner, object, arg);
 }
 
-// 0x08AE1CBC (a0 = table index, a1 = 16-bit value): 0x08ADDCD4(a0, 0x08C913AC) names the record; its half +0xEA = a1.
-GT_FUNCTION(0x08AE1CBCu, func_08AE1CBC, Word, (Game &game, u32 a0, u32 value, u32, u32, u32, u32, u32, u32)) {
+// 0x08AE1CBC (index = table index, a1 = 16-bit value): 0x08ADDCD4(index, 0x08C913AC) names the record; its half +0xEA = a1.
+GT_FUNCTION(0x08AE1CBCu, func_08AE1CBC, Word, (Game &game, u32 index, u32 value, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, a0, text_08C913AC);
+    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, index, text_08C913AC);
     if (found != 0u) found->fEA = value;
     return found;
 }

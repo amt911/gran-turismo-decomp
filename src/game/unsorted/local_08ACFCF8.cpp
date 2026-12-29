@@ -80,28 +80,28 @@ GT_FUNCTION(0x08ACFCF8u, func_08ACFCF8, Word, (Game &game, Ptr<Object_08ACEFD4> 
     func_08AFB0F8(game, self + 0x44Cu);
     const Ptr<Object_08AFA5C0> high = self + 0x2A4u;
     if (high != 0u && high != self + 0x44Cu) {
-                                                 Ptr<Object_08AFA5C0> end = self + 0x44Cu;
-                                                 u32 element = end;
-                                                 bool more = true;
-                                                 while (more) {
-                                                     element -= 0xD4u;
-                                                     const Ptr<Object_08ACFCF8_vtable> vtable = Ptr<Object_08AFA5C0>(element)->f0[0u].f0;
-                                                     call_method(game, vtable, vtable->f0, {element});
-                                                     more = element != high;
-                                                 }
-                                             }
+        Ptr<Object_08AFA5C0> end = self + 0x44Cu;
+        u32 element = end;
+        bool more = true;
+        while (more) {
+            element -= 0xD4u;
+            const Ptr<Object_08ACFCF8_vtable> vtable = Ptr<Object_08AFA5C0>(element)->f0[0u].f0;
+            call_method(game, vtable, vtable->f0, {element});
+            more = element != high;
+        }
+    }
     const Ptr<Object_08AF4E9C> low = self + 0xFCu;
     if (low != 0u && self + 0x2A4u != low) {
-                                               Ptr<Object_08AFA5C0> end = self + 0x2A4u;
-                                               u32 element = end;
-                                               bool more = true;
-                                               while (more) {
-                                                   element -= 0xD4u;
-                                                   const Ptr<Object_08ACFCF8_vtable_v2> vtable = Ptr<Object_08AFA5C0>(element)->f0[0u].f0;
-                                                   call_method(game, vtable, vtable->f0, {element});
-                                                   more = element != low;
-                                               }
-                                           }
+        Ptr<Object_08AFA5C0> end = self + 0x2A4u;
+        u32 element = end;
+        bool more = true;
+        while (more) {
+            element -= 0xD4u;
+            const Ptr<Object_08ACFCF8_vtable_v2> vtable = Ptr<Object_08AFA5C0>(element)->f0[0u].f0;
+            call_method(game, vtable, vtable->f0, {element});
+            more = element != low;
+        }
+    }
     const Ptr<Object_08ACD7F4_1> containers_begin = address_of(self->fB8);
     const u32 containers_end = self + 0x88u;
     func_08B28DC4(game, containers_begin);

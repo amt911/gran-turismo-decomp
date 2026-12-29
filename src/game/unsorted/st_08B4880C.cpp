@@ -22,14 +22,14 @@ using namespace structured;
 using namespace st_08B4880C;
 
 // strcmp of the first argument with the string whose pointer the second argument points at.
-GT_FUNCTION(0x08B4880Cu, func_08B4880C, Word, (Game &game, Ptr<u8> text, Ptr<Object_08B4880C_1> a1)) {
-    const Ptr<u8> other = a1->f0;
+GT_FUNCTION(0x08B4880Cu, func_08B4880C, Word, (Game &game, Ptr<u8> text, Ptr<Object_08B4880C_1> object)) {
+    const Ptr<u8> other = object->f0;
     return gt_libc_strcmp(game, text, other);
 }
 
 // strcmp of the first argument with the string whose pointer the second argument points at.
-GT_FUNCTION(0x08B48840u, func_08B48840, Word, (Game &game, Ptr<u8> text, Ptr<Object_08B48840_1> a1)) {
-    const Ptr<u8> other = a1->f0;
+GT_FUNCTION(0x08B48840u, func_08B48840, Word, (Game &game, Ptr<u8> text, Ptr<Object_08B48840_1> object)) {
+    const Ptr<u8> other = object->f0;
     return gt_libc_strcmp(game, text, other);
 }
 
@@ -41,12 +41,12 @@ GT_FUNCTION(0x08B4889Cu, func_08B4889C, Word, (Game &game, Ptr<Object_08B487AC>,
 
 // (self, -, value): when self's first word is set, 0x08B48814 finds an entry for self and 0x08B4889C gets (self, entry, value).
 // Returns 0 when the first word is 0.
-GT_FUNCTION(0x08B488BCu, func_08B488BC, Word, (Game &game, Ptr<Object_08B487AC> self, u32 a1, u32 value)) {
+GT_FUNCTION(0x08B488BCu, func_08B488BC, Word, (Game &game, Ptr<Object_08B487AC> self, u32 key, u32 value)) {
     Ptr<Object_08B48848> entry = 0u;
     {
         GT_FRAME(0x10u);
         if (self->f0 == 0u) return 0u;
-        entry = func_08B48814(game, self, a1);
+        entry = func_08B48814(game, self, key);
     }
     return func_08B4889C(game, self, entry, value);
 }
@@ -78,8 +78,8 @@ GT_FUNCTION(0x08B48944u, func_08B48944, Void, (Game &game, Ptr<Object_08B48944> 
 }
 
 // (object, x): converts x by the mode at object+0x10: modes 1 and 2 scale it, modes 3 and 4 give 100 / x, others keep it.
-GT_FUNCTION(0x08B48FA0u, func_08B48FA0, Float, (Game &game, Ptr<Object_08B48FA0> a0, float input)) {
-    const s32 mode = signed_of(a0->f10);
+GT_FUNCTION(0x08B48FA0u, func_08B48FA0, Float, (Game &game, Ptr<Object_08B48FA0> self, float input)) {
+    const s32 mode = signed_of(self->f10);
     float result = input;
     if (mode == 2) {
         result = input * float_of(0x3E61413Bu);
@@ -92,10 +92,10 @@ GT_FUNCTION(0x08B48FA0u, func_08B48FA0, Float, (Game &game, Ptr<Object_08B48FA0>
 }
 
 // (setting, x): x scaled by 0.000625 when the word at setting is 1, by 0.001 otherwise.
-GT_FUNCTION(0x08B49150u, func_08B49150, Float, (Game &game, Ptr<Object_08B49150> a0, float f0)) {
-    const u32 mode = a0->f0;
+GT_FUNCTION(0x08B49150u, func_08B49150, Float, (Game &game, Ptr<Object_08B49150> kUnitSettings, float metres)) {
+    const u32 mode = kUnitSettings->f0;
     const float factor = float_of(mode == 1u ? 0x3A22E4C7u : 0x3A83126Fu);
-    return f0 * factor;
+    return metres * factor;
 }
 
 // 0x08B49504 with (0, 0xFFFF).

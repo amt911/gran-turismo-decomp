@@ -28,8 +28,8 @@ using namespace structured;
 // Builds a 0xBA0-byte object into the shared pointer at out, from host, block_a, block_b, a flag byte and user, then
 // creates its named sub-objects (kinds 4/5, 6/7, 10 and, if host's virtual +0xFC says so, 3).
 // When the control block cannot be allocated, the new object is destroyed first.
-GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, Ptr<Object_08899E34> out, u32 host, Ptr<Object_0889C2C0_2> block_a, Ptr<Object_0889C2C0_2> block_b, u32 a4, Ptr<Object_0889C2C0_5> user)) {
-    const u32 flag = a4 & 0xFFu;
+GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, Ptr<Object_08899E34> out, u32 host, Ptr<Object_0889C2C0_2> block_a, Ptr<Object_0889C2C0_2> block_b, u32 option, Ptr<Object_0889C2C0_5> user)) {
+    const u32 flag = option & 0xFFu;
     GT_FRAME(0x80u);
     GT_LOCAL(Object_0890A78C_5, local_4, 4u);
     GT_LOCAL(Object_08BAC9EC_7, local_C, 0xCu);

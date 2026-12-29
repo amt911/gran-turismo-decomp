@@ -16,23 +16,23 @@ namespace {
 // a0 = the output object, a2 > 0 selects "set": the object at word(a3) answers its virtual +0x3C, and the object found
 // at sp gets 1.0f in its float `field` when that answer is zero (0.0f otherwise); a2 <= 0 selects "get": the found
 // object's `field` becomes the flag (field <= 0.0f) assigned to a0. (finder, message, second message, field).
-u32 flag_or_factor(Game &game, u32 output, u32 a1, s32 mode, u32 source, u32 finder, u32 message, u32 second_message, u32 field) {
+u32 flag_or_factor(Game &game, u32 output, u32 object_holder, s32 mode, u32 source, u32 finder, u32 message, u32 second_message, u32 field) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode <= 0) {
-        call_address(game, finder, {address_of(local_4), a1});
+        call_address(game, finder, {address_of(local_4), object_holder});
         const u32 found = local_4;
         if (found == 0u) gt_core_null_object_check(game);
         const float value = float_at(game, found + field);
         GT_LOCAL(u32, temporary, 8u);
         adhoc_new_integer_object(game, address_of(temporary), value <= 0.0f ? 1u : 0u);
-          // lw a1, 8(sp) sits in the beq's delay slot: it runs on both paths
+          // lw object_holder, 8(sp) sits in the beq's delay slot: it runs on both paths
         if (output != address_of(temporary)) gt_core_holder_reset(game, output, temporary);
         gt_core_holder_destroy(game, &temporary);
         return gt_core_holder_destroy(game, &local_4);
     }
-    call_address(game, finder, {address_of(local_0), a1});
+    call_address(game, finder, {address_of(local_0), object_holder});
     const u32 found = local_0;
     if (found == 0u) gt_core_null_object_check(game);
     const u32 target = word(game, source);
@@ -44,8 +44,8 @@ u32 flag_or_factor(Game &game, u32 output, u32 a1, s32 mode, u32 source, u32 fin
 
 } // namespace
 
-GT_FUNCTION(0x0898BF40u, func_0898BF40, Word, (Game &game, u32 output, u32 a1, s32 mode, Ptr<Object_0898BF40_3> source)) {
-    return flag_or_factor(game, output, a1, mode, source, 0x089896CCu, text_08CA39F0, text_08CA39E8, 0x160u);
+GT_FUNCTION(0x0898BF40u, func_0898BF40, Word, (Game &game, u32 output, u32 object_holder, s32 mode, Ptr<Object_0898BF40_3> source)) {
+    return flag_or_factor(game, output, object_holder, mode, source, 0x089896CCu, text_08CA39F0, text_08CA39E8, 0x160u);
 }
 
 } // namespace gt::game

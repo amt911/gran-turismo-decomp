@@ -110,7 +110,6 @@ GT_FUNCTION(0x08AF4478u, func_08AF4478, Void, (Game &game, Ptr<Object_08872548_1
 // Walks node `index` of the tree (0x80-byte nodes at tree +0x9C): builds its 0x40-byte result in `work`, copies it to
 // out[index] and recurses into the children at +8 (before) and +6 (after). `keys` has 24 bytes per node.
 GT_FUNCTION(0x08AF5A4Cu, func_08AF5A4C, Word, (Game &game, Ptr<Object_08AF5A4C> tree, u32 index, Ptr<u8> work, Ptr<Object_08AF5A4C_3> out, Ptr<Object_08AF5830_1> keys)) {
-    u32 result = 0u;
     GT_FRAME(0xB0u);
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(u8, local_40, 0x40u);
@@ -122,7 +121,7 @@ GT_FUNCTION(0x08AF5A4Cu, func_08AF5A4C, Word, (Game &game, Ptr<Object_08AF5A4C> 
         func_08AF5A4C(game, tree, static_cast<u32>(first_child), &local_40, out, keys);
     }
     func_08AF5830(game, work, key, address_of(node->f40), key + 0xCu, node->fC);
-    result = gt_libc_memmove(game, address_of(out[index].f0), work, 0x40u);
+    const u32 result = gt_libc_memmove(game, address_of(out[index].f0), work, 0x40u);
     const s32 second_child = node->f6;
     if (second_child >= 0) {
         func_08B4E734(game, address_of(local_0), work);

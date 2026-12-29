@@ -16,12 +16,12 @@ using namespace structured;
 
 namespace {
 
-// 0x08C38B2C / 0x08C39000 / 0x08C39670 / 0x08C3AC60 / 0x08C3B134 (a0 = this, a1 = a name, a2 and a3 = two 8-byte records):
+// 0x08C38B2C / 0x08C39000 / 0x08C39670 / 0x08C3AC60 / 0x08C3B134 (a0 = this, text = a name, a2 and a3 = two 8-byte records):
 // 0x08A69B3C fills the local at sp+8, a 0x24-byte block comes from 0x08A5BC20 and is constructed by 0x08A80214 with that
 // local; its vtable goes to +0, a2's first word to +0x14 and its second to +0x18, a3's first to +0x1C and its second to
 // +0x20, and 0x08A69D68(local, a2's first word) runs. The block is then held by the smart pointer at sp+4 (0x08A5D414),
 // handed to 0x08A7C5C8(this, that pointer), and the pointer is released. v0 = the release's.
-void build_record_object(Game &game, u32 self, u32 a1, u32 from, u32 to, u32 vtable) {
+void build_record_object(Game &game, u32 self, u32 text, u32 from, u32 to, u32 vtable) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A69B3C, local, 8u);
@@ -30,7 +30,7 @@ void build_record_object(Game &game, u32 self, u32 a1, u32 from, u32 to, u32 vta
     const u32 from1 = word(game, from + 4u);
     const u32 to0 = word(game, to);
     const u32 to1 = word(game, to + 4u);
-    func_08A69B3C(game, &local, a1);
+    func_08A69B3C(game, &local, text);
     const u32 block = func_08A5BC20(game, 0x24u, 4u);
     func_08A80214(game, block, address_of(local));
     put(game, block, vtable);
@@ -47,12 +47,12 @@ void build_record_object(Game &game, u32 self, u32 a1, u32 from, u32 to, u32 vta
 
 } // namespace
 
-GT_FUNCTION(0x08C39670u, func_08C39670, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1, u32 from, u32 to)) {
-    build_record_object(game, self, a1, from, to, methods_08CD5848);
+GT_FUNCTION(0x08C39670u, func_08C39670, Void, (Game &game, Ptr<Object_08808D54> self, u32 text_08CB3F74, u32 from, u32 to)) {
+    build_record_object(game, self, text_08CB3F74, from, to, methods_08CD5848);
 }
 
-GT_FUNCTION(0x08C3AC60u, func_08C3AC60, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1, u32 from, u32 to)) {
-    build_record_object(game, self, a1, from, to, methods_08CD5D58);
+GT_FUNCTION(0x08C3AC60u, func_08C3AC60, Void, (Game &game, Ptr<Object_08808D54> self, u32 text_08CB412C, u32 from, u32 to)) {
+    build_record_object(game, self, text_08CB412C, from, to, methods_08CD5D58);
 }
 
 } // namespace gt::game

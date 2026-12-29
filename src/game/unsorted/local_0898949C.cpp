@@ -25,28 +25,28 @@ u32 sext(u32 value, unsigned bits) {
     return static_cast<u32>(static_cast<s32>(value << shift) >> shift);
 }
 
-u32 member_or_complain(Game &game, u32 a0, u32 offset, u32 text) {
-    const u32 member = word(game, a0 + offset);
+u32 member_or_complain(Game &game, u32 self, u32 offset, u32 text) {
+    const u32 member = word(game, self + offset);
     if (member == 0u) gt_core_null_object_check(game);
     return member;
 }
 
 } // namespace
 
-GT_FUNCTION(0x0898949Cu, func_0898949C, Void, (Game &game, u32 a0, Ptr<u32> second)) {
+GT_FUNCTION(0x0898949Cu, func_0898949C, Void, (Game &game, u32 self, Ptr<u32> second)) {
     u32 member;
     {
         GT_FRAME(0x10u);
-        member = member_or_complain(game, a0, 0x1E0u, text_08CA39B4);
+        member = member_or_complain(game, self, 0x1E0u, text_08CA39B4);
     }
     func_089CBFD4(game, member, second);
 }
 
-GT_FUNCTION(0x08A352F4u, func_08A352F4, Void, (Game &game, u32 a0, u32 second)) {
+GT_FUNCTION(0x08A352F4u, func_08A352F4, Void, (Game &game, u32 created, u32 second)) {
     u32 member;
     {
         GT_FRAME(0x10u);
-        member = member_or_complain(game, a0, 0x18u, text_08CACEC8);
+        member = member_or_complain(game, created, 0x18u, text_08CACEC8);
     }
     func_08A3A4A0(game, member, second & 0xFFu);
 }
@@ -95,11 +95,11 @@ GT_FUNCTION(0x08A74104u, func_08A74104, Word, (Game &game, Ptr<Object_08A74104> 
     return gt_core_holder_destroy(game, &slot);
 }
 
-GT_FUNCTION(0x08AA9480u, func_08AA9480, Void, (Game &game, u32 a0, u32 second)) {
+GT_FUNCTION(0x08AA9480u, func_08AA9480, Void, (Game &game, u32 self, u32 second)) {
     u32 member;
     {
         GT_FRAME(0x10u);
-        member = member_or_complain(game, a0, 4u, text_08CB30B0);
+        member = member_or_complain(game, self, 4u, text_08CB30B0);
     }
     func_08C31314(game, member, second & 0xFFu);
 }

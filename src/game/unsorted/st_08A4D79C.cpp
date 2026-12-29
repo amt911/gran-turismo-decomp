@@ -11,11 +11,11 @@ namespace gt::game {
 
 using namespace structured;
 
-// Lays out the text a1 with the printer a0 (a2 passed on, a3 = style, t0 = measure only) and leaves the block's width at
+// Lays out the text a1 with the printer a0 (a2 passed on, style_word = style, t0 = measure only) and leaves the block's width at
 // +0x34 and height at +0x38. Flag 0x100 of +0x58 selects aligned layout, 0x200 multiple lines.
-GT_FUNCTION(0x08A4D79Cu, func_08A4D79C, Void, (Game &game, Ptr<Object_08A4CDD8> printer, Ptr<u8> text, u32 third, u32 a3, u32 a4)) {
-    const u32 style = a3 & 0xFFu;
-    const u32 measure_only = a4 & 0xFFu;
+GT_FUNCTION(0x08A4D79Cu, func_08A4D79C, Void, (Game &game, Ptr<Object_08A4CDD8> printer, Ptr<u8> text, u32 third, u32 style_word, u32 measure_only_word)) {
+    const u32 style = style_word & 0xFFu;
+    const u32 measure_only = measure_only_word & 0xFFu;
     GT_FRAME(0x30u);
     const u32 saved_colour = printer->f3C;
     printer->f34 = 0.0f;

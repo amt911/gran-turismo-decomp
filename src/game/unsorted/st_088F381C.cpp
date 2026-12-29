@@ -63,7 +63,7 @@ GT_FUNCTION(0x088F6DFCu, func_088F6DFC, Void, (Game &game, Ptr<Object_088F5BB8_2
 
 // Runs the member function of the state in the byte at a0 + 0x100 (table at 0x08CDD79C: function or vtable offset, then
 // this-adjustment * 2 + virtual flag); a state without a function clears bit 8 of the flags instead.
-GT_FUNCTION(0x088F73ECu, func_088F73EC, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 a1, float f0)) {
+GT_FUNCTION(0x088F73ECu, func_088F73EC, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 a1, float dt)) {
     const Ptr<Object_088F73EC_entry> entry = method_08CDD79C + u8_at(game, self + 0x100u) * 8u;
     u32 function = entry->f0;
     const u32 info = entry->f4;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x088F73ECu, func_088F73EC, Void, (Game &game, Ptr<Object_088F5BB8_2
         const Ptr<Object_088F73EC_slot> slot = object->f0 + function;
         function = slot->f0;
     }
-    call_address(game, function, {object, a1}, {f0});
+    call_address(game, function, {object, a1}, {dt});
 }
 
 // An arctangent of the point (f12 = x, f13 = y) by octants: 0x08B65F0C on the ratio of the smaller to the larger

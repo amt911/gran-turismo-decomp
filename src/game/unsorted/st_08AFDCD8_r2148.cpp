@@ -146,18 +146,20 @@ GT_FUNCTION(0x08AFDCD8u, func_08AFDCD8, Word,
     return word(game, result_word);
 }
 
-// a1 and a2 are records (halfword at +2): passes the first as the fifth argument and, when a1's halfword shifted left 18 is below a2's,
-// swaps a1 and a2, then jumps to 0x08B02D8C. Equal pointers return a1 at once.
-GT_FUNCTION(0x08B02F64u, func_08B02F64, Word, (Game &game, Ptr<Object_08AFD994_1> a0, Ptr<Object_08AFD524> first, Ptr<Object_08B02F64_2> second, Ptr<Object_08AFD524> a3, Ptr<Object_08B02F64_4>, Ptr<Object_08AFD524> a5, Ptr<Object_08AFD524> a6, Ptr<Object_08AFD994_1> a7)) {
+// Passes two records (halfword at +2) on to 0x08B02D8C, the one whose halfword, shifted left 18 and taken as signed, is greater going first
+// (in the order given when neither is); the first record given is also the fifth argument. Equal pointers return the first at once.
+GT_FUNCTION(0x08B02F64u, func_08B02F64, Word, (Game &game, Ptr<Object_08AFD994_1> record, Ptr<Object_08AFD524> first, Ptr<Object_08B02F64_2> second, Ptr<Object_08AFD524> fourth, Ptr<Object_08B02F64_4>, Ptr<Object_08AFD524> sixth, Ptr<Object_08AFD524> seventh, Ptr<Object_08AFD994_1> eighth)) {
     if (first == second) {
         return first;
     }
-    const s32 first_value = static_cast<s32>(u16_at(game, first + 2u) << 18);
-    const s32 second_value = static_cast<s32>(u32(second->f2) << 18);
-    if (first_value < second_value) {
-        return func_08B02D8C(game, a0, pointer_cast<Object_08B02D8C_1>(second), pointer_cast<Object_08B02D8C_2>(first), a3, first, a5, a6, pointer_cast<Object_08AFD524>(a7));
+    const s32 first_key = static_cast<s32>(u16_at(game, first + 2u) << 18);
+    const s32 second_key = static_cast<s32>(u32(second->f2) << 18);
+    if (first_key < second_key) {
+        return func_08B02D8C(game, record, pointer_cast<Object_08B02D8C_1>(second), pointer_cast<Object_08B02D8C_2>(first), fourth, first, sixth, seventh,
+                             pointer_cast<Object_08AFD524>(eighth));
     } else {
-        return func_08B02D8C(game, a0, pointer_cast<Object_08B02D8C_1>(first), pointer_cast<Object_08B02D8C_2>(second), a3, first, a5, a6, pointer_cast<Object_08AFD524>(a7));
+        return func_08B02D8C(game, record, pointer_cast<Object_08B02D8C_1>(first), pointer_cast<Object_08B02D8C_2>(second), fourth, first, sixth, seventh,
+                             pointer_cast<Object_08AFD524>(eighth));
     }
 }
 

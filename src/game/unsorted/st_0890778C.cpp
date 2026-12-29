@@ -106,9 +106,9 @@ GT_FUNCTION(0x08909A5Cu, func_08909A5C, Void, (Game &game, Ptr<Object_089099A0> 
     self->f10 = value;
 }
 
-// Appends (a1, f12, low byte of a2) as a 12-byte entry from +0x44 while the count at +0x5C is below 2; v0 = (count < 2).
-GT_FUNCTION(0x0890B3E0u, func_0890B3E0, Void, (Game &game, Ptr<Object_08869D04_1> self, u32 value, u32 a2, float number)) {
-    const u32 flag = a2 & 0xFFu;
+// Appends (a1, f12, low byte of flag_word) as a 12-byte entry from +0x44 while the count at +0x5C is below 2; v0 = (count < 2).
+GT_FUNCTION(0x0890B3E0u, func_0890B3E0, Void, (Game &game, Ptr<Object_08869D04_1> self, u32 value, u32 flag_word, float number)) {
+    const u32 flag = flag_word & 0xFFu;
     const u32 count = self->f5C;
     const bool room = static_cast<s32>(count) < 2;
     if (!room) return;
@@ -118,10 +118,10 @@ GT_FUNCTION(0x0890B3E0u, func_0890B3E0, Void, (Game &game, Ptr<Object_08869D04_1
     self->f44[count].f4 = number;
 }
 
-// Picks the largest positive weight of the a3 floats at a0 + 4, switches to that entry of table t0 when it changed, then
+// Picks the largest positive weight of the value floats at a0 + 4, switches to that entry of table t0 when it changed, then
 // feeds the object held by a2 the weight and the entry's float at +0x18 times f12.
-GT_FUNCTION(0x089128E8u, func_089128E8, Void, (Game &game, Ptr<Object_089128E8> self, Ptr<Object_08911D88> owner, Ptr<Object_08911D88_1> holder, u32 a3, Ptr<Object_089128E8_4> table, float scale)) {
-    const s32 count = static_cast<s8>(a3);
+GT_FUNCTION(0x089128E8u, func_089128E8, Void, (Game &game, Ptr<Object_089128E8> self, Ptr<Object_08911D88> owner, Ptr<Object_08911D88_1> holder, u32 value, Ptr<Object_089128E8_4> table, float scale)) {
+    const s32 count = static_cast<s8>(value);
     Ptr<Object_08911D88_answer> object = 0u;
     {
         GT_FRAME(0x20u);

@@ -22,12 +22,12 @@ GT_FUNCTION(0x088910C0u, func_088910C0, Word, (Game &game, Ptr<Object_088910C0> 
     return func_08890288(game, address_of(self->f8), low, high);
 }
 
-// When 0x08891568 accepts (a0, a1), configures the sub-object at (*a0)+0x14: 0x08891D60(sub, 1),
-// 0x08891D28(sub, a1 & 0xFF), then tail-calls 0x08891984(sub) after closing the frame.
-GT_FUNCTION(0x08891E08u, func_08891E08, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
+// When 0x08891568 accepts (a0, flag_word), configures the sub-object at (*a0)+0x14: 0x08891D60(sub, 1),
+// 0x08891D28(sub, flag_word & 0xFF), then tail-calls 0x08891984(sub) after closing the frame.
+GT_FUNCTION(0x08891E08u, func_08891E08, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 flag_word)) {
     u32 result = 0u;
     Ptr<Object_08891014> answer = 0u;
-    const u32 flag = a1 & 0xFFu;
+    const u32 flag = flag_word & 0xFFu;
     {
         GT_FRAME(0x10u);
         if ((result = func_08891568(game, self)) == 0u) return result;

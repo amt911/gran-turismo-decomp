@@ -51,8 +51,8 @@ GT_FUNCTION(0x08B544B0u, PspLists_make_palette_copies, Void, (Game &game, u32 ta
     PspLists_set_texture_size(game, 0u, 0x20u, 0x20u);
     PspLists_set_texture_offset(game, 0.0f, 0.0f);
     const float scale = g_08CB6198;
-    const float f12 = static_cast<float>(signed_of(aligned)), f13 = static_cast<float>(signed_of(count));
-    PspLists_set_texture_scale(game, hot::psp_mul(f12, scale), hot::psp_mul(f13, scale));
+    const float aligned_byte_count = static_cast<float>(signed_of(aligned)), copy_count = static_cast<float>(signed_of(count));
+    PspLists_set_texture_scale(game, hot::psp_mul(aligned_byte_count, scale), hot::psp_mul(copy_count, scale));
     for (const auto [state, value] : {std::pair<u32, u32>{9u, 0u}, {0xDu, 0u}, {8u, 0u}, {0x10u, 0u}, {0xEu, 0u}, {0xFu, 0xFFu}, {5u, 1u}, {6u, 1u}, {4u, 1u}, {3u, 1u}})
         PspLists_set_texture_option(game, state, value);
     PspLists_send_pending(game);
@@ -63,11 +63,11 @@ GT_FUNCTION(0x08B544B0u, PspLists_make_palette_copies, Void, (Game &game, u32 ta
 // (top byte, low 24 bits) and the terminating 0xCC000000. v0 = 0xCC000000, v1 = the new write pointer.
 // Branches the routes do not take (checked against the asm by hand): none, the function is straight-line.
 GT_FUNCTION(0x08B54694u, PspLists_copy_palettes, Void, (Game &game, u32 from, u32 to)) {
-    const u32 t7 = g_08D6CDE4;
+    const u32 copy_list = g_08D6CDE4;
     const u32 second = render::command(Command::CopyFromWidth, ((from >> 24) << 16) | 0x100u);
     const u32 fourth = render::command(Command::CopyToWidth, ((to >> 24) << 16) | 0x10u);
-    const u32 fifth = render::base_of(t7);
-    const u32 sixth = render::command(Command::Call, t7);
+    const u32 fifth = render::base_of(copy_list);
+    const u32 sixth = render::command(Command::Call, copy_list);
     const u32 first = render::command(Command::CopyFrom, from);
     const u32 third = render::command(Command::CopyTo, to);
     render::write(first, second, third, fourth, fifth, sixth, render::command(Command::TextureSync));
@@ -81,21 +81,21 @@ GT_FUNCTION(0x08B54728u, func_08B54728, Word, (Game &game, Ptr<Object_08B54720> 
     return self->f24;
 }
 
-// func_08B54730(table, index, a2, a3): the two bytes at table + index * 8 + 0x4E / 0x4F get 32 - clz(a2 - 1) and 32 - clz(a3 - 1) (the bit lengths of the
+// func_08B54730(table, index, width, height): the two bytes at table + index * 8 + 0x4E / 0x4F get 32 - clz(width - 1) and 32 - clz(height - 1) (the bit lengths of the
 // last values). v0 = the first byte.
 // Branches: none, the function is straight-line.
-GT_FUNCTION(0x08B54730u, func_08B54730, Void, (Game &game, Ptr<Object_08B52308> a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 low = 32u - static_cast<u32>(std::countl_zero(a2 - 1u));
-    const u32 high = 32u - static_cast<u32>(std::countl_zero(a3 - 1u));
-    a0->f48[a1].f7 = static_cast<u8>(high);
-    a0->f48[a1].f6 = static_cast<u8>(low);
+GT_FUNCTION(0x08B54730u, func_08B54730, Void, (Game &game, Ptr<Object_08B52308> self, u32 buffer, u32 width, u32 height)) {
+    const u32 low = 32u - static_cast<u32>(std::countl_zero(width - 1u));
+    const u32 high = 32u - static_cast<u32>(std::countl_zero(height - 1u));
+    self->f48[buffer].f7 = static_cast<u8>(high);
+    self->f48[buffer].f6 = static_cast<u8>(low);
 }
 
 // func_08B54760(table, a, b): for entries 0 to 7 (8 bytes each) the bytes +78 and +79 take the bit lengths of a - 1 and b - 1
 // (32 - clz), each decreasing by one per entry down to 0. Leaves the last (length - 1) values in v0 and v1.
-GT_FUNCTION(0x08B54760u, func_08B54760, Void, (Game &game, u32 entry, u32 a1, u32 a2)) {
-    auto first = static_cast<s32>(32 - std::countl_zero(a1 - 1u));
-    auto second = static_cast<s32>(32 - std::countl_zero(a2 - 1u));
+GT_FUNCTION(0x08B54760u, func_08B54760, Void, (Game &game, u32 entry, u32 width, u32 height)) {
+    auto first = static_cast<s32>(32 - std::countl_zero(width - 1u));
+    auto second = static_cast<s32>(32 - std::countl_zero(height - 1u));
     for (int i = 0; i < 8; ++i) {
         put8(game, entry + 78u, static_cast<u8>(first));
         put8(game, entry + 79u, static_cast<u8>(second));
@@ -126,8 +126,8 @@ GT_FUNCTION(0x08B547B4u, func_08B547B4, Void, (Game &game, Ptr<Object_08AF6D2C_1
     put8(game, table + 0xDu, 1u);
 }
 
-GT_FUNCTION(0x08B54808u, func_08B54808, Void, (Game &game, Ptr<Object_08AF6D2C_1> a0)) {
-    func_08B547B4(game, a0);
+GT_FUNCTION(0x08B54808u, func_08B54808, Void, (Game &game, Ptr<Object_08AF6D2C_1> self)) {
+    func_08B547B4(game, self);
 }
 
 } // namespace gt::game

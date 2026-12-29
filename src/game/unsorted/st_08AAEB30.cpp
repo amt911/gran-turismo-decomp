@@ -185,9 +185,9 @@ GT_FUNCTION(0x08AB4724u, func_08AB4724, Word, (Game &game, Ptr<Object_08AB3D8C> 
 
 // Scales a matrix given as arrays of column pointers (a0 source, a1 target, a2 columns, a3 rows) by f12; t0 and t1 are the
 // row strides of source and target in floats.
-GT_FUNCTION(0x08AB8B10u, func_08AB8B10, Void, (Game &game, Ptr<u32> sources, Ptr<u32> targets, s32 columns, s32 rows, u32 a4, u32 a5, float scale)) {
-    const u32 source_step = a4 * 4u;
-    const u32 target_step = a5 * 4u;
+GT_FUNCTION(0x08AB8B10u, func_08AB8B10, Void, (Game &game, Ptr<u32> sources, Ptr<u32> targets, s32 columns, s32 rows, u32 source_stride, u32 target_stride, float scale)) {
+    const u32 source_step = source_stride * 4u;
+    const u32 target_step = target_stride * 4u;
     for (s32 column = 0; column < columns; ++column) {
         u32 source = *sources;
         u32 target = *targets;
@@ -204,8 +204,8 @@ GT_FUNCTION(0x08AB8B10u, func_08AB8B10, Void, (Game &game, Ptr<u32> sources, Ptr
 // Meter update: a0 levels, a1 column pointers, a2 columns, a3 samples, t0 stride in floats. Each level becomes a quarter of
 // the column's square sum plus 3/4 of itself; t1 gets the peak magnitude, t2 the root of the levels' sum / (a2 * a3).
 GT_FUNCTION(0x08AB8C44u, func_08AB8C44, Void,
-            (Game &game, Ptr<float> levels, Ptr<u32> columns, s32 column_count, s32 sample_count, u32 a4, Ptr<float> peak_out, Ptr<float> rms_out)) {
-    const u32 stride = a4 * 4u;
+            (Game &game, Ptr<float> levels, Ptr<u32> columns, s32 column_count, s32 sample_count, u32 float_stride, Ptr<float> peak_out, Ptr<float> rms_out)) {
+    const u32 stride = float_stride * 4u;
     GT_FRAME(0x10u);
     float lowest = 0.0f;
     float highest = 0.0f;

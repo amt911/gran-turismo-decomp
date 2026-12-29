@@ -19,8 +19,8 @@ using namespace structured;
 // self, index, key, limit, wanted: fetches the limits entry 0x0889410C(self->0xC), tests the limit by its kind (1: unsigned word; 2:
 // 0x088DA1C8(self->4, key)+1 signed; 4: 0x088CEF68 of self->4->0x628 signed) and calls the virtual +0x70 (t1 = 0) or +0x6C (t1 = wanted) of
 // self with (index, &key, 1, 0, t1).
-GT_FUNCTION(0x0888D088u, func_0888D088, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 index, u32 key, u32 limit, u32 a4)) {
-    const u32 wanted = a4 & 0xFFu;
+GT_FUNCTION(0x0888D088u, func_0888D088, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 index, u32 key, u32 limit, u32 wanted_word)) {
+    const u32 wanted = wanted_word & 0xFFu;
     GT_FRAME(0x30u);
     const Ptr<Object_0888D088_entry> entry = func_0889410C(game, self->fC);
     put16(game, frame.at(0u), key);

@@ -85,8 +85,8 @@ GT_FUNCTION(0x08C46FA4u, func_08C46FA4, Word, (Game &game, Ptr<u16> first, u32 e
 }
 
 // Fills [first, end) with the sign-extended halfword at source; v0 is first (or untouched when the range is empty).
-GT_FUNCTION(0x08C4AF08u, func_08C4AF08, Void, (Game &game, Ptr<u16> first, u32 end, Ptr<s16> a2)) {
-    const s32 value = *a2;
+GT_FUNCTION(0x08C4AF08u, func_08C4AF08, Void, (Game &game, Ptr<u16> first, u32 end, Ptr<s16> source)) {
+    const s32 value = *source;
     if (end == first) return;
     Ptr<u16> cursor = first;
     do {
@@ -105,11 +105,11 @@ GT_FUNCTION(0x08C4AF2Cu, func_08C4AF2C, Void, (Game &game, Ptr<u16> first, u32 e
     }
 }
 
-// Initialises a GUI object (a0): calls 0x08B2B6A4, stores vtable 0x08CD7EB0 at its head, then tail-calls 0x08C4C964.
-GT_FUNCTION(0x08C4C9DCu, func_08C4C9DC, Void, (Game &game, Ptr<Object_08C4C920> self, u32 a1, u32 a2, u32 a3)) {
+// Initialises a GUI object (`self`): calls 0x08B2B6A4, stores vtable 0x08CD7EB0 at its head, then tail-calls 0x08C4C964.
+GT_FUNCTION(0x08C4C9DCu, func_08C4C9DC, Void, (Game &game, Ptr<Object_08C4C920> self, u32 second_argument, u32 third_argument, u32 fourth_argument)) {
     {
         GT_FRAME(0x10u);
-        func_08B2B6A4(game, pointer_cast<Object_08AD68C8>(self), a1, a2, a3);
+        func_08B2B6A4(game, pointer_cast<Object_08AD68C8>(self), second_argument, third_argument, fourth_argument);
         self->f0 = methods_08CD7EB0;
     }
     func_08C4C964(game, self);
@@ -122,10 +122,10 @@ GT_FUNCTION(0x08C4CB9Cu, func_08C4CB9C, Void, (Game &game, u32, Ptr<Object_08C4C
     if (count == 0xFFFFFFFFu) func_08B64654(game, object);
 }
 
-// Stores a value byte (a1) into the typed value a0 according to its type tag; returns 1 when stored, 0 when no tag matched.
-GT_FUNCTION(0x08C4D2E4u, func_08C4D2E4, Word, (Game &game, Ptr<Object_08B19E30> self, u32 a1)) {
+// Stores a value byte (value_word) into the typed value a0 according to its type tag; returns 1 when stored, 0 when no tag matched.
+GT_FUNCTION(0x08C4D2E4u, func_08C4D2E4, Word, (Game &game, Ptr<Object_08B19E30> self, u32 value_word)) {
     GT_FRAME(0x20u);
-    const u32 value = a1 & 0xFFu;
+    const u32 value = value_word & 0xFFu;
     const s32 signed_value = static_cast<s8>(value);
     const u32 tag = self->f0;
     if (tag == static_cast<u32>(func_08B9DDB0(game))) {

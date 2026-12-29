@@ -28,8 +28,8 @@ using namespace structured;
 // kind 1: amount a = max(p / 100, 0.001) (+0xC), b = (1 - a) / -2a (+0x4), c = b x b x -a (+0x8);
 // kind 2: g = 1 + (100 - p) / 100 (+0xC), b = (g^2 - 1)^2 / -4g^2 (+0x4), c = -g x func_08B49D7C(-b) (+0x8);
 // kind 3: a = p / 100 (+0xC), b = 0, c = 1 - a; other kinds clear the three.
-GT_FUNCTION(0x08960A48u, func_08960A48, Void, (Game &game, Ptr<Object_08960A48> filter, u32 kind, u32 a2)) {
-    const auto percent = static_cast<s32>(a2);
+GT_FUNCTION(0x08960A48u, func_08960A48, Void, (Game &game, Ptr<Object_08960A48> filter, u32 kind, u32 value)) {
+    const auto percent = static_cast<s32>(value);
     const float hundredth = std::bit_cast<float>(0x3C23D70Au);
     const auto amount = [&] { return percent <= 0 ? 0.0f : (percent < 101 ? static_cast<float>(percent) : 100.0f); };
     filter->f0 = kind;
@@ -67,40 +67,35 @@ GT_FUNCTION(0x08960A48u, func_08960A48, Void, (Game &game, Ptr<Object_08960A48> 
     filter->f8 = hot::psp_mul(b, hot::psp_mul(b, -a));
 }
 
-// func_08960D4C(self): for i = 0..3, A = func_08955300(self, i): s = |A[0x30] * 0.1f|, k = (2.0f < s) ? 1.0f : s - 1.0f, g = func_08B1ECFC(f12 = 1.0f) (a float function whose v0 is the one this function returns), then with x = A[0xF8], y = A[0xFC]:
-// t = ((((k + 1.0f) * g * 2 - 1.0f) - x) * 500.0f + y * -10.0f) * 0.016668f (0x3C88AB7C); y' = y + t; x' = x + y' * 0.016668f. x' above 1.0f is 1.0f and y' becomes 0.0f; x' below -1.0f is -1.0f and y' becomes 0.0f; A[0xF8] = x', A[0xFC] = y'.
-// Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
+// For each of the four objects of func_08955300, a damped spring steps the value at +0xF8 (its speed at +0xFC) one frame towards a target
+// made from the float at +0x30 and func_08B1ECFC; the value stays within -1 and 1, and stops there.
 GT_FUNCTION(0x08960D4Cu, func_08960D4C, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x50u);
     for (u32 i = 0u; i != 4u; ++i) {
-        const Ptr<Object_08960D4C_a> a = func_08955300(game, self, i);
-        float f0 = hot::psp_mul(a->f30, std::bit_cast<float>(0x3DCCCCCDu));
-        const float x = a->fF8;
-        const float y = a->fFC;
-        float k = 1.0f;
-        if (f0 < 0.0f) f0 = -f0;
-        if (!(2.0f < f0)) k = f0 - 1.0f;
-        const float g = func_08B1ECFC(game, 1.0f);
-        float f2 = k + 1.0f;
-        const float f1 = hot::psp_mul(y, std::bit_cast<float>(0xC1200000u));
-        f2 = hot::psp_mul(f2, g);
-        f2 = f2 + f2;
-        f2 = f2 - 1.0f;
-        f2 = f2 - x;
-        f2 = hot::psp_mul(f2, std::bit_cast<float>(0x43FA0000u));
-        f2 = f2 + f1;
-        f2 = hot::psp_mul(f2, std::bit_cast<float>(0x3C88AB7Cu));
-        float new_y = y + f2;
-        float new_x = x + hot::psp_mul(new_y, std::bit_cast<float>(0x3C88AB7Cu));
-        if (1.0f < new_x) {
-            new_x = 1.0f;
-            new_y = 0.0f;
-        } else if (new_x < -1.0f) {
-            new_x = -1.0f;
-            new_y = 0.0f;
+        const Ptr<Object_08960D4C_a> part = func_08955300(game, self, i);
+        float magnitude = hot::psp_mul(part->f30, std::bit_cast<float>(0x3DCCCCCDu));
+        const float position = part->fF8;
+        const float speed = part->fFC;
+        float level = 1.0f;
+        if (magnitude < 0.0f) magnitude = -magnitude;
+        if (!(2.0f < magnitude)) level = magnitude - 1.0f;
+        const float factor = func_08B1ECFC(game, 1.0f);
+        const float raised = level + 1.0f;
+        const float damping = hot::psp_mul(speed, std::bit_cast<float>(0xC1200000u));
+        const float half_target = hot::psp_mul(raised, factor);
+        const float target = half_target + half_target - 1.0f;
+        const float acceleration = hot::psp_mul(target - position, std::bit_cast<float>(0x43FA0000u)) + damping;
+        float new_speed = speed + hot::psp_mul(acceleration, std::bit_cast<float>(0x3C88AB7Cu));
+        float new_position = position + hot::psp_mul(new_speed, std::bit_cast<float>(0x3C88AB7Cu));
+        if (1.0f < new_position) {
+            new_position = 1.0f;
+            new_speed = 0.0f;
+        } else if (new_position < -1.0f) {
+            new_position = -1.0f;
+            new_speed = 0.0f;
         }
-        a->fFC = new_y;
-        a->fF8 = new_x;
+        part->fFC = new_speed;
+        part->fF8 = new_position;
     }
 }
 
@@ -120,9 +115,9 @@ GT_FUNCTION(0x08960EF0u, func_08960EF0, Void, (Game &game, Ptr<Car> self)) {
 }
 
 // func_08960FA4(this, side) -> this->float18 / 2, negated for sides 0 and 1.
-GT_FUNCTION(0x08960FA4u, func_08960FA4, Float, (Game &game, Ptr<CarRecord> a0, u32 a1)) {
-    float half = a0->wheel_base * 0.5f;
-    if (static_cast<s32>(a1) < 2) half = -half;
+GT_FUNCTION(0x08960FA4u, func_08960FA4, Float, (Game &game, Ptr<CarRecord> self, u32 index)) {
+    float half = self->wheel_base * 0.5f;
+    if (static_cast<s32>(index) < 2) half = -half;
     return half;
 }
 
@@ -130,22 +125,22 @@ GT_FUNCTION(0x08960FC8u, func_08960FC8, Word, (Game &)) {
     return data_08CDE714;
 }
 
-// func_08960FD4(this, pair, value in $f13) -> this->rows[pair / 2].float_36C - value (rows of 0x74 bytes).
-GT_FUNCTION(0x08960FD4u, func_08960FD4, Float, (Game &game, Ptr<CarRecord> a0, u32 a1, float, float f1)) {
-    return a0->f360[static_cast<s32>(a1) >> 1].fC - f1;
+// The float of the row chosen by `pair` / 2, minus `value`
+GT_FUNCTION(0x08960FD4u, func_08960FD4, Float, (Game &game, Ptr<CarRecord> record, u32 pair, float, float value)) {
+    return record->f360[static_cast<s32>(pair) >> 1].fC - value;
 }
 
 // Initialises the two-word head and clears the other two.
-GT_FUNCTION(0x08960FFCu, func_08960FFC, Void, (Game &game, Ptr<Object_08960FFC> object, u32 a1, u32 a2)) {
-    object->f0 = a1;
+GT_FUNCTION(0x08960FFCu, func_08960FFC, Void, (Game &game, Ptr<Object_08960FFC> object, u32 value, u32 a2)) {
+    object->f0 = value;
     object->f4 = a2;
     object->fC = 0u;
     object->f8 = 0u;
 }
 
-// Stores a1 and a2 at +0 and +4, clears +8 and +0xC.
-GT_FUNCTION(0x08961010u, func_08961010, Void, (Game &game, Ptr<Object_08961010> self, u32 a1, u32 a2)) {
-    self->f0 = a1;
+// Stores value and a2 at +0 and +4, clears +8 and +0xC.
+GT_FUNCTION(0x08961010u, func_08961010, Void, (Game &game, Ptr<Object_08961010> self, u32 value, u32 a2)) {
+    self->f0 = value;
     self->f4 = a2;
     self->fC = 0u;
     self->f8 = 0u;
@@ -166,8 +161,8 @@ GT_FUNCTION(0x089612E4u, func_089612E4, Word, (Game &game, Ptr<Object_089612E4> 
 // func_089613A8(list, key, flag): in the circular list at list (next at +0, entries {key +8, flag byte +0xC}), the entry
 // with key gets its flag OR-ed with flag (stored as 0/1); when there is none a 0x10-byte node from func_08B35DA0 gets
 // {key, flag & 0xFF} and func_08B5C078(node, list) links it.
-GT_FUNCTION(0x089613A8u, func_089613A8, Void, (Game &game, Ptr<Object_089613A8> list, Ptr<Object_088FC214_1> key, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x089613A8u, func_089613A8, Void, (Game &game, Ptr<Object_089613A8> list, Ptr<Object_088FC214_1> key, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     for (Ptr<Object_089613A8_node> node = pointer_cast<Object_089613A8_node>(list->f0); node != list; node = node->f0) {
         if (word(game, node + 8u) != key) continue;
         const Ptr<Object_089613A8_entry> entry = address_of(node->f8);
@@ -185,8 +180,8 @@ GT_FUNCTION(0x089613A8u, func_089613A8, Void, (Game &game, Ptr<Object_089613A8> 
     func_08B5C078(game, pointer_cast<Object_089613A8>(node), list);
 }
 
-GT_FUNCTION(0x08961468u, func_08961468, Word, (Game &game, Ptr<Object_08961468> a0)) {
-    a0->f14 = static_cast<u8>(1u);
+GT_FUNCTION(0x08961468u, func_08961468, Word, (Game &game, Ptr<Object_08961468> self)) {
+    self->f14 = static_cast<u8>(1u);
     return 1u;
 }
 
@@ -206,16 +201,16 @@ GT_FUNCTION(0x0896147Cu, func_0896147C, Word, (Game &game, Ptr<Object_0896147C> 
 // the object at self is finished through its slot 0xC; then tail call into 0x08B3457C.
 GT_FUNCTION(0x0896167Cu, func_0896167C, Word, (Game &game, Ptr<Object_0896167C> self, Ptr<Object_0896167C_1> src)) {
     GT_FRAME(0x20u);
-    const u32 s4 = self + 0x18u;
+    const u32 heap_lock = self + 0x18u;
 
-    gt_libc_page_heap_heap_lock(game, s4);
+    gt_libc_page_heap_heap_lock(game, heap_lock);
     const u32 value = src->f0;
     const Ptr<Object_0896167C_cur> old = self->f10;
     self->fC = value;
-    const Ptr<Object_0896167C_cur> s2 = src->f4;
-    if (s2 != old) {
-        if (s2 != 0u) {
-            s2->f4 += 1u;
+    const Ptr<Object_0896167C_cur> new_object = src->f4;
+    if (new_object != old) {
+        if (new_object != 0u) {
+            new_object->f4 += 1u;
         }
         const Ptr<Object_0896167C_cur> cur = self->f10;
         if (cur != 0u) {
@@ -230,28 +225,28 @@ GT_FUNCTION(0x0896167Cu, func_0896167C, Word, (Game &game, Ptr<Object_0896167C> 
                 }
             }
         }
-        self->f10 = s2;
+        self->f10 = new_object;
     }
     call_pointer(game, self->f0->fC, {self});
     frame.close();
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, s4));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, heap_lock));
 }
 
 GT_FUNCTION(0x089624E4u, func_089624E4, Void, (Game &)) {
 }
 
 // func_089624EC(x) -> x.
-GT_FUNCTION(0x089624ECu, func_089624EC, Word, (Game &, u32 a0)) {
-    return a0;
+GT_FUNCTION(0x089624ECu, func_089624EC, Word, (Game &, u32 object)) {
+    return object;
 }
 
-GT_FUNCTION(0x089624F4u, func_089624F4, Word, (Game &, u32 a0)) {
-    return a0 + 0x8u;
+GT_FUNCTION(0x089624F4u, func_089624F4, Word, (Game &, u32 object)) {
+    return object + 0x8u;
 }
 
 // func_089624FC(pair) -> whether its first or third word is set.
-GT_FUNCTION(0x089624FCu, func_089624FC, Word, (Game &game, Ptr<Object_088D8B20_1> a0)) {
-    return (a0->f0 != 0u || a0->f8 != 0u) ? 1u : 0u;
+GT_FUNCTION(0x089624FCu, func_089624FC, Word, (Game &game, Ptr<Object_088D8B20_1> self)) {
+    return (self->f0 != 0u || self->f8 != 0u) ? 1u : 0u;
 }
 
 // 0x08962520 (192 B): two optional blocks, each with calls on its member at +0x6C / +0x40 and a compare; the second block ends in a
@@ -263,30 +258,30 @@ GT_FUNCTION(0x08962520u, func_08962520, Void, (Game &game, Ptr<Object_08962520> 
         GT_FRAME(0x10u);
         const Ptr<Object_08962520_first> first = holder->f0;
         if (first != 0u) {
-            const Ptr<Object_08ACD404_1> s1 = address_of(first->f6C);
-            func_08B34888(game, s1);
+            const Ptr<Object_08ACD404_1> member = address_of(first->f6C);
+            func_08B34888(game, member);
             const u32 v = func_08B2D1A8(game, address_of(first->f8));
-            if (v != first->f68) func_08B34B2C(game, s1);
-            func_08B34B24(game, s1);
+            if (v != first->f68) func_08B34B2C(game, member);
+            func_08B34B24(game, member);
         }
         const Ptr<Object_08962520_second> second = holder->f8;
         if (second != 0u) {
-            const Ptr<Object_08ACD404_1> s1 = address_of(second->f40);
-            func_08B34888(game, s1);
+            const Ptr<Object_08ACD404_1> member = address_of(second->f40);
+            func_08B34888(game, member);
             const u32 v = func_08BE3B38(game, address_of(second->f8), 0x80u);
-            if (v != second->f3C) func_08B34B2C(game, s1);
+            if (v != second->f3C) func_08B34B2C(game, member);
             tail = true;
-            tail_arg = s1;
+            tail_arg = member;
         }
     }
     if (tail) func_08B34B24(game, tail_arg);
 }
 
 // func_089625E0(this, a, b) -> func_08BE40AC(this + 8, a, b) under the lock +0x40.
-GT_FUNCTION(0x089625E0u, func_089625E0, Word, (Game &game, Ptr<Object_089625E0> self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x089625E0u, func_089625E0, Word, (Game &game, Ptr<Object_089625E0> self, u32 value, u32 mode)) {
     GT_FRAME(0x20u);
     (void)func_08B34888(game, address_of(self->f40));
-    const u32 result = func_08BE40AC(game, address_of(self->f8), a1, a2);
+    const u32 result = func_08BE40AC(game, address_of(self->f8), value, mode);
     (void)func_08B34B24(game, address_of(self->f40));
     return result;
 }

@@ -50,24 +50,24 @@ GT_FUNCTION(0x08820B14u, func_08820B14, Word, (Game &game)) {
     return registered_object(game, &g_08CE2ADC);
 }
 
-GT_FUNCTION(0x089CF030u, func_089CF030, Word, (Game &game, Ptr<Object_0896E9F4_1> a0, u32 a1)) {
-    return record_bit(game, a0, a1, 0x20u, false, 20u, 1u);
+GT_FUNCTION(0x089CF030u, func_089CF030, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key)) {
+    return record_bit(game, self, key, 0x20u, false, 20u, 1u);
 }
 
-GT_FUNCTION(0x089CF0E0u, func_089CF0E0, Word, (Game &game, Ptr<Object_0896E9F4_1> a0, u32 a1)) {
-    return record_bit(game, a0, a1, 0x20u, false, 19u, 1u);
+GT_FUNCTION(0x089CF0E0u, func_089CF0E0, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key)) {
+    return record_bit(game, self, key, 0x20u, false, 19u, 1u);
 }
 
-GT_FUNCTION(0x089CF874u, func_089CF874, Word, (Game &game, Ptr<Object_0896E9F4_1> a0, u32 a1)) {
-    return record_bit(game, a0, a1, 0x20u, false, 18u, 1u);
+GT_FUNCTION(0x089CF874u, func_089CF874, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key)) {
+    return record_bit(game, self, key, 0x20u, false, 18u, 1u);
 }
 
-GT_FUNCTION(0x089CF924u, func_089CF924, Word, (Game &game, Ptr<Object_0896E9F4_1> a0, u32 a1)) {
-    return record_bit(game, a0, a1, 0x20u, false, 17u, 1u);
+GT_FUNCTION(0x089CF924u, func_089CF924, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key)) {
+    return record_bit(game, self, key, 0x20u, false, 17u, 1u);
 }
 
-GT_FUNCTION(0x089CFBACu, func_089CFBAC, Word, (Game &game, Ptr<Object_0896E9F4_1> a0, u32 a1)) {
-    return record_bit(game, a0, a1, 0x22u, true, 0u, 1u);
+GT_FUNCTION(0x089CFBACu, func_089CFBAC, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key)) {
+    return record_bit(game, self, key, 0x22u, true, 0u, 1u);
 }
 
 // Halfword table lookup. For a1 in 0xD..0x24 it returns the signed halfword at a0 + 2*a1 (v1 = that address). Otherwise it
@@ -83,18 +83,17 @@ GT_FUNCTION(0x08AE69A0u, func_08AE69A0, Word, (Game &game, Ptr<u16> table, u32 i
     else return table_08CDFD84[index];
 }
 
-// 0x08C55090: stores the low byte of a1 (sign-extended) as the signed byte at +0x74 of a0 and returns the byte it replaced.
+// 0x08C55090: stores the low byte of new_byte (sign-extended) as the signed byte at +0x74 of a0 and returns the byte it replaced.
 // While the flag at +0x75 is clear, the first call runs 0x08C5477C(a0, 0x20), sets the flag and keeps the call's v0 as the byte.
-GT_FUNCTION(0x08C55090u, func_08C55090, Word, (Game &game, Ptr<Object_08C55090> self, u32 a1)) {
-    u32 result = 0u;
+GT_FUNCTION(0x08C55090u, func_08C55090, Word, (Game &game, Ptr<Object_08C55090> self, u32 new_byte)) {
     GT_FRAME(0x10u);
-    const u32 value = sext(a1 & 0xFFu, 8u);
+    const u32 value = sext(new_byte & 0xFFu, 8u);
     if (self->f75 == 0u) {
         const u32 answer = func_08C5477C(game, self, 0x20u);
         self->f75 = 1u;
         self->f74 = answer;
     }
-    result = static_cast<u32>(static_cast<s32>(static_cast<s8>(self->f74)));
+    const u32 result = static_cast<u32>(static_cast<s32>(static_cast<s8>(self->f74)));
     self->f74 = value;
     return result;
 }

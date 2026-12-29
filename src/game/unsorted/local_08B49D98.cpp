@@ -20,46 +20,46 @@ using namespace structured;
 namespace {
 
 // Shared by func_08C1C1A8 / func_08BE9D90 (the same unique-key insert of a red-black tree whose keys are counted strings: a string's length is the word at data - 0xC, a node's key pointer is at node + 0x10, left / right children at node + 8 / 0xC, the tree's header at tree + 4, its leftmost node at tree[0xC]).
-// The descent compares the key with each node: n = min(lengths), r = func_08B36170(key, node key, n) (a memcmp), the order is r when non-zero, else the length difference; a negative order goes left. The last node visited is s4; when the key does not belong before s4 the predecessor candidate is s4 itself,
-// otherwise s4 is the leftmost node (insert at once) or its predecessor func_08B5F174(s4) is compared again (order of predecessor against key, memcmp(predecessor key, key, n)); an order >= 0 means the key exists (flag 0, result = that node), a negative one inserts with `insert`(tree, 0, s4, key) (flag 1, result = the new node).
+// The descent compares the key with each node: n = min(lengths), r = func_08B36170(key, node key, n) (a memcmp), the order is r when non-zero, else the length difference; a negative order goes left. The last node visited is parent; when the key does not belong before parent the predecessor candidate is parent itself,
+// otherwise parent is the leftmost node (insert at once) or its predecessor func_08B5F174(parent) is compared again (order of predecessor against key, memcmp(predecessor key, key, n)); an order >= 0 means the key exists (flag 0, result = that node), a negative one inserts with `insert`(tree, 0, parent, key) (flag 1, result = the new node).
 // v0 = the node, v1 = the word at sp + 0xC whose low byte is the flag (the upper bytes are stale stack, not compared).
-// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (compared != 0u) order = compared;`; `if (insert_now) s2 = call_set(rt, ctx, insert, {tree, 0u, s4, key});`; `const u32 flag = insert_now ? 1u : 0u;`.
+// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (compared != 0u) order = compared;`; `if (insert_now) node = call_set(rt, ctx, insert, {tree, 0u, parent, key});`; `const u32 flag = insert_now ? 1u : 0u;`.
 u64 rb_find_insert_pair(Game &game, u32 tree, u32 key, u32 insert) {
     GT_FRAME(0x40u);
-    u32 s2 = word(game, tree + 8u);
-    u32 s4 = tree + 4u;
+    u32 node = word(game, tree + 8u);
+    u32 parent = tree + 4u;
     bool predecessor_check = false;
-    if (s2 != 0u) {
+    if (node != 0u) {
         for (;;) {
             const u32 text = word(game, key);
             const u32 key_length = word(game, text - 0xCu);
-            const u32 node_text = word(game, s2 + 0x10u);
+            const u32 node_text = word(game, node + 0x10u);
             const u32 node_length = word(game, node_text - 0xCu);
             u32 order = key_length - node_length;
             const u32 shorter = node_length < key_length ? node_length : key_length;
             const u32 compared = gt_libc_memcmp(game, text, node_text, shorter);
             if (compared != 0u) order = compared;
-            const u32 next = (order >> 31) == 0u ? word(game, s2 + 0xCu) : word(game, s2 + 8u);
+            const u32 next = (order >> 31) == 0u ? word(game, node + 0xCu) : word(game, node + 8u);
             const bool goes_left = (order >> 31) != 0u;
             if (next != 0u) {
-                s2 = next;
+                node = next;
                 continue;
             }
-            s4 = s2;
+            parent = node;
             if (!goes_left) predecessor_check = true;
             break;
         }
     }
     bool insert_now = false;
     if (!predecessor_check) {
-        if (s4 == word(game, tree + 0xCu)) {
+        if (parent == word(game, tree + 0xCu)) {
             insert_now = true;
         } else {
-            s2 = func_08B5F174(game, s4);
+            node = func_08B5F174(game, parent);
         }
     }
     if (!insert_now) {
-        const u32 node_text = word(game, s2 + 0x10u);
+        const u32 node_text = word(game, node + 0x10u);
         const u32 text = word(game, key);
         const u32 node_length = word(game, node_text - 0xCu);
         const u32 key_length = word(game, text - 0xCu);
@@ -69,10 +69,10 @@ u64 rb_find_insert_pair(Game &game, u32 tree, u32 key, u32 insert) {
         if (compared != 0u) order = compared;
         insert_now = signed_of(order) < 0;
     }
-    if (insert_now) s2 = call_address(game, insert, {tree, 0u, s4, key}).v0;
+    if (insert_now) node = call_address(game, insert, {tree, 0u, parent, key}).v0;
     const u32 flag = insert_now ? 1u : 0u;
     put8(game, frame.at(0xCu), flag);
-    return pair(s2, word(game, frame.at(0xCu)));
+    return pair(node, word(game, frame.at(0xCu)));
 }
 
 float arcsine_poly(float z) {
@@ -99,7 +99,7 @@ float arcsine_poly(float z) {
 GT_FUNCTION(0x08B49D98u, func_08B49D98, Float, (Game &, float x)) {
     const float half = 0.5f;
     const float one = 1.0f;
-    float f2 = std::bit_cast<float>(0x3FC90FDBu);
+    float result = std::bit_cast<float>(0x3FC90FDBu);
     if (std::fabs(x) <= half) {
         const float z = hot::psp_mul(x, x);
         return hot::psp_mul(x, arcsine_poly(z));
@@ -109,13 +109,13 @@ GT_FUNCTION(0x08B49D98u, func_08B49D98, Float, (Game &, float x)) {
     const float s = std::sqrt(h);
     if (std::fabs(x) <= one) {
         const float z = hot::psp_mul(s, s);
-        f2 = hot::psp_mul(s, arcsine_poly(z));
-        f2 = hot::psp_mul(f2, std::bit_cast<float>(0xC0000000u));
-        f2 = f2 + quarter_turn;
-        f2 = f2 + quarter_turn;
+        result = hot::psp_mul(s, arcsine_poly(z));
+        result = hot::psp_mul(result, std::bit_cast<float>(0xC0000000u));
+        result = result + quarter_turn;
+        result = result + quarter_turn;
     }
-    if (x < 0.0f) f2 = -f2;
-    return f2;
+    if (x < 0.0f) result = -result;
+    return result;
 }
 
 GT_FUNCTION(0x08BAF940u, func_08BAF940, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {

@@ -228,12 +228,12 @@ GT_FUNCTION(0x0887E360u, func_0887E360, Void, (Game &game, Ptr<Object_0887E240> 
 
 // Constructor: vtable 0x08CC10C8, a new 0x14-byte member at +0x70 and at +0x74 the address of a static table that is set
 // up on first use.
-GT_FUNCTION(0x0887EB44u, func_0887EB44, Void, (Game &game, Ptr<Object_0887E8F0> object, Ptr<u8> a1, u32 a2)) {
+GT_FUNCTION(0x0887EB44u, func_0887EB44, Void, (Game &game, Ptr<Object_0887E8F0> object, Ptr<u8> name, u32 index)) {
     constexpr Ptr<s8> guard = &g_08D75DE8;
     constexpr Ptr<Object_08BA458C> table = pointer_cast<Object_08BA458C>(&g_08D75DF0);
     {
         GT_FRAME(0x20u);
-        func_0886AD04(game, pointer_cast<Object_08854CAC>(object), a1, a2);
+        func_0886AD04(game, pointer_cast<Object_08854CAC>(object), name, index);
         object->f0 = methods_08CC10C8;
         const Ptr<Object_0886AAA4_1> member = static_cast<u32>(func_08B62344(game, 0x14u));
         func_08881248(game, pointer_cast<Object_08880468>(member));
@@ -252,12 +252,12 @@ GT_FUNCTION(0x0887EB44u, func_0887EB44, Void, (Game &game, Ptr<Object_0887E8F0> 
 
 // Constructor: two vtables (+0, +0x70), a new 0x54-byte block of four members at +0x74, the address of a lazily set up
 // static at +0x78, then registers the members at +0x3C, +0 and +0x28 of the block with 0x0886AAA4.
-GT_FUNCTION(0x0887F4FCu, func_0887F4FC, Void, (Game &game, Ptr<Object_08875418_1> object, Ptr<u8> a1, u32 a2)) {
+GT_FUNCTION(0x0887F4FCu, func_0887F4FC, Void, (Game &game, Ptr<Object_08875418_1> object, Ptr<u8> name, u32 index)) {
     constexpr Ptr<s8> guard = &g_08D75DF8;
     constexpr Ptr<Object_08BA46C4> holder = pointer_cast<Object_08BA46C4>(&g_08D75E00);
     {
         GT_FRAME(0x20u);
-        func_0886AD04(game, pointer_cast<Object_08854CAC>(object), a1, a2);
+        func_0886AD04(game, pointer_cast<Object_08854CAC>(object), name, index);
         object->f0 = pointer_cast<Object_08BA5388>(methods_08CC1130);
         object->f70 = methods_08CC116C;
         const Ptr<Object_0887E1B0> block = static_cast<u32>(func_08B62344(game, 0x54u));

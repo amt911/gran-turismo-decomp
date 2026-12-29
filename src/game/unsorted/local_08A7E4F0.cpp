@@ -29,17 +29,17 @@ u32 copy_node_08A7E4F0(Game &game, u32 self, u32 src) {
     const u32 a0v = word(game, src + 0x1Cu);
     put(game, self + 0x1Cu, a0v);
     if (a0v != 0u) result = gt_core_object_retain_weak(game, a0v);
-    const u32 s0 = self + 0x20u;
-    const u32 s2b = src + 0x20u;
-    put(game, s0 + 8u, 0u);
+    const u32 destination_tree = self + 0x20u;
+    const u32 source_tree = src + 0x20u;
+    put(game, destination_tree + 8u, 0u);
     const u32 a2v = self + 0x24u;
-    const u32 a1v = word(game, s2b + 8u);
-    put(game, s0 + 0x14u, 0u);
-    put(game, s0 + 4u, 0u);
-    put(game, s0 + 0xCu, a2v);
-    put(game, s0 + 0x10u, a2v);
+    const u32 a1v = word(game, source_tree + 8u);
+    put(game, destination_tree + 0x14u, 0u);
+    put(game, destination_tree + 4u, 0u);
+    put(game, destination_tree + 0xCu, a2v);
+    put(game, destination_tree + 0x10u, a2v);
     if (a1v != 0u) {
-        const u32 r = func_08C27F70(game, s0, a1v, a2v);
+        const u32 r = func_08C27F70(game, destination_tree, a1v, a2v);
         put(game, self + 0x28u, r);
         u32 node = r;
         for (;;) {
@@ -54,11 +54,11 @@ u32 copy_node_08A7E4F0(Game &game, u32 self, u32 src) {
             if (nxt == 0u) break;
             n = nxt;
         }
-        put(game, s0 + 0x10u, n);
-        const u32 tail = word(game, s2b + 0x14u);
-        put(game, s0 + 0x14u, tail);
+        put(game, destination_tree + 0x10u, n);
+        const u32 tail = word(game, source_tree + 0x14u);
+        put(game, destination_tree + 0x14u, tail);
         result = tail;
-        ;  // v1 left by the asm: `addiu v1, s0, 0x10`
+        ;  // v1 left by the asm: `addiu v1, destination_tree, 0x10`
     }
     return result;
 }

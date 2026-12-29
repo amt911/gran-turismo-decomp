@@ -10,10 +10,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// Inverts the 4x4 matrix given row by row in f12-f19 and in the eight floats on the caller's stack. The 16 inverse entries go
-// to the pointers a0-a3, t0-t3 and the eight pointers on the stack. f0 returns the determinant (0: outputs untouched).
-GT_FUNCTION(0x08B50EFCu, func_08B50EFC, Void,
-            (Game &game, Ptr<float> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3, Ptr<float> a4, Ptr<float> a5, Ptr<float> a6, Ptr<float> a7, float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13)) {
+// Inverts the 4x4 matrix `m`, given row by row; the second half of it is on the caller's stack. The 16 inverse entries go to
+// the eight `out` pointers and to the eight pointers on the stack. Returns nothing; a determinant of 0 leaves the outputs untouched.
+GT_FUNCTION(0x08B50EFCu, func_08B50EFC, Void, (Game &game, Ptr<float> out_00, Ptr<float> out_01, Ptr<float> out_02, Ptr<float> out_03, Ptr<float> out_10, Ptr<float> out_11, Ptr<float> out_12, Ptr<float> out_13, float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13)) {
     Frame frame(game, 0x80u);
     const float m20 = float_at(game, frame.at(0xA0u));
     const float m21 = float_at(game, frame.at(0xA4u));
@@ -61,29 +60,29 @@ GT_FUNCTION(0x08B50EFCu, func_08B50EFC, Void,
                                                     psp_mul(m10, minor_02_23));
         const float inverse_20 = psp_mul(scale, psp_mul(m13, minor_23_01) - psp_mul(m23, minor_13_01) +
                                                     psp_mul(m33, minor_12_01));
-        const Ptr<float> ninth = word(game, frame.at(0x80u));  // read before the first store
-        *a0 = inverse_00;
+        const Ptr<float> out_20 = word(game, frame.at(0x80u));  // read before the first store
+        *out_00 = inverse_00;
         const float inverse_21 = psp_mul(scale, psp_mul(m23, minor_03_01) - psp_mul(m03, minor_23_01) -
                                                     psp_mul(m33, minor_02_01));
-        *a1 = inverse_01;
+        *out_01 = inverse_01;
         const float inverse_22 = psp_mul(scale, psp_mul(m03, minor_13_01) - psp_mul(m13, minor_03_01) +
                                                     psp_mul(minor_01_01, m33));
-        *a2 = inverse_02;
+        *out_02 = inverse_02;
         const float inverse_23 = psp_mul(scale, psp_mul(minor_02_01, m13) - psp_mul(minor_12_01, m03) -
                                                     psp_mul(minor_01_01, m23));
-        *a3 = inverse_03;
+        *out_03 = inverse_03;
         const float bottom = float_at(game, frame.at(0xB8u));  // m32, loaded again after the first stores
-        *a4 = inverse_10;
-        *a5 = inverse_11;
-        *a6 = inverse_12;
+        *out_10 = inverse_10;
+        *out_11 = inverse_11;
+        *out_12 = inverse_12;
         const float inverse_30 = psp_mul(scale, psp_mul(m22, minor_13_01) - psp_mul(m12, minor_23_01) -
                                                     psp_mul(bottom, minor_12_01));
-        *a7 = inverse_13;
+        *out_13 = inverse_13;
         const float inverse_32 = psp_mul(scale, psp_mul(m12, minor_03_01) - psp_mul(m02, minor_13_01) -
                                                     psp_mul(minor_01_01, bottom));
         const float inverse_31 = psp_mul(scale, psp_mul(m02, minor_23_01) - psp_mul(m22, minor_03_01) +
                                                     psp_mul(bottom, minor_02_01));
-        *ninth = inverse_20;
+        *out_20 = inverse_20;
         const float inverse_33 = psp_mul(scale, psp_mul(minor_12_01, m02) - psp_mul(minor_02_01, m12) +
                                                     psp_mul(minor_01_01, m22));
         put_float(game, word(game, frame.at(0x84u)), inverse_21);
@@ -91,8 +90,8 @@ GT_FUNCTION(0x08B50EFCu, func_08B50EFC, Void,
         put_float(game, word(game, frame.at(0x8Cu)), inverse_23);
         put_float(game, word(game, frame.at(0x90u)), inverse_30);
         put_float(game, word(game, frame.at(0x94u)), inverse_31);
-        const Ptr<float> last_but_one = word(game, frame.at(0x98u));
-        *last_but_one = inverse_32;
+        const Ptr<float> out_32 = word(game, frame.at(0x98u));
+        *out_32 = inverse_32;
         put_float(game, word(game, frame.at(0x9Cu)), inverse_33);
     }
 }

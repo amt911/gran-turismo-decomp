@@ -37,23 +37,23 @@ namespace gt::game {
 using namespace structured;
 using namespace st_0894F130;
 
-// The reciprocal of the signed integer a0 scaled by the constant 0x3E8E38E4.
-GT_FUNCTION(0x0894F130u, func_0894F130, Float, (Game &, u32 a0)) {
-    const float scaled = static_cast<float>(signed_of(a0)) * float_of(0x3E8E38E4u);
+// The reciprocal of the signed integer divisor scaled by the constant 0x3E8E38E4.
+GT_FUNCTION(0x0894F130u, func_0894F130, Float, (Game &, u32 divisor)) {
+    const float scaled = static_cast<float>(signed_of(divisor)) * float_of(0x3E8E38E4u);
     return 1.0f / scaled;
 }
 
-// Entry a0 - 1 of the float table at 0x08CF2F2C; entry 9 when a0 - 1 is not below 10.
-GT_FUNCTION(0x0894F1A0u, func_0894F1A0, Float, (Game &game, u32 a0)) {
-    u32 index = a0 - 1u;
+// Entry follower_slot - 1 of the float table at 0x08CF2F2C; entry 9 when follower_slot - 1 is not below 10.
+GT_FUNCTION(0x0894F1A0u, func_0894F1A0, Float, (Game &game, u32 follower_slot)) {
+    u32 index = follower_slot - 1u;
     if (!(index < 10u)) index = 9u;
     return table_08CF2F2C[index];
 }
 
-// Unpacks the byte record a1 into the float record a0. When 0x08945628 agrees and the low byte of a2 is zero, the floats
+// Unpacks the byte record a1 into the float record a0. When 0x08945628 agrees and the low byte of keep_word is zero, the floats
 // at +0x24 and +0x28 are computed again from source bytes 0 and 1.
-GT_FUNCTION(0x0894F1C8u, func_0894F1C8, Void, (Game &game, Ptr<Object_08945630> record, Ptr<u8> source, u32 a2)) {
-    const u32 keep = a2 & 0xFFu;
+GT_FUNCTION(0x0894F1C8u, func_0894F1C8, Void, (Game &game, Ptr<Object_08945630> record, Ptr<u8> source, u32 keep_word)) {
+    const u32 keep = keep_word & 0xFFu;
     GT_FRAME(0x10u);
     const float hundredth = float_of(0x3C23D70Au);
     const float tenth = float_of(0x3DCCCCCDu);
@@ -93,9 +93,9 @@ GT_FUNCTION(0x0894F1C8u, func_0894F1C8, Void, (Game &game, Ptr<Object_08945630> 
     record->f28 = number(1u) * float_of(0x3E8E38E4u);
 }
 
-// Classifies the floats x, y, z (f12, f13, f14) into 0-4; the low byte of a0 is a flag that enables classes 4 and 2.
-GT_FUNCTION(0x08952400u, func_08952400, Word, (Game &, u32 a0, float x, float y, float z)) {
-    const u32 flag = a0 & 0xFFu;
+// Classifies the floats x, y, z (f12, f13, f14) into 0-4; the low byte of flag_word is a flag that enables classes 4 and 2.
+GT_FUNCTION(0x08952400u, func_08952400, Word, (Game &, u32 flag_word, float x, float y, float z)) {
+    const u32 flag = flag_word & 0xFFu;
     const bool agrees = flag != 0u && 0.0f < x * z;
     if (y == 0.0f || (!(y * x <= 0.0f) && !(0.0f <= x * (y - x)))) {
         return agrees ? 4u : 1u;
@@ -117,9 +117,9 @@ GT_FUNCTION(0x08952400u, func_08952400, Word, (Game &, u32 a0, float x, float y,
     }
 }
 
-// On the object at a0+8: moves the halfword at +0x500 to +0x502, clears it and the bytes +0x50A, +0x50E, +0x50F.
-GT_FUNCTION(0x089525A0u, func_089525A0, Void, (Game &game, Ptr<Car> a0)) {
-    const Ptr<CarState> object = a0->state;
+// On the object at car+8: moves the halfword at +0x500 to +0x502, clears it and the bytes +0x50A, +0x50E, +0x50F.
+GT_FUNCTION(0x089525A0u, func_089525A0, Void, (Game &game, Ptr<Car> car)) {
+    const Ptr<CarState> object = car->state;
     const u32 previous = object->f500;
     object->f50F = 0u;
     object->f500 = 0u;
@@ -128,18 +128,18 @@ GT_FUNCTION(0x089525A0u, func_089525A0, Void, (Game &game, Ptr<Car> a0)) {
     object->f50A = 0u;
 }
 
-// The float at +0x10 of the 28-byte row of the table at 0x08CF334C picked by the state byte +0x778 of the object at a0+8.
-GT_FUNCTION(0x08954AB8u, func_08954AB8, Float, (Game &game, Ptr<Car> a0)) {
-    const Ptr<CarState> object = a0->state;
+// The float at +0x10 of the 28-byte row of the table at 0x08CF334C picked by the state byte +0x778 of the object at self+8.
+GT_FUNCTION(0x08954AB8u, func_08954AB8, Float, (Game &game, Ptr<Car> self)) {
+    const Ptr<CarState> object = self->state;
     const u32 state = u8_at(game, object + 0x778u);
     return float_at(game, &g_08CF334C + state * 28u + 0x10u);
 }
 
-// Sets the state byte +0x778 (4, 2 or 0) of the object at a0+8 from its float +0x6C4 and two thresholds, then copies
+// Sets the state byte +0x778 (4, 2 or 0) of the object at self+8 from its float +0x6C4 and two thresholds, then copies
 // four words of that state's row in the table at 0x08CF334C to +0x77C..+0x788.
-GT_FUNCTION(0x08954AECu, func_08954AEC, Void, (Game &game, Ptr<Car> a0)) {
+GT_FUNCTION(0x08954AECu, func_08954AEC, Void, (Game &game, Ptr<Car> self)) {
     const Ptr<Object_08954AEC_table> table = pointer_cast<Object_08954AEC_table>(&g_08CF334C);
-    const Ptr<CarState> object = a0->state;
+    const Ptr<CarState> object = self->state;
     const Ptr<Object_08954AEC_record> record = object + 0x778u;
     const float upper_threshold = table->f70;
     const float value = object->speed;
@@ -159,22 +159,22 @@ GT_FUNCTION(0x08954AECu, func_08954AEC, Void, (Game &game, Ptr<Car> a0)) {
     record->f10 = row->f18;
 }
 
-// Float a1 of the array at +0x784 of the object at a0+8.
-GT_FUNCTION(0x08954F18u, func_08954F18, Float, (Game &game, Ptr<Car> a0, u32 a1)) {
-    const Ptr<CarState> object = a0->state;
-    return float_at(game, object + 0x784u + a1 * 4u);
+// Float index of the array at +0x784 of the object at self+8.
+GT_FUNCTION(0x08954F18u, func_08954F18, Float, (Game &game, Ptr<Car> self, u32 index)) {
+    const Ptr<CarState> object = self->state;
+    return float_at(game, object + 0x784u + index * 4u);
 }
 
-// The two words at +0x690 and +0x694 of the object at a0+8.
-GT_FUNCTION(0x08955324u, func_08955324, DoubleWord, (Game &game, Ptr<Object_08955324> a0)) {
-    const Ptr<Object_08955324_object> object = a0->f8;
+// The two words at +0x690 and +0x694 of the object at self+8.
+GT_FUNCTION(0x08955324u, func_08955324, DoubleWord, (Game &game, Ptr<Object_08955324> self)) {
+    const Ptr<Object_08955324_object> object = self->f8;
     return pair(object->f690, object->f694);
 }
 
-// Input value of the owner at a0+8: with mode byte +3 equal to 2 or byte +0xE set, the float +0x758 scaled and clamped
+// Input value of the owner at self+8: with mode byte +3 equal to 2 or byte +0xE set, the float +0x758 scaled and clamped
 // to +-1, else the signed halfword +0x508 / 8192. A non-null a1 receives the owner's byte +0x50C.
-GT_FUNCTION(0x089558C8u, func_089558C8, Float, (Game &game, Ptr<Car> a0, Ptr<u8> gear)) {
-    const Ptr<CarState> owner = a0->state;
+GT_FUNCTION(0x089558C8u, func_089558C8, Float, (Game &game, Ptr<Car> self, Ptr<u8> gear)) {
+    const Ptr<CarState> owner = self->state;
     if (gear != 0u) *gear = owner->f50C;
     if (owner->f3 == 2 || owner->fE != 0u) {
         float value = owner->f758 * float_of(0x3F12AD5Du);
@@ -189,15 +189,15 @@ GT_FUNCTION(0x089558C8u, func_089558C8, Float, (Game &game, Ptr<Car> a0, Ptr<u8>
 }
 
 // Forwards its integer arguments to 0x0895601C with the float argument 1.0.
-GT_FUNCTION(0x08956088u, func_08956088, Float, (Game &game, Ptr<Car> a0)) {
+GT_FUNCTION(0x08956088u, func_08956088, Float, (Game &game, Ptr<Car> self)) {
     // A call, not tail_call: the callee takes a float argument.
-    return func_0895601C(game, a0, 1.0f);
+    return func_0895601C(game, self, 1.0f);
 }
 
-// Float a1 / 2 of the array at +0x330 of the table at a0+0xC.
-GT_FUNCTION(0x08956740u, func_08956740, Float, (Game &game, Ptr<Car> a0, u32 a1)) {
-    const Ptr<CarRecord> table = a0->record;
-    const u32 index = static_cast<u32>(signed_of(a1) >> 1);
+// Float half_index / 2 of the array at +0x330 of the table at self+0xC.
+GT_FUNCTION(0x08956740u, func_08956740, Float, (Game &game, Ptr<Car> self, u32 half_index)) {
+    const Ptr<CarRecord> table = self->record;
+    const u32 index = static_cast<u32>(signed_of(half_index) >> 1);
     return table->f270.fC0[index];
 }
 

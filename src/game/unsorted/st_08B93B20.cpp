@@ -54,16 +54,10 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08B93B20;
 
-// Calls 0x08B943A0 on the object (offset, argument 2, count), then writes `count` bytes from `source` (argument 3) at
-// [object] + offset. Returns the object.
-GT_FUNCTION(0x08B94540u, func_08B94540, Void, (Game &game, Ptr<Object_08B94540> a0, u32 a1, u32 a2, Ptr<u8> a3, u32 a4)) {
-    const Ptr<Object_08B94540> object = a0;
-    const u32 offset = a1;
-    const u32 third = a2;
-    const Ptr<u8> source = a3;
-    const u32 count = a4;
+// Calls 0x08B943A0 on the object (offset, old count, count), then writes `count` bytes from `source` at [object] + offset.
+GT_FUNCTION(0x08B94540u, func_08B94540, Void, (Game &game, Ptr<Object_08B94540> object, u32 offset, u32 old_count, Ptr<u8> source, u32 count)) {
     GT_FRAME(0x20u);
-    func_08B943A0(game, pointer_cast<Object_08B943A0>(object), offset, third, count);
+    func_08B943A0(game, pointer_cast<Object_08B943A0>(object), offset, old_count, count);
     if (count != 0u) {
         const Ptr<Object_0880D054_2> destination = object->f0 + offset;
         if (count == 1u) {

@@ -59,11 +59,11 @@ GT_FUNCTION(0x089C1EACu, func_089C1EAC, Void, (Game &game, Ptr<float> value_addr
     if (std::fabs(moved - target_again) < float_of(0x3C23D70Au)) *value_address = target_again;
 }
 
-// As 0x089C3CF0 with the offsets swapped: adds factor * (self[0xC], self[0x10]) to (self[0], self[4]); f0 = factor * y.
-GT_FUNCTION(0x089C3D4Cu, func_089C3D4C, Void, (Game &game, Ptr<Object_089C3CF0> self, float f0)) {
+// As 0x089C3CF0 with the offsets swapped: adds factor * (self[0xC], self[0x10]) to (self[0], self[4]); angle_degrees = factor * y.
+GT_FUNCTION(0x089C3D4Cu, func_089C3D4C, Void, (Game &game, Ptr<Object_089C3CF0> self, float angle_degrees)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const float scale = func_08B49F68(game, mul_ordered_r290(f0, float_of(0x3C8EFA35u)));
+    const float scale = func_08B49F68(game, mul_ordered_r290(angle_degrees, float_of(0x3C8EFA35u)));
     const float x = self->fC;
     const float y = self->f10;
     const float vx = self->f0;

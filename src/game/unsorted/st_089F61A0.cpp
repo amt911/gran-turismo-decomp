@@ -153,9 +153,9 @@ GT_FUNCTION(0x089FF1C0u, func_089FF1C0, Word, (Game &game, Ptr<Object_089FF16C> 
 // Walks up to a1 entries of the owner in a0: 0x08A00B0C gives the first, 0x08968A98 each next one. Returns the entry
 // reached, null if the list ended.
 GT_FUNCTION(0x08A00BF4u, func_08A00BF4, Word, (Game &game, Ptr<Object_08A00B0C> owner, u32 limit)) {
-    Ptr<Object_08808D54> result = 0u;
     GT_FRAME(0x10u);
-    Ptr<Object_08808D54> entry = func_08A00B0C(game, owner); result = entry;
+    Ptr<Object_08808D54> entry = func_08A00B0C(game, owner);
+    Ptr<Object_08808D54> result = entry;
     if (entry == 0u || limit == 0u) return result;
     u32 walked = 0u;
     do {

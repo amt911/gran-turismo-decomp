@@ -51,14 +51,14 @@ GT_FUNCTION(0x0886C0C4u, func_0886C0C4, Void, (Game &game, Ptr<Object_0886C0C4> 
 // from d[4] straight away. v0 = the last call's answer, or d + 4 * index / 1 where no call ran after those loads.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (child != 0u)`; `} else`; `} else if (index == 1u)`
 GT_FUNCTION(0x0886C12Cu, func_0886C12C, Void, (Game &game, Ptr<Object_0886B344> self, u32 index, Ptr<Object_08869CCC_1> object)) {
-    u32 answer = 0u;
     GT_FRAME(0x20u);
     self->f4->f10[index] = object;
     Ptr<Object_0886B344_object> holder = self->f4;
     const u32 old = holder->f1C[index];
     if (old != 0u) {
         call_slot(game, old, 0x2Cu, {old});
-        low_word_before(game, self->f4 + (index << 2)); answer = self->f4 + (index << 2);
+        low_word_before(game, self->f4 + (index << 2));
+        const u32 answer = self->f4 + (index << 2);
         put(game, answer + 0x1Cu, 0u);
         holder = self->f4;
     }
@@ -99,13 +99,13 @@ GT_FUNCTION(0x0886C12Cu, func_0886C12C, Void, (Game &game, Ptr<Object_0886B344> 
     }
 }
 
-// 0x0886C31C (a0 = a holder, a1 = a key): looks the key up in the tree at *(a0 + 4) + 0x1DC (0x08B93AE8); when it is absent
+// 0x0886C31C (self = a holder, a1 = a key): looks the key up in the tree at *(self + 4) + 0x1DC (0x08B93AE8); when it is absent
 // or the key is below the found entry's key (word +0x10), 0x08B940D8 inserts it; v0 = the byte at +0x14 of the entry.
-GT_FUNCTION(0x0886C31Cu, func_0886C31C, Word, (Game &game, Ptr<Object_0886AF24> a0, u32 key)) {
+GT_FUNCTION(0x0886C31Cu, func_0886C31C, Word, (Game &game, Ptr<Object_0886AF24> self, u32 key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_10, 0x10u);
     local_10 = key;
-    const Ptr<Object_0886AF24_inner> owner = a0->f4;
+    const Ptr<Object_0886AF24_inner> owner = self->f4;
     const Ptr<Object_089BA6E8_2> tree = owner + 0x1DCu;
     Ptr<Object_08B93AE8_result> entry = func_08B93AE8(game, tree, &local_10);
     const bool insert = owner + 0x1E0u == entry || static_cast<s32>(local_10) < static_cast<s32>(entry->f10);
@@ -117,25 +117,25 @@ GT_FUNCTION(0x0886C31Cu, func_0886C31C, Word, (Game &game, Ptr<Object_0886AF24> 
     return u8_at(game, entry + 0x14u);
 }
 
-// 0x0886C3A4 (168 B): two calls on a0's block (the second gets the first's sp+4 out word), then a compare against 0x08D75298
-// (the list head) with a release call; returns the word at +0x14 of the second result, or 0 when it is the object at +0x1F8.
-GT_FUNCTION(0x0886C3A4u, func_0886C3A4, Word, (Game &game, Ptr<Object_0886C3A4> self, u32 a1)) {
+// Makes a string from `name`, looks it up in the object's block and releases the string. Returns the word at +0x14 of
+// what was found, or 0 when that is the object at +0x1F8 of the block.
+GT_FUNCTION(0x0886C3A4u, func_0886C3A4, Word, (Game &game, Ptr<Object_0886C3A4> self, u32 name)) {
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
-    Ptr<Object_0886C3A4_s0> s0 = self->f4;
-    func_08B93CD8(game, sp + 4u, a1, sp + 1u);
-    ++s0;
-    const Ptr<Object_08B93D94_result> s1 = func_08B93D94(game, address_of(s0->f0[0u]), sp + 4u);
-    const u32 v1 = word(game, sp + 4u);
-    const u32 node = v1 - 0xCu;
-    if (node != data_08D75298) {
-        const u32 r = func_08B60804(game, v1 - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(r) <= 0) func_08B93554(game, node);
+    Ptr<Object_0886C3A4_s0> block = self->f4;
+    func_08B93CD8(game, sp + 4u, name, sp + 1u);
+    ++block;
+    const Ptr<Object_08B93D94_result> found = func_08B93D94(game, address_of(block->f0[0u]), sp + 4u);
+    const u32 text = word(game, sp + 4u);
+    const u32 header = text - 0xCu;
+    if (header != data_08D75298) {
+        const u32 references = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(references) <= 0) func_08B93554(game, header);
     }
-    const u32 check = self->f4 + 0x1F8u;
-    u32 result = 0u;
-    if (check != s1) result = s1->f14;
-    return result;
+    const u32 end = self->f4 + 0x1F8u;
+    u32 value = 0u;
+    if (end != found) value = found->f14;
+    return value;
 }
 
 // 0x0886CB54 (a0 = the object, a1 = the key, a2 = the value): an ordered-container insert. 0x08B93AE8 finds the node
@@ -308,9 +308,9 @@ GT_FUNCTION(0x0886E6F8u, func_0886E6F8, Word, (Game &game, Ptr<Object_0886DE00> 
 // 0x0886E888 (a0 = self): base constructor 0x0886AD04, the vtable 0x08CBF770 at +0, a 0x3C-byte block built by
 // 0x08871908(block), 0x0886FC04(block+0x14), 0x088744FC(block+0x28) and 0x0886F8B4(block+0x14, 1); the block is stored
 // at +0x70 with the guarded global 0x08D752E8 (vtable 0x08CBF7A8) at +0x74 and the tail 0x0886AAA4(self, block) runs.
-GT_FUNCTION(0x0886E888u, func_0886E888, Void, (Game &game, Ptr<Object_0886DE00> self, Ptr<u8> a1, u32 a2)) {
+GT_FUNCTION(0x0886E888u, func_0886E888, Void, (Game &game, Ptr<Object_0886DE00> self, Ptr<u8> name, u32 index)) {
     GT_FRAME(0x20u);
-    func_0886AD04(game, pointer_cast<Object_08854CAC>(self), a1, a2);
+    func_0886AD04(game, pointer_cast<Object_08854CAC>(self), name, index);
     self->f0 = methods_08CBF770;
     const Ptr<Object_08871338> block = static_cast<u32>(func_08B62344(game, 0x3Cu));
     func_08871908(game, block);
@@ -389,40 +389,36 @@ GT_FUNCTION(0x0886F1B4u, func_0886F1B4, Void, (Game &game, Ptr<Object_0886F1B4> 
     func_0886F0E0(game, self->f70);
 }
 
-// 0x0886F51C (a0 = self, a1 = flag byte, a2 = text, a3 = tag or 0, f16 = value): an empty text or an empty first byte
-// tail-calls 0x0886F450(self) unchanged; otherwise the object at self+0x70 gets its +0x90 setup, +0x138 = flag and
-// +0x13C = f16, then 0x08B945C4(self+0x70 + 0x130, text, 0x08B35F60(text)), and finally the same pair on the
-// +0x134 member with `tag` (0 stands for 0x08C89158).
-GT_FUNCTION(0x0886F51Cu, func_0886F51C, Void,
-            (Game &game, Ptr<Object_0886F450> self, u32 a1, Ptr<u8> text, Ptr<u8> tag_in, float f0, float f1, float f2, float f3, float value)) {
-    const u32 flag = a1 & 0xFFu;
+// 0x0886F51C: an empty text or an empty first byte tail-calls 0x0886F450(self) unchanged; otherwise the object at
+// self+0x70 gets its +0x90 setup, +0x138 = flag and +0x13C = value, then 0x08B945C4(self+0x70 + 0x130, text,
+// 0x08B35F60(text)), and finally the same pair on the +0x134 member with the tag (0 stands for 0x08C89158).
+GT_FUNCTION(0x0886F51Cu, func_0886F51C, Void, (Game &game, Ptr<Object_0886F450> self, u32 flag_word, Ptr<u8> text, Ptr<u8> tag_in, float a, float b, float c, float d, float value)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x30u);
     if (text == 0u || s8(*text) == 0) {
         frame.close();
         func_0886F450(game, self);
         return;
     }
-    func_08AF322C(game, address_of(self->f70->f90), f0, f1, f2, f3);
+    func_08AF322C(game, address_of(self->f70->f90), a, b, c, d);
     put8(game, self->f70 + 0x138u, flag);
     self->f70->f13C = value;
-    const u32 made = gt_libc_strlen(game, text);
-    func_08B945C4(game, address_of(self->f70->f130), text, made);
+    const u32 text_length = gt_libc_strlen(game, text);
+    func_08B945C4(game, address_of(self->f70->f130), text, text_length);
     const Ptr<u8> tag = tag_in != 0u ? tag_in : table_08C89158;
     const Ptr<Object_089F09EC_1> member = self->f70 + 0x134u;
-    const u32 made2 = gt_libc_strlen(game, tag);
+    const u32 tag_length = gt_libc_strlen(game, tag);
     frame.close();
-    func_08B945C4(game, member, tag, made2);
+    func_08B945C4(game, member, tag, tag_length);
 }
 
-// 0x0886F710 (a0 = this): 0x0886AD04(this), vtable 0x08CBF7D8 at *this, 0x08B62344(0x1D0) initialised by 0x0887347C
-// and 0x0886FC04(+0x64): vtable 0x08CD71E8 at +0x90, 1.0f at +0x84, 0x08D752A4 at +0x130 / +0x134, zero at +0x78,
-// byte +0x7C, +0x80, byte +0x138, +0x13C, byte +0x140; the object goes to +0x70 and the lazily-initialised static
-// 0x08D752F8 (guard 0x08D752F0, vtable 0x08CBF810) to +0x74. 0x0886AAA4(this, this[0x70]) is the tail call.
-GT_FUNCTION(0x0886F710u, func_0886F710, Void, (Game &game, Ptr<Object_0886E980> self, Ptr<u8> a1, u32 a2)) {
+// Constructor: runs 0886AD04, sets the vtable, then builds a new object of 0x1D0 bytes and keeps it at +0x70. The static
+// object at 0x08D752F8, set up the first time through, goes to +0x74. Ends by giving the new object to 0886AAA4.
+GT_FUNCTION(0x0886F710u, func_0886F710, Void, (Game &game, Ptr<Object_0886E980> self, Ptr<u8> name, u32 index)) {
     Ptr<Object_08872150> item = 0u;
     {
         GT_FRAME(0x20u);
-        func_0886AD04(game, pointer_cast<Object_08854CAC>(self), a1, a2);
+        func_0886AD04(game, pointer_cast<Object_08854CAC>(self), name, index);
         self->f0 = methods_08CBF7D8;
         const Ptr<Object_08872150> object = static_cast<u32>(func_08B62344(game, 0x1D0u));
         func_0887347C(game, object);

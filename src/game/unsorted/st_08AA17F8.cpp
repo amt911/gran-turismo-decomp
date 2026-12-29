@@ -206,8 +206,8 @@ GT_FUNCTION(0x08AA6B80u, func_08AA6B80, Void, (Game &game, Ptr<Object_08AA6908_1
 
 // (reverse flag, source holder, length or -1 for the object's own, string): grows the string with 0x08B86598 and copies
 // `length` bytes of the object's buffer (virtual +0xDC) to the string's tail, backwards when the flag is set.
-GT_FUNCTION(0x08AA71CCu, func_08AA71CC, Void, (Game &game, u32 a0, Ptr<u32> holder, u32 length, Ptr<Object_08AA71CC_3> string)) {
-    const u32 reverse = a0 & 0xFFu;
+GT_FUNCTION(0x08AA71CCu, func_08AA71CC, Void, (Game &game, u32 reversed, Ptr<u32> holder, u32 length, Ptr<Object_08AA71CC_3> string)) {
+    const u32 reverse = reversed & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_0897783C_object> object = *holder;
     if (object == 0u) return;

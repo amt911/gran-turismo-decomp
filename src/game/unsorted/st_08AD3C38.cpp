@@ -18,12 +18,12 @@ namespace gt::game {
 using namespace structured;
 
 // Forwards (context, x) to 0x08AD3A14 when the global context at 0x08D404CC is set, otherwise answers -1.
-GT_FUNCTION(0x08AD3C38u, func_08AD3C38, Word, (Game &game, Ptr<u8> a0)) {
+GT_FUNCTION(0x08AD3C38u, func_08AD3C38, Word, (Game &game, Ptr<u8> text)) {
     const Ptr<Object_08AD393C> context = g_08D404CC;
     if (context == 0u) {
         return 0xFFFFFFFFu;
     }
-    return func_08AD3A14(game, context, a0);
+    return func_08AD3A14(game, context, text);
 }
 
 // Forwards x to 0x08AD3A14 with the global context at 0x08D404CC and passes the result to 0x08AD39E4; answers 0 without a context.

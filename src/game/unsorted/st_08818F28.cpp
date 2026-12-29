@@ -57,11 +57,11 @@ GT_FUNCTION(0x0881A968u, func_0881A968, Word, (Game &game, Ptr<Object_0881A774> 
     return 1u;
 }
 
-// Removes the last entry (key a2 & 0xFFFF, tag t0 & 0xFF) from the table at a1 (4-byte entries, up to 100, a zero key ends
+// Removes the last entry (key key_word & 0xFFFF, tag t0 & 0xFF) from the table at a1 (4-byte entries, up to 100, a zero key ends
 // it): the entries after it shift down and the last slot is cleared. Returns 1 (v0 = v1) when one was found, else 0.
-GT_FUNCTION(0x0881AB64u, func_0881AB64, Void, (Game &game, Ptr<Object_0881A880>, Ptr<Object_0881AB64_1> table, u32 a2, Ptr<Object_0881A880>, u32 a4)) {
-    const u32 key = a2 & 0xFFFFu;
-    const u32 tag = a4 & 0xFFu;
+GT_FUNCTION(0x0881AB64u, func_0881AB64, Void, (Game &game, Ptr<Object_0881A880>, Ptr<Object_0881AB64_1> table, u32 key_word, Ptr<Object_0881A880>, u32 tag_word)) {
+    const u32 key = key_word & 0xFFFFu;
+    const u32 tag = tag_word & 0xFFu;
     u32 entry = table;
     s32 found = -1;
     u32 index = 0u;
@@ -104,9 +104,9 @@ GT_FUNCTION(0x0881AB64u, func_0881AB64, Void, (Game &game, Ptr<Object_0881A880>,
 // Scans the 0x1E 8-byte entries at object + 0x354 for the one whose key pair (a2, a3) of 0x088A5EE0 and value of
 // 0x088A6164 equal (a2, a3, t0); returns its index, or -1 when the key pair is (-1, -1) or none matches.
 GT_FUNCTION(0x0881AD9Cu, CarCollection_get_index_favorite, Word,
-            (Game &game, Ptr<Object_0881A880> a0, u32, u32 wanted_key1, u32 wanted_key2, u32 wanted_value)) {
+            (Game &game, Ptr<Object_0881A880> self, u32, u32 wanted_key1, u32 wanted_key2, u32 wanted_value)) {
     GT_FRAME(0x30u);
-    Ptr<Object_0881AFA0_1> probe = address_of(a0->f354[0u]);
+    Ptr<Object_0881AFA0_1> probe = address_of(self->f354[0u]);
     u32 index = 0u;
     for (;;) {
         const u64 key = CarParameter_car_code(game, probe);
@@ -146,14 +146,14 @@ GT_FUNCTION(0x0881AFA0u, CarCollection_update_param_for_favorite, Word, (Game &g
 // Script native (result holder a0, argc a2, argv a3): with arguments, parses a key with 0x0881BF5C(owner, argc, argv,
 // &key, &extra) where owner comes from 0x0881BD98/0x0881B068. A key of (-1, -1) makes the result a false boolean
 // (0x08A97A6C), otherwise the entry 0x0881AEC8 finds for the key (a2, a3, t0) becomes the value (0x08857EE4).
-GT_FUNCTION(0x0881E7D0u, MCarCollection_getFavorite, Void, (Game &game, u32 result, u32 a1, u32 argc, u32 argv)) {
+GT_FUNCTION(0x0881E7D0u, MCarCollection_getFavorite, Void, (Game &game, u32 result, u32 source, u32 argc, u32 argv)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_0881BF5C_4, local_C, 0xCu);
     GT_LOCAL(Object_0881BF5C_3, local_10, 0x10u);
     if (signed_of(argc) <= 0) return;
     GT_LOCAL(u32, owner_slot, 8u);
-    func_0881BD98(game, &owner_slot, a1);
+    func_0881BD98(game, &owner_slot, source);
     const Ptr<Object_0881A880> owner = func_0881B068(game, checked_holder_505(game.rt, game.ctx, address_of(owner_slot), text_08C98F48));
     gt_core_holder_destroy(game, &owner_slot);
     func_0881BF5C(game, address_of(owner->f0), argc, argv, &local_10, &local_C);
@@ -198,9 +198,9 @@ GT_FUNCTION(0x0881FB90u, func_0881FB90, Word, (Game &game, u32 base, u32 start, 
 
 // Searches the 16-word table at 0x08CE2ACC (0x08CE2AD0) for the float argument f12 with comparator 0x0881FB5C; returns the
 // found index.
-GT_FUNCTION(0x0881FC44u, func_0881FC44, Word, (Game &game, float f0)) {
+GT_FUNCTION(0x0881FC44u, func_0881FC44, Word, (Game &game, float search_value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(8u), bits_of(f0));
+    put(game, frame.at(8u), bits_of(search_value));
     return func_0881FB90(game, frame.at(0u), g_08CE2ACC, g_08CE2AD0, 0x10u, 0x0881FB5Cu);
 }
 

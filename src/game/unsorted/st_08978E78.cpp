@@ -53,11 +53,11 @@ using namespace st_08978E78;
 
 // Script accessor of the float at +0x170 of the object 0x08978000 finds. a0 = result holder, a2 = argument count: 0 returns the
 // value in a new float object, 1 sets it from the script value whose holder a3 points at.
-GT_FUNCTION(0x08978E78u, func_08978E78, Word, (Game &game, u32 result, u32 a1, u32 count, Ptr<Object_08978E78_3> arguments)) {
+GT_FUNCTION(0x08978E78u, func_08978E78, Word, (Game &game, u32 result, u32 source, u32 count, Ptr<Object_08978E78_3> arguments)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, lookup, 4u);
     if (count == 0u) {
-        func_08978000(game, &lookup, a1);
+        func_08978000(game, &lookup, source);
         const Ptr<Object_08978E78_object> object = lookup;
         if (object == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, holder, 0u);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08978E78u, func_08978E78, Word, (Game &game, u32 result, u32 a1, u
         gt_core_holder_destroy(game, &holder);
         return gt_core_holder_destroy(game, &lookup);
     } else if (count == 1u) {
-        func_08978000(game, &lookup, a1);
+        func_08978000(game, &lookup, source);
         const Ptr<Object_08978E78_object_v2> object = lookup;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08978E78_value> value = arguments->f0;
@@ -150,14 +150,14 @@ GT_FUNCTION(0x0897ABF8u, MUpdateContext_saveHostFile, Void, (Game &game, u32 res
 
 // Script method taking one argument (a2 = count, a3 = arguments, a0 = result holder): converts it (virtual +0x3C), passes it to
 // virtual +0x108 of the object 0x08978000 finds, which fills a string, and returns that string through 0x08A6D2D4.
-GT_FUNCTION(0x0897AFF0u, MUpdateContext_getPadDeviceName, Word, (Game &game, u32 result, u32 a1, u32 count, Ptr<Object_0897AFF0_3> arguments)) {
+GT_FUNCTION(0x0897AFF0u, MUpdateContext_getPadDeviceName, Word, (Game &game, u32 result, u32 source, u32 count, Ptr<Object_0897AFF0_3> arguments)) {
     GT_FRAME(0x30u);
     if (count != 1u) {
         return 1u;
     }
 
     GT_LOCAL(u32, lookup, 0xCu);
-    func_08978000(game, &lookup, a1);
+    func_08978000(game, &lookup, source);
     const Ptr<Object_0897AFF0_object> object = lookup;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0897AFF0_table> table = object->f0;

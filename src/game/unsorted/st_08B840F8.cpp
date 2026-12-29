@@ -55,19 +55,13 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08B840F8;
 
-// Forwards to platform::sas_set_adsr(0x08D74100, a0, a1, a2, a3, t0, t1, 0x80420000) when the module at 0x08D740F8 is up, else returns 0x80420100.
-GT_FUNCTION(0x08B840F8u, func_08B840F8, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
-    const u32 arg0 = a0;
-    const u32 arg1 = a1;
-    const u32 arg2 = a2;
-    const u32 arg3 = a3;
-    const u32 arg4 = a4;
-    const u32 arg5 = a5;
+// Forwards to platform::sas_set_adsr on the core at 0x08D74100 when the module at 0x08D740F8 is up, else returns 0x80420100.
+GT_FUNCTION(0x08B840F8u, func_08B840F8, Word, (Game &game, u32 voice, u32 flags, u32 attack, u32 decay, u32 sustain, u32 release)) {
     GT_FRAME(0x10u);
     if (g_08D740F8 == 0u) {
         return 0x80420100u;
     }
-    return platform::sas_set_adsr(game, data_08D74100, arg0, arg1, arg2, arg3, arg4, arg5);
+    return platform::sas_set_adsr(game, data_08D74100, voice, flags, attack, decay, sustain, release);
 }
 
 // Partial sort of 24-byte records: makes a heap of [first, middle), swaps into it every record of [middle, last) that

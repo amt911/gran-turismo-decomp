@@ -54,9 +54,9 @@ GT_FUNCTION(0x08B87440u, func_08B87440, Word, (Game &game, Ptr<Object_08A56884> 
     return func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(object));
 }
 
-// Assigns source (a1) to the member at +0x100 of the object (a0): 0x089641C4, then the word at +0x10. Self-assignment is skipped.
-GT_FUNCTION(0x08B886C4u, func_08B886C4, Void, (Game &game, Ptr<Object_08969B48> a0, Ptr<Object_08B886C4_1> source)) {
-    const Ptr<Object_08B886C4_member> member = a0 + 0x100u;
+// Assigns source (a1) to the member at +0x100 of the object (object): 0x089641C4, then the word at +0x10. Self-assignment is skipped.
+GT_FUNCTION(0x08B886C4u, func_08B886C4, Void, (Game &game, Ptr<Object_08969B48> object, Ptr<Object_08B886C4_1> source)) {
+    const Ptr<Object_08B886C4_member> member = object + 0x100u;
     GT_FRAME(0x10u);
     if (source != member) {
         func_089641C4(game, member, source);
@@ -117,21 +117,21 @@ GT_FUNCTION(0x08B8A624u, func_08B8A624, Word, (Game &game, Ptr<Object_08B8A624> 
     return call_pointer(game, functor->f4, {value, a1}).v0;
 }
 
-// Fills the halfwords of [first, last) (a0, a1) with the one at a2; returns last (v0 is left alone for an empty range).
-GT_FUNCTION(0x08B8A6D8u, func_08B8A6D8, Void, (Game &game, Ptr<u16> first, u32 last, Ptr<u16> a2)) {
-    const u32 value = *a2;
+// Fills the halfwords of [first, last) (a0, a1) with the one at fill_source; returns last (v0 is left alone for an empty range).
+GT_FUNCTION(0x08B8A6D8u, func_08B8A6D8, Void, (Game &game, Ptr<u16> first, u32 last, Ptr<u16> fill_source)) {
+    const u32 value = *fill_source;
     if (first == last) return;
     for (Ptr<u16> cursor = first; cursor != last; ++cursor) *cursor = value;
 }
 
-// Copies the halfwords of [a0, a1) to a2; returns the end of the copy.
-GT_FUNCTION(0x08B8A6FCu, func_08B8A6FC, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    (void)(copy_halfwords_873(game, a0, a1, a2));
+// Copies the halfwords of [first, last) to destination.
+GT_FUNCTION(0x08B8A6FCu, func_08B8A6FC, Void, (Game &game, u32 first, u32 last, u32 destination)) {
+    (void)(copy_halfwords_873(game, first, last, destination));
 }
 
-// Copies the halfwords of [a0, a1) to a2; returns the end of the copy.
-GT_FUNCTION(0x08B8A7F8u, func_08B8A7F8, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    return copy_halfwords_873(game, a0, a1, a2);
+// Copies the halfwords of [first, last) to destination; returns the end of the copy.
+GT_FUNCTION(0x08B8A7F8u, func_08B8A7F8, Word, (Game &game, u32 first, u32 last, u32 destination)) {
+    return copy_halfwords_873(game, first, last, destination);
 }
 
 // Returns the 64-bit constant stored at 0x08C88094.

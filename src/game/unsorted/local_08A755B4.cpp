@@ -28,27 +28,27 @@ void own_release_block(Game &game, u32 block, u32 scratch) {
 
 } // namespace
 
-// 0x08A755B4 (a0 = out, a1 = source, a2 = arg, a3 = last): three temporaries at sp+4, sp+8 and sp+0xC, released in that order.
+// Builds `out` from `source`, a text made from `arg` and `last`: three temporary texts in the frame, released from the last to the first.
 GT_FUNCTION(0x08A755B4u, func_08A755B4, Word, (Game &game, Ptr<Object_08A7531C> out, Ptr<Object_08A755B4_1> source, Ptr<Object_08808D54> arg, Ptr<u32> last)) {
     GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
-    const Ptr<u32> t1 = sp + 4u;
-    const Ptr<u32> t2 = sp + 8u;
-    const Ptr<Object_08A755B4_t3> t3 = sp + 0xCu;
+    const Ptr<u32> first_text = sp + 4u;
+    const Ptr<u32> second_text = sp + 8u;
+    const Ptr<Object_08A755B4_t3> third_text = sp + 0xCu;
     func_08A98220(game, address_of(out->f0), source);
     out->f0 = methods_08CD3AE8;
-    func_08A7F8E8(game, t1, arg, 0u, text_08CB0D94);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(t2), t1);
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(t2), text_08CB0D94, 2u);
+    func_08A7F8E8(game, first_text, arg, 0u, text_08CB0D94);
+    func_08B88F44(game, pointer_cast<Object_08B88F44>(second_text), first_text);
+    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(second_text), text_08CB0D94, 2u);
     const Ptr<Object_08A755B4_inner> inner = source->f0;
-    const Ptr<u8> s2 = inner->f4;
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(t3), t2);
-    const u32 r = gt_libc_strlen(game, s2);
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(t3), s2, r);
-    func_08A69654(game, out + 0x14u, t3);
-    own_release_block(game, t3->f0, sp + 2u);
-    own_release_block(game, *t2, sp + 1u);
-    own_release_block(game, *t1, sp);
+    const Ptr<u8> suffix = inner->f4;
+    func_08B88F44(game, pointer_cast<Object_08B88F44>(third_text), second_text);
+    const u32 length = gt_libc_strlen(game, suffix);
+    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(third_text), suffix, length);
+    func_08A69654(game, out + 0x14u, third_text);
+    own_release_block(game, third_text->f0, sp + 2u);
+    own_release_block(game, *second_text, sp + 1u);
+    own_release_block(game, *first_text, sp);
     return func_08A76ABC(game, out + 0x18u, last);
 }
 

@@ -74,7 +74,7 @@ void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move
     gt_core_holder_destroy(game, &local_4);
 }
 
-// The locale-step pair 0x08C55DF0 / 0x08C55FDC (identical code): (out = a0, text = a1, flag = a2): byte out cleared, the
+// The locale-step pair 0x08C55DF0 / 0x08C55FDC (identical code): (out = a0, text = a1, flag = flag_word): byte out cleared, the
 // record at text + *(text - 0xC); when its word +0x14 is zero the object at +0x70 (when set) is asked through
 // func_08C70238, and with `flag` set and the record's word +0xC holding 0x1000 the digit run is walked: the first character
 // at the record's +0x78 object (its byte cursor +8 while below +0xC, else its virtual slot 0x24), then the table at the
@@ -83,8 +83,8 @@ void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move
 // and 0x08C55F84's exit (a 0xFF character) keeps two flag bits. The record's word +0x14 goes into the flags (4 when it is
 // set or the flags are not zero) and func_08C54CFC(record, flags | word +0x14) ends the function; otherwise byte out
 // becomes 1 and the function returns v0 = 1. func_08B5A9FC reports a missing table.
-u32 locale_digit_step(Game &game, u32 out, u32 text, u32 a2) {
-    const u32 flag = a2 & 0xFFu;
+u32 locale_digit_step(Game &game, u32 out, u32 text, u32 flag_word) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     u32 data = word(game, text);
     put8(game, out, 0u);
@@ -159,8 +159,8 @@ GT_FUNCTION(0x08C3548Cu, func_08C3548C, Void, (Game &game, Ptr<Object_08AAE4E4_1
     insert_one_element(game, self, position, source, 0x08AAE214u, 0x08C35428u, 0x08C35154u, text_08CB398C);
 }
 
-GT_FUNCTION(0x08C55FDCu, func_08C55FDC, Word, (Game &game, Ptr<u8> out, Ptr<Object_08C55FDC_1> text, u32 a2)) {
-    return locale_digit_step(game, out, text, a2);
+GT_FUNCTION(0x08C55FDCu, func_08C55FDC, Word, (Game &game, Ptr<u8> out, Ptr<Object_08C55FDC_1> text, u32 flag_word)) {
+    return locale_digit_step(game, out, text, flag_word);
 }
 
 } // namespace gt::game

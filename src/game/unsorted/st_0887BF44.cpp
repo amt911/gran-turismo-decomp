@@ -28,9 +28,9 @@ GT_FUNCTION(0x0887BF44u, func_0887BF44, Word, (Game &game, Ptr<Object_0887BE64> 
     return object + 0x10u;
 }
 
-// (a0 - a1) pulled toward zero by the dead zone a3 (0 inside it), divided by (a2 - a3), as a float.
-GT_FUNCTION(0x0887BF80u, func_0887BF80, Float, (Game &, u32 a0, u32 a1, u32 range, u32 dead_zone)) {
-    const u32 offset = a0 - a1;
+// (value - center) pulled toward zero by the dead zone a3 (0 inside it), divided by (a2 - a3), as a float.
+GT_FUNCTION(0x0887BF80u, func_0887BF80, Float, (Game &, u32 value, u32 center, u32 range, u32 dead_zone)) {
+    const u32 offset = value - center;
     float numerator = 0.0f;
     if (signed_of(offset) > 0) {
         const s32 above = signed_of(offset - dead_zone);
@@ -43,15 +43,15 @@ GT_FUNCTION(0x0887BF80u, func_0887BF80, Float, (Game &, u32 a0, u32 a1, u32 rang
 }
 
 // Forwards to 0x0886A948 with the first word of what the object holds at +4.
-GT_FUNCTION(0x0887C5C8u, func_0887C5C8, Word, (Game &game, Ptr<Object_0887C4B4> a0)) {
-    const Ptr<Object_0887C2BC> holder = a0->f4;
+GT_FUNCTION(0x0887C5C8u, func_0887C5C8, Word, (Game &game, Ptr<Object_0887C4B4> self)) {
+    const Ptr<Object_0887C2BC> holder = self->f4;
     return func_0886A948(game, holder->f0);
 }
 
-// Forwards to 0x0887C894 with the object held at +4, a1 as given and the low bytes of a2 and a3.
-GT_FUNCTION(0x0887C8F0u, func_0887C8F0, Word, (Game &game, Ptr<Object_0887C8E8> a0, u32 a1, u32, u32)) {
-    const Ptr<Object_0887C894> object = a0->f4;
-    return func_0887C894(game, object, a1);
+// Forwards to 0x0887C894 with the object held at +4, mode as given and the low bytes of a2 and a3.
+GT_FUNCTION(0x0887C8F0u, func_0887C8F0, Word, (Game &game, Ptr<Object_0887C8E8> self, u32 mode, u32, u32)) {
+    const Ptr<Object_0887C894> object = self->f4;
+    return func_0887C894(game, object, mode);
 }
 
 // Calls 0x0887CB50 with 1 and 0xFFFF.
@@ -66,8 +66,8 @@ GT_FUNCTION(0x0887CC34u, func_0887CC34, Void, (Game &game, Ptr<Object_0887CC34> 
 }
 
 // Forwards to 0x088807F8 with the object held at +0x70.
-GT_FUNCTION(0x0887E8F0u, func_0887E8F0, Void, (Game &game, Ptr<Object_0887E8F0> a0, Ptr<Object_08838DA8_1> a1)) {
-    func_088807F8(game, a0->f70, a1);
+GT_FUNCTION(0x0887E8F0u, func_0887E8F0, Void, (Game &game, Ptr<Object_0887E8F0> self, Ptr<Object_08838DA8_1> value)) {
+    func_088807F8(game, self->f70, value);
 }
 
 // Whether 0x088841D0 answers non-zero for the object held at +0x74, a1 and the low bytes of a2 and a3.
@@ -79,12 +79,12 @@ GT_FUNCTION(0x0887EE40u, func_0887EE40, Void, (Game &game, Ptr<Object_08875418_1
 }
 
 // True when the flag byte at +0x20 is set and 0x08883010 answers non-zero for the object held at +0x74.
-GT_FUNCTION(0x0887F37Cu, func_0887F37C, Word, (Game &game, Ptr<Object_08875418_1> self, Ptr<Object_0887F37C_1> a1, Ptr<u8> a2)) {
+GT_FUNCTION(0x0887F37Cu, func_0887F37C, Word, (Game &game, Ptr<Object_08875418_1> self, Ptr<Object_0887F37C_1> out, Ptr<u8> key)) {
     GT_FRAME(0x10u);
     const u32 flag = self->f20;
     u32 result = 0u;
     if (flag != 0u) {
-        result = func_08883010(game, self->f74.f0, a1, a2) != 0u ? 1u : 0u;
+        result = func_08883010(game, self->f74.f0, out, key) != 0u ? 1u : 0u;
     }
     return result;
 }
@@ -115,9 +115,9 @@ GT_FUNCTION(0x088818A0u, func_088818A0, Word, (Game &game, Ptr<u8> key)) {
     return 0xFFFFFFFFu;
 }
 
-// Forwards to 0x0889DD6C with the object at +0x4C of the owner (held at a0 + 0xC) and the owner, or returns 0 without one.
-GT_FUNCTION(0x08881FCCu, func_08881FCC, Word, (Game &game, Ptr<Object_08881FCC> a0)) {
-    const Ptr<Object_08881FCC_owner> owner = a0->fC;
+// Forwards to 0x0889DD6C with the object at +0x4C of the owner (held at self + 0xC) and the owner, or returns 0 without one.
+GT_FUNCTION(0x08881FCCu, func_08881FCC, Word, (Game &game, Ptr<Object_08881FCC> self)) {
+    const Ptr<Object_08881FCC_owner> owner = self->fC;
     const u32 object = owner->f4C;
     if (object == 0u) return 0u;
     return func_0889DD6C(game);

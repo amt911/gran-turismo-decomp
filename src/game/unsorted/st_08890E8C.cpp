@@ -52,8 +52,8 @@ using namespace st_08890E8C;
 
 // Fills the big-endian block of `object` from the car `source`: the flag byte, a pair of words, four entries and, when
 // the flag is set, the value of the handle at source+0x628. Returns that last (swapped) value.
-GT_FUNCTION(0x08890E8Cu, func_08890E8C, Void, (Game &game, Ptr<u32> object, Ptr<Object_08865F04_2> source, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x08890E8Cu, func_08890E8C, Void, (Game &game, Ptr<u32> object, Ptr<Object_08865F04_2> source, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     func_08890CC8(game, object);
     const Ptr<Object_08890D80_structure> block = func_0888F548(game, pointer_cast<Object_0888F53C>(object));

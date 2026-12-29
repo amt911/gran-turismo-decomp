@@ -76,14 +76,13 @@ u32 checked_object(Game &game, u32 handle) {
 } // namespace
 
 GT_FUNCTION(0x0881B40Cu, func_0881B40C, Word, (Game &game, Ptr<Object_0881A774> self, Ptr<Object_0881B40C_1> source)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_0881A774(game, self);
     func_0881A7AC(game, self, source->f0);
     copy_blocks(game, self, source, 0x30u);
 
     const Ptr<Object_0881B40C_first> first = address_of(source->f30);
-    result = gt_libc_memcpy(game, self->f30, address_of(first->f0), self->f0[0u].f0 * 34u);
+    u32 result = gt_libc_memcpy(game, self->f30, address_of(first->f0), self->f0[0u].f0 * 34u);
 
     const u32 records = first + self->f0[0u].f0 * 34u;
     copy_blocks(game, self + 0x34u, records, 0x190u);

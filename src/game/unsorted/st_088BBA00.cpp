@@ -79,8 +79,8 @@ GT_FUNCTION(0x088CF4ACu, func_088CF4AC, Float, (Game &game, Ptr<Object_088CEA34>
 
 // Copies the 0x1CC-byte record from src to dst (unaligned-safe), resets fields when flag & 0xFF == 1, then returns
 // src + 0x088D06A4(word[src + 0x1C4], word[src + 0x1BC], flag, src + 0x1C0).
-GT_FUNCTION(0x088D06ACu, func_088D06AC, Void, (Game &game, Ptr<Object_0888C228_1> dst, u32 src, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x088D06ACu, func_088D06AC, Void, (Game &game, Ptr<Object_0888C228_1> dst, u32 src, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     for (u32 offset = 0u; offset < 0x1C0u; offset += 0x10u) {
         u32 words[4];

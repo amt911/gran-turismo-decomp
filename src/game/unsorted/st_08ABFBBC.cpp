@@ -47,19 +47,19 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08ABFBBC;
 
-// Passes the object's field at +0x58 to 0x08B2235C when it is not null. a0 = object.
-GT_FUNCTION(0x08ABFBBCu, func_08ABFBBC, Word, (Game &game, Ptr<Object_08ABFBBC> a0, Ptr<Object_0892B9DC> a1)) {
-    const Ptr<Object_0892B9DC_1> field_58 = a0->f58;
+// Passes the object's field at +0x58 to 0x08B2235C when it is not null. self = object.
+GT_FUNCTION(0x08ABFBBCu, func_08ABFBBC, Word, (Game &game, Ptr<Object_08ABFBBC> self, Ptr<Object_0892B9DC> a1)) {
+    const Ptr<Object_0892B9DC_1> field_58 = self->f58;
     if (field_58 != 0u) return func_08B2235C(game, field_58, a1);
     return field_58;
 }
 
-// Calls 0x08AC0880(a0, two zeroed words on the stack, a1).
-GT_FUNCTION(0x08AC08D4u, func_08AC08D4, Void, (Game &game, u32 a0, Ptr<Object_08AC0880_2> a1)) {
+// Calls 0x08AC0880(a0, two zeroed words on the stack, block).
+GT_FUNCTION(0x08AC08D4u, func_08AC08D4, Void, (Game &game, u32 a0, Ptr<Object_08AC0880_2> block)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
-    func_08AC0880(game, a0, frame.at(0u), a1);
+    func_08AC0880(game, a0, frame.at(0u), block);
 }
 
 // 0x08AC0AC4(1, 0xFFFF).
@@ -72,12 +72,13 @@ GT_FUNCTION(0x08AC0B14u, func_08AC0B14, Void, (Game &game)) {
     func_08AC0AC4(game, 0u, 0xFFFFu);
 }
 
-// Calls 0x08AC1060(a0, a1, four zeroed words, a copy of the 8 bytes at a2, low byte of a3), all records on the stack.
-GT_FUNCTION(0x08AC1264u, func_08AC1264, Word, (Game &game, Ptr<Object_08AC0248_1> a0, u32 a1, Ptr<Object_08AC1264_2> source, u32 a3)) {
+// Calls 0x08AC1060 with `object`, `argument`, four zeroed words, a copy of the 8 bytes at `source` and the low byte of `flags`,
+// all records on the stack.
+GT_FUNCTION(0x08AC1264u, func_08AC1264, Word, (Game &game, Ptr<Object_08AC0248_1> object, u32 argument, Ptr<Object_08AC1264_2> source, u32 flags)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], local_0, 0u);
     GT_LOCAL(Object_08AC0880_2, local_8, 8u);
-    const u32 flag = a3 & 0xFFu;
+    const u32 flag = flags & 0xFFu;
     const u32 low = source->f0;
     const u32 high = source->f4;
     local_8.f0 = low;
@@ -86,7 +87,7 @@ GT_FUNCTION(0x08AC1264u, func_08AC1264, Word, (Game &game, Ptr<Object_08AC0248_1
     local_0[1] = 0u;
     local_8.f8 = 0u;
     local_8.fC = 0u;
-    return func_08AC1060(game, a0, a1, address_of(local_0[0]), &local_8, flag);
+    return func_08AC1060(game, object, argument, address_of(local_0[0]), &local_8, flag);
 }
 
 // Destructor of the object in a0: destroys its element array and the member at +4, then continues in the base release 0x08B64654.
@@ -173,24 +174,24 @@ GT_FUNCTION(0x08AC1FE0u, func_08AC1FE0, Word, (Game &game, Ptr<Object_08AC1FE0> 
     return methods_08CD6578;
 }
 
-// Virtual +0x1C of the object in a0 with f12 passed on as 16.16 fixed point in a2.
-GT_FUNCTION(0x08AC2520u, func_08AC2520, Word, (Game &game, Ptr<Object_08AC2520> a0, u32 a1, float f0)) {
-    const float scaled = f0 * 65536.0f;
-    const Ptr<Object_08AC2520_table> table = a0->f0;
+// Virtual +0x1C of `object` with `value` passed on as 16.16 fixed point.
+GT_FUNCTION(0x08AC2520u, func_08AC2520, Word, (Game &game, Ptr<Object_08AC2520> object, u32 argument, float value)) {
+    const float scaled = value * 65536.0f;
+    const Ptr<Object_08AC2520_table> table = object->f0;
     const u32 fixed = static_cast<u32>(gt::trunc_word(scaled));
     low_word_before(game, table);
-    return call_address(game, table->f1C, {a0, a1, fixed}).v0;
+    return call_address(game, table->f1C, {object, argument, fixed}).v0;
 }
 
-// 1 when the pointer at a0 is not null and the word at +4 of its target is not zero, else 0.
-GT_FUNCTION(0x08AC2894u, func_08AC2894, Word, (Game &game, Ptr<Object_08AC2894> a0)) {
-    const Ptr<Object_08AC2894_object> object = a0->f0;
+// 1 when the pointer at self is not null and the word at +4 of its target is not zero, else 0.
+GT_FUNCTION(0x08AC2894u, func_08AC2894, Word, (Game &game, Ptr<Object_08AC2894> self)) {
+    const Ptr<Object_08AC2894_object> object = self->f0;
     return object != 0u && object->f4 != 0u ? 1u : 0u;
 }
 
-// The float at +4 of the object the pointer at a0 refers to, or 0 when that pointer is null.
-GT_FUNCTION(0x08AC28E8u, func_08AC28E8, Float, (Game &game, Ptr<Object_08AC28E8> a0)) {
-    const Ptr<Object_08AC28E8_object> object = a0->f0;
+// The float at +4 of the object the pointer at self refers to, or 0 when that pointer is null.
+GT_FUNCTION(0x08AC28E8u, func_08AC28E8, Float, (Game &game, Ptr<Object_08AC28E8> self)) {
+    const Ptr<Object_08AC28E8_object> object = self->f0;
     return object != 0u ? float(object->f4) : 0.0f;
 }
 

@@ -25,10 +25,9 @@ using namespace structured;
 GT_FUNCTION(0x08B2DC98u, func_08B2DC98, Word, (Game &game, u32 a0, u32 mask)) {
     GT_FRAME(0x10u);
     const u32 answer = platform::cpu_suspend_intr(game);
-    const u32 result = answer;
     g_08D68D5C = mask;
     if ((mask & 0xF0000u) != 0u) g_08D68D60 = g_08D68D60 + 1u;
-    platform::cpu_resume_intr(game, result);
+    platform::cpu_resume_intr(game, answer);
     for (Ptr<Object_08B2DC98_entry> entry = g_08D773F8; entry != 0u; entry = entry->f0) {
         const Ptr<Object_08B2DC98_object> object = entry->f4;
         const u32 callback = object->f8;
@@ -60,8 +59,8 @@ GT_FUNCTION(0x08B2DE94u, func_08B2DE94, DoubleWord, (Game &game, Ptr<Object_08B2
 
 // Sends a 0x2400-byte buffer over the socket at [packet]: builds a header, asks platform::net_adhoc_ptp_recv to send, skips on
 // would-block/error/flag, else fills the buffer and dispatches complete messages through vtable +0xB0.
-GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, Ptr<Object_08B46270> self, Ptr<Object_08B4665C_1> packet, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, Ptr<Object_08B46270> self, Ptr<Object_08B4665C_1> packet, u32 mark)) {
+    const u32 flag = mark & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B3F7CC, header, 8u);
     GT_LOCAL(u32, size_word, 4u);

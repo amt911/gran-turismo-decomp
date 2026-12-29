@@ -142,8 +142,8 @@ GT_FUNCTION(0x08A189C0u, func_08A189C0, Void, (Game &game, Ptr<Object_08A189C0> 
 }
 
 // Hands the value at self+0x14 to the smart pointer `destination`, unless that is the member itself.
-GT_FUNCTION(0x08A18E28u, func_08A18E28, Word, (Game &game, Ptr<Object_08A18E28> a0, u32 destination)) {
-    const Ptr<u32> member = address_of(a0->f14);
+GT_FUNCTION(0x08A18E28u, func_08A18E28, Word, (Game &game, Ptr<Object_08A18E28> self, u32 destination)) {
+    const Ptr<u32> member = address_of(self->f14);
     if (member != destination) return gt_core_holder_reset(game, destination, *member);
     return member;
 }

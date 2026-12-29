@@ -15,10 +15,10 @@ using namespace structured;
 
 // Looks up an object through a temporary holder; a positive count stores the value of source's object (virtual +0x3C) at
 // +0x88 of it, otherwise the value stored there is copied as a new integer object into the holder `out`.
-GT_FUNCTION(0x0884DEA0u, MCarDriverParameter_user_number, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0884DEA0_3> source)) {
+GT_FUNCTION(0x0884DEA0u, MCarDriverParameter_user_number, Word, (Game &game, u32 out, u32 script_context, s32 count, Ptr<Object_0884DEA0_3> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, found, 4u);
-    func_0884D660(game, &found, a1);
+    func_0884D660(game, &found, script_context);
     const u32 holder = found;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 converted = func_0884D3D8(game, holder);

@@ -28,9 +28,9 @@ void release_string(Game &game, u32 holder, u32 tag) {
 
 u32 call_name(Game &game, u32 child, u32 out_slot) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
-    kept_v1 = word(game, child);
-    answer = word(game, kept_v1 + 0xCu);
+    u32 method_table = 0u;
+    method_table = word(game, child);
+    answer = word(game, method_table + 0xCu);
     return call_pointer(game, answer, {out_slot, child}).v0;
 }
 

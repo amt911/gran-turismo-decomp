@@ -47,14 +47,14 @@ u32 relocate_word(Runtime &rt, u32 address, u32 delta) {
 
 } // namespace
 
-// 0x08890068 (a0 = a pointer to a header): the header's word +4 is its own address as written by the converter (a big-endian
+// 0x08890068 (self = a pointer to a header): the header's word +4 is its own address as written by the converter (a big-endian
 // word); delta = header - that. A zero delta (already relocated) answers 0. Otherwise every pointer of the file is relocated by
 // delta: the words at +0xA0, 0xA4, 0xAC, 0xB4, 0xBC, 0xCC, 0xDC (the records), 0xEC (the words) and 0xF4 (the halfwords), the
 // pointers inside each of the (+0xD8) records of 0x20 bytes (+4, +8, +0xC and +0x14, the table of (+0x10) entries of 0x10 bytes
 // whose words +0 and +4 are relocated too), the word +8 of each of the (+0xE8) entries of 0x20 bytes at +0xEC and of each of the
 // (+0xF0) entries of 0x10 bytes at +0xF4; +4 becomes the header's own address. The counts are compared as signed values. v0 = 1.
-GT_FUNCTION(0x08890068u, func_08890068, Word, (Game &game, Ptr<Object_0888F53C> a0)) {
-    const Ptr<Object_0888F53C_1> header = a0->f0;
+GT_FUNCTION(0x08890068u, func_08890068, Word, (Game &game, Ptr<Object_0888F53C> self)) {
+    const Ptr<Object_0888F53C_1> header = self->f0;
     const u32 delta = header - __builtin_bswap32(header->f4);
     if (delta == 0u) {
         return 0u;
@@ -95,8 +95,6 @@ GT_FUNCTION(0x08890068u, func_08890068, Word, (Game &game, Ptr<Object_0888F53C> 
 // 0x08963418 (a0 = out, a1 = source {id, id2}): zeroes the 4-word output, builds a reference-counted object from source[0] (a 0xA0-byte
 // allocation and its 16-byte control block, kept in out[0] / out[1]) and, when source[1] is set, a second shared pair in out[2] / out[3].
 GT_FUNCTION(0x08963418u, func_08963418, Void, (Game &game, Ptr<Object_08963418> self, Ptr<Object_08963418_1> source)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x40u);
     const u32 first_id = source->f0;
     const u32 second_id = source->f4;
@@ -116,21 +114,21 @@ GT_FUNCTION(0x08963418u, func_08963418, Void, (Game &game, Ptr<Object_08963418> 
         func_08B8E380(game, frame.at(0x1Cu), object, object, 1u);
         const Ptr<Object_08963418_local_block> text_block = word(game, frame.at(4u));
         if (text_block != 0u) ref_release(game, text_block);
-        answer = word(game, frame.at(0x18u));
+        const u32 answer = word(game, frame.at(0x18u));
         const Ptr<Object_08963418_local_block> new_block = word(game, frame.at(0x1Cu));
         const u32 old_block = self->f4.f0;
         self->f0[0u] = answer;
         if (new_block != old_block) {
-                                        Ptr<Object_08963418_slot> slot = address_of(self->f4);
-                                        if (new_block != 0u) {
-                                                                 Ptr<Object_08963418_address> address = address_of(new_block->f4);
-                                                                 address->f0 += 1u;
-                                                             }
-                                        const Ptr<Object_08963418_local_block> old = slot->f0;
-                                        if (old != 0u) ref_release(game, old);
-                                        else ;
-                                        slot->f0 = new_block;
-                                    }
+            Ptr<Object_08963418_slot> slot = address_of(self->f4);
+            if (new_block != 0u) {
+                Ptr<Object_08963418_address> address = address_of(new_block->f4);
+                address->f0 += 1u;
+            }
+            const Ptr<Object_08963418_local_block> old = slot->f0;
+            if (old != 0u) ref_release(game, old);
+            else ;
+            slot->f0 = new_block;
+        }
         const Ptr<Object_08963418_local_block> local_block = word(game, frame.at(0x1Cu));
         if (local_block != 0u) ref_release(game, local_block);
     }
@@ -138,21 +136,21 @@ GT_FUNCTION(0x08963418u, func_08963418, Void, (Game &game, Ptr<Object_08963418> 
         const u32 name = render::take_video_memory(game, second_id);
         func_08BE43E4(game, frame.at(8u), name, 0x08B59ADCu);
         func_08BE449C(game, frame.at(0x10u), frame.at(8u), second_id, 0u);
-        answer_2 = word(game, frame.at(0x10u));
+        const u32 answer_2 = word(game, frame.at(0x10u));
         const u32 old_block = self->fC.f0;
         const Ptr<Object_08963418_local_block> new_block = word(game, frame.at(0x14u));
         self->f8 = answer_2;
         if (new_block != old_block) {
-                                        Ptr<Object_08963418_slot_v2> slot = address_of(self->fC);
-                                        if (new_block != 0u) {
-                                                                 Ptr<Object_08963418_address> address = address_of(new_block->f4);
-                                                                 address->f0 += 1u;
-                                                             }
-                                        const Ptr<Object_08963418_local_block> old = slot->f0;
-                                        if (old != 0u) ref_release(game, old);
-                                        else ;
-                                        slot->f0 = new_block;
-                                    }
+            Ptr<Object_08963418_slot_v2> slot = address_of(self->fC);
+            if (new_block != 0u) {
+                Ptr<Object_08963418_address> address = address_of(new_block->f4);
+                address->f0 += 1u;
+            }
+            const Ptr<Object_08963418_local_block> old = slot->f0;
+            if (old != 0u) ref_release(game, old);
+            else ;
+            slot->f0 = new_block;
+        }
         const Ptr<Object_08963418_local_block> local_block = word(game, frame.at(0x14u));
         if (local_block != 0u) ref_release(game, local_block);
         const Ptr<Object_08963418_local_block> text_block = word(game, frame.at(0xCu));

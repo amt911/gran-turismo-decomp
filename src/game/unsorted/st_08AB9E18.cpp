@@ -68,8 +68,8 @@ GT_FUNCTION(0x08ABB678u, func_08ABB678, Void, (Game &game, Ptr<Object_08ABB678> 
 }
 
 // (holder, value): if *holder is an object, tail-calls its vtable slot +0x78 with (object, holder, value & 0xFF); otherwise returns untouched.
-GT_FUNCTION(0x08ABBEF8u, func_08ABBEF8, Void, (Game &game, Ptr<Object_08ABBEF8> holder, u32 a1)) {
-    const u32 value = a1 & 0xFFu;
+GT_FUNCTION(0x08ABBEF8u, func_08ABBEF8, Void, (Game &game, Ptr<Object_08ABBEF8> holder, u32 value_word)) {
+    const u32 value = value_word & 0xFFu;
     if (holder == 0u) return;
     const Ptr<Object_08ABBEF8_object> object = holder->f0;
     if (object == 0u) return;

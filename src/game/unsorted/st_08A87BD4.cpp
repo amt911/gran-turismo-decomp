@@ -37,10 +37,10 @@ using namespace st_08A87BD4;
 
 // Makes a float holder from the float at self + 0x14 into a stack slot (0x08A87EEC), copies it to a1 (0x08A5BAD8)
 // when a1 is not the slot, and releases the slot.
-GT_FUNCTION(0x08A887F4u, func_08A887F4, Word, (Game &game, Ptr<Object_08A887F4> a0, u32 out)) {
+GT_FUNCTION(0x08A887F4u, func_08A887F4, Word, (Game &game, Ptr<Object_08A887F4> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    adhoc_new_float_object(game, address_of(local_0), a0->f14);
+    adhoc_new_float_object(game, address_of(local_0), self->f14);
     if (out != address_of(local_0)) {
         gt_core_holder_reset(game, out, local_0);
     }
@@ -50,10 +50,9 @@ GT_FUNCTION(0x08A887F4u, func_08A887F4, Word, (Game &game, Ptr<Object_08A887F4> 
 // Calls the object's virtual slot 0x120 with a1, then 0x08B0C5C0(self + 0x20, 0, a1, 0); when bit 0 of word(self+0x18)
 // is set, clears the words at self + 0x13C and self + 0x140.
 GT_FUNCTION(0x08A88F54u, func_08A88F54, Word, (Game &game, Ptr<Object_08A88C48> self, u32 arg)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     call_virtual(game, self, 0x120u, {self, arg});
-    result = static_cast<u32>(func_08B0C5C0(game, address_of(self->f20), 0u, arg, 0u));
+    const u32 result = static_cast<u32>(func_08B0C5C0(game, address_of(self->f20), 0u, arg, 0u));
     if ((self->f18 & 1u) != 0u) {
         self->f20.f20.fF8.f4 = 0u;
         put(game, self + 0x140u, 0u);
@@ -137,12 +136,11 @@ GT_FUNCTION(0x08A8BB9Cu, func_08A8BB9C, Word, (Game &game, Ptr<Object_08A8BB9C> 
 // a0 = self, a1 = out. node = word(out) (null reported to 0x08A5BB7C(0x08CB1C98)); 0x08B855E0(node + 0x10, self + 0x74)
 // runs and node + 0x14 gets the word at self + 0x78; v0 is the call's answer.
 GT_FUNCTION(0x08A8C104u, func_08A8C104, Word, (Game &game, Ptr<Object_08A8C104> self, Ptr<Object_08A8C104_1> out)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_08A8C104_node> node = out->f0;
     if (node == 0u) gt_core_null_object_check(game);
     const u32 value = self->f78;
-    result = func_08B855E0(game, address_of(node->f10), address_of(self->f74));
+    const u32 result = func_08B855E0(game, address_of(node->f10), address_of(self->f74));
     node->f14 = value;
     return result;
 }

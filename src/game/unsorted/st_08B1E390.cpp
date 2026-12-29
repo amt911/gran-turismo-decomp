@@ -16,10 +16,10 @@ namespace gt::game {
 
 using namespace structured;
 
-// With `self` (a0) null the result is the low byte of `byte` (a1). Otherwise 0x08B7DF7C(self, 0, 10) nonzero gives 1; else
+// With `self` (a0) null the result is the low byte of `byte` (byte_word). Otherwise 0x08B7DF7C(self, 0, 10) nonzero gives 1; else
 // 0x08B7B8C4(self, string, 10) is asked for four strings, 1 at the first zero answer, 0 when none is zero.
-GT_FUNCTION(0x08B1E390u, func_08B1E390, Word, (Game &game, Ptr<u8> self, u32 a1)) {
-    const u32 byte = a1 & 0xFFu;
+GT_FUNCTION(0x08B1E390u, func_08B1E390, Word, (Game &game, Ptr<u8> self, u32 byte_word)) {
+    const u32 byte = byte_word & 0xFFu;
     GT_FRAME(0x10u);
     u32 result = byte;
     if (self != 0u) {

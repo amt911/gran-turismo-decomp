@@ -93,12 +93,12 @@ GT_FUNCTION(0x088FA158u, func_088FA158, Void, (Game &game, Ptr<Object_08889BB4> 
 
 // Asks 0x088FAC2C about word(a0 + 4); if it answers, fills the block a1 through 0x08BBBE68, sets its +0x10/+0x14 to 0.5
 // and +0x18 to 0, and returns the index the query left, or -1 (none, or a negative status).
-GT_FUNCTION(0x088FA58Cu, func_088FA58C, Word, (Game &game, Ptr<Object_088FA58C> self, Ptr<Object_088FA58C_1> out, Ptr<Object_088FA58C_2> a2, Ptr<Object_088FA58C_3> a3)) {
+GT_FUNCTION(0x088FA58Cu, func_088FA58C, Word, (Game &game, Ptr<Object_088FA58C> self, Ptr<Object_088FA58C_1> out, Ptr<Object_088FA58C_2> from, Ptr<Object_088FA58C_3> to)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x30u), 0u);
     put(game, frame.at(0x34u), 0xFFFFFFFFu);
     u32 result = 0xFFFFFFFFu;
-    if (func_088FAC2C(game, self->f4, frame.at(0u), a2, a3) != 0u) {
+    if (func_088FAC2C(game, self->f4, frame.at(0u), from, to) != 0u) {
         func_08BBBE68(game, address_of(out->f0), frame.at(0x1Cu));
         const s32 status = s32_at(game, frame.at(0x34u));
         const u32 index = word(game, frame.at(0x30u));
@@ -110,10 +110,10 @@ GT_FUNCTION(0x088FA58Cu, func_088FA58C, Word, (Game &game, Ptr<Object_088FA58C> 
     return result;
 }
 
-// The float at +0xC of 16-byte entry a1: in the table at +0x50 of the object at a0 + 4, else in the table at +0x5C of
+// The float at +0xC of 16-byte entry entry_index: in the table at +0x50 of the object at a0 + 4, else in the table at +0x5C of
 // the object at a0, else 0.
-GT_FUNCTION(0x088FAEFCu, func_088FAEFC, Float, (Game &game, Ptr<Object_08898918_1> self, u32 a1)) {
-    const u32 offset = a1 * 16u;
+GT_FUNCTION(0x088FAEFCu, func_088FAEFC, Float, (Game &game, Ptr<Object_08898918_1> self, u32 entry_index)) {
+    const u32 offset = entry_index * 16u;
     const Ptr<Object_08900DE8> second = self->f4;
     if (second != 0u) {
         return float_at(game, offset + second->f50 + 0xCu);
@@ -123,15 +123,15 @@ GT_FUNCTION(0x088FAEFCu, func_088FAEFC, Float, (Game &game, Ptr<Object_08898918_
     return 0.0f;
 }
 
-// Forwards the byte flag a1 to 0x089010A0 on the object at a0 + 4, else to 0x08903568 on the object at a0; 0 with neither.
-GT_FUNCTION(0x088FB100u, func_088FB100, Float, (Game &game, Ptr<Object_088FB100> self, u32 a1, float f0, float f1)) {
-    const u32 flag = a1 & 0xFFu;
+// Forwards the low byte of `flag_word` to 0x089010A0 on the second object, else to 0x08903568 on the first; 0 with neither.
+GT_FUNCTION(0x088FB100u, func_088FB100, Float, (Game &game, Ptr<Object_088FB100> self, u32 flag_word, float value, float step)) {
+    const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08900DE8> second = self->f4;
     if (second != 0u) {
-        return func_089010A0(game, second, flag, f0, f1);
+        return func_089010A0(game, second, flag, value, step);
     }
     const Ptr<Object_08903350> first = self->f0;
-    if (first != 0u) return func_08903568(game, first, flag, f0, f1);
+    if (first != 0u) return func_08903568(game, first, flag, value, step);
     return 0.0f;
 }
 

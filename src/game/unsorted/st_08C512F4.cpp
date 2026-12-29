@@ -193,8 +193,8 @@ GT_FUNCTION(0x08C588D4u, func_08C588D4, Word, (Game &game, u32, Ptr<u8> first, u
 
 // Copies the digits [argument 4, argument 5) to argument 0, inserting the separator byte (argument 1) between groups; argument 2
 // points at the group sizes and argument 3 counts the sizes left to step through. Returns the end of the output.
-GT_FUNCTION(0x08C5942Cu, func_08C5942C, Word, (Game &game, u32 output, u32 a1, Ptr<s8> group, u32 groups_left, u32 source, u32 end)) {
-    const s32 separator = static_cast<s8>(a1);
+GT_FUNCTION(0x08C5942Cu, func_08C5942C, Word, (Game &game, u32 output, u32 value, Ptr<s8> group, u32 groups_left, u32 source, u32 end)) {
+    const s32 separator = static_cast<s8>(value);
     GT_FRAME(0x10u);
     const s32 size = *group;
     if (size < signed_of(end - source) && size > 0) {
@@ -236,13 +236,13 @@ GT_FUNCTION(0x08C5A1C4u, func_08C5A1C4, Void, (Game &game, Ptr<Object_08B610C0> 
 // count = argument 2, separator = argument 3), then the rest from argument 4. argument 7 points at the length, updated to the
 // length written; argument 4 = 0 means there is no rest.
 GT_FUNCTION(0x08C5B9A4u, func_08C5B9A4, Word,
-            (Game &game, u32, u32 grouping, u32 grouping_count, u32 a3, Ptr<u8> rest, u32 output, u32 digits, Ptr<Object_08C5B9A4_7> length)) {
-    Ptr<Object_0880D054_2> result = 0u;
-    const s32 separator = static_cast<s8>(a3);
+            (Game &game, u32, u32 grouping, u32 grouping_count, u32 value, Ptr<u8> rest, u32 output, u32 digits, Ptr<Object_08C5B9A4_7> length)) {
+    const s32 separator = static_cast<s8>(value);
     GT_FRAME(0x20u);
     u32 integer_length = rest - digits;
     if (rest == 0u) integer_length = length->f0;
-    const Ptr<Object_0880D054_2> grouped_end = func_08C5942C(game, output, static_cast<u32>(separator), grouping, grouping_count, digits, integer_length + digits); result = grouped_end;
+    const Ptr<Object_0880D054_2> grouped_end = func_08C5942C(game, output, static_cast<u32>(separator), grouping, grouping_count, digits, integer_length + digits);
+    Ptr<Object_0880D054_2> result = grouped_end;
     u32 written = grouped_end - output;
     if (rest != 0u) {
         result = gt_libc_memcpy(game, grouped_end, rest, length->f0 - integer_length);

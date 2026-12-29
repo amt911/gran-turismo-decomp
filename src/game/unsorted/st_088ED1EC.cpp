@@ -154,8 +154,8 @@ GT_FUNCTION(0x088F085Cu, func_088F085C, Word, (Game &game)) {
 }
 
 // Halfword tick count at the pointer given, in seconds (60 ticks per second).
-GT_FUNCTION(0x088F0F4Cu, func_088F0F4C, Float, (Game &game, Ptr<u16> a0)) {
-    const u32 ticks = *a0;
+GT_FUNCTION(0x088F0F4Cu, func_088F0F4C, Float, (Game &game, Ptr<u16> tick_count)) {
+    const u32 ticks = *tick_count;
     return static_cast<float>(static_cast<s32>(ticks)) / 60.0f;
 }
 

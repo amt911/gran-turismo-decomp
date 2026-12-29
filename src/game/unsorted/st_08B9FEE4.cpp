@@ -148,11 +148,10 @@ GT_FUNCTION(0x08BA4F74u, func_08BA4F74, Word, (Game &game)) {
 // Updates the item at a0+8 with the word at a0+0x10; when 0x08AF7FEC then answers 0, releases the item and tail calls 0x08AF93DC
 // with the handle at item+0x68.
 GT_FUNCTION(0x08BA616Cu, func_08BA616C, Void, (Game &game, Ptr<Object_08BA616C> object)) {
-    Ptr<Object_088853F0_1> item = 0u;
     Ptr<Object_08AF7FF8_1> handle = 0u;
     {
         GT_FRAME(0x10u);
-        item = object->f8;
+        const Ptr<Object_088853F0_1> item = object->f8;
         if (item == 0u) return;
         func_08AF98F0(game, item, object->f10);
         if (func_08AF7FEC(game, item) != 0u) return;

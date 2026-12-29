@@ -16,10 +16,7 @@ using namespace structured;
 
 // Walks the circular list at `list`; for each node whose payload at +8 matches `key` (0x089FD6E0), allocates a 0xC-byte
 // node, copies the payload into it (+8), links it with 0x08B5C078(node, extra) and removes the old node. v0 = next node.
-GT_FUNCTION(0x08BEDE74u, func_08BEDE74, Void, (Game &game, Ptr<Object_089FD5AC> a0, u32 a1, Ptr<Object_089613A8> a2)) {
-    const Ptr<Object_089FD5AC> list = a0;
-    const u32 key = a1;
-    const Ptr<Object_089613A8> extra = a2;
+GT_FUNCTION(0x08BEDE74u, func_08BEDE74, Void, (Game &game, Ptr<Object_089FD5AC> list, u32 key, Ptr<Object_089613A8> extra)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08BEDE24_1> next = list->f0;
     if (next == list) {

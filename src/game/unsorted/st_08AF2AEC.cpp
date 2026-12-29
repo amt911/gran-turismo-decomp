@@ -65,39 +65,38 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08AF2AEC;
 
-// Pushes a 16-byte entry (a1, a2, a3, t0) on the stack of the object a0 points to (count at +0xA4, entries from +0x64).
+// Pushes a 16-byte entry (the four values) on the stack of the object `self` points to (count at +0xA4, entries from +0x64).
 // Returns the entry's address minus 4.
-GT_FUNCTION(0x08AF2AECu, func_08AF2AEC, Word, (Game &game, Ptr<Object_08AF2AEC> a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    const Ptr<Object_08AF2AEC_stack> stack = a0->f0;
+GT_FUNCTION(0x08AF2AECu, func_08AF2AEC, Word, (Game &game, Ptr<Object_08AF2AEC> self, u32 first, u32 second, u32 third, u32 fourth)) {
+    const Ptr<Object_08AF2AEC_stack> stack = self->f0;
     const u32 count = stack->fA4;
-    const u32 slot = stack + count * 16u + 0x60u;
+    const u32 before_entry = stack + count * 16u + 0x60u;
     stack->fA4 = count + 1u;
-    stack->f60[count].f4 = a1;
-    stack->f70[count].f0 = a4;
-    stack->f60[count].f8 = a2;
-    stack->f60[count].fC = a3;
-    return slot;
+    stack->f60[count].f4 = first;
+    stack->f70[count].f0 = fourth;
+    stack->f60[count].f8 = second;
+    stack->f60[count].fC = third;
+    return before_entry;
 }
 
-// Pops the top 16-byte entry of the stack a0 points to into the four words at a1, a2, a3 and t0.
-GT_FUNCTION(0x08AF2B20u, func_08AF2B20, Void, (Game &game, Ptr<Object_08AF2B20> a0, Ptr<u32> a1, Ptr<u32> a2, Ptr<u32> a3, Ptr<Object_08AF2B20_4> a4)) {
-    const Ptr<Object_08AF2B20_stack> stack = a0->f0;
-    const u32 count = stack->fA4 - 1u;
-    stack->fA4 = count;
-    *a1 = stack->f64[count].f0;
-    *a2 = stack->f64[count].f4;
-    *a3 = stack->f64[count].f8;
-    const u32 last = stack->f64[count].fC;
-    a4->f0 = last;
+// Pops the top 16-byte entry of the stack `owner` points to into the four words `out_first` to `out_fourth`.
+GT_FUNCTION(0x08AF2B20u, func_08AF2B20, Void, (Game &game, Ptr<Object_08AF2B20> owner, Ptr<u32> out_first, Ptr<u32> out_second, Ptr<u32> out_third, Ptr<Object_08AF2B20_4> out_fourth)) {
+    const Ptr<Object_08AF2B20_stack> stack = owner->f0;
+    const u32 top = stack->fA4 - 1u;
+    stack->fA4 = top;
+    *out_first = stack->f64[top].f0;
+    *out_second = stack->f64[top].f4;
+    *out_third = stack->f64[top].f8;
+    out_fourth->f0 = stack->f64[top].fC;
 }
 
-// Jumps to 0x08AF3300 when the low byte of the sixth argument (t1) is set, else to 0x08AF3870; same arguments.
-GT_FUNCTION(0x08AF3E2Cu, func_08AF3E2C, Void, (Game &game, Ptr<Object_08AF3300> a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+// Jumps to 0x08AF3300 when the low byte of `selector` is set, else to 0x08AF3870; same arguments.
+GT_FUNCTION(0x08AF3E2Cu, func_08AF3E2C, Void, (Game &game, Ptr<Object_08AF3300> self, u32 camera, u32 count, u32 points, u32 transform, u32 selector)) {
     static_cast<void>(game.rt);
-    if ((a5 & 0xFFu) != 0u) {
-        func_08AF3300(game, a0, a1, a2, a3, a4);
+    if ((selector & 0xFFu) != 0u) {
+        func_08AF3300(game, self, camera, count, points, transform);
     } else {
-        func_08AF3870(game, a0, a1, a2, a3, a4);
+        func_08AF3870(game, self, camera, count, points, transform);
     }
 }
 

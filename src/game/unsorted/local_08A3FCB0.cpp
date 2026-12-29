@@ -14,11 +14,11 @@ namespace {
 // 0x08A3FAD8 / 0x08A3FCB0 (a0 = destination): two temporaries are built (0x08A3F684/0x08A3F848 or 0x08A3F76C), each must be
 // non-null (0x08A5BB7C), the words at +0x14 of the second and +0x1C of the first go to 0x08B2171C, the destination takes the
 // second temporary's word, and both temporaries are released. v0 = the last release's answer.
-u32 pair_apply(Game &game, u32 destination, u32 a1, u32 first_build, u32 first_null_message) {
+u32 pair_apply(Game &game, u32 destination, u32 source, u32 first_build, u32 first_null_message) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, first_slot, 0u);
     GT_LOCAL(u32, second_slot, 4u);
-    call_address(game, first_build, {address_of(first_slot), a1});
+    call_address(game, first_build, {address_of(first_slot), source});
     func_08A3F848(game, &second_slot);
     const u32 first = first_slot;
     if (first == 0u) gt_core_null_object_check(game);
@@ -32,8 +32,8 @@ u32 pair_apply(Game &game, u32 destination, u32 a1, u32 first_build, u32 first_n
 
 } // namespace
 
-GT_FUNCTION(0x08A3FCB0u, func_08A3FCB0, Word, (Game &game, u32 destination, u32 a1)) {
-    return pair_apply(game, destination, a1, 0x08A3F76Cu, text_08CADA50);
+GT_FUNCTION(0x08A3FCB0u, func_08A3FCB0, Word, (Game &game, u32 destination, u32 source)) {
+    return pair_apply(game, destination, source, 0x08A3F76Cu, text_08CADA50);
 }
 
 } // namespace gt::game

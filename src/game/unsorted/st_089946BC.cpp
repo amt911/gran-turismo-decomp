@@ -169,19 +169,18 @@ GT_FUNCTION(0x0899A984u, func_0899A984, Word, (Game &game, Ptr<Object_0899A930> 
     return methods_08CC9138;
 }
 
-// Static initialiser (a0 = 1, a1 = 0xFFFF): sets up two static objects and registers six named values, copied from the
+// Static initialiser (initialize = 1, priority = 0xFFFF): sets up two static objects and registers six named values, copied from the
 // 8-byte entries at 0x08C8C380, last entry first.
-GT_FUNCTION(0x0899AAD0u, func_0899AAD0, Word, (Game &game, u32 a0, u32 a1)) {
-    u32 result = 0u;
-    if (a0 != 1u) {
+GT_FUNCTION(0x0899AAD0u, func_0899AAD0, Word, (Game &game, u32 initialize, u32 priority)) {
+    if (initialize != 1u) {
         return 1u;
     }
-    if (a1 != 0xFFFFu) {
+    if (priority != 0xFFFFu) {
         return 0xFFFFu;
     }
     GT_FRAME(0x40u);
     func_08A92114(game, &g_08CF4634, text_08CA45F4, 0x130u, 0x0899A900u, 0x0899B490u, 0x0899A924u);
-    result = func_0897D534(game, &g_08CF4624, text_08CA45F4, 0x0899B204u, 0x0899B1C0u);
+    u32 result = func_0897D534(game, &g_08CF4624, text_08CA45F4, 0x0899B204u, 0x0899B1C0u);
 
     static constexpr u32 names[6] = {text_08CA4650, text_08CA4644, text_08CA4630, text_08CA4620, text_08CA4610, text_08CA4600};
     for (s32 index = 5; index >= 0; --index) {

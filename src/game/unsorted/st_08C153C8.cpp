@@ -163,9 +163,9 @@ GT_FUNCTION(0x08C15FE4u, func_08C15FE4, Word, (Game &game, Ptr<Object_08C15FE4> 
     return output;
 }
 
-// Makes a string of a0 copies of the character a1 (a0 = 0 gives the shared empty one); returns its characters.
-GT_FUNCTION(0x08C19348u, func_08C19348, Word, (Game &game, u32 length, u32 a1)) {
-    const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
+// Makes a string of a0 copies of the character fill_character (a0 = 0 gives the shared empty one); returns its characters.
+GT_FUNCTION(0x08C19348u, func_08C19348, Word, (Game &game, u32 length, u32 fill_character)) {
+    const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(fill_character)));
     GT_FRAME(0x20u);
     Ptr<u8> characters = pointer_cast<u8>(&g_08D74FDC);
     if (length != 0u) {

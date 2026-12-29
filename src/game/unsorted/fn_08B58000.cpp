@@ -31,22 +31,22 @@ GT_FUNCTION(0x08B5B3DCu, func_08B5B3DC, Word, (Game &game, Ptr<Object_08B5B3DC> 
     return self->f4;
 }
 
-GT_FUNCTION(0x08B5B48Cu, func_08B5B48C, Word, (Game &game, Ptr<Object_08B5B3DC> self, u32 a1)) {
+GT_FUNCTION(0x08B5B48Cu, func_08B5B48C, Word, (Game &game, Ptr<Object_08B5B3DC> self, u32 source)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CDAE40;
-    return func_08C7464C(game, self + 4u, a1);
+    return func_08C7464C(game, self + 4u, source);
 }
 
-GT_FUNCTION(0x08B5B4F4u, func_08B5B4F4, Word, (Game &game, Ptr<Object_08B5B3DC> self, u32 a1)) {
+GT_FUNCTION(0x08B5B4F4u, func_08B5B4F4, Word, (Game &game, Ptr<Object_08B5B3DC> self, u32 source)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CDAE40;
-    return func_08C7464C(game, self + 4u, a1);
+    return func_08C7464C(game, self + 4u, source);
 }
 
-GT_FUNCTION(0x08B5B55Cu, func_08B5B55C, Word, (Game &game, Ptr<Object_08B5B3DC> a0)) {
+GT_FUNCTION(0x08B5B55Cu, func_08B5B55C, Word, (Game &game, Ptr<Object_08B5B3DC> value)) {
     GT_FRAME(0x20u);
     {
-        const Ptr<Object_08B5B3DC> self = a0;
+        const Ptr<Object_08B5B3DC> self = value;
         const u32 characters = self->f4;
         const u32 rep = characters - 0xCu;
         self->f0 = methods_08CDAE40;
@@ -57,10 +57,10 @@ GT_FUNCTION(0x08B5B55Cu, func_08B5B55C, Word, (Game &game, Ptr<Object_08B5B3DC> 
     }
 }
 
-GT_FUNCTION(0x08B5B5FCu, func_08B5B5FC, Word, (Game &game, Ptr<Object_08B5B3DC> a0)) {
+GT_FUNCTION(0x08B5B5FCu, func_08B5B5FC, Word, (Game &game, Ptr<Object_08B5B3DC> value)) {
     GT_FRAME(0x20u);
     {
-        const Ptr<Object_08B5B3DC> self = a0;
+        const Ptr<Object_08B5B3DC> self = value;
         const u32 characters = self->f4;
         const u32 rep = characters - 0xCu;
         self->f0 = methods_08CDAE40;
@@ -214,44 +214,53 @@ GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
     return func_08B6085C(game, g_08CB625C, 1u);
 }
 
-// func_08B5BB0C(): one-time initialisation of five static record groups, a no-op (v0 = its answer) when func_08B60804([0x08CB6260], 1) is non-zero. Otherwise [0x08CE0E0C] = 1 and, for the records A = 0x08D72930, B = 0x08D72908, C = 0x08D728E0 (words +4 .. +0x18 zeroed, +0x20 = the word func_08B796C4() answers at +8 / +4 / +0xC, +0x24 = -1, vtable words 0x08CDBDF0 then 0x08CDBD28 around func_08B5E0EC(0x08D7294C / 0x08D72924 / 0x08D728FC)) and the buffers D = 0x08D72A74 (vtable 0x08CDBDA8, [0x08D72A70] = 0x08CDBD94), E = 0x08D72B04 (0x08CDB188), F = 0x08D72AFC (0x08CDB174), G = 0x08D729E8 (0x08CDBDA8, [0x08D729E4] = 0x08CDBD94) and H = 0x08D7295C (0x08CDBDA8, [0x08D72958] = 0x08CDBD94): func_08B65660(buffer), its seven zeroed words (+0x70 .. +0x84, the two at +0x74 / +0x75 bytes) and func_08C54A7C(buffer, its owner record). Last, [0x08D72B74] = 0x08D72A70, [0x08D729F4] = 0x2000 and the tail call func_08B6085C([0x08CB6260], 1).
+// func_08B5BB0C(): one-time initialisation of five static record groups, a no-op (it returns that answer) when func_08B60804([0x08CB6260], 1) is non-zero.
+// Otherwise [0x08CE0E0C] = 1 and, for the records
+// A = 0x08D72930, B = 0x08D72908, C = 0x08D728E0 (words +4 .. +0x18 zeroed, +0x20 = the word func_08B796C4() answers at +8 / +4 / +0xC, +0x24 = -1, vtable
+// words 0x08CDBDF0 then 0x08CDBD28 around
+// func_08B5E0EC(0x08D7294C / 0x08D72924 / 0x08D728FC)) and the buffers D = 0x08D72A74 (vtable 0x08CDBDA8, [0x08D72A70] = 0x08CDBD94), E = 0x08D72B04
+// (0x08CDB188), F = 0x08D72AFC (0x08CDB174),
+// G = 0x08D729E8 (0x08CDBDA8, [0x08D729E4] = 0x08CDBD94) and H = 0x08D7295C (0x08CDBDA8, [0x08D72958] = 0x08CDBD94): func_08B65660(buffer), its seven
+// zeroed words (+0x70 .. +0x84, the two at
+// +0x74 / +0x75 bytes) and func_08C54A7C(buffer, its owner record). Last, [0x08D72B74] = 0x08D72A70, [0x08D729F4] = 0x2000 and the tail call
+// func_08B6085C([0x08CB6260], 1).
 // Branches the compared cases do not take: none (the coverage run of the fast gate ran every branch and region).
 GT_FUNCTION(0x08B5BB0Cu, func_08B5BB0C, Word, (Game &game)) {
     GT_FRAME(0x30u);
     constexpr u32 kLock = &g_08CB6260;
-    const u32 answer = func_08B60804(game, word(game, kLock), 1u);
-    if (answer != 0u) return answer;
+    const u32 already_done = func_08B60804(game, word(game, kLock), 1u);
+    if (already_done != 0u) return already_done;
     g_08CE0E0C = 1u;
-    const Ptr<Object_08B5BB0C_s7> s7 = &g_08D72930;
-    const Ptr<Object_08B5BB0C_s0> s0 = &g_08D72908;
-    const Ptr<Object_08B5BB0C_s1> s1 = &g_08D728E0;
-    const Ptr<Object_08C709A4> fp = &g_08D72A74;
-    const u32 s4 = methods_08CDBDF0;
-    const u32 s2 = methods_08CDBD28;
-    const u32 ind = 0xFFFFFFFFu;
-    const Ptr<Object_08B5BB0C_g0> g0 = func_08B796C4(game);
-    const u32 s6 = g0->f8;
-    for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, s7 + offset, 0u);
-    s7->f0 = s4;
+    const Ptr<Object_08B5BB0C_s7> first_record = &g_08D72930;
+    const Ptr<Object_08B5BB0C_s0> second_record = &g_08D72908;
+    const Ptr<Object_08B5BB0C_s1> third_record = &g_08D728E0;
+    const Ptr<Object_08C709A4> first_buffer = &g_08D72A74;
+    const u32 initial_methods = methods_08CDBDF0;
+    const u32 record_methods = methods_08CDBD28;
+    const u32 minus_one = 0xFFFFFFFFu;
+    const Ptr<Object_08B5BB0C_g0> first_answer = func_08B796C4(game);
+    const u32 first_value = first_answer->f8;
+    for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, first_record + offset, 0u);
+    first_record->f0 = initial_methods;
     func_08B5E0EC(game, &g_08D7294C);
-    s7->f20 = s6;
-    s7->f24 = ind;
-    s7->f0 = s2;
-    const u32 s3 = Ptr<Object_08B5BB0C_given_v3>(func_08B796C4(game))->f4;
-    for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, s0 + offset, 0u);
-    s0->f0 = s4;
+    first_record->f20 = first_value;
+    first_record->f24 = minus_one;
+    first_record->f0 = record_methods;
+    const u32 second_value = Ptr<Object_08B5BB0C_given_v3>(func_08B796C4(game))->f4;
+    for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, second_record + offset, 0u);
+    second_record->f0 = initial_methods;
     func_08B5E0EC(game, &g_08D72924);
-    s0->f20 = s3;
-    s0->f24 = ind;
-    s0->f0 = s2;
-    const u32 last = Ptr<Object_08B5BB0C_given>(func_08B796C4(game))->fC;
-    for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, s1 + offset, 0u);
-    s1->f0 = s4;
+    second_record->f20 = second_value;
+    second_record->f24 = minus_one;
+    second_record->f0 = record_methods;
+    const u32 third_value = Ptr<Object_08B5BB0C_given>(func_08B796C4(game))->fC;
+    for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, third_record + offset, 0u);
+    third_record->f0 = initial_methods;
     func_08B5E0EC(game, &g_08D728FC);
-    s1->f24 = ind;
-    s1->f20 = last;
-    s1->f0 = s2;
-    func_08B65660(game, pointer_cast<Object_08B6534C>(fp));
+    third_record->f24 = minus_one;
+    third_record->f20 = third_value;
+    third_record->f0 = record_methods;
+    func_08B65660(game, pointer_cast<Object_08B6534C>(first_buffer));
     const auto clear = [&](Ptr<Object_08C709A4> buffer) {
         buffer->f70 = 0u;
         buffer->f74 = 0u;
@@ -262,40 +271,40 @@ GT_FUNCTION(0x08B5BB0Cu, func_08B5BB0C, Word, (Game &game)) {
         buffer->f84 = 0u;
     };
     g_08D72A70 = methods_08CDBD94;
-    clear(fp);
-    fp->f0 = methods_08CDBDA8;
-    func_08C54A7C(game, pointer_cast<Object_08B658FC>(fp), s7);
-    constexpr u32 kE = &g_08D72B04;
-    func_08B65660(game, kE);
-    put(game, kE, methods_08CDB188);
+    clear(first_buffer);
+    first_buffer->f0 = methods_08CDBDA8;
+    func_08C54A7C(game, pointer_cast<Object_08B658FC>(first_buffer), first_record);
+    constexpr u32 kSecondBuffer = &g_08D72B04;
+    func_08B65660(game, kSecondBuffer);
+    put(game, kSecondBuffer, methods_08CDB188);
     g_08D72AFC = methods_08CDB174;
     g_08D72B00 = 0u;
-    clear(kE);
-    func_08C54A7C(game, kE, s0);
-    constexpr u32 kG = &g_08D729E8;
-    func_08B65660(game, kG);
-    put(game, kG, methods_08CDBDA8);
+    clear(kSecondBuffer);
+    func_08C54A7C(game, kSecondBuffer, second_record);
+    constexpr u32 kThirdBuffer = &g_08D729E8;
+    func_08B65660(game, kThirdBuffer);
+    put(game, kThirdBuffer, methods_08CDBDA8);
     g_08D729E4 = methods_08CDBD94;
-    clear(kG);
-    func_08C54A7C(game, kG, s1);
-    constexpr u32 kH = &g_08D7295C;
-    func_08B65660(game, kH);
+    clear(kThirdBuffer);
+    func_08C54A7C(game, kThirdBuffer, third_record);
+    constexpr u32 kFourthBuffer = &g_08D7295C;
+    func_08B65660(game, kFourthBuffer);
     g_08D72958 = methods_08CDBD94;
-    clear(kH);
-    put(game, kH, methods_08CDBDA8);
-    func_08C54A7C(game, kH, s1);
+    clear(kFourthBuffer);
+    put(game, kFourthBuffer, methods_08CDBDA8);
+    func_08C54A7C(game, kFourthBuffer, third_record);
     g_08D72B74 = &g_08D72A70;
     g_08D729F4 = 0x2000u;
     return func_08B6085C(game, word(game, kLock), 1u);
 }
 
-// 0x08B5BE8C (a0 = a force flag): the byte at 0x08CE0E0C says the three streams are still to be set up; a set flag or a clear
+// 0x08B5BE8C (force_word = a force flag): the byte at 0x08CE0E0C says the three streams are still to be set up; a set flag or a clear
 // byte answers the byte. Otherwise 0x08B5BB0C(frame) runs, the byte is cleared, three vtable words at 0x08D72930 / 0x08D72908 /
 // 0x08D728E0 are set to 0x08CDBDF0 and the members at +0x1C are initialised with 0x08B5D34C, three buffers are filled from the
 // words 8 / 4 / 0xC of the object 0x08B796C4 answers (0x08C54438), four stream pairs are joined with 0x08C54D44 and
 // 0x08B5B714(frame) closes. v0 = the byte.
-GT_FUNCTION(0x08B5BE8Cu, func_08B5BE8C, Word, (Game &game, u32 a0)) {
-    const u32 force = a0 & 0xFFu;
+GT_FUNCTION(0x08B5BE8Cu, func_08B5BE8C, Word, (Game &game, u32 force_word)) {
+    const u32 force = force_word & 0xFFu;
     GT_FRAME(0x30u);
     const u32 pending = g_08CE0E0C;
     if (force != 0u || pending == 0u) {

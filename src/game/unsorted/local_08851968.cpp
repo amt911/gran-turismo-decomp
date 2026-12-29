@@ -13,18 +13,18 @@ using namespace structured;
 namespace {
 
 // --- the attribute accessors (one per field) ---
-// a0 = the text a read goes into, a2 = 0 to read and > 0 to write, a3 = a pointer to the holder of the object the
-// attribute belongs to, a1 unused. Write: 0x088547C4 builds a handle at frame + 8 (0x08C9D3BC reports a missing one),
+// a0 = the text a read goes into, count = 0 to read and > 0 to write, a3 = a pointer to the holder of the object the
+// attribute belongs to, source unused. Write: 0x088547C4 builds a handle at frame + 8 (0x08C9D3BC reports a missing one),
 // 0x08854678 hands out the container, 0x088A6608 the object, and the virtual +0x3C of the holder's object supplies the
 // value stored in the field; v0 = that value. Read: the same through 0x088A65E8, the field is appended to a temporary
 // text at frame + 0 by 0x08A85B1C, assigned over a0 by 0x08A5BAD8 when a0 is not that temporary, and released by
 // 0x08A5B9EC; v0 = the release's result.
-u32 attribute_accessor(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 field, bool half) {
+u32 attribute_accessor(Game &game, u32 text, u32 source, u32 count, u32 holder, u32 field, bool half) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    if (static_cast<s32>(a2) > 0) {
+    if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, a1);
+        func_088547C4(game, &handle, source);
         const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
@@ -38,7 +38,7 @@ u32 attribute_accessor(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 fie
         return value;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, a1);
+    func_088547C4(game, &handle, source);
     const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
@@ -47,15 +47,15 @@ u32 attribute_accessor(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 fie
     const u32 value = half ? u16_at(game, object + field) : u8_at(game, object + field);
     adhoc_new_integer_object(game, address_of(local_0), value);
     const u32 temporary = local_0;
-     // the asm's `lw $a1, 0($sp)` sits in the delay slot of the `beq`, so a1 is set on both paths
+     // the asm's `lw $source, 0($sp)` sits in the delay slot of the `beq`, so source is set on both paths
     if (text != address_of(local_0)) gt_core_holder_reset(game, text, temporary);
     return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace
 
-GT_FUNCTION(0x08851968u, func_08851968, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_08851968_3> holder)) {
-    return attribute_accessor(game, text, a1, a2, holder, 0x134u, true);
+GT_FUNCTION(0x08851968u, func_08851968, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08851968_3> holder)) {
+    return attribute_accessor(game, text, source, count, holder, 0x134u, true);
 }
 
 } // namespace gt::game

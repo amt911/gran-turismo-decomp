@@ -32,36 +32,36 @@ s32 trunc_w_s(float value) {
 
 // func_08B58D08(address, format, width, height): from now on the chip draws into this picture. Its five commands go to the list; the picture is kept in the
 // state with its middle and the place of the screen that depends on it, the region of the scissor becomes pending, and it ends with the tail call
-// func_08B589A0(state, flags). v0 = v1 = 0x08CB0000 (the `lui`s of the constants).
-GT_FUNCTION(0x08B58D08u, func_08B58D08, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 s2 = static_cast<u32>(static_cast<s32>(static_cast<s16>(a2)));
-    const u32 s1 = static_cast<u32>(static_cast<s32>(static_cast<s16>(a3)));
-    u32 v1 = render::command(Command::PictureWidth, (a0 >> 24) << 16);
-    u32 t6 = a2 + 0x3Fu;
-    u32 t1 = render::command(Command::RegionEnd, ((a3 - 1u) & 0x3FFu) << 10);
-    t6 &= ~0x3Fu;
-    const u32 scaled_height = (0x1000u - s1) << 3;
-    const u32 scaled_width = (0x1000u - s2) << 3;
-    const u32 t2 = render::command(Command::Picture, a0);
-    v1 = (v1 & ~0x7FFu) | (t6 & 0x7FFu);
-    const u32 t4 = render::command(Command::PictureFormat, a1 & 3u);
-    t1 = (t1 & ~0x3FFu) | ((a2 - 1u) & 0x3FFu);
-    const u32 t5 = render::command(Command::RegionStart);
+// func_08B589A0(state, flags). v0 = width_command = 0x08CB0000 (the `lui`s of the constants).
+GT_FUNCTION(0x08B58D08u, func_08B58D08, Void, (Game &game, u32 picture, u32 picture_format, u32 picture_width, u32 picture_height)) {
+    const u32 signed_width = static_cast<u32>(static_cast<s32>(static_cast<s16>(picture_width)));
+    const u32 signed_height = static_cast<u32>(static_cast<s32>(static_cast<s16>(picture_height)));
+    u32 width_command = render::command(Command::PictureWidth, (picture >> 24) << 16);
+    u32 row_width = picture_width + 0x3Fu;
+    u32 region_end_command = render::command(Command::RegionEnd, ((picture_height - 1u) & 0x3FFu) << 10);
+    row_width &= ~0x3Fu;
+    const u32 scaled_height = (0x1000u - signed_height) << 3;
+    const u32 scaled_width = (0x1000u - signed_width) << 3;
+    const u32 address_command = render::command(Command::Picture, picture);
+    width_command = (width_command & ~0x7FFu) | (row_width & 0x7FFu);
+    const u32 format_command = render::command(Command::PictureFormat, picture_format & 3u);
+    region_end_command = (region_end_command & ~0x3FFu) | ((picture_width - 1u) & 0x3FFu);
+    const u32 region_start_command = render::command(Command::RegionStart);
     render_state->screen_offset_x = scaled_width;
     render_state->screen_offset_y = scaled_height;
-    render_state->picture_format = a1;
-    render_state->picture = a0;
-    render_state->picture_width = a2;
-    render_state->picture_height = a3;
-    render_state->picture_row = t6;
-    render::write(t2, v1, t4, t5, t1);
+    render_state->picture_format = picture_format;
+    render_state->picture = picture;
+    render_state->picture_width = picture_width;
+    render_state->picture_height = picture_height;
+    render_state->picture_row = row_width;
+    render::write(address_command, width_command, format_command, region_start_command, region_end_command);
     const u32 flags = render_state->pending | Pending::ScreenOffset;
     const float f0 = g_08CB6200, f1 = g_08CB6204;
     render_state->f150 = f0;
     render_state->f160 = f1;
     render_state->pending = flags;
-    render_state->view_width = s2;
-    render_state->view_height = s1;
+    render_state->view_width = signed_width;
+    render_state->view_height = signed_height;
     render_state->f14C = f0;
     bits(render_state->f154) = 0u;
     bits(render_state->f158) = 0u;
@@ -75,18 +75,18 @@ GT_FUNCTION(0x08B58E1Cu, PspLists_drawn_picture, Word, (Game &game)) {
     return render_state->picture;
 }
 
-// func_08B58E28(a0, a1, a2, a3): records a0 / a1 / (a2 + 63) & ~63 / a3 in the state (+0x80 / +0x84 / halfwords +0x98, +0x94 = a2, +0x96 = a3) and tail
-// calls the import func_08C7AC08(a0, rounded, a1, changed) where changed is 0 only when a1 and the rounded a2 equal the previous +0x84 / +0x98.
-GT_FUNCTION(0x08B58E28u, func_08B58E28, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 rounded = (a2 + 0x3Fu) & ~0x3Fu;
+// func_08B58E28(shown, shown_format, shown_width, shown_height): records shown / shown_format / (shown_width + 63) & ~63 / shown_height in the state (+0x80 / +0x84 / halfwords +0x98, +0x94 = shown_width, +0x96 = shown_height) and tail
+// calls the import func_08C7AC08(shown, rounded, shown_format, changed) where changed is 0 only when shown_format and the rounded shown_width equal the previous +0x84 / +0x98.
+GT_FUNCTION(0x08B58E28u, func_08B58E28, Void, (Game &game, u32 shown, u32 shown_format, u32 shown_width, u32 shown_height)) {
+    const u32 rounded = (shown_width + 0x3Fu) & ~0x3Fu;
     u32 changed = 1u;
-    if (render_state->shown_format == a1 && rounded == render_state->shown_row) changed = 0u;
-    render_state->shown_width = static_cast<u16>(a2);
-    render_state->shown_height = static_cast<u16>(a3);
+    if (render_state->shown_format == shown_format && rounded == render_state->shown_row) changed = 0u;
+    render_state->shown_width = static_cast<u16>(shown_width);
+    render_state->shown_height = static_cast<u16>(shown_height);
     render_state->shown_row = static_cast<u16>(rounded);
-    render_state->shown = a0;
-    render_state->shown_format = a1;
-    platform::display_set_frame_buf(game, a0, rounded, a1, changed);
+    render_state->shown = shown;
+    render_state->shown_format = shown_format;
+    platform::display_set_frame_buf(game, shown, rounded, shown_format, changed);
 }
 
 // Restarts the display list for the object a0 (or, when a0 is null, the one the graphics state keeps at +0x2D4) and

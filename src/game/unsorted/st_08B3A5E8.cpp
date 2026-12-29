@@ -38,10 +38,10 @@ GT_FUNCTION(0x08B3DFD0u, func_08B3DFD0, Void, (Game &game, Ptr<Object_08B3DFD0> 
     object->f0 = vtable;
 }
 
-// Copies from a1 into the object's buffer (+4, size at +0xC), then keeps a2 and a3 at +0x18 and +0x1C.
-GT_FUNCTION(0x08B3E670u, func_08B3E670, Void, (Game &game, Ptr<Object_08B3E670> object, Ptr<u8> a1, u32 field_18, u32 field_1C)) {
+// Copies from from into the object's buffer (+4, size at +0xC), then keeps a2 and a3 at +0x18 and +0x1C.
+GT_FUNCTION(0x08B3E670u, func_08B3E670, Void, (Game &game, Ptr<Object_08B3E670> object, Ptr<u8> from, u32 field_18, u32 field_1C)) {
     GT_FRAME(0x10u);
-    gt_libc_memcpy(game, object->f4, a1, object->fC);
+    gt_libc_memcpy(game, object->f4, from, object->fC);
     object->f18 = field_18;
     object->f1C = field_1C;
 }
@@ -90,11 +90,11 @@ GT_FUNCTION(0x08B40238u, func_08B40238, Word, (Game &game, Ptr<Object_08B08450> 
     return current == other ? 1u : 0u;
 }
 
-// Adds an entry to the list at a0 + 0x8DC: a1 record to copy, a2 word, a3 flag byte, t0 id (-1: take one from the list;
+// Adds an entry to the list at a0 + 0x8DC: a1 record to copy, a2 word, flag_word flag byte, t0 id (-1: take one from the list;
 // 0: id 0, only with the flag set). Returns the id, or -1 when nothing was added.
-GT_FUNCTION(0x08B402E4u, func_08B402E4, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B3F7CC> source, u32 field_8, u32 a3, u32 requested)) {
+GT_FUNCTION(0x08B402E4u, func_08B402E4, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B3F7CC> source, u32 field_8, u32 flag_word, u32 requested)) {
     GuestResult both{};
-    const u32 flag = a3 & 0xFFu;
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x30u);
     const Ptr<Object_08B3EBF4> list = address_of(object->f8DC);
     u32 id = 0u;
@@ -172,8 +172,8 @@ GT_FUNCTION(0x08B40718u, func_08B40718, Word, (Game &game, Ptr<Object_08B08450> 
 
 // If object a0 is active (method +0xA4) and not busy (method +0xA0) and 0x08B4043C yields a record, marks the result at a3
 // (byte 1, word +4 = a1) and hands the record to 0x08B40950 with a2, a3, t0 and the byte t1. Returns its answer, else 0.
-GT_FUNCTION(0x08B40A74u, func_08B40A74, Void, (Game &game, Ptr<Object_08B08450> object, u32 tag, u32 second, Ptr<Object_08B40A74_3> result, u32 third, u32 a5)) {
-    const u32 flag = a5 & 0xFFu;
+GT_FUNCTION(0x08B40A74u, func_08B40A74, Void, (Game &game, Ptr<Object_08B08450> object, u32 tag, u32 second, Ptr<Object_08B40A74_3> result, u32 third, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x70u);
     GT_LOCAL(Object_08B3E788, record, 0u);
     if (call_virtual(game, object, 0xA4u, {object}).v0 != 0u && call_virtual(game, object, 0xA0u, {object}).v0 == 0u) {

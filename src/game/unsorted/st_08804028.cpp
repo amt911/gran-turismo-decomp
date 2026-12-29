@@ -224,10 +224,9 @@ GT_FUNCTION(0x0880B41Cu, func_0880B41C, Void, (Game &game, Ptr<Object_0880AE58> 
 
 // (self, value): runs 0x0886923C and 0x088692E8 on the member at +0x30, then stores value at +0x200.
 GT_FUNCTION(0x0880B5E8u, func_0880B5E8, Word, (Game &game, Ptr<Object_0880B5E8> self, u32 value)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_0886923C(game);
-    result = func_088692E8(game, self + 0x30u);
+    const u32 result = func_088692E8(game, self + 0x30u);
     self->f200 = value;
     return result;
 }

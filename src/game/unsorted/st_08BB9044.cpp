@@ -55,16 +55,16 @@ static void assign_member_string_r268(Game &game, u32 self, u32 output, u32 hold
     const u32 second_adjust = word(game, self + 0x20u);
     const u32 second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
     // v0 when the callee starts: the virtual flag (0), or for a virtual member the receiver's address.
-    u32 entry_v0 = 0u;
+    u32 callee_entry_value = 0u;
     u32 second_target;
     if ((second_adjust & 1u) != 0u) {
-        entry_v0 = second_receiver;
+        callee_entry_value = second_receiver;
         const u32 table = word(game, second_receiver);
         second_target = word(game, table + word(game, self + 0x1Cu));
     } else {
         second_target = word(game, self + 0x1Cu);
     }
-    low_word_before(game, entry_v0);
+    low_word_before(game, callee_entry_value);
     call_address(game, second_target, {address_of(local_4), second_receiver, answer});
 
     func_08BE9EEC(game, address_of(local_8), &local_4);

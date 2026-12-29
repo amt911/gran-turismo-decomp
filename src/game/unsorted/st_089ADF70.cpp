@@ -56,7 +56,7 @@ using namespace st_089ADF70;
 
 // Reads two floats from the object prepared from argument 1, boxes each into a new float object stored in the two words
 // at +0x14 of a new two-entry holder, and stores that holder in the destination (argument 0).
-GT_FUNCTION(0x089ADF70u, MRenderContext_getMousePosition, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x089ADF70u, MRenderContext_getMousePosition, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, second_box, 0u);
     GT_LOCAL(u32, first_box, 4u);
@@ -65,7 +65,7 @@ GT_FUNCTION(0x089ADF70u, MRenderContext_getMousePosition, Word, (Game &game, u32
     GT_LOCAL(Object_089AA95C_2, second_float, 0x10u);
     GT_LOCAL(u32, entries, 0x14u);
 
-    func_089AB370(game, &prepared, a1);
+    func_089AB370(game, &prepared, source);
     const Ptr<Object_08809BB0_1> object = prepared;
     if (object == 0u) gt_core_null_object_check(game);
     func_089AA95C(game, object, &first_float, &second_float);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x089ADF70u, MRenderContext_getMousePosition, Word, (Game &game, u32
 
 // Only when argument 2 is 1: asks the object behind *argument 3 for a string (virtual +0xC), hands it to virtual +0x188
 // of the object prepared from argument 1, and releases both.
-GT_FUNCTION(0x089AEB0Cu, MRenderContext_shotScreen, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_089AEB0C_3> source)) {
+GT_FUNCTION(0x089AEB0Cu, MRenderContext_shotScreen, Word, (Game &game, u32, u32 receiver, u32 mode, Ptr<Object_089AEB0C_3> source)) {
     GT_FRAME(0x20u);
     if (mode != 1u) {
         return 1u;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x089AEB0Cu, MRenderContext_shotScreen, Word, (Game &game, u32, u32 
     GT_LOCAL(u32, prepared, 4u);
     const u32 text = frame.at(8u);
 
-    func_089AB370(game, &prepared, a1);
+    func_089AB370(game, &prepared, receiver);
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {text, object});
@@ -112,9 +112,9 @@ GT_FUNCTION(0x089AEB0Cu, MRenderContext_shotScreen, Word, (Game &game, u32, u32 
 
 // When argument 2 is positive: gets the string of the object behind *argument 3, turns it into an integer through
 // 0x089C677C on the object 0x089C9C34 returns, and stores that integer object in the holder of argument 0.
-GT_FUNCTION(0x089AEBE4u, MRenderContext_existGpbBinary, Void, (Game &game, u32 destination, u32, u32 a2, Ptr<Object_089AEBE4_3> source)) {
+GT_FUNCTION(0x089AEBE4u, MRenderContext_existGpbBinary, Void, (Game &game, u32 destination, u32, u32 count, Ptr<Object_089AEBE4_3> source)) {
     GT_FRAME(0x30u);
-    if (signed_of(a2) <= 0) return;
+    if (signed_of(count) <= 0) return;
     GT_LOCAL(Object_089A32C4_1, text, 4u);
     GT_LOCAL(u32, owner_holder, 8u);
     GT_LOCAL(u32, number, 0xCu);
@@ -278,11 +278,11 @@ GT_FUNCTION(0x089B35BCu, func_089B35BC, Word, (Game &game, u32 initialise, u32 p
 
 // When argument 2 is positive: gets an object from 0x089B3840 and passes it to 0x089B34B0 with whether virtual +0x3C of
 // the object behind *argument 3 answered non-zero.
-GT_FUNCTION(0x089B3880u, MProject_exportRootWindow, Void, (Game &game, u32, u32 a1, u32 a2, Ptr<Object_089B3880_3> source)) {
+GT_FUNCTION(0x089B3880u, MProject_exportRootWindow, Void, (Game &game, u32, u32 receiver, u32 count, Ptr<Object_089B3880_3> source)) {
     GT_FRAME(0x20u);
-    if (signed_of(a2) <= 0) return;
+    if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, owner_holder, 0u);
-    func_089B3840(game, address_of(owner_holder), a1);
+    func_089B3840(game, address_of(owner_holder), receiver);
     const Ptr<Object_089B34B0> owner = owner_holder;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;
@@ -321,15 +321,15 @@ GT_FUNCTION(0x089B3A9Cu, func_089B3A9C, Word, (Game &game, Ptr<Object_089B3A9C> 
 
 // When argument 2 is positive: looks up (0x089B3A9C) the node named by the string of the object behind *argument 3 in the
 // object from 0x089B3840, boxes it with 0x089A32B4 and stores the box in the holder of argument 0.
-GT_FUNCTION(0x089B3DC0u, MProject_findPage, Void, (Game &game, u32 destination, u32 a1, u32 a2, Ptr<Object_089B3DC0_3> source)) {
+GT_FUNCTION(0x089B3DC0u, MProject_findPage, Void, (Game &game, u32 destination, u32 receiver, u32 count, Ptr<Object_089B3DC0_3> source)) {
     GT_FRAME(0x40u);
-    if (signed_of(a2) <= 0) return;
+    if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, node_slot, 4u);
     GT_LOCAL(u32, box, 8u);
     const u32 text = frame.at(0xCu);
     GT_LOCAL(u32, owner_holder, 0x10u);
 
-    func_089B3840(game, address_of(owner_holder), a1);
+    func_089B3840(game, address_of(owner_holder), receiver);
     const Ptr<Object_089B3A9C> owner = owner_holder;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;

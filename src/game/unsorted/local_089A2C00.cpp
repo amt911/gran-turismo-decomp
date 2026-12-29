@@ -25,7 +25,6 @@ struct NamedEntry {
 } // namespace
 
 GT_FUNCTION(0x089A2C00u, func_089A2C00, Word, (Game &game, u32 phase, u32 key)) {
-    u32 result = 0u;
     static const NamedEntry entries[] = {
         {method_08C8C5E8, data_08CF4938, text_08CA4C08, 0x68u}, {method_08C8C5E0, data_08CF4928, text_08CA4C14, 0x60u},
         {method_08C8C5D8, data_08CF4918, text_08CA4C28, 0x58u}, {method_08C8C5D0, data_08CF4908, text_08CA4C38, 0x50u},
@@ -47,7 +46,7 @@ GT_FUNCTION(0x089A2C00u, func_089A2C00, Word, (Game &game, u32 phase, u32 key)) 
     func_08B28DCC(game, &g_08CF4950);
     func_08B2095C(game, &g_08CF4948, data_08C8C55C, 3u);
     func_08A92114(game, &g_08CF484C, text_08CA4BFC, 0x190u, 0x089A2B64u, 0x089A4AD8u, 0x089A2B88u);
-    result = func_0897D534(game, &g_08CF483C, text_08CA4BFC, 0x089A4C9Cu, 0x089A4C58u);
+    u32 result = func_0897D534(game, &g_08CF483C, text_08CA4BFC, 0x089A4C9Cu, 0x089A4C58u);
     for (const NamedEntry &entry : entries) {
         const u32 low = word(game, entry.source);
         const u32 high = word(game, entry.source + 4u);

@@ -33,12 +33,12 @@ struct PairInsert {
 } // namespace
 
 // 0x0882F52C: the same with the conversion 0x0885E9B8.
-GT_FUNCTION(0x0882F52Cu, MOrganizer_inCourse, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x0882F52Cu, MOrganizer_inCourse, Word, (Game &game, u32 destination, u32 source)) {
     const LookupInsert & plan = {0x088297A8u, 0x088294D0u, 0x0885E9B8u, 0x08A97A6Cu, text_08C9A2F8};
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    call_address(game, plan.create, {address_of(temporary), a1});
+    call_address(game, plan.create, {address_of(temporary), source});
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 found = call_address(game, plan.lookup, {object}).v0;
@@ -49,14 +49,14 @@ GT_FUNCTION(0x0882F52Cu, MOrganizer_inCourse, Word, (Game &game, u32 destination
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// 0x08843D64 (a0 = the destination): the temporary at sp, the value at sp + 4: 0x088435A8(sp, a1), 0x08843404,
+// 0x08843D64 (a0 = the destination): the temporary at sp, the value at sp + 4: 0x088435A8(sp, source), 0x08843404,
 // 0x088D46B8 and 0x08A85B1C(sp + 4, value).
-GT_FUNCTION(0x08843D64u, func_08843D64, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08843D64u, func_08843D64, Word, (Game &game, u32 destination, u32 source)) {
     const PairInsert & plan = {0x088435A8u, 0x08843404u, 0x088D46B8u, 0x08A85B1Cu, text_08C9C7CC};
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, slot, 4u);
-    call_address(game, plan.create, {address_of(temporary), a1});
+    call_address(game, plan.create, {address_of(temporary), source});
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 found = call_address(game, plan.lookup, {object}).v0;
@@ -68,12 +68,12 @@ GT_FUNCTION(0x08843D64u, func_08843D64, Word, (Game &game, u32 destination, u32 
 }
 
 // 0x08856CB0: the same call chain again; only the assert's text is this table's.
-GT_FUNCTION(0x08856CB0u, MCarParameter_getWeight, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08856CB0u, MCarParameter_getWeight, Word, (Game &game, u32 destination, u32 source)) {
     const PairInsert & plan = {0x088547C4u, 0x08854678u, 0x088A5A90u, 0x08A85B1Cu, text_08C9E188};
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, slot, 4u);
-    call_address(game, plan.create, {address_of(temporary), a1});
+    call_address(game, plan.create, {address_of(temporary), source});
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 found = call_address(game, plan.lookup, {object}).v0;

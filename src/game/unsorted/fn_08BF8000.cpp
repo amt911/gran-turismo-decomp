@@ -150,8 +150,8 @@ GT_FUNCTION(0x08BF8A08u, func_08BF8A08, Void, (Game &game, Ptr<Object_08BF8A08> 
     self->fF9 = value;
 }
 
-GT_FUNCTION(0x08BF8A10u, func_08BF8A10, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = methods_08CCEAA0;
+GT_FUNCTION(0x08BF8A10u, func_08BF8A10, Word, (Game &game, Ptr<u32> self)) {
+    *self = methods_08CCEAA0;
     return methods_08CCEAA0;
 }
 
@@ -197,8 +197,8 @@ GT_FUNCTION(0x08BF8B48u, func_08BF8B48, Void, (Game &, u32 cursor, u32 last)) {
 }
 
 // func_XXXXXXXX: a1 = a constant, then the jump.
-GT_FUNCTION(0x08BF8B58u, func_08BF8B58, Void, (Game &game, u32 a0)) {
-    func_08B64604(game, a0);
+GT_FUNCTION(0x08BF8B58u, func_08BF8B58, Void, (Game &game, u32 ptr)) {
+    func_08B64604(game, ptr);
 }
 
 GT_FUNCTION(0x08BF8BC4u, func_08BF8BC4, Void, (Game &, u32 cursor, u32 last)) {
@@ -309,13 +309,13 @@ GT_FUNCTION(0x08BF8D40u, func_08BF8D40, Word, (Game &)) {
     return 36u;
 }
 
-// Merge the pair (word(a1), word(a1+4)) into the pairs below a1, writing downwards from a0. A pair moves up one slot while its
+// Merge the pair (word(object), word(object+4)) into the pairs below object, writing downwards from top_slot. A pair moves up one slot while its
 // +0x134 key is below the one being placed (equal keys: the second word decides); the pair goes in the slot it stops at.
-GT_FUNCTION(0x08BF8E6Cu, func_08BF8E6C, Void, (Game &game, Ptr<Object_08BF8E6C> a0, Ptr<Object_08BF8E6C_1> a1)) {
-    const Ptr<Object_08BF8E6C_element> first = a1->f0;
-    const u32 first_tail = a1->f4;
-    Ptr<Object_08BF8E6C> out = a0;
-    u32 source = a0 - 8u;
+GT_FUNCTION(0x08BF8E6Cu, func_08BF8E6C, Void, (Game &game, Ptr<Object_08BF8E6C> top_slot, Ptr<Object_08BF8E6C_1> object)) {
+    const Ptr<Object_08BF8E6C_element> first = object->f0;
+    const u32 first_tail = object->f4;
+    Ptr<Object_08BF8E6C> out = top_slot;
+    u32 source = top_slot - 8u;
     for (;;) {
         const Ptr<Object_08BF8E6C_element> element = Ptr<Object_08BF8E6C>(source)->f0;
         const s32 key_first = static_cast<s32>(first->f134);
@@ -503,10 +503,10 @@ GT_FUNCTION(0x08BF9B6Cu, func_08BF9B6C, Void, (Game &game, Ptr<Object_08BF9B6C> 
     vec->f4 -= bytes;
 }
 
-GT_FUNCTION(0x08BF9BECu, func_08BF9BEC, DoubleWord, (Game &game, Ptr<Object_08BF9BEC> a0)) {
+GT_FUNCTION(0x08BF9BECu, func_08BF9BEC, DoubleWord, (Game &game, Ptr<Object_08BF9BEC> self)) {
     GT_FRAME(0x10u);
-    u32 first = a0->f0;
-    u32 second = a0->f4;
+    u32 first = self->f0;
+    u32 second = self->f4;
     if (first == 0x08B867ACu && second == 0u) {
         first = 0x08B867ACu;
         second = 0u;
@@ -514,64 +514,60 @@ GT_FUNCTION(0x08BF9BECu, func_08BF9BEC, DoubleWord, (Game &game, Ptr<Object_08BF
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08BF9ECCu, func_08BF9ECC, Word, (Game &game, Ptr<Object_08BF93C8_4> a0, Ptr<Object_08BF9C34_1> a1, Ptr<Object_08BF9ECC_2> a2, u32 a3, Ptr<Object_08BF9ECC_4> a4)) {
-    return func_08BF9F3C(game, a0, a1, a2, a3, a4);
+GT_FUNCTION(0x08BF9ECCu, func_08BF9ECC, Word, (Game &game, Ptr<Object_08BF93C8_4> first, Ptr<Object_08BF9C34_1> first_end, Ptr<Object_08BF9ECC_2> second, u32 second_end, Ptr<Object_08BF9ECC_4> out)) {
+    return func_08BF9F3C(game, first, first_end, second, second_end, out);
 }
 
-// Lower-bound search over 8-byte entries {object, key2} from a0 up to a1 (count = (a1 - a0) >> 3, arithmetic). An entry is before
-// the key when word(object+0x134) is below the key's (the key is the object word(a2)), or equal and its +4 word is not above
-// word(a2+4). Returns the first entry that is not before (a0 when the count is 0 or less); the count is left in a1.
-GT_FUNCTION(0x08BFA300u, func_08BFA300, Word, (Game &game, Ptr<Object_08BFA300> a0, u32 a1, Ptr<Object_08BF8FC0_1> a2)) {
-    Ptr<Object_08BFA300> result = 0u;
-Ptr<Object_08BFA300> entry = a0;
-s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>((a1 - entry)) >> 3));
-if (count > 0) {
-    const s32 key = static_cast<s32>(a2->f0->f134);
-    const s32 key2 = static_cast<s32>(a2->f4);
-    while (count > 0) {
-        const s32 half = count >> 1;
-        const u32 mid = entry + (static_cast<u32>(half) << 3);
-        const s32 mid_key = static_cast<s32>(word(game, word(game, mid) + 0x134u));
-        bool before = mid_key < key;
-        if (!before && mid_key == key) before = !(key2 < static_cast<s32>(word(game, mid + 4u)));
-        if (before) {
-            entry = mid + 8u;
-            count = count - half - 1;
-        } else {
-            count = half;
+// Lower-bound search over the 8-byte entries {object, second key} from `first` up to `end`. An entry is before the key when word(object+0x134)
+// is below the key object's, or equal and its +4 word is not above the key's +4 word. Returns the first entry that is not before
+// (`first` when there is no entry).
+GT_FUNCTION(0x08BFA300u, func_08BFA300, Word, (Game &game, Ptr<Object_08BFA300> first, u32 end, Ptr<Object_08BF8FC0_1> sought)) {
+    Ptr<Object_08BFA300> entry = first;
+    s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>((end - entry)) >> 3));
+    if (count > 0) {
+        const s32 sought_key = static_cast<s32>(sought->f0->f134);
+        const s32 sought_second = static_cast<s32>(sought->f4);
+        while (count > 0) {
+            const s32 half = count >> 1;
+            const u32 middle = entry + (static_cast<u32>(half) << 3);
+            const s32 middle_key = static_cast<s32>(word(game, word(game, middle) + 0x134u));
+            bool before = middle_key < sought_key;
+            if (!before && middle_key == sought_key) before = !(sought_second < static_cast<s32>(word(game, middle + 4u)));
+            if (before) {
+                entry = middle + 8u;
+                count = count - half - 1;
+            } else {
+                count = half;
+            }
         }
     }
-}
-result = entry;
-    return result;
+    return entry;
 }
 
-// Lower-bound search over 8-byte entries {object, key2} from a0 up to a1 (count = (a1 - a0) >> 3, arithmetic). An entry is before
-// the key when word(object+0x134) is below the key's (the key is the object word(a2)), or equal and its +4 word is below
-// word(a2+4). Returns the first entry that is not before (a0 when the count is 0 or less); the count is left in a1.
-GT_FUNCTION(0x08BFA370u, func_08BFA370, Word, (Game &game, Ptr<Object_08BFA370> a0, u32 a1, Ptr<Object_08BF8FC0_1> a2)) {
-    Ptr<Object_08BFA370> result = 0u;
-Ptr<Object_08BFA370> entry = a0;
-s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>((a1 - entry)) >> 3));
-if (count > 0) {
-    const s32 key = static_cast<s32>(a2->f0->f134);
-    const s32 key2 = static_cast<s32>(a2->f4);
-    while (count > 0) {
-        const s32 half = count >> 1;
-        const u32 mid = entry + (static_cast<u32>(half) << 3);
-        const s32 mid_key = static_cast<s32>(word(game, word(game, mid) + 0x134u));
-        bool before = mid_key < key;
-        if (!before && mid_key == key) before = static_cast<s32>(word(game, mid + 4u)) < key2;
-        if (before) {
-            entry = mid + 8u;
-            count = count - half - 1;
-        } else {
-            count = half;
+// Lower-bound search over the 8-byte entries {object, second key} from `first` up to `end`. An entry is before the key when word(object+0x134)
+// is below the key object's, or equal and its +4 word is below the key's +4 word. Returns the first entry that is not before
+// (`first` when there is no entry).
+GT_FUNCTION(0x08BFA370u, func_08BFA370, Word, (Game &game, Ptr<Object_08BFA370> first, u32 end, Ptr<Object_08BF8FC0_1> sought)) {
+    Ptr<Object_08BFA370> entry = first;
+    s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>((end - entry)) >> 3));
+    if (count > 0) {
+        const s32 sought_key = static_cast<s32>(sought->f0->f134);
+        const s32 sought_second = static_cast<s32>(sought->f4);
+        while (count > 0) {
+            const s32 half = count >> 1;
+            const u32 middle = entry + (static_cast<u32>(half) << 3);
+            const s32 middle_key = static_cast<s32>(word(game, word(game, middle) + 0x134u));
+            bool before = middle_key < sought_key;
+            if (!before && middle_key == sought_key) before = static_cast<s32>(word(game, middle + 4u)) < sought_second;
+            if (before) {
+                entry = middle + 8u;
+                count = count - half - 1;
+            } else {
+                count = half;
+            }
         }
     }
-}
-result = entry;
-    return result;
+    return entry;
 }
 
 // Merges the sorted 8-byte elements [first, middle) and [middle, last) (lengths len1, len2) using buffer (size elements): a half
@@ -679,8 +675,8 @@ GT_FUNCTION(0x08BFAA94u, func_08BFAA94, Word, (Game &game, Ptr<Object_08BFAA94> 
     return capacity_end;
 }
 
-GT_FUNCTION(0x08BFABF4u, func_08BFABF4, Word, (Game &game, Ptr<Object_08BF8D48> a0)) {
-    a0->f0 = methods_08CCEAA0;
+GT_FUNCTION(0x08BFABF4u, func_08BFABF4, Word, (Game &game, Ptr<Object_08BF8D48> self)) {
+    self->f0 = methods_08CCEAA0;
     return methods_08CCEAA0;
 }
 
@@ -689,8 +685,8 @@ GT_FUNCTION(0x08BFAC04u, func_08BFAC04, Void, (Game &game, Ptr<Object_08BF8D48> 
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08BFAC14u, func_08BFAC14, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = methods_08CCEAA0;
+GT_FUNCTION(0x08BFAC14u, func_08BFAC14, Word, (Game &game, Ptr<u32> self)) {
+    *self = methods_08CCEAA0;
     return methods_08CCEAA0;
 }
 
@@ -699,8 +695,8 @@ GT_FUNCTION(0x08BFAC24u, func_08BFAC24, Void, (Game &game, Ptr<u32> self)) {
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08BFAC34u, func_08BFAC34, Word, (Game &game, Ptr<Object_08BF8BFC> a0)) {
-    a0->f0 = methods_08CCEAA0;
+GT_FUNCTION(0x08BFAC34u, func_08BFAC34, Word, (Game &game, Ptr<Object_08BF8BFC> self)) {
+    self->f0 = methods_08CCEAA0;
     return methods_08CCEAA0;
 }
 
@@ -769,31 +765,34 @@ GT_FUNCTION(0x08BFAD48u, func_08BFAD48, Void, (Game &game, Ptr<u32> self)) {
     func_08A5BC54(game, self);
 }
 
-// 08BFAD84: two list operations through a0, then a virtual call on the object at +0x1C; v0 is that call's result.
-GT_FUNCTION(0x08BFAD84u, func_08BFAD84, Word, (Game &game, Ptr<Object_08BFAD84> self, u32 a1)) {
+// Puts a holder of `object` in the argument holder, has the object at +0x1C fill a result holder through its virtual call, then returns
+// what the virtual call on the held result returns.
+GT_FUNCTION(0x08BFAD84u, func_08BFAD84, Word, (Game &game, Ptr<Object_08BFAD84> self, u32 object)) {
     GT_FRAME(0x30u);
-    const u32 sp = frame.at(0u);
-    const Ptr<u32> s1 = sp + 4u;
-    const Ptr<u32> s2 = sp + 8u;
-    const Ptr<u32> s4 = sp + 0xCu;
-    func_08A76AA0(game, s2);
-    put(game, sp, a1);
-    func_08A76AAC(game, s1, sp);
-    if (s2 != s1) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(s2), word(game, sp + 4u));
-    gt_core_holder_destroy(game, s1);
-    func_08A76AA0(game, s4);
-    const u32 obj = self->f1C;
-    if (obj == 0u) gt_core_null_object_check(game);
-    call_slot(game, obj, 0xCCu, {obj, s4, 1u, s2});
-    const Ptr<Object_08BFAD84_owner> owner = word(game, sp + 0xCu);
+    const u32 object_slot = frame.at(0u);
+    const Ptr<u32> temporary_holder = object_slot + 4u;
+    const Ptr<u32> argument_holder = object_slot + 8u;
+    const Ptr<u32> result_holder = object_slot + 0xCu;
+    func_08A76AA0(game, argument_holder);
+    put(game, object_slot, object);
+    func_08A76AAC(game, temporary_holder, object_slot);
+    if (argument_holder != temporary_holder) {
+        gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(argument_holder), word(game, object_slot + 4u));
+    }
+    gt_core_holder_destroy(game, temporary_holder);
+    func_08A76AA0(game, result_holder);
+    const u32 target = self->f1C;
+    if (target == 0u) gt_core_null_object_check(game);
+    call_slot(game, target, 0xCCu, {target, result_holder, 1u, argument_holder});
+    const Ptr<Object_08BFAD84_owner> owner = word(game, object_slot + 0xCu);
     if (owner == 0u) gt_core_null_object_check(game);
-    const u32 ret = call_pointer(game, owner->f0->f30, {owner}).v0;
-    gt_core_holder_destroy(game, s4);
-    gt_core_holder_destroy(game, s2);
-    return ret;
+    const u32 returned = call_pointer(game, owner->f0->f30, {owner}).v0;
+    gt_core_holder_destroy(game, result_holder);
+    gt_core_holder_destroy(game, argument_holder);
+    return returned;
 }
 
-GT_FUNCTION(0x08BFB644u, func_08BFB644, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08BFB644_2> source)) {
+GT_FUNCTION(0x08BFB644u, func_08BFB644, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08BFB644_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     const u32 arg_hi = source->f4;
@@ -804,7 +803,7 @@ GT_FUNCTION(0x08BFB644u, func_08BFB644, Void, (Game &game, Ptr<Object_08808D54> 
     put(game, frame.at(8u), arg_lo);
     local_0[0] = static_lo;
     local_0[1] = static_hi;
-    func_08BFB53C(game, a0, a1, address_of(local_0[0]), frame.at(8u));
+    func_08BFB53C(game, owner, name, address_of(local_0[0]), frame.at(8u));
 }
 
 } // namespace gt::game

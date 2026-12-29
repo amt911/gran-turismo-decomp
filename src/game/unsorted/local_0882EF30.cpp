@@ -16,13 +16,13 @@ namespace {
 // The four-element sibling of build_float_strings, in a body of its own: its original keeps the array in s3 (set in
 // the delay slot of the filler call) and the count in s2, and one word more than 0x0882EE14 loads — `lw a1, 0x8($sp)`
 // is the delay slot of `beq $s6, $s3`, so that word is a1 for the last 0x08A5B9EC whichever way the branch goes.
-u32 build_float_strings4(Game &game, u32 output, u32 incoming_a1) {
+u32 build_float_strings4(Game &game, u32 output, u32 source) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 values = frame.at(0xCu);   // s5
     GT_LOCAL(u32, array, 8u);      // s3
     GT_LOCAL(u32, temporary, 4u);  // s1
-    func_088297A8(game, &temporary, incoming_a1);  // a1 is still the caller's
+    func_088297A8(game, &temporary, source);  // a1 is still the caller's
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_088294D0(game, object);
@@ -48,8 +48,8 @@ u32 build_float_strings4(Game &game, u32 output, u32 incoming_a1) {
 
 } // namespace
 
-GT_FUNCTION(0x0882EF30u, MOrganizer_getCameraSubjectQuaternion, Word, (Game &game, u32 output, u32 incoming_a1)) {
-    return build_float_strings4(game, output, incoming_a1);
+GT_FUNCTION(0x0882EF30u, MOrganizer_getCameraSubjectQuaternion, Word, (Game &game, u32 output, u32 source)) {
+    return build_float_strings4(game, output, source);
 }
 
 } // namespace gt::game

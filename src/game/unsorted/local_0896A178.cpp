@@ -9,8 +9,8 @@ using namespace structured;
 
 namespace {
 
-void run_pair(Game &game, u32 node, u32 a1, Frame &frame, u32 self_target, u32 skip, u32 mode) {
-    const u32 flag = a1 & 0xFFu;
+void run_pair(Game &game, u32 node, u32 flag_word, Frame &frame, u32 self_target, u32 skip, u32 mode) {
+    const u32 flag = flag_word & 0xFFu;
     const u32 status = func_08965BD4(game, node);
     if (status != skip) {
         func_08969B98(game, node, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu));
@@ -38,9 +38,9 @@ void run_pair(Game &game, u32 node, u32 a1, Frame &frame, u32 self_target, u32 s
 
 // The same walk as 0x0896A09C (see run_pair), with 2 as the status that skips the block and mode 2 for 0x08966040; the chain
 // recurses into this function.
-GT_FUNCTION(0x0896A178u, func_0896A178, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1)) {
+GT_FUNCTION(0x0896A178u, func_0896A178, Void, (Game &game, Ptr<Object_08808D54> node, u32 flag_word)) {
     Frame frame(game, 0x30u);
-    run_pair(game, a0, a1, frame, 0x0896A178u, 2u, 2u);
+    run_pair(game, node, flag_word, frame, 0x0896A178u, 2u, 2u);
 }
 
 } // namespace gt::game

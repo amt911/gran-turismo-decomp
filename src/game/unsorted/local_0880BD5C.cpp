@@ -35,13 +35,13 @@ u32 release_held_then_base(Game &game, u32 self, u32 first_vtable, u32 offset, u
 
 enum class Report { Word, Float };
 
-// a1 = a holder whose first word is the object (reported through 0x08A5BB7C(message) when null); slot `slot` of the
-// object's vtable answers, the answer is built into a stack temporary by 0x08A85B1C (word, a1) or 0x08A87EEC (float,
+// object_holder = a holder whose first word is the object (reported through 0x08A5BB7C(message) when null); slot `slot` of the
+// object's vtable answers, the answer is built into a stack temporary by 0x08A85B1C (word, object_holder) or 0x08A87EEC (float,
 // $f12) and handed to `out` by `finish`, then the temporary is released; the asm leaves v0 = out.
-void report_holder(Game &game, u32 out, u32 a1, u32 slot, Report reported, u32 message, u32 finish) {
+void report_holder(Game &game, u32 out, u32 object_holder, u32 slot, Report reported, u32 message, u32 finish) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 holder = word(game, a1);
+    const u32 holder = word(game, object_holder);
     if (holder == 0u) gt_core_null_object_check(game);
     const GuestResult answer = call_virtual(game, holder, slot, {holder});
     if (reported == Report::Float) {
@@ -59,16 +59,16 @@ GT_FUNCTION(0x0880BD5Cu, func_0880BD5C, Word, (Game &game, Ptr<Object_0880BD5C> 
     return release_held_then_base(game, self, methods_08CBA148, 0xE8u, methods_08CBA380, 0x0896BC0Cu);
 }
 
-// 0x08AA22BC (a0 = out, a1 = a holder): slot 0x54 of the holder's object answers a float, reported through
+// 0x08AA22BC (a0 = out, holder = a holder): slot 0x54 of the holder's object answers a float, reported through
 // 0x08A87EEC and handed to out by 0x08A76ABC; v0 = out.
-GT_FUNCTION(0x08AA22BCu, func_08AA22BC, Void, (Game &game, u32 out, u32 a1)) {
-    report_holder(game, out, a1, 0x54u, Report::Float, text_08CB2B50, 0x08A76ABCu);
+GT_FUNCTION(0x08AA22BCu, func_08AA22BC, Void, (Game &game, u32 out, u32 holder)) {
+    report_holder(game, out, holder, 0x54u, Report::Float, text_08CB2B50, 0x08A76ABCu);
 }
 
-// 0x08AA2494 (a0 = out, a1 = a holder): slot 0x3C answers a word, reported through 0x08A85B1C and handed to out by
+// 0x08AA2494 (a0 = out, holder = a holder): slot 0x3C answers a word, reported through 0x08A85B1C and handed to out by
 // 0x08A76ABC; v0 = out.
-GT_FUNCTION(0x08AA2494u, func_08AA2494, Void, (Game &game, u32 out, Ptr<Object_08A85890_1> a1)) {
-    report_holder(game, out, a1, 0x3Cu, Report::Word, text_08CB2B50, 0x08A76ABCu);
+GT_FUNCTION(0x08AA2494u, func_08AA2494, Void, (Game &game, u32 out, Ptr<Object_08A85890_1> holder)) {
+    report_holder(game, out, holder, 0x3Cu, Report::Word, text_08CB2B50, 0x08A76ABCu);
 }
 
 } // namespace gt::game

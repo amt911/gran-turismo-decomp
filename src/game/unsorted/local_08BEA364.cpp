@@ -16,8 +16,8 @@ using namespace structured;
 namespace {
 
 // Pair call B: frame+0 = the static pair, frame+8 = a3's pair, frame+16 = a2's pair; calls `callee`
-// (a0, a1, &frame[0], &frame[16], t0 = &frame[8], t1 = a2[0], t2 = a2[1], t3 = pairs[0]); v0 = its result.
-void pair_call_b(Game &game, u32 a0, u32 a1, u32 second, u32 third, u32 pairs, u32 callee) {
+// (self, name, &frame[0], &frame[16], t0 = &frame[8], t1 = a2[0], t2 = a2[1], t3 = pairs[0]); v0 = its result.
+void pair_call_b(Game &game, u32 self, u32 name, u32 second, u32 third, u32 pairs, u32 callee) {
     Frame frame(game, 0x30u);
     const u32 third_lo = word(game, third);
     const u32 second_hi = word(game, second + 4u);
@@ -31,7 +31,7 @@ void pair_call_b(Game &game, u32 a0, u32 a1, u32 second, u32 third, u32 pairs, u
     put(game, frame.at(8u), third_lo);
     put(game, frame.at(0u), static_lo);
     put(game, frame.at(4u), static_hi);
-    call_address(game, callee, {a0, a1, frame.at(0u), frame.at(0x10u), frame.at(8u), second_lo, second_hi, static_lo});
+    call_address(game, callee, {self, name, frame.at(0u), frame.at(0x10u), frame.at(8u), second_lo, second_hi, static_lo});
 }
 
 // clamp_step: the two-bound step shared with batches 63 and 65. `limits` holds the bounds (+8 lower, +12 upper) and the words +0 / +4 added to
@@ -68,28 +68,28 @@ void clamp_step_void(Game &game, u32 limits, u32 p) {
 } // namespace
 
 // func_XXXXXXXX (pair call B): the same with a3's pair as well.
-GT_FUNCTION(0x08BEA364u, func_08BEA364, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b(game, a0, a1, second, third, method_08C8B894, 0x08BEA244u);
+GT_FUNCTION(0x08BEA364u, func_08BEA364, Void, (Game &game, u32 object, u32 name, u32 second, u32 third)) {
+    pair_call_b(game, object, name, second, third, method_08C8B894, 0x08BEA244u);
 }
 
-GT_FUNCTION(0x08BEA65Cu, func_08BEA65C, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b(game, a0, a1, second, third, method_08C8B8A4, 0x08BEA53Cu);
+GT_FUNCTION(0x08BEA65Cu, func_08BEA65C, Void, (Game &game, u32 object, u32 name, u32 second, u32 third)) {
+    pair_call_b(game, object, name, second, third, method_08C8B8A4, 0x08BEA53Cu);
 }
 
-GT_FUNCTION(0x08BEAB8Cu, func_08BEAB8C, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b(game, a0, a1, second, third, method_08C8B8BC, 0x08BEAA6Cu);
+GT_FUNCTION(0x08BEAB8Cu, func_08BEAB8C, Void, (Game &game, u32 object, u32 name, u32 second, u32 third)) {
+    pair_call_b(game, object, name, second, third, method_08C8B8BC, 0x08BEAA6Cu);
 }
 
-GT_FUNCTION(0x08BF8080u, func_08BF8080, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b(game, a0, a1, second, third, method_08C8C6D4, 0x08BF7F60u);
+GT_FUNCTION(0x08BF8080u, func_08BF8080, Void, (Game &game, u32 object, u32 name, u32 second, u32 third)) {
+    pair_call_b(game, object, name, second, third, method_08C8C6D4, 0x08BF7F60u);
 }
 
-GT_FUNCTION(0x08BFB06Cu, func_08BFB06C, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b(game, a0, a1, second, third, method_08C8C798, 0x08BFAF4Cu);
+GT_FUNCTION(0x08BFB06Cu, func_08BFB06C, Void, (Game &game, u32 object, u32 name, u32 second, u32 third)) {
+    pair_call_b(game, object, name, second, third, method_08C8C798, 0x08BFAF4Cu);
 }
 
-GT_FUNCTION(0x08C04C00u, func_08C04C00, Void, (Game &game, u32 a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b(game, a0, a1, second, third, method_08C8D1E8, 0x08C04AE0u);
+GT_FUNCTION(0x08C04C00u, func_08C04C00, Void, (Game &game, u32 object, u32 name, u32 second, u32 third)) {
+    pair_call_b(game, object, name, second, third, method_08C8D1E8, 0x08C04AE0u);
 }
 
 GT_FUNCTION(0x08C4176Cu, func_08C4176C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {

@@ -157,7 +157,6 @@ GT_FUNCTION(0x089F2028u, func_089F2028, Void, (Game &game, Ptr<Object_089E1C90> 
 // Initialiser of a screen object: calls its virtual +0x108 with a formatted name, takes a new reference to the handle of
 // 0x089DF9E4 into +0x38, and registers its handlers.
 GT_FUNCTION(0x089F4360u, func_089F4360, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
@@ -171,7 +170,7 @@ GT_FUNCTION(0x089F4360u, func_089F4360, Word, (Game &game, Ptr<Object_08808D54> 
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
 
-    result = func_08B8850C(game, object, &g_08CF6F14, 0x089F3C90u);
+    u32 result = func_08B8850C(game, object, &g_08CF6F14, 0x089F3C90u);
     static constexpr u32 kHandlers[][2] = {
         {text_08CA81D8, 0x089F2A10u}, {text_08CA81E8, 0x089F2A98u}, {text_08CA81F8, 0x089F2B20u}, {text_08CA8208, 0x089F2BA8u},
         {text_08CA8218, 0x089F2C30u}, {text_08CA8228, 0x089F2CB8u}, {text_08CA8238, 0x089F2D40u}, {text_08CA8248, 0x089F2558u},
@@ -230,7 +229,6 @@ GT_FUNCTION(0x089F6218u, func_089F6218, Void, (Game &game, Ptr<Object_089F6128> 
 // Initialiser of a screen object: calls its virtual +0x108 with a formatted name, takes a new reference to the handle of
 // 0x08A0F03C into +0x38, and registers its handlers and its named properties (their 8-byte delegates come from static data).
 GT_FUNCTION(0x089F7298u, func_089F7298, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    u32 result = 0u;
     GT_FRAME(0x70u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
@@ -245,7 +243,7 @@ GT_FUNCTION(0x089F7298u, func_089F7298, Word, (Game &game, Ptr<Object_08808D54> 
     put(game, object + 0x38u, handle);
 
     func_08B8850C(game, object, &g_08CF6F14, 0x089F6EA0u);
-    result = func_08B8A004(game, object, table_08CF6F24, 0x089F6C34u);
+    u32 result = func_08B8A004(game, object, table_08CF6F24, 0x089F6C34u);
 
     struct Accessors {
         u32 getter;

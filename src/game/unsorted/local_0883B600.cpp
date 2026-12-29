@@ -21,17 +21,17 @@ void release_string(Game &game, u32 release, u32 free_storage, u32 empty, u32 da
 
 } // namespace
 
-// 0x212 (0x0883B600, a0, a1 = a count, a2 = pointer to an object): with a positive count and an object, the object's
+// 0x212 (0x0883B600, a0, a1 = a count, object_holder = pointer to an object): with a positive count and an object, the object's
 // virtual +0xC runs into a temporary at sp+4, which 0x08B855E0 turns into the value at sp+8; a head at 0x08D74FD0 means
 // two shared temporaries need their reference counts dropped. v0 = the last call's.
-GT_FUNCTION(0x0883B600u, MSpecDB_initialize, Void, (Game &game, u32, u32 count, Ptr<Object_0883B600_2> a2)) {
+GT_FUNCTION(0x0883B600u, MSpecDB_initialize, Void, (Game &game, u32, u32 count, Ptr<Object_0883B600_2> object_holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     local_8 = &g_08D74FDC;
     u32 argument_value = 0u;
     if (static_cast<s32>(count) > 0) {
-        const Ptr<Object_0883B600_object> object = a2->f0;
+        const Ptr<Object_0883B600_object> object = object_holder->f0;
         if (object != 0u) {
             call_pointer(game, object->f0->fC, {address_of(local_4), object});
             func_08B855E0(game, &local_8, &local_4);

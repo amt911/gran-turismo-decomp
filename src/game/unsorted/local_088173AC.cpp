@@ -34,7 +34,6 @@ u32 own_call(Game &game, u32 target, std::initializer_list<u32> arguments = {}) 
 // answer, or (count - 1) * 2 when there is nothing to draw.
 GT_FUNCTION(0x088173ACu, func_088173AC, Word, (Game &game, Ptr<Object_088173AC> self, Ptr<Object_088173AC_1> data, u32 mode)) {
     u32 result = 0u;
-    float kept_f0 = 0.0f;
     GT_FRAME(0x60u);
     GT_LOCAL(float, local_0, 0u);
     const Ptr<Object_088173AC_flag_owner> handle = self->f4;
@@ -56,9 +55,9 @@ GT_FUNCTION(0x088173ACu, func_088173AC, Word, (Game &game, Ptr<Object_088173AC> 
         cursor -= 2u;
         const s32 kind = data->f0[entry];
         float marker = kind == 1 ? 16.0f : 0.0f;
-        kept_f0 = data->f2288[entry].f4;
+        float point_y = data->f2288[entry].f4;
         const float first = data->f2288[entry].f0;
-        put_float(game, frame.at(8u), kept_f0);
+        put_float(game, frame.at(8u), point_y);
         put_float(game, frame.at(4u), first);
         func_08B4AD64(game, frame.at(4u), &g_08CE2A04, frame.at(4u));
         if (entry == static_cast<s32>(word(game, frame.at(0x10u)))) {
@@ -67,11 +66,11 @@ GT_FUNCTION(0x088173ACu, func_088173AC, Word, (Game &game, Ptr<Object_088173AC> 
             const u32 flags = flag_owner->fE0;
             const u32 bit = kind == 1 ? 1u : 0u;
             flag_owner->fE0 = (flags & ~(1u << 14)) | (bit << 14);
-            kept_f0 = float_at(game, frame.at(4u)) - 20.0f;
-            local_0 = kept_f0;
+            point_y = float_at(game, frame.at(4u)) - 20.0f;
+            local_0 = point_y;
             func_0896A9C4(game, pointer_cast<Object_08808D54>(self->f4), &local_0, 0u, 0u, 0u);
-            kept_f0 = float_at(game, frame.at(8u)) - 20.0f;
-            local_0 = kept_f0;
+            point_y = float_at(game, frame.at(8u)) - 20.0f;
+            local_0 = point_y;
             func_0896A9C4(game, pointer_cast<Object_08808D54>(self->f4), 0u, &local_0, 0u, 0u);
         }
         const float x = float_at(game, frame.at(4u)) - 8.0f;

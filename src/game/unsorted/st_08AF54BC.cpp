@@ -46,13 +46,13 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08AF54BC;
 
-// If the handler at 0x08D47348 is set, stores the word at 0x08D47344 at a0+0x1C and tail-calls the handler with a0.
+// If the handler at 0x08D47348 is set, stores the word at 0x08D47344 at self+0x1C and tail-calls the handler with self.
 // v0 is 0x08D40000 (the address half) on both paths.
-GT_FUNCTION(0x08B09538u, func_08B09538, Word, (Game &game, Ptr<Object_08B09538> a0)) {
+GT_FUNCTION(0x08B09538u, func_08B09538, Word, (Game &game, Ptr<Object_08B09538> self)) {
     const u32 handler = g_08D47348;
     if (handler == 0u) return 0x08D40000u;
-    a0->f1C = g_08D47344;
-    return call_address(game, g_08D47348, {a0}).v0;
+    self->f1C = g_08D47344;
+    return call_address(game, g_08D47348, {self}).v0;
 }
 
 // (self): when the callback at +0x48 is set, clears it and calls it with (word at +0x4C, self); then, when the
@@ -78,11 +78,11 @@ GT_FUNCTION(0x08B0DEB0u, func_08B0DEB0, Word, (Game &game, Ptr<Object_08AC0248_1
     return result;
 }
 
-// (out, a1, a2, a3, t0 = a 2-word value, t1 = mode byte): stores the pair at t0 in a 2-word option block on the frame,
-// calls 0x08B0F264 with (frame + 0x10, a1, a2, a3, option block, t1 & 0xFF), copies the 15 words at frame + 0x10 to `out`
+// (out, key, config, pair, t0 = a 2-word value, t1 = mode byte): stores the pair at t0 in a 2-word option block on the frame,
+// calls 0x08B0F264 with (frame + 0x10, key, config, pair, option block, t1 & 0xFF), copies the 15 words at frame + 0x10 to `out`
 // and returns `out`.
-GT_FUNCTION(0x08B0F3A4u, func_08B0F3A4, Word, (Game &game, u32 out, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, Ptr<Object_08B0F3A4_4> source, u32 a5)) {
-    const u32 mode = a5 & 0xFFu;
+GT_FUNCTION(0x08B0F3A4u, func_08B0F3A4, Word, (Game &game, u32 out, u32 key, Ptr<Object_08AC04B4_4> config, u32 pair, Ptr<Object_08B0F3A4_4> source, u32 mode_word)) {
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
@@ -92,32 +92,32 @@ GT_FUNCTION(0x08B0F3A4u, func_08B0F3A4, Word, (Game &game, u32 out, u32 a1, Ptr<
     local_0.f8 = low;
     local_0.f0 = 0u;
     local_0.f4 = 0u;
-    func_08B0F264(game, frame.at(0x10u), a1, a2, a3, &local_0, mode);
+    func_08B0F264(game, frame.at(0x10u), key, config, pair, &local_0, mode);
     copy_fifteen_words_r354(game, out, frame.at(0x10u));
     return out;
 }
 
-// (out, a1, a2, a3, t0, t1 = mode byte): stores the pair (a3, t0) on the frame, calls 0x08B0F920 with (frame + 0x10, a1, a2,
+// (out, key, config, a3, t0, t1 = mode byte): stores the pair (a3, t0) on the frame, calls 0x08B0F920 with (frame + 0x10, key, config,
 // frame, t1 & 0xFF), copies the 15 words at frame + 0x10 to `out` and returns `out`.
-GT_FUNCTION(0x08B0F9C0u, func_08B0F9C0, Word, (Game &game, u32 out, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, u32 a4, u32 a5)) {
-    const u32 mode = a5 & 0xFFu;
+GT_FUNCTION(0x08B0F9C0u, func_08B0F9C0, Word, (Game &game, u32 out, u32 key, Ptr<Object_08AC04B4_4> config, u32 a3, u32 a4, u32 mode_word)) {
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     put(game, frame.at(0u), a3);
     put(game, frame.at(4u), a4);
-    func_08B0F920(game, frame.at(0x10u), a1, a2, frame.at(0u), mode);
+    func_08B0F920(game, frame.at(0x10u), key, config, frame.at(0u), mode);
     copy_fifteen_words_r354(game, out, frame.at(0x10u));
     return out;
 }
 
-// (out, a1, a2, a3 = mode byte): as 0x08B0F9C0 with the pair (0, 0) on the frame.
-GT_FUNCTION(0x08B0FA54u, func_08B0FA54, Word, (Game &game, u32 out, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3)) {
-    const u32 mode = a3 & 0xFFu;
+// (out, key, config, mode_word = mode byte): as 0x08B0F9C0 with the pair (0, 0) on the frame.
+GT_FUNCTION(0x08B0FA54u, func_08B0FA54, Word, (Game &game, u32 out, u32 key, Ptr<Object_08AC04B4_4> config, u32 mode_word)) {
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x60u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
-    func_08B0F920(game, frame.at(0x10u), a1, a2, frame.at(0u), mode);
+    func_08B0F920(game, frame.at(0x10u), key, config, frame.at(0u), mode);
     copy_fifteen_words_r354(game, out, frame.at(0x10u));
     return out;
 }

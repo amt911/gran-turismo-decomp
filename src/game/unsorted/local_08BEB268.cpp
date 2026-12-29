@@ -25,11 +25,11 @@ void resolve_member(Runtime &rt, u32 base, u32 adjust, u32 pointer, u32 &object,
     target = (adjust & 1u) != 0u ? word(rt, word(rt, object) + pointer) : pointer;
 }
 
-// --- two-stage constructor: a0 = this, a1 = a string, a2 = a flag; `base(this, 0, 0)` runs under the first vtable, the second
+// --- two-stage constructor: a0 = this, a1 = a string, flag_value = a flag; `base(this, 0, 0)` runs under the first vtable, the second
 // vtable is stored and, when the string matches both keys (0x08CB57E4, 0x08CB57E8 through 0x08B35FD8), 0x08B61B90 parses it into
 // a frame slot and `base(this, slot word, 0)` runs again; the slot is released with 0x08B61BC8.
-void keyed_constructor_a(Game &game, u32 self, u32 text, u32 a2, u32 first_vtable, u32 second_vtable, u32 base) {
-    const u32 flag = a2 != 0u ? 1u : 0u;
+void keyed_constructor_a(Game &game, u32 self, u32 text, u32 flag_value, u32 first_vtable, u32 second_vtable, u32 base) {
+    const u32 flag = flag_value != 0u ? 1u : 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     put(game, self + 4u, flag);
@@ -45,9 +45,9 @@ void keyed_constructor_a(Game &game, u32 self, u32 text, u32 a2, u32 first_vtabl
 }
 
 // The same with the member at +8 built by 0x08B5C230(this, text, flag) and released / refilled around the parse.
-u32 keyed_constructor_b(Game &game, u32 self, u32 text, u32 a2) {
+u32 keyed_constructor_b(Game &game, u32 self, u32 text, u32 flag_value) {
     u32 result = 0u;
-    const u32 flag = a2 != 0u ? 1u : 0u;
+    const u32 flag = flag_value != 0u ? 1u : 0u;
     GT_FRAME(0x20u);
     put(game, self + 4u, flag);
     put(game, self, methods_08CDB7C0);
@@ -172,16 +172,16 @@ GT_FUNCTION(0x08C2CE7Cu, func_08C2CE7C, Word, (Game &game, Ptr<Object_08BEB268> 
     return member_pair_call(game, self, slot, base_pointer, 0x08BF3BD0u);
 }
 
-GT_FUNCTION(0x08C5CC70u, func_08C5CC70, Void, (Game &game, Ptr<Object_08C5CC70> self, Ptr<u8> text, u32 a2)) {
-    keyed_constructor_a(game, self, text, a2, methods_08CDB838, methods_08CDB890, 0x08B60910u);
+GT_FUNCTION(0x08C5CC70u, func_08C5CC70, Void, (Game &game, Ptr<Object_08C5CC70> self, Ptr<u8> text, u32 flag)) {
+    keyed_constructor_a(game, self, text, flag, methods_08CDB838, methods_08CDB890, 0x08B60910u);
 }
 
-GT_FUNCTION(0x08C5CF34u, func_08C5CF34, Void, (Game &game, Ptr<Object_08C5CC70> self, Ptr<u8> text, u32 a2)) {
-    keyed_constructor_a(game, self, text, a2, methods_08CDB800, methods_08CDB8C8, 0x08B60C98u);
+GT_FUNCTION(0x08C5CF34u, func_08C5CF34, Void, (Game &game, Ptr<Object_08C5CC70> self, Ptr<u8> text, u32 flag)) {
+    keyed_constructor_a(game, self, text, flag, methods_08CDB800, methods_08CDB8C8, 0x08B60C98u);
 }
 
-GT_FUNCTION(0x08C5F8A8u, func_08C5F8A8, Word, (Game &game, Ptr<Object_08C5F8A8> self, Ptr<u8> text, u32 a2)) {
-    return keyed_constructor_b(game, self, text, a2);
+GT_FUNCTION(0x08C5F8A8u, func_08C5F8A8, Word, (Game &game, Ptr<Object_08C5F8A8> self, Ptr<u8> text, u32 flag)) {
+    return keyed_constructor_b(game, self, text, flag);
 }
 
 } // namespace gt::game

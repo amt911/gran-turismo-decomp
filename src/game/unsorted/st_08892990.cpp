@@ -212,8 +212,8 @@ GT_FUNCTION(0x088947C4u, func_088947C4, Word, (Game &game, Ptr<Object_0889464C> 
 
 // Counts the non-zero answers of 0x08B1C958(stream, 1) on the stream at +0x28, then returns
 // (1 << count) + 0x08B1C958(stream, count).
-GT_FUNCTION(0x08894C6Cu, func_08894C6C, Word, (Game &game, Ptr<Object_08894B70> a0)) {
-    const Ptr<Object_08B1C920> stream = address_of(a0->f28);
+GT_FUNCTION(0x08894C6Cu, func_08894C6C, Word, (Game &game, Ptr<Object_08894B70> reader)) {
+    const Ptr<Object_08B1C920> stream = address_of(reader->f28);
     GT_FRAME(0x10u);
     u32 count = 0u;
     while (func_08B1C958(game, stream, 1u) != 0u) ++count;

@@ -65,14 +65,14 @@ GT_FUNCTION(0x089F9170u, func_089F9170, Word, (Game &game, Ptr<Object_089F78A4> 
     }
 }
 
-// Picks a field of the record at a0: the word at +0x10 of its first element when it holds exactly one 32-byte element,
+// Picks a field of the record at self: the word at +0x10 of its first element when it holds exactly one 32-byte element,
 // otherwise the word at +0xC.
-GT_FUNCTION(0x089FAEC0u, func_089FAEC0, Word, (Game &game, Ptr<Object_089F9B24> a0)) {
-    const Ptr<Object_089FAEC0_first> first = a0->f0;
-    const u32 end = a0->f4;
+GT_FUNCTION(0x089FAEC0u, func_089FAEC0, Word, (Game &game, Ptr<Object_089F9B24> self)) {
+    const Ptr<Object_089FAEC0_first> first = self->f0;
+    const u32 end = self->f4;
     const s32 count = signed_of(end - first) >> 5;
     if (count == 1) return first->f10;
-    else return a0->fC;
+    else return self->fC;
 }
 
 // Tail call to 0x089FC45C with a0 = 1 and a1 = 0xFFFF.

@@ -44,7 +44,7 @@ u32 release_counted_buffer(Game &game, u32 self, u32 vtable_before, u32 buffer_s
 // Destructor body: set the first vtable, call the pointer-to-member at self + 8 / + 0xC / + 0x10 (low bit = virtual: the
 // function comes from the vtable of the adjusted object), set the final vtable.
 void call_member_then_reset(Game &game, u32 self, u32 vtable_before, u32 vtable_after) {
-    u32 kept_v1 = 0u;
+    u32 vtable_offset = 0u;
     {
         GT_FRAME(0x10u);
         const u32 packed = word(game, self + 0x10u);
@@ -54,8 +54,8 @@ void call_member_then_reset(Game &game, u32 self, u32 vtable_before, u32 vtable_
         const u32 object = base + adjust;
         u32 target;
         if ((packed & 1u) != 0u) {
-            kept_v1 = word(game, self + 0xCu);
-            target = word(game, word(game, object) + kept_v1);
+            vtable_offset = word(game, self + 0xCu);
+            target = word(game, word(game, object) + vtable_offset);
         } else {
             target = word(game, self + 0xCu);
         }

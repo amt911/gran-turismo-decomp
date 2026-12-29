@@ -60,22 +60,20 @@ GT_FUNCTION(0x089AB5D8u, MRenderContext_finish, Void, (Game &game, u32, u32 sour
     gt_core_holder_destroy(game, &local_0);
 }
 
-// Draws two segments forming a quad through virtual slot 0x10C of `object` (a0) with the vertex record built at sp from
-// the float arguments f12..f15 (x0, y0, x1, y1) and the texture list 0x08C8CC14.
-GT_FUNCTION(0x089AC0A0u, func_089AC0A0, Word, (Game &game, u32 object, float f0, float f1, float f2, float f3)) {
-    const float x0 = f0, y0 = f1;
-    const float x1 = f2, y1 = f3;
+// Draws a quad through virtual slot 0x10C of `object` with four corners built in the frame from its position and size,
+// and the texture list 0x08C8CC14.
+GT_FUNCTION(0x089AC0A0u, func_089AC0A0, Word, (Game &game, u32 object, float left, float top, float width, float height)) {
     GT_FRAME(0x30u);
-    const float sum_x = x0 + x1;
-    const float sum_y = y0 + y1;
-    put_float(game, frame.at(0x10u), x0);
-    put_float(game, frame.at(0x18u), sum_x);
-    put_float(game, frame.at(0x1Cu), sum_y);
-    put_float(game, frame.at(0u), x0);
-    put_float(game, frame.at(4u), y0);
-    put_float(game, frame.at(8u), sum_x);
-    put_float(game, frame.at(0xCu), y0);
-    put_float(game, frame.at(0x14u), sum_y);
+    const float right = left + width;
+    const float bottom = top + height;
+    put_float(game, frame.at(0x10u), left);
+    put_float(game, frame.at(0x18u), right);
+    put_float(game, frame.at(0x1Cu), bottom);
+    put_float(game, frame.at(0u), left);
+    put_float(game, frame.at(4u), top);
+    put_float(game, frame.at(8u), right);
+    put_float(game, frame.at(0xCu), top);
+    put_float(game, frame.at(0x14u), bottom);
     return call_virtual(game, object, 0x10Cu, {object, g_08C8CC14, 4u, frame.at(0u), 0u, 0u}).v0;
 }
 

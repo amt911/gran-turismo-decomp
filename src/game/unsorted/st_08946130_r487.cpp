@@ -162,10 +162,10 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
     }
 }
 
-// Moves a damped spring (position +0x594, speed +0x598 of the car at a0 + 8) towards the s16 at +0x58E; a1 (a byte) selects
+// Moves a damped spring (position +0x594, speed +0x598 of the car at a0 + 8) towards the s16 at +0x58E; soft_word (a byte) selects
 // the soft constants, zero the stiff ones. The time step comes from 0x0895549C.
-GT_FUNCTION(0x08949DE0u, func_08949DE0, Void, (Game &game, Ptr<Car> object, u32 a1)) {
-    const u32 soft = a1 & 0xFFu;
+GT_FUNCTION(0x08949DE0u, func_08949DE0, Void, (Game &game, Ptr<Car> object, u32 soft_word)) {
+    const u32 soft = soft_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<CarState> car = object->state;
     const float target = static_cast<float>(car->f58E);

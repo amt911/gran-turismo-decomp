@@ -29,24 +29,18 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08B3E45C;
 
-// (a0 = object, a1 = byte address, a2 / a3 / t0 = values): 0x08B79794(0, 0), 0x08B7BBF4(first), 0x08B79794(0, object+0x10),
-// 0x08B7BC8C(byte address, a2, a3, t0), 0x08B79794(0, second) and 0x08B35254(second); clears the byte at the address when
-// 0x08B7BC8C gave zero. Returns what 0x08B35254 leaves.
-GT_FUNCTION(0x08B61010u, func_08B61010, Void, (Game &game, Ptr<Object_08B61010> a0, Ptr<u8> a1, u32 a2, Ptr<s8> a3, Ptr<Object_08B61010_4> a4)) {
-    const Ptr<Object_08B61010> object = a0;
-    const Ptr<u8> byte_address = a1;
-    const u32 arg2 = a2;
-    const Ptr<s8> arg3 = a3;
-    const Ptr<Object_08B61010_4> arg4 = a4;
+// Formats `time` into `buffer` between calls of 0x08B79794: first with 0, then with the word at object+0x10, and at the end with what
+// 0x08B7BBF4 made of the first call's result, which is then freed. Clears the first byte of the buffer when 0x08B7BC8C gave zero.
+GT_FUNCTION(0x08B61010u, func_08B61010, Void, (Game &game, Ptr<Object_08B61010> object, Ptr<u8> buffer, u32 size, Ptr<s8> format, Ptr<Object_08B61010_4> time)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}});
-    const u32 first = func_08B79794(game, 0u, 0u);
-    const Ptr<u8> second = func_08B7BBF4(game, first);
+    const u32 current = func_08B79794(game, 0u, 0u);
+    const Ptr<u8> kept = func_08B7BBF4(game, current);
     func_08B79794(game, 0u, object->f10);
-    const u32 result = func_08B7BC8C(game, byte_address, arg2, arg3, arg4);
-    func_08B79794(game, 0u, second);
-    gt_libc_free(game, second);
-    if (result == 0u) *byte_address = 0u;
+    const u32 result = func_08B7BC8C(game, buffer, size, format, time);
+    func_08B79794(game, 0u, kept);
+    gt_libc_free(game, kept);
+    if (result == 0u) *buffer = 0u;
 }
 
 } // namespace gt::game

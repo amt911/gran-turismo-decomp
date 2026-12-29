@@ -84,8 +84,8 @@ GT_FUNCTION(0x08BF913Cu, func_08BF913C, Void, (Game &game, Ptr<Object_08BF913C> 
 
 // Builds the container at argument 0 from the 8-byte items in [argument 1, argument 2): stores the count, gets room for them
 // from 0x08BF9270 and, if its second result is positive, copies the items with 0x08BF930C.
-GT_FUNCTION(0x08BF933Cu, func_08BF933C, Void, (Game &game, Ptr<Object_08BF933C> self, Ptr<Object_08BF8FC0_1> begin, Ptr<Object_08BF8FC0_1> a2)) {
-    const u32 count = static_cast<u32>(signed_of(a2 - begin) >> 3);
+GT_FUNCTION(0x08BF933Cu, func_08BF933C, Void, (Game &game, Ptr<Object_08BF933C> self, Ptr<Object_08BF8FC0_1> begin, Ptr<Object_08BF8FC0_1> pairs_end)) {
+    const u32 count = static_cast<u32>(signed_of(pairs_end - begin) >> 3);
     u32 low;
     u32 high;
     {

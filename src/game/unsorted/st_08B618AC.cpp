@@ -241,8 +241,8 @@ GT_FUNCTION(0x08B62100u, func_08B62100, Word, (Game &game)) {
 }
 
 // Returns 1 when the third and fifth arguments differ, else 6.
-GT_FUNCTION(0x08B62778u, func_08B62778, Word, (Game &, Ptr<Object_08B6259C>, Ptr<Object_08B6259C>, u32 a2, Ptr<Object_08B6259C>, u32 a4)) {
-    return a4 != a2 ? 1u : 6u;
+GT_FUNCTION(0x08B62778u, func_08B62778, Word, (Game &, Ptr<Object_08B6259C>, Ptr<Object_08B6259C>, u32 kind, Ptr<Object_08B6259C>, u32 wanted_kind)) {
+    return wanted_kind != kind ? 1u : 6u;
 }
 
 // Returns 6 when the fifth argument equals the third and other+4 matches object+4; otherwise forwards to slot 0x20 of the
@@ -260,35 +260,35 @@ GT_FUNCTION(0x08B62804u, func_08B62804, Word, (Game &game, Ptr<Object_08B626D0> 
 }
 
 // Stores the third argument through the fifth and the sixth through the eighth; returns 3.
-GT_FUNCTION(0x08B6466Cu, func_08B6466C, Word, (Game &game, u32, u32, u32 a2, u32, Ptr<Object_08B6466C_4> a4, u32 a5, u32, Ptr<Object_08B6466C_7> a7)) {
-    a4->f0 = a2;
-    a7->f0 = a5;
+GT_FUNCTION(0x08B6466Cu, func_08B6466C, Word, (Game &game, u32, u32, u32 first_value, u32, Ptr<Object_08B6466C_4> first_out, u32 second_value, u32, Ptr<Object_08B6466C_7> second_out)) {
+    first_out->f0 = first_value;
+    second_out->f0 = second_value;
     return 3u;
 }
 
 // Stores the third argument through the fifth; returns 3.
-GT_FUNCTION(0x08B6467Cu, func_08B6467C, Word, (Game &game, u32, u32, u32 a2, u32, Ptr<Object_08B6467C_4> a4)) {
-    a4->f0 = a2;
+GT_FUNCTION(0x08B6467Cu, func_08B6467C, Word, (Game &game, u32, u32, u32 value, u32, Ptr<Object_08B6467C_4> object)) {
+    object->f0 = value;
     return 3u;
 }
 
 // Stores the third argument through the fifth and the sixth through the eighth; returns 3.
-GT_FUNCTION(0x08B64688u, func_08B64688, Word, (Game &game, u32, u32, u32 a2, u32, Ptr<Object_08B64688_4> a4, u32 a5, u32, Ptr<Object_08B64688_7> a7)) {
-    a4->f0 = a2;
-    a7->f0 = a5;
+GT_FUNCTION(0x08B64688u, func_08B64688, Word, (Game &game, u32, u32, u32 first_value, u32, Ptr<Object_08B64688_4> first_out, u32 second_value, u32, Ptr<Object_08B64688_7> second_out)) {
+    first_out->f0 = first_value;
+    second_out->f0 = second_value;
     return 3u;
 }
 
-// Returns the smaller (unsigned) of a3 - a2 and the fifth argument.
-GT_FUNCTION(0x08B646A8u, func_08B646A8, Word, (Game &, u32, u32, u32 a2, u32 a3, u32 limit)) {
-    const u32 span = a3 - a2;
+// Returns the smaller (unsigned) of end - start and the fifth argument.
+GT_FUNCTION(0x08B646A8u, func_08B646A8, Word, (Game &, u32, u32, u32 start, u32 end, u32 limit)) {
+    const u32 span = end - start;
     return span < limit ? span : limit;
 }
 
 // Constructor (vtable 0x08CDC170): object, -, buffer (null: taken from 0x08B64CC0), byte flag, enabled. Clears two 256-byte areas.
-GT_FUNCTION(0x08B650ACu, func_08B650AC, Void, (Game &game, Ptr<Object_08B64CD0> object, u32, u32 buffer, u32 a3, u32 a4)) {
-    const u32 byte_flag = a3 & 0xFFu;
-    const u32 enabled = a4 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08B650ACu, func_08B650AC, Void, (Game &game, Ptr<Object_08B64CD0> object, u32, u32 buffer, u32 byte_flag_word, u32 enable_flag)) {
+    const u32 byte_flag = byte_flag_word & 0xFFu;
+    const u32 enabled = enable_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     object->f4 = enabled;

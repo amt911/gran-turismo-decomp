@@ -19,11 +19,11 @@ using namespace structured;
 
 // Unpacks the 64-bit values {a, b} and {c, d} (0x08B72314) and, when both class words are at least 2, answers 0x08B72440 on
 // the two records; otherwise -1.
-static u32 compare_unpacked_426(Game &game, u32 a0, u32 a1, u32 a2, u32 a3) {
-    const u32 a = a0;
-    const u32 b = a1;
-    const u32 c = a2;
-    const u32 d = a3;
+static u32 compare_unpacked_426(Game &game, u32 value, u32 first_high, u32 second_low, u32 second_high) {
+    const u32 a = value;
+    const u32 b = first_high;
+    const u32 c = second_low;
+    const u32 d = second_high;
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B72314, local_0, 0u);
     GT_LOCAL(Object_08B72314, local_8, 8u);
@@ -222,9 +222,9 @@ GT_FUNCTION(0x08B6BAFCu, func_08B6BAFC, Word, (Game &game, Ptr<Object_08B6BAFC> 
     return 0u;
 }
 
-// copysign for doubles: the magnitude of {a0, a1} with the sign bit of the high word a3.
-GT_FUNCTION(0x08B6EE10u, func_08B6EE10, DoubleWord, (Game &, u32 low, u32 a1, u32, u32 a3)) {
-    const u32 high = (a1 & 0x7FFFFFFFu) | (a3 & 0x80000000u);
+// copysign for doubles: the magnitude of {a0, c_high} with the sign bit of the high word sign_word.
+GT_FUNCTION(0x08B6EE10u, func_08B6EE10, DoubleWord, (Game &, u32 low, u32 c_high, u32, u32 sign_word)) {
+    const u32 high = (c_high & 0x7FFFFFFFu) | (sign_word & 0x80000000u);
     return pair(low, high);
 }
 
@@ -249,36 +249,32 @@ GT_FUNCTION(0x08B6EE80u, func_08B6EE80, DoubleWord, (Game &game, u32 value, u32 
     }
 }
 
-// A binary operation on the doubles {a0, a1} and {a2, a3}: unpacks both, combines them (0x08B70F70) and packs the result.
-GT_FUNCTION(0x08B71328u, func_08B71328, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 a = a0;
-    const u32 b = a1;
-    const u32 c = a2;
-    const u32 d = a3;
+// The sum of two doubles, each given as two words: unpacks both, adds them (0x08B70F70) and packs the result.
+GT_FUNCTION(0x08B71328u, func_08B71328, DoubleWord, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
     GT_FRAME(0x70u);
     GT_LOCAL(Object_08B72314, local_0, 0u);
     GT_LOCAL(Object_08B72314, local_8, 8u);
     GT_LOCAL(Object_08B70F70, local_40, 0x40u);
     GT_LOCAL(Object_08B70F70, first, 0x10u);
     GT_LOCAL(Object_08B70F70, second, 0x28u);
-    local_0.f0 = a;
-    local_0.f4 = b;
-    local_8.f4 = d;
-    local_8.f0 = c;
+    local_0.f0 = first_low;
+    local_0.f4 = first_high;
+    local_8.f4 = second_high;
+    local_8.f0 = second_low;
     func_08B72314(game, &local_0, pointer_cast<Object_08B72314_1>(&first));
     func_08B72314(game, &local_8, pointer_cast<Object_08B72314_1>(&second));
-    const Ptr<Object_08B70F70> combined = func_08B70F70(game, &first, &second, &local_40);
-    return func_08B72030(game, combined);
+    const Ptr<Object_08B70F70> sum = func_08B70F70(game, &first, &second, &local_40);
+    return func_08B72030(game, sum);
 }
 
-// Compares the doubles {a0, a1} and {a2, a3} through 0x08B72440; -1 when either unpacked class is below 2.
-GT_FUNCTION(0x08B71A90u, func_08B71A90, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    return compare_unpacked_426(game, a0, a1, a2, a3);
+// Compares two doubles, each given as two words, through 0x08B72440; -1 when either unpacked class is below 2.
+GT_FUNCTION(0x08B71A90u, func_08B71A90, Word, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
+    return compare_unpacked_426(game, first_low, first_high, second_low, second_high);
 }
 
-// Compares the doubles {a0, a1} and {a2, a3} through 0x08B72440; -1 when either unpacked class is below 2.
-GT_FUNCTION(0x08B71B30u, func_08B71B30, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    return compare_unpacked_426(game, a0, a1, a2, a3);
+// Compares two doubles, each given as two words, through 0x08B72440; -1 when either unpacked class is below 2.
+GT_FUNCTION(0x08B71B30u, func_08B71B30, Word, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
+    return compare_unpacked_426(game, first_low, first_high, second_low, second_high);
 }
 
 // Signed 32-bit integer (a0) to soft-float double: fills a {class, sign, exponent, mantissa} record and packs it with

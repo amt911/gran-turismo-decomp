@@ -22,13 +22,13 @@ using namespace structured;
 
 // Variant dispatch (self, -, kind, source): when kind == 1, fetches a target handle into frame+0, asks the object [source] for its
 // virtual +0x3C value, builds the pair (target, value) in frame+4, stores it into `self` through 0x08A5BAD8 and destroys both slots.
-GT_FUNCTION(0x08A57CB0u, adhoc_init_254118_getElement, Word, (Game &game, u32 self, u32 a1, u32 kind, Ptr<Object_08A57CB0_3> source)) {
+GT_FUNCTION(0x08A57CB0u, adhoc_init_254118_getElement, Word, (Game &game, u32 self, u32 target_source, u32 kind, Ptr<Object_08A57CB0_3> source)) {
     {
         GT_FRAME(0x30u);
         GT_LOCAL(u32, local_0, 0u);
         if (kind == 1u) {
             GT_LOCAL(u32, slot, 4u);
-            func_08A57854(game, &local_0, a1);
+            func_08A57854(game, &local_0, target_source);
             const Ptr<Object_08A56504_1> target = local_0;
             if (target == 0u) gt_core_null_object_check(game);
             const u32 object = source->f0;
@@ -80,8 +80,8 @@ GT_FUNCTION(0x08A5A764u, func_08A5A764, Word, (Game &game, Ptr<Object_08A56884>,
     return object;
 }
 
-// Varargs register-save prologue: spills a1-a3 and t0-t3 into the caller's frame slots sp+4..sp+0x1C.
-GT_FUNCTION(0x08A5BD0Cu, func_08A5BD0C, Void, (Game &game, u32, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+// Varargs register-save prologue: spills the seven words after the first into the caller's frame slots sp+4..sp+0x1C.
+GT_FUNCTION(0x08A5BD0Cu, func_08A5BD0C, Void, (Game &game, u32, u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)) {
     GT_SHARED_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -90,17 +90,17 @@ GT_FUNCTION(0x08A5BD0Cu, func_08A5BD0C, Void, (Game &game, u32, u32 a1, u32 a2, 
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
-    local_4 = a1;
-    local_8 = a2;
-    local_C = a3;
-    local_10 = a4;
-    local_14 = a5;
-    local_18 = a6;
-    local_1C = a7;
+    local_4 = first;
+    local_8 = second;
+    local_C = third;
+    local_10 = fourth;
+    local_14 = fifth;
+    local_18 = sixth;
+    local_1C = seventh;
 }
 
-// Varargs register-save prologue: spills a2-a3 and t0-t3 into the caller's frame slots sp+8..sp+0x1C.
-GT_FUNCTION(0x08A5BD34u, func_08A5BD34, Void, (Game &game, u32, u32, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+// Varargs register-save prologue: spills the six words after the first two into the caller's frame slots sp+8..sp+0x1C.
+GT_FUNCTION(0x08A5BD34u, func_08A5BD34, Void, (Game &game, u32, u32, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)) {
     GT_SHARED_FRAME(0x20u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
@@ -108,27 +108,27 @@ GT_FUNCTION(0x08A5BD34u, func_08A5BD34, Void, (Game &game, u32, u32, u32 a2, u32
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
-    local_8 = a2;
-    local_C = a3;
-    local_10 = a4;
-    local_14 = a5;
-    local_18 = a6;
-    local_1C = a7;
+    local_8 = second;
+    local_C = third;
+    local_10 = fourth;
+    local_14 = fifth;
+    local_18 = sixth;
+    local_1C = seventh;
 }
 
-// Constructor (self, value, ...): stores the variadic words a2-t3 in the frame, runs the base constructor 0x08A5CB28, sets the
+// Constructor (self, value, ...): stores the variadic words in the frame, runs the base constructor 0x08A5CB28, sets the
 // vtable 0x08D74FDC and builds the frame block with 0x08A9E138, 0x08A9E20C and 0x08A9E848. Returns self.
-GT_FUNCTION(0x08A5CCA8u, func_08A5CCA8, Word, (Game &game, Ptr<u32> self, u32 value, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+GT_FUNCTION(0x08A5CCA8u, func_08A5CCA8, Word, (Game &game, Ptr<u32> self, u32 value, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)) {
     GT_SHARED_FRAME(0x60u);
     GT_LOCAL(u32, sp, 0u);
     GT_LOCAL(u32[6], args, 0x48u);
     GT_LOCAL(Object_08A9E0F4, block, 4u);
-    args[0] = a2;
-    args[1] = a3;
-    args[2] = a4;
-    args[3] = a5;
-    args[4] = a6;
-    args[5] = a7;
+    args[0] = second;
+    args[1] = third;
+    args[2] = fourth;
+    args[3] = fifth;
+    args[4] = sixth;
+    args[5] = seventh;
     func_08A5CB28(game);
     *self = pointer_cast<u32>(&g_08D74FDC);
     func_08A9E138(game, &block, self);

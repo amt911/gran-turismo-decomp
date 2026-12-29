@@ -9,8 +9,8 @@ using namespace structured;
 
 namespace {
 
-u32 call_with_v0(Game &game, u32 v0, u32 target, std::initializer_list<u32> arguments) {
-    low_word_before(game, v0); return call_address(game, target, arguments).v0;
+u32 call_with_v0(Game &game, u32 value, u32 target, std::initializer_list<u32> arguments) {
+    low_word_before(game, value); return call_address(game, target, arguments).v0;
 }
 
 u32 virtual_call(Game &game, u32 target, std::initializer_list<u32> arguments) {
@@ -19,40 +19,30 @@ u32 virtual_call(Game &game, u32 target, std::initializer_list<u32> arguments) {
 
 u32 flag_then_slot(Game &game, u32 self, u32 index, u32 slot_offset) {
     const u32 vtable = word(game, self);
-    u32 v0 = u8_at(game, self + 0x8Cu);
+    u32 flag_or_remaining = u8_at(game, self + 0x8Cu);
     const u32 slot = word(game, vtable + slot_offset);
-    if (v0 != 0u) {
+    if (flag_or_remaining != 0u) {
         const u32 done = virtual_call(game, word(game, vtable + 0x1C8u), {self});
-        v0 = done - index;
-        index = v0 - 1u;
+        flag_or_remaining = done - index;
+        index = flag_or_remaining - 1u;
     }
-    return call_with_v0(game, v0, slot, {self, index});
+    return call_with_v0(game, flag_or_remaining, slot, {self, index});
 }
 
 } // namespace
 
-GT_FUNCTION(0x089D9E8Cu, func_089D9E8C, Word, (Game &game, Ptr<Object_089D9E8C> a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x089D9E8Cu, func_089D9E8C, Word, (Game &game, Ptr<Object_089D9E8C> self, u32 index, u32 extra)) {
     GT_FRAME(0x20u);
-    {
-        const Ptr<Object_089D9E8C> self = a0;
-        const u32 index = a1;
-        const u32 extra = a2;
-        const Ptr<Object_089D72D0> answer = flag_then_slot(game, self, index, 0x1D4u);
-        frame.close();
-        return func_089D72D0(game, answer, extra);
-    }
+    const Ptr<Object_089D72D0> found = flag_then_slot(game, self, index, 0x1D4u);
+    frame.close();
+    return func_089D72D0(game, found, extra);
 }
 
-GT_FUNCTION(0x089D9FF8u, func_089D9FF8, Word, (Game &game, Ptr<Object_089D9E8C> a0, u32 a1, Ptr<Object_089D7530_1> a2)) {
+GT_FUNCTION(0x089D9FF8u, func_089D9FF8, Word, (Game &game, Ptr<Object_089D9E8C> self, u32 index, Ptr<Object_089D7530_1> extra)) {
     GT_FRAME(0x20u);
-    {
-        const Ptr<Object_089D9E8C> self = a0;
-        const u32 index = a1;
-        const Ptr<Object_089D7530_1> extra = a2;
-        const Ptr<Object_089D7530> answer = flag_then_slot(game, self, index, 0x1D4u);
-        frame.close();
-        return func_089D7530(game, answer, extra);
-    }
+    const Ptr<Object_089D7530> found = flag_then_slot(game, self, index, 0x1D4u);
+    frame.close();
+    return func_089D7530(game, found, extra);
 }
 
 } // namespace gt::game

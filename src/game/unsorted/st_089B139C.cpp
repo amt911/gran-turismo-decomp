@@ -169,11 +169,11 @@ GT_FUNCTION(0x089B5CD4u, func_089B5CD4, Word, (Game &game, Ptr<Object_0896F9DC> 
     return static_cast<u32>(index);
 }
 
-// Asks 0x089B5D48(a1, a2) for a value and hands it, by address, to 0x08969188(object, ...); 0x08CF6ED8 stands in when it is 0.
+// Asks 0x089B5D48(menu, limit) for a value and hands it, by address, to 0x08969188(object, ...); 0x08CF6ED8 stands in when it is 0.
 // Returns the object (a0).
-GT_FUNCTION(0x089B5DB4u, func_089B5DB4, Void, (Game &game, Ptr<u32> object, Ptr<Object_0896F9DC> a1, u32 a2)) {
+GT_FUNCTION(0x089B5DB4u, func_089B5DB4, Void, (Game &game, Ptr<u32> object, Ptr<Object_0896F9DC> menu, u32 limit)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08808D54> found = func_089B5D48(game, a1, a2);
+    const Ptr<Object_08808D54> found = func_089B5D48(game, menu, limit);
     if (found != 0u) {
         put(game, frame.at(0u), found);
         func_08969188(game, object, frame.at(0u));

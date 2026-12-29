@@ -21,9 +21,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// Replaces a0 by a0->[0] and tail-calls the method at vtable slot 0x1C (v0 holds the vtable, as the asm leaves it).
-GT_FUNCTION(0x08860058u, Organizer_start_game_object_loop, Void, (Game &game, Ptr<Object_08860058> a0)) {
-    const Ptr<Object_08860058_object> object = a0->f0;
+// Replaces self by self->[0] and tail-calls the method at vtable slot 0x1C (v0 holds the vtable, as the asm leaves it).
+GT_FUNCTION(0x08860058u, Organizer_start_game_object_loop, Void, (Game &game, Ptr<Object_08860058> self)) {
+    const Ptr<Object_08860058_object> object = self->f0;
     const Ptr<Object_08860058_table> table = object->f0;
     const u32 target = table->f1C;
     call_address(game, target, {object});
@@ -43,9 +43,9 @@ GT_FUNCTION(0x08860AD8u, func_08860AD8, Void, (Game &game, Ptr<Object_08860AD0> 
     }
 }
 
-// Tail-calls 0x08861168 with the fifth argument cut to a byte.
-GT_FUNCTION(0x088612B8u, func_088612B8, Word, (Game &game, Ptr<Object_08861168> a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    return func_08861168(game, a0, a1, a2, a3, a4 & 0xFFu);
+// Tail-calls 0x08861168 with the last argument cut to a byte.
+GT_FUNCTION(0x088612B8u, func_088612B8, Word, (Game &game, Ptr<Object_08861168> self, u32 name, u32 index, u32 slot, u32 last)) {
+    return func_08861168(game, self, name, index, slot, last & 0xFFu);
 }
 
 // Copies the derived table of `base` into `out` (returns 0): if base+0x1C34 is set, marks out+0x1C34, runs 0x0888AF70 for
@@ -93,15 +93,15 @@ GT_FUNCTION(0x08861538u, func_08861538, Void, (Game &game, Ptr<Object_0885DD70> 
     }
 }
 
-// Takes the try-lock at self->[0]->[0x3FD4] (returns 1 when already held) and rebuilds the view state: stores the four
-// byte flags (a2..t1) at +0x3FD8..+0x3FDA, updates the region/panel, redraws through the helpers, notifies and
+// Takes the try-lock at self->[0]->[0x3FD4] (returns 1 when already held) and rebuilds the view state: stores three of the
+// four byte flags at +0x3FD8..+0x3FDA, updates the region/panel, redraws through the helpers, notifies and
 // releases the lock. Returns 0x088D78EC's answer (1 when skipped).
-GT_FUNCTION(0x08861CB0u, func_08861CB0, Word, (Game &game, Ptr<Object_0885E41C> self, Ptr<Object_08861CB0_1> rect, u32 a2, u32 a3, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08861CB0u, func_08861CB0, Word, (Game &game, Ptr<Object_0885E41C> self, Ptr<Object_08861CB0_1> rect, u32 first_flag, u32 second_flag, u32 third_flag, u32 fourth_flag)) {
     GT_FRAME(0x40u);
-    const u32 flag_a = a2 & 0xFFu;
-    const u32 flag_b = a3 & 0xFFu;
-    u32 flag_c = a4 & 0xFFu;
-    const u32 flag_d = a5 & 0xFFu;
+    const u32 flag_a = first_flag & 0xFFu;
+    const u32 flag_b = second_flag & 0xFFu;
+    u32 flag_c = third_flag & 0xFFu;
+    const u32 flag_d = fourth_flag & 0xFFu;
     u32 result = 1u;
     {
         const Ptr<Object_08861CB0_lock> lock = address_of(self->f0->f3FD4);
@@ -142,10 +142,10 @@ GT_FUNCTION(0x08861CB0u, func_08861CB0, Word, (Game &game, Ptr<Object_0885E41C> 
             object = self->f0;
         }
     }
-    const u32 width = RaceParameter_start_type(game, region);
+    const u32 start_type = RaceParameter_start_type(game, region);
     const Ptr<Object_0888E77C_2> panel = address_of(Ptr<Object_0885DDD8>(object)->f5CC);
-    const u32 height = RaceParameter_online_on(game, region);
-    func_08918170(game, panel, width, height);
+    const u32 online = RaceParameter_online_on(game, region);
+    func_08918170(game, panel, start_type, online);
     if (RaceParameter_online_on(game, region) != 0u) {
         self->f0->f5B8->f1C = 0u;
     } else {

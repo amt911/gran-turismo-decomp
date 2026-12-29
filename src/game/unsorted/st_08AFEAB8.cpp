@@ -92,9 +92,9 @@ GT_FUNCTION(0x08AFEAB8u, func_08AFEAB8, Void, (Game &game, Ptr<Object_08AFD67C> 
 // zeros at self+0x38, zeroes +0x80..+0x94, fills flags and counters (+0xE2, +0xE0, +0xD0..+0xEC) from record (a1) and the
 // flags (t2, t3) and caller stack bytes, then runs the setup calls and ends with 0x08AFFCF4(self).
 GT_FUNCTION(0x08B0029Cu, func_08B0029C, Void,
-            (Game &game, Ptr<Object_08AFD524> self, Ptr<Object_088A82F8_2> record, Ptr<Vector3> pair, Ptr<Vector4> quad, Ptr<Vector3> triple, Ptr<Vector3> triple_b, u32 a6, u32 a7)) {
-    const u32 flag_a = a6 & 0xFFu;
-    const u32 flag_b = a7 & 0xFFu;
+            (Game &game, Ptr<Object_08AFD524> self, Ptr<Object_088A82F8_2> record, Ptr<Vector3> pair, Ptr<Vector4> quad, Ptr<Vector3> triple, Ptr<Vector3> triple_b, u32 flag_a_word, u32 flag_b_word)) {
+    const u32 flag_a = flag_a_word & 0xFFu;
+    const u32 flag_b = flag_b_word & 0xFFu;
     Frame frame(game, 0x60u);
     self->f0 = quad->x;
     self->f4 = quad->y;

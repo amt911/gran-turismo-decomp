@@ -125,12 +125,12 @@ GT_FUNCTION(0x08B18FA8u, func_08B18FA8, Word, (Game &game, Ptr<u8> key)) {
 }
 
 // Calls func_08B19354 on the pointer stored at *slot and returns its result when non-zero, otherwise 0.
-GT_FUNCTION(0x08B1935Cu, func_08B1935C, Word, (Game &game, Ptr<Object_08B1935C> slot, Ptr<u8> a1)) {
+GT_FUNCTION(0x08B1935Cu, func_08B1935C, Word, (Game &game, Ptr<Object_08B1935C> slot, Ptr<u8> name)) {
     Ptr<Object_08B1928C_result> result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_08B1928C> object = slot->f0;
     if (object != 0u) {
-        if ((result = func_08B19354(game, object, a1)) != 0u) return result;
+        if ((result = func_08B19354(game, object, name)) != 0u) return result;
     }
     return 0u;
 }

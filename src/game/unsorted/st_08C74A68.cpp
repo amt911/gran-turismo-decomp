@@ -49,10 +49,10 @@ GT_FUNCTION(0x08C756C4u, func_08C756C4, Word, (Game &game, Ptr<Object_08C756C4> 
     return data + offset;
 }
 
-// Appends the character in a1 to the string at a0 (length at data - 0xC, capacity at data - 8, reference count at data - 4),
+// Appends the character in raw_character to the string at a0 (length at data - 0xC, capacity at data - 8, reference count at data - 4),
 // making room with 0x08C75840 when it is too small or shared. Returns the string.
-GT_FUNCTION(0x08C75E68u, func_08C75E68, Word, (Game &game, Ptr<Object_08C75E68> self, u32 a1)) {
-    const u32 character = static_cast<u32>(static_cast<s8>(a1));
+GT_FUNCTION(0x08C75E68u, func_08C75E68, Word, (Game &game, Ptr<Object_08C75E68> self, u32 raw_character)) {
+    const u32 character = static_cast<u32>(static_cast<s8>(raw_character));
     GT_FRAME(0x10u);
     Ptr<u8> data = self->f0;
     u32 length = word(game, data - 0xCu);
@@ -97,10 +97,10 @@ GT_FUNCTION(0x08C763A4u, func_08C763A4, Word, (Game &game, Ptr<u32> self, u32 te
     return self;
 }
 
-// Constructor at a0 from the character a1 followed by the string object a2: sets the vtable, makes room with 0x08C75840, then
+// Constructor at a0 from the character raw_character followed by the string object a2: sets the vtable, makes room with 0x08C75840, then
 // 0x08C7598C adds the one character and 0x08C75D90 the object. Returns a0.
-GT_FUNCTION(0x08C76488u, func_08C76488, Word, (Game &game, Ptr<u32> self, u32 a1, Ptr<u32> suffix)) {
-    const u32 character = static_cast<u32>(static_cast<s8>(a1));
+GT_FUNCTION(0x08C76488u, func_08C76488, Word, (Game &game, Ptr<u32> self, u32 raw_character, Ptr<u32> suffix)) {
+    const u32 character = static_cast<u32>(static_cast<s8>(raw_character));
     GT_FRAME(0x30u);
     *self = table_08D774A4;
     func_08C75840(game, pointer_cast<Object_08C75840>(self), word(game, *suffix - 0xCu) + 1u);

@@ -40,8 +40,8 @@ using namespace structured;
 using namespace st_08AC4F98;
 
 // Sets the low byte of flag into object + 0x25B1 when the float at +0x25AC is zero, then unlocks object + 8.
-GT_FUNCTION(0x08AC4F98u, func_08AC4F98, Word, (Game &game, Ptr<Object_08AC4F98> object, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x08AC4F98u, func_08AC4F98, Word, (Game &game, Ptr<Object_08AC4F98> object, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     const u32 record = object + 8u;
     {
         GT_FRAME(0x10u);
@@ -51,23 +51,19 @@ GT_FUNCTION(0x08AC4F98u, func_08AC4F98, Word, (Game &game, Ptr<Object_08AC4F98> 
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, record));
 }
 
-// Stream status (stream, done, seconds, x): reports ended, position / 44100 and +0x5B8 under the lock; without a stream defers to 0x08AB9ED0.
-GT_FUNCTION(0x08AC6E78u, func_08AC6E78, Void, (Game &game, Ptr<Object_08AC6A10> a0, Ptr<Object_08AB9E30> a1, Ptr<u8> a2, Ptr<float> a3, Ptr<Object_08AC6E78_4> a4)) {
-    const Ptr<Object_08AB9E30> stream = a1;
-    const Ptr<u8> done = a2;
-    const Ptr<float> seconds = a3;
-    const Ptr<Object_08AC6E78_4> x = a4;
+// Stream status: reports ended, position / 44100 and +0x5B8 under the lock; without a stream defers to 0x08AB9ED0.
+GT_FUNCTION(0x08AC6E78u, func_08AC6E78, Void, (Game &game, Ptr<Object_08AC6A10> self, Ptr<Object_08AB9E30> stream, Ptr<u8> done, Ptr<float> seconds, Ptr<Object_08AC6E78_4> extra)) {
     GT_FRAME(0x20u);
     if (stream == 0u) {
         frame.close();
-        func_08AB9ED0(game, pointer_cast<Object_08AB9E30>(a0), stream, done, pointer_cast<u32>(seconds), address_of(x->f0));
+        func_08AB9ED0(game, pointer_cast<Object_08AB9E30>(self), stream, done, pointer_cast<u32>(seconds), address_of(extra->f0));
         return;
     }
     const Ptr<Object_08ACD404_1> lock = stream + 8u;
     func_08B34888(game, lock);
     if (done != 0u) *done = stream->f569 ^ 1u;
     if (seconds != 0u) *seconds = static_cast<float>(stream->f5A8) / 44100.0f;
-    if (x != 0u) x->f0 = stream->f5B8;
+    if (extra != 0u) extra->f0 = stream->f5B8;
     frame.close();
     func_08B34B24(game, lock);
 }
@@ -152,22 +148,22 @@ GT_FUNCTION(0x08AC7F94u, func_08AC7F94, Void, (Game &game, Ptr<Object_08AC69F4> 
 }
 
 // Dispatches on the signed byte at object(+0x35): zero calls the virtual at vtable +0x70 of self's table, else tail-calls 0x08AD57F8(object).
-GT_FUNCTION(0x08AC960Cu, func_08AC960C, Void, (Game &game, Ptr<Object_08AC9294> self, Ptr<Object_08AC960C_1> a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    const Ptr<Object_08AD57F8> object = a1->f4;
+GT_FUNCTION(0x08AC960Cu, func_08AC960C, Void, (Game &game, Ptr<Object_08AC9294> self, Ptr<Object_08AC960C_1> request, u32 word0, u32 word1, u32 word2, u32 word3, u32 word4, u32 word5)) {
+    const Ptr<Object_08AD57F8> object = request->f4;
     const s32 flag = object->f35;
     if (flag == 0) {
         const Ptr<Object_08AC960C_table> table = self->f0;
-        call_address(game, table->f70, {self, a1, a2, a3, a4, a5, a6, a7});
+        call_address(game, table->f70, {self, request, word0, word1, word2, word3, word4, word5});
     } else {
-        func_08AD57F8(game, object, a1, a2, a3, a4, a5, a6, a7);
+        func_08AD57F8(game, object, request, word0, word1, word2, word3, word4, word5);
     }
 }
 
 // With both pointers non-zero, runs 0x08ABDD54 and passes its answer to 0x08B3767C(first, second, 0x08CB49A4,
 // 0x08CB49AC, answer) and returns 0; else returns 0x80001000.
-GT_FUNCTION(0x08ACA30Cu, func_08ACA30C, Word, (Game &game, Ptr<Object_08ACA300>, u32 a1, u32 a2)) {
-    const u32 first = a1;
-    const u32 second = a2;
+GT_FUNCTION(0x08ACA30Cu, func_08ACA30C, Word, (Game &game, Ptr<Object_08ACA300>, u32 value, u32 buffer_size)) {
+    const u32 first = value;
+    const u32 second = buffer_size;
     GT_SHARED_FRAME(0x10u);
     if (first == 0u || second == 0u) {
         return 0x80001000u;

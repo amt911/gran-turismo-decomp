@@ -11,15 +11,15 @@ using namespace structured;
 
 namespace {
 
-// The same, for func_0884B8C0 only. The read path's `lw a1, 0(sp)` sits in the delay slot of the `beq s1, sp` before the
-// optional 0x08A5BAD8 call, so it runs on both paths: a1 = word(sp) reaches the 0x08A5B9EC release that follows
-// (convert_and_assign leaves a1 stale there).
-u32 convert_and_assign_loading_a1(Game &game, u32 output, u32 a1, s32 mode, u32 holder, u32 set, u32 get, bool flag) {
+// The same, for func_0884B8C0 only. The read path's `lw source, 0(sp)` sits in the delay slot of the `beq s1, sp` before the
+// optional 0x08A5BAD8 call, so it runs on both paths: source = word(sp) reaches the 0x08A5B9EC release that follows
+// (convert_and_assign leaves source stale there).
+u32 convert_and_assign_loading_a1(Game &game, u32 output, u32 source, s32 mode, u32 holder, u32 set, u32 get, bool flag) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode > 0) {
         GT_LOCAL(u32, temporary, 8u);
-        func_08847008(game, &temporary, a1);
+        func_08847008(game, &temporary, source);
         const u32 object = temporary;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 converted = func_08846E50(game, object);
@@ -32,7 +32,7 @@ u32 convert_and_assign_loading_a1(Game &game, u32 output, u32 a1, s32 mode, u32 
         return call_address(game, set, {converted, answer}).v0;
     }
     GT_LOCAL(u32, temporary, 4u);
-    func_08847008(game, &temporary, a1);
+    func_08847008(game, &temporary, source);
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08846E50(game, object);
@@ -40,15 +40,15 @@ u32 convert_and_assign_loading_a1(Game &game, u32 output, u32 a1, s32 mode, u32 
     const u32 text = call_address(game, get, {converted}).v0;
     adhoc_new_integer_object(game, address_of(local_0), text);
     const u32 built = local_0;
-      // lw a1 in the beq's delay slot: runs whether or not the assign call follows
+      // lw source in the beq's delay slot: runs whether or not the assign call follows
     if (output != address_of(local_0)) gt_core_holder_reset(game, output, built);
     return gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace
 
-GT_FUNCTION(0x0884B8C0u, MRaceParameter_academy_event, Word, (Game &game, u32 output, u32 a1, s32 mode, Ptr<Object_0884B8C0_3> holder)) {
-    return convert_and_assign_loading_a1(game, output, a1, mode, holder, 0x088D500Cu, 0x088D4FFCu, true);
+GT_FUNCTION(0x0884B8C0u, MRaceParameter_academy_event, Word, (Game &game, u32 output, u32 source, s32 mode, Ptr<Object_0884B8C0_3> holder)) {
+    return convert_and_assign_loading_a1(game, output, source, mode, holder, 0x088D500Cu, 0x088D4FFCu, true);
 }
 
 } // namespace gt::game

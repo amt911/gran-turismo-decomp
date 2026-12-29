@@ -35,11 +35,11 @@ GT_FUNCTION(0x08A7C550u, func_08A7C550, Word, (Game &game, u32, Ptr<Object_08A7C
     return gt_core_holder_destroy(game, &slot);
 }
 
-// Builds a temporary smart pointer with 0x08A91A38 (a1, a2), passes it to 0x08A7C5C8 of `self` (a0) and destroys it.
-GT_FUNCTION(0x08A7CB20u, func_08A7CB20, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1, u32 a2)) {
+// Builds a temporary smart pointer with 0x08A91A38 (name, value), passes it to 0x08A7C5C8 of `self` (a0) and destroys it.
+GT_FUNCTION(0x08A7CB20u, func_08A7CB20, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A7C5C8_1, slot, 0u);
-    func_08A91A38(game, &slot.f0, a1, a2);
+    func_08A91A38(game, &slot.f0, name, value);
     func_08A7C5C8(game, self, &slot);
     gt_core_holder_destroy(game, &slot.f0);
 }

@@ -24,31 +24,28 @@ u32 sext(u32 value, unsigned bits) {
 
 } // namespace
 
-GT_FUNCTION(0x088A6088u, func_088A6088, Word, (Game &game, u32 a0)) {
-    return func_08936184(game, selected_record(game, a0));
+GT_FUNCTION(0x088A6088u, func_088A6088, Word, (Game &game, u32 object)) {
+    return func_08936184(game, selected_record(game, object));
 }
 
-GT_FUNCTION(0x088A60A8u, func_088A60A8, Word, (Game &game, u32 a0)) {
-    return func_08935C2C(game, selected_record(game, a0));
+GT_FUNCTION(0x088A60A8u, func_088A60A8, Word, (Game &game, u32 member)) {
+    return func_08935C2C(game, selected_record(game, member));
 }
 
-GT_FUNCTION(0x088A60C8u, func_088A60C8, Word, (Game &game, u32 a0)) {
-    return func_08935CCC(game, selected_record(game, a0));
+GT_FUNCTION(0x088A60C8u, func_088A60C8, Word, (Game &game, u32 member)) {
+    return func_08935CCC(game, selected_record(game, member));
 }
 
-GT_FUNCTION(0x088A6184u, func_088A6184, Word, (Game &game, u32 a0)) {
-    return func_08936268(game, selected_record(game, a0));
+GT_FUNCTION(0x088A6184u, func_088A6184, Word, (Game &game, u32 converted)) {
+    return func_08936268(game, selected_record(game, converted));
 }
 
-GT_FUNCTION(0x08AB2BCCu, func_08AB2BCC, Word, (Game &game, Ptr<Object_08A70D40> a0)) {
+GT_FUNCTION(0x08AB2BCCu, func_08AB2BCC, Word, (Game &game, Ptr<Object_08A70D40> object)) {
     u32 answer = 0u;
     {
-      GT_FRAME(0x10u);
-      {
-          const u32 result = func_08AB2B50(game, a0);
-          answer = result;
-      }
-  }
+        GT_FRAME(0x10u);
+        answer = func_08AB2B50(game, object);
+    }
     return sext(answer, 8u);
 }
 

@@ -21,12 +21,12 @@ struct PairInsert {
 } // namespace
 
 // 0x08851390: the same with 0x088547C4 / 0x08854678 / 0x088A5A90.
-GT_FUNCTION(0x08851390u, adhoc_init_04B808_getWeight, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08851390u, adhoc_init_04B808_getWeight, Word, (Game &game, u32 destination, u32 source)) {
     const PairInsert & plan = {0x088547C4u, 0x08854678u, 0x088A5A90u, 0x08A85B1Cu, text_08C9D3BC};
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, slot, 4u);
-    call_address(game, plan.create, {address_of(temporary), a1});
+    call_address(game, plan.create, {address_of(temporary), source});
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 found = call_address(game, plan.lookup, {object}).v0;

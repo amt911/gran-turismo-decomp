@@ -70,11 +70,11 @@ u32 map_find(Game &game, u32 self, u32 key) {
     return bound;
 }
 
-// getter_then_setter_args(this, a1, a2, a3, t0): getter = this[20] / this[24] called on *a2 (a0 = the adjusted object, a1 = this[20], a2 = *a2,
+// getter_then_setter_args(this, a1, target_holder, a3, t0): getter = this[20] / this[24] called on *target_holder (a0 = the adjusted object, a1 = this[20], target_holder = *target_holder,
 // a3 and t0 as they came, t1 = this[24]); then setter = this[28] / this[32] on the getter's result, tail called with (object, a1, a3, t0).
-u32 getter_then_setter_args(Game &game, u32 self, u32 first, u32 a2, u32 third, u32 fourth) {
+u32 getter_then_setter_args(Game &game, u32 self, u32 first, u32 target_holder, u32 third, u32 fourth) {
     const u32 getter_tagged = word(game, self + 24u);
-    const u32 base = word(game, a2);
+    const u32 base = word(game, target_holder);
     const u32 getter_field = word(game, self + 20u);
     const u32 getter_object = base + static_cast<u32>(static_cast<s32>(getter_tagged) >> 1);
     const u32 getter = ((getter_tagged & 1u) != 0u ? word(game, word(game, getter_object) + getter_field) : getter_field);
@@ -91,14 +91,14 @@ u32 getter_then_setter_args(Game &game, u32 self, u32 first, u32 a2, u32 third, 
     return call_address(game, setter, {setter_object, first, third, fourth}).v0;
 }
 
-// getter_then_setter_value(this, a1, a2): the getter = this[20] / this[24] is called on *a1 (a0 = the adjusted object, a1 = *a1, a2 = this[20],
+// getter_then_setter_value(this, target_holder, a2): the getter = this[20] / this[24] is called on *target_holder (a0 = the adjusted object, target_holder = *target_holder, a2 = this[20],
 // a3 = this[24]); the setter (this[SETTER] / this[SETTER + 4], its object and, for a virtual one, its vtable slot looked up now) is chosen
 // from the getter's result; the value is convert(a2) (func_08B8C590 and the thunks func_08BE9068 / func_08BF3BF8, each a smart-pointer virtual of a2); then the setter is
 // tail called with (object, value). `setter_tagged_offset` is the offset of the setter's tagged word in this member (40; 32 for func_08C150EC),
 // its function field is 4 before it.
-u32 getter_then_setter_value_u32(Game &game, u32 self, u32 a1, u32 third, u32 setter_tagged_offset, u32 convert) {
+u32 getter_then_setter_value_u32(Game &game, u32 self, u32 target_holder, u32 third, u32 setter_tagged_offset, u32 convert) {
     const u32 getter_tagged = word(game, self + 24u);
-    const u32 base = word(game, a1);
+    const u32 base = word(game, target_holder);
     const u32 getter_field = word(game, self + 20u);
     const u32 getter_object = base + static_cast<u32>(static_cast<s32>(getter_tagged) >> 1);
     const u32 getter = ((getter_tagged & 1u) != 0u ? word(game, word(game, getter_object) + getter_field) : getter_field);
@@ -183,8 +183,8 @@ GT_FUNCTION(0x08BC4EB4u, func_08BC4EB4, Word, (Game &game)) {
 }
 
 // func_XXXXXXXX (getter, then setter with the value): see getter_then_setter_value; the argument is the offset of the setter's tagged word.
-GT_FUNCTION(0x08BEB334u, func_08BEB334, Word, (Game &game, u32 self, u32 a1, u32 third)) {
-    return getter_then_setter_value_u32(game, self, a1, third, 40u, 0x08B8C590u);
+GT_FUNCTION(0x08BEB334u, func_08BEB334, Word, (Game &game, u32 self, u32 target_holder, u32 third)) {
+    return getter_then_setter_value_u32(game, self, target_holder, third, 40u, 0x08B8C590u);
 }
 
 // func_XXXXXXXX (map find): see map_find.
@@ -192,12 +192,12 @@ GT_FUNCTION(0x08BEE8B8u, func_08BEE8B8, Word, (Game &game, u32 self, u32 key)) {
     return map_find(game, self, key);
 }
 
-GT_FUNCTION(0x08BF367Cu, func_08BF367C, Word, (Game &game, u32 self, u32 a1, u32 third)) {
-    return getter_then_setter_value_u32(game, self, a1, third, 40u, 0x08BE9068u);
+GT_FUNCTION(0x08BF367Cu, func_08BF367C, Word, (Game &game, u32 self, u32 target_holder, u32 third)) {
+    return getter_then_setter_value_u32(game, self, target_holder, third, 40u, 0x08BE9068u);
 }
 
-GT_FUNCTION(0x08BF3D60u, func_08BF3D60, Word, (Game &game, Ptr<Object_08BF3AF8> self, u32 a1, u32 third)) {
-    return getter_then_setter_value_u32(game, self, a1, third, 40u, 0x08BF3BF8u);
+GT_FUNCTION(0x08BF3D60u, func_08BF3D60, Word, (Game &game, Ptr<Object_08BF3AF8> self, u32 target_holder, u32 third)) {
+    return getter_then_setter_value_u32(game, self, target_holder, third, 40u, 0x08BF3BF8u);
 }
 
 GT_FUNCTION(0x08BF6204u, func_08BF6204, Word, (Game &game, Ptr<Object_0896BF44> self, Ptr<u32> key)) {
@@ -208,40 +208,40 @@ GT_FUNCTION(0x08BF63A8u, func_08BF63A8, Word, (Game &game, Ptr<Object_0896BF44> 
     return map_find(game, self, key);
 }
 
-GT_FUNCTION(0x08BF6910u, func_08BF6910, Word, (Game &game, u32 self, u32 a1, u32 third)) {
-    return getter_then_setter_value_u32(game, self, a1, third, 40u, 0x08BE9068u);
+GT_FUNCTION(0x08BF6910u, func_08BF6910, Word, (Game &game, u32 self, u32 target_holder, u32 third)) {
+    return getter_then_setter_value_u32(game, self, target_holder, third, 40u, 0x08BE9068u);
 }
 
-GT_FUNCTION(0x08BFBEE4u, func_08BFBEE4, Word, (Game &game, u32 self, u32 a1, u32 third)) {
-    return getter_then_setter_value_u32(game, self, a1, third, 40u, 0x08B8C590u);
+GT_FUNCTION(0x08BFBEE4u, func_08BFBEE4, Word, (Game &game, u32 self, u32 target_holder, u32 third)) {
+    return getter_then_setter_value_u32(game, self, target_holder, third, 40u, 0x08B8C590u);
 }
 
-GT_FUNCTION(0x08BFC86Cu, func_08BFC86C, Word, (Game &game, u32 self, u32 a1, u32 third)) {
-    return getter_then_setter_value_u32(game, self, a1, third, 40u, 0x08BF3BF8u);
+GT_FUNCTION(0x08BFC86Cu, func_08BFC86C, Word, (Game &game, u32 self, u32 target_holder, u32 third)) {
+    return getter_then_setter_value_u32(game, self, target_holder, third, 40u, 0x08BF3BF8u);
 }
 
-GT_FUNCTION(0x08C00364u, func_08C00364, Word, (Game &game, u32 self, u32 a1, u32 third)) {
-    return getter_then_setter_value_u32(game, self, a1, third, 40u, 0x08B8C590u);
+GT_FUNCTION(0x08C00364u, func_08C00364, Word, (Game &game, u32 self, u32 target_holder, u32 third)) {
+    return getter_then_setter_value_u32(game, self, target_holder, third, 40u, 0x08B8C590u);
 }
 
 GT_FUNCTION(0x08C00C10u, func_08C00C10, Word, (Game &game, Ptr<Object_0896BF44> self, u32 key)) {
     return map_find(game, self, key);
 }
 
-GT_FUNCTION(0x08C041DCu, func_08C041DC, Word, (Game &game, u32 self, u32 a1, u32 third)) {
-    return getter_then_setter_value_u32(game, self, a1, third, 40u, 0x08BE9068u);
+GT_FUNCTION(0x08C041DCu, func_08C041DC, Word, (Game &game, u32 self, u32 target_holder, u32 third)) {
+    return getter_then_setter_value_u32(game, self, target_holder, third, 40u, 0x08BE9068u);
 }
 
 GT_FUNCTION(0x08C0DA48u, func_08C0DA48, Word, (Game &game, Ptr<Object_0896BF44> self, u32 key)) {
     return map_find(game, self, key);
 }
 
-GT_FUNCTION(0x08C0F1D8u, func_08C0F1D8, Word, (Game &game, u32 self, u32 a1, u32 third)) {
-    return getter_then_setter_value_u32(game, self, a1, third, 40u, 0x08BF3BF8u);
+GT_FUNCTION(0x08C0F1D8u, func_08C0F1D8, Word, (Game &game, u32 self, u32 target_holder, u32 third)) {
+    return getter_then_setter_value_u32(game, self, target_holder, third, 40u, 0x08BF3BF8u);
 }
 
-GT_FUNCTION(0x08C150ECu, func_08C150EC, Word, (Game &game, Ptr<Object_08C1486C> self, u32 a1, u32 third)) {
-    return getter_then_setter_value_u32(game, self, a1, third, 32u, 0x08B8C590u);
+GT_FUNCTION(0x08C150ECu, func_08C150EC, Word, (Game &game, Ptr<Object_08C1486C> self, u32 target_holder, u32 third)) {
+    return getter_then_setter_value_u32(game, self, target_holder, third, 32u, 0x08B8C590u);
 }
 
 GT_FUNCTION(0x08C1BB98u, func_08C1BB98, Word, (Game &game, Ptr<Object_0896BF44> self, u32 key)) {
@@ -249,44 +249,44 @@ GT_FUNCTION(0x08C1BB98u, func_08C1BB98, Word, (Game &game, Ptr<Object_0896BF44> 
 }
 
 // func_XXXXXXXX (getter, then setter with arguments): see getter_then_setter_args.
-GT_FUNCTION(0x08C1F0C4u, func_08C1F0C4, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 a2, u32 third, u32 fourth)) {
-    return getter_then_setter_args(game, self, first, a2, third, fourth);
+GT_FUNCTION(0x08C1F0C4u, func_08C1F0C4, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 target_holder, u32 third, u32 fourth)) {
+    return getter_then_setter_args(game, self, first, target_holder, third, fourth);
 }
 
-GT_FUNCTION(0x08C1F2F4u, func_08C1F2F4, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 a2, u32 third, u32 fourth)) {
-    return getter_then_setter_args(game, self, first, a2, third, fourth);
+GT_FUNCTION(0x08C1F2F4u, func_08C1F2F4, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 target_holder, u32 third, u32 fourth)) {
+    return getter_then_setter_args(game, self, first, target_holder, third, fourth);
 }
 
-GT_FUNCTION(0x08C24248u, func_08C24248, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 a2, u32 third, u32 fourth)) {
-    return getter_then_setter_args(game, self, first, a2, third, fourth);
+GT_FUNCTION(0x08C24248u, func_08C24248, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 target_holder, u32 third, u32 fourth)) {
+    return getter_then_setter_args(game, self, first, target_holder, third, fourth);
 }
 
-GT_FUNCTION(0x08C24620u, func_08C24620, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 a2, u32 third, u32 fourth)) {
-    return getter_then_setter_args(game, self, first, a2, third, fourth);
+GT_FUNCTION(0x08C24620u, func_08C24620, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 target_holder, u32 third, u32 fourth)) {
+    return getter_then_setter_args(game, self, first, target_holder, third, fourth);
 }
 
-GT_FUNCTION(0x08C2A0C0u, func_08C2A0C0, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 a2, u32 third, u32 fourth)) {
-    return getter_then_setter_args(game, self, first, a2, third, fourth);
+GT_FUNCTION(0x08C2A0C0u, func_08C2A0C0, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 target_holder, u32 third, u32 fourth)) {
+    return getter_then_setter_args(game, self, first, target_holder, third, fourth);
 }
 
-GT_FUNCTION(0x08C2A5E4u, func_08C2A5E4, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 a2, u32 third, u32 fourth)) {
-    return getter_then_setter_args(game, self, first, a2, third, fourth);
+GT_FUNCTION(0x08C2A5E4u, func_08C2A5E4, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 target_holder, u32 third, u32 fourth)) {
+    return getter_then_setter_args(game, self, first, target_holder, third, fourth);
 }
 
-GT_FUNCTION(0x08C2D57Cu, func_08C2D57C, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 a2, u32 third, u32 fourth)) {
-    return getter_then_setter_args(game, self, first, a2, third, fourth);
+GT_FUNCTION(0x08C2D57Cu, func_08C2D57C, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 target_holder, u32 third, u32 fourth)) {
+    return getter_then_setter_args(game, self, first, target_holder, third, fourth);
 }
 
-GT_FUNCTION(0x08C2D98Cu, func_08C2D98C, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 a2, u32 third, u32 fourth)) {
-    return getter_then_setter_args(game, self, first, a2, third, fourth);
+GT_FUNCTION(0x08C2D98Cu, func_08C2D98C, Word, (Game &game, Ptr<Object_08C1F0C4> self, u32 first, u32 target_holder, u32 third, u32 fourth)) {
+    return getter_then_setter_args(game, self, first, target_holder, third, fourth);
 }
 
 GT_FUNCTION(0x08C315C4u, func_08C315C4, Word, (Game &game, Ptr<Object_0896BF44> self, Ptr<u32> key)) {
     return map_find(game, self, key);
 }
 
-GT_FUNCTION(0x08C37144u, func_08C37144, Word, (Game &game, Ptr<Object_08C36BAC> self, u32 a1, u32 third)) {
-    return getter_then_setter_value_u32(game, self, a1, third, 40u, 0x08BF3BF8u);
+GT_FUNCTION(0x08C37144u, func_08C37144, Word, (Game &game, Ptr<Object_08C36BAC> self, u32 target_holder, u32 third)) {
+    return getter_then_setter_value_u32(game, self, target_holder, third, 40u, 0x08BF3BF8u);
 }
 
 GT_FUNCTION(0x08C4D18Cu, func_08C4D18C, Word, (Game &game)) {

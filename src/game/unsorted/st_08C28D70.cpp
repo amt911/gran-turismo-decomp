@@ -80,7 +80,6 @@ GT_FUNCTION(0x08C2F9A4u, func_08C2F9A4, Void, (Game &game, Ptr<Object_08C2F9A4> 
 // Divides the 64-bit value out[4]:out[0] by d = hi:lo (a3:a2) in steps of 4d, 4d, 2d and d: writes the remainder
 // back to out[0] and out[4] and returns the quotient (v0) and the high word of the remainder (v1).
 GT_FUNCTION(0x08C3029Cu, func_08C3029C, Word, (Game &game, Ptr<Object_08C3029C> out, u32, u32 lo, u32 hi)) {
-    u32 result = 0u;
     const u64 d = (static_cast<u64>(hi) << 32) | lo;
     const u64 d4 = d << 2;
     const u64 d2 = d << 1;
@@ -102,7 +101,7 @@ GT_FUNCTION(0x08C3029Cu, func_08C3029C, Word, (Game &game, Ptr<Object_08C3029C> 
         n -= d;
         quotient += 1u;
     }
-    result = quotient;
+    const u32 result = quotient;
     out->f0 = static_cast<u32>(n);
     out->f4 = static_cast<u32>(n >> 32);
     return result;
@@ -121,14 +120,14 @@ GT_FUNCTION(0x08C30E0Cu, func_08C30E0C, Void, (Game &game, u32 entry, u32 count,
     } while (count != index);
 }
 
-// Tail jump to 0x08AA195C(a0, sign-extended low byte of a1).
-GT_FUNCTION(0x08C31304u, func_08C31304, Void, (Game &game, Ptr<Object_08AA195C> a0, u32 value)) {
-    func_08AA195C(game, a0, static_cast<u32>(static_cast<s32>(static_cast<s8>(value))));
+// Tail jump to 0x08AA195C(self, sign-extended low byte of a1).
+GT_FUNCTION(0x08C31304u, func_08C31304, Void, (Game &game, Ptr<Object_08AA195C> self, u32 value)) {
+    func_08AA195C(game, self, static_cast<u32>(static_cast<s32>(static_cast<s8>(value))));
 }
 
-// Tail jump to 0x08AA19DC(a0, sign-extended low halfword of a1).
-GT_FUNCTION(0x08C3131Cu, func_08C3131C, Void, (Game &game, u32 a0, u32 value)) {
-    func_08AA19DC(game, a0, static_cast<u32>(static_cast<s32>(static_cast<s16>(value))));
+// Tail jump to 0x08AA19DC(self, sign-extended low halfword of a1).
+GT_FUNCTION(0x08C3131Cu, func_08C3131C, Void, (Game &game, u32 self, u32 value)) {
+    func_08AA19DC(game, self, static_cast<u32>(static_cast<s32>(static_cast<s16>(value))));
 }
 
 } // namespace gt::game

@@ -68,11 +68,11 @@ using namespace st_0898F54C;
 
 // The float-property accessor shared by the slot writers: mode 0 wraps the resolved object's float field in a new float
 // object and stores it in `out`; mode 1 sets the field from the argument object's virtual +0x54; other modes do nothing.
-static u32 float_property_344(Game &game, u32 out, u32 a1, u32 mode, u32 source, u32 resolver, u32 holder_name, u32 source_name, u32 field) {
+static u32 float_property_344(Game &game, u32 out, u32 receiver, u32 mode, u32 source, u32 resolver, u32 holder_name, u32 source_name, u32 field) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, handle, 4u);
-        call_address(game, resolver, {address_of(handle), a1});
+        call_address(game, resolver, {address_of(handle), receiver});
         const u32 holder = handle;
         if (holder == 0u) gt_core_null_object_check(game);
         const float value = float_at(game, holder + field);
@@ -85,7 +85,7 @@ static u32 float_property_344(Game &game, u32 out, u32 a1, u32 mode, u32 source,
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, handle, 0u);
-    call_address(game, resolver, {address_of(handle), a1});
+    call_address(game, resolver, {address_of(handle), receiver});
     const u32 holder = handle;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 object = word(game, source);
@@ -99,11 +99,11 @@ static u32 float_property_344(Game &game, u32 out, u32 a1, u32 mode, u32 source,
 
 // Float property at holder +0x1F0: with count (a2) <= 0 returns it as a new float object in *a0; otherwise sets it (and its
 // copy at +0x174, flag +0x1F4) from the virtual +0x54 of the object at *a3.
-GT_FUNCTION(0x0898F54Cu, func_0898F54C, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0898F54C_3> source)) {
+GT_FUNCTION(0x0898F54Cu, func_0898F54C, Word, (Game &game, u32 out, u32 receiver, s32 count, Ptr<Object_0898F54C_3> source)) {
     GT_FRAME(0x20u);
     if (count > 0) {
         GT_LOCAL(u32, handle, 0u);
-        func_0898E170(game, address_of(handle), a1);
+        func_0898E170(game, address_of(handle), receiver);
         const Ptr<Object_0898F54C_holder> holder = handle;
         if (holder == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0898F54C_object> object = source->f0;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x0898F54Cu, func_0898F54C, Word, (Game &game, u32 out, u32 a1, s32 
         return gt_core_holder_destroy(game, &handle);
     }
     GT_LOCAL(u32, handle, 4u);
-    func_0898E170(game, address_of(handle), a1);
+    func_0898E170(game, address_of(handle), receiver);
     const Ptr<Object_0898F54C_holder_v2> holder = handle;
     if (holder == 0u) gt_core_null_object_check(game);
     const float value = holder->f1F0;
@@ -130,13 +130,13 @@ GT_FUNCTION(0x0898F54Cu, func_0898F54C, Word, (Game &game, u32 out, u32 a1, s32 
 }
 
 // Get (a2 == 0, result in *a0) or set (a2 == 1, from the object at *a3) the float property at +0x178.
-GT_FUNCTION(0x0898F644u, func_0898F644, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_0898F644_3> source)) {
-    return float_property_344(game, out, a1, mode, source, 0x0898E170u, text_08CA3CB8, text_08CA3C7C, 0x178u);
+GT_FUNCTION(0x0898F644u, func_0898F644, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_0898F644_3> source)) {
+    return float_property_344(game, out, receiver, mode, source, 0x0898E170u, text_08CA3CB8, text_08CA3C7C, 0x178u);
 }
 
 // Get (a2 == 0, result in *a0) or set (a2 == 1, from the object at *a3) the float property at +0x1A0.
-GT_FUNCTION(0x0898F95Cu, func_0898F95C, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_0898F644_3> source)) {
-    return float_property_344(game, out, a1, mode, source, 0x0898E170u, text_08CA3CB8, text_08CA3C7C, 0x1A0u);
+GT_FUNCTION(0x0898F95Cu, func_0898F95C, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_0898F644_3> source)) {
+    return float_property_344(game, out, receiver, mode, source, 0x0898E170u, text_08CA3CB8, text_08CA3C7C, 0x1A0u);
 }
 
 // Calls virtual +0x1A0 on each node of the object's list (+0x84, next at +0x54), then virtual +0x1A4 on the object picks
@@ -204,8 +204,8 @@ GT_FUNCTION(0x08994E6Cu, func_08994E6C, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Get (a2 == 0, result in *a0) or set (a2 == 1, from the object at *a3) the float property at +0x128.
-GT_FUNCTION(0x089954A0u, func_089954A0, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_0898F644_3> source)) {
-    return float_property_344(game, out, a1, mode, source, 0x08995460u, text_08CA4294, text_08CA4208, 0x128u);
+GT_FUNCTION(0x089954A0u, func_089954A0, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_0898F644_3> source)) {
+    return float_property_344(game, out, receiver, mode, source, 0x08995460u, text_08CA4294, text_08CA4208, 0x128u);
 }
 
 // Returns the float at +0x178 of the object, read while holding the lock at 0x08CF4598.

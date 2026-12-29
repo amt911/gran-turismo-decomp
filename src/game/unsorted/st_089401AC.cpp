@@ -67,9 +67,9 @@ GT_FUNCTION(0x089401ACu, func_089401AC, Float, (Game &, float value, float level
 }
 
 // Sets byte +4 of the record at self+8 from byte +1 of the request (a1): 0 when the record's kind (+3) is 2, the request's byte
-// when it is 0 or 4. Then runs 0x08958B94 with "request byte +0xB is set" and continues into 0x0895BB58(self, a2 & 0xFF).
-GT_FUNCTION(0x08940218u, func_08940218, Void, (Game &game, Ptr<Car> self, Ptr<Object_08940218_1> request, u32 a2)) {
-    const u32 value = a2 & 0xFFu;
+// when it is 0 or 4. Then runs 0x08958B94 with "request byte +0xB is set" and continues into 0x0895BB58(self, value_word & 0xFF).
+GT_FUNCTION(0x08940218u, func_08940218, Void, (Game &game, Ptr<Car> self, Ptr<Object_08940218_1> request, u32 value_word)) {
+    const u32 value = value_word & 0xFFu;
     {
         GT_FRAME(0x10u);
         const Ptr<CarState> record = self->state;
@@ -86,18 +86,18 @@ GT_FUNCTION(0x08940218u, func_08940218, Void, (Game &game, Ptr<Car> self, Ptr<Ob
     func_0895BB58(game, self, value);
 }
 
-// Converts two byte arrays (t0, t1; a3 entries) into floats at a1 (byte * 0x3E8E38E4) and a2 (byte * 0.2 * pi / 180), then
-// continues into 0x08946734(a0, count, first output, second output, 0, 0).
+// Converts two byte arrays (t0, t1; count_word entries) into floats at a1 (byte * 0x3E8E38E4) and a2 (byte * 0.2 * pi / 180), then
+// continues into 0x08946734(self, count, first output, second output, 0, 0).
 GT_FUNCTION(0x0894161Cu, func_0894161C, Void,
-            (Game &game, Ptr<Object_0894161C> a0, Ptr<float> first_output, Ptr<float> second_output, u32 a3, Ptr<u8> first_source, Ptr<u8> second_source)) {
-    const u32 count = a3 & 0xFFu;
+            (Game &game, Ptr<Object_0894161C> self, Ptr<float> first_output, Ptr<float> second_output, u32 count_word, Ptr<u8> first_source, Ptr<u8> second_source)) {
+    const u32 count = count_word & 0xFFu;
     for (u32 index = 0u; index < count; ++index) {
         const u32 first = first_source[index];
         first_output[index] = static_cast<float>(signed_of(first)) * float_of(0x3E8E38E4u);
         const u32 second = second_source[index];
         second_output[index] = static_cast<float>(signed_of(second)) * float_of(0x3E4CCCCDu) * float_of(0x3C8EFA35u);
     }
-    func_08946734(game, a0, count, first_output, second_output);
+    func_08946734(game, self, count, first_output, second_output);
 }
 
 // Adds an amount (f12) to the object's (a0) current value, capped at the float at 0x08CF2EC4, and stores the sum. Returns the
@@ -118,21 +118,20 @@ GT_FUNCTION(0x08947C74u, func_08947C74, Void, (Game &game, Ptr<Car> self, float 
 // Runs 0x089494D4(object, a1) into a stack record and then 0x08949730(byte +0x155, record, a3, t0), with the object's
 // halfword at +0x150 replaced by a2 for the duration.
 GT_FUNCTION(0x089498F4u, func_089498F4, Word, (Game &game, Ptr<Object_0893C2C0> object, u32 source, u32 replacement, Ptr<s16> third, Ptr<s16> fourth)) {
-    u32 result = 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(s16, local_0, 0u);
     const u32 previous = u16(object->f150);
     object->f150 = replacement;
     func_089494D4(game, object, source, pointer_cast<u16>(&local_0), 0u);
-    result = func_08949730(game, object->f155, &local_0, third, fourth);
+    const u32 result = func_08949730(game, object->f155, &local_0, third, fourth);
     object->f150 = previous;
     return result;
 }
 
-// Updates the state (+8) of the object (a0). With the flag (a1) set it only clears byte +0xF. Otherwise that byte says whether
+// Updates the state (+8) of the object (a0). With the flag (airborne) set it only clears byte +0xF. Otherwise that byte says whether
 // the object is at rest: then nine accumulators are cleared, else the pair at +0x6CC advances by the frame time.
-GT_FUNCTION(0x0894AA7Cu, func_0894AA7C, Void, (Game &game, Ptr<Car> object, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x0894AA7Cu, func_0894AA7C, Void, (Game &game, Ptr<Car> object, u32 airborne)) {
+    const u32 flag = airborne & 0xFFu;
     GT_FRAME(0x30u);
     const Ptr<CarState> state = object->state;
     const float step_time = func_0895549C(game, object);
@@ -178,12 +177,12 @@ GT_FUNCTION(0x0894AA7Cu, func_0894AA7C, Void, (Game &game, Ptr<Car> object, u32 
     }
 }
 
-// For each of two entries whose float at self+0xE4 is not zero, calls 0x0894C07C(self, a1 or a2 as a signed halfword, index)
+// For each of two entries whose float at self+0xE4 is not zero, calls 0x0894C07C(self, first_input or second_input as a signed halfword, index)
 // and stores the result in the float pair at a3 (zero otherwise). Returns 1 plus the sum of the results.
-GT_FUNCTION(0x0894C178u, func_0894C178, Float, (Game &game, Ptr<Object_0894BFA0> self, u32 a1, u32 a2, Ptr<float> output)) {
+GT_FUNCTION(0x0894C178u, func_0894C178, Float, (Game &game, Ptr<Object_0894BFA0> self, u32 first_input, u32 second_input, Ptr<float> output)) {
     GT_FRAME(0x40u);
-    put16(game, frame.at(0u), a1);
-    put16(game, frame.at(2u), a2);
+    put16(game, frame.at(0u), first_input);
+    put16(game, frame.at(2u), second_input);
     *output = 0.0f;
     output[1u] = 0.0f;
     float sum = 0.0f;

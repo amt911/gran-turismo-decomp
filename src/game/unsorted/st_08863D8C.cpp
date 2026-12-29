@@ -48,12 +48,12 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08863D8C;
 
-// (self, a, b, c, d): stores the four words at self+4..+0x10 and resets the flags; v0 = 1.
-GT_FUNCTION(0x08865F04u, func_08865F04, Void, (Game &game, Ptr<Object_08865F04> self, Ptr<Object_08865F04_1> a1, Ptr<Object_08865F04_2> a2, Ptr<Object_08865F04_2> a3, Ptr<Object_08865F04_4> a4)) {
-    self->f4 = a1;
-    self->f8 = a2;
-    self->fC = a3;
-    self->f10 = a4;
+// Stores the four words at self+4..+0x10 and resets the flags.
+GT_FUNCTION(0x08865F04u, func_08865F04, Void, (Game &game, Ptr<Object_08865F04> self, Ptr<Object_08865F04_1> first, Ptr<Object_08865F04_2> second, Ptr<Object_08865F04_2> third, Ptr<Object_08865F04_4> fourth)) {
+    self->f4 = first;
+    self->f8 = second;
+    self->fC = third;
+    self->f10 = fourth;
     self->f19 = 1u;
     self->f24 = 0u;
     self->f18 = 1u;
@@ -80,17 +80,17 @@ GT_FUNCTION(0x088661B8u, func_088661B8, Void, (Game &game, Ptr<u8> out, u32 size
     func_088978B4(game, frame.at(0u));
 }
 
-// Writes five floats of the table at 0x08CE2DF4 through the pointers a1..t1 (v0 = the first float, f0 = the fourth).
-GT_FUNCTION(0x08866980u, func_08866980, Void, (Game &game, u32, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3, Ptr<float> a4, Ptr<float> a5)) {
+// Writes five floats of the table at 0x08CE2DF4 through the five pointers.
+GT_FUNCTION(0x08866980u, func_08866980, Void, (Game &game, u32, Ptr<float> out_first, Ptr<float> out_second, Ptr<float> out_third, Ptr<float> out_fourth, Ptr<float> out_fifth)) {
     const float first = g_08CE2DF4;
-    *a1 = first;
+    *out_first = first;
     const float second = g_08CE2DF8;
-    *a2 = second;
+    *out_second = second;
     const float third = g_08CE2DFC;
-    *a3 = third;
+    *out_third = third;
     const float fourth = g_08CE2E00;
-    *a4 = fourth;
-    *a5 = g_08CE2E04;
+    *out_fourth = fourth;
+    *out_fifth = g_08CE2E04;
 }
 
 // Sets the word +0x18 of the object pointed to by 0x08CFFAAC to 1 (v0 = 1).
@@ -98,10 +98,10 @@ GT_FUNCTION(0x08866FA8u, func_08866FA8, Void, (Game &game)) {
     put(game, g_08CFFAAC + 0x18u, 1u);
 }
 
-// v0 = 0x08867150(word at *a0, a1, a2, a3, t0).
-GT_FUNCTION(0x0886724Cu, func_0886724C, Word, (Game &game, Ptr<Object_0886724C> a0, u32 a1, Ptr<Vector3> a2, Ptr<Object_08867150_3> a3, Ptr<float> a4)) {
+// Calls 0x08867150 with the first word of `holder` as its object.
+GT_FUNCTION(0x0886724Cu, func_0886724C, Word, (Game &game, Ptr<Object_0886724C> holder, u32 index, Ptr<Vector3> source, Ptr<Object_08867150_3> screen, Ptr<float> depth)) {
     GT_FRAME(0x10u);
-    return func_08867150(game, a0->f0, a1, a2, a3, a4);
+    return func_08867150(game, holder->f0, index, source, screen, depth);
 }
 
 } // namespace gt::game

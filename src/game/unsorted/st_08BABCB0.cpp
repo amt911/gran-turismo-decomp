@@ -22,9 +22,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// Tail-calls 0x08894CC8 with a1 = sign-extended 16-bit (a2 - a1); a0 and a2 pass through unchanged.
-GT_FUNCTION(0x08BABCB0u, func_08BABCB0, Void, (Game &game, Ptr<Object_08894B70> first, u32 a1, u32 third)) {
-    const u32 delta = third - a1;
+// Tail-calls 0x08894CC8 with base = sign-extended 16-bit (a2 - base); a0 and a2 pass through unchanged.
+GT_FUNCTION(0x08BABCB0u, func_08BABCB0, Void, (Game &game, Ptr<Object_08894B70> first, u32 base, u32 third)) {
+    const u32 delta = third - base;
     func_08894CC8(game, first, static_cast<u32>(static_cast<s32>(static_cast<s16>(delta))));
 }
 
@@ -45,13 +45,13 @@ GT_FUNCTION(0x08BAC038u, func_08BAC038, Float, (Game &)) {
 }
 
 // Copies three floats from a1 (f0, f1, f2 = at +0, +4, +8) and 1.0f into a 16-byte stack block, then calls 0x08B5A7F0 with a1 = that block.
-GT_FUNCTION(0x08BAC1E8u, func_08BAC1E8, Void, (Game &game, u32 a0, Ptr<Object_08BAC1E8_1> source)) {
+GT_FUNCTION(0x08BAC1E8u, func_08BAC1E8, Void, (Game &game, u32 vector, Ptr<Object_08BAC1E8_1> source)) {
     GT_FRAME(0x20u);
     put_float(game, frame.at(0x0u), source->f0);
     put_float(game, frame.at(0x4u), source->f4);
     put_float(game, frame.at(0x8u), source->f8);
     put_float(game, frame.at(0xCu), 1.0f);
-    render::transform_vector(game, a0, frame.at(0x0u));
+    render::transform_vector(game, vector, frame.at(0x0u));
 }
 
 // Copies the words of [a0, a1) that differ from *a3 into a2, advancing a2 for each; returns the final a2 (or the initial a2 when a0 == a1).
@@ -133,10 +133,10 @@ GT_FUNCTION(0x08BB8A38u, func_08BB8A38, Word, (Game &game, Ptr<s16> source, Ptr<
 }
 
 // Linearly interpolates between f12 (start) and f13 (end): calls 0x08B1ED60(start, end), passes its v0 to
-// 0x08B1EFF8 as a0, returns start + factor * (end - start).
-GT_FUNCTION(0x08BB9130u, func_08BB9130, Float, (Game &game, u32 a0, float start, float end)) {
+// 0x08B1EFF8 as self, returns start + factor * (end - start).
+GT_FUNCTION(0x08BB9130u, func_08BB9130, Float, (Game &game, u32 self, float start, float end)) {
     GT_FRAME(0x20u);
-    const u32 factor_index = func_08B1ED60(game, a0);
+    const u32 factor_index = func_08B1ED60(game, self);
     const float factor = func_08B1EFF8(game, factor_index);
     return start + psp_mul(factor, end - start);
 }

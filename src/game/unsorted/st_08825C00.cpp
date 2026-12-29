@@ -65,13 +65,12 @@ GT_FUNCTION(0x08835168u, func_08835168, Void, (Game &game, Ptr<Object_088350E4> 
 // One-time initialisation: if the flag byte at 0x08CE2C20 is zero, calls 0x08930864 and 0x08930844 and sets it to 1.
 // v0 holds the flag byte when it was already set, else the result of the last call.
 GT_FUNCTION(0x0883A45Cu, MSpecDB_loadMenuInfo, Word, (Game &game)) {
-    u32 result = 0u;
     constexpr u32 kFlag = &g_08CE2C20;
     GT_FRAME(0x10u);
     const u32 state = u8_at(game, kFlag);
     if (state != 0u) return state;
     func_08930864(game);
-    result = func_08930844(game);
+    const u32 result = func_08930844(game);
     put8(game, kFlag, 1u);
     return result;
 }

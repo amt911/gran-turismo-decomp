@@ -32,16 +32,16 @@ bool release_string(Game &game, u32 text, u32 empty, u32 free_function, u32 scra
 
 // 0x08AA0134 (a0 = name, f12 = value): when the name is accepted, builds the object for it and stores the value.
 GT_FUNCTION(0x08AA0134u, func_08AA0134, Word, (Game &game, u32 name, float value)) {
-    float kept_f20 = 0.0f;
+    float preserved_value = 0.0f;
     constexpr u32 kEmptyRep = &g_08D74FD0;
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A69B3C, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     // The original keeps `value` in $f20 across its calls and saves the caller's $f20 in the frame.
-    const float saved_f20 = kept_f20;
-    put(game, frame.at(0x40u), std::bit_cast<u32>(saved_f20));
-    kept_f20 = value;
+    const float caller_preserved_value = preserved_value;
+    put(game, frame.at(0x40u), std::bit_cast<u32>(caller_preserved_value));
+    preserved_value = value;
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_8), name, frame.at(1u));
     const u32 accepted = func_08A69530(game, &local_8);
     release_string(game, local_8, kEmptyRep, 0x08B8542Cu, frame.at(0u));
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08AA0134u, func_08AA0134, Word, (Game &game, u32 name, float value
         gt_core_holder_destroy(game, frame.at(0x10u));
         gt_core_holder_destroy(game, &local_C);
     }
-    kept_f20 = saved_f20;
+    preserved_value = caller_preserved_value;
     return stored;
 }
 

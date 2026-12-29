@@ -48,8 +48,8 @@ u32 find_dot_or_bracket(Game &game, u32 cursor) {
 }
 
 // 0x08AD9CD4: a jump-table scale (table at 0x08C90AD8, 18 entries): codes whose entry is 0x08AD9D00 scale a1 by 16, 0x08AD9D08 by 4,
-// 0x08AD9D10 return a3, any other entry (and any code of 0x12 or more) scale by 2.
-u32 scale_by_code(Game &game, u32 code, u32 value, u32 a3) {
+// 0x08AD9D10 return alternate_result, any other entry (and any code of 0x12 or more) scale by 2.
+u32 scale_by_code(Game &game, u32 code, u32 value, u32 alternate_result) {
     u32 result = 0u;
     if (!(code < 0x12u)) {
         return value << 1;
@@ -58,7 +58,7 @@ u32 scale_by_code(Game &game, u32 code, u32 value, u32 a3) {
     switch (entry) {
     case 0x08AD9D00u: result = value << 4; break;
     case 0x08AD9D08u: result = value << 2; break;
-    case 0x08AD9D10u: result = a3; break;
+    case 0x08AD9D10u: result = alternate_result; break;
     default: result = value << 1; break;
     }
     return result;
@@ -84,11 +84,11 @@ u32 has_wildcard(Game &game, u32 cursor) {
     return found;
 }
 
-// 0x08AE35BC: walks the chain from the node at +0x18 of a0 (links at +4; a node whose next link's word at +8 is negative ends the walk, the
+// 0x08AE35BC: walks the chain from the node at +0x18 of self (links at +4; a node whose next link's word at +8 is negative ends the walk, the
 // word being read even from address 8 for a null link) and returns 1 when a node's word at +8 equals a1, else 0.
-u32 chain_contains(Game &game, u32 a0, u32 wanted) {
+u32 chain_contains(Game &game, u32 self, u32 wanted) {
     u32 answer = 0u;
-    u32 node = word(game, a0 + 0x18u);
+    u32 node = word(game, self + 0x18u);
     if (static_cast<s32>(word(game, node + 8u)) < 0) node = 0u;
     while (node != 0u) {
         if (word(game, node + 8u) == wanted) {
@@ -132,12 +132,12 @@ GT_FUNCTION(0x08AD8BD0u, func_08AD8BD0, Word, (Game &game, Ptr<s8> cursor)) {
     return has_wildcard(game, cursor);
 }
 
-GT_FUNCTION(0x08AD9CD4u, func_08AD9CD4, Word, (Game &game, u32 code, u32 value, u32, u32 a3)) {
-    return scale_by_code(game, code, value, a3);
+GT_FUNCTION(0x08AD9CD4u, func_08AD9CD4, Word, (Game &game, u32 code, u32 value, u32, u32 alternate_result)) {
+    return scale_by_code(game, code, value, alternate_result);
 }
 
-GT_FUNCTION(0x08AE35BCu, func_08AE35BC, Word, (Game &game, Ptr<Object_08AE3158> a0, u32 wanted)) {
-    return chain_contains(game, a0, wanted);
+GT_FUNCTION(0x08AE35BCu, func_08AE35BC, Word, (Game &game, Ptr<Object_08AE3158> self, u32 wanted)) {
+    return chain_contains(game, self, wanted);
 }
 
 GT_FUNCTION(0x08B18B58u, func_08B18B58, Word, (Game &game, Ptr<s8> cursor)) {

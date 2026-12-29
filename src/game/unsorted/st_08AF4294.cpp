@@ -55,9 +55,9 @@ GT_FUNCTION(0x08AF4580u, func_08AF4580, Void, (Game &game, Ptr<Object_08872548_1
 }
 
 // index = 0x08AF5668(self); returns 0 when index is negative, else self[+0x9C] + index * 128.
-GT_FUNCTION(0x08AF569Cu, func_08AF569C, Word, (Game &game, Ptr<Object_088A7C20> self, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08AF569Cu, func_08AF569C, Word, (Game &game, Ptr<Object_088A7C20> self, u32 key, u32 second, u32 third)) {
     GT_FRAME(0x10u);
-    const u32 index = func_08AF5668(game, self, a1, a2, a3);
+    const u32 index = func_08AF5668(game, self, key, second, third);
     if (signed_of(index) < 0) {
         return 0u;
     }

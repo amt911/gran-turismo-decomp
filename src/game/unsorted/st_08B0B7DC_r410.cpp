@@ -34,16 +34,15 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08B0B7DC_r410;
 
-// (record, a1, a2, a3 = mode byte): calls 0x08B0F840 with a2 as its third argument, a zero 2-word value as the
-// fourth, `a3 & 0xFF` as t0 and no ranges.
-GT_FUNCTION(0x08B0F8F0u, func_08B0F8F0, Word, (Game &game, u32 a0, u32 a1, Ptr<Object_08B0F840_3> a2, u32 a3)) {
-    const u32 mode = a3 & 0xFFu;
+// 0x08B0F840 with a zero two-word value, the given ranges and the low byte of `mode_word` as the mode.
+GT_FUNCTION(0x08B0F8F0u, func_08B0F8F0, Word, (Game &game, u32 first, u32 second, Ptr<Object_08B0F840_3> ranges, u32 mode_word)) {
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
-    GT_LOCAL(Object_08B0F840_2, local_0, 0u);
+    GT_LOCAL(Object_08B0F840_2, zero_value, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x10u}});
-    local_0.f0 = 0u;
-    local_0.f4 = 0u;
-    return func_08B0F840(game, a0, a1, &local_0, a2, mode);
+    zero_value.f0 = 0u;
+    zero_value.f4 = 0u;
+    return func_08B0F840(game, first, second, &zero_value, ranges, mode);
 }
 
 } // namespace gt::game

@@ -87,7 +87,6 @@ GT_FUNCTION(0x088C22C8u, func_088C22C8, Void, (Game &game, Ptr<Object_088BBA00_1
         }
     }
     const float answer_2 = func_088BEC3C(game, self);
-    const float kept = answer_2;
     if (self->f24->f12 != 0u) {
         const Ptr<Object_088B8F38_1> counter = self->f2C;
         counter->f0 &= ~1u;
@@ -126,9 +125,8 @@ GT_FUNCTION(0x088C22C8u, func_088C22C8, Void, (Game &game, Ptr<Object_088BBA00_1
     func_088C10B0(game, self, pointer_cast<Object_088C10B0_1>(&buffer));
     bits(local_0) = 0u;
     const float answer_3 = func_088BE248(game, self, pointer_cast<Vector4>(&buffer), &local_0);
-    const float scaled = answer_3;
-    func_088BC000(game, self, scaled);
-    func_088C12B0(game, self, &buffer, first, kept, local_0);
+    func_088BC000(game, self, answer_3);
+    func_088C12B0(game, self, &buffer, first, answer_2, local_0);
 }
 
 } // namespace gt::game

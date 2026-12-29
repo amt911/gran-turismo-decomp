@@ -62,15 +62,15 @@ using namespace structured;
 using namespace st_08979060;
 
 // Two-argument native: passes the two entries' values to `combine` and stores its float answer as a new object in *out.
-static u32 combine_entries_342(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 combine) {
-    const u32 out = a0;
-    const u32 count = a2;
-    const u32 entries = a3;
+static u32 combine_entries_342(Game &game, u32 value, u32 source, u32 argument_count, u32 entry_array, u32 combine) {
+    const u32 out = value;
+    const u32 count = argument_count;
+    const u32 entries = entry_array;
     GT_FRAME(0x30u);
     if (count != 2u) return 2u;
     GT_LOCAL(u32, holder, 4u);
     GT_LOCAL(u32, created, 0u);
-    func_08978000(game, &holder, a1);
+    func_08978000(game, &holder, source);
     const u32 self = holder;
     if (self == 0u) gt_core_null_object_check(game);
     const u32 first = entry_value_342(game.rt, game.ctx, entries);
@@ -82,17 +82,14 @@ static u32 combine_entries_342(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 c
     return gt_core_holder_destroy(game, &holder);
 }
 
-// Property accessor for the signed halfword at +0x176: with no arguments (a2 == 0) returns it as a new integer in *a0,
-// with one (a2 == 1) sets it from the object in *a3.
-GT_FUNCTION(0x08979060u, func_08979060, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 out = a0;
-    const u32 count = a2;
-    const u32 entries = a3;
+// Property accessor for the signed halfword at +0x176: with no arguments returns it as a new integer in *out,
+// with one sets it from the object in the argument list.
+GT_FUNCTION(0x08979060u, func_08979060, Word, (Game &game, u32 out, u32 source, u32 count, u32 entries)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 4u);
     if (count == 0u) {
         GT_LOCAL(u32, created, 0u);
-        func_08978000(game, &holder, a1);
+        func_08978000(game, &holder, source);
         const Ptr<Object_08979060_self> self = holder;
         if (self == 0u) gt_core_null_object_check(game);
         adhoc_new_integer_object(game, address_of(created), static_cast<u32>(self->f176));
@@ -101,7 +98,7 @@ GT_FUNCTION(0x08979060u, func_08979060, Word, (Game &game, u32 a0, u32 a1, u32 a
         return gt_core_holder_destroy(game, &holder);
     }
     if (count != 1u) return 1u;
-    func_08978000(game, &holder, a1);
+    func_08978000(game, &holder, source);
     const Ptr<Object_08979060_self_v2> self = holder;
     if (self == 0u) gt_core_null_object_check(game);
     const u32 value = entry_value_342(game.rt, game.ctx, entries);
@@ -109,22 +106,22 @@ GT_FUNCTION(0x08979060u, func_08979060, Word, (Game &game, u32 a0, u32 a1, u32 a
     return gt_core_holder_destroy(game, &holder);
 }
 
-// Native of two arguments (a0 = result holder, a2 = argument count, a3 = arguments): the float from 0x089771F4.
-GT_FUNCTION(0x0897930Cu, MUpdateContext_getPadAnalogChannel, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    return combine_entries_342(game, a0, a1, a2, a3, 0x089771F4u);
+// Native of two arguments: the float from 0x089771F4, put in the result holder `out`.
+GT_FUNCTION(0x0897930Cu, MUpdateContext_getPadAnalogChannel, Word, (Game &game, u32 out, u32 source, u32 count, u32 entries)) {
+    return combine_entries_342(game, out, source, count, entries, 0x089771F4u);
 }
 
-// Native of two arguments (a0 = result holder, a2 = argument count, a3 = arguments): the float from 0x08977290.
-GT_FUNCTION(0x08979410u, MUpdateContext_getLastPadAnalogChannel, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    return combine_entries_342(game, a0, a1, a2, a3, 0x08977290u);
+// Native of two arguments: the float from 0x08977290, put in the result holder `out`.
+GT_FUNCTION(0x08979410u, MUpdateContext_getLastPadAnalogChannel, Word, (Game &game, u32 out, u32 source, u32 count, u32 entries)) {
+    return combine_entries_342(game, out, source, count, entries, 0x08977290u);
 }
 
 // With at least one argument (a2 > 0), passes the value of the first one (a3) to 0x089798C0 on the current object.
-GT_FUNCTION(0x08979910u, MUpdateContext_removeTickCallback, Void, (Game &game, u32, u32 a1, s32 count, u32 entries)) {
+GT_FUNCTION(0x08979910u, MUpdateContext_removeTickCallback, Void, (Game &game, u32, u32 source, s32 count, u32 entries)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
     GT_LOCAL(u32, holder, 0u);
-    func_08978000(game, &holder, a1);
+    func_08978000(game, &holder, source);
     const u32 self = holder;
     if (self == 0u) gt_core_null_object_check(game);
     const u32 value = entry_value_342(game.rt, game.ctx, entries);
@@ -170,10 +167,10 @@ GT_FUNCTION(0x08979A6Cu, func_08979A6C, Word, (Game &game, Ptr<Object_089771F4> 
     return func_08A5BC6C(game);
 }
 
-// Constructor from a 3x3 float matrix a1: base 0x08A76ACC, vtable 0x08CB8E48, then copies the matrix to +0x14, column by column.
-GT_FUNCTION(0x0897D76Cu, func_0897D76C, Void, (Game &game, Ptr<Object_0897D76C> a0, u32 a1)) {
-    const Ptr<Object_0897D76C> self = a0;
-    const u32 source = a1;
+// Constructor from a 3x3 float matrix source_matrix: base 0x08A76ACC, vtable 0x08CB8E48, then copies the matrix to +0x14, column by column.
+GT_FUNCTION(0x0897D76Cu, func_0897D76C, Void, (Game &game, Ptr<Object_0897D76C> value, u32 source_matrix)) {
+    const Ptr<Object_0897D76C> self = value;
+    const u32 source = source_matrix;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CB8E48;
@@ -221,12 +218,12 @@ GT_FUNCTION(0x0897E404u, func_0897E404, Void, (Game &game, Ptr<Object_0897E2E0> 
 }
 
 // Stores in the holder a0 the object 0x08A6D2D4 builds from a temporary string made by 0x0897F134.
-GT_FUNCTION(0x0897FDE0u, func_0897FDE0, Word, (Game &game, u32 out, u32 a1)) {
+GT_FUNCTION(0x0897FDE0u, func_0897FDE0, Word, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, holder, 4u);
     GT_LOCAL(u32, text, 8u);
     GT_LOCAL(u32, created, 0xCu);
-    func_0897E844(game, address_of(holder), a1);
+    func_0897E844(game, address_of(holder), source);
     const Ptr<Object_0897E2E0> self = holder;
     if (self == 0u) gt_core_null_object_check(game);
     func_0897F134(game, address_of(text), self);
@@ -237,16 +234,14 @@ GT_FUNCTION(0x0897FDE0u, func_0897FDE0, Word, (Game &game, u32 out, u32 a1)) {
     return gt_core_holder_destroy(game, &holder);
 }
 
-// Property accessor for the float at +0x1B0: with no arguments (a2 <= 0) returns it as a new float in *a0, else sets
-// the fields at +0x134 / +0x1B0 (and the flag at +0x1B4) from virtual +0x54 of the object in *a3.
-GT_FUNCTION(0x08981718u, func_08981718, Word, (Game &game, u32 a0, u32 a1, s32 count, Ptr<Object_08981718_3> a3)) {
-    const u32 out = a0;
-    const Ptr<Object_08981718_3> entries = a3;
+// Property accessor for the float at +0x1B0: with no arguments (count <= 0) returns it as a new float in *out, else sets
+// the fields at +0x134 / +0x1B0 (and the flag at +0x1B4) from virtual +0x54 of the object in the argument list.
+GT_FUNCTION(0x08981718u, func_08981718, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_08981718_3> entries)) {
     GT_FRAME(0x20u);
     if (count <= 0) {
         GT_LOCAL(u32, holder, 4u);
         GT_LOCAL(u32, created, 8u);
-        func_0897E844(game, address_of(holder), a1);
+        func_0897E844(game, address_of(holder), source);
         const Ptr<Object_08981718_self> self = holder;
         if (self == 0u) gt_core_null_object_check(game);
         adhoc_new_float_object(game, address_of(created), self->f1B0);
@@ -260,7 +255,7 @@ GT_FUNCTION(0x08981718u, func_08981718, Word, (Game &game, u32 a0, u32 a1, s32 c
         return gt_core_holder_destroy(game, &holder);
     }
     GT_LOCAL(u32, holder, 0u);
-    func_0897E844(game, address_of(holder), a1);
+    func_0897E844(game, address_of(holder), source);
     const Ptr<Object_08981718_self_v2> self = holder;
     if (self == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08981718_object> object = entries->f0;

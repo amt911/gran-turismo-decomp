@@ -223,9 +223,9 @@ GT_FUNCTION(0x0897F134u, func_0897F134, Void, (Game &game, u32 self, Ptr<Object_
 }
 
 // Constructor of a0: base constructor 0x089ECAE0, its vtable, an empty string at +0x30 and zero at +0x34.
-GT_FUNCTION(0x08985EE8u, func_08985EE8, Word, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_08985EE8_1> a1)) {
+GT_FUNCTION(0x08985EE8u, func_08985EE8, Word, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_08985EE8_1> holder)) {
     GT_FRAME(0x10u);
-    func_089ECAE0(game, pointer_cast<Object_089EC798>(self), a1);
+    func_089ECAE0(game, pointer_cast<Object_089EC798>(self), holder);
     self->f0 = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
     self->f30 = &g_08D74FDC;
     self->f34 = 0u;
@@ -257,9 +257,9 @@ GT_FUNCTION(0x089893A4u, func_089893A4, Word, (Game &game, Ptr<Object_089893A4> 
     return func_089CC068(game, member);
 }
 
-// Assigns a1 to the member at a0 + 0x100: 0x089641C4 and then the word at +0x10, unless a1 is that member itself.
-GT_FUNCTION(0x089899A8u, func_089899A8, Void, (Game &game, Ptr<Object_089899A8> a0, Ptr<Object_089899A8_1> source)) {
-    const Ptr<Object_089899A8_member> member = address_of(a0->f100);
+// Assigns a1 to the member at self + 0x100: 0x089641C4 and then the word at +0x10, unless a1 is that member itself.
+GT_FUNCTION(0x089899A8u, func_089899A8, Void, (Game &game, Ptr<Object_089899A8> self, Ptr<Object_089899A8_1> source)) {
+    const Ptr<Object_089899A8_member> member = address_of(self->f100);
     GT_FRAME(0x10u);
     if (source != member) {
         func_089641C4(game, member, source);

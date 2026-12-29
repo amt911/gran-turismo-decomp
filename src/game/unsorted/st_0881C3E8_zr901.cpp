@@ -21,7 +21,6 @@ using namespace structured;
 // Sets up a script object (argument 0): runs its virtual +0x108 on the string at 0x08C98F48, keeps a weak reference in
 // +0x38 to what 0x08A76A94 returns, then registers its names and callbacks.
 GT_FUNCTION(0x0881C3E8u, func_0881C3E8, Word, (Game &game, Ptr<Object_08808D54> script)) {
-    u32 result = 0u;
     struct Entry {
         u32 name;
         u32 callback;
@@ -86,7 +85,7 @@ GT_FUNCTION(0x0881C3E8u, func_0881C3E8, Word, (Game &game, Ptr<Object_08808D54> 
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, script + 0x38u, object);
     func_08B8850C(game, script, &g_08CF6F14, 0x0881CD84u);
-    result = func_08B8A004(game, script, table_08CF6F24, 0x0881BE7Cu);
+    u32 result = func_08B8A004(game, script, table_08CF6F24, 0x0881BE7Cu);
     for (const Entry &entry : methods) result = func_08B87108(game, script, entry.name, entry.callback);
     for (const Entry &entry : paired_methods) result = func_08B878E8(game, script, entry.name, entry.callback, entry.callback);
     return result;

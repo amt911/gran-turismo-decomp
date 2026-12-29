@@ -25,17 +25,17 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08AD8464;
 
-// Allocates a block descriptor for handle -1 (a = buffer, b = size, c = arg) and answers what 0x08ADA094 returns.
-GT_FUNCTION(0x08ADA488u, func_08ADA488, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+// Asks 0x08ADA094 for a block for handle -1 with this buffer, size and tag, and answers what it returns.
+GT_FUNCTION(0x08ADA488u, func_08ADA488, Word, (Game &game, u32 buffer, u32 size, u32 tag)) {
     GT_FRAME(0x10u);
-    return func_08ADA094(game, 0xFFFFFFFFu, a0, a1, a2);
+    return func_08ADA094(game, 0xFFFFFFFFu, buffer, size, tag);
 }
 
 // Looks up the record for 0x08C90C4C with 0x08AD9E74; rounds its +0x1C up to a multiple of `step` and +0x20 less that
 // growth down to a multiple of `round`, storing step/round/aligned/base at +0x30/+0x34/+0x28/+0x2C.
-GT_FUNCTION(0x08ADA644u, func_08ADA644, Word, (Game &game, u32 a0, u32 step, u32 round)) {
+GT_FUNCTION(0x08ADA644u, func_08ADA644, Word, (Game &game, u32 index, u32 step, u32 round)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADA094_source> record = func_08AD9E74(game, a0, text_08C90C4C);
+    const Ptr<Object_08ADA094_source> record = func_08AD9E74(game, index, text_08C90C4C);
     if (record == 0u) return record;
     const u32 offset = record->f1C;
     u32 aligned = offset;

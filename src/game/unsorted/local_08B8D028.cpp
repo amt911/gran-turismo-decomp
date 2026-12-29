@@ -47,18 +47,18 @@ u32 insert_aux(Game &game, u32 vec, u32 position, u32 value, const InsertAux &k)
         const u32 last = finish - k.bytes;
         const u32 count = static_cast<u32>(static_cast<s32>((last - position)) >> (k.shift));
         put(game, vec + 0x4u, finish + k.bytes);
-        u32 v0;
-        u32 v1;
+        u32 value_low;
+        u32 value_high;
         if (k.bytes == 2u) {
-            v0 = u8_at(game, value + 0x0u);
-            v1 = u8_at(game, value + 0x1u);
+            value_low = u8_at(game, value + 0x0u);
+            value_high = u8_at(game, value + 0x1u);
         } else {
-            v0 = word(game, value + 0x0u);
-            v1 = word(game, value + 0x4u);
+            value_low = word(game, value + 0x0u);
+            value_high = word(game, value + 0x4u);
         }
         u32 to = last;
         u32 from = last;
-        result = last - position;  // v0 when nothing moves; else the last word (8 bytes) or high byte (2 bytes) moved
+        result = last - position;  // value_low when nothing moves; else the last word (8 bytes) or high byte (2 bytes) moved
         for (u32 i = 0u; static_cast<s32>(count) > 0 && i < count; ++i) {
             from -= k.bytes;
             move_one(from, to);
@@ -66,11 +66,11 @@ u32 insert_aux(Game &game, u32 vec, u32 position, u32 value, const InsertAux &k)
             to -= k.bytes;
         }
         if (k.bytes == 2u) {
-            put8(game, position + 0x0u, v0);
-            put8(game, position + 0x1u, v1);
+            put8(game, position + 0x0u, value_low);
+            put8(game, position + 0x1u, value_high);
         } else {
-            put(game, position + 0x0u, v0);
-            put(game, position + 0x4u, v1);
+            put(game, position + 0x0u, value_low);
+            put(game, position + 0x4u, value_high);
         }
         return result;
     }
@@ -130,29 +130,29 @@ void insert_aux_void(Game &game, u32 vec, u32 position, u32 value, const InsertA
         const u32 last = finish - k.bytes;
         const u32 count = static_cast<u32>(static_cast<s32>((last - position)) >> (k.shift));
         put(game, vec + 0x4u, finish + k.bytes);
-        u32 v0;
-        u32 v1;
+        u32 value_low;
+        u32 value_high;
         if (k.bytes == 2u) {
-            v0 = u8_at(game, value + 0x0u);
-            v1 = u8_at(game, value + 0x1u);
+            value_low = u8_at(game, value + 0x0u);
+            value_high = u8_at(game, value + 0x1u);
         } else {
-            v0 = word(game, value + 0x0u);
-            v1 = word(game, value + 0x4u);
+            value_low = word(game, value + 0x0u);
+            value_high = word(game, value + 0x4u);
         }
         u32 to = last;
         u32 from = last;
-          // v0 when nothing moves; else the last word (8 bytes) or high byte (2 bytes) moved
+          // value_low when nothing moves; else the last word (8 bytes) or high byte (2 bytes) moved
         for (u32 i = 0u; static_cast<s32>(count) > 0 && i < count; ++i) {
             from -= k.bytes;
             move_one(from, to);
             to -= k.bytes;
         }
         if (k.bytes == 2u) {
-            put8(game, position + 0x0u, v0);
-            put8(game, position + 0x1u, v1);
+            put8(game, position + 0x0u, value_low);
+            put8(game, position + 0x1u, value_high);
         } else {
-            put(game, position + 0x0u, v0);
-            put(game, position + 0x4u, v1);
+            put(game, position + 0x0u, value_low);
+            put(game, position + 0x4u, value_high);
         }
         return;
     }

@@ -104,9 +104,9 @@ GT_FUNCTION(0x088DF220u, func_088DF220, Void, (Game &game, Ptr<Object_08865F04_2
 }
 
 // Copies to `out` (a2) the four words that record `index` (a1) of object a0 answers through its child's virtual
-// getter (+0x40 when the flag a3 is set, else +0x38). Returns 1, or 0 when the index or the child is missing.
-GT_FUNCTION(0x088E060Cu, func_088E060C, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index, u32 out, u32 a3)) {
-    const u32 flag = a3 & 0xFFu;
+// getter (+0x40 when the flag flag_word is set, else +0x38). Returns 1, or 0 when the index or the child is missing.
+GT_FUNCTION(0x088E060Cu, func_088E060C, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index, u32 out, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     if (signed_of(index) < 0 || !(signed_of(index) < signed_of(func_088D9F80(game, object)))) {
         return 0u;

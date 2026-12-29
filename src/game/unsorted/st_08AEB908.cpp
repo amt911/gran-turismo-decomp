@@ -38,18 +38,18 @@ GT_FUNCTION(0x08AEB930u, func_08AEB930, Void, (Game &game, Ptr<u32> handle)) {
 
 // Asks 0x08AEDA20(0x08C92364, a1) for an object; when it returns one, stores min(a1, 0x4000) (1 when a1 <= 0)
 // at its +0x60A4 as a halfword and returns that value, else returns 0.
-GT_FUNCTION(0x08AEDBF8u, func_08AEDBF8, Void, (Game &game, u32 a0, Ptr<Object_08AEDBF8_1> count)) {
+GT_FUNCTION(0x08AEDBF8u, func_08AEDBF8, Void, (Game &game, u32 index, Ptr<Object_08AEDBF8_1> count)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AEDA20_result> object = func_08AEDA20(game, a0, text_08C92364);
+    const Ptr<Object_08AEDA20_result> object = func_08AEDA20(game, index, text_08C92364);
     if (object == 0u) return;
     const Ptr<Object_08AEDBF8_1> value = signed_of(count) <= 0 ? Ptr<Object_08AEDBF8_1>(1u) : Ptr<Object_08AEDBF8_1>(signed_of(count) < 0x4000 ? count : Ptr<Object_08AEDBF8_1>(0x4000u));
     object->f60A4 = value;
 }
 
-// Asks 0x08AEDA20(a0, 0) for an object and returns the 64-bit value at its +0x60A8 (0 when there is none).
-GT_FUNCTION(0x08AEDCF4u, func_08AEDCF4, DoubleWord, (Game &game, u32 a0)) {
+// Asks 0x08AEDA20(index, 0) for an object and returns the 64-bit value at its +0x60A8 (0 when there is none).
+GT_FUNCTION(0x08AEDCF4u, func_08AEDCF4, DoubleWord, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AEDA20_result> object = func_08AEDA20(game, a0, 0u);
+    const Ptr<Object_08AEDA20_result> object = func_08AEDA20(game, index, 0u);
     if (object == 0u) {
         return pair(0u, 0u);
     }
@@ -63,11 +63,11 @@ GT_FUNCTION(0x08AEF1A8u, func_08AEF1A8, Void, (Game &game, u32 index)) {
     entry->f4 = value;
 }
 
-// Calls 0x08AEFD90(a0, 0x08C926AC) and returns the word at its result + 0x20 minus the word at + 0x24, or -1 when it
+// Calls 0x08AEFD90(index, 0x08C926AC) and returns the word at its result + 0x20 minus the word at + 0x24, or -1 when it
 // returns null.
-GT_FUNCTION(0x08AF0978u, func_08AF0978, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08AF0978u, func_08AF0978, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AF0978_object> object = func_08AEFD90(game, a0, text_08C926AC);
+    const Ptr<Object_08AF0978_object> object = func_08AEFD90(game, index, text_08C926AC);
     if (object == 0u) {
         return 0xFFFFFFFFu;
     }

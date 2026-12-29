@@ -24,29 +24,29 @@ GT_FUNCTION(0x08A695F0u, func_08A695F0, Word, (Game &game)) {
 }
 
 // Loads the field at +0x14 of the object, then the word at +4 of that field, and forwards it to 0x08B77BF4.
-GT_FUNCTION(0x08A695FCu, func_08A695FC, DoubleWord, (Game &game, Ptr<Object_08A695FC> a0)) {
-    const Ptr<Object_08A695FC_field> field = a0->f14;
+GT_FUNCTION(0x08A695FCu, func_08A695FC, DoubleWord, (Game &game, Ptr<Object_08A695FC> self)) {
+    const Ptr<Object_08A695FC_field> field = self->f14;
     const Ptr<Object_08838DA8_1> inner = field->f4;
     return func_08B77BF4(game, pointer_cast<u8>(inner));
 }
 
 // Creates a value through 0x08AACAF8(table 0x08CFF060), stores it at self, and when non-null hands it to 0x08A69638.
-GT_FUNCTION(0x08A69654u, func_08A69654, Void, (Game &game, Ptr<Object_08A69654> self, u32 a1)) {
+GT_FUNCTION(0x08A69654u, func_08A69654, Void, (Game &game, Ptr<Object_08A69654> self, u32 key)) {
     GT_FRAME(0x10u);
-    const u32 value = func_08AACAF8(game, &g_08CFF060, a1);
+    const u32 value = func_08AACAF8(game, &g_08CFF060, key);
     self->f0 = value;
     if (value != 0u) { frame.close(); func_08A69638(game, value); }
 }
 
 // Stores the node into the slot and takes a reference on it (0x08A69638) when it is not null.
-GT_FUNCTION(0x08A69798u, func_08A69798, Void, (Game &game, Ptr<Object_08A69798> a0, Ptr<Object_08A69798_1> node)) {
-    a0->f0 = node;
+GT_FUNCTION(0x08A69798u, func_08A69798, Void, (Game &game, Ptr<Object_08A69798> self, Ptr<Object_08A69798_1> node)) {
+    self->f0 = node;
     if (node != 0u) func_08A69638(game, pointer_cast<Object_08A69638>(node));
 }
 
 // Stores the node into the slot and takes a reference on it (0x08A69638) when it is not null.
-GT_FUNCTION(0x08A697B4u, func_08A697B4, Void, (Game &game, Ptr<Object_08A697B4> a0, u32 node)) {
-    a0->f0 = node;
+GT_FUNCTION(0x08A697B4u, func_08A697B4, Void, (Game &game, Ptr<Object_08A697B4> self, u32 node)) {
+    self->f0 = node;
     if (node != 0u) func_08A69638(game, node);
 }
 
@@ -79,8 +79,8 @@ GT_FUNCTION(0x08A69D84u, func_08A69D84, Word, (Game &game, Ptr<Object_08A695FC> 
 }
 
 // Returns *slot when null; otherwise tail-calls 0x08A69D3C with it (v0 holds the loaded pointer).
-GT_FUNCTION(0x08A6A220u, func_08A6A220, Void, (Game &game, Ptr<Object_08A6A220> a0)) {
-    const u32 object = a0->f0;
+GT_FUNCTION(0x08A6A220u, func_08A6A220, Void, (Game &game, Ptr<Object_08A6A220> self)) {
+    const u32 object = self->f0;
     if (object != 0u) func_08A69D3C(game, object);
 }
 
@@ -102,19 +102,19 @@ GT_FUNCTION(0x08A6B154u, func_08A6B154, Word, (Game &game)) {
 }
 
 // Calls 0x08A9FB90(object->+0x14, frame_zero) with a zeroed stack word and returns its result.
-GT_FUNCTION(0x08A6C004u, func_08A6C004, Word, (Game &game, Ptr<Object_08A6BF88> a0)) {
+GT_FUNCTION(0x08A6C004u, func_08A6C004, Word, (Game &game, Ptr<Object_08A6BF88> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08838DA8_1> object = a0->f14;
+    const Ptr<Object_08838DA8_1> object = self->f14;
     local_0 = 0u;
     return func_08A9FB90(game, object, &local_0);
 }
 
 // Calls 0x08A9FCD8(object->+0x14, frame_zero) with a zeroed stack word and returns its result.
-GT_FUNCTION(0x08A6C110u, func_08A6C110, Word, (Game &game, Ptr<Object_08A6BF88> a0)) {
+GT_FUNCTION(0x08A6C110u, func_08A6C110, Word, (Game &game, Ptr<Object_08A6BF88> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08838DA8_1> object = a0->f14;
+    const Ptr<Object_08838DA8_1> object = self->f14;
     local_0 = 0u;
     return func_08A9FCD8(game, object, &local_0);
 }

@@ -101,9 +101,9 @@ GT_FUNCTION(0x08B17738u, func_08B17738, Word, (Game &game)) {
     return func_08B17698(game, 1u, 0xFFFFu);
 }
 
-// Forwards the object at a1+0x50 to 0x08B17AB8 when there is one; returns the object (0 if absent).
-GT_FUNCTION(0x08B17AC8u, func_08B17AC8, Word, (Game &game, u32, Ptr<Object_08B17AC8_1> a1)) {
-    const u32 object = a1->f50;
+// Forwards the object at owner+0x50 to 0x08B17AB8 when there is one; returns the object (0 if absent).
+GT_FUNCTION(0x08B17AC8u, func_08B17AC8, Word, (Game &game, u32, Ptr<Object_08B17AC8_1> owner)) {
+    const u32 object = owner->f50;
     if (object != 0u) return func_08B17AB8(game, object);
     return object;
 }

@@ -104,11 +104,11 @@ GT_FUNCTION(0x08A7FA70u, func_08A7FA70, Word, (Game &game, u32 object, Ptr<Objec
 
 // Script method on the holder a0 with a2 arguments: with none, copies the object's +0x14 holder into a0; with one (a3),
 // calls the object's virtual +0xE8 on it. Any other count answers 1.
-GT_FUNCTION(0x08A80BECu, func_08A80BEC, Word, (Game &game, u32 self, u32 a1, u32 count, u32 value)) {
+GT_FUNCTION(0x08A80BECu, func_08A80BEC, Word, (Game &game, u32 self, u32 source, u32 count, u32 value)) {
     GT_FRAME(0x20u);
     if (count == 0u) {
         GT_LOCAL(u32, holder, 4u);
-        func_08A80BAC(game, &holder, a1);
+        func_08A80BAC(game, &holder, source);
         const Ptr<Object_08A80BEC_object> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         if (object + 0x14u != self) gt_core_holder_reset(game, self, object->f14);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A80BECu, func_08A80BEC, Word, (Game &game, u32 self, u32 a1, u32
     }
     if (count != 1u) return 1u;
     GT_LOCAL(u32, holder, 0u);
-    func_08A80BAC(game, &holder, a1);
+    func_08A80BAC(game, &holder, source);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xE8u, {object, value});

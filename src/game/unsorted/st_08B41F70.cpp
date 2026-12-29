@@ -14,23 +14,23 @@ namespace gt::game {
 
 using namespace structured;
 
-// For event kind 0x58 (argument 4): the child at +0xB0 gets the record (argument 3) through its virtual +0x50, then 0x08B41F70 and 0x08B402AC run.
-GT_FUNCTION(0x08B42060u, func_08B42060, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B42060_3> record, u32 kind, u32 a5, u32 a6, u32 a7)) {
+// For event kind 0x58: the child at +0xB0 gets the record through its virtual +0x50, then 0x08B41F70 and 0x08B402AC run.
+GT_FUNCTION(0x08B42060u, func_08B42060, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B42060_3> record, u32 kind, u32 extra_first, u32 extra_second, u32 extra_third)) {
     {
         GT_FRAME(0x10u);
         if (kind != 0x58u) return;
         const Ptr<Object_08B46270> child = self->fB0;
         const u32 method = child->f0->f50;
-        call_virtual(game, child, 0x50u, {child, record + 0x1Au, method, record, kind, a5, a6, a7});
+        call_virtual(game, child, 0x50u, {child, record + 0x1Au, method, record, kind, extra_first, extra_second, extra_third});
         func_08B41F70(game, self, record->f8);
     }
     func_08B402AC(game, self);
 }
 
-// For event kind 0xC (argument 4): tail-calls 0x08B41AF4 with the signed half-word at +8 of the record (argument 3).
-GT_FUNCTION(0x08B42100u, func_08B42100, Void, (Game &game, Ptr<Object_08B08450> a0, u32, u32, Ptr<Object_08B42100_3> a3, u32 a4)) {
-    if (a4 != 0xCu) return;
-    func_08B41AF4(game, a0, static_cast<u32>(a3->f8));
+// For event kind 0xC: calls 0x08B41AF4 with the signed half-word at +8 of the record.
+GT_FUNCTION(0x08B42100u, func_08B42100, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B42100_3> record, u32 kind)) {
+    if (kind != 0xCu) return;
+    func_08B41AF4(game, self, static_cast<u32>(record->f8));
 }
 
 // One past the highest item number: starts from (virtual +0x90) * (half-word +0x934), and in the first used list of the table at +0x454
@@ -83,8 +83,8 @@ GT_FUNCTION(0x08B42974u, func_08B42974, Word, (Game &game, Ptr<Object_08B08450> 
 }
 
 // When virtual +0xA4 is true and +0xA0 false, looks up a record and passes it with arguments 1-3 and the low byte of argument 4 to 0x08B40950.
-GT_FUNCTION(0x08B429D0u, func_08B429D0, Word, (Game &game, Ptr<Object_08B08450> self, u32 event, Ptr<u8> data, u32 size, u32 a4)) {
-    const u32 flag = a4 & 0xFFu;
+GT_FUNCTION(0x08B429D0u, func_08B429D0, Word, (Game &game, Ptr<Object_08B08450> self, u32 event, Ptr<u8> data, u32 size, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x70u);
     if (call_virtual(game, self, 0xA4u, {self}).v0 != 0u && call_virtual(game, self, 0xA0u, {self}).v0 == 0u) {
         GT_LOCAL(Object_08B3E788, record, 0u);
@@ -96,18 +96,18 @@ GT_FUNCTION(0x08B429D0u, func_08B429D0, Word, (Game &game, Ptr<Object_08B08450> 
     return 0u;
 }
 
-// For a 0x10-byte message (argument 4) with a timestamp at +8 (argument 3): finds the sender's slot by the key in arguments 6-7, answers it
-// with both clocks, sends it every matching item of the first used list, and finishes with event 0x4E26.
-GT_FUNCTION(0x08B43FC8u, func_08B43FC8, Void, (Game &game, Ptr<Object_08B08450> self, u32 a1, u32, Ptr<Object_08B43FC8_3> message, u32 a4, u32, u32 a6, u32 a7)) {
+// For a 0x10-byte message with a timestamp at +8: finds the sender's slot by the two key words, answers it with both clocks, sends it every
+// matching item of the first used list, and finishes with event 0x4E26.
+GT_FUNCTION(0x08B43FC8u, func_08B43FC8, Void, (Game &game, Ptr<Object_08B08450> self, u32 selector, u32, Ptr<Object_08B43FC8_3> message, u32 size, u32, u32 wanted_first, u32 wanted_second)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_0, 0u);
-    if (a4 != 0x10u) return;
-    const Ptr<Object_08B42618_1> slot = func_08B3F098(game, address_of(self->f8DC), a1, a6, a7);
+    if (size != 0x10u) return;
+    const Ptr<Object_08B42618_1> slot = func_08B3F098(game, address_of(self->f8DC), selector, wanted_first, wanted_second);
     if (slot == 0u) return;
     slot->f5 = 1u;
-    const GuestResult both = call_virtual(game, self, 0x8Cu, {self, 0u});
-    const u32 now_low = both.v0;
-    const u32 now_high = both.v1;
+    const GuestResult clock = call_virtual(game, self, 0x8Cu, {self, 0u});
+    const u32 now_low = clock.v0;
+    const u32 now_high = clock.v1;
 
     const u32 sent_low = message->f8;
     const u32 sent_high = message->fC;

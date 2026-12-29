@@ -128,9 +128,9 @@ GT_FUNCTION(0x088A76F8u, func_088A76F8, Word, (Game &game, Ptr<Object_088A76F8> 
     return left->f4D0 == right->f4D0 ? 1u : 0u;
 }
 
-// Asks the object at +0xC of a0 (0x089559D0, zero float argument, a1 passed on), or answers 0.0 without one.
-GT_FUNCTION(0x088A8F08u, func_088A8F08, Float, (Game &game, Ptr<Object_08899D84> a0)) {
-    const Ptr<Car> object = a0->fC;
+// Asks the object at +0xC of self (0x089559D0, zero float argument, a1 passed on), or answers 0.0 without one.
+GT_FUNCTION(0x088A8F08u, func_088A8F08, Float, (Game &game, Ptr<Object_08899D84> self)) {
+    const Ptr<Car> object = self->fC;
     if (object != 0u) return func_089559D0(game, object, 0.0f);
     return 0.0f;
 }

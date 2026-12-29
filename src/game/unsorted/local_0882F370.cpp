@@ -20,14 +20,14 @@ struct LookupInsert {
 
 } // namespace
 
-// 0x0882F370 (a0 = the destination): 0x088297A8(sp + 4, a1), 0x088294D0(object), destroyed, 0x0885FCA4(object) and
+// 0x0882F370 (a0 = the destination): 0x088297A8(sp + 4, source), 0x088294D0(object), destroyed, 0x0885FCA4(object) and
 // 0x08A97A6C(sp, value) assigning into *a0.
-GT_FUNCTION(0x0882F370u, MOrganizer_synchronizedManagement, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x0882F370u, MOrganizer_synchronizedManagement, Word, (Game &game, u32 destination, u32 source)) {
     const LookupInsert & plan = {0x088297A8u, 0x088294D0u, 0x0885FCA4u, 0x08A97A6Cu, text_08C9A2F8};
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    call_address(game, plan.create, {address_of(temporary), a1});
+    call_address(game, plan.create, {address_of(temporary), source});
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 found = call_address(game, plan.lookup, {object}).v0;

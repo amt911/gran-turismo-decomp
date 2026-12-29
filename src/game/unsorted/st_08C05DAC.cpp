@@ -117,10 +117,7 @@ GT_FUNCTION(0x08C1FC90u, func_08C1FC90, Word, (Game &game, Ptr<Object_08A61C58_1
     }
 
     u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2) * 0xAAAAAAABu;
-    if (size == 0x15555555u) {
-        const u32 answer = static_cast<u32>(func_08B5ADDC(game, text_08CB026C));
-        size = answer;
-    }
+    if (size == 0x15555555u) size = static_cast<u32>(func_08B5ADDC(game, text_08CB026C));
     const u32 capacity = size == 0u ? 1u : size * 2u;
     const u32 bytes = size != 0u && capacity < size ? 0xFFFFFFFCu : capacity * 12u;
     const Ptr<Object_08C1FC40> storage = func_08A5BC20(game, bytes, 4u);

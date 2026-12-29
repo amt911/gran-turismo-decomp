@@ -46,9 +46,9 @@ GT_FUNCTION(0x089E80A4u, func_089E80A4, Word, (Game &game, Ptr<Object_0899AFCC> 
 }
 
 // Writes the floats f12 and f13 at +0x18 and +0x1C of the record of `self` that 0x089E4DE0 picks, when its index is in range.
-GT_FUNCTION(0x089E8238u, func_089E8238, Void, (Game &game, Ptr<Object_089699D8> self, u32 a1, u32 a2, float first, float second)) {
+GT_FUNCTION(0x089E8238u, func_089E8238, Void, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row, float first, float second)) {
     GT_FRAME(0x20u);
-    const s32 index = signed_of(func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), a1, a2));
+    const s32 index = signed_of(func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), index_word, row));
     if (index < 0) return;
     if (index >= signed_of(func_089E6B00(game, self))) {
         return;
@@ -60,9 +60,9 @@ GT_FUNCTION(0x089E8238u, func_089E8238, Void, (Game &game, Ptr<Object_089699D8> 
 }
 
 // Writes the floats f12 and f13 at +0x10 and +0x14 of the record of `self` that 0x089E4DE0 picks, when its index is in range.
-GT_FUNCTION(0x089E82BCu, func_089E82BC, Void, (Game &game, Ptr<Object_089699D8> self, u32 a1, u32 a2, float first, float second)) {
+GT_FUNCTION(0x089E82BCu, func_089E82BC, Void, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row, float first, float second)) {
     GT_FRAME(0x20u);
-    const s32 index = signed_of(func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), a1, a2));
+    const s32 index = signed_of(func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), index_word, row));
     if (index < 0) return;
     if (index >= signed_of(func_089E6B00(game, self))) {
         return;

@@ -25,13 +25,13 @@ using namespace structured;
 // With a3 (the size) under 0x44 clears the two words at a0. Otherwise prepares a2 through 0x08AC1EAC when set, stores a2
 // at a0, takes a 0x14-byte block with vtable 0x08CD65C0 and a2 as its data, links it at a0 + 4 and calls 0x08B8E380 on
 // a0 + 4. Answers a0.
-GT_FUNCTION(0x08AC1F40u, func_08AC1F40, Void, (Game &game, Ptr<Object_08AC1F40> self, Ptr<Object_08AC1E18_1> a1, Ptr<Object_0887D38C> data, u32 size)) {
+GT_FUNCTION(0x08AC1F40u, func_08AC1F40, Void, (Game &game, Ptr<Object_08AC1F40> self, Ptr<Object_08AC1E18_1> source, Ptr<Object_0887D38C> data, u32 size)) {
     GT_FRAME(0x10u);
     if (size < 0x44u) {
         self->f0 = 0u;
         self->f4 = 0u;
     } else {
-        if (data != 0u) func_08AC1EAC(game, data, a1);
+        if (data != 0u) func_08AC1EAC(game, data, source);
         self->f0 = data;
         const Ptr<Object_08C3C850> answer = static_cast<u32>(func_08B62344(game, 0x14u));
         const Ptr<Object_08C3C850> block = answer;
@@ -47,10 +47,9 @@ GT_FUNCTION(0x08AC1F40u, func_08AC1F40, Void, (Game &game, Ptr<Object_08AC1F40> 
 // When word(a0 + 4) is set, calls virtual +0x34 of the object word(a0) with a1 = word(a0 + 4), then virtual +0x38 of the
 // object word(a0) with a1 = word(a0 + 4), and clears word(a0 + 4). Either way clears the byte at a0 + 8.
 GT_FUNCTION(0x08AC2EECu, func_08AC2EEC, Word, (Game &game, Ptr<Object_08AC2EEC> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     const u32 pointer = self->f4;
-    result = pointer;
+    u32 result = pointer;
     if (pointer != 0u) {
         const u32 object = self->f0;
         call_virtual(game, object, 0x34u, {object, pointer}, {0.0f});
@@ -122,11 +121,11 @@ GT_FUNCTION(0x08AC718Cu, func_08AC718C, Void, (Game &game, Ptr<Object_08AC6FE0> 
     func_08B28DC4(game, self);
 }
 
-// (a0 = owner, a1 = name, a2 = a flag byte, f12/f13/f14 = three floats): returns 0 when a1 is null or no object is
+// (a0 = owner, a1 = name, flag_word = a flag byte, f12/f13/f14 = three floats): returns 0 when a1 is null or no object is
 // available, otherwise takes an object under the heap lock, sets it up with the name and floats and returns it.
 GT_FUNCTION(0x08AC800Cu, func_08AC800C, Word,
-            (Game &game, Ptr<Object_08AC6A10> owner, Ptr<u8> name, u32 a2, float first_value, float stored_value, float second_value)) {
-    const u32 flag = a2 & 0xFFu;
+            (Game &game, Ptr<Object_08AC6A10> owner, Ptr<u8> name, u32 flag_word, float first_value, float stored_value, float second_value)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x30u);
     if (name == 0u) {
         return 0u;

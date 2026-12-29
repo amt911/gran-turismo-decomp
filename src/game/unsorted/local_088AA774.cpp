@@ -24,13 +24,13 @@ u32 insert_bits(u32 target, u32 value, unsigned position, unsigned size) {
 } // namespace
 
 GT_FUNCTION(0x088AA774u, func_088AA774, Void,
-            (Game &game, Ptr<Object_0889C2C0_2> object, u32 a1, float scale_x, float scale_y, float scale_z, float scale_w)) {
+            (Game &game, Ptr<Object_0889C2C0_2> object, u32 origin, float scale_x, float scale_y, float scale_z, float scale_w)) {
     GT_FRAME(0x70u);
     GT_LOCAL(Object_08BAE7A0_3, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     const u32 position_slot = frame.at(0x10u);
-    put(game, position_slot, a1);
+    put(game, position_slot, origin);
     const Ptr<Object_088AA6D8_member> record = object->f4C;
     const Ptr<Object_088AA774_data> data = record != 0u ? Ptr<Object_088AA774_data>(record->f14) : nullptr;
     if (record == 0u || data == 0u) {

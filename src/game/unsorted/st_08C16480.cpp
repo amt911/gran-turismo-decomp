@@ -148,36 +148,36 @@ GT_FUNCTION(0x08C194B8u, func_08C194B8, Void, (Game &game, u32, u32 source, s32 
     gt_core_holder_destroy(game, &outer);
 }
 
-// Forwards to virtual +0xC of the object at +0x14, with the low byte of a1; nothing without an object.
-GT_FUNCTION(0x08C1A114u, func_08C1A114, Void, (Game &game, Ptr<Object_08C1A114> a0, u32 a1)) {
-    const Ptr<Object_08C1A114_object> object = a0->f14;
-    const u32 flag = a1 & 0xFFu;
+// Forwards to virtual +0xC of the object at +0x14, with the low byte of flag_word; nothing without an object.
+GT_FUNCTION(0x08C1A114u, func_08C1A114, Void, (Game &game, Ptr<Object_08C1A114> self, u32 flag_word)) {
+    const Ptr<Object_08C1A114_object> object = self->f14;
+    const u32 flag = flag_word & 0xFFu;
     if (object == 0u) return;
     const Ptr<Object_08C1A114_table> table = object->f0;
     call_address(game, table->fC, {object, flag});
 }
 
 // Forwards to virtual +8 of the object at +0x14 for its float; 0.0 without an object.
-GT_FUNCTION(0x08C1A13Cu, func_08C1A13C, Float, (Game &game, Ptr<Object_08C1A13C> a0)) {
-    const u32 object = a0->f14;
+GT_FUNCTION(0x08C1A13Cu, func_08C1A13C, Float, (Game &game, Ptr<Object_08C1A13C> self)) {
+    const u32 object = self->f14;
     if (object == 0u) return 0.0f;
     float_before(game, 0.0f);
     return call_slot(game, object, 8u, {object}).f0;
 }
 
 // Forwards to virtual +8 of the object at +0x14; 0 without an object.
-GT_FUNCTION(0x08C1A18Cu, func_08C1A18C, Word, (Game &game, Ptr<Object_08C1A18C> a0)) {
-    const Ptr<Object_08C1A18C_object> object = a0->f14;
+GT_FUNCTION(0x08C1A18Cu, func_08C1A18C, Word, (Game &game, Ptr<Object_08C1A18C> self)) {
+    const Ptr<Object_08C1A18C_object> object = self->f14;
     if (object == 0u) return 0u;
     const u32 method = object->f0->f8;
     return call_pointer(game, method, {object}).v0;
 }
 
 // Constructor: base 0x08B1E2D4, vtable 0x08CD1D40, +0x14 cleared, then 0x08B1E1C0 on the object.
-GT_FUNCTION(0x08C1A1E4u, func_08C1A1E4, Void, (Game &game, Ptr<Object_08C1A1E4> self, u32 a1)) {
+GT_FUNCTION(0x08C1A1E4u, func_08C1A1E4, Void, (Game &game, Ptr<Object_08C1A1E4> self, u32 value)) {
     {
         GT_FRAME(0x10u);
-        func_08B1E2D4(game, pointer_cast<Object_08B1E11C>(self), a1);
+        func_08B1E2D4(game, pointer_cast<Object_08B1E11C>(self), value);
         self->f0 = methods_08CD1D40;
         self->f14 = 0u;
     }
@@ -185,10 +185,10 @@ GT_FUNCTION(0x08C1A1E4u, func_08C1A1E4, Void, (Game &game, Ptr<Object_08C1A1E4> 
 }
 
 // Constructor: base 0x08B1E2D4, vtable 0x08CD1DA0, +0x14 cleared, then 0x08B1E1C0 on the object.
-GT_FUNCTION(0x08C1A254u, func_08C1A254, Void, (Game &game, Ptr<Object_08C1A254> self, u32 a1)) {
+GT_FUNCTION(0x08C1A254u, func_08C1A254, Void, (Game &game, Ptr<Object_08C1A254> self, u32 value)) {
     {
         GT_FRAME(0x10u);
-        func_08B1E2D4(game, pointer_cast<Object_08B1E11C>(self), a1);
+        func_08B1E2D4(game, pointer_cast<Object_08B1E11C>(self), value);
         self->f0 = methods_08CD1DA0;
         self->f14 = 0u;
     }
@@ -196,32 +196,32 @@ GT_FUNCTION(0x08C1A254u, func_08C1A254, Void, (Game &game, Ptr<Object_08C1A254> 
 }
 
 // Constructor: base 0x08B1E2D4, vtable 0x08CD1DB8, +0x14 cleared, then 0x08B1E1C0 on the object.
-GT_FUNCTION(0x08C1A28Cu, func_08C1A28C, Void, (Game &game, Ptr<Object_08C1A28C> self, u32 a1)) {
+GT_FUNCTION(0x08C1A28Cu, func_08C1A28C, Void, (Game &game, Ptr<Object_08C1A28C> self, u32 value)) {
     {
         GT_FRAME(0x10u);
-        func_08B1E2D4(game, pointer_cast<Object_08B1E11C>(self), a1);
+        func_08B1E2D4(game, pointer_cast<Object_08B1E11C>(self), value);
         self->f0 = methods_08CD1DB8;
         self->f14 = 0u;
     }
     func_08B1E1C0(game, self);
 }
 
-// Constructor: base 0x08B1E334 (object, a1, low byte of a2), vtable 0x08CD1D40, +0x14 cleared, then 0x08B1E1C0.
-GT_FUNCTION(0x08C1A47Cu, func_08C1A47C, Void, (Game &game, Ptr<Object_08C1A1E4> self, u32 a1, u32 a2)) {
+// Constructor: base 0x08B1E334 (object, key, low byte of a2), vtable 0x08CD1D40, +0x14 cleared, then 0x08B1E1C0.
+GT_FUNCTION(0x08C1A47Cu, func_08C1A47C, Void, (Game &game, Ptr<Object_08C1A1E4> self, u32 key, u32 a2)) {
     {
         GT_FRAME(0x10u);
-        func_08B1E334(game, pointer_cast<Object_08B1E11C>(self), a1, a2 & 0xFFu);
+        func_08B1E334(game, pointer_cast<Object_08B1E11C>(self), key, a2 & 0xFFu);
         self->f0 = methods_08CD1D40;
         self->f14 = 0u;
     }
     func_08B1E1C0(game, self);
 }
 
-// Constructor: base 0x08B1E334 (object, a1, low byte of a2), vtable 0x08CD0E18, +0x14 cleared, then 0x08B1E1C0.
-GT_FUNCTION(0x08C1A4FCu, func_08C1A4FC, Void, (Game &game, Ptr<Object_08C19C20> self, u32 a1, u32 a2)) {
+// Constructor: base 0x08B1E334 (object, key, low byte of a2), vtable 0x08CD0E18, +0x14 cleared, then 0x08B1E1C0.
+GT_FUNCTION(0x08C1A4FCu, func_08C1A4FC, Void, (Game &game, Ptr<Object_08C19C20> self, u32 key, u32 a2)) {
     {
         GT_FRAME(0x10u);
-        func_08B1E334(game, pointer_cast<Object_08B1E11C>(self), a1, a2 & 0xFFu);
+        func_08B1E334(game, pointer_cast<Object_08B1E11C>(self), key, a2 & 0xFFu);
         self->f0 = methods_08CD0E18;
         self->f14 = 0u;
     }

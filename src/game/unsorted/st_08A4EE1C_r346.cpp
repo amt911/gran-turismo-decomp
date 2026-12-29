@@ -18,10 +18,10 @@ namespace gt::game {
 
 using namespace structured;
 
-// Per-frame update of a row object (a0) for the two-word kind descriptor a1, with flag byte a2: advances the row at +0x90 and,
+// Per-frame update of a row object (a0) for the two-word kind descriptor a1, with flag byte flag_word: advances the row at +0x90 and,
 // for ordinary kinds, appends a 16-byte entry to the list at +0x98. Returns 1 only when that entry did not fit and the mode is not 0x200.
-GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> self, Ptr<Object_08A4EE1C_1> info, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> self, Ptr<Object_08A4EE1C_1> info, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A50634_3, local_4, 4u);

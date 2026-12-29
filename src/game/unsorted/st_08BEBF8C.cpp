@@ -194,9 +194,9 @@ GT_FUNCTION(0x08BF15D4u, func_08BF15D4, Void, (Game &game, Ptr<Object_08BF15D4> 
 // Looks up the two indexed targets of the lookup object `self` through the words of `source` and calls the second with the
 // conversion of t0. Its float answer is formatted into the frame's text by 0x08B8C5AC; the text is assigned to `destination`
 // (holder_reset) unless it already is the destination, and then destroyed (holder_destroy). Returns that call's v0.
-GT_FUNCTION(0x08BF4728u, func_08BF4728, Word, (Game &game, Ptr<Object_08BF4728> self, u32 destination, Ptr<Object_08BF4728_2> source, u32, u32 a4)) {
+GT_FUNCTION(0x08BF4728u, func_08BF4728, Word, (Game &game, Ptr<Object_08BF4728> self, u32 destination, Ptr<Object_08BF4728_2> source, u32, u32 unconverted_value)) {
     GT_FRAME(0x30u);
-    const u32 converted = func_08AA2A30(game, a4);
+    const u32 converted = func_08AA2A30(game, unconverted_value);
     const u32 base = source->f0;
     const u32 first_tag = self->f18;
     const u32 first_base = self->f14;

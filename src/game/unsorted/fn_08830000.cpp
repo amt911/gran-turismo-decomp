@@ -121,16 +121,16 @@ GT_FUNCTION(0x08830554u, MOrganizer_getEntriedCarParameters, Word, (Game &game, 
     return gt_core_holder_destroy(game, &result);
 }
 
-// func_0883074C(target, a1, count, args): nothing when count <= 0. With r = func_088294D0(w) for the word w of the value
+// func_0883074C(target, receiver, count, args): nothing when count <= 0. With r = func_088294D0(w) for the word w of the value
 // object func_088297A8 fills (func_08A5BB7C(0x08C9A2F8) when 0; destroyed after) and i = args->+0's virtual slot 0x3C
 // (nothing when negative): e = func_0885EC28(r, i); when e is set func_08857EE4(temp, e, count >= 2 ? args->+4's virtual
 // slot 0x30 : 0) builds a value object that goes to target (func_08A5BB7C(0x08C9A2B4) first for a null argument object).
-GT_FUNCTION(0x0883074Cu, MOrganizer_getEntriedCarParameter, Void, (Game &game, u32 target, u32 a1, u32 count, Ptr<Object_0883074C_3> args)) {
+GT_FUNCTION(0x0883074Cu, MOrganizer_getEntriedCarParameter, Void, (Game &game, u32 target, u32 receiver, u32 count, Ptr<Object_0883074C_3> args)) {
     if (signed_of(count) <= 0) return;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, source, 4u);
-    func_088297A8(game, &source, a1);
+    func_088297A8(game, &source, receiver);
     const Ptr<Object_0881B068> value = source;
     if (value == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885EC28> found = func_088294D0(game, value);
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08830BFCu, MOrganizer_restartNetworkRace, Word, (Game &game, u32 r
 // ---------------------------------------------------------------------------------------------------------------------------
 // ---------------------------------------------------------------------------------------------------------------------------
 // 0x08830FCC (a0 = destination, a2 = count, a3 = spec): builds the float vectors the spec's components yield and runs 0x088E0984.
-GT_FUNCTION(0x08830FCCu, MOrganizer_addCourseGadget, Word, (Game &game, u32 destination, u32 a1, s32 count, Ptr<Object_08830FCC_3> spec)) {
+GT_FUNCTION(0x08830FCCu, MOrganizer_addCourseGadget, Word, (Game &game, u32 destination, u32 source, s32 count, Ptr<Object_08830FCC_3> spec)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Vector3, local_10, 0x10u);
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08830FCCu, MOrganizer_addCourseGadget, Word, (Game &game, u32 dest
         return 1u;
     }
     GT_LOCAL(u32, holder, 4u);
-    func_088297A8(game, &holder, a1);
+    func_088297A8(game, &holder, source);
     const Ptr<Object_0881B068> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B068> first = func_088294D0(game, object);
@@ -528,12 +528,12 @@ GT_FUNCTION(0x08832E2Cu, MOrganizer_getRaceDisplayState, Word, (Game &game, u32 
 // func_088297A8 fills (func_08A5BB7C(0x08C9A2F8) when 0; destroyed after); an array value object of n = e->+4 (signed
 // halfword) elements is made by func_08A98C1C in the frame, element i set from func_08A85B1C(temp, the signed halfword
 // e->+(0x558 + 2i)); the array goes to target.
-GT_FUNCTION(0x08832FC4u, MOrganizer_getCarOrderList, Word, (Game &game, u32 target, u32 a1)) {
+GT_FUNCTION(0x08832FC4u, MOrganizer_getCarOrderList, Word, (Game &game, u32 target, u32 receiver)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, source, 4u);
     GT_LOCAL(u32, array, 8u);
-    func_088297A8(game, &source, a1);
+    func_088297A8(game, &source, receiver);
     const Ptr<Object_0881B068> value = source;
     if (value == 0u) gt_core_null_object_check(game);
     const u32 found = func_088294D0(game, value);
@@ -557,11 +557,11 @@ GT_FUNCTION(0x08832FC4u, MOrganizer_getCarOrderList, Word, (Game &game, u32 targ
 }
 
 // 0x088333C0: create(frame+4) → lookup → destroy(frame+4) → 0x0885EDF8, whose result plus 0xC is the value.
-GT_FUNCTION(0x088333C0u, MOrganizer_getBackRaceParameter, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x088333C0u, MOrganizer_getBackRaceParameter, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    func_088297A8(game, &temporary, a1);
+    func_088297A8(game, &temporary, source);
     const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B068> found = func_088294D0(game, object);
@@ -574,10 +574,10 @@ GT_FUNCTION(0x088333C0u, MOrganizer_getBackRaceParameter, Word, (Game &game, u32
 
 // 0x08833574 (a0 = output): resolves an object through three lookups, and for a positive count builds and copies a
 // range of that many entries into the output through 0x08A44D9C.
-GT_FUNCTION(0x08833574u, MOrganizer_getSaveGhostBuffer, Void, (Game &game, u32 out, u32 a1)) {
+GT_FUNCTION(0x08833574u, MOrganizer_getSaveGhostBuffer, Void, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], sp, 0u);
-    func_088297A8(game, &sp[1], a1);
+    func_088297A8(game, &sp[1], source);
     const Ptr<Object_0881B068> object = sp[1];
     if (object == 0u) gt_core_null_object_check(game);
     const u32 first = func_088294D0(game, object);
@@ -598,12 +598,12 @@ GT_FUNCTION(0x08833574u, MOrganizer_getSaveGhostBuffer, Void, (Game &game, u32 o
 // 0x0883365C (a0 = the output string): converts a looked-up object (0x088297A8/0x088294D0, asserted non-null) through
 // 0x0885EE70, asks 0x08891608 whether there is anything, allocates 0x08892138's size with 0x08B2B5E0, fills it with
 // 0x08B79A88 from 0x088915E0's count and formats it with 0x08A44D9C. v0 = 0 when there was nothing, else the release.
-GT_FUNCTION(0x0883365Cu, MOrganizer_getReplayBuffer, Word, (Game &game, u32 out, u32 a1)) {
+GT_FUNCTION(0x0883365Cu, MOrganizer_getReplayBuffer, Word, (Game &game, u32 out, u32 source)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, handle, 4u);
-    func_088297A8(game, &handle, a1);
+    func_088297A8(game, &handle, source);
     const Ptr<Object_0881B068> holder = handle;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 converted = func_088294D0(game, holder);
@@ -626,7 +626,7 @@ GT_FUNCTION(0x0883365Cu, MOrganizer_getReplayBuffer, Word, (Game &game, u32 out,
 // again) gives the next word Y at +0x14 (read as the second argument) and the handle Y (empty reports 0x08C9A304 again), whose
 // +0x18 word is the third argument of 0x0885E144(kept result, word(X+0x14), word(Y+0x18)). Its result goes to 0x08A97A6C(sp, r),
 // sp is released (0x08A5BAD8 for a0 when different), then sp and sp+8 are released. A zero a2 returns at once (v0 unchanged).
-GT_FUNCTION(0x08833754u, MOrganizer_checkReplayBuffer, Void, (Game &game, u32 owner, u32 a1, u32 count, u32 arg3)) {
+GT_FUNCTION(0x08833754u, MOrganizer_checkReplayBuffer, Void, (Game &game, u32 owner, u32 source, u32 count, u32 arg3)) {
     GT_FRAME(0x30u);
     if (static_cast<s32>(count) <= 0) return;
 
@@ -634,7 +634,7 @@ GT_FUNCTION(0x08833754u, MOrganizer_checkReplayBuffer, Void, (Game &game, u32 ow
     GT_LOCAL(u32, slot4, 4u);
     GT_LOCAL(u32, slot8, 8u);
 
-    func_088297A8(game, &slot4, a1);
+    func_088297A8(game, &slot4, source);
     const Ptr<Object_0881B068> first = slot4;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 kept = func_088294D0(game, first);
@@ -659,11 +659,11 @@ GT_FUNCTION(0x08833754u, MOrganizer_checkReplayBuffer, Void, (Game &game, u32 ow
 
 // 0x08833954 (a0 = destination, a2 = out slot): unwrap the handle at sp+4, pass the result and sp+8 to 0x0885EE7C, and
 // when non-null build the result at sp through 0x08A44D9C and store it.
-GT_FUNCTION(0x08833954u, MOrganizer_getPreparedReplayBuffer, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08833954u, MOrganizer_getPreparedReplayBuffer, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_0885EE7C_1, local_8, 8u);
-    func_088297A8(game, &local_4, a1);
+    func_088297A8(game, &local_4, source);
     const Ptr<Object_0881B068> handle = local_4;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885EE7C> inner = func_088294D0(game, handle);

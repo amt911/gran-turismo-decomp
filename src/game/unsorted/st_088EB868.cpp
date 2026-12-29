@@ -152,8 +152,8 @@ GT_FUNCTION(0x088ECF3Cu, func_088ECF3C, Void, (Game &game, Ptr<Object_088ECF3C> 
 
 // Services slot `index` (0x90 bytes each from +0x218) of the object if its id matches +0x51C: a slot marked at +0x88 goes
 // to virtual +0x78; one marked at +0x89 is given to the callback at +0x1F8 under the lock at +0x1C8 and unmarked.
-GT_FUNCTION(0x088ECFB0u, func_088ECFB0, Void, (Game &game, Ptr<Object_088ECF3C> self, u32 a1)) {
-    const Ptr<Object_088ECFB0_slot> slot = address_of(self->f218[a1]);
+GT_FUNCTION(0x088ECFB0u, func_088ECFB0, Void, (Game &game, Ptr<Object_088ECF3C> self, u32 index)) {
+    const Ptr<Object_088ECFB0_slot> slot = address_of(self->f218[index]);
     const u32 lock = self + 0x1C8u;
     u32 method = 0u;
     bool dispatch = false;
@@ -185,15 +185,15 @@ GT_FUNCTION(0x088ECFB0u, func_088ECFB0, Void, (Game &game, Ptr<Object_088ECF3C> 
     }
 }
 
-// Packs (a2, a3, a1 halfword, t0 byte, t1 byte) into a 12-byte record on the stack and sends its address with size 0x10
-// to virtual +0xF4 of the +0x538 helper of the object (a0).
-GT_FUNCTION(0x088ED088u, func_088ED088, Word, (Game &game, Ptr<Object_088ED088> self, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+// Packs (two words, a halfword, two bytes) into a 12-byte record on the stack and sends its address with size 0x10
+// to virtual +0xF4 of the +0x538 helper of the object.
+GT_FUNCTION(0x088ED088u, func_088ED088, Word, (Game &game, Ptr<Object_088ED088> self, u32 halfword, u32 first_word, u32 second_word, u32 first_byte, u32 second_byte)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a2);
-    put(game, frame.at(4u), a3);
-    put16(game, frame.at(8u), a1);
-    put8(game, frame.at(0xAu), a4);
-    put8(game, frame.at(0xBu), a5);
+    put(game, frame.at(0u), first_word);
+    put(game, frame.at(4u), second_word);
+    put16(game, frame.at(8u), halfword);
+    put8(game, frame.at(0xAu), first_byte);
+    put8(game, frame.at(0xBu), second_byte);
     const u32 helper = self->f538;
     return call_virtual(game, helper, 0xF4u, {helper, 0u, 0xFFFFFFFFu, 5u, frame.at(0u), 0x10u}).v0;
 }
@@ -262,9 +262,8 @@ GT_FUNCTION(0x088EF344u, func_088EF344, Word, (Game &game, Ptr<Object_088EEF20> 
 
 // Runs 0x088EF828 on the object (a0), then clears its byte at +0x92.
 GT_FUNCTION(0x088EF448u, func_088EF448, Word, (Game &game, Ptr<Object_088EF448> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
-    result = func_088EF828(game, self);
+    const u32 result = func_088EF828(game, self);
     self->f92 = 0u;
     return result;
 }

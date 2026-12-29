@@ -120,11 +120,11 @@ GT_FUNCTION(0x08B52DDCu, PspLists_set_mesh_ambient, Word, (Game &game, float red
 
 // PspLists_set_mesh_ambient_low(f15): f15 * the float at 0x08CB6184 goes to func_08B57E40; its result is stored at 0x08CE0DC8. v0 = that result.
 GT_FUNCTION(0x08B52E00u, PspLists_set_mesh_ambient_low, Void, (Game &game, float red, float green, float blue, float alpha)) {
-    float kept_f0 = 0.0f;
+    float alpha_scale = 0.0f;
     GT_FRAME(0x10u);
-    kept_f0 = g_08CB6184;
-    const float next_f3 = hot::psp_mul(alpha, kept_f0);
-    const u32 result = func_08B57E40(game, red, green, blue, next_f3);
+    alpha_scale = g_08CB6184;
+    const float scaled_alpha = hot::psp_mul(alpha, alpha_scale);
+    const u32 result = func_08B57E40(game, red, green, blue, scaled_alpha);
     g_08CE0DC8 = result;
 }
 
@@ -223,12 +223,12 @@ GT_FUNCTION(0x08B5314Cu, func_08B5314C, Void, (Game &game, Ptr<Object_08B5314C> 
     object->f1C = object;
 }
 
-// self (a0), a1: runs 0x08C53CC4(a1, self); if the word at self is non-null tail-calls 0x08B5314C with it, else returns 0.
-GT_FUNCTION(0x08B531B4u, func_08B531B4, Void, (Game &game, Ptr<Object_08B531B4> self, u32 a1)) {
+// self (a0), distance: runs 0x08C53CC4(distance, self); if the word at self is non-null tail-calls 0x08B5314C with it, else returns 0.
+GT_FUNCTION(0x08B531B4u, func_08B531B4, Void, (Game &game, Ptr<Object_08B531B4> self, u32 distance)) {
     Ptr<Object_08B5314C> head = 0u;
     {
         GT_FRAME(0x10u);
-        func_08C53CC4(game, a1, self);
+        func_08C53CC4(game, distance, self);
         head = self->f0;
     }
     if (head != 0u) func_08B5314C(game, head);
@@ -300,17 +300,17 @@ GT_FUNCTION(0x08B53258u, func_08B53258, Void, (Game &game, Ptr<Object_08B53258> 
 
 // Initialises `self` from `source`: replaces *self by what 0x08B53210 makes of it, copies the source into self+4, patches
 // the entries with no sources (0x08B53258) and clears self+0x10.
-GT_FUNCTION(0x08B53528u, func_08B53528, Void, (Game &game, Ptr<Object_08B53258> self, u32 source, u32 a2, u32 a3, u32 a4)) {
+GT_FUNCTION(0x08B53528u, func_08B53528, Void, (Game &game, Ptr<Object_08B53258> self, u32 source, u32 other_distance, u32 limit, u32 cap)) {
     GT_FRAME(0x10u);
-    const u32 block = func_08B53210(game, self->f0, source, a2, a3, a4);
+    const u32 block = func_08B53210(game, self->f0, source, other_distance, limit, cap);
     self->f0 = block;
     func_08C53CDC(game, source, address_of(self->f4));
     func_08B53258(game, self, 0u, 0u, 0u, 0u, 0u);
     self->f10 = 0u;
 }
 
-GT_FUNCTION(0x08B5358Cu, func_08B5358C, Word, (Game &game, Ptr<Object_08B53258> a0, u32, u32, u32, float)) {
-    write_record_state(game, a0);
+GT_FUNCTION(0x08B5358Cu, func_08B5358C, Word, (Game &game, Ptr<Object_08B53258> self, u32, u32, u32, float)) {
+    write_record_state(game, self);
     return func_08B57138(game, 0xFFFFu);
 }
 

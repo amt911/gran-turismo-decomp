@@ -30,41 +30,41 @@ static u32 build_blend_726(Game &game, u32 self, u32 first, u32 second, float we
     return methods_08CC4110;
 }
 
-// Passes the question to the object at +0x18 of a0, or answers 0.0 without one.
-GT_FUNCTION(0x088A3F70u, func_088A3F70, Float, (Game &game, Ptr<Object_088A3654> a0)) {
-    const Ptr<Car> object = a0->f18;
+// Passes the question to the object at +0x18 of self, or answers 0.0 without one.
+GT_FUNCTION(0x088A3F70u, func_088A3F70, Float, (Game &game, Ptr<Object_088A3654> self)) {
+    const Ptr<Car> object = self->f18;
     if (object != 0u) return func_0893BE10(game, object);
     return 0.0f;
 }
 
-// Appends a1 to the list of up to four words at +0x300 of a0 (count at +0x310). Returns whether there was room.
-GT_FUNCTION(0x088A3F98u, func_088A3F98, Void, (Game &game, Ptr<Object_088A3654> list, u32 a1)) {
+// Appends value to the list of up to four words at +0x300 of a0 (count at +0x310). Returns whether there was room.
+GT_FUNCTION(0x088A3F98u, func_088A3F98, Void, (Game &game, Ptr<Object_088A3654> list, u32 value)) {
     const s32 count = signed_of(bits(list->f20.f190.f0.fC8[38u]));
     const bool has_room = count < 4;
     if (!has_room) return;
-    bits(list->f20.f190.f0.fC8[count + 34u]) = a1;
+    bits(list->f20.f190.f0.fC8[count + 34u]) = value;
     bits(list->f20.f190.f0.fC8[38u]) = static_cast<u32>(count) + 1u;
 }
 
 // Runs 0x088A5F60 on the member at +8 of a0 and, when that is not 0, 0x088A3FF0 on a0. Returns the first result.
-GT_FUNCTION(0x088A4068u, func_088A4068, Void, (Game &game, Ptr<Object_088A3654> self, Ptr<Object_088A4068_1> a1)) {
+GT_FUNCTION(0x088A4068u, func_088A4068, Void, (Game &game, Ptr<Object_088A3654> self, Ptr<Object_088A4068_1> source)) {
     GT_FRAME(0x10u);
-    const u32 result = func_088A5F60(game, address_of(self->f8), a1);
+    const u32 result = func_088A5F60(game, address_of(self->f8), source);
     if (result != 0u) func_088A3FF0(game, self);
 }
 
-// Copies a float to *a1 and a halfword (as a word) to *a2 from the parameter block at +0x4C8 of *a0.
-GT_FUNCTION(0x088A5A6Cu, CarParameter_torque, Void, (Game &game, Ptr<Object_088A5A6C> holder, Ptr<float> a1, Ptr<u32> a2)) {
+// Copies a float to *torque_out and a halfword (as a word) to *halfword_out from the parameter block at +0x4C8 of *a0.
+GT_FUNCTION(0x088A5A6Cu, CarParameter_torque, Void, (Game &game, Ptr<Object_088A5A6C> holder, Ptr<float> torque_out, Ptr<u32> halfword_out)) {
     const Ptr<Object_088A5A6C_float_block> float_block = holder->f0->f4C8;
-    *a1 = float_block->f1B34;
+    *torque_out = float_block->f1B34;
     const Ptr<Object_088A5A6C_root> root = holder->f0;
     const Ptr<Object_088A5A6C_float_block> half_block = root->f4C8;
-    *a2 = half_block->f1B3A;
+    *halfword_out = half_block->f1B3A;
 }
 
-// The address of the 0x180-byte entry of *a0 selected by its signed byte at +8; the entries start at +0x38.
-GT_FUNCTION(0x088A65E8u, func_088A65E8, Word, (Game &game, Ptr<Object_088A65E8> a0)) {
-    const Ptr<Object_088A65E8_table> table = a0->f0;
+// The address of the 0x180-byte entry of *container selected by its signed byte at +8; the entries start at +0x38.
+GT_FUNCTION(0x088A65E8u, func_088A65E8, Word, (Game &game, Ptr<Object_088A65E8> container)) {
+    const Ptr<Object_088A65E8_table> table = container->f0;
     const s32 index = table->f8;
     return table + 0x38u + static_cast<u32>(index) * 0x180u;
 }
@@ -93,11 +93,11 @@ GT_FUNCTION(0x088A70CCu, func_088A70CC, Word, (Game &game, Ptr<Object_088A5450> 
     return 0u;
 }
 
-// Compares (0x088A76F8) the records that a0 and a1 point to.
-GT_FUNCTION(0x088A78B4u, func_088A78B4, Word, (Game &game, Ptr<Object_088A78B4> a0, Ptr<Object_088A78B4_1> a1)) {
+// Compares (0x088A76F8) the records that self and object point to.
+GT_FUNCTION(0x088A78B4u, func_088A78B4, Word, (Game &game, Ptr<Object_088A78B4> self, Ptr<Object_088A78B4_1> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088A76F8> left = a0->f0;
-    const Ptr<Object_088A76F8_1> right = a1->f0;
+    const Ptr<Object_088A76F8> left = self->f0;
+    const Ptr<Object_088A76F8_1> right = object->f0;
     return func_088A76F8(game, left, right);
 }
 
@@ -111,18 +111,17 @@ GT_FUNCTION(0x088A8B14u, func_088A8B14, Void, (Game &game, Ptr<Object_088A8568> 
     build_blend_726(game, self, first, second, weight);
 }
 
-// Passes the call to the object at +0xC of a0, when there is one.
-GT_FUNCTION(0x088A8BC8u, func_088A8BC8, Word, (Game &game, Ptr<Object_08899D84> a0, Ptr<Object_088A444C> a1)) {
-    const Ptr<Car> object = a0->fC;
-    if (object != 0u) return func_08955358(game, object, a1);
+// Passes the call to the object at +0xC of self, when there is one.
+GT_FUNCTION(0x088A8BC8u, func_088A8BC8, Word, (Game &game, Ptr<Object_08899D84> self, Ptr<Object_088A444C> out)) {
+    const Ptr<Car> object = self->fC;
+    if (object != 0u) return func_08955358(game, object, out);
     return object;
 }
 
-// The 64-bit car code of the object at +0x10 of a0, or -1 without one.
-GT_FUNCTION(0x088A8EC0u, func_088A8EC0, DoubleWord, (Game &game, Ptr<Object_08899D84> a0)) {
-    u64 result = 0u;
-    const Ptr<Object_088A5928> object = a0->f10;
-    result = pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+// The 64-bit car code of the object at +0x10 of self, or -1 without one.
+GT_FUNCTION(0x088A8EC0u, func_088A8EC0, DoubleWord, (Game &game, Ptr<Object_08899D84> self)) {
+    const Ptr<Object_088A5928> object = self->f10;
+    const u64 result = pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     if (object != 0u) return CarParameter_car_code(game, object);
     return result;
 }

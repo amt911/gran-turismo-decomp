@@ -125,10 +125,10 @@ GT_FUNCTION(0x08A4CD7Cu, func_08A4CD7C, Word, (Game &game, u32 cursor, Ptr<Objec
 
 // Advances the object's progress float at +0x28 by f12, stores it, and returns 1 when it is below the limit
 // (float at +0x50 minus +0x48 minus 14 times the float at +0x20), else 0.
-GT_FUNCTION(0x08A4CEDCu, func_08A4CEDC, Word, (Game &game, Ptr<Object_08A4CEDC> object, float f0)) {
+GT_FUNCTION(0x08A4CEDCu, func_08A4CEDC, Word, (Game &game, Ptr<Object_08A4CEDC> object, float step)) {
     const float scaled = psp_mul(object->f20, 14.0f);
     const float limit = object->f50 - object->f48 - scaled;
-    const float progress = object->f28 + f0;
+    const float progress = object->f28 + step;
     object->f28 = progress;
     return progress < limit ? 1u : 0u;
 }
@@ -159,8 +159,8 @@ GT_FUNCTION(0x08A4DC8Cu, func_08A4DC8C, Word, (Game &game, Ptr<Object_08A4DC8C> 
 }
 
 // Tail-calls 0x08AF6CE0 with (the +0x18 word of the object at self+8, 0).
-GT_FUNCTION(0x08A4DD3Cu, func_08A4DD3C, Void, (Game &game, Ptr<Object_08A4DC8C> a0)) {
-    const Ptr<Object_08A4DD0C_answer> inner = a0->f8;
+GT_FUNCTION(0x08A4DD3Cu, func_08A4DD3C, Void, (Game &game, Ptr<Object_08A4DC8C> texture)) {
+    const Ptr<Object_08A4DD0C_answer> inner = texture->f8;
     func_08AF6CE0(game, inner->f18);
 }
 

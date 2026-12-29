@@ -31,10 +31,9 @@ using namespace st_08B56530;
 GT_FUNCTION(0x08B5C054u, func_08B5C054, Word, (Game &game, Ptr<Object_08B5C054> head)) {
     Ptr<Object_08B5C054> node = head;
     Ptr<Object_08B5C054> next = 0u;
-    Ptr<Object_08B5C054> previous = 0u;
     do {
         next = node->f0;
-        previous = node->f4;
+        const Ptr<Object_08B5C054> previous = node->f4;
         node->f4 = next;
         node->f0 = previous;
         node = next;

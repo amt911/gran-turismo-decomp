@@ -53,9 +53,9 @@ struct MemberString {
 // Script setters of one string-valued property (a0 the output slot, a2 the mode, a3 a holder): the holder's virtual member (+0xC) writes a
 // string into the slot at sp + 4, `apply` turns object + string into the target slot, the target is copied to *a0 when it is another
 // slot (0x08A5BAD8), released, the string's reference dropped and the handle slot released (0x08A5B9EC).
-void apply_member_string_void(Game &game, u32 out, u32 a1, u32 mode, u32 holder, const MemberString &p) {
+void apply_member_string_void(Game &game, u32 out, u32 source, u32 mode, u32 holder, const MemberString &p) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 vtable = 0u;
     Frame frame(game, 0x30u);
     if (p.gate_on_mode_one) {
         if (mode != 1u) return;
@@ -65,7 +65,7 @@ void apply_member_string_void(Game &game, u32 out, u32 a1, u32 mode, u32 holder,
     const u32 object_slot = frame.at(p.object_slot);
     const u32 string_slot = frame.at(4u);
     const u32 target_slot = frame.at(p.target_slot);
-    call_address(game, p.fill_handle, {object_slot, a1});
+    call_address(game, p.fill_handle, {object_slot, source});
     const u32 object = word(game, object_slot);
     if (object == 0u) {
                           u32 message = p.null_object_message; gt_core_null_object_check(game);
@@ -74,8 +74,8 @@ void apply_member_string_void(Game &game, u32 out, u32 a1, u32 mode, u32 holder,
     if (member == 0u) {
                           u32 message = p.null_holder_message; gt_core_null_object_check(game);
                       }
-    kept_v1 = word(game, member);
-    answer = word(game, kept_v1 + 0xCu);
+    vtable = word(game, member);
+    answer = word(game, vtable + 0xCu);
     call_pointer(game, answer, {string_slot, member});
     call_address(game, p.apply, {target_slot, object, string_slot});
     const u32 produced = word(game, target_slot);

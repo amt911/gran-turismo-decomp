@@ -53,8 +53,8 @@ GT_FUNCTION(0x088D6ECCu, func_088D6ECC, Void, (Game &game, Ptr<Object_08865F04_2
 
 // When the object has a listener at +0x640 and the record 0x088D9B9C(object, value) has 1 at +0x1C, passes the event on to
 // 0x088E46F0(listener, argument, record +0x2E4, flag). Arguments: object, argument, value, flag (low byte).
-GT_FUNCTION(0x088D74DCu, func_088D74DC, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 forwarded, u32 value, u32 a3)) {
-    const u32 flag = a3 & 0xFFu;
+GT_FUNCTION(0x088D74DCu, func_088D74DC, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 forwarded, u32 value, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     Ptr<Object_088DE24C_2> listener = 0u;
     u32 detail = 0u;
     {
@@ -85,9 +85,9 @@ GT_FUNCTION(0x088D7560u, func_088D7560, Void, (Game &game, Ptr<Object_08865F04_2
     func_088D6A50(game, object, second, third);
 }
 
-// Four checks on the same object with the same flag (low byte of a1): 1 only when all of them agree.
-GT_FUNCTION(0x088D9B1Cu, func_088D9B1C, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+// Four checks on the same object with the same flag (low byte of flag_word): 1 only when all of them agree.
+GT_FUNCTION(0x088D9B1Cu, func_088D9B1C, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     func_088D8918(game, object, flag);
     func_088D9178(game, object, flag);
@@ -97,8 +97,8 @@ GT_FUNCTION(0x088D9B1Cu, func_088D9B1C, Void, (Game &game, Ptr<Object_08865F04_2
 
 // Whether the race held at object + 4 has no limit for its completion type: type 0 asks the laps limit, 1 the minute
 // limit, 2 is always 1, any other 0.
-GT_FUNCTION(0x088D9D50u, func_088D9D50, Word, (Game &game, u32 a0)) {
-    const u32 handler = a0 + 4u;
+GT_FUNCTION(0x088D9D50u, func_088D9D50, Word, (Game &game, u32 owner)) {
+    const u32 handler = owner + 4u;
     GT_FRAME(0x10u);
     const u32 type = RaceParameter_complete_type(game, handler);
     if (type == 1u) {

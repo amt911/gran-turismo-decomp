@@ -24,7 +24,7 @@ using namespace structured;
 
 // Fills the string holder `destination`: with `flag` set from the fixed text at 0x08CF6ED8, otherwise from three numbers of the
 // reader's object, each passed as an integer object to virtual +0xA0 of a new target object.
-GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u32 a1, u32 flag)) {
+GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u32 reader_source, u32 flag)) {
     GT_FRAME(0x70u);
     GT_LOCAL(Object_0881799C_1, local_34, 0x34u);
     GT_LOCAL(Object_0881799C_2, local_38, 0x38u);
@@ -36,7 +36,7 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
         return gt_core_holder_destroy(game, &text);
     }
     GT_LOCAL(u32, reader, 0x30u);
-    func_08817FCC(game, &reader, a1);
+    func_08817FCC(game, &reader, reader_source);
     const u32 held = reader;
     if (held == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881799C> source = func_08817A54(game, held);
@@ -205,11 +205,11 @@ GT_FUNCTION(0x0881BAC0u, CarCollection_push_favorite, Word, (Game &game, Ptr<Obj
 
 // When `count` is positive: gets a handle from the object 0x0881BD98 returns, asks the object at *object_slot through virtual +0xDC
 // and passes both to 0x0881B660.
-GT_FUNCTION(0x0881BDD8u, MCarCollection_deserializeForTransferring, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_0881BDD8_3> object_slot)) {
+GT_FUNCTION(0x0881BDD8u, MCarCollection_deserializeForTransferring, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_0881BDD8_3> object_slot)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
     GT_LOCAL(u32, holder, 0u);
-    func_0881BD98(game, &holder, a1);
+    func_0881BD98(game, &holder, source);
     const Ptr<Object_0881B068> held = holder;
     if (held == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A774> handle = func_0881B068(game, held);

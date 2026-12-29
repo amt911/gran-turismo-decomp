@@ -96,9 +96,9 @@ void walk_list(Game &game, u32 self, u32 arg, u32 s5_off) {
 
 // 0x0887F600 (a0 = this): the vtables at +0 and +0x70, a 0x54-byte object at +0x74 built by four calls, the one-time entry
 // 0x08D75E00 (vtable 0x08CC1198 on the first init) at +0x78; then two calls on this and the object, and a tail call.
-GT_FUNCTION(0x0887F600u, func_0887F600, Void, (Game &game, Ptr<Object_08875418_1> self, Ptr<u8> a1, u32 a2)) {
+GT_FUNCTION(0x0887F600u, func_0887F600, Void, (Game &game, Ptr<Object_08875418_1> self, Ptr<u8> name, u32 index)) {
     GT_FRAME(0x20u);
-    func_0886AD04(game, pointer_cast<Object_08854CAC>(self), a1, a2);
+    func_0886AD04(game, pointer_cast<Object_08854CAC>(self), name, index);
     self->f0 = pointer_cast<Object_08BA5388>(methods_08CC1130);
     self->f70 = methods_08CC116C;
     const Ptr<Object_0887E1B0> node = static_cast<u32>(func_08B62344(game, 0x54u));

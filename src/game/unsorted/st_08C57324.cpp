@@ -113,9 +113,9 @@ GT_FUNCTION(0x08C58700u, func_08C58700, Word, (Game &game, Ptr<u32> stream)) {
     return stream;
 }
 
-// Calls virtual +8 of the object with copies of the two 8-byte values a1 and a2 point at, and the low byte of a3.
-GT_FUNCTION(0x08C5921Cu, func_08C5921C, Word, (Game &game, Ptr<Object_08C5921C> object, Ptr<Object_08C5921C_1> left, Ptr<Object_08C5921C_2> right, u32 a3)) {
-    const u32 flag = a3 & 0xFFu;
+// Calls virtual +8 of the object with copies of the two 8-byte values a1 and a2 point at, and the low byte of flag_word.
+GT_FUNCTION(0x08C5921Cu, func_08C5921C, Word, (Game &game, Ptr<Object_08C5921C> object, Ptr<Object_08C5921C_1> left, Ptr<Object_08C5921C_2> right, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32[2], local_8, 8u);
     const Ptr<Object_08C5921C_table> table = object->f0;
@@ -149,29 +149,29 @@ GT_FUNCTION(0x08C596A4u, func_08C596A4, Void, (Game &game, Ptr<Object_08C595BC> 
     func_08B64654(game, object);
 }
 
-// Calls virtual +0xC of the object with a copy of the (word, byte) record at a1, a2 and the signed byte a3; returns the
-// call's v0 and, in v1, the stack word whose low byte is the call's v1.
-GT_FUNCTION(0x08C59BE8u, func_08C59BE8, DoubleWord, (Game &game, Ptr<Object_08C59BE8> object, Ptr<Object_08C59BE8_1> record, u32 a2, u32 a3)) {
-    const u32 flag = static_cast<u32>(static_cast<s8>(a3));
+// Calls virtual +0xC of the object with a copy of the (word, byte) record, `argument` and the signed byte `byte_argument`;
+// returns the call's first result word and, second, the stack word whose low byte is the call's second result word.
+GT_FUNCTION(0x08C59BE8u, func_08C59BE8, DoubleWord, (Game &game, Ptr<Object_08C59BE8> object, Ptr<Object_08C59BE8_1> record, u32 argument, u32 byte_argument)) {
+    const u32 signed_byte = static_cast<u32>(static_cast<s8>(byte_argument));
     GT_FRAME(0x30u);
     const Ptr<Object_08C59BE8_table> table = object->f0;
-    const u32 tag = record->f4;
-    const u32 value = record->f0;
+    const u32 record_byte = record->f4;
+    const u32 record_word = record->f0;
     const u32 method = table->fC;
-    put8(game, frame.at(0xCu), tag);
-    put(game, frame.at(0x8u), value);
-    high_word_before(game, tag);
-    const GuestResult both = call_pointer(game, method, {object, frame.at(0x8u), a2, flag});
-    const u32 result = both.v0;
-    put8(game, frame.at(4u), both.v1);
-    return pair(result, word(game, frame.at(4u)));
+    put8(game, frame.at(0xCu), record_byte);
+    put(game, frame.at(0x8u), record_word);
+    high_word_before(game, record_byte);
+    const GuestResult returned = call_pointer(game, method, {object, frame.at(0x8u), argument, signed_byte});
+    const u32 first_result = returned.v0;
+    put8(game, frame.at(4u), returned.v1);
+    return pair(first_result, word(game, frame.at(4u)));
 }
 
 // Forwards to virtual +0x10 of the object with the arguments unchanged.
-GT_FUNCTION(0x08C5A5E4u, func_08C5A5E4, Word, (Game &game, Ptr<Object_08C5A5E4> a0)) {
-    const Ptr<Object_08C5A5E4_table> table = a0->f0;
+GT_FUNCTION(0x08C5A5E4u, func_08C5A5E4, Word, (Game &game, Ptr<Object_08C5A5E4> self)) {
+    const Ptr<Object_08C5A5E4_table> table = self->f0;
     low_word_before(game, table);
-    return call_address(game, table->f10, {a0}).v0;
+    return call_address(game, table->f10, {self}).v0;
 }
 
 // Writes the digits of the 64-bit number (a2 low, a3 high) backwards from `end` (a0), at least one; t0 is the digit

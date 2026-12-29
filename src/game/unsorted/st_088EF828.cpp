@@ -56,10 +56,10 @@ GT_FUNCTION(0x088EF828u, func_088EF828, Word, (Game &game, u32 dst)) {
     return tail;
 }
 
-// Forwards (a1, a2, a3, t0 & 0xFF) to 0x088DA6A8.
-GT_FUNCTION(0x088F0F24u, func_088F0F24, Void, (Game &game, Ptr<Object_088F0EF4>, Ptr<Object_08865F04_2> a1, u32 a2, u32 a3, u32 a4)) {
+// Forwards to 0x088DA6A8, with only the low byte of the last argument.
+GT_FUNCTION(0x088F0F24u, func_088F0F24, Void, (Game &game, Ptr<Object_088F0EF4>, Ptr<Object_08865F04_2> object, u32 index, u32 value, u32 flag)) {
     GT_FRAME(0x10u);
-    func_088DA6A8(game, a1, a2, a3, a4 & 0xFFu);
+    func_088DA6A8(game, object, index, value, flag & 0xFFu);
 }
 
 // a0 = object: installs the vtable 0x08CC3B48, calls 0x088F1C98(object), destroys the held member at +0xC through its
@@ -98,10 +98,10 @@ GT_FUNCTION(0x088F200Cu, func_088F200C, Word, (Game &game, Ptr<Object_088F200C> 
     return methods_08CBF518;
 }
 
-// a1 = record: rotates its six floats at +0x18..+0x2C back by two, then tail-calls 0x088F2F90(a0, a1, 0x08C8A2A0 +
-// (a3 << 5), a2, a2, 4) with a3 as the new table base.
-GT_FUNCTION(0x088F3254u, func_088F3254, Void, (Game &game, Ptr<Object_088F2BA8> a0, Ptr<Object_088F2F90_1> record, u32 old_a2, u32 a3)) {
-    const Ptr<Object_088F2F90_2> table = data_08C8A2A0 + (a3 << 5);
+// a1 = record: rotates its six floats at +0x18..+0x2C back by two, then tail-calls 0x088F2F90(owner, a1, 0x08C8A2A0 +
+// (index << 5), a2, a2, 4) with index as the new table base.
+GT_FUNCTION(0x088F3254u, func_088F3254, Void, (Game &game, Ptr<Object_088F2BA8> owner, Ptr<Object_088F2F90_1> record, u32 material, u32 index)) {
+    const Ptr<Object_088F2F90_2> table = data_08C8A2A0 + (index << 5);
     const float at_18 = record->f18;
     const float at_1c = record->f1C;
     const float at_20 = record->f20;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x088F3254u, func_088F3254, Void, (Game &game, Ptr<Object_088F2BA8> 
     record->f20 = at_2c;
     record->f24 = at_18;
     record->f28 = at_1c;
-    func_088F2F90(game, a0, record, table, old_a2, old_a2, 4u);
+    func_088F2F90(game, owner, record, table, material, material, 4u);
 }
 
 // (a0, a1, a2, a3, t0): calls 0x088F4AB8(a0, a1, a2, a3, t0), then tail-calls 0x088F4C70(a0, a1, a2, t0).

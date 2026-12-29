@@ -14,12 +14,12 @@ namespace gt::game {
 
 using namespace structured;
 
-// Tail-calls the virtual slot +0x2C of the object at a0 with (object, a1, low byte of a2, 0) and f14 = 0.0; v0 keeps the table.
-GT_FUNCTION(0x08AC6C48u, func_08AC6C48, Word, (Game &game, Ptr<Object_08AC6A10> object, u32 a1, u32 a2, float f0, float f1)) {
+// Calls the virtual slot +0x2C of the object with (object, argument, low byte of the flag, 0) and the two floats followed by 0.0.
+GT_FUNCTION(0x08AC6C48u, func_08AC6C48, Word, (Game &game, Ptr<Object_08AC6A10> object, u32 argument, u32 flag_argument, float first, float second)) {
     const Ptr<Object_08AC6C48_table> table = object->f0;
     const u32 target = table->f2C;
     low_word_before(game, table);
-    return call_address(game, target, {object, a1, a2 & 0xFFu, 0u}, {f0, f1, 0.0f}).v0;
+    return call_address(game, target, {object, argument, flag_argument & 0xFFu, 0u}, {first, second, 0.0f}).v0;
 }
 
 // Walks from the node at self+4 while its +8 word is non-negative, calling 0x08AE6DCC on it; v0 = 1 when the loop ends.

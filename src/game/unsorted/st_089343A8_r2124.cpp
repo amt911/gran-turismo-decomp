@@ -87,11 +87,11 @@ GT_FUNCTION(0x089344D8u, func_089344D8, Word, (Game &game, Ptr<Object_089344D8> 
 }
 
 // Fills a 12-byte transform from 0x0893C780(self, 0): the record's +0x10, +0x18 + 0.5 and -(+0x14) (record = word(self + 8)).
-GT_FUNCTION(0x0893E0A4u, func_0893E0A4, Void, (Game &game, Ptr<Car> a0)) {
+GT_FUNCTION(0x0893E0A4u, func_0893E0A4, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
-    const Ptr<CarState> record = a0->state;
-    const Ptr<Vector3> buffer = func_0893C780(game, a0, 0u);
+    const Ptr<CarState> record = self->state;
+    const Ptr<Vector3> buffer = func_0893C780(game, self, 0u);
     const float x = record->position[0u];
     const float y = record->position[2u] + 0.5f;
     const float z = -record->position[1u];

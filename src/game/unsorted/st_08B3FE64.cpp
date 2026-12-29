@@ -66,8 +66,8 @@ GT_FUNCTION(0x08B408B0u, func_08B408B0, Void, (Game &game, Ptr<Object_08B08450> 
 // equals slot +0x90(self), calls slot +0x98 of self + 0xB0 with (value2, value3, value4) and answers 1; otherwise when
 // the word at probe + 8 is non-negative calls slot +0x68 with (value2, value3, value4, that word, byte5) and answers
 // whether it was non-zero. v1 holds the same answer.
-GT_FUNCTION(0x08B40950u, func_08B40950, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B40950_1> probe, u32 value2, u32 value3, u32 value4, u32 a5)) {
-    const u32 byte5 = a5 & 0xFFu;
+GT_FUNCTION(0x08B40950u, func_08B40950, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B40950_1> probe, u32 value2, u32 value3, u32 value4, u32 flag_word)) {
+    const u32 byte5 = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
     if (call_virtual(game, self, 0xA4u, {self}).v0 == 0u) {
@@ -98,9 +98,9 @@ GT_FUNCTION(0x08B40A40u, func_08B40A40, Void, (Game &game, Ptr<Object_08B08450> 
 
 // (self, a1, a2, record, kind): when kind is 0x10, reads the word at record + 8 and stores it at self + 0x944 when it is 0
 // or 1 (nothing for other values); v0 is 1.
-GT_FUNCTION(0x08B40C18u, func_08B40C18, Void, (Game &game, Ptr<Object_08B40C18> self, u32, u32, Ptr<Object_08B40C18_3> a3, u32 a4)) {
-    if (a4 != 0x10u) return;
-    const u32 value = a3->f8;
+GT_FUNCTION(0x08B40C18u, func_08B40C18, Void, (Game &game, Ptr<Object_08B40C18> self, u32, u32, Ptr<Object_08B40C18_3> object, u32 kind)) {
+    if (kind != 0x10u) return;
+    const u32 value = object->f8;
     if (value == 0u) {
         self->f944 = 0u;
         return;
@@ -108,16 +108,16 @@ GT_FUNCTION(0x08B40C18u, func_08B40C18, Void, (Game &game, Ptr<Object_08B40C18> 
     if (value == 1u) self->f944 = value;
 }
 
-// (self, kind): when kind is 0xC, tail-calls the virtual method at slot +0x40 of self; otherwise returns 0xC.
-GT_FUNCTION(0x08B40D30u, func_08B40D30, Void, (Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    if (a4 != 0xCu) return;
-    call_slot(game, self, 0x40u, {self, a1, a2, a3, a4, a5, a6, a7});
+// When `kind` is 0xC, tail-calls the virtual method at slot +0x40 of `self` with the same arguments.
+GT_FUNCTION(0x08B40D30u, func_08B40D30, Void, (Game &game, u32 self, u32 second, u32 third, u32 fourth, u32 kind, u32 sixth, u32 seventh, u32 eighth)) {
+    if (kind != 0xCu) return;
+    call_slot(game, self, 0x40u, {self, second, third, fourth, kind, sixth, seventh, eighth});
 }
 
 // (self, a1, a2, source, kind): when kind is 0x18, calls 0x08B3F098 on self + 0x8DC with a1 and the words at source + 8 and
 // + 0xC; a non-null result gets byte + 5 set to 1 and answers 1. Otherwise answers 0x18.
-GT_FUNCTION(0x08B41320u, func_08B41320, Void, (Game &game, u32 a0, u32 second, u32, Ptr<Object_08B41320_3> source, u32 kind)) {
-    const u32 owner = a0 + 0x8DCu;
+GT_FUNCTION(0x08B41320u, func_08B41320, Void, (Game &game, u32 self, u32 second, u32, Ptr<Object_08B41320_3> source, u32 kind)) {
+    const u32 owner = self + 0x8DCu;
     GT_FRAME(0x10u);
     if (kind != 0x18u) return;
     const u32 third = source->f8;

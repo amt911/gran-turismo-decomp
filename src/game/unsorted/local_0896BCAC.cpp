@@ -87,8 +87,6 @@ GT_FUNCTION(0x0896BCACu, func_0896BCAC, Word, (Game &game, Ptr<Object_0896BABC> 
 // 0x08983CE8: fills the graphics state object at 0x08CF68E8 from a0 (position, four sub-matrices, flag bits) and hands it to
 // three submit calls; v0 ends as the flag word at state+0x58 with bit 16 set from a0+0xA9.
 GT_FUNCTION(0x08983CE8u, func_08983CE8, Word, (Game &game, Ptr<Object_08983CE8> self, u32 arg1, u32 arg2, float in12, float in13, float in14, float in15)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x30u);
     const float high_x = in13 + in15;
     const float high_y = in12 + in14;
@@ -127,8 +125,8 @@ GT_FUNCTION(0x08983CE8u, func_08983CE8, Word, (Game &game, Ptr<Object_08983CE8> 
     const u32 bits = state->f58 | 0x100u;
     state->f58 = bits;
     func_08A4D79C(game, state, arg1, 0u, 0u, 0u);
-    answer = ins(state->f58, self->fA9, 16u, 1u); result = answer;
-    state->f58 = answer;
+    const u32 result = ins(state->f58, self->fA9, 16u, 1u);
+    state->f58 = result;
     return result;
 }
 

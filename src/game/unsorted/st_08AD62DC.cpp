@@ -45,11 +45,11 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08AD62DC;
 
-// Forwards to the virtual function at slot +0x1C of the object (a0), with the arguments untouched.
-GT_FUNCTION(0x08AD62DCu, func_08AD62DC, Word, (Game &game, Ptr<Object_08AD62DC> a0)) {
-    const Ptr<Object_08AD62DC_table> table = a0->f0;
+// Forwards to the virtual function at slot +0x1C of the object (self), with the arguments untouched.
+GT_FUNCTION(0x08AD62DCu, func_08AD62DC, Word, (Game &game, Ptr<Object_08AD62DC> self)) {
+    const Ptr<Object_08AD62DC_table> table = self->f0;
     low_word_before(game, table);
-    return call_address(game, table->f1C, {a0}).v0;
+    return call_address(game, table->f1C, {self}).v0;
 }
 
 // When item (a1) is set: 0x08C3E24C on (object, item), its result goes to 0x08B2A934 for object + 0x1C with flag 0, then 0x08B2B800(object, item).

@@ -93,12 +93,12 @@ GT_FUNCTION(0x08896E38u, func_08896E38, Word, (Game &game, Ptr<Object_08896D94> 
 
 // Looks up (arguments 2 and 3) with a scratch reader; when found, writes three of its bytes into the record at *argument 0
 // (+0xA8, +0xAB, +0xAE) and clears the bytes between them.
-GT_FUNCTION(0x08897190u, func_08897190, Void, (Game &game, Ptr<Object_088970EC> holder, u32 a1, u32 key, u32 extra)) {
+GT_FUNCTION(0x08897190u, func_08897190, Void, (Game &game, Ptr<Object_088970EC> holder, u32 leftover, u32 key, u32 extra)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08838DA8, scratch, 0u);
     func_08931B74(game, &scratch);
     // Argument 1 is whatever the first call left there.
-    if (func_08931D70(game, &scratch, a1, key, extra) != 0u) {
+    if (func_08931D70(game, &scratch, leftover, key, extra) != 0u) {
         const Ptr<Object_088970EC_target> record = holder->f0;
         const u32 first = func_089317A8(game, pointer_cast<Object_089317A8>(&scratch));
         record->fA8.f0 = first;
@@ -317,9 +317,9 @@ GT_FUNCTION(0x088A1CB8u, func_088A1CB8, Word, (Game &game, Ptr<Object_08891080_2
 // Spawns element index (argument 1) of self: arguments 2 and 3 are passed on as its placement, 4 and 5 are two flags, 6 an
 // optional source object and 7 a last setting. Sets up its grid cell, layer and record, then goes on in 0x088A3718.
 GT_FUNCTION(0x088A1D84u, func_088A1D84, Word,
-            (Game &game, Ptr<Object_08891080_2> self, u32 index, u32 place, Ptr<Object_088A1D84_3> heading, u32 a4, u32 a5, Ptr<Object_088A1D84_6> source, u32 setting)) {
-    const u32 boosted = a4 & 0xFFu;
-    const u32 kind = a5 & 0xFFu;
+            (Game &game, Ptr<Object_08891080_2> self, u32 index, u32 place, Ptr<Object_088A1D84_3> heading, u32 boosted_word, u32 kind_word, Ptr<Object_088A1D84_6> source, u32 setting)) {
+    const u32 boosted = boosted_word & 0xFFu;
+    const u32 kind = kind_word & 0xFFu;
     u32 object;
     {
         GT_FRAME(0x50u);

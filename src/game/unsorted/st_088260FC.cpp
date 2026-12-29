@@ -65,10 +65,10 @@ using namespace st_088260FC;
 
 // With a positive count (argument 2): asks the object held by argument 3 (virtual +0x50) for a 64-bit value, passes it with the
 // record value of argument 1 to 0x0885C848 and returns the answer to argument 0 as a new Adhoc bool.
-GT_FUNCTION(0x088260FCu, MRaceOperator_pushSeriesCourseCode, Void, (Game &game, u32 destination, u32 a1, s32 count, Ptr<u32> holder)) {
+GT_FUNCTION(0x088260FCu, MRaceOperator_pushSeriesCourseCode, Void, (Game &game, u32 destination, u32 context, s32 count, Ptr<u32> holder)) {
     GT_FRAME(0x30u);
     if (count <= 0) return;
-    const Ptr<Object_0885C848> inner = record_value_303(game.rt, game.ctx, frame.at(4u), a1);
+    const Ptr<Object_0885C848> inner = record_value_303(game.rt, game.ctx, frame.at(4u), context);
     const u32 object = checked_303(game.rt, game.ctx, *holder, text_08C99B24);
     const GuestResult both = call_virtual(game, object, 0x50u, {object});
     const u32 low = both.v0;
@@ -80,11 +80,11 @@ GT_FUNCTION(0x088260FCu, MRaceOperator_pushSeriesCourseCode, Void, (Game &game, 
 
 // With a positive count (argument 2): gets the account car parameter named by the object held by argument 3 (virtual +0x3C);
 // when there is one, wraps it with 0x08857EE4 and moves it into the holder of argument 0.
-GT_FUNCTION(0x08826628u, MRaceOperator_getAccountCarParameter, Void, (Game &game, u32 destination, u32 a1, s32 count, Ptr<u32> holder)) {
+GT_FUNCTION(0x08826628u, MRaceOperator_getAccountCarParameter, Void, (Game &game, u32 destination, u32 context, s32 count, Ptr<u32> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
-    const u32 inner = record_value_303(game.rt, game.ctx, frame.at(4u), a1);
+    const u32 inner = record_value_303(game.rt, game.ctx, frame.at(4u), context);
     const u32 object = checked_303(game.rt, game.ctx, *holder, text_08C99B24);
     const u32 key = call_virtual(game, object, 0x3Cu, {object}).v0;
     const Ptr<Object_08857B24_1> parameter = RaceOperator_get_account_car_parameter(game, inner, key);
@@ -95,11 +95,11 @@ GT_FUNCTION(0x08826628u, MRaceOperator_getAccountCarParameter, Void, (Game &game
 
 // With a positive count (argument 2): gets the account fixed car parameter named by the object held by argument 3 (virtual +0x3C),
 // wraps it with 0x08857EE4 and moves it into the holder of argument 0.
-GT_FUNCTION(0x08826B80u, MRaceOperator_getAccountFixedCarParameter, Void, (Game &game, u32 destination, u32 a1, s32 count, Ptr<u32> holder)) {
+GT_FUNCTION(0x08826B80u, MRaceOperator_getAccountFixedCarParameter, Void, (Game &game, u32 destination, u32 context, s32 count, Ptr<u32> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
-    const u32 inner = record_value_303(game.rt, game.ctx, frame.at(4u), a1);
+    const u32 inner = record_value_303(game.rt, game.ctx, frame.at(4u), context);
     const u32 object = checked_303(game.rt, game.ctx, *holder, text_08C99B24);
     const u32 key = call_virtual(game, object, 0x3Cu, {object}).v0;
     const Ptr<Object_08857B24_1> parameter = RaceOperator_get_account_fixed_car_parameter(game, inner, key);
@@ -109,11 +109,11 @@ GT_FUNCTION(0x08826B80u, MRaceOperator_getAccountFixedCarParameter, Void, (Game 
 
 // With a positive count (argument 2): passes to 0x0885EE1C the value opened from argument 1 and what 0x08845798 gives for the
 // object 0x088458D0 makes from argument 3.
-GT_FUNCTION(0x08829B94u, MOrganizer_setGameCondition, Void, (Game &game, u32, u32 a1, s32 count, u32 key)) {
+GT_FUNCTION(0x08829B94u, MOrganizer_setGameCondition, Void, (Game &game, u32, u32 context, s32 count, u32 key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
-    const Ptr<Object_0885EE1C> found = opened_value_303(game.rt, game.ctx, frame.at(4u), a1);
+    const Ptr<Object_0885EE1C> found = opened_value_303(game.rt, game.ctx, frame.at(4u), context);
     func_088458D0(game, &local_0, key);
     const Ptr<Object_08845798> object = checked_303(game.rt, game.ctx, local_0, text_08C9A31C);
     const u32 part = func_08845798(game, object);
@@ -123,10 +123,10 @@ GT_FUNCTION(0x08829B94u, MOrganizer_setGameCondition, Void, (Game &game, u32, u3
 
 // With a positive count (argument 2): passes to 0x0885E83C the value opened from argument 1 and the 64-bit value of the object
 // held by argument 3 (virtual +0x50).
-GT_FUNCTION(0x0882B31Cu, MOrganizer_loadingCourseSpeculation, Void, (Game &game, u32, u32 a1, s32 count, Ptr<u32> holder)) {
+GT_FUNCTION(0x0882B31Cu, MOrganizer_loadingCourseSpeculation, Void, (Game &game, u32, u32 context, s32 count, Ptr<u32> holder)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
-    const Ptr<Object_0885E83C> handle = opened_value_303(game.rt, game.ctx, frame.at(0u), a1);
+    const Ptr<Object_0885E83C> handle = opened_value_303(game.rt, game.ctx, frame.at(0u), context);
     const u32 object = checked_303(game.rt, game.ctx, *holder, text_08C9A2B4);
     const GuestResult both = call_virtual(game, object, 0x50u, {object});
     const u32 low = both.v0;
@@ -136,10 +136,10 @@ GT_FUNCTION(0x0882B31Cu, MOrganizer_loadingCourseSpeculation, Void, (Game &game,
 
 // With a positive count (argument 2): passes to 0x088DAD9C the target of argument 1 and whether the object held by argument 3
 // answers nonzero (virtual +0x3C).
-GT_FUNCTION(0x0882B460u, MOrganizer_setApplicationTimeLimitNoStopAtPause, Void, (Game &game, u32, u32 a1, s32 count, Ptr<u32> holder)) {
+GT_FUNCTION(0x0882B460u, MOrganizer_setApplicationTimeLimitNoStopAtPause, Void, (Game &game, u32, u32 context, s32 count, Ptr<u32> holder)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
-    const Ptr<Object_0881B068> found = opened_value_303(game.rt, game.ctx, frame.at(0u), a1);
+    const Ptr<Object_0881B068> found = opened_value_303(game.rt, game.ctx, frame.at(0u), context);
     const Ptr<Object_088DAD9C> target = func_0885EDF8(game, found);
     const u32 object = checked_303(game.rt, game.ctx, *holder, text_08C9A2B4);
     const u32 flag = call_virtual(game, object, 0x3Cu, {object}).v0;
@@ -166,10 +166,10 @@ GT_FUNCTION(0x0882D4BCu, func_0882D4BC, Void, (Game &game, Ptr<Object_08809BB0_1
 
 // With a positive count (argument 2): calls 0x088D76EC on the target of argument 1 with the answer of the object held by
 // argument 3 (virtual +0x3C), then returns the Adhoc integer 0 to argument 0.
-GT_FUNCTION(0x0882DE9Cu, MOrganizer_dropRequest, Void, (Game &game, u32 destination, u32 a1, s32 count, Ptr<u32> holder)) {
+GT_FUNCTION(0x0882DE9Cu, MOrganizer_dropRequest, Void, (Game &game, u32 destination, u32 context, s32 count, Ptr<u32> holder)) {
     GT_FRAME(0x30u);
     if (count <= 0) return;
-    const Ptr<Object_0881B068> found = opened_value_303(game.rt, game.ctx, frame.at(4u), a1);
+    const Ptr<Object_0881B068> found = opened_value_303(game.rt, game.ctx, frame.at(4u), context);
     const Ptr<Object_08865F04_2> target = func_0885EDF8(game, found);
     const u32 object = checked_303(game.rt, game.ctx, *holder, text_08C9A2B4);
     const u32 chosen = call_virtual(game, object, 0x3Cu, {object}).v0;
@@ -180,10 +180,10 @@ GT_FUNCTION(0x0882DE9Cu, MOrganizer_dropRequest, Void, (Game &game, u32 destinat
 
 // With a positive count (argument 2): sets the byte at +0x5BE of the target of argument 1 to the inverse of the answer of the
 // object held by argument 3 (virtual +0x30), then returns the Adhoc integer 0 to argument 0.
-GT_FUNCTION(0x0882E548u, MOrganizer_setDataSynchronizeAtStart, Void, (Game &game, u32 destination, u32 a1, s32 count, Ptr<u32> holder)) {
+GT_FUNCTION(0x0882E548u, MOrganizer_setDataSynchronizeAtStart, Void, (Game &game, u32 destination, u32 context, s32 count, Ptr<u32> holder)) {
     GT_FRAME(0x30u);
     if (count <= 0) return;
-    const Ptr<Object_0881B068> found = opened_value_303(game.rt, game.ctx, frame.at(4u), a1);
+    const Ptr<Object_0881B068> found = opened_value_303(game.rt, game.ctx, frame.at(4u), context);
     const Ptr<Object_0882E548_target> target = func_0885EDF8(game, found);
     const u32 object = checked_303(game.rt, game.ctx, *holder, text_08C9A2B4);
     const u32 inverse = call_virtual(game, object, 0x30u, {object}).v0 ^ 1u;
@@ -194,10 +194,10 @@ GT_FUNCTION(0x0882E548u, MOrganizer_setDataSynchronizeAtStart, Void, (Game &game
 
 // Only when the count (argument 2) is not positive: returns to argument 0, as an Adhoc integer, what 0x0885E4B8 gives for the
 // value opened from argument 1.
-GT_FUNCTION(0x0882ED78u, MOrganizer_racers_num, Void, (Game &game, u32 destination, u32 a1, s32 count)) {
+GT_FUNCTION(0x0882ED78u, MOrganizer_racers_num, Void, (Game &game, u32 destination, u32 context, s32 count)) {
     GT_FRAME(0x20u);
     if (count > 0) return;
-    const Ptr<Object_0885E41C> handle = opened_value_303(game.rt, game.ctx, frame.at(4u), a1);
+    const Ptr<Object_0885E41C> handle = opened_value_303(game.rt, game.ctx, frame.at(4u), context);
     const u32 number = func_0885E4B8(game, handle);
     adhoc_new_integer_object(game, frame.at(0u), number);
     hand_over_303(game.rt, game.ctx, destination, frame.at(0u));

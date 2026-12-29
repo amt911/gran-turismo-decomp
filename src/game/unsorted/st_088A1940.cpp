@@ -14,36 +14,36 @@ namespace gt::game {
 
 using namespace structured;
 
-// Tail call to 0x0894DAD0 with the object stored at this+0x54 and the second argument (a2) as the new a1.
-GT_FUNCTION(0x088A1940u, func_088A1940, Word, (Game &game, Ptr<Object_08891080_2> a0, u32, u32 a2)) {
-    const Ptr<World> object = a0->f54;
-    return func_0894DAD0(game, object, a2);
+// Tail call to 0x0894DAD0 with the object stored at this+0x54 and the second argument (sample) as the new a1.
+GT_FUNCTION(0x088A1940u, func_088A1940, Word, (Game &game, Ptr<Object_08891080_2> self, u32, u32 sample)) {
+    const Ptr<World> object = self->f54;
+    return func_0894DAD0(game, object, sample);
 }
 
 // Tail call to 0x088A258C with the object stored at this+0x3C and a2 cleared to 0.
-GT_FUNCTION(0x088A26D4u, func_088A26D4, Word, (Game &game, Ptr<Object_08891080_2> a0, u32 a1)) {
-    const Ptr<Object_088A11F8> object = a0->f3C;
-    return func_088A258C(game, object, a1, 0u);
+GT_FUNCTION(0x088A26D4u, func_088A26D4, Word, (Game &game, Ptr<Object_08891080_2> self, u32 index)) {
+    const Ptr<Object_088A11F8> object = self->f3C;
+    return func_088A258C(game, object, index, 0u);
 }
 
-// Calls 0x088A26E0 with this, a1 and a pointer to a small struct on the stack: a2 (count?) at +4, zero bytes at +8/+9 and 0 at +0.
-GT_FUNCTION(0x088A2898u, func_088A2898, Word, (Game &game, Ptr<Object_08891080_2> a0, u32 a1, u32 a2)) {
+// Calls 0x088A26E0 with this, the key and a pointer to a small struct on the stack: the value (count?) at +4, zero bytes at +8/+9 and 0 at +0.
+GT_FUNCTION(0x088A2898u, func_088A2898, Word, (Game &game, Ptr<Object_08891080_2> self, u32 key, u32 value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(4u), a2);
+    put(game, frame.at(4u), value);
     put8(game, frame.at(8u), 0u);
     put8(game, frame.at(9u), 0u);
-    const u32 record = frame.at(0u);
-    put(game, record, 0u);
-    return func_088A26E0(game, a0, a1, record);
+    const u32 args = frame.at(0u);
+    put(game, args, 0u);
+    return func_088A26E0(game, self, key, args);
 }
 
-// Returns 0x088AB5B4(this+0x1E4, other+0x1E4) when this+0x1E4 is set (the other value is 0 if a1 is null), otherwise 0.
-GT_FUNCTION(0x088A36C0u, func_088A36C0, Word, (Game &game, Ptr<Object_088A36C0> a0, Ptr<Object_088A36C0_1> a1)) {
+// Returns 0x088AB5B4(this+0x1E4, other+0x1E4) when this+0x1E4 is set (the other value is 0 if object is null), otherwise 0.
+GT_FUNCTION(0x088A36C0u, func_088A36C0, Word, (Game &game, Ptr<Object_088A36C0> self, Ptr<Object_088A36C0_1> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088AB4A4> mine = a0->f1E4;
+    const Ptr<Object_088AB4A4> mine = self->f1E4;
     u32 result = 0u;
     if (mine != 0u) {
-        const Ptr<Object_088AB4A4_1> other = a1 != 0u ? Ptr<Object_088AB4A4_1>(a1->f1E4) : nullptr;
+        const Ptr<Object_088AB4A4_1> other = object != 0u ? Ptr<Object_088AB4A4_1>(object->f1E4) : nullptr;
         result = func_088AB5B4(game, mine, other);
     }
     return result;
@@ -61,30 +61,30 @@ GT_FUNCTION(0x088A3750u, func_088A3750, Word, (Game &game, Ptr<Object_088A3654> 
 }
 
 // Returns the float from the object at this+0x18 via 0x08945F2C, or -1.0f when there is none.
-GT_FUNCTION(0x088A3B60u, func_088A3B60, Float, (Game &game, Ptr<Object_088A3654> a0, u32 a1)) {
-    const Ptr<Car> object = a0->f18;
-    if (object != 0u) return func_08945F2C(game, object, a1);
+GT_FUNCTION(0x088A3B60u, func_088A3B60, Float, (Game &game, Ptr<Object_088A3654> self, u32 query)) {
+    const Ptr<Car> object = self->f18;
+    if (object != 0u) return func_08945F2C(game, object, query);
     return -1.0f;
 }
 
-// Forwards to 0x089444F8(object at this+0x18, a1, a2, a3) when it exists; otherwise stores 0 at *a2 and *a3 and returns 0.
-GT_FUNCTION(0x088A3BACu, func_088A3BAC, Word, (Game &game, Ptr<Object_088A3B8C> a0, u32 a1, Ptr<u32> a2, Ptr<u32> a3)) {
-    const Ptr<Car> object = a0->f18;
-    if (object != 0u) {
-        return func_089444F8(game, object, a1, a2, a3);
+// Forwards to 0x089444F8(object at this+0x18, total and the two outputs) when it exists; otherwise stores 0 in both outputs and returns 0.
+GT_FUNCTION(0x088A3BACu, func_088A3BAC, Word, (Game &game, Ptr<Object_088A3B8C> self, u32 total, Ptr<u32> first_out, Ptr<u32> second_out)) {
+    const Ptr<Car> car = self->f18;
+    if (car != 0u) {
+        return func_089444F8(game, car, total, first_out, second_out);
     }
-    *a3 = 0u;
-    *a2 = 0u;
+    *second_out = 0u;
+    *first_out = 0u;
     return 0u;
 }
 
 // Returns the sign bit of the signed byte at +0x2F of 0x0893C780(object at this+0x18), or 0 when there is no object.
-GT_FUNCTION(0x088A3E80u, func_088A3E80, Word, (Game &game, Ptr<Object_088A3654> a0, u32 a1)) {
+GT_FUNCTION(0x088A3E80u, func_088A3E80, Word, (Game &game, Ptr<Object_088A3654> self, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Car> member = a0->f18;
+    const Ptr<Car> member = self->f18;
     u32 result = 0u;
     if (member != 0u) {
-        const Ptr<Object_088A3E80_object> object = func_0893C780(game, member, a1);
+        const Ptr<Object_088A3E80_object> object = func_0893C780(game, member, index);
         result = static_cast<u32>(object->f2F) >> 31;
     }
     return result;

@@ -100,11 +100,11 @@ GT_FUNCTION(0x08AF2238u, func_08AF2238, Word, (Game &game, Ptr<Object_08AF2238> 
 }
 
 // Passes the object from 0x08AF26E4() on to 0x08AF1460; returns 0 when there is none.
-GT_FUNCTION(0x08AF2724u, func_08AF2724, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08AF2724u, func_08AF2724, Word, (Game &game, u32 self)) {
     Ptr<Object_08AF1460> object = 0u;
     {
         GT_FRAME(0x10u);
-        object = func_08AF26E4(game, a0);
+        object = func_08AF26E4(game, self);
     }
     if (object == 0u) {
         return 0u;
@@ -114,9 +114,9 @@ GT_FUNCTION(0x08AF2724u, func_08AF2724, Word, (Game &game, u32 a0)) {
 
 // Takes over the three words of the record from 0x08AF296C() (leaving zeros), runs 0x08C3F8BC on the first two,
 // then frees the first if it is not null.
-GT_FUNCTION(0x08AF2D20u, func_08AF2D20, Void, (Game &game, Ptr<Object_08AF1068_1> a0)) {
+GT_FUNCTION(0x08AF2D20u, func_08AF2D20, Void, (Game &game, Ptr<Object_08AF1068_1> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08AF2D20_record> record = func_08AF296C(game, a0);
+    const Ptr<Object_08AF2D20_record> record = func_08AF296C(game, self);
     const u32 taken = frame.at(4u);  // three words, swapped with the record's
     put(game, taken + 4u, 0u);
     put(game, taken, 0u);
@@ -143,10 +143,10 @@ GT_FUNCTION(0x08AF322Cu, func_08AF322C, Void, (Game &game, Ptr<Object_08AF322C> 
     out->fC = (c + c) - 1.0f;
 }
 
-// With x = (f13 + f14) * f12 / 2 and y = (f15 + f16) / 2, returns (x - y) / (x * y + 1).
-GT_FUNCTION(0x08AF3270u, func_08AF3270, Float, (Game &, float scale, float f1, float f2, float f3, float f4)) {
-    const float x = psp_mul(f1 + f2, scale) * 0.5f;
-    const float y = (f3 + f4) * 0.5f;
+// With x = (window_low + window_high) * scale / 2 and y = (lower + upper) / 2, returns (x - y) / (x * y + 1).
+GT_FUNCTION(0x08AF3270u, func_08AF3270, Float, (Game &, float scale, float window_low, float window_high, float lower, float upper)) {
+    const float x = psp_mul(window_low + window_high, scale) * 0.5f;
+    const float y = (lower + upper) * 0.5f;
     return (x - y) / (psp_mul(x, y) + 1.0f);
 }
 

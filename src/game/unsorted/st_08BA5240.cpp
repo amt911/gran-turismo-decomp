@@ -52,22 +52,22 @@ using namespace structured;
 using namespace st_08BA5240;
 
 // Fills the words (floats) of [first, end) with the one at `value`.
-GT_FUNCTION(0x08BA5240u, func_08BA5240, Void, (Game &game, Ptr<u32> first, Ptr<Object_08BA5240_1> end, Ptr<Object_08BA5240_2> a2)) {
-    const u32 value = a2->f0;
+GT_FUNCTION(0x08BA5240u, func_08BA5240, Void, (Game &game, Ptr<u32> first, Ptr<Object_08BA5240_1> end, Ptr<Object_08BA5240_2> object)) {
+    const u32 value = object->f0;
     if (first == end) return;
     for (Ptr<u32> cursor = first; cursor != end; ++cursor) *cursor = value;
 }
 
 // Copies the words of [source, end) to out (a null out slot is skipped); returns the output end.
-GT_FUNCTION(0x08BA5264u, func_08BA5264, Void, (Game &game, Ptr<u32> a0, Ptr<Object_08BA5240_1> end, Ptr<u32> out)) {
-    for (Ptr<u32> source = a0; source != end; ++source, ++out) {
+GT_FUNCTION(0x08BA5264u, func_08BA5264, Void, (Game &game, Ptr<u32> value, Ptr<Object_08BA5240_1> end, Ptr<u32> out)) {
+    for (Ptr<u32> source = value; source != end; ++source, ++out) {
         if (out != 0u) *out = *source;
     }
 }
 
 // Copies the words of [source, end) to out (a null out slot is skipped); returns the output end.
-GT_FUNCTION(0x08BA52B8u, func_08BA52B8, Void, (Game &game, Ptr<u32> a0, Ptr<Object_08BA5240_1> end, Ptr<u32> out)) {
-    for (Ptr<u32> source = a0; source != end; ++source, ++out) {
+GT_FUNCTION(0x08BA52B8u, func_08BA52B8, Void, (Game &game, Ptr<u32> value, Ptr<Object_08BA5240_1> end, Ptr<u32> out)) {
+    for (Ptr<u32> source = value; source != end; ++source, ++out) {
         if (out != 0u) *out = *source;
     }
 }
@@ -97,30 +97,30 @@ GT_FUNCTION(0x08BA58F4u, func_08BA58F4, Word, (Game &game, Ptr<Object_0886FA90> 
 }
 
 // Uninitialized copy of the shared pointers [source, end) to out; returns the output end.
-GT_FUNCTION(0x08BA7FD4u, func_08BA7FD4, Void, (Game &game, u32 a0, Ptr<Object_08BA76B8_1> a1, Ptr<Object_08BA76B8_1> a2)) {
-    (void)(copy_shared_pointers_877(game.rt, game.ctx, a0, a1, a2));
+GT_FUNCTION(0x08BA7FD4u, func_08BA7FD4, Void, (Game &game, u32 source, Ptr<Object_08BA76B8_1> old_end, Ptr<Object_08BA76B8_1> destination)) {
+    (void)(copy_shared_pointers_877(game.rt, game.ctx, source, old_end, destination));
 }
 
 // Uninitialized copy of the shared pointers [source, end) to out; returns the output end.
-GT_FUNCTION(0x08BA90B8u, func_08BA90B8, Void, (Game &game, Ptr<Object_08BA8D90_1> a0, Ptr<Object_08BA8D90_1> a1, Ptr<Object_08BA8D90_1> a2)) {
-    (void)(copy_shared_pointers_877(game.rt, game.ctx, a0, a1, a2));
+GT_FUNCTION(0x08BA90B8u, func_08BA90B8, Void, (Game &game, Ptr<Object_08BA8D90_1> position, Ptr<Object_08BA8D90_1> old_end, Ptr<Object_08BA8D90_1> grown)) {
+    (void)(copy_shared_pointers_877(game.rt, game.ctx, position, old_end, grown));
 }
 
 // Sets the vtable of the member at +0xA4 in each 0xAC-byte record of [first, end).
-GT_FUNCTION(0x08BAA4E0u, func_08BAA4E0, Void, (Game &game, Ptr<Object_08BAA4E0> a0, Ptr<Object_08BAA4E0_1> a1)) {
-    set_record_vtables_877(game.rt, game.ctx, a0, a1);
+GT_FUNCTION(0x08BAA4E0u, func_08BAA4E0, Void, (Game &game, Ptr<Object_08BAA4E0> a0, Ptr<Object_08BAA4E0_1> end)) {
+    set_record_vtables_877(game.rt, game.ctx, a0, end);
 }
 
 // Sets the vtable of the member at +0xA4 in each 0xAC-byte record of [first, end).
-GT_FUNCTION(0x08BAAD78u, func_08BAAD78, Void, (Game &game, Ptr<Object_08BAA4E0> a0, Ptr<Object_08BAAD78_1> a1)) {
-    set_record_vtables_877(game.rt, game.ctx, a0, a1);
+GT_FUNCTION(0x08BAAD78u, func_08BAAD78, Void, (Game &game, Ptr<Object_08BAA4E0> to, Ptr<Object_08BAAD78_1> end)) {
+    set_record_vtables_877(game.rt, game.ctx, to, end);
 }
 
-// Tail call to 0x08894CC8 with the difference of two byte values (third minus second argument).
-GT_FUNCTION(0x08BABC90u, func_08BABC90, Void, (Game &game, Ptr<Object_08894B70> a0, u32 a1, u32 a2)) {
-    const u32 from = a1 & 0xFFu;
-    const u32 to = a2 & 0xFFu;
-    func_08894CC8(game, a0, to - from);
+// Calls 0x08894CC8 with the difference of two byte values (third minus second argument).
+GT_FUNCTION(0x08BABC90u, func_08BABC90, Void, (Game &game, Ptr<Object_08894B70> object, u32 current, u32 wanted)) {
+    const u32 from = current & 0xFFu;
+    const u32 to = wanted & 0xFFu;
+    func_08894CC8(game, object, to - from);
 }
 
 } // namespace gt::game

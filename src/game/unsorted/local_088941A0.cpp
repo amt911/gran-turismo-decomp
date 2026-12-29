@@ -28,12 +28,12 @@ void copy_3c(Runtime &rt, u32 destination, u32 source) {
 
 } // namespace
 
-// 0x088941A0 (a0 = a holder of the source, a1 = the destination): 0x24 bytes copied (sixteen-byte turns and the last
+// 0x088941A0 (self = a holder of the source, a1 = the destination): 0x24 bytes copied (sixteen-byte turns and the last
 // word; swl / swr when either side is misaligned, the same bytes either way), then v0 = destination + 0x08894020's
-// answer with (a0, a1) the last block's third and fourth words and (a2) the end of the destination.
-GT_FUNCTION(0x088941A0u, func_088941A0, Word, (Game &game, Ptr<Object_088941A0> a0, u32 destination)) {
+// answer with (self, a1) the last block's third and fourth words and (a2) the end of the destination.
+GT_FUNCTION(0x088941A0u, func_088941A0, Word, (Game &game, Ptr<Object_088941A0> self, u32 destination)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088941A0_from> source = a0->f0;
+    const Ptr<Object_088941A0_from> source = self->f0;
     const u32 end = source + 0x20u;
     u32 from = source;
     u32 to = destination;
@@ -53,17 +53,17 @@ GT_FUNCTION(0x088941A0u, func_088941A0, Word, (Game &game, Ptr<Object_088941A0> 
     return destination + func_08894020(game);
 }
 
-// 0x088FE08C (a0 = out, a1 = source, a2 / a3 = a pair): 0x08B0CE58(sp+0x80) and 0x088FDF98(out); with a2 the pair fills
+// 0x088FE08C (a0 = out, a1 = source, pair_member / wanted = a pair): 0x08B0CE58(sp+0x80) and 0x088FDF98(out); with pair_member the pair fills
 // sp+0xC0 through 0x08B10170 and its 0x3C bytes reach sp+0x80 through sp+0x40, else 0x08B10204 fills sp+0x100 and its
 // bytes reach sp+0x80 through sp plus out+4 = sp+0xA0. Out then takes sp+0xA0 (or 0 when sp+0x90 / +0x94 are both
 // zero) and, when non-zero, goes to 0x088FDFE0; v0 = what out holds.
-GT_FUNCTION(0x088FE08Cu, func_088FE08C, Void, (Game &game, Ptr<Object_088FE08C> out, u32 source, u32 a2, u32 a3)) {
+GT_FUNCTION(0x088FE08Cu, func_088FE08C, Void, (Game &game, Ptr<Object_088FE08C> out, u32 source, u32 pair_member, u32 wanted)) {
     GT_FRAME(0x160u);
     const u32 sp = frame.at(0u);
     func_08B0CE58(game, sp + 0x80u);
     func_088FDF98(game, pointer_cast<Object_088FDF98>(out));
-    if (a2 != 0u) {
-        func_08B10170(game, sp + 0xC0u, source, a2, a3, 1u);
+    if (pair_member != 0u) {
+        func_08B10170(game, sp + 0xC0u, source, pair_member, wanted, 1u);
         copy_3c(game, sp + 0x40u, sp + 0xC0u);
         copy_3c(game, sp + 0x80u, sp + 0x40u);
     } else {

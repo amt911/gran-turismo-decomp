@@ -143,8 +143,8 @@ GT_FUNCTION(0x08C575B8u, func_08C575B8, Word, (Game &game, Ptr<u32> object, Ptr<
 
 // Calls the virtual at +0xC of the object in argument 0 with stack copies of the word pairs at arguments 1 and 2 and the low
 // byte of argument 3. Returns what it returns.
-GT_FUNCTION(0x08C59278u, func_08C59278, Word, (Game &game, Ptr<Object_08C59278> object, Ptr<Object_08C59278_1> first_pair, Ptr<Object_08C59278_2> second_pair, u32 a3)) {
-    const u32 mode = a3 & 0xFFu;
+GT_FUNCTION(0x08C59278u, func_08C59278, Word, (Game &game, Ptr<Object_08C59278> object, Ptr<Object_08C59278_1> first_pair, Ptr<Object_08C59278_2> second_pair, u32 mode_word)) {
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32[2], local_8, 8u);
     const Ptr<Object_08C59278_table> table = object->f0;

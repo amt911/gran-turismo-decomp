@@ -85,10 +85,9 @@ GT_FUNCTION(0x08A88D0Cu, func_08A88D0C, Word, (Game &game, Ptr<Object_08A88C48> 
 
 // Calls self's virtual slot 0x120 and 0x08B0C778(self+0x20), then sets field_14 to 2 and clears field_13C and field_140.
 GT_FUNCTION(0x08A88DA4u, func_08A88DA4, Word, (Game &game, Ptr<Object_08A88C48> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     call_slot_120_817(game.rt, game.ctx, self);
-    result = func_08B0C778(game, address_of(self->f20));
+    const u32 result = func_08B0C778(game, address_of(self->f20));
     self->f14 = 2u;
     put(game, self + 0x140u, 0u);
     self->f20.f20.fF8.f4 = 0u;

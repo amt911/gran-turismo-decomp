@@ -96,59 +96,58 @@ GT_FUNCTION(0x08885F14u, func_08885F14, Word, (Game &game, Ptr<Object_0886FA90> 
     return methods_08CBF428;
 }
 
-// Tail-calls the virtual method at vtable slot +0x18 of the member object at a0+4.
-GT_FUNCTION(0x08886EDCu, func_08886EDC, Word, (Game &game, Ptr<Object_08886E88> a0)) {
-    const Ptr<Object_08887054_1> object = a0->f4;
+// Tail-calls the virtual method at vtable slot +0x18 of the member object at self+4.
+GT_FUNCTION(0x08886EDCu, func_08886EDC, Word, (Game &game, Ptr<Object_08886E88> self)) {
+    const Ptr<Object_08887054_1> object = self->f4;
     const Ptr<Object_08886EDC_table> table = object->f0;
     const u32 target = table->f18;
     return call_pointer(game, target, {object}).v0;
 }
 
-// Tail-calls the virtual method at vtable slot +0x1C of the member object at a0+4.
-GT_FUNCTION(0x08886EF4u, func_08886EF4, Word, (Game &game, Ptr<Object_08886E88> a0)) {
-    const Ptr<Object_08887054_1> object = a0->f4;
+// Tail-calls the virtual method at vtable slot +0x1C of the member object at self+4.
+GT_FUNCTION(0x08886EF4u, func_08886EF4, Word, (Game &game, Ptr<Object_08886E88> self)) {
+    const Ptr<Object_08887054_1> object = self->f4;
     const Ptr<Object_08886EDC_table> table = object->f0;
     const u32 target = table->f1C;
     return call_pointer(game, target, {object}).v0;
 }
 
-// Tail-calls the virtual method at vtable slot +0x20 of the member object at a0+4.
-GT_FUNCTION(0x08886F0Cu, func_08886F0C, Word, (Game &game, Ptr<Object_08886E88> a0)) {
-    const Ptr<Object_08887054_1> object = a0->f4;
+// Tail-calls the virtual method at vtable slot +0x20 of the member object at self+4.
+GT_FUNCTION(0x08886F0Cu, func_08886F0C, Word, (Game &game, Ptr<Object_08886E88> self)) {
+    const Ptr<Object_08887054_1> object = self->f4;
     const Ptr<Object_08886EDC_table> table = object->f0;
     const u32 target = table->f20;
     return call_pointer(game, target, {object}).v0;
 }
 
-// Tail-calls the virtual method at vtable slot +0x24 of the member object at a0+4.
-GT_FUNCTION(0x08886F24u, func_08886F24, Word, (Game &game, Ptr<Object_08886E88> a0)) {
-    const Ptr<Object_08887054_1> object = a0->f4;
+// Tail-calls the virtual method at vtable slot +0x24 of the member object at self+4.
+GT_FUNCTION(0x08886F24u, func_08886F24, Word, (Game &game, Ptr<Object_08886E88> self)) {
+    const Ptr<Object_08887054_1> object = self->f4;
     const Ptr<Object_08886EDC_table> table = object->f0;
     const u32 target = table->f24;
     return call_pointer(game, target, {object}).v0;
 }
 
-// Tail-calls the virtual method at vtable slot +0x28 of the member object at a0+4.
-GT_FUNCTION(0x08886F3Cu, func_08886F3C, Word, (Game &game, Ptr<Object_08886E88> a0)) {
-    const Ptr<Object_08887054_1> object = a0->f4;
+// Tail-calls the virtual method at vtable slot +0x28 of the member object at self+4.
+GT_FUNCTION(0x08886F3Cu, func_08886F3C, Word, (Game &game, Ptr<Object_08886E88> self)) {
+    const Ptr<Object_08887054_1> object = self->f4;
     const Ptr<Object_08886EDC_table> table = object->f0;
     const u32 target = table->f28;
     return call_pointer(game, target, {object}).v0;
 }
 
-// Tail-calls the virtual method at vtable slot +0x10 of the member object at a0+4.
-GT_FUNCTION(0x08886F5Cu, func_08886F5C, Word, (Game &game, Ptr<Object_08886E88> a0)) {
-    const Ptr<Object_08887054_1> object = a0->f4;
+// Tail-calls the virtual method at vtable slot +0x10 of the member object at self+4.
+GT_FUNCTION(0x08886F5Cu, func_08886F5C, Word, (Game &game, Ptr<Object_08886E88> self)) {
+    const Ptr<Object_08887054_1> object = self->f4;
     const Ptr<Object_08886EDC_table> table = object->f0;
     const u32 target = table->f10;
     return call_pointer(game, target, {object}).v0;
 }
 
-// Copies the pair 0x08887094(a1, a2) returns into *a0 (word and shared pointer), retaining the shared pointer; returns a0.
-GT_FUNCTION(0x08887180u, func_08887180, Word, (Game &game, Ptr<Object_088870B8> out, u32 a1, u32 a2)) {
+// Copies the pair 0x08887094(collection, index) returns into *a0 (word and shared pointer), retaining the shared pointer; returns a0.
+GT_FUNCTION(0x08887180u, func_08887180, Word, (Game &game, Ptr<Object_088870B8> out, u32 collection, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08887180_answer> answer = func_08887094(game, a1, a2);
-    const Ptr<Object_08887180_answer> source = answer;
+    const Ptr<Object_08887180_answer> source = func_08887094(game, collection, index);
     out->f0 = source->f0;
     const u32 shared = source->f4;
     out->f4 = shared;

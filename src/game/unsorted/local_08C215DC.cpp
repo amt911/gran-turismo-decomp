@@ -20,9 +20,9 @@ using namespace structured;
 namespace {
 
 // The same with the member at +8 built by 0x08B5C230(this, text, flag) and released / refilled around the parse.
-u32 keyed_constructor_b(Game &game, u32 self, u32 text, u32 a2) {
+u32 keyed_constructor_b(Game &game, u32 self, u32 text, u32 flag_value) {
     u32 result = 0u;
-    const u32 flag = a2 != 0u ? 1u : 0u;
+    const u32 flag = flag_value != 0u ? 1u : 0u;
     GT_FRAME(0x20u);
     put(game, self + 4u, flag);
     put(game, self, methods_08CDB7C0);
@@ -65,8 +65,8 @@ GT_FUNCTION(0x08C215DCu, func_08C215DC, Word, (Game &game, Ptr<Object_08A616CC> 
     return flag_convert(game, descriptor, target, true, 1u, 0u);
 }
 
-GT_FUNCTION(0x08C5F9A8u, func_08C5F9A8, Word, (Game &game, Ptr<Object_08C5F8A8> self, Ptr<u8> text, u32 a2)) {
-    return keyed_constructor_b(game, self, text, a2);
+GT_FUNCTION(0x08C5F9A8u, func_08C5F9A8, Word, (Game &game, Ptr<Object_08C5F8A8> self, Ptr<u8> text, u32 flag)) {
+    return keyed_constructor_b(game, self, text, flag);
 }
 
 } // namespace gt::game

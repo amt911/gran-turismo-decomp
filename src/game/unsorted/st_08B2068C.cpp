@@ -27,14 +27,14 @@ using namespace st_08B2068C;
 
 // Moves the position at this[0] by delta inside [this[4], this[8]); with this[0xC] set it wraps around (this[0xD] flags
 // outside), otherwise it clamps. Returns 1 when the position changed, 0 when the range is empty or the position stayed.
-GT_FUNCTION(0x08B2068Cu, func_08B2068C, Word, (Game &game, Ptr<Object_08B2068C> self, u32 a1)) {
+GT_FUNCTION(0x08B2068Cu, func_08B2068C, Word, (Game &game, Ptr<Object_08B2068C> self, u32 step)) {
     const s32 low = signed_of(self->f4);
     const s32 high = signed_of(self->f8);
     if (low == high) {
         return 0u;
     }
     const s32 old = signed_of(self->f0);
-    s32 position = static_cast<s32>(static_cast<u32>(old) + a1);
+    s32 position = static_cast<s32>(static_cast<u32>(old) + step);
     self->f0 = static_cast<u32>(position);
     if (self->fC != 0u) {
         self->fD = (position < low || position >= high) ? 1u : 0u;
@@ -62,9 +62,9 @@ GT_FUNCTION(0x08B2068Cu, func_08B2068C, Word, (Game &game, Ptr<Object_08B2068C> 
     return old != position ? 1u : 0u;
 }
 
-// Reads two consecutive values of the table at a0: returns v0 = 0x08B214D8(a0, 2*a1), v1 = 0x08B214D8(a0, 2*a1 + 1).
-GT_FUNCTION(0x08B2152Cu, func_08B2152C, DoubleWord, (Game &game, u32 self, u32 a1)) {
-    const u32 index2 = a1 * 2u;
+// Reads two consecutive values of the table at a0: returns v0 = 0x08B214D8(a0, 2*pair_index), v1 = 0x08B214D8(a0, 2*pair_index + 1).
+GT_FUNCTION(0x08B2152Cu, func_08B2152C, DoubleWord, (Game &game, u32 self, u32 pair_index)) {
+    const u32 index2 = pair_index * 2u;
     GT_FRAME(0x10u);
     const u32 low = func_08B214D8(game, self, index2);
     const u32 high = func_08B214D8(game, self, index2 + 1u);
@@ -130,8 +130,8 @@ GT_FUNCTION(0x08B22B34u, func_08B22B34, Void, (Game &game, Ptr<Object_08B21AAC> 
 
 // Stores the five arguments into the object at self, then records at out+2 the start index of each non-single group of
 // 8-byte records in `records` (a record is in use while any of its four halfwords is nonzero); each entry is 4 bytes.
-GT_FUNCTION(0x08B22B80u, func_08B22B80, Void, (Game &game, Ptr<Object_08B22B80> self, u32 first, u32 second, Ptr<Object_08B22B80_3> out, Ptr<Object_08B22B80_4> records, u32 a5)) {
-    self->f10 = a5;
+GT_FUNCTION(0x08B22B80u, func_08B22B80, Void, (Game &game, Ptr<Object_08B22B80> self, u32 first, u32 second, Ptr<Object_08B22B80_3> out, Ptr<Object_08B22B80_4> records, u32 value)) {
+    self->f10 = value;
     self->f0 = first;
     self->f4 = second;
     self->f8 = out;
@@ -153,9 +153,9 @@ GT_FUNCTION(0x08B22B80u, func_08B22B80, Void, (Game &game, Ptr<Object_08B22B80> 
     }
 }
 
-// Virtual call on the member object at a0+4 (slot 0xC) if it is not null; v0 = the object, else v0 = 0.
-GT_FUNCTION(0x08B22D68u, func_08B22D68, Word, (Game &game, Ptr<Object_08B22D68> a0)) {
-    const Ptr<Object_08B22D68_result> object = a0->f4;
+// Virtual call on the member object at self+4 (slot 0xC) if it is not null; v0 = the object, else v0 = 0.
+GT_FUNCTION(0x08B22D68u, func_08B22D68, Word, (Game &game, Ptr<Object_08B22D68> self)) {
+    const Ptr<Object_08B22D68_result> object = self->f4;
     if (object == 0u) return object;
     const Ptr<Object_08B22D68_vtable> vtable = object->f0;
     const u32 method = vtable->fC;
@@ -164,8 +164,8 @@ GT_FUNCTION(0x08B22D68u, func_08B22D68, Word, (Game &game, Ptr<Object_08B22D68> 
 }
 
 // Same as 0x08B22B80: stores the five arguments, then records at out+2 the start of each non-single group of 8-byte records.
-GT_FUNCTION(0x08B22E20u, func_08B22E20, Void, (Game &game, Ptr<Object_08B22E20> self, u32 first, u32 second, Ptr<Object_08B22E20_3> out, Ptr<Object_08B22E20_4> records, u32 a5)) {
-    self->f10 = a5;
+GT_FUNCTION(0x08B22E20u, func_08B22E20, Void, (Game &game, Ptr<Object_08B22E20> self, u32 first, u32 second, Ptr<Object_08B22E20_3> out, Ptr<Object_08B22E20_4> records, u32 value)) {
+    self->f10 = value;
     self->f0 = first;
     self->f4 = second;
     self->f8 = out;
@@ -198,19 +198,19 @@ GT_FUNCTION(0x08B23D28u, func_08B23D28, Word, (Game &game, Ptr<Object_08B23BA8> 
 }
 
 // Reads the halfword at a1 rounded down to even, shifted right arithmetically by 8 when a1 is odd; stores it at +4,
-// the negated shift at +0x20, the next halfword address at +8 and a1 + a2 at +0xC (rounded up to even when a2 >= 0 and odd).
-GT_FUNCTION(0x08B26B28u, func_08B26B28, Void, (Game &game, Ptr<Object_08B24DA4> self, u32 start, u32 a2)) {
+// the negated shift at +0x20, the next halfword address at +8 and a1 + length at +0xC (rounded up to even when length >= 0 and odd).
+GT_FUNCTION(0x08B26B28u, func_08B26B28, Void, (Game &game, Ptr<Object_08B24DA4> self, u32 start, u32 length)) {
     const u32 odd = start & 1u;
     const Ptr<Object_08B26B28_base> base = start - odd;
     const u32 shift = odd * 8u;
-    const u32 end = start + a2;
+    const u32 end = start + length;
     const u32 next = (end + 1u) & ~1u;
     const s32 value = static_cast<s32>(base->f0) >> shift;
     self->f4 = static_cast<u32>(value);
     self->f20 = 0u - shift;
     self->f8 = base + 2u;
     self->fC = end;
-    if (static_cast<s32>(a2) >= 0 && end != next) self->fC = next;
+    if (static_cast<s32>(length) >= 0 && end != next) self->fC = next;
 }
 
 } // namespace gt::game

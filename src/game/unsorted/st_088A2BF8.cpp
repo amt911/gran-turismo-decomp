@@ -29,9 +29,8 @@ GT_FUNCTION(0x088A2BF8u, func_088A2BF8, Void, (Game &game, Ptr<Object_088A11F8> 
     const Ptr<s8> bytes = static_cast<u32>(func_08B6461C(game, count));
     object->fC = bytes;
     if (signed_of(count) <= 0) return;
-    Ptr<u8> last = 0u;
     for (u32 i = 0u; i != count; ++i) {
-        last = object->fC + i;
+        Ptr<u8> last = object->fC + i;
         *last = 0xFFu;
     }
 }

@@ -43,12 +43,12 @@ using namespace st_0880CD18;
 
 // Script native (out, -, argc, args): turns the first argument into a text, asks `lookup` whether the object's member at +0xE8
 // knows it, and stores that answer (0 or 1, also 0 without arguments) in `out` as an integer object.
-static u32 text_query_native_002(Game &game, u32 out, u32 a1, s32 count, u32 args, u32 lookup) {
+static u32 text_query_native_002(Game &game, u32 out, u32 source, s32 count, u32 args, u32 lookup) {
     GT_FRAME(0x30u);
     u32 flag = 0u;
     if (count > 0) {
         GT_LOCAL(u32, object_holder, 0xCu);
-        func_0880B8F8(game, address_of(object_holder), a1);
+        func_0880B8F8(game, address_of(object_holder), source);
         const u32 object = object_holder;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = word(game, args);
@@ -69,18 +69,18 @@ static u32 text_query_native_002(Game &game, u32 out, u32 a1, s32 count, u32 arg
 }
 
 // Script native (out, -, argc, args): stores in `out` whether 0x0880B638 finds the first argument's text in the object.
-GT_FUNCTION(0x0880CD18u, MSceneFace_loadSkyModel, Word, (Game &game, u32 out, u32 a1, s32 count, u32 args)) {
-    return text_query_native_002(game, out, a1, count, args, 0x0880B638u);
+GT_FUNCTION(0x0880CD18u, MSceneFace_loadSkyModel, Word, (Game &game, u32 out, u32 source, s32 count, u32 args)) {
+    return text_query_native_002(game, out, source, count, args, 0x0880B638u);
 }
 
 // Script native (out, -, argc, args): stores in `out` whether 0x0880B750 finds the first argument's text in the object.
-GT_FUNCTION(0x0880CE2Cu, MSceneFace_execCommand, Word, (Game &game, u32 out, u32 a1, s32 count, u32 args)) {
-    return text_query_native_002(game, out, a1, count, args, 0x0880B750u);
+GT_FUNCTION(0x0880CE2Cu, MSceneFace_execCommand, Word, (Game &game, u32 out, u32 source, s32 count, u32 args)) {
+    return text_query_native_002(game, out, source, count, args, 0x0880B750u);
 }
 
 // Script native (out, -, argc, args): stores in `out` whether 0x0880B72C finds the first argument's text in the object.
-GT_FUNCTION(0x0880CF40u, MSceneFace_loadCommandFile, Word, (Game &game, u32 out, u32 a1, s32 count, u32 args)) {
-    return text_query_native_002(game, out, a1, count, args, 0x0880B72Cu);
+GT_FUNCTION(0x0880CF40u, MSceneFace_loadCommandFile, Word, (Game &game, u32 out, u32 source, s32 count, u32 args)) {
+    return text_query_native_002(game, out, source, count, args, 0x0880B72Cu);
 }
 
 // (self, index): for index below 10, unless the first widget of the index's triple answers its method +0x1A4, turns on its two
@@ -109,11 +109,11 @@ GT_FUNCTION(0x0880DBCCu, func_0880DBCC, Void, (Game &game, Ptr<Object_0880DBCC> 
 
 // Script native (out, -, argc, args) for the float at +0x2D4 of the object's member at +0xE8: with an argument it sets it,
 // otherwise it stores it in `out` as a float object.
-GT_FUNCTION(0x0880F470u, func_0880F470, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0880F470_3> args)) {
+GT_FUNCTION(0x0880F470u, func_0880F470, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_0880F470_3> args)) {
     GT_FRAME(0x20u);
     if (count > 0) {
         GT_LOCAL(Object_0880F0C0, object_holder, 8u);
-        func_0880F0C0(game, &object_holder, a1);
+        func_0880F0C0(game, &object_holder, source);
         const Ptr<Object_0880F470_object> object = object_holder.f0;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0880F470_value> value = args->f0;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x0880F470u, func_0880F470, Word, (Game &game, u32 out, u32 a1, s32 
         return gt_core_holder_destroy(game, &object_holder.f0);
     }
     GT_LOCAL(Object_0880F0C0, object_holder, 0u);
-    func_0880F0C0(game, &object_holder, a1);
+    func_0880F0C0(game, &object_holder, source);
     const Ptr<Object_0880F470_object_v2> object = object_holder.f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0880F470_member_v2> member = object->fE8;

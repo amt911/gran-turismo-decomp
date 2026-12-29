@@ -77,7 +77,6 @@ GT_FUNCTION(0x08B3A584u, func_08B3A584, Word, (Game &game, u32 object, u32 sourc
 
 // Initialises `object`: field +0x10 = 1000, the half at +0x28 = -1, the 0x20 bytes at +0x34 and the other fields zeroed.
 GT_FUNCTION(0x08B3E280u, func_08B3E280, Word, (Game &game, Ptr<Object_08B3E280> object)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     object->f10 = 1000u;
     object->f18 = 0u;
@@ -93,7 +92,7 @@ GT_FUNCTION(0x08B3E280u, func_08B3E280, Word, (Game &game, Ptr<Object_08B3E280> 
     object->f15 = 0u;
     object->f2C = 0u;
     object->f30 = 0u;
-    result = gt_libc_memset(game, address_of(object->f34), 0u, 0x20u);
+    const u32 result = gt_libc_memset(game, address_of(object->f34), 0u, 0x20u);
     object->f5C = 0u;
     object->f54 = 0u;
     object->f58 = 0u;
@@ -120,10 +119,9 @@ GT_FUNCTION(0x08B3E788u, func_08B3E788, Word, (Game &game, Ptr<Object_08B3E788> 
 
 // Clears the two 0x320-byte blocks of `object` and the two words at +0x640 and +0x644.
 GT_FUNCTION(0x08B3E8B4u, func_08B3E8B4, Word, (Game &game, Ptr<Object_08B3E8B4> object)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     gt_libc_memset(game, address_of(object->f0), 0u, 0x320u);
-    result = gt_libc_memset(game, address_of(object->f320), 0u, 0x320u);
+    const u32 result = gt_libc_memset(game, address_of(object->f320), 0u, 0x320u);
     object->f644 = 0u;
     object->f640 = 0u;
     return result;
@@ -176,11 +174,11 @@ GT_FUNCTION(0x08B3ED00u, func_08B3ED00, Void, (Game &game, Ptr<Object_08B3ED00> 
     }
 }
 
-// Forwards to the handler at object+0x10, if any, with (a1, a2, word at object+0x14); returns the object otherwise.
-GT_FUNCTION(0x08B3ED24u, func_08B3ED24, Void, (Game &game, Ptr<Object_08B3ED24> object, u32 a1, u32 a2)) {
+// Forwards to the handler at object+0x10, if any, with (channel, a2, word at object+0x14); returns the object otherwise.
+GT_FUNCTION(0x08B3ED24u, func_08B3ED24, Void, (Game &game, Ptr<Object_08B3ED24> object, u32 channel, u32 a2)) {
     const u32 handler = object->f10;
     if (handler != 0u) {
-        call_address(game, handler, {a1, a2, object->f14});
+        call_address(game, handler, {channel, a2, object->f14});
     }
 }
 

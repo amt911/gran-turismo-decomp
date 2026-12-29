@@ -115,10 +115,10 @@ GT_FUNCTION(0x08ADDD88u, func_08ADDD88, Word, (Game &game, u32 index, u32 report
     return 0u;
 }
 
-// Builds a 3-word block {kind, a1, 0} (kind 9 when a2 is zero, else 6) at the bottom of the frame: a nonzero a3 sends it to
+// Builds a 3-word block {kind, a1, 0} (kind 9 when kind_selector is zero, else 6) at the bottom of the frame: a nonzero a3 sends it to
 // 0x08AE4568(object, block, a1, a3), otherwise to 0x08AE85E8(signed half at object+0x1A, block, a1).
-GT_FUNCTION(0x08AE4634u, func_08AE4634, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value, u32 a2, u32 direct)) {
-    const u32 kind = a2 == 0u ? 9u : 6u;
+GT_FUNCTION(0x08AE4634u, func_08AE4634, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value, u32 kind_selector, u32 direct)) {
+    const u32 kind = kind_selector == 0u ? 9u : 6u;
     Frame frame(game, 0x50u);
     const FrameRegisters_r2146 saved(game.rt, game.ctx, frame, {{31u, 0x40u}});
     const u32 block = frame.at(0u);

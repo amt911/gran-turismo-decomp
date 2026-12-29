@@ -14,16 +14,16 @@ namespace gt::game {
 
 using namespace structured;
 
-// Packs its arguments (a0 object, a1 value, a2 flag, a3 level, t0/t1 amounts, t2 mode, t3 offset and the three words on the
+// Packs its arguments (a0 object, a1 value, flag flag, a3 level, t0/t1 amounts, t2 mode, t3 offset and the three words on the
 // caller's stack) into a 0x10 record in the frame and sends it to 0x08AE4568 or 0x08AE85E8.
 GT_FUNCTION(0x08AE4814u, func_08AE4814, Void,
-            (Game &game, Ptr<Object_08AE3678> object, u32 value, u32 a2, s32 level, s32 amount_a, s32 amount_b, u32 mode, s32 offset)) {
+            (Game &game, Ptr<Object_08AE3678> object, u32 value, u32 flag, s32 level, s32 amount_a, s32 amount_b, u32 mode, s32 offset)) {
     Frame frame(game, 0x50u);
     const u32 record = frame.at(0u);
     // The caller's stack words, just above the frame.
     const u32 stacked = word(game, frame.at(0x50u));
     const s32 stacked_amount = s32_at(game, frame.at(0x54u));
-    const u32 flag_a = a2 == 1u ? 1u : 0u;
+    const u32 flag_a = flag == 1u ? 1u : 0u;
     const u32 level_bits = level < 0 ? 0u : static_cast<u32>(std::min<s32>(level, 0x7F));
     const u32 amount_a_bits = amount_a < 0 ? 0u : static_cast<u32>(std::min<s32>(amount_a, 0xF));
     const u32 amount_b_bits = amount_b < 0 ? 0u : static_cast<u32>(std::min<s32>(amount_b, 0xF));

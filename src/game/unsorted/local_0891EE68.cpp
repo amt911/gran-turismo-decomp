@@ -22,7 +22,7 @@ u32 trunc_word(float value) {
 
 // ---------------------------------------------------------------------------------------------------
 // ---------------------------------------------------------------------------------------------------
-// 0x0891EE68 (a0 = output, a1 = the pose state, a2 = flag byte): a small state machine on state[0x21C].
+// 0x0891EE68 (a0 = output, a1 = the pose state, listed = flag byte): a small state machine on state[0x21C].
 // 0: progress = state[0x218] / 180; when state[0x224] is negative it is cleared, a random half is drawn
 // (0x08B1ED60(0x08CF28A8), 0x08B1EFF8 of it, doubled, truncated) and kept at state[0x228] (or 1 with the flag,
 // which also makes the 180 check use the elapsed time again); 180 <= elapsed then clears state[0x220] and bumps
@@ -31,8 +31,8 @@ u32 trunc_word(float value) {
 // then state 3. Any other state: progress 0. Progress is capped at 1, the 0x48-byte table entry
 // (0x08CF22A4 when state[0x228] == 1, else 0x08CF237C, at 0x48 * state[0x224]) is copied to the frame and
 // 0x0891E2A8(output, state, frame, progress) runs; v0 = output.
-GT_FUNCTION(0x0891EE68u, func_0891EE68, Void, (Game &game, Ptr<float> output, Ptr<Object_0891C6A0> state, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x0891EE68u, func_0891EE68, Void, (Game &game, Ptr<float> output, Ptr<Object_0891C6A0> state, u32 listed)) {
+    const u32 flag = listed & 0xFFu;
     Frame frame(game, 0x80u);
     float progress = 0.0f;
     const u32 mode = state->f21C;

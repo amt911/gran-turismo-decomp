@@ -17,11 +17,11 @@ using namespace structured;
 using render::Command;
 using render::Pending;
 
-// Sets entry a1 of the 8-byte entries at a0+0x48 (word a2, halfword t0) and the object's byte +0x24 (a3).
-GT_FUNCTION(0x08B52308u, func_08B52308, Void, (Game &game, Ptr<Object_08B52308> object, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    object->f48[a1].f4 = a4;
-    object->f48[a1].f0 = a2;
-    object->f24 = a3;
+// Sets entry buffer of the 8-byte entries at a0+0x48 (word value, halfword t0) and the object's byte +0x24 (format).
+GT_FUNCTION(0x08B52308u, func_08B52308, Void, (Game &game, Ptr<Object_08B52308> object, u32 buffer, u32 value, u32 format, u32 count)) {
+    object->f48[buffer].f4 = count;
+    object->f48[buffer].f0 = value;
+    object->f24 = format;
 }
 
 // Value for a kind below 11, chosen by the case address in the jump table at 0x08C955B8: 8, 16, 32 or 4; otherwise 0.
@@ -42,8 +42,8 @@ GT_FUNCTION(0x08B52320u, func_08B52320, Word, (Game &game, u32 kind)) {
 // Calls 0x08B52308 with the number of items of size 0x08B52320(a2) that fit in t3 bytes (t3 * 8 bits), then tail-calls
 // 0x08B54730(a0, a3, t0, t1).
 GT_FUNCTION(0x08B5236Cu, func_08B5236C, Void,
-            (Game &game, Ptr<Object_08B52308> object, u32 second, u32 format, u32 buffer, u32 third, u32 fourth, u32, u32 a7)) {
-    const u32 bits = a7 * 8u;
+            (Game &game, Ptr<Object_08B52308> object, u32 second, u32 format, u32 buffer, u32 third, u32 fourth, u32, u32 byte_count)) {
+    const u32 bits = byte_count * 8u;
     {
         GT_FRAME(0x20u);
         const u32 item_bits = func_08B52320(game, format);
@@ -91,8 +91,8 @@ GT_FUNCTION(0x08B5240Cu, PspLists_place_texture, Void, (Game &game, Ptr<Object_0
 }
 
 // func_08876B7C with other constants:
-GT_FUNCTION(0x08B52550u, func_08B52550, Void, (Game &game, Ptr<Object_08AF6D2C_1> a0, u32 a1)) {
-    PspLists_place_texture(game, a0, a1, 0u);
+GT_FUNCTION(0x08B52550u, func_08B52550, Void, (Game &game, Ptr<Object_08AF6D2C_1> texture, u32 pixels)) {
+    PspLists_place_texture(game, texture, pixels, 0u);
 }
 
 GT_FUNCTION(0x08B52558u, func_08B52558, Void, (Game &)) {
