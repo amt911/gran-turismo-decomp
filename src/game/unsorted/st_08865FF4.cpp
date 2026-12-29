@@ -243,9 +243,8 @@ GT_FUNCTION(0x0886A658u, func_0886A658, Void, (Game &game, Ptr<Object_08869C6C> 
 // a0 = this, a1 = index, a2 = value: stores the value in the array at +0x10 and forwards (index, value) to the virtual +0x14
 // of each of the eight children at +0x24.
 GT_FUNCTION(0x0886A8B8u, func_0886A8B8, Word, (Game &game, Ptr<Object_0886A8B8> self, u32 index, u32 value)) {
-    Ptr<Object_0886A8B8_result> result = 0u;
     GT_FRAME(0x20u);
-    result = address_of(self->f0[index]);
+    Ptr<Object_0886A8B8_result> result = address_of(self->f0[index]);
     self->f10[index] = value;
     for (u32 i = 0u; i < 8u; ++i) {
         const Ptr<Object_0886A8B8_result> child = self->f24[i];

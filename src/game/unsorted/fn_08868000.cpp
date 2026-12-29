@@ -524,14 +524,12 @@ GT_FUNCTION(0x0886AF48u, func_0886AF48, Word, (Game &game, Ptr<Object_0886AF24> 
 }
 
 GT_FUNCTION(0x0886AF64u, func_0886AF64, Word, (Game &game, Ptr<Object_0886AF24> self)) {
-    Ptr<Object_0886AF24_inner> kept_v1 = 0u;
-    kept_v1 = self->f4;
-    return u8_at(game, kept_v1 + 48u);
+    const Ptr<Object_0886AF24_inner> inner = self->f4;
+    return u8_at(game, inner + 48u);
 }
 
 GT_FUNCTION(0x0886AF70u, func_0886AF70, Word, (Game &game, Ptr<Object_0886AF70> member, u32 index)) {
-    Ptr<Object_0886AF70_answer> answer = 0u;
-    answer = member->f4;
+    const Ptr<Object_0886AF70_answer> answer = member->f4;
     return answer->f10[index];
 }
 
@@ -566,32 +564,27 @@ GT_FUNCTION(0x0886AFC0u, func_0886AFC0, Void, (Game &)) {
 
 // func_0886AF70 with other constants:
 GT_FUNCTION(0x0886AFFCu, func_0886AFFC, Word, (Game &game, Ptr<Object_0886AFFC> self, u32 index)) {
-    Ptr<Object_0886AFFC_answer> answer = 0u;
-    answer = self->f4;
+    const Ptr<Object_0886AFFC_answer> answer = self->f4;
     return answer->f48[index];
 }
 
 GT_FUNCTION(0x0886B010u, func_0886B010, Word, (Game &game, Ptr<Object_0886AF24> self, u32 index)) {
-    Ptr<Object_0886AF24_inner> answer = 0u;
-    answer = self->f4;
+    const Ptr<Object_0886AF24_inner> answer = self->f4;
     return answer->f48[index];
 }
 
 GT_FUNCTION(0x0886B024u, func_0886B024, Word, (Game &game, Ptr<Object_0886B024> self, u32 index)) {
-    Ptr<Object_0886B024_answer> answer = 0u;
-    answer = self->f4;
+    const Ptr<Object_0886B024_answer> answer = self->f4;
     return answer->f50[index];
 }
 
 GT_FUNCTION(0x0886B038u, func_0886B038, Word, (Game &game, Ptr<Object_0886AF24> self, u32 index)) {
-    Ptr<Object_0886AF24_inner> answer = 0u;
-    answer = self->f4;
+    const Ptr<Object_0886AF24_inner> answer = self->f4;
     return answer->f50[index];
 }
 
 GT_FUNCTION(0x0886B04Cu, func_0886B04C, Word, (Game &game, Ptr<Object_0886B04C> self, u32 index)) {
-    Ptr<Object_0886B04C_answer> answer = 0u;
-    answer = self->f4;
+    const Ptr<Object_0886B04C_answer> answer = self->f4;
     return answer->f58[index];
 }
 
@@ -612,9 +605,8 @@ GT_FUNCTION(0x0886B080u, func_0886B080, Word, (Game &game, Ptr<Object_0886AF24> 
 
 // Batch 153 rows (tools.family_rows).
 GT_FUNCTION(0x0886B08Cu, func_0886B08C, Word, (Game &game, Ptr<Object_0886B08C> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f4;
-    return word(game, kept_v1 + 124u);
+    const u32 value = self->f4;
+    return word(game, value + 124u);
 }
 
 GT_FUNCTION(0x0886B098u, func_0886B098, Void, (Game &game, Ptr<Object_0886AF24> self, Ptr<Object_08869D10_1> value)) {
@@ -623,9 +615,8 @@ GT_FUNCTION(0x0886B098u, func_0886B098, Void, (Game &game, Ptr<Object_0886AF24> 
 }
 
 GT_FUNCTION(0x0886B0A4u, func_0886B0A4, Word, (Game &game, Ptr<Object_0886AF24> self)) {
-    Ptr<Object_0886AF24_inner> kept_v1 = 0u;
-    kept_v1 = self->f4;
-    return word(game, kept_v1 + 108u);
+    const Ptr<Object_0886AF24_inner> inner = self->f4;
+    return word(game, inner + 108u);
 }
 
 // Stores the value in the child object unless `skip` is set.
@@ -637,9 +628,8 @@ GT_FUNCTION(0x0886B0B0u, func_0886B0B0, Void, (Game &game, Ptr<Object_0886B0B0> 
 }
 
 GT_FUNCTION(0x0886B0C8u, func_0886B0C8, Word, (Game &game, Ptr<Object_0886AF24> self)) {
-    Ptr<Object_0886AF24_inner> kept_v1 = 0u;
-    kept_v1 = self->f4;
-    return word(game, kept_v1 + 112u);
+    const Ptr<Object_0886AF24_inner> inner = self->f4;
+    return word(game, inner + 112u);
 }
 
 // Sets the byte at +0x14C of the object at +4.
@@ -662,9 +652,8 @@ GT_FUNCTION(0x0886B0ECu, func_0886B0EC, Word, (Game &game, Ptr<Object_0886B0EC> 
 
 // func_0886B0F8(this) -> the float at +0x148 of the object at +4 when its byte +0x14C is clear, else 0.0.
 GT_FUNCTION(0x0886B0F8u, func_0886B0F8, Float, (Game &game, Ptr<Object_0886B0F8> self)) {
-    u32 answer = 0u;
     const Ptr<Object_0886B0F8_object> object = self->f4;
-    answer = object->f14C;
+    const u32 answer = object->f14C;
     return answer == 0u ? float(object->f148) : 0.0f;
 }
 
@@ -736,9 +725,8 @@ GT_FUNCTION(0x0886B2E8u, func_0886B2E8, Void, (Game &game, Ptr<Object_0886B2E8> 
 }
 
 GT_FUNCTION(0x0886B2F4u, func_0886B2F4, Word, (Game &game, Ptr<Object_0886B2F4> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f4;
-    return word(game, kept_v1 + 12u);
+    const u32 value = self->f4;
+    return word(game, value + 12u);
 }
 
 // Field 0xCu of the object at +0x4.
@@ -916,13 +904,10 @@ GT_FUNCTION(0x0886BAF8u, func_0886BAF8, Word, (Game &game, Ptr<Object_0886AF24> 
 }
 
 GT_FUNCTION(0x0886BB1Cu, func_0886BB1C, Void, (Game &game, Ptr<Object_0886AF24> self)) {
-    u32 answer_2 = 0u;
-    Ptr<Object_0886AF24_inner> answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = self->f4;
-    kept_v1 = answer + 0x154u;
-    answer_2 = word(game, kept_v1) - 1u;
-    put(game, kept_v1, answer_2);
+    const Ptr<Object_0886AF24_inner> answer = self->f4;
+    const u32 value = answer + 0x154u;
+    const u32 answer_2 = word(game, value) - 1u;
+    put(game, value, answer_2);
 }
 
 GT_FUNCTION(0x0886BC14u, func_0886BC14, Void, (Game &game, Ptr<Object_0886AF24> self)) {
@@ -931,13 +916,10 @@ GT_FUNCTION(0x0886BC14u, func_0886BC14, Void, (Game &game, Ptr<Object_0886AF24> 
 }
 
 GT_FUNCTION(0x0886BC38u, func_0886BC38, Void, (Game &game, Ptr<Object_0886AF24> self)) {
-    u32 answer_2 = 0u;
-    Ptr<Object_0886AF24_inner> answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = self->f4;
-    kept_v1 = answer + 0x154u;
-    answer_2 = word(game, kept_v1) + 1u;
-    put(game, kept_v1, answer_2);
+    const Ptr<Object_0886AF24_inner> answer = self->f4;
+    const u32 value = answer + 0x154u;
+    const u32 answer_2 = word(game, value) + 1u;
+    put(game, value, answer_2);
 }
 
 // 0x0886BD00 (a0 = object, a1 = record): 0x0887D364(word(a0+4) + 0x88, word(a1) + 0x64), then a tail call of
@@ -970,8 +952,7 @@ GT_FUNCTION(0x0886BD50u, func_0886BD50, Void, (Game &game, Ptr<Object_0886AF24> 
     }
     state->f68 = 0u;
     Ptr<Object_0886BD50_table> table = clock->f0;
-    const float answer = call_table(game, table, 0x1Cu, {clock}).f0;
-    const float elapsed = answer;
+    const float elapsed = call_table(game, table, 0x1Cu, {clock}).f0;
     const float factor = func_0886B0F8(game, pointer_cast<Object_0886B0F8>(self));
     state = self->f4;
     const float speed = hot::psp_mul(elapsed, factor);

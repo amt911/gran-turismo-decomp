@@ -44,7 +44,6 @@ GT_FUNCTION(0x089B994Cu, func_089B994C, Word, (Game &game, Ptr<Object_089B92E8> 
 // // a0 = 1 and a1 = 0xFFFF registers a static object: two setup calls, then six 8-byte table entries copied to
 // the frame and each registered with 0x08BFE6E0. Otherwise v0 is the tested argument's 1 or 0xFFFF.
 GT_FUNCTION(0x089BA75Cu, func_089BA75C, Word, (Game &game, u32 first, u32 second)) {
-    u32 result = 0u;
     GT_FRAME(0x40u);
     if (first != 1u) {
         return 1u;
@@ -53,7 +52,7 @@ GT_FUNCTION(0x089BA75Cu, func_089BA75C, Word, (Game &game, u32 first, u32 second
         return 0xFFFFu;
     }
     func_08A92114(game, &g_08CF4CD0, text_08CA5C28, 0x64u, 0x089BA3F0u, 0x089BE7E4u, 0x089BA414u);
-    result = func_0897D534(game, &g_08CF4CC0, text_08CA5C28, 0x089BCE00u, 0x089BCC98u);
+    u32 result = func_0897D534(game, &g_08CF4CC0, text_08CA5C28, 0x089BCE00u, 0x089BCC98u);
     struct Entry {
         u32 table;
         u32 slot;

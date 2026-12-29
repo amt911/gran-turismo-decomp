@@ -28,7 +28,6 @@ using namespace structured;
 
 // Computes the view's scale and offset terms from a record and stores them in the global transform.
 GT_FUNCTION(0x088171E4u, func_088171E4, Void, (Game &game, u32 source)) {
-    u32 answer = 0u;
     GT_FRAME(0x130u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -53,7 +52,7 @@ GT_FUNCTION(0x088171E4u, func_088171E4, Void, (Game &game, u32 source)) {
     put(game, to + 8u, last2);
     put(game, to, last0);
     put(game, to + 4u, last1);
-    answer = word(game, frame.at(8u));
+    const u32 answer = word(game, frame.at(8u));
     if (answer != 0u) return;
     func_088FBAD4(game);
     const float width = static_cast<float>(word(game, frame.at(0x58u)));
@@ -183,11 +182,9 @@ GT_FUNCTION(0x08817A0Cu, Calendar_incDate, Word, (Game &game, Ptr<Object_08817A0
 }
 
 GT_FUNCTION(0x08817A1Cu, func_08817A1C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CE2A94 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CE2A94 = result;
     return result;
 }
 

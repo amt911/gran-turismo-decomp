@@ -776,22 +776,18 @@ GT_FUNCTION(0x08C1A0C4u, func_08C1A0C4, Word, (Game &game, Ptr<Object_08C1A0C4> 
 }
 
 GT_FUNCTION(0x08C1A0F0u, func_08C1A0F0, Void, (Game &game, Ptr<Object_08C1A0F0> self, u32 a1)) {
-    Ptr<Object_08C1A0F0_answer> answer = 0u;
-    u32 kept_r25 = 0u;
     const Ptr<Object_08C1A0F0_object> object = self->f14;
     if (object == 0u) return;
-    answer = object->f0;
-    kept_r25 = answer->fC;
+    const Ptr<Object_08C1A0F0_answer> answer = object->f0;
+    const u32 kept_r25 = answer->fC;
     call_address(game, kept_r25, {object, a1});
 }
 
 GT_FUNCTION(0x08C1A168u, func_08C1A168, Void, (Game &game, Ptr<Object_08C1A168> self, float f0)) {
-    Ptr<Object_08C1A168_answer> answer = 0u;
-    u32 kept_r25 = 0u;
     const Ptr<Object_08C1A168_object> object = self->f14;
     if (object == 0u) return;
-    answer = object->f0;
-    kept_r25 = answer->fC;
+    const Ptr<Object_08C1A168_answer> answer = object->f0;
+    const u32 kept_r25 = answer->fC;
     call_address(game, kept_r25, {object}, {f0});
 }
 
@@ -944,9 +940,8 @@ GT_FUNCTION(0x08C1A5DCu, func_08C1A5DC, Word, (Game &game, Ptr<u32> self)) {
 
 // Stores the vtable 0x08CD1D58 into self, and f12 into self + 0x10, after 0x08C1A5AC(self); the caller's f20 is kept.
 GT_FUNCTION(0x08C1A5ECu, func_08C1A5EC, Void, (Game &game, Ptr<Object_08C1A5EC> self, u32 value, float f0)) {
-    float kept_f20 = 0.0f;
     GT_FRAME(0x20u);
-    kept_f20 = f0;
+    const float kept_f20 = f0;
     {
         func_08C1A5AC(game, address_of(self->f0), value);
     }

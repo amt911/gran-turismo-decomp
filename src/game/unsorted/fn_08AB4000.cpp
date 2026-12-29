@@ -171,11 +171,9 @@ GT_FUNCTION(0x08AB4A50u, func_08AB4A50, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AB4A58u, func_08AB4A58, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF928 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF928 = result;
     return result;
 }
 
@@ -402,11 +400,9 @@ GT_FUNCTION(0x08AB5460u, func_08AB5460, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AB5468u, func_08AB5468, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF948 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF948 = result;
     return result;
 }
 
@@ -571,12 +567,10 @@ GT_FUNCTION(0x08AB5968u, func_08AB5968, Word, (Game &game, u32 self, u32 argumen
 
 // 0x08AB59A8 (a0 = self, a1): new 0x20, construct 0x08AB54CC(object, a1), sink 0x08A7026C(self, &object).
 GT_FUNCTION(0x08AB59A8u, func_08AB59A8, Word, (Game &game, u32 self, u32 ctor_second)) {
-    Ptr<Object_08AB5498> kept_s0 = 0u;
     GT_FRAME(0x20u);
     const Ptr<Object_08AB5498> object = func_08A5BC20(game, 0x20u, 4u);
-    kept_s0 = object;
     func_08AB54CC(game, object, ctor_second);
-    put(game, frame.at(0u), kept_s0);
+    put(game, frame.at(0u), object);
     return func_08A7026C(game, self, frame.at(0u));
 }
 
@@ -669,11 +663,9 @@ GT_FUNCTION(0x08AB5E5Cu, func_08AB5E5C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AB5E64u, func_08AB5E64, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF964 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF964 = result;
     return result;
 }
 
@@ -845,12 +837,10 @@ GT_FUNCTION(0x08AB62ACu, func_08AB62AC, Word, (Game &game, u32 self, u32 other))
 
 // 0x08AB62EC (a0 = self, a1): new 0x28, construct 0x08AB5EC8(object, a1), sink 0x08A70EC8(self, &object).
 GT_FUNCTION(0x08AB62ECu, func_08AB62EC, Word, (Game &game, u32 self, u32 ctor_second)) {
-    Ptr<Object_08AB5E94> kept_s0 = 0u;
     GT_FRAME(0x20u);
     const Ptr<Object_08AB5E94> object = func_08A5BC20(game, 0x28u, 4u);
-    kept_s0 = object;
     func_08AB5EC8(game, object, ctor_second);
-    put(game, frame.at(0u), kept_s0);
+    put(game, frame.at(0u), object);
     return func_08A70EC8(game, self, frame.at(0u));
 }
 

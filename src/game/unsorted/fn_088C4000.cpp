@@ -52,9 +52,8 @@ GT_FUNCTION(0x088C49F0u, func_088C49F0, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x088C49FCu, func_088C49FC, Word, (Game &game, Ptr<Object_088BBA00_1> self)) {
-    Ptr<Object_088BB57C> kept_v1 = 0u;
-    kept_v1 = self->f24;
-    return u8_at(game, kept_v1 + 164u);
+    const Ptr<Object_088BB57C> inner = self->f24;
+    return u8_at(game, inner + 164u);
 }
 
 // func_088C4A08() -> func_088C49FC(), at most 100 (unsigned).
@@ -86,8 +85,7 @@ GT_FUNCTION(0x088C4B30u, func_088C4B30, Float, (Game &game, Ptr<Object_088BBA00_
 }
 
 GT_FUNCTION(0x088C4BA4u, func_088C4BA4, Void, (Game &game, Ptr<Object_088BBA00_1> self, u32 value)) {
-    Ptr<Object_088BB57C> answer = 0u;
-    answer = self->f24;
+    const Ptr<Object_088BB57C> answer = self->f24;
     answer->fA4 = static_cast<u8>(value);
 }
 
@@ -484,10 +482,9 @@ GT_FUNCTION(0x088C582Cu, func_088C582C, Word, (Game &game, Ptr<Object_0889867C_1
 }
 
 GT_FUNCTION(0x088C6304u, func_088C6304, Word, (Game &game, Ptr<Object_088C544C> self, Ptr<Object_088C6304_1> source)) {
-    float kept_f0 = 0.0f;
     GT_FRAME(0x10u);
     self->f4 = source->f8;
-    kept_f0 = source->f0;
+    const float kept_f0 = source->f0;
     self->f8 = kept_f0;
     const u32 result = func_088C5BF0(game, self, source->f4, source->fC, source->f10);
     self->f14 = result;
@@ -538,7 +535,6 @@ GT_FUNCTION(0x088C63FCu, func_088C63FC, Void, (Game &game, Ptr<Object_0889867C_1
 // 0x088C64AC (a0 = path, a1 = target, a2 = out point (2 floats + 1), a3 = out angle, f12 = t): interpolates along a straight segment
 // (byte at +0 clear) or an arc (the else branch: radius +0x18, angle +0x24) towards the target; writes the point to a2 and the heading to a3.
 GT_FUNCTION(0x088C64ACu, func_088C64AC, Void, (Game &game, Ptr<Object_088C64AC> path, Ptr<Object_088C64AC> target, Ptr<Vector3> out_point, Ptr<float> out_angle, float t)) {
-    u32 answer = 0u;
     GT_FRAME(0x60u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -548,7 +544,7 @@ GT_FUNCTION(0x088C64ACu, func_088C64AC, Void, (Game &game, Ptr<Object_088C64AC> 
     float y0 = path->f8;
     float x1 = target->f4;
     float y1 = target->f8;
-    answer = path->f0;
+    const u32 answer = path->f0;
     if (answer == 0u) {
         if (out_point != 0u) {
             const float dx = x1 - x0;
@@ -1097,11 +1093,10 @@ GT_FUNCTION(0x088C7914u, func_088C7914, Void, (Game &game, float value)) {
 
 // 0x088C7920: copies the 3-float vector at source into dest and sets dest.w = 1.0f (f0 = 1.0f).
 GT_FUNCTION(0x088C7920u, func_088C7920, Void, (Game &game, Ptr<Vector3> source, Ptr<Object_088C7920_1> dest)) {
-    float kept_f0 = 0.0f;
     const float x = source->x;
     const float y = source->y;
     const float z = source->z;
-    kept_f0 = 1.0f;
+    const float kept_f0 = 1.0f;
     dest->fC = bits_of(kept_f0);
     dest->f0 = bits_of(x);
     dest->f4 = bits_of(y);
@@ -1109,9 +1104,8 @@ GT_FUNCTION(0x088C7920u, func_088C7920, Void, (Game &game, Ptr<Vector3> source, 
 }
 
 GT_FUNCTION(0x088C7F64u, func_088C7F64, Word, (Game &game)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = static_cast<u32>(g_08CE3BB0);
-    if (kept_v1 == 0u) {
+    const u32 value = static_cast<u32>(g_08CE3BB0);
+    if (value == 0u) {
         GT_FRAME(0x10u);
         if (static_cast<u32>(func_08B6441C(game, &g_08CE3BB0)) != 0u) {
             if (false) put8(game, &g_08CE3BBC, static_cast<u8>(0u));

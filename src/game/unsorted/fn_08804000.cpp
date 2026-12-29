@@ -442,16 +442,12 @@ GT_FUNCTION(0x08805B88u, func_08805B88, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08805B90u, func_08805B90, Void, (Game &game)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    for (;;) { {
-                                               const u32 result = func_08B1A844(game);
-                                               answer = result;
-                                           } if (answer != 0u) return; {
-                                                                                                        const u32 result = func_08B1A7A4(game);
-                                                                                                        answer_2 = result;
-                                                                                                    } if (answer_2 != 0u) return; }
+    for (;;) {
+        const u32 answer = func_08B1A844(game);
+        if (answer != 0u) return;
+        const u32 answer_2 = func_08B1A7A4(game);
+        if (answer_2 != 0u) return; }
 }
 
 GT_FUNCTION(0x08805BC0u, func_08805BC0, Void, (Game &game)) {

@@ -183,7 +183,6 @@ GT_FUNCTION(0x08A1AA6Cu, func_08A1AA6C, Word, (Game &game, Ptr<Object_08A1A8C0> 
 // Registers a script object: calls its virtual +0x108 with its name, replaces the weak reference at +0x38 with the value of
 // 0x08A76A94, then registers nine callbacks.
 GT_FUNCTION(0x08A1BCC4u, func_08A1BCC4, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     const u32 scratch = frame.at(0u);
     const u32 text = frame.at(4u);
@@ -196,7 +195,7 @@ GT_FUNCTION(0x08A1BCC4u, func_08A1BCC4, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, context);
-    result = func_08B8850C(game, object, &g_08CF6F14, 0x08A1C020u);
+    u32 result = func_08B8850C(game, object, &g_08CF6F14, 0x08A1C020u);
     static constexpr u32 methods[][2] = {
         {text_08CAA134, 0x08A1B720u}, {text_08CAA144, 0x08A1B7B4u}, {text_08CAA154, 0x08A1B848u}, {text_08CAA160, 0x08A1B8DCu},
         {text_08CAA16C, 0x08A1B970u}, {text_08CAA178, 0x08A1BA04u}, {text_08CAA184, 0x08A1BA98u}, {text_08CAA194, 0x08A1BC30u},
@@ -226,7 +225,6 @@ GT_FUNCTION(0x08A1C94Cu, func_08A1C94C, Void, (Game &game, Ptr<Object_08A1C49C> 
 // Registers a script object: calls its virtual +0x108 with its name, replaces the weak reference at +0x38 with the value of
 // 0x08A76A94, then registers twelve callbacks.
 GT_FUNCTION(0x08A1D728u, func_08A1D728, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     const u32 scratch = frame.at(0u);
     const u32 text = frame.at(4u);
@@ -239,7 +237,7 @@ GT_FUNCTION(0x08A1D728u, func_08A1D728, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, context);
-    result = func_08B8850C(game, object, &g_08CF6F14, 0x08A1EB54u);
+    u32 result = func_08B8850C(game, object, &g_08CF6F14, 0x08A1EB54u);
     static constexpr u32 methods[][2] = {
         {text_08CAA384, 0x08A1E09Cu}, {text_08CAA390, 0x08A1E97Cu}, {text_08CAA39C, 0x08A1E07Cu}, {text_08CAA3A8, 0x08A1E95Cu},
         {text_08CAA3B4, 0x08A1E05Cu}, {text_08CAA3C0, 0x08A1E93Cu}, {text_08CAA3CC, 0x08A1E430u}, {text_08CAA3D8, 0x08A1E410u},

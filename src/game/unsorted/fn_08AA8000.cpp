@@ -311,9 +311,8 @@ GT_FUNCTION(0x08AAB548u, func_08AAB548, Word, (Game &game, Ptr<Object_08AAB548> 
 
 // Refcounted assignment: the callee stores into *a0 from the object *source, then +4 is cleared; v0 is the callee's.
 GT_FUNCTION(0x08AAB5B4u, func_08AAB5B4, Word, (Game &game, Ptr<Object_08AAB5B4> self, Ptr<u32> source)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
-    result = func_08B88F44(game, pointer_cast<Object_08B88F44>(self), source);
+    const u32 result = func_08B88F44(game, pointer_cast<Object_08B88F44>(self), source);
     self->f4 = 0u;
     return result;
 }
@@ -380,9 +379,8 @@ GT_FUNCTION(0x08AAB710u, func_08AAB710, Word, (Game &game, u32 self, u32 a1)) {
 }
 
 GT_FUNCTION(0x08AAB738u, func_08AAB738, Word, (Game &game, Ptr<Object_08AAB738> self, Ptr<u32> source)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
-    result = func_08B88F44(game, pointer_cast<Object_08B88F44>(self), source);
+    const u32 result = func_08B88F44(game, pointer_cast<Object_08B88F44>(self), source);
     self->f4 = 0u;
     return result;
 }
@@ -463,11 +461,9 @@ GT_FUNCTION(0x08AABAE0u, func_08AABAE0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AABAE8u, func_08AABAE8, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF834 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF834 = result;
     return result;
 }
 
@@ -575,11 +571,9 @@ GT_FUNCTION(0x08AABFA8u, func_08AABFA8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AABFB0u, func_08AABFB0, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF850 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF850 = result;
     return result;
 }
 

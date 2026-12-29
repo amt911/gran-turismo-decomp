@@ -565,13 +565,11 @@ GT_FUNCTION(0x08B91AF0u, func_08B91AF0, Void, (Game &game, Ptr<Object_0885DD70> 
 }
 
 GT_FUNCTION(0x08B92974u, func_08B92974, Void, (Game &game, Ptr<Object_08B92974> dest, Ptr<Object_08B8E770_1> end, Ptr<Object_08B92974_2> source)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     while (dest != end) {
-        answer = source->f0;
-        kept_v1 = source->f4;
+        const u32 answer = source->f0;
+        const u32 value = source->f4;
         dest->f0[0u].f0 = answer;
-        dest->f0[0u].f4 = kept_v1;
+        dest->f0[0u].f4 = value;
         ++dest;
     }
 }
@@ -857,11 +855,10 @@ GT_FUNCTION(0x08B93AE8u, func_08B93AE8, Word, (Game &game, Ptr<Object_089BA6E8_2
 // func_08B93CD8(out, s, n): as func_08B85EB8 with func_08B93C20: out = func_08B93C20(s, end, n, s), end = s + func_08B35F60(s, -1) or -1 for a null
 // s. Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null string (end = -1).
 GT_FUNCTION(0x08B93CD8u, func_08B93CD8, Void, (Game &game, Ptr<Object_08B93CD8> out, Ptr<u8> s, u32 n)) {
-    u32 answer = 0u;
     GT_FRAME(0x10u);
     u32 end = 0xFFFFFFFFu;
     if (s != 0u) end = s + gt_libc_strlen(game, s);
-    answer = func_08B93C20(game, s, end);
+    const u32 answer = func_08B93C20(game, s, end);
     out->f0 = answer;
 }
 

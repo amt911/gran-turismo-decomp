@@ -123,7 +123,6 @@ GT_FUNCTION(0x08B75C8Cu, func_08B75C8C, Word, (Game &game, u32 code_word)) {
 }
 
 GT_FUNCTION(0x08B75D48u, func_08B75D48, Word, (Game &game, u32 source, Ptr<Object_08B75D48_1> object)) {
-    Ptr<u8> result = 0u;
     u32 value = 0u;
     u32 shift = 0u;
     u32 byte;
@@ -134,7 +133,7 @@ GT_FUNCTION(0x08B75D48u, func_08B75D48, Word, (Game &game, u32 source, Ptr<Objec
         shift += 7u;
     } while (static_cast<s32>(static_cast<s8>(byte)) < 0);
     if (shift < 0x20u && (byte & 0x40u) != 0u) value |= 0xFFFFFFFFu << (shift & 31u);
-    result = source;
+    const Ptr<u8> result = source;
     object->f0 = value;
     return result;
 }

@@ -178,11 +178,9 @@ GT_FUNCTION(0x08A04BDCu, func_08A04BDC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A04BE4u, func_08A04BE4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF5DC8 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF5DC8 = result;
     return result;
 }
 
@@ -193,9 +191,8 @@ GT_FUNCTION(0x08A04C08u, func_08A04C08, Word, (Game &game)) {
 
 // func_08A04C14(this) -> func_08A105B8(this), then this->+0xB4 = 0.
 GT_FUNCTION(0x08A04C14u, func_08A04C14, Word, (Game &game, Ptr<Object_08A04C14> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
-    result = func_08A105B8(game, pointer_cast<Object_08A105B8>(self));
+    const u32 result = func_08A105B8(game, pointer_cast<Object_08A105B8>(self));
     self->fB4 = 0u;
     return result;
 }
@@ -305,7 +302,6 @@ GT_FUNCTION(0x08A04FD0u, func_08A04FD0, Word, (Game &game, Ptr<Object_08A04FD0> 
 
 GT_FUNCTION(0x08A04FECu, func_08A04FEC, Word, (Game &game, u32 self, Ptr<Object_08A04FEC_1> slot)) {
     u32 result = 0u;
-    result = 0u;
     GT_FRAME(0x10u);
     const u32 obj = slot->f0;
     if (obj != 0u) {
@@ -513,13 +509,12 @@ GT_FUNCTION(0x08A05C78u, func_08A05C78, Void, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A05C98u, func_08A05C98, Word, (Game &game, Ptr<Object_08A04C14> self)) {
-    Ptr<Object_08A05C98_record> result = 0u;
     u32 record;
     {
         GT_FRAME(0x10u);
         record = func_08C10E60(game);
     }
-    result = record;
+    const Ptr<Object_08A05C98_record> result = record;
     if (Ptr<Object_08A05C98_record>(record)->f14 == 0u) return func_089D8EB8(game, pointer_cast<Object_089D83B8>(self));
     return result;
 }
@@ -684,11 +679,9 @@ GT_FUNCTION(0x08A06E14u, func_08A06E14, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A06E20u, func_08A06E20, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF5E44 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF5E44 = result;
     return result;
 }
 

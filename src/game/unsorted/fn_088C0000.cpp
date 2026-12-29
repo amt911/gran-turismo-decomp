@@ -237,9 +237,8 @@ GT_FUNCTION(0x088C10B0u, func_088C10B0, Word, (Game &game, Ptr<Object_088BBA00_1
     local_4 = accumulated;
     local_0 = self->f4.f4->f704;
     const float answer_3 = func_0893C60C(game, &local_4, &local_0);
-    const float answer = answer_3;
-    out->f8 = answer;
-    const float magnitude = std::fabs(answer);
+    out->f8 = answer_3;
+    const float magnitude = std::fabs(answer_3);
     const Ptr<Object_088BC000_result> settings = pointer_cast<Object_088BC000_result>(self->f4.f4);
     const u32 mode = state->fF;
     const float measured = settings->f6C4;
@@ -280,11 +279,10 @@ GT_FUNCTION(0x088C10B0u, func_088C10B0, Word, (Game &game, Ptr<Object_088BBA00_1
     }
     const u32 bits = state->f97;
     const u32 answer_2 = func_088C0DCC(game, self, 0u, bits & 1u, bits & 2u, magnitude, angle);
-    const u32 verdict = answer_2;
     const u32 previous = state->fF;
-    if (verdict != previous) {
+    if (answer_2 != previous) {
         state->f6C = 0xFFFFFFB4u;  // the asm's v0 = -0x4C, stored as a byte
-        state->fF = verdict;
+        state->fF = answer_2;
     }
     return 0xFFFFFFB4u;
 }
@@ -431,161 +429,161 @@ GT_FUNCTION(0x088C12B0u, func_088C12B0, Word, (Game &game, Ptr<Object_088BBA00_1
             // ---- one case for each action ----
             switch (action) {
             case 0u: {
-                record->f28 = 1.0f;
-                record->f16 = 0u;
-                GT_LOCAL(Object_088C50B8, scratch, 0x14u);
-                func_088C50B8(game, &scratch, self->f1C, record->f10);
-                const u32 count = scratch.f0;
-                const u32 index = record->f11;
-                const u32 slot = (index != 0u) ? (index - 1u) : (count - 1u);
-                const Ptr<Object_088C12B0_found> found = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), slot);
-                if (found->f0 == 0u) {
-                    // the byte at +0x95 is replaced only by a positive next byte
-                    const s32 following = found->f1;
-                    if (following > 0) record->f95 = static_cast<u32>(following);
-                }
-                counter = record->f16;
-                break;
-            }
-            case 1u:
-            case 2u: {
-                const float distance = std::fabs(float(arg->f8));
-                const float range = params->f50;
-                bool proceed = false;
-                float proximity = 0.0f;
-                if (distance < range) {
-                    proximity = (range - distance) / range;
-                    proceed = !(proximity <= 0.0f) && record->f11 != 0u && !(target <= base) &&
-                              arg->f18 == 0u;
-                }
-                if (!proceed) {
-                    target = base;
-                } else {
-                    // the two neighbouring entries of the table of the object at +0x1C
+                    record->f28 = 1.0f;
+                    record->f16 = 0u;
                     GT_LOCAL(Object_088C50B8, scratch, 0x14u);
                     func_088C50B8(game, &scratch, self->f1C, record->f10);
                     const u32 count = scratch.f0;
                     const u32 index = record->f11;
-                    const u32 picked = ((count ^ index) == 0u) ? 0u : index;
-                    const u32 first = func_088C5324(game, &scratch.f0, picked);
-                    const Ptr<Object_088C12B0_first_slot> first_slot = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), first);
-                    float end = first_slot->f14;
-                    const u32 back = record->f11 - 1u;
-                    const u32 wrapped = (static_cast<s32>(back) < 0) ? (back + count) : back;
-                    const u32 second = func_088C52A0(game, &scratch.f0, wrapped);
-                    const Ptr<Object_088C12B0_second_slot> second_slot = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), second);
-                    const float start = second_slot->f14;
-                    if (end < start) {
-                        const Ptr<Object_088BBED4> object = self->f1C;
-                        end = end + call_pointer(game, object->f0->f14, {object}).f0;
+                    const u32 slot = (index != 0u) ? (index - 1u) : (count - 1u);
+                    const Ptr<Object_088C12B0_found> found = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), slot);
+                    if (found->f0 == 0u) {
+                        // the byte at +0x95 is replaced only by a positive next byte
+                        const s32 following = found->f1;
+                        if (following > 0) record->f95 = static_cast<u32>(following);
                     }
-                    bool boost = false;
-                    if (!(end <= start)) {
-                        const Ptr<float> at = func_088DF13C(game, self->f4.f8, self->f4.fC);
-                        boost = !(*at < start);
+                    counter = record->f16;
+                    break;
+                }
+            case 1u:
+            case 2u: {
+                    const float distance = std::fabs(float(arg->f8));
+                    const float range = params->f50;
+                    bool proceed = false;
+                    float proximity = 0.0f;
+                    if (distance < range) {
+                        proximity = (range - distance) / range;
+                        proceed = !(proximity <= 0.0f) && record->f11 != 0u && !(target <= base) &&
+                                  arg->f18 == 0u;
                     }
-                    if (!boost) {
+                    if (!proceed) {
                         target = base;
                     } else {
-                        const Ptr<float> at = func_088DF13C(game, self->f4.f8, self->f4.fC);
-                        const float fraction = (*at - start) / (end - start);
-                        float weight;
-                        if (float_of(0x3F800000u) < fraction) {
-                            weight = float_of(0x3E99999Au) / float_of(0x3E99999Au);  // 0.3 / 0.3
-                        } else if (fraction < float_of(0x3F333333u)) {
-                            weight = 0.0f;
+                        // the two neighbouring entries of the table of the object at +0x1C
+                        GT_LOCAL(Object_088C50B8, scratch, 0x14u);
+                        func_088C50B8(game, &scratch, self->f1C, record->f10);
+                        const u32 count = scratch.f0;
+                        const u32 index = record->f11;
+                        const u32 picked = ((count ^ index) == 0u) ? 0u : index;
+                        const u32 first = func_088C5324(game, &scratch.f0, picked);
+                        const Ptr<Object_088C12B0_first_slot> first_slot = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), first);
+                        float end = first_slot->f14;
+                        const u32 back = record->f11 - 1u;
+                        const u32 wrapped = (static_cast<s32>(back) < 0) ? (back + count) : back;
+                        const u32 second = func_088C52A0(game, &scratch.f0, wrapped);
+                        const Ptr<Object_088C12B0_second_slot> second_slot = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), second);
+                        const float start = second_slot->f14;
+                        if (end < start) {
+                            const Ptr<Object_088BBED4> object = self->f1C;
+                            end = end + call_pointer(game, object->f0->f14, {object}).f0;
+                        }
+                        bool boost = false;
+                        if (!(end <= start)) {
+                            const Ptr<float> at = func_088DF13C(game, self->f4.f8, self->f4.fC);
+                            boost = !(*at < start);
+                        }
+                        if (!boost) {
+                            target = base;
                         } else {
-                            weight = (fraction - float_of(0x3F333333u)) / float_of(0x3E99999Au);
-                        }
-                        target = base + hot::psp_mul(hot::psp_mul(weight, proximity), target - base);
-                    }
-                }
-
-                // ---- the speed blend ----
-                const Ptr<Object_088C12B0_entry_v2> entry = func_088DF13C(game, self->f4.f8, self->f4.fC);
-                const u32 extra = arg->f18;
-                if (entry->f54 != 0u) {
-                    if (extra != 0u) target = hot::psp_mul(target, float_of(0x3F733333u));
-                } else if (static_cast<s32>(record->f16) < static_cast<s32>(params->f3C) ||
-                           extra != 0u) {  // a set +0x18 word takes the scaling, never the addition
-                    if (extra != 0u) target = hot::psp_mul(target, float_of(0x3F733333u));
-                } else {
-                    target = target + params->f30;
-                    if (params->f4C != 0u) {
-                        const float travel = std::fabs(float(arg->f8));
-                        const float limit = params->f50;
-                        if (travel < limit) {
-                            target = target + hot::psp_mul(params->f54, limit - travel) / limit;
+                            const Ptr<float> at = func_088DF13C(game, self->f4.f8, self->f4.fC);
+                            const float fraction = (*at - start) / (end - start);
+                            float weight;
+                            if (float_of(0x3F800000u) < fraction) {
+                                weight = float_of(0x3E99999Au) / float_of(0x3E99999Au);  // 0.3 / 0.3
+                            } else if (fraction < float_of(0x3F333333u)) {
+                                weight = 0.0f;
+                            } else {
+                                weight = (fraction - float_of(0x3F333333u)) / float_of(0x3E99999Au);
+                            }
+                            target = base + hot::psp_mul(hot::psp_mul(weight, proximity), target - base);
                         }
                     }
-                }
-                const float gain = target - base;
 
-                if (!(gain <= 0.0f) && params->f97 != 0u) {
-                    // ---- the wheel-slip correction ----
-                    const Ptr<Object_088C12B0_engine_v2> engine = func_088B29FC(game, self->f0, self->f4.fC);
-                    const u32 first_wheel = ((engine->f3FC ^ 1u) != 0u ? 1u : 0u) << 1;
-                    const Ptr<Object_088BC000_result> table = pointer_cast<Object_088BC000_result>(self->f4.f4);
-                    const Ptr<Object_088C12B0_wheel0> wheel0 = address_of(table->f70[first_wheel]);
-                    const Ptr<Object_088C12B0_wheel0> wheel1 = address_of(table->f70[first_wheel + 1u]);
-                    const float product0 = hot::psp_mul(wheel0->f58, wheel0->f68);
-                    const float product1 = hot::psp_mul(wheel1->f58, wheel1->f68);
-                    const float spin0 = std::fabs(float(table->f70[first_wheel].f74));
-                    const float spin1 = std::fabs(float(table->f70[first_wheel + 1u].f74));
-                    float slip0 = 0.0f;
-                    float slip1 = 0.0f;
-                    if (0.0f < product0) slip0 = spin0 / product0;
-                    if (0.0f < product1) slip1 = spin1 / product1;
-                    const Ptr<Object_088BB4B8_1> body = self->f14;
-                    const float slip = hot::psp_mul(slip0 + slip1, float_of(0xBF000000u)) + 1.0f;
-                    if (slip < body->f258) {
-                        const u32 steps = params->f97 - 1u;
-                        const float curve = func_089468C0(game, address_of(body->f240), static_cast<float>(steps) / 100.0f);
-                        const float threshold = body->f258;
-                        const float raised = curve + hot::psp_mul(slip / threshold, hot::psp_mul(curve - 1.0f, float_of(0xC0000000u)));
-                        const float share = hot::psp_mul(curve, raised);
-                        target = base + hot::psp_mul(gain, share);
+                    // ---- the speed blend ----
+                    const Ptr<Object_088C12B0_entry_v2> entry = func_088DF13C(game, self->f4.f8, self->f4.fC);
+                    const u32 extra = arg->f18;
+                    if (entry->f54 != 0u) {
+                        if (extra != 0u) target = hot::psp_mul(target, float_of(0x3F733333u));
+                    } else if (static_cast<s32>(record->f16) < static_cast<s32>(params->f3C) ||
+                               extra != 0u) {  // a set +0x18 word takes the scaling, never the addition
+                        if (extra != 0u) target = hot::psp_mul(target, float_of(0x3F733333u));
+                    } else {
+                        target = target + params->f30;
+                        if (params->f4C != 0u) {
+                            const float travel = std::fabs(float(arg->f8));
+                            const float limit = params->f50;
+                            if (travel < limit) {
+                                target = target + hot::psp_mul(params->f54, limit - travel) / limit;
+                            }
+                        }
                     }
-                }
-                func_088BE83C(game, self, target, float_of(0xBF000000u));
+                    const float gain = target - base;
 
-                if (u8(record->f96) != 0u) {
-                    counter = record->f16 + 1u;
-                } else {
-                    // four wheel entries: the byte at +0x96 comes from the table's value against their average
-                    float total = 0.0f;
-                    u32 index = 0u;
-                    u32 offset = 0x70u;
-                    do {
-                        const Ptr<Object_088C12B0_node> node = self->f4.f4 + offset;
-                        const u32 value =
-                            func_0894268C(game, self->f4.f0, index, node->fE9);
-                        index += 1u;
-                        offset += 0x118u;
-                        total = total + float_at(game, value);
-                    } while (index != 4u);
-                    const Ptr<Object_088BC000_result> table = pointer_cast<Object_088BC000_result>(self->f4.f4);
-                    float ratio = table->f720 / hot::psp_mul(total, float_of(0x3E800000u));  // 0.25
-                    if (ratio < 0.0f) ratio = -ratio;
-                    if (float_of(0x3F666666u) < ratio) record->f96 = 5u;
-                    else if (float_of(0x3F000000u) < ratio) record->f96 = (action == 1u) ? 4u : 3u;
-                    counter = record->f16 + 1u;
+                    if (!(gain <= 0.0f) && params->f97 != 0u) {
+                        // ---- the wheel-slip correction ----
+                        const Ptr<Object_088C12B0_engine_v2> engine = func_088B29FC(game, self->f0, self->f4.fC);
+                        const u32 first_wheel = ((engine->f3FC ^ 1u) != 0u ? 1u : 0u) << 1;
+                        const Ptr<Object_088BC000_result> table = pointer_cast<Object_088BC000_result>(self->f4.f4);
+                        const Ptr<Object_088C12B0_wheel0> wheel0 = address_of(table->f70[first_wheel]);
+                        const Ptr<Object_088C12B0_wheel0> wheel1 = address_of(table->f70[first_wheel + 1u]);
+                        const float product0 = hot::psp_mul(wheel0->f58, wheel0->f68);
+                        const float product1 = hot::psp_mul(wheel1->f58, wheel1->f68);
+                        const float spin0 = std::fabs(float(table->f70[first_wheel].f74));
+                        const float spin1 = std::fabs(float(table->f70[first_wheel + 1u].f74));
+                        float slip0 = 0.0f;
+                        float slip1 = 0.0f;
+                        if (0.0f < product0) slip0 = spin0 / product0;
+                        if (0.0f < product1) slip1 = spin1 / product1;
+                        const Ptr<Object_088BB4B8_1> body = self->f14;
+                        const float slip = hot::psp_mul(slip0 + slip1, float_of(0xBF000000u)) + 1.0f;
+                        if (slip < body->f258) {
+                            const u32 steps = params->f97 - 1u;
+                            const float curve = func_089468C0(game, address_of(body->f240), static_cast<float>(steps) / 100.0f);
+                            const float threshold = body->f258;
+                            const float raised = curve + hot::psp_mul(slip / threshold, hot::psp_mul(curve - 1.0f, float_of(0xC0000000u)));
+                            const float share = hot::psp_mul(curve, raised);
+                            target = base + hot::psp_mul(gain, share);
+                        }
+                    }
+                    func_088BE83C(game, self, target, float_of(0xBF000000u));
+
+                    if (u8(record->f96) != 0u) {
+                        counter = record->f16 + 1u;
+                    } else {
+                        // four wheel entries: the byte at +0x96 comes from the table's value against their average
+                        float total = 0.0f;
+                        u32 index = 0u;
+                        u32 offset = 0x70u;
+                        do {
+                            const Ptr<Object_088C12B0_node> node = self->f4.f4 + offset;
+                            const u32 value =
+                                func_0894268C(game, self->f4.f0, index, node->fE9);
+                            index += 1u;
+                            offset += 0x118u;
+                            total = total + float_at(game, value);
+                        } while (index != 4u);
+                        const Ptr<Object_088BC000_result> table = pointer_cast<Object_088BC000_result>(self->f4.f4);
+                        float ratio = table->f720 / hot::psp_mul(total, float_of(0x3E800000u));  // 0.25
+                        if (ratio < 0.0f) ratio = -ratio;
+                        if (float_of(0x3F666666u) < ratio) record->f96 = 5u;
+                        else if (float_of(0x3F000000u) < ratio) record->f96 = (action == 1u) ? 4u : 3u;
+                        counter = record->f16 + 1u;
+                    }
+                    record->f16 = counter;
+                    break;
                 }
-                record->f16 = counter;
-                break;
-            }
             case 3u: {
-                func_088BE83C(game, self, target, float_of(0xC0000000u));
-                record->f16 = 0u;
-                counter = 0u;
-                break;
-            }
+                    func_088BE83C(game, self, target, float_of(0xC0000000u));
+                    record->f16 = 0u;
+                    counter = 0u;
+                    break;
+                }
             case 4u: {
-                func_088BE83C(game, self, target, float_of(0xBF800000u));
-                counter = record->f16 + 1u;
-                record->f16 = counter;
-                break;
-            }
+                    func_088BE83C(game, self, target, float_of(0xBF800000u));
+                    counter = record->f16 + 1u;
+                    record->f16 = counter;
+                    break;
+                }
             default:
                 // any other action only keeps the counter
                 counter = record->f16;
@@ -784,7 +782,7 @@ GT_FUNCTION(0x088C12B0u, func_088C12B0, Word, (Game &game, Ptr<Object_088BBA00_1
 
 // Forwards with the third argument cut to a byte.
 GT_FUNCTION(0x088C22C0u, func_088C22C0, Word, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Object_088C12B0_1> arg, u32 value, float first, float second)) {
-    const u32 low_byte = value & (0xFFu);
+    const u32 low_byte = value & 0xFFu;
     return func_088C12B0(game, self, arg, low_byte, first, second);
 }
 
@@ -999,7 +997,6 @@ GT_FUNCTION(0x088C3088u, func_088C3088, Word, (Game &game, Ptr<u32>, Ptr<Object_
 // walk over the path's stretches finds a position and the result is the smaller of the two; for other kinds the ends of the
 // stretch before the selected one are used to add a part of path->f1C - path->f18. Zero when any pointer is missing.
 GT_FUNCTION(0x088C3118u, func_088C3118, Float, (Game &game, Ptr<u32>, Ptr<Object_088C3118_1> obj, Ptr<float> out)) {
-    Ptr<Object_08865F04_2> entries = 0u;
     GT_FRAME(0x60u);
     const Ptr<Object_088BC9A8> params = address_of(obj->f4);
     const Ptr<Object_088C3118_path> path = obj->f24;
@@ -1019,7 +1016,7 @@ GT_FUNCTION(0x088C3118u, func_088C3118, Float, (Game &game, Ptr<u32>, Ptr<Object
         usable = block != 0u;
     }
     if (usable) {
-        entries = params->f8;
+        const Ptr<Object_08865F04_2> entries = params->f8;
         usable = entries != 0u;
     }
     if (usable) {

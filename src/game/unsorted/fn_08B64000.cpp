@@ -120,8 +120,7 @@ GT_FUNCTION(0x08B64494u, func_08B64494, DoubleWord, (Game &game, Ptr<Object_08B6
 }
 
 GT_FUNCTION(0x08B644ACu, func_08B644AC, Word, (Game &game, Ptr<Object_08B644AC> self)) {
-    u32 answer = 0u;
-    answer = self->f1 - 1u;
+    const u32 answer = self->f1 - 1u;
     self->f1 = answer;
     return static_cast<u32>(func_08B64344(game));
 }
@@ -140,15 +139,13 @@ GT_FUNCTION(0x08B645CCu, func_08B645CC, Void, (Game &game)) {
 }
 
 GT_FUNCTION(0x08B645E4u, func_08B645E4, Word, (Game &game, u32 value)) {
-    u32 result = 0u;
-    result = methods_08CE0E54[0u];
+    const u32 result = methods_08CE0E54[0u];
     methods_08CE0E54[0u] = value;
     return result;
 }
 
 GT_FUNCTION(0x08B645F4u, func_08B645F4, Word, (Game &game, u32 value)) {
-    u32 result = 0u;
-    result = methods_08CE0E08[0u];
+    const u32 result = methods_08CE0E08[0u];
     methods_08CE0E08[0u] = value;
     return result;
 }
@@ -406,7 +403,6 @@ GT_FUNCTION(0x08B65038u, func_08B65038, Word, (Game &game, Ptr<Object_08B64CD0> 
 
 // A copy of 0x08B6518C whose arguments are all one register lower: the object, a pointer, a flag byte and a boolean.
 GT_FUNCTION(0x08B6526Cu, func_08B6526C, Word, (Game &game, Ptr<Object_08B64CD0> self, u32 pointer, u32 flag_byte, u32 boolean)) {
-    u32 result = 0u;
     const bool word_at_four = boolean != 0u;
     const bool flagged = (flag_byte & 0xFFu) != 0u;
     self->f0 = methods_08CDC170;
@@ -417,7 +413,7 @@ GT_FUNCTION(0x08B6526Cu, func_08B6526C, Word, (Game &game, Ptr<Object_08B64CD0> 
     self->f18 = pointer != 0u ? pointer : func_08B64CC0(game);
     gt_libc_memset(game, address_of(self->f1D), 0u, 0x100u);
     self->f1C = 0u;
-    result = gt_libc_memset(game, address_of(self->f11D), 0u, 0x100u);
+    const u32 result = gt_libc_memset(game, address_of(self->f11D), 0u, 0x100u);
     self->f21D = 0u;
     return result;
 }
@@ -572,32 +568,30 @@ GT_FUNCTION(0x08B662C4u, func_08B662C4, Float, (Game &game, float x)) {
 }
 
 GT_FUNCTION(0x08B663A4u, func_08B663A4, Float, (Game &, float f0)) {
-    u32 answer = 0u;
-    answer = bits_of(f0) & 0x7FFFFFFFu;
+    const u32 answer = bits_of(f0) & 0x7FFFFFFFu;
     return std::bit_cast<float>(answer);
 }
 
 GT_FUNCTION(0x08B664A0u, func_08B664A0, Float, (Game &, float f0)) {
-    float result = 0.0f;
-    u32 kept_v1 = 0u;
+    u32 value = 0u;
     const u32 bits = std::bit_cast<u32>(f0);
     const s32 a0 = static_cast<s32>(((bits >> 23) & 0xFFu) - 0x7Fu);
-    result = f0;
+    const float result = f0;
     if (a0 >= 0x17) {
-        kept_v1 = 0u;
+        value = 0u;
         if (a0 == 0x80) return f0 + f0;
         return result;
     }
     if (a0 < 0) {
         const u32 sign = bits & 0x80000000u;
-        kept_v1 = a0 == -1 ? (sign | 0x3F800000u) : sign;
-        return std::bit_cast<float>(kept_v1);
+        value = a0 == -1 ? (sign | 0x3F800000u) : sign;
+        return std::bit_cast<float>(value);
     }
     const u32 shift = static_cast<u32>(a0);
     const u32 fraction = 0x007FFFFFu >> shift;
     const u32 sum = bits + (0x00400000u >> shift);
     const u32 rounded = sum & ~fraction;
-    kept_v1 = rounded;
+    value = rounded;
     if ((bits & fraction) != 0u) return std::bit_cast<float>(rounded);
     return result;
 }
@@ -926,8 +920,7 @@ GT_FUNCTION(0x08B66D54u, func_08B66D54, Float, (Game &game, float value)) {
 // record err is stored to errno too; the result is (float) retval (func_08B71EC8).
 GT_FUNCTION(0x08B66E88u, func_08B66E88, Float, (Game &game, float x)) {
     GT_FRAME(0x50u);
-    const float answer = func_08B6A500(game, x);
-    const float result = answer;
+    const float result = func_08B6A500(game, x);
     const u32 mode = g_08C96698;
     if (mode == 0xFFFFFFFFu || func_08B6ECB0(game, x) != 0u) {
         return result;

@@ -34,7 +34,6 @@ u32 own_call(Game &game, u32 target, std::initializer_list<u32> arguments = {}) 
 // answer, or (count - 1) * 2 when there is nothing to draw.
 GT_FUNCTION(0x088173ACu, func_088173AC, Word, (Game &game, Ptr<Object_088173AC> self, Ptr<Object_088173AC_1> data, u32 mode)) {
     u32 result = 0u;
-    float kept_f0 = 0.0f;
     GT_FRAME(0x60u);
     GT_LOCAL(float, local_0, 0u);
     const Ptr<Object_088173AC_flag_owner> handle = self->f4;
@@ -56,7 +55,7 @@ GT_FUNCTION(0x088173ACu, func_088173AC, Word, (Game &game, Ptr<Object_088173AC> 
         cursor -= 2u;
         const s32 kind = data->f0[entry];
         float marker = kind == 1 ? 16.0f : 0.0f;
-        kept_f0 = data->f2288[entry].f4;
+        float kept_f0 = data->f2288[entry].f4;
         const float first = data->f2288[entry].f0;
         put_float(game, frame.at(8u), kept_f0);
         put_float(game, frame.at(4u), first);

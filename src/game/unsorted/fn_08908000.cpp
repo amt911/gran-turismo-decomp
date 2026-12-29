@@ -278,9 +278,8 @@ GT_FUNCTION(0x08909818u, func_08909818, Word, (Game &game, Ptr<Object_08909818> 
 
 // Value of a linear ramp at a frame.
 GT_FUNCTION(0x0890983Cu, func_0890983C, Float, (Game &game, Ptr<Object_0890983C> self, u32 frame)) {
-    u32 answer = 0u;
     float value = 0.0f;
-    answer = self->f0;
+    const u32 answer = self->f0;
     if (answer != 0u) {
         const s32 count = static_cast<s32>(self->f4);
         const u32 last = static_cast<u32>(count) - 1u;
@@ -367,10 +366,9 @@ GT_FUNCTION(0x08909B00u, func_08909B00, Void, (Game &game, Ptr<Object_089099A0> 
 
 // func_08938EF0 with other constants:
 GT_FUNCTION(0x08909C74u, func_08909C74, Word, (Game &game, Ptr<Object_08909C74> self, u32 a1)) {
-    u32 answer = 0u;
-    answer = self->f34;
-    const u32 next_a1 = a1 << (4);
-    return answer + (next_a1);
+    const u32 answer = self->f34;
+    const u32 next_a1 = a1 << 4;
+    return answer + next_a1;
 }
 
 // 0x08909C84 (a0 = object): v0 = (0x08909B60(a0) - word at +0x34) >> 4, logical — the number of 16-byte entries between two pointers.
@@ -466,10 +464,8 @@ GT_FUNCTION(0x0890AEC4u, func_0890AEC4, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x0890AECCu, func_0890AECC, Word, (Game &game, Ptr<Object_0890AECC> self, u32 value)) {
-    Ptr<Object_0890AECC_result> result = 0u;
-    Ptr<Object_0890AECC_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f4 = static_cast<u8>(value);
+    const Ptr<Object_0890AECC_result> result = self->f0;
+    result->f4 = static_cast<u8>(value);
     return result;
 }
 

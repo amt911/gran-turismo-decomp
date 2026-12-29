@@ -75,8 +75,6 @@ GT_FUNCTION(0x089348D0u, func_089348D0, Void, (Game &game, Ptr<Object_0892C9F0> 
 // 0x08935044 (a0 = object): 0x08934F78(*object, *(object + 4)); then copies the table at 0x08CF2968's words +0xC0..+0xCC into
 // object +0x58..+0x64; tail call 0x0893388C(word +0xC8, word +0xCC, table).
 GT_FUNCTION(0x08935044u, func_08935044, Void, (Game &game, Ptr<Object_08935044> self)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     u32 table;
     u32 first;
     u32 second;
@@ -84,10 +82,10 @@ GT_FUNCTION(0x08935044u, func_08935044, Void, (Game &game, Ptr<Object_08935044> 
         GT_FRAME(0x10u);
         func_08934F78(game, self->f0, self->f4);
         table = g_08CF2968->f0;
-        answer = Ptr<Object_08935044_table>(table)->fC0;
-        kept_v1 = Ptr<Object_08935044_table>(table)->fC4;
+        const u32 answer = Ptr<Object_08935044_table>(table)->fC0;
+        const u32 value = Ptr<Object_08935044_table>(table)->fC4;
         self->f58 = answer;
-        self->f5C = kept_v1;
+        self->f5C = value;
         first = Ptr<Object_08935044_table>(table)->fC8;
         second = Ptr<Object_08935044_table>(table)->fCC;
         self->f60 = first;
@@ -344,9 +342,8 @@ GT_FUNCTION(0x089366ECu, func_089366EC, Word, (Game &game, Ptr<Object_089366EC> 
 }
 
 GT_FUNCTION(0x089366FCu, func_089366FC, Word, (Game &game, Ptr<Object_089366FC> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = (self->f8 << 2) + table_08CDDE0C;
-    return word(game, kept_v1);
+    const u32 value = (self->f8 << 2) + table_08CDDE0C;
+    return word(game, value);
 }
 
 // 0x08936718 (self = object): v0 = 1 when 0x08B35FD8(0x089366FC(self), 0x08CA1F44) is 0, else 0 (sltiu against 1).

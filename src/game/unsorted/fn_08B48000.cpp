@@ -667,10 +667,9 @@ GT_FUNCTION(0x08B4A430u, func_08B4A430, Float, (Game &game, float a, float b)) {
 
 // Adds the scalar to both floats of the pair.
 GT_FUNCTION(0x08B4A528u, func_08B4A528, Void, (Game &game, Ptr<Object_08B4A528> pair_value, float f0)) {
-    float kept_f0 = 0.0f;
     const float x = pair_value->f0;
     const float y = pair_value->f4;
-    kept_f0 = x + f0;
+    const float kept_f0 = x + f0;
     const float next_f0 = f0 + y;
     pair_value->f0 = kept_f0;
     pair_value->f4 = next_f0;
@@ -729,12 +728,9 @@ GT_FUNCTION(0x08B4A5E8u, func_08B4A5E8, Void, (Game &game, Ptr<float> a0, float 
 }
 
 GT_FUNCTION(0x08B4A610u, func_08B4A610, Void, (Game &game, Ptr<Vector3> self, float f0)) {
-    float kept_f0 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = self->x;
-    kept_f2 = self->y;
-    kept_f0 = self->z;
+    float kept_f1 = self->x;
+    float kept_f2 = self->y;
+    float kept_f0 = self->z;
     kept_f1 = kept_f1 / f0;
     kept_f2 = kept_f2 / f0;
     kept_f0 = kept_f0 / f0;
@@ -791,10 +787,8 @@ GT_FUNCTION(0x08B4A774u, func_08B4A774, Void, (Game &game, u32 out, u32 m, u32 v
 
 // func_088CEF88 with other constants:
 GT_FUNCTION(0x08B4A7A4u, func_08B4A7A4, Float, (Game &game, Ptr<Object_08B4A7A4> self)) {
-    float answer = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = self->f4;
-    answer = self->f0;
+    const float kept_f1 = self->f4;
+    const float answer = self->f0;
     return answer + kept_f1;
 }
 
@@ -922,12 +916,9 @@ GT_FUNCTION(0x08B4AB98u, func_08B4AB98, Void, (Game &game, u32 a0, u32 matrix, P
 
 // func_08B4ABCC(a, b) -> a.x * b.x + a.y * b.y (two-component dot product, in f0).
 GT_FUNCTION(0x08B4ABCCu, func_08B4ABCC, Float, (Game &game, Ptr<Object_08B4ABCC> a, Ptr<Object_08B4ABCC_1> b)) {
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f3 = b->f4;
-    kept_f2 = b->f0;
-    kept_f1 = hot::psp_mul(a->f4, kept_f3);
+    const float kept_f3 = b->f4;
+    const float kept_f2 = b->f0;
+    const float kept_f1 = hot::psp_mul(a->f4, kept_f3);
     return hot::psp_mul(a->f0, kept_f2) + kept_f1;
 }
 
@@ -952,11 +943,9 @@ GT_FUNCTION(0x08B4AC30u, func_08B4AC30, Void, (Game &game, Ptr<float> out, Ptr<f
 
 // func_08B4AC54(out, a, b): out = (a.x * b.x, a.y * b.y); each component is stored before the next is loaded.
 GT_FUNCTION(0x08B4AC54u, func_08B4AC54, Void, (Game &game, Ptr<Object_08B4AC54> out, Ptr<Object_08B4AC54_1> a, Ptr<Object_08B4AC54_2> b)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
     out->f0 = hot::psp_mul(a->f0, b->f0);
-    kept_f1 = b->f4;
-    kept_f0 = hot::psp_mul(a->f4, kept_f1);
+    const float kept_f1 = b->f4;
+    const float kept_f0 = hot::psp_mul(a->f4, kept_f1);
     out->f4 = kept_f0;
 }
 
@@ -1021,12 +1010,10 @@ GT_FUNCTION(0x08B4AD64u, func_08B4AD64, Void, (Game &game, Ptr<Object_08B4AD10> 
 
 // func_08B4AD90(out, a1, v): copies the two floats of v to a frame and calls func_08B4AC9C(out, a1, frame).
 GT_FUNCTION(0x08B4AD90u, func_08B4AD90, Void, (Game &game, Ptr<Object_088AB868> out, Ptr<Vector4> a1, Ptr<Object_088AB868_2> v)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B4AC9C_2, local_0, 0u);
-    kept_f0 = v->f4;
-    kept_f1 = v->f0;
+    const float kept_f0 = v->f4;
+    const float kept_f1 = v->f0;
     local_0.f4 = kept_f0;
     local_0.f0 = kept_f1;  // the jal's delay slot
     func_08B4AC9C(game, out, a1, &local_0);
@@ -1385,22 +1372,18 @@ GT_FUNCTION(0x08B4BAB0u, func_08B4BAB0, Void, (Game &game, Ptr<Vector4> self, Pt
 // func_08B4BB00(out, axis, f12 = angle): func_08B498AC(&s, &c) with angle * 0.5 gives s and c (in a frame);
 // out = (axis.x * s, axis.y * s, axis.z * s, c), stored in the original's order.
 GT_FUNCTION(0x08B4BB00u, func_08B4BB00, Void, (Game &game, Ptr<Vector4> out, Ptr<Vector3> axis, float f0)) {
-    float kept_f0 = 0.0f;
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f0 = 0.5f;
+    float kept_f0 = 0.5f;
     const float next_f0 = hot::psp_mul(f0, 0.5f);
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     func_08B498AC(game, address_of(local_0), &local_4, next_f0);
-    kept_f2 = local_0;
-    kept_f3 = local_4;
+    const float kept_f2 = local_0;
+    const float kept_f3 = local_4;
     out->x = hot::psp_mul(axis->x, kept_f2);
     kept_f0 = hot::psp_mul(axis->y, kept_f2);
     out->y = kept_f0;
-    kept_f1 = axis->z;
+    float kept_f1 = axis->z;
     out->w = kept_f3;
     kept_f1 = hot::psp_mul(kept_f1, kept_f2);
     out->z = kept_f1;

@@ -95,11 +95,9 @@ GT_FUNCTION(0x088E8348u, func_088E8348, Word, (Game &game, Ptr<Object_088E7E94> 
 }
 
 GT_FUNCTION(0x088E845Cu, func_088E845C, Word, (Game &game, Ptr<Object_088E845C> self)) {
-    u32 result = 0u;
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f2E4;
-    result = self->f2E0;
-    if (kept_v1 != 0u) return word(game, kept_v1 + 0x30u);
+    const u32 value = self->f2E4;
+    const u32 result = self->f2E0;
+    if (value != 0u) return word(game, value + 0x30u);
     return result;
 }
 
@@ -197,11 +195,10 @@ GT_FUNCTION(0x088E85E8u, func_088E85E8, Word, (Game &game, Ptr<Object_088E7E94> 
 
 // 0x088E862C (a0 = object, flag = a byte): when the object at +0x2E4 exists and the word at +0x1C is 0, stores the byte at +0x36 of it.
 GT_FUNCTION(0x088E862Cu, func_088E862C, Void, (Game &game, Ptr<Object_088E862C> object, u32 flag)) {
-    u32 answer = 0u;
     const Ptr<Object_088E862C_inner> inner = object->f2E4;
-    const u32 next_a1 = flag & (0xFFu);
+    const u32 next_a1 = flag & 0xFFu;
     if (inner == 0u) return;
-    answer = object->f1C;
+    const u32 answer = object->f1C;
     if (answer == 0u) inner->f36 = static_cast<u8>(next_a1);
 }
 
@@ -303,11 +300,9 @@ GT_FUNCTION(0x088E89CCu, func_088E89CC, Void, (Game &game, Ptr<Object_088E89CC> 
 }
 
 GT_FUNCTION(0x088E89E4u, func_088E89E4, Void, (Game &game, Ptr<Object_088E7E94> self)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
-    answer = self->f13;
+    const u32 answer = self->f13;
     if (answer == 0u) return;
-    answer_2 = self->f14;
+    const u32 answer_2 = self->f14;
     if (answer_2 == 0u) return;
     self->f14 = 0u;
     self->f13 = 0u;
@@ -989,7 +984,6 @@ GT_FUNCTION(0x088EB644u, func_088EB644, Word, (Game &game, Ptr<Object_088EB644> 
     u32 result = 0u;
     bool tail = false;
     Ptr<Object_088EB644_first> object = 0u;
-    Ptr<Object_088EB644_vtable> vtable = 0u;
     u32 target = 0u;
     u32 tail_arg = 0u;
     {
@@ -1000,7 +994,7 @@ GT_FUNCTION(0x088EB644u, func_088EB644, Word, (Game &game, Ptr<Object_088EB644> 
         result = call_pointer(game, second->f0->f80, {second, other->f8}).v0;
         if (other->f10 != 0u) {
             object = self->f538;
-            vtable = object->f0;
+            const Ptr<Object_088EB644_vtable> vtable = object->f0;
             target = vtable->f80;
             tail_arg = other->fC;
             tail = true;

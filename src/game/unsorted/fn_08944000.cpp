@@ -183,17 +183,14 @@ GT_FUNCTION(0x08945628u, func_08945628, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08945630u, func_08945630, Word, (Game &game, Ptr<Object_08945630> control)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = control->f20;
-    kept_f0 = 0.0f;
+    const float kept_f1 = control->f20;
+    const float kept_f0 = 0.0f;
     return kept_f1 == kept_f0 ? 0u : 1u;
 }
 
 // func_08945654(this): +0x570 = the float at +0x534, +0x574 = 0.
 GT_FUNCTION(0x08945654u, func_08945654, Void, (Game &game, Ptr<CarState> constants)) {
-    float kept_f0 = 0.0f;
-    kept_f0 = constants->f534;
+    const float kept_f0 = constants->f534;
     constants->f574 = 0.0f;
     constants->f570 = kept_f0;
 }
@@ -252,20 +249,17 @@ GT_FUNCTION(0x08945EE0u, func_08945EE0, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08945EE8u, func_08945EE8, Void, (Game &game, Ptr<Car> self)) {
-    Ptr<CarState> answer = 0u;
-    answer = self->state;
+    const Ptr<CarState> answer = self->state;
     answer->f728 = 0u;
     answer->f724 = 0.0f;
 }
 
 // func_08945EF8(this, k) -> of this->+8's floats a = +0x724, b = +0x728: k 0 -> a - b, k 1 -> b, else a.
 GT_FUNCTION(0x08945EF8u, func_08945EF8, Float, (Game &game, Ptr<Car> self, u32 k)) {
-    float kept_f1 = 0.0f;
-    Ptr<CarState> kept_v1 = 0u;
-    kept_v1 = self->state;
-    const Ptr<Object_08945EF8_object> object = pointer_cast<Object_08945EF8_object>(kept_v1);
+    const Ptr<CarState> inner = self->state;
+    const Ptr<Object_08945EF8_object> object = pointer_cast<Object_08945EF8_object>(inner);
     if (k == 0u) {
-        kept_f1 = object->f728;
+        const float kept_f1 = object->f728;
         return object->f724 - kept_f1;
     }
     return float_of(word(game, object + (k != 1u ? 0x724u : 0x728u)));
@@ -378,14 +372,13 @@ GT_FUNCTION(0x08946728u, func_08946728, Word, (Game &game, Ptr<Object_0894161C> 
 
 // func_08946734(this, _, a, c) -> (0 < (func_08946710(this, ...) & func_0894671C(this, a))) & func_08946728(this, c); the bytes +0x3 and +0x2 are cleared.
 GT_FUNCTION(0x08946734u, func_08946734, Word, (Game &game, Ptr<Object_0894161C> self, u32 value, Ptr<float> a, Ptr<float> c)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     u32 both = func_08946710(game, pointer_cast<u16>(self), value);
     both &= func_0894671C(game, self, a);
     const u32 last = func_08946728(game, self, c);
     both = both > 0u ? 1u : 0u;
     self->f3 = 0u;
-    result = both & last;
+    const u32 result = both & last;
     self->f2 = 0u;
     return result;
 }
@@ -818,12 +811,11 @@ GT_FUNCTION(0x089479ECu, func_089479EC, Float, (Game &, s32 count, float throttl
 
 // --- 0x08947A30: a float member of the display list, by the object's type byte (returns in f0) --------------------------------
 GT_FUNCTION(0x08947A30u, func_08947A30, Float, (Game &game, Ptr<Object_0893EB08> self)) {
-    float result = 0.0f;
     GT_FRAME(0x10u);
-    result = std::bit_cast<float>(0x41598A02u);
+    const float result = std::bit_cast<float>(0x41598A02u);
     if (self->f0 == 7u) {
         func_089475F0(game);
-          // the relocated `lui` base of the two constants below
+        // the relocated `lui` base of the two constants below
         const float doubled = g_08CF2EA8 + g_08CF2EA8;
         return (doubled + g_08CF2EA4) / std::bit_cast<float>(0x3F3C49BAu);
     } else if (self->f12 != 4u) {
@@ -833,12 +825,9 @@ GT_FUNCTION(0x08947A30u, func_08947A30, Float, (Game &game, Ptr<Object_0893EB08>
 }
 
 GT_FUNCTION(0x08947AA0u, func_08947AA0, Float, (Game &game, Ptr<Car> self)) {
-    float answer = 0.0f;
-    float kept_f1 = 0.0f;
-    Ptr<CarState> kept_v1 = 0u;
-    kept_v1 = self->state;
-    kept_f1 = g_08CF2EC4;
-    answer = float_at(game, kept_v1 + 0x778u);
+    const Ptr<CarState> inner = self->state;
+    const float kept_f1 = g_08CF2EC4;
+    const float answer = float_at(game, inner + 0x778u);
     return answer / kept_f1;
 }
 
@@ -862,8 +851,7 @@ GT_FUNCTION(0x08947B98u, func_08947B98, Float, (Game &game, Ptr<Car> self)) {
 // at or above the top, 0.0f when it is at or below the bottom, else (value - bottom) / (top - bottom).
 GT_FUNCTION(0x08947BA4u, func_08947BA4, Float, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x10u);
-    const float answer = func_08947B98(game, self);
-    const float value = answer;
+    const float value = func_08947B98(game, self);
     const float top = g_08CF2EBC;
     float result = 1.0f;
     if (!(top <= value)) {

@@ -128,7 +128,6 @@ GT_FUNCTION(0x089A44F0u, MRootWindow_getGpbBinary, Void, (Game &game, u32 out, P
 // When *a2 is set and the map at a0 + 0x16C passes the 0x08BF63A8 check: finds the string key a1 (inserting a default
 // record if missing) and assigns *a2 to the holder at +0x14 of the record.
 GT_FUNCTION(0x089A54A0u, func_089A54A0, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> key, Ptr<Object_089A54A0_2> output)) {
-    Ptr<Object_08B5F174> result = 0u;
     GT_FRAME(0x40u);
     const u32 wanted = output->f0;
     if (wanted == 0u) {
@@ -138,7 +137,8 @@ GT_FUNCTION(0x089A54A0u, func_089A54A0, Word, (Game &game, Ptr<Object_089A4250> 
     const u32 first = func_08BF63A8(game, map, key);
     const u32 end = self + 0x170u;
     if (first != end) return first;
-    Ptr<Object_08B5F174> record = func_08BF6308(game, map, key); result = record;
+    Ptr<Object_08B5F174> record = func_08BF6308(game, map, key);
+    Ptr<Object_08B5F174> result = record;
     bool insert = record == end;
     if (!insert) {
         const Ptr<Object_08838DA8_1> text = *key;

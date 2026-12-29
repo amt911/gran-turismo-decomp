@@ -57,14 +57,14 @@ GT_FUNCTION(0x08AC0584u, func_08AC0584, Void, (Game &game, Ptr<Object_08AC032C> 
 
 // Opens a voice for (first, key) on `self`; sets it up or releases it, then tail-calls the stream's +8.
 GT_FUNCTION(0x08AC0764u, func_08AC0764, Word, (Game &game, Ptr<Object_088AFBA4> self, u32 first, u32 key, u32 option, Ptr<Object_08AC04B4_4> source, u32 setting)) {
-    Ptr<Object_08AC0248_1> result = 0u;
     const u32 option_byte = option & 0xFFu;
     self->fC = 0u;
     self->fD = 0u;
     {
         GT_FRAME(0x20u);
         const u32 opened = call_virtual(game, self, 0x14u, {self, first, key, option}).v0;
-        const Ptr<Object_08AC0248_1> stream = func_08AC0674(game, key, opened, self); result = stream;
+        const Ptr<Object_08AC0248_1> stream = func_08AC0674(game, key, opened, self);
+        Ptr<Object_08AC0248_1> result = stream;
         if (stream == 0u) {
             self->f8 = stream;
             return result;

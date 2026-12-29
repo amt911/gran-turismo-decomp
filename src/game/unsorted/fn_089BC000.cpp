@@ -455,11 +455,9 @@ GT_FUNCTION(0x089BE7FCu, func_089BE7FC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089BE804u, func_089BE804, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF4D74 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF4D74 = result;
     return result;
 }
 
@@ -532,7 +530,6 @@ GT_FUNCTION(0x089BE928u, func_089BE928, Void, (Game &game, Ptr<Object_089BE884> 
 
 // 0x089BEBDC (a0 = this): the vtables at +0 and +0x38, the three sub-objects, and the zeroed flags.
 GT_FUNCTION(0x089BEBDCu, func_089BEBDC, Word, (Game &game, Ptr<Object_089BE884> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_089E20D0(game, pointer_cast<Object_08966878>(self));
     self->f0 = methods_08CCA568;
@@ -541,7 +538,7 @@ GT_FUNCTION(0x089BEBDCu, func_089BEBDC, Word, (Game &game, Ptr<Object_089BE884> 
     func_089C15FC(game, self + 0x264u, &g_08CF6ED8);
     put(game, self + 0x2A8u, 0xFFFFFFFFu);
     put8(game, self + 0x2ACu, 0u);
-    result = func_08B28DCC(game, self + 0x2B0u);
+    const u32 result = func_08B28DCC(game, self + 0x2B0u);
     put8(game, self + 0x268u, 0u);
     self->f22C.fAC = 0u;
     self->f22C.fB0 = 0u;

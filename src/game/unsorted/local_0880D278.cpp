@@ -89,13 +89,12 @@ u32 query_object(Game &game, u32 self, u32 first_word, u32 second_word, u32 text
 // from the text 0x08C985CC); both counted strings are released and the object's member at +0xE8 is given the string. v0 = 1 then
 // (0 for count <= 0), passed to 0x08A85B1C, which fills frame+4; that block goes to a0 and is closed.
 GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_0880D278_3> pointer)) {
-    u32 answer = 0u;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_8, 8u);
     constexpr u32 kEmpty = &g_08D74FD0;
     GT_LOCAL(u32, scope, 0x10u);
     GT_LOCAL(u32, text, 0x14u);
-    answer = 0u;
+    u32 answer = 0u;
     if (count > 0) {
         func_0880B8F8(game, address_of(scope), source);
         const u32 object = pointer->f0;

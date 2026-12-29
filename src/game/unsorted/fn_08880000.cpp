@@ -261,7 +261,6 @@ GT_FUNCTION(0x08881A5Cu, func_08881A5C, Void, (Game &game, Ptr<Object_0887E1B0> 
 // index 1 reads the entry self[0xC][0x44] instead: its slot 8 (e, func_0887BD94(0xF)) and its slot 0x18 (e, 0x08BA5198). Then the entry's slot 0x14 (entry, self) and the tail call of its slot 0x28 (entry).
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x08881A68u, func_08881A68, Word, (Game &game, Ptr<Object_08881A4C> self, u32 index, Ptr<Object_08881A68_2> obj)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     const u32 offset = index << 2u;
     Ptr<Object_088737EC> table = self->fC;
@@ -280,7 +279,7 @@ GT_FUNCTION(0x08881A68u, func_08881A68, Word, (Game &game, Ptr<Object_08881A4C> 
         put(game, target_table + offset + 0x40u, made);
     }
     table = self->fC;
-    result = table + offset;
+    const u32 result = table + offset;
     if (word(game, table + offset + 0x40u) == 0u) return result;
     if (index == 0u) {
         const Ptr<Object_088853F0_1> e = table->f38.f8[0u];
@@ -338,12 +337,10 @@ GT_FUNCTION(0x08881D10u, func_08881D10, Word, (Game &game, Ptr<Object_08881D10> 
 }
 
 GT_FUNCTION(0x08881D28u, func_08881D28, Void, (Game &game, Ptr<Object_08881D28> self, u32 a1)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
-    kept_v1 = self->fC;
-    const u32 next_a1 = a1 & (0xFFu);
-    answer = ((word(game, kept_v1 + 0x16ECu) & ~(1u << 1u)) | (((next_a1) & 1u) << 1u));
-    put(game, kept_v1 + 0x16ECu, answer);
+    const u32 value = self->fC;
+    const u32 next_a1 = a1 & 0xFFu;
+    const u32 answer = ((word(game, value + 0x16ECu) & ~(1u << 1u)) | (((next_a1) & 1u) << 1u));
+    put(game, value + 0x16ECu, answer);
 }
 
 GT_FUNCTION(0x08881D40u, func_08881D40, Void, (Game &game, Ptr<Object_0887E1B0> self, u32 index, u32 flag)) {
@@ -374,7 +371,6 @@ GT_FUNCTION(0x08881DC4u, func_08881DC4, Void, (Game &game, Ptr<Object_08881DC4> 
 // and other's virtual slot 0x24 answers a non-zero q: the tail call func_08881E10(this[3], q, bit 2 of record[1]). Every other path answers 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): every early exit (func_088819D0 answering 0, the byte this[1][8] clear, no record from func_0886A9A0, bit 3 clear, slot 0x24 answering 0), each an epilogue with v0 = 0. The compared cases all take the tail call.
 GT_FUNCTION(0x08881F18u, func_08881F18, Void, (Game &game, Ptr<Object_08881F18> self, Ptr<Object_08881F18_1> other)) {
-    u32 answer = 0u;
     u32 query;
     u32 record_word;
     {
@@ -386,7 +382,8 @@ GT_FUNCTION(0x08881F18u, func_08881F18, Void, (Game &game, Ptr<Object_08881F18> 
         const Ptr<Object_08881F18_found> found = func_0886A9A0(game, pointer_cast<Object_0886A9A0>(target), 3u);
         if (found == 0u) return;
         const Ptr<Object_08881F18_record> record = address_of(found->fC);
-        low_word_before(game, (record->f4 >> 3) & 1u); answer = (record->f4 >> 3) & 1u;
+        low_word_before(game, (record->f4 >> 3) & 1u);
+        const u32 answer = (record->f4 >> 3) & 1u;
         if (answer == 0u) return;
         query = call_pointer(game, other->f0->f24, {other}).v0;
         if (query == 0u) return;
@@ -460,12 +457,10 @@ GT_FUNCTION(0x08882030u, func_08882030, Void, (Game &game, Ptr<Object_088737EC> 
 // 0x088824F8 (a0 = object with a handler at +0xC, a1 = a block of four floats or 0): bit 0x10 of the handler's word 0x16E0 is set
 // and the four floats go to the handler's 0xDA8 / 0xE60 / 0xF18 / 0xFD0; a null block clears the bit instead.
 GT_FUNCTION(0x088824F8u, func_088824F8, Word, (Game &game, Ptr<Object_088824F8> self, Ptr<Vector4> source)) {
-    Ptr<Object_088824F8_result> result = 0u;
-    float kept_f0 = 0.0f;
     const Ptr<Object_088824F8_result> handler = self->fC;
     if (source == 0u) {
         const u32 flags = handler->f16E0;
-          // `ins v0, zero, 4, 1`
+        // `ins v0, zero, 4, 1`
         handler->f16E0 = flags & ~0x10u;
         return flags & ~0x10u;
     }
@@ -473,8 +468,8 @@ GT_FUNCTION(0x088824F8u, func_088824F8, Word, (Game &game, Ptr<Object_088824F8> 
     self->fC->fDA8 = source->x;
     self->fC->fE60 = source->y;
     self->fC->fF18 = source->z;
-    kept_f0 = source->w;
-    result = self->fC;
+    const float kept_f0 = source->w;
+    const Ptr<Object_088824F8_result> result = self->fC;
     ;  // v1 = the handler, as the third store's `lw v1, 0xC(a2)` leaves it
     self->fC->fFD0 = kept_f0;
     return result;
@@ -671,15 +666,14 @@ GT_FUNCTION(0x08883010u, func_08883010, Word, (Game &game, Ptr<Object_0887E1B0> 
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (ctx.gpr[2] == 0u) return;`; `if (n != 0u) (void)call_set(rt, ctx, 0x0889F3A8u, {word(rt, self + 0xCu) + 0x130u, n, 1u});`; `if (r != 0u) {`; `else {`; `if (f0 < -1.0f) {`; `if (1.0f < f0) put_float(rt, frame.at(0x68u), 1.0f);`; `if (e == 0u) return;`.
 GT_FUNCTION(0x08883B7Cu, func_08883B7C, Word, (Game &game, Ptr<Object_08883B7C> self, Ptr<Object_08883B7C_1> other)) {
     u32 result = 0u;
-    Ptr<Object_088819D0> answer_2 = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x150u);
     GT_LOCAL(Vector4, local_0, 0u);
     GT_LOCAL(Object_08B4BAB0_1, local_20, 0x20u);
     GT_LOCAL(Object_08B4B114_1, local_A0, 0xA0u);
     GT_LOCAL(Object_0887F37C_1, local_E0, 0xE0u);
     if ((result = func_088819D0(game, self->fC, self->f8)) == 0u) return result;
-    answer = self->f4->f20; result = answer;
+    const u32 answer = self->f4->f20;
+    result = answer;
     if (answer == 0u) return result;
     const u32 t = func_0886A9A0(game, pointer_cast<Object_0886A9A0>(self->f4), 5u);
     func_08883AE0(game, pointer_cast<Object_088737EC>(self->fC), t);
@@ -726,7 +720,8 @@ GT_FUNCTION(0x08883B7Cu, func_08883B7C, Word, (Game &game, Ptr<Object_08883B7C> 
     put(game, self->fC + 0x140u, bits(local_20.f0.x));
     put(game, self->fC + 0x144u, bits(local_20.f0.y));
     put(game, self->fC + 0x148u, bits(local_20.f0.z));
-    answer_2 = self->fC; result = answer_2;
+    const Ptr<Object_088819D0> answer_2 = self->fC;
+    result = answer_2;
     const Ptr<Object_08881E10_holder> e = answer_2->f4C;
     if (e == 0u) return result;
     const GuestResult scale = call_pointer(game, other->f0->f1C, {other});

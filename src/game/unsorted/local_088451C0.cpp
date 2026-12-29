@@ -145,8 +145,6 @@ u32 record_string_property(Game &game, u32 target, u32 source_holder, u32 count,
 // (func_08A5BB7C(0x08C9C908) first when that object is 0) fills a string, and func_08A85B1C(temp, func_08893B0C(r, the
 // string's characters)) builds a value object that goes to target; the string is released last.
 GT_FUNCTION(0x088451C0u, MGadgetCondition_getGadgetDBIDFromName, Void, (Game &game, u32 target, u32 a1, u32 count, Ptr<Object_088451C0_3> holder)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     if (signed_of(count) <= 0) return;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, temporary, 4u);
@@ -159,8 +157,8 @@ GT_FUNCTION(0x088451C0u, MGadgetCondition_getGadgetDBIDFromName, Void, (Game &ga
     gt_core_holder_destroy(game, &source);
     const Ptr<Object_088451C0_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    kept_v1 = object->f0;
-    answer = word(game, kept_v1 + 0xCu);
+    const u32 loaded = object->f0;
+    const u32 answer = word(game, loaded + 0xCu);
     call_pointer(game, answer, {text, object});
     const u32 index = func_08893B0C(game, found, word(game, text));
     adhoc_new_integer_object(game, address_of(temporary), index);

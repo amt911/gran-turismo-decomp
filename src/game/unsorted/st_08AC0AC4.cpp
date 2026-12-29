@@ -162,11 +162,10 @@ GT_FUNCTION(0x08AC2964u, func_08AC2964, Void, (Game &game, Ptr<Object_08AC28D0> 
     GT_FRAME(0x10u);
     out->f0 = value;
     const u32 answer_2 = func_08AC287C(game, pointer_cast<Object_08AC287C>(self));
-    const u32 kind = answer_2;
-    if (kind == 1u) {
+    if (answer_2 == 1u) {
         const u32 answer_3 = func_08AC28B8(game, pointer_cast<Object_08AC28B8>(self));
         out->f0 = answer_3;
-    } else if (kind == 2u) {
+    } else if (answer_2 == 2u) {
         const u32 answer_4 = func_08AC28D0(game, self);
         out->f0 = answer_4;
     }

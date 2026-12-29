@@ -144,12 +144,9 @@ GT_FUNCTION(0x08A4CEB4u, func_08A4CEB4, Void, (Game &game, Ptr<Object_08A4CEB4> 
 }
 
 GT_FUNCTION(0x08A4CF24u, func_08A4CF24, Void, (Game &game, Ptr<Object_08A4CDD8> self, float f0)) {
-    float kept_f0 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f0 = self->f2C;
-    kept_f2 = self->f4C;
-    kept_f1 = self->f54;
+    float kept_f0 = self->f2C;
+    const float kept_f2 = self->f4C;
+    float kept_f1 = self->f54;
     kept_f0 = kept_f0 + f0;
     kept_f1 = kept_f1 - kept_f2;
     bits(self->f2C) = bits_of(kept_f0);
@@ -162,17 +159,15 @@ GT_FUNCTION(0x08A4CF58u, func_08A4CF58, Void, (Game &game, Ptr<Object_08A4CDD8> 
 }
 
 GT_FUNCTION(0x08A4CF6Cu, func_08A4CF6C, Void, (Game &game, Ptr<Object_08A4CDD8> object)) {
-    u32 answer = 0u;
-    answer = object->f74 + 1u;
+    const u32 answer = object->f74 + 1u;
     object->f74 = answer;
     func_08A50B8C(game, object);
 }
 
 GT_FUNCTION(0x08A4CF7Cu, func_08A4CF7C, Void, (Game &game, Ptr<Object_08A4CDD8> self)) {
-    u32 answer = 0u;
     GT_FRAME(0x10u);
     func_08A50CB0(game);
-    answer = self->f74 - 1u;
+    const u32 answer = self->f74 - 1u;
     self->f74 = answer;
 }
 
@@ -401,7 +396,6 @@ GT_FUNCTION(0x08A4D738u, func_08A4D738, Void, (Game &game, Ptr<Object_08A4CDD8> 
 // func_08A4DA48(this, a) -> the height func_08A4D79C(this, a, 0, 0, 1) measures into +0x28 (this's +0x3C kept),
 // 0 for hidden items (+0x58 bit 9).
 GT_FUNCTION(0x08A4DA48u, func_08A4DA48, Float, (Game &game, Ptr<Object_08A4CDD8> self, u32 text)) {
-    float result = 0.0f;
     if ((self->f58 & 512u) != 0u) {
         return 0.0f;
     }
@@ -411,7 +405,7 @@ GT_FUNCTION(0x08A4DA48u, func_08A4DA48, Float, (Game &game, Ptr<Object_08A4CDD8>
         GT_FRAME(0x10u);
         (void)func_08A4D79C(game, self, text, 0u, 0u, 1u);
     }
-    result = self->f28;
+    const float result = self->f28;
     self->f3C = kept;
     return result;
 }
@@ -472,21 +466,17 @@ GT_FUNCTION(0x08A4DBA4u, func_08A4DBA4, Word, (Game &game, Ptr<Object_08A4DBA4> 
 }
 
 GT_FUNCTION(0x08A4DD0Cu, func_08A4DD0C, Float, (Game &game, Ptr<Object_08A4DC8C> self)) {
-    Ptr<Object_08A4DD0C_answer> answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = self->f8;
-    kept_v1 = answer->f1C;
-    kept_v1 = u16_at(game, kept_v1 + 0xCu);
-    return static_cast<float>(static_cast<s32>(kept_v1));
+    const Ptr<Object_08A4DD0C_answer> answer = self->f8;
+    u32 value = answer->f1C;
+    value = u16_at(game, value + 0xCu);
+    return static_cast<float>(static_cast<s32>(value));
 }
 
 GT_FUNCTION(0x08A4DD24u, func_08A4DD24, Float, (Game &game, Ptr<Object_08A4DC8C> self)) {
-    Ptr<Object_08A4DD0C_answer> answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = self->f8;
-    kept_v1 = answer->f1C;
-    kept_v1 = u16_at(game, kept_v1 + 0xEu);
-    return static_cast<float>(static_cast<s32>(kept_v1));
+    const Ptr<Object_08A4DD0C_answer> answer = self->f8;
+    u32 value = answer->f1C;
+    value = u16_at(game, value + 0xEu);
+    return static_cast<float>(static_cast<s32>(value));
 }
 
 GT_FUNCTION(0x08A4DF18u, func_08A4DF18, Word, (Game &game, Ptr<Object_08A4DE78> self)) {
@@ -510,10 +500,9 @@ GT_FUNCTION(0x08A4DF38u, func_08A4DF38, Void, (Game &game, Ptr<Object_08A4DE78> 
 
 // word(self) read before 0x08B1AC1C and again after it; the difference goes to *out (v1), v0 the callee's.
 GT_FUNCTION(0x08A4DF6Cu, func_08A4DF6C, Word, (Game &game, Ptr<Object_08A4DF6C> self, Ptr<Object_08A4DF6C_1> out)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     const Ptr<u8> before = self->f0;
-    result = func_08B1AC1C(game, self);
+    const u32 result = func_08B1AC1C(game, self);
     const u32 difference = self->f0 - before;
     out->f0 = difference;
     return result;
@@ -573,11 +562,9 @@ GT_FUNCTION(0x08A4F6ECu, func_08A4F6EC, Void, (Game &game, Ptr<Object_08A4F6EC> 
 }
 
 GT_FUNCTION(0x08A4F73Cu, func_08A4F73C, Word, (Game &game, Ptr<Object_08A4F73C> self, Ptr<Object_08A4EE1C_1> object)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = object->f2;
-    kept_v1 = self->fC;
-    return kept_v1 + (answer << 3);
+    const u32 answer = object->f2;
+    const u32 value = self->fC;
+    return value + (answer << 3);
 }
 
 // 0x08A4F784 (a0 = descriptor, a1 = command block, a2 = 16-bit selector): 0x08A4F5C0 answers a 48-bit key (v0 and v1), the

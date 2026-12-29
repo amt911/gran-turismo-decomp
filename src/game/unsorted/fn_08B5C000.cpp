@@ -122,11 +122,9 @@ GT_FUNCTION(0x08B5C154u, func_08B5C154, Word, (Game &game, u32 category)) {
 // func_08B5C230() -> the word at 0x08D6E118, after func_08B5C218() has run when it was 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): the word nonzero (returns it at once; the routes always find it 0 and take the init call, so the early return is checked against the asm only).
 GT_FUNCTION(0x08B5C230u, func_08B5C230, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     constexpr u32 kLazyWord = &g_08D6E118;
-    answer = word(game, kLazyWord); result = answer;
-    if (answer != 0u) return result;
+    const u32 result = word(game, kLazyWord);
+    if (result != 0u) return result;
     {
         GT_FRAME(0x10u);
         (void)func_08B5C218(game);
@@ -871,7 +869,6 @@ GT_FUNCTION(0x08B5F2B8u, func_08B5F2B8, Void, (Game &game, u32 side_argument, Pt
 // both nephews black -> sibling red and climb; else the far-nephew arm with at most one extra rotation; then x is painted black. v0 = the removed node (z).
 // Branches the routes do not take (checked against the asm by hand): the weakest proof of the batch (84 compared cases in the batch gates, 3,000 dense cases of the race route all equal with memory changed, but the coverage run lists most arms as never taken): z with a single left child, a successor deeper than z's right child (the y_parent / x_parent arm), z being the root, the leftmost / rightmost fix-ups, and in the fix-up loop the red-sibling arm, the inner rotation and most of the mirror (right-child) arm. Each was checked against the asm by hand (the layout is libstdc++'s erase-and-rebalance).
 GT_FUNCTION(0x08B5F444u, func_08B5F444, Word, (Game &game, Ptr<Object_08B5F174> z, Ptr<Object_08B5F174> header)) {
-    Ptr<Object_08B5F174> result = 0u;
     GT_FRAME(0x20u);
     const Ptr<Object_08B5F1F8_1> root_ref = address_of(header->f4);
     const Ptr<Object_08B5F444_leftmost_ref> leftmost_ref = address_of(header->f8);
@@ -951,7 +948,7 @@ GT_FUNCTION(0x08B5F444u, func_08B5F444, Word, (Game &game, Ptr<Object_08B5F174> 
             }
         }
     }
-    result = y;
+    const Ptr<Object_08B5F174> result = y;
     if (y->f0 == 0u) return result;  // the removed node was red
     for (;;) {
         if (root_ref->f0 == x) break;

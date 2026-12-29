@@ -285,11 +285,10 @@ GT_FUNCTION(0x08B4CF80u, func_08B4CF80, Void, (Game &game, Ptr<Object_08B4CF80> 
 // 0x08B4CFD8 (a0 = the destination 2x2, a1 = the left matrix, a2 = the right matrix; each as +0, +4, +8, +0xC):
 // dst = left * right, row by row, the inputs re-read for every element (they may alias the destination); f0 = dst +0xC.
 GT_FUNCTION(0x08B4CFD8u, func_08B4CFD8, Void, (Game &game, Ptr<Vector4> destination, Ptr<Vector4> left, Ptr<Vector4> right)) {
-    float kept_f0 = 0.0f;
     destination->x = left->x * right->x + left->z * right->y;
     destination->z = left->x * right->z + left->z * right->w;
     destination->y = left->y * right->x + left->w * right->y;
-    kept_f0 = left->y * right->z + left->w * right->w;
+    const float kept_f0 = left->y * right->z + left->w * right->w;
     destination->w = kept_f0;
 }
 
@@ -304,10 +303,8 @@ GT_FUNCTION(0x08B4D05Cu, func_08B4D05C, Void, (Game &game, Ptr<Object_08B4D05C> 
 
 // func_08B4D0C8(v): swaps the floats at v + 4 and v + 8 (f0 / f1 keep the two loaded values).
 GT_FUNCTION(0x08B4D0C8u, func_08B4D0C8, Void, (Game &game, Ptr<Object_08B4D0C8> v)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f0 = v->f8;
-    kept_f1 = v->f4;
+    const float kept_f0 = v->f8;
+    const float kept_f1 = v->f4;
     v->f4 = kept_f0;
     v->f8 = kept_f1;
 }
@@ -1336,8 +1333,7 @@ GT_FUNCTION(0x08B4F714u, func_08B4F714, Void, (Game &game, Ptr<Vector4> quaterni
 // func_08B4F798: a float vector at a1 is negated into a0 (its length reciprocal scales the x/y/z part); f0 = the length.
 GT_FUNCTION(0x08B4F798u, func_08B4F798, Float, (Game &game, Ptr<Object_08B4F798> out, Ptr<Object_08B4F798_1> vector)) {
     GT_FRAME(0x20u);
-    const float answer = call_pointer(game, 0x08B4A744u, {vector}).f0;
-    const float length = answer;
+    const float length = call_pointer(game, 0x08B4A744u, {vector}).f0;
     if (length != 0.0f) {
         const float inverse = 1.0f / length;
         out->f0 = -vector->f0;

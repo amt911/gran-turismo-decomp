@@ -971,14 +971,12 @@ GT_FUNCTION(0x0895F128u, func_0895F128, Word, (Game &game, u32 initialise, u32 p
 // Copies the three floats at +0x10/+0x14/+0x18 of word(self + 8) into a1's first three words;
 // v0 is that base, f0 the third float and f1 the second, as the last loads leave them.
 GT_FUNCTION(0x0895F174u, func_0895F174, Void, (Game &game, Ptr<Object_0895F174> self, Ptr<float> a1)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
     const Ptr<Object_0895F174_source> source = self->f8;
     const float first = source->f10;
     bits(*a1) = bits_of(first);
-    kept_f1 = source->f14;
+    const float kept_f1 = source->f14;
     bits(a1[1u]) = bits_of(kept_f1);
-    kept_f0 = source->f18;
+    const float kept_f0 = source->f18;
     bits(a1[2u]) = bits_of(kept_f0);
 }
 

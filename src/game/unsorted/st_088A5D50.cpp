@@ -87,7 +87,6 @@ GT_FUNCTION(0x088A86BCu, func_088A86BC, Void, (Game &game, Ptr<Object_088A8568> 
 // floats at object+0xC and +0x10 (0x08B4A6A0, 0x08B4A890), writes the result through 0x08BADAA8 and returns 0 in v0
 // (1 if any float is non-zero) and the last float read in f0.
 GT_FUNCTION(0x088A8710u, func_088A8710, Word, (Game &game, Ptr<Object_088A8568> object, u32 slot)) {
-    u32 returned = 0u;
     GT_FRAME(0x60u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{20u, 0x50u}, {31u, 0x4Cu}, {18u, 0x48u}, {17u, 0x44u}, {16u, 0x40u}});
@@ -126,7 +125,7 @@ GT_FUNCTION(0x088A8710u, func_088A8710, Word, (Game &game, Ptr<Object_088A8568> 
         return 1u;
     }
     last = result->w;
-    returned = last == 0.0f ? 0u : 1u;
+    const u32 returned = last == 0.0f ? 0u : 1u;
     return returned;
 }
 

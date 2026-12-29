@@ -92,17 +92,16 @@ GT_FUNCTION(0x088659D0u, func_088659D0, Void, (Game &game, Ptr<Object_0885E498> 
 // once under the guard byte at 0x08D75228. Its own body: the last `lui $v0` leaves the high half of the slot address
 // (0x08D70000), not 0x000A0000, and that value is v0 on the guard-already-set exit.
 GT_FUNCTION(0x08865DB8u, func_08865DB8, Word, (Game &game, Ptr<Object_08865DB8> self)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
     const Ptr<s8> guard = &g_08D75228;
     const Ptr<u32> slot = &g_08D75260;
     const Ptr<Object_0885DD70> obj = static_cast<u32>(func_08B62344(game, 0x46B0u));
     func_08B907F8(game, obj);
     self->f0 = obj;
-    result = 0x08D70000u;
+    u32 result = 0x08D70000u;
     if (*guard == 0) {
-        answer = static_cast<u32>(func_08B6441C(game, guard)); result = answer;
+        const u32 answer = static_cast<u32>(func_08B6441C(game, guard));
+        result = answer;
         if (answer != 0u) {
             *slot = methods_08CBF598;
             result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(guard)));
@@ -391,11 +390,9 @@ GT_FUNCTION(0x088669DCu, func_088669DC, Word, (Game &game, u32)) {
 }
 
 GT_FUNCTION(0x08866A9Cu, func_08866A9C, Word, (Game &game, Ptr<Object_08866A9C> self)) {
-    Ptr<Object_08866A9C_answer> answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = self->f0;
-    kept_v1 = answer->f5AC;
-    return kept_v1 != 0u ? answer + 0x45D4u : 0u;
+    const Ptr<Object_08866A9C_answer> answer = self->f0;
+    const u32 value = answer->f5AC;
+    return value != 0u ? answer + 0x45D4u : 0u;
 }
 
 // 0x08866AB0 (a0, a1, a2): first = 0x08866A9C(a0, a1, a2); 0 returns 0. second = slot 0x1C of first's vtable (first, a2);

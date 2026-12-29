@@ -166,9 +166,8 @@ GT_FUNCTION(0x08C00A44u, func_08C00A44, Void, (Game &game, Ptr<Object_08808D54> 
 
 // stores in `result` what func_08B85E00 answers for the `length` bytes at `begin`
 GT_FUNCTION(0x08C00AD4u, func_08C00AD4, Void, (Game &game, Ptr<Object_08A44424> result, Ptr<u8> begin, u32 length, u32)) {
-    Ptr<Object_0880D054_2> answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08B85E00(game, begin, length + begin);
+    const Ptr<Object_0880D054_2> answer = func_08B85E00(game, begin, length + begin);
     result->f0 = answer;
 }
 
@@ -260,12 +259,11 @@ GT_FUNCTION(0x08C01DC0u, func_08C01DC0, Word, (Game &game, Ptr<Object_08C01D9C> 
 }
 
 GT_FUNCTION(0x08C01E78u, func_08C01E78, Void, (Game &game, u32 dest, u32 count, Ptr<u8> source)) {
-    u32 answer = 0u;
     if (count == 0u) return;
     const u32 end = dest + count;
     do {
         if (dest != 0u) {
-            answer = *source;
+            const u32 answer = *source;
             *Ptr<u8>{dest} = answer;
         }
         ++dest;
@@ -280,12 +278,11 @@ GT_FUNCTION(0x08C01F00u, func_08C01F00, Void, (Game &, u32 a0, u32 a1)) {
 }
 
 GT_FUNCTION(0x08C01F54u, func_08C01F54, Void, (Game &game, u32 dest, u32 count, Ptr<u8> source)) {
-    u32 answer = 0u;
     if (count == 0u) return;
     const u32 end = dest + count;
     do {
         if (dest != 0u) {
-            answer = *source;
+            const u32 answer = *source;
             *Ptr<u8>{dest} = answer;
         }
         ++dest;

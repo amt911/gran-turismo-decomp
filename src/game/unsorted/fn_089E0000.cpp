@@ -43,13 +43,12 @@ using namespace structured;
 // func_089E008C(this, p): bit 9 of +0x1B0 = func_08B20A54(&key, *p, 0) for key = func_08B20920(&key,
 // the name at 0x08C8D41C).
 GT_FUNCTION(0x089E008Cu, func_089E008C, Void, (Game &game, Ptr<Object_089E008C> self, Ptr<Object_089E008C_1> p)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
     (void)func_08B20920(game, &local_0, data_08C8D41C);
     const u32 found = func_08B20A54(game, pointer_cast<Object_08B209C4>(&local_0), p->f0, 0u);
-    kept_v1 = (self->f1B0 & ~0x200u) | ((found & 1u) << 9);
-    self->f1B0 = kept_v1;
+    const u32 value = (self->f1B0 & ~0x200u) | ((found & 1u) << 9);
+    self->f1B0 = value;
 }
 
 // func_089E00E4(this) -> the flags +0x1B0 with bit 6 set when the two boxes agree (each pair within
@@ -216,7 +215,6 @@ GT_FUNCTION(0x089E0E68u, func_089E0E68, Void, (Game &game, Ptr<Object_089BE884> 
 
 GT_FUNCTION(0x089E0FECu, func_089E0FEC, Word, (Game &game, u32 self, Ptr<Object_089E0FEC_1> slot)) {
     u32 result = 0u;
-    result = 0u;
     GT_FRAME(0x10u);
     const u32 obj = slot->f0;
     if (obj != 0u) {
@@ -293,8 +291,7 @@ GT_FUNCTION(0x089E11A4u, func_089E11A4, Void, (Game &game, u32, u32 source, u32 
     const Ptr<Object_089E11A4_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089E11A4_table> table = object->f0;
-    const float answer = call_pointer(game, table->f54, {object}).f0;
-    const float value = answer;
+    const float value = call_pointer(game, table->f54, {object}).f0;
     const Ptr<Object_08966878> target = local_0;
     local_C.f0 = 1.0f;
     local_C.f4 = value;

@@ -41,11 +41,9 @@ GT_FUNCTION(0x089D4CA0u, func_089D4CA0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089D4CACu, func_089D4CAC, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF5170 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF5170 = result;
     return result;
 }
 
@@ -126,11 +124,9 @@ GT_FUNCTION(0x089D4FF8u, func_089D4FF8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089D5004u, func_089D5004, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF518C = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF518C = result;
     return result;
 }
 
@@ -203,11 +199,9 @@ GT_FUNCTION(0x089D5458u, func_089D5458, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089D5464u, func_089D5464, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF51A8 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF51A8 = result;
     return result;
 }
 
@@ -343,11 +337,9 @@ GT_FUNCTION(0x089D5B30u, func_089D5B30, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089D5B3Cu, func_089D5B3C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF51C4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF51C4 = result;
     return result;
 }
 

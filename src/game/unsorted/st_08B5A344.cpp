@@ -27,7 +27,6 @@ using namespace structured;
 // Builds the object (a0) from the source (a1) with value a2 at +0: copies two arrays of `count` references (retaining each
 // non-null one) and duplicates up to six strings, stopping at the first null one.
 GT_FUNCTION(0x08B5CFFCu, func_08B5CFFC, Word, (Game &game, Ptr<Object_08B5CFFC> object, Ptr<Object_08B5CFFC_1> source, u32 value)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     u32 count = source->f8;
@@ -68,7 +67,8 @@ GT_FUNCTION(0x08B5CFFCu, func_08B5CFFC, Word, (Game &game, Ptr<Object_08B5CFFC> 
         } while (index < count);
     }
 
-    const u32 strings = static_cast<u32>(func_08B6461C(game, 0x18u)); result = strings;
+    const u32 strings = static_cast<u32>(func_08B6461C(game, 0x18u));
+    u32 result = strings;
     object->f10 = strings;
     for (u32 offset = 0u; offset != 0x18u; offset += 4u) put(game, strings + offset, 0u);
 

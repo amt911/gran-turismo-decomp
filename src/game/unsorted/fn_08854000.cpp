@@ -138,11 +138,9 @@ GT_FUNCTION(0x08854634u, func_08854634, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08854640u, func_08854640, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CE2D20 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CE2D20 = result;
     return result;
 }
 
@@ -535,7 +533,6 @@ GT_FUNCTION(0x08857618u, MCarParameter_getWeightScratch, Word, (Game &game, u32 
 }
 
 GT_FUNCTION(0x0885765Cu, MCarParameter_getPPScratch, Word, (Game &game, u32 destination, Ptr<Object_0881BF5C_2> source)) {
-    float kept_f0 = 0.0f;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
@@ -546,9 +543,9 @@ GT_FUNCTION(0x0885765Cu, MCarParameter_getPPScratch, Word, (Game &game, u32 dest
     gt_core_holder_destroy(game, &temporary);
     const u32 raw = CarParameter_pp_scratch(game, number);
     ;                  // mtc1 $v0, $f1
-    kept_f0 = static_cast<float>(static_cast<s32>(raw));  // cvt.s.w $f0, $f1
+    const float kept_f0 = static_cast<float>(static_cast<s32>(raw));  // cvt.s.w $f0, $f1
     const float next_f0 = std::bit_cast<float>(0x38D1B717u);
-             // lui/ori $at; mtc1 $at, $f12
+    // lui/ori $at; mtc1 $at, $f12
     const float scaled = kept_f0 * next_f0;           // mul.s $f12, $f0, $f12
     adhoc_new_float_object(game, address_of(local_0), scaled);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
@@ -603,7 +600,6 @@ GT_FUNCTION(0x088579E8u, MCarParameter_getGTPerformanceIndex, Word, (Game &game,
 // func_08857D64(this = a0, flag = flag_word as a byte): the same construction with vtable 0x08CBD238, an 8-byte block
 // built by 0x088A79AC(block, flag), and the static 0x08D751E8 (vtable 0x08CBF2D8) behind the guard 0x08D751E0.
 GT_FUNCTION(0x08857D64u, func_08857D64, Word, (Game &game, Ptr<Object_0881B068> self, u32 flag_word)) {
-    u32 result = 0u;
     constexpr u32 kGuard = &g_08D751E0;
     constexpr u32 kStatic = &g_08D751E8;
     const u32 flag = flag_word & 0xFFu;
@@ -613,7 +609,7 @@ GT_FUNCTION(0x08857D64u, func_08857D64, Word, (Game &game, Ptr<Object_0881B068> 
     const Ptr<Object_0881AFA0_1> block = static_cast<u32>(func_08B62344(game, 8u));
     func_088A79AC(game, block, flag);
     self->f0[1u].f0 = pointer_cast<u32>(block);
-    result = ((kStatic + 0x8000u) & 0xFFFF0000u);
+    u32 result = ((kStatic + 0x8000u) & 0xFFFF0000u);
     if (s8_at(game, kGuard) == 0) {
         // flag_word is the guard byte the lb loaded (0 here) at the first call, and the lui high half at the second.
         const u32 granted = static_cast<u32>(func_08B6441C(game, kGuard)); result = granted;

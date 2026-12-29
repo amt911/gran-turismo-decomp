@@ -498,9 +498,8 @@ GT_FUNCTION(0x08B46FB0u, func_08B46FB0, Word, (Game &game, Ptr<Object_08B46270> 
 }
 
 GT_FUNCTION(0x08B72564u, func_08B72564, Float, (Game &game, Ptr<Object_08B72564> self)) {
-    float result = 0.0f;
     const PackedFloat packed = pack_soft_float(self->f0, self->f4, static_cast<s32>(self->f8), self->fC);
-    result = std::bit_cast<float>(packed.bits);
+    const float result = std::bit_cast<float>(packed.bits);
     return result;
 }
 

@@ -59,7 +59,7 @@ GT_FUNCTION(0x0889436Cu, func_0889436C, Word, (Game &game, Ptr<Object_0889436C> 
 // 0x088A78D4 (a0 = out, a1 = pointer to a pointer, a2 = flag byte): builds the object by one of two allocators, stores it
 // and the singleton at *out, then tail-calls func_088A5450 with (*out, *a1).
 GT_FUNCTION(0x088A78D4u, func_088A78D4, Word, (Game &game, Ptr<Object_088A78D4> out, Ptr<Object_088A78D4_1> a1in, u32 a2)) {
-    const u32 next_a2 = a2 & (0xFFu);
+    const u32 next_a2 = a2 & 0xFFu;
     GT_FRAME(0x20u);
     u32 obj;
     if (next_a2 != 0u) {

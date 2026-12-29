@@ -81,10 +81,9 @@ GT_FUNCTION(0x089C3E4Cu, func_089C3E4C, Void, (Game &game, Ptr<Object_089C3E4C> 
         }
     }
     // The nine values go transposed into the matrix the object points at (+0xC).
-    Ptr<u32> destination = 0u;
     for (u32 row = 0u; row < 3u; ++row) {
         for (u32 column = 0u; column < 3u; ++column) {
-            destination = self->fC + row * 4u + column * 0xCu;
+            Ptr<u32> destination = self->fC + row * 4u + column * 0xCu;
             *destination = word(game, values + (row * 3u + column) * 4u);
         }
     }

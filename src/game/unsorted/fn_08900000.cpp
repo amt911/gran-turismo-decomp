@@ -455,9 +455,8 @@ GT_FUNCTION(0x08900F54u, func_08900F54, Word, (Game &game, Ptr<Object_08900F54> 
 }
 
 GT_FUNCTION(0x08900F7Cu, func_08900F7C, Void, (Game &game, Ptr<Object_08900F7C> self, u32 delta)) {
-    u32 answer = 0u;
-    answer = self->f4;
-    const u32 next_a1 = delta + (answer);
+    const u32 answer = self->f4;
+    const u32 next_a1 = delta + answer;
     if (answer != 0u) self->f4 = next_a1;
 }
 

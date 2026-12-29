@@ -23,7 +23,6 @@ using namespace structured;
 // Initialises the header of the object `self`: clears the fields and flag bytes, sets the
 // 0x400 limit at +0x1C, then calls the member at +0x30; v0 = that call's result.
 GT_FUNCTION(0x08A5102Cu, func_08A5102C, Word, (Game &game, Ptr<Object_08A5102C> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_08A5102C_flags> flags = address_of(self->f14);
     self->f0 = 0u;
@@ -46,8 +45,8 @@ GT_FUNCTION(0x08A5102Cu, func_08A5102C, Word, (Game &game, Ptr<Object_08A5102C> 
     self->f24 = 0u;
     self->f28 = 0u;
     self->f2C = 0u;
-      // the delay slot of the call stores it
-    result = func_08B28D34(game, address_of(self->f30));
+    // the delay slot of the call stores it
+    const u32 result = func_08B28D34(game, address_of(self->f30));
     put8(game, self + 0x5Du, 0u);
     put8(game, self + 0x5Cu, 0u);
     return result;
@@ -241,7 +240,6 @@ GT_FUNCTION(0x08A56018u, func_08A56018, Void, (Game &game, Ptr<Object_08A56018> 
 // Same buffer constructor as func_08A56018, returning Word: v0 = 0x08CD2100 on the paths that
 // do not allocate, else the result of func_08B36018, or 0x08B35254 when the name was null.
 GT_FUNCTION(0x08A560DCu, func_08A560DC, Word, (Game &game, Ptr<Object_08A56018> self, Ptr<u8> data, u32 size, u32 name, u32 allocate)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
     self->f0 = methods_08CD2100;
@@ -251,7 +249,7 @@ GT_FUNCTION(0x08A560DCu, func_08A560DC, Word, (Game &game, Ptr<Object_08A56018> 
     if (data != 0u || size == 0u) return methods_08CD2100;
     const Ptr<u8> allocated = allocate != 0u ? Ptr<u8>(call_pointer(game, allocate, {16u, size}).v0) : Ptr<u8>(static_cast<u32>(gt_libc_memalign(game, 16u, size)));
     self->fC = allocated;
-    result = gt_libc_memset(game, allocated, 0u, size);
+    const u32 result = gt_libc_memset(game, allocated, 0u, size);
     if (self->f14 == 0u) {
         self->f14 = 0x08B35254u;
         return 0x08B35254u;

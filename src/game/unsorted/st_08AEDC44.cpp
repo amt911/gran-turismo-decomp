@@ -41,10 +41,9 @@ GT_FUNCTION(0x08AEEFD4u, func_08AEEFD4, Word, (Game &game, u32 target, u32 a1)) 
     constexpr u32 kState = &g_08D41AD0;
     const bool wait = a1 != 0u;
     GT_FRAME(0x30u);
-    u32 found = 0u;
     for (;;) {
         platform::wait_semaphore(game, word(game, kState + 0x4F8u), 1, 0u);
-        found = 0u;
+        u32 found = 0u;
         const s32 limit = signed_of(word(game, kState + 0x510u));
         if (limit > 0) {
             const u32 base = word(game, kState + 0x50Cu);
@@ -114,8 +113,6 @@ GT_FUNCTION(0x08AF1378u, func_08AF1378, Void, (Game &game, Ptr<Object_08AF1378> 
 // Switches the graphics state around a draw: fills a 0x40-byte frame block, scales its +0x38 float by this[0x20], hands it
 // back, draws through 0x08AF22A4(this, a1) between state toggles and calls 0x08B58218(4) when byte this[0x24] is set.
 GT_FUNCTION(0x08AF219Cu, func_08AF219C, Word, (Game &game, Ptr<Object_08AF219C> value, Ptr<Object_08AF1068_1> a1_given)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     const Ptr<Object_08AF219C> self = value;
     const Ptr<Object_08AF1068_1> a1 = a1_given;
     GT_FRAME(0x50u);
@@ -130,8 +127,8 @@ GT_FUNCTION(0x08AF219Cu, func_08AF219C, Word, (Game &game, Ptr<Object_08AF219C> 
     render::select_matrices(game, 1u);
     render::pop_matrix(game);
     render::select_matrices(game, 0u);
-    answer = self->f24; result = answer;
-    if (answer != 0u) return render::clear(game, 4u);
+    const u32 result = self->f24;
+    if (result != 0u) return render::clear(game, 4u);
     return result;
 }
 

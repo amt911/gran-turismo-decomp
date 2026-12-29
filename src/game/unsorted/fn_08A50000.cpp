@@ -224,11 +224,9 @@ GT_FUNCTION(0x08A51C94u, func_08A51C94, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A51C9Cu, func_08A51C9C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6D78 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6D78 = result;
     return result;
 }
 
@@ -354,11 +352,9 @@ GT_FUNCTION(0x08A52164u, func_08A52164, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A5216Cu, func_08A5216C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6D94 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6D94 = result;
     return result;
 }
 
@@ -442,7 +438,6 @@ GT_FUNCTION(0x08A523B0u, func_08A523B0, Word, (Game &game, Ptr<Object_08A523B0> 
 // func_08A52424(_, x, holder): the int slot of x's frame (+0x1C, else +0x18's +0xC) = the held object's
 // virtual +0x4C when there is one.
 GT_FUNCTION(0x08A52424u, func_08A52424, Void, (Game &game, Ptr<Object_08A523B0>, Ptr<Object_08A52424_1> x, Ptr<Object_08A52424_2> holder)) {
-    u32 answer = 0u;
     GT_FRAME(0x10u);
     Ptr<Object_08A52424_slot> slot = x->f1C;
     if (slot == 0u) {
@@ -451,7 +446,7 @@ GT_FUNCTION(0x08A52424u, func_08A52424, Void, (Game &game, Ptr<Object_08A523B0>,
         slot = scope->fC;
     }
     if (const Ptr<Object_08A52424_object> object = holder->f0; object != 0u) {
-        answer = call_pointer(game, object->f0->f4C, {object}).v0;
+        const u32 answer = call_pointer(game, object->f0->f4C, {object}).v0;
         slot->f0 = answer;
     }
 }
@@ -483,11 +478,9 @@ GT_FUNCTION(0x08A52628u, func_08A52628, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A52630u, func_08A52630, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6DB0 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6DB0 = result;
     return result;
 }
 
@@ -690,11 +683,9 @@ GT_FUNCTION(0x08A53080u, func_08A53080, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A53088u, func_08A53088, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6DCC = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6DCC = result;
     return result;
 }
 
@@ -828,10 +819,8 @@ GT_FUNCTION(0x08A533CCu, func_08A533CC, Word, (Game &game, Ptr<Object_08A530B8> 
 // func_08A5345C(this) -> the largest of the items' values (virtual +0x124 of each entry's object,
 // func_08A52A98) in the tree +0x3C, cached in +0x54 (computed when negative, starting from 1).
 GT_FUNCTION(0x08A5345Cu, func_08A5345C, Word, (Game &game, Ptr<Object_08A530B8> self)) {
-    u32 result = 0u;
-    u32 answer = 0u;
-    answer = word(game, self + 84u); result = answer;
-    if (static_cast<s32>(answer) >= 0) return result;
+    const u32 result = word(game, self + 84u);
+    if (static_cast<s32>(result) >= 0) return result;
     put(game, self + 84u, 1u);
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);

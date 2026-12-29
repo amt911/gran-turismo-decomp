@@ -142,8 +142,6 @@ GT_FUNCTION(0x089ECE50u, func_089ECE50, Void, (Game &game, Ptr<Object_089EC798> 
 // Sets the float at self+0x258 to 1 and copies 0x804 bytes from `source` to self+0x264, between 0x08B34880 and 0x08B34B1C on 0x08CF587C.
 GT_FUNCTION(0x089EDA30u, func_089EDA30, Void, (Game &game, Ptr<Object_089EDA30> self, Ptr<Object_089EDA30_1> source)) {
     const u32 end = source + 0x800u;
-    u32 last_word = 0u;
-    u32 last_fourth = 0u;
     {
         GT_FRAME(0x10u);
         func_08B34880(game, &g_08CF587C);
@@ -154,7 +152,7 @@ GT_FUNCTION(0x089EDA30u, func_089EDA30, Void, (Game &game, Ptr<Object_089EDA30> 
             const u32 first = word(game, from);
             const u32 second = word(game, from + 4u);
             const u32 third = word(game, from + 8u);
-            last_fourth = word(game, from + 0xCu);
+            const u32 last_fourth = word(game, from + 0xCu);
             to->f0 = first;
             to->f4 = second;
             to->f8 = third;
@@ -162,7 +160,7 @@ GT_FUNCTION(0x089EDA30u, func_089EDA30, Void, (Game &game, Ptr<Object_089EDA30> 
             from += 0x10u;
             ++to;
         } while (from != end);
-        last_word = word(game, from);
+        const u32 last_word = word(game, from);
         to->f0 = last_word;
     }
     func_08B34B1C(game, &g_08CF587C);

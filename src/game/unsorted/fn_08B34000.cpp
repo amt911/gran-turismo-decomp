@@ -297,17 +297,15 @@ GT_FUNCTION(0x08B34C1Cu, func_08B34C1C, Void, (Game &game, Ptr<Object_08ACD404_1
 // The interrupts resume with a tail call to sceKernelCpuResumeIntr(flags).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the word +0x20 being zero (v0 = 0 to the tail call), a current thread different from the owner at +0x18 (v0 = that word) and a non-null last-node pointer +0x14 (the head stored through it: put(last, head)); the routes always find it null and store the head to +0x10.
 GT_FUNCTION(0x08B34CA0u, func_08B34CA0, Void, (Game &game, Ptr<Object_08ACD404_1> queue)) {
-    Ptr<Object_08B34748_answer> answer_2 = 0u;
-    Ptr<Object_08B34748_answer> answer = 0u;
     u32 flags;
     {
         GT_FRAME(0x10u);
         const u32 current = func_08B2E6DC(game);
         flags = platform::cpu_suspend_intr(game);
         // v0 at the tail call is whatever the last load left (the import stub does not set it): the word +0x20, then +0x18, then +0x14.
-        answer = queue->f20;
+        const Ptr<Object_08B34748_answer> answer = queue->f20;
         if (answer != 0u) {
-            answer_2 = queue->f18;
+            const Ptr<Object_08B34748_answer> answer_2 = queue->f18;
             if (current == answer_2) {
                 const Ptr<Object_08B34748_answer> head = queue->f8;
                 const Ptr<Object_08B34748_answer> tail = queue->fC;

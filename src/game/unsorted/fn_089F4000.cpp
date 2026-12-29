@@ -153,11 +153,9 @@ GT_FUNCTION(0x089F543Cu, func_089F543C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089F5448u, func_089F5448, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF59AC = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF59AC = result;
     return result;
 }
 
@@ -304,11 +302,9 @@ GT_FUNCTION(0x089F5A90u, func_089F5A90, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089F5A9Cu, func_089F5A9C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF59C8 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF59C8 = result;
     return result;
 }
 
@@ -501,11 +497,9 @@ GT_FUNCTION(0x089F60F0u, func_089F60F0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089F60F8u, func_089F60F8, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF59F4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF59F4 = result;
     return result;
 }
 
@@ -898,11 +892,9 @@ GT_FUNCTION(0x089F7860u, func_089F7860, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089F786Cu, func_089F786C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF5AB0 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF5AB0 = result;
     return result;
 }
 
@@ -917,9 +909,8 @@ GT_FUNCTION(0x089F789Cu, func_089F789C, Word, (Game &game)) {
 
 // func_08B11A70 with other constants:
 GT_FUNCTION(0x089F78A4u, func_089F78A4, Word, (Game &game, Ptr<Object_089F78A4> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
-    result = func_08A105B8(game, pointer_cast<Object_08A105B8>(self));
+    const u32 result = func_08A105B8(game, pointer_cast<Object_08A105B8>(self));
     self->fB4 = 0u;
     return result;
 }
@@ -1065,10 +1056,9 @@ GT_FUNCTION(0x089F7EF4u, func_089F7EF4, Word, (Game &game, u32 target, u32 sourc
 // the four tracks i = 0..3 with (1 - t) * P_i + Q_i (Q is not scaled by t there, as the original does).
 // The vtable slot 0x3C of self[0xB4] is then called with (self[0xB4], func_08A0F8C8(self), sp + 4) and func_089F9B74(sp + 4) ends it.
 GT_FUNCTION(0x089F7F64u, func_089F7F64, Void, (Game &game, Ptr<Object_089F78A4> self)) {
-    Ptr<Object_089F7F64_answer> answer = 0u;
     GT_FRAME(0x70u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
-    answer = self->fB4;
+    const Ptr<Object_089F7F64_answer> answer = self->fB4;
     if (answer == 0u) return;
     if (func_089DA5C0(game, pointer_cast<Object_089D83F4>(self), at(0u)) == 0u) return;
     Ptr<Object_089F7F64_answer> animation = self->fB4;

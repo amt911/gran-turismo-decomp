@@ -139,8 +139,7 @@ GT_FUNCTION(0x08844924u, MGadgetCondition_setUnit, Void, (Game &game, u32, u32 a
     GT_LOCAL(u32, third, 8u);
     const u32 floats = frame.at(0xCu);
     func_088447E8(game, first, a1);
-    const Ptr<Object_08893D4C> answer = func_08844634(game, checked(game, word(game, first), text_08C9C948));
-    const Ptr<Object_08893D4C> kept = answer;
+    const Ptr<Object_08893D4C> kept = func_08844634(game, checked(game, word(game, first), text_08C9C948));
     gt_core_holder_destroy(game, first);
     const u32 source = record->f4;
     for (u32 offset = 0xCu; offset < 0x2Cu; offset += 4u) put(game, frame.at(offset), 0u);
@@ -236,7 +235,6 @@ GT_FUNCTION(0x08845CB0u, func_08845CB0, Word, (Game &game, u32 target, u32 a, u3
 // self's slot 0x7C, func_08A98C1C(temp, n + 1) sizes the list, the first loop runs over n, and the list object's slot
 // 0x88(obj, n, holder) ends it.
 GT_FUNCTION(0x08A993B4u, func_08A993B4, Word, (Game &game, u32 self, Ptr<Object_08A993B4_1> list, u32, Ptr<Object_08A993B4_3> holder)) {
-    u32 result = 0u;
     constexpr u32 message = text_08CB2328;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_20, 0x20u);
@@ -249,7 +247,7 @@ GT_FUNCTION(0x08A993B4u, func_08A993B4, Word, (Game &game, u32 self, Ptr<Object_
         const u32 temp = frame.at(0x10u);
         func_08A98C1C(game, temp, own_count + other_count);
         if (list != temp) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(list), word(game, temp));
-        result = gt_core_holder_destroy(game, temp);
+        u32 result = gt_core_holder_destroy(game, temp);
         GT_LOCAL(u32, scratch, 0xCu);
         if (own_count != 0u) {
             u32 index = 0u;
@@ -337,8 +335,6 @@ GT_FUNCTION(0x08BB2CFCu, func_08BB2CFC, Void, (Game &game, Ptr<Object_08BB2CFC> 
 // func_08A7CE50(o, c) and the two objects destroyed. Else (b set) o's virtual slot 0x1C(o, a, temp) runs (o checked
 // against 0x08CB028C) and func_08A922DC(c, a). Last func_08A62C54(holder, c->+0) and a, b, c destroyed.
 GT_FUNCTION(0x08C23158u, func_08C23158, Word, (Game &game, Ptr<Object_08A62518> self, Ptr<Object_08A61584> holder)) {
-    u32 answer = 0u;
-    Ptr<Object_0880FA20_table> kept_v1 = 0u;
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08A922DC_1, a, 0x10u);
     GT_LOCAL(u32, b, 0x14u);
@@ -347,8 +343,8 @@ GT_FUNCTION(0x08C23158u, func_08C23158, Word, (Game &game, Ptr<Object_08A62518> 
     func_08A5D438(game, &b);
     func_08A7C0D8(game, &c, &g_08CF6ED8);
     const Ptr<Object_08808D54> object = func_08A61624(game, holder);
-    kept_v1 = object->f0;
-    answer = word(game, kept_v1 + 0x10Cu);
+    const Ptr<Object_0880FA20_table> inner = object->f0;
+    const u32 answer = word(game, inner + 0x10Cu);
     call_pointer(game, answer, {object, address_of(b), self + 8u});
     if (func_08A5D50C(game, &b) != 0u) {
         const Ptr<Object_08C23158_target> target = checked(game, b, text_08CB028C);

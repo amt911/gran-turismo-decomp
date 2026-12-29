@@ -208,7 +208,7 @@ GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 x_low, u32 
             if (!answered) {
                 if ((x_high & 0x80000000u) != 0u && yisint == 0u) {
                     const Dbl difference = sub(x, x);
-                    answer = divd(difference, difference);  // (negative)**(non-integer) is NaN
+                    answer = divd(difference, difference);  // negative**(non-integer) is NaN
                     answered = true;
                 }
             }

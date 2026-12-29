@@ -153,13 +153,12 @@ GT_FUNCTION(0x089A1584u, func_089A1584, Word, (Game &game, Ptr<Object_089A0774> 
 
 // Calls 0x08BF4BE8(self); if its word at +0x14 is set returns it, otherwise tail-calls 0x089D8EB8(self).
 GT_FUNCTION(0x089A1628u, func_089A1628, Word, (Game &game, Ptr<Object_089A0710> self)) {
-    Ptr<Object_089A1628_record> result = 0u;
     u32 record;
     {
         GT_FRAME(0x10u);
         record = func_08BF4BE8(game);
     }
-    result = record;
+    const Ptr<Object_089A1628_record> result = record;
     if (Ptr<Object_089A1628_record>(record)->f14 == 0u) return func_089D8EB8(game, pointer_cast<Object_089D83B8>(self));
     return result;
 }

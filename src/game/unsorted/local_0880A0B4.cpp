@@ -1492,9 +1492,8 @@ GT_FUNCTION(0x0889715Cu, func_0889715C, Void, (Game &game, Ptr<Object_0885C1D0_3
 
 // func_0889717C(this) -> whether the big-endian word +0xA4 of the driver data (+0x0) is nonzero.
 GT_FUNCTION(0x0889717Cu, func_0889717C, Word, (Game &game, Ptr<Object_0889717C> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return bswap32(word(game, kept_v1 + 0xA4u)) != 0u ? 1u : 0u;
+    const u32 value = self->f0;
+    return bswap32(word(game, value + 0xA4u)) != 0u ? 1u : 0u;
 }
 
 // Big-endian words of the object (+0x0): func_088975B4 (+0xA4 = the byte v) (and CarParameter::set_quality_flag,
@@ -1983,13 +1982,11 @@ GT_FUNCTION(0x08910FA0u, func_08910FA0, Void, (Game &game, Ptr<Object_08910FA0> 
 // func_08911D88(this, shared *slot): fills an empty shared pointer (+0x0 null) from func_08AB86C0(this),
 // taking a reference to the new control block and dropping the old one (release_shared).
 GT_FUNCTION(0x08911D88u, func_08911D88, Void, (Game &game, Ptr<Object_08911D88> self, Ptr<Object_08911D88_1> slot)) {
-    Ptr<Object_08911D88_answer> answer_2 = 0u;
-    Ptr<Object_08911D88_answer> answer = 0u;
-    answer = slot->f0;   // v0 holds the slot's word, then the new object, then what the releases leave
+    const Ptr<Object_08911D88_answer> answer = slot->f0;   // v0 holds the slot's word, then the new object, then what the releases leave
     if (answer != 0u) return;
     GT_FRAME(0x20u);
     (void)func_08AB86C0(game, frame.at(0u), self);
-    answer_2 = word(game, frame.at(0u));
+    const Ptr<Object_08911D88_answer> answer_2 = word(game, frame.at(0u));
     slot->f0 = answer_2;
     Ptr<Object_08911D88_control> control = word(game, frame.at(4u));
     if (control != slot->f4) {
@@ -2130,7 +2127,6 @@ GT_FUNCTION(0x0893AF20u, func_0893AF20, Float, (Game &game, Ptr<Car> self, Ptr<u
 // *flag_out = the word at 0x08D6950C; *scaled_out = 50 or (flag clear) 80 times a level 2..4 from the car record's +0x1360
 // (1.1 x / 22.22, truncated, + 1); *hundreds_out = 100 x byte +0x140C; *thousands_out = 1000 x byte +0x140D.
 GT_FUNCTION(0x0893C320u, func_0893C320, Void, (Game &game, Ptr<Car> car, Ptr<Object_0893C320_1> flag_out, Ptr<u32> scaled_out, Ptr<u32> hundreds_out, Ptr<Object_0893C320_4> thousands_out)) {
-    u32 thousands = 0u;
     const Ptr<CarRecord> record = car->record;
     const u32 flag = g_08D6950C->f0;
     flag_out->f0 = flag;
@@ -2141,7 +2137,7 @@ GT_FUNCTION(0x0893C320u, func_0893C320, Void, (Game &game, Ptr<Car> car, Ptr<Obj
     const auto clamped_level = static_cast<u32>(level);
     *scaled_out = flag != 0u ? clamped_level * 50u : clamped_level * 80u;
     *hundreds_out = record->f140C * 100u;
-    thousands = record->f140D * 1000u;
+    const u32 thousands = record->f140D * 1000u;
     thousands_out->f0 = thousands;
 }
 
@@ -4537,10 +4533,9 @@ GT_FUNCTION(0x08A11008u, func_08A11008, Void, (Game &game, Ptr<Object_08A11008> 
 // func_08A125D0(this, x): when the virtual +0x20 gives r: render::use_texture(r's +0x18), then x's two flags
 // (as func_089C4B24).
 GT_FUNCTION(0x08A125D0u, func_08A125D0, Void, (Game &game, Ptr<Object_08A1256C> self, Ptr<Object_08809BB0_1> x)) {
-    Ptr<Object_08A125D0_answer> answer = 0u;
     {
         GT_FRAME(0x10u);
-        answer = call_pointer(game, self->f0->f20, {self, x}).v0;
+        const Ptr<Object_08A125D0_answer> answer = call_pointer(game, self->f0->f20, {self, x}).v0;
         if (answer == 0u) return;
         (void)render::use_texture(game, answer->f18);
     }
@@ -5378,11 +5373,10 @@ GT_FUNCTION(0x08A99B64u, func_08A99B64, Void, (Game &game, Ptr<Object_08A987EC> 
 }
 
 GT_FUNCTION(0x08AA2898u, func_08AA2898, Float, (Game &game, u32 self)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     const Ptr<Object_08AA2898_object> object = checked_target(game, self);
-    kept_v1 = object->f0;
-    low_word_before(game, word(game, kept_v1 + 0x54u)); answer = word(game, kept_v1 + 0x54u);
+    const u32 value = object->f0;
+    low_word_before(game, word(game, value + 0x54u));
+    const u32 answer = word(game, value + 0x54u);
     return call_pointer(game, answer, {object}).f0;
 }
 
@@ -5394,11 +5388,10 @@ GT_FUNCTION(0x08AA2920u, func_08AA2920, Word, (Game &game, u32 self)) {
 
 // func_08AA2A30(p) -> the virtual +0x3C of *p (as func_08AA2898).
 GT_FUNCTION(0x08AA2A30u, func_08AA2A30, Word, (Game &game, u32 self)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     const Ptr<Object_08AA2A30_object> object = checked_target(game, self);
-    kept_v1 = object->f0;
-    low_word_before(game, word(game, kept_v1 + 0x3Cu)); answer = word(game, kept_v1 + 0x3Cu);
+    const u32 value = object->f0;
+    low_word_before(game, word(game, value + 0x3Cu));
+    const u32 answer = word(game, value + 0x3Cu);
     return call_pointer(game, answer, {object}).v0;
 }
 
@@ -5644,9 +5637,8 @@ GT_FUNCTION(0x08ABCD64u, func_08ABCD64, Void, (Game &game, Ptr<u32> self)) {
 
 // func_08ABDD54(): the word 0x08CFFB48 = func_08B1D7F0(0x08CB45D4, 0x08CB45EC) the first time, unless 0x08CFFB44 is set.
 GT_FUNCTION(0x08ABDD54u, func_08ABDD54, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
-    answer = g_08CFFB44; result = answer;
+    const u32 answer = g_08CFFB44;
+    const u32 result = answer;
     if (answer != 0u) return result;
     return init_once(game, table_08CFFB48, text_08CB45D4, text_08CB45EC);
 }
@@ -5707,7 +5699,6 @@ GT_FUNCTION(0x08ACF49Cu, func_08ACF49C, Void, (Game &game, Ptr<Object_08ACEFD4> 
 // (func_08ABB57C / func_08ABB6A4 with the loop count, or the truncated +0x10), pitch, pan (+0x18, byte +0x1C /
 // 127) — and starts it (func_08ABB64C) the first time (+0x1D).
 GT_FUNCTION(0x08AD61B0u, func_08AD61B0, Void, (Game &game, Ptr<Object_08AD61B0> self, float volume)) {
-    u32 answer = 0u;
     u32 voice;
     {
         GT_FRAME(0x10u);
@@ -5723,7 +5714,7 @@ GT_FUNCTION(0x08AD61B0u, func_08AD61B0, Void, (Game &game, Ptr<Object_08AD61B0> 
         }
         const float pan = hot::psp_mul(static_cast<float>(self->f1C), std::bit_cast<float>(0x3C010204u));
         (void)func_08ABB6D4(game, pointer_cast<Object_08ABB6D4>(self->f24), self->f18, pan);
-        answer = self->f1D;
+        const u32 answer = self->f1D;
         if (answer != 0u) return;
         voice = self->f24;
         self->f1D = 1u;
@@ -5765,11 +5756,10 @@ GT_FUNCTION(0x08AE63E0u, func_08AE63E0, Void, (Game &game, float f0)) {
 // clamped to [0, the limit at 0x08CB6164] and scaled by 0x08CB6168, as truncated halfwords (+0x14 / +0x16),
 // then func_08AEFD48.
 GT_FUNCTION(0x08AF0A74u, func_08AF0A74, Void, (Game &game, u32 index, float x, float y)) {
-    u32 answer = 0u;
     GT_FRAME(0x20u);
     const Ptr<Object_08AEFCF0> entry = func_08AEFD90(game, index, text_08C92358);
     if (entry == 0u) return;
-    answer = func_08AEFCF0(game, entry);
+    const u32 answer = func_08AEFCF0(game, entry);
     if (answer == 0u) return;
     const float limit = g_08CB6164;
     auto clamp = [&](float value) {
@@ -5793,13 +5783,12 @@ GT_FUNCTION(0x08AF2654u, func_08AF2654, Void, (Game &game, Ptr<Object_08869D1C_1
 // func_08AF7618(this, x): func_08C4045C(x, this + 4); clears bit 0 of the byte +0x0 when x's range is not
 // empty (as func_08AF7684).
 GT_FUNCTION(0x08AF7618u, func_08AF7618, Void, (Game &game, Ptr<Object_08AF7618> self, Ptr<Object_08AF7460_1> x)) {
-    u32 answer = 0u;
     {
         GT_FRAME(0x10u);
         (void)func_08C4045C(game, x, address_of(self->f4));
     }
     if (!range_nonempty(game, x)) return;
-    answer = self->f0 & ~1u;
+    const u32 answer = self->f0 & ~1u;
     self->f0 = static_cast<u8>(answer);
 }
 

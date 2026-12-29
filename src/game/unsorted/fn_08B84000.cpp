@@ -318,12 +318,12 @@ GT_FUNCTION(0x08B84B34u, func_08B84B34, Float, (Game &game, float input)) {
 // func_08B84B5C(sub = a0, handler = a1, argument = a2): the sub-interrupt 0x1E hook: with a handler, sceKernelRegisterSubIntrHandler(0x1E, sub, handler, argument) (platform::register_sub_intr_handler) and, when that did not fail (v0 >= 0), sceKernelEnableSubIntr(0x1E, sub) (platform::enable_sub_intr); without one sceKernelReleaseSubIntrHandler(0x1E, sub) (platform::release_sub_intr_handler). v0 is the last import's.
 // Branches the routes do not take (checked against the asm by hand): the release arm (no handler: sceKernelReleaseSubIntrHandler) and a failing register call (v0 < 0: no sceKernelEnableSubIntr).
 GT_FUNCTION(0x08B84B5Cu, func_08B84B5C, Word, (Game &game, u32 sub, u32 handler, u32 argument)) {
-    u32 returned = 0u;
     GT_FRAME(0x10u);
     if (handler == 0u) {
         return platform::release_sub_intr_handler(game, 0x1Eu, sub);
     }
-    const s32 result = platform::register_sub_intr_handler(game, 0x1Eu, sub, handler, argument); returned = result;
+    const s32 result = platform::register_sub_intr_handler(game, 0x1Eu, sub, handler, argument);
+    u32 returned = result;
     if (result >= 0) (void)(returned = platform::enable_sub_intr(game, 0x1Eu, sub));
     return returned;
 }
@@ -910,21 +910,19 @@ GT_FUNCTION(0x08B85CB8u, func_08B85CB8, Word, (Game &game, Ptr<Object_089675A0> 
 // func_08B85EB8(out, s, n): out = func_08B85E00(s, end, n, s), end = s + func_08B35F60(s, -1) for a non-null s else -1.
 // Branches the routes do not take (checked against the asm by hand): a null string (end = -1).
 GT_FUNCTION(0x08B85EB8u, func_08B85EB8, Void, (Game &game, Ptr<Object_08B85EB8> out, Ptr<u8> s, u32 n)) {
-    Ptr<Object_0880D054_2> answer = 0u;
     GT_FRAME(0x10u);
     u32 end = 0xFFFFFFFFu;
     if (s != 0u) {
         end = s + gt_libc_strlen(game, s);
     }
-    answer = func_08B85E00(game, s, end);
+    const Ptr<Object_0880D054_2> answer = func_08B85E00(game, s, end);
     out->f0 = answer;
 }
 
 // func_08A40BF8 with other constants:
 GT_FUNCTION(0x08B85F1Cu, func_08B85F1C, Word, (Game &game, Ptr<Object_08A987EC> self)) {
-    Ptr<u32> kept_v1 = 0u;
-    kept_v1 = self->f14.f0[0u];
-    return static_cast<u32>(static_cast<s32>(self->f14.f0[1u] - kept_v1) >> 2);
+    const Ptr<u32> inner = self->f14.f0[0u];
+    return static_cast<u32>(static_cast<s32>(self->f14.f0[1u] - inner) >> 2);
 }
 
 // func_08B864EC(this, wanted): basic_string::reserve for the 1-byte-character string (the data pointer at this[0] has its representation {length, capacity, refcount} at

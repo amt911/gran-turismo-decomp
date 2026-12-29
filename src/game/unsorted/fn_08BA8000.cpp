@@ -80,19 +80,19 @@ GT_FUNCTION(0x08BA8D88u, func_08BA8D88, Word, (Game &game, u32 self)) {
 
 // Adjustor thunk: moves the second argument back to the object start.
 GT_FUNCTION(0x08BA8E48u, func_08BA8E48, Word, (Game &game, u32 out, u32 object_part, u32 second)) {
-    const u32 object = object_part - (0x8u);
+    const u32 object = object_part - 0x8u;
     return func_088885E4(game, out, object, second);
 }
 
 // Adjustor thunk: moves the second argument back to the object start.
 GT_FUNCTION(0x08BA8E50u, func_08BA8E50, Word, (Game &game, u32 out, u32 self_part, u32 index)) {
-    const Ptr<Object_08888640_1> self = self_part - (0x8u);
+    const Ptr<Object_08888640_1> self = self_part - 0x8u;
     return func_08888640(game, out, self, index);
 }
 
 // Adjustor thunk: moves the second argument back to the object start.
 GT_FUNCTION(0x08BA8E58u, func_08BA8E58, Word, (Game &game, Ptr<Object_08888694> out, u32 object_part, u32 second)) {
-    const u32 object = object_part - (0x8u);
+    const u32 object = object_part - 0x8u;
     return func_08888694(game, out, object, second);
 }
 
@@ -543,25 +543,24 @@ GT_FUNCTION(0x08BAB0A0u, func_08BAB0A0, Void, (Game &game, Ptr<Object_08BAAD9C> 
     const u32 after = (static_cast<u32>(static_cast<s32>(((finish - position))) >> 2) * 0x2FA0BE83u);
     put(game, frame.at(0xB0u), methods_08CC3528);
     put(game, temporary + 0xA8u, value->fA8);
-    const Ptr<Object_08BAA4E0_1> old_finish = finish;
     if (count >= after) {
         // The tail is shorter than the inserted run: fill past the end, then move the tail after it.
         func_08BAACA0(game, finish, count - after, temporary);
         const Ptr<Object_08BAA4E0_1> middle = self->f4 + (count - after) * 0xACu;
         self->f4 = middle;  // stored before the move (the `sw` in the jal's delay slot)
-        func_08BAABC8(game, pointer_cast<Object_08BAABC8>(position), old_finish, pointer_cast<Object_08BAABC8_2>(middle));
+        func_08BAABC8(game, pointer_cast<Object_08BAABC8>(position), finish, pointer_cast<Object_08BAABC8_2>(middle));
         const Ptr<Object_08BAA4E0_1> new_finish = self->f4 + tail_words * 4u;
         self->f4 = new_finish;
-        func_08BAA70C(game, pointer_cast<Object_08BAA70C>(position), old_finish, temporary);
+        func_08BAA70C(game, pointer_cast<Object_08BAA70C>(position), finish, temporary);
     } else {
         // The tail covers the inserted run: move it forward first, then fill the gap.
-        func_08BAAAE0(game, old_finish - count * 0xACu, old_finish, pointer_cast<Object_08BAAAE0_2>(old_finish));
-        const u32 split = old_finish - count * 0xACu;
+        func_08BAAAE0(game, finish - count * 0xACu, finish, pointer_cast<Object_08BAAAE0_2>(finish));
+        const u32 split = finish - count * 0xACu;
         const u32 moved = (static_cast<u32>(static_cast<s32>(((split - position))) >> 2) * 0x2FA0BE83u);
         self->f4 = self->f4 + count * 0xACu;
         // Backward copy of the elements before the split, one whole element per step.
         u32 source = split - 0xACu;
-        u32 destination = old_finish - 0xACu;
+        u32 destination = finish - 0xACu;
         s32 remaining = static_cast<s32>(moved);
         while (remaining > 0) {  // `blez`: an end that is not a whole element can make this negative
             for (u32 offset = 0u; offset != 0xA0u; offset += 0x10u) {

@@ -78,7 +78,6 @@ GT_FUNCTION(0x08918438u, func_08918438, Word, (Game &game, Ptr<Object_0888E77C_2
 // Stores (first, second) at object +0x1F8 / +0x1FC, resets its state, then searches the table `first` (count at +0x20,
 // 0x7C-byte entries at +0x24, three word pointers at +0x34) for a word equal to 0x64; sets byte 0x08CF212C if none.
 GT_FUNCTION(0x089191DCu, func_089191DC, Word, (Game &game, Ptr<Object_08918B40> object, Ptr<Object_08907AA0> first, Ptr<Object_08907AA0> second)) {
-    Ptr<Object_08907AA0> result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_0891A698> block = object->f204;
     object->f1F8 = first;
@@ -89,7 +88,7 @@ GT_FUNCTION(0x089191DCu, func_089191DC, Word, (Game &game, Ptr<Object_08918B40> 
     g_08CF212C = 0u;
     const Ptr<Object_08907AA0> table = object->f1F8;
     const s32 count = table->f20;
-    result = table;
+    Ptr<Object_08907AA0> result = table;
     s32 index = 0;
     if (count > 0) {
         const Ptr<Object_08918D88_2> entries = table->f24;

@@ -25,10 +25,9 @@ using namespace structured;
 GT_FUNCTION(0x08B2DC98u, func_08B2DC98, Word, (Game &game, u32 a0, u32 mask)) {
     GT_FRAME(0x10u);
     const u32 answer = platform::cpu_suspend_intr(game);
-    const u32 result = answer;
     g_08D68D5C = mask;
     if ((mask & 0xF0000u) != 0u) g_08D68D60 = g_08D68D60 + 1u;
-    platform::cpu_resume_intr(game, result);
+    platform::cpu_resume_intr(game, answer);
     for (Ptr<Object_08B2DC98_entry> entry = g_08D773F8; entry != 0u; entry = entry->f0) {
         const Ptr<Object_08B2DC98_object> object = entry->f4;
         const u32 callback = object->f8;

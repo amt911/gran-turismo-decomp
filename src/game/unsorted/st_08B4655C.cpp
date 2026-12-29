@@ -131,13 +131,12 @@ GT_FUNCTION(0x08B47E9Cu, func_08B47E9C, Word, (Game &game, Ptr<Object_08B47E9C> 
 // entry's pending value at +0x40 (if any) and then the entry itself.
 GT_FUNCTION(0x08B4845Cu, func_08B4845C, Void, (Game &game, Ptr<Object_08B4845C> self, Ptr<Object_08B4845C_1> entry)) {
     u32 index;
-    Ptr<Object_08B4845C_table> table = 0u;
     u32 handler = 0u;
     {
         GT_FRAME(0x10u);
         index = entry->f0;
         if (signed_of(index) >= 0) {
-            table = self->f0;
+            const Ptr<Object_08B4845C_table> table = self->f0;
             handler = table->fA4;
         } else {
             const u32 pending = entry->f40;

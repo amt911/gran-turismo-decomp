@@ -202,7 +202,6 @@ GT_FUNCTION(0x0895FA54u, func_0895FA54, Void, (Game &game, Ptr<Object_0895FA54> 
     const u32 hundredths = table->f22;
     params->f144 = hundredths != 0u ? static_cast<float>(hundredths) / 100.0f : 1.0f;
 
-    u32 last = 0u;
     for (u32 i = 0u; i < 24u; ++i) {
         const u32 row = selector == 3u && i == 5u ? 15u : i;
         const Ptr<u8> pair = table + 0x50u + i;
@@ -214,7 +213,7 @@ GT_FUNCTION(0x0895FA54u, func_0895FA54, Void, (Game &game, Ptr<Object_0895FA54> 
         params->f1A8[i] = static_cast<float>(table->f68[row]) * float_of(0x3A83126Fu);
         params->f208[i] = float_of(0x40C90FDBu) /
                       (static_cast<float>(table->fB0[row]) * float_of(0x3DCCCCCDu));
-        last = table->fC8[row];
+        const u32 last = table->fC8[row];
         params->f268[i] = last;
         params->f280[i] = table->fE0[row];
     }

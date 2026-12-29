@@ -179,11 +179,10 @@ GT_FUNCTION(0x08AD8960u, func_08AD8960, Void, (Game &game, Ptr<s8> cursor, Ptr<u
 
 // Bounded string copy: at most count-1 characters of src into dst, stopping at the first zero byte, then a terminator.
 GT_FUNCTION(0x08AD89ECu, func_08AD89EC, Word, (Game &game, Ptr<u8> dst, Ptr<u8> src, u32 a2)) {
-    u32 result = 0u;
     const s32 limit = static_cast<s32>(a2) - 1;
     u32 copied = 0u;
     u32 character = *src;
-    result = character;
+    u32 result = character;
     if (character != 0u && limit > 0) {
         for (;;) {
             dst[copied] = character;
@@ -270,10 +269,9 @@ GT_FUNCTION(0x08AD8CB0u, func_08AD8CB0, Word, (Game &game, Ptr<u16> block, u32 i
 // 0x08AD8D54: for a1 in 2..12 calls 0x08AEB808(a0, a1), sets bit (a1 & 31) in the signed half at a0, stores it back and calls
 // 0x08AEB82C(a0, a1); v0 is that call's result. Out of range: returns with v0 = 0 and no call.
 GT_FUNCTION(0x08AD8D54u, func_08AD8D54, Word, (Game &game, Ptr<s16> target, u32 bit)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     const bool in_range = (bit - 2u) < 0xBu;
-    result = in_range ? 1u : 0u;
+    const u32 result = in_range ? 1u : 0u;
     if (!in_range) return result;
     func_08AEB808(game);
     *target = static_cast<u32>(*target) | (1u << (bit & 31u));
@@ -313,7 +311,6 @@ GT_FUNCTION(0x08AD8E24u, func_08AD8E24, Void, (Game &game, Ptr<u16> dst, Ptr<s16
 // a copy, or when dest has it too the product (4.12 fixed point), the wrapped pitch sum (bit 5) or the plain
 // sum (bit 11); the masks +0x2 and flags +0x0 are or-ed in.
 GT_FUNCTION(0x08AD8E84u, func_08AD8E84, Void, (Game &game, Ptr<s16> dest, Ptr<u16> source)) {
-    u32 answer = 0u;
     auto half_at = [&](Ptr<s16> at) { return s32(*at); };
     const s32 mask = half_at(source + 2u);
     if (mask != 0) {
@@ -336,16 +333,15 @@ GT_FUNCTION(0x08AD8E84u, func_08AD8E84, Void, (Game &game, Ptr<s16> dest, Ptr<u1
         }
         dest[1u] = static_cast<u16>(half_at(address_of(dest[1u])) | mask);
     }
-    answer = static_cast<u32>(half_at(dest) | half_at(pointer_cast<s16>(source)));
+    const u32 answer = static_cast<u32>(half_at(dest) | half_at(pointer_cast<s16>(source)));
     *dest = static_cast<u16>(answer);
 }
 
 // Aligns the start a1 up to a2 and resets the used size.
 GT_FUNCTION(0x08AD8F54u, func_08AD8F54, DoubleWord, (Game &game, Ptr<Object_08AD8F54> self, u32 start, u32 alignment)) {
-    u64 result = 0u;
     const u32 rounded = start + alignment - 1u;
     const u32 mask = 0u - alignment;
-    result = pair(rounded, mask);
+    const u64 result = pair(rounded, mask);
     if (static_cast<s32>(alignment) > 0) start = rounded & mask;
     self->f8 = alignment;
     self->f0 = start;
@@ -405,18 +401,16 @@ GT_FUNCTION(0x08AD96BCu, func_08AD96BC, Void, (Game &game, float step)) {
 // 0x08AD96D8 (f12 = a value): func_08AD95A0(f12) runs, then func_08AD95EC(0, f12) with the same value (kept in f20, which
 // comes back); v0 = the second call's result.
 GT_FUNCTION(0x08AD96D8u, func_08AD96D8, Void, (Game &game, float value)) {
-    float kept_f20 = 0.0f;
     GT_FRAME(0x20u);
-    kept_f20 = value;
+    const float kept_f20 = value;
     func_08AD95A0(game);
     func_08AD95EC(game, kept_f20);
 }
 
 // 0x08AD9708 (f12 = value): func_2D55A0(value) runs, then func_2D55EC(1, value) answers in value.
 GT_FUNCTION(0x08AD9708u, func_08AD9708, Void, (Game &game, u32, u32, u32, u32, u32, u32, u32, u32, float value)) {
-    float kept_f20 = 0.0f;
     GT_FRAME(0x20u);
-    kept_f20 = value;
+    const float kept_f20 = value;
     func_08AD95A0(game);
     func_08AD95EC(game, kept_f20);
 }
@@ -431,8 +425,7 @@ GT_FUNCTION(0x08AD9748u, func_08AD9748, Void, (Game &game, u32 value)) {
 
 // func_08AD9738 with other constants:
 GT_FUNCTION(0x08AD9758u, func_08AD9758, Word, (Game &game, u32 value)) {
-    u32 result = 0u;
-    result = methods_08CDFB30[0u];
+    const u32 result = methods_08CDFB30[0u];
     methods_08CDFB30[0u] = value;
     return result;
 }
@@ -508,9 +501,8 @@ GT_FUNCTION(0x08AD9D5Cu, func_08AD9D5C, Word, (Game &game, Ptr<Object_08AD9D5C> 
 
 // func_08AEC01C with other constants:
 GT_FUNCTION(0x08AD9DE8u, func_08AD9DE8, Word, (Game &game, u32 value)) {
-    u32 result = 0u;
     Ptr<Object_08AD9DE8_slot> slot = &g_08D405F0;
-    result = slot->f0;
+    const u32 result = slot->f0;
     slot->f0 = value;
     return result;
 }
@@ -528,9 +520,8 @@ GT_FUNCTION(0x08AD9E58u, func_08AD9E58, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AD9E64u, func_08AD9E64, Word, (Game &game)) {
-    Ptr<Object_08AD9E64_kept_v1> kept_v1 = 0u;
-    kept_v1 = pointer_cast<Object_08AD9E64_kept_v1>(&g_08D405D0);
-    return kept_v1->f4;
+    const Ptr<Object_08AD9E64_kept_v1> inner = pointer_cast<Object_08AD9E64_kept_v1>(&g_08D405D0);
+    return inner->f4;
 }
 
 // 0x08ADA4B4: 0x08ADA094(caller's a0, 0, caller's a1, 0) — a2 receives a1 first, then a1 is cleared in the delay slot.
@@ -625,13 +616,12 @@ GT_FUNCTION(0x08ADA9D8u, func_08ADA9D8, Word, (Game &game, u32 self, u32 offset,
 // Looks a record up through a call and returns the smaller of its two gaps (+0x2C minus +0x38, +0x2C minus +0x40),
 // compared signed; 0 when the lookup finds nothing.
 GT_FUNCTION(0x08ADAAC8u, func_08ADAAC8, Word, (Game &game, u32 index)) {
-    Ptr<Object_08ADA778_1> result = 0u;
     u32 record;
     {
         GT_FRAME(0x10u);
         record = func_08AD9E74(game, index, text_08C90CB4);
     }
-    result = record;
+    const Ptr<Object_08ADA778_1> result = record;
     if (record == 0u) return result;
     const u32 base = Ptr<Object_08ADA778_1>(record)->f2C;
     const u32 first = base - Ptr<Object_08ADA778_1>(record)->f38;

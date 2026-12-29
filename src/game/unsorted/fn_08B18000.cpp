@@ -139,9 +139,8 @@ GT_FUNCTION(0x08B18A48u, func_08B18A48, Word, (Game &game, u32 key)) {
 // func_08B18A98(this): when active (+0x8), the virtual +0x1C of *this with (+0x0's object, +0x4);
 // then clears all three.
 GT_FUNCTION(0x08B18A98u, func_08B18A98, Word, (Game &game, Ptr<Object_08B18A58> self)) {
-    u32 result = 0u;
-    u32 answer = 0u;
-    answer = self->f8; result = answer;
+    const u32 answer = self->f8;
+    u32 result = answer;
     if (answer != 0u) {
         const Ptr<Object_08B18A58_object> object = self->f0;
         GT_FRAME(0x10u);
@@ -777,16 +776,15 @@ GT_FUNCTION(0x08B1A174u, func_08B1A174, Void, (Game &game, Ptr<Object_08B19FF4> 
 
 // Releases the queued references while the queue is marked active.
 GT_FUNCTION(0x08B1A17Cu, func_08B1A17C, Word, (Game &game, Ptr<Object_08B1A17C> self)) {
-    u32 result = 0u;
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x20u);
     const Ptr<Object_08B1F1C4> queue = address_of(self->f0.f2C);
-    answer = u8_at(game, self + 0x60u); result = answer;
+    u32 answer = u8_at(game, self + 0x60u);
+    u32 result = answer;
     while (answer != 0u) {
         if (func_08B1F3A8(game, self + 0x3Cu) != 0u) {
             func_08B28C44(game, address_of(self->f0));
-            answer_2 = u8_at(game, self + 0x60u); result = answer_2;
+            const u32 answer_2 = u8_at(game, self + 0x60u);
+            result = answer_2;
             if (answer_2 == 0u) return result;
         }
         const Ptr<Object_08B19FF4> node = func_08B1F2B8(game, queue);
@@ -1292,10 +1290,9 @@ GT_FUNCTION(0x08B1B99Cu, func_08B1B99C, Word, (Game &game, Ptr<u32> self)) {
 
 // 0x08B1B9C4 (72 B): calls 0x08B2E1F8(a0, flag_word), then stores the byte flag_word & 0xFF at +0xC and clears the rest of the record.
 GT_FUNCTION(0x08B1B9C4u, func_08B1B9C4, Word, (Game &game, Ptr<Object_08B1B9C4> self, u32 flag_word)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     const u32 flag = flag_word & 0xFFu;
-    result = func_08B2E1F8(game, address_of(self->f0));
+    const u32 result = func_08B2E1F8(game, address_of(self->f0));
     self->fC = flag;
     self->f14 = 0u;
     self->f4 = 0u;
@@ -1374,7 +1371,6 @@ GT_FUNCTION(0x08B1BB00u, func_08B1BB00, Void, (Game &game, Ptr<Object_08B1BB00> 
 // cursor steps on and keeps stepping while it names one of the three remembered slots (+4, +8, the old +0xC). The bit of
 // the slot it stops on is cleared in the +0x14 mask; v0 = the complement mask the original leaves behind.
 GT_FUNCTION(0x08B1BB44u, func_08B1BB44, Void, (Game &game, Ptr<Object_08B1BB44> self)) {
-    u32 answer = 0u;
     const u32 cursor = self->f0;
     const u32 remembered = self->fC;
     const u32 skip_a = self->f4;
@@ -1396,17 +1392,15 @@ GT_FUNCTION(0x08B1BB44u, func_08B1BB44, Void, (Game &game, Ptr<Object_08B1BB44> 
         index = next - 5u * divided_by_five(next);
         self->f0 = index;
     }
-    answer = ~(1u << (index & 31u));
+    const u32 answer = ~(1u << (index & 31u));
     self->f14 &= answer;
 }
 
 GT_FUNCTION(0x08B1BBECu, func_08B1BBEC, Void, (Game &game, Ptr<Object_08B1BBEC> self)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = self->fC;
-    kept_v1 = self->f10;
+    const u32 answer = self->fC;
+    const u32 value = self->f10;
     self->f4 = answer;
-    self->f8 = kept_v1;
+    self->f8 = value;
 }
 
 GT_FUNCTION(0x08B1BC00u, func_08B1BC00, Void, (Game &game, Ptr<Object_08B1BC00> self)) {
@@ -1422,8 +1416,7 @@ GT_FUNCTION(0x08B1BC10u, func_08B1BC10, Void, (Game &game, Ptr<Object_08B1BC10> 
 }
 
 GT_FUNCTION(0x08B1BC8Cu, func_08B1BC8C, Void, (Game &game, Ptr<Object_08B1BC8C> self)) {
-    u32 answer = 0u;
-    answer = self->f8;
+    const u32 answer = self->f8;
     self->f4 = answer;
 }
 

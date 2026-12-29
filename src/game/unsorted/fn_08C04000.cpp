@@ -478,13 +478,11 @@ GT_FUNCTION(0x08C06694u, func_08C06694, Void, (Game &game, u32 first, u32 last, 
 
 // 0x08C066F4: copies 8-byte float pairs from [a0, a1) to a2, moving the words through f0/f1; v0 = a2 + (a1 - a0).
 GT_FUNCTION(0x08C066F4u, func_08C066F4, Void, (Game &game, Ptr<Object_08C066F4> src, u32 end, Ptr<Object_08C066F4_2> dst)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
     while (src != end) {
         if (dst != 0u) {
-            kept_f0 = src->f0;
+            const float kept_f0 = src->f0;
             dst->f0 = bits_of(kept_f0);
-            kept_f1 = src->f4;
+            const float kept_f1 = src->f4;
             dst->f4 = bits_of(kept_f1);
         }
         ++src;

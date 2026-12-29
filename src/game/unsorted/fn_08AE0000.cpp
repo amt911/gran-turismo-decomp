@@ -19,7 +19,6 @@ using namespace structured;
 // func_08AE0244(x; f12): steers the phase s[0x38] of the object s = func_08ADDCD4(index, 0x08C91158) (nothing, v0 = 0, when it answers 0) towards the phase of x. With wrap(v) = v - trunc(v) for v >= 0 and C1 - (-v - trunc(-v)) otherwise (C1 = [0x08CB6084], C2 = [0x08CB6088], C3 = [0x08CB608C], the constants of the phase circle): p = wrap(x) * C2; q = wrap(s[0x38]); d1 = |q - wrap(p + C2)| and d2 = |q - wrap(p)|, each folded as C1 - d when it is above C2; when d1 is below d2 the phase p moves on to p + C2. func_08AD8CB0(s + 0x3C, 5, trunc(2 * p * C3)) and s[0x38] = p.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (s == 0u) return;`; `const float a = (0.0f <= v) ? v : -v;`.
 GT_FUNCTION(0x08AE0244u, func_08AE0244, Word, (Game &game, u32 index, u32, u32, u32, u32, u32, u32, u32, float x)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     const Ptr<Object_08ADDF88> s = func_08ADDCD4(game, index, text_08C91158);
     if (s == 0u) return s;
@@ -46,7 +45,7 @@ GT_FUNCTION(0x08AE0244u, func_08AE0244, Word, (Game &game, u32 index, u32, u32, 
     if (d1 < d2) p = p + g_08CB6088;
     const float twice = hot::psp_mul(p, g_08CB608C);
     const float doubled = twice + twice;
-    result = func_08AD8CB0(game, address_of(s->f3C[0u].f0), 5u, truncated_word(doubled));
+    const u32 result = func_08AD8CB0(game, address_of(s->f3C[0u].f0), 5u, truncated_word(doubled));
     s->f38 = p;
     return result;
 }
@@ -134,9 +133,9 @@ GT_FUNCTION(0x08AE07E0u, func_08AE07E0, Word, (Game &game, u32 index, u32, u32, 
 
 // Looks a method up by name and calls it by its id.
 GT_FUNCTION(0x08AE08FCu, func_08AE08FC, Word, (Game &game, u32 self, u32 first, u32 second, u32 third, u32, u32, u32, u32)) {
-    Ptr<Object_08ADDF88> result = 0u;
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, self, text_08C911A4); result = found;
+    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, self, text_08C911A4);
+    Ptr<Object_08ADDF88> result = found;
     if (found != 0u) {
         const s32 id = found->f22;
         result = static_cast<u32>(id);
@@ -242,11 +241,10 @@ GT_FUNCTION(0x08AE0DF8u, func_08AE0DF8, Word, (Game &game, u32 index, u32 first,
 
 // 0x08AE186C: lookup 0x08ADDCD4(index, 0x08C912FC); 0 when null, else the halfword at +0x2A shifted right (arithmetic) by 5.
 GT_FUNCTION(0x08AE186Cu, func_08AE186C, Word, (Game &game, u32 index, u32, u32, u32, u32, u32, u32, u32)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, index, text_08C912FC);
-    kept_v1 = found != 0u ? static_cast<u32>(s16(found->f2A) >> 5) : 0u;
-    return kept_v1;
+    const u32 value = found != 0u ? static_cast<u32>(s16(found->f2A) >> 5) : 0u;
+    return value;
 }
 
 // 0x08AE18A0 (index passed on): looks the name 0x08C912FC up (0x08ADDCD4); f0 = 0 when nothing is found, else the halfword at +0x2A of the
@@ -417,12 +415,11 @@ GT_FUNCTION(0x08AE1F58u, func_08AE1F58, Void, (Game &game, u32 first, u32 second
 
 // 0x08AE2088
 GT_FUNCTION(0x08AE2088u, func_08AE2088, Word, (Game &game, u32 flag)) {
-    u32 result = 0u;
     GT_FRAME(0x30u);
     func_08AEB808(game);
     Frame list(game, (((g_08D4069C << 2) + 0xFu) & ~0xFu));
     const u32 count = func_08ADE268(game, list.at(0x0u));
-    result = func_08AEB82C(game);
+    u32 result = func_08AEB82C(game);
     if (static_cast<s32>(count) <= 0) return result;
     u32 cursor = list.at(0x0u);
     for (u32 left = count; left != 0u; --left, cursor += 4u) {
@@ -751,9 +748,8 @@ GT_FUNCTION(0x08AE3084u, func_08AE3084, Word, (Game &game, Ptr<Object_08AE3084> 
 
 // Reads the next byte of the cursor at +0x48 and advances it.
 GT_FUNCTION(0x08AE3094u, func_08AE3094, Word, (Game &game, Ptr<Object_08AE3094> self)) {
-    u32 result = 0u;
     const Ptr<Object_08AE3094_cursor> cursor = self->f48;
-    result = cursor->f0;
+    const u32 result = cursor->f0;
     self->f48 = cursor + 0x1u;
     return result;
 }
@@ -773,11 +769,10 @@ GT_FUNCTION(0x08AE30C0u, func_08AE30C0, Word, (Game &game, Ptr<Object_08AE30C0> 
 // 0x08AE3604: walks the list from self's root word (+0x18); a node is kept only while its +8 word is non-negative, its next link is at +4.
 // Each node whose key (+8) equals a1 is passed to 0x08AE34A8 with (node, key). v0 is the last link read, or 1 when the root is negative.
 GT_FUNCTION(0x08AE3604u, func_08AE3604, Word, (Game &game, Ptr<Object_08AE3158> self, u32 key)) {
-    Ptr<Object_08AE34A8> result = 0u;
-    Ptr<Object_08AE34A8> answer = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_08AE34A8> root = pointer_cast<Object_08AE34A8>(self->f14.f4);
-    answer = static_cast<s32>(root->f8) < 0 ? 1u : 0u; result = answer;
+    const Ptr<Object_08AE34A8> answer = static_cast<s32>(root->f8) < 0 ? 1u : 0u;
+    Ptr<Object_08AE34A8> result = answer;
     Ptr<Object_08AE34A8> node = answer == 0u ? root : nullptr;
     while (node != 0u) {
         const Ptr<Object_08AE34A8> link = node->f4;
@@ -808,14 +803,13 @@ GT_FUNCTION(0x08AE3678u, func_08AE3678, Void, (Game &game, Ptr<Object_08AE3678> 
 // +0x8) the sound func_08ADBFE0(handle, +0xC, +0x10) finds is voiced (func_08AE3158) and the voice filled in;
 // the handle is released (func_08ADC230) when that fails.
 GT_FUNCTION(0x08AE3828u, func_08AE3828, Void, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3828_1> request)) {
-    u32 answer = 0u;
     const u32 owner = request->f4;
     const u32 handle = request->f8;
     const u32 b = request->f10;
     const u32 a = request->fC;
     GT_FRAME(0x20u);
     (void)func_08AE3604(game, self, owner);
-    answer = func_08ADC1CC(game, handle);
+    const u32 answer = func_08ADC1CC(game, handle);
     if (answer == 0u) return;
     if (const Ptr<Object_08AE3828_sound> sound = func_08ADBFE0(game, handle, a, b); sound != 0u) {
         const auto half_at = [&](Ptr<s16> at) { return static_cast<u32>(*at); };
@@ -834,13 +828,12 @@ GT_FUNCTION(0x08AE3828u, func_08AE3828, Void, (Game &game, Ptr<Object_08AE3158> 
 }
 
 GT_FUNCTION(0x08AE3A64u, func_08AE3A64, Word, (Game &game, Ptr<Object_08AE3A64> self, Ptr<Object_08AE3A64_1> object, u32, u32, u32, u32, u32, u32)) {
-    u32 result = 0u;
     // Visits the chain of nodes from self+0x18, handing each an {8, value} record and marking it.
     const Ptr<Object_08AE3A64_head> head = self->f18;
     u32 flag = static_cast<u32>(static_cast<s32>(head->f8) < 0);
     Ptr<Object_08AE3A64_head> node = flag == 0u ? head : nullptr;
     const u32 value = object->f4;
-    result = flag;
+    u32 result = flag;
     if (node == 0u) return result;
     GT_FRAME(0x60u);
     while (node != 0u) {

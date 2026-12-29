@@ -37,18 +37,16 @@ GT_FUNCTION(0x0885E5BCu, func_0885E5BC, Word, (Game &game, Ptr<Object_0885E5BC> 
 }
 
 GT_FUNCTION(0x088FFFF8u, func_088FFFF8, Void, (Game &game, Ptr<Object_088FFFF8> object, Ptr<Object_088FFFF8_1> record)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08BD2A80_1, local_4, 4u);
     local_4.f0 = record->f4;
     func_08BD2A80(game, object, &local_4);
     put(game, frame.at(0u), record->f8);
     func_08BD2A58(game, address_of(object->f10), frame.at(0u));
-    answer = sext(record->f0, 16u);
+    const u32 answer = sext(record->f0, 16u);
     put16(game, object + 0x1Cu, answer);
-    kept_v1 = record->f2;
-    put16(game, object + 0x1Eu, kept_v1);
+    const u32 value = record->f2;
+    put16(game, object + 0x1Eu, value);
 }
 
 } // namespace gt::game

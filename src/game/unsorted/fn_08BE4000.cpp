@@ -1354,7 +1354,6 @@ GT_FUNCTION(0x08BE5FD8u, func_08BE5FD8, Word, (Game &game, Ptr<Object_08BE4CA4> 
 // v0 = the word read from source + 16 last.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): count 0 (nothing changes), a null dest (skipped, dest still advances).
 GT_FUNCTION(0x08BE6028u, func_08BE6028, Void, (Game &game, Ptr<Object_08BE6028> p, u32 count, Ptr<Object_08BE6028_2> source)) {
-    u32 answer = 0u;
     GT_FRAME(0x20u);
     if (count == 0u) return;
     u32 done = 0u;
@@ -1362,7 +1361,7 @@ GT_FUNCTION(0x08BE6028u, func_08BE6028, Void, (Game &game, Ptr<Object_08BE6028> 
         ++done;
         if (p != 0u) {
             (void)func_0896418C(game, p, source);
-            answer = source->f10;
+            const u32 answer = source->f10;
             p->f0[0u].f10 = answer;
         }
         ++p;

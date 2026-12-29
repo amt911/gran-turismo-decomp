@@ -530,11 +530,9 @@ GT_FUNCTION(0x0897D6CCu, func_0897D6CC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x0897D6D4u, func_0897D6D4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF40BC = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF40BC = result;
     return result;
 }
 
@@ -600,11 +598,10 @@ GT_FUNCTION(0x0897D814u, func_0897D814, Word, (Game &game, u32 phase, u32 priori
 }
 
 GT_FUNCTION(0x0897D8D0u, func_0897D8D0, Void, (Game &game, Ptr<Object_0897D76C> object)) {
-    float kept_f0 = 0.0f;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
     const Ptr<Object_0897D76C_matrix> block = address_of(object->f14);
-    kept_f0 = 1.0f;
+    const float kept_f0 = 1.0f;
     object->f0 = methods_08CB8E48;
     object->f14.f0 = kept_f0;
     block->f20 = kept_f0;
@@ -635,11 +632,10 @@ GT_FUNCTION(0x0897D9D0u, func_0897D9D0, Word, (Game &game, u32 target, u32 sourc
 
 // func_0897D8D0 with other constants:
 GT_FUNCTION(0x0897D9D8u, func_0897D9D8, Word, (Game &game, Ptr<Object_0897D76C> object)) {
-    float kept_f0 = 0.0f;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
     const Ptr<Object_0897D76C_matrix> block = address_of(object->f14);
-    kept_f0 = 1.0f;
+    const float kept_f0 = 1.0f;
     object->f0 = methods_08CB8E48;
     object->f14.f0 = kept_f0;
     block->f20 = kept_f0;
@@ -755,11 +751,9 @@ GT_FUNCTION(0x0897E290u, func_0897E290, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x0897E298u, func_0897E298, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF40E8 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF40E8 = result;
     return result;
 }
 
@@ -1030,7 +1024,6 @@ GT_FUNCTION(0x0897F34Cu, func_0897F34C, Void, (Game &game, Ptr<Object_0897E2E0> 
 
 // Takes the first node out of the list at self + 0x1E4, keeping a copy of its string; when the string of the new first node differs, func_0897E2E0 runs.
 GT_FUNCTION(0x0897F89Cu, func_0897F89C, Word, (Game &game, Ptr<Object_0897E2E0> self)) {
-    u32 result = 0u;
     GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
     constexpr u32 kHeapMutex = &g_08CF4100;
@@ -1079,7 +1072,7 @@ GT_FUNCTION(0x0897F89Cu, func_0897F89C, Word, (Game &game, Ptr<Object_0897E2E0> 
                 func_08B8542C(game, header);
         }
     }
-    result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kHeapMutex));
+    const u32 result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kHeapMutex));
     if (changed != 0u) return func_0897E2E0(game, self);
     return result;
 }

@@ -39,7 +39,6 @@ GT_FUNCTION(0x08B5C450u, func_08B5C450, Word, (Game &game, Ptr<Object_08B5C450> 
 // Copy constructor of a table (self, source, field_0): two arrays of `count` shared pointers (source +4 and +0xC), each
 // non-null entry retained, then a block of up to six strings (source +0x10) duplicated until the first null one.
 GT_FUNCTION(0x08B5CE18u, func_08B5CE18, Word, (Game &game, Ptr<Object_08B5CE18> self, Ptr<Object_08B5CE18_1> source, u32 field_0)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     u32 count = source->f8;
     self->f0 = field_0;
@@ -63,7 +62,8 @@ GT_FUNCTION(0x08B5CE18u, func_08B5CE18, Word, (Game &game, Ptr<Object_08B5CE18> 
             ++index;
         } while (index < count);
     }
-    const u32 block = static_cast<u32>(func_08B6461C(game, 0x18u)); result = block;
+    const u32 block = static_cast<u32>(func_08B6461C(game, 0x18u));
+    u32 result = block;
     self->f10 = block;
     for (u32 offset = 0u; offset != 0x18u; offset += 4u) put(game, block + offset, 0u);
     for (u32 offset = 0u; offset != 0x18u; offset += 4u) {

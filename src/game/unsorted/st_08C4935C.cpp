@@ -68,10 +68,9 @@ GT_FUNCTION(0x08C4935Cu, func_08C4935C, Void, (Game &game, Ptr<u16> first, u32 t
         hole = pick;
         child = pick * 2u + 2u;
     }
-    Ptr<u16> last_address = 0u;
     if (static_cast<u32>(count) == child) {
         child -= 1u;
-        last_address = address_of(first[child]);
+        const Ptr<u16> last_address = address_of(first[child]);
         first[hole] = *last_address;
         hole = child;
     }

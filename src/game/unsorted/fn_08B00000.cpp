@@ -267,7 +267,6 @@ GT_FUNCTION(0x08B0208Cu, func_08B0208C, Word, (Game &game, Ptr<Object_08B0208C> 
 // +0xE2, index +0xEA), else a new one from func_08B0225C linked at the head of the pool's list (+0x98:
 // head, tail, count) and stamped with the item's index (240-byte items from pool +0x0) and a use count.
 GT_FUNCTION(0x08B023C4u, func_08B023C4, Word, (Game &game, Ptr<Object_08AFD994_1> pool, Ptr<Object_08AFD524> item)) {
-    Ptr<Object_08B0225C_result> result = 0u;
     constexpr u32 kThirdInverse = 0xAAAAAAABu;
     constexpr u32 kFifteenthInverse = 0xEEEEEEEFu;  // exact division by 3, 15
     if ((item->fE2 & 0x4000u) != 0u) {
@@ -278,7 +277,7 @@ GT_FUNCTION(0x08B023C4u, func_08B023C4, Word, (Game &game, Ptr<Object_08AFD994_1
         GT_FRAME(0x10u);
         slot = func_08B0225C(game, pool);
     }
-    result = slot;
+    const Ptr<Object_08B0225C_result> result = slot;
     if (slot == 0u) return result;
     const Ptr<Object_08C47DFC_1> list = pool + 152u;
     Ptr<Object_08B0225C_result>(slot)->f4 = static_cast<u16>((static_cast<u32>(list->f0)));

@@ -135,8 +135,6 @@ GT_FUNCTION(0x088BC56Cu, func_088BC56C, Float, (Game &game, Ptr<Object_088BBA00_
 // squares the three floats at +0x6F4.. and the three at +0x6CC.. of the object at inner + 4, takes the first sum's square
 // root (0x08B49D7C) and answers 1 only when the second sum is below 0x3B9E0653 and that root below 0x3D567750.
 GT_FUNCTION(0x088BC9A8u, func_088BC9A8, Word, (Game &game, Ptr<Object_088BC9A8> inner)) {
-    float answer_4 = 0.0f;
-    float answer_3 = 0.0f;
     const Ptr<Object_088BC31C_scale_object> object = inner->f4;
     GT_FRAME(0x20u);
     const float x = object->f6F4, y = object->f6F8;
@@ -146,14 +144,13 @@ GT_FUNCTION(0x088BC9A8u, func_088BC9A8, Word, (Game &game, Ptr<Object_088BC9A8> 
     const float second = hot::psp_mul(a, a) + hot::psp_mul(b, b) + hot::psp_mul(c, c);
     const float next_f0 = hot::psp_mul(y, y) + hot::psp_mul(x, x) + hot::psp_mul(z, z);
     const float answer_2 = func_08B49D7C(game, next_f0);
-    const float first = answer_2;
     u32 answer = 1u;
-    answer_3 = std::bit_cast<float>(0x3B9E0653u);
+    const float answer_3 = std::bit_cast<float>(0x3B9E0653u);
     if (answer_3 <= second) {
         answer = 0u;
     } else {
-        answer_4 = std::bit_cast<float>(0x3D567750u);
-        if (answer_4 <= first) answer = 0u;
+        const float answer_4 = std::bit_cast<float>(0x3D567750u);
+        if (answer_4 <= answer_2) answer = 0u;
     }
     return answer;
 }
@@ -163,7 +160,6 @@ GT_FUNCTION(0x088BC9A8u, func_088BC9A8, Word, (Game &game, Ptr<Object_088BC9A8> 
 // byte; the limit at +0x6C4 (negated when that byte is clear) and the base at +0x6AC feed it. The answer is clamped
 // to 0..1, and the output pointer (when given) gets the leftover over 0x3FB1C71D, divided by 0x4031C71D and clamped.
 GT_FUNCTION(0x088BCB80u, func_088BCB80, Float, (Game &game, Ptr<Object_088BC9A8> object, Ptr<float> output, float f0)) {
-    float kept_f1 = 0.0f;
     const Ptr<Object_088BC31C_scale_object> block = object->f4;
     const float one = std::bit_cast<float>(0x3F800000u);
     const float zero = 0.0f;
@@ -175,7 +171,7 @@ GT_FUNCTION(0x088BCB80u, func_088BCB80, Float, (Game &game, Ptr<Object_088BC9A8>
     if (flags == 0u) limit = -limit;
     const float scale = block->f580;
     const float bias = block->f57C + scale;
-    kept_f1 = one;
+    float kept_f1 = one;
     if (!(bias <= zero)) {
         const float base = block->f6AC;
         const float factor = object->f0->f270.f80[flags];

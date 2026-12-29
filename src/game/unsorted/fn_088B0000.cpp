@@ -430,9 +430,8 @@ GT_FUNCTION(0x088B19E8u, func_088B19E8, Word, (Game &game, Ptr<Object_088B199C> 
 }
 
 GT_FUNCTION(0x088B19F4u, func_088B19F4, Word, (Game &game, Ptr<Object_088B199C> self)) {
-    Ptr<Object_088B19F4_kept_v1> kept_v1 = 0u;
-    kept_v1 = self->f4;
-    return u8_at(game, kept_v1 + 0x328u);
+    const Ptr<Object_088B19F4_kept_v1> inner = self->f4;
+    return u8_at(game, inner + 0x328u);
 }
 
 GT_FUNCTION(0x088B1A00u, func_088B1A00, Word, (Game &game, Ptr<Object_088B1A00> self)) {
@@ -446,9 +445,8 @@ GT_FUNCTION(0x088B1A0Cu, func_088B1A0C, Word, (Game &game, Ptr<Object_088984E4> 
 }
 
 GT_FUNCTION(0x088B1A18u, func_088B1A18, Word, (Game &game, Ptr<Object_088984E4> self)) {
-    Ptr<Object_088B16E0> kept_v1 = 0u;
-    kept_v1 = self->f4;
-    return u8_at(game, kept_v1 + 0x32Au);
+    const Ptr<Object_088B16E0> inner = self->f4;
+    return u8_at(game, inner + 0x32Au);
 }
 
 GT_FUNCTION(0x088B1A88u, func_088B1A88, Word, (Game &game, Ptr<Object_088984E4> self, u32 source)) {
@@ -857,7 +855,6 @@ GT_FUNCTION(0x088B2E68u, func_088B2E68, Word, (Game &game, Ptr<Object_088B16E0> 
 
 // 0x088B301C
 GT_FUNCTION(0x088B301Cu, func_088B301C, Word, (Game &game, Ptr<Object_088B16E0> self, u32 count, u32 extra)) {
-    u32 result = 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB0C78_2, local_0, 0u);
     GT_LOCAL(Object_08BB0C58_2, local_4, 4u);
@@ -906,7 +903,7 @@ GT_FUNCTION(0x088B301Cu, func_088B301C, Word, (Game &game, Ptr<Object_088B16E0> 
     local_0.f0 = 0u;
     func_08BB0C78(game, address_of(first->f0[0u]), first + (pointers->f4 << 2), &local_0);
     self->f2EC = pointers->f0;
-    result = gt_libc_memset(game, pointer_cast<u8>(bits->f0), 0u, ((bits->f4 + 0x1Fu) >> 5) << 2);
+    const u32 result = gt_libc_memset(game, pointer_cast<u8>(bits->f0), 0u, ((bits->f4 + 0x1Fu) >> 5) << 2);
     put8(game, self + 0x32Au, 0u);
     return result;
 }
@@ -958,9 +955,8 @@ GT_FUNCTION(0x088B31D0u, func_088B31D0, Word, (Game &game, Ptr<Object_088B31D0> 
 }
 
 GT_FUNCTION(0x088B3D20u, func_088B3D20, Word, (Game &, Ptr<Object_088B1888> a0)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = ((a0 + 0x1Fu) >> 5) << 2;
-    return a0 + kept_v1 + 6u;
+    const u32 value = ((a0 + 0x1Fu) >> 5) << 2;
+    return a0 + value + 6u;
 }
 
 // 0x088B3D38 (a0 = a source, a1 = a destination sink): func_08BB15E4(sink, frame) with the source's count at +4

@@ -231,7 +231,6 @@ GT_FUNCTION(0x0897837Cu, MUpdateContext_vibratePad, Word, (Game &game, u32, u32 
 // Makes sure the object's bit vector (+0x74) has room for 32 more bits by moving it to a new one-word block, then creates
 // the handle at +0x180 (virtual +0x110), configures it and clears the byte at +0x1B4.
 GT_FUNCTION(0x08978950u, func_08978950, Word, (Game &game, Ptr<Object_08977674> self)) {
-    u32 result = 0u;
     const Ptr<Object_08978950_bits> bits = self + 0x74u;  // begin, +4 its bit, +8 finish, +0xC its bit, +0x10 end of storage
     GT_FRAME(0x30u);
     GT_LOCAL(Object_089A94B8_1, local_0, 0u);
@@ -289,7 +288,7 @@ GT_FUNCTION(0x08978950u, func_08978950, Word, (Game &game, Ptr<Object_08977674> 
     local_0.f4 = 0u;
     func_089A94B8(game, current, &local_0);
     const Ptr<Object_089A94B8> object = self->f180;
-    result = call_virtual(game, object, 0x18Cu, {object}).v0;
+    const u32 result = call_virtual(game, object, 0x18Cu, {object}).v0;
     put8(game, self + 0x1B4u, 0u);
     return result;
 }

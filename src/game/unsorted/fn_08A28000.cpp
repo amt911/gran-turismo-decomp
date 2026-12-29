@@ -76,11 +76,9 @@ GT_FUNCTION(0x08A2A110u, func_08A2A110, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A2A11Cu, func_08A2A11C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6580 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6580 = result;
     return result;
 }
 
@@ -196,10 +194,10 @@ GT_FUNCTION(0x08A2AA7Cu, MSystemUtility_finalizeNetworkConfigUtility, Void, (Gam
 
 GT_FUNCTION(0x08A2AAE0u, MSystemUtility_waitUntilScanFinish, Word, (Game &game)) {
     u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
     for (;;) {
-        answer = g_08D69174; result = answer;
+        const u32 answer = g_08D69174;
+        result = answer;
         if (answer != 1u) break;
         func_08B2E2B8(game, 0x3E8u);
         if ((result = func_08B1A844(game)) != 0u) break;

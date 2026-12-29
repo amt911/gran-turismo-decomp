@@ -45,7 +45,7 @@ GT_FUNCTION(0x088A41CCu, func_088A41CC, Word, (Game &game, Ptr<Object_088A41CC> 
 // Stores the value at +0x2FC and passes on the member at +8.
 GT_FUNCTION(0x088A41E8u, func_088A41E8, Word, (Game &game, Ptr<Object_088A41E8> self, u32 color)) {
     self->f2FC = color;
-    const u32 next_a0 = self + (0x8u);
+    const u32 next_a0 = self + 0x8u;
     return CarParameter_set_color(game, next_a0, color);
 }
 
@@ -150,18 +150,18 @@ GT_FUNCTION(0x088A4630u, func_088A4630, Void, (Game &, Ptr<Object_088A444C_1> a0
 
 // func_088A4630 with other constants:
 GT_FUNCTION(0x088A464Cu, func_088A464C, Float, (Game &game, Ptr<Object_088A3654> self)) {
-    Ptr<CarState> answer_2 = 0u;
-    Ptr<Car> answer = 0u;
-    answer = self->f18;
-    if (answer != 0u) { answer_2 = answer->state;  return answer_2->f6D8; }
+    const Ptr<Car> answer = self->f18;
+    if (answer != 0u) {
+        const Ptr<CarState> answer_2 = answer->state;
+        return answer_2->f6D8; }
     return 0.0f;
 }
 
 GT_FUNCTION(0x088A4668u, func_088A4668, Float, (Game &game, Ptr<Object_088A3654> self)) {
-    Ptr<CarState> answer_2 = 0u;
-    Ptr<Car> answer = 0u;
-    answer = self->f18;
-    if (answer != 0u) { answer_2 = answer->state;  return answer_2->f6DC; }
+    const Ptr<Car> answer = self->f18;
+    if (answer != 0u) {
+        const Ptr<CarState> answer_2 = answer->state;
+        return answer_2->f6DC; }
     return 0.0f;
 }
 
@@ -182,10 +182,10 @@ GT_FUNCTION(0x088A4684u, func_088A4684, Word, (Game &game, Ptr<Object_088A3654> 
 }
 
 GT_FUNCTION(0x088A46F4u, func_088A46F4, Float, (Game &game, Ptr<Object_088A3654> self)) {
-    Ptr<CarRecord> answer_2 = 0u;
-    Ptr<Car> answer = 0u;
-    answer = self->f18;
-    if (answer != 0u) { answer_2 = answer->record;  return answer_2->f68; }
+    const Ptr<Car> answer = self->f18;
+    if (answer != 0u) {
+        const Ptr<CarRecord> answer_2 = answer->record;
+        return answer_2->f68; }
     return 0.0f;
 }
 
@@ -543,24 +543,19 @@ GT_FUNCTION(0x088A5814u, func_088A5814, Void, (Game &game, Ptr<Object_0881AFA0_1
 }
 
 GT_FUNCTION(0x088A5944u, CarParameter_team_id, Word, (Game &game, Ptr<Object_088A5944> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return static_cast<u32>(s8_at(game, kept_v1 + 45u));
+    const u32 value = self->f0;
+    return static_cast<u32>(s8_at(game, value + 45u));
 }
 
 GT_FUNCTION(0x088A5950u, CarParameter_set_team_id, Word, (Game &game, Ptr<Object_088A5950> self, u32 value)) {
-    Ptr<Object_088A5950_result> result = 0u;
-    Ptr<Object_088A5950_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f2D = static_cast<u8>(value);
+    const Ptr<Object_088A5950_result> result = self->f0;
+    result->f2D = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x088A5968u, CarParameter_set_race_class_id, Word, (Game &game, Ptr<Object_0881AFA0_1> self, u32 a1)) {
-    Ptr<Object_088A5450> result = 0u;
-    Ptr<Object_088A5450> answer = 0u;
-    answer = self->f0[0u].f0; result = answer;
-    put8(game, answer + 46u, static_cast<u8>(a1));
+    const Ptr<Object_088A5450> result = self->f0[0u].f0;
+    put8(game, result + 46u, static_cast<u8>(a1));
     return result;
 }
 
@@ -598,9 +593,8 @@ GT_FUNCTION(0x088A5AA0u, CarParameter_pwr, Float, (Game &game, Ptr<Object_088A5A
 
 GT_FUNCTION(0x088A5AF4u, func_088A5AF4, Void, (Game &game, Ptr<Object_088A5AF4> record, Ptr<Object_088A5AF4_1> destination)) {
     const Ptr<Object_088A5AF4_base> base = record->f0->f4C8;
-    u32 first = 0u;
     for (Ptr<Object_088A5AF4_source> source = address_of(base->f1B30); source != base + 0x1C30u; ++source, ++destination) {
-        first = source->f0;
+        const u32 first = source->f0;
         const u32 second = source->f4;
         const u32 third = source->f8;
         const u32 fourth = source->fC;
@@ -634,16 +628,13 @@ GT_FUNCTION(0x088A5D18u, func_088A5D18, Word, (Game &game, Ptr<Object_088A5D18> 
 }
 
 GT_FUNCTION(0x088A5D24u, func_088A5D24, Word, (Game &game, Ptr<Object_088A5D24> converted)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = converted->f0;
-    return static_cast<u32>(s8_at(game, kept_v1 + 8u));
+    const u32 value = converted->f0;
+    return static_cast<u32>(s8_at(game, value + 8u));
 }
 
 GT_FUNCTION(0x088A5D30u, func_088A5D30, Word, (Game &game, Ptr<Object_088A5D30> converted, u32 value)) {
-    Ptr<Object_088A5D30_result> result = 0u;
-    Ptr<Object_088A5D30_result> answer = 0u;
-    answer = converted->f0; result = answer;
-    answer->f8 = static_cast<u8>(value);
+    const Ptr<Object_088A5D30_result> result = converted->f0;
+    result->f8 = static_cast<u8>(value);
     return result;
 }
 
@@ -681,12 +672,8 @@ GT_FUNCTION(0x088A5E54u, CarParameter_begin_parts_change, Void, (Game &game, Ptr
 // 0x088A5F60: calls 0x088A5F00 on a0 and a1. When it returns non-zero, copies the object *a1 into the object *a0 (the eight words at
 // +0x28..+0x24, the bytes at +0x2C..+0x2E and the word at +0x30) and returns 1; otherwise returns 0.
 GT_FUNCTION(0x088A5F60u, func_088A5F60, Word, (Game &game, Ptr<Object_0881AFA0_1> destination, Ptr<Object_088A4068_1> source)) {
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    {
-        const u32 result = func_088A5F00(game, destination, source);
-        answer = result;
-    }
+    const u32 answer = func_088A5F00(game, destination, source);
     u32 copied = 0u;
     if (answer != 0u) {
         const Ptr<Object_088A5F60_from> from = source->f0;
@@ -749,9 +736,8 @@ GT_FUNCTION(0x088A6AB4u, func_088A6AB4, Word, (Game &game, Ptr<Object_088661B8_3
 }
 
 GT_FUNCTION(0x088A6C54u, func_088A6C54, Word, (Game &game, Ptr<Object_088A6C54> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return (__builtin_bswap32(word(game, kept_v1 + 0x30u)) >> 1) & 1u;
+    const u32 value = self->f0;
+    return (__builtin_bswap32(word(game, value + 0x30u)) >> 1) & 1u;
 }
 
 GT_FUNCTION(0x088A6C68u, func_088A6C68, Word, (Game &)) {
@@ -835,19 +821,17 @@ GT_FUNCTION(0x088A7398u, func_088A7398, Word, (Game &game, Ptr<Object_088A532C> 
 }
 
 GT_FUNCTION(0x088A746Cu, CarParameter_quality_flag, Word, (Game &game, Ptr<Object_088A746C> handle)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = handle->f0;
-    return __builtin_bswap32(word(game, kept_v1 + 48u));
+    const u32 value = handle->f0;
+    return __builtin_bswap32(word(game, value + 48u));
 }
 
 // When the byte at +0x4CC of the object is set, it is cleared and func_088A5A0C runs on this. Then the child at +4 (if
 // any) is released through its vtable slot 0 with the word at +0 as argument, and both words are cleared.
 GT_FUNCTION(0x088A75A0u, func_088A75A0, Word, (Game &game, Ptr<Object_088A75A0> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_088A75A0_arg> obj = self->f0;
     const u32 flag = obj->f4CC;
-    result = flag;
+    u32 result = flag;
     if (flag != 0u) {
         obj->f4CC = 0u;
         result = CarParameter_end_info(game, self);
@@ -952,9 +936,6 @@ GT_FUNCTION(0x088A7C6Cu, func_088A7C6C, Void, (Game &game, Ptr<Object_088A7C14> 
 // entity onto the stack at object+0x104, unless that stack is empty and its first entry's float at +0xC is not below f12.
 GT_FUNCTION(0x088A7CE8u, func_088A7CE8, Word,
             (Game &game, Ptr<Object_088A7C78> object, u32 entity, u32 id, u32 other, float value_a, float value_b, float value_c)) {
-    Ptr<Object_088A7CE8_answer> result = 0u;
-    Ptr<Object_088A7CE8_answer> answer = 0u;
-    u32 kept_v1 = 0u;
     GT_FRAME(0xF0u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -968,9 +949,10 @@ GT_FUNCTION(0x088A7CE8u, func_088A7CE8, Word,
     GT_LOCAL(Object_0896108C_1, local_70, 0x70u);
     const Ptr<Object_0896108C> stack = address_of(object->f104);
     if (stack->f8 == stack->f4) {
-        answer = pointer_cast<Object_088A7CE8_answer>(object->f104.f0); result = answer;
-        kept_v1 = answer->f0;
-        if (!(float_at(game, kept_v1 + 0xCu) < value_a)) return result;
+        const Ptr<Object_088A7CE8_answer> answer = pointer_cast<Object_088A7CE8_answer>(object->f104.f0);
+        const Ptr<Object_088A7CE8_answer> result = answer;
+        const u32 value = answer->f0;
+        if (!(float_at(game, value + 0xCu) < value_a)) return result;
     }
     GuestResult r = call_address(game, 0x08BAE264u, {entity + 0x50u, id});
     local_20[0] = r.v0;

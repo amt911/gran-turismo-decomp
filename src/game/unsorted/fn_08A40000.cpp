@@ -160,11 +160,9 @@ GT_FUNCTION(0x08A40AE8u, func_08A40AE8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A40AF0u, func_08A40AF0, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6878 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6878 = result;
     return result;
 }
 
@@ -178,11 +176,9 @@ GT_FUNCTION(0x08A40B20u, func_08A40B20, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A40B28u, func_08A40B28, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6860 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6860 = result;
     return result;
 }
 
@@ -193,9 +189,8 @@ GT_FUNCTION(0x08A40B4Cu, func_08A40B4C, Word, (Game &game)) {
 
 // func_08A40BF8(this) -> the number of words between +0x14 and +0x18 (a vector's size).
 GT_FUNCTION(0x08A40BF8u, func_08A40BF8, Word, (Game &game, Ptr<Object_08A40BF8> self)) {
-    Ptr<u32> kept_v1 = 0u;
-    kept_v1 = self->f14;
-    return static_cast<u32>(static_cast<s32>(self->f18 - kept_v1) >> 2);
+    const Ptr<u32> inner = self->f14;
+    return static_cast<u32>(static_cast<s32>(self->f18 - inner) >> 2);
 }
 
 GT_FUNCTION(0x08A40C0Cu, func_08A40C0C, Word, (Game &game, Ptr<u32> target, u32 source)) {
@@ -648,11 +643,9 @@ GT_FUNCTION(0x08A43C9Cu, func_08A43C9C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A43CA4u, func_08A43CA4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6894 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6894 = result;
     return result;
 }
 

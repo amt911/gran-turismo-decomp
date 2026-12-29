@@ -158,9 +158,8 @@ GT_FUNCTION(0x088F6F04u, func_088F6F04, Void, (Game &game, Ptr<Object_088F6F04> 
     const s32 quotient = static_cast<s32>((static_cast<s64>(static_cast<s32>(base_index)) * 0x2AAAAAABLL) >> 32);
     const u32 index = base_index - 6u * static_cast<u32>(quotient);
     const Ptr<Object_088F6F04_record> record = address_of(object->f74[index]);
-    u32 last_word = 0u;
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) {
-        last_word = word(game, source + offset);
+        const u32 last_word = word(game, source + offset);
         put(game, record + offset, last_word);
     }
     // The float to unsigned conversion: at or above 2^31 it converts (value - 2^31) and sets bit 31.

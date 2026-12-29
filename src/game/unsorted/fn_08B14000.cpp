@@ -187,7 +187,6 @@ GT_FUNCTION(0x08B14D78u, func_08B14D78, Void, (Game &game, Ptr<u32> self)) {
 // func_08B14DAC(_, char *name, n): when name starts with the 6 characters at 0x08CB4C04 (func_08B7C6BC
 // gives 0), characters 6..n-1 are upper-cased.
 GT_FUNCTION(0x08B14DACu, func_08B14DAC, Void, (Game &game, u32, Ptr<u8> name, u32 n)) {
-    u32 answer = 0u;
     u32 differs;
     {
         GT_FRAME(0x10u);
@@ -196,7 +195,7 @@ GT_FUNCTION(0x08B14DACu, func_08B14DAC, Void, (Game &game, u32, Ptr<u8> name, u3
     if (differs != 0u || n < 7u) return;
     for (u32 i = 6u; i != n; ++i) {
         const auto c = s8(name[i]);
-        answer = static_cast<u32>(c - 97) < 26u ? 1u : 0u;
+        const u32 answer = static_cast<u32>(c - 97) < 26u ? 1u : 0u;
         if (answer != 0u) name[i] = static_cast<u8>(c - 32);
     }
 }
@@ -918,7 +917,6 @@ GT_FUNCTION(0x08B1728Cu, func_08B1728C, Void, (Game &game, Ptr<Object_08B1728C> 
 // ---- 0x08B17308: when this->+0x19DD is set, clear +0x19F0 and +0x19EC, 0x08B28C74(this + 0x1984),
 // 0x08B28C44(this + 0x1900), then the flag. v0 = the last callee's. ----
 GT_FUNCTION(0x08B17308u, func_08B17308, Word, (Game &game, Ptr<Object_08B17118> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     const u32 flag = u8_at(game, self + 0x19DDu);
     if (flag == 0u) {
@@ -927,7 +925,7 @@ GT_FUNCTION(0x08B17308u, func_08B17308, Word, (Game &game, Ptr<Object_08B17118> 
     put(game, self + 0x19F0u, 0u);
     put(game, self + 0x19ECu, 0u);
     func_08B28C74(game, self + 0x1984u);
-    result = func_08B28C44(game, self + 0x1900u);
+    const u32 result = func_08B28C44(game, self + 0x1900u);
     put8(game, self + 0x19DDu, 0u);
     return result;
 }
@@ -1023,7 +1021,6 @@ GT_FUNCTION(0x08B1753Cu, func_08B1753C, Word, (Game &game)) {
 // 0x08B28D34, and clear +0x19FC (word), +0x19DC / +0x19DD (bytes) and +0x19E4..+0x19F0 (four words).
 // v0 = the last 0x08B28D34 result (nothing after the calls writes v0).
 GT_FUNCTION(0x08B17570u, func_08B17570, Word, (Game &game, Ptr<Object_08B17118> self)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B18264_1, local_0, 0u);
     local_0.f0 = data_08D59100;
@@ -1035,7 +1032,7 @@ GT_FUNCTION(0x08B17570u, func_08B17570, Word, (Game &game, Ptr<Object_08B17118> 
     func_08B28D34(game, self + 0x192Cu);
     func_08B28D34(game, self + 0x1958u);
     func_08B28D34(game, self + 0x1984u);
-    result = func_08B28D34(game, self + 0x19B0u);
+    const u32 result = func_08B28D34(game, self + 0x19B0u);
     put(game, self + 0x19FCu, 0u);
     put8(game, self + 0x19DCu, 0u);
     put8(game, self + 0x19DDu, 0u);
@@ -1148,8 +1145,7 @@ GT_FUNCTION(0x08B17A18u, func_08B17A18, Void, (Game &)) {
 
 // func_08B17A20(this) -> the virtual +0x18.
 GT_FUNCTION(0x08B17A20u, func_08B17A20, Void, (Game &game, Ptr<Object_08B10BB4_1> self)) {
-    Ptr<Object_08B17A20_answer> answer = 0u;
-    answer = self->f0;
+    const Ptr<Object_08B17A20_answer> answer = self->f0;
     call_address(game, answer->f18, {self});
 }
 

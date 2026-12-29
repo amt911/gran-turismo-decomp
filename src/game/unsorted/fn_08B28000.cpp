@@ -413,7 +413,6 @@ GT_FUNCTION(0x08B28DE4u, func_08B28DE4, Void, (Game &game, Ptr<Object_08B28DE4> 
 // 0x08B28E38 (a0 = this, f12..f15): f13 = f15 - f14, f20 = f14, and 0x08B28E04(1) is asked with f12 = f12 - *(this + 8) - f14
 // and that f13; f20 = (f14 + its f0) * f13 is added to the float at this. v0 = this.
 GT_FUNCTION(0x08B28E38u, func_08B28E38, Word, (Game &game, Ptr<Object_08B28E38> self, float f12, float factor, float low, float high)) {
-    float kept_f0 = 0.0f;
     GT_FRAME(0x20u);
     const float next_f1 = high - low;
     const float base = self->f8;
@@ -421,7 +420,7 @@ GT_FUNCTION(0x08B28E38u, func_08B28E38, Word, (Game &game, Ptr<Object_08B28E38> 
     const float result = func_08B28E04(game, 1u, next_f0, next_f1);
     const float grown = low + result;
     const float value = self->f0;
-    kept_f0 = value + hot::psp_mul(grown, factor);
+    const float kept_f0 = value + hot::psp_mul(grown, factor);
     self->f0 = kept_f0;
     return self;
 }
@@ -450,8 +449,7 @@ GT_FUNCTION(0x08B28ED4u, func_08B28ED4, Word, (Game &game, Ptr<Object_08B28ED4> 
 
 // Adds a float to the value at a0; returns a0.
 GT_FUNCTION(0x08B28F20u, func_08B28F20, Word, (Game &game, Ptr<float> self, float f0)) {
-    float kept_f0 = 0.0f;
-    kept_f0 = *self + f0;
+    const float kept_f0 = *self + f0;
     *self = kept_f0;
     return self;
 }
@@ -573,17 +571,14 @@ GT_FUNCTION(0x08B2933Cu, func_08B2933C, Void, (Game &game, Ptr<Object_08B2933C> 
 }
 
 GT_FUNCTION(0x08B29348u, func_08B29348, Void, (Game &game, Ptr<Object_08B2933C> self)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
-    answer = self->f20 + 1u;
+    const u32 answer = self->f20 + 1u;
     self->f20 = answer;
     if (answer != 0u) return;
-    answer_2 = self->f24 + 1u;
+    const u32 answer_2 = self->f24 + 1u;
     self->f24 = answer_2;
 }
 
 GT_FUNCTION(0x08B29798u, func_08B29798, Void, (Game &game, Ptr<Object_08B2933C> self, u32 data, u32 length)) {
-    u32 answer = 0u;
     GT_FRAME(0x50u);
     const u32 stream = frame.at(0u);
     // XORs `data` with the key stream the callee leaves at frame + 0 (0x40 bytes per block); the last block may be shorter.
@@ -597,7 +592,7 @@ GT_FUNCTION(0x08B29798u, func_08B29798, Void, (Game &game, Ptr<Object_08B2933C> 
             return;
         }
         for (u32 index = 0u; index < 0x40u; ++index) {
-            answer = u8_at(game, data + index) ^ u8_at(game, stream + index);
+            const u32 answer = u8_at(game, data + index) ^ u8_at(game, stream + index);
             put8(game, data + index, answer);
         }
         data += 0x40u;
@@ -1283,8 +1278,7 @@ GT_FUNCTION(0x08B2B6CCu, func_08B2B6CC, Void, (Game &game, Ptr<Object_08AD68C8> 
 }
 
 GT_FUNCTION(0x08B2B6F4u, func_08B2B6F4, Word, (Game &game, Ptr<Object_08AD68C8> self)) {
-    u32 result = 0u;
-    result = self->f4;
+    const u32 result = self->f4;
     self->f10 = 0u;
     self->f4 = 0u;
     self->f8 = 0u;
@@ -1402,23 +1396,21 @@ GT_FUNCTION(0x08B2BA1Cu, func_08B2BA1C, Void, (Game &)) {
 
 // func_08B2BA24(this) -> the word at +0x44 minus the word at +0x3C.
 GT_FUNCTION(0x08B2BA24u, func_08B2BA24, Word, (Game &game, Ptr<Object_08B2B918> heap)) {
-    Ptr<Object_08B2BEE0_1> kept_v1 = 0u;
-    kept_v1 = pointer_cast<Object_08B2BEE0_1>(heap->f0.f28.f14);
-    return heap->f0.f28.f1C - kept_v1;
+    const Ptr<Object_08B2BEE0_1> inner = pointer_cast<Object_08B2BEE0_1>(heap->f0.f28.f14);
+    return heap->f0.f28.f1C - inner;
 }
 
 // func_08B2BA34(this, at): removes the 8-byte entry `at` from the array whose start is at +0x44
 // (func_08B79BAC moves the earlier entries up), one less at +0x48.
 GT_FUNCTION(0x08B2BA34u, func_08B2BA34, Void, (Game &game, Ptr<Object_08B2B918> self, Ptr<Object_08B2BA34_1> a1)) {
-    u32 kept_v1 = 0u;
     const Ptr<Object_08B2B9BC_entries> start = self->f0.f28.f1C;
     self->f0.f28.f1C = start + 8u;
     {
         GT_FRAME(0x10u);
         gt_libc_memmove(game, address_of(start->f8), pointer_cast<u8>(start), (a1 - start) & ~7u);
     }
-    kept_v1 = self->f0.f28.f20 - 1u;
-    self->f0.f28.f20 = kept_v1;
+    const u32 value = self->f0.f28.f20 - 1u;
+    self->f0.f28.f20 = value;
 }
 
 // func_08B2BA7C(this) -> a new 8-byte entry {id, 0} inserted in order for the next free id (+0x28, skipping
@@ -1460,9 +1452,8 @@ GT_FUNCTION(0x08B2BB10u, func_08B2BB10, Void, (Game &game, Ptr<Object_08B2BB10> 
 
 // When the word +0x48 is set: func_08B2BB74(self), then a tail jump to func_08B2BB44(self).
 GT_FUNCTION(0x08B2BC5Cu, func_08B2BC5C, Void, (Game &game, Ptr<Object_08B2B918> self)) {
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = self->f0.f28.f20;
+    const u32 answer = self->f0.f28.f20;
     if (answer == 0u) return;
     func_08B2BB74(game, self);
     func_08B2BB44(game, self);
@@ -1522,7 +1513,6 @@ GT_FUNCTION(0x08B2BD78u, func_08B2BD78, Word, (Game &game, Ptr<Object_08B2BD78> 
 // address order). A node at least a1 + 8 bytes big is split: the block is taken from its front and the rest stays listed after it. Otherwise
 // the whole node is unlinked. v0 is the node, or 0 when no node is big enough.
 GT_FUNCTION(0x08B2BDB8u, func_08B2BDB8, Word, (Game &game, Ptr<Object_08B2B918> owner, u32 size)) {
-    Ptr<Object_08B2BEE0_1> result = 0u;
     Ptr<Object_08B2BEE0_1> node = pointer_cast<Object_08B2BEE0_1>(owner->f0.f28.f10);
     if (node == 0u) {
         return 0u;
@@ -1557,7 +1547,7 @@ GT_FUNCTION(0x08B2BDB8u, func_08B2BDB8, Word, (Game &game, Ptr<Object_08B2B918> 
         node->f0 = size;
         rest->f0 = remainder_size;
     }
-    result = node;
+    const Ptr<Object_08B2BEE0_1> result = node;
     if (prev == 0u) owner->f0.f28.f10 = pointer_cast<Object_08B34748_answer>(next);
     else prev->f4 = next;
     return result;

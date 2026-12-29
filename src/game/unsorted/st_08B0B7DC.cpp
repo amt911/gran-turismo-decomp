@@ -58,10 +58,9 @@ GT_FUNCTION(0x08B0DAB8u, func_08B0DAB8, Word, (Game &game)) {
 
 // Destroys the object in field +0x90 of `self` (0x08B2E28C) and clears the field; v0 keeps the old pointer unless the callee changes it.
 GT_FUNCTION(0x08B103ECu, func_08B103EC, Word, (Game &game, Ptr<Object_08B103EC> self)) {
-    Ptr<u32> result = 0u;
     GT_FRAME(0x10u);
     const Ptr<u32> object = self->f64.f2C.f0;
-    result = object;
+    Ptr<u32> result = object;
     if (object != 0u) {
         result = func_08B2E28C(game, pointer_cast<Object_08B2E1AC>(object));
         self->f64.f2C.f0 = 0u;

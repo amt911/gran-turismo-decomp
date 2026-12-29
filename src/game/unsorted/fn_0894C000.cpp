@@ -677,9 +677,8 @@ GT_FUNCTION(0x0894E678u, func_0894E678, Void, (Game &game)) {
     state->f0 = selected;
     state->f4 = base->f13A;
     Ptr<float> out = table_08CF2F14;
-    u32 last = 0u;
     for (u32 entry = pointer_cast<Object_08BDFFB0>(data_08CDE643); entry != data_08CDE645; ++entry) {
-        last = *Ptr<u8>{entry};
+        const u32 last = *Ptr<u8>{entry};
         const u32 green = Ptr<u8>{entry}[2u];
         const u32 blue = Ptr<u8>{entry}[4u];
         if (last == 0u) selected = 0u;

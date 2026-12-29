@@ -1837,9 +1837,8 @@ GT_FUNCTION(0x08BBBCF8u, func_08BBBCF8, Void, (Game &game, Ptr<Object_08BBB6C8> 
 }
 
 GT_FUNCTION(0x08BBBD08u, func_08BBBD08, Word, (Game &game, Ptr<Object_08BBB988> self)) {
-    Ptr<Object_08889D4C_1> kept_v1 = 0u;
-    kept_v1 = word(game, self + 0x4u);
-    return static_cast<u32>(static_cast<s32>(self->f4.f4 - kept_v1) >> 2);
+    const Ptr<Object_08889D4C_1> inner = word(game, self + 0x4u);
+    return static_cast<u32>(static_cast<s32>(self->f4.f4 - inner) >> 2);
 }
 
 GT_FUNCTION(0x08BBBE24u, func_08BBBE24, Void, (Game &game, Ptr<Object_088FA314> self)) {
@@ -1866,23 +1865,16 @@ GT_FUNCTION(0x08BBBE8Cu, func_08BBBE8C, Word, (Game &, u32 first)) {
 }
 
 GT_FUNCTION(0x08BBBE94u, func_08BBBE94, Float, (Game &game, Ptr<Object_08BAE2B0> self, Ptr<Object_08BAE2B0> object)) {
-    float answer_3 = 0.0f;
-    float answer_2 = 0.0f;
-    float answer = 0.0f;
-    float kept_f4 = 0.0f;
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    answer = object->f0;
-    kept_f2 = self->f0;
-    kept_f1 = self->f4;
-    kept_f4 = object->f4;
+    const float answer = object->f0;
+    float kept_f2 = self->f0;
+    float kept_f1 = self->f4;
+    const float kept_f4 = object->f4;
     kept_f2 = hot::psp_mul(kept_f2, answer);
-    kept_f3 = object->f8;
+    const float kept_f3 = object->f8;
     kept_f1 = hot::psp_mul(kept_f1, kept_f4);
-    answer_2 = self->f8;
+    const float answer_2 = self->f8;
     kept_f2 = kept_f2 + kept_f1;
-    answer_3 = hot::psp_mul(answer_2, kept_f3);
+    const float answer_3 = hot::psp_mul(answer_2, kept_f3);
     return kept_f2 + answer_3;
 }
 
@@ -1892,14 +1884,11 @@ GT_FUNCTION(0x08BBBEC4u, func_08BBBEC4, Float, (Game &game, Ptr<Object_08BAE2B0>
 
 // func_08BBBECC(out, v, s): out = v x *s (three floats).
 GT_FUNCTION(0x08BBBECCu, func_08BBBECC, Void, (Game &game, Ptr<Vector3> out, Ptr<Vector3> v, Ptr<float> a2)) {
-    float kept_f0 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
     const float s = *a2;
-    kept_f2 = s;
-    kept_f1 = hot::psp_mul(s, v->x);
+    float kept_f2 = s;
+    float kept_f1 = hot::psp_mul(s, v->x);
     out->x = kept_f1;
-    kept_f0 = hot::psp_mul(s, v->y);
+    const float kept_f0 = hot::psp_mul(s, v->y);
     out->y = kept_f0;
     kept_f1 = v->z;
     kept_f2 = hot::psp_mul(s, kept_f1);

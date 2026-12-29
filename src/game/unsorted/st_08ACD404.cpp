@@ -55,14 +55,13 @@ GT_FUNCTION(0x08ACD404u, func_08ACD404, Void, (Game &game, Ptr<Object_08ACCB50>,
 // Drains the object's (a1) queue: each pass reads the +0xEC/+0xED flags under the +0x80 lock, and while the first is set
 // advances 0x08B2450C, runs 0x08AF0A74 / 0x08AF0B78 and decays +0xD8 by +0xDC (never below zero).
 GT_FUNCTION(0x08ACE5CCu, func_08ACE5CC, Word, (Game &game, u32, Ptr<Object_08ACE5CC_1> self)) {
-    u32 result = 0u;
     const u32 lock = self + 0x80u;
     GT_FRAME(0x2030u);
     for (;;) {
         gt_libc_page_heap_heap_lock(game, lock);
         const u32 active = self->f28.fC5;
         const u32 armed = u8_at(game, self + 0xECu);
-        result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
+        const u32 result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
         if (active == 0u) return result;
         if (armed != 0u) func_08B28C44(game, address_of(self->f28));
         const u32 advance = func_08B2450C(game, word(game, self + 0xA8u));
@@ -145,10 +144,9 @@ GT_FUNCTION(0x08AD343Cu, func_08AD343C, Word, (Game &game, Ptr<Object_08AD343C> 
 // the byte self[0x64 + i] is the index of the first earlier record with the same key, or a new number stored in the
 // next word of the array at self + 0x84 with a fresh 0x08ADB508(key) object. Returns 1 while more remain, else 0.
 GT_FUNCTION(0x08AD5CE8u, func_08AD5CE8, Word, (Game &game, Ptr<Object_08AD5834> self, Ptr<Object_08AD5CE8_1> table, u32 second, u32 third, u32, u32, u32, u32)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     func_08AD5834(game, self);
-    result = func_08AD8334(game, pointer_cast<Object_08AD7CC0>(self), table, second, third);
+    u32 result = func_08AD8334(game, pointer_cast<Object_08AD7CC0>(self), table, second, third);
     s32 total = signed_of(self->f28);
     if (total <= 0) return result;
     Ptr<u32> output = address_of(self->f84[0u]);

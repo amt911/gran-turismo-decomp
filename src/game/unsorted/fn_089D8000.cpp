@@ -45,11 +45,9 @@ GT_FUNCTION(0x089D8380u, func_089D8380, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089D8388u, func_089D8388, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF5294 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF5294 = result;
     return result;
 }
 
@@ -76,14 +74,12 @@ GT_FUNCTION(0x089D83B8u, func_089D83B8, Word, (Game &game, Ptr<Object_089D83B8> 
 }
 
 GT_FUNCTION(0x089D83F4u, func_089D83F4, Float, (Game &game, Ptr<Object_089D83F4> self)) {
-    u32 answer = 0u;
-    answer = self->f8C;
+    const u32 answer = self->f8C;
     return float_at(game, self + (answer == 0u ? 0x84u : 0x88u));
 }
 
 GT_FUNCTION(0x089D8410u, func_089D8410, Float, (Game &game, Ptr<Object_089D83F4> self)) {
-    u32 answer = 0u;
-    answer = self->f8C;
+    const u32 answer = self->f8C;
     return float_at(game, self + (answer == 0u ? 0x88u : 0x84u));
 }
 
@@ -372,14 +368,12 @@ GT_FUNCTION(0x089D9D2Cu, func_089D9D2C, Word, (Game &game, Ptr<Object_089D83F4> 
 
 // func_089D9E30(this): func_089D9B88(this, the float at +0x9C), then +0xA0 = the word at +0x80.
 GT_FUNCTION(0x089D9E30u, func_089D9E30, Word, (Game &game, Ptr<Object_089D83F4> self)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     {
         GT_FRAME(0x10u);
         (void)func_089D9B88(game, self, self->f9C);
     }
-    answer = self->f80; result = answer;
-    self->fA0 = answer;
+    const u32 result = self->f80;
+    self->fA0 = result;
     return result;
 }
 
@@ -620,11 +614,9 @@ GT_FUNCTION(0x089DA8BCu, func_089DA8BC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089DA8C4u, func_089DA8C4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF5330 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF5330 = result;
     return result;
 }
 

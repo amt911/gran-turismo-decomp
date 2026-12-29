@@ -69,13 +69,11 @@ GT_FUNCTION(0x08C709A4u, func_08C709A4, Void, (Game &game, Ptr<Object_08C709A4> 
 }
 
 GT_FUNCTION(0x08C709B8u, func_08C709B8, Void, (Game &game, Ptr<Object_08C6FF80> self)) {
-    Ptr<Object_08C6FF80> answer = 0u;
-    u32 kept_v1 = 0u;
     self->f0 = methods_08CDBD94;
-    kept_v1 = methods_08CDB088;
-    answer = self;
+    const u32 value = methods_08CDB088;
+    const Ptr<Object_08C6FF80> answer = self;
     const Ptr<Object_08B6534C> next_a0 = address_of(self->f4);
-    answer->f4.f0 = kept_v1;
+    answer->f4.f0 = value;
     func_08B6543C(game, next_a0);
 }
 
@@ -248,7 +246,6 @@ GT_FUNCTION(0x08C70FE8u, func_08C70FE8, Word, (Game &game, Ptr<u32> object, u32 
 // bits 4; ready without one, or not ready with none, sets bit 1; both go through 0x08C54CFC(base, bits | [base + 0x14]). When the flag word at base + 0xC has
 // the bit 0x2000 and 0x08B62318() answers 0, the virtual +0x18 of the object at [sentry stream base + 0x78] runs and an answer of -1 sets bit 1 the same way.
 GT_FUNCTION(0x08C71F74u, func_08C71F74, Word, (Game &game, Ptr<u32> stream, u32 value)) {
-    Ptr<u32> result = 0u;
     GT_FRAME(0x20u);
     const auto virtual_base = [&](Ptr<u32> object) { return object + word(game, *object - 0xCu); };
     func_08C70314(game, frame.at(0u), stream);
@@ -267,7 +264,7 @@ GT_FUNCTION(0x08C71F74u, func_08C71F74, Word, (Game &game, Ptr<u32> stream, u32 
         error_bits = 1u;
         failed = true;
     }
-    result = stream;
+    Ptr<u32> result = stream;
     if (failed) {
         const Ptr<Object_08C71F74_base> base = virtual_base(stream);
         func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), error_bits | base->f14);
@@ -641,10 +638,9 @@ GT_FUNCTION(0x08C72FBCu, func_08C72FBC, Word, (Game &)) {
 
 // Next byte of a buffered stream; the virtual refill (slot +0x28) when it is empty.
 GT_FUNCTION(0x08C7303Cu, func_08C7303C, Word, (Game &game, Ptr<Object_08C7303C> self)) {
-    u32 result = 0u;
     const Ptr<Object_08C7303C_cursor> cursor = self->f8;
     if (cursor < self->fC) {
-        result = cursor->f0;
+        const u32 result = cursor->f0;
         self->f8 = cursor + 1u;
         return result;
     }

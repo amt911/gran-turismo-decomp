@@ -385,13 +385,11 @@ GT_FUNCTION(0x08955284u, func_08955284, Float, (Game &game, Ptr<Car> self)) {
 // func_08955290(this, float out[3]): (0, -y, -x) from the floats x at +0x70 and y at +0x74 of the object
 // at +0xC.
 GT_FUNCTION(0x08955290u, func_08955290, Void, (Game &game, Ptr<Car> self, Ptr<Object_08955290_1> out)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
     const Ptr<CarRecord> object = self->record;
     out->f0 = 0u;
-    kept_f0 = std::bit_cast<float>(object->f74 ^ 0x80000000u);
+    const float kept_f0 = std::bit_cast<float>(object->f74 ^ 0x80000000u);
     out->f4 = std::bit_cast<u32>(kept_f0);
-    kept_f1 = std::bit_cast<float>(bits(object->f70) ^ 0x80000000u);
+    const float kept_f1 = std::bit_cast<float>(bits(object->f70) ^ 0x80000000u);
     out->f8 = std::bit_cast<u32>(kept_f1);
 }
 
@@ -542,9 +540,8 @@ GT_FUNCTION(0x089554C8u, func_089554C8, Word, (Game &game, Ptr<Car> self)) {
 // func_08955540(this) -> the signed state byte +0x732 of +0x8, or -1 when it is 1 but the record at +0x270
 // of +0xC is busy (its byte +0x10 is 1, or func_0895BBA4 / func_0893EB40 say so).
 GT_FUNCTION(0x08955540u, func_08955540, Word, (Game &game, Ptr<Car> self)) {
-    u32 result = 0u;
     const auto state = static_cast<u32>(static_cast<s32>(static_cast<s8>(self->state->f732)));
-    result = state;
+    const u32 result = state;
     if (state != 1u) return result;
     const Ptr<Object_0893EB08> record = address_of(self->record->f270);
     GT_FRAME(0x10u);
@@ -618,9 +615,8 @@ GT_FUNCTION(0x0895579Cu, func_0895579C, Word, (Game &game, Ptr<Object_0895579C> 
 }
 
 GT_FUNCTION(0x089557ACu, func_089557AC, Word, (Game &game, Ptr<Object_089557AC> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f8;
-    return (u8_at(game, kept_v1 + 0x74Bu) >> 1) & 1u;
+    const u32 value = self->f8;
+    return (u8_at(game, value + 0x74Bu) >> 1) & 1u;
 }
 
 // func_089557BC(this) -> bit 2 of this->ptr8's byte at +0x74B.
@@ -683,8 +679,7 @@ GT_FUNCTION(0x08955990u, func_08955990, Word, (Game &game, Ptr<Car> self)) {
 }
 
 GT_FUNCTION(0x089559B8u, func_089559B8, Void, (Game &game, Ptr<Car> self, float value)) {
-    Ptr<CarState> answer = 0u;
-    answer = self->state;
+    const Ptr<CarState> answer = self->state;
     answer->f4FC = value;
 }
 
@@ -955,8 +950,7 @@ GT_FUNCTION(0x0895711Cu, func_0895711C, Float, (Game &game, Ptr<Car> self, Ptr<u
 }
 
 GT_FUNCTION(0x08957148u, func_08957148, Void, (Game &game, Ptr<Car> self)) {
-    Ptr<CarState> answer = 0u;
-    answer = self->state;
+    const Ptr<CarState> answer = self->state;
     answer->f737 = 0u;
 }
 

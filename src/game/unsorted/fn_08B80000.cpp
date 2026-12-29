@@ -290,13 +290,10 @@ GT_FUNCTION(0x08B815DCu, func_08B815DC, Word, (Game &, u32 a0)) {
 }
 
 GT_FUNCTION(0x08B815E4u, func_08B815E4, Word, (Game &game, Ptr<Object_08B815E4> self)) {
-    u32 result = 0u;
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    answer = static_cast<u32>(std::countr_zero(kept_v1)); result = answer;
-    kept_v1 = kept_v1 >> ((answer & 31u));
-    self->f0 = kept_v1;
+    u32 value = self->f0;
+    const u32 result = static_cast<u32>(std::countr_zero(value));
+    value = value >> ((result & 31u));
+    self->f0 = value;
     return result;
 }
 
@@ -516,11 +513,11 @@ GT_FUNCTION(0x08B823C4u, func_08B823C4, Void, (Game &)) {
 
 // Runs the constructor table backwards until its -1 terminator.
 GT_FUNCTION(0x08B823CCu, func_08B823CC, Word, (Game &game)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     u32 slot = 0x08C7C268u - 4u;
     u32 function = *Ptr<u32>{slot};
-    low_word_before(game, 0x08C7C268u); result = 0x08C7C268u;
+    low_word_before(game, 0x08C7C268u);
+    u32 result = 0x08C7C268u;
     while (function != 0xFFFFFFFFu) {
         slot -= 4u;
         result = call_address(game, function, {function}).v0;

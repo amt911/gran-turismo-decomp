@@ -41,11 +41,9 @@ GT_FUNCTION(0x08A1C0BCu, func_08A1C0BC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A1C0C4u, func_08A1C0C4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6444 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6444 = result;
     return result;
 }
 
@@ -233,7 +231,6 @@ GT_FUNCTION(0x08A1C704u, MUsbPspCommPSP_beginUSBExportData, Void, (Game &game, u
 // Setup of the object at self: vtable, a sub-object from func_08B62344(1) at +0x14, and a one-time registration of a
 // vtable at 0x08D77120 that is written (and func_08B64494 called) only while the flag byte at 0x08D77118 is zero.
 GT_FUNCTION(0x08A1C8A8u, func_08A1C8A8, Word, (Game &game, Ptr<Object_08A1C49C> self)) {
-    u32 result = 0u;
     constexpr u32 kHi0x08D7 = 0x08D70000u;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
@@ -242,7 +239,7 @@ GT_FUNCTION(0x08A1C8A8u, func_08A1C8A8, Word, (Game &game, Ptr<Object_08A1C49C> 
     self->f14 = sub;
     const u32 flag = static_cast<u32>(g_08D77118);
     const Ptr<Object_08C1919C> slot = &g_08D77120;
-    result = kHi0x08D7;
+    u32 result = kHi0x08D7;
     if (flag == 0u) {
         const u32 registered = static_cast<u32>(func_08B6441C(game, &g_08D77118)); result = registered;
         if (registered != 0u) {
@@ -279,11 +276,9 @@ GT_FUNCTION(0x08A1CADCu, func_08A1CADC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A1CAE4u, func_08A1CAE4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6460 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6460 = result;
     return result;
 }
 

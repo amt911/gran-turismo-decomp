@@ -105,10 +105,9 @@ GT_FUNCTION(0x088BAE08u, func_088BAE08, Void, (Game &game, Ptr<Object_088BAE08> 
     }
 
     // Three percentages for the entries of type 0x20; 1.0 otherwise.
-    u32 last = 0u;
     for (u32 i = 0u; i < 3u; ++i) {
         object->f7C[i] = 1.0f;
-        last = record[27u];
+        u32 last = record[27u];
         if (last != 0x20u) continue;
         last = record[i + 32u];
         if (last != 0u && last != 100u) object->f7C[i] = static_cast<float>(last) / 100.0f;

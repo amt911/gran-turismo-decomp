@@ -1003,14 +1003,14 @@ GT_FUNCTION(0x088A3718u, func_088A3718, Word, (Game &game, Ptr<Object_088A3654> 
 }
 
 GT_FUNCTION(0x088A3794u, func_088A3794, Word, (Game &game, Ptr<Object_088A3654> a0)) {
-    const Ptr<Object_088AA698> next_a0 = a0 + (0x270u);
+    const Ptr<Object_088AA698> next_a0 = a0 + 0x270u;
     {
-                      GT_FRAME(0x10u);
-                      {
-                          const u32 result = func_088AA6C8(game, next_a0);
-                          return result;
-                      }
-                  }
+        GT_FRAME(0x10u);
+        {
+            const u32 result = func_088AA6C8(game, next_a0);
+            return result;
+        }
+    }
 }
 
 // func_088A3844(this) -> 1 when this->ptr18 exists and the byte at +2 of its ptr8 is set.

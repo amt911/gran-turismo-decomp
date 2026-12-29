@@ -369,11 +369,9 @@ GT_FUNCTION(0x089C16F4u, func_089C16F4, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089C16FCu, func_089C16FC, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF4DA4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF4DA4 = result;
     return result;
 }
 
@@ -659,7 +657,6 @@ GT_FUNCTION(0x089C2370u, func_089C2370, Void, (Game &game, u32, u32 source, s32 
     u32 table = Ptr<Object_089C2370_object_v2>(object)->f0;
     const float answer_2 = call_pointer(game, Ptr<Object_089C2370_table_v2>(table)->f54, {object}).f0;
     object = arguments->f8;
-    const float x = answer_2;
     if (object == 0u) gt_core_null_object_check(game);
     table = Ptr<Object_089C2370_object_v3>(object)->f0;
     const float answer_3 = call_pointer(game, Ptr<Object_089C2370_table_v3>(table)->f54, {object}).f0;
@@ -667,7 +664,7 @@ GT_FUNCTION(0x089C2370u, func_089C2370, Void, (Game &game, u32, u32 source, s32 
     const float height = local_C;
     const float width = local_8;
     widget = holder;
-    local_10.x = x;
+    local_10.x = answer_2;
     local_10.z = width;
     local_10.w = height;
     if (widget == 0u) gt_core_null_object_check(game);
@@ -792,11 +789,9 @@ GT_FUNCTION(0x089C35F0u, func_089C35F0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089C35FCu, func_089C35FC, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF4E40 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF4E40 = result;
     return result;
 }
 

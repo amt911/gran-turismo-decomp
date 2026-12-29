@@ -290,12 +290,8 @@ GT_FUNCTION(0x08A26B98u, func_08A26B98, Void, (Game &game, Ptr<u32> self)) {
 
 // Calls 08B28DCC on self, then clears its fields: words at +0x28, +0x30, +0x34, bytes at +0x2C and +0x2D.
 GT_FUNCTION(0x08A26D68u, func_08A26D68, Word, (Game &game, Ptr<Object_08A26D68> self)) {
-    u32 returned = 0u;
     GT_FRAME(0x10u);
-    {
-        const u32 result = func_08B28DCC(game, address_of(self->f0));
-        returned = result;
-    }
+    const u32 returned = func_08B28DCC(game, address_of(self->f0));
     self->f0.f28.fC = 0u;
     self->f0.f28.f0 = 0u;
     put8(game, self + 0x2Cu, 0u);

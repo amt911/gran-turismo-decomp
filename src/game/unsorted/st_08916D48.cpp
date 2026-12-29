@@ -58,8 +58,7 @@ GT_FUNCTION(0x089260C8u, func_089260C8, Word, (Game &game, Ptr<Object_089260C8> 
 GT_FUNCTION(0x089277BCu, func_089277BC, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
-    const Ptr<Object_089277BC_answer> answer = func_089277B4(game, self);
-    const Ptr<Object_089277BC_answer> object = answer;
+    const Ptr<Object_089277BC_answer> object = func_089277B4(game, self);
     const Ptr<Object_089277BC_table> table = object->f0;
     const u32 target = table->f8;
     frame.close();

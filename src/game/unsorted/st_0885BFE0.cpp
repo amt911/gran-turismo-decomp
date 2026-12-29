@@ -90,8 +90,7 @@ GT_FUNCTION(0x0885E25Cu, func_0885E25C, Word, (Game &game, u32 first, u32 second
 // Registration (selector 1) or destruction (selector 0) of the script bindings at 0x08CE2D7C / 0x08CE2D90, only for
 // priority 0xFFFF; tail-calls 0x08B88CD4 or 0x08B88DAC, and returns 1 otherwise.
 GT_FUNCTION(0x0885E360u, func_0885E360, Word, (Game &game, u32 selector, u32 priority)) {
-    u32 result = 0u;
-    result = 1u;
+    u32 result = 1u;
     if (selector == 1u) {
         if (priority == 0xFFFFu) {
             {

@@ -301,12 +301,10 @@ GT_FUNCTION(0x088B480Cu, func_088B480C, Word, (Game &game, Ptr<Object_088B4398> 
 
 // Copies two floats of the object at +0x28 to the destination.
 GT_FUNCTION(0x088B4860u, func_088B4860, Void, (Game &game, Ptr<Object_088B4398> self, Ptr<Object_088B4860_1> out)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
     const Ptr<Object_088B44EC_result> source = self->f4.f24;
-    kept_f0 = source->f3C;
+    const float kept_f0 = source->f3C;
     out->f0 = kept_f0;
-    kept_f1 = source->f40;
+    const float kept_f1 = source->f40;
     out->f4 = kept_f1;
 }
 
@@ -411,7 +409,6 @@ GT_FUNCTION(0x088B4AE8u, func_088B4AE8, Void, (Game &game, Ptr<Object_088B4894> 
 // 0x088B4CF4 (a0 = self): clears the object's words and the three 0x48-byte rows at +0x304 (their +0x40 word), then
 // 0x088B5D24(self + 0x260) with the loop's last row in a1 and -1 in a2 and a3; v0 = its answer.
 GT_FUNCTION(0x088B4CF4u, func_088B4CF4, Word, (Game &game, Ptr<Object_088B4398> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     self->f0 = methods_08CC31B8;
     self->f4.f0 = 0u;
@@ -425,7 +422,7 @@ GT_FUNCTION(0x088B4CF4u, func_088B4CF4, Word, (Game &game, Ptr<Object_088B4398> 
     for (u32 i = 0u; i < 3u; ++i, ++row) row->f40 = 0u;
     const Ptr<Object_088B4CF4_record> record = address_of(self->f260);
     record->f188 = 0u;
-    result = func_088B5D24(game, address_of(record->f0));
+    const u32 result = func_088B5D24(game, address_of(record->f0));
     record->f198 = 0u;
     record->f18C = 0u;
     self->f3FC.f0 = 0u;
@@ -502,10 +499,8 @@ GT_FUNCTION(0x088B5D30u, func_088B5D30, Void, (Game &game, Ptr<Object_088B5D30> 
 
 // func_088B5D38(a, b) -> whether a's float at +0x44 is below b's (a sort predicate).
 GT_FUNCTION(0x088B5D38u, func_088B5D38, Word, (Game &game, Ptr<Object_088B5D38> self, Ptr<Object_088B5D38_1> object)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = self->f44;
-    kept_f0 = object->f44;
+    const float kept_f1 = self->f44;
+    const float kept_f0 = object->f44;
     return kept_f1 < kept_f0 ? 1u : 0u;
 }
 
@@ -517,15 +512,13 @@ GT_FUNCTION(0x088B5D64u, func_088B5D64, Void, (Game &)) {
 
 // func_088B5D6C(a, b) -> whether the halfwords *a and *b are equal.
 GT_FUNCTION(0x088B5D6Cu, func_088B5D6C, Word, (Game &game, Ptr<u16> a0, Ptr<u16> a1)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = *a1;
-    return *a0 == kept_v1 ? 1u : 0u;
+    const u32 value = *a1;
+    return *a0 == value ? 1u : 0u;
 }
 
 GT_FUNCTION(0x088B5D80u, func_088B5D80, Word, (Game &game, Ptr<u16> a0, Ptr<u16> a1)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = *a1;
-    return (*a0 ^ kept_v1) != 0u ? 1u : 0u;
+    const u32 value = *a1;
+    return (*a0 ^ value) != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x088B5D94u, func_088B5D94, Void, (Game &game, Ptr<Object_088B5D30> self)) {
@@ -967,7 +960,6 @@ GT_FUNCTION(0x088B75D0u, func_088B75D0, Void, (Game &game, Ptr<Object_088B6758> 
 // 0 after the first null answer, 0x088B75D8's result when the list is empty, and found + 8 * (count/2 - 1) after a
 // reversal.
 GT_FUNCTION(0x088B7F74u, func_088B7F74, Word, (Game &game, Ptr<Object_088B723C> self, Ptr<Object_088B7F74_1> other, Ptr<Object_088B7F74_1> third)) {
-    u32 result = 0u;
     GT_FRAME(0x30u);
     const float plane_x = self->f20;
     const float plane_y = self->f24;
@@ -1011,7 +1003,7 @@ GT_FUNCTION(0x088B7F74u, func_088B7F74, Word, (Game &game, Ptr<Object_088B723C> 
     if (found == 0u) {
         return 0u;
     }
-    result = func_088B75D8(game, found, address_of(other->f28), address_of(third->f28), address_of(self->f40));
+    u32 result = func_088B75D8(game, found, address_of(other->f28), address_of(third->f28), address_of(self->f40));
 
     const Ptr<Object_088B5ED4> count = found->f40;
     if (count == 0u) {

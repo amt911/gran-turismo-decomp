@@ -154,11 +154,9 @@ GT_FUNCTION(0x08841738u, func_08841738, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08841744u, func_08841744, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CE2C38 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CE2C38 = result;
     return result;
 }
 
@@ -370,7 +368,6 @@ GT_FUNCTION(0x088420B0u, func_088420B0, Word, (Game &game, u32 target, u32 sourc
 // --- the indexed table readers ---
 // Every call keeps v1 / f0 as well: the exit values are the last callee's. `wsbw` reverses the four bytes of the table word.
 GT_FUNCTION(0x08842604u, MReplayInfo_getTotalTime, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_08842604_3> holder)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x30u);
     const u32 handle = frame.at(0u) + 4u;
     func_088418B4(game, handle, source);
@@ -380,16 +377,16 @@ GT_FUNCTION(0x08842604u, MReplayInfo_getTotalTime, Word, (Game &game, u32 text, 
     gt_core_holder_destroy(game, handle);
     const u32 table = func_0888EB9C(game, pointer_cast<Object_0888EB9C>(object));
     u32 index = func_0888EB74(game, object);
-    kept_v1 = index;
+    u32 loaded = index;
     if (static_cast<s32>(count) > 0) {
         const Ptr<Object_08842604_subject> subject = holder->f0;
         if (subject == 0u) gt_core_null_object_check(game);
-        kept_v1 = subject->f0;
-        index = call_pointer(game, word(game, kept_v1 + 0x3Cu), {subject}).v0;
+        loaded = subject->f0;
+        index = call_pointer(game, word(game, loaded + 0x3Cu), {subject}).v0;
     }
     if (static_cast<s32>(index) < 0) index = 0u;  // max index, 0
-    kept_v1 = table + index * 4u;
-    const u32 entry = word(game, kept_v1 + 0x78u);
+    loaded = table + index * 4u;
+    const u32 entry = word(game, loaded + 0x78u);
     const u32 value = (entry << 24) | ((entry & 0x0000FF00u) << 8) | ((entry >> 8) & 0x0000FF00u) | (entry >> 24);
     adhoc_new_integer_object(game, frame.at(0u), value);
     if (text != frame.at(0u)) gt_core_holder_reset(game, text, word(game, frame.at(0u)));
@@ -399,7 +396,6 @@ GT_FUNCTION(0x08842604u, MReplayInfo_getTotalTime, Word, (Game &game, u32 text, 
 // --- the indexed table readers ---
 // As indexed_byte_text, with the table word at +0x88 byte-swapped whole (`wsbw`) before it is appended.
 GT_FUNCTION(0x08842704u, MReplayInfo_getBestTime, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_08842704_3> holder)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x30u);
     const u32 buffer = frame.at(0u);
     const Ptr<u32> handle = buffer + 4u;
@@ -413,8 +409,8 @@ GT_FUNCTION(0x08842704u, MReplayInfo_getBestTime, Word, (Game &game, u32 text, u
     if (static_cast<s32>(count) > 0) {
         const Ptr<Object_08842704_subject> subject = holder->f0;
         if (subject == 0u) gt_core_null_object_check(game);
-        kept_v1 = subject->f0;
-        index = call_pointer(game, word(game, kept_v1 + 0x3Cu), {subject}).v0;
+        const u32 value = subject->f0;
+        index = call_pointer(game, word(game, value + 0x3Cu), {subject}).v0;
     }
     if (static_cast<s32>(index) < 0) index = 0u;
     const u32 entry = table->f88[index];
@@ -601,11 +597,9 @@ GT_FUNCTION(0x088433C0u, func_088433C0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x088433CCu, func_088433CC, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CE2C54 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CE2C54 = result;
     return result;
 }
 

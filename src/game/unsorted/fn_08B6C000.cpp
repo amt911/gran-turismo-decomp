@@ -869,12 +869,9 @@ GT_FUNCTION(0x08B6ECB0u, func_08B6ECB0, Word, (Game &, float f0)) {
 }
 
 GT_FUNCTION(0x08B6EE30u, func_08B6EE30, Float, (Game &, float constant, float f1)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = bits_of(constant) & 0x7FFFFFFFu;
-    kept_v1 = bits_of(f1) & 0x80000000u;
-    answer_2 = answer | (kept_v1);
+    const u32 answer = bits_of(constant) & 0x7FFFFFFFu;
+    const u32 value = bits_of(f1) & 0x80000000u;
+    const u32 answer_2 = answer | value;
     return std::bit_cast<float>(answer_2);
 }
 

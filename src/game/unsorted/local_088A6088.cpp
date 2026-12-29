@@ -43,12 +43,9 @@ GT_FUNCTION(0x088A6184u, func_088A6184, Word, (Game &game, u32 converted)) {
 GT_FUNCTION(0x08AB2BCCu, func_08AB2BCC, Word, (Game &game, Ptr<Object_08A70D40> object)) {
     u32 answer = 0u;
     {
-      GT_FRAME(0x10u);
-      {
-          const u32 result = func_08AB2B50(game, object);
-          answer = result;
-      }
-  }
+        GT_FRAME(0x10u);
+        answer = func_08AB2B50(game, object);
+    }
     return sext(answer, 8u);
 }
 

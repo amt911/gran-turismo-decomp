@@ -287,12 +287,11 @@ GT_FUNCTION(0x088FB728u, func_088FB728, Word, (Game &game, Ptr<float> box, Ptr<O
 // 0x088FBDC0 with (self, second, third).
 GT_FUNCTION(0x088FBE28u, func_088FBE28, Void, (Game &game, Ptr<Object_088FBC04> self, Ptr<Object_088FBDC0_1> second, u32 third)) {
     const Ptr<Object_088FBE28_slots> slots = address_of(self->f10);
-    Ptr<Object_088FBE28_slot> slot = 0u;
     {
         GT_FRAME(0x20u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
         const u32 index = func_08B1BE58(game, second->f10);
-        slot = address_of(slots->f0[index]);
+        const Ptr<Object_088FBE28_slot> slot = address_of(slots->f0[index]);
         slots->f1C = slot;
     }
     func_088FBDC0(game, pointer_cast<Object_088FBC1C>(self), second, third);

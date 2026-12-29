@@ -65,7 +65,7 @@ GT_FUNCTION(0x089E4BB8u, func_089E4BB8, Void, (Game &game, Ptr<u32> target)) {
 // orders: flag set -> +0x10 x, +0x14 y, +0x18 0, +0x1C y; clear -> +0x10 0, +0x14 y, +0x18 x, +0x1C y.
 GT_FUNCTION(0x089E4BC4u, func_089E4BC4, Void, (Game &game, Ptr<Object_089E4BC4> self, Ptr<Object_089E4BC4_1> out, u32 a2)) {
     const u32 x = self->f18;
-    const u32 next_a2 = a2 & (0xFFu);
+    const u32 next_a2 = a2 & 0xFFu;
     const u32 y = self->f1C;
     out->f0 = 0u;
     out->f4 = 0u;
@@ -128,11 +128,9 @@ GT_FUNCTION(0x089E4D18u, func_089E4D18, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089E4D24u, func_089E4D24, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF564C = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF564C = result;
     return result;
 }
 
@@ -162,29 +160,22 @@ GT_FUNCTION(0x089E4DB4u, func_089E4DB4, Void, (Game &game, u32 self, Ptr<Object_
 
 // func_089E4E28 with other constants:
 GT_FUNCTION(0x089E4E14u, func_089E4E14, Float, (Game &game, Ptr<Object_089E4E14> self)) {
-    float answer = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = self->f154;
-    kept_f2 = self->f160;
-    answer = static_cast<float>(static_cast<s32>(bits_of(kept_f1)));
+    const float kept_f1 = self->f154;
+    const float kept_f2 = self->f160;
+    const float answer = static_cast<float>(static_cast<s32>(bits_of(kept_f1)));
     return hot::psp_mul(kept_f2, answer);
 }
 
 GT_FUNCTION(0x089E4E28u, func_089E4E28, Float, (Game &game, Ptr<Object_089699D8> self)) {
-    float answer = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = self->f150.f8[0u].f0;
-    kept_f2 = self->f150.f14;
-    answer = static_cast<float>(static_cast<s32>(bits_of(kept_f1)));
+    const float kept_f1 = self->f150.f8[0u].f0;
+    const float kept_f2 = self->f150.f14;
+    const float answer = static_cast<float>(static_cast<s32>(bits_of(kept_f1)));
     return hot::psp_mul(kept_f2, answer);
 }
 
 // Product of two fields.
 GT_FUNCTION(0x089E4E8Cu, func_089E4E8C, Word, (Game &game, Ptr<Object_089E4E8C> self)) {
-    u32 result = 0u;
-    result = self->f154 * self->f158;
+    const u32 result = self->f154 * self->f158;
     self->f158;
     return result;
 }

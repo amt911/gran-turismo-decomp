@@ -25,27 +25,21 @@ u32 sext(u32 value, unsigned bits) {
 // 0x089106A4: fills five rows of 24 floats, 0x60 bytes apart from 0x08CE9FA8 (row r reads the signed bytes from 0x08CDD81C + 0x18 r). An entry is 0
 // when its byte is below -99 (v0 then 1), else 0x08B84954(byte * 0.05 * 2.302585) and that call's f0 (v0 is the callee's).
 GT_FUNCTION(0x089106A4u, func_089106A4, Void, (Game &game)) {
-    float answer = 0.0f;
-    float kept_f21 = 0.0f;
-    float kept_f20 = 0.0f;
     GT_FRAME(0x40u);
-    kept_f21 = std::bit_cast<float>(0x3D4CCCCDu);
-    kept_f20 = std::bit_cast<float>(0x40135D8Eu);
+    const float kept_f21 = std::bit_cast<float>(0x3D4CCCCDu);
+    const float kept_f20 = std::bit_cast<float>(0x40135D8Eu);
     for (u32 row = 0; row < 5; ++row) {
         u32 source = data_08CDD81C + row * 0x18u;
         Ptr<float> entry = data_08CE9FA8 + row * 0x60u;
         for (u32 column = 0; column < 0x18u; ++column) {
             const s32 value = static_cast<s32>(sext(*Ptr<u8>{source}, 8));
             ++source;
-            answer = 0.0f;
+            float answer = 0.0f;
             if (value >= -99) {
                 const float next_f0 = static_cast<float>(value);
                 const float next_f0_2 = next_f0 * kept_f21;
                 const float next_f0_3 = next_f0_2 * kept_f20;
-                {
-                    const float result = func_08B84954(game, next_f0_3);
-                    answer = result;
-                }
+                answer = func_08B84954(game, next_f0_3);
             }
             *entry = answer;
             ++entry;

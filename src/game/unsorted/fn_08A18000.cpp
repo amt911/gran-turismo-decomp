@@ -287,7 +287,6 @@ GT_FUNCTION(0x08A19AE4u, func_08A19AE4, Void, (Game &game, Ptr<Object_0897D5D0> 
 // 0x08A19BA0 (self, value, holder): self->+0x28 = value; the object at *holder answers self->+0x2C through its virtual
 // slot 0xDC (value = 0) and self->+0x30 is its word at +0x1C. A null *holder trips 0x08CA9DAC both times.
 GT_FUNCTION(0x08A19BA0u, func_08A19BA0, Void, (Game &game, Ptr<Object_08A19BA0> self, u32 value, Ptr<Object_089BF818_1> holder)) {
-    u32 answer = 0u;
     GT_FRAME(0x10u);
     self->f28 = value;
     const Ptr<Object_08A19BA0_first> first = holder->f0;
@@ -295,7 +294,7 @@ GT_FUNCTION(0x08A19BA0u, func_08A19BA0, Void, (Game &game, Ptr<Object_08A19BA0> 
     self->f2C = call_virtual(game, first, 0xDCu, {first, 0u}).v0;
     const Ptr<Object_08A19BA0_first> second = holder->f0;
     if (second == 0u) gt_core_null_object_check(game);
-    answer = second->f1C;
+    const u32 answer = second->f1C;
     self->f30 = answer;
 }
 
@@ -531,11 +530,9 @@ GT_FUNCTION(0x08A1B2DCu, func_08A1B2DC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A1B2E8u, func_08A1B2E8, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6428 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6428 = result;
     return result;
 }
 

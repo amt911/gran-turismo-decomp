@@ -413,13 +413,11 @@ GT_FUNCTION(0x08BF0C9Cu, func_08BF0C9C, Void, (Game &game, Ptr<Object_08BF0C9C> 
 // 0x08BF0DA0: copies 8-byte elements from a2 into [a0, a1), advancing 8 bytes at a time;
 // returns the end pointer (v0).
 GT_FUNCTION(0x08BF0DA0u, func_08BF0DA0, Void, (Game &game, Ptr<Object_08BF0DA0> dest, Ptr<Object_08BF0C9C_1> last, Ptr<Object_08BF0DA0_2> source)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
     if (last != dest) {
         do {
-            kept_f0 = source->f0;
+            const float kept_f0 = source->f0;
             bits(dest->f0) = bits_of(kept_f0);
-            kept_f1 = source->f4;
+            const float kept_f1 = source->f4;
             bits(dest->f4) = bits_of(kept_f1);
             ++dest;
         } while (last != dest);
@@ -428,13 +426,11 @@ GT_FUNCTION(0x08BF0DA0u, func_08BF0DA0, Void, (Game &game, Ptr<Object_08BF0DA0> 
 
 // 0x08BF0DCC: copies 8-byte float pairs from [a0, a1) to a2, moving the words through f0/f1; v0 = a2 + (a1 - a0).
 GT_FUNCTION(0x08BF0DCCu, func_08BF0DCC, Void, (Game &game, Ptr<Object_08BF0DA0> src, Ptr<Object_08BF0C9C_1> end, Ptr<Object_08BF0DCC_2> dst)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
     while (src != end) {
         if (dst != 0u) {
-            kept_f0 = src->f0;
+            const float kept_f0 = src->f0;
             dst->f0 = bits_of(kept_f0);
-            kept_f1 = src->f4;
+            const float kept_f1 = src->f4;
             dst->f4 = bits_of(kept_f1);
         }
         ++src;
@@ -516,13 +512,11 @@ GT_FUNCTION(0x08BF111Cu, func_08BF111C, Void, (Game &game, Ptr<Object_08BF111C> 
 
 // 0x08BF114C: copies 8-byte float pairs from [a0, a1) to a2, moving the words through f0/f1; v0 = a2 + (a1 - a0).
 GT_FUNCTION(0x08BF114Cu, func_08BF114C, Word, (Game &game, Ptr<Object_08BF114C> src, u32 end, Ptr<Object_08BF1070> dst)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
     while (src != end) {
         if (dst != 0u) {
-            kept_f0 = src->f0;
+            const float kept_f0 = src->f0;
             bits(dst->f0) = bits_of(kept_f0);
-            kept_f1 = src->f4;
+            const float kept_f1 = src->f4;
             bits(dst->f4) = bits_of(kept_f1);
         }
         ++src;

@@ -501,10 +501,8 @@ GT_FUNCTION(0x08AD10F4u, func_08AD10F4, Void, (Game &game, Ptr<Object_08AD1040> 
 }
 
 GT_FUNCTION(0x08AD11C4u, func_08AD11C4, Void, (Game &game, Ptr<Object_08AD11C4> state)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f0 = state->f4;
-    kept_f1 = state->f18;
+    float kept_f0 = state->f4;
+    const float kept_f1 = state->f18;
     if (!(kept_f0 < kept_f1)) kept_f0 = kept_f1;
     bits(state->f4) = bits_of(kept_f0);
 }
@@ -763,10 +761,9 @@ GT_FUNCTION(0x08AD1D70u, func_08AD1D70, Word, (Game &game, Ptr<Object_08AD1BE4> 
 }
 
 GT_FUNCTION(0x08AD1DB0u, func_08AD1DB0, Word, (Game &game, Ptr<Object_08AD1BE4> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     const u32 active = self->f5C;
-    result = active;
+    u32 result = active;
     if (active == 0u) result = call_slot(game, self, 0x54u, {self}).v0;
     self->f44.f0 = 0u;
     return result;
@@ -819,7 +816,6 @@ GT_FUNCTION(0x08AD1F14u, func_08AD1F14, Void, (Game &game, Ptr<Object_08AD1BE4> 
 
 // Raises the pending flag once, then updates through +0x78 while the value at +0x4C is not zero.
 GT_FUNCTION(0x08AD1F48u, func_08AD1F48, Word, (Game &game, Ptr<Object_08AD1BE4> self)) {
-    u32 result = 0u;
     u32 state = self->f5A;
     if (state == 0u) {
         const u32 bits = self->f59 | 1u;
@@ -827,7 +823,7 @@ GT_FUNCTION(0x08AD1F48u, func_08AD1F48, Word, (Game &game, Ptr<Object_08AD1BE4> 
         self->f5A = 1u;
         self->f59 = static_cast<u8>(bits);
     }
-    result = state;
+    const u32 result = state;
     if (self->f44.f8 == 0.0f) return result;
     const Ptr<Object_08AD1518> child = self->f78;
     if (child == 0u) return child;
@@ -978,13 +974,10 @@ GT_FUNCTION(0x08AD2204u, func_08AD2204, Void, (Game &game, Ptr<Object_08AD1518> 
 // stored at +0x44 / +0x48. The rest of the object's floats are set to the constants the asm uses (0.0, 0x4C088344 and 1.0).
 // v0 = self + 0x2C and v1 = self + 0x38 as the asm leaves them.
 GT_FUNCTION(0x08AD230Cu, func_08AD230C, Void, (Game &game, Ptr<Object_08AD230C> self, Ptr<Object_08AD230C_1> value)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    float kept_f20 = 0.0f;
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08AD1F9C_2, local_24, 0x24u);
-    kept_f0 = 5.0f;
-    kept_f20 = 1.0f;
+    float kept_f0 = 5.0f;
+    const float kept_f20 = 1.0f;
     const Ptr<Object_08AD230C_region> region = address_of(self->f20);
     self->f78 = value;
     self->f70 = kept_f0;
@@ -997,7 +990,7 @@ GT_FUNCTION(0x08AD230Cu, func_08AD230C, Void, (Game &game, Ptr<Object_08AD230C> 
     self->f68 = 0u;
     self->f6C = 0u;
     func_08AD5EBC(game, &local_24);
-    kept_f1 = 0.0f;
+    const float kept_f1 = 0.0f;
     const u32 stored_a = local_24.f0;
     const u32 stored_b = local_24.f4;
     const float constant = std::bit_cast<float>(0x4C088344u);
@@ -1114,7 +1107,6 @@ GT_FUNCTION(0x08AD26D8u, func_08AD26D8, Void, (Game &game, Ptr<Object_08AD1BE4> 
 }
 
 GT_FUNCTION(0x08AD272Cu, func_08AD272C, Word, (Game &game, Ptr<Object_08AD1518> self)) {
-    u32 result = 0u;
     constexpr u32 kNodeSize = 0x7Cu;
     constexpr u32 kPoolObjects = 0x80u;
     const u32 lock = self + 0x40B0u;
@@ -1136,7 +1128,7 @@ GT_FUNCTION(0x08AD272Cu, func_08AD272C, Word, (Game &game, Ptr<Object_08AD1518> 
     }
     func_08AD5ED0(game);
     gt_libc_page_heap_heap_unlock(game, lock);
-    result = func_08B28DC4(game, lock);
+    u32 result = func_08B28DC4(game, lock);
 
     // The pool's objects (`pool + 0xC` is never null or the end mark), the last one first.
     u32 object = pool + 0x3E0Cu - kNodeSize;
@@ -1279,13 +1271,12 @@ GT_FUNCTION(0x08AD2B50u, func_08AD2B50, Void, (Game &game, Ptr<Object_08AD1518> 
             }
         }
     }
-    const Ptr<Object_08AD1040> part = part_address;
-    func_08AD1040(game, part);
-    const u32 pending = part->f79;
-    part->f79 = 0u;
+    func_08AD1040(game, part_address);
+    const u32 pending = part_address->f79;
+    part_address->f79 = 0u;
     func_08AD2204(game, self);
     const float factor = self->f278 != 0u ? 1.0f : 0.0f;
-    func_08AD2438(game, self, 0u, dt, hot::psp_mul(factor, part->f70));
+    func_08AD2438(game, self, 0u, dt, hot::psp_mul(factor, part_address->f70));
     float sum_of_squares = 0.0f;
     const u32 set = func_08AD6EBC(game, self->f29C.f0);
     func_08AD5EC8(game);
@@ -1336,7 +1327,6 @@ GT_FUNCTION(0x08AD2D48u, func_08AD2D48, Void, (Game &game, Ptr<Object_08AB86C0> 
 }
 
 GT_FUNCTION(0x08AD2E04u, func_08AD2E04, Word, (Game &game, Ptr<Object_08AD1518> self)) {
-    u32 result = 0u;
     constexpr u32 kNodeSize = 0x7Cu;
     constexpr u32 kPoolObjects = 0x80u;
     const u32 lock = self + 0x40B0u;
@@ -1358,7 +1348,7 @@ GT_FUNCTION(0x08AD2E04u, func_08AD2E04, Word, (Game &game, Ptr<Object_08AD1518> 
     }
     func_08AD5ED0(game);
     gt_libc_page_heap_heap_unlock(game, lock);
-    result = func_08B28DC4(game, lock);
+    u32 result = func_08B28DC4(game, lock);
 
     // The pool's objects (`pool + 0xC` is never null or the end mark), the last one first.
     u32 object = pool + 0x3E0Cu - kNodeSize;
@@ -1693,10 +1683,9 @@ GT_FUNCTION(0x08AD3BF8u, func_08AD3BF8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AD3CDCu, func_08AD3CDC, Void, (Game &game, Ptr<Object_08AD3CDC> self, u32 delta)) {
-    u32 answer = 0u;
     if (delta == 0u) return;
-    answer = self->f0;
-    const u32 next_a1 = delta + (answer);
+    const u32 answer = self->f0;
+    const u32 next_a1 = delta + answer;
     if (answer == 0u) return;
     self->f0 = next_a1;
 }
@@ -1708,13 +1697,12 @@ GT_FUNCTION(0x08AD3CFCu, func_08AD3CFC, Void, (Game &game, u32 self, u32 delta))
 
 // func_08AD3F40(): the word 0x08D404D4 = func_08B1D7F0(0x08CB4A50, 0x08CB4A5C) the first time.
 GT_FUNCTION(0x08AD3F40u, func_08AD3F40, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
-    answer = g_08D404D4; result = answer;  // v0 ends as the word, or as the lookup's result
+    const u32 answer = g_08D404D4;
+    u32 result = answer;  // v0 ends as the word, or as the lookup's result
     if (answer != 0u) return result;
     GT_FRAME(0x10u);
-    answer_2 = func_08B1D7F0(game, text_08CB4A50, text_08CB4A5C); result = answer_2;
+    const u32 answer_2 = func_08B1D7F0(game, text_08CB4A50, text_08CB4A5C);
+    result = answer_2;
     g_08D404D4 = answer_2;
     return result;
 }

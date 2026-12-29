@@ -312,12 +312,11 @@ GT_FUNCTION(0x08C30898u, func_08C30898, Void, (Game &game, Ptr<Object_08C307B4> 
 // comparison (*from) or, after a replacement, *to (unchanged for an empty range).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a byte equal to *from (the replacement).
 GT_FUNCTION(0x08C30980u, func_08C30980, Void, (Game &game, Ptr<s8> kept, u32 last, Ptr<s8> from, Ptr<u8> to)) {
-    u32 answer = 0u;
     for (u32 p = kept; p != last; ++p) {
         const auto current = s32(*Ptr<s8>{p});
         const auto wanted = s32(*from);
         if (current == wanted) {
-            answer = *to;
+            const u32 answer = *to;
             *Ptr<s8>{p} = static_cast<u8>(answer);
         }
     }
@@ -850,7 +849,6 @@ GT_FUNCTION(0x08C32088u, func_08C32088, Word, (Game &game, Ptr<Object_08C31FB4>,
 // float there then either wraps the temporary at frame +4 (holder's word 0, assigned to the holder) or is taken by
 // func_08B8C5AC and the holder's object's +0xF4 virtual runs with the frame; the frame object is destroyed.
 GT_FUNCTION(0x08C32210u, func_08C32210, Word, (Game &game, Ptr<Object_08C313EC>, Ptr<Object_08AA9028> input, Ptr<Object_08C32210_2> holder)) {
-    Ptr<Object_08C32210_answer> answer = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -862,7 +860,7 @@ GT_FUNCTION(0x08C32210u, func_08C32210, Word, (Game &game, Ptr<Object_08C313EC>,
         if (holder != address_of(local_4)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), local_4);
         return gt_core_holder_destroy(game, &local_4);
     }
-    answer = object->f0;
+    const Ptr<Object_08C32210_answer> answer = object->f0;
     const u32 slot = answer->fF4;  // the delay slot of the call below
     // a0 is frame +0 here too: the `addu $a0, $sp` in the bnez delay slot runs on both paths.
     func_08B8C5AC(game, address_of(local_0), float_of(local_8));

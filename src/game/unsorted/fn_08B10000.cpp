@@ -231,9 +231,8 @@ GT_FUNCTION(0x08B1081Cu, func_08B1081C, Void, (Game &game, Ptr<Object_08B1081C> 
     GT_FRAME(0x10u);
     const Ptr<Object_08B1081C_second> second = address_of(self->f58);
     const Ptr<Object_08B1081C_first> first = address_of(self->f4C);
-    u32 stop = 0u;
     for (;;) {
-        stop = u8_at(game, self + 0x9Cu);
+        u32 stop = u8_at(game, self + 0x9Cu);
         if (stop != 0u) break;
         func_08B28C44(game, address_of(self->f64));
         while (first->f4 != 0u) {
@@ -538,9 +537,8 @@ GT_FUNCTION(0x08B11830u, func_08B11830, Void, (Game &game, Ptr<Object_08B11830> 
 }
 
 GT_FUNCTION(0x08B11A70u, func_08B11A70, Word, (Game &game, Ptr<Object_08B0CE24> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
-    result = func_08B0CE24(game, self);
+    const u32 result = func_08B0CE24(game, self);
     put(game, self + 0x3Cu, 0u);
     return result;
 }

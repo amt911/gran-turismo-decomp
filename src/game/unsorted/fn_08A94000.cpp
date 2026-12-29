@@ -97,11 +97,9 @@ GT_FUNCTION(0x08A94460u, func_08A94460, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A94468u, func_08A94468, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF664 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF664 = result;
     return result;
 }
 
@@ -425,11 +423,9 @@ GT_FUNCTION(0x08A95A34u, func_08A95A34, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A95A3Cu, func_08A95A3C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF680 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF680 = result;
     return result;
 }
 
@@ -503,14 +499,13 @@ GT_FUNCTION(0x08A95C3Cu, func_08A95C3C, Word, (Game &game, Ptr<Object_08A95A6C> 
 }
 
 GT_FUNCTION(0x08A95C58u, func_08A95C58, Word, (Game &game, Ptr<Object_08A95A6C> self, u32 index)) {
-    u32 kept_v1 = 0u;
     u32 count;
     {
         GT_FRAME(0x10u);
         count = call_pointer(game, self->f0->fD8, {self, index}).v0;
     }
-    kept_v1 = index < count ? self + 20u + index : 0u;
-    return kept_v1;
+    const u32 value = index < count ? self + 20u + index : 0u;
+    return value;
 }
 
 GT_FUNCTION(0x08A95D64u, func_08A95D64, Word, (Game &game, u32 phase, u32 priority)) {
@@ -809,11 +804,9 @@ GT_FUNCTION(0x08A97344u, func_08A97344, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A9734Cu, func_08A9734C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF6A4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF6A4 = result;
     return result;
 }
 
@@ -867,14 +860,13 @@ GT_FUNCTION(0x08A97524u, func_08A97524, Float, (Game &game, Ptr<Object_08A9737C>
 }
 
 GT_FUNCTION(0x08A97578u, func_08A97578, Word, (Game &game, Ptr<Object_08A9737C> self, u32 index)) {
-    u32 kept_v1 = 0u;
     u32 count;
     {
         GT_FRAME(0x10u);
         count = call_pointer(game, self->f0->fD8, {self, index}).v0;
     }
-    kept_v1 = index < count ? self + 20u + index : 0u;
-    return kept_v1;
+    const u32 value = index < count ? self + 20u + index : 0u;
+    return value;
 }
 
 GT_FUNCTION(0x08A97684u, func_08A97684, Word, (Game &game, u32 phase, u32 priority)) {

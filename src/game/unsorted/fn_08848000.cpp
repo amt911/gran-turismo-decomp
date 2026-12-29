@@ -186,7 +186,6 @@ GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game
 
 // The same shape as func_08A1C8A8, with another flag (0x08D751C0), vtable and sub-object size 8.
 GT_FUNCTION(0x08848A48u, func_08848A48, Word, (Game &game, Ptr<Object_08846E60> self, u32 source)) {
-    u32 result = 0u;
     constexpr u32 kHi0x08D7 = 0x08D70000u;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
@@ -196,7 +195,7 @@ GT_FUNCTION(0x08848A48u, func_08848A48, Word, (Game &game, Ptr<Object_08846E60> 
     self->f14.f0 = sub;
     const u32 flag = static_cast<u32>(g_08D751C0);
     const Ptr<Object_08B8DDF4> slot = pointer_cast<Object_08B8DDF4>(&g_08D751C8);
-    result = kHi0x08D7;
+    u32 result = kHi0x08D7;
     if (flag == 0u) {
         const u32 registered = static_cast<u32>(func_08B6441C(game, &g_08D751C0)); result = registered;
         if (registered != 0u) {

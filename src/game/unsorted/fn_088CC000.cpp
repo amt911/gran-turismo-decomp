@@ -795,9 +795,8 @@ GT_FUNCTION(0x088CE288u, func_088CE288, Word, (Game &game, Ptr<Object_088CE240> 
 
 // The 64-bit value behind the pointer at +4, or 0.
 GT_FUNCTION(0x088CE2A0u, func_088CE2A0, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
-    u64 result = 0u;
     const Ptr<Object_088CE240_object> pointer = self->f4;
-    result = pair(0u, 0u);
+    const u64 result = pair(0u, 0u);
     if (pointer != 0u) {
         return pair(pointer->f0, pointer->f4);
     }
@@ -1120,12 +1119,11 @@ GT_FUNCTION(0x088CE970u, func_088CE970, Word, (Game &game, Ptr<Object_08867D0C_1
 
 // Next value of a global 64-bit id whose high word is zero.
 GT_FUNCTION(0x088CE978u, func_088CE978, DoubleWord, (Game &game)) {
-    u64 result = 0u;
     GT_FRAME(0x10u);
     GT_LOCAL(u32, local_4, 4u);
     const u32 id = g_08CE9BC8;
     local_4 = 0u;
-    result = pair(id, local_4);
+    const u64 result = pair(id, local_4);
     g_08CE9BC8 = id + 1u;
     return result;
 }
@@ -1373,10 +1371,8 @@ GT_FUNCTION(0x088CEF80u, func_088CEF80, Word, (Game &game, Ptr<Object_088CEF80> 
 }
 
 GT_FUNCTION(0x088CEF88u, func_088CEF88, Float, (Game &game, Ptr<Object_088CEA34> self)) {
-    float answer = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = self->fD4;
-    answer = self->fD0;
+    const float kept_f1 = self->fD4;
+    const float answer = self->fD0;
     return answer + kept_f1;
 }
 
@@ -1384,7 +1380,6 @@ GT_FUNCTION(0x088CEF88u, func_088CEF88, Float, (Game &game, Ptr<Object_088CEA34>
 // the float at +0xE8; the caller's f20 is saved in the frame and restored.
 GT_FUNCTION(0x088CEF98u, func_088CEF98, Float, (Game &game, Ptr<Object_088CEA34> self)) {
     float returned = 0.0f;
-    float answer = 0.0f;
     float kept_f20 = 0.0f;
     const float saved_f20 = kept_f20;
     {
@@ -1393,10 +1388,7 @@ GT_FUNCTION(0x088CEF98u, func_088CEF98, Float, (Game &game, Ptr<Object_088CEA34>
         local_10 = bits_of(saved_f20);
         const bool short_mode = static_cast<s32>(self->f12C) < 2;
         kept_f20 = short_mode ? float(self->f13C) : float(self->fE8);
-        {
-            const float result = func_088CEF88(game, self);
-            answer = result;
-        }
+        const float answer = func_088CEF88(game, self);
         const float ratio = answer / kept_f20;
         returned = ratio / std::bit_cast<float>(0x3E4CCCCDu);
     }
@@ -1406,8 +1398,7 @@ GT_FUNCTION(0x088CEF98u, func_088CEF98, Float, (Game &game, Ptr<Object_088CEA34>
 
 // func_088CEFE8(this) -> the float at +0xDC when the mode at +0x12C is 2 or 3, else the one at +0xE4.
 GT_FUNCTION(0x088CEFE8u, func_088CEFE8, Float, (Game &game, Ptr<Object_088CEFE8> self)) {
-    u32 answer = 0u;
-    answer = self->f12C - 2u < 2u ? 1u : 0u;
+    const u32 answer = self->f12C - 2u < 2u ? 1u : 0u;
     return float_of(word(game, self + (answer != 0u ? 0xDCu : 0xE4u)));
 }
 
@@ -1570,15 +1561,13 @@ GT_FUNCTION(0x088CFDC8u, func_088CFDC8, Void, (Game &game, Ptr<Object_088CEA34> 
 // itself into self + 0x144 (in the 088FE518 delay slot). 088FB100(state, 0) with (s4->+0x0C, self + 0x158) gives self + 0x154
 // (floored at 0), and self + 0x158 takes s4->+0x0C. v0 = 088FB100's answer, f0 = s4->+0x0C.
 GT_FUNCTION(0x088CFEB0u, func_088CFEB0, Void, (Game &game, Ptr<Object_088CEA34> self, Ptr<Object_088CF168_1> source)) {
-    float answer_5 = 0.0f;
-    float kept_f22 = 0.0f;
     GT_FRAME(0x90u);
     GT_LOCAL(Object_088FAC80, local_0, 0u);
     GT_LOCAL(Object_088FAC80, local_8, 8u);
     GT_LOCAL(Object_088FAC80_2, local_10, 0x10u);
     GT_LOCAL(Vector3, local_1C, 0x1Cu);
     GT_LOCAL(Object_088D2D10_1, local_28, 0x28u);
-    kept_f22 = 0.0f;
+    const float kept_f22 = 0.0f;
     // 0x088CFEB8: $v0 = -1, kept (not just stored) until the first call's answer replaces it, so a callee that leaves
     // $v0 alone hands -1 back to the caller; the word at sp+0x5C is that same $v0.
     local_28.f34 = 0xFFFFFFFFu;
@@ -1624,18 +1613,15 @@ GT_FUNCTION(0x088CFEB0u, func_088CFEB0, Void, (Game &game, Ptr<Object_088CEA34> 
     table = source->f0;
     target = table->f18;
     const float answer_2 = call_pointer(game, target, {source}).f0;
-    const float current = answer_2;
-    const float answer_3 = func_088D2DE0(game, previous - current);
-    const float distance = answer_3;
-    self->f140 = distance;
-    if (distance < 0.0f) self->f140 = -distance;
-    self->f144 = current;
+    const float answer_3 = func_088D2DE0(game, previous - answer_2);
+    self->f140 = answer_3;
+    if (answer_3 < 0.0f) self->f140 = -answer_3;
+    self->f144 = answer_2;
     state = func_088FE518(game, pointer_cast<Object_088FE518>(self->fC));
     const float answer_4 = func_088FB100(game, state, 0u, first->fC, self->f158);
-    const float height = answer_4;
-    self->f154 = height;
-    if (height < 0.0f) self->f154 = kept_f22;
-    answer_5 = first->fC;
+    self->f154 = answer_4;
+    if (answer_4 < 0.0f) self->f154 = kept_f22;
+    const float answer_5 = first->fC;
     self->f158 = answer_5;
 }
 

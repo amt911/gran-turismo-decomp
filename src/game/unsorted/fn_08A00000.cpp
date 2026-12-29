@@ -102,11 +102,9 @@ GT_FUNCTION(0x08A003C0u, func_08A003C0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A003C8u, func_08A003C8, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF5CCC = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF5CCC = result;
     return result;
 }
 
@@ -165,32 +163,28 @@ GT_FUNCTION(0x08A004D0u, func_08A004D0, Word, (Game &game, Ptr<Object_089B3448> 
 
 // func_08A00574(this, x): func_08968A40(r) for r = the virtual +0x16C of x, then bit 3 of +0xE4.
 GT_FUNCTION(0x08A00574u, func_08A00574, Word, (Game &game, Ptr<Object_08A00574> self, Ptr<Object_089929EC_1> x)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08808D54> r = call_pointer(game, x->f0->f16C, {x, x}).v0;
         if (r != 0u) (void)func_08968A40(game, r);
     }
-    answer = self->fE4 | 8u; result = answer;
-    self->fE4 = answer;
+    const u32 result = self->fE4 | 8u;
+    self->fE4 = result;
     return result;
 }
 
 // func_08A005C0(this, x): the node x's virtual +0x16C gives is linked (func_0896A824(node, 1)) when this is
 // ready (func_08965CE8) and the node lacks bit 12 of +0xE0.
 GT_FUNCTION(0x08A005C0u, func_08A005C0, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_0899261C_1> x)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
     u32 node;
     {
         GT_FRAME(0x10u);
         node = call_pointer(game, x->f0->f16C, {x}).v0;
         if (node == 0u) return;
-        answer = func_08965CE8(game, self);
+        const u32 answer = func_08965CE8(game, self);
         if (answer == 0u) return;
     }
-    answer_2 = Ptr<Object_08A005C0_node>(node)->fE0 & 0x1000u;
+    const u32 answer_2 = Ptr<Object_08A005C0_node>(node)->fE0 & 0x1000u;
     if (answer_2 == 0u) func_0896A824(game, pointer_cast<Object_08808D54>(Ptr<Object_08A005C0_node>(node)), 1u);
 }
 
@@ -332,15 +326,13 @@ GT_FUNCTION(0x08A009BCu, func_08A009BC, Void, (Game &game, Ptr<Object_08A009BC> 
 // func_08A009CC(this, _, x): after func_0896D850(x): bit 3 of +0xE4 when func_089673DC(x) holds, bit 6 when
 // x has bit 15 of +0xE0 or bit 6 of +0xE4, bit 7 when x has bit 13 of +0xE0.
 GT_FUNCTION(0x08A009CCu, func_08A009CC, Void, (Game &game, Ptr<Object_08A009CC> self, Ptr<Object_08809BB0_1> value, Ptr<Object_08808D54> x)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
     (void)func_0896D850(game, x, value);
     if (func_089673DC(game, x) != 0u) self->fE4 |= 8u;
     if ((x->fE0 & 0x8000u) != 0u || (x->fE4 & 64u) != 0u) self->fE4 |= 64u;
-    answer = x->fE0 & 0x2000u;
+    const u32 answer = x->fE0 & 0x2000u;
     if (answer != 0u) {
-        answer_2 = self->fE4 | 128u;
+        const u32 answer_2 = self->fE4 | 128u;
         self->fE4 = answer_2;
     }
 }
@@ -688,7 +680,6 @@ GT_FUNCTION(0x08A02B08u, func_08A02B08, Word, (Game &game, u32 out)) {
 // at +0x104, two fresh values (+0x108 / +0x10C), +0x114 cleared and flags +0x110 = (bits 1, 2 set; 0, 3
 // clear).
 GT_FUNCTION(0x08A02B98u, func_08A02B98, Void, (Game &game, Ptr<Object_08970758> self)) {
-    u32 answer = 0u;
     constexpr u32 kEmptyString = &g_08D74FDC;
     constexpr u32 kLookupTable = &g_08CF6ED8;
     GT_FRAME(0x10u);
@@ -700,7 +691,7 @@ GT_FUNCTION(0x08A02B98u, func_08A02B98, Void, (Game &game, Ptr<Object_08970758> 
     (void)func_089E4C14(game, address_of(self->f108), kLookupTable);
     (void)func_089E4C14(game, self + 0x10Cu, kLookupTable);
     put(game, self + 0x114u, 0u);
-    answer = ((self->f110 & ~1u) | 6u) & ~8u;
+    const u32 answer = ((self->f110 & ~1u) | 6u) & ~8u;
     self->f110 = answer;
 }
 
@@ -794,11 +785,9 @@ GT_FUNCTION(0x08A03568u, func_08A03568, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A03570u, func_08A03570, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF5D70 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF5D70 = result;
     return result;
 }
 
@@ -927,11 +916,9 @@ GT_FUNCTION(0x08A03A84u, func_08A03A84, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A03A8Cu, func_08A03A8C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF5D8C = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF5D8C = result;
     return result;
 }
 

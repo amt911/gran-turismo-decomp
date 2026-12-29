@@ -211,7 +211,6 @@ GT_FUNCTION(0x089C9670u, func_089C9670, Word, (Game &game, Ptr<Object_089C72A0> 
 // The pointer stored at self+0x3C / +0x40 is the 0x38-byte allocation, not what func_08A7E914 returns (that is
 // object+0x20). The chain's callee must be entered through its own address, so it goes through call_pointer, not a plain call.
 GT_FUNCTION(0x089C9834u, func_089C9834, Word, (Game &game, Ptr<Object_089C72A0> self)) {
-    Ptr<Object_089C9834_result> result = 0u;
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     const Ptr<u32> first_string = sp + 0x8u;
@@ -274,7 +273,8 @@ GT_FUNCTION(0x089C9834u, func_089C9834, Word, (Game &game, Ptr<Object_089C72A0> 
     put(game, self + 0x74u, word5);
     put(game, self + 0x78u, word6);
 
-    Ptr<Object_089C9834_result> node = func_0897D4AC(game, 0u); result = node;
+    Ptr<Object_089C9834_result> node = func_0897D4AC(game, 0u);
+    Ptr<Object_089C9834_result> result = node;
     while (node != 0u) {
         result = call_pointer(game, node->f4, {}).v0;
         node = node->fC;
@@ -299,11 +299,9 @@ GT_FUNCTION(0x089CA6CCu, func_089CA6CC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089CA6D4u, func_089CA6D4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF4EE4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF4EE4 = result;
     return result;
 }
 
@@ -343,18 +341,15 @@ GT_FUNCTION(0x089CA724u, func_089CA724, Word, (Game &game, Ptr<Object_08966DA4> 
 
 // func_08995138 with other constants:
 GT_FUNCTION(0x089CA760u, func_089CA760, Void, (Game &game, Ptr<Object_08966DA4> self, Ptr<Object_0896E9F4_1> other)) {
-    u32 answer = 0u;
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
     {
         GT_FRAME(0x10u);
         func_08A0D0CC(game, self, other);
     }
     if (other == 0u) return;
     // the three loads come before the stores
-    kept_f0 = other->fF0.f38;
-    answer = other->fF0.f30;
-    kept_f1 = other->fF0.f34;
+    const float kept_f0 = other->fF0.f38;
+    const u32 answer = other->fF0.f30;
+    const float kept_f1 = other->fF0.f34;
     self->f128 = kept_f0;
     self->f120 = answer;
     self->f124 = kept_f1;

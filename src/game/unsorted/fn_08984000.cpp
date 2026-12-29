@@ -184,7 +184,6 @@ GT_FUNCTION(0x08984608u, func_08984608, Word, (Game &game, Ptr<Object_0897D5D0> 
 // this[0x3C], this[0x40], this[0x44], this[0x48], this[0x70], this[0xA0..0xC8] and this[0xCC..0xE0] take the constants the code stores (1.0f at 0x40, 0x44, 0xBC and 0xC0, 4 at 0x3C, -1 at 0xC8 and 0xE0); two blocks of 0x20 bytes (func_08A5BC20(0x20, 4)) are filled with func_08BEF0EC(block, 8, &0, sp + 1 / sp) and become {block, block + 0x20, block + 0x20} at this + 0xCC / 0xE4.
 // $f20 is restored. v0 = this[0xE4] + 0x20.
 GT_FUNCTION(0x08984824u, func_08984824, Void, (Game &game, Ptr<Object_0897D5D0> self)) {
-    Ptr<Object_08984824_answer> answer = 0u;
     GT_FRAME(0x80u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -245,7 +244,7 @@ GT_FUNCTION(0x08984824u, func_08984824, Void, (Game &game, Ptr<Object_0897D5D0> 
     right->f4 = second;
     bits(right->f8) = second + 0x20u;  // the delay slot of the next jal
     func_08BEF0EC(game, pointer_cast<u32>(second), 8u, &local_4);
-    answer = right->f0 + 0x20u;
+    const Ptr<Object_08984824_answer> answer = right->f0 + 0x20u;
     right->f4 = answer;
 }
 

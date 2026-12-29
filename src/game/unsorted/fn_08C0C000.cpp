@@ -405,46 +405,46 @@ GT_FUNCTION(0x08C0CECCu, func_08C0CECC, Word, (Game &game, Ptr<Object_08BE5A78> 
                 u32 dest = begin;
                 if (signed_of(count) > 0) {
                     for (u32 i = 0u; i != count; ++i, dest += 0x40u, ++other_begin) {
-                                                                                                         const u32 w8 = other_begin->f0[0u].f8;
-                                                                                                         const u32 wc = other_begin->f0[0u].fC;
-                                                                                                         const u32 w10 = other_begin->f0[0u].f10;
-                                                                                                         const u32 w14 = other_begin->f0[0u].f14;
-                                                                                                         const u32 w18 = other_begin->f0[0u].f18;
-                                                                                                         const u32 w1c = other_begin->f0[0u].f1C;
-                                                                                                         const u32 w4 = other_begin->f0[0u].f4;
-                                                                                                         put(game, dest + 8u, w8);
-                                                                                                         put(game, dest + 0xCu, wc);
-                                                                                                         put(game, dest + 0x10u, w10);
-                                                                                                         put(game, dest + 0x14u, w14);
-                                                                                                         put(game, dest + 0x18u, w18);
-                                                                                                         put(game, dest + 0x1Cu, w1c);
-                                                                                                         put(game, dest + 4u, w4);  // the delay slot of the first jal
-                                                                                                         func_089FB570(game, dest + 0x20u, address_of(other_begin->f0[0u].f20));
-                                                                                                         func_089FB570(game, dest + 0x30u, address_of(other_begin->f0[0u].f30));
-                                                                                                     }
+                        const u32 w8 = other_begin->f0[0u].f8;
+                        const u32 wc = other_begin->f0[0u].fC;
+                        const u32 w10 = other_begin->f0[0u].f10;
+                        const u32 w14 = other_begin->f0[0u].f14;
+                        const u32 w18 = other_begin->f0[0u].f18;
+                        const u32 w1c = other_begin->f0[0u].f1C;
+                        const u32 w4 = other_begin->f0[0u].f4;
+                        put(game, dest + 8u, w8);
+                        put(game, dest + 0xCu, wc);
+                        put(game, dest + 0x10u, w10);
+                        put(game, dest + 0x14u, w14);
+                        put(game, dest + 0x18u, w18);
+                        put(game, dest + 0x1Cu, w1c);
+                        put(game, dest + 4u, w4);  // the delay slot of the first jal
+                        func_089FB570(game, dest + 0x20u, address_of(other_begin->f0[0u].f20));
+                        func_089FB570(game, dest + 0x30u, address_of(other_begin->f0[0u].f30));
+                    }
                 }
                 func_08BE5988(game, dest, signed_of(count) > 0 ? u32(self->f4) : end.address, frame.at(2u));
             } else {
                 u32 dest = begin;
                 if (signed_of(size) > 0) {
                     for (u32 i = 0u; i != size; ++i, dest += 0x40u, ++other_begin) {
-                                                                                                        const u32 w8 = other_begin->f0[0u].f8;
-                                                                                                        const u32 wc = other_begin->f0[0u].fC;
-                                                                                                        const u32 w10 = other_begin->f0[0u].f10;
-                                                                                                        const u32 w14 = other_begin->f0[0u].f14;
-                                                                                                        const u32 w18 = other_begin->f0[0u].f18;
-                                                                                                        const u32 w1c = other_begin->f0[0u].f1C;
-                                                                                                        const u32 w4 = other_begin->f0[0u].f4;
-                                                                                                        put(game, dest + 8u, w8);
-                                                                                                        put(game, dest + 0xCu, wc);
-                                                                                                        put(game, dest + 0x10u, w10);
-                                                                                                        put(game, dest + 0x14u, w14);
-                                                                                                        put(game, dest + 0x18u, w18);
-                                                                                                        put(game, dest + 0x1Cu, w1c);
-                                                                                                        put(game, dest + 4u, w4);  // the delay slot of the first jal
-                                                                                                        func_089FB570(game, dest + 0x20u, address_of(other_begin->f0[0u].f20));
-                                                                                                        func_089FB570(game, dest + 0x30u, address_of(other_begin->f0[0u].f30));
-                                                                                                    }
+                        const u32 w8 = other_begin->f0[0u].f8;
+                        const u32 wc = other_begin->f0[0u].fC;
+                        const u32 w10 = other_begin->f0[0u].f10;
+                        const u32 w14 = other_begin->f0[0u].f14;
+                        const u32 w18 = other_begin->f0[0u].f18;
+                        const u32 w1c = other_begin->f0[0u].f1C;
+                        const u32 w4 = other_begin->f0[0u].f4;
+                        put(game, dest + 8u, w8);
+                        put(game, dest + 0xCu, wc);
+                        put(game, dest + 0x10u, w10);
+                        put(game, dest + 0x14u, w14);
+                        put(game, dest + 0x18u, w18);
+                        put(game, dest + 0x1Cu, w1c);
+                        put(game, dest + 4u, w4);  // the delay slot of the first jal
+                        func_089FB570(game, dest + 0x20u, address_of(other_begin->f0[0u].f20));
+                        func_089FB570(game, dest + 0x30u, address_of(other_begin->f0[0u].f30));
+                    }
                     other_begin = pointer_cast<Object_08C0CECC_other_begin>(other->f0);
                     other_end = pointer_cast<Object_089F7908>(other->f4);
                 }
@@ -462,7 +462,6 @@ GT_FUNCTION(0x08C0CECCu, func_08C0CECC, Word, (Game &game, Ptr<Object_08BE5A78> 
 // func_08C0D7F8(first, last, dest) -> dest after the copy: for each 32-byte element, func_0896418C(dest, element) and dest[+16] = element[+16] (a null dest skipped).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null dest (skipped; the source and the destination still advance).
 GT_FUNCTION(0x08C0D7F8u, func_08C0D7F8, Word, (Game &game, Ptr<Object_08C0D7F8> source, u32 last, Ptr<Object_08BE6028> destination)) {
-    u32 answer = 0u;
     GT_FRAME(0x20u);
     if (source != last) {
         do {
@@ -470,7 +469,7 @@ GT_FUNCTION(0x08C0D7F8u, func_08C0D7F8, Word, (Game &game, Ptr<Object_08C0D7F8> 
             ++source;
             if (destination != 0u) {
                 (void)func_0896418C(game, destination, current);
-                answer = current->f10;
+                const u32 answer = current->f10;
                 destination->f0[0u].f10 = answer;
             }
             ++destination;

@@ -164,7 +164,6 @@ GT_FUNCTION(0x08AE3914u, func_08AE3914, Void, (Game &game, Ptr<Object_08AE3158> 
 // Sets bit 2 of the object's flags (+0xC) from whether source +4 is non-zero and, if that changed them, sends message 0x15
 // with that value to 0x08AE85E8 for each live node of the list at +0x18.
 GT_FUNCTION(0x08AE3B24u, func_08AE3B24, Word, (Game &game, Ptr<Object_08AE3B24> object, Ptr<Object_08AE3B24_1> source, u32, u32, u32, u32, u32, u32)) {
-    u32 result = 0u;
     GT_FRAME(0x50u);
     const u32 value = source->f4;
     const u32 old_flags = object->fC;
@@ -173,7 +172,7 @@ GT_FUNCTION(0x08AE3B24u, func_08AE3B24, Word, (Game &game, Ptr<Object_08AE3B24> 
     Ptr<Object_08AE3B24_next> next = object->f18;
     object->fC = new_flags;
     bool at_end = next->f8 < 0;
-    result = at_end ? 1u : 0u;
+    u32 result = at_end ? 1u : 0u;
     Ptr<Object_08AE3B24_next> node = at_end ? nullptr : next;
     while (node != 0u) {
         put(game, frame.at(0u), 0x15u);

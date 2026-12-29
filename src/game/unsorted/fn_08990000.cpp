@@ -42,7 +42,6 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x0899000Cu, func_0899000C, Void, (Game &game, Ptr<Object_0899000C> self)) {
-    u32 answer = 0u;
     constexpr u32 kEmptyStringChars = &g_08D74FDC;
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     GT_FRAME(0x40u);
@@ -71,7 +70,7 @@ GT_FUNCTION(0x0899000Cu, func_0899000C, Void, (Game &game, Ptr<Object_0899000C> 
         func_08B855E0(game, slot, &local_4);
         const u32 chars = local_4;
         if (chars - 0xCu != kEmptyStringRep) {
-            answer = func_08B60804(game, chars - 4u, 0xFFFFFFFFu);
+            const u32 answer = func_08B60804(game, chars - 4u, 0xFFFFFFFFu);
             if (static_cast<s32>(answer) <= 0) {
                 func_08B8542C(game, chars - 0xCu);
             }
@@ -250,11 +249,9 @@ GT_FUNCTION(0x089915FCu, func_089915FC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08991604u, func_08991604, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF4390 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF4390 = result;
     return result;
 }
 
@@ -393,11 +390,9 @@ GT_FUNCTION(0x08991AD8u, func_08991AD8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08991AE0u, func_08991AE0, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF43AC = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF43AC = result;
     return result;
 }
 
@@ -601,11 +596,9 @@ GT_FUNCTION(0x089922E8u, func_089922E8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089922F0u, func_089922F0, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF43C8 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF43C8 = result;
     return result;
 }
 
@@ -767,9 +760,6 @@ GT_FUNCTION(0x08992860u, func_08992860, Word, (Game &game, u32 object, u32 secon
 // slot after a 0x08994488 / 0x089ECF9C / 0x089767AC test and 0x08A76F20. Afterwards the filled slots are released with
 // 0x08A0EE4C, 0x08994C00 or 0x08994574, 0x08993480 and 0x08A5B9EC.
 GT_FUNCTION(0x089928A0u, func_089928A0, Word, (Game &game, Ptr<Object_08965BE0> owner, u32 stop)) {
-    Ptr<Object_08808D54> result = 0u;
-    Ptr<Object_08808D54> answer_2 = 0u;
-    Ptr<Object_08808D54> answer = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Ptr<Object_08808D54> node = owner->fF4;
@@ -800,7 +790,8 @@ GT_FUNCTION(0x089928A0u, func_089928A0, Word, (Game &game, Ptr<Object_08965BE0> 
         if (node != stop) claim(node);
         node = func_08968A38(game, node);
     }
-    answer = owner->f120; result = answer;
+    const Ptr<Object_08808D54> answer = owner->f120;
+    Ptr<Object_08808D54> result = answer;
     if (answer != 0u) {
         if (owner->f124 != 0u) {
             func_08A0EE4C(game, &local_0);
@@ -808,7 +799,8 @@ GT_FUNCTION(0x089928A0u, func_089928A0, Word, (Game &game, Ptr<Object_08965BE0> 
             func_08993480(game, owner->f124, local_0);
             gt_core_holder_destroy(game, &local_0);
         }
-        answer_2 = owner->f128; result = answer_2;
+        const Ptr<Object_08808D54> answer_2 = owner->f128;
+        result = answer_2;
         if (answer_2 != 0u) {
             func_08A0EE4C(game, &local_0);
             func_08994574(game, owner->f120, local_0);
@@ -1002,11 +994,9 @@ GT_FUNCTION(0x08993240u, func_08993240, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08993248u, func_08993248, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF43F4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF43F4 = result;
     return result;
 }
 

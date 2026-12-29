@@ -47,10 +47,9 @@ GT_FUNCTION(0x08AC1F40u, func_08AC1F40, Void, (Game &game, Ptr<Object_08AC1F40> 
 // When word(a0 + 4) is set, calls virtual +0x34 of the object word(a0) with a1 = word(a0 + 4), then virtual +0x38 of the
 // object word(a0) with a1 = word(a0 + 4), and clears word(a0 + 4). Either way clears the byte at a0 + 8.
 GT_FUNCTION(0x08AC2EECu, func_08AC2EEC, Word, (Game &game, Ptr<Object_08AC2EEC> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     const u32 pointer = self->f4;
-    result = pointer;
+    u32 result = pointer;
     if (pointer != 0u) {
         const u32 object = self->f0;
         call_virtual(game, object, 0x34u, {object, pointer}, {0.0f});

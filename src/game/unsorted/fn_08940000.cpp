@@ -16,16 +16,13 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x089401FCu, func_089401FC, Void, (Game &game, Ptr<Car> self)) {
-    Ptr<CarState> answer = 0u;
-    float kept_f0 = 0.0f;
-    answer = self->state;
-    kept_f0 = answer->f714;
+    const Ptr<CarState> answer = self->state;
+    const float kept_f0 = answer->f714;
     bits(answer->f718) = bits_of(kept_f0);
 }
 
 GT_FUNCTION(0x0894020Cu, func_0894020C, Void, (Game &game, Ptr<Car> self, float value)) {
-    Ptr<CarState> answer = 0u;
-    answer = self->state;
+    const Ptr<CarState> answer = self->state;
     bits(answer->f714) = bits_of(value);
     func_089401FC(game, self);
 }
@@ -237,11 +234,9 @@ GT_FUNCTION(0x08940BF8u, func_08940BF8, Void, (Game &game, Ptr<Car> self)) {
 // Scales four floats in place: the a0 and a2 words by f13, the a1 and a3 words by f12, updating f13
 // and f12 to the products.
 GT_FUNCTION(0x08941750u, func_08941750, Void, (Game &game, Ptr<float> a, Ptr<float> b, Ptr<float> c, Ptr<float> d, float factor, float scale)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = hot::psp_mul(*a, scale);
+    float kept_f1 = hot::psp_mul(*a, scale);
     bits(*a) = bits_of(kept_f1);
-    kept_f0 = *c;
+    float kept_f0 = *c;
     const float next_f1 = hot::psp_mul(scale, kept_f0);
     bits(*c) = bits_of(next_f1);
     kept_f0 = hot::psp_mul(*b, factor);

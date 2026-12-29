@@ -133,7 +133,6 @@ GT_FUNCTION(0x08B0DF18u, func_08B0DF18, Void, (Game &game, Ptr<Object_08B0DF18> 
 // 0x08C4C7E0 sub-objects at +0x3C and +0x5C (each given self as a1), the field defaults, 0x08B0CE58 on +0xA8, more
 // defaults up to +0xF4.
 GT_FUNCTION(0x08B0E0CCu, func_08B0E0CC, Word, (Game &game, Ptr<Object_08B0DC34> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     self->f0 = methods_08CD7C38;
     func_08B28D34(game, address_of(self->f4));
@@ -160,7 +159,7 @@ GT_FUNCTION(0x08B0E0CCu, func_08B0E0CC, Word, (Game &game, Ptr<Object_08B0DC34> 
     put(game, self + 0x9Cu, 0u);
     put(game, self + 0xA0u, 0u);
     put(game, self + 0xA4u, 0u);
-    result = func_08B0CE58(game, self + 0xA8u);
+    const u32 result = func_08B0CE58(game, self + 0xA8u);
     self->fF4 = 0u;
     put8(game, self + 0xE8u, 0u);
     put8(game, self + 0xE9u, 0u);

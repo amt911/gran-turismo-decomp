@@ -83,7 +83,7 @@ GT_FUNCTION(0x08BC0DA8u, func_08BC0DA8, Void, (Game &game, Ptr<Object_08BC0DA8> 
 // entry's list at +0x18 (head, tail, count); found without the flag: the member function is called at once on object + (adjustment >> 1)
 // (a virtual one, adjustment bit 0, through the vtable). v0 = 1 when found, else 0.
 GT_FUNCTION(0x08BC1AFCu, func_08BC1AFC, Void, (Game &game, Ptr<Object_08BBCFA0> registry, Ptr<Object_08BC1AFC_1> name, Ptr<Object_08BC1AFC_2> member, Ptr<Object_08AC032C> object)) {
-    Ptr<Object_08BBD5F8> kept_v1 = 0u;
+    Ptr<Object_08BBD5F8> inner = 0u;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08BC1AFCu, func_08BC1AFC, Void, (Game &game, Ptr<Object_08BBCFA0> 
             const u32 common = key_length < entry_length ? key_length : entry_length;
             local_0 = entry_length;
             local_4 = key_length;
-            kept_v1 = key_length < entry_length ? 1u : 0u; // v1 passes through the compare
+            inner = key_length < entry_length ? 1u : 0u; // v1 passes through the compare
             const u32 order = gt_libc_memcmp(game, entry_name, key, common);
             if (order == 0u && entry_length == key_length) break;
             node = entry->f0;
@@ -133,16 +133,16 @@ GT_FUNCTION(0x08BC1AFCu, func_08BC1AFC, Void, (Game &game, Ptr<Object_08BBCFA0> 
             else entry->f18.f0 = handler;
             handler->f4 = 0u;
             list->f8 += 1u;
-            kept_v1 = handler;
+            inner = handler;
         } else {
             const Ptr<Object_08BC1AFC_target_object> target_object = object + (static_cast<u32>(static_cast<s32>(adjustment) >> 1));
             u32 target;
             if ((adjustment & 1u) == 0u) {
-                kept_v1 = static_cast<u32>(static_cast<s32>(adjustment) >> 1);
+                inner = static_cast<u32>(static_cast<s32>(adjustment) >> 1);
                 target = local_10;
             } else {
                 const Ptr<Object_08BC1AFC_table> table = target_object->f0;
-                kept_v1 = local_10;
+                inner = local_10;
                 target = table->f0;
             }
             call_address(game, target, {target_object});
@@ -768,7 +768,6 @@ GT_FUNCTION(0x08BC3E38u, func_08BC3E38, Void, (Game &game, Ptr<Object_08BBE498> 
 GT_FUNCTION(0x08BC3E48u, func_08BC3E48, Void, (Game &game, u32, Ptr<Object_08BC3E48_1> slot, u32 from)) {
     // Boxes a copy of the structure in a2 and swaps the box into the slot at a1, deleting the old one.
     Ptr<Object_08BBE498> old = 0u;
-    u32 last = 0u;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08BBE498> box = static_cast<u32>(func_08B62344(game, 0x2Cu));
@@ -787,7 +786,7 @@ GT_FUNCTION(0x08BC3E48u, func_08BC3E48, Void, (Game &game, u32, Ptr<Object_08BC3
             from += 0x10u;
             ++to;
         } while (from != end);
-        last = word(game, from + 4u);
+        const u32 last = word(game, from + 4u);
         const u32 head = word(game, from);
         to->f4 = last;
         to->f0 = head;

@@ -329,7 +329,6 @@ GT_FUNCTION(0x08C151A8u, func_08C151A8, Word, (Game &game, Ptr<Object_08C1486C> 
     const u32 byte = byte_word & 0xFFu;
     u32 method = 0u;
     Ptr<Object_08C151A8_receiver> receiver = 0u;
-    u32 value = 0u;
     Ptr<Object_08C151A8_slot> slot = 0u;  // left in v0 at the second call: the table entry of a virtual method, else 0
     {
         GT_FRAME(0x10u);
@@ -338,7 +337,7 @@ GT_FUNCTION(0x08C151A8u, func_08C151A8, Word, (Game &game, Ptr<Object_08C1486C> 
         const u32 pointer = self->f14;
         u32 getter = pointer;
         if ((flags & 1u) != 0u) getter = word(game, adjusted->f0 + pointer);
-        value = call_pointer(game, getter, {adjusted, object, pointer}).v0;
+        const u32 value = call_pointer(game, getter, {adjusted, object, pointer}).v0;
         const u32 second_flags = self->f20;
         receiver = value + static_cast<u32>(static_cast<s32>(second_flags) >> 1);
         if ((second_flags & 1u) != 0u) {

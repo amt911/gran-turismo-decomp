@@ -63,7 +63,6 @@ using namespace st_08996CBC;
 // Script setup of `object`: hands its virtual +0x108 a formatted name, replaces the handle at +0x38 with the one of 0x08994488
 // and registers six pairs of 8-byte constants with 0x08BF3968.
 GT_FUNCTION(0x0899B224u, func_0899B224, Word, (Game &game, Ptr<Object_0899B224> object)) {
-    u32 result = 0u;
     GT_FRAME(0x80u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0899B224_table> table = object->f0;
@@ -71,7 +70,8 @@ GT_FUNCTION(0x0899B224u, func_0899B224, Word, (Game &game, Ptr<Object_0899B224> 
     func_08B85EB8(game, &text, text_08CA46AC, frame.at(1u));
     call_address(game, method, {object, address_of(text)});
     release_string_345(game.rt, game.ctx, address_of(text), frame.at(0u));
-    const u32 handle = func_08994488(game); result = handle;
+    const u32 handle = func_08994488(game);
+    u32 result = handle;
     if (handle != 0u) result = gt_core_object_retain_weak(game, handle);
     const u32 old = object->f38;
     if (old != 0u) result = gt_core_object_release_weak(game, old);

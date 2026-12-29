@@ -871,10 +871,9 @@ GT_FUNCTION(0x08B1E13Cu, func_08B1E13C, Void, (Game &game, Ptr<Object_08B1E11C> 
 
 // func_08B1E1C0(): func_08B1E14C() when the byte at 0x08D68AE0 is set.
 GT_FUNCTION(0x08B1E1C0u, func_08B1E1C0, Word, (Game &game, u32 object)) {
-    u32 kept_v1 = 0u;
     constexpr u32 kFlag8AE0 = &g_08D68AE0;
-    kept_v1 = u8_at(game, kFlag8AE0);
-    if (kept_v1 != 0u) return func_08B1E14C(game, object);
+    const u32 value = u8_at(game, kFlag8AE0);
+    if (value != 0u) return func_08B1E14C(game, object);
     return 0x08D70000u;
 }
 
@@ -1040,8 +1039,7 @@ GT_FUNCTION(0x08B1ECFCu, func_08B1ECFC, Float, (Game &game, float scale)) {
 
 // func_08926454 with other constants:
 GT_FUNCTION(0x08B1ED2Cu, func_08B1ED2C, Word, (Game &game, u32 initialise, u32 priority)) {
-    u32 result = 0u;
-    result = 0xFFFFu;
+    u32 result = 0xFFFFu;
     if (initialise == 1u) {
         result = 0x12340000u;
         if (priority == 0xFFFFu) {
@@ -1120,9 +1118,8 @@ GT_FUNCTION(0x08B1EFF8u, func_08B1EFF8, Float, (Game &, u32 bits)) {
 }
 
 GT_FUNCTION(0x08B1F028u, func_08B1F028, Word, (Game &game)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = static_cast<u32>(g_08D68B30);
-    if (kept_v1 == 0u) {
+    const u32 value = static_cast<u32>(g_08D68B30);
+    if (value == 0u) {
         GT_FRAME(0x10u);
         if (static_cast<u32>(func_08B6441C(game, &g_08D68B30)) != 0u) {
             if (true) put8(game, &g_08D68B3C, static_cast<u8>(1u));

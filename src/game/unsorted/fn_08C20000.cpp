@@ -752,7 +752,6 @@ GT_FUNCTION(0x08C221B0u, func_08C221B0, Void, (Game &game, Ptr<Object_08A61838> 
 }
 
 GT_FUNCTION(0x08C225FCu, func_08C225FC, Word, (Game &game, u32, Ptr<Object_08A61584> source)) {
-    u32 result = 0u;
     // Appends a1's value to the vector held by the second object, growing it when it is full.
     Ptr<u32> value = 0u;
     Ptr<Object_08B8A03C> vector = 0u;
@@ -764,7 +763,7 @@ GT_FUNCTION(0x08C225FCu, func_08C225FC, Word, (Game &game, u32, Ptr<Object_08A61
         vector = address_of(holder->f0->f14);
         end = vector->f4;
         const u32 capacity = vector->f8;
-        result = capacity;
+        u32 result = capacity;
         if (end != capacity) {
             if (end != 0u) {
                 result = func_08A76ABC(game, end, value);

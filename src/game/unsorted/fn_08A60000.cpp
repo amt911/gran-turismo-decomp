@@ -163,11 +163,9 @@ GT_FUNCTION(0x08A60BB0u, func_08A60BB0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A60BBCu, func_08A60BBC, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF1D4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF1D4 = result;
     return result;
 }
 
@@ -368,11 +366,9 @@ GT_FUNCTION(0x08A615DCu, func_08A615DC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A615E4u, func_08A615E4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF1F4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF1F4 = result;
     return result;
 }
 
@@ -508,13 +504,11 @@ GT_FUNCTION(0x08A61830u, func_08A61830, Void, (Game &)) {
 // func_08A61838(this, x): func_08AA6404(x, this + 0x8); from x's level 12 (+0x28) on, the byte +0xC =
 // whether func_08AA64DC(x) is 1.
 GT_FUNCTION(0x08A61838u, func_08A61838, Void, (Game &game, Ptr<Object_08A61838> self, Ptr<Object_08A61838_1> x)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
     (void)func_08AA6404(game, x, address_of(self->f8));
-    answer = static_cast<s32>(x->f28) < 12 ? 1u : 0u;
+    const u32 answer = static_cast<s32>(x->f28) < 12 ? 1u : 0u;
     if (answer != 0u) return;
-    answer_2 = func_08AA64DC(game, x) == 1u ? 1u : 0u;
+    const u32 answer_2 = func_08AA64DC(game, x) == 1u ? 1u : 0u;
     self->fC = static_cast<u8>(answer_2);
 }
 
@@ -687,7 +681,6 @@ GT_FUNCTION(0x08A61C18u, func_08A61C18, Void, (Game &game, Ptr<u32> out, u32 sou
 // func_08A61DD4(this, i): +0x38 = &slot i of the table at +0x1C of the object behind +0x34's +0x30 (0
 // without +0x34).
 GT_FUNCTION(0x08A61DD4u, func_08A61DD4, Word, (Game &game, Ptr<Object_08A61584> self, u32 i)) {
-    Ptr<Object_08A61DD4_result> result = 0u;
     Ptr<Object_08A61DD4_result> slot = 0u;
     if (const Ptr<Object_08A905B4> holder = self->f34; holder != 0u) {
         const Ptr<Object_08A61DD4_object> object = holder->f30;
@@ -697,7 +690,7 @@ GT_FUNCTION(0x08A61DD4u, func_08A61DD4, Word, (Game &game, Ptr<Object_08A61584> 
         }
         slot = object->f1C + (i << 2);
     }
-    result = slot;
+    const Ptr<Object_08A61DD4_result> result = slot;
     self->f38 = slot;
     return result;
 }

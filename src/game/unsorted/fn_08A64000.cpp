@@ -626,9 +626,8 @@ GT_FUNCTION(0x08A653F0u, func_08A653F0, Word, (Game &game, u32 a, u32 b)) {
 
 // func_08A65584() -> the function-local static at 0x08CFF290 (func_08A65560 / func_08A65610).
 GT_FUNCTION(0x08A65584u, func_08A65584, Word, (Game &game)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = static_cast<u32>(g_08CFF268);
-    if (kept_v1 == 0u) {
+    const u32 value = static_cast<u32>(g_08CFF268);
+    if (value == 0u) {
         GT_FRAME(0x10u);
         if (static_cast<u32>(func_08B6441C(game, &g_08CFF268)) != 0u) {
             (void)func_08A65560(game, &g_08CFF290);
@@ -1808,9 +1807,8 @@ GT_FUNCTION(0x08A67884u, func_08A67884, Void, (Game &game, Ptr<Object_08A61820> 
 
 // func_08A678E0() -> the function-local static at 0x08CFF2A8 (func_08A678BC / func_08A6796C).
 GT_FUNCTION(0x08A678E0u, func_08A678E0, Word, (Game &game)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = static_cast<u32>(g_08CFF250);
-    if (kept_v1 == 0u) {
+    const u32 value = static_cast<u32>(g_08CFF250);
+    if (value == 0u) {
         GT_FRAME(0x10u);
         if (static_cast<u32>(func_08B6441C(game, &g_08CFF250)) != 0u) {
             (void)func_08A678BC(game, &g_08CFF2A8);
@@ -1911,9 +1909,8 @@ GT_FUNCTION(0x08A67B20u, func_08A67B20, Void, (Game &game, Ptr<Object_08A61894> 
 
 // func_08A67B7C() -> the function-local static at 0x08CFF2B0 (func_08A67B58 / func_08A67C08).
 GT_FUNCTION(0x08A67B7Cu, func_08A67B7C, Word, (Game &game)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = static_cast<u32>(g_08CFF248);
-    if (kept_v1 == 0u) {
+    const u32 value = static_cast<u32>(g_08CFF248);
+    if (value == 0u) {
         GT_FRAME(0x10u);
         if (static_cast<u32>(func_08B6441C(game, &g_08CFF248)) != 0u) {
             (void)func_08A67B58(game, &g_08CFF2B0);
@@ -2053,9 +2050,8 @@ GT_FUNCTION(0x08A67F20u, func_08A67F20, Void, (Game &game, Ptr<Object_08A618EC> 
 }
 
 GT_FUNCTION(0x08A67F7Cu, func_08A67F7C, Word, (Game &game)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = static_cast<u32>(g_08CFF240);
-    if (kept_v1 == 0u) {
+    const u32 value = static_cast<u32>(g_08CFF240);
+    if (value == 0u) {
         GT_FRAME(0x10u);
         if (static_cast<u32>(func_08B6441C(game, &g_08CFF240)) != 0u) {
             (void)func_08A67F58(game, &g_08CFF2B8);

@@ -83,7 +83,6 @@ GT_FUNCTION(0x08918340u, func_08918340, Word, (Game &game, Ptr<Object_0888E77C_2
 // flag at 0x08CF28AC = func_088D9CC4(x); func_08917B60(this, x) when race_parameter::online_on(x + 4) holds; then
 // func_08928A80(+0x8, x, step) when the +0x8 object's byte +0x2180 is set.
 GT_FUNCTION(0x08918370u, func_08918370, Void, (Game &game, Ptr<Object_0888E77C_2> self, Ptr<Object_08865F04_2> x, Ptr<u32> step)) {
-    u32 answer = 0u;
     bits(g_08CDDD68) = step != 0u ? u32(*step) : 0x3C88AB86u;
     g_08CF28AC = 0u;
     {
@@ -92,7 +91,7 @@ GT_FUNCTION(0x08918370u, func_08918370, Void, (Game &game, Ptr<Object_0888E77C_2
         if (RaceParameter_online_on(game, x + 0x4u) != 0u) (void)func_08917B60(game, self, x);
     }
     const Ptr<Object_0891FC34_3> object = self->f8[0u];
-    answer = object->f2180;
+    const u32 answer = object->f2180;
     if (answer != 0u) func_08928A80(game, object, x, step);
 }
 
@@ -858,8 +857,7 @@ GT_FUNCTION(0x0891A7CCu, func_0891A7CC, Void, (Game &game, Ptr<Object_0891A698> 
 }
 
 GT_FUNCTION(0x0891A854u, func_0891A854, Void, (Game &game, Ptr<Object_0891A854> self, u32 a1)) {
-    float kept_f0 = 0.0f;
-    kept_f0 = static_cast<float>(static_cast<s32>(a1));
+    const float kept_f0 = static_cast<float>(static_cast<s32>(a1));
     self->f200 = bits_of(kept_f0);
 }
 

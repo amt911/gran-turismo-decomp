@@ -67,13 +67,10 @@ GT_FUNCTION(0x08898254u, func_08898254, Word, (Game &game, Ptr<Object_08898254> 
     u32 answer = 0u;
     const Ptr<Object_08896FB8> next_a0 = address_of(self->f20);
     {
-                     GT_FRAME(0x10u);
-                     {
-                         const u32 result = func_08896FB8(game, next_a0);
-                         answer = result;
-                     }
-                 }
-    return answer + (0x80u);
+        GT_FRAME(0x10u);
+        answer = func_08896FB8(game, next_a0);
+    }
+    return answer + 0x80u;
 }
 
 // func_08898274(this): CarDriverParameter::is_human(&this->member20).
@@ -169,12 +166,9 @@ GT_FUNCTION(0x088984E4u, func_088984E4, Word, (Game &game, Ptr<Object_088984E4> 
 GT_FUNCTION(0x0889854Cu, func_0889854C, Word, (Game &game, Ptr<Object_08865F04_2> a0, u32 a1)) {
     u32 answer = 0u;
     {
-      GT_FRAME(0x10u);
-      {
-          const u32 result = func_088F8A14(game, a0, a1);
-          answer = result;
-      }
-  }
+        GT_FRAME(0x10u);
+        answer = func_088F8A14(game, a0, a1);
+    }
     return (answer ^ 1u) == 0u ? 1u : 0u;
 }
 
@@ -394,7 +388,6 @@ GT_FUNCTION(0x088994F8u, func_088994F8, Void, (Game &game, Ptr<Object_08898FF8> 
 // x) -> r's virtual +0xC (r, x) when x; func_08899564 -> r's virtual +0x8 (r, x), else 0;
 // func_08899410 -> r's virtual +0x10, else 0.0.
 GT_FUNCTION(0x088995CCu, func_088995CC, Void, (Game &game, Ptr<Object_08898FF8> self, u32 a1, u32 x)) {
-    Ptr<Object_088995CC_answer> answer = 0u;
     const Ptr<Object_088984E4> object = word(game, self->fC + 0x40u);
     if (object == 0u || x == 0u) return;
     u32 r;
@@ -403,32 +396,24 @@ GT_FUNCTION(0x088995CCu, func_088995CC, Void, (Game &game, Ptr<Object_08898FF8> 
         r = call_pointer(game, object->f0->f1C, {object, a1}).v0;
     }
     if (r == 0u) return;
-    answer = Ptr<Object_088995CC_r>(r)->f0;
+    const Ptr<Object_088995CC_answer> answer = Ptr<Object_088995CC_r>(r)->f0;
     call_address(game, answer->fC, {r, x});
 }
 
 // func_08906304 with other constants:
 GT_FUNCTION(0x08899634u, func_08899634, Float, (Game &game, Ptr<Vector4> self, Ptr<Vector3> object)) {
-    float answer_4 = 0.0f;
-    float answer_3 = 0.0f;
-    float answer_2 = 0.0f;
-    float answer = 0.0f;
-    float kept_f4 = 0.0f;
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = object->x;
-    kept_f3 = object->y;
-    answer = self->x;
-    kept_f2 = self->y;
-    kept_f4 = object->z;
-    answer_2 = hot::psp_mul(answer, kept_f1);
+    float kept_f1 = object->x;
+    float kept_f3 = object->y;
+    const float answer = self->x;
+    float kept_f2 = self->y;
+    const float kept_f4 = object->z;
+    const float answer_2 = hot::psp_mul(answer, kept_f1);
     kept_f2 = hot::psp_mul(kept_f2, kept_f3);
     kept_f1 = self->z;
     kept_f3 = self->w;
-    answer_3 = answer_2 + kept_f2;
+    const float answer_3 = answer_2 + kept_f2;
     kept_f1 = hot::psp_mul(kept_f1, kept_f4);
-    answer_4 = answer_3 + kept_f1;
+    const float answer_4 = answer_3 + kept_f1;
     return answer_4 + kept_f3;
 }
 
@@ -514,12 +499,10 @@ GT_FUNCTION(0x08899D58u, func_08899D58, Word, (Game &game, Ptr<Object_08899D58> 
 }
 
 GT_FUNCTION(0x08899D60u, func_08899D60, Word, (Game &game, Ptr<Object_08899D60> self)) {
-    Ptr<Object_08899D60_answer> answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = self->f0->f40[1u].f8;
-    kept_v1 = 0u;
-    if (answer != 0u) kept_v1 = answer->f10;
-    return kept_v1;
+    const Ptr<Object_08899D60_answer> answer = self->f0->f40[1u].f8;
+    u32 value = 0u;
+    if (answer != 0u) value = answer->f10;
+    return value;
 }
 
 GT_FUNCTION(0x08899D7Cu, func_08899D7C, Void, (Game &)) {
@@ -701,10 +684,9 @@ GT_FUNCTION(0x0889A57Cu, func_0889A57C, Word, (Game &game, Ptr<Object_0889A57C> 
 
 // func_0889AB24(this, x, t): func_0889AA94(this's +0x0, x, t) when func_08899E34(this, x) holds.
 GT_FUNCTION(0x0889AB24u, func_0889AB24, Void, (Game &game, Ptr<Object_08899E34> self, Ptr<Object_08899D84> x, float t)) {
-    u32 answer = 0u;
     {
         GT_FRAME(0x20u);
-        answer = func_08899E34(game, self);
+        const u32 answer = func_08899E34(game, self);
         if (answer == 0u) return;
     }
     func_0889AA94(game, self->f0, x, t);

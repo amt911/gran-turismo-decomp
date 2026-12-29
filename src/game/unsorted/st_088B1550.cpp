@@ -19,7 +19,6 @@ using namespace structured;
 // Hands the two words at record+0 and record+4 to object's virtual 0x30, each with a 4-byte descriptor built from the flag bytes
 // at record+0x14 (bit 0x10 added when record+0xC is 0) and record+0x15. A null object does nothing.
 GT_FUNCTION(0x088B1550u, func_088B1550, Word, (Game &game, Ptr<Object_088B1550> object, Ptr<Object_088B1550_1> record)) {
-    u32 result = 0u;
     GT_FRAME(0x40u);
     const u32 first = frame.at(0u);
     const u32 second = frame.at(0xCu);
@@ -37,7 +36,7 @@ GT_FUNCTION(0x088B1550u, func_088B1550, Word, (Game &game, Ptr<Object_088B1550> 
     put(game, second + 4u, 4u);
     put(game, second, methods_08CC3060);
     put8(game, second + 8u, second_flags);
-    result = call_virtual(game, object, 0x30u, {object, record->f4, second}).v0;
+    const u32 result = call_virtual(game, object, 0x30u, {object, record->f4, second}).v0;
     put(game, first, methods_08CC3030);
     put(game, second, methods_08CC3030);
     return result;

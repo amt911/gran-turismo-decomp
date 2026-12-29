@@ -347,8 +347,9 @@ GT_FUNCTION(0x08B47ACCu, func_08B47ACC, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08B47B28u, func_08B47B28, Word, (Game &game, Ptr<Object_08B47B28> record, Ptr<Object_08B47B28_1> object)) {
-    u32 answer = 0u;
-    if (object != 0u) { answer = record->f0;  object->f0 = answer; }
+    if (object != 0u) {
+        const u32 answer = record->f0;
+        object->f0 = answer; }
     return record + 0x18u;
 }
 

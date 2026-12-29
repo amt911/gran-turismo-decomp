@@ -167,7 +167,6 @@ GT_FUNCTION(0x0885C3C8u, RaceOperator_clear, Word, (Game &game, Ptr<Object_0885C
 // Constructor of the race operator at a0: allocates its 0x138-byte object, four 0x188-byte entries and four parts, then
 // clears it with MRaceOperator::clear.
 GT_FUNCTION(0x0885C5C0u, func_0885C5C0, Word, (Game &game, Ptr<Object_0885C3C8> self)) {
-    Ptr<Object_0885C3C8_first_owner> cleared = 0u;
     {
         GT_FRAME(0x20u);
         self->f4 = 0u;
@@ -194,7 +193,7 @@ GT_FUNCTION(0x0885C5C0u, func_0885C5C0, Word, (Game &game, Ptr<Object_0885C3C8> 
         attach_part_019(game.rt, game.ctx, self, 8u, 0x08894444u, 0x80u);
         attach_part_019(game.rt, game.ctx, self, 8u, 0x08893F7Cu, 0x84u);
         attach_part_019(game.rt, game.ctx, self, 0x88u, 0x088D441Cu, 0x88u);
-        cleared = self->f0;
+        const Ptr<Object_0885C3C8_first_owner> cleared = self->f0;
         cleared->f28 = 0xFFFFFFFFu;
         cleared->f2C = 0u;
     }

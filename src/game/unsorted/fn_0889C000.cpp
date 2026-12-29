@@ -700,15 +700,13 @@ GT_FUNCTION(0x0889FF8Cu, func_0889FF8C, Float, (Game &game, Ptr<Object_0889FC80>
 
 // func_089316D0 with other constants:
 GT_FUNCTION(0x0889FFB4u, func_0889FFB4, Word, (Game &game, Ptr<Object_0889FC80> self)) {
-    Ptr<Object_088A09DC_1> kept_v1 = 0u;
-    kept_v1 = self->fC;
-    return u16_at(game, kept_v1 + 0xAB4u);
+    const Ptr<Object_088A09DC_1> inner = self->fC;
+    return u16_at(game, inner + 0xAB4u);
 }
 
 GT_FUNCTION(0x0889FFC0u, func_0889FFC0, Word, (Game &game, Ptr<Object_0889FC80> self)) {
-    Ptr<Object_088A09DC_1> kept_v1 = 0u;
-    kept_v1 = self->fC;
-    return u16_at(game, kept_v1 + 0xAB6u);
+    const Ptr<Object_088A09DC_1> inner = self->fC;
+    return u16_at(game, inner + 0xAB6u);
 }
 
 // Bit field of a word in the object at self+0x8.

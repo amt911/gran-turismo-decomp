@@ -153,11 +153,9 @@ GT_FUNCTION(0x08A1170Cu, func_08A1170C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A11718u, func_08A11718, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF61EC = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF61EC = result;
     return result;
 }
 
@@ -344,11 +342,9 @@ GT_FUNCTION(0x08A11E3Cu, func_08A11E3C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A11E44u, func_08A11E44, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF620C = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF620C = result;
     return result;
 }
 
@@ -599,7 +595,6 @@ GT_FUNCTION(0x08A128ECu, func_08A128EC, Void, (Game &game, Ptr<Object_08A128E0> 
 }
 
 GT_FUNCTION(0x08A128FCu, func_08A128FC, Void, (Game &game, Ptr<Object_08A128E0> block)) {
-    u32 answer = 0u;
     const u32 sum = block->f8 + block->fC;
     const u32 limit = block->f10;
     block->f0 += 1u;
@@ -608,7 +603,7 @@ GT_FUNCTION(0x08A128FCu, func_08A128FC, Void, (Game &game, Ptr<Object_08A128E0> 
         return;
     }
     block->f8 = sum - limit;
-    answer = block->f4 + 1u;
+    const u32 answer = block->f4 + 1u;
     block->f4 = answer;
 }
 

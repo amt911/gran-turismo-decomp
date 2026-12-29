@@ -310,7 +310,6 @@ GT_FUNCTION(0x08BAC53Cu, func_08BAC53C, Word, (Game &game, Ptr<Object_08BAC354_1
 
 // Copies the 0x20-byte entry at a2 (7 words and a byte) into each of the a1 entries at a0 (0x20 apart); an entry at address 0 is skipped.
 GT_FUNCTION(0x08BAC5ACu, func_08BAC5AC, Void, (Game &game, Ptr<Object_08BAC5AC> dest, u32 count, Ptr<Object_08BAC5AC_2> source)) {
-    u32 answer = 0u;
     if (count == 0u) return;
     u32 done = 0u;
     do {
@@ -319,7 +318,7 @@ GT_FUNCTION(0x08BAC5ACu, func_08BAC5AC, Void, (Game &game, Ptr<Object_08BAC5AC> 
             u32 block[7];
             for (u32 i = 0u; i < 7u; ++i) block[i] = source->f0[i];
             for (u32 i = 0u; i < 7u; ++i) dest->f0[i] = block[i];
-            answer = source->f1C;
+            const u32 answer = source->f1C;
             dest->f1C = answer;
         }
         ++dest;
@@ -351,7 +350,6 @@ GT_FUNCTION(0x08BAC618u, func_08BAC618, Void, (Game &game, Ptr<Object_08BAC354_1
 
 // Copies the 0x20-byte entry at a2 (7 words and a byte) into each of the a1 entries at a0 (0x20 apart); an entry at address 0 is skipped.
 GT_FUNCTION(0x08BAC688u, func_08BAC688, Void, (Game &game, Ptr<Object_08BAC688> dest, u32 count, Ptr<Object_08BAC688_2> source)) {
-    u32 answer = 0u;
     if (count == 0u) return;
     u32 done = 0u;
     do {
@@ -360,7 +358,7 @@ GT_FUNCTION(0x08BAC688u, func_08BAC688, Void, (Game &game, Ptr<Object_08BAC688> 
             u32 block[7];
             for (u32 i = 0u; i < 7u; ++i) block[i] = source->f0[i];
             for (u32 i = 0u; i < 7u; ++i) dest->f0[i] = block[i];
-            answer = source->f1C;
+            const u32 answer = source->f1C;
             dest->f1C = answer;
         }
         ++dest;
@@ -790,13 +788,12 @@ GT_FUNCTION(0x08BADAA8u, func_08BADAA8, Void, (Game &game, Ptr<Object_08BADAA8> 
 
 // func_08BADADC(p*, v3): **p = v3, one float at a time, reading *p again for each store.
 GT_FUNCTION(0x08BADADCu, func_08BADADC, Word, (Game &game, Ptr<Object_08BADADC> self, Ptr<Object_08BADADC_1> combined)) {
-    Ptr<Object_08BADADC_result> result = 0u;
     Ptr<Object_08BADADC_result> target = self->f0;
     target->f0 = combined->f0;
     target = self->f0;
     target->f4 = combined->f4;
     target = self->f0;
-    result = target;
+    const Ptr<Object_08BADADC_result> result = target;
     target->f8 = combined->f8;
     return result;
 }
@@ -1329,11 +1326,9 @@ GT_FUNCTION(0x08BAE28Cu, func_08BAE28C, Word, (Game &, u32 first)) {
 }
 
 GT_FUNCTION(0x08BAE294u, func_08BAE294, Void, (Game &game, Ptr<Object_08BAE294> self, Ptr<Vector3> object)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = object->x;
+    float kept_f1 = object->x;
     self->f0 = bits_of(kept_f1);
-    kept_f0 = object->y;
+    const float kept_f0 = object->y;
     self->f4 = bits_of(kept_f0);
     kept_f1 = object->z;
     self->f8 = bits_of(kept_f1);
@@ -1341,20 +1336,14 @@ GT_FUNCTION(0x08BAE294u, func_08BAE294, Void, (Game &game, Ptr<Object_08BAE294> 
 
 // func_08BAE2B0(out, a, b): out = a x b (cross product), stored z, x, y; every load comes before the stores.
 GT_FUNCTION(0x08BAE2B0u, func_08BAE2B0, Void, (Game &game, Ptr<Object_08BAE2B0> out, Ptr<Vector3> a, Ptr<Vector3> b)) {
-    float kept_f0 = 0.0f;
-    float kept_f7 = 0.0f;
-    float kept_f4 = 0.0f;
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
     const float bx = b->x, ax = a->x, ay = a->y, bz = b->z;
     const float az = a->z, by = b->y;
-    kept_f7 = hot::psp_mul(ay, bx);
-    kept_f4 = hot::psp_mul(az, bx);
-    kept_f0 = hot::psp_mul(by, ax);
-    kept_f1 = hot::psp_mul(ay, bz);
-    kept_f3 = hot::psp_mul(bz, ax);
-    kept_f2 = hot::psp_mul(az, by);
+    const float kept_f7 = hot::psp_mul(ay, bx);
+    float kept_f4 = hot::psp_mul(az, bx);
+    float kept_f0 = hot::psp_mul(by, ax);
+    float kept_f1 = hot::psp_mul(ay, bz);
+    const float kept_f3 = hot::psp_mul(bz, ax);
+    const float kept_f2 = hot::psp_mul(az, by);
     kept_f0 = kept_f0 - kept_f7;
     kept_f4 = kept_f4 - kept_f3;
     kept_f1 = kept_f1 - kept_f2;
@@ -1522,11 +1511,10 @@ GT_FUNCTION(0x08BAE6ACu, func_08BAE6AC, Void, (Game &game, Ptr<Object_08899D84> 
 // func_08BAE7A0(out, x, y, z): out[0] = (float) of the 32-bit integer stored at x, out[1] = (float) of the one at y, out[2] = (float) of the one at z.
 // Branches: none (a straight line).
 GT_FUNCTION(0x08BAE7A0u, func_08BAE7A0, Void, (Game &game, Ptr<Vector3> out, Ptr<u32> x, Ptr<u32> y, Ptr<Object_08BAE7A0_3> z)) {
-    float kept_f0 = 0.0f;
     out->x = static_cast<float>(signed_of(*x));
     out->y = static_cast<float>(signed_of(*y));
     const u32 last = z->f0;
-    kept_f0 = static_cast<float>(signed_of(last));
+    const float kept_f0 = static_cast<float>(signed_of(last));
     out->z = kept_f0;
 }
 

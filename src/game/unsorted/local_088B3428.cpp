@@ -131,7 +131,6 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
 // (a first-fit search of its free list, growing it with a new chunk when nothing fits), then this[1] = a new 0x338-byte object
 // built by func_088B301C(object, x, y). v0 = that call's.
 GT_FUNCTION(0x088B3428u, func_088B3428, Word, (Game &game, Ptr<Object_088984E4> self, u32 x, u32 y)) {
-    u32 result = 0u;
     constexpr u32 kPool = &g_08D75F5C;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
@@ -198,7 +197,7 @@ GT_FUNCTION(0x088B3428u, func_088B3428, Word, (Game &game, Ptr<Object_088984E4> 
     pool_construct_once(game);
     if (payload != 0u) pool_free_block(game, payload - 8u, word(game, kPool + 0x14u));
     const Ptr<Object_088B16E0> object = static_cast<u32>(func_08B62344(game, 0x338u));
-    result = func_088B301C(game, object, x, y);
+    const u32 result = func_088B301C(game, object, x, y);
     self->f4 = object;
     return result;
 }
@@ -376,7 +375,6 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
     // `next` is the address of the first text byte, the loop reads on from the one after it.
     u32 text_cursor = next + 1u;
     s32 first = *Ptr<s8>{next};
-    u32 result = 0u;  // s0
     bool closed = false;
     if (first == 0) {
         // no text at all: the string (empty) is released below, answer 0
@@ -417,7 +415,7 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
         put(game, frame.at(0xC), parsed_length);
         const Ptr<Object_089861BC_limit_at_> limit_at = constant_length < parsed_length ? frame.at(0x10) : frame.at(0xC);
         put(game, frame.at(0x10), constant_length);
-        result = parsed_length - constant_length;
+        u32 result = parsed_length - constant_length;
         const u32 compared = gt_libc_memcmp(game, parsed, constant, limit_at->f0);
         if (compared != 0u) result = compared;
         if (constant_rep != kEmptyStringRep) {

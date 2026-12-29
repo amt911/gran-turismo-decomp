@@ -420,9 +420,8 @@ GT_FUNCTION(0x08AF11C8u, func_08AF11C8, Word, (Game &game, Ptr<Object_08AF11C8> 
 }
 
 GT_FUNCTION(0x08AF1248u, func_08AF1248, Word, (Game &game, Ptr<Object_08AF11A0> self)) {
-    Ptr<Object_08AF12D0_result> kept_v1 = 0u;
-    kept_v1 = self->f4;
-    return word(game, kept_v1 + 688u);
+    const Ptr<Object_08AF12D0_result> inner = self->f4;
+    return word(game, inner + 688u);
 }
 
 // func_08AF1254(this, value): this->ptr4's +0x2B0 = value and its byte +0x310 cleared.
@@ -444,9 +443,8 @@ GT_FUNCTION(0x08AF1274u, func_08AF1274, Void, (Game &game, Ptr<Object_08AF11A0> 
 
 // 0x08AF1280 (found = object): v0 = the word at +0x2B8 of the object the word at +4 points to.
 GT_FUNCTION(0x08AF1280u, func_08AF1280, Word, (Game &game, Ptr<Object_08AF1280> found)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = found->f4;
-    return word(game, kept_v1 + 0x2B8u);
+    const u32 value = found->f4;
+    return word(game, value + 0x2B8u);
 }
 
 GT_FUNCTION(0x08AF128Cu, func_08AF128C, Void, (Game &game, Ptr<Object_08AF128C> self, u32 value)) {
@@ -455,9 +453,8 @@ GT_FUNCTION(0x08AF128Cu, func_08AF128C, Void, (Game &game, Ptr<Object_08AF128C> 
 }
 
 GT_FUNCTION(0x08AF1298u, func_08AF1298, Word, (Game &game, Ptr<Object_08AF1298> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f4;
-    return word(game, kept_v1 + 700u);
+    const u32 value = self->f4;
+    return word(game, value + 700u);
 }
 
 // Setters through a member pointer: func_08AF12A4 / func_08AF1274 (object at +0x4, +0x2BC / +0x2B4);
@@ -482,10 +479,9 @@ GT_FUNCTION(0x08AF12ECu, func_08AF12EC, Void, (Game &game, Ptr<Object_08AF11A0> 
 
 // func_08AF1308(this, float out[3]): the three floats at +0x314 of the object at +0x4.
 GT_FUNCTION(0x08AF1308u, func_08AF1308, Void, (Game &game, Ptr<Object_08AF11A0> self, Ptr<u32> a1)) {
-    float kept_f0 = 0.0f;
     for (u32 i = 0; i < 3u; ++i) {
         const Ptr<Object_08AF12D0_result> object = self->f4;
-        kept_f0 = object->f314[i];
+        const float kept_f0 = object->f314[i];
         a1[i] = std::bit_cast<u32>(kept_f0);
     }
 }
@@ -545,8 +541,6 @@ GT_FUNCTION(0x08AF1460u, func_08AF1460, Word, (Game &game, Ptr<Object_08AF1460> 
 // +0x10, each through its +0x8 pointer) of the object at +0x4, then resets its cursor (+0xC/+0x10 =
 // +0x4/+0x8, +0x14 = 0).
 GT_FUNCTION(0x08AF1490u, func_08AF1490, Void, (Game &game, Ptr<Object_08AF1490> self)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     const Ptr<Object_08AF1490_holder> holder = address_of(self->f4);
     Ptr<Object_08AF1490_object> object = holder->f0;
     for (s32 i = 0; i < static_cast<s32>(object->f298); ++i) {
@@ -557,11 +551,11 @@ GT_FUNCTION(0x08AF1490u, func_08AF1490, Void, (Game &game, Ptr<Object_08AF1490> 
         object = holder->f0;
     }
     object = holder->f0;
-    answer = object->f4;
-    kept_v1 = object->f8;
+    const u32 answer = object->f4;
+    const u32 value = object->f8;
     object->f14 = 0u;
     object->fC = answer;
-    object->f10 = kept_v1;
+    object->f10 = value;
 }
 
 // Empty loop counting to the owner word at +0x298 (signed).
@@ -863,10 +857,8 @@ GT_FUNCTION(0x08AF26CCu, func_08AF26CC, Word, (Game &game, Ptr<Object_08AF26CC> 
 }
 
 GT_FUNCTION(0x08AF26D8u, func_08AF26D8, Word, (Game &game, Ptr<Object_08AF26D8> self, u32 value)) {
-    Ptr<Object_08AF26D8_result> result = 0u;
-    Ptr<Object_08AF26D8_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f54 = static_cast<u8>(value);
+    const Ptr<Object_08AF26D8_result> result = self->f0;
+    result->f54 = static_cast<u8>(value);
     return result;
 }
 
@@ -1005,15 +997,13 @@ GT_FUNCTION(0x08AF2978u, func_08AF2978, Word, (Game &game, Ptr<Object_08909B30_1
 }
 
 GT_FUNCTION(0x08AF29B8u, func_08AF29B8, Void, (Game &game, Ptr<Object_08AF1068_1> self, u32 value)) {
-    Ptr<Object_08AF29B8_answer> answer = 0u;
-    answer = self->f0;
+    const Ptr<Object_08AF29B8_answer> answer = self->f0;
     answer->f4C = static_cast<u8>(value);
 }
 
 GT_FUNCTION(0x08AF29C4u, func_08AF29C4, Word, (Game &game, Ptr<Object_08AF1068_1> self)) {
-    Ptr<Object_08AF29B8_answer> kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return u8_at(game, kept_v1 + 76u);
+    const Ptr<Object_08AF29B8_answer> inner = self->f0;
+    return u8_at(game, inner + 76u);
 }
 
 GT_FUNCTION(0x08AF29D0u, func_08AF29D0, Word, (Game &game, Ptr<Object_08AF29D0> self)) {
@@ -1085,17 +1075,14 @@ GT_FUNCTION(0x08AF2A70u, func_08AF2A70, Word, (Game &game, Ptr<Object_08AF2A70> 
 }
 
 GT_FUNCTION(0x08AF2A8Cu, func_08AF2A8C, Word, (Game &game, Ptr<Object_08AF2A8C> self, u32 value)) {
-    Ptr<Object_08AF2A8C_result> result = 0u;
-    Ptr<Object_08AF2A8C_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f55 = static_cast<u8>(value);
+    const Ptr<Object_08AF2A8C_result> result = self->f0;
+    result->f55 = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x08AF2A98u, func_08AF2A98, Word, (Game &game, Ptr<Object_08AF1068_1> self)) {
-    Ptr<Object_08AF29B8_answer> kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return u8_at(game, kept_v1 + 85u);
+    const Ptr<Object_08AF29B8_answer> inner = self->f0;
+    return u8_at(game, inner + 85u);
 }
 
 GT_FUNCTION(0x08AF2AA4u, func_08AF2AA4, Float, (Game &game, Ptr<Object_08AF2AA4> self)) {
@@ -1194,7 +1181,6 @@ GT_FUNCTION(0x08AF2CF4u, func_08AF2CF4, Word, (Game &game, Ptr<Object_08AF2CF4> 
 // 0.5f at +0x18, 2000.0f at +0x60, 1.0f at +0x50/+0x58/+0x5C, bytes 1 at +0x4C/+0x54/+0x55 and its words zeroed,
 // stored at *out; the static 0x08D77288 (vtable 0x08CD7138) behind the guard 0x08D77280 goes at out + 4.
 GT_FUNCTION(0x08AF2D98u, func_08AF2D98, Word, (Game &game, Ptr<Object_08AF2D98> out, u32 first, u32 second)) {
-    u32 result = 0u;
     constexpr u32 kGuard = &g_08D77280;
     constexpr u32 kStatic = &g_08D77288;
     GT_FRAME(0x20u);
@@ -1228,7 +1214,7 @@ GT_FUNCTION(0x08AF2D98u, func_08AF2D98, Word, (Game &game, Ptr<Object_08AF2D98> 
     block->fA4 = 0u;
     out->f0 = block;
     const s32 guard_byte = s8_at(game, kGuard);
-    result = static_cast<u32>(guard_byte);
+    u32 result = static_cast<u32>(guard_byte);
     if (guard_byte == 0) {
         const u32 granted = static_cast<u32>(func_08B6441C(game, kGuard)); result = granted;
         if (granted != 0u) {

@@ -109,7 +109,6 @@ GT_FUNCTION(0x08AC41F4u, func_08AC41F4, Void, (Game &game, Ptr<Object_08AC41F4> 
 
 GT_FUNCTION(0x08AC4260u, func_08AC4260, Word, (Game &game, Ptr<Object_08AC4260> value)) {
     u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
     {
         Ptr<Object_08AC4260> self = value;
@@ -118,7 +117,8 @@ GT_FUNCTION(0x08AC4260u, func_08AC4260, Word, (Game &game, Ptr<Object_08AC4260> 
         self->f0 = obj;
         result = 0x08D70000u;
         if (g_08D77198 == 0) {
-            answer = static_cast<u32>(func_08B6441C(game, &g_08D77198)); result = answer;
+            const u32 answer = static_cast<u32>(func_08B6441C(game, &g_08D77198));
+            result = answer;
             if (answer != 0u) {
                 g_08D771A0 = methods_08CD6660;
                 result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D77198)));
@@ -945,13 +945,12 @@ GT_FUNCTION(0x08AC6C60u, func_08AC6C60, Word, (Game &game, u32 construct, u32 pr
 
 // Allocates one shared buffer and creates the six slots, each with two objects and a thread.
 GT_FUNCTION(0x08AC6D38u, func_08AC6D38, Word, (Game &game)) {
-    u32 result = 0u;
     GT_FRAME(0x40u);
     GT_LOCAL(u32[2], local_0, 0u);
     const u32 count = func_08C1A1B8(game, pointer_cast<Object_08C1A1B8>(&g_08CFFD74));
     const u32 total = count * 0x27680u;
     const u32 memory = func_08B2B4D8(game, 0x80u, total);
-    result = func_08B2B760(game, pointer_cast<Object_08AD68C8>(&g_08CFFD58), memory, total, 0x27680u);
+    u32 result = func_08B2B760(game, pointer_cast<Object_08AD68C8>(&g_08CFFD58), memory, total, 0x27680u);
     Ptr<Object_08AC6D38_slot> slot = pointer_cast<Object_08AC6D38_slot>(&g_08CFFD90);
     for (u32 index = 0u; index != 6u; ++index, ++slot) {
         slot->fC = 1u;
@@ -1022,7 +1021,6 @@ GT_FUNCTION(0x08AC6F3Cu, func_08AC6F3C, Void, (Game &game, Ptr<Object_08AC6F3C> 
 // +0x554, -1 at +0x598 / +0x59C), a0+0x578 is initialised with (a0+0x22680, 2), a0+0x5BC is set up and the 0x400-byte
 // block at a0+0x34 is zeroed; v0 = the last callee's, and the two words at +0 and +4 are cleared last.
 GT_FUNCTION(0x08AC7288u, func_08AC7288, Word, (Game &game, Ptr<Object_08AC7288> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_08B28D34(game, address_of(self->f8));
     func_08B0CC04(game, address_of(self->f438));
@@ -1052,7 +1050,7 @@ GT_FUNCTION(0x08AC7288u, func_08AC7288, Word, (Game &game, Ptr<Object_08AC7288> 
     self->f5B4 = 0u;
     self->f5B8 = 0u;  // the delay slot of the jal
     func_08AC6974(game, address_of(self->f5BC));
-    result = gt_libc_memset(game, self + 0x34u, 0u, 0x400u);
+    const u32 result = gt_libc_memset(game, self + 0x34u, 0u, 0x400u);
     self->f4 = 0u;
     self->f0 = 0u;
     return result;

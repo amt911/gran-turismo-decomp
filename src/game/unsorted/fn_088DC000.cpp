@@ -248,13 +248,11 @@ GT_FUNCTION(0x088DD0E4u, func_088DD0E4, Word, (Game &game, Ptr<Object_08865F04_2
 // byte self->+0x22 is set. Otherwise, when func_088E85E8 accepts the index-th 0x2F8-byte record of self->+0xC0,
 // self->+0x148's virtual slot 0x38 runs with index; then a tail jump to func_088DD144(self, index, value, 1, 1).
 GT_FUNCTION(0x088DD714u, func_088DD714, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 index, u32 value)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
-    answer = self->f5B0;
+    const u32 answer = self->f5B0;
     if (answer != 0u) return;
     GT_FRAME(0x10u);
     if (func_088DC90C(game, self, index) != 1u) return;
-    answer_2 = u8_at(game, self + 0x22u);
+    const u32 answer_2 = u8_at(game, self + 0x22u);
     if (answer_2 != 0u) return;
     if (func_088E85E8(game, address_of(self->fC0->f0[index])) != 0u) {
         const Ptr<Object_08891080_2> object = word(game, self + 0x148u);
@@ -488,8 +486,6 @@ GT_FUNCTION(0x088DE700u, func_088DE700, Word, (Game &game, Ptr<Object_08865F04_2
 
 // func_088DE9CC(this) -> race_parameter::online_on(this + 4) and the byte at +0x5BC and the word at +0x640.
 GT_FUNCTION(0x088DE9CCu, func_088DE9CC, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
-    Ptr<Object_088DE24C_2> answer_2 = 0u;
-    u32 answer = 0u;
     u32 found;
     {
         GT_FRAME(0x10u);
@@ -497,9 +493,9 @@ GT_FUNCTION(0x088DE9CCu, func_088DE9CC, Word, (Game &game, Ptr<Object_08865F04_2
     }
     u32 result = 0u;
     if (found != 0u) {
-        answer = self->f5BC;
+        const u32 answer = self->f5BC;
         if (answer != 0u) {
-            answer_2 = self->f5E8.f28.f2C.f4;
+            const Ptr<Object_088DE24C_2> answer_2 = self->f5E8.f28.f2C.f4;
             if (answer_2 != 0u) result = 1u;
         }
     }
@@ -656,7 +652,7 @@ GT_FUNCTION(0x088DEF1Cu, func_088DEF1C, Void, (Game &game, Ptr<Object_08865F04_2
 }
 
 GT_FUNCTION(0x088DF13Cu, func_088DF13C, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
-    return (self->fC0 + (a1) * 0x2F8u) + 0x30u;
+    return (self->fC0 + a1 * 0x2F8u) + 0x30u;
 }
 
 // func_088DF160(owner, i) -> the word at +0x78 of slot i's body.

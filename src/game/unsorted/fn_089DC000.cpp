@@ -386,12 +386,10 @@ GT_FUNCTION(0x089DCE68u, func_089DCE68, Void, (Game &game, Ptr<Object_089DCE68> 
 // the flag bits 0-6 of self[0x140] come from other[0x140] and bits 7-12 are cleared; self[0x144] = other[0x144]; the members at 0x150, 0x170 and 0x190 are assigned with func_089641C4(self + k, other + k) when they differ, each followed by self[k + 0x10] = other[k + 0x10]; self[0x1B0] / self[0x1B4] = other's, self[0x1B8] and self[0x1BC] = 0. v0 = the last call's answer, or other[0x144] when no call ran after it.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (other == 0u) return;`; `if (a != a_other) (void)call_set(rt, ctx, 0x08C07E24u, {a, a_other});`; `if (b != b_other) (void)call_set(rt, ctx, 0x08C07E24u, {b, b_other});`; `if (c != c_other) (void)call_set(rt, ctx, 0x08C070FCu, {c, c_other});`; `if (member != member_other) {`; `if (self + offset != other + offset) {`
 GT_FUNCTION(0x089DDA80u, func_089DDA80, Void, (Game &game, Ptr<Object_0880E024_1> self, Ptr<Object_0896E9F4_1> other)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x30u);
     func_0896E9F4(game, pointer_cast<Object_08808D54>(self), other);
     if (other == 0u) return;
-    answer = other->fE8.f0;
+    const u32 answer = other->fE8.f0;
     self->fE8 = answer;
     Ptr<Object_089E8408_current> a = self + 0xECu;
     u32 a_other = other + 0xECu;
@@ -416,7 +414,7 @@ GT_FUNCTION(0x089DDA80u, func_089DDA80, Void, (Game &game, Ptr<Object_0880E024_1
     }
     flags &= ~(0x3Fu << 7);
     put(game, self + 0x140u, flags);
-    answer_2 = other->fF0.f54;
+    const u32 answer_2 = other->fF0.f54;
     put(game, self + 0x144u, answer_2);
     if (member != member_other) {
         func_089641C4(game, member, member_other);
@@ -720,11 +718,9 @@ GT_FUNCTION(0x089DF9F0u, func_089DF9F0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089DF9F8u, func_089DF9F8, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF5474 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF5474 = result;
     return result;
 }
 

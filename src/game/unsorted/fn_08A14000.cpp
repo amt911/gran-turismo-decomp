@@ -42,11 +42,9 @@ GT_FUNCTION(0x08A141ACu, func_08A141AC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A141B8u, func_08A141B8, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6230 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6230 = result;
     return result;
 }
 
@@ -313,9 +311,8 @@ GT_FUNCTION(0x08A1511Cu, MMenuGameObjectManager_start, Void, (Game &game, u32, u
 }
 
 GT_FUNCTION(0x08A155A4u, func_08A155A4, Void, (Game &game, Ptr<Object_08A15534> state)) {
-    Ptr<Object_08C15F9C> answer = 0u;
     const Ptr<Object_08C16984> next_a0 = address_of(state->f3C);
-    answer = next_a0->f4 - 0x10u;
+    const Ptr<Object_08C15F9C> answer = next_a0->f4 - 0x10u;
     next_a0->f4 = answer;
 }
 
@@ -836,38 +833,30 @@ GT_FUNCTION(0x08A17BD0u, func_08A17BD0, Void, (Game &game, Ptr<Object_08A17BD0> 
 }
 
 GT_FUNCTION(0x08A17C80u, func_08A17C80, Void, (Game &game, Ptr<Object_08A17C80> self, Ptr<Object_08966DA4> a, u32 b, u32 c)) {
-    Ptr<Object_08A17C80_answer> answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = self->f0;
-    kept_v1 = answer->f0;
-    if (kept_v1 != 0u) func_08966DA4(game, a, c, b);
+    const Ptr<Object_08A17C80_answer> answer = self->f0;
+    const u32 value = answer->f0;
+    if (value != 0u) func_08966DA4(game, a, c, b);
     else func_08966DA4(game, a, b, c);
 }
 
 GT_FUNCTION(0x08A17CACu, func_08A17CAC, Void, (Game &game, Ptr<Object_08A17CAC> self, Ptr<Object_08808D54> a, Ptr<float> b, Ptr<float> c)) {
-    Ptr<Object_08A17CAC_answer> answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = self->f0;
-    kept_v1 = answer->f0;
-    if (kept_v1 != 0u) func_0896B7AC(game, pointer_cast<Object_08965BE0>(a), c, b);
+    const Ptr<Object_08A17CAC_answer> answer = self->f0;
+    const u32 value = answer->f0;
+    if (value != 0u) func_0896B7AC(game, pointer_cast<Object_08965BE0>(a), c, b);
     else func_0896B7AC(game, pointer_cast<Object_08965BE0>(a), b, c);
 }
 
 GT_FUNCTION(0x08A17D24u, func_08A17D24, Void, (Game &game, Ptr<Object_08A17B38> self, Ptr<Object_08808D54> a, u32 b, u32 c)) {
-    Ptr<Object_08A17D24_answer> answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = self->f0;
-    kept_v1 = answer->f0;
-    if (kept_v1 != 0u) func_08967380(game, a, c, b);
+    const Ptr<Object_08A17D24_answer> answer = self->f0;
+    const u32 value = answer->f0;
+    if (value != 0u) func_08967380(game, a, c, b);
     else func_08967380(game, a, b, c);
 }
 
 GT_FUNCTION(0x08A17D50u, func_08A17D50, Void, (Game &game, Ptr<Object_08A17D50> self, Ptr<Object_08808D54> a, u32 b, u32 c)) {
-    Ptr<Object_08A17D50_answer> answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = self->f0;
-    kept_v1 = answer->f0;
-    if (kept_v1 != 0u) func_0896726C(game, a, c, b);
+    const Ptr<Object_08A17D50_answer> answer = self->f0;
+    const u32 value = answer->f0;
+    if (value != 0u) func_0896726C(game, a, c, b);
     else func_0896726C(game, a, b, c);
 }
 
@@ -875,7 +864,6 @@ GT_FUNCTION(0x08A17D50u, func_08A17D50, Void, (Game &game, Ptr<Object_08A17D50> 
 // (func_08A17D50): the width grows the line (+0x4) and the page's widest (+0x0 +0x10), the height the
 // line's tallest (+0x8); a break flag counts a page line (+0x0 +0xC); the item count +0xC grows.
 GT_FUNCTION(0x08A17D7Cu, func_08A17D7C, Void, (Game &game, Ptr<Object_08A17D7C> self, Ptr<Object_08808D54> item)) {
-    u32 answer = 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -902,7 +890,7 @@ GT_FUNCTION(0x08A17D7Cu, func_08A17D7C, Void, (Game &game, Ptr<Object_08A17D7C> 
     self->f4 += width;
     if (self->f8 < height) self->f8 = height;
     if (local_0 != 0u) page->fC += 1u;
-    answer = self->fC + 1u;
+    const u32 answer = self->fC + 1u;
     self->fC = answer;
 }
 

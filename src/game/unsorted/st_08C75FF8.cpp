@@ -208,13 +208,12 @@ GT_FUNCTION(0x08C76AFCu, func_08C76AFC, Void, (Game &game, Ptr<Object_08C76AFC> 
 // Calls 0x08C7835C(a0 + 0xC), then tail-calls 0x08C54CFC(self + word(vtable - 0xC), flags) where vtable = word(self) and
 // flags is 0 if the call returned non-zero, else word(target + 0x14) | 4. v0 = vtable.
 GT_FUNCTION(0x08C78514u, func_08C78514, Word, (Game &game, Ptr<Object_08C78514> self, u32 name, u32 mode)) {
-    u32 vtable = 0u;
     Ptr<Object_08C78514_target> target = 0u;
     u32 flags = 0u;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08C53F94> ok = func_08C7835C(game, address_of(self->fC), name, mode);
-        vtable = self->f0;
+        const u32 vtable = self->f0;
         target = self + word(game, vtable - 0xCu);
         if (ok == 0u) flags = target->f14 | 4u;
     }

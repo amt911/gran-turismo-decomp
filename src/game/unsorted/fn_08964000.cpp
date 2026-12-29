@@ -109,11 +109,9 @@ GT_FUNCTION(0x08965418u, func_08965418, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08965424u, func_08965424, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF3A4C = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF3A4C = result;
     return result;
 }
 
@@ -295,11 +293,9 @@ GT_FUNCTION(0x08965B94u, func_08965B94, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08965B9Cu, func_08965B9C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF3A78 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF3A78 = result;
     return result;
 }
 
@@ -544,17 +540,16 @@ GT_FUNCTION(0x08966168u, func_08966168, Word, (Game &game, Ptr<Object_08965BE0> 
 
 GT_FUNCTION(0x089661B8u, func_089661B8, Word, (Game &game, Ptr<Object_08808D54> self, float x)) {
     u32 result = 0u;
-    Ptr<Object_0896B0E4_result> answer_2 = 0u;
     u32 answer = 0u;
-    Ptr<Object_0896B0E4_result> kept_v1 = 0u;
     {
         GT_FRAME(0x20u);
         answer = func_08966174(game, pointer_cast<Object_08965BE0>(self)); result = answer;
     }
     if (answer == 0u) return result;
-    kept_v1 = self->f80;
-    put(game, kept_v1 + 0x24u, std::bit_cast<u32>(x));
-    answer_2 = self->fE4 | 4u; result = answer_2;
+    const Ptr<Object_0896B0E4_result> inner = self->f80;
+    put(game, inner + 0x24u, std::bit_cast<u32>(x));
+    const Ptr<Object_0896B0E4_result> answer_2 = self->fE4 | 4u;
+    result = answer_2;
     self->fE4 = answer_2;
     return result;
 }
@@ -562,17 +557,16 @@ GT_FUNCTION(0x089661B8u, func_089661B8, Word, (Game &game, Ptr<Object_08808D54> 
 // Guarded float setters on the object at +0x80: func_08966204 (+0x20), func_089661B8 (+0x24).
 GT_FUNCTION(0x08966204u, func_08966204, Word, (Game &game, Ptr<Object_08808D54> self, float x)) {
     u32 result = 0u;
-    Ptr<Object_0896B0E4_result> answer_2 = 0u;
     u32 answer = 0u;
-    Ptr<Object_0896B0E4_result> kept_v1 = 0u;
     {
         GT_FRAME(0x20u);
         answer = func_08966174(game, pointer_cast<Object_08965BE0>(self)); result = answer;
     }
     if (answer == 0u) return result;
-    kept_v1 = self->f80;
-    put(game, kept_v1 + 0x20u, std::bit_cast<u32>(x));
-    answer_2 = self->fE4 | 4u; result = answer_2;
+    const Ptr<Object_0896B0E4_result> inner = self->f80;
+    put(game, inner + 0x20u, std::bit_cast<u32>(x));
+    const Ptr<Object_0896B0E4_result> answer_2 = self->fE4 | 4u;
+    result = answer_2;
     self->fE4 = answer_2;
     return result;
 }
@@ -581,7 +575,6 @@ GT_FUNCTION(0x08966204u, func_08966204, Word, (Game &game, Ptr<Object_08808D54> 
 // cleared; marks +0xE4.
 GT_FUNCTION(0x089662F8u, func_089662F8, Word, (Game &game, Ptr<Object_08808D54> self, u32 on_word)) {
     u32 result = 0u;
-    Ptr<Object_0896B0E4_result> answer_2 = 0u;
     u32 answer = 0u;
     const u32 on = on_word & 0xFFu;
     {
@@ -597,7 +590,8 @@ GT_FUNCTION(0x089662F8u, func_089662F8, Word, (Game &game, Ptr<Object_08808D54> 
     } else {
         object->f30 &= ~0x200u;
     }
-    answer_2 = self->fE4 | 4u; result = answer_2;
+    const Ptr<Object_0896B0E4_result> answer_2 = self->fE4 | 4u;
+    result = answer_2;
     self->fE4 = answer_2;
     return result;
 }
@@ -627,11 +621,10 @@ GT_FUNCTION(0x08966434u, func_08966434, Word, (Game &game, Ptr<Object_08808D54> 
 // func_08966818(this, on): when func_08966174 allows, bit 1 of the transform block's +0x30 follows on (marking
 // +0xE4 bit 2 when it changes).
 GT_FUNCTION(0x08966818u, func_08966818, Void, (Game &game, Ptr<Object_08808D54> self, u32 on_word)) {
-    u32 answer = 0u;
     const u32 on = on_word & 0xFFu;
     {
         GT_FRAME(0x10u);
-        answer = func_08966174(game, pointer_cast<Object_08965BE0>(self));
+        const u32 answer = func_08966174(game, pointer_cast<Object_08965BE0>(self));
         if (answer == 0u) return;
     }
     const Ptr<Object_0896B0E4_result> block = self->f80;
@@ -659,13 +652,11 @@ GT_FUNCTION(0x08966878u, func_08966878, Void, (Game &game, Ptr<Object_08966878> 
 // v0 = this[0x80] as the last load leaves it (0 when func_08966174 answered 0), f0 = 0.0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08966174 always answers non-zero (the early exit with v0 = 0 is not taken) and both floats are always >= 0 (the clamp to 0.0 for a negative or NaN value is not taken).
 GT_FUNCTION(0x08966BF0u, func_08966BF0, Void, (Game &game, Ptr<Object_08808D54> self, float first, float second)) {
-    Ptr<Object_08966BF0_answer> answer_2 = 0u;
-    Ptr<Object_08966BF0_answer> answer = 0u;
     GT_FRAME(0x20u);
     if (func_08966174(game, pointer_cast<Object_08965BE0>(self)) == 0u) return;
-    answer = pointer_cast<Object_08966BF0_answer>(self->f80);
+    const Ptr<Object_08966BF0_answer> answer = pointer_cast<Object_08966BF0_answer>(self->f80);
     answer->f10 = 0.0f <= first ? first : 0.0f;
-    answer_2 = pointer_cast<Object_08966BF0_answer>(self->f80);
+    const Ptr<Object_08966BF0_answer> answer_2 = pointer_cast<Object_08966BF0_answer>(self->f80);
     answer_2->f14 = 0.0f <= second ? second : 0.0f;
 }
 
@@ -838,12 +829,8 @@ GT_FUNCTION(0x08967124u, func_08967124, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Returns 0.5f. When the call at 08966174 returns non-zero, returns the float at +0x20 of the object pointed to by +0x80 of self.
 GT_FUNCTION(0x089671FCu, func_089671FC, Float, (Game &game, Ptr<Object_08965BE0> self)) {
-    Ptr<Object_08966CF0_block> answer = 0u;
     GT_FRAME(0x10u);
-    {
-        const Ptr<Object_08966CF0_block> result = func_08966174(game, self);
-        answer = result;
-    }
+    const Ptr<Object_08966CF0_block> answer = func_08966174(game, self);
     Ptr<Object_08966CF0_block> result = answer;
     float value = 0.5f;
     if (result != 0u) {
@@ -855,12 +842,8 @@ GT_FUNCTION(0x089671FCu, func_089671FC, Float, (Game &game, Ptr<Object_08965BE0>
 
 // Returns 0.5f. When the call at 08966174 returns non-zero, returns the float at +0x24 of the object pointed to by +0x80 of self.
 GT_FUNCTION(0x08967234u, func_08967234, Float, (Game &game, Ptr<Object_08965BE0> self)) {
-    Ptr<Object_08966CF0_block> answer = 0u;
     GT_FRAME(0x10u);
-    {
-        const Ptr<Object_08966CF0_block> result = func_08966174(game, self);
-        answer = result;
-    }
+    const Ptr<Object_08966CF0_block> answer = func_08966174(game, self);
     Ptr<Object_08966CF0_block> result = answer;
     float value = 0.5f;
     if (result != 0u) {

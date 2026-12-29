@@ -532,9 +532,8 @@ GT_FUNCTION(0x08AC9158u, func_08AC9158, Word, (Game &game, Ptr<Object_08AC8BDC> 
 
 // 0x08AC91D0: callee(a0) first; then the object's links and flags are cleared. v0 stays the callee's result.
 GT_FUNCTION(0x08AC91D0u, func_08AC91D0, Word, (Game &game, Ptr<Object_08AC91D0> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
-    result = func_08AD55EC(game, self);
+    const u32 result = func_08AD55EC(game, self);
     self->f2C = self;
     self->f30 = 0u;
     self->f34 = 0u;
@@ -843,9 +842,8 @@ GT_FUNCTION(0x08ACA3D4u, func_08ACA3D4, Word, (Game &game, Ptr<Object_08ACA3D4> 
 }
 
 GT_FUNCTION(0x08ACA3E0u, func_08ACA3E0, Word, (Game &game, Ptr<Object_08ACA3E0> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f4 + 1u;
-    self->f4 = kept_v1;
+    const u32 value = self->f4 + 1u;
+    self->f4 = value;
     return 0u;
 }
 
@@ -1036,11 +1034,10 @@ GT_FUNCTION(0x08ACB358u, func_08ACB358, Word, (Game &game, Ptr<Object_08ACB358> 
 
 // func_08ACB168 with other constants:
 GT_FUNCTION(0x08ACB360u, func_08ACB360, Word, (Game &game, Ptr<Object_08ACB168> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_08ABFD0C(game, pointer_cast<Object_08A1AA24>(self), table_08D77204, &g_08D771D0);
     self->f0 = methods_08CD6970;
-    result = func_08B28D34(game, address_of(self->f60));
+    const u32 result = func_08B28D34(game, address_of(self->f60));
     self->f60.f2C.f4 = 0u;
     put8(game, self + 0x8Cu, 0u);
     put8(game, self + 0x8Du, 0u);
@@ -1099,14 +1096,13 @@ GT_FUNCTION(0x08ACB5B4u, func_08ACB5B4, Void, (Game &game, Ptr<Object_08A1CB1C> 
 // Written out (not via guarded_singleton): the asm loads the HI half of the guard/slot address (0x08D70000) into
 // v0 and v1 at 0x08ACB634/638, and the guard calls' own v0/v1 are the exit values; the helper's 0x08D70000 is wrong here.
 GT_FUNCTION(0x08ACB604u, func_08ACB604, Word, (Game &game, Ptr<Object_08ACB604> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_08ACB168> obj = static_cast<u32>(func_08B62344(game, 0x0098u));
     func_08ACB168(game, obj);
     self->f0 = obj;
     const Ptr<s8> guard = table_08D771C8;
     const Ptr<u32> slot = table_08D77238;
-    result = pointer_cast<Object_08AC8BAC>(&g_08D70000);
+    u32 result = pointer_cast<Object_08AC8BAC>(&g_08D70000);
     if (*guard == 0) {
         const u32 init = static_cast<u32>(func_08B6441C(game, guard));
         result = init;

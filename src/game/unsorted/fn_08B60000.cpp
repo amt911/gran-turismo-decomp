@@ -239,9 +239,8 @@ GT_FUNCTION(0x08B6202Cu, func_08B6202C, Void, (Game &game)) {
 }
 
 GT_FUNCTION(0x08B62178u, func_08B62178, Word, (Game &game)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = g_08CE0E04;
-    return kept_v1 == 0u ? data_08D721A8.address : 0u;
+    const u32 value = g_08CE0E04;
+    return value == 0u ? data_08D721A8.address : 0u;
 }
 
 // 0x08B62198 (a0 = a block pointer): func_08B62100(a0) answers the list, and the block is a0 - 0x30. Its magic word
@@ -316,12 +315,9 @@ GT_FUNCTION(0x08B62260u, func_08B62260, Void, (Game &game)) {
 GT_FUNCTION(0x08B62318u, func_08B62318, Word, (Game &game)) {
     Ptr<Object_08B62318_answer> answer = 0u;
     {
-      GT_FRAME(0x10u);
-      {
-          const Ptr<Object_08B62318_answer> result = func_08B62100(game);
-          answer = result;
-      }
-  }
+        GT_FRAME(0x10u);
+        answer = func_08B62100(game);
+    }
     return answer->f4 != 0u ? 1u : 0u;
 }
 
@@ -331,8 +327,7 @@ GT_FUNCTION(0x08B6233Cu, func_08B6233C, Word, (Game &game, u32 self)) {
 
 // func_08AD9738 with other constants:
 GT_FUNCTION(0x08B623ECu, func_08B623EC, Word, (Game &game, u32 value)) {
-    u32 result = 0u;
-    result = g_08D721B4;
+    const u32 result = g_08D721B4;
     g_08D721B4 = value;
     return result;
 }
@@ -548,7 +543,6 @@ GT_FUNCTION(0x08B63574u, func_08B63574, Word, (Game &game, u32 lead, Ptr<Object_
 }
 
 GT_FUNCTION(0x08B63648u, func_08B63648, Word, (Game &game, u32 source, Ptr<Object_08B63648_1> object)) {
-    u32 result = 0u;
     u32 value = 0u;
     u32 shift = 0u;
     u32 byte;
@@ -559,7 +553,7 @@ GT_FUNCTION(0x08B63648u, func_08B63648, Word, (Game &game, u32 source, Ptr<Objec
         shift += 7u;
     } while (static_cast<s32>(static_cast<s8>(byte)) < 0);
     if (shift < 0x20u && (byte & 0x40u) != 0u) value |= 0xFFFFFFFFu << (shift & 31u);
-    result = source;
+    const u32 result = source;
     object->f0 = value;
     return result;
 }

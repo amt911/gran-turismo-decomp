@@ -764,7 +764,6 @@ GT_FUNCTION(0x08A7E450u, func_08A7E450, Word, (Game &game, Ptr<Object_08A7E450> 
 // 08A7E5E8: own copy of the shared body. At the 08C27F70 call a1 holds the source word at +0x28 and a2 the
 // address self + 0x24, both loaded just before the branch.
 GT_FUNCTION(0x08A7E5E8u, func_08A7E5E8, Word, (Game &game, Ptr<Object_08A7D4E4> self, Ptr<Object_08A5D7F0_1> src)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_08A782D8(game, pointer_cast<Object_0881C378>(self), src);
     self->f0 = methods_08CB6DA8;
@@ -772,7 +771,7 @@ GT_FUNCTION(0x08A7E5E8u, func_08A7E5E8, Word, (Game &game, Ptr<Object_08A7D4E4> 
     const u32 old = counter->f0;
     counter->f0 = old + 1u;
     self->f14 = old;
-    result = func_08A6972C(game, address_of(self->f18), address_of(src->f18));
+    u32 result = func_08A6972C(game, address_of(self->f18), address_of(src->f18));
     const u32 a0v = src->f1C;
     self->f1C = a0v;
     if (a0v != 0u) result = gt_core_object_retain_weak(game, a0v);

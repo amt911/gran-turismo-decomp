@@ -66,7 +66,6 @@ GT_FUNCTION(0x088CF168u, func_088CF168, Word, (Game &game, Ptr<Object_088CEA34> 
 // (object: owner at +0, member at +4): clears it, drops the owner's child at +0xA4, calls the member's virtual +4 and
 // ends in the owner's virtual +4; returns 0 when there is no owner.
 GT_FUNCTION(0x088E5A34u, func_088E5A34, Void, (Game &game, Ptr<Object_088DE24C_2> object)) {
-    Ptr<Object_088E444C_table> owner_table = 0u;
     u32 target = 0u;
     Ptr<Object_088EB410> owner = 0u;
     {
@@ -100,7 +99,7 @@ GT_FUNCTION(0x088E5A34u, func_088E5A34, Void, (Game &game, Ptr<Object_088DE24C_2
         if (owner == 0u) {
             return;
         }
-        owner_table = owner->f0;
+        const Ptr<Object_088E444C_table> owner_table = owner->f0;
         target = owner_table->f4;
     }
     call_address(game, target, {owner});

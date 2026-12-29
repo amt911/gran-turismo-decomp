@@ -143,12 +143,11 @@ GT_FUNCTION(0x08939DB8u, func_08939DB8, Word, (Game &game, Ptr<Object_089382B0> 
 
 // Sets to -1 the word 0x0893A104 gives for each of the this+8 entries, between 0x08939F4C(this) and 0x08939F54(this).
 GT_FUNCTION(0x0893A2ACu, func_0893A2AC, Void, (Game &game, Ptr<Object_08939F4C> self)) {
-    s32 count = 0;
     u32 index = 0u;
     {
         GT_FRAME(0x10u);
         func_08939F4C(game, self);
-        count = signed_of(self->f8);
+        const s32 count = signed_of(self->f8);
         if (count > 0) {
             do {
                 const Ptr<u32> entry = func_0893A104(game, self, index);

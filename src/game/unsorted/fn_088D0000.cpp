@@ -200,10 +200,8 @@ GT_FUNCTION(0x088D04F0u, func_088D04F0, Void, (Game &game, Ptr<Object_088D04F0> 
 }
 
 GT_FUNCTION(0x088D04FCu, func_088D04FC, Void, (Game &game, Ptr<Object_088D04FC> self, Ptr<Object_088D04F0> object)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f0 = object->f4;
-    kept_f1 = object->f0;
+    const float kept_f0 = object->f4;
+    const float kept_f1 = object->f0;
     self->f4 = bits_of(kept_f0);
     self->f0 = bits_of(kept_f1);
 }
@@ -283,13 +281,12 @@ GT_FUNCTION(0x088D0924u, func_088D0924, Void, (Game &game, Ptr<Object_088D0924> 
 // Records sample `value` (a2) in slot `index` (a1) of the table at self: slot + 0x100 = value, slot + 0xC0 = value - word(self + 0x70)
 // (minus slot + 0xBC when index > 0). slot + 0x144 takes that delta when it is smaller (unsigned); v0 = 1 when it did.
 GT_FUNCTION(0x088D0934u, func_088D0934, Void, (Game &game, Ptr<Object_0888C228_1> self, u32 index, u32 value)) {
-    u32 answer = 0u;
     const u32 sample = value - self->f70;
     self->f100[index] = value;
     self->fC0[index] = sample;
     u32 delta = sample;
     if (static_cast<s32>(index) > 0) delta = sample - self->f80[index + 15u];
-    answer = delta < self->f144[index] ? 1u : 0u;
+    const u32 answer = delta < self->f144[index] ? 1u : 0u;
     if (answer != 0u) self->f144[index] = delta;
 }
 
@@ -307,12 +304,11 @@ GT_FUNCTION(0x088D097Cu, func_088D097C, Void, (Game &game, Ptr<Object_0888C228_1
 // func_088D09A8(this, i) -> the difference of the words i and i-1 of the table at +0xBC (the first
 // word alone for i = 0).
 GT_FUNCTION(0x088D09A8u, func_088D09A8, Word, (Game &game, Ptr<Object_0888C228_1> self, u32 i)) {
-    u32 kept_v1 = 0u;
     if (i == 0u) {
         return self->fC0[0u];
     }
-    kept_v1 = self->f80[i + 15u];
-    return self->fC0[i] - kept_v1;
+    const u32 value = self->f80[i + 15u];
+    return self->fC0[i] - value;
 }
 
 // func_088D09CC(this) -> the word at +0x194 when the flag byte at +0x27 is set, else 0x481907FF.
@@ -335,8 +331,7 @@ GT_FUNCTION(0x088D0A14u, func_088D0A14, Void, (Game &game, Ptr<Object_0888C228_1
 // Byte state machine on the object at a0: when the byte at +0x24 is set, the byte at +0x198 is copied to +0x199;
 // if it was below 2 it becomes 0, otherwise it becomes 1. v0 = the old byte (1 in the second case); v1 = (old < 2).
 GT_FUNCTION(0x088D0AD8u, func_088D0AD8, Void, (Game &game, Ptr<Object_0888C228_1> self)) {
-    u32 answer = 0u;
-    answer = self->f24;
+    const u32 answer = self->f24;
     if (answer == 0u) return;
     const u32 state = self->f198;
     self->f199 = state;
@@ -352,19 +347,17 @@ GT_FUNCTION(0x088D0AD8u, func_088D0AD8, Void, (Game &game, Ptr<Object_0888C228_1
 // runs: a non-zero answer increments the word at +0x5C of the output, a zero answer lowers the flag (s4) to 0. The
 // byte at +0x5B becomes the flag, and v0 = the last virtual answer or the incremented counter.
 GT_FUNCTION(0x088D0CCCu, func_088D0CCC, Void, (Game &game, Ptr<Object_0888C228_1> self, u32 a1, Ptr<Object_08865F04_2> converter)) {
-    u32 answer_3 = 0u;
-    u32 answer_2 = 0u;
     GT_FRAME(0x20u);
     const Ptr<Object_088D0CCC_object> object = func_088DCD28(game, converter, a1);
     u32 flag = 1u;
-    answer_2 = call_pointer(game, object->f0->f8C, {object}).v0;
+    const u32 answer_2 = call_pointer(game, object->f0->f8C, {object}).v0;
     if (static_cast<s32>(answer_2) > 0) {  // blez: the signed count
         const u32 count = answer_2;
         for (u32 index = 0u; index != count; ++index) {
             // the vtable word is reloaded every iteration (the loop's back-branch delay slot)
             const u32 answer = call_pointer(game, object->f0->f90, {object, index}).v0;
             if (answer != 0u) {
-                answer_3 = self->f5C + 1u;
+                const u32 answer_3 = self->f5C + 1u;
                 self->f5C = answer_3;
             } else {
                 flag = 0u;
@@ -453,13 +446,12 @@ GT_FUNCTION(0x088D0F98u, func_088D0F98, DoubleWord, (Game &game, Ptr<Object_088D
 
 // func_088D09A8 with other constants:
 GT_FUNCTION(0x088D1010u, func_088D1010, Word, (Game &game, Ptr<Object_088D1010> self, u32 i)) {
-    u32 kept_v1 = 0u;
     if (i == 0u) {
         return word(game, self + 0x80u);
     }
     const u32 base = (i << 2) + self;
-    kept_v1 = self->f7C[i];
-    return word(game, base + 0x80u) - kept_v1;
+    const u32 value = self->f7C[i];
+    return word(game, base + 0x80u) - value;
 }
 
 // Copies 0x1CC bytes from `source` to `dest` (16-byte turns of four loads and four stores up to 0x1C0, then three words; byte by byte stores
@@ -644,9 +636,8 @@ GT_FUNCTION(0x088D1BD0u, func_088D1BD0, Word, (Game &game, Ptr<Object_0888C228_1
 }
 
 GT_FUNCTION(0x088D1D90u, func_088D1D90, Word, (Game &game, Ptr<Object_088D1D90> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = 0xFFFFFFFFu;
-    self->f8 = kept_v1;
+    const u32 value = 0xFFFFFFFFu;
+    self->f8 = value;
     self->f4 = 0x481907FFu;
     self->f0 = 0u;
     return 0x481907FFu;
@@ -725,10 +716,9 @@ GT_FUNCTION(0x088D1F60u, func_088D1F60, Void, (Game &)) {
 
 // func_088D1F68(counter, n): adds n to the word at +0x4 when the byte at +0x0 is set.
 GT_FUNCTION(0x088D1F68u, func_088D1F68, Void, (Game &game, Ptr<Object_088D1858_2> counter, u32 delta)) {
-    u32 answer = 0u;
     const u32 enabled = counter->f0[0u].f0;
     if (enabled == 0u) return;
-    answer = counter->f0[0u].f4 + delta;
+    const u32 answer = counter->f0[0u].f4 + delta;
     counter->f0[0u].f4 = answer;
 }
 

@@ -157,10 +157,9 @@ GT_FUNCTION(0x08B1CA60u, func_08B1CA60, Void, (Game &game, Ptr<Object_08B1C920> 
 
 // Constructor: vtable 0x08CD9350, 0x08B28DCC(object+4, first, second), then first at +0x2C, second at +0x30 and 0 at +0x34.
 GT_FUNCTION(0x08B1CF70u, func_08B1CF70, Word, (Game &game, Ptr<Object_08B1CEF0> object, Ptr<Object_08B1CF70_1> first, u32 second)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     object->f0 = pointer_cast<Object_08AD3638_vtable>(methods_08CD9350);
-    result = func_08B28DCC(game, address_of(object->f4));
+    const u32 result = func_08B28DCC(game, address_of(object->f4));
     object->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(first);
     object->f4.f28.f4 = second;
     object->f4.f28.f8 = 0u;

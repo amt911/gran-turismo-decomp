@@ -825,8 +825,7 @@ GT_FUNCTION(0x08B33730u, func_08B33730, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08B3377Cu, func_08B3377C, Void, (Game &game)) {
-    u32 answer = 0u;
-    answer = g_08D6920C - 1u;
+    const u32 answer = g_08D6920C - 1u;
     g_08D6920C = answer;
 }
 
@@ -926,12 +925,9 @@ GT_FUNCTION(0x08B33A24u, func_08B33A24, Word, (Game &game, u32 handle)) {
 GT_FUNCTION(0x08B33ACCu, func_08B33ACC, Void, (Game &game, u32 object)) {
     u32 answer = 0u;
     {
-      GT_FRAME(0x10u);
-      {
-          const u32 result = func_08B33A7C(game, object);
-          answer = result;
-      }
-  }
+        GT_FRAME(0x10u);
+        answer = func_08B33A7C(game, object);
+    }
     if (answer == 0u) return;
     func_08B33948(game);
 }

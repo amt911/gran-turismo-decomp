@@ -762,9 +762,8 @@ GT_FUNCTION(0x08AEBA64u, func_08AEBA64, Word, (Game &game, Ptr<u32> out)) {
 }
 
 GT_FUNCTION(0x08AEBCB8u, func_08AEBCB8, Void, (Game &game, Ptr<Object_08AEBCB8> self)) {
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = self->f0;
+    const u32 answer = self->f0;
     if (answer != 0u) {
         platform::wait_thread_end(game, self->fC, 0u);
         platform::delete_thread(game, self->fC);

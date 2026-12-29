@@ -277,8 +277,7 @@ GT_FUNCTION(0x08B2CB18u, func_08B2CB18, Word, (Game &game, Ptr<Object_08B2C2E0> 
     const u32 rounded = (size + mask) & inverse;
     const u32 request = rounded + 0x10u;
     const Ptr<Object_08B2C2C8> lock = address_of(heap->f58);
-    const u32 answer = func_08B2C4A4(game, heap, request);
-    const u32 first_class = answer;
+    const u32 first_class = func_08B2C4A4(game, heap, request);
     func_08B34D40(game, lock);
     const s32 start = signed_of(first_class);
     const u32 limit = heap->f54;
@@ -799,7 +798,6 @@ GT_FUNCTION(0x08B2E314u, func_08B2E314, Word, (Game &game, u32 index, u32 x)) {
 // func_08B2E6DC() -> the thread record of the current thread (the word of the table at 0x08D68DC0, 12-byte entries indexed by func_08B2E13C(&_)),
 // read with interrupts suspended (func_08C7A888 / func_08C7A8A8); func_08C7A9E8 (the thread id import; tail call) without one.
 GT_FUNCTION(0x08B2E6DCu, func_08B2E6DC, Word, (Game &game)) {
-    u32 result = 0u;
     u32 record;
     {
         GT_SHARED_FRAME(0x10u);
@@ -808,7 +806,7 @@ GT_FUNCTION(0x08B2E6DCu, func_08B2E6DC, Word, (Game &game)) {
         record = static_cast<s32>(index) < 0 ? 0u : word(game, &g_08D68DC0 + index * 12u);
         platform::cpu_resume_intr(game, flags);
     }
-    result = record;
+    const u32 result = record;
     if (record != 0u) return result;
     return platform::get_thread_id(game);
 }
@@ -1135,7 +1133,6 @@ GT_FUNCTION(0x08B2F114u, func_08B2F114, Void, (Game &game, u32 value)) {
 // +0xC / +0x12A8 / +0x9638 / +0x963C, 0x08B2F17C(0x4C00, 0) at +0x964C), memsets of +0x1C (0x80), +0xB0 (0x848), +0x928 (0x980),
 // +0x12B8 (0x8300) and +0x95B8 (0x80); the global at 0x08D69160 = this. v0 = the last memset's result.
 GT_FUNCTION(0x08B2F1ECu, func_08B2F1EC, Word, (Game &game, Ptr<Object_08B2F1EC> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     self->f0 = methods_08CDA720;
     self->fA0 = 0u;
@@ -1168,7 +1165,7 @@ GT_FUNCTION(0x08B2F1ECu, func_08B2F1EC, Word, (Game &game, Ptr<Object_08B2F1EC> 
     gt_libc_memset(game, address_of(self->fB0), 0u, 0x848u);
     gt_libc_memset(game, self + 0x928u, 0u, 0x980u);
     gt_libc_memset(game, address_of(self->f12B8), 0u, 0x8300u);
-    result = gt_libc_memset(game, address_of(self->f95B8), 0u, 0x80u);
+    const u32 result = gt_libc_memset(game, address_of(self->f95B8), 0u, 0x80u);
     g_08D69160 = self;
     return result;
 }

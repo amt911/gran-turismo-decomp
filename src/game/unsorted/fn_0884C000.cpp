@@ -98,11 +98,9 @@ GT_FUNCTION(0x0884C458u, func_0884C458, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x0884C464u, func_0884C464, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CE2CC4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CE2CC4 = result;
     return result;
 }
 
@@ -356,11 +354,9 @@ GT_FUNCTION(0x0884D394u, func_0884D394, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x0884D3A0u, func_0884D3A0, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CE2CE0 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CE2CE0 = result;
     return result;
 }
 
@@ -498,7 +494,6 @@ GT_FUNCTION(0x0884DCA4u, func_0884DCA4, Void, (Game &game, Ptr<Object_0884D3E0> 
 // (its vtable 0x08CBEDC8 set once behind the guard byte 0x08D751D0 through 0x08B6441C / 0x08B64494) at +0x18.
 // v0 is the guard call's answer, or the lui's high half when the guard was already set.
 GT_FUNCTION(0x0884F2C4u, func_0884F2C4, Word, (Game &game, Ptr<Object_0884D3E0> self, Ptr<Object_0884F2C4_1> argument_value)) {
-    u32 result = 0u;
     constexpr u32 kGuard = &g_08D751D0;
     constexpr u32 kStatic = &g_08D751D8;
     GT_FRAME(0x10u);
@@ -507,7 +502,7 @@ GT_FUNCTION(0x0884F2C4u, func_0884F2C4, Word, (Game &game, Ptr<Object_0884D3E0> 
     const Ptr<Object_08866510_4> block = static_cast<u32>(func_08B62344(game, 0x30u));
     func_08897D9C(game, block, argument_value);
     self->f14.f0 = block;
-    result = ((kStatic + 0x8000u) & 0xFFFF0000u);
+    u32 result = ((kStatic + 0x8000u) & 0xFFFF0000u);
     if (s8_at(game, kGuard) == 0) {
         const u32 granted = static_cast<u32>(func_08B6441C(game, kGuard)); result = granted;
         if (granted != 0u) {

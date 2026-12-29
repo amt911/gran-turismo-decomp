@@ -44,11 +44,10 @@ GT_FUNCTION(0x0889496Cu, func_0889496C, Word, (Game &game, Ptr<Object_088947F8> 
 
 // Byte-swaps the word value and stores it at +0x18 of the object at *holder after 0x08894B60 ran on it; nothing when *holder is null.
 GT_FUNCTION(0x08894E8Cu, func_08894E8C, Word, (Game &game, Ptr<Object_08894B70> holder, u32 value)) {
-    Ptr<Object_08894B60> returned = 0u;
     GT_FRAME(0x10u);
     const u32 swapped = __builtin_bswap32(value);
     const Ptr<Object_08894B60> object = holder->f0;
-    returned = object;
+    Ptr<Object_08894B60> returned = object;
     if (object != 0u) {
         const Ptr<Object_08894B60> result = func_08894B60(game, object); returned = result;
         result->f18 = swapped;

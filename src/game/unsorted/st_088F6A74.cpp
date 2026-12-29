@@ -28,27 +28,20 @@ GT_FUNCTION(0x088F9570u, func_088F9570, Word, (Game &game)) {
 // Packs seven virtual answers of src into the bit fields of word *dest: slots 8, 14, 18, 1C, 20 one bit each into
 // bits 0..4, then slots C and 10 eight bits each into bits 5..12 and 13..20. Returns the last answer.
 GT_FUNCTION(0x088FA224u, func_088FA224, Void, (Game &game, Ptr<u32> dest, u32 src)) {
-    u32 answer_7 = 0u;
-    u32 answer_6 = 0u;
-    u32 answer_5 = 0u;
-    u32 answer_4 = 0u;
-    u32 answer_3 = 0u;
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = call_virtual(game, src, 0x8u, {src}).v0;
+    const u32 answer = call_virtual(game, src, 0x8u, {src}).v0;
     *dest = with_bit_field(*dest, answer, 0u, 1u);
-    answer_2 = call_virtual(game, src, 0x14u, {src}).v0;
+    const u32 answer_2 = call_virtual(game, src, 0x14u, {src}).v0;
     *dest = with_bit_field(*dest, answer_2, 1u, 1u);
-    answer_3 = call_virtual(game, src, 0x18u, {src}).v0;
+    const u32 answer_3 = call_virtual(game, src, 0x18u, {src}).v0;
     *dest = with_bit_field(*dest, answer_3, 2u, 1u);
-    answer_4 = call_virtual(game, src, 0x1Cu, {src}).v0;
+    const u32 answer_4 = call_virtual(game, src, 0x1Cu, {src}).v0;
     *dest = with_bit_field(*dest, answer_4, 3u, 1u);
-    answer_5 = call_virtual(game, src, 0x20u, {src}).v0;
+    const u32 answer_5 = call_virtual(game, src, 0x20u, {src}).v0;
     *dest = with_bit_field(*dest, answer_5, 4u, 1u);
-    answer_6 = call_virtual(game, src, 0xCu, {src}).v0;
+    const u32 answer_6 = call_virtual(game, src, 0xCu, {src}).v0;
     *dest = with_bit_field(*dest, answer_6, 5u, 8u);
-    answer_7 = call_virtual(game, src, 0x10u, {src}).v0;
+    const u32 answer_7 = call_virtual(game, src, 0x10u, {src}).v0;
     *dest = with_bit_field(*dest, answer_7, 13u, 8u);
 }
 

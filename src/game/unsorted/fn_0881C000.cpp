@@ -238,7 +238,6 @@ GT_FUNCTION(0x0881F0D8u, func_0881F0D8, Word, (Game &game, u32 out, u32 source, 
 // Written out here rather than through `member_accessor`, which the sibling accessors share: this one's calls pass $source
 // on as the previous callee left it.
 GT_FUNCTION(0x0881F1DCu, func_0881F1DC, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_0881F1DC_3> holder)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x30u);
     if (static_cast<s32>(count) > 0) {
         const u32 handle = frame.at(0u) + 8u;
@@ -249,8 +248,8 @@ GT_FUNCTION(0x0881F1DCu, func_0881F1DC, Word, (Game &game, u32 text, u32 source,
         gt_core_holder_destroy(game, handle);
         const Ptr<Object_0881F1DC_subject> subject = holder->f0;
         if (subject == 0u) gt_core_null_object_check(game);
-        kept_v1 = subject->f0;
-        const u32 value = call_pointer(game, word(game, kept_v1 + 0x3Cu), {subject}).v0;
+        const u32 loaded = subject->f0;
+        const u32 value = call_pointer(game, word(game, loaded + 0x3Cu), {subject}).v0;
         object->f20 = value;
         return value;
     }
@@ -262,7 +261,7 @@ GT_FUNCTION(0x0881F1DCu, func_0881F1DC, Word, (Game &game, u32 text, u32 source,
     gt_core_holder_destroy(game, handle);
     adhoc_new_integer_object(game, frame.at(0u), object->f20);
     const u32 appended = word(game, frame.at(0u));
-      // the beq's delay slot (lw $source) runs whether or not the branch is taken
+    // the beq's delay slot (lw $source) runs whether or not the branch is taken
     if (text != frame.at(0u)) gt_core_holder_reset(game, text, appended);
     return gt_core_holder_destroy(game, frame.at(0u));
 }
@@ -274,7 +273,6 @@ GT_FUNCTION(0x0881F1DCu, func_0881F1DC, Word, (Game &game, u32 text, u32 source,
 // source = word(sp) before either outcome, so the fall-through's final 0x08A5B9EC (0881F3B0) sees that word; on the taken
 // path 0x08A5BAD8 (0881F3A8) runs in between and the final call sees its source instead.
 GT_FUNCTION(0x0881F2D8u, func_0881F2D8, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_0881F2D8_3> holder)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x30u);
     if (static_cast<s32>(count) > 0) {
         const u32 handle = frame.at(0u) + 8u;
@@ -287,8 +285,8 @@ GT_FUNCTION(0x0881F2D8u, func_0881F2D8, Word, (Game &game, u32 text, u32 source,
         // `bnel`: with a subject the delay slot loads v1 = word(subject) and the error call is skipped; with none the
         // error call runs first and v1 is loaded afterwards, from address 0.
         if (subject == 0u) gt_core_null_object_check(game);
-        kept_v1 = subject->f0;
-        const u32 value = call_pointer(game, word(game, kept_v1 + 0x3Cu), {subject}).v0;
+        const u32 loaded = subject->f0;
+        const u32 value = call_pointer(game, word(game, loaded + 0x3Cu), {subject}).v0;
         object->f24 = value;
         return value;
     }
@@ -333,16 +331,11 @@ GT_FUNCTION(0x0881F8A8u, MCarCollection_getListupCount, Word, (Game &game, u32 t
 }
 
 GT_FUNCTION(0x0881FAF8u, func_0881FAF8, Void, (Game &game, u32 a0)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = a0;
-    const u32 next_a0 = a0 << (4);
+    const u32 answer = a0;
+    const u32 next_a0 = a0 << 4;
     g_08CE2AD0 = answer;
-    {
-                                                                                                                        const u32 result = static_cast<u32>(func_08B6461C(game, next_a0));
-                                                                                                                        answer_2 = result;
-                                                                                                                    }
+    const u32 answer_2 = static_cast<u32>(func_08B6461C(game, next_a0));
     g_08CE2ACC = answer_2;
 }
 

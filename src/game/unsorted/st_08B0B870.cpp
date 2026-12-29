@@ -27,8 +27,7 @@ GT_FUNCTION(0x08B0B870u, func_08B0B870, Word, (Game &game, Ptr<u8> a0, Ptr<u32> 
 GT_FUNCTION(0x08B0B87Cu, func_08B0B87C, Word, (Game &game, u32 self, u32 key)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_0880D054_2> answer = func_08B0B34C(game, self, key, &local_0);
-    const Ptr<Object_0880D054_2> object = answer;
+    const Ptr<Object_0880D054_2> object = func_08B0B34C(game, self, key, &local_0);
     if (object != 0u) {
         const u32 answer_2 = func_08B0B104(game, object);
         if (answer_2 == 0u) return local_0;
@@ -86,13 +85,11 @@ GT_FUNCTION(0x08B1029Cu, func_08B1029C, Word, (Game &game, Ptr<Object_08AC0248_1
 // and links it: back pointer at +8, function pointer 0x08B102D0 at +4 (which is also the return value).
 GT_FUNCTION(0x08B1039Cu, func_08B1039C, Void, (Game &game, Ptr<Object_08B1039C> self)) {
     GT_FRAME(0x10u);
-    const u32 answer = call_virtual(game, self, 0x10u, {self}).v0;
-    const u32 value = answer;
+    const u32 value = call_virtual(game, self, 0x10u, {self}).v0;
     const Ptr<Object_08B1BA0C> answer_2 = func_08B1B900(game, self + 0x94u, value);
-    const Ptr<Object_08B1BA0C> block = answer_2;
-    self->f90 = block;
-    block->f8 = self;
-    block->f4 = 0x08B102D0u;
+    self->f90 = answer_2;
+    answer_2->f8 = self;
+    answer_2->f4 = 0x08B102D0u;
 }
 
 // Clears holder+0xC; if it held an object, calls the object's virtual slot +0x14 and tail-calls 0x08B18088 on it.

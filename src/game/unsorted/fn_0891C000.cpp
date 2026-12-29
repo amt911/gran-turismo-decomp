@@ -113,12 +113,11 @@ GT_FUNCTION(0x0891C4D8u, func_0891C4D8, Void, (Game &game, Ptr<Object_0891A568> 
 // func_0891C528 (a0 = object): func_08926D60(object) touches the base vtable, 0x08CC5BF0 replaces it, func_08B62344(0xF0)
 // allocates the member initialised by func_0891C35C and kept at +0x1F8; v0 is that call's.
 GT_FUNCTION(0x0891C528u, func_0891C528, Word, (Game &game, Ptr<Object_0891A568> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_08926D60(game, address_of(self->f0));
     self->f0 = methods_08CC5BF0;
     const Ptr<Object_0891A698> block = static_cast<u32>(func_08B62344(game, 0xF0u));
-    result = func_0891C35C(game, block);
+    const u32 result = func_0891C35C(game, block);
     self->f1F8 = block;
     return result;
 }

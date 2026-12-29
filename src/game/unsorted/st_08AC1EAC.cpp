@@ -280,13 +280,12 @@ GT_FUNCTION(0x08AC76E8u, func_08AC76E8, Void, (Game &game, Ptr<Object_08AC766C> 
 // +0x5B8 and takes off the end plus the word +0x5B0.
 GT_FUNCTION(0x08AC793Cu, func_08AC793C, Void, (Game &game, Ptr<Object_08AC6F3C> object, u32 amount)) {
     const Ptr<Object_08ACD404_1> mutex = address_of(object->f8);
-    u32 position = 0u;
     {
         GT_FRAME(0x10u);
         func_08B34888(game, mutex);
         const u32 current = word(game, object + 0x5A8u);
         const u32 end = word(game, object + 0x5B4u);
-        position = current + amount;
+        u32 position = current + amount;
         if (signed_of(position) < signed_of(end)) {
         } else {
             const u32 loops = word(game, object + 0x5B8u) + 1u;

@@ -206,14 +206,13 @@ GT_FUNCTION(0x0885C110u, RaceOperator_get_account_point, Word, (Game &game, Ptr<
 // Dispatches record a1 of the table held by a0, with a2: to 0x0885DD1C when its word +0x1C is -1 or its byte +0x15 is set,
 // otherwise to 0x0885EC8C (0x0885E4D0 answers 4 or 5) or 0x0885EC80.
 GT_FUNCTION(0x0885C978u, func_0885C978, Void, (Game &game, Ptr<Object_0885C2C0> holder, u32 index, Ptr<Object_0881AFA0_1> value)) {
-    Ptr<Object_0885C978_table> table = 0u;
     Ptr<Object_0885DD1C> record = 0u;
     u32 key = 0u;
     bool direct = true;
     bool special = false;
     {
         GT_FRAME(0x10u);
-        table = holder->f0;
+        const Ptr<Object_0885C978_table> table = holder->f0;
         record = table->f0 + index * 0x188u;
         key = record->f1C;
         if (key == 0xFFFFFFFFu) {

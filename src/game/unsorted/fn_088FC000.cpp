@@ -45,13 +45,12 @@ GT_FUNCTION(0x088FC080u, func_088FC080, Word, (Game &game, Ptr<Object_088FC080> 
 
 GT_FUNCTION(0x088FC0D4u, func_088FC0D4, Void, (Game &game, Ptr<Object_088FC0D4> self)) {
     u32 answer_2 = 0u;
-    u32 answer = 0u;
     u32 r;
     {
         GT_FRAME(0x10u);
         r = call_pointer(game, self->f0->f34, {self}).v0;
         if (r == 0u) return;
-        answer = Ptr<Object_088FC0D4_r>(r)->f4->f2C;
+        const u32 answer = Ptr<Object_088FC0D4_r>(r)->f4->f2C;
         if (answer != 0u) return;
         answer_2 = func_08906398(game, address_of(Ptr<Object_088FC0D4_r>(r)->f34));
     }
@@ -61,13 +60,12 @@ GT_FUNCTION(0x088FC0D4u, func_088FC0D4, Void, (Game &game, Ptr<Object_088FC0D4> 
 // func_088FC13C(this, x): as func_088FC0D4, ending in func_0890638C(r + 0x34, x).
 GT_FUNCTION(0x088FC13Cu, func_088FC13C, Void, (Game &game, Ptr<Object_088FBB70> self, float x)) {
     u32 answer_2 = 0u;
-    u32 answer = 0u;
     u32 r;
     {
         GT_FRAME(0x20u);
         r = call_pointer(game, self->f0->f34, {self}).v0;
         if (r == 0u) return;
-        answer = Ptr<Object_088FC13C_r>(r)->f4->f2C;
+        const u32 answer = Ptr<Object_088FC13C_r>(r)->f4->f2C;
         if (answer != 0u) return;
         answer_2 = func_08906398(game, address_of(Ptr<Object_088FC13C_r>(r)->f34));
     }
@@ -489,21 +487,18 @@ GT_FUNCTION(0x088FDB58u, func_088FDB58, Float, (Game &game, Ptr<Object_088FDB58>
 
 // func_088FDCF4(a0, a1) -> func_088FDB9C(a0, a1) - func_088FDC78(a0, a1) (floats; f20 holds the first across the call).
 GT_FUNCTION(0x088FDCF4u, func_088FDCF4, Float, (Game &game, Ptr<Object_088FD9AC> first, u32 second)) {
-    float kept_f20 = 0.0f;
     GT_FRAME(0x20u);
-    const float answer = func_088FDB9C(game, first, second);
-    kept_f20 = answer;
+    const float kept_f20 = func_088FDB9C(game, first, second);
     const float answer_2 = func_088FDC78(game, first, second);
     return kept_f20 - answer_2;
 }
 
 // 0x088FDD40 (self = object): v0 = 0x088FD9AC(self); f0 = the byte-swapped word at +0xC of v0 (v1 holds it too).
 GT_FUNCTION(0x088FDD40u, func_088FDD40, Float, (Game &game, Ptr<Object_088FD9AC> self)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_088FDD40_result> result = func_088FD9AC(game, self);
-    kept_v1 = __builtin_bswap32(result->fC);
-    return std::bit_cast<float>(kept_v1);
+    const u32 value = __builtin_bswap32(result->fC);
+    return std::bit_cast<float>(value);
 }
 
 // func_088FDB58 with other constants:
@@ -597,9 +592,8 @@ GT_FUNCTION(0x088FE2F4u, func_088FE2F4, Void, (Game &)) {
 
 // func_088FE2FC(this) -> the word +0x34 of the object +0x0.
 GT_FUNCTION(0x088FE2FCu, func_088FE2FC, Word, (Game &game, Ptr<Object_088CEF14_4> self)) {
-    Ptr<Object_08898918_1> kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return word(game, kept_v1 + 52u);
+    const Ptr<Object_08898918_1> inner = self->f0;
+    return word(game, inner + 52u);
 }
 
 // 0x088FE308 (a0 = an object): 0x08B344E0(object + 0x10), byte +0xB = 0, 0x0896275C(object->+0x10), 0x08B36018 of
@@ -668,7 +662,6 @@ GT_FUNCTION(0x088FE3C0u, func_088FE3C0, Word, (Game &game, Ptr<Object_088CEF14_4
 // entry; its three words are copied to a2, a3 gets 0 at +0 and +8 and (fourth float of the entry + pi) at +4.
 // Returns 1; otherwise nothing is written and 0 is returned.
 GT_FUNCTION(0x088FE470u, func_088FE470, Word, (Game &game, Ptr<Object_088CEF14_4> list, s32 index, Ptr<Object_088FE470_2> out, Ptr<Object_088FE3C0_3> pad)) {
-    float kept_f0 = 0.0f;
     GT_FRAME(0x20u);
     const s32 count = static_cast<s32>(func_088FAF74(game, list->f0));
     if (index >= 0 && index < count) {
@@ -680,7 +673,7 @@ GT_FUNCTION(0x088FE470u, func_088FE470, Word, (Game &game, Ptr<Object_088CEF14_4
         const float pi = std::bit_cast<float>(0x40490FDBu);
         const float fourth = entry->fC;
         pad->f8 = 0u;
-        kept_f0 = fourth + pi;
+        const float kept_f0 = fourth + pi;
         pad->f4 = kept_f0;
         return 1u;
     } else {
@@ -767,14 +760,13 @@ GT_FUNCTION(0x088FE6BCu, func_088FE6BC, Void, (Game &game, Ptr<Object_088CEF14_4
 
 // 0x088FEA18: resets the record at a0+0x10 and a0+0xB, then, when the object at a0+4 is set, calls its vtable slot 0 and clears the pair.
 GT_FUNCTION(0x088FEA18u, func_088FEA18, Word, (Game &game, Ptr<Object_088CEF14_4> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, self + 0x10u);
     self->fB = static_cast<u8>(0);
     func_088FE6BC(game, self);
     func_088FE308(game, self);
     gt_libc_page_heap_heap_unlock(game, self + 0x10u);
-    result = func_08B28DC4(game, self + 0x10u);
+    u32 result = func_08B28DC4(game, self + 0x10u);
     const Ptr<Object_088FE99C_helper> obj = self->f4;
     if (obj != 0u) {
         const Ptr<Object_088FE99C_table> vtable = obj->f0;
@@ -796,40 +788,40 @@ GT_FUNCTION(0x088FEB9Cu, func_088FEB9C, Void, (Game &game, Ptr<Object_088CEF14_4
     members->f0 = source->f0;
     const Ptr<Object_088D8B20_previous> first = source->f4.f0;
     if (first != old_first) {
-                                Ptr<Object_088FEB9C_slot> slot = address_of(members->f4);
-                                if (first != 0u) first->f4 += 1u;
-                                const Ptr<Object_088D8B20_previous> old = slot->f0;
-                                if (old != 0u) {
-                                    const u32 strong = old->f4;
-                                    old->f4 = strong - 1u;
-                                    if (strong == 1u) {
-                                                          call_pointer(game, old->f0->f8, {old});
-                                                          const u32 weak = old->f8;
-                                                          old->f8 = weak - 1u;
-                                                          if (weak == 1u) (void)call_pointer(game, old->f0->fC, {old});
-                                                      }
-                                }
-                                slot->f0 = first;
-                            }
+        Ptr<Object_088FEB9C_slot> slot = address_of(members->f4);
+        if (first != 0u) first->f4 += 1u;
+        const Ptr<Object_088D8B20_previous> old = slot->f0;
+        if (old != 0u) {
+            const u32 strong = old->f4;
+            old->f4 = strong - 1u;
+            if (strong == 1u) {
+                call_pointer(game, old->f0->f8, {old});
+                const u32 weak = old->f8;
+                old->f8 = weak - 1u;
+                if (weak == 1u) (void)call_pointer(game, old->f0->fC, {old});
+            }
+        }
+        slot->f0 = first;
+    }
     const Ptr<Object_088D8B20_previous> old_second = members->fC.f0;
     members->f8 = source->f8;
     const Ptr<Object_088D8B20_previous> second = source->fC.f0;
     if (second != old_second) {
-                                  Ptr<Object_088FEB9C_slot> slot = address_of(members->fC);
-                                  if (second != 0u) second->f4 += 1u;
-                                  const Ptr<Object_088D8B20_previous> old = slot->f0;
-                                  if (old != 0u) {
-                                      const u32 strong = old->f4;
-                                      old->f4 = strong - 1u;
-                                      if (strong == 1u) {
-                                                            call_pointer(game, old->f0->f8, {old});
-                                                            const u32 weak = old->f8;
-                                                            old->f8 = weak - 1u;
-                                                            if (weak == 1u) (void)call_pointer(game, old->f0->fC, {old});
-                                                        }
-                                  }
-                                  slot->f0 = second;
-                              }
+        Ptr<Object_088FEB9C_slot> slot = address_of(members->fC);
+        if (second != 0u) second->f4 += 1u;
+        const Ptr<Object_088D8B20_previous> old = slot->f0;
+        if (old != 0u) {
+            const u32 strong = old->f4;
+            old->f4 = strong - 1u;
+            if (strong == 1u) {
+                call_pointer(game, old->f0->f8, {old});
+                const u32 weak = old->f8;
+                old->f8 = weak - 1u;
+                if (weak == 1u) (void)call_pointer(game, old->f0->fC, {old});
+            }
+        }
+        slot->f0 = second;
+    }
     self->fB = 1u;
 }
 

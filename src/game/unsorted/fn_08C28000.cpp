@@ -571,13 +571,12 @@ GT_FUNCTION(0x08C2AE8Cu, func_08C2AE8C, Void, (Game &game, Ptr<u32> first, u32 l
 // func_08A76ABC(dest + 8, element + 8) (a null dest skipped).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null dest (skipped; both pointers still advance).
 GT_FUNCTION(0x08C2AED8u, func_08C2AED8, Word, (Game &game, u32 source, u32 last, u32 destination)) {
-    u32 answer = 0u;
     GT_FRAME(0x20u);
     if (source != last) {
         do {
             if (destination != 0u) {
                 (void)func_08A6972C(game, destination, source);
-                answer = word(game, source + 4u);
+                const u32 answer = word(game, source + 4u);
                 put(game, destination + 4u, answer);
                 func_08A76ABC(game, destination + 8u, source + 8u);
             }

@@ -193,9 +193,8 @@ GT_FUNCTION(0x08916468u, func_08916468, Void, (Game &game, u32, Ptr<Vector3> vec
 // Function-local statics with inline constructors: func_08916474, func_088CA548, func_088C7F64 (vtable,
 // +0x4 = 0) and func_08B200F0, func_08B1F028 (vtable, the byte +0x4 = 1).
 GT_FUNCTION(0x08916474u, func_08916474, Word, (Game &game)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = static_cast<u32>(g_08CF2108);
-    if (kept_v1 == 0u) {
+    const u32 value = static_cast<u32>(g_08CF2108);
+    if (value == 0u) {
         GT_FRAME(0x10u);
         if (static_cast<u32>(func_08B6441C(game, &g_08CF2108)) != 0u) {
             if (false) put8(game, &g_08CF2114, static_cast<u8>(0u));
@@ -245,21 +244,17 @@ GT_FUNCTION(0x08916A24u, func_08916A24, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08916A3Cu, func_08916A3C, Word, (Game &game, Ptr<Object_08916A3C> self)) {
-    Ptr<Object_08916AC0> result = 0u;
-    Ptr<Object_08916AC0> answer = 0u;
-    Ptr<Object_08916AC0> kept_v1 = 0u;
-    answer = self->f14; result = answer;
-    kept_v1 = self->fC;
-    self->f10 = answer;
-    self->f14 = kept_v1;
+    const Ptr<Object_08916AC0> result = self->f14;
+    const Ptr<Object_08916AC0> inner = self->fC;
+    self->f10 = result;
+    self->f14 = inner;
     return result;
 }
 
 // 0x08916A80 (a0 = object): 0x0890B2F4(a0 + 4), then the byte at +0x14 and the word at +0x10 are cleared; v0 = the call's answer.
 GT_FUNCTION(0x08916A80u, func_08916A80, Word, (Game &game, Ptr<Object_08916A80> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
-    result = func_0890B2F4(game, address_of(self->f4));
+    const u32 result = func_0890B2F4(game, address_of(self->f4));
     self->f14 = static_cast<u8>(0u);
     self->f10 = 0u;
     return result;
@@ -449,9 +444,8 @@ GT_FUNCTION(0x089175C0u, func_089175C0, Float, (Game &game, Ptr<Object_0886CBE8_
 
 // Virtual +0x3C of the object at +4; 8.0 when there is none.
 GT_FUNCTION(0x089175F4u, func_089175F4, Float, (Game &game, Ptr<Object_0886CBE8_1> self)) {
-    float result = 0.0f;
     const Ptr<Object_089175C0_inner> object = bits(self->f4);
-    result = std::bit_cast<float>(0x41000000u);
+    const float result = std::bit_cast<float>(0x41000000u);
     if (object == 0u) {
         return result;
     }
@@ -463,9 +457,8 @@ GT_FUNCTION(0x089175F4u, func_089175F4, Float, (Game &game, Ptr<Object_0886CBE8_
 
 // Float property of the member at +4 (virtual slot +0x40), with a constant when there is none.
 GT_FUNCTION(0x08917624u, func_08917624, Float, (Game &game, Ptr<Object_0886CBE8_1> self)) {
-    float result = 0.0f;
     const Ptr<Object_089175C0_inner> member = bits(self->f4);
-    result = std::bit_cast<float>(0x3A83126Fu);
+    const float result = std::bit_cast<float>(0x3A83126Fu);
     if (member == 0u) return result;
     const Ptr<Object_089175C0_table> vtable = member->f0;
     const u32 method = vtable->f40;
@@ -475,9 +468,8 @@ GT_FUNCTION(0x08917624u, func_08917624, Float, (Game &game, Ptr<Object_0886CBE8_
 
 // Float property of the member at +4 (virtual slot +0x44), with a constant when there is none.
 GT_FUNCTION(0x08917658u, func_08917658, Float, (Game &game, Ptr<Object_0886CBE8_1> self)) {
-    float result = 0.0f;
     const Ptr<Object_089175C0_inner> member = bits(self->f4);
-    result = std::bit_cast<float>(0x3CBF258Cu);
+    const float result = std::bit_cast<float>(0x3CBF258Cu);
     if (member == 0u) return result;
     const Ptr<Object_089175C0_table> vtable = member->f0;
     const u32 method = vtable->f44;
@@ -487,9 +479,8 @@ GT_FUNCTION(0x08917658u, func_08917658, Float, (Game &game, Ptr<Object_0886CBE8_
 
 // Float property of the member at +4 (virtual slot +0x4C), with a constant when there is none.
 GT_FUNCTION(0x089176B8u, func_089176B8, Float, (Game &game, Ptr<Object_0886CBE8_1> self)) {
-    float result = 0.0f;
     const Ptr<Object_089175C0_inner> member = bits(self->f4);
-    result = std::bit_cast<float>(0x45ABE000u);
+    const float result = std::bit_cast<float>(0x45ABE000u);
     if (member == 0u) return result;
     const Ptr<Object_089175C0_table> vtable = member->f0;
     const u32 method = vtable->f4C;
@@ -552,8 +543,7 @@ GT_FUNCTION(0x08917898u, func_08917898, Word, (Game &game, Ptr<Object_0888E77C_2
 }
 
 GT_FUNCTION(0x089178A0u, func_089178A0, Void, (Game &game, Ptr<Object_0888E77C_2> self)) {
-    Ptr<Object_0891FC34_3> answer = 0u;
-    answer = self->f8[1u];
+    const Ptr<Object_0891FC34_3> answer = self->f8[1u];
     answer->f204C = 0u;
 }
 
@@ -669,9 +659,8 @@ GT_FUNCTION(0x08917A90u, func_08917A90, Word, (Game &game, Ptr<Object_08917A90> 
 }
 
 GT_FUNCTION(0x08917A98u, func_08917A98, Word, (Game &game, Ptr<Object_08917A98> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->fC;
-    return word(game, kept_v1 + 8128u);
+    const u32 value = self->fC;
+    return word(game, value + 8128u);
 }
 
 GT_FUNCTION(0x08917AA4u, func_08917AA4, Word, (Game &game, Ptr<Object_08917AA4> self)) {
@@ -688,8 +677,7 @@ GT_FUNCTION(0x08917AC0u, func_08917AC0, Void, (Game &game, Ptr<Object_08917AC0> 
 }
 
 GT_FUNCTION(0x08917ACCu, func_08917ACC, Void, (Game &game, Ptr<Object_08917ACC> self, u32 value)) {
-    Ptr<Object_08917ACC_answer> answer = 0u;
-    answer = self->fC;
+    const Ptr<Object_08917ACC_answer> answer = self->fC;
     answer->f1FC7 = static_cast<u8>(value);
 }
 
@@ -702,9 +690,8 @@ GT_FUNCTION(0x08917AD8u, func_08917AD8, Word, (Game &game, Ptr<Object_08917AD8> 
 }
 
 GT_FUNCTION(0x08917AF0u, func_08917AF0, Word, (Game &game, Ptr<Object_08917AF0> self)) {
-    Ptr<Object_08917B08_result> kept_v1 = 0u;
-    kept_v1 = self->fC;
-    return u8_at(game, kept_v1 + 8454u);
+    const Ptr<Object_08917B08_result> inner = self->fC;
+    return u8_at(game, inner + 8454u);
 }
 
 GT_FUNCTION(0x08917AFCu, func_08917AFC, Word, (Game &game, Ptr<Object_08917AFC> self)) {
@@ -855,12 +842,10 @@ GT_FUNCTION(0x08917E80u, func_08917E80, Word, (Game &game, Ptr<Object_08917E80> 
 }
 
 GT_FUNCTION(0x08917E90u, func_08917E90, Word, (Game &game, Ptr<Object_08917E90> self)) {
-    Ptr<Object_0882A278_result> result = 0u;
-    Ptr<Object_0882A278_result> answer = 0u;
     GT_FRAME(0x10u);
     func_089271E8(game, self->f8, self);
-    answer = self->fC; result = answer;
-    answer->f1FCF = 0u;
+    const Ptr<Object_0882A278_result> result = self->fC;
+    result->f1FCF = 0u;
     return result;
 }
 

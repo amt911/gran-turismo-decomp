@@ -287,14 +287,12 @@ GT_FUNCTION(0x08949A08u, func_08949A08, Word, (Game &game, Ptr<CarRecord> self))
 }
 
 GT_FUNCTION(0x08949A18u, func_08949A18, Void, (Game &game, Ptr<Object_0893C2C0> self)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
     if (func_089499F8(game, self) != 0u) {
-        answer = self->f3C;
+        const u32 answer = self->f3C;
         if (answer == 0u) {
             const u32 limit = g_08CDE092;
-            answer_2 = u32(self->f28) < limit ? 1u : 0u;
+            const u32 answer_2 = u32(self->f28) < limit ? 1u : 0u;
             if (answer_2 != 0u) self->f3C = limit;
         }
     }
@@ -345,14 +343,12 @@ GT_FUNCTION(0x08949AF4u, func_08949AF4, Word, (Game &game, Ptr<Car> args)) {
 // checked in that order with pi/2 = 0x3FC90FDB; the -1.0 branch covers -pi/2 <= x < 0 and x >= pi/2). f0 and f1 are left
 // as the asm leaves them on each path.
 GT_FUNCTION(0x08949B9Cu, func_08949B9C, Float, (Game &game, Ptr<float> a0, float x)) {
-    float result = 0.0f;
-    float kept_f1 = 0.0f;
     const float pi = std::bit_cast<float>(0x40490FDBu);
     const float half_pi = std::bit_cast<float>(0x3FC90FDBu);
     const float neg_half_pi = std::bit_cast<float>(0xBFC90FDBu);
     bool below = x < neg_half_pi;
-    kept_f1 = 1.0f;
-    result = x + pi;
+    float kept_f1 = 1.0f;
+    float result = x + pi;
     if (!below) {
         kept_f1 = -1.0f;
         below = x < (0.0f);
@@ -406,11 +402,10 @@ GT_FUNCTION(0x08949C24u, func_08949C24, Float, (Game &game, Ptr<Object_08949C24>
 
 // func_08949DC4(this): for the object at +0x8, +0x594 = (float) the signed halfword at +0x58E, +0x598 = 0.
 GT_FUNCTION(0x08949DC4u, func_08949DC4, Void, (Game &game, Ptr<Car> self)) {
-    float kept_f0 = 0.0f;
     const Ptr<CarState> object = self->state;
     const auto value = s32(object->f58E);
     object->f598 = 0.0f;
-    kept_f0 = static_cast<float>(value);
+    const float kept_f0 = static_cast<float>(value);
     object->f594 = kept_f0;
 }
 
@@ -1096,25 +1091,18 @@ GT_FUNCTION(0x0894BF60u, func_0894BF60, Float, (Game &game, Ptr<Object_0894161C>
 // 0x0894BFA0: when the flag byte at 0x08CDE690 is 0, f0 = the float at +0xD0 times f12. Otherwise the table entry (body + 4 * the halfword at
 // body) gives a rational term over the float at +0xD0. v0 = that entry (or the flag's high half on the first path); v1 = the flag.
 GT_FUNCTION(0x0894BFA0u, func_0894BFA0, Float, (Game &game, Ptr<Object_0894BFA0> body, float f0)) {
-    float answer_3 = 0.0f;
-    float answer_2 = 0.0f;
-    float answer = 0.0f;
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    u32 kept_v1 = 0u;
-    kept_v1 = g_08CDE690;
-    if (kept_v1 == 0u) {
-        answer = body->fD0;
+    const u32 value = g_08CDE690;
+    if (value == 0u) {
+        const float answer = body->fD0;
         return hot::psp_mul(answer, f0);
     }
     const u32 entry = (static_cast<u32>(body->f0.f0) << 2) + body;
-    answer_2 = std::bit_cast<float>(0x3DE38E3Au);
-    kept_f2 = hot::psp_mul(f0, f0);
-    kept_f1 = float_at(game, entry + 8u);
-    kept_f3 = body->fD0;
+    const float answer_2 = std::bit_cast<float>(0x3DE38E3Au);
+    float kept_f2 = hot::psp_mul(f0, f0);
+    float kept_f1 = float_at(game, entry + 8u);
+    float kept_f3 = body->fD0;
     kept_f1 = hot::psp_mul(kept_f1, kept_f1);
-    answer_3 = hot::psp_mul(kept_f1, answer_2);
+    const float answer_3 = hot::psp_mul(kept_f1, answer_2);
     kept_f2 = kept_f2 + answer_3;
     kept_f3 = hot::psp_mul(kept_f3, kept_f2);
     return kept_f3 / kept_f1;

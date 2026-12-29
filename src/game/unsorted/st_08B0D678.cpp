@@ -72,7 +72,6 @@ GT_FUNCTION(0x08B0D678u, func_08B0D678, Float, (Game &game)) {
 // Under the lock at object+4, runs the pending action chosen by the mode at +0xA4 (0, 1 or 2). If one ran and the low byte of
 // the second argument is set, ends in the object's virtual +0x24.
 GT_FUNCTION(0x08B0E358u, func_08B0E358, Word, (Game &game, Ptr<Object_08AC0248_1> object, u32 notify_word)) {
-    u32 result = 0u;
     const u32 notify = notify_word & 0xFFu;
     u32 target = 0u;
     {
@@ -96,7 +95,7 @@ GT_FUNCTION(0x08B0E358u, func_08B0E358, Word, (Game &game, Ptr<Object_08AC0248_1
             ran = true;
             call_virtual(game, object, 0x20u, {object});
         }
-        result = static_cast<u32>(func_08B34B24(game, address_of(object->f4)));
+        const u32 result = static_cast<u32>(func_08B34B24(game, address_of(object->f4)));
         if (!ran || notify == 0u) return result;
         const Ptr<Object_08B0E358_table> table = object->f0;
         low_word_before(game, table);

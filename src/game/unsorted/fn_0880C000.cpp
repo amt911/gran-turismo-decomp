@@ -219,11 +219,10 @@ GT_FUNCTION(0x0880C840u, MSceneFace_isEntityRenderable, Void, (Game &game, u32 o
 // 0x08CBCD90) and its address is stored at +0xEC. Unless the construction ran, v0 and v1 are the relocated `lui` leftover
 // 0x08D70000.
 GT_FUNCTION(0x0880D564u, func_0880D564, Word, (Game &game, Ptr<Object_0880B9D0> self, u32 argument_value)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_0896D6A4(game, pointer_cast<Object_08969B48>(self), argument_value);
     const Ptr<Object_0880D564_member> member = address_of(self->fE8);
-    result = func_0880C020(game, member->f0);
+    u32 result = func_0880C020(game, member->f0);
     const Ptr<Object_0880C020> current = member->f0;
     if (current == 0u) return result;
     const Ptr<u32> held = member->f4;
@@ -254,11 +253,9 @@ GT_FUNCTION(0x0880D62Cu, func_0880D62C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x0880D638u, func_0880D638, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CE29CC = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CE29CC = result;
     return result;
 }
 
@@ -397,11 +394,9 @@ GT_FUNCTION(0x0880DB48u, func_0880DB48, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x0880DB54u, func_0880DB54, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CE29E8 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CE29E8 = result;
     return result;
 }
 
@@ -878,7 +873,6 @@ GT_FUNCTION(0x0880FE94u, func_0880FE94, Word, (Game &game, u32 self)) {
 // +0x2CA = 4, +0x2D4 = 1.0f, +0x2C8 = 0, then 0x08A76AA0(block + 0x2D8)) and stored at +0xE8; the static at
 // 0x08D75110 (vtable 0x08CBCFE8) behind the guard 0x08D75108 goes at +0xEC.
 GT_FUNCTION(0x0880FEE4u, func_0880FEE4, Word, (Game &game, Ptr<Object_0880F55C> self)) {
-    u32 result = 0u;
     constexpr u32 kGuard = &g_08D75108;
     constexpr u32 kStatic = &g_08D75110;
     GT_FRAME(0x10u);
@@ -908,7 +902,7 @@ GT_FUNCTION(0x0880FEE4u, func_0880FEE4, Word, (Game &game, Ptr<Object_0880F55C> 
     block->f2C8 = 0u;
     func_08A76AA0(game, block + 0x2D8u);
     self->fE8 = block;
-    result = ((kStatic + 0x8000u) & 0xFFFF0000u);
+    u32 result = ((kStatic + 0x8000u) & 0xFFFF0000u);
     if (s8_at(game, kGuard) == 0) {
         const u32 granted = static_cast<u32>(func_08B6441C(game, kGuard)); result = granted;
         if (granted != 0u) {

@@ -77,9 +77,8 @@ GT_FUNCTION(0x089B86C4u, func_089B86C4, Word, (Game &game, Ptr<Object_089B86C4> 
 
 // Removes the nodes first..last (arguments 1 and 2) from the list (argument 0): notifies each, unlinks the chain, then releases each node.
 GT_FUNCTION(0x089B8A6Cu, func_089B8A6C, Word, (Game &game, Ptr<Object_089B8804> list, Ptr<Object_08808D54> first, Ptr<Object_08808D54> last)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
-    result = first | last;
+    u32 result = first | last;
     if ((first | last) == 0u) return result;
     for (Ptr<Object_08808D54> node = first; node != 0u; node = node->f54) {
         const Ptr<Object_08808D54> owner = list->f4;

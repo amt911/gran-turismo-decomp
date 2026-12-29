@@ -29,9 +29,8 @@ GT_FUNCTION(0x08AE4778u, func_08AE4778, Void, (Game &game, Ptr<Object_08AE3678> 
 }
 
 GT_FUNCTION(0x08AE4A7Cu, func_08AE4A7C, Word, (Game &game, Ptr<Object_08AE3158>, Ptr<Object_08AE3678> object, u32 a2)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = (object->fB + 1u) << 24;
-    return a2 | kept_v1;
+    const u32 value = (object->fB + 1u) << 24;
+    return a2 | value;
 }
 
 // Runs a task's step callback while it asks to continue (at most 0x4000 steps).
@@ -79,13 +78,13 @@ GT_FUNCTION(0x08AE56D8u, func_08AE56D8, Void, (Game &game, Ptr<Object_08AE3158> 
 }
 
 GT_FUNCTION(0x08AE5BDCu, func_08AE5BDC, Void, (Game &game, Ptr<Object_08AE3678> self, u32 operand)) {
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    low_word_before(game, self->f34); answer = self->f34;
+    low_word_before(game, self->f34);
+    const u32 answer = self->f34;
     {
-                                                                   u32 target = answer;
-                                                                   call_address(game, target, {self, operand});
-                                                               }
+        u32 target = answer;
+        call_address(game, target, {self, operand});
+    }
 }
 
 // func_08AE56D8 with other constants:

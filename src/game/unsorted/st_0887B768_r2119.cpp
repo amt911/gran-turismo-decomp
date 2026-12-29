@@ -99,7 +99,6 @@ GT_FUNCTION(0x0887B768u, func_0887B768, Word, (Game &game, Ptr<Object_0887AA74> 
 // objects (flag picks the second virtual slot); then for each id (stopping after the first report) resolves a code through
 // 0x088D6204 and the 0x0889410C limits and posts a 0x0D record through 0x088936A4(word(self+0x18)).
 GT_FUNCTION(0x0888C750u, func_0888C750, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 key, Ptr<u16> ids, u32 given_count, u32 given_mode_word, u32 flag_word)) {
-    u32 result = 0u;
     const u32 given_mode = given_mode_word & 0xFFu;
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0xE0u);
@@ -190,7 +189,7 @@ GT_FUNCTION(0x0888C750u, func_0888C750, Word, (Game &game, Ptr<Object_0888B1F8> 
         put8(game, frame.at(0x10u), mode);
         const u32 status = func_088DB2C8(game, manager, id);
         put8(game, frame.at(0x11u), status);
-        result = func_088936A4(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
+        const u32 result = func_088936A4(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
         if (s32_at(game, frame.at(0xA4u)) == done || report) return result;
         ++cursor;
     }

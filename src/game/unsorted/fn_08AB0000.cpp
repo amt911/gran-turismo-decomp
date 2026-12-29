@@ -204,11 +204,9 @@ GT_FUNCTION(0x08AB1304u, func_08AB1304, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AB130Cu, func_08AB130C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF8D0 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF8D0 = result;
     return result;
 }
 
@@ -289,14 +287,13 @@ GT_FUNCTION(0x08AB14F4u, func_08AB14F4, Float, (Game &game, Ptr<Object_08AB133C>
 }
 
 GT_FUNCTION(0x08AB1548u, func_08AB1548, Word, (Game &game, Ptr<Object_08AB133C> self, u32 index)) {
-    u32 kept_v1 = 0u;
     u32 count;
     {
         GT_FRAME(0x10u);
         count = call_pointer(game, self->f0->fD8, {self, index}).v0;
     }
-    kept_v1 = index < count ? self + 20u + index : 0u;
-    return kept_v1;
+    const u32 value = index < count ? self + 20u + index : 0u;
+    return value;
 }
 
 GT_FUNCTION(0x08AB1654u, func_08AB1654, Word, (Game &game, u32 phase, u32 priority)) {
@@ -521,11 +518,9 @@ GT_FUNCTION(0x08AB2AB0u, func_08AB2AB0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AB2AB8u, func_08AB2AB8, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF8EC = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF8EC = result;
     return result;
 }
 
@@ -732,11 +727,9 @@ GT_FUNCTION(0x08AB3D54u, func_08AB3D54, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AB3D5Cu, func_08AB3D5C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF90C = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF90C = result;
     return result;
 }
 

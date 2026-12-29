@@ -370,148 +370,116 @@ GT_FUNCTION(0x088D4988u, func_088D4988, Void, (Game &game, Ptr<Object_08861CB0_1
 }
 
 GT_FUNCTION(0x088D4C0Cu, RaceParameter_set_auto_start_with_session, Word, (Game &game, Ptr<Object_088D4C0C> self, u32 value)) {
-    Ptr<Object_088D4C0C_result> result = 0u;
-    Ptr<Object_088D4C0C_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f49 = static_cast<u8>(value);
+    const Ptr<Object_088D4C0C_result> result = self->f0;
+    result->f49 = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x088D4C18u, RaceParameter_auto_end_session_with_finish, Word, (Game &game, Ptr<Object_08861CB0_1> self)) {
-    Ptr<Object_088D5AA8_result> kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return u8_at(game, kept_v1 + 74u) != 0u ? 1u : 0u;
+    const Ptr<Object_088D5AA8_result> inner = self->f0;
+    return u8_at(game, inner + 74u) != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x088D4C28u, RaceParameter_set_auto_end_session_with_finish, Word, (Game &game, Ptr<Object_088D4C28> self, u32 value)) {
-    Ptr<Object_088D4C28_result> result = 0u;
-    Ptr<Object_088D4C28_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f4A = static_cast<u8>(value);
+    const Ptr<Object_088D4C28_result> result = self->f0;
+    result->f4A = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x088D4C34u, RaceParameter_immediate_finish, Word, (Game &game, Ptr<Object_08861CB0_1> rules)) {
-    Ptr<Object_088D5AA8_result> kept_v1 = 0u;
-    kept_v1 = rules->f0;
-    return u8_at(game, kept_v1 + 75u) != 0u ? 1u : 0u;
+    const Ptr<Object_088D5AA8_result> inner = rules->f0;
+    return u8_at(game, inner + 75u) != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x088D4C44u, RaceParameter_set_immediate_finish, Word, (Game &game, Ptr<Object_088D4C44> self, u32 value)) {
-    Ptr<Object_088D4C44_result> result = 0u;
-    Ptr<Object_088D4C44_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f4B = static_cast<u8>(value);
+    const Ptr<Object_088D4C44_result> result = self->f0;
+    result->f4B = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x088D4C60u, RaceParameter_set_endless, Word, (Game &game, Ptr<Object_088D4C60> self, u32 value)) {
-    Ptr<Object_088D4C60_result> result = 0u;
-    Ptr<Object_088D4C60_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f4D = static_cast<u8>(value);
+    const Ptr<Object_088D4C60_result> result = self->f0;
+    result->f4D = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x088D4C78u, RaceParameter_set_course_layout_no, Word, (Game &game, Ptr<Object_088D4C78> self, u32 value)) {
-    Ptr<Object_088D4C78_result> result = 0u;
-    Ptr<Object_088D4C78_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f24 = static_cast<u8>(value);
+    const Ptr<Object_088D4C78_result> result = self->f0;
+    result->f24 = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x088D4C90u, RaceParameter_set_lucky_slot_id, Word, (Game &game, Ptr<Object_088D4C90> self, u32 value)) {
-    Ptr<Object_088D4C90_result> result = 0u;
-    Ptr<Object_088D4C90_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f25 = static_cast<u8>(value);
+    const Ptr<Object_088D4C90_result> result = self->f0;
+    result->f25 = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x088D4CACu, RaceParameter_set_online_on, Word, (Game &game, Ptr<Object_088D4CAC> self, u32 value)) {
-    Ptr<Object_088D4CAC_result> result = 0u;
-    Ptr<Object_088D4CAC_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f4C = static_cast<u8>(value);
+    const Ptr<Object_088D4CAC_result> result = self->f0;
+    result->f4C = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x088D4CD0u, RaceParameter_set_grid_sort_type, Word, (Game &game, Ptr<Object_088D4CD0> self, u32 value)) {
-    Ptr<Object_088D4CD0_result> result = 0u;
-    Ptr<Object_088D4CD0_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f50 = static_cast<u8>(value);
+    const Ptr<Object_088D4CD0_result> result = self->f0;
+    result->f50 = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x088D4CE8u, RaceParameter_accumulation, Word, (Game &game, Ptr<Object_088D4CE8> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return u8_at(game, kept_v1 + 81u) != 0u ? 1u : 0u;
+    const u32 value = self->f0;
+    return u8_at(game, value + 81u) != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x088D4CF8u, RaceParameter_set_accumulation, Word, (Game &game, Ptr<Object_088D4CF8> self, u32 value)) {
-    Ptr<Object_088D4CF8_result> result = 0u;
-    Ptr<Object_088D4CF8_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f51 = static_cast<u8>(value);
+    const Ptr<Object_088D4CF8_result> result = self->f0;
+    result->f51 = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x088D4D04u, func_088D4D04, Void, (Game &game, Ptr<Object_0885F844_1> self, u32 index, u32 value)) {
-    u32 base = 0u;
-    base = self->f0;
+    const u32 base = self->f0;
     put8(game, index + base + 0x58u, value);
 }
 
 GT_FUNCTION(0x088D4DACu, RaceParameter_set_with_ghost, Word, (Game &game, Ptr<Object_088D4DAC> self, u32 value)) {
-    Ptr<Object_088D4DAC_result> result = 0u;
-    Ptr<Object_088D4DAC_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f4F = static_cast<u8>(value);
+    const Ptr<Object_088D4DAC_result> result = self->f0;
+    result->f4F = static_cast<u8>(value);
     return result;
 }
 
 // func_088D4DB8(this) -> whether the byte at +0x54 of *this is nonzero.
 GT_FUNCTION(0x088D4DB8u, func_088D4DB8, Word, (Game &game, Ptr<Object_088D4DB8> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return u8_at(game, kept_v1 + 0x54u) != 0u ? 1u : 0u;
+    const u32 value = self->f0;
+    return u8_at(game, value + 0x54u) != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x088D4DC8u, func_088D4DC8, Void, (Game &game, Ptr<Object_088D4DC8> self, u32 value)) {
-    Ptr<Object_088D4DC8_answer> answer = 0u;
-    answer = self->f0;
+    const Ptr<Object_088D4DC8_answer> answer = self->f0;
     answer->f54 = static_cast<u8>(value);
 }
 
 GT_FUNCTION(0x088D4DE4u, RaceParameter_set_disable_collision, Word, (Game &game, Ptr<Object_088D4DE4> self, u32 value)) {
-    Ptr<Object_088D4DE4_result> result = 0u;
-    Ptr<Object_088D4DE4_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f55 = static_cast<u8>(value);
+    const Ptr<Object_088D4DE4_result> result = self->f0;
+    result->f55 = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x088D4DF0u, RaceParameter_penalty_condition, Word, (Game &game, Ptr<Object_08861CB0_1> body)) {
-    Ptr<Object_088D5AA8_result> kept_v1 = 0u;
-    kept_v1 = body->f0;
-    return static_cast<u32>(s8_at(game, kept_v1 + 86u));
+    const Ptr<Object_088D5AA8_result> inner = body->f0;
+    return static_cast<u32>(s8_at(game, inner + 86u));
 }
 
 GT_FUNCTION(0x088D4DFCu, RaceParameter_set_penalty_condition, Word, (Game &game, Ptr<Object_088D4DFC> self, u32 value)) {
-    Ptr<Object_088D4DFC_result> result = 0u;
-    Ptr<Object_088D4DFC_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f56 = static_cast<u8>(value);
+    const Ptr<Object_088D4DFC_result> result = self->f0;
+    result->f56 = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x088D4E08u, func_088D4E08, Word, (Game &game, Ptr<Object_08861CB0_1> settings)) {
-    Ptr<Object_088D5AA8_result> kept_v1 = 0u;
-    kept_v1 = settings->f0;
-    return u8_at(game, kept_v1 + 96u) != 0u ? 1u : 0u;
+    const Ptr<Object_088D5AA8_result> inner = settings->f0;
+    return u8_at(game, inner + 96u) != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x088D4E24u, func_088D4E24, Word, (Game &game, Ptr<u32> settings, u32 a1)) {
@@ -562,24 +530,19 @@ GT_FUNCTION(0x088D4F64u, func_088D4F64, Float, (Game &game, Ptr<Object_08861CB0_
 }
 
 GT_FUNCTION(0x088D4FB4u, RaceParameter_set_rolling_player_grid, Word, (Game &game, Ptr<Object_088D4FB4> converted, u32 value)) {
-    Ptr<Object_088D4FB4_result> result = 0u;
-    Ptr<Object_088D4FB4_result> answer = 0u;
-    answer = converted->f0; result = answer;
-    answer->f71 = static_cast<u8>(value);
+    const Ptr<Object_088D4FB4_result> result = converted->f0;
+    result->f71 = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x088D4FC0u, func_088D4FC0, Word, (Game &game, Ptr<Object_08861CB0_1> self)) {
-    Ptr<Object_088D5AA8_result> kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return u8_at(game, kept_v1 + 0x75u);
+    const Ptr<Object_088D5AA8_result> inner = self->f0;
+    return u8_at(game, inner + 0x75u);
 }
 
 GT_FUNCTION(0x088D4FCCu, func_088D4FCC, Word, (Game &game, Ptr<Object_088D4FCC> self, u32 value)) {
-    Ptr<Object_088D4FCC_result> result = 0u;
-    Ptr<Object_088D4FCC_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f75 = static_cast<u8>(value);
+    const Ptr<Object_088D4FCC_result> result = self->f0;
+    result->f75 = static_cast<u8>(value);
     return result;
 }
 
@@ -596,23 +559,19 @@ GT_FUNCTION(0x088D4FF0u, func_088D4FF0, Word, (Game &game, Ptr<Object_08861CB0_1
 }
 
 GT_FUNCTION(0x088D4FFCu, RaceParameter_academy_event, Word, (Game &game, Ptr<Object_088D4FFC> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return u8_at(game, kept_v1 + 87u) != 0u ? 1u : 0u;
+    const u32 value = self->f0;
+    return u8_at(game, value + 87u) != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x088D500Cu, RaceParameter_set_academy_event, Word, (Game &game, Ptr<Object_088D500C> self, u32 value)) {
-    Ptr<Object_088D500C_result> result = 0u;
-    Ptr<Object_088D500C_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f57 = static_cast<u8>(value);
+    const Ptr<Object_088D500C_result> result = self->f0;
+    result->f57 = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x088D5018u, func_088D5018, Word, (Game &game, Ptr<Object_088D5018> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return __builtin_bswap32(word(game, kept_v1 + 0u));
+    const u32 value = self->f0;
+    return __builtin_bswap32(word(game, value + 0u));
 }
 
 // 0x088D5108 (self = a pointer to the destination, a1 = the source; v0 = the source + 0x60): copies 0x60 bytes to
@@ -664,43 +623,35 @@ GT_FUNCTION(0x088D51BCu, func_088D51BC, Void, (Game &game, Ptr<Object_088D51BC> 
 }
 
 GT_FUNCTION(0x088D5938u, RaceParameter_time_to_finish, Word, (Game &game, Ptr<Object_0888BD14_1> self)) {
-    Ptr<Object_088D5938_kept_v1> kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return __builtin_bswap32(word(game, kept_v1 + 20u));
+    const Ptr<Object_088D5938_kept_v1> inner = self->f0;
+    return __builtin_bswap32(word(game, inner + 20u));
 }
 
 GT_FUNCTION(0x088D5948u, RaceParameter_set_time_to_finish, Word, (Game &game, Ptr<Object_088D5948> self, u32 a1)) {
-    Ptr<Object_088D5948_result> result = 0u;
-    Ptr<Object_088D5948_result> answer = 0u;
-    answer = self->f0; result = answer;
+    const Ptr<Object_088D5948_result> result = self->f0;
     const u32 next_a1 = __builtin_bswap32(a1);
-    answer->f14 = next_a1;
+    result->f14 = next_a1;
     return result;
 }
 
 GT_FUNCTION(0x088D5958u, RaceParameter_set_time_to_start, Void, (Game &game, Ptr<Object_088D5958> self, u32 a1)) {
-    Ptr<Object_088D5958_answer> answer = 0u;
-    answer = self->f0;
+    const Ptr<Object_088D5958_answer> answer = self->f0;
     const u32 next_a1 = __builtin_bswap32(a1);
     answer->f10 = next_a1;
 }
 
 GT_FUNCTION(0x088D5968u, RaceParameter_set_class_id, Word, (Game &game, Ptr<Object_088D5968> self, u32 a1)) {
-    Ptr<Object_088D5968_result> result = 0u;
-    Ptr<Object_088D5968_result> answer = 0u;
-    answer = self->f0; result = answer;
+    const Ptr<Object_088D5968_result> result = self->f0;
     const u32 next_a1 = __builtin_bswap32(a1);
-    answer->f1C = next_a1;
+    result->f1C = next_a1;
     return result;
 }
 
 // func_088D5948 with other constants:
 GT_FUNCTION(0x088D5978u, func_088D5978, Word, (Game &game, Ptr<Object_088D5978> self, u32 a1)) {
-    Ptr<Object_088D5978_result> result = 0u;
-    Ptr<Object_088D5978_result> answer = 0u;
-    answer = self->f0; result = answer;
+    const Ptr<Object_088D5978_result> result = self->f0;
     const u32 next_a1 = __builtin_bswap32(a1);
-    answer->f20 = next_a1;
+    result->f20 = next_a1;
     return result;
 }
 
@@ -795,9 +746,8 @@ GT_FUNCTION(0x088D5CF0u, func_088D5CF0, Void, (Game &game, Ptr<Object_08861CB0_1
 }
 
 GT_FUNCTION(0x088D5D44u, RaceParameter_class_id, Word, (Game &game, Ptr<Object_088D5D44> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return __builtin_bswap32(word(game, kept_v1 + 28u));
+    const u32 value = self->f0;
+    return __builtin_bswap32(word(game, value + 28u));
 }
 
 // func_088D5EAC(this): spec_db::get_course_condition(func_088D5E80(this)) with its 64-bit result (tail call).

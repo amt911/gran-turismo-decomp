@@ -541,14 +541,10 @@ GT_FUNCTION(0x08C4ACC8u, func_08C4ACC8, Word, (Game &, Ptr<Object_08C4ACC8> firs
 
 // func_08C4ACD0(v, s): v x= *s (three floats; *s is read again after each store, as the asm does).
 GT_FUNCTION(0x08C4ACD0u, func_08C4ACD0, Void, (Game &game, Ptr<Object_08BAE2B0> v, Ptr<float> s)) {
-    float kept_f0 = 0.0f;
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = *s;
-    kept_f0 = v->f0;
-    kept_f2 = v->f4;
-    kept_f3 = v->f8;
+    float kept_f1 = *s;
+    float kept_f0 = v->f0;
+    float kept_f2 = v->f4;
+    float kept_f3 = v->f8;
     kept_f0 = hot::psp_mul(kept_f0, kept_f1);
     v->f0 = kept_f0;
     kept_f1 = *s;
@@ -645,13 +641,11 @@ GT_FUNCTION(0x08C4AFB4u, func_08C4AFB4, Void, (Game &game, Ptr<Object_08C4AF5C> 
 }
 
 GT_FUNCTION(0x08C4B014u, func_08C4B014, Void, (Game &game, Ptr<Object_08C4B014> dest, Ptr<Object_08BF0C9C_1> end, Ptr<Object_08C4B014_2> source)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     while (dest != end) {
-        answer = source->f0;
-        kept_v1 = source->f2;
+        const u32 answer = source->f0;
+        const u32 value = source->f2;
         dest->f0 = answer;
-        dest->f2 = kept_v1;
+        dest->f2 = value;
         ++dest;
     }
 }

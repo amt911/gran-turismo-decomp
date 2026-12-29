@@ -272,11 +272,9 @@ GT_FUNCTION(0x0881AA10u, func_0881AA10, Word, (Game &game, Ptr<Object_0881A880> 
 }
 
 GT_FUNCTION(0x0881AA7Cu, func_0881AA7C, Word, (Game &game, Ptr<Object_0881AA7C> resolved)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = resolved->f0;
-    kept_v1 = answer << 5;
-    return (answer << 1) + kept_v1 + 0x30u;
+    const u32 answer = resolved->f0;
+    const u32 value = answer << 5;
+    return (answer << 1) + value + 0x30u;
 }
 
 // 0x0881ACA0 (a0 = base, slot = index): v0 = the address of element slot (stride 4) after the 0x34-byte header.
@@ -322,10 +320,9 @@ GT_FUNCTION(0x0881AE5Cu, CarCollection_remove_favorite, Word, (Game &game, Ptr<O
 }
 
 GT_FUNCTION(0x0881AF04u, CarCollection_get_favorite_by_index, Word, (Game &, Ptr<Object_0881AF04> a0, u32 collection)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = static_cast<s32>(collection) < 0x1E ? 1u : 0u;
+    const u32 value = static_cast<s32>(collection) < 0x1E ? 1u : 0u;
     if (static_cast<s32>(collection) < 0) { return 0u;  }
-    if (kept_v1 != 0u) return (collection << 3) + a0 + 0x354u;
+    if (value != 0u) return (collection << 3) + a0 + 0x354u;
     return 0u;
 }
 
@@ -335,11 +332,9 @@ GT_FUNCTION(0x0881AF28u, CarCollection_get_favorite_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x0881B030u, func_0881B030, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CE2AC0 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CE2AC0 = result;
     return result;
 }
 

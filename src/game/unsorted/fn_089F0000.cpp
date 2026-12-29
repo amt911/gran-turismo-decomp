@@ -113,14 +113,14 @@ GT_FUNCTION(0x089F0B04u, func_089F0B04, Word, (Game &game, u32 self, u32 key, Pt
 }
 
 GT_FUNCTION(0x089F0B0Cu, func_089F0B0C, Word, (Game &game, u32 a0, u32 key)) {
-    const u32 next_a0 = a0 + (0xCu);
+    const u32 next_a0 = a0 + 0xCu;
     {
-                    GT_FRAME(0x10u);
-                    {
-                        const u32 result = func_08B0B428(game, next_a0, key);
-                        return result;
-                    }
-                }
+        GT_FRAME(0x10u);
+        {
+            const u32 result = func_08B0B428(game, next_a0, key);
+            return result;
+        }
+    }
 }
 
 GT_FUNCTION(0x089F0B28u, func_089F0B28, Word, (Game &game, u32 self, u32 key)) {
@@ -150,11 +150,9 @@ GT_FUNCTION(0x089F0BF0u, func_089F0BF0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089F0BFCu, func_089F0BFC, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF58C0 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF58C0 = result;
     return result;
 }
 
@@ -286,7 +284,6 @@ GT_FUNCTION(0x089F1120u, func_089F1120, Word, (Game &game, Ptr<Object_089F0C90> 
 
 // func_089F11A0: allocates count words, copies the source list into it, and calls func_08A5BAD8 for each slot that differs.
 GT_FUNCTION(0x089F11A0u, func_089F11A0, Word, (Game &game, Ptr<Object_089F0C90> self, Ptr<u32> a1, u32 count, Ptr<u32> source0)) {
-    u32 result = 0u;
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0);
     const u32 bytes = count << 2;
@@ -302,7 +299,7 @@ GT_FUNCTION(0x089F11A0u, func_089F11A0, Word, (Game &game, Ptr<Object_089F0C90> 
     self->f24 = base;
     func_08A76AA0(game, sp + 4u);
     func_08B85AF4(game, base, count, sp + 4u);
-    result = gt_core_holder_destroy(game, sp + 4u);
+    u32 result = gt_core_holder_destroy(game, sp + 4u);
     const u32 end = bytes + self->f20;
     self->f24 = end;
     if (static_cast<s32>(count) > 0) {
@@ -349,11 +346,9 @@ GT_FUNCTION(0x089F16E8u, func_089F16E8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089F16F4u, func_089F16F4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF58EC = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF58EC = result;
     return result;
 }
 
@@ -738,10 +733,9 @@ GT_FUNCTION(0x089F30A0u, func_089F30A0, Void, (Game &game, Ptr<Object_089F30A0> 
 // destroys the temporary (sp + 0x3C - 8k for a name, sp + 0x38 - 8k for the default).
 // v0 = the last call's answer, or the last slot when it is kept.
 GT_FUNCTION(0x089F3108u, func_089F3108, Word, (Game &game, Ptr<Object_089E1C90> self, u32 force_word)) {
-    u32 result = 0u;
     const u32 force = force_word & 0xFFu;
     GT_FRAME(0x60u);
-    result = func_089E1C90(game, self, force);
+    u32 result = func_089E1C90(game, self, force);
     for (u32 k = 0u; k != 8u; ++k) {
         const Ptr<u32> name = address_of(self->f22C[k]);
         const Ptr<Object_089F3108_slot> slot = address_of(self->f24C[k]);
@@ -781,7 +775,6 @@ GT_FUNCTION(0x089F3610u, func_089F3610, Void, (Game &game, Ptr<Object_089E1C90> 
 
 // 0x089F3A70: constructor — vtable words, eight sub-object initialisers and two 16.0f fields; v0 is the last initialiser's.
 GT_FUNCTION(0x089F3A70u, func_089F3A70, Word, (Game &game, Ptr<Object_089E1C90> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_089E20D0(game, pointer_cast<Object_08966878>(self));
     self->f0 = pointer_cast<Object_089F177C_table>(methods_08CC8288);
@@ -798,7 +791,7 @@ GT_FUNCTION(0x089F3A70u, func_089F3A70, Word, (Game &game, Ptr<Object_089E1C90> 
     for (u32 offset = 0x24Cu; offset <= 0x264u; offset += 4u) {
         func_089E4C14(game, self + offset, &g_08CF6ED8);
     }
-    result = func_089E4C14(game, self + 0x268u, &g_08CF6ED8);
+    const u32 result = func_089E4C14(game, self + 0x268u, &g_08CF6ED8);
     put_float(game, self + 0x270u, 16.0f);
     put(game, self + 0x274u, 0u);
     put_float(game, self + 0x26Cu, 16.0f);

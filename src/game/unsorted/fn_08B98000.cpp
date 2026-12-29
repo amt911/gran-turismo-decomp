@@ -164,12 +164,11 @@ GT_FUNCTION(0x08B995A4u, func_08B995A4, Word, (Game &game, Ptr<Object_08B995A4> 
 }
 
 GT_FUNCTION(0x08B995D0u, func_08B995D0, Word, (Game &game, Ptr<Object_08B995D0> self)) {
-    Ptr<Object_08B995D0_answer> answer = 0u;
-    u32 kept_r25 = 0u;
     const Ptr<Object_088759BC> object = self->fC;
     if (object == 0u) return object;
-    low_word_before(game, object->f0); answer = object->f0;
-    kept_r25 = answer->f4;
+    low_word_before(game, object->f0);
+    const Ptr<Object_08B995D0_answer> answer = object->f0;
+    const u32 kept_r25 = answer->f4;
     low_word_before(game, answer);
     return call_address(game, kept_r25, {object}).v0;
 }
@@ -1004,31 +1003,25 @@ GT_FUNCTION(0x08B9B6E0u, func_08B9B6E0, Void, (Game &game, Ptr<Object_08B9B6E0> 
 
 // func_XXXXXXXX (copy four floats): see copy_four_floats.
 GT_FUNCTION(0x08B9B708u, func_08B9B708, Void, (Game &game, u32 dest, Ptr<Object_08B9B708_1> source)) {
-    u32 block = 0u;
-    u32 value = 0u;
     for (u32 offset = 0u; offset < 16u; offset += 4u) {
-        block = source->f0;
-        value = word(game, block + offset);
+        const u32 block = source->f0;
+        const u32 value = word(game, block + offset);
         put(game, dest + offset, value);
     }
 }
 
 GT_FUNCTION(0x08B9B73Cu, func_08B9B73C, Void, (Game &game, u32 dest, Ptr<Object_08B9B73C_1> source)) {
-    u32 block = 0u;
-    u32 value = 0u;
     for (u32 offset = 0u; offset < 16u; offset += 4u) {
-        block = source->f0;
-        value = word(game, block + offset);
+        const u32 block = source->f0;
+        const u32 value = word(game, block + offset);
         put(game, dest + offset, value);
     }
 }
 
 GT_FUNCTION(0x08B9B770u, func_08B9B770, Void, (Game &game, u32 dest, Ptr<Object_08B9B770_1> source)) {
-    u32 block = 0u;
-    u32 value = 0u;
     for (u32 offset = 0u; offset < 16u; offset += 4u) {
-        block = source->f0;
-        value = word(game, block + offset);
+        const u32 block = source->f0;
+        const u32 value = word(game, block + offset);
         put(game, dest + offset, value);
     }
 }

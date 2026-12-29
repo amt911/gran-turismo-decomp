@@ -557,15 +557,13 @@ GT_FUNCTION(0x08AA6150u, func_08AA6150, Word, (Game &game, Ptr<Object_08AA5D2C> 
 // -> func_08C312E4(the object at +0x4, x); func_08AA9D34(this) -> func_08A71B00(the object at +0x4,
 // func_08AA9BEC(this)). Null objects go through func_08A5BB7C(message) first.
 GT_FUNCTION(0x08AA61D8u, func_08AA61D8, Void, (Game &game, Ptr<Object_08AA61D8> self, u32 a, u32 b)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     const Ptr<Object_08AA61D8_object> object = self->f0;
     if (object == 0u) {
         GT_FRAME(0x10u);
         gt_core_null_object_check(game);
     }
-    kept_v1 = object->f0;
-    answer = word(game, kept_v1 + 0x110u);
+    const u32 value = object->f0;
+    const u32 answer = word(game, value + 0x110u);
     call_address(game, answer, {object, a, b});
 }
 
@@ -792,7 +790,6 @@ GT_FUNCTION(0x08AA69A0u, func_08AA69A0, Word, (Game &game, Ptr<Object_08A616DC_1
 }
 
 GT_FUNCTION(0x08AA6A4Cu, func_08AA6A4C, Word, (Game &game, Ptr<Object_08AA5D2C> writer)) {
-    u32 result = 0u;
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     GT_FRAME(0x30u);
     const u32 header = writer + 8u;
@@ -800,7 +797,7 @@ GT_FUNCTION(0x08AA6A4Cu, func_08AA6A4C, Word, (Game &game, Ptr<Object_08AA5D2C> 
     Ptr<Object_08AA6A4C_node> node = pointer_cast<Object_08AA6A4C_node>(writer->f4.f4.f8.f0);
     const Ptr<Object_08C30F28> vector = writer + 0x1Cu;
 
-    result = func_08AA5E90(game, writer, count);
+    u32 result = func_08AA5E90(game, writer, count);
     if (count == 0u) return result;
 
     GT_LOCAL(u32, empty_slot, 4u);

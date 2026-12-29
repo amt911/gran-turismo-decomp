@@ -270,26 +270,18 @@ GT_FUNCTION(0x089061D0u, func_089061D0, Void, (Game &game, Ptr<Object_0890153C> 
 }
 
 GT_FUNCTION(0x08906304u, func_08906304, Float, (Game &game, Ptr<Vector4> self, Ptr<Object_08885790_position> object)) {
-    float answer_4 = 0.0f;
-    float answer_3 = 0.0f;
-    float answer_2 = 0.0f;
-    float answer = 0.0f;
-    float kept_f4 = 0.0f;
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = float_at(game, object);
-    kept_f3 = float_of(object->f4);
-    answer = self->x;
-    kept_f2 = self->y;
-    kept_f4 = float_of(object->f8);
-    answer_2 = hot::psp_mul(answer, kept_f1);
+    float kept_f1 = float_at(game, object);
+    float kept_f3 = float_of(object->f4);
+    const float answer = self->x;
+    float kept_f2 = self->y;
+    const float kept_f4 = float_of(object->f8);
+    const float answer_2 = hot::psp_mul(answer, kept_f1);
     kept_f2 = hot::psp_mul(kept_f2, kept_f3);
     kept_f1 = self->z;
     kept_f3 = self->w;
-    answer_3 = answer_2 + kept_f2;
+    const float answer_3 = answer_2 + kept_f2;
     kept_f1 = hot::psp_mul(kept_f1, kept_f4);
-    answer_4 = answer_3 + kept_f1;
+    const float answer_4 = answer_3 + kept_f1;
     return answer_4 + kept_f3;
 }
 
@@ -483,7 +475,7 @@ GT_FUNCTION(0x08907910u, func_08907910, Float, (Game &game, Ptr<Object_08907910>
 
 // func_08907A44(this, bool on): func_08907910 when on, func_08907874 otherwise.
 GT_FUNCTION(0x08907A44u, func_08907A44, Float, (Game &game, u32 a0, u32 a1, float f0_given)) {
-    const u32 next_a1 = a1 & (0xFFu);
+    const u32 next_a1 = a1 & 0xFFu;
     return call_address(game, next_a1 != 0u ? 0x08907910u : 0x08907874u, {a0, next_a1}, {f0_given}).f0;
 }
 
@@ -561,8 +553,6 @@ GT_FUNCTION(0x08907E44u, func_08907E44, Word, (Game &game, Ptr<Object_08907D5C> 
     const u32 base_result = func_08907D64(game);
     const u32 span_result = func_08907D5C(game, self);
     const u32 start_result = func_08907D6C(game, self, first, start_key);
-    const u32 base = base_result;
-    const u32 span = span_result;
     u32 ahead_step = start_result;
 
     // how far behind the first cell the backward walk goes: a quarter of the period, at most `max_reach`
@@ -573,7 +563,7 @@ GT_FUNCTION(0x08907E44u, func_08907E44, Word, (Game &game, Ptr<Object_08907D5C> 
         return 0u;
     }
     Ptr<Object_08907D6C_table> table = self->f30;
-    u32 ahead_index = base + ahead_step;
+    u32 ahead_index = base_result + ahead_step;
     u32 behind_index = ahead_index;
     u32 behind_step = ahead_step;
     Ptr<u32> output = results;
@@ -589,9 +579,9 @@ GT_FUNCTION(0x08907E44u, func_08907E44, Word, (Game &game, Ptr<Object_08907D5C> 
                 if (signed_of(behind_step) < 0) {
                     origin = origin + period;
                     behind_key = behind_key + period;
-                    behind_step += span;
+                    behind_step += span_result;
                 }
-                behind_index = behind_step + base;
+                behind_index = behind_step + base_result;
                 const Ptr<Object_08907E44_cell2> previous = table + ((behind_index << 6) - (behind_index << 4));
                 if (previous->f10 <= behind_key) {
                     if (behind_key < previous->f14) {
@@ -608,8 +598,8 @@ GT_FUNCTION(0x08907E44u, func_08907E44, Word, (Game &game, Ptr<Object_08907D5C> 
             const Ptr<Object_08907E44_cell_v2> cell = table + ((ahead_index << 6) - (ahead_index << 4));
             const float cell_start = cell->f10;
             ahead_step += 1u;
-            const bool more = signed_of(ahead_step) < signed_of(span);
-            ahead_index = base + ahead_step;
+            const bool more = signed_of(ahead_step) < signed_of(span_result);
+            ahead_index = base_result + ahead_step;
             if (!(cell_start <= ahead_key)) {
                 return count;
             }
@@ -623,8 +613,8 @@ GT_FUNCTION(0x08907E44u, func_08907E44, Word, (Game &game, Ptr<Object_08907D5C> 
             }
             if (!more) {
                 ahead_key = ahead_key - period;
-                ahead_step -= span;
-                ahead_index = base + ahead_step;
+                ahead_step -= span_result;
+                ahead_index = base_result + ahead_step;
             }
         }
     }

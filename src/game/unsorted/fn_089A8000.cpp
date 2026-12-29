@@ -61,11 +61,9 @@ GT_FUNCTION(0x089A88B8u, func_089A88B8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089A88C4u, func_089A88C4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF49D4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF49D4 = result;
     return result;
 }
 
@@ -139,13 +137,8 @@ GT_FUNCTION(0x089A8A70u, func_089A8A70, Void, (Game &)) {
 // Widens two boxes: the pointers a1 and a2 (each two floats after the 0x089A8A68 answer's +0 / +4 / +8 / +0xC words) take the maximum
 // of their low / high parts and then the minimum of the sums, exactly as asm 089A8A78 does.
 GT_FUNCTION(0x089A8A78u, func_089A8A78, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<float> low, Ptr<float> high)) {
-    Ptr<Vector4> answer = 0u;
     GT_FRAME(0x10u);
-    {
-        const Ptr<Vector4> result = func_089A8A68(game, self);
-        answer = result;
-    }
-    const Ptr<Vector4> source = answer;
+    const Ptr<Vector4> source = func_089A8A68(game, self);
     const float source0 = source->x;
     if (*low < source0) *low = source0;
     const float source1 = source->y;
@@ -174,13 +167,11 @@ GT_FUNCTION(0x089A8C24u, func_089A8C24, Void, (Game &game, Ptr<Object_08809BB0_1
 }
 
 GT_FUNCTION(0x089A8C40u, func_089A8C40, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 a1)) {
-    Ptr<Object_089A8C40_answer> answer = 0u;
-    u32 kept_r25 = 0u;
     const Ptr<Object_089E02C4_2> delegate = self->f11C;
     if (delegate == 0u) return;
     // v0 holds the delegate's vtable at the jump (`lw v0, 0(v1)`): an empty virtual returns it, not self.
-    answer = delegate->f0;
-    kept_r25 = answer->f24;
+    const Ptr<Object_089A8C40_answer> answer = delegate->f0;
+    const u32 kept_r25 = answer->f24;
     call_address(game, kept_r25, {delegate, self, a1});
 }
 
@@ -231,13 +222,11 @@ GT_FUNCTION(0x089A8D04u, func_089A8D04, Void, (Game &)) {
 
 // func_089A8D0C / func_089A8C40(this, arg): the delegate at +0x64 / +0x11C, virtual +0x8 / +0x24.
 GT_FUNCTION(0x089A8D0Cu, func_089A8D0C, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_08808D54> car)) {
-    Ptr<Object_089A8D0C_answer> answer = 0u;
-    u32 kept_r25 = 0u;
     const Ptr<Object_089A8990_1> delegate = bits(self->f18.f4C);
     if (delegate == 0u) return;
     // v0 holds the delegate's vtable at the jump (`lw v0, 0(v1)`): an empty virtual returns it, not self.
-    answer = delegate->f0;
-    kept_r25 = answer->f8;
+    const Ptr<Object_089A8D0C_answer> answer = delegate->f0;
+    const u32 kept_r25 = answer->f8;
     call_address(game, kept_r25, {delegate, self, car});
 }
 
@@ -405,13 +394,12 @@ GT_FUNCTION(0x089A94B8u, func_089A94B8, Void, (Game &game, Ptr<Object_089A94B8> 
 
 // func_089A9570(this): empties the list at +0x178 (func_08BF8B64) under kLock49DC.
 GT_FUNCTION(0x089A9570u, func_089A9570, Void, (Game &game, Ptr<Object_08809BB0_1> owner)) {
-    Ptr<Object_08BF8B64> answer = 0u;
     constexpr u32 kLock49DC = data_08CF49DC;
     const Ptr<Object_08BF8B64> head = owner + 0x178u;
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, kLock49DC);
-        answer = head->f0;
+        const Ptr<Object_08BF8B64> answer = head->f0;
         if (answer != head) {
             func_08BF8B64(game, head);
             head->f0 = head;
@@ -1189,8 +1177,6 @@ GT_FUNCTION(0x089ABB0Cu, func_089ABB0C, Word, (Game &game, Ptr<Object_089ABB0C> 
 // range empty, nothing inside, a child that is null or has bit 8 clear in the second walk) was fixed after an independent review (it is the
 // value the asm leaves, not the last callee's).
 GT_FUNCTION(0x089ABBB0u, func_089ABBB0, Word, (Game &game, Ptr<Object_089A8CA8> self)) {
-    Ptr<Object_089ABBB0_result> result = 0u;
-    Ptr<Object_089ABBB0_result> marked = 0u;
     GT_FRAME(0x60u);
     GT_LOCAL(float, local_10, 0x10u);
     GT_LOCAL(float, local_14, 0x14u);
@@ -1242,7 +1228,7 @@ GT_FUNCTION(0x089ABBB0u, func_089ABBB0, Word, (Game &game, Ptr<Object_089A8CA8> 
     if (!any_inside) {
         return cursor;  // the end of the walked range
     }
-    result = call_pointer(game, self->f0->f118, {self, frame.at(0u), 0u}).v0;
+    Ptr<Object_089ABBB0_result> result = call_pointer(game, self->f0->f118, {self, frame.at(0u), 0u}).v0;
     cursor = list->f0;
     const u32 last = self->f12C.f4;
     if (cursor == last) return result;
@@ -1251,7 +1237,8 @@ GT_FUNCTION(0x089ABBB0u, func_089ABBB0, Word, (Game &game, Ptr<Object_089A8CA8> 
         cursor += 4u;
         result = child;
         if (child != 0u) {
-            marked = child->fE4 & 0x100u; result = marked;
+            const Ptr<Object_089ABBB0_result> marked = child->fE4 & 0x100u;
+            result = marked;
             if (marked != 0u) {
                 func_08969B98(game, pointer_cast<Object_08965BE0>(child), &local_10, &local_14, &local_18, &local_1C);
                 result = call_pointer(game, self->f0->f118, {self, address_of(local_10), 1u}).v0;

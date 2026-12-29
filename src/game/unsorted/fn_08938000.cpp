@@ -165,8 +165,7 @@ GT_FUNCTION(0x08938940u, func_08938940, Void, (Game &game, Ptr<Object_089382B0> 
 // base + 8 * word(record + 8). When bit 0 of the record's half-word at +4 is set, obj+0x10..0x20 get the entry pointers and the
 // chained address (v0 = entry + word(entry), then + word of that, stored at +0x24); otherwise v0 = 0 and obj+0x24 = the entry.
 GT_FUNCTION(0x08938AA4u, func_08938AA4, Void, (Game &game, Ptr<Object_089382B0> object, Ptr<Object_08938AA4_1> record)) {
-    Ptr<Object_089382B0_header> answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 value = 0u;
     object->f4 = record;
     const Ptr<Object_08938AA4_base> base = record + 0x10u;
     const u32 count = record->f8;
@@ -179,11 +178,11 @@ GT_FUNCTION(0x08938AA4u, func_08938AA4, Void, (Game &game, Ptr<Object_089382B0> 
         const Ptr<Object_089382B0_header> chain = entry + base->f0[count].f0;
         object->f1C = chain;
         object->f20 = chain + 8u;
-        kept_v1 = chain->f0;
-        answer = chain + kept_v1;
+        value = chain->f0;
+        const Ptr<Object_089382B0_header> answer = chain + value;
         object->f24 = answer;
     } else {
-        kept_v1 = count;
+        value = count;
         object->f24 = address_of(base->f0[count]);
     }
 }
@@ -197,10 +196,9 @@ GT_FUNCTION(0x08938E50u, func_08938E50, Void, (Game &game, Ptr<Object_08938E50> 
 }
 
 GT_FUNCTION(0x08938EF0u, func_08938EF0, Word, (Game &game, Ptr<Object_08938E50> self, u32 index)) {
-    Ptr<Object_08938EF0_answer> answer = 0u;
-    answer = self->f8;
-    const u32 next_a1 = index << (4);
-    return answer + (next_a1);
+    const Ptr<Object_08938EF0_answer> answer = self->f8;
+    const u32 next_a1 = index << 4;
+    return answer + next_a1;
 }
 
 // Field 0x0u of the object at +0x18.
@@ -618,7 +616,7 @@ GT_FUNCTION(0x0893A808u, func_0893A808, Word, (Game &game, Ptr<Car> self)) {
 // func_0893A814(this, bool reset): the bytes at +0x1..+0x3 = 4, +0x8/+0x10/+0x18 = 0 when reset, and the
 // byte at +0x21 capped at 50.
 GT_FUNCTION(0x0893A814u, func_0893A814, Void, (Game &game, Ptr<u8> self, u32 a1)) {
-    const u32 next_a1 = a1 & (0xFFu);
+    const u32 next_a1 = a1 & 0xFFu;
     self[3u] = 4u;
     self[1u] = 4u;
     self[2u] = 4u;
@@ -941,7 +939,6 @@ GT_FUNCTION(0x0893B494u, func_0893B494, Void, (Game &game, Ptr<Object_0893B494> 
 }
 
 GT_FUNCTION(0x0893B824u, func_0893B824, Void, (Game &game, Ptr<Car> self, u32 mode, u32 argument_value, float value)) {
-    u32 answer = 0u;
     GT_FRAME(0x30u);
     const Ptr<CarState> record = self->state;
     s32 kind = record->f3;
@@ -960,7 +957,7 @@ GT_FUNCTION(0x0893B824u, func_0893B824, Void, (Game &game, Ptr<Car> self, u32 mo
     const s32 whole = static_cast<s32>(truncated_word(scaled));  // trunc.w.s
     if ((mode == 0u && whole >= 4) || (mode == 1u && whole >= 0x28)) record->f74E = 0xDu;
 
-    answer = record->f74A < 0xDu ? 1u : 0u;
+    const u32 answer = record->f74A < 0xDu ? 1u : 0u;
     if (answer != 0u) func_0893B6EC(game, self, mode, argument_value, value);
 
     float limited = hot::psp_mul(value, float_of(0x38D1B717u));

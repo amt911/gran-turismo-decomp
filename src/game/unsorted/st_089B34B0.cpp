@@ -152,10 +152,9 @@ GT_FUNCTION(0x089B4614u, func_089B4614, Void, (Game &game, u32 output, Ptr<Objec
 // 0x089B5E10(object) through 0x089A301C. Returns the latter, or 0.
 GT_FUNCTION(0x089B601Cu, func_089B601C, Void, (Game &game, Ptr<Object_0896F9DC> object, Ptr<Object_08809BB0_1> source)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08808D54> result = 0u;
     if (object->f124 != 0u) {
         const Ptr<Object_08968668> first = func_089AAC8C(game, source);
-        result = func_089B5E10(game, object);
+        const Ptr<Object_08808D54> result = func_089B5E10(game, object);
         if (result != 0u) func_089A301C(game, first, result);
     }
 }

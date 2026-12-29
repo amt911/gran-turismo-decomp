@@ -190,12 +190,11 @@ GT_FUNCTION(0x0886E0E0u, func_0886E0E0, Void, (Game &game, Ptr<Object_0886DE00> 
 // (owner, flag, object): after 0x0886A8B8, unless the flag is set, drops the child at owner[0x70][0x78] and, given an object, puts
 // the one its virtual +0x18 makes there and binds it to the owner.
 GT_FUNCTION(0x0886E9FCu, func_0886E9FC, Word, (Game &game, Ptr<Object_0886E980> owner, u32 flag, u32 object)) {
-    Ptr<Object_08872150> result = 0u;
     u32 bound;
     u32 vtable;
     {
         GT_FRAME(0x10u);
-        result = func_0886A8B8(game, pointer_cast<Object_0886A8B8>(owner), flag, object);
+        Ptr<Object_08872150> result = func_0886A8B8(game, pointer_cast<Object_0886A8B8>(owner), flag, object);
         if (flag != 0u) return result;
         const Ptr<Object_08872150> old_child = owner->f70->f78;
         result = old_child;

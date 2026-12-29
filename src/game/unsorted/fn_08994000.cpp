@@ -76,11 +76,9 @@ GT_FUNCTION(0x08994494u, func_08994494, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x0899449Cu, func_0899449C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF4468 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF4468 = result;
     return result;
 }
 
@@ -299,11 +297,9 @@ GT_FUNCTION(0x08994F9Cu, func_08994F9C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08994FA4u, func_08994FA4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF44BC = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF44BC = result;
     return result;
 }
 
@@ -354,18 +350,15 @@ GT_FUNCTION(0x089950FCu, func_089950FC, Word, (Game &game, Ptr<Object_08994FD4> 
 
 // func_08995138(this, other): func_08A013D8(this, other), then other's +0x120 / +0x124 / +0x128.
 GT_FUNCTION(0x08995138u, func_08995138, Void, (Game &game, Ptr<Object_08994FD4> self, Ptr<Object_0896E9F4_1> other)) {
-    u32 answer = 0u;
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
     {
         GT_FRAME(0x10u);
         func_08A013D8(game, pointer_cast<Object_08A013D8>(self), other);
     }
     if (other == 0u) return;
     // the three loads come before the stores
-    kept_f0 = other->fF0.f38;
-    answer = other->fF0.f30;
-    kept_f1 = other->fF0.f34;
+    const float kept_f0 = other->fF0.f38;
+    const u32 answer = other->fF0.f30;
+    const float kept_f1 = other->fF0.f34;
     self->f128 = kept_f0;
     self->f120 = answer;
     self->f124 = kept_f1;
@@ -373,22 +366,21 @@ GT_FUNCTION(0x08995138u, func_08995138, Void, (Game &game, Ptr<Object_08994FD4> 
 
 // func_089952D8 with other constants:
 GT_FUNCTION(0x089952BCu, func_089952BC, Word, (Game &game, Ptr<Object_089952BC> self)) {
-    u32 answer = 0u;
-    low_word_before(game, self->f120); answer = self->f120;
+    low_word_before(game, self->f120);
+    const u32 answer = self->f120;
     low_word_before(game, answer);
     return call_address(game, answer != 0u ? 0x0899485Cu : 0x089947C4u, {self}).v0;
 }
 
 GT_FUNCTION(0x089952D8u, func_089952D8, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    u32 answer = 0u;
-    low_word_before(game, self->f120); answer = self->f120;
+    low_word_before(game, self->f120);
+    const u32 answer = self->f120;
     low_word_before(game, answer);
     return call_address(game, answer != 0u ? 0x089948A8u : 0x08994810u, {self}).v0;
 }
 
 GT_FUNCTION(0x089952F4u, func_089952F4, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1)) {
-    u32 answer = 0u;
-    answer = self->f120;
+    const u32 answer = self->f120;
     call_address(game, answer != 0u ? 0x08994574u : 0x08994C00u, {self, a1});
 }
 
@@ -501,11 +493,9 @@ GT_FUNCTION(0x08995C78u, func_08995C78, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08995C80u, func_08995C80, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF4518 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF4518 = result;
     return result;
 }
 
@@ -1165,13 +1155,11 @@ GT_FUNCTION(0x08997B2Cu, func_08997B2C, Void, (Game &game, Ptr<Object_089699D8> 
 // func_0897783C)), then places the content at the point (func_08996A18) of the path list self+0x150 + 12 * bit 2
 // (36-byte segments, lengths func_08995CB0) reached by func_08996308's fraction, centred in the view.
 GT_FUNCTION(0x08997D38u, func_08997D38, Void, (Game &game, Ptr<Object_089699D8> self, Ptr<Object_089773D0_2> cursor)) {
-    Ptr<Object_08997D38_answer_2> answer_2 = 0u;
-    Ptr<Object_08997D38_answer> answer = 0u;
     GT_FRAME(0x70u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
     func_08A00FA4(game, pointer_cast<Object_089660A0>(self), cursor);
     if (cursor == 0u) return;
-    answer = self->f130;
+    const Ptr<Object_08997D38_answer> answer = self->f130;
     if (answer == 0u) return;
     const u32 mode = self->f120;
     const Ptr<Object_08997D38_focus> focus = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
@@ -1312,7 +1300,7 @@ GT_FUNCTION(0x08997D38u, func_08997D38, Void, (Game &game, Ptr<Object_089699D8> 
     }
     gt_libc_page_heap_heap_unlock(game, kLock);
     const auto path = [&] { return self + 0x150u + ((self->f12C >> 2) & 1u) * 12u; };
-    answer_2 = path();
+    const Ptr<Object_08997D38_answer_2> answer_2 = path();
     if (answer_2->f8 == answer_2->fC) return;
     const float fraction = func_08996308(game, self);
     const Ptr<Object_08997D38_list> list = path();

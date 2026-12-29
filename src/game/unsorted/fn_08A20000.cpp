@@ -86,11 +86,9 @@ GT_FUNCTION(0x08A20820u, func_08A20820, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A20828u, func_08A20828, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6484 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6484 = result;
     return result;
 }
 
@@ -305,11 +303,9 @@ GT_FUNCTION(0x08A214D4u, func_08A214D4, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A214DCu, func_08A214DC, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF64A0 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF64A0 = result;
     return result;
 }
 
@@ -477,11 +473,9 @@ GT_FUNCTION(0x08A21E34u, func_08A21E34, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A21E3Cu, func_08A21E3C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF64BC = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF64BC = result;
     return result;
 }
 
@@ -565,15 +559,15 @@ GT_FUNCTION(0x08A22050u, func_08A22050, Void, (Game &game, Ptr<u32> out, u32 sou
 // destroyed; with a count of 2 or more the two objects' virtuals +0x54 (a float) and +0x30 run and 0x08AB87C0 gets the
 // temporary's +0x14 with them.
 GT_FUNCTION(0x08A22090u, func_08A22090, Word, (Game &game, u32, u32 arg1, u32 count, Ptr<Object_08A22090_3> objects)) {
-    u32 kept_s2 = 0u;
-    u32 kept_s1 = 0u;
+    u32 loaded = 0u;
+    u32 held_value = 0u;
     u32 kept_s0 = 0u;
     float kept_f20 = 0.0f;
     GT_FRAME(0x30u);
     // The prologue's stores before the first jal (sw s2 / s1 / s0 / ra, swc1 f20 in its delay slot): the caller's
     // values, still in the registers at entry, so they are the memory state at that call.
-    put(game, frame.at(0x18u), kept_s2);
-    put(game, frame.at(0x14u), kept_s1);
+    put(game, frame.at(0x18u), loaded);
+    put(game, frame.at(0x14u), held_value);
     put(game, frame.at(0x10u), kept_s0);
     // The delay slot's `swc1 $f20, 0x20($sp)`: a bit copy of f20, as the original (`bit_cast`; a byte-wise memcpy would
     // leave the bits of a NaN unconstrained to the solver, and this word is compared at the first call).
@@ -606,14 +600,13 @@ GT_FUNCTION(0x08A22164u, func_08A22164, Word, (Game &game, Ptr<u32> slot, u32 ob
 }
 
 GT_FUNCTION(0x08A22210u, func_08A22210, Word, (Game &game, u32, u32 source, u32 argc, Ptr<Object_08A22210_3> argv)) {
-    u32 result = 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     func_08A22050(game, &local_0, source);  // the cast of self: the Ref at sp
     const Ptr<Object_08A22210_self> self = local_0;
     if (self == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0890F664_1> destination = address_of(self->f14);  // the release call's delay slot reads it
-    result = gt_core_holder_destroy(game, &local_0);
+    const u32 result = gt_core_holder_destroy(game, &local_0);
     if (static_cast<s32>(argc) <= 0) return result;
     const Ptr<Object_08A22210_object> object = argv->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -760,11 +753,9 @@ GT_FUNCTION(0x08A2397Cu, func_08A2397C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A23984u, func_08A23984, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF64E8 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF64E8 = result;
     return result;
 }
 

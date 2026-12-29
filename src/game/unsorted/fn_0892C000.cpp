@@ -562,7 +562,6 @@ GT_FUNCTION(0x0892EE4Cu, func_0892EE4C, Word, (Game &game)) {
 
 // 0x0892EEC0: clears a struct (three memset calls, zeros around them); v0 is the last memset's answer.
 GT_FUNCTION(0x0892EEC0u, func_0892EEC0, Word, (Game &game, Ptr<Object_0892EEC0> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     self->f0 = 0u;
     for (u32 offset = 0x4u; offset <= 0x34u; offset += 4u) put(game, self + offset, 0u);
@@ -577,7 +576,7 @@ GT_FUNCTION(0x0892EEC0u, func_0892EEC0, Word, (Game &game, Ptr<Object_0892EEC0> 
     block248->fC = 0u;
     block248->f4 = 0u;
     block248->f8 = 0u;
-    result = gt_libc_memset(game, address_of(self->f290), 0u, 0x70u);
+    const u32 result = gt_libc_memset(game, address_of(self->f290), 0u, 0x70u);
     const Ptr<Object_0892EEC0_block300> block300 = address_of(self->f300);
     self->f300.f0 = 0u;
     block300->f14 = 0u;
@@ -813,11 +812,10 @@ GT_FUNCTION(0x0892FBE0u, func_0892FBE0, Void, (Game &game, Ptr<Object_0892C4B8_1
 // 0x0892FC20 (a0 = dst, a1 = src): 0x0892FBE0(dst, src); dst +8 = src +8 and dst +0xC = src +0xC; when src +0x10 is set,
 // dst +0x10 = 0x08937AF4(src +0x14) and 0x08B79A88(that, src +0x10, src +0x14), then dst +0x14 = src +0x14.
 GT_FUNCTION(0x0892FC20u, func_0892FC20, Word, (Game &game, Ptr<Object_0892C4B8_1> dst, Ptr<Object_0892FC20_1> src)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
     func_0892FBE0(game, dst);
-    answer = src->f8; result = answer;
+    const u32 answer = src->f8;
+    u32 result = answer;
     const u32 v1 = src->fC;
     const Ptr<u8> guard = src->f10;
     dst->f8 = answer;

@@ -957,9 +957,8 @@ GT_FUNCTION(0x08C4F08Cu, func_08C4F08C, Word, (Game &game, Ptr<Object_08C4F08C> 
 
 // func_088B5D6C with other constants:
 GT_FUNCTION(0x08C4F094u, func_08C4F094, Word, (Game &game, Ptr<Object_08C4F094> self, Ptr<Object_08C4F094_1> object)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = object->fA;
-    return self->fA == kept_v1 ? 1u : 0u;
+    const u32 value = object->fA;
+    return self->fA == value ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08C4F0A8u, func_08C4F0A8, Word, (Game &game, Ptr<Object_08C4F0A8> self, Ptr<Object_08C4F0A8_1> record)) {
@@ -992,13 +991,12 @@ GT_FUNCTION(0x08C4F16Cu, func_08C4F16C, Void, (Game &, u32 cursor, u32 last)) {
 }
 
 GT_FUNCTION(0x08C4F218u, func_08C4F218, Void, (Game &game, Ptr<Object_08C4F218> value, u32 a1)) {
-    u32 answer = 0u;
     GT_FRAME(0x10u);
     {
         Ptr<Object_08C4F218> cursor = value;
         const u32 end = a1;
         while (cursor != end) {
-            answer = cursor->f0;
+            const u32 answer = cursor->f0;
             ++cursor;
             if (answer != 0u) func_08B61FC0(game, answer);
         }
@@ -1006,7 +1004,6 @@ GT_FUNCTION(0x08C4F218u, func_08C4F218, Void, (Game &game, Ptr<Object_08C4F218> 
 }
 
 GT_FUNCTION(0x08C4F268u, func_08C4F268, Void, (Game &game, u32 source, u32 last, u32 target)) {
-    u32 answer = 0u;
     constexpr u32 kRecordBytes = 0x10u;
     GT_FRAME(0x10u);
     if (source != last) {
@@ -1017,7 +1014,7 @@ GT_FUNCTION(0x08C4F268u, func_08C4F268, Void, (Game &game, u32 source, u32 last,
                 put(game, target, 0u);
                 put(game, target + 4u, size);
                 if (static_cast<s32>(size) > 0) {
-                    answer = static_cast<u32>(func_08B6461C(game, size));
+                    const u32 answer = static_cast<u32>(func_08B6461C(game, size));
                     put(game, target, answer);
                     if (static_cast<s32>(word(game, target + 4u)) > 0) {
                         s32 index = 0;

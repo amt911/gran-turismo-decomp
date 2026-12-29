@@ -938,13 +938,11 @@ GT_FUNCTION(0x08BDD9DCu, func_08BDD9DC, Void, (Game &game, Ptr<Object_08BDD9DC> 
 }
 
 GT_FUNCTION(0x08BDDA10u, func_08BDDA10, Void, (Game &game, Ptr<Object_08BDDA10> dest, u32 end, Ptr<Object_08BDDA10_2> source)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     while (dest != end) {
-        answer = source->f0;
+        const u32 answer = source->f0;
         dest->f0 = answer;
-        kept_v1 = source->f1;
-        dest->f1 = kept_v1;
+        const u32 value = source->f1;
+        dest->f1 = value;
         ++dest;
     }
 }
@@ -965,13 +963,11 @@ GT_FUNCTION(0x08BDDA3Cu, func_08BDDA3C, Void, (Game &game, Ptr<Object_08BDDA3C> 
 }
 
 GT_FUNCTION(0x08BDDA74u, func_08BDDA74, Void, (Game &game, Ptr<Object_08BDDA74> dest, u32 end, Ptr<Object_08BDDA74_2> source)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     while (dest != end) {
-        answer = source->f0;
+        const u32 answer = source->f0;
         dest->f0 = answer;
-        kept_v1 = source->f1;
-        dest->f1 = kept_v1;
+        const u32 value = source->f1;
+        dest->f1 = value;
         ++dest;
     }
 }
@@ -1202,7 +1198,6 @@ GT_FUNCTION(0x08BDFA4Cu, func_08BDFA4C, Void, (Game &game, Ptr<Object_0892A698> 
 // 0x0FFFFFFF, func_08B5ADDC(0x08CA1ABC) beyond; func_08B35DA0 allocates), func_08BDF054 / func_08BDF14C / func_08BDF054 build the
 // new range, func_08BDD878 destroys the old one, func_08B35254 frees it and begin / end / capacity are updated.
 GT_FUNCTION(0x08BDFB84u, func_08BDFB84, Void, (Game &game, Ptr<Object_0892A698> vector, Ptr<Object_08BDD878_1> position, u32 count, Ptr<Object_0892A68C> value)) {
-    u32 answer = 0u;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u16, local_10, 0x10u);
@@ -1245,9 +1240,9 @@ GT_FUNCTION(0x08BDFB84u, func_08BDFB84, Void, (Game &game, Ptr<Object_0892A698> 
             const s32 middle = signed_of(middle_end - position) >> 4;
             u32 source = middle_end - 0x10u;
             u32 destination = end - 0x10u;
-              // 0x08BDFC9C: the new end is still in v0 when nothing moves
+            // 0x08BDFC9C: the new end is still in v0 when nothing moves
             for (s32 index = 0; index < middle; ++index) {
-                answer = Ptr<Object_08BDFB84_source>(source)->f0;
+                const u32 answer = Ptr<Object_08BDFB84_source>(source)->f0;
                 Ptr<Object_08BDFB84_destination>(destination)->f0 = answer;
                 func_08BDF848(game, address_of(Ptr<Object_08BDFB84_destination>(destination)->f4), address_of(Ptr<Object_08BDFB84_source>(source)->f4));
                 source -= 0x10u;
@@ -1260,7 +1255,7 @@ GT_FUNCTION(0x08BDFB84u, func_08BDFB84, Void, (Game &game, Ptr<Object_0892A698> 
             vector->f4 = new_end;
             func_08BDF244(game, position, end, new_end);
             vector->f4 = vector->f4 + (after << 4);
-              // 0x08BDFD54
+            // 0x08BDFD54
             func_08BDFB18(game, position, end, element);
         }
         func_08BDD7D8(game, word(game, frame.at(0x14u)), word(game, frame.at(0x18u)));

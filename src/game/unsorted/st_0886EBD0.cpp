@@ -328,14 +328,13 @@ GT_FUNCTION(0x0887347Cu, func_0887347C, Void, (Game &game, Ptr<Object_08872150> 
 // (holder, mode, source): in mode 1, drops the object in `holder` (virtual slot 0x2C), makes a new one from `source` (slot
 // 0x18) and sets it up; the last virtual call (slot 0x28) is a tail jump. Any other mode returns 1.
 GT_FUNCTION(0x088737ECu, func_088737EC, Word, (Game &game, Ptr<Object_088737EC> holder, u32 mode, u32 source)) {
-    Ptr<Object_088737EC_result> result = 0u;
     u32 last;
     u32 table;
     {
         GT_FRAME(0x10u);
         if (mode != 1u) return 1u;
         const Ptr<Object_088737EC_result> old = holder->f0;
-        result = old;
+        Ptr<Object_088737EC_result> result = old;
         if (old != 0u) {
             const Ptr<Object_088737EC_methods> methods = old->f0;
             low_word_before(game, methods);

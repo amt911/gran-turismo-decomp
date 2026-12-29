@@ -138,11 +138,9 @@ GT_FUNCTION(0x08AAC470u, func_08AAC470, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AAC478u, func_08AAC478, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF86C = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF86C = result;
     return result;
 }
 
@@ -961,11 +959,9 @@ GT_FUNCTION(0x08AAF4BCu, func_08AAF4BC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AAF4C4u, func_08AAF4C4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF898 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF898 = result;
     return result;
 }
 
@@ -1061,11 +1057,10 @@ GT_FUNCTION(0x08AAF900u, func_08AAF900, Word, (Game &game, Ptr<u32> self, u32 so
 // 0x08AAF970 (a0 = object, a1 = member source, a2 = member value): base 0x08A76ACC, vtable at +0, 0x08B88F44(+0x14, a1),
 // then +0x18 = a2. v0 stays the 0x08B88F44 answer (the asm never rewrites it).
 GT_FUNCTION(0x08AAF970u, func_08AAF970, Word, (Game &game, Ptr<Object_08AAF720> self, Ptr<u32> other, u32 value)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CD3150;
-    result = func_08B88F44(game, self + 0x14u, other);
+    const u32 result = func_08B88F44(game, self + 0x14u, other);
     self->f18 = value;
     return result;
 }
@@ -1079,11 +1074,9 @@ GT_FUNCTION(0x08AAFB80u, func_08AAFB80, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AAFB88u, func_08AAFB88, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CFF8B4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CFF8B4 = result;
     return result;
 }
 
@@ -1154,14 +1147,13 @@ GT_FUNCTION(0x08AAFD70u, func_08AAFD70, Float, (Game &game, Ptr<Object_08AAFBB8>
 }
 
 GT_FUNCTION(0x08AAFDC4u, func_08AAFDC4, Word, (Game &game, Ptr<Object_08AAFBB8> self, u32 index)) {
-    u32 kept_v1 = 0u;
     u32 count;
     {
         GT_FRAME(0x10u);
         count = call_pointer(game, self->f0->fD8, {self, index}).v0;
     }
-    kept_v1 = index < count ? self + 20u + index : 0u;
-    return kept_v1;
+    const u32 value = index < count ? self + 20u + index : 0u;
+    return value;
 }
 
 GT_FUNCTION(0x08AAFED0u, func_08AAFED0, Word, (Game &game, u32 phase, u32 priority)) {

@@ -32,12 +32,10 @@ using namespace structured;
 // Scales the float vector at a1 (x, y, z, w) by the scalar f12 into the vector at a0; w is copied, not scaled.
 // Products are taken in the operand order of the original. v0 = a0.
 GT_FUNCTION(0x0890E370u, func_0890E370, Word, (Game &game, Ptr<Vector4> dst, Ptr<Vector4> src, float scale)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = src->x;
+    float kept_f1 = src->x;
     kept_f1 = hot::psp_mul(kept_f1, scale);
     bits(dst->x) = bits_of(kept_f1);
-    kept_f0 = src->y;
+    float kept_f0 = src->y;
     kept_f0 = hot::psp_mul(scale, kept_f0);
     bits(dst->y) = bits_of(kept_f0);
     kept_f1 = src->z;
@@ -402,7 +400,6 @@ GT_FUNCTION(0x0890FA6Cu, func_0890FA6C, Word, (Game &game, Ptr<Object_0890F878> 
 // +0x28 / +0x29 = 0xFF, +0x2A, +0x8, +0x18 = 0, +0x80 / +0x84 = 0xDEADBEEF); then, when the list has items
 // (virtual +0x8), func_0890F90C(this, a, b, x) and func_0890FC28(this, a, b, list, x).
 GT_FUNCTION(0x0890FDA4u, func_0890FDA4, Void, (Game &game, Ptr<Object_0890F90C> self, Ptr<Object_0890F664_1> a, Ptr<Object_08867D0C_1> b, Ptr<Object_08867DE8_2> list, float x)) {
-    u32 answer = 0u;
     if (a == 0u || list == 0u) return;
     {
         GT_FRAME(0x30u);
@@ -417,7 +414,7 @@ GT_FUNCTION(0x0890FDA4u, func_0890FDA4, Void, (Game &game, Ptr<Object_0890F90C> 
             self->f80 = 0xDEADBEEFu;
             self->f84 = 0xDEADBEEFu;
         }
-        answer = call_pointer(game, list->f0->f8, {list}).v0;
+        const u32 answer = call_pointer(game, list->f0->f8, {list}).v0;
         if (static_cast<s32>(answer) <= 0) return;
         (void)func_0890F90C(game, self, a, b, x);
     }

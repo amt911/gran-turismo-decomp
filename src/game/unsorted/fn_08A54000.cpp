@@ -218,11 +218,9 @@ GT_FUNCTION(0x08A5514Cu, func_08A5514C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A55154u, func_08A55154, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6DE8 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6DE8 = result;
     return result;
 }
 
@@ -342,11 +340,9 @@ GT_FUNCTION(0x08A55884u, func_08A55884, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A5588Cu, func_08A5588C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6E04 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6E04 = result;
     return result;
 }
 
@@ -547,11 +543,9 @@ GT_FUNCTION(0x08A561A0u, func_08A561A0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A561A8u, func_08A561A8, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6E24 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6E24 = result;
     return result;
 }
 
@@ -669,18 +663,17 @@ GT_FUNCTION(0x08A56884u, func_08A56884, Void, (Game &game, Ptr<Object_08A56884> 
 // of the object at +0x14. When *a is already set the function returns it (the `lw v0, 0(s1)` the test reads: batch 95's real-time
 // full gate hit that path once, on the options route, and the original's v0 was *a where this returned the call's result).
 GT_FUNCTION(0x08A568ECu, func_08A568EC, Word, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08A568EC_1> a, u32 b)) {
-    u32 result = 0u;
-    Ptr<Object_08A5623C_table> answer_2 = 0u;
-    u32 answer = 0u;
     {
         GT_FRAME(0x10u);
         func_08A76E3C(game, pointer_cast<Object_08A76E3C>(self), a, b);
-        answer = a->f0; result = answer;
+        const u32 answer = a->f0;
+        const u32 result = answer;
         if (answer != 0u) return result;
         if (self->f14 == 0u) (void)gt_core_null_object_check(game);
     }
     const Ptr<Object_08A56358_result> object = self->f14;
-    low_word_before(game, object->f0); answer_2 = object->f0;
+    low_word_before(game, object->f0);
+    const Ptr<Object_08A5623C_table> answer_2 = object->f0;
     low_word_before(game, answer_2);
     return call_address(game, answer_2->f10C, {object, a, b}).v0;
 }
@@ -720,12 +713,11 @@ GT_FUNCTION(0x08A56E8Cu, func_08A56E8C, Word, (Game &game, Ptr<Object_08A54104_1
 
 // Sets the vtable, builds the two sub-objects at +0x14 and +0x18, and stores the third argument at +0x1C.
 GT_FUNCTION(0x08A57784u, func_08A57784, Word, (Game &game, Ptr<Object_08A54104_1> self, Ptr<u32> first, u32 second, u32 third)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = pointer_cast<Object_08A56CD8_table>(methods_08CB7730);
     func_08A52A98(game, address_of(self->f14), first);
-    result = func_08A56010(game, self + 0x18u, second);
+    const u32 result = func_08A56010(game, self + 0x18u, second);
     self->f1C = third;
     return result;
 }

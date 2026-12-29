@@ -99,10 +99,9 @@ GT_FUNCTION(0x08C59E34u, func_08C59E34, Word, (Game &game, Ptr<Object_08B659B4>,
 
 // Calls 0x08C5F3E4(state, fill as a signed byte, destination, source, width, *length, 1) and then stores width in *length.
 GT_FUNCTION(0x08C5F858u, func_08C5F858, Word, (Game &game, u32, u32 fill, u32 width, Ptr<Object_08B659B4> state, Ptr<u8> destination, Ptr<u8> source, Ptr<Object_08C5F858_6> length)) {
-    u32 result = 0u;
     const u32 fill_character = static_cast<u32>(static_cast<s32>(static_cast<s8>(fill)));
     GT_FRAME(0x10u);
-    result = func_08C5F3E4(game, state, fill_character, destination, source, width, length->f0, 1u);
+    const u32 result = func_08C5F3E4(game, state, fill_character, destination, source, width, length->f0, 1u);
     length->f0 = width;
     return result;
 }

@@ -165,9 +165,8 @@ GT_FUNCTION(0x0897876Cu, func_0897876C, Void, (Game &game, Ptr<Object_089771F4> 
 
 // func_089788A8(this) -> the free room: +0x80 + (+0x7C - +0x74) * 8 - +0x78.
 GT_FUNCTION(0x089788A8u, func_089788A8, Word, (Game &game, Ptr<Object_089788A8> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = (self->f7C - self->f74) << 3;
-    return self->f80 + kept_v1 - self->f78;
+    const u32 value = (self->f7C - self->f74) << 3;
+    return self->f80 + value - self->f78;
 }
 
 // func_089788CC(this, x): queues the value func_08973DA0 makes of x on +0x184 (a 12-byte node,

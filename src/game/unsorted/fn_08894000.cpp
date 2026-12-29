@@ -478,14 +478,13 @@ GT_FUNCTION(0x08895F54u, func_08895F54, Void, (Game &game, Ptr<Object_08895E74> 
 // tail jump to func_08894E8C(part, self->+0xAC).
 GT_FUNCTION(0x08895FBCu, func_08895FBC, Word, (Game &game, Ptr<Object_08895E74> self)) {
     u32 result = 0u;
-    u32 answer = 0u;
     const Ptr<Object_08894B70> part = address_of(self->f70);
     GT_FRAME(0x10u);
     if ((result = call_virtual(game, self, 0x24u, {self}).v0) == 0u) return result;
-    answer = self->fA8;
+    const u32 answer = self->fA8;
     self->fA9 = 0u;
     if (answer != 0u) { frame.close();
-                        return func_08894E10(game, part);  }
+        return func_08894E10(game, part);  }
     func_08894EC4(game, part);
     frame.close();
     return func_08894E8C(game, part, self->fAC);
@@ -596,15 +595,13 @@ GT_FUNCTION(0x08896608u, func_08896608, Word, (Game &game, Ptr<Object_08895E74> 
 // func_08896658(this, flag): func_088F8914(this, flag's low byte), then func_088B13CC(&pair, that byte) with pair the
 // words at this + 0x58 / + 0x5C.
 GT_FUNCTION(0x08896658u, func_08896658, Word, (Game &game, Ptr<Object_08895E74> self, u32 low_word)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     const u32 low = low_word & 0xFFu;
     GT_FRAME(0x20u);
     func_088F8914(game);
-    answer = self->f58;
-    kept_v1 = self->f5C;
+    const u32 answer = self->f58;
+    const u32 value = self->f5C;
     put(game, frame.at(0u), answer);
-    put(game, frame.at(4u), kept_v1);
+    put(game, frame.at(4u), value);
     return func_088B13CC(game, frame.at(0u), low);
 }
 
@@ -895,57 +892,46 @@ GT_FUNCTION(0x08896FB8u, func_08896FB8, Word, (Game &game, Ptr<Object_08896FB8> 
 }
 
 GT_FUNCTION(0x08896FDCu, CarDriverParameter_assist_tcs, Word, (Game &game, Ptr<Object_08896FDC> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return u8_at(game, kept_v1 + 142u) != 0u ? 1u : 0u;
+    const u32 value = self->f0;
+    return u8_at(game, value + 142u) != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08897030u, CarDriverParameter_steering_assist_type, Word, (Game &game, Ptr<Object_08897030> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return static_cast<u32>(s8_at(game, kept_v1 + 144u));
+    const u32 value = self->f0;
+    return static_cast<u32>(s8_at(game, value + 144u));
 }
 
 GT_FUNCTION(0x0889703Cu, CarDriverParameter_set_steering_assist_type, Word, (Game &game, Ptr<Object_0889703C> self, u32 value)) {
-    Ptr<Object_0889703C_result> result = 0u;
-    Ptr<Object_0889703C_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f90 = static_cast<u8>(value);
+    const Ptr<Object_0889703C_result> result = self->f0;
+    result->f90 = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x08897060u, CarDriverParameter_assist_4was, Word, (Game &game, Ptr<Object_08897060> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return u8_at(game, kept_v1 + 151u) != 0u ? 1u : 0u;
+    const u32 value = self->f0;
+    return u8_at(game, value + 151u) != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08897070u, CarDriverParameter_set_assist_4was, Word, (Game &game, Ptr<Object_08897070> self, u32 value)) {
-    Ptr<Object_08897070_result> result = 0u;
-    Ptr<Object_08897070_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f97 = static_cast<u8>(value);
+    const Ptr<Object_08897070_result> result = self->f0;
+    result->f97 = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x0889707Cu, CarDriverParameter_active_brake_level, Word, (Game &game, Ptr<Object_0889707C> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return static_cast<u32>(s8_at(game, kept_v1 + 147u));
+    const u32 value = self->f0;
+    return static_cast<u32>(s8_at(game, value + 147u));
 }
 
 GT_FUNCTION(0x08897088u, CarDriverParameter_set_active_brake_level, Word, (Game &game, Ptr<Object_08897088> self, u32 value)) {
-    Ptr<Object_08897088_result> result = 0u;
-    Ptr<Object_08897088_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f93 = static_cast<u8>(value);
+    const Ptr<Object_08897088_result> result = self->f0;
+    result->f93 = static_cast<u8>(value);
     return result;
 }
 
 GT_FUNCTION(0x08897094u, CarDriverParameter_rta_unadjustable, Word, (Game &game, Ptr<Object_08897094> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return u8_at(game, kept_v1 + 153u);
+    const u32 value = self->f0;
+    return u8_at(game, value + 153u);
 }
 
 // 0x088970A0 (inner = object, a1 = flags): v0 = word(inner) + 0x8C; sets its +0xD byte to the old one ORed with a1.
@@ -956,16 +942,13 @@ GT_FUNCTION(0x088970A0u, CarDriverParameter_set_rta_unadjustable, Void, (Game &g
 }
 
 GT_FUNCTION(0x088970B8u, CarDriverParameter_academy_flag, Word, (Game &game, Ptr<Object_088970B8> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return u8_at(game, kept_v1 + 149u) != 0u ? 1u : 0u;
+    const u32 value = self->f0;
+    return u8_at(game, value + 149u) != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x088970C8u, CarDriverParameter_set_academy_flag, Word, (Game &game, Ptr<Object_088970C8> self, u32 value)) {
-    Ptr<Object_088970C8_result> result = 0u;
-    Ptr<Object_088970C8_result> answer = 0u;
-    answer = self->f0; result = answer;
-    answer->f95 = static_cast<u8>(value);
+    const Ptr<Object_088970C8_result> result = self->f0;
+    result->f95 = static_cast<u8>(value);
     return result;
 }
 

@@ -142,9 +142,6 @@ GT_FUNCTION(0x08858298u, func_08858298, Word, (Game &game, Ptr<Object_0881B068> 
 // attribute named at 0x08C9E564 goes, through its virtual slot 0xDC(it, 0), to func_088A6DE4(func_08854678(self), ...).
 // The object and the attributes report 0x08C9E14C through func_08A5BB7C when null.
 GT_FUNCTION(0x088584A0u, func_088584A0, Word, (Game &game, Ptr<Object_0881B068> self, u32 holder)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     GT_FRAME(0x50u);
     const auto checked = [&](u32 object) {
         if (object == 0u) gt_core_null_object_check(game);
@@ -170,8 +167,8 @@ GT_FUNCTION(0x088584A0u, func_088584A0, Word, (Game &game, Ptr<Object_0881B068> 
         gt_core_holder_destroy(game, key);
     }
     const Ptr<Object_088584A0_value> value = checked(first);
-    kept_v1 = value->f0;
-    answer = word(game, kept_v1 + 0x3Cu);
+    u32 loaded = value->f0;
+    const u32 answer = word(game, loaded + 0x3Cu);
     const u32 kind = call_pointer(game, answer, {value}).v0;
     const u32 wanted = func_088A57F4(game);
     if (kind == wanted) {
@@ -194,8 +191,8 @@ GT_FUNCTION(0x088584A0u, func_088584A0, Word, (Game &game, Ptr<Object_0881B068> 
         }
         const Ptr<Object_0881AFA0_1> context = func_08854678(game, self);
         const Ptr<Object_088584A0_other> other = checked(second);
-        kept_v1 = other->f0;
-        answer_2 = word(game, kept_v1 + 0xDCu);
+        loaded = other->f0;
+        const u32 answer_2 = word(game, loaded + 0xDCu);
         const Ptr<Object_088A6C80_1> data = call_pointer(game, answer_2, {other, 0u}).v0;
         func_088A6DE4(game, context, data);
         gt_core_holder_destroy(game, &second);
@@ -209,11 +206,9 @@ GT_FUNCTION(0x088586B4u, func_088586B4, Word, (Game &game)) {
 
 // More function-local statics (func_08A9212C() stored in a word, static_init_store).
 GT_FUNCTION(0x088586C0u, func_088586C0, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CE2D3C = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CE2D3C = result;
     return result;
 }
 
@@ -457,9 +452,8 @@ GT_FUNCTION(0x0885BBE8u, func_0885BBE8, Void, (Game &game, Ptr<Object_0885BBE8> 
 
 // Templates of their families (pending members; the other members are the batch 152 rows below).
 GT_FUNCTION(0x0885BC9Cu, RaceOperator_with_ghost, Word, (Game &game, Ptr<Object_0885BC9C> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f0;
-    return u8_at(game, kept_v1 + 24u);
+    const u32 value = self->f0;
+    return u8_at(game, value + 24u);
 }
 
 // 0x0885BCC0 (a0 = a holder; v0 = 1 when an entry was taken, else 0): the holder's base (a0's word +0) has a count at +0x30 and a cursor at
@@ -509,36 +503,35 @@ GT_FUNCTION(0x0885BED4u, func_0885BED4, Word, (Game &game, Ptr<Object_0885BED4> 
 // into word(word(operation)+0x88), then stores the two words at value+0x80 as the destination's first two words, and sets the byte at word(operation)+0x19 to 1
 // (v0 = 1). Leaves v1 = the word at value+0x80.
 GT_FUNCTION(0x0885BEE0u, RaceOperator_set_race_build_parameter, Word, (Game &game, Ptr<Object_0885BEE0> operation, Ptr<Object_0885BEE0_1> value)) {
-    Ptr<Object_0885BEE0_result> result = 0u;
-    Ptr<Object_0885BEE0_result> answer = 0u;
-const Ptr<Object_0885BEE0> object = operation;
-const Ptr<Object_0885BEE0_1> source = value;
-if (source == 0u) {
-    answer = object->f0; result = answer;
-    answer->f19 = 0u;
-    return result;
-}
-const Ptr<Object_0885BEE0_result> header = object->f0;
-const Ptr<Object_0885BEE0_end> end = address_of(source->f80);
-u32 from = source;
-Ptr<Object_08844478_1> to = header->f88;
-do {
-    const u32 w0 = word(game, from);
-    const u32 w1 = word(game, from + 4u);
-    const u32 w2 = word(game, from + 8u);
-    const u32 w3 = word(game, from + 0xCu);
-    to->f0 = w0;
-    from += 0x10u;
-    ++to;
-    put(game, to - 0xCu, w1);
-    put(game, to - 8u, w2);
-    put(game, to - 4u, w3);
-} while (from != end);
-const u32 last_lo = end->f0;
-const u32 last_hi = end->f4;
-to->f4 = last_hi;
-to->f0 = last_lo;
-object->f0->f19 = 1u;  // word(operation) again: the copy can have written over it
+    const Ptr<Object_0885BEE0> object = operation;
+    const Ptr<Object_0885BEE0_1> source = value;
+    if (source == 0u) {
+        const Ptr<Object_0885BEE0_result> answer = object->f0;
+        const Ptr<Object_0885BEE0_result> result = answer;
+        answer->f19 = 0u;
+        return result;
+    }
+    const Ptr<Object_0885BEE0_result> header = object->f0;
+    const Ptr<Object_0885BEE0_end> end = address_of(source->f80);
+    u32 from = source;
+    Ptr<Object_08844478_1> to = header->f88;
+    do {
+        const u32 w0 = word(game, from);
+        const u32 w1 = word(game, from + 4u);
+        const u32 w2 = word(game, from + 8u);
+        const u32 w3 = word(game, from + 0xCu);
+        to->f0 = w0;
+        from += 0x10u;
+        ++to;
+        put(game, to - 0xCu, w1);
+        put(game, to - 8u, w2);
+        put(game, to - 4u, w3);
+    } while (from != end);
+    const u32 last_lo = end->f0;
+    const u32 last_hi = end->f4;
+    to->f4 = last_hi;
+    to->f0 = last_lo;
+    object->f0->f19 = 1u;  // word(operation) again: the copy can have written over it
     return 1u;
 }
 

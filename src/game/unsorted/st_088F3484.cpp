@@ -101,10 +101,9 @@ GT_FUNCTION(0x088F40CCu, func_088F40CC, Word, (Game &game, Ptr<Object_088F2BA8> 
 GT_FUNCTION(0x088F5594u, func_088F5594, Word, (Game &game, Ptr<Object_088F5594> out)) {
     constexpr Ptr<s8> guard = pointer_cast<s8>(table_08D76128);
     constexpr Ptr<u32> instance = table_08D76130;
-    Ptr<Object_08BB8EAC> object = 0u;
     {
         GT_FRAME(0x10u);
-        object = static_cast<u32>(func_08B62344(game, 0x828u));
+        const Ptr<Object_08BB8EAC> object = static_cast<u32>(func_08B62344(game, 0x828u));
         object->f404 = 0u;
         object->f80C = 0u;
         object->f810 = methods_08CC3DF0;

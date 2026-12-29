@@ -56,12 +56,10 @@ GT_FUNCTION(0x089EC788u, func_089EC788, Word, (Game &game, Ptr<Object_089EC788> 
 }
 
 GT_FUNCTION(0x089EC798u, func_089EC798, Void, (Game &game, Ptr<Object_089EC798> self)) {
-    Ptr<Object_089EC798_answer> answer = 0u;
-    u32 kept_r25 = 0u;
     const Ptr<Object_089EC798_object> object = self->f10;
     if (object == 0u) return;
-    answer = object->f0;
-    kept_r25 = answer->f11C;
+    const Ptr<Object_089EC798_answer> answer = object->f0;
+    const u32 kept_r25 = answer->f11C;
     call_address(game, kept_r25, {object});
 }
 
@@ -116,7 +114,6 @@ GT_FUNCTION(0x089ECBACu, func_089ECBAC, Word, (Game &game, Ptr<Object_089EC798> 
 // (0x08C0A850 over [+0x14 .. +0x1C), then 0x08A5BC54 with the byte size when it is non-null), the member at +0x10, and two reference-counted
 // strings at +8 and +4 (header at pointer - 0xC; count word at -4 via 0x08B60804, freed through 0x08B8542C when it is not above zero).
 GT_FUNCTION(0x089ECD64u, func_089ECD64, Void, (Game &game, Ptr<Object_089EC798> self)) {
-    u32 answer = 0u;
     GT_FRAME(0x20u);
     const Ptr<Object_089ECBAC_result> members = self + 0x14u;
     self->f0 = methods_08CCFA30;
@@ -131,7 +128,7 @@ GT_FUNCTION(0x089ECD64u, func_089ECD64, Void, (Game &game, Ptr<Object_089EC798> 
         const u32 count = func_08B60804(game, address_of(Ptr<Object_089ECD64_header>(header)->f8), 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) func_08B8542C(game, header);
     }
-    answer = self->f4;
+    const u32 answer = self->f4;
     header = answer - 0xCu;
     if (header != empty) {
         const u32 count = func_08B60804(game, address_of(Ptr<Object_089ECD64_header_v2>(header)->f8), 0xFFFFFFFFu);
@@ -162,11 +159,9 @@ GT_FUNCTION(0x089ECFA8u, func_089ECFA8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089ECFB0u, func_089ECFB0, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF579C = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF579C = result;
     return result;
 }
 
@@ -286,11 +281,9 @@ GT_FUNCTION(0x089ED4CCu, func_089ED4CC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089ED4D4u, func_089ED4D4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF57B8 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF57B8 = result;
     return result;
 }
 
@@ -409,11 +402,9 @@ GT_FUNCTION(0x089ED9F0u, func_089ED9F0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089ED9F8u, func_089ED9F8, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF57E4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF57E4 = result;
     return result;
 }
 
@@ -670,14 +661,13 @@ GT_FUNCTION(0x089EE1E0u, func_089EE1E0, Word, (Game &game, u32, u32 a1, s32 inde
 // unless the object at +0x240 / +0x244 is set and its virtual slot 0x28 agrees, that object is rebuilt:
 // func_089A50A0(temp, func_089BD4DC(self), &string, 0, 0, 1) makes a value object that goes there.
 GT_FUNCTION(0x089EE2E4u, func_089EE2E4, Word, (Game &game, Ptr<Object_089EDA30> self, u32 a1)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x20u);
-    result = func_089E0288(game, pointer_cast<Object_08966878>(self), a1);
+    u32 result = func_089E0288(game, pointer_cast<Object_08966878>(self), a1);
     for (u32 part = 0u; part < 2u; ++part) {
         const Ptr<u32> text = address_of(self->f238[part]);
         const Ptr<Object_089EE2E4_slot> slot = self + 0x240u + part * 4u;
-        answer = word(game, *text - 0xCu); result = answer;
+        const u32 answer = word(game, *text - 0xCu);
+        result = answer;
         if (answer == 0u) continue;
         const u32 object = slot->f0;
         if (object != 0u && (result = call_virtual(game, object, 0x28u, {object}).v0) != 0u) continue;
@@ -719,12 +709,11 @@ GT_FUNCTION(0x089EE408u, func_089EE408, Word, (Game &game, Ptr<Object_089EDA30> 
 // each stack object whose virtual +0x28 says it is done, then dispatches on the int at +0x22C into
 // one of four value writers; the tail releases the three objects and leaves v0 as the last release's.
 GT_FUNCTION(0x089EE49Cu, func_089EE49C, Word, (Game &game, Ptr<Object_089E0570_1> self, Ptr<Object_08809BB0_1> object)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x80u);
     GT_LOCAL(Object_08A5BAD8, local_30, 0x30u);
 
-    answer = self->fA68; result = answer;
+    const u32 answer = self->fA68;
+    u32 result = answer;
     if (answer != 0u) return result;
 
     const u32 temporary = frame.at(0x2Cu);
@@ -773,52 +762,52 @@ GT_FUNCTION(0x089EE49Cu, func_089EE49C, Word, (Game &game, Ptr<Object_089E0570_1
     const u32 point = frame.at(0x24u);
     switch (self->f22C) {
     case 0: {
-        const float level = self->f234;
-        const u32 count = truncated_word(scale);  // trunc.w.s, mfc1
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &scratch, 0u);
-        const float first = scratch;
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, &scratch);
-        const float second = scratch;
-        put_float(game, point, first);
-        put_float(game, frame.at(0x28u), second);
-        func_089AA1C0(game, object, address_of(self->f268), count, point, temporary, level);
-        break;
-    }
+            const float level = self->f234;
+            const u32 count = truncated_word(scale);  // trunc.w.s, mfc1
+            func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &scratch, 0u);
+            const float first = scratch;
+            func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, &scratch);
+            const float second = scratch;
+            put_float(game, point, first);
+            put_float(game, frame.at(0x28u), second);
+            func_089AA1C0(game, object, address_of(self->f268), count, point, temporary, level);
+            break;
+        }
     case 1: {
-        const float level = self->f234;
-        const u32 count = truncated_word(scale);  // trunc.w.s, mfc1
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &scratch, 0u);
-        const float first = scratch;
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, &scratch);
-        const float second = scratch;
-        put_float(game, frame.at(0x1Cu), first);
-        put_float(game, frame.at(0x20u), second);
-        func_089AA334(game, object, address_of(self->f268), count, frame.at(0x1Cu), temporary, level);
-        break;
-    }
+            const float level = self->f234;
+            const u32 count = truncated_word(scale);  // trunc.w.s, mfc1
+            func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &scratch, 0u);
+            const float first = scratch;
+            func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, &scratch);
+            const float second = scratch;
+            put_float(game, frame.at(0x1Cu), first);
+            put_float(game, frame.at(0x20u), second);
+            func_089AA334(game, object, address_of(self->f268), count, frame.at(0x1Cu), temporary, level);
+            break;
+        }
     case 2: {
-        const float level = self->f234;
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &scratch, 0u);
-        const float first = scratch;
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, &scratch);
-        const float second = scratch;
-        put_float(game, frame.at(0x14u), first);
-        put_float(game, frame.at(0x18u), second);
-        func_089AC618(game, object, address_of(self->f268), frame.at(0x14u), temporary, scale, level, self->f248, self->f24C, self->f250, self->f254);
-        break;
-    }
+            const float level = self->f234;
+            func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &scratch, 0u);
+            const float first = scratch;
+            func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, &scratch);
+            const float second = scratch;
+            put_float(game, frame.at(0x14u), first);
+            put_float(game, frame.at(0x18u), second);
+            func_089AC618(game, object, address_of(self->f268), frame.at(0x14u), temporary, scale, level, self->f248, self->f24C, self->f250, self->f254);
+            break;
+        }
     case 3: {
-        // No float argument here: this path sets only a2 (the truncated value), not f12.
-        const u32 count = truncated_word(scale);  // trunc.w.s, mfc1
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &scratch, 0u);
-        const float first = scratch;
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, &scratch);
-        const float second = scratch;
-        put_float(game, frame.at(0x0Cu), first);
-        put_float(game, frame.at(0x10u), second);
-        func_089A90B4(game, object, address_of(self->f268), count, frame.at(0x0Cu));
-        break;
-    }
+            // No float argument here: this path sets only a2 (the truncated value), not f12.
+            const u32 count = truncated_word(scale);  // trunc.w.s, mfc1
+            func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &scratch, 0u);
+            const float first = scratch;
+            func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, &scratch);
+            const float second = scratch;
+            put_float(game, frame.at(0x0Cu), first);
+            put_float(game, frame.at(0x10u), second);
+            func_089A90B4(game, object, address_of(self->f268), count, frame.at(0x0Cu));
+            break;
+        }
     default: break;
     }
 

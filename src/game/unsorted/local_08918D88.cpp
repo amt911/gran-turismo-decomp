@@ -34,15 +34,11 @@ s32 trunc_w_s(float value) {
 // then +0x80 takes trunc(+0x1C * [0x08C8A884]) (eight times that when +0x1C is below one), and +0xB4 / +0xB8 / +0x94 take the source's
 // +0x18 / +0x14 / +0x20 floats.
 GT_FUNCTION(0x08918D88u, func_08918D88, Void, (Game &game, Ptr<Object_08918B40>, Ptr<Object_08918D88_1> destination, Ptr<Object_08918D88_2> source)) {
-    float kept_f0 = 0.0f;
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
     const auto truncated = [](float value) { return std::bit_cast<float>(static_cast<u32>(trunc_w_s(value))); };
     const auto set = [&](u32 bit) { destination->f9C |= bit; };
     destination->f9C = 0u;
-    kept_f1 = 0.0f;
-    kept_f0 = source->f10;
+    const float kept_f1 = 0.0f;
+    float kept_f0 = source->f10;
     if (kept_f1 < kept_f0) destination->f9C = 0x4000u;
     kept_f0 = source->fC;
     if (kept_f1 < kept_f0) set(0x2000u);
@@ -52,11 +48,11 @@ GT_FUNCTION(0x08918D88u, func_08918D88, Void, (Game &game, Ptr<Object_08918B40>,
     for (const auto &test : tests) {
         if ((source->f0 & test[0]) != 0u) set(test[1]);
     }
-    kept_f3 = g_08C8A884;
+    const float kept_f3 = g_08C8A884;
     kept_f0 = hot::psp_mul(source->f1C, kept_f3);
     destination->f80 = truncated(kept_f0);
     kept_f0 = std::bit_cast<float>(0x3F800000u);
-    kept_f2 = source->f1C;
+    const float kept_f2 = source->f1C;
     if (kept_f2 < kept_f0) {
         kept_f0 = hot::psp_mul(kept_f3, std::bit_cast<float>(0x41000000u));
         destination->f80 = truncated(kept_f0);
@@ -70,28 +66,21 @@ GT_FUNCTION(0x08918D88u, func_08918D88, Void, (Game &game, Ptr<Object_08918B40>,
 // byte +0x1E1 and it (/100 -> +0x3AC), byte +0x1E2 (/100 -> +0x3B0), 1 / (0.2778 * (byte +0x167 or 50)) -> +0x3B4, bytes +0x161 / +0x162
 // (/100 -> +0x3B8 / +0x3BC), and bytes +0x131 (pi/180 -> +0x3C8), +0x132 / +0x133 (0.01 -> +0x3C0 / +0x3C4).
 GT_FUNCTION(0x0895FE5Cu, func_0895FE5C, Void, (Game &game, Ptr<World> self)) {
-    u32 answer = 0u;
-    float kept_f0 = 0.0f;
-    float kept_f5 = 0.0f;
-    float kept_f4 = 0.0f;
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
     const Ptr<Object_0895FE5C_table> table = &g_08CDE508;
     const auto as_float = [](u32 bits) { return static_cast<float>(static_cast<s32>(bits)); };
-    kept_f2 = std::bit_cast<float>(0x42C80000u); // 100
-    kept_f3 = std::bit_cast<float>(0x42480000u); // 50
-    kept_f5 = std::bit_cast<float>(0x3C23D70Au); // 0.01
-    kept_f0 = as_float(sext(table->f1E0, 8)) / kept_f2;
+    float kept_f2 = std::bit_cast<float>(0x42C80000u); // 100
+    float kept_f3 = std::bit_cast<float>(0x42480000u); // 50
+    const float kept_f5 = std::bit_cast<float>(0x3C23D70Au); // 0.01
+    float kept_f0 = as_float(sext(table->f1E0, 8)) / kept_f2;
     self->f3A8 = kept_f0;
     const u32 first = sext(table->f1E0, 8);
     kept_f0 = as_float(u32(table->f1E1) - first) / kept_f2;
     self->f3AC = kept_f0;
     kept_f0 = as_float(table->f1E2) / kept_f2;
     self->f3B0 = kept_f0;
-    kept_f4 = kept_f2;
+    const float kept_f4 = kept_f2;
     if (table->f167 != 0u) kept_f3 = as_float(table->f167);
-    kept_f1 = hot::psp_mul(kept_f3, std::bit_cast<float>(0x3E8E38E4u));
+    const float kept_f1 = hot::psp_mul(kept_f3, std::bit_cast<float>(0x3E8E38E4u));
     kept_f0 = std::bit_cast<float>(0x3F800000u) / kept_f1;
     self->f3B4 = kept_f0;
     kept_f2 = std::bit_cast<float>(0x3C8EFA35u); // pi / 180
@@ -99,7 +88,7 @@ GT_FUNCTION(0x0895FE5Cu, func_0895FE5C, Void, (Game &game, Ptr<World> self)) {
     self->f3B8[0u] = kept_f0;
     kept_f0 = as_float(table->f162) / kept_f4;
     self->f3B8[1u] = kept_f0;
-    answer = table->f131;
+    const u32 answer = table->f131;
     kept_f0 = hot::psp_mul(as_float(answer), kept_f2);
     self->f3C8 = kept_f0;
     kept_f0 = hot::psp_mul(as_float(table->f132), kept_f5);

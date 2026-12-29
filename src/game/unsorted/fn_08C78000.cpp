@@ -551,10 +551,9 @@ GT_FUNCTION(0x08C7A274u, func_08C7A274, Word, (Game &game, Ptr<Object_08C7A274> 
 
 // 0x08C7A710 (self = object): v0 = the word at -0xC of the object's vtable; self += v0; tail call 0x08C7A730.
 GT_FUNCTION(0x08C7A710u, func_08C7A710, Void, (Game &game, Ptr<Object_08C78724> self)) {
-    u32 answer = 0u;
     const u32 vtable = self->f0;
-    answer = word(game, vtable - 0xCu);
-    const Ptr<Object_08C553B0> next_a0 = self + (answer);
+    const u32 answer = word(game, vtable - 0xCu);
+    const Ptr<Object_08C553B0> next_a0 = self + answer;
     func_08C7A730(game, next_a0);
 }
 

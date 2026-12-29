@@ -232,7 +232,7 @@ GT_FUNCTION(0x08C41D00u, func_08C41D00, Void, (Game &game, Ptr<Object_08AF7460_1
 // Binary search over the pointer table from `first` to `end` (4 bytes an entry, the halfword at +4 of each entry is the key): returns
 // the first entry whose key is not below the wanted word (signed compare). `spare` is stored at byte 0 of the frame.
 GT_FUNCTION(0x08C422ACu, func_08C422AC, Word, (Game &game, Ptr<Object_08C422AC> first, Ptr<u32> end, Ptr<u32> wanted, u32 spare)) {
-    const u32 length = end - (first);
+    const u32 length = end - first;
     GT_FRAME(0x10u);
     GT_LOCAL(u8, stored_byte, 0u);
     u32 count = static_cast<u32>(static_cast<s32>((length)) >> 2u);

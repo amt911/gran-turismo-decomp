@@ -208,11 +208,11 @@ GT_FUNCTION(0x08B130D4u, func_08B130D4, Word, (Game &game, Ptr<Object_08B0CE24>,
 // Stores 0x08B14724(self, index, slot) in *slot. When positive, calls 0x08B11F8C(self, self+0x12C, index * 64); otherwise,
 // or if that fails, calls it with self+0xAC and *(self+0x254) + index * 64. (a0 = self, a1 = index, a2 = slot)
 GT_FUNCTION(0x08B147E0u, func_08B147E0, Word, (Game &game, Ptr<Object_08B0CE24> self, u32 index, Ptr<Object_08B147E0_2> slot)) {
-    u32 result = 0u;
     const u32 offset = index * 64u;
     {
         GT_FRAME(0x10u);
-        const u32 found = func_08B14724(game, self); result = found;
+        const u32 found = func_08B14724(game, self);
+        u32 result = found;
         slot->f0 = found;
         if (signed_of(found) > 0 && signed_of((result = func_08B11F8C(game, self, address_of(self->f12C), offset))) >= 0) return result;
     }

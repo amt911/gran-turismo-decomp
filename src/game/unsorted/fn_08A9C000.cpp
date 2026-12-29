@@ -222,30 +222,29 @@ GT_FUNCTION(0x08A9C998u, func_08A9C998, Word, (Game &game, u32, Ptr<Object_08A9C
 // h's string data is released (func_08B60804(data - 4, -1), then func_08B8542C(data - 0xC, sp) when that is not positive; skipped when it is D_08D74FD0 + 0xC). func_08B3457C(this + 0x4C) ends the function.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the key being found with a non-negative answer (0x08A9CBDC bgezl: node[0x14] = value, 0x08A9CC48) never happened (every case inserted a new node), func_08B36170 never returned 0 (the length difference, 0x08A9CBD8, was never the answer) and the string data was never released by func_08B8542C (0x08A9CC38-0x08A9CC40: its reference count was never <= 0 at 0x08A9CC20-0x08A9CC24 bgtz, which was always taken). Read from the asm only: those three paths.
 GT_FUNCTION(0x08A9CB38u, func_08A9CB38, Void, (Game &game, Ptr<Object_08A9CB38> self, Ptr<u32> key, Ptr<Object_08A5D460> value)) {
-    u32 kept_s0 = 0u;
     GT_FRAME(0x50u);
     constexpr u32 empty = &g_08D74FD0;
     const u32 holder = frame.at(0xCu);
-    kept_s0 = self + 0x10u;
+    u32 loaded = self + 0x10u;
     gt_libc_page_heap_heap_lock(game, self + 0x4Cu);
     const Ptr<Object_08B5F174> node = func_08C2FB58(game, address_of(self->fC), key);
-      // the delay slot of the beq
+    // the delay slot of the beq
     bool inserted = true;
     if (self + 0x10u != node) {
         const Ptr<Object_08838DA8_1> text = *key;
         u32 length = word(game, text - 0xCu);
-        kept_s0 = length;
+        loaded = length;
         put(game, frame.at(4u), length);
         const Ptr<Object_08838DA8_1> node_text = node->f10.f0;
         const u32 node_length = word(game, node_text - 0xCu);
         put(game, frame.at(8u), node_length);
         Ptr<Object_08A9CB38_shorter> shorter = node_length < length ? frame.at(8u) : frame.at(4u);
         const u32 difference = length - node_length;
-        kept_s0 = difference;
+        loaded = difference;
         shorter = shorter->f0;
         const u32 order = gt_libc_memcmp(game, text, node->f10.f0, shorter);
-        kept_s0 = order != 0u ? order : difference;
-        if (signed_of(kept_s0) >= 0) {
+        loaded = order != 0u ? order : difference;
+        if (signed_of(loaded) >= 0) {
             node->f10.f4 = value;  // the delay slot of the bgezl, only when taken
             inserted = false;
         }
@@ -255,10 +254,10 @@ GT_FUNCTION(0x08A9CB38u, func_08A9CB38, Void, (Game &game, Ptr<Object_08A9CB38> 
         put(game, frame.at(0x10u), 0u);  // the delay slot of the jal below
         const Ptr<Object_08B5F174> fresh = func_08C2FED8(game, address_of(self->fC), node, holder);
         const u32 data = word(game, holder);
-        kept_s0 = data - 0xCu;
+        loaded = data - 0xCu;
         if (data - 0xCu != empty) {
             const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
-              // the delay slot of the bgtz
+            // the delay slot of the bgtz
             if (signed_of(count) <= 0) (void)func_08B8542C(game, data - 0xCu);
         }
         fresh->f10.f4 = value;
@@ -793,7 +792,6 @@ GT_FUNCTION(0x08A9E878u, func_08A9E878, Word, (Game &, Ptr<Object_08A9E834>, Ptr
 }
 
 GT_FUNCTION(0x08A9E880u, func_08A9E880, Word, (Game &game, Ptr<Object_08A9E880> cursor_slot)) {
-    u32 result = 0u;
     u32 cursor = cursor_slot->f0;
     u32 digit = (static_cast<u32>(static_cast<s8>(*Ptr<u8>{cursor})) - 0x30u) & 0xFFu;
     u32 value = 0u;
@@ -807,7 +805,7 @@ GT_FUNCTION(0x08A9E880u, func_08A9E880, Word, (Game &game, Ptr<Object_08A9E880> 
             ++cursor;
         }
     }
-    result = value;
+    const u32 result = value;
     cursor_slot->f0 = cursor;
     return result;
 }

@@ -1050,7 +1050,6 @@ GT_FUNCTION(0x08B9F1D4u, func_08B9F1D4, Void, (Game &game, Ptr<Object_08B9C450> 
 GT_FUNCTION(0x08B9F1E4u, func_08B9F1E4, Void, (Game &game, u32, Ptr<Object_08B9F1E4_1> slot, u32 from)) {
     // Boxes a copy of the structure in a2 and swaps the box into the slot at a1, deleting the old one.
     Ptr<Object_08B9C450> old = 0u;
-    u32 last = 0u;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B9C450> box = static_cast<u32>(func_08B62344(game, 0x78u));
@@ -1069,7 +1068,7 @@ GT_FUNCTION(0x08B9F1E4u, func_08B9F1E4, Void, (Game &game, u32, Ptr<Object_08B9F
             from += 0x10u;
             ++to;
         } while (from != end);
-        last = word(game, from);
+        const u32 last = word(game, from);
         to->f0 = last;
         old = slot->f0;
         slot->f0 = box;

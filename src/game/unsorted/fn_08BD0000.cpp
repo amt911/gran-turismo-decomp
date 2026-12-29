@@ -52,9 +52,10 @@ GT_FUNCTION(0x08BD2A58u, func_08BD2A58, Void, (Game &game, Ptr<Object_08BD2A58> 
 }
 
 GT_FUNCTION(0x08BD2A80u, func_08BD2A80, Void, (Game &game, Ptr<Object_088FFFF8> self, Ptr<Object_08BD2A80_1> object)) {
-    u32 answer = 0u;
-    float kept_f0 = 0.0f;
-    for (u32 offset = 0u; offset < 0x10u; offset += 4u) { answer = object->f0;  kept_f0 = float_at(game, answer + offset); put(game, self + offset, bits_of(kept_f0)); }
+    for (u32 offset = 0u; offset < 0x10u; offset += 4u) {
+        const u32 answer = object->f0;
+        const float kept_f0 = float_at(game, answer + offset);
+        put(game, self + offset, bits_of(kept_f0)); }
 }
 
 GT_FUNCTION(0x08BD2AB4u, func_08BD2AB4, Void, (Game &game, u32)) {
@@ -315,14 +316,12 @@ GT_FUNCTION(0x08BD319Cu, func_08BD319C, Void, (Game &, Ptr<Object_08BD319C> curs
 }
 
 GT_FUNCTION(0x08BD31ACu, func_08BD31AC, Void, (Game &game, Ptr<Object_08BD31AC> self, Ptr<Object_08BD31AC_1> source)) {
-    Ptr<Object_08BD31AC_answer> answer = 0u;
-    answer = source == 0u ? nullptr : Ptr<Object_08BD31AC_answer>(source->f68);
+    const Ptr<Object_08BD31AC_answer> answer = source == 0u ? nullptr : Ptr<Object_08BD31AC_answer>(source->f68);
     self->f4 = answer;
 }
 
 GT_FUNCTION(0x08BD31C0u, func_08BD31C0, Void, (Game &game, Ptr<Object_08BD31C0> self, Ptr<Object_08BD31AC_1> source)) {
-    Ptr<Object_08BD31AC_answer> answer = 0u;
-    answer = source == 0u ? nullptr : Ptr<Object_08BD31AC_answer>(source->f68);
+    const Ptr<Object_08BD31AC_answer> answer = source == 0u ? nullptr : Ptr<Object_08BD31AC_answer>(source->f68);
     self->f4 = answer;
 }
 
@@ -427,12 +426,11 @@ GT_FUNCTION(0x08BD3608u, func_08BD3608, Word, (Game &game, Ptr<Object_08BD3608> 
 }
 
 GT_FUNCTION(0x08BD362Cu, func_08BD362C, Word, (Game &game, Ptr<Object_08BD362C> self)) {
-    Ptr<Object_08BD362C_answer> answer = 0u;
-    u32 kept_r25 = 0u;
     const Ptr<Object_08BD362C_result> object = self->fC;
     if (object == 0u) return object;
-    low_word_before(game, object->f0); answer = object->f0;
-    kept_r25 = answer->f4;
+    low_word_before(game, object->f0);
+    const Ptr<Object_08BD362C_answer> answer = object->f0;
+    const u32 kept_r25 = answer->f4;
     low_word_before(game, answer);
     return call_address(game, kept_r25, {object}).v0;
 }

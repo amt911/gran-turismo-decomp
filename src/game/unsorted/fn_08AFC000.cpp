@@ -565,40 +565,35 @@ GT_FUNCTION(0x08AFCE8Cu, func_08AFCE8C, Void, (Game &)) {
 
 // Points self at the source record: the pointer goes to word 0, then fields +4..+0x1C are copied (source +0x10..+0x1C land at +0xC..+0x18). Leaves v0/v1 as the last copied words.
 GT_FUNCTION(0x08AFCE94u, func_08AFCE94, Void, (Game &game, Ptr<Object_08AFCE94> self, Ptr<Object_08AFCE94_1> source)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     self->f0 = source;
     if (source == 0u) return;
     self->f4 = source->f4;
     self->f8 = source->f8;
     self->fC = source->f10;
     self->f10 = source->f14;
-    answer = source->f18;
+    const u32 answer = source->f18;
     bits(self->f14) = answer;
-    kept_v1 = source->f1C;
-    bits(self->f18) = kept_v1;
+    const u32 value = source->f1C;
+    bits(self->f18) = value;
 }
 
 // func_08AFCE94 with other constants:
 GT_FUNCTION(0x08AFCFACu, func_08AFCFAC, Void, (Game &game, Ptr<Object_08AFCFAC> self, Ptr<Object_08AFCFAC_1> source)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     self->f0 = source;
     if (source == 0u) return;
     self->f4 = source->f4;
     self->f8 = source->f8;
     self->fC = source->f10;
     self->f10 = source->f14;
-    answer = source->f18;
+    const u32 answer = source->f18;
     self->f14 = answer;
-    kept_v1 = source->f1C;
-    self->f18 = kept_v1;
+    const u32 value = source->f1C;
+    self->f18 = value;
 }
 
 // func_08AFD06C(this): the object at +0x0 gets +0x4 / +0x8 and its virtual +0x34 twice — (0, 0, +0x4,
 // +0x8) then (+0xC, +0x10, +0x14, +0x18).
 GT_FUNCTION(0x08AFD06Cu, func_08AFD06C, Void, (Game &game, Ptr<Object_08AFD06C> self)) {
-    Ptr<Object_08AFD06C_answer> answer = 0u;
     const Ptr<Object_08AFD06C_again> object = self->f0;
     if (object == 0u) return;
     object->f4 = self->f4;
@@ -608,7 +603,7 @@ GT_FUNCTION(0x08AFD06Cu, func_08AFD06C, Void, (Game &game, Ptr<Object_08AFD06C> 
         call_pointer(game, object->f0->f34, {object, 0u, 0u, self->f4, self->f8});
     }
     const Ptr<Object_08AFD06C_again> again = self->f0;
-    answer = again->f0;
+    const Ptr<Object_08AFD06C_answer> answer = again->f0;
     call_address(game, answer->f34, {again, self->fC, self->f10, self->f14, self->f18});
 }
 
@@ -651,7 +646,7 @@ GT_FUNCTION(0x08AFD484u, func_08AFD484, Void, (Game &game, Ptr<Object_08AFD45C> 
 // func_08AFD524(this, n): the half at +0xE6 = n + 1 when n + 1 is below it (signed); v0 = that comparison.
 GT_FUNCTION(0x08AFD524u, func_08AFD524, Void, (Game &game, Ptr<Object_08AFD524> self, u32 a1)) {
     const u32 limit = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(self->fE6))));
-    const u32 next_a1 = a1 + (1u);
+    const u32 next_a1 = a1 + 1u;
     if ((signed_of(next_a1) < signed_of(limit) ? 1u : 0u) != 0u) self->fE6 = next_a1;
 }
 
@@ -688,15 +683,13 @@ GT_FUNCTION(0x08AFD540u, func_08AFD540, Word, (Game &game, Ptr<Object_08AFD524> 
 // func_08AFD748(this, object): when bit 0 of +0xE2 is set, +0xD0 = object's virtual +0x8 (object, this +
 // 0xB0, this + 0x20, &{0, -1.0, 0}, +0xD0).
 GT_FUNCTION(0x08AFD748u, func_08AFD748, Void, (Game &game, Ptr<Object_08AFD67C> self, Ptr<Object_08AFD748_1> object)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
-    answer = self->fE2 & 1u;
+    const u32 answer = self->fE2 & 1u;
     if (answer == 0u) return;
     GT_FRAME(0x20u);
     put(game, frame.at(4u), std::bit_cast<u32>(-1.0f));
     put(game, frame.at(0u), 0u);
     put(game, frame.at(8u), 0u);
-    answer_2 = call_pointer(game, object->f0->f8, {object, self + 0xB0u, self + 0x20u, frame.at(0u), self->fD0}).v0;
+    const u32 answer_2 = call_pointer(game, object->f0->f8, {object, self + 0xB0u, self + 0x20u, frame.at(0u), self->fD0}).v0;
     self->fD0 = answer_2;
 }
 

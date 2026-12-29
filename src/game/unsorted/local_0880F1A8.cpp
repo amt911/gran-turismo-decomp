@@ -30,11 +30,10 @@ GT_FUNCTION(0x0880F1A8u, func_0880F1A8, Word, (Game &game, u32, u32 source)) {
 
 // func_0880F27C(): clears the byte at (object->+0xE8)+8 on the held object.
 GT_FUNCTION(0x0880F27Cu, func_0880F27C, Word, (Game &game, u32, u32 source)) {
-    Ptr<Object_0880F27C_answer> answer = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_0880F27C_object> object = held_object(game, source, address_of(local_0));
-    answer = object->fE8;
+    const Ptr<Object_0880F27C_answer> answer = object->fE8;
     answer->f8 = 0u;
     return gt_core_holder_destroy(game, &local_0);
 }

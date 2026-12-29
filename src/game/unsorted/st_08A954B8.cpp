@@ -174,7 +174,6 @@ GT_FUNCTION(0x08A99E1Cu, Array_indexOf, Word, (Game &game, u32 a0, Ptr<Object_08
 // Refills the vector of smart pointers at self+0x14 from the object at *a1: resizes it to the count of virtual +0x7C, then
 // sets each element to what virtual +0x84 makes for its index.
 GT_FUNCTION(0x08A9ACC8u, func_08A9ACC8, Word, (Game &game, Ptr<Object_08A987EC> value, Ptr<Object_08A9ACC8_1> a1)) {
-    u32 result = 0u;
     const Ptr<Object_08A987EC> self = value;
     const Ptr<Object_08A9ACC8_1> source = a1;
     GT_FRAME(0x30u);
@@ -192,7 +191,7 @@ GT_FUNCTION(0x08A9ACC8u, func_08A9ACC8, Word, (Game &game, Ptr<Object_08A987EC> 
     } else {
         func_08B85F30(game, elements, end, count - size, &blank);
     }
-    result = gt_core_holder_destroy(game, &blank);
+    u32 result = gt_core_holder_destroy(game, &blank);
 
     GT_LOCAL(u32, item, 4u);
     for (u32 index = 0u; index != count; ++index) {

@@ -198,7 +198,6 @@ GT_FUNCTION(0x089D0BA0u, func_089D0BA0, Word, (Game &game, u32 out)) {
 // go to func_089CDA4C(this, a1, &t) and func_089CDDF8(this, a1, &t) and are destroyed (func_08A5B9EC); then the string slots this[0x17C], this[0x180] and this[0x184] each take a fresh func_08A76AAC(&t, D_08CF6ED8) value (func_08A5BAD8(slot, *t)) and the temporary is destroyed. v0 = the last call's result.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (self + slot != frame.at(temp)) (void)call_set(rt, ctx, 0x08A5BAD8u, {self + slot, word(rt, frame.at(temp))`
 GT_FUNCTION(0x089D1720u, func_089D1720, Word, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08809BB0_1> extra)) {
-    u32 result = 0u;
     GT_FRAME(0x50u);
     func_08994B6C(game, self, extra);
     const u32 made = func_089CFCCC(game, self, self->fF0.fA8);
@@ -245,7 +244,7 @@ GT_FUNCTION(0x089D1720u, func_089D1720, Word, (Game &game, Ptr<Object_0896E9F4_1
     gt_core_holder_destroy(game, first);
     func_08969188(game, &second, &g_08CF6ED8);
     func_089CDDF8(game, self, extra, &second);
-    result = gt_core_holder_destroy(game, &second);
+    u32 result = gt_core_holder_destroy(game, &second);
     for (const auto [slot, temp] : {std::pair<u32, u32>{0x17Cu, 0xCu}, {0x180u, 8u}, {0x184u, 4u}}) {
         func_08A76AAC(game, frame.at(temp), &g_08CF6ED8);
         if (self + slot != frame.at(temp)) (void)gt_core_holder_reset(game, self + slot, word(game, frame.at(temp)));
@@ -301,7 +300,7 @@ GT_FUNCTION(0x089D27A8u, func_089D27A8, Void, (Game &game, Ptr<Object_0896E9F4_1
 // destroy's.
 // The compared cases need a0 = a live self with +0x180/+0x184 object pointers (shapes: a0 struct 416, those + ptr).
 GT_FUNCTION(0x089D291Cu, func_089D291C, Void, (Game &game, Ptr<Object_0896E9F4_1> self, u32 value)) {
-    u32 kept_v1 = 0u;
+    u32 loaded = 0u;
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -340,9 +339,8 @@ GT_FUNCTION(0x089D291Cu, func_089D291C, Void, (Game &game, Ptr<Object_0896E9F4_1
         if (next != address_of(local_18)) (void)gt_core_holder_reset(game, next, local_18);
         gt_core_holder_destroy(game, &local_18);
     }
-    u32 first_slot = 0u;
     if (self->fF0.f90 != 0u && map.f0 != 0u) {
-        first_slot = frame.at(0x28u);
+        const u32 first_slot = frame.at(0x28u);
         for (u32 slot = first_slot; slot != frame.at(0x30u); slot += 4u) (void)func_08A76AA0(game, slot);
         local_10 = value;
         func_08A76AAC(game, address_of(local_14), address_of(local_10));
@@ -354,8 +352,8 @@ GT_FUNCTION(0x089D291Cu, func_089D291C, Void, (Game &game, Ptr<Object_0896E9F4_1
         const Ptr<Object_089D291C_object> object = self->fF0.f90;
         if (object == 0u) (void)gt_core_null_object_check(game);
         const Ptr<Object_089D291C_table> table = object->f0;
-        kept_v1 = table->fCC;
-        call_address(game, kept_v1, {object, address_of(local_24), 2u, first_slot});
+        loaded = table->fCC;
+        call_address(game, loaded, {object, address_of(local_24), 2u, first_slot});
         gt_core_holder_destroy(game, &local_24);
         for (u32 slot = frame.at(0x2Cu);;) {
             gt_core_holder_destroy(game, slot);
@@ -383,8 +381,8 @@ GT_FUNCTION(0x089D291Cu, func_089D291C, Void, (Game &game, Ptr<Object_0896E9F4_1
         const Ptr<Object_089CD060_present> object = self->fF0.f94;
         if (object == 0u) (void)gt_core_null_object_check(game);
         const Ptr<Object_089D291C_table_v2> table = object->f0;
-        kept_v1 = table->fCC;
-        call_address(game, kept_v1, {object, address_of(local_24), 3u, second_slot});
+        loaded = table->fCC;
+        call_address(game, loaded, {object, address_of(local_24), 3u, second_slot});
         gt_core_holder_destroy(game, &local_24);
         for (u32 slot = frame.at(0x30u);;) {
             gt_core_holder_destroy(game, slot);

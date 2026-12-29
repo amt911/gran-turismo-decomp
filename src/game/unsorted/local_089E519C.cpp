@@ -64,14 +64,13 @@ DoubleWord double_operation(Game &game, u32 function, DoubleWord left, DoubleWor
 // 0xFFFF. Mode 0 with 0xFFFF shuts the two objects down (0x08B28DC4 on the second, then a tail call on the first); any
 // other mode returns 0xFFFF (mode out of range: the same, as the branch's delay slot sets v0 either way).
 GT_FUNCTION(0x089E519Cu, func_089E519C, Word, (Game &game, u32 mode, u32 argument_value)) {
-    u32 result = 0u;
     GT_FRAME(0x80u);
     if (mode == 1u) {
         if (argument_value != 0xFFFFu) return 0xFFFFu;
         func_08B28DCC(game, &g_08CF575C);
         func_08B28DCC(game, &g_08CF5734);
         func_08A92114(game, &g_08CF5638, text_08CA78E0, 0x1F0u, 0x089E4D24u, 0x089E94F8u, 0x089E4D48u);
-        result = func_0897D534(game, &g_08CF5628, text_08CA78E0, 0x089E67DCu, 0x089E6798u);
+        u32 result = func_0897D534(game, &g_08CF5628, text_08CA78E0, 0x089E67DCu, 0x089E6798u);
         for (const Registration &registration : kRegistrations) {
             put(game, frame.at(registration.offset), word(game, registration.source));
             put(game, frame.at(registration.offset + 4u), word(game, registration.source + 4u));

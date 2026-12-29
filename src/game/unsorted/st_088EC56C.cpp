@@ -136,7 +136,6 @@ GT_FUNCTION(0x088EC56Cu, func_088EC56C, Word, (Game &game, u32 caller, u32 a1, P
 // Message handler (a0 = sender id, a1 = message 0..14, a2 = data, a3 = length, t0 = object): stores the records the
 // messages carry, calls the object's callbacks (+0x4E0, +0x4F4). The object's own id only passes the messages in 0x3128.
 GT_FUNCTION(0x088ED758u, func_088ED758, Word, (Game &game, u32 id, u32 message, Ptr<Object_088ED758_2> data, u32 length, Ptr<Object_088ED758_4> self)) {
-    u32 result = 0u;
     GT_FRAME(0x70u);
     const u32 owner = self->f538;
     const u32 owner_id = call_virtual(game, owner, 0x90u, {owner}).v0;
@@ -147,7 +146,7 @@ GT_FUNCTION(0x088ED758u, func_088ED758, Word, (Game &game, u32 id, u32 message, 
     } else if (message >= 0xFu) {
         return 0u;
     }
-    result = methods_08C89F30 + message * 4u;  // the jump table slot, which message 4 returns
+    u32 result = methods_08C89F30 + message * 4u;  // the jump table slot, which message 4 returns
     const u32 section = self + 0x1C8u;
     switch (message) {
     case 0:
@@ -155,194 +154,194 @@ GT_FUNCTION(0x088ED758u, func_088ED758, Word, (Game &game, u32 id, u32 message, 
         self->f124 = length >> 1;
         break;
     case 1: {
-        const u32 record = frame.at(0u);
-        if ((data & 3u) != 0u) {
-            for (u32 offset = 0u; offset < 0x50u; offset += 4u) put(game, record + offset, unaligned_word(game, data + offset));
-        } else {
-            copy_quads_041(game, record, data, 0x50u);
-        }
-        gt_libc_page_heap_heap_lock(game, section);
-        const Ptr<Object_088ED758_held> held = address_of(self->f178);
-        bool replace = true;
-        if (held->f0 != -1) {
-            const u32 low = word(game, record + 8u);
-            const u32 held_low = held->f8;
-            const u32 high = word(game, record + 0xCu);
-            const u32 held_high = held->fC;
-            if (held_low == low && held_high == high) {
-                replace = false;
+            const u32 record = frame.at(0u);
+            if ((data & 3u) != 0u) {
+                for (u32 offset = 0u; offset < 0x50u; offset += 4u) put(game, record + offset, unaligned_word(game, data + offset));
             } else {
-                const u32 flag = self->f52A;
-                const bool older = high < held_high || (high == held_high && low < held_low);
-                replace = flag != (older ? 1u : 0u);
+                copy_quads_041(game, record, data, 0x50u);
             }
+            gt_libc_page_heap_heap_lock(game, section);
+            const Ptr<Object_088ED758_held> held = address_of(self->f178);
+            bool replace = true;
+            if (held->f0 != -1) {
+                const u32 low = word(game, record + 8u);
+                const u32 held_low = held->f8;
+                const u32 high = word(game, record + 0xCu);
+                const u32 held_high = held->fC;
+                if (held_low == low && held_high == high) {
+                    replace = false;
+                } else {
+                    const u32 flag = self->f52A;
+                    const bool older = high < held_high || (high == held_high && low < held_low);
+                    replace = flag != (older ? 1u : 0u);
+                }
+            }
+            if (replace) {
+                copy_quads_041(game, held, record, 0x50u);
+                self->f529 = 1u;
+                self->f528 = 0u;
+            }
+            result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, section));
+            break;
         }
-        if (replace) {
-            copy_quads_041(game, held, record, 0x50u);
-            self->f529 = 1u;
-            self->f528 = 0u;
-        }
-        result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, section));
-        break;
-    }
     case 2: {
-        const Ptr<Object_088ED758_entry> entry = address_of(self->f218[s16_at(game, data)]);
-        copy_quads_041(game, entry, data, 0x90u);
-        entry->f89 = 1u;
-        result = 1u;
-        break;
-    }
+            const Ptr<Object_088ED758_entry> entry = address_of(self->f218[s16_at(game, data)]);
+            copy_quads_041(game, entry, data, 0x90u);
+            entry->f89 = 1u;
+            result = 1u;
+            break;
+        }
     case 3: {
-        const u32 low = data->f0;
-        const u32 high = data->f4;
-        self->f527 = 1u;
-        self->f208 = low;
-        self->f20C = high;
-        self->f52C = 0u;
-        self->f200 = static_cast<u32>(data->f8);
-        if (data->fA != 0) {
-            for (u32 i = 0u; i < 4u; ++i) self->f458[i] = data->fC[i];
-        } else {
-            self->f458[0u] = 0xFFFFu;
+            const u32 low = data->f0;
+            const u32 high = data->f4;
+            self->f527 = 1u;
+            self->f208 = low;
+            self->f20C = high;
+            self->f52C = 0u;
+            self->f200 = static_cast<u32>(data->f8);
+            if (data->fA != 0) {
+                for (u32 i = 0u; i < 4u; ++i) self->f458[i] = data->fC[i];
+            } else {
+                self->f458[0u] = 0xFFFFu;
+            }
+            for (u32 i = 0u; i < 4u; ++i) self->f4AC[i] = data->f14[i];
+            self->f52B = 1u;
+            result = 1u;
+            break;
         }
-        for (u32 i = 0u; i < 4u; ++i) self->f4AC[i] = data->f14[i];
-        self->f52B = 1u;
-        result = 1u;
-        break;
-    }
     case 5: {
-        u32 state = 3u;
-        if ((data->f0 | data->f4) == 0u) state = s8_at(game, data + 0xAu) == 0 ? 2u : 1u;
-        gt_libc_page_heap_heap_lock(game, section);
-        if (state == 1u) {
-            const u32 expected = self->f548;
-            if (expected == 0xFFFFFFFFu || expected != self->f54C) state = 0u;
+            u32 state = 3u;
+            if ((data->f0 | data->f4) == 0u) state = s8_at(game, data + 0xAu) == 0 ? 2u : 1u;
+            gt_libc_page_heap_heap_lock(game, section);
+            if (state == 1u) {
+                const u32 expected = self->f548;
+                if (expected == 0xFFFFFFFFu || expected != self->f54C) state = 0u;
+            }
+            put8(game, self + static_cast<u32>(data->f8) + 0x460u, state);
+            const u32 row = self + static_cast<u32>(data->f8) * 8u;
+            const u32 low = data->f0;
+            const u32 high = data->f4;
+            put(game, row + 0x468u, low);
+            put(game, row + 0x46Cu, high);
+            const u32 index = static_cast<u32>(data->f8);
+            self->f4A8[index] = u8_at(game, data + 0xBu);
+            result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, section));
+            break;
         }
-        put8(game, self + static_cast<u32>(data->f8) + 0x460u, state);
-        const u32 row = self + static_cast<u32>(data->f8) * 8u;
-        const u32 low = data->f0;
-        const u32 high = data->f4;
-        put(game, row + 0x468u, low);
-        put(game, row + 0x46Cu, high);
-        const u32 index = static_cast<u32>(data->f8);
-        self->f4A8[index] = u8_at(game, data + 0xBu);
-        result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, section));
-        break;
-    }
     case 6: {
-        gt_libc_page_heap_heap_lock(game, section);
-        const Ptr<Object_088ED758_table> table = self->f0;
-        self->f210[id] = 1u;
-        const GuestResult both = call_pointer(game, table->f18, {self, 0u, table});
-        const u32 low = both.v0;
-        const u32 high = both.v1;
-        const Ptr<Object_088ED758_group> group = address_of(self->f4C0);
-        const u32 total = group->f10;
-        group->f18 = low;
-        group->f1C = high;
-        group->f0[id] = total / 1020u + 1u;
-        self->f4C0.f8 = 2u;
-        result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, section));
-        break;
-    }
+            gt_libc_page_heap_heap_lock(game, section);
+            const Ptr<Object_088ED758_table> table = self->f0;
+            self->f210[id] = 1u;
+            const GuestResult both = call_pointer(game, table->f18, {self, 0u, table});
+            const u32 low = both.v0;
+            const u32 high = both.v1;
+            const Ptr<Object_088ED758_group> group = address_of(self->f4C0);
+            const u32 total = group->f10;
+            group->f18 = low;
+            group->f1C = high;
+            group->f0[id] = total / 1020u + 1u;
+            self->f4C0.f8 = 2u;
+            result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, section));
+            break;
+        }
     case 7: {
-        const u32 offset = u8_at(game, data + 2u) * 32u + 0x4C0u;
-        const Ptr<Object_088ED758_transfer> transfer = self + offset;
-        const Ptr<Object_0880D054_2> buffer = transfer->fC;
-        if (buffer == 0u) {
-            result = offset;
+            const u32 offset = u8_at(game, data + 2u) * 32u + 0x4C0u;
+            const Ptr<Object_088ED758_transfer> transfer = self + offset;
+            const Ptr<Object_0880D054_2> buffer = transfer->fC;
+            if (buffer == 0u) {
+                result = offset;
+                break;
+            }
+            const u32 chunk = u8_at(game, data + 1u);
+            const u32 count = u8_at(game, data);
+            gt_libc_memcpy(game, buffer + chunk * 1020u, data + 4u, count);
+            const u32 added = u8_at(game, data);
+            const u32 received = transfer->f4 + added;
+            const u32 expected = transfer->f10;
+            transfer->f4 = received;
+            result = received;
+            if (received < expected) break;
+            // ll / sc: the state goes from 3 to 4.
+            if (transfer->f8 != 3u) {
+                result = 4u;
+                break;
+            }
+            transfer->f8 = 4u;
+            result = 1u;
             break;
         }
-        const u32 chunk = u8_at(game, data + 1u);
-        const u32 count = u8_at(game, data);
-        gt_libc_memcpy(game, buffer + chunk * 1020u, data + 4u, count);
-        const u32 added = u8_at(game, data);
-        const u32 received = transfer->f4 + added;
-        const u32 expected = transfer->f10;
-        transfer->f4 = received;
-        result = received;
-        if (received < expected) break;
-        // ll / sc: the state goes from 3 to 4.
-        if (transfer->f8 != 3u) {
-            result = 4u;
-            break;
-        }
-        transfer->f8 = 4u;
-        result = 1u;
-        break;
-    }
     case 8: {
-        gt_libc_page_heap_heap_lock(game, section);
-        const u32 row = self + static_cast<u32>(data->fA) * 8u;
-        const u32 low = data->f0;
-        const u32 high = data->f4;
-        put(game, row + 0x488u, low);
-        put(game, row + 0x48Cu, high);
-        const u32 index = static_cast<u32>(data->fA);
-        self->f4B0[index] = u8_at(game, data + 0xCu);
-        result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, section));
-        break;
-    }
+            gt_libc_page_heap_heap_lock(game, section);
+            const u32 row = self + static_cast<u32>(data->fA) * 8u;
+            const u32 low = data->f0;
+            const u32 high = data->f4;
+            put(game, row + 0x488u, low);
+            put(game, row + 0x48Cu, high);
+            const u32 index = static_cast<u32>(data->fA);
+            self->f4B0[index] = u8_at(game, data + 0xCu);
+            result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, section));
+            break;
+        }
     case 9: {
-        const u32 flag = u8_at(game, data + 3u);
-        const u32 callback = self->f4E0;
-        result = flag;
-        if (callback == 0u) break;
-        const u32 payload = flag != 0u ? 0u : data + 4u;
-        const u32 kind = u8_at(game, data + 2u);
-        const u32 user = self->f4E4;
-        const u32 first = static_cast<u32>(s8_at(game, data));
-        const u32 second = static_cast<u32>(s8_at(game, data + 1u));
-        result = call_address(game, callback, {first, second, payload, kind, user}).v0;
-        break;
-    }
+            const u32 flag = u8_at(game, data + 3u);
+            const u32 callback = self->f4E0;
+            result = flag;
+            if (callback == 0u) break;
+            const u32 payload = flag != 0u ? 0u : data + 4u;
+            const u32 kind = u8_at(game, data + 2u);
+            const u32 user = self->f4E4;
+            const u32 first = static_cast<u32>(s8_at(game, data));
+            const u32 second = static_cast<u32>(s8_at(game, data + 1u));
+            result = call_address(game, callback, {first, second, payload, kind, user}).v0;
+            break;
+        }
     case 10: {
-        const u32 callback = self->f4E0;
-        result = callback;
-        if (callback == 0u) break;
-        const u32 first = static_cast<u32>(s8_at(game, data));
-        result = call_address(game, callback, {first, 0xFFFFFFFFu, 0u, 0u, self->f4E4}).v0;
-        break;
-    }
+            const u32 callback = self->f4E0;
+            result = callback;
+            if (callback == 0u) break;
+            const u32 first = static_cast<u32>(s8_at(game, data));
+            result = call_address(game, callback, {first, 0xFFFFFFFFu, 0u, 0u, self->f4E4}).v0;
+            break;
+        }
     case 11: {
-        const u32 callback = self->f4F4;
-        result = callback;
-        if (callback == 0u) break;
-        const u32 user = self->f4F8;
-        result = call_address(game, callback, {static_cast<u32>(s8_at(game, data + 8u)), data, user}).v0;
-        break;
-    }
+            const u32 callback = self->f4F4;
+            result = callback;
+            if (callback == 0u) break;
+            const u32 user = self->f4F8;
+            result = call_address(game, callback, {static_cast<u32>(s8_at(game, data + 8u)), data, user}).v0;
+            break;
+        }
     case 12: {
-        self->f527 = 1u;
-        self->f52C = 1u;
-        const u32 low = data->f0;
-        const u32 high = data->f4;
-        self->f500 = low;
-        self->f504 = high;
-        for (u32 i = 0u; i < 4u; ++i) self->f4AC[i] = u8_at(game, data + 8u + i);
-        self->f52B = 1u;
-        result = 1u;
-        break;
-    }
+            self->f527 = 1u;
+            self->f52C = 1u;
+            const u32 low = data->f0;
+            const u32 high = data->f4;
+            self->f500 = low;
+            self->f504 = high;
+            for (u32 i = 0u; i < 4u; ++i) self->f4AC[i] = u8_at(game, data + 8u + i);
+            self->f52B = 1u;
+            result = 1u;
+            break;
+        }
     case 13: {
-        const u32 request = frame.at(0u);
-        put(game, request, 0x21u);
-        put(game, request + 0x14u, data);
-        put(game, request + 0x18u, length);
-        put(game, request + 0x10u, id);
-        put(game, request + 4u, 0u);
-        put(game, request + 8u, 0u);
-        put(game, request + 0x1Cu, 0u);
-        put(game, request + 0xCu, id);
-        result = func_08B09538(game, request);
-        break;
-    }
+            const u32 request = frame.at(0u);
+            put(game, request, 0x21u);
+            put(game, request + 0x14u, data);
+            put(game, request + 0x18u, length);
+            put(game, request + 0x10u, id);
+            put(game, request + 4u, 0u);
+            put(game, request + 8u, 0u);
+            put(game, request + 0x1Cu, 0u);
+            put(game, request + 0xCu, id);
+            result = func_08B09538(game, request);
+            break;
+        }
     case 14: {
-        const s32 value = s16_at(game, data);
-        result = 0xFFFFFFFFu;
-        if (value != -1) self->f510 = static_cast<u32>(value);
-        break;
-    }
+            const s32 value = s16_at(game, data);
+            result = 0xFFFFFFFFu;
+            if (value != -1) self->f510 = static_cast<u32>(value);
+            break;
+        }
     default:
         break;
     }
@@ -365,7 +364,6 @@ GT_FUNCTION(0x088EF0A8u, func_088EF0A8, Word, (Game &game, Ptr<Object_088EEF20> 
 // Reads a record from a stream into dest (a1), cleared to the size the object (a0) reports: header bytes, a count, then
 // `count` 0x54-byte entries, `count` 8-byte entries and `count` single bytes.
 GT_FUNCTION(0x088F03E4u, func_088F03E4, Word, (Game &game, Ptr<Object_088DB5CC_1> self, Ptr<u8> dest)) {
-    u32 result = 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, count_slot, 0u);
     const u32 stream = frame.at(4u);
@@ -378,7 +376,7 @@ GT_FUNCTION(0x088F03E4u, func_088F03E4, Word, (Game &game, Ptr<Object_088DB5CC_1
     const u32 next = func_08BB8ABC(game, stream, self + 0xC9u);
     func_08BB8ABC(game, next, self + 0xCAu);
     func_08BB8B14(game, stream, self + 0xCBu);
-    result = func_08BB8AE8(game, stream, address_of(count_slot));
+    const u32 result = func_08BB8AE8(game, stream, address_of(count_slot));
     u32 count = count_slot;
     if (count == 0u) return result;
 

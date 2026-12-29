@@ -1094,12 +1094,11 @@ GT_FUNCTION(0x08BA3C2Cu, func_08BA3C2C, Word, (Game &game, Ptr<Object_08BA3C2C> 
 }
 
 GT_FUNCTION(0x08BA3C50u, func_08BA3C50, Word, (Game &game, Ptr<Object_08BA3C50> self)) {
-    Ptr<Object_08BA3C50_answer> answer = 0u;
-    u32 kept_r25 = 0u;
     const Ptr<Object_088AFB34> object = self->fC;
     if (object == 0u) return object;
-    low_word_before(game, object->f0); answer = object->f0;
-    kept_r25 = answer->f4;
+    low_word_before(game, object->f0);
+    const Ptr<Object_08BA3C50_answer> answer = object->f0;
+    const u32 kept_r25 = answer->f4;
     low_word_before(game, answer);
     return call_address(game, kept_r25, {object}).v0;
 }

@@ -94,8 +94,7 @@ GT_FUNCTION(0x08A083F0u, MColorFace_getAlpha, Void, (Game &game, u32 out, u32 a1
     }
     const Ptr<Object_08A083F0_object> object = sp[1];
     if (object == 0u) gt_core_null_object_check(game);
-    const float answer = call_pointer(game, object->f0->f1B0, {object, argument_value}).f0;
-    const float value = answer;
+    const float value = call_pointer(game, object->f0->f1B0, {object, argument_value}).f0;
     (void)adhoc_new_float_object(game, address_of(sp[0]), value);
     if (out != address_of(sp[0])) gt_core_holder_reset(game, out, sp[0]);
     gt_core_holder_destroy(game, &sp[0]);
@@ -660,21 +659,19 @@ GT_FUNCTION(0x08A0B050u, func_08A0B050, Void, (Game &game, Ptr<Object_08A0B050> 
 }
 
 GT_FUNCTION(0x08A0B114u, func_08A0B114, Word, (Game &game, u32 self, u32 a1)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    for (u32 off = 0u; off < 0x10u; off += 4u) { kept_f1 = float_at(game, self + off); kept_f0 = float_at(game, a1 + off); if (off == 8u) {} if (!(kept_f1 == kept_f0)) { return 0u;  } }
+    for (u32 off = 0u; off < 0x10u; off += 4u) {
+        const float kept_f1 = float_at(game, self + off);
+        const float kept_f0 = float_at(game, a1 + off);
+        if (off == 8u) {} if (!(kept_f1 == kept_f0)) { return 0u;  } }
     return 1u;
 }
 
 GT_FUNCTION(0x08A0B180u, func_08A0B180, Word, (Game &game, u32 self, u32 a1)) {
     u32 answer = 0u;
     {
-      GT_FRAME(0x10u);
-      {
-          const u32 result = func_08A0B114(game, self, a1);
-          answer = result;
-      }
-  }
+        GT_FRAME(0x10u);
+        answer = func_08A0B114(game, self, a1);
+    }
     return (answer ^ 1u) & 0xFFu;
 }
 
@@ -712,11 +709,9 @@ GT_FUNCTION(0x08A0B9B8u, func_08A0B9B8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A0B9C4u, func_08A0B9C4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF5FD8 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF5FD8 = result;
     return result;
 }
 

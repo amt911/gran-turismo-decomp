@@ -58,11 +58,9 @@ GT_FUNCTION(0x089C40A0u, func_089C40A0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089C40ACu, func_089C40AC, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF4E90 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF4E90 = result;
     return result;
 }
 
@@ -90,11 +88,9 @@ GT_FUNCTION(0x089C4100u, func_089C4100, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089C410Cu, func_089C410C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF4E78 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF4E78 = result;
     return result;
 }
 
@@ -146,7 +142,6 @@ GT_FUNCTION(0x089C41F4u, func_089C41F4, Word, (Game &game, Ptr<Object_089771F4> 
 
 // Collects 23 option flags of a device into one mask and sends it, then sends its 22 signed levels scaled by 1/128.
 GT_FUNCTION(0x089C41FCu, func_089C41FC, Word, (Game &game, Ptr<Object_089771F4> self)) {
-    u32 returned = 0u;
     GT_FRAME(0x30);
     func_08B22630(game, address_of(self->f208));
     const u32 options = func_08A189A8(game, self + 0x240);
@@ -177,7 +172,8 @@ GT_FUNCTION(0x089C41FCu, func_089C41FC, Word, (Game &game, Ptr<Object_089771F4> 
     add(9, 0x200000);
     add(0, 0x400000);
     func_08977358(game, self, 0, mask);
-    const u32 levels = func_08A189B4(game, self + 0x240); returned = levels;
+    const u32 levels = func_08A189B4(game, self + 0x240);
+    u32 returned = levels;
     for (u32 i = 0; i != 0x16; ++i) {
         const auto level = static_cast<s16>(func_08B21590(game, levels, i));
         const u32 result = func_08977368(game, self, 0, i, hot::psp_mul(static_cast<float>(level), 0.0078125f));
@@ -220,11 +216,9 @@ GT_FUNCTION(0x089C4558u, func_089C4558, Word, (Game &game, u32 a0)) {
 }
 
 GT_FUNCTION(0x089C4560u, func_089C4560, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF4E60 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF4E60 = result;
     return result;
 }
 
@@ -483,11 +477,10 @@ GT_FUNCTION(0x089C5120u, func_089C5120, Word, (Game &game, Ptr<Object_08809BB0_1
 // render::enable(2), render::disable(0x6D), render::set_colour_from(1.0f x4), func_08AFA5C0(self + 0x188), func_089C5394(f12..f19 = 0, 0, (float)w, (float)h, 0, 0, (float)w, (float)h), render::enable(0x6D), render::disable(2), the slot 0x18 of o, q = func_08AFAA78(self + 0x188, 0) and q[8] = (float)(int)self[0x18C] * 2^-9, q[0xC] = (float)(int)self[0x190] * 2^-9; v0 = q.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x089C54B8u, func_089C54B8, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
-    u32 result = 0u;
     GT_FRAME(0x140u);
     if (signed_of(word(game, self + 0x25Cu)) <= 0) {
         const u32 pending = word(game, self + 0x18Cu);
-        result = pending;
+        u32 result = pending;
         if (signed_of(pending) > 0) (void)(result = func_08AFAC7C(game, self + 0x188u));
         return result;
     }
@@ -519,10 +512,8 @@ GT_FUNCTION(0x089C54B8u, func_089C54B8, Word, (Game &game, Ptr<Object_08809BB0_1
 
 // func_089B796C with other constants:
 GT_FUNCTION(0x089C5664u, func_089C5664, Word, (Game &game, Ptr<Object_089771F4> self)) {
-    u32 result = 0u;
-    u32 answer = 0u;
-    answer = self->f1B4; result = answer;
-    if (answer != 0u) return result;
+    const u32 result = self->f1B4;
+    if (result != 0u) return result;
     return func_08977320(game, self);
 }
 
@@ -540,9 +531,8 @@ GT_FUNCTION(0x089C5680u, func_089C5680, Void, (Game &game, u32 self, u32 value))
 }
 
 GT_FUNCTION(0x089C5700u, func_089C5700, Void, (Game &game, Ptr<Object_089C5700> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = &g_08D74FDC;
-    self->f0 = kept_v1;
+    const u32 value = &g_08D74FDC;
+    self->f0 = value;
 }
 
 GT_FUNCTION(0x089C5718u, func_089C5718, Word, (Game &game, Ptr<u32> target, u32 source)) {

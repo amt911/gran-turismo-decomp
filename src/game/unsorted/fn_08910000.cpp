@@ -380,8 +380,6 @@ GT_FUNCTION(0x08910EE0u, func_08910EE0, Void, (Game &game, Ptr<Object_08910EE0> 
 // Written out here, not through guarded_singleton: the asm sets v0 to the vtable (lui/addiu at 08910F70/74) before the
 // release call at 08910F7C, and the shared helper leaves v0 as the guard call's answer there.
 GT_FUNCTION(0x08910F04u, func_08910F04, Word, (Game &game, Ptr<Object_08910F04> self)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
     const Ptr<s8> guard = table_08D769F8;
     const Ptr<Object_08910F04_slot> slot = &g_08D76A00;
@@ -390,9 +388,10 @@ GT_FUNCTION(0x08910F04u, func_08910F04, Word, (Game &game, Ptr<Object_08910F04> 
     func_08910EE0(game, obj);
     self->f0 = obj;
     // The two relocated `lui`s (08910F34/38) leave v1 and v0 at the high half of the guard / slot addresses.
-    result = 0x08D70000u;
+    u32 result = 0x08D70000u;
     if (*guard == 0) {
-        answer = static_cast<u32>(func_08B6441C(game, guard)); result = answer;
+        const u32 answer = static_cast<u32>(func_08B6441C(game, guard));
+        result = answer;
         if (answer != 0u) {
             slot->f0 = vtable;
             result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(guard)));
@@ -892,7 +891,6 @@ GT_FUNCTION(0x08912E08u, func_08912E08, Void, (Game &game, Ptr<Object_0891126C> 
 
 GT_FUNCTION(0x08912EA4u, func_08912EA4, Word, (Game &game, Ptr<Object_08912EA4> value)) {
     u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
     // The asm's `lui $v0` leaves v0 = 0x08D70000 (high half of the slot 0x08D76A10, whose low half is positive),
     // so v0 on the guard-set exit is 0x08D70000, not the 0x08D70000 raw immediate the other singletons use.
@@ -903,7 +901,8 @@ GT_FUNCTION(0x08912EA4u, func_08912EA4, Word, (Game &game, Ptr<Object_08912EA4> 
         self->f0 = obj;
         result = 0x08D70000u;
         if (s8_at(game, &g_08D76A08) == 0) {
-            answer = static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D76A08))); result = answer;
+            const u32 answer = static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D76A08)));
+            result = answer;
             if (answer != 0u) {
                 g_08D76A10 = methods_08CC5810;
                 result = static_cast<u32>(func_08B64494(game, &g_08D76A08));

@@ -51,14 +51,14 @@ GT_FUNCTION(0x0886C0C4u, func_0886C0C4, Void, (Game &game, Ptr<Object_0886C0C4> 
 // from d[4] straight away. v0 = the last call's answer, or d + 4 * index / 1 where no call ran after those loads.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (child != 0u)`; `} else`; `} else if (index == 1u)`
 GT_FUNCTION(0x0886C12Cu, func_0886C12C, Void, (Game &game, Ptr<Object_0886B344> self, u32 index, Ptr<Object_08869CCC_1> object)) {
-    u32 answer = 0u;
     GT_FRAME(0x20u);
     self->f4->f10[index] = object;
     Ptr<Object_0886B344_object> holder = self->f4;
     const u32 old = holder->f1C[index];
     if (old != 0u) {
         call_slot(game, old, 0x2Cu, {old});
-        low_word_before(game, self->f4 + (index << 2)); answer = self->f4 + (index << 2);
+        low_word_before(game, self->f4 + (index << 2));
+        const u32 answer = self->f4 + (index << 2);
         put(game, answer + 0x1Cu, 0u);
         holder = self->f4;
     }

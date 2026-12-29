@@ -63,7 +63,6 @@ u32 rescale_and_describe(Game &game, u32 self, u32 destination, u32 transform) {
 // (+0x99 << 8 | +0x97) is stored at (word obj+0x24) +0x68 and the function tail-calls 0x088BB57C. Otherwise it returns.
 GT_FUNCTION(0x088BBE4Cu, func_088BBE4C, Word, (Game &game, Ptr<u32>, Ptr<Object_088BBA00_1> self)) {
     Ptr<Object_088BB57C> target = 0u;
-    u32 high_flag = 0u;
     {
         GT_FRAME(0x10u);
         func_088C4D28(game, self);
@@ -72,7 +71,7 @@ GT_FUNCTION(0x088BBE4Cu, func_088BBE4C, Word, (Game &game, Ptr<u32>, Ptr<Object_
         const Ptr<Object_088BB664_1> source = self->f18;
         const u32 gate = source->f98;
         if (gate == 0u) return gate;
-        high_flag = source->f97;
+        const u32 high_flag = source->f97;
         const u32 other = source->f99;
         if (high_flag == 0u && other == 0u) return other;
         target = self->f24;

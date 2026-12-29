@@ -25,7 +25,6 @@ u32 add_word(Runtime &rt, u32 address, u32 delta) {
 // `dst` = `src`, a shared-pointer assignment
 GT_FUNCTION(0x08911A20u, func_08911A20, Word, (Game &game, Ptr<Object_08911A20> src, Ptr<Object_08911A20_1> dst)) {
     u32 result = 0u;
-    u32 last_word = 0u;
     Ptr<Object_08911A20_s0> block = 0u;
     bool destroy = false;
     {
@@ -34,7 +33,7 @@ GT_FUNCTION(0x08911A20u, func_08911A20, Word, (Game &game, Ptr<Object_08911A20> 
         block = src->f4;
         if (block != 0u) add_word(game, block + 4u, 1u);
         const u32 previous = dst->f4.f0;
-        last_word = previous;
+        u32 last_word = previous;
         dst->f0 = pointer;
         const Ptr<Object_08911A20_s2> held = address_of(dst->f4);
         if (block != previous) {

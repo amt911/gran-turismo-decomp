@@ -83,7 +83,6 @@ GT_FUNCTION(0x08871338u, func_08871338, Void, (Game &game, Ptr<Object_08871338> 
 // and binds the new child to self.
 GT_FUNCTION(0x088713A4u, func_088713A4, Void, (Game &game, Ptr<Object_08871338> self, u32 flag, u32 object)) {
     Ptr<Object_088713A4_attached> child = 0u;
-    Ptr<Object_088713A4_table> table = 0u;
     u32 target = 0u;
     {
         GT_FRAME(0x20u);
@@ -112,7 +111,7 @@ GT_FUNCTION(0x088713A4u, func_088713A4, Void, (Game &game, Ptr<Object_08871338> 
         const Ptr<Object_088713A4_attached> named = named_holder->f0;
         call_virtual(game, named, 0x18u, {named, 0x08B96774u, named_holder});
         child = self->fC->f0;
-        table = child->f0;
+        const Ptr<Object_088713A4_table> table = child->f0;
         target = table->f28;
     }
     call_address(game, target, {child});

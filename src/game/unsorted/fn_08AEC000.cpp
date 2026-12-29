@@ -24,9 +24,8 @@ using namespace structured;
 // Global swaps: func_08AEC01C (0x08D41AD0 + 0x98 is the word), func_08AD9748 (0x08CDFB38), func_08AD9738
 // (0x08CDFB34): the word becomes the argument, the old one is returned.
 GT_FUNCTION(0x08AEC01Cu, func_08AEC01C, Word, (Game &game, u32 value)) {
-    u32 result = 0u;
     Ptr<Object_08AEC01C_slot> slot = &g_08D41B68;
-    result = slot->f0;
+    const u32 result = slot->f0;
     slot->f0 = value;
     return result;
 }
@@ -114,9 +113,8 @@ GT_FUNCTION(0x08AECD60u, func_08AECD60, Void, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AECEBCu, func_08AECEBC, Word, (Game &game, Ptr<Object_08AEC6F8> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f209C;
-    return self->f2098 - kept_v1;
+    const u32 value = self->f209C;
+    return self->f2098 - value;
 }
 
 GT_FUNCTION(0x08AECF9Cu, func_08AECF9C, Word, (Game &game, Ptr<Object_08AECF9C> self)) {
@@ -124,9 +122,8 @@ GT_FUNCTION(0x08AECF9Cu, func_08AECF9C, Word, (Game &game, Ptr<Object_08AECF9C> 
 }
 
 GT_FUNCTION(0x08AECFD4u, func_08AECFD4, Word, (Game &game, Ptr<Object_08AECF9C> channel)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = channel->f2094;
-    return channel + kept_v1 + 0x20A0u;
+    const u32 value = channel->f2094;
+    return channel + value + 0x20A0u;
 }
 
 // Takes the first free 0x60B0-byte entry (byte +0x38 clear) of the 0x08D41AD0 table, initialises it from the arguments and the
@@ -268,9 +265,8 @@ GT_FUNCTION(0x08AEDC78u, func_08AEDC78, Word, (Game &game, u32 index)) {
 }
 
 GT_FUNCTION(0x08AEE130u, func_08AEE130, Word, (Game &game, u32 value)) {
-    u32 result = 0u;
     Ptr<Object_08AEE130_slot> slot = &g_08D41F60;
-    result = slot->f0;
+    const u32 result = slot->f0;
     slot->f0 = value;
     return result;
 }
@@ -407,14 +403,13 @@ GT_FUNCTION(0x08AEF93Cu, func_08AEF93C, Word, (Game &game)) {
 // 0x08AEF958 (index = ?, f0 =): 0x08AEF8E4(index, sp, sp + 4) fills two words; f0 is 0.0 unless it returned non-zero and the first word is 1, in which
 // case 0x08B842AC(sp + 4)'s word, shifted right 16 (arithmetic) and converted to float, is multiplied by the float at 0x08CB6158.
 GT_FUNCTION(0x08AEF958u, func_08AEF958, Float, (Game &game, u32 index)) {
-    float kept_f1 = 0.0f;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08AEF8E4_1, local_0, 0u);
     GT_LOCAL(Object_08AEF8E4_2, local_4, 4u);
     const u32 found = func_08AEF8E4(game, index, &local_0, &local_4);
     if (found != 0u && local_0.f0 == 1u) {
         const u32 scaled = func_08B842AC(game, local_4.f0);
-        kept_f1 = static_cast<float>(static_cast<s32>(scaled) >> 16);
+        const float kept_f1 = static_cast<float>(static_cast<s32>(scaled) >> 16);
         return hot::psp_mul(kept_f1, g_08CB6158);
     }
     return 0.0f;
@@ -436,7 +431,6 @@ GT_FUNCTION(0x08AEFA40u, func_08AEFA40, Float, (Game &game, u32 index, u32 table
 // 0x08D41AD0 + 0x3A4 + 2 * ((first << 5) + second) (first = sp + 0, second = sp + 4) is converted to float and multiplied by the float at
 // 0x08CB6160.
 GT_FUNCTION(0x08AEFA5Cu, func_08AEFA5C, Float, (Game &game, u32 index)) {
-    float kept_f1 = 0.0f;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08AEF8E4_1, local_0, 0u);
     GT_LOCAL(Object_08AEF8E4_2, local_4, 4u);
@@ -445,7 +439,7 @@ GT_FUNCTION(0x08AEFA5Cu, func_08AEFA5C, Float, (Game &game, u32 index)) {
         const u32 first = local_0.f0;
         const u32 second = local_4.f0;
         const Ptr<Object_08AEFA5C_entry> entry = &g_08D41AD0 + ((first << 5) + second) * 2u;
-        kept_f1 = static_cast<float>(static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(entry->f3A4)))));
+        const float kept_f1 = static_cast<float>(static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(entry->f3A4)))));
         return hot::psp_mul(kept_f1, g_08CB6160);
     }
     return 0.0f;

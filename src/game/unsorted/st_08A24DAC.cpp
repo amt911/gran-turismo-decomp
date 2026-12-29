@@ -92,9 +92,8 @@ GT_FUNCTION(0x08A24DACu, func_08A24DAC, Word, (Game &game, Ptr<Object_08A24D04> 
 
 // Constructor: runs the base 0x08B28DCC(object) and clears the fields from +0x28 to +0x34.
 GT_FUNCTION(0x08A26D30u, func_08A26D30, Word, (Game &game, Ptr<Object_08A26D30> object)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
-    result = func_08B28DCC(game, address_of(object->f0));
+    const u32 result = func_08B28DCC(game, address_of(object->f0));
     object->f0.f28.fC = 0u;
     object->f0.f28.f0 = 0u;
     put8(game, object + 0x2Cu, 0u);

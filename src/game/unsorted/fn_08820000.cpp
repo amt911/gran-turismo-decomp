@@ -350,10 +350,9 @@ GT_FUNCTION(0x08822184u, func_08822184, Word, (Game &game, u32 self)) {
 
 // func_088221BC(this) -> this, after func_08A53224(this, &(the word at 0x08CE2B14)) with the word copied to a frame.
 GT_FUNCTION(0x088221BCu, func_088221BC, Void, (Game &game, u32 self)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x20u);
-    kept_v1 = g_08CE2B14;
-    put(game, frame.at(0u), kept_v1);
+    const u32 value = g_08CE2B14;
+    put(game, frame.at(0u), value);
     func_08A53224(game, self, frame.at(0u));
 }
 

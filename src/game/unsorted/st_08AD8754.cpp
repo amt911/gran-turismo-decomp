@@ -19,10 +19,9 @@ using namespace structured;
 // at `needle` is zero; answers the last result, with the last byte tested in v1.
 GT_FUNCTION(0x08AD8754u, func_08AD8754, Word, (Game &game, Ptr<s8> current, Ptr<u8> needle)) {
     GT_FRAME(0x10u);
-    u32 byte = 0u;
     for (;;) {
         current = func_08AD85F0(game, current, needle, text_08C9089C, text_08C908A0);
-        byte = static_cast<u32>(*current);
+        u32 byte = static_cast<u32>(*current);
         if (byte == 0u) break;
         byte = static_cast<u32>(s8(*needle));
         if (byte != 0u) break;

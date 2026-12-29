@@ -100,26 +100,24 @@ GT_FUNCTION(0x08A66204u, func_08A66204, Word, (Game &game)) {
 
 // Constructor of self: class byte 0x24 at +4 (rest of word cleared), vtable 0x08CD2E30 at +0, member +8 constructed by 0x08A75D04, +0x14 cleared.
 GT_FUNCTION(0x08A66DB8u, func_08A66DB8, Word, (Game &game, Ptr<Object_08A66D6C> self, u32 src)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     put8(game, self + 4u, 0x24u);
     const u32 flags = self->f4 & 0xFFu;
     self->f0 = methods_08CD2E30;
     self->f4 = flags;
-    result = func_08A75D04(game, address_of(self->f8), src);
+    const u32 result = func_08A75D04(game, address_of(self->f8), src);
     put(game, self + 0x14u, 0u);
     return result;
 }
 
 // Constructor of self: class byte 0x26 at +4 (rest of word cleared), vtable 0x08CD2E80 at +0, member +8 constructed by 0x08A75D04, +0x14 cleared.
 GT_FUNCTION(0x08A67074u, func_08A67074, Word, (Game &game, Ptr<Object_08A67074> self, u32 src)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     put8(game, self + 4u, 0x26u);
     const u32 flags = self->f4 & 0xFFu;
     self->f0 = methods_08CD2E80;
     self->f4 = flags;
-    result = func_08A75D04(game, address_of(self->f8), src);
+    const u32 result = func_08A75D04(game, address_of(self->f8), src);
     put(game, self + 0x14u, 0u);
     return result;
 }

@@ -117,11 +117,9 @@ GT_FUNCTION(0x08A38A38u, func_08A38A38, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A38A40u, func_08A38A40, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6768 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6768 = result;
     return result;
 }
 
@@ -131,18 +129,15 @@ GT_FUNCTION(0x08A38A64u, func_08A38A64, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A38B14u, func_08A38B14, Void, (Game &game, Ptr<Object_08A38B14> self)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f0 = self->f18;
-    kept_f1 = self->f1C;
+    float kept_f0 = self->f18;
+    const float kept_f1 = self->f1C;
     self->f40 = 0u;
     kept_f0 = kept_f0 - kept_f1;
     self->f20 = bits_of(kept_f0);
 }
 
 GT_FUNCTION(0x08A38BD4u, func_08A38BD4, Void, (Game &game, Ptr<Object_08A38BD4> self)) {
-    float kept_f0 = 0.0f;
-    kept_f0 = self->f20;
+    const float kept_f0 = self->f20;
     self->f2C = bits_of(kept_f0);
 }
 
@@ -373,11 +368,9 @@ GT_FUNCTION(0x08A398BCu, func_08A398BC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A398C4u, func_08A398C4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6784 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6784 = result;
     return result;
 }
 
@@ -583,11 +576,9 @@ GT_FUNCTION(0x08A3A2D8u, func_08A3A2D8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A3A2E0u, func_08A3A2E0, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF67A0 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF67A0 = result;
     return result;
 }
 
@@ -800,7 +791,6 @@ GT_FUNCTION(0x08A3B1E0u, func_08A3B1E0, Word, (Game &game, u32 out)) {
 // new one, 0x08A5B930 drops the old), then registers handlers on the object: one 0x08B8850C call, 18 name/handler pairs through 0x08B87108
 // and four name/handler/handler triples through 0x08B878E8. v0 = the last call's result.
 GT_FUNCTION(0x08A3B5CCu, func_08A3B5CC, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    u32 result = 0u;
     static const u32 pairs[][2] = {
         {text_08CAD590, 0x08A3BD88u},
         {text_08CAD598, 0x08A3ABF4u},
@@ -839,7 +829,7 @@ GT_FUNCTION(0x08A3B5CCu, func_08A3B5CC, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, replacement);
-    result = func_08B8850C(game, self, &g_08CF6F14, 0x08A3B1E0u);
+    u32 result = func_08B8850C(game, self, &g_08CF6F14, 0x08A3B1E0u);
     for (const auto &entry : pairs) result = func_08B87108(game, self, entry[0], entry[1]);
     for (const auto &entry : triples) result = func_08B878E8(game, self, entry[0], entry[1], entry[2]);
     return result;

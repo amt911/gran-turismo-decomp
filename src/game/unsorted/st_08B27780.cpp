@@ -190,10 +190,9 @@ GT_FUNCTION(0x08B2A330u, func_08B2A330, Void, (Game &game, u32 a0, u32, u32 buff
     u32 other = a0 + a4;
     if (count == 0u) return;
     const u32 end = buffer + count;
-    u32 taken = 0u;
     do {
         const u32 kept = *Ptr<u8>{buffer};
-        taken = *Ptr<u8>{other};
+        const u32 taken = *Ptr<u8>{other};
         *Ptr<u8>{buffer} = taken;
         *Ptr<u8>{other} = kept;
         ++buffer;
@@ -212,10 +211,9 @@ GT_FUNCTION(0x08B2A370u, func_08B2A370, Void, (Game &game, u32 base, u32 high, P
 // With t0 = 0 tail-jumps to 0x08C4FD3C with the callback 0x08B2A3D0; otherwise keeps (a3, t0) on the stack and gives their address to
 // 0x08C4FD6C with the same callback.
 GT_FUNCTION(0x08B2A3ECu, func_08B2A3EC, Void, (Game &game, Ptr<u8> first, u32 second, Ptr<Object_08B1EDE8> third, u32 context, u32 extra)) {
-    Ptr<Object_08C4FD6C_4> pair = 0u;
     {
         GT_FRAME(0x20u);
-        pair = frame.at(0u);
+        const Ptr<Object_08C4FD6C_4> pair = frame.at(0u);
         if (extra != 0u) {
             put(game, frame.at(0u), context);
             put(game, frame.at(4u), extra);

@@ -35,11 +35,9 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08AF80A8u, func_08AF80A8, Void, (Game &game, Ptr<Object_08AF80A8> self, Ptr<Object_08AF7FF8_1> object)) {
-    Ptr<u8> answer = 0u;
-    Ptr<float> kept_v1 = 0u;
-    kept_v1 = object->fC;
-    self->f4 = kept_v1;
-    answer = object->f10;
+    const Ptr<float> inner = object->fC;
+    self->f4 = inner;
+    const Ptr<u8> answer = object->f10;
     self->f8 = answer;
 }
 
@@ -257,10 +255,9 @@ GT_FUNCTION(0x08AF88C4u, func_08AF88C4, Word, (Game &game, Ptr<Object_08AF88C4> 
 // render::keep_view() for tracks flagged +0x28 bit 1 — and resumes this's voice +0x94 (func_08B537C4) when
 // +0xC is set.
 GT_FUNCTION(0x08AF8904u, func_08AF8904, Void, (Game &game, Ptr<Object_088853F0_1> self, Ptr<Object_08AF7FF8_1> a1)) {
-    u32 answer = 0u;
     const Ptr<Object_08AF7FF8_1> track = a1 != 0u ? a1 : Ptr<Object_08AF7FF8_1>(self->f68);
     if (track == g_08D471B8) {
-          // the value compared with
+        // the value compared with
         return;
     }
     {
@@ -272,7 +269,7 @@ GT_FUNCTION(0x08AF8904u, func_08AF8904, Void, (Game &game, Ptr<Object_088853F0_1
         self->fAC = stamp;
         if ((track->f28 & 2u) != 0u) (void)render::keep_view(game);
     }
-    answer = self->fC;
+    const u32 answer = self->fC;
     if (answer == 0u) return;
     const Ptr<Object_08B531B4> voice = self->f94;
     if (voice != 0u) func_08B537C4(game);
@@ -1047,16 +1044,12 @@ GT_FUNCTION(0x08AFAB80u, func_08AFAB80, Word, (Game &game, Ptr<Object_08AFA874> 
 // 0x08AFABF4: build a record at a1: pointer self + 0x2C, zeroes at +4/+8, and the integer interpretations of the
 // words at self + 8/+4 (taken as ints, converted to float) at +0x10/+0x0C.
 GT_FUNCTION(0x08AFABF4u, func_08AFABF4, Word, (Game &game, Ptr<Object_08AFA3F0> self, Ptr<Object_08AFABF4_1> out)) {
-    float kept_f0 = 0.0f;
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
     out->f0 = address_of(self->f2C);
-    kept_f0 = self->f8;
-    kept_f1 = self->f4;
+    const float kept_f0 = self->f8;
+    const float kept_f1 = self->f4;
     out->f4 = 0u;
-    kept_f2 = static_cast<float>(static_cast<s32>(bits_of(kept_f0)));
-    kept_f3 = static_cast<float>(static_cast<s32>(bits_of(kept_f1)));
+    const float kept_f2 = static_cast<float>(static_cast<s32>(bits_of(kept_f0)));
+    const float kept_f3 = static_cast<float>(static_cast<s32>(bits_of(kept_f1)));
     out->f8 = 0u;
     out->f10 = bits_of(kept_f2);
     out->fC = bits_of(kept_f3);
@@ -1335,9 +1328,8 @@ GT_FUNCTION(0x08AFBCD8u, func_08AFBCD8, Word, (Game &game, Ptr<Object_08AFBCD8> 
 
 // 0x08AFBD10: 0x08B568DC(this + 0x10); then the byte at +0x50 is cleared; v0 is the callee's.
 GT_FUNCTION(0x08AFBD10u, func_08AFBD10, Word, (Game &game, Ptr<Object_08AFBD10> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
-    result = render::load_matrix(game, self + 0x10u);
+    const u32 result = render::load_matrix(game, self + 0x10u);
     self->f50 = static_cast<u8>(0u);
     return result;
 }

@@ -160,7 +160,6 @@ GT_FUNCTION(0x08874820u, func_08874820, Word, (Game &game, Ptr<Object_088737EC> 
     put8(game, prefix_buffer, 0u);
     s32 colon = -1;
     s32 percent = -1;
-    s32 length = 0;
     s32 body_start = 0;
     s32 middle = 0;
     if (*spec != 0u) {
@@ -173,7 +172,7 @@ GT_FUNCTION(0x08874820u, func_08874820, Word, (Game &game, Ptr<Object_088737EC> 
             ++index;
             ch = spec[index];
         } while (ch != 0u);
-        length = index;
+        const s32 length = index;
         if (colon >= 0) {
             gt_libc_memcpy(game, prefix_buffer, spec, static_cast<u32>(colon));
             put8(game, frame.at(8u + static_cast<u32>(colon)), 0u);
@@ -248,10 +247,9 @@ GT_FUNCTION(0x08874FC4u, func_08874FC4, Word, (Game &game, Ptr<Object_08874FC4> 
 // func_08874FE8 (a0 = out, a1 = value): func_08B62344(0x858) allocates the block, func_088765D4(block, a1) stores the
 // value in it, and the block is written to *out afterwards; v0 is the constructor's answer.
 GT_FUNCTION(0x08874FE8u, func_08874FE8, Word, (Game &game, Ptr<Object_08874FE8> out, u32 value)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_088765D4> block = static_cast<u32>(func_08B62344(game, 0x858u));
-    result = func_088765D4(game, block, value);
+    const u32 result = func_088765D4(game, block, value);
     out->f0 = block;
     return result;
 }
@@ -366,17 +364,16 @@ GT_FUNCTION(0x088756C0u, func_088756C0, Void, (Game &)) {
 
 GT_FUNCTION(0x088756C8u, func_088756C8, Word, (Game &game, Ptr<Object_088756C8> self)) {
     u32 answer_2 = 0u;
-    u32 answer = 0u;
-    Ptr<Object_088756C8_kept_v1> kept_v1 = 0u;
-    kept_v1 = self->f0;
+    const Ptr<Object_088756C8_kept_v1> inner = self->f0;
     GT_FRAME(0x10u);
-    low_word_before(game, word(game, kept_v1 + 0x20u)); answer = word(game, kept_v1 + 0x20u);
+    low_word_before(game, word(game, inner + 0x20u));
+    const u32 answer = word(game, inner + 0x20u);
     {
-                                                                                          u32 target = answer;
-                                                                                          const GuestResult result = call_pointer(game, target, {self});
-                                                                                          answer_2 = result.v0;
-                                                                                      }
-    return answer_2 + (1u);
+        u32 target = answer;
+        const GuestResult result = call_pointer(game, target, {self});
+        answer_2 = result.v0;
+    }
+    return answer_2 + 1u;
 }
 
 // 0x088757B0 (owner = an object, qualifier_argument = a value): examines 0x088756F0(owner, 0x08C9FF90, qualifier_argument); a nonzero answer goes to
@@ -559,7 +556,6 @@ GT_FUNCTION(0x08876850u, func_08876850, Word, (Game &game, Ptr<Object_08875974> 
     put8(game, head, 0u);
     u32 middle_len = 0u;
     u32 after_colon = 0u;
-    u32 length = 0u;
     s32 colon = -1;
     s32 percent = -1;
     u32 start = 0u;
@@ -567,7 +563,7 @@ GT_FUNCTION(0x08876850u, func_08876850, Word, (Game &game, Ptr<Object_08875974> 
     if (c != 0) {
         colon = -1;
         percent = -1;
-        length = 0u;
+        u32 length = 0u;
         for (;;) {
             if (c == 0x3A) {
                 colon = static_cast<s32>(length);

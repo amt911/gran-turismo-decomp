@@ -111,14 +111,13 @@ GT_FUNCTION(0x08BD44C4u, func_08BD44C4, Word, (Game &game, Ptr<Object_08BD343C> 
         return func_08AF2978(game, context, record, scale);
     }
     const Ptr<u16> answer_2 = func_08909A28(game, lock);
-    const Ptr<u16> first = answer_2;
     const u32 second = func_08909A38(game, lock);
     put(game, frame.at(0x10u), context);
     put(game, frame.at(0x14u), record);
     put(game, frame.at(0x18u), saved_result);
     put(game, frame.at(0x1Cu), fifth);
     put(game, frame.at(0x20u), value_six);
-    func_08BD32F8(game, frame.at(0x40u), first, second, frame.at(0x10u));
+    func_08BD32F8(game, frame.at(0x40u), answer_2, second, frame.at(0x10u));
     put(game, frame.at(0x24u), word(game, frame.at(0x40u)));
     put(game, frame.at(0x28u), word(game, frame.at(0x44u)));
     put(game, frame.at(0x2Cu), word(game, frame.at(0x48u)));

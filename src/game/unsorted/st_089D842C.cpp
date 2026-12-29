@@ -92,7 +92,6 @@ GT_FUNCTION(0x089DA4E0u, func_089DA4E0, Float, (Game &game, Ptr<Object_089D83F4>
 // Static constructor / destructor of this unit: (selector, id). Only id 0xFFFF does anything; selector 1 builds the statics
 // and registers the twelve named entries, selector 0 destroys them.
 GT_FUNCTION(0x089DA994u, func_089DA994, Word, (Game &game, u32 selector, u32 id)) {
-    u32 result = 0u;
     {
         GT_FRAME(0x70u);
         if (selector == 1u) {
@@ -104,7 +103,7 @@ GT_FUNCTION(0x089DA994u, func_089DA994, Word, (Game &game, u32 selector, u32 id)
             for (u32 index = 0u; index < 11u; ++index)
                 put(game, kTable + index * 8u, word(game, data_08C8CC28 - index * 4u));
             func_08B2095C(game, &g_08CF53F8, kTable, 11u);
-            result = func_0897D534(game, &g_08CF530C, text_08CA7434, 0x089DC0ECu, 0x089DB78Cu);
+            u32 result = func_0897D534(game, &g_08CF530C, text_08CA7434, 0x089DC0ECu, 0x089DB78Cu);
 
             struct Registration {
                 u32 name;

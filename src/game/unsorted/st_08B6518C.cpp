@@ -48,7 +48,6 @@ using namespace st_08B6518C;
 // +0x14 zero, +0x18 = the pointer (or 0x08B64CC0() when it is null) and the two 0x100-byte buffers at +0x1D and +0x11D zeroed
 // with guest::memset, with the bytes at +0x1C and +0x21D cleared. Returns the last memset's answer (v0).
 GT_FUNCTION(0x08B6518Cu, func_08B6518C, Word, (Game &game, Ptr<Object_08B64CD0> self, u32 inherited, u32 pointer, u32 a3, u32 a4)) {
-    u32 result = 0u;
     const bool flagged = (a3 & 0xFFu) != 0u;
     const bool word_at_four = a4 != 0u;
     GT_FRAME(0x10u);
@@ -67,7 +66,7 @@ GT_FUNCTION(0x08B6518Cu, func_08B6518C, Word, (Game &game, Ptr<Object_08B64CD0> 
     }
     gt_libc_memset(game, address_of(self->f1D), 0u, 0x100u);
     self->f1C = 0u;
-    result = gt_libc_memset(game, address_of(self->f11D), 0u, 0x100u);
+    const u32 result = gt_libc_memset(game, address_of(self->f11D), 0u, 0x100u);
     self->f21D = 0u;
     return result;
 }

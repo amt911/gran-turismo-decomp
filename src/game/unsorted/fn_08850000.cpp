@@ -325,7 +325,6 @@ GT_FUNCTION(0x08852BB0u, func_08852BB0, Word, (Game &game, u32 text, Ptr<Object_
 
 // The byte accessor of field +0x129, with the registers carried from call to call.
 GT_FUNCTION(0x08852CB4u, func_08852CB4, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852CB4_3> holder)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {
@@ -340,7 +339,8 @@ GT_FUNCTION(0x08852CB4u, func_08852CB4, Word, (Game &game, u32 text, Ptr<Object_
         if (subject == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08852CB4_table> table = subject->f0;
         const u32 target = table->f3C;
-        const u32 value = call_pointer(game, target, {subject}).v0; result = value;
+        const u32 value = call_pointer(game, target, {subject}).v0;
+        const u32 result = value;
         object->f129 = static_cast<u8>(value);
         return result;
     }
@@ -354,7 +354,7 @@ GT_FUNCTION(0x08852CB4u, func_08852CB4, Word, (Game &game, u32 text, Ptr<Object_
     const u32 value = object->f129;
     adhoc_new_integer_object(game, address_of(local_0), value);
     const u32 temporary = local_0;
-     // loaded in the branch's delay slot: set on both paths
+    // loaded in the branch's delay slot: set on both paths
     if (text != address_of(local_0)) gt_core_holder_reset(game, text, temporary);
     return gt_core_holder_destroy(game, &local_0);
 }

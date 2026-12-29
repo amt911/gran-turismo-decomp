@@ -19,27 +19,26 @@ using namespace structured;
 // Index of the first 16-byte entry of the array that starts at the word at self+0x14 (length (word at self+0x18 - start) >> 4) with a
 // zero byte at +9; -1 when there is none. Returns through v0 (v1 is the last loop offset, as the asm leaves it).
 GT_FUNCTION(0x08B38074u, func_08B38074, Word, (Game &game, Ptr<Object_08B37B34> self)) {
-    u32 kept_v1 = 0u;
+    u32 value = 0u;
     const Ptr<Object_08B37E30_begin> begin = pointer_cast<Object_08B37E30_begin>(self->f14.f0);
     const u32 end = self->f14.f4;
     const u32 count = static_cast<u32>(static_cast<s32>((end - begin)) >> 4u);
     u32 index = 0u;
     while (index < count) {
-        kept_v1 = begin[index].f9;
-        if (kept_v1 == 0u) {
+        value = begin[index].f9;
+        if (value == 0u) {
             return index;
         }
         ++index;
     }
-    kept_v1 = index << 4;
+    value = index << 4;
     return 0xFFFFFFFFu;
 }
 
 GT_FUNCTION(0x08B3883Cu, func_08B3883C, Word, (Game &game, u32 initialize, u32 priority)) {
-    u32 result = 0u;
     // Static constructor / destructor of the global holder, chosen by the first argument.
     if (initialize == 1) {
-        result = 0xFFFFu;
+        u32 result = 0xFFFFu;
         if (priority == 0xFFFFu) {
             result = methods_08CDA8E8;
             g_08D694D4 = methods_08CDA8E8;
@@ -93,7 +92,6 @@ GT_FUNCTION(0x08B38A14u, func_08B38A14, Word, (Game &game, Ptr<Object_08B388FC> 
 
 // func_08B38C78 with other constants:
 GT_FUNCTION(0x08B38C00u, func_08B38C00, Word, (Game &game, Ptr<Object_08B38C00> self, u32 half, Ptr<Object_08B38C00_2> object, Ptr<Object_08B38C00_3> a3)) {
-    u32 result = 0u;
     const Ptr<Object_08B38C00_first> first = object->f4;
     const Ptr<Object_08B38C00_second> second = a3->f4;
     self->f0 = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
@@ -103,7 +101,7 @@ GT_FUNCTION(0x08B38C00u, func_08B38C00, Word, (Game &game, Ptr<Object_08B38C00> 
     self->fC = methods_08CDA8E8;
     self->f14.f0 = methods_08CDA8F8;
     self->f14.f4 = pointer_cast<Object_08B38C00>(first);
-    result = methods_08CDA8E8;
+    u32 result = methods_08CDA8E8;
     if (first != 0u) {
         const u32 count = first->f4 + 1u;
         first->f4 = count;

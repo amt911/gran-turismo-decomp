@@ -16,7 +16,6 @@ using namespace structured;
 // Byte accessor: a0 = text holder, count = direction (> 0 writes), a3 = object holder.
 // Writes the byte at object + 0x143 from the virtual accessor when writing, else reads it into a new integer object.
 GT_FUNCTION(0x0885228Cu, func_0885228C, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_0885228C_3> holder)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     if (signed_of(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
@@ -28,7 +27,8 @@ GT_FUNCTION(0x0885228Cu, func_0885228C, Word, (Game &game, u32 text, Ptr<Object_
         const Ptr<Object_0885228C_object> object = CarParameter_selected_block_address(game, container);
         const u32 subject = holder->f0;
         if (subject == 0u) gt_core_null_object_check(game);
-        const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0; result = value;
+        const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0;
+        const u32 result = value;
         object->f143 = value;
         return result;
     }

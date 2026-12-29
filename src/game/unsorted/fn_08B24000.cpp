@@ -344,8 +344,7 @@ GT_FUNCTION(0x08B24A2Cu, func_08B24A2C, Void, (Game &game, Ptr<Object_08B249A4> 
 
 // Resets the state fields; the field at +0x14 becomes 1.
 GT_FUNCTION(0x08B24A3Cu, func_08B24A3C, DoubleWord, (Game &game, Ptr<Object_08B24A3C> self)) {
-    u64 result = 0u;
-    result = pair(self->f10, 1u);
+    const u64 result = pair(self->f10, 1u);
     self->f14 = 1u;
     self->fC = 0u;
     self->f10 = 0u;
@@ -675,49 +674,41 @@ GT_FUNCTION(0x08B273CCu, func_08B273CC, Void, (Game &game, Ptr<Object_08B272A0> 
 }
 
 GT_FUNCTION(0x08B2740Cu, func_08B2740C, Void, (Game &game, Ptr<Object_08B272A0> compressor, u32 index)) {
-    u32 kept_v1 = 0u;
     const Ptr<Object_08B26C84> entry = compressor->f40 + index * 16u;
-    kept_v1 = entry->f0 + 1u;
-    entry->f0 = kept_v1;
+    const u32 value = entry->f0 + 1u;
+    entry->f0 = value;
 }
 
 GT_FUNCTION(0x08B27428u, func_08B27428, Void, (Game &game, Ptr<Object_08B272A0> compressor, u32 distance_class)) {
-    u32 kept_v1 = 0u;
     const Ptr<Object_08B26C84> entry = compressor->f48 + distance_class * 16u;
-    kept_v1 = entry->f0 + 1u;
-    entry->f0 = kept_v1;
+    const u32 value = entry->f0 + 1u;
+    entry->f0 = value;
 }
 
 GT_FUNCTION(0x08B27444u, func_08B27444, Void, (Game &game, Ptr<Object_08B272A0> self, u32 index)) {
-    u32 kept_v1 = 0u;
     const Ptr<Object_08B26C84> entry = self->f50 + index * 16u;
-    kept_v1 = entry->f0 + 1u;
-    entry->f0 = kept_v1;
+    const u32 value = entry->f0 + 1u;
+    entry->f0 = value;
 }
 
 GT_FUNCTION(0x08B27460u, func_08B27460, Void, (Game &game, Ptr<Object_08B272A0> self)) {
-    Ptr<Object_08B27460_answer> answer = 0u;
-    answer = self->f34;
+    const Ptr<Object_08B27460_answer> answer = self->f34;
     self->f3E = 0u;
     self->f38 = answer;
     self->f3C = 0u;
 }
 
 GT_FUNCTION(0x08B27474u, func_08B27474, Void, (Game &game, Ptr<Object_08B272A0> self, u32 value)) {
-    Ptr<Object_08B27460_answer> answer = 0u;
-    Ptr<Object_08B27460_answer> kept_v1 = 0u;
-    answer = self->f38;
-    kept_v1 = answer + 1u;
+    const Ptr<Object_08B27460_answer> answer = self->f38;
+    const Ptr<Object_08B27460_answer> inner = answer + 1u;
     answer->f0 = value;
-    self->f38 = kept_v1;
+    self->f38 = inner;
 }
 
 GT_FUNCTION(0x08B27684u, func_08B27684, Void, (Game &game, Ptr<Object_08B272A0> self)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
-    answer = self->f3E;
+    const u32 answer = self->f3E;
     if (answer == 0u) return;
-    answer_2 = self->f3C;
+    const u32 answer_2 = self->f3C;
     call_address(game, answer_2 != 0u ? 0x08B275A4u : 0x08B27488u, {self});
 }
 

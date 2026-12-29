@@ -418,7 +418,6 @@ GT_FUNCTION(0x089AD9FCu, MRenderContext_getCursorProject, Void, (Game &game, u32
 // 0x089ADA98: build a handle at sp+8, unwrap it through 0x089AA5A0, release it, and when non-null build the result at
 // sp+4 through 0x08969188 and store it.
 GT_FUNCTION(0x089ADA98u, MRenderContext_getPrelightWidget, Word, (Game &game, u32 destination, u32 source)) {
-    u32 result = 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, handle_slot, 8u);
@@ -427,7 +426,7 @@ GT_FUNCTION(0x089ADA98u, MRenderContext_getPrelightWidget, Word, (Game &game, u3
     const Ptr<Object_08809BB0_1> handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 inner = func_089AA5A0(game, handle);
-    result = gt_core_holder_destroy(game, &handle_slot);
+    const u32 result = gt_core_holder_destroy(game, &handle_slot);
     if (inner == 0u) return result;
     local_0 = inner;
     func_08969188(game, &result_slot, address_of(local_0));
@@ -483,10 +482,10 @@ GT_FUNCTION(0x089AE3C4u, func_089AE3C4, Void, (Game &game, Ptr<Object_089A8CA8> 
     gt_core_holder_destroy(game, address_of(self->fB8));
     gt_core_holder_destroy(game, address_of(self->f68));
     for (u32 offset = 0x54u; offset >= 0x40u; offset -= 4u) {
-                                                                Ptr<Object_089AE3C4_slot> slot = self + offset;
-                                                                const u32 held = slot->f0;
-                                                                if (held != 0u) gt_core_object_release_weak(game, held);
-                                                            }
+        Ptr<Object_089AE3C4_slot> slot = self + offset;
+        const u32 held = slot->f0;
+        if (held != 0u) gt_core_object_release_weak(game, held);
+    }
     {
         Ptr<Object_089AE3C4_vector> vector = address_of(self->f30);
         u32 scratch = frame.at(2u);

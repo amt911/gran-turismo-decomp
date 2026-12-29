@@ -470,22 +470,18 @@ GT_FUNCTION(0x088F6314u, func_088F6314, Void, (Game &game, u32 dst, u32 src)) {
 
 // func_088F6804 with other constants:
 GT_FUNCTION(0x088F6348u, func_088F6348, Void, (Game &game, Ptr<Vector3> dst, Ptr<Vector3> src, float scale)) {
-    float kept_f0 = 0.0f;
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
     const float dx = dst->x;
     const float dy = dst->y;
     const float dz = dst->z;
-    kept_f0 = hot::psp_mul(src->x, scale);
-    kept_f1 = dx + kept_f0;
+    float kept_f0 = hot::psp_mul(src->x, scale);
+    const float kept_f1 = dx + kept_f0;
     bits(dst->x) = bits_of(kept_f1);
     kept_f0 = hot::psp_mul(scale, src->y);
-    kept_f2 = dy + kept_f0;
+    const float kept_f2 = dy + kept_f0;
     bits(dst->y) = bits_of(kept_f2);
     kept_f0 = src->z;
     const float next_f0 = hot::psp_mul(scale, kept_f0);
-    kept_f3 = dz + next_f0;
+    const float kept_f3 = dz + next_f0;
     bits(dst->z) = bits_of(kept_f3);
 }
 
@@ -501,15 +497,14 @@ GT_FUNCTION(0x088F6388u, func_088F6388, Void, (Game &game, Ptr<Vector3> out, Ptr
 }
 
 GT_FUNCTION(0x088F64D4u, func_088F64D4, Void, (Game &game, u32 self, float kOne)) {
-    float kept_f0 = 0.0f;
-    for (u32 offset = 0u; offset < 0xCu; offset += 4u) { kept_f0 = float_at(game, self + offset); if (kOne < kept_f0) put(game, self + offset, bits_of(kOne)); }
+    for (u32 offset = 0u; offset < 0xCu; offset += 4u) {
+        const float kept_f0 = float_at(game, self + offset);
+        if (kOne < kept_f0) put(game, self + offset, bits_of(kOne)); }
 }
 
 // 0x088F6518: fills the parameter block at a0 with the constants of the original (bit patterns: 9.8 at +0, then +4..+0x20), then calls
 // 0x08B662C4 and 0x08B66524 with f12 = 0x3F860A92 each; their results go to +0x24 and +0x28.
 GT_FUNCTION(0x088F6518u, func_088F6518, Void, (Game &game, Ptr<Object_088F6518> self)) {
-    float answer_2 = 0.0f;
-    float answer = 0.0f;
     GT_FRAME(0x10u);
     self->f0 = 0x411CCCCDu;
     self->f4 = 0x3F978D50u;
@@ -521,16 +516,10 @@ GT_FUNCTION(0x088F6518u, func_088F6518, Void, (Game &game, Ptr<Object_088F6518> 
     self->f1C = 0x3F800000u;
     self->f20 = 0x42700000u;
     const float next_f0 = std::bit_cast<float>(0x3F860A92u);
-    {
-        const float result = func_08B662C4(game, next_f0);
-        answer = result;
-    }
+    const float answer = func_08B662C4(game, next_f0);
     self->f24 = answer;
     const float next_f0_2 = std::bit_cast<float>(0x3F860A92u);
-    {
-        const float result = func_08B66524(game, next_f0_2);
-        answer_2 = result;
-    }
+    const float answer_2 = func_08B66524(game, next_f0_2);
     self->f28 = answer_2;
 }
 
@@ -590,22 +579,18 @@ GT_FUNCTION(0x088F67C0u, func_088F67C0, Float, (Game &game, Ptr<Object_088F67C0>
 
 // Adds f12 times the vector at a1 to the vector at a0 (x, y, z floats). f12 ends as f12 * z of the source.
 GT_FUNCTION(0x088F6804u, func_088F6804, Void, (Game &game, Ptr<Vector3> dst, Ptr<Vector3> src, float scale)) {
-    float kept_f0 = 0.0f;
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
     const float dx = dst->x;
     const float dy = dst->y;
     const float dz = dst->z;
-    kept_f0 = hot::psp_mul(src->x, scale);
-    kept_f1 = dx + kept_f0;
+    float kept_f0 = hot::psp_mul(src->x, scale);
+    const float kept_f1 = dx + kept_f0;
     bits(dst->x) = bits_of(kept_f1);
     kept_f0 = hot::psp_mul(scale, src->y);
-    kept_f2 = dy + kept_f0;
+    const float kept_f2 = dy + kept_f0;
     bits(dst->y) = bits_of(kept_f2);
     kept_f0 = src->z;
     const float next_f0 = hot::psp_mul(scale, kept_f0);
-    kept_f3 = dz + next_f0;
+    const float kept_f3 = dz + next_f0;
     bits(dst->z) = bits_of(kept_f3);
 }
 

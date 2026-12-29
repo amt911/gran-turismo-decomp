@@ -52,10 +52,9 @@ using namespace st_08AAE250;
 
 // a0 = the object: releases the weak reference at +0xC through 0x08A5B930 and clears the field.
 GT_FUNCTION(0x08AAE250u, func_08AAE250, Word, (Game &game, Ptr<Object_08AAE250> self)) {
-    Ptr<Object_08AAE5F0> result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_08AAE5F0> weak = self->fC;
-    result = weak;
+    Ptr<Object_08AAE5F0> result = weak;
     if (weak != 0u) result = gt_core_object_release_weak(game, weak);
     self->fC = 0u;
     return result;

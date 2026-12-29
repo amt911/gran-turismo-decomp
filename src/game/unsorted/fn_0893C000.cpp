@@ -221,8 +221,6 @@ GT_FUNCTION(0x0893CF04u, func_0893CF04, Void, (Game &game, Ptr<Car> self)) {
 // Float table lookup: the entry for a1 >> 1 at self holds floats at +0x1384 (first) and +0x28 (second). When first is nonzero,
 // second -= first * (1 - 0x08B499B8(0x08B4A430(a1-float, first))). Returns second, negated when a1 is even.
 GT_FUNCTION(0x0893D064u, func_0893D064, Float, (Game &game, Ptr<CarRecord> self, u32 selector, float, float next_f0)) {
-    float answer_2 = 0.0f;
-    float answer = 0.0f;
     float kept_f21 = 0.0f;
     float kept_f20 = 0.0f;
     GT_FRAME(0x20u);
@@ -233,15 +231,9 @@ GT_FUNCTION(0x0893D064u, func_0893D064, Float, (Game &game, Ptr<CarRecord> self,
     const float first = self->f1384[static_cast<s32>(selector) >> 1];
     float second = self->f28[static_cast<s32>(selector) >> 1];
     if (!(first == 0.0f)) {
-        {
-            const float result = func_08B4A430(game, next_f0, first);
-            answer = result;
-        }
+        const float answer = func_08B4A430(game, next_f0, first);
         const float next_f0_2 = answer;
-        {
-            const float result = func_08B499B8(game, next_f0_2);
-            answer_2 = result;
-        }
+        const float answer_2 = func_08B499B8(game, next_f0_2);
         second = second - first * (1.0f - answer_2);
     }
     if ((selector & 1u) == 0u) second = -second;

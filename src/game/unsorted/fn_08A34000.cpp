@@ -36,11 +36,9 @@ GT_FUNCTION(0x08A34088u, func_08A34088, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A34094u, func_08A34094, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF66D8 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF66D8 = result;
     return result;
 }
 
@@ -221,7 +219,6 @@ GT_FUNCTION(0x08A346DCu, func_08A346DC, Word, (Game &game, Ptr<u32> slot, u32 ob
 
 GT_FUNCTION(0x08A3471Cu, func_08A3471C, Word, (Game &game, u32 self, Ptr<Object_08A3471C_1> slot)) {
     u32 result = 0u;
-    result = 0u;
     GT_FRAME(0x10u);
     const u32 obj = slot->f0;
     if (obj != 0u) {
@@ -347,11 +344,9 @@ GT_FUNCTION(0x08A34D40u, func_08A34D40, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A34D48u, func_08A34D48, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF66F4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF66F4 = result;
     return result;
 }
 
@@ -382,11 +377,10 @@ GT_FUNCTION(0x08A34EACu, func_08A34EAC, Word, (Game &game, u32 phase, u32 priori
 
 // func_08A34F44(this, name): unless name is 0x08CACEF4 (func_08B35FD8), func_08A3A348(+0x1C, name).
 GT_FUNCTION(0x08A34F44u, func_08A34F44, Void, (Game &game, Ptr<Object_08A34F44> self, Ptr<u8> name)) {
-    u32 answer = 0u;
     u32 target;
     {
         GT_FRAME(0x10u);
-        answer = gt_libc_strcmp(game, name, text_08CACEF4);
+        const u32 answer = gt_libc_strcmp(game, name, text_08CACEF4);
         if (answer == 0u) return;
         target = self->f1C;
         if (target == 0u) (void)gt_core_null_object_check(game);
@@ -482,14 +476,13 @@ GT_FUNCTION(0x08A354ECu, func_08A354EC, Void, (Game &game, Ptr<u32> out, u32 sou
 // 0x08A3552C (a0 = this): 0x08A76ACC(this), vtable 0x08CCE588, the members at +0x14 and +0x18 built by 0x08A3AB20, the one
 // at +0x1C by 0x08A3A91C(self + 0x1C, self + 0x14), then float +0x24 = 1 and word +0x20 = 0.
 GT_FUNCTION(0x08A3552Cu, func_08A3552C, Word, (Game &game, Ptr<Object_08A34DBC> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CCE588;
     const Ptr<u32> first = address_of(self->f14);
     func_08A3AB20(game, first);
     func_08A3AB20(game, self + 0x18u);
-    result = func_08A3A91C(game, self + 0x1Cu, first);
+    const u32 result = func_08A3A91C(game, self + 0x1Cu, first);
     put_float(game, self + 0x24u, 1.0f);
     put(game, self + 0x20u, 0u);
     return result;
@@ -766,11 +759,9 @@ GT_FUNCTION(0x08A36D38u, func_08A36D38, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A36D40u, func_08A36D40, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6710 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6710 = result;
     return result;
 }
 
@@ -965,11 +956,9 @@ GT_FUNCTION(0x08A375F0u, func_08A375F0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A375FCu, func_08A375FC, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF672C = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF672C = result;
     return result;
 }
 
@@ -1040,7 +1029,6 @@ GT_FUNCTION(0x08A377BCu, func_08A377BC, Word, (Game &game, Ptr<u32> output, u32 
 
 // func_08A1C8A8 with other constants:
 GT_FUNCTION(0x08A37AE4u, func_08A37AE4, Word, (Game &game, Ptr<Object_08A378C8> self)) {
-    u32 result = 0u;
     constexpr u32 kHi0x08D7 = 0x08D70000u;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
@@ -1049,7 +1037,7 @@ GT_FUNCTION(0x08A37AE4u, func_08A37AE4, Word, (Game &game, Ptr<Object_08A378C8> 
     self->f14 = sub;
     const u32 flag = static_cast<u32>(g_08D77160);
     const Ptr<Object_08C1B394> slot = &g_08D77168;
-    result = kHi0x08D7;
+    u32 result = kHi0x08D7;
     if (flag == 0u) {
         const u32 registered = static_cast<u32>(func_08B6441C(game, &g_08D77160)); result = registered;
         if (registered != 0u) {
@@ -1096,11 +1084,9 @@ GT_FUNCTION(0x08A37D18u, func_08A37D18, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A37D20u, func_08A37D20, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF6748 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF6748 = result;
     return result;
 }
 

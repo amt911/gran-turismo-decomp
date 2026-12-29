@@ -169,13 +169,12 @@ GT_FUNCTION(0x08A8C72Cu, func_08A8C72C, Void, (Game &game, Ptr<Object_08A8C5D0> 
     const Ptr<Object_08A8C72C_s5> s5 = address_of(self->f34);
     const Ptr<Object_08A8C72C_list> list = s5->f4 + 0xCu;
     u32 i = 0u;
-    Ptr<Object_08A8C72C_begin> slot = 0u;
     // v0/v1 are kept as the original leaves them before each call: some callees pass them through untouched.
     for (;;) {
         const Ptr<Object_08A8C72C_begin> begin = list->f0;
         const u32 end = list->f4;
         const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
-        slot = begin + (i << 2);
+        const Ptr<Object_08A8C72C_begin> slot = begin + (i << 2);
         if (!(i < count)) break;
         const u32 element = slot->f0;
         const Ptr<Object_08A6167C> made = func_08A65A54(game, arg);

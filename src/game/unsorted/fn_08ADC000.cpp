@@ -334,15 +334,13 @@ GT_FUNCTION(0x08ADD2ACu, func_08ADD2AC, Void, (Game &game, Ptr<Object_08ADD2AC> 
 
 // 0x08ADD41C
 GT_FUNCTION(0x08ADD41Cu, func_08ADD41C, Void, (Game &game, Ptr<Object_08ADD2C4_1> self)) {
-    Ptr<Object_08ADD41C_answer_2> answer_2 = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x30u);
     constexpr u32 kTable = &g_08D40628;
     const Ptr<Object_08ADD2AC> lock = address_of(self->f78);
     func_08ADD2AC(game, lock);
     const Ptr<u8> name = self->f18;
     if (name == 0u) return;
-    answer = static_cast<u32>(static_cast<s8>(*name));
+    const u32 answer = static_cast<u32>(static_cast<s8>(*name));
     if (answer == 0u) return;
     Frame list(game, (((word(game, kTable + 8u) << 2) + 0xFu) & ~0xFu));
     const u32 count = func_08ADB39C(game, list.at(0x0u));
@@ -350,7 +348,7 @@ GT_FUNCTION(0x08ADD41Cu, func_08ADD41C, Void, (Game &game, Ptr<Object_08ADD2C4_1
     u32 cursor = list.at(0x0u);
     for (u32 left = count; left != 0u; --left, cursor += 4u) {
         const Ptr<Object_08ADD2C4_1> entry = word(game, cursor);
-        answer_2 = entry->f70;
+        const Ptr<Object_08ADD41C_answer_2> answer_2 = entry->f70;
         if (answer_2 != 0u) {
             const u32 added = func_08ADD2C4(game, lock, entry, self->f18);
             put(game, kTable + 0x40u, word(game, kTable + 0x40u) + added);
@@ -360,7 +358,6 @@ GT_FUNCTION(0x08ADD41Cu, func_08ADD41C, Void, (Game &game, Ptr<Object_08ADD2C4_1
 
 // 0x08ADD504
 GT_FUNCTION(0x08ADD504u, func_08ADD504, Void, (Game &game)) {
-    Ptr<Object_08ADD41C_answer_2> answer = 0u;
     GT_FRAME(0x30u);
     constexpr u32 kTable = &g_08D40628;
     constexpr u32 kLock = &g_08D40654;
@@ -375,7 +372,7 @@ GT_FUNCTION(0x08ADD504u, func_08ADD504, Void, (Game &game)) {
     for (u32 left = count; left != 0u; --left, cursor += 4u) {
         const Ptr<Object_08ADD2C4_1> entry = word(game, cursor);
         func_08ADD41C(game, entry);
-        answer = entry->f70;
+        const Ptr<Object_08ADD41C_answer_2> answer = entry->f70;
         if (answer != 0u) {
             const u32 added = func_08ADD2C4(game, kLock, entry, table_08C90E14);
             put(game, kTable + 0x44u, word(game, kTable + 0x44u) + added);

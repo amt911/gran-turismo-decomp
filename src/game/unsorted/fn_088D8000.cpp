@@ -203,7 +203,6 @@ GT_FUNCTION(0x088DA168u, func_088DA168, Word, (Game &game, Ptr<Object_08865F04_2
 
 // func_088DA170(this, i) -> the halfword i of the table at +0x138 when 0 <= i < func_088D9F80(this), else -1.
 GT_FUNCTION(0x088DA170u, func_088DA170, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
-    u32 kept_v1 = 0u;
     const auto i = static_cast<s32>(a1);
     if (i < 0) return 0xFFFFFFFFu;
     u32 count;
@@ -211,8 +210,8 @@ GT_FUNCTION(0x088DA170u, func_088DA170, Word, (Game &game, Ptr<Object_08865F04_2
         GT_FRAME(0x10u);
         count = func_088D9F80(game, self);
     }
-    kept_v1 = a1 << 1;
-    if (i < static_cast<s32>(count)) return u16_at(game, word(game, self + 0x138u) + kept_v1);
+    const u32 value = a1 << 1;
+    if (i < static_cast<s32>(count)) return u16_at(game, word(game, self + 0x138u) + value);
     return 0xFFFFFFFFu;
 }
 
@@ -388,7 +387,7 @@ GT_FUNCTION(0x088DA77Cu, func_088DA77C, Void, (Game &game, Ptr<Object_08865F04_2
 // The 0x2F8-byte slots at this->+0xC0:
 // func_088DA788 / func_088DF13C(this, i) -> &slot[i] + 0x30 (two copies).
 GT_FUNCTION(0x088DA788u, func_088DA788, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
-    return (self->fC0 + (a1) * 0x2F8u) + 0x30u;
+    return (self->fC0 + a1 * 0x2F8u) + 0x30u;
 }
 
 // Hands what func_088DA788 answers to func_088D06AC, with `keep` and the low byte of `flag_word`.
@@ -408,9 +407,8 @@ GT_FUNCTION(0x088DA7E8u, func_088DA7E8, Word, (Game &game, Ptr<Object_088DA7E8> 
 
 // func_088DA7F0(this, i) -> &entry i (0x2F8 bytes, table at +0xC0) + 0x200.
 GT_FUNCTION(0x088DA7F0u, func_088DA7F0, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 id)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = id * 0x2F8u;
-    return self->fC0 + kept_v1 + 0x200u;
+    const u32 value = id * 0x2F8u;
+    return self->fC0 + value + 0x200u;
 }
 
 // Field 0x4u of the object at +0x618.
@@ -502,7 +500,6 @@ GT_FUNCTION(0x088DAAF4u, func_088DAAF4, DoubleWord, (Game &game, Ptr<Object_0886
 // (v0 > 0 takes the operand, else x/2 with the low bit folded in through 0x08B6EE80 and 0x08B71328); then 0x08B71394
 // with 0x40080000, 0x08B71720 with 0x40490000 and 0x08B6F1B8. v0/v1 = the last pair.
 GT_FUNCTION(0x088DAB68u, func_088DAB68, Word, (Game &game, u32 a0_given)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     GuestResult pair = call_address(game, 0x088DAAF4u, {a0_given});
     const u32 low = pair.v0;
@@ -527,7 +524,7 @@ GT_FUNCTION(0x088DAB68u, func_088DAB68, Word, (Game &game, u32 a0_given)) {
     pair = call_address(game, 0x08B71394u, {a0, a1, 0u, 0x40080000u});
     pair = call_address(game, 0x08B71720u, {pair.v0, pair.v1, 0u, 0x40490000u});
     pair = call_address(game, 0x08B6F1B8u, {pair.v0, pair.v1});
-    result = pair.v0;
+    const u32 result = pair.v0;
     high_word_before(game, pair.v1);
     return result;
 }
@@ -647,18 +644,16 @@ GT_FUNCTION(0x088DB018u, func_088DB018, DoubleWord, (Game &game, Ptr<Object_0886
 // func_088DB0AC(self, index): when self->+0x134 (an object) is set and the signed byte self->+(0x78 + index) is not -1,
 // the object's virtual slot 0x44 runs with (object, self + 4, &index as a halfword, 1) and that byte becomes -1.
 GT_FUNCTION(0x088DB0ACu, func_088DB0AC, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     const Ptr<Object_0888B208> object = word(game, self + 0x134u);
     if (object == 0u) return;
     GT_FRAME(0x20u);
     const Ptr<u8> slot = address_of(self->f77[index + 1u]);
-    answer = static_cast<u32>(static_cast<s32>(static_cast<s8>(*slot)));
+    const u32 answer = static_cast<u32>(static_cast<s32>(static_cast<s8>(*slot)));
     put16(game, frame.at(0u), index);
     if (answer == 0xFFFFFFFFu) return;
     const Ptr<Object_088DB0AC_table> table = object->f0;
-    kept_v1 = table->f44;
-    call_address(game, kept_v1, {object, self + 4u, frame.at(0u), 1u});
+    const u32 value = table->f44;
+    call_address(game, value, {object, self + 4u, frame.at(0u), 1u});
     *slot = 0xFFu;
 }
 

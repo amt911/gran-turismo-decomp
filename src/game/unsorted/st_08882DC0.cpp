@@ -47,10 +47,9 @@ GT_FUNCTION(0x0889973Cu, func_0889973C, Word, (Game &game, Ptr<Object_0889973C> 
     const u32 width = x + static_cast<u32>(gt::trunc_word(psp_mul(scale, full_width)));
     u32 left = x + static_cast<u32>(gt::trunc_word(psp_mul(scale * -0.5f + 0.5f, full_width)));
     const u32 height = y + static_cast<u32>(gt::trunc_word(psp_mul(full_height, margin_ratio)));
-    const u32 top = y;
-    render::set_viewport(game, left, top, width, height);
-    render::set_scissor(game, left, top, width, height);
-    u32 bottom = top + height;
+    render::set_viewport(game, left, y, width, height);
+    render::set_scissor(game, left, y, width, height);
+    u32 bottom = y + height;
     const u32 right = left + width;
     render::scale(game, psp_mul(margin_ratio / scale, 2.5f), 2.5f, 1.0f);
     render::set_size_scale(game, float_of(0x3DAC0831u));  // 0.084
@@ -76,8 +75,8 @@ GT_FUNCTION(0x0889973Cu, func_0889973C, Word, (Game &game, Ptr<Object_0889973C> 
     func_08AFBF3C(game);
     render::disable(game, 2u);
     render::set_colour_from(game, 0.0f, 0.0f, 0.0f, 1.0f);
-    render::fill_rectangle(game, left, bottom, left, top);
-    render::fill_rectangle(game, right - 1u, bottom, right - 1u, top);
+    render::fill_rectangle(game, left, bottom, left, y);
+    render::fill_rectangle(game, right - 1u, bottom, right - 1u, y);
     bottom -= 1u;
     render::fill_rectangle(game, left, bottom, right, bottom);
     func_08AF2930(game, graphics, first_state);

@@ -103,11 +103,9 @@ GT_FUNCTION(0x08973B54u, func_08973B54, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08973B5Cu, func_08973B5C, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF3F7C = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF3F7C = result;
     return result;
 }
 

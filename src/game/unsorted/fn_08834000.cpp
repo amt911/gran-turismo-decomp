@@ -62,11 +62,9 @@ GT_FUNCTION(0x088350ACu, func_088350AC, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x088350B4u, func_088350B4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CE2BA8 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CE2BA8 = result;
     return result;
 }
 
@@ -147,13 +145,12 @@ GT_FUNCTION(0x0883546Cu, func_0883546C, Void, (Game &game, u32 out, u32 source))
 // built with the global name, the float +0x84 set to 4.0 and the two bytes at +0x80/+0x81 cleared; v0 is the build's
 // answer.
 GT_FUNCTION(0x088354ECu, func_088354EC, Word, (Game &game, Ptr<Object_088350E4> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_08A0FDD8(game, pointer_cast<Object_089FF574>(self));
     self->f0 = methods_08CBDDE8;
     self->f38 = methods_08CBDFB4;
     self->f78 = 0u;
-    result = func_08829680(game, address_of(self->f7C), &g_08CF6ED8);
+    const u32 result = func_08829680(game, address_of(self->f7C), &g_08CF6ED8);
     self->f84 = 4.0f;
     put8(game, self + 0x80u, 0u);
     put8(game, self + 0x81u, 0u);
@@ -193,11 +190,9 @@ GT_FUNCTION(0x08835940u, func_08835940, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08835948u, func_08835948, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CE2BC4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CE2BC4 = result;
     return result;
 }
 
@@ -594,11 +589,9 @@ GT_FUNCTION(0x088373F4u, func_088373F4, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08837400u, func_08837400, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CE2BF8 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CE2BF8 = result;
     return result;
 }
 

@@ -268,12 +268,12 @@ GT_FUNCTION(0x0888CBACu, func_0888CBAC, Word, (Game &game, Ptr<Object_0888B1F8> 
 // 0x088DA788 (two floats at +0/+4) and, by the mode word of the 0x088DB5C4 record, probes 0x088FB0C8 / 0x088FB144 and dispatches the
 // object's +0x70 (mode 1) / +0x6C (mode 2) virtual or 0x0888D088.
 GT_FUNCTION(0x0888D3D0u, func_0888D3D0, Word, (Game &game, Ptr<Object_0888B1F8> object, u32 argument_value, Ptr<u16> ids, s32 count)) {
-    u32 result = 0u;
     GT_FRAME(0x60u);
     put(game, frame.at(0x14u), argument_value);
     // s6 = the result of 0x0889414C (its move sits in the delay slot of the next call); the 0x088DB5C4 result only goes to sp+0x10.
     const Ptr<Object_0888D3D0_record> record = func_0889414C(game, object->fC);
-    const u32 probe_record = func_088DB5C4(game, object->f4); result = probe_record;
+    const u32 probe_record = func_088DB5C4(game, object->f4);
+    u32 result = probe_record;
     put(game, frame.at(0x10u), probe_record);
     if (count <= 0) return probe_record;
     const u32 probe = frame.at(0x10u);
@@ -371,8 +371,7 @@ GT_FUNCTION(0x0888EBD4u, func_0888EBD4, Word, (Game &game, Ptr<Object_0888EBD4> 
 }
 
 GT_FUNCTION(0x0888EBE0u, func_0888EBE0, Word, (Game &game, Ptr<Object_0885CCDC_2> self, u32 index)) {
-    Ptr<Object_0888EBE0_answer> answer = 0u;
-    answer = self->f0;
+    const Ptr<Object_0888EBE0_answer> answer = self->f0;
     return answer->f1A0[index];
 }
 
@@ -477,12 +476,9 @@ GT_FUNCTION(0x0888FC14u, func_0888FC14, Word, (Game &game, Ptr<Object_0888FC14> 
 GT_FUNCTION(0x0888FDE4u, func_0888FDE4, Word, (Game &game, u32 self)) {
     Ptr<Object_0888FDE4_answer> answer = 0u;
     {
-      GT_FRAME(0x10u);
-      {
-          const Ptr<Object_0888FDE4_answer> result = func_0888F550(game, self);
-          answer = result;
-      }
-  }
+        GT_FRAME(0x10u);
+        answer = func_0888F550(game, self);
+    }
     return __builtin_bswap32(answer->fD8);
 }
 
@@ -506,13 +502,8 @@ GT_FUNCTION(0x0888FE40u, func_0888FE40, Word, (Game &game, Ptr<Object_0888FE40> 
 // table + key*32 is tested first when key < count, else the table is scanned in order for a big-endian word equal to key. v0 = the entry
 // found (its address) or 0.
 GT_FUNCTION(0x0888FEF0u, func_0888FEF0, Word, (Game &game, u32 self, u32 key)) {
-    Ptr<Object_0888FEF0_answer> answer = 0u;
     GT_FRAME(0x10u);
-    {
-        const Ptr<Object_0888FEF0_answer> result = func_0888F550(game, self);
-        answer = result;
-    }
-    const Ptr<Object_0888FEF0_answer> header = answer;
+    const Ptr<Object_0888FEF0_answer> header = func_0888F550(game, self);
     const u32 count = __builtin_bswap32(header->fD8);
     const Ptr<Object_0888FEF0_current> table = __builtin_bswap32(header->fDC);
     if (static_cast<s32>(key) < static_cast<s32>(count)) {

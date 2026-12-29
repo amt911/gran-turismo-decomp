@@ -458,13 +458,11 @@ GT_FUNCTION(0x08C59EB0u, func_08C59EB0, Void, (Game &game, Ptr<Object_08C59E90> 
 
 // Copies a pair out of the object.
 GT_FUNCTION(0x08C59EE4u, func_08C59EE4, Void, (Game &game, Ptr<Object_08C59EE4> self, Ptr<Object_08C59EE4_1> out)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     const Ptr<Object_08C59EE4_source> source = self->f8;
-    answer = source->f8;
+    const u32 answer = source->f8;
     out->f0 = answer;
-    kept_v1 = source->fC;
-    out->f4 = kept_v1;
+    const u32 value = source->fC;
+    out->f4 = value;
 }
 
 // Copies the two words at +10/+14 of the object at *(self+8) into object.
@@ -502,10 +500,9 @@ GT_FUNCTION(0x08C59F34u, func_08C59F34, Word, (Game &game, Ptr<Object_08C59F34> 
 
 // Copies the seven words at +0x2C of the attached object out.
 GT_FUNCTION(0x08C59F4Cu, func_08C59F4C, Void, (Game &game, Ptr<Object_08C59F4C> self, Ptr<u32> out)) {
-    u32 answer = 0u;
     const Ptr<Object_08C59F4C_source> source = self->f8;
     for (u32 i = 0; i != 0x7u; ++i) {
-        answer = source->f2C[i];
+        const u32 answer = source->f2C[i];
         out[i] = answer;
     }
 }
@@ -978,172 +975,159 @@ GT_FUNCTION(0x08C5AFB8u, func_08C5AFB8, Word, (Game &game, Ptr<Object_08C5AFB8> 
 }
 
 GT_FUNCTION(0x08C5B014u, func_08C5B014, Word, (Game &game, Ptr<Object_08C5B014> self)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     const u32 index = func_08B5C2B0(game, &g_08D721D4);
     const Ptr<Object_08C5B014_table> table = self->f0;
-    kept_v1 = table->f4;
+    u32 value = table->f4;
     if (index >= table->f8) {
         return 0u;
     }
-    kept_v1 = word(game, kept_v1 + index * 4u);
-    return kept_v1 != 0u ? 1u : 0u;
+    value = word(game, value + index * 4u);
+    return value != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08C5B09Cu, func_08C5B09C, Word, (Game &game, Ptr<Object_08C5B09C> self)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     const u32 index = func_08B5C2B0(game, &g_08D721C8);
     const Ptr<Object_08C5B09C_table> table = self->f0;
-    kept_v1 = table->f4;
+    u32 value = table->f4;
     if (index >= table->f8) {
         return 0u;
     }
-    kept_v1 = word(game, kept_v1 + index * 4u);
-    return kept_v1 != 0u ? 1u : 0u;
+    value = word(game, value + index * 4u);
+    return value != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08C5B124u, func_08C5B124, Word, (Game &game, Ptr<Object_08C5B124> self)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     const u32 index = func_08B5C2B0(game, &g_08D77468);
     const Ptr<Object_08C5B124_table> table = self->f0;
-    kept_v1 = table->f4;
+    u32 value = table->f4;
     if (index >= table->f8) {
         return 0u;
     }
-    kept_v1 = word(game, kept_v1 + index * 4u);
-    return kept_v1 != 0u ? 1u : 0u;
+    value = word(game, value + index * 4u);
+    return value != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08C5B1ACu, func_08C5B1AC, Word, (Game &game, Ptr<Object_08C5B1AC> self)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     const u32 index = func_08B5C2B0(game, &g_08D77484);
     const Ptr<Object_08C5B1AC_table> table = self->f0;
-    kept_v1 = table->f4;
+    u32 value = table->f4;
     if (index >= table->f8) {
         return 0u;
     }
-    kept_v1 = word(game, kept_v1 + index * 4u);
-    return kept_v1 != 0u ? 1u : 0u;
+    value = word(game, value + index * 4u);
+    return value != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08C5B234u, func_08C5B234, Word, (Game &game, Ptr<Object_08C5B234> self)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     const u32 index = func_08B5C2B0(game, &g_08D7747C);
     const Ptr<Object_08C5B234_table> table = self->f0;
-    kept_v1 = table->f4;
+    u32 value = table->f4;
     if (index >= table->f8) {
         return 0u;
     }
-    kept_v1 = word(game, kept_v1 + index * 4u);
-    return kept_v1 != 0u ? 1u : 0u;
+    value = word(game, value + index * 4u);
+    return value != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08C5B2BCu, func_08C5B2BC, Word, (Game &game, Ptr<Object_08C5B2BC> self)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     const u32 index = func_08B5C2B0(game, &g_08D77480);
     const Ptr<Object_08C5B2BC_table> table = self->f0;
-    kept_v1 = table->f4;
+    u32 value = table->f4;
     if (index >= table->f8) {
         return 0u;
     }
-    kept_v1 = word(game, kept_v1 + index * 4u);
-    return kept_v1 != 0u ? 1u : 0u;
+    value = word(game, value + index * 4u);
+    return value != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08C5B344u, func_08C5B344, Word, (Game &game, Ptr<Object_08C5B344> self)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     const u32 index = func_08B5C2B0(game, &g_08D77494);
     const Ptr<Object_08C5B344_table> table = self->f0;
-    kept_v1 = table->f4;
+    u32 value = table->f4;
     if (index >= table->f8) {
         return 0u;
     }
-    kept_v1 = word(game, kept_v1 + index * 4u);
-    return kept_v1 != 0u ? 1u : 0u;
+    value = word(game, value + index * 4u);
+    return value != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08C5B3CCu, func_08C5B3CC, Word, (Game &game, Ptr<Object_08C5B3CC> self)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     const u32 index = func_08B5C2B0(game, &g_08D77488);
     const Ptr<Object_08C5B3CC_table> table = self->f0;
-    kept_v1 = table->f4;
+    u32 value = table->f4;
     if (index >= table->f8) {
         return 0u;
     }
-    kept_v1 = word(game, kept_v1 + index * 4u);
-    return kept_v1 != 0u ? 1u : 0u;
+    value = word(game, value + index * 4u);
+    return value != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08C5B454u, func_08C5B454, Word, (Game &game, Ptr<Object_08C5B454> self)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     const u32 index = func_08B5C2B0(game, &g_08D7748C);
     const Ptr<Object_08C5B454_table> table = self->f0;
-    kept_v1 = table->f4;
+    u32 value = table->f4;
     if (index >= table->f8) {
         return 0u;
     }
-    kept_v1 = word(game, kept_v1 + index * 4u);
-    return kept_v1 != 0u ? 1u : 0u;
+    value = word(game, value + index * 4u);
+    return value != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08C5B4DCu, func_08C5B4DC, Word, (Game &game, Ptr<Object_08C5B4DC> self)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     const u32 index = func_08B5C2B0(game, &g_08D77478);
     const Ptr<Object_08C5B4DC_table> table = self->f0;
-    kept_v1 = table->f4;
+    u32 value = table->f4;
     if (index >= table->f8) {
         return 0u;
     }
-    kept_v1 = word(game, kept_v1 + index * 4u);
-    return kept_v1 != 0u ? 1u : 0u;
+    value = word(game, value + index * 4u);
+    return value != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08C5B564u, func_08C5B564, Word, (Game &game, Ptr<Object_08C5B564> self)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     const u32 index = func_08B5C2B0(game, &g_08D77474);
     const Ptr<Object_08C5B564_table> table = self->f0;
-    kept_v1 = table->f4;
+    u32 value = table->f4;
     if (index >= table->f8) {
         return 0u;
     }
-    kept_v1 = word(game, kept_v1 + index * 4u);
-    return kept_v1 != 0u ? 1u : 0u;
+    value = word(game, value + index * 4u);
+    return value != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08C5B5ECu, func_08C5B5EC, Word, (Game &game, Ptr<Object_08C5B5EC> self)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     const u32 index = func_08B5C2B0(game, &g_08D77470);
     const Ptr<Object_08C5B5EC_table> table = self->f0;
-    kept_v1 = table->f4;
+    u32 value = table->f4;
     if (index >= table->f8) {
         return 0u;
     }
-    kept_v1 = word(game, kept_v1 + index * 4u);
-    return kept_v1 != 0u ? 1u : 0u;
+    value = word(game, value + index * 4u);
+    return value != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08C5B674u, func_08C5B674, Word, (Game &game, Ptr<Object_08C5B674> self)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     const u32 index = func_08B5C2B0(game, &g_08D7746C);
     const Ptr<Object_08C5B674_table> table = self->f0;
-    kept_v1 = table->f4;
+    u32 value = table->f4;
     if (index >= table->f8) {
         return 0u;
     }
-    kept_v1 = word(game, kept_v1 + index * 4u);
-    return kept_v1 != 0u ? 1u : 0u;
+    value = word(game, value + index * 4u);
+    return value != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08C5B6FCu, func_08C5B6FC, Word, (Game &game, Ptr<Object_08B648FC> self)) {

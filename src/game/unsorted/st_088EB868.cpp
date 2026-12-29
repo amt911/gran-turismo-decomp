@@ -262,9 +262,8 @@ GT_FUNCTION(0x088EF344u, func_088EF344, Word, (Game &game, Ptr<Object_088EEF20> 
 
 // Runs 0x088EF828 on the object (a0), then clears its byte at +0x92.
 GT_FUNCTION(0x088EF448u, func_088EF448, Word, (Game &game, Ptr<Object_088EF448> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
-    result = func_088EF828(game, self);
+    const u32 result = func_088EF828(game, self);
     self->f92 = 0u;
     return result;
 }

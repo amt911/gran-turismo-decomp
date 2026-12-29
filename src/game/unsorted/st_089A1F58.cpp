@@ -124,7 +124,6 @@ GT_FUNCTION(0x089A7E14u, func_089A7E14, Void, (Game &game, Ptr<Object_089A6C20> 
 GT_FUNCTION(0x089A8F34u, func_089A8F34, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     u32 result = 0u;
     bool has_element = false;
-    Ptr<Vector4> current = 0u;
     {
         GT_FRAME(0x10u);
         if ((result = func_089A8EA8(game, self)) == 0u) return result;
@@ -138,7 +137,7 @@ GT_FUNCTION(0x089A8F34u, func_089A8F34, Word, (Game &game, Ptr<Object_08809BB0_1
     }
     const Ptr<Object_08988F44_answer> table = self->f0;
     if (has_element) {
-        current = self->f18.f40 + bits(self->f18.f44) * 16u;
+        const Ptr<Vector4> current = self->f18.f40 + bits(self->f18.f44) * 16u;
         return call_table(game, table, 0x144u, {self, current}).v0;
     } else {
         return call_table(game, table, 0x140u, {self}).v0;

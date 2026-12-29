@@ -167,13 +167,10 @@ GT_FUNCTION(0x08C54C20u, func_08C54C20, Word, (Game &game, u32 self, Ptr<Object_
 // 0x08C54CFC: stores the bits at +0x14 (with bit 0 set when the word at +0x78 is 0) and throws (0x08B5AA30) when any of them is
 // in the mask at +0x10; v0 = that intersection.
 GT_FUNCTION(0x08C54CFCu, func_08C54CFC, Word, (Game &game, Ptr<Object_08C54CFC> object, u32 bits)) {
-    u32 result = 0u;
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
     object->f14 = object->f78 == 0u ? (bits | 1u) : bits;
-    kept_v1 = object->f14;
-    answer = object->f10 & kept_v1; result = answer;
-    if (answer != 0u) {
+    const u32 value = object->f14;
+    const u32 result = object->f10 & value;
+    if (result != 0u) {
         GT_FRAME(0x10u);
         return func_08B5AA30(game, text_08CB57D0);
     }
@@ -190,11 +187,10 @@ GT_FUNCTION(0x08C54D74u, func_08C54D74, Word, (Game &game, Ptr<Object_08C54D74> 
 // The stream state setters (a0 = the object, a1 = the bits): the exception mask is the word at +0x10, the state the word at +0x14.
 // 0x08C54D8C ORs the bits into the state and calls 0x08B6250C when any of them is in the mask (v0 = the new state).
 GT_FUNCTION(0x08C54D8Cu, func_08C54D8C, Word, (Game &game, Ptr<Object_08C54D8C> object, u32 bits)) {
-    u32 kept_v1 = 0u;
     const u32 state = object->f14 | bits;
-    kept_v1 = bits & object->f10;
+    const u32 value = bits & object->f10;
     object->f14 = state;
-    if (kept_v1 != 0u) {
+    if (value != 0u) {
         GT_FRAME(0x10u);
         return func_08B6250C(game);
     }

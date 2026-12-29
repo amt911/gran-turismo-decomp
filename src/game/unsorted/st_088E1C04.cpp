@@ -110,9 +110,8 @@ GT_FUNCTION(0x088E4DFCu, func_088E4DFC, Void, (Game &game, Ptr<Object_088DE24C_2
     pair_out->f0 = pair_low;
     pair_out->f4 = pair_high;
     *half_out = s16_at(game, record + 2u);
-    u32 last_word = 0u;
     for (u32 index = 0; index != 0x10u; ++index) {
-        last_word = word(game, record + 0x10u + index * 4u);
+        const u32 last_word = word(game, record + 0x10u + index * 4u);
         words_out[index] = last_word;
     }
     gt_libc_page_heap_heap_unlock(game, holder->f0 + 0x1C8u);

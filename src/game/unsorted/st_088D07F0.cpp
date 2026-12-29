@@ -241,9 +241,8 @@ GT_FUNCTION(0x088D1DACu, func_088D1DAC, Void, (Game &game, Ptr<Object_088D1D90> 
 // Gathers the first word of the sixteen 12-byte entries at +0x23C of the object (holder) into the array at a1.
 GT_FUNCTION(0x088D2674u, func_088D2674, Void, (Game &game, Ptr<Object_088D1858_2> holder, Ptr<u32> out)) {
     const Ptr<Object_088D2674_entries> entries = holder + 0x23Cu;
-    u32 value = 0u;
     for (u32 i = 0u; i < 16u; ++i) {
-        value = entries[i].f0;
+        const u32 value = entries[i].f0;
         out[i] = value;
     }
 }
@@ -261,9 +260,8 @@ GT_FUNCTION(0x088D4D24u, func_088D4D24, Word, (Game &game, Ptr<Object_08861CB0_1
 // Sets the byte at +0x4E of the table the holder (a0) points to and copies four halfwords from a1 to its +0x40.
 GT_FUNCTION(0x088D4D48u, func_088D4D48, Void, (Game &game, Ptr<Object_08861CB0_1> holder, Ptr<u16> source)) {
     holder->f0->f4E = 1u;
-    Ptr<Object_088D5AA8_result> table = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
-        table = holder->f0;
+        const Ptr<Object_088D5AA8_result> table = holder->f0;
         const u32 value = source[i];
         table->f40[i] = value;
     }

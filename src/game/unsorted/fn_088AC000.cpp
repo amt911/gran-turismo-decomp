@@ -223,11 +223,10 @@ GT_FUNCTION(0x088AD9E0u, func_088AD9E0, Void, (Game &game, Ptr<Object_088AB42C> 
     Ptr<Object_088AD9E0_chain> chain = self + 0x80u;
     Ptr<Object_088ABCA8_entry> point = self + 0x70u;
     u32 slot = self;
-    Ptr<Object_088AD9E0_node> node = 0u;
     for (u32 round = 0u;;) {
         if ((word(game, slot + 0x84u) & 1u) != 0u) {
             const Ptr<Object_088AD9E0_flags> flags = slot + 0x84u;
-            node = word(game, slot + 0x98u);
+            Ptr<Object_088AD9E0_node> node = word(game, slot + 0x98u);
             u32 next = node + 0x10u;
             if (s16(node->fC) < 0) next += (static_cast<u32>(static_cast<s16>(node->fC)) << 4);
             const Ptr<Object_088AB868_2> direction = address_of(chain->f10);
@@ -806,15 +805,15 @@ GT_FUNCTION(0x088AF3C8u, func_088AF3C8, Word, (Game &game, Ptr<Object_088AF0F8> 
 // +0x14 are all set.
 GT_FUNCTION(0x088AF9F4u, func_088AF9F4, Word, (Game &game, Ptr<Object_088AF0F8> self)) {
     Ptr<Object_088AB42C> result = 0u;
-    Ptr<Object_088AB42C> answer_2 = 0u;
-    Ptr<Object_088AB42C> answer = 0u;
     for (const u32 offset : {0x8u, 0xCu, 0x14u}) {
-        answer = word(game, self + offset); result = answer;
+        const Ptr<Object_088AB42C> answer = word(game, self + offset);
+        result = answer;
         if (answer == 0u) return result;
     }
     GT_FRAME(0x10u);
     for (u32 i = 0u;; ++i) {
-        answer_2 = func_088AF3C8(game, self, i); result = answer_2;
+        const Ptr<Object_088AB42C> answer_2 = func_088AF3C8(game, self, i);
+        result = answer_2;
         if (answer_2 == 0u) break;
     }
     return result;

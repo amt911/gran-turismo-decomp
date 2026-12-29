@@ -745,7 +745,6 @@ GT_FUNCTION(0x08862C4Cu, func_08862C4C, Void, (Game &game, Ptr<Object_08862C4C> 
 
 // Creates the sub-objects of a screen (a0) and connects them to each other.
 GT_FUNCTION(0x08862C90u, func_08862C90, Word, (Game &game, Ptr<Object_08862C90> self)) {
-    u32 result = 0u;
     GT_FRAME(0x60u);
     func_08866908(game);
     Ptr<Object_08869CCC_1> resource = func_08ABF3CC(game, text_08C9F5AC, 8u);
@@ -844,7 +843,7 @@ GT_FUNCTION(0x08862C90u, func_08862C90, Word, (Game &game, Ptr<Object_08862C90> 
     put(game, frame.at(8u), final_view);
     put(game, frame.at(4u), methods_08CBF368);
     created = static_cast<u32>(func_08B62344(game, 0x38u));
-    result = func_0888E7BC(game, created, self->f5AC, address_of(self->f5CC), self + 0x3F88u, address_of(self->f3F90), word(game, frame.at(0x20u)), address_of(self->f600));
+    const u32 result = func_0888E7BC(game, created, self->f5AC, address_of(self->f5CC), self + 0x3F88u, address_of(self->f3F90), word(game, frame.at(0x20u)), address_of(self->f600));
     self->f5B8 = created;
     return result;
 }

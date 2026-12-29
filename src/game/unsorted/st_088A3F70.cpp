@@ -120,9 +120,8 @@ GT_FUNCTION(0x088A8BC8u, func_088A8BC8, Word, (Game &game, Ptr<Object_08899D84> 
 
 // The 64-bit car code of the object at +0x10 of self, or -1 without one.
 GT_FUNCTION(0x088A8EC0u, func_088A8EC0, DoubleWord, (Game &game, Ptr<Object_08899D84> self)) {
-    u64 result = 0u;
     const Ptr<Object_088A5928> object = self->f10;
-    result = pair(0xFFFFFFFFu, 0xFFFFFFFFu);
+    const u64 result = pair(0xFFFFFFFFu, 0xFFFFFFFFu);
     if (object != 0u) return CarParameter_car_code(game, object);
     return result;
 }

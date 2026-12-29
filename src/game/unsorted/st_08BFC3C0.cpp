@@ -101,10 +101,9 @@ GT_FUNCTION(0x08BFDD50u, func_08BFDD50, Word, (Game &game, Ptr<Object_08BFDD50> 
     const s32 next_adjustment = binding->f28;
     const Ptr<Object_08BFDD50_next_object> next_object = result + static_cast<u32>(next_adjustment >> 1);
     u32 next_code = 0u;
-    Ptr<Object_08BFDD50_slot> slot = 0u;  // what v0 holds when the temporary is built
     if ((next_adjustment & 1) != 0) {
         const u32 offset = binding->f24;
-        slot = next_object->f0 + offset;
+        const Ptr<Object_08BFDD50_slot> slot = next_object->f0 + offset;
         next_code = slot->f0;
     } else {
         next_code = binding->f24;

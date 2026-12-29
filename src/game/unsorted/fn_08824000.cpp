@@ -29,11 +29,9 @@ GT_FUNCTION(0x0882462Cu, func_0882462C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08824638u, func_08824638, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CE2B34 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CE2B34 = result;
     return result;
 }
 
@@ -48,12 +46,11 @@ GT_FUNCTION(0x08824668u, func_08824668, Word, (Game &game)) {
 
 // func_08886AB0 with other constants:
 GT_FUNCTION(0x08824670u, func_08824670, Word, (Game &game, Ptr<Object_08824670> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD458;
     const Ptr<Object_0885C3C8> block = static_cast<u32>(func_08B62344(game, 0x30u));
-    result = func_0885C5C0(game, block);
+    const u32 result = func_0885C5C0(game, block);
     self->f14 = block;
     return result;
 }

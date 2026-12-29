@@ -142,30 +142,22 @@ GT_FUNCTION(0x0882BF00u, MOrganizer_setCrowdDebugFlag, Void, (Game &game, u32, u
 // Ratio of a0's +0x120 and the scale at +0x134 for the float argument f12 (added to the stored value), through 0x08B664A0; the
 // result goes through store_clamped_field.
 GT_FUNCTION(0x0899D174u, func_0899D174, Word, (Game &game, Ptr<Object_0899D174> self, float f0)) {
-    float answer = 0.0f;
     GT_FRAME(0x20u);
     const float base = self->f120;
     const float divisor = self->f134;
     const float next_f0 = (base + f0) / divisor;
-    {
-        const float result = func_08B664A0(game, next_f0);
-         answer = result;
-    }
+    const float answer = func_08B664A0(game, next_f0);
     const float value = hot::psp_mul(divisor, answer);
     return store_clamped_field(game, self, base, value);
 }
 
 // As 0899D174 with the argument subtracted: f12 = (+0x120 - f12) / (+0x134), through 0x08B664A0 and store_clamped_field.
 GT_FUNCTION(0x0899D214u, func_0899D214, Word, (Game &game, Ptr<Object_0899D214> self, float f0)) {
-    float answer = 0.0f;
     GT_FRAME(0x20u);
     const float base = self->f120;
     const float divisor = self->f134;
     const float next_f0 = (base - f0) / divisor;
-    {
-        const float result = func_08B664A0(game, next_f0);
-         answer = result;
-    }
+    const float answer = func_08B664A0(game, next_f0);
     const float value = hot::psp_mul(divisor, answer);
     return store_clamped_field(game, self, base, value);
 }

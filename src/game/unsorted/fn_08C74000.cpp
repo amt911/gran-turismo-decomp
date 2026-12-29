@@ -22,50 +22,46 @@ GT_FUNCTION(0x08C74240u, func_08C74240, Void, (Game &game, Ptr<Object_08C74240> 
 
 // Copy of the range a1..a2 into a0, with the one-byte case inline.
 GT_FUNCTION(0x08C74248u, func_08C74248, Word, (Game &game, Ptr<Object_0880D054_2> out, Ptr<u8> first, u32 end)) {
-    u32 result = 0u;
     const u32 length = end - first;
     if (length != 1u) {
         return gt_libc_memcpy(game, out, first, length);
     }
     const u8 byte = *first;
-    result = byte;
+    const u32 result = byte;
     out->f0[0u] = byte;
     return result;
 }
 
 // func_08C74248 with other constants:
 GT_FUNCTION(0x08C7426Cu, func_08C7426C, Word, (Game &game, Ptr<Object_0880D054_2> out, Ptr<u8> first, u32 end)) {
-    u32 result = 0u;
     const u32 length = end - first;
     if (length != 1u) {
         return gt_libc_memcpy(game, out, first, length);
     }
     const u8 byte = *first;
-    result = byte;
+    const u32 result = byte;
     out->f0[0u] = byte;
     return result;
 }
 
 GT_FUNCTION(0x08C74290u, func_08C74290, Word, (Game &game, Ptr<Object_0880D054_2> out, Ptr<u8> first, u32 end)) {
-    u32 result = 0u;
     const u32 length = end - first;
     if (length != 1u) {
         return gt_libc_memcpy(game, out, first, length);
     }
     const u8 byte = *first;
-    result = byte;
+    const u32 result = byte;
     out->f0[0u] = byte;
     return result;
 }
 
 GT_FUNCTION(0x08C742B4u, func_08C742B4, Word, (Game &game, Ptr<Object_0880D054_2> out, Ptr<u8> first, u32 end)) {
-    u32 result = 0u;
     const u32 length = end - first;
     if (length != 1u) {
         return gt_libc_memcpy(game, out, first, length);
     }
     const u8 byte = *first;
-    result = byte;
+    const u32 result = byte;
     out->f0[0u] = byte;
     return result;
 }
@@ -269,11 +265,10 @@ GT_FUNCTION(0x08C75504u, func_08C75504, Word, (Game &game, u32 self, u32 positio
 // descriptor. Otherwise a positive count at the word's -4 starts 0x08C74B68(a0, 0, 0, 0), the word is reloaded and the count reset
 // to -1; v0 ends -1 either way.
 GT_FUNCTION(0x08C75524u, func_08C75524, Word, (Game &game, Ptr<Object_08C75524> argument_value)) {
-    u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
     u32 object = argument_value->f0;
-    kept_v1 = object - 0xCu;
-    if (kept_v1 == &g_08D77498) {
+    const u32 value = object - 0xCu;
+    if (value == &g_08D77498) {
         return &g_08D77498;
     }
     if (static_cast<s32>(word(game, object - 0x4u)) > 0) {
@@ -309,16 +304,15 @@ GT_FUNCTION(0x08C755A0u, func_08C755A0, Word, (Game &game, Ptr<Object_08C755A0> 
 
 // 0x08C755F8: stores *a1 into *a0, first letting 0x08C75524(a1) refresh it when the word before *a1 is not negative; v0 is a0.
 GT_FUNCTION(0x08C755F8u, func_08C755F8, Word, (Game &game, Ptr<u32> destination, Ptr<Object_08C755F8_1> source)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = source->f0;
+    u32 value = source->f0;
     {
         GT_FRAME(0x10u);
-        if (static_cast<s32>(word(game, kept_v1 - 0x4u)) >= 0) {
+        if (static_cast<s32>(word(game, value - 0x4u)) >= 0) {
             func_08C75524(game, pointer_cast<Object_08C75524>(source));
-            kept_v1 = source->f0;
+            value = source->f0;
         }
     }
-    *destination = kept_v1;
+    *destination = value;
     return destination;
 }
 

@@ -804,10 +804,8 @@ GT_FUNCTION(0x08C46048u, func_08C46048, DoubleWord, (Game &, u32 low, u32 high))
 }
 
 GT_FUNCTION(0x08C4605Cu, func_08C4605C, Word, (Game &game, Ptr<Vector3> self)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = 0.0f;
-    kept_f0 = self->x;
+    const float kept_f1 = 0.0f;
+    float kept_f0 = self->x;
     if (kept_f0 == kept_f1) { kept_f0 = self->y;  if (!(kept_f0 == kept_f1)) return 1u; else { kept_f0 = self->z; return kept_f0 == kept_f1 ? 0u : 1u; } }
     return 1u;
 }
@@ -1045,18 +1043,15 @@ GT_FUNCTION(0x08C46718u, func_08C46718, Void, (Game &game, Ptr<float> out, Ptr<f
 
 // 0x08C46744: scales the four floats at a1 by the float at a2's address into a0; f0 keeps the last factor read.
 GT_FUNCTION(0x08C46744u, func_08C46744, Void, (Game &game, Ptr<Vector4> out, Ptr<Vector4> in, Ptr<float> a2)) {
-    float kept_f0 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
     const float scale = *a2;
-    kept_f1 = hot::psp_mul(scale, in->x);
+    float kept_f1 = hot::psp_mul(scale, in->x);
     out->x = kept_f1;
-    kept_f0 = hot::psp_mul(scale, in->y);
+    float kept_f0 = hot::psp_mul(scale, in->y);
     out->y = kept_f0;
     kept_f1 = hot::psp_mul(scale, in->z);
     out->z = kept_f1;
     kept_f0 = in->w;
-    kept_f2 = hot::psp_mul(scale, kept_f0);
+    const float kept_f2 = hot::psp_mul(scale, kept_f0);
     out->w = kept_f2;
 }
 
@@ -1090,7 +1085,6 @@ GT_FUNCTION(0x08C467DCu, func_08C467DC, Void, (Game &game, Ptr<Object_08C467DC> 
     func_08C464BC(game, frame.at(0u), other);
     u32 source = frame.at(0u);
     Ptr<Object_08C467DC> destination = self;
-    u32 v1 = 0u;
     do {
         const u32 w0 = word(game, source);
         const u32 w1 = word(game, source + 4u);
@@ -1100,7 +1094,7 @@ GT_FUNCTION(0x08C467DCu, func_08C467DC, Void, (Game &game, Ptr<Object_08C467DC> 
         destination->f4 = w1;
         destination->f8 = w2;
         destination->fC = w3;
-        v1 = w1;
+        const u32 v1 = w1;
         source += 0x10u;
         ++destination;
     } while (source != frame.at(0x20u));

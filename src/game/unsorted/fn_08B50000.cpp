@@ -303,13 +303,12 @@ GT_FUNCTION(0x08B513A0u, func_08B513A0, Float, (Game &game, float a, float b, fl
 // +0x14, a 0x28-byte node from 0x08B62344 filled by 0x08B52238(node, a1, a2, table) and stored at +0xC20, then the
 // words at +0xC, +4 and +8 cleared.
 GT_FUNCTION(0x08B5156Cu, func_08B5156C, Word, (Game &game, Ptr<Object_08B51508> self, Ptr<u16> first, u32 second)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     self->f0 = methods_08CDAC58;
     const u32 table = func_08B51508(game, self, first);
     self->f14 = table;
     const Ptr<Object_08B51EE8> node = static_cast<u32>(func_08B62344(game, 0x28u));
-    result = func_08B52238(game, node, pointer_cast<Object_08B52208_1>(first), second, table);
+    const u32 result = func_08B52238(game, node, pointer_cast<Object_08B52208_1>(first), second, table);
     self->fC20 = node;
     self->fC = 0u;
     self->f4 = 0u;
@@ -507,17 +506,16 @@ GT_FUNCTION(0x08B51BF8u, func_08B51BF8, Word, (Game &game, Ptr<Object_08B51508> 
 // Takes the next byte of the range [base, base + length) at +0x18 / +0x1C with the cursor at +0x20: when one is left, sets
 // the flag at +0xC, the byte at +8, its bit 7 inverted at +0x10, advances the cursor and returns 1; else 0.
 GT_FUNCTION(0x08B51EE8u, func_08B51EE8, Word, (Game &game, Ptr<Object_08B51EE8> object)) {
-    u32 kept_v1 = 0u;
     const Ptr<Object_08B52208_1> base = object->f18;
     const u32 length = object->f1C;
     const Ptr<Object_08B52208_1> cursor = object->f20;
-    kept_v1 = length;
+    u32 value = length;
     u32 result = 0u;
     if (cursor < base + length) {
         object->fC = 1u;
         result = 1u;
-        kept_v1 = cursor->f0;
-        object->f8 = kept_v1;
+        value = cursor->f0;
+        object->f8 = value;
         object->f20 = cursor + 1u;
         object->f10 = (~u32(cursor->f0) >> 7u) & 1u;
     }
@@ -554,18 +552,16 @@ GT_FUNCTION(0x08B52238u, func_08B52238, Word, (Game &game, Ptr<Object_08B51EE8> 
 
 // func_08B52284 with other constants:
 GT_FUNCTION(0x08B52268u, func_08B52268, Word, (Game &game, Ptr<Object_08B52268> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = methods_08CDAC68;
+    const u32 value = methods_08CDAC68;
     self->f4 = methods_08CDAC78;
-    self->f0 = kept_v1;
+    self->f0 = value;
     return methods_08CDAC78;
 }
 
 GT_FUNCTION(0x08B52284u, func_08B52284, Word, (Game &game, Ptr<Object_08B51EE8> fp)) {
-    Ptr<Object_08B5168C_table> kept_v1 = 0u;
-    kept_v1 = pointer_cast<Object_08B5168C_table>(methods_08CDAC68);
+    const Ptr<Object_08B5168C_table> inner = pointer_cast<Object_08B5168C_table>(methods_08CDAC68);
     fp->f4 = methods_08CDAC78;
-    fp->f0 = kept_v1;
+    fp->f0 = inner;
     return methods_08CDAC78;
 }
 

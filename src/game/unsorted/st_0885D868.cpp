@@ -139,9 +139,8 @@ GT_FUNCTION(0x08865F7Cu, func_08865F7C, Void, (Game &game, Ptr<Object_08865E54> 
     const u32 key = func_0892BB04(game, owner);
     const s32 count = signed_of(func_088F8EE8(game, self->fC, key, frame.at(0u), 4u));
     if (count <= 0) return;
-    Ptr<Object_08865F7C_object> object = 0u;
     for (s32 i = 0; i < count; ++i) {
-        object = word(game, frame.at(static_cast<u32>(i) * 4u));
+        const Ptr<Object_08865F7C_object> object = word(game, frame.at(static_cast<u32>(i) * 4u));
         object->fB = value & 0xFFu;
     }
 }

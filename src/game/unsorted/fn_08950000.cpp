@@ -378,14 +378,12 @@ GT_FUNCTION(0x08951F24u, func_08951F24, Void, (Game &game)) {
 
 // func_089588F0 with other constants:
 GT_FUNCTION(0x089525C0u, func_089525C0, Word, (Game &game, Ptr<Object_089525C0> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f8;
-    return (u8_at(game, kept_v1 + 0x4u) ^ 6u) == 0u ? 1u : 0u;
+    const u32 value = self->f8;
+    return (u8_at(game, value + 0x4u) ^ 6u) == 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x089525D4u, func_089525D4, Void, (Game &game, Ptr<Car> self, u32 mode)) {
-    Ptr<CarState> answer = 0u;
-    answer = self->state;
+    const Ptr<CarState> answer = self->state;
     answer->f5 = static_cast<u8>(mode);
 }
 

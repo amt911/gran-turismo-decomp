@@ -327,11 +327,9 @@ GT_FUNCTION(0x08999680u, func_08999680, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08999688u, func_08999688, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF45E4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF45E4 = result;
     return result;
 }
 
@@ -359,11 +357,10 @@ GT_FUNCTION(0x08999708u, func_08999708, Word, (Game &game, Ptr<Object_08999708> 
 
 // Copy constructor step: the base copy, then the field at +0x120.
 GT_FUNCTION(0x08999744u, func_08999744, Void, (Game &game, Ptr<Object_08999708> self, Ptr<Object_0896E9F4_1> source)) {
-    u32 answer = 0u;
     GT_FRAME(0x10u);
     func_08A0D0CC(game, self, source);
     if (source != 0u) {
-        answer = source->fF0.f30;
+        const u32 answer = source->fF0.f30;
         self->f120 = answer;
     }
 }
@@ -658,11 +655,9 @@ GT_FUNCTION(0x0899A8F8u, func_0899A8F8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x0899A900u, func_0899A900, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF4648 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF4648 = result;
     return result;
 }
 
@@ -843,11 +838,9 @@ GT_FUNCTION(0x0899B8B8u, func_0899B8B8, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x0899B8C0u, func_0899B8C0, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF46C4 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF46C4 = result;
     return result;
 }
 
@@ -959,7 +952,6 @@ GT_FUNCTION(0x0899BB20u, func_0899BB20, Void, (Game &game, Ptr<Object_0899BB20> 
 // Constructor: the parent takes this/a1/a2/a3, the vtable goes at +0, four words at +0x28..+0x34 are cleared, the two
 // member blocks at +0x38 / +0x3C are built, the byte at +0x40 is cleared; v0 is the second build's answer.
 GT_FUNCTION(0x0899BBCCu, func_0899BBCC, Word, (Game &game, Ptr<Object_0899BB20> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_08973B94(game, pointer_cast<Object_08973B94>(self));
     self->f0 = methods_08CCBA90;
@@ -968,7 +960,7 @@ GT_FUNCTION(0x0899BBCCu, func_0899BBCC, Word, (Game &game, Ptr<Object_0899BB20> 
     self->f2C.f0[1u] = 0u;
     self->f2C.f8[0u] = 0u;
     func_08A76AA0(game, self + 0x38u);
-    result = func_08A61BC0(game, self + 0x3Cu, &g_08CF6ED8);
+    const u32 result = func_08A61BC0(game, self + 0x3Cu, &g_08CF6ED8);
     self->f40 = 0u;
     return result;
 }

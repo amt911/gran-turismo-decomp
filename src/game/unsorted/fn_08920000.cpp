@@ -887,8 +887,7 @@ GT_FUNCTION(0x0892331Cu, func_0892331C, Void, (Game &game, Ptr<Object_08920BA8> 
     const Ptr<Object_0892331C_turn> turn = address_of(self->fC);
     put(game, at(0xD0u), self + 0x48u);
     call_virtual(game, owner, 0x24u, {at(0x30u), owner});
-    const float answer = call_slot(game, owner, 0x14u, {owner}).f0;
-    const float speed = answer;
+    const float speed = call_slot(game, owner, 0x14u, {owner}).f0;
     const Ptr<Object_0892331C_tuning> tuning = pointer_cast<Object_0892331C_tuning>(&g_08CF3668);
     const Ptr<Object_0892331C_table> table = &g_08CDDD38;
     put(game, at(0x7Cu), table->fC);

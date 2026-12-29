@@ -69,9 +69,8 @@ GT_FUNCTION(0x08C10644u, func_08C10644, Word, (Game &game, Ptr<Object_08BF04B0> 
     const u32 result = first_dispatch(game, invoker, object->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
     const float value = func_08B8C5D4(game, value_argument);
-    const float next_f0 = value;
     frame.close();
-    return call_address(game, target.function, {target.pointer}, {next_f0}).v0;
+    return call_address(game, target.function, {target.pointer}, {value}).v0;
 }
 
 } // namespace gt::game

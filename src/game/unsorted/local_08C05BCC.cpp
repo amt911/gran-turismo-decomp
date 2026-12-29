@@ -56,9 +56,8 @@ GT_FUNCTION(0x08C076C8u, func_08C076C8, Word, (Game &game, Ptr<Object_08C05BCC> 
     const u32 result = first_dispatch(game, invoker, object->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
     const float value = func_08B8C5D4(game, value_argument);
-    const float next_f0 = value;
     frame.close();
-    return call_address(game, target.function, {target.pointer}, {next_f0}).v0;
+    return call_address(game, target.function, {target.pointer}, {value}).v0;
 }
 
 GT_FUNCTION(0x08C0A460u, func_08C0A460, Word, (Game &game, Ptr<Object_08C05BCC> invoker, Ptr<Object_08C0A460_1> object, u32 value_argument)) {
@@ -84,9 +83,8 @@ GT_FUNCTION(0x08C1344Cu, func_08C1344C, Word, (Game &game, Ptr<Object_08C05BCC> 
     const u32 result = first_dispatch(game, invoker, object->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
     const float value = func_08B8C5D4(game, value_argument);
-    const float next_f0 = value;
     frame.close();
-    return call_address(game, target.function, {target.pointer}, {next_f0}).v0;
+    return call_address(game, target.function, {target.pointer}, {value}).v0;
 }
 
 GT_FUNCTION(0x08C1E858u, func_08C1E858, Word, (Game &game, Ptr<Object_08C05BCC> invoker, Ptr<Object_08C1E858_1> object, u32 value_argument)) {

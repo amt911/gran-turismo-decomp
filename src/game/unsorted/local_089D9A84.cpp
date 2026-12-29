@@ -33,7 +33,6 @@ float add_single_first(float a, float b) {
 // count, or the count itself when it was not above zero.
 GT_FUNCTION(0x089D9A84u, func_089D9A84, Word, (Game &game, Ptr<Object_089D83F4> self)) {
     Ptr<Object_089DA370_1> result = 0u;
-    Ptr<Object_089DA370_1> answer_2 = 0u;
     GT_FRAME(0x30u);
     self->f94 = 0.0f;
     const float start = func_089D83F4(game, self);
@@ -75,7 +74,8 @@ GT_FUNCTION(0x089D9A84u, func_089D9A84, Word, (Game &game, Ptr<Object_089D83F4> 
         result = count;
     }
     if (count == index) {
-        answer_2 = index - 1u; result = answer_2;
+        const Ptr<Object_089DA370_1> answer_2 = index - 1u;
+        result = answer_2;
         self->fA4 = answer_2;
     }
     return result;

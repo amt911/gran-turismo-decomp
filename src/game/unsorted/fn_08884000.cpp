@@ -78,15 +78,12 @@ GT_FUNCTION(0x08884208u, func_08884208, Word, (Game &game, Ptr<Object_08884208> 
 }
 
 GT_FUNCTION(0x08884720u, func_08884720, Word, (Game &game, Ptr<Object_0886AAA4_1> self)) {
-    u32 result = 0u;
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
-    answer = self->f10;
+    const u32 answer = self->f10;
     self->fC = 0x89u;
-    answer_2 = (answer & ~6u) | 9u; result = answer_2;
+    const u32 answer_2 = (answer & ~6u) | 9u;
     self->f10 = answer_2;
     put16(game, self + 0x12u, 0u);
-    return result;
+    return answer_2;
 }
 
 GT_FUNCTION(0x08884740u, func_08884740, Void, (Game &game, Ptr<u32> self)) {
@@ -197,9 +194,8 @@ GT_FUNCTION(0x08885260u, func_08885260, Void, (Game &game, Ptr<Object_0886AAA4_1
 }
 
 GT_FUNCTION(0x08885268u, func_08885268, Word, (Game &game, Ptr<Object_0886AAA4_1> self)) {
-    Ptr<Object_088737EC> kept_v1 = 0u;
-    kept_v1 = pointer_cast<Object_088737EC>(self->fC);
-    return word(game, kept_v1 + 72u);
+    const Ptr<Object_088737EC> inner = pointer_cast<Object_088737EC>(self->fC);
+    return word(game, inner + 72u);
 }
 
 // Field 0x4Cu of the object at +0xC.
@@ -212,12 +208,10 @@ GT_FUNCTION(0x08885280u, func_08885280, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08885288u, func_08885288, Void, (Game &game, Ptr<Object_0886AAA4_1> self, u32 a1)) {
-    u32 answer = 0u;
-    Ptr<Object_088737EC> kept_v1 = 0u;
-    kept_v1 = pointer_cast<Object_088737EC>(self->fC);
-    const u32 next_a1 = a1 & (0xFFu);
-    answer = ((word(game, kept_v1 + 0x78u) & ~(1u << 14u)) | (((next_a1) & 1u) << 14u));
-    put(game, kept_v1 + 0x78u, answer);
+    const Ptr<Object_088737EC> inner = pointer_cast<Object_088737EC>(self->fC);
+    const u32 next_a1 = a1 & 0xFFu;
+    const u32 answer = ((word(game, inner + 0x78u) & ~(1u << 14u)) | (((next_a1) & 1u) << 14u));
+    put(game, inner + 0x78u, answer);
 }
 
 GT_FUNCTION(0x088852A0u, func_088852A0, Void, (Game &game, Ptr<Object_088852A0> self, u32 value, Ptr<u8> a2)) {
@@ -502,12 +496,11 @@ GT_FUNCTION(0x08886A60u, func_08886A60, Void, (Game &game, Ptr<Object_0886AAA4_1
 // func_08886AB0 (a0 = object): func_0887E1E0(object) sets the base vtable, 0x08CC16E8 replaces it, func_08B62344(0x320)
 // allocates an 0x320-byte sub-object initialised by func_08886814, and it is kept at +0xC; v0 is that call's.
 GT_FUNCTION(0x08886AB0u, func_08886AB0, Word, (Game &game, Ptr<Object_0886AAA4_1> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
     self->f0 = pointer_cast<Object_0886AAA4_table>(methods_08CC16E8);
     const Ptr<Object_088737EC> block = static_cast<u32>(func_08B62344(game, 0x320u));
-    result = func_08886814(game, block);
+    const u32 result = func_08886814(game, block);
     self->fC = pointer_cast<Object_08880D70>(block);
     return result;
 }
@@ -723,9 +716,8 @@ GT_FUNCTION(0x08887094u, func_08887094, Word, (Game &game, Ptr<Object_08887094> 
 }
 
 GT_FUNCTION(0x088870A4u, func_088870A4, Word, (Game &game, Ptr<Object_088870A4> self)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = self->f8;
-    return static_cast<u32>(static_cast<s32>(self->fC - kept_v1) >> 3);
+    const u32 value = self->f8;
+    return static_cast<u32>(static_cast<s32>(self->fC - value) >> 3);
 }
 
 GT_FUNCTION(0x088870B8u, func_088870B8, Word, (Game &game, Ptr<Object_088870B8> self)) {

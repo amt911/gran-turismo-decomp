@@ -90,11 +90,9 @@ GT_FUNCTION(0x089CC898u, func_089CC898, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x089CC8A4u, func_089CC8A4, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF4F8C = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF4F8C = result;
     return result;
 }
 
@@ -206,39 +204,33 @@ GT_FUNCTION(0x089CD060u, func_089CD060, Void, (Game &game, Ptr<Object_0896E9F4_1
 }
 
 GT_FUNCTION(0x089CD180u, func_089CD180, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
-    u32 answer = 0u;
-    answer = self->fF0.f30;
+    const u32 answer = self->fF0.f30;
     return float_at(game, self + (answer != 0u ? 0x15Cu : 0x158u));
 }
 
 GT_FUNCTION(0x089CD19Cu, func_089CD19C, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
-    u32 answer = 0u;
-    answer = self->fF0.f30;
+    const u32 answer = self->fF0.f30;
     return float_at(game, self + (answer != 0u ? 0x158u : 0x15Cu));
 }
 
 // func_089CD180 with other constants:
 GT_FUNCTION(0x089CD1B8u, func_089CD1B8, Float, (Game &game, Ptr<Object_089CD1B8> self)) {
-    u32 answer = 0u;
-    answer = self->f120;
+    const u32 answer = self->f120;
     return float_at(game, self + (answer != 0u ? 0x13Cu : 0x138u));
 }
 
 GT_FUNCTION(0x089CD1D4u, func_089CD1D4, Float, (Game &game, Ptr<Object_089CD1D4> self)) {
-    u32 answer = 0u;
-    answer = self->f120;
+    const u32 answer = self->f120;
     return float_at(game, self + (answer != 0u ? 0x138u : 0x13Cu));
 }
 
 GT_FUNCTION(0x089CD1F0u, func_089CD1F0, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
-    u32 answer = 0u;
-    answer = self->fF0.f30;
+    const u32 answer = self->fF0.f30;
     return float_at(game, self + (answer != 0u ? 0x148u : 0x144u));
 }
 
 GT_FUNCTION(0x089CD20Cu, func_089CD20C, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
-    u32 answer = 0u;
-    answer = self->fF0.f30;
+    const u32 answer = self->fF0.f30;
     return float_at(game, self + (answer != 0u ? 0x144u : 0x148u));
 }
 
@@ -572,31 +564,19 @@ GT_FUNCTION(0x089CFC00u, func_089CFC00, Word, (Game &game, Ptr<Object_0896E9F4_1
 
 // Calls 089CEFE8 on self; returns the float at +0x18 of its result, or +0x1C when the word at +0x120 of self is zero.
 GT_FUNCTION(0x089CFC5Cu, func_089CFC5C, Float, (Game &game, Ptr<Object_0896E9F4_1> self, u32 index)) {
-    float returned = 0.0f;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    {
-        const u32 result = func_089CEFE8(game, self, index);
-        answer = result;
-    }
-    const u32 obj = answer;
+    const u32 obj = func_089CEFE8(game, self, index);
     const u32 flag = self->fF0.f30;
-    returned = float_at(game, obj + (flag != 0u ? 0x18u : 0x1Cu));
+    const float returned = float_at(game, obj + (flag != 0u ? 0x18u : 0x1Cu));
     return returned;
 }
 
 // Calls 089CEFE8 on self; returns the float at +0x1C of its result, or +0x18 when the word at +0x120 of self is zero.
 GT_FUNCTION(0x089CFC94u, func_089CFC94, Float, (Game &game, Ptr<Object_0896E9F4_1> self, u32 index)) {
-    float returned = 0.0f;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    {
-        const u32 result = func_089CEFE8(game, self, index);
-        answer = result;
-    }
-    const u32 obj = answer;
+    const u32 obj = func_089CEFE8(game, self, index);
     const u32 flag = self->fF0.f30;
-    returned = float_at(game, obj + (flag != 0u ? 0x1Cu : 0x18u));
+    const float returned = float_at(game, obj + (flag != 0u ? 0x1Cu : 0x18u));
     return returned;
 }
 

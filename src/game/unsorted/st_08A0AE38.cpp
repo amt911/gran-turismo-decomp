@@ -135,11 +135,10 @@ GT_FUNCTION(0x08A0BF5Cu, func_08A0BF5C, Word, (Game &game, Ptr<Object_08808D54> 
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38, registers a handler and then
 // five named entries, each with a copy of its 8-byte value on the stack.
 GT_FUNCTION(0x08A0CDA4u, func_08A0CDA4, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    u32 result = 0u;
     GT_FRAME(0x40u);
     apply_text_356(game.rt, game.ctx, object, text_08CA9454, frame.at(4u), frame.at(1u), frame.at(0u));
     replace_resource_356(game.rt, game.ctx, object, 0x08965418u);
-    result = func_08B8A004(game, object, table_08CF6F24, 0x08A0CBA4u);
+    u32 result = func_08B8A004(game, object, table_08CF6F24, 0x08A0CBA4u);
 
     struct Entry {
         u32 source;
