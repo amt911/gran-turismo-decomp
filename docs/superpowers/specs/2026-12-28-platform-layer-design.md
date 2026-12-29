@@ -72,7 +72,8 @@ nothing goes in that the chip cannot do.
   that order, and it is what makes two runs equal, on which every comparison rests. What goes away is the PSP's registers and stacks in it.
 
 ### What is not made
-- **Multiplayer** over the PSP's Wi-Fi keeps answering "there is no network", as today. Playing between two PCs is a feature of its own, with its own design.
+- **Multiplayer** over the PSP's Wi-Fi answers "there is no network". (Corrected on 2026-12-28: today the wireless switch says it is off and the game stops there; 45 functions behind it have
+  no answer. Plan: `docs/superpowers/plans/2026-12-28-platform-2-host-by-name.md`, task 1.) Playing between two PCs is a feature of its own, with its own design.
 - USB, licences, battery, headphones: a fixed answer each, in one file.
 
 ## How each step is checked
