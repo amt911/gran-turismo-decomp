@@ -132,3 +132,21 @@ risk: several days. 4 and 5 are smaller. **It does not fit before the end of Dec
   that it does not know the order (before, it looked for its last two arguments in the caller's stack, and they come in registers).
 - Found and left as it was: a module that the game loads is never remembered, so starting it says that there is no such module (its only caller, `08B2A634`, does not
   look at the result); deleting a lock that somebody waits for leaves them asleep.
+
+## Results: step 2, the renderer by name (2026-12-29)
+
+| | |
+| --- | --- |
+| The library | 377 functions in 16 sources of `src/render/psp_lists/` (`matrices.cpp`, `lights.cpp`, `textures.cpp`…). They were in 49 sources with other code. The other 12 of its addresses read a stream of characters and stay where they were |
+| Commands | `render::command(Command::Blend, …)` with 89 names (`include/gt/render/commands.hpp`); a test fails if a number comes back |
+| State | one struct, `render::State` (`include/gt/render/state.hpp`), instead of 34 generated ones and `kGuState + 0x5C` |
+| Names | the game calls 166 of the functions: 149 by name (`render::set_scissor(game, …)`), from 77 sources; 14 do nothing, one returns its argument and two never end, and these 17 keep their address with the reason |
+| How a name is known | 60 by the commands and 27 by the numbers that come out when a test calls them by their name; 62 by reading them |
+| Compared with the original | of the 3,810 functions in the sources that changed their calls, 3,804 have the same instructions; five of the others are equal with random inputs, and one differs as it did before, with an input that the game cannot give |
+| Playing | race, garage, saved game and the first film (172, 192, 229 and 86 files; 8,530, 9,467, 11,658 and 4,304 lists of commands), every frame filled with 0x5A: the two forms leave the same memory, pictures, sound, files and saves, the same calls to the system in their order, and every list is the same word for word. The program of before against the new one, both in the checked form: the same too, over the same four routes (the calls to the system were compared in the film only: the record of the other three was not kept) |
+| Whether the comparison can fail | with the face to hide the other way round in its writer (`src/render/psp_lists/lists.cpp`, one bit) the garage ends all the same, and what differs is that: 9,443 of the 9,467 lists, six of the pictures, and in each of the 12 images of the memory two words, `9B000000` and `9B000001`, one in each buffer of lists. Two runs without the mistake do not differ in anything |
+| Speed | the race takes 631.2 s of processor, before 632.2 (five runs of each, side by side, from 623 to 639 s): the same, as expected. The lists are still written and read; what makes it faster is step 3 |
+
+- **Where the second backend goes:** `include/gt/render/*.hpp` has one inline function for each name, and today each calls `game::PspLists_…`. Step 3 changes what is inside.
+- 48 of the 149 give a result that somebody reads. The other hundred are `void`, so a second backend does not have to give what the PSP's one leaves in the register.
+- The numbers that the game passes (`enable(101)`, `set_light(…, 13, …)`) still have no names.

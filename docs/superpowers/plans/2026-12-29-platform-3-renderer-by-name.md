@@ -138,10 +138,10 @@ modify `config/symbol_addrs.txt`, the 188 callers. The library's sources move to
 
 ## Task 5: close
 
-- [ ] Race, garage, saved game and the first film: the three forms of comparison (before and after, both forms, sabotage), with every list equal.
-- [ ] Processor seconds of the race, five runs of each. Nothing is expected to change; it is written down.
-- [ ] Spec, `docs/agents/decomp-workflow.md`, FINDINGS, `docs/MODS.md` (a mod may call `render::`).
-- [ ] Self-review as a separate pass. Pull request with a manual test plan and a full verdict (it changes headers, so it installs every function: about 5 hours of machine).
+- [x] Race, garage, saved game and the first film: the three forms of comparison (before and after, both forms, sabotage), with every list equal.
+- [x] Processor seconds of the race, five runs of each. Nothing is expected to change; it is written down.
+- [x] Spec, `docs/agents/decomp-workflow.md`, FINDINGS, `docs/MODS.md` (a mod may call `render::`).
+- [ ] Self-review as a separate pass (done). Pull request with a manual test plan and a full verdict (it changes headers, so it installs every function: about 5 hours of machine).
 
 ## Not in this plan
 
