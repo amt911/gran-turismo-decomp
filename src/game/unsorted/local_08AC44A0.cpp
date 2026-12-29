@@ -64,25 +64,6 @@ u32 scale_by_code(Game &game, u32 code, u32 value, u32 a3) {
     return result;
 }
 
-// 0x08B54940: inserts the node a1 into the list headed at a0 + 0x14 in key order (key at +8; the cursor holds the link to patch): the node
-// is linked in, its own links (+0xC, +0x10, +0x14, +0) are cleared and a back pointer to the link goes to +0x18. v0 is the last key
-// comparison (untouched when the list is empty).
-void insert_sorted(Game &game, u32 head, u32 node) {
-    u32 link = head + 0x14u;
-    for (;;) {
-        const u32 next = word(game, link);
-        if (next == 0u) break;
-        const bool before = word(game, node + 8u) < word(game, next + 8u);
-        link = before ? next + 0x14u : next + 0x10u;
-    }
-    put(game, link, node);
-    put(game, node + 0x18u, link);
-    put(game, node + 0xCu, 0u);
-    put(game, node + 0x10u, 0u);
-    put(game, node + 0x14u, 0u);
-    put(game, node, 0u);
-}
-
 // 0x08AD8BD0: 1 when the string at a0 contains '?' or '*', else 0.
 u32 has_wildcard(Game &game, u32 cursor) {
     u32 character = static_cast<u32>(s8_at(game, cursor));
@@ -161,10 +142,6 @@ GT_FUNCTION(0x08AE35BCu, func_08AE35BC, Word, (Game &game, Ptr<Object_08AE3158> 
 
 GT_FUNCTION(0x08B18B58u, func_08B18B58, Word, (Game &game, Ptr<s8> cursor)) {
     return find_dot_or_bracket(game, cursor);
-}
-
-GT_FUNCTION(0x08B54940u, func_08B54940, Void, (Game &game, Ptr<Object_08B54810> head, Ptr<Object_08B54858_1> node)) {
-    insert_sorted(game, head, node);
 }
 
 GT_FUNCTION(0x08B80948u, func_08B80948, Word, (Game &game, Ptr<u32>, Ptr<u16> destination, Ptr<u8> source, u32 convert)) {

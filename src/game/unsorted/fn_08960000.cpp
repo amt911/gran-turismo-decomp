@@ -16,6 +16,7 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/video_memory.hpp"
 
 #include <bit>
 
@@ -349,7 +350,7 @@ GT_FUNCTION(0x0896301Cu, func_0896301C, Void, (Game &game, Ptr<Object_0896301C> 
     }
 
     if (second == 0u) return;
-    const u32 allocated = func_08B59AC8(game, second);
+    const u32 allocated = render::take_video_memory(game, second);
     func_08BE43E4(game, frame.at(8u), allocated, 0x08B59ADCu);
     func_08BE449C(game, pointer_cast<Object_08BE449C>(&local_10), frame.at(8u), second, 0u);
     assign(out + 8u, &local_10);

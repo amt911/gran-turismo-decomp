@@ -116,6 +116,8 @@ no cambian. Las funciones v2 **rechazan** (devuelven distinto de 0 y dicen por q
   decompilada (su fibra queda suspendida ahí), y el hilo del GE es un hilo real del SO que sigue leyendo memoria del invitado. Por eso: getters, o setters seguros entre dos instrucciones
   cualesquiera del propio código del juego. **Probado en el juego:** el tic de `cheats` llama al lector de la bandera de vuelco (`0x0894CCB8`, solo lee) y la comprobación exige `status 0, v0 0`;
   ningún setter se ha probado todavía (la pieza 2 será la primera).
+- **La biblioteca gráfica del juego tiene nombres** (`config/render.tsv`: dirección, nombre y cómo se sabe): `0x08B58978` es `set_scissor`, `0x08B56364` es `translate`. El código del juego la
+  llama por su nombre (`render::set_scissor`), y un gancho puesto en la dirección recibe esas llamadas igual que antes (`host/tests/render_names_test.cpp`).
 - `is_menu_open(self)`: distinto de 0 mientras el cheat device (panel) o el overlay F9/F10 del host está abierto (cualquier versión de api). `vblank_index(self)`: el contador de vblanks del juego en el último tic
   (se actualiza aunque el mod esté apagado): sirve para saber que un estado quedó viejo sin mirar el reloj de pared (que va a otro ritmo que el tiempo virtual del juego).
 

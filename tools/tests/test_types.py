@@ -491,6 +491,23 @@ def test_the_words_of_an_object_that_is_no_struct_are_fields_of_what_it_was_in()
     assert {f.name: f.kind for f in t.classes[t.parameter(B, 0)].fields.values()} == {"f20": "u32", "f24": "u32", "f30": "u32"}
 
 
+def test_a_struct_that_is_written_by_hand():
+    code = [function(A, ["self"], "put(game, self + 4u, 1u); put(game, self + 8u, 1u);"),
+            function(B, ["other"], "const u32 state = word(game, other + 0x10u); func_08940000(game, state); put(game, other + 0x30u, 1u);"),
+            function(C, ["one"], "put(game, one + 0x40u, 1u); return one;", "Word")]
+    line = "written\t{}\trender::State\tinclude/gt/render/state.hpp\n"
+    t = types(*code, hand=line.format("08940000.0") + line.format("08940200.0"))
+    assert t.parameter(A, 0) == t.local(B, "state") == t.parameter(C, 0) == t.returned(C) == "render::State"
+    assert list(t.classes) == [t.parameter(B, 0)]
+    assert kinds(t, t.parameter(B, 0)) == {0x10: "*render::State", 0x30: "u32"}
+
+
+def test_a_struct_written_by_hand_cannot_be_inside_a_computed_one():
+    with pytest.raises(ValueError, match="render::State is inside Object_08940100"):
+        types(function(A, ["self"], "put(game, self + 4u, 1u);"), function(B, ["other"], "func_08940000(game, other + 0x10u); put(game, other + 0x30u, 1u);"),
+              hand="written\t08940000.0\trender::State\tinclude/gt/render/state.hpp\n")
+
+
 def test_a_join_and_a_split_by_hand():
     source = [function(A, ["self"], "put(game, self + 4u, 1u); func_08940100(game, self);"), function(B, ["self"], "put(game, self + 8u, 1u);"), function(C, ["self"], "put(game, self + 0xCu, 1u);")]
     t = types(*source, hand="split\t08940100.0\tother\njoin\t08940000.0\t08940200.0\tsame\n")

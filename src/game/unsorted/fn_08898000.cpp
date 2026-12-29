@@ -17,10 +17,16 @@
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08AF.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/lights.hpp"
+#include "gt/render/lists.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/meshes.hpp"
+#include "gt/render/pixels.hpp"
+#include "gt/render/transforms.hpp"
 
 #include <bit>
 
@@ -486,7 +492,7 @@ GT_FUNCTION(0x08899B20u, func_08899B20, Word, (Game &game, Ptr<Object_08899B20> 
 GT_FUNCTION(0x08899BB0u, func_08899BB0, Void, (Game &)) {
 }
 
-// func_08B57DE8 with other constants:
+// render::set_colour with other constants:
 GT_FUNCTION(0x08899BB8u, func_08899BB8, Void, (Game &game, u32 a0)) {
     g_08CDD090 = a0;
 }
@@ -627,7 +633,7 @@ GT_FUNCTION(0x0889A0F4u, func_0889A0F4, Word, (Game &game, Ptr<Object_0889A0F4> 
 GT_FUNCTION(0x0889A2A4u, func_0889A2A4, Word, (Game &game, Ptr<Object_0889A2A4> self)) {
     {
         GT_FRAME(0x30u);
-        func_08B569A0(game);
+        render::push_matrix(game);
         for (u32 pass = 0u; pass != 2u; ++pass) {
             const Ptr<Object_0889A2A4_object> object = word(game, self + (pass != 0u ? 0x10u : 0u) + 0x40u);
             if (object == 0u) continue;
@@ -641,19 +647,19 @@ GT_FUNCTION(0x0889A2A4u, func_0889A2A4, Word, (Game &game, Ptr<Object_0889A2A4> 
                 const u32 at = row_base + row * 0xD4u;
                 if (row_base->fD8[row].f0 == 0u) continue;
                 if (call_pointer(game, answer->f0->f24, {answer}).v0 == 0u) continue;
-                func_08B568DC(game, at + 0x14u);
+                render::load_matrix(game, at + 0x14u);
                 func_08AF9E88(game, state->f0, row, state, 0u);
             }
             func_08AF8434(game, state->f0);
         }
     }
-    return func_08B56940(game);
+    return render::pop_matrix(game);
 }
 
 // func_0889A3C0(this): draws the four layers (212-byte records from +0x70) the model (+0x30's +0x68) has
-// visible (+0xD9 of each, the layer's virtual +0x24): blend (func_08B587D0 of +0xD4), texture
-// (func_08B568DC), current layer +0xB0C, func_08AF9E88 — between func_08AF8904 and func_08AF8434, with the
-// GU state saved (func_08B569A0 / func_08B56940) and the blend restored.
+// visible (+0xD9 of each, the layer's virtual +0x24): blend (render::set_culled_side of +0xD4), texture
+// (render::load_matrix), current layer +0xB0C, func_08AF9E88 — between func_08AF8904 and func_08AF8434, with the
+// GU state saved (render::push_matrix / render::pop_matrix) and the blend restored.
 GT_FUNCTION(0x0889A3C0u, func_0889A3C0, Void, (Game &game, Ptr<Object_0889A3C0> self)) {
     const Ptr<Object_0889A3C0_owner> owner = self->f30;
     if (owner == 0u) return;
@@ -662,8 +668,8 @@ GT_FUNCTION(0x0889A3C0u, func_0889A3C0, Void, (Game &game, Ptr<Object_0889A3C0> 
     u32 blend;
     {
         GT_FRAME(0x20u);
-        (void)func_08B569A0(game);
-        blend = func_08B587EC(game);
+        (void)render::push_matrix(game);
+        blend = render::culled_side(game);
         (void)func_08AF8904(game, model->f0, model);
         for (u32 layer = 0u, record = self + 112u; layer < 4u; ++layer, record += 212u) {
             const Ptr<Object_0889A3C0_source> source = self->fB04;
@@ -671,25 +677,25 @@ GT_FUNCTION(0x0889A3C0u, func_0889A3C0, Void, (Game &game, Ptr<Object_0889A3C0> 
             if (u8_at(game, record + 217u) == 0u) continue;
             if (call_pointer(game, item->f0->f24, {item}).v0 == 0u) continue;
             if (const u32 mode = word(game, record + 212u); static_cast<s32>(mode) >= 0)
-                (void)func_08B587D0(game, mode);
-            (void)func_08B568DC(game, record + 84u);
+                (void)render::set_culled_side(game, mode);
+            (void)render::load_matrix(game, record + 84u);
             self->fB1C = layer;
             (void)func_08AF9E88(game, model->f0, layer, model, 0u);
         }
         (void)func_08AF8434(game, model->f0);
-        (void)func_08B587D0(game, blend);
+        (void)render::set_culled_side(game, blend);
     }
-    func_08B56940(game);
+    render::pop_matrix(game);
 }
 
-// x = (float +8) * 6: func_08B53844 gets its fraction (x minus its truncation) in f12, and the truncation is returned.
+// x = (float +8) * 6: render::set_morph gets its fraction (x minus its truncation) in f12, and the truncation is returned.
 GT_FUNCTION(0x0889A57Cu, func_0889A57C, Word, (Game &game, Ptr<Object_0889A57C> a0)) {
     GT_FRAME(0x20u);
     const float six = std::bit_cast<float>(0x40C00000u);
     const float scaled = hot::psp_mul(a0->f8, six);
     const u32 whole = truncated_word(scaled);
     const float fraction = scaled - static_cast<float>(static_cast<s32>(whole));
-    func_08B53844(game, fraction);
+    render::set_morph(game, fraction);
     return whole;
 }
 
@@ -718,33 +724,33 @@ GT_FUNCTION(0x0889AD18u, func_0889AD18, Word, (Game &game, Ptr<Object_0889AD18> 
     }
     case 1: case 2: case 3: case 4: {
         const GuestResult r = call_virtual(game, t, 0xA4u, {t, op - 1u});
-        func_08B53844(game, r.f0);
+        render::set_morph(game, r.f0);
         return 0u;
     }
     case 5: {
         const GuestResult r = call_virtual(game, t, 0x5Cu, {t});
-        func_08B53844(game, r.f0);
+        render::set_morph(game, r.f0);
         return 0u;
     }
     case 6: {
         const GuestResult r = call_virtual(game, t, 0x9Cu, {t, 0u});
-        func_08B53844(game, r.f0);
+        render::set_morph(game, r.f0);
         return 0u;
     }
     case 42: case 43: case 44: case 45: {
         const GuestResult r = call_virtual(game, t, 0x9Cu, {t, op - 0x2Au});
-        func_08B53844(game, r.f0);
+        render::set_morph(game, r.f0);
         return 0u;
     }
     case 7:
         return word(game, owner + 0x74u);
     case 8: {
         const GuestResult r = call_virtual(game, t, 0x60u, {t});
-        (void)func_08B55FB0(game, psp_mul(r.f0, std::bit_cast<float>(0x42652EE0u)));
+        (void)render::rotate_z(game, psp_mul(r.f0, std::bit_cast<float>(0x42652EE0u)));
         return 0u;
     }
     case 9:
-        (void)func_08B566BC(game, owner + 0x8A0u);
+        (void)render::multiply_matrix(game, owner + 0x8A0u);
         return 0u;
     case 10:
         return 0u;
@@ -758,18 +764,18 @@ GT_FUNCTION(0x0889AD18u, func_0889AD18, Word, (Game &game, Ptr<Object_0889AD18> 
         const u32 k = op - 0xFu;
         const Ptr<Object_0889AD18_r> r = owner + k * 0xD4u + 0x70u;
         func_08899D84(game, t, k);
-        if ((k & 1u) != 0u) (void)func_08B5606C(game, std::bit_cast<float>(0x43340000u));
+        if ((k & 1u) != 0u) (void)render::rotate_y(game, std::bit_cast<float>(0x43340000u));
         r->fD8 = 1u;
-        func_08B56A00(game, 3u);
-        (void)func_08B568DC(game, r + 0x94u);
-        (void)func_08B566BC(game, r + 0x14u);
-        func_08B56A00(game, 0u);
+        render::select_matrices(game, 3u);
+        (void)render::load_matrix(game, r + 0x94u);
+        (void)render::multiply_matrix(game, r + 0x14u);
+        render::select_matrices(game, 0u);
         return 0u;
     }
     case 36: case 37: case 38: case 39: {
         const Ptr<Object_0889AD18_e> e = owner + op * 0xD4u - 0x1D58u;
         const u32 lit = e->fD2;
-        const u32 r = func_08B587EC(game);
+        const u32 r = render::culled_side(game);
         u32 flag = ((r ^ 2u) == 0u) ? 1u : 0u;
         flag ^= lit;
         e->fCC = flag == 0u ? 1u : 2u;
@@ -778,34 +784,34 @@ GT_FUNCTION(0x0889AD18u, func_0889AD18, Word, (Game &game, Ptr<Object_0889AD18> 
     }
     case 52: case 53: {
         const GuestResult r = call_virtual(game, t, op == 0x34u ? 0x68u : 0x6Cu, {t});
-        func_08B53844(game, r.f0);
+        render::set_morph(game, r.f0);
         return 0u;
     }
     case 56: case 57: {
         const GuestResult r = call_virtual(game, t, 0x74u, {t, op - 0x38u});
-        func_08B53844(game, r.f0);
+        render::set_morph(game, r.f0);
         return 0u;
     }
     case 67: case 68: case 69: {
         const Ptr<Object_0889AD18_s> s = owner + op * 0xA4u - 0x21FCu;
         if (s->f28 == 0u) return 0u;
-        (void)func_08B56128(game, s->f4C);
-        (void)func_08B5606C(game, s->f50);
+        (void)render::rotate_x(game, s->f4C);
+        (void)render::rotate_y(game, s->f50);
         const Ptr<Object_08AF8590> group = self->f4->f60.f8[0u];
         if (group == 0u) return 0u;
         func_08AF8590(game, group, s + 0x58u, static_cast<s32>(s->f4));
-        (void)func_08B569A0(game);
-        (void)func_08B568DC(game, s + 0x58u);
+        (void)render::push_matrix(game);
+        (void)render::load_matrix(game, s + 0x58u);
         const Ptr<Object_08AF8590> base = self->f4->f60.f8[0u];
         const Ptr<Object_08AF8750> entry = base->f38 + s->f0 * 48u;
         const u32 found = func_08AF8750(game, entry);
         s->f54 = found;
-        (void)func_08B56940(game);
+        (void)render::pop_matrix(game);
         return s->f54 != 0u ? 0u : 1u;
     }
     default:
         if (op - 0x14u < 0x10u)
-            (void)func_08B566BC(game, owner + 0x4A0u + ((op - 0x14u) << 6u));
+            (void)render::multiply_matrix(game, owner + 0x4A0u + ((op - 0x14u) << 6u));
         return 0u;
     }
 }
@@ -895,7 +901,7 @@ GT_FUNCTION(0x0889BAB0u, func_0889BAB0, Word, (Game &game, Ptr<Object_0889BAB0> 
     }
     GT_LOCAL(Object_08AF4504_1, projection, 0x98u);
     light_object[0] = methods_08CC23E0;
-    func_08B56790(game, 1u, address_of(projection), 0u, 0u);
+    render::get_matrix(game, 1u, address_of(projection), 0u, 0u);
     GT_LOCAL(Vector4, plane, 0x50u);
     const u32 ground_owner = word(game, car() + 0xB04u);
     call_virtual(game, ground_owner, 0x20u, {ground_owner, address_of(plane)});
@@ -906,39 +912,39 @@ GT_FUNCTION(0x0889BAB0u, func_0889BAB0, Word, (Game &game, Ptr<Object_0889BAB0> 
     const float depth = func_08AF52E4(game, &plane, point, pointer_cast<Object_08AF52E4_2>(&projection));
     const u32 matrix = frame.at(0xD8u);
     if (0.0f < depth && !(plane.y == 0.0f)) {
-        func_08B5894C(game, psp_mul(-depth, g_08CE2FE4));
+        render::set_depth_offset(game, psp_mul(-depth, g_08CE2FE4));
         if (!(tint_level == 0.0f)) {
-            func_08B569A0(game);
-            func_08B56364(game, 0.0f, float_of(0x3C23D70Au), 0.0f);
+            render::push_matrix(game);
+            render::translate(game, 0.0f, float_of(0x3C23D70Au), 0.0f);
             GT_LOCAL(Object_08B55140_2, flat, 0x60u);
-            func_08B55140(game, 0x65u, 0xDu, &flat);
+            render::get_light(game, 0x65u, 0xDu, &flat);
             func_08AF5394(game, matrix, pointer_cast<Vector3>(&flat), &plane.x);
-            func_08B566BC(game, matrix);
-            func_08B566BC(game, car() + 0x460u);
-            func_08B52E00(game, float_at(game, colour), float_at(game, colour + 4u), float_at(game, colour + 8u), float_at(game, colour + 0xCu));
+            render::multiply_matrix(game, matrix);
+            render::multiply_matrix(game, car() + 0x460u);
+            render::set_mesh_ambient_low(game, float_at(game, colour), float_at(game, colour + 4u), float_at(game, colour + 8u), float_at(game, colour + 0xCu));
             func_08AFA170(game, list->f0, 1u, list, 0u);
-            func_08B56940(game);
+            render::pop_matrix(game);
         }
-        func_08B569A0(game);
-        func_08B56364(game, 0.0f, float_of(0x3C23D70Au), 0.0f);
+        render::push_matrix(game);
+        render::translate(game, 0.0f, float_of(0x3C23D70Au), 0.0f);
         for (u32 offset = 0u; offset < 0x40u; offset += 4u) put(game, matrix + offset, word(game, data_08CDD0C0 + offset));
         const float height = plane.y;
         put_float(game, frame.at(0x10Cu), -plane.w / height);
         put_float(game, frame.at(0xDCu), -plane.x / height);
         put_float(game, frame.at(0xFCu), -plane.z / height);
-        func_08B566BC(game, matrix);
-        func_08B566BC(game, car() + 0x460u);
+        render::multiply_matrix(game, matrix);
+        render::multiply_matrix(game, car() + 0x460u);
         const float fade = car_virtual(0xECu).f0;
-        func_08B52E00(game, float_at(game, colour), float_at(game, colour + 4u), float_at(game, colour + 8u), psp_mul(fade, float_at(game, colour + 0x14u)));
+        render::set_mesh_ambient_low(game, float_at(game, colour), float_at(game, colour + 4u), float_at(game, colour + 8u), psp_mul(fade, float_at(game, colour + 0x14u)));
         func_08AFA170(game, list->f0, 2u, list, 0u);
-        func_08B52E00(game, float_of(white.f0), float_of(white.f4), float_of(white.f8), float_of(white.fC));
+        render::set_mesh_ambient_low(game, float_of(white.f0), float_of(white.f4), float_of(white.f8), float_of(white.fC));
         func_0889B810(game, car(), 1u);
-        func_08B52E00(game, 1.0f, 1.0f, 1.0f, 1.0f);
-        func_08B56940(game);
-        func_08B5894C(game, 0.0f);
+        render::set_mesh_ambient_low(game, 1.0f, 1.0f, 1.0f, 1.0f);
+        render::pop_matrix(game);
+        render::set_depth_offset(game, 0.0f);
     }
-    func_08B569A0(game);
-    func_08B566BC(game, car() + 0x460u);
+    render::push_matrix(game);
+    render::multiply_matrix(game, car() + 0x460u);
     bool foggy = true;
     if (func_08AF2924(game, pointer_cast<Object_08AF2924>(scene)) == 0u) {
         const Ptr<Object_0889A19C> target = car();
@@ -946,7 +952,7 @@ GT_FUNCTION(0x0889BAB0u, func_0889BAB0, Word, (Game &game, Ptr<Object_0889BAB0> 
         foggy = func_0889A19C(game, target, 1u, distance) != 0u;
     }
     func_0889B394(game, car(), word(game, car() + 0xB04u));
-    if (lit) func_08B52DDC(game, float_at(game, frame.at(0x80u)), float_at(game, frame.at(0x80u)), float_at(game, frame.at(0x80u)), 1.0f);
+    if (lit) render::set_mesh_ambient(game, float_at(game, frame.at(0x80u)), float_at(game, frame.at(0x80u)), float_at(game, frame.at(0x80u)), 1.0f);
     const Ptr<Object_0889BAB0_wheels> wheels = word(game, car() + 0x58u);
     const Ptr<u16> flags = wheels != 0u ? Ptr<u16>(wheels->f10) : nullptr;
     put8(game, car() + 0x149u, 1u);
@@ -954,39 +960,39 @@ GT_FUNCTION(0x0889BAB0u, func_0889BAB0, Word, (Game &game, Ptr<Object_0889BAB0> 
     put8(game, car() + 0x2F1u, 1u);
     put8(game, car() + 0x3C5u, 1u);
     if (self->f8 != 0u && word(game, car() + 0x68u) != 0u) {
-        func_08B56A00(game, 1u);
-        func_08B569A0(game);
+        render::select_matrices(game, 1u);
+        render::push_matrix(game);
         func_08AF4B4C(game, &projection, 0.1f, 100.0f);
-        func_08B568DC(game, address_of(projection));
-        func_08B56A00(game, 0u);
-        func_08B58960(game, 0.0f, float_of(0x3C23D70Au));
+        render::load_matrix(game, address_of(projection));
+        render::select_matrices(game, 0u);
+        render::set_depth_range(game, 0.0f, float_of(0x3C23D70Au));
         func_08AFA170(game, word(game, car() + 0x68u), 0u, list, 0u);
-        func_08B5A838(game, 1.0f, 1.0f, 1.0f, 1.0f);
+        render::set_colour_from(game, 1.0f, 1.0f, 1.0f, 1.0f);
         constexpr u32 states[][2] = {{3u, 1u}, {4u, 1u}, {5u, 1u}, {6u, 1u}, {0u, 0u}, {8u, 0u}, {9u, 0u}};
-        for (const auto &state : states) func_08B55AAC(game, state[0], state[1]);
-        const u32 texture = func_08B58E1C(game);
-        func_08B55AF8(game, 0u, texture, 1u, 0x200u);
-        func_08B55924(game, 0u, 0x200u, 0x200u);
-        func_08B55820(game, float_of(0x3D72FC95u), float_of(0xBD651EB8u));
+        for (const auto &state : states) render::set_texture_option(game, state[0], state[1]);
+        const u32 texture = render::drawn_picture(game);
+        render::set_texture(game, 0u, texture, 1u, 0x200u);
+        render::set_texture_size(game, 0u, 0x200u, 0x200u);
+        render::set_texture_scale(game, float_of(0x3D72FC95u), float_of(0xBD651EB8u));
         for (u32 pass = 0u; pass < 2u; ++pass) {
-            func_08B557E0(game, pass == 0u ? float_of(0x3E9E0000u) : float_of(0x3F210000u), float_of(0x3CE51EB8u));
+            render::set_texture_offset(game, pass == 0u ? float_of(0x3E9E0000u) : float_of(0x3F210000u), float_of(0x3CE51EB8u));
             func_08AFA170(game, word(game, car() + 0x68u), pass + 3u, list, 0u);
         }
         if (flags != 0u && (*flags & 0x40u) != 0u) func_0889A3C0(game, car());
-        func_08B58960(game, 0.0f, 1.0f);
-        func_08B56A00(game, 1u);
-        func_08B56940(game);
-        func_08B56A00(game, 0u);
+        render::set_depth_range(game, 0.0f, 1.0f);
+        render::select_matrices(game, 1u);
+        render::pop_matrix(game);
+        render::select_matrices(game, 0u);
     } else {
         func_08AFA170(game, list->f0, foggy ? 5u : 0u, list, 0u);
         func_0889A3C0(game, car());
-        func_08B52E00(game, float_of(white.f0), float_of(white.f4), float_of(white.f8), float_of(white.fC));
+        render::set_mesh_ambient_low(game, float_of(white.f0), float_of(white.f4), float_of(white.f8), float_of(white.fC));
         func_0889B810(game, car(), 0u);
     }
-    func_08B56940(game);
-    if (lit) func_08B52DDC(game, 1.0f, 1.0f, 1.0f, 1.0f);
+    render::pop_matrix(game);
+    if (lit) render::set_mesh_ambient(game, 1.0f, 1.0f, 1.0f, 1.0f);
     func_08AF7DE8(game, 0u);
-    func_08B54FB8(game, 0x71u);
+    render::disable(game, 0x71u);
     if (word(game, frame.at(0x130u)) == 0u) return 0u;
     return call_virtual(game, light, 0xCu, {light, scene}).v0;
 }

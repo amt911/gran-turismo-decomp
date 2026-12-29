@@ -3,9 +3,10 @@
 #include "gt/globals/08CE0.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/functions/08AF.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/pictures.hpp"
+#include "gt/render/pixels.hpp"
 
 #include <algorithm>
 
@@ -72,8 +73,8 @@ GT_FUNCTION(0x08AF96B4u, func_08AF96B4, Word, (Game &game)) {
 // Calls 0x08B58960 with the floats at +0x20/+0x24 of self, then 0x08B52A08 on self+0x2C; returns 1 when that returns non-zero.
 GT_FUNCTION(0x08AFAC20u, func_08AFAC20, Word, (Game &game, Ptr<Object_08AFA3F0> self)) {
     GT_FRAME(0x10u);
-    func_08B58960(game, self->f20, self->f24);
-    const u32 found = func_08B52A08(game, address_of(self->f2C));
+    render::set_depth_range(game, self->f20, self->f24);
+    const u32 found = render::use_picture_as_depth(game, address_of(self->f2C));
     return found != 0u ? 1u : 0u;
 }
 

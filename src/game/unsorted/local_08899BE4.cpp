@@ -9,12 +9,14 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/pixels.hpp"
+#include "gt/render/transforms.hpp"
 
 namespace gt::game {
 
@@ -33,30 +35,30 @@ void set_up_screen_state(Game &game) {
         const float next_f2 = 1.0f;
         const float next_f3 = 1.0f;
         const float next_f1 = 1.0f;
-        func_08B5A838(game, next_f0, next_f1, next_f2, next_f3);
-        for (const u32 state : {3u, 4u, 5u, 6u}) func_08B55AAC(game, state, 0u);
-        func_08B55AAC(game, 0u, 1u);
-        func_08B55AAC(game, 8u, 0u);
-        func_08B55AF8(game, 0u, data_08CDD0A0, 3u, 4u);
-        func_08B55924(game, 0u, 4u, 2u);
+        render::set_colour_from(game, next_f0, next_f1, next_f2, next_f3);
+        for (const u32 state : {3u, 4u, 5u, 6u}) render::set_texture_option(game, state, 0u);
+        render::set_texture_option(game, 0u, 1u);
+        render::set_texture_option(game, 8u, 0u);
+        render::set_texture(game, 0u, data_08CDD0A0, 3u, 4u);
+        render::set_texture_size(game, 0u, 4u, 2u);
         const float next_f0_2 = 1.0f;
         const float next_f1_2 = 1.0f;
-        func_08B55820(game, next_f0_2, next_f1_2);
+        render::set_texture_scale(game, next_f0_2, next_f1_2);
         const float next_f0_3 = 0.0f;
         const float next_f1_3 = 0.0f;
-        func_08B557E0(game, next_f0_3, next_f1_3);
-        func_08B58874(game, 0x6Fu);
+        render::set_texture_offset(game, next_f0_3, next_f1_3);
+        render::enable(game, 0x6Fu);
         const float next_f0_4 = 0.5f;
-        func_08B5877C(game, 6u, next_f0_4);
-        func_08B58874(game, 2u);
-        func_08B58874(game, 0x71u);
-        func_08B583D0(game, 1u, 0xFFu, 0xFFu);
-        func_08B58388(game, 0x8000u, 0x8023u, 0x8023u);
-        func_08B58AD0(game, 0u, 0u, 0u, 1u);
-        func_08B55378(game, 0u, 0u, 0x1E0u, 0x110u, 0u, 0u, 0x1E0u, 0x110u);
-        func_08B58AD0(game, 1u, 1u, 1u, 1u);
-        func_08B583D0(game, 2u, 0x80u, 0x80u);
-        func_08B58388(game, 0x8000u, 0x8000u, 0x8000u);
+        render::set_alpha_test_scaled(game, 6u, next_f0_4);
+        render::enable(game, 2u);
+        render::enable(game, 0x71u);
+        render::set_stencil_test(game, 1u, 0xFFu, 0xFFu);
+        render::set_stencil_action(game, 0x8000u, 0x8023u, 0x8023u);
+        render::set_colour_written(game, 0u, 0u, 0u, 1u);
+        render::draw_textured_rectangle(game, 0u, 0u, 0x1E0u, 0x110u, 0u, 0u, 0x1E0u, 0x110u);
+        render::set_colour_written(game, 1u, 1u, 1u, 1u);
+        render::set_stencil_test(game, 2u, 0x80u, 0x80u);
+        render::set_stencil_action(game, 0x8000u, 0x8000u, 0x8000u);
         tail = true;
     }
     if (tail) func_08AFBEF4(game);

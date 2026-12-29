@@ -2,9 +2,9 @@
 #include "gt/functions/0890.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08AF.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
 
 #include <cmath>
 
@@ -18,7 +18,7 @@ namespace {
 inline float ordered_mul(float first, float second) { return std::isnan(first) ? first + first : psp_mul(first, second); }
 inline float ordered_add(float first, float second) { return std::isnan(first) ? first + first : first + second; }
 // Subdivides the line from (left, top) to (right, bottom) into as many pieces as the smaller scaled extent allows
-// (one per 64 units of the wider extent), calling func_08B55218 for each piece from start to end along the second axis.
+// (one per 64 units of the wider extent), calling render::draw_textured_rectangle_scaled for each piece from start to end along the second axis.
 void subdivide_pairs(Game &game, float left, float top, float right, float bottom, float start_u, float start_v, float end_u, float end_v) {
     GT_FRAME(0x50u);
     GT_LOCAL(float, local_0, 0u);
@@ -45,7 +45,7 @@ void subdivide_pairs(Game &game, float left, float top, float right, float botto
             const float next_x = ordered_add(x, step_width);
             const float next_u = ordered_add(u, step_height);
             ++count;
-            func_08B55218(game, x, top, next_x, bottom, u, start_v, next_u, end_v);
+            render::draw_textured_rectangle_scaled(game, x, top, next_x, bottom, u, start_v, next_u, end_v);
             x = next_x;
             u = next_u;
         } while (steps != count);

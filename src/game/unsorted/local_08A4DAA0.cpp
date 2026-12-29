@@ -13,7 +13,6 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -78,31 +77,6 @@ GT_FUNCTION(0x08AEDA20u, func_08AEDA20, Word, (Game &game, u32 index, u32 compla
         func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0x9D4u, text_08C92334, complain, index, extra0, extra1);
     }
     return 0u;
-}
-
-// Allocates unit * (width rounded up to 64) * height bytes, unit 4 for kind 3 else 2, and describes the block in the object.
-// Returns 1 when the block was allocated, else 0.
-GT_FUNCTION(0x08B52870u, func_08B52870, Word, (Game &game, Ptr<Object_08B5284C> object, u32 width, u32 height, u32 kind)) {
-    GT_FRAME(0x20u);
-    const SavedAndReloaded callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-    VisibleRegisters visible(game);
-    visible.set(0u, object);
-    visible.set(1u, height);
-    visible.set(2u, width);
-    visible.set(3u, kind);
-    const u32 unit = kind == 3u ? 4u : 2u;
-    const u32 stride = (width + 0x3Fu) & ~0x3Fu;
-    const u32 block = func_08B59AC8(game, unit * stride * height);
-    object->f0 = block;
-    if (block == 0u) return 0u;
-    object->f1C = height;
-    object->f4 = kind;
-    object->f18 = width;
-    object->f8 = width;
-    object->fC = height;
-    object->f10 = 0u;
-    object->f14 = 0u;
-    return 1u;
 }
 
 } // namespace gt::game

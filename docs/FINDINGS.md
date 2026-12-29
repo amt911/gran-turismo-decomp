@@ -4966,3 +4966,17 @@ No effect on play is known: it needs a call in between that changes the field, a
 Rule: a difference that is not new needs its cause written down too, and an instruction in the delay slot of a call happens **before** the call.
 
 Found: 2026-12-28 · tools/equiv, src/game/unsorted/
+
+---
+
+## A name taken from the function beside it was wrong: call it and see what comes out (2026-12-29)
+
+`08B529C8`, `08B52A08` and `08B52A48` are three functions in a row for the same object. The first draws into a picture, the second uses it as the depth buffer, and the third was
+named `use_picture_area` from its place and its callers, with the commands that it "should" write. The test that calls each function by its name never came back from it: `08B52A48`
+calls itself without end, in the original too (`jal` to its own address), and `08B52D24` calls it. A game that reached either would stop there.
+
+The same test showed that a parameter named `plain` was `transposed`, the other way round. Comparing instructions says nothing about a name: a wrong one compiles to the same code.
+Rule: a name that comes from what a function does is checked by calling it and looking at what it does. Names with the same parameters and the same commands need a value too, or the test
+does not see them swapped.
+
+Found: 2026-12-29 · config/render.tsv, host/tests/render_names_test.cpp

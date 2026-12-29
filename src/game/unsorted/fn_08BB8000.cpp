@@ -36,6 +36,9 @@
 #include "gt/functions/08B9.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/pixels.hpp"
 
 #include <bit>
 
@@ -1292,8 +1295,8 @@ GT_FUNCTION(0x08BBAA74u, func_08BBAA74, Void, (Game &game, Ptr<Object_08BBAA74> 
     if (self->f8 == 0u) {
         return;
     }
-    func_08B56790(game, 1u, address_of(local_3C), 0u, 0u);
-    func_08B55140(game, 0x65u, 0xDu, &local_C);
+    render::get_matrix(game, 1u, address_of(local_3C), 0u, 0u);
+    render::get_light(game, 0x65u, 0xDu, &local_C);
     const float scale = g_08CE9ECC;
     const float limit = hot::psp_mul(scale, scale);
     const Ptr<float> position = func_08AF26F0(game, actor);
@@ -1342,25 +1345,25 @@ GT_FUNCTION(0x08BBAA74u, func_08BBAA74, Void, (Game &game, Ptr<Object_08BBAA74> 
             if (0.0f < gap) {
                 put(game, frame.at(0x104u), record + 0x28u);
                 put(game, frame.at(0x100u), record + 0x2Cu);
-                func_08B5894C(game, hot::psp_mul(gap, std::bit_cast<float>(0xBCA3D70Au)));
-                func_08B569A0(game);
+                render::set_depth_offset(game, hot::psp_mul(gap, std::bit_cast<float>(0xBCA3D70Au)));
+                render::push_matrix(game);
                 func_08AF5394(game, frame.at(0xC0u), pointer_cast<Vector3>(&local_C), word(game, frame.at(0x28u)));
-                func_08B566BC(game, frame.at(0xC0u));
-                func_08B566BC(game, address_of(local_80));
-                func_08B56364(game, -record->f24, -record->f28, -record->f2C);
+                render::multiply_matrix(game, frame.at(0xC0u));
+                render::multiply_matrix(game, address_of(local_80));
+                render::translate(game, -record->f24, -record->f28, -record->f2C);
                 const u32 slot = (static_cast<u32>(s16_at(game, frame.at(0x1Cu))) << 1) + 1u;
                 func_08AF9E88(game, self->f8, slot, value, 0u);
-                func_08B56940(game);
-                func_08B5894C(game, 0.0f);
+                render::pop_matrix(game);
+                render::set_depth_offset(game, 0.0f);
             }
-            func_08B569A0(game);
-            func_08B566BC(game, address_of(local_80));
-            func_08B56364(game, -float_at(game, word(game, frame.at(0x110u))), -float_at(game, word(game, frame.at(0x104u))), -float_at(game, word(game, frame.at(0x100u))));
+            render::push_matrix(game);
+            render::multiply_matrix(game, address_of(local_80));
+            render::translate(game, -float_at(game, word(game, frame.at(0x110u))), -float_at(game, word(game, frame.at(0x104u))), -float_at(game, word(game, frame.at(0x100u))));
             const u32 half_slot = static_cast<u32>(s16_at(game, frame.at(0x1Cu))) << 1;
             const Ptr<Object_088853F0_1> current = self->f8;
             const u32 extra = func_08AF2954(game, actor);
             func_08AF9E88(game, current, half_slot, value, extra);
-            func_08B56940(game);
+            render::pop_matrix(game);
         }
     }
     func_08AF8434(game, self->f8);

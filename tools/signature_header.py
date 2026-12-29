@@ -24,7 +24,7 @@ TYPES = '#include "gt/types/declared.hpp"\n'
 KINDS = {"void": "Void", "u32": "Word", "float": "Float", "pair": "DoubleWord"}  # gt::ReturnKind
 _DEFINITION = re.compile(r"^GT_FUNCTION\(\s*0x([0-9A-Fa-f]{8})u?,\s*(\w+),\s*(\w+),\s*(\([^()]*\))\)", re.MULTILINE)
 _SYMBOL = re.compile(r"^([A-Za-z_][\w:]*) = 0x([0-9A-Fa-f]{8});", re.MULTILINE)
-_PARAMETER = re.compile(r"(u32|s32|float|Ptr<\w+>)(?: (\w+))?")  # a Ptr: an address of a struct of include/gt/types
+_PARAMETER = re.compile(r"(u32|s32|float|Ptr<[\w:]+>)(?: (\w+))?")  # a Ptr: an address of a struct of include/gt/types
 
 
 @dataclass(frozen=True)

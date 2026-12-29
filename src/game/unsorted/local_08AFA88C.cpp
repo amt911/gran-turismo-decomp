@@ -1,8 +1,8 @@
 // Functions that share the helpers of this file.
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/pictures.hpp"
 
 
 namespace gt::game {
@@ -11,7 +11,7 @@ using namespace structured;
 
 namespace {
 
-// Starts a query on self for first/second with value and count; extra goes to the virtual call and query words to func_08B52B70.
+// Starts a query on self for first/second with value and count; extra goes to the virtual call and query words to render::make_textured_picture.
 static u32 start_query(Game &game, u32 self, u32 first, u32 second, u32 value, u32 count, u32 extra, u32 query_t2,
                        u32 query_t3, u32 stacked) {
     Frame frame(game, 0x30u);
@@ -20,7 +20,7 @@ static u32 start_query(Game &game, u32 self, u32 first, u32 second, u32 value, u
     put(game, self + 0xCu, value);
     put(game, frame.at(0u), stacked);
     const u32 started =
-        func_08B52B70(game, self + 0x2Cu, first, second, 0u, value, count, query_t2, query_t3) != 0u ? 1u : 0u;
+        render::make_textured_picture(game, self + 0x2Cu, first, second, 0u, value, count, query_t2, query_t3) != 0u ? 1u : 0u;
     if (started != 0u) {
         const u32 table = word(game, self);
         put(game, self + 4u, first);

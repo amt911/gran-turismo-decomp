@@ -139,6 +139,8 @@ con `GT_SAVEDATA_DIR=/ruta` se conservan. `GT_GE_LOG=<vblank>` vuelca los dibujo
 primer vblank desde ese que envía alguna (texturas, transferencias, estados); con `GT_GPU_DUMP` el registro dice
 el vblank de cada frame volcado (`[gpu-dump] frame N vblank V`); `GT_GE_LOG_DETAIL=1` añade, por cada dibujo, el estado
 donde suelen esconderse las diferencias (tipo de vértice, luces, función de textura, mapeo, mezcla, test alfa/z).
+`GT_LIST_LOG=FICHERO` escribe una línea por cada lista que el juego manda a la gráfica, con un resumen de todas sus órdenes, para comparar dos
+ejecuciones; `GT_LIST_WORDS=N` añade las órdenes de la lista N, una por línea con su dirección.
 En `gt_play`, **F8** hace lo mismo con el frame siguiente, sin saber el vblank de antemano: escribe
 `ge_trace_vblank<N>.txt` (con el detalle) en el directorio desde el que se lanzó.
 
@@ -231,7 +233,8 @@ cmake -B build-plain -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DGT_PLAIN_MEMORY=ON
 cmake --build build-plain -j8
 build-plain/gt_play                      # como el de siempre; --decomp diff no se admite en esta forma
 build-plain/gt_native --memory 64 ...    # 64 MB en vez de 32, como los modelos posteriores de la PSP: el juego usa lo que sobra
-tools/both_forms.sh                      # juega tres rutas con las dos formas (build/ y build-plain/) y compara lo que dejan
+tools/both_forms.sh                      # juega tres rutas con las dos formas (build/ y build-plain/) y compara lo que dejan, también cada
+                                         # lista de órdenes que recibe la gráfica
 ```
 
 Si el sistema no da al programa las direcciones bajas de la memoria, se dice al arrancar; `-DGT_POINTER_BASE=ON` compila lo mismo con la memoria en

@@ -11,6 +11,7 @@
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/textures.hpp"
 
 #include <algorithm>
 
@@ -61,9 +62,9 @@ GT_FUNCTION(0x08AF6D2Cu, func_08AF6D2C, Void, (Game &game, Ptr<Object_0890153C> 
                 entry_value = entry->f8;
             }
         }
-        func_08B5240C(game, object, row->f1C, entry_value);
+        render::place_texture(game, object, row->f1C, entry_value);
     }
-    if (signed_of(flag) >= 0) func_08B52560(game, object, 8u, flag);
+    if (signed_of(flag) >= 0) render::set_texture_option_of(game, object, 8u, flag);
 }
 
 // (self, index): walks the count at self+0x14 entries of the table at self+0x18 (stride 0x98) against the halfwords of the list at

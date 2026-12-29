@@ -231,18 +231,4 @@ GT_FUNCTION(0x08B4E24Cu, func_08B4E24C, Void, (Game &game, u32 matrix, u32 a1, u
     }
 }
 
-// Calls 0x08B52308 with the number of items of size 0x08B52320(a2) that fit in t3 bytes (t3 * 8 bits), then tail-calls
-// 0x08B54730(a0, a3, t0, t1).
-GT_FUNCTION(0x08B5236Cu, func_08B5236C, Void,
-            (Game &game, Ptr<Object_08B52308> object, u32 second, u32 format, u32 buffer, u32 third, u32 fourth, u32, u32 a7)) {
-    const u32 bits = a7 * 8u;
-    {
-        GT_FRAME(0x20u);
-        const u32 item_bits = func_08B52320(game, format);
-        const u32 count = item_bits == 0u ? 0xFFFFFFFFu : bits / item_bits;
-        func_08B52308(game, object, buffer, second, format, count);
-    }
-    func_08B54730(game, object, buffer, third, fourth);
-}
-
 } // namespace gt::game

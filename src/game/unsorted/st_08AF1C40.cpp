@@ -3,10 +3,11 @@
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B3.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/pixels.hpp"
 
 #include <algorithm>
 
@@ -87,14 +88,14 @@ GT_FUNCTION(0x08AF2238u, func_08AF2238, Word, (Game &game, Ptr<Object_08AF2238> 
     u32 flag = 0u;
     {
         GT_FRAME(0x10u);
-        func_08B569A0(game);
-        func_08B564A8(game);
+        render::push_matrix(game);
+        render::clear_translation(game);
         func_08AF22A4(game, pointer_cast<Object_08AF22A4>(self), second);
-        func_08B56940(game);
+        render::pop_matrix(game);
         flag = self->f20;
         result = flag;
     }
-    if (flag != 0u) return func_08B58218(game, 4u);
+    if (flag != 0u) return render::clear(game, 4u);
     return result;
 }
 

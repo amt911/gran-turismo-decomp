@@ -20,11 +20,15 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/lights.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/pixels.hpp"
+#include "gt/render/transforms.hpp"
 
 #include <bit>
 #include <cmath>
@@ -994,7 +998,7 @@ GT_FUNCTION(0x088F381Cu, func_088F381C, Void, (Game &game, Ptr<Object_088F2BA8> 
     const float angle = item->f14;
     const float half_size = item->f8;
     const float size = half_size + half_size;
-    func_08B580F0(game, address_of(sine), address_of(cosine), angle);
+    render::sin_cos(game, address_of(sine), address_of(cosine), angle);
 
     const float first = psp_mul(item->f8, sine);
     const float x = params->x;
@@ -1022,10 +1026,10 @@ GT_FUNCTION(0x088F381Cu, func_088F381C, Void, (Game &game, Ptr<Object_088F2BA8> 
     put_float(game, corners + 0x28u, y - difference);
     put_float(game, corners + 0x2Cu, z);
 
-    func_08B569A0(game);
-    func_08B568DC(game, self->f1B0);
-    func_08B5A7F0(game, plane, item + 0x30u);
-    func_08B56940(game);
+    render::push_matrix(game);
+    render::load_matrix(game, self->f1B0);
+    render::transform_vector(game, plane, item + 0x30u);
+    render::pop_matrix(game);
 
     const float distance = float_at(game, plane + 0xCu);
     const u32 kind = u32(item->f2) >> 6;
@@ -1081,9 +1085,9 @@ GT_FUNCTION(0x088F381Cu, func_088F381C, Void, (Game &game, Ptr<Object_088F2BA8> 
 }
 
 // func_088F3BC4(self, mode, group): nothing when self->+0x24 is 0 (v0 = 0) or self->+0x28 < 0 (v0 = it). Sets +0x1B8 = 0.5,
-// +0x1BC = 100.0, +0x1B4 = 0, reads the matrix func_08B567F4(frame +0) and walks the chain of 64-byte entries at self->+4
+// +0x1BC = 100.0, +0x1B4 = 0, reads the matrix render::store_matrix(frame +0) and walks the chain of 64-byte entries at self->+4
 // from the halfword self->+8 (the next index is the signed 13-bit field of each entry's first word; only entries whose 3-bit
-// field at bit 13 equals `group`, or all when group < 0). Each entry's vector (func_08B5A75C(cursor, entry + 0x20)) is projected
+// field at bit 13 equals `group`, or all when group < 0). Each entry's vector (render::transform_point(cursor, entry + 0x20)) is projected
 // with the matrix and kept in a 16-byte record {x, y, z, index} at frame +0x8C when -z lies within self +0x30 / +0x2C and the
 // scaled box (entry float +8 * 1.2071) stays inside [-1, 1] on both axes. Unless self->+0x3C == 0x48 func_088F360C(self,
 // records, 0, count - 1) runs. Then a graphics state set-up (the 0x08B5xxxx calls), a draw of the entry chain at +0x24 / +0x28
@@ -1103,9 +1107,9 @@ GT_FUNCTION(0x088F3BC4u, func_088F3BC4, Word, (Game &game, Ptr<Object_088F2BA8> 
     self->f1BC = float_of(0x42C80000u);
     Ptr<Vector4> cursor = records;
     self->f1B4 = 0.0f;
-    func_08B56A00(game, 1u);
-    func_08B567F4(game, frame.at(0u));
-    func_08B56A00(game, 0u);
+    render::select_matrices(game, 1u);
+    render::store_matrix(game, frame.at(0u));
+    render::select_matrices(game, 0u);
     u32 index = static_cast<u32>(static_cast<s32>(static_cast<s16>(self->f8)));
     const float near = self->f30;
     const float far = self->f2C;
@@ -1116,7 +1120,7 @@ GT_FUNCTION(0x088F3BC4u, func_088F3BC4, Word, (Game &game, Ptr<Object_088F2BA8> 
             bool process = signed_of(group) < 0;
             if (!process) process = group == ((word(game, entries + offset) >> 13) & 7u);
             if (process) {
-                func_08B5A75C(game, cursor, entries + offset + 0x20u);
+                render::transform_point(game, cursor, entries + offset + 0x20u);
                 entries = self->f4;
                 const float f9 = cursor->z;
                 const float negated = -f9;
@@ -1163,45 +1167,45 @@ GT_FUNCTION(0x088F3BC4u, func_088F3BC4, Word, (Game &game, Ptr<Object_088F2BA8> 
     }
     const u32 count = static_cast<u32>(signed_of(cursor - records) >> 4);
     if (self->f3C != 0x48u) func_088F360C(game, self, records, 0u, count - 1u);
-    func_08B5711C(game, 0x481u);
-    func_08B58874(game, 0x6Fu);
-    func_08B5877C(game, 6u, 0.0f);
-    func_08B54FB8(game, 0x64u);
-    func_08B54FB8(game, 0x78u);
-    func_08B58874(game, 0x8002u);
-    func_08B58874(game, 0x70u);
-    func_08B54FB8(game, 0x6Cu);
-    func_08B58A74(game, 0u);
-    func_08B58AD0(game, 1u, 1u, 1u, 1u);
-    func_08B55AAC(game, 0u, 1u);
-    func_08B55AAC(game, 2u, 0x8000u);
-    func_08B55AAC(game, 1u, 0u);
-    func_08B55AAC(game, 5u, 1u);
-    func_08B55AAC(game, 6u, 1u);
-    func_08B55AAC(game, 4u, 1u);
-    func_08B55AAC(game, 3u, 1u);
-    func_08B55B90(game);
+    render::leave_switches(game, 0x481u);
+    render::enable(game, 0x6Fu);
+    render::set_alpha_test_scaled(game, 6u, 0.0f);
+    render::disable(game, 0x64u);
+    render::disable(game, 0x78u);
+    render::enable(game, 0x8002u);
+    render::enable(game, 0x70u);
+    render::disable(game, 0x6Cu);
+    render::set_depth_written(game, 0u);
+    render::set_colour_written(game, 1u, 1u, 1u, 1u);
+    render::set_texture_option(game, 0u, 1u);
+    render::set_texture_option(game, 2u, 0x8000u);
+    render::set_texture_option(game, 1u, 0u);
+    render::set_texture_option(game, 5u, 1u);
+    render::set_texture_option(game, 6u, 1u);
+    render::set_texture_option(game, 4u, 1u);
+    render::set_texture_option(game, 3u, 1u);
+    render::flush_texture(game);
     const Ptr<Object_088C7844_1> chain = self->f24;
     if (chain != 0u && !(signed_of(self->f28) < 0)) {
-        func_08B58874(game, 2u);
+        render::enable(game, 2u);
         const u32 position = self->f28;
         const Ptr<Object_088C7844_1> chain_again = self->f24;
         const Ptr<Object_08AF6CE0> base = chain_again->f18;
         func_08AF6CE0(game, base + position * 152u);
     } else {
-        func_08B54FB8(game, 2u);
+        render::disable(game, 2u);
     }
     if (self->f3C == 0x48u) {
-        func_08B584D0(game, 0x400u, 0x302u, 1u);
+        render::set_blend(game, 0x400u, 0x302u, 1u);
     } else {
-        func_08B584D0(game, 0x400u, 0x302u, 0x303u);
+        render::set_blend(game, 0x400u, 0x302u, 0x303u);
     }
-    func_08B569A0(game);
+    render::push_matrix(game);
     self->f1B0 = frame.at(0x40u);
-    func_08B563C0(game);
-    func_08B56434(game);
-    func_08B567F4(game, self->f1B0);
-    func_08B56510(game);
+    render::invert_matrix(game);
+    render::transpose_matrix(game);
+    render::store_matrix(game, self->f1B0);
+    render::load_identity(game);
     if (mode == 0u) {
         if (signed_of(count) > 0) {
             u32 first = records;
@@ -1223,10 +1227,10 @@ GT_FUNCTION(0x088F3BC4u, func_088F3BC4, Word, (Game &game, Ptr<Object_088F2BA8> 
             for (u32 done = 0u; done != count; ++done, at += 0x10u) func_088F3140(game, self, at);
         }
     }
-    func_08B56940(game);
-    func_08B54FB8(game, 0x8002u);
-    func_08B58A74(game, 1u);
-    return func_08B58874(game, 0x6Du);
+    render::pop_matrix(game);
+    render::disable(game, 0x8002u);
+    render::set_depth_written(game, 1u);
+    return render::enable(game, 0x6Du);
 }
 
 } // namespace gt::game

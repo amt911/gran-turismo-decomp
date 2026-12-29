@@ -19,6 +19,9 @@
 #include "gt/game/typed.hpp"
 #include "gt/platform/fonts.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/pixels.hpp"
 
 #include <algorithm>
 
@@ -51,11 +54,11 @@ GT_FUNCTION(0x08A50CB0u, func_08A50CB0, Void, (Game &game)) {
     const Ptr<Object_08A50CB0_global> global = g_08CF68E8;
     GT_FRAME(0x10u);
     const u32 resource = global->f6C;
-    if (resource != 0u) func_08B56940(game);
-    func_08B54FB8(game, 0x8002u);
-    func_08B54FB8(game, 2u);
+    if (resource != 0u) render::pop_matrix(game);
+    render::disable(game, 0x8002u);
+    render::disable(game, 2u);
     frame.close();
-    func_08B58874(game, 0x6Du);
+    render::enable(game, 0x6Du);
 }
 
 // Answers 0xFFFF, or with priority a1 0xFFFF tail-calls 0x08B28DCC (phase a0 = 1) or 0x08B28DC4 (phase 0) on 0x08CF6D34.

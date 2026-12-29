@@ -17,10 +17,12 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/lights.hpp"
+#include "gt/render/pixels.hpp"
 
 #include <bit>
 #include <cmath>
@@ -40,28 +42,28 @@ GT_FUNCTION(0x088C8330u, func_088C8330, Word, (Game &game, Ptr<Object_088C7948> 
     if (self->f0 == 0u) return 0u;
     const u32 index = self->fC;
     if (static_cast<s32>(index) < 0) return index;
-    func_08B5711C(game, 0x481u);
-    func_08B58874(game, 0x6Fu);
-    func_08B5877C(game, 6u, 0.05f);
-    func_08B54FB8(game, 0x6Au);
-    func_08B54FB8(game, 0x64u);
-    func_08B54FB8(game, 0x78u);
-    func_08B58874(game, 0x8002u);
-    func_08B58874(game, 0x70u);
-    func_08B54FB8(game, 0x6Cu);
-    func_08B58A74(game, 0u);
-    func_08B58AD0(game, 1u, 1u, 1u, 1u);
-    func_08B54FB8(game, 0x6Du);
-    func_08B55AAC(game, 0u, 1u);
-    func_08B55AAC(game, 2u, 0x8000u);
-    func_08B55AAC(game, 1u, 0u);
-    func_08B55AAC(game, 5u, 1u);
-    func_08B55AAC(game, 6u, 1u);
-    func_08B55AAC(game, 4u, 1u);
-    func_08B55AAC(game, 3u, 1u);
-    func_08B55B90(game);
-    func_08B584D0(game, 0x400u, 0x302u, 0x303u);
-    func_08B58874(game, 2u);
+    render::leave_switches(game, 0x481u);
+    render::enable(game, 0x6Fu);
+    render::set_alpha_test_scaled(game, 6u, 0.05f);
+    render::disable(game, 0x6Au);
+    render::disable(game, 0x64u);
+    render::disable(game, 0x78u);
+    render::enable(game, 0x8002u);
+    render::enable(game, 0x70u);
+    render::disable(game, 0x6Cu);
+    render::set_depth_written(game, 0u);
+    render::set_colour_written(game, 1u, 1u, 1u, 1u);
+    render::disable(game, 0x6Du);
+    render::set_texture_option(game, 0u, 1u);
+    render::set_texture_option(game, 2u, 0x8000u);
+    render::set_texture_option(game, 1u, 0u);
+    render::set_texture_option(game, 5u, 1u);
+    render::set_texture_option(game, 6u, 1u);
+    render::set_texture_option(game, 4u, 1u);
+    render::set_texture_option(game, 3u, 1u);
+    render::flush_texture(game);
+    render::set_blend(game, 0x400u, 0x302u, 0x303u);
+    render::enable(game, 2u);
     const u32 current = self->fC;
     const Ptr<Object_088C8330_table> table = self->f0;
     const u32 entries = table->f18;
@@ -74,17 +76,17 @@ GT_FUNCTION(0x088C8330u, func_088C8330, Word, (Game &game, Ptr<Object_088C7948> 
         value = self->fC4;
     }
     if (0.0f <= value && self->f148 < 0.0f) {
-        func_08B54FB8(game, 2u);
+        render::disable(game, 2u);
         func_088C8130(game, self, argument);
     }
-    func_08B584D0(game, 0x400u, 0x302u, 0x303u);
+    render::set_blend(game, 0x400u, 0x302u, 0x303u);
     if (0.0f <= self->fC4 && 0.0f <= self->f148) {
-        func_08B54FB8(game, 2u);
+        render::disable(game, 2u);
         func_088C7D50(game, self, argument, 0.3f);
     }
-    func_08B54FB8(game, 0x8002u);
-    func_08B58A74(game, 1u);
-    func_08B58874(game, 0x6Au);
+    render::disable(game, 0x8002u);
+    render::set_depth_written(game, 1u);
+    render::enable(game, 0x6Au);
     frame.close();
     return func_08AFBEF4(game);
 }
@@ -432,27 +434,27 @@ GT_FUNCTION(0x088C9F48u, func_088C9F48, Word, (Game &game, Ptr<Object_088C9918> 
     if (second_image < 0) return static_cast<u32>(second_image);
     if (func_08AF6D14(game, pointer_cast<Object_08AF6D14>(resources)) == 0u) return 0u;
 
-    func_08B5711C(game, 0x481u);
-    func_08B58874(game, 0x6Fu);
-    func_08B5877C(game, 6u, float_of(0x3D4CCCCDu));
-    func_08B54FB8(game, 0x6Au);
-    func_08B54FB8(game, 0x64u);
-    func_08B54FB8(game, 0x78u);
-    func_08B58874(game, 0x8002u);
-    func_08B58874(game, 0x70u);
-    func_08B54FB8(game, 0x6Cu);
-    func_08B58A74(game, 0u);
-    func_08B58AD0(game, 1u, 1u, 1u, 1u);
-    func_08B55AAC(game, 0u, 1u);
-    func_08B55AAC(game, 2u, 0x8000u);
-    func_08B55AAC(game, 1u, 0u);
-    func_08B55AAC(game, 5u, 1u);
-    func_08B55AAC(game, 6u, 1u);
-    func_08B55AAC(game, 4u, 1u);
-    func_08B55AAC(game, 3u, 1u);
-    func_08B55B90(game);
-    func_08B584D0(game, 0x400u, 0x302u, 0x303u);
-    func_08B58874(game, 2u);
+    render::leave_switches(game, 0x481u);
+    render::enable(game, 0x6Fu);
+    render::set_alpha_test_scaled(game, 6u, float_of(0x3D4CCCCDu));
+    render::disable(game, 0x6Au);
+    render::disable(game, 0x64u);
+    render::disable(game, 0x78u);
+    render::enable(game, 0x8002u);
+    render::enable(game, 0x70u);
+    render::disable(game, 0x6Cu);
+    render::set_depth_written(game, 0u);
+    render::set_colour_written(game, 1u, 1u, 1u, 1u);
+    render::set_texture_option(game, 0u, 1u);
+    render::set_texture_option(game, 2u, 0x8000u);
+    render::set_texture_option(game, 1u, 0u);
+    render::set_texture_option(game, 5u, 1u);
+    render::set_texture_option(game, 6u, 1u);
+    render::set_texture_option(game, 4u, 1u);
+    render::set_texture_option(game, 3u, 1u);
+    render::flush_texture(game);
+    render::set_blend(game, 0x400u, 0x302u, 0x303u);
+    render::enable(game, 2u);
 
     for (s32 index = 0; index < signed_of(self->f28); ++index) {
         const u32 stage = self + static_cast<u32>(index) * 0x108u;
@@ -474,14 +476,14 @@ GT_FUNCTION(0x088C9F48u, func_088C9F48, Word, (Game &game, Ptr<Object_088C9918> 
     if (extra_index >= 0) {
         const Ptr<Object_08AF6CE0> array = self->f18->f18;
         func_08AF6CE0(game, array + static_cast<u32>(extra_index) * 152u);
-        func_08B584D0(game, 0x400u, 0x302u, 1u);
+        render::set_blend(game, 0x400u, 0x302u, 1u);
         func_088C9C08(game, self, context);
-        func_08B54FB8(game, 0x8002u);
-        func_08B58A74(game, 1u);
-        func_08B58874(game, 0x6Du);
+        render::disable(game, 0x8002u);
+        render::set_depth_written(game, 1u);
+        render::enable(game, 0x6Du);
     }
     frame.close();
-    if (extra_index >= 0) return func_08B58874(game, 0x6Au);
+    if (extra_index >= 0) return render::enable(game, 0x6Au);
     return func_08AFBEF4(game);
 }
 

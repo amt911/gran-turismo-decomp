@@ -27,67 +27,6 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08B56530;
 
-// Sets bit 1 of the graphics state's flag word (0x08D6CE00 + 0x6C, also left in v0) and tail-calls 0x08B56530(0x08D6D0E0, a0).
-GT_FUNCTION(0x08B565F8u, func_08B565F8, Void, (Game &game, u32 a0)) {
-    const u32 flags = word(game, hot::kGuFlags) | 2u;
-    put(game, hot::kGuFlags, flags);
-    func_08B56530(game, hot::kGuCommandBlock, a0);
-}
-
-// Dispatches a selector (a1) below 16 on object a0 through the table at 0x08C95674: some entries return a word field or an interior
-// address of the object, eight tail-call a handler with a0 = object, any other entry or a selector >= 16 returns 0.
-GT_FUNCTION(0x08B56E20u, func_08B56E20, Word, (Game &game, Ptr<Object_08B55BC0> object, u32 selector)) {
-    if (selector >= 0x10u) {
-        return 0u;
-    }
-    const u32 entry = methods_08C95674[selector];
-    switch (entry) {
-    case 0x08B56E50u: return object->fD00;
-    case 0x08B56E58u: return object->fD04;
-    case 0x08B56E60u: return object->fD08;
-    case 0x08B56E68u: return object->fD0C;
-    case 0x08B56E80u: return object + 0x700u;
-    case 0x08B56EB8u: return object + 0x8C0u;
-    case 0x08B56E70u: return func_08B56C34(game, object);
-    case 0x08B56E78u: return func_08B56C94(game, object);
-    case 0x08B56E88u: return func_08B56F34(game, object);
-    case 0x08B56E90u: return func_08B56CF4(game, object);
-    case 0x08B56E98u: return func_08B56A88(game, object);
-    case 0x08B56EA0u: return func_08B56D4C(game, object);
-    case 0x08B56EA8u: return func_08B56DC0(game, object);
-    case 0x08B56EB0u: return func_08B56B10(game, object);
-    default: return 0u;
-    }
-}
-
-// Ors a0 into the graphics state's word at +0x27C and sets bit 7 of its flag word at +0x6C; v0 ends at the state address.
-GT_FUNCTION(0x08B571D0u, func_08B571D0, Void, (Game &game, u32 a0)) {
-    const Ptr<Object_08B571D0_state> state = hot::kGuState;
-    const u32 value = state->f27C | a0;
-    state->f6C |= 0x80u;
-    state->f27C = value;
-}
-
-// Appends one word command to the display list at a0 + 0x5C: top byte (a1 + 3 * a2) << 24 with the low 24 bits of a3; v0 is the word.
-GT_FUNCTION(0x08B577D0u, func_08B577D0, Void, (Game &game, Ptr<Object_08B577D0> state, u32 a, u32 b, u32 c)) {
-    const u32 command = ((a + b * 3u) << 24) | bit_field(c, 0u, 24u);
-    const Ptr<Object_08B577D0_cursor> cursor = state->f5C;
-    cursor->f0 = command;
-    state->f5C = cursor + 4u;
-}
-
-// If the callback at a1 + 0x12E0 is set, tail-calls it with the same a0 and a1 = a2.
-GT_FUNCTION(0x08B5A2F8u, func_08B5A2F8, Void, (Game &game, u32 a0, Ptr<Object_08B5A2F8_1> a1, u32 a2)) {
-    const u32 callback = a1->f12E0;
-    if (callback != 0u) call_address(game, callback, {a0, a2, a2});
-}
-
-// If the callback at a1 + 0x12E4 is set, tail-calls it with the same a0 and a1 = a2.
-GT_FUNCTION(0x08B5A314u, func_08B5A314, Void, (Game &game, u32 a0, Ptr<Object_08B5A314_1> a1, u32 a2)) {
-    const u32 callback = a1->f12E4;
-    if (callback != 0u) call_address(game, callback, {a0, a2, a2});
-}
-
 // Walks the ring of nodes starting at a0, swapping each node's next (+0) and previous (+4) links until it comes back to a0.
 GT_FUNCTION(0x08B5C054u, func_08B5C054, Word, (Game &game, Ptr<Object_08B5C054> head)) {
     Ptr<Object_08B5C054> node = head;

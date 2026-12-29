@@ -13,10 +13,10 @@
 #include "gt/types/shared.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08AF.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/transforms.hpp"
 
 namespace gt::game {
 
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08BD2E04u, func_08BD2E04, Word, (Game &game, u32 a0, Ptr<Object_08
         const bool enabled = (a2 & 0xFFu) != 0u;
         const u32 result = func_08AF2724(game, key); returned = result;
         if (enabled) {
-            func_08B5A5E0(game, 7u, self, result, 1u, 0u);
+            render::transform_direction_with(game, 7u, self, result, 1u, 0u);
             return self;
         }
     }
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08BD2E5Cu, func_08BD2E5C, Word, (Game &game, u32 a0, Ptr<Object_08
         const bool enabled = (a2 & 0xFFu) != 0u;
         const u32 result = func_08AF2724(game, key); returned = result;
         if (enabled) {
-            func_08B5A5E0(game, 7u, self, result, 1u, 0u);
+            render::transform_direction_with(game, 7u, self, result, 1u, 0u);
             return self;
         }
     }

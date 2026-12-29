@@ -13,12 +13,13 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B3.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/transforms.hpp"
 
 #include <algorithm>
 
@@ -149,14 +150,14 @@ GT_FUNCTION(0x088F5D20u, func_088F5D20, Void, (Game &game, Ptr<Object_088F5AFC> 
 GT_FUNCTION(0x088F6FC8u, func_088F6FC8, Void, (Game &game, Ptr<Object_088F6FC8> camera, u32 a1)) {
     GT_FRAME(0x40u);
     const Ptr<Object_088F6FC8_viewport> viewport = func_08AF2834(game, a1);
-    func_08B56A00(game, 1u);
-    func_08B567F4(game, camera);
-    func_08B56A00(game, 0u);
-    func_08B567F4(game, camera + 0x40u);
-    func_08B569A0(game);
-    func_08B563C0(game);
-    func_08B567F4(game, camera + 0x80u);
-    func_08B56940(game);
+    render::select_matrices(game, 1u);
+    render::store_matrix(game, camera);
+    render::select_matrices(game, 0u);
+    render::store_matrix(game, camera + 0x40u);
+    render::push_matrix(game);
+    render::invert_matrix(game);
+    render::store_matrix(game, camera + 0x80u);
+    render::pop_matrix(game);
 
     constexpr Ptr<Object_088F6FC8_origin> origin = &g_08C8A420;
     const u32 origin_x = origin->f0;
@@ -172,10 +173,10 @@ GT_FUNCTION(0x088F6FC8u, func_088F6FC8, Void, (Game &game, Ptr<Object_088F6FC8> 
     put(game, frame.at(0x1Cu), origin_w);
     put(game, frame.at(0x10u), origin_x);
     put(game, frame.at(0x14u), origin_y);
-    func_08B569A0(game);
-    func_08B563C0(game);
-    func_08B5A7A8(game, frame.at(0u), frame.at(0x10u));
-    func_08B56940(game);
+    render::push_matrix(game);
+    render::invert_matrix(game);
+    render::transform_point_to_vector(game, frame.at(0u), frame.at(0x10u));
+    render::pop_matrix(game);
 
     const float depth = camera->f28;
     const float depth_minus = depth - 1.0f;

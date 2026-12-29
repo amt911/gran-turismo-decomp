@@ -7,10 +7,10 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/lists.hpp"
 
 #include <algorithm>
 
@@ -32,7 +32,7 @@ GT_FUNCTION(0x08ACF390u, func_08ACF390, Word, (Game &game, Ptr<Object_08ACEFD4> 
         token = platform::get_thread_current_priority(game);
         platform::change_thread_priority(game, 0, 0x10);
         const u32 old = slot->f0;
-        const u32 swapped = func_08B59A24(game, object->f18, old, 1u);
+        const u32 swapped = render::wait_vblanks_since(game, object->f18, old, 1u);
         slot->f0 = swapped;
         func_08B1B1E4(game, timer);
         const u64 pair = func_08B1B198(game, timer);
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08ACF390u, func_08ACF390, Word, (Game &game, Ptr<Object_08ACEFD4> 
         const u32 flag = object->fB8.f28.f18 ^ 1u;
         object->fB8.f28.f18 = flag;
         func_08AF4F90(game, tracker, flag);
-        if (call_virtual(game, object, 8u, {object}).v0 != 0u) func_08B58E84(game, 0u);
+        if (call_virtual(game, object, 8u, {object}).v0 != 0u) render::send_list(game, 0u);
         const u32 answer = func_08B2E314(game, 6u, 0u);
         func_08B2E0A4(game, answer);
         const float micro = float_of(0x358637BDu);

@@ -8,13 +8,13 @@
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/08B1.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/transforms.hpp"
 
 #include <algorithm>
 
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08BAC1E8u, func_08BAC1E8, Void, (Game &game, u32 a0, Ptr<Object_08
     put_float(game, frame.at(0x4u), source->f4);
     put_float(game, frame.at(0x8u), source->f8);
     put_float(game, frame.at(0xCu), 1.0f);
-    func_08B5A7F0(game, a0, frame.at(0x0u));
+    render::transform_vector(game, a0, frame.at(0x0u));
 }
 
 // Copies the words of [a0, a1) that differ from *a3 into a2, advancing a2 for each; returns the final a2 (or the initial a2 when a0 == a1).

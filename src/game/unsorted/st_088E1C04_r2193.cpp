@@ -3,9 +3,9 @@
 #include "gt/types/088F.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/pixels.hpp"
 
 #include <algorithm>
 
@@ -23,7 +23,7 @@ GT_FUNCTION(0x088F3140u, func_088F3140, Void, (Game &game, Ptr<Object_088F2BA8> 
     const u32 frame_index = u8_at(game, record + 2u) >> 6;
     GT_LOCAL(float, low_slot, 0u);
     GT_LOCAL(float, high_slot, 4u);
-    func_08B580F0(game, address_of(low_slot), address_of(high_slot), angle);
+    render::sin_cos(game, address_of(low_slot), address_of(high_slot), angle);
     const float low = low_slot;
     const float high = high_slot;
     const float size = record->f8;

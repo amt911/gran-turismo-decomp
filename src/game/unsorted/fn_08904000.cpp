@@ -9,10 +9,10 @@
 #include "gt/functions/088F.hpp"
 #include "gt/functions/0890.hpp"
 #include "gt/functions/08AF.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/video_memory.hpp"
 
 #include <bit>
 #include <cmath>
@@ -205,7 +205,7 @@ GT_FUNCTION(0x0890599Cu, func_0890599C, Void, (Game &game, Ptr<Object_0890599C> 
         const Ptr<Object_0890599C> self = a0;
         const u32 member = self->f0;
         if (member != 0u) {
-            func_08B59ADC(game, member);
+            render::give_video_memory(game, member);
             self->f0 = 0u;
         }
     }

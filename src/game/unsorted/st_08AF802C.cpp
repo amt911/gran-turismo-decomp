@@ -7,6 +7,9 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/pictures.hpp"
+#include "gt/render/transforms.hpp"
+#include "gt/render/visibility.hpp"
 
 #include <algorithm>
 
@@ -78,7 +81,7 @@ GT_FUNCTION(0x08AF8624u, func_08AF8624, Void, (Game &game, Ptr<Object_08AF8624> 
 GT_FUNCTION(0x08AF8750u, func_08AF8750, Word, (Game &game, Ptr<Object_08AF8750> object)) {
     GT_FRAME(0x20u);
     const u32 flag = object->f7;
-    if (flag != 0u && func_08B543B4(game, flag, object->f28) == 0u) {
+    if (flag != 0u && render::any_point_visible(game, flag, object->f28) == 0u) {
         return 0u;
     }
     const Ptr<Object_08AF8750_sub> sub = object->f2C;
@@ -86,7 +89,7 @@ GT_FUNCTION(0x08AF8750u, func_08AF8750, Word, (Game &game, Ptr<Object_08AF8750> 
         return 1u;
     }
     const u32 offset = frame.at(0u);
-    func_08B5A6F0(game, offset, data_08C92A5C);
+    render::transform_point_back(game, offset, data_08C92A5C);
     const float dx = float_at(game, offset) - sub->f0;
     put_float(game, offset, dx);
     const float dy = float_at(game, offset + 4u) - sub->f4;
@@ -107,8 +110,8 @@ GT_FUNCTION(0x08AF8A50u, func_08AF8A50, Void, (Game &game, Ptr<Object_08AF8624> 
     func_08B537BC(game);
     u32 flags = record->f0;
     if ((flags & 0x20u) != 0u) {
-        func_08B5281C(game, record->f10);
-        func_08B5281C(game, record->f1C);
+        render::free_video_copy(game, record->f10);
+        render::free_video_copy(game, record->f1C);
         flags = record->f0;
     }
     const u32 cleared = with_bit_field(flags, flags & 0xFDFu, 0u, 12u);
@@ -152,7 +155,7 @@ GT_FUNCTION(0x08AFA410u, func_08AFA410, Void, (Game &game, Ptr<Object_08AFA3F0> 
         GT_FRAME(0x20u);
         func_08AFA3F0(game, object, first, second, third, fourth);
     }
-    func_08B5293C(game, address_of(object->f2C), first, second, third, fourth);
+    render::set_picture_area(game, address_of(object->f2C), first, second, third, fourth);
 }
 
 // Stores the four values with 0x08AFA3F0, then passes them on to 0x08B52CE4 for the member at +0x2C.
@@ -161,7 +164,7 @@ GT_FUNCTION(0x08AFA60Cu, func_08AFA60C, Void, (Game &game, Ptr<Object_08AFA3F0> 
         GT_FRAME(0x20u);
         func_08AFA3F0(game, object, first, second, third, fourth);
     }
-    func_08B52CE4(game, address_of(object->f2C), first, second, third, fourth);
+    render::set_textured_picture_area(game, address_of(object->f2C), first, second, third, fourth);
 }
 
 // Clears the words +4 and +8 of the object and tail calls its virtual function +0x34 with four zeros.
@@ -178,7 +181,7 @@ GT_FUNCTION(0x08AFACCCu, func_08AFACCC, Word, (Game &game, Ptr<Object_08AFACCC> 
     GT_FRAME(0x20u);
     call_virtual(game, object, 0x14u, {object, first, second, third, fourth, fifth});
     object->fC = third;
-    const bool opened = func_08B52870(game, address_of(object->f2C), first, second, third) != 0u;
+    const bool opened = render::make_picture(game, address_of(object->f2C), first, second, third) != 0u;
     if (opened) {
         object->f4 = first;
         object->f8 = second;

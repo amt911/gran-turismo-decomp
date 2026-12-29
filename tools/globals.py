@@ -230,8 +230,9 @@ def headers(table: Mapping[int, Global], pages: Mapping[str, str]) -> dict[str, 
     made = {}
     for page, inside in by_page.items():
         types = sorted({pages[k] for g in inside for k in re.findall(r"\w+", g.kind) if k in pages})
+        by_hand = sorted({space for g in inside for space in re.findall(r"\b(\w+)::", g.kind)})  # render::State is in include/gt/render/state.hpp
         made[page] = ("// Written by tools/globals.py from config/globals.tsv; do not edit it.\n#pragma once\n\n#include \"gt/globals.hpp\"\n"
-                      + "".join(f'#include "gt/types/{t}"\n' for t in types) + "\nnamespace gt::game {\n\n"
+                      + "".join(f'#include "gt/{space}/state.hpp"\n' for space in by_hand) + "".join(f'#include "gt/types/{t}"\n' for t in types) + "\nnamespace gt::game {\n\n"
                       + "".join(f"GT_{g.shape.upper()}({g.kind}, {g.name}, 0x{g.address:08X}u);\n" for g in inside) + "\n}  // namespace gt::game\n")
     return made
 

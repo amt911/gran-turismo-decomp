@@ -1,5 +1,4 @@
 // Functions that share the helpers of this file.
-#include "gt/globals/08D6C.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/0897.hpp"
@@ -16,29 +15,10 @@
 #include "gt/game/typed.hpp"
 #include "gt/vfpu.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
 
-namespace {
-
-// Sine and cosine of `degrees` on the vector unit, after reducing the angle modulo one turn: leaves sine in S000, cosine in S001.
-void rotate_degrees(Game &game, float degrees) {
-    vfpu::move_to(game.ctx, bits_of(degrees), 0x00u);
-    vfpu::move_to(game.ctx, 0x3C360B61u, 0x20u);  // 1 / 90
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x40u, 0x00u, 0x20u, 1u);
-    vfpu::load_half(game.ctx, 0x00u, 0x3400u);  // 0.25
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x20u, 0x40u, 0x00u, 1u);
-    vfpu::float_to_int(game.ctx, 17u, 0x20u, 0x20u, 0u, 1u);
-    vfpu::int_to_float(game.ctx, 0x20u, 0x20u, 0u, 1u);
-    vfpu::load_half(game.ctx, 0x00u, 0x4400u);  // 4
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x20u, 0x20u, 0x00u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 0x40u, 0x40u, 0x20u, 1u);
-    vfpu::rotation(game.ctx, 0x00u, 0x40u, 2u, 1u);
-}
-
-} // namespace
 
 // Address of a record: table block (word at `table`) + 1000 * index + (signed byte at the block) * 0x14C + 0x38.
 GT_FUNCTION(0x088936F8u, func_088936F8, Word, (Game &game, Ptr<Object_088936F8> table, u32 index)) {
@@ -87,32 +67,6 @@ GT_FUNCTION(0x08A4CDF4u, func_08A4CDF4, Word, (Game &game, float red, float gree
     vfpu::pack_ints(game.ctx, 0u, 0u, 0u, 4u);
     vfpu::store_scalar(game.rt, game.ctx, 0u, address_of(local_0));
     return bits(local_0);
-}
-
-// Runs func_08B54A64(self, 2), adds 1 to the word at self+8 and clears two globals.
-GT_FUNCTION(0x08B54CE4u, func_08B54CE4, Word, (Game &game, Ptr<Object_08B54810> self)) {
-    GT_FRAME(0x10u);
-    func_08B54A64(game, self, 2u);
-    self->f8 += 1u;
-    g_08D6CDEC = 0u;
-    g_08D6CDE8 = 0u;
-    return 0x08D70000u;
-}
-
-// Sine of an angle in degrees, as the vector unit gives it.
-GT_FUNCTION(0x08B58134u, func_08B58134, Float, (Game &game, float degrees)) {
-    rotate_degrees(game, degrees);
-    GT_FRAME(0x10u);
-    vfpu::store_scalar(game.rt, game.ctx, 0x00u, frame.at(0u));
-    return float_at(game, frame.at(0u));
-}
-
-// Cosine of an angle in degrees, as the vector unit gives it.
-GT_FUNCTION(0x08B58178u, func_08B58178, Float, (Game &game, float degrees)) {
-    rotate_degrees(game, degrees);
-    GT_FRAME(0x10u);
-    vfpu::store_scalar(game.rt, game.ctx, 0x20u, frame.at(0u));
-    return float_at(game, frame.at(0u));
 }
 
 // Runs func_088CE544(self), then returns the float at self+0x10C as the high word (and in f0), after the callee's v0.

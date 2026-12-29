@@ -12,10 +12,16 @@
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/lights.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/meshes.hpp"
+#include "gt/render/pixels.hpp"
+#include "gt/render/textures.hpp"
+#include "gt/render/transforms.hpp"
 
 #include <bit>
 
@@ -42,7 +48,7 @@ GT_FUNCTION(0x0890E370u, func_0890E370, Word, (Game &game, Ptr<Vector4> dst, Ptr
     return dst;
 }
 
-// func_0890E3A4(flag, x, y, z) -> func_08B57D90(p, (y - p * k) / (1 - k)) for k = min(z, 0.99) and p =
+// func_0890E3A4(flag, x, y, z) -> render::set_fog_range(p, (y - p * k) / (1 - k)) for k = min(z, 0.99) and p =
 // flag ? -1000000 : x.
 GT_FUNCTION(0x0890E3A4u, func_0890E3A4, Word, (Game &game, u32 a0, float x, float y, float z)) {
     const float limit = std::bit_cast<float>(0x3F7D70A4u);
@@ -50,10 +56,10 @@ GT_FUNCTION(0x0890E3A4u, func_0890E3A4, Word, (Game &game, u32 a0, float x, floa
     const float p = (a0 & 0xFFu) != 0u ? -1000000.0f : x;
     const float q = (y - hot::psp_mul(p, k)) / (1.0f - k);
     GT_FRAME(0x30u);
-    return func_08B57D90(game, p, q);
+    return render::set_fog_range(game, p, q);
 }
 
-// func_0890E41C(self, mode, size): sets up a pass of four draw-state objects (the ids 0x65 .. 0x68 of func_08B57AB8 / func_08B57820 / func_08B57968, with the matrices func_08B567F4 writes to sp + 0x50 and sp + 0x90). func_08AF83AC(), func_08B56A00(1), func_08B567F4(sp + 0x50), then func_08AF2924(mode): non-zero gives func_08AF4B4C(sp + 0x50; f12 = self[4], f13 = self[0xC]) and func_08B568DC(sp + 0x50); zero gives f20 = self[4] * func_08B84A2C(0.30...f (0x3E9C88BB), self[8]) and func_08AF4B4C(sp + 0x50; f12 = f20 * func_08B84A2C(sp[0x64], self[8]), f13 = self[0xC]) and func_08B568DC. Then func_08B56A00(0), func_08AF7DF4(self[0x20], self[0x24], self[0x28]), func_08AF7E0C(1.0f, 1.0f, 1.0f) and func_0890E3A4(0; self[0x30], self[0x34], self[0x38]). The records at sp, sp + 0x10 and sp + 0x20 come from func_0890E370(sp + 16 * k, src; f12 = 0.5f (or the entry 0.5f * size[k] for k = 0, 1 and size[2] for k = 2 when size is not null)) with src = self + 0x4C, self + 0x5C (s0 + 0x20, s0 = self + 0x3C) and self + 0x6C (k = 2 only when size is not null; else s3 stays s0 + 0x30 itself). Eleven func_08B57AB8 / func_08B57820 / func_08B57968 calls bind them to the ids 0x65, 0x66 and 0x67 (0x67 also gets the four floats sp[0x98], sp[0xA8], sp[0xB8], 0.0f), 180.0f is the f12 of every func_08B57968; func_08B5371C(1, 0, 1, 2), func_08B58874(0x65), func_08B54FB8(0x66 .. 0x68), the vector (self[0x3DC], self[0x3E0], self[0x3E4], 1.0f) goes to func_08B57780(0, sp + 0x40), func_08B58874(0x64) and the tail of the function is func_08B52DDC(self[0x10] three times, 1.0f); v0 = its result.
+// func_0890E41C(self, mode, size): sets up a pass of four draw-state objects (the ids 0x65 .. 0x68 of render::set_light / render::set_light_colour / render::set_light_number, with the matrices render::store_matrix writes to sp + 0x50 and sp + 0x90). func_08AF83AC(), render::select_matrices(1), render::store_matrix(sp + 0x50), then func_08AF2924(mode): non-zero gives func_08AF4B4C(sp + 0x50; f12 = self[4], f13 = self[0xC]) and render::load_matrix(sp + 0x50); zero gives f20 = self[4] * func_08B84A2C(0.30...f (0x3E9C88BB), self[8]) and func_08AF4B4C(sp + 0x50; f12 = f20 * func_08B84A2C(sp[0x64], self[8]), f13 = self[0xC]) and render::load_matrix. Then render::select_matrices(0), func_08AF7DF4(self[0x20], self[0x24], self[0x28]), func_08AF7E0C(1.0f, 1.0f, 1.0f) and func_0890E3A4(0; self[0x30], self[0x34], self[0x38]). The records at sp, sp + 0x10 and sp + 0x20 come from func_0890E370(sp + 16 * k, src; f12 = 0.5f (or the entry 0.5f * size[k] for k = 0, 1 and size[2] for k = 2 when size is not null)) with src = self + 0x4C, self + 0x5C (s0 + 0x20, s0 = self + 0x3C) and self + 0x6C (k = 2 only when size is not null; else s3 stays s0 + 0x30 itself). Eleven render::set_light / render::set_light_colour / render::set_light_number calls bind them to the ids 0x65, 0x66 and 0x67 (0x67 also gets the four floats sp[0x98], sp[0xA8], sp[0xB8], 0.0f), 180.0f is the f12 of every render::set_light_number; render::set_mesh_lights(1, 0, 1, 2), render::enable(0x65), render::disable(0x66 .. 0x68), the vector (self[0x3DC], self[0x3E0], self[0x3E4], 1.0f) goes to render::set_ambient_from(0, sp + 0x40), render::enable(0x64) and the tail of the function is render::set_mesh_ambient(self[0x10] three times, 1.0f); v0 = its result.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (size != 0u) half = psp_mul(float_at(rt, size), half);`; `if (size != 0u) half = psp_mul(float_at(rt, size + 4u), half);`; `if (size != 0u) s3 = call_setf(rt, ctx, 0x0890E370u, {frame.at(0x20u), s3}, {float_at(rt, size + 8u)}).v0;`.
 GT_FUNCTION(0x0890E41Cu, func_0890E41C, Word, (Game &game, Ptr<Object_0887C894> self, u32 mode, Ptr<Vector3> size)) {
     GT_FRAME(0x100u);
@@ -62,8 +68,8 @@ GT_FUNCTION(0x0890E41Cu, func_0890E41C, Word, (Game &game, Ptr<Object_0887C894> 
     GT_LOCAL(Vector4, local_20, 0x20u);
     GT_LOCAL(Object_08AF4504_1, matrix, 0x50u);
     func_08AF83AC(game);
-    func_08B56A00(game, 1u);
-    func_08B567F4(game, address_of(matrix));
+    render::select_matrices(game, 1u);
+    render::store_matrix(game, address_of(matrix));
     if (func_08AF2924(game, mode) != 0u) {
         func_08AF4B4C(game, &matrix, self->f4, self->fC);
     } else {
@@ -73,8 +79,8 @@ GT_FUNCTION(0x0890E41Cu, func_0890E41C, Word, (Game &game, Ptr<Object_0887C894> 
         const float factor = func_08B84A2C(game, matrix.f14, self->f8);
         func_08AF4B4C(game, &matrix, hot::psp_mul(f20, factor), self->fC);
     }
-    func_08B568DC(game, address_of(matrix));
-    func_08B56A00(game, 0u);
+    render::load_matrix(game, address_of(matrix));
+    render::select_matrices(game, 0u);
     func_08AF7DF4(game, self->f20, self->f24, self->f28);
     const Ptr<Object_0890E41C_s0> s0 = address_of(self->f3C);
     func_08AF7E0C(game, 1.0f, 1.0f, 1.0f);
@@ -87,41 +93,41 @@ GT_FUNCTION(0x0890E41Cu, func_0890E41C, Word, (Game &game, Ptr<Object_0887C894> 
     const Ptr<Vector4> id_65_1 = func_0890E370(game, &local_10, address_of(s0->f20), half);
     Ptr<Vector4> s3 = address_of(s0->f30);
     if (size != 0u) s3 = func_0890E370(game, &local_20, s3, size->z);
-    func_08B57AB8(game, 0x65u, 0u, address_of(id_65_0->x));
-    func_08B57AB8(game, 0x65u, 1u, address_of(id_65_1->x));
-    func_08B57AB8(game, 0x65u, 4u, address_of(s3->x));
-    func_08B57AB8(game, 0x65u, 0xDu, pointer_cast<float>(s0));
+    render::set_light(game, 0x65u, 0u, address_of(id_65_0->x));
+    render::set_light(game, 0x65u, 1u, address_of(id_65_1->x));
+    render::set_light(game, 0x65u, 4u, address_of(s3->x));
+    render::set_light(game, 0x65u, 0xDu, pointer_cast<float>(s0));
     const float turn = std::bit_cast<float>(0x43340000u);
-    func_08B57968(game, 0x65u, 7u, turn);
-    func_08B57AB8(game, 0x66u, 0u, address_of(id_65_0->x));
-    func_08B57AB8(game, 0x66u, 1u, address_of(id_65_1->x));
-    func_08B57820(game, 0x66u, 4u, 0u);
-    func_08B57AB8(game, 0x66u, 0xDu, pointer_cast<float>(s0));
-    func_08B57968(game, 0x66u, 7u, turn);
-    func_08B56A00(game, 0u);
-    func_08B567F4(game, frame.at(0x90u));
+    render::set_light_number(game, 0x65u, 7u, turn);
+    render::set_light(game, 0x66u, 0u, address_of(id_65_0->x));
+    render::set_light(game, 0x66u, 1u, address_of(id_65_1->x));
+    render::set_light_colour(game, 0x66u, 4u, 0u);
+    render::set_light(game, 0x66u, 0xDu, pointer_cast<float>(s0));
+    render::set_light_number(game, 0x66u, 7u, turn);
+    render::select_matrices(game, 0u);
+    render::store_matrix(game, frame.at(0x90u));
     put(game, frame.at(0x30u), word(game, frame.at(0x98u)));
     put(game, frame.at(0x38u), word(game, frame.at(0xB8u)));
     put(game, frame.at(0x34u), word(game, frame.at(0xA8u)));
     put(game, frame.at(0x3Cu), 0u);
-    func_08B57820(game, 0x67u, 0u, 0u);
-    func_08B57820(game, 0x67u, 1u, 0u);
-    func_08B57AB8(game, 0x67u, 4u, address_of(s3->x));
-    func_08B57AB8(game, 0x67u, 0xDu, frame.at(0x30u));
-    func_08B57968(game, 0x67u, 7u, turn);
-    func_08B5371C(game, 1u, 0u, 1u, 2u);
-    func_08B58874(game, 0x65u);
-    func_08B54FB8(game, 0x66u);
-    func_08B54FB8(game, 0x67u);
-    func_08B54FB8(game, 0x68u);
+    render::set_light_colour(game, 0x67u, 0u, 0u);
+    render::set_light_colour(game, 0x67u, 1u, 0u);
+    render::set_light(game, 0x67u, 4u, address_of(s3->x));
+    render::set_light(game, 0x67u, 0xDu, frame.at(0x30u));
+    render::set_light_number(game, 0x67u, 7u, turn);
+    render::set_mesh_lights(game, 1u, 0u, 1u, 2u);
+    render::enable(game, 0x65u);
+    render::disable(game, 0x66u);
+    render::disable(game, 0x67u);
+    render::disable(game, 0x68u);
     put(game, frame.at(0x40u), bits(self->f3DC));
     put(game, frame.at(0x44u), bits(self->f3E0));
     put(game, frame.at(0x48u), bits(self->f3E4));
     put_float(game, frame.at(0x4Cu), 1.0f);
-    func_08B57780(game, 0u, frame.at(0x40u));
-    func_08B58874(game, 0x64u);
+    render::set_ambient_from(game, 0u, frame.at(0x40u));
+    render::enable(game, 0x64u);
     const float size_value = self->f10;
-    return func_08B52DDC(game, size_value, size_value, size_value, 1.0f);
+    return render::set_mesh_ambient(game, size_value, size_value, size_value, 1.0f);
 }
 
 // Static constructor: builds the two singletons' records.
@@ -171,7 +177,7 @@ GT_FUNCTION(0x0890E900u, func_0890E900, Word, (Game &game, Ptr<u32> block, u32 o
                        local_298.f0[0].f4 == 0u || local_298.f0[0].f8 == 0u;
     if (!empty) {
         func_08AFBF3C(game);
-        func_08B58874(game, 0x6Du);
+        render::enable(game, 0x6Du);
         call_virtual(game, source, 0x24u, {frame.at(0x370u), source});
 
         u32 from = frame.at(0x370u);
@@ -193,12 +199,12 @@ GT_FUNCTION(0x0890E900u, func_0890E900, Word, (Game &game, Ptr<u32> block, u32 o
         put(game, to + 4u, tail_second);
         put(game, to, tail_first);
         const float half_h_float = static_cast<float>(static_cast<s32>(word(game, frame.at(0x404u))));
-        func_08B52578(game, frame.at(0x68u));
+        render::use_texture(game, frame.at(0x68u));
 
         const float rows_float = static_cast<float>(rows);
         const float count_float = static_cast<float>(count);
-        func_08B58874(game, 2u);
-        func_08B5A838(game, 1.0f, 1.0f, 1.0f, 1.0f);
+        render::enable(game, 2u);
+        render::set_colour_from(game, 1.0f, 1.0f, 1.0f, 1.0f);
 
         call_virtual(game, frame.at(0xF0u), 0x18u, {frame.at(0xF0u)});
         func_0890E7DC(game, 0.0f, 0.0f, half_h_float, static_cast<float>(half_v), 0.0f, 0.0f, rows_float, count_float);
@@ -213,8 +219,8 @@ GT_FUNCTION(0x0890E900u, func_0890E900, Word, (Game &game, Ptr<u32> block, u32 o
         const float eighth_h_float = static_cast<float>(static_cast<s32>(word(game, frame.at(0x400u))));
         func_0890E7DC(game, 0.0f, 0.0f, eighth_h_float, static_cast<float>(eighth_v), 0.0f, 0.0f, static_cast<float>(quarter_h), static_cast<float>(quarter_v));
 
-        func_08B56A00(game, 1u);
-        func_08B567F4(game, frame.at(0x28u));
+        render::select_matrices(game, 1u);
+        render::store_matrix(game, frame.at(0x28u));
 
         const Ptr<Object_0890E900_block_ptr> block_ptr = word(game, frame.at(0x408u));
         const float matrix = float_at(game, frame.at(0x3Cu));
@@ -227,9 +233,9 @@ GT_FUNCTION(0x0890E900u, func_0890E900, Word, (Game &game, Ptr<u32> block, u32 o
         const float remainder = psp_mul(base, squared);
         call_virtual(game, source, 0x18u, {source});
 
-        func_08B58874(game, 0x70u);
-        func_08B58874(game, 0x6Du);
-        func_08B58A74(game, 0u);
+        render::enable(game, 0x70u);
+        render::enable(game, 0x6Du);
+        render::set_depth_written(game, 0u);
 
         const u32 view = g_08CDD7F4;
         for (u32 slice = 0u; slice < 3u; ++slice) {
@@ -252,21 +258,21 @@ GT_FUNCTION(0x0890E900u, func_0890E900, Word, (Game &game, Ptr<u32> block, u32 o
                     put(game, frame.at(0x8u), view);
                     put(game, frame.at(0xCu), g_08CDD7F8);
                     put(game, frame.at(0x14u), g_08CDD800);
-                    func_08B5A7F0(game, frame.at(0x18u), frame.at(0x8u));
+                    render::transform_vector(game, frame.at(0x18u), frame.at(0x8u));
                     const float second = float_at(game, frame.at(0x24u));
                     const float first = float_at(game, frame.at(0x20u));
                     if (first < -second) continue;
                     if (second < first) continue;
                     const float scaled = psp_mul(psp_mul(first / second, 0.5f) + 0.5f, 65535.0f);
-                    func_08B55570(game, truncated_word(scaled));
-                    func_08B587A8(game, edge != 0u ? 4u : 6u);
+                    render::set_flat_depth(game, truncated_word(scaled));
+                    render::set_depth_test(game, edge != 0u ? 4u : 6u);
                     if (slice != 0u) {
-                        func_08B54FB8(game, 0x8002u);
-                        func_08B5A838(game, 1.0f, 1.0f, 1.0f, 1.0f);
+                        render::disable(game, 0x8002u);
+                        render::set_colour_from(game, 1.0f, 1.0f, 1.0f, 1.0f);
                     } else {
-                        func_08B58874(game, 0x8002u);
-                        func_08B58444(game, 0x302u, 0x303u);
-                        func_08B5A838(game, 1.0f, 1.0f, 1.0f, 0.5f);
+                        render::enable(game, 0x8002u);
+                        render::set_blend_factors(game, 0x302u, 0x303u);
+                        render::set_colour_from(game, 1.0f, 1.0f, 1.0f, 0.5f);
                     }
                     const Ptr<Object_0890E900_drawn> drawn = word(game, frame.at(0x410u));
                     func_0890E7DC(game, 0.0f, 0.0f, rows_float, count_float, 0.0f, 0.0f, static_cast<float>(static_cast<s32>(drawn->f4)), static_cast<float>(static_cast<s32>(drawn->f8)));
@@ -274,11 +280,11 @@ GT_FUNCTION(0x0890E900u, func_0890E900, Word, (Game &game, Ptr<u32> block, u32 o
             }
             put(game, frame.at(0x410u), word(game, frame.at(0x410u)) + 0xD4u);
         }
-        func_08B587A8(game, 5u);
-        func_08B58A74(game, 1u);
-        func_08B54FB8(game, 0x70u);
-        func_08B56A00(game, 0u);
-        func_08B58874(game, 0x6Du);
+        render::set_depth_test(game, 5u);
+        render::set_depth_written(game, 1u);
+        render::disable(game, 0x70u);
+        render::select_matrices(game, 0u);
+        render::enable(game, 0x6Du);
         func_08AF2864(game, word(game, frame.at(0x40Cu)));
     }
 

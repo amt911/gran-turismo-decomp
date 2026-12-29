@@ -11,6 +11,7 @@ config/types_by_hand.tsv.
 from __future__ import annotations
 
 import argparse
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 
@@ -79,9 +80,16 @@ def structs(classes: Classes, names: Iterable[str] | None = None, after: str = "
     return "".join([*text, "}  // namespace gt::game\n"])
 
 
-def declared(classes: Classes) -> str:
-    names = "".join(f"GT_STRUCT_DECLARE({name});\n" for name in sorted(classes))
-    return f'{TOP}#include "gt/memory.hpp"\n\nnamespace gt::game {{\n\n{names}\n}}  // namespace gt::game\n'
+def declared(classes: Classes, written: Iterable[str] = ()) -> str:
+    """The names of the structs; also those that a person writes in a header of their own (`render::State`)."""
+    def block(space: str, names: Iterable[str]) -> str:
+        return f"\nnamespace {space} {{\n\n" + "".join(f"GT_STRUCT_DECLARE({name});\n" for name in sorted(names)) + f"\n}}  // namespace {space}\n"
+
+    spaces: dict[str, set[str]] = {}
+    for name in written:
+        space, _, last = name.rpartition("::")
+        spaces.setdefault(f"gt::{space}", set()).add(last)
+    return f'{TOP}#include "gt/memory.hpp"\n' + "".join(block(space, names) for space, names in sorted(spaces.items())) + block("gt::game", classes)
 
 
 def pages(table: str) -> Mapping[str, str]:
@@ -90,7 +98,8 @@ def pages(table: str) -> Mapping[str, str]:
     of: dict[str, list[str]] = {SHARED: []}
     for name in _in_order(classes):
         of.setdefault(home[name], []).append(name)
-    return {"declared.hpp": declared(classes), **{page: structs(classes, names, "declared.hpp" if page == SHARED else SHARED) for page, names in sorted(of.items())}}
+    written = {name for line in table.splitlines() for name in re.findall(r"[\w:]*\w::\w+", line)}
+    return {"declared.hpp": declared(classes, written), **{page: structs(classes, names, "declared.hpp" if page == SHARED else SHARED) for page, names in sorted(of.items())}}
 
 
 def _bytes(kind: str, classes: Classes) -> int:

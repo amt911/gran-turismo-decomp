@@ -39,6 +39,13 @@ def test_the_names_alone():
     assert text.index("GT_STRUCT_DECLARE(Car);") < text.index("GT_STRUCT_DECLARE(Wheel);") and '#include "gt/memory.hpp"' in text and "GT_MEMBER" not in text
 
 
+def test_the_names_of_structs_that_are_written_by_hand():
+    table = TABLE + "parameter\t08950000\t0\trender::State\nresult\t08950000\trender::Light\nclass\tRim\t0x4\t08950020\nfield\tRim\t0x0\t*render::Light[2]\tf0\n"
+    text = pages(table)["declared.hpp"]
+    assert "namespace gt::render {\n\nGT_STRUCT_DECLARE(Light);\nGT_STRUCT_DECLARE(State);\n\n}  // namespace gt::render\n" in text and "render::State" not in text
+    assert "gt::render" not in pages(TABLE)["declared.hpp"]
+
+
 def test_one_header_per_64_kb_and_what_others_have_inside_in_a_shared_one():
     table = TABLE + "class\tRim\t0x4\t08950020\nfield\tRim\t0x0\t*Wheel\tf0\nclass\tVector3\t0xc\t00000000\nfield\tVector3\t0x0\tfloat\tx\n"
     text = pages(table)

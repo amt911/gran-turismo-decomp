@@ -20,6 +20,7 @@
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/platform/clock.hpp"
+#include "gt/render/pictures.hpp"
 
 #include <bit>
 
@@ -1318,7 +1319,7 @@ GT_FUNCTION(0x08B1F730u, func_08B1F730, Word, (Game &game, Ptr<Object_08B1F730> 
 }
 
 // Constructors over a base: func_08B1F810 (func_08B1FD44, vtable, then func_08B28DCC(this + 0xC)),
-// func_08AFB4B4 (func_08AFB360, vtable, then func_08B52B48(this + 0x2C)).
+// func_08AFB4B4 (func_08AFB360, vtable, then render::reset_textured_picture(this + 0x2C)).
 GT_FUNCTION(0x08B1F810u, func_08B1F810, Void, (Game &game, Ptr<Object_08B1F810> self)) {
     constexpr u32 kVtable9488 = methods_08CD9488;
     {

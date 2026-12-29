@@ -11,10 +11,12 @@
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/08AF.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/pixels.hpp"
 
 #include <algorithm>
 
@@ -124,28 +126,28 @@ GT_FUNCTION(0x0889B810u, func_0889B810, Void, (Game &game, Ptr<Object_0889B810> 
         const float height = entry->x;
         if (height <= 0.0f) continue;
         const Ptr<Object_0889B810_element> element = list->f3C + offset;
-        func_08B569A0(game);
-        func_08B56364(game, element->f0, element->f4, element->f8);
+        render::push_matrix(game);
+        render::translate(game, element->f0, element->f4, element->f8);
         const float raw = func_08B66D54(game, element->f10);
         const float angle = psp_mul(raw, 180.0f) / float_of(0x40490FDBu) - 90.0f;
         const float other = func_08B66FBC(game, element->fC, element->f14);
-        func_08B5606C(game, psp_mul(other, 180.0f) / float_of(0x40490FDBu));
+        render::rotate_y(game, psp_mul(other, 180.0f) / float_of(0x40490FDBu));
         float scale;
         if (word(game, frame.at(0x50u)) == 0u) {
-            func_08B56128(game, angle);
-            func_08B55FB0(game, entry->z);
+            render::rotate_x(game, angle);
+            render::rotate_z(game, entry->z);
             scale = g_08CE2FE8;
         } else {
             scale = g_08CE2FEC;
         }
         const float size = psp_mul(scale, entry->y);
-        func_08B562E0(game, size, size, size);
+        render::scale(game, size, size, size);
         put_float(game, record + 8u, height);
         owner->f1C = height;
-        func_08B54FB8(game, 0x6Du);
+        render::disable(game, 0x6Du);
         func_08AFA170(game, self->fB88, flag_slot->fB8C, 0u, 0u);
-        func_08B58874(game, 0x6Du);
-        func_08B56940(game);
+        render::enable(game, 0x6Du);
+        render::pop_matrix(game);
         count = list->f38;
     }
     owner->f4 = 0u;

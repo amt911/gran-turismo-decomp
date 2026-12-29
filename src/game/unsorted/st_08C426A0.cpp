@@ -8,6 +8,11 @@
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/meshes.hpp"
+#include "gt/render/pixels.hpp"
+#include "gt/render/visibility.hpp"
 
 #include <algorithm>
 
@@ -99,13 +104,13 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
         break;
     }
     case 0x3E:
-        func_08B569A0(game);
+        render::push_matrix(game);
         cursor->f0 = cursor->f0 + 2u;
         break;
     case 0x2B: {
         const float value = float_of(unaligned_word(game, operand));
         cursor->f0 = at + 5u;
-        func_08B53844(game, value);
+        render::set_morph(game, value);
         break;
     }
     case 0x2C:
@@ -118,7 +123,7 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
         const u32 count = operand->f0;
         const Ptr<Object_08C426A0_at_> table = at + 2u;
         cursor->f0 = table + count * 12u;
-        const bool taken = (context->f28 & 1u) != 0u || func_08B543B4(game, count, table) != 0u;
+        const bool taken = (context->f28 & 1u) != 0u || render::any_point_visible(game, count, table) != 0u;
         const Ptr<Object_08C426A0_at_> next = cursor->f0;
         if (taken) {
             cursor->f0 = next + 2u;
@@ -199,7 +204,7 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
             const u32 scale_at = at + 0xDu;
             const float scale = float_of(unaligned_word(game, scale_at));
             const u32 table = g_08CE0A08;
-            const float factor = func_08B5420C(game, values, table);
+            const float factor = render::size_on_screen_with(game, values, table);
             level = psp_mul(psp_mul(factor, scale), 1000.0f);
             position = cursor->f0;
         }
@@ -221,21 +226,21 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
     case 0x0D: {
         const u32 value = operand->f0;
         cursor->f0 = at + 2u;
-        func_08B56A00(game, value);
+        render::select_matrices(game, value);
         break;
     }
     case 0x0E:
-        func_08B569A0(game);
+        render::push_matrix(game);
         break;
     case 0x0F:
-        func_08B56940(game);
+        render::pop_matrix(game);
         break;
     case 0x10:
-        func_08B568DC(game, operand);
+        render::load_matrix(game, operand);
         cursor->f0 = cursor->f0 + 0x40u;
         break;
     case 0x11:
-        func_08B565F8(game, operand);
+        render::multiply_matrix_unaligned(game, operand);
         cursor->f0 = cursor->f0 + 0x40u;
         break;
     case 0x12:
@@ -247,7 +252,7 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
         if (opcode == 0x44u) {
             float second[3];
             read_floats_zr921(game, cursor, cursor->f0, second, 3u);
-            func_08B562E0(game, second[0], second[1], second[2]);
+            render::scale(game, second[0], second[1], second[2]);
         }
         break;
     }
@@ -277,7 +282,7 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
             index[i] = halfword_zr921(game, at + 1u + 2u * i);
             cursor->f0 = at + 3u + 2u * i;
         }
-        func_08B52E00(game, pool[index[0]], pool[index[1]], pool[index[2]], pool[index[3]]);
+        render::set_mesh_ambient_low(game, pool[index[0]], pool[index[1]], pool[index[2]], pool[index[3]]);
         break;
     }
     case 0x25:
@@ -298,7 +303,7 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
     case 0x2D: {
         const u32 index = halfword_zr921(game, operand);
         cursor->f0 = at + 3u;
-        func_08B565F8(game, pool + index * 4u);
+        render::multiply_matrix_unaligned(game, pool + index * 4u);
         break;
     }
     case 0x2E:
@@ -311,7 +316,7 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
     case 0x31: {
         const u32 entry = pool + halfword_zr921(game, operand) * 4u;
         cursor->f0 = at + 3u;
-        func_08B56250(game, float_at(game, entry), float_at(game, entry + 4u), float_at(game, entry + 8u), float_at(game, entry + 0xCu));
+        render::rotate(game, float_at(game, entry), float_at(game, entry + 4u), float_at(game, entry + 8u), float_at(game, entry + 0xCu));
         break;
     }
     case 0x32:
@@ -347,7 +352,7 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
         cursor->f0 = at + 2u;
         const u32 value = at->f2;
         cursor->f0 = at + 3u;
-        func_08B584D0(game, value + 0x400u, (packed & 0xFu) + 0x200u, (packed >> 4) + 0x200u);
+        render::set_blend(game, value + 0x400u, (packed & 0xFu) + 0x200u, (packed >> 4) + 0x200u);
         break;
     }
     case 0x42:
@@ -362,58 +367,58 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
         break;
     }
     case 0x18:
-        func_08B58874(game, 0x70u);
+        render::enable(game, 0x70u);
         break;
     case 0x19:
-        func_08B54FB8(game, 0x70u);
+        render::disable(game, 0x70u);
         break;
     case 0x1A: {
         const u32 value = operand->f0;
         cursor->f0 = at + 2u;
-        func_08B587A8(game, value);
+        render::set_depth_test(game, value);
         break;
     }
     case 0x1B:
-        func_08B58874(game, 0x6Fu);
+        render::enable(game, 0x6Fu);
         break;
     case 0x1C:
-        func_08B54FB8(game, 0x6Fu);
+        render::disable(game, 0x6Fu);
         break;
     case 0x1D: {
         const u32 value = operand->f0;
         cursor->f0 = at + 2u;
         const u32 amount = at->f2;
         cursor->f0 = at + 3u;
-        func_08B5877C(game, value, static_cast<float>(signed_of(amount)) / 255.0f);
+        render::set_alpha_test_scaled(game, value, static_cast<float>(signed_of(amount)) / 255.0f);
         break;
     }
     case 0x22: {
         const u32 flags = operand->f0;
         cursor->f0 = at + 2u;
-        func_08B58AD0(game, flags & 1u, bit_field(flags, 1u, 1u), bit_field(flags, 2u, 1u), bit_field(flags, 3u, 1u));
+        render::set_colour_written(game, flags & 1u, bit_field(flags, 1u, 1u), bit_field(flags, 2u, 1u), bit_field(flags, 3u, 1u));
         break;
     }
     case 0x23:
-        func_08B58A74(game, 0u);
+        render::set_depth_written(game, 0u);
         break;
     case 0x24:
-        func_08B58A74(game, 1u);
+        render::set_depth_written(game, 1u);
         break;
     case 0x26:
-        func_08B58874(game, 0x6Au);
+        render::enable(game, 0x6Au);
         break;
     case 0x27:
-        func_08B54FB8(game, 0x6Au);
+        render::disable(game, 0x6Au);
         break;
     case 0x28:
-        func_08B587D0(game, 2u);
+        render::set_culled_side(game, 2u);
         break;
     case 0x29:
-        func_08B587D0(game, 1u);
+        render::set_culled_side(game, 1u);
         break;
     case 0x2A: {
-        const u32 inverted = func_08B587EC(game) ^ 1u;
-        func_08B587D0(game, inverted != 0u ? 1u : 2u);
+        const u32 inverted = render::culled_side(game) ^ 1u;
+        render::set_culled_side(game, inverted != 0u ? 1u : 2u);
         break;
     }
     case 0x3D:

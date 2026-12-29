@@ -9,9 +9,10 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/visibility.hpp"
 
 namespace gt::game {
 
@@ -71,13 +72,13 @@ GT_FUNCTION(0x08BA637Cu, func_08BA637C, Word, (Game &game, Ptr<Object_08BA61DC> 
     {
         GT_FRAME(0x20u);
         const Ptr<Object_08BA637C_slot> slot = address_of(owner->f8);
-        func_08B569A0(game);
-        func_08B566BC(game, slot->f0);
+        render::push_matrix(game);
+        render::multiply_matrix(game, slot->f0);
         Ptr<Object_088737EC> list = slot->f0;
         const u32 pending = sext(u16_at(game, list + 0x9Au), 16);
         bool ready = true;
         if (static_cast<s32>(pending) > 0) {
-            ready = func_08B543B4(game, pending, list + 0x9Cu) != 0u;
+            ready = render::any_point_visible(game, pending, list + 0x9Cu) != 0u;
             if (ready) list = slot->f0;
         }
         if (ready) {
@@ -106,7 +107,7 @@ GT_FUNCTION(0x08BA637Cu, func_08BA637C, Word, (Game &game, Ptr<Object_08BA61DC> 
             }
         }
     }
-    return func_08B56940(game);
+    return render::pop_matrix(game);
 }
 
 } // namespace gt::game

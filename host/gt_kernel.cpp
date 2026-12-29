@@ -57,6 +57,7 @@
 #include "kernel_isolation.hpp"
 #include "kernel_replay_state.hpp"
 #include "ge_trace.hpp"
+#include "list_log.hpp"
 
 #include "psprecomp/common.hpp"
 
@@ -1387,6 +1388,7 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
 gt::host::Drawn draw(std::uint32_t list) {
     auto &rt = gt::host::console();
     gt::trace_ge_list(rt.memory(), list, display_vblank_index);
+    gt::log_list(rt.memory(), list, display_vblank_index);
     const auto read = [&]() -> gt::host::Drawn {
         const GeListPrescan scan = prescan_ge_list(rt.memory(), list);
         return {scan.finished, scan.finish_argument};

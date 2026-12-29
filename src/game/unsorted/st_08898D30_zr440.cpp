@@ -6,9 +6,9 @@
 #include "gt/functions/0889.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/matrices.hpp"
 
 #include <algorithm>
 
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08899D84u, func_08899D84, Void, (Game &game, Ptr<Object_08899D84> 
         low_word_before(game, table);
         value = call_address(game, table->f8, {child}).f0;
     }
-    func_08B56128(game, value * float_of(0x42652EE0u));
+    render::rotate_x(game, value * float_of(0x42652EE0u));
 }
 
 } // namespace gt::game

@@ -1,0 +1,168 @@
+# The functions of the game's graphics library that the rest of the game calls (tools/render_names.py). Name `-`: it keeps its address. Result `void`: nobody reads what it gives.
+# address	name	result	evidence
+08B5240C	place_texture	void	read: writes the two addresses into the list that the texture has, one pair for each size
+08B52560	set_texture_option_of	void	read: the options of set_texture_option (08B5596C), in the block of a texture and not in the state
+08B52578	use_texture	u32	writes Base Call TextureMapping+11
+08B52730	make_material_list	void	read: puts the numbers of MaterialEmitted, Ambient, Alpha, Diffuse, Specular and Shine before six values, and Return
+08B527B4	copy_to_video_memory	u32	read: takes a block of the video memory and copies the source into it
+08B52814	-	-	returns its last argument
+08B5281C	free_video_copy	void	read: gives back the block of copy_to_video_memory
+08B5284C	reset_picture	void	read: the eight words of the picture are 0
+08B52870	make_picture	u32	read: takes width x height points of the video memory, the row a multiple of 64
+08B52910	free_picture	u32	read: gives back the memory of make_picture
+08B5293C	set_picture_area	void	read: keeps the corners that draw_into_picture and use_picture_as_depth set
+08B529C8	draw_into_picture	u32	writes Picture PictureWidth PictureFormat RegionStart RegionEnd ScreenScaleX ScreenScaleY ScreenCentreX ScreenCentreY ScissorStart ScissorEnd ScreenOffsetX ScreenOffsetY
+08B52A08	use_picture_as_depth	u32	writes Depth DepthWidth ScreenScaleZ ScreenCentreZ DepthLowest DepthHighest ScreenScaleX ScreenScaleY ScreenCentreX ScreenCentreY ScissorStart ScissorEnd
+08B52A48	-	-	calls itself without end, also in the original
+08B52A64	make_texture_of_picture	void	read: the first size of the texture is the memory, the format and the size of the picture
+08B52AF8	-	-	does nothing
+08B52B00	-	-	does nothing
+08B52B08	picture_pixel	u32	read: memory + (x + row * y) * bytes of a point
+08B52B48	reset_textured_picture	void	read: reset_picture, and the texture at +0x20
+08B52B70	make_textured_picture	u32	read: make_picture, and the texture at +0x20 as make_texture_of_picture does
+08B52C84	free_textured_picture	u32	read: free_picture
+08B52C8C	set_textured_picture_format	u32	read: the format of the texture at +0x20; gives the one before
+08B52CDC	set_textured_picture_size	void	read: the powers of two of the eight sizes of the texture at +0x20
+08B52CE4	set_textured_picture_area	void	read: set_picture_area
+08B52CEC	draw_into_textured_picture	u32	read: draw_into_picture
+08B52D08	use_textured_picture_as_depth	u32	read: use_picture_as_depth
+08B52D24	-	-	calls 08B52A48, which never ends
+08B52D40	-	-	does nothing
+08B52D48	textured_picture_pixel	u32	read: picture_pixel
+08B52D50	-	-	does nothing
+08B52D58	show_picture	void	read: gives the picture to the screen (sceDisplaySetFrameBuf)
+08B52D70	start_mesh_copies	void	read: the memory for the copies of the meshes that change
+08B52D90	age_mesh_copies	u32	read: gives back the copies that nobody used in the last two turns, and counts a turn
+08B52DDC	set_mesh_ambient	u32	read: the colour of the scene that a mesh with the bit 0x10 is drawn with
+08B52E00	set_mesh_ambient_low	void	read: the one that a mesh with the bit 4 is drawn with, the alpha made smaller by a constant
+08B5371C	set_mesh_lights	void	read: makes the two lists, three lights on and three off, that the materials of a mesh call
+08B5378C	relocate_textures	void	read: what the file has as distances becomes addresses
+08B5379C	relocate_mesh	void	read: the same with a mesh, and with the addresses in its list
+08B537AC	link_mesh	void	read: writes in the list of the mesh the addresses of the lists of its textures and materials
+08B537B4	-	-	does nothing
+08B537BC	-	-	does nothing
+08B537C4	-	-	does nothing
+08B537CC	draw_mesh	u32	read: sends what is pending, then the list of the mesh
+08B537DC	-	-	does nothing
+08B5380C	-	-	does nothing
+08B53844	set_morph	void	writes Morph0 Morph1
+08B53898	draw_points	void	writes Base Vertices VertexFormat Draw
+08B53978	draw_textured_points	void	writes Base Vertices VertexFormat Draw
+08B53D2C	draw_coloured_points	void	writes Base Vertices VertexFormat Draw
+08B540E0	set_size_scale	void	read: what the two functions below multiply by
+08B5420C	size_on_screen_with	float	read: how far two points at a fixed distance are on the screen, through the world's matrix and the one asked for
+08B54288	size_on_screen	float	read: the same through the world's matrix and the projection
+08B5436C	keep_view	void	read: keeps the product of the world's matrix and the projection in `seen`
+08B543B4	any_point_visible	u32	read: 0 when all the points are outside the same side of the screen
+08B54474	box_visible	u32	read: the same with the eight corners of a box
+08B544B0	make_palette_copies	void	writes Base Jump CopyFromPlace CopyToPlace CopySize CopyStart Return Texture0 TextureWidth0 Palette PaletteTop TextureSize0 TextureOffsetU TextureOffsetV TextureScaleU TextureScaleV TextureMapping+2 TextureMapping+3 TextureMapping+4 TextureMapping+5 TextureMapping+6 TextureMapping+7 TextureMapping+11
+08B54694	copy_palettes	void	writes CopyFrom CopyFromWidth CopyTo CopyToWidth Base Call TextureSync
+08B54FB8	disable	u32	writes Light0=0
+08B55098	-	-	does nothing
+08B550E0	take_vertices	u32	read: takes bytes from the end of the memory of the list; the vertices go there
+08B55100	screen_width	u32	read: 480
+08B55108	screen_height	u32	read: 272
+08B55140	get_light	void	read: the place of a light as it was given (what = 13)
+08B551A8	get_depth_range	void	read: what set_depth_range keeps
+08B551D0	get_viewport	void	read: what set_viewport keeps
+08B55218	draw_textured_rectangle_scaled	void	writes Base Vertices VertexFormat Draw
+08B55378	draw_textured_rectangle	void	writes Base Vertices VertexFormat Draw
+08B5547C	fill_rectangle	void	writes Base Vertices VertexFormat Draw
+08B55570	set_flat_depth	void	read: the depth of the vertices of the rectangles, 0xFFFF at most
+08B55588	draw_vertices	u32	writes Draw
+08B555F8	set_vertices	void	writes Base Vertices
+08B556A0	set_vertex_format	void	writes VertexFormat
+08B556C0	draw_line	void	writes Base Vertices VertexFormat Draw
+08B557B0	fill_rectangle_in_space	u32	writes Base Vertices VertexFormat Draw
+08B557E0	set_texture_offset	void	writes TextureOffsetU TextureOffsetV
+08B55820	set_texture_scale	void	writes TextureScaleU TextureScaleV
+08B558F8	set_texture_size_powers	void	writes TextureSize0=1286
+08B55924	set_texture_size	void	writes TextureSize0=1286
+08B55AAC	set_texture_option	void	writes TextureMapping+9
+08B55AF8	set_texture	void	writes Texture0 TextureWidth0 TextureMapping+3 TextureMapping+11
+08B55B90	flush_texture	void	writes TextureMapping+11
+08B55EF4	orthographic	void	numbers: multiplies by the projection without perspective of these six planes
+08B55FB0	rotate_z	u32	numbers: turns about z, degrees
+08B5606C	rotate_y	u32	numbers: turns about y, degrees
+08B56128	rotate_x	u32	numbers: turns about x, degrees
+08B56250	rotate	void	numbers: turns about an axis of any length, degrees
+08B562E0	scale	void	numbers: makes it larger along each axis
+08B56364	translate	u32	numbers: moves it
+08B563C0	invert_matrix	void	numbers: its inverse
+08B56434	transpose_matrix	void	numbers: rows and columns change places
+08B564A8	clear_translation	void	numbers: what it moves becomes 0
+08B56510	load_identity	void	numbers: the identity
+08B565F8	multiply_matrix_unaligned	void	numbers: multiply_matrix, from any address
+08B566BC	multiply_matrix	u32	numbers: by this one, which acts first
+08B56790	get_matrix	void	numbers: writes the one of that number, transposed or inverted if asked for
+08B567F4	store_matrix	void	numbers: writes the one at the top
+08B568DC	load_matrix	u32	numbers: this one takes the place of the top
+08B56940	pop_matrix	u32	numbers: back to the one under it
+08B569A0	push_matrix	u32	numbers: a copy of the top goes over it
+08B56A00	select_matrices	void	numbers: the stack that all the others work on: 0 the world, 1 the projection, 2 the texture, 3 one that is never sent
+08B57074	-	-	does nothing
+08B570E4	-	-	does nothing
+08B570FC	-	-	does nothing
+08B57104	-	-	does nothing
+08B5711C	leave_switches	void	read: takes them out of `switches_ours`, so the library does not send them
+08B571D0	resend_texture	void	writes TextureMapping
+08B571F4	set_dither	void	writes Dither0 Dither0+1 Dither0+2 Dither0+3
+08B57278	set_material_from_vertex	void	writes MaterialFromVertex
+08B572C8	set_material_shine	u32	writes MaterialShine
+08B5730C	set_material_colour	void	writes MaterialAmbient MaterialDiffuse MaterialAlpha
+08B57744	set_ambient	void	writes AmbientColour AmbientAlpha
+08B57750	set_separate_specular	void	writes SeparateSpecular
+08B57780	set_ambient_from	void	writes AmbientColour=0 AmbientAlpha=0
+08B57820	set_light_colour	void	writes 0x8F
+08B57968	set_light_number	void	writes 0x7B
+08B57AB8	set_light	void	writes 0x90
+08B57D6C	set_fog_colour	void	writes FogColour
+08B57D90	set_fog_range	u32	writes FogEnd FogScale
+08B57DE8	set_colour	u32	read: the colour of the vertices of draw_points, draw_line and fill_rectangle
+08B580F0	sin_cos	void	numbers: the sine and the cosine of an angle in degrees
+08B581BC	set_clear_depth	void	read: the depth that `clear` leaves, from 0 to 1
+08B581F4	set_clear_colour	void	read: the colour that `clear` leaves
+08B58218	clear	u32	writes Clear Base Vertices VertexFormat Draw Clear
+08B58388	set_stencil_action	void	writes StencilAction
+08B583D0	set_stencil_test	void	writes StencilTest
+08B58444	set_blend_factors	void	writes Blend
+08B584B4	set_blend_operation	void	writes Blend
+08B584D0	set_blend	void	writes Blend
+08B58718	set_blend_preset	void	writes Blend BlendColourA BlendColourB
+08B58744	set_alpha_test	void	writes AlphaTest
+08B5877C	set_alpha_test_scaled	void	writes AlphaTest
+08B587A8	set_depth_test	void	writes DepthTest
+08B587D0	set_culled_side	void	writes FrontFace=0
+08B587EC	culled_side	u32	read: what set_culled_side keeps
+08B587F8	set_front_face	void	writes FrontFace=0
+08B58874	enable	u32	writes Light0=1
+08B5894C	set_depth_offset	void	writes ScreenScaleZ ScreenCentreZ DepthLowest DepthHighest
+08B58960	set_depth_range	void	writes ScreenScaleZ ScreenCentreZ DepthLowest DepthHighest
+08B58978	set_scissor	void	writes ScissorStart ScissorEnd
+08B58A54	set_viewport	void	writes ScreenScaleX ScreenScaleY ScreenCentreX ScreenCentreY ScissorStart ScissorEnd
+08B58A74	set_depth_written	void	writes DepthKept
+08B58AD0	set_colour_written	void	writes ColourKept
+08B58B10	show_screen	void	read: gives the system the picture that is shown, or none
+08B58E1C	drawn_picture	u32	read: the address of the picture that is drawn into
+08B58E84	send_list	void	read: gives the list to the system (sceGeListEnQueue)
+08B58EE4	end_list	void	writes Finish End
+08B58F84	begin_list	void	writes Offset Base ViewMatrixRow ViewMatrix*12
+08B5908C	set_list_memory	void	read: the list from the start on, the vertices from the end back
+08B590D0	wait_for_list	void	read: waits until the last list was drawn (sceGeDrawSync, sceGeListSync)
+08B59838	send_pending	void	writes Blend BlendColourA BlendColourB
+08B599E0	wait_vblanks	u32	read: waits for the screen that many times
+08B59A24	wait_vblanks_since	u32	read: waits until the count of pictures of the screen is `count` after `start`
+08B59AC8	take_video_memory	u32	read: blocks of 8 KB of the video memory
+08B59ADC	give_video_memory	u32	read: gives them back
+08B5A2D4	lock	void	read: the library's own lock (sceKernelLockLwMutexCB)
+08B5A2E8	unlock	u32	read: the same (sceKernelUnlockLwMutex)
+08B5A344	start_library	void	read: every field of the state gets its first value
+08B5A4FC	stop_library	u32	read: takes the lock, the callback and the handler away
+08B5A558	transform_point_with	void	numbers: a point through one of the matrices, by number
+08B5A5E0	transform_direction_with	void	numbers: the same without its translation
+08B5A668	transform_vector_with	void	numbers: the same with the fourth number of the vector
+08B5A6F0	transform_point_back	void	numbers: a point through the inverse of the matrix at the top of the stack that is chosen
+08B5A75C	transform_point	void	numbers: a point through the matrix at the top of the stack that is chosen
+08B5A7A8	transform_point_to_vector	void	numbers: the same, with the fourth number of the result
+08B5A7F0	transform_vector	void	numbers: the same with the fourth number of the vector
+08B5A838	set_colour_from	u32	read: set_colour, from four numbers from 0 to 1

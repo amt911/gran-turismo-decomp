@@ -21,10 +21,11 @@
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B1.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/transforms.hpp"
 #include "gt/vfpu.hpp"
 
 #include <bit>
@@ -120,7 +121,7 @@ GT_FUNCTION(0x088F82D0u, func_088F82D0, Void, (Game &game, Ptr<Object_088F82D0> 
     u32 index = self->fFC;
 
     put(game, frame.at(0x24u), count + 1u);
-    const u32 block = func_08B550E0(game, (count + 1u) << 4u);
+    const u32 block = render::take_vertices(game, (count + 1u) << 4u);
     put(game, frame.at(0x20u), block);
     const float blue = hot::psp_mul(float_at(game, frame.at(8u)), 255.0f);
     const float green = hot::psp_mul(local_4, 255.0f);
@@ -165,9 +166,9 @@ GT_FUNCTION(0x088F82D0u, func_088F82D0, Void, (Game &game, Ptr<Object_088F82D0> 
     vertex->f4 = self->f3C.f0;
     vertex->f8 = anchor->f4;
     vertex->fC = anchor->f8;
-    func_08B555F8(game, word(game, frame.at(0x20u)));
-    func_08B556A0(game, 0u, 0u, 0x103u, 0u, 3u, 0u);
-    func_08B55588(game, 2u, word(game, frame.at(0x24u)));
+    render::set_vertices(game, word(game, frame.at(0x20u)));
+    render::set_vertex_format(game, 0u, 0u, 0x103u, 0u, 3u, 0u);
+    render::draw_vertices(game, 2u, word(game, frame.at(0x24u)));
 }
 
 // Transforms the point at a1 (floats x, y, z) by the matrix at a2 into the three floats at a0: component r = x*m[+0x40+4r] + y*m[+0x50+4r]
@@ -189,7 +190,7 @@ GT_FUNCTION(0x088F8688u, func_088F8688, Void, (Game &game, Ptr<Object_088F8688> 
 GT_FUNCTION(0x088F8734u, func_088F8734, Void, (Game &game, Ptr<Object_088F7BE8> input, Ptr<Vector4> out, Ptr<Object_088F7BE8_1> matrix)) {
     float answer = 0.0f;
     GT_FRAME(0x20u);
-    func_08B5A7A8(game, frame.at(0u), input);
+    render::transform_point_to_vector(game, frame.at(0u), input);
     const float next_f0 = float_at(game, frame.at(8u));
     const float next_f1 = std::bit_cast<float>(0x3A83126Fu);
     {

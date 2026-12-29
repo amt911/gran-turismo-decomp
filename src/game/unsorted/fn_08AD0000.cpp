@@ -23,7 +23,6 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
@@ -31,6 +30,11 @@
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/platform/modules.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/lists.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/pixels.hpp"
+#include "gt/render/shapes.hpp"
 
 #include <bit>
 #include <cmath>
@@ -385,28 +389,28 @@ GT_FUNCTION(0x08AD09FCu, func_08AD09FC, Void, (Game &game, Ptr<Object_08AD097C> 
 // Draws the highlight of the entry selected by the object's index: a tinted quad over its picture.
 GT_FUNCTION(0x08AD0A30u, func_08AD0A30, Void, (Game &game, Ptr<Object_08AD097C> self)) {
     GT_FRAME(0x10u);
-    func_08B581F4(game, 0.0f, 0.0f, 0.0f, 1.0f);
-    func_08B58218(game, 2u);
+    render::set_clear_colour(game, 0.0f, 0.0f, 0.0f, 1.0f);
+    render::clear(game, 2u);
     const u32 index = word(game, self + 0x68u);
     if (index >= 8u) return;
     const Ptr<Object_08AD0A30_entry> entry = word(game, (index << 2u) + self + 0x74u);
     if (entry == 0u) return;
     if (func_08AF6CE8(game, pointer_cast<Object_08AF6CE8>(entry)) == 0u) return;
     func_08AF6CE0(game, entry->f18);
-    func_08B56A00(game, 1u);
-    func_08B569A0(game);
-    func_08B56510(game);
-    func_08B55EF4(game, -240.0f, 240.0f, -136.0f, 136.0f, -1.0f, 1.0f);
-    func_08B56A00(game, 0u);
-    func_08B569A0(game);
-    func_08B56510(game);
-    func_08B54FB8(game, 0x6Au);
-    func_08B54FB8(game, 0x70u);
-    func_08B54FB8(game, 0x6Fu);
-    func_08B54FB8(game, 0x6Cu);
-    func_08B58874(game, 0x8002u);
-    func_08B58874(game, 2u);
-    func_08B58444(game, 0x302u, 0x303u);
+    render::select_matrices(game, 1u);
+    render::push_matrix(game);
+    render::load_identity(game);
+    render::orthographic(game, -240.0f, 240.0f, -136.0f, 136.0f, -1.0f, 1.0f);
+    render::select_matrices(game, 0u);
+    render::push_matrix(game);
+    render::load_identity(game);
+    render::disable(game, 0x6Au);
+    render::disable(game, 0x70u);
+    render::disable(game, 0x6Fu);
+    render::disable(game, 0x6Cu);
+    render::enable(game, 0x8002u);
+    render::enable(game, 2u);
+    render::set_blend_factors(game, 0x302u, 0x303u);
     if (g_08D404A0 == 0) {
         if (static_cast<u32>(func_08B6441C(game, &g_08D404A0)) != 0u) {
             g_08CDFB2C = -136.0f;
@@ -416,12 +420,12 @@ GT_FUNCTION(0x08AD0A30u, func_08AD0A30, Void, (Game &game, Ptr<Object_08AD097C> 
             func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D404A0));
         }
     }
-    func_08B59838(game);
-    func_08B53978(game, 4u, data_08C907B0, 4u, &g_08CDFB10, &g_08C90790, data_08C90750, float_at(game, self + 0x6Cu));
-    func_08B56A00(game, 1u);
-    func_08B56940(game);
-    func_08B56A00(game, 0u);
-    func_08B56940(game);
+    render::send_pending(game);
+    render::draw_textured_points(game, 4u, data_08C907B0, 4u, &g_08CDFB10, &g_08C90790, data_08C90750, float_at(game, self + 0x6Cu));
+    render::select_matrices(game, 1u);
+    render::pop_matrix(game);
+    render::select_matrices(game, 0u);
+    render::pop_matrix(game);
 }
 
 // func_08AD0C10(this): under the lock +0x4, the eight slots +0x74.. are emptied, each object closed

@@ -9,7 +9,6 @@
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08B2.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C1.hpp"
@@ -18,6 +17,9 @@
 #include "gt/game/typed.hpp"
 #include "gt/platform/fonts.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/pixels.hpp"
 
 #include <algorithm>
 
@@ -150,24 +152,24 @@ GT_FUNCTION(0x08A50B8Cu, func_08A50B8C, Void, (Game &game, Ptr<Object_08A4CDD8> 
     object->f88 = 0u;
     object->f8C = 0u;
     object->f90.f0 = 0u;
-    func_08B58874(game, 0x8002u);
-    func_08B58874(game, 2u);
-    func_08B54FB8(game, 0x6Du);
-    func_08B58718(game, 0x44u, 1.0f);
-    func_08B55AAC(game, 2u, 0x8000u);
-    func_08B55AAC(game, 0u, 1u);
-    func_08B55AAC(game, 1u, 0u);
-    func_08B55AAC(game, 5u, 1u);
-    func_08B55AAC(game, 6u, 1u);
-    func_08B55AAC(game, 4u, 1u);
-    func_08B55AAC(game, 3u, 1u);
-    func_08B55B90(game);
+    render::enable(game, 0x8002u);
+    render::enable(game, 2u);
+    render::disable(game, 0x6Du);
+    render::set_blend_preset(game, 0x44u, 1.0f);
+    render::set_texture_option(game, 2u, 0x8000u);
+    render::set_texture_option(game, 0u, 1u);
+    render::set_texture_option(game, 1u, 0u);
+    render::set_texture_option(game, 5u, 1u);
+    render::set_texture_option(game, 6u, 1u);
+    render::set_texture_option(game, 4u, 1u);
+    render::set_texture_option(game, 3u, 1u);
+    render::flush_texture(game);
     const Ptr<Object_08A50B8C_table> table = g_08CF68E8;
     if (table->f6C != 0u) {
-        func_08B569A0(game);
+        render::push_matrix(game);
         return;
     }
-    func_08B551D0(game, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu));
+    render::get_viewport(game, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu));
     const float width = static_cast<float>(s32_at(game, frame.at(8u)));
     const float divisor_x = float_at(game, g_08CF68E8 + 8u);
     const float height = static_cast<float>(s32_at(game, frame.at(0xCu)));

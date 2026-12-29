@@ -24,6 +24,11 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/lights.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/pixels.hpp"
+#include "gt/render/transforms.hpp"
 
 #include <bit>
 #include <cmath>
@@ -60,25 +65,25 @@ GT_FUNCTION(0x088CC114u, func_088CC114, Word, (Game &game, Ptr<Object_088CB910> 
         return 0xFFFFFFFFu;
     }
     func_08AFBEF4(game);
-    func_08B5711C(game, 0x481u);
-    func_08B54FB8(game, 0x64u);
-    func_08B54FB8(game, 0x78u);
-    func_08B54FB8(game, 0x6Cu);
-    func_08B58874(game, 0x70u);
-    func_08B587A8(game, 5u);
-    func_08B58A74(game, 0u);
-    func_08B58AD0(game, 1u, 1u, 1u, 1u);
-    func_08B54FB8(game, 0x6Du);
-    func_08B58874(game, 0x8002u);
-    func_08B58874(game, 0x6Fu);
-    func_08B5877C(game, 6u, 0.0f);
-    func_08B584D0(game, 0x400u, 0x302u, 0x303u);
+    render::leave_switches(game, 0x481u);
+    render::disable(game, 0x64u);
+    render::disable(game, 0x78u);
+    render::disable(game, 0x6Cu);
+    render::enable(game, 0x70u);
+    render::set_depth_test(game, 5u);
+    render::set_depth_written(game, 0u);
+    render::set_colour_written(game, 1u, 1u, 1u, 1u);
+    render::disable(game, 0x6Du);
+    render::enable(game, 0x8002u);
+    render::enable(game, 0x6Fu);
+    render::set_alpha_test_scaled(game, 6u, 0.0f);
+    render::set_blend(game, 0x400u, 0x302u, 0x303u);
     func_08B57104(game);
     const Ptr<Object_088CC114_head> head = address_of(self->fB50);
     func_08B570FC(game);
-    func_08B54FB8(game, 2u);
-    const Ptr<Vector4> buffer = func_08B550E0(game, 0x880u);
-    func_08B56A00(game, 0u);
+    render::disable(game, 2u);
+    const Ptr<Vector4> buffer = render::take_vertices(game, 0x880u);
+    render::select_matrices(game, 0u);
     const float colour_end = std::bit_cast<float>(0x3E000000u);
     const float colour_mid = std::bit_cast<float>(0x3EBC0000u);
     const float colour_high = std::bit_cast<float>(0x3F7F0000u);
@@ -183,7 +188,7 @@ GT_FUNCTION(0x088CC114u, func_088CC114, Word, (Game &game, Ptr<Object_088CB910> 
         u32 quad = frame.at(0x16Cu);
         for (u32 part = 0u; part < 4u; ++part, quad += 0x10u) {
             func_088CC058(game, self, frame.at(0x40u), quad);
-            func_08B5A7F0(game, quad, quad);
+            render::transform_vector(game, quad, quad);
             const Ptr<Vector4> record = buffer + written * 16u;
             bits(record->x) = part < 2u ? first_colour : second_colour;
             record->y = float_at(game, quad);
@@ -192,15 +197,15 @@ GT_FUNCTION(0x088CC114u, func_088CC114, Word, (Game &game, Ptr<Object_088CB910> 
             ++written;
         }
     }
-    func_08B569A0(game);
-    func_08B56510(game);
-    func_08B555F8(game, buffer);
-    func_08B556A0(game, 0u, 0u, 0x103u, 0u, 3u, 0u);
-    func_08B55588(game, 4u, written);
-    func_08B56940(game);
-    func_08B54FB8(game, 0x8002u);
-    func_08B58A74(game, 1u);
-    return func_08B58874(game, 0x6Du);
+    render::push_matrix(game);
+    render::load_identity(game);
+    render::set_vertices(game, buffer);
+    render::set_vertex_format(game, 0u, 0u, 0x103u, 0u, 3u, 0u);
+    render::draw_vertices(game, 4u, written);
+    render::pop_matrix(game);
+    render::disable(game, 0x8002u);
+    render::set_depth_written(game, 1u);
+    return render::enable(game, 0x6Du);
 }
 
 // func_088CC7B0(this, x): when func_088CB430(this, 0) holds, func_088CC114(func_088CB360(i), x, +0x10,
