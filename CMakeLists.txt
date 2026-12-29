@@ -579,7 +579,7 @@ add_test(NAME guest_view COMMAND guest_view_tests)
 # The game's graphics library by name: each function that writes commands, called by its name, against what config/render.tsv says that it writes.
 file(GLOB GT_RENDER_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/render/psp_lists/*.cpp")
 foreach(form checked plain)
-    add_executable(render_names_${form}_tests host/tests/render_names_test.cpp ${GT_RENDER_SOURCES} host/draw/direct.cpp host/game_window.cpp host/direct_call.cpp
+    add_executable(render_names_${form}_tests host/tests/render_names_test.cpp ${GT_RENDER_SOURCES} host/game_window.cpp host/direct_call.cpp
         host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
     target_include_directories(render_names_${form}_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
     target_link_libraries(render_names_${form}_tests PRIVATE psprecomp_core)

@@ -6,6 +6,8 @@
 
 #include <cstdint>
 #include <memory>
+#include <utility>
+#include <vector>
 
 namespace gt::draw {
 
@@ -15,6 +17,9 @@ bool direct();
 // What was written for the list that begins at `start`; null when the library did not write it, and then it is read from memory. It stays after another one
 // takes its place, for the thread that is drawing it.
 std::shared_ptr<const render::Picture> picture_of(std::uint32_t start);
+
+// The memory that the game gave for its lists, and the words of the library that say where the open one goes: without lists they are not written.
+std::vector<std::pair<std::uint32_t, std::uint32_t>> list_memory();
 
 }  // namespace gt::draw
 

@@ -14,8 +14,16 @@ struct Picture {
     std::vector<u32> words;
 };
 
-Picture *picture();              // the one that is open; null with lists
-void begin_picture(u32 start);   // `start`: where its list would begin, which is how the game names it when it sends it
-void end_picture();              // the one that was open before, if any, goes on
+// The host's (host/draw/direct.cpp). They are here so that a function of the library needs nothing else to be built and compared alone.
+inline Picture *open_picture = nullptr;
+inline void (*on_begin)(u32 start) = nullptr, (*on_end)() = nullptr;
+
+inline Picture *picture() { return open_picture; }  // the one that is open; null with lists
+inline void begin_picture(u32 start) {              // `start`: where its list would begin, which is how the game names it when it sends it
+    if (on_begin != nullptr) on_begin(start);
+}
+inline void end_picture() {  // the one that was open before, if any, goes on
+    if (on_end != nullptr) on_end();
+}
 
 }  // namespace gt::render

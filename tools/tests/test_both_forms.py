@@ -4,6 +4,7 @@ of commands of the graphics chip is another."""
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -162,3 +163,33 @@ def test_before_and_after_a_change_the_whole_memory_counts(tree: Path) -> None:
 def test_two_forms_are_not_a_change(tree: Path) -> None:
     done = compare(tree, GT_FORMS_CHANGE="1")
     assert done.returncode == 2 and "are not of the same form" in done.stdout
+
+
+DIRECT = """grep -q Direct=true "$PSPRECOMP_CONFIG" && direct=1
+[ -z "${direct:-}" ] || rm -f "$GT_LIST_LOG"
+ram=${GT_RAM_DUMP%%:*}; mkdir -p "$ram"; : > "$ram/stacks_1.txt"
+[ -z "${direct:-}" ] || echo "8800000 8800004" > "$ram/lists_1.txt"
+{ printf "${direct:+DRAW}"; [ -n "${direct:-}" ] || printf LIST; printf "%s" "${direct:+$AFTER}${direct:-REST}"; } | sed "s/1$/REST/" | head -c 8 > "$ram/ram_1.bin"
+"""
+
+
+def test_the_same_program_with_lists_and_without(card: Path) -> None:
+    """GT_FORMS_DIRECT=1: the second one draws without lists. There are none to compare, and their memory is left out: the rest is not."""
+    (card / "build-plain" / "CMakeCache.txt").write_text("GT_PLAIN_MEMORY:BOOL=OFF\n")
+    for build in ("build", "build-plain"):
+        game = card / build / "gt_play"
+        game.write_text(game.read_text() + DIRECT)
+    same = {"GT_FORMS_PROGRAM": "gt_play", "GT_FORMS_CHANGE": "1", "GT_PYTHON": sys.executable, "PYTHONPATH": str(SCRIPT.parents[1])}
+    done = compare(card, **same)
+    assert done.returncode == 0, done.stdout + done.stderr
+    done = compare(card, GT_FORMS_DIRECT="1", **same)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "3 pictures of the graphics card, the same" in done.stdout
+    done = compare(card, GT_FORMS_DIRECT="1", AFTER="x", **same)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "ram/ram_1.bin: 1 words differ" in done.stdout
+
+
+def test_without_lists_only_with_the_graphics_card(tree: Path) -> None:
+    done = compare(tree, GT_FORMS_DIRECT="1")
+    assert done.returncode == 2 and "gt_play" in done.stdout
