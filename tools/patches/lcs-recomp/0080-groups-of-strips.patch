@@ -12,7 +12,7 @@ the same byte by byte. A race sends 15,496 strips a picture, of 1,305 different 
              const std::uint64_t write_clock = entry_clock;
              if (fastpath_verify_enabled() && strip_eligible && fast.eligible && fast.revision == draw_state_revision &&
                  fast.layout_type == layout.type && fast.dual_pass == g_dual_pass && fast.write_clock == write_clock) {
-@@ -5467,6 +5467,154 @@
+@@ -5467,6 +5467,162 @@
                   data24(commands[0xDFu]), passes, total, bit7);
  }
  
@@ -112,6 +112,9 @@ the same byte by byte. A race sends 15,496 strips a picture, of 1,305 different 
 +    std::string error;
 +    if (!build_vertex_layout_cached(data24(commands[0x12u]), layout, error) || layout.type != fast.layout_type) return 0u;
 +    const std::uint32_t material = layout.color_type < 4u ? pack_gpu_color(fast.material) : 0u;
++    // A group that the card did not take goes strip by strip: what is left of it is not looked at again after each one.
++    static thread_local struct { std::uint32_t begin, end; std::uint64_t revision; } refused{};
++    if (refused.revision == draw_state_revision && list > refused.begin && list < refused.end) return 0u;
 +
 +    const auto found = strip_groups().find(list);
 +    StripGroup *group = found == strip_groups().end() ? nullptr : &found->second;
@@ -154,7 +157,12 @@ the same byte by byte. A race sends 15,496 strips a picture, of 1,305 different 
 +        levels.push_back({word & 3u, signed_texture_lod_offset16(word), selected_texture_level(commands)});
 +    }
 +    commands[0xC8u] = before;
-+    if (!ge_gpu_backend_append_strips(fast.draw, fast.hw, group->strips, levels)) return 0u;
++    GeGpuHardwareTransform transform = fast.hw;
++    transform.primitive = 3u;  // strips go as a list of triangles (fast_strip_inputs)
++    if (!ge_gpu_backend_append_strips(fast.draw, transform, group->strips, levels)) {
++        refused = {list, list + static_cast<std::uint32_t>(group->words.size()), draw_state_revision};
++        return 0u;
++    }
 +    for (std::size_t at = 0u; at < group->words.size(); at += 4u) {
 +        const std::uint32_t word = word_at(group->words.data() + at);
 +        commands[word >> 24u] = data24(word);

@@ -33,6 +33,8 @@ std::vector<Vertex> card;
 std::vector<u32> indices;
 bool full = false;  // the card takes no more
 int appended = 0;
+int asked = 0;
+lcs::GeGpuHardwareTransform last;  // of the batch that is open
 
 u32 level_word(u32 mode, std::int32_t offset, u32 level) { return mode << 24u | (static_cast<u32>(offset) & 0xFFFu) << 8u | level; }
 
@@ -50,14 +52,18 @@ const LcsConfiguration &lcs_render_configuration() {
 }
 bool ge_gpu_backend_active() noexcept { return true; }
 bool ge_gpu_backend_graphics_ready() noexcept { return true; }
-void ge_gpu_backend_accumulate_hardware_triangles(const GeGpuDrawDescriptor &draw, const GeGpuHardwareTransform &, std::span<const GeGpuVertex> vertices,
+void ge_gpu_backend_accumulate_hardware_triangles(const GeGpuDrawDescriptor &draw, const GeGpuHardwareTransform &transform, std::span<const GeGpuVertex> vertices,
                                                   std::span<const u32> which) noexcept {
+    last = transform;
     const u32 first = static_cast<u32>(card.size()), level = level_word(draw.texture_level_mode, draw.texture_level_offset16, draw.texture_selected_level);
     for (const auto &v : vertices) card.emplace_back(v.x, v.y, v.z, v.u, v.v, v.rgba, level);
     for (const u32 index : which) indices.push_back(first + index);
 }
-bool ge_gpu_backend_append_strips(const GeGpuDrawDescriptor &, const GeGpuHardwareTransform &, const GeGpuStrips &strips, std::span<const GeGpuLevel> levels) noexcept {
+bool ge_gpu_backend_append_strips(const GeGpuDrawDescriptor &, const GeGpuHardwareTransform &transform, const GeGpuStrips &strips, std::span<const GeGpuLevel> levels) noexcept {
+    ++asked;
     if (full) return false;
+    // As the card does: only what has the transform of the batch joins it (ge_gpu_backend_vulkan.cpp).
+    if (last.primitive != 3u || std::memcmp(&last, &transform, offsetof(GeGpuHardwareTransform, logical_prim_batches)) != 0) return false;
     ++appended;
     const u32 first = static_cast<u32>(card.size());
     for (const auto &part : strips.parts) {
@@ -164,7 +170,9 @@ int main() {
     both("the same bytes with the colour in the vertices", kColoured);
 
     full = true;
+    asked = 0;
     check(both("a card that takes no more") == 0, "then they go one by one");
+    check(asked == 2, "and it is asked once for each group, not once for each strip: " + std::to_string(asked));
     full = false;
 
     // One that changes in every picture.
