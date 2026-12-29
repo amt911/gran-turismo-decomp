@@ -217,6 +217,21 @@ def test_a_function_with_another_name_is_the_same(repo, capsys):
     assert capsys.readouterr().out.splitlines()[:2] == ["08000010 same src/a.cpp", "08000020 same src/b.cpp"]
 
 
+@pytest.mark.parametrize(("called", "said"), [("Lists_draw", "same"), ("func_08000010", "different")])
+def test_a_function_that_a_template_gets_is_known_by_its_address_too(repo, capsys, called, said):
+    a, b = repo / "src/a.cpp", repo / "src/b.cpp"
+    old = b.read_text()
+    template = "extern void func_08000010(Runtime &r); extern void other(Runtime &r); extern void out(int n); template <void (*f)(Runtime &)> [[gnu::noinline]] void with(Runtime &r) { f(r); out(1); }\n"
+    b.write_text(old.replace("GT_FUNCTION", template + "GT_FUNCTION").replace("{ r.memory()", "{ with<func_08000010>(r); r.memory()"))
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "calls"], check=True)
+    for path in (a, b):
+        path.write_text(path.read_text().replace("func_08000010", "Lists_draw"))
+    if said == "different":
+        b.write_text(b.read_text().replace("with<Lists_draw>", "with<other>"))
+    main(["--base", "HEAD"])
+    assert f"08000020 {said} src/b.cpp" in capsys.readouterr().out
+
+
 def test_a_changed_header_is_said(repo, capsys):
     path = repo / "host/f.hpp"
     path.write_text(path.read_text() + "// more\n")

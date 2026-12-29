@@ -89,7 +89,10 @@ def changes_of(table: Mapping[int, Name], defined: Mapping[int, str], others: Ma
 
 
 def rename(text: str, changes: Mapping[str, str]) -> str:
-    return _WORD.sub(lambda m: changes.get(m[0], m[0]), text) if changes else text
+    if not changes:
+        return text
+    changes = {**changes, **{f"{old}_address": f"{new}_address" for old, new in changes.items()}}  # tools.signature_header makes one for each function
+    return _WORD.sub(lambda m: changes.get(m[0], m[0]), text)
 
 
 def problems(table: Mapping[int, Name], defined: Mapping[int, str], others: Mapping[int, str], sources: Mapping[str, str]) -> list[str]:
