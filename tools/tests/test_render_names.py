@@ -60,6 +60,12 @@ def test_a_word_that_nobody_reads_may_be_left():
     assert problems({**TABLE, SIDE.address: replace(SIDE, result="void")}, LIBRARY, CALLED, COMMANDS) == []
 
 
+def test_an_address_has_one_line():
+    line = "08B58978\tset_scissor\tvoid\twrites ScissorStart\n"
+    with pytest.raises(ValueError, match="line 2: 08B58978 is there already"):
+        read_table(line + line)
+
+
 def test_the_commands_of_the_evidence():
     assert commands_of("writes Dither0 Dither0+1 0x8F Light0=1 ViewMatrix*12") == [("Dither0", 0), ("Dither0", 1), ("0x8F", 0), ("Light0", 0), ("ViewMatrix", 0)]
     assert commands_of("numbers: x") == commands_of("read: x") == []

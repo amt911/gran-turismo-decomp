@@ -392,6 +392,11 @@ GT_FUNCTION(0x08900200u, func_08900200, Word, (Game &game, u32 list, float scale
 - **What answers them is C++ too** (`host/platform/`, one source for each subject: `files.cpp`, `voices.cpp`, `threads.cpp`…): `s32 host::close(s32 file)`, declared in `answers.hpp`.
   That header and `by_number.cpp`, which takes the arguments out of the registers for the functions that are not decompiled, are written by `tools.host_names --write`.
   A new answer is a line in the table and a function here. The ones that give the turn to another thread are still in `gt_kernel.cpp` (`WAITS` in `tools/host_names.py`).
+- **The game draws by name too** (`include/gt/render/`, one header for each source of its graphics library, which is in `src/render/psp_lists/`): `render::set_scissor(game, x, y, width, height)`,
+  never `func_08B58978(game, …)`. `config/render.tsv` has the name of each function that the game calls, whether somebody reads its result, and how it is known: the commands that
+  it writes or the numbers that it leaves (`host/tests/render_names_test.cpp` calls it and compares), or what a person read in it. `tools.render_names --write` writes the headers
+  and the calls from it, and `--check` fails when something is not what the table says. Inside the library a command is `render::command(Command::Scissor…, value)`, not a word with a
+  number, and the state is `render_state->scissor_x` (`include/gt/render/state.hpp`), not `word(game, 0x08D6CF40u)`.
 - **The signature comes from the asm**, not from the draft: `config/signatures.tsv` (written by `tools.signatures`: which argument
   registers the function reads before it sets them, which result registers a caller reads). Another parameter list does not link,
   another result kind does not compile. A wrong line is corrected in `config/signatures_by_hand.tsv`, with its reason, and

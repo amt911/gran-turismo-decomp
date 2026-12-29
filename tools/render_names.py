@@ -67,7 +67,10 @@ def read_table(text: str) -> dict[int, Function]:
         parts = line.split("\t")
         if len(parts) != 4:
             raise ValueError(f"line {number}: {len(parts)} columns, not 4")
-        table[int(parts[0], 16)] = Function(int(parts[0], 16), *parts[1:])
+        address = int(parts[0], 16)
+        if address in table:
+            raise ValueError(f"line {number}: {address:08X} is there already")
+        table[address] = Function(address, *parts[1:])
     return table
 
 
