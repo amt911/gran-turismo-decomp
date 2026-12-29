@@ -2,7 +2,7 @@
 
 **Goal:** a person who opens a source of the game can tell what each function, class and field is for, without looking anything up.
 
-**Status:** proposal, waits for the user. No code of this phase before a yes. It does not change what the game does: a name leaves the compiled instructions as they are,
+**Status:** approved by the user on 2026-12-29: a name of ours counts as a name, and the ones that come from the game are counted apart; the classes go first. Each step gets its own plan. It does not change what the game does: a name leaves the compiled instructions as they are,
 and that is how each step is checked.
 
 ## Where it stands (measured on 2026-12-29)
@@ -42,6 +42,9 @@ data is for, the name says what is done with it (`copy_four_words`) and invents 
 
 A trial of the last part of (3): 60 functions at random, no names around them. Claude Sonnet 5.6 named them in 31 s (28,700 tokens read, 5,000 written): 42 marked "sure", 17 "likely" and one "guess".
 
+DeepSeek V4.1 Flash, with the same page: 59 of the 60 in 76 s. Most say the same with vaguer words, but it is "sure" of nearly all, also of one that is plainly wrong (`08BEF0EC` writes the same word many times, and it
+called it `copy_word_array`). So its own "sure" is worth nothing: it serves as the second reader below, or its names need one.
+
 ## Steps
 
 Each one is a pull request, or several, that can be merged on its own.
@@ -62,7 +65,7 @@ Each one is a pull request, or several, that can be merged on its own.
 - **Nothing changes**: `tools.same_code` over all the sources, every function `same`. One that is not `same` is an error of the step.
 - **Names from the game** are read from the program by a script; a test compares the table with the texts.
 - **Names of ours**: a second reader that has not seen the name gets the function and three names (the right one and two of its neighbours) and has to choose. Under 95 % on a sample of 300, the step is
-  not merged. The first use of this check is on names that are wrong on purpose.
+  not merged. The second reader is another model than the one that wrote the name; where it costs nothing it reads them all, and not a sample. The first use of this check is on names that are wrong on purpose.
 - **A function that 20 or more others call** gets its name read by hand, and by calling it if its code leaves a doubt.
 - "guess" is not a name: those keep their address and are listed.
 
