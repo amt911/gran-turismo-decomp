@@ -102,7 +102,9 @@ GT_FUNCTION(0x088E4378u, func_088E4378, Word, (Game &game)) {
 }
 
 // func_088E43C0(pointer = mode): mode + 8 is stored at the word 0x08CE9C54; mode ends as mode + 8 and v0 = 0x08CF0000 (the lui of the address pair).
-GT_FUNCTION(0x088E43C0u, func_088E43C0, Void, (Game &game, u32 mode)) g_08CE9C54 = mode + 8u;
+GT_FUNCTION(0x088E43C0u, func_088E43C0, Void, (Game &game, u32 mode)) {
+    g_08CE9C54 = mode + 8u;
+}
 
 // 0x088E4464 (a0 = a holder): while the object at *a0 answers non-zero from its vtable slot 0x4C, 0x08B1A844 is asked; a
 // non-zero answer ends the loop, otherwise 0x08B2E2B8(0x7D0) runs and the object is asked again.

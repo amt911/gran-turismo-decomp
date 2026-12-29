@@ -1182,7 +1182,9 @@ GT_FUNCTION(0x08A5BBA0u, func_08A5BBA0, Word, (Game &game, Ptr<Object_08A5BBA0> 
 }
 
 // Copies the first word into a global.
-GT_FUNCTION(0x08A5BBB4u, func_08A5BBB4, Void, (Game &game, Ptr<Object_08A5BBB4> self)) g_08CDF7BC = self->f0;
+GT_FUNCTION(0x08A5BBB4u, func_08A5BBB4, Void, (Game &game, Ptr<Object_08A5BBB4> self)) {
+    g_08CDF7BC = self->f0;
+}
 
 // Stores the word at self into 0x08CDF7BC.
 GT_FUNCTION(0x08A5BBC4u, func_08A5BBC4, Word, (Game &game, Ptr<Object_08A5BBC4> self)) {

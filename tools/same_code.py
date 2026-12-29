@@ -402,7 +402,7 @@ def main(argv: Sequence[str] | None = None, compare_one: Callable[[Path, str], l
         print(error, file=sys.stderr)
         return 1
     total: Counter[str] = Counter()
-    failed = False
+    failed = 0
 
     def one(source: str) -> list[tuple[int, str]] | RuntimeError:
         try:
@@ -414,12 +414,12 @@ def main(argv: Sequence[str] | None = None, compare_one: Callable[[Path, str], l
         for source, result in zip(files, pool.map(one, files), strict=True):
             if isinstance(result, RuntimeError):
                 print(result, file=sys.stderr)
-                failed = True
+                failed += 1
                 continue
             for address, verdict in result:
                 print(f"{address:08X} {verdict} {source}")
                 total[verdict] += 1
-    print(f"{total.total()} functions: " + ", ".join(f"{total[x]} {x}" for x in RANK))
+    print(f"{total.total()} functions: " + ", ".join(f"{total[x]} {x}" for x in RANK) + (f", {failed} sources DO NOT COMPILE" if failed else ""))
     return 1 if failed or total["missing"] else 0
 
 
