@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BAD7F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/08BB.hpp"
@@ -19,7 +22,7 @@ using namespace structured;
 GT_FUNCTION(0x08BB017Cu, func_08BB017C, Void, (Game &game, Ptr<Object_088AFB34> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CC2F78u;
+        self->f0 = pointer_cast<Object_08BA3C50_answer>(methods_08CC2F78);
         release_block(game, self->f28);
         release_block(game, self->f20);
         release_block(game, self->f14);
@@ -35,19 +38,19 @@ GT_FUNCTION(0x08BB0860u, func_08BB0860, Void, (Game &game, Ptr<Object_088B0418> 
     GT_FRAME(0x20u);
     const u32 holder = self->f58;
     const u32 object = holder - 0xCu;
-    self->f0 = 0x08CC2FC0u;
-    if (object != 0x08D75298u) {
+    self->f0 = pointer_cast<Object_08B97770_answer>(methods_08CC2FC0);
+    if (object != data_08D75298) {
         if (signed_of(func_08B60804(game, holder - 4u, 0xFFFFFFFFu)) <= 0)
             func_08B93554(game, object);
     }
     release_block(game, self->f54);
     release_block(game, self->f4C);
     release_block(game, self->f3C);
-    self->f0 = 0x08CC2FE0u;
+    self->f0 = pointer_cast<Object_08B97770_answer>(methods_08CC2FE0);
     release_block(game, self->f2C);
     const u32 last = self->f24;
     if (last != 0u && count_down(game, last + 8u)) call_virtual(game, last, 0xCu, {last});
-    self->f0 = 0x08CC3000u;
+    self->f0 = pointer_cast<Object_08B97770_answer>(methods_08CC3000);
     func_08B64654(game, self);
 }
 
@@ -78,7 +81,7 @@ GT_FUNCTION(0x08BB3AE4u, func_08BB3AE4, Word, (Game &game, Ptr<Object_08BB35FC> 
 GT_FUNCTION(0x08BB9AA8u, func_08BB9AA8, Word, (Game &game, Ptr<Object_08BB9AA8> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BB9AA8> object = static_cast<u32>(func_08B62344(game, 8u));
-    object->f0 = 0x08CC3CC8u;
+    object->f0 = pointer_cast<Object_08BB9BB0_table>(methods_08CC3CC8);
     bits(object->f4) = bits_of(self->f4);
     return object;
 }

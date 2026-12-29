@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0889.hpp"
@@ -20,7 +21,7 @@ namespace {
 // drops the count at block - 4 and frees the header at block - 0xC when that was the last use.
 void release_message_text(Game &game, u32 block) {
     const u32 header = block - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, header);
 }

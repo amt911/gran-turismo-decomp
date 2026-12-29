@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
@@ -27,7 +30,7 @@ namespace {
 
 void drop_buffer_reference(Game &game, u32 buffer, u32 frame_slot) {
     const u32 body = buffer - 0xCu;
-    if (body == 0x08D74FD0u) return;
+    if (body == &g_08D74FD0) return;
     const u32 references = func_08B60804(game, buffer - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(references) <= 0) func_08B8542C(game, body);
 }
@@ -38,7 +41,7 @@ void set_record_flag(Game &game, u32 self, u32 index, u32 a2, unsigned bit) {
     const u32 flag = a2 & 0xFFu;
     {
         GT_FRAME(0x20u);
-        gt_libc_page_heap_heap_lock(game, 0x08CF575Cu);
+        gt_libc_page_heap_heap_lock(game, &g_08CF575C);
         if (static_cast<s32>(index) >= 0) {
             const u32 count = func_089E6B00(game, self);
             const bool inside = static_cast<s32>(index) < static_cast<s32>(count);
@@ -48,7 +51,7 @@ void set_record_flag(Game &game, u32 self, u32 index, u32 a2, unsigned bit) {
             }
         }
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF575Cu);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF575C);
 }
 
 // Like the string store of batch 197, with the value a flag: when the byte at +0x14 equals `skip_when_zero`'s sense the flag is
@@ -84,7 +87,7 @@ u32 share_counted_buffer(Game &game, u32 destination, u32 a1) {
         put(game, destination, copy);
         return copy;
     }
-    if (body != 0x08D77498u) {
+    if (body != &g_08D77498) {
         func_08B6085C(game, buffer - 4u, 1u);
     }
     put(game, destination, buffer);

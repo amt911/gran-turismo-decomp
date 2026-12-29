@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C73368 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
@@ -39,7 +40,7 @@ GT_FUNCTION(0x08C73830u, func_08C73830, Word, (Game &game, Ptr<Object_08C73830> 
 // Returns a0 + 0xC; unless a0 is the block at 0x08D77498, first runs 0x08B6085C(a0 + 8, 1).
 GT_FUNCTION(0x08C73F80u, func_08C73F80, Word, (Game &game, Ptr<Object_08C73F80> block)) {
     GT_FRAME(0x10u);
-    if (block != 0x08D77498u) func_08B6085C(game, address_of(block->f8), 1u);
+    if (block != &g_08D77498) func_08B6085C(game, address_of(block->f8), 1u);
     return block + 0xCu;
 }
 

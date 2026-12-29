@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08974298 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF3.hpp"
+#include "gt/globals/08CF4.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
@@ -15,7 +17,7 @@ using namespace structured;
 
 // Hands the object held in the global at 0x08CF3F7C to 0x08974180.
 GT_FUNCTION(0x08974298u, func_08974298, Word, (Game &game)) {
-    return func_08974180(game, word(game, 0x08CF3F7Cu));
+    return func_08974180(game, g_08CF3F7C);
 }
 
 // Calls 0x08974388 with 1 and 0xFFFF.
@@ -57,7 +59,7 @@ GT_FUNCTION(0x089751CCu, func_089751CC, Word, (Game &game, Ptr<Object_0897434C> 
 
 // Hands the object held in the global at 0x08CF3FB8 to 0x089757A4.
 GT_FUNCTION(0x0897596Cu, func_0897596C, Word, (Game &game)) {
-    return func_089757A4(game, word(game, 0x08CF3FB8u));
+    return func_089757A4(game, g_08CF3FB8);
 }
 
 // Calls 0x08976870 with 1 and 0xFFFF.
@@ -67,7 +69,7 @@ GT_FUNCTION(0x089768C0u, func_089768C0, Word, (Game &game)) {
 
 // Hands the object held in the global at 0x08CF4028 to 0x08976BE4.
 GT_FUNCTION(0x08976CC4u, func_08976CC4, Word, (Game &game)) {
-    return func_08976BE4(game, word(game, 0x08CF4028u));
+    return func_08976BE4(game, g_08CF4028);
 }
 
 // Calls 0x08976D94 with 1 and 0xFFFF.
@@ -77,7 +79,7 @@ GT_FUNCTION(0x08976DE4u, func_08976DE4, Word, (Game &game)) {
 
 // Hands the object held in the global at 0x08CF4044 to 0x08977108.
 GT_FUNCTION(0x089771E8u, func_089771E8, Word, (Game &game)) {
-    return func_08977108(game, word(game, 0x08CF4044u));
+    return func_08977108(game, g_08CF4044);
 }
 
 // Returns float `column` of row `row` (0x58 bytes per row) of the table at object+0x94.

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A042F4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/089E.hpp"
 #include "gt/types/08A0.hpp"
 #include "gt/types/shared.hpp"
@@ -79,7 +82,7 @@ GT_FUNCTION(0x08A04F44u, func_08A04F44, Word, (Game &game, Ptr<Object_08A04C14> 
 GT_FUNCTION(0x08A05104u, func_08A05104, Void, (Game &game, u32 out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_089D8A60(game, out, 0x08CF6ED8u);
+        func_089D8A60(game, out, &g_08CF6ED8);
     }
     func_08A05058(game, out, source);
 }
@@ -100,8 +103,8 @@ GT_FUNCTION(0x08A06E9Cu, func_08A06E9C, Word, (Game &game, Ptr<Object_08A06E9C> 
 // +0xF4 and +0xE8, then runs 0x0896BC0C on the object.
 GT_FUNCTION(0x08A08A38u, func_08A08A38, Word, (Game &game, Ptr<Object_089E1F4C> object)) {
     GT_FRAME(0x20u);
-    object->f0 = 0x08CBC288u;
-    object->f38 = 0x08CBC4C0u;
+    object->f0 = methods_08CBC288;
+    object->f38 = methods_08CBC4C0;
     func_089F9B74(game, address_of(object->f10C));
 
     func_08C12060(game, object->f100.f0, object->f100.f4);
@@ -124,8 +127,8 @@ GT_FUNCTION(0x08A08A38u, func_08A08A38, Word, (Game &game, Ptr<Object_089E1F4C> 
 GT_FUNCTION(0x08A08D14u, func_08A08D14, Void, (Game &game, Ptr<Object_089E1F4C> object)) {
     GT_FRAME(0x10u);
     func_0896BDF8(game, pointer_cast<Object_0896BABC>(object));
-    object->f0 = 0x08CBC288u;
-    object->f38 = 0x08CBC4C0u;
+    object->f0 = methods_08CBC288;
+    object->f38 = methods_08CBC4C0;
     object->fE8.f8 = 0.0f;
     object->fE8.f4 = 0u;
     object->fF4.f8 = 0.0f;
@@ -191,12 +194,12 @@ GT_FUNCTION(0x08A0D51Cu, func_08A0D51C, Word, (Game &game, Ptr<Object_08976D14> 
 GT_FUNCTION(0x08A0E888u, func_08A0E888, Word, (Game &game, Ptr<Object_08A0E888> object)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = 0x08CC6BD0u;
+    object->f0 = methods_08CC6BD0;
     object->f18 = 1.0f;
     object->f1D = 0u;
     object->f14 = 0u;
     object->f1C = 0u;
-    return 0x08CC6BD0u;
+    return methods_08CC6BD0;
 }
 
 } // namespace gt::game

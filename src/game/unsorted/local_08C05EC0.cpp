@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
@@ -41,7 +42,7 @@ void member_call_then_release(Game &game, u32 self, u32 holder, u32 value) {
     call_address(game, next_target, {first + next_shifted, temporary});
     const u32 data = word(game, temporary);
     const u32 block = data - 0xCu;
-    if (block == 0x08D74FD0u) {
+    if (block == &g_08D74FD0) {
     } else {
         const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) > 0) {

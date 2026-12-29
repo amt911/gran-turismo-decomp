@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B5C7D0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
@@ -26,7 +27,7 @@ GT_FUNCTION(0x08B60AF8u, func_08B60AF8, Void, (Game &game, Ptr<Object_08B60A94> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08C5905C> inner = self->f8;
-        self->f0 = 0x08CDB800u;
+        self->f0 = methods_08CDB800;
         if (inner != 0u) call_virtual(game, inner, 4u, {inner});
         func_08B5C280(game, address_of(self->f0));
     }
@@ -38,7 +39,7 @@ GT_FUNCTION(0x08B60C2Cu, func_08B60C2C, Void, (Game &game, Ptr<Object_08B60910> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08C58EBC> inner = self->f8;
-        self->f0 = 0x08CDB838u;
+        self->f0 = methods_08CDB838;
         if (inner != 0u) call_virtual(game, inner, 4u, {inner});
         func_08B5C280(game, address_of(self->f0));
     }
@@ -50,7 +51,7 @@ GT_FUNCTION(0x08B60FA4u, func_08B60FA4, Void, (Game &game, Ptr<Object_08B60F40> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08C595BC> inner = self->f8;
-        self->f0 = 0x08CDB798u;
+        self->f0 = methods_08CDB798;
         if (inner != 0u) call_virtual(game, inner, 4u, {inner});
         func_08B5C280(game, address_of(self->f0));
     }

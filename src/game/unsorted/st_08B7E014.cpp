@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B7E014 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D72.hpp"
+#include "gt/globals/08D73.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B7.hpp"
@@ -50,20 +53,20 @@ GT_FUNCTION(0x08B81378u, func_08B81378, Word, (Game &game, Ptr<Object_08B35E30> 
 // In state 3: resets eight entries, frees the handle and moves to state 1; answers 0 on success, 0x80440004 otherwise.
 GT_FUNCTION(0x08B826A0u, func_08B826A0, Word, (Game &game)) {
     GT_FRAME(0x20u);
-    if (word(game, 0x08D72E4Cu) != 3u) {
+    if (g_08D72E4C != 3u) {
         return 0x80440004u;
     }
     for (u32 index = 0u; index < 8u; ++index) func_08B82DD4(game, index);
-    const u32 handle = word(game, 0x08D740E8u);
-    put(game, 0x08D72E50u, 1u);
+    const u32 handle = g_08D740E8;
+    g_08D72E50 = 1u;
     call_address(game, 0x08C7A9A0u, {handle, 1u});
-    call_address(game, 0x08C7A9D8u, {word(game, 0x08D740D4u), 0u});
-    call_address(game, 0x08C7AAA0u, {word(game, 0x08D740D4u)});
-    const u32 last = word(game, 0x08D740E8u);
-    put(game, 0x08D72E50u, 0u);
-    put(game, 0x08D72E4Cu, 1u);
+    call_address(game, 0x08C7A9D8u, {g_08D740D4, 0u});
+    call_address(game, 0x08C7AAA0u, {g_08D740D4});
+    const u32 last = g_08D740E8;
+    g_08D72E50 = 0u;
+    g_08D72E4C = 1u;
     call_address(game, 0x08C7A9C8u, {last});
-    put(game, 0x08D740E8u, 0xFFFFFFFFu);
+    g_08D740E8 = 0xFFFFFFFFu;
     return 0u;
 }
 
@@ -88,7 +91,7 @@ GT_FUNCTION(0x08B82764u, func_08B82764, Word, (Game &game, u32 index, u32 first,
     if (shared ? second != 0u : second == 0u) {
         return 0x80440007u;
     }
-    const Ptr<Object_08B82764_record> record = 0x08D73CD4u + index * 0x40u;
+    const Ptr<Object_08B82764_record> record = table_08D73CD4 + index * 0x40u;
     record->f0 = shared ? 0u : first;
     record->f4 = shared ? 0u : second;
     record->f8 = 0x1000u;

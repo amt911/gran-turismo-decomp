@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D75.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/functions/08BB.hpp"
@@ -11,7 +12,7 @@ using namespace structured;
 namespace {
 
 void release_element(Game &game, u32 chars, Frame &frame) {
-    constexpr u32 kEmptyRep = 0x08D75298u;
+    constexpr u32 kEmptyRep = data_08D75298;
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyRep) return;
     const u32 previous = func_08B60804(game, chars - 4u, 0xFFFFFFFFu);

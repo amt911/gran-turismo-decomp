@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08C61C54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08C5.hpp"
@@ -77,7 +80,7 @@ static void push_back_r2282(Runtime &rt, AllegrexContext &ctx, u32 string, u32 b
     data = word(rt, string);
     put(rt, data - 4u, 0u);
     put(rt, data - 0xCu, grown);
-    put8(rt, data + grown, u8_at(rt, 0x08CDBE28u));
+    put8(rt, data + grown, u8_at(rt, &g_08CDBE28));
 }
 
 } // namespace
@@ -126,7 +129,7 @@ GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
     // The cached money punctuation of the locale, built on first use.
     const Ptr<Object_08B64C80> locale = address_of(stream->f6C);
     put(game, ctype, func_08B64C80(game, locale));
-    const u32 facet_id = func_08B5C2B0(game, 0x08D77494u);
+    const u32 facet_id = func_08B5C2B0(game, &g_08D77494);
     const Ptr<Object_08C61C54_locale_body> locale_body = word(game, word(game, frame.at(0x58u)) + 0x6Cu);
     put(game, frame.at(0x68u), 0u);
     put(game, frame.at(0x6Cu), 0u);
@@ -134,7 +137,7 @@ GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
     Ptr<Object_08C61C54_facet> facet = cache_slot->f0;
     if (facet == 0u) {
         const Ptr<Object_08C58EBC> created = func_08B62344(game, 0x44u);
-        created->f0 = 0x08CDBAB8u;
+        created->f0 = methods_08CDBAB8;
         created->f4 = 0u;
         created->f8 = 0u;
         created->fC = 0u;
@@ -155,9 +158,9 @@ GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
     if (has_mandatory_sign) put(game, mandatory_sign, 1u);
     const u32 grouped = facet->f10;
     if (!has_mandatory_sign) put(game, mandatory_sign, 0u);
-    groups.f0 = 0x08D774A4u;  // the empty string
+    groups.f0 = table_08D774A4;  // the empty string
     if (grouped != 0u) func_08C75840(game, pointer_cast<Object_08C75840>(&groups), 0x20u);
-    digits.f0 = 0x08D774A4u;
+    digits.f0 = table_08D774A4;
     func_08C75840(game, pointer_cast<Object_08C75840>(&digits), 0x20u);
 
     const u32 format = facet->f34;
@@ -251,7 +254,7 @@ GT_FUNCTION(0x08C61C54u, func_08C61C54, DoubleWord,
                 const s32 character = static_cast<s8>(peek_r2282(game.rt, game.ctx, first));
                 const u32 found = func_08B79998(game, word(game, digit_atoms), static_cast<u32>(character), 10u);  // memchr
                 if (found != 0u) {
-                    const u32 digit = u8_at(game, word(game, 0x08CE0E18u) + (found - word(game, atoms)));
+                    const u32 digit = u8_at(game, g_08CE0E18 + (found - word(game, atoms)));
                     push_back_r2282(game.rt, game.ctx, address_of(digits), digit);
                     put(game, count, word(game, count) + 1u);
                 } else if (facet->f11 == character && word(game, point_found) == 0u) {

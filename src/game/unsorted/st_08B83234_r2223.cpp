@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B83234 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D73.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -12,10 +14,10 @@ using namespace gt::game::structured;
 
 namespace {
 
-static constexpr u32 kChannels_r2223 = 0x08D73CD4u;
-static constexpr u32 kPending_r2223 = 0x08D73ED4u;
-static constexpr u32 kEncodedBlock_r2223 = 0x08D740E0u;
-static constexpr u32 kSampleBuffer_r2223 = 0x08D740E4u;
+static constexpr u32 kChannels_r2223 = table_08D73CD4;
+static constexpr u32 kPending_r2223 = table_08D73ED4;
+static constexpr u32 kEncodedBlock_r2223 = &g_08D740E0;
+static constexpr u32 kSampleBuffer_r2223 = &g_08D740E4;
 
 // value / 127 as the compiler open-coded it: (the signed high word of value * scale, plus value) >> 6, plus one for negatives.
 static s32 mul_scaled_r2223(s32 value, u32 scale) {
@@ -135,9 +137,9 @@ GT_FUNCTION(0x08B84164u, func_08B84164, Word, (Game &game, u32 a0, u32 a1, u32 a
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
     u32 result = 0x80420100u;
-    if (word(game, 0x08D740F8u) != 0u) {
+    if (g_08D740F8 != 0u) {
           // what an empty callee hands back
-        result = call_address(game, 0x08C7B090u, {0x08D74100u, arg0, arg1, arg2, arg3, arg4, arg5, 0x80420000u}).v0;
+        result = call_address(game, 0x08C7B090u, {data_08D74100, arg0, arg1, arg2, arg3, arg4, arg5, 0x80420000u}).v0;
     }
     return result;
 }

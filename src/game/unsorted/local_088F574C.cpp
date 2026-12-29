@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CE9.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/089E.hpp"
@@ -26,10 +30,10 @@ using namespace structured;
 GT_FUNCTION(0x088F574Cu, func_088F574C, Word, (Game &game)) {
     GT_FRAME(0x30u);
     const float scale = float_of(0x451F6000u);
-    for (u32 index = 0u; index != 4u; ++index) func_0893A814(game, 0x08CDD6E4u + index * 0x28u, 0u);
-    Ptr<Object_0893A854_1> name = 0x08CDD6E4u;
-    Ptr<Object_0893A854> record = 0x08CE9C88u;
-    Ptr<Object_088F574C_table> table = 0x08CDD700u;
+    for (u32 index = 0u; index != 4u; ++index) func_0893A814(game, &g_08CDD6E4 + index * 0x28u, 0u);
+    Ptr<Object_0893A854_1> name = &g_08CDD6E4;
+    Ptr<Object_0893A854> record = &g_08CE9C88;
+    Ptr<Object_088F574C_table> table = &g_08CDD700;
     u32 attached = 0u;
     for (u32 step = 0u; step != 4u; ++step) {
         gt_libc_memset(game, pointer_cast<u8>(record), 0u, 0x84u);
@@ -62,7 +66,7 @@ GT_FUNCTION(0x08937918u, func_08937918, Word, (Game &game, Ptr<Object_08937918> 
     GT_LOCAL(u8, path, 8u);
     func_08B0CC04(game, file);
     func_08B7BB6C(game, address_of(path), self + 0xCu);
-    func_08B7B9AC(game, &path, 0x08CA2220u);
+    func_08B7B9AC(game, &path, text_08CA2220);
     Ptr<Object_0880D054_2> buffer = 0u;
     if (signed_of(func_08B0C99C(game, file, address_of(path), 0u, 0u)) >= 0) {
         func_08B0C5C0(game, file, 0u, record->f4, 0u);
@@ -81,8 +85,8 @@ GT_FUNCTION(0x08937918u, func_08937918, Word, (Game &game, Ptr<Object_08937918> 
 // Destroys a panel object without freeing it: resets its two tables of functions, destroys the member at +0x10C and the elements of
 // the three vectors at +0x100, +0xF4 and +0xE8, frees their storage and ends with the base destructor. `self` is the panel.
 GT_FUNCTION(0x08A08B2Cu, func_08A08B2C, Word, (Game &game, Ptr<Object_089E1F4C> self)) {
-    self->f0 = 0x08CBC288u;
-    self->f38 = 0x08CBC4C0u;
+    self->f0 = methods_08CBC288;
+    self->f38 = methods_08CBC4C0;
     GT_FRAME(0x20u);
     func_089F9B74(game, address_of(self->f10C));
     func_08C12060(game, self->f100.f0, self->f100.f4);

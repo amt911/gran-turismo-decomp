@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A939B0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08CD4.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/08A9.hpp"
@@ -38,8 +42,8 @@ GT_FUNCTION(0x08A95A6Cu, func_08A95A6C, Word, (Game &game, Ptr<Object_08A95A6C> 
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f14 = value;
-    self->f0 = 0x08CD21A8u;
-    return 0x08CD21A8u;
+    self->f0 = pointer_cast<Object_08A95A6C_0>(methods_08CD21A8);
+    return methods_08CD21A8;
 }
 
 // Reads the signed byte at self+0x14, increments it in place, builds an integer holder on the
@@ -75,8 +79,8 @@ GT_FUNCTION(0x08A9737Cu, func_08A9737C, Word, (Game &game, Ptr<Object_08A9737C> 
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f14 = value;
-    self->f0 = 0x08CBCC00u;
-    return 0x08CBCC00u;
+    self->f0 = pointer_cast<Object_08A9737C_0>(methods_08CBCC00);
+    return methods_08CBCC00;
 }
 
 // Calls 0x08A5D5A0(self, a1), then sets the vtable at self to 0x08CD4730; returns the vtable address.
@@ -84,8 +88,8 @@ GT_FUNCTION(0x08A98250u, func_08A98250, Word, (Game &game, Ptr<u32> self, u32 a1
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
     func_08A5D5A0(game, pointer_cast<Object_08A5D544>(self), a1);
-    *self = 0x08CD4730u;
-    return 0x08CD4730u;
+    *self = methods_08CD4730;
+    return methods_08CD4730;
 }
 
 // Container (a0) and an object (a1) holding a range at +0x14: an empty range builds an empty
@@ -128,7 +132,7 @@ GT_FUNCTION(0x08A9893Cu, func_08A9893C, Word, (Game &game, Ptr<Object_08A987EC> 
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     const Ptr<Object_089E8408_current> range = address_of(self->f14);
-    self->f0 = 0x08CB7108u;
+    self->f0 = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
     func_08B856B0(game, range->f0[0u], range->f0[1u], frame.at(0u));
     const Ptr<u32> base = self->f14.f0[0u];
     if (base != 0u) func_08A5BC54(game, base);
@@ -141,7 +145,7 @@ GT_FUNCTION(0x08A989B4u, func_08A989B4, Word, (Game &game, Ptr<Object_08A987EC> 
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     const Ptr<Object_089E8408_current> range = address_of(self->f14);
-    self->f0 = 0x08CB7108u;
+    self->f0 = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
     func_08B856B0(game, range->f0[0u], range->f0[1u], frame.at(0u));
     const Ptr<u32> base = self->f14.f0[0u];
     if (base != 0u) func_08A5BC54(game, base);

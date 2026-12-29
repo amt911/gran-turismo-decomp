@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAA.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/game/typed.hpp"
@@ -61,7 +62,7 @@ u32 insert_converted(Game &game, u32 destination, u32 key_source, const Plan &pl
 // 0x08A1B720: create 0x08A1B570, lookup 0x08A1B3CC, convert 0x08A1B388, insert 0x08A85B1C, text 0x08CAA104.
 // 0x08A1B7B4: convert 0x08A1B390.
 GT_FUNCTION(0x08A1B7B4u, MVoucher_unloadDRMModule, Word, (Game &game, u32 destination, u32 key_source)) {
-    return insert_converted(game, destination, key_source, {0x08A1B570u, 0x08A1B3CCu, 0x08A1B390u, 0x08A85B1Cu, 0x08CAA104u});
+    return insert_converted(game, destination, key_source, {0x08A1B570u, 0x08A1B3CCu, 0x08A1B390u, 0x08A85B1Cu, text_08CAA104});
 }
 
 // 0x08A1B848: convert 0x08A1B398.
@@ -70,7 +71,7 @@ GT_FUNCTION(0x08A1B7B4u, MVoucher_unloadDRMModule, Word, (Game &game, u32 destin
 // 0x08A1BA04: convert 0x08A1B3B0.
 // 0x08A1BC30: convert 0x08A1B3C4.
 GT_FUNCTION(0x08A1BC30u, MVoucher_indexIsValidNow, Word, (Game &game, u32 destination, u32 key_source)) {
-    return insert_converted(game, destination, key_source, {0x08A1B570u, 0x08A1B3CCu, 0x08A1B3C4u, 0x08A85B1Cu, 0x08CAA104u});
+    return insert_converted(game, destination, key_source, {0x08A1B570u, 0x08A1B3CCu, 0x08A1B3C4u, 0x08A85B1Cu, text_08CAA104});
 }
 
 } // namespace gt::game

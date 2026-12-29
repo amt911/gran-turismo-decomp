@@ -1,4 +1,6 @@
 // Functions from 08904000 on, in address order.
+#include "gt/globals/08C8A.hpp"
+#include "gt/globals/08CE9.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0890.hpp"
@@ -187,12 +189,12 @@ GT_FUNCTION(0x089058D8u, func_089058D8, Void, (Game &game, Ptr<Object_089058D8> 
 
 // Copies the global word at 08CE9F2C to *a0.
 GT_FUNCTION(0x08905964u, func_08905964, Void, (Game &game, Ptr<u32> a0)) {
-    *a0 = word(game, 0x08CE9F2Cu);
+    *a0 = g_08CE9F2C;
 }
 
 // Copies the global float at 08CE9F28 to *a0.
 GT_FUNCTION(0x08905974u, func_08905974, Float, (Game &game, Ptr<float> a0)) {
-    const float value = float_at(game, 0x08CE9F28u);
+    const float value = g_08CE9F28;
     *a0 = value;
     return value;
 }
@@ -241,7 +243,7 @@ GT_FUNCTION(0x0890610Cu, func_0890610C, Void, (Game &game, Ptr<Object_088853F0_1
         func_08AF9010(game, self);
     }
     const Ptr<Object_08AF7FF8_1> list = self->f68;
-    func_08AF93DC(game, list->f0, list, 0x08C8A554u, 2u);
+    func_08AF93DC(game, list->f0, list, &g_08C8A554, 2u);
 }
 
 GT_FUNCTION(0x08906160u, func_08906160, Void, (Game &game, Ptr<Object_08906160> self)) {
@@ -289,7 +291,7 @@ GT_FUNCTION(0x08906344u, func_08906344, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x0890634Cu, func_0890634C, Void, (Game &game, u32 a0)) {
-    put(game, 0x08CE9F3Cu, a0);
+    g_08CE9F3C = a0;
 }
 
 GT_FUNCTION(0x08906358u, func_08906358, Void, (Game &)) {

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C6E08C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/functions/08B5.hpp"
@@ -108,7 +110,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
     put(game, value_slot, a5);
 
     // The numpunct cache of the stream's locale, built on first use.
-    const u32 index = func_08B5C2B0(game, 0x08D77484u);
+    const u32 index = func_08B5C2B0(game, &g_08D77484);
     const Ptr<Object_08C6E08C_cache_entry> cache_entry = host->f6C->fC + index * 4u;
     Ptr<Object_08C6E08C_cache> cache = cache_entry->f0;
     put(game, frame.at(0x54u), 0u);
@@ -117,7 +119,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
     put(game, frame.at(0x3Cu), locale);
     if (cache == 0u) {
         const Ptr<Object_08C595BC> created = func_08B62344(game, 0x68u);
-        created->f0 = 0x08CDBAD8u;
+        created->f0 = methods_08CDBAD8;
         created->f4 = 0u;
         created->f8 = 0u;
         created->fC = 0u;
@@ -206,7 +208,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
 
     put(game, count_slot, base == 16u ? 0x16u : base);
     const bool reserve = cache->f10 != 0u;
-    put(game, text, 0x08D774A4u);  // the shared empty string
+    put(game, text, table_08D774A4);  // the shared empty string
     if (reserve) func_08C75840(game, text, 0x20u);
     const u64 budget = func_08B702B4(game, 0xFFFFFFFFu, 0xFFFFFFFFu, base, 0u);
     put(game, digits_slot, word(game, atoms_slot) + 4u);
@@ -217,7 +219,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
         put(game, measure_low, 0u);
         put(game, measure_high, 0u);
     } else {
-        put8(game, frame.at(0x48u), u8_at(game, 0x08CDBE28u));
+        put8(game, frame.at(0x48u), g_08CDBE28);
         put(game, overflow, 0u);
         put(game, measure_low, 0u);
         put(game, measure_high, 0u);
@@ -278,7 +280,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
         const u32 size = word(game, data - 0xCu) + 1u;
         const u32 group = word(game, length);
         make_room_zr917(game.rt, game.ctx, text, size);
-        append_zr917(game, text, group, size, 0x08CDBE28u);
+        append_zr917(game, text, group, size, &g_08CDBE28);
         if (func_08B60568(game, cache->f8, cache->fC, text) == 0u) {
             const Ptr<u32> out_flags = word(game, flags_slot);
             *out_flags |= 4u;
@@ -306,7 +308,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
     const u32 stopped_reader = word(game, reader_slot);
     put(game, frame.at(0xCu), character);
     put(game, frame.at(8u), stopped_reader);
-    if (data - 0xCu != 0x08D77498u) {
+    if (data - 0xCu != &g_08D77498) {
         if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0)
             func_08C74884(game, data - 0xCu);
     }

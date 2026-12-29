@@ -1,4 +1,5 @@
 // Functions from 08B4C000 on, in address order.
+#include "gt/globals/08CB6.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/shared.hpp"
@@ -859,7 +860,7 @@ GT_FUNCTION(0x08B4E4FCu, func_08B4E4FC, Word, (Game &game, u32 matrix, float f0,
     vfpu::load_quad(game.rt, game.ctx, 13u, matrix + 0x10u);
     vfpu::load_quad(game.rt, game.ctx, 14u, matrix + 0x20u);
     vfpu::load_quad(game.rt, game.ctx, 15u, matrix + 0x30u);
-    vfpu::load_quad(game.rt, game.ctx, 1u, 0x08CB69C0u);
+    vfpu::load_quad(game.rt, game.ctx, 1u, data_08CB69C0);
     vfpu::unary(game.ctx, 1u, 8u, 8u, 2u);
     const u32 axis_x = std::bit_cast<u32>(f0);
     vfpu::scale(game.ctx, 72u, 8u, 64u, 2u);
@@ -1211,7 +1212,7 @@ GT_FUNCTION(0x08B4EF9Cu, func_08B4EF9C, Word, (Game &game, u32 matrix, float f0,
     vfpu::constant(game.ctx, 96u, 1u, 15u);
     vfpu::binary(game.ctx, vfpu::Binary::Sub, 8u, 40u, 0u, 1u);
     vfpu::binary(game.ctx, vfpu::Binary::Mul, 64u, 64u, 72u, 1u);
-    vfpu::load_quad(game.rt, game.ctx, 1u, 0x08CB69D0u);
+    vfpu::load_quad(game.rt, game.ctx, 1u, data_08CB69D0);
     vfpu::unary(game.ctx, 1u, 8u, 8u, 2u);
     const u32 axis_x = std::bit_cast<u32>(f0);
     vfpu::scale(game.ctx, 72u, 8u, 64u, 2u);
@@ -1289,7 +1290,7 @@ GT_FUNCTION(0x08B4F0BCu, func_08B4F0BC, Word, (Game &game, u32 matrix, float f0)
     vfpu::constant(game.ctx, 96u, 1u, 15u);
     vfpu::binary(game.ctx, vfpu::Binary::Sub, 4u, 36u, 0u, 1u);
     vfpu::binary(game.ctx, vfpu::Binary::Mul, 64u, 64u, 68u, 1u);
-    vfpu::load_quad(game.rt, game.ctx, 1u, 0x08CB69E0u);
+    vfpu::load_quad(game.rt, game.ctx, 1u, data_08CB69E0);
     vfpu::unary(game.ctx, 1u, 4u, 4u, 2u);
     vfpu::scale(game.ctx, 68u, 4u, 64u, 2u);
     vfpu::float_to_int(game.ctx, 17u, 68u, 68u, 0u, 2u);
@@ -1338,7 +1339,7 @@ GT_FUNCTION(0x08B4F22Cu, func_08B4F22C, Word, (Game &game, u32 matrix, float f0)
     vfpu::constant(game.ctx, 96u, 1u, 15u);
     vfpu::binary(game.ctx, vfpu::Binary::Sub, 4u, 36u, 0u, 1u);
     vfpu::binary(game.ctx, vfpu::Binary::Mul, 64u, 64u, 68u, 1u);
-    vfpu::load_quad(game.rt, game.ctx, 1u, 0x08CB6A00u);
+    vfpu::load_quad(game.rt, game.ctx, 1u, data_08CB6A00);
     vfpu::unary(game.ctx, 1u, 4u, 4u, 2u);
     vfpu::scale(game.ctx, 68u, 4u, 64u, 2u);
     vfpu::float_to_int(game.ctx, 17u, 68u, 68u, 0u, 2u);

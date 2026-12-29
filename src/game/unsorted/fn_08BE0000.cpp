@@ -1,4 +1,7 @@
 // Functions from 08BE0000 on, in address order.
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08BC.hpp"
 #include "gt/types/08BE.hpp"
@@ -139,44 +142,44 @@ GT_FUNCTION(0x08BE1528u, func_08BE1528, Void, (Game &game, Ptr<Object_08BE1528> 
 // Destroys the members of the object: releases its shared and weak blocks, frees its text, then resets its vtable.
 GT_FUNCTION(0x08BE1AD4u, func_08BE1AD4, Word, (Game &game, Ptr<Object_08BE0828_2> object)) {
     GT_FRAME(0x20u);
-    object->f0 = 0x08CC68D0u;
+    object->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC68D0);
     const u32 first = object->f68;
     if (first != 0u) release_block(game, first);
     const u32 text = object->f50.f0;
-    if (text - 0xCu != 0x08D75298u) {
+    if (text - 0xCu != data_08D75298) {
         if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, text - 0xCu);
     }
     const u32 offsets[4] = {0x4Cu, 0x44u, 0x3Cu, 0x2Cu};
     for (const u32 offset : offsets) {
-        if (offset == 0x2Cu) object->f0 = 0x08CC68F0u;
+        if (offset == 0x2Cu) object->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC68F0);
         const u32 block = word(game, object + offset);
         if (block != 0u) release_block(game, block);
     }
     const u32 weak = object->f24;
     if (weak != 0u && count_down(game, weak + 8u)) call_virtual(game, weak, 0xCu, {weak});
-    object->f0 = 0x08CC3000u;
-    return 0x08CC3000u;
+    object->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC3000);
+    return methods_08CC3000;
 }
 
 // Destructor of `self`: releases its shared blocks, its text (at +0x50, unless it is the empty one) and its weak block (+0x24),
 // then calls 0x08B64654 on it.
 GT_FUNCTION(0x08BE1DA4u, func_08BE1DA4, Void, (Game &game, Ptr<Object_08BE0828_2> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CC68D0u;
+    self->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC68D0);
     release_block(game, self->f68);
     const u32 text = self->f50.f0;
-    if (text - 0xCu != 0x08D75298u) {
+    if (text - 0xCu != data_08D75298) {
         if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, text - 0xCu);
     }
     release_block(game, self->f4C);
     release_block(game, self->f44);
     release_block(game, self->f3C);
     const u32 base_block = self->f2C;
-    self->f0 = 0x08CC68F0u;
+    self->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC68F0);
     release_block(game, base_block);
     const u32 weak = self->f24;
     if (weak != 0u && count_down(game, weak + 8u)) call_virtual(game, weak, 0xCu, {weak});
-    self->f0 = 0x08CC3000u;
+    self->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC3000);
     func_08B64654(game, self);
 }
 

@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08A1E4B4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08CAA.hpp"
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/functions/08A1.hpp"
@@ -26,8 +31,8 @@ namespace {
 // string is left alone, with its address as v0, which the destructor that may follow can hand back.
 static void release_string_581(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) {
-        give(ctx, 0x08D74FD0u);
+    if (header == &g_08D74FD0) {
+        give(ctx, &g_08D74FD0);
         return;
     }
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
@@ -38,8 +43,8 @@ static void release_string_581(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
 // Common start of the destructors: sets the vtable, runs 0x08A23A2C and releases the helper at +0x18 (given the word at +0x14)
 // through its first virtual function.
 static void release_helper_581(Runtime &rt, AllegrexContext &ctx, u32 self) {
-    put(rt, self, 0x08CD06F8u);
-    give(ctx, 0x08CD06F8u);
+    put(rt, self, methods_08CD06F8);
+    give(ctx, methods_08CD06F8);
     call(rt, ctx, 0x08A23A2Cu, {self});
     const u32 helper = word(rt, self + 0x18u);
     if (helper != 0u) {
@@ -141,17 +146,17 @@ GT_FUNCTION(0x08A2150Cu, func_08A2150C, Word, (Game &game, Ptr<Object_08A2150C> 
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f1C = 1.0f;
-    self->f0 = 0x08CD0808u;
+    self->f0 = methods_08CD0808;
     self->f14 = 0u;
     self->f18 = 0u;
-    return 0x08CD0808u;
+    return methods_08CD0808;
 }
 
 // (out, source): 0x08A76AB4 prepares `out` with the class at 0x08CF6ED8, then 0x08A2176C fills it from `source`.
 GT_FUNCTION(0x08A21818u, func_08A21818, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A76AB4(game, out, 0x08CF6ED8u);
+        func_08A76AB4(game, out, &g_08CF6ED8);
     }
     func_08A2176C(game, out, source);
 }
@@ -164,10 +169,10 @@ GT_FUNCTION(0x08A21EE4u, func_08A21EE4, Void, (Game &game, u32 mode, u32 priorit
             return;
         }
         if (priority != 0xFFFFu) return;
-        func_08A92114(game, 0x08CF64A8u, 0x08CAAA50u, 0x18u, 0x08A21E3Cu, 0x08A2310Cu, 0x08A21E60u);
-        func_08B2095C(game, 0x08CF64CCu, 0x08C8E518u, 0xAu);
+        func_08A92114(game, &g_08CF64A8, text_08CAAA50, 0x18u, 0x08A21E3Cu, 0x08A2310Cu, 0x08A21E60u);
+        func_08B2095C(game, &g_08CF64CC, data_08C8E518, 0xAu);
     }
-    func_08B2095C(game, 0x08CF64C4u, 0x08C8E4D8u, 8u);
+    func_08B2095C(game, &g_08CF64C4, data_08C8E4D8, 8u);
 }
 
 // Destructor of `self`: releases its helper, then tail calls the base destructor 0x08A780B0.

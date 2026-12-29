@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9C.hpp"
+#include "gt/globals/08C9E.hpp"
+#include "gt/globals/08CAA.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/08A1.hpp"
@@ -52,7 +55,7 @@ u32 insert_converted(Game &game, u32 destination, u32 key_source, const Plan &pl
 // 0x088421FC: convert 0x0888EBBC, insert 0x08848DB8.
 // 0x08842290: convert 0x0888EBC8, insert 0x0884642C.
 GT_FUNCTION(0x08842290u, MReplayInfo_getGameCondition, Word, (Game &game, u32 destination, u32 key_source)) {
-    return insert_converted(game, destination, key_source, {0x088418B4u, 0x0884177Cu, 0x0888EBC8u, 0x0884642Cu, 0x08C9C584u});
+    return insert_converted(game, destination, key_source, {0x088418B4u, 0x0884177Cu, 0x0888EBC8u, 0x0884642Cu, text_08C9C584});
 }
 
 // 0x08842324: convert 0x0888EBD4, insert 0x08845694.
@@ -63,12 +66,12 @@ GT_FUNCTION(0x08842290u, MReplayInfo_getGameCondition, Word, (Game &game, u32 de
 // 0x088564B0: convert 0x088A6144.
 // 0x08856544: convert 0x088A5984.
 GT_FUNCTION(0x08856544u, func_08856544, Word, (Game &game, u32 destination, u32 key_source)) {
-    return insert_converted(game, destination, key_source, {0x088547C4u, 0x08854678u, 0x088A5984u, 0x08A85B1Cu, 0x08C9E188u});
+    return insert_converted(game, destination, key_source, {0x088547C4u, 0x08854678u, 0x088A5984u, 0x08A85B1Cu, text_08C9E188});
 }
 
 // 0x088574F0: convert 0x088A5804.
 GT_FUNCTION(0x088574F0u, MCarParameter_getTunerID, Word, (Game &game, u32 destination, u32 key_source)) {
-    return insert_converted(game, destination, key_source, {0x088547C4u, 0x08854678u, 0x088A5804u, 0x08A85B1Cu, 0x08C9E188u});
+    return insert_converted(game, destination, key_source, {0x088547C4u, 0x08854678u, 0x088A5804u, 0x08A85B1Cu, text_08C9E188});
 }
 
 // 0x08857704: convert 0x088A7618.
@@ -77,7 +80,7 @@ GT_FUNCTION(0x088574F0u, MCarParameter_getTunerID, Word, (Game &game, u32 destin
 // 0x08A1B848: convert 0x08A1B398.
 // 0x08A1B8DC: convert 0x08A1B3A0.
 GT_FUNCTION(0x08A1B8DCu, MVoucher_indexFirst, Word, (Game &game, u32 destination, u32 key_source)) {
-    return insert_converted(game, destination, key_source, {0x08A1B570u, 0x08A1B3CCu, 0x08A1B3A0u, 0x08A85B1Cu, 0x08CAA104u});
+    return insert_converted(game, destination, key_source, {0x08A1B570u, 0x08A1B3CCu, 0x08A1B3A0u, 0x08A85B1Cu, text_08CAA104});
 }
 
 } // namespace gt::game

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B6E4FC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B7.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -65,7 +68,7 @@ GT_FUNCTION(0x08B70F70u, func_08B70F70, Word, (Game &game, Ptr<Object_08B70F70> 
         if (rhs_class != 4u) {
             return lhs;
         }
-        return lhs->f4 == rhs->f4 ? lhs.address : 0x08C966B0u;
+        return lhs->f4 == rhs->f4 ? lhs.address : (&g_08C966B0).address;
     }
     if (rhs_class == 4u) {
         return rhs;
@@ -229,10 +232,10 @@ GT_FUNCTION(0x08B768A4u, func_08B768A4, Void, (Game &game, u32 arg, Ptr<Object_0
         record->f10 = 0x7FAu;
         const u32 answer = call_address(game, 0x08C7A888u, {arg}).v0;
         const u32 value = answer;
-        const u32 old_head = word(game, 0x08D72CF8u);
+        const u32 old_head = g_08D72CF8;
         record->f14 = old_head;
-        put(game, 0x08D72CF8u, record);
-        put(game, 0x08D72CECu, value);
+        g_08D72CF8 = record;
+        g_08D72CEC->f0 = value;
         answer_2 = value;
     }
     call_address(game, 0x08C7A8A8u, {answer_2});
@@ -250,7 +253,7 @@ GT_FUNCTION(0x08B77C08u, func_08B77C08, Word, (Game &game, Ptr<u32> a0, Ptr<s8> 
 
 // Returns 0x08CE0000 in v0 and tail-calls 0x08B785A4 with a0 = word at 0x08CE0E60.
 GT_FUNCTION(0x08B785B0u, func_08B785B0, Word, (Game &game)) {
-    return func_08B785A4(game, word(game, 0x08CE0E60u));
+    return func_08B785A4(game, g_08CE0E60);
 }
 
 } // namespace gt::game

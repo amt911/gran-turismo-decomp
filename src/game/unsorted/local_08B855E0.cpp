@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -85,7 +87,7 @@ void erase_release(Game &game, u32 owner, u32 node, u32 self_address, u32 holder
         gt_core_holder_destroy(game, node + holder_offset);
         const u32 string = word(game, node + 0x10u);
         const u32 rep = string - 0xCu;
-        if (rep != 0x08D74FD0u) {
+        if (rep != &g_08D74FD0) {
             const u32 count = func_08B60804(game, string - 4u, 0xFFFFFFFFu);
             if (static_cast<s32>(count) <= 0) (void)func_08B8542C(game, rep);
         }
@@ -98,7 +100,7 @@ void erase_release(Game &game, u32 owner, u32 node, u32 self_address, u32 holder
 
 // func_XXXXXXXX (string_assign): see string_assign (empty representation, clone, release).
 GT_FUNCTION(0x08B855E0u, func_08B855E0, Word, (Game &game, Ptr<u32> self, Ptr<u32> a1)) {
-    return string_assign(game, self, a1, 0x08D74FD0u, 0x08B854DCu, 0x08B8542Cu);
+    return string_assign(game, self, a1, &g_08D74FD0, 0x08B854DCu, 0x08B8542Cu);
 }
 
 // func_XXXXXXXX (vector_erase_pointers): see vector_erase_pointers (destroy).
@@ -107,7 +109,7 @@ GT_FUNCTION(0x08B85798u, func_08B85798, Void, (Game &game, Ptr<Object_089E8408_c
 }
 
 GT_FUNCTION(0x08B957D8u, func_08B957D8, Word, (Game &game, Ptr<Object_088B0AA0> self, Ptr<Object_088B0AA0> a1)) {
-    return string_assign(game, self, a1, 0x08D75298u, 0x08B94288u, 0x08B93554u);
+    return string_assign(game, self, a1, data_08D75298, 0x08B94288u, 0x08B93554u);
 }
 
 GT_FUNCTION(0x08C012FCu, func_08C012FC, Void, (Game &game, Ptr<Object_0896BF44> owner, Ptr<Object_08B5F174> node)) {

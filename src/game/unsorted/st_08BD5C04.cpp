@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BD5C04 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/types/08BD.hpp"
@@ -118,10 +121,10 @@ GT_FUNCTION(0x08BDC1D8u, func_08BDC1D8, Word, (Game &game, Ptr<Object_08BDC1D8> 
 
 // Adjustor thunk (this - 4): writes the three vtables into the object at a0 and returns 0x08CC5978 in v0 (and v1).
 GT_FUNCTION(0x08BDD760u, func_08BDD760, Word, (Game &game, Ptr<Object_089293E4> self)) {
-    self->f0 = 0x08CBF428u;
-    self->f4 = 0x08CC5978u;
-    self->fC = 0x08CC2760u;
-    return 0x08CC5978u;
+    self->f0 = methods_08CBF428;
+    self->f4 = methods_08CC5978;
+    self->fC = methods_08CC2760;
+    return methods_08CC5978;
 }
 
 } // namespace gt::game

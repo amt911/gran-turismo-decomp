@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/08BA.hpp"
@@ -58,7 +60,7 @@ GT_FUNCTION(0x0889CA80u, func_0889CA80, Void, (Game &game, Ptr<Object_0889CA80> 
     out->f0 = object;
     const Ptr<Object_08BACAE8> control = static_cast<u32>(func_08B62344(game, 0x10u));
     control->f4 = 1u;
-    control->f0 = 0x08CC23B8u;
+    control->f0 = pointer_cast<Object_08BACAE8_0>(methods_08CC23B8);
     control->f8 = 1u;
     control->fC = object;
     out->f4 = control;
@@ -86,7 +88,7 @@ GT_FUNCTION(0x0889CA80u, func_0889CA80, Void, (Game &game, Ptr<Object_0889CA80> 
 
     name(flag == 0u ? 4u : 5u);
     u32 obj = pair_value(0x1Cu);
-    func_0890A188(game, obj + 0x20u, block_a, address_of(buffer), 0x08CA08BCu, 0u, user, frame.at(0x1Cu));
+    func_0890A188(game, obj + 0x20u, block_a, address_of(buffer), text_08CA08BC, 0u, user, frame.at(0x1Cu));
     release(game, word(game, frame.at(0x20u)));
 
     name(flag == 0u ? 6u : 7u);
@@ -97,7 +99,7 @@ GT_FUNCTION(0x0889CA80u, func_0889CA80, Void, (Game &game, Ptr<Object_0889CA80> 
     name(0xAu);
     local_C.f0 = 0u;
     local_C.f4 = 0u;
-    func_08BAC9EC(game, out->f0 + 0x58u, block_a, address_of(buffer), 0x08CA08C4u, user, 0x08BAC228u, 0x10u, &local_C);
+    func_08BAC9EC(game, out->f0 + 0x58u, block_a, address_of(buffer), text_08CA08C4, user, 0x08BAC228u, 0x10u, &local_C);
     release(game, local_C.f4);
 
     {

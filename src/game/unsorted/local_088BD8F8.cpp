@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CE3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/088D.hpp"
@@ -109,8 +113,8 @@ float clamp_weighted_value(Game &game, u32 record, u32 source, u32 table_address
         x = hot::psp_mul(x, answer_4);
     }
     float value = y + hot::psp_mul(x, weight);
-    constexpr u32 kGuard = 0x08CE3050u;
-    constexpr u32 kFloor = 0x08CE30A8u;
+    constexpr u32 kGuard = &g_08CE3050;
+    constexpr u32 kFloor = &g_08CE30A8;
     kept_v1 = static_cast<u32>(s8_at(game, kGuard));
     if (kept_v1 == 0u) {
         const u32 first_time = static_cast<u32>(func_08B6441C(game, kGuard));
@@ -285,17 +289,17 @@ void release_holder(Game &game, u32 holder) {
 u32 destroy_with_holders(Game &game, u32 self) {
     GT_FRAME(0x10u);
     const u32 first = word(game, self + 0x84u);
-    put(game, self, 0x08CC5530u);
+    put(game, self, methods_08CC5530);
     if (first != 0u) release_holder(game, first);
     const u32 second = word(game, self + 0x2Cu);
-    put(game, self, 0x08CC5550u);
+    put(game, self, methods_08CC5550);
     if (second != 0u) release_holder(game, second);
     const u32 third = word(game, self + 0x24u);
     if (third != 0u) {
         if (decrement_reaches_zero(game, third + 8u)) call_pointer(game, word(game, word(game, third) + 0xCu), {third});
     }
-    put(game, self, 0x08CC3000u);
-    return 0x08CC3000u;
+    put(game, self, methods_08CC3000);
+    return methods_08CC3000;
 }
 
 // 0x08ADD2C4: after 0x08ADD2AC runs, searches the 32-byte entries of the array at *(a1 + 0x70) (count +0x74, one pass only) for those whose word
@@ -323,7 +327,7 @@ u32 find_entries_by_name(Game &game, u32 out, u32 list, u32 key) {
                 const u32 entry = word(game, list + 0x70u) + (static_cast<u32>(index) << 5) + 8u;
                 if (static_cast<s32>(word(game, entry + 8u)) == pass) {
                     const u32 name_offset = word(game, entry + 4u);
-                    const u32 name = name_offset != 0u ? word(game, list + 0x14u) + name_offset : 0x08C90E14u;
+                    const u32 name = name_offset != 0u ? word(game, list + 0x14u) + name_offset : table_08C90E14.address;
                     if (gt_libc_strcmp(game, name, key) == 0u && pass == 0) {
                         const u32 record = pass_offset + out;
                         local_0 = local_0 + 1u;

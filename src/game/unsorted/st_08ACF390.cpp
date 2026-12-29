@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08ACF390 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D00.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AB.hpp"
@@ -21,7 +22,7 @@ using namespace structured;
 GT_FUNCTION(0x08ACF390u, func_08ACF390, Word, (Game &game, Ptr<Object_08ACEFD4> object)) {
     const Ptr<Object_08AF4E9C> tracker = object + 0xFCu;
     const Ptr<Object_08ACD7F4_1> timer = address_of(object->fB8);
-    const Ptr<Object_08ACF390_slot> slot = 0x08D00414u;
+    const Ptr<Object_08ACF390_slot> slot = &g_08D00414;
     u32 token;
     {
         GT_FRAME(0x20u);

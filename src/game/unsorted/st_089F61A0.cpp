@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 089F61A0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBB.hpp"
+#include "gt/globals/08CC7.hpp"
+#include "gt/globals/08CC8.hpp"
+#include "gt/globals/08CCF.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089E.hpp"
 #include "gt/types/089F.hpp"
@@ -30,8 +34,8 @@ using namespace structured;
 GT_FUNCTION(0x089F61A0u, func_089F61A0, Void, (Game &game, Ptr<Object_089F6128> object)) {
     GT_FRAME(0x10u);
     func_08A0FDD8(game, pointer_cast<Object_089FF574>(object));
-    object->f0 = 0x08CC7E40u;
-    object->f38 = 0x08CC800Cu;
+    object->f0 = pointer_cast<Object_089F6270_table>(methods_08CC7E40);
+    object->f38 = methods_08CC800C;
     object->f80 = 1.0f;
     object->f88 = 2.0f;
     object->f9C = 0u;
@@ -115,10 +119,10 @@ GT_FUNCTION(0x089FE344u, func_089FE344, Word, (Game &game, Ptr<Object_089E4B34> 
     GT_FRAME(0x10u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(object));
     object->f11 = 1u;
-    object->f0 = 0x08CCFD98u;
+    object->f0 = methods_08CCFD98;
     object->fC = value;
     object->f10 = 0u;
-    return 0x08CCFD98u;
+    return methods_08CCFD98;
 }
 
 // Constructor of the object in a0 with argument a1: the base 0x08A0D658, the two vtables, then 0x08A17B10 on the member
@@ -127,8 +131,8 @@ GT_FUNCTION(0x089FE4A8u, func_089FE4A8, Void, (Game &game, Ptr<Object_089FE458> 
     {
         GT_FRAME(0x10u);
         func_08A0D658(game, pointer_cast<Object_089A2528>(object));
-        object->f0 = 0x08CC84E0u;
-        object->f38 = 0x08CC8738u;
+        object->f0 = methods_08CC84E0;
+        object->f38 = methods_08CC8738;
     }
     func_08A17B10(game, address_of(object->f120), value);
 }
@@ -138,8 +142,8 @@ GT_FUNCTION(0x089FE4A8u, func_089FE4A8, Void, (Game &game, Ptr<Object_089FE458> 
 GT_FUNCTION(0x089FF1C0u, func_089FF1C0, Word, (Game &game, Ptr<Object_089FF16C> object)) {
     GT_FRAME(0x10u);
     func_08A0FDD8(game, pointer_cast<Object_089FF574>(object));
-    object->f0 = 0x08CC73A8u;
-    object->f38 = 0x08CC7588u;
+    object->f0 = methods_08CC73A8;
+    object->f38 = methods_08CC7588;
     func_089B883C(game, address_of(object->f78), pointer_cast<Object_08808D54>(object));
     object->f94 = 1u;
     object->f98 = 0u;
@@ -202,7 +206,7 @@ GT_FUNCTION(0x08A03ABCu, func_08A03ABC, Word, (Game &game, Ptr<Object_08A03ABC> 
 GT_FUNCTION(0x08A03D58u, func_08A03D58, Word, (Game &game, Ptr<Object_08A03ABC> object)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = 0x08CBBE10u;
+    object->f0 = methods_08CBBE10;
     object->f20.fC = 1.0f;
     object->f20.f8 = 1.0f;
     object->f20.f4 = 1.0f;

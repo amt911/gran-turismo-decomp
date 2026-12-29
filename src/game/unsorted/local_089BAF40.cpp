@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08CDA.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
@@ -345,7 +347,7 @@ u32 push_range_node(Game &game, const Frame &frame, u32 self) {
     put(game, node + 0xCu, 0u);
     put(game, node + 0x10u, 0u);
     put(game, node + 8u, 0u);
-    put(game, node, 0x08CDA938u);
+    put(game, node, methods_08CDA938);
     put8(game, node + 0x14u, 0u);
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
@@ -382,7 +384,7 @@ u32 token_dispatch(Game &game, u32 self) {
         if (u8_at(game, word(game, self + 8u)) == 0u)
             {
                 u32 slot = self + 0x10u;
-                u32 node = make_half_leaf(game, 0x08CD93B0u, 0xBu);
+                u32 node = make_half_leaf(game, methods_08CD93B0, 0xBu);
                 const u32 old = word(game, slot);
                 if (old != 0u) {
                     const u32 count = word(game, old + 4u) - 1u;
@@ -395,7 +397,7 @@ u32 token_dispatch(Game &game, u32 self) {
         else
             {
                 u32 slot = self + 0x10u;
-                u32 node = make_word_leaf(game, 0x08CD9388u, 0x24u);
+                u32 node = make_word_leaf(game, methods_08CD9388, 0x24u);
                 const u32 old = word(game, slot);
                 if (old != 0u) {
                     const u32 count = word(game, old + 4u) - 1u;
@@ -425,7 +427,7 @@ u32 token_dispatch(Game &game, u32 self) {
         }
         {
             u32 slot = self + 0x10u;
-            u32 node = make_word_leaf(game, 0x08CD9388u, static_cast<u32>(token));
+            u32 node = make_word_leaf(game, methods_08CD9388, static_cast<u32>(token));
             const u32 old = word(game, slot);
             if (old != 0u) {
                 const u32 count = word(game, old + 4u) - 1u;
@@ -440,7 +442,7 @@ u32 token_dispatch(Game &game, u32 self) {
         if (word(game, self + 8u) - 1u == word(game, self + 4u))
             {
                 u32 slot = self + 0x10u;
-                u32 node = make_half_leaf(game, 0x08CD93B0u, 0xAu);
+                u32 node = make_half_leaf(game, methods_08CD93B0, 0xAu);
                 const u32 old = word(game, slot);
                 if (old != 0u) {
                     const u32 count = word(game, old + 4u) - 1u;
@@ -453,7 +455,7 @@ u32 token_dispatch(Game &game, u32 self) {
         else
             {
                 u32 slot = self + 0x10u;
-                u32 node = make_word_leaf(game, 0x08CD9388u, 0x5Eu);
+                u32 node = make_word_leaf(game, methods_08CD9388, 0x5Eu);
                 const u32 old = word(game, slot);
                 if (old != 0u) {
                     const u32 count = word(game, old + 4u) - 1u;
@@ -473,7 +475,7 @@ u32 token_dispatch(Game &game, u32 self) {
     default:  // any other token: a value reference carrying the token
         {
             u32 slot = self + 0x10u;
-            u32 node = make_word_leaf(game, 0x08CD9388u, static_cast<u32>(token));
+            u32 node = make_word_leaf(game, methods_08CD9388, static_cast<u32>(token));
             const u32 old = word(game, slot);
             if (old != 0u) {
                 const u32 count = word(game, old + 4u) - 1u;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C5C160 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -22,7 +23,7 @@ void func_08C74F24(Runtime &rt, AllegrexContext &ctx) {
         Saved saved(rt, ctx, frame, {{31u, 0x0u}});
         if (length < position) {
             give(ctx, 1u);
-            throw_call(frame, ctx, 0x08B5AEDCu, 0x08C74F6Cu, {0x08CB58A0u});  // the out-of-range throw: does not return
+            throw_call(frame, ctx, 0x08B5AEDCu, 0x08C74F6Cu, {text_08CB58A0});  // the out-of-range throw: does not return
             return;
         }
         give(ctx, count < length - position ? 1u : 0u);
@@ -45,7 +46,7 @@ void func_08C75080(Runtime &rt, AllegrexContext &ctx) {
         Saved saved(rt, ctx, frame, {{31u, 0x0u}});
         if (length < position) {
             give(ctx, 1u);
-            throw_call(frame, ctx, 0x08B5AEDCu, 0x08C750C0u, {0x08CB58D8u});  // the out-of-range throw: does not return
+            throw_call(frame, ctx, 0x08B5AEDCu, 0x08C750C0u, {text_08CB58D8});  // the out-of-range throw: does not return
             return;
         }
         const u32 rest = length - position;
@@ -68,7 +69,7 @@ void func_08C75118(Runtime &rt, AllegrexContext &ctx) {
         Saved saved(rt, ctx, frame, {{31u, 0x0u}});
         if (length < position) {
             give(ctx, data);
-            throw_call(frame, ctx, 0x08B5AEDCu, 0x08C75158u, {0x08CB58F0u});  // the out-of-range throw: does not return
+            throw_call(frame, ctx, 0x08B5AEDCu, 0x08C75158u, {text_08CB58F0});  // the out-of-range throw: does not return
             return;
         }
     }

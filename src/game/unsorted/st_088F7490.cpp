@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088F7490 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/088F.hpp"
@@ -24,7 +28,7 @@ using namespace structured;
 // Tail-jumps through the 8-byte entry (target, flags) of the table 0x08CDD78C indexed by the byte at self + 0x100: a zero
 // target returns; otherwise self moves by flags >> 1 and, with flags bit 0 set, the target is read at self + target.
 GT_FUNCTION(0x088F7490u, func_088F7490, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 a1)) {
-    const Ptr<Object_088F7490_entry> entry = u8_at(game, self + 0x100u) * 8u + 0x08CDD78Cu;
+    const Ptr<Object_088F7490_entry> entry = u8_at(game, self + 0x100u) * 8u + method_08CDD78C;
     const u32 target = entry->f0;
     const u32 flags = entry->f4;
     if (target == 0u) return;
@@ -39,7 +43,7 @@ GT_FUNCTION(0x088F7490u, func_088F7490, Void, (Game &game, Ptr<Object_088F5BB8_2
 // Tail-jumps through the 8-byte entry (target, flags) of the table 0x08CDD784 indexed by the byte at self + 0x100: a zero
 // target returns; otherwise self moves by flags >> 1 and, with flags bit 0 set, the target is read at self + target.
 GT_FUNCTION(0x088F74DCu, func_088F74DC, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 a1)) {
-    const Ptr<Object_088F74DC_entry> entry = u8_at(game, self + 0x100u) * 8u + 0x08CDD784u;
+    const Ptr<Object_088F74DC_entry> entry = u8_at(game, self + 0x100u) * 8u + method_08CDD784;
     const u32 target = entry->f0;
     const u32 flags = entry->f4;
     if (target == 0u) return;
@@ -54,16 +58,16 @@ GT_FUNCTION(0x088F74DCu, func_088F74DC, Void, (Game &game, Ptr<Object_088F5BB8_2
 // Builds a record at self: vtables, a 0x4C-byte sub-record (0x08B62344) cleared and initialised with the owner stored at
 // sub-record + 0x10, and the lazily initialised global 0x08D76148 stored at self + 0xC; v0 = the sub-record.
 GT_FUNCTION(0x088F9B68u, func_088F9B68, Word, (Game &game, Ptr<Object_088F957C> self, u32 owner)) {
-    constexpr u32 kGuard = 0x08D76138u;
-    constexpr u32 kGlobal = 0x08D76148u;
+    constexpr u32 kGuard = &g_08D76138;
+    constexpr u32 kGlobal = &g_08D76148;
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-    self->f0 = 0x08CC3F38u;
+    self->f0 = methods_08CC3F38;
     self->f4 = 0u;
     const Ptr<Object_08BBA578> record = static_cast<u32>(func_08B62344(game, 0x4Cu));
-    record->f0 = 0x08CC3F68u;
-    record->f4 = 0x08CC3FA0u;
-    record->f18 = 0x08CC3FBCu;
+    record->f0 = pointer_cast<Object_08BBA578_0>(methods_08CC3F68);
+    record->f4 = methods_08CC3FA0;
+    record->f18 = methods_08CC3FBC;
     record->f8 = 0u;
     record->fC = 0u;
     record->f10 = 0u;
@@ -77,7 +81,7 @@ GT_FUNCTION(0x088F9B68u, func_088F9B68, Word, (Game &game, Ptr<Object_088F957C> 
     self->f8 = record;
     if (u8_at(game, kGuard) == 0u) {
         if (static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
-            put(game, kGlobal, 0x08CC4060u);
+            put(game, kGlobal, methods_08CC4060);
             func_08B64494(game, kGuard);
         }
     }

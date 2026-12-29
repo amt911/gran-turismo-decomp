@@ -1,4 +1,12 @@
 // Structured rewrites of functions from 08A2E840 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08CAC.hpp"
+#include "gt/globals/08CBE.hpp"
+#include "gt/globals/08CD1.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/types/08A3.hpp"
@@ -35,8 +43,8 @@ static void assign_and_destroy_362(Runtime &rt, AllegrexContext &ctx, u32 target
 // Drops one reference of the string whose characters are at `data` (header at data - 0xC); the empty string is left alone.
 static void release_string_362(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);
+    if (header == &g_08D74FD0) return;
     const s32 count = signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
     if (count <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
@@ -44,7 +52,7 @@ static void release_string_362(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
 // The value of the integer object at arguments[index] (its virtual +0x3C), after the null check.
 static u32 integer_argument_362(Runtime &rt, AllegrexContext &ctx, u32 arguments, u32 index) {
     const u32 object = word(rt, arguments + index * 4u);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAC378u});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CAC378});
     return call_virtual(rt, ctx, object, 0x3Cu, {object});
 }
 
@@ -63,15 +71,15 @@ using namespace st_08A2E840;
 GT_FUNCTION(0x08A2E840u, func_08A2E840, Void, (Game &game, Ptr<Object_08A2DE64> self)) {
     {
         GT_FRAME(0x20u);
-        self->f0 = 0x08CBE590u;
-        const u32 owner = word(game, 0x08CF6648u);
+        self->f0 = methods_08CBE590;
+        const u32 owner = g_08CF6648;
         if (owner != 0u) {
-            const u32 owned = u8_at(game, 0x08CF664Cu);
+            const u32 owned = g_08CF664C;
             if (owned != 0u) {
                 func_08B097AC(game, owner);
                 func_08B64654(game, owner);
-                put(game, 0x08CF6648u, 0u);
-                put8(game, 0x08CF664Cu, 0u);
+                g_08CF6648 = 0u;
+                g_08CF664C = 0u;
             }
         }
         func_08A780B0(game, pointer_cast<Object_0881C378>(self));
@@ -111,8 +119,8 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
     if (count >= 4) put(game, frame.at(0x1Cu), integer_argument_362(game.rt, game.ctx, arguments, 3u) * 2u);
     if (count >= 5) put(game, frame.at(0x30u), integer_argument_362(game.rt, game.ctx, arguments, 4u));
 
-    const Ptr<Object_08A2F8A8_jobs> jobs = func_08B09A04(game, word(game, 0x08CF6648u));
-    const Ptr<Object_08B0980C> service = word(game, 0x08CF6648u);
+    const Ptr<Object_08A2F8A8_jobs> jobs = func_08B09A04(game, g_08CF6648);
+    const Ptr<Object_08B0980C> service = g_08CF6648;
     jobs->f14 = 0x08B0A1F0u;
     jobs->f18 = service;
     const Ptr<Object_08B2F44C> job = func_08B09A04(game, service);
@@ -148,10 +156,10 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
 GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    if (word(game, 0x08D77154u) == 0u) {
+    if (g_08D77154 == 0u) {
         const Ptr<Object_08A2DE64> created = func_08A5BC20(game, 0x14u, 4u);
         func_08A2DED0(game, created);
-        put(game, 0x08D77154u, created);
+        g_08D77154 = created;
         gt_core_object_retain(game, created);
         func_08A9DD14(game, address_of(local_0));
         const Ptr<Object_08A9BACC> pointer = local_0;
@@ -159,7 +167,7 @@ GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<u32> out)) {
         func_08A9BACC(game, pointer, 0x08C1A988u);
         gt_core_holder_destroy(game, &local_0);
     }
-    const u32 singleton = word(game, 0x08D77154u);
+    const u32 singleton = g_08D77154;
     put(game, frame.at(4u), singleton);
     func_08A76AB4(game, out, frame.at(4u));
 }
@@ -169,7 +177,7 @@ GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<u32> out)) {
 GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 self)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(u8, buffer, 0x14u);
-    if (func_08B31B3C(game, 0x08D69170u, address_of(buffer), 0x80u) != 0u) {
+    if (func_08B31B3C(game, &g_08D69170, address_of(buffer), 0x80u) != 0u) {
         GT_LOCAL(u32, text, 0xCu);
         GT_LOCAL(u32, holder, 0x10u);
         func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), &buffer, frame.at(3u));
@@ -179,7 +187,7 @@ GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 
     } else {
         GT_LOCAL(u32, text, 4u);
         GT_LOCAL(u32, holder, 8u);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), 0x08C8E67Cu, frame.at(2u));
+        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), table_08C8E67C, frame.at(2u));
         func_08A6D2D4(game, &holder, &text);
         assign_and_destroy_362(game.rt, game.ctx, self, address_of(holder));
         release_string_362(game.rt, game.ctx, text, frame.at(0u));
@@ -191,7 +199,7 @@ GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 
 GT_FUNCTION(0x08A31A18u, func_08A31A18, Void, (Game &game, Ptr<Object_08A31880> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD14C0u;
+        self->f0 = methods_08CD14C0;
         const u32 member = self->f18;
         if (member != 0u) {
             call_virtual(game, member, 0u, {member, self->f14});
@@ -210,7 +218,7 @@ GT_FUNCTION(0x08A31B54u, func_08A31B54, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 text = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 method = table->f108;
-    func_08B85EB8(game, text, 0x08CACA44u, frame.at(1u));
+    func_08B85EB8(game, text, text_08CACA44, frame.at(1u));
     call_address(game, method, {self, text});
     release_string_362(game.rt, game.ctx, word(game, text), frame.at(0u));
 
@@ -220,12 +228,12 @@ GT_FUNCTION(0x08A31B54u, func_08A31B54, Word, (Game &game, Ptr<Object_08808D54> 
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, handle);
 
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08A31A88u);
-    func_08B86FB0(game, self, 0x08CACA4Cu, 0x08A31AC8u);
-    func_08B86FB0(game, self, 0x08CACA54u, 0x08A31AC8u);
-    func_08B86FB0(game, self, 0x08CACA58u, 0x08A31B0Cu);
-    func_08B86FB0(game, self, 0x08CACA68u, 0x08A31B0Cu);
-    return func_08B86FB0(game, self, 0x08CACA78u, 0x08A31AC8u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08A31A88u);
+    func_08B86FB0(game, self, text_08CACA4C, 0x08A31AC8u);
+    func_08B86FB0(game, self, text_08CACA54, 0x08A31AC8u);
+    func_08B86FB0(game, self, text_08CACA58, 0x08A31B0Cu);
+    func_08B86FB0(game, self, text_08CACA68, 0x08A31B0Cu);
+    return func_08B86FB0(game, self, text_08CACA78, 0x08A31AC8u);
 }
 
 } // namespace gt::game

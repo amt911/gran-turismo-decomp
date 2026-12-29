@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B37C24 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D69.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08BA.hpp"
@@ -29,16 +30,16 @@ GT_FUNCTION(0x08B37C24u, func_08B37C24, Void, (Game &game, Ptr<Object_08B37B34> 
     Ptr<Object_08B37C24_edge> edge = pointer_cast<Object_08B37C24_edge>(table[index].f0);
     for (; edge != 0u; edge = edge->fC) {
         const u32 type = edge->f4;
-        const u32 wanted = word(game, 0x08D694D8u);
+        const u32 wanted = g_08D694D8;
         if (type != wanted) {
             if (type == 0u || wanted == 0u) {
                 continue;
             }
             const u32 type_id = call_virtual(game, type, 8u, {type}).v0;
-            const u32 wanted_type = word(game, 0x08D694D8u);
+            const u32 wanted_type = g_08D694D8;
             if (type_id != call_virtual(game, wanted_type, 8u, {wanted_type}).v0) continue;
             const u32 source = edge->f4;
-            if (call_virtual(game, source, 0xCu, {source, word(game, 0x08D694D8u)}).v0 == 0u) continue;
+            if (call_virtual(game, source, 0xCu, {source, g_08D694D8}).v0 == 0u) continue;
         }
         const s32 target = edge->f8;
         const u32 byte = u8_at(game, visited->f0 + static_cast<u32>(target / 8));

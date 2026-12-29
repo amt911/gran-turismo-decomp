@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0892A924 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0892.hpp"
@@ -72,7 +74,7 @@ GT_FUNCTION(0x0892BB9Cu, func_0892BB9C, Void, (Game &game, Ptr<Object_0892B974> 
     const Ptr<Object_0892BB9C_record> record = object->f260.f0;
     const s32 kind = signed_of(record->f98);
     if (kind < 0) return;
-    if (u8_at(game, 0x08CF2948u + static_cast<u32>(kind)) == 0u) {
+    if (u8_at(game, data_08CF2948 + static_cast<u32>(kind)) == 0u) {
         record->f5E = 0u;
         put16(game, object->f260.f0 + 0x60u, 0u);
     }
@@ -85,7 +87,7 @@ GT_FUNCTION(0x0892BB9Cu, func_0892BB9C, Void, (Game &game, Ptr<Object_0892B974> 
 GT_FUNCTION(0x0892BC60u, func_0892BC60, Word, (Game &game, Ptr<Object_0892B974> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CC6740u;
+        object->f0 = methods_08CC6740;
         const Ptr<u32> owner = object->f260.f4;
         if (owner != 0u) {
             call_virtual(game, owner, 0u, {owner, object->f260.f0});
@@ -98,7 +100,7 @@ GT_FUNCTION(0x0892BC60u, func_0892BC60, Word, (Game &game, Ptr<Object_0892B974> 
 
 // Tail call to 0x08B20968 on the object at 0x08CF2958 with the argument.
 GT_FUNCTION(0x0892C8B8u, func_0892C8B8, Word, (Game &game, u32 a0)) {
-    return func_08B20968(game, 0x08CF2958u, a0);
+    return func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF2958), a0);
 }
 
 // Tail call to 0x0892C974(1, 0xFFFF).
@@ -108,17 +110,17 @@ GT_FUNCTION(0x0892C9E4u, func_0892C9E4, Word, (Game &game)) {
 
 // Constructs the object: class table 0x08CC6798, +8 and +0xC set to -1, +0x10 and +0x14 cleared.
 GT_FUNCTION(0x0892F7F8u, func_0892F7F8, Word, (Game &game, Ptr<Object_0892C4B8_1> object)) {
-    object->f0 = 0x08CC6798u;
+    object->f0 = pointer_cast<Object_088A5748_table>(methods_08CC6798);
     object->f8 = 0xFFFFFFFFu;
     object->fC = 0xFFFFFFFFu;
     object->f14 = 0u;
     object->f10 = 0u;
-    return 0x08CC6798u;
+    return methods_08CC6798;
 }
 
 // Constructs the object: class table 0x08CC6798, +8 and +0xC set to -1, +0x10 and +0x14 cleared.
 GT_FUNCTION(0x0892F820u, func_0892F820, Void, (Game &game, Ptr<Object_0892C4B8_1> object)) {
-    object->f0 = 0x08CC6798u;
+    object->f0 = pointer_cast<Object_088A5748_table>(methods_08CC6798);
     object->f8 = 0xFFFFFFFFu;
     object->fC = 0xFFFFFFFFu;
     object->f14 = 0u;

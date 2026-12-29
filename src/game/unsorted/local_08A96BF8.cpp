@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D68.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -60,7 +61,7 @@ GT_FUNCTION(0x08A96C78u, func_08A96C78, Word, (Game &game, u32 self, u32 destina
 // on a miss returns the fallback pair.
 GT_FUNCTION(0x08B1D9C8u, func_08B1D9C8, DoubleWord, (Game &game, u32 key, u32, u32 fallback_low, u32 fallback_high)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B1D9C8_holder> holder = static_cast<u32>(func_08B1DEB4(game, 0x08D68A94u, key));
+    const Ptr<Object_08B1D9C8_holder> holder = static_cast<u32>(func_08B1DEB4(game, &g_08D68A94, key));
     const u64 fallback = pair(fallback_low, fallback_high);
     if (holder == 0u) return fallback;
     const Ptr<Object_08B1D9C8_entry> entry = holder->f0;

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08C637BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C6.hpp"
@@ -115,7 +118,7 @@ static void append_r2188(Runtime &rt, AllegrexContext &ctx, u32 string, u32 char
     data = word(rt, string);
     put(rt, data - 4u, 0u);
     put(rt, data - 0xCu, grown);
-    const u32 terminator = u8_at(rt, 0x08CDBE28u);
+    const u32 terminator = u8_at(rt, &g_08CDBE28);
     put8(rt, data + grown, terminator);
     give(ctx, terminator);
 }
@@ -286,7 +289,7 @@ static void read_value_r2188(Runtime &rt, AllegrexContext &ctx, MoneyRead_r2188 
         const u32 found = call(rt, ctx, 0x08B79998u,
                                {slot_r2188(rt, read, kAtomDigits_r2188), static_cast<u32>(character), 10u});  // memchr
         if (found != 0u) {
-            const u32 plain = word(rt, 0x08CE0E18u) + (found - slot_r2188(rt, read, kAtoms_r2188));
+            const u32 plain = word(rt, &g_08CE0E18) + (found - slot_r2188(rt, read, kAtoms_r2188));
             append_r2188(rt, ctx, read.digits, u8_at(rt, plain), plain);
             set_slot_r2188(rt, read, kRun_r2188, slot_r2188(rt, read, kRun_r2188) + 1u);
         } else if (s8_at(rt, read.facet + 0x11u) == character && slot_r2188(rt, read, kSeenPoint_r2188) == 0u) {
@@ -413,7 +416,7 @@ GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, Ptr<Object_08C5
 
     const u32 ctype = func_08B64C80(game, locale);
     set_slot_r2188(game, read, kCtype_r2188, ctype);
-    const u32 id = func_08B5C2B0(game, 0x08D77490u);
+    const u32 id = func_08B5C2B0(game, &g_08D77490);
     const Ptr<Object_08C637BC_locale_body> locale_body = word(game, slot_r2188(game, read, kStream_r2188) + 0x6Cu);
     put(game, frame.at(0x68u), 0u);
     const Ptr<u32> facets = locale_body->fC;
@@ -422,7 +425,7 @@ GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, Ptr<Object_08C5
     read.facet = *facet_slot;
     if (read.facet == 0u) {  // first use: build the cache and install it in the locale
         const Ptr<Object_08C5905C> cache = func_08B62344(game, 0x44u);
-        cache->f0 = 0x08CDBAC8u;
+        cache->f0 = methods_08CDBAC8;
         cache->f4 = 0u;
         cache->f8 = 0u;
         cache->fC = 0u;
@@ -441,9 +444,9 @@ GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, Ptr<Object_08C5
     const bool both_signs = facet->f20 != 0u && facet->f28 != 0u;
     set_slot_r2188(game, read, kBothSigns_r2188, both_signs ? 1u : 0u);
     const bool grouping = facet->f10 != 0u;
-    put(game, read.groups, 0x08D774A4u);  // the empty string
+    put(game, read.groups, table_08D774A4);  // the empty string
     if (grouping) func_08C75840(game, read.groups, 0x20u);  // reserve
-    put(game, read.digits, 0x08D774A4u);
+    put(game, read.digits, table_08D774A4);
     func_08C75840(game, read.digits, 0x20u);
 
     const u32 pattern = facet->f34;

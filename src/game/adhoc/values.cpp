@@ -5,6 +5,9 @@
 // Name evidence: the decompiled natives that return integers, floats, booleans and 64-bit codes
 // through these factories (MUnit getters, Math.sqrt, MSpecDB.isDirt, MSpecDB.getCarCode...), and the
 // stored width (word, float register, byte, doubleword).
+#include "gt/globals/08CB8.hpp"
+#include "gt/globals/08CBB.hpp"
+#include "gt/globals/08CBC.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A8.hpp"
 #include "gt/types/08A9.hpp"
@@ -30,10 +33,10 @@ namespace {
 // through these factories (MUnit getters, Math.sqrt, MSpecDB.isDirt, MSpecDB.getCarCode...), and the
 // stored width (word, float register, byte, doubleword).
 
-constexpr std::uint32_t kIntegerVtable = 0x08CB8578u;
-constexpr std::uint32_t kFloatVtable = 0x08CBBF20u;
-constexpr std::uint32_t kBoolVtable = 0x08CBCC00u;
-constexpr std::uint32_t kLongVtable = 0x08CB8688u;
+constexpr std::uint32_t kIntegerVtable = methods_08CB8578;
+constexpr std::uint32_t kFloatVtable = methods_08CBBF20;
+constexpr std::uint32_t kBoolVtable = methods_08CBCC00;
+constexpr std::uint32_t kLongVtable = methods_08CB8688;
 
 constexpr std::uint32_t kValue = 0x14u;      // integer, float, boolean (byte)
 constexpr std::uint32_t kLongValue = 0x18u;  // 64-bit integer (low word; high word at +0x1C)

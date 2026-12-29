@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089341A0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08B1.hpp"
@@ -24,7 +25,7 @@ using namespace st_089341A0;
 // Looks up the record of the 64-bit id (a0, a1); when its first pair names another existing record, creates a 0xD0-byte
 // object at 0x08CF2968 and fills it from that record. Answers 1 then, else 0.
 GT_FUNCTION(0x08934F78u, func_08934F78, Void, (Game &game, u32 id_low, u32 id_high)) {
-    constexpr u32 kObject = 0x08CF2968u;
+    constexpr u32 kObject = &g_08CF2968;
     GT_FRAME(0x30u);
     const Ptr<Object_089364AC> holder = func_089363FC(game);
     if (func_089368DC(game, holder, 0u, id_low, id_high) == 0u) {

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A0.hpp"
 #include "gt/functions/08B6.hpp"
@@ -12,13 +15,13 @@ using namespace structured;
 namespace {
 
 u32 release_record_then(Game &game, u32 owner, u32 argument_value, Frame &frame, u32 final_target) {
-    const u32 object = 0x08D74FD0u;
+    const u32 object = &g_08D74FD0;
     const u32 record = frame.at(0x20u);
     put(game, frame.at(0x8u), object + 0xCu);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);
     put(game, frame.at(0x30u), 0xFFFFFFFFu);
     put_float(game, frame.at(0x20u), 1.0f);
-    put(game, frame.at(0x4u), 0x08CCE190u);
+    put(game, frame.at(0x4u), methods_08CCE190);
     put_float(game, frame.at(0x2Cu), 1.0f);
     put_float(game, frame.at(0x28u), 1.0f);
     put_float(game, frame.at(0x24u), 1.0f);
@@ -27,7 +30,7 @@ u32 release_record_then(Game &game, u32 owner, u32 argument_value, Frame &frame,
     call_pointer(game, word(game, vtable + 0x8u), {argument_value, frame.at(0x4u), vtable});
     const u32 result = word(game, frame.at(0x8u));
     const u32 self = result - 0xCu;
-    put(game, frame.at(0x4u), 0x08CCD990u);
+    put(game, frame.at(0x4u), methods_08CCD990);
     if (self != object) {
         const s32 status = static_cast<s32>(func_08B60804(game, result - 0x4u, 0xFFFFFFFFu));
         if (status <= 0) func_08B8542C(game, self);

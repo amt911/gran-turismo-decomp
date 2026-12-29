@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 0898B53C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/types/08A4.hpp"
@@ -28,7 +32,7 @@ namespace {
 // The empty string at 0x08D74FD0 is never counted. `allocator` is the stack byte handed to the free routine.
 static void release_string_060(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     const u32 uses = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
     if (signed_of(uses) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
 }
@@ -214,11 +218,11 @@ GT_FUNCTION(0x0898CC60u, func_0898CC60, Word, (Game &game, u32 destination, u32 
 GT_FUNCTION(0x0898D6D8u, func_0898D6D8, Word, (Game &game, Ptr<Object_08969B48> object)) {
     GT_FRAME(0x30u);
     const u32 title = object->f1F4;
-    object->f0 = 0x08CBC030u;
-    object->f38.f0 = 0x08CBC26Cu;
+    object->f0 = methods_08CBC030;
+    object->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
     release_string_060(game.rt, game.ctx, title, frame.at(3u));
     gt_core_holder_destroy(game, address_of(object->f1E0));
-    object->f38.fB8 = float_of(0x08CCE158u);
+    object->f38.fB8 = float_of(methods_08CCE158);
     destroy_word_vector_060(game.rt, game.ctx, object + 0x1D4u, frame.at(2u));
     destroy_word_vector_060(game.rt, game.ctx, object + 0x1BCu, frame.at(1u));
     release_string_060(game.rt, game.ctx, object->f38.fE4.f4, frame.at(0u));
@@ -268,7 +272,7 @@ GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<Object_0898D854> 
         } while (height < signed_of(log->f4AC));
     }
     if (height <= 0) return;
-    const Ptr<Object_08A4CDD8> renderer = word(game, 0x08CF68E8u);
+    const Ptr<Object_08A4CDD8> renderer = g_08CF68E8;
     const s32 space = signed_of(log->f4AC - static_cast<u32>(height));
     const float line = renderer->f68 + 14.0f;
     const float y = psp_mul(psp_mul(line, renderer->f24), static_cast<float>(space)) + log->f4B0;

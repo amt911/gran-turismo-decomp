@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A6BBE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -29,7 +30,7 @@ GT_FUNCTION(0x08A6BBE8u, func_08A6BBE8, Word, (Game &game, Ptr<u32> holder, u32 
 
     const u32 characters = text;
     const u32 body = characters - 0xCu;
-    if (body != 0x08D74FD0u) {  // not the shared empty string
+    if (body != &g_08D74FD0) {  // not the shared empty string
         const s32 references = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
         if (references <= 0) func_08B8542C(game, body);
     }

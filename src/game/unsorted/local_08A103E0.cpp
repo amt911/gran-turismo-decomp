@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08CAC.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/functions/08A1.hpp"
 #include "gt/functions/08A3.hpp"
@@ -27,7 +29,7 @@ GT_FUNCTION(0x08A103E0u, func_08A103E0, Word, (Game &game, u32 a0, u32)) {
     GT_LOCAL(u32, local_4, 4u);
     {
         const u32 out = a0;
-        const Ptr<Object_08A103E0_object> object = produce(game, 0x08A0FD80u, frame.at(0u), 0x08CA97A4u);
+        const Ptr<Object_08A103E0_object> object = produce(game, 0x08A0FD80u, frame.at(0u), text_08CA97A4);
         local_4 = object->f50;
         func_08A76AAC(game, frame.at(8u), address_of(local_4));
         {
@@ -46,7 +48,7 @@ GT_FUNCTION(0x08A358F0u, MSound_isPlayingStream, Word, (Game &game, u32 a0, u32)
     GT_FRAME(0x20u);
     {
         const u32 out = a0;
-        const Ptr<Object_08A34F08> object = produce(game, 0x08A354ECu, frame.at(0u), 0x08CACF04u);
+        const Ptr<Object_08A34F08> object = produce(game, 0x08A354ECu, frame.at(0u), text_08CACF04);
         const u32 value = func_08A34F08(game, object);
         adhoc_new_integer_object(game, frame.at(4u), value);
         {

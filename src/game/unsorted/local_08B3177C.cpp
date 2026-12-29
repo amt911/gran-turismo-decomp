@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -175,7 +176,7 @@ GT_FUNCTION(0x08B3177Cu, func_08B3177C, Void, (Game &game, Ptr<Object_08B2F44C> 
 // func_08B4F174(m, f12 = angle): m = the rotation by the angle about the second axis, built directly (the start of
 // func_08B4F3B0 without its input matrix; coefficients at 0x08CB69F0), stored C030, C000, C010, C020.
 GT_FUNCTION(0x08B4F174u, func_08B4F174, Word, (Game &game, Ptr<Object_0886CBE8_1> matrix, float angle)) {
-    rotation_start(game, matrix, angle, 0x08CB69F0u, false);
+    rotation_start(game, matrix, angle, data_08CB69F0, false);
     binary_from_source(game, vfpu::Binary::Add, 0x04u, 0x44u, 0x04u, 2u);
     vfpu::prefix(game.ctx, 0u, 0x4A001u);
     vfpu::unary(game.ctx, 0u, 0x00u, 0x04u, 4u);
@@ -187,7 +188,7 @@ GT_FUNCTION(0x08B4F174u, func_08B4F174, Word, (Game &game, Ptr<Object_0886CBE8_1
     vfpu::store_quad(game.rt, game.ctx, 0u, matrix);
     vfpu::store_quad(game.rt, game.ctx, 1u, matrix + 0x10u);
     vfpu::store_quad(game.rt, game.ctx, 2u, matrix + 0x20u);
-    return lui_of(0x08CB69F0u);
+    return lui_of(data_08CB69F0);
 }
 
 } // namespace gt::game

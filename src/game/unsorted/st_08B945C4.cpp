@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B945C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
@@ -28,7 +29,7 @@ GT_FUNCTION(0x08B9C078u, func_08B9C078, Word, (Game &game, u32, Ptr<Object_08B9C
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B9C770> block = static_cast<u32>(func_08B62344(game, 0x400u));
-        block->f0 = 0x08CBFF58u;
+        block->f0 = pointer_cast<Object_08B9C078_table>(methods_08CBFF58);
         const Ptr<Object_08B9C078_copy> copy = address_of(block->f4);
         for (u32 offset = 0u; offset < 0x3F0u; offset += 16u) {
             // Four words are read before any is written: the two ranges may overlap.

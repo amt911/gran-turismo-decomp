@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088858B0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/shared.hpp"
@@ -42,7 +45,7 @@ GT_FUNCTION(0x08885CECu, func_08885CEC, Void, (Game &game, Ptr<Object_088737EC> 
         put(game, self + 0x194u, 0u);
     }
     func_08884B98(game, self);
-    const u32 empty = 0x08D75298u;
+    const u32 empty = data_08D75298;
     u32 block = self->f188.f0;
     if (block - 0xCu != empty) {
         if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -56,7 +59,7 @@ GT_FUNCTION(0x08885CECu, func_08885CEC, Void, (Game &game, Ptr<Object_088737EC> 
         }
     }
     release_block(game, bits(self->f60.fC));
-    self->f48.f8[0u] = 0x08CC1798u;
+    self->f48.f8[0u] = methods_08CC1798;
     func_08AF86DC(game, address_of(self->f48.f8[0u]));
 }
 
@@ -64,7 +67,7 @@ GT_FUNCTION(0x08885CECu, func_08885CEC, Void, (Game &game, Ptr<Object_088737EC> 
 // +0xC, stores vtable 0x08CBF428 and finishes with the tail call 0x08B64654(this).
 GT_FUNCTION(0x08885E48u, func_08885E48, Void, (Game &game, Ptr<Object_0886AAA4_1> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC16E8u;
+    self->f0 = pointer_cast<Object_0886AAA4_table>(methods_08CC16E8);
     func_0888598C(game, pointer_cast<Object_0888598C>(self));
     const Ptr<Object_088737EC> held = pointer_cast<Object_088737EC>(self->fC);
     if (held != 0u) {
@@ -72,7 +75,7 @@ GT_FUNCTION(0x08885E48u, func_08885E48, Void, (Game &game, Ptr<Object_0886AAA4_1
         func_08B64654(game, held);
     }
     self->fC = 0u;
-    self->f0 = 0x08CBF428u;
+    self->f0 = pointer_cast<Object_0886AAA4_table>(methods_08CBF428);
     frame.close();
     func_08B64654(game, self);
 }
@@ -81,7 +84,7 @@ GT_FUNCTION(0x08885E48u, func_08885E48, Void, (Game &game, Ptr<Object_0886AAA4_1
 // +0xC, stores vtable 0x08CBF428 (also left in v0).
 GT_FUNCTION(0x08885F14u, func_08885F14, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC16E8u;
+    self->f0 = methods_08CC16E8;
     func_0888598C(game, pointer_cast<Object_0888598C>(self));
     const Ptr<Object_088737EC> held = self->fC;
     if (held != 0u) {
@@ -89,8 +92,8 @@ GT_FUNCTION(0x08885F14u, func_08885F14, Word, (Game &game, Ptr<Object_0886FA90> 
         func_08B64654(game, held);
     }
     self->fC = 0u;
-    self->f0 = 0x08CBF428u;
-    return 0x08CBF428u;
+    self->f0 = methods_08CBF428;
+    return methods_08CBF428;
 }
 
 // Tail-calls the virtual method at vtable slot +0x18 of the member object at a0+4.

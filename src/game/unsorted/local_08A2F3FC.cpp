@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08BC.hpp"
 #include "gt/types/08BD.hpp"
 #include "gt/functions/08A2.hpp"
@@ -33,13 +35,13 @@ GT_FUNCTION(0x08A2F3FCu, MPDINetwork_getNP, Word, (Game &game, u32 destination))
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 owner = func_08B099C8(game, word(game, 0x08CF6648u));
+    const u32 owner = func_08B099C8(game, g_08CF6648);
     if (owner != 0u) {
         func_08A31D60(game);
         func_08A32174(game, &local_4);
         return assign_and_destroy_797(game, destination, address_of(local_4));
     }
-    func_08A76AAC(game, address_of(local_0), 0x08CF6ED8u);
+    func_08A76AAC(game, address_of(local_0), &g_08CF6ED8);
     return assign_and_destroy_797(game, destination, address_of(local_0));
 }
 
@@ -61,7 +63,7 @@ GT_FUNCTION(0x08BC1170u, func_08BC1170, Word, (Game &game, u32, Ptr<Object_08BC1
 // then calls 0x08BAEF88(this) and tail-calls 0x08B64654(this).
 GT_FUNCTION(0x08BD67B8u, func_08BD67B8, Void, (Game &game, Ptr<Object_08BD6718> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC55E0u;
+    self->f0 = methods_08CC55E0;
     release_block(game, self->f14);
     func_08BAEF88(game, pointer_cast<Object_08B8E338>(self));
     frame.close();

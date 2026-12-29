@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CF4.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/functions/089A.hpp"
 #include "gt/functions/08A5.hpp"
@@ -38,24 +40,24 @@ GT_FUNCTION(0x089A71C8u, func_089A71C8, Void, (Game &game, Ptr<Object_089A6C20> 
     const Ptr<Object_089A71C8_table> table = writer->f0;
     low_word_before(game, table);
     call_address(game, table->f160, {writer, context});
-    gt_libc_page_heap_heap_lock(game, 0x08CF4994u);
+    gt_libc_page_heap_heap_lock(game, data_08CF4994);
 
-    log_field(game, writer, object + 0x20u, 0x08CA4F9Cu, frame.at(0x14u));
+    log_field(game, writer, object + 0x20u, text_08CA4F9C, frame.at(0x14u));
     const Ptr<Object_089A71C8_first> first = object->f20;
     if (first != 0u) release_member(game, first);
 
-    log_field(game, writer, object + 0x24u, 0x08CA4FACu, frame.at(0x10u));
+    log_field(game, writer, object + 0x24u, text_08CA4FAC, frame.at(0x10u));
     if (object->f24 != 0u) {
         const Ptr<Object_089A71C8_first> second = object->f20;
         if (second == 0u) gt_core_null_object_check(game);
         release_member(game, second);
     }
 
-    log_field(game, writer, object + 0x28u, 0x08CA4FB4u, frame.at(0x0Cu));
-    log_field(game, writer, object + 0x2Cu, 0x08CA4FC4u, frame.at(0x08u));
-    log_field(game, writer, object + 0x30u, 0x08CA4FD4u, frame.at(0x04u));
-    log_field(game, writer, object + 0x34u, 0x08CA4FE4u, frame.at(0x00u));
-    gt_libc_page_heap_heap_unlock(game, 0x08CF4994u);
+    log_field(game, writer, object + 0x28u, text_08CA4FB4, frame.at(0x0Cu));
+    log_field(game, writer, object + 0x2Cu, text_08CA4FC4, frame.at(0x08u));
+    log_field(game, writer, object + 0x30u, text_08CA4FD4, frame.at(0x04u));
+    log_field(game, writer, object + 0x34u, text_08CA4FE4, frame.at(0x00u));
+    gt_libc_page_heap_heap_unlock(game, data_08CF4994);
 }
 
 } // namespace gt::game

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A6CB30 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CB1.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A8.hpp"
 #include "gt/types/shared.hpp"
@@ -44,7 +46,7 @@ GT_FUNCTION(0x08A6CB30u, adhoc_init_26B010_toInt, Void, (Game &game, u32 out, Pt
     GT_FRAME(0x20u);
     if (mode == 0u) {
         const Ptr<Object_0897783C_object> object = *source;
-        require_object_r512(game.rt, game.ctx, object, 0x08CB06B8u);
+        require_object_r512(game.rt, game.ctx, object, text_08CB06B8);
         const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
         const u32 temporary = frame.at(8u);
         adhoc_new_integer_object(game, temporary, value);
@@ -59,7 +61,7 @@ GT_FUNCTION(0x08A6CB30u, adhoc_init_26B010_toInt, Void, (Game &game, u32 out, Pt
     const Ptr<Object_08A6C228> base = base_holder;
     if (base == 0u) gt_core_null_object_check(game);
     const u32 object = operand->f0;
-    require_object_r512(game.rt, game.ctx, object, 0x08CB06B8u);
+    require_object_r512(game.rt, game.ctx, object, text_08CB06B8);
     const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
     const u32 temporary = frame.at(4u);
     const u32 combined = func_08A6C228(game, base, value);
@@ -73,7 +75,7 @@ GT_FUNCTION(0x08A85D78u, func_08A85D78, Void, (Game &game, Ptr<Object_08A85D78> 
     GT_FRAME(0x20u);
     const u32 object = operand->f0;
     const u32 own = self->f14;
-    require_object_r512(game.rt, game.ctx, object, 0x08CB181Cu);
+    require_object_r512(game.rt, game.ctx, object, text_08CB181C);
     const u32 other = call_virtual(game, object, 0x3Cu, {object}).v0;
     const u32 temporary = frame.at(0u);
     adhoc_new_integer_object(game, temporary, own + other);

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8A.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/08BC.hpp"
@@ -37,11 +40,11 @@ GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, Ptr<Object_088FBC1C> 
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08BCCDE4> block = static_cast<u32>(func_08B62344(game, 0x548u));
     func_088FCA30(game, pointer_cast<Object_088FC794>(block), first, second, 1u);
-    block->f0 = 0x08CC51A8u;
+    block->f0 = pointer_cast<Object_08BBD564_answer>(methods_08CC51A8);
     local_0 = block;
     const Ptr<Object_08BBD564> counter = static_cast<u32>(func_08B62344(game, 0x10u));
     counter->f4 = 1u;
-    counter->f0 = 0x08CC51B8u;
+    counter->f0 = methods_08CC51B8;
     counter->f8 = 1u;
     counter->fC = block;
     local_4 = counter;
@@ -58,8 +61,8 @@ GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, Ptr<Object_088FBC1C> 
     if (old_block != 0u) release_counted(game, old_block);
     const Ptr<Object_088FBC1C_result> object = self->f10;
 
-    const u32 pair_high = word(game, 0x08C8A4E4u);
-    const u32 pair_low = word(game, 0x08C8A4E0u);
+    const u32 pair_high = g_08C8A4E4;
+    const u32 pair_low = method_08C8A4E0[0u];
     put(game, frame.at(0xCu), pair_high);
     put(game, frame.at(8u), pair_low);
     const u64 member = func_08BBC08C(game, frame.at(8u));
@@ -87,7 +90,7 @@ GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, Ptr<Object_088FBC1C> 
         const Ptr<Object_088FD0F0_slot> slot = owner + 0x34u;
         if (shared != 0u) count_up(game, shared + 4u);
         const Ptr<Object_08BBD154> node = static_cast<u32>(func_08B62344(game, 0x14u));
-        node->f0 = 0x08CC51D0u;
+        node->f0 = methods_08CC51D0;
         node->f4 = target;
         node->f8 = shared;
         if (shared != 0u) count_up(game, shared + 4u);
@@ -103,13 +106,13 @@ GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, Ptr<Object_088FBC1C> 
                 slot->f0 = 0u;
                 slot->f0 = node;
             }
-            if (u8_at(game, 0x08D761B8u) == 0u) {
-                if (static_cast<u32>(func_08B6441C(game, 0x08D761B8u)) != 0u) {
-                    put(game, 0x08D76498u, 0x08CC51E8u);
-                    func_08B64494(game, 0x08D761B8u);
+            if (u8_at(game, &g_08D761B8) == 0u) {
+                if (static_cast<u32>(func_08B6441C(game, &g_08D761B8)) != 0u) {
+                    g_08D76498 = methods_08CC51E8;
+                    func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D761B8));
                 }
             }
-            slot->f4 = 0x08D76498u;
+            slot->f4 = &g_08D76498;
         }
         if (shared != 0u) release_counted(game, shared);
     }

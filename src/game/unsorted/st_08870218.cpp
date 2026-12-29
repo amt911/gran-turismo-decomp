@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08870218 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/shared.hpp"
@@ -42,7 +45,7 @@ GT_FUNCTION(0x08870218u, func_08870218, Void, (Game &game, Ptr<Object_08870210> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0886CBE8_1> owner = self->fC;
-        self->f0 = 0x08CBF948u;
+        self->f0 = methods_08CBF948;
         const Ptr<Object_08870218_child> child = owner->f80;
         if (child != 0u) {
             call_virtual(game, child, 0x2Cu, {child});
@@ -54,7 +57,7 @@ GT_FUNCTION(0x08870218u, func_08870218, Void, (Game &game, Ptr<Object_08870210> 
             self->f10 = 0u;
             self->fC = 0u;
         }
-        self->f0 = 0x08CBF428u;
+        self->f0 = methods_08CBF428;
     }
     func_08B64654(game, self);
 }
@@ -64,14 +67,14 @@ GT_FUNCTION(0x08870218u, func_08870218, Void, (Game &game, Ptr<Object_08870210> 
 GT_FUNCTION(0x08871338u, func_08871338, Void, (Game &game, Ptr<Object_08871338> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CBF9A0u;
+        self->f0 = methods_08CBF9A0;
         const Ptr<u32> next = self->f10;
         if (next != 0u) {
             call_virtual(game, next, 0u, {next, self->fC});
             self->f10 = 0u;
             self->fC = 0u;
         }
-        self->f0 = 0x08CBF428u;
+        self->f0 = methods_08CBF428;
     }
     func_08B64654(game, self);
 }
@@ -120,7 +123,7 @@ GT_FUNCTION(0x088713A4u, func_088713A4, Void, (Game &game, Ptr<Object_08871338> 
 GT_FUNCTION(0x08871908u, func_08871908, Void, (Game &game, Ptr<Object_08871338> self)) {
     GT_FRAME(0x20u);
     func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
-    self->f0 = 0x08CBF9A0u;
+    self->f0 = methods_08CBF9A0;
     const Ptr<Object_088713A4_bound_holder> block = static_cast<u32>(func_08B62344(game, 0x70u));
     block->f0 = 0u;
     const Ptr<Object_08871794_a2> first_part = address_of(block->f4);
@@ -137,12 +140,12 @@ GT_FUNCTION(0x08871908u, func_08871908, Void, (Game &game, Ptr<Object_08871338> 
     third_part->f4 = 1.0f;
     first_part->f20 |= 4u;
     self->fC = block;
-    const Ptr<s8> guard = 0x08D75370u;
-    const Ptr<u32> shared = 0x08D7537Cu;
+    const Ptr<s8> guard = &g_08D75370;
+    const Ptr<u32> shared = &g_08D7537C;
     const s32 initialised = *guard;
     if (initialised != 0) {
     } else if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        *shared = 0x08CBF9C8u;
+        *shared = methods_08CBF9C8;
         func_08B64494(game, pointer_cast<Object_08B64494>(guard));
     }
     self->f10 = shared;
@@ -153,17 +156,17 @@ GT_FUNCTION(0x08871908u, func_08871908, Void, (Game &game, Ptr<Object_08871338> 
 GT_FUNCTION(0x08872150u, func_08872150, Void, (Game &game, Ptr<Object_08872150> self)) {
     {
         GT_FRAME(0x10u);
-        self->fC.f0 = 0x08CBFA2Cu;
-        self->f0.x = float_of(0x08CBFA00u);
+        self->fC.f0 = pointer_cast<Object_08872548_table>(methods_08CBFA2C);
+        self->f0.x = float_of(methods_08CBFA00);
         const Ptr<u32> owned = self->f5C.f4;
         if (owned != 0u) {
             call_virtual(game, owned, 0u, {owned, self->f5C.f0});
             self->f5C.f4 = 0u;
             self->f5C.f0 = 0u;
         }
-        self->fC.f0 = 0x08CD7310u;
+        self->fC.f0 = pointer_cast<Object_08872548_table>(methods_08CD7310);
         func_08AF484C(game, self + 0xCu);
-        self->f0.x = float_of(0x08CBF428u);
+        self->f0.x = float_of(methods_08CBF428);
     }
     func_08B64654(game, self);
 }
@@ -241,7 +244,7 @@ GT_FUNCTION(0x088728C0u, func_088728C0, Void, (Game &game, Ptr<Object_08872054> 
 GT_FUNCTION(0x08873194u, func_08873194, Void, (Game &game, Ptr<Object_08872150> self, u32 a1, Ptr<u8> source)) {
     const u32 enabled = a1 & 0xFFu;
     GT_FRAME(0x20u);
-    const u32 empty_string = 0x08D75298u;
+    const u32 empty_string = data_08D75298;
     const Ptr<Object_08872548> object = self->f5C.f0;
     object->f100 = with_bit_field(object->f100, enabled, 1u, 1u);
     if (source != 0u && *source != 0u) {

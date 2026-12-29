@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
@@ -17,7 +18,7 @@ void vector_reserve_scaled(Game &game, u32 self, u32 count, u32 shift, u32 inver
                            u32 copy, u32 destroy) {
     GT_FRAME(0x30u);
     if (maximum < count) {
-        (void)func_08B5ADDC(game, 0x08CB4AECu);
+        (void)func_08B5ADDC(game, text_08CB4AEC);
         return;
     }
     const u32 begin = word(game, self);

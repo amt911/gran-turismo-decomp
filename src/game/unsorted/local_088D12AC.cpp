@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CA1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/088F.hpp"
@@ -90,11 +92,11 @@ GT_FUNCTION(0x088D12ACu, func_088D12AC, Void, (Game &game, Ptr<Object_0888C228_1
 GT_FUNCTION(0x088FBE8Cu, func_088FBE8C, Word, (Game &game, u32 mode, u32 selector)) {
     GT_FRAME(0x10u);
     static constexpr Registration kChain[5] = {
-        {0x08B9BFC0u, 0x08B9BF48u, 0x08CA0D30u},
-        {0x08B9BED0u, 0x08B9BFC0u, 0x08CA0D3Cu},
-        {0x08BB9194u, 0x08B9BF48u, 0x08CA0D58u},
-        {0x08BBD4A4u, 0x08B9BF48u, 0x08CA0D64u},
-        {0x08BBD42Cu, 0x08BBD4A4u, 0x08CA0D70u}};
+        {0x08B9BFC0u, 0x08B9BF48u, text_08CA0D30},
+        {0x08B9BED0u, 0x08B9BFC0u, text_08CA0D3C},
+        {0x08BB9194u, 0x08B9BF48u, text_08CA0D58},
+        {0x08BBD4A4u, 0x08B9BF48u, text_08CA0D64},
+        {0x08BBD42Cu, 0x08BBD4A4u, text_08CA0D70}};
     return register_chain(game, kChain, mode, selector);
 }
 
@@ -102,11 +104,11 @@ GT_FUNCTION(0x088FBE8Cu, func_088FBE8C, Word, (Game &game, u32 mode, u32 selecto
 GT_FUNCTION(0x089004E4u, func_089004E4, Word, (Game &game, u32 mode, u32 selector)) {
     GT_FRAME(0x10u);
     static constexpr Registration kChain[5] = {
-        {0x08B9BFC0u, 0x08B9BF48u, 0x08CA1264u},
-        {0x08B9BED0u, 0x08B9BFC0u, 0x08CA1270u},
-        {0x08BB9194u, 0x08B9BF48u, 0x08CA128Cu},
-        {0x08BBD4A4u, 0x08B9BF48u, 0x08CA1298u},
-        {0x08BBD42Cu, 0x08BBD4A4u, 0x08CA12A4u}};
+        {0x08B9BFC0u, 0x08B9BF48u, text_08CA1264},
+        {0x08B9BED0u, 0x08B9BFC0u, text_08CA1270},
+        {0x08BB9194u, 0x08B9BF48u, text_08CA128C},
+        {0x08BBD4A4u, 0x08B9BF48u, text_08CA1298},
+        {0x08BBD42Cu, 0x08BBD4A4u, text_08CA12A4}};
     return register_chain(game, kChain, mode, selector);
 }
 
@@ -114,11 +116,11 @@ GT_FUNCTION(0x089004E4u, func_089004E4, Word, (Game &game, u32 mode, u32 selecto
 GT_FUNCTION(0x08906670u, func_08906670, Word, (Game &game, u32 mode, u32 selector)) {
     GT_FRAME(0x10u);
     static constexpr Registration kChain[5] = {
-        {0x08B9BFC0u, 0x08B9BF48u, 0x08CA166Cu},
-        {0x08B9BED0u, 0x08B9BFC0u, 0x08CA1678u},
-        {0x08BB9194u, 0x08B9BF48u, 0x08CA1694u},
-        {0x08BBD4A4u, 0x08B9BF48u, 0x08CA16A0u},
-        {0x08BBD42Cu, 0x08BBD4A4u, 0x08CA16ACu}};
+        {0x08B9BFC0u, 0x08B9BF48u, text_08CA166C},
+        {0x08B9BED0u, 0x08B9BFC0u, text_08CA1678},
+        {0x08BB9194u, 0x08B9BF48u, text_08CA1694},
+        {0x08BBD4A4u, 0x08B9BF48u, text_08CA16A0},
+        {0x08BBD42Cu, 0x08BBD4A4u, text_08CA16AC}};
     return register_chain(game, kChain, mode, selector);
 }
 

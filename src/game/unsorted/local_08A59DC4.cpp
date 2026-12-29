@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08B2.hpp"
@@ -84,7 +85,7 @@ GT_FUNCTION(0x08B218A4u, func_08B218A4, Word, (Game &game, Ptr<Object_08B218A4> 
 GT_FUNCTION(0x08B5DF1Cu, func_08B5DF1C, Word, (Game &game)) {
     GT_FRAME(0x10u);
     func_08B5DE48(game);
-    return 0x08D726D8u;
+    return &g_08D726D8;
 }
 
 // Fills `count` float slots from `out` on with the float at `source`.

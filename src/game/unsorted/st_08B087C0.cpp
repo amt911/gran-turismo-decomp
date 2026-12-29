@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B087C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
@@ -101,7 +103,7 @@ GT_FUNCTION(0x08B09178u, func_08B09178, Word, (Game &game, Ptr<Object_08B09178> 
 GT_FUNCTION(0x08B09FA0u, func_08B09FA0, Word, (Game &game, Ptr<Object_08B09B5C> first, u32 second)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_088D4768_1, buffer, 0x20u);
-    if (word(game, 0x08D47348u) == 0u) return 0x08D40000u;
+    if (g_08D47348 == 0u) return 0x08D40000u;
     func_08B09F98(game, &buffer);
     func_08B09B5C(game, first, second, &buffer);
     const u32 request = frame.at(0u);
@@ -119,10 +121,10 @@ GT_FUNCTION(0x08B09FA0u, func_08B09FA0, Word, (Game &game, Ptr<Object_08B09B5C> 
 // Under the lock at 0x08D473E8, asks the object at (*self)+0x110 about a kind a1 (0 = the default kind at 0x08CE0A24): kind 2
 // answers whether virtual +0x9C is non-null, kind 5 returns virtual +0x9C if virtual +0x18 says 5, anything else 0.
 GT_FUNCTION(0x08B0A83Cu, func_08B0A83C, Word, (Game &game, Ptr<Object_08B0A83C> self, u32 kind)) {
-    const u32 mutex = 0x08D473E8u;
+    const u32 mutex = &g_08D473E8;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, mutex);
-    if (kind == 0u) kind = word(game, 0x08CE0A24u);
+    if (kind == 0u) kind = g_08CE0A24;
     const u32 object = self->f0->f110;
     u32 result = 0u;
     if (object != 0u) {

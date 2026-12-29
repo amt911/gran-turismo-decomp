@@ -1,4 +1,10 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08C8D.hpp"
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CA7.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08CF5.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/089D.hpp"
@@ -21,55 +27,55 @@ struct ScriptEntry {
 };
 
 constexpr ScriptEntry kScriptEntries1[] = {
-    {0x08CF50F4u, 0x08C8CD90u, 0x08CA67CCu},
-    {0x08CF50E4u, 0x08C8CD88u, 0x08CA67D8u},
-    {0x08CF50D4u, 0x08C8CD80u, 0x08CA67E4u},
-    {0x08CF50C4u, 0x08C8CD78u, 0x08CA67F8u},
-    {0x08CF50B4u, 0x08C8CD70u, 0x08CA6804u},
-    {0x08CF50A4u, 0x08C8CD68u, 0x08CA6810u},
-    {0x08CF5094u, 0x08C8CD60u, 0x08CA6820u},
-    {0x08CF5084u, 0x08C8CD58u, 0x08CA682Cu},
-    {0x08CF5074u, 0x08C8CD50u, 0x08CA6838u},
-    {0x08CF5064u, 0x08C8CD48u, 0x08CA6848u},
-    {0x08CF5054u, 0x08C8CD40u, 0x08CA6850u},
-    {0x08CF5044u, 0x08C8CD38u, 0x08CA6858u},
-    {0x08CF5034u, 0x08C8CD30u, 0x08CA686Cu},
-    {0x08CF5024u, 0x08C8CD28u, 0x08CA687Cu},
-    {0x08CF5014u, 0x08C8CD20u, 0x08CA6890u},
-    {0x08CF5004u, 0x08C8CD18u, 0x08CA68A4u},
-    {0x08CF4FF4u, 0x08C8CD10u, 0x08CA68B4u},
-    {0x08CF4FE4u, 0x08C8CD08u, 0x08CA68C4u},
-    {0x08CF4FD4u, 0x08C8CD00u, 0x08CA68D0u},
-    {0x08CF4FC4u, 0x08C8CCF8u, 0x08CA68DCu},
-    {0x08CF4FB4u, 0x08C8CCF0u, 0x08CA68ECu},
-    {0x08CF4FA4u, 0x08C8CCE8u, 0x08CA68FCu},
-    {0x08CF4F94u, 0x08C8CCE0u, 0x08CA690Cu},
+    {data_08CF50F4, method_08C8CD90, text_08CA67CC},
+    {data_08CF50E4, method_08C8CD88, text_08CA67D8},
+    {data_08CF50D4, method_08C8CD80, text_08CA67E4},
+    {data_08CF50C4, method_08C8CD78, text_08CA67F8},
+    {data_08CF50B4, method_08C8CD70, text_08CA6804},
+    {data_08CF50A4, method_08C8CD68, text_08CA6810},
+    {data_08CF5094, method_08C8CD60, text_08CA6820},
+    {data_08CF5084, method_08C8CD58, text_08CA682C},
+    {data_08CF5074, method_08C8CD50, text_08CA6838},
+    {data_08CF5064, method_08C8CD48, text_08CA6848},
+    {data_08CF5054, method_08C8CD40, text_08CA6850},
+    {data_08CF5044, method_08C8CD38, text_08CA6858},
+    {data_08CF5034, method_08C8CD30, text_08CA686C},
+    {data_08CF5024, method_08C8CD28, text_08CA687C},
+    {data_08CF5014, method_08C8CD20, text_08CA6890},
+    {data_08CF5004, method_08C8CD18, text_08CA68A4},
+    {data_08CF4FF4, method_08C8CD10, text_08CA68B4},
+    {data_08CF4FE4, method_08C8CD08, text_08CA68C4},
+    {data_08CF4FD4, method_08C8CD00, text_08CA68D0},
+    {data_08CF4FC4, method_08C8CCF8, text_08CA68DC},
+    {data_08CF4FB4, method_08C8CCF0, text_08CA68EC},
+    {data_08CF4FA4, method_08C8CCE8, text_08CA68FC},
+    {data_08CF4F94, method_08C8CCE0, text_08CA690C},
 };
 
 constexpr ScriptEntry kScriptEntries2[] = {
-    {0x08CF55DCu, 0x08C8D4F8u, 0x08CA761Cu},
-    {0x08CF55CCu, 0x08C8D4F0u, 0x08CA7628u},
-    {0x08CF55BCu, 0x08C8D4E8u, 0x08CA7644u},
-    {0x08CF55ACu, 0x08C8D4E0u, 0x08CA765Cu},
-    {0x08CF559Cu, 0x08C8D4D8u, 0x08CA7664u},
-    {0x08CF558Cu, 0x08C8D4D0u, 0x08CA766Cu},
-    {0x08CF557Cu, 0x08C8D4C8u, 0x08CA7678u},
-    {0x08CF556Cu, 0x08C8D4C0u, 0x08CA7688u},
-    {0x08CF555Cu, 0x08C8D4B8u, 0x08CA7694u},
-    {0x08CF554Cu, 0x08C8D4B0u, 0x08CA76A8u},
-    {0x08CF553Cu, 0x08C8D4A8u, 0x08CA76BCu},
-    {0x08CF552Cu, 0x08C8D4A0u, 0x08CA76CCu},
-    {0x08CF551Cu, 0x08C8D498u, 0x08CA76DCu},
-    {0x08CF550Cu, 0x08C8D490u, 0x08CA76ECu},
-    {0x08CF54FCu, 0x08C8D488u, 0x08CA76FCu},
-    {0x08CF54ECu, 0x08C8D480u, 0x08CA7708u},
-    {0x08CF54DCu, 0x08C8D478u, 0x08CA7714u},
-    {0x08CF54CCu, 0x08C8D470u, 0x08CA771Cu},
-    {0x08CF54BCu, 0x08C8D468u, 0x08CA7724u},
-    {0x08CF54ACu, 0x08C8D460u, 0x08CA7734u},
-    {0x08CF549Cu, 0x08C8D458u, 0x08CA7744u},
-    {0x08CF548Cu, 0x08C8D450u, 0x08CA7750u},
-    {0x08CF547Cu, 0x08C8D448u, 0x08CA7760u},
+    {data_08CF55DC, method_08C8D4F8, text_08CA761C},
+    {data_08CF55CC, method_08C8D4F0, text_08CA7628},
+    {data_08CF55BC, method_08C8D4E8, text_08CA7644},
+    {data_08CF55AC, method_08C8D4E0, text_08CA765C},
+    {data_08CF559C, method_08C8D4D8, text_08CA7664},
+    {data_08CF558C, method_08C8D4D0, text_08CA766C},
+    {data_08CF557C, method_08C8D4C8, text_08CA7678},
+    {data_08CF556C, method_08C8D4C0, text_08CA7688},
+    {data_08CF555C, method_08C8D4B8, text_08CA7694},
+    {data_08CF554C, method_08C8D4B0, text_08CA76A8},
+    {data_08CF553C, method_08C8D4A8, text_08CA76BC},
+    {data_08CF552C, method_08C8D4A0, text_08CA76CC},
+    {data_08CF551C, method_08C8D498, text_08CA76DC},
+    {data_08CF550C, method_08C8D490, text_08CA76EC},
+    {data_08CF54FC, method_08C8D488, text_08CA76FC},
+    {data_08CF54EC, method_08C8D480, text_08CA7708},
+    {data_08CF54DC, method_08C8D478, text_08CA7714},
+    {data_08CF54CC, method_08C8D470, text_08CA771C},
+    {data_08CF54BC, method_08C8D468, text_08CA7724},
+    {data_08CF54AC, method_08C8D460, text_08CA7734},
+    {data_08CF549C, method_08C8D458, text_08CA7744},
+    {data_08CF548C, method_08C8D450, text_08CA7750},
+    {data_08CF547C, method_08C8D448, text_08CA7760},
 };
 
 u32 registration_mode(u32 mode, u32 tag, bool &unregistering) {
@@ -109,15 +115,15 @@ GT_FUNCTION(0x089CCAA4u, func_089CCAA4, Word, (Game &game, u32 mode, u32 tag)) {
     if (answer == 0xFFFFu) return answer;
     Frame frame(game, 0xD0u);
     if (unregistering) {
-        func_08B28DC4(game, 0x08CF510Cu);
+        func_08B28DC4(game, &g_08CF510C);
         frame.close();
-        return func_08B28DC4(game, 0x08CF5134u);
+        return func_08B28DC4(game, &g_08CF5134);
     }
-    func_08B28DCC(game, 0x08CF5134u);
-    func_08B28DCC(game, 0x08CF510Cu);
-    func_08A92114(game, 0x08CF4F78u, 0x08CA67C0u, 0x1D0u, 0x089CC8A4u, 0x089D3CB0u, 0x089CC8C8u);
-    func_08B2095C(game, 0x08CF5104u, 0x08C8CCC4u, 2u);
-    func_0897D534(game, 0x08CF4F68u, 0x08CA67C0u, 0x089D0B80u, 0x089D0398u);
+    func_08B28DCC(game, &g_08CF5134);
+    func_08B28DCC(game, &g_08CF510C);
+    func_08A92114(game, &g_08CF4F78, text_08CA67C0, 0x1D0u, 0x089CC8A4u, 0x089D3CB0u, 0x089CC8C8u);
+    func_08B2095C(game, &g_08CF5104, data_08C8CCC4, 2u);
+    func_0897D534(game, &g_08CF4F68, text_08CA67C0, 0x089D0B80u, 0x089D0398u);
     return register_scripts(game, frame, with_words<func_08C02424>, 0xB0u, kScriptEntries1, 23u);
 }
 
@@ -130,13 +136,13 @@ GT_FUNCTION(0x089DFAD4u, func_089DFAD4, Word, (Game &game, u32 mode, u32 tag)) {
     Frame frame(game, 0xD0u);
     if (unregistering) {
         frame.close();
-        return func_08B28DC4(game, 0x08CF55FCu);
+        return func_08B28DC4(game, &g_08CF55FC);
     }
-    func_08B28DCC(game, 0x08CF55FCu);
-    func_08A92114(game, 0x08CF5460u, 0x08CA7610u, 0x230u, 0x089DF9F8u, 0x089E2DA4u, 0x089DFA1Cu);
-    func_08B2095C(game, 0x08CF55F4u, 0x08C8D42Cu, 2u);
-    func_08B2095C(game, 0x08CF55ECu, 0x08C8D41Cu, 2u);
-    func_0897D534(game, 0x08CF5450u, 0x08CA7610u, 0x089E2F68u, 0x089E2F24u);
+    func_08B28DCC(game, &g_08CF55FC);
+    func_08A92114(game, &g_08CF5460, text_08CA7610, 0x230u, 0x089DF9F8u, 0x089E2DA4u, 0x089DFA1Cu);
+    func_08B2095C(game, &g_08CF55F4, data_08C8D42C, 2u);
+    func_08B2095C(game, &g_08CF55EC, data_08C8D41C, 2u);
+    func_0897D534(game, &g_08CF5450, text_08CA7610, 0x089E2F68u, 0x089E2F24u);
     return register_scripts(game, frame, with_words<func_08C0800C>, 0xB0u, kScriptEntries2, 23u);
 }
 

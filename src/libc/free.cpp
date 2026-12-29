@@ -4,6 +4,8 @@
 // otherwise returns the block to the allocator that memalign (0x08B35840, malloc's core) carves it
 // from, under the same heap mutex, and gives a page back once none of its slots is in use; ~1.1
 // million calls on the way to a race. Heap layout: src/libc/page_heap.hpp.
+#include "gt/globals/08C93.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
@@ -23,9 +25,9 @@ namespace {
 // million calls on the way to a race. Heap layout: src/libc/page_heap.hpp.
 
 // From src/libc/page_heap.hpp.
-constexpr u32 kLockObject = 0x08D69278u;  // the heap's mutex object
-constexpr u32 kHeap = 0x08D692A0u;        // the heap state
-constexpr u32 kSlotSizes = 0x08C93B4Cu;   // u16[43]: slot size of each small size class
+constexpr u32 kLockObject = &g_08D69278;  // the heap's mutex object
+constexpr u32 kHeap = data_08D692A0;        // the heap state
+constexpr u32 kSlotSizes = data_08C93B4C;   // u16[43]: slot size of each small size class
 constexpr u32 kSmallClasses = 43u;
 constexpr u32 kPagesWithFree = 0x08u;         // [class]: pages with free slots, by descending address
 constexpr u32 kFullPages = 0xB8u;             // [class]: pages with no free slot

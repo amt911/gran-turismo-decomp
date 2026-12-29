@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089CD910 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC9.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/shared.hpp"
@@ -26,8 +29,8 @@ static u32 destroy_object_with_vectors_573(Game &game, u32 self) {
     GT_FRAME(0x30u);
     const u32 first_vector = self + 0x160u;
     const u32 vectors_end = self + 0x178u;
-    put(game, self, 0x08CC9D60u);
-    put(game, self + 0x38u, 0x08CC9FB8u);
+    put(game, self, methods_08CC9D60);
+    put(game, self + 0x38u, methods_08CC9FB8);
     gt_core_holder_destroy(game, self + 0x188u);
     gt_core_holder_destroy(game, self + 0x184u);
     gt_core_holder_destroy(game, self + 0x180u);
@@ -44,7 +47,7 @@ static u32 destroy_object_with_vectors_573(Game &game, u32 self) {
     gt_core_holder_destroy(game, self + 0x154u);
     const u32 text = word(game, self + 0x150u);
     const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, header);
     }
@@ -57,9 +60,9 @@ static u32 construct_with_target_573(Game &game, u32 self, u32 a1, u32 target, u
     u32 result = 0u;
     GT_FRAME(0x30u);
     func_08965984(game, self, a1, target);
-    put(game, self, 0x08CC9628u);
+    put(game, self, methods_08CC9628);
     put(game, self + 0x24u, target);
-    result = 0x08CC9628u;
+    result = methods_08CC9628;
     if (target != 0u) result = gt_core_object_retain_weak(game, target);
     put_float(game, self + 0x38u, field_38);
     put(game, self + 0x28u, field_28);
@@ -124,7 +127,7 @@ GT_FUNCTION(0x089CDC0Cu, func_089CDC0C, Void, (Game &game, Ptr<Object_0896E9F4_1
         gt_core_holder_destroy(game, &local_4);
         gt_core_holder_destroy(game, &local_C);
     } else {
-        func_08969188(game, &local_0, 0x08CF6ED8u);
+        func_08969188(game, &local_0, &g_08CF6ED8);
         func_089CDA4C(game, self, object, &local_0);
         gt_core_holder_destroy(game, &local_0);
     }
@@ -190,7 +193,7 @@ GT_FUNCTION(0x089D549Cu, func_089D549C, Word, (Game &game, Ptr<Object_089D549C> 
 GT_FUNCTION(0x089D57ACu, func_089D57AC, Void, (Game &game, u32 out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_089D5E8C(game, out, 0x08CF6ED8u);
+        func_089D5E8C(game, out, &g_08CF6ED8);
     }
     func_089D55E4(game, out, source);
 }

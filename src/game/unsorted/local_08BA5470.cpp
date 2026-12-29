@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CB4.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/08C2.hpp"
@@ -55,7 +58,7 @@ GT_FUNCTION(0x08BA5470u, func_08BA5470, Void, (Game &game, Ptr<Object_08BA51C0> 
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
     put(game, frame.at(8u), size);
     // A length error: the callee throws.
-    if (0x3FFFFFFFu - size < count) func_08B5ADDC(game, 0x08CA0570u);
+    if (0x3FFFFFFFu - size < count) func_08B5ADDC(game, text_08CA0570);
     const u32 grow = word(game, size < count ? frame.at(0x10u) : frame.at(8u));
     const u32 capacity = size + grow;
     const bool overflow = capacity < size;
@@ -100,8 +103,8 @@ GT_FUNCTION(0x08C24AECu, func_08C24AEC, Word, (Game &game, Ptr<Object_08C24AEC> 
     u32 bytes = 1u;
     if (size == 0xFFFFFFFFu) {
         // A length error: the callee throws. Should it return, the new size comes from the a0 it was given.
-        func_08B5ADDC(game, 0x08CB09FCu);
-        const u32 left = 0x08CB09FCu;
+        func_08B5ADDC(game, text_08CB09FC);
+        const u32 left = text_08CB09FC;
         bytes = left * 2u;
     } else if (size != 0u) {
         const u32 doubled = size * 2u;
@@ -129,8 +132,8 @@ GT_FUNCTION(0x08C4A4ACu, func_08C4A4AC, Void, (Game &game, Ptr<Object_08C4A4AC> 
     Ptr<Object_08C4A4AC> source = vector;  // where the capacity and the elements are read from
     if (signed_of(count) < 0) {
         // The length error throws. Should it return, the checks go on with the a0 and a1 it leaves.
-        count = call_address(game, 0x08B5ADDCu, {0x08CB4AECu}).a1;
-        source = 0x08CB4AECu;
+        count = call_address(game, 0x08B5ADDCu, {text_08CB4AEC}).a1;
+        source = pointer_cast<Object_08C4A4AC>(text_08CB4AEC);
     }
     const u32 capacity_end = source->f8;
     const u32 begin = source->f0;

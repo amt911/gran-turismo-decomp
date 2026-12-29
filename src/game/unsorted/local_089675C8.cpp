@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8B.hpp"
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
@@ -14,15 +17,15 @@ using namespace structured;
 namespace {
 
 constexpr u32 kDescriptions[71] = {
-    0x08CA24C4u, 0x08CA24CCu, 0x08CA24D8u, 0x08CA24E4u, 0x08CA24F0u, 0x08CA24FCu, 0x08CA2510u, 0x08CA2520u,
-    0x08CA2530u, 0x08CA2540u, 0x08CA2550u, 0x08CA2560u, 0x08CA2570u, 0x08CA2580u, 0x08CA2588u, 0x08CA2594u,
-    0x08CA2598u, 0x08CA259Cu, 0x08CA25A4u, 0x08CA25ACu, 0x08CA25B8u, 0x08CA25C0u, 0x08CA25C8u, 0x08CA25D8u,
-    0x08CA25E8u, 0x08CA25F8u, 0x08CA2608u, 0x08CA2618u, 0x08CA2620u, 0x08CA2628u, 0x08CA2634u, 0x08CA2644u,
-    0x08CA2654u, 0x08CA2664u, 0x08CA2674u, 0x08CA2684u, 0x08CA2694u, 0x08CA26A4u, 0x08CA26B4u, 0x08CA26C4u,
-    0x08CA26D0u, 0x08CA26DCu, 0x08CA26E8u, 0x08CA26F8u, 0x08CA2708u, 0x08CA2714u, 0x08CA2720u, 0x08CA2730u,
-    0x08CA2740u, 0x08CA2754u, 0x08CA2768u, 0x08CA2778u, 0x08CA2784u, 0x08CA2790u, 0x08CA2798u, 0x08CA27A0u,
-    0x08CA27A8u, 0x08CA27B4u, 0x08CA27BCu, 0x08CA27C4u, 0x08CA27D0u, 0x08CA27D8u, 0x08CA27E8u, 0x08CA27FCu,
-    0x08CA2808u, 0x08CA2810u, 0x08CA281Cu, 0x08CA2824u, 0x08CA2830u, 0x08CA283Cu, 0x08CA2848u,
+    text_08CA24C4, text_08CA24CC, text_08CA24D8, text_08CA24E4, text_08CA24F0, text_08CA24FC, text_08CA2510, text_08CA2520,
+    text_08CA2530, text_08CA2540, text_08CA2550, text_08CA2560, text_08CA2570, text_08CA2580, text_08CA2588, data_08CA2594,
+    data_08CA2598, text_08CA259C, text_08CA25A4, text_08CA25AC, text_08CA25B8, text_08CA25C0, text_08CA25C8, text_08CA25D8,
+    text_08CA25E8, text_08CA25F8, text_08CA2608, text_08CA2618, text_08CA2620, text_08CA2628, text_08CA2634, text_08CA2644,
+    text_08CA2654, text_08CA2664, text_08CA2674, text_08CA2684, text_08CA2694, text_08CA26A4, text_08CA26B4, text_08CA26C4,
+    text_08CA26D0, text_08CA26DC, text_08CA26E8, text_08CA26F8, text_08CA2708, text_08CA2714, text_08CA2720, text_08CA2730,
+    text_08CA2740, text_08CA2754, text_08CA2768, text_08CA2778, text_08CA2784, text_08CA2790, text_08CA2798, text_08CA27A0,
+    text_08CA27A8, text_08CA27B4, text_08CA27BC, text_08CA27C4, text_08CA27D0, text_08CA27D8, text_08CA27E8, text_08CA27FC,
+    text_08CA2808, text_08CA2810, text_08CA281C, text_08CA2824, text_08CA2830, text_08CA283C, text_08CA2848,
 };
 
 } // namespace
@@ -46,21 +49,21 @@ GT_FUNCTION(0x089675C8u, func_089675C8, Word, (Game &game, u32 mode, u32 key)) {
     u32 result = 0u;
     constexpr u32 kKey = 0xFFFFu;
     constexpr u32 kEntryCount = 71u;
-    constexpr u32 kFirstEntry = 0x08CF3EE0u;  // the entry structures, stepping down by 0x10
-    constexpr u32 kFirstPair = 0x08C8B85Cu;   // the two-word payloads, stepping down by 8
+    constexpr u32 kFirstEntry = data_08CF3EE0;  // the entry structures, stepping down by 0x10
+    constexpr u32 kFirstPair = method_08C8B85C;   // the two-word payloads, stepping down by 8
     constexpr u32 kFirstSlot = 0x230u;        // where the payload is staged on this frame, stepping down by 8
-    constexpr u32 kRegistry = 0x08CF3A54u;
+    constexpr u32 kRegistry = &g_08CF3A54;
     {
         GT_FRAME(0x250u);
         if (mode == 1u) {
             if (key != kKey) {
                 return kKey;
             }
-            func_08B28DCC(game, 0x08CF3F40u);
-            func_08B28DCC(game, 0x08CF3F18u);
-            func_08B28DCC(game, 0x08CF3EF0u);
-            func_08A92114(game, 0x08CF3A64u, 0x08CA24BCu, 0xF0u, 0x08965B9Cu, 0x0896D650u, 0x08965BC0u);
-            result = func_0897D534(game, kRegistry, 0x08CA24BCu, 0x0896C068u, 0x0896BA78u);
+            func_08B28DCC(game, &g_08CF3F40);
+            func_08B28DCC(game, &g_08CF3F18);
+            func_08B28DCC(game, &g_08CF3EF0);
+            func_08A92114(game, &g_08CF3A64, text_08CA24BC, 0xF0u, 0x08965B9Cu, 0x0896D650u, 0x08965BC0u);
+            result = func_0897D534(game, kRegistry, text_08CA24BC, 0x0896C068u, 0x0896BA78u);
             for (u32 index = 0u; index < kEntryCount; ++index) {
                 const Ptr<Object_089675C8_source> source = kFirstPair - 8u * index;
                 const u32 stage = frame.at(kFirstSlot - 8u * index);
@@ -73,10 +76,10 @@ GT_FUNCTION(0x089675C8u, func_089675C8, Word, (Game &game, u32 mode, u32 key)) {
         if (mode != 0u || key != kKey) {
             return kKey;
         }
-        func_08B28DC4(game, 0x08CF3EF0u);
-        func_08B28DC4(game, 0x08CF3F18u);
+        func_08B28DC4(game, &g_08CF3EF0);
+        func_08B28DC4(game, &g_08CF3F18);
     }
-    return func_08B28DC4(game, 0x08CF3F40u);
+    return func_08B28DC4(game, &g_08CF3F40);
 }
 
 } // namespace gt::game

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A7677C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8F.hpp"
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08C2.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/08A5.hpp"
@@ -25,11 +29,11 @@ GT_FUNCTION(0x08A80D88u, func_08A80D88, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08C28510_2, local_10, 0x10u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, 0x08CB1574u, frame.at(1u));
+    func_08B85EB8(game, text, text_08CB1574, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 data = word(game, frame.at(4u));
     const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, header);
         }
@@ -39,17 +43,17 @@ GT_FUNCTION(0x08A80D88u, func_08A80D88, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B878E8(game, object, 0x08CB1584u, 0x08A80BECu, 0x08A80BECu);
-    const u32 pair_hi = word(game, 0x08C8F1B8u + 4u);
-    const u32 pair_lo = word(game, 0x08C8F1B8u);
+    func_08B878E8(game, object, text_08CB1584, 0x08A80BECu, 0x08A80BECu);
+    const u32 pair_hi = g_08C8F1BC;
+    const u32 pair_lo = method_08C8F1B8[0u];
     local_10.f0 = pair_lo;
     local_10.f4 = pair_hi;
-    func_08C28510(game, object, 0x08CF6FC0u, &local_10);
-    const u32 second_hi = word(game, 0x08C8F1B0u + 4u);
-    const u32 second_lo = word(game, 0x08C8F1B0u);
+    func_08C28510(game, object, table_08CF6FC0, &local_10);
+    const u32 second_hi = g_08C8F1B4;
+    const u32 second_lo = method_08C8F1B0[0u];
     local_8.f0 = second_lo;
     local_8.f4 = second_hi;
-    return func_08C28510(game, object, 0x08CF6F9Cu, &local_8);
+    return func_08C28510(game, object, table_08CF6F9C, &local_8);
 }
 
 } // namespace gt::game

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08958AA0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
@@ -123,7 +125,7 @@ GT_FUNCTION(0x089599F0u, func_089599F0, Float, (Game &game, Ptr<Car> object, flo
             float scaled = psp_mul(weight, sum);
             const Ptr<Object_089599F0_settings> settings = func_08959180(game, object->world, state->f0[0u]);
             const u32 boosted = settings->f77;
-            const float rate = float_at(game, 0x08CF3540u);
+            const float rate = g_08CF3540;
             if (boosted != 0u) scaled = psp_mul(scaled, 5.0f);
             total = total + psp_mul(psp_mul(scaled, rate), float_of(0xBC88AB7Cu));
         }
@@ -163,7 +165,7 @@ GT_FUNCTION(0x0895EB5Cu, func_0895EB5C, Word, (Game &game, Ptr<Car> object)) {
 GT_FUNCTION(0x0895FA54u, func_0895FA54, Void, (Game &game, Ptr<Object_0895FA54> params, u32 a1)) {
     const u32 selector = a1 == 0xFFFFFFFFu ? 0u : a1;
     GT_FRAME(0x10u);
-    const Ptr<Object_0895FA54_table> table = 0x08CDE508u;
+    const Ptr<Object_0895FA54_table> table = pointer_cast<Object_0895FA54_table>(&g_08CDE508);
     const float five_thousandths = float_of(0x3BA3D70Au);
 
     const u32 gears = table->f23;

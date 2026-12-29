@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAE.hpp"
+#include "gt/globals/08CDE.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A4.hpp"
@@ -49,7 +51,7 @@ u32 build_list_08A46598(Game &game, u32 holder, u32 message, u32 table, u32 tabl
 
 // func_08A46598(holder = a0): the list build with 0x08CAE3C4 and the 7 entries at 0x08CDEFA0.
 GT_FUNCTION(0x08A46598u, func_08A46598, Word, (Game &game, Ptr<Object_08A46598> holder)) {
-    return build_list_08A46598(game, holder, 0x08CAE3C4u, 0x08CDEFA0u, 0x08CDEFD8u);
+    return build_list_08A46598(game, holder, text_08CAE3C4, data_08CDEFA0, data_08CDEFD8);
 }
 
 } // namespace gt::game

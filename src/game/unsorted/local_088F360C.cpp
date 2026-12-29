@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/08B7.hpp"
@@ -257,7 +259,7 @@ u32 pick_record_by_priority(Game &game, u32 self, s32 key) {
     const s32 count = static_cast<s32>(word(game, self + 8u));
     s32 cursor = static_cast<s32>(word(game, self + 0xCu));
     if (count > 0) {
-        const u32 table = word(game, 0x08D40A3Cu);
+        const u32 table = g_08D40A3C;
         for (s32 taken = 0; taken < count;) {
             const u32 record = table + static_cast<u32>(cursor) * 0x38u;
             const u32 flags = u8_at(game, record + 4u) & 1u;
@@ -275,7 +277,7 @@ u32 pick_record_by_priority(Game &game, u32 self, s32 key) {
     if (last < static_cast<s32>(first)) {
         return 0xFFFFFFFFu;
     }
-    const u32 table = word(game, 0x08D40A3Cu);
+    const u32 table = g_08D40A3C;
     for (s32 index = static_cast<s32>(first); index <= last; ++index) {
         const u32 record = table + static_cast<u32>(index) * 0x38u;
         const s32 value = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (record + 6u))))));
@@ -452,9 +454,9 @@ void release_shared_members(Game &game, u32 self) {
     {
         GT_FRAME(0x10u);
         u32 holder = word(game, self + 0x44u);
-        put(game, self, 0x08CC6850u);
+        put(game, self, methods_08CC6850);
         if (holder != 0u) release_holder(game, holder);
-        put(game, self, 0x08CC6838u);
+        put(game, self, methods_08CC6838);
         func_08B28DC4(game, self + 0x18u);
         holder = word(game, self + 0x10u);
         if (holder != 0u) release_holder(game, holder);

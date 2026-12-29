@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08C153C8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAC.hpp"
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/08C1.hpp"
@@ -81,7 +85,7 @@ static void erase_range_201(Game &game, u32 tree, u32 first, u32 last, u32 clear
         current = next;
         const u32 text = word(game, node + 0x10u);
         const u32 rep = text - 0xCu;
-        if (rep != 0x08D74FD0u) {
+        if (rep != &g_08D74FD0) {
             const s32 references = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
             if (references <= 0) func_08B8542C(game, rep);
         }
@@ -124,7 +128,7 @@ GT_FUNCTION(0x08C15B68u, func_08C15B68, Word, (Game &game, Ptr<Object_08808D54> 
     func_08A69B3C(game, &name, source);
     const Ptr<Object_08C1486C> object = func_08A5BC20(game, 0x24u, 4u);
     func_08A98220(game, address_of(object->f0), address_of(name));
-    object->f0 = 0x08CD0398u;
+    object->f0 = methods_08CD0398;
     object->f18 = second;
     object->f14 = first;
     object->f20 = field_20;
@@ -163,7 +167,7 @@ GT_FUNCTION(0x08C15FE4u, func_08C15FE4, Word, (Game &game, Ptr<Object_08C15FE4> 
 GT_FUNCTION(0x08C19348u, func_08C19348, Word, (Game &game, u32 length, u32 a1)) {
     const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
     GT_FRAME(0x20u);
-    Ptr<u8> characters = 0x08D74FD0u + 0xCu;
+    Ptr<u8> characters = pointer_cast<u8>(&g_08D74FDC);
     if (length != 0u) {
         const Ptr<Object_08C19348_rep> rep = func_08B8543C(game, length, 0u);
         characters = address_of(rep->fC);
@@ -172,7 +176,7 @@ GT_FUNCTION(0x08C19348u, func_08C19348, Word, (Game &game, u32 length, u32 a1)) 
         } else {
             rep->fC = fill;
         }
-        const u32 terminator = u8_at(game, 0x08CB7430u);
+        const u32 terminator = g_08CB7430;
         rep->f0 = length;
         rep->f8 = 0u;
         characters[length] = terminator;
@@ -207,7 +211,7 @@ GT_FUNCTION(0x08C1ABE0u, func_08C1ABE0, Word, (Game &game, Ptr<Object_08C1ABE0> 
     }
     u32 count = static_cast<u32>(signed_of(end - vector->f0) >> 2);
     if (count == 0x3FFFFFFFu) {
-        count = static_cast<u32>(func_08B5ADDC(game, 0x08CACBB0u));
+        count = static_cast<u32>(func_08B5ADDC(game, text_08CACBB0));
     }
     u32 bytes = 4u;
     if (count != 0u) {

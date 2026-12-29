@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD3.hpp"
+#include "gt/globals/08CD4.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -95,11 +97,11 @@ GT_FUNCTION(0x08C1E78Cu, func_08C1E78C, Word, (Game &game, Ptr<Object_08C1E78C> 
 }
 
 GT_FUNCTION(0x08C248ECu, func_08C248EC, Word, (Game &game, Ptr<Object_08808D54> holder, u32 argument_value, Ptr<Object_08C248EC_2> first_pair, Ptr<Object_08C248EC_3> second_pair)) {
-    return new_registered_object(game, holder, argument_value, first_pair, second_pair, 0x08CD3948u);
+    return new_registered_object(game, holder, argument_value, first_pair, second_pair, methods_08CD3948);
 }
 
 GT_FUNCTION(0x08C2D68Cu, func_08C2D68C, Void, (Game &game, Ptr<Object_08808D54> holder, u32 argument_value, Ptr<Object_08C2D68C_2> first_pair, Ptr<Object_08C2D68C_3> second_pair)) {
-    new_registered_object_void(game, holder, argument_value, first_pair, second_pair, 0x08CD4538u);
+    new_registered_object_void(game, holder, argument_value, first_pair, second_pair, methods_08CD4538);
 }
 
 GT_FUNCTION(0x08C39F94u, func_08C39F94, Word, (Game &game, Ptr<Object_08C1E78C> self, u32 slot, u32 base_pointer)) {

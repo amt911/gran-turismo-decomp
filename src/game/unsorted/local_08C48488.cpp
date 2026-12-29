@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB4.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08C4.hpp"
 #include "gt/types/shared.hpp"
@@ -50,7 +51,7 @@ GT_FUNCTION(0x08C48488u, func_08C48488, Void, (Game &game, Ptr<Object_08AFD994_1
     const Ptr<Object_08AFD524> begin = pointer_cast<Object_08AFD524>(container->f0.f0);
     const u32 count = static_cast<u32>(static_cast<u64>((static_cast<u32>(static_cast<s32>(end - begin) >> 4))) * static_cast<u64>(0xEEEEEEEFu));
     u32 scaled = count;
-    if (count == 0x11111111u) scaled = static_cast<u32>(func_08B5ADDC(game, 0x08CB4AD4u));
+    if (count == 0x11111111u) scaled = static_cast<u32>(func_08B5ADDC(game, text_08CB4AD4));
 
     u32 buffer;
     u32 extent_256;  // frame + 0x10C

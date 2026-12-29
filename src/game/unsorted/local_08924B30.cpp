@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0892.hpp"
@@ -27,10 +30,10 @@ GuestResult call_virtual_v1(Game &game, u32 object, u32 slot, std::initializer_l
 GT_FUNCTION(0x08924B30u, func_08924B30, Void, (Game &game, Ptr<Object_08920E78_1> self, u32 a1, Ptr<Object_0891FC34_3> arg_c, u32 arg_d)) {
     GT_FRAME(0x40u);
     func_08925FE4(game, pointer_cast<Object_08925FE4>(self), a1);
-    self->f0 = 0x08CC5FC0u;
-    constexpr u32 kPlain = 0x08CC61C0u;
-    constexpr u32 kAlt = 0x08CC6150u;
-    constexpr u32 kBase = 0x08CC6198u;
+    self->f0 = methods_08CC5FC0;
+    constexpr u32 kPlain = methods_08CC61C0;
+    constexpr u32 kAlt = methods_08CC6150;
+    constexpr u32 kBase = methods_08CC6198;
     func_089263EC(game, self + 0x10u);
     self->f10.f0 = kPlain;
     func_089263EC(game, self + 0x3Cu);
@@ -55,19 +58,19 @@ GT_FUNCTION(0x08924B30u, func_08924B30, Void, (Game &game, Ptr<Object_08920E78_1
     for (u32 record = 0; record < 3u; ++record) func_08926398(game, address_of(self->f1E0[record + 3u]));
     self->f8 = arg_c;
     self->fC = arg_d;
-    constexpr u32 kText = 0x08CDDC60u;
+    constexpr u32 kText = &g_08CDDC60;
     func_08926488(game, self + 0x10u, kText, 1u);
     func_08926488(game, self + 0x3Cu, kText, 1u);
     func_08926488(game, self + 0xC0u, kText, 1u);
     func_08926488(game, self + 0xECu, kText, 1u);
-    const Ptr<Object_08926488_1> text_b = arg_d == 2u ? 0x08CDDC18u : 0x08CDDC30u;
+    const Ptr<Object_08926488_1> text_b = arg_d == 2u ? (&g_08CDDC18).address : (&g_08CDDC30).address;
     func_08926514(game, address_of(self->f118), text_b, 1u);
     func_08926514(game, address_of(self->f174), text_b, 1u);
     for (u32 record = 0; record < 3u; ++record) {
         const Ptr<Object_08926398> first = address_of(self->f1E0[record]);
-        call_virtual_v1(game, first, 8u, {first, 0x08CDDC00u, 1u});
+        call_virtual_v1(game, first, 8u, {first, data_08CDDC00, 1u});
         const Ptr<Object_08926398> second = address_of(self->f1E0[record + 3u]);
-        call_virtual_v1(game, second, 8u, {second, 0x08CDDBE8u, 1u});
+        call_virtual_v1(game, second, 8u, {second, data_08CDDBE8, 1u});
     }
     const Ptr<Object_089248A8_result> block = address_of(self->f1D0);
     block->f0 = 0u;

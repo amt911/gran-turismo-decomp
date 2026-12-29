@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B2811C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C93.hpp"
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08B3.hpp"
@@ -40,7 +44,7 @@ static void emit_literal_856(Runtime &rt, AllegrexContext &ctx, u32 compressor, 
 
 // True when the 64-bit value hi:lo is below the unsigned 64-bit entry at `offset` of the table at 0x08C93940.
 static bool below_pair_856(Runtime &rt, u32 hi, u32 lo, u32 offset) {
-    const u32 entry = 0x08C93940u + offset;
+    const u32 entry = data_08C93940 + offset;
     const u32 high = word(rt, entry + 4u);
     if (hi < high) return true;
     return high == hi && lo < word(rt, entry);
@@ -60,7 +64,7 @@ using namespace st_08B2811C;
 GT_FUNCTION(0x08B29070u, func_08B29070, Word, (Game &game, u32 lo, u32 hi)) {
     u32 result;
     if (hi == 0u) {
-        const Ptr<Object_08B29070_table> table = 0x08C93A00u;
+        const Ptr<Object_08B29070_table> table = &g_08C93A00;
         if (lo < table->f14) {
             if (lo < 100u) result = lo >= 10u ? 1u : 0u;
             else if (lo >= 10000u) result = 4u;
@@ -89,7 +93,7 @@ GT_FUNCTION(0x08B29070u, func_08B29070, Word, (Game &game, u32 lo, u32 hi)) {
 GT_FUNCTION(0x08B29E00u, func_08B29E00, Word, (Game &game, u32 crc, Ptr<u8> a1, u32 a2)) {
     const u32 end = a1 + a2;
     for (u32 cursor = a1; cursor != end; ++cursor) {
-        crc = word(game, 0x08CD9E88u + (u32(*Ptr<u8>{cursor}) ^ (crc >> 24)) * 4u) ^ (crc << 8);
+        crc = word(game, data_08CD9E88 + (u32(*Ptr<u8>{cursor}) ^ (crc >> 24)) * 4u) ^ (crc << 8);
     }
     return crc;
 }
@@ -101,12 +105,12 @@ GT_FUNCTION(0x08B2B06Cu, func_08B2B06C, Word, (Game &game, Ptr<u32>, u32 a1, u32
 
 // Sets the vtable of object a0 and pushes its link at +4 onto the list headed at 0x08D773F4.
 GT_FUNCTION(0x08B2B3F8u, func_08B2B3F8, Void, (Game &game, Ptr<Object_08B2B080> object)) {
-    object->f0 = 0x08CDA6C0u;
+    object->f0 = methods_08CDA6C0;
     const Ptr<Object_08B2B3F8_link> link = address_of(object->f4);
-    const u32 head = word(game, 0x08D773F4u);
+    const u32 head = g_08D773F4;
     link->f4 = object;
     object->f4.f0 = head;
-    put(game, 0x08D773F4u, link);
+    g_08D773F4 = link;
 }
 
 // Calls 0x08B2B434(1, 0xFFFF).

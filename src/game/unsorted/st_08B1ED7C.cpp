@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B1ED7C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D69.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
@@ -32,16 +33,16 @@ GT_FUNCTION(0x08B1ED7Cu, func_08B1ED7C, Word, (Game &game, Ptr<Object_08B1ED7C> 
 // unregisters the three entries 0x08D690FC, 0x08D69110 and 0x08D69124 through 0x08B2EE2C.
 // The last call is a tail call; the `lui` that builds the flag address leaves 0x08D70000 in v0 when it is clear.
 GT_FUNCTION(0x08B3252Cu, func_08B3252C, Word, (Game &game, Ptr<Object_08B31950> self)) {
-    const u32 enabled = u8_at(game, 0x08D6916Cu);
+    const u32 enabled = g_08D6916C;
     {
         GT_FRAME(0x10u);
         if (enabled == 0u) return 0x08D70000u;
         func_08B324CC(game, self);
         func_08B322A0(game);
-        func_08B2EE2C(game, 0x08D690FCu);
-        func_08B2EE2C(game, 0x08D69110u);
+        func_08B2EE2C(game, &g_08D690FC);
+        func_08B2EE2C(game, &g_08D69110);
     }
-    return func_08B2EE2C(game, 0x08D69124u);
+    return func_08B2EE2C(game, &g_08D69124);
 }
 
 } // namespace gt::game

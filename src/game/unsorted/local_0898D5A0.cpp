@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
@@ -34,14 +37,14 @@ void release_vector(Game &game, u32 vec) {
 // 0x0898D5A0 (a0 = this): the vtable pair, two list nodes and two vectors released, then the tail work on this + 0xF0 and this.
 GT_FUNCTION(0x0898D5A0u, func_0898D5A0, Word, (Game &game, Ptr<Object_08969B48> self)) {
     GT_FRAME(0x30u);
-    const u32 sentinel = 0x08D74FD0u;
+    const u32 sentinel = &g_08D74FD0;
     const u32 scratch = frame.at(0u) + 0x3u;
     const u32 link = self->f1F4;
-    self->f0 = 0x08CBC030u;
-    self->f38.f0 = 0x08CBC26Cu;
+    self->f0 = methods_08CBC030;
+    self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
     release_list_node(game, link, sentinel, scratch);
     gt_core_holder_destroy(game, address_of(self->f1E0));
-    self->f38.fB8 = float_of(0x08CCE158u);
+    self->f38.fB8 = float_of(methods_08CCE158);
     const Ptr<Object_0898D5A0_vec_a> vec_a = address_of(self->f1D4);
     func_08BEEA84(game, vec_a->f0, vec_a->f4);
     release_vector(game, vec_a);

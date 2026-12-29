@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A5A3DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -15,7 +18,7 @@ using namespace structured;
 // Calls 0x08A5A2FC on the object held in the global at 0x08CF6EB4.
 GT_FUNCTION(0x08A5A3DCu, func_08A5A3DC, Word, (Game &game)) {
       // left in v0 for the callee
-    return func_08A5A2FC(game, word(game, 0x08CF6EB4u));
+    return func_08A5A2FC(game, g_08CF6EB4);
 }
 
 // Calls 0x08A5A4E8 with the fixed arguments (1, 0xFFFF).
@@ -53,12 +56,12 @@ GT_FUNCTION(0x08A5D0B0u, func_08A5D0B0, Word, (Game &game)) {
 // Calls 0x08A5D0BC on the object held in the global at 0x08CFF17C.
 GT_FUNCTION(0x08A5D184u, func_08A5D184, Word, (Game &game)) {
       // left in v0 for the callee
-    return func_08A5D0BC(game, word(game, 0x08CFF17Cu));
+    return func_08A5D0BC(game, g_08CFF17C);
 }
 
 // Tells whether the field at +0xC of the object (argument 0) differs from the global at 0x08CF6FDC.
 GT_FUNCTION(0x08A5D4F4u, func_08A5D4F4, Word, (Game &game, Ptr<Object_08838DA8_1> object)) {
-    return object->fC != word(game, 0x08CF6FDCu) ? 1u : 0u;
+    return object->fC != g_08CF6FDC ? 1u : 0u;
 }
 
 // Destructor of the object (argument 0): sets its vtable, drops the weak reference at +0x10, clears +0xC and runs 0x08A5BB5C.
@@ -66,7 +69,7 @@ GT_FUNCTION(0x08A5D684u, func_08A5D684, Word, (Game &game, Ptr<Object_08A5D544> 
     {
         GT_FRAME(0x10u);
         const u32 block = object->f10;
-        object->f0 = 0x08CD2578u;
+        object->f0 = methods_08CD2578;
         if (block != 0u) gt_core_object_release_weak(game, block);
         func_08A69D68(game, address_of(object->fC));
     }
@@ -81,7 +84,7 @@ GT_FUNCTION(0x08A5DBC4u, func_08A5DBC4, Word, (Game &game)) {
 // Calls 0x08A5F0A4 on the object held in the global at 0x08CFF19C.
 GT_FUNCTION(0x08A5F244u, func_08A5F244, Word, (Game &game)) {
       // left in v0 for the callee
-    return func_08A5F0A4(game, word(game, 0x08CFF19Cu));
+    return func_08A5F0A4(game, g_08CFF19C);
 }
 
 } // namespace gt::game

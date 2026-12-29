@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A3ACDC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08CAD.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08A4.hpp"
@@ -34,7 +38,7 @@ GT_FUNCTION(0x08A3ACDCu, MMusic_pause, Word, (Game &game, u32, u32 second, u32 m
 
 // Tail call to 0x08A3B5CC with the global word at 0x08CF67A0.
 GT_FUNCTION(0x08A3B8B8u, func_08A3B8B8, Word, (Game &game)) {
-    return func_08A3B5CC(game, word(game, 0x08CF67A0u));
+    return func_08A3B5CC(game, g_08CF67A0);
 }
 
 // Tail call to 0x08A3CBE4(1, 0xFFFF).
@@ -44,7 +48,7 @@ GT_FUNCTION(0x08A3CC34u, func_08A3CC34, Word, (Game &game)) {
 
 // Tail call to 0x08A3D1D0 with the global word at 0x08CF67BC.
 GT_FUNCTION(0x08A3D388u, func_08A3D388, Word, (Game &game)) {
-    return func_08A3D1D0(game, word(game, 0x08CF67BCu));
+    return func_08A3D1D0(game, g_08CF67BC);
 }
 
 // Tail call to 0x08A3D788(1, 0xFFFF).
@@ -54,7 +58,7 @@ GT_FUNCTION(0x08A3D7D8u, func_08A3D7D8, Word, (Game &game)) {
 
 // Tail call to 0x08A3DC54 with the global word at 0x08CF67DC.
 GT_FUNCTION(0x08A3DE10u, func_08A3DE10, Word, (Game &game)) {
-    return func_08A3DC54(game, word(game, 0x08CF67DCu));
+    return func_08A3DC54(game, g_08CF67DC);
 }
 
 // Script native (mode a0, value a1): returns 0xFFFF unless value is 0xFFFF; mode 1 registers four classes with
@@ -64,19 +68,19 @@ GT_FUNCTION(0x08A3ED98u, func_08A3ED98, Void, (Game &game, u32 mode, u32 value))
     GT_FRAME(0x20u);
     if (mode != 1u) {
         if (mode != 0u || value != 0xFFFFu) return;
-        const u32 word_value = word(game, 0x08CF6848u);
+        const u32 word_value = g_08CF6848;
         const u32 object = word_value - 0xCu;
-        if (object == 0x08D74FD0u) return;
+        if (object == &g_08D74FD0) return;
         if (signed_of(func_08B60804(game, word_value - 4u, 0xFFFFFFFFu)) > 0) return;
         func_08B8542C(game, object);
         return;
     }
     if (value != 0xFFFFu) return;
-    func_08A92114(game, 0x08CF682Cu, 0x08CADA04u, 0x98u, 0x08A3E9B0u, 0x08A40940u, 0x08A3E9D4u);
-    func_08A92114(game, 0x08CF6814u, 0x08CADA18u, 0x38u, 0x08A3EA68u, 0x08A40850u, 0x08A3EA8Cu);
-    func_08A92114(game, 0x08CF67FCu, 0x08CADA2Cu, 0x108u, 0x08A3EB20u, 0x08A40640u, 0x08A3EB44u);
-    func_08A92114(game, 0x08CF67E4u, 0x08CADA3Cu, 0x10Cu, 0x08A3EBE0u, 0x08A40518u, 0x08A3EC04u);
-    func_08B85EB8(game, 0x08CF6848u, 0x08C8E804u, frame.at(0x1u));
+    func_08A92114(game, &g_08CF682C, text_08CADA04, 0x98u, 0x08A3E9B0u, 0x08A40940u, 0x08A3E9D4u);
+    func_08A92114(game, &g_08CF6814, text_08CADA18, 0x38u, 0x08A3EA68u, 0x08A40850u, 0x08A3EA8Cu);
+    func_08A92114(game, &g_08CF67FC, text_08CADA2C, 0x108u, 0x08A3EB20u, 0x08A40640u, 0x08A3EB44u);
+    func_08A92114(game, &g_08CF67E4, text_08CADA3C, 0x10Cu, 0x08A3EBE0u, 0x08A40518u, 0x08A3EC04u);
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&g_08CF6848), table_08C8E804, frame.at(0x1u));
 }
 
 // Tail call to 0x08A3ED98(0, 0xFFFF).
@@ -91,12 +95,12 @@ GT_FUNCTION(0x08A3EF04u, func_08A3EF04, Void, (Game &game)) {
 
 // Tail call to 0x08A4037C with the global word at 0x08CF67F8.
 GT_FUNCTION(0x08A40518u, func_08A40518, Word, (Game &game)) {
-    return func_08A4037C(game, word(game, 0x08CF67F8u));
+    return func_08A4037C(game, g_08CF67F8);
 }
 
 // Tail call to 0x08A40524 with the global word at 0x08CF6810.
 GT_FUNCTION(0x08A40640u, func_08A40640, Word, (Game &game)) {
-    return func_08A40524(game, word(game, 0x08CF6810u));
+    return func_08A40524(game, g_08CF6810);
 }
 
 } // namespace gt::game

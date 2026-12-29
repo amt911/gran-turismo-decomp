@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 0887B0DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC0.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/08BA.hpp"
@@ -121,14 +125,14 @@ GT_FUNCTION(0x0887C4C4u, func_0887C4C4, Word, (Game &game, Ptr<Object_0887C4B4> 
 GT_FUNCTION(0x0887C538u, func_0887C538, Void, (Game &game, Ptr<Object_0887C4B4> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CBFE88u;
+        self->f0 = methods_08CBFE88;
         const Ptr<u32> next = self->f8;
         if (next != 0u) {
             call_virtual(game, next, 0u, {next, self->f4});
             self->f8 = 0u;
             self->f4 = 0u;
         }
-        self->f0 = 0x08CBFEB0u;
+        self->f0 = methods_08CBFEB0;
     }
     func_08B64654(game, self);
 }
@@ -140,10 +144,10 @@ GT_FUNCTION(0x0887DE44u, func_0887DE44, Void, (Game &game, Ptr<Object_0887D38C> 
     self->f50 = 0u;
     self->f54 = 0u;
     const Ptr<Object_08BA3B84> list = static_cast<u32>(func_08B62344(game, 0x28u));
-    list->f0 = 0x08CC0F88u;
+    list->f0 = pointer_cast<Object_08BA3BA4_vtable>(methods_08CC0F88);
     list->f4 = 0u;
     list->f8 = 0u;
-    for (u32 i = 0u; i < 2u; ++i) list->fC[i] = 0x08D752A4u;
+    for (u32 i = 0u; i < 2u; ++i) list->fC[i] = table_08D752A4;
     for (u32 i = 0u; i < 2u; ++i) {
         list->f14[i].f0 = 0u;
         list->f14[i].f4 = 0u;
@@ -155,7 +159,7 @@ GT_FUNCTION(0x0887DE44u, func_0887DE44, Void, (Game &game, Ptr<Object_0887D38C> 
     const Ptr<Object_08BA3C2C> block = static_cast<u32>(func_08B62344(game, 0x10u));
     block->f4 = 1u;
     block->fC = list;
-    block->f0 = 0x08CC0FC8u;
+    block->f0 = methods_08CC0FC8;
     block->f8 = 1u;
     self->f58.f4 = pointer_cast<Object_08BA42D0_control>(block);
     func_08B8E380(game, self + 0x5Cu, list, list, 1u);
@@ -229,14 +233,14 @@ GT_FUNCTION(0x088807F8u, func_088807F8, Void, (Game &game, Ptr<Object_0886AAA4_1
 GT_FUNCTION(0x08880808u, func_08880808, Void, (Game &game, Ptr<Object_08880468> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CC12A0u;
+        self->f0 = methods_08CC12A0;
         const u32 next = self->fC.f4;
         if (next != 0u) {
             call_virtual(game, next, 0u, {next, self->fC.f0});
             self->fC.f4 = 0u;
             self->fC.f0 = 0u;
         }
-        self->f0 = 0x08CBF428u;
+        self->f0 = methods_08CBF428;
     }
     func_08B64654(game, self);
 }

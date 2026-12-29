@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BA5748 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/shared.hpp"
@@ -21,11 +23,11 @@ using namespace structured;
 // slot), frees a non-null +0x50 with guest::free, then sets the 0x08CC1238 vtable and finishes with 08B64654.
 GT_FUNCTION(0x08BA5748u, func_08BA5748, Void, (Game &game, Ptr<Object_08BA5388> object)) {
     GT_FRAME(0x20u);
-    object->f0 = 0x08CC1488u;
+    object->f0 = pointer_cast<Object_08BA53E8_table>(methods_08CC1488);
     func_08B9A574(game, object->f50.f0, object->f50.f4);
     const Ptr<u8> inner = pointer_cast<u8>(object->f50.f0);
     if (inner != 0u) gt_libc_free(game, inner);
-    object->f0 = 0x08CC1238u;
+    object->f0 = pointer_cast<Object_08BA53E8_table>(methods_08CC1238);
     func_08B64654(game, object);
 }
 
@@ -63,12 +65,12 @@ GT_FUNCTION(0x08BA6000u, func_08BA6000, Word, (Game &game, Ptr<Object_088853F0_1
 GT_FUNCTION(0x08BA8B74u, func_08BA8B74, Void, (Game &game, Ptr<Object_088870B8> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088877DC_block> child = self->f1C.f0;
-    self->f0 = 0x08CC18E0u;
+    self->f0 = methods_08CC18E0;
     if (child != 0u) release_block(game, child);
     func_08B8E5D8(game, pointer_cast<Object_088875CC>(self->f8.f0), self->f8.f4, frame.at(0u));
     const Ptr<Object_08BA7AC8> owned = pointer_cast<Object_08BA7AC8>(self->f8.f0);
     if (owned != 0u) gt_libc_free(game, owned);
-    self->f0 = 0x08CBF518u;
+    self->f0 = methods_08CBF518;
     func_08B64654(game, self);
 }
 

@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08895AC4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC4.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0888.hpp"
@@ -116,7 +121,7 @@ GT_FUNCTION(0x088983DCu, func_088983DC, Word, (Game &game, Ptr<Object_08865F04_2
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088C4D5C> first = word(game, self + 0x38u);
-        self->f0 = 0x08CC20A8u;
+        self->f0 = pointer_cast<Object_088910E4>(methods_08CC20A8);
         if (first != 0u) {
             const Ptr<Object_088983DC_table_v2> table = first->f0;
             low_word_before(game, table);
@@ -175,7 +180,7 @@ GT_FUNCTION(0x0889A100u, func_0889A100, Void, (Game &game, Ptr<Object_0889A100> 
         node = self->f68;
         if (node == 0u) return;
         const Ptr<Object_08AF7FF8_1> entry = Ptr<Object_088853F0_1>(node)->f68;
-        func_08AF93DC(game, entry->f0, entry, 0x08C89A88u, 0xEu);
+        func_08AF93DC(game, entry->f0, entry, &g_08C89A88, 0xEu);
         entry->f4 = address_of(self->fB0C);
         const Ptr<Object_0890153C> current = Ptr<Object_088853F0_1>(node)->f48;
         if (current != 0u) return;
@@ -208,19 +213,19 @@ GT_FUNCTION(0x0889DE44u, func_0889DE44, Word, (Game &game, Ptr<Object_0889DD7C> 
 GT_FUNCTION(0x088A0BD8u, func_088A0BD8, Void, (Game &game, Ptr<Object_0889FC80> self, u32 source_a, Ptr<Object_0888233C_1> source_b, float weight)) {
     const float rest = 1.0f - weight;
     GT_FRAME(0x70u);
-    self->f0 = 0x08CC2590u;
-    self->f4 = 0x08CC26B4u;
+    self->f0 = methods_08CC2590;
+    self->f4 = methods_08CC26B4;
     self->fC = source_b != 0u ? pointer_cast<Object_088A09DC_1>(source_b) : Ptr<Object_088A09DC_1>(source_a);
     self->f8 = source_a != 0u ? Ptr<Object_088A09DC_1>(source_a) : pointer_cast<Object_088A09DC_1>(source_b);
     self->f10 = rest;
     self->f14 = weight;
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<Object_088A8568> entry = address_of(self->f18[i]);
-        entry->f0 = 0x08CC2C68u;
-        entry->f14 = 0x08CC4110u;
+        entry->f0 = methods_08CC2C68;
+        entry->f14 = methods_08CC4110;
         entry->f18 = 0u;
     }
-    for (u32 i = 0u; i < 4u; ++i) self->f88[i].f0 = 0x08CC3630u;
+    for (u32 i = 0u; i < 4u; ++i) self->f88[i].f0 = methods_08CC3630;
     const u32 pair_record = frame.at(0u);
     const u32 built = frame.at(0x14u);
     const u32 extra_record = frame.at(0x28u);
@@ -244,7 +249,7 @@ GT_FUNCTION(0x088A0BD8u, func_088A0BD8, Void, (Game &game, Ptr<Object_0889FC80> 
         const u32 slot = 0x450u + i * 0x24u;
         const Ptr<Object_088A09DC_1> now_a = self->f8;
         const Ptr<Object_088A09DC_1> now_b = self->fC;
-        put(game, extra_record, 0x08CC2760u);
+        put(game, extra_record, methods_08CC2760);
         const u32 address_a = now_a + slot + 8u;
         const u32 address_b = now_b + slot + 8u;
         const u32 first = address_a != 0u ? address_a : address_b;
@@ -252,8 +257,8 @@ GT_FUNCTION(0x088A0BD8u, func_088A0BD8, Void, (Game &game, Ptr<Object_0889FC80> 
         const Ptr<Object_088A09DC_small> pair = address_of(self->f88[i]);
         pair->f4 = first;
         pair->f8 = second;
-        put(game, built, 0x08CBF428u);
-        put(game, pair_record, 0x08CC2790u);
+        put(game, built, methods_08CBF428);
+        put(game, pair_record, methods_08CC2790);
         pair->fC = rest;
         pair->f10 = weight;
         put(game, pair_record + 4u, first);

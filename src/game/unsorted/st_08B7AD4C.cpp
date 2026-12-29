@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B7AD4C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08B8.hpp"
@@ -91,10 +92,10 @@ GT_FUNCTION(0x08B83F40u, func_08B83F40, Void, (Game &game, u32 a0, u32 a1, u32 a
     const u32 d = a3;
     const u32 e = a4;
     GT_FRAME(0x10u);
-    if (word(game, 0x08D740F8u) == 0u) {
+    if (g_08D740F8 == 0u) {
         return;
     }
-    call_address(game, 0x08C7B050u, {0x08D74100u, a, b, c, d, e});
+    call_address(game, 0x08C7B050u, {data_08D74100, a, b, c, d, e});
 }
 
 // Asks the object's vtable slots +0x78, then +0x90 and +0xAC (each only while the earlier ones answered 0) and returns 1

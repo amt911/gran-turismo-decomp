@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0885.hpp"
@@ -51,7 +52,7 @@ GT_FUNCTION(0x08A105B8u, func_08A105B8, Word, (Game &game, Ptr<Object_08A105B8> 
     for (u32 index = 0u; index < 4u; ++index) {
         const u32 member = self + 0x64u + index * 4u;
         const u32 temporary = frame.at(0xCu - index * 4u);
-        func_08A76AAC(game, temporary, 0x08CF6ED8u);
+        func_08A76AAC(game, temporary, &g_08CF6ED8);
         const u32 value = word(game, temporary);
         if (member != temporary) gt_core_holder_reset(game, member, value);
         result = gt_core_holder_destroy(game, temporary);

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB4.hpp"
 #include "gt/types/08BF.hpp"
 #include "gt/types/08C4.hpp"
 #include "gt/functions/08B3.hpp"
@@ -115,7 +116,7 @@ GT_FUNCTION(0x08C47C08u, func_08C47C08, Void, (Game &game, Ptr<Object_08C47C08> 
     }
     const Ptr<Object_08C470F4> begin = container->f0;
     const u32 used = static_cast<u32>(sar(static_cast<s32>(end - begin), 3));
-    if (used == 0x1FFFFFFFu) func_08B5ADDC(game, 0x08CB4AD4u);
+    if (used == 0x1FFFFFFFu) func_08B5ADDC(game, text_08CB4AD4);
     Ptr<Object_08C470F4> allocated = 0u;
     u32 bytes = 0u;
     if (used == 0u) {

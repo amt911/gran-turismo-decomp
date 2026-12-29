@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9B.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/game/typed.hpp"
@@ -24,7 +26,7 @@ u32 call_keep(Game &game, u32 target, std::initializer_list<u32> arguments) {
 }
 
 Pair call_checked_slot(Game &game, u32 object, u32 slot, std::initializer_list<u32> arguments) {
-    constexpr u32 kNullText = 0x08C9BD48u;
+    constexpr u32 kNullText = text_08C9BD48;
     if (object == 0u) call_keep(game, 0x08A5BB7Cu, {kNullText});
     const u32 table = word(game, object);
     const u32 method = word(game, table + slot);
@@ -32,7 +34,7 @@ Pair call_checked_slot(Game &game, u32 object, u32 slot, std::initializer_list<u
 }
 
 void release_string(Game &game, u32 slot, u32 flag) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
     const u32 characters = word(game, slot);
     const u32 rep = characters - 0xCu;
     if (rep == kEmptyStringRep) return;
@@ -43,7 +45,7 @@ void release_string(Game &game, u32 slot, u32 flag) {
 } // namespace
 
 GT_FUNCTION(0x0883ED54u, MSpecDB_createCarsRandomly, Void, (Game &game, u32 result_slot, s32 argc, Ptr<Object_0883ED54_2> argv)) {
-    constexpr u32 kNullText = 0x08C9BD48u;
+    constexpr u32 kNullText = text_08C9BD48;
     GT_FRAME(0x60u);
     if (argc < 2) return;
 

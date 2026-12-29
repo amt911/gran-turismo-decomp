@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088F381C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/functions/08B5.hpp"
@@ -63,7 +64,7 @@ GT_FUNCTION(0x088F6DFCu, func_088F6DFC, Void, (Game &game, Ptr<Object_088F5BB8_2
 // Runs the member function of the state in the byte at a0 + 0x100 (table at 0x08CDD79C: function or vtable offset, then
 // this-adjustment * 2 + virtual flag); a state without a function clears bit 8 of the flags instead.
 GT_FUNCTION(0x088F73ECu, func_088F73EC, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 a1, float f0)) {
-    const Ptr<Object_088F73EC_entry> entry = 0x08CDD79Cu + u8_at(game, self + 0x100u) * 8u;
+    const Ptr<Object_088F73EC_entry> entry = method_08CDD79C + u8_at(game, self + 0x100u) * 8u;
     u32 function = entry->f0;
     const u32 info = entry->f4;
     if (function == 0u) {
@@ -104,8 +105,8 @@ GT_FUNCTION(0x088F7A88u, func_088F7A88, Float, (Game &game, float x, float y)) {
     if (x < 0.0f) octant |= 1u;
     if (y < 0.0f) octant |= 2u;
     const float angle = func_08B65F0C(game, ratio);
-    const float scale = float_at(game, 0x08CDD7A4u + octant * 4u);
-    const float offset = float_at(game, 0x08CDD7C4u + octant * 4u);
+    const float scale = table_08CDD7A4[octant];
+    const float offset = table_08CDD7C4[octant];
     return offset + psp_mul(angle, scale);
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C2A304 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB3.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/08C2.hpp"
 #include "gt/types/08C3.hpp"
@@ -83,7 +84,7 @@ GT_FUNCTION(0x08C356C8u, func_08C356C8, Void, (Game &game, Ptr<Object_08C356C8> 
     if (end == vector->f8) {
         // Exact division by 12: a quarter of the bytes times the inverse of 3.
         u32 length = static_cast<u32>(signed_of(end - vector->f0) >> 2) * 0xAAAAAAABu;
-        if (length == 0x15555555u) length = static_cast<u32>(func_08B5ADDC(game, 0x08CB398Cu));
+        if (length == 0x15555555u) length = static_cast<u32>(func_08B5ADDC(game, text_08CB398C));
         const u32 capacity = length == 0u ? 1u : length * 2u;
         const u32 bytes = length != 0u && capacity < length ? 0xFFFFFFFCu : capacity * 12u;
         const Ptr<Object_08C35198> buffer = func_08A5BC20(game, bytes, 4u);

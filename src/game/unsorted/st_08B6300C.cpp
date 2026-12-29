@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B6300C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
@@ -29,7 +33,7 @@ GT_FUNCTION(0x08B639D8u, func_08B639D8, Word, (Game &game, u32 self, u32 thrown_
 // One-time initialisation guarded by the byte at 0x08D721C4 (+1 counts the threads that entered): the first one runs 0x08B641D0, the others
 // wait for the flag. Then tail-calls 0x08C7AAC8(handle at 0x08D721B8, 1, 0). No arguments.
 GT_FUNCTION(0x08B64260u, func_08B64260, Word, (Game &game)) {
-    constexpr Ptr<Object_08B64260_flag> flag = 0x08D721C4u;
+    constexpr Ptr<Object_08B64260_flag> flag = &g_08D721C4;
     {
         GT_FRAME(0x10u);
         if (flag->f0 == 0) {
@@ -47,7 +51,7 @@ GT_FUNCTION(0x08B64260u, func_08B64260, Word, (Game &game)) {
             }
         }
     }
-    return call_address(game, 0x08C7AAC8u, {word(game, 0x08D721B8u), 1u, 0u}).v0;
+    return call_address(game, 0x08C7AAC8u, {g_08D721B8, 1u, 0u}).v0;
 }
 
 // truncf: f12 rounded toward zero by masking the fraction bits below the binary point.
@@ -82,15 +86,15 @@ GT_FUNCTION(0x08B666E8u, func_08B666E8, DoubleWord, (Game &game, u32 first, u32 
     const u64 initial = func_08B67E04(game, first, second);
     u32 low = static_cast<u32>(initial);
     u32 high = static_cast<u32>(initial >> 32);
-    const s32 mode = s32_at(game, 0x08C96698u);
+    const s32 mode = s32_at(game, &g_08C96698);
     if (mode != -1 && func_08B6E4FC(game, first, second) == 0u) {
         const u64 next = func_08B6E268(game, first, second);
-        const u32 limit_low = word(game, 0x08CB65D8u);
-        const u32 limit_high = word(game, 0x08CB65DCu);
+        const u32 limit_low = g_08CB65D8;
+        const u32 limit_high = g_08CB65DC;
         const u32 compared = func_08B71A90(game, static_cast<u32>(next), static_cast<u32>(next >> 32), limit_low, limit_high);
         if (signed_of(compared) > 0) {
             local_0 = 1u;
-            local_4 = 0x08CB5E30u;
+            local_4 = text_08CB5E30;
             local_8 = first;
             local_C = second;
             local_20 = 0u;

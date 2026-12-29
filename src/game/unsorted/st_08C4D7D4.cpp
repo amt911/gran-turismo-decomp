@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C4D7D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08C4.hpp"
 #include "gt/types/08C5.hpp"
@@ -51,7 +52,7 @@ using namespace st_08C4D7D4;
 static u32 construct_892(Game &game, u32 object, u32 value) {
     GT_FRAME(0x10u);
     func_08B65660(game, object);
-    put(game, object, 0x08CDB088u);
+    put(game, object, methods_08CDB088);
     put(game, object + 0x70u, 0u);
     put8(game, object + 0x74u, 0u);
     put8(game, object + 0x75u, 0u);
@@ -246,7 +247,7 @@ GT_FUNCTION(0x08C550E4u, func_08C550E4, Word, (Game &game, Ptr<Object_08C550E4> 
     GT_FRAME(0x10u);
     const Ptr<Object_08B6534C> part = address_of(object->fC);
     func_08B65660(game, part);
-    const Ptr<Object_08C550E4_layout> layout = 0x08CDB0E0u;
+    const Ptr<Object_08C550E4_layout> layout = &g_08CDB0E0;
     const u32 first_table = layout->f4;
     const u32 second_table = layout->fC;
     part->f74 = 0u;
@@ -259,16 +260,16 @@ GT_FUNCTION(0x08C550E4u, func_08C550E4, Word, (Game &game, Ptr<Object_08C550E4> 
     const Ptr<Object_08C550E4_second_base> second_base = object + second_offset;
     first_base->f0 = first_value;
     second_base->f8 = second_value;
-    object->f8 = 0x08CDB120u;
+    object->f8 = methods_08CDB120;
     part->f84 = 0u;
-    object->f0 = 0x08CDB10Cu;
-    object->fC.f0 = 0x08CDB134u;
+    object->f0 = methods_08CDB10C;
+    object->fC.f0 = methods_08CDB134;
     part->f70 = 0u;
     part->f75 = 0u;
     part->f78 = 0u;
     part->f7C = 0u;
     part->f80 = 0u;
-    return 0x08CDB10Cu;
+    return methods_08CDB10C;
 }
 
 } // namespace gt::game

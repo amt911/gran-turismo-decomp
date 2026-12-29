@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B5293C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08D6C.hpp"
+#include "gt/globals/08D6D.hpp"
+#include "gt/globals/08D6E.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
@@ -89,7 +93,7 @@ GT_FUNCTION(0x08B552ECu, func_08B552EC, Void, (Game &game, Ptr<Object_08B552EC> 
 // Draws the line from the 3-float point a0 to the point a1 with the current colour: two vertices below the pointer at
 // state+0x60 and their draw commands. Returns the address of the commands.
 GT_FUNCTION(0x08B556C0u, func_08B556C0, Void, (Game &game, Ptr<Vector3> from, Ptr<Vector3> to)) {
-    const Ptr<Object_08B552EC> state = 0x08D6CE00u;
+    const Ptr<Object_08B552EC> state = pointer_cast<Object_08B552EC>(&g_08D6CE00);
     GT_FRAME(0x10u);
     const u32 dirty = state->f6C;
     if (dirty != 0u) func_08B59118(game, state, dirty);
@@ -114,7 +118,7 @@ GT_FUNCTION(0x08B556C0u, func_08B556C0, Void, (Game &game, Ptr<Vector3> from, Pt
 GT_FUNCTION(0x08B56790u, func_08B56790, Void, (Game &game, u32 value, u32 a1, u32 a2, u32 a3)) {
     const u32 first_flag = (a2 & 0xFFu) != 0u ? 1u : 0u;
     const u32 second_flag = (a3 & 0xFFu) != 0u ? 1u : 0u;
-    func_08B566F8(game, 0x08D6D0E0u, a1, first_flag, second_flag, value);
+    func_08B566F8(game, &g_08D6D0E0, a1, first_flag, second_flag, value);
 }
 
 // Returns the 0x40-byte item a1 of the object a0 (item 15 is the one at +0x8C0). When the item's bit is pending in the
@@ -140,7 +144,7 @@ GT_FUNCTION(0x08B56EC0u, func_08B56EC0, Word, (Game &game, Ptr<Object_08B55BC0> 
 GT_FUNCTION(0x08B57968u, func_08B57968, Void, (Game &game, u32 a0, u32 a1, float value)) {
     const u32 command = a1 - 6u;
     const u32 index = a0 - 0x65u;
-    const Ptr<Object_08B577F8> state = 0x08D6CE00u;
+    const Ptr<Object_08B577F8> state = pointer_cast<Object_08B577F8>(&g_08D6CE00);
     {
         GT_FRAME(0x10u);
         if (command >= 5u) {
@@ -148,7 +152,7 @@ GT_FUNCTION(0x08B57968u, func_08B57968, Void, (Game &game, u32 a0, u32 a1, float
         }
         if (command == 1u) {
             const Ptr<u8> enabled = state + index * 0x28u + 0x1C1u;
-            if (value == float_at(game, 0x08CB61C4u)) {
+            if (value == g_08CB61C4) {
                 *enabled = 0u;
             } else {
                 *enabled = 1u;
@@ -177,7 +181,7 @@ GT_FUNCTION(0x08B57968u, func_08B57968, Void, (Game &game, u32 a0, u32 a1, float
 // stores what 0x08C7AC40 answers at state+0x34.
 GT_FUNCTION(0x08B58E84u, func_08B58E84, Void, (Game &game, Ptr<Object_08B58E84> a0)) {
     Ptr<Object_08B58E84> object = a0;
-    const Ptr<Object_08B58E84_state> state = 0x08D6CE00u;
+    const Ptr<Object_08B58E84_state> state = pointer_cast<Object_08B58E84_state>(&g_08D6CE00);
     GT_FRAME(0x10u);
     if (object == 0u) object = state->f2D4;
     call_address(game, 0x08C7AAD8u, {a0});
@@ -202,19 +206,19 @@ GT_FUNCTION(0x08B5A270u, func_08B5A270, Word, (Game &game, Ptr<Object_08B59B38> 
 // Shuts down the graphics library (state block 0x08D6CE00) and clears the byte at 0x08D6E0F0.
 GT_FUNCTION(0x08B5A4FCu, func_08B5A4FC, Word, (Game &game)) {
     u32 result = 0u;
-    const Ptr<Object_08B5A4FC_state> state = 0x08D6CE00u;
+    const Ptr<Object_08B5A4FC_state> state = pointer_cast<Object_08B5A4FC_state>(&g_08D6CE00);
     GT_FRAME(0x10u);
     call_address(game, 0x08C7AA38u, {state});
     call_address(game, 0x08C7AC28u, {state->f30});
     result = func_08B84B5C(game, state->f24, 0u, 0u);
-    put8(game, 0x08D6E0F0u, 0u);
+    g_08D6E0F0 = 0u;
     return result;
 }
 
 // Draws with the current colour between the 2D points a0 and a1 (two floats each, z = 0): two vertices below the pointer
 // at state+0x60 and their draw commands. Returns the address of the commands.
 GT_FUNCTION(0x08B5A878u, func_08B5A878, Word, (Game &game, Ptr<Object_08B5A878> from, Ptr<Object_08B5A878_1> to)) {
-    const Ptr<Object_08B552EC> state = 0x08D6CE00u;
+    const Ptr<Object_08B552EC> state = pointer_cast<Object_08B552EC>(&g_08D6CE00);
     GT_FRAME(0x10u);
     const u32 dirty = state->f6C;
     if (dirty != 0u) func_08B59118(game, state, dirty);

@@ -1,4 +1,10 @@
 // Functions from 08A4C000 on, in address order.
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08CAF.hpp"
+#include "gt/globals/08CD1.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A4.hpp"
@@ -43,7 +49,7 @@ GT_FUNCTION(0x08A4C2ACu, pdistd_EncodeBase64, Void, (Game &game, u32 destination
         if (destination != address_of(local_8)) gt_core_holder_reset(game, destination, local_8);
         gt_core_holder_destroy(game, &local_8);
         const u32 data = local_4;
-        if (data - 0xCu != 0x08D74FD0u) {  // not the shared empty header
+        if (data - 0xCu != &g_08D74FD0) {  // not the shared empty header
             if (static_cast<s32>(func_08B60804(game, data - 0x4u, 0xFFFFFFFFu)) <= 0)
                 func_08B8542C(game, data - 0xCu);
         }
@@ -95,7 +101,7 @@ GT_FUNCTION(0x08A4C800u, pdistd_GetHeapAllocateMax, Word, (Game &game, u32 self)
 
 // func_08A4CCE8(-, i) -> table[i] for i 0..8, table[4] otherwise.
 GT_FUNCTION(0x08A4CCE8u, func_08A4CCE8, Word, (Game &game, u32, u32 a1)) {
-    constexpr u32 kSmallTable = 0x08C8E8A4u;
+    constexpr u32 kSmallTable = table_08C8E8A4;
     const u32 i = a1 < 9u ? a1 : 4u;
     return word(game, kSmallTable + (i << 2));
 }
@@ -274,7 +280,7 @@ GT_FUNCTION(0x08A4D300u, func_08A4D300, Word, (Game &game, Ptr<Object_08A4D300> 
 GT_FUNCTION(0x08A4D3E0u, func_08A4D3E0, Word, (Game &game, u32 initialize, u32 priority)) {
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    return func_08B2EDD4(game, 0x08CF68F0u, 0x08CAF140u);
+    return func_08B2EDD4(game, &g_08CF68F0, text_08CAF140);
 }
 
 // 0x08A4D420 (a0 = the object): resets its default fields: ints -1 at +0x3C and 0xFF000000 at +0x40 and +0x44; floats 1.0 at +0x20, +0x24, +0x7C and
@@ -483,17 +489,17 @@ GT_FUNCTION(0x08A4DD24u, func_08A4DD24, Float, (Game &game, Ptr<Object_08A4DC8C>
 }
 
 GT_FUNCTION(0x08A4DF18u, func_08A4DF18, Word, (Game &game, Ptr<Object_08A4DE78> self)) {
-    self->f0 = 0x08CD1EF8u;
+    self->f0 = methods_08CD1EF8;
     return gt_libc_sink_destroy(game, address_of(self->f0));
 }
 
 GT_FUNCTION(0x08A4DF28u, func_08A4DF28, Word, (Game &game, Ptr<Object_08A4DE78> self)) {
-    self->f0 = 0x08CD1EF8u;
+    self->f0 = methods_08CD1EF8;
     return gt_libc_sink_destroy(game, address_of(self->f0));
 }
 
 GT_FUNCTION(0x08A4DF38u, func_08A4DF38, Void, (Game &game, Ptr<Object_08A4DE78> self)) {
-    self->f0 = 0x08CD1EF8u;
+    self->f0 = methods_08CD1EF8;
     {
         GT_FRAME(0x10u);
         gt_libc_sink_destroy(game, address_of(self->f0));
@@ -530,23 +536,23 @@ GT_FUNCTION(0x08A4F4A8u, func_08A4F4A8, Word, (Game &game, Ptr<Object_08A4F4A8> 
 // 0x08B77C14(sp, 0x08CDF570, word(0x08CDF56C), 6, 0x08A4F4A8). v0 = 1 when that answered non-zero, else 0.
 GT_FUNCTION(0x08A4F51Cu, func_08A4F51C, Word, (Game &game, u32 id)) {
     GT_FRAME(0x20u);
-    const u32 table = word(game, 0x08CDF63Cu);
-    const u32 extra = u16_at(game, 0x08CDF63Cu + 4u);
-    const u32 other = word(game, 0x08CDF56Cu);
+    const u32 table = g_08CDF63C;
+    const u32 extra = g_08CDF640;
+    const u32 other = g_08CDF56C;
     put(game, frame.at(0u), table);
     put16(game, frame.at(4u), extra);
     put16(game, frame.at(2u), id + 1u);
     put16(game, frame.at(0u), id);
-    const u32 result = gt_libc_bsearch(game, frame.at(0u), 0x08CDF570u, other, 6u, 0x08A4F4A8u);
+    const u32 result = gt_libc_bsearch(game, frame.at(0u), &g_08CDF570, other, 6u, 0x08A4F4A8u);
     return result != 0u ? 1u : 0u;
 }
 
 // Sums, over the entries of the table at 0x08CDF572 (six bytes each, count word at 0x08CDF56C), the difference between each halfword and the one before it.
 GT_FUNCTION(0x08A4F580u, func_08A4F580, Word, (Game &game)) {
-    const s32 count = static_cast<s32>(word(game, 0x08CDF56Cu));
+    const s32 count = static_cast<s32>(g_08CDF56C);
     u32 sum = 0u;
     for (s32 i = 0; i < count; ++i) {
-        const Ptr<u16> entry = 0x08CDF572u + static_cast<u32>(i) * 6u;
+        const Ptr<u16> entry = data_08CDF572 + static_cast<u32>(i) * 6u;
         const u32 current = *entry;
         const u32 previous = u16_at(game, entry - 2u);
         sum += current - previous;
@@ -678,23 +684,23 @@ GT_FUNCTION(0x08A4FCBCu, func_08A4FCBC, Word, (Game &game, Ptr<Object_08A4FCBC> 
 GT_FUNCTION(0x08A4FDB0u, func_08A4FDB0, Word, (Game &, u32 a0)) {
     u32 name;
     switch (a0) {
-    case 0x00000000u: name = 0x08CAF21Cu; break;
-    case 0x80460001u: name = 0x08CAF230u; break;
-    case 0x80460002u: name = 0x08CAF248u; break;
-    case 0x80460003u: name = 0x08CAF25Cu; break;
-    case 0x80460004u: name = 0x08CAF270u; break;
-    case 0x80460005u: name = 0x08CAF284u; break;
-    case 0x80460006u: name = 0x08CAF29Cu; break;
-    case 0x80460007u: name = 0x08CAF2B4u; break;
-    case 0x80460008u: name = 0x08CAF2CCu; break;
-    case 0x80460009u: name = 0x08CAF2E4u; break;
-    case 0x8046000Au: name = 0x08CAF300u; break;
-    case 0x8046000Bu: name = 0x08CAF31Cu; break;
-    case 0x8046000Cu: name = 0x08CAF33Cu; break;
-    case 0x8046000Du: name = 0x08CAF354u; break;
-    case 0x8046000Eu: name = 0x08CAF36Cu; break;
-    case 0x8046FFFFu: name = 0x08CAF1FCu; break;
-    default: name = 0x08CAF214u; break;
+    case 0x00000000u: name = text_08CAF21C; break;
+    case 0x80460001u: name = text_08CAF230; break;
+    case 0x80460002u: name = text_08CAF248; break;
+    case 0x80460003u: name = text_08CAF25C; break;
+    case 0x80460004u: name = text_08CAF270; break;
+    case 0x80460005u: name = text_08CAF284; break;
+    case 0x80460006u: name = text_08CAF29C; break;
+    case 0x80460007u: name = text_08CAF2B4; break;
+    case 0x80460008u: name = text_08CAF2CC; break;
+    case 0x80460009u: name = text_08CAF2E4; break;
+    case 0x8046000Au: name = text_08CAF300; break;
+    case 0x8046000Bu: name = text_08CAF31C; break;
+    case 0x8046000Cu: name = text_08CAF33C; break;
+    case 0x8046000Du: name = text_08CAF354; break;
+    case 0x8046000Eu: name = text_08CAF36C; break;
+    case 0x8046FFFFu: name = text_08CAF1FC; break;
+    default: name = text_08CAF214; break;
     }
     return name;
 }

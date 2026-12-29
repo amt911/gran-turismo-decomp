@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088D0DC4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088C.hpp"
@@ -118,7 +119,7 @@ GT_FUNCTION(0x088D31B0u, func_088D31B0, Void, (Game &game, Ptr<Object_088D2A74> 
     GT_FRAME(0x20u);
     const Ptr<Object_088D31B0_object> object = func_088DA588(game, self->f0, a1);
     if (object == 0u) return;
-    const Ptr<Object_088D31B0_entry> entry = 0x08CDD244u + row * 24u;
+    const Ptr<Object_088D31B0_entry> entry = data_08CDD244 + row * 24u;
     object->f10 = 0u;
     const u32 kind = entry->f4;
     if (kind == 1u) {

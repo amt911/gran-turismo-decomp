@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/shared.hpp"
@@ -80,7 +81,7 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, Ptr<Object_08B37B34> 
 
     // One bit per gathered id, sized from the global bit count at 0x08D694E4: (count / 8, signed, rounded toward zero)
     // plus one byte, which is also every node's buffer length.
-    const s32 bit_count = static_cast<s32>(word(game, 0x08D694E4u));
+    const s32 bit_count = static_cast<s32>(g_08D694E4);
     const s32 byte_count = ((bit_count < 0 ? bit_count + 7 : bit_count) >> 3) + 1;
     const Ptr<Object_088AFB3C_next> buffer_size = static_cast<u32>(byte_count);
     Ptr<u8> bits = 0u;
@@ -108,7 +109,7 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, Ptr<Object_08B37B34> 
         for (Ptr<Object_08B3CA7C_entry> entry = pointer_cast<Object_08B3CA7C_entry>(object->f4[i].f0); entry != 0u;
              entry = entry->fC) {
             const Ptr<Object_08B3CA7C_final_owner> owner = entry->f4;
-            const u32 shared = word(game, 0x08D694D4u + 4u);
+            const u32 shared = g_08D694D8;
             if (owner == shared) continue;
             // The asm reads the owner's vtable in a delay slot, before the null test, and re-reads the owner (and its
             // vtable) after the calls — a virtual may replace the entry's owner.
@@ -116,14 +117,14 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, Ptr<Object_08B37B34> 
             Ptr<Object_08B3CA7C_final_owner> final_owner = owner;
             if (owner != 0u && shared != 0u) {
                 const u32 left = call_pointer(game, vtable->f8, {owner}).v0;
-                const Ptr<Object_08B3CA7C_other> other = word(game, 0x08D694D4u + 4u);
+                const Ptr<Object_08B3CA7C_other> other = g_08D694D8;
                 const u32 right = call_pointer(game, other->f0->f8, {other}).v0;
                 const Ptr<Object_08B3CA7C_final_owner> refreshed = entry->f4;
                 if (left != right) {
                     vtable = refreshed->f0;
                     final_owner = refreshed;
                 } else {
-                    const u32 verdict = call_pointer(game, refreshed->f0->fC, {refreshed, word(game, 0x08D694D4u + 4u)}).v0;
+                    const u32 verdict = call_pointer(game, refreshed->f0->fC, {refreshed, g_08D694D8}).v0;
                     if (verdict != 0u) continue;
                     final_owner = entry->f4;
                     vtable = final_owner->f0;
@@ -161,7 +162,7 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, Ptr<Object_08B37B34> 
                 const Ptr<Object_08B5F174> low = element->f0;
                 const Ptr<Object_08838DA8_1> high = element->f4;
                 const u32 flag = u8_at(game, frame.at(1u));
-                const s32 element_bits = static_cast<s32>(word(game, 0x08D694E4u));
+                const s32 element_bits = static_cast<s32>(g_08D694E4);
                 const u32 element_size = static_cast<u32>(((element_bits < 0 ? element_bits + 7 : element_bits) >> 3) + 1);
                 Ptr<u8> scratch = 0u;
                 if (static_cast<s32>(element_size) > 0) {

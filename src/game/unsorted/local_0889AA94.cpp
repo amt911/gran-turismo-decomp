@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/08AF.hpp"
@@ -81,7 +82,7 @@ GT_FUNCTION(0x08B595C8u, func_08B595C8, Word, (Game &game, Ptr<Object_08B595C8> 
     float y = self->f154;
     x = x + x_delta;
     y = y + y_delta;
-    const float scale = float_at(game, 0x08CB6208u);
+    const float scale = g_08CB6208;
     const u32 base_y = self->fAE;
     x = hot::psp_mul(x, scale);
     y = hot::psp_mul(y, scale);

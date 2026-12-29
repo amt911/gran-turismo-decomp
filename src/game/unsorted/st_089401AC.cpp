@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089401AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/0894.hpp"
@@ -46,7 +47,7 @@ GT_FUNCTION(0x089448D4u, func_089448D4, Float, (Game &game, Ptr<Car> self, float
     const s32 level = signed_of(func_089444F8(game, self, 2u, 0u, 0u));
     s32 above = 0;
     if (level >= 5) above = level < 51 ? level - 5 : 45;
-    return float_at(game, 0x08CF2AB0u + static_cast<u32>(above / 5) * 4u);
+    return float_at(game, table_08CF2AB0 + static_cast<u32>(above / 5) * 4u);
 }
 
 } // namespace gt::game
@@ -106,7 +107,7 @@ GT_FUNCTION(0x08947C74u, func_08947C74, Void, (Game &game, Ptr<Car> self, float 
     const float current = func_08947B98(game, self);
     func_08947B50(game, self, amount);
     float sum = current + amount;
-    const float limit = float_at(game, 0x08CF2EC4u);
+    const float limit = g_08CF2EC4;
     if (limit < sum) {
         amount = amount - (sum - limit);
         sum = limit;

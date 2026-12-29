@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B1928C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D68.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08C4.hpp"
 #include "gt/types/shared.hpp"
@@ -77,7 +80,7 @@ GT_FUNCTION(0x08B1A2ACu, func_08B1A2AC, Void, (Game &game, Ptr<Object_08B1A0B4> 
         put8(game, object + 0x2Du, 0u);
         self->f0 = object;
         const Ptr<Object_08C4E810> block = static_cast<u32>(func_08B62344(game, 0x10u));
-        block->f0 = 0x08CD9310u;
+        block->f0 = pointer_cast<Object_08B1A17C_table>(methods_08CD9310);
         block->f4 = 1u;
         block->f8 = 1u;
         block->fC = object;
@@ -89,11 +92,11 @@ GT_FUNCTION(0x08B1A2ACu, func_08B1A2AC, Void, (Game &game, Ptr<Object_08B1A0B4> 
 // With phase (a0) 1 or 0 and priority (a1) 0xFFFF, tail-calls 0x08B1A5B4 or 0x08B1A3F4 with 0x08D6896C; returns 0xFFFF.
 GT_FUNCTION(0x08B1A5E8u, func_08B1A5E8, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) func_08B1A5B4(game, 0x08D6896Cu);
+        if (priority == 0xFFFFu) func_08B1A5B4(game, &g_08D6896C);
         return;
     }
     if (phase != 0u) return;
-    if (priority == 0xFFFFu) func_08B1A3F4(game, 0x08D6896Cu);
+    if (priority == 0xFFFFu) func_08B1A3F4(game, pointer_cast<Object_08B19F60>(&g_08D6896C));
 }
 
 // With mode (a0) 1 or 0 and argument (a1) 0xFFFF, runs the startup sequence for that mode and tail-calls 0x08C19CEC or 0x08C19C60;
@@ -105,17 +108,17 @@ GT_FUNCTION(0x08B1A904u, func_08B1A904, Word, (Game &game, u32 a0, u32 a1)) {
         const u32 argument_value = a1;
         if (mode == 1u) {
             if (argument_value != 0xFFFFu) return 0xFFFFu;
-            func_08C19C20(game, 0x08D68A0Cu, 0x08CB5344u);
-            func_08B28DCC(game, 0x08D689E4u);
+            func_08C19C20(game, &g_08D68A0C, text_08CB5344);
+            func_08B28DCC(game, &g_08D689E4);
             frame.close();
-            return func_08C19CEC(game, 0x08D689D0u, 0x08CB5354u, 0u);
+            return func_08C19CEC(game, &g_08D689D0, text_08CB5354, 0u);
         }
         if (mode != 0u) return 1u;
         if (argument_value != 0xFFFFu) return 0xFFFFu;
-        func_08C19DB8(game, 0x08D689D0u);
-        func_08B28DC4(game, 0x08D689E4u);
+        func_08C19DB8(game, &g_08D689D0);
+        func_08B28DC4(game, &g_08D689E4);
         frame.close();
-        return func_08C19C60(game, 0x08D68A0Cu);
+        return func_08C19C60(game, &g_08D68A0C);
     }
 }
 

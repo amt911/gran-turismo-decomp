@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
@@ -23,7 +24,7 @@ u32 own_call_virtual(Game &game, u32 object, u32 offset, std::initializer_list<u
 
 void release_cell(Game &game, u32 data, u32 flag) {
       // the delay slot of the beq
-    if (data - 0x0Cu == 0x08D74FD0u) return;
+    if (data - 0x0Cu == &g_08D74FD0) return;
     const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
       // the delay slot of the bgtz
     if (static_cast<s32>(references) <= 0) (void)func_08B8542C(game, data - 0x0Cu);

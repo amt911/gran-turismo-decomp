@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C93.hpp"
+#include "gt/globals/08CB5.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -12,13 +14,13 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kNullString = 0x08CB5530u;       // "(null)"
-constexpr u32 kPowerOfTen = 0x08C93940u;       // 64-bit 10^k, k = 0..18, then all ones
-constexpr u32 kDoublePowers = 0x08C93D10u;     // doubles 10^k, k = -324..309 (entry k + 324)
-constexpr u32 kLowerDigits = 0x08C93BD0u;      // "0123456789abcdef"
-constexpr u32 kUpperDigits = 0x08C93BE0u;      // "0123456789ABCDEF"
-constexpr u32 kZeroBlock = 0x08C93BB0u;        // sixteen '0'
-constexpr u32 kSpaceBlock = 0x08C93BC0u;       // sixteen ' '
+constexpr u32 kNullString = text_08CB5530;       // "(null)"
+constexpr u32 kPowerOfTen = data_08C93940;       // 64-bit 10^k, k = 0..18, then all ones
+constexpr u32 kDoublePowers = data_08C93D10;     // doubles 10^k, k = -324..309 (entry k + 324)
+constexpr u32 kLowerDigits = text_08C93BD0;      // "0123456789abcdef"
+constexpr u32 kUpperDigits = text_08C93BE0;      // "0123456789ABCDEF"
+constexpr u32 kZeroBlock = text_08C93BB0;        // sixteen '0'
+constexpr u32 kSpaceBlock = text_08C93BC0;       // sixteen ' '
 
 
 // A write through the sink's write virtual (vtable slot +0x10): the bytes at `data`, `length` long.

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CD6.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/0889.hpp"
@@ -35,7 +38,7 @@ GT_FUNCTION(0x0885D4CCu, func_0885D4CC, Word, (Game &game, Ptr<Object_0885D4CC> 
 
 // Initializes self: vtable 0x08CC1B78 at +0, the six arguments at +4..+0x18, and zeros at +0x34 and +0x1C..+0x2C.
 GT_FUNCTION(0x0888E7BCu, func_0888E7BC, Word, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_08865F04_2> first, Ptr<Object_0888E77C_2> second, u32 third, Ptr<Object_0888E77C_4> fourth, Ptr<Object_08865F04_2> fifth, Ptr<Object_08865F04_4> sixth)) {
-    self->f0 = 0x08CC1B78u;
+    self->f0 = pointer_cast<Object_0888D088_table>(methods_08CC1B78);
     self->f4 = first;
     self->f8 = second;
     self->fC = third;
@@ -48,7 +51,7 @@ GT_FUNCTION(0x0888E7BCu, func_0888E7BC, Word, (Game &game, Ptr<Object_0888B1F8> 
     self->f24 = 0u;
     self->f28 = 0u;
     self->f2C = 0u;
-    return 0x08CC1B78u;
+    return methods_08CC1B78;
 }
 
 // Calls the virtual slot 0x74 of the object at source +0xB04 with (object, 1) and writes its float result to *out.
@@ -100,8 +103,8 @@ GT_FUNCTION(0x08AC858Cu, func_08AC858C, Word, (Game &game, Ptr<Object_08AC84E4> 
         func_08AB9BF4(game, pointer_cast<Object_08AB94E4>(self));
     }
     self->f18 = value;
-    self->f0 = 0x08CD67A0u;
-    return 0x08CD67A0u;
+    self->f0 = methods_08CD67A0;
+    return methods_08CD67A0;
 }
 
 // Runs 08C7ADF0 under a 0x10 frame, then clears the byte 0x08D6916C.
@@ -110,7 +113,7 @@ GT_FUNCTION(0x08B322A0u, func_08B322A0, Void, (Game &game)) {
         GT_FRAME(0x10u);
         call_address(game, 0x08C7ADF0u, {});
     }
-    put8(game, 0x08D6916Cu, 0u);
+    g_08D6916C = 0u;
 }
 
 // Polls 08B2DE00 until it returns zero, waiting with 08B2E2B8(100000) between polls.

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A2DFE4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF6.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A3.hpp"
 #include "gt/functions/08B0.hpp"
@@ -37,12 +38,12 @@ GT_FUNCTION(0x08A2DFE4u, MPDINetwork_endUpdate, Void, (Game &game)) {
 
 // Passes the object held at 0x08CF6648 to 0x08B09A10.
 GT_FUNCTION(0x08A2E008u, MPDINetwork_clearUserList, Word, (Game &game)) {
-    return func_08B09A10(game, word(game, 0x08CF6648u));
+    return func_08B09A10(game, g_08CF6648);
 }
 
 // Passes the object held at 0x08CF6648 to 0x08B09A7C.
 GT_FUNCTION(0x08A2E014u, MPDINetwork_refreshUserList, Word, (Game &game)) {
-    return func_08B09A7C(game, word(game, 0x08CF6648u));
+    return func_08B09A7C(game, g_08CF6648);
 }
 
 // Passes the object held at 0x08CF6648 to 0x08B09518.
@@ -57,7 +58,7 @@ GT_FUNCTION(0x08A2E07Cu, func_08A2E07C, Word, (Game &game)) {
 
 // Passes the object held at 0x08CF6640 to 0x08A2E8CC.
 GT_FUNCTION(0x08A2EDD8u, func_08A2EDD8, Word, (Game &game)) {
-    return func_08A2E8CC(game, word(game, 0x08CF6640u));
+    return func_08A2E8CC(game, g_08CF6640);
 }
 
 // Calls 0x08A31634 with the fixed arguments 1 and 0xFFFF.
@@ -67,7 +68,7 @@ GT_FUNCTION(0x08A31684u, func_08A31684, Word, (Game &game)) {
 
 // Passes the object held at 0x08CF6668 to 0x08A31B54.
 GT_FUNCTION(0x08A31CB0u, func_08A31CB0, Word, (Game &game)) {
-    return func_08A31B54(game, word(game, 0x08CF6668u));
+    return func_08A31B54(game, g_08CF6668);
 }
 
 // Calls 0x08A31D68 with the fixed arguments 1 and 0xFFFF.
@@ -77,7 +78,7 @@ GT_FUNCTION(0x08A31DB8u, func_08A31DB8, Word, (Game &game)) {
 
 // Passes the object held at 0x08CF6684 to 0x08A31FD8.
 GT_FUNCTION(0x08A320B8u, func_08A320B8, Word, (Game &game)) {
-    return func_08A31FD8(game, word(game, 0x08CF6684u));
+    return func_08A31FD8(game, g_08CF6684);
 }
 
 // Calls 0x08A32404 with the fixed arguments 1 and 0xFFFF.

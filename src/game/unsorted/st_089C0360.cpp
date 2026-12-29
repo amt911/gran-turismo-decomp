@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089C0360 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/089C.hpp"
@@ -31,8 +33,8 @@ namespace {
 // empty string at 0x08D74FD0 is never counted. v0 is left as the original leaves it.
 static void release_string_070(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);
+    if (header == &g_08D74FD0) return;
     const s32 before = signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
     if (before <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
@@ -173,10 +175,10 @@ GT_FUNCTION(0x089C6370u, func_089C6370, Void, (Game &game, u32 self)) {
 
     Ptr<Object_08808D54> table = table_holder;
     if (table == 0u) gt_core_null_object_check(game);
-    func_08A7CBE4(game, table, 0x08CA63ACu, self + 0x3Cu);
+    func_08A7CBE4(game, table, text_08CA63AC, self + 0x3Cu);
     table = table_holder;
     if (table == 0u) gt_core_null_object_check(game);
-    func_08A7CBE4(game, table, 0x08CA63BCu, self + 0x40u);
+    func_08A7CBE4(game, table, text_08CA63BC, self + 0x40u);
     gt_core_holder_destroy(game, &table_holder);
 }
 

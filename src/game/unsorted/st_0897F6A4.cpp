@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0897F6A4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/089C.hpp"
@@ -30,8 +33,8 @@ using namespace structured;
 // comparison calls 0x0897E2E0(object).
 GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<Object_0897E2E0> self, Ptr<Object_0897F6A4_1> holder)) {
     u32 returned = 0u;
-    constexpr u32 kLock = 0x08CF4100u;
-    constexpr u32 kEmptyRep = 0x08D74FD0u;
+    constexpr u32 kLock = &g_08CF4100;
+    constexpr u32 kEmptyRep = &g_08D74FD0;
     GT_FRAME(0x40u);
     const Ptr<Object_089613A8> list = self + 0x1E4u;
 
@@ -140,16 +143,16 @@ GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u3
 GT_FUNCTION(0x089D4968u, func_089D4968, Void, (Game &game, Ptr<Object_089D4968> self, Ptr<Object_089D4968_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_4, 4u);
-    put(game, frame.at(0xCu), 0x08D74FD0u + 0xCu);
+    put(game, frame.at(0xCu), &g_08D74FDC);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), address_of(local_4));
-    put(game, frame.at(8u), 0x08CCD9F0u);
+    put(game, frame.at(8u), methods_08CCD9F0);
     const u32 reader = source->f0->f8;
     call_pointer(game, reader, {source, frame.at(8u)});
     const u32 cell = word(game, frame.at(0xCu));
-    put(game, frame.at(8u), 0x08CCD990u);
+    put(game, frame.at(8u), methods_08CCD990);
     const u32 text = cell - 0xCu;
-    if (text != 0x08D74FD0u) {
+    if (text != &g_08D74FD0) {
         if (static_cast<s32>(func_08B60804(game, cell - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, text);
         }

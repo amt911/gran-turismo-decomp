@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08BBA268 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08D75.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/shared.hpp"
@@ -36,8 +41,8 @@ static void unlink_next_434(Runtime &rt, AllegrexContext &ctx, u32 self, u32 vta
         put(rt, self + 0xCu, 0u);
         put(rt, self + 8u, 0u);
     }
-    put(rt, self, 0x08CBF518u);
-    give(ctx, 0x08CBF518u);
+    put(rt, self, methods_08CBF518);
+    give(ctx, methods_08CBF518);
 }
 
 // Tears down the members at +0x10 and +4 (each emptied by its own routine, then its buffer freed) and sets the base
@@ -45,8 +50,8 @@ static void unlink_next_434(Runtime &rt, AllegrexContext &ctx, u32 self, u32 vta
 static void destroy_members_434(Runtime &rt, AllegrexContext &ctx, u32 self, u32 scratch) {
     const u32 list_begin = word(rt, self + 0x10u);
     const u32 list_end = word(rt, self + 0x14u);
-    put(rt, self, 0x08CC40C0u);
-    give(ctx, 0x08CC40C0u);
+    put(rt, self, methods_08CC40C0);
+    give(ctx, methods_08CC40C0);
     call(rt, ctx, 0x08BBB838u, {list_begin, list_end, scratch + 1u});
     const u32 buffer_10 = word(rt, self + 0x10u);
     give(ctx, buffer_10);
@@ -55,8 +60,8 @@ static void destroy_members_434(Runtime &rt, AllegrexContext &ctx, u32 self, u32
     const u32 buffer_4 = word(rt, self + 4u);
     give(ctx, buffer_4);
     if (buffer_4 != 0u) call(rt, ctx, guest::free, {buffer_4});
-    put(rt, self, 0x08CC4040u);
-    give(ctx, 0x08CC4040u);
+    put(rt, self, methods_08CC4040);
+    give(ctx, methods_08CC4040);
 }
 
 } // namespace
@@ -88,7 +93,7 @@ GT_FUNCTION(0x08BBA268u, func_08BBA268, Word, (Game &game, Ptr<Object_08B9BD70> 
 GT_FUNCTION(0x08BBA5F0u, func_08BBA5F0, Void, (Game &game, Ptr<Object_088F957C> self)) {
     {
         GT_FRAME(0x10u);
-        unlink_next_434(game.rt, game.ctx, self, 0x08CC3F38u);
+        unlink_next_434(game.rt, game.ctx, self, methods_08CC3F38);
     }
     func_08B64654(game, self);
 }
@@ -97,7 +102,7 @@ GT_FUNCTION(0x08BBA5F0u, func_08BBA5F0, Void, (Game &game, Ptr<Object_088F957C> 
 GT_FUNCTION(0x08BBB070u, func_08BBB070, Void, (Game &game, Ptr<Object_088F95A8> self)) {
     {
         GT_FRAME(0x10u);
-        unlink_next_434(game.rt, game.ctx, self, 0x08CC3F08u);
+        unlink_next_434(game.rt, game.ctx, self, methods_08CC3F08);
     }
     func_08B64654(game, self);
 }
@@ -119,7 +124,7 @@ GT_FUNCTION(0x08BBD8CCu, func_08BBD8CC, Void, (Game &game, u32, Ptr<Object_08BBD
         return;
     }
     const u32 text = object->f0;
-    release_string_434(game.rt, game.ctx, text, 0x08D77498u, 0x08C74884u, frame.at(0u));
+    release_string_434(game.rt, game.ctx, text, &g_08D77498, 0x08C74884u, frame.at(0u));
     func_08B64654(game, object);
 }
 
@@ -133,7 +138,7 @@ GT_FUNCTION(0x08BBEB68u, func_08BBEB68, Void, (Game &game, u32, Ptr<Object_08BBE
         return;
     }
     const u32 text = object->f0;
-    release_string_434(game.rt, game.ctx, text, 0x08D75298u, 0x08B93554u, frame.at(0u));
+    release_string_434(game.rt, game.ctx, text, data_08D75298, 0x08B93554u, frame.at(0u));
     func_08B64654(game, object);
 }
 
@@ -163,7 +168,7 @@ GT_FUNCTION(0x08BBF734u, func_08BBF734, Void, (Game &game, Ptr<Object_08BBF734> 
         const u32 buffer = element->f4;
         if (buffer != 0u) gt_libc_free(game, buffer);
         const u32 text = element->f0;
-        release_string_434(game.rt, game.ctx, text, 0x08D75298u, 0x08B93554u, frame.at(0u));
+        release_string_434(game.rt, game.ctx, text, data_08D75298, 0x08B93554u, frame.at(0u));
     }
 }
 

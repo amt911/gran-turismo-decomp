@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B10474 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C92.hpp"
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/08B1.hpp"
@@ -64,11 +68,11 @@ GT_FUNCTION(0x08B10D34u, func_08B10D34, Word, (Game &game, Ptr<Object_08B10A7C> 
 // When the byte at 0x08D47494 is set: finds in the list at 0x08D4745C the first node whose item has a key (+0x10) above that of
 // the object (a0), passes it with object + 4 to 0x08B1FC10, and ends with 0x08B34B24 on the table at 0x08D47468.
 GT_FUNCTION(0x08B10E58u, func_08B10E58, Void, (Game &game, Ptr<Object_08B10E58> object)) {
-    constexpr Ptr<Object_08ACD404_1> table = 0x08D47468u;
-    constexpr Ptr<Object_08B10E58_compared> list = 0x08D4745Cu;
+    constexpr Ptr<Object_08ACD404_1> table = &g_08D47468;
+    constexpr Ptr<Object_08B10E58_compared> list = pointer_cast<Object_08B10E58_compared>(&g_08D4745C);
     {
         GT_FRAME(0x10u);
-        if (u8_at(game, 0x08D47494u) == 0u) return;
+        if (g_08D47494 == 0u) return;
         func_08B34888(game, table);
         Ptr<Object_08B10E58_node> node = list->f4;
         const s32 key = signed_of(object->f4.fC[0u]);
@@ -88,7 +92,7 @@ GT_FUNCTION(0x08B10E58u, func_08B10E58, Void, (Game &game, Ptr<Object_08B10E58> 
 GT_FUNCTION(0x08B118A4u, func_08B118A4, Word, (Game &game, Ptr<Object_08B11830> object)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    object->f0 = 0x08CD7CA8u;
+    object->f0 = methods_08CD7CA8;
     func_08C4C88C(game, address_of(object->f4), object);
     object->f4.fC[0u] = 0u;
     func_08B28D34(game, object + 0x14u);
@@ -108,8 +112,8 @@ GT_FUNCTION(0x08B118A4u, func_08B118A4, Word, (Game &game, Ptr<Object_08B11830> 
 GT_FUNCTION(0x08B11D7Cu, func_08B11D7C, Void, (Game &game, Ptr<Object_08B0CE24> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CD7D60u;
-        put(game, object + 0xA0u, 0x08CD7E40u);
+        object->f0 = methods_08CD7D60;
+        put(game, object + 0xA0u, methods_08CD7E40);
         func_08B2B910(game, object + 0x280u);
         func_08B28DC4(game, object + 0x1E0u);
         func_08B28DC4(game, object + 0x1B8u);
@@ -122,8 +126,8 @@ GT_FUNCTION(0x08B11D7Cu, func_08B11D7C, Void, (Game &game, Ptr<Object_08B0CE24> 
 GT_FUNCTION(0x08B11DD8u, func_08B11DD8, Void, (Game &game, Ptr<Object_08B0CE24> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CD7D60u;
-        put(game, object + 0xA0u, 0x08CD7E40u);
+        object->f0 = methods_08CD7D60;
+        put(game, object + 0xA0u, methods_08CD7E40);
         func_08B2B910(game, object + 0x280u);
         func_08B28DC4(game, object + 0x1E0u);
         func_08B28DC4(game, object + 0x1B8u);
@@ -159,7 +163,7 @@ GT_FUNCTION(0x08B120E0u, func_08B120E0, Word, (Game &game, Ptr<Object_08B0CE24> 
 
 // Translates count (a2) bytes from source (a1) to destination (a0) through the byte table at 0x08C92BC0.
 GT_FUNCTION(0x08B1222Cu, func_08B1222C, Void, (Game &game, Ptr<u8> destination, Ptr<u8> source, u32 count)) {
-    constexpr u32 table = 0x08C92BC0u;
+    constexpr u32 table = pointer_cast<Object_08ACD404_1>(table_08C92BC0);
     for (u32 i = 0u; i != count; ++i) {
         const u32 translated = u8_at(game, table + source[i]);
         destination[i] = translated;
@@ -197,7 +201,7 @@ GT_FUNCTION(0x08B136A8u, func_08B136A8, Word, (Game &game, Ptr<Object_08B136A8> 
     put(game, request + 8u, 0u);
     put8(game, buffer, 0u);
     const Ptr<Object_08B1262C> path = func_08B1262C(game, request);
-    func_08B23A70(game, path, 0x08CB4BD4u);
+    func_08B23A70(game, path, text_08CB4BD4);
     if (signed_of(call_address(game, 0x08C7A848u, {word(game, request), status}).v0) < 0) {
         return 0u;
     }
@@ -214,7 +218,7 @@ GT_FUNCTION(0x08B136A8u, func_08B136A8, Word, (Game &game, Ptr<Object_08B136A8> 
     record->f1C = word(game, status + 0x3Cu);
     record->f28 = first_extra;
     record->f2C = second_extra;
-    constexpr Ptr<u32> hash_table = 0x08CD7EC8u;
+    constexpr Ptr<u32> hash_table = table_08CD7EC8;
     u32 hash = 0u;
     for (u32 i = 0u; i < 0x3Cu; ++i) hash = hash_table[u8_at(game, record + i) ^ (hash >> 24)] ^ (hash << 8);
     record->f3C = __builtin_bswap32(hash);

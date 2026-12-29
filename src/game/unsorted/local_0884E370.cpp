@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9D.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/08A5.hpp"
@@ -39,7 +40,7 @@ u32 convert_from_source(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 
 } // namespace
 
 GT_FUNCTION(0x0884E370u, MCarDriverParameter_active_brake_level, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_0884E370_3> source)) {
-    return convert_from_source(game, out, a1, count, source, 0x0884D660u, 0x08C9D198u, 0x0884D3D8u, 0x08C9D158u, 0x08897088u, 0x0889707Cu);
+    return convert_from_source(game, out, a1, count, source, 0x0884D660u, text_08C9D198, 0x0884D3D8u, text_08C9D158, 0x08897088u, 0x0889707Cu);
 }
 
 } // namespace gt::game

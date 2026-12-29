@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08ADEACC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
@@ -18,10 +23,10 @@ GT_FUNCTION(0x08ADEACCu, func_08ADEACC, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
     if (index < 0x20u) {
-        return word(game, 0x08D40674u + index * 4u + 0x234u);
+        return word(game, &g_08D40674 + index * 4u + 0x234u);
     }
-    if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C90FE4u, 0x2D4u, 0x08C9101Cu, index);
+    if ((g_08CDFB3C->f0 & 1u) != 0u) {
+        func_08AD83B8(game, g_08CDFB40->f0, text_08C90FE4, 0x2D4u, text_08C9101C, index);
     }
     return 0u;
 }
@@ -38,11 +43,11 @@ GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> 
                  {19u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
     local_0 = first;
     local_4 = second;
-    const Ptr<Object_08AE740C> free = word(game, 0x08D409A4u + 0x4u);
+    const Ptr<Object_08AE740C> free = g_08D409A8;
     const Ptr<Object_08AE740C> node = static_cast<s32>(free->f8) >= 0 ? free : nullptr;
     if (node == 0u) {
-        if ((word(game, 0x08CDFB3Cu) & 0x2u) != 0u)
-            func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C91908u, 0x37Eu, 0x08C919F0u);
+        if ((g_08CDFB3C->f0 & 0x2u) != 0u)
+            func_08AD83B8(game, g_08CDFB44, text_08C91908, 0x37Eu, text_08C919F0);
         return 0u;
     }
     const Ptr<s16> table = node + 0x38u;
@@ -82,8 +87,8 @@ GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> 
                 value = *scan;
             }
             if (value < 0) {
-                if ((word(game, 0x08CDFB3Cu) & 0x2u) != 0u)
-                    func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C91908u, 0x39Eu, 0x08C919DCu);
+                if ((g_08CDFB3C->f0 & 0x2u) != 0u)
+                    func_08AD83B8(game, g_08CDFB44, text_08C91908, 0x39Eu, text_08C919DC);
                 aborting = true;
             } else {
                 for (s32 i = 0; i < count; ++i)
@@ -108,8 +113,8 @@ GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> 
             next->f0 = previous;
             node->f0 = node;
         }
-        const Ptr<Object_08AE740C> head = word(game, 0x08D409A4u);
-        node->f4 = 0x08D409A4u;
+        const Ptr<Object_08AE740C> head = g_08D409A4;
+        node->f4 = pointer_cast<Object_08AE740C>(&g_08D409A4);
         head->f4 = node;
         const Ptr<Object_08AE740C> back = node->f4;
         node->f0 = head;
@@ -278,8 +283,8 @@ GT_FUNCTION(0x08AE7618u, func_08AE7618, Word,
 // a0 = record of 12-byte entries from +0x1A, a1 = float array, f12 = scale: for the four entries whose halfword +6 is
 // set, adds scale * (s16)+8 * 0x08CB6140 * 0x08CB6144 / (s16)+0xA to the float at a1 and stores its fractional part.
 GT_FUNCTION(0x08AE87F8u, func_08AE87F8, Void, (Game &game, Ptr<Object_08AE87C4> a0, Ptr<float> slot, float scale)) {
-    const float k1 = float_at(game, 0x08CB6140u);
-    const float k2 = float_at(game, 0x08CB6144u);
+    const float k1 = g_08CB6140;
+    const float k2 = g_08CB6144;
     Ptr<Object_08AE87F8_record> record = a0 + 0x1Au;
     for (s32 i = 3; i >= 0; --i) {
         if (record->f6 != 0) {

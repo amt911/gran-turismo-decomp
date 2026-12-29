@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AB8D4C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD5.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AB.hpp"
@@ -51,13 +53,13 @@ GT_FUNCTION(0x08AB8D4Cu, func_08AB8D4C, Void,
 GT_FUNCTION(0x08AB92C8u, func_08AB92C8, Word, (Game &game, Ptr<Object_08911ED8_2> self)) {
     GT_FRAME(0x10u);
     func_08AB94A4(game, pointer_cast<Object_08AB93B4>(self));
-    self->f0 = 0x08CD5F28u;
+    self->f0 = methods_08CD5F28;
     self->f20 = 0u;
     self->f10 = 0u;
     self->f14 = 0u;
     self->f18 = 0u;
     self->f1C = 0u;
-    return 0x08CD5F28u;
+    return methods_08CD5F28;
 }
 
 // Clears a byte at a2 and words at a3 and t0 when each pointer is non-null.
@@ -71,12 +73,12 @@ GT_FUNCTION(0x08AB9ED0u, func_08AB9ED0, Void, (Game &game, Ptr<Object_08AB9E30>,
 // 0x08C3C138(this + 0xC, this, 0x08D70000), stores -1 at +0x18; v0 = -1.
 GT_FUNCTION(0x08ABA064u, func_08ABA064, Word, (Game &game, Ptr<Object_08AB9E30> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CD5FB8u;
+    self->f0 = methods_08CD5FB8;
     const Ptr<Object_08AB9F60_node> node = address_of(self->f4);
-    const u32 previous = word(game, 0x08D77180u);
+    const u32 previous = g_08D77180;
     node->f4 = self;
     node->f0 = previous;
-    put(game, 0x08D77180u, node);
+    g_08D77180 = node;
     func_08C3C138(game, address_of(self->fC), self);
     self->fC.fC[0u] = 0xFFFFFFFFu;
     return 0xFFFFFFFFu;

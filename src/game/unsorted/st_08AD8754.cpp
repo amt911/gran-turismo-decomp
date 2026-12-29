@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AD8754 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AD.hpp"
@@ -19,7 +21,7 @@ GT_FUNCTION(0x08AD8754u, func_08AD8754, Word, (Game &game, Ptr<s8> current, Ptr<
     GT_FRAME(0x10u);
     u32 byte = 0u;
     for (;;) {
-        current = func_08AD85F0(game, current, needle, 0x08C9089Cu, 0x08C908A0u);
+        current = func_08AD85F0(game, current, needle, text_08C9089C, text_08C908A0);
         byte = static_cast<u32>(*current);
         if (byte == 0u) break;
         byte = static_cast<u32>(s8(*needle));
@@ -47,7 +49,7 @@ GT_FUNCTION(0x08AD8F88u, func_08AD8F88, Word, (Game &game, Ptr<Object_08AD8F88> 
 // positive, advances the holder's +0x38 cursor (wrapped by +0x2C) and +0x40 total between 0x08AEB808 and 0x08AEB82C.
 GT_FUNCTION(0x08ADA778u, func_08ADA778, Void, (Game &game, u32 object, s32 amount)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADA778_1> holder = func_08AD9E74(game, object, 0x08C90C74u);
+    const Ptr<Object_08ADA778_1> holder = func_08AD9E74(game, object, text_08C90C74);
     if (holder == 0u) return;
     const s32 limit = signed_of(func_08ADAA90(game, object));
     bool not_negative;
@@ -81,9 +83,9 @@ GT_FUNCTION(0x08ADA778u, func_08ADA778, Void, (Game &game, u32 object, s32 amoun
 // 0x40), allocates count * 0x1A8 with 0x08AD84B4 and, when non-null, links both cells and calls 0x08AD8C18; v0 = 1 on link.
 GT_FUNCTION(0x08ADB3E8u, func_08ADB3E8, Word, (Game &game, Ptr<s8> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADB3E8_header> header = 0x08D40628u;
+    const Ptr<Object_08ADB3E8_header> header = pointer_cast<Object_08ADB3E8_header>(&g_08D40628);
     gt_libc_memset(game, pointer_cast<u8>(header), 0u, 0x4Cu);
-    func_08AD8960(game, object, 0x08C90D6Cu, address_of(header->f8), 0x40u);
+    func_08AD8960(game, object, text_08C90D6C, address_of(header->f8), 0x40u);
     const u32 block = func_08AD84B4(game, header->f8.f0 * 0x1A8u, 1u);
     header->f4 = block;
     u32 linked = 0u;

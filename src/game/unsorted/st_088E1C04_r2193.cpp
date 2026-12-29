@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088E1C04 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8A.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
@@ -44,7 +45,7 @@ GT_FUNCTION(0x088F3140u, func_088F3140, Void, (Game &game, Ptr<Object_088F2BA8> 
     put_float(game, corners + 0x24u, x - difference);
     put_float(game, corners + 0x28u, y - sum);
     put_float(game, corners + 0x2Cu, z);
-    func_088F2F90(game, system, corners, 0x08C8A2A0u + frame_index * 32u, colour, colour, 4u);
+    func_088F2F90(game, system, corners, data_08C8A2A0 + frame_index * 32u, colour, colour, 4u);
 }
 
 } // namespace gt::game

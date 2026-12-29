@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B332DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/functions/08B2.hpp"
@@ -16,7 +19,7 @@ using namespace structured;
 // Takes the lock 0x08D691D8 with 0x08B34D40, copies its words +0x10/+0x14 to the pair at `out` (a0), then tail-calls
 // 0x08B34D80 with the lock.
 GT_FUNCTION(0x08B332DCu, func_08B332DC, Void, (Game &game, Ptr<Object_08B332DC> out)) {
-    constexpr Ptr<Object_08B332DC_lock> lock = 0x08D691D8u;
+    constexpr Ptr<Object_08B332DC_lock> lock = pointer_cast<Object_08B332DC_lock>(&g_08D691D8);
     {
         GT_FRAME(0x10u);
         func_08B34D40(game, pointer_cast<Object_08B2C2C8>(lock));
@@ -32,7 +35,7 @@ GT_FUNCTION(0x08B332DCu, func_08B332DC, Void, (Game &game, Ptr<Object_08B332DC> 
 // and 0x08B34DA8 for phase 1. Otherwise returns 0xFFFF.
 GT_FUNCTION(0x08B338ECu, func_08B338EC, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) func_08B34DA8(game, 0x08D69214u);
+        if (priority == 0xFFFFu) func_08B34DA8(game, &g_08D69214);
         return;
     }
     if (phase != 0u) return;
@@ -43,9 +46,9 @@ GT_FUNCTION(0x08B338ECu, func_08B338EC, Void, (Game &game, u32 phase, u32 priori
 // result is non-negative, else 0.
 GT_FUNCTION(0x08B33A7Cu, func_08B33A7C, Word, (Game &game, u32 object)) {
     GT_FRAME(0x10u);
-    func_08B34D40(game, 0x08D69214u);
+    func_08B34D40(game, &g_08D69214);
     const u32 found = func_08B33898(game, object);
-    func_08B34D80(game, 0x08D69214u);
+    func_08B34D80(game, &g_08D69214);
     return (~found) >> 31;
 }
 
@@ -56,8 +59,8 @@ GT_FUNCTION(0x08B34228u, func_08B34228, Void, (Game &game)) {
     GT_LOCAL(Object_08B2C2C8, local_0, 0u);
     func_08B34DA8(game, &local_0);
     func_08B34D40(game, &local_0);
-    const u32 negated = 0u - word(game, 0x08D69270u);
-    put(game, 0x08CE0DA0u, negated);
+    const u32 negated = 0u - g_08D69270;
+    g_08CE0DA0 = negated;
     func_08B34D80(game, &local_0);
     func_08B34DA0(game);
 }
@@ -72,15 +75,15 @@ GT_FUNCTION(0x08B34270u, func_08B34270, Word, (Game &game, u32, u32 mode)) {
         if (mode == 1u) {
             func_08B34DA8(game, &local_0);
             func_08B34D40(game, &local_0);
-            const u32 count = word(game, 0x08D69270u) + 1u;
-            put(game, 0x08CE0DA0u, count);
-            put(game, 0x08D69270u, count);
+            const u32 count = g_08D69270 + 1u;
+            g_08CE0DA0 = count;
+            g_08D69270 = count;
             func_08B34D80(game, &local_0);
             func_08B34DA0(game);
         } else if (mode == 2u || signed_of(mode) < 0) {
             func_08B34228(game);
         }
-        Ptr<Object_08B34270_node> node = word(game, 0x08D77404u);
+        Ptr<Object_08B34270_node> node = g_08D77404;
         while (node != 0u) {
             const Ptr<Object_08B34270_entry> entry = node->f4;
             const u32 handler = entry->f8;
@@ -95,11 +98,11 @@ GT_FUNCTION(0x08B34270u, func_08B34270, Word, (Game &game, u32, u32 mode)) {
 // and 0x08B28DCC for phase 1. Otherwise returns 0xFFFF.
 GT_FUNCTION(0x08B3553Cu, func_08B3553C, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return func_08B28DCC(game, 0x08D69278u);
+        if (priority == 0xFFFFu) return func_08B28DCC(game, &g_08D69278);
         return 0xFFFFu;
     }
     if (phase != 0u) return 0xFFFFu;
-    if (priority == 0xFFFFu) return func_08B28DC4(game, 0x08D69278u);
+    if (priority == 0xFFFFu) return func_08B28DC4(game, &g_08D69278);
     return 0xFFFFu;
 }
 

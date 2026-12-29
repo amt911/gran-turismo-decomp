@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B0BB3C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/shared.hpp"
@@ -98,7 +100,7 @@ GT_FUNCTION(0x08B0C174u, func_08B0C174, Void, (Game &game, Ptr<Object_08B0B294> 
 // with 0x08D47454.
 GT_FUNCTION(0x08B0C380u, func_08B0C380, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) func_08B34DA8(game, 0x08D47454u);
+        if (priority == 0xFFFFu) func_08B34DA8(game, &g_08D47454);
         return;
     }
     if (phase == 0u && priority == 0xFFFFu) func_08B34DA0(game);
@@ -133,7 +135,7 @@ GT_FUNCTION(0x08B0DF18u, func_08B0DF18, Void, (Game &game, Ptr<Object_08B0DF18> 
 GT_FUNCTION(0x08B0E0CCu, func_08B0E0CC, Word, (Game &game, Ptr<Object_08B0DC34> self)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    self->f0 = 0x08CD7C38u;
+    self->f0 = methods_08CD7C38;
     func_08B28D34(game, address_of(self->f4));
     self->f4.f2C.f0 = 0u;
     self->f4.f2C.f4 = 0u;
@@ -206,8 +208,8 @@ GT_FUNCTION(0x08B0E5B8u, func_08B0E5B8, Void, (Game &game, Ptr<Object_08AC0248_1
 GT_FUNCTION(0x08B0E964u, func_08B0E964, Void, (Game &game, Ptr<Object_08B0E85C> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD7C68u;
-        self->fF8.f0 = 0x08CD7C98u;
+        self->f0 = methods_08CD7C68;
+        self->fF8.f0 = methods_08CD7C98;
         func_08B1FD74(game, address_of(self->fF8));
         func_08B0DDDC(game, address_of(self->f0));
     }

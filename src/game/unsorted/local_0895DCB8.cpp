@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D68.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0895.hpp"
@@ -19,9 +21,9 @@ s32 trunc_w_s(float value) {
 
 u32 first_accepting(Game &game, u32 argument_value) {
     u32 result = 0u;
-    u32 node = word(game, 0x08D74F44u);
+    u32 node = g_08D74F44;
     if (node == 0u) {
-        return 0x08D68B74u;
+        return table_08D68B74;
     }
     for (;;) {
         const u32 entry = word(game, node + 4u);

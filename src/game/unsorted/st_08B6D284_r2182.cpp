@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B6D284 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB6.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -42,34 +43,34 @@ GT_FUNCTION(0x08B6D284u, func_08B6D284, DoubleWord, (Game &game, u32 a0, u32 a1,
     const u32 cube_high = static_cast<u32>(both_2 >> 32);
     local_0 = cube_low;
     local_4 = cube_high;
-    const u64 both_3 = func_08B71394(game, square_low, square_high, word(game, 0x08CB68A0u), word(game, 0x08CB68A4u));
+    const u64 both_3 = func_08B71394(game, square_low, square_high, g_08CB68A0, g_08CB68A4);
     u32 poly_low = static_cast<u32>(both_3);
     u32 poly_high = static_cast<u32>(both_3 >> 32);
-    const u32 c8a8_low = word(game, 0x08CB68A8u), c8a8_high = word(game, 0x08CB68ACu);
+    const u32 c8a8_low = g_08CB68A8, c8a8_high = g_08CB68AC;
     const u64 both_4 = func_08B712B0(game, poly_low, poly_high, c8a8_low, c8a8_high);
     const u32 sum_low = static_cast<u32>(both_4);
     const u32 sum_high = static_cast<u32>(both_4 >> 32);
     poly_low = static_cast<u32>(both_5 = func_08B71394(game, square_low, square_high, sum_low, sum_high));
     poly_high = static_cast<u32>(both_5 >> 32);
-    const u32 c8b0_low = word(game, 0x08CB68B0u), c8b0_high = word(game, 0x08CB68B4u);
+    const u32 c8b0_low = g_08CB68B0, c8b0_high = g_08CB68B4;
     const u64 both_6 = func_08B71328(game, poly_low, poly_high, c8b0_low, c8b0_high);
     const u32 diff1_low = static_cast<u32>(both_6);
     const u32 diff1_high = static_cast<u32>(both_6 >> 32);
     poly_low = static_cast<u32>(both_7 = func_08B71394(game, square_low, square_high, diff1_low, diff1_high));
     poly_high = static_cast<u32>(both_7 >> 32);
-    const u32 c8b8_low = word(game, 0x08CB68B8u), c8b8_high = word(game, 0x08CB68BCu);
+    const u32 c8b8_low = g_08CB68B8, c8b8_high = g_08CB68BC;
     const u64 both_8 = func_08B712B0(game, poly_low, poly_high, c8b8_low, c8b8_high);
     const u32 sum2_low = static_cast<u32>(both_8);
     const u32 sum2_high = static_cast<u32>(both_8 >> 32);
     poly_low = static_cast<u32>(both_9 = func_08B71394(game, square_low, square_high, sum2_low, sum2_high));
     poly_high = static_cast<u32>(both_9 >> 32);
-    const u32 c8c0_low = word(game, 0x08CB68C0u), c8c0_high = word(game, 0x08CB68C4u);
+    const u32 c8c0_low = g_08CB68C0, c8c0_high = g_08CB68C4;
     poly_low = static_cast<u32>(both_10 = func_08B71328(game, poly_low, poly_high, c8c0_low, c8c0_high));
     poly_high = static_cast<u32>(both_10 >> 32);
     const u32 first_low = local_8, first_high = local_C;
     if (use_y != 0u) {
         const u32 half_low =
-            static_cast<u32>(both_11 = func_08B71394(game, first_low, first_high, word(game, 0x08CB68D0u), word(game, 0x08CB68D4u)));
+            static_cast<u32>(both_11 = func_08B71394(game, first_low, first_high, g_08CB68D0, g_08CB68D4));
         const u32 half_high = static_cast<u32>(both_11 >> 32);
         const u64 both_12 = func_08B71394(game, local_0, local_4, poly_low, poly_high);
         const u32 term_low = static_cast<u32>(both_12);
@@ -83,7 +84,7 @@ GT_FUNCTION(0x08B6D284u, func_08B6D284, DoubleWord, (Game &game, u32 a0, u32 a1,
         const u64 both_15 = func_08B712B0(game, square_mixed_low, square_mixed_high, local_8, local_C);
         const u32 added_low = static_cast<u32>(both_15);
         const u32 added_high = static_cast<u32>(both_15 >> 32);
-        const u32 c8c8_low = word(game, 0x08CB68C8u), c8c8_high = word(game, 0x08CB68CCu);
+        const u32 c8c8_low = g_08CB68C8, c8c8_high = g_08CB68CC;
         const u64 both_16 = func_08B71394(game, local_0, local_4, c8c8_low, c8c8_high);
         const u32 scaled_low = static_cast<u32>(both_16);
         const u32 scaled_high = static_cast<u32>(both_16 >> 32);
@@ -98,7 +99,7 @@ GT_FUNCTION(0x08B6D284u, func_08B6D284, DoubleWord, (Game &game, u32 a0, u32 a1,
         const u64 both_19 = func_08B71394(game, square_low, square_high, poly_low, poly_high);
         const u32 square_poly_low = static_cast<u32>(both_19);
         const u32 square_poly_high = static_cast<u32>(both_19 >> 32);
-        const u64 both_20 = func_08B712B0(game, square_poly_low, square_poly_high, word(game, 0x08CB68C8u), word(game, 0x08CB68CCu));
+        const u64 both_20 = func_08B712B0(game, square_poly_low, square_poly_high, g_08CB68C8, g_08CB68CC);
         const u32 with_c8_low = static_cast<u32>(both_20);
         const u32 with_c8_high = static_cast<u32>(both_20 >> 32);
         const u64 both_21 = func_08B71394(game, local_0, local_4, with_c8_low, with_c8_high);

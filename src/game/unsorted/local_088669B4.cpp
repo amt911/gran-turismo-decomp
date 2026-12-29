@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08CE6.hpp"
+#include "gt/globals/08D6C.hpp"
+#include "gt/globals/08D6D.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/088E.hpp"
@@ -54,11 +59,11 @@ inline u32 read_scalar_bits(auto &context, u32 index) { return context.vfpu_scal
 
 // Stores the five float arguments at 0x08CE2DF4 (f0..f4 at +0, +4, +8, +0xC, +0x10).
 GT_FUNCTION(0x088669B4u, func_088669B4, Void, (Game &game, float first, float second, float third, float fourth, float fifth)) {
-    put_float(game, 0x08CE2E04u, fifth);
-    put_float(game, 0x08CE2DF4u, first);
-    put_float(game, 0x08CE2DF8u, second);
-    put_float(game, 0x08CE2DFCu, third);
-    put_float(game, 0x08CE2E00u, fourth);
+    g_08CE2E04 = fifth;
+    g_08CE2DF4 = first;
+    g_08CE2DF8 = second;
+    g_08CE2DFC = third;
+    g_08CE2E00 = fourth;
 }
 
 // Tail thunk: a0 points at the word holding the real object; calls 0x08892684 with that word.
@@ -68,7 +73,7 @@ GT_FUNCTION(0x088928F4u, func_088928F4, Void, (Game &game, Ptr<u32> holder)) {
 
 // Stores the low byte of a2 at 0x08CE6DE0 and returns the base address 0x08CE0000 in v0.
 GT_FUNCTION(0x088C97A4u, func_088C97A4, Word, (Game &game, u32, u32, u32 value)) {
-    put(game, 0x08CE6DE0u, value & 0xFFu);
+    g_08CE6DE0 = value & 0xFFu;
     return 0x08CE0000u;
 }
 
@@ -175,13 +180,13 @@ GT_FUNCTION(0x08B2E05Cu, func_08B2E05C, DoubleWord, (Game &game)) {
 
 // Clears in the graphics state word at 0x08D6D078 every bit set in a0; returns the state base 0x08D6CE00 in v0.
 GT_FUNCTION(0x08B57138u, func_08B57138, Word, (Game &game, u32 mask)) {
-    put(game, 0x08D6D078u, word(game, 0x08D6D078u) & ~mask);
-    return 0x08D6CE00u;
+    g_08D6D078 = g_08D6D078 & ~mask;
+    return &g_08D6CE00;
 }
 
 // Stores a0 at 0x08D6D0C4 and returns the base address 0x08D70000 in v0.
 GT_FUNCTION(0x08B57DE8u, func_08B57DE8, Word, (Game &game, u32 value)) {
-    put(game, 0x08D6D0C4u, value);
+    g_08D6D0C4 = value;
     return 0x08D70000u;
 }
 
@@ -198,7 +203,7 @@ GT_FUNCTION(0x08B57DF4u, func_08B57DF4, Word, (Game &game)) {
 // Tail-calls 0x08C7AAC0 with the word at 0x08D721B8 and 1, returning its 64-bit result.
 GT_FUNCTION(0x08B64344u, func_08B64344, DoubleWord, (Game &game)) {
     low_word_before(game, 0x08D70000u);
-    const GuestResult result = call_address(game, 0x08C7AAC0u, {word(game, 0x08D721B8u), 1u});
+    const GuestResult result = call_address(game, 0x08C7AAC0u, {g_08D721B8, 1u});
     return pair(result.v0, result.v1);
 }
 

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08D40.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08A8.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08BB.hpp"
@@ -56,7 +59,7 @@ void move_to_front(Game &game, u32 node, u32 anchor) {
 // Empties the global list at 0x08D75F5C from the back, resets its fields and frees its storage.
 GT_FUNCTION(0x088C4868u, func_088C4868, Void, (Game &game)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08BB1324> head = 0x08D75F5Cu;
+    const Ptr<Object_08BB1324> head = pointer_cast<Object_08BB1324>(&g_08D75F5C);
     u32 cursor = head->f4;
     while (cursor != head->f0) {
         func_08BB1534(game);
@@ -65,7 +68,7 @@ GT_FUNCTION(0x088C4868u, func_088C4868, Void, (Game &game)) {
     func_08BB1324(game, head, head->f0, head->f4);
     const Ptr<u8> first = head->f0;
     const Ptr<u8> last = head->f4;
-    head->fC = 0x08D75F68u;
+    head->fC = &g_08D75F68;
     head->f10 = 0u;
     head->f1C = 0u;
     head->f20 = 0u;
@@ -130,16 +133,16 @@ GT_FUNCTION(0x08ACC9D0u, func_08ACC9D0, Word, (Game &game, Ptr<Object_08ACC6B4> 
 // then runs 0x08ADD674 on it and, if its +0x70 is set, 0x08AE2088(1).
 GT_FUNCTION(0x08ADBA04u, func_08ADBA04, Void, (Game &game, u32 id)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADD674> node = func_08ADB278(game, id, 0x08C90DECu);
+    const Ptr<Object_08ADD674> node = func_08ADB278(game, id, text_08C90DEC);
     if (node == 0u) return;
     node->f10 = 1u;
     func_08ADF910(game, id, 0u);
     func_08ADC27C(game, id, 1u);
     func_08AEB808(game);
     const Ptr<Object_08ADD674> next = node->f0;
-    move_to_front(game, node, 0x08D40644u);
+    move_to_front(game, node, &g_08D40644);
     const u32 child = node->f70;
-    func_08ADD674(game, node, next, 0x08D40000u, 0x08D40644u);
+    func_08ADD674(game, node, next, &g_08D40000, &g_08D40644);
     func_08AEB82C(game);
     if (child != 0u) func_08AE2088(game, 1u);
 }

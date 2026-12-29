@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A3BD88 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAD.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/types/08A4.hpp"
@@ -28,7 +32,7 @@ namespace {
 static void release_text_090(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 flag) {
     const u32 text = word(rt, slot);
     const u32 block = text - 0xCu;
-    if (block == 0x08D74FD0u) return;
+    if (block == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {block, flag});
     }
@@ -53,7 +57,7 @@ GT_FUNCTION(0x08A3BD88u, MMusic_load, Word, (Game &game, u32, u32 context, s32 a
     Ptr<Object_08A3A480> object = holder;
     if (argc <= 0) {
         if (object == 0u) gt_core_null_object_check(game);
-        func_08A3A73C(game, object, 0x08CAD66Cu, 0u);
+        func_08A3A73C(game, object, text_08CAD66C, 0u);
     } else {
         const u32 value = args->f0;
         if (value == 0u) gt_core_null_object_check(game);
@@ -73,7 +77,7 @@ GT_FUNCTION(0x08A3C6B8u, MMusic_playex, Void, (Game &game, u32, u32 context, u32
     GT_FRAME(0x50u);
     GT_LOCAL(u32, holder, 0xCu);
     GT_LOCAL(u32, name, 8u);
-    name = 0x08D74FD0u + 0xCu;  // the empty string
+    name = &g_08D74FDC;  // the empty string
     func_08A3A9D0(game, &holder, context);
 
     Ptr<Object_08A3A310> object = holder;
@@ -138,7 +142,7 @@ GT_FUNCTION(0x08A3D494u, MLocale_getOrdinalSuffix, Void, (Game &game, u32 out, s
         if (value == 0u) gt_core_null_object_check(game);
         key = call_virtual(game, value, 0x3Cu, {value, 0u}).v0;
     }
-    const u32 found = func_08B496C0(game, word(game, 0x08D69524u), key);
+    const u32 found = func_08B496C0(game, g_08D69524->f0, key);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     GT_LOCAL(u32, result, 8u);
     func_08B85EB8(game, &text, found, frame.at(1u));
@@ -187,7 +191,7 @@ GT_FUNCTION(0x08A4094Cu, func_08A4094C, Void, (Game &game, Ptr<Object_08A3EC10> 
         func_08B855E0(game, address_of(object->f108), &text);
         release_text_090(game.rt, game.ctx, address_of(text), frame.at(0u));
     } else {
-        func_08B855E0(game, address_of(object->f108), 0x08CF6848u);
+        func_08B855E0(game, address_of(object->f108), &g_08CF6848);
     }
     func_08A3EC10(game, object);
 }

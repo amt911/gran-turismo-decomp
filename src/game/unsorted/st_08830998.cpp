@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08830998 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/shared.hpp"
@@ -36,8 +38,8 @@ namespace {
 // Drops the reference a string holds (its header is 0xC bytes before the text); the shared empty string has none.
 static void release_string_304(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) {
-        give(ctx, 0x08D74FD0u);
+    if (header == &g_08D74FD0) {
+        give(ctx, &g_08D74FD0);
         return;
     }
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
@@ -100,7 +102,7 @@ GT_FUNCTION(0x08830A78u, MOrganizer_getCurrentGameWorld, Word, (Game &game, u32 
         return gt_core_holder_destroy(game, &result_holder);
     } else {
         gt_libc_free(game, buffer);
-        func_08A76AAC(game, address_of(empty_holder), 0x08CF6ED8u);
+        func_08A76AAC(game, address_of(empty_holder), &g_08CF6ED8);
         if (destination != address_of(empty_holder)) gt_core_holder_reset(game, destination, empty_holder);
         return gt_core_holder_destroy(game, &empty_holder);
     }

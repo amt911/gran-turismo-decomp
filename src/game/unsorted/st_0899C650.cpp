@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0899C650 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CF4.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/0899.hpp"
 #include "gt/types/089A.hpp"
@@ -24,7 +26,7 @@ using namespace structured;
 
 // Returns the global object at 0x08CF46E0 by tail-calling 0x0899C558 with it; v0 holds 0x08CF0000 at entry.
 GT_FUNCTION(0x0899C650u, func_0899C650, Word, (Game &game)) {
-    return func_0899C558(game, word(game, 0x08CF46E0u));
+    return func_0899C558(game, g_08CF46E0);
 }
 
 // Runs the update for self: 0x0897006C(self), then 0x0899D0D0 and 0x0899D108 with self and the float at self+0x120; returns 1.
@@ -53,7 +55,7 @@ GT_FUNCTION(0x0899E1A8u, func_0899E1A8, Word, (Game &game, Ptr<Object_0899D044> 
 
 // Returns the global object at 0x08CF470C by tail-calling 0x0899E370 with it; v0 holds 0x08CF0000 at entry.
 GT_FUNCTION(0x0899E65Cu, func_0899E65C, Word, (Game &game)) {
-    return func_0899E370(game, word(game, 0x08CF470Cu));
+    return func_0899E370(game, g_08CF470C);
 }
 
 // Rebuilds the list of owner (a0) and walks it (rebuilding through 0x08A36C3C when 0x0899D044 and 0x0899D3CC accept it), then
@@ -82,7 +84,7 @@ GT_FUNCTION(0x0899FAB0u, func_0899FAB0, Void, (Game &game, Ptr<Object_0899D044> 
     func_08A36C3C(game, address_of(cursor));
     const Ptr<Object_08A34DA8> head = cursor;
     if (head == 0u) gt_core_null_object_check(game);
-    func_08A34DA8(game, head, 0x08CA4A14u);
+    func_08A34DA8(game, head, text_08CA4A14);
     gt_core_holder_destroy(game, &cursor);
     owner->f13C = (owner->f13C | 8u) & ~0x10u;
     if (owner->f160 != 0u) {

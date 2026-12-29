@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D75.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
@@ -32,8 +34,8 @@ u32 type_key_cast(Game &game, u32 self, u32 second_guard, u32 second_object) {
         key = call_pointer(game, function, {object}).v0;
         kept_s1 = key;
     } else {
-        const u32 guard = 0x08D75290u;
-        const u32 holder = 0x08D75878u;
+        const u32 guard = &g_08D75290;
+        const u32 holder = &g_08D75878;
         kept_s1 = guard;
         key = holder;
         if (s8_at(game, guard) == 0) {
@@ -135,11 +137,11 @@ GT_FUNCTION(0x0884A6DCu, MRaceParameter_with_ghost, Word, (Game &game, u32 out, 
 }
 
 GT_FUNCTION(0x08BB9C24u, func_08BB9C24, Word, (Game &game, u32 self)) {
-    return type_key_cast(game, self, 0x08D76050u, 0x08D76084u);
+    return type_key_cast(game, self, &g_08D76050, &g_08D76084);
 }
 
 GT_FUNCTION(0x08BB9E4Cu, func_08BB9E4C, Word, (Game &game, u32 self)) {
-    return type_key_cast(game, self, 0x08D76048u, 0x08D76078u);
+    return type_key_cast(game, self, &g_08D76048, &g_08D76078);
 }
 
 } // namespace gt::game

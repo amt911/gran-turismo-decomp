@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08982EA8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCC.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/0898.hpp"
@@ -50,11 +53,11 @@ GT_FUNCTION(0x08982EA8u, func_08982EA8, Void, (Game &game, Ptr<Object_0897E2E0> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
-    self->f0 = 0x08CCCAB8u;
+    self->f0 = pointer_cast<Object_08982BE8_vtable>(methods_08CCCAB8);
     const Ptr<Object_0897D5D0> member = self + 0xF0u;
-    self->f38.f0 = 0x08CCCCF4u;
+    self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCCCF4);
     func_08984824(game, member);
-    const u32 empty_header = 0x08D74FD0u;
+    const u32 empty_header = &g_08D74FD0;
     const u32 empty_text = empty_header + 0xCu;
     const Ptr<Object_089613A8> head = self + 0x1E4u;
     self->f1E0 = empty_text;
@@ -120,7 +123,7 @@ GT_FUNCTION(0x08983A18u, func_08983A18, Void, (Game &game, Ptr<Object_08983A18> 
 // Copies the settings of the source record in a0 (floats, flag bytes, a mode) into the global target at 0x08CF68E8.
 GT_FUNCTION(0x08983E84u, func_08983E84, Void, (Game &game, Ptr<Object_0897D5D0> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A4CDD8> target = word(game, 0x08CF68E8u);
+    const Ptr<Object_08A4CDD8> target = g_08CF68E8;
     func_08A4D57C(game, target, source->f30);
     const float field_C0 = source->fC0;
     const float field_BC = source->fBC;
@@ -189,7 +192,7 @@ GT_FUNCTION(0x0898A0CCu, func_0898A0CC, Word, (Game &game, Ptr<Object_08969B48> 
     func_089CC2C4(game, owner, &temporary);
     const u32 text = temporary;
     const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, header);
     }
@@ -256,7 +259,7 @@ GT_FUNCTION(0x0898C538u, func_0898C538, Word, (Game &game, u32 result, u32 a1, s
 // line count computed from the object's floats; returns how much the byte changed.
 GT_FUNCTION(0x0898DB58u, func_0898DB58, Word, (Game &game, Ptr<Object_0898D854> self, u32 index)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0898DB58_global> global = 0x08CF68E8u;
+    const Ptr<Object_0898DB58_global> global = pointer_cast<Object_0898DB58_global>(&g_08CF68E8);
     const Ptr<Object_08A4CDD8> object = global->f0;
     const Ptr<s8> count_address = address_of(self->f428[index]);
     const u32 flags = object->f58;

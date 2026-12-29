@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AE4994 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08D40.hpp"
+#include "gt/globals/08D41.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -32,7 +36,7 @@ using namespace st_08AE4994;
 // Returns 1 as soon as one child accepts it, 0 otherwise. a0 = object, a1 = value.
 GT_FUNCTION(0x08AE4994u, func_08AE4994, Word, (Game &game, Ptr<Object_08AE3678> object, u32 value)) {
     GT_FRAME(0x20u);
-    const u32 head = word(game, 0x08D40938u);
+    const u32 head = g_08D40938;
     const s32 type = object->f10->f10->f12;
     for (Ptr<Object_08AE4994_node> node = node_or_end_112(game, head); node != 0u; node = node_or_end_112(game, node->f4)) {
         if (node->f10->f12 != type) continue;
@@ -213,7 +217,7 @@ GT_FUNCTION(0x08AE850Cu, func_08AE850C, Word, (Game &game, Ptr<Object_08AE850C> 
 // Returns what 0x08AEA178 returned.
 GT_FUNCTION(0x08AEA27Cu, func_08AEA27C, Word, (Game &game, Ptr<s8> source, Ptr<Object_08AEA27C_1> out, Ptr<u32> table, u32 fallback)) {
     GT_FRAME(0x40u);
-    const u32 length = func_08AEA178(game, source, frame.at(0u), 0x20u, 0x08C91D1Cu);
+    const u32 length = func_08AEA178(game, source, frame.at(0u), 0x20u, table_08C91D1C);
     u32 byte = u8_at(game, frame.at(0u));
     if (byte == 0u) {
         if (out != 0u) out->f0 = fallback;
@@ -222,7 +226,7 @@ GT_FUNCTION(0x08AEA27Cu, func_08AEA27C, Word, (Game &game, Ptr<s8> source, Ptr<O
     u32 cursor = frame.at(0u);
     do {
         const s32 letter = static_cast<s8>(byte);
-        const u32 letter_class = u8_at(game, 0x08C96BD9u + static_cast<u32>(letter));
+        const u32 letter_class = u8_at(game, table_08C96BD9 + static_cast<u32>(letter));
         ++cursor;
         if ((letter_class & 4u) == 0u && letter != '-' && letter != '+' && letter != '.') {
             if (out != 0u) {
@@ -243,7 +247,7 @@ GT_FUNCTION(0x08AEA27Cu, func_08AEA27C, Word, (Game &game, Ptr<s8> source, Ptr<O
 // Takes a slot from 0x08C7AB48 for the object (a0) by its code at +0x30 (0x1000 or 0x1001) while that code's count is
 // below its limit, stores it at +0x34 and counts it under the semaphore. Returns 1 if it did, else 0.
 GT_FUNCTION(0x08AEC6F8u, func_08AEC6F8, Word, (Game &game, Ptr<Object_08AEC6F8> self)) {
-    const Ptr<Object_08AEC6F8_pool> pool = 0x08D41AD0u;
+    const Ptr<Object_08AEC6F8_pool> pool = pointer_cast<Object_08AEC6F8_pool>(&g_08D41AD0);
     GT_FRAME(0x10u);
     func_08AEC800(game, self);
     const s32 code = self->f30;

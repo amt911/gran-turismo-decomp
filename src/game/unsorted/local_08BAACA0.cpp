@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/game/typed.hpp"
@@ -25,7 +26,7 @@ void construct_element_array(Game &game, u32 first, u32 count, u32 source) {
                 put(game, element + offset, value);
             }
         }
-        put(game, element + 0xA4u, 0x08CC3528u);
+        put(game, element + 0xA4u, methods_08CC3528);
         put(game, element + 0xA8u, word(game, source + 0xA8u));
     }
 }

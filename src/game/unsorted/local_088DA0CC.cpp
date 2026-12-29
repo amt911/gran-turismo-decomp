@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD5.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08AB.hpp"
@@ -64,7 +66,7 @@ GT_FUNCTION(0x0894D9A0u, func_0894D9A0, Void, (Game &game, Ptr<World> first, u32
 // Destroys `object`: sets its vtable 0x08CD5618, destroys and releases the range at +0x3C, clears the tree at +0x24 and runs the base.
 GT_FUNCTION(0x08AAEAACu, func_08AAEAAC, Word, (Game &game, Ptr<Object_08AAE288> object)) {
     GT_FRAME(0x20u);
-    object->f0 = 0x08CD5618u;
+    object->f0 = methods_08CD5618;
     func_08C2ADCC(game, object->f3C.f0, object->f3C.f4, frame.at(0u));
     const u32 begin = object->f3C.f0;
     if (begin != 0u) func_08A5BC54(game, begin);
@@ -95,7 +97,7 @@ GT_FUNCTION(0x08B9688Cu, func_08B9688C, Void, (Game &game, Ptr<u32> first, Ptr<O
     for (Ptr<u32> entry = first; entry != last; ++entry) {
         const u32 text = *entry;
         const u32 object = text - 0xCu;
-        if (object == 0x08D75298u) continue;
+        if (object == data_08D75298) continue;
         if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, object);
     }
 }

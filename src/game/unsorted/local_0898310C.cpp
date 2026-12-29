@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCC.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
 #include "gt/functions/0897.hpp"
@@ -21,9 +24,9 @@ namespace {
 // and `this`.
 void destroy_with_members(Game &game, u32 self) {
     GT_FRAME(0x30u);
-    const u32 empty = 0x08D74FD0u;
-    put(game, self, 0x08CCCAB8u);
-    put(game, self + 0x38u, 0x08CCCCF4u);
+    const u32 empty = &g_08D74FD0;
+    put(game, self, methods_08CCCAB8);
+    put(game, self + 0x38u, methods_08CCCCF4);
     gt_core_holder_destroy(game, self + 0x1F8u);
     gt_core_holder_destroy(game, self + 0x1F4u);
     func_08BEEE28(game, self + 0x1E4u);
@@ -33,7 +36,7 @@ void destroy_with_members(Game &game, u32 self) {
             func_08B8542C(game, block - 0xCu);
         }
     }
-    put(game, self + 0xF0u, 0x08CCE158u);
+    put(game, self + 0xF0u, methods_08CCE158);
     func_08BEEA84(game, word(game, self + 0x1D4u), word(game, self + 0x1D8u));
     if (word(game, self + 0x1D4u) != 0u) {
         func_08A5BC54(game, word(game, self + 0x1D4u));

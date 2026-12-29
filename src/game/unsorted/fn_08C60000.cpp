@@ -1,4 +1,5 @@
 // Functions from 08C60000 on, in address order.
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C6.hpp"
@@ -23,7 +24,7 @@ GT_FUNCTION(0x08C60DE8u, func_08C60DE8, DoubleWord, (Game &game, u32 self, Ptr<O
     const u32 left_character = left->f4;
     const Ptr<Object_08C60DE8_right_stream> right_stream = right->f0;
     const u32 right_character = right->f4;
-    const u32 index = func_08B5C2B0(game, 0x08D77478u);
+    const u32 index = func_08B5C2B0(game, &g_08D77478);
     const Ptr<Object_08C5FBAC_locale> table = pointer_cast<Object_08C5FBAC_locale>(context->f6C.f0);
     Ptr<Object_08C60DE8_entry> entry = 0u;
     if (index < table->f8) entry = table->f4[index];
@@ -175,7 +176,7 @@ GT_FUNCTION(0x08C61490u, func_08C61490, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 
 // Sets the vtable at +0 to 0x08D77498 + 0xC; returns a0.
 GT_FUNCTION(0x08C614CCu, func_08C614CC, Word, (Game &game, Ptr<u32> self)) {
-    *self = 0x08D774A4u;
+    *self = table_08D774A4;
     return self;
 }
 

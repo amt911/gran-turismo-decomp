@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AF464C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/game/typed.hpp"
@@ -20,7 +21,7 @@ GT_FUNCTION(0x08AF464Cu, func_08AF464C, Void, (Game &game, Ptr<Object_08872548_1
     self->f8 = float_of(0x3DCCCCCDu);
     self->fC = 5000.0f;
     self->f10 = float_of(0x3FE38E39u);
-    self->f0 = 0x08CD72C0u;  // stored in the delay slot of the first jal
+    self->f0 = pointer_cast<Object_08872548_table>(methods_08CD72C0);  // stored in the delay slot of the first jal
           // the three callees hand v0 back untouched
     func_08AF42FC(game, self, 0.0f, one, 0.0f);
     func_08AF430C(game, self, 0.0f, 0.0f, 0.0f);
@@ -42,7 +43,7 @@ GT_FUNCTION(0x08AF474Cu, func_08AF474C, Void, (Game &game, Ptr<Object_08872548_1
     self->f8 = float_of(0x3DCCCCCDu);
     self->fC = 5000.0f;
     self->f10 = float_of(0x3FE38E39u);
-    self->f0 = 0x08CD72C0u;  // stored in the delay slot of the first jal
+    self->f0 = pointer_cast<Object_08872548_table>(methods_08CD72C0);  // stored in the delay slot of the first jal
           // the three callees hand v0 back untouched
     func_08AF42FC(game, self, 0.0f, one, 0.0f);
     func_08AF430C(game, self, 0.0f, 0.0f, 0.0f);

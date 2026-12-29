@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A202F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAA.hpp"
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08C1.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/types/08AC.hpp"
@@ -30,8 +34,8 @@ static void move_holder_359(Runtime &rt, AllegrexContext &ctx, u32 target, u32 h
 // Drops one reference of the counted string whose characters start at `data`; the shared empty string is left alone.
 static void release_text_359(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -123,7 +127,7 @@ GT_FUNCTION(0x08A206E8u, MSystemBGM_getContext, Void, (Game &game, u32 target)) 
         func_08A950D0(game, address_of(local_8), pointer_cast<u8>(data), word(game, data - 0xCu), 0x10u);
         move_holder_359(game.rt, game.ctx, target, address_of(local_8));
     } else {
-        func_08A94CC4(game, &local_4, 0x08CF6ED8u);
+        func_08A94CC4(game, &local_4, &g_08CF6ED8);
         move_holder_359(game.rt, game.ctx, target, address_of(local_4));
     }
     release_text_359(game.rt, game.ctx, cell.f0, frame.at(0u));
@@ -170,13 +174,13 @@ GT_FUNCTION(0x08A20D94u, MStreamPlayer_stop, Word, (Game &game, u32, u32 key, s3
 // Sets up the object at a0: its text (format 0x08CAA7F4), the handle at +0x38 and six callback registrations.
 GT_FUNCTION(0x08A21054u, func_08A21054, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
-    setup_text_and_handle_359(game.rt, game.ctx, object, 0x08CAA7F4u, frame);
-    func_08B8850C(game, object, 0x08CF6F14u, 0x08A20E80u);
-    func_08B87108(game, object, 0x08CAA848u, 0x08A213C0u);
-    func_08B87108(game, object, 0x08CAA850u, 0x08A20D48u);
-    func_08B87108(game, object, 0x08CAA858u, 0x08A211BCu);
-    func_08B87108(game, object, 0x08CAA860u, 0x08A20D94u);
-    return func_08B878E8(game, object, 0x08CAA868u, 0x08A20EC0u, 0x08A20EC0u);
+    setup_text_and_handle_359(game.rt, game.ctx, object, text_08CAA7F4, frame);
+    func_08B8850C(game, object, &g_08CF6F14, 0x08A20E80u);
+    func_08B87108(game, object, text_08CAA848, 0x08A213C0u);
+    func_08B87108(game, object, text_08CAA850, 0x08A20D48u);
+    func_08B87108(game, object, text_08CAA858, 0x08A211BCu);
+    func_08B87108(game, object, text_08CAA860, 0x08A20D94u);
+    return func_08B878E8(game, object, text_08CAA868, 0x08A20EC0u, 0x08A20EC0u);
 }
 
 // Destructor-like: restores the vtable 0x08CD0808 of the object at a0, runs 0x08A2159C and 0x08A780B0 on it and continues
@@ -184,7 +188,7 @@ GT_FUNCTION(0x08A21054u, func_08A21054, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08A21AB4u, func_08A21AB4, Void, (Game &game, Ptr<Object_08A2150C> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD0808u;
+        self->f0 = methods_08CD0808;
         func_08A2159C(game, self);
         func_08A780B0(game, pointer_cast<Object_0881C378>(self));
     }
@@ -194,12 +198,12 @@ GT_FUNCTION(0x08A21AB4u, func_08A21AB4, Void, (Game &game, Ptr<Object_08A2150C> 
 // Sets up the object at a0: its text (format 0x08CAA91C), the handle at +0x38 and five callback registrations.
 GT_FUNCTION(0x08A21AF8u, func_08A21AF8, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
-    setup_text_and_handle_359(game.rt, game.ctx, object, 0x08CAA91Cu, frame);
-    func_08B8850C(game, object, 0x08CF6F14u, 0x08A218E8u);
-    func_08B8A004(game, object, 0x08CF6F24u, 0x08A21D5Cu);
-    func_08B87108(game, object, 0x08CAA944u, 0x08A21C48u);
-    func_08B878E8(game, object, 0x08CAA94Cu, 0x08A21928u, 0x08A21928u);
-    return func_08B87108(game, object, 0x08CAA95Cu, 0x08A21A04u);
+    setup_text_and_handle_359(game.rt, game.ctx, object, text_08CAA91C, frame);
+    func_08B8850C(game, object, &g_08CF6F14, 0x08A218E8u);
+    func_08B8A004(game, object, table_08CF6F24, 0x08A21D5Cu);
+    func_08B87108(game, object, text_08CAA944, 0x08A21C48u);
+    func_08B878E8(game, object, text_08CAA94C, 0x08A21928u, 0x08A21928u);
+    return func_08B87108(game, object, text_08CAA95C, 0x08A21A04u);
 }
 
 // With a count (a2) above 0, gets an object through 0x08A21818 and hands it (0x08A215F0) the text made by virtual +0xC of

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08966E24 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/shared.hpp"
@@ -164,7 +165,7 @@ GT_FUNCTION(0x0896BA38u, func_0896BA38, Word, (Game &game, Ptr<Object_0896BA38> 
 
 // Tail call to 0x0896C088(word at 0x08CF3A78), leaving v0 = 0x08CF0000 for the callee.
 GT_FUNCTION(0x0896D650u, func_0896D650, Word, (Game &game)) {
-    return func_0896C088(game, word(game, 0x08CF3A78u));
+    return func_0896C088(game, g_08CF3A78);
 }
 
 // Tail call to 0x08973CD0(1, 0xFFFF).

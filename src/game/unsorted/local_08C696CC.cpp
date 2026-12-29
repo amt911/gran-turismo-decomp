@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
@@ -19,7 +20,7 @@ using PairFinisher = void (*)(Game &game, u32 text, u32 out, u32 state);
 // Extracts a range of a stream into a temporary string and lets `finisher` convert that text into `out`.
 // `begin` and `end` point to two-word positions; returns the position the extraction reached.
 static u64 build_pair(Game &game, u32 object, u32 begin, u32 end, u32 stream, u32 state, u32 out, PairFinisher finisher) {
-    constexpr u32 kEmptyString = 0x08D77498u;
+    constexpr u32 kEmptyString = &g_08D77498;
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08C684A4_2, local_14, 0x14u);

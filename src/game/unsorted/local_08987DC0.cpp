@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/08B3.hpp"
@@ -16,7 +18,7 @@ namespace {
 // Drops one reference to a string whose text starts at `text` (header 0xC bytes before); the shared empty string is left alone.
 void release_text(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
 }
 
@@ -26,7 +28,7 @@ template <typename Parse>
 void parse_member(Game &game, u32 self, u32 source, Parse parse) {
     GT_FRAME(0x40u);
     func_08B88F44(game, frame.at(8u), self + 4u);
-    func_08B85EB8(game, frame.at(4u), 0x08CA3960u, frame.at(3u));
+    func_08B85EB8(game, frame.at(4u), text_08CA3960, frame.at(3u));
     u32 name = word(game, frame.at(8u));
     const u32 wanted = word(game, frame.at(4u));
     const u32 name_length = word(game, name - 0xCu);
@@ -36,13 +38,13 @@ void parse_member(Game &game, u32 self, u32 source, Parse parse) {
     const u32 shortest = word(game, frame.at(wanted_length < name_length ? 0x10u : 0xCu));
     const u32 order = gt_libc_memcmp(game, name, wanted, shortest);
     const u32 difference = order != 0u ? order : name_length - wanted_length;
-    if (wanted - 0xCu != 0x08D74FD0u) {
+    if (wanted - 0xCu != &g_08D74FD0) {
         release_text(game, wanted);
         name = word(game, frame.at(8u));
     }
     release_text(game, name);
     if (difference != 0u) return;
-    put(game, frame.at(0x14u), 0x08D74FDCu);
+    put(game, frame.at(0x14u), &g_08D74FDC);
     func_08987A74(game, source, frame.at(0x14u));
     if (func_08987A74(game, source, frame.at(0x14u)) == 0x101u) {
         const u32 target = word(game, self + 0xCu);

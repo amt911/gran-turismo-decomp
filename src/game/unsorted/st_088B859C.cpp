@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088B859C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D75.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/functions/088B.hpp"
 #include "gt/functions/08B6.hpp"
@@ -24,17 +25,17 @@ GT_FUNCTION(0x088BA30Cu, func_088BA30C, Word, (Game &game, u32 command, u32 valu
     if (value != 0xFFFFu) {
         return 0xFFFFu;
     }
-    const u32 low = word(game, 0x08D75F48u);
-    const u32 high = word(game, 0x08D75F4Cu);
+    const u32 low = g_08D75F48;
+    const u32 high = g_08D75F4C;
     const u32 next_low = low + 1u;
     const u32 next_high = (next_low < low ? 1u : 0u) + high;
-    put(game, 0x08D75F48u, next_low);
-    put(game, 0x08D75F4Cu, next_high);
+    g_08D75F48 = next_low;
+    g_08D75F4C = next_high;
     if (next_low == 1u && next_high == 0u) {
-        const Ptr<s8> guard = 0x08D75F50u;
+        const Ptr<s8> guard = pointer_cast<s8>(&g_08D75F50);
         if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-            const Ptr<Object_088BA30C_block> block = 0x08D75F5Cu;
-            const u32 table = 0x08D75F68u;
+            const Ptr<Object_088BA30C_block> block = pointer_cast<Object_088BA30C_block>(&g_08D75F5C);
+            const u32 table = &g_08D75F68;
             block->f18 = 0x1001u;
             block->fC = table;
             block->f10 = 0u;
@@ -49,12 +50,12 @@ GT_FUNCTION(0x088BA30Cu, func_088BA30C, Word, (Game &game, u32 command, u32 valu
             func_08B77B1C(game, 0x088B8234u);
         }
     }
-    const u32 low_again = word(game, 0x08D75F88u);
-    const u32 high_again = word(game, 0x08D75F8Cu);
+    const u32 low_again = g_08D75F88;
+    const u32 high_again = g_08D75F8C;
     const u32 next_low_again = low_again + 1u;
     const u32 next_high_again = (next_low_again < low_again ? 1u : 0u) + high_again;
-    put(game, 0x08D75F88u, next_low_again);
-    put(game, 0x08D75F8Cu, next_high_again);
+    g_08D75F88 = next_low_again;
+    g_08D75F8C = next_high_again;
     if (next_low_again == 1u && next_high_again == 0u) { frame.close(); return func_08BB1F48(game); }
     return 1u;
 }

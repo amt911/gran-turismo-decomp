@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C34FE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB3.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/08C3.hpp"
 #include "gt/types/shared.hpp"
@@ -21,10 +22,10 @@ namespace {
 // The sort keys (+0x14 of the string at +4) of two records, with the original's null checks; returns the right string.
 static u32 read_keys_r192(Runtime &rt, AllegrexContext &ctx, u32 left, u32 right, s32 &left_key, s32 &right_key) {
     const u32 left_text = word(rt, left + 4u);
-    if (left_text == 0u) call(rt, ctx, guest::null_object_check, {0x08CB39CCu});
+    if (left_text == 0u) call(rt, ctx, guest::null_object_check, {text_08CB39CC});
     const u32 right_text = word(rt, right + 4u);
     left_key = s32_at(rt, left_text + 0x14u);
-    if (right_text == 0u) call(rt, ctx, guest::null_object_check, {0x08CB39CCu});
+    if (right_text == 0u) call(rt, ctx, guest::null_object_check, {text_08CB39CC});
     right_key = s32_at(rt, right_text + 0x14u);
     return right_text;
 }

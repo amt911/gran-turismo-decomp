@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088AD680 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/functions/088A.hpp"
 #include "gt/functions/08B4.hpp"
@@ -16,7 +17,7 @@ using namespace structured;
 GT_FUNCTION(0x088AD680u, func_088AD680, Void, (Game &game, Ptr<Object_088AB42C> object, Ptr<Object_088AD680_1> out, u32 vector, Ptr<Object_088AB868_2> pair, Ptr<Object_088AB868_2> other)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float[2], local_0, 0u);
-    const float restitution = float_at(game, 0x08CDD108u);
+    const float restitution = g_08CDD108;
       // the upper half of that constant's address
     const float lever = func_08B4ABEC(game, other, pair);
     const float lever_squared = psp_mul(lever, lever);

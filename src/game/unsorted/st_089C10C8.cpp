@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089C10C8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF4.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/functions/089A.hpp"
@@ -64,7 +65,7 @@ GT_FUNCTION(0x089C2CA8u, func_089C2CA8, Word, (Game &game, Ptr<Object_089C172C> 
 
 // Jumps to 0x089C2D2C with the global object at 0x08CF4DA4.
 GT_FUNCTION(0x089C2FA0u, func_089C2FA0, Word, (Game &game)) {
-    return func_089C2D2C(game, word(game, 0x08CF4DA4u));
+    return func_089C2D2C(game, g_08CF4DA4);
 }
 
 // Jumps to 0x089C3754 with (1, 0xFFFF).
@@ -74,7 +75,7 @@ GT_FUNCTION(0x089C37A4u, func_089C37A4, Word, (Game &game)) {
 
 // Jumps to 0x089C37B0 with the global object at 0x08CF4E40.
 GT_FUNCTION(0x089C38B0u, func_089C38B0, Word, (Game &game)) {
-    return func_089C37B0(game, word(game, 0x08CF4E40u));
+    return func_089C37B0(game, g_08CF4E40);
 }
 
 // Runs the call sequence for mode (a1): 0 and 1 use 0x08B58874 / 0x08B584D0 / 0x08B58744, 2 uses 0x08B54FB8; both finish by

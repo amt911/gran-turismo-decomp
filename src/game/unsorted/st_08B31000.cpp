@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B31000 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
@@ -140,7 +142,7 @@ GT_FUNCTION(0x08B3265Cu, func_08B3265C, Word, (Game &game, Ptr<Object_08B31950> 
     if (func_08B321C8(game) == 0u) {
         return 0u;
     }
-    func_08B2EEB8(game, 0x08D69110u);
+    func_08B2EEB8(game, &g_08D69110);
     if (signed_of(call_address(game, 0x08C7AE60u, {}).v0) < 0) {
         return 0u;
     }
@@ -174,7 +176,7 @@ GT_FUNCTION(0x08B3265Cu, func_08B3265C, Word, (Game &game, Ptr<Object_08B31950> 
         call_address(game, 0x08C7AE40u, {});
         return 0u;
     }
-    put(game, 0x08CE0C84u, static_cast<u32>(registered));
+    g_08CE0C84 = static_cast<u32>(registered);
     return 1u;
 }
 
@@ -183,13 +185,13 @@ GT_FUNCTION(0x08B3265Cu, func_08B3265C, Word, (Game &game, Ptr<Object_08B31950> 
 GT_FUNCTION(0x08B329D8u, func_08B329D8, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
         if (priority == 0xFFFFu) {
-            return func_08B328E8(game, 0x08D69170u);
+            return func_08B328E8(game, &g_08D69170);
         }
         return 0xFFFFu;
     }
     if (phase != 0u) return 0xFFFFu;
     if (priority == 0xFFFFu) {
-        return func_08B32994(game, 0x08D69170u);
+        return func_08B32994(game, &g_08D69170);
     }
     return 0xFFFFu;
 }

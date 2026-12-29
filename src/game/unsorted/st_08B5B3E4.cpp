@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B5B3E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C95.hpp"
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D6E.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -27,7 +31,7 @@ namespace {
     call(rt, ctx, construct, {exception, string});
     const u32 data = word(rt, string);
     const u32 rep = data - 0xCu;
-    if (rep != 0x08D77498u) {
+    if (rep != &g_08D77498) {
         if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
             call(rt, ctx, 0x08C74884u, {rep, frame.at(0u)});
         }
@@ -53,8 +57,8 @@ GT_FUNCTION(0x08B5B3E4u, func_08B5B3E4, Void, (Game &game, Ptr<Object_08B5B3DC> 
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     const u32 link = self->f4;
     const u32 node = link - 0xCu;
-    self->f0 = 0x08CDAE40u;
-    if (node != 0x08D77498u && static_cast<s32>(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
+    self->f0 = methods_08CDAE40;
+    if (node != &g_08D77498 && static_cast<s32>(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, node);
     }
     func_08B640F4(game, address_of(self->f0));
@@ -63,7 +67,7 @@ GT_FUNCTION(0x08B5B3E4u, func_08B5B3E4, Void, (Game &game, Ptr<Object_08B5B3DC> 
 
 // Static constructor forwarding to 0x08B61B90(0x08D6E118, 0x08C95D4C, 0) with a tail call.
 GT_FUNCTION(0x08B5C218u, func_08B5C218, Word, (Game &game)) {
-    return func_08B61B90(game, 0x08D6E118u, 0x08C95D4Cu);
+    return func_08B61B90(game, &g_08D6E118, data_08C95D4C);
 }
 
 } // namespace gt::game

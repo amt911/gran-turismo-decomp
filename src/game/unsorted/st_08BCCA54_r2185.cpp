@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BCCA54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCE.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/08BC.hpp"
@@ -142,7 +143,7 @@ GT_FUNCTION(0x08BCCA54u, func_08BCCA54, Word, (Game &game, u32 holder)) {
 // gets the vtable 0x08CCE6E0 and 0x089D6684 destroys it; that call's result is returned.
 GT_FUNCTION(0x08BE7134u, func_08BE7134, Word, (Game &game, Ptr<Object_089A0710> self, u32 index)) {
     const Ptr<Object_08BE5A78> container = address_of(self->fA8);
-    const u32 vtable = 0x08CCE6E0u;
+    const u32 vtable = methods_08CCE6E0;
     GT_FRAME(0x40u);
     const u32 temporary = frame.at(0u);
     func_089D76A8(game, temporary);

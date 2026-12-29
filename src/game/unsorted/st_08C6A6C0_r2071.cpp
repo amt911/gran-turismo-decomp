@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08C6A6C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/types/08C7.hpp"
@@ -56,7 +59,7 @@ void func_08C73FE0(Runtime &rt, AllegrexContext &ctx) {
     put(rt, frame.at(0x10u), count);
     if (length < position) {
         give(ctx, 1u);
-        call(rt, ctx, 0x08B5AEDCu, {0x08CB5830u});  // the out-of-range throw
+        call(rt, ctx, 0x08B5AEDCu, {text_08CB5830});  // the out-of-range throw
         call(rt, ctx, 0x08C74068u);                 // no epilogue: falls into the next function
         frame.release();                            // and sp stays lowered
         return;
@@ -131,12 +134,12 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C5
     }
 
     // The item with the two names is cached per key in the holder at format + 0x6C.
-    const u32 key = func_08B5C2B0(game, 0x08D77484u);
+    const u32 key = func_08B5C2B0(game, &g_08D77484);
     const Ptr<Object_08C699FC_cache_slot> entry = format->f6C->fC + key * 4u;
     Ptr<Object_08C699FC_cache> item = entry->f0;
     if (item == 0u) {
         const Ptr<Object_08C595BC> fresh = func_08B62344(game, 0x68u);
-        fresh->f0 = 0x08CDBAD8u;
+        fresh->f0 = methods_08CDBAD8;
         fresh->f4 = 0u;
         fresh->f8 = 0u;
         fresh->fC = 0u;

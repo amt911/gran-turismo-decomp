@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B6518C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CDC.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B6.hpp"
@@ -50,7 +52,7 @@ GT_FUNCTION(0x08B6518Cu, func_08B6518C, Word, (Game &game, Ptr<Object_08B64CD0> 
     const bool flagged = (a3 & 0xFFu) != 0u;
     const bool word_at_four = a4 != 0u;
     GT_FRAME(0x10u);
-    self->f0 = 0x08CDC170u;
+    self->f0 = methods_08CDC170;
     self->f4 = word_at_four ? 1u : 0u;
     if (pointer == 0u) {
         self->fC = 0u;
@@ -76,17 +78,17 @@ GT_FUNCTION(0x08B6518Cu, func_08B6518C, Word, (Game &game, Ptr<Object_08B64CD0> 
 // quadrant: z, -z, pi - (z - pi_lo) or (z - pi_lo) - pi.
 GT_FUNCTION(0x08B6A844u, func_08B6A844, Float, (Game &game, float y, float x)) {
     float result = 0.0f;
-    constexpr u32 kPi = 0x08CB6358u;
-    constexpr u32 kNegativePi = 0x08CB635Cu;
-    constexpr u32 kNegativeHalfPi = 0x08CB6360u;
-    constexpr u32 kHalfPi = 0x08CB6364u;
-    constexpr u32 kThreeQuarterPi = 0x08CB6368u;
-    constexpr u32 kNegativeThreeQuarterPi = 0x08CB636Cu;
-    constexpr u32 kQuarterPi = 0x08CB6370u;
-    constexpr u32 kNegativeQuarterPi = 0x08CB6374u;
-    constexpr u32 kNegativeZero = 0x08CB6378u;
-    constexpr u32 kHalfPiAlt = 0x08CB637Cu;
-    constexpr u32 kPiLow = 0x08CB6380u;
+    constexpr u32 kPi = &g_08CB6358;
+    constexpr u32 kNegativePi = &g_08CB635C;
+    constexpr u32 kNegativeHalfPi = &g_08CB6360;
+    constexpr u32 kHalfPi = &g_08CB6364;
+    constexpr u32 kThreeQuarterPi = data_08CB6368;
+    constexpr u32 kNegativeThreeQuarterPi = data_08CB636C;
+    constexpr u32 kQuarterPi = data_08CB6370;
+    constexpr u32 kNegativeQuarterPi = data_08CB6374;
+    constexpr u32 kNegativeZero = data_08CB6378;
+    constexpr u32 kHalfPiAlt = &g_08CB637C;
+    constexpr u32 kPiLow = &g_08CB6380;
     GT_FRAME(0x10u);
     const u32 y_bits = bits_of(y);
     const u32 x_bits = bits_of(x);

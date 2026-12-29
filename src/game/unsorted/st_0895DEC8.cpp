@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0895DEC8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF3.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088A.hpp"
@@ -153,9 +156,9 @@ GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, Ptr<Car> self, u32 au
             upper_value = signed_of(func_0895DD1C(game, self, gear));
         }
         u32 total = func_0895DCB8(game, self, gear);
-        if (pedal < float_of(0x3D4CCCCDu)) total += u8_at(game, 0x08CDE236u) * 100u;
-        if (float_of(0x3F4CCCCDu) < car->brake) total += u8_at(game, 0x08CDE237u) * 100u;
-        if (0.25f < pedal) total -= u8_at(game, 0x08CDE235u) * 100u;
+        if (pedal < float_of(0x3D4CCCCDu)) total += g_08CDE236 * 100u;
+        if (float_of(0x3F4CCCCDu) < car->brake) total += g_08CDE237 * 100u;
+        if (0.25f < pedal) total -= g_08CDE235 * 100u;
         score = signed_of(total);
     }
 
@@ -242,7 +245,7 @@ GT_FUNCTION(0x0896275Cu, func_0896275C, Void, (Game &game, Ptr<Object_088D8B20_1
 // puts the value +0x18 had on entry, as an integer object, into the holder at argument 0.
 GT_FUNCTION(0x0896444Cu, func_0896444C, Word, (Game &game, u32 holder, s32 count, Ptr<Object_0896444C_2> reference)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_0896444C_manager> manager = word(game, 0x08CFFAACu);
+    const Ptr<Object_0896444C_manager> manager = g_08CFFAAC;
     const u32 previous = manager->f18;
     if (count > 0) {
         const u32 object = reference->f0;
@@ -261,7 +264,7 @@ GT_FUNCTION(0x089644E4u, func_089644E4, Word, (Game &game, u32 holder, u32 opera
     GT_FRAME(0x20u);
     if (operation == 0u) {
         GT_LOCAL(u32, result, 0u);
-        adhoc_new_integer_object(game, address_of(result), u8_at(game, 0x08CF38F0u) != 0u ? 1u : 0u);
+        adhoc_new_integer_object(game, address_of(result), g_08CF38F0 != 0u ? 1u : 0u);
         if (holder != address_of(result)) gt_core_holder_reset(game, holder, result);
         return gt_core_holder_destroy(game, &result);
     }
@@ -271,7 +274,7 @@ GT_FUNCTION(0x089644E4u, func_089644E4, Word, (Game &game, u32 holder, u32 opera
     const u32 object = reference->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 flag = call_virtual(game, object, 0x3Cu, {object}).v0 != 0u ? 1u : 0u;
-    put8(game, 0x08CF38F0u, flag);
+    g_08CF38F0 = flag;
     return flag;
 }
 

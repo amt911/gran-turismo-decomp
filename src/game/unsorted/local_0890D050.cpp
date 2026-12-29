@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA1.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08BD.hpp"
@@ -47,7 +51,7 @@ void init_static(Game &game, u32 guard, u32 object, u32 vtable) {
 u32 new_plain_item(Game &game, u32 item) {
     put(game, item + 0xCu, 0u);
     put(game, item + 8u, 0u);
-    put(game, item, 0x08CD7080u);
+    put(game, item, methods_08CD7080);
     put_float(game, item + 0x1Cu, 1.0f);
     put8(game, item + 0x20u, 1u);
     put(game, item + 4u, 0u);
@@ -64,14 +68,14 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     const Ptr<Object_08AF1068_1> root = static_cast<u32>(func_08B62344(game, 8u));
     func_08AF2ECC(game, root, 0u, 0u);
     self->f0 = root;
-    init_static(game, 0x08D769E8u, 0x08D769F0u, 0x08CC56D8u);
-    self->f4 = 0x08D769F0u;
+    init_static(game, data_08D769E8, table_08D769F0, methods_08CC56D8);
+    self->f4 = table_08D769F0;
     self->f8 = 0u;
     self->fC = 0u;
 
-    constexpr u32 kGuard = 0x08D769E0u;
-    constexpr u32 kShared = 0x08D769F4u;
-    constexpr u32 kSharedVtable = 0x08CC5708u;
+    constexpr u32 kGuard = data_08D769E0;
+    constexpr u32 kShared = table_08D769F4;
+    constexpr u32 kSharedVtable = methods_08CC5708;
 
     Ptr<Object_08AF11A0> list = static_cast<u32>(func_08B62344(game, 0xCu));
     func_08AF1FC0(game, list);
@@ -103,7 +107,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     self->fEC = 1.0f;
     self->fFC = 0u;
     self->f100 = 0u;
-    func_08AF11A0(game, first_list, 0x08CA1744u);
+    func_08AF11A0(game, first_list, text_08CA1744);
 
     u32 owner;
     u32 item;
@@ -130,7 +134,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(0xB4u));
 
     func_08AF12B0(game, self->f10, 0u);
-    func_08AF11A0(game, self->f20.f0, 0x08CA174Cu);
+    func_08AF11A0(game, self->f20.f0, text_08CA174C);
 
     owner = self->f20.f0;
     item = static_cast<u32>(func_08B62344(game, 0x24u));
@@ -147,7 +151,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     Ptr<Object_08AF219C>(item)->f8 = 0u;
     Ptr<Object_08AF219C>(item)->f1C = 1.0f;
     Ptr<Object_08AF219C>(item)->f20 = 25.0f;
-    Ptr<Object_08AF219C>(item)->f0 = 0x08CD7068u;
+    Ptr<Object_08AF219C>(item)->f0 = pointer_cast<Object_08BDB214_table>(methods_08CD7068);
     Ptr<Object_08AF219C>(item)->f4 = 0u;
     Ptr<Object_08AF219C>(item)->f14 = 0u;
     Ptr<Object_08AF219C>(item)->f15 = 0u;
@@ -160,7 +164,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         control->f4 = 1u;
         control->f8 = 1u;
         control->fC = item;
-        control->f0 = 0x08CC5750u;
+        control->f0 = methods_08CC5750;
         put(game, slot_address, control);
         func_08B8E380(game, slot_address, item, item, 1u);
     }
@@ -176,7 +180,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     Ptr<Object_08AF219C>(item)->f18 = float_of(0xBB160000u);
     Ptr<Object_08AF219C>(item)->f1C = float_of(0x3F7FFF00u);
     Ptr<Object_08AF219C>(item)->f20 = 25.0f;
-    Ptr<Object_08AF219C>(item)->f0 = 0x08CD7068u;
+    Ptr<Object_08AF219C>(item)->f0 = pointer_cast<Object_08BDB214_table>(methods_08CD7068);
     Ptr<Object_08AF219C>(item)->f24 = 1u;
     Ptr<Object_08AF219C>(item)->f4 = 0u;
     Ptr<Object_08AF219C>(item)->f14 = 0u;
@@ -188,7 +192,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         control->f4 = 1u;
         control->f8 = 1u;
         control->fC = item;
-        control->f0 = 0x08CC5750u;
+        control->f0 = methods_08CC5750;
         put(game, slot_address, control);
         func_08B8E380(game, slot_address, item, item, 1u);
     }
@@ -230,7 +234,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     Ptr<Object_08AF22A4>(item)->f4 = 0u;
     Ptr<Object_08AF22A4>(item)->f18 = float_of(0xBB160000u);
     Ptr<Object_08AF22A4>(item)->f1C = float_of(0x3F7FFF00u);
-    Ptr<Object_08AF22A4>(item)->f0 = 0x08CD7098u;
+    Ptr<Object_08AF22A4>(item)->f0 = pointer_cast<Object_08BDB238_table>(methods_08CD7098);
     Ptr<Object_08AF22A4>(item)->f14 = 0u;
     Ptr<Object_08AF22A4>(item)->f15 = 0u;
     put(game, frame.at(0x50u), item);
@@ -240,7 +244,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         control->f4 = 1u;
         control->f8 = 1u;
         control->fC = item;
-        control->f0 = 0x08CC5768u;
+        control->f0 = methods_08CC5768;
         put(game, slot_address, control);
         func_08B8E380(game, slot_address, item, item, 1u);
     }
@@ -267,7 +271,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         u32 first = frame.at(0x30u);
         u32 second = frame.at(0x38u);
         const Ptr<Object_08AF23C0> item = static_cast<u32>(func_08B62344(game, 0x14u));
-        item->f0 = 0x08CD70B0u;
+        item->f0 = methods_08CD70B0;
         item->fC = 0u;
         item->f4 = 0u;
         item->f8 = 0u;
@@ -283,7 +287,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         u32 first = frame.at(0x20u);
         u32 second = frame.at(0x28u);
         const Ptr<Object_08AF23C0> item = static_cast<u32>(func_08B62344(game, 0x14u));
-        item->f0 = 0x08CD70B0u;
+        item->f0 = methods_08CD70B0;
         item->fC = 0u;
         item->f4 = 0u;
         item->f8 = 0u;
@@ -301,7 +305,7 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         u32 first = frame.at(0x10u);
         u32 second = frame.at(0x18u);
         const Ptr<Object_08AF23C0> item = static_cast<u32>(func_08B62344(game, 0x14u));
-        item->f0 = 0x08CD70B0u;
+        item->f0 = methods_08CD70B0;
         item->fC = 0u;
         item->f4 = 0u;
         item->f8 = 0u;
@@ -312,14 +316,14 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
     release(game, frame.at(0x1Cu));
     release(game, frame.at(0x14u));
 
-    func_08AF11A0(game, self->f28, 0x08CA1754u);
+    func_08AF11A0(game, self->f28, text_08CA1754);
 
     owner = self->f28;
     {
         u32 first = frame.at(0u);
         u32 second = frame.at(8u);
         const Ptr<Object_08AF23C0> item = static_cast<u32>(func_08B62344(game, 0x14u));
-        item->f0 = 0x08CD70B0u;
+        item->f0 = methods_08CD70B0;
         item->fC = 0u;
         item->f4 = 0u;
         item->f8 = 0u;

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9A.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/game/typed.hpp"
@@ -22,7 +23,7 @@ struct LookupInsert {
 // 0x0882F370 (a0 = the destination): 0x088297A8(sp + 4, a1), 0x088294D0(object), destroyed, 0x0885FCA4(object) and
 // 0x08A97A6C(sp, value) assigning into *a0.
 GT_FUNCTION(0x0882F370u, MOrganizer_synchronizedManagement, Word, (Game &game, u32 destination, u32 a1)) {
-    const LookupInsert & plan = {0x088297A8u, 0x088294D0u, 0x0885FCA4u, 0x08A97A6Cu, 0x08C9A2F8u};
+    const LookupInsert & plan = {0x088297A8u, 0x088294D0u, 0x0885FCA4u, 0x08A97A6Cu, text_08C9A2F8};
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);

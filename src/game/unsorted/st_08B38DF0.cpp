@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B38DF0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08C4.hpp"
 #include "gt/types/shared.hpp"
@@ -44,17 +47,17 @@ using namespace st_08B38DF0;
 GT_FUNCTION(0x08B38DF0u, func_08B38DF0, Void, (Game &game, Ptr<Object_08B38C00> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CDA928u;
+        object->f0 = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
         func_08C50CCC(game, address_of(object->f1C));
         func_08C50CCC(game, address_of(object->f14));
         const Ptr<Object_08C4F1B4> buffer = object->f10;
-        object->fC = 0x08CDA8F8u;
+        object->fC = methods_08CDA8F8;
         if (buffer != 0u) {
             const u32 references = buffer->f4 - 1u;
             buffer->f4 = references;
             if (references == 0u) call_pointer(game, buffer->f0->f4, {buffer});
         }
-        object->f0 = 0x08CD9428u;
+        object->f0 = pointer_cast<Object_08B38C00_0>(methods_08CD9428);
     }
     func_08B64654(game, object);
 }
@@ -66,7 +69,7 @@ GT_FUNCTION(0x08B3A584u, func_08B3A584, Word, (Game &game, u32 object, u32 sourc
         GT_FRAME(0x10u);
         func_08B3DF80(game);
     }
-    const u32 hook = word(game, 0x08D694F0u);
+    const u32 hook = g_08D694F0;
       // the high half of the hook's address
     if (hook != 0u) return call_address(game, hook, {object, source, 1u}).v0;
     return 0x08D70000u;

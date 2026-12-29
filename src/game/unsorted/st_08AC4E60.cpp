@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AC4E60 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
@@ -44,11 +45,11 @@ GT_FUNCTION(0x08AC6590u, func_08AC6590, Void, (Game &game, Ptr<u32>, Ptr<Object_
     GT_FRAME(0x10u);
     if (value == 0u) return;
     func_08AC5014(game, value);
-    gt_libc_page_heap_heap_lock(game, 0x08CFFCCCu);
+    gt_libc_page_heap_heap_lock(game, &g_08CFFCCC);
     func_08AC653C(game, value);
-    func_08B2B800(game, 0x08CFFCF4u, pointer_cast<Object_08B2B800_1>(value));
+    func_08B2B800(game, &g_08CFFCF4, pointer_cast<Object_08B2B800_1>(value));
     frame.close();
-    gt_libc_page_heap_heap_unlock(game, 0x08CFFCCCu);
+    gt_libc_page_heap_heap_unlock(game, &g_08CFFCCC);
 }
 
 // Stores at self+0x5A4 (a0) the integer part of f12 multiplied by 11250.0.

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08A5.hpp"
@@ -26,7 +28,7 @@ GT_FUNCTION(0x08A43958u, func_08A43958, Void, (Game &game, Ptr<Object_08A418CC> 
     const u32 sp = frame.at(0u);
     // The inline release: v0 is left as the last call left it (or as it was, on the sentinel path).
     const auto release = [&](u32 held, u32 flag) {
-        if (held - 0x0Cu == 0x08D74FD0u) return;
+        if (held - 0x0Cu == &g_08D74FD0) return;
         const u32 count = func_08B60804(game, held - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) func_08B8542C(game, held - 0x0Cu);
     };
@@ -59,7 +61,7 @@ GT_FUNCTION(0x08A43958u, func_08A43958, Void, (Game &game, Ptr<Object_08A418CC> 
         const u32 source = first_input->f0;
         if (source == 0u) gt_core_null_object_check(game);
         call_slot(game, source, 0x0Cu, {sp + 8u, source});
-        func_08A40C14(game, sp + 4u, 0x08CF6ED8u);
+        func_08A40C14(game, sp + 4u, &g_08CF6ED8);
         func_08A42F54(game, output, sp + 8u, sp + 4u);
         gt_core_holder_destroy(game, sp + 4u);
         release(word(game, sp + 8u), sp);

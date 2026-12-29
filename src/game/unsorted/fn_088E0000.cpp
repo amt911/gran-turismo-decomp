@@ -1,4 +1,5 @@
 // Functions from 088E0000 on, in address order.
+#include "gt/globals/08CE9.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0888.hpp"
@@ -133,7 +134,7 @@ GT_FUNCTION(0x088E06E8u, func_088E06E8, Void, (Game &game, Ptr<Object_08865F04_2
 // "not in state 2" flag. Last the race's counters at (+0x130)+0x30..0x34 / +0x13 / +0xF are cleared, (+0x130)+0x14 is
 // bumped, and +0x5C1 / +0x23 / +0x22 are cleared; the answer is that bumped counter.
 GT_FUNCTION(0x088E0CB8u, func_088E0CB8, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
-    constexpr u32 kLateFinishes = 0x08CE9C34u;
+    constexpr u32 kLateFinishes = &g_08CE9C34;
     const Ptr<Object_08861CB0_1> body = address_of(self->f4[0u]);  // s2: the object every func_088D4C.. / func_088D6.. call gets
     GT_FRAME(0x20u);
 

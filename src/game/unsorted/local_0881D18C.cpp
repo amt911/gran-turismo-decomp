@@ -1,4 +1,10 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CC9.hpp"
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D40.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
@@ -104,13 +110,13 @@ u32 make_request_record(Game &game, u32 owner, u32 request, u32 a2, float first,
     u32 format;
     u32 extra_from_request;
     if (kind == 1u) {
-        format = 0x08CB4358u;
+        format = text_08CB4358;
         extra_from_request = 0u;
     } else if (kind == 0u) {
-        format = 0x08CB434Cu;
+        format = text_08CB434C;
         extra_from_request = 0u;
     } else if (kind == 2u) {
-        format = 0x08CB4368u;
+        format = text_08CB4368;
         extra_from_request = 1u;
     } else {
         return 0u;
@@ -122,7 +128,7 @@ u32 make_request_record(Game &game, u32 owner, u32 request, u32 a2, float first,
     const u32 target = func_08AB9EF0(game, format);
     if (target != 0u) {
         const u32 value = func_08AD354C(game);
-        gt_libc_snprintf(game, frame.at(0u), 0x400u, 0x08CB435Cu, value, word(game, request + 8u));
+        gt_libc_snprintf(game, frame.at(0u), 0x400u, text_08CB435C, value, word(game, request + 8u));
         const u32 extra = extra_from_request != 0u ? word(game, request + 0x10u) : 0u;
         const u32 answer = call_pointer(game, word(game, word(game, target) + 0x28u), {target, frame.at(0u), flag, extra}, {first, second}).v0;
         if (answer != 0u) {
@@ -151,7 +157,7 @@ u32 insert_default_record(Game &game, u32 self, s32 index) {
             return func_08C0D458(game, vector, element, element);
         }
     }
-    constexpr u32 kVtable = 0x08CCFC90u;
+    constexpr u32 kVtable = methods_08CCFC90;
     const u32 first_member = frame.at(0x20u);
     const u32 second_member = frame.at(0x30u);
     func_089D76A8(game, pointer_cast<Object_089D76A8>(&local_0[0]));
@@ -407,19 +413,19 @@ void construct_with_strings(Game &game, u32 self) {
         GT_FRAME(0x10u);
         func_08994FD4(game, self);
         const u32 flags = (word(game, self + 0x14Cu) | 1u) & ~0x7Eu;
-        put(game, self, 0x08CC9D60u);
-        put(game, self + 0x38u, 0x08CC9FB8u);
+        put(game, self, methods_08CC9D60);
+        put(game, self + 0x38u, methods_08CC9FB8);
         put_float(game, self + 0x134u, std::bit_cast<float>(0x3E4CCCCDu));
         put_float(game, self + 0x140u, 0.5f);
         put(game, self + 0x14Cu, flags);
-        put(game, self + 0x150u, 0x08D74FDCu);
+        put(game, self + 0x150u, &g_08D74FDC);
         put(game, self + 0x130u, 1u);
         put_float(game, self + 0x13Cu, 1.0f);
         put(game, self + 0x12Cu, 1u);
         put_float(game, self + 0x138u, 1.0f);
         put(game, self + 0x144u, 0u);
         put(game, self + 0x148u, 0u);
-        func_08969188(game, self + 0x154u, 0x08CF6ED8u);
+        func_08969188(game, self + 0x154u, &g_08CF6ED8);
         put_float(game, self + 0x15Cu, 16.0f);
         put_float(game, self + 0x158u, 16.0f);
         for (u32 offset = 0x160u; offset < 0x178u; offset += 4u) put(game, self + offset, 0u);
@@ -427,7 +433,7 @@ void construct_with_strings(Game &game, u32 self) {
         func_08A76AA0(game, self + 0x17Cu);
         func_08A76AA0(game, self + 0x180u);
         func_08A76AA0(game, self + 0x184u);
-        func_08969188(game, self + 0x188u, 0x08CF6ED8u);
+        func_08969188(game, self + 0x188u, &g_08CF6ED8);
         const u32 other_flags = word(game, self + 0xE0u) & ~0x1000000u;
         put(game, self + 0x1BCu, 0xFFFFFFFFu);
         put(game, self + 0xE0u, other_flags);
@@ -560,7 +566,7 @@ u32 store_scaled_values(Game &game, u32 self, u32 flag) {
     u32 answer = 0u;
     u32 kept_v1 = 0u;
     GT_FRAME(0x10u);
-    constexpr u32 kTable = 0x08D40674u;
+    constexpr u32 kTable = &g_08D40674;
     const auto scale = [](u32 value, u32 factor, unsigned shift) { return static_cast<u32>(static_cast<s32>(value * factor) >> shift); };
     const u32 marks = self + 0x3Cu;
     kept_v1 = kTable;

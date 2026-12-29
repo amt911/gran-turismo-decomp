@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC0.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/08BA.hpp"
@@ -42,7 +44,7 @@ GT_FUNCTION(0x08BA42D0u, func_08BA42D0, Void, (Game &game, Ptr<Object_08BA42D0> 
     func_088B1214(game, first_block);
     put(game, frame.at(8u), first_block);
     const Ptr<Object_08BA3C50> first_record = static_cast<u32>(func_08B62344(game, 0x10u));
-    first_record->f0 = 0x08CC0F70u;
+    first_record->f0 = methods_08CC0F70;
     first_record->f4 = 1u;
     first_record->f8 = 1u;
     first_record->fC = first_block;
@@ -61,7 +63,7 @@ GT_FUNCTION(0x08BA42D0u, func_08BA42D0, Void, (Game &game, Ptr<Object_08BA42D0> 
     const Ptr<Object_08B97770> second_record = static_cast<u32>(func_08B62344(game, 0x10u));
     second_record->f4 = 1u;
     second_record->fC = block;
-    second_record->f0 = 0x08CBFBF8u;
+    second_record->f0 = methods_08CBFBF8;
     second_record->f8 = 1u;
     put(game, frame.at(4u), second_record);
     func_08B97820(game, frame.at(4u), block != 0u ? block + 0x20u : 0u, block);

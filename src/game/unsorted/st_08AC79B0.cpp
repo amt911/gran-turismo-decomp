@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AC79B0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08AD.hpp"
@@ -45,7 +49,7 @@ GT_FUNCTION(0x08ACBFF0u, func_08ACBFF0, Word, (Game &game, Ptr<Object_08ACB910> 
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08ACB788_1, local_0, 0u);
     if (func_08B319A4(game) == 0u) {
-        const u32 locked = func_08B327AC(game, 0x08D69170u, 1u);
+        const u32 locked = func_08B327AC(game, &g_08D69170, 1u);
         if (locked == 0u) return 0u;
     }
     if (func_08ACB910(game, self, pointer_cast<Object_08ACB910_1>(&local_0)) == 0u) {
@@ -140,15 +144,15 @@ GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, Ptr<Object_08AD097C> 
 // answers the entry when in range and bit 0 of its word +0xC is set, otherwise 0 (logging when `complain` is set).
 GT_FUNCTION(0x08AD9E74u, func_08AD9E74, Word, (Game &game, u32 index, u32 complain)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AD9E74_table> table = 0x08D405FCu;
+    const Ptr<Object_08AD9E74_table> table = pointer_cast<Object_08AD9E74_table>(&g_08D405FC);
     if (signed_of(index) >= 0 && signed_of(table->f28 - 1u) >= signed_of(index)) {
         const Ptr<Object_08AD9E74_result> entry = table->f24 + index * 0x58u;
         if ((entry->fC & 0x1u) != 0u) {
             return entry;
         }
     }
-    if (complain != 0u && (word(game, 0x08CDFB3Cu) & 0x2u) != 0u) {
-        func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C90B68u, 0x6Cu, 0x08C90B74u, complain, index);
+    if (complain != 0u && (g_08CDFB3C->f0 & 0x2u) != 0u) {
+        func_08AD83B8(game, g_08CDFB44, text_08C90B68, 0x6Cu, text_08C90B74, complain, index);
     }
     return 0u;
 }

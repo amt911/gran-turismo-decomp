@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A1F8FC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAA.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/types/08A5.hpp"
@@ -35,12 +38,12 @@ static void property_apply_r511(Runtime &rt, AllegrexContext &ctx, u32 setter, u
     GuestFrame frame(ctx, 0x30u);
     call(rt, ctx, 0x08A22050u, {frame.at(4u), argument(ctx, 1), argument(ctx, 2), slot});
     const u32 target = word(rt, frame.at(4u));
-    if (target == 0u) call(rt, ctx, guest::null_object_check, {0x08CAAA84u});
+    if (target == 0u) call(rt, ctx, guest::null_object_check, {text_08CAAA84});
     call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
     const u32 property = target + 0x14u;
     if (count > 0) {
         const u32 object = word(rt, slot);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAAA48u});
+        if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CAAA48});
         const u32 table = word(rt, object);
         const u32 method = word(rt, table + 0x54u);
         give_pair(ctx, method, table);
@@ -93,7 +96,7 @@ GT_FUNCTION(0x08A1F8FCu, MAX_LAPTIME1000_GetMoneyString, Void, (Game &game, u32 
     gt_core_holder_destroy(game, &holder);
     const u32 characters = string;
     const u32 header = characters - 0xCu;
-    if (header == 0x08D74FD0u) {  // the shared empty string is never released
+    if (header == &g_08D74FD0) {  // the shared empty string is never released
         return;
     }
     if (signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -111,7 +114,7 @@ GT_FUNCTION(0x08A2E128u, MPDINetwork_setupTimeout, Void, (Game &game, u32, u32, 
         GT_FRAME(0x20u);
         for (u32 index = 0u; index < 4u; ++index) {
             const u32 object = objects[index];
-            receiver = word(game, 0x08CF6648u);  // read before the null check
+            receiver = g_08CF6648;  // read before the null check
             if (object == 0u) gt_core_null_object_check(game);
             value = call_virtual(game, object, 0x3Cu, {object}).v0;
             if (index < 3u) func_08B0997C(game, receiver, index, value);

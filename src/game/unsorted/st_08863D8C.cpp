@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08863D8C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
@@ -62,7 +64,7 @@ GT_FUNCTION(0x08865F04u, func_08865F04, Void, (Game &game, Ptr<Object_08865F04> 
 // (out, size, record, source, n, outputs): clears `out`, then under the lock 0x08CE2DCC resolves it in `record`, takes
 // the source's value and refines it twice through the outputs (the first n are 48 bytes apart) or a local holder.
 GT_FUNCTION(0x088661B8u, func_088661B8, Void, (Game &game, Ptr<u8> out, u32 size, Ptr<Object_088661B8_2> record, Ptr<Object_088661B8_3> source, s32 count, Ptr<Object_088661B8_5> outputs)) {
-    constexpr u32 kLock = 0x08CE2DCCu;
+    constexpr u32 kLock = &g_08CE2DCC;
     GT_FRAME(0x50u);
     gt_libc_memset(game, out, 0u, size);
     gt_libc_page_heap_heap_lock(game, kLock);
@@ -80,20 +82,20 @@ GT_FUNCTION(0x088661B8u, func_088661B8, Void, (Game &game, Ptr<u8> out, u32 size
 
 // Writes five floats of the table at 0x08CE2DF4 through the pointers a1..t1 (v0 = the first float, f0 = the fourth).
 GT_FUNCTION(0x08866980u, func_08866980, Void, (Game &game, u32, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3, Ptr<float> a4, Ptr<float> a5)) {
-    const float first = float_at(game, 0x08CE2DF4u);
+    const float first = g_08CE2DF4;
     *a1 = first;
-    const float second = float_at(game, 0x08CE2DF8u);
+    const float second = g_08CE2DF8;
     *a2 = second;
-    const float third = float_at(game, 0x08CE2DFCu);
+    const float third = g_08CE2DFC;
     *a3 = third;
-    const float fourth = float_at(game, 0x08CE2E00u);
+    const float fourth = g_08CE2E00;
     *a4 = fourth;
-    *a5 = float_at(game, 0x08CE2E04u);
+    *a5 = g_08CE2E04;
 }
 
 // Sets the word +0x18 of the object pointed to by 0x08CFFAAC to 1 (v0 = 1).
 GT_FUNCTION(0x08866FA8u, func_08866FA8, Void, (Game &game)) {
-    put(game, word(game, 0x08CFFAACu) + 0x18u, 1u);
+    put(game, g_08CFFAAC + 0x18u, 1u);
 }
 
 // v0 = 0x08867150(word at *a0, a1, a2, a3, t0).

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088AD4C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/088B.hpp"
@@ -39,7 +40,7 @@ GT_FUNCTION(0x088AD4C4u, func_088AD4C4, Void, (Game &game, Ptr<Object_088AB42C> 
     pair.f4 = lateral;
     quad.x = vector_x;
     pair.f0 = negated;
-    const float constant = float_at(game, 0x08CDD108u);
+    const float constant = g_08CDD108;
       // left in v0 for a callee that does not write it
     func_08B4D0C8(game, pointer_cast<Object_08B4D0C8>(&quad));
     func_08B4AD90(game, &turned, &quad, pointer_cast<Object_088AB868_2>(&pair));

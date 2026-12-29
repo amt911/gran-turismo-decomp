@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08AC718C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CD6.hpp"
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D00.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AB.hpp"
@@ -23,24 +28,24 @@ using namespace structured;
 GT_FUNCTION(0x08AC87E4u, func_08AC87E4, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        const u32 state = word(game, 0x08CFFF9Cu);
-        put8(game, 0x08CFFF99u, 0u);
+        const u32 state = g_08CFFF9C;
+        g_08CFFF99 = 0u;
         func_08B1B99C(game, state);
-        const u32 flag = u8_at(game, 0x08CFFF98u);
-        put(game, 0x08CFFF9Cu, 0u);
+        const u32 flag = g_08CFFF98;
+        g_08CFFF9C = 0u;
         if (flag == 0u) {
             for (;;) {
                 func_08B2EFDC(game, 0xFFFFFFFFu, 0xFFFFFFFFu);
-                if (u8_at(game, 0x08CFFF98u) != 0u) break;
+                if (g_08CFFF98 != 0u) break;
             }
         }
         const u32 result = func_08AEB954(game);
         func_08AD9784(game, result);
         func_08AD9404(game);
-        func_08B2EE2C(game, 0x08CFFF30u);
-        func_08B2EE2C(game, 0x08CFFF44u);
+        func_08B2EE2C(game, &g_08CFFF30);
+        func_08B2EE2C(game, &g_08CFFF44);
     }
-    return func_08B2EE2C(game, 0x08CFFF58u);
+    return func_08B2EE2C(game, &g_08CFFF58);
 }
 
 // Runs 0x08AD5B80(self+8) and then links self: word at +4 = self, word at +0 = 0.
@@ -122,7 +127,7 @@ GT_FUNCTION(0x08ACA674u, func_08ACA674, Word, (Game &game, u32, Ptr<Object_08ACA
     if (static_cast<s32>(status) < 0) {
         return status;
     }
-    gt_libc_snprintf(game, destination, length, 0x08CB49A4u, buffer, static_cast<u32>(count_slot.f0));
+    gt_libc_snprintf(game, destination, length, text_08CB49A4, buffer, static_cast<u32>(count_slot.f0));
     return status;
 }
 
@@ -137,9 +142,9 @@ GT_FUNCTION(0x08ACA9B4u, func_08ACA9B4, Word, (Game &game, u32 first, u32 second
     }
     {
         GT_FRAME(0x10u);
-        func_08B2EE10(game, 0x08D003E8u, 2u, 0x500u);
+        func_08B2EE10(game, &g_08D003E8, 2u, 0x500u);
     }
-    return func_08ACA4A4(game, 0x08D001B4u);
+    return func_08ACA4A4(game, &g_08D001B4);
 }
 
 // When a1 and a2 are both set: 0x08C7A870(a1, 0x40000001, 0) gives a handle; a negative handle tail-calls 0x08ACA144(handle).
@@ -172,8 +177,8 @@ GT_FUNCTION(0x08ACADA8u, func_08ACADA8, Word, (Game &game, u32, u32 object, Ptr<
 GT_FUNCTION(0x08ACB73Cu, func_08ACB73C, Void, (Game &game, Ptr<Object_08ACB73C> self)) {
     {
         GT_FRAME(0x10u);
-        func_08ABFD0C(game, pointer_cast<Object_08A1AA24>(self), 0x08D77204u, 0x08D771D0u);
-        self->f0 = 0x08CD6A18u;
+        func_08ABFD0C(game, pointer_cast<Object_08A1AA24>(self), table_08D77204, &g_08D771D0);
+        self->f0 = methods_08CD6A18;
         self->fA4 = 0u;
         self->fA5 = 0u;
     }
@@ -185,8 +190,8 @@ GT_FUNCTION(0x08ACB73Cu, func_08ACB73C, Void, (Game &game, Ptr<Object_08ACB73C> 
 GT_FUNCTION(0x08ACBA80u, func_08ACBA80, Word, (Game &game, Ptr<Object_08ACB73C> self)) {
     {
         GT_FRAME(0x10u);
-        func_08ABFD0C(game, pointer_cast<Object_08A1AA24>(self), 0x08D77204u, 0x08D771D0u);
-        self->f0 = 0x08CD6A18u;
+        func_08ABFD0C(game, pointer_cast<Object_08A1AA24>(self), table_08D77204, &g_08D771D0);
+        self->f0 = methods_08CD6A18;
         self->fA4 = 0u;
         self->fA5 = 0u;
     }

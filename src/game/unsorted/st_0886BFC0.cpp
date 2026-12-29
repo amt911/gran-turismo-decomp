@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0886BFC0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/shared.hpp"
@@ -32,16 +35,16 @@ using namespace st_0886BFC0;
 GT_FUNCTION(0x0886BFC0u, func_0886BFC0, Void, (Game &game, Ptr<Object_0886AF24> self)) {
     GT_FRAME(0x10u);
     func_0887D4E4(game, address_of(self->f4->f88));
-    const Ptr<Object_0886E088> first = func_0886B9A4(game, pointer_cast<Object_0886B920>(self), 0x08C9F6C0u, 0x08C9F6B4u);
+    const Ptr<Object_0886E088> first = func_0886B9A4(game, pointer_cast<Object_0886B920>(self), text_08C9F6C0, text_08C9F6B4);
     if (first != 0u) func_0886E088(game, first);
-    const Ptr<Object_0886EBD0> second = func_0886B9A4(game, pointer_cast<Object_0886B920>(self), 0x08C9F6BCu, 0x08C9F6B4u);
+    const Ptr<Object_0886EBD0> second = func_0886B9A4(game, pointer_cast<Object_0886B920>(self), text_08C9F6BC, text_08C9F6B4);
     if (second != 0u) func_0886EBD0(game, second);
-    func_0886BF44(game, self, 0x08C9F6C4u);
-    func_0886BF44(game, self, 0x08C9F6C8u);
-    func_0886BF44(game, self, 0x08C9F6CCu);
-    func_0886BF44(game, self, 0x08C9F6D0u);
-    func_0886BF44(game, self, 0x08C9F6D4u);
-    func_0886BF44(game, self, 0x08C9F6D8u);
+    func_0886BF44(game, self, text_08C9F6C4);
+    func_0886BF44(game, self, text_08C9F6C8);
+    func_0886BF44(game, self, text_08C9F6CC);
+    func_0886BF44(game, self, text_08C9F6D0);
+    func_0886BF44(game, self, text_08C9F6D4);
+    func_0886BF44(game, self, text_08C9F6D8);
     Ptr<Object_08B93A2C> member = pointer_cast<Object_08B93A2C>(self->f4);
     if (word(game, member + 0x158u) == 0u) {
         func_0886BC14(game, self);
@@ -67,7 +70,7 @@ GT_FUNCTION(0x0886C74Cu, func_0886C74C, Void, (Game &game, Ptr<Object_0886C74C> 
 // members, zeroes its arrays and lists, copies a 14-byte run, parks the body at owner+4 and returns body+0x330.
 GT_FUNCTION(0x0886DB78u, func_0886DB78, Word, (Game &game, Ptr<Object_0886AF24> owner)) {
     GT_FRAME(0x20u);
-    owner->f0 = 0x08CBF748u;
+    owner->f0 = methods_08CBF748;
     const Ptr<Object_08B93A2C> body = static_cast<u32>(func_08B62344(game, 0x338u));
     func_08B93A70(game, body);
     const Ptr<Object_0890AFC0> block = address_of(body->f60);
@@ -88,7 +91,7 @@ GT_FUNCTION(0x0886DB78u, func_0886DB78, Word, (Game &game, Ptr<Object_0886AF24> 
     body->f80 = 0u;
     body->f84 = 0u;
     func_0887DE44(game, address_of(body->f88), owner);
-    body->fF8.f0 = 0x08CC6838u;
+    body->fF8.f0 = methods_08CC6838;
     body->fEC = 0u;
     body->fF0 = 0u;
     body->fF4 = 0u;
@@ -101,7 +104,7 @@ GT_FUNCTION(0x0886DB78u, func_0886DB78, Word, (Game &game, Ptr<Object_0886AF24> 
     put(game, body + 0x150u, 0u);
     const Ptr<Object_0886CE44_v1> node = address_of(body->f15C);
     const Ptr<u32> array = address_of(body->f184);
-    body->fF8.f0 = 0x08CC6850u;
+    body->fF8.f0 = methods_08CC6850;
     put(game, body + 0x138u, 0u);
     body->fF8.f44 = 0u;
     put(game, body + 0x144u, 0u);
@@ -148,7 +151,7 @@ GT_FUNCTION(0x0886DB78u, func_0886DB78, Word, (Game &game, Ptr<Object_0886AF24> 
     gt_libc_memset(game, body + 0x20Cu, 0u, 0x100u);
     gt_libc_memset(game, address_of(body->f30C), 0u, 0x20u);
     const Ptr<u8> tail = address_of(body->f30C);
-    for (u32 i = 0; i < 14u; ++i) tail[i] = u8_at(game, 0x08C9F754u + i);
+    for (u32 i = 0; i < 14u; ++i) tail[i] = table_08C9F754[i];
     for (u32 i = 0; i < 3u; ++i) {
         body->f10[i] = 0u;
         body->f1C[i] = 0u;
@@ -184,7 +187,7 @@ GT_FUNCTION(0x0886DF90u, func_0886DF90, Void, (Game &game, Ptr<Object_0886DF90> 
 GT_FUNCTION(0x0886E980u, func_0886E980, Void, (Game &game, Ptr<Object_0886E980> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CBF7D8u;
+        self->f0 = methods_08CBF7D8;
         func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 5u);
         func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 2u);
         const Ptr<u32> object = self->f74;
@@ -203,7 +206,7 @@ GT_FUNCTION(0x0886E980u, func_0886E980, Void, (Game &game, Ptr<Object_0886E980> 
 GT_FUNCTION(0x0886F1F4u, func_0886F1F4, Word, (Game &game, Ptr<Object_0886E980> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CBF7D8u;
+        self->f0 = methods_08CBF7D8;
         func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 5u);
         func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 2u);
         const Ptr<u32> object = self->f74;
@@ -221,7 +224,7 @@ GT_FUNCTION(0x0886F1F4u, func_0886F1F4, Word, (Game &game, Ptr<Object_0886E980> 
 GT_FUNCTION(0x0886F268u, func_0886F268, Word, (Game &game, Ptr<Object_0886E980> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CBF7D8u;
+        self->f0 = methods_08CBF7D8;
         func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 5u);
         func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 2u);
         const Ptr<u32> object = self->f74;

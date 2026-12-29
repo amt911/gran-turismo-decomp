@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/functions/0881.hpp"
@@ -29,7 +33,7 @@ u32 signed_remainder(s32 dividend, s32 divisor) {
 
 void own_release_block(Game &game, u32 value, u32 release_argument) {
     const u32 inner = value - 0xCu;
-    if (inner == 0x08D74FD0u) return;
+    if (inner == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, value - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, inner);
 }
@@ -50,7 +54,7 @@ u32 counted_range(Game &game, u32 out, s32 count, u32 holder_ref, bool sum) {
         const u32 begin = func_08817924(game);
         adhoc_new_integer_object(game, cell, sum ? end + begin : end - begin);
     } else {
-        func_08A76AAC(game, cell, 0x08CF6ED8u);
+        func_08A76AAC(game, cell, &g_08CF6ED8);
     }
     if (out != cell) gt_core_holder_reset(game, out, word(game, cell));
     return gt_core_holder_destroy(game, cell);
@@ -88,7 +92,7 @@ GT_FUNCTION(0x08818948u, MCalendar_gameDayToDay, Word, (Game &game, u32 out, s32
 GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32, Ptr<u8> which, Ptr<Object_08A1F520_2> a2)) {
     GT_FRAME(0x20u);
     if (which == 0u) {
-        func_08A4D2F0(game, word(game, 0x08CF68E8u), which);
+        func_08A4D2F0(game, g_08CF68E8, which);
         return;
     }
     if (which != 1u) {
@@ -97,7 +101,7 @@ GT_FUNCTION(0x08A1F520u, MAX_LAPTIME1000_UnloadLatinFont, Void, (Game &game, u32
     const Ptr<Object_08A1F520_object> object = a2->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_pointer(game, object->f0->fC, {frame.at(4u), object});
-    func_08A4D2F0(game, word(game, 0x08CF68E8u), word(game, frame.at(4u)));
+    func_08A4D2F0(game, g_08CF68E8, word(game, frame.at(4u)));
     own_release_block(game, word(game, frame.at(4u)), frame.at(0u));
 }
 
@@ -115,11 +119,11 @@ GT_FUNCTION(0x08A24C50u, func_08A24C50, Void, (Game &game, Ptr<Object_08A237A8> 
 }
 
 GT_FUNCTION(0x08A737ECu, func_08A737EC, Word, (Game &game, Ptr<Object_08A737EC> self, u32 out, u32, u32 holder_ref)) {
-    return divide_through(game, self, out, holder_ref, 0x38u, 0x08CB0BA8u, Field::SignedHalf);
+    return divide_through(game, self, out, holder_ref, 0x38u, text_08CB0BA8, Field::SignedHalf);
 }
 
 GT_FUNCTION(0x08A96560u, func_08A96560, Word, (Game &game, Ptr<Object_08A737EC> self, u32 out, u32, u32 holder_ref)) {
-    return divide_through(game, self, out, holder_ref, 0x34u, 0x08CB21E8u, Field::SignedByte);
+    return divide_through(game, self, out, holder_ref, 0x34u, text_08CB21E8, Field::SignedByte);
 }
 
 // 0x08A9FDA0 (a0 = object, a1 = an optional argument): a null argument comes from the word at +4 of the holder at
@@ -129,7 +133,7 @@ GT_FUNCTION(0x08A9FDA0u, func_08A9FDA0, Word, (Game &game, u32 self, u32 argumen
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    if (argument_value == 0u) argument_value = word(game, word(game, 0x08CF6FDCu) + 4u);
+    if (argument_value == 0u) argument_value = word(game, g_08CF6FDC + 4u);
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), argument_value, frame.at(1u));
     func_08A6D2D4(game, &local_8, &local_4);
     func_08A76ABC(game, self, &local_8);

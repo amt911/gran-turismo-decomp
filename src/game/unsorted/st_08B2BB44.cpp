@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B2BB44 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
@@ -29,7 +32,7 @@ GT_FUNCTION(0x08B2BB44u, func_08B2BB44, Void, (Game &game, Ptr<Object_08B2B918> 
 // Calls 0x08C7A930(0x08CB5490, (a1 & 0xFF) ^ 1, a0, 0) and returns the result clamped to at least 0 (v1 = 0).
 GT_FUNCTION(0x08B2F17Cu, func_08B2F17C, Word, (Game &game, u32 value, u32 flag)) {
     GT_FRAME(0x10u);
-    const u32 result = call_address(game, 0x08C7A930u, {0x08CB5490u, (flag & 0xFFu) ^ 1u, value, 0u}).v0;
+    const u32 result = call_address(game, 0x08C7A930u, {text_08CB5490, (flag & 0xFFu) ^ 1u, value, 0u}).v0;
     return signed_of(result) < 0 ? 0u : result;
 }
 
@@ -64,8 +67,8 @@ GT_FUNCTION(0x08B2FA04u, func_08B2FA04, Void, (Game &game, Ptr<Object_08B2F44C> 
 GT_FUNCTION(0x08B2FF20u, func_08B2FF20, Word, (Game &game, Ptr<Object_08B2F1EC> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CDA720u;
-        put(game, 0x08D69160u, 0u);
+        self->f0 = methods_08CDA720;
+        g_08D69160 = 0u;
         const u32 lock = func_08B35214(game);
         gt_libc_page_heap_heap_lock(game, lock);
         func_08B2F1B4(game, address_of(self->f964C));
@@ -80,8 +83,8 @@ GT_FUNCTION(0x08B2FF20u, func_08B2FF20, Word, (Game &game, Ptr<Object_08B2F1EC> 
 GT_FUNCTION(0x08B2FF8Cu, func_08B2FF8C, Void, (Game &game, Ptr<Object_08B2F1EC> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CDA720u;
-        put(game, 0x08D69160u, 0u);
+        self->f0 = methods_08CDA720;
+        g_08D69160 = 0u;
         const u32 lock = func_08B35214(game);
         gt_libc_page_heap_heap_lock(game, lock);
         func_08B2F1B4(game, address_of(self->f964C));
@@ -104,17 +107,17 @@ GT_FUNCTION(0x08B30000u, func_08B30000, Word, (Game &game, Ptr<Object_08B2F44C> 
     if (func_08B2ED6C(game, 1u, object + 0x1Cu, 0x80u) != 0u) {
         return 0u;
     }
-    if (func_08B31C14(game, 0x08D69170u, address_of(object->fA0), 8u) == 0u) {
+    if (func_08B31C14(game, &g_08D69170, address_of(object->fA0), 8u) == 0u) {
         return 0u;
     }
     const u32 first = func_08B2E0B0(game);
     const u32 lock = func_08B35214(game);
     gt_libc_page_heap_heap_lock(game, lock);
-    func_08B2F1B4(game, 0x08D69164u);
+    func_08B2F1B4(game, &g_08D69164);
     const s32 status = signed_of(call_address(game, 0x08C7AE70u, {pool + 0x1000u}).v0);
     if (status < 0) {
         const u32 error = func_08B2F17C(game, 0x1800u, 1u);
-        put(game, 0x08D69164u, error);
+        g_08D69164->f0 = error;
         gt_libc_page_heap_heap_unlock(game, lock);
         func_08B2E0A4(game, first);
         return 0u;

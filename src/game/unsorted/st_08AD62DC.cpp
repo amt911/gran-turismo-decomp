@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AD62DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08AD.hpp"
@@ -21,7 +25,7 @@ namespace {
 
 // Shuts down the seven sub-modules, then releases the three allocations of the module state at 0x08D405D0 that are still set.
 static void tear_down_modules_613(Runtime &rt, AllegrexContext &ctx) {
-    constexpr u32 state = 0x08D405D0u;
+    constexpr u32 state = &g_08D405D0;
     for (const u32 shutdown : {0x08AEA0A4u, 0x08ADDF3Cu, 0x08AE2EB4u, 0x08AE687Cu, 0x08ADB4BCu, 0x08AD9FF0u, 0x08AEB3BCu}) call(rt, ctx, shutdown);
     const u32 second_handle = word(rt, state + 0x28u);
     if (second_handle != 0u) call(rt, ctx, 0x08AEB8C8u, {second_handle});
@@ -100,19 +104,19 @@ GT_FUNCTION(0x08AD690Cu, func_08AD690C, Word, (Game &game, Ptr<Object_08AD68C8> 
 
 // Shuts down the module whose state is at 0x08D405D0 and clears that state; logs an error when it was not running.
 GT_FUNCTION(0x08AD9404u, func_08AD9404, Void, (Game &game)) {
-    constexpr Ptr<Object_08AD9404_state> state = 0x08D405D0u;
-    constexpr Ptr<Object_08AD9404_log_flags> log_flags = 0x08CDFB3Cu;
+    constexpr Ptr<Object_08AD9404_state> state = pointer_cast<Object_08AD9404_state>(&g_08D405D0);
+    constexpr Ptr<Object_08AD9404_log_flags> log_flags = pointer_cast<Object_08AD9404_log_flags>(&g_08CDFB3C);
     GT_FRAME(0x10u);
     const u32 running = state->f0;
     if (running == 0u) {
         const u32 flags = log_flags->f0;
           // the address half loaded in the branch's delay slot
-        if ((flags & 1u) != 0u) func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C9085Cu, 0x335u, 0x08C909B8u);
+        if ((flags & 1u) != 0u) func_08AD83B8(game, g_08CDFB40->f0, text_08C9085C, 0x335u, text_08C909B8);
         return;
     }
     const u32 flags = log_flags->f0;
     state->f4 = 1u;
-    if ((flags & 4u) != 0u) func_08AD8464(game, 0x08C909D0u);
+    if ((flags & 4u) != 0u) func_08AD8464(game, text_08C909D0);
     func_08ADFC20(game, 0u);
     func_08AD96D8(game, 0.0f);
     func_08ADBAD0(game);
@@ -122,15 +126,15 @@ GT_FUNCTION(0x08AD9404u, func_08AD9404, Void, (Game &game)) {
     state->f0 = 0u;
     state->f28 = 0u;
     for (u32 offset = 4u; offset <= 0x24u; offset += 4u) put(game, state + offset, 0u);
-    if ((final_flags & 4u) != 0u) func_08AD8464(game, 0x08C909F4u);
+    if ((final_flags & 4u) != 0u) func_08AD8464(game, text_08C909F4);
 }
 
 // Per-frame update with a time step (f12): clamps it to [0, limit at 0x08CB6070] and runs the sub-module updates between two calls on the handle.
 GT_FUNCTION(0x08AD95ECu, func_08AD95EC, Void, (Game &game, float step)) {
-    constexpr Ptr<Object_08AD95EC_state> state = 0x08D405D0u;
+    constexpr Ptr<Object_08AD95EC_state> state = pointer_cast<Object_08AD95EC_state>(&g_08D405D0);
     GT_FRAME(0x20u);
     func_08AEB908(game, state->f28);
-    const float limit = float_at(game, 0x08CB6070u);
+    const float limit = g_08CB6070;
     float clamped = limit;  // also for a NaN step
     if (step < limit) clamped = step < 0.0f ? 0.0f : step;
     for (const u32 update : {0x08ADE5A4u, 0x08AE63E0u, 0x08AE9250u, 0x08AEB4CCu, 0x08ADE8C4u}) call_address(game, update, {}, {clamped});
@@ -139,7 +143,7 @@ GT_FUNCTION(0x08AD95ECu, func_08AD95EC, Void, (Game &game, float step)) {
 
 // Selects the current index (a0, below 3) of the module state and returns the previous one; logs and returns -1 for any other index.
 GT_FUNCTION(0x08AD97D8u, func_08AD97D8, Word, (Game &game, u32 index)) {
-    constexpr Ptr<Object_08AD97D8_state> state = 0x08D405D0u;
+    constexpr Ptr<Object_08AD97D8_state> state = pointer_cast<Object_08AD97D8_state>(&g_08D405D0);
     GT_FRAME(0x10u);
     const u32 previous = state->f14;
     if (index < 3u) {
@@ -150,8 +154,8 @@ GT_FUNCTION(0x08AD97D8u, func_08AD97D8, Word, (Game &game, u32 index)) {
         }
         return previous;
     }
-    if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C9085Cu, 0x43Cu, 0x08C90A18u, index);
+    if ((g_08CDFB3C->f0 & 1u) != 0u) {
+        func_08AD83B8(game, g_08CDFB40->f0, text_08C9085C, 0x43Cu, text_08C90A18, index);
     }
     return 0xFFFFFFFFu;
 }

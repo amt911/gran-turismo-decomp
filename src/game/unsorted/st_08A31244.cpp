@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 08A31244 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08CAC.hpp"
+#include "gt/globals/08CB8.hpp"
+#include "gt/globals/08CD1.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/shared.hpp"
@@ -26,7 +33,7 @@ namespace {
 
 // Drops one reference of the string whose characters start at `text` (header 12 bytes before) and frees it on the last one.
 static void release_text_583(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 empty_header = 0x08D74FD0u;
+    constexpr u32 empty_header = &g_08D74FD0;
     const u32 header = text - 0xCu;
     give(ctx, empty_header);
     if (header == empty_header) return;
@@ -47,10 +54,10 @@ static u32 construct_583(Game &game, u32 object) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     func_08A76ACC(game, object);
-    constexpr u32 vtable = 0x08CD1B20u;
+    constexpr u32 vtable = methods_08CD1B20;
     put(game, object, vtable);
     put(game, object + 0x14u, 0u);
-    result = func_08A76AAC(game, object + 0x18u, 0x08CF6ED8u);
+    result = func_08A76AAC(game, object + 0x18u, &g_08CF6ED8);
     put(game, object + 0x20u, 0u);
     put(game, object + 0x1Cu, 0u);
     return result;
@@ -69,7 +76,7 @@ GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32
     }
     const u32 bytes = frame.at(0x2Cu);
     for (u32 i = 0u; i < 6u; ++i) put8(game, bytes + i, 0u);
-    if (func_08B31C14(game, 0x08D69170u, bytes, 6u) != 0u) {
+    if (func_08B31C14(game, &g_08D69170, bytes, 6u) != 0u) {
         if (object != 0u) {
             u64 value = 0u;
             for (u32 i = 0u; i < 6u; ++i) value = (value | u8_at(game, bytes + i)) << 8;
@@ -88,7 +95,7 @@ GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32
         const u32 byte4 = u8_at(game, bytes + 4u);
         const u32 byte5 = u8_at(game, bytes + 5u);
         local_0 = byte5;  // ninth argument
-        gt_libc_snprintf(game, address_of(buffer), 0x12u, 0x08CAC968u, byte0, byte1, byte2, byte3, byte4);
+        gt_libc_snprintf(game, address_of(buffer), 0x12u, text_08CAC968, byte0, byte1, byte2, byte3, byte4);
         GT_LOCAL(u32, text, 0x20u);
         func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), &buffer, frame.at(0x13u));
         GT_LOCAL(u32, made, 0x24u);
@@ -106,7 +113,7 @@ GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32
         return;
     }
     GT_LOCAL(u32, text, 0x14u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), 0x08C8E67Cu, frame.at(0x12u));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), table_08C8E67C, frame.at(0x12u));
     GT_LOCAL(u32, made, 0x18u);
     func_08A6D2D4(game, &made, &text);
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
@@ -119,7 +126,7 @@ GT_FUNCTION(0x08A32B74u, func_08A32B74, Word, (Game &game, Ptr<Object_08A32B74> 
     u32 result = 0u;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
-    constexpr u32 vtable = 0x08CB8AC8u;
+    constexpr u32 vtable = methods_08CB8AC8;
     object->f0 = vtable;
     func_08A431F8(game, address_of(object->f14));
     result = func_08A32A14(game, object + 0x18u, address_of(object->f14));
@@ -156,7 +163,7 @@ GT_FUNCTION(0x08A32F9Cu, func_08A32F9C, Word, (Game &game, Ptr<Object_08A3233C> 
 GT_FUNCTION(0x08A33604u, func_08A33604, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A76AB4(game, out, 0x08CF6ED8u);
+        func_08A76AB4(game, out, &g_08CF6ED8);
     }
     func_08A33558(game, out, source);
 }
@@ -217,7 +224,7 @@ GT_FUNCTION(0x08A34B04u, func_08A34B04, Word, (Game &game, Ptr<Object_08A34AB8> 
     {
         GT_FRAME(0x10u);
         const u32 member = object->f14;
-        constexpr u32 vtable = 0x08CD1B20u;
+        constexpr u32 vtable = methods_08CD1B20;
         object->f0 = vtable;
         if (member != 0u) func_08B2E28C(game, member);
         gt_core_holder_destroy(game, address_of(object->f18));
@@ -230,7 +237,7 @@ GT_FUNCTION(0x08A34B50u, func_08A34B50, Void, (Game &game, Ptr<Object_08A34AB8> 
     {
         GT_FRAME(0x10u);
         const u32 member = object->f14;
-        constexpr u32 vtable = 0x08CD1B20u;
+        constexpr u32 vtable = methods_08CD1B20;
         object->f0 = vtable;
         if (member != 0u) func_08B2E28C(game, member);
         gt_core_holder_destroy(game, address_of(object->f18));

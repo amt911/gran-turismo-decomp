@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B31AB4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
@@ -35,12 +37,12 @@ GT_FUNCTION(0x08B31AB4u, func_08B31AB4, Word, (Game &game, Ptr<Object_08B31950> 
 // and tail-calls 0x08B2EE2C with the descriptor at 0x08D690FC.
 GT_FUNCTION(0x08B32350u, func_08B32350, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 value = word(game, 0x08CE0C88u);
+    const u32 value = g_08CE0C88;
     if (signed_of(value) >= 0) call_address(game, 0x08C7AF28u, {value});
     call_address(game, 0x08C7AF40u, {});
     call_address(game, 0x08C7AF58u, {});
     frame.close();
-    func_08B2EE2C(game, 0x08D690FCu);
+    func_08B2EE2C(game, &g_08D690FC);
 }
 
 // Tail-calls func_08B329D8 with (0, 0xFFFF).

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08920470 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/game/typed.hpp"
@@ -26,7 +28,7 @@ GT_FUNCTION(0x08921218u, func_08921218, Word, (Game &game, Ptr<Object_089211A0> 
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
         func_08925FE4(game, pointer_cast<Object_08925FE4>(self), second);
-        self->f0 = 0x08CC5F20u;
+        self->f0 = methods_08CC5F20;
         self->f8 = third;
     }
     return func_089211A0(game, self);
@@ -39,7 +41,7 @@ GT_FUNCTION(0x08921290u, func_08921290, Word, (Game &game, Ptr<Object_0892125C> 
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
         func_08925FE4(game, pointer_cast<Object_08925FE4>(self), second);
-        self->f0 = 0x08CC5F40u;
+        self->f0 = methods_08CC5F40;
         self->f8 = third;
     }
     return func_0892125C(game, self);
@@ -51,7 +53,7 @@ GT_FUNCTION(0x089212D4u, func_089212D4, Word, (Game &game, Ptr<Object_0892125C> 
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
         func_08925FE4(game, pointer_cast<Object_08925FE4>(self), second);
-        self->f0 = 0x08CC5F40u;
+        self->f0 = methods_08CC5F40;
         self->f8 = third;
     }
     return func_0892125C(game, self);
@@ -64,7 +66,7 @@ GT_FUNCTION(0x0892145Cu, func_0892145C, Word, (Game &game, Ptr<Object_08920468> 
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
     func_08925FE4(game, pointer_cast<Object_08925FE4>(self), a1);
-    self->f0 = 0x08CC6000u;
+    self->f0 = methods_08CC6000;
     self->f8 = word_arg;
     self->fC = 0.0f;
     self->f10 = 0.0f;
@@ -78,7 +80,7 @@ GT_FUNCTION(0x0892145Cu, func_0892145C, Word, (Game &game, Ptr<Object_08920468> 
     self->f2C = 5.0f;
     self->f30 = 50.0f;
     self->f34 = 0u;
-    return 0x08CC6000u;
+    return methods_08CC6000;
 }
 
 // 0x089277B4() answers an object; tail-calls its virtual slot +0x2C with the object.

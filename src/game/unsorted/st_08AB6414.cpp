@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AB6414 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CDF.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/types/08B8.hpp"
@@ -60,12 +62,12 @@ GT_FUNCTION(0x08AB6414u, func_08AB6414, Word, (Game &game, u32 destination, u32 
 GT_FUNCTION(0x08AE4688u, func_08AE4688, Void,
             (Game &game, Ptr<Object_08AE3678> voice, u32 value, u32 mode, u32 index, u32 time, u32 field_14, u32 to_group)) {
     GT_FRAME(0x50u);
-    const Ptr<u32> table = 0x08CDFCC4u;
+    const Ptr<u32> table = table_08CDFCC4;
     const s32 selected = signed_of(table[mode]);
     if (selected < 0) {
         return;
     }
-    const float weight = float_at(game, 0x08CB612Cu);
+    const float weight = g_08CB612C;
     u32 other = index;
     if (mode == 0x10u || mode == 0x18u || mode == 0x20u || mode == 0x28u) other = table[index];
     const u32 message = frame.at(0u);

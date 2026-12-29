@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -16,7 +17,7 @@ namespace {
 // Drops one use of the shared string whose characters start at `text`; the empty string (08D74FD0) is left alone.
 void release_text(Game &game, u32 text) {
     const u32 rep = text - 0xCu;
-    if (rep == 0x08D74FD0u) return;
+    if (rep == &g_08D74FD0) return;
     if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, rep);
 }

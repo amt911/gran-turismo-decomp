@@ -1,4 +1,12 @@
 // Structured rewrites of functions from 0899CA9C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CBA.hpp"
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08CCB.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CF3.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/0899.hpp"
@@ -33,7 +41,7 @@ namespace {
 // string is left alone). `sink` is the stack byte that the deallocation takes.
 static void release_string_567(Runtime &rt, AllegrexContext &ctx, u32 text, u32 sink) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {header, sink});
 }
@@ -53,7 +61,7 @@ using namespace st_0899CA9C;
 GT_FUNCTION(0x0899CA9Cu, func_0899CA9C, Word, (Game &game, Ptr<Object_0899C4F4> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CBCAB0u;
+        self->f0 = methods_08CBCAB0;
         gt_core_holder_destroy(game, self + 0x28u);
         gt_core_holder_destroy(game, address_of(self->f24));
         const Ptr<Object_08B88858_result> held = self->f20;
@@ -88,8 +96,8 @@ GT_FUNCTION(0x0899D908u, func_0899D908, Void, (Game &game, Ptr<Object_0899D044> 
     func_089A2528(game, pointer_cast<Object_089A2528>(self));
 
     const u32 flags = with_bit_field(self->f13C | 3u, 0u, 2u, 5u);
-    self->f0 = 0x08CCB5F8u;
-    self->f38 = 0x08CCB850u;
+    self->f0 = methods_08CCB5F8;
+    self->f38 = methods_08CCB850;
     self->f13C = flags;
     self->f130 = 100.0f;
     self->f134 = 1.0f;
@@ -164,7 +172,7 @@ GT_FUNCTION(0x089A2074u, func_089A2074, Word, (Game &game, Ptr<Object_089A0710> 
     func_089D76A8(game, frame.at(0u));
     const Ptr<Object_089A0774> cursor = pointer_cast<Object_089A0774>(list->f4);
     const Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(list->f8);
-    put(game, frame.at(0u), 0x08CCE6E0u);
+    put(game, frame.at(0u), methods_08CCE6E0);
     put(game, frame.at(0x20u), 0u);
     put(game, frame.at(0x24u), 0u);
     if (cursor == end) {
@@ -177,7 +185,7 @@ GT_FUNCTION(0x089A2074u, func_089A2074, Word, (Game &game, Ptr<Object_089A0710> 
         }
         list->f4 = last + 0x28u;
     }
-    put(game, frame.at(0u), 0x08CCE6E0u);
+    put(game, frame.at(0u), methods_08CCE6E0);
     return func_089D6684(game, frame.at(0u));
 }
 
@@ -188,7 +196,7 @@ GT_FUNCTION(0x089A4070u, func_089A4070, Void, (Game &game, Ptr<Object_08968668> 
     const Ptr<Object_08BF5ADC> list = address_of(self->f13C);
     func_08BF5ADC(game, list);
     list->f4 = list;
-    put(game, frame.at(0u), 0x08CCE7C0u);
+    put(game, frame.at(0u), methods_08CCE7C0);
     self->f13C.f0 = list;
     put(game, frame.at(4u), self);
     call_virtual(game, self, 0x134u, {self, frame.at(0u)});
@@ -229,8 +237,8 @@ GT_FUNCTION(0x089A5614u, func_089A5614, Word, (Game &game, Ptr<Object_089A4250> 
 // three strings at +0x130, +0x12C and +0x128 and ends with the base destructor 0x089A29E4.
 GT_FUNCTION(0x089A5AB0u, func_089A5AB0, Word, (Game &game, Ptr<Object_08968668> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CBAD20u;
-    self->f38 = 0x08CBAF78u;
+    self->f0 = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
+    self->f38 = methods_08CBAF78;
     func_08BF7980(game, address_of(self->f16C), self->f16C.f8);
     func_08BF738C(game, self + 0x154u, word(game, self + 0x15Cu));
     gt_core_holder_destroy(game, address_of(self->f150));
@@ -249,19 +257,19 @@ GT_FUNCTION(0x089A5AB0u, func_089A5AB0, Word, (Game &game, Ptr<Object_08968668> 
 GT_FUNCTION(0x089A5DD0u, func_089A5DD0, Word, (Game &game, Ptr<Object_08968668> self)) {
     GT_FRAME(0x20u);
     func_089A2528(game, pointer_cast<Object_089A2528>(self));
-    self->f0 = 0x08CBAD20u;
-    self->f38 = 0x08CBAF78u;
+    self->f0 = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
+    self->f38 = methods_08CBAF78;
     self->f120 = 0u;
     self->f124 = 0u;
-    func_08B85EB8(game, self + 0x128u, 0x08CA4F10u, frame.at(0u));
+    func_08B85EB8(game, self + 0x128u, text_08CA4F10, frame.at(0u));
 
     u32 mode = with_bit_field(word(game, self + 0x138u), 0u, 0u, 4u) | 0x10u;
     mode = with_bit_field(mode, 0u, 5u, 2u);
     put(game, self + 0x138u, mode);
-    self->f130 = 0x08D74FDCu;
-    self->f12C = 0x08D74FDCu;
+    self->f130 = &g_08D74FDC;
+    self->f12C = &g_08D74FDC;
     put(game, self + 0x134u, 0u);
-    const u32 flag = u8_at(game, 0x08CF38F0u);
+    const u32 flag = g_08CF38F0;
     const Ptr<Object_08BF5ADC> ring = address_of(self->f13C);
     self->f13C.f0 = ring;
     mode = with_bit_field(with_bit_field(mode, flag, 7u, 1u) | 0x100u, 0u, 9u, 1u);
@@ -270,7 +278,7 @@ GT_FUNCTION(0x089A5DD0u, func_089A5DD0, Word, (Game &game, Ptr<Object_08968668> 
     self->f144 = 0u;
     self->f148 = 0u;
     self->f14C = 0u;
-    func_089F09DC(game, address_of(self->f150), 0x08CF6ED8u);
+    func_089F09DC(game, address_of(self->f150), &g_08CF6ED8);
 
     const Ptr<Object_08BF738C> tree = self + 0x154u;
     const Ptr<Object_08BF7980> other_tree = address_of(self->f16C);

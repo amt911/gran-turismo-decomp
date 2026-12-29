@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9E.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/0884.hpp"
@@ -20,7 +23,7 @@ namespace {
 void release_string_018(Game &game, u32 text) {
     const u32 characters = word(game, text);
     const u32 block = characters - 0xCu;
-    if (block == 0x08D74FD0u) return;
+    if (block == &g_08D74FD0) return;
     if (signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, block);
 }
 
@@ -32,7 +35,7 @@ GT_FUNCTION(0x08854EB4u, func_08854EB4, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, name, 4u);
     const u32 set_name = object->f0->f108;
-    func_08B85EB8(game, &name, 0x08C9E188u, frame.at(1u));
+    func_08B85EB8(game, &name, text_08C9E188, frame.at(1u));
     call_pointer(game, set_name, {object, address_of(name)});
     release_string_018(game, address_of(name));
 
@@ -45,62 +48,62 @@ GT_FUNCTION(0x08854EB4u, func_08854EB4, Word, (Game &game, Ptr<Object_08808D54> 
     const auto method = [&](u32 label, u32 handler) { func_08B87108(game, object, label, handler); };
     const auto accessor = [&](u32 label, u32 handler) { func_08B878E8(game, object, label, handler, handler); };
 
-    func_08B8850C(game, object, 0x08CF6F14u, 0x08855698u);
-    func_08B8A004(game, object, 0x08CF6F24u, 0x08858090u);
-    method(0x08C9E1C4u, 0x088556D8u);
-    method(0x08C9E1D0u, 0x088548B0u);
-    func_08B86FB0(game, object, 0x08C9E1D8u, 0x0885576Cu);
-    method(0x08C9E1E0u, 0x08854908u);
-    method(0x08C9E1ECu, 0x088549C4u);
-    method(0x08C9E200u, 0x088557B4u);
-    method(0x08C9E20Cu, 0x088558F8u);
-    method(0x08C9E218u, 0x08855990u);
-    method(0x08C9E224u, 0x08855B74u);
-    method(0x08C9E234u, 0x08854A78u);
-    method(0x08C9E248u, 0x08854ACCu);
-    method(0x08C9E258u, 0x08855C68u);
-    method(0x08C9E26Cu, 0x08855D78u);
-    method(0x08C9E284u, 0x08855E54u);
-    method(0x08C9E298u, 0x08855F30u);
-    method(0x08C9E2A8u, 0x088554D8u);
-    method(0x08C9E2BCu, 0x0885600Cu);
-    accessor(0x08C9E2CCu, 0x088560B8u);
-    accessor(0x08C9E2D4u, 0x088561B0u);
-    accessor(0x08C9E2DCu, 0x088562A8u);
-    accessor(0x08C9E2ECu, 0x088563A0u);
-    method(0x08C9E2F4u, 0x088564B0u);
-    func_08B8D51C(game, object, 0x08C9E300u, 0x08856544u, 0u);
-    accessor(0x08C9E310u, 0x088565D8u);
-    method(0x08C9E320u, 0x08854B20u);
-    method(0x08C9E338u, 0x08854B74u);
-    method(0x08C9E344u, 0x08854BC8u);
-    method(0x08C9E34Cu, 0x088566E8u);
-    method(0x08C9E358u, 0x088567F4u);
-    method(0x08C9E368u, 0x088569CCu);
-    method(0x08C9E374u, 0x08856AD8u);
-    method(0x08C9E384u, 0x08856CB0u);
-    method(0x08C9E390u, 0x08856D40u);
-    method(0x08C9E3A0u, 0x08856E5Cu);
-    accessor(0x08C9E3A8u, 0x08856EF8u);
-    accessor(0x08C9E3B8u, 0x08856FF8u);
-    accessor(0x08C9E3CCu, 0x088570F8u);
-    accessor(0x08C9E3E0u, 0x088571F8u);
-    accessor(0x08C9E3F0u, 0x088572F8u);
-    method(0x08C9E410u, 0x08854C1Cu);
-    accessor(0x08C9E420u, 0x088573F8u);
-    method(0x08C9E42Cu, 0x088574F0u);
-    method(0x08C9E438u, 0x08857584u);
-    method(0x08C9E448u, 0x08857618u);
-    method(0x08C9E45Cu, 0x0885765Cu);
-    method(0x08C9E46Cu, 0x08857704u);
-    method(0x08C9E480u, 0x08857798u);
-    method(0x08C9E48Cu, 0x088578B0u);
-    method(0x08C9E494u, 0x0885794Cu);
-    method(0x08C9E4A0u, 0x088579E8u);
-    method(0x08C9E4B8u, 0x088579E8u);
-    method(0x08C9E4C0u, 0x08857A78u);
+    func_08B8850C(game, object, &g_08CF6F14, 0x08855698u);
+    func_08B8A004(game, object, table_08CF6F24, 0x08858090u);
+    method(text_08C9E1C4, 0x088556D8u);
+    method(text_08C9E1D0, 0x088548B0u);
+    func_08B86FB0(game, object, text_08C9E1D8, 0x0885576Cu);
+    method(text_08C9E1E0, 0x08854908u);
+    method(text_08C9E1EC, 0x088549C4u);
+    method(text_08C9E200, 0x088557B4u);
+    method(text_08C9E20C, 0x088558F8u);
+    method(text_08C9E218, 0x08855990u);
+    method(text_08C9E224, 0x08855B74u);
+    method(text_08C9E234, 0x08854A78u);
+    method(text_08C9E248, 0x08854ACCu);
+    method(text_08C9E258, 0x08855C68u);
+    method(text_08C9E26C, 0x08855D78u);
+    method(text_08C9E284, 0x08855E54u);
+    method(text_08C9E298, 0x08855F30u);
+    method(text_08C9E2A8, 0x088554D8u);
+    method(text_08C9E2BC, 0x0885600Cu);
+    accessor(text_08C9E2CC, 0x088560B8u);
+    accessor(text_08C9E2D4, 0x088561B0u);
+    accessor(text_08C9E2DC, 0x088562A8u);
+    accessor(text_08C9E2EC, 0x088563A0u);
+    method(text_08C9E2F4, 0x088564B0u);
+    func_08B8D51C(game, object, text_08C9E300, 0x08856544u, 0u);
+    accessor(text_08C9E310, 0x088565D8u);
+    method(text_08C9E320, 0x08854B20u);
+    method(text_08C9E338, 0x08854B74u);
+    method(text_08C9E344, 0x08854BC8u);
+    method(text_08C9E34C, 0x088566E8u);
+    method(text_08C9E358, 0x088567F4u);
+    method(text_08C9E368, 0x088569CCu);
+    method(text_08C9E374, 0x08856AD8u);
+    method(text_08C9E384, 0x08856CB0u);
+    method(text_08C9E390, 0x08856D40u);
+    method(text_08C9E3A0, 0x08856E5Cu);
+    accessor(text_08C9E3A8, 0x08856EF8u);
+    accessor(text_08C9E3B8, 0x08856FF8u);
+    accessor(text_08C9E3CC, 0x088570F8u);
+    accessor(text_08C9E3E0, 0x088571F8u);
+    accessor(text_08C9E3F0, 0x088572F8u);
+    method(text_08C9E410, 0x08854C1Cu);
+    accessor(text_08C9E420, 0x088573F8u);
+    method(text_08C9E42C, 0x088574F0u);
+    method(text_08C9E438, 0x08857584u);
+    method(text_08C9E448, 0x08857618u);
+    method(text_08C9E45C, 0x0885765Cu);
+    method(text_08C9E46C, 0x08857704u);
+    method(text_08C9E480, 0x08857798u);
+    method(text_08C9E48C, 0x088578B0u);
+    method(text_08C9E494, 0x0885794Cu);
+    method(text_08C9E4A0, 0x088579E8u);
+    method(text_08C9E4B8, 0x088579E8u);
+    method(text_08C9E4C0, 0x08857A78u);
     func_0884F808(game, object);
-    return func_08B87108(game, object, 0x08C9E4CCu, 0x0885468Cu);
+    return func_08B87108(game, object, text_08C9E4CC, 0x0885468Cu);
 }
 
 } // namespace gt::game

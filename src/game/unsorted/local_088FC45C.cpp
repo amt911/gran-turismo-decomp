@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/functions/088F.hpp"
@@ -40,7 +41,7 @@ GT_FUNCTION(0x088FC45Cu, func_088FC45C, Word, (Game &game, Ptr<Object_088FC45C> 
         if (info->f2C == 0u) {
             left = func_089064D8(game, address_of(target->f34), a, b, c, target + 0x6Cu, target->f30);
             if (left != 0u) {
-                const Ptr<Object_088FC45C_receiver> receiver = word(game, 0x08CFFAACu);
+                const Ptr<Object_088FC45C_receiver> receiver = g_08CFFAAC;
                 const u32 block = word(game, result + 4u);
                 const u32 value = word(game, result);
                 const Ptr<Object_088FC45C_receiver_table> receiver_table = receiver->f0;

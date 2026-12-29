@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CF4.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0893.hpp"
@@ -26,11 +29,11 @@ GT_FUNCTION(0x089377C4u, func_089377C4, Void, (Game &game, Ptr<Object_089364AC> 
         const u32 previous = self->f4;
         self->f4 = part + previous;
     };
-    func_08B7B9AC(game, text, name != 0u ? name : 0x08CA21A8u);
-    func_08B7B9AC(game, text, 0x08CA221Cu);
+    func_08B7B9AC(game, text, name != 0u ? name : text_08CA21A8.address);
+    func_08B7B9AC(game, text, data_08CA221C);
     self->f4 = 0u;
     for (u32 index = 0u; index != 0x2Cu; ++index) add(func_0893769C(game, self, index));
-    u32 cursor = 0x08CDDEF0u;
+    u32 cursor = data_08CDDEF0;
     s32 byte = *Ptr<s8>{cursor};
     while (byte != ',') {
         add(func_08937574(game, self, static_cast<u32>(byte)));
@@ -44,7 +47,7 @@ GT_FUNCTION(0x089377C4u, func_089377C4, Void, (Game &game, Ptr<Object_089364AC> 
 // Moves the held object of self+0x68 through the holder: swaps in the new holder under the lock,
 // releases the old reference and updates the cached kind at self+0x6C.
 GT_FUNCTION(0x089ABDCCu, func_089ABDCC, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089ABDCC_1> holder)) {
-    constexpr u32 kHeldLock = 0x08CF4ACCu;
+    constexpr u32 kHeldLock = data_08CF4ACC;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A5BAD8, previous, 4u);

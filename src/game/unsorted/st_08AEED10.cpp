@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AEED10 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D41.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/functions/08AD.hpp"
@@ -41,7 +43,7 @@ GT_FUNCTION(0x08AEEEB8u, func_08AEEEB8, Void, (Game &game, u32 a0, Ptr<u8> a1, u
 // 0x08CE09D0 indexed by source+0x24/+0x1C, optionally averages the two through 0x08AD9860, and writes the results to the
 // rows of 0x08D41AD0 for self+0x18 == 1 or 2 (with 0x08AEDB60 for 2); returns 2 for any other selector.
 GT_FUNCTION(0x08AEF1D0u, func_08AEF1D0, Void, (Game &game, Ptr<Object_08AEF1D0> self, Ptr<Object_08AEDBF8_1> source)) {
-    constexpr u32 kState = 0x08D41AD0u;
+    constexpr u32 kState = &g_08D41AD0;
     GT_FRAME(0x20u);
     const s32 base = static_cast<s32>((source->fC >> 1) & 0xFFFu);
     const s32 lookup1 = static_cast<s32>(func_08AF0E9C(game, static_cast<u32>(base + 0x600)));
@@ -49,7 +51,7 @@ GT_FUNCTION(0x08AEF1D0u, func_08AEF1D0, Void, (Game &game, Ptr<Object_08AEF1D0> 
     const s32 lookup2 = static_cast<s32>(func_08AF0E9C(game, static_cast<u32>(base + 0x200)));
     const s32 product_b = static_cast<s32>(source->f8) * lookup2;
     const s32 scale_b = product_b >> 12;
-    const Ptr<Object_08AEF1D0_entry> entry = 0x08CE09D0u + 8u * (2u * source->f24 + source->f1C);
+    const Ptr<Object_08AEF1D0_entry> entry = data_08CE09D0 + 8u * (2u * source->f24 + source->f1C);
     const s32 raw_a = static_cast<s32>(entry->f4) * scale_b;
     const s32 raw_b = static_cast<s32>(entry->f0) * scale_a;
     s32 value_b = raw_b >> 12;
@@ -96,7 +98,7 @@ GT_FUNCTION(0x08AEF1D0u, func_08AEF1D0, Void, (Game &game, Ptr<Object_08AEF1D0> 
 // (index): runs the entry index (56 bytes) of the table at 0x08D41B6C through 0x08AEF484 in state 1 or 0x08AEF714 in state 2;
 // other states just return (v0 = state, or 2 / 1 from the tests).
 GT_FUNCTION(0x08AEF874u, func_08AEF874, Void, (Game &game, u32 a0, u32 a1, Ptr<Object_08AEDBF8_1> a2, u32 a3)) {
-    const Ptr<Object_08AEF1D0> entry = word(game, 0x08D41B6Cu) + 56u * a0;
+    const Ptr<Object_08AEF1D0> entry = g_08D41B6C + 56u * a0;
     const u32 state = entry->f18;
     GT_FRAME(0x10u);
     if (state == 1u) {

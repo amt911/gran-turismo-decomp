@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0886B344 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
@@ -24,7 +27,7 @@ namespace {
 // The empty string is shared and never counted; `allocator` is the stack byte handed to the deallocation.
 static void release_string_716(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D75298u) return;
+    if (header == data_08D75298) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B93554u, {header, allocator});
 }
@@ -39,8 +42,8 @@ static void destroy_owned_716(Runtime &rt, AllegrexContext &ctx, u32 object, u32
         put(rt, object + 0xCu, 0u);
         put(rt, object + 0x10u, 0u);
     }
-    put(rt, object, 0x08CBF428u);
-    give(ctx, 0x08CBF428u);
+    put(rt, object, methods_08CBF428);
+    give(ctx, methods_08CBF428);
 }
 
 } // namespace
@@ -129,7 +132,7 @@ GT_FUNCTION(0x0886CBE8u, func_0886CBE8, Word, (Game &game, Ptr<Object_0886AF24> 
         const u32 start = dot + 1u;
         const u32 count = colon - dot - 1u;
         if (word(game, whole.f0 - 0xCu) < start) {
-            func_08B5AEDC(game, 0x08C9F728u);
+            func_08B5AEDC(game, text_08C9F728);
         }
         func_08B9479C(game, frame.at(0x10u), address_of(whole), start, count);
         object = func_0886B9A4(game, pointer_cast<Object_0886B920>(target), local_C, word(game, frame.at(0x10u)));
@@ -189,7 +192,7 @@ GT_FUNCTION(0x088741E4u, func_088741E4, Void, (Game &game, Ptr<Object_088738E8> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088737EC> held = object->fC;
-        object->f0 = 0x08CBFA98u;
+        object->f0 = methods_08CBFA98;
         func_088740A8(game, held);
         const u32 owner = object->f10;
         if (owner != 0u) {
@@ -197,7 +200,7 @@ GT_FUNCTION(0x088741E4u, func_088741E4, Void, (Game &game, Ptr<Object_088738E8> 
             object->f10 = 0u;
             object->fC = 0u;
         }
-        object->f0 = 0x08CBF428u;
+        object->f0 = methods_08CBF428;
     }
     func_08B64654(game, object);
 }

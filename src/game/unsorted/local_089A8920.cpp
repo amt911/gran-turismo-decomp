@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCA.hpp"
+#include "gt/globals/08D6C.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A8.hpp"
@@ -26,7 +28,7 @@ u32 construct_float_pair(Game &game, u32 self, u32 arg, u32 value, float x, floa
         GT_FRAME(0x20u);
         func_08965984(game, self, arg, value);
     }
-    constexpr u32 table = 0x08CCA250u;
+    constexpr u32 table = methods_08CCA250;
     put_float(game, self + 0x28u, y);
     put(game, self, table);
     put_float(game, self + 0x24u, x);
@@ -88,7 +90,7 @@ GT_FUNCTION(0x08A85BF0u, func_08A85BF0, Word, (Game &game, Ptr<Object_08A8548C> 
 // The graphics library's enable / disable table: a state number maps to a bit of the state block, which func_08B54F54 sets.
 // 0x77 and 0x78 clear a byte (+0x148 / +0x240) and set a flag of the flag word (+0x6C) themselves; other states touch nothing.
 GT_FUNCTION(0x08B54FB8u, func_08B54FB8, Word, (Game &game, u32 state)) {
-    constexpr Ptr<Object_08B54F54> gu_state = 0x08D6CE00u;
+    constexpr Ptr<Object_08B54F54> gu_state = pointer_cast<Object_08B54F54>(&g_08D6CE00);
     const auto set_bit = [&](u32 bit) { return func_08B54F54(game, gu_state, 1u << (bit & 31u)); };
     const auto set_state_flag = [&](u32 byte_offset, u32 flag) {
         const u32 flags = gu_state->f6C | flag;

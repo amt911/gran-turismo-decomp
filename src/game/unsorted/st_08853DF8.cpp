@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08853DF8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9E.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/0885.hpp"
@@ -46,8 +48,8 @@ static void hand_over_018(Runtime &rt, AllegrexContext &ctx, u32 output, u32 hol
 static void release_string_018(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 characters = word(rt, text);
     const u32 block = characters - 0xCu;
-    give(ctx, 0x08D74FD0u);  // the shared empty string, never released
-    if (block == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);  // the shared empty string, never released
+    if (block == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {block, scratch});
 }
 
@@ -75,7 +77,7 @@ GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output
     const u32 text_class = func_08A6BF34(game);
     u32 answer;
     if (gt_game_isInstanceOf(game, object, text_class) == 0u) {
-        const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(0xCu), key, 0x08C9E188u);
+        const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(0xCu), key, text_08C9E188);
         const u32 number = object_pointer->f0;
         if (number == 0u) gt_core_null_object_check(game);
         const GuestResult both = call_virtual(game, number, 0x50u, {number});
@@ -83,7 +85,7 @@ GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output
         const u32 high = both.v1;
         answer = func_088A58A4(game, entry, 0u, low, high);
     } else {
-        const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(8u), key, 0x08C9E188u);
+        const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(8u), key, text_08C9E188);
         const u32 source = object_pointer->f0;
         if (source == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x14u);
@@ -103,7 +105,7 @@ GT_FUNCTION(0x08855C68u, MCarParameter_getTireCategories, Word, (Game &game, u32
     GT_LOCAL(Object_088A6414_1, front, 0xCu);
     GT_LOCAL(Object_088A6414_2, rear, 0x10u);
     GT_LOCAL(u32, list, 0x14u);
-    const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(8u), key, 0x08C9E188u);
+    const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(8u), key, text_08C9E188);
     CarParameter_tire_categories(game, entry, &front, &rear);
     func_08A98C1C(game, &list, 2u);
 
@@ -134,7 +136,7 @@ GT_FUNCTION(0x08856D40u, MCarParameter_getWeightString, Void, (Game &game, u32 o
     if (found == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A5A90> entry = func_08854678(game, found);
     const u32 weight = CarParameter_weight(game, entry);
-    gt_libc_snprintf(game, address_of(buffer), 0x80u, 0x08C9E518u, weight, 0x08C9E52Cu);
+    gt_libc_snprintf(game, address_of(buffer), 0x80u, text_08C9E518, weight, text_08C9E52C.address);
     gt_core_holder_destroy(game, &holder);
     func_08B85EB8(game, &text, &buffer, frame.at(1u));
     func_08A6D2D4(game, &result, pointer_cast<u32>(&text));

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAE.hpp"
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CDF.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A4.hpp"
@@ -54,32 +57,32 @@ inline void register_table_b(Game &game, u32 self, u32 text, u32 begin, u32 end,
 
 // Registers the first name/value table into the object at self.
 GT_FUNCTION(0x08A460E8u, func_08A460E8, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, 0x08CAE1A4u, 0x08CDEE98u, 0x08CDEEB8u, 0x08CAE040u);
+    register_table_b(game, self, text_08CAE1A4, data_08CDEE98, data_08CDEEB8, text_08CAE040);
 }
 
 // Registers the second name/value table into the object at self.
 GT_FUNCTION(0x08A46214u, func_08A46214, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, 0x08CAE1D8u, 0x08CDEEB8u, 0x08CDEED0u, 0x08CAE040u);
+    register_table_b(game, self, text_08CAE1D8, data_08CDEEB8, data_08CDEED0, text_08CAE040);
 }
 
 // Registers a name/value table into the object at self.
 GT_FUNCTION(0x08A46340u, func_08A46340, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, 0x08CAE234u, 0x08CDEED0u, 0x08CDEF40u, 0x08CAE240u);
+    register_table_b(game, self, text_08CAE234, data_08CDEED0, &g_08CDEF40, text_08CAE240);
 }
 
 // Registers a name/value table into the object at self.
 GT_FUNCTION(0x08A4691Cu, func_08A4691C, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, 0x08CAE680u, 0x08CDF038u, 0x08CDF190u, 0x08CAE370u);
+    register_table_b(game, self, text_08CAE680, data_08CDF038, data_08CDF190, text_08CAE370);
 }
 
 // Registers a name/value table into the object at self.
 GT_FUNCTION(0x08A46A48u, func_08A46A48, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, 0x08CAE90Cu, 0x08CDF190u, 0x08CDF3E8u, 0x08CAE370u);
+    register_table_b(game, self, text_08CAE90C, data_08CDF190, data_08CDF3E8, text_08CAE370);
 }
 
 // Registers a name/value table into the object at self.
 GT_FUNCTION(0x08A46CA0u, func_08A46CA0, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, 0x08CAEA64u, 0x08CDF3F8u, 0x08CDF4A8u, 0x08CAEA70u);
+    register_table_b(game, self, text_08CAEA64, data_08CDF3F8, table_08CDF4A8, text_08CAEA70);
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
 
@@ -38,8 +39,8 @@ GT_FUNCTION(0x08B6BE8Cu, func_08B6BE8C, Float, (Game &game, float x)) {
     if (magnitude > 0x7F7FFFFFu) {
         return x + x;
     }
-    const float scale = float_at(game, (bits_of(x) >> 31) != 0u ? 0x08CB64B0u : 0x08CB64B4u);
-    const float constant_c = float_at(game, 0x08CB64BCu);
+    const float scale = float_at(game, (bits_of(x) >> 31) != 0u ? data_08CB64B0.address : (&g_08CB64B4).address);
+    const float constant_c = g_08CB64BC;
     bool rational = false;
     if (magnitude > 0x41AFFFFFu) {
         if (magnitude <= 0x42B17217u) {
@@ -47,16 +48,16 @@ GT_FUNCTION(0x08B6BE8Cu, func_08B6BE8C, Float, (Game &game, float x)) {
             result = mul_first_nan(scale, func_08B6AB30(game, reduced));
         } else if (magnitude <= 0x42B2D4FCu) {
             const float reduced = func_08B663A4(game, x);
-            const float scaled = mul_first_nan(reduced, float_at(game, 0x08CB64B4u));
+            const float scaled = mul_first_nan(reduced, g_08CB64B4);
             const float root = func_08B6AB30(game, scaled);
             const float first = mul_first_nan(scale, root);
             result = mul_second_nan(first, root);
         } else {
-            result = mul_first_nan(x, float_at(game, 0x08CB64B8u));
+            result = mul_first_nan(x, g_08CB64B8);
         }
     } else if (magnitude > 0x317FFFFFu) {
         rational = true;
-    } else if (constant_c < x + float_at(game, 0x08CB64B8u)) {
+    } else if (constant_c < x + g_08CB64B8) {
         result = x;
     } else {
         rational = true;
@@ -65,13 +66,13 @@ GT_FUNCTION(0x08B6BE8Cu, func_08B6BE8C, Float, (Game &game, float x)) {
         const float reduced = func_08B663A4(game, x);
         const float t = func_08B6E920(game, reduced);
         if (magnitude > 0x3F7FFFFFu) {
-            const float c = float_at(game, 0x08CB64BCu);
+            const float c = g_08CB64BC;
             float q = t + c;
             q = t / q;
             q = t + q;
             result = mul_first_nan(scale, q);
         } else {
-            const float c = float_at(game, 0x08CB64BCu);
+            const float c = g_08CB64BC;
             float square = psp_mul(t, t);
             float twice = t + t;
             const float denom = t + c;

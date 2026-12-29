@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08809E90 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C98.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
@@ -39,10 +40,10 @@ GT_FUNCTION(0x0880B184u, func_0880B184, Void, (Game &game, Ptr<Object_0880B184> 
         put(game, self + member, value);
         func_08A69D68(game, literal);
     };
-    build(&local_8, 0x08C98400u, first, 0x10u);
+    build(&local_8, text_08C98400, first, 0x10u);
     const u32 second = self->fC[1u];
-    build(&local_4, 0x08C98408u, second, 0x14u);
-    build(&local_0, 0x08C98410u, second, 0x18u);
+    build(&local_4, text_08C98408, second, 0x14u);
+    build(&local_0, text_08C98410, second, 0x18u);
     self->f8 = 1u;
 }
 

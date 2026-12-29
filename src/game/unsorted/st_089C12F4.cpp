@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089C12F4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/shared.hpp"
@@ -52,7 +55,7 @@ GT_FUNCTION(0x089C172Cu, func_089C172C, Void, (Game &game, Ptr<Object_089C172C> 
 GT_FUNCTION(0x089C2238u, func_089C2238, Void, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    func_08A0FD20(game, out, 0x08CF6ED8u);
+    func_08A0FD20(game, out, &g_08CF6ED8);
     frame.close();
     func_089C218C(game, out, source);
 }
@@ -64,14 +67,14 @@ GT_FUNCTION(0x089C5000u, func_089C5000, Word, (Game &game, Ptr<Object_08809BB0_1
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     func_089B0EAC(game, pointer_cast<Object_089A8CA8>(self), a1);
-    self->f0 = 0x08CCD190u;
+    self->f0 = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
     self->f178.f8 = 0xFFFFFFFFu;
     self->f178.fC = 2u;
     func_08AFB4B4(game, self + 0x188u);
     put(game, self + 0x25Cu, 0u);
-    const s32 first_whole = gt::trunc_word(float_at(game, 0x08CDE760u));
-    const s32 second_whole = gt::trunc_word(float_at(game, 0x08CDE764u));
-    const Ptr<Object_089C5000_target> target = word(game, 0x08CF68E8u);
+    const s32 first_whole = gt::trunc_word(g_08CDE760);
+    const s32 second_whole = gt::trunc_word(g_08CDE764);
+    const Ptr<Object_089C5000_target> target = g_08CF68E8;
     target->fC = static_cast<float>(first_whole);
     target->f8 = static_cast<float>(second_whole);
     return 0x08CF0000u;

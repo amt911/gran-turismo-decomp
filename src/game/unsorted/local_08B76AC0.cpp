@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B7.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
@@ -33,7 +34,7 @@ GT_FUNCTION(0x08B76AC0u, func_08B76AC0, Word, (Game &game, Ptr<Object_08B76150> 
     GT_FRAME(0x80u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<u32> sentinel = 0x08D72CF0u;
+    const Ptr<u32> sentinel = table_08D72CF0;
     const auto lookup = [&](u32 flags) -> u32 {
         Ptr<Object_08B7634C_1> found = 0u;
         if (flags & 1u) {

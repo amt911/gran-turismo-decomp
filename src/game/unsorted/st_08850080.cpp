@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08850080 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9D.hpp"
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CBD.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/shared.hpp"
@@ -28,7 +34,7 @@ namespace {
 static u32 member_of_source_306(Runtime &rt, AllegrexContext &ctx, u32 handle, u32 source) {
     call(rt, ctx, 0x088547C4u, {handle, source});
     const u32 owner = word(rt, handle);
-    if (owner == 0u) call(rt, ctx, guest::null_object_check, {0x08C9D3BCu});
+    if (owner == 0u) call(rt, ctx, guest::null_object_check, {text_08C9D3BC});
     const u32 member = call(rt, ctx, 0x08854678u, {owner});
     call(rt, ctx, guest::holder_destroy, {handle});
     return member;
@@ -72,12 +78,12 @@ GT_FUNCTION(0x08850080u, adhoc_init_04B808_getSettingInfoRacingModify, Word, (Ga
         ++from;
         ++to;
     } while (from != end);
-    func_08A52AB8(game, &local_0, word(game, 0x08CE2D00u), pointer_cast<u8>(buffer), 0xFFFFFFFFu, 0x0884F734u, 0u);
+    func_08A52AB8(game, &local_0, g_08CE2D00, pointer_cast<u8>(buffer), 0xFFFFFFFFu, 0x0884F734u, 0u);
     const u32 line = local_0;
     if (text != address_of(local_0)) gt_core_holder_reset(game, text, line);
     gt_core_holder_destroy(game, &local_0);
-    const u32 counter = word(game, 0x08CE2CECu) + 1u;
-    put(game, 0x08CE2CECu, counter);
+    const u32 counter = g_08CE2CEC + 1u;
+    g_08CE2CEC = counter;
     return counter;
 }
 
@@ -153,17 +159,17 @@ GT_FUNCTION(0x08857E1Cu, func_08857E1C, Void, (Game &game, Ptr<Object_0881B068> 
     const u32 mode = a2 & 0xFFu;
     GT_FRAME(0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0[0u].f0 = 0x08CBD238u;
+    self->f0[0u].f0 = methods_08CBD238;
     const Ptr<Object_0881AFA0_1> member = static_cast<u32>(func_08B62344(game, 8u));
     func_088A7B3C(game, member, count, mode);
     self->f0[1u].f0 = pointer_cast<u32>(member);
-    const s32 initialised = s8_at(game, 0x08D751E0u);
+    const s32 initialised = g_08D751E0;
     if (initialised != 0) {
-    } else if (static_cast<u32>(func_08B6441C(game, 0x08D751E0u)) != 0u) {
-        put(game, 0x08D751E8u, 0x08CBF2D8u);
-        func_08B64494(game, 0x08D751E0u);
+    } else if (static_cast<u32>(func_08B6441C(game, &g_08D751E0)) != 0u) {
+        g_08D751E8 = methods_08CBF2D8;
+        func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D751E0));
     }
-    self->f0[1u].f4 = 0x08D751E8u;
+    self->f0[1u].f4 = pointer_cast<Object_08B859C4_1>(&g_08D751E8);
 }
 
 // Destructor of the object a0 (vtable 0x08CBD128): releases the member at +0x18 through its first virtual function, runs
@@ -171,7 +177,7 @@ GT_FUNCTION(0x08857E1Cu, func_08857E1C, Void, (Game &game, Ptr<Object_0881B068> 
 GT_FUNCTION(0x08858A54u, func_08858A54, Void, (Game &game, Ptr<Object_088589F4> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CBD128u;
+        self->f0 = methods_08CBD128;
         const u32 member = self->f14.f4;
         if (member != 0u) {
             call_virtual(game, member, 0u, {member, self->f14.f0});
@@ -239,7 +245,7 @@ GT_FUNCTION(0x0885CF00u, func_0885CF00, Word, (Game &game, Ptr<Object_0885BF5C> 
             const Ptr<Object_0885D480> record = self->f0->f0 + index * 0x188u;
             if (record->f16 != 0u && record->f17 == 0u) {
                 if (s8(record->f4) == 0) {
-                    gt_libc_sprintf(game, address_of(local_0), 0x08C9F57Cu, index);
+                    gt_libc_sprintf(game, address_of(local_0), text_08C9F57C, index);
                     func_0885D480(game, record, &local_0);
                 }
                 if (func_08862150(game, self->f4, index) == 0u) func_0885D5E0(game, pointer_cast<Object_0885D5E0>(record));

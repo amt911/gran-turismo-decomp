@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08926AE0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CF2.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/0892.hpp"
@@ -66,7 +70,7 @@ GT_FUNCTION(0x08926AE0u, func_08926AE0, Void, (Game &game, Ptr<Object_08926AE0> 
     }
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(game, frame.at(offset), word(game, source + offset));
     func_08B4A8D4(game, frame.at(0u), frame.at(0u), previous);
-    const float scale = float_at(game, 0x08CDDD68u);
+    const float scale = g_08CDDD68;
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(game, frame.at(0x10u + offset), word(game, frame.at(offset)));
       // the address half of the scale, which the callee may leave in place
     func_08B4A6D4(game, frame.at(0x10u), scale);
@@ -260,11 +264,11 @@ GT_FUNCTION(0x0892BA30u, func_0892BA30, Void, (Game &game, Ptr<Object_08865F04_1
 // Constructor of the object (a0): base construction, vtable, a new 0x9C-byte state block at +0x260 with its members, and at
 // +0x264 the address of a shared static that is set up on first use.
 GT_FUNCTION(0x0892BE4Cu, func_0892BE4C, Void, (Game &game, Ptr<Object_0892B974> object)) {
-    const Ptr<s8> guard = 0x08D76A18u;
-    const Ptr<u32> shared = 0x08D76A20u;
+    const Ptr<s8> guard = pointer_cast<s8>(&g_08D76A18);
+    const Ptr<u32> shared = table_08D76A20;
     GT_FRAME(0x20u);
     func_08B225FC(game, pointer_cast<Object_08B21A98>(object));
-    object->f0 = 0x08CC6740u;
+    object->f0 = methods_08CC6740;
     const Ptr<Object_0892BB9C_record> state = static_cast<u32>(func_08B62344(game, 0x9Cu));
     func_0892991C(game, address_of(state->f4));
     func_0892B758(game, address_of(state->f78));
@@ -272,7 +276,7 @@ GT_FUNCTION(0x0892BE4Cu, func_0892BE4C, Void, (Game &game, Ptr<Object_0892B974> 
     state->f90.f4 = 0u;
     object->f260.f0 = state;
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        *shared = 0x08CC6768u;
+        *shared = methods_08CC6768;
         func_08B64494(game, pointer_cast<Object_08B64494>(guard));
     }
     const Ptr<Object_0892BB9C_record> block = object->f260.f0;
@@ -292,7 +296,7 @@ GT_FUNCTION(0x08930338u, func_08930338, Word, (Game &game, u32 name_low, u32 nam
     const u32 found = func_0893656C(game, list, 0u, name_low, name_high);
     list = func_089363FC(game);
     const u32 key = func_08936578(game, list, 0u, name_low, name_high);
-    if (found != 0u || func_08938CB4(game, word(game, 0x08CF297Cu), key, frame.at(0u)) == 0u) {
+    if (found != 0u || func_08938CB4(game, g_08CF297C, key, frame.at(0u)) == 0u) {
         return 0u;
     }
     out->f40 = word(game, frame.at(0x38u));

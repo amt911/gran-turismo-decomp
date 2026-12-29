@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0880B938 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
@@ -16,7 +17,7 @@ using namespace structured;
 // Under the lock at self, passes the frame interval (word +0xF0 of the object at 0x08CFFAAC, times 1e-6,
 // clamped to [1/60, 0.05]) to 0x08869444 for the member at self + 0x30.
 GT_FUNCTION(0x0880B938u, func_0880B938, Word, (Game &game, Ptr<Object_0880B5E8> self)) {
-    const Ptr<Object_0880B938_source> source = word(game, 0x08CFFAACu);
+    const Ptr<Object_0880B938_source> source = g_08CFFAAC;
     {
         GT_FRAME(0x20u);
         const float shortest = float_of(0x3C888889u);

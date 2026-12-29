@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC4.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/08BC.hpp"
 #include "gt/types/08C3.hpp"
@@ -59,9 +61,9 @@ GT_FUNCTION(0x08BC1048u, func_08BC1048, Void, (Game &game, u32 a0)) {
         GT_FRAME(0x20u);
         const u32 begin = self + 0x10u;
         u32 cursor = self + 0x28u;
-        self->f0 = 0x08CC4280u;
-        self->f8 = 0x08CC42D0u;
-        self->fC = 0x08CC42E4u;
+        self->f0 = methods_08CC4280;
+        self->f8 = methods_08CC42D0;
+        self->fC = methods_08CC42E4;
         if (begin != 0u) {
             while (cursor != begin) {
                 cursor -= 8u;
@@ -73,9 +75,9 @@ GT_FUNCTION(0x08BC1048u, func_08BC1048, Void, (Game &game, u32 a0)) {
                 call_pointer(game, block->f0->fC, {block});
             }
         }
-        self->fC = 0x08CBF560u;
-        self->f8 = 0x08CBF548u;
-        self->f0 = 0x08CBF518u;
+        self->fC = methods_08CBF560;
+        self->f8 = methods_08CBF548;
+        self->f0 = methods_08CBF518;
     }
     func_08B64654(game, self);
 }
@@ -86,9 +88,9 @@ GT_FUNCTION(0x08BC23E8u, func_08BC23E8, Word, (Game &game, u32 a0)) {
     GT_FRAME(0x20u);
     const u32 begin = self + 0x10u;
     u32 cursor = self + 0x28u;
-    self->f0 = 0x08CC4280u;
-    self->f8 = 0x08CC42D0u;
-    self->fC = 0x08CC42E4u;
+    self->f0 = methods_08CC4280;
+    self->f8 = methods_08CC42D0;
+    self->fC = methods_08CC42E4;
     if (begin != 0u) {
         while (cursor != begin) {
             cursor -= 8u;
@@ -100,10 +102,10 @@ GT_FUNCTION(0x08BC23E8u, func_08BC23E8, Word, (Game &game, u32 a0)) {
             call_pointer(game, block->f0->fC, {block});
         }
     }
-    self->f0 = 0x08CBF518u;
-    self->fC = 0x08CBF560u;
-    self->f8 = 0x08CBF548u;
-    return 0x08CBF548u;
+    self->f0 = methods_08CBF518;
+    self->fC = methods_08CBF560;
+    self->f8 = methods_08CBF548;
+    return methods_08CBF548;
 }
 
 // Destroys an object: releases its twelve-slot pointer array, deletes both child lists and frees it.

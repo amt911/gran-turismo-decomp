@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/089E.hpp"
@@ -22,7 +27,7 @@ using namespace structured;
 GT_FUNCTION(0x089D7580u, func_089D7580, Word, (Game &game, Ptr<Object_089D72D0> self, Ptr<Object_089D7580_1> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, slot, 0u);
-    func_08B20920(game, &slot, 0x08C8CFE8u);
+    func_08B20920(game, &slot, data_08C8CFE8);
     const u32 value = func_08B20A54(game, pointer_cast<Object_08B209C4>(&slot), holder->f0, 0u);
     return func_089D72D0(game, self, value);
 }
@@ -62,14 +67,14 @@ GT_FUNCTION(0x08A76F20u, gt_game_isInstanceOf, Word, (Game &game, u32 object, u3
 // While the busy flag is set: runs the pump callback and waits.
 GT_FUNCTION(0x08B2EFF8u, func_08B2EFF8, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    u32 busy = u8_at(game, 0x08D6915Cu);
+    u32 busy = g_08D6915C;
     if (busy == 0u) return 0u;
-    u32 pump = word(game, 0x08CE0C7Cu);
+    u32 pump = methods_08CE0C7C[0u];
     while (busy != 0u) {
         const GuestResult left = call_pointer(game, pump, {});
-        func_08B1C820(game, 0x08D69138u, left.a1, 0xFFFFFFFFu, 0xFFFFFFFFu);
-        busy = u8_at(game, 0x08D6915Cu);
-        pump = word(game, 0x08CE0C7Cu);
+        func_08B1C820(game, &g_08D69138, left.a1, 0xFFFFFFFFu, 0xFFFFFFFFu);
+        busy = g_08D6915C;
+        pump = methods_08CE0C7C[0u];
     }
     return pump;
 }
@@ -89,8 +94,8 @@ GT_FUNCTION(0x08B3A5E8u, func_08B3A5E8, Void, (Game &game, u32, u32 first, u32 s
     local_24[6] = seventh;
     local_0 = address_of(local_24[0]);
     func_08B3DF80(game);
-    const u32 hook = word(game, 0x08D694F0u);
-    if (hook != 0u) call_pointer(game, hook, {0x08CB563Cu, local_0, 0u});
+    const u32 hook = g_08D694F0;
+    if (hook != 0u) call_pointer(game, hook, {text_08CB563C, local_0, 0u});
 }
 
 // Copies `count` 0x28-byte records from `source` to `dest`, giving each the vtable 0x08CCE6E0. A null dest skips the copy
@@ -117,7 +122,7 @@ GT_FUNCTION(0x08BE6C50u, func_08BE6C50, Void, (Game &game, Ptr<Object_08BE6BD4_2
             dest->f1C = field_1c;
             const float field_20 = source->f0[0u].f20;
             const float field_24 = source->f0[0u].f24;
-            dest->f0 = 0x08CCE6E0u;
+            dest->f0 = methods_08CCE6E0;
             dest->f20 = field_20;
             dest->f24 = field_24;
         }

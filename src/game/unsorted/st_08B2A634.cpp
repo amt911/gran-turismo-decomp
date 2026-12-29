@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08B2A634 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C93.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D68.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
@@ -26,7 +31,7 @@ static void send_value_636(Runtime &rt, AllegrexContext &ctx, u32 handle, u32 va
     put(rt, frame.at(0u), value);
     give(ctx, value);
     const u32 answer = call(rt, ctx, 0x08C7A828u, {handle, 0x03416102u, frame.at(0u), 4u, 0u, 0u});
-    if (signed_of(answer) < 0) put(rt, 0x08D68CF8u, 7u);
+    if (signed_of(answer) < 0) put(rt, &g_08D68CF8, 7u);
 }
 
 } // namespace
@@ -87,7 +92,7 @@ GT_FUNCTION(0x08B2C720u, func_08B2C720, Void, (Game &game, Ptr<Object_08B2C2E0> 
 GT_FUNCTION(0x08B2C9B0u, func_08B2C9B0, Word, (Game &game, Ptr<Object_08B2C2E0> object, u32 first, u32 second)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CDA710u;
+        object->f0 = methods_08CDA710;
         func_08B2C2C8(game, address_of(object->f58));
     }
     return func_08B2C8A0(game, object, first, second);
@@ -96,11 +101,11 @@ GT_FUNCTION(0x08B2C9B0u, func_08B2C9B0, Word, (Game &game, Ptr<Object_08B2C2E0> 
 // Event handler: a1 + 4 holds event bits. Unless 0x08D68CF8 is 1, bit 0x80 with bit 1 starts a worker (handle kept at
 // 0x08D68D58); with other bits it sets the state 0x08D68D40. The busy byte is 0x08D68D4C. Returns 0.
 GT_FUNCTION(0x08B2D314u, func_08B2D314, Word, (Game &game, u32, Ptr<Object_08B2D314_1> message)) {
-    constexpr Ptr<Object_08B2D314_state_address> state_address = 0x08D68D40u;
-    constexpr Ptr<u8> busy_address = 0x08D68D4Cu;
-    constexpr Ptr<Object_08B2D314_handle_address> handle_address = 0x08D68D58u;
+    constexpr Ptr<Object_08B2D314_state_address> state_address = &g_08D68D40;
+    constexpr Ptr<u8> busy_address = &g_08D68D4C;
+    constexpr Ptr<Object_08B2D314_handle_address> handle_address = &g_08D68D58;
     GT_FRAME(0x20u);
-    const u32 running = word(game, 0x08D68CF8u);
+    const u32 running = g_08D68CF8;
     *busy_address = 1u;
     if (running == 1u) {
         *busy_address = 0u;
@@ -114,7 +119,7 @@ GT_FUNCTION(0x08B2D314u, func_08B2D314, Word, (Game &game, u32, Ptr<Object_08B2D
     if ((events & 1u) != 0u) {
         put(game, frame.at(0u), 0xFFu);
         state_address->f0 = 1u;
-        const u32 handle = call_address(game, 0x08C7AA18u, {0x08CB53E8u, 0x08B2D824u, 0x20u, 0x1000u, 0x00200000u, 0u, 1u}).v0;
+        const u32 handle = call_address(game, 0x08C7AA18u, {text_08CB53E8, 0x08B2D824u, 0x20u, 0x1000u, 0x00200000u, 0u, 1u}).v0;
         handle_address->f0 = handle;
         if (signed_of(handle) < 0) {
             state_address->f0 = 2u;
@@ -144,8 +149,8 @@ GT_FUNCTION(0x08B2D314u, func_08B2D314, Word, (Game &game, u32, Ptr<Object_08B2D
 // Shutdown: closes the handle at 0x08CE0C78 if not negative (and sets it to -1), then releases and clears the positive
 // value at 0x08D68D64.
 GT_FUNCTION(0x08B2DD88u, func_08B2DD88, Void, (Game &game)) {
-    constexpr Ptr<u32> handle_address = 0x08CE0C78u;
-    constexpr Ptr<u32> block_address = 0x08D68D64u;
+    constexpr Ptr<u32> handle_address = &g_08CE0C78;
+    constexpr Ptr<u32> block_address = &g_08D68D64;
     GT_FRAME(0x10u);
     const s32 handle = signed_of(*handle_address);
     if (handle >= 0) {
@@ -213,9 +218,9 @@ GT_FUNCTION(0x08B2EEB8u, func_08B2EEB8, Void, (Game &game, Ptr<Object_08B2EDD4> 
     put(game, builder, text);
     put(game, builder + 8u, 0u);
     put8(game, text, 0u);
-    func_08B23928(game, builder, 0x08CB5488u);
+    func_08B23928(game, builder, text_08CB5488);
     func_08B23A70(game, builder, object->f8);
-    func_08B1CD8C(game, builder, 0x08C93A74u);
+    func_08B1CD8C(game, builder, table_08C93A74);
     func_08B0EB48(game, word(game, builder), path, 0x100u);
     u32 handle = call_address(game, 0x08C7A900u, {path, 0u, 0u}).v0;
     while (signed_of(handle) <= 0) {

@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08C4.hpp"
 #include "gt/types/08C5.hpp"
@@ -110,7 +114,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
     GT_LOCAL(u32[2], local_8, 8u);
     GT_LOCAL(u32[2], local_10, 0x10u);
     const Ptr<Object_08C5086C> entries = address_of(self->f14);  // the entry vector's begin pointer
-    put(game, 0x08D694E4u, self->f10);
+    g_08D694E4 = self->f10;
     const s32 bits = static_cast<s32>(self->f10);
     const s32 bytes = bits / 8 + 1;
     put(game, frame.at(0x18u), 0u);
@@ -168,7 +172,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                 push_pair(game, found->f1C + 8u, address_of(local_8[0]));
             } else {
                 const Ptr<Object_08C4F1B4> object = static_cast<u32>(func_08B62344(game, 0x18u));
-                object->f0 = 0x08CD93D8u;
+                object->f0 = pointer_cast<Object_08C4F1B4_0>(methods_08CD93D8);
                 object->f4 = 0u;
                 put(game, object + 8u, 0u);
                 object->f8.f4 = 0u;
@@ -229,8 +233,8 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
         // The map in order: one 16-byte node per key, linked at the entry's +0xC and holding the entry's index.
         Ptr<Object_08B3D4B8_tree_node> tree_node = word(game, frame.at(0x50u));
         if (tree_node != frame.at(0x48u)) {
-            const u32 default_word = word(game, 0x08CB6180u);
-            const u32 default_temp = word(game, 0x08CB617Cu);
+            const u32 default_word = g_08CB6180;
+            const u32 default_temp = g_08CB617C;
             for (;;) {
                 const Ptr<Object_08B3D4B8_object> object = static_cast<u32>(func_08B62344(game, 0x10u));
                 const Ptr<Object_08B3D4B8_held> value = tree_node->f1C;
@@ -282,7 +286,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                 for (Ptr<Object_08B3D4B8_item> item = pointer_cast<Object_08B3D4B8_item>(self->f4[bit].f0); item != 0u;
                      item = item->fC) {
                     const Ptr<Object_08B380C4_object> object = item->f4;
-                    const Ptr<Object_08B3D4B8_reference> reference = word(game, 0x08D694D4u + 4u);
+                    const Ptr<Object_08B3D4B8_reference> reference = g_08D694D8;
                     if (object == reference) continue;
                     if (object != 0u && reference != 0u) {
                         const u32 mine = call_pointer(game, object->f0->f8, {object}).v0;
@@ -309,11 +313,11 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                         if (same) or_bit(game, probe->f8.f0, static_cast<s32>(item->f8));
                     }
                     const Ptr<Object_08C5060C> node = static_cast<u32>(func_08B62344(game, 0x14u));
-                    node->f0 = 0x08CDA8F8u;
+                    node->f0 = methods_08CDA8F8;
                     node->f4 = object;
                     if (object != 0u) object->f4 += 1u;
                     const s32 chain_bytes = static_cast<s32>(self->f10) / 8 + 1;
-                    node->f0 = 0x08CDA8E8u;
+                    node->f0 = methods_08CDA8E8;
                     node->f8.f0 = 0u;
                     node->f8.f4 = static_cast<u32>(chain_bytes);
                     if (chain_bytes > 0) {
@@ -327,7 +331,7 @@ GT_FUNCTION(0x08B3D4B8u, func_08B3D4B8, Word, (Game &game, Ptr<Object_08B37B34> 
                 }
             }
             // The chain backwards: one 16-byte node per collected object, linked at the entry's +0xC as well.
-            const u32 chain_default = word(game, 0x08CB6180u);
+            const u32 chain_default = g_08CB6180;
             for (Ptr<Object_08C5060C> item = chain; item != 0u; item = item->f10) {
                 const Ptr<Object_08B3D4B8_object_v2> object = static_cast<u32>(func_08B62344(game, 0x10u));
                 object->f4 = 0u;

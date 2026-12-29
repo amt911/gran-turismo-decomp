@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8E.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -41,7 +42,7 @@ float unit_value(Game &game, float value) {
 // a scale, and two angles; the components come out of a clamp/inverse/atan2 chain (0x08B66FBC) with a +/-pi wrap.
 GT_FUNCTION(0x08A517B4u, func_08A517B4, Void, (Game &game, Ptr<float> out, Ptr<float> table, u32 index)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08A517B4_field> field = 0x08C8E910u + index * 24u;
+    const Ptr<Object_08A517B4_field> field = data_08C8E910 + index * 24u;
 
     // The first angle, clamped and converted to a unit value, then through 0x08B662C4 (kept for the last component).
     const float kept = unit_value(game, table_entry(game, table, field + 3u));

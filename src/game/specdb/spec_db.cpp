@@ -10,6 +10,8 @@
 // Modding: prices, years and course conditions come out of these readers; a mod that wants, say, every
 // car cheaper or every course dry changes the reader (get_car_price, get_course_condition). Keep the
 // original behaviour for the differential gate and make such changes opt-in.
+#include "gt/globals/08C88.hpp"
+#include "gt/globals/08C9C.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/functions/0883.hpp"
@@ -34,12 +36,12 @@ using ::gt::guest::View;
 using namespace gt::game::natives;
 
 // Strings of the natives below (addresses in the game's read-only data).
-constexpr u32 kNoSuchCar = 0x08C8821Cu;       // "no such car" (12 bytes with its NUL)
-constexpr u32 kNoSuchCarColor = 0x08C9C434u;  // "no such car ..." (colour-name fallback)
-constexpr u32 kCatalogNone = 0x08C9C45Cu;     // "---"
-constexpr u32 kCatalogPlain = 0x08C9C46Cu;    // "%d"
-constexpr u32 kCatalogKg = 0x08C9C47Cu;       // "%d kg"
-constexpr u32 kCatalogMm = 0x08C9C484u;       // "%d mm"
+constexpr u32 kNoSuchCar = &g_08C8821C;       // "no such car" (12 bytes with its NUL)
+constexpr u32 kNoSuchCarColor = text_08C9C434;  // "no such car ..." (colour-name fallback)
+constexpr u32 kCatalogNone = table_08C9C45C;     // "---"
+constexpr u32 kCatalogPlain = text_08C9C46C;    // "%d"
+constexpr u32 kCatalogKg = text_08C9C47C;       // "%d kg"
+constexpr u32 kCatalogMm = text_08C9C484;       // "%d mm"
 constexpr u32 kCourseTable = 34u;             // CourseCode32ToCourseCode64 appends it
 constexpr u32 kGenericCarTable = 38u;         // car codes of this table resolve through another code
 
@@ -180,7 +182,7 @@ GT_FUNCTION(0x08840F04u, MSpecDB_canRun, Void, (Game &game, u32 result, u32 argc
     GT_FRAME(0x20u);
     const u64 car = func_0883B848(game, pointer_cast<Object_0883B848>(argv));
     u32 allowed = 1u;
-    if (func_0892C810(game, 0x08C9C4F8u, 0u, static_cast<u32>(car), static_cast<u32>(car >> 32)) != 0u) {
+    if (func_0892C810(game, text_08C9C4F8, 0u, static_cast<u32>(car), static_cast<u32>(car >> 32)) != 0u) {
         const u64 course = func_0883B950(game, address_of(argv->f4));
         const u32 condition = SpecDB_get_course_condition(game, static_cast<u32>(course), static_cast<u32>(course >> 32));
         allowed = condition - 2u < 2u ? 0u : 1u;

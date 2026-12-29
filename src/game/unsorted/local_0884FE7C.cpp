@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CE2.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
@@ -52,8 +53,8 @@ static u32 register_record(Game &game, u32 output, u32 source, u32 record_offset
     func_08A52AB8(game, &handle, word(game, list_address), block, 0xFFFFFFFFu, 0x0884F734u, 0u);
     if (output != address_of(handle)) gt_core_holder_reset(game, output, handle);
     gt_core_holder_destroy(game, &handle);
-    const u32 count = word(game, 0x08CE2CECu) + 1u;
-    put(game, 0x08CE2CECu, count);
+    const u32 count = g_08CE2CEC + 1u;
+    g_08CE2CEC = count;
     return count;
 }
 
@@ -61,12 +62,12 @@ static u32 register_record(Game &game, u32 output, u32 source, u32 record_offset
 
 // Registers a copy of the first 0x38 bytes of the looked-up data and gives its handle to *output; returns the new count.
 GT_FUNCTION(0x0884FE7Cu, adhoc_init_04B808_getSettingInfoGenericCar, Word, (Game &game, u32 output, u32 source)) {
-    return register_record(game, output, source, 0u, 0x08CE2D08u);
+    return register_record(game, output, source, 0u, table_08CE2D08);
 }
 
 // Registers a copy of the 0x38 bytes at +0x258 of the looked-up data and gives its handle to *output; returns the new count.
 GT_FUNCTION(0x08850264u, adhoc_init_04B808_getSettingInfoDriveTrain, Word, (Game &game, u32 output, u32 source)) {
-    return register_record(game, output, source, 0x258u, 0x08CE2CF8u);
+    return register_record(game, output, source, 0x258u, table_08CE2CF8);
 }
 
 } // namespace gt::game

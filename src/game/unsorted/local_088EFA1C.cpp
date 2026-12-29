@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/shared.hpp"
@@ -37,7 +38,7 @@ void copy_block(Runtime &rt, u32 source, u32 target) {
 } // namespace
 
 GT_FUNCTION(0x088EFA1Cu, func_088EFA1C, Word, (Game &game, Ptr<Object_088DB5CC_1> self, u32, u32 block)) {
-    constexpr u32 kDefaultBlock = 0x08CDD650u;
+    constexpr u32 kDefaultBlock = &g_08CDD650;
     constexpr u32 kRecordFunctor = 0x088F12E0u;
     constexpr u32 kPairFunctor = 0x088F0F08u;
     GT_FRAME(0x40u);

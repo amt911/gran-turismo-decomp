@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CB3.hpp"
+#include "gt/globals/08D6C.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A9.hpp"
@@ -14,10 +17,10 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kVertexCursor_r185 = 0x08D6CE00u + 0x60u;
-constexpr u32 kGraphicsState_r185 = 0x08D6CE00u;
+constexpr u32 kVertexCursor_r185 = data_08D6CE60;
+constexpr u32 kGraphicsState_r185 = &g_08D6CE00;
 constexpr u32 lane_r185(u32 column, u32 index) { return column + index * 0x20u; }
-constexpr u32 kDisplayList_r185 = 0x08D6CE00u + 0x5Cu;
+constexpr u32 kDisplayList_r185 = &g_08D6CE5C;
 
 namespace vfpu {
 // The original's compile-time vector operations: the generic source-prefix helper differs for constant-plus-absolute lanes.
@@ -65,12 +68,12 @@ u32 store_virtual_at_14(Game &game, u32 self, u32 holder, u32 name, u32 offset, 
 
 // func_08AB18FC with other constants:
 GT_FUNCTION(0x08A97790u, func_08A97790, Word, (Game &game, Ptr<Object_08A9737C> self, u32 holder)) {
-    return store_virtual_at_14(game, self, holder, 0x08CB2298u, 0u, 0x30u, Store::Byte);
+    return store_virtual_at_14(game, self, holder, text_08CB2298, 0u, 0x30u, Store::Byte);
 }
 
 // func_08AB18FC with other constants:
 GT_FUNCTION(0x08AB18FCu, func_08AB18FC, Word, (Game &game, Ptr<Object_08AB133C> self, u32 holder)) {
-    return store_virtual_at_14(game, self, holder, 0x08CB3AF0u, 0u, 0x44u, Store::Byte);
+    return store_virtual_at_14(game, self, holder, text_08CB3AF0, 0u, 0x44u, Store::Byte);
 }
 
 // Draws `count` (a2) 2D points (a3, 8 bytes each) through the 3x3 matrix a1 as the primitive a0: takes count 16-byte vertices

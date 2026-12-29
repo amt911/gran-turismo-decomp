@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
@@ -18,8 +20,8 @@ using namespace structured;
 // and a requested value above 1.0 forces the target to 256.0.
 GT_FUNCTION(0x08926D84u, func_08926D84, Float, (Game &game, Ptr<Object_089264E8> self, float requested)) {
     GT_FRAME(0x20u);
-    const float level = func_08B1EFF8(game, func_08B1ED60(game, 0x08CF28A8u));
-    if (u8_at(game, 0x08CF28ACu) != 0u) return psp_mul(self->f4, float_of(0x3B800000u));
+    const float level = func_08B1EFF8(game, func_08B1ED60(game, &g_08CF28A8));
+    if (g_08CF28AC != 0u) return psp_mul(self->f4, float_of(0x3B800000u));
     const u32 counter = self->f2C;
     const bool loud = float_of(0x3F55F92Du) < level;
     if (signed_of(counter) < 2) {
@@ -27,7 +29,7 @@ GT_FUNCTION(0x08926D84u, func_08926D84, Float, (Game &game, Ptr<Object_089264E8>
     } else {
         self->f2C = 0u;
         if (loud) {
-            const float fresh = func_08B1EFF8(game, func_08B1ED60(game, 0x08CF28A8u));
+            const float fresh = func_08B1EFF8(game, func_08B1ED60(game, &g_08CF28A8));
             self->f8 = psp_mul(fresh, float_of(0x43800000u));
         }
     }
@@ -35,7 +37,7 @@ GT_FUNCTION(0x08926D84u, func_08926D84, Float, (Game &game, Ptr<Object_089264E8>
     const float top = self->f8;
     const float base = self->f4;
     func_08926564(game, pointer_cast<Object_08926564>(self), top - base);
-    const float increment = psp_mul(self->fC, float_at(game, 0x08CDDD68u));
+    const float increment = psp_mul(self->fC, g_08CDDD68);
     const float total = self->f4 + increment;
     self->f4 = total;
     return psp_mul(total, float_of(0x3B800000u));

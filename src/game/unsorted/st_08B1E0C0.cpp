@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B1E0C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
@@ -19,11 +21,11 @@ using namespace structured;
 // list at 0x08D773E4. Returns the old list head in v0.
 GT_FUNCTION(0x08B1E0C0u, func_08B1E0C0, Word, (Game &game, Ptr<Object_08B1E0C0> self, u32 value)) {
     const Ptr<Object_08B1E0C0_node> node = address_of(self->f4);
-    self->f0 = 0x08CD9360u;
-    const u32 head = word(game, 0x08D773E4u);
+    self->f0 = methods_08CD9360;
+    const u32 head = g_08D773E4;
     node->f4 = self;
     self->f4.f0 = head;
-    put(game, 0x08D773E4u, node);
+    g_08D773E4 = node;
     self->fC = value;
     return head;
 }
@@ -32,11 +34,11 @@ GT_FUNCTION(0x08B1E0C0u, func_08B1E0C0, Word, (Game &game, Ptr<Object_08B1E0C0> 
 // list at 0x08D773E8, clears the byte at +0x10 and tail-calls 0x08B1E1C0.
 GT_FUNCTION(0x08B1E2D4u, func_08B1E2D4, Void, (Game &game, Ptr<Object_08B1E11C> self, u32 value)) {
     const Ptr<Object_08B1E1E0_node> node = address_of(self->f4);
-    self->f0 = 0x08CD9370u;
-    const u32 head = word(game, 0x08D773E8u);
+    self->f0 = methods_08CD9370;
+    const u32 head = g_08D773E8;
     node->f4 = self;
     self->f4.f0 = head;
-    put(game, 0x08D773E8u, node);
+    g_08D773E8 = node;
     self->fC = value;
     self->f10 = 0u;
     func_08B1E1C0(game, self);
@@ -46,11 +48,11 @@ GT_FUNCTION(0x08B1E2D4u, func_08B1E2D4, Void, (Game &game, Ptr<Object_08B1E11C> 
 // tail-calls 0x08B1E1C0.
 GT_FUNCTION(0x08B1E304u, func_08B1E304, Word, (Game &game, Ptr<Object_08B1E11C> self, u32 value)) {
     const Ptr<Object_08B1E1E0_node> node = address_of(self->f4);
-    self->f0 = 0x08CD9370u;
-    const u32 head = word(game, 0x08D773E8u);
+    self->f0 = methods_08CD9370;
+    const u32 head = g_08D773E8;
     node->f4 = self;
     self->f4.f0 = head;
-    put(game, 0x08D773E8u, node);
+    g_08D773E8 = node;
     self->fC = value;
     self->f10 = 0u;
     return func_08B1E1C0(game, self);
@@ -60,11 +62,11 @@ GT_FUNCTION(0x08B1E304u, func_08B1E304, Word, (Game &game, Ptr<Object_08B1E11C> 
 // list at 0x08D773E4. Returns the old list head in v0.
 GT_FUNCTION(0x08B1E364u, func_08B1E364, Void, (Game &game, Ptr<Object_08B1E0C0> self, u32 value)) {
     const Ptr<Object_08B1E0C0_node> node = address_of(self->f4);
-    self->f0 = 0x08CD9360u;
-    const u32 head = word(game, 0x08D773E4u);
+    self->f0 = methods_08CD9360;
+    const u32 head = g_08D773E4;
     node->f4 = self;
     self->f4.f0 = head;
-    put(game, 0x08D773E4u, node);
+    g_08D773E4 = node;
     self->fC = value;
 }
 

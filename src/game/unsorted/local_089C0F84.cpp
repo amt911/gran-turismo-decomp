@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/089D.hpp"
 #include "gt/functions/089E.hpp"
@@ -21,7 +22,7 @@ namespace {
 // after the last one. The shared empty text is left alone.
 void release_text(Game &game, u32 data) {
     const u32 cell = data - 0xCu;
-    if (cell == 0x08D74FD0u) return;
+    if (cell == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, cell);
 }

@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA1.hpp"
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CE9.hpp"
+#include "gt/globals/08CEA.hpp"
+#include "gt/globals/08CF1.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/shared.hpp"
@@ -147,7 +152,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
         case 0:
         case 1:
             if (u8_at(game, self + 0x2Cu) != 0u) {
-                direction = 0x08CF1BFCu;
+                direction = &g_08CF1BFC;
                 mode = 0u;
             } else {
                 mode = 1u;
@@ -164,7 +169,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
         put(game, direction_slot, direction);
 
         // Two scaled passes: the first drives the child at +0xD4, the second the one at +0xDC.
-        const Ptr<Object_08914268_row> row = 0x08CE9FA8u + (word(game, mode_slot) << 7) - (word(game, mode_slot) << 5);
+        const Ptr<Object_08914268_row> row = data_08CE9FA8 + (word(game, mode_slot) << 7) - (word(game, mode_slot) << 5);
         const float level_a = wave_a->f8;
         const float level_b = float_at(game, self + 0x114u);
         const float level_c = self->f138.f8;
@@ -176,7 +181,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
         put_float(game, frame.at(0x1Cu), level_a);
         put_float(game, frame.at(0x20u), squared_a);
         put_float(game, frame.at(0x24u), magnitude_a);
-        const float amount_a = psp_mul(clamp_0_05_4(func_08B4A7EC(game, frame.at(0x18u), 0x08CF1B90u)), scaled_a);
+        const float amount_a = psp_mul(clamp_0_05_4(func_08B4A7EC(game, frame.at(0x18u), &g_08CF1B90)), scaled_a);
         const float near_a = self->f120.f8;
         u32 child = self->f0.f28.fAC;
         if (child != 0u) {
@@ -198,7 +203,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
         put_float(game, frame.at(0x1Cu), level_d);
         put_float(game, frame.at(0x20u), squared_b);
         put_float(game, frame.at(0x24u), magnitude_b);
-        const float amount_b = psp_mul(clamp_0_05_4(func_08B4A7EC(game, frame.at(0x18u), 0x08CF1B58u)), scaled_b);
+        const float amount_b = psp_mul(clamp_0_05_4(func_08B4A7EC(game, frame.at(0x18u), &g_08CF1B58)), scaled_b);
         const float near_b = self->f120.f8;
         child = word(game, self + 0xDCu);
         if (child != 0u) {
@@ -231,7 +236,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
         // First body: the helper's per-index lookup, five children and the best of the owner's entries.
         object = word(game, owner_slot);
         call_virtual(game, object, 0x110u, {object, frame.at(0x60u)});
-        const Ptr<Object_08914268_row_v2> row = 0x08CE9FA8u + (word(game, mode_slot) << 7) - (word(game, mode_slot) << 5);
+        const Ptr<Object_08914268_row_v2> row = data_08CE9FA8 + (word(game, mode_slot) << 7) - (word(game, mode_slot) << 5);
         float blend = psp_mul(float_at(game, frame.at(0x90u)), row->f20);
         if (word(game, mode_slot) == 0u) blend = psp_mul(blend, self->f7B0);
         put(game, frame.at(0x30u), 0u);
@@ -318,7 +323,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
             tail->y = float_at(game, frame.at(0x40u));
             tail->z = float_at(game, frame.at(0x44u));
             const float reach = psp_mul(psp_mul(__builtin_sqrtf(total), float_at(game, self + 0x118u)), row->f4);
-            func_08911F48(game, word(game, helper_slot), self + 0x104u, 0x08CA1A04u);
+            func_08911F48(game, word(game, helper_slot), self + 0x104u, text_08CA1A04);
             const float sized = func_08B1ECFC(game, 0.5f) + 0.6f;
             if (0.0f < reach) {
                 const u32 target = word(game, self + 0x104u);
@@ -331,12 +336,12 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
             call_virtual(game, child, 0x34u, {child, self + 0x7F0u});
         }
         if (0.0f < float_at(game, frame.at(0x98u))) {
-            const u32 message = word(game, mode_slot) != 0u ? 0x08CA1A18u : 0x08CA1A10u;
+            const u32 message = word(game, mode_slot) != 0u ? text_08CA1A18.address : text_08CA1A10.address;
             func_08911F48(game, word(game, helper_slot), self + 0x10Cu, message);
-            const u32 previous = u8_at(game, 0x08CF1BA0u);
+            const u32 previous = g_08CF1BA0;
             const float amount = psp_mul(float_at(game, frame.at(0x98u)), row->f14);
             const float fade = previous == 0u ? 1.05f : 0.95f;
-            put8(game, 0x08CF1BA0u, previous ^ 1u);
+            g_08CF1BA0 = previous ^ 1u;
             if (0.0f < amount) {
                 const u32 target = self->f0.f28.fE4;
                 if (target != 0u) start_child(game, target, amount, fade);
@@ -360,12 +365,12 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
     if (s8_at(game, self + 0x2Du) < 2) {
         // Second body: four groups of three entries, each entry drawing what its mask byte names.
         const u32 mode_128 = word(game, mode_slot) << 7;
-        const Ptr<Object_08914268_row_v3> row = 0x08CE9FA8u + mode_128 - (word(game, mode_slot) << 5);
+        const Ptr<Object_08914268_row_v3> row = data_08CE9FA8 + mode_128 - (word(game, mode_slot) << 5);
         const u32 mode_24 = (word(game, mode_slot) << 5) - (word(game, mode_slot) << 3);
-        const u32 snapshot = word(game, 0x08CDD91Cu);
+        const u32 snapshot = g_08CDD91C;
         for (u32 group = 0; group != 4u; ++group) {
             const Ptr<Object_08911FAC_low> block = self + 0x800u + (group << 6);
-            put(game, frame.at(0xFCu), 0x08CF1BA8u + 0xCu * group);
+            put(game, frame.at(0xFCu), &g_08CF1BA8 + 0xCu * group);
             const float phase = psp_mul(0.05f, static_cast<float>(group));
             object = word(game, owner_slot);
             const u32 object_a = call_virtual(game, object, 0x44u, {object, group}).v0;
@@ -383,7 +388,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
             if (reach < 0.0f) reach = 0.0f;
             if (reach < limit) {
                 const float across = psp_mul(low, row->f3C);
-                const u32 message = word(game, mode_slot) != 0u ? 0x08CA1A2Cu : 0x08CA1A20u;
+                const u32 message = word(game, mode_slot) != 0u ? text_08CA1A2C.address : text_08CA1A20.address;
                 const float down = psp_mul(high, row->f40);
                 func_08911F48(game, word(game, helper_slot), address_of(block->f30), message);
                 const float amount = across < down ? down : across;
@@ -397,7 +402,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
             put_float(game, block + 0x38u, limit);
 
             call_virtual(game, object_b, 0x40u, {object_b, frame.at(0x18u), frame.at(0x48u)});
-            const Ptr<Object_08ABB924> entry_base = 0x08CEA190u + call_virtual(game, object_c, 0xCu, {object_c}).v0 * 0x798u;
+            const Ptr<Object_08ABB924> entry_base = &g_08CEA190 + call_virtual(game, object_c, 0xCu, {object_c}).v0 * 0x798u;
             const float ax = float_at(game, frame.at(0x18u));
             const float ay = float_at(game, frame.at(0x1Cu));
             put_float(game, frame.at(0x64u), float_at(game, frame.at(0x20u)));
@@ -408,7 +413,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
             put(game, frame.at(0x60u), snapshot);
             put_float(game, frame.at(0x78u), call_virtual(game, object_b, 0x34u, {object_b}).f0);
             put_float(game, frame.at(0x7Cu), call_virtual(game, object_b, 0x38u, {object_b}).f0);
-            put(game, frame.at(0x5Cu), word(game, 0x08CDD904u + 0x14u));
+            put(game, frame.at(0x5Cu), g_08CDD918);
             put(game, frame.at(0x50u), block + 0x10u);
             put(game, frame.at(0x58u), block + 0x20u);
             put(game, frame.at(0x48u), block);
@@ -472,7 +477,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
                 if (child == 0u) continue;
                 const float span = __builtin_sqrtf(total);
                 const u32 index = mode_24 + entry->f280;
-                const float wide = float_at(game, 0x08CE9FA8u + 4u * index);  // `index` already holds 24 * mode
+                const float wide = float_at(game, data_08CE9FA8 + 4u * index);  // `index` already holds 24 * mode
                 const float scaled = psp_mul(psp_mul(entry->f1C, product),
                                              float_at(game, frame.at(0x4Cu + 8u * slot_index)));
                 const float sized = psp_mul(psp_mul(wide, span), entry->f18);

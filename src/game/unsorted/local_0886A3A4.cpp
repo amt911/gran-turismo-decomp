@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/functions/0886.hpp"
@@ -36,7 +37,7 @@ GT_FUNCTION(0x0886A3A4u, func_0886A3A4, Word, (Game &game, Ptr<Object_0886A3A4> 
 GT_FUNCTION(0x08ADD1ECu, func_08ADD1EC, DoubleWord, (Game &game, u32 obj, u32 name, u32 lo_in, u32 hi_in, u32 map, u32 flags, u32, u32)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08ADCF48> found = func_08ADBE98(game, obj, name, 0u);
-    if (found == 0u) return pair(word(game, 0x08CB65D0u), word(game, 0x08CB65D4u));
+    if (found == 0u) return pair(g_08CB65D0, g_08CB65D4);
     const u32 field = found->fC;
     u32 lo = lo_in;
     u32 hi = hi_in;

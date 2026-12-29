@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08C2.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B3.hpp"
@@ -24,7 +25,7 @@ bool release_string(Game &game, u32 text, u32 empty, u32 free_function, u32 scra
 
 // 0x08C2DF68 (a1, a2 = pointers to objects): v0 = 1 when the name of the first sorts before the name of the second.
 GT_FUNCTION(0x08C2DF68u, func_08C2DF68, Word, (Game &game, Ptr<u32>, Ptr<Object_08C2DF68_1> a1, Ptr<Object_08C2DF68_2> second_holder)) {
-    constexpr u32 kEmptyRep = 0x08D74FD0u;
+    constexpr u32 kEmptyRep = &g_08D74FD0;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);

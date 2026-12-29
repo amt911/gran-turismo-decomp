@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/functions/0883.hpp"
@@ -74,7 +75,7 @@ GT_FUNCTION(0x088414ACu, MSpecDB_getTunerCarLabelList, Void, (Game &game, u32 ou
                 const u32 destination = Ptr<Object_088414AC_object>(object)->f14 + used * 4u;
                 if (destination != address_of(element)) (void)gt_core_holder_reset(game, destination, element);
                 gt_core_holder_destroy(game, &element);
-                release_wide_string(game, local_8, 0x08D74FD0u, frame.at(1u), 0x08B8542Cu);
+                release_wide_string(game, local_8, &g_08D74FD0, frame.at(1u), 0x08B8542Cu);
                 ++used;
             }
             gt_core_holder_destroy(game, &key_string);
@@ -96,7 +97,7 @@ GT_FUNCTION(0x088414ACu, MSpecDB_getTunerCarLabelList, Void, (Game &game, u32 ou
     gt_core_holder_destroy(game, &spare);
     if (out != address_of(list)) (void)gt_core_holder_reset(game, out, list);
     gt_core_holder_destroy(game, &list);
-    release_wide_string(game, local_10, 0x08D74FD0u, frame.at(0u), 0x08B8542Cu);
+    release_wide_string(game, local_10, &g_08D74FD0, frame.at(0u), 0x08B8542Cu);
 }
 
 } // namespace gt::game

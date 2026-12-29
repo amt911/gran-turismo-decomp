@@ -1,4 +1,5 @@
 // Functions from 0883C000 on, in address order.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/shared.hpp"
@@ -70,7 +71,7 @@ GT_FUNCTION(0x0883E3E0u, MSpecDB_getCourseLabelList, Word, (Game &game, u32 obje
                 gt_core_holder_destroy(game, &entries);
                 const u32 block = item;
                 const u32 base = block - 0xCu;
-                if (base != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, block - 0x4u, 0xFFFFFFFFu)) <= 0)
+                if (base != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, block - 0x4u, 0xFFFFFFFFu)) <= 0)
                     func_08B8542C(game, base);
             }
             if (count == index + 1u) break;
@@ -142,7 +143,7 @@ GT_FUNCTION(0x0883F9A8u, MSpecDB_getCarLabelList, Word, (Game &game, u32 object)
                 gt_core_holder_destroy(game, &cell8);
                 const u32 value = cell4;
                 const u32 header = value - 0xCu;
-                if (header != 0x08D74FD0u) {
+                if (header != &g_08D74FD0) {
                     const u32 n = func_08B60804(game, value - 4u, 0xFFFFFFFFu);
                     if (static_cast<s32>(n) <= 0) func_08B8542C(game, header);
                 }

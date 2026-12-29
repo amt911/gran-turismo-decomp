@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/0898.hpp"
@@ -76,32 +77,32 @@ u32 float_row_update(Game &game, u32 object, u32 lookup_arg, u32 mode, u32 sourc
 
 // Float row (0x20 frame; see float_row_update): lookup 0x0897E844u, null objects 0x08CA3400u and 0x08CA3390u, float at +0x130.
 GT_FUNCTION(0x08981230u, func_08981230, Word, (Game &game, u32 object, u32 lookup_arg, u32 mode, u32 source)) {
-    return float_row_update(game, object, lookup_arg, mode, source, FloatRowTable{0x0897E844u, 0x08CA3400u, 0x08CA3390u, 0x130u, 0x40u, 0xBCu});
+    return float_row_update(game, object, lookup_arg, mode, source, FloatRowTable{0x0897E844u, text_08CA3400, text_08CA3390, 0x130u, 0x40u, 0xBCu});
 }
 
 // Float row (0x20 frame; see float_row_update): lookup 0x0897E844u, null objects 0x08CA3400u and 0x08CA3390u, float at +0x134.
 GT_FUNCTION(0x08981334u, func_08981334, Word, (Game &game, u32 object, u32 lookup_arg, u32 mode, u32 source)) {
-    return float_row_update(game, object, lookup_arg, mode, source, FloatRowTable{0x0897E844u, 0x08CA3400u, 0x08CA3390u, 0x134u, 0x44u, 0xC0u});
+    return float_row_update(game, object, lookup_arg, mode, source, FloatRowTable{0x0897E844u, text_08CA3400, text_08CA3390, 0x134u, 0x44u, 0xC0u});
 }
 
 // Float row (0x20 frame; see float_row_update): lookup 0x089896CCu, null objects 0x08CA39F0u and 0x08CA39E8u, float at +0x130.
 GT_FUNCTION(0x0898C050u, func_0898C050, Word, (Game &game, u32 object, u32 lookup_arg, u32 mode, u32 source)) {
-    return float_row_update(game, object, lookup_arg, mode, source, FloatRowTable{0x089896CCu, 0x08CA39F0u, 0x08CA39E8u, 0x130u, 0x40u, 0xBCu});
+    return float_row_update(game, object, lookup_arg, mode, source, FloatRowTable{0x089896CCu, text_08CA39F0, text_08CA39E8, 0x130u, 0x40u, 0xBCu});
 }
 
 // Float row (0x20 frame; see float_row_update): lookup 0x089896CCu, null objects 0x08CA39F0u and 0x08CA39E8u, float at +0x134.
 GT_FUNCTION(0x0898C154u, func_0898C154, Word, (Game &game, u32 object, u32 lookup_arg, u32 mode, u32 source)) {
-    return float_row_update(game, object, lookup_arg, mode, source, FloatRowTable{0x089896CCu, 0x08CA39F0u, 0x08CA39E8u, 0x134u, 0x44u, 0xC0u});
+    return float_row_update(game, object, lookup_arg, mode, source, FloatRowTable{0x089896CCu, text_08CA39F0, text_08CA39E8, 0x134u, 0x44u, 0xC0u});
 }
 
 // Float row (0x20 frame; see float_row_update): lookup 0x0898E170u, null objects 0x08CA3CB8u and 0x08CA3C7Cu, float read at +0x170, stored at +0x130.
 GT_FUNCTION(0x0898F064u, func_0898F064, Word, (Game &game, u32 object, u32 lookup_arg, u32 mode, u32 source)) {
-    return float_row_update(game, object, lookup_arg, mode, source, FloatRowTable{0x0898E170u, 0x08CA3CB8u, 0x08CA3C7Cu, 0x170u, 0x40u, 0xBCu, 0x130u});
+    return float_row_update(game, object, lookup_arg, mode, source, FloatRowTable{0x0898E170u, text_08CA3CB8, text_08CA3C7C, 0x170u, 0x40u, 0xBCu, 0x130u});
 }
 
 // Float row (0x20 frame; see float_row_update): lookup 0x0898E170u, null objects 0x08CA3CB8u and 0x08CA3C7Cu, float read at +0x174, stored at +0x134.
 GT_FUNCTION(0x0898F168u, func_0898F168, Word, (Game &game, u32 object, u32 lookup_arg, u32 mode, u32 source)) {
-    return float_row_update(game, object, lookup_arg, mode, source, FloatRowTable{0x0898E170u, 0x08CA3CB8u, 0x08CA3C7Cu, 0x174u, 0x44u, 0xC0u, 0x130u});
+    return float_row_update(game, object, lookup_arg, mode, source, FloatRowTable{0x0898E170u, text_08CA3CB8, text_08CA3C7C, 0x174u, 0x44u, 0xC0u, 0x130u});
 }
 
 } // namespace gt::game

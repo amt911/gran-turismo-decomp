@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A37928 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAD.hpp"
+#include "gt/globals/08CD1.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/08C1.hpp"
@@ -24,8 +28,8 @@ namespace {
 // Drops the reference to the temporary string whose characters are at `data` (its header is 0xC bytes before them).
 static void release_text_364(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header == 0x08D74FD0u) return;  // the shared empty string
+    give(ctx, &g_08D74FD0);
+    if (header == &g_08D74FD0) return;  // the shared empty string
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
 }
 
@@ -59,7 +63,7 @@ using namespace st_08A37928;
 GT_FUNCTION(0x08A37928u, func_08A37928, Void, (Game &game, Ptr<Object_08A378C8> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD17F0u;
+        self->f0 = methods_08CD17F0;
         const Ptr<Object_08C1B394> member = self->f18;
         if (member != 0u) {
             const Ptr<u32> table = member->f0;
@@ -75,12 +79,12 @@ GT_FUNCTION(0x08A37928u, func_08A37928, Void, (Game &game, Ptr<Object_08A378C8> 
 // Sets up the screen `self`: opens it with the name at 0x08CAD1C4, then registers its handlers.
 GT_FUNCTION(0x08A37998u, func_08A37998, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
-    open_screen_364(game.rt, game.ctx, frame, self, 0x08CAD1C4u);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08A37C7Cu);
-    func_08B87108(game, self, 0x08CAD1D0u, 0x08A37634u);
-    func_08B87108(game, self, 0x08CAD1D8u, 0x08A3763Cu);
-    func_08B87108(game, self, 0x08CAD1E0u, 0x08A37644u);
-    return func_08B87108(game, self, 0x08CAD1E8u, 0x08A3764Cu);
+    open_screen_364(game.rt, game.ctx, frame, self, text_08CAD1C4);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08A37C7Cu);
+    func_08B87108(game, self, text_08CAD1D0, 0x08A37634u);
+    func_08B87108(game, self, text_08CAD1D8, 0x08A3763Cu);
+    func_08B87108(game, self, text_08CAD1E0, 0x08A37644u);
+    return func_08B87108(game, self, text_08CAD1E8, 0x08A3764Cu);
 }
 
 // Passes the result of 0x08A37DD0(0), by address, to 0x08A76AB4 on `self`.
@@ -101,7 +105,7 @@ GT_FUNCTION(0x08A37EE8u, func_08A37EE8, Word, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08A380F0u, func_08A380F0, Word, (Game &game, Ptr<Object_08A37D58> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD16E0u;
+        self->f0 = methods_08CD16E0;
         func_08A37DD0(game, 1u);
     }
     return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
@@ -111,7 +115,7 @@ GT_FUNCTION(0x08A380F0u, func_08A380F0, Word, (Game &game, Ptr<Object_08A37D58> 
 GT_FUNCTION(0x08A38128u, func_08A38128, Void, (Game &game, Ptr<Object_08A37D58> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD16E0u;
+        self->f0 = methods_08CD16E0;
         func_08A37DD0(game, 1u);
         func_08A780B0(game, pointer_cast<Object_0881C378>(self));
     }
@@ -159,25 +163,25 @@ GT_FUNCTION(0x08A395B4u, func_08A395B4, Word, (Game &game, u32 out, u32 a1, s32 
 // Sets up the screen `self`: opens it with the name at 0x08CAD378, then registers its handlers.
 GT_FUNCTION(0x08A3972Cu, func_08A3972C, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
-    open_screen_364(game.rt, game.ctx, frame, self, 0x08CAD378u);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08A3948Cu);
-    func_08B87108(game, self, 0x08CAD3C8u, 0x08A392C8u);
-    func_08B878E8(game, self, 0x08CAD3D4u, 0x08A394CCu, 0x08A394CCu);
-    func_08B878E8(game, self, 0x08CAD3DCu, 0x08A395B4u, 0x08A395B4u);
-    func_08B87108(game, self, 0x08CAD3E4u, 0x08A3927Cu);
-    func_08B87108(game, self, 0x08CAD3F0u, 0x08A396A4u);
-    return func_08B87108(game, self, 0x08CAD400u, 0x08A39230u);
+    open_screen_364(game.rt, game.ctx, frame, self, text_08CAD378);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08A3948Cu);
+    func_08B87108(game, self, text_08CAD3C8, 0x08A392C8u);
+    func_08B878E8(game, self, text_08CAD3D4, 0x08A394CCu, 0x08A394CCu);
+    func_08B878E8(game, self, text_08CAD3DC, 0x08A395B4u, 0x08A395B4u);
+    func_08B87108(game, self, text_08CAD3E4, 0x08A3927Cu);
+    func_08B87108(game, self, text_08CAD3F0, 0x08A396A4u);
+    return func_08B87108(game, self, text_08CAD400, 0x08A39230u);
 }
 
 // Sets up the screen `self`: opens it with the name at 0x08CAD480, then registers its handlers.
 GT_FUNCTION(0x08A39FA4u, func_08A39FA4, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
-    open_screen_364(game.rt, game.ctx, frame, self, 0x08CAD480u);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08A39D6Cu);
-    func_08B87108(game, self, 0x08CAD4B4u, 0x08A39C4Cu);
-    func_08B87108(game, self, 0x08CAD4BCu, 0x08A3A1F8u);
-    func_08B87108(game, self, 0x08CAD4C0u, 0x08A3A0F0u);
-    return func_08B87108(game, self, 0x08CAD4C4u, 0x08A39B70u);
+    open_screen_364(game.rt, game.ctx, frame, self, text_08CAD480);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08A39D6Cu);
+    func_08B87108(game, self, text_08CAD4B4, 0x08A39C4Cu);
+    func_08B87108(game, self, text_08CAD4BC, 0x08A3A1F8u);
+    func_08B87108(game, self, text_08CAD4C0, 0x08A3A0F0u);
+    return func_08B87108(game, self, text_08CAD4C4, 0x08A39B70u);
 }
 
 // (self, flag): stores the flag byte at +0x2C and, if there is an object at +0x18, passes the flag on to it.

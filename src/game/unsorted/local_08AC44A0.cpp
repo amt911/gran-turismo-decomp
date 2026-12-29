@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C90.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08AD.hpp"
@@ -53,7 +54,7 @@ u32 scale_by_code(Game &game, u32 code, u32 value, u32 a3) {
     if (!(code < 0x12u)) {
         return value << 1;
     }
-    const u32 entry = word(game, code * 4u + 0x08C90AD8u);
+    const u32 entry = word(game, code * 4u + methods_08C90AD8);
     switch (entry) {
     case 0x08AD9D00u: result = value << 4; break;
     case 0x08AD9D08u: result = value << 2; break;

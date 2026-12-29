@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088B3DE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/shared.hpp"
@@ -20,9 +21,9 @@ namespace {
 // Frees the block whose data starts at `pointer` into the pool at 0x08D75F5C, setting the pool up on first use: the free
 // list is ordered by address, a header is {next, size in 8-byte units} and neighbours are joined.
 static void free_block_r329(Runtime &rt, AllegrexContext &ctx, u32 pointer) {
-    constexpr u32 kPool = 0x08D75F5Cu;
-    constexpr u32 kGuard = 0x08D75F50u;
-    constexpr u32 kListHead = 0x08D75F68u;
+    constexpr u32 kPool = &g_08D75F5C;
+    constexpr u32 kGuard = &g_08D75F50;
+    constexpr u32 kListHead = &g_08D75F68;
     give(ctx, 0x08D70000u);
     if (s8_at(rt, kGuard) == 0 && call(rt, ctx, 0x08B6441Cu, {kGuard}) != 0u) {
         put(rt, kPool + 0x18u, 0x1001u);

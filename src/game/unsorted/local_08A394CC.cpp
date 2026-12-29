@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08D6D.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/functions/08A3.hpp"
@@ -83,7 +85,7 @@ GT_FUNCTION(0x08B498ACu, func_08B498AC, Word, (Game &game, u32 sin_out, Ptr<floa
     gt::vfpu::constant(game.ctx, 0x61u, 1u, 15u);
     gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Sub, 0x00u, 0x20u, 0x01u, 1u);
     gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Mul, 0x41u, 0x41u, 0x40u, 1u);
-    gt::vfpu::load_quad(game.rt, game.ctx, 0x02u, lui_of(0x08CB69B0u) + 0x69B0u);
+    gt::vfpu::load_quad(game.rt, game.ctx, 0x02u, lui_of(data_08CB69B0) + 0x69B0u);
     gt::vfpu::unary(game.ctx, 1u, 0x00u, 0x00u, 2u);
     gt::vfpu::scale(game.ctx, 0x40u, 0x00u, 0x41u, 2u);
     gt::vfpu::float_to_int(game.ctx, 17u, 0x40u, 0x40u, 0u, 2u);
@@ -110,7 +112,7 @@ GT_FUNCTION(0x08B498ACu, func_08B498AC, Word, (Game &game, u32 sin_out, Ptr<floa
     gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Add, 0x00u, 0x40u, 0x00u, 2u);
     gt::vfpu::store_scalar(game.rt, game.ctx, 0x00u, sin_out);
     gt::vfpu::store_scalar(game.rt, game.ctx, 0x20u, cos_out);
-    return lui_of(0x08CB69B0u);
+    return lui_of(data_08CB69B0);
 }
 
 // func_08B5A838(f12..f15 = r, g, b, a): the colour clamped to [0, 1], scaled by 255, rounded and packed into bytes
@@ -125,8 +127,8 @@ GT_FUNCTION(0x08B5A838u, func_08B5A838, Word, (Game &game, float red, float gree
     gt::vfpu::scale(game.ctx, 0u, 0u, 1u, 4u);
     gt::vfpu::float_to_int(game.ctx, 16u, 0u, 0u, 23u, 4u);
     gt::vfpu::pack_ints(game.ctx, 0u, 0u, 0u, 4u);
-    gt::vfpu::store_scalar(game.rt, game.ctx, 0u, 0x08D6D0C4u);
-    return lui_of(0x08D6D0C4u);
+    gt::vfpu::store_scalar(game.rt, game.ctx, 0u, &g_08D6D0C4);
+    return lui_of(&g_08D6D0C4);
 }
 
 // `floorf` by bit masks: below 1 in magnitude it answers +0, -0 or -1 depending on the sign and the magnitude,
@@ -136,7 +138,7 @@ GT_FUNCTION(0x08B663B4u, func_08B663B4, Float, (Game &game, float x)) {
     const u32 bits = bits_of(x);
     const u32 magnitude = bits << 1u >> 1u;
     const s32 exponent = static_cast<s32>(magnitude >> 23) - 0x7F;
-    const float guard_constant = float_at(game, 0x08CB62B0u);
+    const float guard_constant = g_08CB62B0;
     if (exponent >= 0x17) {
         if (0x7F7FFFFFu < magnitude) return x + x;
         return x;

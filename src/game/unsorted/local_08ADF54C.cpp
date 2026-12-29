@@ -1,4 +1,11 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08B2.hpp"
@@ -34,8 +41,8 @@ GT_FUNCTION(0x08ADF54Cu, func_08ADF54C, Word, (Game &game, u32 index, Ptr<u8> ke
         low_word_before(game, status);
         return func_08ADEBA0(game, kind, id, found, extra, flags, key);
     }
-    if ((word(game, 0x08CDFB3Cu) & 1u) != 0u)
-        func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C90FE4u, 0x49Du, 0x08C91114u, key);
+    if ((g_08CDFB3C->f0 & 1u) != 0u)
+        func_08AD83B8(game, g_08CDFB40->f0, text_08C90FE4, 0x49Du, text_08C91114, key);
     return 0xFFFFFFFEu;
 }
 
@@ -44,19 +51,19 @@ GT_FUNCTION(0x08B330E0u, func_08B330E0, Word, (Game &game, u32 what, u32 priorit
     GT_FRAME(0x10u);
     if (what == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
-        func_08B32EC4(game, 0x08D691B4u);
-        func_08B218D4(game, 0x08D691D0u, word(game, 0x08CE0D9Cu), 0x08D691B4u);
-        const u32 head = word(game, 0x08D773F0u);
-        put(game, 0x08D773F0u, 0x08D691C8u);
-        put(game, 0x08D691C8u, head);
-        put(game, 0x08D691C8u + 4u, 0x08D691D0u);
+        func_08B32EC4(game, pointer_cast<Object_08B32EC4>(&g_08D691B4));
+        func_08B218D4(game, &g_08D691D0, g_08CE0D9C, &g_08D691B4);
+        const u32 head = g_08D773F0;
+        g_08D773F0 = &g_08D691C8;
+        g_08D691C8 = head;
+        g_08D691CC = &g_08D691D0;
         return 0x08D70000u;
     }
     if (what != 0u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     func_08B218E8(game);
     frame.close();
-    return func_08B32F64(game, 0x08D691B4u);
+    return func_08B32F64(game, pointer_cast<Object_08B32EC4>(&g_08D691B4));
 }
 
 // Releases the strings held by the words in [first, last): drops the use count of each one that is not the empty string.
@@ -66,7 +73,7 @@ GT_FUNCTION(0x08C2FBF8u, func_08C2FBF8, Void, (Game &game, Ptr<u32> first, u32 l
         const u32 chars = *cursor;
         ++cursor;
         const u32 rep = chars - 0xCu;
-        if (rep == 0x08D74FD0u) continue;
+        if (rep == &g_08D74FD0) continue;
         if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) > 0) continue;
         func_08B8542C(game, rep);
     }

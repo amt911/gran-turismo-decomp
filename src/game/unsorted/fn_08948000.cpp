@@ -1,4 +1,6 @@
 // Functions from 08948000 on, in address order.
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
@@ -41,7 +43,7 @@ GT_FUNCTION(0x089481B8u, func_089481B8, Void, (Game &game, Ptr<Car> self)) {
     }
     const Ptr<Object_089481B8_record> record = self->state + 1912u;
     record->f5 = 0u;
-    record->f0 = word(game, 0x08CF2EC4u);
+    record->f0 = bits(g_08CF2EC4);
     record->f4 = 0u;
 }
 
@@ -216,7 +218,7 @@ GT_FUNCTION(0x089494D4u, func_089494D4, Void, (Game &game, Ptr<Object_0893C2C0> 
     func_089514A4(game, self, local_2, &local_4, &local_8, &local_C);
     const auto gears = static_cast<s32>(self->f155);
     const u32 row = gears < 5 ? 0u : (gears < 8 ? static_cast<u32>(gears - 5) : 2u);
-    const Ptr<Object_089494D4_ratios> ratios = 0x08CDE070u + row * 6u;
+    const Ptr<Object_089494D4_ratios> ratios = data_08CDE070 + row * 6u;
     const auto byte_of = [&](Ptr<u8> at) { return static_cast<float>(static_cast<s32>(*at)); };
     const auto half_of = [&](Ptr<s16> at) {
         return static_cast<float>(*at);
@@ -300,7 +302,7 @@ GT_FUNCTION(0x08949A18u, func_08949A18, Void, (Game &game, Ptr<Object_0893C2C0> 
     if (func_089499F8(game, self) != 0u) {
         answer = self->f3C;
         if (answer == 0u) {
-            const u32 limit = u8_at(game, 0x08CDE092u);
+            const u32 limit = g_08CDE092;
             answer_2 = u32(self->f28) < limit ? 1u : 0u;
             if (answer_2 != 0u) self->f3C = limit;
         }
@@ -309,18 +311,18 @@ GT_FUNCTION(0x08949A18u, func_08949A18, Void, (Game &game, Ptr<Object_0893C2C0> 
 
 // Turns the two percentage settings into fractions.
 GT_FUNCTION(0x08949A68u, func_08949A68, Void, (Game &game)) {
-    const u32 second = u8_at(game, 0x08CDE091u);
-    const u32 first = u8_at(game, 0x08CDE090u);
-    put_float(game, 0x08CDE08Cu, static_cast<float>(second) / 100.0f);
-    put_float(game, 0x08CDE088u, static_cast<float>(first) / 100.0f);
+    const u32 second = g_08CDE091;
+    const u32 first = g_08CDE090;
+    g_08CDE08C = static_cast<float>(second) / 100.0f;
+    g_08CDE088 = static_cast<float>(first) / 100.0f;
 }
 
 GT_FUNCTION(0x08949AACu, func_08949AAC, Float, (Game &game)) {
-    return float_at(game, 0x08CDE08Cu);
+    return g_08CDE08C;
 }
 
 GT_FUNCTION(0x08949AB8u, func_08949AB8, Float, (Game &game)) {
-    return float_at(game, 0x08CDE088u);
+    return g_08CDE088;
 }
 
 // func_08949AC4(this): clears the byte at +0x1 and then the low byte of the halfword at +0x0, the
@@ -447,7 +449,7 @@ GT_FUNCTION(0x08949E8Cu, func_08949E8C, Word, (Game &game, Ptr<Car> self)) {
 // Branches the compared cases do not take (checked against the asm by hand): see the PR.
 GT_FUNCTION(0x0894A15Cu, func_0894A15C, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x50u);
-    constexpr u32 kS7 = 0x08CDE508u;
+    constexpr u32 kS7 = &g_08CDE508;
     const float f25 = std::bit_cast<float>(0x3C8E38E4u);
     const float f24 = std::bit_cast<float>(0xBC8E38E4u);
     const float f23 = 0.0f;
@@ -1125,7 +1127,7 @@ GT_FUNCTION(0x0894BFA0u, func_0894BFA0, Float, (Game &game, Ptr<Object_0894BFA0>
     float kept_f2 = 0.0f;
     float kept_f1 = 0.0f;
     u32 kept_v1 = 0u;
-    kept_v1 = u8_at(game, 0x08CDE690u);
+    kept_v1 = g_08CDE690;
     if (kept_v1 == 0u) {
         answer = a0->fD0;
         return hot::psp_mul(answer, f0);

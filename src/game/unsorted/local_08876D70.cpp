@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/088F.hpp"
@@ -28,7 +29,7 @@ u32 sext(u32 value, unsigned bits) {
 
 void release_string(Game &game, u32 string, u32 frame_slot) {
     const u32 body = string - 0xCu;
-    if (body == 0x08D75298u) return;
+    if (body == data_08D75298) return;
     const u32 references = func_08B60804(game, string - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(references) <= 0) func_08B93554(game, body);
 }

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CCD.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08B1.hpp"
@@ -50,14 +52,14 @@ GT_FUNCTION(0x0890F878u, func_0890F878, Word, (Game &game, Ptr<Object_0890F878> 
 GT_FUNCTION(0x089214F0u, func_089214F0, Word, (Game &game, Ptr<Object_08920468> self, u32 baseArg, Ptr<Object_0891FC34_3> b, u32 flag)) {
     GT_FRAME(0x10u);
     func_08925FE4(game, pointer_cast<Object_08925FE4>(self), baseArg);
-    self->f0 = 0x08CC6000u;
+    self->f0 = methods_08CC6000;
     self->f8 = b;
     for (const u32 offset : {12u, 24u, 16u, 20u, 28u, 40u, 32u, 36u}) put(game, self + offset, 0u);
     self->f35 = flag;
     self->f2C = 5.0f;
     self->f30 = 50.0f;
     self->f34 = 0u;
-    return 0x08CC6000u;
+    return methods_08CC6000;
 }
 
 // Initializes the object's 26 sub-records, links its list head at +0x6C..+0x80, builds +0x84 and sets mode 1 via 08AACE40.
@@ -114,7 +116,7 @@ GT_FUNCTION(0x08BECEACu, func_08BECEAC, Void, (Game &game, u32 source, Ptr<Objec
             dst->f0[0u].f14 = value14;
             dst->f0[0u].f18 = value18;
             dst->f0[0u].f1C = value1c;
-            dst->f0[0u].f0 = 0x08CCDE00u;
+            dst->f0[0u].f0 = methods_08CCDE00;
             dst->f0[0u].f20 = float_at(game, source + 0x20u);
             dst->f0[0u].f24 = float_at(game, source + 0x24u);
             dst->f0[0u].f28 = float_at(game, source + 0x28u);

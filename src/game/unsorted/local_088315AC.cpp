@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9A.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0883.hpp"
@@ -29,7 +30,7 @@ u32 build_and_unwrap(Game &game, u32 build, u32 temporary, u32 a1, u32 message) 
 GT_FUNCTION(0x088315ACu, MOrganizer_getCurrentRaceLaps, Word, (Game &game, u32 target, u32 a1)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
-    const Ptr<Object_0885EDEC> value = build_and_unwrap(game, 0x088297A8u, temporary, a1, 0x08C9A2F8u);
+    const Ptr<Object_0885EDEC> value = build_and_unwrap(game, 0x088297A8u, temporary, a1, text_08C9A2F8);
     gt_core_holder_destroy(game, temporary);
     const u32 object = func_0885EDEC(game, value);
     const u32 made = RaceParameter_race_limit_laps(game, object + 4u);

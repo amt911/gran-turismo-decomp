@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/08B3.hpp"
@@ -30,7 +32,7 @@ void write_error_string(Game &game, u32 text) {
 // The terminate handler: prints the demangled name of the exception being thrown (or that there is none, or that it was
 // entered twice) to stderr and aborts. No arguments. The guard byte at 0x08D72BA8 marks that it has been entered.
 GT_FUNCTION(0x08B65A7Cu, func_08B65A7C, Word, (Game &game)) {
-    constexpr u32 kTerminateCalled = 0x08D72BA8u;
+    constexpr u32 kTerminateCalled = &g_08D72BA8;
     GT_FRAME(0x20u);
     const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     VisibleRegisters visible(game);
@@ -46,11 +48,11 @@ GT_FUNCTION(0x08B65A7Cu, func_08B65A7C, Word, (Game &game)) {
             visible.set(0u, name);
             const u32 demangled = func_08804514(game);  // demangle(name, 0, 0, &status)
             visible.set(1u, demangled);
-            write_error_text(game, 0x08CB5DBCu, 0x30u);  // "terminate called after throwing an instance of '"
+            write_error_text(game, text_08CB5DBC, 0x30u);  // "terminate called after throwing an instance of '"
             bool write_name = true;
             if (status == 0u) {
                 write_error_string(game, demangled);
-                write_error_text(game, 0x08CB5DF0u, 2u);  // "'\n"
+                write_error_text(game, text_08CB5DF0, 2u);  // "'\n"
                 if (status != 0u) {
                     func_08B6250C(game);  // the original enters its status loop at the rethrow call
                 } else {
@@ -60,7 +62,7 @@ GT_FUNCTION(0x08B65A7Cu, func_08B65A7C, Word, (Game &game)) {
             if (write_name) {
                 while (true) {
                     write_error_string(game, name);
-                    write_error_text(game, 0x08CB5DF0u, 2u);
+                    write_error_text(game, text_08CB5DF0, 2u);
                     if (status == 0u) break;
                     func_08B6250C(game);
                 }
@@ -71,10 +73,10 @@ GT_FUNCTION(0x08B65A7Cu, func_08B65A7C, Word, (Game &game)) {
         }
     }
     if (recursive) {
-        write_error_text(game, 0x08CB5D9Cu, 0x1Du);  // "terminate called recursively\n"
+        write_error_text(game, text_08CB5D9C, 0x1Du);  // "terminate called recursively\n"
         func_08B77B04(game);                         // abort
     }
-    write_error_text(game, 0x08CB5E00u, 0x2Du);  // "terminate called without an active exception\n"
+    write_error_text(game, text_08CB5E00, 0x2Du);  // "terminate called without an active exception\n"
     return static_cast<u32>(func_08B77B04(game));  // abort
 }
 

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
 
@@ -19,7 +21,7 @@ void scaled_parameter(Game &game, u32 self, float value_in, float second, u32 co
     put_float(game, frame.at(0x24u), float_argument(context, 9));
     put_float(game, frame.at(0x20u), float_argument(context, 8));
     func_08AEB808(game);
-    const u32 count = word(game, 0x08D4069Cu);
+    const u32 count = g_08D4069C;
     Frame scratch(game, (count * 4u + 0xFu) & ~0xFu);
     const u32 collected = call_address(game, collect, {scratch.at(0u), key_is_object ? self : 0u, 0u}).v0;
     func_08AEB82C(game);
@@ -41,22 +43,22 @@ void scaled_parameter(Game &game, u32 self, float value_in, float second, u32 co
 
 // Builds the keyed scratch list for this object and passes the clamped, scaled value to the entries call.
 GT_FUNCTION(0x08AE11A0u, func_08AE11A0, Void, (Game &game, u32 self, float value_in, float second)) {
-    scaled_parameter(game, self, value_in, second, 0x08ADE328u, true, true, 0x08CB60C4u, 0x08CB60C8u, 0x08CB60CCu);
+    scaled_parameter(game, self, value_in, second, 0x08ADE328u, true, true, table_08CB60C4, table_08CB60C8, data_08CB60CC);
 }
 
 // Builds the keyed scratch list for this object and passes the clamped, scaled value to the entries call.
 GT_FUNCTION(0x08AE1338u, func_08AE1338, Void, (Game &game, u32 self, float value_in, float second)) {
-    scaled_parameter(game, self, value_in, second, 0x08ADE3A8u, true, true, 0x08CB60D0u, 0x08CB60D4u, 0x08CB60D8u);
+    scaled_parameter(game, self, value_in, second, 0x08ADE3A8u, true, true, table_08CB60D0, table_08CB60D4, data_08CB60D8);
 }
 
 // Builds the keyed scratch list for this object and passes the clamped, scaled value to the entries call.
 GT_FUNCTION(0x08AE160Cu, func_08AE160C, Void, (Game &game, u32 self, float value_in, float second)) {
-    scaled_parameter(game, self, value_in, second, 0x08ADE4ACu, true, true, 0x08CB60E8u, 0x08CB60ECu, 0x08CB60F0u);
+    scaled_parameter(game, self, value_in, second, 0x08ADE4ACu, true, true, table_08CB60E8, table_08CB60EC, data_08CB60F0);
 }
 
 // Builds the unkeyed scratch list and passes the clamped, scaled value to the entries call.
 GT_FUNCTION(0x08AE1794u, func_08AE1794, Void, (Game &game, float value_in, float second)) {
-    scaled_parameter(game, 0u, value_in, second, 0x08ADE2B4u, false, false, 0x08CB60F4u, 0x08CB60F8u, 0x08CB60FCu);
+    scaled_parameter(game, 0u, value_in, second, 0x08ADE2B4u, false, false, table_08CB60F4, table_08CB60F8, data_08CB60FC);
 }
 
 } // namespace gt::game

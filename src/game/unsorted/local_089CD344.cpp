@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08C8D.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089C.hpp"
@@ -44,22 +46,22 @@ u64 call_through_pair(Game &game, u32 source, Target target) {
 
 // Sets bit 6 of the word at self + 0x14C from the text at 0x08C8CCC4.
 GT_FUNCTION(0x089CD344u, func_089CD344, Word, (Game &game, u32 self, u32 source)) {
-    return set_field_from_text(game, self, source, 0x08C8CCC4u, 0x14Cu, 6u, 1u);
+    return set_field_from_text(game, self, source, data_08C8CCC4, 0x14Cu, 6u, 1u);
 }
 
 // Sets bit 8 of the word at self + 0x1B0 from the text at 0x08C8D42C.
 GT_FUNCTION(0x089E04F8u, func_089E04F8, Word, (Game &game, u32 self, u32 source)) {
-    return set_field_from_text(game, self, source, 0x08C8D42Cu, 0x1B0u, 8u, 1u);
+    return set_field_from_text(game, self, source, data_08C8D42C, 0x1B0u, 8u, 1u);
 }
 
 // Sets bit 7 of the word at self + 0x1B0 from the text at 0x08C8D42C.
 GT_FUNCTION(0x089E05C8u, func_089E05C8, Word, (Game &game, u32 self, u32 source)) {
-    return set_field_from_text(game, self, source, 0x08C8D42Cu, 0x1B0u, 7u, 1u);
+    return set_field_from_text(game, self, source, data_08C8D42C, 0x1B0u, 7u, 1u);
 }
 
 // Sets bits 6-7 of the word at self + 0x1A0 from the text at 0x08C8DDAC.
 GT_FUNCTION(0x08A07468u, func_08A07468, Void, (Game &game, u32 self, u32 source)) {
-    set_field_from_text(game, self, source, 0x08C8DDACu, 0x1A0u, 6u, 3u);
+    set_field_from_text(game, self, source, data_08C8DDAC, 0x1A0u, 6u, 3u);
 }
 
 // func_08C66DAC on a copy of the pair at `source`, with `fill` sign-extended from a byte.

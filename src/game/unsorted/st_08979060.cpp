@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08979060 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CB8.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0897.hpp"
@@ -30,7 +35,7 @@ namespace {
 // The object in `*entry` (a null one is reported) is asked for its value through virtual +0x3C.
 static u32 entry_value_342(Runtime &rt, AllegrexContext &ctx, u32 entry) {
     const u32 object = word(rt, entry);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA2F84u});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA2F84});
     return call_virtual(rt, ctx, object, 0x3Cu, {object});
 }
 
@@ -39,8 +44,8 @@ static u32 entry_value_342(Runtime &rt, AllegrexContext &ctx, u32 entry) {
 static void release_text_342(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 data = word(rt, text);
     const u32 header = data - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
@@ -133,7 +138,7 @@ GT_FUNCTION(0x0897999Cu, func_0897999C, Void, (Game &game, Ptr<Object_089771F4> 
     GT_LOCAL(u32, temporary, 0u);
     u32 slot = self + 0x19Cu;
     for (u32 i = 0u; i != 4u; ++i, slot += 4u) {
-        func_08A76AAC(game, address_of(temporary), 0x08CF6ED8u);
+        func_08A76AAC(game, address_of(temporary), &g_08CF6ED8);
         if (slot != address_of(temporary)) gt_core_holder_reset(game, slot, temporary);
         gt_core_holder_destroy(game, &temporary);
     }
@@ -171,7 +176,7 @@ GT_FUNCTION(0x0897D76Cu, func_0897D76C, Void, (Game &game, Ptr<Object_0897D76C> 
     const u32 source = a1;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CB8E48u;
+    self->f0 = methods_08CB8E48;
     const Ptr<Object_0897D76C_matrix> matrix = address_of(self->f14);
     for (u32 column = 0u; column < 3u; ++column) {
         for (u32 row = 0u; row < 3u; ++row) {
@@ -188,7 +193,7 @@ GT_FUNCTION(0x0897E0ACu, func_0897E0AC, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
     const u32 set_text = table->f108;
-    func_08B85EB8(game, &text, 0x08CA334Cu, frame.at(1u));
+    func_08B85EB8(game, &text, text_08CA334C, frame.at(1u));
     call_address(game, set_text, {object, address_of(text)});
     release_text_342(game.rt, game.ctx, address_of(text), frame.at(0u));
     const Ptr<Object_08808D54> handle = func_08A76A94(game);
@@ -196,13 +201,13 @@ GT_FUNCTION(0x0897E0ACu, func_0897E0AC, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, 0x08CF6F14u, 0x0897E00Cu);
-    func_08B87108(game, object, 0x08CA3358u, 0x0897DC1Cu);
-    func_08B87108(game, object, 0x08CA3360u, 0x0897DCECu);
-    func_08B87108(game, object, 0x08CA336Cu, 0x0897DDBCu);
-    func_08B87108(game, object, 0x08CA3374u, 0x0897DE4Cu);
-    func_08B87108(game, object, 0x08CA337Cu, 0x0897DEDCu);
-    return func_08B87108(game, object, 0x08CA3384u, 0x0897DB90u);
+    func_08B8850C(game, object, &g_08CF6F14, 0x0897E00Cu);
+    func_08B87108(game, object, text_08CA3358, 0x0897DC1Cu);
+    func_08B87108(game, object, text_08CA3360, 0x0897DCECu);
+    func_08B87108(game, object, text_08CA336C, 0x0897DDBCu);
+    func_08B87108(game, object, text_08CA3374, 0x0897DE4Cu);
+    func_08B87108(game, object, text_08CA337C, 0x0897DEDCu);
+    return func_08B87108(game, object, text_08CA3384, 0x0897DB90u);
 }
 
 // Asks 0x089BD4DC about a0 and, when it answers non-null, continues in 0x089A2BF8(answer, a0).

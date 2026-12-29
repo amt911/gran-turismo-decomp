@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8D.hpp"
+#include "gt/globals/08CA8.hpp"
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089F.hpp"
@@ -37,9 +42,9 @@ GT_FUNCTION(0x089FC944u, func_089FC944, Word, (Game &game, u32 initialize, u32 p
     GT_FRAME(0x20u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08A92114(game, 0x08CF5B74u, 0x08CA8720u, 0x6Cu, 0x089FC8D0u, 0x089FD2B4u, 0x089FC8F4u);
-    func_0897D534(game, 0x08CF5B64u, 0x08CA8720u, 0x089FD478u, 0x089FD434u);
-    return register_constant_080(game, 0x08C0ECD0u, 0x08CF5B90u, 0x08CA8730u, frame.at(0u), 0x08CF5B64u, 0x08C8DAFCu);
+    func_08A92114(game, &g_08CF5B74, text_08CA8720, 0x6Cu, 0x089FC8D0u, 0x089FD2B4u, 0x089FC8F4u);
+    func_0897D534(game, &g_08CF5B64, text_08CA8720, 0x089FD478u, 0x089FD434u);
+    return register_constant_080(game, 0x08C0ECD0u, data_08CF5B90, text_08CA8730, frame.at(0u), &g_08CF5B64, method_08C8DAFC);
 }
 
 // (initialize, priority): static initialiser, run for (1, 0xFFFF). Registers one class and two entries under it.
@@ -47,10 +52,10 @@ GT_FUNCTION(0x089FE61Cu, func_089FE61C, Word, (Game &game, u32 initialize, u32 p
     GT_FRAME(0x20u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08A92114(game, 0x08CF5BF4u, 0x08CA88BCu, 0x140u, 0x089FE428u, 0x089FEAD8u, 0x089FE44Cu);
-    func_0897D534(game, 0x08CF5BE4u, 0x08CA88BCu, 0x089FEC9Cu, 0x089FEC58u);
-    register_constant_080(game, 0x08C0EE7Cu, 0x08CF5C20u, 0x08CA88C4u, frame.at(8u), 0x08CF5BE4u, 0x08C8DB44u);
-    return register_constant_080(game, 0x08C0EE7Cu, 0x08CF5C10u, 0x08CA88D0u, frame.at(0u), 0x08CF5BE4u, 0x08C8DB3Cu);
+    func_08A92114(game, &g_08CF5BF4, text_08CA88BC, 0x140u, 0x089FE428u, 0x089FEAD8u, 0x089FE44Cu);
+    func_0897D534(game, &g_08CF5BE4, text_08CA88BC, 0x089FEC9Cu, 0x089FEC58u);
+    register_constant_080(game, 0x08C0EE7Cu, data_08CF5C20, text_08CA88C4, frame.at(8u), &g_08CF5BE4, method_08C8DB44);
+    return register_constant_080(game, 0x08C0EE7Cu, data_08CF5C10, text_08CA88D0, frame.at(0u), &g_08CF5BE4, method_08C8DB3C);
 }
 
 // (initialize, priority): static initialiser, run for (1, 0xFFFF). Registers one class and three entries under it.
@@ -58,11 +63,11 @@ GT_FUNCTION(0x089FF260u, func_089FF260, Word, (Game &game, u32 initialize, u32 p
     GT_FRAME(0x30u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08A92114(game, 0x08CF5C5Cu, 0x08CA89B0u, 0x9Cu, 0x089FF13Cu, 0x08A001C8u, 0x089FF160u);
-    func_0897D534(game, 0x08CF5C4Cu, 0x08CA89B0u, 0x089FFFF0u, 0x089FFFACu);
-    register_constant_080(game, 0x08C0EF64u, 0x08CF5C98u, 0x08CA89C0u, frame.at(0x10u), 0x08CF5C4Cu, 0x08C8DB6Cu);
-    register_constant_080(game, 0x08C0EF64u, 0x08CF5C88u, 0x08CA89CCu, frame.at(8u), 0x08CF5C4Cu, 0x08C8DB64u);
-    return register_constant_080(game, 0x08C0EF64u, 0x08CF5C78u, 0x08CA89D8u, frame.at(0u), 0x08CF5C4Cu, 0x08C8DB5Cu);
+    func_08A92114(game, &g_08CF5C5C, text_08CA89B0, 0x9Cu, 0x089FF13Cu, 0x08A001C8u, 0x089FF160u);
+    func_0897D534(game, &g_08CF5C4C, text_08CA89B0, 0x089FFFF0u, 0x089FFFACu);
+    register_constant_080(game, 0x08C0EF64u, data_08CF5C98, text_08CA89C0, frame.at(0x10u), &g_08CF5C4C, method_08C8DB6C);
+    register_constant_080(game, 0x08C0EF64u, data_08CF5C88, text_08CA89CC, frame.at(8u), &g_08CF5C4C, method_08C8DB64);
+    return register_constant_080(game, 0x08C0EF64u, data_08CF5C78, text_08CA89D8, frame.at(0u), &g_08CF5C4C, method_08C8DB5C);
 }
 
 // out = holder to assign, which = selector 1 or 2, source = array of object pointers. Selector 1 builds one value from
@@ -83,14 +88,14 @@ GT_FUNCTION(0x08A1F5D4u, MAX_LAPTIME1000_LoadLatinFont, Void, (Game &game, u32 o
     };
     if (which == 1u) {
         if (!fetch(source->f0, address_of(local_C))) return;
-        const u32 built = func_08A4D2D4(game, word(game, 0x08CF68E8u), local_C, 0u);
+        const u32 built = func_08A4D2D4(game, g_08CF68E8, local_C, 0u);
         adhoc_new_bool_object(game, address_of(local_8), built);
         const u32 held = local_8;
         if (out != address_of(local_8)) gt_core_holder_reset(game, out, held);
         gt_core_holder_destroy(game, &local_8);
         const u32 pointer = local_C;
         const u32 block = pointer - 0xCu;
-        if (block == 0x08D74FD0u) return;
+        if (block == &g_08D74FD0) return;
         const u32 freed = func_08B60804(game, pointer - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(freed) > 0) return;
         func_08B8542C(game, block);
@@ -99,20 +104,20 @@ GT_FUNCTION(0x08A1F5D4u, MAX_LAPTIME1000_LoadLatinFont, Void, (Game &game, u32 o
     if (which != 2u) return;
     if (!fetch(source->f0, address_of(local_C))) return;
     if (!fetch(source->f4, frame.at(0x10u))) return;
-    const u32 built = func_08A4D2D4(game, word(game, 0x08CF68E8u), local_C, word(game, frame.at(0x10u)));
+    const u32 built = func_08A4D2D4(game, g_08CF68E8, local_C, word(game, frame.at(0x10u)));
     adhoc_new_bool_object(game, address_of(local_4), built);
     const u32 held = local_4;
     if (out != address_of(local_4)) gt_core_holder_reset(game, out, held);
     gt_core_holder_destroy(game, &local_4);
     u32 pointer = word(game, frame.at(0x10u));
-    u32 last = 0x08D74FD0u;
-    if (pointer - 0xCu != 0x08D74FD0u) {
+    u32 last = &g_08D74FD0;
+    if (pointer - 0xCu != &g_08D74FD0) {
         last = func_08B60804(game, pointer - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(last) <= 0) func_08B8542C(game, pointer - 0xCu);
     }
     pointer = local_C;
     const u32 block = pointer - 0xCu;
-    if (block == 0x08D74FD0u) return;
+    if (block == &g_08D74FD0) return;
     const u32 freed = func_08B60804(game, pointer - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(freed) > 0) return;
     func_08B8542C(game, block);

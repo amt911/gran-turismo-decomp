@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088C41AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/functions/088C.hpp"
 #include "gt/functions/08AF.hpp"
@@ -20,9 +21,9 @@ GT_FUNCTION(0x088C9630u, func_088C9630, Void, (Game &game, Ptr<Object_088C9630> 
     self->f18 = 0u;
     if (value == 0u) return;
     self->f18 = value;
-    self->f1C = func_08AF6EA8(game, value, 0x08CA0A7Cu);
-    self->f20 = func_08AF6EA8(game, self->f18, 0x08CA0A8Cu);
-    self->f24 = func_08AF6EA8(game, self->f18, 0x08CA0AA0u);
+    self->f1C = func_08AF6EA8(game, value, text_08CA0A7C);
+    self->f20 = func_08AF6EA8(game, self->f18, text_08CA0A8C);
+    self->f24 = func_08AF6EA8(game, self->f18, text_08CA0AA0);
 }
 
 } // namespace gt::game

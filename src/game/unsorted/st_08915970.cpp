@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08915970 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0891.hpp"
@@ -76,28 +80,28 @@ GT_FUNCTION(0x089185DCu, func_089185DC, Void, (Game &game, Ptr<Object_0888E77C_2
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        object->f0 = 0x08CC58E0u;
+        object->f0 = pointer_cast<Object_0888E77C_2_0>(methods_08CC58E0);
         const Ptr<Object_0891FC34_3> sub = object->f8[0u];
         if (sub != 0u) {
-            sub->f2174.f0 = 0x08CC5950u;
-            sub->f216C = 0x08CC2760u;
-            sub->f2160.f4 = 0x08CC5978u;
-            sub->f2160.f0 = 0x08CBF428u;
-            sub->f2010.f0 = 0x08CC5990u;
+            sub->f2174.f0 = methods_08CC5950;
+            sub->f216C = methods_08CC2760;
+            sub->f2160.f4 = methods_08CC5978;
+            sub->f2160.f0 = methods_08CBF428;
+            sub->f2010.f0 = methods_08CC5990;
             func_08925AE4(game, address_of(sub->f2010));
             func_08925B48(game, address_of(sub->f1FD4));
             func_0891C6B0(game, address_of(sub->f1D30));
             func_0891A724(game, address_of(sub->f1B20));
-            sub->f1920.f0 = 0x08CC5B40u;
+            sub->f1920.f0 = methods_08CC5B40;
             func_08925FF8(game, address_of(sub->f1920.f0));
-            sub->f1720 = 0x08CC6020u;
+            sub->f1720 = methods_08CC6020;
             func_08925FF8(game, address_of(sub->f1720));
-            sub->f1520 = 0x08CC59D0u;
+            sub->f1520 = methods_08CC59D0;
             func_08925FF8(game, address_of(sub->f1520));
-            sub->f1320 = 0x08CC5A28u;
+            sub->f1320 = methods_08CC5A28;
             func_08925FF8(game, address_of(sub->f1320));
             func_0891A344(game, address_of(sub->fF00));
-            sub->fD00.f0 = 0x08CC5D18u;
+            sub->fD00.f0 = methods_08CC5D18;
             func_08925FF8(game, address_of(sub->fD00.f0));
             func_0891A5B8(game, address_of(sub->fB00));
             func_0891A4C4(game, address_of(sub->f900));
@@ -107,8 +111,8 @@ GT_FUNCTION(0x089185DCu, func_089185DC, Void, (Game &game, Ptr<Object_0888E77C_2
             func_08B64654(game, sub);
             object->f8[0u] = 0u;
         }
-        object->f1C.f0 = 0x08CC5A80u;
-        object->f0 = 0x08CC5A98u;
+        object->f1C.f0 = pointer_cast<Object_08867DE8_2_0>(methods_08CC5A80);
+        object->f0 = pointer_cast<Object_0888E77C_2_0>(methods_08CC5A98);
         object->f8[1u] = 0u;
     }
     func_08B64654(game, object);
@@ -119,28 +123,28 @@ GT_FUNCTION(0x089185DCu, func_089185DC, Void, (Game &game, Ptr<Object_0888E77C_2
 GT_FUNCTION(0x08918998u, func_08918998, Word, (Game &game, Ptr<Object_0888E77C_2> object)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    object->f0 = 0x08CC58E0u;
+    object->f0 = pointer_cast<Object_0888E77C_2_0>(methods_08CC58E0);
     const Ptr<Object_0891FC34_3> sub = object->f8[0u];
     if (sub != 0u) {
-        sub->f2174.f0 = 0x08CC5950u;
-        sub->f216C = 0x08CC2760u;
-        sub->f2160.f4 = 0x08CC5978u;
-        sub->f2160.f0 = 0x08CBF428u;
-        sub->f2010.f0 = 0x08CC5990u;
+        sub->f2174.f0 = methods_08CC5950;
+        sub->f216C = methods_08CC2760;
+        sub->f2160.f4 = methods_08CC5978;
+        sub->f2160.f0 = methods_08CBF428;
+        sub->f2010.f0 = methods_08CC5990;
         func_08925AE4(game, address_of(sub->f2010));
         func_08925B48(game, address_of(sub->f1FD4));
         func_0891C6B0(game, address_of(sub->f1D30));
         func_0891A724(game, address_of(sub->f1B20));
-        sub->f1920.f0 = 0x08CC5B40u;
+        sub->f1920.f0 = methods_08CC5B40;
         func_08925FF8(game, address_of(sub->f1920.f0));
-        sub->f1720 = 0x08CC6020u;
+        sub->f1720 = methods_08CC6020;
         func_08925FF8(game, address_of(sub->f1720));
-        sub->f1520 = 0x08CC59D0u;
+        sub->f1520 = methods_08CC59D0;
         func_08925FF8(game, address_of(sub->f1520));
-        sub->f1320 = 0x08CC5A28u;
+        sub->f1320 = methods_08CC5A28;
         func_08925FF8(game, address_of(sub->f1320));
         func_0891A344(game, address_of(sub->fF00));
-        sub->fD00.f0 = 0x08CC5D18u;
+        sub->fD00.f0 = methods_08CC5D18;
         func_08925FF8(game, address_of(sub->fD00.f0));
         func_0891A5B8(game, address_of(sub->fB00));
         func_0891A4C4(game, address_of(sub->f900));
@@ -150,10 +154,10 @@ GT_FUNCTION(0x08918998u, func_08918998, Word, (Game &game, Ptr<Object_0888E77C_2
         func_08B64654(game, sub);
         object->f8[0u] = 0u;
     }
-    object->f0 = 0x08CC5A98u;
-    object->f1C.f0 = 0x08CC5A80u;
+    object->f0 = pointer_cast<Object_0888E77C_2_0>(methods_08CC5A98);
+    object->f1C.f0 = pointer_cast<Object_08867DE8_2_0>(methods_08CC5A80);
     object->f8[1u] = 0u;
-    return 0x08CC5A98u;
+    return methods_08CC5A98;
 }
 
 // Calls the object's virtual at vtable + 0x44, sets the byte at +0x3FC to 1 and clears the words at +0x404 and +0x40C;

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/08BD.hpp"
 #include "gt/types/shared.hpp"
@@ -58,7 +59,7 @@ void clamp_step_void(Game &game, u32 limits, u32 p) {
 // func_0886FCA4 / func_0887172C (value at this + 0xC, holder at this + 0x10) and func_0887AD7C / func_0887C644 (value at this + 4, holder at this + 8): see release_and_reset.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null holder (no call, the words stay; the final table store and v0 are the same); a set holder is taken.
 GT_FUNCTION(0x0886FCA4u, func_0886FCA4, Word, (Game &game, Ptr<Object_0886F85C> self)) {
-    self->f0 = 0x08CBF868u;
+    self->f0 = methods_08CBF868;
     const u32 holder = self->f10;
     if (holder != 0u) {
         {
@@ -68,12 +69,12 @@ GT_FUNCTION(0x0886FCA4u, func_0886FCA4, Word, (Game &game, Ptr<Object_0886F85C> 
         self->fC = 0u;
         self->f10 = 0u;
     }
-    self->f0 = 0x08CBF428u;
-    return 0x08CBF428u;
+    self->f0 = methods_08CBF428;
+    return methods_08CBF428;
 }
 
 GT_FUNCTION(0x0887172Cu, func_0887172C, Word, (Game &game, Ptr<Object_08871338> self)) {
-    self->f0 = 0x08CBF9A0u;
+    self->f0 = methods_08CBF9A0;
     const Ptr<u32> holder = self->f10;
     if (holder != 0u) {
         {
@@ -83,12 +84,12 @@ GT_FUNCTION(0x0887172Cu, func_0887172C, Word, (Game &game, Ptr<Object_08871338> 
         self->fC = 0u;
         self->f10 = 0u;
     }
-    self->f0 = 0x08CBF428u;
-    return 0x08CBF428u;
+    self->f0 = methods_08CBF428;
+    return methods_08CBF428;
 }
 
 GT_FUNCTION(0x0887AD7Cu, func_0887AD7C, Word, (Game &game, Ptr<Object_08869D28_1> self)) {
-    self->f0 = 0x08CBFDA8u;
+    self->f0 = methods_08CBFDA8;
     const Ptr<u32> holder = self->f8;
     if (holder != 0u) {
         {
@@ -98,12 +99,12 @@ GT_FUNCTION(0x0887AD7Cu, func_0887AD7C, Word, (Game &game, Ptr<Object_08869D28_1
         self->f4 = 0u;
         self->f8 = 0u;
     }
-    self->f0 = 0x08CBFDE8u;
-    return 0x08CBFDE8u;
+    self->f0 = methods_08CBFDE8;
+    return methods_08CBFDE8;
 }
 
 GT_FUNCTION(0x0887C644u, func_0887C644, Word, (Game &game, Ptr<Object_0887C4B4> self)) {
-    self->f0 = 0x08CBFE88u;
+    self->f0 = methods_08CBFE88;
     const Ptr<u32> holder = self->f8;
     if (holder != 0u) {
         {
@@ -113,8 +114,8 @@ GT_FUNCTION(0x0887C644u, func_0887C644, Word, (Game &game, Ptr<Object_0887C4B4> 
         self->f4 = 0u;
         self->f8 = 0u;
     }
-    self->f0 = 0x08CBFEB0u;
-    return 0x08CBFEB0u;
+    self->f0 = methods_08CBFEB0;
+    return methods_08CBFEB0;
 }
 
 // func_0890AFC0(this): when the holder this[1] is set, vtable[0](holder, this[0]) and both words cleared. v0 = the call's result (untouched without a holder).

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CFF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/shared.hpp"
@@ -32,11 +34,11 @@ GT_FUNCTION(0x08AD5098u, func_08AD5098, Word, (Game &game, Ptr<Object_08AC94B8_1
         const u32 t0 = bits(source->f0[0u].fC);
         const u32 a0 = bits(source->f0[0u].f10);
         const u32 a1 = source->f0[0u].f0;
-        put(game, 0x08D4057Cu, a0);
-        put(game, 0x08D40570u, a2);
-        put(game, 0x08D40574u, a3);
-        put(game, 0x08D40578u, t0);
-        put(game, 0x08D4056Cu, a1);
+        g_08D4057C = a0;
+        g_08D40570 = a2;
+        g_08D40574 = a3;
+        g_08D40578 = t0;
+        g_08D4056C = a1;
         func_08AB9CB0(game);
         const u32 kind = source->f0[0u].f0;
         u32 setting = 0u;
@@ -68,7 +70,7 @@ GT_FUNCTION(0x08AD5098u, func_08AD5098, Word, (Game &game, Ptr<Object_08AC94B8_1
         return 1u;
     }
     u32 from = source;
-    Ptr<Object_08AD5098_to> to = 0x08D404E4u;
+    Ptr<Object_08AD5098_to> to = &g_08D404E4;
     const u32 limit = source + 0x80u;
     do {
         const u32 w0 = word(game, from);
@@ -93,7 +95,7 @@ GT_FUNCTION(0x08AD5098u, func_08AD5098, Word, (Game &game, Ptr<Object_08AC94B8_1
         const float scale = source->f0[0u].f10;
         const u32 view = index;
         ++index;
-        const u32 result = func_08AD45C4(game, 0x08CFFE40u, view, enabled, level, scale);
+        const u32 result = func_08AD45C4(game, &g_08CFFE40, view, enabled, level, scale);
         returned = result;
         ++source;
     } while (index != 2u);

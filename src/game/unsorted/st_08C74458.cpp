@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C74458 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
@@ -24,7 +26,7 @@ GT_FUNCTION(0x08C74458u, func_08C74458, Word, (Game &game, Ptr<Object_08C74458> 
     u32 terminator;
     if (length == 1u) {
         const u32 only_byte = string->fC.f0[0u];
-        terminator = u8_at(game, 0x08CDBE28u);
+        terminator = g_08CDBE28;
         area->f0[0u] = only_byte;
         length = string->f0;
     } else {
@@ -32,7 +34,7 @@ GT_FUNCTION(0x08C74458u, func_08C74458, Word, (Game &game, Ptr<Object_08C74458> 
             gt_libc_memcpy(game, area, address_of(string->fC.f0[0u]), length);
             length = string->f0;
         }
-        terminator = u8_at(game, 0x08CDBE28u);
+        terminator = g_08CDBE28;
     }
     block->f0 = length;
     block->f8 = 0u;
@@ -55,7 +57,7 @@ GT_FUNCTION(0x08C75840u, func_08C75840, Void, (Game &game, Ptr<Object_08C75840> 
     const u32 wanted = requested < length ? length : requested;
     const Ptr<Object_0880D054_2> block = func_08C74458(game, data - 0xCu, frame.at(0u), wanted - length);
     const Ptr<Object_08C75840_header> header = string->f0 - 0xCu;
-    if (header != 0x08D77498u) {
+    if (header != &g_08D77498) {
         if (signed_of(func_08B60804(game, address_of(header->f8), 0xFFFFFFFFu)) <= 0) {
             func_08C74884(game, header);
         }
@@ -81,7 +83,7 @@ GT_FUNCTION(0x08C758FCu, func_08C758FC, Word, (Game &game, Ptr<Object_08C758FC> 
     const Ptr<u8> block = string->f0;
     put(game, block - 4u, 0u);
     put(game, block - 0xCu, new_length);
-    block[new_length] = u8_at(game, 0x08CDBE28u);
+    block[new_length] = g_08CDBE28;
     return 0x08CE0000u;
 }
 

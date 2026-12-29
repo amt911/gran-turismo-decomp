@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088A3F70 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC2.hpp"
+#include "gt/globals/08CC4.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
@@ -18,14 +20,14 @@ using namespace structured;
 static u32 build_blend_726(Game &game, u32 self, u32 first, u32 second, float weight) {
     const u32 from = first != 0u ? first : second;
     const u32 to = second != 0u ? second : first;
-    put(game, self, 0x08CC2C68u);
+    put(game, self, methods_08CC2C68);
     put(game, self + 0x18u, to != 0u ? to + 0xACu : 0u);
     put(game, self + 4u, from);
     put_float(game, self + 0xCu, 1.0f - weight);
     put_float(game, self + 0x10u, weight);
-    put(game, self + 0x14u, 0x08CC4110u);
+    put(game, self + 0x14u, methods_08CC4110);
     put(game, self + 8u, to);
-    return 0x08CC4110u;
+    return methods_08CC4110;
 }
 
 // Passes the question to the object at +0x18 of a0, or answers 0.0 without one.

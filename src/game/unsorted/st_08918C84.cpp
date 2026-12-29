@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08918C84 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/0891.hpp"
@@ -59,14 +62,14 @@ GT_FUNCTION(0x0891A3C8u, func_0891A3C8, Void, (Game &game, Ptr<Object_08918B40> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0891A698> owned = self->f204;
-        self->f0 = 0x08CC5AE8u;
+        self->f0 = methods_08CC5AE8;
         if (owned != 0u) {
             const Ptr<Object_0891A2C0_vt> table = owned->f0;
             low_word_before(game, table);
             call_address(game, table->f4, {owned});
             self->f204 = 0u;
         }
-        constexpr u32 base_table = 0x08CC6130u;
+        constexpr u32 base_table = methods_08CC6130;
         for (const u32 offset : {0x20Cu, 0x3CCu, 0x3A0u, 0x374u, 0x348u, 0x31Cu, 0x2F0u, 0x2C4u, 0x294u, 0x268u, 0x238u}) {
             put(game, self + offset, base_table);
         }
@@ -174,7 +177,7 @@ GT_FUNCTION(0x0891C920u, func_0891C920, Word, (Game &game, Ptr<Object_0891C614> 
 GT_FUNCTION(0x0891FD68u, func_0891FD68, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
     {
         GT_FRAME(0x20u);
-        self->f0 = 0x08CC5DC8u;
+        self->f0 = pointer_cast<Object_0891C64C_table>(methods_08CC5DC8);
         for (u32 index = 0u; index < 13u; ++index) {
             const Ptr<Object_0891FD68_slot> slot = address_of(self->f250[index]);
             const Ptr<Object_0891FD68_object> object = slot->f0;
@@ -215,15 +218,15 @@ GT_FUNCTION(0x089202E4u, func_089202E4, Float, (Game &game, Ptr<Object_089202E4>
     if (call_virtual(game, pad, 0x28u, {pad, 0x1Cu}).v0 != 0u) self->f10 = 1u;
     if (call_virtual(game, pad, 0x28u, {pad, 0x19u}).v0 != 0u) self->f10 = 0u;
     if (self->f10 != 0u) steering = self->fC;
-    if (u8_at(game, 0x08CF28A0u) != 0u) steering = 0.0f;
+    if (g_08CF28A0 != 0u) steering = 0.0f;
     return steering;
 }
 
 // Reads the pad that 0x089260EC gives for +8 of the object and passes on to 0x089202A0 its virtual +0x10, -pi/3, the signed
 // pi/3 of its buttons 8 / 0x10, and its virtual +0x14. The pi/3 constant at 0x08CF2898 is set up on first use.
 GT_FUNCTION(0x0892052Cu, func_0892052C, Float, (Game &game, Ptr<Object_0892020C> self)) {
-    constexpr Ptr<s8> guard = 0x08CF2890u;
-    constexpr Ptr<float> limit = 0x08CF2898u;
+    constexpr Ptr<s8> guard = table_08CF2890;
+    constexpr Ptr<float> limit = table_08CF2898;
     float first_axis, negative_limit, turn = 0.0f, second_axis;
     {
         GT_FRAME(0x20u);

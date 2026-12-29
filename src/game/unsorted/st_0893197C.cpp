@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0893197C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8B.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/shared.hpp"
@@ -24,7 +26,7 @@ using namespace st_0893197C;
 
 // Returns the signed byte at `index` (argument 1) of the table at 0x08C8B25C.
 GT_FUNCTION(0x0893197Cu, func_0893197C, Word, (Game &game, u32, u32 index)) {
-    return static_cast<u32>(s8_at(game, 0x08C8B25Cu + index));
+    return static_cast<u32>(table_08C8B25C[index]);
 }
 
 // Returns byte `index` (argument 1) of the array at +0x78 of the data at object+4, or 0 for an index of 16 or more.
@@ -77,7 +79,7 @@ GT_FUNCTION(0x08933868u, func_08933868, Word, (Game &game, Ptr<Object_08933868> 
 
 // Takes the block held by the global at 0x08CF2968, clears the global and passes the block on to 0x08B64654.
 GT_FUNCTION(0x0893388Cu, func_0893388C, Void, (Game &game)) {
-    const Ptr<Object_0893388C_global> global = 0x08CF2968u;
+    const Ptr<Object_0893388C_global> global = &g_08CF2968;
     const u32 block = global->f0;
     global->f0 = 0u;
       // the high half of the global's address

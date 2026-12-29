@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0881D994 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C98.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
@@ -22,7 +23,7 @@ namespace {
 static u32 engine_of_005(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 reference) {
     call(rt, ctx, 0x0881BD98u, {holder, reference});
     const u32 collection = word(rt, holder);
-    if (collection == 0u) call(rt, ctx, guest::null_object_check, {0x08C98F48u});
+    if (collection == 0u) call(rt, ctx, guest::null_object_check, {text_08C98F48});
     const u32 engine = call(rt, ctx, 0x0881B068u, {collection});
     call(rt, ctx, guest::holder_destroy, {holder});
     return engine;

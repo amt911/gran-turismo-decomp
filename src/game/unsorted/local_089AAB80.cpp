@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF4.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/shared.hpp"
@@ -54,12 +55,12 @@ GT_FUNCTION(0x089AAB80u, func_089AAB80, Void, (Game &game, Ptr<Object_089AA48C> 
     local_4 = y_new;
     local_0 = x_new;
     func_089A8A78(game, pointer_cast<Object_08809BB0_1>(object), &local_0, &local_4);
-    gt_libc_page_heap_heap_lock(game, 0x08CF4A2Cu);
+    gt_libc_page_heap_heap_lock(game, data_08CF4A2C);
     const float fy = local_4;
     const float fx = local_0;
     object->fE8 = fy;
     object->fE4 = fx;
-    gt_libc_page_heap_heap_unlock(game, 0x08CF4A2Cu);
+    gt_libc_page_heap_heap_unlock(game, data_08CF4A2C);
 }
 
 // Moves the 0x20-byte elements from source up to self+4 down to destination (copying each with func_089641C4 and its +0x10 word),

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B9ED30 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC0.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/08BB.hpp"
@@ -26,7 +30,7 @@ using namespace structured;
 GT_FUNCTION(0x08B9ED30u, func_08B9ED30, Word, (Game &game, Ptr<Object_08B9C388> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C388> copy = static_cast<u32>(func_08B62344(game, 0x20u));
-    copy->f0 = 0x08CC05F8u;
+    copy->f0 = pointer_cast<Object_08B9F2AC_table>(methods_08CC05F8);
     // All fields are read before the first is written: the new block may overlap the source.
     const u32 last_field = source->f1C;
     u32 fields[6];
@@ -67,7 +71,7 @@ GT_FUNCTION(0x08BA9710u, func_08BA9710, Void, (Game &game, Ptr<Object_08BA9710> 
 GT_FUNCTION(0x08BB9A54u, func_08BB9A54, Word, (Game &game, Ptr<Object_08BB9A54> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BB9A54> object = static_cast<u32>(func_08B62344(game, 0x14u));
-    object->f0 = 0x08CC3D88u;
+    object->f0 = pointer_cast<Object_08BB9B04_table>(methods_08CC3D88);
     const u32 field_10 = source->f10;
     const u32 field_4 = source->f4;
     const u32 field_8 = source->f8;
@@ -84,7 +88,7 @@ GT_FUNCTION(0x08BB9A54u, func_08BB9A54, Word, (Game &game, Ptr<Object_08BB9A54> 
 GT_FUNCTION(0x08BC3D94u, func_08BC3D94, Word, (Game &game, u32, Ptr<Object_08BC3D94_1> slot, Ptr<Object_08BC3D94_2> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBDDBC> object = static_cast<u32>(func_08B62344(game, 0x18u));
-    object->f0 = 0x08CC4970u;
+    object->f0 = pointer_cast<Object_08BC3D94_vtable>(methods_08CC4970);
     const u32 first_word = source->f0;
     const u32 second_word = source->f4;
     const u32 fifth_word = source->f10;
@@ -160,7 +164,7 @@ GT_FUNCTION(0x08BC728Cu, func_08BC728C, Void, (Game &game, Ptr<Object_08BC728C> 
         retain_block(game, counted);
         const Ptr<Object_08BC1FE8> block = static_cast<u32>(func_08B62344(game, 0x18u));
         block->f4 = 1u;
-        block->f0 = 0x08CC52B8u;
+        block->f0 = methods_08CC52B8;
         block->f8 = 1u;
         block->fC = handle;
         block->f10 = target;

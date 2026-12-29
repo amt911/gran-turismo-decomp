@@ -1,6 +1,11 @@
 // Adhoc natives that return text: spec-database labels, the system's nickname and language, unit
 // keywords, money strings, Object.toString. Each builds a std::string (from a C string or a buffer the
 // engine fills on the guest stack) and returns it as an Adhoc string (src/game/adhoc/value.cpp).
+#include "gt/globals/08C88.hpp"
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08C9C.hpp"
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/08A2.hpp"
 #include "gt/types/08A7.hpp"
@@ -36,9 +41,9 @@ constexpr u32 kHolderDestroy = 0x08A5B9ECu;
 constexpr u32 kLabelBytes = 0x100u;
 constexpr u32 kNullObjectCheck = 0x08A5BB7Cu;
 constexpr u32 kStringFromCString = 0x08B85EB8u;
-constexpr u32 kNoSuchCar = 0x08C8821Cu;         // "no such car" (MSpecDB)
-constexpr u32 kNoSuchCarParameter = 0x08C88F94u; // "no such car" (MCarParameter's copy)
-constexpr u32 kNoSuchCourse = 0x08C88440u;       // "no such course"
+constexpr u32 kNoSuchCar = &g_08C8821C;         // "no such car" (MSpecDB)
+constexpr u32 kNoSuchCarParameter = text_08C88F94; // "no such car" (MCarParameter's copy)
+constexpr u32 kNoSuchCourse = text_08C88440;       // "no such course"
 [[maybe_unused]] constexpr u32 kLabelOfCode = 0x0892FFE0u;      // (u64 code, char *buffer, size): car/course label
 [[maybe_unused]] constexpr u32 kShortNameOfCode = 0x08930A9Cu;  // (u64 code, char *buffer, size): car short name
 [[maybe_unused]] constexpr u32 kCarCode = 0x0883B848u;          // (argv) -> 64-bit car code
@@ -48,20 +53,20 @@ constexpr u32 kStringClass = 0x08A6BF34u;      // () -> Adhoc's string class
 [[maybe_unused]] constexpr u32 kCarParameterCore = 0x08854678u;
 [[maybe_unused]] constexpr u32 kCarParameterCarCode = 0x088A5EE0u;  // (engine object) -> 64-bit car code
 [[maybe_unused]] constexpr u32 kTunerName = 0x0883B7F8u;        // (argc, argv) -> const char *
-constexpr u32 kTunerFormat = 0x08C9C49Cu;      // "tuner_%s"
-constexpr u32 kTunerLabelFormat = 0x08C9C478u; // "%s"
+constexpr u32 kTunerFormat = text_08C9C49C;      // "tuner_%s"
+constexpr u32 kTunerLabelFormat = text_08C9C478; // "%s"
 [[maybe_unused]] constexpr u32 kLanguageName = 0x08B49634u;     // (language) -> const char *
-constexpr u32 kCurrentLanguage = 0x08D69524u;
+constexpr u32 kCurrentLanguage = &g_08D69524;
 [[maybe_unused]] constexpr u32 kSystemParamString = 0x08B2ED6Cu;  // thunk to sceUtilityGetSystemParamString(id, buf, size)
 constexpr u32 kNicknameParam = 1u;
-constexpr u32 kDefaultNickname = 0x08C8E644u;
+constexpr u32 kDefaultNickname = data_08C8E644;
 [[maybe_unused]] constexpr u32 kVersionBranch = 0x08ABD9B8u;    // () -> const char *
 [[maybe_unused]] constexpr u32 kProductNumberShort = 0x08ABDC6Cu;  // () -> const char *
-constexpr u32 kLengthUnit = 0x08D6950Cu;       // the chosen length unit (index)
-constexpr u32 kPowerUnit = 0x08D69510u;        // the chosen power unit (index)
-constexpr u32 kCourseLengthKeywords = 0x08CDEBBCu;  // const char *[unit]
-constexpr u32 kCourseHeightKeywords = 0x08CDEBB0u;
-constexpr u32 kPowerKeywords = 0x08CDEBD8u;
+constexpr u32 kLengthUnit = &g_08D6950C;       // the chosen length unit (index)
+constexpr u32 kPowerUnit = data_08D69510;        // the chosen power unit (index)
+constexpr u32 kCourseLengthKeywords = data_08CDEBBC;  // const char *[unit]
+constexpr u32 kCourseHeightKeywords = data_08CDEBB0;
+constexpr u32 kPowerKeywords = data_08CDEBD8;
 [[maybe_unused]] constexpr u32 kMoneyString = 0x08ABE53Cu;      // (u64 amount, char *buffer, size)
 constexpr u32 kToLongSlot = 0x40u;            // u64 toLong(this)
 constexpr u32 kToULongSlot = 0x50u;            // u64 toULong(this)

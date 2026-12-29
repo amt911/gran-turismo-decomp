@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AB.hpp"
 #include "gt/functions/08B2.hpp"
@@ -18,7 +19,7 @@ namespace {
 // freed (0x08B61FC0), the +0x118 block too, and both words cleared. The vtable word 0x08CD63D8 is stored last (v0 = it).
 u32 destroy_entry_array(Game &game, u32 self) {
     GT_FRAME(0x40u);
-    put(game, self, 0x08CD6390u);
+    put(game, self, methods_08CD6390);
     func_08ABF6C0(game, self + 0x144u);
     func_08B28DC4(game, self + 0x11Cu);
     for (u32 index = 0u; index != 16u; ++index) {
@@ -47,8 +48,8 @@ u32 destroy_entry_array(Game &game, u32 self) {
         put(game, second, 0u);
         put(game, first, 0u);
     }
-    put(game, self, 0x08CD63D8u);
-    return 0x08CD63D8u;
+    put(game, self, methods_08CD63D8);
+    return methods_08CD63D8;
 }
 
 } // namespace

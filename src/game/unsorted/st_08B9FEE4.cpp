@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B9FEE4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/088B.hpp"
@@ -128,12 +132,12 @@ GT_FUNCTION(0x08BA3824u, func_08BA3824, Word, (Game &game, Ptr<Object_08B9BD70> 
 
 // Returns the static object at 0x08D7524C, building it (table, name) the first time, under the guard at 0x08D74FF0.
 GT_FUNCTION(0x08BA4F74u, func_08BA4F74, Word, (Game &game)) {
-    constexpr Ptr<s8> guard = 0x08D74FF0u;
-    constexpr Ptr<Object_08BA4F74_result> object = 0x08D7524Cu;
-    constexpr u32 name = 0x08D75258u;
+    constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D74FF0);
+    constexpr Ptr<Object_08BA4F74_result> object = pointer_cast<Object_08BA4F74_result>(&g_08D7524C);
+    constexpr u32 name = data_08D75258;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        object->f8 = 0x08CBF5C0u;
+        object->f8 = data_08CBF5C0;
         object->f4 = name;
         object->f0 = 0u;
         func_08B64494(game, pointer_cast<Object_08B64494>(guard));
@@ -188,7 +192,7 @@ GT_FUNCTION(0x08BA6BA4u, func_08BA6BA4, Word, (Game &game, Ptr<Object_08BA6BA4> 
     if (block == 0u) return block;
     const Ptr<Object_088737EC> object = holder->f0;
     const u32 value = source->f0;
-    block->f0 = 0x08CC1748u;
+    block->f0 = methods_08CC1748;
     block->f4 = object;
     block->f8 = object;
     block->fC = object;
@@ -209,11 +213,11 @@ GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> 
 
     const Ptr<Object_08BA616C> inner = static_cast<u32>(func_08B62344(game, 0x2Cu));
     func_088B11D4(game, pointer_cast<Object_088AFB34>(inner));
-    inner->f0 = 0x08CC1768u;
+    inner->f0 = pointer_cast<Object_08BA62A8_answer>(methods_08CC1768);
     put(game, frame.at(8u), inner);
 
     const Ptr<Object_08BA62A8> inner_block = static_cast<u32>(func_08B62344(game, 0x10u));
-    inner_block->f0 = 0x08CC1780u;
+    inner_block->f0 = methods_08CC1780;
     inner_block->f4 = 1u;
     inner_block->f8 = 1u;
     inner_block->fC = inner;
@@ -233,7 +237,7 @@ GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> 
     const Ptr<Object_08B97770> outer_block = static_cast<u32>(func_08B62344(game, 0x10u));
     outer_block->f4 = 1u;
     outer_block->fC = outer;
-    outer_block->f0 = 0x08CBFBF8u;
+    outer_block->f0 = methods_08CBFBF8;
     outer_block->f8 = 1u;
     put(game, frame.at(4u), outer_block);
     func_08B97820(game, frame.at(4u), outer == 0u ? 0u : outer + 0x20u, outer);

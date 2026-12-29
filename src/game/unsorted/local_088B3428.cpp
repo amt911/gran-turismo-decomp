@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA3.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088B.hpp"
@@ -29,16 +33,16 @@ using namespace structured;
 namespace {
 
 void pool_construct_once(Game &game) {
-    constexpr u32 kPoolGuard = 0x08D75F50u;
-    constexpr u32 kPool = 0x08D75F5Cu;
+    constexpr u32 kPoolGuard = &g_08D75F50;
+    constexpr u32 kPool = &g_08D75F5C;
     if (u8_at(game, kPoolGuard) != 0u) return;
     if (static_cast<u32>(func_08B6441C(game, kPoolGuard)) == 0u) return;
     put(game, kPool + 0x18u, 0x1001u);
-    put(game, kPool + 0xCu, 0x08D75F68u);
+    put(game, kPool + 0xCu, &g_08D75F68);
     put(game, kPool + 0x10u, 0u);
     put(game, kPool + 4u, 0u);
     put(game, kPool + 8u, 0u);
-    put(game, kPool + 0x14u, 0x08D75F68u);
+    put(game, kPool + 0x14u, &g_08D75F68);
     put(game, kPool + 0x1Cu, 0u);
     put(game, kPool + 0x20u, 0u);
     put(game, kPool + 0x24u, 0u);
@@ -48,7 +52,7 @@ void pool_construct_once(Game &game) {
 }
 
 void pool_free_block(Runtime &rt, u32 block, u32 rover) {
-    constexpr u32 kPool = 0x08D75F5Cu;
+    constexpr u32 kPool = &g_08D75F5C;
     u32 prev = rover;
     for (;;) {
         const u32 next = word(rt, prev);
@@ -80,7 +84,7 @@ void pool_free_block(Runtime &rt, u32 block, u32 rover) {
 }
 
 void string_release(Game &game, u32 data, u32 scratch) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
     const u32 rep = data - 0xCu;
     if (rep == kEmptyStringRep) return;
     if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
@@ -128,10 +132,10 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
 // built by func_088B301C(object, x, y). v0 = that call's.
 GT_FUNCTION(0x088B3428u, func_088B3428, Word, (Game &game, Ptr<Object_088984E4> self, u32 x, u32 y)) {
     u32 result = 0u;
-    constexpr u32 kPool = 0x08D75F5Cu;
+    constexpr u32 kPool = &g_08D75F5C;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
-    self->f0 = 0x08CC30D0u;
+    self->f0 = pointer_cast<Object_08898570_vtable>(methods_08CC30D0);
     self->f4 = 0u;
     pool_construct_once(game);
     u32 payload = 0u;
@@ -371,7 +375,7 @@ GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, Ptr<CarRecord> self,
 // difference when equal prefixes) to the constant at 0x08CA3958 (built with func_08B85EB8) is not copied into this[1]; the text always goes to this[2]
 // (func_08B855E0). v0 = 1 when the whole form parsed, else 0 (the string temporaries released on every path).
 GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_089861BC_1> a1)) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, holder, 8u);
     u32 cursor = a1->f0;
@@ -474,7 +478,7 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
         }
     }
     if (closed) {
-        func_08B85EB8(game, frame.at(4), 0x08CA3958u, frame.at(2));
+        func_08B85EB8(game, frame.at(4), text_08CA3958, frame.at(2));
         const Ptr<Object_08838DA8_1> parsed = holder;
         const Ptr<Object_08838DA8_1> constant = word(game, frame.at(4));
         const u32 parsed_length = word(game, parsed - 0xCu);

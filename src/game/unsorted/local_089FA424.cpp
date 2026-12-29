@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
@@ -122,7 +123,7 @@ GT_FUNCTION(0x089FA424u, func_089FA424, Void, (Game &game, Ptr<Object_089F9D80> 
                 func_089641C4(game, record, frame.at(0x40u));
                 record->f10 = word(game, frame.at(0x50u));
             }
-            release_string(game, address_of(local_C), 0x08D74FD0u, 0x08B8542Cu, frame.at(1u));
+            release_string(game, address_of(local_C), &g_08D74FD0, 0x08B8542Cu, frame.at(1u));
             gt_core_holder_destroy(game, &local_8);
         } else {
             // The original asks slot 0x7C of the element a second time for the comparison with 4.

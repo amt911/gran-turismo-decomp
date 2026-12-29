@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B07FB4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
 #include "gt/functions/08B3.hpp"
@@ -96,17 +97,17 @@ GT_FUNCTION(0x08B09660u, func_08B09660, Void, (Game &game, Ptr<u8> self, Ptr<u8>
 // equals a1 (key), runs 0x08B09298(a2, record) and answers 1; otherwise (or after) releases the lock and answers 0.
 GT_FUNCTION(0x08B09B5Cu, func_08B09B5C, Word, (Game &game, Ptr<Object_08B09B5C> object, u32 key, Ptr<Object_088D4768_1> extra)) {
     GT_FRAME(0x20u);
-    gt_libc_page_heap_heap_lock(game, 0x08D473C0u);
+    gt_libc_page_heap_heap_lock(game, &g_08D473C0);
     const Ptr<Object_08B09B5C_record> record = address_of(object->f0->fD4);
     if (record->f29 != 0u) {
         const u32 answered = func_08B09530(game, address_of(record->f0));
         if (answered == key) {
             func_08B09298(game, extra, record);
-            gt_libc_page_heap_heap_unlock(game, 0x08D473C0u);
+            gt_libc_page_heap_heap_unlock(game, &g_08D473C0);
             return 1u;
         }
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08D473C0u);
+    gt_libc_page_heap_heap_unlock(game, &g_08D473C0);
     return 0u;
 }
 

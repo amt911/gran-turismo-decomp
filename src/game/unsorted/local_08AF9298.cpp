@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08CE0.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08B7.hpp"
@@ -32,7 +35,7 @@ GT_FUNCTION(0x08B1C764u, func_08B1C764, Void, (Game &game, Ptr<Object_08B1C500> 
     {
         GT_FRAME(0x10u);
         const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        object->f0 = 0x08CD9340u;
+        object->f0 = methods_08CD9340;
         func_08B1C68C(game, object, second, 0xFFFFFFFFu, 0xFFFFFFFFu);
         func_08B34DA0(game);
     }
@@ -45,7 +48,7 @@ GT_FUNCTION(0x08B1C7E4u, func_08B1C7E4, Void, (Game &game, Ptr<Object_08B1C500> 
     {
         GT_FRAME(0x10u);
         const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        object->f0 = 0x08CD9340u;
+        object->f0 = methods_08CD9340;
         func_08B1C68C(game, object, second, 0xFFFFFFFFu, 0xFFFFFFFFu);
     }
     func_08B34DA0(game);
@@ -99,7 +102,7 @@ GT_FUNCTION(0x08B3A3D0u, func_08B3A3D0, Void, (Game &game, u32 first)) {
 GT_FUNCTION(0x08B61F9Cu, func_08B61F9C, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Saved saved(game, frame, {{31u, 0x0u}});
-    func_08B7E89C(game, 2u, 0x08CB5B50u, 0x1Bu);
+    func_08B7E89C(game, 2u, text_08CB5B50, 0x1Bu);
     func_08B6459C(game);
     func_08B61FC0(game, later_argument(game, 0u));
     return low_word_left(game);
@@ -110,7 +113,7 @@ GT_FUNCTION(0x08B796C4u, func_08B796C4, Word, (Game &game)) {
     const Ptr<Object_08B796C4_block> block = thread_block(game);
     u32 thread = 0u;
     if (block != 0u) thread = block->f4;
-    return thread != 0u ? thread : word(game, 0x08CE0E60u);
+    return thread != 0u ? thread : g_08CE0E60;
 }
 
 // Variadic stub: only spills the arguments after the first into its own frame.
@@ -149,7 +152,7 @@ GT_FUNCTION(0x08C754BCu, func_08C754BC, Word, (Game &game, u32 text, u32 positio
         const Saved saved(game, frame, {{31u, 0x0u}});
         const u32 size = word(game, data - 0xCu);
         if (size < count) {
-            func_08B5AEDC(game, 0x08CB58F0u);
+            func_08B5AEDC(game, text_08CB58F0);
             return func_08C75504(game, later_argument(game, 0u), later_argument(game, 1u), later_argument(game, 2u));
         }
         const u32 rest = size - count;

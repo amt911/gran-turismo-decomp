@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/08BA.hpp"
@@ -83,8 +84,8 @@ GT_FUNCTION(0x088809E8u, func_088809E8, Word, (Game &game, Ptr<Object_08880874> 
     func_08880874(game, self);
     release_block(game, self->f34);
     const u32 block = self->f18;
-    self->f20 = 0x08CBF368u;
-    const u32 before = release_block_result(game, block, 0x08CBF368u);
+    self->f20 = methods_08CBF368;
+    const u32 before = release_block_result(game, block, methods_08CBF368);
     const Ptr<Object_088809E8_last> last = self->f10;
     if (!release_until_destroy(game, last)) return last == 0u ? before : 1u;
     frame.close();

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08C01DFC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08A0.hpp"
 #include "gt/types/08C0.hpp"
@@ -32,8 +35,8 @@ namespace {
 // empty one at 0x08D74FD0 is never freed). `scratch` is a stack slot for the deallocation.
 static void release_string_441(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    give(ctx, 0x08D74FD0u);
-    if (header == 0x08D74FD0u) return;
+    give(ctx, &g_08D74FD0);
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -139,7 +142,7 @@ GT_FUNCTION(0x08C06634u, func_08C06634, Void, (Game &game, u32 a0, u32 a1, u32 a
 GT_FUNCTION(0x08C0C2C4u, func_08C0C2C4, Void, (Game &game, Ptr<Object_089F7908> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CCFC90u;
+        self->f0 = methods_08CCFC90;
         func_089F9B74(game, self + 0x30u);
         func_089F9B74(game, self + 0x20u);
         func_089D6684(game, address_of(self->f0));
@@ -262,7 +265,7 @@ GT_FUNCTION(0x08C13880u, func_08C13880, Void, (Game &game, Ptr<Object_08C13880> 
         return;
     }
     u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2);
-    if (size == 0x3FFFFFFFu) size = static_cast<u32>(func_08B5ADDC(game, 0x08CA91F0u));
+    if (size == 0x3FFFFFFFu) size = static_cast<u32>(func_08B5ADDC(game, text_08CA91F0));
     u32 bytes = 4u;
     if (size != 0u) {
         const u32 doubled = size * 2u;

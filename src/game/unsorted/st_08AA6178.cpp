@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AA6178 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD5.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/shared.hpp"
@@ -80,11 +83,11 @@ GT_FUNCTION(0x08AA8E00u, func_08AA8E00, Word, (Game &game, u32 a0, u32 a1)) {
     GT_FRAME(0x10u);
     if (a0 != 1u) return 1u;
     if (a1 != 0xFFFFu) return 0xFFFFu;
-    static constexpr u32 source[17] = {0x08CDF804u, 0x08CDF7FCu, 0x08CDF7F8u, 0x08CDF7F4u, 0x08CDF7F0u,
-                                       0x08CDF7DCu, 0x08CDF7D4u, 0x08CDF7D0u, 0x08CDF7CCu, 0x08CDF7C8u,
-                                       0x08CDF7C4u, 0x08CDF800u, 0x08CDF7ECu, 0x08CDF7E8u, 0x08CDF7E4u,
-                                       0x08CDF7E0u, 0x08CDF7D8u};
-    for (u32 i = 0u; i < 17u; ++i) put(game, 0x08CFF7D8u + i * 4u, word(game, source[i]));
+    static constexpr u32 source[17] = {&g_08CDF804, &g_08CDF7FC, &g_08CDF7F8, &g_08CDF7F4, &g_08CDF7F0,
+                                       &g_08CDF7DC, &g_08CDF7D4, &g_08CDF7D0, &g_08CDF7CC, &g_08CDF7C8,
+                                       &g_08CDF7C4, &g_08CDF800, &g_08CDF7EC, &g_08CDF7E8, &g_08CDF7E4,
+                                       &g_08CDF7E0, &g_08CDF7D8};
+    for (u32 i = 0u; i < 17u; ++i) table_08CFF7D8[i] = word(game, source[i]);
     return 0x08CE0000u;
 }
 
@@ -94,7 +97,7 @@ GT_FUNCTION(0x08AA8E00u, func_08AA8E00, Word, (Game &game, u32 a0, u32 a1)) {
 GT_FUNCTION(0x08AA961Cu, func_08AA961C, Void, (Game &game, Ptr<Object_08AA961C> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08AA961C_list> list = self + 0x38u;
-    self->f0 = 0x08CD5358u;
+    self->f0 = methods_08CD5358;
     func_08C2FBF8(game, list->f0, list->f4);
     const Ptr<u32> begin = list->f0;
     if (begin != 0u) func_08A5BC54(game, begin);

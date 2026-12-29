@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A0F7F4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/functions/089B.hpp"
@@ -49,7 +50,7 @@ GT_FUNCTION(0x08A10C54u, func_08A10C54, Word, (Game &game, Ptr<Object_08A10A88> 
 
 // Forwards to 0x08A11180 with the word of the global at 0x08CF6140.
 GT_FUNCTION(0x08A11700u, func_08A11700, Word, (Game &game)) {
-    return func_08A11180(game, word(game, 0x08CF6140u));
+    return func_08A11180(game, g_08CF6140);
 }
 
 // Forwards to 0x08A117B0 with the constants (1, 0xFFFF).
@@ -59,7 +60,7 @@ GT_FUNCTION(0x08A11800u, func_08A11800, Word, (Game &game)) {
 
 // Forwards to 0x08A11D04 with the word of the global at 0x08CF61EC.
 GT_FUNCTION(0x08A11DFCu, func_08A11DFC, Word, (Game &game)) {
-    return func_08A11D04(game, word(game, 0x08CF61ECu));
+    return func_08A11D04(game, g_08CF61EC);
 }
 
 // Forwards to 0x08A11FA4 with the constants (1, 0xFFFF).
@@ -69,7 +70,7 @@ GT_FUNCTION(0x08A11FF4u, func_08A11FF4, Word, (Game &game)) {
 
 // Forwards to 0x08A123E8 with the word of the global at 0x08CF620C.
 GT_FUNCTION(0x08A124F0u, func_08A124F0, Word, (Game &game)) {
-    return func_08A123E8(game, word(game, 0x08CF620Cu));
+    return func_08A123E8(game, g_08CF620C);
 }
 
 // Calls 0x08B6F518 with the 64-bit unsigned product record.field_0C * 1000000 (low, high), record.field_10 and 0.

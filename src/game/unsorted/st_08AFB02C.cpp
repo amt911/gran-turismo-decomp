@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AFB02C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CD7.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/08C4.hpp"
@@ -20,19 +22,19 @@ using namespace structured;
 // Constructor: sets the vtable at self to 0x08CD76F8, runs 0x08AFAC58(self), then sets the vtable to 0x08CBF428.
 GT_FUNCTION(0x08AFB02Cu, func_08AFB02C, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CD76F8u;
+    self->f0 = methods_08CD76F8;
     func_08AFAC58(game, pointer_cast<Object_08AFAC58>(self));
-    self->f0 = 0x08CBF428u;
-    return 0x08CBF428u;
+    self->f0 = methods_08CBF428;
+    return methods_08CBF428;
 }
 
 // Same constructor body as 0x08AFB02C for the object self.
 GT_FUNCTION(0x08AFB2A8u, func_08AFB2A8, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x10u);
-    *self = 0x08CD76F8u;
+    *self = methods_08CD76F8;
     func_08AFAC58(game, pointer_cast<Object_08AFAC58>(self));
-    *self = 0x08CBF428u;
-    return 0x08CBF428u;
+    *self = methods_08CBF428;
+    return methods_08CBF428;
 }
 
 // For each bit pair (outer index done, inner index counter) clears a bit of the byte buffer and asks 0x08AFC230;

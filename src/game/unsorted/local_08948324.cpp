@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
 #include "gt/types/shared.hpp"
@@ -82,15 +83,15 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
     const float target = mode == 3u ? float(state->throttle) : float(state->f534);
     const float rate = func_08949128(game, object, target);
     const float facing = static_cast<float>(static_cast<s16>(static_cast<u16>(u16(state->f58E))));
-    float blend = float_at(game, 0x08CF2EF4u);
+    float blend = g_08CF2EF4;
     float side = hot::psp_mul(rate, facing);
     side = hot::psp_mul(side, std::bit_cast<float>(0x38DBC304u));
 
     constexpr float kOne = 1.0f;
     const float turn = func_08947E60(game, object);
     const float decay = kOne - blend;
-    const float curve = float_at(game, 0x08CF2EA4u);
-    const float divisor = float_at(game, 0x08CF2EA8u);
+    const float curve = g_08CF2EA4;
+    const float divisor = g_08CF2EA8;
     side = side + hot::psp_mul(turn, curve);
     const float doubled = divisor + divisor;
     side = hot::psp_mul(side, blend);
@@ -102,7 +103,7 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
         blend = -kOne;
     }
     const float curvature = func_08947BA4(game, object);
-    const float eased = curvature + hot::psp_mul(kOne - curvature, float_at(game, 0x08CF2EF0u));
+    const float eased = curvature + hot::psp_mul(kOne - curvature, g_08CF2EF0);
     if (eased < blend) blend = eased;
 
     const float drag = std::bit_cast<float>(0x3A832920u);
@@ -114,7 +115,7 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
         if (sideways < 0.0f) sideways = -sideways;
         inside[i] = sideways < dead_zone;  // a NaN is not inside
         const Ptr<Object_08948324_same> same = func_08955300(game, object, i);
-        const float limit = float_at(game, 0x08CF2EECu);
+        const float limit = g_08CF2EEC;
         float slip = same->f98;
         if (slip < 0.0f) slip = -slip;
         float scaled = hot::psp_mul(hot::psp_mul(sideways, slip), drag);
@@ -129,12 +130,12 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
     Sides sides{{blend, blend}, {0.0f, 0.0f}};
     if (0.0f < blend) {
         // 0x08948560: blend above zero.
-        const float bound = hot::psp_mul(float_at(game, 0x08CF2EE8u), float_at(game, 0x08CF2EE4u));
+        const float bound = hot::psp_mul(g_08CF2EE8, g_08CF2EE4);
         const float pressed = func_089481FC(game, object);
-        float position = hot::psp_mul(pressed, float_at(game, 0x08CF2EE0u));
+        float position = hot::psp_mul(pressed, g_08CF2EE0);
         const float released = func_089564D8(game, object);
-        position = position - hot::psp_mul(released, float_at(game, 0x08CF2EDCu));
-        const float band_width = float_at(game, 0x08CF2ED8u);
+        position = position - hot::psp_mul(released, g_08CF2EDC);
+        const float band_width = g_08CF2ED8;
         if (0.0f < position) {
             position = position - band_width;
             if (!(position < 0.0f)) apply_band(sides, hot::psp_mul(position, 0.5f), blend, Band::AboveZeroNear);
@@ -147,7 +148,7 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
             if (!inside[i]) {
                 const Ptr<Object_08948324_side_state_v2> side_state = func_08955300(game, object, i);
                 const float ratio = side_state->f34;
-                const float factor = hot::psp_mul(distance, float_at(game, 0x08CF2EA8u)) / ratio;
+                const float factor = hot::psp_mul(distance, g_08CF2EA8) / ratio;
                 float scaled = hot::psp_mul(sides.value[i], factor);
                 if (ratio < 0.0f) scaled = -scaled;
                 if (bound < scaled) {
@@ -173,7 +174,7 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
             sides.sum[1] = hot::psp_mul(shrink, sides.sum[1]);
         }
         const float sum = (0.0f < sides.sum[0] ? sides.sum[0] : 0.0f) + (0.0f < sides.sum[1] ? sides.sum[1] : 0.0f);
-        state->f5F4 = sum / float_at(game, 0x08CF2EA8u);
+        state->f5F4 = sum / g_08CF2EA8;
         if (static_cast<u8>(static_cast<u8>(state->f5F8)) == 0u) {
             sides.value[0] = -sides.value[0];
             sides.value[1] = -sides.value[1];
@@ -187,12 +188,12 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
     }
 
     // 0x08948894: blend at or below zero.
-    const float bound = hot::psp_mul(float_at(game, 0x08CF2EE8u), float_at(game, 0x08CF2ED4u));
+    const float bound = hot::psp_mul(g_08CF2EE8, g_08CF2ED4);
     const float pressed = func_089481FC(game, object);
-    float position = hot::psp_mul(pressed, float_at(game, 0x08CF2ED0u));
+    float position = hot::psp_mul(pressed, g_08CF2ED0);
     const float released = func_089564D8(game, object);
-    position = position - hot::psp_mul(released, float_at(game, 0x08CF2ECCu));
-    const float band_width = float_at(game, 0x08CF2EC8u);
+    position = position - hot::psp_mul(released, g_08CF2ECC);
+    const float band_width = g_08CF2EC8;
     if (0.0f < position) {
         position = position - band_width;
         if (!(position < 0.0f)) apply_band(sides, hot::psp_mul(position, 0.5f), blend, Band::BelowZeroNear);
@@ -206,7 +207,7 @@ GT_FUNCTION(0x08948324u, func_08948324, Void, (Game &game, Ptr<Car> object)) {
         if (!inside[i]) {
             const Ptr<Object_08948324_side_state_v3> side_state = func_08955300(game, object, i);
             const float ratio = side_state->f34;
-            float scaled = hot::psp_mul(value, hot::psp_mul(distance, float_at(game, 0x08CF2EA8u)) / ratio);
+            float scaled = hot::psp_mul(value, hot::psp_mul(distance, g_08CF2EA8) / ratio);
             if (ratio < 0.0f) scaled = -scaled;
             if (scaled < -bound) {
                 value = -bound;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08940328 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDE.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
@@ -52,7 +53,7 @@ GT_FUNCTION(0x08940328u, func_08940328, Void, (Game &game, Ptr<Car> writer, Ptr<
     if (locked != 0) return;
     if (byte2 != 0) *flags = 1u;
     if (byte3 != 0) *flags |= 4u;
-    const u32 mode = u8_at(game, 0x08CDE685u);
+    const u32 mode = g_08CDE685;
     u32 result = 1u;
     bool set_bit = false;
     switch (mode) {

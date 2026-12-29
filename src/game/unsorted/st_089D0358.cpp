@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089D0358 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08CF5.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/functions/0899.hpp"
@@ -62,7 +64,7 @@ GT_FUNCTION(0x089D15E0u, func_089D15E0, Word, (Game &game, u32 destination, u32 
 
 // Calls 0x089D31C0 on the global object pointer at 0x08CF4F8C.
 GT_FUNCTION(0x089D3CB0u, func_089D3CB0, Word, (Game &game)) {
-    return func_089D31C0(game, word(game, 0x08CF4F8Cu));
+    return func_089D31C0(game, g_08CF4F8C);
 }
 
 // Calls 0x089D4D10 with (1, 0xFFFF).
@@ -72,7 +74,7 @@ GT_FUNCTION(0x089D4D60u, func_089D4D60, Word, (Game &game)) {
 
 // Calls 0x089D4D6C on the global object pointer at 0x08CF5170.
 GT_FUNCTION(0x089D4E34u, func_089D4E34, Word, (Game &game)) {
-    return func_089D4D6C(game, word(game, 0x08CF5170u));
+    return func_089D4D6C(game, g_08CF5170);
 }
 
 // Calls 0x089D50BC with (1, 0xFFFF).
@@ -82,7 +84,7 @@ GT_FUNCTION(0x089D510Cu, func_089D510C, Word, (Game &game)) {
 
 // Calls 0x089D52D0 on the global object pointer at 0x08CF518C.
 GT_FUNCTION(0x089D53B0u, func_089D53B0, Word, (Game &game)) {
-    return func_089D52D0(game, word(game, 0x08CF518Cu));
+    return func_089D52D0(game, g_08CF518C);
 }
 
 // Calls 0x089D551C with (1, 0xFFFF).
@@ -92,7 +94,7 @@ GT_FUNCTION(0x089D556Cu, func_089D556C, Word, (Game &game)) {
 
 // Calls 0x089D5970 on the global object pointer at 0x08CF51A8.
 GT_FUNCTION(0x089D5A84u, func_089D5A84, Word, (Game &game)) {
-    return func_089D5970(game, word(game, 0x08CF51A8u));
+    return func_089D5970(game, g_08CF51A8);
 }
 
 // Calls 0x089D5C34 with (1, 0xFFFF).
@@ -124,7 +126,7 @@ GT_FUNCTION(0x089D60F4u, func_089D60F4, Word, (Game &game, u32 target, u32 key))
 
 // Calls 0x089D64B8 on the global object pointer at 0x08CF51C4.
 GT_FUNCTION(0x089D6608u, func_089D6608, Word, (Game &game)) {
-    return func_089D64B8(game, word(game, 0x08CF51C4u));
+    return func_089D64B8(game, g_08CF51C4);
 }
 
 } // namespace gt::game

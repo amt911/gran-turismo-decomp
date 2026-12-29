@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B18C78 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D68.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
@@ -85,12 +87,12 @@ GT_FUNCTION(0x08B19FF4u, func_08B19FF4, Void, (Game &game, Ptr<Object_08B19FF4> 
 GT_FUNCTION(0x08B1AB08u, func_08B1AB08, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        gt_libc_page_heap_heap_lock(game, 0x08D689E4u);
-        const u32 flag = u8_at(game, 0x08D68A2Eu);
-        put8(game, 0x08D68A2Du, 1u);
+        gt_libc_page_heap_heap_lock(game, &g_08D689E4);
+        const u32 flag = g_08D68A2E;
+        g_08D68A2D = 1u;
         if (flag == 0u) func_08B1A9E4(game);
     }
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, 0x08D689E4u));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08D689E4));
 }
 
 // Resets the object's members and the words at +0x84..+0x90, then tail-calls 0x08B1AFF4(object+0x98, a1 as left, 0x411A, 0).
@@ -157,7 +159,7 @@ GT_FUNCTION(0x08B1CA60u, func_08B1CA60, Void, (Game &game, Ptr<Object_08B1C920> 
 GT_FUNCTION(0x08B1CF70u, func_08B1CF70, Word, (Game &game, Ptr<Object_08B1CEF0> object, Ptr<Object_08B1CF70_1> first, u32 second)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    object->f0 = 0x08CD9350u;
+    object->f0 = pointer_cast<Object_08AD3638_vtable>(methods_08CD9350);
     result = func_08B28DCC(game, address_of(object->f4));
     object->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(first);
     object->f4.f28.f4 = second;

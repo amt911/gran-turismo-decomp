@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B166F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D61.hpp"
+#include "gt/globals/08D62.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
@@ -118,17 +122,17 @@ GT_FUNCTION(0x08B17698u, func_08B17698, Word, (Game &game, u32 mode, u32 priorit
         if (priority != 0xFFFFu) return 0xFFFFu;
         {
             GT_FRAME(0x10u);
-            func_08B1A8E4(game, 0x08D62B2Cu, 0x08B17044u, 0u);
-            func_08B17604(game, 0x08D6112Cu);
+            func_08B1A8E4(game, &g_08D62B2C, 0x08B17044u, 0u);
+            func_08B17604(game, &g_08D6112C);
         }
-        return func_08B28D34(game, 0x08D61100u);
+        return func_08B28D34(game, &g_08D61100);
     } else if (mode == 0u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
         {
             GT_FRAME(0x10u);
             func_08B28BE0(game);
         }
-        return func_08B17178(game, 0x08D6112Cu);
+        return func_08B17178(game, &g_08D6112C);
     } else {
         return 1u;
     }
@@ -140,19 +144,19 @@ GT_FUNCTION(0x08B17D00u, func_08B17D00, Void, (Game &game, u32 mode, u32 priorit
     GT_FRAME(0x20u);
     if (mode == 1u) {
         if (priority != 0xFFFFu) return;
-        func_08B17C44(game, 0x08D62BD8u);
-        const u32 head = word(game, 0x08D77350u);
-        const u32 value = word(game, 0x08CE0A2Cu);
-        put(game, 0x08D62BD0u, head);
-        put(game, 0x08D77350u, 0x08D62BD0u);
-        put(game, 0x08D62BD4u, 0x08D62BD8u);
-        put(game, frame.at(0u), 0x08D62C88u);
+        func_08B17C44(game, &g_08D62BD8);
+        const u32 head = g_08D77350;
+        const u32 value = g_08CE0A2C;
+        g_08D62BD0 = head;
+        g_08D77350 = &g_08D62BD0;
+        g_08D62BD4 = &g_08D62BD8;
+        put(game, frame.at(0u), data_08D62C88);
         put(game, frame.at(4u), value);
-        func_08B2B97C(game, 0x08D62B80u, frame.at(0u));
+        func_08B2B97C(game, pointer_cast<Object_08B2B97C>(&g_08D62B80), frame.at(0u));
     } else if (mode == 0u) {
         if (priority != 0xFFFFu) return;
-        func_08B2B910(game, 0x08D62B80u);
-        func_08B17CBC(game, 0x08D62BD8u);
+        func_08B2B910(game, &g_08D62B80);
+        func_08B17CBC(game, &g_08D62BD8);
     }
 }
 

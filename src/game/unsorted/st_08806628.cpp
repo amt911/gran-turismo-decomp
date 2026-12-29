@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08806628 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0886.hpp"
@@ -54,7 +55,7 @@ GT_FUNCTION(0x088085ACu, func_088085AC, Word, (Game &game)) {
 
 // Forwards to 0x08808D54 with the object held in the global at 0x08CE28FC.
 GT_FUNCTION(0x08808E54u, func_08808E54, Word, (Game &game)) {
-    return func_08808D54(game, word(game, 0x08CE28FCu));
+    return func_08808D54(game, g_08CE28FC);
 }
 
 // Forwards to 0x08809B30 with the constant arguments 1 and 0xFFFF.
@@ -64,7 +65,7 @@ GT_FUNCTION(0x08809B80u, func_08809B80, Word, (Game &game)) {
 
 // Forwards to 0x0880A130 with the object held in the global at 0x08CE2940.
 GT_FUNCTION(0x0880A240u, func_0880A240, Word, (Game &game)) {
-    return func_0880A130(game, word(game, 0x08CE2940u));
+    return func_0880A130(game, g_08CE2940);
 }
 
 // Forwards to 0x0880A5B0 with the constant arguments 1 and 0xFFFF.
@@ -74,7 +75,7 @@ GT_FUNCTION(0x0880A600u, func_0880A600, Word, (Game &game)) {
 
 // Forwards to 0x0880A924 with the object held in the global at 0x08CE295C.
 GT_FUNCTION(0x0880AA04u, func_0880AA04, Word, (Game &game)) {
-    return func_0880A924(game, word(game, 0x08CE295Cu));
+    return func_0880A924(game, g_08CE295C);
 }
 
 // Forwards to 0x0880AAB8 with the constant arguments 1 and 0xFFFF.
@@ -84,7 +85,7 @@ GT_FUNCTION(0x0880AB08u, func_0880AB08, Word, (Game &game)) {
 
 // Forwards to 0x0880AFAC with the object held in the global at 0x08CE2978.
 GT_FUNCTION(0x0880B0ECu, func_0880B0EC, Word, (Game &game)) {
-    return func_0880AFAC(game, word(game, 0x08CE2978u));
+    return func_0880AFAC(game, g_08CE2978);
 }
 
 // Forwards to 0x0880B678 with the constant arguments 1 and 0xFFFF.

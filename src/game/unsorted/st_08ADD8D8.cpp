@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08ADD8D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C90.hpp"
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
@@ -25,15 +30,15 @@ using namespace st_08ADD8D8;
 // failure is reported through 0x08AD83B8.
 GT_FUNCTION(0x08ADDCD4u, func_08ADDCD4, Word, (Game &game, s32 index, u32 report)) {
     GT_FRAME(0x10u);
-    constexpr Ptr<Object_08ADDCD4_table> table = 0x08D40674u;
+    constexpr Ptr<Object_08ADDCD4_table> table = pointer_cast<Object_08ADDCD4_table>(&g_08D40674);
     if (index >= 0 && signed_of(table->f28 - 1u) >= index) {
         const Ptr<Object_08ADDF88> entry = table->f24 + static_cast<u32>(index) * 0x100u;
         if ((entry->fC & 1u) != 0u && (entry->f8A[0u].f1 & 2u) == 0u && entry->fE9 <= 0) {
             return entry;
         }
     }
-    if (report != 0u && (word(game, 0x08CDFB3Cu) & 2u) != 0u) {
-        func_08AD83B8(game, word(game, 0x08CDFB44u), 0x08C90FE4u, 0x5Bu, 0x08C90FF0u, report, static_cast<u32>(index));
+    if (report != 0u && (g_08CDFB3C->f0 & 2u) != 0u) {
+        func_08AD83B8(game, g_08CDFB44, text_08C90FE4, 0x5Bu, text_08C90FF0, report, static_cast<u32>(index));
     }
     return 0u;
 }
@@ -43,7 +48,7 @@ GT_FUNCTION(0x08ADDCD4u, func_08ADDCD4, Word, (Game &game, s32 index, u32 report
 GT_FUNCTION(0x08AE006Cu, func_08AE006C, Word, (Game &game, u32 owner, s32 x, s32 y)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADDF88> object = func_08ADDCD4(game, owner, 0x08C9114Cu);
+    const Ptr<Object_08ADDF88> object = func_08ADDCD4(game, owner, text_08C9114C);
     if (object == 0u) return 0x1000u;
     const u32 clamped_x = static_cast<u32>(x < -0x1000 ? -0x1000 : (x < 0x1000 ? x : 0x1000));
     const u32 clamped_y = static_cast<u32>(y < -0x1000 ? -0x1000 : (y < 0x1000 ? y : 0x1000));
@@ -69,7 +74,7 @@ GT_FUNCTION(0x08AE2FE8u, func_08AE2FE8, Void, (Game &game, u32 self, u32, u32, u
     GT_FRAME(0x10u);
     const Ptr<Object_08AE2FE8_after> node = func_08AE2C98(game, self, 0u);
     if (node == 0u) return;
-    func_08AE3BE8(game, self, 0x08CDFC6Cu);
+    func_08AE3BE8(game, self, &g_08CDFC6C);
     const Ptr<Object_08AE2FE8_after> next = node->f0;
     node->fC = 0u;
     if (next != node) {
@@ -80,8 +85,8 @@ GT_FUNCTION(0x08AE2FE8u, func_08AE2FE8, Void, (Game &game, u32 self, u32, u32, u
         previous->f0 = next;
         node->f0 = node;
     }
-    const Ptr<Object_08AE2FE8_after> head = word(game, 0x08D40944u);
-    node->f4 = 0x08D40944u;
+    const Ptr<Object_08AE2FE8_after> head = g_08D40944;
+    node->f4 = pointer_cast<Object_08AE2FE8_after>(&g_08D40944);
     head->f4 = node;
     const Ptr<Object_08AE2FE8_after> link = node->f4;
     node->f0 = head;
@@ -97,8 +102,8 @@ GT_FUNCTION(0x08AE3708u, func_08AE3708, Word, (Game &game, Ptr<Object_08AE3678> 
     GT_FRAME(0x10u);
     const u32 counter = self->f6C;
     if (signed_of(counter) < 0) {
-        if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C9145Cu, 0x275u, 0x08C91508u);
+        if ((g_08CDFB3C->f0 & 1u) != 0u) {
+            func_08AD83B8(game, g_08CDFB40->f0, text_08C9145C, 0x275u, text_08C91508);
         }
         return 1u;
     }
@@ -116,7 +121,7 @@ GT_FUNCTION(0x08AE3708u, func_08AE3708, Word, (Game &game, Ptr<Object_08AE3678> 
         const s32 limit = slots->fEC;
         slot = limit < signed_of(answer);
         if (slot) {
-            const float share = psp_mul(slots->fF0, float_at(game, 0x08CB6124u));
+            const float share = psp_mul(slots->fF0, g_08CB6124);
             const u32 amount = static_cast<u32>(gt::trunc_word(share));
             const u32 total = self->f4C;
             const Ptr<Object_08AE3708_current_entry> current_entry = self->f10;  // read again after the call
@@ -163,8 +168,8 @@ GT_FUNCTION(0x08AE417Cu, func_08AE417C, Word, (Game &game, Ptr<Object_08AE3678> 
         object->f48 = object->f40 + code;
         return 0u;
     }
-    if ((word(game, 0x08CDFB3Cu) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C9145Cu, 0x484u, 0x08C91538u, code);
+    if ((g_08CDFB3C->f0 & 1u) != 0u) {
+        func_08AD83B8(game, g_08CDFB40->f0, text_08C9145C, 0x484u, text_08C91538, code);
     }
     return 1u;
 }

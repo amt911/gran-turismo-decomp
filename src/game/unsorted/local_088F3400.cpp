@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8B.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
 #include "gt/types/0896.hpp"
@@ -54,7 +55,7 @@ GT_FUNCTION(0x08949D40u, func_08949D40, Float, (Game &game, Ptr<Car> record)) {
     float result = 0.0f;
     const u32 kind = sub->f270.f0;
     if (kind >= 0xCu) return result;
-    switch (word(game, 0x08C8B3B8u + (kind << 2))) {
+    switch (methods_08C8B3B8[kind]) {
     case 0x08949D78u: result = object->f5FC[1u]; break;
     case 0x08949D80u: result = object->f5FC[0u]; break;
     case 0x08949D88u: result = (object->f5FC[0u] + object->f5FC[1u]) * 0.5f; break;

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
 #include "gt/types/shared.hpp"
@@ -24,7 +26,7 @@ namespace {
 // a cut factor that scales the throttle at constants+0x534 (above 100 km/h through a spring filter). The early ends and the low-speed
 // path finish in the jump to 0x08945654(constants).
 GT_FUNCTION(0x08945664u, func_08945664, Void, (Game &game, Ptr<Car> car, Ptr<Object_08945630> control)) {
-    constexpr u32 kRace = 0x08CDE508u;
+    constexpr u32 kRace = &g_08CDE508;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, follower_slot, 4u);
     GT_LOCAL(u32, lead_slot, 8u);
@@ -170,8 +172,8 @@ GT_FUNCTION(0x08945664u, func_08945664, Void, (Game &game, Ptr<Car> car, Ptr<Obj
             }
             if (scale < 0.0f) scale = 0.0f;
             float part = times(scale, span);
-            if (word(game, 0x08CF2EA0u) != 0u) {
-                scale = times(times(demand, float_at(game, 0x08CF2E9Cu)), scale);
+            if (g_08CF2EA0 != 0u) {
+                scale = times(times(demand, g_08CF2E9C), scale);
                 if (1.0f < scale) scale = 1.0f;
                 part = times(scale, span);
             }

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0886.hpp"
 #include "gt/functions/0887.hpp"
@@ -19,11 +21,11 @@ bool guard_acquire(Game &game, u32 guard) {
 // 0x0887FFBC.
 void construct_pair_holder(Game &game, u32 self, u32 a1, u32 a2) {
     GT_FRAME(0x20u);
-    constexpr u32 kGuard = 0x08D75E08u;
-    constexpr u32 kInstance = 0x08D75E10u;
+    constexpr u32 kGuard = &g_08D75E08;
+    constexpr u32 kInstance = &g_08D75E10;
     func_0886AD04(game, self, a1, a2);
-    put(game, self, 0x08CC11C8u);
-    put(game, self + 0x70u, 0x08CC1204u);
+    put(game, self, methods_08CC11C8);
+    put(game, self + 0x70u, methods_08CC1204);
     const u32 block = static_cast<u32>(func_08B62344(game, 0x78u));
     func_08886A60(game, block + 4u);
     func_0886FA58(game, block + 0x14u);
@@ -35,7 +37,7 @@ void construct_pair_holder(Game &game, u32 self, u32 a1, u32 a2) {
     func_0886F8BC(game);
     put(game, self + 0x74u, block);
     if (guard_acquire(game, kGuard)) {
-        put(game, kInstance, 0x08CC1270u);
+        put(game, kInstance, methods_08CC1270);
         func_08B64494(game, kGuard);
     }
     u32 member = word(game, self + 0x74u);

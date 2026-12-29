@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8E.hpp"
+#include "gt/globals/08C8F.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08C1.hpp"
 #include "gt/functions/08C2.hpp"
@@ -86,27 +88,27 @@ void clamp_step_void(Game &game, u32 limits, u32 p) {
 
 // func_XXXXXXXX (pair call B: the same with a3's pair as well.)
 GT_FUNCTION(0x08C1DCACu, func_08C1DCAC, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
-    return pair_call_b(game, a0, a1, second, third, 0x08C8E9B0u, 0x08C1DB8Cu);
+    return pair_call_b(game, a0, a1, second, third, method_08C8E9B0, 0x08C1DB8Cu);
 }
 
 GT_FUNCTION(0x08C1EAC0u, func_08C1EAC0, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
-    return pair_call_b(game, a0, a1, second, third, 0x08C8EA54u, 0x08C1E9A0u);
+    return pair_call_b(game, a0, a1, second, third, method_08C8EA54, 0x08C1E9A0u);
 }
 
 GT_FUNCTION(0x08C2A004u, func_08C2A004, Word, (Game &game, Ptr<Object_08A84B28> a0, u32 a1, u32 second, u32 third)) {
-    return pair_call_b(game, a0, a1, second, third, 0x08C8F344u, 0x08C29EE4u);
+    return pair_call_b(game, a0, a1, second, third, method_08C8F344, 0x08C29EE4u);
 }
 
 GT_FUNCTION(0x08C2CB68u, func_08C2CB68, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b_void(game, a0, a1, second, third, 0x08C8F7ACu, 0x08C2CA48u);
+    pair_call_b_void(game, a0, a1, second, third, method_08C8F7AC, 0x08C2CA48u);
 }
 
 GT_FUNCTION(0x08C36E08u, func_08C36E08, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b_void(game, a0, a1, second, third, 0x08C8FFCCu, 0x08C36CE8u);
+    pair_call_b_void(game, a0, a1, second, third, method_08C8FFCC, 0x08C36CE8u);
 }
 
 GT_FUNCTION(0x08C36F84u, func_08C36F84, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b_void(game, a0, a1, second, third, 0x08C8FFD4u, 0x08C36E64u);
+    pair_call_b_void(game, a0, a1, second, third, method_08C8FFD4, 0x08C36E64u);
 }
 
 // func_XXXXXXXX (clamp step): see clamp_step; the same words as func_08C3FEB8 once the relocated internal jumps are masked.

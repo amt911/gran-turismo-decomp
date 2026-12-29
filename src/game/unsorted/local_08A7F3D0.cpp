@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
@@ -18,7 +19,7 @@ using namespace structured;
 namespace {
 
 static void release_name(Game &game, u32 text) {
-    constexpr u32 empty_holder = 0x08D74FD0u;
+    constexpr u32 empty_holder = &g_08D74FD0;
     if (text - 0xCu == empty_holder) return;
     if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, text - 0xCu);

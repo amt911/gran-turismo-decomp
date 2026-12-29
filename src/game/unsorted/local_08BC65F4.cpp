@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D75.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/08BC.hpp"
@@ -149,9 +151,9 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, Ptr<Object_08BC65F4> 
                 const u32 object = value->f0;
                 call_virtual(game, object, 0x20u, {object, value->f4, address_of(wide)});
             }
-            release_text(game, address_of(wide), 0x08D77498u, func_08C74884);
+            release_text(game, address_of(wide), &g_08D77498, func_08C74884);
         }
-        release_text(game, address_of(text), 0x08D75298u, func_08B93554);
+        release_text(game, address_of(text), data_08D75298, func_08B93554);
         return;
     }
     case 4u: {

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D77.hpp"
 #include "gt/functions/08AC.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08C3.hpp"
@@ -16,42 +17,42 @@ namespace {
 u32 counter_step(Game &game, u32 request, u32 value) {
     GT_FRAME(0x10);
     if (request == 1u && value == 0xFFFFu) {
-        const u32 first_low = word(game, 0x08D771C0u);
-        const u32 first_high = word(game, 0x08D771C4u);
+        const u32 first_low = g_08D771C0;
+        const u32 first_high = g_08D771C4;
         const u32 first_low_new = first_low + 1u;
         const u32 first_high_new = first_high + (first_low_new < first_low ? 1u : 0u);
-        put(game, 0x08D771C0u, first_low_new);
-        put(game, 0x08D771C4u, first_high_new);
-        if (first_low_new == 1u && first_high_new == 0u) func_08C3D5A8(game, 0x08D77204u);
-        const u32 second_low = word(game, 0x08D771B8u);
-        const u32 second_high = word(game, 0x08D771BCu);
+        g_08D771C0 = first_low_new;
+        g_08D771C4 = first_high_new;
+        if (first_low_new == 1u && first_high_new == 0u) func_08C3D5A8(game, table_08D77204);
+        const u32 second_low = g_08D771B8;
+        const u32 second_high = g_08D771BC;
         const u32 second_low_new = second_low + 1u;
         const u32 second_high_new = second_high + (second_low_new < second_low ? 1u : 0u);
-        put(game, 0x08D771B8u, second_low_new);
-        put(game, 0x08D771BCu, second_high_new);
+        g_08D771B8 = second_low_new;
+        g_08D771BC = second_high_new;
         if (second_low_new == 1u && second_high_new == 0u) {
             frame.close();
-            return func_08C3D5D8(game, 0x08D771D0u);
+            return func_08C3D5D8(game, pointer_cast<u32>(&g_08D771D0));
         }
         return 1u;
     }
     if (request == 0u && value == 0xFFFFu) {
-        const u32 second_low = word(game, 0x08D771B8u);
-        const u32 second_high = word(game, 0x08D771BCu);
+        const u32 second_low = g_08D771B8;
+        const u32 second_high = g_08D771BC;
         const u32 second_low_new = second_low - 1u;
         const u32 second_high_new = second_high - 1u + (second_low_new < second_low ? 1u : 0u);
-        put(game, 0x08D771B8u, second_low_new);
-        put(game, 0x08D771BCu, second_high_new);
-        if ((second_low_new | second_high_new) == 0u) func_08C3D628(game, 0x08D771D0u);
-        const u32 first_low = word(game, 0x08D771C0u);
-        const u32 first_high = word(game, 0x08D771C4u);
+        g_08D771B8 = second_low_new;
+        g_08D771BC = second_high_new;
+        if ((second_low_new | second_high_new) == 0u) func_08C3D628(game, pointer_cast<u32>(&g_08D771D0));
+        const u32 first_low = g_08D771C0;
+        const u32 first_high = g_08D771C4;
         const u32 first_low_new = first_low - 1u;
         const u32 first_high_new = first_high - 1u + (first_low_new < first_low ? 1u : 0u);
-        put(game, 0x08D771C0u, first_low_new);
-        put(game, 0x08D771C4u, first_high_new);
+        g_08D771C0 = first_low_new;
+        g_08D771C4 = first_high_new;
         if ((first_low_new | first_high_new) == 0u) {
             frame.close();
-            return func_08C3D638(game, 0x08D77204u);
+            return func_08C3D638(game, table_08D77204);
         }
         return first_low_new;
     }

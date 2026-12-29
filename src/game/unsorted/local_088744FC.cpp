@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0887.hpp"
@@ -92,7 +95,7 @@ u32 lookup_then_apply(Game &game, u32 self, u32 a1, u32 kind) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08B6441C answering 0 (the `beqz` to 08874590, nothing built); the guard-set path is taken by some calls.
 GT_FUNCTION(0x088744FCu, func_088744FC, Void, (Game &game, Ptr<Object_088738E8> a0)) {
     GT_FRAME(0x10u);
-    static_object_constructor(game, a0, {0x08CBFA98u, 0x1Cu, 0x08874338u, 0x08D753C8u, 0x08D753D0u, 0x08CBFAC0u});
+    static_object_constructor(game, a0, {methods_08CBFA98, 0x1Cu, 0x08874338u, &g_08D753C8, &g_08D753D0, methods_08CBFAC0});
 }
 
 // func_08884420(this): the shape above with vtable 0x08CC1460, a 0x1980-byte block (func_08884314), guard 0x08D75E38, object 0x08D75E40 (vtable 0x08CC14C0); then func_088824F8(this, 0) as a tail call.
@@ -100,7 +103,7 @@ GT_FUNCTION(0x088744FCu, func_088744FC, Void, (Game &game, Ptr<Object_088738E8> 
 GT_FUNCTION(0x08884420u, func_08884420, Void, (Game &game, Ptr<Object_0887E1B0> self)) {
     {
         GT_FRAME(0x20u);
-        static_object_constructor(game, self, {0x08CC1460u, 0x1980u, 0x08884314u, 0x08D75E38u, 0x08D75E40u, 0x08CC14C0u});
+        static_object_constructor(game, self, {methods_08CC1460, 0x1980u, 0x08884314u, &g_08D75E38, &g_08D75E40, methods_08CC14C0});
     }
     func_088824F8(game, pointer_cast<Object_088824F8>(self), 0u);
 }

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08821A98 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/0885.hpp"
@@ -61,7 +63,7 @@ GT_FUNCTION(0x0883F654u, MSpecDB_getCarsInRaceSet, Void, (Game &game, u32 slot, 
     }
     const u32 base = arg - 0xCu;
       // the compared constant, still in the result register at the next call
-    if (base != 0x08D74FD0u) {
+    if (base != &g_08D74FD0) {
         const u32 result = func_08B60804(game, arg - 4u, 0xFFFFFFFFu);
         if (signed_of(result) <= 0) func_08B8542C(game, base);
     }
@@ -112,7 +114,7 @@ GT_FUNCTION(0x0885CCDCu, func_0885CCDC, Word, (Game &game, Ptr<Object_0885CCDC> 
         const u32 used = table->f4;
         if (signed_of(used) < 4) {
             const Ptr<Object_0885D480> record = table->f0 + used * 0x188u;
-            func_0885D480(game, record, 0x08C9F574u);
+            func_0885D480(game, record, text_08C9F574);
             func_0885DB04(game, record);
             owner->f0->f4 = used + 1u;
             number = used;

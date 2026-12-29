@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/08BC.hpp"
 #include "gt/types/08BD.hpp"
 #include "gt/types/shared.hpp"
@@ -65,7 +66,7 @@ GT_FUNCTION(0x08BD25E4u, func_08BD25E4, Void, (Game &game, Ptr<Object_08BD25E4> 
     const Ptr<Object_08BCF958_1> inner = address_of(object->f20);
     object->f20.f0 = 0u;
     inner->f4.f0 = 0u;
-    object->f0 = 0x08CC53A0u;
+    object->f0 = pointer_cast<Object_08BCF828_table>(methods_08CC53A0);
     object->f30 = 0x08BD0C84u;
     object->f38 = first;
     for (const u32 offset : {0x28u, 0x2Cu, 0x34u, 0x80u, 0x84u, 0x88u, 0x8Cu, 0x94u, 0x98u, 0x9Cu, 0xA0u}) put(game, object + offset, 0u);
@@ -89,7 +90,7 @@ GT_FUNCTION(0x08BD25E4u, func_08BD25E4, Void, (Game &game, Ptr<Object_08BD25E4> 
     const Ptr<Object_08BCF828> control = static_cast<u32>(func_08B62344(game, 0x14u));
     control->f4 = 1u;
     control->f8 = 1u;
-    control->f0 = 0x08CC53E0u;
+    control->f0 = pointer_cast<Object_08BCF958_vtable>(methods_08CC53E0);
     control->fC = object;
     control->f10 = owner;
     func_08B34888(game, address_of(owner->f0));

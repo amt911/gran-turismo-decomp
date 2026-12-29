@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBE.hpp"
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08CD6.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08A2.hpp"
@@ -26,7 +30,7 @@ using namespace structured;
 // Destructor step: sets the table of `self`, releases it, then hands the word at +4 to 0x08937B04.
 GT_FUNCTION(0x08931C6Cu, func_08931C6C, Void, (Game &game, Ptr<Object_08838DA8> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC67A8u;
+    self->f0 = methods_08CC67A8;
     func_08931B20(game, self);
     const Ptr<Object_08931BB8_block> member = self->f4;
     frame.close();
@@ -36,7 +40,7 @@ GT_FUNCTION(0x08931C6Cu, func_08931C6C, Void, (Game &game, Ptr<Object_08838DA8> 
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x089E4C98.
 GT_FUNCTION(0x08A12834u, func_08A12834, Word, (Game &game, Ptr<Object_08A1256C> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CD03E0u;
+    self->f0 = pointer_cast<Object_08A1256C_0>(methods_08CD03E0);
     func_08A1256C(game, self);
     frame.close();
     return func_089E4C98(game, pointer_cast<Object_089E4AEC>(self));
@@ -45,7 +49,7 @@ GT_FUNCTION(0x08A12834u, func_08A12834, Word, (Game &game, Ptr<Object_08A1256C> 
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x08A780B0.
 GT_FUNCTION(0x08A20FA8u, func_08A20FA8, Word, (Game &game, Ptr<Object_08A20858> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CD0918u;
+    self->f0 = methods_08CD0918;
     func_08A20858(game, self);
     frame.close();
     return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
@@ -54,7 +58,7 @@ GT_FUNCTION(0x08A20FA8u, func_08A20FA8, Word, (Game &game, Ptr<Object_08A20858> 
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x08A780B0.
 GT_FUNCTION(0x08A450DCu, func_08A450DC, Word, (Game &game, Ptr<Object_08A44424> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CBE340u;
+    self->f0 = pointer_cast<Object_0880D054_2>(methods_08CBE340);
     func_08A4455C(game, self);
     frame.close();
     return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
@@ -63,7 +67,7 @@ GT_FUNCTION(0x08A450DCu, func_08A450DC, Word, (Game &game, Ptr<Object_08A44424> 
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x08AD7DF8.
 GT_FUNCTION(0x08AD590Cu, func_08AD590C, Word, (Game &game, Ptr<Object_08AD5834> self, u32, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    self->f0[0u].f0 = 0x08CD6EA0u;
+    self->f0[0u].f0 = methods_08CD6EA0;
     func_08AD5834(game, self);
     frame.close();
     return func_08AD7DF8(game, pointer_cast<Object_08AD7CC0>(self));

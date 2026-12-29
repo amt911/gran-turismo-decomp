@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BB9460 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CE1.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/shared.hpp"
@@ -34,7 +37,7 @@ GT_FUNCTION(0x08BBA564u, func_08BBA564, Void, (Game &game, Ptr<Object_08BBA564> 
 GT_FUNCTION(0x08BBB0DCu, func_08BBB0DC, Word, (Game &game, Ptr<Object_088F957C> object)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    object->f0 = 0x08CC3F38u;
+    object->f0 = methods_08CC3F38;
     const Ptr<Object_08BBA65C> owner = object->fC;
     if (owner != 0u) {
         const Ptr<u32> vtable = owner->f0;
@@ -42,8 +45,8 @@ GT_FUNCTION(0x08BBB0DCu, func_08BBB0DC, Word, (Game &game, Ptr<Object_088F957C> 
         object->f8 = 0u;
         object->fC = 0u;
     }
-    object->f0 = 0x08CBF518u;
-    return 0x08CBF518u;
+    object->f0 = methods_08CBF518;
+    return methods_08CBF518;
 }
 
 // Computes out = v / sqrt(0x08BBBEC4(v)) by calling 0x08BBBECC(out, v, &scale) with scale = 1/sqrt.
@@ -59,7 +62,7 @@ GT_FUNCTION(0x08BBBEF8u, func_08BBBEF8, Void, (Game &game, Ptr<Vector3> out, Ptr
 
 // Looks up table[index] in the table at 0x08CE1248.
 GT_FUNCTION(0x08BBC044u, func_08BBC044, Word, (Game &game, u32 index)) {
-    return word(game, 0x08CE1248u + index * 4u);
+    return table_08CE1248[index];
 }
 
 // Releases one reference held at object+8; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.

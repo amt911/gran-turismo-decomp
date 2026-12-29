@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D6C.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 
@@ -71,7 +72,7 @@ GT_FUNCTION(0x08B56940u, func_08B56940, Word, (Game &game)) {
 
 // func_08B57154(i): byte 1 at 0x08D6CE0C + i * 40 - 3601; bit 10 of the flags.
 GT_FUNCTION(0x08B57154u, func_08B57154, Void, (Game &game, u32 a0)) {
-    put8(game, 0x08D6CE0Cu + a0 * 40u - 3601u, 1u);
+    put8(game, data_08D6CE0C + a0 * 40u - 3601u, 1u);
     set_flags(game, 1024u);
 }
 

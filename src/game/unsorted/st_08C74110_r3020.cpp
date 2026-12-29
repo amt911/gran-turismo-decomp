@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C74110 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -37,7 +38,7 @@ void func_08C74110(Runtime &rt, AllegrexContext &ctx) {
         kept.registers.set(3, text);
         kept.registers.set(4, data);
         give(ctx, 1u);
-        gt::throw_call(frame, ctx, 0x08B5AEDCu, 0x08C741BCu, {0x08CB5830u});  // the out-of-range throw: does not return
+        gt::throw_call(frame, ctx, 0x08B5AEDCu, 0x08C741BCu, {text_08CB5830});  // the out-of-range throw: does not return
         return;
     }
     VisibleRegisters registers(ctx);

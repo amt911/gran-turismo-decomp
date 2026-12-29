@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08C1.hpp"
 #include "gt/types/0887.hpp"
@@ -144,26 +147,26 @@ u32 release_counted(Game &game, u32 key_slot, u32 node) {
 }
 
 void pool_setup(Game &game) {
-    constexpr u32 state = 0x08D75F5Cu;
-    constexpr u32 guard = 0x08D75F50u;
+    constexpr u32 state = &g_08D75F5C;
+    constexpr u32 guard = &g_08D75F50;
     if (s8_at(game, guard) != 0) return;
     if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
     put(game, state + 0x18u, 0x1001u);
     put(game, state, 0u);
     put(game, state + 4u, 0u);
     put(game, state + 8u, 0u);
-    put(game, state + 0x14u, 0x08D75F68u);
+    put(game, state + 0x14u, &g_08D75F68);
     put(game, state + 0x1Cu, 0u);
     put(game, state + 0x20u, 0u);
     put(game, state + 0x24u, 0u);
-    put(game, state + 0xCu, 0x08D75F68u);
+    put(game, state + 0xCu, &g_08D75F68);
     put(game, state + 0x10u, 0u);
     func_08B64494(game, guard);
     func_08B77B1C(game, 0x088B8234u);
 }
 
 void pool_release(Runtime &rt, u32 block) {
-    constexpr u32 state = 0x08D75F5Cu;
+    constexpr u32 state = &g_08D75F5C;
     u32 at = word(rt, state + 0x14u);
     for (;;) {
         const bool below = at < block;
@@ -216,9 +219,9 @@ GT_FUNCTION(0x0888329Cu, func_0888329C, Void, (Game &game, Ptr<Object_088737EC> 
     if (resource == 0u) return;
     const u32 object = func_0886F8D4(game);
     if (object == 0u) return;
-    for (u32 i = 0u; i < 0x40u; i += 4u) put(game, frame.at(0xD0u + i), word(game, 0x08C899B4u + i));
+    for (u32 i = 0u; i < 0x40u; i += 4u) put(game, frame.at(0xD0u + i), word(game, data_08C899B4 + i));
     for (u32 i = 0u; i < 3u; ++i) {
-        put(game, frame.at(0xD0u + 0x40u + 4u * i), word(game, 0x08C899B4u + 0x40u + 4u * i));
+        put(game, frame.at(0xD0u + 0x40u + 4u * i), word(game, data_08C899F4 + 4u * i));
     }
     u32 index = func_0886F8DC(game);
     const Ptr<Object_0888329C_again> record = self + index * 38u + 0x1710u;
@@ -228,7 +231,7 @@ GT_FUNCTION(0x0888329Cu, func_0888329C, Void, (Game &game, Ptr<Object_088737EC> 
         if (again->fC.f0 == 0u) {
             again->fC.f0 = 1u;
             // a1 is still the table's word +0x44 (the copy loop's last load): the stub func_0886F8DC does not write it.
-            const u32 leftover = word(game, 0x08C899B4u + 0x44u);
+            const u32 leftover = g_08C899F8;
             if (static_cast<s32>(call_virtual(game, object, 0x40u, {object, leftover}).v0) > 0) {
                 fill_halfwords(game, object, again + 0xCu, frame.at(0xD0u), 0x54u);
             } else if (static_cast<s32>(call_virtual(game, object, 0x44u, {object, leftover}).v0) > 0) {
@@ -412,7 +415,7 @@ GT_FUNCTION(0x08BB43C8u, func_08BB43C8, Void, (Game &game, Ptr<Object_08BB43C8> 
     u32 result = vector->f8;
     if (end == result) {
         u32 size = static_cast<u32>(static_cast<s32>(end - vector->f0) >> 2);
-        if (size == 0x3FFFFFFFu) size = static_cast<u32>(func_08B5ADDC(game, 0x08CA0A48u));
+        if (size == 0x3FFFFFFFu) size = static_cast<u32>(func_08B5ADDC(game, text_08CA0A48));
         u32 bytes;
         if (size == 0u) {
             bytes = 4u;

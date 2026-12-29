@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCB.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08A6.hpp"
@@ -70,7 +73,7 @@ GT_FUNCTION(0x08A0D048u, func_08A0D048, Void, (Game &game, u32 object, u32 out0,
 GT_FUNCTION(0x08A62B98u, func_08A62B98, Word, (Game &game, Ptr<Object_08A629FC> self)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CCB980u;
+    self->f0 = methods_08CCB980;
     const Ptr<Object_08C22DDC> member = address_of(self->f24);
     self->f14 = 0u;
     self->f18 = 0u;
@@ -88,8 +91,8 @@ GT_FUNCTION(0x08A62B98u, func_08A62B98, Word, (Game &game, Ptr<Object_08A629FC> 
     self->f48 = 0u;
     func_08A76AA0(game, self + 0x4Cu);
     self->f50 = 0u;
-    gt_core_holder_copy_2(game, self + 0x54u, 0x08CF6ED8u);
-    put8(game, self + 0x58u, u8_at(game, 0x08CFF20Cu));
+    gt_core_holder_copy_2(game, self + 0x54u, &g_08CF6ED8);
+    put8(game, self + 0x58u, g_08CFF20C);
     frame.close();
     return func_08C22DDC(game, member, 0xAu);
 }

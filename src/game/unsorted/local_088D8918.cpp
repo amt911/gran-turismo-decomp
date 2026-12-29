@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD0.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08C1.hpp"
@@ -93,19 +96,19 @@ GT_FUNCTION(0x088D8918u, func_088D8918, Word, (Game &game, Ptr<Object_08865F04_2
 // holder to 0x08CF6244, then creates the 0x130-byte object, initialises it, stores it in the singleton and runs its vtable +8.
 GT_FUNCTION(0x08A17818u, func_08A17818, Void, (Game &game)) {
     GT_FRAME(0x30u);
-    gt_libc_page_heap_heap_lock(game, 0x08CF6250u);
+    gt_libc_page_heap_heap_lock(game, &g_08CF6250);
     Ptr<Object_08A17818_list> list = func_08A17698(game);
-    if (list->f0 != list && word(game, 0x08CF6240u) == 0u) {
+    if (list->f0 != list && g_08CF6240 == 0u) {
         list = func_08A17698(game);
         const Ptr<Object_08A17818_holder> node = list->f0;
-        if (node + 8u != 0x08CF6244u) {
-            func_08B855E0(game, 0x08CF6244u, address_of(node->f8));
-            if (node + 0xCu != 0x08CF6248u) {
+        if (node + 8u != &g_08CF6244) {
+            func_08B855E0(game, &g_08CF6244, address_of(node->f8));
+            if (node + 0xCu != &g_08CF6248) {
                 const u32 incoming = node->fC;
                 if (incoming != 0u) gt_core_object_retain_weak(game, incoming);
-                const u32 outgoing = word(game, 0x08CF6248u);
+                const u32 outgoing = g_08CF6248;
                 if (outgoing != 0u) gt_core_object_release_weak(game, outgoing);
-                put(game, 0x08CF6248u, node->fC);
+                g_08CF6248 = node->fC;
             }
         }
         list = func_08A17698(game);
@@ -114,33 +117,33 @@ GT_FUNCTION(0x08A17818u, func_08A17818, Void, (Game &game)) {
         const u32 stored = holder->fC;
         if (stored != 0u) gt_core_object_release_weak(game, stored);
         const u32 value = holder->f8;
-        if (value - 0xCu != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, value - 0x4u, 0xFFFFFFFFu)) <= 0) {
+        if (value - 0xCu != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, value - 0x4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, value - 0xCu);
         }
         func_08A5BC54(game, holder);
-        const u32 previous = word(game, 0x08CF6244u);
+        const u32 previous = g_08CF6244;
         const Ptr<Object_08C18CE4> allocated = static_cast<u32>(func_08B62344(game, 0x130u));
         func_08B0DBF8(game, pointer_cast<Object_08B0DBF8>(allocated));
-        allocated->f0 = 0x08CD05C0u;
+        allocated->f0 = methods_08CD05C0;
         if (func_08B0EA48(game, allocated, previous) != 0u) {
             allocated->f30 = 0x08A17A0Cu;
             allocated->f34 = 0u;
             allocated->f68 = 1u;
-            put(game, 0x08CF6240u, allocated);
+            g_08CF6240 = allocated;
             allocated->f10C = 1u;
             allocated->f128 = 0u;
             allocated->f124 = 0u;
             allocated->f120 = 0u;
-            put(game, word(game, 0x08CF6240u) + 0x7Cu, 0u);
-            put(game, word(game, 0x08CF6240u) + 0x74u, 0x08A17428u);
-            put(game, word(game, 0x08CF6240u) + 0x78u, 0u);
-            const u32 object = word(game, 0x08CF6240u);
+            put(game, g_08CF6240 + 0x7Cu, 0u);
+            put(game, g_08CF6240 + 0x74u, 0x08A17428u);
+            put(game, g_08CF6240 + 0x78u, 0u);
+            const u32 object = g_08CF6240;
             call_virtual(game, object, 8u, {object});
         } else {
             call_virtual(game, allocated, 4u, {allocated});
         }
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CF6250u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CF6250);
 }
 
 } // namespace gt::game

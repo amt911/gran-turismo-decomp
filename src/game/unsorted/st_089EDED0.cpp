@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089EDED0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089E.hpp"
 #include "gt/types/089F.hpp"
@@ -34,7 +36,7 @@ GT_FUNCTION(0x089EF1F4u, func_089EF1F4, Word, (Game &game, Ptr<Object_089EDA30> 
 
 // Tail-calls 0x089EF278 with the word at 0x08CF57E4 (the base 0x08CF0000 stays in v0 as the asm leaves it).
 GT_FUNCTION(0x089EF564u, func_089EF564, Word, (Game &game)) {
-    return func_089EF278(game, word(game, 0x08CF57E4u));
+    return func_089EF278(game, g_08CF57E4);
 }
 
 // Tail-calls 0x089F0C34 with (1, 0xFFFF).
@@ -44,7 +46,7 @@ GT_FUNCTION(0x089F0C84u, func_089F0C84, Word, (Game &game)) {
 
 // Tail-calls 0x089F0F5C with the word at 0x08CF58C0.
 GT_FUNCTION(0x089F1054u, func_089F1054, Word, (Game &game)) {
-    return func_089F0F5C(game, word(game, 0x08CF58C0u));
+    return func_089F0F5C(game, g_08CF58C0);
 }
 
 // Tail-calls 0x089F1850 with (1, 0xFFFF).
@@ -60,7 +62,7 @@ GT_FUNCTION(0x089F37ACu, func_089F37AC, Void, (Game &game, Ptr<Object_089E1C90> 
     for (u32 i = 0u; i != 8u; ++i) {
         const u32 temporary = frame.at(0x1Cu - 4u * i);
         const Ptr<Object_089F3108_slot> slot = address_of(self->f24C[i]);
-        func_089E4C14(game, temporary, 0x08CF6ED8u);
+        func_089E4C14(game, temporary, &g_08CF6ED8);
         if (slot != temporary) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), word(game, temporary));
         gt_core_holder_destroy(game, temporary);
     }
@@ -75,7 +77,7 @@ GT_FUNCTION(0x089F37ACu, func_089F37AC, Void, (Game &game, Ptr<Object_089E1C90> 
 
 // Tail-calls 0x089F4360 with the word at 0x08CF58EC.
 GT_FUNCTION(0x089F4500u, func_089F4500, Word, (Game &game)) {
-    return func_089F4360(game, word(game, 0x08CF58ECu));
+    return func_089F4360(game, g_08CF58EC);
 }
 
 // Calls 0x08C0B478 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x089E2EE4 with self.
@@ -95,7 +97,7 @@ GT_FUNCTION(0x089F54FCu, func_089F54FC, Word, (Game &game)) {
 
 // Tail-calls 0x089F57A8 with the word at 0x08CF59AC.
 GT_FUNCTION(0x089F58A0u, func_089F58A0, Word, (Game &game)) {
-    return func_089F57A8(game, word(game, 0x08CF59ACu));
+    return func_089F57A8(game, g_08CF59AC);
 }
 
 } // namespace gt::game

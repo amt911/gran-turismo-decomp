@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/types/08B9.hpp"
 #include "gt/functions/088B.hpp"
@@ -143,7 +145,7 @@ GT_FUNCTION(0x08A37510u, MRText_load, Void, (Game &game, u32, u32 a1, u32 count,
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, 0xCu, {address_of(text), holder});
     func_08A36E44(game, scoped, &text);
-    release_string(game, text.f0, 0x08D74FD0u, 0x08B8542Cu, frame.at(0));
+    release_string(game, text.f0, &g_08D74FD0, 0x08B8542Cu, frame.at(0));
     gt_core_holder_destroy(game, &scope);
 }
 
@@ -157,7 +159,7 @@ GT_FUNCTION(0x08B9355Cu, func_08B9355C, Void, (Game &game, Ptr<Object_08B9355C> 
         const u32 shared = node->f18;
         const Ptr<Object_08B9355C_1> left = node->f8;
         if (shared != 0u && own_count_down(game, shared + 8u)) call_virtual(game, shared, 0xCu, {shared});
-        release_string(game, node->f10, 0x08D75298u, 0x08B93554u, frame.at(0));
+        release_string(game, node->f10, data_08D75298, 0x08B93554u, frame.at(0));
         gt_libc_free(game, node);
         node = left;
     }

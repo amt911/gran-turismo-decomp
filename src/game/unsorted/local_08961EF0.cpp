@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/08BE.hpp"
@@ -74,7 +75,7 @@ GT_FUNCTION(0x08961EF0u, func_08961EF0, Void, (Game &game, Ptr<Object_0889C2C0_2
     const Ptr<Object_08BE079C_2> job = static_cast<u32>(func_08B62344(game, 0x88u));
     func_08AC0640(game, pointer_cast<Object_08AC0640>(job));
     job->f30 = 0x08BE2F7Cu;
-    job->f0 = 0x08CC6868u;
+    job->f0 = pointer_cast<Object_08BE068C_table>(methods_08CC6868);
     job->f38 = first;
     job->f20 = 0u;
     job->f24 = 0u;
@@ -118,7 +119,7 @@ GT_FUNCTION(0x08961EF0u, func_08961EF0, Void, (Game &game, Ptr<Object_0889C2C0_2
     const Ptr<Object_08BE068C> handle = static_cast<u32>(func_08B62344(game, 0x14u));
     handle->f4 = 1u;
     handle->f8 = 1u;
-    handle->f0 = 0x08CC68A8u;
+    handle->f0 = methods_08CC68A8;
     handle->fC = job;
     handle->f10 = owner;
     func_08B34888(game, address_of(owner->f0));

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A29724 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAB.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
@@ -40,7 +42,7 @@ GT_FUNCTION(0x08A29724u, func_08A29724, Word, (Game &game)) {
 GT_FUNCTION(0x08A2982Cu, func_08A2982C, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
-    func_08A69B3C(game, &local_0, 0x08CABA2Cu);
+    func_08A69B3C(game, &local_0, text_08CABA2C);
     const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, block, &local_0.f0);
     put(game, frame.at(4u), block);
@@ -51,9 +53,9 @@ GT_FUNCTION(0x08A2982Cu, func_08A2982C, Void, (Game &game, Ptr<u32> self)) {
         u32 handler;
     };
     static constexpr Pair kPairs[9] = {
-        {0x08CABA4Cu, 0x08A29A4Cu}, {0x08CABA64u, 0x08A29A94u}, {0x08CABA6Cu, 0x08A29AD8u},
-        {0x08CABA74u, 0x08A29730u}, {0x08CABA8Cu, 0x08A29FD8u}, {0x08CABAA4u, 0x08A29C9Cu},
-        {0x08CABAB4u, 0x08A29BECu}, {0x08CABAC4u, 0x08A29780u}, {0x08CABAE0u, 0x08A29B1Cu},
+        {text_08CABA4C, 0x08A29A4Cu}, {text_08CABA64, 0x08A29A94u}, {text_08CABA6C, 0x08A29AD8u},
+        {text_08CABA74, 0x08A29730u}, {text_08CABA8C, 0x08A29FD8u}, {text_08CABAA4, 0x08A29C9Cu},
+        {text_08CABAB4, 0x08A29BECu}, {text_08CABAC4, 0x08A29780u}, {text_08CABAE0, 0x08A29B1Cu},
     };
     for (const Pair &pair : kPairs) {
         const Ptr<Object_08A8220C> target = *self;
@@ -69,7 +71,7 @@ GT_FUNCTION(0x08A2A20Cu, func_08A2A20C, Word, (Game &game)) {
 
 // Tail call 0x08A2A50C with the global object at 0x08CF6580; v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A2A5ECu, func_08A2A5EC, Word, (Game &game)) {
-    const u32 object = word(game, 0x08CF6580u);
+    const u32 object = g_08CF6580;
     return func_08A2A50C(game, object);
 }
 
@@ -113,7 +115,7 @@ GT_FUNCTION(0x08A2D434u, MPDINetworkUserId_isMe, Word, (Game &game, u32 self, u3
 
 // Tail call 0x08A2D610 with the global object at 0x08CF6624; v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A2D758u, func_08A2D758, Word, (Game &game)) {
-    const Ptr<Object_08808D54> object = word(game, 0x08CF6624u);
+    const Ptr<Object_08808D54> object = g_08CF6624;
     return func_08A2D610(game, object);
 }
 
@@ -124,7 +126,7 @@ GT_FUNCTION(0x08A2DFCCu, MPDINetwork_finalize, Void, (Game &game)) {
 
 // Tail call 0x08B09448 with the global object at 0x08CF6648; v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A2DFD8u, MPDINetwork_startUpdate, Word, (Game &game)) {
-    const u32 object = word(game, 0x08CF6648u);
+    const u32 object = g_08CF6648;
     return func_08B09448(game, object);
 }
 

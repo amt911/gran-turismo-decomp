@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088865C8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0888.hpp"
@@ -28,9 +31,9 @@ namespace {
 
 // The constructor that 0x088865C8 and 0x08886814 share word for word.
 static void construct_object_315(Runtime &rt, AllegrexContext &ctx, u32 self) {
-    const u32 empty_list = 0x08D752A4u;
+    const u32 empty_list = table_08D752A4;
 
-    put(rt, self + 0x50u, 0x08CC1798u);
+    put(rt, self + 0x50u, methods_08CC1798);
     put(rt, self + 0x40u, 0u);
     put(rt, self + 0x44u, 0u);
     put(rt, self + 0x48u, 0u);
@@ -40,7 +43,7 @@ static void construct_object_315(Runtime &rt, AllegrexContext &ctx, u32 self) {
     put(rt, self + 0x64u, field_64 & ~3u);
 
     const u32 part = call(rt, ctx, 0x08B62344u, {0xECu});
-    put(rt, part, 0x08CC1800u);
+    put(rt, part, methods_08CC1800);
     put(rt, part + 4u, 0u);
     put(rt, part + 8u, 0u);
     for (u32 offset = 0xCu; offset < 0x14u; offset += 4u) put(rt, part + offset, empty_list);
@@ -51,13 +54,13 @@ static void construct_object_315(Runtime &rt, AllegrexContext &ctx, u32 self) {
     put8(rt, part + 0x24u, 0u);
     put8(rt, part + 0x25u, 0u);
     const u32 part_flags = word(rt, part + 0x24u);
-    put(rt, part, 0x08CC17C0u);
+    put(rt, part, methods_08CC17C0);
     put(rt, part + 0x24u, with_bit_field(part_flags, 0u, 16u, 1u));
     put(rt, self + 0x68u, part);
 
     // The control block of the shared pointer {part, node} at +0x68.
     const u32 node = call(rt, ctx, 0x08B62344u, {0x10u});
-    put(rt, node, 0x08CC1840u);
+    put(rt, node, methods_08CC1840);
     put(rt, node + 4u, 1u);
     put(rt, node + 8u, 1u);
     put(rt, node + 0xCu, part);
@@ -90,7 +93,7 @@ static void construct_object_315(Runtime &rt, AllegrexContext &ctx, u32 self) {
     }
 
     call(rt, ctx, 0x08B4E648u, {self});
-    call(rt, ctx, 0x08B945C4u, {self + 0x188u, 0x08C89A48u, 0u});
+    call(rt, ctx, 0x08B945C4u, {self + 0x188u, table_08C89A48, 0u});
     call(rt, ctx, 0x08884DA0u, {self, 1u});
     for (u32 i = 0u; i < 2u; ++i) {
         put(rt, self + 0x174u + i * 4u, 0u);
@@ -204,8 +207,8 @@ GT_FUNCTION(0x088898DCu, func_088898DC, Void, (Game &game, Ptr<Object_088881C8> 
 // a1 at +0x18.
 GT_FUNCTION(0x088899D4u, func_088899D4, Void, (Game &game, Ptr<Object_088884F0> self, u32 owner)) {
     const Ptr<Object_08B8EA8C> container = address_of(self->fC);
-    self->f0 = 0x08CC1950u;
-    self->f8 = 0x08CC198Cu;
+    self->f0 = methods_08CC1950;
+    self->f8 = methods_08CC198C;
     self->f4 = 0u;
     self->fC.f0 = 0u;
     container->f4 = 0u;
@@ -253,10 +256,10 @@ GT_FUNCTION(0x0888ED2Cu, func_0888ED2C, Word, (Game &game, Ptr<Object_0888ED2C> 
     object->f1D4 = 0u;
     out->f0 = object;
 
-    const Ptr<s8> guard = 0x08D75E88u;
-    const Ptr<u32> shared = 0x08D75E90u;
+    const Ptr<s8> guard = pointer_cast<s8>(&g_08D75E88);
+    const Ptr<u32> shared = &g_08D75E90;
     if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        *shared = 0x08CC1D18u;
+        *shared = methods_08CC1D18;
         result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(guard)));
     } else {
         result = 0x08D70000u;

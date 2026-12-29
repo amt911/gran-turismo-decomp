@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CCB.hpp"
+#include "gt/globals/08CCC.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0899.hpp"
 #include "gt/types/shared.hpp"
@@ -26,10 +29,10 @@ u32 insert_bits(u32 target, u32 source, unsigned pos, unsigned size) {
 GT_FUNCTION(0x08998560u, func_08998560, Void, (Game &game, Ptr<Object_089699D8> self)) {
     GT_FRAME(0x10u);
     func_089946BC(game, pointer_cast<Object_08994660>(self));
-    self->f0 = 0x08CCBE20u;
+    self->f0 = pointer_cast<Object_089699D8_0>(methods_08CCBE20);
     // ins a0, zero, 0, 3 then ins a0, v1(=2), 3, 2
     const u32 flags = insert_bits(insert_bits(self->f12C, 0u, 0u, 3u), 2u, 3u, 2u);
-    self->f38 = 0x08CCC078u;
+    self->f38 = methods_08CCC078;
     self->f124 = float_of(0x3E99999Au);
     self->f128 = float_of(0x41200000u);
     self->f12C = flags;
@@ -43,7 +46,7 @@ GT_FUNCTION(0x08998560u, func_08998560, Void, (Game &game, Ptr<Object_089699D8> 
         record->f4 = 0u;
         record->f8 = 0u;
     }
-    const Ptr<Object_08998560_global> global = 0x08C8C260u;
+    const Ptr<Object_08998560_global> global = &g_08C8C260;
     const u32 second = global->f4;
     const u32 first = global->f0;
     self->f174 = second;

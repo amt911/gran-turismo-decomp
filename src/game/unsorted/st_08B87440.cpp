@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B87440 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C88.hpp"
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08CB8.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08B8.hpp"
@@ -44,9 +47,9 @@ using namespace st_08B87440;
 GT_FUNCTION(0x08B87440u, func_08B87440, Word, (Game &game, Ptr<Object_08A56884> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CB8400u;
+        object->f0 = pointer_cast<Object_08B86DFC_table>(methods_08CB8400);
         gt_core_holder_destroy(game, address_of(object->f38));
-        object->f0 = 0x08CB7440u;
+        object->f0 = pointer_cast<Object_08B86DFC_table>(methods_08CB7440);
     }
     return func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(object));
 }
@@ -133,7 +136,7 @@ GT_FUNCTION(0x08B8A7F8u, func_08B8A7F8, Word, (Game &game, u32 a0, u32 a1, u32 a
 
 // Returns the 64-bit constant stored at 0x08C88094.
 GT_FUNCTION(0x08B8C410u, func_08B8C410, DoubleWord, (Game &game)) {
-    return pair(word(game, 0x08C88094u), word(game, 0x08C88098u));
+    return pair(method_08C88094[0u], g_08C88098);
 }
 
 } // namespace gt::game

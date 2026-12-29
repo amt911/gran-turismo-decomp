@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -35,7 +36,7 @@ inline void append_copy(Game &game, u32 self, u32 copy_cell, u32 source_cell) {
 
 // Drops a reference to the string whose characters start at `data` (header 0xC bytes before); the shared empty one is left alone.
 inline void release_cell(Game &game, u32 data) {
-    if (data - 0xCu == 0x08D74FD0u) return;
+    if (data - 0xCu == &g_08D74FD0) return;
     const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(references) <= 0) func_08B8542C(game, data - 0xCu);
 }

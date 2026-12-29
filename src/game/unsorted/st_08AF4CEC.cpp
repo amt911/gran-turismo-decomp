@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AF4CEC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D47.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08AF.hpp"
@@ -23,10 +24,10 @@ using namespace structured;
 // (phase, priority): answers 0xFFFF, or tail-calls 0x08B28DC4 for phase 0 / 0x08B28DCC for phase 1 with 0x08D470C4 when priority is 0xFFFF.
 GT_FUNCTION(0x08AF4F34u, func_08AF4F34, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return func_08B28DCC(game, 0x08D470C4u);
+        if (priority == 0xFFFFu) return func_08B28DCC(game, &g_08D470C4);
         return 0xFFFFu;
     }
-    if (phase == 0u && priority == 0xFFFFu) return func_08B28DC4(game, 0x08D470C4u);
+    if (phase == 0u && priority == 0xFFFFu) return func_08B28DC4(game, &g_08D470C4);
     return 0xFFFFu;
 }
 
@@ -54,10 +55,10 @@ GT_FUNCTION(0x08AF5164u, func_08AF5164, Word, (Game &game, Ptr<Object_08AF5164> 
             call_virtual(game, third_sub, 0x3Cu, {third_sub, 0u, 0u});
             func_08AF5040(game, 0.0f, 0.0f, 480.0f, 272.0f, 0.0f, 0.0f, 1.0f, 1.0f);
         }
-        gt_libc_page_heap_heap_lock(game, 0x08D470C4u);
+        gt_libc_page_heap_heap_lock(game, &g_08D470C4);
         self->f427 = flag;
     }
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, 0x08D470C4u));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08D470C4));
 }
 
 // (self, key): looks up key (a1) in the table at word(self + 0xA0) with count u16_at(self + 0x9A) through 0x08C3FE50;

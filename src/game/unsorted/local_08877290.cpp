@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/functions/0887.hpp"
@@ -40,44 +43,44 @@ GT_FUNCTION(0x08877290u, func_08877290, Void, (Game &game, Ptr<Object_088756F0> 
     const float scale = func_08B71EC8(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32));
     const s32 count = static_cast<s32>(text.f8);
     if (count > 0) {
-        const Ptr<Object_08877290_found> found = func_088757B0(game, self, 0x08CA0074u);
+        const Ptr<Object_08877290_found> found = func_088757B0(game, self, text_08CA0074);
         if (found != 0u) func_08AF4468(game, address_of(found->fC), scale);
     }
     const u32 data = text.f0;
     const u32 representation = data - 0xCu;
-    if (representation == 0x08D75298u) return;
+    if (representation == data_08D75298) return;
     const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
     if (remaining <= 0) func_08B93554(game, representation);
 }
 
 // Stores vtable 0x08CDB800u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.
 GT_FUNCTION(0x08B60A30u, func_08B60A30, Word, (Game &game, Ptr<u32> object)) {
-    return set_vtable_then_child(game, object, 0x08CDB800u);
+    return set_vtable_then_child(game, object, methods_08CDB800);
 }
 
 // Stores vtable 0x08CDB800u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.
 GT_FUNCTION(0x08B60A94u, func_08B60A94, Word, (Game &game, Ptr<Object_08B60A94> object)) {
-    return set_vtable_then_child(game, object, 0x08CDB800u);
+    return set_vtable_then_child(game, object, methods_08CDB800);
 }
 
 // Stores vtable 0x08CDB838u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.
 GT_FUNCTION(0x08B60B64u, func_08B60B64, Word, (Game &game, Ptr<u32> object)) {
-    return set_vtable_then_child(game, object, 0x08CDB838u);
+    return set_vtable_then_child(game, object, methods_08CDB838);
 }
 
 // Stores vtable 0x08CDB838u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.
 GT_FUNCTION(0x08B60BC8u, func_08B60BC8, Word, (Game &game, Ptr<Object_08B60910> object)) {
-    return set_vtable_then_child(game, object, 0x08CDB838u);
+    return set_vtable_then_child(game, object, methods_08CDB838);
 }
 
 // Stores vtable 0x08CDB798u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.
 GT_FUNCTION(0x08B60EDCu, func_08B60EDC, Word, (Game &game, Ptr<Object_08B60EDC> object)) {
-    return set_vtable_then_child(game, object, 0x08CDB798u);
+    return set_vtable_then_child(game, object, methods_08CDB798);
 }
 
 // Stores vtable 0x08CDB798u at a0 and calls the virtual at +4 of the object at a0 + 8, when it exists; then tail-jumps to 0x08B5C280.
 GT_FUNCTION(0x08B60F40u, func_08B60F40, Word, (Game &game, Ptr<Object_08B60F40> object)) {
-    return set_vtable_then_child(game, object, 0x08CDB798u);
+    return set_vtable_then_child(game, object, methods_08CDB798);
 }
 
 } // namespace gt::game

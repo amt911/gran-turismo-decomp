@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088EB868 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC3.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
@@ -203,7 +204,7 @@ GT_FUNCTION(0x088ED2ACu, func_088ED2AC, Void, (Game &game, Ptr<Object_088ED078> 
     {
         GT_FRAME(0x10u);
         Ptr<Object_088EEF20> object = pointer_cast<Object_088EEF20>(self->fEC.f28.fC);
-        self->f0 = 0x08CC3970u;
+        self->f0 = methods_08CC3970;
         if (object != 0u) func_08B61FC0(game, object);
         object = self->f544;
         if (object != 0u) func_08B61FC0(game, object);

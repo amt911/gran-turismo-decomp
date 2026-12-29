@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A189C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA9.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/shared.hpp"
@@ -29,7 +32,7 @@ namespace {
 // Drops one reference of a copy-on-write string (its header sits 0xC below the text); the shared empty one is left alone.
 static void release_string_793(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -51,10 +54,10 @@ GT_FUNCTION(0x08A189C0u, func_08A189C0, Void, (Game &game, Ptr<Object_08A189C0> 
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
     const Ptr<u32> source = address_of(self->f4);
-    const u32 empty_text = 0x08D74FD0u + 0xCu;
+    const u32 empty_text = &g_08D74FDC;
 
     func_08B88F44(game, frame.at(0x24u), source);
-    func_08B85EB8(game, frame.at(0x10u), 0x08CA9C48u, frame.at(9u));
+    func_08B85EB8(game, frame.at(0x10u), text_08CA9C48, frame.at(9u));
     s32 difference;
     {
         const Ptr<Object_08838DA8_1> name = word(game, frame.at(0x24u));
@@ -72,7 +75,7 @@ GT_FUNCTION(0x08A189C0u, func_08A189C0, Void, (Game &game, Ptr<Object_08A189C0> 
     if (difference == 0) return;
 
     func_08B88F44(game, frame.at(0x20u), source);
-    func_08B85EB8(game, frame.at(0xCu), 0x08CA9C4Cu, frame.at(6u));
+    func_08B85EB8(game, frame.at(0xCu), text_08CA9C4C, frame.at(6u));
     {
         const Ptr<Object_08838DA8_1> name = word(game, frame.at(0x20u));
         const Ptr<Object_08838DA8_1> literal = word(game, frame.at(0xCu));
@@ -94,9 +97,9 @@ GT_FUNCTION(0x08A189C0u, func_08A189C0, Void, (Game &game, Ptr<Object_08A189C0> 
         func_08987A74(game, other, text);
         if (func_08987A74(game, other, text) == 0x102u) {
             func_08AA4748(game, address_of(item), address_of(other->f4));
-            func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&item), 0x08CA9C58u, 1u);
+            func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&item), table_08CA9C58, 1u);
             func_08B89054(game, pointer_cast<Object_08B89054>(&item), text);
-            func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&item), 0x08CA9C5Cu, 8u);
+            func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&item), text_08CA9C5C, 8u);
             if (func_089C9CE4(game, &item, self->fC) != 0u) {
                 const Ptr<Object_08A189C0_current> object = word(game, self->fC);
                 if (object == 0u) gt_core_null_object_check(game);
@@ -162,7 +165,7 @@ GT_FUNCTION(0x08A19EE4u, func_08A19EE4, Word, (Game &game, Ptr<Object_08A19688> 
 
 // Calls 0x08A4D300 on the object held by the global at 0x08CF68E8.
 GT_FUNCTION(0x08A1AA18u, func_08A1AA18, Word, (Game &game)) {
-    return func_08A4D300(game, word(game, 0x08CF68E8u));
+    return func_08A4D300(game, g_08CF68E8);
 }
 
 // Stores `value` at self+0x64 while holding the lock at self+0x68.
@@ -183,7 +186,7 @@ GT_FUNCTION(0x08A1B424u, func_08A1B424, Word, (Game &game)) {
 
 // Calls 0x08A1BCC4 on the object held by the global at 0x08CF6428.
 GT_FUNCTION(0x08A1BE64u, func_08A1BE64, Word, (Game &game)) {
-    return func_08A1BCC4(game, word(game, 0x08CF6428u));
+    return func_08A1BCC4(game, g_08CF6428);
 }
 
 // Classifies the state of 0x08B2D2B4: 0 gives 2, other than 1 gives -1; for 1 the state of 0x08B2D2C0 decides:
@@ -216,7 +219,7 @@ GT_FUNCTION(0x08A1C1D4u, func_08A1C1D4, Word, (Game &game)) {
 
 // Calls 0x08A1C5CC on the object held by the global at 0x08CF6444.
 GT_FUNCTION(0x08A1C6F8u, func_08A1C6F8, Word, (Game &game)) {
-    return func_08A1C5CC(game, word(game, 0x08CF6444u));
+    return func_08A1C5CC(game, g_08CF6444);
 }
 
 // Calls 0x08A1CD60 with (1, 0xFFFF).

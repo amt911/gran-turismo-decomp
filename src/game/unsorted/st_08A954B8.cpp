@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A954B8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8F.hpp"
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/types/08BF.hpp"
@@ -26,7 +30,7 @@ namespace {
 // The object held at `operand`, asked through its virtual +0x3C; a null one is reported first.
 static u32 operand_value_101(Runtime &rt, AllegrexContext &ctx, u32 operand) {
     const u32 object = word(rt, operand);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CB2328u});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CB2328});
     return call_virtual(rt, ctx, object, 0x3Cu, {object});
 }
 
@@ -80,11 +84,11 @@ GT_FUNCTION(0x08A97FF8u, func_08A97FF8, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x90u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, 0x08CB2310u, frame.at(1u));
+    func_08B85EB8(game, text, text_08CB2310, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const s32 uses = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, header);
     }
@@ -93,16 +97,16 @@ GT_FUNCTION(0x08A97FF8u, func_08A97FF8, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, 0x08CF6F14u, 0x08A97C30u);
-    func_08B8A004(game, object, 0x08CF6F24u, 0x08A978D4u);
-    func_08B878E8(game, object, 0x08CB2318u, 0x08A974C8u, 0x08A974C8u);
+    func_08B8850C(game, object, &g_08CF6F14, 0x08A97C30u);
+    func_08B8A004(game, object, table_08CF6F24, 0x08A978D4u);
+    func_08B878E8(game, object, text_08CB2318, 0x08A974C8u, 0x08A974C8u);
 
     const u32 table = frame.at(8u);
-    for (u32 offset = 0u; offset < 0x60u; offset += 4u) put(game, table + offset, word(game, 0x08C8F98Cu + offset));
-    for (Ptr<Object_08A97FF8_entry> entry = table; word(game, entry->f0) != word(game, 0x08CF6FDCu); ++entry) {
+    for (u32 offset = 0u; offset < 0x60u; offset += 4u) put(game, table + offset, word(game, data_08C8F98C + offset));
+    for (Ptr<Object_08A97FF8_entry> entry = table; word(game, entry->f0) != g_08CF6FDC; ++entry) {
         func_08C2DB60(game, object, entry->f0, address_of(entry->f4));
     }
-    return word(game, 0x08CF6FDCu);
+    return g_08CF6FDC;
 }
 
 // Binary search over the items at table+0x14, indices [t0, t1), for the 64-bit key a3:a2 that each item answers through

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/08A5.hpp"
@@ -100,7 +101,7 @@ u32 build_chain(Game &game, u32 object, u32 first_arg, u32 second_arg, u32 a3) {
     const u32 flag = a3 != 0u ? 1u : 0u;
     GT_FRAME(0x20u);
     put(game, object + 4u, flag);
-    put(game, object, 0x08CDB7F0u);
+    put(game, object, methods_08CDB7F0);
     put(game, object + 8u, 0u);
     {
         const u32 result = gt_libc_strlen(game, second_arg);

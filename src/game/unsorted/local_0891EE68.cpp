@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/functions/0891.hpp"
 #include "gt/functions/0892.hpp"
@@ -68,7 +69,7 @@ GT_FUNCTION(0x0891EE68u, func_0891EE68, Void, (Game &game, Ptr<float> output, Pt
         progress = elapsed / 180.0f;
         if (pending < 0) {
             state->f224 = 0u;
-            const u32 seed = func_08B1ED60(game, 0x08CF28A8u);
+            const u32 seed = func_08B1ED60(game, &g_08CF28A8);
             float drawn = func_08B1EFF8(game, seed);
             drawn = drawn + drawn;
             const u32 truncated = trunc_word(drawn);
@@ -84,7 +85,7 @@ GT_FUNCTION(0x0891EE68u, func_0891EE68, Void, (Game &game, Ptr<float> output, Pt
         }
     }
     if (1.0f < progress) progress = 1.0f;
-    const u32 table = state->f228 == 1u ? 0x08CF22A4u : 0x08CF237Cu;
+    const u32 table = state->f228 == 1u ? (&g_08CF22A4).address : (&g_08CF237C).address;
     const u32 entry = table + state->f224 * 0x48u;
     const u32 buffer = frame.at(0u);
     for (u32 offset = 0u; offset != 0x48u; offset += 4u) put(game, buffer + offset, word(game, entry + offset));

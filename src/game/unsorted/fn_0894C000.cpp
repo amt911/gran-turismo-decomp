@@ -1,4 +1,7 @@
 // Functions from 0894C000 on, in address order.
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
@@ -63,8 +66,8 @@ GT_FUNCTION(0x0894C460u, func_0894C460, Void, (Game &game, Ptr<Object_0894BFA0> 
     float scale_b;  // f22
     if (mode != 0) {
         const float k = static_cast<float>(mode) / float_of(0x42C80000u);
-        const float first = static_cast<float>((static_cast<s32>(u8_at(game, 0x08CDE096u)))) / float_of(0xC2C80000u);
-        const float second = static_cast<float>((static_cast<s32>(u8_at(game, 0x08CDE097u)))) / float_of(0x42C80000u);
+        const float first = static_cast<float>((static_cast<s32>(g_08CDE096))) / float_of(0xC2C80000u);
+        const float second = static_cast<float>((static_cast<s32>(g_08CDE097))) / float_of(0x42C80000u);
         scale_a = hot::psp_mul(k, first) + float_of(0x3F800000u);
         scale_b = hot::psp_mul(k, second) + float_of(0x3F800000u);
     } else {
@@ -83,8 +86,8 @@ GT_FUNCTION(0x0894C460u, func_0894C460, Void, (Game &game, Ptr<Object_0894BFA0> 
     const u32 percent = in->f7;
     if (percent != 0u && percent != 0x64u) factor = hot::psp_mul(factor, static_cast<float>((static_cast<s32>(percent))) / float_of(0x42C80000u));
     const u32 kind = in->fC;
-    const float floor_factor = hot::psp_mul(factor, static_cast<float>((static_cast<s32>(u8_at(game, 0x08CDE095u)))) / float_of(0x42C80000u));  // f26
-    func_08960A48(game, scratch, kind < 3u ? kind : 0u, u8_at(game, 0x08CDE094u));
+    const float floor_factor = hot::psp_mul(factor, static_cast<float>((static_cast<s32>(g_08CDE095))) / float_of(0x42C80000u));  // f26
+    func_08960A48(game, scratch, kind < 3u ? kind : 0u, g_08CDE094);
     if (points > 0) {
         last_point = last_point - first_point;
         scale_b = scale_b - scale_a;
@@ -108,7 +111,7 @@ GT_FUNCTION(0x0894C460u, func_0894C460, Void, (Game &game, Ptr<Object_0894BFA0> 
         float rate = hot::psp_mul(static_cast<float>((static_cast<s32>(in->fBA))), float_of(0x3DCCCCCDu));
         rate = hot::psp_mul(rate, float_of(0x411CCCCDu));
         const float divisor = float_at(game, out + 8u + 4u * in->fBF);
-        const bool direct = u8_at(game, 0x08CDE508u + 0x188u) != 0u;
+        const bool direct = g_08CDE690 != 0u;
         out->fD0 = direct ? hot::psp_mul(rate, float_of(0x3F666666u)) : rate / divisor;
     }
     func_0894C294(game, in, out);
@@ -128,7 +131,7 @@ GT_FUNCTION(0x0894C460u, func_0894C460, Void, (Game &game, Ptr<Object_0894BFA0> 
     out->fDC = 0.0f;
     if (count > 0) {
         out->fDB = 1u;
-        const u32 level = u8_at(game, 0x08CDE508u + 8u);
+        const u32 level = g_08CDE510;
         float swing = hot::psp_mul(static_cast<float>(count), float_of(0x411CCCCDu));
         swing = hot::psp_mul(swing, float_of(0x44330CCDu));
         swing = hot::psp_mul(swing, float_of(0x40C90FDBu));
@@ -213,22 +216,22 @@ GT_FUNCTION(0x0894CA04u, func_0894CA04, Void, (Game &game, Ptr<Object_0894BFA0> 
 
 // Sets the word at 0x08CF2F08 to 1.
 GT_FUNCTION(0x0894CC9Cu, func_0894CC9C, Word, (Game &game)) {
-    put(game, 0x08CF2F08u, 1u);
+    g_08CF2F08 = 1u;
     return 0x08CF0000u;
 }
 
 GT_FUNCTION(0x0894CCACu, func_0894CCAC, Void, (Game &game)) {
-    put(game, 0x08CF2F08u, 0u);
+    g_08CF2F08 = 0u;
 }
 
 GT_FUNCTION(0x0894CCB8u, func_0894CCB8, Word, (Game &game)) {
-    return word(game, 0x08CF2F08u);
+    return g_08CF2F08;
 }
 
 // func_0894CCC4(this): vtable 0x08CC6818, members cleared, func_0895E63C(this + 0x64), func_08946698(this + 0xE0), byte
 // +0xC = 1, +0xDC = +0x8 = +0x20 = 0.
 GT_FUNCTION(0x0894CCC4u, func_0894CCC4, Void, (Game &game, Ptr<World> self)) {
-    self->f0 = 0x08CC6818u;
+    self->f0 = methods_08CC6818;
     for (const u32 offset : {4u, 16u, 20u, 24u, 28u}) put(game, self + offset, 0u);
     {
         GT_FRAME(0x10u);
@@ -245,7 +248,7 @@ GT_FUNCTION(0x0894CCC4u, func_0894CCC4, Void, (Game &game, Ptr<World> self)) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): this[1] set (the routes see only null: the call func_0894CE2C(this) is checked against the asm only; the store of this[0] sits in the delay slot of the beqz so it happens either way).
 GT_FUNCTION(0x0894CEB8u, func_0894CEB8, Void, (Game &game, Ptr<World> self)) {
     const Ptr<Object_08BDFFB0> member = self->f4;
-    self->f0 = 0x08CC6818u;
+    self->f0 = methods_08CC6818;
     if (member != 0u) {
         GT_FRAME(0x10u);
         func_0894CE2C(game, pointer_cast<Object_0894CE2C>(self));
@@ -649,7 +652,7 @@ GT_FUNCTION(0x0894DD9Cu, func_0894DD9C, Word, (Game &game, Ptr<World> world)) {
 // v0 = 1.
 GT_FUNCTION(0x0894E614u, func_0894E614, Word, (Game &game, Ptr<World> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC6818u;
+    self->f0 = methods_08CC6818;
     self->f4 = 0u;
     self->f10 = 0u;
     self->f14 = 0u;
@@ -668,14 +671,14 @@ GT_FUNCTION(0x0894E614u, func_0894E614, Word, (Game &game, Ptr<World> self)) {
 // entries at 0x08CDE643, writes three floats per 4 bytes at 0x08CF2F14 (r * 0.0017453292, g * 10.0, b) and clears the first
 // word when a zero byte is met; that word goes back to 0x08CF2F0C and v0 keeps the last byte read.
 GT_FUNCTION(0x0894E678u, func_0894E678, Void, (Game &game)) {
-    const Ptr<Object_0894E678_base> base = 0x08CDE508u;
-    const Ptr<Object_0894E678_state> state = 0x08CF2F0Cu;
+    const Ptr<Object_0894E678_base> base = pointer_cast<Object_0894E678_base>(&g_08CDE508);
+    const Ptr<Object_0894E678_state> state = &g_08CF2F0C;
     u32 selected = base->f139;
     state->f0 = selected;
     state->f4 = base->f13A;
-    Ptr<float> out = 0x08CF2F14u;
+    Ptr<float> out = table_08CF2F14;
     u32 last = 0u;
-    for (u32 entry = 0x08CDE643u; entry != 0x08CDE645u; ++entry) {
+    for (u32 entry = pointer_cast<Object_08BDFFB0>(data_08CDE643); entry != data_08CDE645; ++entry) {
         last = *Ptr<u8>{entry};
         const u32 green = Ptr<u8>{entry}[2u];
         const u32 blue = Ptr<u8>{entry}[4u];
@@ -689,12 +692,12 @@ GT_FUNCTION(0x0894E678u, func_0894E678, Void, (Game &game)) {
 }
 
 GT_FUNCTION(0x0894E714u, func_0894E714, Word, (Game &game)) {
-    return word(game, 0x08CF2F0Cu);
+    return g_08CF2F0C->f0;
 }
 
 // Float of a table entry.
 GT_FUNCTION(0x0894E720u, func_0894E720, Float, (Game &game, u32 a0)) {
-    return float_at(game, 0x08CF2F0Cu + (a0 << 2) + 0x8u);
+    return float_at(game, &g_08CF2F0C + (a0 << 2) + 0x8u);
 }
 
 // 0x0894F0AC (a0 = this, f12 = value): the value is scaled, clamped to [-top, top] (top = *(body+0x78)), 0x089567C0 runs on
@@ -722,7 +725,7 @@ GT_FUNCTION(0x0894F0ACu, func_0894F0AC, Void, (Game &game, Ptr<Car> self, float 
 // func_0894F158(): the 10 floats from 0x08CF2F2C = func_0894F130(50), (45), ..., (5) (the float results).
 GT_FUNCTION(0x0894F158u, func_0894F158, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    Ptr<u32> slot = 0x08CF2F2Cu;
+    Ptr<u32> slot = pointer_cast<u32>(table_08CF2F2C);
     for (u32 n = 50u; n != 0u; n -= 5u, ++slot) {
         const float result = func_0894F130(game, n);
         *slot = std::bit_cast<u32>(result);
@@ -733,8 +736,8 @@ GT_FUNCTION(0x0894F158u, func_0894F158, Void, (Game &game)) {
 // bytes 0x1B9, 0x1BA, 0x1BC, 0x1BD, 0x1BF, 0x1C0, 0x1C2, 0x1C3 divided by 100.0f. v0 = 0x08CF2F54.
 // Branches the routes do not take: none (a straight line).
 GT_FUNCTION(0x0894F438u, func_0894F438, Void, (Game &game)) {
-    constexpr Ptr<Object_0894F438_table> table = 0x08CDE508u;
-    constexpr Ptr<Object_0894F438_target> target = 0x08CF2F54u;
+    constexpr Ptr<Object_0894F438_table> table = pointer_cast<Object_0894F438_table>(&g_08CDE508);
+    constexpr Ptr<Object_0894F438_target> target = &g_08CF2F54;
     const float hundred = float_of(0x42C80000u);
     const u32 whole[4] = {u32(table->f1B8), table->f1BB, table->f1BE, table->f1C1};
     const u32 fraction_offsets[8] = {0x1B9u, 0x1BAu, 0x1BCu, 0x1BDu, 0x1BFu, 0x1C0u, 0x1C2u, 0x1C3u};
@@ -756,7 +759,7 @@ GT_FUNCTION(0x0894F6C8u, func_0894F6C8, Void, (Game &game, Ptr<Car> self)) {
     GT_LOCAL(float[2], sp, 0u);
     const Ptr<CarState> state = self->state;
     const Ptr<CarRecord> other = self->record;
-    constexpr u32 kTable = 0x08CDE508u;
+    constexpr u32 kTable = &g_08CDE508;
     bits(sp[0]) = 0u;
     bits(sp[1]) = 0u;
     const s32 mode = state->f3;
@@ -809,7 +812,7 @@ GT_FUNCTION(0x0894F6C8u, func_0894F6C8, Void, (Game &game, Ptr<Car> self)) {
             }
             if (!flag) {
                 if (func_0895541C(game, self) != 0u && u8_at(game, kTable + 0x180u) != 0u) {
-                    const float scaled = hot::psp_mul(sp[0], float_at(game, 0x08CF2F8Cu));
+                    const float scaled = hot::psp_mul(sp[0], g_08CF2F8C);
                     sp[0] = scaled;
                     if (1.0f < scaled) sp[0] = 1.0f;
                 }
@@ -864,7 +867,7 @@ GT_FUNCTION(0x0894F6C8u, func_0894F6C8, Void, (Game &game, Ptr<Car> self)) {
         const u32 busy = func_0895541C(game, self);
         float f1 = sp[1];
         if (busy != 0u && u8_at(game, kTable + 0x181u) != 0u) {
-            f1 = hot::psp_mul(f1, float_at(game, 0x08CF2F88u));
+            f1 = hot::psp_mul(f1, g_08CF2F88);
             sp[1] = f1;
         }
         if (1.0f < f1) sp[1] = 1.0f;

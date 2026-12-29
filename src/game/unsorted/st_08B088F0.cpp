@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B088F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D47.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/functions/08B0.hpp"
@@ -131,13 +132,13 @@ GT_FUNCTION(0x08B09298u, func_08B09298, Word, (Game &game, u32 to, u32 from)) {
 GT_FUNCTION(0x08B093D4u, func_08B093D4, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        gt_libc_page_heap_heap_lock(game, 0x08D47420u);
-        for (Ptr<Object_08B093D4_node> node = word(game, 0x08D47418u); node != 0u; node = node->f8) {
+        gt_libc_page_heap_heap_lock(game, data_08D47420);
+        for (Ptr<Object_08B093D4_node> node = g_08D47418; node != 0u; node = node->f8) {
             const u32 object = node->f0;
             call_virtual(game, object, 8u, {object});
         }
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08D47420u);
+    gt_libc_page_heap_heap_unlock(game, data_08D47420);
 }
 
 // Calls 0x08B09264(a0), then tail-calls 0x08B0957C(a0, a1).
@@ -152,7 +153,7 @@ GT_FUNCTION(0x08B09618u, func_08B09618, Word, (Game &game, Ptr<Object_088D4768_1
 // While the word at 0x08D4744C is non-zero: calls 0x08B2EFDC(-1, -1), re-reads the word and, if still non-zero, calls 0x08B09824(a0).
 // Returns that word (v0).
 GT_FUNCTION(0x08B098A8u, func_08B098A8, Word, (Game &game, Ptr<Object_08B09824> handle)) {
-    constexpr u32 kFlag = 0x08D4744Cu;
+    constexpr u32 kFlag = &g_08D4744C;
     GT_FRAME(0x10u);
     u32 flag = word(game, kFlag);
     while (flag != 0u) {
@@ -182,7 +183,7 @@ GT_FUNCTION(0x08B0A034u, func_08B0A034, Word, (Game &game, u32 self, Ptr<Object_
 GT_FUNCTION(0x08B0A340u, func_08B0A340, Void, (Game &game, Ptr<Object_08B09DE4> self, u32 value, u32 a2)) {
     GT_FRAME(0x30u);
     func_08B09DE4(game, self, a2);
-    const u32 flag = word(game, 0x08D47348u);
+    const u32 flag = g_08D47348;
     if (flag != 0u) {
         const u32 record = frame.at(0u);
         put(game, record, 5u);
@@ -201,11 +202,11 @@ GT_FUNCTION(0x08B0A340u, func_08B0A340, Void, (Game &game, Ptr<Object_08B09DE4> 
 // else 0.
 GT_FUNCTION(0x08B0A5F0u, func_08B0A5F0, Word, (Game &game, Ptr<Object_08B0A5F0> self)) {
     GT_FRAME(0x10u);
-    gt_libc_page_heap_heap_lock(game, 0x08D473E8u);
+    gt_libc_page_heap_heap_lock(game, &g_08D473E8);
     const Ptr<Object_08B0A5F0_result> object = self->f0->f110;
     Ptr<Object_08B0A5F0_result> result = 0u;
     if (object != 0u && object->fAC != 0u) result = object;
-    gt_libc_page_heap_heap_unlock(game, 0x08D473E8u);
+    gt_libc_page_heap_heap_unlock(game, &g_08D473E8);
     return result;
 }
 

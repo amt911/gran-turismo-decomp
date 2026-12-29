@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BB9044 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/08C0.hpp"
 #include "gt/functions/08A5.hpp"
@@ -74,7 +75,7 @@ static void assign_member_string_r268(Game &game, u32 self, u32 output, u32 hold
     // Release of the temporary string; the shared empty one (header 0x08D74FD0) is left alone.
     const u32 text = local_4;
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B8542C(game, header);
     }

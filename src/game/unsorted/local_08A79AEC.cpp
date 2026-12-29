@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB0.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -21,9 +22,9 @@ u32 checked(Game &game, u32 ref_slot, u32 text) {
 } // namespace
 
 GT_FUNCTION(0x08A79AECu, func_08A79AEC, Word, (Game &game, u32 result, Ptr<Object_08A79AEC_1> object)) {
-    constexpr u32 kIteratorText = 0x08CB0E90u;
-    constexpr u32 kDictionaryText = 0x08CB0F20u;
-    constexpr u32 kPairText = 0x08CB0E38u;
+    constexpr u32 kIteratorText = text_08CB0E90;
+    constexpr u32 kDictionaryText = text_08CB0F20;
+    constexpr u32 kPairText = text_08CB0E38;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, container, 0xCu);
     if (call_pointer(game, object->f0->f78, {object}).v0 != 0u) {

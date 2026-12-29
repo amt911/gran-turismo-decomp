@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A9E8E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8F.hpp"
+#include "gt/globals/08C93.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/game/typed.hpp"
@@ -26,14 +29,14 @@ constexpr u32 kExchangeAndAdd = 0x08B60804u;   // __exchange_and_add(int *, int)
 constexpr u32 kStringRepDestroy = 0x08B8542Cu; // _Rep::_M_destroy(rep *, const allocator &)
 constexpr u32 kStringUnshare = 0x08B88FF8u;    // std::string::_M_leak
 
-constexpr u32 kEmptyStringRep = 0x08D74FD0u;
-constexpr u32 kEmptyStringChars = 0x08D74FDCu;
-constexpr u32 kZeros16 = 0x08C8FA70u;          // "0000000000000000"
-constexpr u32 kSpaces16 = 0x08C8FA80u;         // sixteen spaces
-constexpr u32 kDigitsLower = 0x08C8FA90u;      // "0123456789abcdef"
-constexpr u32 kDigitsUpper = 0x08C8FAA0u;      // "0123456789ABCDEF"
-constexpr u32 kPowersOfTen = 0x08C93940u;      // 64-bit 10^0 .. 10^18
-constexpr u32 kPowerDoubles = 0x08C93D10u;     // the doubles 10^-324 .. 10^308 (entry 0x144 is 1.0)
+constexpr u32 kEmptyStringRep = &g_08D74FD0;
+constexpr u32 kEmptyStringChars = &g_08D74FDC;
+constexpr u32 kZeros16 = data_08C8FA70;          // "0000000000000000"
+constexpr u32 kSpaces16 = data_08C8FA80;         // sixteen spaces
+constexpr u32 kDigitsLower = data_08C8FA90;      // "0123456789abcdef"
+constexpr u32 kDigitsUpper = data_08C8FAA0;      // "0123456789ABCDEF"
+constexpr u32 kPowersOfTen = data_08C93940;      // 64-bit 10^0 .. 10^18
+constexpr u32 kPowerDoubles = data_08C93D10;     // the doubles 10^-324 .. 10^308 (entry 0x144 is 1.0)
 
 // The stream object's fields and virtual slots.
 constexpr u32 kWriteStart = 0x4u;

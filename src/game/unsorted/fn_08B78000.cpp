@@ -1,4 +1,10 @@
 // Functions from 08B78000 on, in address order.
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08CE1.hpp"
+#include "gt/globals/08D72.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08B7.hpp"
@@ -67,10 +73,10 @@ GT_FUNCTION(0x08B78EC8u, func_08B78EC8, Word, (Game &game, Ptr<Object_08B78EC8> 
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08B78EC8> out = a0;
-        put(game, 0x08D774A8u, 0u);
+        g_08D774A8 = 0u;
         const u32 result = func_08B779D8(game, a1, a2);
         if (result == 0xFFFFFFFFu) {
-            const u32 error = word(game, 0x08D774A8u);
+            const u32 error = g_08D774A8;
             if (error != 0u) out->f0 = error;
         }
         return result;
@@ -284,14 +290,14 @@ GT_FUNCTION(0x08B79074u, func_08B79074, Word, (Game &game, Ptr<Object_08B6197C_1
 // (0x08B35FD8 on a2 with 0x08C96E5C) answers nonzero after the first (0x08B35FD8 on a2 with 0x08CB5E98) did too, which stores
 // nothing and returns 0. Otherwise v0 is 0x08CB5E98.
 GT_FUNCTION(0x08B796E8u, func_08B796E8, Word, (Game &game, Ptr<Object_08B796E8> self, u32 a1_value, Ptr<u8> a2_value)) {
-    constexpr u32 kDefault = 0x08CB5E98u;
+    constexpr u32 kDefault = table_08CB5E98;
     u32 result = kDefault;
     GT_FRAME(0x20u);
     if (a2_value != 0u) {
         const u32 first = gt_libc_strcmp(game, a2_value, kDefault);
         bool store = true;
         if (first != 0u) {
-            const u32 second = gt_libc_strcmp(game, a2_value, 0x08C96E5Cu);
+            const u32 second = gt_libc_strcmp(game, a2_value, table_08C96E5C);
             if (second != 0u) {
                 store = false;
                 result = 0u;
@@ -306,12 +312,12 @@ GT_FUNCTION(0x08B796E8u, func_08B796E8, Word, (Game &game, Ptr<Object_08B796E8> 
 }
 
 GT_FUNCTION(0x08B7977Cu, func_08B7977C, Word, (Game &game)) {
-    return word(game, 0x08CE11F8u);
+    return g_08CE11F8;
 }
 
 // 0x08B79788: v0 = the address 0x08C96E60 (a table).
 GT_FUNCTION(0x08B79788u, func_08B79788, Word, (Game &)) {
-    return 0x08C96E60u;
+    return data_08C96E60;
 }
 
 GT_FUNCTION(0x08B79794u, func_08B79794, Word, (Game &game, u32 self, Ptr<u8> second)) {
@@ -392,7 +398,7 @@ GT_FUNCTION(0x08B79F58u, func_08B79F58, Word, (Game &game, u32 key, Ptr<Object_0
     const u32 sign = static_cast<u32>(signed_of(key) >> 31) >> 27;
     const u32 slot = ((key + sign) & 0x1Fu) - sign;
     const u32 offset = slot << 2;  // s2
-    Ptr<Object_08B79F58_cell> cell = 0x08D72D1Cu;
+    Ptr<Object_08B79F58_cell> cell = pointer_cast<Object_08B79F58_cell>(&g_08D72D1C);
     value->f37C = key;
     for (;;) {
         const Ptr<Object_08B79F58_entry> entry = cell + offset;
@@ -412,7 +418,7 @@ GT_FUNCTION(0x08B79F58u, func_08B79F58, Word, (Game &game, u32 key, Ptr<Object_0
         cell = next;
     }
     call_address(game, 0x08C7A8A8u, {mask});
-    const Ptr<Object_08B79F58_cell> fresh = gt_libc_malloc_r(game, word(game, 0x08CE0E60u), 0x104u);
+    const Ptr<Object_08B79F58_cell> fresh = gt_libc_malloc_r(game, g_08CE0E60, 0x104u);
     gt_libc_memset(game, pointer_cast<u8>(fresh), 0u, 0x104u);
     put(game, fresh + offset + 4u, value);
     put(game, fresh + offset + 0x84u, key);
@@ -429,10 +435,10 @@ GT_FUNCTION(0x08B7A2C8u, func_08B7A2C8, Word, (Game &game, Ptr<Object_08B7865C> 
         const u32 first = a1;
         const u32 second = a2;
         const u32 third = a3;
-        put(game, 0x08D774A8u, 0u);
+        g_08D774A8 = 0u;
         const u32 result = func_08B7748C(game, first, second, third);
         if (result == 0xFFFFFFFFu) {
-            const u32 error = word(game, 0x08D774A8u);
+            const u32 error = g_08D774A8;
             if (error != 0u) out->f0 = error;
         }
         return result;

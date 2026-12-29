@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8A.hpp"
+#include "gt/globals/08CDE.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/0895.hpp"
@@ -50,7 +52,7 @@ GT_FUNCTION(0x08918D88u, func_08918D88, Void, (Game &game, Ptr<Object_08918B40>,
     for (const auto &test : tests) {
         if ((source->f0 & test[0]) != 0u) set(test[1]);
     }
-    kept_f3 = float_at(game, 0x08C8A884u);
+    kept_f3 = g_08C8A884;
     kept_f0 = hot::psp_mul(source->f1C, kept_f3);
     destination->f80 = truncated(kept_f0);
     kept_f0 = std::bit_cast<float>(0x3F800000u);
@@ -75,7 +77,7 @@ GT_FUNCTION(0x0895FE5Cu, func_0895FE5C, Void, (Game &game, Ptr<World> self)) {
     float kept_f3 = 0.0f;
     float kept_f2 = 0.0f;
     float kept_f1 = 0.0f;
-    const Ptr<Object_0895FE5C_table> table = 0x08CDE508u;
+    const Ptr<Object_0895FE5C_table> table = &g_08CDE508;
     const auto as_float = [](u32 bits) { return static_cast<float>(static_cast<s32>(bits)); };
     kept_f2 = std::bit_cast<float>(0x42C80000u); // 100
     kept_f3 = std::bit_cast<float>(0x42480000u); // 50

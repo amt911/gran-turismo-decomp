@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B831BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
@@ -16,7 +17,7 @@ GT_FUNCTION(0x08B831BCu, func_08B831BC, Void, (Game &game, u32 index, u32 a1)) {
     if (index >= 4u) {
         return;
     }
-    const u32 entry = word(game, 0x08D740ECu + index * 4u);
+    const u32 entry = table_08D740EC[index];
     call_address(game, 0x08C7ABC0u, {entry, a1});
 }
 

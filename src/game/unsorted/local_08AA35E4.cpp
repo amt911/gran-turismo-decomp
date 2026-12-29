@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB2.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08AA.hpp"
 #include "gt/game/typed.hpp"
@@ -32,27 +33,27 @@ u32 float_name_assign_u32(Game &game, u32 self, u32 a2, u32 message, u32 slot, u
 } // namespace
 
 GT_FUNCTION(0x08AA35E4u, Math_cos, Word, (Game &game, u32 self, u32, u32 a2)) {
-    return float_name_assign_u32(game, self, a2, 0x08CB2BB8u, 0x54u, 0x08B662C4u, 0x08A87EECu);
+    return float_name_assign_u32(game, self, a2, text_08CB2BB8, 0x54u, 0x08B662C4u, 0x08A87EECu);
 }
 
 GT_FUNCTION(0x08AA3660u, Math_tan, Word, (Game &game, u32 self, u32, u32 a2)) {
-    return float_name_assign_u32(game, self, a2, 0x08CB2BB8u, 0x54u, 0x08B66604u, 0x08A87EECu);
+    return float_name_assign_u32(game, self, a2, text_08CB2BB8, 0x54u, 0x08B66604u, 0x08A87EECu);
 }
 
 GT_FUNCTION(0x08AA36DCu, Math_asin, Word, (Game &game, u32 self, u32, u32 a2)) {
-    return float_name_assign_u32(game, self, a2, 0x08CB2BB8u, 0x54u, 0x08B66E88u, 0x08A87EECu);
+    return float_name_assign_u32(game, self, a2, text_08CB2BB8, 0x54u, 0x08B66E88u, 0x08A87EECu);
 }
 
 GT_FUNCTION(0x08AA3C5Cu, Math_log, Word, (Game &game, u32 self, u32, u32 a2)) {
-    return float_name_assign_u32(game, self, a2, 0x08CB2BB8u, 0x54u, 0x08B67418u, 0x08A87EECu);
+    return float_name_assign_u32(game, self, a2, text_08CB2BB8, 0x54u, 0x08B67418u, 0x08A87EECu);
 }
 
 GT_FUNCTION(0x08AA3D54u, Math_ceil, Word, (Game &game, u32 self, u32, u32 a2)) {
-    return float_name_assign_u32(game, self, a2, 0x08CB2BB8u, 0x54u, 0x08B661E8u, 0x08A87EECu);
+    return float_name_assign_u32(game, self, a2, text_08CB2BB8, 0x54u, 0x08B661E8u, 0x08A87EECu);
 }
 
 GT_FUNCTION(0x08AA3EC8u, Math_trunc, Word, (Game &game, u32 self, u32, u32 a2)) {
-    return float_name_assign_u32(game, self, a2, 0x08CB2BB8u, 0x54u, 0x08B66684u, 0x08A87EECu);
+    return float_name_assign_u32(game, self, a2, text_08CB2BB8, 0x54u, 0x08B66684u, 0x08A87EECu);
 }
 
 } // namespace gt::game

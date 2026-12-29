@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A63C5C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08CD3.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/game/typed.hpp"
@@ -55,7 +58,7 @@ static u32 init_byte_value_811(Game &game, u32 object, u32 a1, u32 tag, u32 vtab
 GT_FUNCTION(0x08A644FCu, func_08A644FC, Void, (Game &game, Ptr<Object_08A644FC> object, u32 a1, Ptr<u32> a2)) {
     put8(game, object + 4u, a1);
     const u32 header = object->f4 & 0xFFu;
-    object->f0 = 0x08CD2868u;
+    object->f0 = methods_08CD2868;
     object->f4 = header;
     func_08A6972C(game, address_of(object->f8), a2);
 }
@@ -64,7 +67,7 @@ GT_FUNCTION(0x08A644FCu, func_08A644FC, Void, (Game &game, Ptr<Object_08A644FC> 
 GT_FUNCTION(0x08A64528u, func_08A64528, Word, (Game &game, Ptr<Object_08A644FC> object, u32 a1, Ptr<u32> a2)) {
     put8(game, object + 4u, a1);
     const u32 header = object->f4 & 0xFFu;
-    object->f0 = 0x08CD2868u;
+    object->f0 = methods_08CD2868;
     object->f4 = header;
     return func_08A6972C(game, address_of(object->f8), a2);
 }
@@ -73,19 +76,19 @@ GT_FUNCTION(0x08A64528u, func_08A64528, Word, (Game &game, Ptr<Object_08A644FC> 
 GT_FUNCTION(0x08A66AD0u, func_08A66AD0, Void, (Game &game, Ptr<Object_08A627A8> object, Ptr<u32> a1)) {
     put8(game, object + 4u, 0x22u);
     const u32 header = object->f4 & 0xFFu;
-    object->f0 = 0x08CD2DE0u;
+    object->f0 = methods_08CD2DE0;
     object->f4 = header;
     func_08A6972C(game, address_of(object->f8), a1);
 }
 
 // Constructs the value object in a0: tag 0x41, the byte a1 at +8, vtable 0x08CD35E8.
 GT_FUNCTION(0x08A68B2Cu, func_08A68B2C, Word, (Game &game, Ptr<Object_08A68B2C> object, u32 a1)) {
-    return init_byte_value_811(game, object, a1, 0x41u, 0x08CD35E8u);
+    return init_byte_value_811(game, object, a1, 0x41u, methods_08CD35E8);
 }
 
 // Constructs the value object in a0: tag 0x41, the byte a1 at +8, vtable 0x08CD35E8.
 GT_FUNCTION(0x08A68B54u, func_08A68B54, Void, (Game &game, Ptr<Object_08A63714> object, u32 a1)) {
-    init_byte_value_811(game, object, a1, 0x41u, 0x08CD35E8u);
+    init_byte_value_811(game, object, a1, 0x41u, methods_08CD35E8);
 }
 
 // Calls 0x08A68DA4 with the fixed arguments 1 and 0xFFFF.
@@ -95,7 +98,7 @@ GT_FUNCTION(0x08A68DF4u, func_08A68DF4, Word, (Game &game)) {
 
 // Calls 0x08A69208 on the object whose pointer is in the global at 0x08CFF304.
 GT_FUNCTION(0x08A69330u, func_08A69330, Word, (Game &game)) {
-    return func_08A69208(game, word(game, 0x08CFF304u));
+    return func_08A69208(game, g_08CFF304);
 }
 
 } // namespace gt::game

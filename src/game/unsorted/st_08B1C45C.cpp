@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B1C45C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D68.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B3.hpp"
@@ -39,7 +41,7 @@ GT_FUNCTION(0x08B1D5C0u, func_08B1D5C0, DoubleWord, (Game &game, u32 key, u32, u
     u64 both_2 = 0u;
     u64 both = 0u;
     GT_FRAME(0x10u);
-    const Ptr<Object_08B1D5C0_slot> slot = func_08B1DEB4(game, 0x08D68A94u, key);
+    const Ptr<Object_08B1D5C0_slot> slot = func_08B1DEB4(game, &g_08D68A94, key);
     const Ptr<Object_08B1D5C0_node> node = slot != 0u ? Ptr<Object_08B1D5C0_node>(slot->f0) : nullptr;
     if (node != 0u) {
         switch (node->f0) {
@@ -107,7 +109,7 @@ GT_FUNCTION(0x08B1D7B0u, func_08B1D7B0, Void, (Game &game)) {
 // True when the table 0x08D68A94 has an entry for key = a0 whose first word is nonzero.
 GT_FUNCTION(0x08B1D7BCu, func_08B1D7BC, Word, (Game &game, u32 key)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B1D7BC_slot> slot = static_cast<u32>(func_08B1DEB4(game, 0x08D68A94u, key));
+    const Ptr<Object_08B1D7BC_slot> slot = static_cast<u32>(func_08B1DEB4(game, &g_08D68A94, key));
     const u32 node = slot != 0u ? u32(slot->f0) : 0u;
     return node != 0u ? 1u : 0u;
 }
@@ -137,7 +139,7 @@ GT_FUNCTION(0x08B1E03Cu, func_08B1E03C, Word, (Game &game)) {
 GT_FUNCTION(0x08B1E048u, func_08B1E048, Word, (Game &game, Ptr<u8> name)) {
     GT_FRAME(0x20u);
     Ptr<Object_08B1E048_result> found = 0u;
-    for (Ptr<Object_08B1E048_node> node = word(game, 0x08D773E4u); node != 0u; node = node->f0) {
+    for (Ptr<Object_08B1E048_node> node = g_08D773E4; node != 0u; node = node->f0) {
         const Ptr<Object_08B1E048_result> object = node->f4;
         const Ptr<u8> inner = object->fC;
         if (inner != 0u && gt_libc_strcmp(game, inner, name) == 0u) found = object;

@@ -8,6 +8,10 @@
 //  - 0x08B5AA30: builds a string from a0 (a text), constructs the exception from it, releases the string, throws.
 //  - 0x08B5AADC ... 0x08B5B2DC (nine of them): the same for other exception classes; they also
 //    save s2 (ra at +0x1C).
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08CDC.hpp"
+#include "gt/globals/08D77.hpp"
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
 #include "guest_call.hpp"
@@ -30,38 +34,38 @@ constexpr u32 kStringFromText = 0x08C74A68u;     // (string, text, allocator)
 constexpr u32 kErrorFromString = 0x08B5B4F4u;    // (exception, string)
 constexpr u32 kAtomicAdd = 0x08B60804u;          // (address, delta) -> the value before
 constexpr u32 kFreeStringRep = 0x08C74884u;      // (rep, allocator)
-constexpr u32 kEmptyStringRep = 0x08D77498u;     // the shared empty string's header: never released
+constexpr u32 kEmptyStringRep = &g_08D77498;     // the shared empty string's header: never released
 
 void func_08B5A960(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     put(rt, frame.at(0x0u), ctx.gpr[31]);
     const u32 exception = call_guest(rt, ctx, kAllocateException, {4u});
-    put(rt, exception, 0x08CDBF90u);  // vtable
-    throw_call(frame, ctx, kThrow, 0x08B5A994u, {exception, 0x08CDBE98u, 0x08B62630u});
+    put(rt, exception, methods_08CDBF90);  // vtable
+    throw_call(frame, ctx, kThrow, 0x08B5A994u, {exception, data_08CDBE98, 0x08B62630u});
 }
 
 void func_08B5A994(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     put(rt, frame.at(0x0u), ctx.gpr[31]);
     const u32 exception = call_guest(rt, ctx, kAllocateException, {4u});
-    put(rt, exception, 0x08CDC088u);
-    throw_call(frame, ctx, kThrow, 0x08B5A9C8u, {exception, 0x08CDC048u, 0x08B64134u});
+    put(rt, exception, methods_08CDC088);
+    throw_call(frame, ctx, kThrow, 0x08B5A9C8u, {exception, data_08CDC048, 0x08B64134u});
 }
 
 void func_08B5A9C8(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     put(rt, frame.at(0x0u), ctx.gpr[31]);
     const u32 exception = call_guest(rt, ctx, kAllocateException, {4u});
-    put(rt, exception, 0x08CDBE58u);
-    throw_call(frame, ctx, kThrow, 0x08B5A9FCu, {exception, 0x08CDBE34u, 0x08B6240Cu});
+    put(rt, exception, methods_08CDBE58);
+    throw_call(frame, ctx, kThrow, 0x08B5A9FCu, {exception, data_08CDBE34, 0x08B6240Cu});
 }
 
 void func_08B5A9FC(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     put(rt, frame.at(0x0u), ctx.gpr[31]);
     const u32 exception = call_guest(rt, ctx, kAllocateException, {4u});
-    put(rt, exception, 0x08CDBF78u);
-    throw_call(frame, ctx, kThrow, 0x08B5AA30u, {exception, 0x08CDBE80u, 0x08B625DCu});
+    put(rt, exception, methods_08CDBF78);
+    throw_call(frame, ctx, kThrow, 0x08B5AA30u, {exception, data_08CDBE80, 0x08B625DCu});
 }
 
 void func_08B5AA30(Runtime &rt, AllegrexContext &ctx) {
@@ -83,7 +87,7 @@ void func_08B5AA30(Runtime &rt, AllegrexContext &ctx) {
         const s32 owners = static_cast<s32>(call_guest(rt, ctx, kAtomicAdd, {data - 4u, 0xFFFFFFFFu}));
         if (owners <= 0) (void)call_guest(rt, ctx, kFreeStringRep, {rep, frame.at(0x0u)});
     }
-    throw_call(frame, ctx, kThrow, 0x08B5AA9Cu, {exception, 0x08CDAE10u, 0x08B5B5FCu});
+    throw_call(frame, ctx, kThrow, 0x08B5AA9Cu, {exception, data_08CDAE10, 0x08B5B5FCu});
 }
 
 void func_08B5AADC(Runtime &rt, AllegrexContext &ctx) {
@@ -106,7 +110,7 @@ void func_08B5AADC(Runtime &rt, AllegrexContext &ctx) {
         const s32 owners = static_cast<s32>(call_guest(rt, ctx, kAtomicAdd, {data - 4u, 0xFFFFFFFFu}));
         if (owners <= 0) (void)call_guest(rt, ctx, kFreeStringRep, {rep, frame.at(0x0u)});
     }
-    throw_call(frame, ctx, kThrow, 0x08B5AB4Cu, {exception, 0x08CDAE80u, 0x08B5ECB8u});
+    throw_call(frame, ctx, kThrow, 0x08B5AB4Cu, {exception, data_08CDAE80, 0x08B5ECB8u});
 }
 
 void func_08B5ABDC(Runtime &rt, AllegrexContext &ctx) {
@@ -129,7 +133,7 @@ void func_08B5ABDC(Runtime &rt, AllegrexContext &ctx) {
         const s32 owners = static_cast<s32>(call_guest(rt, ctx, kAtomicAdd, {data - 4u, 0xFFFFFFFFu}));
         if (owners <= 0) (void)call_guest(rt, ctx, kFreeStringRep, {rep, frame.at(0x0u)});
     }
-    throw_call(frame, ctx, kThrow, 0x08B5AC4Cu, {exception, 0x08CDADD8u, 0x08C53CF4u});
+    throw_call(frame, ctx, kThrow, 0x08B5AC4Cu, {exception, data_08CDADD8, 0x08C53CF4u});
 }
 
 void func_08B5ACDC(Runtime &rt, AllegrexContext &ctx) {
@@ -152,7 +156,7 @@ void func_08B5ACDC(Runtime &rt, AllegrexContext &ctx) {
         const s32 owners = static_cast<s32>(call_guest(rt, ctx, kAtomicAdd, {data - 4u, 0xFFFFFFFFu}));
         if (owners <= 0) (void)call_guest(rt, ctx, kFreeStringRep, {rep, frame.at(0x0u)});
     }
-    throw_call(frame, ctx, kThrow, 0x08B5AD4Cu, {exception, 0x08CDAD98u, 0x08C53D38u});
+    throw_call(frame, ctx, kThrow, 0x08B5AD4Cu, {exception, data_08CDAD98, 0x08C53D38u});
 }
 
 void func_08B5ADDC(Runtime &rt, AllegrexContext &ctx) {
@@ -175,7 +179,7 @@ void func_08B5ADDC(Runtime &rt, AllegrexContext &ctx) {
         const s32 owners = static_cast<s32>(call_guest(rt, ctx, kAtomicAdd, {data - 4u, 0xFFFFFFFFu}));
         if (owners <= 0) (void)call_guest(rt, ctx, kFreeStringRep, {rep, frame.at(0x0u)});
     }
-    throw_call(frame, ctx, kThrow, 0x08B5AE4Cu, {exception, 0x08CDAD60u, 0x08C53D7Cu});
+    throw_call(frame, ctx, kThrow, 0x08B5AE4Cu, {exception, data_08CDAD60, 0x08C53D7Cu});
 }
 
 void func_08B5AEDC(Runtime &rt, AllegrexContext &ctx) {
@@ -198,7 +202,7 @@ void func_08B5AEDC(Runtime &rt, AllegrexContext &ctx) {
         const s32 owners = static_cast<s32>(call_guest(rt, ctx, kAtomicAdd, {data - 4u, 0xFFFFFFFFu}));
         if (owners <= 0) (void)call_guest(rt, ctx, kFreeStringRep, {rep, frame.at(0x0u)});
     }
-    throw_call(frame, ctx, kThrow, 0x08B5AF4Cu, {exception, 0x08CDAD28u, 0x08C53DC0u});
+    throw_call(frame, ctx, kThrow, 0x08B5AF4Cu, {exception, data_08CDAD28, 0x08C53DC0u});
 }
 
 void func_08B5AFDC(Runtime &rt, AllegrexContext &ctx) {
@@ -221,7 +225,7 @@ void func_08B5AFDC(Runtime &rt, AllegrexContext &ctx) {
         const s32 owners = static_cast<s32>(call_guest(rt, ctx, kAtomicAdd, {data - 4u, 0xFFFFFFFFu}));
         if (owners <= 0) (void)call_guest(rt, ctx, kFreeStringRep, {rep, frame.at(0x0u)});
     }
-    throw_call(frame, ctx, kThrow, 0x08B5B04Cu, {exception, 0x08CDAE9Cu, 0x08B5F060u});
+    throw_call(frame, ctx, kThrow, 0x08B5B04Cu, {exception, data_08CDAE9C, 0x08B5F060u});
 }
 
 void func_08B5B0DC(Runtime &rt, AllegrexContext &ctx) {
@@ -244,7 +248,7 @@ void func_08B5B0DC(Runtime &rt, AllegrexContext &ctx) {
         const s32 owners = static_cast<s32>(call_guest(rt, ctx, kAtomicAdd, {data - 4u, 0xFFFFFFFFu}));
         if (owners <= 0) (void)call_guest(rt, ctx, kFreeStringRep, {rep, frame.at(0x0u)});
     }
-    throw_call(frame, ctx, kThrow, 0x08B5B14Cu, {exception, 0x08CDACF0u, 0x08C53E04u});
+    throw_call(frame, ctx, kThrow, 0x08B5B14Cu, {exception, data_08CDACF0, 0x08C53E04u});
 }
 
 void func_08B5B1DC(Runtime &rt, AllegrexContext &ctx) {
@@ -267,7 +271,7 @@ void func_08B5B1DC(Runtime &rt, AllegrexContext &ctx) {
         const s32 owners = static_cast<s32>(call_guest(rt, ctx, kAtomicAdd, {data - 4u, 0xFFFFFFFFu}));
         if (owners <= 0) (void)call_guest(rt, ctx, kFreeStringRep, {rep, frame.at(0x0u)});
     }
-    throw_call(frame, ctx, kThrow, 0x08B5B24Cu, {exception, 0x08CDACB8u, 0x08C53E48u});
+    throw_call(frame, ctx, kThrow, 0x08B5B24Cu, {exception, data_08CDACB8, 0x08C53E48u});
 }
 
 void func_08B5B2DC(Runtime &rt, AllegrexContext &ctx) {
@@ -290,7 +294,7 @@ void func_08B5B2DC(Runtime &rt, AllegrexContext &ctx) {
         const s32 owners = static_cast<s32>(call_guest(rt, ctx, kAtomicAdd, {data - 4u, 0xFFFFFFFFu}));
         if (owners <= 0) (void)call_guest(rt, ctx, kFreeStringRep, {rep, frame.at(0x0u)});
     }
-    throw_call(frame, ctx, kThrow, 0x08B5B34Cu, {exception, 0x08CDAC80u, 0x08C53E8Cu});
+    throw_call(frame, ctx, kThrow, 0x08B5B34Cu, {exception, data_08CDAC80, 0x08C53E8Cu});
 }
 
 }  // namespace

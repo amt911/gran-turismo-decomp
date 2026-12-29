@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08C92.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D41.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -43,9 +47,9 @@ bool wait_stream_idle(Game &game, u32 player) {
 
 bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
     constexpr u32 kPollMicroseconds = 0x2710u;
-    constexpr u32 kDebugFlags = 0x08CDFB3Cu;
-    constexpr u32 kLogger = 0x08CDFB40u;
-    constexpr u32 kSourceName = 0x08C91F50u;
+    constexpr u32 kDebugFlags = &g_08CDFB3C;
+    constexpr u32 kLogger = &g_08CDFB40;
+    constexpr u32 kSourceName = text_08C91F50;
     const u32 available_out = locals;          // sp + 0x2040
     const u32 samples_out = locals + 0x04u;    // sp + 0x2044
     const u32 more_out = locals + 0x08u;       // sp + 0x2048
@@ -104,7 +108,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
         u32 error = call_address(game, 0x08C7AB18u, {static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u))))), word(game, player + 0x2084u), static_cast<u32>(length)}).v0;
         if (static_cast<s32>(error) < 0) {
             if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x89Cu, 0x08C9224Cu, error);
+        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x89Cu, text_08C9224C, error);
     }
             put8(game, player + 0x3Cu, 1u);
             return true;
@@ -114,7 +118,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
             error = call_address(game, 0x08C7AB60u, {static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u))))), loops != 0u ? loops : 0xFFFFFFFFu}).v0;
             if (static_cast<s32>(error) < 0) {
                 if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x8A7u, 0x08C922ECu, error);
+        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x8A7u, text_08C922EC, error);
     }
                 put8(game, player + 0x3Cu, 1u);
                 return true;
@@ -125,7 +129,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
     u32 error = call_address(game, 0x08C7AB28u, {static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u))))), samples_out}).v0;
     if (static_cast<s32>(error) < 0) {
         if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x8B4u, 0x08C922D0u, error);
+        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x8B4u, text_08C922D0, error);
     }
         put8(game, player + 0x3Cu, 1u);
         return true;
@@ -146,7 +150,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
         error = call_address(game, 0x08C7AB40u, {static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u))))), buffer, samples_out, flag_out, extra_out}).v0;
         if (static_cast<s32>(error) < 0) {
             if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x8CFu, 0x08C922B8u, error);
+        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x8CFu, text_08C922B8, error);
     }
             put8(game, player + 0x3Cu, 1u);
             return true;
@@ -173,7 +177,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
         error = call_address(game, 0x08C7AB58u, {static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u))))), word(game, player + 0x60A0u)}).v0;
         if (static_cast<s32>(error) < 0) {
             if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x901u, 0x08C9227Cu, error);
+        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x901u, text_08C9227C, error);
     }
             put8(game, player + 0x3Cu, 1u);
             return true;
@@ -184,7 +188,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
     error = call_address(game, 0x08C7AB30u, {static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u))))), data_out, bytes_out, position_out}).v0;
     if (static_cast<s32>(error) < 0) {
         if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x90Du, 0x08C92298u, error);
+        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x90Du, text_08C92298, error);
     }
         put8(game, player + 0x3Cu, 1u);
         return true;
@@ -199,7 +203,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
         error = call_address(game, 0x08C7AB58u, {static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u))))), word(game, bytes_out)}).v0;
         if (static_cast<s32>(error) >= 0) return false;
         if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x91Eu, 0x08C9227Cu, error);
+        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x91Eu, text_08C9227C, error);
     }
         put8(game, player + 0x3Cu, 1u);
         return true;
@@ -218,7 +222,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
 
 GT_FUNCTION(0x08AED0ACu, func_08AED0AC, Word, (Game &game, u32, Ptr<Object_08AED0AC_1> holder)) {
     constexpr u32 kPollMicroseconds = 0x2710u;
-    constexpr u32 kDebugFlags = 0x08CDFB3Cu;
+    constexpr u32 kDebugFlags = &g_08CDFB3C;
     GT_FRAME(0x2090u);
     const u32 buffer = frame.at(0x3Fu) & ~63u;
     const Ptr<Object_08AEC6F8> player = holder->f0;
@@ -232,7 +236,7 @@ GT_FUNCTION(0x08AED0ACu, func_08AED0AC, Word, (Game &game, u32, Ptr<Object_08AED
     }
     if ((word(game, kDebugFlags) & 4u) != 0u) {
         const u32 value = call_address(game, 0x08C7AA28u, {0u}).v0;
-        func_08AD8464(game, 0x08C92260u, value, word(game, 0x08D41F40u));
+        func_08AD8464(game, text_08C92260, value, static_cast<u32>(g_08D41F40));
     }
     return 0u;
 }

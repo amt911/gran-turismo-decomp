@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089DB610 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089B.hpp"
 #include "gt/types/089D.hpp"
@@ -22,7 +23,7 @@ using namespace structured;
 // Compares the two nodes `*arg` and `*(self + 0x134)` (size words 0xC below each) with 0x08B36170 over the smaller size.
 // Unless they match as non-empty with `self + 0x13C` set (or both empty), stores one in `self + 0x134` and runs 0x089DB454.
 GT_FUNCTION(0x089DB610u, func_089DB610, Word, (Game &game, Ptr<Object_0880E024_1> self, Ptr<u32> arg, u32, u32, u32, u32, u32, u32)) {
-    constexpr u32 kSentinel = 0x08D74FD0u;
+    constexpr u32 kSentinel = &g_08D74FD0;
     GT_FRAME(0x30u);
     const Ptr<u32> cell = address_of(self->f134);
     const Ptr<Object_08838DA8_1> left = *arg;

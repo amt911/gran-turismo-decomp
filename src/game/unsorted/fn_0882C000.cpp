@@ -1,4 +1,7 @@
 // Functions from 0882C000 on, in address order.
+#include "gt/globals/08CBB.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/functions/0882.hpp"
 #include "gt/functions/0884.hpp"
@@ -49,7 +52,7 @@ GT_FUNCTION(0x0882C07Cu, MOrganizer_getPilotInVehicle, Void, (Game &game, u32, u
 GT_FUNCTION(0x0882C234u, func_0882C234, Void, (Game &game, Ptr<Object_0882C16C> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CBBBC0u;
+        self->f0 = methods_08CBBBC0;
         self->f14 = 0u;
         const Ptr<Object_0882C234_holder_slot> holder_slot = address_of(self->f18);
         const Ptr<Object_0882C234_holder> holder = holder_slot->f4;
@@ -81,7 +84,7 @@ GT_FUNCTION(0x0882D3E4u, MOrganizer_loadSoundEffect, Void, (Game &game, u32, u32
     gt_core_holder_destroy(game, &local_4);
     const u32 text = word(game, frame.at(0x8u));
     const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 references = func_08B60804(game, text - 0x4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) <= 0) func_08B8542C(game, header);
     }
@@ -161,7 +164,7 @@ GT_FUNCTION(0x0882E98Cu, MOrganizer_getCamearType, Word, (Game &game, u32 target
 GT_FUNCTION(0x0882EA2Cu, MOrganizer_getOverRideMipMapLv, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
-    adhoc_new_integer_object(game, address_of(slot), word(game, 0x08CE0A00u));
+    adhoc_new_integer_object(game, address_of(slot), g_08CE0A00->f0);
     if (self != address_of(slot)) gt_core_holder_reset(game, self, slot);
     return gt_core_holder_destroy(game, &slot);
 }

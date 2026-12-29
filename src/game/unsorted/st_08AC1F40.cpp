@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AC1F40 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CD6.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08C3.hpp"
 #include "gt/types/shared.hpp"
@@ -31,7 +34,7 @@ GT_FUNCTION(0x08AC1F40u, func_08AC1F40, Void, (Game &game, Ptr<Object_08AC1F40> 
         self->f0 = data;
         const Ptr<Object_08C3C850> answer = static_cast<u32>(func_08B62344(game, 0x14u));
         const Ptr<Object_08C3C850> block = answer;
-        block->f0 = 0x08CD65C0u;
+        block->f0 = methods_08CD65C0;
         block->f4 = 1u;
         block->f8 = 1u;
         block->fC = data;
@@ -91,21 +94,21 @@ GT_FUNCTION(0x08AC46B8u, func_08AC46B8, Word, (Game &game, u32 mode, u32 priorit
         GT_FRAME(0x10u);
         if (mode == 1u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
-            func_08C3C230(game, 0x08CFFD10u, 0x08CB470Cu, 1u);
-            func_08C3C1B4(game, 0x08CFFCF4u);
-            func_08B28DCC(game, 0x08CFFCCCu);
+            func_08C3C230(game, &g_08CFFD10, text_08CB470C, 1u);
+            func_08C3C1B4(game, pointer_cast<Object_08C3C1B4>(&g_08CFFCF4));
+            func_08B28DCC(game, &g_08CFFCCC);
         } else if (mode == 0u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
-            func_08B28DC4(game, 0x08CFFCCCu);
-            func_08C3C274(game, 0x08CFFCF4u);
+            func_08B28DC4(game, &g_08CFFCCC);
+            func_08C3C274(game, pointer_cast<Object_08C3C1B4>(&g_08CFFCF4));
         } else {
             return 1u;
         }
     }
     if (mode == 1u) {
-        return func_08B2EE10(game, 0x08CFFCB8u, 2u, 0x304u);
+        return func_08B2EE10(game, &g_08CFFCB8, 2u, 0x304u);
     } else {
-        return func_08C3C284(game, 0x08CFFD10u);
+        return func_08C3C284(game, &g_08CFFD10);
     }
 }
 
@@ -128,12 +131,12 @@ GT_FUNCTION(0x08AC800Cu, func_08AC800C, Word,
         return 0u;
     }
     Ptr<Object_08AC69F4> object = 0u;
-    gt_libc_page_heap_heap_lock(game, 0x08CFFD30u);
-    if (word(game, 0x08CFFD58u + 0x18u) != 0u) {
-        object = func_08B2B7D8(game, 0x08CFFD58u);
+    gt_libc_page_heap_heap_lock(game, &g_08CFFD30);
+    if (g_08CFFD70 != 0u) {
+        object = func_08B2B7D8(game, &g_08CFFD58);
         if (object != 0u) func_08AC71B4(game, object);
     }
-    gt_libc_page_heap_heap_unlock(game, 0x08CFFD30u);
+    gt_libc_page_heap_heap_unlock(game, &g_08CFFD30);
     if (object == 0u) {
         return 0u;
     }

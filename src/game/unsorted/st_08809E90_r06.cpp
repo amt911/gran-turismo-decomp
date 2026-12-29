@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08809E90 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDE.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0882.hpp"
@@ -36,8 +37,8 @@ GT_FUNCTION(0x08809E90u, MRenderControl_begin, Void, (Game &game, u32, u32 a1, s
     gt_core_holder_destroy(game, &local_0);
     func_0885F3AC(game, created, 1u);
     func_08969B98(game, pointer_cast<Object_08965BE0>(object), &local_8, &local_C, &local_10, &local_14);
-    const float scale_x = float_at(game, 0x08CDE764u);
-    const float scale_y = float_at(game, 0x08CDE760u);
+    const float scale_x = g_08CDE764;
+    const float scale_y = g_08CDE760;
     const float first = local_8 / scale_x;
     const float third = local_10 / scale_x;
     const float fourth = local_14 / scale_y;

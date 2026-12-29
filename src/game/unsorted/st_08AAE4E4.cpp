@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AAE4E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB3.hpp"
+#include "gt/globals/08CD5.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08AB.hpp"
@@ -36,7 +40,7 @@ static GuestResult call_slot_384(Runtime &rt, AllegrexContext &ctx, u32 object, 
 static void release_text_384(Runtime &rt, AllegrexContext &ctx, u32 text, u32 flag) {
     const u32 characters = word(rt, text);
     const u32 block = characters - 0xCu;
-    if (block == 0x08D74FD0u) return;
+    if (block == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {block, flag});
 }
 
@@ -66,13 +70,13 @@ GT_FUNCTION(0x08AAE700u, func_08AAE700, Word, (Game &game, Ptr<Object_08AAE250> 
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, copy, 8u);
     GT_LOCAL(Object_08A5BAB8, temporary, 0xCu);
-    gt_core_holder_copy_2(game, pointer_cast<Object_08A5BAB8>(object), 0x08CF6ED8u);
+    gt_core_holder_copy_2(game, pointer_cast<Object_08A5BAB8>(object), &g_08CF6ED8);
     if (source->f14 != 0x7u) {
         local_4 = source;
         func_08AAE20C(game, &copy, address_of(local_4));
         const Ptr<Object_08AB7190> node = func_08A5BC20(game, 0x14u, 4u);
         func_08A5B828(game, pointer_cast<Object_08A5B828>(node));
-        node->f0 = 0x08CD5E30u;
+        node->f0 = methods_08CD5E30;
         func_08AAE214(game, address_of(node->fC), &copy);
         put8(game, node + 0x10u, 0u);
         local_0.f0 = node;
@@ -92,15 +96,15 @@ GT_FUNCTION(0x08AAF720u, func_08AAF720, Word, (Game &game, Ptr<Object_08AAF720> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, message, 4u);
     func_08AAB5DC(game, &message);
-    const u32 handle = func_08AABA8C(game, address_of(message), 0x08CB3A44u);
+    const u32 handle = func_08AABA8C(game, address_of(message), table_08CB3A44);
     const u32 member = call_virtual(game, described, 0x24u, {described}).v0;
     const u32 text = func_08A7BDB0(game, member);
     const u32 second = func_08AABA8C(game, handle, text);
-    const u32 third = func_08AABA8C(game, second, 0x08CB3A48u);
+    const u32 third = func_08AABA8C(game, second, text_08CB3A48);
     const u32 fourth = func_08AAB710(game, third, described + 0x14u);
-    const u32 fifth = func_08AABA8C(game, fourth, 0x08CB3A58u);
+    const u32 fifth = func_08AABA8C(game, fourth, text_08CB3A58);
     const u32 sixth = func_08AAB8F0(game, fifth, described->f18);
-    func_08AABA8C(game, sixth, 0x08CB3A5Cu);
+    func_08AABA8C(game, sixth, table_08CB3A5C);
     const Ptr<u32> assembled = func_08AAB540(game, &message);
     func_08B88F44(game, pointer_cast<Object_08B88F44>(output), assembled);
     drop_block_384(game.rt, game.ctx, address_of(message), frame.at(0x0u));

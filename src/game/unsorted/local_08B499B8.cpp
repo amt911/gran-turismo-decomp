@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CD3.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08C1.hpp"
 #include "gt/functions/089F.hpp"
@@ -34,7 +37,7 @@ float sine_polynomial(float x) {
 }
 
 void release_string(Game &game, u32 chars, u32 scratch, u32 skipped_v0) {
-    constexpr u32 kStringEmpty = 0x08D74FD0u;
+    constexpr u32 kStringEmpty = &g_08D74FD0;
     const u32 rep = chars - 0xCu;
     if (rep == kStringEmpty) return;
     const u32 count = func_08B60804(game, chars - 4u, 0xFFFFFFFFu);
@@ -94,12 +97,12 @@ GT_FUNCTION(0x08C137D4u, func_08C137D4, Word, (Game &game, Ptr<Object_089F9B34> 
 // func_08AAF890(&h, &s, object[6]), handed over with func_08A61584(object, &h) and released; s loses its reference (as in func_08C2273C). v0 = the last call's, or 0x08D74FD0 when s is the shared empty string.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null text pointer (the default string) and the shared empty string.
 GT_FUNCTION(0x08C21118u, func_08C21118, Void, (Game &game, u32, Ptr<Object_08A61584> object)) {
-    constexpr u32 kStringEmpty = 0x08D74FD0u;
+    constexpr u32 kStringEmpty = &g_08D74FD0;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08A61584_1, local_8, 8u);
     u32 text = object->f14;
-    if (text == 0u) text = 0x08CB02B4u;
+    if (text == 0u) text = text_08CB02B4;
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), text, frame.at(1u));
     func_08AAF890(game, &local_8.f0, address_of(local_4), object->f18);
     func_08A61584(game, object, &local_8);
@@ -112,10 +115,10 @@ GT_FUNCTION(0x08C21118u, func_08C21118, Void, (Game &game, u32, Ptr<Object_08A61
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty strings (the `beq` lands on the next step).
 GT_FUNCTION(0x08C2273Cu, func_08C2273C, Void, (Game &game, Ptr<Object_08C1F654> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CD36C0u;
-    release_string(game, self->f1C, frame.at(1u), 0x08CD36C0u);
+    self->f0 = methods_08CD36C0;
+    release_string(game, self->f1C, frame.at(1u), methods_08CD36C0);
     release_string(game, self->f18, frame.at(0u), self->f18);
-    self->f0 = 0x08CD3680u;
+    self->f0 = methods_08CD3680;
     func_08A5BC54(game, self);
 }
 

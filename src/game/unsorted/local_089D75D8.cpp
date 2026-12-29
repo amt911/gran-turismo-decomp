@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08C8D.hpp"
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CB1.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08B7.hpp"
 #include "gt/functions/089D.hpp"
@@ -45,22 +49,22 @@ u32 build_and_bind(Game &game, u32 self, u32 source, u32 table, u32 offset) {
 
 // Builds `self` from the entry that the table at 0x08C8CFD8 has for the word at source+8.
 GT_FUNCTION(0x089D75D8u, func_089D75D8, Void, (Game &game, u32 self, u32 source)) {
-    build_and_bind(game, self, source, 0x08C8CFD8u, 0x8u);
+    build_and_bind(game, self, source, data_08C8CFD8, 0x8u);
 }
 
 // Builds `self` from the entry that the table at 0x08C8CFE8 has for the word at source+4.
 GT_FUNCTION(0x089D7640u, func_089D7640, Void, (Game &game, u32 self, u32 source)) {
-    build_and_bind(game, self, source, 0x08C8CFE8u, 0x4u);
+    build_and_bind(game, self, source, data_08C8CFE8, 0x4u);
 }
 
 // Builds `self` from the entry that the table at 0x08C8D174 has for the word at source+0x7C, and returns `self`.
 GT_FUNCTION(0x089D8BB8u, func_089D8BB8, Word, (Game &game, u32 self, u32 source)) {
-    return build_and_bind(game, self, source, 0x08C8D174u, 0x7Cu);
+    return build_and_bind(game, self, source, data_08C8D174, 0x7Cu);
 }
 
 // Stores at self+0x18 / +0x1C the two words that virtual slot 0x58 of the object held by `holder` gives.
 GT_FUNCTION(0x08A8AD68u, func_08A8AD68, Word, (Game &game, Ptr<Object_08A8A838> self, u32 holder)) {
-    return store_pair_from_virtual(game, self, holder, 0x08CB1BE8u, 0x58u);
+    return store_pair_from_virtual(game, self, holder, text_08CB1BE8, 0x58u);
 }
 
 // Compares two records (kind at +0) and returns -1, 0 or 1; a kind below 2 gives 1, and two records of kind 4 give the
@@ -108,7 +112,7 @@ GT_FUNCTION(0x08B72440u, func_08B72440, Word, (Game &game, Ptr<Object_08B72440> 
 
 // Stores at self+0x18 / +0x1C the two words that virtual slot 0x58 of the object held by `holder` gives.
 GT_FUNCTION(0x08C1FF18u, func_08C1FF18, Word, (Game &game, Ptr<Object_08A8A838> self, u32 holder)) {
-    return store_pair_from_virtual(game, self, holder, 0x08CB0284u, 0x58u);
+    return store_pair_from_virtual(game, self, holder, text_08CB0284, 0x58u);
 }
 
 } // namespace gt::game

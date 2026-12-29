@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B012D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/08B2.hpp"
@@ -218,20 +221,20 @@ GT_FUNCTION(0x08B32DA0u, func_08B32DA0, Void, (Game &game, u32 selector, u32 val
         return;
     }
     if (selector == 1u) {
-        func_08B32A98(game, 0x08D69198u, 0x08D691B4u);
-        func_08B218D4(game, 0x08D691ACu, word(game, 0x08CE0C8Cu), 0x08D69198u);
-        const u32 old = word(game, 0x08D773F0u);
-        put(game, 0x08D773F0u, 0x08D691A4u);
-        put(game, 0x08D691A4u, old);
-        put(game, 0x08D691A8u, 0x08D691ACu);
+        func_08B32A98(game, &g_08D69198, &g_08D691B4);
+        func_08B218D4(game, &g_08D691AC, g_08CE0C8C, &g_08D69198);
+        const u32 old = g_08D773F0;
+        g_08D773F0 = &g_08D691A4;
+        g_08D691A4 = old;
+        g_08D691A8 = &g_08D691AC;
         frame.close();
-        func_08B20BE0(game, 0x08D6918Cu, 0x08B32A3Cu, 0x08B32A54u, 0x08B32A6Cu);
+        func_08B20BE0(game, &g_08D6918C, 0x08B32A3Cu, 0x08B32A54u, 0x08B32A6Cu);
     } else {
         func_08B20BF8(game);
         func_08B218E8(game);
-        const Ptr<u32> block = word(game, 0x08D69198u);
+        const Ptr<u32> block = g_08D69198->f0;
         frame.close();
-        call_address(game, *block, {0x08D69198u});
+        call_address(game, *block, {&g_08D69198});
     }
 }
 

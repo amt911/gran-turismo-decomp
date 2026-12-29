@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 08A04354 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8D.hpp"
+#include "gt/globals/08CA8.hpp"
+#include "gt/globals/08CC7.hpp"
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A0.hpp"
@@ -28,7 +34,7 @@ namespace {
 // Releases the reference-counted string whose characters start at `data` (header of 0xC bytes before them); the shared empty
 // one is left alone and v0 keeps its address.
 static void release_string_082(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    constexpr u32 empty_string = 0x08D74FD0u;
+    constexpr u32 empty_string = &g_08D74FD0;
     const u32 header = data - 0xCu;
     give(ctx, empty_string);
     if (header != empty_string) {
@@ -162,7 +168,7 @@ GT_FUNCTION(0x08A06244u, func_08A06244, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x40u);
     const u32 name = frame.at(4u);
     const u32 set_name = self->f0->f108;
-    func_08B85EB8(game, name, 0x08CA8EB0u, frame.at(1u));
+    func_08B85EB8(game, name, text_08CA8EB0, frame.at(1u));
     call_address(game, set_name, {self, name});
     release_string_082(game.rt, game.ctx, word(game, name), frame.at(0u));
     const Ptr<Object_08808D54> parent = func_089D8374(game);
@@ -170,19 +176,19 @@ GT_FUNCTION(0x08A06244u, func_08A06244, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, parent);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08A066F0u);
-    func_08B878E8(game, self, 0x08CA8E2Cu, 0x08A05528u, 0x08A05528u);
-    result = func_08B878E8(game, self, 0x08CA8E38u, 0x08A056D8u, 0x08A056D8u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08A066F0u);
+    func_08B878E8(game, self, text_08CA8E2C, 0x08A05528u, 0x08A05528u);
+    result = func_08B878E8(game, self, text_08CA8E38, 0x08A056D8u, 0x08A056D8u);
     struct Member {
         u32 declare;
         u32 label;
         u32 default_value;
         u32 slot;
     };
-    const Member members[] = {{0x08C10D98u, 0x08CA8EDCu, 0x08C8DD94u, 0x20u},
-                              {0x08C11138u, 0x08CA8EECu, 0x08C8DD8Cu, 0x18u},
-                              {0x08C10D98u, 0x08CA8EFCu, 0x08C8DD84u, 0x10u},
-                              {0x08C11138u, 0x08CA8F08u, 0x08C8DD7Cu, 0x8u}};
+    const Member members[] = {{0x08C10D98u, text_08CA8EDC, method_08C8DD94, 0x20u},
+                              {0x08C11138u, text_08CA8EEC, method_08C8DD8C, 0x18u},
+                              {0x08C10D98u, text_08CA8EFC, method_08C8DD84, 0x10u},
+                              {0x08C11138u, text_08CA8F08, method_08C8DD7C, 0x8u}};
     for (const Member &member : members) {
         const u32 second = word(game, member.default_value + 4u);
         const u32 first = word(game, member.default_value);
@@ -201,10 +207,10 @@ GT_FUNCTION(0x08A065A0u, func_08A065A0, Void, (Game &game, Ptr<Object_08A04C14> 
     const Ptr<Object_08BE6244> block = address_of(self->fA8);
     GT_FRAME(0x90u);
     GT_LOCAL(Object_089D76A8, temporary, 0x10u);
-    constexpr u32 temporary_table = 0x08CCFF88u;
+    constexpr u32 temporary_table = methods_08CCFF88;
     func_089D8E2C(game, pointer_cast<Object_089D83B8>(self));
-    self->f0 = 0x08CC71A0u;
-    self->f38 = 0x08CC738Cu;
+    self->f0 = pointer_cast<Object_08A04C14_0>(methods_08CC71A0);
+    self->f38 = methods_08CC738C;
     block->f0 = 0u;
     block->f4 = 0u;
     block->f8 = 0u;

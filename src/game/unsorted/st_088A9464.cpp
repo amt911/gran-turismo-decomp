@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088A9464 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C89.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
@@ -28,7 +29,7 @@ using namespace st_088A9464;
 GT_FUNCTION(0x088A9464u, func_088A9464, Word, (Game &game, Ptr<Object_08899D84> self)) {
     const Ptr<Object_088A5928> object = self->f10;
     if (object == 0u) {
-        return 0x08C89CDCu;
+        return data_08C89CDC;
     }
     return func_088A6088(game, object);
 }

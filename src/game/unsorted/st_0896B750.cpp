@@ -1,4 +1,11 @@
 // Structured rewrites of functions from 0896B750 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8B.hpp"
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CBA.hpp"
+#include "gt/globals/08CCC.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/shared.hpp"
@@ -25,16 +32,16 @@ namespace {
 // Has the stream object fill a temporary string (and the byte value beside it) through its virtual +8, then drops the
 // string's body again. Returns that byte; the frame is the caller's 0x30 bytes.
 static u32 read_stream_byte_563(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 stream) {
-    const u32 emptyBody = 0x08D74FD0u;
+    const u32 emptyBody = &g_08D74FD0;
     put(rt, frame.at(8u), emptyBody + 0xCu);
     put(rt, frame.at(0xCu), 0xFFFFFFFFu);
     put(rt, frame.at(0x10u), frame.at(1u));
-    put(rt, frame.at(4u), 0x08CCD9C0u);
+    put(rt, frame.at(4u), methods_08CCD9C0);
     call_virtual(rt, ctx, stream, 8u, {stream, frame.at(4u), word(rt, stream)});
     const u32 data = word(rt, frame.at(8u));
     const u32 body = data - 0xCu;
-    put(rt, frame.at(4u), 0x08CCD990u);
-    give(ctx, 0x08CCD990u);
+    put(rt, frame.at(4u), methods_08CCD990);
+    give(ctx, methods_08CCD990);
     if (body != emptyBody) {
         const s32 references = signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
         if (references <= 0) call(rt, ctx, 0x08B8542Cu, {body, frame.at(0u)});
@@ -92,7 +99,7 @@ GT_FUNCTION(0x08972AB0u, func_08972AB0, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08973BE0u, func_08973BE0, Word, (Game &game, Ptr<Object_08973B94> object)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
-    object->f0 = 0x08CBA718u;
+    object->f0 = methods_08CBA718;
     object->f20 = 0u;
     object->f24 = 0u;
     object->f14 = 1u;
@@ -134,8 +141,8 @@ GT_FUNCTION(0x08974E9Cu, func_08974E9C, Word, (Game &game, Ptr<Object_089742E8> 
     GT_FRAME(0x20u);
     const Ptr<Object_08BE5A78_1> first = pointer_cast<Object_08BE5A78_1>(object->fA8.f0);
     const u32 second = object->fA8.f4;
-    object->f0 = 0x08CCCF88u;
-    object->f38 = 0x08CCD174u;
+    object->f0 = methods_08CCCF88;
+    object->f38 = methods_08CCD174;
     func_08BE5BC0(game, pointer_cast<Object_08BE5BC0>(first), second, frame.at(0u));
     const Ptr<Object_08BE5A78_1> block = pointer_cast<Object_08BE5A78_1>(object->fA8.f0);
     if (block != 0u) gt_libc_free(game, block);
@@ -156,9 +163,9 @@ GT_FUNCTION(0x089776D8u, func_089776D8, Void, (Game &game, u32 initialize, u32 p
             return;
         }
         if (priority != 0xFFFFu) return;
-        func_08A92114(game, 0x08CF404Cu, 0x08CA2F48u, 0x210u, 0x08977228u, 0x0897A238u, 0x0897724Cu);
+        func_08A92114(game, &g_08CF404C, text_08CA2F48, 0x210u, 0x08977228u, 0x0897A238u, 0x0897724Cu);
     }
-    func_08B2095C(game, 0x08CF4068u, 0x08C8BDACu, 2u);
+    func_08B2095C(game, &g_08CF4068, data_08C8BDAC, 2u);
 }
 
 } // namespace gt::game

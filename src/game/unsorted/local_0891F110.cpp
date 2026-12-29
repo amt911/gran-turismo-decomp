@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088D.hpp"
@@ -129,7 +130,7 @@ GT_FUNCTION(0x0891F110u, func_0891F110, Word, (Game &game, Ptr<Object_0891C578> 
     }
 
     // The blend of the two 28-byte table rows, then the seven results into the entity.
-    const Ptr<Object_0891C7C4_2> table = 0x08CF27B4u;
+    const Ptr<Object_0891C7C4_2> table = pointer_cast<Object_0891C7C4_2>(&g_08CF27B4);
     func_0891C7C4(game, frame.at(0x20), self, table + previous * 28u, table + current * 28u, factor);
     self->f21C = float_at(game, frame.at(0x20));
     self->f220 = float_at(game, frame.at(0x24));

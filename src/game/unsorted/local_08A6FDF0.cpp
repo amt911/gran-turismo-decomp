@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08B3.hpp"
@@ -53,7 +55,7 @@ u32 escape_string(Game &game, u32 out, u32 object, const EscapeStrings &strings)
     func_08BEED1C(game, out, strings.quote, 1u);
     const u32 data = local_4;
     const u32 header = data - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 refs = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (!(static_cast<s32>(refs) > 0)) func_08B8542C(game, header);
         return out;
@@ -64,7 +66,7 @@ u32 escape_string(Game &game, u32 out, u32 object, const EscapeStrings &strings)
 } // namespace
 
 GT_FUNCTION(0x08A6FDF0u, func_08A6FDF0, Word, (Game &game, Ptr<Object_08A6BF88> out, u32 object)) {
-    return escape_string(game, out, object, {0x08CB08BCu, {0x08CB08C0u, 0x08CB08C4u, 0x08CB08D4u, 0x08CB08CCu, 0x08CB08D8u, 0x08CB08C8u, 0x08CB08D0u}, 0x08CB08DCu});
+    return escape_string(game, out, object, {data_08CB08BC, {text_08CB08C0, text_08CB08C4, text_08CB08D4, text_08CB08CC, text_08CB08D8, text_08CB08C8, text_08CB08D0}, text_08CB08DC});
 }
 
 } // namespace gt::game

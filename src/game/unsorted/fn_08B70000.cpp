@@ -1,4 +1,6 @@
 // Functions from 08B70000 on, in address order.
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/08B7.hpp"
 #include "gt/types/shared.hpp"
@@ -72,11 +74,11 @@ GT_FUNCTION(0x08B71394u, func_08B71394, DoubleWord, (Game &game, u32 first_low, 
     if (class_a < 2u) return sign_of_product(&a);
     if (class_b < 2u) return sign_of_product(&b);
     if (class_a == 4u) {
-        if (class_b == 2u) return func_08B72030(game, 0x08C966B0u);
+        if (class_b == 2u) return func_08B72030(game, &g_08C966B0);
         return sign_of_product(&a);
     }
     if (class_b == 4u) {
-        if (class_a == 2u) return func_08B72030(game, 0x08C966B0u);
+        if (class_a == 2u) return func_08B72030(game, &g_08C966B0);
         return sign_of_product(&b);
     }
     if (class_a == 2u) return sign_of_product(&a);
@@ -196,7 +198,7 @@ GT_FUNCTION(0x08B71720u, func_08B71720, DoubleWord, (Game &game, u32 a0, u32 a1,
     x.f4 = x.f4 ^ y.f4;
     if (x_class == 4u || x_class == 2u) {
         if (y_class != x_class) return func_08B72030(game, &x);
-        else return func_08B72030(game, 0x08C966B0u);
+        else return func_08B72030(game, &g_08C966B0);
     }
     if (y_class == 4u) {
         x.f10 = 0u;
@@ -479,7 +481,7 @@ GT_FUNCTION(0x08B72A2Cu, func_08B72A2C, Word, (Game &game, u32 a0)) {
 GT_FUNCTION(0x08B72A58u, func_08B72A58, Void, (Game &game)) {
     const u32 value = 4u;
     for (u32 i = 0; i < 306u; ++i) {
-        put8(game, 0x08D72BB4u + i, static_cast<u8>(value));
+        table_08D72BB4[i] = static_cast<u8>(value);
     }
 }
 
@@ -603,7 +605,7 @@ GT_FUNCTION(0x08B73ED0u, func_08B73ED0, Word, (Game &game, Ptr<Object_08B73D9C> 
     // The value a table index stands for; an index past 306 or an entry whose type byte is not 4 is the report path.
     const auto record = [&game, table](s32 index, u32 &out) {
         if (index < 0 || index >= 0x133) return false;
-        if (u8_at(game, 0x08D72BB4u + static_cast<u32>(index)) != 4u) return false;
+        if (u8_at(game, table_08D72BB4 + static_cast<u32>(index)) != 4u) return false;
         out = word(game, table[index]);
         return true;
     };

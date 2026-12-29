@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089DBCE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/08A1.hpp"
@@ -57,14 +59,14 @@ using namespace st_089DBCE8_r343;
 // from +0x128 down to +0xEC (two of each kind per loop) and finishes with 0x0896BC0C.
 GT_FUNCTION(0x089DBCE8u, func_089DBCE8, Word, (Game &game, Ptr<Object_0880E024_1> self)) {
     GT_FRAME(0x30u);
-    self->f0 = 0x08CBC738u;
-    self->f38 = 0x08CBC970u;
+    self->f0 = methods_08CBC738;
+    self->f38 = methods_08CBC970;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);
     const u32 text = self->f134;
     const u32 header = text - 0xCu;
     // The shared empty string is left alone.
-    if (header != 0x08D74FD0u && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (header != &g_08D74FD0 && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B8542C(game, header);
     }
     for (u32 cursor = self + 0x128u; cursor != self + 0x110u; cursor -= 0xCu) {

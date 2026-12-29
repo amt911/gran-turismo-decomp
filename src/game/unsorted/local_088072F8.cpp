@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C97.hpp"
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/08A5.hpp"
@@ -52,20 +55,20 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
     put(game, frame.at(0x180u), a0);
 
     // descriptor 0x168: built from (0x08C97E60, 0x488) and handed to the target's setup call
-    func_08B86F3C(game, frame.at(0x168u), 0x08C97E60u, 0x10488u);
+    func_08B86F3C(game, frame.at(0x168u), text_08C97E60, 0x10488u);
     const Ptr<Object_08808D54> object = target_object(game, frame);
     func_08A7CE50(game, object, frame.at(0x168u));
     // descriptors 0x16C and 0x17C hold the managers used by the entry blocks below
-    func_08B86F3C(game, frame.at(0x16Cu), 0x08C97E70u, 0xF0u);
-    func_08B86F3C(game, frame.at(0x17Cu), 0x08C97E7Cu, 0x18u);
+    func_08B86F3C(game, frame.at(0x16Cu), text_08C97E70, 0xF0u);
+    func_08B86F3C(game, frame.at(0x17Cu), text_08C97E7C, 0x18u);
 
-    register_entry(game, frame, 0x17Cu, 0x164u, 0x08C97E88u, 0xACu, 0x08C97E8Cu, 0x160u, 0x08CB7E20u, 0u);
-    register_entry(game, frame, 0x17Cu, 0x15Cu, 0x08C97E94u, 0xA4u, 0x08C97E9Cu, 0x158u, 0x08CB79B8u, 8u);
-    register_entry(game, frame, 0x17Cu, 0x154u, 0x08C97EA4u, 0x9Cu, 0x08C97EACu, 0x150u, 0x08CB7840u, 0xCu);
-    register_entry(game, frame, 0x17Cu, 0x14Cu, 0x08C97EB4u, 0x94u, 0x08C97EACu, 0x148u, 0x08CB7840u, 0xDu);
-    register_entry(game, frame, 0x17Cu, 0x144u, 0x08C97EBCu, 0x8Cu, 0x08C97EACu, 0x140u, 0x08CB7840u, 0xEu);
-    register_entry(game, frame, 0x17Cu, 0x13Cu, 0x08C97EC8u, 0x84u, 0x08C97EACu, 0x138u, 0x08CB7840u, 0xFu);
-    register_entry(game, frame, 0x17Cu, 0x134u, 0x08C97ED0u, 0x7Cu, 0x08C97ED8u, 0x130u, 0x08CB7CA8u, 0x10u);
+    register_entry(game, frame, 0x17Cu, 0x164u, text_08C97E88, 0xACu, text_08C97E8C, 0x160u, methods_08CB7E20, 0u);
+    register_entry(game, frame, 0x17Cu, 0x15Cu, text_08C97E94, 0xA4u, text_08C97E9C, 0x158u, methods_08CB79B8, 8u);
+    register_entry(game, frame, 0x17Cu, 0x154u, text_08C97EA4, 0x9Cu, text_08C97EAC, 0x150u, methods_08CB7840, 0xCu);
+    register_entry(game, frame, 0x17Cu, 0x14Cu, text_08C97EB4, 0x94u, text_08C97EAC, 0x148u, methods_08CB7840, 0xDu);
+    register_entry(game, frame, 0x17Cu, 0x144u, text_08C97EBC, 0x8Cu, text_08C97EAC, 0x140u, methods_08CB7840, 0xEu);
+    register_entry(game, frame, 0x17Cu, 0x13Cu, text_08C97EC8, 0x84u, text_08C97EAC, 0x138u, methods_08CB7840, 0xFu);
+    register_entry(game, frame, 0x17Cu, 0x134u, text_08C97ED0, 0x7Cu, text_08C97ED8, 0x130u, methods_08CB7CA8, 0x10u);
 
     // a copied entry into the 0x16C manager, then its method binding
     {
@@ -76,24 +79,24 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         func_08A5B70C(game, entry, source, 0xAu);
         put(game, frame.at(pointer_slot), entry);
         func_08A52AB0(game, frame.at(0x12Cu), frame.at(pointer_slot));
-        func_08B86BE8(game, manager, 0x08C97EE0u, frame.at(0x12Cu), 0xFFFFFFFFu, 0u);
+        func_08B86BE8(game, manager, text_08C97EE0, frame.at(0x12Cu), 0xFFFFFFFFu, 0u);
         gt_core_holder_destroy(game, frame.at(0x12Cu));
     }
-    func_08B87108(game, manager_at(game, frame, 0x16Cu), 0x08C97EE8u, 0x08806C44u);
+    func_08B87108(game, manager_at(game, frame, 0x16Cu), text_08C97EE8, 0x08806C44u);
     gt_core_holder_destroy(game, frame.at(0x17Cu));
 
     // rebuild 0x170 (0x1E0) and 0x17C (0x18), then hand 0x17C to the new manager
-    func_08B86F3C(game, frame.at(0x170u), 0x08C97EF0u, 0x1E0u);
-    func_08B86F3C(game, frame.at(0x17Cu), 0x08C97E7Cu, 0x18u);
+    func_08B86F3C(game, frame.at(0x170u), text_08C97EF0, 0x1E0u);
+    func_08B86F3C(game, frame.at(0x17Cu), text_08C97E7C, 0x18u);
     func_08A7CE50(game, manager_at(game, frame, 0x170u), frame.at(0x17Cu));
 
-    register_entry(game, frame, 0x17Cu, 0x128u, 0x08C97E88u, 0x70u, 0x08C97E8Cu, 0x124u, 0x08CB7E20u, 0u);
-    register_entry(game, frame, 0x17Cu, 0x120u, 0x08C97EFCu, 0x68u, 0x08C97E9Cu, 0x11Cu, 0x08CB79B8u, 8u);
-    register_entry(game, frame, 0x17Cu, 0x118u, 0x08C97EA4u, 0x60u, 0x08C97EACu, 0x114u, 0x08CB7840u, 0xCu);
-    register_entry(game, frame, 0x17Cu, 0x110u, 0x08C97EB4u, 0x58u, 0x08C97EACu, 0x10Cu, 0x08CB7840u, 0xDu);
-    register_entry(game, frame, 0x17Cu, 0x108u, 0x08C97EBCu, 0x50u, 0x08C97EACu, 0x104u, 0x08CB7840u, 0xEu);
-    register_entry(game, frame, 0x17Cu, 0x100u, 0x08C97EC8u, 0x48u, 0x08C97EACu, 0xFCu, 0x08CB7840u, 0xFu);
-    register_entry(game, frame, 0x17Cu, 0xF8u, 0x08C97ED0u, 0x40u, 0x08C97ED8u, 0xF4u, 0x08CB7CA8u, 0x10u);
+    register_entry(game, frame, 0x17Cu, 0x128u, text_08C97E88, 0x70u, text_08C97E8C, 0x124u, methods_08CB7E20, 0u);
+    register_entry(game, frame, 0x17Cu, 0x120u, text_08C97EFC, 0x68u, text_08C97E9C, 0x11Cu, methods_08CB79B8, 8u);
+    register_entry(game, frame, 0x17Cu, 0x118u, text_08C97EA4, 0x60u, text_08C97EAC, 0x114u, methods_08CB7840, 0xCu);
+    register_entry(game, frame, 0x17Cu, 0x110u, text_08C97EB4, 0x58u, text_08C97EAC, 0x10Cu, methods_08CB7840, 0xDu);
+    register_entry(game, frame, 0x17Cu, 0x108u, text_08C97EBC, 0x50u, text_08C97EAC, 0x104u, methods_08CB7840, 0xEu);
+    register_entry(game, frame, 0x17Cu, 0x100u, text_08C97EC8, 0x48u, text_08C97EAC, 0xFCu, methods_08CB7840, 0xFu);
+    register_entry(game, frame, 0x17Cu, 0xF8u, text_08C97ED0, 0x40u, text_08C97ED8, 0xF4u, methods_08CB7CA8, 0x10u);
 
     // copied entries into the 0x170 manager (priorities 0 and 0xF0), then its method binding
     {
@@ -104,7 +107,7 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         func_08A5B70C(game, entry, source, 0xAu);
         put(game, frame.at(pointer_slot), entry);
         func_08A52AB0(game, frame.at(0xF0u), frame.at(pointer_slot));
-        func_08B86BE8(game, manager, 0x08C97EE0u, frame.at(0xF0u), 0xFFFFFFFFu, 0u);
+        func_08B86BE8(game, manager, text_08C97EE0, frame.at(0xF0u), 0xFFFFFFFFu, 0u);
         gt_core_holder_destroy(game, frame.at(0xF0u));
     }
     {
@@ -115,23 +118,23 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         func_08A5B70C(game, entry, source, 0xAu);
         put(game, frame.at(pointer_slot), entry);
         func_08A52AB0(game, frame.at(0xECu), frame.at(pointer_slot));
-        func_08B86BE8(game, manager, 0x08C97F04u, frame.at(0xECu), 0xFFFFFFFFu, 0xF0u);
+        func_08B86BE8(game, manager, text_08C97F04, frame.at(0xECu), 0xFFFFFFFFu, 0xF0u);
         gt_core_holder_destroy(game, frame.at(0xECu));
     }
-    func_08B87108(game, manager_at(game, frame, 0x170u), 0x08C97EE8u, 0x088068B0u);
+    func_08B87108(game, manager_at(game, frame, 0x170u), text_08C97EE8, 0x088068B0u);
     gt_core_holder_destroy(game, frame.at(0x17Cu));
 
     // descriptor 0x174 (8 bytes) and the entries registered through it
-    func_08B86F3C(game, frame.at(0x174u), 0x08C97F14u, 8u);
-    register_entry(game, frame, 0x174u, 0xE8u, 0x08C97F20u, 0x30u, 0x08C97E9Cu, 0xE4u, 0x08CB79B8u, 0u);
-    register_entry(game, frame, 0x174u, 0xE0u, 0x08C97F28u, 0x28u, 0x08C97E9Cu, 0xDCu, 0x08CB79B8u, 4u);
-    func_08B87108(game, manager_at(game, frame, 0x174u), 0x08C97F34u, 0x08806730u);
+    func_08B86F3C(game, frame.at(0x174u), text_08C97F14, 8u);
+    register_entry(game, frame, 0x174u, 0xE8u, text_08C97F20, 0x30u, text_08C97E9C, 0xE4u, methods_08CB79B8, 0u);
+    register_entry(game, frame, 0x174u, 0xE0u, text_08C97F28, 0x28u, text_08C97E9C, 0xDCu, methods_08CB79B8, 4u);
+    func_08B87108(game, manager_at(game, frame, 0x174u), text_08C97F34, 0x08806730u);
 
     // descriptor 0x178 (0xC bytes) and the entries registered through it
-    func_08B86F3C(game, frame.at(0x178u), 0x08C97F40u, 0xCu);
-    register_entry(game, frame, 0x178u, 0xD8u, 0x08C97F4Cu, 0x20u, 0x08C97E9Cu, 0xD4u, 0x08CB79B8u, 0u);
-    register_entry(game, frame, 0x178u, 0xD0u, 0x08C97EFCu, 0x18u, 0x08C97E9Cu, 0xCCu, 0x08CB79B8u, 0u);
-    register_entry(game, frame, 0x178u, 0xC8u, 0x08C97F54u, 0x10u, 0x08C97E9Cu, 0xC4u, 0x08CB79B8u, 0u);
+    func_08B86F3C(game, frame.at(0x178u), text_08C97F40, 0xCu);
+    register_entry(game, frame, 0x178u, 0xD8u, text_08C97F4C, 0x20u, text_08C97E9C, 0xD4u, methods_08CB79B8, 0u);
+    register_entry(game, frame, 0x178u, 0xD0u, text_08C97EFC, 0x18u, text_08C97E9C, 0xCCu, methods_08CB79B8, 0u);
+    register_entry(game, frame, 0x178u, 0xC8u, text_08C97F54, 0x10u, text_08C97E9C, 0xC4u, methods_08CB79B8, 0u);
     func_088061D8(game, frame.at(0x178u));
 
     // the last group goes through the manager in 0x168, copying from the other descriptors
@@ -143,7 +146,7 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         func_08A5B70C(game, entry, source, 0x5Au);
         put(game, frame.at(pointer_slot), entry);
         func_08A52AB0(game, frame.at(0xC0u), frame.at(pointer_slot));
-        func_08B86BE8(game, manager, 0x08C97E48u, frame.at(0xC0u), 0xFFFFFFFFu, 0u);
+        func_08B86BE8(game, manager, text_08C97E48, frame.at(0xC0u), 0xFFFFFFFFu, 0u);
         gt_core_holder_destroy(game, frame.at(0xC0u));
     }
     {
@@ -154,7 +157,7 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         func_08A5B70C(game, entry, source, 0x5Au);
         put(game, frame.at(pointer_slot), entry);
         func_08A52AB0(game, frame.at(0xBCu), frame.at(pointer_slot));
-        func_08B86BE8(game, manager, 0x08C97E54u, frame.at(0xBCu), 0xFFFFFFFFu, 0x5460u);
+        func_08B86BE8(game, manager, text_08C97E54, frame.at(0xBCu), 0xFFFFFFFFu, 0x5460u);
         gt_core_holder_destroy(game, frame.at(0xBCu));
     }
     {
@@ -165,7 +168,7 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         func_08A5B70C(game, entry, source, 0x66u);
         put(game, frame.at(pointer_slot), entry);
         func_08A52AB0(game, frame.at(0xB8u), frame.at(pointer_slot));
-        func_08B86BE8(game, manager, 0x08C97F68u, frame.at(0xB8u), 0xFFFFFFFFu, 0xFD20u);
+        func_08B86BE8(game, manager, text_08C97F68, frame.at(0xB8u), 0xFFFFFFFFu, 0xFD20u);
         gt_core_holder_destroy(game, frame.at(0xB8u));
     }
     {
@@ -176,16 +179,16 @@ GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> 
         func_08A5B70C(game, entry, source, 0x5Au);
         put(game, frame.at(pointer_slot), entry);
         func_08A52AB0(game, frame.at(0xB4u), frame.at(pointer_slot));
-        func_08B86BE8(game, manager, 0x08C97DE4u, frame.at(0xB4u), 0xFFFFFFFFu, 0x10050u);
+        func_08B86BE8(game, manager, text_08C97DE4, frame.at(0xB4u), 0xFFFFFFFFu, 0x10050u);
         gt_core_holder_destroy(game, frame.at(0xB4u));
     }
 
     // publish the built handle, then bind the three methods on the target object
     func_088062D0(game, frame.at(0x168u));
-    put(game, 0x08CE28E4u, word(game, frame.at(0x168u)));
-    func_08B86FB0(game, target_object(game, frame), 0x08C97F74u, 0x08805EFCu);
-    func_08B86FB0(game, target_object(game, frame), 0x08C97F8Cu, 0x08805FD0u);
-    func_08B86FB0(game, target_object(game, frame), 0x08C97FA8u, 0x08806384u);
+    g_08CE28E4 = word(game, frame.at(0x168u));
+    func_08B86FB0(game, target_object(game, frame), text_08C97F74, 0x08805EFCu);
+    func_08B86FB0(game, target_object(game, frame), text_08C97F8C, 0x08805FD0u);
+    func_08B86FB0(game, target_object(game, frame), text_08C97FA8, 0x08806384u);
 
     // tear the five descriptors down in reverse order; the last callee's v0 is this function's result
     gt_core_holder_destroy(game, frame.at(0x178u));

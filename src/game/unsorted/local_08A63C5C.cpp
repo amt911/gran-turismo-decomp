@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -25,7 +26,7 @@ static void retire_top_entry(Game &game, u32 stack, u32 owner) {
 // Runs the script of `self` while its stack (at +0x24) is deeper than `limit`: executes items, pops finished entries or
 // expands one, as the state at +0x50 selects through a jump table in memory. Returns that state.
 GT_FUNCTION(0x08A63C5Cu, func_08A63C5C, Word, (Game &game, Ptr<Object_08A61584> self, u32 limit)) {
-    constexpr Ptr<Object_08A63C5C_state_table> state_table = 0x08CFF278u;
+    constexpr Ptr<Object_08A63C5C_state_table> state_table = &g_08CFF278;
     constexpr u32 run_item = 0x08A63CE8u;
     constexpr u32 pop_entry = 0x08A63D90u;
     constexpr u32 drain_entry = 0x08A63DE4u;
@@ -67,7 +68,7 @@ GT_FUNCTION(0x08A63C5Cu, func_08A63C5C, Word, (Game &game, Ptr<Object_08A61584> 
             const Ptr<Object_08A63C5C_item> item = cursor->f0;
             const u32 tag = item->f4 >> 8;
             if (tag != 0u) self->f18 = tag;
-            if (u8_at(game, 0x08CFF20Cu) != 0u && self->f58 == 0u) self->f58 = 1u;
+            if (g_08CFF20C != 0u && self->f58 == 0u) self->f58 = 1u;
             self->f38 = cursor + 4u;
             call_virtual(game, item, 0x14u, {item, self, item});
             step = state_table->f0[self->f50];

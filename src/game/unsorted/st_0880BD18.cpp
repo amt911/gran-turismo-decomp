@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0880BD18 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBA.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0896.hpp"
@@ -43,11 +44,11 @@ using namespace st_0880BD18;
 GT_FUNCTION(0x0880BD18u, func_0880BD18, Word, (Game &game, Ptr<Object_0880B9D0> self)) {
     GT_FRAME(0x10u);
     func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
-    self->f0 = 0x08CBA148u;
-    self->f38 = 0x08CBA380u;
+    self->f0 = methods_08CBA148;
+    self->f38 = methods_08CBA380;
     self->fE8.f4 = 0u;
     self->fE8.f0 = 0u;
-    return 0x08CBA148u;
+    return methods_08CBA148;
 }
 
 } // namespace gt::game

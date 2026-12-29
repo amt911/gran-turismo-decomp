@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B17E18 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C93.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
@@ -72,13 +73,13 @@ GT_FUNCTION(0x08B1B420u, func_08B1B420, Word, (Game &game, u32 a0)) {
         leap_group = day_of_century / 1461;
         day_of_group = static_cast<u32>(day_of_century % 1461);
     }
-    const Ptr<u16> year_starts = 0x08C932A0u;
+    const Ptr<u16> year_starts = table_08C932A0;
     const Ptr<Object_08B1B420_year_in_group> year_in_group = func_08B1B268(game, day_of_group, year_starts, 5u);
     bool leap = year_in_group == 3u;
     if (leap_group == 24) leap = leap && century == 3;
     const u32 day_of_year = day_of_group - year_starts[year_in_group];
     // 13 month starts for a common year, then 13 for a leap year.
-    const Ptr<u16> month_starts = 0x08C9326Cu + (leap ? 13u * 2u : 0u);
+    const Ptr<u16> month_starts = data_08C9326C + (leap ? 13u * 2u : 0u);
     const u32 centuries = static_cast<u32>(century) + static_cast<u32>(cycle) * 4u;
     const u32 year = (centuries * 25u + static_cast<u32>(leap_group)) * 4u + year_in_group + 1u;
     const u32 month = func_08B1B268(game, day_of_year, month_starts, 13u);

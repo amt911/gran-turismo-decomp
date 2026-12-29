@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B6E52C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB6.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
@@ -30,7 +31,7 @@ using namespace st_08B6E52C;
 // subtracts the limit first and adds 0x80000000 to the result.
 GT_FUNCTION(0x08B6F110u, func_08B6F110, Word, (Game &game, u32 low, u32 high)) {
     GT_FRAME(0x20u);
-    const u32 limit_low = word(game, 0x08CB6910u), limit_high = word(game, 0x08CB6914u);
+    const u32 limit_low = g_08CB6910, limit_high = g_08CB6914;
     if (signed_of(func_08B71B30(game, low, high, limit_low, limit_high)) < 0) {
         return func_08B71DC8(game, low, high);
     }
@@ -42,16 +43,16 @@ GT_FUNCTION(0x08B6F110u, func_08B6F110, Word, (Game &game, u32 low, u32 high)) {
 // Converts the double in a0 / a1 to an unsigned 64-bit integer (v0 low, v1 high): the high word is the value times 2^-32, the
 // low word what is left after taking that word times 2^32 away.
 GT_FUNCTION(0x08B6F1B8u, func_08B6F1B8, DoubleWord, (Game &game, u32 low, u32 high)) {
-    const u32 down_low = word(game, 0x08CB6918u), down_high = word(game, 0x08CB691Cu);
+    const u32 down_low = g_08CB6918, down_high = g_08CB691C;
     GT_FRAME(0x20u);
     const u64 scaled = func_08B71394(game, low, high, down_low, down_high);
     const u32 upper = func_08B6F110(game, low_200(scaled), high_200(scaled));
     u64 upper_value = func_08B71CE0(game, upper);
     if (signed_of(upper) < 0) {
-        const u32 wrap_low = word(game, 0x08CB6920u), wrap_high = word(game, 0x08CB6924u);
+        const u32 wrap_low = g_08CB6920, wrap_high = g_08CB6924;
         upper_value = func_08B71328(game, low_200(upper_value), high_200(upper_value), wrap_low, wrap_high);
     }
-    const u32 up_low = word(game, 0x08CB6928u), up_high = word(game, 0x08CB692Cu);
+    const u32 up_low = g_08CB6928, up_high = g_08CB692C;
     const u64 product = func_08B71394(game, low_200(upper_value), high_200(upper_value), up_low, up_high);
     const u64 rest = func_08B71328(game, low, high, low_200(product), high_200(product));
     const u32 lower = func_08B6F110(game, low_200(rest), high_200(rest));
@@ -63,15 +64,15 @@ GT_FUNCTION(0x08B6F1B8u, func_08B6F1B8, DoubleWord, (Game &game, u32 low, u32 hi
 GT_FUNCTION(0x08B6F37Cu, func_08B6F37C, DoubleWord, (Game &game, float f0)) {
     GT_FRAME(0x20u);
     const u64 value = func_08B70F28(game, f0);
-    const u32 down_low = word(game, 0x08CB6930u), down_high = word(game, 0x08CB6934u);
+    const u32 down_low = g_08CB6930, down_high = g_08CB6934;
     const u64 scaled = func_08B71394(game, low_200(value), high_200(value), down_low, down_high);
     const u32 upper = func_08B6F110(game, low_200(scaled), high_200(scaled));
     u64 upper_value = func_08B71CE0(game, upper);
     if (signed_of(upper) < 0) {
-        const u32 wrap_low = word(game, 0x08CB6938u), wrap_high = word(game, 0x08CB693Cu);
+        const u32 wrap_low = g_08CB6938, wrap_high = g_08CB693C;
         upper_value = func_08B71328(game, low_200(upper_value), high_200(upper_value), wrap_low, wrap_high);
     }
-    const u32 up_low = word(game, 0x08CB6940u), up_high = word(game, 0x08CB6944u);
+    const u32 up_low = g_08CB6940, up_high = g_08CB6944;
     const u64 product = func_08B71394(game, low_200(upper_value), high_200(upper_value), up_low, up_high);
     const u64 rest = func_08B71328(game, low_200(value), high_200(value), low_200(product), high_200(product));
     const u32 lower = func_08B6F110(game, low_200(rest), high_200(rest));

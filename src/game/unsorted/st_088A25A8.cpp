@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088A25A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
@@ -34,7 +35,7 @@ GT_FUNCTION(0x088ACA78u, func_088ACA78, Void, (Game &game, Ptr<Object_088AB42C> 
         return;
     }
     const float inverse = 1.0f / std::sqrt(squared);
-    const float gain = speed_root * float_at(game, 0x08CDD100u);
+    const float gain = speed_root * g_08CDD100;
     const float cap = object->f42C;
     float scale = inverse * gain;
     if (cap < scale) scale = cap;

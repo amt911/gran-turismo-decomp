@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCD.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08BE.hpp"
@@ -98,7 +99,7 @@ GT_FUNCTION(0x08BE65E0u, func_08BE65E0, Void, (Game &game, Ptr<Object_08BE5F04> 
         destination->f14 = z;
         destination->f18 = w;
         destination->f1C = extra;
-        destination->f0 = 0x08CCDE00u;
+        destination->f0 = methods_08CCDE00;
         for (u32 offset = 0x20u; offset <= 0x2Cu; offset += 4u) put_float(game, destination + offset, float_at(game, source + offset));
     }
 }

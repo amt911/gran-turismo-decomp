@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 0887BF44 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/shared.hpp"
@@ -19,7 +22,7 @@ using namespace structured;
 
 // Initialises the object: vtable 0x08CBFE58, four 1.0f values at +4..+0x10 and zero at +0x14. v0 ends at object + 0x10.
 GT_FUNCTION(0x0887BF44u, func_0887BF44, Word, (Game &game, Ptr<Object_0887BE64> object)) {
-    object->f0 = 0x08CBFE58u;
+    object->f0 = methods_08CBFE58;
     object->f14 = 0u;
     for (u32 i = 0u; i < 4u; ++i) object->f4[i] = 1.0f;
     return object + 0x10u;
@@ -89,21 +92,21 @@ GT_FUNCTION(0x0887F37Cu, func_0887F37C, Word, (Game &game, Ptr<Object_08875418_1
 // Destructor: hands the value at +0xC to the first virtual function of the owner at +0x10, clears both, leaves the base vtable.
 GT_FUNCTION(0x08880980u, func_08880980, Word, (Game &game, Ptr<Object_08880468> object)) {
     GT_FRAME(0x10u);
-    object->f0 = 0x08CC12A0u;
+    object->f0 = methods_08CC12A0;
     const u32 owner = object->fC.f4;
     if (owner != 0u) {
         call_virtual(game, owner, 0u, {owner, object->fC.f0});
         object->fC.f0 = 0u;
         object->fC.f4 = 0u;
     }
-    object->f0 = 0x08CBF428u;
-    return 0x08CBF428u;
+    object->f0 = methods_08CBF428;
+    return methods_08CBF428;
 }
 
 // Index of the first of the 14 words of the table at 0x08C89898 for which 0x08B7B8C4(a0, word) answers 0, or -1.
 GT_FUNCTION(0x088818A0u, func_088818A0, Word, (Game &game, Ptr<u8> key)) {
     GT_FRAME(0x60u);
-    for (u32 offset = 0u; offset < 0x38u; offset += 4u) put(game, frame.at(offset), word(game, 0x08C89898u + offset));
+    for (u32 offset = 0u; offset < 0x38u; offset += 4u) put(game, frame.at(offset), word(game, data_08C89898 + offset));
     for (u32 index = 0u; index < 14u; ++index) {
         if (static_cast<u32>(func_08B7B8C4(game, key, word(game, frame.at(index * 4u)))) == 0u) {
             return index;

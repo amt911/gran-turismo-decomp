@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD7.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08BD.hpp"
@@ -37,7 +38,7 @@ GT_FUNCTION(0x08869900u, func_08869900, Word, (Game &game, Ptr<Object_08869900> 
     func_0887AF08(game, self + 0x74u);
     func_08B04D98(game, self + 0x80u, 0u, 0u, 0u);
     func_0890BD30(game, self + 0x90u);
-    self->f1A0 = 0x08CD70F8u;
+    self->f1A0 = methods_08CD70F8;
     const Ptr<Object_08B8EA8C> words = address_of(self->f1A4);
     words->f0 = 0u;
     words->f4 = 0u;

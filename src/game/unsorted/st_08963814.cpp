@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08963814 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/shared.hpp"
@@ -16,8 +18,8 @@ using namespace structured;
 
 // No arguments: returns the old value of the counter at 0x08CF3664 and increments it.
 GT_FUNCTION(0x08963D70u, func_08963D70, Word, (Game &game)) {
-    const u32 old = word(game, 0x08CF3664u);
-    put(game, 0x08CF3664u, old + 1u);
+    const u32 old = g_08CF3664;
+    g_08CF3664 = old + 1u;
     return old;
 }
 
@@ -33,7 +35,7 @@ GT_FUNCTION(0x089655A8u, func_089655A8, Word, (Game &game)) {
 
 // No arguments: tail call to 0x089655B4 with the word at 0x08CF3A4C; v0 holds 0x08CF0000 when the callee starts.
 GT_FUNCTION(0x08965698u, func_08965698, Word, (Game &game)) {
-    return func_089655B4(game, word(game, 0x08CF3A4Cu));
+    return func_089655B4(game, g_08CF3A4C);
 }
 
 // (self, arg, value): base constructor 0x089B9EA4(self, arg, value), then the vtable 0x08CC6970 at self+0 and value at
@@ -44,7 +46,7 @@ GT_FUNCTION(0x08965984u, func_08965984, Void, (Game &game, Ptr<Object_08965984> 
         Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         func_089B9EA4(game, pointer_cast<Object_089B9EA4>(self), arg);
     }
-    self->f0 = 0x08CC6970u;
+    self->f0 = methods_08CC6970;
     self->f20 = value;
     if (value != 0u) gt_core_object_retain_weak(game, value);
 }
@@ -57,10 +59,10 @@ GT_FUNCTION(0x089659E0u, func_089659E0, Word, (Game &game, Ptr<Object_08965984> 
         Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         func_089B9EA4(game, pointer_cast<Object_089B9EA4>(self), arg);
     }
-    self->f0 = 0x08CC6970u;
+    self->f0 = methods_08CC6970;
     self->f20 = value;
     if (value != 0u) return gt_core_object_retain_weak(game, value);
-    return 0x08CC6970u;
+    return methods_08CC6970;
 }
 
 // (object): a non-null object tail-calls 0x08A5BC54(object, 0x34, 4); a null one returns.

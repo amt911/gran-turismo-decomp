@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAF.hpp"
+#include "gt/globals/08CDF.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/functions/08A4.hpp"
@@ -34,7 +36,7 @@ GT_FUNCTION(0x08A50400u, func_08A50400, Void, (Game &game, Ptr<Object_08A50400> 
     const u32 first_request = frame.at(0x04u);
     const u32 second_request = frame.at(0x30u);
 
-    constexpr u32 kFirstTemplate = 0x08CDF72Cu;
+    constexpr u32 kFirstTemplate = data_08CDF72C;
     copy_blocks(game, kFirstTemplate, first_request);
     const u32 tail8 = word(game, kFirstTemplate + 0x28u);
     const u32 tail0 = word(game, kFirstTemplate + 0x20u);
@@ -44,7 +46,7 @@ GT_FUNCTION(0x08A50400u, func_08A50400, Void, (Game &game, Ptr<Object_08A50400> 
     put(game, first_request + 0x24u, tail4);
     put(game, first_request, self);
 
-    constexpr u32 kSecondTemplate = 0x08CDF700u;
+    constexpr u32 kSecondTemplate = data_08CDF700;
     copy_blocks(game, kSecondTemplate, second_request);
     const u32 last0 = word(game, kSecondTemplate + 0x20u);
     const u32 last8 = word(game, kSecondTemplate + 0x28u);
@@ -68,7 +70,7 @@ GT_FUNCTION(0x08A50400u, func_08A50400, Void, (Game &game, Ptr<Object_08A50400> 
     }
     func_08A4F4D8(game);
     u32 object = static_cast<u32>(func_08B62344(game, 0x14u));
-    func_08A4FD08(game, object, 0x08CAF384u);
+    func_08A4FD08(game, object, text_08CAF384);
     self->f8 = pointer_cast<Object_08A4FC60>(Ptr<Object_08A4F76C>(object));
     if (object != 0u) {
         if (func_08A4FB80(game, object, self->f0, 0u) != 0u) {

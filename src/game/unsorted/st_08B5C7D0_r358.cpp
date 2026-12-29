@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B5C7D0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -16,8 +17,8 @@ void func_08B61B90(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x10u);
     Saved saved(rt, ctx, frame, {{31u, 0x0u}});
     put(rt, result, 0u);
-    if (call(rt, ctx, 0x08B35FD8u, {name, 0x08CB5B14u}) == 0u) return;
-    throw_call(frame, ctx, 0x08B5AFDCu, 0x08B61BC8u, {0x08CB5B1Cu});
+    if (call(rt, ctx, 0x08B35FD8u, {name, table_08CB5B14}) == 0u) return;
+    throw_call(frame, ctx, 0x08B5AFDCu, 0x08B61BC8u, {text_08CB5B1C});
 }
 
 } // namespace st_08B5C7D0_r358

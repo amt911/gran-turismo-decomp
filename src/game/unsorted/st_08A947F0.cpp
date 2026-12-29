@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A947F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD5.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/shared.hpp"
@@ -104,17 +107,17 @@ GT_FUNCTION(0x08AA9D84u, func_08AA9D84, Void, (Game &game, Ptr<Object_08AA8F38> 
         u32 byte;
     };
     const Registration registrations[] = {
-        {0x08CDF804u, 0x08CD53A8u, 0x40u, 0x15u},
-        {0x08CDF7FCu, 0x08CD53E8u, 0x3Cu, 0x14u},
-        {0x08CDF7F8u, 0x08CD5408u, 0x38u, 0x13u},
-        {0x08CDF7F4u, 0x08CD5428u, 0x34u, 0x12u},
-        {0x08CDF7F0u, 0x08CD5448u, 0x30u, 0x11u},
-        {0x08CDF7DCu, 0x08CD54E8u, 0x2Cu, 0x10u},
-        {0x08CDF7D4u, 0x08CD5528u, 0x28u, 0x0Fu},
-        {0x08CDF7D0u, 0x08CD5548u, 0x24u, 0x0Eu},
-        {0x08CDF7CCu, 0x08CD5568u, 0x20u, 0x0Du},
-        {0x08CDF7C8u, 0x08CD55C8u, 0x1Cu, 0x0Cu},
-        {0x08CDF7C4u, 0x08CD55A8u, 0x18u, 0x0Bu},
+        {&g_08CDF804, methods_08CD53A8, 0x40u, 0x15u},
+        {&g_08CDF7FC, methods_08CD53E8, 0x3Cu, 0x14u},
+        {&g_08CDF7F8, methods_08CD5408, 0x38u, 0x13u},
+        {&g_08CDF7F4, methods_08CD5428, 0x34u, 0x12u},
+        {&g_08CDF7F0, methods_08CD5448, 0x30u, 0x11u},
+        {&g_08CDF7DC, methods_08CD54E8, 0x2Cu, 0x10u},
+        {&g_08CDF7D4, methods_08CD5528, 0x28u, 0x0Fu},
+        {&g_08CDF7D0, methods_08CD5548, 0x24u, 0x0Eu},
+        {&g_08CDF7CC, methods_08CD5568, 0x20u, 0x0Du},
+        {&g_08CDF7C8, methods_08CD55C8, 0x1Cu, 0x0Cu},
+        {&g_08CDF7C4, methods_08CD55A8, 0x18u, 0x0Bu},
     };
     for (const Registration &entry : registrations) {
         const u32 slot = frame.at(entry.slot);
@@ -126,7 +129,7 @@ GT_FUNCTION(0x08AA9D84u, func_08AA9D84, Void, (Game &game, Ptr<Object_08AA8F38> 
         value_slot->f0 = node;
         const u32 text = word(game, slot);
         const u32 representation = text - 0xCu;
-        if (representation != 0x08D74FD0u) {
+        if (representation != &g_08D74FD0) {
             const s32 remaining = static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
             // the release gets its own stack byte, 0xB below the constructor's
             if (remaining <= 0) func_08B8542C(game, representation);

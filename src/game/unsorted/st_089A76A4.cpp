@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 089A76A4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08BF.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089A.hpp"
@@ -27,7 +32,7 @@ namespace {
 static u32 fetch_object_066(Runtime &rt, AllegrexContext &ctx, u32 holder) {
     call(rt, ctx, 0x089AB370u, {holder, argument(ctx, 1)});
     const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA50C4u});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA50C4});
     return object;
 }
 
@@ -44,7 +49,7 @@ static void notify_held_066(Runtime &rt, AllegrexContext &ctx, u32 holder) {
     if (first == 0u) return;
     call_virtual(rt, ctx, first, 0x1B8u, {first});
     const u32 target = word(rt, holder);
-    if (target == 0u) call(rt, ctx, guest::null_object_check, {0x08CA4FA4u});
+    if (target == 0u) call(rt, ctx, guest::null_object_check, {text_08CA4FA4});
     call_virtual(rt, ctx, target, 0x19Cu, {target});
 }
 
@@ -72,7 +77,7 @@ static void send_event_066(Runtime &rt, AllegrexContext &ctx, u32 stack, u32 obj
     call(rt, ctx, guest::holder_destroy, {object_handle});
 
     const u32 member = word(rt, object + member_offset);
-    if (member == 0u) call(rt, ctx, guest::null_object_check, {0x08CA4F34u});
+    if (member == 0u) call(rt, ctx, guest::null_object_check, {text_08CA4F34});
     call_virtual(rt, ctx, member, 0xCCu, {member, result, 2u, arguments});
 
     for (u32 slot = arguments_end; slot != arguments;) {
@@ -100,13 +105,13 @@ GT_FUNCTION(0x089A76A4u, func_089A76A4, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 string = frame.at(4u);
 
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, string, 0x08CA4F8Cu, frame.at(1u));
+    func_08B85EB8(game, string, text_08CA4F8C, frame.at(1u));
     call_pointer(game, method, {object, string});
 
     // Drop the string: the shared empty one is never released.
     const u32 text = word(game, string);
     const u32 header = text - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, header);
     }
@@ -117,18 +122,18 @@ GT_FUNCTION(0x089A76A4u, func_089A76A4, Word, (Game &game, Ptr<Object_08808D54> 
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
 
-    func_08B8850C(game, object, 0x08CF6F14u, 0x089A79F4u);
-    func_08B8A004(game, object, 0x08CF6F24u, 0x089A6E24u);
-    func_08B87108(game, object, 0x08CA4F9Cu, 0x089A7C00u);
-    func_08B87108(game, object, 0x08CA4FACu, 0x089A8144u);
-    func_08B87108(game, object, 0x08CA4FF0u, 0x089A7EFCu);
-    func_08B87108(game, object, 0x08CA4FF8u, 0x089A7E7Cu);
-    func_08B87108(game, object, 0x08CA5000u, 0x089A6964u);
+    func_08B8850C(game, object, &g_08CF6F14, 0x089A79F4u);
+    func_08B8A004(game, object, table_08CF6F24, 0x089A6E24u);
+    func_08B87108(game, object, text_08CA4F9C, 0x089A7C00u);
+    func_08B87108(game, object, text_08CA4FAC, 0x089A8144u);
+    func_08B87108(game, object, text_08CA4FF0, 0x089A7EFCu);
+    func_08B87108(game, object, text_08CA4FF8, 0x089A7E7Cu);
+    func_08B87108(game, object, text_08CA5000, 0x089A6964u);
 
     // Six named ranges, each given as two 8-byte constants copied to the stack.
-    const u32 names[] = {0x08CA5008u, 0x08CA5014u, 0x08CA501Cu, 0x08CA5030u, 0x08CA5040u, 0x08CA5054u};
+    const u32 names[] = {text_08CA5008, text_08CA5014, text_08CA501C, text_08CA5030, text_08CA5040, text_08CA5054};
     for (u32 i = 0u; i < 6u; ++i) {
-        const Ptr<Object_089A76A4_high_source> high_source = 0x08C8C744u - i * 0x10u;
+        const Ptr<Object_089A76A4_high_source> high_source = method_08C8C744 - i * 0x10u;
         const Ptr<Object_089A76A4_low_source> low_source = high_source - 8u;
         const u32 high_copy = frame.at(0x68u - i * 0x10u);
         const u32 low_copy = frame.at(0x60u - i * 0x10u);
@@ -144,11 +149,11 @@ GT_FUNCTION(0x089A76A4u, func_089A76A4, Word, (Game &game, Ptr<Object_08808D54> 
         call_address(game, add_range, {object, names[i], high_copy, low_copy});
     }
 
-    const u32 first = word(game, 0x08C8C6E4u);
-    const u32 second = word(game, 0x08C8C6E4u + 4u);
+    const u32 first = method_08C8C6E4[0u];
+    const u32 second = g_08C8C6E8;
     local_8.f0 = first;
     local_8.f4 = second;
-    return func_08BF7F14(game, object, 0x08CA5064u, &local_8, 0u);
+    return func_08BF7F14(game, object, text_08CA5064, &local_8, 0u);
 }
 
 // If 0x089A717C(object, value) and 0x089A6EA4(object) accept, notifies the handle from 0x089A6FCC and sends `value`
@@ -193,7 +198,7 @@ GT_FUNCTION(0x089A90B4u, func_089A90B4, Void, (Game &game, Ptr<Object_08809BB0_1
                 func_08B4AC54(game, entries + index * 8u, source + index * 8u, values);
             }
         }
-        call_virtual(game, object, 0x10Cu, {object, word(game, 0x08C8CC10u), count, entries, 0u, 0u});
+        call_virtual(game, object, 0x10Cu, {object, g_08C8CC10, count, entries, 0u, 0u});
     }
     if (entries != 0u) func_08B61FC0(game, entries);
 }

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C97.hpp"
+#include "gt/globals/08CAF.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/08A5.hpp"
@@ -51,12 +53,12 @@ GT_FUNCTION(0x088DADB4u, func_088DADB4, Word, (Game &game, Ptr<Object_08865F04_2
 
 GT_FUNCTION(0x08A58FC8u, func_08A58FC8, Void, (Game &game, Ptr<Object_08A58DEC>, Ptr<Object_08A54104_1> a1)) {
     GT_FRAME(0x10u);
-    *Ptr<u32>{owner_target(game, a1, 0x08CAF864u)} = 0u;
+    *Ptr<u32>{owner_target(game, a1, text_08CAF864)} = 0u;
 }
 
 GT_FUNCTION(0x08B86C5Cu, func_08B86C5C, Word, (Game &game, Ptr<Object_08A54104_1> a0)) {
     GT_FRAME(0x10u);
-    return owner_target(game, a0, 0x08C97DBCu);
+    return owner_target(game, a0, text_08C97DBC);
 }
 
 } // namespace gt::game

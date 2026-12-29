@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/functions/0892.hpp"
 #include "gt/functions/08A2.hpp"
@@ -52,7 +53,7 @@ GT_FUNCTION(0x08A2D840u, func_08A2D840, Word, (Game &game, u32 out, u32 source))
     gt_core_holder_destroy(game, &text_local);
     const u32 block = record;
     const u32 inner = block - 0xCu;
-    if (inner != 0x08D74FD0u) {
+    if (inner != &g_08D74FD0) {
         if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, inner);
     }
     return gt_core_holder_destroy(game, &local);

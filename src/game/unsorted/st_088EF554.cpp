@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 088EF554 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08C8A.hpp"
+#include "gt/globals/08CC3.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/088F.hpp"
@@ -35,7 +38,7 @@ static void put_swapped_327(Runtime &rt, AllegrexContext &ctx, u32 address, u32 
 // (its virtual slot 0), finishes the member at +0xBC and leaves the base vtable.
 static void release_members_327(Runtime &rt, AllegrexContext &ctx, u32 object) {
     const u32 first = word(rt, object + 0xDCu);
-    put(rt, object, 0x08CC3A50u);
+    put(rt, object, methods_08CC3A50);
     if (first != 0u) call(rt, ctx, 0x08B61FC0u, {first});
     put(rt, object + 0xE0u, 0u);
     const u32 second = word(rt, object + 0xD4u);
@@ -50,7 +53,7 @@ static void release_members_327(Runtime &rt, AllegrexContext &ctx, u32 object) {
         put(rt, object + 0xCCu, 0u);
     }
     call(rt, ctx, 0x088AFB14u, {object + 0xBCu});
-    put(rt, object, 0x08CC3AA8u);
+    put(rt, object, methods_08CC3AA8);
 }
 
 } // namespace
@@ -74,12 +77,12 @@ GT_FUNCTION(0x088EF554u, func_088EF554, Void, (Game &game, Ptr<Object_088EF554> 
           // the upper half of the limits' address, loaded in the delay slot
         return;
     }
-    const Ptr<Object_088EF554_limits> limits = 0x08C89F6Cu + index * 8u;
+    const Ptr<Object_088EF554_limits> limits = data_08C89F6C + index * 8u;
     const s32 low = limits->f0;
     const s32 high = limits->f4;
     const s32 raised = value > low ? value : low;
     const u32 clamped = static_cast<u32>(high < raised ? high : raised);
-    const u32 handler = word(game, 0x08C8A120u + index * 4u);
+    const u32 handler = methods_08C8A120[index];
     switch (handler) {
     case 0x088EF5A8u: object->fA = clamped; break;
     case 0x088EF5B0u: object->fB = clamped; break;
@@ -177,7 +180,7 @@ GT_FUNCTION(0x088EFC74u, func_088EFC74, Void, (Game &game, Ptr<Object_088DB5CC_1
 GT_FUNCTION(0x088F0AD8u, func_088F0AD8, Word, (Game &game, Ptr<Object_088DB5CC_1> object)) {
     GT_FRAME(0x10u);
     release_members_327(game.rt, game.ctx, object);
-    return 0x08CC3AA8u;
+    return methods_08CC3AA8;
 }
 
 // Asks the holder at source+8 (virtual +0x20, argument a2) for a child and returns the child's virtual +0x20 with a3;
@@ -199,12 +202,12 @@ GT_FUNCTION(0x088F1110u, func_088F1110, Float, (Game &game, u32, Ptr<Object_088F
 // cleared state at +0x9B8. Returns -1.
 GT_FUNCTION(0x088F1BB8u, func_088F1BB8, Void, (Game &game, Ptr<Object_088F1B60> object)) {
     GT_FRAME(0x10u);
-    object->f0 = 0x08CC3B30u;
+    object->f0 = methods_08CC3B30;
     func_08B28DCC(game, address_of(object->f4));
     object->f4.f28.f0 = 0u;
     for (u32 i = 0u; i < 2u; ++i) {
         const Ptr<Object_08BB8EAC> slot = object + 0x30u + i * 0x408u;
-        slot->f0 = 0x08CC3BA8u;
+        slot->f0 = methods_08CC3BA8;
         slot->f404 = 0u;
     }
     object->f840 = 0x12345678u;
@@ -221,7 +224,7 @@ GT_FUNCTION(0x088F2BA8u, func_088F2BA8, Void, (Game &game, Ptr<Object_088F2BA8> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088F2BA8_buffer> buffer = object->f4;
-        object->f0 = 0x08CC3C58u;
+        object->f0 = methods_08CC3C58;
         gt_libc_free(game, buffer);
         func_08AF20E8(game, address_of(object->f0));
     }
@@ -233,7 +236,7 @@ GT_FUNCTION(0x088F2BA8u, func_088F2BA8, Void, (Game &game, Ptr<Object_088F2BA8> 
 GT_FUNCTION(0x088F2C60u, func_088F2C60, Void, (Game &game, Ptr<Object_088F2BA8> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CC3C58u;
+        object->f0 = methods_08CC3C58;
         object->f196 = 1u;
         object->f198 = 0x12345678u;
         object->f194 = 0u;

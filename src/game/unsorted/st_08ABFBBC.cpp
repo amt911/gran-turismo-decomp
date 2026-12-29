@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08ABFBBC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD6.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/shared.hpp"
@@ -92,11 +93,11 @@ GT_FUNCTION(0x08AC1264u, func_08AC1264, Word, (Game &game, Ptr<Object_08AC0248_1
 GT_FUNCTION(0x08AC1364u, func_08AC1364, Void, (Game &game, Ptr<Object_0887D38C> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD6530u;
+        self->f0 = pointer_cast<Object_08C3C850_vtable>(methods_08CD6530);
         destroy_elements_828(game.rt, game.ctx, self);
         self->f3C = 0u;
         func_08AC2680(game, address_of(self->f4.f0));
-        self->f0 = 0x08CD6578u;
+        self->f0 = pointer_cast<Object_08C3C850_vtable>(methods_08CD6578);
     }
     func_08B64654(game, self);
 }
@@ -164,12 +165,12 @@ GT_FUNCTION(0x08AC1934u, func_08AC1934, Void, (Game &game, Ptr<Object_0887D38C>,
 // Tears down the object in a0: destroys its element array and the member at +4 and leaves it with the base vtable.
 GT_FUNCTION(0x08AC1FE0u, func_08AC1FE0, Word, (Game &game, Ptr<Object_08AC1FE0> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CD6530u;
+    self->f0 = methods_08CD6530;
     destroy_elements_828(game.rt, game.ctx, self);
     self->f3C = 0u;
     func_08AC2680(game, address_of(self->f4));
-    self->f0 = 0x08CD6578u;
-    return 0x08CD6578u;
+    self->f0 = methods_08CD6578;
+    return methods_08CD6578;
 }
 
 // Virtual +0x1C of the object in a0 with f12 passed on as 16.16 fixed point in a2.

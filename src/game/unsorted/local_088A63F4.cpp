@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D6C.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08A8.hpp"
 #include "gt/functions/088A.hpp"
@@ -64,7 +65,7 @@ GT_FUNCTION(0x08B513B0u, func_08B513B0, Float, (Game &game, float a, float b, fl
 GT_FUNCTION(0x08B599E0u, func_08B599E0, Word, (Game &game, u32 count)) {
     GT_FRAME(0x10u);
     for (s32 index = 0; index < static_cast<s32>(count); ++index) call_address(game, 0x08C7AC18u, {count});
-    return word(game, 0x08D6CE20u);
+    return g_08D6CE20;
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0880CD18 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/functions/0880.hpp"
@@ -21,7 +22,7 @@ namespace {
 // Drops one reference on the reference-counted text at `text` (its header is 0xC bytes before it); the shared empty string is
 // never counted. v0 is the empty string's header address when nothing was called.
 static void release_text_002(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 kEmptyString = 0x08D74FD0u;
+    constexpr u32 kEmptyString = &g_08D74FD0;
     const u32 header = text - 0xCu;
     give(ctx, kEmptyString);
     if (header == kEmptyString) return;

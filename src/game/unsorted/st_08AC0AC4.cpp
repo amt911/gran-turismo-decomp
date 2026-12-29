@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AC0AC4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AB.hpp"
@@ -19,11 +21,11 @@ using namespace structured;
 // tail-calls 0x08AC0EA4, both with the table 0x08CFFB80; otherwise gives 0xFFFF.
 GT_FUNCTION(0x08AC0AC4u, func_08AC0AC4, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) func_08AC0E64(game, 0x08CFFB80u);
+        if (priority == 0xFFFFu) func_08AC0E64(game, pointer_cast<u32>(&g_08CFFB80));
         return;
     }
     if (phase == 0u && priority == 0xFFFFu) {
-        func_08AC0EA4(game, 0x08CFFB80u);
+        func_08AC0EA4(game, pointer_cast<u32>(&g_08CFFB80));
     }
 }
 
@@ -265,7 +267,7 @@ GT_FUNCTION(0x08AC338Cu, func_08AC338C, Void, (Game &game, Ptr<Object_08AC338C> 
         }
     }
     if (tail) {
-        const u32 made = func_08AB9EF0(game, 0x08CB46F8u);
+        const u32 made = func_08AB9EF0(game, text_08CB46F8);
         object->f0 = made;
         if (made != 0u) {
             const u32 value = call_virtual(game, made, 0x28u, {made, destination, flag, 0u}, {first, second}).v0;

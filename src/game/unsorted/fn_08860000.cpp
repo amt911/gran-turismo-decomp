@@ -1,4 +1,7 @@
 // Functions from 08860000 on, in address order.
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
@@ -747,12 +750,12 @@ GT_FUNCTION(0x08862C90u, func_08862C90, Word, (Game &game, Ptr<Object_08862C90> 
     u32 result = 0u;
     GT_FRAME(0x60u);
     func_08866908(game);
-    Ptr<Object_08869CCC_1> resource = func_08ABF3CC(game, 0x08C9F5ACu, 8u);
+    Ptr<Object_08869CCC_1> resource = func_08ABF3CC(game, text_08C9F5AC, 8u);
     self->f90 = resource;
     u32 method = resource->f0->fC;
     put(game, frame.at(0x20u), self + 0x3F80u);
     call_pointer(game, method, {resource});
-    resource = func_08ABF3CC(game, 0x08C9F5C8u, 8u);
+    resource = func_08ABF3CC(game, text_08C9F5C8, 8u);
     self->f94 = resource;
     call_pointer(game, resource->f0->fC, {resource});
     resource = self->f94;
@@ -841,7 +844,7 @@ GT_FUNCTION(0x08862C90u, func_08862C90, Word, (Game &game, Ptr<Object_08862C90> 
     const Ptr<Object_08865F04_2> final_view = self->f5AC;
     self->f45D8 = final_view;
     put(game, frame.at(8u), final_view);
-    put(game, frame.at(4u), 0x08CBF368u);
+    put(game, frame.at(4u), methods_08CBF368);
     created = static_cast<u32>(func_08B62344(game, 0x38u));
     result = func_0888E7BC(game, created, self->f5AC, address_of(self->f5CC), self + 0x3F88u, address_of(self->f3F90), word(game, frame.at(0x20u)), address_of(self->f600));
     self->f5B8 = created;
@@ -922,11 +925,11 @@ GT_FUNCTION(0x0886309Cu, func_0886309C, Void, (Game &game, Ptr<Object_0886309C> 
         }
         self->f3FEC[i].f0 = 0;
         // The shared empty object, made on first use.
-        if (s8_at(game, 0x08D75220u) == 0 && static_cast<u32>(func_08B6441C(game, 0x08D75220u)) != 0) {
-            put(game, 0x08D7525Cu, 0x08CBF338u);
-            func_08B64494(game, 0x08D75220u);
+        if (g_08D75220 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D75220)) != 0) {
+            g_08D7525C = methods_08CBF338;
+            func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75220));
         }
-        self->f3FEC[i].f4 = 0x08D7525Cu;
+        self->f3FEC[i].f4 = &g_08D7525C;
     }
     virtual_call(pointer_cast<Object_0886309C_object_virtual_call>(self->f94), 0x10);
     virtual_call(pointer_cast<Object_0886309C_object_virtual_call>(self->f94), 0);

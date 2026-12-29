@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088819D0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CBF.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0888.hpp"
@@ -140,7 +142,7 @@ GT_FUNCTION(0x08883E74u, func_08883E74, Word, (Game &game, Ptr<Object_0888244C> 
     func_08B7C830(game, text, name, 8u);
     put8(game, frame.at(0x18u), 0u);
     u32 width = 0u;
-    if (static_cast<u32>(func_08B7B8C4(game, text, 0x08CA0634u)) == 0u) {
+    if (static_cast<u32>(func_08B7B8C4(game, text, text_08CA0634)) == 0u) {
         func_08B7BB6C(game, text, name + 8u);
         width = func_08B77BFC(game, text);
         name = func_0886C638(game, owner, width);
@@ -167,7 +169,7 @@ GT_FUNCTION(0x08883E74u, func_08883E74, Word, (Game &game, Ptr<Object_0888244C> 
     func_0889F1DC(game, memory, item, first, second, flag, 1u);
     local_0 = memory;
     const Ptr<Object_08B8EB80> control = static_cast<u32>(func_08B62344(game, 0x10u));
-    control->f0 = 0x08CBF458u;
+    control->f0 = methods_08CBF458;
     control->f4 = 1u;
     control->fC = memory;
     control->f8 = 1u;

@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF2.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/0894.hpp"
@@ -48,7 +52,7 @@ GT_FUNCTION(0x088C5BF0u, func_088C5BF0, Word, (Game &game, Ptr<Object_088C544C> 
     const float half_time = hot::psp_mul(frame_time, 0.5f);
     owner->f10 = source->f18;
     u32 result = 0u;
-    for (u32 mode_address = 0x08CDD1ACu; mode_address != 0x08CDD1B6u; ++mode_address) {
+    for (u32 mode_address = data_08CDD1AC; mode_address != data_08CDD1B6; ++mode_address) {
         const u32 mode = *Ptr<u8>{mode_address};
         const Ptr<Object_088C544C_result> table = func_088C544C(game, owner, mode);
         if (table == 0u) continue;
@@ -244,12 +248,12 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
     }
     func_08950314(game, object);
     if (func_0894E714(game) != 0u) {
-        const u32 kTable = 0x08CF2F0Cu;
+        const u32 kTable = &g_08CF2F0C;
         const float half = 0.5f;
         for (u32 lane = 0u; lane != 4u; ++lane) {
             const Ptr<Object_0894E9C0_item_v2> item = func_08955300(game, object, lane);
             const float speed = func_0895549C(game, object);
-            const u32 kind = u8_at(game, 0x08CDE0E8u + item->fE9);
+            const u32 kind = table_08CDE0E8[item->fE9];
             const bool direct = (kind ^ 1u) < 1u;
             const u32 pair_value = static_cast<u32>(static_cast<s32>(lane) >> 1) << 2;
             const u32 mode = func_0894E714(game);
@@ -348,16 +352,16 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
             }
         }
     }
-    if (u8_at(game, 0x08CDE700u) != 0u) {
-        const u32 kLimits = 0x08CF35F0u;
+    if (g_08CDE700 != 0u) {
+        const u32 kLimits = &g_08CF35F0;
         for (u32 lane = 0u; lane != 4u; ++lane) {
             const Ptr<Object_0894E9C0_item_v3> item = func_08955300(game, object, lane);
             const u32 pair_value = static_cast<u32>(static_cast<s32>(lane) >> 1);
             float f21 = hot::psp_mul(item->f74, lanes->f13F0[pair_value]);
             float f20 = lanes->f13E8[pair_value];
             func_08945ECC(game, object);
-            f20 = f20 + func_089468C0(game, 0x08CF3614u, 0.0f);
-            float curve = func_089468C0(game, 0x08CF3630u, f20);
+            f20 = f20 + func_089468C0(game, &g_08CF3614, 0.0f);
+            float curve = func_089468C0(game, &g_08CF3630, f20);
             bool settled = false;
             if (0.0f <= f21) {
                 f21 = f21 - curve;
@@ -367,7 +371,7 @@ GT_FUNCTION(0x0894E9C0u, func_0894E9C0, Void, (Game &game, Ptr<Car> object)) {
                 if (0.0f < f21) { f21 = 0.0f; settled = true; }
             }
             if (!settled && f21 != 0.0f) {
-                curve = func_089468C0(game, 0x08CF3644u, f20);
+                curve = func_089468C0(game, &g_08CF3644, f20);
                 f21 = hot::psp_mul(f21, curve);
                 float bound = float_at(game, kLimits + 4u);
                 if (bound < f21) f21 = bound;

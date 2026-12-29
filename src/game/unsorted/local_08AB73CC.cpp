@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -17,7 +19,7 @@ using namespace structured;
 namespace {
 
 void release(Game &game, u32 string, u32 scratch) {
-    constexpr u32 kEmptyRep = 0x08D74FD0u;
+    constexpr u32 kEmptyRep = &g_08D74FD0;
     const u32 data = word(game, string);
     const u32 rep = data - 0xCu;
     if (rep == kEmptyRep) return;
@@ -34,12 +36,12 @@ u32 element_at(Game &game, u32 begin, u32 index, u32 name) {
 } // namespace
 
 GT_FUNCTION(0x08AB73CCu, func_08AB73CC, Void, (Game &game, Ptr<Object_08AB70A4> node, Ptr<Object_08A62908_1> log)) {
-    constexpr u32 kFormatNode = 0x08CB42B0u;
-    constexpr u32 kFormatOpen = 0x08CB42BCu;
-    constexpr u32 kChildName = 0x08CB4274u;
-    constexpr u32 kFormatClose = 0x08CB42C0u;
-    constexpr u32 kChainName = 0x08CB4250u;
-    constexpr u32 kFormatChain = 0x08CB42C4u;
+    constexpr u32 kFormatNode = text_08CB42B0;
+    constexpr u32 kFormatOpen = data_08CB42BC;
+    constexpr u32 kChildName = text_08CB4274;
+    constexpr u32 kFormatClose = text_08CB42C0;
+    constexpr u32 kChainName = text_08CB4250;
+    constexpr u32 kFormatChain = text_08CB42C4;
     GT_FRAME(0x60u);
 
     if (u8_at(game, node + 0x10u) != 0u) {

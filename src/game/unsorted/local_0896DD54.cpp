@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB6.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/functions/0896.hpp"
@@ -82,7 +83,7 @@ GT_FUNCTION(0x08B58B5Cu, func_08B58B5C, Void, (Game &game, Ptr<Object_08B58B5C> 
     const float scale = self->fC8;
     const float lower = self->f138;
     const float upper = self->f13C;
-    const float k = float_at(game, 0x08CB61F0u);
+    const float k = g_08CB61F0;
     const float a = hot::psp_mul(scale, lower);
     const float b = hot::psp_mul(scale, upper);
     const float c = hot::psp_mul(scale, self->fCC);
@@ -91,8 +92,8 @@ GT_FUNCTION(0x08B58B5Cu, func_08B58B5C, Void, (Game &game, Ptr<Object_08B58B5C> 
     self->f118 = hot::psp_mul(difference, k);
     self->f128 = c + hot::psp_mul(a + b, k);
     self->f188 = a + c;
-    const float limit = float_at(game, 0x08CB61F4u);
-    const float wrap = float_at(game, 0x08CB61F8u);
+    const float limit = g_08CB61F4;
+    const float wrap = g_08CB61F8;
     const auto fixed_point = [&](float value) {
         float scaled = hot::psp_mul(value, scale);
         if (wrap <= scaled) return trunc_to_word(scaled - wrap) | 0x80000000u;

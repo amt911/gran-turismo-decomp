@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 0883A3DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C9C.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/functions/0883.hpp"
@@ -24,7 +28,7 @@ namespace {
 // Drops one reference of the string whose characters start at `data` (header 0xC bytes before, count at data - 4);
 // the shared empty string is left alone, and `scratch` is the stack byte handed to the deallocator.
 static void release_string_707(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    constexpr u32 empty_header = 0x08D74FD0u;
+    constexpr u32 empty_header = &g_08D74FD0;
     const u32 header = data - 0xCu;
     give(ctx, empty_header);
     if (header == empty_header) return;
@@ -34,7 +38,7 @@ static void release_string_707(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
 // Takes the object out of the temporary holder, converts it with 0x0884177C and destroys the holder.
 static u32 unwrap_707(Runtime &rt, AllegrexContext &ctx, u32 holder) {
     const u32 value = word(rt, holder);
-    if (value == 0u) call(rt, ctx, guest::null_object_check, {0x08C9C584u});
+    if (value == 0u) call(rt, ctx, guest::null_object_check, {text_08C9C584});
     const u32 result = call(rt, ctx, 0x0884177Cu, {value});
     call(rt, ctx, guest::holder_destroy, {holder});
     return result;
@@ -150,7 +154,7 @@ GT_FUNCTION(0x088417D4u, func_088417D4, Word, (Game &game)) {
 
 // Calls 0x088429A0 on the object held in the global at 0x08CE2C38.
 GT_FUNCTION(0x08842CACu, func_08842CAC, Word, (Game &game)) {
-    return func_088429A0(game, word(game, 0x08CE2C38u));
+    return func_088429A0(game, g_08CE2C38);
 }
 
 // Calls 0x08843414 with the fixed arguments 1 and 0xFFFF.
@@ -165,7 +169,7 @@ GT_FUNCTION(0x08843F8Cu, func_08843F8C, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 name = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 set_name = table->f108;
-    func_08B85EB8(game, name, 0x08C9C7CCu, frame.at(1u));
+    func_08B85EB8(game, name, text_08C9C7CC, frame.at(1u));
     call_pointer(game, set_name, {self, name});
     release_string_707(game.rt, game.ctx, word(game, name), frame.at(0u));
     const Ptr<Object_08808D54> made = func_08A76A94(game);
@@ -173,22 +177,22 @@ GT_FUNCTION(0x08843F8Cu, func_08843F8C, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, made);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x08844338u);
-    func_08B8A004(game, self, 0x08CF6F24u, 0x0884340Cu);
-    func_08B87108(game, self, 0x08C9C820u, 0x08843978u);
-    func_08B87108(game, self, 0x08C9C82Cu, 0x08843924u);
-    func_08B87108(game, self, 0x08C9C838u, 0x088438D0u);
-    func_08B87108(game, self, 0x08C9C850u, 0x08843BD0u);
-    func_08B878E8(game, self, 0x08C9C864u, 0x08843D64u, 0x08843D64u);
-    func_08B878E8(game, self, 0x08C9C878u, 0x08843DF4u, 0x08843838u);
-    func_08B878E8(game, self, 0x08C9C890u, 0x08843E7Cu, 0x088437A0u);
-    func_08B878E8(game, self, 0x08C9C8A0u, 0x08843F04u, 0x08843708u);
-    return func_08B878E8(game, self, 0x08C9C8B4u, 0x08843680u, 0x088435E8u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x08844338u);
+    func_08B8A004(game, self, table_08CF6F24, 0x0884340Cu);
+    func_08B87108(game, self, text_08C9C820, 0x08843978u);
+    func_08B87108(game, self, text_08C9C82C, 0x08843924u);
+    func_08B87108(game, self, text_08C9C838, 0x088438D0u);
+    func_08B87108(game, self, text_08C9C850, 0x08843BD0u);
+    func_08B878E8(game, self, text_08C9C864, 0x08843D64u, 0x08843D64u);
+    func_08B878E8(game, self, text_08C9C878, 0x08843DF4u, 0x08843838u);
+    func_08B878E8(game, self, text_08C9C890, 0x08843E7Cu, 0x088437A0u);
+    func_08B878E8(game, self, text_08C9C8A0, 0x08843F04u, 0x08843708u);
+    return func_08B878E8(game, self, text_08C9C8B4, 0x08843680u, 0x088435E8u);
 }
 
 // Registers (0x08843F8C) the class object held in the global at 0x08CE2C54.
 GT_FUNCTION(0x08844174u, func_08844174, Word, (Game &game)) {
-    return func_08843F8C(game, word(game, 0x08CE2C54u));
+    return func_08843F8C(game, g_08CE2C54);
 }
 
 } // namespace gt::game

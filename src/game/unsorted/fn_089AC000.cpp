@@ -1,4 +1,9 @@
 // Functions from 089AC000 on, in address order.
+#include "gt/globals/08CBB.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CCF.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0898.hpp"
@@ -363,7 +368,7 @@ GT_FUNCTION(0x089AD750u, func_089AD750, Word, (Game &game, Ptr<Object_089AD750> 
     func_08BF919C(game, first, middle);
     const u32 begin = local_4[1];
     if (begin != 0u) func_08A5BC54(game, begin);
-    func_089B395C(game, address_of(local_4[0]), 0x08CF6ED8u);
+    func_089B395C(game, address_of(local_4[0]), &g_08CF6ED8);
     if (self + 0xB8u != address_of(local_4[0])) gt_core_holder_reset(game, self + 0xB8u, local_4[0]);
     return gt_core_holder_destroy(game, &local_4[0]);
 }
@@ -466,7 +471,7 @@ GT_FUNCTION(0x089ADC30u, func_089ADC30, Void, (Game &game, u32 out, u32 a1, u32 
 
 GT_FUNCTION(0x089AE3C4u, func_089AE3C4, Void, (Game &game, Ptr<Object_089A8CA8> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CBB598u;
+    self->f0 = pointer_cast<Object_089A8CA8_0>(methods_08CBB598);
     gt_libc_free(game, self->fB0);
     gt_libc_free(game, self->f58);
     func_08BF8B64(game, address_of(self->f178));
@@ -527,7 +532,7 @@ GT_FUNCTION(0x089AF890u, func_089AF890, Void, (Game &game, Ptr<Object_089AF890> 
 }
 
 GT_FUNCTION(0x089AF91Cu, func_089AF91C, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
-    constexpr u32 kLock = 0x08CF4AA4u;
+    constexpr u32 kLock = data_08CF4AA4;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, kLock);
     const u32 count = static_cast<u32>(static_cast<s32>(self->f18.f1C - self->f18.f18) >> 2);
@@ -555,12 +560,12 @@ GT_FUNCTION(0x089AF974u, func_089AF974, Word, (Game &game, Ptr<Object_08809BB0_1
 }
 
 GT_FUNCTION(0x089AFA10u, func_089AFA10, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_088219F8> list, Ptr<Object_089AFA10_2> out)) {
-    constexpr u32 kFunctorVtable = 0x08CCFD88u;
-    constexpr u32 kEntryVtable = 0x08CCEAC8u;
+    constexpr u32 kFunctorVtable = methods_08CCFD88;
+    constexpr u32 kEntryVtable = methods_08CCEAC8;
     constexpr u32 kEntryHandler = 0x08BF8A30u;
-    constexpr u32 kEmptyFunctorVtable = 0x08CCEAB8u;
-    constexpr u32 kListLock = 0x08CF4AA4u;
-    constexpr u32 kFlagLock = 0x08CF4A7Cu;
+    constexpr u32 kEmptyFunctorVtable = methods_08CCEAB8;
+    constexpr u32 kListLock = data_08CF4AA4;
+    constexpr u32 kFlagLock = data_08CF4A7C;
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32[2], local_8, 8u);
@@ -631,7 +636,7 @@ GT_FUNCTION(0x089AFA10u, func_089AFA10, Void, (Game &game, Ptr<Object_08809BB0_1
 
 // func_089AFF3C(first, second): func_089AFE84(first, second) under the lock at 0x08CF4ACC.
 GT_FUNCTION(0x089AFF3Cu, func_089AFF3C, Void, (Game &game, Ptr<Object_08809BB0_1> first, Ptr<Object_08808D54> second)) {
-    constexpr u32 lock = 0x08CF4ACCu;
+    constexpr u32 lock = data_08CF4ACC;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, lock);
     func_089AFE84(game, first, second);

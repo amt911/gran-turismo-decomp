@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C76930 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDC.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B6.hpp"
@@ -157,7 +158,7 @@ GT_FUNCTION(0x08C78CC0u, func_08C78CC0, Word, (Game &game, Ptr<u32> result, Ptr<
 GT_FUNCTION(0x08C79A90u, func_08C79A90, Word, (Game &game, Ptr<Object_08C79A90> object)) {
     const Ptr<Object_08B6534C> member = address_of(object->fA8);
     const Ptr<Object_08C7863C> base = address_of(object->f4);
-    const Ptr<Object_08C79A90_table> table = 0x08CDC358u;
+    const Ptr<Object_08C79A90_table> table = &g_08CDC358;
     GT_FRAME(0x20u);
     func_08B65660(game, member);
     const u32 base_vtable = table->f4;
@@ -166,8 +167,8 @@ GT_FUNCTION(0x08C79A90u, func_08C79A90, Word, (Game &game, Ptr<Object_08C79A90> 
     const u32 field_value = table->f8;
     member->f70 = 0u;
     put(game, object + field_offset, field_value);
-    object->f0 = 0x08CDC374u;
-    object->fA8.f0 = 0x08CDC388u;
+    object->f0 = methods_08CDC374;
+    object->fA8.f0 = methods_08CDC388;
     member->f75 = 0u;
     member->f78 = 0u;
     member->f7C = 0u;

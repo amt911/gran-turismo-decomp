@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9B.hpp"
 #include "gt/functions/0883.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/game/typed.hpp"
@@ -45,7 +46,7 @@ u32 insert_converted(Game &game, u32 destination, u32 key_source, const Plan &pl
 // 0x088394D4: convert 0x0893170C.
 // 0x08839568: convert 0x089318B8.
 GT_FUNCTION(0x08839568u, func_08839568, Word, (Game &game, u32 destination, u32 key_source)) {
-    return insert_converted(game, destination, key_source, {0x08838FBCu, 0x08838DC4u, 0x089318B8u, 0x08A85B1Cu, 0x08C9BBF8u});
+    return insert_converted(game, destination, key_source, {0x08838FBCu, 0x08838DC4u, 0x089318B8u, 0x08A85B1Cu, text_08C9BBF8});
 }
 
 } // namespace gt::game

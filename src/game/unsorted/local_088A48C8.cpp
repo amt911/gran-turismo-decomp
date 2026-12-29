@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC2.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/088A.hpp"
@@ -30,10 +33,10 @@ u32 call_with_v0(Game &game, u32 target, u32 v0, std::initializer_list<u32> argu
 GT_FUNCTION(0x088A48C8u, func_088A48C8, Void, (Game &game, Ptr<Object_088A3654> self)) {
     GT_FRAME(0x30u);
     const Ptr<Object_088A7C14> field = self + 0x318u;
-    self->f0[0u] = 0x08CC29A8u;
+    self->f0[0u] = methods_08CC29A8;
     func_088A3750(game, self);
-    field->f0 = 0x08CC2C30u;
-    field->f4[0u].f0 = 0x08CC2C4Cu;
+    field->f0 = methods_08CC2C30;
+    field->f4[0u].f0 = methods_08CC2C4C;
     func_088A8420(game, pointer_cast<Object_088A8420>(field));
     func_08BAE078(game, word(game, self + 0x338u), word(game, self + 0x33Cu));
     const u32 first = word(game, self + 0x338u);
@@ -41,8 +44,8 @@ GT_FUNCTION(0x088A48C8u, func_088A48C8, Void, (Game &game, Ptr<Object_088A3654> 
     func_08BAC238(game, word(game, self + 0x32Cu), word(game, self + 0x330u));
     const u32 second = word(game, self + 0x32Cu);
     if (second != 0u) gt_libc_free(game, second);
-    field->f4[0u].f0 = 0x08CC2A98u;
-    field->f0 = 0x08CC2AB0u;
+    field->f4[0u].f0 = methods_08CC2A98;
+    field->f0 = methods_08CC2AB0;
     const Ptr<Object_088A48C8_owned> owned = bits(self->f20.f190.f0.fB8[3u]);
     if (owned != 0u) {
         const u32 target = owned->f0->f0;
@@ -50,8 +53,8 @@ GT_FUNCTION(0x088A48C8u, func_088A48C8, Void, (Game &game, Ptr<Object_088A3654> 
         self->f20.f190.f0.fB8[3u] = 0.0f;
         self->f20.f190.f0.fB8[2u] = 0.0f;
     }
-    self->f20.f0 = 0x08CC2CB8u;
-    self->f20.f4 = 0x08CC2DDCu;
+    self->f20.f0 = pointer_cast<Object_08899D84_0>(methods_08CC2CB8);
+    self->f20.f4 = methods_08CC2DDC;
     for (u32 index = 0u; index != 4u; index += 1u) {
         const Ptr<Object_088A48C8_object> object = self + 0x158u - index * 0xCu;
         call_with_v0(game, object->f0->f0, object, {object});
@@ -60,11 +63,11 @@ GT_FUNCTION(0x088A48C8u, func_088A48C8, Void, (Game &game, Ptr<Object_088A3654> 
         const Ptr<Object_088A48C8_object_v2> object = self + 0x118u - index * 0x1Cu;
         call_with_v0(game, object->f0->f0, object, {object});
     }
-    self->f20.f0 = 0x08CBF428u;
-    self->f20.f4 = 0x08CC16A0u;
-    self->f10 = 0x08CC2AD8u;  // the delay slot of the next call
+    self->f20.f0 = pointer_cast<Object_08899D84_0>(methods_08CBF428);
+    self->f20.f4 = methods_08CC16A0;
+    self->f10 = methods_08CC2AD8;  // the delay slot of the next call
     func_088A7548(game, address_of(self->f8));
-    self->f0[0u] = 0x08CC2AE8u;
+    self->f0[0u] = methods_08CC2AE8;
     func_08B64654(game, self);
 }
 

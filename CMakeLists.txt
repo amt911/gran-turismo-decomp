@@ -123,7 +123,8 @@ endif()
 # The code that comes out is the same (docs/FINDINGS.md, 2026-12-28).
 option(GT_PRECOMPILED_HEADERS "The headers of the game are read once for all its sources (clang)" ON)
 if(GT_PRECOMPILED_HEADERS AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    file(GLOB GT_GAME_HEADERS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/include/gt/types/*.hpp" "${CMAKE_SOURCE_DIR}/include/gt/functions/*.hpp")
+    file(GLOB GT_GAME_HEADERS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/include/gt/types/*.hpp" "${CMAKE_SOURCE_DIR}/include/gt/functions/*.hpp"
+        "${CMAKE_SOURCE_DIR}/include/gt/globals/*.hpp")
     target_precompile_headers(gt_game_objs PRIVATE "${CMAKE_SOURCE_DIR}/include/gt/game/typed.hpp" "${CMAKE_SOURCE_DIR}/include/gt/vfpu.hpp" ${GT_GAME_HEADERS})
     target_compile_options(gt_game_objs PRIVATE "SHELL:-Xclang -fno-pch-timestamp")  # so that ccache can give one back
 endif()
@@ -566,7 +567,7 @@ if(GT_NUMBER_FLAGS)
     set(GT_NUMBER_MISTAKES "6\\;implicit conversion from" "7\\;implicit conversion turns" "11\\;implicit conversion turns")
 endif()
 foreach(mistake "0;^$" "1;the field late is outside its struct or not aligned" "2;the field crooked is outside its struct or not aligned"
-        "3;the field wheel is outside its struct or not aligned" "4;Ptr<Engine>" "5;deleted" "8;deleted" "9;deleted" "10;deleted" "12;deleted"
+        "3;the field wheel is outside its struct or not aligned" "4;Ptr<Engine>" "5;deleted" "8;deleted" "9;deleted" "10;deleted" "12;deleted" "13;deleted" "14;deleted"
         ${GT_NUMBER_MISTAKES})
     list(GET mistake 0 number)
     list(GET mistake 1 message)

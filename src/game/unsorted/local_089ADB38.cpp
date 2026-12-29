@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA5.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089A.hpp"
@@ -69,7 +70,7 @@ GT_FUNCTION(0x089ADD40u, func_089ADD40, Void, (Game &game, u32 slot, u32 source,
         const u32 item = items->f0;
         const Ptr<Object_08977610> info = object->f14;
         // The check's f0 stays for a method that sets none.
-        if (item == 0u) float_before(game, call_address(game, 0x08A5BB7Cu, {0x08CA50BCu}).f0);
+        if (item == 0u) float_before(game, call_address(game, 0x08A5BB7Cu, {text_08CA50BC}).f0);
         const float value = call_virtual(game, item, 0x54u, {item}).f0;
         func_08977610(game, info, value);
         gt_core_holder_destroy(game, &holder);
@@ -92,7 +93,7 @@ GT_FUNCTION(0x089ADE38u, func_089ADE38, Void, (Game &game, u32 slot, u32 source,
         const u32 item = items->f0;
         const Ptr<Object_089ADE38_info_v2> info = object->f14;
         // The check's f0 stays for a method that sets none.
-        if (item == 0u) float_before(game, call_address(game, 0x08A5BB7Cu, {0x08CA50BCu}).f0);
+        if (item == 0u) float_before(game, call_address(game, 0x08A5BB7Cu, {text_08CA50BC}).f0);
         const float value = call_virtual(game, item, 0x54u, {item}).f0;
         info->f170 = value;
         gt_core_holder_destroy(game, &holder);

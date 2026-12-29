@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/08BA.hpp"
@@ -32,7 +34,7 @@ bool own_count_down(Game &game, u32 address) {
 
 // 0x08885B90 (a0 = object): destructor; releases the two owned objects, two strings and a shared object.
 GT_FUNCTION(0x08885B90u, func_08885B90, Word, (Game &game, Ptr<Object_088737EC> self)) {
-    constexpr u32 kEmptyRepOther = 0x08D75298u;
+    constexpr u32 kEmptyRepOther = data_08D75298;
     GT_FRAME(0x20u);
     for (const u32 offset : {0x190u, 0x194u}) {
         const Ptr<Object_08885B90_owned> owned = word(game, self + offset);
@@ -54,7 +56,7 @@ GT_FUNCTION(0x08885B90u, func_08885B90, Word, (Game &game, Ptr<Object_088737EC> 
             call_pointer(game, again->fC, {shared});
         }
     }
-    self->f48.f8[0u] = 0x08CC1798u;
+    self->f48.f8[0u] = methods_08CC1798;
     return func_08AF86DC(game, address_of(self->f48.f8[0u]));
 }
 

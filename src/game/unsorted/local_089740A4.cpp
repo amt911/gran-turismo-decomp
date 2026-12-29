@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CA8.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089F.hpp"
 #include "gt/functions/08A5.hpp"
@@ -38,12 +40,12 @@ u32 report_value(Game &game, u32 holder, u32 a1, u32 constructor, u32 error_text
 
 // 0x089740A4: the same shape as 0x0896DCD4 with 0x08973EF8, 0x08CA2BF0 and the word at +0x18.
 GT_FUNCTION(0x089740A4u, func_089740A4, Word, (Game &game, u32 holder, u32 a1)) {
-    return report_value(game, holder, a1, 0x08973EF8u, 0x08CA2BF0u, Reported::Word, 0x18u, false);
+    return report_value(game, holder, a1, 0x08973EF8u, text_08CA2BF0, Reported::Word, 0x18u, false);
 }
 
 // 0x089FFCDC: the same shape as 0x0896DCD4 with 0x089FF65C, 0x08CA8A30 and the word at +0x80.
 GT_FUNCTION(0x089FFCDCu, MCompositeActor_countChild, Word, (Game &game, u32 holder, u32 a1)) {
-    return report_value(game, holder, a1, 0x089FF65Cu, 0x08CA8A30u, Reported::Word, 0x80u, false);
+    return report_value(game, holder, a1, 0x089FF65Cu, text_08CA8A30, Reported::Word, 0x80u, false);
 }
 
 } // namespace gt::game

@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 0899EB14 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CCB.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0899.hpp"
 #include "gt/types/089A.hpp"
@@ -25,13 +30,13 @@ namespace {
 static u32 bound_object_064(Runtime &rt, AllegrexContext &ctx, u32 holder) {
     call(rt, ctx, 0x0899DD60u, {holder});
     const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA496Cu});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA496C});
     return object;
 }
 // The number held by the script argument at `arguments` (virtual +0x54 of that object).
 static float argument_float_064(Runtime &rt, AllegrexContext &ctx, u32 arguments) {
     const u32 value = word(rt, arguments);
-    if (value == 0u) call(rt, ctx, guest::null_object_check, {0x08CA485Cu});
+    if (value == 0u) call(rt, ctx, guest::null_object_check, {text_08CA485C});
     const u32 table = word(rt, value);
     const u32 method = word(rt, table + 0x54u);
     give_pair(ctx, method, table);
@@ -47,15 +52,15 @@ static void return_float_064(Runtime &rt, AllegrexContext &ctx, u32 out, u32 hol
 static void release_reader_064(Runtime &rt, AllegrexContext &ctx, u32 reader, u32 scratch) {
     const u32 text = word(rt, reader + 4u);
     const u32 header = text - 0xCu;
-    put(rt, reader, 0x08CCD990u);
-    give(ctx, 0x08CCD990u);
-    if (header != 0x08D74FD0u && signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
+    put(rt, reader, methods_08CCD990);
+    give(ctx, methods_08CCD990);
+    if (header != &g_08D74FD0 && signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
 }
 // Fills a stream reader record: its tag, an empty string and where the value goes.
 static void prepare_reader_064(Runtime &rt, u32 reader, u32 tag, u32 destination) {
-    put(rt, reader + 4u, 0x08D74FDCu);
+    put(rt, reader + 4u, &g_08D74FDC);
     put(rt, reader + 8u, 0xFFFFFFFFu);
     put(rt, reader, tag);
     put(rt, reader + 0xCu, destination);
@@ -73,11 +78,11 @@ using namespace st_0899EB14;
 // The constructor shared by the two identical copies at 0x089A1CD0 and 0x089A1DA4.
 static u32 construct_object_064(Game &game, u32 self) {
     const u32 record = self + 0xA8u;
-    const u32 name = 0x08CCE6E0u;
+    const u32 name = methods_08CCE6E0;
     GT_FRAME(0x50u);
     func_089D8E2C(game, self);
-    put(game, self, 0x08CCB3F0u);
-    put(game, self + 0x38u, 0x08CCB5DCu);
+    put(game, self, methods_08CCB3F0);
+    put(game, self + 0x38u, methods_08CCB5DC);
     put(game, record, 0u);
     put(game, record + 4u, 0u);
     put(game, record + 8u, 0u);
@@ -232,7 +237,7 @@ GT_FUNCTION(0x0899FED4u, func_0899FED4, Word, (Game &game, Ptr<Object_0899D044> 
     func_08A36C3C(game, address_of(local_0));
     const Ptr<Object_08A34DA8> player = local_0;
     if (player == 0u) gt_core_null_object_check(game);
-    func_08A34DA8(game, player, 0x08CA4A1Cu);
+    func_08A34DA8(game, player, text_08CA4A1C);
     gt_core_holder_destroy(game, &local_0);
     return 1u;
 }
@@ -241,7 +246,7 @@ GT_FUNCTION(0x0899FED4u, func_0899FED4, Word, (Game &game, Ptr<Object_0899D044> 
 GT_FUNCTION(0x089A01F8u, func_089A01F8, Void, (Game &game, Ptr<Object_089A01F8> self, Ptr<Object_089A01F8_1> stream)) {
     GT_FRAME(0x30u);
     const u32 table = stream->f0;
-    prepare_reader_064(game, frame.at(4u), 0x08CCD9F0u, self + 0x128u);
+    prepare_reader_064(game, frame.at(4u), methods_08CCD9F0, self + 0x128u);
     call_virtual(game, stream, 8u, {stream, frame.at(4u), self + 0x128u, table});
     release_reader_064(game.rt, game.ctx, frame.at(4u), frame.at(0u));
     self->f130 = self->f128;
@@ -251,7 +256,7 @@ GT_FUNCTION(0x089A01F8u, func_089A01F8, Void, (Game &game, Ptr<Object_089A01F8> 
 GT_FUNCTION(0x089A02ACu, func_089A02AC, Void, (Game &game, Ptr<Object_089A02AC> self, Ptr<Object_089A02AC_1> stream)) {
     GT_FRAME(0x30u);
     const u32 table = stream->f0;
-    prepare_reader_064(game, frame.at(4u), 0x08CCD9F0u, self + 0x124u);
+    prepare_reader_064(game, frame.at(4u), methods_08CCD9F0, self + 0x124u);
     call_virtual(game, stream, 8u, {stream, frame.at(4u), self + 0x124u, table});
     release_reader_064(game.rt, game.ctx, frame.at(4u), frame.at(0u));
     self->f12C = self->f124;
@@ -261,7 +266,7 @@ GT_FUNCTION(0x089A02ACu, func_089A02AC, Void, (Game &game, Ptr<Object_089A02AC> 
 GT_FUNCTION(0x089A04A0u, func_089A04A0, Word, (Game &game, Ptr<Object_0899D5C0> self, Ptr<Object_089A04A0_1> stream)) {
     GT_FRAME(0x30u);
     const u32 table = stream->f0;
-    prepare_reader_064(game, frame.at(4u), 0x08CCD9C0u, frame.at(1u));
+    prepare_reader_064(game, frame.at(4u), methods_08CCD9C0, frame.at(1u));
     call_virtual(game, stream, 8u, {stream, frame.at(4u), table});
     release_reader_064(game.rt, game.ctx, frame.at(4u), frame.at(0u));
     return func_0899D5C0(game, self, u8_at(game, frame.at(1u)));
@@ -282,7 +287,7 @@ GT_FUNCTION(0x089A2234u, func_089A2234, Word, (Game &game, Ptr<Object_089A0AB4> 
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_4, 4u);
     const u32 table = stream->f0;
-    prepare_reader_064(game, frame.at(8u), 0x08CCD9F0u, address_of(local_4));
+    prepare_reader_064(game, frame.at(8u), methods_08CCD9F0, address_of(local_4));
     call_virtual(game, stream, 8u, {stream, frame.at(8u), table});
     release_reader_064(game.rt, game.ctx, frame.at(8u), frame.at(0u));
     return func_089A0AB4(game, self, local_4);

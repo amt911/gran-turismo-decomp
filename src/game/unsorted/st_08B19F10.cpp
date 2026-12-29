@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B19F10 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C93.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
@@ -56,7 +57,7 @@ GT_FUNCTION(0x08B1AE1Cu, func_08B1AE1C, Word, (Game &game, Ptr<Object_08B1AE1C> 
     const u32 advance = a1 & 0xFFu;
     const Ptr<Object_08B1AE1C_text> text = cursor->f0;
     const u32 lead = text->f0;
-    const s32 length = s8_at(game, 0x08C9316Cu + lead);
+    const s32 length = table_08C9316C[lead];
     u32 code;
     if (length == 2) {
         code = ((lead & 0x1Fu) << 6) | (text->f1 & 0x3Fu);

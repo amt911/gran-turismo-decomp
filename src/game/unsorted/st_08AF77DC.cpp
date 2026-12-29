@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AF77DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB4.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/0888.hpp"
 #include "gt/types/08AF.hpp"
@@ -193,7 +195,7 @@ GT_FUNCTION(0x08AF8590u, func_08AF8590, Void, (Game &game, Ptr<Object_08AF8590> 
     bool active = false;
     {
         GT_FRAME(0x10u);
-        active = u8_at(game, 0x08D472ACu + 0x50u) != 0u;
+        active = g_08D472FC != 0u;
         if (active) {
             func_08B569A0(game);
             func_08AFBD3C(game);
@@ -250,7 +252,7 @@ GT_FUNCTION(0x08AFC55Cu, func_08AFC55C, Word, (Game &game, u32 data, u32 width, 
     GT_LOCAL(Object_08B0EF1C, local_300, 0x300u);
     const u32 name = frame.at(0xC0u);
     const u32 status = frame.at(0x80u);
-    gt_libc_sprintf(game, name, 0x08CB4AC4u, width, height, a4, a5, a6, a7);
+    gt_libc_sprintf(game, name, text_08CB4AC4, width, height, a4, a5, a6, a7);
     func_08B0CE58(game, status);
     const u32 length = gt_libc_strlen(game, name);
     func_08B0F6F0(game, &local_2C0, source, name, length);

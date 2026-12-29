@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD6.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AB.hpp"
@@ -73,7 +74,7 @@ void destroy_container(Game &game, u32 container) {
 
 GT_FUNCTION(0x08ACFCF8u, func_08ACFCF8, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CD6B38u;
+    self->f0 = methods_08CD6B38;
     func_08B1BFAC(game, self + 0x5F8u);
     func_08B1BFAC(game, self + 0x528u);
     func_08AFB0F8(game, self + 0x44Cu);

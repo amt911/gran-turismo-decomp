@@ -11,6 +11,9 @@
 // Modding: this is where a mod adds a unit (a new text and factor) or changes which units a language gets
 // (the table behind set_unit_system_by_language). Keep the original behaviour for the differential gate and
 // make such changes opt-in.
+#include "gt/globals/08C95.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A2.hpp"
 #include "gt/functions/08A5.hpp"
@@ -42,20 +45,20 @@ using namespace gt::game::natives;
 // (the table behind set_unit_system_by_language). Keep the original behaviour for the differential gate and
 // make such changes opt-in.
 
-constexpr u32 kLanguageToSystem = 0x08C95494u;       // 14 pairs (language, unit system), then (-1, 0)
-constexpr u32 kLanguageNames = 0x08D69528u;          // 14 pairs (name string, code), filled at startup
+constexpr u32 kLanguageToSystem = data_08C95494;       // 14 pairs (language, unit system), then (-1, 0)
+constexpr u32 kLanguageNames = data_08D69528;          // 14 pairs (name string, code), filled at startup
 constexpr u32 kLanguageCount = 14u;
 
 // The texts the units print as (.rodata).
-constexpr u32 kTextPowerFallback = 0x08CB5674u;      // "PPP"
+constexpr u32 kTextPowerFallback = text_08CB5674;      // "PPP"
 constexpr u32 kPowerTexts[7] = {
-    0x08CB5678u,  // "PS"
-    0x08CB567Cu,  // "HP"
-    0x08CB5680u,  // "BHP"
-    0x08CB5684u,  // "ch"
-    0x08CB568Cu,  // "kW"
-    0x08CB5688u,  // "CV"
-    0x08CB5670u,  // "PF"
+    text_08CB5678,  // "PS"
+    text_08CB567C,  // "HP"
+    text_08CB5680,  // "BHP"
+    text_08CB5684,  // "ch"
+    text_08CB568C,  // "kW"
+    text_08CB5688,  // "CV"
+    text_08CB5670,  // "PF"
 };
 
 // Conversion factors, as the PSP's float constants (the bits are what the originals load).

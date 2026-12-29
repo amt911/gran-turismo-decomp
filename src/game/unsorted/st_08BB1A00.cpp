@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08BB1A00 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08BB.hpp"
@@ -197,7 +201,7 @@ GT_FUNCTION(0x08BBAF0Cu, func_08BBAF0C, Void, (Game &game, Ptr<Object_08BBA69C_1
 GT_FUNCTION(0x08BBD2DCu, func_08BBD2DC, Word, (Game &game, u32 length, u32 a1)) {
     const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
     GT_FRAME(0x20u);
-    Ptr<u8> characters = 0x08D75298u + 0xCu;
+    Ptr<u8> characters = pointer_cast<u8>(table_08D752A4);
     if (length != 0u) {
         const Ptr<Object_08BBD2DC_node> node = func_08B93B20(game, length, 0u);
         characters = address_of(node->fC);
@@ -206,7 +210,7 @@ GT_FUNCTION(0x08BBD2DCu, func_08BBD2DC, Word, (Game &game, u32 length, u32 a1)) 
         } else {
             gt_libc_memset(game, characters, fill, length);
         }
-        const u32 terminator = u8_at(game, 0x08CBF760u);
+        const u32 terminator = g_08CBF760;
         node->f0 = length;
         node->f8 = 0u;
         characters[length] = terminator;
@@ -219,7 +223,7 @@ GT_FUNCTION(0x08BBD2DCu, func_08BBD2DC, Word, (Game &game, u32 length, u32 a1)) 
 GT_FUNCTION(0x08BBD5F8u, func_08BBD5F8, Word, (Game &game, Ptr<Object_08BBD5F8> self)) {
     GT_FRAME(0x10u);
     const u32 flags = self->f10;
-    self->f0 = 0x08CC52D0u;
+    self->f0 = pointer_cast<Object_08BBD5F8_0>(methods_08CC52D0);
     const s32 adjustment = signed_of(flags) >> 1;
     const Ptr<Object_08BBD5F8_object> object = self->f8 + static_cast<u32>(adjustment);
     u32 function = 0u;
@@ -230,8 +234,8 @@ GT_FUNCTION(0x08BBD5F8u, func_08BBD5F8, Word, (Game &game, Ptr<Object_08BBD5F8> 
         function = self->fC;
     }
     call_pointer(game, function, {object, static_cast<u32>(adjustment)});
-    self->f0 = 0x08CC52E0u;
-    return 0x08CC52E0u;
+    self->f0 = pointer_cast<Object_08BBD5F8_0>(methods_08CC52E0);
+    return methods_08CC52E0;
 }
 
 // Unless self is busy (+4 object's +0x2C zero and 0x08906398 true) or `name` differs from the string at 0x08CA0DBC, runs
@@ -244,7 +248,7 @@ GT_FUNCTION(0x08BBD828u, func_08BBD828, Word, (Game &game, Ptr<Object_08BBD828> 
     if (self->f4->f2C == 0u && func_08906398(game, address_of(self->f34)) != 0u) {
         return 0u;
     }
-    if (gt_libc_strcmp(game, name, 0x08CA0DBCu) != 0u) {
+    if (gt_libc_strcmp(game, name, text_08CA0DBC) != 0u) {
         return 0u;
     }
     const Ptr<Object_08BBD828_source> source = self->f18;

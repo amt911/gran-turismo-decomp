@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CAF.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
@@ -20,8 +21,8 @@ u32 object_of(Game &game, u32 reference, u32 name) {
 
 GT_FUNCTION(0x08A5B070u, func_08A5B070, Word, (Game &game, Ptr<Object_08A56884> source, Ptr<Object_08A5B070_1> destination, Ptr<u32> argument_value)) {
     u32 result = 0u;
-    constexpr u32 kArgumentName = 0x08CAFB14u;
-    constexpr u32 kBufferName = 0x08CAFB04u;
+    constexpr u32 kArgumentName = text_08CAFB14;
+    constexpr u32 kBufferName = text_08CAFB04;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, element, 0u);  // the element reference
     GT_LOCAL(u32, view, 4u);     // the view reference

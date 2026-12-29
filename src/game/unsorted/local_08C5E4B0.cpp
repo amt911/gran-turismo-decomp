@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D77.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B5.hpp"
@@ -64,7 +65,7 @@ u64 script_native(Game &game, const NativeShape &shape, u32 context, u32 input, 
     u32 limit_byte = word(game, limit + 4u);
 
     put(game, slot_output, output);
-    const u32 index = func_08B5C2B0(game, 0x08D77478u);
+    const u32 index = func_08B5C2B0(game, &g_08D77478);
     const u32 holder = word(game, object + 0x6Cu);
     const u32 entries = word(game, holder + 8u);
     put(game, slot_value, 0u);

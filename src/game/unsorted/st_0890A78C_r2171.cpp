@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0890A78C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/08BD.hpp"
@@ -88,7 +89,7 @@ GT_FUNCTION(0x0890A78Cu, func_0890A78C, Void, (Game &game, u32 at_40, Ptr<Object
     const Ptr<Object_08BD668C_2> object = static_cast<u32>(func_08B62344(game, 0x14Cu));
     func_08AC0640(game, pointer_cast<Object_08AC0640>(object));
     object->f30 = 0x08BD7974u;
-    object->f0 = 0x08CC5608u;
+    object->f0 = pointer_cast<Object_08BD5ED8_table>(methods_08CC5608);
     object->f38 = pair_block;
     object->f20 = 0u;
     object->f24 = 0u;
@@ -134,7 +135,7 @@ GT_FUNCTION(0x0890A78Cu, func_0890A78C, Void, (Game &game, u32 at_40, Ptr<Object
     const Ptr<Object_08BD5ED8> holder = static_cast<u32>(func_08B62344(game, 0x14u));
     holder->f4 = 1u;
     holder->f8 = 1u;
-    holder->f0 = 0x08CC5648u;
+    holder->f0 = methods_08CC5648;
     holder->fC = object;
     holder->f10 = block;
     func_08B34888(game, address_of(block->f0));

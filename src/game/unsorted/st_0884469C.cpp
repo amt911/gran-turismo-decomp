@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0884469C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/0893.hpp"
@@ -19,7 +21,7 @@ namespace {
 
 // Drops the frame's reference to a reference-counted string (text - 0xC is its header); the shared empty string is left alone.
 static void release_string_708(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 empty_string = 0x08D74FD0u;
+    constexpr u32 empty_string = &g_08D74FD0;
     const u32 header = text - 0xCu;
     give(ctx, empty_string);
     if (header == empty_string) return;
@@ -43,7 +45,7 @@ GT_FUNCTION(0x0884469Cu, func_0884469C, Word, (Game &game)) {
 
 // Calls 0x08844EF0 on the object held in the global at 0x08CE2C70.
 GT_FUNCTION(0x08845090u, func_08845090, Word, (Game &game)) {
-    return func_08844EF0(game, word(game, 0x08CE2C70u));
+    return func_08844EF0(game, g_08CE2C70);
 }
 
 // Calls 0x088457A0 with the arguments (1, 0xFFFF).
@@ -53,7 +55,7 @@ GT_FUNCTION(0x088457F0u, func_088457F0, Word, (Game &game)) {
 
 // Calls 0x08845F08 on the object held in the global at 0x08CE2C8C.
 GT_FUNCTION(0x08846070u, func_08846070, Word, (Game &game)) {
-    return func_08845F08(game, word(game, 0x08CE2C8Cu));
+    return func_08845F08(game, g_08CE2C8C);
 }
 
 // Calls 0x08846E6C with the arguments (1, 0xFFFF).
@@ -63,7 +65,7 @@ GT_FUNCTION(0x08846EBCu, func_08846EBC, Word, (Game &game)) {
 
 // Calls 0x08847C90 on the object held in the global at 0x08CE2CA8.
 GT_FUNCTION(0x0884838Cu, func_0884838C, Word, (Game &game)) {
-    return func_08847C90(game, word(game, 0x08CE2CA8u));
+    return func_08847C90(game, g_08CE2CA8);
 }
 
 // Calls 0x0884C6D4 with the arguments (1, 0xFFFF).
@@ -73,7 +75,7 @@ GT_FUNCTION(0x0884C724u, func_0884C724, Word, (Game &game)) {
 
 // Calls 0x0884CDB8 on the object held in the global at 0x08CE2CC4.
 GT_FUNCTION(0x0884CF6Cu, func_0884CF6C, Word, (Game &game)) {
-    return func_0884CDB8(game, word(game, 0x08CE2CC4u));
+    return func_0884CDB8(game, g_08CE2CC4);
 }
 
 // Script access (destination, key, count, values) to the settings record 0x0884C868 finds by key. Without values it reads

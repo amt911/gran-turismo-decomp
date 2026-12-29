@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/shared.hpp"
@@ -59,7 +60,7 @@ GT_FUNCTION(0x088107A4u, func_088107A4, Void, (Game &game, Ptr<Object_088107A4> 
         func_0880E0F8(game, text, object, 0x12u, 0x3Au, previous, 1.0f, 0.9f);
     }
     object->fE0 |= 0x4000u;
-    const Ptr<Vector4> blank = 0x08CE29F0u;
+    const Ptr<Vector4> blank = &g_08CE29F0;
     if (magnitude > 0x481907FE) {
         // Too large to draw: every quad is blanked.
         func_089DB5CC(game, object, self->f23C);

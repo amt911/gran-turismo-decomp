@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08825C00 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/shared.hpp"
@@ -24,7 +26,7 @@ namespace {
 // v0 is left to the caller: the original's copies of this differ in what they put there.
 static void release_text_r2052(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -133,7 +135,7 @@ GT_FUNCTION(0x08876188u, func_08876188, Void, (Game &game, Ptr<Object_08875418> 
     }
     const u32 holder = word(game, values);
       // the shared empty text
-    if (holder - 0xCu != 0x08D75298u) {
+    if (holder - 0xCu != data_08D75298) {
         if (signed_of(func_08B60804(game, holder - 0x4u, 0xFFFFFFFFu)) <= 0) {
             func_08B93554(game, holder - 0xCu);
         }

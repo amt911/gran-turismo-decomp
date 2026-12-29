@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AFB360 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD7.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/game/typed.hpp"
@@ -29,7 +30,7 @@ using namespace st_08AFB360;
 // Initializes the object at a0: its first word is the table 0x08CD7798, the words +4..+0x20 are cleared and +0x24 is 1.0f.
 // v0 = the table address.
 GT_FUNCTION(0x08AFB360u, func_08AFB360, Void, (Game &game, Ptr<Object_08AFB068> object)) {
-    object->f0 = 0x08CD7798u;
+    object->f0 = methods_08CD7798;
     object->f24 = 1.0f;
     for (u32 offset = 4u; offset < 0x24u; offset += 4u) put(game, object + offset, 0u);
 }

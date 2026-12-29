@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B4655C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
@@ -20,7 +22,7 @@ using namespace structured;
 static u32 destroy_object_642(Game &game, u32 self) {
     {
         GT_FRAME(0x10u);
-        put(game, self, 0x08CDAAB8u);
+        put(game, self, methods_08CDAAB8);
         func_08B46880(game, self);
         // The original leaves in v0 the end of its empty wait loop, or self + 0x494C when self + 0x489C is null.
         func_08B28DC4(game, self + 0x48u);
@@ -35,9 +37,9 @@ GT_FUNCTION(0x08B4655Cu, func_08B4655C, Word, (Game &game, Ptr<Object_08B46270> 
     GT_LOCAL(u32, local_0, 0u);
     if (func_08B47C50(game, pointer_cast<Object_08B47C50>(self), a1) != 0u) {
         const Ptr<Object_08838DA8_1> buffer = self + 0x70u;
-        if (func_08B31AB4(game, 0x08D69170u) != 0u) {
+        if (func_08B31AB4(game, &g_08D69170) != 0u) {
             for (u32 i = 0u; i < 6u; ++i) put8(game, buffer + i, 0u);
-            if (func_08B31C14(game, 0x08D69170u, buffer, 6u) != 0u) {
+            if (func_08B31C14(game, &g_08D69170, buffer, 6u) != 0u) {
                 const u32 value = unaligned_word(game, buffer);
                 const u32 fifth = buffer->f4;
                 const u32 sixth = buffer->f5;

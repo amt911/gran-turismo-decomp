@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08BD6718 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC5.hpp"
 #include "gt/types/0892.hpp"
 #include "gt/types/08BA.hpp"
 #include "gt/types/08BB.hpp"
@@ -73,7 +75,7 @@ using namespace st_08BD6718;
 GT_FUNCTION(0x08BD6718u, func_08BD6718, Word, (Game &game, Ptr<Object_08BD6718> owner)) {
     {
         GT_FRAME(0x10u);
-        const u32 vtable = 0x08CC55E0u;
+        const u32 vtable = methods_08CC55E0;
         owner->f0 = vtable;
         release_block(game, owner->f14);
     }
@@ -85,12 +87,12 @@ GT_FUNCTION(0x08BD6718u, func_08BD6718, Word, (Game &game, Ptr<Object_08BD6718> 
 GT_FUNCTION(0x08BD7388u, func_08BD7388, Word, (Game &game, Ptr<Object_08BAEC24> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08873ADC_node> child = object->f2C;
-    object->f0 = 0x08CC5628u;
+    object->f0 = methods_08CC5628;
     release_block(game, child);
     const Ptr<Object_08BD7388_member> member = object->f24;
     if (member != 0u && count_down(game, member + 8u)) call_virtual(game, member, 0xCu, {member});
-    object->f0 = 0x08CC3000u;
-    return 0x08CC3000u;
+    object->f0 = methods_08CC3000;
+    return methods_08CC3000;
 }
 
 // a0 = self. Calls 0x08909D98(self[+0xC]) and 0x08BBD3B4(self[+0x10], self[+0xC]), then tail-calls

@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A7.hpp"
@@ -36,7 +38,7 @@ struct ChildWalk {
 void release_string(Game &game, u32 slot, u32 scratch) {
     const u32 pointer = word(game, slot);
     const u32 block = pointer - 0xCu;
-    if (block == 0x08D74FD0u) {
+    if (block == &g_08D74FD0) {
         return;
     }
     if (signed_of(func_08B60804(game, pointer - 4u, 0xFFFFFFFFu)) > 0) return;
@@ -120,7 +122,7 @@ void walk_children(Game &game, u32 self, u32 visitor, const Frame &frame, const 
 // 0x08A7B8C8 — the same body with its own constants (and its own frame slots).
 GT_FUNCTION(0x08A7B8C8u, func_08A7B8C8, Void, (Game &game, Ptr<Object_08A7B42C> a0, Ptr<Object_08A192D4_1> a1)) {
     Frame frame(game, 0x90u);
-    walk_children(game, a0, a1, frame, {0x08CB12B8u, 0x08CB1304u, 0x08CB12B8u, 0x08CB130Cu, 0x08CB1300u, 8u, 0xCu, 0x10u, 0x14u, 0x1Cu, 0x18u, 4u});
+    walk_children(game, a0, a1, frame, {text_08CB12B8, text_08CB1304, text_08CB12B8, text_08CB130C, text_08CB1300, 8u, 0xCu, 0x10u, 0x14u, 0x1Cu, 0x18u, 4u});
 }
 
 } // namespace gt::game

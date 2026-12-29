@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 089B86C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08BF.hpp"
@@ -35,19 +40,19 @@ namespace {
 // Releases a reference-counted string given its characters; the shared empty string at 0x08D74FD0 is never freed.
 static void release_string_069(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
 }
 // Reads one byte from `stream` through its virtual +8, with a temporary string in the caller's frame.
 static u32 read_byte_069(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 stream) {
     const u32 table = word(rt, stream);
-    put(rt, frame.at(8u), 0x08D74FD0u + 0xCu);
+    put(rt, frame.at(8u), &g_08D74FDC);
     put(rt, frame.at(0xCu), 0xFFFFFFFFu);
     put(rt, frame.at(0x10u), frame.at(1u));
-    put(rt, frame.at(4u), 0x08CCD9C0u);
+    put(rt, frame.at(4u), methods_08CCD9C0);
     call_virtual(rt, ctx, stream, 8u, {stream, frame.at(4u), table});
     const u32 data = word(rt, frame.at(8u));
-    put(rt, frame.at(4u), 0x08CCD990u);
+    put(rt, frame.at(4u), methods_08CCD990);
     release_string_069(rt, ctx, data, frame.at(0u));
     return u8_at(rt, frame.at(1u));
 }
@@ -81,7 +86,7 @@ GT_FUNCTION(0x089B8A6Cu, func_089B8A6C, Word, (Game &game, Ptr<Object_089B8804> 
         call_virtual(game, owner, 0x18Cu, {owner, node});
         if (node == last) break;
     }
-    func_08B344EC(game, 0x08CF4C2Cu);
+    func_08B344EC(game, &g_08CF4C2C);
     const Ptr<Object_08808D54> previous = first->f50;
     const Ptr<Object_08808D54> following = last->f54;
     if (previous != 0u) {
@@ -101,7 +106,7 @@ GT_FUNCTION(0x089B8A6Cu, func_089B8A6C, Word, (Game &game, Ptr<Object_089B8804> 
         if (last == node) break;
         node = node->f54;
     } while (node != 0u);
-    func_08B34584(game, 0x08CF4C2Cu);
+    func_08B34584(game, pointer_cast<Object_08B34584>(&g_08CF4C2C));
     while (true) {
         first->f50 = 0u;
         const Ptr<Object_08808D54> next = first->f54;
@@ -123,20 +128,20 @@ GT_FUNCTION(0x089B93ACu, func_089B93AC, Word, (Game &game, u32 initialize, u32 p
     GT_LOCAL(Object_08BFE5C8_2, local_8, 8u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08A92114(game, 0x08CF4C68u, 0x08CA5B00u, 0x80u, 0x089B92B8u, 0x089B9B3Cu, 0x089B92DCu);
-    func_0897D534(game, 0x08CF4C58u, 0x08CA5B00u, 0x089B9D00u, 0x089B9CBCu);
+    func_08A92114(game, &g_08CF4C68, text_08CA5B00, 0x80u, 0x089B92B8u, 0x089B9B3Cu, 0x089B92DCu);
+    func_0897D534(game, &g_08CF4C58, text_08CA5B00, 0x089B9D00u, 0x089B9CBCu);
 
-    const u32 first_low = word(game, 0x08C8C9E0u);
-    const u32 first_high = word(game, 0x08C8C9E4u);
+    const u32 first_low = method_08C8C9E0[0u];
+    const u32 first_high = g_08C8C9E4;
     local_8.f0 = first_low;
     local_8.f4 = first_high;
-    func_08BFE5C8(game, 0x08CF4C94u, 0x08CA5B0Cu, &local_8);
+    func_08BFE5C8(game, &g_08CF4C94, text_08CA5B0C, &local_8);
 
-    const u32 second_low = word(game, 0x08C8C9D8u);
-    const u32 second_high = word(game, 0x08C8C9DCu);
+    const u32 second_low = method_08C8C9D8[0u];
+    const u32 second_high = g_08C8C9DC;
     local_0.f0 = second_low;
     local_0.f4 = second_high;
-    return func_08BFE5C8(game, 0x08CF4C84u, 0x08CA5B14u, &local_0);
+    return func_08BFE5C8(game, &g_08CF4C84, text_08CA5B14, &local_0);
 }
 
 // The first time (bit 5 of +0x60) it runs virtual +0x138 of self; then virtual +0x150(value) on every child of every node of
@@ -164,7 +169,7 @@ GT_FUNCTION(0x089BBF8Cu, func_089BBF8C, Void, (Game &game, Ptr<Object_089BBF8C> 
     GT_LOCAL(u32, holder, 0xCu);
     GT_LOCAL(Object_08A69B3C, name, 8u);
     func_08A76AA0(game, address_of(holder));
-    func_08A69B3C(game, &name, 0x08CA5CF4u);
+    func_08A69B3C(game, &name, text_08CA5CF4);
     func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), address_of(holder), address_of(name));
     func_08A69D68(game, &name.f0);
     const u32 found = holder;
@@ -194,7 +199,7 @@ GT_FUNCTION(0x089BBF8Cu, func_089BBF8C, Void, (Game &game, Ptr<Object_089BBF8C> 
 // `stop`, argument 2) followed by the separator (argument 3), then the node's own name. Returns out.
 GT_FUNCTION(0x089BCE20u, func_089BCE20, Void, (Game &game, Ptr<u32> out, Ptr<Object_08808D54> node, Ptr<Object_08808D54> stop, Ptr<u8> separator)) {
     GT_FRAME(0x30u);
-    *out = 0x08D74FD0u + 0xCu;
+    *out = pointer_cast<u32>(&g_08D74FDC);
     const Ptr<Object_08808D54> child = node->f4C;
     if (child != 0u && stop != child) {
         GT_LOCAL(u32, prefix, 4u);

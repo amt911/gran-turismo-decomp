@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
@@ -44,7 +45,7 @@ static u32 scan_pair(Game &game, u32 result, u32 subject, u32 count, u32 argumen
         for (const u32 text : {pattern_text, address_of(subject_text).address}) {
             const u32 characters = word(game, text);
             const u32 header = characters - 0xCu;
-            if (header == 0x08D74FD0u) continue;
+            if (header == &g_08D74FD0) continue;
             if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
         }
     }

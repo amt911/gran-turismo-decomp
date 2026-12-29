@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B4C030 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDA.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/08B5.hpp"
@@ -143,9 +144,9 @@ GT_FUNCTION(0x08B50174u, func_08B50174, Void, (Game &game, Ptr<Vector4> result, 
 // Destructor: puts back the class's table and ends in virtual +4 of the object held at +0xC20, if there is one.
 GT_FUNCTION(0x08B5168Cu, func_08B5168C, Word, (Game &game, Ptr<Object_08B51508> object)) {
     const Ptr<Object_08B51EE8> held = object->fC20;
-    object->f0 = 0x08CDAC58u;
+    object->f0 = methods_08CDAC58;
     if (held == 0u) {
-        return 0x08CDAC58u;
+        return methods_08CDAC58;
     }
     const Ptr<Object_08B5168C_table> table = held->f0;
     low_word_before(game, table);

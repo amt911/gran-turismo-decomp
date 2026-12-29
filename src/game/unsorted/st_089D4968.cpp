@@ -1,4 +1,10 @@
 // Structured rewrites of functions from 089D4968 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08C8D.hpp"
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089D.hpp"
@@ -22,11 +28,11 @@ using namespace structured;
 GT_FUNCTION(0x089D5970u, func_089D5970, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 method = self->f0->f108;
-    func_08B85EB8(game, frame.at(4u), 0x08CA6DB0u, frame.at(1u));
+    func_08B85EB8(game, frame.at(4u), text_08CA6DB0, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 cell = word(game, frame.at(4u));
     const u32 text = cell - 0xCu;
-    if (text != 0x08D74FD0u) {
+    if (text != &g_08D74FD0) {
         if (static_cast<s32>(func_08B60804(game, cell - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, text);
         }
@@ -36,16 +42,16 @@ GT_FUNCTION(0x089D5970u, func_089D5970, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, found);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x089D5A90u);
-    func_08B8A004(game, self, 0x08CF6F24u, 0x089D58D0u);
-    return func_08B8D51C(game, self, 0x08CA6DC0u, 0x089D57ECu, 0u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x089D5A90u);
+    func_08B8A004(game, self, table_08CF6F24, 0x089D58D0u);
+    return func_08B8D51C(game, self, text_08CA6DC0, 0x089D57ECu, 0u);
 }
 
 // Builds the formatter 0x08C8D174 on the frame slot and parses word(a1) into self+0x7C (08B20920 / 08B20A54).
 GT_FUNCTION(0x089D86E8u, func_089D86E8, Word, (Game &game, Ptr<Object_089D86E8> self, Ptr<Object_089D86E8_1> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
-    func_08B20920(game, &local_0, 0x08C8D174u);
+    func_08B20920(game, &local_0, data_08C8D174);
     const u32 parsed = func_08B20A54(game, pointer_cast<Object_08B209C4>(&local_0), holder->f0, 0u);
     self->f7C = parsed;
     return parsed;
@@ -70,7 +76,7 @@ GT_FUNCTION(0x089DA210u, func_089DA210, Word, (Game &game, Ptr<Object_089DA210> 
 // Formats or parses the value at +0xE8 of the object 0x089DB3B4 builds in the frame: a0 result string, a2 mode (0: format the
 // number into a0; 1: parse object a3's slot-0xC string into +0xE8). Returns 0x08A5B9EC's result.
 GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_089DC10C_3> holder)) {
-    constexpr u32 kEmptyString = 0x08D74FD0u;
+    constexpr u32 kEmptyString = &g_08D74FD0;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -80,7 +86,7 @@ GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 a1, u
     GT_LOCAL(Object_08B20920, local_1C, 0x1Cu);
     func_089DB3B4(game, address_of(local_C), a1);
     if (mode == 0u) {
-        func_08B20920(game, &local_1C, 0x08CDEAB8u);
+        func_08B20920(game, &local_1C, data_08CDEAB8);
         const Ptr<Object_089DC10C_object> object = local_C;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = func_08B20968(game, pointer_cast<Object_08B20968>(&local_1C), object->fE8);
@@ -102,8 +108,8 @@ GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 a1, u
         call_virtual(game, source, 0xCu, {address_of(local_10), source});
         const Ptr<Object_089DC10C_object_v2> object = local_C;
         if (object == 0u) gt_core_null_object_check(game);
-        func_08B20920(game, &local_14, 0x08CDEAB8u);
-        const u32 parsed = func_08B20A54(game, pointer_cast<Object_08B209C4>(&local_14), local_10, word(game, 0x08C8CC04u));
+        func_08B20920(game, &local_14, data_08CDEAB8);
+        const u32 parsed = func_08B20A54(game, pointer_cast<Object_08B209C4>(&local_14), local_10, g_08C8CC04);
         object->fE8 = parsed;
         const u32 text = local_10;
         if (text - 0xCu != kEmptyString) {

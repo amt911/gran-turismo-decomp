@@ -1,4 +1,7 @@
 // Functions from 08950000 on, in address order.
+#include "gt/globals/08CDE.hpp"
+#include "gt/globals/08CF2.hpp"
+#include "gt/globals/08CF3.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/0894.hpp"
@@ -19,8 +22,8 @@ using namespace structured;
 // factors at 0x08CDE09C / 0x08CDE098 (PSP float products).
 GT_FUNCTION(0x089503E0u, func_089503E0, Void, (Game &game, Ptr<Car> a0)) {
     const Ptr<CarState> object = a0->state;
-    const float k1 = float_at(game, 0x08CDE09Cu);
-    const float k2 = float_at(game, 0x08CDE098u);
+    const float k1 = g_08CDE09C;
+    const float k2 = g_08CDE098;
     const float x = hot::psp_mul(object->f534, k1) + hot::psp_mul(object->f750, 1.0f - k1);
     object->f750 = x;
     const float y = hot::psp_mul(object->brake, k2) + hot::psp_mul(object->f754, 1.0f - k2);
@@ -31,7 +34,7 @@ GT_FUNCTION(0x089503E0u, func_089503E0, Void, (Game &game, Ptr<Car> a0)) {
 GT_FUNCTION(0x089506D8u, func_089506D8, Void, (Game &game, Ptr<Object_089506D8> self)) {
     for (u32 i = 0; i != 0x2u; ++i) {
         u32 value = self->f168[i];
-        if (value < 0x8u) value = u8_at(game, 0x08CDE0A0u + value);
+        if (value < 0x8u) value = table_08CDE0A0[value];
         self->f168[i] = static_cast<u8>(value);
     }
 }
@@ -74,15 +77,15 @@ GT_FUNCTION(0x08951304u, func_08951304, Void, (Game &game, Ptr<Object_0893C2C0> 
 // end sentinel 0x08CDE0DE, v1 = the last array pointer and f0 = the last value written.
 GT_FUNCTION(0x089513D8u, func_089513D8, Void, (Game &game)) {
     const float hundred = std::bit_cast<float>(0x42C80000u);
-    const u32 end = 0x08CDE0DEu;
-    Ptr<u8> source_a = 0x08CDE0DCu;
-    Ptr<u8> source_b = 0x08CDE0D8u;
-    Ptr<u8> source_c = 0x08CDE0D4u;
-    Ptr<u8> source_d = 0x08CDE0D0u;
-    Ptr<float> out_a = 0x08CDE0C0u;
-    Ptr<float> out_b = 0x08CDE0B8u;
-    Ptr<float> out_c = 0x08CDE0B0u;
-    Ptr<float> out_d = 0x08CDE0A8u;
+    const u32 end = data_08CDE0DE;
+    Ptr<u8> source_a = table_08CDE0DC;
+    Ptr<u8> source_b = table_08CDE0D8;
+    Ptr<u8> source_c = text_08CDE0D4;
+    Ptr<u8> source_d = text_08CDE0D0;
+    Ptr<float> out_a = table_08CDE0C0;
+    Ptr<float> out_b = table_08CDE0B8;
+    Ptr<float> out_c = table_08CDE0B0;
+    Ptr<float> out_d = table_08CDE0A8;
     do {
         const float a = static_cast<float>(static_cast<s32>(*source_a)) / hundred;
         const float b = static_cast<float>(static_cast<s32>(*source_b)) / hundred;
@@ -259,7 +262,7 @@ GT_FUNCTION(0x08951944u, func_08951944, Void, (Game &game, Ptr<Object_08951944> 
         out->f98[index] = static_cast<float>(in->f50[index]) * kRadians;
     }
 
-    constexpr u32 kTable = 0x08CDE230u;
+    constexpr u32 kTable = data_08CDE230;
     out->fA0 = u8_at(game, kTable + 0xDu);
     out->fA4 = static_cast<float>(u8_at(game, kTable + 0x1CFu) * 15u) * kRadians;
     out->fA8 = in->f10 != 0u ? 1u : 0u;
@@ -301,8 +304,8 @@ GT_FUNCTION(0x08951944u, func_08951944, Void, (Game &game, Ptr<Object_08951944> 
 // percentage/degree conversions from the same block, two tables filled through 0x08951944 and four tacho/pedal helpers.
 GT_FUNCTION(0x08951F24u, func_08951F24, Void, (Game &game)) {
     GT_FRAME(0x20u);
-    constexpr u32 kConfig = 0x08CDE230u;
-    constexpr u32 kFactors = 0x08CDE10Cu;
+    constexpr u32 kConfig = data_08CDE230;
+    constexpr u32 kFactors = data_08CDE10C;
     const float seconds = float_of(0x42700000u);    // 120.0
     const float hundred = float_of(0x42C80000u);    // 100.0
     const float one = float_of(0x3F800000u);        // 1.0
@@ -325,49 +328,49 @@ GT_FUNCTION(0x08951F24u, func_08951F24, Void, (Game &game)) {
     const float floor_speed = float_of(0x4031C71Du);
     const float speed_a = static_cast<float>(u8_at(game, kConfig + 0x1C2u) * 10u) * per_tenth;
     const float speed_b = static_cast<float>(u8_at(game, kConfig + 0x1C3u) * 10u) * per_tenth;
-    put_float(game, 0x08CDE108u, static_cast<float>(u8_at(game, kConfig + 0x00u)) * percent);
-    put_float(game, 0x08CF3014u, static_cast<float>(u8_at(game, kConfig + 0x1C1u)) * percent);
-    put_float(game, 0x08CF2FECu, float_of(0x3DE3C879u));  // 0.1111
-    put_float(game, 0x08CF2FECu + 0x04u, float_of(0x3E2AD65Bu));  // 0.1666
-    put(game, 0x08CF2FECu + 0x08u, word(game, kFactors + 0x08u));
-    put(game, 0x08CF2FECu + 0x0Cu, word(game, kFactors + 0x0Cu));
-    put(game, 0x08CF2FECu + 0x10u, word(game, kFactors + 0x10u));
-    put(game, 0x08CF2FECu + 0x14u, word(game, kFactors + 0x14u));
-    put_float(game, 0x08CF3018u, speed_a < floor_speed ? floor_speed : speed_a);
-    put_float(game, 0x08CF3010u, speed_b < floor_speed ? floor_speed : speed_b);
+    g_08CDE108 = static_cast<float>(u8_at(game, kConfig + 0x00u)) * percent;
+    g_08CF3014 = static_cast<float>(u8_at(game, kConfig + 0x1C1u)) * percent;
+    g_08CF2FEC = float_of(0x3DE3C879u);  // 0.1111
+    g_08CF2FF0 = float_of(0x3E2AD65Bu);  // 0.1666
+    g_08CF2FF4 = word(game, kFactors + 0x08u);
+    g_08CF2FF8 = word(game, kFactors + 0x0Cu);
+    g_08CF2FFC = word(game, kFactors + 0x10u);
+    g_08CF3000 = word(game, kFactors + 0x14u);
+    g_08CF3018 = speed_a < floor_speed ? floor_speed : speed_a;
+    g_08CF3010 = speed_b < floor_speed ? floor_speed : speed_b;
 
     // A heading in radians (0 leaves a quarter turn there) and three more angles, the first at +0x1C7.
     const float heading = static_cast<float>(u8_at(game, kConfig + 0x1C6u)) * degrees;
-    put_float(game, 0x08CF3008u, static_cast<float>(u8_at(game, kConfig + 0x1C4u)) * percent);
-    put_float(game, 0x08CF3004u, heading == 0.0f ? float_of(0x3F490FDBu) : heading);
-    put_float(game, 0x08CF300Cu, static_cast<float>(u8_at(game, kConfig + 0x1C7u)) * degrees);
-    put_float(game, 0x08CF2F90u, static_cast<float>(u8_at(game, 0x08CDE508u + 0x184u)) * tenth);
-    put_float(game, 0x08CF2F88u, static_cast<float>(u8_at(game, 0x08CDE508u + 0x181u)) * tenth);
-    put_float(game, 0x08CF2F8Cu, static_cast<float>(u8_at(game, 0x08CDE508u + 0x180u)) * tenth);
-    func_08951944(game, 0x08CF323Cu, 0x08CDE24Cu);
-    func_08951944(game, 0x08CF312Cu, 0x08CDE2A0u);
-    func_08951944(game, 0x08CF301Cu, 0x08CDE2F4u);
+    g_08CF3008 = static_cast<float>(u8_at(game, kConfig + 0x1C4u)) * percent;
+    g_08CF3004 = heading == 0.0f ? float_of(0x3F490FDBu) : heading;
+    g_08CF300C = static_cast<float>(u8_at(game, kConfig + 0x1C7u)) * degrees;
+    g_08CF2F90 = static_cast<float>(g_08CDE68C) * tenth;
+    g_08CF2F88 = static_cast<float>(g_08CDE689) * tenth;
+    g_08CF2F8C = static_cast<float>(g_08CDE688) * tenth;
+    func_08951944(game, &g_08CF323C, &g_08CDE24C);
+    func_08951944(game, &g_08CF312C, &g_08CDE2A0);
+    func_08951944(game, &g_08CF301C, &g_08CDE2F4);
 
-    put_float(game, 0x08CDE12Cu, static_cast<float>(u8_at(game, kConfig + 0x1D0u)) * degrees);
-    put_float(game, 0x08CDE128u, static_cast<float>(u8_at(game, kConfig + 0x1D1u)) * degrees);
-    put_float(game, 0x08CDE124u, static_cast<float>(u8_at(game, kConfig + 0x1D2u)) * degrees);
+    g_08CDE12C = static_cast<float>(u8_at(game, kConfig + 0x1D0u)) * degrees;
+    g_08CDE128 = static_cast<float>(u8_at(game, kConfig + 0x1D1u)) * degrees;
+    g_08CDE124 = static_cast<float>(u8_at(game, kConfig + 0x1D2u)) * degrees;
     // Two gears' ratio: 900 / (60 * byte * 8192), or the tiny constant when the byte is 0.
     const u32 teeth_5 = u8_at(game, kConfig + 0x1D5u);
-    put_float(game, 0x08CDE104u, teeth_5 == 0u
+    g_08CDE104 = teeth_5 == 0u
                                    ? float_of(0x39000000u)
-                                   : float_of(0x44610000u) / (static_cast<float>(teeth_5 * 60u) * float_of(0x46000000u)));
+                                   : float_of(0x44610000u) / (static_cast<float>(teeth_5 * 60u) * float_of(0x46000000u));
     const u32 teeth_6 = u8_at(game, kConfig + 0x1D6u);
-    put_float(game, 0x08CDE100u, teeth_6 == 0u
+    g_08CDE100 = teeth_6 == 0u
                                    ? float_of(0x39000000u)
-                                   : float_of(0x44610000u) / (static_cast<float>(teeth_6 * 60u) * float_of(0x46000000u)));
+                                   : float_of(0x44610000u) / (static_cast<float>(teeth_6 * 60u) * float_of(0x46000000u));
 
-    put_float(game, 0x08CF2F94u, static_cast<float>(u8_at(game, kConfig + 0x1DDu)) * float_of(0x393702D3u));
-    put8(game, 0x08CF2F98u, static_cast<u8>(u8_at(game, kConfig + 0x1DCu)));
-    func_08960A48(game, 0x08CF2FDCu, u8_at(game, kConfig + 0x0Eu), u8_at(game, kConfig + 0x0Fu));
-    func_08960A48(game, 0x08CF2FCCu, u8_at(game, kConfig + 0x10u), u8_at(game, kConfig + 0x11u));
-    func_08960A48(game, 0x08CF2FBCu, u8_at(game, kConfig + 0x12u), u8_at(game, kConfig + 0x13u));
-    func_08960A48(game, 0x08CF2FACu, u8_at(game, kConfig + 0x1E0u), u8_at(game, kConfig + 0x1E1u));
-    func_08960A48(game, 0x08CF2F9Cu, u8_at(game, kConfig + 0x1E4u), u8_at(game, kConfig + 0x1E5u));
+    g_08CF2F94 = static_cast<float>(u8_at(game, kConfig + 0x1DDu)) * float_of(0x393702D3u);
+    g_08CF2F98 = static_cast<u8>(u8_at(game, kConfig + 0x1DCu));
+    func_08960A48(game, &g_08CF2FDC, u8_at(game, kConfig + 0x0Eu), u8_at(game, kConfig + 0x0Fu));
+    func_08960A48(game, &g_08CF2FCC, u8_at(game, kConfig + 0x10u), u8_at(game, kConfig + 0x11u));
+    func_08960A48(game, &g_08CF2FBC, u8_at(game, kConfig + 0x12u), u8_at(game, kConfig + 0x13u));
+    func_08960A48(game, &g_08CF2FAC, u8_at(game, kConfig + 0x1E0u), u8_at(game, kConfig + 0x1E1u));
+    func_08960A48(game, &g_08CF2F9C, u8_at(game, kConfig + 0x1E4u), u8_at(game, kConfig + 0x1E5u));
 }
 
 // func_089588F0 with other constants:

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08C99.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/functions/0881.hpp"
@@ -26,9 +29,9 @@ u32 holder_object(Game &game, u32 holder, u32 text) {
 } // namespace
 
 GT_FUNCTION(0x0881C89Cu, func_0881C89C, Void, (Game &game, Ptr<Object_0881C89C> self, Ptr<Object_0881C89C_1> table, u32 a2)) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
-    constexpr u32 kHolderText = 0x08C99200u;
-    constexpr u32 kValueText = 0x08C98EFCu;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kHolderText = text_08C99200;
+    constexpr u32 kValueText = text_08C98EFC;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08911544 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA1.hpp"
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0891.hpp"
@@ -97,7 +99,7 @@ GT_FUNCTION(0x08916138u, func_08916138, Void, (Game &game, Ptr<Object_08916138> 
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         if (value != 0u) {
             self->f0 = value;
-            const u32 answer = func_08AF6EA8(game, value, 0x08CA1A38u);
+            const u32 answer = func_08AF6EA8(game, value, text_08CA1A38);
             self->fC = answer;
         }
     }
@@ -105,7 +107,7 @@ GT_FUNCTION(0x08916138u, func_08916138, Void, (Game &game, Ptr<Object_08916138> 
 
 // The byte at +8 of the 0x08CF205C table entry indexed by `index` (a2).
 GT_FUNCTION(0x089161B4u, func_089161B4, Word, (Game &game, u32, u32, u32 index)) {
-    const Ptr<Object_089161B4_entry> entry = 0x08CF205Cu + index;
+    const Ptr<Object_089161B4_entry> entry = &g_08CF205C + index;
     return entry->f8;
 }
 
@@ -147,7 +149,7 @@ GT_FUNCTION(0x089163C4u, func_089163C4, Void, (Game &game, u32, Ptr<Vector4> sou
     local_0[1] = y;
     local_0[2] = z;
     local_0[3] = w;
-    func_0891635C(game, 0x08CF205Cu, &local_0[0]);
+    func_0891635C(game, pointer_cast<Object_0891635C>(&g_08CF205C), &local_0[0]);
 }
 
 // Under the heap lock of the sub-object at object +0x38 (a0): stores the x of `vector` (a1) at object +0x1C, its z at

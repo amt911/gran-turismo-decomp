@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08A2B890 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAC.hpp"
+#include "gt/globals/08CBE.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A2.hpp"
@@ -26,7 +31,7 @@ namespace {
 
 // The value of a script object: virtual +0x3C, after the release build's null check (class name at 0x08CAC378).
 static u32 value_of_361(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAC378u});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CAC378});
     return call_virtual(rt, ctx, object, 0x3Cu, {object});
 }
 
@@ -44,7 +49,7 @@ using namespace st_08A2B890;
 GT_FUNCTION(0x08A2B890u, MSystemUtility_getAdHocScanState, Word, (Game &game, u32 holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
-    adhoc_new_integer_object(game, address_of(temporary), word(game, 0x08D69174u));
+    adhoc_new_integer_object(game, address_of(temporary), g_08D69174);
     if (holder != address_of(temporary)) gt_core_holder_reset(game, holder, temporary);
     return gt_core_holder_destroy(game, &temporary);
 }
@@ -54,7 +59,7 @@ GT_FUNCTION(0x08A2B890u, MSystemUtility_getAdHocScanState, Word, (Game &game, u3
 GT_FUNCTION(0x08A2D068u, func_08A2D068, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, name, 0u);
-    func_08A69B3C(game, &name, 0x08CAC248u);
+    func_08A69B3C(game, &name, text_08CAC248);
     const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, block, &name.f0);
     put(game, frame.at(4u), block);
@@ -63,14 +68,14 @@ GT_FUNCTION(0x08A2D068u, func_08A2D068, Void, (Game &game, Ptr<u32> self)) {
     // The pointer read here is passed on even when it is null, as the original does.
     const Ptr<Object_08A8220C> object = *self;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08B86FB0(game, pointer_cast<Object_08808D54>(object), 0x08CAC260u, 0x08A4C9A4u);
+    func_08B86FB0(game, pointer_cast<Object_08808D54>(object), text_08CAC260, 0x08A4C9A4u);
 }
 
 // Destructor of the object at a0: releases its member (+0x14, owner at +0x18), runs 0x08A780B0 and frees the 0x1C bytes.
 GT_FUNCTION(0x08A2D5A0u, func_08A2D5A0, Void, (Game &game, Ptr<Object_08A2D540> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CBE6A0u;
+        self->f0 = methods_08CBE6A0;
         const u32 owner = self->f14.f4;
         if (owner != 0u) {
             call_virtual(game, owner, 0u, {owner, self->f14.f0});
@@ -88,11 +93,11 @@ GT_FUNCTION(0x08A2D610u, func_08A2D610, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, 0x08CAC2A8u, frame.at(1u));
+    func_08B85EB8(game, text, text_08CAC2A8, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const s32 uses = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
         if (uses <= 0) func_08B8542C(game, header);
     }
@@ -101,11 +106,11 @@ GT_FUNCTION(0x08A2D610u, func_08A2D610, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, 0x08CF6F14u, 0x08A2DAE8u);
-    func_08B8A004(game, object, 0x08CF6F24u, 0x08A2D154u);
-    func_08B87108(game, object, 0x08CAC2E8u, 0x08A2D378u);
-    func_08B87108(game, object, 0x08CAC2F4u, 0x08A2D434u);
-    return func_08B878E8(game, object, 0x08CAC2FCu, 0x08A2D840u, 0x08A2D764u);
+    func_08B8850C(game, object, &g_08CF6F14, 0x08A2DAE8u);
+    func_08B8A004(game, object, table_08CF6F24, 0x08A2D154u);
+    func_08B87108(game, object, text_08CAC2E8, 0x08A2D378u);
+    func_08B87108(game, object, text_08CAC2F4, 0x08A2D434u);
+    return func_08B878E8(game, object, text_08CAC2FC, 0x08A2D840u, 0x08A2D764u);
 }
 
 // With at least 2 arguments (a2 = count, a3 = array of objects), passes the values of the first two to 0x08B0997C.
@@ -117,7 +122,7 @@ GT_FUNCTION(0x08A2E264u, MPDINetwork_setTimeoutSecond, Void, (Game &game, u32, u
     {
         GT_FRAME(0x20u);
         const u32 object = arguments->f0;
-        receiver = word(game, 0x08CF6648u);
+        receiver = g_08CF6648;
         first = value_of_361(game.rt, game.ctx, object);
         second = value_of_361(game.rt, game.ctx, arguments->f4);
     }
@@ -133,7 +138,7 @@ GT_FUNCTION(0x08A2E328u, MPDINetwork_setDefaultCommunicatorType, Word, (Game &ga
             value = value_of_361(game.rt, game.ctx, *arguments);
         }
     }
-    return func_08B093C8(game, word(game, 0x08CF6648u), value);
+    return func_08B093C8(game, g_08CF6648, value);
 }
 
 // Calls 0x08B0A79C with the value of the object at *a3 when the count in a2 is exactly 1, else with 0.
@@ -145,7 +150,7 @@ GT_FUNCTION(0x08A2E39Cu, MPDINetwork_finalizeCommunicator, Word, (Game &game, u3
             value = value_of_361(game.rt, game.ctx, *arguments);
         }
     }
-    return func_08B0A79C(game, word(game, 0x08CF6648u), value);
+    return func_08B0A79C(game, g_08CF6648, value);
 }
 
 // With arguments (a2 = count, a3 = array of objects), passes the first value to 0x08B092E4; with exactly 2, also the second
@@ -169,7 +174,7 @@ GT_FUNCTION(0x08A2E660u, MPDINetwork_setGameInfo, Void, (Game &game, u32, u32, s
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
     func_08A449B8(game, &temporary, arguments);
-    const Ptr<Object_08B08D30> receiver = func_08B0980C(game, word(game, 0x08CF6648u));
+    const Ptr<Object_08B08D30> receiver = func_08B0980C(game, g_08CF6648);
     const Ptr<Object_08A2E660_object> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     func_08B08D30(game, receiver, object->f14);
@@ -182,7 +187,7 @@ GT_FUNCTION(0x08A2E6D4u, MPDINetwork_setGameInfoApplicationWork, Void, (Game &ga
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
     func_08A449B8(game, &temporary, arguments);
-    const Ptr<Object_08B089BC> receiver = func_08B0980C(game, word(game, 0x08CF6648u));
+    const Ptr<Object_08B089BC> receiver = func_08B0980C(game, g_08CF6648);
     const Ptr<Object_08A2E6D4_object> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     func_08B089BC(game, receiver, object->f14);

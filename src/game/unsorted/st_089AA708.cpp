@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089AA708 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF4.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089A.hpp"
@@ -25,7 +26,7 @@ using namespace st_089AA708;
 // Updates self's position channels (x at +0x74, y at +0x80, z at +0x8C) toward the targets at +0xE4/+0xE8/+0xEC with a step from dt,
 // under the mutex 0x08CF4A2C; +0xC0, +0xFC, +0xFD, +0xFA must be set and +0x6D clear. z moves only once x and y arrived, then +0xFB is set.
 GT_FUNCTION(0x089AA708u, func_089AA708, Void, (Game &game, Ptr<Object_089A8920> self, float dt)) {
-    const u32 lock = 0x08CF4A2Cu;
+    const u32 lock = data_08CF4A2C;
     {
         GT_FRAME(0x30u);
         func_089A8920(game, self, dt);

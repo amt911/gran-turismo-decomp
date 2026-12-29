@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCB.hpp"
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08D68.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08B2.hpp"
@@ -23,8 +26,8 @@ using namespace structured;
 // releases it through 0x08A5BC54 when present and answers 0x089D8D30(object).
 GT_FUNCTION(0x089A1298u, func_089A1298, Word, (Game &game, Ptr<Object_089A0710> object)) {
     GT_FRAME(0x20u);
-    object->f0 = 0x08CCB3F0u;
-    object->f38 = 0x08CCB5DCu;
+    object->f0 = methods_08CCB3F0;
+    object->f38 = methods_08CCB5DC;
     func_08BE5C0C(game, pointer_cast<Object_08BE5C0C>(object->fA8.f0), object->fA8.f4, frame.at(0u));
     const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(object->fA8.f0);
     if (begin != 0u) func_08A5BC54(game, begin);
@@ -56,15 +59,15 @@ GT_FUNCTION(0x08ADD114u, func_08ADD114, DoubleWord, (Game &game, u32 a, u32 b, u
 // +0x30 the work ends in the tail call 0x08B221B4(member, self); otherwise v0 = 0x08D68B7C.
 GT_FUNCTION(0x08B22204u, func_08B22204, Word, (Game &game, Ptr<Object_0892B9DC> self, Ptr<Object_08B22204_1> first, Ptr<Object_0892B9DC_1> second)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CD9538u;
+    self->f0 = methods_08CD9538;
     func_08B28DCC(game, address_of(self->f4));
     self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(first);
     self->f4.f28.f4 = pointer_cast<Object_08B34748_answer>(second);
     func_08C4FB18(game, self + 0x34u, self);
     func_08C4FB30(game, self + 0x40u);
     const Ptr<Object_0892B9DC_1> member = pointer_cast<Object_0892B9DC_1>(self->f4.f28.f4);
-    self->f4.f28.f2C.f8.f0 = 0x08D68B7Cu;
-    self->f4.f28.f2C.f4 = 0x08D68B7Cu;
+    self->f4.f28.f2C.f8.f0 = &g_08D68B7C;
+    self->f4.f28.f2C.f4 = &g_08D68B7C;
     self->f4.f28.f2C.f8.f4 = 0u;
     put(game, self + 0x68u, 0u);
     put(game, self + 0x6Cu, 0u);
@@ -72,7 +75,7 @@ GT_FUNCTION(0x08B22204u, func_08B22204, Word, (Game &game, Ptr<Object_0892B9DC> 
         frame.close();
         return func_08B221B4(game, pointer_cast<Object_08B21AAC>(member), pointer_cast<Object_08A18764>(self));
     }
-    return 0x08D68B7Cu;
+    return &g_08D68B7C;
 }
 
 } // namespace gt::game

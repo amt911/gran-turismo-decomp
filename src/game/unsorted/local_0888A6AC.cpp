@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0888.hpp"
 #include "gt/functions/08B1.hpp"
@@ -17,7 +19,7 @@ namespace {
 u32 make_block_120(Game &game, u32 out) {
     GT_FRAME(0x10u);
     const u32 block = static_cast<u32>(func_08B62344(game, 0x120u));
-    put(game, block, 0x08CC1A10u);
+    put(game, block, methods_08CC1A10);
     put(game, block + 4u, 0u);
     func_0888A600(game, block + 8u);
     for (u32 i = 0u; i < 3u; ++i) {
@@ -33,14 +35,14 @@ u32 make_block_120(Game &game, u32 out) {
     put(game, block + 0x11Cu, 0u);
     put(game, out, block);
     u32 answer = ((0x08D75E80u + 0x8000u) & 0xFFFF0000u);
-    if (s8_at(game, 0x08D75E70u) == 0) {
-        answer = static_cast<u32>(func_08B6441C(game, 0x08D75E70u));
+    if (g_08D75E70 == 0) {
+        answer = static_cast<u32>(func_08B6441C(game, &g_08D75E70));
         if (answer != 0u) {
-            put(game, 0x08D75E80u, 0x08CC1B18u);
-            answer = static_cast<u32>(func_08B64494(game, 0x08D75E70u));
+            g_08D75E80 = methods_08CC1B18;
+            answer = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75E70)));
         }
     }
-    put(game, out + 4u, 0x08D75E80u);
+    put(game, out + 4u, &g_08D75E80);
     return answer;
 }
 

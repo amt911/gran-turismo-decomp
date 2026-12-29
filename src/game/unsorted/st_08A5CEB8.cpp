@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A5CEB8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08C1.hpp"
@@ -30,7 +33,7 @@ GT_FUNCTION(0x08A5CEB8u, func_08A5CEB8, Void, (Game &game, u32 self, u32 second,
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
       // the header of the shared empty string, which is never released
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B8542C(game, header);
     }
@@ -42,7 +45,7 @@ GT_FUNCTION(0x08A5D544u, func_08A5D544, Void, (Game &game, Ptr<Object_08A5D544> 
     {
         GT_FRAME(0x10u);
         const u32 block = self->f10;
-        self->f0 = 0x08CD2578u;
+        self->f0 = methods_08CD2578;
         if (block != 0u) gt_core_object_release_weak(game, block);
         func_08A69D68(game, address_of(self->fC));
         func_08A5BB5C(game, address_of(self->f0));
@@ -68,7 +71,7 @@ GT_FUNCTION(0x08A5D888u, func_08A5D888, Word, (Game &game, Ptr<Object_08A5B8B0> 
 GT_FUNCTION(0x08A5DCF8u, func_08A5DCF8, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A76AB4(game, out, 0x08CF6ED8u);
+        func_08A76AB4(game, out, &g_08CF6ED8);
     }
     func_08A5DC48(game, out, source);
 }
@@ -150,7 +153,7 @@ GT_FUNCTION(0x08A60E5Cu, func_08A60E5C, Void, (Game &game, Ptr<Object_08A60E10> 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     func_08A77FF8(game, pointer_cast<Object_08A77FF8>(self));
-    func_08A61BC0(game, &local_0, 0x08CF6ED8u);
+    func_08A61BC0(game, &local_0, &g_08CF6ED8);
     if (holder != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), local_0);
     gt_core_holder_destroy(game, &local_0);
     func_08C1F510(game, list);
@@ -176,7 +179,7 @@ GT_FUNCTION(0x08A60FB0u, adhoc_init_25D310_getCurrent, Word, (Game &game, u32 se
 GT_FUNCTION(0x08A61280u, func_08A61280, Word, (Game &game, Ptr<Object_08A60E10> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CD2468u;
+        self->f0 = methods_08CD2468;
         func_08C1F510(game, self + 0x18u);
         gt_core_holder_destroy(game, address_of(self->f14));
     }

@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B3393C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CD9.hpp"
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
@@ -30,17 +33,17 @@ static void give_record_product_860(Runtime &rt, AllegrexContext &ctx) {
 static void add_marker_edge_860(Runtime &rt, AllegrexContext &ctx, u32 label, u32 kind, u32 tag, u32 builder, u32 from,
                                 u32 to) {
     const u32 marker = call(rt, ctx, 0x08B62344u, {0xCu});
-    put(rt, marker, 0x08CD93B0u);
+    put(rt, marker, methods_08CD93B0);
     put(rt, marker + 4u, 0u);
     put16(rt, marker + 8u, kind);
     put16(rt, marker + 0xAu, tag);
-    put(rt, label, 0x08CDA8F8u);
+    put(rt, label, methods_08CDA8F8);
     put(rt, label + 4u, marker);
     put(rt, marker + 4u, word(rt, marker + 4u) + 1u);
-    put(rt, label, 0x08CDA8E8u);
+    put(rt, label, methods_08CDA8E8);
     call(rt, ctx, 0x08B380C4u, {builder, from, to, label});
     const u32 held = word(rt, label + 4u);
-    put(rt, label, 0x08CDA8F8u);
+    put(rt, label, methods_08CDA8F8);
     if (held != 0u) {
         const u32 references = word(rt, held + 4u) - 1u;
         put(rt, held + 4u, references);
@@ -148,7 +151,7 @@ GT_FUNCTION(0x08B3558Cu, func_08B3558C, Word, (Game &game)) {
 GT_FUNCTION(0x08B38160u, func_08B38160, Void, (Game &game, Ptr<Object_08B37B34> builder, Ptr<Object_08B38160_1> node, u32 from, u32 to)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08B38160_term> term = node->f4;
-    const Ptr<Object_08B380C4_3> empty_label = 0x08D694D4u;
+    const Ptr<Object_08B380C4_3> empty_label = pointer_cast<Object_08B380C4_3>(&g_08D694D4);
     switch (term->f8) {
     case 0:
         func_08B380C4(game, builder, from, to, address_of(term->fC));

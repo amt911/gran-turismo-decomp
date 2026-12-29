@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/functions/0893.hpp"
@@ -43,7 +45,7 @@ GT_FUNCTION(0x08ADFFF4u, func_08ADFFF4, Void, (Game &game, u32 self)) {
     const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {30u, 0x18u}, {31u, 0x1Cu}});
     VariableFrame locals(game, 0u);
     func_08AEB808(game);
-    const Ptr<u32> buffer = locals.alloca_bytes(word(game, 0x08D4069Cu) * 4u, 0xFu, 4);
+    const Ptr<u32> buffer = locals.alloca_bytes(g_08D4069C * 4u, 0xFu, 4);
     const u32 count = func_08ADE2B4(game, buffer, 0u);
     func_08AEB82C(game);
     func_08ADFD8C(game, buffer, static_cast<s32>(count), self);
@@ -98,7 +100,7 @@ GT_FUNCTION(0x08B5D6B0u, func_08B5D6B0, Void, (Game &game, Ptr<Object_08B5D3DC> 
     u32 entry = 0u;
     if (index <= last) entry = state->f4[index];
     if (entry == 0u) {
-        func_08B5AFDC(game, 0x08CB57ACu);
+        func_08B5AFDC(game, text_08CB57AC);
         const Ptr<Object_08B5D3DC> first = later_argument(game, 0u);
         const Ptr<Object_08B5D6B0_1> second = later_argument(game, 1u);
         const Ptr<Object_08B5D72C_2> third = later_argument(game, 2u);

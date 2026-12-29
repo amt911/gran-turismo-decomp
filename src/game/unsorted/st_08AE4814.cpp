@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AE4814 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C91.hpp"
+#include "gt/globals/08CDF.hpp"
+#include "gt/globals/08D40.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
@@ -57,7 +60,7 @@ GT_FUNCTION(0x08AE9630u, func_08AE9630, Void, (Game &game, u32 index, u32 row_in
     bool failed = index >= 0x20u || row_index >= 3u;
     if (!failed && signed_of(high) < signed_of(low)) failed = true;
     if (!failed) {
-        const Ptr<Object_08AE9630_row> row = 0x08D40A38u + row_index * 16u;
+        const Ptr<Object_08AE9630_row> row = &g_08D40A38 + row_index * 16u;
         const u32 low_word = row->fC;
         const u32 high_word = row->f10;
         const u32 sum_a2 = low_word + low;
@@ -67,7 +70,7 @@ GT_FUNCTION(0x08AE9630u, func_08AE9630, Void, (Game &game, u32 index, u32 row_in
         if (bad) {
             failed = true;
         } else {
-            const Ptr<Object_08AE9630_base> base = ((row_index * 32u + index) * 16u) + 0x08D40A38u;
+            const Ptr<Object_08AE9630_base> base = ((row_index * 32u + index) * 16u) + &g_08D40A38;
             base->f98 = sum_a2;
             base->f90 = sum_a3;
             base->f94 = sum_a3 - sum_a2 + 1u;
@@ -75,10 +78,10 @@ GT_FUNCTION(0x08AE9630u, func_08AE9630, Void, (Game &game, u32 index, u32 row_in
         }
     }
     if (failed) {
-        const u32 reporting = word(game, 0x08CDFB3Cu) & 1u;
+        const u32 reporting = g_08CDFB3C->f0 & 1u;
         if (reporting != 0u) {
               // a callee that leaves v0 alone gives this back
-            func_08AD83B8(game, word(game, 0x08CDFB40u), 0x08C91AB4u, 0xB2u, 0x08C91ABCu, index, row_index, low, high);
+            func_08AD83B8(game, g_08CDFB40->f0, text_08C91AB4, 0xB2u, text_08C91ABC, index, row_index, low, high);
         }
     }
 }

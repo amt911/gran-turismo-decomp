@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08BC.hpp"
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08B6.hpp"
@@ -83,12 +86,12 @@ float atanh_ratio(float x) {
 // The body then calls 0x08BD7388(this); 0x08BD99B4 additionally calls 0x08B64654(this), and v0 is the last call's.
 void destroy_members_bd_void(Game &game, u32 self, bool extra_call) {
     GT_FRAME(0x20u);
-    put(game, self, 0x08CC5608u);
+    put(game, self, methods_08CC5608);
     release_object(game, word(game, self + 0x148u));
     release_object(game, word(game, self + 0x140u));
     const u32 buffer = word(game, self + 0x54u);
     const u32 inner = buffer - 0xCu;
-    if (inner != 0x08D75298u) {
+    if (inner != data_08D75298) {
         const u32 users = func_08B60804(game, buffer - 4u, 0xFFFFFFFFu);
         if (!(static_cast<s32>(users) > 0)) func_08B93554(game, inner);
     }
@@ -117,25 +120,25 @@ GT_FUNCTION(0x08B4A198u, func_08B4A198, Float, (Game &, float x)) {
 }
 
 GT_FUNCTION(0x08BC1538u, func_08BC1538, Void, (Game &game, Ptr<Object_08BC12AC> self)) {
-    destroy_members_then_tail(game, self, 0x08CC5200u, 0x08CC5220u, 0x08CC3000u, 0x08B64654u);
+    destroy_members_then_tail(game, self, methods_08CC5200, methods_08CC5220, methods_08CC3000, 0x08B64654u);
 }
 
 GT_FUNCTION(0x08BD045Cu, func_08BD045C, Word, (Game &game, Ptr<Object_08BCF958_2> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC53A0u;
+    self->f0 = pointer_cast<Object_08BCF828_table>(methods_08CC53A0);
     release_object(game, self->fA0);
     release_object(game, self->f98);
     release_object(game, self->f8C);
     release_object(game, self->f84);
-    self->f0 = 0x08CC53C0u;
+    self->f0 = pointer_cast<Object_08BCF828_table>(methods_08CC53C0);
     release_object(game, self->f2C);
     release_object_second_count(game, self->f20.f4.f0);
-    self->f0 = 0x08CC3000u;
-    return 0x08CC3000u;
+    self->f0 = pointer_cast<Object_08BCF828_table>(methods_08CC3000);
+    return methods_08CC3000;
 }
 
 GT_FUNCTION(0x08BD06E8u, func_08BD06E8, Void, (Game &game, Ptr<Object_08BCF958_2> self)) {
-    destroy_members_then_tail(game, self, 0x08CC53A0u, 0x08CC53C0u, 0x08CC3000u, 0x08B64654u);
+    destroy_members_then_tail(game, self, methods_08CC53A0, methods_08CC53C0, methods_08CC3000, 0x08B64654u);
 }
 
 GT_FUNCTION(0x08BD99B4u, func_08BD99B4, Void, (Game &game, Ptr<Object_08BD668C_2> self)) {

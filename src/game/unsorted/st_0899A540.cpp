@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 0899A540 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA4.hpp"
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0899.hpp"
@@ -27,7 +32,7 @@ namespace {
 // Drops one use of the string whose characters start at `data` (count at data-4); the shared empty string is left alone.
 static void release_string_063(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -46,7 +51,7 @@ static void construct_063(Game &game, u32 self, u32 a1, u32 object, u32 params, 
     {
         GT_FRAME(0x20u);
         func_089B9EA4(game, self, a1);
-        put(game, self, 0x08CBCAB0u);
+        put(game, self, methods_08CBCAB0);
         put(game, self + 0x20u, object);
         if (object != 0u) gt_core_object_retain_weak(game, object);
         func_08A76AA0(game, self + 0x24u);
@@ -112,7 +117,7 @@ static u32 float_property_063(Game &game, u32 out, u32 a1, u32 mode, u32 objects
 GT_FUNCTION(0x0899A540u, func_0899A540, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 method = self->f0->f108;
-    func_08B85EB8(game, frame.at(4u), 0x08CA4598u, frame.at(1u));
+    func_08B85EB8(game, frame.at(4u), text_08CA4598, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 name = word(game, frame.at(4u));
     release_string_063(game.rt, game.ctx, name, frame.at(0u));
@@ -121,22 +126,22 @@ GT_FUNCTION(0x0899A540u, func_0899A540, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, made);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x0899A3B0u);
-    func_08B87108(game, self, 0x08CA45D0u, 0x08999FC0u);
-    return func_08B878E8(game, self, 0x08CA45E0u, 0x08999B74u, 0x08999B74u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x0899A3B0u);
+    func_08B87108(game, self, text_08CA45D0, 0x08999FC0u);
+    return func_08B878E8(game, self, text_08CA45E0, 0x08999B74u, 0x08999B74u);
 }
 
 // Has the virtual +8 of `item` fill a descriptor on the stack and stores the halfword it receives at self+0x126.
 GT_FUNCTION(0x0899B7F8u, func_0899B7F8, Word, (Game &game, Ptr<Object_0899B7F8> self, Ptr<Object_0899B7F8_1> item)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0899B7F8_table> table = item->f0;
-    put(game, frame.at(0xCu), 0x08D74FD0u + 0xCu);
+    put(game, frame.at(0xCu), &g_08D74FDC);
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0x14u), frame.at(4u));
-    put(game, frame.at(8u), 0x08CCD978u);
+    put(game, frame.at(8u), methods_08CCD978);
     call_pointer(game, table->f8, {item, frame.at(8u), table});
     const u32 name = word(game, frame.at(0xCu));
-    put(game, frame.at(8u), 0x08CCD990u);
+    put(game, frame.at(8u), methods_08CCD990);
     release_string_063(game.rt, game.ctx, name, frame.at(0u));
     const u32 result = static_cast<u32>(s16_at(game, frame.at(4u)));
     self->f126 = result;
@@ -160,7 +165,7 @@ GT_FUNCTION(0x0899C2CCu, func_0899C2CC, Void, (Game &game, u32 self, u32 source)
 GT_FUNCTION(0x0899C558u, func_0899C558, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 method = self->f0->f108;
-    func_08B85EB8(game, frame.at(4u), 0x08CA482Cu, frame.at(1u));
+    func_08B85EB8(game, frame.at(4u), text_08CA482C, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 name = word(game, frame.at(4u));
     release_string_063(game.rt, game.ctx, name, frame.at(0u));
@@ -169,8 +174,8 @@ GT_FUNCTION(0x0899C558u, func_0899C558, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, made);
-    func_08B8850C(game, self, 0x08CF6F14u, 0x0899CD50u);
-    return func_08B8A004(game, self, 0x08CF6F24u, 0x0899CE20u);
+    func_08B8850C(game, self, &g_08CF6F14, 0x0899CD50u);
+    return func_08B8A004(game, self, table_08CF6F24, 0x0899CE20u);
 }
 
 // Constructor (self, a1, object, params, source), identical to 0x0899C6E0; ends in 0x0899C2CC(self, params).

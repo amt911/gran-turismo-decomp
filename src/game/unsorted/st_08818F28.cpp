@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08818F28 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0881.hpp"
@@ -152,7 +154,7 @@ GT_FUNCTION(0x0881E7D0u, MCarCollection_getFavorite, Void, (Game &game, u32 resu
     if (signed_of(argc) <= 0) return;
     GT_LOCAL(u32, owner_slot, 8u);
     func_0881BD98(game, &owner_slot, a1);
-    const Ptr<Object_0881A880> owner = func_0881B068(game, checked_holder_505(game.rt, game.ctx, address_of(owner_slot), 0x08C98F48u));
+    const Ptr<Object_0881A880> owner = func_0881B068(game, checked_holder_505(game.rt, game.ctx, address_of(owner_slot), text_08C98F48));
     gt_core_holder_destroy(game, &owner_slot);
     func_0881BF5C(game, address_of(owner->f0), argc, argv, &local_10, &local_C);
     const u32 key_low = local_10.f0;
@@ -199,7 +201,7 @@ GT_FUNCTION(0x0881FB90u, func_0881FB90, Word, (Game &game, u32 base, u32 start, 
 GT_FUNCTION(0x0881FC44u, func_0881FC44, Word, (Game &game, float f0)) {
     GT_FRAME(0x20u);
     put(game, frame.at(8u), bits_of(f0));
-    return func_0881FB90(game, frame.at(0u), word(game, 0x08CE2ACCu), word(game, 0x08CE2AD0u), 0x10u, 0x0881FB5Cu);
+    return func_0881FB90(game, frame.at(0u), g_08CE2ACC, g_08CE2AD0, 0x10u, 0x0881FB5Cu);
 }
 
 } // namespace gt::game

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08AD.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08C3.hpp"
@@ -105,7 +106,7 @@ GT_FUNCTION(0x08C7452Cu, func_08C7452C, Word, (Game &game, Ptr<Object_08C74458> 
         frame.close();
         return func_08C74458(game, self, selector, 0u);
     }
-    if (self != 0x08D77498u) func_08B6085C(game, address_of(self->f8), 1u);
+    if (self != &g_08D77498) func_08B6085C(game, address_of(self->f8), 1u);
     return self + 0xCu;
 }
 

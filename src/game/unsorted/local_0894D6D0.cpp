@@ -1,4 +1,10 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CB0.hpp"
+#include "gt/globals/08CB1.hpp"
+#include "gt/globals/08CB2.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B8.hpp"
 #include "gt/types/0894.hpp"
 #include "gt/types/0895.hpp"
@@ -131,14 +137,14 @@ GT_FUNCTION(0x089AECECu, MRenderContext_unloadGpb, Word, (Game &game, u32, u32, 
         const Ptr<Object_0881B068> result_word = result;
         if (result_word == 0u) gt_core_null_object_check(game);
         GT_LOCAL(Object_08B85EB8, first, 0x18u);
-        func_08B85EB8(game, &first, 0x08C8C74Cu, frame.at(4u));
+        func_08B85EB8(game, &first, table_08C8C74C, frame.at(4u));
         const u32 object = pair->f0;
         checked(object);
         GT_LOCAL(u32, second, 0x14u);
         call_virtual(game, object, 0xCu, {address_of(second), object});
         func_089C9024(game, result_word, pointer_cast<u32>(&first), &second);
-        release_string(game, address_of(second), 0x08D74FD0u, 0x08B8542Cu, frame.at(3u));
-        release_string(game, address_of(first), 0x08D74FD0u, 0x08B8542Cu, frame.at(2u));
+        release_string(game, address_of(second), &g_08D74FD0, 0x08B8542Cu, frame.at(3u));
+        release_string(game, address_of(first), &g_08D74FD0, 0x08B8542Cu, frame.at(2u));
         return gt_core_holder_destroy(game, &result);
     }
     if (mode != 2u) {
@@ -157,8 +163,8 @@ GT_FUNCTION(0x089AECECu, MRenderContext_unloadGpb, Word, (Game &game, u32, u32, 
     GT_LOCAL(u32, second, 8u);
     call_virtual(game, right, 0xCu, {address_of(second), right});
     func_089C9024(game, result_word, &first, &second);
-    release_string(game, address_of(second), 0x08D74FD0u, 0x08B8542Cu, frame.at(1u));
-    release_string(game, address_of(first), 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+    release_string(game, address_of(second), &g_08D74FD0, 0x08B8542Cu, frame.at(1u));
+    release_string(game, address_of(first), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
     return gt_core_holder_destroy(game, &result);
 }
 
@@ -171,7 +177,7 @@ GT_FUNCTION(0x089AECECu, MRenderContext_unloadGpb, Word, (Game &game, u32, u32, 
 // func_08B8542C); returns result.
 GT_FUNCTION(0x08A6A40Cu, func_08A6A40C, Void, (Game &game, u32 result, Ptr<Object_08A6A40C_1> source)) {
     GT_FRAME(0x40u);
-    constexpr u32 kEmpty = 0x08D74FD0u;
+    constexpr u32 kEmpty = &g_08D74FD0;
     constexpr u32 kFree = 0x08B8542Cu;
     GT_LOCAL(u32, working, 4u);
     GT_LOCAL(u32, second, 8u);
@@ -216,9 +222,9 @@ GT_FUNCTION(0x08A6A40Cu, func_08A6A40C, Void, (Game &game, u32 result, Ptr<Objec
     }
     second = kEmpty + 0xCu;
     if (quoted) {
-        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&second), 0x08CB04CCu, 1u);
+        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&second), table_08CB04CC, 1u);
         func_08B89054(game, pointer_cast<Object_08B89054>(&second), pointer_cast<Object_08B89054_1>(&working));
-        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&second), 0x08CB04CCu, 1u);
+        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&second), table_08CB04CC, 1u);
     } else {
         func_08B855E0(game, &second, &working);
     }
@@ -236,10 +242,10 @@ GT_FUNCTION(0x08A6A40Cu, func_08A6A40C, Void, (Game &game, u32 result, Ptr<Objec
 // assigned. Strings released (empty rep 0x08D74FD0, free func_08B8542C), the object destroyed; returns self.
 GT_FUNCTION(0x08A7F5FCu, func_08A7F5FC, Void, (Game &game, Ptr<u32> self, Ptr<Object_08808D54> table, Ptr<u32> key)) {
     GT_FRAME(0x80u);
-    constexpr u32 kEmpty = 0x08D74FD0u;
+    constexpr u32 kEmpty = &g_08D74FD0;
     constexpr u32 kFree = 0x08B8542Cu;
     func_08A6972C(game, self, key);
-    if (*self != word(game, 0x08CF6FDCu)) {
+    if (*self != g_08CF6FDC) {
         GT_LOCAL(u32, object, 0xCu);
         GT_LOCAL(Object_08B8D8B4_1, name, 0x10u);
         GT_LOCAL(Object_08B8D96C, prefix, 0x14u);
@@ -272,7 +278,7 @@ GT_FUNCTION(0x08A7F5FCu, func_08A7F5FC, Void, (Game &game, Ptr<u32> self, Ptr<Ob
                 func_08A69D68(game, &copy.f0);
                 func_08A7D5FC(game, table, address_of(object), address_of(*self));
                 if (object == 0u) break;
-                gt_libc_snprintf(game, address_of(buffer), 0x20u, 0x08CB14A4u, counter);
+                gt_libc_snprintf(game, address_of(buffer), 0x20u, text_08CB14A4, counter);
                 func_08B88F44(game, &built, &prefix.f0);
                 const u32 length = gt_libc_strlen(game, address_of(buffer));
                 func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&built), &buffer, length);
@@ -328,11 +334,11 @@ GT_FUNCTION(0x08C30F28u, func_08C30F28, Void, (Game &game, Ptr<Object_08C30F28> 
             func_08C30ED8(game, position, end, pointer_cast<u32>(&copy));
         }
           // the empty-rep compare
-        release_string(game, address_of(copy), 0x08D74FD0u, 0x08B8542Cu, frame.at(0u));
+        release_string(game, address_of(copy), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
         return;
     }
     const u32 size = static_cast<u32>(signed_of(vector->f4 - vector->f0) >> 2);
-    if (0x3FFFFFFFu - size < count) func_08B5ADDC(game, 0x08CB2F1Cu);
+    if (0x3FFFFFFFu - size < count) func_08B5ADDC(game, text_08CB2F1C);
     const u32 bigger = size < count ? count : size;
     const u32 grown = size + bigger;
     const u32 bytes = grown < size ? 0xFFFFFFFCu : grown << 2;

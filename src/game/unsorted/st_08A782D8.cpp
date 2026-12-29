@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A782D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBE.hpp"
+#include "gt/globals/08CD3.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08A5.hpp"
@@ -30,7 +32,7 @@ GT_FUNCTION(0x08A782D8u, func_08A782D8, Void, (Game &game, Ptr<Object_0881C378> 
     self->f10 = 0u;
     const Ptr<Object_089BA6E8_2> field_c = source->fC;
     const Ptr<Object_08A782D8_header> source_header = source->f10;
-    self->f0 = 0x08CD3C58u;
+    self->f0 = methods_08CD3C58;
     self->fC = field_c;
     if (source_header == 0u) return;
     const Ptr<Object_089BA6E8_2> node = func_08A5BC20(game, 0x240u, 4u);
@@ -117,7 +119,7 @@ GT_FUNCTION(0x08A94564u, func_08A94564, Void, (Game &game, Ptr<Object_08A94498> 
     {
         GT_FRAME(0x20u);
         func_08A76ACC(game, pointer_cast<Object_08A76ACC>(record));
-        record->f0 = 0x08CBE0E0u;
+        record->f0 = pointer_cast<Object_08A93794_answer>(methods_08CBE0E0);
         record->f14 = 0u;
         record->f18 = size;
         record->f1C = size;

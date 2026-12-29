@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/shared.hpp"
@@ -37,8 +39,8 @@ u32 construct_with_member(Game &game, u32 self, u32 source, u32 size, u32 limit,
     {
         const u32 result = func_08C77004(game, self);
     }
-    put(game, self, 0x08CDAF38u);
-    low_word_before(game, 0x08CDAF38u); call_address(game, fill, {self + 0x24u, source, size});
+    put(game, self, methods_08CDAF38);
+    low_word_before(game, methods_08CDAF38); call_address(game, fill, {self + 0x24u, source, size});
     if ((returned = func_08B61534(game, self + 0x24u)) == 0u) return returned;
     put(game, self + 0x2Cu, size);
     put(game, self + 0x7Cu, limit);
@@ -133,7 +135,7 @@ void destroy_bound_result(Game &game, u32 dest, s32 count, u32 holder, u32 gette
         gt_core_holder_destroy(game, &slot);
     }
     const u32 node = word(game, out) - 0xCu;
-    if (node == 0x08D74FD0u) return;
+    if (node == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, word(game, out) - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, node);
 }

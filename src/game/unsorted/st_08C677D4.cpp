@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C677D4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/functions/08C6.hpp"
 #include "gt/game/typed.hpp"
@@ -19,7 +20,7 @@ static u32 number_cache_678(Runtime &rt, AllegrexContext &ctx, u32 ios, u32 slot
     if (cache != 0u) return cache;
     const u32 locale_at = ios + 0x6Cu;
     const u32 built = call(rt, ctx, 0x08B62344u, {0x68u});
-    put(rt, built, 0x08CDBAD8u);  // vtable
+    put(rt, built, methods_08CDBAD8);  // vtable
     put(rt, built + 4u, 0u);
     put(rt, built + 8u, 0u);
     put(rt, built + 0xCu, 0u);

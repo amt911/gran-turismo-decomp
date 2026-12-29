@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/08B2.hpp"
@@ -24,8 +27,8 @@ GT_FUNCTION(0x0884F734u, func_0884F734, Word, (Game &game, u32 block)) {
         GT_FRAME(0x10u);
         gt_libc_free(game, block);
     }
-    const u32 count = word(game, 0x08CE2CECu) - 1u;
-    put(game, 0x08CE2CECu, count);
+    const u32 count = g_08CE2CEC - 1u;
+    g_08CE2CEC = count;
     return count;
 }
 
@@ -64,7 +67,7 @@ GT_FUNCTION(0x08ABD144u, func_08ABD144, Void, (Game &game, Ptr<Object_08ABD144> 
 // Walks the list at the global 0x08D74F44 (an empty list answers 0x08D70000). Each node's +4 is an object whose function at
 // +8 runs with the registers as they stand, v0 holding the object, so a callee that leaves v0 alone answers the object.
 GT_FUNCTION(0x08B20C00u, func_08B20C00, Word, (Game &game)) {
-    Ptr<Object_08B20C00_node> node = word(game, 0x08D74F44u);
+    Ptr<Object_08B20C00_node> node = g_08D74F44;
     if (node == 0u) return 0x08D70000u;
     GT_FRAME(0x10u);
     u32 answer = 0u;
@@ -88,7 +91,7 @@ GT_FUNCTION(0x08B29E88u, gt_game_crc32, Word, (Game &game, u32 initial, Ptr<u8> 
         do {
             const u32 byte = *Ptr<u8>{cursor};
             ++cursor;
-            crc = word(game, 0x08CDA288u + ((byte ^ crc) & 0xFFu) * 4u) ^ (crc >> 8);
+            crc = word(game, data_08CDA288 + ((byte ^ crc) & 0xFFu) * 4u) ^ (crc >> 8);
         } while (end != cursor);
     }
     return ~crc;

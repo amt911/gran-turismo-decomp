@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C426A0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D47.hpp"
 #include "gt/types/08C4.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
@@ -142,7 +144,7 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
             const Ptr<Object_08AF6474_2> owner = context->f4;
             pick = signed_of(call_virtual(game, owner, 0x10u, {owner, selector}).v0);
         } else if (selector == 0x2710u) {
-            if (word(game, 0x08D472B0u) == 1u) {
+            if (g_08D472B0 == 1u) {
                 pick = 1;
             } else if (mode == 5u) {
                 pick = 2;
@@ -154,9 +156,9 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
                 pick = 2;
             }
         } else if (selector == 0x2712u) {
-            if (word(game, 0x08D47268u) == 0u) {
+            if (g_08D47268 == 0u) {
                 pick = 1;
-            } else if (word(game, 0x08D47264u) == 1u) {
+            } else if (g_08D47264 == 1u) {
                 pick = 2;
             }
         }
@@ -186,7 +188,7 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
         // A switch on a computed level; the operands are three words and a scale.
         float level = 0.0f;
         u32 position = operand;
-        if (u8_at(game, 0x08CE0A0Du) != 0u) {
+        if (g_08CE0A0D != 0u) {
             const Ptr<Object_08AF6474_2> owner = context->f4;
             Ptr<u32> values = 0u;
             if (owner != 0u) values = call_virtual(game, owner, 0x14u, {owner, extra}, {level}).v0;
@@ -196,7 +198,7 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
             }
             const u32 scale_at = at + 0xDu;
             const float scale = float_of(unaligned_word(game, scale_at));
-            const u32 table = word(game, 0x08CE0A08u);
+            const u32 table = g_08CE0A08;
             const float factor = func_08B5420C(game, values, table);
             level = psp_mul(psp_mul(factor, scale), 1000.0f);
             position = cursor->f0;

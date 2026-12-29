@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 08808F2C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08CBA.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/shared.hpp"
@@ -26,7 +31,7 @@ namespace {
 // Drops one reference to the reference-counted string whose characters start at `text`; the shared empty one is left alone.
 static void release_string_501(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator_slot) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, allocator_slot});
     }
@@ -70,7 +75,7 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
     local_4C[1] = destination;
     local_4C[2] = flag;
     if (count < 4) {
-        func_08A76AAC(game, destination, 0x08CF6ED8u);
+        func_08A76AAC(game, destination, &g_08CF6ED8);
         return;
     }
     const u32 first = array->f0;
@@ -78,7 +83,7 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
     call_virtual(game, first, 0xCu, {address_of(local_24), first});
     func_08808690(game, address_of(local_28), &local_24);
     const u32 text = local_24.f0;
-    if (text - 0xCu != 0x08D74FD0u) {
+    if (text - 0xCu != &g_08D74FD0) {
         if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, text - 0xCu);
         }
@@ -93,7 +98,7 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
         const u32 name_owner = local_2C;
         if (name_owner == 0u) gt_core_null_object_check(game);
         call_virtual(game, name_owner, 0xCu, {address_of(local_48), name_owner});
-        func_08A76AAC(game, local_4C[1], 0x08CF6ED8u);
+        func_08A76AAC(game, local_4C[1], &g_08CF6ED8);
         release_string_501(game.rt, game.ctx, local_48, frame.at(2u));
         gt_core_holder_destroy(game, &local_30.f0);
         gt_core_holder_destroy(game, &local_2C);
@@ -113,7 +118,7 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
         const u32 name_owner = local_38;
         if (name_owner == 0u) gt_core_null_object_check(game);
         call_virtual(game, name_owner, 0xCu, {address_of(local_48), name_owner});
-        func_08A76AAC(game, local_4C[1], 0x08CF6ED8u);
+        func_08A76AAC(game, local_4C[1], &g_08CF6ED8);
         release_string_501(game.rt, game.ctx, local_48, frame.at(1u));
         gt_core_holder_destroy(game, &local_38);
         gt_core_holder_destroy(game, &local_34.f0);
@@ -230,7 +235,7 @@ GT_FUNCTION(0x0880A7C4u, func_0880A7C4, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x0880AD24u, func_0880AD24, Void, (Game &game, u32 out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08969190(game, out, 0x08CF6ED8u);
+        func_08969190(game, out, &g_08CF6ED8);
     }
     func_0880AC18(game, out, source);
 }
@@ -240,8 +245,8 @@ GT_FUNCTION(0x0880AD24u, func_0880AD24, Void, (Game &game, u32 out, u32 source))
 GT_FUNCTION(0x0880AEC4u, func_0880AEC4, Word, (Game &game, Ptr<Object_0880AE58> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CBA3A0u;
-        self->f38 = 0x08CBA5D8u;
+        self->f0 = methods_08CBA3A0;
+        self->f38 = methods_08CBA5D8;
         const Ptr<u32> helper = self->fE8.f4;
         if (helper != 0u) {
             call_virtual(game, helper, 0u, {helper, self->fE8.f0});
@@ -258,8 +263,8 @@ GT_FUNCTION(0x0880AEC4u, func_0880AEC4, Word, (Game &game, Ptr<Object_0880AE58> 
 GT_FUNCTION(0x0880AF30u, func_0880AF30, Void, (Game &game, Ptr<Object_0880AE58> self)) {
     {
         GT_FRAME(0x10u);
-        self->f0 = 0x08CBA3A0u;
-        self->f38 = 0x08CBA5D8u;
+        self->f0 = methods_08CBA3A0;
+        self->f38 = methods_08CBA5D8;
         const Ptr<u32> helper = self->fE8.f4;
         if (helper != 0u) {
             call_virtual(game, helper, 0u, {helper, self->fE8.f0});
@@ -279,7 +284,7 @@ GT_FUNCTION(0x0880B678u, func_0880B678, Word, (Game &game, u32 mode, u32 flag)) 
         GT_FRAME(0x10u);
         if (mode == 1u) {
             if (flag != 0xFFFFu) return 0xFFFFu;
-            func_08B88BA0(game, 0x08CE2998u, 0x08C98420u, 0u);
+            func_08B88BA0(game, &g_08CE2998, text_08C98420, 0u);
             tail = 0x08A92114u;
         } else if (mode == 0u) {
             if (flag != 0xFFFFu) return 0xFFFFu;
@@ -288,8 +293,8 @@ GT_FUNCTION(0x0880B678u, func_0880B678, Word, (Game &game, u32 mode, u32 flag)) 
             return 1u;
         }
     }
-    if (tail == 0x08A92114u) return call_address(game, tail, {0x08CE2980u, 0x08C98430u, 0xF0u, 0x0880B648u, 0x0880C578u, 0x0880B66Cu}).v0;
-    else return call_address(game, tail, {0x08CE2998u, 0xFFFFu}).v0;
+    if (tail == 0x08A92114u) return call_address(game, tail, {data_08CE2980, text_08C98430, 0xF0u, 0x0880B648u, 0x0880C578u, 0x0880B66Cu}).v0;
+    else return call_address(game, tail, {&g_08CE2998, 0xFFFFu}).v0;
 }
 
 } // namespace gt::game

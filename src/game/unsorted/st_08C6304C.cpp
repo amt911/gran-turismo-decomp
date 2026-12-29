@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C6304C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -14,7 +16,7 @@ namespace {
 // stack byte handed to the deallocation). The shared empty string is left alone.
 static void release_string_zr905(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == 0x08D77498u) return;
+    if (header == &g_08D77498) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08C74884u, {header, scratch});
 }
 
@@ -30,7 +32,7 @@ void func_08C6304C(Runtime &rt, AllegrexContext &ctx) {
                         {{22u, 0x168u}, {18u, 0x158u}, {31u, 0x16Cu}, {21u, 0x164u}, {20u, 0x160u}, {19u, 0x15Cu},
                          {17u, 0x154u}, {16u, 0x150u}});
     put8(rt, self + 0x43u, 1u);
-    const u32 index = call(rt, ctx, 0x08B5C2B0u, {0x08D77490u, source});
+    const u32 index = call(rt, ctx, 0x08B5C2B0u, {&g_08D77490, source});
     const u32 locale = word(rt, source);
     u32 facet = 0u;
     if (index < word(rt, locale + 8u)) facet = word(rt, word(rt, locale + 4u) + index * 4u);
@@ -104,7 +106,7 @@ void func_08C6304C(Runtime &rt, AllegrexContext &ctx) {
     put(rt, frame.at(0x38u), second_format);
 
     const u32 ctype = call(rt, ctx, 0x08B64C80u, {source});
-    const u32 digits = word(rt, 0x08CE0E18u);
+    const u32 digits = word(rt, &g_08CE0E18);
     const u32 digits_end = digits + 0xBu;
     const s32 state = s8_at(rt, ctype + 0x1Cu);
     if (state == 1) {

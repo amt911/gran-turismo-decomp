@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0885.hpp"
 #include "gt/functions/088A.hpp"
@@ -40,8 +41,8 @@ u32 register_block(Game &game, u32 output, u32 handle, u32 name_address, u32 blo
     func_08A52AB8(game, handle, word(game, name_address), block, 0xFFFFFFFFu, 0x0884F734u, 0u);
     if (output != handle) gt_core_holder_reset(game, output, word(game, handle));
     gt_core_holder_destroy(game, handle);
-    const u32 count = word(game, 0x08CE2CECu) + 1u;
-    put(game, 0x08CE2CECu, count);
+    const u32 count = g_08CE2CEC + 1u;
+    g_08CE2CEC = count;
     return count;
 }
 
@@ -56,7 +57,7 @@ GT_FUNCTION(0x08850370u, adhoc_init_04B808_getSettingInfoGear, Word, (Game &game
     const u32 data = func_088A5D0C(game, converted);
     const Ptr<u8> block = func_08B2B5E0(game, 0x70u);
     copy_quads(game, block, data + 0x290u, 0x70u);
-    return register_block(game, output, address_of(local_0), 0x08CE2CF4u, block);
+    return register_block(game, output, address_of(local_0), table_08CE2CF4, block);
 }
 
 } // namespace gt::game

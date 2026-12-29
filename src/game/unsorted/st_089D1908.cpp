@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089D1908 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089D.hpp"
@@ -32,7 +35,7 @@ static void append_row_zr920(Runtime &rt, AllegrexContext &ctx, u32 list, u32 ro
         call(rt, ctx, guest::holder_reset, {list, word(rt, temporary)});
         call(rt, ctx, guest::holder_destroy, {temporary});
         object = word(rt, list);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA6A44u});
+        if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA6A44});
     }
     const u32 vector = object + 0x14u;
     call(rt, ctx, guest::new_integer_object, {value, row});
@@ -115,7 +118,7 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1
         first_fixed = base_row;
         fixed_count = 1u;
     } else {
-        constexpr Ptr<Object_089D1908_coefficient_table> coefficient_table = 0x08C8CDECu;
+        constexpr Ptr<Object_089D1908_coefficient_table> coefficient_table = &g_08C8CDEC;
         flags = self->fF0.f5C;
         const u32 third = coefficient_table->f8;
         const u32 first = coefficient_table->f0;
@@ -123,7 +126,7 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1
         put(game, frame.at(0x2Cu), first);
         put(game, frame.at(0x30u), second);
         put(game, frame.at(0x34u), third);
-        Ptr<float> coefficient = bit_field(flags, 6u, 1u) == 1u ? 0x08C8CDE0u : frame.at(0x2Cu);
+        Ptr<float> coefficient = bit_field(flags, 6u, 1u) == 1u ? data_08C8CDE0.address : frame.at(0x2Cu);
         cursor = self->fF0.fA8;
         u32 index = cursor - 1u;
         fixed_count = 0u;
@@ -357,8 +360,8 @@ GT_FUNCTION(0x089D1908u, func_089D1908, Void, (Game &game, Ptr<Object_0896E9F4_1
     // The rows that entered the window and the rows that left it, as two lists of row numbers.
     GT_LOCAL(u32, changed_list, 0x20u);
     GT_LOCAL(u32, count_list, 0x24u);
-    func_08A983D8(game, &changed_list, 0x08CF6ED8u);
-    func_08A983D8(game, &count_list, 0x08CF6ED8u);
+    func_08A983D8(game, &changed_list, &g_08CF6ED8);
+    func_08A983D8(game, &count_list, &g_08CF6ED8);
     row = self->fF0.fC0;
     last_row = self->fF0.fC4;
     u32 previous = self->fF0.fC8;

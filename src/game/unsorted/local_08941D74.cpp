@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CDE.hpp"
 #include "gt/types/0894.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0894.hpp"
@@ -39,8 +40,8 @@ GT_FUNCTION(0x08941D74u, func_08941D74, Void, (Game &game, Ptr<CarRecord> a0, Pt
     constexpr float kGravityStep = std::bit_cast<float>(0x411CCCCDu);    // 9.8
     constexpr float kTwenty = std::bit_cast<float>(0x41A00000u);      // 20.0
     constexpr float kOne = 1.0f;
-    constexpr u32 kSettings = 0x08CDE508u;
-    constexpr u32 kLaneFractions = 0x08CDE613u;
+    constexpr u32 kSettings = &g_08CDE508;
+    constexpr u32 kLaneFractions = table_08CDE613;
 
     GT_FRAME(0x40u);
     Ptr<Object_08949C24> block = a0 + a2 * 3u * 0x268u + 0x4A8u;

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089C4DCC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/functions/0897.hpp"
 #include "gt/functions/089C.hpp"
@@ -21,7 +23,7 @@ using namespace gt::game::structured;
 // the shared empty string, otherwise it is built with 0x08C00AD4 and 0x08B88F44. Returns the result pointer.
 static void release_text_778(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 } // namespace st_089C4DCC
@@ -56,21 +58,21 @@ GT_FUNCTION(0x089C6760u, func_089C6760, Word, (Game &game, Ptr<Object_089C6610> 
 
 // Tail-calls 0x089C7710 with the global pointer at 0x08CF4E90 as a0.
 GT_FUNCTION(0x089C79E4u, func_089C79E4, Word, (Game &game)) {
-    return func_089C7710(game, word(game, 0x08CF4E90u));
+    return func_089C7710(game, g_08CF4E90);
 }
 
 // Tail-calls 0x089C84D8 with the global pointer at 0x08CF4E78 as a0.
 GT_FUNCTION(0x089C85A0u, func_089C85A0, Word, (Game &game)) {
-    return func_089C84D8(game, word(game, 0x08CF4E78u));
+    return func_089C84D8(game, g_08CF4E78);
 }
 
 // Tail-calls 0x089C85AC with the global pointer at 0x08CF4E60 as a0.
 GT_FUNCTION(0x089C8674u, func_089C8674, Word, (Game &game)) {
-    return func_089C85AC(game, word(game, 0x08CF4E60u));
+    return func_089C85AC(game, g_08CF4E60);
 }
 
 GT_FUNCTION(0x089C8B14u, func_089C8B14, Word, (Game &game, Ptr<Object_089C8B14> result, u32, Ptr<Object_089C8B14_2> name)) {
-    const u32 empty_text = 0x08D74FD0u + 0xCu;
+    const u32 empty_text = &g_08D74FDC;
     GT_FRAME(0xB0u);
     GT_LOCAL(u32, local_4, 4u);
     put(game, frame.at(8u), empty_text);
@@ -105,7 +107,7 @@ GT_FUNCTION(0x089CA940u, func_089CA940, Word, (Game &game)) {
 
 // Tail-calls 0x089CAEA0 with the global pointer at 0x08CF4EE4 as a0.
 GT_FUNCTION(0x089CAF80u, func_089CAF80, Word, (Game &game)) {
-    return func_089CAEA0(game, word(game, 0x08CF4EE4u));
+    return func_089CAEA0(game, g_08CF4EE4);
 }
 
 // Calls 0x08C021D0; when the word at result + 0x14 is zero, tail-calls 0x08A0E050 with a0 (self). Otherwise returns.

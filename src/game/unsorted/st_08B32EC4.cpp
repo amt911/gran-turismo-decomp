@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B32EC4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CDA.hpp"
+#include "gt/globals/08D69.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/shared.hpp"
@@ -20,7 +23,7 @@ GT_FUNCTION(0x08B32EC4u, func_08B32EC4, Void, (Game &game, Ptr<Object_08B32EC4> 
     {
         GT_FRAME(0x10u);
         func_08B219B0(game, address_of(self->f0));
-        self->f0 = 0x08CDA840u;
+        self->f0 = methods_08CDA840;
     }
     func_08B34DA8(game, address_of(self->f4));
 }
@@ -32,9 +35,9 @@ GT_FUNCTION(0x08B33328u, func_08B33328, Void, (Game &game, u32 kind, u32 value))
         if (value == 0xFFFFu) {
             {
                 GT_FRAME(0x10u);
-                func_08C19CEC(game, 0x08D691F0u, 0x08CB54C0u, 0u);
+                func_08C19CEC(game, &g_08D691F0, text_08CB54C0, 0u);
             }
-            func_08B331B0(game, 0x08D691D8u);
+            func_08B331B0(game, &g_08D691D8);
             return;
         }
     } else if (kind == 0u) {
@@ -43,7 +46,7 @@ GT_FUNCTION(0x08B33328u, func_08B33328, Void, (Game &game, u32 kind, u32 value))
                 GT_FRAME(0x10u);
                 func_08B34DA0(game);
             }
-            func_08C19DB8(game, 0x08D691F0u);
+            func_08C19DB8(game, &g_08D691F0);
             return;
         }
     }
@@ -53,24 +56,24 @@ GT_FUNCTION(0x08B33328u, func_08B33328, Void, (Game &game, u32 kind, u32 value))
 // 0x08D6925C and shifts the later entries down. Returns 1 when the index was not negative, else 0.
 GT_FUNCTION(0x08B33950u, func_08B33950, Word, (Game &game, u32 object)) {
     GT_FRAME(0x10u);
-    func_08B34D40(game, 0x08D69214u);
+    func_08B34D40(game, &g_08D69214);
     const u32 found = func_08B33898(game, object);
     const s32 index = signed_of(found);
     u32 kept = 0u;
     if (index >= 0) {
         kept = 1u;
-        const u32 count = word(game, 0x08D6925Cu);
+        const u32 count = g_08D6925C;
         const s32 remaining = signed_of(count - 1u);
-        put(game, 0x08D6925Cu, count - 1u);
+        g_08D6925C = count - 1u;
         if (index < remaining) {
             for (s32 i = 0; i < remaining - index; ++i) {
-                const Ptr<Object_08B33950_from> from = 0x08D6921Cu + static_cast<u32>(index + i + 1) * 4u;
-                const Ptr<Object_08B33950_to> to = 0x08D6921Cu + static_cast<u32>(index + i) * 4u;
+                const Ptr<Object_08B33950_from> from = table_08D6921C + static_cast<u32>(index + i + 1) * 4u;
+                const Ptr<Object_08B33950_to> to = table_08D6921C + static_cast<u32>(index + i) * 4u;
                 to->f0 = from->f0;
             }
         }
     }
-    func_08B34D80(game, 0x08D69214u);
+    func_08B34D80(game, &g_08D69214);
     return kept;
 }
 

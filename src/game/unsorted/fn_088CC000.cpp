@@ -1,4 +1,9 @@
 // Functions from 088CC000 on, in address order.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC1.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CE9.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0889.hpp"
@@ -216,8 +221,8 @@ GT_FUNCTION(0x088CC7B0u, func_088CC7B0, Word, (Game &game, Ptr<Object_088CB414> 
 // matches the light's +0x2C; then +0x10 = source's +0x1C and the shared light table (a static, vtable
 // 0x08CC3508) is uploaded (func_08AF1DC8).
 GT_FUNCTION(0x088CC828u, func_088CC828, Void, (Game &game, Ptr<Object_088CB414> self, Ptr<Object_088CC828_1> source, u32 a, u32 b)) {
-    constexpr Ptr<u8> kGuard = 0x08CE9B90u;
-    constexpr u32 kTable = 0x08CE9BB8u;
+    constexpr Ptr<u8> kGuard = table_08CE9B90;
+    constexpr u32 kTable = &g_08CE9BB8;
     self->f10 = source->f1C;
     {
         GT_FRAME(0x20u);
@@ -232,7 +237,7 @@ GT_FUNCTION(0x088CC828u, func_088CC828, Void, (Game &game, Ptr<Object_088CB414> 
             light->f28 = static_cast<u8>(static_cast<u8>(on));
         }
         if (*kGuard == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(kGuard))) != 0u) {
-            put(game, kTable, 0x08CC3508u);
+            put(game, kTable, methods_08CC3508);
             (void)func_08B64494(game, pointer_cast<Object_08B64494>(kGuard));
             (void)func_08B77B1C(game, 0x088CC970u);
         }
@@ -241,13 +246,13 @@ GT_FUNCTION(0x088CC828u, func_088CC828, Void, (Game &game, Ptr<Object_088CB414> 
 }
 
 GT_FUNCTION(0x088CC95Cu, func_088CC95C, Word, (Game &game)) {
-    put(game, 0x08CE9BA0u, 0x08CBF518u);
-    return 0x08CBF518u;
+    g_08CE9BA0->f0 = methods_08CBF518;
+    return methods_08CBF518;
 }
 
 GT_FUNCTION(0x088CC970u, func_088CC970, Word, (Game &game)) {
-    put(game, 0x08CE9BB8u, 0x08CC1730u);
-    return func_08AF20E8(game, 0x08CE9BB8u);
+    g_08CE9BB8 = methods_08CC1730;
+    return func_08AF20E8(game, &g_08CE9BB8);
 }
 
 // Fills entry index (40 bytes each) of object with a placement for mode and descriptor
@@ -1118,10 +1123,10 @@ GT_FUNCTION(0x088CE978u, func_088CE978, DoubleWord, (Game &game)) {
     u64 result = 0u;
     GT_FRAME(0x10u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 id = word(game, 0x08CE9BC8u);
+    const u32 id = g_08CE9BC8;
     local_4 = 0u;
     result = pair(id, local_4);
-    put(game, 0x08CE9BC8u, id + 1u);
+    g_08CE9BC8 = id + 1u;
     return result;
 }
 
@@ -1321,7 +1326,7 @@ GT_FUNCTION(0x088CEE6Cu, func_088CEE6C, Void, (Game &game, Ptr<Object_088CEA34> 
         (void)func_088CEA60(game, self);
         self->f13C = float_of(0x3F800000u);
         for (const u32 offset : {320u, 324u, 328u, 332u, 336u, 340u, 344u}) put(game, self + offset, 0u);
-        (void)func_088CEA7C(game, self, 0x08CDD21Cu);
+        (void)func_088CEA7C(game, self, &g_08CDD21C);
     }
     self->fA0 = 0u;
     self->fA4 = 0u;

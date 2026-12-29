@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08CD7.hpp"
 #include "gt/types/08BC.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B2.hpp"
@@ -29,7 +31,7 @@ void release_refcounted(Game &game, u32 object) {
 
 GT_FUNCTION(0x08BCD250u, func_08BCD250, Void, (Game &game, Ptr<Object_08BCCDE4> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CC4310u;
+    self->f0 = pointer_cast<Object_08BBD564_answer>(methods_08CC4310);
     Ptr<Object_08BCCDE4_owner> inner = self->f4;
     func_08B34888(game, address_of(inner->f0));
     if (inner->f0.f2C.f0 != 0u && u8_at(game, inner + 0x30u) == 0u) {
@@ -46,10 +48,10 @@ GT_FUNCTION(0x08BCD250u, func_08BCD250, Void, (Game &game, Ptr<Object_08BCCDE4> 
         self->f52C = 0u;
         self->f528 = 0u;
     }
-    self->f74 = 0x08CC4320u;
-    self->f70 = 0x08CD7118u;
-    self->f6C = 0x08CC4338u;
-    self->f3C = 0x08CC4358u;
+    self->f74 = methods_08CC4320;
+    self->f70 = methods_08CD7118;
+    self->f6C = methods_08CC4338;
+    self->f3C = methods_08CC4358;
     release_refcounted(game, self->f38);
     release_refcounted(game, self->f2C);
     release_refcounted(game, self->f1C);

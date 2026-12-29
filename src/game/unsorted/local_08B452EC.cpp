@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/functions/08B2.hpp"
@@ -141,7 +142,7 @@ GT_FUNCTION(0x08B644BCu, func_08B644BC, Word, (Game &game, u32 size)) {
     const u32 count = size != 0u ? size : 1u;
     u32 block = gt_libc_malloc(game, count);
     while (block == 0u) {
-        const u32 handler = word(game, 0x08D721B4u);
+        const u32 handler = g_08D721B4;
         if (handler == 0u) return 0u;
         call_pointer(game, handler, {});
         block = gt_libc_malloc(game, count);

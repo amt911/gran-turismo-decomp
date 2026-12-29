@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C95.hpp"
+#include "gt/globals/08D6C.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
@@ -17,8 +19,8 @@ u32 pack_floats(Game &game, u32 floats) {
 } // namespace
 
 GT_FUNCTION(0x08B57420u, func_08B57420, Word, (Game &game, u32 mode, u32 selector, Ptr<Object_08B57420_2> floats)) {
-    constexpr u32 kJumpTable = 0x08C956C8u;
-    constexpr u32 kListPointer = 0x08D6CE5Cu;
+    constexpr u32 kJumpTable = methods_08C956C8;
+    constexpr u32 kListPointer = &g_08D6CE5C;
     GT_FRAME(0x10u);
     if (mode == 2u) {
         return 2u;

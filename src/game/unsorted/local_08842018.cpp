@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D6D.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
@@ -82,7 +83,7 @@ GT_FUNCTION(0x08A74758u, func_08A74758, Word, (Game &game, Ptr<Object_08A74418> 
 GT_FUNCTION(0x08B543B4u, func_08B543B4, Word, (Game &game, u32 count, u32 point)) {
     GT_FRAME(0x10u);
     GT_LOCAL(u32, local_C, 0xCu);
-    const u32 matrix = func_08B56C34(game, 0x08D6D0E0u);
+    const u32 matrix = func_08B56C34(game, pointer_cast<Object_08B55BC0>(&g_08D6D0E0));
     for (u32 column = 0u; column < 4u; ++column)
         vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + column * 0x10u);
     // One sign bit for each axis: every point so far is outside of that plane.

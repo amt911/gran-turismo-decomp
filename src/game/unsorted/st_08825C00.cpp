@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08825C00 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C88.hpp"
+#include "gt/globals/08C9C.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0883.hpp"
@@ -23,7 +27,7 @@ namespace {
 // Releases a text whose header is text - 0xC; the empty string's header is left alone.
 static void release_text_r146(Runtime &rt, AllegrexContext &ctx, u32 text, u32 tag) {
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, tag});
 }
 
@@ -62,7 +66,7 @@ GT_FUNCTION(0x08835168u, func_08835168, Void, (Game &game, Ptr<Object_088350E4> 
 // v0 holds the flag byte when it was already set, else the result of the last call.
 GT_FUNCTION(0x0883A45Cu, MSpecDB_loadMenuInfo, Word, (Game &game)) {
     u32 result = 0u;
-    constexpr u32 kFlag = 0x08CE2C20u;
+    constexpr u32 kFlag = &g_08CE2C20;
     GT_FRAME(0x10u);
     const u32 state = u8_at(game, kFlag);
     if (state != 0u) return state;
@@ -75,8 +79,8 @@ GT_FUNCTION(0x0883A45Cu, MSpecDB_loadMenuInfo, Word, (Game &game)) {
 // (out, count, value): with count > 0 loads the spec of the car `value` names and puts into `out` a text: the default one, or the
 // entry of a five-name table chosen by 0x08932890.
 GT_FUNCTION(0x0883C5BCu, MSpecDB_getCarDriveTrain, Void, (Game &game, u32 out, s32 count, u32 value)) {
-    constexpr Ptr<Object_0883C5BC_table> table = 0x08C8832Cu;
-    constexpr u32 empty_text = 0x08D74FD0u;
+    constexpr Ptr<Object_0883C5BC_table> table = &g_08C8832C;
+    constexpr u32 empty_text = &g_08D74FD0;
     const u32 name0 = table->f0;
     const u32 name1 = table->f4;
     const u32 name2 = table->f8;
@@ -101,7 +105,7 @@ GT_FUNCTION(0x0883C5BCu, MSpecDB_getCarDriveTrain, Void, (Game &game, u32 out, s
     if (func_08932944(game, pointer_cast<Object_08932944>(&spec)) == 0u) {
         source = frame.at(0xCu);
         text = frame.at(0x10u);
-        name = 0x08C9C45Cu;
+        name = table_08C9C45C;
         allocator = frame.at(3u);
         scratch = frame.at(1u);
     } else {

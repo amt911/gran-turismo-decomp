@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 088EF828 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8A.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/08BB.hpp"
@@ -28,7 +33,7 @@ using namespace st_088EF828;
 // Copies the 0x90-byte halfword table at 0x08CDD650 to a0 (16-byte word blocks when both are 4-aligned, else 8-byte
 // halfword blocks), then writes the halfword just past the table at a0 + 0x90 and returns it.
 GT_FUNCTION(0x088EF828u, func_088EF828, Word, (Game &game, u32 dst)) {
-    const Ptr<Object_088EF828_in> table = 0x08CDD650u;
+    const Ptr<Object_088EF828_in> table = &g_08CDD650;
     const Ptr<u16> end = address_of(table->f90);
     u32 out = dst;
     if (((dst | table) & 3u) != 0u) {
@@ -63,7 +68,7 @@ GT_FUNCTION(0x088F1CC0u, func_088F1CC0, Void, (Game &game, Ptr<Object_088F1C40> 
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        self->f0 = 0x08CC3B48u;
+        self->f0 = methods_08CC3B48;
         func_088F1C98(game, pointer_cast<Object_088F1C98>(self));
         const u32 held = self->fC;
         if (held != 0u) {
@@ -71,7 +76,7 @@ GT_FUNCTION(0x088F1CC0u, func_088F1CC0, Void, (Game &game, Ptr<Object_088F1C40> 
             self->fC = 0u;
             self->f8.f0 = 0u;
         }
-        self->f0 = 0x08CBF518u;
+        self->f0 = methods_08CBF518;
     }
     func_08B64654(game, self);
 }
@@ -81,7 +86,7 @@ GT_FUNCTION(0x088F1CC0u, func_088F1CC0, Void, (Game &game, Ptr<Object_088F1C40> 
 GT_FUNCTION(0x088F200Cu, func_088F200C, Word, (Game &game, Ptr<Object_088F200C> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    self->f0 = 0x08CC3B48u;
+    self->f0 = methods_08CC3B48;
     func_088F1C98(game, pointer_cast<Object_088F1C98>(self));
     const u32 held = self->fC;
     if (held != 0u) {
@@ -89,14 +94,14 @@ GT_FUNCTION(0x088F200Cu, func_088F200C, Word, (Game &game, Ptr<Object_088F200C> 
         self->f8 = 0u;
         self->fC = 0u;
     }
-    self->f0 = 0x08CBF518u;
-    return 0x08CBF518u;
+    self->f0 = methods_08CBF518;
+    return methods_08CBF518;
 }
 
 // a1 = record: rotates its six floats at +0x18..+0x2C back by two, then tail-calls 0x088F2F90(a0, a1, 0x08C8A2A0 +
 // (a3 << 5), a2, a2, 4) with a3 as the new table base.
 GT_FUNCTION(0x088F3254u, func_088F3254, Void, (Game &game, Ptr<Object_088F2BA8> a0, Ptr<Object_088F2F90_1> record, u32 old_a2, u32 a3)) {
-    const Ptr<Object_088F2F90_2> table = 0x08C8A2A0u + (a3 << 5);
+    const Ptr<Object_088F2F90_2> table = data_08C8A2A0 + (a3 << 5);
     const float at_18 = record->f18;
     const float at_1c = record->f1C;
     const float at_20 = record->f20;
@@ -125,17 +130,17 @@ GT_FUNCTION(0x088F553Cu, func_088F553C, Void, (Game &game, Ptr<Object_088F4AB8> 
 // a0 = out (two words): allocates a 0x828-byte object with 0x08B62344, initialises its vtable and self-pointers, stores
 // it at out[0] and its static companion at out[1] (initialising the guarded static once), then tail-calls 0x088F574C.
 GT_FUNCTION(0x088F5670u, func_088F5670, Void, (Game &game, Ptr<Object_088F5670> out)) {
-    const Ptr<u8> guard = 0x08D76128u;
-    const Ptr<u32> holder = 0x08D76130u;
+    const Ptr<u8> guard = table_08D76128;
+    const Ptr<u32> holder = table_08D76130;
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
         const Ptr<Object_08BB8EAC> p = static_cast<u32>(func_08B62344(game, 0x828u));
         p->f404 = 0u;
         p->f80C = 0u;
-        p->f810 = 0x08CC3DF0u;
-        p->f408 = 0x08CC3BA8u;
-        p->f0 = 0x08CC3BA8u;
+        p->f810 = methods_08CC3DF0;
+        p->f408 = methods_08CC3BA8;
+        p->f0 = methods_08CC3BA8;
         p->f81C = 0x12345678u;
         p->f814 = p + 0x408u;
         p->f820 = 0u;
@@ -144,7 +149,7 @@ GT_FUNCTION(0x088F5670u, func_088F5670, Void, (Game &game, Ptr<Object_088F5670> 
         out->f0 = p;
         if (*guard == 0u) {
             if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard))) != 0u) {
-                *holder = 0x08CC3E20u;
+                *holder = methods_08CC3E20;
                 func_08B64494(game, pointer_cast<Object_08B64494>(guard));
             }
         }

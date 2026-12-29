@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08947C04 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CC6.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0894.hpp"
@@ -113,14 +114,14 @@ GT_FUNCTION(0x0894CE2Cu, func_0894CE2C, Void, (Game &game, Ptr<Object_0894CE2C> 
 // Sets the vtable at a0 to 0x08CC6818 and, with a member at a0+4, tail-calls 0x0894CE2C(a0, member).
 GT_FUNCTION(0x0894CEF8u, func_0894CEF8, Void, (Game &game, Ptr<World> self)) {
     const Ptr<Object_08BDFFB0> member = self->f4;
-    self->f0 = 0x08CC6818u;
+    self->f0 = methods_08CC6818;
     if (member != 0u) func_0894CE2C(game, pointer_cast<Object_0894CE2C>(self));
 }
 
 // Sets the vtable at a0 to 0x08CC6818 and, with a member at a0+4, tail-calls 0x0894CE2C(a0, member).
 GT_FUNCTION(0x0894CF1Cu, func_0894CF1C, Void, (Game &game, Ptr<World> self)) {
     const Ptr<Object_08BDFFB0> member = self->f4;
-    self->f0 = 0x08CC6818u;
+    self->f0 = methods_08CC6818;
     if (member != 0u) func_0894CE2C(game, pointer_cast<Object_0894CE2C>(self));
 }
 

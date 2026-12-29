@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089DD648 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CF5.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/0899.hpp"
@@ -50,13 +52,13 @@ GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<Object_0880E024_1
     {
         GT_FRAME(0x30u);
         if (take_flag_r232(game, self + 0x1B8u) == 1u) {
-            gt_libc_page_heap_heap_lock(game, 0x08CF5428u);
+            gt_libc_page_heap_heap_lock(game, &g_08CF5428);
             func_089AB194(game, target, address_of(self->f138), self + 0x13Cu);
-            gt_libc_page_heap_heap_unlock(game, 0x08CF5428u);
+            gt_libc_page_heap_heap_unlock(game, &g_08CF5428);
         }
         const u32 second = take_flag_r232(game, self + 0x1BCu);
         if (second == 1u) {
-            gt_libc_page_heap_heap_lock(game, 0x08CF5400u);
+            gt_libc_page_heap_heap_lock(game, &g_08CF5400);
             u32 flags = word(game, self + 0x140u);
             if ((flags & 0x400u) != 0u) {
                 flags = with_bit_field(flags, 0u, 10u, 1u);
@@ -73,7 +75,7 @@ GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<Object_0880E024_1
                 flags = with_bit_field(flags, second - bit_field(flags, 9u, 1u), 9u, 1u);
                 put(game, self + 0x140u, flags);
             }
-            gt_libc_page_heap_heap_unlock(game, 0x08CF5400u);
+            gt_libc_page_heap_heap_unlock(game, &g_08CF5400);
         }
         u32 flags = word(game, self + 0x140u);
         const u32 buffer = self + bit_field(flags, 7u, 1u) * 12u + 0xE0u;
@@ -135,7 +137,7 @@ GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<Object_0880E024_1
         call_virtual(game, target, 0x10Cu, {target, item_a, static_cast<u32>(count), begin, exact, item_b});
         if ((word(game, self + 0x140u) & 8u) != 0u) {
             call_virtual(game, target, 0x108u, {target, self + 0x190u});
-            call_virtual(game, target, 0x10Cu, {target, word(game, 0x08C8CC1Cu), static_cast<u32>(count), begin, 0u, 0u});
+            call_virtual(game, target, 0x10Cu, {target, g_08C8CC1C, static_cast<u32>(count), begin, 0u, 0u});
         }
         call_virtual(game, target, 0x114u, {target});
         if (exact != 0u) func_089A8C24(game, target);

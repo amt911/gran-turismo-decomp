@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
@@ -24,7 +25,7 @@ u32 byte_swap(u32 value) {
 }
 
 void release_string(Game &game, u32 chars, u32 frame_address) {
-    constexpr u32 kStringEmpty = 0x08D74FD0u;
+    constexpr u32 kStringEmpty = &g_08D74FD0;
     const u32 rep = chars - 0xCu;
     if (rep == kStringEmpty) return;
     const u32 count = func_08B60804(game, chars - 4u, 0xFFFFFFFFu);

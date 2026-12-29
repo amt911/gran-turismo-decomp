@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08A46DCC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAE.hpp"
+#include "gt/globals/08D74.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/08A4.hpp"
@@ -61,7 +64,7 @@ GT_FUNCTION(0x08A46DCCu, func_08A46DCC, Void, (Game &game, Ptr<Object_08858E20> 
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    func_08A69B3C(game, &local_0, 0x08CAEAA4u);
+    func_08A69B3C(game, &local_0, text_08CAEAA4);
     const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 0x38u, 4u);
     func_08A7E914(game, object, &local_0.f0);
     local_4 = object;
@@ -72,8 +75,8 @@ GT_FUNCTION(0x08A46DCCu, func_08A46DCC, Void, (Game &game, Ptr<Object_08858E20> 
         u32 callback;
     };
     static constexpr Binding bindings[] = {
-        {0x08CAEABCu, 0x08A47294u}, {0x08CAEAC4u, 0x08A471A0u}, {0x08CAEAD0u, 0x08A470A8u},
-        {0x08CAEADCu, 0x08A46F64u}, {0x08CAEAECu, 0x08A46F64u},
+        {text_08CAEABC, 0x08A47294u}, {text_08CAEAC4, 0x08A471A0u}, {text_08CAEAD0, 0x08A470A8u},
+        {text_08CAEADC, 0x08A46F64u}, {text_08CAEAEC, 0x08A46F64u},
     };
     for (const Binding &binding : bindings) {
         const Ptr<Object_08808D54> holder = local_8;
@@ -109,7 +112,7 @@ GT_FUNCTION(0x08A470A8u, adhoc_init_242DCC_GetInteger, Void, (Game &game, u32 li
     gt_core_holder_destroy(game, slot);
     const u32 cell = word(game, frame.at(0xCu));
     const u32 head = cell - 0xCu;
-    if (head == 0x08D74FD0u) {
+    if (head == &g_08D74FD0) {
         return;
     }
     if (signed_of(func_08B60804(game, cell - 4u, 0xFFFFFFFFu)) > 0) return;
@@ -138,7 +141,7 @@ GT_FUNCTION(0x08A471A0u, adhoc_init_242DCC_GetFloat, Void, (Game &game, u32 list
     gt_core_holder_destroy(game, slot);
     const u32 cell = word(game, frame.at(0xCu));
     const u32 head = cell - 0xCu;
-    if (head == 0x08D74FD0u) {
+    if (head == &g_08D74FD0) {
         return;
     }
     if (signed_of(func_08B60804(game, cell - 4u, 0xFFFFFFFFu)) > 0) return;
@@ -167,7 +170,7 @@ GT_FUNCTION(0x08A47294u, adhoc_init_242DCC_GetBool, Void, (Game &game, u32 list,
     gt_core_holder_destroy(game, slot);
     const u32 cell = word(game, frame.at(0xCu));
     const u32 head = cell - 0xCu;
-    if (head == 0x08D74FD0u) {
+    if (head == &g_08D74FD0) {
         return;
     }
     if (signed_of(func_08B60804(game, cell - 4u, 0xFFFFFFFFu)) > 0) return;
@@ -207,7 +210,7 @@ GT_FUNCTION(0x08A4FD54u, func_08A4FD54, Void, (Game &game, Ptr<Object_08A4FD54> 
     func_08A4F6EC(game, pointer_cast<Object_08A4F6EC>(self));
     const u32 head = self->f0;
     const u32 node = head - 0xCu;
-    if (node == 0x08D75298u) {
+    if (node == data_08D75298) {
         return;
     }
     if (signed_of(func_08B60804(game, head - 4u, 0xFFFFFFFFu)) > 0) return;

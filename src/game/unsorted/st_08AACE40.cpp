@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AACE40 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB3.hpp"
+#include "gt/globals/08CD4.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08AA.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/functions/08A5.hpp"
@@ -23,7 +26,7 @@ using namespace structured;
 // 0x08B8542C unless its block is 0x08D74FD0), releases the temporary and adds the tail (0x08BEED1C); finally takes the last
 // element (0x08AAE224), adds and releases it the same way. Returns dest.
 GT_FUNCTION(0x08AAECB0u, func_08AAECB0, Void, (Game &game, Ptr<u32> dest, Ptr<Object_08AAE224_1> source)) {
-    constexpr u32 kEmpty = 0x08D74FD0u;
+    constexpr u32 kEmpty = &g_08D74FD0;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first_slot, 0x10u);
     GT_LOCAL(u32, tail_slot, 8u);
@@ -51,7 +54,7 @@ GT_FUNCTION(0x08AAECB0u, func_08AAECB0, Void, (Game &game, Ptr<u32> dest, Ptr<Ob
         func_08B89054(game, pointer_cast<Object_08B89054>(dest), pointer_cast<Object_08B89054_1>(&element_slot));
         release_element(element_slot, frame.at(1u));
         gt_core_holder_destroy(game, &tail_slot);
-        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(dest), 0x08CB39C8u, 2u);
+        func_08BEED1C(game, pointer_cast<Object_08BEED1C>(dest), text_08CB39C8, 2u);
     }
     func_08AAE224(game, last_slot, source);
     func_08B89054(game, pointer_cast<Object_08B89054>(dest), last_slot);
@@ -65,8 +68,8 @@ GT_FUNCTION(0x08AB47A0u, func_08AB47A0, Word, (Game &game, Ptr<Object_08AB3D8C> 
     GT_FRAME(0x20u);
     const u32 inner = self->f24;
     const u32 sub = inner - 0xCu;
-    self->f0 = 0x08CD4A58u;
-    if (sub != 0x08D74FD0u) {
+    self->f0 = methods_08CD4A58;
+    if (sub != &g_08D74FD0) {
         const s32 result = static_cast<s32>(func_08B60804(game, inner - 4u, 0xFFFFFFFFu));
         if (result <= 0) func_08B8542C(game, sub);
     }

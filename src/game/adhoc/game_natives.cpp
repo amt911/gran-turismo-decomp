@@ -1,6 +1,9 @@
 // Adhoc natives of GT's game-side classes (names from GT's registrations, config/symbol_addrs.txt).
 // Same shape as the UI natives: fetch self as the engine class (helpers take the native's self in
 // a1, left untouched here unless an argument is converted instead), call the engine, drop holders.
+#include "gt/globals/08CAB.hpp"
+#include "gt/globals/08CE2.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/functions/0880.hpp"
 #include "gt/functions/0883.hpp"
@@ -29,11 +32,11 @@ namespace {
 using namespace gt::game::natives;
 
 constexpr u32 kWatcherRemoveSlot = 0x108u;             // watcher->remove() virtual slot (byte offset)
-constexpr u32 kTemporalAntialias = 0x08CF6568u;        // u8 flag
-constexpr u32 kEnterButtonParameter = 0x08CF6540u;
-constexpr u32 kTextCross = 0x08CABB64u;                // "cross"
-constexpr u32 kTextCircle = 0x08CABB5Cu;               // "circle"
-constexpr u32 kGameRecordStructure = 0x08CE28E4u;      // global: the game-record structure object
+constexpr u32 kTemporalAntialias = data_08CF6568;        // u8 flag
+constexpr u32 kEnterButtonParameter = &g_08CF6540;
+constexpr u32 kTextCross = text_08CABB64;                // "cross"
+constexpr u32 kTextCircle = text_08CABB5C;               // "circle"
+constexpr u32 kGameRecordStructure = &g_08CE28E4;      // global: the game-record structure object
 
 // The native-page calls go through their address constants: natives.hpp already declares them.
 void destroy_holder(Game &game, u32 holder) { (void)call_address(game, gt_core_holder_destroy_address, {holder}); }

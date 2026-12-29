@@ -1,4 +1,5 @@
 // Functions from 08B40000 on, in address order.
+#include "gt/globals/08D69.hpp"
 #include "gt/types/088E.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/08B3.hpp"
@@ -24,7 +25,7 @@ GT_FUNCTION(0x08B40140u, func_08B40140, Void, (Game &game, Ptr<Object_08B08450> 
 GT_FUNCTION(0x08B40158u, func_08B40158, Word, (Game &game, u32 argument_value)) {
     GT_FRAME(0x20u);
     const u32 buffer = func_08B2B4D8(game, 0x10u, 0x4000u);
-    put(game, 0x08D694FCu, buffer);
+    g_08D694FC = buffer;
     put(game, frame.at(0x0u), buffer);
     put(game, frame.at(0x8u), 0x08B40860u);
     put(game, frame.at(0xCu), argument_value);
@@ -32,7 +33,7 @@ GT_FUNCTION(0x08B40158u, func_08B40158, Word, (Game &game, u32 argument_value)) 
     const u32 first = func_08B2E314(game, 0x5u, 0x1u);
     const u32 second = func_08B2E134(game, first);
     const Ptr<Object_08B1BA0C> object = func_08B2E7DC(game, frame.at(0x8u), frame.at(0x0u), second);
-    put(game, 0x08D69500u, object);
+    g_08D69500 = object;
     return func_08B2E214(game, address_of(object->f0));
 }
 
@@ -40,13 +41,13 @@ GT_FUNCTION(0x08B40158u, func_08B40158, Word, (Game &game, u32 argument_value)) 
 // object through func_08B1B99C and func_08B35254.
 GT_FUNCTION(0x08B401DCu, func_08B401DC, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 first = word(game, 0x08D69500u);
-    put(game, 0x08D69500u, 0u);
+    const u32 first = g_08D69500;
+    g_08D69500 = 0u;
     if (first != 0u) func_08B1B99C(game, first);
-    const u32 second = word(game, 0x08D694FCu);
+    const u32 second = g_08D694FC;
     if (second != 0u) {
         gt_libc_free(game, second);
-        put(game, 0x08D694FCu, 0u);
+        g_08D694FC = 0u;
     }
 }
 

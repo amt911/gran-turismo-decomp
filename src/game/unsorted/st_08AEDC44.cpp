@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08AEDC44 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C92.hpp"
+#include "gt/globals/08CD7.hpp"
+#include "gt/globals/08D41.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/08AE.hpp"
 #include "gt/types/08AF.hpp"
@@ -23,7 +27,7 @@ GT_FUNCTION(0x08AEDC44u, func_08AEDC44, Void, (Game &game, u32 a0, Ptr<Object_08
     const u32 self = a0;
     const Ptr<Object_08AEDBF8_1> value = a1;
     GT_FRAME(0x10u);
-    const Ptr<Object_08AEDA20_result> object = func_08AEDA20(game, self, 0x08C92370u);
+    const Ptr<Object_08AEDA20_result> object = func_08AEDA20(game, self, text_08C92370);
     if (object != 0u) object->f3B = value;
 }
 
@@ -31,7 +35,7 @@ GT_FUNCTION(0x08AEDC44u, func_08AEDC44, Void, (Game &game, u32 a0, Ptr<Object_08
 // non-zero `wait` it signals 0x08C7AA10(+0x4FC, 1 << target) and starts over while the target is found or held at +0x514.
 // Returns 1 when found (or held at +0x514), else 0.
 GT_FUNCTION(0x08AEEFD4u, func_08AEEFD4, Word, (Game &game, u32 target, u32 a1)) {
-    constexpr u32 kState = 0x08D41AD0u;
+    constexpr u32 kState = &g_08D41AD0;
     const bool wait = a1 != 0u;
     GT_FRAME(0x30u);
     u32 found = 0u;
@@ -67,7 +71,7 @@ GT_FUNCTION(0x08AEEFD4u, func_08AEEFD4, Word, (Game &game, u32 target, u32 a1)) 
 // Calls 0x08AF07C8(index, value) for every entry of the 0x08D41AD0 table (count at +0x544); v0 = 0x08D41AD0 when empty,
 // else the result of the last count test.
 GT_FUNCTION(0x08AF0910u, func_08AF0910, Void, (Game &game, u32 value)) {
-    constexpr u32 kTable = 0x08D41AD0u;
+    constexpr u32 kTable = &g_08D41AD0;
     GT_FRAME(0x10u);
     const s32 count = signed_of(word(game, kTable + 0x544u));
     if (count <= 0) return;
@@ -177,8 +181,8 @@ GT_FUNCTION(0x08AF2ECCu, func_08AF2ECC, Void, (Game &game, Ptr<Object_08AF1068_1
     const Ptr<Object_08AF1068_1> out = a0;
     const u32 first = a1;
     const u32 second = a2;
-    constexpr Ptr<s8> kGuard = 0x08D77280u;
-    constexpr u32 kInstance = 0x08D77288u;
+    constexpr Ptr<s8> kGuard = &g_08D77280;
+    constexpr u32 kInstance = &g_08D77288;
     GT_FRAME(0x20u);
     const Ptr<Object_08AF26C0_object> record = static_cast<u32>(func_08B62344(game, 0xA8u));
     record->f48 = 0u;
@@ -206,7 +210,7 @@ GT_FUNCTION(0x08AF2ECCu, func_08AF2ECC, Void, (Game &game, Ptr<Object_08AF1068_1
     if (answer == 0u) {
         const u32 acquired = static_cast<u32>(func_08B6441C(game, kGuard));
         if (acquired != 0u) {
-            put(game, kInstance, 0x08CD7138u);
+            put(game, kInstance, methods_08CD7138);
             func_08B64494(game, pointer_cast<Object_08B64494>(kGuard));
         }
     }

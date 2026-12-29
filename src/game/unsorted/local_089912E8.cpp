@@ -1,4 +1,8 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CCC.hpp"
+#include "gt/globals/08CCE.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0898.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0897.hpp"
@@ -17,7 +21,7 @@ using namespace structured;
 namespace {
 
 void release_string(Game &game, u32 chars, u32 scratch) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyStringRep) return;
     const s32 before = static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu));
@@ -29,9 +33,9 @@ void release_string(Game &game, u32 chars, u32 scratch) {
 GT_FUNCTION(0x089912E8u, func_089912E8, Word, (Game &game, Ptr<Object_0898D854> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, ref, 4u);
-    self->f0 = 0x08CCC840u;
-    self->f38.f0 = 0x08CCCA9Cu;
-    func_08A399C0(game, &ref, 0x08CF6ED8u);
+    self->f0 = methods_08CCC840;
+    self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCCA9C);
+    func_08A399C0(game, &ref, &g_08CF6ED8);
     if (self + 0x12Cu != address_of(ref)) gt_core_holder_reset(game, self + 0x12Cu, ref);
     gt_core_holder_destroy(game, &ref);
 
@@ -44,7 +48,7 @@ GT_FUNCTION(0x089912E8u, func_089912E8, Word, (Game &game, Ptr<Object_0898D854> 
             release_string(game, *Ptr<u32>{slot}, frame.at(0x3u));
         } while (first != slot);
     }
-    self->f130 = 0x08CCE158u;
+    self->f130 = methods_08CCE158;
     {
         Ptr<Object_08991140_vector> vector = address_of(self->f214);
         u32 scratch = frame.at(0x2u);

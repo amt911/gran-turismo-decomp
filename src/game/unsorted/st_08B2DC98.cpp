@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08B2DC98 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D68.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08B4.hpp"
 #include "gt/types/shared.hpp"
@@ -22,10 +24,10 @@ GT_FUNCTION(0x08B2DC98u, func_08B2DC98, Word, (Game &game, u32 a0, u32 mask)) {
     GT_FRAME(0x10u);
     const u32 answer = call_address(game, 0x08C7A888u, {a0, mask}).v0;
     const u32 result = answer;
-    put(game, 0x08D68D5Cu, mask);
-    if ((mask & 0xF0000u) != 0u) put(game, 0x08D68D60u, word(game, 0x08D68D60u) + 1u);
+    g_08D68D5C = mask;
+    if ((mask & 0xF0000u) != 0u) g_08D68D60 = g_08D68D60 + 1u;
     call_address(game, 0x08C7A8A8u, {result});
-    for (Ptr<Object_08B2DC98_entry> entry = word(game, 0x08D773F8u); entry != 0u; entry = entry->f0) {
+    for (Ptr<Object_08B2DC98_entry> entry = g_08D773F8; entry != 0u; entry = entry->f0) {
         const Ptr<Object_08B2DC98_object> object = entry->f4;
         const u32 callback = object->f8;
         if (callback != 0u) call_pointer(game, callback, {mask, object->fC});

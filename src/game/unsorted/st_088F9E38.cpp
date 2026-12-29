@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088F9E38 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CC4.hpp"
+#include "gt/globals/08CC5.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/08BB.hpp"
@@ -66,11 +70,11 @@ GT_FUNCTION(0x088F9E38u, func_088F9E38, Void, (Game &game, Ptr<Object_088F9E38> 
 // Builds a 0x20-byte object holding the value a1 into out[0], and puts in out[1] the function-local static at
 // 0x08D76158, which is constructed on first use under the guard byte 0x08D76150.
 GT_FUNCTION(0x088FA158u, func_088FA158, Void, (Game &game, Ptr<Object_08889BB4> out, Ptr<Object_08889BB4> value)) {
-    constexpr Ptr<s8> guard = 0x08D76150u;
-    constexpr Ptr<Object_08BBB6C8> shared = 0x08D76158u;
+    constexpr Ptr<s8> guard = &g_08D76150;
+    constexpr Ptr<Object_08BBB6C8> shared = pointer_cast<Object_08BBB6C8>(&g_08D76158);
     GT_FRAME(0x20u);
     const Ptr<Object_08BBB988> object = static_cast<u32>(func_08B62344(game, 0x20u));
-    object->f0 = 0x08CC40C0u;
+    object->f0 = pointer_cast<Object_08889D4C_1>(methods_08CC40C0);
     object->f4.f8 = 0u;
     object->f4.f4 = 0u;
     put(game, object + 4u, 0u);
@@ -81,7 +85,7 @@ GT_FUNCTION(0x088FA158u, func_088FA158, Void, (Game &game, Ptr<Object_08889BB4> 
     out->f0 = pointer_cast<Object_08893280>(object);
     const s32 built = *guard;
     if (built == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        shared->f0 = 0x08CC40E0u;
+        shared->f0 = methods_08CC40E0;
         func_08B64494(game, pointer_cast<Object_08B64494>(guard));
     }
     out->f4 = shared;
@@ -142,7 +146,7 @@ GT_FUNCTION(0x088FC214u, func_088FC214, Word, (Game &game, u32 self, Ptr<Object_
     const Ptr<u8> name = call_virtual(game, object, 8u, {object}).v0;
     const u32 kind = entry->f4->f2C;
     bool direct = kind == 0u && func_08906398(game, address_of(entry->f34)) != 0u;
-    if (!direct) direct = gt_libc_strcmp(game, name, 0x08CA0DBCu) != 0u;
+    if (!direct) direct = gt_libc_strcmp(game, name, text_08CA0DBC) != 0u;
     u32 flag = 0u;
     if (!direct) {
         const Ptr<Object_088FC214_handle> handle = entry->f18;
@@ -184,8 +188,8 @@ GT_FUNCTION(0x088FDF98u, func_088FDF98, Void, (Game &game, Ptr<Object_088FDF98> 
 // Constructs the object a0: a new cleared 0x64-byte state at +0, the guarded static 0x08D76990 at +4, the flag bytes
 // +8..+0xC (only +9 set), and then 0x08B28DCC on the member at +0x10.
 GT_FUNCTION(0x088FEA94u, func_088FEA94, Void, (Game &game, Ptr<Object_088FEA94> out)) {
-    constexpr Ptr<s8> guard = 0x08D76988u;
-    constexpr Ptr<u32> shared = 0x08D76990u;
+    constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D76988);
+    constexpr Ptr<u32> shared = table_08D76990;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088FEA94_state> state = static_cast<u32>(func_08B62344(game, 0x64u));
@@ -198,7 +202,7 @@ GT_FUNCTION(0x088FEA94u, func_088FEA94, Void, (Game &game, Ptr<Object_088FEA94> 
         gt_libc_memset(game, address_of(state->f44), 0u, 0x20u);
         out->f0 = state;
         if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-            *shared = 0x08CC5370u;
+            *shared = methods_08CC5370;
             func_08B64494(game, pointer_cast<Object_08B64494>(guard));
         }
         out->f4 = shared;

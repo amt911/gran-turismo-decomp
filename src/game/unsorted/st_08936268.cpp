@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08936268 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF2.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/0893.hpp"
@@ -44,7 +45,7 @@ GT_FUNCTION(0x08936268u, func_08936268, Word, (Game &game, Ptr<Object_08936238> 
 GT_FUNCTION(0x089363BCu, func_089363BC, Word, (Game &game)) {
     Ptr<Object_0883A3D4_result> result = 0u;
     GT_FRAME(0x10u);
-    const Ptr<Object_089363BC_global> global = 0x08CF298Cu;
+    const Ptr<Object_089363BC_global> global = pointer_cast<Object_089363BC_global>(&g_08CF298C);
     const Ptr<Object_0883A3D4_result> object = global->f0;
     result = object;
     if (object != 0u) {

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08CD3.hpp"
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C7.hpp"
@@ -28,7 +31,7 @@ void delete_value28(Game &game, u32 object, u32 table, Release release_members) 
         GT_FRAME(0x10u);
         release_members();
     }
-    put(game, object, 0x08CD3638u);
+    put(game, object, methods_08CD3638);
     func_08A5BB84(game, object);
 }
 
@@ -66,13 +69,13 @@ GT_FUNCTION(0x08A2055Cu, MSystemBGM_initialize, Word, (Game &game, u32 target)) 
 GT_FUNCTION(0x08A21A04u, MSoundEffect_getEffectCodeList, Word, (Game &game, u32 target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A983D8(game, &local_0, 0x08CF6ED8u);
+    func_08A983D8(game, &local_0, &g_08CF6ED8);
     return move_holder_359(game, target, address_of(local_0));
 }
 
 // Deletes a script value with members at +0x18, +0xC and +0x8.
 GT_FUNCTION(0x08A654E4u, func_08A654E4, Void, (Game &game, Ptr<Object_08A62518> object)) {
-    delete_value28(game, object, 0x08CD29A8u, [&] {
+    delete_value28(game, object, methods_08CD29A8, [&] {
         gt_core_holder_destroy(game, address_of(object->f18));
         func_08A75A88(game, object + 0xCu);
         func_08A69D68(game, address_of(object->f8));
@@ -81,7 +84,7 @@ GT_FUNCTION(0x08A654E4u, func_08A654E4, Void, (Game &game, Ptr<Object_08A62518> 
 
 // Deletes a script value with members at +0x18, +0x14 and +0x8.
 GT_FUNCTION(0x08A658E4u, func_08A658E4, Void, (Game &game, Ptr<Object_08A625E8> object)) {
-    delete_value28(game, object, 0x08CD2A48u, [&] {
+    delete_value28(game, object, methods_08CD2A48, [&] {
         func_08A69D68(game, object + 0x18u);
         func_08A69D68(game, object + 0x14u);
         func_08A75A88(game, address_of(object->f8));

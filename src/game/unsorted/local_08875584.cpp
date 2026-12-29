@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CF6.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0891.hpp"
@@ -120,15 +121,15 @@ GT_FUNCTION(0x08931014u, func_08931014, DoubleWord, (Game &game, Ptr<Object_0883
 // Makes `object` the pending one, first shutting down the previous one if its flag byte is set.
 GT_FUNCTION(0x08A2DDE4u, func_08A2DDE4, Void, (Game &game, u32 object)) {
     GT_FRAME(0x20u);
-    const u32 pending = word(game, 0x08CF6648u);
-    if (pending != 0u && u8_at(game, 0x08CF664Cu) != 0u) {
+    const u32 pending = g_08CF6648;
+    if (pending != 0u && g_08CF664C != 0u) {
         func_08B097AC(game, pending);
         func_08B64654(game, pending);
-        put(game, 0x08CF6648u, 0u);
-        put8(game, 0x08CF664Cu, 0u);
+        g_08CF6648 = 0u;
+        g_08CF664C = 0u;
     }
-    put(game, 0x08CF6648u, object);
-    put8(game, 0x08CF664Cu, 0u);
+    g_08CF6648 = object;
+    g_08CF664C = 0u;
 }
 
 // func_08AA3F44(func_08A5CB28(), object).

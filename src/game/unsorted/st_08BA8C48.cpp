@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BA8C48 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/08BC.hpp"
 #include "gt/types/shared.hpp"
@@ -72,7 +73,7 @@ GT_FUNCTION(0x08BC17C8u, func_08BC17C8, Void, (Game &game, Ptr<Object_08BC17C8> 
     }
 
     if (node == sentinel) {
-        constexpr u32 empty_rep = 0x08D75298u;
+        constexpr u32 empty_rep = data_08D75298;
         // The value to insert: {string, shared object, control block, flag, list head, tail, count}.
         const u32 value = frame.at(0x1Cu);
         put(game, value, empty_rep + 0xCu);

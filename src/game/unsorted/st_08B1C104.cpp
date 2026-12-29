@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B1C104 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D68.hpp"
 #include "gt/types/08B1.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B1.hpp"
@@ -65,31 +66,31 @@ GT_FUNCTION(0x08B1C324u, func_08B1C324, Word, (Game &game, Ptr<Object_08B1BE50> 
 // With priority 0xFFFF, tail-calls 0x08B1C548 (phase 1) or 0x08B1C7A8 (phase 0) with 0x08D68A30; otherwise returns 0xFFFF.
 GT_FUNCTION(0x08B1C388u, func_08B1C388, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) func_08B1C548(game, 0x08D68A30u);
+        if (priority == 0xFFFFu) func_08B1C548(game, &g_08D68A30);
         return;
     }
     if (phase != 0u) return;
-    if (priority == 0xFFFFu) func_08B1C7A8(game, 0x08D68A30u);
+    if (priority == 0xFFFFu) func_08B1C7A8(game, &g_08D68A30);
 }
 
 // With priority 0xFFFF, tail-calls 0x08B1C548 (phase 1) or 0x08B1C7A8 (phase 0) with 0x08D68A50; otherwise returns 0xFFFF.
 GT_FUNCTION(0x08B1C40Cu, func_08B1C40C, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) func_08B1C548(game, 0x08D68A50u);
+        if (priority == 0xFFFFu) func_08B1C548(game, &g_08D68A50);
         return;
     }
     if (phase != 0u) return;
-    if (priority == 0xFFFFu) func_08B1C7A8(game, 0x08D68A50u);
+    if (priority == 0xFFFFu) func_08B1C7A8(game, &g_08D68A50);
 }
 
 // With priority 0xFFFF, tail-calls 0x08B1C548 (phase 1) or 0x08B1C7A8 (phase 0) with 0x08D68A70; otherwise returns 0xFFFF.
 GT_FUNCTION(0x08B1C4A4u, func_08B1C4A4, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) func_08B1C548(game, 0x08D68A70u);
+        if (priority == 0xFFFFu) func_08B1C548(game, &g_08D68A70);
         return;
     }
     if (phase != 0u) return;
-    if (priority == 0xFFFFu) func_08B1C7A8(game, 0x08D68A70u);
+    if (priority == 0xFFFFu) func_08B1C7A8(game, &g_08D68A70);
 }
 
 // Calls 0x08B34D40(self+4); stores at self+0x10/0x14 a 64-bit amount (hi, lo): as it is when positive or hi==0&&lo!=0, else self-amount;

@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D77.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/0891.hpp"
@@ -80,7 +81,7 @@ GT_FUNCTION(0x08C5A2B4u, func_08C5A2B4, DoubleWord, (Game &game, Ptr<Object_08C5
 // left, ends with 0x08C74884 on the block. The second argument is not read here.
 GT_FUNCTION(0x08C74B00u, func_08C74B00, Void, (Game &game, Ptr<Object_08C74B00> block, u32)) {
     GT_FRAME(0x10u);
-    if (block == 0x08D77498u) return;
+    if (block == &g_08D77498) return;
     if (static_cast<s32>(func_08B60804(game, address_of(block->f8), 0xFFFFFFFFu)) > 0) return;
     frame.close();
     func_08C74884(game, block);

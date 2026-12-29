@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C75FF8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C7.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -38,7 +40,7 @@ void func_08C773A4(Runtime &rt, AllegrexContext &ctx) {
         put(rt, frame.at(0x3Cu), frame.base());
         frame.leave_by_throw();
         put(rt, frame.at(0x40u), return_address);
-        tail_call(ctx, helper, {0x08CB5C58u});
+        tail_call(ctx, helper, {text_08CB5C58});
     };
 
     u32 facet = word(rt, self + 0x90u);
@@ -109,12 +111,12 @@ GT_FUNCTION(0x08C75FF8u, func_08C75FF8, Word, (Game &game, Ptr<Object_08C75FF8> 
     const u32 length = word(game, data - 0xCu);
     Ptr<Object_08C75FF8> result = self;
     if (length < position) {
-        func_08B5AEDC(game, 0x08CB58D8u);
+        func_08B5AEDC(game, text_08CB58D8);
     } else {
         const u32 available = length - position;
         const u32 n = count < available ? count : available;
         if (0x3FFFFFFCu - (length - n) < source_length) {
-            func_08B5ADDC(game, 0x08CB58D8u);
+            func_08B5ADDC(game, text_08CB58D8);
         } else if (source < data || data + length < source || signed_of(word(game, data - 4u)) > 0) {
             result = func_08C74D38(game, pointer_cast<Object_08C74D38>(self), position, n, source, source_length);
         } else {
@@ -132,7 +134,7 @@ GT_FUNCTION(0x08C75FF8u, func_08C75FF8, Word, (Game &game, Ptr<Object_08C75FF8> 
                 func_08C749D0(game, &local_4, source, source_length, frame.at(1u));
                 result = func_08C74D38(game, pointer_cast<Object_08C74D38>(self), position, n, local_4, source_length);
                 const u32 text = local_4;
-                if (text - 0xCu != 0x08D77498u) {
+                if (text - 0xCu != &g_08D77498) {
                     if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
                         func_08C74884(game, text - 0xCu);
                     }

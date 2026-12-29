@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088F1098 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC3.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/088F.hpp"
 #include "gt/types/shared.hpp"
@@ -84,7 +86,7 @@ GT_FUNCTION(0x088F1C98u, func_088F1C98, Void, (Game &game, Ptr<Object_088F1C98> 
 // the base vtable at +0.
 GT_FUNCTION(0x088F2078u, func_088F2078, Word, (Game &game, Ptr<Object_088F1C40> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC3B48u;
+    self->f0 = methods_08CC3B48;
     func_088F1C98(game, pointer_cast<Object_088F1C98>(self));
     const u32 handler = self->fC;
     if (handler != 0u) {
@@ -92,8 +94,8 @@ GT_FUNCTION(0x088F2078u, func_088F2078, Word, (Game &game, Ptr<Object_088F1C40> 
         self->f8.f0 = 0u;
         self->fC = 0u;
     }
-    self->f0 = 0x08CBF518u;
-    return 0x08CBF518u;
+    self->f0 = methods_08CBF518;
+    return methods_08CBF518;
 }
 
 // Calls 0x088F29EC with (1, 0xFFFF).

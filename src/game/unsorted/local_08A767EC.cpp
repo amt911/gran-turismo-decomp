@@ -1,4 +1,9 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C96.hpp"
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D72.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08B7.hpp"
@@ -49,12 +54,12 @@ GT_FUNCTION(0x08B79E68u, func_08B79E68, Word, (Game &game)) {
     const Ptr<Object_08B79E68_kernel> kernel = thread_block(game);
     GT_FRAME(0x10u);
     const Ptr<Object_08B79E68_thread> thread = kernel != 0u ? Ptr<Object_08B79E68_thread>(kernel->f4) : nullptr;
-    u32 message = 0x08CB5E9Cu;
+    u32 message = text_08CB5E9C;
     if (thread != 0u) {
         const u32 token = call_address(game, 0x08C7A888u, {}).v0;
         const u32 key = thread->f37C;
         const u32 offset = static_cast<u32>(signed_of(key) % 32) * 4u;
-        Ptr<Object_08B79E68_chain> chain = 0x08D72D1Cu;
+        Ptr<Object_08B79E68_chain> chain = &g_08D72D1C;
         do {
             const Ptr<Object_08B79E68_entry> entry = chain + offset;
             if (entry->f84 == key) {
@@ -65,10 +70,10 @@ GT_FUNCTION(0x08B79E68u, func_08B79E68, Word, (Game &game)) {
             chain = chain->f0;
         } while (chain != 0u);
         (void)call_address(game, 0x08C7A8A8u, {token});
-        message = 0x08CB5EBCu;
+        message = text_08CB5EBC;
     }
-    (void)call_address(game, 0x08C7A960u, {message, 0x08C96E90u});
-    return word(game, 0x08CE0E60u);
+    (void)call_address(game, 0x08C7A960u, {message, text_08C96E90});
+    return g_08CE0E60;
 }
 
 // Formats (list, format, up to six variadic words) into a temporary, makes a string of it and appends that string to the
@@ -95,8 +100,8 @@ GT_FUNCTION(0x08B96B54u, func_08B96B54, Void, (Game &game, Ptr<Object_08871614_1
     // Drop one use of the temporary string; the shared empty body (0x08D75298) is never counted.
     const u32 data = word(game, string);
     const u32 rep = data - 0xCu;
-    low_word_before(game, 0x08D75298u);
-    if (rep != 0x08D75298u && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+    low_word_before(game, data_08D75298);
+    if (rep != data_08D75298 && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B93554(game, rep);
     }
 }

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/functions/0881.hpp"
 #include "gt/functions/0887.hpp"
@@ -37,7 +40,7 @@ u32 counted_range(Game &game, u32 out, s32 count, u32 holder_ref, bool sum) {
         const u32 begin = func_08817924(game);
         adhoc_new_integer_object(game, cell, sum ? end + begin : end - begin);
     } else {
-        func_08A76AAC(game, cell, 0x08CF6ED8u);
+        func_08A76AAC(game, cell, &g_08CF6ED8);
     }
     if (out != cell) gt_core_holder_reset(game, out, word(game, cell));
     return gt_core_holder_destroy(game, cell);
@@ -66,9 +69,9 @@ GT_FUNCTION(0x088777E4u, func_088777E4, Void, (Game &game, Ptr<Object_088756F0> 
     const Ptr<u8> first_key = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&slot));
     const u32 created = func_088755B4(game, factory, first_key);
     const u32 second_key = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&slot));
-    const Ptr<Object_08872150> found = func_088757B0(game, factory, 0x08CA0074u);
+    const Ptr<Object_08872150> found = func_088757B0(game, factory, text_08CA0074);
     if (found != 0u) func_088730B0(game, found, created, second_key);
-    release_cell(game, slot.f0, frame.at(0u), 0x08D75298u, 0x08B93554u);
+    release_cell(game, slot.f0, frame.at(0u), data_08D75298, 0x08B93554u);
 }
 
 // 0x088798D0 (a0 = a factory): the same temporary, 0x088756F0(factory, 0, key) and, when it answers, the found object's
@@ -80,7 +83,7 @@ GT_FUNCTION(0x088798D0u, func_088798D0, Void, (Game &game, Ptr<Object_088756F0> 
     const Ptr<u8> key = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&slot));
     const u32 found = func_088756F0(game, factory, 0u, key);
     if (found != 0u) call_virtual(game, found, 0x1Cu, {found});
-    release_cell(game, slot.f0, frame.at(0u), 0x08D75298u, 0x08B93554u);
+    release_cell(game, slot.f0, frame.at(0u), data_08D75298, 0x08B93554u);
 }
 
 GT_FUNCTION(0x08AB1E50u, func_08AB1E50, Word, (Game &game, Ptr<Object_08AB1E50> self, u32 out, u32, Ptr<Object_08AB1E50_3> a3)) {

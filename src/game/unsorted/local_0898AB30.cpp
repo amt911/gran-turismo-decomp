@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0898.hpp"
 #include "gt/functions/08A5.hpp"
@@ -18,7 +20,7 @@ namespace {
 void release_string(Game &game, u32 slot) {
     const u32 text = word(game, slot);
     const u32 header = text - 0xCu;
-    if (header == 0x08D74FD0u) return;
+    if (header == &g_08D74FD0) return;
     if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
 }
 
@@ -41,7 +43,7 @@ void pass_text(Game &game, Frame &frame, u32 script, u32 holder, void (*setter)(
     } else {
         if (object == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x4u);
-        func_08B85EB8(game, text, 0x08C8C0C4u, frame.at(0x2u));
+        func_08B85EB8(game, text, table_08C8C0C4, frame.at(0x2u));
         setter(game, object, text);
         release_string(game, text);
     }

@@ -3,6 +3,7 @@
 // A holder is one word on the stack that points to an object and counts as one of its users.
 #pragma once
 
+#include "gt/globals/08D74.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A8.hpp"
@@ -33,7 +34,7 @@ inline u32 int_argument(Game &game, u32 arguments, u32 index) { return to_int(ga
 // The empty string that everybody shares is not counted.
 inline void release_string(Game &game, u32 text) {
     constexpr u32 kHead = 0xCu;  // length, capacity, count, then the characters
-    constexpr u32 kEmpty = 0x08D74FD0u;
+    constexpr u32 kEmpty = &g_08D74FD0;
     if (text - kHead == kEmpty) return;
     if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, text - kHead);

@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088E672C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CDD.hpp"
+#include "gt/globals/08CE9.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/088E.hpp"
@@ -181,7 +185,7 @@ GT_FUNCTION(0x088EAC34u, func_088EAC34, Word, (Game &game, Ptr<Object_088EAA34> 
     put(game, frame.at(0u), item);
     const u32 head = func_08B089F8(game, pointer_cast<Object_08B089F8>(source));
     put8(game, frame.at(4u), head);
-    func_08B7C830(game, &local_5, 0x08C89F2Cu, 0x20u);
+    func_08B7C830(game, &local_5, table_08C89F2C, 0x20u);
     const u32 size = func_088D4808(game);
     const Ptr<u8> payload = func_08B08AC0(game, object->fA8);
     gt_libc_memcpy(game, frame.at(0x25u), payload, size);
@@ -253,18 +257,18 @@ GT_FUNCTION(0x088EBD38u, func_088EBD38, Word, (Game &game, Ptr<Object_088EB088> 
     GT_FRAME(0x30u);
     if (object->f588 == 0u) {
         Ptr<Object_08B08450> manager = object->f538;
-        object->f578 = call_virtual(game, manager, 0x78u, {manager, 0x08CDD564u, object}).v0;
+        object->f578 = call_virtual(game, manager, 0x78u, {manager, data_08CDD564, object}).v0;
         manager = object->f538;
-        object->f580 = call_virtual(game, manager, 0x78u, {manager, 0x08CDD3E8u, object}).v0;
+        object->f580 = call_virtual(game, manager, 0x78u, {manager, data_08CDD3E8, object}).v0;
         manager = object->f538;
-        object->f57C = call_virtual(game, manager, 0x7Cu, {manager, 0x08CDD3CCu, object}).v0;
+        object->f57C = call_virtual(game, manager, 0x7Cu, {manager, data_08CDD3CC, object}).v0;
         manager = object->f538;
-        object->f584 = call_virtual(game, manager, 0x7Cu, {manager, 0x08CDD3B0u, object}).v0;
+        object->f584 = call_virtual(game, manager, 0x7Cu, {manager, data_08CDD3B0, object}).v0;
 
-        const u32 global_value = word(game, 0x08CE9C54u);
+        const u32 global_value = g_08CE9C54;
         if (global_value != 0u) {
             manager = object->f538;
-            put(game, frame.at(0u), 0x08CA0B24u);
+            put(game, frame.at(0u), text_08CA0B24);
             put(game, frame.at(4u), global_value);
             put(game, frame.at(8u), 0x3E8u);
             put(game, frame.at(0xCu), 6u);
@@ -272,14 +276,14 @@ GT_FUNCTION(0x088EBD38u, func_088EBD38, Word, (Game &game, Ptr<Object_088EB088> 
             put8(game, frame.at(0x10u), 1u);
             put(game, frame.at(0x14u), 0u);
             put(game, frame.at(0x18u), 0u);
-            put(game, 0x08CDD3ACu, call_virtual(game, manager, 0x7Cu, {manager, frame.at(0u), object}).v0);
+            g_08CDD3AC = call_virtual(game, manager, 0x7Cu, {manager, frame.at(0u), object}).v0;
         }
 
         const u32 detail = object->f590;
         if (detail != 0u) {
             const u32 detail_value = object->f594;
             manager = object->f538;
-            put(game, frame.at(0u), 0x08CA0B34u);
+            put(game, frame.at(0u), text_08CA0B34);
             put(game, frame.at(4u), detail);
             put(game, frame.at(0xCu), 9u);
             put(game, frame.at(8u), detail_value);
@@ -373,7 +377,7 @@ GT_FUNCTION(0x088EC42Cu, func_088EC42C, Void, (Game &game, Ptr<Object_088EC42C> 
     u32 manager = object->f538;
     put(game, frame.at(0x60u), value_60);
     const u32 field_584 = static_cast<u32>(object->f584);
-    const u32 id = call_virtual(game, manager, 0x68u, {manager, field_584, 0x08CA0AC0u, 0u, options, 0u}).v0;
+    const u32 id = call_virtual(game, manager, 0x68u, {manager, field_584, text_08CA0AC0, 0u, options, 0u}).v0;
     manager = object->f538;
     const u32 index = call_virtual(game, manager, 0x90u, {manager}).v0;
     manager = object->f538;

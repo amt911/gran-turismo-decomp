@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089FF69C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA8.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/08A0.hpp"
 #include "gt/types/shared.hpp"
@@ -27,7 +29,7 @@ namespace {
 // The float that virtual `slot` of the object pointed to by `holder` returns.
 static float member_value_081(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 slot) {
     const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CA8B0Cu});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA8B0C});
     const u32 table = word(rt, object);
     const u32 method = word(rt, table + slot);
     give_pair(ctx, method, table);
@@ -107,7 +109,7 @@ static void apply_three_values_081(Game &game, u32 script, s32 count, u32 values
 
 // Script binding: sets two or three values (a3, count a2) on the object of script a1 through virtual slot 0x1D0.
 GT_FUNCTION(0x089FF69Cu, MCompositeActor_replaceChild, Word, (Game &game, u32, u32 script, u32 count, u32 values)) {
-    return call_setter_081(game, script, count, values, 0x089FF65Cu, 0x08A0FD80u, 0x1D0u, 0x08CA8A30u);
+    return call_setter_081(game, script, count, values, 0x089FF65Cu, 0x08A0FD80u, 0x1D0u, text_08CA8A30);
 }
 
 // Script binding: sets one or two values (a3, count a2) on the object of script a1 through virtual slot 0x1CC.
@@ -141,7 +143,7 @@ GT_FUNCTION(0x089FF904u, MCompositeActor_appendChild, Word, (Game &game, u32, u3
 
 // Script binding: sets two or three values (a3, count a2) on the object of script a1 through virtual slot 0x1C4.
 GT_FUNCTION(0x089FFA1Cu, MCompositeActor_insertChild, Word, (Game &game, u32, u32 script, u32 count, u32 values)) {
-    return call_setter_081(game, script, count, values, 0x089FF65Cu, 0x08A0FD80u, 0x1C4u, 0x08CA8A30u);
+    return call_setter_081(game, script, count, values, 0x089FF65Cu, 0x08A0FD80u, 0x1C4u, text_08CA8A30);
 }
 
 // Script binding: when a2 > 0, passes the value at a3 to 0x08A003F8 on the object of script a1.
@@ -161,7 +163,7 @@ GT_FUNCTION(0x08A014DCu, MComposite_movetoLast, Void, (Game &game, u32, u32 scri
 
 // Script binding: sets two or three values (a3, count a2) on the object of script a1 through virtual slot 0x230.
 GT_FUNCTION(0x08A01780u, MComposite_insertChild, Word, (Game &game, u32, u32 script, u32 count, u32 values)) {
-    return call_setter_081(game, script, count, values, 0x08A01338u, 0x08969244u, 0x230u, 0x08CA8B14u);
+    return call_setter_081(game, script, count, values, 0x08A01338u, 0x08969244u, 0x230u, text_08CA8B14);
 }
 
 // Script binding: with three or more values (a3, count a2) calls 0x08A01C8C with flag 0 on the object of script a1.
@@ -216,7 +218,7 @@ GT_FUNCTION(0x08A0268Cu, func_08A0268C, Word, (Game &game, Ptr<Object_08A02110> 
     if (length != 0u) {
         func_08B855E0(game, string, source);
     } else {
-        const u32 empty_block = 0x08D74FD0u;
+        const u32 empty_block = &g_08D74FD0;
         const u32 previous = frame.at(4u);
         put(game, previous, empty_block + 0xCu);
         func_08BEEF60(game, previous, string);

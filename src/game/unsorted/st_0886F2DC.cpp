@@ -1,4 +1,9 @@
 // Structured rewrites of functions from 0886F2DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CA0.hpp"
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/types/0887.hpp"
 #include "gt/types/shared.hpp"
@@ -23,7 +28,7 @@ namespace {
 // Drops the text at `data` whose header sits 0xC bytes before it (0x08D75298 is the shared empty text and is never
 // counted); `scratch` is the caller's frame base handed to 0x08B93554. Leaves 0x08D75298 in v0 unless 0x08B93554 runs.
 static void release_text_514(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    constexpr u32 kEmptyText = 0x08D75298u;
+    constexpr u32 kEmptyText = data_08D75298;
     const u32 header = data - 0xCu;
     give(ctx, kEmptyText);
     if (header == kEmptyText) return;
@@ -46,7 +51,7 @@ using namespace st_0886F2DC;
 GT_FUNCTION(0x0887104Cu, func_0887104C, Word, (Game &game, Ptr<Object_08870210> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    self->f0 = 0x08CBF948u;
+    self->f0 = methods_08CBF948;
     const Ptr<Object_08870218_child> child = self->fC->f80;
     if (child != 0u) {
         call_virtual(game, child, 0x2Cu, {child});
@@ -58,8 +63,8 @@ GT_FUNCTION(0x0887104Cu, func_0887104C, Word, (Game &game, Ptr<Object_08870210> 
         self->fC = 0u;
         self->f10 = 0u;
     }
-    self->f0 = 0x08CBF428u;
-    return 0x08CBF428u;
+    self->f0 = methods_08CBF428;
+    return methods_08CBF428;
 }
 
 // Walks the 0x14-byte records from 0x08C891F0 while their first word (a name) is non-null, calling 0x08B7B8C4(name, a1)
@@ -67,7 +72,7 @@ GT_FUNCTION(0x0887104Cu, func_0887104C, Word, (Game &game, Ptr<Object_08870210> 
 GT_FUNCTION(0x08875330u, func_08875330, Word, (Game &game, u32, Ptr<u8> key)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {31u, 0xCu}, {16u, 0x0u}});
-    Ptr<Object_08875330_result> record = 0x08C891F0u;
+    Ptr<Object_08875330_result> record = &g_08C891F0;
     Ptr<u8> name = record->f0;
     while (name != 0u) {
         const u32 result = static_cast<u32>(func_08B7B8C4(game, name, key));
@@ -90,8 +95,8 @@ GT_FUNCTION(0x088757ECu, func_088757EC, Void, (Game &game, Ptr<Object_088756F0> 
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         found = func_088756F0(game, self, 0u, name);
         if (found == 0u) return;
-        if (func_0886A950(game, found, 0x08C9FF94u) != 0u) return;
-        if (func_0886A950(game, found, 0x08C9FF90u) != 0u) return;
+        if (func_0886A950(game, found, text_08C9FF94) != 0u) return;
+        if (func_0886A950(game, found, text_08C9FF90) != 0u) return;
         release = true;
     }
     if (release) func_0886AB7C(game, found);
@@ -124,7 +129,7 @@ GT_FUNCTION(0x08877354u, func_08877354, Void, (Game &game, Ptr<Object_088756F0> 
     const u64 pair = func_08B77BF4(game, key);
     const float value = func_08B71EC8(game, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
     if (signed_of(local_4.f8) > 0) {
-        const Ptr<Object_08877354_found> found = func_088757B0(game, factory, 0x08CA0074u);
+        const Ptr<Object_08877354_found> found = func_088757B0(game, factory, text_08CA0074);
         if (found != 0u) func_08AF4458(game, address_of(found->fC), value);
     }
     release_text_514(game.rt, game.ctx, local_4.f0, frame.at(0u));

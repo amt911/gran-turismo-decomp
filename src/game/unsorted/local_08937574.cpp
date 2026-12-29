@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
 #include "gt/functions/08B6.hpp"
@@ -21,7 +23,7 @@ u32 register_indexed_object(Game &game, u32 self, u32 index, u32 size, u32 init,
     GT_FRAME(0x120u);
     GT_LOCAL(u8, local_0, 0u);
     func_08B7BB6C(game, address_of(local_0), self + 0xCu);
-    const u32 table_entry = word(game, 0x08CDDE40u + index * 4u);
+    const u32 table_entry = table_08CDDE40[index];
     func_08B7B9AC(game, &local_0, table_entry);
     const u32 created = static_cast<u32>(func_08B62344(game, size));
     call_address(game, init, {created});
@@ -33,7 +35,7 @@ u32 register_indexed_object(Game &game, u32 self, u32 index, u32 size, u32 init,
     // a1 = the buffer and a2 = the name literal are set before the branch; 0x089372C8 reads both.
     const u32 first = func_089372C8(game, self, address_of(local_0), name);
     const u32 second = func_08937AFC(game, 0x10u, first);
-    const u32 table2 = word(game, 0x08CDDE0Cu + word(game, self + 8u) * 4u);
+    const u32 table2 = word(game, table_08CDDE0C + word(game, self + 8u) * 4u);
     func_08B7B9AC(game, &local_0, table2);
     func_08B7B9AC(game, &local_0, name);
     return call_address(game, install, {word(game, self + index * 4u + store_offset), address_of(local_0), second, first}).v0;
@@ -42,7 +44,7 @@ u32 register_indexed_object(Game &game, u32 self, u32 index, u32 size, u32 init,
 } // namespace
 
 GT_FUNCTION(0x08937574u, func_08937574, Word, (Game &game, Ptr<Object_089364AC> self, u32 index)) {
-    return register_indexed_object(game, self, index, 0xCu, 0x08937E04u, 0x8Cu, 0x08CA21D0u, 0x08937F60u, 0x08937EBCu);
+    return register_indexed_object(game, self, index, 0xCu, 0x08937E04u, 0x8Cu, text_08CA21D0, 0x08937F60u, 0x08937EBCu);
 }
 
 } // namespace gt::game

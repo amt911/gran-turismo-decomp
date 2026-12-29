@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D75.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B6.hpp"
@@ -13,9 +14,9 @@ using namespace structured;
 namespace {
 
 void chunk_pool_ready(Game &game) {
-    constexpr u32 kChunkGuard = 0x08D75F50u;
-    constexpr u32 kChunkState = 0x08D75F5Cu;
-    constexpr u32 kChunkRing = 0x08D75F68u;
+    constexpr u32 kChunkGuard = &g_08D75F50;
+    constexpr u32 kChunkState = &g_08D75F5C;
+    constexpr u32 kChunkRing = &g_08D75F68;
     if (u8_at(game, kChunkGuard) != 0u) return;
     if (static_cast<u32>(func_08B6441C(game, kChunkGuard)) == 0u) return;
     put(game, kChunkState + 0x18u, 0x1001u);
@@ -33,7 +34,7 @@ void chunk_pool_ready(Game &game) {
 }
 
 u32 chunk_reserve(Game &game, u32 need, u32 slot) {
-    constexpr u32 kChunkState = 0x08D75F5Cu;
+    constexpr u32 kChunkState = &g_08D75F5C;
     chunk_pool_ready(game);
     u32 previous = word(game, kChunkState + 0x14u);
     u32 block = word(game, previous);

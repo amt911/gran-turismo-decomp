@@ -1,4 +1,9 @@
 // Functions from 089DC000 on, in address order.
+#include "gt/globals/08C8C.hpp"
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08CF5.hpp"
+#include "gt/globals/08CFD.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/089D.hpp"
@@ -631,9 +636,9 @@ GT_FUNCTION(0x089DE688u, func_089DE688, Word, (Game &game, Ptr<Object_0880E024_1
     constexpr u32 kOneFloat = 0x3F800000u;
     GT_FRAME(0x10u);
     func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
-    self->f0 = 0x08CBC738u;
-    self->f38 = 0x08CBC970u;
-    self->fE8 = word(game, 0x08C8CC04u);
+    self->f0 = methods_08CBC738;
+    self->f38 = methods_08CBC970;
+    self->fE8 = g_08C8CC04;
     for (u32 i = 0; i < 2u; ++i) {  // three words each, 0x0C stride, from +0xEC
         const Ptr<Object_089E8408_current> at = self + 0xECu + 0x0Cu * i;
         at->f0[0u] = 0u;
@@ -652,7 +657,7 @@ GT_FUNCTION(0x089DE688u, func_089DE688, Word, (Game &game, Ptr<Object_0880E024_1
         at->f0[1u] = 0u;
         at->f8[0u] = 0u;
     }
-    self->f134 = 0x08D74FDCu;
+    self->f134 = &g_08D74FDC;
     func_089E4BB8(game, self + 0x138u);
     func_089E4BB8(game, self + 0x13Cu);
     // ins v0, zero, 2, 11: clear bits 2..12 of the word at +0x140, after or-ing 3 into it.
@@ -707,7 +712,7 @@ GT_FUNCTION(0x089DE9B0u, func_089DE9B0, Word, (Game &game, u32 out)) {
 }
 
 GT_FUNCTION(0x089DF9E4u, func_089DF9E4, Word, (Game &game)) {
-    return word(game, 0x08CF5474u);
+    return g_08CF5474;
 }
 
 GT_FUNCTION(0x089DF9F0u, func_089DF9F0, Word, (Game &game)) {
@@ -719,13 +724,13 @@ GT_FUNCTION(0x089DF9F8u, func_089DF9F8, Word, (Game &game)) {
     u32 answer = 0u;
     GT_FRAME(0x10u);
     answer = func_08A9212C(game); result = answer;
-    put(game, 0x08CF5474u, answer);
+    g_08CF5474 = answer;
     return result;
 }
 
 GT_FUNCTION(0x089DFA1Cu, func_089DFA1C, Word, (Game &game)) {
-    put(game, 0x08CF5474u, 0u);
-    return ((0x08CF5474u + 0x8000u) & 0xFFFF0000u);
+    g_08CF5474 = 0u;
+    return ((data_08CFD474) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089DFA28u, func_089DFA28, Word, (Game &, u32 self)) {

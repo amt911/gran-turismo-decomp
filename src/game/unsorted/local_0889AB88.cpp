@@ -1,4 +1,10 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA6.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08CE3.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D69.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0889.hpp"
@@ -149,7 +155,7 @@ void emit_record_groups(Game &game, u32 self, u32 argument_value) {
 // address; 0x08A5B9EC releases it). v0 = the last callee's.
 void rebuild_name_members(Game &game, u32 self) {
     GT_FRAME(0x40u);
-    constexpr u32 kSource = 0x08CF6ED8u;
+    constexpr u32 kSource = &g_08CF6ED8;
     GT_LOCAL(u32, handle_slot, 0x14u);
     GT_LOCAL(u32, name_slot, 0x18u);
     func_08A9DD14(game, address_of(handle_slot));
@@ -159,7 +165,7 @@ void rebuild_name_members(Game &game, u32 self) {
     func_08A7C0F0(game, &name_slot, name);
     gt_core_holder_destroy(game, &handle_slot);
     // Two temporaries built from the name and a constant string each.
-    for (const auto &[slot, text] : {std::pair<u32, u32>{frame.at(0x10u), 0x08CA63ACu}, std::pair<u32, u32>{frame.at(0xCu), 0x08CA63BCu}}) {
+    for (const auto &[slot, text] : {std::pair<u32, u32>{frame.at(0x10u), text_08CA63AC}, std::pair<u32, u32>{frame.at(0xCu), text_08CA63BC}}) {
         const u32 name_object = name_slot;
         if (name_object == 0u) gt_core_null_object_check(game);
         func_08A69B3C(game, slot, text);
@@ -193,18 +199,18 @@ float ramp_between_values(Game &game, u32 curve, float x) {
         put(game, target, bits);
         func_08B64494(game, flag);
     };
-    setup(0x08CE3088u, 0x08CE30A0u, 0u);
-    setup(0x08CE3080u, 0x08CE309Cu, 0x41DE38E4u);
-    setup(0x08CE3078u, 0x08CE3098u, 0x425E38E4u);
-    const float t1 = float_at(game, 0x08CE30A0u);
+    setup(data_08CE3088, &g_08CE30A0, 0u);
+    setup(data_08CE3080, &g_08CE309C, 0x41DE38E4u);
+    setup(data_08CE3078, &g_08CE3098, 0x425E38E4u);
+    const float t1 = g_08CE30A0;
     if (!(x <= t1)) {
-        const float t2 = float_at(game, 0x08CE309Cu);
+        const float t2 = g_08CE309C;
         if (x <= t2) {
             result += hot::psp_mul(hot::psp_mul(x - t1, b - result), 1.0f / (t2 - t1));
         } else {
             result = c;
             if (x <= std::bit_cast<float>(0x42FA0001u)) {
-                const float t3 = float_at(game, 0x08CE3098u);
+                const float t3 = g_08CE3098;
                 result = b + hot::psp_mul(hot::psp_mul(x - t2, c - b), 1.0f / (t3 - t2));
             }
         }
@@ -322,11 +328,11 @@ void write_record_state(Game &game, u32 self) {
     const u32 flags = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x16u))))) & 0xFFFFu;
     const bool colored = (flags & 0x14u) != 0u;
     if (colored) {
-        const u32 color = word(game, (flags & 0x10u) != 0u ? 0x08CE0DCCu : 0x08CE0DC8u);
+        const u32 color = word(game, (flags & 0x10u) != 0u ? (&g_08CE0DCC).address : (&g_08CE0DC8).address);
         emit_color_words(game, color, color >> 24);
     }
     if (static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x16u)))))) >= 0) {
-        const u32 found = func_08B54D28(game, 0x08D695C8u, self);
+        const u32 found = func_08B54D28(game, &g_08D695C8, self);
         func_08B550A8(game, found);
     } else {
         func_08B550A8(game, word(game, self));
@@ -369,7 +375,7 @@ u32 convert_with_handle(Game &game, u32 destination, u32 a1, u32 mode, u32 indir
     const auto release_buffer = [&](u32 slot, u32 scratch) {
         const u32 buffer = word(game, slot);
         const u32 header = buffer - 0xCu;
-        if (header == 0x08D74FD0u) return;
+        if (header == &g_08D74FD0) return;
         if (static_cast<s32>(func_08B60804(game, buffer - 4u, 0xFFFFFFFFu)) > 0) return;
         func_08B8542C(game, header);
     };

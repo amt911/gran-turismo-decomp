@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08C684A4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDB.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D77.hpp"
 #include "gt/types/08C5.hpp"
 #include "gt/types/08C6.hpp"
 #include "gt/functions/08B5.hpp"
@@ -68,7 +71,7 @@ using namespace st_08C684A4;
 GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C684A4_1> begin, Ptr<Object_08C684A4_2> end, Ptr<Object_08C684A4_3> stream, u32 state, u32 extracted)) {
     GT_FRAME(0x70u);
     const u32 found = frame.at(4u);  // string of digit group sizes
-    const Ptr<u8> global_terminator = 0x08CDBE28u;
+    const Ptr<u8> global_terminator = &g_08CDBE28;
     const u32 kept_terminator = frame.at(0x30u);
     const Ptr<Object_08C684A4_locale> locale = address_of(stream->f6C);
 
@@ -80,14 +83,14 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, Ptr<Object_08C5
     u32 begin_char = begin->f4;
 
     // The numpunct cache of the locale, created when its slot is empty.
-    const u32 index = func_08B5C2B0(game, 0x08D77484u);
+    const u32 index = func_08B5C2B0(game, &g_08D77484);
     const Ptr<Object_08C684A4_slot> slot = locale->f0->fC + index * 4u;
     Ptr<Object_08C684A4_cache> cache = slot->f0;
     put(game, frame.at(0x38u), 0u);
     put(game, frame.at(0x3Cu), 0u);
     if (cache == 0u) {
         const Ptr<Object_08C595BC> object = func_08B62344(game, 0x68u);
-        object->f0 = 0x08CDBAD8u;
+        object->f0 = methods_08CDBAD8;
         object->f4 = 0u;
         object->f8 = 0u;
         object->fC = 0u;
@@ -182,7 +185,7 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, Ptr<Object_08C5
         at_end = advance();
     }
 
-    put(game, found, 0x08D774A4u);
+    put(game, found, table_08D774A4);
     if (cache->f10 != 0u) func_08C75840(game, found, 0x20u);
     put(game, frame.at(0x14u), literals + 4u);
 
@@ -245,7 +248,7 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, Ptr<Object_08C5
                 const u32 hit =
                     func_08B79998(game, word(game, frame.at(0x14u)), static_cast<u32>(current), 10u);
                 if (hit != 0u) {
-                    const u32 digits = word(game, 0x08CE0E14u);
+                    const u32 digits = g_08CE0E14;
                     const u32 digit = u8_at(game, hit - literals + digits);
                     append_zr922(game.rt, game.ctx, extracted_string, digit, kept_terminator);
                     set_group_size(group_size() + 1u);
@@ -300,7 +303,7 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, Ptr<Object_08C5
     const u32 representation = data - 0xCu;
     put(game, frame.at(0xCu), begin_char);
     put(game, frame.at(8u), buffer);
-    if (representation != 0x08D77498u) {
+    if (representation != &g_08D77498) {
         const u32 before = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(before) <= 0) func_08C74884(game, representation);
     }

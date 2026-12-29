@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A03668 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CBB.hpp"
+#include "gt/globals/08CF5.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/08A0.hpp"
 #include "gt/types/shared.hpp"
@@ -23,7 +25,7 @@ GT_FUNCTION(0x08A03668u, func_08A03668, Word, (Game &game)) {
 
 // Tail call 0x08A0398C with the global pointer at 0x08CF5D70 as its argument; v0 is preset to the pointer's base 0x08CF0000.
 GT_FUNCTION(0x08A03A6Cu, func_08A03A6C, Word, (Game &game)) {
-    return func_08A0398C(game, word(game, 0x08CF5D70u));
+    return func_08A0398C(game, g_08CF5D70);
 }
 
 // Tail call 0x08A03B08 with arguments 1 (a0) and 0xFFFF (a1).
@@ -36,7 +38,7 @@ GT_FUNCTION(0x08A03B58u, func_08A03B58, Word, (Game &game)) {
 GT_FUNCTION(0x08A03BB8u, func_08A03BB8, Void, (Game &game, Ptr<Object_08A03ABC> self, Ptr<Object_08A03BB8_1> other)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CBBE10u;
+    self->f0 = methods_08CBBE10;
     const Ptr<Object_08A03B64_grid> sub = address_of(self->f20);
     func_0896418C(game, sub, other);
     const u32 value = other->f10;
@@ -48,7 +50,7 @@ GT_FUNCTION(0x08A03BB8u, func_08A03BB8, Void, (Game &game, Ptr<Object_08A03ABC> 
 GT_FUNCTION(0x08A03CFCu, func_08A03CFC, Word, (Game &game, Ptr<Object_08A03ABC> self, Ptr<Object_08A03CFC_1> other)) {
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f0 = 0x08CBBE10u;
+    self->f0 = methods_08CBBE10;
     const Ptr<Object_08A03B64_grid> sub = address_of(self->f20);
     func_0896418C(game, sub, other);
     const u32 value = other->f10;
@@ -58,7 +60,7 @@ GT_FUNCTION(0x08A03CFCu, func_08A03CFC, Word, (Game &game, Ptr<Object_08A03ABC> 
 
 // Tail call 0x08A04860 with the global pointer at 0x08CF5D8C; v0 is preset to 0x08CF0000.
 GT_FUNCTION(0x08A04BC4u, func_08A04BC4, Word, (Game &game)) {
-    return func_08A04860(game, word(game, 0x08CF5D8Cu));
+    return func_08A04860(game, g_08CF5D8C);
 }
 
 // Tail call 0x08A04CB4 with arguments 1 (a0) and 0xFFFF (a1).
@@ -79,7 +81,7 @@ GT_FUNCTION(0x08A05BF4u, func_08A05BF4, Word, (Game &game, Ptr<Object_089D76A8> 
 
 // Tail call 0x08A06244 with the global pointer at 0x08CF5DC8; v0 is preset to 0x08CF0000.
 GT_FUNCTION(0x08A0640Cu, func_08A0640C, Word, (Game &game)) {
-    return func_08A06244(game, word(game, 0x08CF5DC8u));
+    return func_08A06244(game, g_08CF5DC8);
 }
 
 // Tail call 0x08A06FC0 with arguments 1 (a0) and 0xFFFF (a1).

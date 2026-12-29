@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089178AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CF2.hpp"
+#include "gt/globals/08CFF.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/0892.hpp"
@@ -16,7 +18,7 @@ using namespace structured;
 
 // Sets the word at +0x18 of the object pointed to by the global at 0x08CFFAAC to 1.
 GT_FUNCTION(0x089178ACu, func_089178AC, Void, (Game &game)) {
-    const Ptr<Object_089178AC_object> object = word(game, 0x08CFFAACu);
+    const Ptr<Object_089178AC_object> object = g_08CFFAAC;
     object->f18 = 1u;
       // the upper half of the global's address
 }
@@ -84,7 +86,7 @@ GT_FUNCTION(0x089191DCu, func_089191DC, Word, (Game &game, Ptr<Object_08918B40> 
     object->f200 = 0u;
     func_089262EC(game, pointer_cast<Object_089262EC>(block));
     object->f208 = 0.0f;
-    put8(game, 0x08CF212Cu, 0u);
+    g_08CF212C = 0u;
     const Ptr<Object_08907AA0> table = object->f1F8;
     const s32 count = table->f20;
     result = table;
@@ -110,7 +112,7 @@ GT_FUNCTION(0x089191DCu, func_089191DC, Word, (Game &game, Ptr<Object_08918B40> 
     }
     if (index == count) {
         result = 1u;
-        put8(game, 0x08CF212Cu, 1u);
+        g_08CF212C = 1u;
     }
     return result;
 }

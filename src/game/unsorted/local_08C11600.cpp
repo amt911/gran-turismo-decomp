@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CA8.hpp"
+#include "gt/globals/08CCF.hpp"
 #include "gt/types/089D.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/08C1.hpp"
@@ -45,7 +47,7 @@ GT_FUNCTION(0x08C11600u, func_08C11600, Void, (Game &game, Ptr<Object_08BE6244> 
         if (end != 0u) {
                            Ptr<Object_08C11600_source> source = end - 0x60u;
                            copy_element_head(game, end, source);
-                           end->f0[0u].f0 = 0x08CCFF88u;
+                           end->f0[0u].f0 = methods_08CCFF88;
                            func_0896418C(game, end + 0x20u, source + 0x20u);
                            end->f0[0u].f30 = source->f30;
                            func_0896418C(game, end + 0x40u, source + 0x40u);
@@ -54,7 +56,7 @@ GT_FUNCTION(0x08C11600u, func_08C11600, Void, (Game &game, Ptr<Object_08BE6244> 
         self->f4 = (end != 0u ? u32(self->f4) : 0u) + 0x60u;
         {
             copy_element_head(game, temporary, value);
-            temporary->f0[0u].f0 = 0x08CCFF88u;
+            temporary->f0[0u].f0 = methods_08CCFF88;
             func_0896418C(game, temporary + 0x20u, value + 0x20u);
             temporary->f0[0u].f30 = value->f30;
             func_0896418C(game, temporary + 0x40u, value + 0x40u);
@@ -94,14 +96,14 @@ GT_FUNCTION(0x08C11600u, func_08C11600, Void, (Game &game, Ptr<Object_08BE6244> 
                 position->f50 = temporary->f0[0u].f50;
             }
         }
-        temporary->f0[0u].f0 = 0x08CCFF88u;
+        temporary->f0[0u].f0 = methods_08CCFF88;
         func_089D6684(game, address_of(temporary->f0[0u].f0));
         return;
     }
     const Ptr<Object_08BE59D4> begin = pointer_cast<Object_08BE59D4>(self->f0);
     const Ptr<Object_089D76A8> end = pointer_cast<Object_089D76A8>(self->f4);
     const s32 size = static_cast<s32>(static_cast<u32>(static_cast<s32>((end - begin)) >> 5) * 0xAAAAAAABu);
-    if (size == 0x02AAAAAA) (void)func_08B5ADDC(game, 0x08CA8F14u);
+    if (size == 0x02AAAAAA) (void)func_08B5ADDC(game, text_08CA8F14);
     const u32 grown = size == 0 ? 1u : static_cast<u32>(size) << 1;
     const u32 bytes = grown < static_cast<u32>(size) ? 0xFFFFFFC0u : (grown << 7) - (grown << 5);
     put(game, at(0x70u), bytes);
@@ -109,7 +111,7 @@ GT_FUNCTION(0x08C11600u, func_08C11600, Void, (Game &game, Ptr<Object_08BE6244> 
     const Ptr<Object_089D76A8> fresh = func_08BE7BDC(game, self->f0, position, pointer_cast<Object_089D76A8>(block));
     if (fresh != 0u) {
                          copy_element_head(game, fresh, value);
-                         fresh->f0[0u].f0 = 0x08CCFF88u;
+                         fresh->f0[0u].f0 = methods_08CCFF88;
                          func_0896418C(game, fresh + 0x20u, value + 0x20u);
                          fresh->f0[0u].f30 = value->f30;
                          func_0896418C(game, fresh + 0x40u, value + 0x40u);

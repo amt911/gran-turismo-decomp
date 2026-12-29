@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 089312B0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA1.hpp"
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08CDD.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0893.hpp"
@@ -97,8 +100,8 @@ GT_FUNCTION(0x08936944u, func_08936944, Void, (Game &game, Ptr<Object_089364AC> 
     GT_FRAME(0x30u);
     u32 candidate = 0xFFFFFFFFu;
     for (u32 index = 0u; index < 9u; ++index) {
-        const Ptr<u8> entry = word(game, 0x08CDDE0Cu + index * 4u);
-        if (gt_libc_strcmp(game, 0x08CA1F38u, entry) == 0u) candidate = index;
+        const Ptr<u8> entry = table_08CDDE0C[index];
+        if (gt_libc_strcmp(game, text_08CA1F38, entry) == 0u) candidate = index;
         if (gt_libc_strcmp(game, key, entry) == 0u) {
             self->f8 = index;
             return;
@@ -115,15 +118,15 @@ GT_FUNCTION(0x08937460u, func_08937460, Word, (Game &game, Ptr<Object_089364AC> 
     func_08937B44(game, first);
     self->f1EC = first;
     func_08B7BB6C(game, address_of(local_0), self + 0xCu);
-    func_08B7B9AC(game, &local_0, 0x08CA220Cu);
+    func_08B7B9AC(game, &local_0, text_08CA220C);
     const u32 first_size = func_08937BFC(game, self->f1EC, address_of(local_0));
     func_08B7BB6C(game, address_of(local_0), self + 0xCu);
-    func_08B7B9AC(game, &local_0, word(game, 0x08CDDE0Cu + self->f8 * 4u));
+    func_08B7B9AC(game, &local_0, table_08CDDE0C[self->f8]);
     const Ptr<Object_08937B28> second = static_cast<u32>(func_08B62344(game, 0xCu));
     func_08937B44(game, second);
     self->f1F0 = second;
-    func_08B7B9AC(game, &local_0, 0x08CA21D8u);
-    const u32 third = func_089372C8(game, self, self + 0xCu, 0x08CA21D8u);
+    func_08B7B9AC(game, &local_0, text_08CA21D8);
+    const u32 third = func_089372C8(game, self, self + 0xCu, text_08CA21D8);
     const u32 scaled = func_08937AFC(game, 0x10u, third);
     const u32 answer = func_08937CA0(game, pointer_cast<Object_08937CA0>(self->f1F0), address_of(local_0), scaled, third);
     return first_size + answer;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A4EE1C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDF.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/08A7.hpp"
@@ -66,14 +67,14 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> 
     const Ptr<Object_08A4EE1C_row> row = address_of(self->f90);
     if ((self->f58 & 0x300u) == 0x200u && row->f0 != 0u) {
         bool reset = false;
-        if (func_08C1CCD0(game, 0x08CDF4A8u, 0x08CDF4F0u, address_of(row->f0)) == 0u && row->f4 != 0u) {
-            reset = func_08C1CCD0(game, 0x08CDF4A8u, 0x08CDF4F0u, address_of(info->f0)) != 0u || info->f4 == 0u;
+        if (func_08C1CCD0(game, table_08CDF4A8, table_08CDF4F0, address_of(row->f0)) == 0u && row->f4 != 0u) {
+            reset = func_08C1CCD0(game, table_08CDF4A8, table_08CDF4F0, address_of(info->f0)) != 0u || info->f4 == 0u;
         } else {
-            const u32 found = func_08C1CCD0(game, 0x08CDF4A8u, 0x08CDF4F0u, address_of(info->f0));
+            const u32 found = func_08C1CCD0(game, table_08CDF4A8, table_08CDF4F0, address_of(info->f0));
             if (found == 0u && info->f4 != 0u) {
                 self->fA0 = 0.0f;
             } else {
-                reset = func_08C1CCD0(game, 0x08CDF4F0u, 0x08CDF56Cu, address_of(row->f0)) != 0u;
+                reset = func_08C1CCD0(game, table_08CDF4F0, &g_08CDF56C, address_of(row->f0)) != 0u;
             }
         }
         if (reset) func_08A4E6F4(game, self, 0u, flag);
@@ -120,11 +121,11 @@ GT_FUNCTION(0x08A4EE1Cu, func_08A4EE1C, Word, (Game &game, Ptr<Object_08A4CDD8> 
     const float step = psp_mul(cell, scale_x);
     const float next_x = step + self->f28;
     if (limit <= next_x && (mode & 0x300u) == 0x200u) {
-        if (func_08C1CCD0(game, 0x08CDF4A8u, 0x08CDF4F0u, address_of(info->f0)) != 0u) {
+        if (func_08C1CCD0(game, table_08CDF4A8, table_08CDF4F0, address_of(info->f0)) != 0u) {
             func_08A4EE08(game, self, flag);
         } else {
             local_4.f0 = self->f70;
-            if (func_08C1CD74(game, 0x08CDF4F0u, 0x08CDF56Cu, &local_4.f0) != 0u) {
+            if (func_08C1CD74(game, table_08CDF4F0, &g_08CDF56C, &local_4.f0) != 0u) {
                 func_08A4E6F4(game, self, 1u, flag);
             }
         }

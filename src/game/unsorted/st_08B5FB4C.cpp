@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08B5FB4C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDC.hpp"
+#include "gt/globals/08CE0.hpp"
+#include "gt/globals/08D72.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/types/shared.hpp"
@@ -159,25 +162,25 @@ GT_FUNCTION(0x08B61A08u, func_08B61A08, Word, (Game &game, u32 self)) {
 // at 0x08D721B0 is set), clamps the signed word at 0x08CE0E04 to 0, and returns 0x08CE0000.
 GT_FUNCTION(0x08B62038u, func_08B62038, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (s8_at(game, 0x08D721B0u) == 0) {
+    if (g_08D721B0 == 0) {
         const u32 handle = call_address(game, 0x08C7A888u, {}).v0;
-        const s32 counter = static_cast<s8>(u8_at(game, 0x08D721B1u) + 1u);
-        put8(game, 0x08D721B1u, static_cast<u32>(counter));
+        const s32 counter = static_cast<s8>(g_08D721B1 + 1u);
+        g_08D721B1 = static_cast<u32>(counter);
         if (counter == 1) {
             call_address(game, 0x08C7A8A8u, {handle});
             func_08B6202C(game);
-            put8(game, 0x08D721B0u, static_cast<u32>(counter));
+            g_08D721B0 = static_cast<u32>(counter);
         } else {
             call_address(game, 0x08C7A8A8u, {handle});
-            while (s8_at(game, 0x08D721B0u) == 0) {
+            while (g_08D721B0 == 0) {
                 call_address(game, 0x08C7A988u, {0x64u});
-                if (s8_at(game, 0x08D721B0u) != 0) break;
+                if (g_08D721B0 != 0) break;
                 call_address(game, 0x08C7A988u, {0x64u});
             }
         }
     }
-    const u32 value = word(game, 0x08CE0E04u);
-    put(game, 0x08CE0E04u, signed_of(value) < 0 ? 0u : value);
+    const u32 value = g_08CE0E04;
+    g_08CE0E04 = signed_of(value) < 0 ? 0u : value;
     return 0x08CE0000u;
 }
 
@@ -247,7 +250,7 @@ GT_FUNCTION(0x08B64CD0u, func_08B64CD0, Void, (Game &game, Ptr<Object_08B64CD0> 
     GT_FRAME(0x10u);
     const u32 enabled = (handle_in != 0u && flag != 0u) ? 1u : 0u;
     self->f4 = a3 != 0u ? 1u : 0u;
-    self->f0 = 0x08CDC170u;
+    self->f0 = methods_08CDC170;
     self->fC = enabled;
     self->f10 = 0u;
     self->f14 = 0u;

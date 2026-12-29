@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08AB0788 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB3.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08AB.hpp"
 #include "gt/functions/08A5.hpp"
@@ -57,10 +60,10 @@ GT_FUNCTION(0x08AB4248u, func_08AB4248, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, 0x08CB3DA8u, frame.at(1u));
+    func_08B85EB8(game, text, text_08CB3DA8, frame.at(1u));
     call_pointer(game, method, {object, text});
     const u32 header = word(game, text) - 0xCu;
-    if (header != 0x08D74FD0u) {
+    if (header != &g_08D74FD0) {
         const u32 header_hold = header;
         if (signed_of(func_08B60804(game, word(game, text) - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, header_hold);
@@ -71,12 +74,12 @@ GT_FUNCTION(0x08AB4248u, func_08AB4248, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, 0x08CF6F14u, 0x08AB4910u);
-    func_08B8A004(game, object, 0x08CF6F24u, 0x08AB45B4u);
-    func_08B87108(game, object, 0x08CB3DB0u, 0x08AB44C0u);
-    func_08B8A004(game, object, 0x08CF6F34u, 0x08AB44C0u);
-    func_08B87108(game, object, 0x08CB3DB8u, 0x08AB43B4u);
-    return func_08B8D51C(game, object, 0x08CB3DC0u, 0x08AB4000u, 0u);
+    func_08B8850C(game, object, &g_08CF6F14, 0x08AB4910u);
+    func_08B8A004(game, object, table_08CF6F24, 0x08AB45B4u);
+    func_08B87108(game, object, text_08CB3DB0, 0x08AB44C0u);
+    func_08B8A004(game, object, table_08CF6F34, 0x08AB44C0u);
+    func_08B87108(game, object, text_08CB3DB8, 0x08AB43B4u);
+    return func_08B8D51C(game, object, text_08CB3DC0, 0x08AB4000u, 0u);
 }
 
 // object: if object and *object are set, calls the virtual slot +0x1C of *object with it and returns its answer;

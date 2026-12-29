@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08A6B418 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CCD.hpp"
+#include "gt/globals/08CD2.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
@@ -24,7 +28,7 @@ namespace {
 // Drops one reference on the reference-counted text whose header is 0xC bytes before `data`; the shared empty string
 // (0x08D74FD0) is never counted. v0 is the empty string's header address when nothing was called.
 static void release_text_373(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    constexpr u32 kEmptyString = 0x08D74FD0u;
+    constexpr u32 kEmptyString = &g_08D74FD0;
     const u32 header = data - 0xCu;
     give(ctx, kEmptyString);
     if (header == kEmptyString) return;
@@ -47,11 +51,11 @@ using namespace st_08A6B418;
 // 0x08B60804 / 0x08B8542C unless it is the list head 0x08D74FD0), then 0x08A72308(self) and frees self (0x24 bytes).
 GT_FUNCTION(0x08A6B418u, func_08A6B418, Void, (Game &game, Ptr<Object_08A6ACEC> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CD2338u;
+    self->f0 = methods_08CD2338;
     func_08A6AFBC(game, self);
     const u32 link = self->f1C;
     const u32 node = link - 0xCu;
-    if (node != 0x08D74FD0u) {
+    if (node != &g_08D74FD0) {
         if (signed_of(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, node);
         }
@@ -142,10 +146,10 @@ GT_FUNCTION(0x08A7051Cu, func_08A7051C, Word, (Game &game, u32 target, u32 name,
 // list head), destroys self+0x14, runs 0x08A780B0(self) and frees self (0x1C bytes).
 GT_FUNCTION(0x08A70940u, func_08A70940, Void, (Game &game, Ptr<Object_08A70940> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CCD860u;
+    self->f0 = methods_08CCD860;
     const u32 link = self->f18;
     const u32 node = link - 0xCu;
-    if (node != 0x08D74FD0u) {
+    if (node != &g_08D74FD0) {
         if (signed_of(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, node);
         }
@@ -161,8 +165,8 @@ GT_FUNCTION(0x08A709CCu, func_08A709CC, Word, (Game &game, Ptr<Object_08A70940> 
     GT_FRAME(0x20u);
     const u32 link = self->f18;
     const u32 node = link - 0xCu;
-    self->f0 = 0x08CCD860u;
-    if (node != 0x08D74FD0u) {
+    self->f0 = methods_08CCD860;
+    if (node != &g_08D74FD0) {
         if (signed_of(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, node);
         }
@@ -179,7 +183,7 @@ GT_FUNCTION(0x08A71214u, func_08A71214, Word, (Game &game, Ptr<Object_08A71214> 
     const Ptr<Object_08A71214_slot> slot = address_of(self->f14);
     const u32 object = slot->f0;
     if (object != 0u) call_virtual(game, object, 0x11Cu, {object});
-    func_08A71E18(game, &local_0, 0x08CF6ED8u);
+    func_08A71E18(game, &local_0, &g_08CF6ED8);
     if (slot != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), local_0);
     gt_core_holder_destroy(game, &local_0);
     return func_08C24A70(game, address_of(self->f18), self->f18.f0, self->f18.f4);
@@ -215,7 +219,7 @@ GT_FUNCTION(0x08A71294u, func_08A71294, Word, (Game &game, u32 target, u32 name,
 // the array at self+0x18 when set, destroys self+0x14, runs 0x08A780B0(self) and frees self (0x24 bytes).
 GT_FUNCTION(0x08A7161Cu, func_08A7161C, Void, (Game &game, Ptr<Object_08A7161C> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CCD748u;
+    self->f0 = methods_08CCD748;
     func_08C249F8(game, self->f18, self->f1C);
     const u32 first = self->f18;
     if (first != 0u) func_08A5BC54(game, first);

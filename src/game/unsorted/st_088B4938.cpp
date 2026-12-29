@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088B4938 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C89.hpp"
 #include "gt/types/088B.hpp"
 #include "gt/types/088C.hpp"
 #include "gt/types/shared.hpp"
@@ -61,7 +62,7 @@ GT_FUNCTION(0x088BAE08u, func_088BAE08, Void, (Game &game, Ptr<Object_088BAE08> 
     // A zero byte takes the default of the table at 0x08C89DC0.
     for (u32 i = 0u; i < 3u; ++i) {
         u32 value = record[i + 39u];
-        if (value == 0u) value = u8_at(game, 0x08C89DC0u + i);
+        if (value == 0u) value = table_08C89DC0[i];
         object->f88[i] = static_cast<float>(value);
     }
 

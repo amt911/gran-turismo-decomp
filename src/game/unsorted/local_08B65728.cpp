@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB5.hpp"
+#include "gt/globals/08CB6.hpp"
 #include "gt/types/08B6.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
@@ -24,16 +26,16 @@ GT_FUNCTION(0x08B65728u, func_08B65728, Word, (Game &game, Ptr<Object_08B65728> 
             const u32 thrown = state & self->f10;
             self->f14 = state;
             if (thrown != 0u) {
-                func_08B5AA30(game, 0x08CB5BA8u);
-                func_08B62198(game, 0x08CB5BA8u);
+                func_08B5AA30(game, text_08CB5BA8);
+                func_08B62198(game, text_08CB5BA8);
                 const u32 state2 = self->f14 | 1u;
                 const u32 thrown2 = state2 & self->f10;
                 self->f14 = state2;
                 if (thrown2 != 0u) {
-                    func_08B5AA30(game, 0x08CB5B7Cu);
+                    func_08B5AA30(game, text_08CB5B7C);
                     func_08B62260(game);
-                    const u64 result = func_08B75710(game, 0x08CB5B7Cu);
-                    func_08B658FC(game, 0x08CB5B7Cu);
+                    const u64 result = func_08B75710(game, text_08CB5B7C);
+                    func_08B658FC(game, pointer_cast<Object_08B658FC>(text_08CB5B7C));
                     return static_cast<u32>(result);
                 }
                 if (flag_byte != 0u) self->f20 = 0u;
@@ -88,10 +90,10 @@ GT_FUNCTION(0x08B6E74Cu, func_08B6E74C, DoubleWord, (Game &game, u32 low, u32 hi
     s32 exponent = static_cast<s32>((high >> 20) & 0x7FFu);
     if (exponent == 0) {
         if (((high & 0x7FFFFFFFu) | low) == 0u) return pair(low, high);
-        multiply(low, high, word(game, 0x08CB68E0u), word(game, 0x08CB68E4u));
+        multiply(low, high, g_08CB68E0, g_08CB68E4);
         exponent = static_cast<s32>((high >> 20) & 0x7FFu) - 54;
         if (signed_of(n) < static_cast<s32>(0xFFFF3CB0u)) {
-            multiply(low, high, word(game, 0x08CB68E8u), word(game, 0x08CB68ECu));
+            multiply(low, high, g_08CB68E8, g_08CB68EC);
             return pair(low, high);
         }
     }
@@ -100,18 +102,18 @@ GT_FUNCTION(0x08B6E74Cu, func_08B6E74C, DoubleWord, (Game &game, u32 low, u32 hi
     }
     exponent += signed_of(n);
     if (!(exponent < 2047)) {
-        return scaled(word(game, 0x08CB68F0u), word(game, 0x08CB68F4u));
+        return scaled(g_08CB68F0, g_08CB68F4);
     }
     if (exponent > 0) {
         return pair(low, (high & ~0x7FF00000u) | (static_cast<u32>(exponent) << 20));
     }
     if (exponent < -53) {
         if (static_cast<s32>(0xC350u) < signed_of(n)) {
-            return scaled(word(game, 0x08CB68F0u), word(game, 0x08CB68F4u));
+            return scaled(g_08CB68F0, g_08CB68F4);
         }
-        return scaled(word(game, 0x08CB68E8u), word(game, 0x08CB68ECu));
+        return scaled(g_08CB68E8, g_08CB68EC);
     }
-    multiply(low, (high & ~0x7FF00000u) | (static_cast<u32>(exponent + 54) << 20), word(game, 0x08CB68F8u), word(game, 0x08CB68FCu));
+    multiply(low, (high & ~0x7FF00000u) | (static_cast<u32>(exponent + 54) << 20), g_08CB68F8, g_08CB68FC);
     return pair(low, high);
 }
 

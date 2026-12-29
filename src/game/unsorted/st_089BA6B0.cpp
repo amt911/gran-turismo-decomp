@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 089BA6B0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08CF4.hpp"
+#include "gt/globals/08CF6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/089B.hpp"
 #include "gt/types/shared.hpp"
@@ -39,7 +43,7 @@ GT_FUNCTION(0x089BA91Cu, func_089BA91C, Word, (Game &game)) {
 
 // Whether object (a0) +0x58 differs from the word at 0x08CF6FDC.
 GT_FUNCTION(0x089BAF28u, func_089BAF28, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    const u32 stored = word(game, 0x08CF6FDCu);
+    const u32 stored = g_08CF6FDC;
     const Ptr<Object_089BAF28_field> field = object->f58;
     return (field ^ stored) != 0u ? 1u : 0u;
 }
@@ -59,7 +63,7 @@ GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> 
         if (model == 0u) return;
         if (model->f4 == 0u) return;
         GT_LOCAL(u32, key, 0x20u);
-        func_08A6972C(game, &key, 0x08CF6F10u);
+        func_08A6972C(game, &key, &g_08CF6F10);
         const Ptr<Object_089BC7E4_entry> found = func_08BFE7D0(game, map, &key);
         Ptr<Object_089BC7E4_entry> entry = found;
         bool insert = found == map + 4u;
@@ -92,7 +96,7 @@ GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> 
 
     // The first string of the list against the literal.
     const u32 literal = frame.at(8u);
-    func_08B85EB8(game, literal, 0x08CA5D44u, frame.at(3u));
+    func_08B85EB8(game, literal, text_08CA5D44, frame.at(3u));
     const Ptr<Object_08838DA8_1> ours = word(game, literal);
     const Ptr<Object_08838DA8_1> theirs = first->f0.f8;
     const u32 their_length = word(game, theirs - 0xCu);
@@ -104,7 +108,7 @@ GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> 
     const u32 compared = gt_libc_memcmp(game, theirs, ours, shortest->f0);
     if (compared != 0u) order = static_cast<s32>(compared);
     const u32 string_block = ours - 0xCu;
-    if (string_block != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, ours - 4u, 0xFFFFFFFFu)) <= 0)
+    if (string_block != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, ours - 4u, 0xFFFFFFFFu)) <= 0)
         func_08B8542C(game, string_block);
     if (order != 0) return;
 
@@ -115,7 +119,7 @@ GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> 
     func_08B5C094(game, pointer_cast<Object_08B5C094>(head));
     const Ptr<Object_08838DA8_1> head_string = head->f0.f8;
     const u32 head_block = head_string - 0xCu;
-    if (head_block != 0x08D74FD0u && static_cast<s32>(func_08B60804(game, head_string - 4u, 0xFFFFFFFFu)) <= 0)
+    if (head_block != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, head_string - 4u, 0xFFFFFFFFu)) <= 0)
         func_08B8542C(game, head_block);
     func_08A5BC54(game, head);
 
@@ -127,21 +131,21 @@ GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> 
     call_pointer(game, method, {target, context, map, list});
 
     GT_LOCAL(u32, added, 0x10u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&added), 0x08CA5D44u, frame.at(4u));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&added), text_08CA5D44, frame.at(4u));
     const Ptr<Object_089BC7E4_first> position = list->f0;
     const u32 node = func_08A5BC20(game, 0x0Cu, 4u);
     if (node + 8u != 0u) func_08B88F44(game, node + 8u, &added);
     func_08B5C078(game, node, address_of(position->f0));
     const u32 added_string = added;
     const u32 added_block = added_string - 0xCu;
-    if (added_block == 0x08D74FD0u) return;
+    if (added_block == &g_08D74FD0) return;
     if (static_cast<s32>(func_08B60804(game, added_string - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, added_block);
 }
 
 // Tail call 0x089BE4BC(word at 0x08CF4CE4), with v0 = 0x08CF0000.
 GT_FUNCTION(0x089BE7E4u, func_089BE7E4, Word, (Game &game)) {
-    return func_089BE4BC(game, word(game, 0x08CF4CE4u));
+    return func_089BE4BC(game, g_08CF4CE4);
 }
 
 // Stores value (a1) at object+0x2A8 and tail-calls 0x08B7BB6C(object+0x268, a2).
@@ -157,7 +161,7 @@ GT_FUNCTION(0x089BEA08u, func_089BEA08, Word, (Game &game)) {
 
 // Tail call 0x089C09AC(word at 0x08CF4D74), with v0 = 0x08CF0000.
 GT_FUNCTION(0x089C0D9Cu, func_089C0D9C, Word, (Game &game)) {
-    return func_089C09AC(game, word(game, 0x08CF4D74u));
+    return func_089C09AC(game, g_08CF4D74);
 }
 
 } // namespace gt::game

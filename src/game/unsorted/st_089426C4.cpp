@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089426C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CDE.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/0894.hpp"
 #include "gt/types/shared.hpp"
@@ -36,9 +37,9 @@ using namespace st_089426C4;
 // Builds a car's physics state (argument 0) from its parameter record (argument 1): geometry, suspension, engine and gear
 // data, then finds the top speed. Argument 3 is handed to the sub-builders, t1 is the engine data, t2 goes to the torque helpers.
 GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, Ptr<Object_0893C2C0> rec, u32, u32 option, u32, Ptr<Object_089426C4_5> engine_data, u32 torque_mode)) {
-    constexpr Ptr<Object_089426C4_settings> settings = 0x08CDE508u;
-    constexpr Ptr<u8> axle_shares = 0x08CDE050u;
-    constexpr Ptr<u8> slip_override = 0x08CDE04Cu;
+    constexpr Ptr<Object_089426C4_settings> settings = pointer_cast<Object_089426C4_settings>(&g_08CDE508);
+    constexpr Ptr<u8> axle_shares = table_08CDE050;
+    constexpr Ptr<u8> slip_override = table_08CDE04C;
 
     GT_FRAME(0x1C0u);
     GT_LOCAL(float, local_0, 0u);

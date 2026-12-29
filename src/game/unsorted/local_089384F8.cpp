@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C9F.hpp"
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08CF4.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/0894.hpp"
@@ -35,7 +38,7 @@ u32 keyed_node(Game &game, u32 self, u32 key, u32 offset) {
 // Constructor: stores the table 0x08CC67E8, builds the member at +0x28 and clears the fields (+8 is -1). Returns -1.
 GT_FUNCTION(0x089384F8u, func_089384F8, Word, (Game &game, Ptr<Object_089382B0> self)) {
     GT_FRAME(0x10u);
-    self->f0 = 0x08CC67E8u;
+    self->f0 = methods_08CC67E8;
     func_08939FA4(game, address_of(self->f28));
     self->f8 = 0xFFFFFFFFu;
     self->f24 = 0u;
@@ -62,12 +65,12 @@ GT_FUNCTION(0x08956650u, func_08956650, Float, (Game &game, Ptr<Car> self, u32 i
 
 // The node at +0x144 of `self`, read under the lock 0x08CF442C.
 GT_FUNCTION(0x0899360Cu, func_0899360C, Word, (Game &game, u32 self)) {
-    return keyed_node(game, self, 0x08CF442Cu, 0x144u);
+    return keyed_node(game, self, &g_08CF442C, 0x144u);
 }
 
 // The node at +0x138 of `self`, read under the lock 0x08CF45FC.
 GT_FUNCTION(0x08999970u, func_08999970, Word, (Game &game, u32 self)) {
-    return keyed_node(game, self, 0x08CF45FCu, 0x138u);
+    return keyed_node(game, self, &g_08CF45FC, 0x138u);
 }
 
 // std::string-style append of `count` copies of `character`: `self`->+0 is the data pointer, the word at -0xC of it its capacity.
@@ -75,7 +78,7 @@ GT_FUNCTION(0x08999970u, func_08999970, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x08B99E48u, func_08B99E48, Void, (Game &game, Ptr<u32> self, u32 count, u32 character)) {
     GT_FRAME(0x10u);
     const u32 capacity = word(game, *self - 0xCu);
-    if (count > 0x3FFFFFFCu) func_08B5ADDC(game, 0x08C9FFE4u);
+    if (count > 0x3FFFFFFCu) func_08B5ADDC(game, text_08C9FFE4);
     if (capacity < count) {
         const u32 signed_character = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
         frame.close();

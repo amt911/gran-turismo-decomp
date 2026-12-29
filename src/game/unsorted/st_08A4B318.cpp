@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A4B318 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CAE.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08B2.hpp"
 #include "gt/types/08A4.hpp"
 #include "gt/types/shared.hpp"
@@ -21,7 +23,7 @@ namespace {
 
 // Hands `object` back after calling the release-build null check when it is null.
 static u32 checked_object_092(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {0x08CAED38u});
+    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CAED38});
     return object;
 }
 
@@ -34,7 +36,7 @@ static void move_holder_092(Runtime &rt, AllegrexContext &ctx, u32 out, u32 temp
 
 // Drops one use of the string whose characters are at `text` (header 0xC bytes before); the shared empty one is left alone.
 static void release_text_092(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 empty_header = 0x08D74FD0u;
+    constexpr u32 empty_header = &g_08D74FD0;
     const u32 header = text - 0xCu;
     give(ctx, empty_header);
     if (header == empty_header) return;

@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBF.hpp"
+#include "gt/globals/08CC6.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0890.hpp"
 #include "gt/types/0897.hpp"
 #include "gt/types/08BD.hpp"
@@ -23,7 +26,7 @@ namespace {
 // Drops one reference to a counted string (the text is at `data`); the last one frees its cell.
 void release_text(Game &game, u32 data) {
     const u32 cell = data - 0xCu;
-    if (cell == 0x08D74FD0u) return;  // the shared empty string
+    if (cell == &g_08D74FD0) return;  // the shared empty string
     if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08B8542C(game, cell);
 }
@@ -54,7 +57,7 @@ GT_FUNCTION(0x08975088u, func_08975088, Void, (Game &game, Ptr<Object_0896BF44> 
 // the pair at +0x34 / +0x38. Ends with the base vtable 0x08CBF488 in `self`, which is also the result.
 GT_FUNCTION(0x08BE2D10u, func_08BE2D10, Word, (Game &game, Ptr<Object_08BE0668> self)) {
     GT_FRAME(0x20u);
-    self->f0 = 0x08CC6910u;
+    self->f0 = methods_08CC6910;
     const Ptr<Object_0890A188_user> object = self->f10;
     func_08B34888(game, address_of(object->f0));
     if (object->f0.f2C.f0 == 0u) {
@@ -86,8 +89,8 @@ GT_FUNCTION(0x08BE2D10u, func_08BE2D10, Word, (Game &game, Ptr<Object_08BE0668> 
         if (pending != 0u) call_virtual(game, pending, 8u, {pending});
         if (pending_owner != 0u) call_virtual(game, pending_owner, 0u, {pending_owner, pending});
     }
-    self->f0 = 0x08CBF488u;
-    return 0x08CBF488u;
+    self->f0 = methods_08CBF488;
+    return methods_08CBF488;
 }
 
 } // namespace gt::game

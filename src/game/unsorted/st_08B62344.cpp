@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B62344 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -25,7 +26,7 @@ void func_08C769D8(Runtime &rt, AllegrexContext &ctx) {
         const u32 data = word(rt, slot);
         const u32 size = word(rt, data - 0xCu);
         if (size < offset) {
-            call(rt, ctx, 0x08B5AEDCu, {0x08CB594Cu, slot, offset, count, extra});
+            call(rt, ctx, 0x08B5AEDCu, {text_08CB594C, slot, offset, count, extra});
             call(rt, ctx, 0x08C76A38u, {});
             put(rt, frame->at(0u), out);
             put(rt, frame->at(4u), 0x08C76A38u);

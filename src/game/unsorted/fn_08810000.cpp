@@ -1,4 +1,5 @@
 // Functions from 08810000 on, in address order.
+#include "gt/globals/08CE2.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/shared.hpp"
@@ -26,7 +27,7 @@ using namespace structured;
 GT_FUNCTION(0x08810010u, func_08810010, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<Object_0880E024_1> object, u32 value)) {
     GT_FRAME(0x40u);
     if (object == 0u) return;
-    constexpr u32 kBlank = 0x08CE29F0u;
+    constexpr u32 kBlank = &g_08CE29F0;
     const Ptr<Object_08810010_entries> entries = address_of(self->f218);
     const auto entry_of = [&](Ptr<Object_08810010_record> record, u32 index) { return record - ((index - 1u) << 4); };
     const auto blank = [&](u32 slot) {
@@ -118,7 +119,7 @@ GT_FUNCTION(0x088103DCu, func_088103DC, Void, (Game &game, Ptr<Object_0880DBCC> 
             func_0880E024(game, pointer_cast<Object_0880E024>(table), target, 2u, 0x30u, first + 20.0f, 0.0f);
         }
     }
-    Ptr<Vector4> record = 0x08CE29F0u;
+    Ptr<Vector4> record = &g_08CE29F0;
     if (tens != 0) {
         const Ptr<Object_0880E0F8_row> base = table->f0;
         const u32 first = truncated_word(base->f0[0u].z);
@@ -150,7 +151,7 @@ GT_FUNCTION(0x088103DCu, func_088103DC, Void, (Game &game, Ptr<Object_0880DBCC> 
         const u32 units_offset = (static_cast<u32>(limit) - (units_first - 1u)) * 16u;
         const Ptr<Vector4> units_record = units_base + units_offset + 0x300u;
         func_089DB078(game, target, 6u, units_record->x, units_record->y, units_record->z, units_record->w);
-        const Ptr<Vector4> blank = 0x08CE29F0u;
+        const Ptr<Vector4> blank = &g_08CE29F0;
         frame.close();
         return func_089DB078(game, target, 8u, blank->x, blank->y, blank->z, blank->w);
     }
@@ -254,7 +255,7 @@ GT_FUNCTION(0x08811684u, func_08811684, Void, (Game &game, Ptr<Object_08811684> 
         if (value == 0) sign_x = 2.0f;
         {
             const s32 tens = value % 10;
-            Ptr<Vector4> record = 0x08CE29F0u;
+            Ptr<Vector4> record = &g_08CE29F0;
             if (tens != 0) record = record_of(static_cast<u32>(tens), first_code()) + 0x300u;
             glyph(0xCu, record);
         }
@@ -427,7 +428,7 @@ GT_FUNCTION(0x08813044u, func_08813044, Void, (Game &game, Ptr<Object_08813044> 
         for (u32 index = 2u; index != 0x10u; index += 2u) {
             n = n / 10u;
             u32 record;
-            if (n == 0u) record = 0x08CE29F0u;
+            if (n == 0u) record = &g_08CE29F0;
             else record = row_of(list->f0, n % 10u);
             func_089DB078(game, window, index, Ptr<Vector4>(record)->x, Ptr<Vector4>(record)->y, Ptr<Vector4>(record)->z, Ptr<Vector4>(record)->w);
         }

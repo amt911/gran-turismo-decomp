@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 088EC56C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08C89.hpp"
+#include "gt/globals/08CC3.hpp"
+#include "gt/globals/08D75.hpp"
+#include "gt/globals/08D76.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/088E.hpp"
@@ -53,7 +57,7 @@ using namespace st_088EC56C;
 static u32 construct_041(Game &game, u32 self) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB8760_2, local_0, 0u);
-    put(game, self, 0x08CC3A50u);
+    put(game, self, methods_08CC3A50);
     put(game, self + 0x1Cu, 0u);
     for (u32 offset = 8u; offset <= 0x18u; offset += 4u) put(game, self + offset, 0u);
     put(game, self + 4u, 0u);
@@ -75,12 +79,12 @@ static u32 construct_041(Game &game, u32 self) {
     func_088F0EF4(game, second);
     put(game, block + 8u, second);
 
-    constexpr u32 guard = 0x08D75FF8u;
-    constexpr u32 shared = 0x08D76000u;
+    constexpr u32 guard = &g_08D75FF8;
+    constexpr u32 shared = &g_08D76000;
     put(game, self + 0xCCu, block);
     const s32 built = s8_at(game, guard);
     if (built == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
-        put(game, shared, 0x08CC3B00u);
+        put(game, shared, methods_08CC3B00);
         func_08B64494(game, guard);
     }
     put(game, self + 0xD0u, shared);
@@ -143,7 +147,7 @@ GT_FUNCTION(0x088ED758u, func_088ED758, Word, (Game &game, u32 id, u32 message, 
     } else if (message >= 0xFu) {
         return 0u;
     }
-    result = 0x08C89F30u + message * 4u;  // the jump table slot, which message 4 returns
+    result = methods_08C89F30 + message * 4u;  // the jump table slot, which message 4 returns
     const u32 section = self + 0x1C8u;
     switch (message) {
     case 0:

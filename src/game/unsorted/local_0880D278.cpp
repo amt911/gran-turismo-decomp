@@ -1,4 +1,7 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08C98.hpp"
+#include "gt/globals/08CA2.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/0880.hpp"
@@ -89,7 +92,7 @@ GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, 
     u32 answer = 0u;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_8, 8u);
-    constexpr u32 kEmpty = 0x08D74FD0u;
+    constexpr u32 kEmpty = &g_08D74FD0;
     GT_LOCAL(u32, scope, 0x10u);
     GT_LOCAL(u32, text, 0x14u);
     answer = 0u;
@@ -101,7 +104,7 @@ GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, 
         u32 data = text;
         const u32 length = word(game, data - 0xCu);
         const u32 last = length - 1u;
-        if (!(last < length)) func_08B5AEDC(game, 0x08C985B8u);
+        if (!(last < length)) func_08B5AEDC(game, text_08C985B8);
         Ptr<s8> character_at = data + last;
         if (static_cast<s32>(word(game, data - 0xCu + 8u)) >= 0) {
             func_08B88FF8(game, &text);
@@ -113,7 +116,7 @@ GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, 
         if (character == 0x2Fu) {
             // keeps the shared empty representation in place of a copy
         } else {
-            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_8), 0x08C985CCu, frame.at(0x3));
+            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_8), table_08C985CC, frame.at(0x3));
             func_08B89124(game, copy_slot, &text, &local_8);
             func_08B855E0(game, &text, copy_slot);
             release_string(game, word(game, frame.at(0xC)), kEmpty, frame.at(0x2));
@@ -134,12 +137,12 @@ GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, 
 
 // 0x0896F1BC: the query with the text 0x08CA2B00.
 GT_FUNCTION(0x0896F1BCu, func_0896F1BC, Word, (Game &game, Ptr<Object_08968668> self, u32 first_word, Ptr<Object_0896F1BC_2> second_word)) {
-    return query_object(game, self, first_word, second_word, 0x08CA2B00u);
+    return query_object(game, self, first_word, second_word, text_08CA2B00);
 }
 
 // 0x0896F3B4: the query with the text 0x08CA2B10.
 GT_FUNCTION(0x0896F3B4u, func_0896F3B4, Word, (Game &game, Ptr<Object_08968668> self, u32 first_word, u32 second_word)) {
-    return query_object(game, self, first_word, second_word, 0x08CA2B10u);
+    return query_object(game, self, first_word, second_word, text_08CA2B10);
 }
 
 } // namespace gt::game

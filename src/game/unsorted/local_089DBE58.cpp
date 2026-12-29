@@ -1,4 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CBC.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
@@ -29,12 +31,12 @@ void destroy_range(Game &game, u32 first, u32 last, u32 destroy, u32 marker) {
 } // namespace
 
 GT_FUNCTION(0x089DBE58u, func_089DBE58, Word, (Game &game, Ptr<Object_0880E024_1> self)) {
-    constexpr u32 kEmptyStringRep = 0x08D74FD0u;
+    constexpr u32 kEmptyStringRep = &g_08D74FD0;
     constexpr u32 kDestroyFirst = 0x08C06684u;
     constexpr u32 kDestroyOther = 0x08BF0BF0u;
     GT_FRAME(0x30u);
-    self->f0 = 0x08CBC738u;
-    self->f38 = 0x08CBC970u;
+    self->f0 = methods_08CBC738;
+    self->f38 = methods_08CBC970;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);
     const u32 chars = self->f134;

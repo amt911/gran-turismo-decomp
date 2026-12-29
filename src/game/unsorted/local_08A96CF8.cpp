@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08CB2.hpp"
 #include "gt/types/08A9.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A8.hpp"
@@ -108,7 +109,7 @@ GT_FUNCTION(0x08A96CF8u, func_08A96CF8, Word, (Game &game, u32 self, u32 holder,
 }
 
 GT_FUNCTION(0x08A9922Cu, Array_shift, Word, (Game &game, u32 holder, u32 a1)) {
-    return report_value(game, holder, a1, 0x08A98674u, 0x08CB23CCu, 0x08A99050u, Reported::Object, 0u, false);
+    return report_value(game, holder, a1, 0x08A98674u, text_08CB23CC, 0x08A99050u, Reported::Object, 0u, false);
 }
 
 } // namespace gt::game

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089AC618 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CA5.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0898.hpp"
@@ -87,13 +89,13 @@ GT_FUNCTION(0x089AF6A0u, func_089AF6A0, Word, (Game &game, Ptr<Object_08809BB0_1
     func_089C9C34(game, address_of(a));
     const Ptr<Object_089C5D04_1> handle = a;
     if (handle == 0u) gt_core_null_object_check(game);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&t), 0x08CA51DCu, frame.at(1u));
+    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&t), text_08CA51DC, frame.at(1u));
     func_089C5D04(game, &r, handle, address_of(t));
     if (field_b8 != address_of(r)) gt_core_holder_reset(game, field_b8, r);
     gt_core_holder_destroy(game, &r);
     {
         const u32 block = t;
-        if (block - 0xCu != 0x08D74FD0u &&
+        if (block - 0xCu != &g_08D74FD0 &&
             static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08B8542C(game, block - 0xCu);
         }
@@ -102,7 +104,7 @@ GT_FUNCTION(0x089AF6A0u, func_089AF6A0, Word, (Game &game, Ptr<Object_08809BB0_1
     func_089A5CF0(game, address_of(b));
     const u32 owner = self->fB8;
     if (owner == 0u) gt_core_null_object_check(game);
-    func_08A69B3C(game, &n1, 0x08CA51ECu);
+    func_08A69B3C(game, &n1, text_08CA51EC);
     func_08A7BFD0(game, owner, address_of(b), address_of(n1));
     func_08A69D68(game, &n1.f0);
 
@@ -110,7 +112,7 @@ GT_FUNCTION(0x089AF6A0u, func_089AF6A0, Word, (Game &game, Ptr<Object_08809BB0_1
     func_089E2350(game, address_of(c));
     const u32 target = b;
     if (target == 0u) gt_core_null_object_check(game);
-    func_08A69B3C(game, &n2, 0x08CA51F8u);
+    func_08A69B3C(game, &n2, text_08CA51F8);
     func_08A7BFD0(game, target, address_of(c), address_of(n2));
     func_08A69D68(game, &n2.f0);
 

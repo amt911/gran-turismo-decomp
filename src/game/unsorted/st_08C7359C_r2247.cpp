@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C7359C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB5.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -20,7 +21,7 @@ void func_08C7359C(Runtime &rt, AllegrexContext &ctx) {
         return;
     }
     give(ctx, 0u);
-    call(rt, ctx, 0x08B5AEDCu, {0x08CB581Cu});
+    call(rt, ctx, 0x08B5AEDCu, {text_08CB581C});
     call(rt, ctx, 0x08C735D0u);  // no epilogue: falls into the next function
     frame.release();             // and sp stays lowered
 }

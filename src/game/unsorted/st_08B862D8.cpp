@@ -1,4 +1,8 @@
 // Structured rewrites of functions from 08B862D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08CB7.hpp"
+#include "gt/globals/08CB8.hpp"
+#include "gt/globals/08CBA.hpp"
+#include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/089A.hpp"
@@ -29,8 +33,8 @@ GT_FUNCTION(0x08B862D8u, func_08B862D8, Word, (Game &game, Ptr<Object_08A89B20> 
     GT_FRAME(0x20u);
     const u32 data = object->f14;
     const u32 representation = data - 0xCu;
-    object->f0 = 0x08CB7218u;
-    if (representation != 0x08D74FD0u) {
+    object->f0 = methods_08CB7218;
+    if (representation != &g_08D74FD0) {
         const s32 remaining = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) func_08B8542C(game, representation);
     }
@@ -74,7 +78,7 @@ GT_FUNCTION(0x08B8782Cu, func_08B8782C, Word, (Game &game, Ptr<Object_08808D54> 
     func_08A69B3C(game, &scratch, a1);
     const Ptr<Object_08B87684> object = func_08A5BC20(game, 0x1Cu, 4u);
     func_08A98220(game, address_of(object->f0), address_of(scratch));
-    object->f0 = 0x08CB8CE8u;
+    object->f0 = methods_08CB8CE8;
     object->f14 = count;
     object->f18 = extra;
     func_08A69D68(game, &scratch.f0);
@@ -89,7 +93,7 @@ GT_FUNCTION(0x08B8782Cu, func_08B8782C, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08B88374u, func_08B88374, Word, (Game &game, Ptr<Object_089A6C20> object)) {
     {
         GT_FRAME(0x10u);
-        object->f0 = 0x08CBAF98u;
+        object->f0 = methods_08CBAF98;
         for (const u32 offset : {0x34u, 0x30u, 0x2Cu, 0x28u, 0x24u, 0x20u, 0x14u}) {
             gt_core_holder_destroy(game, object + offset);
         }
@@ -135,7 +139,7 @@ GT_FUNCTION(0x08B89054u, func_08B89054, Void, (Game &game, Ptr<Object_08B89054> 
         const Ptr<u8> representation = self->f0;
         put(game, representation - 4u, 0u);
         put(game, representation - 0xCu, total);
-        representation[total] = u8_at(game, 0x08CB7430u);
+        representation[total] = g_08CB7430;
     }
 }
 
