@@ -1,0 +1,629 @@
+// What decides whether a point is drawn and how it is mixed: scissor, alpha, stencil, depth, blending. And clearing the picture.
+#include "gt/functions/08B5.hpp"
+#include "gt/game/hot_common.hpp"
+#include "gt/game/typed.hpp"
+#include "gt/globals/08CB6.hpp"
+#include "gt/globals/08D6C.hpp"
+#include "gt/platform/screen.hpp"
+#include "gt/render/commands.hpp"
+#include "gt/render/state.hpp"
+#include "gt/types/08B5.hpp"
+#include "gt/vfpu.hpp"
+
+#include <bit>
+
+namespace gt::game {
+
+using namespace structured;
+using render::Command;
+using render::Pending;
+
+namespace {
+
+u32 sext(u32 value, unsigned bits) {
+    const unsigned shift = 32u - bits;
+    return static_cast<u32>(static_cast<s32>(value << shift) >> shift);
+}
+
+// Sine and cosine of `degrees` on the vector unit, after reducing the angle modulo one turn: leaves sine in S000, cosine in S001.
+void rotate_degrees(Game &game, float degrees) {
+    vfpu::move_to(game.ctx, bits_of(degrees), 0x00u);
+    vfpu::move_to(game.ctx, 0x3C360B61u, 0x20u);  // 1 / 90
+    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x40u, 0x00u, 0x20u, 1u);
+    vfpu::load_half(game.ctx, 0x00u, 0x3400u);  // 0.25
+    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x20u, 0x40u, 0x00u, 1u);
+    vfpu::float_to_int(game.ctx, 17u, 0x20u, 0x20u, 0u, 1u);
+    vfpu::int_to_float(game.ctx, 0x20u, 0x20u, 0u, 1u);
+    vfpu::load_half(game.ctx, 0x00u, 0x4400u);  // 4
+    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x20u, 0x20u, 0x00u, 1u);
+    vfpu::binary(game.ctx, vfpu::Binary::Sub, 0x40u, 0x40u, 0x20u, 1u);
+    vfpu::rotation(game.ctx, 0x00u, 0x40u, 2u, 1u);
+}
+
+u32 trunc_to_word(float value) {
+    if (std::isnan(value)) return 0x7FFFFFFFu;
+    const double t = std::trunc(static_cast<double>(value));
+    if (t >= 2147483647.0) return 0x7FFFFFFFu;
+    if (t <= -2147483648.0) return 0x80000000u;
+    return static_cast<u32>(static_cast<s32>(t));
+}
+
+void append(u32 first) {
+    const Ptr<render::List> list = render_state->list;
+    list->word[0] = first;
+    render_state->list = list + 4u;
+}
+
+void append(u32 first, u32 second) {
+    const Ptr<render::List> list = render_state->list;
+    list->word[0] = first;
+    list->word[1] = second;
+    render_state->list = list + 8u;
+}
+
+} // namespace
+
+// func_08B580F0(f12 = angle, s_out, c_out): the angle times 0x3C360B61 (2 / pi) reduced by a multiple of 4 (vf2iz of a
+// quarter, times 4) and turned into sin and cos by vrot.p [S, C]; S000 to s_out, S001 to c_out.
+GT_FUNCTION(0x08B580F0u, func_08B580F0, Void, (Game &game, u32 a0, u32 a1, float f0)) {
+    u32 kept_v1 = 0u;
+    kept_v1 = std::bit_cast<u32>(f0);
+    vfpu::move_to(game.ctx, kept_v1, 0x00u);
+    vfpu::move_to(game.ctx, 0x3C360B61u, 0x20u);
+    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x40u, 0x00u, 0x20u, 1u);  // vmul.s S002, S000, S001
+    vfpu::load_half(game.ctx, 0x00u, 0x3400u);                                // vfim.s S000, 0.25
+    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x20u, 0x40u, 0x00u, 1u);  // vmul.s S001, S002, S000
+    vfpu::float_to_int(game.ctx, 17u, 0x20u, 0x20u, 0u, 1u);                  // vf2iz.s S001, S001, 0
+    vfpu::int_to_float(game.ctx, 0x20u, 0x20u, 0u, 1u);                       // vi2f.s S001, S001, 0
+    vfpu::load_half(game.ctx, 0x00u, 0x4400u);                                // vfim.s S000, 4
+    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x20u, 0x20u, 0x00u, 1u);  // vmul.s S001, S001, S000
+    vfpu::binary(game.ctx, vfpu::Binary::Sub, 0x40u, 0x40u, 0x20u, 1u);  // vsub.s S002, S002, S001
+    vfpu::rotation(game.ctx, 0u, 0x40u, 2u, 1u);                              // vrot.p C000, S002, [S, C]
+    vfpu::store_scalar(game.rt, game.ctx, 0x00u, a0);
+    vfpu::store_scalar(game.rt, game.ctx, 0x20u, a1);
+}
+
+// Sine of an angle in degrees, as the vector unit gives it.
+GT_FUNCTION(0x08B58134u, func_08B58134, Float, (Game &game, float degrees)) {
+    rotate_degrees(game, degrees);
+    GT_FRAME(0x10u);
+    vfpu::store_scalar(game.rt, game.ctx, 0x00u, frame.at(0u));
+    return float_at(game, frame.at(0u));
+}
+
+// Cosine of an angle in degrees, as the vector unit gives it.
+GT_FUNCTION(0x08B58178u, func_08B58178, Float, (Game &game, float degrees)) {
+    rotate_degrees(game, degrees);
+    GT_FRAME(0x10u);
+    vfpu::store_scalar(game.rt, game.ctx, 0x20u, frame.at(0u));
+    return float_at(game, frame.at(0u));
+}
+
+// func_08B581BC(x): the float at +0xC4 of the state = x clamped to [0, K], K the float at 0x08CB61D0.
+GT_FUNCTION(0x08B581BCu, func_08B581BC, Void, (Game &game, float value)) {
+    float bound = 0.0f;
+    if (value < bound) {
+        value = bound;
+    } else {
+        bound = g_08CB61D0;
+        if (bound < value) value = bound;
+    }
+    render_state->clear_depth = value;
+}
+
+GT_FUNCTION(0x08B581F4u, func_08B581F4, Void, (Game &game, float f0, float f1, float f2, float f3)) {
+    u32 answer = 0u;
+    GT_FRAME(0x10u);
+    answer = func_08B57E40(game, f0, f1, f2, f3);
+    render_state->clear_colour = answer;
+}
+
+// func_08B58218(mask = a0): pushes a six-word command block on the graphics display list (state = 0x08D6CE00, list pointer state[0x5C], the block pointer state[0x60] moves down 0x18). func_08B59118(state, 0x3C) is called first. t7 = 0 and t8 = 1; mask & 2: t7 = state[0xA4] with its top byte cleared and t8 = 0x101; mask & 0x10: t8 |= 0x200, t7 |= state[0xDC] << 24;
+// mask & 4: t8 |= 0x400 and s0 = trunc(state[0xC4] * state[0xC8]) & 0xFFFF (when the product is >= the float at 0x08CB61D4 the constant is subtracted first and bit 31 is set in the integer: the unsigned conversion), otherwise s0 = 0.
+// The block at a0 = state[0x60] - 0x18 gets halfwords 0 at +4 / +6 and s0 at +8, and the block at a2 = state[0x60] - 0xC halfwords state[0xB0] / state[0xB2] / s0 at +4 / +6 / +8; t7 is stored at a0[0] and a2[0]. The list gets 0xD3000000 | t8 & 0xFFFFFF, 0x10000000 | (a0 >> 24) << 16, 0x01000000 | a0 & 0xFFFFFF, 0x1280011C, 0x04060002, 0xD3000000 and the pointer moves on 0x18; v0 = the old list pointer.
+// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (limit <= product) {`.
+GT_FUNCTION(0x08B58218u, func_08B58218, Word, (Game &game, u32 mask)) {
+    GT_FRAME(0x10u);
+    func_08B59118(game, &render_state, Pending::ScreenOffset | Pending::Scissor | Pending::ScreenScale | Pending::DepthRange);
+    u32 t7 = 0u;
+    u32 t8 = 1u;
+    if ((mask & 2u) != 0u) {
+        t7 = render_state->clear_colour & 0x00FFFFFFu;
+        t8 = 0x101u;
+    }
+    if ((mask & 0x10u) != 0u) {
+        t8 |= 0x200u;
+        t7 |= render_state->clear_stencil << 24;
+    }
+    u32 s0 = 0u;
+    if ((mask & 4u) != 0u) {
+        float product = hot::psp_mul(render_state->clear_depth, render_state->depth_units);
+        const float limit = g_08CB61D4;
+        t8 |= 0x400u;
+        u32 converted;
+        if (limit <= product) {
+            product = product - limit;
+            converted = truncated_word(product) | 0x80000000u;
+        } else {
+            converted = truncated_word(product);
+        }
+        s0 = converted & 0xFFFFu;
+    }
+    const u32 third = render_state->vertices_top;
+    const u32 half_b0 = render_state->picture_width;
+    const u32 half_b2 = render_state->picture_height;
+    const Ptr<Object_08B58218_a0> a0 = third - 0x18u;
+    const Ptr<Object_08B58218_a2> a2 = third - 0xCu;
+    render_state->vertices_top = a0;
+    a0->f4 = 0u;
+    a0->f6 = 0u;
+    a0->f8 = s0;
+    put(game, third - 0xCu, t7);
+    a2->f4 = half_b0;
+    a2->f6 = half_b2;
+    a2->f8 = s0;
+    put(game, third - 0x18u, t7);
+    const Ptr<render::List> list = render_state->list;
+    list->word[0] = render::command(Command::Clear, t8);
+    list->word[1] = render::base_of(a0);
+    list->word[2] = render::command(Command::Vertices, a0);
+    list->word[3] = render::command(Command::VertexFormat, 0x80011Cu);
+    list->word[4] = render::draw(6u, 2u);
+    list->word[5] = render::command(Command::Clear);
+    render_state->list = list + 0x18u;
+    return list;
+}
+
+// func_08B58388(a, b, c): appends 0xDD000000 | f(c) << 16 | f(b) << 8 | f(a), f(x) = x ? (x >> 4) & 7 : 1.
+GT_FUNCTION(0x08B58388u, func_08B58388, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    const auto field = [](u32 x) { return x == 0u ? 1u : (x >> 4) & 7u; };
+    append(render::command(Command::StencilAction, (field(a2) << 16) | (field(a1) << 8) | field(a0)));
+}
+
+// func_08B583D0(a, b, c): appends 0xDC000000 | c << 16 | b << 8 | a & 7.
+GT_FUNCTION(0x08B583D0u, func_08B583D0, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+      // the command stays in v0
+    append(render::command(Command::StencilTest, ((a2 & 0xFFu) << 16) | ((a1 & 0xFFu) << 8) | (a0 & 7u)));
+}
+
+// func_08B583FC(r, g, b): state +0x108 = b << 16 | g << 8 | r; bit 11 of the flags only when +0xFC is 778.
+GT_FUNCTION(0x08B583FCu, func_08B583FC, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    u32 answer = 0u;
+    const u32 colour = ((a2 & 0xFFu) << 16) | ((a1 & 0xFFu) << 8) | (a0 & 0xFFu);
+    const u32 mode = render_state->blend_target;
+    render_state->blend_colour_b = colour;
+    if (mode == 778u) {
+        answer = render_state->pending | Pending::Blend;
+        render_state->pending = answer;
+    }
+}
+
+// func_08B58444(a, b): state +0xF8 = a, +0xFC = b; bit 11 of the flags.
+GT_FUNCTION(0x08B58444u, func_08B58444, Void, (Game &game, u32 a0, u32 a1)) {
+    const u32 flags = render_state->pending;
+    render_state->blend_source = a0;
+    render_state->pending = flags | Pending::Blend;
+    render_state->blend_target = a1;
+}
+
+// Calls func_08B57E40 and stores its answer at the state block (+0x108 and +0x104). When the state's word at +0xF8 or
+// +0xFC is 0x30A, the flag word at +0x6C gains bit 0x800; the answer is that flag word, else the +0xFC word.
+GT_FUNCTION(0x08B58464u, func_08B58464, Word, (Game &game, float f0, float f1, float f2, float f3)) {
+    GT_FRAME(0x10u);
+    const u32 answer = func_08B57E40(game, f0, f1, f2, f3);
+    render_state->blend_colour_b = answer;
+    render_state->blend_colour_a = answer;
+    const u32 f8 = render_state->blend_source;
+    const u32 fc = render_state->blend_target;
+    if (f8 == 0x30Au || fc == 0x30Au) {
+        const u32 flags = render_state->pending | Pending::Blend;
+        render_state->pending = flags;
+        return flags;
+    } else {
+        return fc;
+    }
+}
+
+GT_FUNCTION(0x08B584B4u, func_08B584B4, Void, (Game &game, u32 a0)) {
+    const u32 flags = render_state->pending;
+    render_state->blend_operation = a0;
+    render_state->pending = flags | Pending::Blend;
+}
+
+// func_08B584D0(a, b, c): state +0x100 = a, +0xF8 = b, +0xFC = c; bit 11 of the flags.
+GT_FUNCTION(0x08B584D0u, func_08B584D0, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    const u32 flags = render_state->pending;
+    render_state->blend_operation = a0;
+    render_state->pending = flags | Pending::Blend;
+    render_state->blend_source = a1;
+    render_state->blend_target = a2;
+}
+
+// Leaf: packs the low bytes of a0, a1, a2 into the word at 0x08D6CE00+0x104 (a2:a1:a0); if the word at +0xF8 is 0x30A, sets 0x800 in the word at +0x6C. v0 is 0x30A, or the new +0x6C word when set.
+GT_FUNCTION(0x08B584F4u, func_08B584F4, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    const Ptr<render::State> base = &render_state;
+    const u32 packed = ((a2 & 0xFFu) << 16) | ((a1 & 0xFFu) << 8) | (a0 & 0xFFu);
+    const u32 state = base->blend_source;
+    base->blend_colour_a = packed;
+    if (state != 0x30Au) return;
+    const u32 flags = base->pending | Pending::Blend;
+    base->pending = flags;
+}
+
+// func_08B5853C(selector = a0 - 0x42, value = a1): a dispatch table at 0x08C957AC of 0x68 entries (0x08B58590 when the
+// selector is 0x68 or more), each choosing the three codes handed to func_08B584D0 and the two colours handed to
+// func_08B584F4(a, a, a) and the tail jump to func_08B583FC(b, b, b); some entries take their colours from the low byte of
+// value (one of them its complement).
+GT_FUNCTION(0x08B5853Cu, func_08B5853C, Void, (Game &game, u32 a0, u32 a1)) {
+    const u32 selector = a0 - 0x42u;
+    const u32 value = a1 & 0xFFu;
+    GT_FRAME(0x10u);
+    // 0: 0x08B58590, 1: 0x08B58578, 2: 0x08B585A8, 3: 0x08B585C0, 4: 0x08B585DC, 5: 0x08B585F4, 6: 0x08B5860C,
+    // 7: 0x08B58624, 8: 0x08B5863C, 9: 0x08B58654, 10: 0x08B5866C, 11: 0x08B58684, 12: 0x08B5869C, 13: 0x08B586B4,
+    // 14: 0x08B586CC.
+    static constexpr u8 kHandler[0x68] = {
+        7,  0,  0,  0,  0,  0,  4,  0,  0,  0,  0,  0,  0,  0,  0,  0,  8,  0,  2,  0,  0,  0,  5,  0,  0,  0,
+        0,  0,  0,  0,  0,  0,  9,  0,  3,  0,  0,  0,  6,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
+        0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  0,  0,  0,  0,  12, 0,  0,  0,  0,  0,  0,
+        0,  0,  0,  0,  0,  0,  0,  0,  0,  13, 0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  14, 0,  0,  0,  10, 11,
+    };
+    const unsigned handler = selector < 0x68u ? kHandler[selector] : 0u;
+    u32 first = 0x400u;
+    u32 second = 0x302u;
+    u32 third = 0x303u;
+    u32 left = 0xFFu;
+    u32 right = 0xFFu;
+    switch (handler) {
+    case 1u:
+        first = 0x401u;
+        second = 0x302u;
+        third = 0x302u;
+        break;
+    case 2u:
+        second = 0x304u;
+        third = 0x305u;
+        break;
+    case 3u:
+        left = value;
+        right = (~value) & 0xFFu;
+        second = 0x30Au;
+        third = 0x30Au;
+        break;
+    case 4u:
+        second = 0x302u;
+        third = 0x30Au;
+        break;
+    case 5u:
+        second = 0x304u;
+        third = 0x30Au;
+        break;
+    case 6u:
+        left = value;
+        second = 0x30Au;
+        third = 0x30Au;
+        break;
+    case 7u:
+        first = 0x402u;
+        second = 0x30Au;
+        third = 0x302u;
+        break;
+    case 8u:
+        first = 0x402u;
+        second = 0x30Au;
+        third = 0x304u;
+        break;
+    case 9u:
+        first = 0x402u;
+        second = 0x30Au;
+        third = 0x30Au;
+        right = value;
+        break;
+    case 10u:
+        left = value;
+        second = 0x30Au;
+        third = 0x30Au;
+        right = 0u;
+        break;
+    case 11u:
+        second = 0x30Au;
+        third = 0x30Au;
+        left = 0u;
+        right = value;
+        break;
+    case 12u:
+        second = 0x30Au;
+        third = 0x302u;
+        left = 0u;
+        break;
+    case 13u:
+        second = 0x30Au;
+        third = 0x304u;
+        left = 0u;
+        break;
+    case 14u:
+        first = 0x401u;
+        second = 0x30Au;
+        third = 0x30Au;
+        left = value;
+        right = value;
+        break;
+    default:
+        break;
+    }
+    func_08B584D0(game, first, second, third);
+    func_08B584F4(game, left, left, left);
+    frame.close();
+    func_08B583FC(game, right, right, right);
+}
+
+// func_08B58718(x): func_08B5853C(a0, clamp(trunc(x * K), 0, 255)), K the float at 0x08CB61D8 (tail call).
+GT_FUNCTION(0x08B58718u, func_08B58718, Void, (Game &game, u32 a0, float f0)) {
+    const float scaled = hot::psp_mul(f0, g_08CB61D8);
+    const auto truncated = static_cast<s32>(truncated_word(scaled));
+    const s32 clamped = truncated > 0 ? (truncated < 255 ? truncated : 255) : 0;
+    func_08B5853C(game, a0, static_cast<u32>(clamped) & 255u);
+}
+
+// func_08B58744(a, b, c): records them (+0xF0 word, +0xF4 and +0xF5 bytes) and appends the command 0xDB000000 | c << 16 | b << 8 | a & 7.
+GT_FUNCTION(0x08B58744u, func_08B58744, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    const Ptr<render::List> list = render_state->list;
+    const u32 command = render::command(Command::AlphaTest, ((a2 & 0xFFu) << 16) | ((a1 & 0xFFu) << 8) | (a0 & 7u));
+    render_state->alpha_test = a0;
+    render_state->alpha_value = static_cast<u8>(a1);
+    render_state->alpha_mask = static_cast<u8>(a2);
+    list->word[0] = command;
+    render_state->list = list + 4u;
+}
+
+// func_08B5877C(x): func_08B58744(a0, clamp(trunc(x * K), 0, 255), 255), K the float at 0x08CB61DC (tail call).
+GT_FUNCTION(0x08B5877Cu, func_08B5877C, Void, (Game &game, u32 a0, float f0)) {
+    const float scaled = hot::psp_mul(f0, g_08CB61DC);
+    const auto truncated = static_cast<s32>(truncated_word(scaled));
+    const s32 clamped = truncated > 0 ? (truncated < 255 ? truncated : 255) : 0;
+    func_08B58744(game, a0, static_cast<u32>(clamped), 255u);
+}
+
+// func_08B587A8(n): state +0xC0 = n; appends 0xDE000000 | n & 7.
+GT_FUNCTION(0x08B587A8u, func_08B587A8, Void, (Game &game, u32 a0)) {
+    const Ptr<render::List> list = render_state->list;
+    render_state->depth_test = a0;
+    list->word[0] = render::command(Command::DepthTest, a0 & 7u);
+    render_state->list = list + 4u;
+}
+
+// func_08B587D0(x): state +0x78 = x; bit 8 of the flags.
+GT_FUNCTION(0x08B587D0u, func_08B587D0, Void, (Game &game, u32 a0)) {
+    const u32 flags = render_state->pending;
+    render_state->culled_side = a0;
+    render_state->pending = flags | Pending::FrontFace;
+}
+
+GT_FUNCTION(0x08B587ECu, func_08B587EC, Word, (Game &game)) {
+    return render_state->culled_side;
+}
+
+// func_08B587F8(x): state +0x74 = x; bit 8 of the flags.
+GT_FUNCTION(0x08B587F8u, func_08B587F8, Void, (Game &game, u32 a0)) {
+    const u32 flags = render_state->pending;
+    render_state->front_face = a0;
+    render_state->pending = flags | Pending::FrontFace;
+}
+
+// Sets bits of the mask at +0x48 (new ones are recorded at +0x44) and of +0x70; marks dirty. Returns the old +0x70.
+GT_FUNCTION(0x08B58814u, func_08B58814, Word, (Game &game, Ptr<render::State> self, u32 bits)) {
+    const u32 mask = self->switches_ours;
+    const u32 previous = self->switches;
+    const u32 present = bits & mask;
+    const u32 next = previous | bits;
+    if (bits != present) {
+        const u32 changed = self->switches_forced;
+        const u32 dirty = self->pending;
+        self->switches_ours = bits | mask;
+        self->pending = dirty | Pending::Switches;
+        self->switches_forced = changed | (bits ^ present);
+        self->switches = next;
+    } else if (previous != next) {
+        const u32 dirty = self->pending;
+        self->switches = next;
+        self->pending = dirty | Pending::Switches;
+    }
+    return previous;
+}
+
+// Maps a graphics mode to one bit of the library's dirty set (func_08B58814 marks it). Modes 0x77 and 0x78 set a byte and a flag
+// bit and return the state address; the other modes without a bit return 0 (0x8002 above 0x78, except 0x8002 itself).
+GT_FUNCTION(0x08B58874u, func_08B58874, Word, (Game &game, u32 mode)) {
+    const auto set_bit = [&](u32 shift, u32 result) {
+        low_word_before(game, result);
+        return func_08B58814(game, &render_state, 1u << (shift & 31u));
+    };
+    if (mode < 0x6Eu) {
+        if (mode >= 0x6Cu) return set_bit(mode - 0x64u, 0u);
+        if (mode == 2u) return set_bit(7u, 0u);
+        const u32 shift = mode - 0x64u;
+        if (mode >= 2u && shift < 7u) return set_bit(shift, 1u);
+        return 0u;
+    }
+    if (mode == 0x77u) {
+        const u32 flags = render_state->pending;
+        render_state->scissor_on = 1u;
+        render_state->pending = flags | render::Pending::Scissor;
+        return &render_state;
+    }
+    if (mode < 0x78u) {
+        if (mode - 0x6Fu < 7u) return set_bit(mode - 0x64u, 1u);
+        return 0u;
+    }
+    if (mode == 0x78u) {
+        const u32 flags = render_state->pending;
+        render_state->material_from_vertex_on = 1u;
+        render_state->pending = flags | render::Pending::Material;
+        return &render_state;
+    }
+    if (mode == 0x8002u) return set_bit(10u, 0x8002u);
+    return 0x8002u;
+}
+
+// func_08B5894C(x): float +0xCC of the state = x, then func_08B58B5C(state) (tail call).
+GT_FUNCTION(0x08B5894Cu, func_08B5894C, Void, (Game &game, float f0)) {
+    render_state->depth_offset = f0;
+    func_08B58B5C(game, &render_state);
+}
+
+// func_08B58960(x, y): floats +0x138 and +0x13C of the state = x, y, then func_08B58B5C(state) (tail call).
+GT_FUNCTION(0x08B58960u, func_08B58960, Void, (Game &game, float f0, float f1)) {
+    render_state->depth_near = f0;
+    render_state->depth_far = f1;
+      // v0 holds the state address when the tail call starts
+    func_08B58B5C(game, &render_state);
+}
+
+// func_08B58978(a, b, c, d): halfwords +0x140..+0x146 of the state = a..d; bit 3 of the flags.
+GT_FUNCTION(0x08B58978u, func_08B58978, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+    const u32 flags = render_state->pending;
+    render_state->scissor_x = static_cast<u16>(a0);
+    render_state->pending = flags | Pending::Scissor;
+    render_state->scissor_y = static_cast<u16>(a1);
+    render_state->scissor_width = static_cast<u16>(a2);
+    render_state->scissor_height = static_cast<u16>(a3);
+}
+
+// Transform setup of the object at a0: the four 16-bit fields +0x130/+0x132 (scaled by 16 and added to the words at
+// +0xAC/+0xAE) and +0x134/+0x136 become floats at +0x110..+0x124 through the constants at 0x08CB61E0..EC; flags |= 0x18
+// at +0x6C; +0x180/+0x184 cleared. Exit: v0 = 0x08CB0000, v1 = the flags, f0 = the last constant (as the original).
+GT_FUNCTION(0x08B589A0u, func_08B589A0, Void, (Game &game, Ptr<render::State> self)) {
+    const float f136 = static_cast<float>(static_cast<s32>(sext(self->view_height, 16)));
+    const float f134 = static_cast<float>(static_cast<s32>(sext(self->view_width, 16)));
+    const u32 x = u32(self->screen_offset_x) + (sext(self->view_x, 16) << 4);
+    const u32 y = u32(self->screen_offset_y) + (sext(self->view_y, 16) << 4);
+    const float fx = static_cast<float>(static_cast<s32>(x));
+    const float fy = static_cast<float>(static_cast<s32>(y));
+    const float k0 = g_08CB61E0;
+    const float k1 = g_08CB61E4;
+    const float k2 = g_08CB61E8;
+    const float k3 = g_08CB61EC;
+    const u32 flags = self->pending | render::Pending::Scissor | render::Pending::ScreenScale;
+    const float f110 = hot::psp_mul(f134, k1);
+    self->pending = flags;
+    self->screen_scale_y = hot::psp_mul(f136, k2);
+    self->screen_centre_x = hot::psp_mul(fx, k0) + f110;
+    self->screen_centre_y = hot::psp_mul(fy, k0) + hot::psp_mul(f136, k1);
+    self->flat_scale.y = k3;
+    self->screen_scale_x = f110;
+    self->flat_scale.x = k3;
+    bits(self->flat_offset.x) = 0u;
+    bits(self->flat_offset.y) = 0u;
+}
+
+// func_08B58A54(a, b, c, d): halfwords +0x130..+0x136 of the state = a..d, then func_08B589A0(state) (tail call).
+GT_FUNCTION(0x08B58A54u, func_08B58A54, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+    render_state->view_x = static_cast<u16>(a0);
+    render_state->view_y = static_cast<u16>(a1);
+    render_state->view_width = static_cast<u16>(a2);
+    render_state->view_height = static_cast<u16>(a3);
+    func_08B589A0(game, &render_state);
+}
+
+// func_08B58A74(flag): appends 0xE7000000 | (flag & 0xFF == 0).
+GT_FUNCTION(0x08B58A74u, func_08B58A74, Void, (Game &game, u32 a0)) {
+    const Ptr<render::List> list = render_state->list;
+    const u32 command = render::command(Command::DepthKept, (a0 & 0xFFu) == 0u ? 1u : 0u);
+    list->word[0] = command;
+    render_state->list = list + 4u;
+      // left in v0, and hot_leaves' wrapper passes it on
+}
+
+// 0x08B58AA0: appends the one-word command 0xE8 (~a0) to the display list at 0x08D6CE00 + 0x5C and stores a0
+// at +0xA8; v0 = the value that was at +0xA8.
+GT_FUNCTION(0x08B58AA0u, func_08B58AA0, Void, (Game &game, u32 a0)) {
+    const Ptr<render::List> pointer = render_state->list;
+    const u32 command = render::command(Command::ColourKept, ~a0);
+    render_state->colour_written = a0;
+    pointer->word[0] = command;
+    render_state->list = pointer + 4u;
+}
+
+// func_08B58AD0(r, g, b, a): func_08B58AA0 with the colour of the four nonzero flags: 0xFF in the byte of each one set.
+GT_FUNCTION(0x08B58AD0u, func_08B58AD0, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+    const u32 colour = ((a0 & 0xFFu) != 0u ? 0xFFu : 0u) | ((a1 & 0xFFu) != 0u ? 0xFF00u : 0u) |
+                                 ((a2 & 0xFFu) != 0u ? 0x00FF0000u : 0u) | ((a3 & 0xFFu) != 0u ? 0xFF000000u : 0u);
+    func_08B58AA0(game, colour);
+}
+
+// 0x08B58B10 (a0 = a selector byte): platform::display_set_frame_buf(0, 0, 0, 1) for 0; for 1 the three fields at 0x08D6CE00 + 0x80 / 0x98 / 0x84
+// (word, halfword, word) go to it as (a0, a1, a2) with a3 = 1; any other selector returns with v0 = 1.
+GT_FUNCTION(0x08B58B10u, func_08B58B10, Void, (Game &game, u32 a0)) {
+    const u32 selector = a0 & 0xFFu;
+    constexpr u32 kBlock = &render_state;
+    if (selector == 0u) {
+        platform::display_set_frame_buf(game, 0u, 0, 0, 1);
+    } else if (selector == 1u) {
+        platform::display_set_frame_buf(game, render_state->shown, render_state->shown_row, render_state->shown_format, 1);
+    }
+}
+
+// 0x08B58B5C (a0 = the object; v0 = the flag word after the update): mixes the floats +0xC8, +0xCC, +0x138 and +0x13C: with a = [+0xC8] * [+0x138], b = [+0xC8] * [+0x13C] and
+// c = [+0xC8] * [+0xCC], the words +0x178 = b - a, +0x118 = (b - a) * k (k = the constant 0x08CB61F0), +0x128 = c + (a + b) * k and +0x188 = a + c. The limits [+0x138] and
+// [+0x13C], clamped to [0, the constant 0x08CB61F4] and scaled by [+0xC8], are turned into fixed-point words (the constant 0x08CB61F8 or more is cut by it and sets bit 31
+// of the word); the smaller goes to the halfword +0xD6 and the larger to +0xD8. The flag word +0x6C gets bit 0x20.
+GT_FUNCTION(0x08B58B5Cu, func_08B58B5C, Void, (Game &game, Ptr<render::State> self)) {
+    const float scale = self->depth_units;
+    const float lower = self->depth_near;
+    const float upper = self->depth_far;
+    const float k = g_08CB61F0;
+    const float a = hot::psp_mul(scale, lower);
+    const float b = hot::psp_mul(scale, upper);
+    const float c = hot::psp_mul(scale, self->depth_offset);
+    const float difference = b - a;
+    self->flat_scale.z = difference;
+    self->screen_scale_z = hot::psp_mul(difference, k);
+    self->screen_centre_z = c + hot::psp_mul(a + b, k);
+    self->flat_offset.z = a + c;
+    const float limit = g_08CB61F4;
+    const float wrap = g_08CB61F8;
+    const auto fixed_point = [&](float value) {
+        float scaled = hot::psp_mul(value, scale);
+        if (wrap <= scaled) return trunc_to_word(scaled - wrap) | 0x80000000u;
+        return trunc_to_word(scaled);
+    };
+    float low = lower;
+    if (lower < 0.0f) low = 0.0f;
+    else if (limit < lower) low = limit;
+    const u32 first = fixed_point(low);
+    float high = 0.0f;
+    if (!(upper < 0.0f)) high = (limit < upper) ? limit : upper;
+    const u32 second = fixed_point(high);
+    if (first < second) {
+        self->depth_lowest = static_cast<u16>(first);
+        self->depth_highest = static_cast<u16>(second);
+    } else {
+        self->depth_lowest = static_cast<u16>(second);
+        self->depth_highest = static_cast<u16>(first);
+    }
+    const u32 flags = self->pending | render::Pending::DepthRange;
+    self->pending = flags;
+}
+
+// func_08B58C9C(a0, a1, a2, a3): records a draw's parameters in the state (+0xB8 a0, +0xBC a1, +0xC8 the float at 0x08CB61FC, +0xCC 0, halfwords +0xD0
+// a2, +0xD2 a3, +0xD4 (a2 + 63) & ~63), appends two commands (0x9E000000 | a0, 0x9F000000 | a0's top byte << 16 | the low 11 bits of the rounded a2) and
+// tail calls func_08B58B5C(state, the new write pointer, a2, a3, the second command, the rounded a2, the first command, the old write pointer).
+GT_FUNCTION(0x08B58C9Cu, func_08B58C9C, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+    const Ptr<render::List> list = render_state->list;
+    const float value = g_08CB61FC;
+    const u32 rounded = (a2 + 0x3Fu) & ~0x3Fu;
+    const u32 second = render::command(Command::DepthWidth, ((a0 >> 24) << 16) | (rounded & 0x7FFu));
+    const u32 first = render::command(Command::Depth, a0);
+    render_state->depth_format = a1;
+    render_state->depth_units = value;
+    render_state->depth_width = static_cast<u16>(a2);
+    render_state->depth_height = static_cast<u16>(a3);
+    render_state->depth = a0;
+    bits(render_state->depth_offset) = 0u;
+    render_state->depth_row = static_cast<u16>(rounded);
+    list->word[0] = first;
+    list->word[1] = second;
+    render_state->list = list + 8u;
+    func_08B58B5C(game, &render_state);
+}
+
+} // namespace gt::game

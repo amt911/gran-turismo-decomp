@@ -165,6 +165,56 @@ def test_a_missing_function_and_a_source_that_does_not_compile_fail(repo, capsys
     assert "does not compile" in capsys.readouterr().err
 
 
+def test_a_function_that_moved_to_another_source_is_compared(repo, capsys):
+    old = repo / "src/a.cpp"
+    (repo / "src/new").mkdir()
+    (repo / "src/new/c.cpp").write_text(old.read_text())
+    old.unlink()
+    subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
+    assert main(["--base", "HEAD"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["08000010 same src/new/c.cpp", "1 functions: 1 same, 0 moved, 0 different, 0 missing"]
+    (repo / "src/new/c.cpp").write_text((repo / "src/new/c.cpp").read_text().replace("cells[3]", "cells[4]"))
+    assert main(["--base", "HEAD"]) == 0
+    assert "08000010 different src/new/c.cpp" in capsys.readouterr().out
+
+
+def test_a_function_that_disappears_with_its_source_is_missing(repo, capsys):
+    (repo / "src/a.cpp").unlink()
+    assert main(["--base", "HEAD"]) == 1
+    assert "08000010 missing src/a.cpp" in capsys.readouterr().out
+
+
+def test_two_functions_that_come_from_two_sources_call_each_other(repo, capsys):
+    """What the compiler sees in the second when both are in one source does not change the first."""
+    (repo / "host/direct_call.hpp").write_text("#pragma once\n#define GT_FUNCTION(address, name, kind, parameters) \\\n    static_assert(address != 0u);\\\n"
+                                               "    bool name##_direct = false;\\\n    void name##_body parameters\n")
+    a, b = repo / "src/a.cpp", repo / "src/b.cpp"
+    for path in (a, b):
+        path.write_text(path.read_text().replace("f.hpp", "direct_call.hpp"))
+    a.write_text(a.read_text().replace("GT_FUNCTION", "extern bool func_08000020_direct;\nvoid func_08000020_body(Runtime &r);\nGT_FUNCTION").replace(
+        "{ r.memory()", "{ if (func_08000020_direct) func_08000020_body(r); r.memory()"))
+    git = lambda *x: subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *x], check=True)
+    git("add", ".")
+    git("commit", "-qm", "calls")
+    b.write_text(b.read_text().replace("cells[5]", "cells[6]") + "\n".join(a.read_text().splitlines()[-3:]) + "\n")
+    a.unlink()
+    assert main(["--base", "HEAD"]) == 0
+    assert capsys.readouterr().out.splitlines()[:2] == ["08000010 same src/b.cpp", "08000020 different src/b.cpp"]
+    (repo / "host/direct_call.hpp").write_text("#pragma once\n#define GT_FUNCTION(address, name, kind, parameters) void name parameters\n")
+    assert main(["--base", "HEAD"]) == 1
+    assert "no GT_FUNCTION that ends in the body" in capsys.readouterr().err
+
+
+def test_a_function_with_another_name_is_the_same(repo, capsys):
+    a, b = repo / "src/a.cpp", repo / "src/b.cpp"
+    b.write_text(b.read_text().replace("{ r.memory()", "{ extern void func_08000010(Runtime &r); func_08000010(r); r.memory()"))
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "calls"], check=True)
+    for path in (a, b):
+        path.write_text(path.read_text().replace("func_08000010", "Lists_draw"))
+    assert main(["--base", "HEAD"]) == 0
+    assert capsys.readouterr().out.splitlines()[:2] == ["08000010 same src/a.cpp", "08000020 same src/b.cpp"]
+
+
 def test_a_changed_header_is_said(repo, capsys):
     path = repo / "host/f.hpp"
     path.write_text(path.read_text() + "// more\n")

@@ -1,5 +1,4 @@
 // Functions that share the helpers of this file.
-#include "gt/globals/08D6C.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0889.hpp"
@@ -10,27 +9,12 @@
 #include "gt/functions/0888.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/render/commands.hpp"
 #include "gt/vfpu.hpp"
-
 
 namespace gt::game {
 
 using namespace structured;
-using render::Command;
 
-namespace {
-
-// Copies four 16-byte blocks from one address to another through the VFPU registers.
-void copy_block_h00(Game &game, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 0x40u; offset += 0x10u) {
-        const u32 vector = offset % 0x20u == 0u ? 1u : 0u;
-        vfpu::load_quad(game.rt, game.ctx, vector, from + offset);
-        vfpu::store_quad(game.rt, game.ctx, vector, to + offset);
-    }
-}
-
-} // namespace
 
 // Commits the four records of the owner at *self into the unused one of its two blocks and makes that block current.
 // Takes the object pointer self; returns the value the last helper leaves in v0.
@@ -73,52 +57,6 @@ GT_FUNCTION(0x08861FD0u, func_08861FD0, Word, (Game &game, Ptr<Object_0885E41C> 
     const u32 value = func_0885E4B8(game, self);
     block->f1C32 = value;
     return value;
-}
-
-// The address at which the display list a1 is to be called: a copy of it from the cache a0, or the list itself when the cache is off or
-// full. List: +0 commands, +4 table of the addresses inside it (8 bytes each), +8 size, +0xC entries of the table, +0x10 its cache entry.
-// Cache entry: +0 its list, +4 the copy, +0xC the frame of its last use. Cache: +4 in use, +8 the current frame.
-GT_FUNCTION(0x08B54D28u, func_08B54D28, Word, (Game &game, Ptr<Object_08B54810> cache, Ptr<Object_08B53258> list)) {
-    GT_FRAME(0x20u);
-    const u32 commands = list->f0;
-    const u32 size = list->f8;
-    if (cache->f4 == 0u || cache->f8 < 2u) {
-        list->f10 = 0u;
-        return commands;
-    }
-    if (const Ptr<Object_08B54858_1> known = list->f10; known != 0u) {
-        if (known->f0 == list) {
-            const u32 copy = known->f4;
-            known->fC = cache->f8;
-            return copy;
-        }
-        list->f10 = 0u;
-    }
-    if (g_08D6CDE8 >= 500u) return commands;
-    const Ptr<Object_08B54858_1> entry = func_08B54984(game, cache, list, size);
-    if (entry == 0u) return commands;
-
-    const u32 current_frame = cache->f8;
-    const u32 copy = entry->f4;
-    entry->fC = current_frame;
-    list->f10 = entry;
-    u32 to = copy;
-    u32 from = commands;
-    for (s32 left = signed_of(size); left > 0; left -= 0x40, to += 0x40u, from += 0x40u)
-        copy_block_h00(game, to, from);
-
-    // An entry of kind 0 names a BASE + VADDR pair of commands: they must point into the copy.
-    u32 entries = list->fC;
-    Ptr<Object_08B53258_entry> address = list->f4.f0;
-    for (u32 i = 0u; i < entries; ++i, ++address) {
-        if (u8_at(game, address) != 0u) continue;
-        const u32 target = address->f4 + copy;
-        const Ptr<Object_08B54D28_command> command = (address->f0 >> 8) + copy;
-        command->f4 = render::command(Command::Vertices, target);
-        command->f0 = render::base_of(target);
-        entries = list->fC;
-    }
-    return entry->f4;
 }
 
 } // namespace gt::game

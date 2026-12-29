@@ -1,6 +1,5 @@
 // Functions that share the helpers of this file.
 #include "gt/globals/08CCA.hpp"
-#include "gt/globals/08D6C.hpp"
 #include "gt/types/089A.hpp"
 #include "gt/types/08A5.hpp"
 #include "gt/types/08A8.hpp"
@@ -14,7 +13,6 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
-
 
 namespace gt::game {
 
@@ -85,34 +83,6 @@ GT_FUNCTION(0x08A5DFD0u, func_08A5DFD0, Word, (Game &game, Ptr<Object_08A5D750> 
 GT_FUNCTION(0x08A85BF0u, func_08A85BF0, Word, (Game &game, Ptr<Object_08A8548C> self, Ptr<Object_08A85BF0_1> src)) {
     const u32 value = src->f14;
     return assign_built(game, self, [&](u32 temporary) { adhoc_new_integer_object(game, temporary, value); });
-}
-
-// The graphics library's enable / disable table: a state number maps to a bit of the state block, which func_08B54F54 sets.
-// 0x77 and 0x78 clear a byte (+0x148 / +0x240) and set a flag of the flag word (+0x6C) themselves; other states touch nothing.
-GT_FUNCTION(0x08B54FB8u, func_08B54FB8, Word, (Game &game, u32 state)) {
-    constexpr Ptr<render::State> gu_state = &render_state;
-    const auto set_bit = [&](u32 bit) { return func_08B54F54(game, gu_state, 1u << (bit & 31u)); };
-    const auto set_state_flag = [&](Ptr<u8> byte, u32 flag) {
-        const u32 flags = gu_state->pending | flag;
-        *byte = 0u;
-        gu_state->pending = flags;
-        return flags;
-    };
-    const u32 index = state - 0x64u;
-    if (state < 0x6Eu) {
-        if (state >= 0x6Cu) return set_bit(index);
-        if (state == 2u) return set_bit(7u);
-        if (state >= 2u && index < 7u) return set_bit(index);
-        return 0u;
-    }
-    if (state == 0x77u) return set_state_flag(address_of(gu_state->scissor_on), render::Pending::Scissor);
-    if (state < 0x78u) {
-        if (state - 0x6Fu < 7u) return set_bit(index);
-        return 0u;
-    }
-    if (state == 0x78u) return set_state_flag(address_of(gu_state->material_from_vertex_on), render::Pending::Material);
-    if (state == 0x8002u) return set_bit(0xAu);
-    return 0x8002u;
 }
 
 } // namespace gt::game

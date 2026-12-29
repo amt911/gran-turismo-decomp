@@ -1,5 +1,4 @@
 // Functions that share the helpers of this file.
-#include "gt/globals/08D6C.hpp"
 #include "gt/types/088A.hpp"
 #include "gt/types/08A8.hpp"
 #include "gt/functions/088A.hpp"
@@ -60,13 +59,6 @@ GT_FUNCTION(0x08B513B0u, func_08B513B0, Float, (Game &game, float a, float b, fl
     sum = minus(sum, times(h, times(f, a)));
     sum = minus(sum, times(times(b, d), stacked));
     return plus(sum, times(stacked, times(e, a)));
-}
-
-// Calls platform::display_wait_vblank_start_cb `count` times (signed; none when not positive) and returns the word at 0x08D6CE20.
-GT_FUNCTION(0x08B599E0u, func_08B599E0, Word, (Game &game, u32 count)) {
-    GT_FRAME(0x10u);
-    for (s32 index = 0; index < static_cast<s32>(count); ++index) platform::display_wait_vblank_start_cb(game);
-    return render_state->vblanks;
 }
 
 } // namespace gt::game

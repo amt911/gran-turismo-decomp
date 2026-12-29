@@ -1,5 +1,4 @@
 // Functions that share the helpers of this file.
-#include "gt/globals/08D6C.hpp"
 #include "gt/globals/08CB6.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08A3.hpp"
@@ -12,7 +11,6 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/vfpu.hpp"
-
 
 namespace gt::game {
 
@@ -113,22 +111,6 @@ GT_FUNCTION(0x08B498ACu, func_08B498AC, Word, (Game &game, u32 sin_out, Ptr<floa
     gt::vfpu::store_scalar(game.rt, game.ctx, 0x00u, sin_out);
     gt::vfpu::store_scalar(game.rt, game.ctx, 0x20u, cos_out);
     return lui_of(data_08CB69B0);
-}
-
-// func_08B5A838(f12..f15 = r, g, b, a): the colour clamped to [0, 1], scaled by 255, rounded and packed into bytes
-// (vsat0, vfim 255, vscl, vf2in 23, vi2uc), stored as the word at 0x08D6D0C4.
-GT_FUNCTION(0x08B5A838u, func_08B5A838, Word, (Game &game, float red, float green, float blue, float alpha)) {
-    gt::vfpu::move_to(game.ctx, bits_of(red), 0x01u);
-    gt::vfpu::move_to(game.ctx, bits_of(green), 0x21u);
-    gt::vfpu::move_to(game.ctx, bits_of(blue), 0x41u);
-    gt::vfpu::move_to(game.ctx, bits_of(alpha), 0x61u);
-    gt::vfpu::unary(game.ctx, 4u, 0u, 1u, 4u);
-    gt::vfpu::load_half(game.ctx, 1u, 0x5BF8u);
-    gt::vfpu::scale(game.ctx, 0u, 0u, 1u, 4u);
-    gt::vfpu::float_to_int(game.ctx, 16u, 0u, 0u, 23u, 4u);
-    gt::vfpu::pack_ints(game.ctx, 0u, 0u, 0u, 4u);
-    gt::vfpu::store_scalar(game.rt, game.ctx, 0u, address_of(render_state->colour));
-    return lui_of(address_of(render_state->colour));
 }
 
 // `floorf` by bit masks: below 1 in magnitude it answers +0, -0 or -1 depending on the sign and the magnitude,

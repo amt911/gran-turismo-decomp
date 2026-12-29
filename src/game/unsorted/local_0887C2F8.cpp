@@ -1,5 +1,4 @@
 // Functions that share the helpers of this file.
-#include "gt/render/state.hpp"
 #include "gt/globals/08CB6.hpp"
 #include "gt/globals/08CCD.hpp"
 #include "gt/globals/08D74.hpp"
@@ -166,33 +165,6 @@ GT_FUNCTION(0x08A1A28Cu, func_08A1A28C, Word, (Game &game, Ptr<Object_08A1A28C> 
     const u32 value = extract_value(game, a1, methods_08CCD978);
     self->f20 = value;
     return value;
-}
-
-// Transform setup of the object at a0: the four 16-bit fields +0x130/+0x132 (scaled by 16 and added to the words at
-// +0xAC/+0xAE) and +0x134/+0x136 become floats at +0x110..+0x124 through the constants at 0x08CB61E0..EC; flags |= 0x18
-// at +0x6C; +0x180/+0x184 cleared. Exit: v0 = 0x08CB0000, v1 = the flags, f0 = the last constant (as the original).
-GT_FUNCTION(0x08B589A0u, func_08B589A0, Void, (Game &game, Ptr<render::State> self)) {
-    const float f136 = static_cast<float>(static_cast<s32>(sext(self->view_height, 16)));
-    const float f134 = static_cast<float>(static_cast<s32>(sext(self->view_width, 16)));
-    const u32 x = u32(self->screen_offset_x) + (sext(self->view_x, 16) << 4);
-    const u32 y = u32(self->screen_offset_y) + (sext(self->view_y, 16) << 4);
-    const float fx = static_cast<float>(static_cast<s32>(x));
-    const float fy = static_cast<float>(static_cast<s32>(y));
-    const float k0 = g_08CB61E0;
-    const float k1 = g_08CB61E4;
-    const float k2 = g_08CB61E8;
-    const float k3 = g_08CB61EC;
-    const u32 flags = self->pending | render::Pending::Scissor | render::Pending::ScreenScale;
-    const float f110 = hot::psp_mul(f134, k1);
-    self->pending = flags;
-    self->screen_scale_y = hot::psp_mul(f136, k2);
-    self->screen_centre_x = hot::psp_mul(fx, k0) + f110;
-    self->screen_centre_y = hot::psp_mul(fy, k0) + hot::psp_mul(f136, k1);
-    self->flat_scale.y = k3;
-    self->screen_scale_x = f110;
-    self->flat_scale.x = k3;
-    bits(self->flat_offset.x) = 0u;
-    bits(self->flat_offset.y) = 0u;
 }
 
 } // namespace gt::game

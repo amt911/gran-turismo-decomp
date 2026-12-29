@@ -101,6 +101,8 @@ And 34 generated structs described the state, not 15. `render::List`, `Light`, `
   *898 functions: 859 `same`, 12 `moved`, 27 `different`. Of these 39, 38 gave the same results at the first try, in both modes. The other was a real fault of the change:
   `08B571F4` (the dither pattern) wrote its four commands and did not move the end of the list. It is corrected.*
 - [x] Commit.
+- Tasks 2 and 3 together, on the laptop (`e4d5c1b96` against the commit of Task 1): race 8,530 lists, garage 9,467, saved game 11,658, every one the same as before and the same in
+  both forms of the memory, with 13.1, 10.3 and 11.5 million calls to the system.
 
 ## Task 4: `render::`
 
@@ -109,6 +111,11 @@ modify `config/symbol_addrs.txt`, the 188 callers. The library's sources move to
 
 **Interfaces, produced:** `render::NAME(Game &game, …)`, inline, with the parameters of the function that it calls, which is called `PspLists_NAME`. This is the place where step 3 puts the second backend.
 
+- [x] The library in its own folder: its 377 functions (the other 12 of its addresses read a stream of characters and are not graphics) in 16 sources of `src/render/psp_lists/`,
+  each one a stretch of addresses. `tools.same_code` now knows a function by its address, so it follows one that changes of source or of name (four tests more; a body cannot be put
+  inside another of its source, or what comes out would depend on which others are beside it). 377 moved: 372 the same, 5 different (a helper with another namespace, other registers),
+  the 5 equal to the original with random inputs in both modes. The 247 that stay in the sources they left: the same.
+  Ruling: the struct has the name `state.hpp`, so the headers of the functions are called as the sources (`gt/render/matrices.hpp`, `gt/render/pixels.hpp`…).
 - [ ] Tool, test first: it refuses a name used twice, a function that the game calls and has no line, a line without evidence, and a name for a function that is not in the library.
 - [ ] A ctest calls each of the 37 + 35 functions with fixed arguments, empties the pending bits and compares the numbers of the commands that come out with the table. **It is the
   evidence of the name**, and it fails if somebody swaps two.

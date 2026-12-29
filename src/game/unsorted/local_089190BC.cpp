@@ -1,5 +1,4 @@
 // Functions that share the helpers of this file.
-#include "gt/render/state.hpp"
 #include "gt/types/0891.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/types/08B5.hpp"
@@ -11,7 +10,6 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/vfpu.hpp"
-
 
 namespace gt::game {
 
@@ -57,28 +55,6 @@ GT_FUNCTION(0x0894BFF4u, func_0894BFF4, Float, (Game &game, Ptr<Object_0894BFA0>
     }
     const float result = shaped / range;
     return result < input ? result : input;
-}
-
-// Stores the vector C000 in record `index` (40 bytes, from +0x190) at +0xC, its transform by the matrix at object->0xFE0 at +0x18,
-// and flags whether its fourth lane is not zero.
-GT_FUNCTION(0x08B57860u, func_08B57860, Void, (Game &game, Ptr<render::State> object, u32 index)) {
-    const Ptr<render::Light> light = address_of(object->lights[index]);
-    // The fourth number is read through the first word, which the first number overwrites at once.
-    vfpu::store_scalar(game.rt, game.ctx, 0x60u, address_of(light->given.x));
-    const bool is_zero = light->given.x == 0.0f;
-    vfpu::store_scalar(game.rt, game.ctx, 0x00u, address_of(light->given.x));
-    vfpu::store_scalar(game.rt, game.ctx, 0x20u, address_of(light->given.y));
-    vfpu::store_scalar(game.rt, game.ctx, 0x40u, address_of(light->given.z));
-    const u32 matrix = object->matrices.world;
-    for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + 0x10u * column);
-    vfpu::transform(game.ctx, 0x01u, 0x24u, 0x00u, 4u, 4u);
-    vfpu::store_scalar(game.rt, game.ctx, 0x01u, address_of(light->place.x));
-    vfpu::store_scalar(game.rt, game.ctx, 0x21u, address_of(light->place.y));
-    vfpu::store_scalar(game.rt, game.ctx, 0x41u, address_of(light->place.z));
-    light->on = 1u;
-    light->near = is_zero ? 0u : 1u;
-    light->changed = 1u;
-    object->pending |= render::Pending::Lights;
 }
 
 } // namespace gt::game

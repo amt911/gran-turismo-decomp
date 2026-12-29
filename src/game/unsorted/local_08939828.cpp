@@ -12,7 +12,6 @@
 #include "gt/game/typed.hpp"
 #include "gt/vfpu.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -21,7 +20,6 @@ namespace {
 
 namespace vfpu {
 using namespace gt::vfpu;
-inline u32 read_scalar_bits(auto &context, u32 index) { return context.vfpu_scalar_bits(index); }
 }
 
 } // namespace
@@ -66,27 +64,6 @@ GT_FUNCTION(0x08B0A6E0u, func_08B0A6E0, Word, (Game &game, Ptr<Object_08B0A5F0> 
     if (object != 0u) answer = call_virtual(game, object, 0xF0u, {object, middle, extra}).v0;
     high_word_before(game, answer);
     return answer;
-}
-
-// Distance between two points made from the 3-vector at `vector` by the two 4x4 matrices (VFPU), times `scale`.
-// The original and the old C differ here only in the bits of a NaN left in the VFPU registers.
-GT_FUNCTION(0x08B54104u, func_08B54104, Float, (Game &game, u32 vector, u32 first_matrix, u32 second_matrix, float scale)) {
-    for (unsigned column = 0u; column < 4u; ++column) vfpu::load_column(game.rt, game.ctx, 2u, column, first_matrix + 0x10u * column);
-    vfpu::move_to(game.ctx, unaligned_word(game, vector), 0x01u);
-    vfpu::move_to(game.ctx, unaligned_word(game, vector + 4u), 0x21u);
-    vfpu::move_to(game.ctx, unaligned_word(game, vector + 8u), 0x41u);
-    vfpu::transform(game.ctx, 2u, 0x28u, 1u, 4u, 3u);
-    for (unsigned column = 0u; column < 4u; ++column) vfpu::load_column(game.rt, game.ctx, 1u, column, second_matrix + 0x10u * column);
-    vfpu::transform(game.ctx, 1u, 0x24u, 2u, 4u, 4u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 2u, 2u, 0u, 4u);
-    vfpu::unary(game.ctx, 16u, 3u, 0x61u, 1u);
-    vfpu::transform(game.ctx, 0u, 0x24u, 2u, 4u, 4u);
-    vfpu::scale(game.ctx, 1u, 1u, 3u, 3u);
-    vfpu::scale(game.ctx, 0u, 0u, 3u, 3u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 1u, 1u, 0u, 3u);
-    vfpu::dot(game.ctx, 1u, 1u, 1u, 3u);
-    vfpu::unary(game.ctx, 22u, 1u, 1u, 1u);
-    return psp_mul(scale, float_of(vfpu::read_scalar_bits(game.ctx, 1u)));
 }
 
 // Looks up `value` (index func_08B5C2B0(value)) in the table at *(state + 4), bounded by the count at state + 8, and ends in

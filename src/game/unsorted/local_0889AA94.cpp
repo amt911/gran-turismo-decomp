@@ -10,13 +10,10 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/render/commands.hpp"
-#include "gt/render/state.hpp"
 
 namespace gt::game {
 
 using namespace structured;
-using render::Command;
 
 namespace {
 
@@ -71,34 +68,6 @@ GT_FUNCTION(0x08AC16E0u, func_08AC16E0, Word, (Game &game, Ptr<Object_0887D38C> 
         offset += 0x2Cu;
     } while (index < u32(self->f3C));
     return 0u;
-}
-
-GT_FUNCTION(0x08B595C8u, func_08B595C8, Word, (Game &game, Ptr<render::State> self)) {
-    // Writes the two scissor/offset commands for the clamped, scaled view origin to the display list.
-    const float e = self->f160;
-    const float d = self->f150;
-    const float c = self->f14C;
-    const float f = self->f15C;
-    const float x_delta = hot::psp_mul(d, e);
-    float x = self->f158;
-    const float y_delta = hot::psp_mul(c, f);
-    float y = self->f154;
-    x = x + x_delta;
-    y = y + y_delta;
-    const float scale = g_08CB6208;
-    const u32 base_y = self->screen_offset_y;
-    x = hot::psp_mul(x, scale);
-    y = hot::psp_mul(y, scale);
-    const u32 base_x = self->screen_offset_x;
-    const Ptr<render::List> list = self->list;
-    const s32 ix = trunc_w_s(x);
-    const s32 iy = trunc_w_s(y);
-    const u32 second = static_cast<u32>(ix < 15 ? ix : 15) - 8u + base_y;
-    const u32 first = static_cast<u32>(iy < 15 ? iy : 15) - 8u + base_x;
-    list->word[0] = render::command(Command::ScreenOffsetX, first & 0xFFFFu);
-    list->word[1] = render::command(Command::ScreenOffsetY, second & 0xFFFFu);
-    self->list = list + 8u;
-    return list + 8u;
 }
 
 } // namespace gt::game

@@ -205,19 +205,4 @@ GT_FUNCTION(0x08B522BCu, func_08B522BC, Void, (Game &game, Ptr<Object_08AF7460> 
     counter->f0 = next;
 }
 
-// Sets entry a1 of the 8-byte entries at a0+0x48 (word a2, halfword t0) and the object's byte +0x24 (a3).
-GT_FUNCTION(0x08B52308u, func_08B52308, Void, (Game &game, Ptr<Object_08B52308> object, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    object->f48[a1].f4 = a4;
-    object->f48[a1].f0 = a2;
-    object->f24 = a3;
-}
-
-// Gets a block of a1 bytes from 0x08B59AC8 and, when there is one and a2 is not null, copies a2 into it. Returns the block.
-GT_FUNCTION(0x08B527B4u, func_08B527B4, Word, (Game &game, u32, u32 size, Ptr<u8> source)) {
-    GT_FRAME(0x10u);
-    const Ptr<Object_0880D054_2> block = func_08B59AC8(game, size);
-    if (block != 0u && source != 0u) gt_libc_memcpy(game, block, source, size);
-    return block;
-}
-
 } // namespace gt::game

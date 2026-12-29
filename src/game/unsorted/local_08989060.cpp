@@ -14,7 +14,6 @@
 #include "gt/functions/08C2.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -54,17 +53,6 @@ GT_FUNCTION(0x08B491D0u, UnitSystem_get_course_length_for_display, Word, (Game &
     const float factor = float_of(shown_in_km ? 0x3FCDF3B6u : 0x3F1F136Au);
     const float converted = static_cast<float>(signed_of(length)) * factor;
     return truncated_word(converted + 0.5f);
-}
-
-// Returns x plus one of the two offsets, chosen by comparing x with limit and cap; 0 when x is 0.
-GT_FUNCTION(0x08B53210u, func_08B53210, Word, (Game &game, u32 x, u32 first, u32 second, u32 limit, u32 cap)) {
-    if (x == 0u) return 0u;
-    if (cap != 0u) {
-        if (limit < cap) return (x < cap ? first : second) + x;
-        return (x < limit ? second : first) + x;
-    }
-    if (second == 0u) return x + first;
-    return (x < limit ? second : first) + x;
 }
 
 // Constructor of the object: allocates and prepares a 0x14-byte item, hands both to 0x08BB9718 and marks the object

@@ -1,6 +1,5 @@
 // Functions that share the helpers of this file.
 #include "gt/globals/08CF2.hpp"
-#include "gt/globals/08D6C.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0893.hpp"
 #include "gt/functions/0886.hpp"
@@ -10,25 +9,11 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
 
 namespace {
-
-// Appends the command with the size of a texture: the powers of two of its width and height.
-u32 count_leading_zeros(u32 value) { return value == 0u ? 32u : static_cast<u32>(__builtin_clz(value)); }
-void pack_bit_widths(u32 object, u32 first_count, u32 second_count) {
-    const Ptr<render::List> list = render_state->list;
-    const u32 second_width = 0x20u - count_leading_zeros(second_count - 1u);
-    const u32 first_width = 0x20u - count_leading_zeros(first_count - 1u);
-    u32 packed = (object + 0xB8u) << 24;
-    packed = (packed & ~0xFF00u) | ((second_width & 0xFFu) << 8);
-    packed = (packed & ~0xFFu) | (first_width & 0xFFu);
-    list->word[0] = packed;
-    render_state->list = list + 4u;
-}
 
 // The table, its selected record and the signed record index held in the byte at table + 8.
 struct Record {
@@ -103,11 +88,6 @@ GT_FUNCTION(0x08932248u, func_08932248, Word, (Game &game, Ptr<Object_08932248> 
     if (found == 0u) return 0u;
     const Ptr<Object_08932248_again> again = func_089363FC(game);
     return func_08937D90(game, again->f1EC, word(game, sp + 4u));
-}
-
-// Packs the widths of two counts (a1, a2) for the object a0 and appends the word to the table cursor.
-GT_FUNCTION(0x08B55924u, func_08B55924, Void, (Game &game, u32 object, u32 first_count, u32 second_count)) {
-    pack_bit_widths(object, first_count, second_count);
 }
 
 } // namespace gt::game

@@ -1,5 +1,4 @@
 // Structured rewrites of functions from 08B398CC on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/globals/08D6C.hpp"
 #include "gt/globals/08C95.hpp"
 #include "gt/globals/08CB5.hpp"
 #include "gt/globals/08CDA.hpp"
@@ -16,7 +15,6 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
-#include "gt/render/commands.hpp"
 
 #include <algorithm>
 
@@ -49,7 +47,6 @@ static void assign_handle_r249(Runtime &rt, AllegrexContext &ctx, u32 destinatio
 namespace gt::game {
 
 using namespace structured;
-using render::Command;
 using namespace st_08B398CC_r249;
 
 // (out, source, state_holder): builds a {table, pointer} handle at out and advances the state. State 0 makes a payload from
@@ -199,58 +196,6 @@ GT_FUNCTION(0x08B44F40u, func_08B44F40, Word, (Game &game, Ptr<Object_08B08450> 
     } else {
         self->fBC = 0xFFFFFFFFu;
         return 0u;
-    }
-}
-
-// (mode, format, value pointer): appends the GE commands for one value to the display list and returns the new list pointer
-// (the float command returns the command word). Mode 2 returns 2, format >= 12 returns 0.
-GT_FUNCTION(0x08B57598u, func_08B57598, Word, (Game &game, u32 mode, u32 format, Ptr<Object_08B57598_2> source)) {
-    GT_FRAME(0x10u);
-    if (mode == 2u) {
-        return 2u;
-    }
-    if (format >= 12u) {
-        return 0u;
-    }
-    auto append = [&](std::initializer_list<u32> words) -> u32 {
-        const Ptr<render::List> list = render_state->list;
-        u32 count = 0u;
-        for (const u32 value : words) list->word[count++] = value;
-        render_state->list = list + 4u * count;
-        return list + 4u * count;
-    };
-    const Ptr<u32> entry = methods_08C956F8 + format * 4u;
-    // The jump table of the switch: the cases are the addresses of the original code blocks.
-    switch (*entry) {
-    case 0x08B575D0u: {
-        const u32 value = func_08B57F14(game, source);
-        return append({render::command(Command::MaterialEmitted, value)});
-    }
-    case 0x08B575FCu: {
-        const u32 value = func_08B57F14(game, source);
-        return append({render::command(Command::MaterialAmbient, value)});
-    }
-    case 0x08B57628u: {
-        const u32 value = func_08B57F14(game, source);
-        return append({render::command(Command::MaterialDiffuse, value), render::command(Command::MaterialAlpha, value >> 24)});
-    }
-    case 0x08B57664u: {
-        const u32 value = func_08B57F14(game, source);
-        return append({render::command(Command::MaterialSpecular, value)});
-    }
-    case 0x08B57690u: {
-        const u32 value = func_08B57F14(game, source);
-        return append({render::command(Command::MaterialAmbient, value), render::command(Command::MaterialDiffuse, value),
-                          render::command(Command::MaterialAlpha, value >> 24)});
-    }
-    case 0x08B576D8u: {
-        const float converted = static_cast<float>(signed_of(source->f0));
-        const u32 command = render::command(Command::MaterialShine, converted);
-        append({command});
-        return command;
-    }
-    default:
-        return entry;
     }
 }
 

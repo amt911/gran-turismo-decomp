@@ -1,5 +1,4 @@
 // Functions that share the helpers of this file.
-#include "gt/render/state.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0884.hpp"
 #include "gt/functions/089C.hpp"
@@ -35,21 +34,6 @@ u32 finder_check_apply(Game &game, u32 a0, u32 a1, u32 finder) {
     }
     gt_core_holder_reset(game, a0, word(game, a1));
     return 1u;
-}
-
-// Frame 0x10: index = worker(a0..a3); the entry is a0 + index * 16. Index 0xFF gives 0. Otherwise the entry's +0xC word is a2,
-// the worker runs on (a0, a0 + 0x204, 3, index) and v0 is the entry's +8 word.
-u32 indexed_entry(Game &game, u32 a0, u32 a1, u32 a2, u32 worker) {
-    GT_FRAME(0x10u);
-    const u32 index = call_address(game, worker, {a0, a1, a2}).v0;
-    const u32 entry = a0 + (index << 4);
-    u32 result = 0u;
-    if (index != 0xFFu) {
-        put(game, entry + 0xCu, a2);
-        func_08B59B7C(game, a0, a0 + 0x204u, 3u, index);
-        result = word(game, entry + 8u);
-    }
-    return result;
 }
 
 } // namespace
@@ -116,10 +100,6 @@ GT_FUNCTION(0x08A8A34Cu, func_08A8A34C, Word, (Game &game, u32 a0, u32 a1)) {
 
 GT_FUNCTION(0x08A9BA28u, func_08A9BA28, Word, (Game &game, u32 a0, u32 a1)) {
     return finder_check_apply(game, a0, a1, 0x08A9B7A4u);
-}
-
-GT_FUNCTION(0x08B5A204u, func_08B5A204, Word, (Game &game, Ptr<render::VideoMemory> a0, u32 a1, u32 a2)) {
-    return indexed_entry(game, a0, a1, a2, 0x08B5A018u);
 }
 
 } // namespace gt::game

@@ -2,7 +2,6 @@
 #include "gt/globals/08CB2.hpp"
 #include "gt/globals/08CB6.hpp"
 #include "gt/globals/08CF6.hpp"
-#include "gt/globals/08D6C.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/08A4.hpp"
@@ -19,12 +18,10 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/render/commands.hpp"
 
 namespace gt::game {
 
 using namespace structured;
-using render::Command;
 
 namespace {
 
@@ -106,47 +103,6 @@ GT_FUNCTION(0x08983F74u, func_08983F74, Void, (Game &game, Ptr<Object_0897D5D0> 
     }
     flags = ins_bits(flags, self->fA9, 16u, 1u);
     record->f58 = flags;
-}
-
-// func_08B544B0(a0, a1, bytes, count): writes a command run into the graphics library's display list (pointer D_08D6CE5C): n = (bytes + 3) & ~3 rounded to words / 4; D_08D6CDE4 = the list pointer + 8; each of the `count` entries stores the words {0xEB000000 | (offset & 0x3FF), 0xEC000000 | ((i & 0x3FF) << 10), 0xEE000000 | ((n - 1) & 0x3FF), 0xEA000000} at the list pointer + 8 + 16 * i
-// (the offset grows by n); a jump word {0x10000000 | (end >> 24) << 16, 0x08000000 | (end & 0xFFFFFF)} opens the run and 0x0B000000 closes it; D_08D6CE5C = end. Then func_08B55AF8(0, a0, 4, 0x40), func_08B55860(a1, 3, 0x10), func_08B55924(0, 0x20, 0x20), func_08B557E0(0.0f, 0.0f), func_08B55820(n0 * D_08CB6198, count * D_08CB6198) with the float of `bytes` rounded and of `count`, ten func_08B55AAC(state, value) calls and a tail call to func_08B59838.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `const u32 words = static_cast<u32>(signed_of(signed_of(aligned) < 0 ? aligned + 3u : align`; `if (signed_of(count) > 0)`
-GT_FUNCTION(0x08B544B0u, func_08B544B0, Void, (Game &game, u32 target, u32 second, u32 a2, u32 count)) {
-    GT_FRAME(0x10u);
-    const u32 aligned = (a2 + 3u) & ~3u;  // s0
-    const Ptr<render::List> list = render_state->list;   // t3
-    const u32 words = static_cast<u32>(signed_of(signed_of(aligned) < 0 ? aligned + 3u : aligned) >> 2);  // a2
-    g_08D6CDE4 = list + 8u;
-    u32 offset = 3u;       // t0
-    u32 closing = 2u;      // v0
-    if (signed_of(count) > 0) {
-        u32 at = list;       // a1
-        u32 position = 0u;   // t0
-        for (u32 i = 0u; i != count; ++i, at += 0x10u) {
-            put(game, at + 8u, render::command(Command::CopyFromPlace, position & 0x3FFu));
-            put(game, at + 0xCu, render::command(Command::CopyToPlace, (i & 0x3FFu) << 10u));
-            position += words;
-            put(game, at + 0x10u, render::command(Command::CopySize, (words - 1u) & 0x3FFu));
-            put(game, at + 0x14u, render::command(Command::CopyStart));
-        }
-        offset = (count << 2) + 3u;
-        closing = (count << 2) + 2u;
-    }
-    const u32 end = list + (offset << 2);  // t0
-    list->word[closing] = render::command(Command::Return);
-    list->word[1u] = render::command(Command::Jump, end);
-    list->word[0u] = render::base_of(end);
-    render_state->list = end;  // the delay slot of the jal
-    func_08B55AF8(game, 0u, target, 4u, 0x40u);
-    func_08B55860(game, second, 3u, 0x10u);
-    func_08B55924(game, 0u, 0x20u, 0x20u);
-    func_08B557E0(game, 0.0f, 0.0f);
-    const float scale = g_08CB6198;
-    const float f12 = static_cast<float>(signed_of(aligned)), f13 = static_cast<float>(signed_of(count));
-    func_08B55820(game, hot::psp_mul(f12, scale), hot::psp_mul(f13, scale));
-    for (const auto [state, value] : {std::pair<u32, u32>{9u, 0u}, {0xDu, 0u}, {8u, 0u}, {0x10u, 0u}, {0xEu, 0u}, {0xFu, 0xFFu}, {5u, 1u}, {6u, 1u}, {4u, 1u}, {3u, 1u}})
-        func_08B55AAC(game, state, value);
-    func_08B59838(game);
 }
 
 // func_08C30AD0(vector, position, value): insert a copy of the string `value` before `position` into a vector of string pointers {begin, end, capacity} (4-byte elements, the element copy is func_08B88F44(dest, source), the element assignment func_08B855E0(dest, source)). With room (end != capacity): a non-null end gets

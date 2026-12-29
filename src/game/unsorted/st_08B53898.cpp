@@ -1,5 +1,4 @@
 // Structured rewrites of functions from 08B53898 on, in address order (each was a register-style body before; same address, same behaviour).
-#include "gt/render/state.hpp"
 #include "gt/globals/08CE0.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/08B6.hpp"
@@ -40,27 +39,6 @@ namespace gt::game {
 
 using namespace structured;
 using namespace st_08B53898;
-
-// object (a0), mask (a1): clears the mask's bits in word(object + 0x6C); for each bit that was set, from the highest down,
-// calls the handler word at 0x08CE0E50 - 4 * (leading zeros of the rest) with (object, handler). Returns the leading-zero
-// count of the last bits (32 after the last bit); nothing to clear leaves v0 untouched.
-GT_FUNCTION(0x08B59118u, func_08B59118, Void, (Game &game, Ptr<render::State> object, u32 mask)) {
-    const auto clz = [](u32 x) { return x == 0u ? 32u : static_cast<u32>(__builtin_clz(x)); };
-    GT_FRAME(0x10u);
-    const u32 flags = object->pending;
-    u32 bits = flags & mask;
-    if (bits == 0u) return;
-    object->pending = ~mask & flags;
-    u32 entry = methods_08CE0E54;
-    u32 shift = clz(bits);
-    do {
-        entry -= shift * 4u + 4u;  // one entry back per bit, the clear ones above included
-        const u32 handler = word(game, entry);
-        bits = (bits << shift) << 1;
-        call_address(game, handler, {object, handler});
-        shift = clz(bits);
-    } while (bits != 0u);
-}
 
 // Calls 0x08B62884(self, first, second, third); when it answers zero the object at *(self + 8) runs its slot 0x18 with
 // the same arguments. Returns 1 or that slot's answer (both in v0 and v1).
