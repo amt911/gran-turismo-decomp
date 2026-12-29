@@ -87,29 +87,6 @@ int main() {
     fs::create_directory_symlink(base, root / "LINK");
     check(remove_file(root, "ms0:/PSP/SAVEDATA/LINK/outside.txt") == kNotFound && fs::exists(base / "outside.txt"), "a link that leads outside is not followed");
 
-    // As the game calls them.
-    {
-        psprecomp::Runtime rt;
-        install(rt, [&] { return root; });
-        const auto call = [&](std::uint32_t number, const std::string &first, const std::string &second = "") {
-            auto ctx = rt.cpu();
-            ctx.set_gpr(4, 0x08900000u);
-            ctx.set_gpr(5, second.empty() ? 0777u : 0x08900100u);  // the permissions of a new folder, or the second path
-            for (std::uint32_t i = 0u; i <= first.size(); ++i) rt.memory().store8(0x08900000u + i, static_cast<std::uint8_t>(first.c_str()[i]));
-            for (std::uint32_t i = 0u; i <= second.size(); ++i) rt.memory().store8(0x08900100u + i, static_cast<std::uint8_t>(second.c_str()[i]));
-            rt.invoke_import("IoFileMgrForUser", number, ctx);
-            check(!rt.stopped(), "the host answers");
-            return ctx.gpr[2];
-        };
-        constexpr std::uint32_t kMkdir = 0x06A70004u, kRename = 0x779103A0u, kRemove = 0xF27A9C51u, kRmdir = 0x1117C65Fu;
-        check(call(kMkdir, "ms0:/PSP/SAVEDATA/CALLED") == 0u && fs::is_directory(root / "CALLED"), "sceIoMkdir");
-        write(root / "CALLED/A", "a");
-        check(call(kRename, "ms0:/PSP/SAVEDATA/CALLED/A", "ms0:/PSP/SAVEDATA/CALLED/B") == 0u && read(root / "CALLED/B") == "a", "sceIoRename");
-        check(call(kRmdir, "ms0:/PSP/SAVEDATA/CALLED") == kNotEmpty, "sceIoRmdir of a folder with a file");
-        check(call(kRemove, "ms0:/PSP/SAVEDATA/CALLED/B") == 0u && !fs::exists(root / "CALLED/B"), "sceIoRemove");
-        check(call(kRmdir, "ms0:/PSP/SAVEDATA/CALLED") == 0u && !fs::exists(root / "CALLED"), "sceIoRmdir");
-    }
-
     fs::remove_all(base);
     if (failures == 0) std::puts("saves_folder: ok");
     return failures == 0 ? 0 : 1;

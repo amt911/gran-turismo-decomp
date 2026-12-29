@@ -2,6 +2,7 @@
 #pragma once
 
 #include "gt/game/typed.hpp"
+#include "platform/answers.hpp"
 
 namespace gt::platform {
 using namespace game::structured;
@@ -21,20 +22,26 @@ inline constexpr u32 usb_deactivate = 0x08C7B160u;
 }  // namespace stub
 
 // sceHprmIsHeadphoneExist
-inline u32 hprm_is_headphone_exist(Game &game) { return call_address(game, stub::hprm_is_headphone_exist, {}).v0; }
+inline u32 hprm_is_headphone_exist(Game &game) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::hprm_is_headphone_exist, &host::hprm_is_headphone_exist);
+    return call_address(game, stub::hprm_is_headphone_exist, {}).v0;
+}
 
 // sceImposeSetLanguageMode
 inline s32 impose_set_language_mode(Game &game, s32 language, s32 buttons) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::impose_set_language_mode, &host::impose_set_language_mode, language, buttons);
     return signed_of(call_address(game, stub::impose_set_language_mode, {static_cast<u32>(language), static_cast<u32>(buttons)}).v0);
 }
 
 // scePowerRegisterCallback
 inline s32 power_register_callback(Game &game, s32 slot, s32 callback) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::power_register_callback, &host::power_register_callback, slot, callback);
     return signed_of(call_address(game, stub::power_register_callback, {static_cast<u32>(slot), static_cast<u32>(callback)}).v0);
 }
 
 // scePowerUnregisterCallback
 inline s32 power_unregister_callback(Game &game, s32 slot) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::power_unregister_callback, &host::power_unregister_callback, slot);
     return signed_of(call_address(game, stub::power_unregister_callback, {static_cast<u32>(slot)}).v0);
 }
 
@@ -44,10 +51,16 @@ inline s32 power_set_clock_frequency(Game &game, u32 pll, u32 cpu, u32 bus) {
 }
 
 // scePowerGetCpuClockFrequencyInt
-inline s32 power_get_cpu_clock_frequency_int(Game &game) { return signed_of(call_address(game, stub::power_get_cpu_clock_frequency_int, {}).v0); }
+inline s32 power_get_cpu_clock_frequency_int(Game &game) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::power_get_cpu_clock_frequency_int, &host::power_get_cpu_clock_frequency_int);
+    return signed_of(call_address(game, stub::power_get_cpu_clock_frequency_int, {}).v0);
+}
 
 // sceKernelPowerTick
-inline s32 power_tick(Game &game, s32 type) { return signed_of(call_address(game, stub::power_tick, {static_cast<u32>(type)}).v0); }
+inline s32 power_tick(Game &game, s32 type) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::power_tick, &host::power_tick, type);
+    return signed_of(call_address(game, stub::power_tick, {static_cast<u32>(type)}).v0);
+}
 
 // sceUsbActivate
 inline s32 usb_activate(Game &game, u32 product) { return signed_of(call_address(game, stub::usb_activate, {product}).v0); }

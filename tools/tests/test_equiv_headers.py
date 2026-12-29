@@ -81,3 +81,19 @@ def test_the_run_time_frame_keeps_its_base_while_the_stack_pointer_moves(tmp_pat
     output = subprocess.run([str(program)], capture_output=True, text=True, check=True, timeout=60).stdout.split()
     # 0x09F00000 - 0x74, down to 16; then - ((0x21 + 0x1E) & ~15); the entry sp comes back at the end
     assert output == ["09EFFF80", "09EFFF80", "09EFFF50", "09EFFF50", "09EFFF90", "09F00000"]
+
+
+@pytest.mark.skipif(shutil.which("clang++") is None or not equiv.RECOMP_INCLUDE_DIR.is_dir(), reason="clang++ or lcs-recomp missing")
+def test_the_functions_of_the_console_compile_and_go_through_the_oracle(tmp_path: Path) -> None:
+    """In play platform::close may call the host's answer straight (host/direct_call.hpp); here every call is the oracle's, and no answer is linked."""
+    headers = sorted(path.name for path in (REPO / "include/gt/platform").glob("*.hpp"))
+    assert "files.hpp" in headers and len(headers) > 10
+    source = tmp_path / "console.cpp"
+    source.write_text('#include "equiv_oracle.hpp"\n#include "direct_call.hpp"\n' + "".join(f'#include "gt/platform/{name}"\n' for name in headers)
+                      + "int close_it(gt::Game &game) { return gt::platform::close(game, 3); }\n")
+    includes = [flag for path in (equiv.INCLUDE_DIR, REPO / "include", REPO / "host", equiv.RECOMP_INCLUDE_DIR) for flag in ("-I", str(path))]
+    result = subprocess.run(["clang++", "-std=c++20", "-w", "-O0", "-c", *includes, str(source), "-o", str(tmp_path / "console.o")],
+                            capture_output=True, text=True, timeout=120)
+    assert result.returncode == 0, result.stderr[:2000]
+    wanted = subprocess.run(["nm", "-uC", str(tmp_path / "console.o")], capture_output=True, text=True, check=True).stdout
+    assert "gt::host::" not in wanted, wanted

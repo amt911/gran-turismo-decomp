@@ -40,6 +40,7 @@
 #include <string_view>
 #include <exception>
 #include <optional>
+#include <ranges>
 #include <iostream>
 #include <map>
 #include <set>
@@ -1180,6 +1181,10 @@ void install_decompiled(psprecomp::Runtime &runtime, DecompMode mode, unsigned c
         g_entries.emplace(function.address, Entry{function, original});
         runtime.register_function(function.address, &trampoline, std::string("decomp:") + function.name);
         if (direct_calls) allow_direct_calls(function.address);
+    }
+    if (direct_calls && !g_gates.empty()) {
+        const auto [first, last] = std::ranges::minmax(g_gates | std::views::keys);
+        allow_direct_system_calls(first, last);
     }
     index_entries();
     if (g_synth_mode) install_terminal_stops(runtime);

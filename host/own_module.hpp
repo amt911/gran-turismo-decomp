@@ -36,6 +36,8 @@ struct Module {
 
 Module describe(const psprecomp::Elf32Image &program, const psprecomp::PspModuleInfo &info, std::uint32_t load_base);
 
-void install(psprecomp::Runtime &runtime, Module module);
+// The record of sceKernelQueryModuleInfo, at `at`: there is memory for all of it.
+inline constexpr std::uint32_t kInfoBytes = 0x60u;
+void write_info(psprecomp::GuestMemory &memory, std::uint32_t at, const Module &module);
 
 } // namespace gt::own_module

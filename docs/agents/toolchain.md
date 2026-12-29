@@ -49,6 +49,7 @@ Other PSPRecomp lineages exist (`sp00nznet/psprecomp`, C output, 12 stars, forks
 | Our file | Taken from | Licence |
 | --- | --- | --- |
 | `include/gt/vfpu.hpp` | The per-operation VFPU semantics of lcs-recomp's `tools/codegen_main.cpp` @ `ab91e87`, written as functions over `psprecomp::AllegrexContext` | MIT, © the lcs-recomp authors (notice in the file header) |
+| `host/platform/voices.cpp` | The arithmetic of lcs-recomp's `lcs/host/lcs_sas.cpp` @ `ab91e87` (the PSP's sound synthesizer), rewritten as named functions; equal to it on 370,000 random calls (2026-12-28) | MIT, © the lcs-recomp authors (notice in the file header) |
 
 ### Optional — matching track
 

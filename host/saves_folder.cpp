@@ -81,24 +81,4 @@ std::uint32_t rename(const fs::path &root, std::string_view from, std::string_vi
     return error ? kReadOnly : 0u;
 }
 
-void install(psprecomp::Runtime &runtime, std::function<fs::path()> root) {
-    const auto text = [](psprecomp::Runtime &rt, std::uint32_t at) { return at != 0u ? rt.memory().read_c_string(at) : std::string{}; };
-    // sceIoMkdir(path, permissions)
-    runtime.register_hle("IoFileMgrForUser", 0x06A70004u, [=](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-        ctx.set_gpr(2, make_directory(root(), text(rt, ctx.gpr[4])));
-    });
-    // sceIoRemove(path)
-    runtime.register_hle("IoFileMgrForUser", 0xF27A9C51u, [=](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-        ctx.set_gpr(2, remove_file(root(), text(rt, ctx.gpr[4])));
-    });
-    // sceIoRmdir(path)
-    runtime.register_hle("IoFileMgrForUser", 0x1117C65Fu, [=](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-        ctx.set_gpr(2, remove_directory(root(), text(rt, ctx.gpr[4])));
-    });
-    // sceIoRename(from, to)
-    runtime.register_hle("IoFileMgrForUser", 0x779103A0u, [=](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
-        ctx.set_gpr(2, rename(root(), text(rt, ctx.gpr[4]), text(rt, ctx.gpr[5])));
-    });
-}
-
 } // namespace gt::saves

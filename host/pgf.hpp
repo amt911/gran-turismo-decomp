@@ -1,4 +1,4 @@
-// PGF (PSP firmware font) reader for the sceLibFont HLE (host/font_hle.cpp). Pure: unit-tested in
+// PGF (PSP firmware font) reader for host/platform/fonts.cpp. Pure: unit-tested in
 // host/tests/pgf_test.cpp. Layout as documented by PPSSPP's PGF reader (rev 2 fonts; rev 3
 // compressed char maps are not handled).
 #pragma once

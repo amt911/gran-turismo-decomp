@@ -2,11 +2,8 @@
 // deleting are for real, so each of these first asks whether the path is inside that folder.
 #pragma once
 
-#include "psprecomp/runtime.hpp"
-
 #include <cstdint>
 #include <filesystem>
-#include <functional>
 #include <optional>
 #include <string_view>
 
@@ -30,8 +27,5 @@ std::uint32_t remove_file(const std::filesystem::path &root, std::string_view pa
 std::uint32_t remove_directory(const std::filesystem::path &root, std::string_view path);
 // Only the file's name counts in `to`: the PSP leaves the file in its folder (PPSSPP, DirectoryFileSystem.cpp:563).
 std::uint32_t rename(const std::filesystem::path &root, std::string_view from, std::string_view to);
-
-// The four functions of the system. `root` gives the folder when the game first needs it.
-void install(psprecomp::Runtime &runtime, std::function<std::filesystem::path()> root);
 
 } // namespace gt::saves

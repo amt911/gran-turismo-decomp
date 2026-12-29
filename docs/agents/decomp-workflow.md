@@ -389,6 +389,9 @@ GT_FUNCTION(0x08900200u, func_08900200, Word, (Game &game, u32 list, float scale
   They have the arguments and the result of Sony's function: an `s32` result is an error when it is negative, a place in a file is one `s64`. `config/platform.tsv`
   is the table (Sony's name, how it is proven, arguments); `tools.platform_names --headers` writes the headers from it, `--write FILE...` rewrites a draft that
   calls by number, and `--check` fails when a source has a number left. `platform::stub::close` is the address, for code that passes the function on.
+- **What answers them is C++ too** (`host/platform/`, one source for each subject: `files.cpp`, `voices.cpp`, `threads.cpp`…): `s32 host::close(s32 file)`, declared in `answers.hpp`.
+  That header and `by_number.cpp`, which takes the arguments out of the registers for the functions that are not decompiled, are written by `tools.host_names --write`.
+  A new answer is a line in the table and a function here. The ones that give the turn to another thread are still in `gt_kernel.cpp` (`WAITS` in `tools/host_names.py`).
 - **The signature comes from the asm**, not from the draft: `config/signatures.tsv` (written by `tools.signatures`: which argument
   registers the function reads before it sets them, which result registers a caller reads). Another parameter list does not link,
   another result kind does not compile. A wrong line is corrected in `config/signatures_by_hand.tsv`, with its reason, and
@@ -398,6 +401,8 @@ GT_FUNCTION(0x08900200u, func_08900200, Word, (Game &game, u32 list, float scale
 - **One build.** Under `--decomp on` a call by name is a C++ call. In the gate (`--decomp diff`) it goes through the dispatcher, so
   each function is still compared alone with its original. A mod that hooks an address turns its direct calls off.
   `GT_DIRECT_CALLS=0` keeps every call on the dispatcher in play too: the first thing to try when something breaks only in play.
+  The PSP's system functions are the same: in play `platform::close(game, file)` calls `host::close(file)`, and then does what follows every
+  call: the time advances and another thread may run. A hook or a probe on one of them puts them all back.
 - **A tail call** is `return other(game, ...)`; where the original gives its frame back before the jump, `frame.close()` goes first.
 - **Conversion is mechanical**: `tools.direct_calls` (files `st_*.cpp`) and `tools.direct_calls_older` (the others) move a body into
   this form or say why they leave it. Both refuse a body when a call would get lost.
