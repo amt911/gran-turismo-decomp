@@ -205,6 +205,12 @@ void install_hle(psprecomp::Runtime &runtime) {
         g_fonts[handle] = OpenFont{index, ctx.gpr[4]};
         ctx.set_gpr(2, handle);
     });
+    // sceFontOpenUserFile(library, path, mode, error): a font file of the game's own. This host reads only the console's, so it
+    // says that the file does not open, and the game takes the closest of those (0x08A511E0).
+    runtime.register_hle("sceLibFont", 0x57FCB733u, [](psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+        if (rt.memory().contains(ctx.gpr[7], 4u)) rt.memory().store32(ctx.gpr[7], kErrorHandlerOpenFailed);
+        ctx.set_gpr(2, 0u);
+    });
     // sceFontClose(font) / sceFontFlush(font)
     runtime.register_hle("sceLibFont", 0x3AEA8CB6u, [](psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
         g_fonts.erase(ctx.gpr[4]);

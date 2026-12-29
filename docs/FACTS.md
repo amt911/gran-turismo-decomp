@@ -897,3 +897,20 @@ callee behind a pointer is taken to read).
   comparator of a `lower_bound` (`08C40C04`), or the save area of a function with `...`. They are no parameters, nor are they in the callers
   that only hand them on. With them out, the calls in `src/` that pass fewer arguments than the callee takes go from 2,411 to 1,371 of 64,928.
 - 32 functions have no path to a return (they end in a throw or an abort), e.g. `08AD093C`, `08B17104`, `08B5A960`.
+
+## What the host answers to the game (2026-12-28)
+
+- The game imports 329 functions of Sony's libraries. Until 2026-12-28 the host answered 228 of them; a call to one of the other 101 stopped the
+  program ("Missing HLE import"). Now it answers all: `.venv/bin/python -m tools.host_answers` prints those that it does not, and a tool test runs it.
+  *(verified: the ELF's `.lib.stub` table against the sources of `gt_host_objs`. A search in `host/` alone gives 122: 21 of the answers of `sceSasCore`
+  are in lcs-recomp's `lcs_sas.cpp`, which is compiled in too.)*
+- Where the 101 are: network 45, sound 17 (MP3 11, `sceSasCore` 5, `sceAudio` 1), modules 13 (8 of them `scesupPreAcc`), files 9, dialogs 9, USB 4, and one each of
+  memory, threads, alarms and fonts.
+- 74 of them are for things that this host does not have, and give the error of Sony's library for it (`host/absent_answers.cpp`, each with its file and
+  line in PPSSPP v1.20.4). The first one that the game calls on each way in says no: `sceNetAdhocctlInit` and `sceNetApctlInit` (the wireless switch is off,
+  as `sceWlanGetSwitchState` already says), `sceUsbStart`, `sceMp3ReserveMp3Handle`.
+- Making, renaming and deleting files is for real, but only inside the folder of the saved games (`host/saves_folder.cpp`).
+- The console's own message and network dialogs are not drawn: the message goes to the log and the dialog closes as if the player had pressed cancel
+  (`host/utility_dialog.cpp`). The game asks for the message in `08ACC2BC` / `08ACC504` and for the network in `08ACBACC`.
+- The game's program, as `sceKernelQueryModuleInfo` gives it: 2 parts, 0x47723C bytes of code, 0x66036 of data, 0x95F0C of variables that start at 0.
+  *(measured: `own_module_tests extracted/EBOOT.elf`)*

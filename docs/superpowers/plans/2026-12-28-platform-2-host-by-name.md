@@ -17,23 +17,25 @@ pull request of the first half is on main.
 
 ## What was measured (2026-12-28)
 
+*(Corrected on 2026-12-29: the first version said 122 missing. It searched in `host/` alone; 21 answers of the synthesizer, `sceSasCore`, are in lcs-recomp's `lcs_sas.cpp`.)*
+
 | Area | Answered | Lines | Missing |
 | --- | --- | --- | --- |
 | Threads, locks, interrupts | 47 | 776 | 1 |
 | Films | 39 | 545 | 0 |
 | Files and disc | 19 | 384 | 9 |
-| Sound | 27 | 329 | 38 |
+| Sound | 48 | 329 here, 21 answers more in lcs-recomp | 17 |
 | Fonts | 10 | 141 | 1 |
 | Screen and the graphics chip's queue | 11 | 114 | 0 |
 | Dialogs, saved games | 8 | 101 | 9 |
 | Memory, clock, modules, buttons, the console itself | 43 | 296 | 19 |
 | Network | 3 | 11 | 45 |
-| **Total** | **207** | **2,697** | **122** |
+| **Total** | **228** | **2,697** | **101** |
 
 - 42 more answers (354 lines) are for functions that this game does not import: they came with the host of another game.
 - **A function without an answer stops the program** ("Missing HLE import"). The design says that the multiplayer answers "there is no network, as today": it does not answer. Nobody noticed
   because the Ad Hoc menu asks first for the wireless switch, we say it is off, and the game shows its notice and goes no further (played on 2026-12-28: 14 questions about the switch, no
-  other function of the network). Whether play can reach the other 77 is not known.
+  other function of the network). Whether play can reach the other 56 is not known.
 - At most 33 of the answers can give the turn to another thread: 23 of the threads' and 10 of other areas (reading a file, sound that waits, waiting for the screen, reading the buttons).
   6 give back 64 bits.
 - A route makes 10 to 13 million calls to the system. In the garage 96 % of the first four million are the light locks and switching the interrupts off and on.
@@ -55,15 +57,15 @@ pull request of the first half is on main.
 
 ## Task 1: none is missing
 
-**Files:** create `tools/host_answers.py`, `tools/tests/test_host_answers.py`, `host/missing_hle.cpp`; modify `host/gt_kernel.cpp`, `docs/FACTS.md`.
+**Files:** create `tools/host_answers.py`, `tools/tests/test_host_answers.py`, `host/absent_answers.cpp`, `host/saves_folder.cpp`; modify `host/gt_kernel.cpp`, `docs/FACTS.md`.
 
-- [ ] Test first: `test_an_import_without_an_answer_is_said` gives the tool a host source without `sceIoRename` and expects
-  `08C7A838 sceIoRename: the host does not answer it`. On the tree of today it lists 122. (A tool of its own, because `tools/platform_names.py` is in the first half.)
-- [ ] `mkdir`, `rename`, `remove`, `rmdir` for real, inside the folder of the saved games only. ctest: a file is renamed; a path that leaves the folder
+- [x] Test first: `test_an_import_without_an_answer_is_said` gives the tool a host source without `sceIoRename` and expects
+  `08C7A838 sceIoRename: the host does not answer it`. On the tree of today it lists 101. (A tool of its own, because `tools/platform_names.py` is in the first half.)
+- [x] `mkdir`, `rename`, `remove`, `rmdir` for real, inside the folder of the saved games only. ctest: a file is renamed; a path that leaves the folder
   gives an error and touches nothing.
-- [ ] The network's 45, USB and the network dialog: the error that Sony's library gives when it was not started, from PPSSPP's source, with file and line next to each.
-- [ ] MP3, the rest of the sound and the dialogs: from the same source, each with its evidence. What cannot be answered well prints its name once and gives an error; it does not stop the program.
-- [ ] Three routes, before against now: equal (they reach none of them).
+- [x] The network's 45, USB and the network dialog: the error that Sony's library gives when it was not started, from PPSSPP's source, with file and line next to each.
+- [x] MP3, the rest of the sound and the dialogs: from the same source, each with its evidence. What cannot be answered well prints its name once and gives an error; it does not stop the program.
+- [x] Three routes, before against now: equal (they reach none of them).
 
 ## Task 2: the interface, with the files as the pilot
 
