@@ -11,7 +11,7 @@
 
 **Spec:** [the platform layer](../specs/2026-12-28-platform-layer-design.md), step 2. Approved by the user on 2026-12-28.
 
-**Status:** waiting for the user's approval. The code starts when the two halves of step 1 are on main (they change the same callers).
+**Status:** approved by the user on 2026-12-29. The code starts when the two halves of step 1 are on main (they change the same callers).
 
 ## What was measured (2026-12-29)
 
