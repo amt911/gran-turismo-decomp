@@ -19,6 +19,7 @@
 # while it is being drawn is read before or after, and two runs of one program differ. It needs a computer with the card; gt_native, the default, draws with the renderer in software.
 # GT_FORMS_DIRECT=1, with it and with GT_FORMS_CHANGE=1, plays the second one without lists of commands ([Rendering] Direct=true): what the card gets has to be the
 # same as with them, and the memory too, except where the lists would be.
+# GT_FORMS_SKIP=every:N leaves out one picture of each N, as a slow computer does (GT_FRAMESKIP).
 # GT_FORMS_JOBS=N runs at once (6) and GT_FORMS_SECONDS=N for each (1200): with more runs than cores each one needs longer.
 # GT_FORMS_CALLS=N calls to the system are written (40 million). A run that makes more counts as different, and says so.
 # Both builds must be there. Not a real-time gate: the runs are uncapped and their clock is fixed. Exit 1 if anything differs, 3 if a run did not reach its end.
@@ -54,7 +55,7 @@ play() { # NAME BUILD LATE ROUTE: the first press of the script LATE vblanks lat
     if [ "$program" = gt_play ]; then
         printf '[Rendering]\nBackend=Vulkan\nNativeGE=true\nInternalResolutionMode=Scale\nInternalScale=1\n' > "$d/card.ini"
         [ -z "$direct" ] || [ "$1" != plain ] || echo Direct=true >> "$d/card.ini"
-        card=(env SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy PSPRECOMP_CONFIG="$d/card.ini" GT_NO_MODS=1 GT_FRAMESKIP=0 GT_GPU_NO_DROP=1 LCS_GE_ASYNC=0 GT_DRAW_LOG="$d/draws")
+        card=(env SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy PSPRECOMP_CONFIG="$d/card.ini" GT_NO_MODS=1 GT_FRAMESKIP="${GT_FORMS_SKIP:-0}" GT_GPU_NO_DROP=1 LCS_GE_ASYNC=0 GT_DRAW_LOG="$d/draws")
     fi
     GT_SAVEDATA_DIR=$d/save GT_FIXED_CLOCK=1262304000 GT_IO_LOG=1 GT_PAD_LOG=1 GT_FRAME_DUMP=$d/frames GT_FRAME_EVERY=120 GT_AUDIO_DUMP=$d/audio GT_LIST_LOG=$d/lists \
         GT_RAM_DUMP=$d/ram:$(seq -s, 3000 1500 27000) LCS_UNCAPPED=1 GT_PAD_EXIT_AFTER=1800 GT_PAD_FILE=$d/script.pad \

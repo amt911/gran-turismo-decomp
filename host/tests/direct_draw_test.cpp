@@ -167,6 +167,22 @@ void everything(Game &game) {
 
     same(drawn(game, false, nested), drawn(game, true, nested), "a list inside another");
 
+    // What is written after the draw and before the picture is sent is seen, as with the list: only the commands are kept.
+    const auto written_late = [&](bool without) {
+        data();
+        forget(game);
+        begin(game, without);
+        scene(game);
+        memory.store32(kPoints, 0x77777777u);                                              // a vertex
+        memory.store32(kModel, render::command(Command::AmbientColour, 9u));  // and the material of the model
+        send(game);
+        return draws;
+    };
+    const auto late_lists = written_late(false), late_direct = written_late(true);
+    same(late_lists, late_direct, "data written late");
+    check(late_direct[0].data[0] == 0x77777777u && late_direct[0].data != direct[0].data, "the vertex that was written late is the one that is drawn");
+    data();
+
     // The same list sent twice, and memory that is used again by another list.
     begin(game, true);
     scene(game);
