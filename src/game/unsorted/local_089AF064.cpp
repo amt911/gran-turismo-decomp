@@ -51,7 +51,7 @@ void insert_element(Game &game, u32 self, u32 position, u32 value, const InsertL
         return;
     }
     const u32 count = static_cast<u32>(static_cast<s32>(end - word(game, self)) >> shift);
-    if (count == layout.max_count) func_08B5ADDC(game, layout.limit_message);
+    if (count == layout.max_count) throw_length_error(game, layout.limit_message);
     u32 elements = 1u;
     u32 bytes = size;
     if (count != 0u) {
@@ -106,7 +106,7 @@ void vector_insert(Game &game, u32 vector, u32 position, u32 value_pointer, u32 
     }
     const u32 begin = word(game, vector);
     const s32 count = static_cast<s32>(end - begin) >> shift;
-    if (static_cast<u32>(count) == (element == 4u ? 0x3FFFFFFFu : 0x7FFFFFFFu)) func_08B5ADDC(game, text_08CB4AD4);
+    if (static_cast<u32>(count) == (element == 4u ? 0x3FFFFFFFu : 0x7FFFFFFFu)) throw_length_error(game, text_08CB4AD4);
     u32 buffer = 0u;
     u32 bytes = 0u;
     bool allocate = true;
@@ -172,14 +172,14 @@ u32 build_then_call(Game &game, u32 object_holder, u32 argument_count, u32 argum
         extra_argument = slot8;
         entry_node = func_08BF99BC(game, slot14, call_argument, extra_argument);
     }
-    const u32 obj = static_cast<u32>(func_08B62344(game, 0xCu));
+    const u32 obj = static_cast<u32>(operator_new(game, 0xCu));
     put(game, obj, methods_08CCED78);
     put(game, obj + 0x4u, 0x08BFAD84u);
     put(game, obj + 0x8u, 0u);
     put(game, entry_node + 0x14u, obj);
     call_argument = argument_holder;
     put(game, slot10, methods_08CCED68);
-    func_08A76ABC(game, address_of(slot2c), call_argument);
+    Holder_copy_3(game, address_of(slot2c), call_argument);
     const u32 target_object = slot4;
     if (target_object == 0u) gt_core_null_object_check(game);
     call_address(game, final_call, {word(game, target_object + 0x14u), slot10, extra_argument, argument_holder});

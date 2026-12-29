@@ -41,7 +41,7 @@ u32 drop_string(Game &game, Frame &frame, u32 data, u32 empty, u32 release) {
     const u32 representation = data - 0xCu;
     result = data;
     if (representation == empty) return result;
-    const s32 remaining = static_cast<s32>((result = func_08B60804(game, data - 4u, 0xFFFFFFFFu)));
+    const s32 remaining = static_cast<s32>((result = exchange_and_add(game, data - 4u, 0xFFFFFFFFu)));
     if (remaining <= 0) return call_address(game, release, {representation, frame.at(0u)}).v0;
     return result;
 }
@@ -95,7 +95,7 @@ u32 construct_with_member(Game &game, u32 self) {
     func_08A02B98(game, self);
     put(game, self, methods_08CB9C78);
     put(game, self + 0x38u, methods_08CB9ED0);
-    const u32 member = static_cast<u32>(func_08B62344(game, 0x1Cu));
+    const u32 member = static_cast<u32>(operator_new(game, 0x1Cu));
     put_float(game, member + 0x14u, 100.0f);
     put_float(game, member + 0x18u, 1.0f);
     put(game, member, 0u);
@@ -106,9 +106,9 @@ u32 construct_with_member(Game &game, u32 self) {
     put(game, self + 0x118u, member);
     answer = static_cast<u32>(s8_at(game, kGuard)); result = answer;
     if (answer == 0u) {
-        if ((result = static_cast<u32>(func_08B6441C(game, kGuard))) != 0u) {
+        if ((result = static_cast<u32>(cxa_guard_acquire(game, kGuard))) != 0u) {
             put(game, kRecord, methods_08CBBCD0);
-            result = static_cast<u32>(func_08B64494(game, kGuard));
+            result = static_cast<u32>(cxa_guard_release(game, kGuard));
         }
     }
     put(game, self + 0x11Cu, kRecord);
@@ -126,7 +126,7 @@ void construct_with_member_void(Game &game, u32 self) {
     func_08A02B98(game, self);
     put(game, self, methods_08CB9C78);
     put(game, self + 0x38u, methods_08CB9ED0);
-    const u32 member = static_cast<u32>(func_08B62344(game, 0x1Cu));
+    const u32 member = static_cast<u32>(operator_new(game, 0x1Cu));
     put_float(game, member + 0x14u, 100.0f);
     put_float(game, member + 0x18u, 1.0f);
     put(game, member, 0u);
@@ -137,9 +137,9 @@ void construct_with_member_void(Game &game, u32 self) {
     put(game, self + 0x118u, member);
     answer = static_cast<u32>(s8_at(game, kGuard));
     if (answer == 0u) {
-        if (static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, kGuard)) != 0u) {
             put(game, kRecord, methods_08CBBCD0);
-            func_08B64494(game, kGuard);
+            cxa_guard_release(game, kGuard);
         }
     }
     put(game, self + 0x11Cu, kRecord);
@@ -200,7 +200,7 @@ u32 init_entry_record(Game &game, u32 self) {
         const u32 entry = self + 4u * index;
         put(game, entry + 0x2Cu, 0u);
         put(game, entry + 0x38u, 0u);
-        const u32 member = static_cast<u32>(func_08B62344(game, 8u));
+        const u32 member = static_cast<u32>(operator_new(game, 8u));
         func_0888F3CC(game, member);
         put(game, entry + 0x44u, member);
         put(game, entry + 0x50u, kConstant);
@@ -233,7 +233,7 @@ void init_entry_record_void(Game &game, u32 self) {
         const u32 entry = self + 4u * index;
         put(game, entry + 0x2Cu, 0u);
         put(game, entry + 0x38u, 0u);
-        const u32 member = static_cast<u32>(func_08B62344(game, 8u));
+        const u32 member = static_cast<u32>(operator_new(game, 8u));
         func_0888F3CC(game, member);
         put(game, entry + 0x44u, member);
         put(game, entry + 0x50u, kConstant);
@@ -299,11 +299,11 @@ u32 update_pair(Game &game, u32 self, u32 context, u32 first, u32 second) {
         const bool same = answer_2 == second;
         if (same) return 1u;
     }
-    const u32 object = func_089363FC(game);
+    const u32 object = SpecDB_instance(game);
     const bool valid = func_089368DC(game, object, context, first, second) != 0u;
     if (!valid) return 0u;
     func_08931B58(game, self);
-    const u32 target = func_089363FC(game);
+    const u32 target = SpecDB_instance(game);
     const u32 stored = word(game, self + 4u);
     func_08936584(game, target, context, first, second, stored);
     const u32 current = word(game, self + 4u);

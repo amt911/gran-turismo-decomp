@@ -130,7 +130,7 @@ GT_FUNCTION(0x08AD416Cu, func_08AD416C, Void, (Game &game, Ptr<Object_08AD40BC> 
         GT_FRAME(0x10u);
         func_08AD4430(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Resets the three words at +0x68.
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08AD4460u, func_08AD4460, Void, (Game &game, Ptr<u32> self)) {
         g_08D404DC = 0u;
         func_08ACFFC4(game, pointer_cast<Object_08ACFF80>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08AD449Cu, func_08AD449C, Void, (Game &)) {
@@ -647,7 +647,7 @@ GT_FUNCTION(0x08AD53D8u, func_08AD53D8, Void, (Game &game, Ptr<Object_08AD5358> 
         GT_FRAME(0x10u);
         func_08AD5394(game, self);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08AD540Cu, func_08AD540C, Void, (Game &game, Ptr<Object_08AD5358> self, u32, u32, u32, u32, u32, u32, u32)) {
@@ -750,7 +750,7 @@ GT_FUNCTION(0x08AD5658u, func_08AD5658, Word, (Game &game, Ptr<Object_08AD5658> 
     return 0xFFFFFFFFu;
 }
 
-// Forwarders: func_08AD569C(a) -> func_08AD5658(a, 1); func_089CBFD4(this) -> func_08B855E0(this + 0xC);
+// Forwarders: func_08AD569C(a) -> func_08AD5658(a, 1); func_089CBFD4(this) -> String_assign(this + 0xC);
 // func_08969160(key) -> func_089BAC44(key, the table at 0x08CF6ED8).
 GT_FUNCTION(0x08AD569Cu, func_08AD569C, Void, (Game &game, Ptr<Object_08AD5658> self)) {
     func_08AD5658(game, self, 1u);
@@ -800,7 +800,7 @@ GT_FUNCTION(0x08AD589Cu, func_08AD589C, Void, (Game &game, Ptr<Object_08AD5834> 
             func_08AD7DF8(game, pointer_cast<Object_08AD7CC0>(self));
         }
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08AD58D8u, func_08AD58D8, Word, (Game &game, Ptr<Object_08AD5834> self)) {
@@ -1036,7 +1036,7 @@ GT_FUNCTION(0x08AD609Cu, func_08AD609C, Word, (Game &game, Ptr<Object_08AD5F18> 
 
 GT_FUNCTION(0x08AD60B8u, func_08AD60B8, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD6F68;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_08AD5F18 with other constants:
@@ -1216,7 +1216,7 @@ GT_FUNCTION(0x08AD68C8u, func_08AD68C8, Word, (Game &game, Ptr<Object_08AD68C8> 
     const u32 list = func_08B2B6F4(game, self);
     gt_libc_free(game, list);
     const u32 object = self->f20;
-    if (object != 0u) func_08B64654(game, object);
+    if (object != 0u) operator_delete(game, object);
     frame.close();
     return func_08C3E128(game, pointer_cast<Object_08AD6334>(self));
 }
@@ -1237,7 +1237,7 @@ GT_FUNCTION(0x08AD6CA4u, func_08AD6CA4, Word, (Game &game, Ptr<Object_08AD5F18> 
 
 GT_FUNCTION(0x08AD6CB4u, func_08AD6CB4, Void, (Game &game, Ptr<Object_08AD5F18> self)) {
     self->f0 = methods_08CD6F68;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_08AD6D8C(this, request) -> the voice func_08AD63FC takes from the pool +0x8, prepared
@@ -1627,7 +1627,7 @@ GT_FUNCTION(0x08AD7E08u, func_08AD7E08, Word, (Game &game, Ptr<Object_08AD7CC0> 
 
 GT_FUNCTION(0x08AD7E18u, func_08AD7E18, Void, (Game &game, Ptr<Object_08AD7CC0> self)) {
     self->f0 = methods_08CD6FC8;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // The record's level (2^-14 units) times the object's scale and the sine of a quarter turn taken by how far `value` is into the record's range

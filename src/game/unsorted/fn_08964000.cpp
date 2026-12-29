@@ -150,7 +150,7 @@ GT_FUNCTION(0x08965558u, func_08965558, Word, (Game &game, u32 phase, u32 priori
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return func_08A92114(game, &g_08CF3A38, text_08CA243C, 0x24u, 0x08965424u, 0x08965698u, 0x08965448u);
+        return ClassRecord_enlist(game, &g_08CF3A38, text_08CA243C, 0x24u, 0x08965424u, 0x08965698u, 0x08965448u);
     }
     return 0xFFFFu;
 }
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08965710u, func_08965710, Word, (Game &game, u32 out, Ptr<Object_0
     }
     GT_FRAME(0x30u);
     GT_LOCAL(u32, made, 0u);
-    func_08A76AA0(game, address_of(made));
+    Holder_make_empty(game, address_of(made));
     u32 holds = 0u;
     const u32 value = made;
     if (value != 0u) {
@@ -231,7 +231,7 @@ GT_FUNCTION(0x0896585Cu, func_0896585C, Word, (Game &game, u32 destination, u32 
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     argument_value = call_virtual(game, object, 0x118u, {object}).v0;
-    func_08A76AAC(game, address_of(slot), address_of(argument_value));
+    Holder_copy_2(game, address_of(slot), address_of(argument_value));
     if (destination != address_of(slot)) gt_core_holder_reset(game, destination, slot);
     gt_core_holder_destroy(game, &slot);
     return gt_core_holder_destroy(game, &temporary);
@@ -273,7 +273,7 @@ GT_FUNCTION(0x08965AC4u, func_08965AC4, Void, (Game &game, Ptr<Object_08965984> 
         if (member != 0u) gt_core_object_release_weak(game, member);
         func_089BA380(game, pointer_cast<Object_089B9EE4>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 GT_FUNCTION(0x08965B18u, func_08965B18, Word, (Game &game)) {
@@ -283,9 +283,9 @@ GT_FUNCTION(0x08965B18u, func_08965B18, Word, (Game &game)) {
 GT_FUNCTION(0x08965B24u, func_08965B24, Void, (Game &game, Ptr<Object_08965B24> self, u32, Ptr<Object_08808D54> argument_value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, text, 0u);
-    func_08A69B3C(game, &text, text_08CA24B0);
+    Symbol_from_text(game, &text, text_08CA24B0);
     func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(argument_value), self + 0x24u, address_of(text));
-    func_08A69D68(game, &text.f0);
+    Symbol_release(game, &text.f0);
 }
 
 GT_FUNCTION(0x08965B94u, func_08965B94, Word, (Game &game)) {

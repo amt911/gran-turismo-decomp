@@ -31,8 +31,8 @@ void hand_back(Game &game, u32 dst, u32 scratch) {
 void string_release(Game &game, u32 chars) {
     const u32 representation = chars - 0xCu;
     if (representation == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, representation);
+    if (static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, representation);
 }
 
 } // namespace
@@ -45,10 +45,10 @@ GT_FUNCTION(0x089FA8B4u, func_089FA8B4, Void, (Game &game, u32 out, u32 source))
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, array_holder, 0x2Cu);
 
-    func_08A76AA0(game, out);
+    Holder_make_empty(game, out);
 
     if (func_089FA8A0(game, source) == 1u) {
-        func_08A98C1C(game, &array_holder, 4u);
+        ArrayObject_make(game, &array_holder, 4u);
         for (u32 i = 0u; i < 4u; ++i) {
             const u32 slots = word(game, array_holder + 0x14u) + 4u * i;
             const Ptr<float> value = func_089F9B54(game, source, 0u);
@@ -56,19 +56,19 @@ GT_FUNCTION(0x089FA8B4u, func_089FA8B4, Void, (Game &game, u32 out, u32 source))
             hand_back(game, slots, frame.at(0x28u - 4u * i));
         }
     } else {
-        func_08A98C1C(game, &array_holder, 4u);
+        ArrayObject_make(game, &array_holder, 4u);
         for (u32 i = 0u; i < 4u; ++i) {
             GT_LOCAL(u32, inner_holder, 0x30u);
             if (static_cast<s32>(Ptr<Object_089FA8B4_given>(func_089F9B54(game, source, i))->f10) >= 0) {
-                func_08A98C1C(game, &inner_holder, 1u);
+                ArrayObject_make(game, &inner_holder, 1u);
                 const u32 temp_slot = word(game, inner_holder + 0x14u);
                 const Ptr<Object_08A0AD70_1> value = func_089F9B54(game, source, i);
                 func_08A0AD70(game, address_of(local_14), value);
-                func_08A6D2D4(game, &local_18, &local_14);
+                StringObject_make(game, &local_18, &local_14);
                 hand_back(game, temp_slot, address_of(local_18));
                 string_release(game, local_14);
             } else {
-                func_08A98C1C(game, &inner_holder, 4u);
+                ArrayObject_make(game, &inner_holder, 4u);
                 for (u32 j = 0u; j < 4u; ++j) {
                     const u32 slots = word(game, inner_holder + 0x14u) + 4u * j;
                     const Ptr<float> value = func_089F9B54(game, source, i);

@@ -140,7 +140,7 @@ GT_FUNCTION(0x089E0768u, func_089E0768, Void,
     sprite->f150 = bit_field(object->f1B0, 7u, 1u);
     sprite->f151 = bit_field(object->f1B0, 8u, 1u);
     sprite->f152 = bit_field(object->f1B0, 9u, 1u);
-    func_089641C4(game, sprite + 0x160u, object + 0x1C0u);
+    Vector4_assign(game, sprite + 0x160u, object + 0x1C0u);
     sprite->f170 = object->f1E0;
     const float field_1E4 = object->f1E4;
     sprite->f11C = texture;
@@ -187,7 +187,7 @@ GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, Ptr<Object_0899AFCC> 
     for (u32 i = 0u; i < 3u; ++i) {
         const u32 slot = object + 0x184u + i * 4u;
         const u32 temporary = frame.at(0x10u - i * 4u);
-        func_08A76AAC(game, temporary, source_text);
+        Holder_copy_2(game, temporary, source_text);
         const u32 value = word(game, temporary);
         if (slot != temporary) gt_core_holder_reset(game, slot, value);
         gt_core_holder_destroy(game, temporary);
@@ -198,8 +198,8 @@ GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, Ptr<Object_0899AFCC> 
     func_08BEEF60(game, frame.at(4u), address_of(object->f1E0));
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
-    if (header != empty_cell && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, header);
+    if (header != empty_cell && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -234,8 +234,8 @@ GT_FUNCTION(0x089FB3A4u, func_089FB3A4, Word, (Game &game, u32 size)) {
 
 // self, object: runs object's virtual slot 8 with (object, &record, self+0x11C, vtable) where record is
 // {0x08CCD9F0, empty string 0x08D74FD0+0xC, -1, self+0x11C}; then replaces the record's first word with
-// 0x08CCD990 and releases the record's string (unless it is the empty one, when func_08B60804(text-4, -1) is not
-// positive, func_08B8542C(rep, &record) frees it).
+// 0x08CCD990 and releases the record's string (unless it is the empty one, when exchange_and_add(text-4, -1) is not
+// positive, String_free_block(rep, &record) frees it).
 GT_FUNCTION(0x08A0A398u, func_08A0A398, Void, (Game &game, u32 self, Ptr<u32> object)) {
     constexpr u32 kEmpty = &g_08D74FD0;
     GT_FRAME(0x30u);
@@ -249,8 +249,8 @@ GT_FUNCTION(0x08A0A398u, func_08A0A398, Void, (Game &game, u32 self, Ptr<u32> ob
     put(game, record, methods_08CCD990);
     const u32 rep = text - 0xCu;
     if (rep == kEmpty) return;
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, rep);
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, rep);
 }
 
 // Calls 0x089670A0(object) and returns 2 when its result is 2 or 3, else 1.

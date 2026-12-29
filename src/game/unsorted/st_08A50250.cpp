@@ -64,11 +64,11 @@ GT_FUNCTION(0x08A50CB0u, func_08A50CB0, Void, (Game &game)) {
 // Answers 0xFFFF, or with priority a1 0xFFFF tail-calls 0x08B28DCC (phase a0 = 1) or 0x08B28DC4 (phase 0) on 0x08CF6D34.
 GT_FUNCTION(0x08A50F70u, func_08A50F70, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return func_08B28DCC(game, &g_08CF6D34);
+        if (priority == 0xFFFFu) return LightMutex_create(game, &g_08CF6D34);
         return 0xFFFFu;
     }
     if (phase != 0u) return 0xFFFFu;
-    if (priority == 0xFFFFu) return func_08B28DC4(game, &g_08CF6D34);
+    if (priority == 0xFFFFu) return LightMutex_delete_mutex(game, &g_08CF6D34);
     return 0xFFFFu;
 }
 
@@ -281,13 +281,13 @@ GT_FUNCTION(0x08A53D4Cu, func_08A53D4C, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(u32[2], local_8, 8u);
     const u32 text = frame.at(4u);
     const u32 virtual_call = object->f0->f108;
-    func_08B85EB8(game, text, text_08CAF5A0, frame.at(1u));
+    String_from_text(game, text, text_08CAF5A0, frame.at(1u));
     call_pointer(game, virtual_call, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
     if (header != kEmptyString) {
-        const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
-        if (signed_of(count) <= 0) func_08B8542C(game, header);
+        const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
+        if (signed_of(count) <= 0) String_free_block(game, header);
     }
     const Ptr<Object_08808D54> handle = func_08A5261C(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);

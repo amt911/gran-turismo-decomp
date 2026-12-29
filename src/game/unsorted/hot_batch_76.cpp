@@ -78,11 +78,11 @@ void handle_wrapper(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std
 }
 
 // Guarded static object, constructor without a size (35 instructions; batch 70's shape minus the size): `static T x(source, 0);` inside a function.
-// If the guard byte is 0 and func_08B6441C(guard) lets this caller build it, object != 0: constructor(object, source, 0), object[0] = vtable (stored
+// If the guard byte is 0 and cxa_guard_acquire(guard) lets this caller build it, object != 0: constructor(object, source, 0), object[0] = vtable (stored
 // before the next call runs), registrar() (the accessor of another function-local static; it reads no argument); then the tail call
-// func_08B64494(guard).
+// cxa_guard_release(guard).
 // v0 is hi(guard) when the guard byte is already set, 0 when the acquire fails, else whatever the release leaves.
-// Branches the routes do not take (checked against the asm by hand, reading the targets): func_08B6441C answering 0 (the beqz at 0x08B9FB6C lands on the
+// Branches the routes do not take (checked against the asm by hand, reading the targets): cxa_guard_acquire answering 0 (the beqz at 0x08B9FB6C lands on the
 // epilogue with v0 = 0; its delay slot only sets v1) and the null object (the beqz at 0x08B9FB80 lands on `move a0, s0` and the same tail call, skipping the
 // construction; the object is a constant above the load base, so it cannot happen).
 void guarded_static_plain(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t guard, std::uint32_t object, std::uint32_t source,

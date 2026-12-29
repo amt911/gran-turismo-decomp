@@ -142,8 +142,8 @@ GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 va
         gt_libc_snprintf(game, address_of(buffer), 0x80u, text_08C9E520, rounded, unit, half, rpm_unit);
     }
 
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), &buffer, frame.at(1u));
-    func_08A6D2D4(game, &handle, &text);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), &buffer, frame.at(1u));
+    StringObject_make(game, &handle, &text);
     const u32 made = handle;
     if (result != address_of(handle)) {
         gt_core_holder_reset(game, result, made);
@@ -157,8 +157,8 @@ GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 va
     const u32 block = characters - 0xCu;
     const u32 empty_block = &g_08D74FD0;
     if (block != empty_block) {
-        const s32 references = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
-        if (references <= 0) func_08B8542C(game, block);
+        const s32 references = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
+        if (references <= 0) String_free_block(game, block);
     }
 }
 

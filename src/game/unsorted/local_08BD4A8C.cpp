@@ -69,9 +69,9 @@ GT_FUNCTION(0x08BD4A8Cu, func_08BD4A8C, Word, (Game &game, Ptr<Object_08AC032C> 
             u32 data = word(game, object + 0x7Cu);
             if (record != 0u) {
                 const Ptr<Object_08ACD404_1> lock = address_of(record->f6C);
-                func_08B34888(game, lock);
+                RecursiveLock_acquire(game, lock);
                 data = func_08B2CB18(game, address_of(record->f8), data, 0x80u);
-                func_08B34B24(game, lock);
+                RecursiveLock_release(game, lock);
 
                 const Ptr<Object_088AFBA4_owner_v2> member = found->f4;
                 const Ptr<Object_08BBD3B4> source = found->f0;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08BD4A8Cu, func_08BD4A8C, Word, (Game &game, Ptr<Object_08AC032C> 
                 retain_block(game, member);
                 retain_block(game, member);
 
-                const Ptr<Object_08BAEEBC> created = static_cast<u32>(func_08B62344(game, 0x18u));
+                const Ptr<Object_08BAEEBC> created = static_cast<u32>(operator_new(game, 0x18u));
                 created->f4 = 1u;
                 created->f0 = methods_08CC2F90;
                 created->f8 = 1u;
@@ -95,11 +95,11 @@ GT_FUNCTION(0x08BD4A8Cu, func_08BD4A8C, Word, (Game &game, Ptr<Object_08AC032C> 
                 if (allocated == 0u) {
                     const Ptr<Object_08ACD404_1> source_lock = address_of(source->f6C);
                     const Ptr<Object_08B2C2E0> queue = address_of(source->f8);
-                    func_08B34888(game, source_lock);
+                    RecursiveLock_acquire(game, source_lock);
                     func_08B2CE7C(game, queue, data);
                     const u32 amount = func_08B2D1A8(game, queue);
                     if (amount == source->f68) func_08B34CA0(game, source_lock);
-                    func_08B34B24(game, source_lock);
+                    RecursiveLock_release(game, source_lock);
                 }
                 release_block(game, member);
                 func_08B8E380(game, address_of(local_4), data, data);

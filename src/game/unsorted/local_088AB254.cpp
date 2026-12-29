@@ -28,15 +28,15 @@ u32 sext(u32 value, unsigned bits) {
 void new_with_static(Game &game, u32 out, u32 size, u32 construct, u32 guard, u32 vtable) {
     const u32 slot = guard + 8u;
     GT_FRAME(0x10u);
-    const u32 object = static_cast<u32>(func_08B62344(game, size));
+    const u32 object = static_cast<u32>(operator_new(game, size));
     call_address(game, construct, {object});
     put(game, out, object);
     const u32 initialised = sext(u8_at(game, guard), 8);
     if (initialised == 0u) {
-        const u32 acquired = static_cast<u32>(func_08B6441C(game, guard));
+        const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, guard));
         if (acquired != 0u) {
             put(game, slot, vtable);
-            func_08B64494(game, guard);
+            cxa_guard_release(game, guard);
         }
     }
     put(game, out + 4u, slot);

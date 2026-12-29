@@ -108,7 +108,7 @@ GT_FUNCTION(0x08B38568u, func_08B38568, Word, (Game &game, Ptr<Object_08B37B34> 
         return 0u;
     }
     const u32 words = func_08B37B44(game, frame.at(0x8u)) + 2u;
-    self->f4 = static_cast<u32>(func_08B6461C(game, words << 2));
+    self->f4 = static_cast<u32>(operator_new_array(game, words << 2));
     if (static_cast<s32>(words) > 0) {
         for (u32 index = 0u; index < words; ++index) self->f4[index].f0 = 0u;
     }
@@ -127,14 +127,14 @@ GT_FUNCTION(0x08B38568u, func_08B38568, Word, (Game &game, Ptr<Object_08B37B34> 
 
     const u32 result = func_08B3D4B8(game, self);
     func_08B3846C(game, self);
-    const Ptr<Object_08B376F4> made = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08B376F4> made = static_cast<u32>(operator_new(game, 0x10u));
     func_08B37710(game, made);
     const Ptr<Object_08C5086C> list = address_of(self->f14);
     made->fC = result;
     made->f8 = static_cast<u32>(static_cast<s32>(list->f4 - list->f0) >> 4);
     const s32 entries = static_cast<s32>(list->f4 - list->f0) >> 4;
     if (entries != 0) {
-        const Ptr<Object_08B379E0_buckets> records = static_cast<u32>(func_08B6461C(game, static_cast<u32>(entries) << 3));
+        const Ptr<Object_08B379E0_buckets> records = static_cast<u32>(operator_new_array(game, static_cast<u32>(entries) << 3));
         for (u32 index = 0u; index < static_cast<u32>(entries); ++index) {
             records[index].f0 = 0u;
             records[index].f4 = 0u;
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08B38E74u, func_08B38E74, Word, (Game &game, Ptr<Object_08B388FC> 
             return answer;
         }
     }
-    const Ptr<Object_08C4F1B4> made = static_cast<u32>(func_08B62344(game, 0x18u));
+    const Ptr<Object_08C4F1B4> made = static_cast<u32>(operator_new(game, 0x18u));
     const Ptr<Object_08B38E74_vector> vector = address_of(made->f8);
     made->f0 = pointer_cast<Object_08C4F1B4_0>(methods_08CD93D8);
     made->f4 = 0u;

@@ -502,9 +502,9 @@ GT_FUNCTION(0x088BB914u, func_088BB914, Float, (Game &game, float first, float s
     float difference = first - second;
     if (g_08CE3058->f0 == 0u) {
         GT_FRAME(0x20u);
-        if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08CE3058))) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08CE3058))) != 0u) {
             bits(g_08CE30A4) = 0x4031C71Du;
-            (void)func_08B64494(game, &g_08CE3058);
+            (void)cxa_guard_release(game, &g_08CE3058);
         }
     }
     const float limit = g_08CE30A4;

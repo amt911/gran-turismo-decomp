@@ -66,7 +66,7 @@ GT_FUNCTION(0x08ACAA20u, func_08ACAA20, Word, (Game &game, Ptr<Object_08ACA300>,
         if (func_08B7C598(game, name + length - 5u, text_08CB49CC, 5u) != 0u) continue;
         if (records != 0u && stored < limit) {
             const Ptr<Object_08ACAA20_record> record = address_of(records->f0[stored]);
-            func_08B7C830(game, address_of(record->f0), name, 0x40u);
+            libc_strncpy(game, address_of(record->f0), name, 0x40u);
             ++stored;
             record->f40 = word(game, frame.at(8u));
         }
@@ -93,14 +93,14 @@ GT_FUNCTION(0x08ACB548u, func_08ACB548, Void, (Game &game, Ptr<Object_08ACB484> 
     const Ptr<Object_08ACD404_1> member = address_of(object->f60);
     {
         GT_FRAME(0x10u);
-        func_08B34888(game, member);
+        RecursiveLock_acquire(game, member);
         func_08ACB484(game, object);
         object->f60.f2C.f8.f0 = value;
         object->f60.f2C.f4 = 0u;
         call_virtual(game, object, 0x1Cu, {object});
         put8(game, object + 0x8Cu, 1u);
     }
-    func_08B34B24(game, member);
+    RecursiveLock_release(game, member);
 }
 
 // Makes sure the object at 0x08D69170 is open, lets 0x08ACB910 fill a block for this object (a0) and, if it does, hands the

@@ -116,7 +116,7 @@ GT_FUNCTION(0x088E4464u, func_088E4464, Void, (Game &game, Ptr<Object_088DE24C_2
             return;
         }
         if (func_08B1A844(game) != 0u) return;
-        func_08B2E2B8(game, 0x7D0u);
+        sleep_microseconds(game, 0x7D0u);
     }
 }
 
@@ -507,7 +507,7 @@ GT_FUNCTION(0x088E5AE8u, func_088E5AE8, Word, (Game &game, Ptr<Object_088DE24C_2
         func_088E59A0(game, self);
         func_088E57CC(game, pointer_cast<u32>(self));
         if (self->f0->f28[3u].f4 != 0u) {
-            func_08B2E2B8(game, 0x4E20u);
+            sleep_microseconds(game, 0x4E20u);
             const Ptr<Object_088E5A34_child> inner = self->f0->f28[3u].f4;
             if (inner != 0u) call_slot(game, inner, 0x2Cu, {inner});
             self->f0->f28[3u].f4 = 0u;
@@ -941,7 +941,7 @@ GT_FUNCTION(0x088E7654u, func_088E7654, Void, (Game &game, Ptr<u32> self)) {
         GT_FRAME(0x10u);
         func_08AF20E8(game, self);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x088E7688u, func_088E7688, Void, (Game &)) {

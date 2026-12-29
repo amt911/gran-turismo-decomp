@@ -39,17 +39,17 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
     const u32 text = word(game, slot);
     const u32 rep = text - 0xCu;
     if (rep == empty) return;
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     call_address(game, release, {rep, frame_base});
 }
 
 void static_zero3(Game &game, u32 guard, u32 object) {
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, guard)))) != 0u) return;
-    if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
+    if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) return;
     put(game, object + 4u, 0u);
     put(game, object + 8u, 0u);
     put(game, object, 0u);
-    func_08B64494(game, guard);
+    cxa_guard_release(game, guard);
 }
 
 u32 member_function(Runtime &rt, u32 &object, u32 function, u32 adjustment) {
@@ -105,7 +105,7 @@ u32 script_property(Game &game, u32 target, u32 source_holder, u32 count, u32 ho
 // The shared body of func_089EFF1C / func_089F00BC (target, source_holder, count, holder), a script property of the record r, the
 // word of the value object func_089EE140 fills (func_08A5BB7C(0x08CA7EB4) when 0): with count > 0 `setter`(r, &string),
 // the string filled by holder->+0's virtual slot 0xC (func_08A5BB7C(0x08CA7E0C) first when that object is 0) and released
-// after; otherwise func_08A6D2D4(temp, `getter`(r)) builds a value object that goes to target.
+// after; otherwise StringObject_make(temp, `getter`(r)) builds a value object that goes to target.
 u32 record_string_property(Game &game, u32 target, u32 source_holder, u32 count, u32 holder, u32 getter, u32 setter) {
     u32 answer = 0u;
     u32 vtable = 0u;
@@ -116,7 +116,7 @@ u32 record_string_property(Game &game, u32 target, u32 source_holder, u32 count,
         func_089EE140(game, address_of(source), source_holder);
         const u32 record = source;
         if (record == 0u) gt_core_null_object_check(game);
-        func_08A6D2D4(game, &temporary, call_address(game, getter, {record}).v0);
+        StringObject_make(game, &temporary, call_address(game, getter, {record}).v0);
         {
             if (target != address_of(temporary)) gt_core_holder_reset(game, target, temporary);
             gt_core_holder_destroy(game, &temporary);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x089F00BCu, func_089F00BC, Word, (Game &game, u32 target, u32 sourc
 
 // func_08A1FE40(target, count, holder): nothing when count <= 0. A time in milliseconds -- holder->+0's virtual slot 0x40
 // when func_08A76F20(o, func_08A82A5C()) says the object is of that kind, else its slot 0x3C (func_08A5BB7C(0x08CAA480)
-// for a null object) -- is formatted by func_08ABE090 into a 0x80-byte frame buffer; func_08A6D2D4(temp, &string) of that
+// for a null object) -- is formatted by func_08ABE090 into a 0x80-byte frame buffer; StringObject_make(temp, &string) of that
 // text builds a value object that goes to target; the string is released last.
 GT_FUNCTION(0x08A1FE40u, MAX_LAPTIME1000_GetRaceTimeString, Void, (Game &game, u32 target, u32 count, Ptr<Object_08A1FE40_2> holder)) {
     if (signed_of(count) <= 0) return;
@@ -212,8 +212,8 @@ GT_FUNCTION(0x08A1FE40u, MAX_LAPTIME1000_GetRaceTimeString, Void, (Game &game, u
     func_08ABE090(game, time, &buffer, 0x80u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     GT_LOCAL(u32, temporary, 8u);
-    func_08B85EB8(game, &text, &buffer, frame.at(1u));
-    func_08A6D2D4(game, &temporary, pointer_cast<u32>(&text));
+    String_from_text(game, &text, &buffer, frame.at(1u));
+    StringObject_make(game, &temporary, pointer_cast<u32>(&text));
     {
         if (target != address_of(temporary)) gt_core_holder_reset(game, target, temporary);
         gt_core_holder_destroy(game, &temporary);
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08A1FE40u, MAX_LAPTIME1000_GetRaceTimeString, Void, (Game &game, u
 
 // func_08A28884(target): a name chosen by func_08ABD974() (asked again for each test, compared by func_08B35FD8):
 // 0x08CAB8BC for 0x08CAB898 or 0x08CAB89C, 0x08CAB8C4 for 0x08CAB8A0, otherwise func_08ABDE0C(); a string built from it
-// (func_08B85EB8) gives func_08A6D2D4(temp, &string), a value object that goes to target; the string is released last.
+// (String_from_text) gives StringObject_make(temp, &string), a value object that goes to target; the string is released last.
 GT_FUNCTION(0x08A28884u, MProductInformation_GetPDIVersion, Void, (Game &game, u32 target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
@@ -237,8 +237,8 @@ GT_FUNCTION(0x08A28884u, MProductInformation_GetPDIVersion, Void, (Game &game, u
     if (is(text_08CAB898) || is(text_08CAB89C)) name = text_08CAB8BC;
     else if (is(text_08CAB8A0)) name = text_08CAB8C4;
     else name = func_08ABDE0C(game);
-    func_08B85EB8(game, &text, name, frame.at(1u));
-    func_08A6D2D4(game, &temporary, pointer_cast<u32>(&text));
+    String_from_text(game, &text, name, frame.at(1u));
+    StringObject_make(game, &temporary, pointer_cast<u32>(&text));
     {
         if (target != address_of(temporary)) gt_core_holder_reset(game, target, temporary);
         gt_core_holder_destroy(game, &temporary);
@@ -249,7 +249,7 @@ GT_FUNCTION(0x08A28884u, MProductInformation_GetPDIVersion, Void, (Game &game, u
 
 // func_08A78490(result, object) -> result: a string built at frame +4 (func_08AAB5DC) from the text 0x08CB0EC8, the name
 // func_08A7BDB0(object's virtual slot 0x24), 0x08CB0ECC, object formatted by func_08AAB604 and 0x08CB0ED0 (appends by
-// func_08AABA8C) is copied into result by func_08B88F44(result, func_08AAB540(&string)), then released.
+// func_08AABA8C) is copied into result by String_copy(result, func_08AAB540(&string)), then released.
 GT_FUNCTION(0x08A78490u, func_08A78490, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A54104_1> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08A78490u, func_08A78490, Word, (Game &game, Ptr<Object_08A54104_1
     chain = func_08AAB604(game, chain, object);
     func_08AABA8C(game, chain, table_08CB0ED0);
     const Ptr<u32> characters = func_08AAB540(game, &text);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(result), characters);
+    String_copy(game, pointer_cast<Object_08B88F44>(result), characters);
     release_string(game, address_of(text), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
     return result;
 }

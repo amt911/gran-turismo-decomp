@@ -820,7 +820,7 @@ GT_FUNCTION(0x08929A58u, func_08929A58, Void, (Game &game, Ptr<u32> self)) {
         GT_FRAME(0x10u);
         func_08929DE0(game, self);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_08B79788 with other constants:
@@ -916,7 +916,7 @@ GT_FUNCTION(0x08929CB0u, func_08929CB0, Word, (Game &game, Ptr<Object_08929C50> 
 
 GT_FUNCTION(0x08929CC0u, func_08929CC0, Void, (Game &game, Ptr<Object_08929C50> self)) {
     self->f0 = pointer_cast<Object_08929C50_0>(methods_08CC62F8);
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08929CD0u, func_08929CD0, Word, (Game &game, Ptr<Object_08929C50> self, u32 name, u32 source, Ptr<Object_08929CD0_3> record)) {
@@ -954,7 +954,7 @@ GT_FUNCTION(0x08929DF0u, func_08929DF0, Word, (Game &game, Ptr<u32> table_08CF29
 
 GT_FUNCTION(0x08929E00u, func_08929E00, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CC6318;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08929E10u, func_08929E10, Word, (Game &)) {

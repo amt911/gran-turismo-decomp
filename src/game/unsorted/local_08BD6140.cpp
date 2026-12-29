@@ -16,17 +16,17 @@ using namespace structured;
 namespace {
 
 // Releases the owner at `self`: installs `vtable`, runs the object's teardown steps (depending on its state counter
-// at +0x2C), notifies func_08BAEF88, then tail-calls func_08B64654 with `self`.
+// at +0x2C), notifies func_08BAEF88, then tail-calls operator_delete with `self`.
 void owner_release_b(Game &game, u32 self, u32 vtable) {
     GT_FRAME(0x20u);
     const u32 object = word(game, self + 0x10u);
     put(game, self, vtable);
-    func_08B34888(game, object);
+    RecursiveLock_acquire(game, object);
     u32 state = word(game, object + 0x2Cu);
     u32 first = 0u;
     u32 second = 0u;
     if (state == 0u) {
-        func_08B34B24(game, object);
+        RecursiveLock_release(game, object);
         const u32 target = word(game, object + 0x38u);
         if (target != 0u) {
             const u32 target_vtable = word(game, target);
@@ -38,7 +38,7 @@ void owner_release_b(Game &game, u32 self, u32 vtable) {
             put(game, object + 0x34u, 0u);
         }
         func_08B28BE0(game);
-        func_08B64654(game, object);
+        operator_delete(game, object);
     } else {
         state -= 1u;
         put(game, object + 0x2Cu, state);
@@ -54,7 +54,7 @@ void owner_release_b(Game &game, u32 self, u32 vtable) {
             const u32 flag = u8_at(game, object + 0x30u);
             if (flag != 0u) func_08B34C1C(game, object);
         }
-        func_08B34B24(game, object);
+        RecursiveLock_release(game, object);
         if (first != 0u) {
             const u32 first_vtable = word(game, first);
             const u32 function = word(game, first_vtable + 8u);
@@ -70,7 +70,7 @@ void owner_release_b(Game &game, u32 self, u32 vtable) {
     }
     func_08BAEF88(game, self);
     frame.close();
-    return func_08B64654(game, self);
+    return operator_delete(game, self);
 }
 
 } // namespace

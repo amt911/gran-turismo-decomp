@@ -45,7 +45,7 @@ GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> 
     Ptr<Object_08876664_pair_value> pair_value = address_of(self->f4);
     u32 index = 0;
     do {
-        const Ptr<Object_088756C8> object = static_cast<u32>(func_08B62344(game, 0x38u));
+        const Ptr<Object_088756C8> object = static_cast<u32>(operator_new(game, 0x38u));
         object->f0 = pointer_cast<Object_088756C8_kept_v1>(methods_08CBFD38);
         object->f4 = 0u;
         object->f8 = 0u;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> 
         object->f30 = kEmptyData;
 
         local_0 = object;
-        const Ptr<Object_08B995F4> control = static_cast<u32>(func_08B62344(game, 0x10u));
+        const Ptr<Object_08B995F4> control = static_cast<u32>(operator_new(game, 0x10u));
         control->f0 = methods_08CBFD78;
         control->f4 = 1u;
         control->f8 = 1u;

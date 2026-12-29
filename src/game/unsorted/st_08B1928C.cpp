@@ -61,10 +61,10 @@ GT_FUNCTION(0x08B19538u, func_08B19538, Void, (Game &game, Ptr<Object_08B194E0> 
 GT_FUNCTION(0x08B1A088u, func_08B1A088, Void, (Game &game, Ptr<Object_08B1A088> self)) {
     {
         GT_FRAME(0x10u);
-        func_08B34888(game, address_of(self->f0));
+        RecursiveLock_acquire(game, address_of(self->f0));
         put8(game, self + 0x2Cu, 0u);
     }
-    func_08B34B24(game, address_of(self->f0));
+    RecursiveLock_release(game, address_of(self->f0));
 }
 
 // Allocates a 0x30-byte object (0x08B62344), runs 0x08B28D34(object), sets flags +0x2C = 1 and +0x2D = 0, stores it at *self,
@@ -74,12 +74,12 @@ GT_FUNCTION(0x08B1A2ACu, func_08B1A2AC, Void, (Game &game, Ptr<Object_08B1A0B4> 
     Ptr<Object_08B1A088> object = 0u;
     {
         GT_FRAME(0x10u);
-        object = static_cast<u32>(func_08B62344(game, 0x30u));
-        func_08B28D34(game, address_of(object->f0));
+        object = static_cast<u32>(operator_new(game, 0x30u));
+        RecursiveLock_reset(game, address_of(object->f0));
         put8(game, object + 0x2Cu, 1u);
         put8(game, object + 0x2Du, 0u);
         self->f0 = object;
-        const Ptr<Object_08C4E810> block = static_cast<u32>(func_08B62344(game, 0x10u));
+        const Ptr<Object_08C4E810> block = static_cast<u32>(operator_new(game, 0x10u));
         block->f0 = pointer_cast<Object_08B1A17C_table>(methods_08CD9310);
         block->f4 = 1u;
         block->f8 = 1u;
@@ -109,14 +109,14 @@ GT_FUNCTION(0x08B1A904u, func_08B1A904, Word, (Game &game, u32 value, u32 argume
         if (mode == 1u) {
             if (argument_value != 0xFFFFu) return 0xFFFFu;
             func_08C19C20(game, &g_08D68A0C, text_08CB5344);
-            func_08B28DCC(game, &g_08D689E4);
+            LightMutex_create(game, &g_08D689E4);
             frame.close();
             return func_08C19CEC(game, &g_08D689D0, text_08CB5354, 0u);
         }
         if (mode != 0u) return 1u;
         if (argument_value != 0xFFFFu) return 0xFFFFu;
         func_08C19DB8(game, &g_08D689D0);
-        func_08B28DC4(game, &g_08D689E4);
+        LightMutex_delete_mutex(game, &g_08D689E4);
         frame.close();
         return func_08C19C60(game, &g_08D68A0C);
     }
@@ -170,9 +170,9 @@ GT_FUNCTION(0x08B1BF1Cu, func_08B1BF1C, Void, (Game &game, Ptr<Object_08B1BF1C> 
 GT_FUNCTION(0x08B1BFACu, func_08B1BFAC, Void, (Game &game, u32 self)) {
     {
         GT_FRAME(0x10u);
-        func_08B28DC4(game, self + 0x98u);
+        LightMutex_delete_mutex(game, self + 0x98u);
     }
-    func_08B28DC4(game, self);
+    LightMutex_delete_mutex(game, self);
 }
 
 } // namespace gt::game

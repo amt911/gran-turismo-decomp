@@ -33,7 +33,7 @@ u32 release_counted_buffer(Game &game, u32 self, u32 vtable_before, u32 buffer_s
     const u32 body = buffer - 0xCu;
     put(game, self, vtable_before);
     if (body != empty) {
-        const u32 references = func_08B60804(game, buffer - 4u, 0xFFFFFFFFu);
+        const u32 references = exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) <= 0) call_address(game, release, {body, frame.at(0u)});
     }
     result = vtable_after;
@@ -62,7 +62,7 @@ void call_member_then_reset(Game &game, u32 self, u32 vtable_before, u32 vtable_
         call_pointer(game, target, {object});
         put(game, self, vtable_after);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 void copy_record(Runtime &rt, u32 base, u32 record) {

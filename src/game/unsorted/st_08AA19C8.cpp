@@ -108,7 +108,7 @@ GT_FUNCTION(0x08AA2134u, func_08AA2134, Word, (Game &game, u32 self, u32 integer
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     GT_LOCAL(u32, temporary, 0u);
     adhoc_new_integer_object(game, address_of(temporary), byte_value);
-    func_08A76ABC(game, self, &temporary);
+    Holder_copy_3(game, self, &temporary);
     gt_core_holder_destroy(game, &temporary);
     return self;
 }
@@ -118,8 +118,8 @@ GT_FUNCTION(0x08AA2D10u, func_08AA2D10, Word, (Game &game, u32 self, u32 a1)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     GT_LOCAL(u32, record, 0u);
-    func_08A6D2D4(game, &record, a1);
-    func_08A76ABC(game, self, &record);
+    StringObject_make(game, &record, a1);
+    Holder_copy_3(game, self, &record);
     gt_core_holder_destroy(game, &record);
     return self;
 }
@@ -136,12 +136,12 @@ GT_FUNCTION(0x08AA30ECu, func_08AA30EC, Void, (Game &game, Ptr<u32> self)) {
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     GT_LOCAL(Object_08A69B3C, list, 0u);
     const u32 slot = frame.at(4u);
-    func_08A69B3C(game, &list, text_08CB2BCC);
-    const Ptr<Object_08A7D4E4> allocated = func_08A5BC20(game, 0x38u, 4u);
+    Symbol_from_text(game, &list, text_08CB2BCC);
+    const Ptr<Object_08A7D4E4> allocated = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, allocated, &list.f0);
     put(game, slot, allocated);
-    func_08A76AB4(game, self, slot);
-    func_08A69D68(game, &list.f0);
+    Holder_copy(game, self, slot);
+    Symbol_release(game, &list.f0);
     const Handler handlers[18] = {
         {text_08CB2BDC, 0x08AA34F0u}, {text_08CB2BE0, 0x08AA3568u}, {text_08CB2BE4, 0x08AA35E4u}, {text_08CB2BE8, 0x08AA3660u},
         {text_08CB2BEC, 0x08AA36DCu}, {text_08CB2BF4, 0x08AA3758u}, {text_08CB2BFC, 0x08AA37D4u}, {text_08CB2C04, 0x08AA3850u},

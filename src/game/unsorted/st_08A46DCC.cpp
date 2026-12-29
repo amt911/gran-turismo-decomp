@@ -64,12 +64,12 @@ GT_FUNCTION(0x08A46DCCu, func_08A46DCC, Void, (Game &game, Ptr<Object_08858E20> 
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    func_08A69B3C(game, &local_0, text_08CAEAA4);
-    const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 0x38u, 4u);
+    Symbol_from_text(game, &local_0, text_08CAEAA4);
+    const Ptr<Object_08A7D4E4> object = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, object, &local_0.f0);
     local_4 = object;
-    func_08A76AB4(game, &local_8, address_of(local_4));
-    func_08A69D68(game, &local_0.f0);
+    Holder_copy(game, &local_8, address_of(local_4));
+    Symbol_release(game, &local_0.f0);
     struct Binding {
         u32 name;
         u32 callback;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A470A8u, adhoc_init_242DCC_GetInteger, Void, (Game &game, u32 li
         adhoc_new_integer_object(game, slot, value);
     } else {
         slot = frame.at(4u);
-        func_08A76AA0(game, slot);
+        Holder_make_empty(game, slot);
     }
     if (list != slot) gt_core_holder_reset(game, list, word(game, slot));
     gt_core_holder_destroy(game, slot);
@@ -115,8 +115,8 @@ GT_FUNCTION(0x08A470A8u, adhoc_init_242DCC_GetInteger, Void, (Game &game, u32 li
     if (head == &g_08D74FD0) {
         return;
     }
-    if (signed_of(func_08B60804(game, cell - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, head);
+    if (signed_of(exchange_and_add(game, cell - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, head);
 }
 
 // Same callback as 0x08A470A8 but for floats: the record goes through 0x08B7DC58 (giving f0) and 0x08A87EEC creates the
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A471A0u, adhoc_init_242DCC_GetFloat, Void, (Game &game, u32 list
         adhoc_new_float_object(game, slot, value);
     } else {
         slot = frame.at(4u);
-        func_08A76AA0(game, slot);
+        Holder_make_empty(game, slot);
     }
     if (list != slot) gt_core_holder_reset(game, list, word(game, slot));
     gt_core_holder_destroy(game, slot);
@@ -144,8 +144,8 @@ GT_FUNCTION(0x08A471A0u, adhoc_init_242DCC_GetFloat, Void, (Game &game, u32 list
     if (head == &g_08D74FD0) {
         return;
     }
-    if (signed_of(func_08B60804(game, cell - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, head);
+    if (signed_of(exchange_and_add(game, cell - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, head);
 }
 
 // Same callback as 0x08A470A8 but for booleans: the record goes through 0x08B1E390 and 0x08A97A6C creates the boolean
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A47294u, adhoc_init_242DCC_GetBool, Void, (Game &game, u32 list,
         adhoc_new_bool_object(game, slot, value);
     } else {
         slot = frame.at(4u);
-        func_08A76AA0(game, slot);
+        Holder_make_empty(game, slot);
     }
     if (list != slot) gt_core_holder_reset(game, list, word(game, slot));
     gt_core_holder_destroy(game, slot);
@@ -173,8 +173,8 @@ GT_FUNCTION(0x08A47294u, adhoc_init_242DCC_GetBool, Void, (Game &game, u32 list,
     if (head == &g_08D74FD0) {
         return;
     }
-    if (signed_of(func_08B60804(game, cell - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, head);
+    if (signed_of(exchange_and_add(game, cell - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, head);
 }
 
 // Stores the opposite of the top bit of 0x08B3412C() into the boolean holder at frame+0, hands the value to the list
@@ -213,8 +213,8 @@ GT_FUNCTION(0x08A4FD54u, func_08A4FD54, Void, (Game &game, Ptr<Object_08A4FD54> 
     if (node == data_08D75298) {
         return;
     }
-    if (signed_of(func_08B60804(game, head - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B93554(game, node);
+    if (signed_of(exchange_and_add(game, head - 4u, 0xFFFFFFFFu)) > 0) return;
+    free_memory_3(game, node);
 }
 
 // Allocates a 0x118-byte object with 0x08B62344, initialises it with 0x08B0CC04 and 0x08B0C99C(object, owner, 0, 0). On a
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08A4FD54u, func_08A4FD54, Void, (Game &game, Ptr<Object_08A4FD54> 
 // +4 if non-null and returns 0.
 GT_FUNCTION(0x08A50104u, func_08A50104, Word, (Game &game, u32, u32 owner, Ptr<u32> out)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AC0290_1> object = static_cast<u32>(func_08B62344(game, 0x118u));
+    const Ptr<Object_08AC0290_1> object = static_cast<u32>(operator_new(game, 0x118u));
     func_08B0CC04(game, object);
     if (signed_of(func_08B0C99C(game, object, owner, 0u, 0u)) >= 0) {
         *out = 0u;

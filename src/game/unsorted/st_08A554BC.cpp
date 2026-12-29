@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A57930u, adhoc_init_254118_setMember, Word, (Game &game, u32, u3
     const u32 method = table->f5C;
     call_pointer(game, method, {address_of(scratch), object});
     func_08A565C0(game, value, address_of(scratch), pointer_slot + 4u);
-    func_08A69D68(game, &scratch);
+    Symbol_release(game, &scratch);
     return gt_core_holder_destroy(game, &slot);
 }
 
@@ -73,10 +73,10 @@ GT_FUNCTION(0x08A57D74u, func_08A57D74, Word, (Game &game, u32 out, u32 source, 
 // Allocates a 0x20-byte, 4-aligned block, builds it from a1 (0x08A58394) and registers it in a0 (0x08A76AB4) through a local holder.
 GT_FUNCTION(0x08A584B8u, func_08A584B8, Word, (Game &game, Ptr<u32> self, u32 value)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A54104_1> block = func_08A5BC20(game, 0x20u, 4u);
+    const Ptr<Object_08A54104_1> block = allocate_memory(game, 0x20u, 4u);
     func_08A58394(game, block, value);
     put(game, frame.at(0u), block);
-    return func_08A76AB4(game, self, frame.at(0u));
+    return Holder_copy(game, self, frame.at(0u));
 }
 
 // Copies the string object at self+0x14 (virtual +0x120) into the member holder self+0x18 and its data (destination from self+0x1C
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A58634u, func_08A58634, Word, (Game &game, Ptr<Object_08A58634> 
     u32 source = self->f14;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 length = call_virtual(game, source, 0x120u, {source}).v0;
-    const Ptr<Object_08A56018> block = func_08A5BC20(game, 0x18u, 4u);
+    const Ptr<Object_08A56018> block = allocate_memory(game, 0x18u, 4u);
     func_08A56018(game, block, 0u, length, 0u, 0u);
     local_0.f0 = block;
     gt_core_holder_copy_2(game, &text, &local_0);
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08A5FAECu, func_08A5FAEC, Word, (Game &game, Ptr<Object_08A5F3B8> 
     const u32 method = table->f4C;
     const u32 value = call_pointer(game, method, {object}).v0;
     func_08A5FA8C(game, &local_0, value);
-    func_08A76ABC(game, self, &local_0);
+    Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return self;
 }

@@ -23,13 +23,13 @@ using namespace structured;
 namespace {
 
 // Releases the tagged text resource at `data`: the empty text sentinel is left alone, otherwise the count at data-4 is
-// queried and when not positive the header at data-0xC is passed to func_08B93554.
+// queried and when not positive the header at data-0xC is passed to free_memory_3.
 static void release_text_514(Game &game, u32 data) {
     constexpr u32 kEmptyText = data_08D75298;
     const u32 header = data - 0xCu;
     low_word_before(game, kEmptyText);
     if (header == kEmptyText) return;
-    if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, header);
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, header);
 }
 
 } // namespace

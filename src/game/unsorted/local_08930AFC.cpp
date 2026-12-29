@@ -39,12 +39,12 @@ u32 lazy_global(Game &game, u32 guard, u32 object) {
     GT_FRAME(0x10u);
     guard_value = static_cast<u32>(s8_at(game, guard));
     if (guard_value == 0u) {
-        const u32 ready = static_cast<u32>(func_08B6441C(game, guard));
+        const u32 ready = static_cast<u32>(cxa_guard_acquire(game, guard));
         if (ready != 0u) {
             put(game, object + 8u, 0u);
             put(game, object + 4u, 0u);
             put(game, object + 0u, 0u);
-            func_08B64494(game, guard);
+            cxa_guard_release(game, guard);
         }
     }
     return object;

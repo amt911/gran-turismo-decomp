@@ -29,11 +29,11 @@ u32 clear_entries(Game &game, u32 table) {
 // +0x14 when `byte_result`; -1 when not found.
 u32 query_pair(Game &game, u32 object, bool byte_result) {
     GT_FRAME(0x30u);
-    const u32 first = func_089363FC(game);
+    const u32 first = SpecDB_instance(game);
     const u32 low = word(game, object + 0x10u);
     const u32 high = word(game, object + 0x14u);
     const u32 key = func_08936578(game, first, 0u, low, high);
-    const u32 second = func_089363FC(game);
+    const u32 second = SpecDB_instance(game);
     const u32 found = func_08936544(game, second, key, 0x22u, frame.at(0u));
     if (found == 0u) return 0xFFFFFFFFu;
     return byte_result ? u8_at(game, frame.at(0x14u)) : word(game, frame.at(0u));

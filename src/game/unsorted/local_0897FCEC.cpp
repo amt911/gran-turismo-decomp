@@ -24,8 +24,8 @@ namespace {
 void release_string_data(Game &game, u32 data) {
     const u32 block = data - 12u;
     if (block == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, block);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, block);
     }
 }
 

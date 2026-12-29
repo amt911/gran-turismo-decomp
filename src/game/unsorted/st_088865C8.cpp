@@ -239,7 +239,7 @@ GT_FUNCTION(0x0888B88Cu, func_0888B88C, Word, (Game &game, Ptr<Object_0888B1F8> 
 GT_FUNCTION(0x0888ED2Cu, func_0888ED2C, Word, (Game &game, Ptr<Object_0888ED2C> out)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    const Ptr<Object_0888ED2C_object> object = static_cast<u32>(func_08B62344(game, 0x1D8u));
+    const Ptr<Object_0888ED2C_object> object = static_cast<u32>(operator_new(game, 0x1D8u));
     func_088D65DC(game, address_of(object->f188));
     func_08894444(game, address_of(object->f190));
     func_08893F7C(game, address_of(object->f198));
@@ -258,9 +258,9 @@ GT_FUNCTION(0x0888ED2Cu, func_0888ED2C, Word, (Game &game, Ptr<Object_0888ED2C> 
 
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D75E88);
     const Ptr<u32> shared = &g_08D75E90;
-    if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         *shared = methods_08CC1D18;
-        result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(guard)));
+        result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(guard)));
     } else {
         result = 0x08D70000u;
     }

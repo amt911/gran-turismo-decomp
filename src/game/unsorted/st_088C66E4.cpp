@@ -199,14 +199,14 @@ GT_FUNCTION(0x088C7C40u, func_088C7C40, Word, (Game &game, u32 mode, u32 selecto
         table->fC = 0xFFFFFFFFu;
         table->f14 = 0u;
         table->f0 = 0u;
-        func_08B28DCC(game, &g_08CE30F0);
+        LightMutex_create(game, &g_08CE30F0);
         // The original spins in empty delay loops here.
         table->fAC8 = 1u;
         table->fACC = 0u;
         table->fAC4 = 1u;
         return table;
     }
-    if (mode == 0u && selector == 0xFFFFu) return func_08B28DC4(game, &g_08CE30F0);
+    if (mode == 0u && selector == 0xFFFFu) return LightMutex_delete_mutex(game, &g_08CE30F0);
     return 0xFFFFu;
 }
 

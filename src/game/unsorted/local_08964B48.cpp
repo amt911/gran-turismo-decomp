@@ -25,9 +25,9 @@ u32 own_call_virtual(Game &game, u32 object, u32 offset, std::initializer_list<u
 void release_cell(Game &game, u32 data, u32 flag) {
       // the delay slot of the beq
     if (data - 0x0Cu == &g_08D74FD0) return;
-    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+    const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
       // the delay slot of the bgtz
-    if (static_cast<s32>(references) <= 0) (void)func_08B8542C(game, data - 0x0Cu);
+    if (static_cast<s32>(references) <= 0) (void)String_free_block(game, data - 0x0Cu);
 }
 
 float unit_channel(s32 value) {
@@ -51,7 +51,7 @@ float unit_channel(s32 value) {
 //   - otherwise a 4 x 0x20-byte block is built (func_08B35840(0x10, 0x80) filled by func_08BE6028 with the value at
 //     sp+0x50 = four 1.0 floats and -1) and for each of the four indices 1..4 a grandchild (slot 0x84 at sp+0x40,
 //     sp+0x4, sp+0x8, sp+0xC) is asked: slot 0x78 zero copies the sp+0x70 structure built by func_08A0B0CC from the
-//     sp+0x18 temporary (its +0x10 word comes from sp+0x80) into the element with func_089641C4, otherwise the four
+//     sp+0x18 temporary (its +0x10 word comes from sp+0x80) into the element with Vector4_assign, otherwise the four
 //     slot-0x3C channel values are scaled into the element's floats; the temporary at sp+0x40 is released each time.
 //     Then func_089FB48C(index, sp+0x3C, sp+0x90), func_08BE5888(begin, end, sp+1) and func_08B35254(begin) end it.
 // Each index ends with the release of the sp+0x3C object and func_08A5B9EC(sp+0x38); v0 = a2 when the count is used up.
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08964B48u, func_08964B48, Word, (Game &game, u32, u32 mode, Ptr<Ob
                     (void)own_call_virtual(game, leaf, 0x0Cu, {address_of(local_18), leaf});
                     func_08A0B0CC(game, shaped, address_of(local_18));
                     if (base != shaped) {
-                        func_089641C4(game, base, shaped);
+                        Vector4_assign(game, base, shaped);
                         base->f10 = word(game, frame.at(0x80u));
                     }
                     release_cell(game, local_18, frame.at(2u));

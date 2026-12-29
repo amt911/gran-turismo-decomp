@@ -70,7 +70,7 @@ GT_FUNCTION(0x089ADF70u, MRenderContext_getMousePosition, Word, (Game &game, u32
     if (object == 0u) gt_core_null_object_check(game);
     func_089AA95C(game, object, &first_float, &second_float);
     gt_core_holder_destroy(game, &prepared);
-    func_08A98C1C(game, &entries, 2u);
+    ArrayObject_make(game, &entries, 2u);
 
     const u32 first_slot = word(game, entries + 0x14u);
     adhoc_new_float_object(game, address_of(first_box), float_of(first_float.f0));
@@ -163,7 +163,7 @@ GT_FUNCTION(0x089AFC78u, func_089AFC78, Void, (Game &game, Ptr<Object_08809BB0_1
         entry[1] = 0u;
         node = func_08BF99BC(game, tree, node, address_of(entry[0]));
     }
-    const Ptr<Object_08BF8BFC> block = static_cast<u32>(func_08B62344(game, 0xCu));
+    const Ptr<Object_08BF8BFC> block = static_cast<u32>(operator_new(game, 0xCu));
     block->f0 = methods_08CCEA88;
     block->f4 = 0x08BF8A7Cu;
     block->f8 = 0u;
@@ -254,7 +254,7 @@ GT_FUNCTION(0x089B1D10u, MRenderContext_insertPage, Word, (Game &game, u32, u32 
     gt_core_holder_destroy(game, &prepared);
     func_08BF8B48(game, word(game, vector), word(game, vector_end));
     const u32 storage = word(game, vector);
-    if (storage != 0u) func_08A5BC54(game, storage);
+    if (storage != 0u) free_memory(game, storage);
     return gt_core_holder_destroy(game, &copy);
 }
 
@@ -266,7 +266,7 @@ GT_FUNCTION(0x089B35BCu, func_089B35BC, Word, (Game &game, u32 initialise, u32 p
         return 1u;
     }
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08A92114(game, &g_08CF4B78, text_08CA5630, 0x130u, 0x089B3418u, 0x089B3CD8u, 0x089B343Cu);
+    ClassRecord_enlist(game, &g_08CF4B78, text_08CA5630, 0x130u, 0x089B3418u, 0x089B3CD8u, 0x089B343Cu);
     func_0897D534(game, &g_08CF4B68, text_08CA5630, 0x089B437Cu, 0x089B3A58u);
     const u32 high = g_08C8C918;
     const u32 low = method_08C8C914[0u];
@@ -302,7 +302,7 @@ GT_FUNCTION(0x089B3A9Cu, func_089B3A9C, Word, (Game &game, Ptr<Object_089B3A9C> 
     Ptr<Object_08808D54> found = 0u;
     for (Ptr<Object_08808D54> node = object->fF4; node != 0u; node = func_08968A38(game, node)) {
         const u32 value = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(node));
-        func_08B85EB8(game, name, value, frame.at(1u));
+        String_from_text(game, name, value, frame.at(1u));
         const Ptr<Object_08838DA8_1> head = wanted->f0;
         const Ptr<Object_08838DA8_1> data = word(game, name);
         const u32 length = word(game, head - 0xCu);

@@ -96,7 +96,7 @@ GT_FUNCTION(0x0885D110u, func_0885D110, Word, (Game &game, Ptr<Object_0885D110> 
 GT_FUNCTION(0x0885D480u, func_0885D480, Void, (Game &game, Ptr<Object_0885D480> self, Ptr<u8> source)) {
     if (source != 0u) {
         GT_FRAME(0x10u);
-        func_08B7C830(game, address_of(self->f4), source, 0x10u);
+        libc_strncpy(game, address_of(self->f4), source, 0x10u);
         self->f13 = 0u;
         return;
     }

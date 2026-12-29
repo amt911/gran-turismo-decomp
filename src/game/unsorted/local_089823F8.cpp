@@ -31,8 +31,8 @@ void release_handle(Game &game, u32 handle, u32 scratch) {
     constexpr u32 kEmptyHandle = &g_08D74FD0;
     const u32 object = handle - 0xCu;
     if (object == kEmptyHandle) return;
-    if (static_cast<s32>(func_08B60804(game, handle - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, object);
+    if (static_cast<s32>(exchange_and_add(game, handle - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, object);
 }
 
 bool count_timer(Game &game, u32 self, u32 context) {

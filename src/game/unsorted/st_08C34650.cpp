@@ -75,11 +75,11 @@ GT_FUNCTION(0x08C34650u, func_08C34650, Void, (Game &game, Ptr<Object_08C345A8> 
         const u32 record = removed->f10;
         const u32 block = record - 0xCu;
         if (block != kRecordSentinel) {
-            if (signed_of(func_08B60804(game, record - 4u, 0xFFFFFFFFu)) <= 0) {
-                func_08B8542C(game, block);
+            if (signed_of(exchange_and_add(game, record - 4u, 0xFFFFFFFFu)) <= 0) {
+                String_free_block(game, block);
             }
         }
-        func_08A5BC54(game, removed);
+        free_memory(game, removed);
         remaining = list->f4.f10.f0 - 1u;
         list->f4.f10.f0 = remaining;
         node = next;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08C47924u, func_08C47924, Void, (Game &game, Ptr<Object_089AFA10_2
     }
     const Ptr<Object_08B014BC_1> begin = vector->f0;
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2) * kInverse21;
-    if (size == 0x030C30C3u) func_08B5ADDC(game, text_08CB4AD4);
+    if (size == 0x030C30C3u) throw_length_error(game, text_08CB4AD4);
     u32 bytes = 0x54u;
     if (size != 0u) {
         const u32 doubled = size * 2u;

@@ -51,15 +51,15 @@ u32 guarded_init(Game &game, u32 self, const GuardedInit &spec) {
     if (spec.base != 0u) call_address(game, spec.base, {self});
     put(game, self, spec.vtable);
     if (spec.zero_second) put(game, self + 4u, 0u);
-    const u32 block = static_cast<u32>(func_08B62344(game, spec.size));
+    const u32 block = static_cast<u32>(operator_new(game, spec.size));
     call_address(game, spec.inner, {block + spec.inner_adjust});
     put(game, self + spec.block_offset, block);
     if (s8_at(game, spec.guard) != 0) {
         result = spec.slot & 0xFFFF0000u;  // lui half of the slot address, left in v0
-    } else if ((result = static_cast<u32>(func_08B6441C(game, spec.guard))) != 0u) {
+    } else if ((result = static_cast<u32>(cxa_guard_acquire(game, spec.guard))) != 0u) {
                  // lui + addiu leave the vtable in v0
         put(game, spec.slot, spec.slot_vtable);
-        result = static_cast<u32>(func_08B64494(game, spec.guard));
+        result = static_cast<u32>(cxa_guard_release(game, spec.guard));
     }
     put(game, self + spec.block_offset + 4u, spec.slot);
     return result;
@@ -77,7 +77,7 @@ u32 singleton_join(Game &game, u32 self, const SingletonSpec &spec) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (word(game, spec.slot) == 0u) {
-        const u32 block = func_08A5BC20(game, spec.size, 4u);
+        const u32 block = allocate_memory(game, spec.size, 4u);
         call_address(game, spec.inner, {block});
         put(game, spec.slot, block);
         gt_core_object_retain(game, block);
@@ -88,7 +88,7 @@ u32 singleton_join(Game &game, u32 self, const SingletonSpec &spec) {
         gt_core_holder_destroy(game, &local_0);
     }
     put(game, frame.at(4u), word(game, spec.slot));
-    return func_08A76AB4(game, self, frame.at(4u));
+    return Holder_copy(game, self, frame.at(4u));
 }
 
 } // namespace

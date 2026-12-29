@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A0E050u, func_08A0E050, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x08A0E8D0u, func_08A0E8D0, Void, (Game &game, Ptr<Object_08A0E888> self)) {
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CC6BD0;
     self->f18 = 1.0f;
     self->f1D = 0u;

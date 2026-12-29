@@ -152,7 +152,7 @@ GT_FUNCTION(0x0882D4BCu, func_0882D4BC, Void, (Game &game, Ptr<Object_08809BB0_1
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     GT_LOCAL(u32, value, 8u);
-    func_08B85EB8(game, text, second, frame.at(1u));
+    String_from_text(game, text, second, frame.at(1u));
     func_0899C764(game, address_of(value), record, first, text, third);
     func_089A9324(game, record, &value);
     gt_core_holder_destroy(game, &value);
@@ -160,8 +160,8 @@ GT_FUNCTION(0x0882D4BCu, func_0882D4BC, Void, (Game &game, Ptr<Object_08809BB0_1
     const u32 block = data - 0xCu;
     const u32 empty_block = &g_08D74FD0;
     if (block == empty_block) return;
-    const s32 references = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-    if (references <= 0) func_08B8542C(game, block);
+    const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+    if (references <= 0) String_free_block(game, block);
 }
 
 // With a positive count (argument 2): calls 0x088D76EC on the target of argument 1 with the answer of the object held by

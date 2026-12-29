@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A6B590u, func_08A6B590, Void, (Game &game, Ptr<Object_08A6ACEC> 
     GT_FRAME(0x10u);
     func_08A719F0(game, pointer_cast<Object_08A719F0>(object));
     object->f0 = methods_08CD2338;
-    func_08B88F44(game, object + 0x1Cu, value);
+    String_copy(game, object + 0x1Cu, value);
     object->f14 = 0u;
     object->f20 = 0u;
 }
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A6B920u, func_08A6B920, Word, (Game &game, Ptr<Object_08A6ACEC> 
                 }
                 put8(game, data + position, source[index]);
             } else {
-                func_08BEED1C(game, pointer_cast<Object_08BEED1C>(string), source, count);
+                String_append_text(game, pointer_cast<Object_08BEED1C>(string), source, count);
             }
             position = object->f20 + 1u;
             object->f20 = position;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08A70A48u, func_08A70A48, Word, (Game &game, Ptr<Object_08A70940> 
     object->f0 = methods_08CCD860;
     release_string_594(game.rt, game.ctx, data, frame.at(0u));
     gt_core_holder_destroy(game, address_of(object->f14));
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(object));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
 }
 
 // Reads up to `count` bytes into `destination`: nothing if 0x08A71064 answers non-zero; otherwise pops them from the end of
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08A74B34u, func_08A74B34, Word, (Game &game, Ptr<Object_08A74974> 
     const u32 after_state = func_08AABA8C(game, separated, state_text);
     func_08AABA8C(game, after_state, table_08CB0CB0);
     const Ptr<u32> result = func_08AAB540(game, &stream);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(out), result);
+    String_copy(game, pointer_cast<Object_08B88F44>(out), result);
     release_string_594(game.rt, game.ctx, stream, frame.at(0u));
     return out;
 }

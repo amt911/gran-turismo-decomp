@@ -74,10 +74,10 @@ GT_FUNCTION(0x08B10F7Cu, func_08B10F7C, Void, (Game &game, Ptr<Object_08B10F7C> 
     if (g_08D47494 == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_08B34888(game, &g_08D47468);
+        RecursiveLock_acquire(game, &g_08D47468);
         func_08B1FCD4(game, &g_08D4745C, address_of(self->f4));
     }
-    func_08B34B24(game, &g_08D47468);
+    RecursiveLock_release(game, &g_08D47468);
 }
 
 // (kind, code): with code 0xFFFF, kind 1 runs 0x08B28D34 on 0x08D47468 and tails 0x08C4C85C(0x08D4745C); kind 0 installs
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B1171Cu, func_08B1171C, Void, (Game &game, u32 kind, u32 code)) 
         if (code != 0xFFFFu) return;
         {
             GT_FRAME(0x10u);
-            func_08B28D34(game, &g_08D47468);
+            RecursiveLock_reset(game, &g_08D47468);
         }
         func_08C4C85C(game, pointer_cast<u32>(&g_08D4745C));
         return;

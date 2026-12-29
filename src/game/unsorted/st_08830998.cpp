@@ -100,7 +100,7 @@ GT_FUNCTION(0x08830A78u, MOrganizer_getCurrentGameWorld, Word, (Game &game, u32 
         return gt_core_holder_destroy(game, &result_holder);
     } else {
         gt_libc_free(game, buffer);
-        func_08A76AAC(game, address_of(empty_holder), &g_08CF6ED8);
+        Holder_copy_2(game, address_of(empty_holder), &g_08CF6ED8);
         if (destination != address_of(empty_holder)) gt_core_holder_reset(game, destination, empty_holder);
         return gt_core_holder_destroy(game, &empty_holder);
     }
@@ -220,7 +220,7 @@ GT_FUNCTION(0x0883976Cu, MRaceSpec_getAllowedCarList, Word, (Game &game, u32 des
                 func_08B8A03C(game, elements, end, &item_holder);
             } else {
                 if (end != 0u) {
-                    func_08A76ABC(game, end, &item_holder);
+                    Holder_copy_3(game, end, &item_holder);
                     end = elements->f4;
                 }
                 elements->f4 = end + 4u;
@@ -271,8 +271,8 @@ GT_FUNCTION(0x0883D648u, MSpecDB_getCarModelCode, Void, (Game &game, u32 destina
     const u64 key = func_0883B848(game, args);
     func_08935B10(game, address_of(query), 0u, static_cast<u32>(key), static_cast<u32>(key >> 32));
     const u32 characters = func_08936184(game, &query);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), characters, frame.at(1u));
-    func_08A6D2D4(game, &made_holder, &text);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), characters, frame.at(1u));
+    StringObject_make(game, &made_holder, &text);
     if (destination != address_of(made_holder)) gt_core_holder_reset(game, destination, made_holder);
     gt_core_holder_destroy(game, &made_holder);
     release_string_304(game.rt, game.ctx, text, scratch);

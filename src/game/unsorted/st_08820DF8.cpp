@@ -58,7 +58,7 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
     if ((result = func_08820B14(game)) == 0u) return result;
     if ((result = func_08820AC0(game)) == 0u) return result;
     GT_LOCAL(u32, dump, 0x28u);
-    func_08A98C1C(game, &dump, 8u);
+    ArrayObject_make(game, &dump, 8u);
 
     const u32 kind = record->f0;
     if (kind >= 0x21u) {
@@ -93,8 +93,8 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
             const u32 target = object->f14;
             GT_LOCAL(u32, text, 0x10u);
             GT_LOCAL(u32, holder, 0x14u);
-            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), value, frame.at(0x04u));
-            func_08A6D2D4(game, &holder, &text);
+            String_from_text(game, pointer_cast<Object_08B85EB8>(&text), value, frame.at(0x04u));
+            StringObject_make(game, &holder, &text);
             if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
             gt_core_holder_destroy(game, &holder);
             const u32 characters = text;
@@ -108,8 +108,8 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
             const u32 target = object->f14;
             GT_LOCAL(u32, text, 8u);
             GT_LOCAL(u32, holder, 0xCu);
-            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), value, frame.at(0x03u));
-            func_08A6D2D4(game, &holder, &text);
+            String_from_text(game, pointer_cast<Object_08B85EB8>(&text), value, frame.at(0x03u));
+            StringObject_make(game, &holder, &text);
             if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
             gt_core_holder_destroy(game, &holder);
             const u32 characters = text;

@@ -44,7 +44,7 @@ GT_FUNCTION(0x0888A9B8u, func_0888A9B8, Word, (Game &game, Ptr<Object_0888A9B8> 
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x30u);
     const Ptr<Object_0888A878> entry = address_of(object->fD78[index]);
-    func_08B7C830(game, address_of(entry->f0[0u]), source, 0x10u);
+    libc_strncpy(game, address_of(entry->f0[0u]), source, 0x10u);
     entry->f18 = field_18;
     entry->f1C = field_1C;
     entry->f14 = 0xFFFFu;
@@ -192,7 +192,7 @@ GT_FUNCTION(0x0888EA68u, func_0888EA68, Void, (Game &game, Ptr<Object_0888EA68> 
         const Ptr<Object_0881AFA0_1> held = slot->f0;
         if (held == 0u) continue;
         func_088A7548(game, held);
-        func_08B64654(game, held);
+        operator_delete(game, held);
         slot->f0 = 0u;
     }
     for (u32 row = 0u; row < 4u; ++row) {
@@ -201,13 +201,13 @@ GT_FUNCTION(0x0888EA68u, func_0888EA68, Void, (Game &game, Ptr<Object_0888EA68> 
             const Ptr<Object_08866510_4> held = slot->f0;
             if (held == 0u) continue;
             func_088978B4(game, held);
-            func_08B64654(game, held);
+            operator_delete(game, held);
             slot->f0 = 0u;
         }
     }
     const Ptr<Object_0888EA68_block> block = object->f184;
     if (block != 0u) {
-        func_08B61FC0(game, block);
+        operator_delete_array(game, block);
         object->f184 = 0u;
     }
     object->f1D4 = 0u;

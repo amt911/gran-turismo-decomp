@@ -52,7 +52,7 @@ u32 convert_string(Game &game, u32 output, u32 input, u32 type_of) {
         const u32 converted = gt_game_isInstanceOf(game, text, type);
         if (converted == 0u) {
             done = 0u;
-            func_08A76AA0(game, address_of(local));
+            Holder_make_empty(game, address_of(local));
             const u32 result = local;
             if (result != 0u) {
                 done = 1u;

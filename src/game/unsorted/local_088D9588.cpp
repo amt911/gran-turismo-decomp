@@ -110,7 +110,7 @@ GT_FUNCTION(0x088D9588u, func_088D9588, Word, (Game &game, Ptr<Object_08865F04_2
     }
     while (wait) {
         if (func_08B1A844(game) != 0u) break;
-        func_08B2E2B8(game, 0x2710u);
+        sleep_microseconds(game, 0x2710u);
         const u32 high_target = word(game, self + 0x714u);
         const u32 high = self->f94;
         const u32 low_target = word(game, self + 0x710u);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08C178B0u, func_08C178B0, Void, (Game &game, Ptr<Object_08A15800_1
         const u32 alloc_size = (key_end - key_begin) & ~0xFu;
         last_end -= 0x2Cu;
         const Ptr<Object_08A15800_1> element = last_end;
-        const u32 block_one = func_08A5BC20(game, alloc_size, 4u);
+        const u32 block_one = allocate_memory(game, alloc_size, 4u);
         copy_one.begin = block_one;
         copy_one.capacity = block_one + alloc_size;
         copy_one.end = block_one;
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08C178B0u, func_08C178B0, Void, (Game &game, Ptr<Object_08A15800_1
             u32 & out_end = copy_two.end;
             u32 & out_capacity = copy_two.capacity;
             const u32 size = (end_given - begin_given) & ~0xFu;
-            const u32 block = func_08A5BC20(game, size, 4u);
+            const u32 block = allocate_memory(game, size, 4u);
             out_begin = block;
             out_capacity = block + size;
             out_end = block;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08C178B0u, func_08C178B0, Void, (Game &game, Ptr<Object_08A15800_1
         store_record(game, copy_two, saved_a);
         Record copy_three = copy_two;
         const u32 size_three = (copy_two.end - copy_two.begin) & ~0xFu;
-        const u32 block_three = func_08A5BC20(game, size_three, 4u);
+        const u32 block_three = allocate_memory(game, size_three, 4u);
         copy_three.begin = block_three;
         copy_three.capacity = block_three + size_three;
         copy_three.end = block_three;
@@ -226,7 +226,7 @@ GT_FUNCTION(0x08C178B0u, func_08C178B0, Void, (Game &game, Ptr<Object_08A15800_1
             u32 capacity = word(game, saved_a + 0x44u);
             u32 tag = frame.at(2u);
             func_08BF5B28(game, begin, end);
-            if (begin != 0u) func_08A5BC54(game, begin);
+            if (begin != 0u) free_memory(game, begin);
         }
         {
             u32 begin_given = copy_two.begin;
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08C178B0u, func_08C178B0, Void, (Game &game, Ptr<Object_08A15800_1
             u32 capacity_given = copy_two.capacity;
             u32 tag = frame.at(1u);
             func_08BF5B28(game, begin_given, end_given);
-            if (begin_given != 0u) func_08A5BC54(game, begin_given);
+            if (begin_given != 0u) free_memory(game, begin_given);
         }
         {
             u32 begin_given = copy_one.begin;
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08C178B0u, func_08C178B0, Void, (Game &game, Ptr<Object_08A15800_1
             u32 capacity_given = copy_one.capacity;
             u32 tag = frame.at(0u);
             func_08BF5B28(game, begin_given, end_given);
-            if (begin_given != 0u) func_08A5BC54(game, begin_given);
+            if (begin_given != 0u) free_memory(game, begin_given);
         }
         span -= 0x2Cu;
         span_less_one -= 0x2Cu;

@@ -30,7 +30,7 @@ GT_FUNCTION(0x08A430A8u, func_08A430A8, Void, (Game &game, Ptr<Object_08A430A8> 
         func_08C1C5E0(game, list, key);
         return;
     }
-    func_08B88F44(game, text, key);
+    String_copy(game, text, key);
     func_08A40C24(game, holder, source);
     const u64 both = func_08C1C1A8(game, list, text);
     const u32 low = static_cast<u32>(both);
@@ -46,10 +46,10 @@ GT_FUNCTION(0x08A430A8u, func_08A430A8, Void, (Game &game, Ptr<Object_08A430A8> 
     if (rep == empty) {
         return;
     }
-    if (signed_of(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) > 0) {
+    if (signed_of(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) > 0) {
         return;
     }
-    func_08B8542C(game, rep);
+    String_free_block(game, rep);
 }
 
 } // namespace gt::game

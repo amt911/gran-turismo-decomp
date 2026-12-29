@@ -57,7 +57,7 @@ GT_FUNCTION(0x08895B80u, func_08895B80, Void, (Game &game, Ptr<Object_08894B70> 
 // +0x20, then resets the other fields. Returns the word at +0x28.
 GT_FUNCTION(0x08895D88u, func_08895D88, Void, (Game &game, Ptr<Object_08894B70> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08894E24_sub> record = static_cast<u32>(func_08B62344(game, 0x44u));
+    const Ptr<Object_08894E24_sub> record = static_cast<u32>(operator_new(game, 0x44u));
     func_0892B440(game, pointer_cast<Object_0892B440>(record));
     func_0892B440(game, address_of(record->f20));
     record->f40 = 0u;
@@ -65,9 +65,9 @@ GT_FUNCTION(0x08895D88u, func_08895D88, Void, (Game &game, Ptr<Object_08894B70> 
     const Ptr<s8> guard = &g_08D75ED8;
     const Ptr<u32> pair = &g_08D75EE0;
     if (*guard == 0) {
-        if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
             *pair = methods_08CC1F30;
-            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
     }
     const Ptr<Object_08B1C920> list = address_of(object->f28);

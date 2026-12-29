@@ -258,142 +258,142 @@ GT_FUNCTION(0x08924DB8u, func_08924DB8, Void, (Game &game, Ptr<Object_0891FC34_3
     // (`pair_value`). Each small object gets its vtable word and a zero at +4 straight after its allocation.
 
     // +0x250: 0x0891FC34 pair_value (1) under a 0x08922B98 / 0x08924B30 / 0x08920E78 / 0x0891FC94 chain.
-    u32 built = static_cast<u32>(func_08B62344(game, 8u));
+    u32 built = static_cast<u32>(operator_new(game, 8u));
     Ptr<Object_08924DB8_built>(built)->f0 = kSmallVtable;
     Ptr<Object_08924DB8_built>(built)->f4 = 0u;
-    u32 holder = static_cast<u32>(func_08B62344(game, 0x14u));
+    u32 holder = static_cast<u32>(operator_new(game, 0x14u));
     func_0891FC34(game, holder, built, tail, self, 1u);
-    built = static_cast<u32>(func_08B62344(game, 0x38u));
+    built = static_cast<u32>(operator_new(game, 0x38u));
     func_08922B98(game, built, holder, self);
-    holder = static_cast<u32>(func_08B62344(game, 0x2E8u));
+    holder = static_cast<u32>(operator_new(game, 0x2E8u));
     func_08924B30(game, holder, built, self, 0u);
-    built = static_cast<u32>(func_08B62344(game, 0x1D4u));
+    built = static_cast<u32>(operator_new(game, 0x1D4u));
     func_08920E78(game, built, holder, self, 0u);
-    holder = static_cast<u32>(func_08B62344(game, 0x10u));
+    holder = static_cast<u32>(operator_new(game, 0x10u));
     func_0891FC94(game, holder, built, self);
-    built = static_cast<u32>(func_08B62344(game, 0x14u));
+    built = static_cast<u32>(operator_new(game, 0x14u));
     func_08920218(game, built, holder, self);
     self->f250[0u].f0 = pointer_cast<Object_0891FD68_object>(Ptr<Object_0892020C>(built));
 
     // +0x254: the same chain with the 0x0891FC34 index 7 and 0x08922CF8 / 0x08924B30 / 0x08920E78 at 1.
-    built = static_cast<u32>(func_08B62344(game, 8u));
+    built = static_cast<u32>(operator_new(game, 8u));
     Ptr<Object_08924DB8_built_v12>(built)->f0 = kSmallVtable;
     Ptr<Object_08924DB8_built_v12>(built)->f4 = 0u;
-    holder = static_cast<u32>(func_08B62344(game, 0x14u));
+    holder = static_cast<u32>(operator_new(game, 0x14u));
     func_0891FC34(game, holder, built, tail, self, 7u);
-    built = static_cast<u32>(func_08B62344(game, 0xF8u));
+    built = static_cast<u32>(operator_new(game, 0xF8u));
     func_08922CF8(game, built, holder, self);
-    holder = static_cast<u32>(func_08B62344(game, 0x2E8u));
+    holder = static_cast<u32>(operator_new(game, 0x2E8u));
     func_08924B30(game, holder, built, self, 1u);
-    built = static_cast<u32>(func_08B62344(game, 0x1D4u));
+    built = static_cast<u32>(operator_new(game, 0x1D4u));
     func_08920E78(game, built, holder, self, 1u);
-    holder = static_cast<u32>(func_08B62344(game, 0x10u));
+    holder = static_cast<u32>(operator_new(game, 0x10u));
     func_0891FC94(game, holder, built, self);
-    built = static_cast<u32>(func_08B62344(game, 0x14u));
+    built = static_cast<u32>(operator_new(game, 0x14u));
     func_08922B04(game, built, holder, self);
     self->f250[1u].f0 = pointer_cast<Object_0891FD68_object>(Ptr<Object_0892063C>(built));
 
     // +0x25C: 0x089211D4 against a null first argument, then 0x0891FCD8 over the 0x0891FC34 holder of index 9.
-    built = static_cast<u32>(func_08B62344(game, 0x30u));
+    built = static_cast<u32>(operator_new(game, 0x30u));
     func_089211D4(game, built, 0u, self);
-    holder = static_cast<u32>(func_08B62344(game, 0x10u));
+    holder = static_cast<u32>(operator_new(game, 0x10u));
     func_0891FC94(game, holder, built, self);
-    Ptr<Object_0891FC34> pair_value = static_cast<u32>(func_08B62344(game, 0x14u));
+    Ptr<Object_0891FC34> pair_value = static_cast<u32>(operator_new(game, 0x14u));
     func_0891FC34(game, pair_value, holder, tail, self, 9u);
-    built = static_cast<u32>(func_08B62344(game, 0x10u));
+    built = static_cast<u32>(operator_new(game, 0x10u));
     func_0891FCD8(game, built, pair_value, tail, self);
     self->f250[3u].f0 = pointer_cast<Object_0891FD68_object>(Ptr<Object_0891FCD8>(built));
 
     // +0x260 and +0x264: two 0x0891FC34 holders of index 0x25.
-    built = static_cast<u32>(func_08B62344(game, 8u));
+    built = static_cast<u32>(operator_new(game, 8u));
     Ptr<Object_08924DB8_built_v2>(built)->f0 = kSmallVtable;
     Ptr<Object_08924DB8_built_v2>(built)->f4 = 0u;
-    holder = static_cast<u32>(func_08B62344(game, 0x10u));
+    holder = static_cast<u32>(operator_new(game, 0x10u));
     func_0891FC94(game, holder, built, self);
-    built = static_cast<u32>(func_08B62344(game, 0x14u));
+    built = static_cast<u32>(operator_new(game, 0x14u));
     func_0891FC34(game, built, holder, tail, self, 0x25u);
     self->f250[4u].f0 = pointer_cast<Object_0891FD68_object>(Ptr<Object_0891FC34>(built));
 
-    built = static_cast<u32>(func_08B62344(game, 8u));
+    built = static_cast<u32>(operator_new(game, 8u));
     Ptr<Object_08924DB8_built_v3>(built)->f0 = kSmallVtable;
     Ptr<Object_08924DB8_built_v3>(built)->f4 = 0u;
-    holder = static_cast<u32>(func_08B62344(game, 0x10u));
+    holder = static_cast<u32>(operator_new(game, 0x10u));
     func_0891FC94(game, holder, built, self);
-    built = static_cast<u32>(func_08B62344(game, 0x14u));
+    built = static_cast<u32>(operator_new(game, 0x14u));
     func_0891FC34(game, built, holder, tail, self, 0x25u);
     self->f250[5u].f0 = pointer_cast<Object_0891FD68_object>(Ptr<Object_0891FC34>(built));
 
     // +0x268: the 0x0891FC34 holder of index 0x25 and its 0x08920218 wrapper.
-    built = static_cast<u32>(func_08B62344(game, 8u));
+    built = static_cast<u32>(operator_new(game, 8u));
     Ptr<Object_08924DB8_built_v4>(built)->f0 = kSmallVtable;
     Ptr<Object_08924DB8_built_v4>(built)->f4 = 0u;
-    holder = static_cast<u32>(func_08B62344(game, 0x10u));
+    holder = static_cast<u32>(operator_new(game, 0x10u));
     func_0891FC94(game, holder, built, self);
-    pair_value = static_cast<u32>(func_08B62344(game, 0x14u));
+    pair_value = static_cast<u32>(operator_new(game, 0x14u));
     func_0891FC34(game, pair_value, holder, tail, self, 0x25u);
-    built = static_cast<u32>(func_08B62344(game, 0x14u));
+    built = static_cast<u32>(operator_new(game, 0x14u));
     func_08920218(game, built, pair_value, self);
     self->f250[6u].f0 = pointer_cast<Object_0891FD68_object>(Ptr<Object_0892020C>(built));
 
     // +0x26C: the 0x0891FC34 holder of index 0x27; its 0x2E8 body is the one at +0x258.
-    built = static_cast<u32>(func_08B62344(game, 8u));
+    built = static_cast<u32>(operator_new(game, 8u));
     Ptr<Object_08924DB8_built_v5>(built)->f0 = kSmallVtable;
     Ptr<Object_08924DB8_built_v5>(built)->f4 = 0u;
-    holder = static_cast<u32>(func_08B62344(game, 0x14u));
+    holder = static_cast<u32>(operator_new(game, 0x14u));
     func_0891FC34(game, holder, built, tail, self, 0x27u);
     self->f250[7u].f0 = pointer_cast<Object_0891FD68_object>(Ptr<Object_0891FC34>(holder));
 
-    built = static_cast<u32>(func_08B62344(game, 8u));
+    built = static_cast<u32>(operator_new(game, 8u));
     Ptr<Object_08924DB8_built_v6>(built)->f0 = kSmallVtable;
     Ptr<Object_08924DB8_built_v6>(built)->f4 = 0u;
-    holder = static_cast<u32>(func_08B62344(game, 0x14u));
+    holder = static_cast<u32>(operator_new(game, 0x14u));
     func_0891FC34(game, holder, built, tail, self, 7u);
-    built = static_cast<u32>(func_08B62344(game, 0x2E8u));
+    built = static_cast<u32>(operator_new(game, 0x2E8u));
     func_08924B30(game, built, holder, self, 2u);
     self->f250[2u].f0 = pointer_cast<Object_0891FD68_object>(Ptr<Object_08920E78_1>(built));
 
     // +0x278: the 0x0891FD28 pair_value under a 0x0891FC34 holder of index 0x27 against the second tail.
-    built = static_cast<u32>(func_08B62344(game, 8u));
+    built = static_cast<u32>(operator_new(game, 8u));
     Ptr<Object_08924DB8_built_v7>(built)->f0 = kSmallVtable;
     Ptr<Object_08924DB8_built_v7>(built)->f4 = 0u;
-    holder = static_cast<u32>(func_08B62344(game, 0xCu));
+    holder = static_cast<u32>(operator_new(game, 0xCu));
     func_0891FD28(game, holder, built, self);
-    built = static_cast<u32>(func_08B62344(game, 0x14u));
+    built = static_cast<u32>(operator_new(game, 0x14u));
     func_0891FC34(game, built, holder, second_tail, self, 0x27u);
     self->f250[10u].f0 = pointer_cast<Object_0891FD68_object>(Ptr<Object_0891FC34>(built));
 
     // +0x270: 0x08CC5E40 object under 0x0891FC94, then the 0x08925FE4 object with vtable 0x08CC5E60.
-    built = static_cast<u32>(func_08B62344(game, 8u));
+    built = static_cast<u32>(operator_new(game, 8u));
     Ptr<Object_08924DB8_built_v8>(built)->f0 = kSmallVtable2;
     Ptr<Object_08924DB8_built_v8>(built)->f4 = 0u;
-    holder = static_cast<u32>(func_08B62344(game, 0x10u));
+    holder = static_cast<u32>(operator_new(game, 0x10u));
     func_0891FC94(game, holder, built, self);
-    built = static_cast<u32>(func_08B62344(game, 8u));
+    built = static_cast<u32>(operator_new(game, 8u));
     func_08925FE4(game, pointer_cast<Object_08925FE4>(Ptr<u32>(built)), holder);
     *Ptr<u32>{built} = kSmallVtable3;
     self->f250[8u].f0 = pointer_cast<Object_0891FD68_object>(Ptr<u32>(built));
 
     // +0x280 / 0x274 / 0x27C: the 0x089214F0 holder (0) over the 0x2E8 body of index 2, then two more holders (0, 1).
-    built = static_cast<u32>(func_08B62344(game, 8u));
+    built = static_cast<u32>(operator_new(game, 8u));
     Ptr<Object_08924DB8_built_v9>(built)->f0 = kSmallVtable;
     Ptr<Object_08924DB8_built_v9>(built)->f4 = 0u;
-    holder = static_cast<u32>(func_08B62344(game, 0x38u));
+    holder = static_cast<u32>(operator_new(game, 0x38u));
     func_089214F0(game, holder, built, self, 0u);
-    built = static_cast<u32>(func_08B62344(game, 0x2E8u));
+    built = static_cast<u32>(operator_new(game, 0x2E8u));
     func_08924B30(game, built, holder, self, 2u);
     self->f250[12u].f0 = pointer_cast<Object_0891FD68_object>(Ptr<Object_08920E78_1>(built));
 
-    built = static_cast<u32>(func_08B62344(game, 8u));
+    built = static_cast<u32>(operator_new(game, 8u));
     Ptr<Object_08924DB8_built_v10>(built)->f0 = kSmallVtable;
     Ptr<Object_08924DB8_built_v10>(built)->f4 = 0u;
-    holder = static_cast<u32>(func_08B62344(game, 0x38u));
+    holder = static_cast<u32>(operator_new(game, 0x38u));
     func_089214F0(game, holder, built, self, 0u);
     self->f250[9u].f0 = pointer_cast<Object_0891FD68_object>(Ptr<Object_08920468>(holder));
 
-    built = static_cast<u32>(func_08B62344(game, 8u));
+    built = static_cast<u32>(operator_new(game, 8u));
     Ptr<Object_08924DB8_built_v11>(built)->f0 = kSmallVtable;
     Ptr<Object_08924DB8_built_v11>(built)->f4 = 0u;
-    holder = static_cast<u32>(func_08B62344(game, 0x38u));
+    holder = static_cast<u32>(operator_new(game, 0x38u));
     func_089214F0(game, holder, built, self, 1u);
     self->f250[11u].f0 = pointer_cast<Object_0891FD68_object>(Ptr<Object_08920468>(holder));
 }
@@ -429,7 +429,7 @@ GT_FUNCTION(0x08925B48u, func_08925B48, Word, (Game &game, Ptr<Object_08925A90> 
 
 GT_FUNCTION(0x08925B58u, func_08925B58, Void, (Game &game, Ptr<Object_08925A90> self)) {
     self->f0 = methods_08CC6078;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08925B68u, func_08925B68, Void, (Game &game, Ptr<Object_08925A90> self, u32 value)) {
@@ -592,7 +592,7 @@ GT_FUNCTION(0x089260A8u, func_089260A8, Word, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x089260B8u, func_089260B8, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CC60B8;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_089260D8(this): +0x1F4 = 0, then the virtual +0x44 (tail call).
@@ -656,7 +656,7 @@ GT_FUNCTION(0x0892629Cu, func_0892629C, Void, (Game &game, Ptr<Object_08925F98> 
             self->f4 = 0u;
         }
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_089262EC(this): func_089262EC(the child +0x4) first when set, then the virtual +0xC(this) (tail call).

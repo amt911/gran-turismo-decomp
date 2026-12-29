@@ -76,11 +76,11 @@ GT_FUNCTION(0x08B27E80u, func_08B27E80, Word, (Game &game, u32 seed, u32 pointer
 GT_FUNCTION(0x08B28D94u, func_08B28D94, Void, (Game &game, Ptr<Object_08ACD404_1> self)) {
     {
         GT_FRAME(0x10u);
-        func_08B34888(game, self);
+        RecursiveLock_acquire(game, self);
         self->f28 = 0u;
         self->f29 = 0u;
     }
-    func_08B34B24(game, self);
+    RecursiveLock_release(game, self);
 }
 
 // Walks the list at 0x08D773F4 (next at +0, item at +4) and calls each item's vtable slot 0x10
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B2B37Cu, func_08B2B37C, Word, (Game &game, u32 self, u32 extra))
 // 0xFFFF tail-calls 0x08B28BE0, both with 0x08D68CC8; otherwise returns 0xFFFF.
 GT_FUNCTION(0x08B2B434u, func_08B2B434, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) func_08B28D34(game, &g_08D68CC8);
+        if (priority == 0xFFFFu) RecursiveLock_reset(game, &g_08D68CC8);
         return;
     }
     if (phase == 0u && priority == 0xFFFFu) func_08B28BE0(game);

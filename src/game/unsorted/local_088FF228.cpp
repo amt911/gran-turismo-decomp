@@ -58,9 +58,9 @@ void fetch_shared(Game &game, u32 self, u32 size, u32 pointer_slot) {
         return;
     }
     const u32 lock = pool + 0x6Cu;
-    func_08B34888(game, lock);
+    RecursiveLock_acquire(game, lock);
     const u32 block = func_08B2CB18(game, pool + 8u, size, 0x80u);
-    func_08B34B24(game, lock);
+    RecursiveLock_release(game, lock);
 
     const u32 owner = word(game, manager + 4u);
     const u32 allocator = word(game, manager);
@@ -70,7 +70,7 @@ void fetch_shared(Game &game, u32 self, u32 size, u32 pointer_slot) {
         (void)add_word(game, owner + 4u, 1u);
         (void)add_word(game, owner + 4u, 1u);
     }
-    const u32 node = static_cast<u32>(func_08B62344(game, 0x18u));
+    const u32 node = static_cast<u32>(operator_new(game, 0x18u));
     put(game, node + 4u, 1u);
     put(game, node, kNodeVtable);
     put(game, node + 8u, 1u);
@@ -207,8 +207,8 @@ GT_FUNCTION(0x088FF228u, func_088FF228, Void, (Game &game, Ptr<Object_088CEF14_4
         release(game, shared[1]);
     }
 
-    const Ptr<Object_088FF228_request> request = static_cast<u32>(func_08B62344(game, 0x3Cu));
-    func_08B28D34(game, address_of(request->f0));
+    const Ptr<Object_088FF228_request> request = static_cast<u32>(operator_new(game, 0x3Cu));
+    RecursiveLock_reset(game, address_of(request->f0));
     request->f0.f2C.f0 = 0u;
     put8(game, request + 0x30u, 0u);
     request->f0.f2C.f8.f0 = 0u;
@@ -225,19 +225,19 @@ GT_FUNCTION(0x088FF228u, func_088FF228, Void, (Game &game, Ptr<Object_088CEF14_4
     release(game, local_14.f4);
 
     const Ptr<Object_088FF228_submitted> submitted = word(game, request_slot);
-    func_08B34888(game, address_of(submitted->f0));
+    RecursiveLock_acquire(game, address_of(submitted->f0));
     if (submitted->f0.f2C.f0 != 0u && u8_at(game, submitted + 0x30u) == 0u) {
         put8(game, submitted + 0x30u, 1u);
         func_08B34B2C(game, address_of(submitted->f0));
         put8(game, submitted + 0x30u, 0u);
     }
-    func_08B34B24(game, address_of(submitted->f0));
+    RecursiveLock_release(game, address_of(submitted->f0));
     if (self->f0->f3C != 0u) (void)func_08900058(game, self->f0->f3C);
 
     if (self->f0->f20 == 0u || self->f9 == 0u) {
         self->f9 = 1u;
     } else {
-        func_08B7C830(game, address_of(self->f0->f44), &name_path, 0x20u);
+        libc_strncpy(game, address_of(self->f0->f44), &name_path, 0x20u);
         const Ptr<Object_08898918_1> block = self->f0;
         if (block->f28.f0 != 0u) {
             const Ptr<Object_088FE3A4_owner> model = block->f20;
@@ -260,9 +260,9 @@ GT_FUNCTION(0x088FF228u, func_088FF228, Void, (Game &game, Ptr<Object_088CEF14_4
     }
 
     const Ptr<Object_088FF228_pending> pending = word(game, request_slot);
-    func_08B34888(game, address_of(pending->f0));
+    RecursiveLock_acquire(game, address_of(pending->f0));
     if (pending->f0.f2C.f0 == 0u) {
-        func_08B34B24(game, address_of(pending->f0));
+        RecursiveLock_release(game, address_of(pending->f0));
         const Ptr<Object_088FF228_callback_pair> callback_pair = pending + 0x34u;
         const Ptr<Object_088FF228_callback> callback = callback_pair->f4;
         if (callback != 0u) {
@@ -271,7 +271,7 @@ GT_FUNCTION(0x088FF228u, func_088FF228, Void, (Game &game, Ptr<Object_088CEF14_4
             pending->f0.f2C.f8.f0 = 0u;
         }
         func_08B28BE0(game);
-        func_08B64654(game, pending);
+        operator_delete(game, pending);
     } else {
         Ptr<Object_088FF228_object> object = 0u;
         Ptr<Object_088FF228_owner> owner = 0u;
@@ -286,7 +286,7 @@ GT_FUNCTION(0x088FF228u, func_088FF228, Void, (Game &game, Ptr<Object_088CEF14_4
             }
             if (u8_at(game, pending + 0x30u) != 0u) (void)func_08B34C1C(game, address_of(pending->f0));
         }
-        func_08B34B24(game, address_of(pending->f0));
+        RecursiveLock_release(game, address_of(pending->f0));
         if (object != 0u) (void)call_pointer(game, object->f0->f8, {object});
         if (owner != 0u) (void)call_pointer(game, *owner->f0, {owner, object});
     }

@@ -26,11 +26,11 @@ u32 release_shared_object_08BD6274(Game &game, u32 self) {
     GT_FRAME(0x20u);
     const u32 inner = word(game, self + 0x10u);
     put(game, self, kVtable);
-    func_08B34888(game, inner);
+    RecursiveLock_acquire(game, inner);
     const u32 count = word(game, inner + 0x2Cu);
     if (count == 0u) {
         detached_object = inner + 0x34u;
-        func_08B34B24(game, inner);
+        RecursiveLock_release(game, inner);
         const u32 held = word(game, inner + 0x38u);
         if (held != 0u) {
             const u32 arg1 = word(game, inner + 0x34u);
@@ -39,7 +39,7 @@ u32 release_shared_object_08BD6274(Game &game, u32 self) {
             put(game, inner + 0x34u, 0u);
         }
         func_08B28BE0(game);
-        func_08B64654(game, inner);
+        operator_delete(game, inner);
     } else {
         detached_owner = 0u;
         detached_object = 0u;
@@ -56,7 +56,7 @@ u32 release_shared_object_08BD6274(Game &game, u32 self) {
             answer = u8_at(game, inner + 0x30u);
             if (answer != 0u) func_08B34C1C(game, inner);
         }
-        func_08B34B24(game, inner);
+        RecursiveLock_release(game, inner);
         const u32 released_object = detached_object;
         if (released_object != 0u) {
             call_virtual(game, released_object, 8u, {released_object});

@@ -209,9 +209,9 @@ u32 find_matching_index(Game &game, u32 list, u32 text, s32 first, s32 span) {
     const u32 pair_b = frame.at(8u);
     const u32 slot_end = frame.at(0xCu);
     do {
-        func_08A76AA0(game, address_of(local_0));
-        func_08A76ABC(game, pair_a, text);
-        func_08A76ABC(game, pair_b, word(game, list + 0x14u) + offset);
+        Holder_make_empty(game, address_of(local_0));
+        Holder_copy_3(game, pair_a, text);
+        Holder_copy_3(game, pair_b, word(game, list + 0x14u) + offset);
         func_08A7858C(game, address_of(local_0), table_08CF6FC0, 2u, pair_a);
         const u32 object = local_0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -244,7 +244,7 @@ void shift_string_elements(Game &game, u32 self, s32 first, s32 last) {
         gt_core_holder_destroy(game, &kept);
     };
     if (first < last) {
-        func_08A76ABC(game, address_of(kept), word(game, self + 0x14u) + (static_cast<u32>(first) << 2));
+        Holder_copy_3(game, address_of(kept), word(game, self + 0x14u) + (static_cast<u32>(first) << 2));
         u32 base = word(game, self + 0x14u);
         u32 destination = static_cast<u32>(first) << 2;
         u32 source = destination + 4u;
@@ -262,7 +262,7 @@ void shift_string_elements(Game &game, u32 self, s32 first, s32 last) {
         move_kept_into_last(base);
     }
     if (last < first) {
-        func_08A76ABC(game, address_of(kept), word(game, self + 0x14u) + (static_cast<u32>(first) << 2));
+        Holder_copy_3(game, address_of(kept), word(game, self + 0x14u) + (static_cast<u32>(first) << 2));
         u32 base = word(game, self + 0x14u);
         u32 destination = static_cast<u32>(first) << 2;
         u32 source = destination - 4u;
@@ -306,7 +306,7 @@ u32 check_stream_block(Game &game, u32 self, u32 block, u32 width) {
     }
     if (result[0] == 0xFFFFFFFFu && result[1] == 0xFFFFFFFFu) {
         const u32 stream = self + word(game, word(game, self) - 0xCu);
-        func_08C54CFC(game, stream, word(game, stream + 0x14u) | 4u);
+        Ios_clear(game, stream, word(game, stream + 0x14u) | 4u);
         return self;
     }
     return self;

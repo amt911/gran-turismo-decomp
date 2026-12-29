@@ -35,15 +35,15 @@ static void make_paired_205(Game &game, u32 owner, u32 text, u32 pair, u32 other
     const u32 second = word(game, pair + 4u);
     const u32 other_first = word(game, other);
     const u32 other_second = word(game, other + 4u);
-    func_08A69B3C(game, &temporary, text);
-    const u32 object = func_08A5BC20(game, 0x24u, 4u);
+    Symbol_from_text(game, &temporary, text);
+    const u32 object = allocate_memory(game, 0x24u, 4u);
     func_08A80214(game, object, address_of(temporary));
     put(game, object, vtable);
     put(game, object + 0x18u, second);
     put(game, object + 0x14u, first);
     put(game, object + 0x20u, other_second);
     put(game, object + 0x1Cu, other_first);
-    func_08A69D68(game, &temporary.f0);
+    Symbol_release(game, &temporary.f0);
     pointer_slot = object;
     func_08A5D414(game, &holder.f0, address_of(pointer_slot));
     func_08A7C5C8(game, owner, &holder);
@@ -65,8 +65,8 @@ GT_FUNCTION(0x08C36CE8u, func_08C36CE8, Void, (Game &game, u32 owner, u32 text, 
     const u32 fifth = third_pair->f0;
     const u32 fourth = second_pair->f4;
     const u32 sixth = third_pair->f4;
-    func_08A69B3C(game, temporary, text);
-    const Ptr<Object_08C36BAC> object = func_08A5BC20(game, 0x2Cu, 4u);
+    Symbol_from_text(game, temporary, text);
+    const Ptr<Object_08C36BAC> object = allocate_memory(game, 0x2Cu, 4u);
     func_08A98220(game, address_of(object->f0), temporary);
     object->f0 = methods_08CD5690;
     object->f18 = second;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08C36CE8u, func_08C36CE8, Void, (Game &game, u32 owner, u32 text, 
     object->f1C = third;
     object->f28 = sixth;
     object->f24 = fifth;
-    func_08A69D68(game, temporary);
+    Symbol_release(game, temporary);
     pointer_slot = object;
     func_08A5D414(game, &holder.f0, address_of(pointer_slot));
     func_08A7C5C8(game, word(game, owner_slot), &holder);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08C37B5Cu, func_08C37B5C, Word, (Game &game, Ptr<Object_08AB5518> 
 GT_FUNCTION(0x08C37F8Cu, func_08C37F8C, Word, (Game &game, Ptr<Object_08C37F8C> binding, u32, Ptr<Object_08C37F8C_2> base_pointer, u32, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
-    func_08A76ABC(game, address_of(temporary), source);
+    Holder_copy_3(game, address_of(temporary), source);
     const u32 first_adjust = binding->f18;
     const u32 base = base_pointer->f0;
     const u32 first_field = binding->f14;
@@ -197,20 +197,20 @@ GT_FUNCTION(0x08C3BBB8u, func_08C3BBB8, Void, (Game &game, Ptr<Object_08B8A03C> 
     }
     u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2);
     if (size == 0x3FFFFFFFu) {
-        size = static_cast<u32>(func_08B5ADDC(game, text_08CB425C));
+        size = static_cast<u32>(throw_length_error(game, text_08CB425C));
     }
     u32 bytes = 4u;
     if (size != 0u) {
         const u32 doubled = size * 2u;
         bytes = doubled < size ? 0xFFFFFFFCu : doubled * 4u;
     }
-    const Ptr<u32> storage = func_08A5BC20(game, bytes, 4u);
+    const Ptr<u32> storage = allocate_memory(game, bytes, 4u);
     const Ptr<Object_08C3BBB8_middle> middle = func_08C3BB54(game, vector->f0, position, storage);
     if (middle != 0u) func_08AB6F6C(game, middle, value);
     const Ptr<Object_08B859C4_1> moved_end = func_08C3BB54(game, position, vector->f4, address_of(middle->f4));
     func_08C3BB10(game, vector->f0, vector->f4, frame.at(0u));
     const Ptr<u32> old_begin = vector->f0;
-    if (old_begin != 0u) func_08A5BC54(game, old_begin);
+    if (old_begin != 0u) free_memory(game, old_begin);
     const u32 capacity_end = storage + bytes;
     vector->f8 = capacity_end;
     vector->f4 = moved_end;
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08C3BF2Cu, func_08C3BF2C, Word, (Game &game, Ptr<Object_08AB70A4> 
     object->f0 = methods_08CD5E80;
     func_08C351DC(game, vector->f0, vector->f4, frame.at(0u));
     const Ptr<u32> begin = vector->f0;
-    if (begin != 0u) func_08A5BC54(game, begin);
+    if (begin != 0u) free_memory(game, begin);
     object->f0 = methods_08CD5E30;
     gt_core_holder_destroy(game, address_of(object->fC));
     return func_08A5BB5C(game, address_of(object->f0));

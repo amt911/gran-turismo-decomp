@@ -45,7 +45,7 @@ u32 vector_assign_row(Game &game, u32 self, u32 other, const VectorAssignRow &ro
         u32 used;
         if (room < count) {
             const u32 bytes = units << row.shift;
-            const u32 block = row.pooled ? func_08A5BC20(game, bytes, 4u)
+            const u32 block = row.pooled ? allocate_memory(game, bytes, 4u)
                                          : static_cast<u32>(gt_libc_memalign(game, 0x10u, bytes));
             if (row.pooled) {
                 func_08BF4C70(game, other_begin, other_end, block);
@@ -56,7 +56,7 @@ u32 vector_assign_row(Game &game, u32 self, u32 other, const VectorAssignRow &ro
             }
             const u32 old_block = word(game, self);
             if (row.pooled) {
-                if (old_block != 0u) func_08A5BC54(game, old_block);
+                if (old_block != 0u) free_memory(game, old_block);
             } else if (old_block != 0u) {
                 gt_libc_free(game, old_block);
             }

@@ -51,7 +51,7 @@ GT_FUNCTION(0x08C69534u, func_08C69534, DoubleWord,
     const u32 data = word(game, frame.at(8u));
     const u32 header = data - 0xCu;
     if (header != &g_08D77498) {
-        if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08C74884(game, header);
         }
     }

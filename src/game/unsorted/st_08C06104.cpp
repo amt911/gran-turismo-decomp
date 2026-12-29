@@ -29,8 +29,8 @@ static u32 member_function_r423(Runtime &rt, u32 receiver, u32 adjust, u32 funct
 static void release_string_r423(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_08D74FD0) return;
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, header);
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, header);
 }
 
 } // namespace
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08C06104u, func_08C06104, Void, (Game &game, Ptr<Object_08C06104> 
     const u32 second_function = self->f1C;
     const u32 second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
     const Ptr<u32> result = call_pointer(game, member_function_r423(game, second_receiver, second_adjust, second_function), {second_receiver, second_adjust, answer}).v0;
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&local_4), result);
+    String_copy(game, pointer_cast<Object_08B88F44>(&local_4), result);
     func_08BE9EEC(game, address_of(local_8), &local_4);
     if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
     gt_core_holder_destroy(game, &local_8);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08C064C8u, func_08C064C8, Word, (Game &game, Ptr<Object_08C064C8> 
 GT_FUNCTION(0x08C1A760u, func_08C1A760, Word, (Game &game, Ptr<Object_08C1A39C> self)) {
     GT_FRAME(0x10u);
     const u32 owner = self->fC;
-    const Ptr<Object_08C1A5EC> object = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08C1A5EC> object = static_cast<u32>(operator_new(game, 0x14u));
     const float value = self->f18;
     func_08C1A5EC(game, object, owner, value);
     return object;

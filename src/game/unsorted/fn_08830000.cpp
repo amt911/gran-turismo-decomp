@@ -48,7 +48,7 @@ GT_FUNCTION(0x08830350u, MOrganizer_getSlotIDListOnGrid, Word, (Game &game, u32 
     const Ptr<Object_08830350_record> record = func_0885EDF8(game, object);
     const Ptr<Object_08861CB0_1> table_owner = address_of(record->f4);
     const s32 count = static_cast<s32>(func_0885EC1C(game, object));
-    func_08A98C1C(game, &list_ref, static_cast<u32>(count));
+    ArrayObject_make(game, &list_ref, static_cast<u32>(count));
     if (count > 0) {
         s32 i = 0;
         do {
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08830554u, MOrganizer_getEntriedCarParameters, Word, (Game &game, 
         const Ptr<Object_08857B24_1> entry = func_0885EC28(game, viewer, static_cast<u32>(index));
         if (entry == 0u) continue;
 
-        func_08A98C1C(game, &pair_value, 2u);
+        ArrayObject_make(game, &pair_value, 2u);
         u32 slot = word(game, pair_value + 0x14u);
         adhoc_new_integer_object(game, address_of(index_box), static_cast<u32>(index));
         if (slot != address_of(index_box)) (void)gt_core_holder_reset(game, slot, index_box);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08830554u, MOrganizer_getEntriedCarParameters, Word, (Game &game, 
             func_08B8A03C(game, items, end, &pair_value);
         } else {
             if (end != 0u) {
-                func_08A76ABC(game, end, &pair_value);
+                Holder_copy_3(game, end, &pair_value);
                 end = items->f4;
             }
             items->f4 = end + 4u;
@@ -326,14 +326,14 @@ GT_FUNCTION(0x08831648u, func_08831648, Word, (Game &game, u32, Ptr<Object_08831
         const u32 text = frame.at(text_offset);
         const u32 slot_at = frame.at(offset);
         const u32 elements = storage();
-        func_08B85EB8(game, text, event + 0x18u, frame.at(tag));
-        func_08A6D2D4(game, slot_at, text);
+        String_from_text(game, text, event + 0x18u, frame.at(tag));
+        StringObject_make(game, slot_at, text);
         store(elements, slot_at);
         const u32 characters = word(game, text);
         const u32 rep = characters - 0xCu;
         if (rep == &g_08D74FD0) return;
-        if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) > 0) return;
-        func_08B8542C(game, rep);
+        if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) > 0) return;
+        String_free_block(game, rep);
     };
     const auto sext = [](u32 value) { return static_cast<u32>(static_cast<s32>(value) >> 31); };
     u32 name = 0u;
@@ -467,7 +467,7 @@ GT_FUNCTION(0x08832C48u, MOrganizer_getRaceDisplayReport, Word, (Game &game, u32
     const u32 owner = func_088294D0(game, checked(found, text_08C9A2F8));
     gt_core_holder_destroy(game, &found);
     const Ptr<Object_088936D4> model = func_0885EE58(game, owner);
-    const Ptr<Object_08892C28> copy = static_cast<u32>(func_08B62344(game, 0x26D0u));
+    const Ptr<Object_08892C28> copy = static_cast<u32>(operator_new(game, 0x26D0u));
     gt_libc_memset(game, address_of(copy->f0), 0u, 0x26D0u);
     const u32 block = func_08893768(game, model);
     for (u32 offset = 0u; offset < 0x26D0u; offset += 4u) put(game, copy + offset, word(game, block + offset));
@@ -510,7 +510,7 @@ GT_FUNCTION(0x08832E2Cu, MOrganizer_getRaceDisplayState, Word, (Game &game, u32 
     gt_core_holder_destroy(game, &self);
     const Ptr<Object_088936F8> table = func_0885EE58(game, viewer);
 
-    const Ptr<u8> block = static_cast<u32>(func_08B62344(game, kRecordSize));
+    const Ptr<u8> block = static_cast<u32>(operator_new(game, kRecordSize));
     gt_libc_memset(game, block, 0u, kRecordSize);
     const u32 record = func_088936F8(game, table, number);
     for (u32 offset = 0u; offset < kRecordSize; offset += 4u) put(game, block + offset, word(game, record + offset));
@@ -526,7 +526,7 @@ GT_FUNCTION(0x08832E2Cu, MOrganizer_getRaceDisplayState, Word, (Game &game, u32 
 
 // func_08832FC4(target): e = func_08893768(func_0885EE58(func_088294D0(w))) for the word w of the value object
 // func_088297A8 fills (func_08A5BB7C(0x08C9A2F8) when 0; destroyed after); an array value object of n = e->+4 (signed
-// halfword) elements is made by func_08A98C1C in the frame, element i set from func_08A85B1C(temp, the signed halfword
+// halfword) elements is made by ArrayObject_make in the frame, element i set from func_08A85B1C(temp, the signed halfword
 // e->+(0x558 + 2i)); the array goes to target.
 GT_FUNCTION(0x08832FC4u, MOrganizer_getCarOrderList, Word, (Game &game, u32 target, u32 receiver)) {
     GT_FRAME(0x30u);
@@ -541,7 +541,7 @@ GT_FUNCTION(0x08832FC4u, MOrganizer_getCarOrderList, Word, (Game &game, u32 targ
     const Ptr<Object_088936D4> owner = func_0885EE58(game, found);
     const Ptr<Object_08832FC4_entry> entry = func_08893768(game, owner);
     const u32 count = static_cast<u32>(static_cast<s32>(static_cast<s16>(entry->f4)));
-    func_08A98C1C(game, &array, count);
+    ArrayObject_make(game, &array, count);
     for (u32 index = 0u; signed_of(index) < signed_of(count); ++index) {
         const u32 element = word(game, array + 0x14u) + index * 4u;
         adhoc_new_integer_object(game, address_of(temporary), static_cast<u32>(static_cast<s32>(static_cast<s16>(entry->f558[index]))));

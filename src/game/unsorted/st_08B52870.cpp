@@ -92,7 +92,7 @@ GT_FUNCTION(0x08B5FE68u, func_08B5FE68, Word, (Game &game, Ptr<Object_08B5FE68> 
     if (unlimited) stream->f4 = kNoLimit;
     if (current == kEof) {
         const Ptr<Object_08B5FE68_base> base = stream + word(game, stream->f0 - 0xCu);
-        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
     } else if (current == delimiter) {
         const u32 counted = stream->f4;
         if (counted != kNoLimit) stream->f4 = counted + 1u;

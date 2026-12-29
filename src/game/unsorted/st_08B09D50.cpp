@@ -133,8 +133,8 @@ GT_FUNCTION(0x08B0AC14u, func_08B0AC14, Word, (Game &game, u32 which, u32 tag)) 
         if (tag != 0xFFFFu) return 0xFFFFu;
         {
             GT_FRAME(0x10u);
-            func_08B28DCC(game, &g_08D473E8);
-            func_08B28DCC(game, &g_08D473C0);
+            LightMutex_create(game, &g_08D473E8);
+            LightMutex_create(game, &g_08D473C0);
             func_08B09738(game, &g_08D4734C);
         }
         return func_08C4C598(game, pointer_cast<u32>(&g_08D47414));
@@ -144,10 +144,10 @@ GT_FUNCTION(0x08B0AC14u, func_08B0AC14, Word, (Game &game, u32 which, u32 tag)) 
             GT_FRAME(0x10u);
             g_08D47414->f0 = methods_08CD7B10;
             func_08B1F878(game, &g_08D47414);
-            func_08B28DC4(game, data_08D47394);
-            func_08B28DC4(game, &g_08D473C0);
+            LightMutex_delete_mutex(game, data_08D47394);
+            LightMutex_delete_mutex(game, &g_08D473C0);
         }
-        return func_08B28DC4(game, &g_08D473E8);
+        return LightMutex_delete_mutex(game, &g_08D473E8);
     }
     return 1u;
 }

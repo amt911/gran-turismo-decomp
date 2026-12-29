@@ -53,7 +53,7 @@ GT_FUNCTION(0x08C2F2E4u, func_08C2F2E4, Void, (Game &game, Ptr<Object_08B8A03C> 
     const u32 capacity_end = self->f8;
     if (end != capacity_end && end == position) {
         if (end != 0u) {
-            func_08A76ABC(game, end, value);
+            Holder_copy_3(game, end, value);
             end = self->f4;
         }
         self->f4 = end + 4u;

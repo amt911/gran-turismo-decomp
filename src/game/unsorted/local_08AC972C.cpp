@@ -53,7 +53,7 @@ GT_FUNCTION(0x08AC972Cu, func_08AC972C, Word, (Game &game, Ptr<Object_08AC9294>,
                         const Ptr<u32> buffer = block.alloca_bytes(count * 4u, 0x1Eu, 4u);
                         func_08ADC988(game, inner, buffer);
                         const Ptr<u8> chosen = buffer[index - running];
-                        func_08B7C830(game, destination, chosen, size);
+                        libc_strncpy(game, destination, chosen, size);
                         put8(game, end_byte - 1u, 0u);
                         return 1u;
                     }

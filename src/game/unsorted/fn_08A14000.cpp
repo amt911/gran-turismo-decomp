@@ -62,13 +62,13 @@ GT_FUNCTION(0x08A141F0u, func_08A141F0, Void, (Game &game, Ptr<Object_08A141F0> 
     const Ptr<Object_08ACD404_1> lock = self + 0xACu;
     {
         GT_FRAME(0x10u);
-        func_08B34888(game, lock);
+        RecursiveLock_acquire(game, lock);
         if (word(game, self + 0x108u) != 0u) {
             const Ptr<Object_089771F4> resource = func_08A1AA6C(game, address_of(self->f18));
             if (resource != 0u) func_0897BB68(game, resource);
         }
     }
-    func_08B34B24(game, lock);
+    RecursiveLock_release(game, lock);
 }
 
 GT_FUNCTION(0x08A1424Cu, MMenuGameObjectManager_sync, Void, (Game &)) {
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A1425Cu, func_08A1425C, Word, (Game &game, u32 phase, u32 priori
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return func_08A92114(game, &g_08CF621C, text_08CA99F0, 0x1B0u, 0x08A141B8u, 0x08A14B08u, 0x08A141DCu);
+        return ClassRecord_enlist(game, &g_08CF621C, text_08CA99F0, 0x1B0u, 0x08A141B8u, 0x08A14B08u, 0x08A141DCu);
     }
     return 0xFFFFu;
 }
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A142C8u, func_08A142C8, Void, (Game &game, Ptr<Object_08A142C8> 
         GT_FRAME(0x20u);
         const Ptr<Object_08ACD404_1> lock = address_of(self->fAC);
         const Ptr<Object_08A142C8_counter> counter = self + 0x108u;
-        func_08B34888(game, lock);
+        RecursiveLock_acquire(game, lock);
         // The original's ll/sc compare-and-set of the word at +0x108 to 1: a non-zero word yields the lock back
         // (0x08B34B2C) once and re-reads it, then the store-conditional runs while the word still matches. One guest
         // thread runs, so the round succeeds at once and a zero word is set without the yield.
@@ -112,8 +112,8 @@ GT_FUNCTION(0x08A142C8u, func_08A142C8, Void, (Game &game, Ptr<Object_08A142C8> 
             expected = observed;
         }
         counter->f0 = 1u;
-        func_08B7C830(game, self + 0x18Du, cell->f0, 0x1Fu);
-        func_08B34B24(game, lock);
+        libc_strncpy(game, self + 0x18Du, cell->f0, 0x1Fu);
+        RecursiveLock_release(game, lock);
         func_08B28C74(game, self + 0xD8u);
     }
     func_08B28C44(game, address_of(self->fAC));
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08A14564u, func_08A14564, Word, (Game &game, u32 out, Ptr<Object_0
     }
     GT_FRAME(0x30u);
     GT_LOCAL(u32, made, 0u);
-    func_08A76AA0(game, address_of(made));
+    Holder_make_empty(game, address_of(made));
     u32 holds = 0u;
     const u32 value = made;
     if (value != 0u) {
@@ -243,12 +243,12 @@ GT_FUNCTION(0x08A14B14u, func_08A14B14, Word, (Game &game, Ptr<Object_08A14B14> 
             gt_libc_snprintf(game, address_of(local_14), 0x80u, text_08CA9B18, self + 0x10Du, self + 0x18Du, self + 0x18Du);
             context = local_C;
             if (context == 0u) gt_core_null_object_check(game);
-            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_8), &local_14, frame.at(0x1u));
+            String_from_text(game, pointer_cast<Object_08B85EB8>(&local_8), &local_14, frame.at(0x1u));
             const u32 opened = func_089C9F24(game, context, &local_10, address_of(local_8), 1u);
             const u32 text = local_8;
             if (text - 0xCu != &g_08D74FD0) {
-                const u32 left = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
-                if (static_cast<s32>(left) <= 0) func_08B8542C(game, text - 0xCu);
+                const u32 left = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
+                if (static_cast<s32>(left) <= 0) String_free_block(game, text - 0xCu);
             }
             if (opened != 0u) {
                 Ptr<Object_08A14B14_object> object = local_10.f0;
@@ -268,10 +268,10 @@ GT_FUNCTION(0x08A14B14u, func_08A14B14, Word, (Game &game, Ptr<Object_08A14B14> 
             call_pointer(game, factory->f0->f130, {factory});
             gt_core_holder_destroy(game, &local_10.f0);
         }
-        func_08B34888(game, address_of(self->fAC));
+        RecursiveLock_acquire(game, address_of(self->fAC));
         put(game, self + 0x108u, 0u);
         func_08B34CA0(game, address_of(self->fAC));
-        func_08B34B24(game, address_of(self->fAC));
+        RecursiveLock_release(game, address_of(self->fAC));
     } while (u8_at(game, self + 0x10Cu) == 0u);
     return gt_core_holder_destroy(game, &local_C);
 }
@@ -304,8 +304,8 @@ GT_FUNCTION(0x08A1511Cu, MMenuGameObjectManager_start, Void, (Game &game, u32, u
         func_08A142C8(game, owner, element);
         const u32 text = word(game, element);
         const u32 header = text - 0xCu;
-        if (header != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0)
-            func_08B8542C(game, header);
+        if (header != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0)
+            String_free_block(game, header);
         gt_core_holder_destroy(game, &holder);
     }
 }

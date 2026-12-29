@@ -31,7 +31,7 @@ void construct_once(Game &game, u32 flag, u32 object, u32 klass, u32 size, u32 c
         GT_FRAME(0x10u);
         const u32 guard = sext(u8_at(game, flag), 8);
         if (guard == 0u) {
-            const u32 acquired = static_cast<u32>(func_08B6441C(game, flag));
+            const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, flag));
             if (acquired != 0u) {
                 if (object != 0u) {
                     call_address(game, construct, {object, klass, size});
@@ -42,7 +42,7 @@ void construct_once(Game &game, u32 flag, u32 object, u32 klass, u32 size, u32 c
             }
         }
     }
-    if (end_guard) func_08B64494(game, flag);
+    if (end_guard) cxa_guard_release(game, flag);
 }
 
 // a0 = self: when the virtual at +0x28 answers 0 the result is `fallback(self, self)`, else a handle is built in the frame

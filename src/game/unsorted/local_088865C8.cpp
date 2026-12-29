@@ -29,7 +29,7 @@ static void construct_object_315(Game &game, u32 self) {
     put(game, self + 0x60u, 0u);
     put(game, self + 0x64u, field_64 & ~3u);
 
-    const u32 part = static_cast<u32>(func_08B62344(game, 0xECu));
+    const u32 part = static_cast<u32>(operator_new(game, 0xECu));
     put(game, part, methods_08CC1800);
     put(game, part + 4u, 0u);
     put(game, part + 8u, 0u);
@@ -45,7 +45,7 @@ static void construct_object_315(Game &game, u32 self) {
     put(game, part + 0x24u, with_bit_field(part_flags, 0u, 16u, 1u));
     put(game, self + 0x68u, part);
 
-    const u32 node = static_cast<u32>(func_08B62344(game, 0x10u));
+    const u32 node = static_cast<u32>(operator_new(game, 0x10u));
     put(game, node, methods_08CC1840);
     put(game, node + 4u, 1u);
     put(game, node + 8u, 1u);

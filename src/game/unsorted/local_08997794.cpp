@@ -25,14 +25,14 @@ GT_FUNCTION(0x08997794u, func_08997794, Void, (Game &game, Ptr<Object_0896BF44> 
     const auto release = [&](u32 text) {
         const u32 cell = text - 0xCu;
         if (cell == empty_string) return;
-        const u32 references = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(references) <= 0) func_08B8542C(game, cell);
+        const u32 references = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(references) <= 0) String_free_block(game, cell);
     };
     func_08A02C2C(game, self);
     Ptr<Object_08997794_node> node = func_08BF0BB0(game, 0u);
     while (node != 0u) {
-        func_08B85EB8(game, frame.at(4u), node->f0, frame.at(2u));
-        func_08B88F44(game, frame.at(0x10u), frame.at(4u));
+        String_from_text(game, frame.at(4u), node->f0, frame.at(2u));
+        String_copy(game, frame.at(0x10u), frame.at(4u));
         put(game, frame.at(0x14u), node);
         const u64 found = func_08BE9D90(game, self, frame.at(0x10u));
         const u32 low = static_cast<u32>(found);

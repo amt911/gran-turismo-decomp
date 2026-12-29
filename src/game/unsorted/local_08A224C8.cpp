@@ -65,10 +65,10 @@ u32 holder_apply(Game &game, u32 out, u32 source, u32 count, u32 items, u32 appl
 }
 
 // Guarded static object with a size (40 instructions): `static T x(source, 0); x.size = N;` inside a function. If the guard byte is 0 and
-// func_08B6441C(guard) lets this caller build it, object != 0: constructor(object, source, 0), object[4] (+0x10) = size, object[0] = vtable (stored before
-// the next call runs), registrar() (the accessor of another function-local static; it reads no argument); then the tail call func_08B64494(guard).
+// cxa_guard_acquire(guard) lets this caller build it, object != 0: constructor(object, source, 0), object[4] (+0x10) = size, object[0] = vtable (stored before
+// the next call runs), registrar() (the accessor of another function-local static; it reads no argument); then the tail call cxa_guard_release(guard).
 // v0 is hi(guard) when the guard byte is already set, 0 when the acquire fails, else whatever the release leaves.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object being already built (the guard byte set: the `lb` + `bnez` lands on the epilogue with v0 = hi(guard)), func_08B6441C answering 0 (the
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the object being already built (the guard byte set: the `lb` + `bnez` lands on the epilogue with v0 = hi(guard)), cxa_guard_acquire answering 0 (the
 // beqz lands on the epilogue with v0 = 0; its delay slot only sets s0) and the null object (the beqz at the call lands on `move a0, guard` and the same tail
 // call, skipping the construction; its delay slot only sets a2 = 0; the objects are constants above the load base, so it cannot happen).
 void guarded_static_sized(Game &game, u32 guard, u32 object, u32 source, u32 constructor, u32 size, u32 vtable, u32 registrar) {
@@ -77,7 +77,7 @@ void guarded_static_sized(Game &game, u32 guard, u32 object, u32 source, u32 con
         if (s8_at(game, guard) != 0) {
             return;
         }
-        if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) {
             return;
         }
         if (object != 0u) {
@@ -87,7 +87,7 @@ void guarded_static_sized(Game &game, u32 guard, u32 object, u32 source, u32 con
             (void)call_address(game, registrar, {});
         }
     }
-    func_08B64494(game, guard);
+    cxa_guard_release(game, guard);
 }
 
 // Counted assign (35 instructions): a0 = the holder to copy from (its word 0 is the shared counter block, or null), a1 = the destination (null: nothing

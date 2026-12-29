@@ -94,7 +94,7 @@ GT_FUNCTION(0x08913BECu, func_08913BEC, Word, (Game &game, Ptr<Object_08911594_1
         release_member(game, self->f0.f28.f18);
         release_member(game, self->f0.f28.f10);
     }
-    return func_08B28DC4(game, self);
+    return LightMutex_delete_mutex(game, self);
 }
 
 } // namespace gt::game

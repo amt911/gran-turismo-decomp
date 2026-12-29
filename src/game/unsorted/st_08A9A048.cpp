@@ -24,7 +24,7 @@ using namespace structured;
 GT_FUNCTION(0x08A9A948u, func_08A9A948, Void, (Game &game, u32 self, Ptr<Object_08A9A948_1> source, Ptr<u32> argument_value)) {
     GT_FRAME(0x10u);
     func_08C2F2E4(game, address_of(source->f14), pointer_cast<Object_08B859C4_1>(source->f14.f0), argument_value);
-    func_08A76ABC(game, self, argument_value);
+    Holder_copy_3(game, self, argument_value);
 }
 
 // When selector (selector) is 1, builds a handle (0x08A98674) and wraps it through 0x08A9A948 into the output; replaces *self with the
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A9AA30u, Array_push, Word, (Game &game, u32, Ptr<Object_0881E0AC
         } else {
             Ptr<Object_08B859C4_1> slot = current;
             if (current != 0u) {
-                func_08A76ABC(game, current, value);
+                Holder_copy_3(game, current, value);
                 slot = begin->f4;
             }
             begin->f4 = slot + 4u;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A9C650u, func_08A9C650, Void, (Game &game, Ptr<Object_08A9C650> 
     const Ptr<Object_08A9C650_list> list = self->f74;
     const Ptr<Object_08B8A03C> node = address_of(list->f14);
     if (list == 0u) gt_core_null_object_check(game);
-    func_08A6D2D4(game, &local_0, value);
+    StringObject_make(game, &local_0, value);
     const Ptr<Object_08B859C4_1> end = node->f4;
     const u32 capacity = node->f8;
     if (end == capacity) {
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A9C650u, func_08A9C650, Void, (Game &game, Ptr<Object_08A9C650> 
     } else {
         Ptr<Object_08B859C4_1> next = end;
         if (end != 0u) {
-            func_08A76ABC(game, end, &local_0);
+            Holder_copy_3(game, end, &local_0);
             next = node->f4;
         }
         node->f4 = next + 4u;
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A9C778u, func_08A9C778, Word, (Game &game, Ptr<Object_08A9BED4> 
 // Calls 0x08BEED1C on the object at self + 0x20 and answers a2 (the third argument).
 GT_FUNCTION(0x08A9E32Cu, func_08A9E32C, Word, (Game &game, Ptr<Object_08A9E0F4> self, Ptr<u8> text, u32 result)) {
     GT_FRAME(0x10u);
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(self->f20), text, result);
+    String_append_text(game, pointer_cast<Object_08BEED1C>(self->f20), text, result);
     return result;
 }
 

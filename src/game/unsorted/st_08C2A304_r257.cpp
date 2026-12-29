@@ -84,10 +84,10 @@ GT_FUNCTION(0x08C356C8u, func_08C356C8, Void, (Game &game, Ptr<Object_08C356C8> 
     if (end == vector->f8) {
         // Exact division by 12: a quarter of the bytes times the inverse of 3.
         u32 length = static_cast<u32>(signed_of(end - vector->f0) >> 2) * 0xAAAAAAABu;
-        if (length == 0x15555555u) length = static_cast<u32>(func_08B5ADDC(game, text_08CB398C));
+        if (length == 0x15555555u) length = static_cast<u32>(throw_length_error(game, text_08CB398C));
         const u32 capacity = length == 0u ? 1u : length * 2u;
         const u32 bytes = length != 0u && capacity < length ? 0xFFFFFFFCu : capacity * 12u;
-        const Ptr<Object_08C35198> buffer = func_08A5BC20(game, bytes, 4u);
+        const Ptr<Object_08C35198> buffer = allocate_memory(game, bytes, 4u);
         const Ptr<Object_08C356C8_placed> placed = func_08C3564C(game, vector->f0, position, buffer);
         if (placed != 0u) {
             placed->f0 = value->f0;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08C356C8u, func_08C356C8, Void, (Game &game, Ptr<Object_08C356C8> 
             func_08C3564C(game, pointer_cast<Object_08C35198>(position), vector->f4, placed + 0xCu);
         func_08C35198(game, vector->f0, vector->f4, frame.at(0u));
         const Ptr<Object_08C35198> old_begin = vector->f0;
-        if (old_begin != 0u) func_08A5BC54(game, old_begin);
+        if (old_begin != 0u) free_memory(game, old_begin);
         vector->f8 = buffer + bytes;
         vector->f4 = new_end;
         vector->f0 = buffer;

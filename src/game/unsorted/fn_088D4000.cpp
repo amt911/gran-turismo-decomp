@@ -842,12 +842,12 @@ GT_FUNCTION(0x088D65DCu, func_088D65DC, Void, (Game &game, Ptr<Object_08861CB0_1
     {
         GT_FRAME(0x10u);
         {
-            const Ptr<Object_088D5AA8_result> object = static_cast<u32>(func_08B62344(game, 280u));
+            const Ptr<Object_088D5AA8_result> object = static_cast<u32>(operator_new(game, 280u));
             (void)func_088EF524(game, address_of(object->f82));
             out->f0 = object;
-            if (g_08D75FD8->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D75FD8))) != 0u) {
+            if (g_08D75FD8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75FD8))) != 0u) {
                 g_08D75FE0 = methods_08CC36F8;
-                (void)func_08B64494(game, &g_08D75FD8);
+                (void)cxa_guard_release(game, &g_08D75FD8);
             }
             out->f4 = pointer_cast<Object_08BB8500>(&g_08D75FE0);
         }

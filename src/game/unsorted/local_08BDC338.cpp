@@ -51,7 +51,7 @@ void insert_shared_values(Game &game, u32 vector, u32 position, u32 count, u32 v
         const u32 begin = word(game, vector);
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 3);
         put(game, frame.at(8u), size);
-        if (0x1FFFFFFFu - size < count) func_08B5ADDC(game, callees.message);
+        if (0x1FFFFFFFu - size < count) throw_length_error(game, callees.message);
         const u32 grow = size < count ? count : size;
         const u32 total = size + grow;
         u32 bytes = 0xFFFFFFF8u;  // a wrapped total asks for -8 bytes

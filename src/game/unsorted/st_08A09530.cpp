@@ -80,24 +80,24 @@ static u32 publish_object_083(Game &game, u32 object, u32 key, u32 member_offset
     if (word(game, object + member_offset) != 0u) {
         const u32 pair = frame.at(0x20u);
         const u32 pair_end = frame.at(0x28u);
-        for (u32 slot = pair; slot != pair_end; slot += 4u) func_08A76AA0(game, slot);
+        for (u32 slot = pair; slot != pair_end; slot += 4u) Holder_make_empty(game, slot);
 
         GT_LOCAL(u32, key_handle, 0x18u);
         local_14 = key;
-        func_08A76AAC(game, address_of(key_handle), address_of(local_14));
+        Holder_copy_2(game, address_of(key_handle), address_of(local_14));
         if (pair != address_of(key_handle)) gt_core_holder_reset(game, pair, key_handle);
         gt_core_holder_destroy(game, &key_handle);
 
         GT_LOCAL(u32, object_handle, 0x10u);
         local_C = object;
-        func_08A76AAC(game, address_of(object_handle), address_of(local_C));
+        Holder_copy_2(game, address_of(object_handle), address_of(local_C));
         if (address_of(local_24) != address_of(object_handle)) {
             gt_core_holder_reset(game, &local_24, object_handle);
         }
         gt_core_holder_destroy(game, &object_handle);
 
         GT_LOCAL(u32, result, 0x1Cu);
-        func_08A76AA0(game, address_of(result));
+        Holder_make_empty(game, address_of(result));
         const u32 member = word(game, object + member_offset);
         if (member == 0u) gt_core_null_object_check(game);
         call_virtual(game, member, 0xCCu, {member, address_of(result), 2u, pair});
@@ -110,10 +110,10 @@ static u32 publish_object_083(Game &game, u32 object, u32 key, u32 member_offset
     if (word(game, object + field_offset) != 0u) {
         GT_LOCAL(u32, entry_handle, 0x1Cu);
         GT_LOCAL(u32, object_handle, 8u);
-        func_08A98C1C(game, &entry_handle, 1u);
+        ArrayObject_make(game, &entry_handle, 1u);
         const u32 destination = word(game, entry_handle + 0x14u);
         local_4 = object;
-        func_08A76AAC(game, address_of(object_handle), address_of(local_4));
+        Holder_copy_2(game, address_of(object_handle), address_of(local_4));
         if (destination != address_of(object_handle)) gt_core_holder_reset(game, destination, object_handle);
         gt_core_holder_destroy(game, &object_handle);
         func_0899C97C(game, address_of(local_0), key, object, object + field_offset, address_of(entry_handle));
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08A102D8u, func_08A102D8, Void, (Game &game, Ptr<Object_089FF574> 
         gt_core_holder_destroy(game, address_of(self->f64));
         func_089BBAC8(game, pointer_cast<Object_0896BA38>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // (out, source, mode, args). Mode 0: puts a bool object made from bit 19 of the source object's +0x60 into the holder `out`.

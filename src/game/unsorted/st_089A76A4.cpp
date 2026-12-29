@@ -105,15 +105,15 @@ GT_FUNCTION(0x089A76A4u, func_089A76A4, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 string = frame.at(4u);
 
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, string, text_08CA4F8C, frame.at(1u));
+    String_from_text(game, string, text_08CA4F8C, frame.at(1u));
     call_pointer(game, method, {object, string});
 
     // Drop the string: the shared empty one is never released.
     const u32 text = word(game, string);
     const u32 header = text - 0xCu;
     if (header != &g_08D74FD0) {
-        const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (uses <= 0) func_08B8542C(game, header);
+        const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, header);
     }
 
     const Ptr<Object_08808D54> handle = func_08A76A94(game);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x089A90B4u, func_089A90B4, Void, (Game &game, Ptr<Object_08809BB0_1
     Ptr<Object_08B4AC54> entries = 0u;
     {
         GT_FRAME(0x20u);
-        entries = static_cast<u32>(func_08B6461C(game, count * 8u));
+        entries = static_cast<u32>(operator_new_array(game, count * 8u));
         if (signed_of(count) > 0) {
             for (u32 index = 0u; index != count; ++index) {
                 func_08B4AC54(game, entries + index * 8u, source + index * 8u, values);
@@ -200,7 +200,7 @@ GT_FUNCTION(0x089A90B4u, func_089A90B4, Void, (Game &game, Ptr<Object_08809BB0_1
         }
         call_virtual(game, object, 0x10Cu, {object, g_08C8CC10, count, entries, 0u, 0u});
     }
-    if (entries != 0u) func_08B61FC0(game, entries);
+    if (entries != 0u) operator_delete_array(game, entries);
 }
 
 } // namespace gt::game

@@ -53,7 +53,7 @@ static u32 construct_linked_object_566(Game &game, u32 self, u32 a1, u32 target,
         put(game, self, methods_08CBCAB0);
         put(game, self + 0x20u, target);
         if (target != 0u) gt_core_object_retain_weak(game, target);
-        func_08A76ABC(game, self + 0x24u, source);
+        Holder_copy_3(game, self + 0x24u, source);
     }
     return func_08A983E8(game, self + 0x28u, last_source);
 }
@@ -101,15 +101,15 @@ GT_FUNCTION(0x08995794u, func_08995794, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 string = frame.at(0x4u);
     const Ptr<Object_0880FA20_table> vtable = self->f0;
     const u32 method = vtable->f108;
-    func_08B85EB8(game, string, text_08CA4294, frame.at(0x1u));
+    String_from_text(game, string, text_08CA4294, frame.at(0x1u));
     call_address(game, method, {self, string});
 
     // Release the temporary: its reference-counted header sits 0xC bytes before the text.
     const u32 text = word(game, string);
     const u32 header = text - 0xCu;
     if (header != &g_08D74FD0) {
-        const s32 count = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (count <= 0) func_08B8542C(game, header);
+        const s32 count = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (count <= 0) String_free_block(game, header);
     }
 
     const Ptr<Object_08808D54> fresh = func_08994488(game);
@@ -179,7 +179,7 @@ GT_FUNCTION(0x0899AAD0u, func_0899AAD0, Word, (Game &game, u32 initialize, u32 p
         return 0xFFFFu;
     }
     GT_FRAME(0x40u);
-    func_08A92114(game, &g_08CF4634, text_08CA45F4, 0x130u, 0x0899A900u, 0x0899B490u, 0x0899A924u);
+    ClassRecord_enlist(game, &g_08CF4634, text_08CA45F4, 0x130u, 0x0899A900u, 0x0899B490u, 0x0899A924u);
     u32 result = func_0897D534(game, &g_08CF4624, text_08CA45F4, 0x0899B204u, 0x0899B1C0u);
 
     static constexpr u32 names[6] = {text_08CA4650, text_08CA4644, text_08CA4630, text_08CA4620, text_08CA4610, text_08CA4600};

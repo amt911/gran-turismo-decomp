@@ -57,9 +57,9 @@ GT_FUNCTION(0x088A23ECu, func_088A23EC, Void, (Game &game, Ptr<Object_08891080_2
 // Constructor of the object with vtable 0x08CD0A28 (same code as 0x08A1EA50).
 GT_FUNCTION(0x08A1E99Cu, func_08A1E99C, Word, (Game &game, Ptr<Object_08A1D658> object)) {
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = methods_08CD0A28;
-    const Ptr<Object_08ACB6A0> member = static_cast<u32>(func_08B62344(game, 0x60Cu));
+    const Ptr<Object_08ACB6A0> member = static_cast<u32>(operator_new(game, 0x60Cu));
     func_08ACB6A0(game, member);
     member->f608 = 0u;
     object->f14 = member;
@@ -67,10 +67,10 @@ GT_FUNCTION(0x08A1E99Cu, func_08A1E99C, Word, (Game &game, Ptr<Object_08A1D658> 
     const Ptr<Object_08C1926C> descriptor = &g_08D77130;
     u32 result = static_cast<u32>(*guard);
     if (result == 0u) {
-        result = static_cast<u32>(func_08B6441C(game, guard));
+        result = static_cast<u32>(cxa_guard_acquire(game, guard));
         if (result != 0u) {
             descriptor->f0 = pointer_cast<Object_08C1926C_0>(methods_08CD0DB8);
-            result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(guard)));
+            result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(guard)));
         }
     }
     object->f18 = descriptor;

@@ -29,15 +29,15 @@ GT_FUNCTION(0x0884308Cu, func_0884308C, Void, (Game &game, u32 out, u32 source))
     const u32 converted = func_0884177C(game, holder);
     gt_core_holder_destroy(game, &holder_local);
     const u32 value = func_0888EB9C(game, converted);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&record), value + 0x20u, frame.at(1u));
-    func_08A6D2D4(game, &text, &record);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&record), value + 0x20u, frame.at(1u));
+    StringObject_make(game, &text, &record);
     if (out != address_of(text)) gt_core_holder_reset(game, out, text);
     gt_core_holder_destroy(game, &text);
     const u32 characters = record;
     const u32 block = characters - 0xCu;
     if (block == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, block);
+    if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, block);
 }
 
 // Finds the node with the signed key at `key` in the tree of `self` (root at +8, leftmost at +0xC), creating it when absent.

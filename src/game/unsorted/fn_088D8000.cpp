@@ -279,7 +279,7 @@ GT_FUNCTION(0x088DA424u, func_088DA424, Word, (Game &game, Ptr<Object_08865F04_2
     return func_088E85E8(game, address_of(owner->fC0->f0[index]));
 }
 
-// Forwarders: func_088DA458(this) -> func_088D60B4(this + 4); func_089CBFDC(this) -> func_08B855E0(this
+// Forwarders: func_088DA458(this) -> func_088D60B4(this + 4); func_089CBFDC(this) -> String_assign(this
 // + 0x10); func_08A02218(this): func_0896B0E4(this), then func_08A02110(this, 1).
 GT_FUNCTION(0x088DA458u, func_088DA458, Word, (Game &game, Ptr<Object_08865F04_2> car)) {
     return func_088D60B4(game, address_of(car->f4[0u]));

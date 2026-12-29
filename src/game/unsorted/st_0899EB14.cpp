@@ -86,7 +86,7 @@ static u32 construct_object_064(Game &game, u32 self) {
     put(game, record, 0u);
     put(game, record + 4u, 0u);
     put(game, record + 8u, 0u);
-    const u32 block = func_08A5BC20(game, 0u, 4u);
+    const u32 block = allocate_memory(game, 0u, 4u);
     put(game, record, block);
     put(game, record + 4u, block);
     put(game, record + 8u, block);

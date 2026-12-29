@@ -50,7 +50,7 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
         return 1u;
     }
     // 08A76AA0 sets its own a1 (lui a1, 0x08CF6ED8): the original leaves the previous callee's a1, which it ignores.
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     u32 moved = 0u;
     if (local_0 != 0u) {
         gt_core_holder_reset(game, destination, local_0);
@@ -81,7 +81,7 @@ void assign_from_holder_void(Game &game, u32 destination, u32 source, u32 access
         return;
     }
     // 08A76AA0 sets its own a1 (lui a1, 0x08CF6ED8): the original leaves the previous callee's a1, which it ignores.
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     if (local_0 != 0u) {
         gt_core_holder_reset(game, destination, local_0);
     }

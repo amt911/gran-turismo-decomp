@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A3DB0Cu, func_08A3DB0C, Word, (Game &game, Ptr<Object_08A3DB0C> 
         func_08A3D718(game, self->f14.f0);
         release_pair(game, self + 0x14u);
     }
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08A83084u, func_08A83084, Word, (Game &game, u32 self, u32 block)) {

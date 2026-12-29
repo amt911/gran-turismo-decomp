@@ -64,9 +64,9 @@ GT_FUNCTION(0x08B22414u, func_08B22414, Void, (Game &game, Ptr<Object_0892B9DC> 
         GT_FRAME(0x10u);
         if (child != 0u) func_08B2235C(game, child, self);
         func_08C4FB20(game, self + 0x40u);
-        func_08B28DC4(game, self + 4u);
+        LightMutex_delete_mutex(game, self + 4u);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // (self): sets the vtable 0x08CD9538, calls 0x08B2235C(child) when word(self+0x30) is set (a1 = self), then 0x08C4FB20(self+0x40),
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B2246Cu, func_08B2246C, Word, (Game &game, Ptr<Object_0892B9DC> 
         if (child != 0u) func_08B2235C(game, child, self);
         func_08C4FB20(game, self + 0x40u);
     }
-    return func_08B28DC4(game, self + 4u);
+    return LightMutex_delete_mutex(game, self + 4u);
 }
 
 // (self): sets the vtable 0x08CD9538, calls 0x08B2235C(child) when word(self+0x30) is set (a1 = self), then 0x08C4FB20(self+0x40),
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08B224BCu, func_08B224BC, Word, (Game &game, Ptr<Object_0892B9DC> 
         if (child != 0u) func_08B2235C(game, child, self);
         func_08C4FB20(game, self + 0x40u);
     }
-    return func_08B28DC4(game, self + 4u);
+    return LightMutex_delete_mutex(game, self + 4u);
 }
 
 // (value): locks the heap, calls 0x08B2E05C() and walks the list at word(0x08D68C90) calling 0x08B23DA8(node->obj, value, v0, v1)
@@ -125,10 +125,10 @@ GT_FUNCTION(0x08B241E8u, func_08B241E8, Void, (Game &game, Ptr<Object_08B240C0> 
         GT_FRAME(0x10u);
         func_08B28BE0(game);
         func_08B28BE0(game);
-        func_08B28DC4(game, self + 0x1Cu);
+        LightMutex_delete_mutex(game, self + 0x1Cu);
         func_08B24A0C(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // (self, amount): locks self+0x1C, calls 0x08B24A60(self, amount) when amount is non-zero, unlocks, computes

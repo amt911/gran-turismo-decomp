@@ -70,8 +70,8 @@ static void construct_holder_031(Game &game, u32 value, u32 owner, u32 source_pa
         put(game, self, methods_08CC2420);
         copy_shared_pair_031(game.rt, game.ctx, self + 4u, source_a);
         copy_shared_pair_031(game.rt, game.ctx, self + 0x14u, source_b);
-        const u32 item = static_cast<u32>(func_08B62344(game, 0x3Cu));
-        func_08B28D34(game, item);
+        const u32 item = static_cast<u32>(operator_new(game, 0x3Cu));
+        RecursiveLock_reset(game, item);
         put(game, item + 0x2Cu, 0u);
         put8(game, item + 0x30u, 0u);
         put(game, item + 0x34u, 0u);
@@ -164,22 +164,22 @@ GT_FUNCTION(0x0889DA58u, func_0889DA58, Void, (Game &game, Ptr<Object_0889D8A0> 
     constexpr Ptr<s8> guard = &g_08D75EF8;
     constexpr Ptr<u32> holder = &g_08D75F00;
     GT_FRAME(0x10u);
-    const Ptr<Object_0889D8A0_object> object = static_cast<u32>(func_08B62344(game, 0x34u));
-    func_08B28DCC(game, address_of(object->f0));
+    const Ptr<Object_0889D8A0_object> object = static_cast<u32>(operator_new(game, 0x34u));
+    LightMutex_create(game, address_of(object->f0));
     object->f0.f28.f4 = count;
     object->f0.f28.f0 = 0u;
     object->f0.f28.f8 = 0u;
     gt_libc_page_heap_heap_lock(game, object);
     const u32 slots = object->f0.f28.f4;
     if (slots != 0u) {
-        const Ptr<Object_0889D8A0_slot> table = static_cast<u32>(func_08B6461C(game, slots * 8u));
+        const Ptr<Object_0889D8A0_slot> table = static_cast<u32>(operator_new_array(game, slots * 8u));
         object->f0.f28.f0 = pointer_cast<Object_08B34748_answer>(table);
     }
     gt_libc_page_heap_heap_unlock(game, object);
     out->f0 = object;
-    if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         *holder = methods_08CC23F0;
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     out->f4 = holder;
 }

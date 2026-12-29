@@ -20,7 +20,7 @@ u32 number_cache(Game &game, u32 ios, u32 slot, u32 index) {
     const u32 cache = word(game, slot);
     if (cache != 0u) return cache;
     const u32 locale_at = ios + 0x6Cu;
-    const u32 built = static_cast<u32>(func_08B62344(game, 0x68u));
+    const u32 built = static_cast<u32>(operator_new(game, 0x68u));
     put(game, built, methods_08CDBAD8);
     put(game, built + 4u, 0u);
     put(game, built + 8u, 0u);
@@ -97,7 +97,7 @@ u64 put_number(Game &game, u32 self, u32 iterator, u32 ios, u32 fill_byte, u32 l
     put(game, locals + 0x1Cu, fill);
     put(game, locals + 0x14u, stream);
     put(game, locals + 0x10u, stream_failed);
-    const u32 index = func_08B5C2B0(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_08D77484);
     const u32 facets = word(game, word(game, ios + 0x6Cu) + 0xCu);
     put(game, locals + 0x20u, 0u);
     put(game, locals + 0x24u, 0u);

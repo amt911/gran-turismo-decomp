@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A3C930u, MMusic_playDirect, Void, (Game &game, u32, u32 self_ref
         if (text == 0u) gt_core_null_object_check(game);
         const u32 method = text->f0->fC;
         call_address(game, method, {address_of(text_out), text});
-        func_08B855E0(game, &text_copy, &text_out);
+        String_assign(game, &text_copy, &text_out);
         release_string_r395(game.rt, game.ctx, text_out, frame.at(0x1u));
         const Ptr<Object_08A3A480> target = cast_out;
         if (target == 0u) gt_core_null_object_check(game);
@@ -141,15 +141,15 @@ GT_FUNCTION(0x08A4A960u, pdistd_GetArgs, Word, (Game &game, u32 output_holder)) 
     const u32 list = frame.at(0xCu);
     const u32 count = func_08B36278(game);
     const Ptr<u32> names = func_08B36284(game);
-    func_08A98C1C(game, list, count);
+    ArrayObject_make(game, list, count);
     if (signed_of(count) > 0) {
         u32 index = 0u;
         do {
             const u32 elements = word(game, word(game, list) + 0x14u);
             const u32 name = names[index];
             const u32 destination = elements + index * 4u;
-            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), name, parser_scratch);
-            func_08A6D2D4(game, &item, &text);
+            String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, parser_scratch);
+            StringObject_make(game, &item, &text);
             ++index;
             if (destination != address_of(item)) gt_core_holder_reset(game, destination, item);
             gt_core_holder_destroy(game, &item);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
     total_slot = total;
     if (signed_of(total) > 0) {
         // The size is read back from the stack slot where the count was just stored.
-        const u32 entries = static_cast<u32>(func_08B6461C(game, total_slot * 0x40u));
+        const u32 entries = static_cast<u32>(operator_new_array(game, total_slot * 0x40u));
         const u32 source_list = word(game, list);
         const u32 entry_count = total_slot;
         entries_slot = entries;
@@ -196,14 +196,14 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
             func_08A6BA44(game, &record);
             const u32 name_field = func_08A6BBE8(game, &record, text_08CAF034);
             GT_LOCAL(u32, name_text, 0x38u);
-            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&name_text), entry + 0x0Cu, frame.at(0x0Au));
+            String_from_text(game, pointer_cast<Object_08B85EB8>(&name_text), entry + 0x0Cu, frame.at(0x0Au));
             GT_LOCAL(u32, name, 0x3Cu);
-            func_08A6D2D4(game, &name, &name_text);
+            StringObject_make(game, &name, &name_text);
             if (name_field != address_of(name)) gt_core_holder_reset(game, name_field, name);
             gt_core_holder_destroy(game, &name);
             release_string_r395(game.rt, game.ctx, name_text, frame.at(0x05u));
 
-            func_08A6D2D4(game, &label.f0, &g_08CFF348);
+            StringObject_make(game, &label.f0, &g_08CFF348);
             u32 kind_string;
             u32 literal_allocator;
             u32 text;
@@ -239,8 +239,8 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
                 allocator = frame.at(0x01u);
                 break;
             }
-            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(Ptr<u32>(text)), kind_string, literal_allocator);
-            func_08A6D2D4(game, value, pointer_cast<u32>(Ptr<u32>(text)));
+            String_from_text(game, pointer_cast<Object_08B85EB8>(Ptr<u32>(text)), kind_string, literal_allocator);
+            StringObject_make(game, value, pointer_cast<u32>(Ptr<u32>(text)));
             gt_core_holder_reset(game, &label, word(game, value));
             gt_core_holder_destroy(game, value);
             release_string_r395(game.rt, game.ctx, *Ptr<u32>{text}, allocator);
@@ -270,12 +270,12 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
             if (holder == 0u) gt_core_null_object_check(game);
             const Ptr<Object_08B8A03C> vector = address_of(holder->f14);
             GT_LOCAL(u32, element, 0xCu);
-            func_08A76ABC(game, address_of(element), &record);
+            Holder_copy_3(game, address_of(element), &record);
             const Ptr<Object_08B859C4_1> end = vector->f4;
             if (end == vector->f8) {
                 func_08B8A03C(game, vector, holder->f14.f4, &element);
             } else if (end != 0u) {
-                func_08A76ABC(game, end, &element);
+                Holder_copy_3(game, end, &element);
                 vector->f4 = vector->f4 + 4u;
             } else {
                 vector->f4 = 4u;
@@ -288,7 +288,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
         } while (total_slot != index);
 
         const u32 buffer = entries_slot;
-        if (buffer != 0u) func_08B61FC0(game, buffer);
+        if (buffer != 0u) operator_delete_array(game, buffer);
         const u32 output = destination_slot;
         if (output != address_of(result)) gt_core_holder_reset(game, output, result);
         gt_core_holder_destroy(game, &result);

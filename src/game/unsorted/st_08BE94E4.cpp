@@ -19,7 +19,7 @@ using namespace structured;
 // Calls 0x08B88F44(self, 0) and returns self.
 GT_FUNCTION(0x08BE96DCu, func_08BE96DC, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x10u);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(self), 0u);
+    String_copy(game, pointer_cast<Object_08B88F44>(self), 0u);
     return self;
 }
 
@@ -28,13 +28,13 @@ GT_FUNCTION(0x08BE96DCu, func_08BE96DC, Word, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08BE9EECu, func_08BE9EEC, Void, (Game &game, u32 entry, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local, 4u);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&local), source);
+    String_copy(game, pointer_cast<Object_08B88F44>(&local), source);
     func_08AA2D50(game, entry, address_of(local));
     const u32 object = local;
     const u32 node = object - 0xCu;
     if (node != &g_08D74FD0) {
-        const u32 result = func_08B60804(game, object - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(result) <= 0) func_08B8542C(game, node);
+        const u32 result = exchange_and_add(game, object - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(result) <= 0) String_free_block(game, node);
     }
 }
 

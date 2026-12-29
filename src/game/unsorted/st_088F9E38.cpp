@@ -73,7 +73,7 @@ GT_FUNCTION(0x088FA158u, func_088FA158, Void, (Game &game, Ptr<Object_08889BB4> 
     constexpr Ptr<s8> guard = &g_08D76150;
     constexpr Ptr<Object_08BBB6C8> shared = pointer_cast<Object_08BBB6C8>(&g_08D76158);
     GT_FRAME(0x20u);
-    const Ptr<Object_08BBB988> object = static_cast<u32>(func_08B62344(game, 0x20u));
+    const Ptr<Object_08BBB988> object = static_cast<u32>(operator_new(game, 0x20u));
     object->f0 = pointer_cast<Object_08889D4C_1>(methods_08CC40C0);
     object->f4.f8 = 0u;
     object->f4.f4 = 0u;
@@ -84,9 +84,9 @@ GT_FUNCTION(0x088FA158u, func_088FA158, Void, (Game &game, Ptr<Object_08889BB4> 
     object->f1C = value;
     out->f0 = pointer_cast<Object_08893280>(object);
     const s32 built = *guard;
-    if (built == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (built == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         shared->f0 = methods_08CC40E0;
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     out->f4 = shared;
 }
@@ -192,7 +192,7 @@ GT_FUNCTION(0x088FEA94u, func_088FEA94, Void, (Game &game, Ptr<Object_088FEA94> 
     constexpr Ptr<u32> shared = table_08D76990;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088FEA94_state> state = static_cast<u32>(func_08B62344(game, 0x64u));
+        const Ptr<Object_088FEA94_state> state = static_cast<u32>(operator_new(game, 0x64u));
         state->f30 = 0xFFFFFFFFu;
         for (u32 offset = 0u; offset < 0x30u; offset += 4u) put(game, state + offset, 0u);
         state->f34 = 0u;
@@ -201,9 +201,9 @@ GT_FUNCTION(0x088FEA94u, func_088FEA94, Void, (Game &game, Ptr<Object_088FEA94> 
         state->f40 = 0u;
         gt_libc_memset(game, address_of(state->f44), 0u, 0x20u);
         out->f0 = state;
-        if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+        if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
             *shared = methods_08CC5370;
-            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
         out->f4 = shared;
         out->f9 = 1u;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x088FEA94u, func_088FEA94, Void, (Game &game, Ptr<Object_088FEA94> 
         out->fB = 0u;
         out->fC = 0u;
     }
-    func_08B28DCC(game, address_of(out->f10));
+    LightMutex_create(game, address_of(out->f10));
 }
 
 // The first index below the count of 0x08900DE8(a0, 0) whose value from 0x08900E14 is above the threshold f12, or the

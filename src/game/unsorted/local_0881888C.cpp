@@ -40,7 +40,7 @@ u32 counted_range(Game &game, u32 out, s32 count, u32 holder_ref, bool sum) {
         const u32 begin = func_08817924(game);
         adhoc_new_integer_object(game, cell, sum ? end + begin : end - begin);
     } else {
-        func_08A76AAC(game, cell, &g_08CF6ED8);
+        Holder_copy_2(game, cell, &g_08CF6ED8);
     }
     if (out != cell) gt_core_holder_reset(game, out, word(game, cell));
     return gt_core_holder_destroy(game, cell);
@@ -51,7 +51,7 @@ u32 release_cell(Game &game, u32 data, u32 flag, u32 empty_cell, u32 dispose) {
     const u32 block = data - 0xCu;
     result = empty_cell;
     if (block == empty_cell) return result;
-    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+    const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(references) <= 0) return call_address(game, dispose, {block, flag}).v0;
     return references;
 }
@@ -65,10 +65,10 @@ GT_FUNCTION(0x0881888Cu, MCalendar_dayToGameDay, Word, (Game &game, u32 out, s32
 GT_FUNCTION(0x088777E4u, func_088777E4, Void, (Game &game, Ptr<Object_088756F0> factory, u32 text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, slot, 4u);
-    func_08AB85F0(game, &slot, text);
-    const Ptr<u8> first_key = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&slot));
+    Tokenizer_start(game, &slot, text);
+    const Ptr<u8> first_key = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&slot));
     const u32 created = func_088755B4(game, factory, first_key);
-    const u32 second_key = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&slot));
+    const u32 second_key = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&slot));
     const Ptr<Object_08872150> found = func_088757B0(game, factory, text_08CA0074);
     if (found != 0u) func_088730B0(game, found, created, second_key);
     release_cell(game, slot.f0, frame.at(0u), data_08D75298, 0x08B93554u);
@@ -79,8 +79,8 @@ GT_FUNCTION(0x088777E4u, func_088777E4, Void, (Game &game, Ptr<Object_088756F0> 
 GT_FUNCTION(0x088798D0u, func_088798D0, Void, (Game &game, Ptr<Object_088756F0> factory, u32 text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, slot, 4u);
-    func_08AB85F0(game, &slot, text);
-    const Ptr<u8> key = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&slot));
+    Tokenizer_start(game, &slot, text);
+    const Ptr<u8> key = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&slot));
     const u32 found = func_088756F0(game, factory, 0u, key);
     if (found != 0u) call_virtual(game, found, 0x1Cu, {found});
     release_cell(game, slot.f0, frame.at(0u), data_08D75298, 0x08B93554u);

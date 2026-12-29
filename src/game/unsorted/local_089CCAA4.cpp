@@ -115,13 +115,13 @@ GT_FUNCTION(0x089CCAA4u, func_089CCAA4, Word, (Game &game, u32 mode, u32 tag)) {
     if (answer == 0xFFFFu) return answer;
     Frame frame(game, 0xD0u);
     if (unregistering) {
-        func_08B28DC4(game, &g_08CF510C);
+        LightMutex_delete_mutex(game, &g_08CF510C);
         frame.close();
-        return func_08B28DC4(game, &g_08CF5134);
+        return LightMutex_delete_mutex(game, &g_08CF5134);
     }
-    func_08B28DCC(game, &g_08CF5134);
-    func_08B28DCC(game, &g_08CF510C);
-    func_08A92114(game, &g_08CF4F78, text_08CA67C0, 0x1D0u, 0x089CC8A4u, 0x089D3CB0u, 0x089CC8C8u);
+    LightMutex_create(game, &g_08CF5134);
+    LightMutex_create(game, &g_08CF510C);
+    ClassRecord_enlist(game, &g_08CF4F78, text_08CA67C0, 0x1D0u, 0x089CC8A4u, 0x089D3CB0u, 0x089CC8C8u);
     func_08B2095C(game, &g_08CF5104, data_08C8CCC4, 2u);
     func_0897D534(game, &g_08CF4F68, text_08CA67C0, 0x089D0B80u, 0x089D0398u);
     return register_scripts(game, frame, with_words<func_08C02424>, 0xB0u, kScriptEntries1, 23u);
@@ -136,10 +136,10 @@ GT_FUNCTION(0x089DFAD4u, func_089DFAD4, Word, (Game &game, u32 mode, u32 tag)) {
     Frame frame(game, 0xD0u);
     if (unregistering) {
         frame.close();
-        return func_08B28DC4(game, &g_08CF55FC);
+        return LightMutex_delete_mutex(game, &g_08CF55FC);
     }
-    func_08B28DCC(game, &g_08CF55FC);
-    func_08A92114(game, &g_08CF5460, text_08CA7610, 0x230u, 0x089DF9F8u, 0x089E2DA4u, 0x089DFA1Cu);
+    LightMutex_create(game, &g_08CF55FC);
+    ClassRecord_enlist(game, &g_08CF5460, text_08CA7610, 0x230u, 0x089DF9F8u, 0x089E2DA4u, 0x089DFA1Cu);
     func_08B2095C(game, &g_08CF55F4, data_08C8D42C, 2u);
     func_08B2095C(game, &g_08CF55EC, data_08C8D41C, 2u);
     func_0897D534(game, &g_08CF5450, text_08CA7610, 0x089E2F68u, 0x089E2F24u);

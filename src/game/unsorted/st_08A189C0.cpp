@@ -56,8 +56,8 @@ GT_FUNCTION(0x08A189C0u, func_08A189C0, Void, (Game &game, Ptr<Object_08A189C0> 
     const Ptr<u32> source = address_of(self->f4);
     const u32 empty_text = &g_08D74FDC;
 
-    func_08B88F44(game, frame.at(0x24u), source);
-    func_08B85EB8(game, frame.at(0x10u), text_08CA9C48, frame.at(9u));
+    String_copy(game, frame.at(0x24u), source);
+    String_from_text(game, frame.at(0x10u), text_08CA9C48, frame.at(9u));
     s32 difference;
     {
         const Ptr<Object_08838DA8_1> name = word(game, frame.at(0x24u));
@@ -74,8 +74,8 @@ GT_FUNCTION(0x08A189C0u, func_08A189C0, Void, (Game &game, Ptr<Object_08A189C0> 
     release_string_793(game.rt, game.ctx, word(game, frame.at(0x24u)), frame.at(7u));
     if (difference == 0) return;
 
-    func_08B88F44(game, frame.at(0x20u), source);
-    func_08B85EB8(game, frame.at(0xCu), text_08CA9C4C, frame.at(6u));
+    String_copy(game, frame.at(0x20u), source);
+    String_from_text(game, frame.at(0xCu), text_08CA9C4C, frame.at(6u));
     {
         const Ptr<Object_08838DA8_1> name = word(game, frame.at(0x20u));
         const Ptr<Object_08838DA8_1> literal = word(game, frame.at(0xCu));
@@ -97,9 +97,9 @@ GT_FUNCTION(0x08A189C0u, func_08A189C0, Void, (Game &game, Ptr<Object_08A189C0> 
         func_08987A74(game, other, text);
         if (func_08987A74(game, other, text) == 0x102u) {
             func_08AA4748(game, address_of(item), address_of(other->f4));
-            func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&item), table_08CA9C58, 1u);
+            String_append_text(game, pointer_cast<Object_08BEED1C>(&item), table_08CA9C58, 1u);
             func_08B89054(game, pointer_cast<Object_08B89054>(&item), text);
-            func_08BEED1C(game, pointer_cast<Object_08BEED1C>(&item), text_08CA9C5C, 8u);
+            String_append_text(game, pointer_cast<Object_08BEED1C>(&item), text_08CA9C5C, 8u);
             if (func_089C9CE4(game, &item, self->fC) != 0u) {
                 const Ptr<Object_08A189C0_current> object = word(game, self->fC);
                 if (object == 0u) gt_core_null_object_check(game);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A189C0u, func_08A189C0, Void, (Game &game, Ptr<Object_08A189C0> 
     func_089C9C34(game, address_of(local_18));
     const Ptr<Object_089C7128> key = local_18;
     if (key == 0u) gt_core_null_object_check(game);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&local_14), source);
+    String_copy(game, pointer_cast<Object_08B88F44>(&local_14), source);
     func_089C719C(game, &local_1C, key, address_of(local_14));
     if (target != address_of(local_1C)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(target), local_1C);
     gt_core_holder_destroy(game, &local_1C);

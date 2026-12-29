@@ -29,8 +29,8 @@ GT_FUNCTION(0x08A43958u, func_08A43958, Void, (Game &game, Ptr<Object_08A418CC> 
     // The inline release: v0 is left as the last call left it (or as it was, on the sentinel path).
     const auto release = [&](u32 held, u32 flag) {
         if (held - 0x0Cu == &g_08D74FD0) return;
-        const u32 count = func_08B60804(game, held - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(count) <= 0) func_08B8542C(game, held - 0x0Cu);
+        const u32 count = exchange_and_add(game, held - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(count) <= 0) String_free_block(game, held - 0x0Cu);
     };
     // `word(a2)` is read once, before the first call (the original keeps it in s0).
     const u32 second_word = second_holder->f0;

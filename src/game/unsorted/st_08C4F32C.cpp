@@ -157,7 +157,7 @@ GT_FUNCTION(0x08C50794u, func_08C50794, Word, (Game &game, Ptr<Object_08C50744> 
 // (0x08B38C78), stores it at +4 and adds a use to it.
 GT_FUNCTION(0x08C50DA8u, func_08C50DA8, Void, (Game &game, Ptr<Object_08B39804> object, u32 first, u32 second, u32 third)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08B38C00> block = static_cast<u32>(func_08B62344(game, 0x24u));
+    const Ptr<Object_08B38C00> block = static_cast<u32>(operator_new(game, 0x24u));
     func_08B38C78(game, block, first, second, third);
     object->f0 = methods_08CDA8F8;
     object->f4 = block;

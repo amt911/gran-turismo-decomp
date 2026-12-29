@@ -308,7 +308,7 @@ GT_FUNCTION(0x08B451A0u, func_08B451A0, Void, (Game &game, Ptr<Object_08B08450> 
         self->fC4 = 0u;
         self->fC8 = 0u;
         func_08B2C350(game, address_of(self->fCC));
-        func_08B28DCC(game, address_of(self->f12C));
+        LightMutex_create(game, address_of(self->f12C));
         func_08B3EB80(game, self + 0x154u);
         gt_libc_memset(game, self + 0x454u, 0u, 0x200u);
         gt_libc_memset(game, self + 0x654u, 0u, 0x200u);

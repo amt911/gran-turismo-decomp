@@ -27,12 +27,12 @@ GT_FUNCTION(0x088DF4F8u, func_088DF4F8, Word, (Game &game, Ptr<Object_088DF4F8> 
     while (slot->f11 != 0u) {
         const u32 status = func_08B1A844(game);
         if (status != 0u) return status;
-        func_08B2E2B8(game, 0x1F4u);
+        sleep_microseconds(game, 0x1F4u);
     }
     while (func_08B3453C(game, queue) == 0u) {
         const u32 status = func_08B1A844(game);
         if (status != 0u) return status;
-        func_08B2E2B8(game, 0x1F4u);
+        sleep_microseconds(game, 0x1F4u);
     }
     const Ptr<Object_08891080_2> handler = word(game, session + 0x148u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(session->fC8);

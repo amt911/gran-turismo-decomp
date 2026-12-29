@@ -292,7 +292,7 @@ GT_DECLARE(0x089362D8u, func_089362D8, Word, (Game &game, Ptr<Object_089362D8> s
 GT_DECLARE(0x08936324u, func_08936324, Word, (Game &game, Ptr<Object_08936324> self), (game, self))
 GT_DECLARE(0x08936370u, func_08936370, Word, (Game &game, Ptr<Object_08936370> self), (game, self))
 GT_DECLARE(0x089363BCu, func_089363BC, Word, (Game &game), (game))
-GT_DECLARE(0x089363FCu, func_089363FC, Word, (Game &game), (game))
+GT_DECLARE(0x089363FCu, SpecDB_instance, Word, (Game &game), (game))
 GT_DECLARE(0x08936408u, func_08936408, Word, (Game &game), (game))
 GT_DECLARE(0x08936410u, func_08936410, Word, (Game &game), (game))
 GT_DECLARE(0x0893641Cu, func_0893641C, Word, (Game &game, u32 a0, u32 key), (game, a0, key))

@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C7125Cu, func_08C7125C, Word, (Game &game, Ptr<u32> stream, u32,
                         const u32 buffer = Ptr<Object_08C7125C_given>(ios_of_r3095(game, again))->f78;
                         if (buffer != 0u && call_virtual(game, buffer, 0x18u, {buffer}).v0 == 0xFFFFFFFFu) {
                             const Ptr<Object_08C7125C_last> last = ios_of_r3095(game, word(game, frame.at(0x24u)));
-                            func_08C54CFC(game, pointer_cast<Object_08C54CFC>(last), last->f14 | 1u);
+                            Ios_clear(game, pointer_cast<Object_08C54CFC>(last), last->f14 | 1u);
                         }
                     }
                     func_08B75710(game, fill_ios);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08C7125Cu, func_08C7125C, Word, (Game &game, Ptr<u32> stream, u32,
             put8(game, frame.at(unsigned_form ? 0x14u : 0x04u), failed);
             if (failed != 0u) {
                 const Ptr<Object_08C7125C_state_ios_v2> state_ios = ios_of_r3095(game, stream);
-                func_08C54CFC(game, pointer_cast<Object_08C54CFC>(state_ios), state_ios->f14 | 1u);
+                Ios_clear(game, pointer_cast<Object_08C54CFC>(state_ios), state_ios->f14 | 1u);
             }
             guarded = word(game, frame.at(0x24u));
         }
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08C7125Cu, func_08C7125C, Word, (Game &game, Ptr<u32> stream, u32,
         const u32 buffer = Ptr<Object_08C7125C_given_v3>(ios_of_r3095(game, flushed))->f78;
         if (buffer != 0u && call_virtual(game, buffer, 0x18u, {buffer}).v0 == 0xFFFFFFFFu) {
             const Ptr<Object_08C7125C_state_ios_v3> state_ios = ios_of_r3095(game, word(game, frame.at(0x24u)));
-            func_08C54CFC(game, pointer_cast<Object_08C54CFC>(state_ios), state_ios->f14 | 1u);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(state_ios), state_ios->f14 | 1u);
         }
     }
     return stream;

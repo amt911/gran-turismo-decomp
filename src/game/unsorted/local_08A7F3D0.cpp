@@ -21,8 +21,8 @@ namespace {
 static void release_name(Game &game, u32 text) {
     constexpr u32 empty_holder = &g_08D74FD0;
     if (text - 0xCu == empty_holder) return;
-    if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, text - 0xCu);
+    if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, text - 0xCu);
 }
 
 } // namespace
@@ -41,13 +41,13 @@ GT_FUNCTION(0x08A7F3D0u, func_08A7F3D0, Void, (Game &game, Ptr<Object_08808D54> 
         func_08A7D1F8(game, self, second);
         return;
     }
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&name), address_of(list->f0->f0.f8));
+    String_copy(game, pointer_cast<Object_08B88F44>(&name), address_of(list->f0->f0.f8));
     func_08A5D438(game, &object);
     func_08A69654(game, &copied, address_of(name));
     func_08A7D5FC(game, self, address_of(object), &copied.f0);
-    func_08A69D68(game, &copied.f0);
+    Symbol_release(game, &copied.f0);
     if (object != 0u) {
-        func_08A76AA0(game, address_of(temporary));
+        Holder_make_empty(game, address_of(temporary));
         const u32 handle = object;
         if (handle == 0u) gt_core_null_object_check(game);  // "HValue" 0x08CB1358
         call_virtual(game, handle, 0x1Cu, {handle, address_of(temporary), first});
@@ -55,13 +55,13 @@ GT_FUNCTION(0x08A7F3D0u, func_08A7F3D0, Void, (Game &game, Ptr<Object_08808D54> 
             const Ptr<Object_08A7F3D0_next> node = list->f0;
             func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
             release_name(game, node->f0.f8);
-            func_08A5BC54(game, node);
+            free_memory(game, node);
             const u32 result = temporary;
             if (result == 0u) gt_core_null_object_check(game);  // "HObject" 0x08CB1350
             call_virtual(game, result, 0x100u, {result, first, second, list});
             const Ptr<Object_08A7F3D0_next> next = list->f0;  // read in the allocator call's delay slot
-            const u32 fresh = func_08A5BC20(game, 0xCu, 4u);
-            if (fresh + 8u != 0u) func_08B88F44(game, fresh + 8u, &name);
+            const u32 fresh = allocate_memory(game, 0xCu, 4u);
+            if (fresh + 8u != 0u) String_copy(game, fresh + 8u, &name);
             func_08B5C078(game, fresh, address_of(next->f0));
         }
         gt_core_holder_destroy(game, &temporary);

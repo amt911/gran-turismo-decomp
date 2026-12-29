@@ -39,7 +39,7 @@ u32 assign_built(Game &game, u32 self, Build build) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     build(address_of(local_0));
-    func_08A76ABC(game, self, &local_0);
+    Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return self;
 }

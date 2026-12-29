@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A20FA8u, func_08A20FA8, Word, (Game &game, Ptr<Object_08A20858> 
     self->f0 = methods_08CD0918;
     func_08A20858(game, self);
     frame.close();
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x08A780B0.
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A450DCu, func_08A450DC, Word, (Game &game, Ptr<Object_08A44424> 
     self->f0 = pointer_cast<Object_0880D054_2>(methods_08CBE340);
     func_08A4455C(game, self);
     frame.close();
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // Destructor step: sets the table of `self`, destroys its own part, then goes on with 0x08AD7DF8.

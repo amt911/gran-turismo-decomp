@@ -72,7 +72,7 @@ GT_FUNCTION(0x08C64BB4u, func_08C64BB4, DoubleWord, (Game &game, Ptr<Object_08C5
     const u32 data = local_8[0];
     const u32 header = data - 0xCu;
     if (header != &g_08D77498) {
-        if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, header);
+        if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, header);
     }
     return pair(local_8[1], local_8[2]);
 }

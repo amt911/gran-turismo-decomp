@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A77C54u, func_08A77C54, Void, (Game &game, u32 self, u32 a, u32 
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu},
                                         {20u, 0x20u}, {31u, 0x24u}});
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     func_08A774B0(game, self, address_of(local_0), key);
     const u32 object = local_0;
     if (object != 0u) call_virtual(game, object, 0xCCu, {object, a, c, d});
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A7810Cu, func_08A7810C, Word, (Game &game, Ptr<Object_0881C378> 
         self->f0 = methods_08CD3C58;
         if (object != 0u) {
             func_08C25BFC(game, object, object->f4.f4);
-            func_08A5BC54(game, object);
+            free_memory(game, object);
         }
     }
     return func_08A5BB5C(game, address_of(self->f0));
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A7B08Cu, func_08A7B08C, Void, (Game &game, Ptr<Object_08A7ADD0> 
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
         func_08A5CFB8(game, pointer_cast<Object_08A5CFB8>(self), arg1);
         self->f0 = methods_08CD2758;
-        func_08A76ABC(game, self + 0x18u, arg2);
+        Holder_copy_3(game, self + 0x18u, arg2);
     }
     func_08A5D424(game, self + 0x1Cu, arg3);
 }

@@ -40,12 +40,12 @@ GT_FUNCTION(0x08C52070u, func_08C52070, Void, (Game &game, Ptr<Object_089613A8> 
             destination->f10 = source->f10;
             if (destination + 0x14u != source + 0x14u) {
                 const u32 old_buffer = destination->f14;
-                if (old_buffer != 0u) func_08B61FC0(game, old_buffer);
+                if (old_buffer != 0u) operator_delete_array(game, old_buffer);
                 const s32 length = static_cast<s32>(source->f18);
                 destination->f14 = 0u;
                 destination->f18 = static_cast<u32>(length);
                 if (length > 0) {
-                    destination->f14 = static_cast<u32>(func_08B6461C(game, static_cast<u32>(length)));
+                    destination->f14 = static_cast<u32>(operator_new_array(game, static_cast<u32>(length)));
                     copy_buffer(game, destination + 0x14u, destination + 0x18u, source + 0x14u);
                 }
             }
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08C52070u, func_08C52070, Void, (Game &game, Ptr<Object_089613A8> 
             const s32 length = static_cast<s32>(source->f18);
             if (length > 0) {
                 node->f10.f8 = static_cast<u32>(length);
-                node->f10.f4 = static_cast<u32>(func_08B6461C(game, static_cast<u32>(length)));
+                node->f10.f4 = static_cast<u32>(operator_new_array(game, static_cast<u32>(length)));
                 copy_buffer(game, node + 0x14u, node + 0x18u, source + 0x14u);
             } else {
                 node->f10.f8 = static_cast<u32>(length);

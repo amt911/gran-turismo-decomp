@@ -50,8 +50,8 @@ GT_FUNCTION(0x089865DCu, func_089865DC, Word, (Game &game, Ptr<Object_08970758_1
         func_089861BC(game, source, pointer_cast<Object_089861BC_1>(&string_slot));
         const Ptr<Object_089865DC_rep> rep = string_slot - 0xCu;
         if (rep != kEmptyRep) {
-            const u32 count = func_08B60804(game, address_of(rep->f8), kEndOfInput);
-            if (static_cast<s32>(count) <= 0) func_08B8542C(game, rep);
+            const u32 count = exchange_and_add(game, address_of(rep->f8), kEndOfInput);
+            if (static_cast<s32>(count) <= 0) String_free_block(game, rep);
         }
         return current;
     }

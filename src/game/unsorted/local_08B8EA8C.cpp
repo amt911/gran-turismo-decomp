@@ -34,7 +34,7 @@ using namespace structured;
 
 namespace {
 
-// Shared box (25 instructions): this[0] = a1; box = func_08B62344(16); box[1] = 1, box[0] = vtable, box[2] = 1, box[3] = a1; this[1] = box; then the
+// Shared box (25 instructions): this[0] = a1; box = operator_new(16); box[1] = 1, box[0] = vtable, box[2] = 1, box[3] = a1; this[1] = box; then the
 // tail call func_08B8E380(this + 4, a1, a1, 1). v0 = box when the tail call starts.
 // Branches: none, the function is straight-line.
 void shared_box(Game &game, u32 self, u32 value, u32 vtable) {
@@ -42,7 +42,7 @@ void shared_box(Game &game, u32 self, u32 value, u32 vtable) {
     {
         GT_FRAME(0x10u);
         put(game, self, value);
-        box = static_cast<u32>(func_08B62344(game, 16u));
+        box = static_cast<u32>(operator_new(game, 16u));
         put(game, box + 4u, 1u);
         put(game, box, vtable);
         put(game, box + 8u, 1u);
@@ -127,8 +127,8 @@ u32 ptmf_tail_arg_u32(Game &game, u32 self, u32 object, u32 extra) {
 
 // Erase a string-keyed subtree (42 instructions, recursive through its own address): a0 = the owner, a1 = a node (null: nothing, v0 untouched). For each
 // node, from the first: erase(owner, node[3]); the string pointer (node + string_offset) and the left child node[2] are read; unless the string is the
-// shared empty one (0x08D74FD0 + 0xC), func_08B60804(string - 4, -1) drops its count and, when the answer is not positive, func_08B8542C(string - 0xC, &frame)
-// frees it; then the node is freed with func_08A5BC54(node, 0x18, 4) and the walk goes on with the left child. v0 = the last free's.
+// shared empty one (0x08D74FD0 + 0xC), exchange_and_add(string - 4, -1) drops its count and, when the answer is not positive, String_free_block(string - 0xC, &frame)
+// frees it; then the node is freed with free_memory(node, 0x18, 4) and the walk goes on with the left child. v0 = the last free's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty string (the `beq` lands on the free of the node
 // with a0 = node set there; its delay slot only sets a0 = string - 4). The compared cases take both outcomes of the count test.
 void erase_str(Game &game, u32 owner, u32 node, u32 self_address, u32 string_offset) {
@@ -140,17 +140,17 @@ void erase_str(Game &game, u32 owner, u32 node, u32 self_address, u32 string_off
         const u32 left = word(game, node + 8u);
         const u32 rep = string - 0xCu;
         if (rep != &g_08D74FD0) {
-            const u32 count = func_08B60804(game, string - 4u, 0xFFFFFFFFu);
-            if (static_cast<s32>(count) <= 0) (void)func_08B8542C(game, rep);
+            const u32 count = exchange_and_add(game, string - 4u, 0xFFFFFFFFu);
+            if (static_cast<s32>(count) <= 0) (void)String_free_block(game, rep);
         }
-        func_08A5BC54(game, node);
+        free_memory(game, node);
         node = left;
     } while (node != 0u);
 }
 
 // Release destructor (43 instructions): s = this[5]; this[0] = vtable (stored right after that load); if s != 0 its counter at +4 is decremented (ll / sc,
 // one thread: a plain load and store) and, when it was 1, s's virtual slot +8 runs on s; then the counter at +8 is decremented the same way and, when it was
-// 1, the virtual slot +0xC runs. this[0] = 0x08CBF488 (the base's vtable) and the tail call func_08B64654(this), with v0 = that vtable.
+// 1, the virtual slot +0xC runs. this[0] = 0x08CBF488 (the base's vtable) and the tail call operator_delete(this), with v0 = that vtable.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null s (the `beqz` lands on the final store: its delay slot is the
 // first store of this[0]), and everything behind a first counter of 1: the compared cases all see a counter that is not 1 (the `bne` lands on the final store, its
 // delay slot only loads the high half of the vtable address). For a counter of 1 the virtual slot +8 runs with a0 = s (the delay slot of the `jalr`), then the second
@@ -172,13 +172,13 @@ void release_dtor(Game &game, u32 self, u32 vtable) {
         }
         put(game, self, methods_08CBF488);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Vector reserve (63 instructions) of a vector of words: a0 = the vector {begin, end, end_of_storage}, a1 = n. A count above 0x3FFFFFFF calls
-// func_08B5ADDC(message) (the length error, which does not return). When the capacity (in words) is below n: a new block of n words (func_08A5BC20(n * 4, 4)),
+// throw_length_error(message) (the length error, which does not return). When the capacity (in words) is below n: a new block of n words (allocate_memory(n * 4, 4)),
 // copy(begin, end, block, &frame) moves the elements, destroy(this[0], this[1], &frame + 1) runs on the old range, the old block is freed with
-// func_08A5BC54(old, capacity * 4, 4) when it exists, and the vector becomes {block, block + count * 4, block + n * 4}. v0 = the new end, or 0 when the
+// free_memory(old, capacity * 4, 4) when it exists, and the vector becomes {block, block + count * 4, block + n * 4}. v0 = the new end, or 0 when the
 // capacity was enough.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the length error (a0 = the message in the delay slot of the jal;
 // the callee does not return), and the whole growth: every compared case already has the capacity (the `beqz` lands on the epilogue with v0 = the sltu result 0).
@@ -188,7 +188,7 @@ u32 vector_reserve(Game &game, u32 self, u32 n, u32 message, u32 copy, u32 destr
     u32 result = 0u;
     GT_FRAME(0x30u);
     if (n > 0x3FFFFFFFu) {
-        (void)(result = static_cast<u32>(func_08B5ADDC(game, message)));
+        (void)(result = static_cast<u32>(throw_length_error(game, message)));
         return result;
     }
     const u32 storage_end = word(game, self + 8u);
@@ -200,11 +200,11 @@ u32 vector_reserve(Game &game, u32 self, u32 n, u32 message, u32 copy, u32 destr
     const u32 end = word(game, self + 4u);
     const u32 bytes = n << 2;
     const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
-    const u32 block = func_08A5BC20(game, bytes, 4u);
+    const u32 block = allocate_memory(game, bytes, 4u);
     (void)call_address(game, copy, {begin, end, block, frame.at(0u)});
     (void)call_address(game, destroy, {word(game, self), word(game, self + 4u), frame.at(1u)});
     const u32 old = word(game, self);
-    if (old != 0u) (void)func_08A5BC54(game, old);
+    if (old != 0u) (void)free_memory(game, old);
     const u32 new_end = block + (count << 2);
     put(game, self + 8u, block + bytes);
     put(game, self + 4u, new_end);
@@ -213,9 +213,9 @@ u32 vector_reserve(Game &game, u32 self, u32 n, u32 message, u32 copy, u32 destr
 }
 
 // Vector reserve (63 instructions) of a vector of words: a0 = the vector {begin, end, end_of_storage}, a1 = n. A count above 0x3FFFFFFF calls
-// func_08B5ADDC(message) (the length error, which does not return). When the capacity (in words) is below n: a new block of n words (func_08A5BC20(n * 4, 4)),
+// throw_length_error(message) (the length error, which does not return). When the capacity (in words) is below n: a new block of n words (allocate_memory(n * 4, 4)),
 // copy(begin, end, block, &frame) moves the elements, destroy(this[0], this[1], &frame + 1) runs on the old range, the old block is freed with
-// func_08A5BC54(old, capacity * 4, 4) when it exists, and the vector becomes {block, block + count * 4, block + n * 4}. v0 = the new end, or 0 when the
+// free_memory(old, capacity * 4, 4) when it exists, and the vector becomes {block, block + count * 4, block + n * 4}. v0 = the new end, or 0 when the
 // capacity was enough.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the length error (a0 = the message in the delay slot of the jal;
 // the callee does not return), and the whole growth: every compared case already has the capacity (the `beqz` lands on the epilogue with v0 = the sltu result 0).
@@ -224,7 +224,7 @@ u32 vector_reserve(Game &game, u32 self, u32 n, u32 message, u32 copy, u32 destr
 void vector_reserve_void(Game &game, u32 self, u32 n, u32 message, u32 copy, u32 destroy) {
     GT_FRAME(0x30u);
     if (n > 0x3FFFFFFFu) {
-        (void)func_08B5ADDC(game, message);
+        (void)throw_length_error(game, message);
         return;
     }
     const u32 storage_end = word(game, self + 8u);
@@ -236,11 +236,11 @@ void vector_reserve_void(Game &game, u32 self, u32 n, u32 message, u32 copy, u32
     const u32 end = word(game, self + 4u);
     const u32 bytes = n << 2;
     const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
-    const u32 block = func_08A5BC20(game, bytes, 4u);
+    const u32 block = allocate_memory(game, bytes, 4u);
     (void)call_address(game, copy, {begin, end, block, frame.at(0u)});
     (void)call_address(game, destroy, {word(game, self), word(game, self + 4u), frame.at(1u)});
     const u32 old = word(game, self);
-    if (old != 0u) (void)func_08A5BC54(game, old);
+    if (old != 0u) (void)free_memory(game, old);
     const u32 new_end = block + (count << 2);
     put(game, self + 8u, block + bytes);
     put(game, self + 4u, new_end);
@@ -257,7 +257,7 @@ void vector_reserve_void(Game &game, u32 self, u32 n, u32 message, u32 copy, u32
 void reserve_malloc_void(Game &game, u32 self, u32 n, u32 message, u32 copy, u32 destroy, unsigned shift) {
     GT_FRAME(0x30u);
     if (n > (0x3FFFFFFFu >> (shift - 2u))) {
-        (void)func_08B5ADDC(game, message);
+        (void)throw_length_error(game, message);
         return;
     }
     const u32 storage_end = word(game, self + 8u);

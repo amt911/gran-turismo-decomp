@@ -196,12 +196,12 @@ GT_FUNCTION(0x08916474u, func_08916474, Word, (Game &game)) {
     const u32 value = static_cast<u32>(g_08CF2108);
     if (value == 0u) {
         GT_FRAME(0x10u);
-        if (static_cast<u32>(func_08B6441C(game, &g_08CF2108)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, &g_08CF2108)) != 0u) {
             if (false) put8(game, &g_08CF2114, static_cast<u8>(0u));
             else g_08CF2114 = 0u;
             g_08CF2110 = methods_08CC5840;
-            (void)func_08B64494(game, pointer_cast<Object_08B64494>(&g_08CF2108));
-            (void)func_08B77B1C(game, 0x08916A10u);
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08CF2108));
+            (void)libc_atexit(game, 0x08916A10u);
         }
     }
     return &g_08CF2110;
@@ -221,10 +221,10 @@ GT_FUNCTION(0x08916978u, func_08916978, Void, (Game &game, Ptr<u32> self, Ptr<Ob
     {
         GT_FRAME(0x20u);
         if (g_08CF2100->f0 == 0u) {
-            if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08CF2100))) != 0u) {
+            if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08CF2100))) != 0u) {
                 g_08CF2118 = methods_08CC5870;
-                func_08B64494(game, &g_08CF2100);
-                func_08B77B1C(game, 0x08916A24u);
+                cxa_guard_release(game, &g_08CF2100);
+                libc_atexit(game, 0x08916A24u);
             }
         }
         func_089161D0(game, self, item->f1C);
@@ -374,10 +374,10 @@ GT_FUNCTION(0x08917300u, func_08917300, Void, (Game &game, Ptr<Object_08916A3C> 
     if (count > 0) {
         Ptr<Object_08917300_base_after> list = self->f0;
         for (s32 index = 0; index != count; ++index) {
-            const Ptr<Object_08916A50> node = static_cast<u32>(func_08B62344(game, 0x18u));
+            const Ptr<Object_08916A50> node = static_cast<u32>(operator_new(game, 0x18u));
             func_08916A50(game, node);
             local_0 = node;
-            const Ptr<Object_08BDBF9C> reference = static_cast<u32>(func_08B62344(game, 0x10u));
+            const Ptr<Object_08BDBF9C> reference = static_cast<u32>(operator_new(game, 0x10u));
             reference->f0 = methods_08CC5890;
             reference->f4 = 1u;
             reference->f8 = 1u;

@@ -130,7 +130,7 @@ GT_FUNCTION(0x08B85860u, func_08B85860, Void, (Game &game, Ptr<Object_08A695FC> 
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x5Cu, {address_of(local_0), object});
     func_08A6A23C(game, member, &local_0);
-    func_08A69D68(game, pointer_cast<u32>(&local_0));
+    Symbol_release(game, pointer_cast<u32>(&local_0));
 }
 
 } // namespace gt::game

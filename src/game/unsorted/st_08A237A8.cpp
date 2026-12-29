@@ -157,8 +157,8 @@ GT_FUNCTION(0x08A26124u, MUnit_GetUnitKeywordOfVelocity, Void, (Game &game, u32 
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, value, 8u);
     const u32 index = g_08D6950C->f0;
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), table_08CDEBF8[index], frame.at(1u));
-    func_08A6D2D4(game, &value, &text);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_08CDEBF8[index], frame.at(1u));
+    StringObject_make(game, &value, &text);
     if (self != address_of(value)) gt_core_holder_reset(game, self, value);
     gt_core_holder_destroy(game, &value);
     release_string_360(game.rt, game.ctx, text, frame.at(0u));
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08A29688u, func_08A29688, Word, (Game &game, u32 phase, u32 priori
 GT_FUNCTION(0x08A29A4Cu, MSystemConfiguration_GetDisplayResolution, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A76AAC(game, address_of(local_0), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(local_0), &g_08CF6ED8);
     if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }

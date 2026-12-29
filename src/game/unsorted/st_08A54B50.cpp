@@ -65,7 +65,7 @@ GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> 
         if (held == 0u) gt_core_null_object_check(game);
         const u32 size = call_virtual(game, held, 0xD8u, {held}).v0;
 
-        const Ptr<Object_08A56018> record = func_08A5BC20(game, 0x18u, 4u);
+        const Ptr<Object_08A56018> record = allocate_memory(game, 0x18u, 4u);
         func_08A56018(game, record, head, size, 0u, 0u);
         local_4.f0 = record;
         gt_core_holder_copy_2(game, &local_1C, &local_4);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> 
         if (wrapper == 0u) gt_core_null_object_check(game);
         func_08A56974(game, wrapper);
         gt_core_holder_destroy(game, &local_10);
-        func_08A76ABC(game, result, &buffer);
+        Holder_copy_3(game, result, &buffer);
         gt_core_holder_destroy(game, frame.at(0x18u));
         gt_core_holder_destroy(game, &local_1C.f0);
         gt_core_holder_destroy(game, &buffer);
@@ -94,13 +94,13 @@ GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> 
         GT_LOCAL(u32, key_ref, 0x1Cu);
         const u32 value_ref = frame.at(0x20u);
         do {
-            const Ptr<Object_08A695FC> entry = func_08A5BC20(game, 0x18u, 4u);
-            func_08A76ACC(game, pointer_cast<Object_08A76ACC>(entry));
+            const Ptr<Object_08A695FC> entry = allocate_memory(game, 0x18u, 4u);
+            SlotObject_construct(game, pointer_cast<Object_08A76ACC>(entry));
             entry->f0 = pointer_cast<u8>(methods_08CB6B88);
-            func_08A6972C(game, address_of(entry->f14), address_of(node->f10));
+            Symbol_copy(game, address_of(entry->f14), address_of(node->f10));
             local_0 = entry;
-            func_08A76AB4(game, &local_C, address_of(local_0));
-            func_08A76ABC(game, address_of(key_ref), &local_C);
+            Holder_copy(game, &local_C, address_of(local_0));
+            Holder_copy_3(game, address_of(key_ref), &local_C);
             gt_core_holder_destroy(game, &local_C);
 
             Ptr<Object_08A54B50_member> member = node->f14;
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08A54B50u, func_08A54B50, Word, (Game &game, Ptr<Object_08A530B8> 
             gt_core_holder_destroy(game, &key_ref);
         } while (word(game, frame.at(0x30u)) != node);
     }
-    func_08A76ABC(game, result, dictionary);
+    Holder_copy_3(game, result, dictionary);
     gt_core_holder_destroy(game, dictionary);
     return result;
 }
@@ -142,13 +142,13 @@ GT_FUNCTION(0x08A58CE8u, func_08A58CE8, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(0x4u);
     const u32 set_title = object->f0->f108;  // read before the text is formatted
-    func_08B85EB8(game, text, text_08CAF8D8, frame.at(0x1u));
+    String_from_text(game, text, text_08CAF8D8, frame.at(0x1u));
     call_address(game, set_title, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
     if (header != &g_08D74FD0) {
-        const u32 count = func_08B60804(game, data - 0x4u, 0xFFFFFFFFu);
-        if (signed_of(count) <= 0) func_08B8542C(game, header);
+        const u32 count = exchange_and_add(game, data - 0x4u, 0xFFFFFFFFu);
+        if (signed_of(count) <= 0) String_free_block(game, header);
     }
     const Ptr<Object_08808D54> handle = func_08A5261C(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
@@ -166,13 +166,13 @@ GT_FUNCTION(0x08A5AA18u, func_08A5AA18, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(u32[2], local_8, 8u);
     const u32 text = frame.at(0x4u);
     const u32 set_title = object->f0->f108;  // read before the text is formatted
-    func_08B85EB8(game, text, text_08CAFB60, frame.at(0x1u));
+    String_from_text(game, text, text_08CAFB60, frame.at(0x1u));
     call_address(game, set_title, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
     if (header != &g_08D74FD0) {
-        const u32 count = func_08B60804(game, data - 0x4u, 0xFFFFFFFFu);
-        if (signed_of(count) <= 0) func_08B8542C(game, header);
+        const u32 count = exchange_and_add(game, data - 0x4u, 0xFFFFFFFFu);
+        if (signed_of(count) <= 0) String_free_block(game, header);
     }
     const Ptr<Object_08808D54> handle = func_08A5261C(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
@@ -215,13 +215,13 @@ GT_FUNCTION(0x08A61310u, func_08A61310, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 set_title = self->f0->f108;  // read before the text is formatted
-    func_08B85EB8(game, text, text_08CB01F0, frame.at(1u));
+    String_from_text(game, text, text_08CB01F0, frame.at(1u));
     call_address(game, set_title, {self, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
     if (header != &g_08D74FD0) {
-        const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
-        if (signed_of(count) <= 0) func_08B8542C(game, header);
+        const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
+        if (signed_of(count) <= 0) String_free_block(game, header);
     }
     const Ptr<Object_08808D54> handle = func_08A76A94(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
@@ -240,13 +240,13 @@ GT_FUNCTION(0x08A62010u, func_08A62010, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const u32 set_title = self->f0->f108;  // read before the text is formatted
-    func_08B85EB8(game, text, text_08CB033C, frame.at(1u));
+    String_from_text(game, text, text_08CB033C, frame.at(1u));
     call_address(game, set_title, {self, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
     if (header != &g_08D74FD0) {
-        const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
-        if (signed_of(count) <= 0) func_08B8542C(game, header);
+        const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
+        if (signed_of(count) <= 0) String_free_block(game, header);
     }
     const Ptr<Object_08808D54> handle = func_08A76A94(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);

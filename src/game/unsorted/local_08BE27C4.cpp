@@ -60,9 +60,9 @@ GT_FUNCTION(0x08BE27C4u, func_08BE27C4, Word, (Game &game, Ptr<Object_08AC032C> 
                 local_4 = 0u;
             } else {
                 const Ptr<Object_08ACD404_1> lock = address_of(object->f6C);
-                func_08B34888(game, lock);
+                RecursiveLock_acquire(game, lock);
                 value = func_08B2CB18(game, address_of(object->f8), value, extra);
-                func_08B34B24(game, lock);
+                RecursiveLock_release(game, lock);
                 const Ptr<Object_088AFBA4_owner_v2> counter = found->f4;
                 const Ptr<Object_08BBD3B4> object_now = found->f0;
                 if (counter != 0u) count_up(game, counter + 4u);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08BE27C4u, func_08BE27C4, Word, (Game &game, Ptr<Object_08AC032C> 
                     count_up(game, counter + 4u);
                     count_up(game, counter + 4u);
                 }
-                const Ptr<Object_08BAEEBC> block = static_cast<u32>(func_08B62344(game, 0x18u));
+                const Ptr<Object_08BAEEBC> block = static_cast<u32>(operator_new(game, 0x18u));
                 block->f4 = 1u;
                 block->f0 = methods_08CC2F90;
                 block->f8 = 1u;
@@ -84,11 +84,11 @@ GT_FUNCTION(0x08BE27C4u, func_08BE27C4, Word, (Game &game, Ptr<Object_08AC032C> 
                 if (local_4 == 0u) {
                     const Ptr<Object_08ACD404_1> sync = address_of(object_now->f6C);
                     const Ptr<Object_08B2C2E0> inner = address_of(object_now->f8);
-                    func_08B34888(game, sync);
+                    RecursiveLock_acquire(game, sync);
                     func_08B2CE7C(game, inner, value);
                     const u32 measured = func_08B2D1A8(game, inner);
                     if (measured == object_now->f68) func_08B34CA0(game, sync);
-                    func_08B34B24(game, sync);
+                    RecursiveLock_release(game, sync);
                 }
                 release_block(game, counter);
                 func_08B8E380(game, address_of(local_4), value, value);

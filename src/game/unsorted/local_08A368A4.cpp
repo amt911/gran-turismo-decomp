@@ -28,8 +28,8 @@ u32 call_keeping_v0(Game &game, u32 value, u32 target, std::initializer_list<u32
 void release_reference(Game &game, u32 value, u32 scratch) {
     const u32 block = value - 0xCu;
     if (block == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, value - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, block);
+    if (static_cast<s32>(exchange_and_add(game, value - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, block);
 }
 
 u32 crc_chain(Runtime &rt, u32 source, u32 state, u32 table) {
@@ -95,14 +95,14 @@ GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner
         if (second_object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A368A4_second_vtable> second_vtable = second_object->f0;
         call_keeping_v0(game, second_vtable, second_vtable->fC, {sp + 0xCu, second_object});
-        func_08B855E0(game, sp + 0x14u, sp + 0xCu);
+        String_assign(game, sp + 0x14u, sp + 0xCu);
         release_reference(game, word(game, sp + 0xCu), sp + 3u);
 
         const Ptr<Object_08A3523C_4> first_object = source->f0;
         if (first_object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A368A4_second_vtable> first_vtable = first_object->f0;
         call_keeping_v0(game, first_vtable, first_vtable->fC, {sp + 8u, first_object});
-        func_08B855E0(game, sp + 0x10u, sp + 8u);
+        String_assign(game, sp + 0x10u, sp + 8u);
         release_reference(game, word(game, sp + 8u), sp + 2u);
 
         func_08A354EC(game, sp + 4u, owner);

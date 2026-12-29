@@ -31,7 +31,7 @@ inline void push_node(Game &game, u32 list, u32 buffer, s32 length, u32 low, u32
         put(game, node + 0x14u, 0u);
         put(game, node + 0x18u, static_cast<u32>(length));
         if (length > 0) {
-            const u32 copy = static_cast<u32>(func_08B6461C(game, static_cast<u32>(length)));
+            const u32 copy = static_cast<u32>(operator_new_array(game, static_cast<u32>(length)));
             put(game, node + 0x14u, copy);
             copy_bytes(game, copy, buffer, length);
         }
@@ -42,7 +42,7 @@ inline void push_node(Game &game, u32 list, u32 buffer, s32 length, u32 low, u32
 inline void push_copied_node(Game &game, u32 list, u32 buffer, s32 length, u32 low, u32 high, u32 flag) {
     u32 staged = 0u;
     if (length > 0) {
-        staged = static_cast<u32>(func_08B6461C(game, static_cast<u32>(length)));
+        staged = static_cast<u32>(operator_new_array(game, static_cast<u32>(length)));
         copy_bytes(game, staged, buffer, length);
     }
     const u32 node = static_cast<u32>(gt_libc_malloc(game, 0x1Cu));
@@ -53,13 +53,13 @@ inline void push_copied_node(Game &game, u32 list, u32 buffer, s32 length, u32 l
         put(game, node + 0x14u, 0u);
         put(game, node + 0x18u, static_cast<u32>(length));
         if (length > 0) {
-            const u32 copy = static_cast<u32>(func_08B6461C(game, static_cast<u32>(length)));
+            const u32 copy = static_cast<u32>(operator_new_array(game, static_cast<u32>(length)));
             put(game, node + 0x14u, copy);
             copy_bytes(game, copy, staged, length);
         }
     }
     func_08B5C078(game, node, list);
-    if (staged != 0u) func_08B61FC0(game, staged);
+    if (staged != 0u) operator_delete_array(game, staged);
 }
 
 } // namespace
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, Ptr<Object_08B37B34> 
     const Ptr<Object_088AFB3C_next> buffer_size = static_cast<u32>(byte_count);
     Ptr<u8> bits = 0u;
     if (byte_count > 0) {
-        bits = static_cast<u32>(func_08B6461C(game, buffer_size));
+        bits = static_cast<u32>(operator_new_array(game, buffer_size));
         for (s32 k = 0; k < byte_count; k++) bits[k] = 0u;
     }
 
@@ -166,13 +166,13 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, Ptr<Object_08B37B34> 
                 const u32 element_size = static_cast<u32>(((element_bits < 0 ? element_bits + 7 : element_bits) >> 3) + 1);
                 Ptr<u8> scratch = 0u;
                 if (static_cast<s32>(element_size) > 0) {
-                    scratch = static_cast<u32>(func_08B6461C(game, element_size));
+                    scratch = static_cast<u32>(operator_new_array(game, element_size));
                     for (u32 z = 0; z < element_size; z++) scratch[z] = 0u;
                 }
                 const Ptr<u8> at = address_of(scratch[id_byte]);
                 *at |= id_mask;
                 push_node(game, list_c, scratch, static_cast<s32>(element_size), low, high, flag);
-                if (scratch != 0u) func_08B61FC0(game, scratch);
+                if (scratch != 0u) operator_delete_array(game, scratch);
             }
 
             // The walk 0x08C4F124 does (a no-op beyond advancing a0 to a1) then the temporary vector is released.
@@ -186,12 +186,12 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, Ptr<Object_08B37B34> 
                 const s32 size = static_cast<s32>(node->f18);
                 Ptr<u8> copy = 0u;
                 if (size > 0) {
-                    copy = static_cast<u32>(func_08B6461C(game, static_cast<u32>(size)));
+                    copy = static_cast<u32>(operator_new_array(game, static_cast<u32>(size)));
                     copy_bytes(game, copy, node->f14, size);
                 }
                 bounds_low = static_cast<s32>(node->fC);
                 bounds_high = static_cast<s32>(node->f10);
-                if (copy != 0u) func_08B61FC0(game, copy);
+                if (copy != 0u) operator_delete_array(game, copy);
             }
 
             // List C's nodes: grow the range with each, and sort each range node into A (flag 0) or B.
@@ -224,19 +224,19 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, Ptr<Object_08B37B34> 
             // bits = bits | node buffer, through a copy the asm allocates, frees, re-allocates and copies again.
             Ptr<u8> merged = 0u;
             if (static_cast<s32>(buffer_size) > 0) {
-                merged = static_cast<u32>(func_08B6461C(game, buffer_size));
+                merged = static_cast<u32>(operator_new_array(game, buffer_size));
                 copy_bytes(game, merged, bits, byte_count);
                 const Ptr<u8> node_buffer = node->f14;
                 for (u32 z = 0; z < buffer_size; z++)
                     merged[z] |= node_buffer[z];
             }
-            if (bits != 0u) func_08B61FC0(game, bits);
+            if (bits != 0u) operator_delete_array(game, bits);
             bits = 0u;
             if (static_cast<s32>(buffer_size) > 0) {
-                bits = static_cast<u32>(func_08B6461C(game, buffer_size));
+                bits = static_cast<u32>(operator_new_array(game, buffer_size));
                 copy_bytes(game, bits, merged, byte_count);
             }
-            if (merged != 0u) func_08B61FC0(game, merged);
+            if (merged != 0u) operator_delete_array(game, merged);
         }
     }
 
@@ -254,13 +254,13 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, Ptr<Object_08B37B34> 
         // The length store sits in the delay slot of the `blez`: it happens even when no buffer is allocated.
         combined->f10.f8 = buffer_size;
         if (static_cast<s32>(buffer_size) > 0) {
-            const Ptr<u8> copy = static_cast<u32>(func_08B6461C(game, buffer_size));
+            const Ptr<u8> copy = static_cast<u32>(operator_new_array(game, buffer_size));
             combined->f10.f4 = copy;
             copy_bytes(game, copy, bits, byte_count);
         }
     }
     func_08B5C078(game, pointer_cast<Object_089613A8>(combined), output);
-    if (bits != 0u) func_08B61FC0(game, bits);
+    if (bits != 0u) operator_delete_array(game, bits);
     func_08C52288(game, list_b);
     func_08C52288(game, list_a);
 }

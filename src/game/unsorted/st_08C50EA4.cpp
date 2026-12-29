@@ -38,7 +38,7 @@ GT_FUNCTION(0x08C52288u, func_08C52288, Void, (Game &game, Ptr<Object_08C52288> 
     while (node != head) {
         const u32 inner = node->f14;
         const Ptr<Object_08C52288_next> next = node->f0;
-        if (inner != 0u) func_08B61FC0(game, inner);
+        if (inner != 0u) operator_delete_array(game, inner);
         gt_libc_free(game, node);
         node = next;
     }
@@ -112,11 +112,11 @@ GT_FUNCTION(0x08C56804u, func_08C56804, Word, (Game &game, Ptr<Object_08C56804> 
         }
         const u32 result = call_pointer(game, stream->f0->f2C, {stream, static_cast<u32>(value) & 0xFFu}).v0;
         if (result == 0xFFFFFFFFu) {
-            func_08C54CFC(game, pointer_cast<Object_08C54CFC>(mark), mark->f14 | 1u);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(mark), mark->f14 | 1u);
             return object;
         }
     } else {
-        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(mark), mark->f14 | 1u);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(mark), mark->f14 | 1u);
     }
     return object;
 }
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08C56CB4u, func_08C56CB4, Word, (Game &game, Ptr<Object_08B5FE68> 
     }
     if (byte == 0xFFFFFFFFu) {
         const Ptr<Object_08C56CB4_base> base = object + word(game, object->f0 - 0xCu);
-        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
     } else {
         object->f4 = 1u;
     }

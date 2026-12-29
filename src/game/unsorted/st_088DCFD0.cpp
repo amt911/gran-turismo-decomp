@@ -76,7 +76,7 @@ GT_FUNCTION(0x088DEC58u, func_088DEC58, Word, (Game &game, Ptr<Object_088DEC58> 
         if (RaceParameter_online_on(game, device + 4u) != 0u && device->f5BC == 0u) {
             return 0u;
         }
-        func_08B2E2B8(game, 0x1388u);
+        sleep_microseconds(game, 0x1388u);
         if (!(signed_of(device->f130->f4) < limit)) {
             return 1u;
         }

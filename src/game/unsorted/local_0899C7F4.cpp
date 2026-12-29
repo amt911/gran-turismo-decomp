@@ -15,7 +15,7 @@ namespace {
 u32 build_2c_and_store(Game &game, u32 slot, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 builder) {
     GT_FRAME(0x30u);
     const u32 sp = frame.at(0);
-    const u32 block = func_08A5BC20(game, 0x2Cu, 4u);
+    const u32 block = allocate_memory(game, 0x2Cu, 4u);
     call_address(game, builder, {block, arg1, arg2, arg3, arg4});
     put(game, sp, block);
     return func_089BA130(game, slot, sp);

@@ -56,10 +56,10 @@ GT_FUNCTION(0x08AC12E4u, func_08AC12E4, Word, (Game &game, Ptr<Object_08AC0248_1
 // and returns a0.
 GT_FUNCTION(0x08AC2168u, func_08AC2168, Word, (Game &game, Ptr<Object_08AC2168> out, Ptr<Object_08AC1E18_1> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0887D38C> object = static_cast<u32>(func_08B62344(game, 0x44u));
+    const Ptr<Object_0887D38C> object = static_cast<u32>(operator_new(game, 0x44u));
     func_08AC1EAC(game, object, source);
     out->f0 = object;
-    const Ptr<Object_08C3C874> block = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08C3C874> block = static_cast<u32>(operator_new(game, 0x10u));
     block->f4 = 1u;
     block->fC = object;
     block->f0 = methods_08CD65D8;
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08AC4398u, func_08AC4398, Void, (Game &game)) {
         GT_FRAME(0x10u);
         const u32 existing = g_08CFFCB0->f0;
         if (existing != 0u) return;
-        singleton = static_cast<u32>(func_08B62344(game, 8u));
+        singleton = static_cast<u32>(operator_new(game, 8u));
         func_08AC42FC(game, singleton);
         g_08CFFCB0->f0 = singleton;
     }

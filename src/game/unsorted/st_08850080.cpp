@@ -158,16 +158,16 @@ GT_FUNCTION(0x08856E5Cu, MCarParameter_getPWR, Word, (Game &game, u32 target, Pt
 GT_FUNCTION(0x08857E1Cu, func_08857E1C, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_08857B24_1> count, u32 mode_word)) {
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0[0u].f0 = methods_08CBD238;
-    const Ptr<Object_0881AFA0_1> member = static_cast<u32>(func_08B62344(game, 8u));
+    const Ptr<Object_0881AFA0_1> member = static_cast<u32>(operator_new(game, 8u));
     func_088A7B3C(game, member, count, mode);
     self->f0[1u].f0 = pointer_cast<u32>(member);
     const s32 initialised = g_08D751E0;
     if (initialised != 0) {
-    } else if (static_cast<u32>(func_08B6441C(game, &g_08D751E0)) != 0u) {
+    } else if (static_cast<u32>(cxa_guard_acquire(game, &g_08D751E0)) != 0u) {
         g_08D751E8 = methods_08CBF2D8;
-        func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D751E0));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D751E0));
     }
     self->f0[1u].f4 = pointer_cast<Object_08B859C4_1>(&g_08D751E8);
 }
@@ -184,9 +184,9 @@ GT_FUNCTION(0x08858A54u, func_08858A54, Void, (Game &game, Ptr<Object_088589F4> 
             self->f14.f4 = 0u;
             self->f14.f0 = 0u;
         }
-        func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+        SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Stores the point at +0x18 of record `index` (0x188 bytes each) of the table held by the holder.
@@ -252,7 +252,7 @@ GT_FUNCTION(0x0885CF00u, func_0885CF00, Word, (Game &game, Ptr<Object_0885BF5C> 
             ++index;
         } while (signed_of(index) < self->f0->f4);
     }
-    func_08B2E2B8(game, 0x000493E0u);
+    sleep_microseconds(game, 0x000493E0u);
     const u32 answer = func_088622CC(game, self->f4);
     const Ptr<Object_0885CF00_table> table = self->f0;
     func_0885E6E0(game, self->f4, 0u, table->f10);

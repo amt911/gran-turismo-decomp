@@ -108,8 +108,8 @@ void release_string(Game &game, u32 string) {
     const u32 chars = word(game, string);
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyStringRep) return;
-    if (signed_of(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, rep);
+    if (signed_of(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, rep);
 }
 
 // std::string::push_back for one byte (the copy-on-write layout above): grow when the capacity is short
@@ -132,10 +132,10 @@ void push_char(Game &game, const Frame &frame, u32 string, u32 value) {
 }
 
 void make_c_string(Game &game, const Frame &frame, u32 out, u32 text, u32 allocator) {
-    func_08B85EB8(game, out, text, frame.at(allocator));
+    String_from_text(game, out, text, frame.at(allocator));
 }
 void append_c_string(Game &game, u32 out, u32 text) {
-    func_08BEED1C(game, out, text, gt_libc_strlen(game, text));
+    String_append_text(game, out, text, gt_libc_strlen(game, text));
 }
 bool same_text(Game &game, u32 text, u32 literal) {
     return static_cast<u32>(gt_libc_strcmp(game, text, literal)) == 0u;
@@ -151,7 +151,7 @@ s32 string_char(Game &game, u32 string, u32 index) {
 // for the caller to destroy and release at the original's points.
 float number_to_float(Game &game, const Frame &frame, u32 text, u32 allocator, u32 holder) {
     make_c_string(game, frame, frame.at(text), word(game, frame.at(kNumberSlot)), allocator);
-    func_08A6D2D4(game, frame.at(holder), frame.at(text));
+    StringObject_make(game, frame.at(holder), frame.at(text));
     const u32 object = word(game, frame.at(holder));
     if (object == 0u) gt_core_null_object_check(game);
     const u32 method = word(game, word(game, object) + kToFloatSlot);
@@ -177,7 +177,7 @@ void store_decimal(Game &game, const Frame &frame, u32 characters, u32 allocator
     make_c_string(game, frame, frame.at(characters), frame.at(kBufferSlot), allocator);
     func_08A473D0(game, frame.at(normalized), frame.at(characters));
     func_08B89124(game, frame.at(joined), frame.at(normalized), frame.at(kSpaceSlot));
-    func_08B855E0(game, frame.at(kConvertedSlot), frame.at(joined));
+    String_assign(game, frame.at(kConvertedSlot), frame.at(joined));
     release_string(game, frame.at(joined));
     release_string(game, frame.at(normalized));
     release_string(game, frame.at(characters));
@@ -208,12 +208,12 @@ void finish_conversion(Game &game, const Frame &frame, u32 marker) {
         func_08A473D0(game, number, frame.at(kNumberSlot));
         func_08B89124(game, with_space, number, frame.at(kSpaceSlot));
         func_08B89124(game, with_unit, with_space, frame.at(kUnitSlot));
-        func_08B88F44(game, opened, with_unit);
-        func_08BEED1C(game, opened, kTextOpen, 1u);
+        String_copy(game, opened, with_unit);
+        String_append_text(game, opened, kTextOpen, 1u);
         func_08B89124(game, with_value, opened, frame.at(kConvertedSlot));
-        func_08B88F44(game, closed, with_value);
-        func_08BEED1C(game, closed, kTextClose, 1u);
-        func_08B855E0(game, frame.at(kConvertedSlot), closed);
+        String_copy(game, closed, with_value);
+        String_append_text(game, closed, kTextClose, 1u);
+        String_assign(game, frame.at(kConvertedSlot), closed);
         release_string(game, closed);
         release_string(game, with_value);
         release_string(game, opened);
@@ -241,7 +241,7 @@ void convert_ps(Game &game, const Frame &frame) {
     print_number(game, frame, number);
     make_c_string(game, frame, frame.at(0x204u), frame.at(kBufferSlot), 0x7Bu);
     func_08B89124(game, frame.at(0x208u), frame.at(0x204u), frame.at(kSpaceSlot));
-    func_08B855E0(game, frame.at(kConvertedSlot), frame.at(0x208u));
+    String_assign(game, frame.at(kConvertedSlot), frame.at(0x208u));
     release_string(game, frame.at(0x208u));
     release_string(game, frame.at(0x204u));
     append_c_string(game, frame.at(kConvertedSlot), UnitSystem_get_unit_of_power(game, kUnitSettings));
@@ -255,9 +255,9 @@ void convert_torque(Game &game, const Frame &frame) {
         func_08A473D0(game, frame.at(0x1F8u), frame.at(kNumberSlot));
         func_08B89124(game, frame.at(0x1FCu), frame.at(0x1F8u), frame.at(kSpaceSlot));
         const u32 shown = UnitSystem_get_unit_of_torque(game, kUnitSettings);
-        func_08B88F44(game, frame.at(0x200u), frame.at(0x1FCu));  // 08A47D78: a1 = s2 (the number + space), not the unit text
+        String_copy(game, frame.at(0x200u), frame.at(0x1FCu));  // 08A47D78: a1 = s2 (the number + space), not the unit text
         append_c_string(game, frame.at(0x200u), shown);
-        func_08B855E0(game, frame.at(kConvertedSlot), frame.at(0x200u));
+        String_assign(game, frame.at(kConvertedSlot), frame.at(0x200u));
         release_string(game, frame.at(0x200u));
         release_string(game, frame.at(0x1FCu));
         release_string(game, frame.at(0x1F8u));
@@ -325,7 +325,7 @@ void convert_per_kilogram(Game &game, const Frame &frame, bool scale, float fact
     release_string(game, text);
     print_decimal(game, frame, kTextPercent2f, value);
     store_decimal(game, frame, characters_slot, characters_allocator, normalized_slot, plus_slot);
-    func_08BEED1C(game, frame.at(kConvertedSlot), suffix, suffix_length);
+    String_append_text(game, frame.at(kConvertedSlot), suffix, suffix_length);
 }
 
 // kg/ps and KG/PS (0x08A483FC): a power-to-weight ratio; the conversion depends on the display power
@@ -336,7 +336,7 @@ void convert_power_weight(Game &game, const Frame &frame) {
         func_08A473D0(game, frame.at(0x1B0u), frame.at(kNumberSlot));
         func_08B89124(game, frame.at(0x1B4u), frame.at(0x1B0u), frame.at(kSpaceSlot));
         func_08B89124(game, frame.at(0x1B8u), frame.at(0x1B4u), frame.at(kUnitSlot));
-        func_08B855E0(game, frame.at(kConvertedSlot), frame.at(0x1B8u));
+        String_assign(game, frame.at(kConvertedSlot), frame.at(0x1B8u));
         release_string(game, frame.at(0x1B8u));
         release_string(game, frame.at(0x1B4u));
         release_string(game, frame.at(0x1B0u));
@@ -365,7 +365,7 @@ void convert_power_weight(Game &game, const Frame &frame) {
     } else {
         func_08B89124(game, frame.at(0xA0u), frame.at(kNumberSlot), frame.at(kSpaceSlot));
         func_08B89124(game, frame.at(0xA4u), frame.at(0xA0u), frame.at(kUnitSlot));
-        func_08B855E0(game, frame.at(kConvertedSlot), frame.at(0xA4u));
+        String_assign(game, frame.at(kConvertedSlot), frame.at(0xA4u));
         release_string(game, frame.at(0xA4u));
         release_string(game, frame.at(0xA0u));
         finish_conversion(game, frame, word(game, frame.at(kMarkerSlot)));  // lw s3 in the jump's delay slot
@@ -379,9 +379,9 @@ void convert_rpm(Game &game, const Frame &frame) {
     if (same_text(game, UnitSystem_get_unit_of_rpm(game, kUnitSettings), kTextRpm)) {
         func_08B89124(game, frame.at(0x128u), frame.at(kNumberSlot), frame.at(kSpaceSlot));
         const u32 shown = UnitSystem_get_unit_of_rpm(game, kUnitSettings);
-        func_08B88F44(game, frame.at(0x12Cu), frame.at(0x128u));  // a1 = the concat result, as at 08A47D78
+        String_copy(game, frame.at(0x12Cu), frame.at(0x128u));  // a1 = the concat result, as at 08A47D78
         append_c_string(game, frame.at(0x12Cu), shown);
-        func_08B855E0(game, frame.at(kConvertedSlot), frame.at(0x12Cu));
+        String_assign(game, frame.at(kConvertedSlot), frame.at(0x12Cu));
         release_string(game, frame.at(0x12Cu));
         release_string(game, frame.at(0x128u));
         append_converted(game, frame);
@@ -396,7 +396,7 @@ void convert_rpm(Game &game, const Frame &frame) {
     release_string(game, text);
     make_c_string(game, frame, frame.at(0x118u), frame.at(kBufferSlot), 0x67u);
     func_08B89124(game, frame.at(0x11Cu), frame.at(0x118u), frame.at(kSpaceSlot));
-    func_08B855E0(game, frame.at(kConvertedSlot), frame.at(0x11Cu));
+    String_assign(game, frame.at(kConvertedSlot), frame.at(0x11Cu));
     release_string(game, frame.at(0x11Cu));
     release_string(game, frame.at(0x118u));
     append_c_string(game, frame.at(kConvertedSlot), UnitSystem_get_unit_of_rpm(game, kUnitSettings));
@@ -427,9 +427,9 @@ void convert_metre(Game &game, const Frame &frame) {
         func_08A473D0(game, frame.at(0xF8u), frame.at(kNumberSlot));
         func_08B89124(game, frame.at(0xFCu), frame.at(0xF8u), frame.at(kSpaceSlot));
         const u32 shown = func_08B48E44(game, kUnitSettings);
-        func_08B88F44(game, frame.at(0x100u), frame.at(0xFCu));
+        String_copy(game, frame.at(0x100u), frame.at(0xFCu));
         append_c_string(game, frame.at(0x100u), shown);
-        func_08B855E0(game, frame.at(kConvertedSlot), frame.at(0x100u));
+        String_assign(game, frame.at(kConvertedSlot), frame.at(0x100u));
         release_string(game, frame.at(0x100u));
         release_string(game, frame.at(0xFCu));
         release_string(game, frame.at(0xF8u));
@@ -452,9 +452,9 @@ void convert_metre(Game &game, const Frame &frame) {
 void convert_centimetre(Game &game, const Frame &frame) {
     if (!same_text(game, func_08B48E44(game, kUnitSettings), kTextFt)) {
         func_08B89124(game, frame.at(0xC8u), frame.at(kNumberSlot), frame.at(kSpaceSlot));
-        func_08B88F44(game, frame.at(0xCCu), frame.at(0xC8u));
-        func_08BEED1C(game, frame.at(0xCCu), kTextCm, 2u);
-        func_08B855E0(game, frame.at(kConvertedSlot), frame.at(0xCCu));
+        String_copy(game, frame.at(0xCCu), frame.at(0xC8u));
+        String_append_text(game, frame.at(0xCCu), kTextCm, 2u);
+        String_assign(game, frame.at(kConvertedSlot), frame.at(0xCCu));
         release_string(game, frame.at(0xCCu));
         release_string(game, frame.at(0xC8u));
         append_converted(game, frame);
@@ -468,7 +468,7 @@ void convert_centimetre(Game &game, const Frame &frame) {
     release_string(game, text);
     print_decimal(game, frame, kTextPercent1f, value);
     store_decimal(game, frame, 0xD0u, 0x61u, 0xD4u, 0xD8u);
-    func_08BEED1C(game, frame.at(kConvertedSlot), kTextInches, 6u);
+    String_append_text(game, frame.at(kConvertedSlot), kTextInches, 6u);
     finish_conversion(game, frame, word(game, frame.at(kMarkerSlot)));  // lw s3 in the jump's delay slot
 }
 
@@ -477,9 +477,9 @@ void convert_millimetre(Game &game, const Frame &frame) {
     if (!same_text(game, func_08B48E44(game, kUnitSettings), kTextFt)) {
         func_08A473D0(game, frame.at(0xA8u), frame.at(kNumberSlot));
         func_08B89124(game, frame.at(0xACu), frame.at(0xA8u), frame.at(kSpaceSlot));
-        func_08B88F44(game, frame.at(0xB0u), frame.at(0xACu));
-        func_08BEED1C(game, frame.at(0xB0u), kTextMm, 2u);
-        func_08B855E0(game, frame.at(kConvertedSlot), frame.at(0xB0u));
+        String_copy(game, frame.at(0xB0u), frame.at(0xACu));
+        String_append_text(game, frame.at(0xB0u), kTextMm, 2u);
+        String_assign(game, frame.at(kConvertedSlot), frame.at(0xB0u));
         release_string(game, frame.at(0xB0u));
         release_string(game, frame.at(0xACu));
         release_string(game, frame.at(0xA8u));
@@ -494,7 +494,7 @@ void convert_millimetre(Game &game, const Frame &frame) {
     release_string(game, text);
     print_decimal(game, frame, kTextPercent1f, value);
     store_decimal(game, frame, 0xB4u, 0x5Fu, 0xB8u, 0xBCu);
-    func_08BEED1C(game, frame.at(kConvertedSlot), kTextInches, 6u);
+    String_append_text(game, frame.at(kConvertedSlot), kTextInches, 6u);
     finish_conversion(game, frame, word(game, frame.at(kMarkerSlot)));  // lw s3 in the jump's delay slot
 }
 
@@ -503,7 +503,7 @@ void convert_default(Game &game, const Frame &frame) {
     func_08A473D0(game, frame.at(0x9Cu), frame.at(kNumberSlot));
     func_08B89124(game, frame.at(0xA0u), frame.at(0x9Cu), frame.at(kSpaceSlot));
     func_08B89124(game, frame.at(0xA4u), frame.at(0xA0u), frame.at(kUnitSlot));
-    func_08B855E0(game, frame.at(kConvertedSlot), frame.at(0xA4u));
+    String_assign(game, frame.at(kConvertedSlot), frame.at(0xA4u));
     release_string(game, frame.at(0xA4u));
     release_string(game, frame.at(0xA0u));
     release_string(game, frame.at(0x9Cu));
@@ -649,7 +649,7 @@ GT_FUNCTION(0x08A47638u, adhoc_init_243388_TextConv, Void, (Game &game, u32 resu
     const u32 text = frame.at(0x214u);
     make_c_string(game, frame, text, word(game, output), 0x81u);
     const u32 holder = frame.at(0x218u);
-    func_08A6D2D4(game, holder, text);
+    StringObject_make(game, holder, text);
     const u32 saved_result = word(game, frame.at(0x294u));
     if (saved_result != holder) gt_core_holder_reset(game, saved_result, word(game, holder));
     gt_core_holder_destroy(game, holder);

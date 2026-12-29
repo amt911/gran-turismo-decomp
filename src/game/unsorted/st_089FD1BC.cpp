@@ -220,7 +220,7 @@ GT_FUNCTION(0x08A03354u, func_08A03354, Void, (Game &game, Ptr<Object_08A03354> 
     put(game, sink, methods_08CCD990);
     release_string_355(game.rt, game.ctx, sink_text, frame.at(2u));
     func_089ECF44(game, address_of(text_slot), object, &format_slot);
-    func_08B855E0(game, target, &text_slot);
+    String_assign(game, target, &text_slot);
     release_string_355(game.rt, game.ctx, text_slot, frame.at(1u));
     const u32 format_text = format_slot;
     release_string_355(game.rt, game.ctx, format_text, frame.at(0u));
@@ -247,7 +247,7 @@ GT_FUNCTION(0x08A08384u, func_08A08384, Void, (Game &game, u32 result, Ptr<Objec
     GT_LOCAL(Object_08B20920, names, 4u);
     func_08B20920(game, &names, data_08C8DDAC);
     const u32 name = func_08B20968(game, pointer_cast<Object_08B20968>(&names), bit_field(record->f1A0, 6u, 2u));
-    func_08B85EB8(game, result, name, frame.at(0u));
+    String_from_text(game, result, name, frame.at(0u));
 }
 
 // Returns the first of the three values that 0x08A0AD9C gives for the object.

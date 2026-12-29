@@ -53,12 +53,12 @@ GT_FUNCTION(0x088F9008u, func_088F9008, Word, (Game &game, Ptr<Object_088F9008> 
     return result;
 }
 
-// Runs func_08A76AB4 on the object, then func_08A8ADC0 with the object and the source.
+// Runs Holder_copy on the object, then func_08A8ADC0 with the object and the source.
 GT_FUNCTION(0x08A8AEB0u, func_08A8AEB0, Word, (Game &game, u32 object, u32 source)) {
-    return check_then_tail(game, object, source, with_words<func_08A76AB4>, with_words<func_08A8ADC0>);
+    return check_then_tail(game, object, source, with_words<Holder_copy>, with_words<func_08A8ADC0>);
 }
 
-// Stores into `destination` the holder func_08A76AA0 gives. With mode 1 it first builds an object from `source` (func_08A8AE70)
+// Stores into `destination` the holder Holder_make_empty gives. With mode 1 it first builds an object from `source` (func_08A8AE70)
 // and passes it the 64-bit value of the virtual +0x58 of the object in `source_slot`.
 GT_FUNCTION(0x08A8AF5Cu, func_08A8AF5C, Word, (Game &game, u32 destination, Ptr<Object_08A8ADC0_1> source, u32 mode, Ptr<Object_08A8AF5C_3> source_slot)) {
     GT_FRAME(0x30u);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A8AF5Cu, func_08A8AF5C, Word, (Game &game, u32 destination, Ptr<
         func_08A8A9BC(game, object, 0u, value.v0, value.v1);
         gt_core_holder_destroy(game, &built);
     }
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }

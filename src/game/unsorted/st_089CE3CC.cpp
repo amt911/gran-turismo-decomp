@@ -157,7 +157,7 @@ GT_FUNCTION(0x089D0BE0u, func_089D0BE0, Word, (Game &game, u32 out, u32 target_h
         if (object == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, text, 0xCu);
         func_089CD884(game, &string, object);
-        func_08A6D2D4(game, &text, &string);
+        StringObject_make(game, &text, &string);
         if (out != address_of(text)) gt_core_holder_reset(game, out, text);
         gt_core_holder_destroy(game, &text);
         release_string_072(game.rt, game.ctx, string, frame.at(0x1u));
@@ -192,7 +192,7 @@ GT_FUNCTION(0x089D30D4u, func_089D30D4, Word, (Game &game, u32 out, u32 target_h
     if (mode != 1u) return 1u;
     func_089CD62C(game, address_of(holder), target_handle);
     GT_LOCAL(Object_089D30B8_1, value, 8u);
-    func_08A76ABC(game, address_of(value), source);
+    Holder_copy_3(game, address_of(value), source);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     func_089D30B8(game, object, &value);

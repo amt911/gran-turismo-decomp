@@ -37,8 +37,8 @@ GT_FUNCTION(0x0898564Cu, func_0898564C, Word, (Game &game, Ptr<Object_0898564C> 
     put(game, text_object, methods_08CCD990);
     const u32 owner = payload - 0xCu;
     if (owner != &g_08D74FD0) {
-        if (signed_of(func_08B60804(game, payload - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, owner);
+        if (signed_of(exchange_and_add(game, payload - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, owner);
         }
     }
     const u32 flag = text;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x089E02C4u, func_089E02C4, Void, (Game &game, Ptr<Object_089BE884> 
     object->f150 = bit_field(flags, 7u, 1u);
     object->f151 = bit_field(flags, 8u, 1u);
     object->f152 = bit_field(flags, 9u, 1u);
-    func_089641C4(game, object + 0x160u, settings + 0x1C0u);
+    Vector4_assign(game, object + 0x160u, settings + 0x1C0u);
     object->f170 = settings->f1E0;
     object->f11C = source;
     object->f174 = settings->f1E4;

@@ -115,14 +115,14 @@ GT_FUNCTION(0x08C0632Cu, func_08C0632C, Word, (Game &game, u32 result, Ptr<Objec
         next_function = entry->f1C;
     }
     const Ptr<u32> value = call_pointer(game, next_function, {next_object, owner}).v0;
-    func_08B88F44(game, result, value);
+    String_copy(game, result, value);
     return result;
 }
 
 // Calls 0x089641C4(element, extra) for each 16-byte element of [first, end).
 GT_FUNCTION(0x08C06634u, func_08C06634, Void, (Game &game, u32 first, u32 end, u32 extra)) {
     GT_FRAME(0x10u);
-    for (u32 element = first; element != end; element += 0x10u) func_089641C4(game, element, extra);
+    for (u32 element = first; element != end; element += 0x10u) Vector4_assign(game, element, extra);
 }
 
 // Destructor: sets the vtable 0x08CCFC90, destroys the members at +0x30 and +0x20, runs 0x089D6684 and ends in 0x08B64654.
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08C0C2C4u, func_08C0C2C4, Void, (Game &game, Ptr<Object_089F7908> 
         func_089F9B74(game, self + 0x20u);
         func_089D6684(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Builds a temporary from block+4 (0x089FA424), then calls two member-function pointers of the entry (+0x14/+0x18, then
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08C0FC84u, func_08C0FC84, Void, (Game &game, Ptr<Object_08C0FC84> 
 
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, name, 8u);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&text), value);
+    String_copy(game, pointer_cast<Object_08B88F44>(&text), value);
     func_08BE9EEC(game, address_of(name), &text);
     const u32 characters = name;
     if (destination != address_of(name)) gt_core_holder_reset(game, destination, characters);
@@ -240,20 +240,20 @@ GT_FUNCTION(0x08C13880u, func_08C13880, Void, (Game &game, Ptr<Object_08C13880> 
         return;
     }
     u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2);
-    if (size == 0x3FFFFFFFu) size = static_cast<u32>(func_08B5ADDC(game, text_08CA91F0));
+    if (size == 0x3FFFFFFFu) size = static_cast<u32>(throw_length_error(game, text_08CA91F0));
     u32 new_bytes = 4u;
     if (size != 0u) {
         const u32 doubled = size * 2u;
         const bool overflow = doubled < size;
         new_bytes = overflow ? 0xFFFFFFFCu : doubled * 4u;
     }
-    const Ptr<Object_08BEF140> storage = func_08A5BC20(game, new_bytes, 4u);
+    const Ptr<Object_08BEF140> storage = allocate_memory(game, new_bytes, 4u);
     const Ptr<Object_08C13880_gap> gap = func_08BEF178(game, address_of(vector->f0->f0), position, storage);
     if (gap != 0u) gap->f0 = *value;
     const Ptr<Object_08A09824_end> new_end = func_08BEF178(game, address_of(position->f0), vector->f4, address_of(gap->f4));
     func_08BEF140(game, vector->f0, vector->f4);
     const Ptr<Object_08BEF140> old_storage = vector->f0;
-    if (old_storage != 0u) func_08A5BC54(game, old_storage);
+    if (old_storage != 0u) free_memory(game, old_storage);
     vector->f8 = storage + new_bytes;
     vector->f4 = new_end;
     vector->f0 = storage;
@@ -267,14 +267,14 @@ GT_FUNCTION(0x08C18DDCu, func_08C18DDC, Void, (Game &game, u32, Ptr<Object_08C18
     const u32 owned = object->fC;
     if (owned != 0u) gt_core_object_release_weak(game, owned);
     release_string_441(game.rt, game.ctx, object->f8, frame.at(0u));
-    func_08A5BC54(game, object);
+    free_memory(game, object);
 }
 
 // Allocates a 0x14-byte object, initialises it with 0x08C1A5EC from the word at +0xC of the argument and 0.0f, and returns it.
 GT_FUNCTION(0x08C1A62Cu, func_08C1A62C, Word, (Game &game, Ptr<Object_08C1A1E4> self)) {
     GT_FRAME(0x10u);
     const u32 source = self->fC;
-    const Ptr<Object_08C1A5EC> object = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08C1A5EC> object = static_cast<u32>(operator_new(game, 0x14u));
     func_08C1A5EC(game, object, source, 0.0f);
     return object;
 }

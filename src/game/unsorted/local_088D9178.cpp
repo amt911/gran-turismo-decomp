@@ -48,7 +48,7 @@ void assign_block(Game &game, u32 slot, u32 value) {
 // +0x94) — that helper answers a2 + 5 with the carry added to a3 — and a zero flag returns 0 right away. The current
 // time (+0x90 / +0x94) is then compared with the deadline (signed high word first): behind it the function either
 // waits (fresh deadline) or answers 0 (deadline that was already there). The wait polls func_08B1A844 (its result
-// never read as an argument) and yields through func_08B2E2B8(0x2710) until the deadline is reached.
+// never read as an argument) and yields through sleep_microseconds(0x2710) until the deadline is reached.
 // The collection: the three words at +0x65C, +0x660, +0x664 are cleared and given to func_08B8FE44, the emptied list
 // head func_08B90024(object + 0x65C, stack + 0x10) is drained into the seven-word temporary at stack + 0x10, whose
 // words +0x1C / +0x20 / +0x24 / +0x28 are then swapped into the object: +0x668 (plain store), the shared pointer at
@@ -97,7 +97,7 @@ GT_FUNCTION(0x088D9178u, func_088D9178, Word, (Game &game, Ptr<Object_08865F04_2
         for (;;) {
             const u32 ready = func_08B1A844(game);
             if (ready != 0u) break;
-            func_08B2E2B8(game, 0x2710u);
+            sleep_microseconds(game, 0x2710u);
             deadline_hi = word(game, object + 0x70Cu);
             const u32 current_hi = object->f94;
             deadline_lo = word(game, object + 0x708u);

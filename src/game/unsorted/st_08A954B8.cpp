@@ -56,10 +56,10 @@ using namespace st_08A954B8;
 GT_FUNCTION(0x08A96060u, func_08A96060, Word, (Game &game, Ptr<u32> self, u32 byte_value)) {
     const u32 number = static_cast<u32>(static_cast<s32>(static_cast<s8>(byte_value)));
     GT_FRAME(0x20u);
-    const Ptr<Object_08A95A6C> block = func_08A5BC20(game, 0x18u, 4u);
+    const Ptr<Object_08A95A6C> block = allocate_memory(game, 0x18u, 4u);
     func_08A95AAC(game, block, number);
     put(game, frame.at(0u), block);
-    return func_08A76AB4(game, self, frame.at(0u));
+    return Holder_copy(game, self, frame.at(0u));
 }
 
 // Method (result, -, args): makes a boolean object from what args[0] answers through virtual +0x30, hands it to `result`
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A97ACCu, func_08A97ACC, Word, (Game &game, Ptr<Object_08A9737C> 
     const u32 answer = call_virtual(game, object, 0x30u, {object}).v0;
     GT_LOCAL(u32, holder, 0u);
     adhoc_new_bool_object(game, address_of(holder), answer);
-    func_08A76ABC(game, result, &holder);
+    Holder_copy_3(game, result, &holder);
     gt_core_holder_destroy(game, &holder);
     return result;
 }
@@ -84,13 +84,13 @@ GT_FUNCTION(0x08A97FF8u, func_08A97FF8, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x90u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, text_08CB2310, frame.at(1u));
+    String_from_text(game, text, text_08CB2310, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
     if (header != &g_08D74FD0) {
-        const s32 uses = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
-        if (uses <= 0) func_08B8542C(game, header);
+        const s32 uses = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, header);
     }
     const Ptr<Object_08808D54> handle = func_08A76A94(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08A9ACC8u, func_08A9ACC8, Word, (Game &game, Ptr<Object_08A987EC> 
     const u32 count = call_virtual(game, object, 0x7Cu, {object}).v0;
     const Ptr<Object_089E8408_current> elements = address_of(self->f14);
     GT_LOCAL(u32, blank, 0u);
-    func_08A76AA0(game, address_of(blank));
+    Holder_make_empty(game, address_of(blank));
     const Ptr<Object_08BF0C9C_1> begin = elements->f0[0u];
     const Ptr<Object_08BF0C9C_1> end = elements->f0[1u];
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08A9ACC8u, func_08A9ACC8, Word, (Game &game, Ptr<Object_08A987EC> 
 // and has 0x08A64008 build a result that is assigned to `destination`, which is returned.
 GT_FUNCTION(0x08A9C1C0u, func_08A9C1C0, Void, (Game &game, u32 destination, Ptr<Object_08A9BED4> owner, Ptr<u32> target, Ptr<Object_08A9C1C0_3> source, u32 first_extra, u32 second_extra, u32 third_extra)) {
     GT_FRAME(0x40u);
-    func_08A76AA0(game, destination);
+    Holder_make_empty(game, destination);
     Ptr<Object_08A90BF4> receiver = *target;
     if (receiver == 0u) {
         return;

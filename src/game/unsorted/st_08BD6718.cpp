@@ -232,7 +232,7 @@ GT_FUNCTION(0x08BE3DA8u, func_08BE3DA8, Void, (Game &game, Ptr<Object_08BE3BD0> 
         after_block->f10 = before_block;
         after_block->f18 = sum;
         if (before_block != 0u) before_block->fC = after_block;
-        func_08B64654(game, node);
+        operator_delete(game, node);
         node = after_block;
         after_block = after_block->fC;
     }
@@ -247,7 +247,7 @@ GT_FUNCTION(0x08BE3DA8u, func_08BE3DA8, Void, (Game &game, Ptr<Object_08BE3BD0> 
             unlink_437(game, node);
             node->f0 = 0u;
         }
-        func_08B64654(game, node);
+        operator_delete(game, node);
         node = before_block;
     }
     const Ptr<Object_08BE3BD0_head> loaded = node->f0;

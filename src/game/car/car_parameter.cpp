@@ -154,12 +154,12 @@ GT_FUNCTION(0x088A5CD0u, CarParameter_end_parts_change, Void, (Game &game, u32 h
     func_088A5748(game, data_of(game, handle).address());
 }
 
-// endInfo: releases the spec (func_08B64654) unless unk_4CC is set, and clears the member. Returns the flag on
+// endInfo: releases the spec (operator_delete) unless unk_4CC is set, and clears the member. Returns the flag on
 // the early exit, the data pointer otherwise: a decompiled caller passes it on as its own result.
 GT_FUNCTION(0x088A5A0Cu, CarParameter_end_info, Word, (Game &game, u32 handle)) {
     if (const u32 done = data_of(game, handle).unk_4CC(); done != 0u) return done;
     GT_FRAME(0x10u);
-    func_08B64654(game, static_cast<u32>(data_of(game, handle).spec()));
+    operator_delete(game, static_cast<u32>(data_of(game, handle).spec()));
     const View<CarParameterData> car = data_of(game, handle);
     car.spec() = 0u;
     return car.address();

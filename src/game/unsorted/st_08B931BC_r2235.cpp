@@ -74,8 +74,8 @@ GT_FUNCTION(0x08BF3EA4u, func_08BF3EA4, Word, (Game &game, u32 out, u32 text, Pt
     const u32 third_low = third->f0;
     const u32 second_high = second->f4;
     const u32 third_high = third->f4;
-    func_08A69B3C(game, record, text);
-    const Ptr<Object_08BF3AF8> object = func_08A5BC20(game, 0x2Cu, 4u);
+    Symbol_from_text(game, record, text);
+    const Ptr<Object_08BF3AF8> object = allocate_memory(game, 0x2Cu, 4u);
     func_08A98220(game, address_of(object->f0), record);
     object->f0 = methods_08CCE4F8;
     object->f18 = first_high;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08BF3EA4u, func_08BF3EA4, Word, (Game &game, u32 out, u32 text, Pt
     object->f1C = second_low;
     object->f28 = third_high;
     object->f24 = third_low;
-    func_08A69D68(game, record);
+    Symbol_release(game, record);
     local_0 = object;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
     func_08A7C5C8(game, word(game, frame.at(0x10u)), &local_4);

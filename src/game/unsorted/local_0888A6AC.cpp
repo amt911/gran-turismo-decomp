@@ -18,7 +18,7 @@ namespace {
 // *out = block; the guarded global at 0x08D75E70 / 0x08D75E80 (vtable 0x08CC1B18) goes to out+4.
 u32 make_block_120(Game &game, u32 out) {
     GT_FRAME(0x10u);
-    const u32 block = static_cast<u32>(func_08B62344(game, 0x120u));
+    const u32 block = static_cast<u32>(operator_new(game, 0x120u));
     put(game, block, methods_08CC1A10);
     put(game, block + 4u, 0u);
     func_0888A600(game, block + 8u);
@@ -36,10 +36,10 @@ u32 make_block_120(Game &game, u32 out) {
     put(game, out, block);
     u32 answer = ((0x08D75E80u + 0x8000u) & 0xFFFF0000u);
     if (g_08D75E70 == 0) {
-        answer = static_cast<u32>(func_08B6441C(game, &g_08D75E70));
+        answer = static_cast<u32>(cxa_guard_acquire(game, &g_08D75E70));
         if (answer != 0u) {
             g_08D75E80 = methods_08CC1B18;
-            answer = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75E70)));
+            answer = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75E70)));
         }
     }
     put(game, out + 4u, &g_08D75E80);

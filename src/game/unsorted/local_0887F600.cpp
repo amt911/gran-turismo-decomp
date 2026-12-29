@@ -36,7 +36,7 @@ namespace {
 
 bool once_begin(Game &game, u32 object) {
     if (u8_at(game, object) != 0) return false;
-    return static_cast<u32>(func_08B6441C(game, object)) != 0u;
+    return static_cast<u32>(cxa_guard_acquire(game, object)) != 0u;
 }
 
 void init_node(Runtime &rt, u32 node, u32 vtable, u32 payload) {
@@ -51,14 +51,14 @@ u32 init_family(Game &game, u32 g, u32 tail, u32 x, u32 y, u32 y_vtable, u32 y_p
     if (once_begin(game, g)) {
         if (once_begin(game, kP)) {
             init_node(game, kA, data_08CBF670, data_08D752B4);
-            func_08B64494(game, kP);
+            cxa_guard_release(game, kP);
         }
         put(game, tail, kA);
-        func_08B64494(game, g);
+        cxa_guard_release(game, g);
     }
     if (once_begin(game, x)) {
         init_node(game, y, y_vtable, y_payload);
-        func_08B64494(game, x);
+        cxa_guard_release(game, x);
     }
     return y;
 }
@@ -87,9 +87,9 @@ void walk_list(Game &game, u32 self, u32 arg, u32 s5_off) {
     const u32 q = p + 0xCu;
     func_08C2AA40(game, word(game, p + 0xCu), word(game, q + 0x4u));
     const u32 begin2 = word(game, p + 0xCu);
-    if (begin2 != 0u) func_08A5BC54(game, begin2);
-    func_08A69D68(game, p + 0x8u);
-    func_08A5BC54(game, p);
+    if (begin2 != 0u) free_memory(game, begin2);
+    Symbol_release(game, p + 0x8u);
+    free_memory(game, p);
 }
 
 } // namespace
@@ -101,7 +101,7 @@ GT_FUNCTION(0x0887F600u, func_0887F600, Void, (Game &game, Ptr<Object_08875418_1
     func_0886AD04(game, pointer_cast<Object_08854CAC>(self), name, index);
     self->f0 = pointer_cast<Object_08BA5388>(methods_08CC1130);
     self->f70 = methods_08CC116C;
-    const Ptr<Object_0887E1B0> node = static_cast<u32>(func_08B62344(game, 0x54u));
+    const Ptr<Object_0887E1B0> node = static_cast<u32>(operator_new(game, 0x54u));
     func_08884420(game, node);
     func_0886FC04(game, node + 0x14u);
     func_088710DC(game, node + 0x28u);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x0887F600u, func_0887F600, Void, (Game &game, Ptr<Object_08875418_1
     const Ptr<Object_08BA46C4> obj = pointer_cast<Object_08BA46C4>(&g_08D75E00);
     if (once_begin(game, &g_08D75DF8)) {
         obj->f0 = pointer_cast<Object_08BA46C4_0>(methods_08CC1198);
-        func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75DF8));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75DF8));
     }
     self->f74.f4 = pointer_cast<Object_0887F458_inner>(obj);
     func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), self->f74.f0 + 0x3Cu);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x0887F600u, func_0887F600, Void, (Game &game, Ptr<Object_08875418_1
 // (memset 0x08B36018 on its +0x44, 0x20 bytes), stored at *out, and the object's flags are set; then a tail call 0x08B28DCC.
 GT_FUNCTION(0x088FF120u, func_088FF120, Word, (Game &game, Ptr<Object_088FF120> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088FF120_node> node = static_cast<u32>(func_08B62344(game, 0x64u));
+    const Ptr<Object_088FF120_node> node = static_cast<u32>(operator_new(game, 0x64u));
     node->f30 = 0xFFFFFFFFu;
     for (u32 offset = 0; offset <= 0x2Cu; offset += 4u) put(game, node + offset, 0u);
     node->f34 = 0u;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x088FF120u, func_088FF120, Word, (Game &game, Ptr<Object_088FF120> 
     const Ptr<u32> obj = table_08D76990;
     if (once_begin(game, &g_08D76988)) {
         *obj = methods_08CC5370;
-        func_08B64494(game, &g_08D76988);
+        cxa_guard_release(game, &g_08D76988);
     }
     self->f4 = obj;
     self->f9 = 1u;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x088FF120u, func_088FF120, Word, (Game &game, Ptr<Object_088FF120> 
     self->fB = 0u;
     self->fC = 0u;
     frame.close();
-    return func_08B28DCC(game, address_of(self->f10));
+    return LightMutex_create(game, address_of(self->f10));
 }
 
 // 0x0892BD4C (a0 = this): the object at this+0x260 (0x9C bytes, vtable 0x08CC6740) is set up; the one-time entry 0x08D76A20
@@ -153,7 +153,7 @@ GT_FUNCTION(0x0892BD4Cu, func_0892BD4C, Word, (Game &game, Ptr<Object_0892B974> 
     GT_FRAME(0x20u);
     func_08B225FC(game, pointer_cast<Object_08B21A98>(self));
     self->f0 = methods_08CC6740;
-    const Ptr<Object_0892BB9C_record> node = static_cast<u32>(func_08B62344(game, 0x9Cu));
+    const Ptr<Object_0892BB9C_record> node = static_cast<u32>(operator_new(game, 0x9Cu));
     func_0892991C(game, address_of(node->f4));
     func_0892B758(game, address_of(node->f78));
     node->f90.f0 = 0u;
@@ -162,7 +162,7 @@ GT_FUNCTION(0x0892BD4Cu, func_0892BD4C, Word, (Game &game, Ptr<Object_0892B974> 
     self->f260.f0 = node;
     if (once_begin(game, &g_08D76A18)) {
         *obj = methods_08CC6768;
-        func_08B64494(game, &g_08D76A18);
+        cxa_guard_release(game, &g_08D76A18);
     }
     const auto head = [&]() { return Ptr<Object_0892BB9C_record>(self->f260.f0); };  // read again at each use, as the original
     const Ptr<Object_0892BB9C_record> first = head();

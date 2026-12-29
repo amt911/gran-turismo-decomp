@@ -78,7 +78,7 @@ using namespace st_08BBA268;
 // +8. Returns the object.
 GT_FUNCTION(0x08BBA268u, func_08BBA268, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BBA268_item> item = static_cast<u32>(func_08B62344(game, 8u));
+    const Ptr<Object_08BBA268_item> item = static_cast<u32>(operator_new(game, 8u));
     func_08BBA1DC(game);
     item->f4 = 0u;
     object->f0 = 0u;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08BBA5F0u, func_08BBA5F0, Void, (Game &game, Ptr<Object_088F957C> 
         GT_FRAME(0x10u);
         unlink_next_434(game.rt, game.ctx, self, methods_08CC3F38);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Destructor of a node with vtable 0x08CC3F08: destroys the next node of its link, then continues in 0x08B64654(self).
@@ -104,14 +104,14 @@ GT_FUNCTION(0x08BBB070u, func_08BBB070, Void, (Game &game, Ptr<Object_088F95A8> 
         GT_FRAME(0x10u);
         unlink_next_434(game.rt, game.ctx, self, methods_08CC3F08);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Deleting destructor of the object `self`: releases its two members, then passes it to 0x08B64654.
 GT_FUNCTION(0x08BBBD9Cu, func_08BBBD9C, Void, (Game &game, Ptr<Object_08BBB988> self)) {
     GT_FRAME(0x20u);
     destroy_members_434(game.rt, game.ctx, self, frame.at(0u));
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Drops one reference of `object` (second argument; count at +4, string at +0). When the count reaches -1 the string
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08BBD8CCu, func_08BBD8CC, Void, (Game &game, u32, Ptr<Object_08BBD
     }
     const u32 text = object->f0;
     release_string_434(game.rt, game.ctx, text, &g_08D77498, 0x08C74884u, frame.at(0u));
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Drops one reference of `object` (second argument; count at +4, string at +0). When the count reaches -1 the string
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08BBEB68u, func_08BBEB68, Void, (Game &game, u32, Ptr<Object_08BBE
     }
     const u32 text = object->f0;
     release_string_434(game.rt, game.ctx, text, data_08D75298, 0x08B93554u, frame.at(0u));
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Copies the 16-byte records [begin, end) to `out` (0x08B9432C, then the words +0xC, +4, +8); a null destination is

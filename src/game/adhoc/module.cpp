@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A7E2B0u, Module_removeStatic, Void, (Game &game, u32, u32 source
         check_object(game, object);
         to_symbol(game, object, address_of(local_0));
         func_08A7DE18(game, module, address_of(local_0));
-        (void)call_address(game, func_08A69D68_address, {address_of(local_0)});
+        (void)call_address(game, Symbol_release_address, {address_of(local_0)});
     }
     destroy(game, address_of(holder));
 }
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A7CEC8u, Module_defineModule, Void, (Game &game, u32, u32 source
         func_08A7C3A4(game, &local_0, argv + 4u);
         func_08A7CBA8(game, module, address_of(symbol), address_of(local_0));
         destroy(game, address_of(local_0));
-        (void)call_address(game, func_08A69D68_address, {address_of(symbol)});
+        (void)call_address(game, Symbol_release_address, {address_of(symbol)});
     }
     destroy(game, address_of(holder));
 }
@@ -96,10 +96,10 @@ GT_FUNCTION(0x08A7CFE8u, Module_defineAttribute, Void, (Game &game, u32, u32 sou
         const u32 symbol = frame.at(0xCu);
         to_symbol(game, object, symbol);
         GT_LOCAL(u32, value, 8u);
-        func_08A76AA0(game, address_of(value));
+        Holder_make_empty(game, address_of(value));
         func_08C203C8(game, module, symbol, &value);
         destroy(game, address_of(value));
-        (void)call_address(game, func_08A69D68_address, {symbol});
+        (void)call_address(game, Symbol_release_address, {symbol});
     } else if (argc == 2u) {
         const Ptr<Object_08808D54> module = holder;
         check_object(game, module);
@@ -108,10 +108,10 @@ GT_FUNCTION(0x08A7CFE8u, Module_defineAttribute, Void, (Game &game, u32, u32 sou
         const u32 symbol = frame.at(4u);
         to_symbol(game, object, symbol);
         GT_LOCAL(u32, value, 0u);
-        func_08A76ABC(game, address_of(value), address_of(argv->f4));
+        Holder_copy_3(game, address_of(value), address_of(argv->f4));
         func_08C203C8(game, module, symbol, &value);
         destroy(game, address_of(value));
-        (void)call_address(game, func_08A69D68_address, {symbol});
+        (void)call_address(game, Symbol_release_address, {symbol});
     }
     destroy(game, address_of(holder));
 }

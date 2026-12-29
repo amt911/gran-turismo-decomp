@@ -42,8 +42,8 @@ GT_FUNCTION(0x08AA48E0u, adhoc_init_2A0468_IsAbsolute, Void, (Game &game, u32 se
     const u32 text = local_4;
     const u32 representation = text - 0xCu;
     if (representation == &g_08D74FD0) return;
-    const s32 remaining = static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-    if (remaining <= 0) func_08B8542C(game, representation);
+    const s32 remaining = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+    if (remaining <= 0) String_free_block(game, representation);
 }
 
 // a0 = the object: 0x08AA45F8 fills a stack text slot, 0x08A6D2D4 makes a second slot, the object takes it when
@@ -53,14 +53,14 @@ GT_FUNCTION(0x08AA49B8u, adhoc_init_2A0468_GetCurrentDir, Void, (Game &game, u32
     GT_LOCAL(u32, text_slot, 4u);
     GT_LOCAL(u32, second_slot, 8u);
     func_08AA45F8(game, address_of(text_slot));
-    func_08A6D2D4(game, &second_slot, &text_slot);
+    StringObject_make(game, &second_slot, &text_slot);
     if (self != address_of(second_slot)) gt_core_holder_reset(game, self, second_slot);
     gt_core_holder_destroy(game, &second_slot);
     const u32 text = text_slot;
     const u32 representation = text - 0xCu;
     if (representation == &g_08D74FD0) return;
-    const s32 remaining = static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-    if (remaining <= 0) func_08B8542C(game, representation);
+    const s32 remaining = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+    if (remaining <= 0) String_free_block(game, representation);
 }
 
 // a0 = a destination, a1 = a word: stores its four bytes little-endian on the stack and calls 0x08AA5D2C(dest, stack, 4).
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AA5DE4u, func_08AA5DE4, Void, (Game &game, Ptr<Object_08AA5D2C> 
 // returns a0.
 GT_FUNCTION(0x08AA95E8u, func_08AA95E8, Void, (Game &game, u32 result, Ptr<Object_08AA95E8_1> object, u32 index)) {
     GT_FRAME(0x10u);
-    func_08B88F44(game, result, object->f38 + index * 4u);
+    String_copy(game, result, object->f38 + index * 4u);
 }
 
 // a0 = the object: destructor; installs the vtable at 0x08CD5358, frees the array at +0x38, destroys the two
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08AA96B4u, func_08AA96B4, Word, (Game &game, Ptr<Object_08AA961C> 
     self->f0 = methods_08CD5358;
     func_08C2FBF8(game, self->f20.f4.f10.f4, self->f20.f4.f10.f8);
     const Ptr<u32> block = self->f20.f4.f10.f4;
-    if (block != 0u) func_08A5BC54(game, block);
+    if (block != 0u) free_memory(game, block);
     func_08C32A04(game, address_of(self->f20), self->f20.f4.f4.f0);
     func_08C3295C(game, self + 0x8u, word(game, self + 0x10u));
     return gt_core_holder_destroy(game, address_of(self->f4));
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08AA9B68u, func_08AA9B68, Void, (Game &game, Ptr<Object_08AA8F38> 
         call_virtual(game, handler, 0xCu, {handler, self, out});
         return;
     }
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     if (out != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), local_0);
     gt_core_holder_destroy(game, &local_0);
 }
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08AAB940u, func_08AAB940, Void, (Game &game, u32 self, u32, u32, u
     GT_LOCAL(u8, local_0, 0u);
     gt_libc_sprintf(game, address_of(local_0), text_08CB3198);
     const u32 length = gt_libc_strlen(game, address_of(local_0));
-    func_08BEED1C(game, self, &local_0, length);
+    String_append_text(game, self, &local_0, length);
 }
 
 // a0 = a value to return, a1 = an object with a type index at +0x14: calls 0x08B85EB8(a0, table[type], scratch)
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08AAB940u, func_08AAB940, Void, (Game &game, u32 self, u32, u32, u
 GT_FUNCTION(0x08AAE2D4u, func_08AAE2D4, Void, (Game &game, u32 result, Ptr<Object_08AAE2D4_1> object)) {
     GT_FRAME(0x20u);
     const u32 name = table_08CDFA60[object->f14];
-    func_08B85EB8(game, result, name, frame.at(0u));
+    String_from_text(game, result, name, frame.at(0u));
 }
 
 // a0 = the object, a1 = a value: object->vtable[8](out, object, list) fills a circular list at frame+4; each

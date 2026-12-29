@@ -46,15 +46,15 @@ GT_FUNCTION(0x089DB610u, func_089DB610, Word, (Game &game, Ptr<Object_0880E024_1
     }
     const u32 size_now = word(game, left - 0xCu);
     if (size_now != 0u) {
-        func_08B855E0(game, cell, arg);
+        String_assign(game, cell, arg);
     } else {
         put(game, frame.at(4u), kSentinel + 0xCu);
         func_08BEEF60(game, frame.at(4u), cell);
         const u32 stored = word(game, frame.at(4u));
         const u32 node = stored - 0xCu;
         if (node != kSentinel) {
-            if (signed_of(func_08B60804(game, stored - 4u, 0xFFFFFFFFu)) <= 0) {
-                func_08B8542C(game, node);
+            if (signed_of(exchange_and_add(game, stored - 4u, 0xFFFFFFFFu)) <= 0) {
+                String_free_block(game, node);
             }
         }
     }

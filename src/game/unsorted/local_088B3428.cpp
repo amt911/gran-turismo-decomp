@@ -36,7 +36,7 @@ void pool_construct_once(Game &game) {
     constexpr u32 kPoolGuard = &g_08D75F50;
     constexpr u32 kPool = &g_08D75F5C;
     if (u8_at(game, kPoolGuard) != 0u) return;
-    if (static_cast<u32>(func_08B6441C(game, kPoolGuard)) == 0u) return;
+    if (static_cast<u32>(cxa_guard_acquire(game, kPoolGuard)) == 0u) return;
     put(game, kPool + 0x18u, 0x1001u);
     put(game, kPool + 0xCu, &g_08D75F68);
     put(game, kPool + 0x10u, 0u);
@@ -47,8 +47,8 @@ void pool_construct_once(Game &game) {
     put(game, kPool + 0x20u, 0u);
     put(game, kPool + 0x24u, 0u);
     put(game, kPool, 0u);
-    func_08B64494(game, kPoolGuard);
-    func_08B77B1C(game, 0x088B276Cu);
+    cxa_guard_release(game, kPoolGuard);
+    libc_atexit(game, 0x088B276Cu);
 }
 
 void pool_free_block(Runtime &rt, u32 block, u32 rover) {
@@ -87,8 +87,8 @@ void string_release(Game &game, u32 data, u32 scratch) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     const u32 rep = data - 0xCu;
     if (rep == kEmptyStringRep) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, rep);
 }
 
 float own_call_float(Game &game, u32 target, std::initializer_list<u32> arguments, float f12) {
@@ -115,7 +115,7 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
         return 1u;
     }
     // 08A76AA0 sets its own a1 (lui a1, 0x08CF6ED8): the original leaves the previous callee's a1, which it ignores.
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     u32 moved = 0u;
     if (local_0 != 0u) {
         gt_core_holder_reset(game, destination, local_0);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x088B3428u, func_088B3428, Word, (Game &game, Ptr<Object_088984E4> 
     }
     pool_construct_once(game);
     if (payload != 0u) pool_free_block(game, payload - 8u, word(game, kPool + 0x14u));
-    const Ptr<Object_088B16E0> object = static_cast<u32>(func_08B62344(game, 0x338u));
+    const Ptr<Object_088B16E0> object = static_cast<u32>(operator_new(game, 0x338u));
     const u32 result = func_088B301C(game, object, x, y);
     self->f4 = object;
     return result;
@@ -301,8 +301,8 @@ GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, Ptr<CarRecord> self,
 // 0x089861BC (this = a0, cursor = object: object[0] = the text pointer): parses `#<digits> "<text>"`. Leading white space is skipped, '#' must follow, then
 // white space and a digit; the digits are collected in a string (sp + 8), converted with func_08B77BFC into this[3], white space is skipped again and a
 // '"' must follow; the quoted text goes into the string again (an unterminated quote answers 0). A text equal (func_08B36170 compare, length
-// difference when equal prefixes) to the constant at 0x08CA3958 (built with func_08B85EB8) is not copied into this[1]; the text always goes to this[2]
-// (func_08B855E0). v0 = 1 when the whole form parsed, else 0 (the string temporaries released on every path).
+// difference when equal prefixes) to the constant at 0x08CA3958 (built with String_from_text) is not copied into this[1]; the text always goes to this[2]
+// (String_assign). v0 = 1 when the whole form parsed, else 0 (the string temporaries released on every path).
 GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_089861BC_1> object)) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     GT_FRAME(0x50u);
@@ -356,8 +356,8 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
     self->fC = number;
     const Ptr<Object_089861BC_digits_rep> digits_rep = holder - 0xCu;
     if (digits_rep != kEmptyStringRep) {
-        if (static_cast<s32>(func_08B60804(game, address_of(digits_rep->f8), 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, digits_rep);
+        if (static_cast<s32>(exchange_and_add(game, address_of(digits_rep->f8), 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, digits_rep);
         }
     }
     c = *Ptr<s8>{cursor};
@@ -406,7 +406,7 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
         }
     }
     if (closed) {
-        func_08B85EB8(game, frame.at(4), text_08CA3958, frame.at(2));
+        String_from_text(game, frame.at(4), text_08CA3958, frame.at(2));
         const Ptr<Object_08838DA8_1> parsed = holder;
         const Ptr<Object_08838DA8_1> constant = word(game, frame.at(4));
         const u32 parsed_length = word(game, parsed - 0xCu);
@@ -419,19 +419,19 @@ GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1
         const u32 compared = gt_libc_memcmp(game, parsed, constant, limit_at->f0);
         if (compared != 0u) result = compared;
         if (constant_rep != kEmptyStringRep) {
-            if (static_cast<s32>(func_08B60804(game, constant - 4u, 0xFFFFFFFFu)) <= 0) {
-                func_08B8542C(game, constant_rep);
+            if (static_cast<s32>(exchange_and_add(game, constant - 4u, 0xFFFFFFFFu)) <= 0) {
+                String_free_block(game, constant_rep);
             }
         }
-        if (result == 0u) func_08B855E0(game, &holder, address_of(self->f4));
-        func_08B855E0(game, self + 8u, &holder);
+        if (result == 0u) String_assign(game, &holder, address_of(self->f4));
+        String_assign(game, self + 8u, &holder);
         result = 1u;
     }
     const u32 final_data = holder;
     const u32 final_rep = final_data - 0xCu;
     if (final_rep != kEmptyStringRep) {
-        if (static_cast<s32>(func_08B60804(game, final_data - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, final_rep);
+        if (static_cast<s32>(exchange_and_add(game, final_data - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, final_rep);
         }
     }
 }

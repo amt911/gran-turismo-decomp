@@ -45,14 +45,14 @@ GT_FUNCTION(0x08A4C2ACu, pdistd_EncodeBase64, Void, (Game &game, u32 destination
     const u32 written = func_08C1C8F0(game, frame.at(0x2u), buffer, text, length);
     if (static_cast<s32>(written) >= 0) {
         buffer[written] = 0u;
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), buffer, frame.at(0x1u));
-        func_08A6D2D4(game, &local_8, &local_4);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), buffer, frame.at(0x1u));
+        StringObject_make(game, &local_8, &local_4);
         if (destination != address_of(local_8)) gt_core_holder_reset(game, destination, local_8);
         gt_core_holder_destroy(game, &local_8);
         const u32 data = local_4;
         if (data - 0xCu != &g_08D74FD0) {  // not the shared empty header
-            if (static_cast<s32>(func_08B60804(game, data - 0x4u, 0xFFFFFFFFu)) <= 0)
-                func_08B8542C(game, data - 0xCu);
+            if (static_cast<s32>(exchange_and_add(game, data - 0x4u, 0xFFFFFFFFu)) <= 0)
+                String_free_block(game, data - 0xCu);
         }
         *buffer = 0x21u;
         buffer[1u] = 0u;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08A4D0E8u, func_08A4D0E8, Void, (Game &game, Ptr<Object_08A4CDD8> 
         registers.set(1, length);
         registers.set(3, length);
         const Ptr<u8> buffer = buffers.alloca_bytes(length + 1u, 0x1Eu, 4);
-        func_08B7C830(game, buffer, text, length + 1u);
+        libc_strncpy(game, buffer, text, length + 1u);
         printer->f28 = 0.0f;
         buffer[length] = 0u;
         text += length + 1u;
@@ -495,7 +495,7 @@ GT_FUNCTION(0x08A4DF38u, func_08A4DF38, Void, (Game &game, Ptr<Object_08A4DE78> 
         GT_FRAME(0x10u);
         gt_libc_sink_destroy(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // word(self) read before 0x08B1AC1C and again after it; the difference goes to *out (v1), v0 the callee's.
@@ -555,7 +555,7 @@ GT_FUNCTION(0x08A4F6ECu, func_08A4F6EC, Void, (Game &game, Ptr<Object_08A4F6EC> 
     {
         GT_FRAME(0x10u);
         const u32 first = self->fC;
-        if (first != 0u) func_08B61FC0(game, first);
+        if (first != 0u) operator_delete_array(game, first);
         next = self->f8;
     }
     if (next != 0u) gt_libc_free(game, next);
@@ -711,7 +711,7 @@ GT_FUNCTION(0x08A4FF28u, func_08A4FF28, Word, (Game &game, u32, u32 query, Ptr<u
         *status = 0x80460005u;
         return 0u;
     }
-    const Ptr<Object_08A4FF28_result> node = static_cast<u32>(func_08B62344(game, 0xCu));
+    const Ptr<Object_08A4FF28_result> node = static_cast<u32>(operator_new(game, 0xCu));
     node->f0 = 0u;
     node->f8 = 0u;
     node->f4 = 0u;

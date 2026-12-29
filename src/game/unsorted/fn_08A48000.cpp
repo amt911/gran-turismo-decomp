@@ -32,7 +32,7 @@ GT_FUNCTION(0x08A4A350u, pdistd_DelayThread, Word, (Game &game, u32, u32 count, 
         value = call_pointer(game, object->f0->f3C, {object}).v0;
     }
     frame.close();
-    return func_08B2E2B8(game, value);
+    return sleep_microseconds(game, value);
 }
 
 // Registers 30 script methods (name string, function) on the class object *holder through func_08B86FB0. An empty holder is

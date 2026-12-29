@@ -81,8 +81,8 @@ u32 take_number(Game &game, u32 text_slot, u32 store_slot = 0u) {
     const u32 pointer = word(game, text_slot);
     const u32 base = pointer - 0xCu;
     if (base != kStringObject) {
-        if (signed_of(func_08B60804(game, pointer - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, base);
+        if (signed_of(exchange_and_add(game, pointer - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, base);
         }
     }
     return value;
@@ -108,7 +108,7 @@ void append_value(Game &game, u32 out, u32 counter_address, u32 limit, u32 eleme
     if (slot == word(game, vector + 8u)) {
         func_08B8A03C(game, vector, word(game, holder + 0x18u), element);
     } else {
-        if (slot != 0u) func_08A76ABC(game, slot, element);
+        if (slot != 0u) Holder_copy_3(game, slot, element);
         slot = word(game, vector + 4u);
         put(game, vector + 4u, slot + 4u);
     }

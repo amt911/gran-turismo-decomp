@@ -135,7 +135,7 @@ GT_FUNCTION(0x0897999Cu, func_0897999C, Void, (Game &game, Ptr<Object_089771F4> 
     GT_LOCAL(u32, temporary, 0u);
     u32 slot = self + 0x19Cu;
     for (u32 i = 0u; i != 4u; ++i, slot += 4u) {
-        func_08A76AAC(game, address_of(temporary), &g_08CF6ED8);
+        Holder_copy_2(game, address_of(temporary), &g_08CF6ED8);
         if (slot != address_of(temporary)) gt_core_holder_reset(game, slot, temporary);
         gt_core_holder_destroy(game, &temporary);
     }
@@ -172,7 +172,7 @@ GT_FUNCTION(0x0897D76Cu, func_0897D76C, Void, (Game &game, Ptr<Object_0897D76C> 
     const Ptr<Object_0897D76C> self = value;
     const u32 source = source_matrix;
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CB8E48;
     const Ptr<Object_0897D76C_matrix> matrix = address_of(self->f14);
     for (u32 column = 0u; column < 3u; ++column) {
@@ -190,7 +190,7 @@ GT_FUNCTION(0x0897E0ACu, func_0897E0AC, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
     const u32 set_text = table->f108;
-    func_08B85EB8(game, &text, text_08CA334C, frame.at(1u));
+    String_from_text(game, &text, text_08CA334C, frame.at(1u));
     call_address(game, set_text, {object, address_of(text)});
     release_text_342(game.rt, game.ctx, address_of(text), frame.at(0u));
     const Ptr<Object_08808D54> handle = func_08A76A94(game);
@@ -227,7 +227,7 @@ GT_FUNCTION(0x0897FDE0u, func_0897FDE0, Word, (Game &game, u32 out, u32 source))
     const Ptr<Object_0897E2E0> self = holder;
     if (self == 0u) gt_core_null_object_check(game);
     func_0897F134(game, address_of(text), self);
-    func_08A6D2D4(game, &created, &text);
+    StringObject_make(game, &created, &text);
     if (out != address_of(created)) gt_core_holder_reset(game, out, created);
     gt_core_holder_destroy(game, &created);
     release_text_342(game.rt, game.ctx, address_of(text), frame.at(0u));

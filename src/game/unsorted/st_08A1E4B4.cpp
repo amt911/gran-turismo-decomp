@@ -144,7 +144,7 @@ GT_FUNCTION(0x08A208CCu, func_08A208CC, Word, (Game &game, Ptr<Object_08A208CC> 
 // Constructor of `self`: base 0x08A76ACC, its vtable, 1.0f at +0x1C and nothing held at +0x14 / +0x18.
 GT_FUNCTION(0x08A2150Cu, func_08A2150C, Word, (Game &game, Ptr<Object_08A2150C> self)) {
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f1C = 1.0f;
     self->f0 = methods_08CD0808;
     self->f14 = 0u;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08A2150Cu, func_08A2150C, Word, (Game &game, Ptr<Object_08A2150C> 
 GT_FUNCTION(0x08A21818u, func_08A21818, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A76AB4(game, out, &g_08CF6ED8);
+        Holder_copy(game, out, &g_08CF6ED8);
     }
     func_08A2176C(game, out, source);
 }
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08A21EE4u, func_08A21EE4, Void, (Game &game, u32 mode, u32 priorit
             return;
         }
         if (priority != 0xFFFFu) return;
-        func_08A92114(game, &g_08CF64A8, text_08CAAA50, 0x18u, 0x08A21E3Cu, 0x08A2310Cu, 0x08A21E60u);
+        ClassRecord_enlist(game, &g_08CF64A8, text_08CAAA50, 0x18u, 0x08A21E3Cu, 0x08A2310Cu, 0x08A21E60u);
         func_08B2095C(game, &g_08CF64CC, data_08C8E518, 0xAu);
     }
     func_08B2095C(game, &g_08CF64C4, data_08C8E4D8, 8u);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08A23E9Cu, func_08A23E9C, Word, (Game &game, Ptr<Object_0881C378> 
         GT_FRAME(0x10u);
         release_helper_581(game.rt, game.ctx, self);
     }
-    return func_08A780B0(game, self);
+    return SlotObject_destroy(game, self);
 }
 
 // Destructor of `self` (same code as 0x08A23E9C): releases its helper, then tail calls 0x08A780B0.
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A23F00u, func_08A23F00, Word, (Game &game, Ptr<Object_08A23F00> 
         GT_FRAME(0x10u);
         release_helper_581(game.rt, game.ctx, self);
     }
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // Deleting destructor of `self`: releases its helper, runs 0x08A780B0 and frees the 0x1C bytes through 0x08A5BC54.
@@ -198,9 +198,9 @@ GT_FUNCTION(0x08A23F64u, func_08A23F64, Void, (Game &game, Ptr<Object_08A23F00> 
     {
         GT_FRAME(0x10u);
         release_helper_581(game.rt, game.ctx, self);
-        func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+        SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 } // namespace gt::game

@@ -25,7 +25,7 @@ GT_FUNCTION(0x0892C034u, func_0892C034, Void, (Game &game, Ptr<u8> self)) {
     for (const u32 offset : {0x4u, 0x8u, 0xCu, 0x10u}) {
         const u32 pointer = word(game, self + offset);
         if (pointer != 0u) {
-            func_08B61FC0(game, pointer);
+            operator_delete_array(game, pointer);
             put(game, self + offset, 0u);
         }
     }
@@ -61,20 +61,20 @@ GT_FUNCTION(0x0892C7B8u, func_0892C7B8, Word, (Game &game, Ptr<Object_0892C7B8> 
     return static_cast<u32>(*element);
 }
 
-// func_0892C7C8(first, second) -> the byte at +0x16 of the record func_08936584(func_089363FC(), a1, first, second, record)
+// func_0892C7C8(first, second) -> the byte at +0x16 of the record func_08936584(SpecDB_instance(), a1, first, second, record)
 // fills in the frame.
 GT_FUNCTION(0x0892C7C8u, func_0892C7C8, Word, (Game &game, u32 first, u32 second)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_089364AC> object = func_089363FC(game);
+    const Ptr<Object_089364AC> object = SpecDB_instance(game);
     func_08936584(game, object, second, first, second, frame.at(0u));
     return u8_at(game, frame.at(0x16u));
 }
 
 // func_0892C810(this, _, long long key): func_08937A60(this, the byte +0x16 of the record keyed by key in the
-// table func_089363FC gives, func_08936584).
+// table SpecDB_instance gives, func_08936584).
 GT_FUNCTION(0x0892C810u, func_0892C810, Word, (Game &game, Ptr<u8> self, Ptr<Object_0892C810_1> name, u32 low, u32 high)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_089364AC> table = func_089363FC(game);
+    const Ptr<Object_089364AC> table = SpecDB_instance(game);
     (void)func_08936584(game, table, name, low, high, frame.at(0u));
     return func_08937A60(game, self, u8_at(game, frame.at(22u)));
 }
@@ -436,7 +436,7 @@ GT_FUNCTION(0x0892E51Cu, func_0892E51C, Void, (Game &game, Ptr<Object_0892C9F0> 
     out->f10C = 100u;
     out->f113 = 0u;
     const auto load = [&](u32 offset, Ptr<Object_0880D054_2> into) {
-        const Ptr<Object_089364AC> handle = func_089363FC(game);
+        const Ptr<Object_089364AC> handle = SpecDB_instance(game);
         func_08936584(game, handle, 0u, word(game, source + offset), word(game, source + offset + 4u), into);
     };
     const auto present = [&](u32 offset) {
@@ -711,7 +711,7 @@ GT_FUNCTION(0x0892F0A8u, func_0892F0A8, Void, (Game &game, Ptr<Object_0892EFB4> 
         return 0u;
     };
     const auto unpack = [&](u32 offset, const Field *fields, std::size_t count) {
-        const Ptr<Object_089364AC> handle = func_089363FC(game);
+        const Ptr<Object_089364AC> handle = SpecDB_instance(game);
         (void)func_08936584(game, handle, source, word(game, source + offset), word(game, source + offset + 4u), buffer);
         u32 values[128];
         for (std::size_t index = 0u; index < count; ++index) values[index] = read(fields[index]);
@@ -728,7 +728,7 @@ GT_FUNCTION(0x0892F0A8u, func_0892F0A8, Void, (Game &game, Ptr<Object_0892EFB4> 
         for (const u32 at : {0x314u, 0x304u, 0x308u, 0x30Cu, 0x310u}) put(game, out + at, 0u);
         return;
     }
-    const Ptr<Object_089364AC> handle = func_089363FC(game);
+    const Ptr<Object_089364AC> handle = SpecDB_instance(game);
     (void)func_08936584(game, handle, source, source->fF8, source->fFC, buffer);
     u32 values[std::size(kSectionF8)];
     for (std::size_t index = 0u; index < std::size(kSectionF8); ++index) values[index] = read(kSectionF8[index]);
@@ -836,7 +836,7 @@ GT_FUNCTION(0x0892FC8Cu, func_0892FC8C, Void, (Game &game, Ptr<Object_0892C4B8_1
         GT_FRAME(0x10u);
         func_0892FBE0(game, self);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x0892FCC0u, func_0892FCC0, Void, (Game &game, Ptr<Object_0892C4B8_1> self)) {
@@ -854,7 +854,7 @@ GT_FUNCTION(0x0892FCD0u, func_0892FCD0, Void, (Game &game, Ptr<Object_0892C4B8_1
 GT_FUNCTION(0x0892FCE0u, func_0892FCE0, Word, (Game &game, Ptr<Object_0892C4B8_1> map, u32, u32 key_first, u32 key_second)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08937918_4, local_0, 0u);
-    const u32 table = func_089363FC(game);
+    const u32 table = SpecDB_instance(game);
     if (func_0893656C(game, table, 0u, key_first, key_second) == 0x26u) {
         return 0u;
     }
@@ -862,7 +862,7 @@ GT_FUNCTION(0x0892FCE0u, func_0892FCE0, Word, (Game &game, Ptr<Object_0892C4B8_1
         return 1u;
     }
     func_0892FBE0(game, map);
-    const Ptr<Object_08937918> again = func_089363FC(game);
+    const Ptr<Object_08937918> again = SpecDB_instance(game);
     const Ptr<Object_0880D054_2> slot = func_08937918(game, again, 1u, key_first, key_second, &local_0);
     if (slot == 0u) {
         return 0u;
@@ -874,12 +874,12 @@ GT_FUNCTION(0x0892FCE0u, func_0892FCE0, Word, (Game &game, Ptr<Object_0892C4B8_1
     return 1u;
 }
 
-// func_0892FF50 (a0 = object, a1 = value): the singleton from func_089363FC (it ignores a0) is asked through
+// func_0892FF50 (a0 = object, a1 = value): the singleton from SpecDB_instance (it ignores a0) is asked through
 // func_089364AC(singleton, a1, 0), which answers a pair in v0 / v1 (and leaves the same high half in a1, every exit of
 // that callee copies a1 into v1), handed on to func_0892FCE0(object, a1, pair_lo, pair_hi).
 GT_FUNCTION(0x0892FF50u, func_0892FF50, Word, (Game &game, Ptr<Object_0892C4B8_1> self, Ptr<Object_08838DA8_1> value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_089364AC> singleton = func_089363FC(game);
+    const Ptr<Object_089364AC> singleton = SpecDB_instance(game);
     const u64 pair = func_089364AC(game, singleton, value, 0u);
     high_word_before(game, static_cast<u32>(pair >> 32));
     return func_0892FCE0(game, self, static_cast<u32>(pair >> 32), static_cast<u32>(pair), static_cast<u32>(pair >> 32));
@@ -887,20 +887,20 @@ GT_FUNCTION(0x0892FF50u, func_0892FF50, Word, (Game &game, Ptr<Object_0892C4B8_1
 
 GT_FUNCTION(0x0892FFA0u, func_0892FFA0, Word, (Game &game, u32 first, u32 second)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_089364AC> object = func_089363FC(game);
+    const Ptr<Object_089364AC> object = SpecDB_instance(game);
     return func_089368DC(game, object, second, first, second);
 }
 
-// func_0892FFE0(a, b, out, size) -> 1 and func_08B7C830(out, key, size) when func_089365F8(func_089363FC(), ., a, b) gives a key, else 0; byte *out = 0
+// func_0892FFE0(a, b, out, size) -> 1 and libc_strncpy(out, key, size) when func_089365F8(SpecDB_instance(), ., a, b) gives a key, else 0; byte *out = 0
 // first; (-1, -1) is rejected.
 GT_FUNCTION(0x0892FFE0u, func_0892FFE0, Word, (Game &game, u32 a, u32 b, Ptr<u8> out, u32 size)) {
     GT_FRAME(0x20u);
     *out = 0u;
     if (a == 0xFFFFFFFFu && b == 0xFFFFFFFFu) return 0u;
-    const Ptr<Object_089364AC> registry = func_089363FC(game);
+    const Ptr<Object_089364AC> registry = SpecDB_instance(game);
     const Ptr<u8> key = func_089365F8(game, registry, 0u, a, b);
     if (key == 0u) return 0u;
-    (void)func_08B7C830(game, out, key, size);
+    (void)libc_strncpy(game, out, key, size);
     return 1u;
 }
 

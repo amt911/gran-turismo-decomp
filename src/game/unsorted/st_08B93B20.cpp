@@ -74,11 +74,11 @@ GT_FUNCTION(0x08B95E40u, func_08B95E40, Word, (Game &game)) {
     constexpr Ptr<Object_08B95E40_result> object = &g_08D752A8;
     constexpr u32 name = data_08D752B4;
     GT_FRAME(0x10u);
-    if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         object->f8 = data_08CBF670;
         object->f4 = name;
         object->f0 = 0u;
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     return object;
 }
@@ -127,13 +127,13 @@ GT_FUNCTION(0x08B9AC68u, func_08B9AC68, Void, (Game &game, Ptr<u32>, u32 object)
             }
         }
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Clone: allocates an 8-byte object with vtable 0x08CC02C0 and copies the float at +4. Returns the new object.
 GT_FUNCTION(0x08B9EE80u, func_08B9EE80, Word, (Game &game, Ptr<Object_08B9C1F8> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B9C1F8> copy = static_cast<u32>(func_08B62344(game, 8u));
+    const Ptr<Object_08B9C1F8> copy = static_cast<u32>(operator_new(game, 8u));
     copy->f0 = pointer_cast<Object_08B9F434_table>(methods_08CC02C0);
     copy->f4 = source->f4;
     return copy;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B9EE80u, func_08B9EE80, Word, (Game &game, Ptr<Object_08B9C1F8> 
 // sets the byte at +8. Returns the object.
 GT_FUNCTION(0x08B9FCD0u, func_08B9FCD0, Word, (Game &game, Ptr<Object_08B9BD70> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B9FCD0_block> block = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08B9FCD0_block> block = static_cast<u32>(operator_new(game, 0x10u));
     func_08B9FC30(game);
     block->f8 = 0u;
     block->f4 = 0u;

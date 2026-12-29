@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B8B33Cu, func_08B8B33C, Void, (Game &game, Ptr<Object_08B8B0BC> 
         put(game, vector, 0u);
         put(game, vector + 4u, 0u);
         put(game, vector + 8u, 0u);
-        const u32 storage = func_08A5BC20(game, bytes, 4u);
+        const u32 storage = allocate_memory(game, bytes, 4u);
         const u32 capacity = storage + bytes;
         put(game, vector, storage);
         put(game, vector + 4u, storage);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08B8B33Cu, func_08B8B33C, Void, (Game &game, Ptr<Object_08B8B0BC> 
         func_08B8A644(game, word(game, vector), word(game, vector + 4u));
 
         const u32 copied = word(game, vector);
-        if (copied != 0u) func_08A5BC54(game, copied);
+        if (copied != 0u) free_memory(game, copied);
     }
 }
 

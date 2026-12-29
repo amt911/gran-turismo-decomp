@@ -17,14 +17,14 @@ using namespace structured;
 
 namespace {
 
-// Constructs a static object once: guarded by a byte, allocated with func_08B6441C, built by construct(slot, text, size),
-// given its vtable at +0 and 4 at +0x10, registered with func_08B9D88C, then the guard is released with func_08B64494.
+// Constructs a static object once: guarded by a byte, allocated with cxa_guard_acquire, built by construct(slot, text, size),
+// given its vtable at +0 and 4 at +0x10, registered with func_08B9D88C, then the guard is released with cxa_guard_release.
 void init_static_object(Game &game, u32 guard, u32 slot, u32 text, u32 size, u32 construct, u32 vtable) {
     bool release = false;
     {
         GT_FRAME(0x10u);
         if (s8_at(game, guard) == 0) {
-            const u64 result = func_08B6441C(game, guard);
+            const u64 result = cxa_guard_acquire(game, guard);
             if (static_cast<u32>(result) != 0u) {
                 call_address(game, construct, {slot, text, size});
                 put(game, slot + 0x10u, 4u);
@@ -35,7 +35,7 @@ void init_static_object(Game &game, u32 guard, u32 slot, u32 text, u32 size, u32
         }
         frame.close();
     }
-    if (release) func_08B64494(game, guard);
+    if (release) cxa_guard_release(game, guard);
 }
 
 } // namespace

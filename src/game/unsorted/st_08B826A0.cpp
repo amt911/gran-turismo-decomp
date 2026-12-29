@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B85D54u, func_08B85D54, Void, (Game &game, Ptr<Object_089675A0> 
         if (last != 0u) gt_core_object_release_weak(game, last);
         func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(object));
     }
-    func_08A5BC54(game, object);
+    free_memory(game, object);
 }
 
 // Resizes the string embedded at self+0x14 to `size` with fill byte 0 (tail call to 0x08B86674).

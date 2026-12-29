@@ -87,7 +87,7 @@ GT_FUNCTION(0x08961928u, func_08961928, Void, (Game &game, Ptr<Object_088D8B20_1
     const Saved saved(game.rt, game.ctx, frame, {{30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u},
                                       {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x34u}});
     retain_block(game, body);
-    const Ptr<Object_08BE0828_2> self = static_cast<u32>(func_08B62344(game, 0x6Cu));
+    const Ptr<Object_08BE0828_2> self = static_cast<u32>(operator_new(game, 0x6Cu));
     func_08AC0640(game, pointer_cast<Object_08AC0640>(self));
     self->f30 = 0x08BE27C4u;
     self->f0 = pointer_cast<Object_08BE0668_table>(methods_08CC68D0);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08961928u, func_08961928, Void, (Game &game, Ptr<Object_088D8B20_1
     put(game, frame.at(4u), self);
     add_control_reference_r339(game.rt, game.ctx, control);
     add_control_reference_r339(game.rt, game.ctx, control);
-    const Ptr<Object_08BE0668> wrapper = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08BE0668> wrapper = static_cast<u32>(operator_new(game, 0x14u));
     wrapper->f4 = 1u;
     wrapper->f8 = 1u;
     wrapper->f0 = methods_08CC6910;

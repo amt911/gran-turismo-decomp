@@ -197,18 +197,18 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 // vector is assigned from the tree's owner and erased (func_08BFBB38, func_08BF9B6C). lower_bound(tree,
 // &key) (func_08BF9104) either finds a node whose key at +0x10 is not above the key, or a hint_insert
 // (func_08BF99BC) with the key and a zero second word makes one. The node's +0x14 receives a 12-byte
-// object (func_08B62344) whose words are 0x08CCEAC8, 0x08BF8A30 and 0; then the object's +0x14 member is
+// object (operator_new) whose words are 0x08CCEAC8, 0x08BF8A30 and 0; then the object's +0x14 member is
 // told about the tree through 0x0897876C and the guard at frame +0x1C takes the vtable 0x08CCEAB8.
 // Every pointer of the temporary vector whose object does not carry 0x200 in its +0x138 flags is pushed
 // back into a2 (the inline push_back, func_08BFB9D8 when the vector is full) and, under the lock again,
 // a2 is assigned the temporary; the byte self+0x3C is set, 0x08B1C47C runs, the vector is emptied
-// (func_08BF8B48 then func_08A5BC54) and the guard is released (0x089FD82C). v0 is the last call's.
+// (func_08BF8B48 then free_memory) and the guard is released (0x089FD82C). v0 is the last call's.
 
 // 0x08A473D0 (a0 = the string to build, a1 = the source string): when the word at 0x08D69524 is below
 // 10 and its bit in 0x3D8 is set, the source is copied through a COW string that turned every '.' (0x2E)
 // into a ',' (0x2C) (push_back inline, the growth through func_08B864EC), that copy is rebuilt from its
-// bytes (func_08B85EB8) and assigned (func_08B855E0); otherwise the source is assigned directly. The
-// result is constructed at a0 from the string's bytes (func_08B85EB8) and a0 is answered. Each temporary
+// bytes (String_from_text) and assigned (String_assign); otherwise the source is assigned directly. The
+// result is constructed at a0 from the string's bytes (String_from_text) and a0 is answered. Each temporary
 // cell is released (0x08B60804 / 0x08B8542C, the shared empty cell skipped).
 
 // ---------------------------------------------------------------------------------------------------

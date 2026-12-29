@@ -19,7 +19,7 @@ namespace {
 void release_text(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+    if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // Visits a table of two records: each gives a string through slot 0xC of its table, `middle` combines the two into a third,
@@ -44,7 +44,7 @@ void pair_visit(Game &game, u32 object, u32 table, void (*middle)(Game &, u32, u
     middle(game, address_of(combined), address_of(first_text), second_text);
 
     GT_LOCAL(u32, value, 8u);
-    func_08A6D2D4(game, &value, &combined);
+    StringObject_make(game, &value, &combined);
 
     if (object != address_of(value)) gt_core_holder_reset(game, object, value);
     gt_core_holder_destroy(game, &value);

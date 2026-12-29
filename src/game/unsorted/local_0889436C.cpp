@@ -20,9 +20,9 @@ u32 singleton_once(Game &game, u32 guard, u32 storage, u32 vtable) {
     u32 result = 0u;
     result = ((storage + 0x8000u) & 0xFFFF0000u);
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, guard)))) != 0u) return result;
-    if ((result = static_cast<u32>(func_08B6441C(game, guard))) != 0u) {
+    if ((result = static_cast<u32>(cxa_guard_acquire(game, guard))) != 0u) {
         put(game, storage, vtable);
-        return static_cast<u32>(func_08B64494(game, guard));
+        return static_cast<u32>(cxa_guard_release(game, guard));
     }
     return result;
 }
@@ -34,7 +34,7 @@ u32 singleton_once(Game &game, u32 guard, u32 storage, u32 vtable) {
 // at a time; v0 is the last word copied.
 GT_FUNCTION(0x0889436Cu, func_0889436C, Word, (Game &game, Ptr<Object_0889436C> self, Ptr<Object_0889436C_1> a1in)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0889436C_copy> node = static_cast<u32>(func_08B62344(game, 0x24u));
+    const Ptr<Object_0889436C_copy> node = static_cast<u32>(operator_new(game, 0x24u));
     node->f1C = 0u;
     self->f0 = node;
     singleton_once(game, data_08D75EC8, &g_08D75ED0, methods_08CC1DD8);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x088A78D4u, func_088A78D4, Word, (Game &game, Ptr<Object_088A78D4> 
         func_088A73E4(game, obj);
         Ptr<Object_088A5450>(obj)->f0 = methods_08CC2BE8;
     } else {
-        obj = static_cast<u32>(func_08B62344(game, 0x4D8u));
+        obj = static_cast<u32>(operator_new(game, 0x4D8u));
         func_088A7310(game, obj);
     }
     out->f0 = obj;

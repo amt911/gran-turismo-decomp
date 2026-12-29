@@ -47,14 +47,14 @@ GT_FUNCTION(0x08C07B50u, func_08C07B50, Void, (Game &game, Ptr<Object_08C07B50> 
     const Ptr<Object_08C07B50_second_target> second_target = answer + static_cast<u32>(signed_of(second_member) >> 1);
     const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->f0 + second_plain) : second_plain;
     const Ptr<u32> answer_2 = call_pointer(game, second_function, {second_target, second_member, answer}).v0;
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&local_4), answer_2);
+    String_copy(game, pointer_cast<Object_08B88F44>(&local_4), answer_2);
     func_08BE9EEC(game, address_of(local_8), &local_4);
     if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 block = local_4;
     if (block - 0xCu != &g_08D74FD0) {
-        const u32 count = func_08B60804(game, block - 4u, 0xFFFFFFFFu);
-        if (signed_of(count) <= 0) func_08B8542C(game, block - 0xCu);
+        const u32 count = exchange_and_add(game, block - 4u, 0xFFFFFFFFu);
+        if (signed_of(count) <= 0) String_free_block(game, block - 0xCu);
     }
 }
 
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08C15DB8u, func_08C15DB8, Void, (Game &game, Ptr<Object_08C15DA4> 
         func_08A1A9A0(game, address_of(self->f18));
         func_08A2A4B0(game, pointer_cast<Object_08A2A154>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 } // namespace gt::game

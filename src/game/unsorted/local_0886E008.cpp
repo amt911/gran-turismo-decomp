@@ -80,13 +80,13 @@ GT_FUNCTION(0x08930888u, func_08930888, Word, (Game &game, u32 index)) {
 // and returns 0x08937D90(...) when it succeeds, else 0.
 GT_FUNCTION(0x08932248u, func_08932248, Word, (Game &game, Ptr<Object_08932248> self)) {
     GT_FRAME(0x30u);
-    const u32 first = func_089363FC(game);
+    const u32 first = SpecDB_instance(game);
     const u32 second = func_08936578(game, first, 0u, self->f10, self->f14);
-    const Ptr<Object_089364AC> third = func_089363FC(game);
+    const Ptr<Object_089364AC> third = SpecDB_instance(game);
     const u32 sp = frame.at(0u);
     const u32 found = static_cast<u32>(func_08936544(game, third, second, 0x22u, sp));
     if (found == 0u) return 0u;
-    const Ptr<Object_08932248_again> again = func_089363FC(game);
+    const Ptr<Object_08932248_again> again = SpecDB_instance(game);
     return func_08937D90(game, again->f1EC, word(game, sp + 4u));
 }
 

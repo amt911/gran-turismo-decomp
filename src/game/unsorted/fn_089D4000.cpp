@@ -73,7 +73,7 @@ GT_FUNCTION(0x089D4D10u, func_089D4D10, Word, (Game &game, u32 phase, u32 priori
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return func_08A92114(game, &g_08CF515C, text_08CA6C64, 0x24u, 0x089D4CACu, 0x089D4E34u, 0x089D4CD0u);
+        return ClassRecord_enlist(game, &g_08CF515C, text_08CA6C64, 0x24u, 0x089D4CACu, 0x089D4E34u, 0x089D4CD0u);
     }
     return 0xFFFFu;
 }
@@ -145,7 +145,7 @@ GT_FUNCTION(0x089D50BCu, func_089D50BC, Word, (Game &game, u32 phase, u32 priori
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return func_08A92114(game, &g_08CF5178, text_08CA6CD4, 0x3Cu, 0x089D5004u, 0x089D53B0u, 0x089D5028u);
+        return ClassRecord_enlist(game, &g_08CF5178, text_08CA6CD4, 0x3Cu, 0x089D5004u, 0x089D53B0u, 0x089D5028u);
     }
     return 0xFFFFu;
 }
@@ -220,7 +220,7 @@ GT_FUNCTION(0x089D551Cu, func_089D551C, Word, (Game &game, u32 phase, u32 priori
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return func_08A92114(game, &g_08CF5194, text_08CA6D50, 0x40u, 0x089D5464u, 0x089D5A84u, 0x089D5488u);
+        return ClassRecord_enlist(game, &g_08CF5194, text_08CA6D50, 0x40u, 0x089D5464u, 0x089D5A84u, 0x089D5488u);
     }
     return 0xFFFFu;
 }
@@ -250,7 +250,7 @@ GT_FUNCTION(0x089D55E4u, func_089D55E4, Word, (Game &game, u32 out, Ptr<Object_0
     }
     GT_FRAME(0x30u);
     GT_LOCAL(u32, made, 0u);
-    func_08A76AA0(game, address_of(made));
+    Holder_make_empty(game, address_of(made));
     u32 holds = 0u;
     const u32 value = made;
     if (value != 0u) {
@@ -322,7 +322,7 @@ GT_FUNCTION(0x089D5A90u, func_089D5A90, Void, (Game &game, u32 result)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    const Ptr<Object_089D549C> object = func_08A5BC20(game, 0x40u, 4u);
+    const Ptr<Object_089D549C> object = allocate_memory(game, 0x40u, 4u);
     func_089D6378(game, pointer_cast<Object_089D5B74>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
     object->f0 = methods_08CC9758;
     object->f3C = 0u;
@@ -382,7 +382,7 @@ GT_FUNCTION(0x089D5C34u, func_089D5C34, Word, (Game &game, u32 phase, u32 priori
         return 1u;
     }
     if (priority == 0xFFFFu) {
-        return func_08A92114(game, &g_08CF51B0, text_08CA6DD4, 0x3Cu, 0x089D5B3Cu, 0x089D6608u, 0x089D5B60u);
+        return ClassRecord_enlist(game, &g_08CF51B0, text_08CA6DD4, 0x3Cu, 0x089D5B3Cu, 0x089D6608u, 0x089D5B60u);
     }
     return 0xFFFFu;
 }
@@ -415,7 +415,7 @@ GT_FUNCTION(0x089D5D48u, func_089D5D48, Word, (Game &game, u32 out, Ptr<Object_0
     }
     GT_FRAME(0x30u);
     GT_LOCAL(u32, made, 0u);
-    func_08A76AA0(game, address_of(made));
+    Holder_make_empty(game, address_of(made));
     u32 holds = 0u;
     const u32 value = made;
     if (value != 0u) {
@@ -581,7 +581,7 @@ GT_FUNCTION(0x089D66A4u, func_089D66A4, Void, (Game &game, Ptr<u32> self)) {
         GT_FRAME(0x10u);
         func_0897D548(game, self);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Easing curve: back, with overshoot f15.
@@ -1203,13 +1203,13 @@ GT_FUNCTION(0x089D7B9Cu, func_089D7B9C, Float, (Game &game, float t, float start
 
 GT_FUNCTION(0x089D7D04u, func_089D7D04, Void, (Game &game)) {
     const Ptr<Object_08B5F174> argument_value = g_08D76E0C;
-    func_08BE9B60(game, &g_08D76E04, argument_value);
+    StringTree_erase_subtree(game, &g_08D76E04, argument_value);
 }
 
 GT_FUNCTION(0x089D7D54u, func_089D7D54, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = func_08C044BC(game);
-    func_08BE9B60(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
     list->f4.f8.f0 = address_of(list->f4);

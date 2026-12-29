@@ -67,7 +67,7 @@ GT_FUNCTION(0x0884100Cu, MSpecDB_getMakerCarCodeList, Void, (Game &game, u32 out
     if (provider == 0u) gt_core_null_object_check(game);
     call_virtual(game, provider, 0xCu, {address_of(name), provider});
     const u32 labels = SpecDB_get_car_label_count(game);
-    func_08A98C1C(game, &list, labels);
+    ArrayObject_make(game, &list, labels);
     u32 collected = 0u;
     if (signed_of(labels) > 0) {
         u32 index = 0u;
@@ -96,7 +96,7 @@ GT_FUNCTION(0x0884100Cu, MSpecDB_getMakerCarCodeList, Void, (Game &game, u32 out
     }
     const Ptr<Object_0884100C_table_v2> table = list;
     if (table == 0u) gt_core_null_object_check(game);
-    func_08A76AA0(game, address_of(filler));
+    Holder_make_empty(game, address_of(filler));
     const Ptr<Object_0884100C_elements> elements = address_of(table->f14);
     const u32 end = elements->f4;
     const u32 begin = word(game, table + 0x14u);

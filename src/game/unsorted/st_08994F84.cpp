@@ -109,7 +109,7 @@ GT_FUNCTION(0x0899796Cu, func_0899796C, Word, (Game &game, Ptr<Object_089699D8> 
         for (u32 record = self + 0x164u; record >= self + 0x158u; record -= 0xCu) {
             func_08BF0F4C(game, Ptr<Object_0899796C_record>(record)->f0, Ptr<Object_0899796C_record>(record)->f4);
             const u32 current = Ptr<Object_0899796C_record>(record)->f0;
-            if (current != 0u) func_08A5BC54(game, current);
+            if (current != 0u) free_memory(game, current);
         }
     }
     const Ptr<Object_08808D54> member = self->f150.f4;

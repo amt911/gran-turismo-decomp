@@ -103,23 +103,23 @@ GT_FUNCTION(0x08ABAC94u, func_08ABAC94, Word, (Game &game, Ptr<Object_08ABAC94> 
     while (u8_at(game, container + 0x4Cu) != 0u) {
         func_08B28C44(game, base);
         for (;;) {
-            func_08B34888(game, base);
+            RecursiveLock_acquire(game, base);
             const Ptr<Object_08ABA404> node = container->f14.f2C.f4;
             if (node != 0u) {
                 const Ptr<Object_08ABA404> next = node->f4;
                 container->f14.f2C.f4 = next;
                 if (next == 0u) container->f14.f2C.f8.f0 = 0u;
             }
-            func_08B34B24(game, base);
+            RecursiveLock_release(game, base);
             if (node == 0u) break;
             const Ptr<Object_08ABAC94_map> map = node->f8;
             const u32 holder = map->f0;
             call_virtual(game, holder, 0x38u, {holder, map});
-            func_08B34888(game, base);
+            RecursiveLock_acquire(game, base);
             const u32 callback = node->f14;
             const u32 link = node->f18;
             func_08ABA914(game, node);
-            func_08B34B24(game, base);
+            RecursiveLock_release(game, base);
             if (callback != 0u) call_pointer(game, callback, {link});
         }
     }
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08AC7A98u, func_08AC7A98, Word, (Game &game, Ptr<Object_08AC7A98> 
             const u32 status = func_08AC7548(game, ring, samples, &remaining_slot[0]);
             if (status != 0u) {
                 if (status == 2u) return status;
-                func_08B2E2B8(game, 0x2710u);
+                sleep_microseconds(game, 0x2710u);
                 if ((result = func_08AC7508(game, ring)) != 0u) return result;
                 continue;
             }
@@ -233,13 +233,13 @@ GT_FUNCTION(0x08AC7A98u, func_08AC7A98, Word, (Game &game, Ptr<Object_08AC7A98> 
         while (remaining_slot[0] != 0u) {
             if (out == 0u) {
                 for (;;) {
-                    func_08B34888(game, lock);
+                    RecursiveLock_acquire(game, lock);
                     if (state->f18 == state->fC) {
                         put8(game, self + 0x594u, 1u);
                         func_08B34B2C(game, lock);
                     }
                     out = state->f10 + state->f4 * state->f14;
-                    func_08B34B24(game, lock);
+                    RecursiveLock_release(game, lock);
                     if (self->f567 == 0u || out != 0u) break;
                 }
                 if (self->f567 == 0u) break;
@@ -257,9 +257,9 @@ GT_FUNCTION(0x08AC7A98u, func_08AC7A98, Word, (Game &game, Ptr<Object_08AC7A98> 
                 if (func_08AC7508(game, ring) == 0u) continue;
                 gt_libc_memset(game, out + channels * filled * 2u, 0u, channels * (0x400u - filled) * 2u);
             }
-            func_08B34888(game, lock);
+            RecursiveLock_acquire(game, lock);
             func_08B24A8C(game, state, 1u);
-            func_08B34B24(game, lock);
+            RecursiveLock_release(game, lock);
             out = 0u;
             filled = 0u;
         }

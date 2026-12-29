@@ -39,7 +39,7 @@ GT_FUNCTION(0x08B1C764u, func_08B1C764, Void, (Game &game, Ptr<Object_08B1C500> 
         func_08B1C68C(game, object, second, 0xFFFFFFFFu, 0xFFFFFFFFu);
         func_08B34DA0(game);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Stores vtable 0x08CD9340, runs 08B1C68C(object, second, -1, -1), then 08B34DA0. `second` is the caller's a1, passed on.
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B61F9Cu, func_08B61F9C, Word, (Game &game)) {
     const Saved saved(game, frame, {{31u, 0x0u}});
     func_08B7E89C(game, 2u, text_08CB5B50, 0x1Bu);
     func_08B6459C(game);
-    func_08B61FC0(game, later_argument(game, 0u));
+    operator_delete_array(game, later_argument(game, 0u));
     return low_word_left(game);
 }
 
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08C73EFCu, func_08C73EFC, Word, (Game &game, Ptr<Object_08C73EFC> 
     GT_FRAME(0x10u);
     const Saved saved(game, frame, {{31u, 0x0u}});
     if (0x3FFFFFFCu - remaining >= count) return 0u;
-    func_08B5ADDC(game, context);
+    throw_length_error(game, context);
     return func_08C73F3C(game, later_argument(game, 0u), later_argument(game, 1u));
 }
 

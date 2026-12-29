@@ -173,12 +173,12 @@ GT_FUNCTION(0x08A235F8u, func_08A235F8, Void, (Game &game, u32 out, u32, s32 cou
 GT_FUNCTION(0x08A4AAA4u, pdistd_GetFileSystemVersion, Void, (Game &game, u32 out, s32 count, Ptr<u32> args)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 0xCu);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), table_08CAEFD4, frame.at(2u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_08CAEFD4, frame.at(2u));
     if (count > 0) {
         const u32 source = checked_object_r07(game.rt, game.ctx, *args, text_08CAED38);
         GT_LOCAL(u32, written, 8u);
         call_virtual(game, source, 0xCu, {address_of(written), source});
-        func_08B855E0(game, &text, &written);
+        String_assign(game, &text, &written);
         release_string_r07(game.rt, game.ctx, written, frame.at(1u));
     }
     const u64 number = func_08B0E9B0(game, text);

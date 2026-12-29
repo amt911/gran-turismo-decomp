@@ -38,11 +38,11 @@ GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, Ptr<Object_088FBC1C> 
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<Object_08BCCDE4> block = static_cast<u32>(func_08B62344(game, 0x548u));
+    const Ptr<Object_08BCCDE4> block = static_cast<u32>(operator_new(game, 0x548u));
     func_088FCA30(game, pointer_cast<Object_088FC794>(block), first, second, 1u);
     block->f0 = pointer_cast<Object_08BBD564_answer>(methods_08CC51A8);
     local_0 = block;
-    const Ptr<Object_08BBD564> counter = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08BBD564> counter = static_cast<u32>(operator_new(game, 0x10u));
     counter->f4 = 1u;
     counter->f0 = methods_08CC51B8;
     counter->f8 = 1u;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, Ptr<Object_088FBC1C> 
     const u32 adjustment = word(game, frame.at(0x14u));
     const u32 function = word(game, frame.at(0x10u));
     if (shared != 0u) count_up(game, shared + 4u);
-    func_08B34888(game, address_of(owner->f0));
+    RecursiveLock_acquire(game, address_of(owner->f0));
 
     if (owner->f0.f2C.f0 == 0u) {
         const Ptr<Object_088FD0F0_receiver> receiver = target + static_cast<u32>(static_cast<s32>(adjustment) >> 1);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, Ptr<Object_088FBC1C> 
     } else {
         const Ptr<Object_088FD0F0_slot> slot = owner + 0x34u;
         if (shared != 0u) count_up(game, shared + 4u);
-        const Ptr<Object_08BBD154> node = static_cast<u32>(func_08B62344(game, 0x14u));
+        const Ptr<Object_08BBD154> node = static_cast<u32>(operator_new(game, 0x14u));
         node->f0 = methods_08CC51D0;
         node->f4 = target;
         node->f8 = shared;
@@ -107,9 +107,9 @@ GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, Ptr<Object_088FBC1C> 
                 slot->f0 = node;
             }
             if (u8_at(game, &g_08D761B8) == 0u) {
-                if (static_cast<u32>(func_08B6441C(game, &g_08D761B8)) != 0u) {
+                if (static_cast<u32>(cxa_guard_acquire(game, &g_08D761B8)) != 0u) {
                     g_08D76498 = methods_08CC51E8;
-                    func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D761B8));
+                    cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D761B8));
                 }
             }
             slot->f4 = &g_08D76498;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x088FD0F0u, func_088FD0F0, Word, (Game &game, Ptr<Object_088FBC1C> 
         if (shared != 0u) release_counted(game, shared);
     }
 
-    const u32 unlocked = static_cast<u32>(func_08B34B24(game, address_of(owner->f0)));
+    const u32 unlocked = static_cast<u32>(RecursiveLock_release(game, address_of(owner->f0)));
     if (shared != 0u) {
         release_counted(game, shared);
         return release_counted(game, shared);

@@ -55,7 +55,7 @@ GT_FUNCTION(0x08AE3568u, func_08AE3568, DoubleWord, (Game &game, Ptr<Object_08AE
 // clears the words at +0x84..+0x90, calls 0x08B1AFB8(self+0x98), then tail-calls 0x08B1AFF4(self+0x98, 0, 0x411A, 0).
 GT_FUNCTION(0x08B1BFD8u, func_08B1BFD8, Void, (Game &game, Ptr<Object_08B1BFD8> self)) {
     GT_FRAME(0x10u);
-    func_08B28DCC(game, address_of(self->f0));
+    LightMutex_create(game, address_of(self->f0));
     func_08B1BB00(game, self + 0x28u);
     func_08B1BC10(game, self + 0x78u);
     put(game, self + 0x84u, 0u);
@@ -71,12 +71,12 @@ GT_FUNCTION(0x08B1BFD8u, func_08B1BFD8, Void, (Game &game, Ptr<Object_08B1BFD8> 
 // at +0 and +4, the 0x08B88F44(record+0xC, source+8) copy, and the word at source+0xC into record+0x10.
 GT_FUNCTION(0x08C2BB2Cu, func_08C2BB2C, Void, (Game &game, Ptr<Object_08C2BB2C> record, Ptr<u32> extra, Ptr<Object_08C2BB2C_2> source)) {
     GT_FRAME(0x10u);
-    func_08A6972C(game, address_of(record->f0), extra);
+    Symbol_copy(game, address_of(record->f0), extra);
     const u32 first = source->f0;
     const u32 second = source->f4;
     record->f4 = first;
     record->f8 = second;
-    func_08B88F44(game, record + 0xCu, address_of(source->f8));
+    String_copy(game, record + 0xCu, address_of(source->f8));
     const u32 tail_word = source->fC;
     put(game, record + 0x10u, tail_word);
 }

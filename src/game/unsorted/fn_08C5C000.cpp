@@ -510,7 +510,7 @@ GT_FUNCTION(0x08C5FB50u, func_08C5FB50, Void, (Game &game, Ptr<Object_08C5F8A8> 
             func_08B5C280(game, address_of(self->f0));
         }
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace gt::game

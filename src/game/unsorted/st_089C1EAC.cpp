@@ -121,7 +121,7 @@ GT_FUNCTION(0x089C6BD8u, func_089C6BD8, Word, (Game &game, Ptr<Object_089771F4> 
     const u32 half = u16_at(game, frame.at(0x24u));
     const u32 answer = call_virtual(game, &g_08D691B4, 0x10u, {&g_08D691B4, last, to, source_end}).v0;
     const u32 text = call_pointer(game, answer, {half, frame.at(0x1u), 0x20u}).v0;
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(object), text != 0u ? text : table_08C8CC2C.address, frame.at(0u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(object), text != 0u ? text : table_08C8CC2C.address, frame.at(0u));
     return object;
 }
 
@@ -152,11 +152,11 @@ GT_FUNCTION(0x089FAFD4u, func_089FAFD4, Void, (Game &game, u32 slot, Ptr<u32> na
     const u32 extra = record->f10;
     put(game, frame.at(0x50u), extra);
     if (element != frame.at(0x40u)) {
-        func_089641C4(game, element, frame.at(0x40u));
+        Vector4_assign(game, element, frame.at(0x40u));
         element->f10 = word(game, frame.at(0x50u));
     }
     const Ptr<Object_0896BF44> tree = func_089F9E54(game);
-    func_08B88F44(game, frame.at(0xCu), name);
+    String_copy(game, frame.at(0xCu), name);
     put(game, frame.at(0x10u), slot);
     const u64 both = func_08C0DEF8(game, tree, frame.at(0xCu));
     const u32 node = static_cast<u32>(both);
@@ -168,8 +168,8 @@ GT_FUNCTION(0x089FAFD4u, func_089FAFD4, Void, (Game &game, u32 slot, Ptr<u32> na
     put(game, frame.at(0x60u), node);
     local_8 = flag;
     if (text - 0xCu != &g_08D74FD0) {
-        const s32 references = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (references <= 0) func_08B8542C(game, text - 0xCu);
+        const s32 references = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (references <= 0) String_free_block(game, text - 0xCu);
     }
 }
 

@@ -27,7 +27,7 @@ GT_FUNCTION(0x08B8D3B4u, func_08B8D3B4, Void, (Game &game, Ptr<u32>, Ptr<Object_
         GT_FRAME(0x10u);
         func_08931C38(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Null-checked destructor-style thunk: if object (a1) is non-null, calls 0x088D435C(object) in a 0x10 frame, then
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B8DB00u, func_08B8DB00, Void, (Game &game, Ptr<u32>, u32 object)
         GT_FRAME(0x10u);
         func_088D435C(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Null-checked destructor-style thunk: if object (a1) is non-null, calls 0x08893CC0(object) in a 0x10 frame, then
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B8DBFCu, func_08B8DBFC, Void, (Game &game, Ptr<u32>, u32 object)
         GT_FRAME(0x10u);
         func_08893CC0(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Null-checked destructor-style thunk: if object (a1) is non-null, calls 0x08894028(object) in a 0x10 frame, then
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B8DCF8u, func_08B8DCF8, Void, (Game &game, Ptr<u32>, u32 object)
         GT_FRAME(0x10u);
         func_08894028(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Null-checked destructor-style thunk: if object (a1) is non-null, calls 0x088D5CF0(object) in a 0x10 frame, then
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08B8DDF4u, func_08B8DDF4, Void, (Game &game, Ptr<Object_08B8DDF4>,
         GT_FRAME(0x10u);
         func_088D5CF0(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Null-checked destructor-style thunk: if object (a1) is non-null, calls 0x088978B4(object) in a 0x10 frame, then
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B8DEF0u, func_08B8DEF0, Void, (Game &game, Ptr<u32>, Ptr<Object_
         GT_FRAME(0x10u);
         func_088978B4(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Stores vtable 0x08CBEDF8 at [self], calls the virtual at slot +4 of the child at self+0x38 when non-null, then
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08B8E160u, func_08B8E160, Void, (Game &game, Ptr<Object_08B859C4_1
         GT_FRAME(0x10u);
         func_088A7548(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Null-checked destructor-style thunk: if object (a1) is non-null, calls 0x088A5160(object) in a 0x10 frame, then
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08B8E25Cu, func_08B8E25C, Void, (Game &game, Ptr<u32>, Ptr<Object_
         GT_FRAME(0x10u);
         func_088A5160(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Null-checked destructor-style thunk: if object (a1) is non-null, calls 0x0890AFC0(object) in a 0x10 frame, then
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08B8E67Cu, func_08B8E67C, Void, (Game &game, Ptr<u32>, Ptr<Object_
         GT_FRAME(0x10u);
         func_0890AFC0(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 } // namespace gt::game

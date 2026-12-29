@@ -20,7 +20,7 @@ u32 ios_of(Game &game, u32 stream) { return stream + word(game, word(game, strea
 
 void set_bad(Game &game, u32 stream) {
     const u32 ios = ios_of(game, stream);
-    (void)func_08C54CFC(game, ios, word(game, ios + 0x14u) | 1u);
+    (void)Ios_clear(game, ios, word(game, ios + 0x14u) | 1u);
 }
 
 // A frame of a size known only at run time, kept until the end of the body.

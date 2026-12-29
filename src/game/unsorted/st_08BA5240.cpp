@@ -79,7 +79,7 @@ GT_FUNCTION(0x08BA542Cu, func_08BA542C, Void, (Game &game, Ptr<u32>, Ptr<Object_
         GT_FRAME(0x10u);
         func_088829A0(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Sets the object's two vtable pointers (thunk for the base at -4).

@@ -26,9 +26,9 @@ u32 stride_280(u32 i) {
 
 void init_static_float(Game &game, u32 guard, u32 value_address, u32 value_bits) {
     if (s8_at(game, guard) != 0) return;
-    if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
+    if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) return;
     put(game, value_address, value_bits);
-    func_08B64494(game, guard);
+    cxa_guard_release(game, guard);
 }
 
 void add_reference(Runtime &rt, u32 control) {
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08B8F81Cu, func_08B8F81C, Void, (Game &game, Ptr<Object_08B8F81C> 
         // Full: grow.
         const Ptr<Object_08B8F680> begin = vector->f0;
         const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 4);
-        if (size == kMaxRecords) func_08B5ADDC(game, text_08C9F5E8);
+        if (size == kMaxRecords) throw_length_error(game, text_08C9F5E8);
         u32 capacity = 1u;
         Ptr<Object_08B8F680> buffer = 0u;
         bool allocate = true;

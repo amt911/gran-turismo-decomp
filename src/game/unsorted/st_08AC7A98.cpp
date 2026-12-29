@@ -27,9 +27,9 @@ using namespace structured;
 static u32 read_locked_word_107(Game &game, u32 self, u32 offset) {
     const u32 lock = self + 0x60u;
     GT_FRAME(0x10u);
-    func_08B34888(game, lock);
+    RecursiveLock_acquire(game, lock);
     const u32 value = word(game, self + offset);
-    func_08B34B24(game, lock);
+    RecursiveLock_release(game, lock);
     return value;
 }
 
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08AC899Cu, func_08AC899C, Void, (Game &game, u32 id, u32 value)) {
         if (value != 0xFFFFu) return;
         {
             GT_FRAME(0x10u);
-            func_08B28DCC(game, &g_08CFFF6C);
+            LightMutex_create(game, &g_08CFFF6C);
             func_08B2EE10(game, &g_08CFFF58, 2u, 0x300u);
             func_08B2EE10(game, &g_08CFFF44, 2u, 0x301u);
             func_08B2EE10(game, &g_08CFFF30, 2u, 0x302u);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08AC899Cu, func_08AC899C, Void, (Game &game, u32 id, u32 value)) {
         func_08AD454C(game, pointer_cast<Object_08AD454C>(&g_08CFFE40));
     } else if (id != 0u) {
     } else {
-        if (value == 0xFFFFu) func_08B28DC4(game, &g_08CFFF6C);
+        if (value == 0xFFFFu) LightMutex_delete_mutex(game, &g_08CFFF6C);
     }
 }
 
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08AC9B54u, func_08AC9B54, Word, (Game &game, Ptr<Object_08AC9294> 
     }
     const Ptr<Object_08ADB33C> new_low = key->f0;
     const Ptr<Object_08AC9240> record = func_08AC99F4(game, new_low, static_cast<u32>(signed_of(new_low) >> 31));
-    const Ptr<Object_08AD5358> block = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08AD5358> block = static_cast<u32>(operator_new(game, 0x14u));
     func_08AD5590(game, block);
     if (func_08AD5524(game, block, key) == 0u) {
         if (block != 0u) call_virtual(game, block, 4u, {block});
@@ -156,11 +156,11 @@ GT_FUNCTION(0x08ACBC10u, func_08ACBC10, Word, (Game &game, Ptr<Object_08ACB788> 
     const Ptr<Object_08ACD404_1> lock = address_of(self->fA8);
     {
         GT_FRAME(0x10u);
-        func_08B34888(game, lock);
+        RecursiveLock_acquire(game, lock);
         while (self->fA4 != 0u) func_08B34B2C(game, lock);
         call_virtual(game, self, 0x20u, {self});
     }
-    return static_cast<u32>(func_08B34B24(game, lock));
+    return static_cast<u32>(RecursiveLock_release(game, lock));
 }
 
 // When the mode at 0x08D69170 allows it and the 0x44-byte request of a0 builds, adds the 8 bytes at a1 and the value a2
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08ACBD20u, func_08ACBD20, Word, (Game &game, Ptr<Object_08ACB910> 
     put(game, frame.at(0x8u), 0u);
     put(game, copy, 0u);
     put(game, frame.at(0x4u), 0u);
-    if (data != 0u) func_08B7C830(game, copy, data, 8u);
+    if (data != 0u) libc_strncpy(game, copy, data, 8u);
     put(game, frame.at(0x8u), extra);
     request.f0[3].f4 = copy;
     return func_08ACBC78(game, self, &request);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08ACC704u, func_08ACC704, Void, (Game &game, Ptr<Object_08ACB30C> 
     const Ptr<Object_08ACC704_block> block = self + 0x98u;
     {
         GT_FRAME(0x30u);
-        func_08B34888(game, lock);
+        RecursiveLock_acquire(game, lock);
         func_08ACC640(game, self);
         self->f60.f2C.f8.f0 = 0xFFFFFFFFu;
         self->f60.f2C.f4 = 0u;
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08ACC704u, func_08ACC704, Void, (Game &game, Ptr<Object_08ACB30C> 
         block->f38 = fourth;
         block->f34 = mode;
         if (mode == 1u) {
-            func_08B7C830(game, address_of(block->f3C), source, 0x200u);
+            libc_strncpy(game, address_of(block->f3C), source, 0x200u);
             block->f23B = 0u;
         }
         block->f284 = 0u;
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08ACC704u, func_08ACC704, Void, (Game &game, Ptr<Object_08ACB30C> 
         call_virtual(game, self, 0x1Cu, {self});
         put8(game, self + 0x8Cu, 1u);
     }
-    func_08B34B24(game, lock);
+    RecursiveLock_release(game, lock);
 }
 
 // Gives the word at +0x94 of the object a0, read under its lock at +0x60.
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08ACCFF8u, func_08ACCFF8, Word, (Game &game, Ptr<Object_08ACCB50> 
     }
     const Ptr<Object_08ACD404_1> lock = row + 0x334u;
     const Ptr<Object_08B242AC> list = lock->fAC;
-    func_08B34888(game, lock);
+    RecursiveLock_acquire(game, lock);
     const u32 count = list->fC;
     Ptr<Object_08ACCFF8_result> found = 0u;
     if (count != 0u) {
@@ -276,7 +276,7 @@ GT_FUNCTION(0x08ACCFF8u, func_08ACCFF8, Word, (Game &game, Ptr<Object_08ACCB50> 
             func_08B34C1C(game, lock);
         }
     }
-    func_08B34B24(game, lock);
+    RecursiveLock_release(game, lock);
     return found;
 }
 

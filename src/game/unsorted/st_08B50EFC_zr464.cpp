@@ -63,12 +63,12 @@ GT_FUNCTION(0x08B5C7D0u, func_08B5C7D0, Word, (Game &game, Ptr<Object_08B5C7D0> 
         equal = difference < 1u ? 1u : 0u;
         // Release the two temporaries, except the shared representation at 0x08D77498.
         if (second - 0xCu != &g_08D77498) {
-            if (signed_of(func_08B60804(game, second - 4u, 0xFFFFFFFFu)) <= 0)
+            if (signed_of(exchange_and_add(game, second - 4u, 0xFFFFFFFFu)) <= 0)
                 func_08C74884(game, second - 0xCu);
             first = word(game, frame.at(0x8u));
         }
         if (first - 0xCu != &g_08D77498) {
-            if (signed_of(func_08B60804(game, first - 4u, 0xFFFFFFFFu)) <= 0)
+            if (signed_of(exchange_and_add(game, first - 4u, 0xFFFFFFFFu)) <= 0)
                 func_08C74884(game, first - 0xCu);
         }
     }

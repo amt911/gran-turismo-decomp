@@ -115,7 +115,7 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
         GT_LOCAL(u32, temporary, 0x10u);
         func_08A696E4(game, &temporary);
         func_08A6A23C(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&temporary));
-        func_08A69D68(game, &temporary);
+        Symbol_release(game, &temporary);
         return;
     }
     const u32 search = func_08A7BDBC(game, self);
@@ -136,11 +136,11 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
         GT_LOCAL(Object_08A6A23C_1, temporary, 0u);
         func_08A69654(game, pointer_cast<Object_08A69654>(&temporary), argument_value);
         func_08A6A23C(game, self + 0x58u, &temporary);
-        func_08A69D68(game, pointer_cast<u32>(&temporary));
+        Symbol_release(game, pointer_cast<u32>(&temporary));
         gt_core_holder_destroy(game, &key.f0);
         return;
     }
-    func_08A6972C(game, &stored, self + 0x58u);
+    Symbol_copy(game, &stored, self + 0x58u);
     func_08A69654(game, &wanted, argument_value);
     func_08A5D438(game, &probe);
     func_08A7D5FC(game, cache, address_of(probe), &stored);
@@ -151,18 +151,18 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
     } else {
         GT_LOCAL(u32, value, 0x24u);
         GT_LOCAL(u32, slot, 0xCu);
-        func_08A76AA0(game, address_of(value));
+        Holder_make_empty(game, address_of(value));
         const u32 found = probe;
         if (found == 0u) (void)gt_core_null_object_check(game);
         const u32 method = word(game, word(game, found) + 0x1Cu);
-        func_08A76AA0(game, address_of(slot));
+        Holder_make_empty(game, address_of(slot));
         call_address(game, method, {found, address_of(value), address_of(slot)});  // a0 = the object, a1 / a2 the holders
         gt_core_holder_destroy(game, &slot);
         if (value != self) {
             GT_LOCAL(u32, inserted, 4u);
             func_08A7F5FC(game, &inserted, cache, &wanted.f0);
             func_08A6A23C(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&inserted));
-            func_08A69D68(game, &inserted);
+            Symbol_release(game, &inserted);
             func_08A7E6E0(game, cache, self + 0x58u, &key);
         } else if (stored != wanted.f0) {
             GT_LOCAL(u32, inserted, 8u);
@@ -170,15 +170,15 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
             func_08A7DE18(game, cache, address_of(stored));
             func_08A7F5FC(game, &inserted, cache, &wanted.f0);
             func_08A6A23C(game, self + 0x58u, pointer_cast<Object_08A6A23C_1>(&inserted));
-            func_08A69D68(game, &inserted);
+            Symbol_release(game, &inserted);
             func_08A7E6E0(game, cache, self + 0x58u, &key);
             gt_core_object_release(game, self);
         }
         gt_core_holder_destroy(game, &value);
     }
     gt_core_holder_destroy(game, &probe);
-    func_08A69D68(game, &wanted.f0);
-    func_08A69D68(game, &stored);
+    Symbol_release(game, &wanted.f0);
+    Symbol_release(game, &stored);
     gt_core_holder_destroy(game, &key.f0);
 }
 
@@ -199,7 +199,7 @@ u32 image_shape_floats(Game &game, u32 out, u32 source, u32 mode, u32 holder_poi
     func_089DB3B4(game, address_of(shape_slot), source);  // source is the caller's, never set here
       // the asm's v0 = 1 before the mode test
     if (mode == 0u) {
-        func_08A98C1C(game, frame.at(0x20u), 4u);
+        ArrayObject_make(game, frame.at(0x20u), 4u);
         u32 shape = shape_slot;
         if (shape == 0u) (void)gt_core_null_object_check(game);
         const u32 floats = func_089DA904(game, shape);
@@ -321,7 +321,7 @@ u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 p
 }
 
 u32 allocate_node(Game &game, u32 size) {
-    return static_cast<u32>(func_08B62344(game, size));
+    return static_cast<u32>(operator_new(game, size));
 }
 
 u32 make_word_leaf(Game &game, u32 vtable, u32 value) {

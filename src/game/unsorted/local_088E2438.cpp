@@ -20,7 +20,7 @@ using namespace structured;
 namespace {
 
 u32 make(Game &game, u32 size, u32 constructor) {
-    const u32 object = static_cast<u32>(func_08B62344(game, size));
+    const u32 object = static_cast<u32>(operator_new(game, size));
     call_address(game, constructor, {object});
     return object;
 }
@@ -57,8 +57,8 @@ void construct(Game &game, u32 self, u32 owner) {
     b(0x45u, 0u);
     for (const u32 offset : {0x48u, 0x4Cu, 0x98u, 0xB0u, 0xC0u}) w(offset, 0u);
     w(0xC4u, 0u);
-    func_08B28DCC(game, self + 0xC8u);
-    func_08B28DCC(game, self + 0xF0u);
+    LightMutex_create(game, self + 0xC8u);
+    LightMutex_create(game, self + 0xF0u);
     for (const u32 offset : {0x118u, 0x11Cu, 0x124u, 0x128u, 0x12Cu, 0x130u, 0x134u, 0x138u, 0x13Cu, 0x140u, 0x144u,
                              0x148u, 0x14Cu, 0x150u})
         w(offset, 0u);
@@ -71,10 +71,10 @@ void construct(Game &game, u32 self, u32 owner) {
     for (u32 offset = 0x5B4u; offset <= 0x5C1u; ++offset) b(offset, 0u);
     for (const u32 offset : {0x5C4u, 0x5C8u, 0x5CCu, 0x5D0u, 0x5D4u, 0x5DCu}) w(offset, 0u);
     w(0x5E4u, 0u);
-    func_08B28DCC(game, self + 0x5E8u);
+    LightMutex_create(game, self + 0x5E8u);
 
     // The 0x314-byte member (0x088D29B0) at +0x610.
-    const u32 member = static_cast<u32>(func_08B62344(game, 0x314u));
+    const u32 member = static_cast<u32>(operator_new(game, 0x314u));
     func_088D29B0(game, member);
     w(0x610u, member);
 
@@ -82,9 +82,9 @@ void construct(Game &game, u32 self, u32 owner) {
     constexpr u32 kGuard = &g_08D75FE8;
     constexpr u32 kStatic = &g_08D75FF0;
     if (s8_at(game, kGuard) == 0) {
-        if (static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, kGuard)) != 0u) {
             put(game, kStatic, methods_08CC3748);
-            func_08B64494(game, kGuard);
+            cxa_guard_release(game, kGuard);
         }
     }
     w(0x614u, kStatic);
@@ -108,7 +108,7 @@ void construct(Game &game, u32 self, u32 owner) {
     w(0x6B4u, 0u);
     w(0x6B8u, 0u);
     w(0x6C8u, 0u);
-    func_08B28D34(game, self + 0x6CCu);
+    RecursiveLock_reset(game, self + 0x6CCu);
     b(0x6F8u, 1u);
     for (const u32 offset : {0x704u, 0x70Cu, 0x714u, 0x700u, 0x708u, 0x710u}) w(offset, 0u);
     func_08B1A5B4(game, self + 0x718u);
@@ -118,55 +118,55 @@ void construct(Game &game, u32 self, u32 owner) {
     w(0x18u, make(game, 0x8u, 0x088FDF8Cu));
 
     // Four 0x2F8-byte items behind an 8-byte header holding their count.
-    const u32 items_block = static_cast<u32>(func_08B6461C(game, 0xBE8u));
+    const u32 items_block = static_cast<u32>(operator_new_array(game, 0xBE8u));
     const u32 items = items_block + 8u;
     put(game, items_block + 4u, 4u);
     for (u32 index = 0; index < 4u; ++index) (void)func_088E90F0(game, items + index * 0x2F8u);
     w(0xC0u, items);
 
-    const u32 block = static_cast<u32>(func_08B6461C(game, 0x10u));
+    const u32 block = static_cast<u32>(operator_new_array(game, 0x10u));
     w(0x12Cu, block);
-    const u32 table = static_cast<u32>(func_08B62344(game, 0x120u));
+    const u32 table = static_cast<u32>(operator_new(game, 0x120u));
     w(0x130u, table);
     gt_libc_memset(game, table, 0u, 0x120u);
 
     // Three 8-byte halfword records, then the 0x20-byte one cleared with memset.
     for (const u32 offset : {0x138u, 0x140u, 0x13Cu}) {
-        const u32 record = static_cast<u32>(func_08B6461C(game, 8u));
+        const u32 record = static_cast<u32>(operator_new_array(game, 8u));
         w(offset, record);
         put16(game, record + 6u, 0u);
         put16(game, record + 0u, 0u);
         put16(game, record + 2u, 0u);
         put16(game, record + 4u, 0u);
     }
-    const u32 flags = static_cast<u32>(func_08B6461C(game, 0x20u));
+    const u32 flags = static_cast<u32>(operator_new_array(game, 0x20u));
     w(0x598u, flags);
     gt_libc_memset(game, flags, 0u, 0x20u);
 
     w(0x154u, make(game, 0x8u, 0x088F5670u));
     {
-        const u32 object = static_cast<u32>(func_08B62344(game, 4u));
+        const u32 object = static_cast<u32>(operator_new(game, 4u));
         func_088D2BC0(game, object, self);
         w(0x61Cu, object);
     }
     {
-        const u32 object = static_cast<u32>(func_08B62344(game, 8u));
+        const u32 object = static_cast<u32>(operator_new(game, 8u));
         func_088D2A68(game, object, self, word(game, self + 0x18u));
         w(0x620u, object);
     }
     w(0x62Cu, make(game, 0x15Cu, 0x088CEE6Cu));
     {
-        const u32 object = static_cast<u32>(func_08B62344(game, 0x80u));
+        const u32 object = static_cast<u32>(operator_new(game, 0x80u));
         func_088E7730(game, object);
         w(0x634u, object);
     }
-    const u32 buffer = static_cast<u32>(func_08B6461C(game, 0x340u));
+    const u32 buffer = static_cast<u32>(operator_new_array(game, 0x340u));
     w(0x644u, buffer);
     gt_libc_memset(game, buffer, 0u, 0x340u);
 
-    const u32 slots = static_cast<u32>(func_08B6461C(game, 0xE0u));
+    const u32 slots = static_cast<u32>(operator_new_array(game, 0xE0u));
     w(0x77Cu, slots);
-    const u32 words = static_cast<u32>(func_08B6461C(game, 0x20u));
+    const u32 words = static_cast<u32>(operator_new_array(game, 0x20u));
     w(0x780u, words);
     for (u32 index = 0; index < 4u; ++index) {
         put(game, word(game, self + 0x77Cu) + index * 0x38u + 0x20u, 0xFFFFFFFFu);

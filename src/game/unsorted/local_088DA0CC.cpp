@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AAEAACu, func_08AAEAAC, Word, (Game &game, Ptr<Object_08AAE288> 
     object->f0 = methods_08CD5618;
     func_08C2ADCC(game, object->f3C.f0, object->f3C.f4, frame.at(0u));
     const u32 begin = object->f3C.f0;
-    if (begin != 0u) func_08A5BC54(game, begin);
+    if (begin != 0u) free_memory(game, begin);
     func_08C2AE10(game, address_of(object->f24), object->f24.f8);
     return func_08AAE904(game, pointer_cast<Object_08AAE250>(object));
 }
@@ -90,15 +90,15 @@ GT_FUNCTION(0x08B2B55Cu, func_08B2B55C, Word, (Game &game, u32 count, u32 size))
     return block;
 }
 
-// For each pointer in [first, last): unless pointer-0xC is 0x08D75298, adds -1 through func_08B60804(pointer-4) and, when the answer
-// is not positive, calls func_08B93554(pointer-0xC).
+// For each pointer in [first, last): unless pointer-0xC is 0x08D75298, adds -1 through exchange_and_add(pointer-4) and, when the answer
+// is not positive, calls free_memory_3(pointer-0xC).
 GT_FUNCTION(0x08B9688Cu, func_08B9688C, Void, (Game &game, Ptr<u32> first, Ptr<Object_088B0AA0> last)) {
     GT_FRAME(0x30u);
     for (Ptr<u32> entry = first; entry != last; ++entry) {
         const u32 text = *entry;
         const u32 object = text - 0xCu;
         if (object == data_08D75298) continue;
-        if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B93554(game, object);
+        if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, object);
     }
 }
 

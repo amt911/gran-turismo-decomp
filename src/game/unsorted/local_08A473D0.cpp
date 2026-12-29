@@ -34,9 +34,9 @@ void append_byte(Game &game, u32 slot, u32 value) {
 void release_string(Game &game, u32 slot) {
     const u32 data = word(game, slot);
     if (data - 0xCu == &g_08D74FD0) return;
-    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+    const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(references) > 0) return;
-    func_08B8542C(game, data - 0xCu);
+    String_free_block(game, data - 0xCu);
 }
 
 } // namespace
@@ -63,14 +63,14 @@ GT_FUNCTION(0x08A473D0u, func_08A473D0, Void, (Game &game, u32 destination, Ptr<
                 append_byte(game, frame.at(0x10u), character == 0x2E ? 0x2Cu : static_cast<u32>(character));
             }
         }
-        func_08B85EB8(game, frame.at(0x08u), word(game, frame.at(0x10u)), frame.at(0x03u));
+        String_from_text(game, frame.at(0x08u), word(game, frame.at(0x10u)), frame.at(0x03u));
         release_string(game, frame.at(0x10u));
-        func_08B855E0(game, frame.at(0x0Cu), frame.at(0x08u));
+        String_assign(game, frame.at(0x0Cu), frame.at(0x08u));
         release_string(game, frame.at(0x08u));
     } else {
-        func_08B855E0(game, frame.at(0x0Cu), source);
+        String_assign(game, frame.at(0x0Cu), source);
     }
-    func_08B85EB8(game, destination, word(game, frame.at(0x0Cu)), frame.at(0x04u));
+    String_from_text(game, destination, word(game, frame.at(0x0Cu)), frame.at(0x04u));
     release_string(game, frame.at(0x0Cu));
 }
 

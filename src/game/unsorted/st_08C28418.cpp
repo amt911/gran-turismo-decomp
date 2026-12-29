@@ -70,8 +70,8 @@ GT_FUNCTION(0x08C2AE10u, func_08C2AE10, Void, (Game &game, Ptr<Object_08C2AE10> 
         func_08C2AE10(game, self, node->fC);
         const Ptr<Object_08C2AE10_1> next = node->f8;
         gt_core_holder_destroy(game, node + 0x14u);
-        func_08A69D68(game, address_of(node->f10));
-        func_08A5BC54(game, node);
+        Symbol_release(game, address_of(node->f10));
+        free_memory(game, node);
         node = next;
     }
 }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08C2AF5Cu, func_08C2AF5C, Void, (Game &game, Ptr<Object_08C2AF5C> 
     while (node != sentinel) {
         const Ptr<Object_08C2AF5C_next> next = node->f0;
         gt_core_holder_destroy(game, address_of(node->f8));
-        func_08A5BC54(game, node);
+        free_memory(game, node);
         node = next;
     }
 }
@@ -98,11 +98,11 @@ GT_FUNCTION(0x08C2BA70u, func_08C2BA70, Void, (Game &game, u32 self, Ptr<Object_
         const Ptr<Object_08B5F174> next = node->f8.f0;
         const u32 representation = characters - 0xCu;
         if (representation != &g_08D74FD0) {
-            const s32 uses_before = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
-            if (uses_before <= 0) func_08B8542C(game, representation);
+            const s32 uses_before = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
+            if (uses_before <= 0) String_free_block(game, representation);
         }
-        func_08A69D68(game, node + 0x10u);
-        func_08A5BC54(game, node);
+        Symbol_release(game, node + 0x10u);
+        free_memory(game, node);
         node = next;
     }
 }
@@ -128,10 +128,10 @@ GT_FUNCTION(0x08C2C2F0u, func_08C2C2F0, Void, (Game &game, u32 record, u32 count
     GT_FRAME(0x20u);
     for (u32 index = 0u; index != count; ++index, record += 0xCu) {
         if (record == 0u) continue;
-        func_08A6972C(game, record, address_of(source->f0));
+        Symbol_copy(game, record, address_of(source->f0));
         const u32 value = source->f4;
         put(game, record + 4u, value);
-        func_08A76ABC(game, record + 8u, source + 8u);
+        Holder_copy_3(game, record + 8u, source + 8u);
     }
 }
 
@@ -141,10 +141,10 @@ GT_FUNCTION(0x08C2C3F0u, func_08C2C3F0, Void, (Game &game, u32 record, u32 count
     GT_FRAME(0x20u);
     for (u32 index = 0u; index != count; ++index, record += 0xCu) {
         if (record == 0u) continue;
-        func_08A6972C(game, record, address_of(source->f0));
+        Symbol_copy(game, record, address_of(source->f0));
         const u32 value = source->f4;
         put(game, record + 4u, value);
-        func_08A76ABC(game, record + 8u, source + 8u);
+        Holder_copy_3(game, record + 8u, source + 8u);
     }
 }
 

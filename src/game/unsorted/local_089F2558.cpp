@@ -22,7 +22,7 @@ u32 string_of_object_getter(Game &game, u32 target, u32 source, u32 producer, u3
     object = object_slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = call_address(game, getter, {object}).v0;
-    func_08A6D2D4(game, &string_slot, value);
+    StringObject_make(game, &string_slot, value);
     if (target != address_of(string_slot)) gt_core_holder_reset(game, target, string_slot);
     gt_core_holder_destroy(game, &string_slot);
     return gt_core_holder_destroy(game, &object_slot);

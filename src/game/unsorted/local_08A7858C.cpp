@@ -82,8 +82,8 @@ GT_FUNCTION(0x08A7858Cu, func_08A7858C, Word, (Game &game, u32 out, Ptr<u32> hol
         return 1u;
     }
     const u32 operands = frame.at(0xCu);
-    func_08A76AA0(game, operands);
-    func_08A76AA0(game, operands + 4u);
+    Holder_make_empty(game, operands);
+    Holder_make_empty(game, operands + 4u);
     object = second_operand->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x68u, {frame.at(0u), object, arg});

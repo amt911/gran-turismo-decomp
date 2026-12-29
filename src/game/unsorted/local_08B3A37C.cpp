@@ -28,9 +28,9 @@ void release_string(Game &game, u32 chars, u32 frame_address) {
     constexpr u32 kStringEmpty = &g_08D74FD0;
     const u32 rep = chars - 0xCu;
     if (rep == kStringEmpty) return;
-    const u32 count = func_08B60804(game, chars - 4u, 0xFFFFFFFFu);
+    const u32 count = exchange_and_add(game, chars - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(count) > 0) return;
-    func_08B8542C(game, rep);
+    String_free_block(game, rep);
 }
 
 } // namespace
@@ -49,9 +49,9 @@ GT_FUNCTION(0x08B3A37Cu, func_08B3A37C, Word, (Game &game, Ptr<Object_08B3A37C> 
 }
 
 // func_08C338D4(map, key): map operator[] for a string key. func_08C31D6C() answers the lower bound node; when it is not the header (map + 4) and the key does not compare below that node's key
-// (func_08B36170 on the lengths' minimum, the length difference breaking a tie) the answer is node + 0x14. Otherwise a temporary key string (func_08B88F44(&temp, key), value word 0) is
+// (func_08B36170 on the lengths' minimum, the length difference breaking a tie) the answer is node + 0x14. Otherwise a temporary key string (String_copy(&temp, key), value word 0) is
 // inserted by func_08C335FC(map, node, &temp), the temporary is released and the answer is the new node + 0x14.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty temporary string (release_string returns at once) and a release that frees the string (func_08B60804 answering 0 or less: func_08B8542C(rep, &frame)).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty temporary string (release_string returns at once) and a release that frees the string (exchange_and_add answering 0 or less: String_free_block(rep, &frame)).
 GT_FUNCTION(0x08C338D4u, func_08C338D4, Word, (Game &game, Ptr<Object_0896BF44> map, Ptr<u32> key)) {
     GT_FRAME(0x40u);
     const u32 temp = frame.at(0xCu);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08C338D4u, func_08C338D4, Word, (Game &game, Ptr<Object_0896BF44> 
             return found + 0x14u;
         }
     }
-    func_08B88F44(game, temp, key);
+    String_copy(game, temp, key);
     put(game, frame.at(0x10u), 0u);
     node = func_08C335FC(game, map, found, temp);
     release_string(game, word(game, temp), frame.at(0u));

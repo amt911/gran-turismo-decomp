@@ -98,12 +98,12 @@ GT_FUNCTION(0x088223A4u, func_088223A4, Word, (Game &game, Ptr<Object_088223A4> 
     GT_LOCAL(Object_08A69B3C, local_38, 0x38u);
     GT_LOCAL(u32, local_78, 0x78u);
 
-    func_08A69B3C(game, &local_38, text_08C99750);
-    const Ptr<Object_08A530B8> root = func_08A5BC20(game, 0x5Cu, 4u);
+    Symbol_from_text(game, &local_38, text_08C99750);
+    const Ptr<Object_08A530B8> root = allocate_memory(game, 0x5Cu, 4u);
     func_08A54F3C(game, root, address_of(local_38), 0xA8u);
     put(game, frame.at(0x3Cu), root);
-    func_08A52AB0(game, address_of(local_78), frame.at(0x3Cu));
-    func_08A69D68(game, &local_38.f0);
+    Holder_copy_6(game, address_of(local_78), frame.at(0x3Cu));
+    Symbol_release(game, &local_38.f0);
 
     static constexpr WidgetSpec kWidgets[7] = {
         {0x74u, text_08C99760, 0x30u, text_08C99768, 0x34u, 0x70u, 0x3Cu, methods_08CB8288, 0xFFFFFFFFu, 0u},
@@ -118,18 +118,18 @@ GT_FUNCTION(0x088223A4u, func_088223A4, Word, (Game &game, Ptr<Object_088223A4> 
         const WidgetSpec &spec = kWidgets[item];
         const Ptr<Object_0881B068> parent = local_78;
         if (parent == 0u) (void)gt_core_null_object_check(game);
-        func_08A69B3C(game, frame.at(spec.name_slot), spec.name_text);
-        const Ptr<Object_08A52660> widget = func_08A5BC20(game, spec.size, 4u);
-        func_08A69B3C(game, frame.at(spec.temp_slot), spec.temp_text);
+        Symbol_from_text(game, frame.at(spec.name_slot), spec.name_text);
+        const Ptr<Object_08A52660> widget = allocate_memory(game, spec.size, 4u);
+        Symbol_from_text(game, frame.at(spec.temp_slot), spec.temp_text);
         func_08A52660(game, widget, frame.at(spec.temp_slot));
-        func_08A69D68(game, frame.at(spec.temp_slot));
+        Symbol_release(game, frame.at(spec.temp_slot));
         widget->f0 = spec.vtable;
         if (item == 0u) widget->f38 = 0x10u;
         put(game, frame.at(spec.pointer_slot), widget);
-        func_08A52AB0(game, frame.at(spec.handle_slot), frame.at(spec.pointer_slot));
+        Holder_copy_6(game, frame.at(spec.handle_slot), frame.at(spec.pointer_slot));
         func_08A535A4(game, parent, frame.at(spec.name_slot), frame.at(spec.handle_slot), spec.a3, spec.t0);
         gt_core_holder_destroy(game, frame.at(spec.handle_slot));
-        func_08A69D68(game, frame.at(spec.name_slot));
+        Symbol_release(game, frame.at(spec.name_slot));
     }
 
     const Ptr<Object_08808D54> target = self->f0;
@@ -169,7 +169,7 @@ GT_FUNCTION(0x089645C4u, func_089645C4, Word, (Game &game, Ptr<Object_089645C4> 
 
     // The function-local static table of type objects, behind its initialisation guard.
     if (s8_at(game, kGuardFlag) == 0 &&
-        static_cast<u32>(func_08B6441C(game, kGuardFlag)) != 0u) {
+        static_cast<u32>(cxa_guard_acquire(game, kGuardFlag)) != 0u) {
         static constexpr u32 kGetters[75] = {
             0x08A1170Cu, 0x08A0F03Cu, 0x08A0E844u, 0x08A0CF80u, 0x08A0C918u, 0x08A0C4BCu, 0x08A0C060u, 0x08A0B9B8u,
             0x08A06E14u, 0x08A04BD0u, 0x08A03A78u, 0x08A0355Cu, 0x08A003B4u, 0x089FF128u, 0x089FEDFCu, 0x089FDF80u,
@@ -182,7 +182,7 @@ GT_FUNCTION(0x089645C4u, func_089645C4, Word, (Game &game, Ptr<Object_089645C4> 
             0x0898D810u, 0x08988ED8u, 0x0897E284u, 0x0897D6C0u, 0x0897721Cu, 0x08976CD0u, 0x089767ACu, 0x089742A4u,
             0x08965B18u, 0x08965418u, 0x08A141E8u};
         for (u32 i = 0u; i < 75u; ++i) put(game, kTypeTable + 4u * i, call_address(game, kGetters[i], {}).v0);
-        func_08B64494(game, kGuardFlag);
+        cxa_guard_release(game, kGuardFlag);
     }
 
     if (word(game, kTypeTable) != 0u) {

@@ -64,10 +64,10 @@ GT_FUNCTION(0x08A63A6Cu, func_08A63A6C, Word, (Game &game, Ptr<Object_08A629FC> 
     gt_core_holder_destroy(game, address_of(self->f4C));
     func_08C1FBC4(game, self->f24.f0, vector->f4);
     const u32 base = self->f24.f0;
-    if (base != 0u) func_08A5BC54(game, base);
+    if (base != 0u) free_memory(game, base);
     const u32 buffer = self->f1C;
     if (buffer != 0u) gt_core_object_release_weak(game, buffer);
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // Feeds the motion of the object (a0): its target at +0x10 receives +0x1C * +0x20 and +0x1C * +0x24 (0x08AE0520,
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AD56ACu, func_08AD56AC, Void, (Game &game, Ptr<Object_08AD56AC> 
 // (a0) and answers what its virtual +0x28 gives, or 0 when none does.
 GT_FUNCTION(0x08B11258u, func_08B11258, DoubleWord, (Game &game, u32 value)) {
     GT_FRAME(0x20u);
-    func_08B34888(game, &g_08D47468);
+    RecursiveLock_acquire(game, &g_08D47468);
     u32 found = 0u;
     for (Ptr<Object_08B11258_node> node = g_08D47460; node != 0u; node = node->f8) {
         const u32 object = node->f0;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08B11258u, func_08B11258, DoubleWord, (Game &game, u32 value)) {
             break;
         }
     }
-    const u64 unlocked = func_08B34B24(game, &g_08D47468);
+    const u64 unlocked = RecursiveLock_release(game, &g_08D47468);
     return pair(found, static_cast<u32>(unlocked >> 32));
 }
 

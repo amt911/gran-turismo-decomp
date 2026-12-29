@@ -212,7 +212,7 @@ GT_FUNCTION(0x089F1AECu, func_089F1AEC, Void, (Game &game, Ptr<Object_089E1C90> 
         put_float(game, sp + 0x34u, top_g);
         put_float(game, sp + 0x38u, top_b);
         put_float(game, sp + 0x3Cu, top_a);
-        func_089641C4(game, colors, sp + 0x30u);
+        Vector4_assign(game, colors, sp + 0x30u);
 
         float second_r = hot::psp_mul(side_r, iv0);
         const float a_d0 = float_at(game, sp + 0xD0u);
@@ -238,7 +238,7 @@ GT_FUNCTION(0x089F1AECu, func_089F1AEC, Void, (Game &game, Ptr<Object_089E1C90> 
         side_b = hot::psp_mul(side_b, iv1);
         put_float(game, sp + 0x2Cu, second_a);
         put_float(game, sp + 0x28u, second_b);
-        func_089641C4(game, sp + 0x90u, sp + 0x20u);
+        Vector4_assign(game, sp + 0x90u, sp + 0x20u);
 
         const float b_e0 = float_at(game, sp + 0xE0u);
         const float b_d4 = float_at(game, sp + 0xD4u);
@@ -255,7 +255,7 @@ GT_FUNCTION(0x089F1AECu, func_089F1AEC, Void, (Game &game, Ptr<Object_089E1C90> 
         put_float(game, sp + 0x10u, third_r);
         put_float(game, sp + 0x14u, bottom_g);
         put_float(game, sp + 0x1Cu, bottom_a);
-        func_089641C4(game, sp + 0xA0u, sp + 0x10u);
+        Vector4_assign(game, sp + 0xA0u, sp + 0x10u);
 
         const float d_cc = float_at(game, sp + 0xCCu);
         const float d_d0 = float_at(game, sp + 0xD0u);
@@ -275,7 +275,7 @@ GT_FUNCTION(0x089F1AECu, func_089F1AEC, Void, (Game &game, Ptr<Object_089E1C90> 
         put_float(game, sp + 4u, side_g);
         put_float(game, sp + 8u, side_b);
         put_float(game, sp + 0xCu, fourth_a);
-        func_089641C4(game, sp + 0xB0u, sp);
+        Vector4_assign(game, sp + 0xB0u, sp);
         used_colors = colors;
     }
 

@@ -33,7 +33,7 @@ GT_FUNCTION(0x08AC1F40u, func_08AC1F40, Void, (Game &game, Ptr<Object_08AC1F40> 
     } else {
         if (data != 0u) func_08AC1EAC(game, data, source);
         self->f0 = data;
-        const Ptr<Object_08C3C850> answer = static_cast<u32>(func_08B62344(game, 0x14u));
+        const Ptr<Object_08C3C850> answer = static_cast<u32>(operator_new(game, 0x14u));
         const Ptr<Object_08C3C850> block = answer;
         block->f0 = methods_08CD65C0;
         block->f4 = 1u;
@@ -96,10 +96,10 @@ GT_FUNCTION(0x08AC46B8u, func_08AC46B8, Word, (Game &game, u32 mode, u32 priorit
             if (priority != 0xFFFFu) return 0xFFFFu;
             func_08C3C230(game, &g_08CFFD10, text_08CB470C, 1u);
             func_08C3C1B4(game, pointer_cast<Object_08C3C1B4>(&g_08CFFCF4));
-            func_08B28DCC(game, &g_08CFFCCC);
+            LightMutex_create(game, &g_08CFFCCC);
         } else if (mode == 0u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
-            func_08B28DC4(game, &g_08CFFCCC);
+            LightMutex_delete_mutex(game, &g_08CFFCCC);
             func_08C3C274(game, pointer_cast<Object_08C3C1B4>(&g_08CFFCF4));
         } else {
             return 1u;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08AC718Cu, func_08AC718C, Void, (Game &game, Ptr<Object_08AC6FE0> 
         GT_FRAME(0x10u);
         func_08AC7140(game, self);
     }
-    func_08B28DC4(game, self);
+    LightMutex_delete_mutex(game, self);
 }
 
 // (a0 = owner, a1 = name, flag_word = a flag byte, f12/f13/f14 = three floats): returns 0 when a1 is null or no object is
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08AC800Cu, func_08AC800C, Word,
         return 0u;
     }
     object->f0 = owner;
-    func_08B7C830(game, object + 0x34u, name, 0x3FFu);
+    libc_strncpy(game, object + 0x34u, name, 0x3FFu);
     func_08AC75F8(game, object, first_value);
     object->f438.f20.fF8.f0 = std::bit_cast<u32>(stored_value);
     object->f438.f20.fF8.f14 = flag;

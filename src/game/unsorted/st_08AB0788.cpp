@@ -60,13 +60,13 @@ GT_FUNCTION(0x08AB4248u, func_08AB4248, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, text_08CB3DA8, frame.at(1u));
+    String_from_text(game, text, text_08CB3DA8, frame.at(1u));
     call_pointer(game, method, {object, text});
     const u32 header = word(game, text) - 0xCu;
     if (header != &g_08D74FD0) {
         const u32 header_hold = header;
-        if (signed_of(func_08B60804(game, word(game, text) - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, header_hold);
+        if (signed_of(exchange_and_add(game, word(game, text) - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, header_hold);
         }
     }
     const Ptr<Object_08808D54> handle = func_08A76A94(game);

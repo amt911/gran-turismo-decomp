@@ -19,8 +19,8 @@ namespace {
 
 void release_counted(Game &game, u32 pointer, u32 marker) {
     if (pointer - 0xCu == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, pointer - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, pointer - 0xCu);
+    if (static_cast<s32>(exchange_and_add(game, pointer - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, pointer - 0xCu);
 }
 
 } // namespace
@@ -69,7 +69,7 @@ GT_FUNCTION(0x089B8F38u, func_089B8F38, Void, (Game &game, Ptr<Object_089B8F38> 
     // The asm loads the function from node's vtable before 0x08A7BDB0 runs (its delay slot), not from the answer.
     const u32 function = node->f0->f108;
     const u32 registry = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(node));
-    func_08B85EB8(game, frame.at(4u), registry, frame.at(1u));
+    String_from_text(game, frame.at(4u), registry, frame.at(1u));
     // `jalr $s0` (9040) does not load v0: the callee starts with v0 = 0x08B85EB8's answer, so this is a plain `call`,
     // not `call_indirect` (which would put the target in v0).
     call_address(game, function, {node, frame.at(4u)});

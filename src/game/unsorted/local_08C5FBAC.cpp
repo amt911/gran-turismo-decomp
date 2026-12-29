@@ -243,7 +243,7 @@ GT_FUNCTION(0x08C5FBACu, func_08C5FBAC, DoubleWord, (Game &game, u32 self, Ptr<O
     put(game, frame.at(0x200u), format);
     put(game, state.end + 4u, last_cached);
     put(game, state.end, last_buffer);
-    const u32 id = func_08B5C2B0(game, &g_08D77478);
+    const u32 id = LocaleId_index_of(game, &g_08D77478);
     const Ptr<Object_08C5FBAC_locale> locale = pointer_cast<Object_08C5FBAC_locale>(io->f6C.f0);
     if (id < locale->f8) state.facet = locale->f4[id];
     if (state.facet == 0u) {

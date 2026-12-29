@@ -22,8 +22,8 @@ constexpr u32 kEmptyStreamText = &g_08D74FD0;
 void drop_string_reference(Game &game, u32 data) {
     const u32 representation = data - 0xCu;
     if (representation == kEmptyStreamText) return;
-    const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-    if (remaining <= 0) func_08B8542C(game, representation);
+    const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+    if (remaining <= 0) String_free_block(game, representation);
 }
 
 // Applies a text member through the holder object, builds a string from source into a frame slot, applies it to the built object, then releases both.

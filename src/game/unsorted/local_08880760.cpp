@@ -46,7 +46,7 @@ GT_FUNCTION(0x089D53BCu, func_089D53BC, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<Object_089D503C> object = func_08A5BC20(game, 0x3Cu, 4u);
+    const Ptr<Object_089D503C> object = allocate_memory(game, 0x3Cu, 4u);
     func_089D6378(game, pointer_cast<Object_089D5B74>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
     object->f0 = methods_08CC9888;
     local_0 = object;
@@ -55,7 +55,7 @@ GT_FUNCTION(0x089D53BCu, func_089D53BC, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &local_4);
 }
 
-// Destructor: sets the class table, runs the base teardown, releases the holders at +0x34 and +0x30, then ends in func_08A780B0.
+// Destructor: sets the class table, runs the base teardown, releases the holders at +0x34 and +0x30, then ends in SlotObject_destroy.
 GT_FUNCTION(0x08A3AE60u, func_08A3AE60, Word, (Game &game, Ptr<Object_08A3A480> object)) {
     {
         GT_FRAME(0x10u);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A3AE60u, func_08A3AE60, Word, (Game &game, Ptr<Object_08A3A480> 
         gt_core_holder_destroy(game, object + 0x34u);
         gt_core_holder_destroy(game, address_of(object->f30));
     }
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(object));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
 }
 
 // Destructor: sets the class table, runs the base teardown, releases the holders at +0x20 and +0x1C, then ends in func_08A72308.
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B447D4u, func_08B447D4, Word, (Game &game, Ptr<Object_08B08450> 
         GT_FRAME(0x10u);
         object->f0 = pointer_cast<Object_088EAB7C_vtable>(methods_08CDA9A0);
         func_08B404C8(game, object);
-        func_08B28DC4(game, object + 0x12Cu);
+        LightMutex_delete_mutex(game, object + 0x12Cu);
         func_08B2C3BC(game, address_of(object->fCC));
     }
     return func_08B08420(game, pointer_cast<Object_08B08420>(object));

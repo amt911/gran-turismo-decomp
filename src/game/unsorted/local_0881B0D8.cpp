@@ -133,7 +133,7 @@ u32 fill_insert_grow(Game &game, const Frame &frame, u32 vector, u32 position, u
     u32 begin = word(game, vector);
     const u32 size = static_cast<u32>(signed_of(end - begin) >> g.shift);
     put(game, frame.at(0xCu), size);
-    if (g.limit - size < count) (void)func_08B5ADDC(game, g.message);
+    if (g.limit - size < count) (void)throw_length_error(game, g.message);
     const u32 larger = size < count ? count : size;
     const u32 sum = size + larger;
     const bool overflow = sum < size;
@@ -145,7 +145,7 @@ u32 fill_insert_grow(Game &game, const Frame &frame, u32 vector, u32 position, u
         begin = word(game, vector);
     } else if (!g.plain) {
         if (!overflow) bytes = sum << g.shift;
-        block = func_08A5BC20(game, bytes, 4u);
+        block = allocate_memory(game, bytes, 4u);
     } else {
         bool allocate = true;
         if (!overflow) {
@@ -168,7 +168,7 @@ u32 fill_insert_grow(Game &game, const Frame &frame, u32 vector, u32 position, u
     const u32 old_begin = word(game, vector);
     const u32 capacity = word(game, vector + 8u);
     if (!g.plain && g.align == 0u) {
-        if (old_begin != 0u) (void)func_08A5BC54(game, old_begin);
+        if (old_begin != 0u) (void)free_memory(game, old_begin);
     } else {
           // the delay slot of the beqz
         if (old_begin != 0u) (void)gt_libc_free(game, old_begin);
@@ -199,17 +199,17 @@ GT_FUNCTION(0x0881B0D8u, func_0881B0D8, Void, (Game &game, Ptr<Object_0881AA44> 
     for (u32 i = 0u, entry = self + 0x354u; i != 0x1Eu; ++i, entry += 8u) next = func_088A6F74(game, entry, next);
 }
 
-// A constructor that builds its object on the heap. self[0] = 0x08CBF748; the new object of func_08B62344(0x338) is initialised by
+// A constructor that builds its object on the heap. self[0] = 0x08CBF748; the new object of operator_new(0x338) is initialised by
 // func_08B93A70; its [0xC], [0x28], [0x2C], [0x30] (byte), [0x34], [0x44] = 0 around func_0887D080(+0x38) and func_0890B2F4(+0x60); the
 // fields 0x68-0x84 are zeroed and func_0887DE44(+0x88, self) runs; [0xF8] takes 0x08CC6838 and then 0x08CC6850 around the zeroed fields
-// 0xEC-0x108 and func_08B28DCC(+0x110); the float block at 0x138-0x17C (1.0f at 0x148, 0x160, 0x164, the pair copied to 0x16C-0x178 and the
+// 0xEC-0x108 and LightMutex_create(+0x110); the float block at 0x138-0x17C (1.0f at 0x148, 0x160, 0x164, the pair copied to 0x16C-0x178 and the
 // low three bits of [0x17C] cleared) and sixteen zero words from 0x184; the three lists at 0x1C4 / 0x1DC / 0x1F4 (self-pointing heads);
 // memset(+0x20C, 0, 0x100) and memset(+0x30C, 0, 0x20) with 14 bytes from 0x08C9F754 copied to +0x30C; zero words at 0x10-0x18 and
 // 0x1C-0x24, two entries of (0x48, 0x50 = 0, 0x58 = the object + 0x60), three halfwords at 0x330-0x334 and self[4] = the object.
 GT_FUNCTION(0x0886CE44u, func_0886CE44, Void, (Game &game, Ptr<Object_0886AF24> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CBF748;
-    const Ptr<Object_08B93A2C> object = static_cast<u32>(func_08B62344(game, 0x338u));
+    const Ptr<Object_08B93A2C> object = static_cast<u32>(operator_new(game, 0x338u));
     func_08B93A70(game, object);
     const Ptr<Object_0890AFC0> part_60 = address_of(object->f60);
     object->fC = 0u;
@@ -237,7 +237,7 @@ GT_FUNCTION(0x0886CE44u, func_0886CE44, Void, (Game &game, Ptr<Object_0886AF24> 
     object->fF8.f8 = 0u;
     put(game, object + 0x104u, 0u);
     object->fF8.f10 = 0u;
-    func_08B28DCC(game, object + 0x110u);
+    LightMutex_create(game, object + 0x110u);
     const u32 one = 0x3F800000u;
     put(game, object + 0x150u, 0u);
     const Ptr<Object_0886CE44_v1> block_15C = address_of(object->f15C);
@@ -361,9 +361,9 @@ GT_FUNCTION(0x088D2320u, func_088D2320, Void, (Game &game, Ptr<Object_088D2320> 
     store_word(game, dest_1E5 + 0xCu, word_310);
 }
 
-// func_088D671C(self, source): a constructor. self[0] = a new block func_08B62344(0x118) (func_088EF524(block + 0x82) follows it); self[4] = the shared
-// object at D_08D75FE0, whose first word is set to D_08CC36F8 (0x08CC36F8) the first time (guard byte at D_08D75FD8: func_08B6441C acquires,
-// func_08B64494 releases); then the 0x116 bytes of *source (its first word is a pointer) are copied into the block in three runs (0x60 bytes, 0x22 from
+// func_088D671C(self, source): a constructor. self[0] = a new block operator_new(0x118) (func_088EF524(block + 0x82) follows it); self[4] = the shared
+// object at D_08D75FE0, whose first word is set to D_08CC36F8 (0x08CC36F8) the first time (guard byte at D_08D75FD8: cxa_guard_acquire acquires,
+// cxa_guard_release releases); then the 0x116 bytes of *source (its first word is a pointer) are copied into the block in three runs (0x60 bytes, 0x22 from
 // +0x60, 0x94 from +0x82), word-wise or halfword-wise like the asm (both addresses word aligned or not). The last loads of the copy are the two
 // halfwords at +0x114 / +0x112, or (both addresses +0x82 aligned) the word at +0x112 and the word at +0x106.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included):
@@ -371,15 +371,15 @@ GT_FUNCTION(0x088D2320u, func_088D2320, Void, (Game &game, Ptr<Object_088D2320> 
 // `for (; from != end; from += 8u, to += 8u) {`; `for (; from != end; from += 0x10u, to += 0x10u) {`
 GT_FUNCTION(0x088D671Cu, func_088D671C, Void, (Game &game, Ptr<Object_08861CB0_1> self, Ptr<Object_08861CB0_1> source)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088D5AA8_result> block = static_cast<u32>(func_08B62344(game, 0x118u));
+    const Ptr<Object_088D5AA8_result> block = static_cast<u32>(operator_new(game, 0x118u));
     func_088EF524(game, address_of(block->f82));
     self->f0 = block;
     const Ptr<u8> guard = pointer_cast<u8>(&g_08D75FD8);
     const Ptr<Object_08BB8500> shared = pointer_cast<Object_08BB8500>(&g_08D75FE0);
     if (static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(*guard)))) == 0) {
-        if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard))) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard))) != 0u) {
             shared->f0 = methods_08CC36F8;
-            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
     }
     const u32 first_from = source->f0;
@@ -451,23 +451,23 @@ GT_FUNCTION(0x088D671Cu, func_088D671C, Void, (Game &game, Ptr<Object_08861CB0_1
     }
 }
 
-// func_0897B108(self, owner): a constructor. func_08A76ACC(self); self[0] = D_08CBB740 (0x08CBB740), self[0x14] = owner and the list head self[0x18] /
-// self[0x1C] point at self + 0x18; func_08B28DCC(self + 0x20), func_08B28D34(self + 0x48); the fields at 0x74-0x90 are zeroed; 0x58 bytes from
+// func_0897B108(self, owner): a constructor. SlotObject_construct(self); self[0] = D_08CBB740 (0x08CBB740), self[0x14] = owner and the list head self[0x18] /
+// self[0x1C] point at self + 0x18; LightMutex_create(self + 0x20), RecursiveLock_reset(self + 0x48); the fields at 0x74-0x90 are zeroed; 0x58 bytes from
 // D_08C8BEAC go to self + 0x94 and 0x58 from D_08C8BE54 to self + 0xEC; words and halfwords from D_08C8BE40-D_08C8BE50 fill 0x14A-0x158; the defaults 10
 // (0x168), 300 (0x16C), 1.0f (0x170), 20 (halfword 0x174), 6 (halfword 0x176), 0x00FFFFFF (0x17C); two more list heads at self + 0x184 and self + 0x18C;
-// four func_08A76AA0 members at self + 0x19C..0x1A8; the floats 1.0f at 0x1BC, 0x1C4, 0x1D0 and 0x1D4, self[0x1F0] = -1 and the other fields up to 0x204
+// four Holder_make_empty members at self + 0x19C..0x1A8; the floats 1.0f at 0x1BC, 0x1C4, 0x1D0 and 0x1D4, self[0x1F0] = -1 and the other fields up to 0x204
 // zero.
 GT_FUNCTION(0x0897B108u, func_0897B108, Void, (Game &game, Ptr<Object_08977674> self, u32 owner)) {
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     const u32 one = 0x3F800000u;
     const Ptr<Object_08BEDD64> list = address_of(self->f18);
     self->f0 = pointer_cast<Object_08977674_0>(methods_08CBB740);
     self->f18.f0 = pointer_cast<Object_08BEDD64_next>(list);
     self->f14 = owner;
     list->f4 = list;
-    func_08B28DCC(game, address_of(self->f20));
-    func_08B28D34(game, address_of(self->f20.f28));
+    LightMutex_create(game, address_of(self->f20));
+    RecursiveLock_reset(game, address_of(self->f20.f28));
     const Ptr<Object_08978950_bits> zeroed = self + 0x74u;
     zeroed->f4 = 0u;
     self->f20.f28.f2C.f0 = 0u;
@@ -524,7 +524,7 @@ GT_FUNCTION(0x0897B108u, func_0897B108, Void, (Game &game, Ptr<Object_08977674> 
     third_list->f4 = third_list;
     self->f194 = 0u;
     self->f198 = 0u;
-    for (u32 member = self + 0x19Cu, remaining = 4u; remaining != 0u; --remaining, member += 4u) (void)func_08A76AA0(game, member);
+    for (u32 member = self + 0x19Cu, remaining = 4u; remaining != 0u; --remaining, member += 4u) (void)Holder_make_empty(game, member);
     const Ptr<Object_0897B108_v1_1e0> tail_fields = address_of(self->f1E0);
     put(game, self + 0x1D4u, one);
     self->f1AC = 0u;
@@ -793,7 +793,7 @@ GT_FUNCTION(0x08BF1768u, func_08BF1768, Void, (Game &game, Ptr<Object_089E8408_c
     }
 }
 
-// func_08C0E3B8(vector, position, count, value): func_08C4BB10 for 32-byte elements: the temporary at sp + 0x10 is built by func_0896418C(&temp, value) and takes the word value[0x10] at sp + 0x20; the count is at sp + 0x30; move_tail func_08C0D9E0, fill_uninit func_08BE6028, copy_uninit func_08C0D968, fill func_08C0DB4C; the element move is func_089641C4(dest, source) (unless they are the same address) plus the word at +0x10.
+// func_08C0E3B8(vector, position, count, value): func_08C4BB10 for 32-byte elements: the temporary at sp + 0x10 is built by func_0896418C(&temp, value) and takes the word value[0x10] at sp + 0x20; the count is at sp + 0x30; move_tail func_08C0D9E0, fill_uninit func_08BE6028, copy_uninit func_08C0D968, fill func_08C0DB4C; the element move is Vector4_assign(dest, source) (unless they are the same address) plus the word at +0x10.
 // Without room fill_insert_grow runs with the aligned allocator func_08B35840(0x10, bytes), limit 0x07FFFFFF, message D_08CA8644, copy func_08C0D880, fill func_08C0D8F8 and destroy func_08BE5888.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (room < count) {`; `const u32 temp = frame.at(0x10u);`; `if (count < tail) {`; `if (signed_of(moves) > 0) {`; `for (u32 i = 0u; i != moves; ++i, word_source -= 0x20u, word_dest -= 0x20u) {`; `if (dest != source) {`
 GT_FUNCTION(0x08C0E3B8u, func_08C0E3B8, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08BE6028> position, u32 count, Ptr<Object_08C0E3B8_3> value)) {
@@ -827,7 +827,7 @@ GT_FUNCTION(0x08C0E3B8u, func_08C0E3B8, Void, (Game &game, Ptr<Object_089E8408_c
                 dest -= 0x20u;
                 source -= 0x20u;
                 if (dest != source) {
-                    func_089641C4(game, dest, source);
+                    Vector4_assign(game, dest, source);
                     Ptr<Object_08C0E3B8_word_dest>(word_dest)->f0 = Ptr<Object_08C0E3B8_word_source>(word_source)->f0;
                 }
             }
@@ -845,8 +845,8 @@ GT_FUNCTION(0x08C0E3B8u, func_08C0E3B8, Void, (Game &game, Ptr<Object_089E8408_c
 }
 
 // func_08C16984(self, position, value): the insertion of one 16-byte element (four floats) before `position` in a vector {begin, end, capacity}. With room (end != capacity): a non-null end gets a copy of the last element, the end grows by 0x10, `value` is copied to sp + 4, the elements from `position` up to the old last one are moved up one place from the back
-// (v elements, copy_backward) and position takes the copy (unless position is the temporary itself). v0 = sp + 4. Without room: size = (end - begin) >> 4 (0x0FFFFFFF calls func_08B5ADDC(D_08CA9B68)), bytes = 0x10 for an empty vector, size * 0x20 otherwise (0xFFFFFFF0 when the doubling overflowed), block = func_08A5BC20(bytes, 4),
-// e = func_08C16084(begin, position, block, sp + 2), a non-null e gets the value, last = func_08C16084(position, end, e + 0x10, sp + 1), func_08C16074(begin, end, sp) destroys the old elements, a non-null old block is freed with func_08A5BC54(begin, ((capacity - begin) >> 4) << 4, 4) and the vector becomes {block, last, block + bytes}; v0 = block + bytes.
+// (v elements, copy_backward) and position takes the copy (unless position is the temporary itself). v0 = sp + 4. Without room: size = (end - begin) >> 4 (0x0FFFFFFF calls throw_length_error(D_08CA9B68)), bytes = 0x10 for an empty vector, size * 0x20 otherwise (0xFFFFFFF0 when the doubling overflowed), block = allocate_memory(bytes, 4),
+// e = func_08C16084(begin, position, block, sp + 2), a non-null e gets the value, last = func_08C16084(position, end, e + 0x10, sp + 1), func_08C16074(begin, end, sp) destroys the old elements, a non-null old block is freed with free_memory(begin, ((capacity - begin) >> 4) << 4, 4) and the vector becomes {block, last, block + bytes}; v0 = block + bytes.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (end == word(rt, self + 8u)) {`; `if (size == 0x0FFFFFFFu) (void)call_set(rt, ctx, 0x08B5ADDCu, {0x08CA9B68u});`; `bytes = doubled < size ? 0xFFFFFFF0u : doubled << 4;`; `if (e != 0u) copy16(rt, e, value);`; `if (end != 0u) copy16(rt, end, end - 0x10u);`; `if (signed_of(moved) > 0) {`; `for (u32 done = 0u; done != moved; ++done, source -= 0x10u, dest -= 0x10u) copy16(rt, dest`; `if (position != temp) copy16(rt, position, temp);`
 GT_FUNCTION(0x08C16984u, func_08C16984, Void, (Game &game, Ptr<Object_08C16984> self, Ptr<Object_08C15F9C> position, Ptr<Vector4> value)) {
     GT_FRAME(0x40u);
@@ -854,19 +854,19 @@ GT_FUNCTION(0x08C16984u, func_08C16984, Void, (Game &game, Ptr<Object_08C16984> 
     if (end == self->f8) {
         const Ptr<Object_08C15F9C> begin = self->f0;
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 4);
-        if (size == 0x0FFFFFFFu) (void)func_08B5ADDC(game, text_08CA9B68);
+        if (size == 0x0FFFFFFFu) (void)throw_length_error(game, text_08CA9B68);
         u32 bytes = 0x10u;
         if (size != 0u) {
             const u32 doubled = size << 1;
             bytes = doubled < size ? 0xFFFFFFF0u : doubled << 4;
         }
-        const Ptr<Object_08C15F9C> block = func_08A5BC20(game, bytes, 4u);
+        const Ptr<Object_08C15F9C> block = allocate_memory(game, bytes, 4u);
         const Ptr<Object_08C16984_e> e = func_08C16084(game, self->f0, position, block);
         if (e != 0u) copy16(game, e, value);
         const Ptr<Object_08C15F9C> last = func_08C16084(game, position, self->f4, address_of(e->f10));
         func_08C16074(game, self->f0, self->f4);
         const Ptr<Object_08C15F9C> old_begin = self->f0;
-        if (old_begin != 0u) (void)func_08A5BC54(game, old_begin);
+        if (old_begin != 0u) (void)free_memory(game, old_begin);
         self->f8 = block + bytes;
         self->f4 = last;
         self->f0 = block;

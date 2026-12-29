@@ -27,8 +27,8 @@ namespace {
 void release_text(Game &game, u32 data) {
     const u32 cell = data - 0xCu;
     if (cell == &g_08D74FD0) return;  // the shared empty string
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, cell);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, cell);
 }
 
 } // namespace
@@ -38,8 +38,8 @@ GT_FUNCTION(0x08975088u, func_08975088, Void, (Game &game, Ptr<Object_0896BF44> 
     GT_FRAME(0x50u);
     func_089D7BE0(game, tree);
     for (Ptr<Object_08975088_node> node = func_08BEC8E8(game, 0u); node != 0u; node = node->fC) {
-        func_08B85EB8(game, frame.at(4u), node->f0, frame.at(2u));
-        func_08B88F44(game, frame.at(0x10u), frame.at(4u));
+        String_from_text(game, frame.at(4u), node->f0, frame.at(2u));
+        String_copy(game, frame.at(0x10u), frame.at(4u));
         put(game, frame.at(0x14u), node);
         const u64 inserted = func_08BE9D90(game, tree, frame.at(0x10u));
         const u32 found = static_cast<u32>(inserted);
@@ -59,10 +59,10 @@ GT_FUNCTION(0x08BE2D10u, func_08BE2D10, Word, (Game &game, Ptr<Object_08BE0668> 
     GT_FRAME(0x20u);
     self->f0 = methods_08CC6910;
     const Ptr<Object_0890A188_user> object = self->f10;
-    func_08B34888(game, address_of(object->f0));
+    RecursiveLock_acquire(game, address_of(object->f0));
     if (object->f0.f2C.f0 == 0u) {
         const Ptr<Object_08BD64D4_object> slot = object + 0x34u;
-        func_08B34B24(game, address_of(object->f0));
+        RecursiveLock_release(game, address_of(object->f0));
         const u32 owner = slot->f4;
         if (owner != 0u) {
             call_virtual(game, owner, 0u, {owner, object->f0.f2C.f8.f0});
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08BE2D10u, func_08BE2D10, Word, (Game &game, Ptr<Object_08BE0668> 
             object->f0.f2C.f8.f0 = 0u;
         }
         func_08B28BE0(game);
-        func_08B64654(game, object);
+        operator_delete(game, object);
     } else {
         Ptr<Object_08BD64D4_object> pending = 0u;
         u32 pending_owner = 0u;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08BE2D10u, func_08BE2D10, Word, (Game &game, Ptr<Object_08BE0668> 
             }
             if (u8_at(game, object + 0x30u) != 0u) func_08B34C1C(game, address_of(object->f0));
         }
-        func_08B34B24(game, address_of(object->f0));
+        RecursiveLock_release(game, address_of(object->f0));
         if (pending != 0u) call_virtual(game, pending, 8u, {pending});
         if (pending_owner != 0u) call_virtual(game, pending_owner, 0u, {pending_owner, pending});
     }

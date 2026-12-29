@@ -23,7 +23,7 @@ void pool_init(Game &game, u32 once) {
     constexpr u32 kSentinel = &g_08D75F68;
     constexpr u32 kAtexit = 0x088B8234u;
     if (u8_at(game, kOnce) != 0u) return;
-    if (static_cast<u32>(func_08B6441C(game, once)) == 0u) return;
+    if (static_cast<u32>(cxa_guard_acquire(game, once)) == 0u) return;
     put(game, kPool + 0x18u, kBlockLimit);
     put(game, kPool + 0x0Cu, kSentinel);
     put(game, kPool + 0x10u, 0u);
@@ -34,8 +34,8 @@ void pool_init(Game &game, u32 once) {
     put(game, kPool + 0x20u, 0u);
     put(game, kPool + 0x24u, 0u);
     put(game, kPool, 0u);
-    func_08B64494(game, once);
-    func_08B77B1C(game, kAtexit);
+    cxa_guard_release(game, once);
+    libc_atexit(game, kAtexit);
 }
 
 u32 find_record_below(Runtime &rt, u32 block) {
@@ -213,7 +213,7 @@ void insert_at(Game &game, u32 self, u32 at, u32 value_at, u32 copy_words, u32 w
     // Full: the new size is one element, or twice the old one.
     const u32 old_begin = word(game, self);
     const u32 size = static_cast<u32>(static_cast<s32>(end - old_begin) >> 2);  // `sra`
-    if (size == kMaxItems) (void)func_08B5ADDC(game, kLengthError);
+    if (size == kMaxItems) (void)throw_length_error(game, kLengthError);
     u32 capacity_bytes;
     if (size == 0u) {
         capacity_bytes = 4u;

@@ -358,7 +358,7 @@ GT_FUNCTION(0x0889E01Cu, func_0889E01C, Void, (Game &game, Ptr<Object_0889DB2C> 
 }
 
 // Fills self from the getters of source (virtual slots) after func_088CDC48: id pair, floats, halves, packed flags,
-// vector pair, counted arrays, sub-object blocks, and with extended the 24-bit field, byte and name (func_08B7C830).
+// vector pair, counted arrays, sub-object blocks, and with extended the 24-bit field, byte and name (libc_strncpy).
 GT_FUNCTION(0x0889F3A8u, func_0889F3A8, Void, (Game &game, Ptr<Object_0888233C_1> self, Ptr<Object_0889DE44_2> source, u32 extended)) {
     extended &= 0xFFu;
     GT_FRAME(0x70u);
@@ -475,7 +475,7 @@ GT_FUNCTION(0x0889F3A8u, func_0889F3A8, Void, (Game &game, Ptr<Object_0888233C_1
     insert(address_of(self->fAC0), get(0x108u).v0, 8u, 24u);
     self->fAC4 = get_table(0x10Cu).v0;
     const Ptr<u8> name = get(0x104u).v0;
-    func_08B7C830(game, address_of(self->fAC5), name, 0x10u);
+    libc_strncpy(game, address_of(self->fAC5), name, 0x10u);
 }
 
 // Whether either object (+8, +0xC) has bit 0 of its flags (+0x48).

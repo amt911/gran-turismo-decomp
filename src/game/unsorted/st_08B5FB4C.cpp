@@ -134,7 +134,7 @@ GT_FUNCTION(0x08B5FB4Cu, func_08B5FB4C, Word, (Game &game, Ptr<Object_08B5FB4C> 
     if (self->f4 == 0u) flags |= 4u;
     if (flags != 0u) {
         const u32 offset = word(game, self->f0 - 0xCu);
-        func_08C54CFC(game, self + offset, word(game, self + offset + 0x14u) | flags);
+        Ios_clear(game, self + offset, word(game, self + offset + 0x14u) | flags);
     }
     return self;
 }

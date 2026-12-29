@@ -49,7 +49,7 @@ GT_FUNCTION(0x089AF334u, func_089AF334, Void, (Game &game, Ptr<Object_08809BB0_1
         bool swapped;
     };
     const auto compare = [&](const Literal &literal) {
-        func_08B85EB8(game, frame.at(literal.slot), literal.text, frame.at(literal.tag));
+        String_from_text(game, frame.at(literal.slot), literal.text, frame.at(literal.tag));
         const Ptr<Object_08838DA8_1> string = string_pointer->f0;
         const Ptr<Object_08838DA8_1> built = word(game, frame.at(literal.slot));
         const u32 string_length = word(game, string - 0xCu);
@@ -63,8 +63,8 @@ GT_FUNCTION(0x089AF334u, func_089AF334, Void, (Game &game, Ptr<Object_08809BB0_1
         const u32 shorter = word(game, built_length < string_length ? built_slot : length_slot);
         const u32 order = gt_libc_memcmp(game, string, built, shorter);
         if (order != 0u) difference = order;
-        if (header != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, built - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, header);
+        if (header != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, built - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, header);
         }
         return difference;
     };
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A0D214u, func_08A0D214, Word, (Game &game, u32 mode, u32 value))
     if (mode != 1u) return 1u;
     if (value != 0xFFFFu) return 0xFFFFu;
     GT_FRAME(0x60u);
-    func_08A92114(game, &g_08CF6044, text_08CA948C, 0x120u, 0x08A0CF94u, 0x08A0DF10u, 0x08A0CFB8u);
+    ClassRecord_enlist(game, &g_08CF6044, text_08CA948C, 0x120u, 0x08A0CF94u, 0x08A0DF10u, 0x08A0CFB8u);
     func_0897D534(game, &g_08CF6034, text_08CA948C, 0x08A0E0D4u, 0x08A0E090u);
     struct Entry {
         u32 source;
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08A77D80u, func_08A77D80, Word, (Game &game, Ptr<Object_08A77D80> 
         call_virtual(game, member, 0xCu, {member});
         record = first;
         require(record, text_08CB0E90);
-        func_08A76ABC(game, address_of(second), address_of(record->f14->f4));
+        Holder_copy_3(game, address_of(second), address_of(record->f14->f4));
         const u32 store = list->f0->fA0;
         item = second;
         require(item, text_08CB0E38);

@@ -21,7 +21,7 @@ GT_FUNCTION(0x08BB9460u, func_08BB9460, Void, (Game &game, u32, Ptr<Object_08BB9
     const u32 count = object->f10 - 1u;
     object->f10 = count;
     if (count == 0xFFFFFFFFu) {
-        func_08B64654(game, object);
+        operator_delete(game, object);
         return;
     }
 }
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08BBC0F4u, func_08BBC0F4, Void, (Game &game, u32, Ptr<Object_08BBC
     const u32 count = object->f8 - 1u;
     object->f8 = count;
     if (count == 0xFFFFFFFFu) {
-        func_08B64654(game, object);
+        operator_delete(game, object);
         return;
     }
 }
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08BBC140u, func_08BBC140, Void, (Game &game, u32, Ptr<Object_08BBC
     const u32 count = object->f8 - 1u;
     object->f8 = count;
     if (count == 0xFFFFFFFFu) {
-        func_08B64654(game, object);
+        operator_delete(game, object);
         return;
     }
 }
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08BBC18Cu, func_08BBC18C, Void, (Game &game, u32, Ptr<Object_08BBC
     const u32 count = object->f4 - 1u;
     object->f4 = count;
     if (count == 0xFFFFFFFFu) {
-        func_08B64654(game, object);
+        operator_delete(game, object);
         return;
     }
 }
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08BBC1D0u, func_08BBC1D0, Void, (Game &game, u32, Ptr<Object_08BBC
     const u32 count = object->f4 - 1u;
     object->f4 = count;
     if (count == 0xFFFFFFFFu) {
-        func_08B64654(game, object);
+        operator_delete(game, object);
         return;
     }
 }
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08BBC214u, func_08BBC214, Void, (Game &game, u32, Ptr<Object_08BBC
     const u32 count = object->f4 - 1u;
     object->f4 = count;
     if (count == 0xFFFFFFFFu) {
-        func_08B64654(game, object);
+        operator_delete(game, object);
         return;
     }
 }
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08BBC258u, func_08BBC258, Void, (Game &game, u32, Ptr<Object_08BBC
     const u32 count = object->f4 - 1u;
     object->f4 = count;
     if (count == 0xFFFFFFFFu) {
-        func_08B64654(game, object);
+        operator_delete(game, object);
         return;
     }
 }
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08BBC29Cu, func_08BBC29C, Void, (Game &game, Ptr<Object_08B9BD70>,
     const u32 count = object->f4 - 1u;
     object->f4 = count;
     if (count == 0xFFFFFFFFu) {
-        func_08B64654(game, object);
+        operator_delete(game, object);
         return;
     }
 }

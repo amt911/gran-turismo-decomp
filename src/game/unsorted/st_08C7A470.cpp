@@ -67,7 +67,7 @@ GT_FUNCTION(0x08C7A470u, func_08C7A470, Word, (Game &game, Ptr<Object_08C553B0> 
     const u32 vtable = stream->f0;
     const Ptr<Object_08C7A470_state_base> state_base = stream + word(game, vtable - 0xCu);
     const u32 state = opened != 0u ? 0u : state_base->f14 | 0x4u;
-    return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(state_base), state);
+    return Ios_clear(game, pointer_cast<Object_08C54CFC>(state_base), state);
 }
 
 } // namespace gt::game

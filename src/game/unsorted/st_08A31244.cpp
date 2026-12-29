@@ -53,11 +53,11 @@ using namespace st_08A31244;
 static u32 construct_583(Game &game, u32 object) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    func_08A76ACC(game, object);
+    SlotObject_construct(game, object);
     constexpr u32 vtable = methods_08CD1B20;
     put(game, object, vtable);
     put(game, object + 0x14u, 0u);
-    result = func_08A76AAC(game, object + 0x18u, &g_08CF6ED8);
+    result = Holder_copy_2(game, object + 0x18u, &g_08CF6ED8);
     put(game, object + 0x20u, 0u);
     put(game, object + 0x1Cu, 0u);
     return result;
@@ -97,9 +97,9 @@ GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32
         local_0 = byte5;  // ninth argument
         gt_libc_snprintf(game, address_of(buffer), 0x12u, text_08CAC968, byte0, byte1, byte2, byte3, byte4);
         GT_LOCAL(u32, text, 0x20u);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), &buffer, frame.at(0x13u));
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&text), &buffer, frame.at(0x13u));
         GT_LOCAL(u32, made, 0x24u);
-        func_08A6D2D4(game, &made, &text);
+        StringObject_make(game, &made, &text);
         if (out != address_of(made)) gt_core_holder_reset(game, out, made);
         gt_core_holder_destroy(game, &made);
         release_text_583(game.rt, game.ctx, text, frame.at(0x11u));
@@ -113,9 +113,9 @@ GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32
         return;
     }
     GT_LOCAL(u32, text, 0x14u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), table_08C8E67C, frame.at(0x12u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_08C8E67C, frame.at(0x12u));
     GT_LOCAL(u32, made, 0x18u);
-    func_08A6D2D4(game, &made, &text);
+    StringObject_make(game, &made, &text);
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     gt_core_holder_destroy(game, &made);
     release_text_583(game.rt, game.ctx, text, frame.at(0x10u));
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32
 // Constructor of the object in a0: base constructor, vtable 0x08CB8AC8, the member at +0x14, the one at +0x18 built from it.
 GT_FUNCTION(0x08A32B74u, func_08A32B74, Word, (Game &game, Ptr<Object_08A32B74> object)) {
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     constexpr u32 vtable = methods_08CB8AC8;
     object->f0 = vtable;
     func_08A431F8(game, address_of(object->f14));
@@ -145,8 +145,8 @@ GT_FUNCTION(0x08A32F9Cu, func_08A32F9C, Word, (Game &game, Ptr<Object_08A3233C> 
         const Ptr<Object_08A32F9C_element> element = holder;
         if (element == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, text, 4u);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), answer, frame.at(0x1u));
-        func_08B855E0(game, address_of(element->f44), &text);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&text), answer, frame.at(0x1u));
+        String_assign(game, address_of(element->f44), &text);
         release_text_583(game.rt, game.ctx, text, frame.at(0x0u));
         gt_core_holder_destroy(game, &holder);
     }
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08A32F9Cu, func_08A32F9C, Word, (Game &game, Ptr<Object_08A3233C> 
 GT_FUNCTION(0x08A33604u, func_08A33604, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A76AB4(game, out, &g_08CF6ED8);
+        Holder_copy(game, out, &g_08CF6ED8);
     }
     func_08A33558(game, out, source);
 }
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08A340DCu, func_08A340DC, Word, (Game &game, Ptr<Object_08A340DC> 
     GT_FRAME(0x20u);
     func_08B2E924(game);
     GT_LOCAL(u32, holder, 0u);
-    func_08A76AA0(game, address_of(holder));
+    Holder_make_empty(game, address_of(holder));
     const Ptr<Object_08A340DC_table> table = object->f0;
     const u32 method = table->fCC;
     low_word_before(game, table);
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08A34B04u, func_08A34B04, Word, (Game &game, Ptr<Object_08A34AB8> 
         if (member != 0u) func_08B2E28C(game, member);
         gt_core_holder_destroy(game, address_of(object->f18));
     }
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(object));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
 }
 
 // Deleting destructor of the object in a0: as 0x08A34B04, then hands the 0x24-byte object to 0x08A5BC54 (kind 4).
@@ -240,9 +240,9 @@ GT_FUNCTION(0x08A34B50u, func_08A34B50, Void, (Game &game, Ptr<Object_08A34AB8> 
         object->f0 = vtable;
         if (member != 0u) func_08B2E28C(game, member);
         gt_core_holder_destroy(game, address_of(object->f18));
-        func_08A780B0(game, pointer_cast<Object_0881C378>(object));
+        SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
     }
-    func_08A5BC54(game, object);
+    free_memory(game, object);
 }
 
 // Replaces the object held at a0+0x20: releases the old one and, for an owner a1 that 0x08ABC430 accepts, creates a new one

@@ -27,8 +27,8 @@ namespace {
 // move-constructed from the source into a frame slot, the slots from the position up are shifted by one (assign at
 // destination/source pairs four bytes apart) and the frame slot is
 // assigned to the position and destroyed. Without room the vector is doubled (4 bytes when empty, 0xFFFFFFFC on overflow),
-// allocated with func_08A5BC20, the head copied into it, the element move-constructed, the tail copied after it, the old
-// range destroyed (destroy_range on it) and its block freed (func_08A5BC54); begin/finish/end are updated.
+// allocated with allocate_memory, the head copied into it, the element move-constructed, the tail copied after it, the old
+// range destroyed (destroy_range on it) and its block freed (free_memory); begin/finish/end are updated.
 void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move_element, u32 copy_range, u32 destroy_range, u32 message) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
@@ -36,7 +36,7 @@ void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move
     if (finish == word(game, self + 8u)) {
         const u32 begin = word(game, self);
         const u32 size = static_cast<u32>(signed_of(finish - begin) >> 2);
-        if (size == 0x3FFFFFFFu) func_08B5ADDC(game, message);
+        if (size == 0x3FFFFFFFu) throw_length_error(game, message);
         u32 bytes;
         if (size == 0u) {
             bytes = 4u;
@@ -44,13 +44,13 @@ void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move
             const u32 doubled = size << 1;
             bytes = doubled < size ? 0xFFFFFFFCu : doubled << 2;
         }
-        const u32 buffer = func_08A5BC20(game, bytes, 4u);
+        const u32 buffer = allocate_memory(game, bytes, 4u);
         const u32 head = call_address(game, copy_range, {word(game, self), position, buffer, frame.at(2u)}).v0;
         if (head != 0u) call_address(game, move_element, {head, source});
         const u32 tail = call_address(game, copy_range, {position, word(game, self + 4u), head + 4u, frame.at(1u)}).v0;
         call_address(game, destroy_range, {word(game, self), word(game, self + 4u), frame.at(0u)});
         const u32 old_begin = word(game, self);
-        if (old_begin != 0u) func_08A5BC54(game, old_begin);
+        if (old_begin != 0u) free_memory(game, old_begin);
         put(game, self + 8u, buffer + bytes);
         low_word_before(game, buffer + bytes);   // v0 on exit
         put(game, self + 4u, tail);
@@ -81,7 +81,7 @@ void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move
 // record's +0x7C (word +0x18's bytes, sign-extended) tests bit 8 of that character and of each following one (each cursor
 // read, an exhausted cursor asking the slot, -1 ending the run): the loop consumes characters while their bit 8 stays set,
 // and 0x08C55F84's exit (a 0xFF character) keeps two flag bits. The record's word +0x14 goes into the flags (4 when it is
-// set or the flags are not zero) and func_08C54CFC(record, flags | word +0x14) ends the function; otherwise byte out
+// set or the flags are not zero) and Ios_clear(record, flags | word +0x14) ends the function; otherwise byte out
 // becomes 1 and the function returns v0 = 1. func_08B5A9FC reports a missing table.
 u32 locale_digit_step(Game &game, u32 out, u32 text, u32 flag_word) {
     const u32 flag = flag_word & 0xFFu;
@@ -143,7 +143,7 @@ u32 locale_digit_step(Game &game, u32 out, u32 text, u32 flag_word) {
     const u32 held = word(game, record_now + 0x14u);
     if (held != 0u || flags != 0u) {
         frame.close();
-        return func_08C54CFC(game, record_now, held | (flags | 4u));
+        return Ios_clear(game, record_now, held | (flags | 4u));
     }
     put8(game, out, 1u);
     return 1u;

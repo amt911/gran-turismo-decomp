@@ -294,13 +294,13 @@ GT_FUNCTION(0x08B2D61Cu, func_08B2D61C, Word, (Game &game, Ptr<u8> name, u32 fie
     state->f44 = 0u;
     state->f48 = 0u;
     gt_libc_memset(game, address_of(state->f0), 0u, 0x40u);
-    func_08B7C830(game, address_of(state->f0), name, 4u);
+    libc_strncpy(game, address_of(state->f0), name, 4u);
     const s32 channel = platform::create_thread(game, text_08CB5438, 0x08B2D314u, 0x20u, 0x1000, 0x200000u, 0u);
     state->f48 = channel;
     if (channel < 0) {
         return 1u;
     }
-    const Ptr<Object_08B2EDD4> object = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08B2EDD4> object = static_cast<u32>(operator_new(game, 0x14u));
     func_08B2EE10(game, object, 2u, 0x200u);
     state->f44 = object;
     func_08B2EEB8(game, object);

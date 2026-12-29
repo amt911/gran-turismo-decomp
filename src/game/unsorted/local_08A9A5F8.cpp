@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A9A5F8u, func_08A9A5F8, Word, (Game &game, Ptr<Object_08A987EC> 
     self->f14.f0[0u] = 0u;
     self->f14.f0[1u] = 0u;
     self->f14.f8[0u] = 0u;
-    const Ptr<u32> buffer = func_08A5BC20(game, size, 4u);
+    const Ptr<u32> buffer = allocate_memory(game, size, 4u);
     const u32 end = buffer + size;
     self->f14.f0[0u] = buffer;
     self->f14.f0[1u] = buffer;

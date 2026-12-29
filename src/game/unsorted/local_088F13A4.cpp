@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A3C544u, MMusic_getGroups, Word, (Game &game, u32 out, u32 sourc
     const Ptr<Object_08ABCA48> source = object->f14;
     gt_core_holder_destroy(game, &music_holder);
     const u32 count = func_08ABCA48(game, source);
-    func_08A98C1C(game, list_holder, count);
+    ArrayObject_make(game, list_holder, count);
     u32 destination = word(game, saved_out);
     if (static_cast<s32>(count) > 0) {
         u32 index = 0u;
@@ -81,14 +81,14 @@ GT_FUNCTION(0x08A3C544u, MMusic_getGroups, Word, (Game &game, u32 out, u32 sourc
             const Ptr<Object_08A3C544_vector> vector = word(game, list_holder);
             const u32 element = vector->f14 + (index << 2);
             const u32 item = func_08ABCA74(game, source, index);
-            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), item, allocator);
-            func_08A6D2D4(game, &element_holder, &text);
+            String_from_text(game, pointer_cast<Object_08B85EB8>(&text), item, allocator);
+            StringObject_make(game, &element_holder, &text);
             if (element != address_of(element_holder)) gt_core_holder_reset(game, element, element_holder);
             gt_core_holder_destroy(game, &element_holder);
             const u32 data = text;
             if (data - 0xCu != &g_08D74FD0) {
-                const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
-                if (static_cast<s32>(references) <= 0) func_08B8542C(game, data - 0xCu);
+                const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
+                if (static_cast<s32>(references) <= 0) String_free_block(game, data - 0xCu);
             }
             ++index;
         } while (count != index);

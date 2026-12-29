@@ -18,13 +18,13 @@ namespace gt::game {
 
 using namespace structured;
 
-// Allocates 0x24 bytes, constructs with (0, arg, 0x10), stores the block on the stack and calls func_08A76AB4(out, slot).
+// Allocates 0x24 bytes, constructs with (0, arg, 0x10), stores the block on the stack and calls Holder_copy(out, slot).
 GT_FUNCTION(0x08A95150u, func_08A95150, Word, (Game &game, Ptr<u32> out, u32 arg)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A94498> block = func_08A5BC20(game, 0x24u, 4u);
+    const Ptr<Object_08A94498> block = allocate_memory(game, 0x24u, 4u);
     func_08A94564(game, block, 0u, arg, 0x10u);
     put(game, frame.at(0u), block);
-    return func_08A76AB4(game, out, frame.at(0u));
+    return Holder_copy(game, out, frame.at(0u));
 }
 
 // Constructor: base func_08AD7CC0, vtable 0x08CD6EA0, member at +0x48 (func_08C3E0BC), two empty id pairs (+0x54..+0x60)

@@ -172,7 +172,7 @@ GT_FUNCTION(0x089D2EC4u, func_089D2EC4, Word, (Game &game, u32 destination, u32 
     }
     if (mode != 1u) return 1u;
     func_089CD62C(game, address_of(source), target_handle);
-    func_08A76ABC(game, address_of(string), text);
+    Holder_copy_3(game, address_of(string), text);
     const u32 value = source;
     if (value == 0u) gt_core_null_object_check(game);
     func_089D2EA8(game, value, &string);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x089D2FCCu, func_089D2FCC, Word, (Game &game, u32 destination, u32 
     }
     if (mode != 1u) return 1u;
     func_089CD62C(game, address_of(source), target_handle);
-    func_08A76ABC(game, address_of(string), text);
+    Holder_copy_3(game, address_of(string), text);
     const u32 value = source;
     if (value == 0u) gt_core_null_object_check(game);
     func_089D2FB0(game, value, &string);
@@ -212,13 +212,13 @@ GT_FUNCTION(0x089D64B8u, func_089D64B8, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(0x4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, text_08CA6E2C, frame.at(0x1u));
+    String_from_text(game, text, text_08CA6E2C, frame.at(0x1u));
     call_pointer(game, method, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
     if (header != &g_08D74FD0) {
-        const s32 references = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-        if (references <= 0) func_08B8542C(game, header);
+        const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+        if (references <= 0) String_free_block(game, header);
     }
     const Ptr<Object_08808D54> handle = func_08965418(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
@@ -241,8 +241,8 @@ GT_FUNCTION(0x089D8CB0u, func_089D8CB0, Word, (Game &game, Ptr<Object_089D83B8> 
     const u32 header = data - 0xCu;
     object->f38 = methods_08CBCFCC;
     if (header != &g_08D74FD0) {
-        const s32 references = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-        if (references <= 0) func_08B8542C(game, header);
+        const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+        if (references <= 0) String_free_block(game, header);
     }
     return func_08A101F8(game, pointer_cast<Object_089FF574>(object));
 }

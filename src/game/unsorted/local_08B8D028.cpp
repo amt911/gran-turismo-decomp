@@ -75,7 +75,7 @@ u32 insert_aux(Game &game, u32 vec, u32 position, u32 value, const InsertAux &k)
         return result;
     }
     const u32 size = static_cast<u32>(static_cast<s32>((finish - word(game, vec + 0x0u))) >> (k.shift));
-    if (size == k.limit) func_08B5ADDC(game, k.message);
+    if (size == k.limit) throw_length_error(game, k.message);
     u32 bytes = 0u;
     u32 storage = 0u;
     bool allocate = true;
@@ -157,7 +157,7 @@ void insert_aux_void(Game &game, u32 vec, u32 position, u32 value, const InsertA
         return;
     }
     const u32 size = static_cast<u32>(static_cast<s32>((finish - word(game, vec + 0x0u))) >> (k.shift));
-    if (size == k.limit) func_08B5ADDC(game, k.message);
+    if (size == k.limit) throw_length_error(game, k.message);
     u32 bytes = 0u;
     u32 storage = 0u;
     bool allocate = true;

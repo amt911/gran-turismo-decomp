@@ -27,7 +27,7 @@ GT_FUNCTION(0x088B0638u, func_088B0638, Void, (Game &game, Ptr<Object_088B0638> 
     GT_FRAME(0x30u);
     const Ptr<Object_08ACD404_1> lock = container + 0x20u;
     GT_LOCAL(Object_08B93CD8, key_slot, 4u);
-    func_08B34888(game, lock);
+    RecursiveLock_acquire(game, lock);
     func_08B93CD8(game, &key_slot, key, frame.at(0x1u));
     const Ptr<Object_08BAED18_result> node = func_08BAED18(game, address_of(container->f8), pointer_cast<Object_08BAED18_1>(&key_slot));
 
@@ -50,10 +50,10 @@ GT_FUNCTION(0x088B0638u, func_088B0638, Void, (Game &game, Ptr<Object_088B0638> 
     const u32 data = key_slot.f0;
     const u32 holder = data - 0xCu;
     if (holder != data_08D75298) {
-        const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
-        if (signed_of(references) <= 0) func_08B93554(game, holder);
+        const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
+        if (signed_of(references) <= 0) free_memory_3(game, holder);
     }
-    func_08B34B24(game, lock);
+    RecursiveLock_release(game, lock);
 }
 
 // For an active object (a0: +8 set, byte +0x328 set), runs element number 0x088B16A4(a1) of the table at +0x2CC with the count a2
@@ -233,22 +233,22 @@ GT_FUNCTION(0x088B32FCu, func_088B32FC, Word, (Game &game, Ptr<Object_088B16E0> 
     Ptr<Object_08BB0C98_1> buffer = object->f310.f8.f0;
     object->f0 = pointer_cast<Object_088B3DE8_table>(methods_08CC30A0);
     object->f4 = methods_08CC30B8;
-    if (buffer != 0u) func_08B61FC0(game, buffer);
+    if (buffer != 0u) operator_delete_array(game, buffer);
     object->f310.f8.f4 = 0u;
 
     buffer = pointer_cast<Object_08BB0C98_1>(object->f310.f0);
     object->f310.f8.f0 = 0u;
-    if (buffer != 0u) func_08B61FC0(game, buffer);
+    if (buffer != 0u) operator_delete_array(game, buffer);
     object->f310.f4 = 0u;
 
     buffer = pointer_cast<Object_08BB0C98_1>(object->f2F0.f0);
     object->f310.f0 = 0u;
-    if (buffer != 0u) func_08B61FC0(game, buffer);
+    if (buffer != 0u) operator_delete_array(game, buffer);
     object->f2F0.f4 = 0u;
 
     buffer = object->f2E4.f0;
     object->f2F0.f0 = 0u;
-    if (buffer != 0u) func_08B61FC0(game, buffer);
+    if (buffer != 0u) operator_delete_array(game, buffer);
     object->f2E4.f4 = 0u;
 
     const Ptr<Object_088B4740> array = pointer_cast<Object_088B4740>(object->f2DC.f0);
@@ -261,7 +261,7 @@ GT_FUNCTION(0x088B32FCu, func_088B32FC, Word, (Game &game, Ptr<Object_088B16E0> 
                 call_virtual(game, element, 0u, {element});
             } while (object->f2DC.f0 != element);
         }
-        func_08B61FC0(game, element - 4u);
+        operator_delete_array(game, element - 4u);
     }
     object->f2DC.f4 = 0u;
     object->f2DC.f0 = 0u;

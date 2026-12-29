@@ -29,8 +29,8 @@ void drop_string_reference(Game &game, Frame &frame, u32 data) {
     constexpr u32 kEmptyStreamText = &g_08D74FD0;
     const u32 representation = data - 0xCu;
     if (representation == kEmptyStreamText) return;
-    const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-    if (remaining <= 0) func_08B8542C(game, representation);
+    const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+    if (remaining <= 0) String_free_block(game, representation);
 }
 
 struct PropertyHandles {
@@ -109,7 +109,7 @@ u32 set_string_field(Game &game, u32 self, u32 text, u32 field, u32 flag) {
         replacement_length = word(game, new_data - 0xCu);
     }
     if (replacement_length != 0u) {
-        func_08B855E0(game, field_address, text);
+        String_assign(game, field_address, text);
     } else {
         const u32 slot = frame.at(4u);
         put(game, slot, kEmptyStreamText + 0xCu);
@@ -117,8 +117,8 @@ u32 set_string_field(Game &game, u32 self, u32 text, u32 field, u32 flag) {
         const u32 data = word(game, slot);
         const u32 representation = data - 0xCu;
         if (representation != kEmptyStreamText) {
-            const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-            if (remaining <= 0) func_08B8542C(game, representation);
+            const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+            if (remaining <= 0) String_free_block(game, representation);
         }
     }
     vtable = word(game, self);
@@ -157,7 +157,7 @@ void set_string_field_void(Game &game, u32 self, u32 text, u32 field, u32 flag) 
         replacement_length = word(game, new_data - 0xCu);
     }
     if (replacement_length != 0u) {
-        func_08B855E0(game, field_address, text);
+        String_assign(game, field_address, text);
     } else {
         const u32 slot = frame.at(4u);
         put(game, slot, kEmptyStreamText + 0xCu);
@@ -165,8 +165,8 @@ void set_string_field_void(Game &game, u32 self, u32 text, u32 field, u32 flag) 
         const u32 data = word(game, slot);
         const u32 representation = data - 0xCu;
         if (representation != kEmptyStreamText) {
-            const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-            if (remaining <= 0) func_08B8542C(game, representation);
+            const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+            if (remaining <= 0) String_free_block(game, representation);
         }
     }
     vtable = word(game, self);
@@ -191,7 +191,7 @@ u32 register_script_object(Game &game, u32 self, const Registration &r) {
     const u32 slot = frame.at(4u);
     answer = word(game, self);
     const u32 take = word(game, answer + 0x108u);
-    func_08B85EB8(game, slot, r.text, frame.at(1u));
+    String_from_text(game, slot, r.text, frame.at(1u));
     call_address(game, take, {self, slot});
     drop_string_reference(game, frame, word(game, slot));
     const u32 handle = call_address(game, r.make_handle, {}).v0;

@@ -87,7 +87,7 @@ GT_FUNCTION(0x08C74384u, func_08C74384, Word, (Game &game, Ptr<u32> destination)
 }
 
 GT_FUNCTION(0x08C74884u, func_08C74884, Void, (Game &game, u32 ptr)) {
-    func_08B64654(game, ptr);
+    operator_delete(game, ptr);
 }
 
 // --- the length/byte step of a string replace (0x08C74B68) ---------------------------------------------------------------
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08C74B68u, func_08C74B68, Word, (Game &game, Ptr<Object_08C74B68> 
         const Ptr<Object_0880D054_2> old_text = self->f0;
         const u32 old_rep = old_text - 0xCu;
         if (old_rep != &g_08D77498) {
-            if (signed_of(func_08B60804(game, old_text - 4u, 0xFFFFFFFFu)) <= 0) {
+            if (signed_of(exchange_and_add(game, old_text - 4u, 0xFFFFFFFFu)) <= 0) {
                 func_08C74884(game, old_rep);
             }
         }
@@ -214,12 +214,12 @@ GT_FUNCTION(0x08C752BCu, func_08C752BC, Word, (Game &game, Ptr<Object_08C752BC> 
         if (length < position) {
             // The reports are not expected to return, but the code falls through into a copy with the a0 and a1 they leave.
             func_08B5AEDC(game, text_08CB58F0);
-            func_08B5ADDC(game, later_argument(game, 0u) + 0x18F0u);
+            throw_length_error(game, later_argument(game, 0u) + 0x18F0u);
             gt_libc_memcpy(game, later_argument(game, 0u), later_argument(game, 1u), count);
             return self;
         }
         if (0x3FFFFFFCu - length < count) {
-            func_08B5ADDC(game, text_08CB58F0);
+            throw_length_error(game, text_08CB58F0);
             gt_libc_memcpy(game, later_argument(game, 0u), later_argument(game, 1u), count);
             return self;
         }
@@ -339,7 +339,7 @@ GT_FUNCTION(0x08C75770u, func_08C75770, Void, (Game &game, Ptr<Object_08C75770> 
         const u32 characters = self->f0;
         const u32 rep = characters - 0xCu;
         if (rep != &g_08D77498) {
-            if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
+            if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
         }
     }
 }
@@ -350,7 +350,7 @@ GT_FUNCTION(0x08C757D8u, func_08C757D8, Void, (Game &game, Ptr<Object_08C757D8> 
         const u32 characters = self->f0;
         const u32 rep = characters - 0xCu;
         if (rep != &g_08D77498) {
-            if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
+            if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
         }
     }
 }
@@ -448,7 +448,7 @@ GT_FUNCTION(0x08C76AA4u, func_08C76AA4, Word, (Game &game, Ptr<Object_08C53F94> 
     if (pointer != 0u) {
         return pointer;
     }
-    const u32 result = static_cast<u32>(func_08B6461C(game, self->f7C));
+    const u32 result = static_cast<u32>(operator_new_array(game, self->f7C));
     self->f80 = 1u;
     self->f78 = result;
     return result;

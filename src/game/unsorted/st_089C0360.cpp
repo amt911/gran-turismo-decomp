@@ -123,7 +123,7 @@ GT_FUNCTION(0x089C2BB0u, func_089C2BB0, Void, (Game &game, u32 out, u32 receiver
 // 0x08965854 together with a0.
 GT_FUNCTION(0x089C3C04u, func_089C3C04, Void, (Game &game, u32 owner, Ptr<Object_08809BB0_1> first, u32 second, float x, float y)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_08965984> object = func_08A5BC20(game, 0x2Cu, 4u);
+    const Ptr<Object_08965984> object = allocate_memory(game, 0x2Cu, 4u);
     func_089C3684(game, object, first, second, x, y);
     put(game, frame.at(0u), object);
     func_08965854(game, owner, frame.at(0u));
@@ -159,7 +159,7 @@ GT_FUNCTION(0x089C6370u, func_089C6370, Void, (Game &game, u32 self)) {
     GT_LOCAL(u32, raw_slot, 4u);
     GT_LOCAL(u32, new_holder, 8u);
     GT_LOCAL(u32, table_holder, 0xCu);
-    const Ptr<Object_089771F4> created = func_08A5BC20(game, 0x4D0u, 4u);
+    const Ptr<Object_089771F4> created = allocate_memory(game, 0x4D0u, 4u);
     func_089C4180(game, created, self);
     raw_slot = created;
     func_08977AE4(game, &new_holder, address_of(raw_slot));

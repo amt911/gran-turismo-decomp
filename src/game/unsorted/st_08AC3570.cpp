@@ -119,7 +119,7 @@ GT_FUNCTION(0x08AC653Cu, func_08AC653C, Void, (Game &game, Ptr<Object_08AC4ED4> 
         func_08AC64FC(game, address_of(owner->f460));
         func_08B28BE0(game);
     }
-    func_08B28DC4(game, owner + 8u);
+    LightMutex_delete_mutex(game, owner + 8u);
 }
 
 // Resets the state block at `self`: initialises the sub-objects at +8, +0x30 and +0x460, clears the flags, timers
@@ -127,8 +127,8 @@ GT_FUNCTION(0x08AC653Cu, func_08AC653C, Void, (Game &game, Ptr<Object_08AC4ED4> 
 // clears the pointer pair at +0 and +4.
 GT_FUNCTION(0x08AC6658u, func_08AC6658, Void, (Game &game, Ptr<Object_08AC4E60> self)) {
     GT_FRAME(0x10u);
-    func_08B28DCC(game, address_of(self->f8));
-    func_08B28D34(game, address_of(self->f8.f28));
+    LightMutex_create(game, address_of(self->f8));
+    RecursiveLock_reset(game, address_of(self->f8.f28));
     func_08AC646C(game, address_of(self->f460));
     self->f25B1 = 0u;
     self->f25B2 = 0u;

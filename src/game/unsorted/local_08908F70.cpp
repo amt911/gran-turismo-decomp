@@ -45,7 +45,7 @@ GT_FUNCTION(0x08B1DEB4u, func_08B1DEB4, DoubleWord, (Game &game, Ptr<Object_08B1
     u32 high = static_cast<u32>(slash_result >> 32);
     const u32 length = slash - path;
     if (length < 0x40u) {
-        const u64 copy_result = func_08B7C830(game, frame.at(0u), path, length);
+        const u64 copy_result = libc_strncpy(game, frame.at(0u), path, length);
         high = static_cast<u32>(copy_result >> 32);
         Ptr<Object_08B1DEB4> entry = scope->fC;
         put8(game, frame.at(0u) + length, 0u);

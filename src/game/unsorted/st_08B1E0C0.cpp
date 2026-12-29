@@ -88,7 +88,7 @@ GT_FUNCTION(0x08B1E9F0u, func_08B1E9F0, Void, (Game &game, Ptr<Object_08B1E97C> 
     {
         GT_FRAME(0x10u);
         const u32 buffer = self->f8;
-        if (buffer != 0u) func_08B61FC0(game, buffer);
+        if (buffer != 0u) operator_delete_array(game, buffer);
         object = self->f0;
         if (object != 0u) target = object->f0->f4;
     }

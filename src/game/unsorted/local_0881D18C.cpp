@@ -430,9 +430,9 @@ void construct_with_strings(Game &game, u32 self) {
         put_float(game, self + 0x158u, 16.0f);
         for (u32 offset = 0x160u; offset < 0x178u; offset += 4u) put(game, self + offset, 0u);
         put(game, self + 0x178u, 0u);
-        func_08A76AA0(game, self + 0x17Cu);
-        func_08A76AA0(game, self + 0x180u);
-        func_08A76AA0(game, self + 0x184u);
+        Holder_make_empty(game, self + 0x17Cu);
+        Holder_make_empty(game, self + 0x180u);
+        Holder_make_empty(game, self + 0x184u);
         func_08969188(game, self + 0x188u, &g_08CF6ED8);
         const u32 other_flags = word(game, self + 0xE0u) & ~0x1000000u;
         put(game, self + 0x1BCu, 0xFFFFFFFFu);

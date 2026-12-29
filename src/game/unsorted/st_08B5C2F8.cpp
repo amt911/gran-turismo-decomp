@@ -29,9 +29,9 @@ GT_FUNCTION(0x08B5D1E0u, func_08B5D1E0, Word, (Game &game, Ptr<Object_08B5C450> 
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     func_08B6085C(game, pointer_cast<Object_08B60804>(other->f0), 1u);
     const Ptr<Object_08B5CC1C> old = self->f0;
-    if (func_08B60804(game, pointer_cast<Object_08B60804>(old), 0xFFFFFFFFu) == 1u && old != 0u) {
+    if (exchange_and_add(game, pointer_cast<Object_08B60804>(old), 0xFFFFFFFFu) == 1u && old != 0u) {
         func_08B5CC1C(game, old);
-        func_08B64654(game, old);
+        operator_delete(game, old);
     }
     self->f0 = other->f0;
     return self;
@@ -44,10 +44,10 @@ GT_FUNCTION(0x08B5D2BCu, func_08B5D2BC, Void, (Game &game, Ptr<Object_08B5D2BC> 
     {
         GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        if (func_08B60804(game, pointer_cast<Object_08B60804>(pointer), 0xFFFFFFFFu) != 1u || pointer == 0u) return;
+        if (exchange_and_add(game, pointer_cast<Object_08B60804>(pointer), 0xFFFFFFFFu) != 1u || pointer == 0u) return;
         func_08B5CC1C(game, pointer);
     }
-    func_08B64654(game, pointer);
+    operator_delete(game, pointer);
 }
 
 // Calls 0x08B5D6B0(a0, a1, element) for every word of the zero-terminated list at element_list.
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B5DF40u, func_08B5DF40, Word, (Game &game, Ptr<Object_08B5C14C> 
     }
     const u32 object = word(game, frame.at(4u));
     if (object - 0xCu != &g_08D77498) {
-        if (static_cast<s32>(func_08B60804(game, object - 4u, 0xFFFFFFFFu)) <= 0) {
+        if (static_cast<s32>(exchange_and_add(game, object - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08C74884(game, object - 0xCu);
         }
     }
@@ -133,11 +133,11 @@ GT_FUNCTION(0x08B5E950u, func_08B5E950, Void, (Game &game, Ptr<Object_08B5E950> 
     const u32 link = self->f4;
     const u32 node = link - 0xCu;
     self->f0 = methods_08CDAEE0;
-    if (node != &g_08D77498 && static_cast<s32>(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (node != &g_08D77498 && static_cast<s32>(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, node);
     }
     func_08B640F4(game, address_of(self->f0));
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Sets the vtable word of self to 0x08CDAEC8; unlinks the node behind self (link at +4, less 0xC) unless it is the
@@ -149,11 +149,11 @@ GT_FUNCTION(0x08B5ED58u, func_08B5ED58, Void, (Game &game, Ptr<Object_08B5E9F8> 
     const u32 link = self->f4;
     const u32 node = link - 0xCu;
     self->f0 = methods_08CDAEC8;
-    if (node != &g_08D77498 && static_cast<s32>(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (node != &g_08D77498 && static_cast<s32>(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, node);
     }
     func_08B640F4(game, address_of(self->f0));
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace gt::game

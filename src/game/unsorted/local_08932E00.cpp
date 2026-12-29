@@ -13,7 +13,7 @@ namespace {
 u32 cached_byte(Game &game, u32 self, u32 key, u32 out, bool signed_result, u32 frame_size) {
     Frame frame(game, frame_size);
     if (word(game, self + key) == 0xFFFFFFFFu && word(game, self + key + 4u) == 0xFFFFFFFFu) return 0xFFFFFFFFu;
-    const u32 container = func_089363FC(game);
+    const u32 container = SpecDB_instance(game);
     const u32 low = word(game, self + key);
     const u32 high = word(game, self + key + 4u);
     func_08936584(game, container, 0u, low, high, frame.at(0u));

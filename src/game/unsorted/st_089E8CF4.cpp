@@ -57,13 +57,13 @@ GT_FUNCTION(0x089E8CF4u, func_089E8CF4, Word, (Game &game, Ptr<Object_08808D54> 
     // The object's virtual +0x108 fills a string at frame+4, which is released right away.
     const u32 name_string = frame.at(4u);
     const u32 describe = self->f0->f108;
-    func_08B85EB8(game, name_string, text_08CA7A10, frame.at(1u));
+    String_from_text(game, name_string, text_08CA7A10, frame.at(1u));
     call_address(game, describe, {self, name_string});
     const u32 characters = word(game, name_string);
     const u32 header = characters - 0xCu;
     if (header != &g_08D74FD0) {
-        if (signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, header);
+        if (signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, header);
         }
     }
 

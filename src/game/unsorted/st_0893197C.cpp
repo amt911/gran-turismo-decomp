@@ -83,7 +83,7 @@ GT_FUNCTION(0x0893388Cu, func_0893388C, Void, (Game &game)) {
     const u32 block = global->f0;
     global->f0 = 0u;
       // the high half of the global's address
-    func_08B64654(game, block);
+    operator_delete(game, block);
 }
 
 // Has 0x08935D44 fill a record on the stack for its first two arguments and returns the word at +0x14 of it.

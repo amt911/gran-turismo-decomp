@@ -23,8 +23,8 @@ namespace {
 void release_text(Game &game, u32 data) {
     const u32 cell = data - 0xCu;
     if (cell == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, cell);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, cell);
 }
 
 // Runs `base` on the tree, then inserts into it, keyed by name, every node of the list that `first` gives.
@@ -34,8 +34,8 @@ void walk_names(Game &game, u32 tree, void (*base)(Game &, u32), u32 (*first)(Ga
     base(game, tree);
     u32 node = first(game, 0u);
     while (node != 0u) {
-        func_08B85EB8(game, frame.at(4u), word(game, node), frame.at(2u));
-        func_08B88F44(game, frame.at(0x10u), frame.at(4u));
+        String_from_text(game, frame.at(4u), word(game, node), frame.at(2u));
+        String_copy(game, frame.at(0x10u), frame.at(4u));
         put(game, frame.at(0x14u), node);
         const u64 inserted = func_08BE9D90(game, tree, frame.at(0x10u));
         const u32 low = static_cast<u32>(inserted);

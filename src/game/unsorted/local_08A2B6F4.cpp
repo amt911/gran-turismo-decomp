@@ -34,7 +34,7 @@ u32 assign_and_destroy(Game &game, u32 target, u32 slot) {
 void release_string(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_08D74FD0) return;
-    if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -60,8 +60,8 @@ GT_FUNCTION(0x08A2B6F4u, MSystemUtility_getAdHocInfo, Word, (Game &game, u32 sel
     const u32 second = func_08A6BBE8(game, &key, text_08CAC00C);
     GT_LOCAL(u32, first_slot, 0xCu);
     GT_LOCAL(u32, second_slot, 0x10u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&first_slot), &local_20, frame.at(0x01u));
-    func_08A6D2D4(game, &second_slot, &first_slot);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&first_slot), &local_20, frame.at(0x01u));
+    StringObject_make(game, &second_slot, &first_slot);
     assign_and_destroy(game, second, address_of(second_slot));
 
     release_string(game, first_slot);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A2B6F4u, MSystemUtility_getAdHocInfo, Word, (Game &game, u32 sel
     assign_and_destroy(game, third, address_of(local_8));
 
     GT_LOCAL(u32, fourth_slot, 4u);
-    func_08A76ABC(game, address_of(fourth_slot), &key);
+    Holder_copy_3(game, address_of(fourth_slot), &key);
     assign_and_destroy(game, self, address_of(fourth_slot));
     return gt_core_holder_destroy(game, &key);
 }
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08A6EB58u, adhoc_init_26B010_chop, Void, (Game &game, u32 holder, 
     GT_LOCAL(u32, original, 8u);
     GT_LOCAL(Object_08C008DC, text, 0xCu);
     call_virtual(game, object, 0xCu, {address_of(original), object});
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&text), &original);
+    String_copy(game, pointer_cast<Object_08B88F44>(&text), &original);
 
     for (const u32 pattern : {data_08CB07C4.address, data_08CB07C8.address}) {
         u32 position = func_08C008DC(game, &text, pattern, 0xFFFFFFFFu, 1u);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A6EB58u, adhoc_init_26B010_chop, Void, (Game &game, u32 holder, 
     }
 
     GT_LOCAL(u32, result, 4u);
-    func_08A6D2D4(game, &result, &text.f0);
+    StringObject_make(game, &result, &text.f0);
     assign_and_destroy(game, holder, address_of(result));
     release_string(game, text.f0);
     release_string(game, original);

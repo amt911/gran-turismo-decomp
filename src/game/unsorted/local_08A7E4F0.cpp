@@ -25,7 +25,7 @@ u32 copy_node_08A7E4F0(Game &game, u32 self, u32 src) {
     const u32 old = word(game, counter);
     put(game, counter, old + 1u);
     put(game, self + 0x14u, old);
-    result = func_08A6972C(game, self + 0x18u, src + 0x18u);
+    result = Symbol_copy(game, self + 0x18u, src + 0x18u);
     const u32 a0v = word(game, src + 0x1Cu);
     put(game, self + 0x1Cu, a0v);
     if (a0v != 0u) result = gt_core_object_retain_weak(game, a0v);

@@ -23,18 +23,18 @@ using namespace structured;
 namespace {
 
 u32 allocate(Game &game, u32 size) {
-    return static_cast<u32>(func_08B62344(game, size));
+    return static_cast<u32>(operator_new(game, size));
 }
 
 void guarded_static(Game &game, u32 guard, u32 object, u32 vtable) {
     if (s8_at(game, guard) != 0) {
         return;
     }
-    if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) {
+    if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) {
         return;
     }
     put(game, object, vtable);
-    func_08B64494(game, guard);
+    cxa_guard_release(game, guard);
 }
 
 } // namespace
@@ -73,7 +73,7 @@ GT_FUNCTION(0x088EF110u, func_088EF110, Word, (Game &game, Ptr<Object_088EEF20> 
         obj->f0 = methods_08CC3A20;
         obj->f38 = self;
         self->f0 = obj;
-        const Ptr<Object_088EEF20_block> arr = static_cast<u32>(func_08B6461C(game, 0x240u));
+        const Ptr<Object_088EEF20_block> arr = static_cast<u32>(operator_new_array(game, 0x240u));
         Ptr<Object_088EEF20_block> slot = arr;
         for (u32 i = 0; i < 4u; ++i) {
             slot->f0 = 0u;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x088EF110u, func_088EF110, Word, (Game &game, Ptr<Object_088EEF20> 
         }
         self->f4 = arr;
     }
-    return func_08B28DCC(game, address_of(self->f8));
+    return LightMutex_create(game, address_of(self->f8));
 }
 
 } // namespace gt::game

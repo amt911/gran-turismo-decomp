@@ -29,9 +29,9 @@ using namespace structured;
 namespace {
 
 // bound_node(out, _, first, second, third) with the member's vtable: the same bound-call node as batch 104's
-// func_08BF3EA4 (its template, named there). func_08A69B3C(sp + 8); a 0x2C-byte object from func_08A5BC20(0x2C, 4)
+// func_08BF3EA4 (its template, named there). Symbol_from_text(sp + 8); a 0x2C-byte object from allocate_memory(0x2C, 4)
 // initialised by func_08A98220(object, sp + 8) gets the vtable and the three two-word pairs first / second / third at
-// +0x14 / +0x1C / +0x24; func_08A69D68(sp + 8) releases the temporary; the object goes into a counted pointer on the
+// +0x14 / +0x1C / +0x24; Symbol_release(sp + 8) releases the temporary; the object goes into a counted pointer on the
 // stack (func_08A5D414), func_08A7C5C8(out, pointer) takes it and func_08A5B9EC releases the pointer (its v0 back).
 // The original tests first[0] against 0x08B867AC and first[1] against 0 on the way, and stores the same two words on
 // every path.
@@ -43,8 +43,8 @@ u32 bound_node_u32(Game &game, u32 destination, u32 text, u32 first, u32 second,
     const u32 first_pair_low = word(game, first), first_pair_high = word(game, first + 4u);
     const u32 second_pair_low = word(game, second), third_pair_low = word(game, third), second_pair_high = word(game, second + 4u);
     const u32 third_pair_high = word(game, third + 4u);
-    func_08A69B3C(game, frame.at(8u), text);
-    const u32 object = func_08A5BC20(game, 0x2Cu, 4u);
+    Symbol_from_text(game, frame.at(8u), text);
+    const u32 object = allocate_memory(game, 0x2Cu, 4u);
     func_08A98220(game, object, frame.at(8u));
     put(game, object, vtable);
     put(game, object + 0x18u, first_pair_high);
@@ -53,7 +53,7 @@ u32 bound_node_u32(Game &game, u32 destination, u32 text, u32 first, u32 second,
     put(game, object + 0x1Cu, second_pair_low);
     put(game, object + 0x28u, third_pair_high);
     put(game, object + 0x24u, third_pair_low);
-    func_08A69D68(game, frame.at(8u));
+    Symbol_release(game, frame.at(8u));
     local_0 = object;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
     func_08A7C5C8(game, word(game, frame.at(0x10u)), &local_4);
@@ -61,9 +61,9 @@ u32 bound_node_u32(Game &game, u32 destination, u32 text, u32 first, u32 second,
 }
 
 // bound_node(out, _, first, second, third) with the member's vtable: the same bound-call node as batch 104's
-// func_08BF3EA4 (its template, named there). func_08A69B3C(sp + 8); a 0x2C-byte object from func_08A5BC20(0x2C, 4)
+// func_08BF3EA4 (its template, named there). Symbol_from_text(sp + 8); a 0x2C-byte object from allocate_memory(0x2C, 4)
 // initialised by func_08A98220(object, sp + 8) gets the vtable and the three two-word pairs first / second / third at
-// +0x14 / +0x1C / +0x24; func_08A69D68(sp + 8) releases the temporary; the object goes into a counted pointer on the
+// +0x14 / +0x1C / +0x24; Symbol_release(sp + 8) releases the temporary; the object goes into a counted pointer on the
 // stack (func_08A5D414), func_08A7C5C8(out, pointer) takes it and func_08A5B9EC releases the pointer (its v0 back).
 // The original tests first[0] against 0x08B867AC and first[1] against 0 on the way, and stores the same two words on
 // every path.
@@ -75,8 +75,8 @@ void bound_node_void(Game &game, u32 destination, u32 text, u32 first, u32 secon
     const u32 method_low = word(game, first), method_high = word(game, first + 4u);
     const u32 pair_1c_low = word(game, second), pair_24_low = word(game, third), pair_1c_high = word(game, second + 4u);
     const u32 pair_24_high = word(game, third + 4u);
-    func_08A69B3C(game, frame.at(8u), text);
-    const u32 object = func_08A5BC20(game, 0x2Cu, 4u);
+    Symbol_from_text(game, frame.at(8u), text);
+    const u32 object = allocate_memory(game, 0x2Cu, 4u);
     func_08A98220(game, object, frame.at(8u));
     put(game, object, vtable);
     put(game, object + 0x18u, method_high);
@@ -85,7 +85,7 @@ void bound_node_void(Game &game, u32 destination, u32 text, u32 first, u32 secon
     put(game, object + 0x1Cu, pair_1c_low);
     put(game, object + 0x28u, pair_24_high);
     put(game, object + 0x24u, pair_24_low);
-    func_08A69D68(game, frame.at(8u));
+    Symbol_release(game, frame.at(8u));
     local_0 = object;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
     func_08A7C5C8(game, word(game, frame.at(0x10u)), &local_4);

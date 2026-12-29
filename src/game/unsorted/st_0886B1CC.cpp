@@ -65,7 +65,7 @@ static void destroy_node_309(Game &game, u32 node, u32 own_vtable) {
         }
         put(game, node, base_vtable);
     }
-    func_08B64654(game, node);
+    operator_delete(game, node);
 }
 
 // (object, -, source): when the source's tag is 0x45534947, reads three values out of it through streams and hands them to

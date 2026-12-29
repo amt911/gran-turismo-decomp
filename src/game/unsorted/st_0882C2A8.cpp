@@ -205,14 +205,14 @@ GT_FUNCTION(0x0882C2A8u, func_0882C2A8, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 text = frame.at(4u);
 
     const u32 fill = self->f0->f108;
-    func_08B85EB8(game, text, text_08C9A2F8, frame.at(1u));
+    String_from_text(game, text, text_08C9A2F8, frame.at(1u));
     call_pointer(game, fill, {self, text});
 
     const u32 chars = word(game, text);
     const u32 header = chars - 0xCu;
     if (header != &g_08D74FD0) {
-        if (signed_of(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) <= 0)
-            func_08B8542C(game, header);
+        if (signed_of(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) <= 0)
+            String_free_block(game, header);
     }
 
     const Ptr<Object_08808D54> created = func_08A2A110(game);

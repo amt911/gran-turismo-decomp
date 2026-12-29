@@ -67,7 +67,7 @@ GT_FUNCTION(0x0899B224u, func_0899B224, Word, (Game &game, Ptr<Object_0899B224> 
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0899B224_table> table = object->f0;
     const u32 method = table->f108;
-    func_08B85EB8(game, &text, text_08CA46AC, frame.at(1u));
+    String_from_text(game, &text, text_08CA46AC, frame.at(1u));
     call_address(game, method, {object, address_of(text)});
     release_string_345(game.rt, game.ctx, address_of(text), frame.at(0u));
     const u32 handle = func_08994488(game);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x0899C0C4u, func_0899C0C4, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
     const u32 method = table->f108;
-    func_08B85EB8(game, &text, text_08CA4750, frame.at(1u));
+    String_from_text(game, &text, text_08CA4750, frame.at(1u));
     call_address(game, method, {object, address_of(text)});
     release_string_345(game.rt, game.ctx, address_of(text), frame.at(0u));
     const Ptr<Object_08808D54> handle = func_08973B48(game);
@@ -141,7 +141,7 @@ GT_FUNCTION(0x0899CD50u, func_0899CD50, Void, (Game &game, u32 out)) {
     GT_LOCAL(Object_08B85EB8, text, 8u);
     GT_LOCAL(u32, name, 4u);
     GT_LOCAL(u32, result, 0xCu);
-    func_08B85EB8(game, &text, table_08C8C454, frame.at(1u));
+    String_from_text(game, &text, table_08C8C454, frame.at(1u));
     func_08A98A70(game, &name);
     func_0899C764(game, address_of(result), 0u, 0u, address_of(text), address_of(name));
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
@@ -233,10 +233,10 @@ GT_FUNCTION(0x0899FD68u, func_0899FD68, Void, (Game &game, Ptr<Object_0899D06C> 
     GT_LOCAL(Object_08A5BAD8, list, 0x10u);
     GT_LOCAL(u32, element, 4u);
     GT_LOCAL(u32, element_source, 0u);
-    func_08A76AA0(game, address_of(name));
-    func_08A76AA0(game, address_of(list));
+    Holder_make_empty(game, address_of(name));
+    Holder_make_empty(game, address_of(list));
     element_source = other;
-    func_08A76AAC(game, address_of(element), address_of(element_source));
+    Holder_copy_2(game, address_of(element), address_of(element_source));
     if (address_of(list) != address_of(element)) gt_core_holder_reset(game, &list, element);
     gt_core_holder_destroy(game, &element);
     const Ptr<Object_0899FD68_has_listener> listener = self->f164;
@@ -266,8 +266,8 @@ GT_FUNCTION(0x089A0610u, func_089A0610, Word, (Game &game, Ptr<Object_0899D5C0> 
     const u32 header = data - 0xCu;
     put(game, record, methods_08CCD990);
     if (header != empty) {
-        const s32 count = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-        if (count <= 0) func_08B8542C(game, header);
+        const s32 count = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+        if (count <= 0) String_free_block(game, header);
     }
     return func_0899D5C0(game, self, flag == 0u ? 1u : 0u);
 }

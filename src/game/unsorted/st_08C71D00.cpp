@@ -46,7 +46,7 @@ GT_FUNCTION(0x08C71D00u, func_08C71D00, Word, (Game &game, Ptr<u32> stream, u32 
                         if (slot_object != 0u && call_virtual(game, slot_object, 0x18u, {slot_object}).v0 == 0xFFFFFFFFu) {
                             const Ptr<u32> current = word(game, frame.at(0x14u));
                             const Ptr<Object_08C71D00_failed> failed = current + word(game, *current - 0xCu);
-                            func_08C54CFC(game, pointer_cast<Object_08C54CFC>(failed), failed->f14 | 1u);
+                            Ios_clear(game, pointer_cast<Object_08C54CFC>(failed), failed->f14 | 1u);
                         }
                     }
                     func_08B75710(game, ios);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08C71D00u, func_08C71D00, Word, (Game &game, Ptr<u32> stream, u32 
             put8(game, frame.at(4u), flag & 0xFFu);
             if ((flag & 0xFFu) != 0u) {
                 const Ptr<Object_08C71D00_state_object_v2> state_object = stream + word(game, *stream - 0xCu);
-                func_08C54CFC(game, pointer_cast<Object_08C54CFC>(state_object), state_object->f14 | 1u);
+                Ios_clear(game, pointer_cast<Object_08C54CFC>(state_object), state_object->f14 | 1u);
             }
         }
     }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08C71D00u, func_08C71D00, Word, (Game &game, Ptr<u32> stream, u32 
         if (slot_object == 0u || call_virtual(game, slot_object, 0x18u, {slot_object}).v0 == 0xFFFFFFFFu) {
             const Ptr<u32> base = word(game, frame.at(0x14u));
             const Ptr<Object_08C71D00_state_object_v3> state_object = base + word(game, *base - 0xCu);
-            func_08C54CFC(game, pointer_cast<Object_08C54CFC>(state_object), state_object->f14 | 1u);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(state_object), state_object->f14 | 1u);
         }
     }
     return stream;

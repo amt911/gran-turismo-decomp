@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> 
                 const u32 size = word(game, frame.at(0x158u));
                 entry->f8 = size;
                 entry->f4 = size;
-                func_08B7C830(game, address_of(entry->fC), entry_name, 0x33u);
+                libc_strncpy(game, address_of(entry->fC), entry_name, 0x33u);
                 if (word(game, frame.at(0x2F0u)) != 0u && entry->f0 != 3u) {
                     put(game, builder + 4u, 0x100u);
                     put(game, builder, frame.at(0x4Cu));
@@ -278,7 +278,7 @@ GT_FUNCTION(0x08B31FACu, func_08B31FAC, Word, (Game &game, Ptr<Object_08B31FAC> 
                     u32 copied = 0u;
                     for (;;) {
                         dest->f0 = word(game, node + 4u);
-                        func_08B7C830(game, address_of(dest->f4), node + 8u, 8u);
+                        libc_strncpy(game, address_of(dest->f4), node + 8u, 8u);
                         put_unaligned(game, dest + 0xCu, unaligned_word(game, node + 0x10u));
                         dest->f10 = u8_at(game, node + 0x14u);
                         dest->f11 = u8_at(game, node + 0x15u);

@@ -152,8 +152,8 @@ GT_FUNCTION(0x08B943A0u, func_08B943A0, Void, (Game &game, Ptr<Object_08B943A0> 
         const u32 old_block = old_data - 0xCu;
         // 0x08D75298 is the shared empty string, which is never released.
         if (old_block != data_08D75298) {
-            const s32 references = signed_of(func_08B60804(game, old_data - 4u, 0xFFFFFFFFu));
-            if (references <= 0) func_08B93554(game, old_block);
+            const s32 references = signed_of(exchange_and_add(game, old_data - 4u, 0xFFFFFFFFu));
+            if (references <= 0) free_memory_3(game, old_block);
         }
         self->f0 = data;
     } else if (tail != 0u && new_count != old_count) {

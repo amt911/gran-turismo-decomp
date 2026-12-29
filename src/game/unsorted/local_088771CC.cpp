@@ -49,7 +49,7 @@ s32 trunc_w_s(float value) {
 void drop_string_reference(Game &game, Frame &frame, u32 data, u32 empty_text, u32 destroy) {
     const u32 representation = data - 0xCu;
     if (representation == empty_text) return;
-    const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+    const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
     if (remaining <= 0) call_address(game, destroy, {representation, frame.at(0u)});
 }
 
@@ -85,7 +85,7 @@ u32 construct_node_u32(Game &game, u32 owner, u32 name, u32 first, u32 second, u
     const u32 first_value = word(game, first);
     const u32 second_extra = word(game, second + 4u);
     const u32 first_extra = word(game, first + 4u);
-    const u32 node = func_08A5BC20(game, 0x24u, 4u);
+    const u32 node = allocate_memory(game, 0x24u, 4u);
     func_08A80214(game, node, name);
     put(game, node, vtable);
     put(game, node + 0x18u, first_extra);
@@ -109,7 +109,7 @@ void construct_node_void(Game &game, u32 owner, u32 name, u32 first, u32 second,
     const u32 first_value = word(game, first);
     const u32 second_extra = word(game, second + 4u);
     const u32 first_extra = word(game, first + 4u);
-    const u32 node = func_08A5BC20(game, 0x24u, 4u);
+    const u32 node = allocate_memory(game, 0x24u, 4u);
     func_08A80214(game, node, name);
     put(game, node, vtable);
     put(game, node + 0x18u, first_extra);
@@ -132,8 +132,8 @@ GT_FUNCTION(0x088771CCu, func_088771CC, Void, (Game &game, Ptr<Object_088756F0> 
     {
         Frame frame(game, 0x40u);
         const u32 text = frame.at(4u);
-        func_08AB85F0(game, text, source);
-        const Ptr<u8> answer = func_08AB856C(game, text);
+        Tokenizer_start(game, text, source);
+        const Ptr<u8> answer = Tokenizer_next_word(game, text);
         const u64 both = func_08B77BF4(game, answer);
         const u32 low = static_cast<u32>(both);
         const float answer_2 = func_08B71EC8(game, low, static_cast<u32>(both >> 32));

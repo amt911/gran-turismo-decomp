@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A4FA18u, func_08A4FA18, Word, (Game &game, Ptr<Object_08A4F76C> 
         return 0u;
     }
     const u32 entry_count = record->f10;
-    const Ptr<Object_08A4F784_slot> entries = static_cast<u32>(func_08B6461C(game, entry_count * 8u));
+    const Ptr<Object_08A4F784_slot> entries = static_cast<u32>(operator_new_array(game, entry_count * 8u));
     for (u32 i = 0u; i < entry_count; ++i) {
         const Ptr<Object_08A4F784_slot> entry = entries + i * 8u;
         entry->f0 = 0u;
@@ -138,8 +138,8 @@ GT_FUNCTION(0x08A4FC60u, func_08A4FC60, Void, (Game &game, Ptr<Object_08A4FC60> 
     const Ptr<u8> data = holder->f0;
     const u32 header = data - 0xCu;
     if (header == data_08D75298) return;
-    const s32 previous = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-    if (previous <= 0) func_08B93554(game, header);
+    const s32 previous = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+    if (previous <= 0) free_memory_3(game, header);
 }
 
 // Stream read from memory: copies up to a3 * t0 bytes from the stream a1 {base, position, size} to a2, advances the position and
@@ -284,7 +284,7 @@ GT_FUNCTION(0x08A50EC0u, func_08A50EC0, Void, (Game &game, Ptr<Object_08A50EC0> 
     object->f24 = 0u;
     object->f28 = 0u;
     object->f2C = 0u;
-    func_08B28D34(game, address_of(object->f30));
+    RecursiveLock_reset(game, address_of(object->f30));
     put8(game, object + 0x5Du, 0u);
     put8(game, object + 0x5Cu, 0u);
 }

@@ -33,16 +33,16 @@ u32 static_object_constructor(Game &game, u32 self, const StaticObjectShape &sha
     u32 result = 0u;
     func_0887E1E0(game, self);
     put(game, self, shape.vtable);
-    const u32 block = static_cast<u32>(func_08B62344(game, shape.size));
+    const u32 block = static_cast<u32>(operator_new(game, shape.size));
     call_address(game, shape.initialiser, {block});
     put(game, self + 0xCu, block);
     result = 0x08D70000u;
     const u32 flag = static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (shape.guard)))));
     if (flag == 0u) {
-        const u32 built = static_cast<u32>(func_08B6441C(game, shape.guard)); result = built;
+        const u32 built = static_cast<u32>(cxa_guard_acquire(game, shape.guard)); result = built;
         if (built != 0u) {
             put(game, shape.object, shape.object_vtable);
-            result = static_cast<u32>(func_08B64494(game, shape.guard));
+            result = static_cast<u32>(cxa_guard_release(game, shape.guard));
         }
     }
     put(game, self + 0x10u, shape.object);
@@ -92,14 +92,14 @@ u32 lookup_then_apply(Game &game, u32 self, u32 value, u32 kind) {
 } // namespace
 
 // func_088744FC(this): the shape above with vtable 0x08CBFA98, a 28-byte block (func_08874338), guard 0x08D753C8, object 0x08D753D0 (vtable 0x08CBFAC0). v0 as the last instructions leave it.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08B6441C answering 0 (the `beqz` to 08874590, nothing built); the guard-set path is taken by some calls.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): cxa_guard_acquire answering 0 (the `beqz` to 08874590, nothing built); the guard-set path is taken by some calls.
 GT_FUNCTION(0x088744FCu, func_088744FC, Void, (Game &game, Ptr<Object_088738E8> self)) {
     GT_FRAME(0x10u);
     static_object_constructor(game, self, {methods_08CBFA98, 0x1Cu, 0x08874338u, &g_08D753C8, &g_08D753D0, methods_08CBFAC0});
 }
 
 // func_08884420(this): the shape above with vtable 0x08CC1460, a 0x1980-byte block (func_08884314), guard 0x08D75E38, object 0x08D75E40 (vtable 0x08CC14C0); then func_088824F8(this, 0) as a tail call.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_08B6441C answering 0 (the `beqz` to 088844B8, nothing built); the guard-set path is taken by some calls.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): cxa_guard_acquire answering 0 (the `beqz` to 088844B8, nothing built); the guard-set path is taken by some calls.
 GT_FUNCTION(0x08884420u, func_08884420, Void, (Game &game, Ptr<Object_0887E1B0> self)) {
     {
         GT_FRAME(0x20u);

@@ -39,13 +39,13 @@ u32 tree_lower_bound(Game &game, u32 tree, u32 key_pointer) {
 
 } // namespace
 
-// Puts the vtable in the object, calls func_08A37DD0(1) and ends in func_08A780B0(object).
+// Puts the vtable in the object, calls func_08A37DD0(1) and ends in SlotObject_destroy(object).
 GT_FUNCTION(0x08A380B8u, func_08A380B8, Word, (Game &game, Ptr<Object_08A37D58> object)) {
     GT_FRAME(0x10u);
     object->f0 = methods_08CD16E0;
     func_08A37DD0(game, 1u);
     frame.close();
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(object));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
 }
 
 // Looks up entry `index`; when found, clamps the level by the floats at 0x08CB60B8 / BC, scales it by the one at 0x08CB60C0,

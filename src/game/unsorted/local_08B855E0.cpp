@@ -19,7 +19,7 @@ namespace {
 // representation at data - 0xC: {length, capacity, refcount}): this = a0 (one word, the data pointer), source_string = the source (the address of its data pointer).
 // The same representation: nothing happens (v0 = this). Otherwise the source's share is taken: when its refcount (rep + 8, signed) is not negative the data
 // is shared (the count is raised with func_08B6085C(data - 4, 1) unless it is the empty representation `empty`), else `clone`(rep, &frame, 0) makes a copy;
-// the old representation of this loses a reference (func_08B60804(data - 4, -1)) unless it is the empty one and is freed with `release`(rep, &frame) when
+// the old representation of this loses a reference (exchange_and_add(data - 4, -1)) unless it is the empty one and is freed with `release`(rep, &frame) when
 // the count answers not-positive; this[0] = the new data. v0 = this.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the source being the shared empty representation (the `beql` is taken: its likely delay
 // slot sets s3 = the source data and the code goes straight to the release of the old one, with v1 still the old data pointer).
@@ -44,7 +44,7 @@ u32 string_assign(Game &game, u32 self, u32 source_string, u32 empty, u32 clone,
     }
     const u32 old_rep = current - 0xCu;
     if (old_rep != empty) {
-        const u32 count = func_08B60804(game, current - 4u, 0xFFFFFFFFu);
+        const u32 count = exchange_and_add(game, current - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) (void)call_address(game, release, {old_rep, frame.at(0u)});
     }
     put(game, self, next);
@@ -74,8 +74,8 @@ void vector_erase_pointers(Game &game, u32 self, u32 destination, u32 from, u32 
 // Erase a string-keyed subtree with a holder (44 instructions, recursive through its own address; batch 78's "erase_str" plus a holder in each node): a0 = the owner,
 // a1 = a node (null: nothing, v0 untouched). For each node, from the first: erase(owner, node[3]); the holder at node + holder_offset is released
 // (func_08A5B9EC), the left child node[2] is read before that call; unless the string at node[4] is the shared empty one (0x08D74FD0 + 0xC),
-// func_08B60804(string - 4, -1) drops its count and, when the answer is not positive, func_08B8542C(string - 0xC, &frame) frees it; then the node is freed with
-// func_08A5BC54(node, node_size, 4) and the walk goes on with the left child. v0 = the last free's.
+// exchange_and_add(string - 4, -1) drops its count and, when the answer is not positive, String_free_block(string - 0xC, &frame) frees it; then the node is freed with
+// free_memory(node, node_size, 4) and the walk goes on with the left child. v0 = the last free's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty string (the `beq` lands on the free of the node, a0 = string - 4 from
 // its delay slot) and a count above zero after the decrement (the `bgtz` lands on the free of the node).
 void erase_release(Game &game, u32 owner, u32 node, u32 self_address, u32 holder_offset, u32 node_size) {
@@ -88,10 +88,10 @@ void erase_release(Game &game, u32 owner, u32 node, u32 self_address, u32 holder
         const u32 string = word(game, node + 0x10u);
         const u32 rep = string - 0xCu;
         if (rep != &g_08D74FD0) {
-            const u32 count = func_08B60804(game, string - 4u, 0xFFFFFFFFu);
-            if (static_cast<s32>(count) <= 0) (void)func_08B8542C(game, rep);
+            const u32 count = exchange_and_add(game, string - 4u, 0xFFFFFFFFu);
+            if (static_cast<s32>(count) <= 0) (void)String_free_block(game, rep);
         }
-        func_08A5BC54(game, node);
+        free_memory(game, node);
         node = left;
     } while (node != 0u);
 }
@@ -99,7 +99,7 @@ void erase_release(Game &game, u32 owner, u32 node, u32 self_address, u32 holder
 } // namespace
 
 // func_XXXXXXXX (string_assign): see string_assign (empty representation, clone, release).
-GT_FUNCTION(0x08B855E0u, func_08B855E0, Word, (Game &game, Ptr<u32> self, Ptr<u32> source)) {
+GT_FUNCTION(0x08B855E0u, String_assign, Word, (Game &game, Ptr<u32> self, Ptr<u32> source)) {
     return string_assign(game, self, source, &g_08D74FD0, 0x08B854DCu, 0x08B8542Cu);
 }
 

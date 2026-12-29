@@ -125,7 +125,7 @@ GT_FUNCTION(0x0885EAFCu, func_0885EAFC, Word, (Game &game, Ptr<Object_0885EAFC> 
             func_088DC718(game, object);
             return 0u;
         }
-        func_08B2E2B8(game, 0x3E8u);
+        sleep_microseconds(game, 0x3E8u);
     }
     return 1u;
 }

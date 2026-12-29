@@ -60,7 +60,7 @@ GT_FUNCTION(0x0893A09Cu, func_0893A09C, Word, (Game &game, Ptr<Object_08939F4C> 
     self->f0 = methods_08CC6808;
     func_08939FEC(game, self);
     frame.close();
-    return func_08B28DC4(game, self + 0x14u);
+    return LightMutex_delete_mutex(game, self + 0x14u);
 }
 
 // Resets `self`: releases the entries listed at +0x38 and the owner at +0x34, then moves its node to the ring at 0x08D409A4.

@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B2F31Cu, func_08B2F31C, Void, (Game &game, Ptr<Object_08B2F1EC> 
     self->f14 = 0u;
     self->f18 = 0u;
     self->f8F8 = 0u;
-    func_08B28DCC(game, address_of(self->f8FC));
+    LightMutex_create(game, address_of(self->f8FC));
     self->f12B0 = 0u;
     self->f12B4 = 0u;
     put(game, high_fields - 0x69C0u, 0u);
@@ -161,9 +161,9 @@ GT_FUNCTION(0x08B2FC48u, func_08B2FC48, Word, (Game &game, Ptr<Object_08B2F44C> 
         if (gt_libc_memcmp(game, key, self + 0xA0u, 6u) == 0u) record->f90 = 1u;
         if (wants_names != 0u) {
             if (record->f90 != 0u) {
-                func_08B7C830(game, address_of(record->f10), address_of(self->f1C), 0x80u);
+                libc_strncpy(game, address_of(record->f10), address_of(self->f1C), 0x80u);
             } else if (platform::net_adhocctl_get_name_by_addr(game, key, address_of(local_4)) >= 0) {
-                func_08B7C830(game, address_of(record->f10), &local_4, 0x80u);
+                libc_strncpy(game, address_of(record->f10), &local_4, 0x80u);
             }
         }
         ++index;
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08B2FEB4u, func_08B2FEB4, Word, (Game &game, Ptr<Object_08B2F1EC> 
         func_08B35238(game, 0u);
         gt_libc_page_heap_heap_unlock(game, heap);
     }
-    return func_08B28DC4(game, self + 0x8FCu);
+    return LightMutex_delete_mutex(game, self + 0x8FCu);
 }
 
 // Passes the value at +0 of the object to platform::free_memory_block when it is positive, then clears it.

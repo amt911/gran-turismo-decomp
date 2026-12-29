@@ -64,13 +64,13 @@ GT_FUNCTION(0x08A17698u, func_08A17698, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<u8> once = table_08CF6278;
     if (sext(*once, 8u) == 0u) {
-        const u32 guard = static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(once)));
+        const u32 guard = static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(once)));
         if (guard != 0u) {
             const Ptr<Object_08A17698_ring> ring = pointer_cast<Object_08A17698_ring>(&g_08CF6280);
             ring->f4 = ring;
             g_08CF6280 = ring;
-            func_08B64494(game, pointer_cast<Object_08B64494>(once));
-            func_08B77B1C(game, 0x08A17704u);
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(once));
+            libc_atexit(game, 0x08A17704u);
         }
     }
     return &g_08CF6280;

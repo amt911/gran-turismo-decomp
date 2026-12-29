@@ -24,8 +24,8 @@ namespace {
 void release_string(Game &game, u32 data) {
     const u32 cell = data - 0xCu;
     if (cell == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, cell);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, cell);
 }
 
 // When `count` is at least 2: asks the two objects at `holder` for their virtual +0x3C (both checked) and passes the two
@@ -66,8 +66,8 @@ GT_FUNCTION(0x0899A660u, func_0899A660, Void, (Game &game, Ptr<Object_0896BF44> 
     GT_FRAME(0x50u);
     func_08A0DF1C(game, self);
     for (Ptr<Object_0899A660_node> node = func_08BF3334(game, 0u); node != 0u; node = node->fC) {
-        func_08B85EB8(game, frame.at(4u), node->f0, frame.at(2u));
-        func_08B88F44(game, frame.at(0x10u), frame.at(4u));
+        String_from_text(game, frame.at(4u), node->f0, frame.at(2u));
+        String_copy(game, frame.at(0x10u), frame.at(4u));
         put(game, frame.at(0x14u), node);
         const u64 named = func_08BE9D90(game, self, frame.at(0x10u));
         const u32 low = static_cast<u32>(named);

@@ -43,9 +43,9 @@ static u32 construct_record_owner_004(Game &game, u32 object) {
     constexpr u32 guard = &g_08D75128;
     constexpr u32 entry = &g_08D75130;
     GT_FRAME(0x20u);
-    func_08A76ACC(game, object);
+    SlotObject_construct(game, object);
     put(game, object, vtable);
-    const u32 record = static_cast<u32>(func_08B62344(game, 0x448u));
+    const u32 record = static_cast<u32>(operator_new(game, 0x448u));
     put(game, record + 0x30u, 0u);
     u32 slot = record + 0x354u;
     for (s32 count = 30; count != 0; --count) {
@@ -56,11 +56,11 @@ static u32 construct_record_owner_004(Game &game, u32 object) {
     put(game, object + 0x14u, record);
     bool build = false;
     if (s8_at(game, guard) == 0) {
-        build = static_cast<u32>(func_08B6441C(game, guard)) != 0u;
+        build = static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u;
     }
     if (build) {
         put(game, entry, methods_08CBE560);
-        result = static_cast<u32>(func_08B64494(game, guard));
+        result = static_cast<u32>(cxa_guard_release(game, guard));
     } else {
         result = 0x08D70000u;  // the upper half of the guard's address
     }

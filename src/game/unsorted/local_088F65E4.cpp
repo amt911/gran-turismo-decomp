@@ -40,16 +40,16 @@ GT_FUNCTION(0x08BEF6F4u, func_08BEF6F4, Word, (Game &game, Ptr<Object_0897D5D0> 
     const Ptr<Object_089ACCA0_1> list_e4 = address_of(object->fE4);
     func_08BEEA84(game, list_e4->f0, list_e4->f4);
     const Ptr<Object_08984824_answer> begin_e4 = list_e4->f0;
-    if (begin_e4 != 0u) func_08A5BC54(game, begin_e4);
+    if (begin_e4 != 0u) free_memory(game, begin_e4);
     const Ptr<Object_089ACCA0_1> list_cc = address_of(object->fCC);
     func_08BEEA84(game, list_cc->f0, list_cc->f4);
     const Ptr<Object_08984824_answer> begin_cc = list_cc->f0;
-    if (begin_cc != 0u) func_08A5BC54(game, begin_cc);
+    if (begin_cc != 0u) free_memory(game, begin_cc);
     const u32 owner = object->f30;
     const u32 header = owner - 0xCu;
     if (header != &g_08D74FD0) {
-        const u32 released = func_08B60804(game, owner - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(released) <= 0) func_08B8542C(game, header);
+        const u32 released = exchange_and_add(game, owner - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(released) <= 0) String_free_block(game, header);
     }
     return func_0897D548(game, pointer_cast<u32>(object));
 }

@@ -75,9 +75,9 @@ GT_FUNCTION(0x088A322Cu, func_088A322C, Void, (Game &game, Ptr<Object_088A322C> 
         self->f58 = 0u;
         const u32 answer = static_cast<u32>(*guard);
         if (answer != 0u) {
-        } else if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+        } else if (static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
             *shared = methods_08CC28B0;
-            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
         self->f5C = shared;
     }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x088A322Cu, func_088A322C, Void, (Game &game, Ptr<Object_088A322C> 
     for (const u32 offset : {0x10u, 0xCu, 0x20u}) {
         current = word(game, self + offset);
         if (current != 0u) {
-            func_08B61FC0(game, current);
+            operator_delete_array(game, current);
             put(game, self + offset, 0u);
         }
     }
@@ -117,12 +117,12 @@ GT_FUNCTION(0x088A322Cu, func_088A322C, Void, (Game &game, Ptr<Object_088A322C> 
                 if (end == start) break;
             }
         }
-        func_08B61FC0(game, end - 0x10u);
+        operator_delete_array(game, end - 0x10u);
         self->f8 = 0u;
     }
     current = self->f4C;
     if (current != 0u) {
-        func_08B61FC0(game, current);
+        operator_delete_array(game, current);
         self->f4C = 0u;
     }
     array = self->f60;  // a1
@@ -135,7 +135,7 @@ GT_FUNCTION(0x088A322Cu, func_088A322C, Void, (Game &game, Ptr<Object_088A322C> 
                 func_0892C0B8(game, address_of(Ptr<Object_088A322C_array_v2>(end)->f0));
             } while (end != self->f60);
         }
-        func_08B61FC0(game, end - 4u);
+        operator_delete_array(game, end - 4u);
         self->f60 = 0u;
     }
     self->f14 = 0u;

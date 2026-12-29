@@ -98,11 +98,11 @@ GT_FUNCTION(0x08B34270u, func_08B34270, Word, (Game &game, u32, u32 mode)) {
 // and 0x08B28DCC for phase 1. Otherwise returns 0xFFFF.
 GT_FUNCTION(0x08B3553Cu, func_08B3553C, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return func_08B28DCC(game, &g_08D69278);
+        if (priority == 0xFFFFu) return LightMutex_create(game, &g_08D69278);
         return 0xFFFFu;
     }
     if (phase != 0u) return 0xFFFFu;
-    if (priority == 0xFFFFu) return func_08B28DC4(game, &g_08D69278);
+    if (priority == 0xFFFFu) return LightMutex_delete_mutex(game, &g_08D69278);
     return 0xFFFFu;
 }
 

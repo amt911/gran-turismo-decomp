@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B491D0u, UnitSystem_get_course_length_for_display, Word, (Game &
 // ready at +8. Returns the object.
 GT_FUNCTION(0x08BBA134u, func_08BBA134, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BBA134_item> item = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08BBA134_item> item = static_cast<u32>(operator_new(game, 0x14u));
     func_08BBA094(game);
     item->f10 = 0u;
     object->f0 = 0u;

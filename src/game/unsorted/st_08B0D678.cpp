@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B0E358u, func_08B0E358, Word, (Game &game, Ptr<Object_08AC0248_1
     u32 target = 0u;
     {
         GT_FRAME(0x20u);
-        func_08B34888(game, address_of(object->f4));
+        RecursiveLock_acquire(game, address_of(object->f4));
         const u32 mode = word(game, object + 0xA4u);
         put8(game, object + 0xE9u, 1u);
         bool ran = false;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B0E358u, func_08B0E358, Word, (Game &game, Ptr<Object_08AC0248_1
             ran = true;
             call_virtual(game, object, 0x20u, {object});
         }
-        const u32 result = static_cast<u32>(func_08B34B24(game, address_of(object->f4)));
+        const u32 result = static_cast<u32>(RecursiveLock_release(game, address_of(object->f4)));
         if (!ran || notify == 0u) return result;
         const Ptr<Object_08B0E358_table> table = object->f0;
         low_word_before(game, table);

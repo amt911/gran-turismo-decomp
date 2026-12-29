@@ -55,9 +55,9 @@ using namespace st_088738FC;
 GT_FUNCTION(0x08876C7Cu, func_08876C7C, Void, (Game &game, Ptr<Object_08876C7C> object, u32 text)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08AB85F0, values, 4u);
-    func_08AB85F0(game, &values, text);
-    const u64 first = func_08B77BF4(game, func_08AB856C(game, pointer_cast<Object_088755E4_2>(&values)));
-    const u64 second = func_08B77BF4(game, func_08AB856C(game, pointer_cast<Object_088755E4_2>(&values)));
+    Tokenizer_start(game, &values, text);
+    const u64 first = func_08B77BF4(game, Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&values)));
+    const u64 second = func_08B77BF4(game, Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&values)));
     const float start = func_08B71EC8(game, static_cast<u32>(first), static_cast<u32>(first >> 32));
     const float seconds = func_08B71EC8(game, static_cast<u32>(second), static_cast<u32>(second >> 32));
     func_0886B130(game, object->f0, start, seconds * 60.0f, 0.0f);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08876E04u, func_08876E04, Void, (Game &game, Ptr<Object_088756F0> 
     GT_FRAME(0x30u);
     const u32 values = frame.at(8u);
     GT_LOCAL(float, number, 4u);
-    func_08AB85F0(game, values, text);
+    Tokenizer_start(game, values, text);
     func_088755E4(game, self, &number, values, 1u);
     if (s32_at(game, frame.at(0x10u)) > 0) {
         if (func_088756F0(game, self, text_08CA0070, text_08CA0074) != 0u) {
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08876F98u, func_08876F98, Void, (Game &game, Ptr<Object_088756F0> 
     GT_FRAME(0x30u);
     const u32 values = frame.at(0x10u);
     GT_LOCAL(Vector3, vector, 4u);
-    func_08AB85F0(game, values, text);
+    Tokenizer_start(game, values, text);
     func_088755E4(game, object, &vector.x, values, 3u);
     if (s32_at(game, frame.at(0x18u)) >= 3) {
         if (func_088756F0(game, object, text_08CA0070, text_08CA0074) != 0u) {
@@ -112,10 +112,10 @@ GT_FUNCTION(0x08877FB0u, func_08877FB0, Void, (Game &game, Ptr<Object_08877FB0> 
     GT_FRAME(0x50u);
     const u32 values = frame.at(0x10u);
     const u32 vector = frame.at(0x20u);
-    func_08AB85F0(game, values, text);
+    Tokenizer_start(game, values, text);
     func_088755E4(game, self, vector, values, 3u);
     put(game, frame.at(0x2Cu), 0u);
-    const u32 kind = func_08B77BFC(game, func_08AB856C(game, values));
+    const u32 kind = func_08B77BFC(game, Tokenizer_next_word(game, values));
     if (s32_at(game, frame.at(0x18u)) >= 3) {
         GT_LOCAL(Vector3, copy, 4u);
         bits(copy.x) = word(game, vector);
@@ -142,8 +142,8 @@ GT_FUNCTION(0x08877FB0u, func_08877FB0, Void, (Game &game, Ptr<Object_08877FB0> 
 GT_FUNCTION(0x088780E8u, func_088780E8, Void, (Game &game, Ptr<Object_088756F0> self, u32 text)) {
     GT_FRAME(0x30u);
     const u32 values = frame.at(4u);
-    func_08AB85F0(game, values, text);
-    func_08AB856C(game, values);
+    Tokenizer_start(game, values, text);
+    Tokenizer_next_word(game, values);
     if (s32_at(game, frame.at(0xCu)) > 0) {
         const u32 index = func_08A517A4(game);
         if (signed_of(index) >= 0) {
@@ -162,8 +162,8 @@ GT_FUNCTION(0x088780E8u, func_088780E8, Void, (Game &game, Ptr<Object_088756F0> 
 GT_FUNCTION(0x088783D4u, func_088783D4, Void, (Game &game, Ptr<Object_088783D4> object, u32 text)) {
     GT_FRAME(0x50u);
     const u32 values = frame.at(4u);
-    func_08AB85F0(game, values, text);
-    const u64 number = func_08B77BF4(game, func_08AB856C(game, values));
+    Tokenizer_start(game, values, text);
+    const u64 number = func_08B77BF4(game, Tokenizer_next_word(game, values));
     const float value = func_08B71EC8(game, static_cast<u32>(number), static_cast<u32>(number >> 32));
     if (s32_at(game, frame.at(0xCu)) > 0) {
         const s32 count = signed_of(func_0886B2E0(game, object->f0));
@@ -183,10 +183,10 @@ GT_FUNCTION(0x088783D4u, func_088783D4, Void, (Game &game, Ptr<Object_088783D4> 
 GT_FUNCTION(0x088784F0u, func_088784F0, Void, (Game &game, Ptr<Object_088756F0> self, u32 text)) {
     GT_FRAME(0x40u);
     const u32 values = frame.at(4u);
-    func_08AB85F0(game, values, text);
-    const u64 number = func_08B77BF4(game, func_08AB856C(game, values));
+    Tokenizer_start(game, values, text);
+    const u64 number = func_08B77BF4(game, Tokenizer_next_word(game, values));
     const float value = func_08B71EC8(game, static_cast<u32>(number), static_cast<u32>(number >> 32));
-    const Ptr<u8> extra = func_08AB856C(game, values);
+    const Ptr<u8> extra = Tokenizer_next_word(game, values);
     if (s32_at(game, frame.at(0xCu)) > 0) {
         const u32 item = func_088756F0(game, self, text_08CA0088, extra);
         if (item != 0u) {
@@ -203,13 +203,13 @@ GT_FUNCTION(0x088785C8u, func_088785C8, Void, (Game &game, Ptr<Object_088756F0> 
     GT_FRAME(0x40u);
     const u32 values = frame.at(4u);
     const u32 numbers = frame.at(0x14u);
-    func_08AB85F0(game, values, text);
-    const u32 wanted = func_088755B4(game, self, func_08AB856C(game, values));
+    Tokenizer_start(game, values, text);
+    const u32 wanted = func_088755B4(game, self, Tokenizer_next_word(game, values));
     for (u32 i = 0u; i < 4u; ++i) {
-        const u64 number = func_08B77BF4(game, func_08AB856C(game, values));
+        const u64 number = func_08B77BF4(game, Tokenizer_next_word(game, values));
         put_float(game, numbers + i * 4u, func_08B71EC8(game, static_cast<u32>(number), static_cast<u32>(number >> 32)));
     }
-    const Ptr<u8> extra = func_08AB856C(game, values);
+    const Ptr<u8> extra = Tokenizer_next_word(game, values);
     if (s32_at(game, frame.at(0xCu)) > 0) {
         const u32 item = func_088756F0(game, self, text_08CA0088, extra);
         if (item != 0u) {
@@ -225,8 +225,8 @@ GT_FUNCTION(0x088785C8u, func_088785C8, Void, (Game &game, Ptr<Object_088756F0> 
 GT_FUNCTION(0x08878B68u, func_08878B68, Void, (Game &game, Ptr<Object_08878B68> self, u32 text)) {
     GT_FRAME(0x40u);
     const u32 values = frame.at(4u);
-    func_08AB85F0(game, values, text);
-    const u64 number = func_08B77BF4(game, func_08AB856C(game, values));
+    Tokenizer_start(game, values, text);
+    const u64 number = func_08B77BF4(game, Tokenizer_next_word(game, values));
     float value = func_08B71EC8(game, static_cast<u32>(number), static_cast<u32>(number >> 32));
     if (s32_at(game, frame.at(0xCu)) <= 0 || value < 0.0f) value = 0.0f;
     const s32 count = signed_of(func_0886B2E0(game, self->f0));

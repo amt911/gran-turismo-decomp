@@ -169,7 +169,7 @@ GT_FUNCTION(0x088F60DCu, func_088F60DC, Void, (Game &game, Ptr<Object_088F60DC> 
         const u32 owned = self->f14;
         if (owned != 0u) {
             // The original walks back over the elements (no destructor to run) and ends at the array's start.
-            func_08B61FC0(game, array - 4u);
+            operator_delete_array(game, array - 4u);
         }
     }
     self->f14 = 0u;

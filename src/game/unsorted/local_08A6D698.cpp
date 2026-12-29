@@ -20,9 +20,9 @@ void release(Game &game, u32 chars, u32 allocator) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyStringRep) return;
-    const s32 old = static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu));
+    const s32 old = static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu));
     if (old > 0) return;
-    func_08B8542C(game, rep);
+    String_free_block(game, rep);
 }
 
 } // namespace
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A6D698u, func_08A6D698, Void, (Game &game, Ptr<Object_08A6D698> 
         erased = true;
     }
     GT_LOCAL(u32, local, 8u);
-    func_08A6D2D4(game, &local, pointer_cast<u32>(text));
+    StringObject_make(game, &local, pointer_cast<u32>(text));
     if (holder != address_of(local)) gt_core_holder_reset(game, holder, local);
     gt_core_holder_destroy(game, &local);
     if (erased) release(game, word(game, frame.at(4u)), frame.at(0u));

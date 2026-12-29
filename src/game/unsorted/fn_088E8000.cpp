@@ -439,8 +439,8 @@ GT_FUNCTION(0x088E939Cu, func_088E939C, Word, (Game &game, Ptr<Object_088E939C> 
     self->f2A0 = 0xFFu;
     self->f2A1 = 0u;
     self->f2A2 = 0u;
-    const Ptr<Object_088E939C_s1> record = static_cast<u32>(func_08B62344(game, 0x3Cu));
-    func_08B28D34(game, address_of(record->f0));
+    const Ptr<Object_088E939C_s1> record = static_cast<u32>(operator_new(game, 0x3Cu));
+    RecursiveLock_reset(game, address_of(record->f0));
     record->f0.f2C.f0 = 0u;
     put8(game, record + 0x30u, 0u);
     record->f0.f2C.f8.f0 = 0u;
@@ -844,7 +844,7 @@ GT_FUNCTION(0x088EAAE4u, func_088EAAE4, Void, (Game &game, Ptr<Object_088EAA34> 
         GT_FRAME(0x10u);
         func_088EB168(game, pointer_cast<Object_088EB088>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x088EAB18u, func_088EAB18, Word, (Game &)) {
@@ -887,7 +887,7 @@ GT_FUNCTION(0x088EB188u, func_088EB188, Void, (Game &game, Ptr<Object_088EB088> 
         GT_FRAME(0x10u);
         func_088ED12C(game, pointer_cast<Object_088ED078>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Sets the value and its duration; a duration of 0 or less becomes 100.

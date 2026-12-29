@@ -39,9 +39,9 @@ u32 static_guard(Game &game, u32 flag, u32 slot, u32 ctor) {
     const u32 answer = slot;
     const s32 guard = s8_at(game, flag);
     if (guard == 0) {
-        if (static_cast<u32>(func_08B6441C(game, flag)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, flag)) != 0u) {
             put(game, slot, ctor);
-            func_08B64494(game, flag);
+            cxa_guard_release(game, flag);
         }
     }
     return answer;

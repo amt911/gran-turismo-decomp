@@ -38,7 +38,7 @@ GT_FUNCTION(0x08817A68u, func_08817A68, Word, (Game &game, u32 selector, u32 cod
         func_08B2095C(game, &g_08CE2AA4, data_08C87DD0, 5u);
         func_08B2095C(game, &g_08CE2A9C, data_08C87DA8, 5u);
     }
-    return func_08A92114(game, &g_08CE2A80, text_08C98D3C, 0x1Cu, 0x08817A1Cu, 0x08818C2Cu, 0x08817A40u);
+    return ClassRecord_enlist(game, &g_08CE2A80, text_08C98D3C, 0x1Cu, 0x08817A1Cu, 0x08818C2Cu, 0x08817A40u);
 }
 
 // For every row (0x22 bytes, pointer at table + 0x30, row count at table + 0) and each of its 32 entries with a flag nibble set, counts

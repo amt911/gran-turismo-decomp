@@ -82,16 +82,16 @@ GT_FUNCTION(0x088B42C8u, func_088B42C8, Void, (Game &game, Ptr<Object_088B42C8> 
     self->f13 = 0u;
     if (count != 0u) {
         self->f4 = count;
-        self->f0 = static_cast<u32>(func_08B6461C(game, count));
+        self->f0 = static_cast<u32>(operator_new_array(game, count));
     }
     // Read after the first allocation, as the original does.
     const u32 old_table = self->f8;
-    if (old_table != 0u) func_08B61FC0(game, old_table);
+    if (old_table != 0u) operator_delete_array(game, old_table);
     self->fC = 0u;
     self->f8 = 0u;
     if (count != 0u) {
         self->fC = count;
-        self->f8 = static_cast<u32>(func_08B6461C(game, ((count + 0x1Fu) >> 5) << 2));
+        self->f8 = static_cast<u32>(operator_new_array(game, ((count + 0x1Fu) >> 5) << 2));
     }
 }
 
@@ -106,7 +106,7 @@ GT_FUNCTION(0x088B4390u, func_088B4390, Word, (Game &)) {
 
 GT_FUNCTION(0x088B4398u, func_088B4398, Void, (Game &game, Ptr<Object_088B4398> self)) {
     self->f0 = methods_08CC3240;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x088B43E8u, func_088B43E8, Word, (Game &game, Ptr<Object_088B4398> self)) {

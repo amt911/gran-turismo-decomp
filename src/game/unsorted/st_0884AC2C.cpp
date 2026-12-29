@@ -99,10 +99,10 @@ static u32 build_object_016(Game &game, u32 slot, u32 value, u32 a3, u32 a4, u32
     const u32 third = a4;
     const u32 fourth = a5;
     GT_FRAME(0x30u);
-    const u32 block = func_08A5BC20(game, 0x28u, 4u);
+    const u32 block = allocate_memory(game, 0x28u, 4u);
     func_0884C664(game, block, 4u, first, second, third, fourth);
     put(game, frame.at(0u), block);
-    return func_08A76AB4(game, slot, frame.at(0u));
+    return Holder_copy(game, slot, frame.at(0u));
 }
 
 // Builds a 0x28-byte object from the four values and passes it to 0x08A76AB4 with `slot`.
@@ -131,14 +131,14 @@ GT_FUNCTION(0x0884EFACu, MCarDriverParameter_region, Void, (Game &game, u32 outp
         const u32 text = frame.at(0x10u);
         call_virtual(game, subject, 0xCu, {text, subject});
         const Ptr<Object_0884EFAC_record> record = func_08896FB0(game, converted);
-        func_08B7C830(game, address_of(record->f80), word(game, text), 8u);
+        libc_strncpy(game, address_of(record->f80), word(game, text), 8u);
         release_string_016(game.rt, game.ctx, word(game, text), frame.at(1u));
     } else {
         const u32 record = func_08896FB0(game, converted);
         GT_LOCAL(u32, text, 4u);
         GT_LOCAL(u32, value, 8u);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), record + 0x80u, frame.at(2u));
-        func_08A6D2D4(game, &value, &text);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&text), record + 0x80u, frame.at(2u));
+        StringObject_make(game, &value, &text);
         if (output != address_of(value)) gt_core_holder_reset(game, output, value);
         gt_core_holder_destroy(game, &value);
         release_string_016(game.rt, game.ctx, text, frame.at(0u));

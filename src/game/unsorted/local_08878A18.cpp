@@ -22,16 +22,16 @@ namespace {
 void side_effect_sequence(Game &game, u32 self, u32 value, u32 selector) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, temporary, 4u);
-    func_08AB85F0(game, &temporary, value);
-    func_08AB856C(game, pointer_cast<Object_088755E4_2>(&temporary));
-    const u32 number = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&temporary));
+    Tokenizer_start(game, &temporary, value);
+    Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&temporary));
+    const u32 number = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&temporary));
     func_088757EC(game, self, number);
     func_08876188(game, self, value, selector, 0u);
     const u32 word_at = temporary.f0;
     if (word_at - 0xCu != data_08D75298) {
-        const u32 status = func_08B60804(game, word_at - 4u, 0xFFFFFFFFu);
+        const u32 status = exchange_and_add(game, word_at - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(status) <= 0) {
-            func_08B93554(game, word_at - 0xCu);
+            free_memory_3(game, word_at - 0xCu);
         }
     }
 }

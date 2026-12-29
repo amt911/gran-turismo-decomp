@@ -81,7 +81,7 @@ GT_FUNCTION(0x08BEF228u, func_08BEF228, Void, (Game &game, Ptr<Object_0897D5D0> 
     const u32 text = object->f30;
     release_string_886(game.rt, game.ctx, text, frame.at(0u));
     func_0897D548(game, pointer_cast<u32>(object));
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Builds a local block with 0x0896418C, sets its +0x10 from the holder's +0x10 and hands it to 0x08A044D4 for the object.
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08BF738Cu, func_08BF738C, Void, (Game &game, Ptr<Object_08BF738C> 
         if (holder != 0u) gt_core_object_release_weak(game, holder);
         const u32 text = node->f10;
         release_string_886(game.rt, game.ctx, text, frame.at(0u));
-        func_08A5BC54(game, node);
+        free_memory(game, node);
         node = next;
     }
 }

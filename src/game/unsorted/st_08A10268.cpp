@@ -103,7 +103,7 @@ GT_FUNCTION(0x08A11D04u, func_08A11D04, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const u32 method = self->f0->f108;
-    func_08B85EB8(game, &text, text_08CA98D8, frame.at(1u));
+    String_from_text(game, &text, text_08CA98D8, frame.at(1u));
     call_pointer(game, method, {self, address_of(text)});
     release_text_357(game.rt, game.ctx, address_of(text), frame.at(0u));
     const u32 handle = func_08965418(game);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A12B60u, func_08A12B60, Void, (Game &game, Ptr<Object_08A12AE0> 
 GT_FUNCTION(0x08A1371Cu, func_08A1371C, Void, (Game &game, Ptr<Object_08A12AE0> object)) {
     {
         GT_FRAME(0x10u);
-        func_08B34888(game, address_of(object->f10));
+        RecursiveLock_acquire(game, address_of(object->f10));
         const u32 state = object->fC;
         if (state == 1u) {
             put8(game, object + 0x40u, state);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08A1371Cu, func_08A1371C, Void, (Game &game, Ptr<Object_08A12AE0> 
             func_08B28C74(game, object + 0x200u);
         }
     }
-    func_08B34B24(game, address_of(object->f10));
+    RecursiveLock_release(game, address_of(object->f10));
 }
 
 // Constructor of the object in a0 (a1-a3 go to the base constructor): vtable, members, sub-objects and default values.
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08A13FC8u, func_08A13FC8, Word, (Game &game, Ptr<Object_08A12AE0> 
     func_089C1614(game, pointer_cast<u32>(self));
     self->f0 = pointer_cast<Object_08A12AE0_0>(methods_08CD0418);
     self->fC = 0u;
-    func_08B28D34(game, address_of(self->f10));
+    RecursiveLock_reset(game, address_of(self->f10));
 
     put(game, frame.at(8u), 0x08A13BE0u);
     put(game, frame.at(0xCu), self);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08A13FC8u, func_08A13FC8, Word, (Game &game, Ptr<Object_08A12AE0> 
     put(game, self + 0x1C8u, 0u);
     for (u32 i = 0u; i < 8u; ++i) put8(game, self + 0x1F4u + i, 0u);
     self->f140.fBC = 0.0f;
-    func_08B28D34(game, self + 0x200u);
+    RecursiveLock_reset(game, self + 0x200u);
     func_08ACECFC(game, view);
 
     put8(game, self + 0x780u, 0u);
@@ -234,13 +234,13 @@ GT_FUNCTION(0x08A14374u, func_08A14374, Void, (Game &game, Ptr<Object_08A14374> 
 // Creates the 0x1B0-byte object with its default strings and hands it to the owner in a0 (0x08A2A218).
 GT_FUNCTION(0x08A14778u, func_08A14778, Void, (Game &game, u32 owner)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08C15DA4> object = func_08A5BC20(game, 0x1B0u, 4u);
+    const Ptr<Object_08C15DA4> object = allocate_memory(game, 0x1B0u, 4u);
     func_08A2A154(game, pointer_cast<Object_08A2A154>(object));
     const Ptr<Object_08A1A8C0> member = address_of(object->f18);
     object->f0 = methods_08CD04B0;
     func_08A1A914(game, member);
-    func_08B28D34(game, object + 0xACu);
-    func_08B28D34(game, object + 0xD8u);
+    RecursiveLock_reset(game, object + 0xACu);
+    RecursiveLock_reset(game, object + 0xD8u);
 
     const Ptr<u8> name = object + 0x10Du;
     const Ptr<u8> code = object + 0x18Du;
@@ -251,7 +251,7 @@ GT_FUNCTION(0x08A14778u, func_08A14778, Void, (Game &game, u32 owner)) {
     for (u32 offset = 0u; offset < 0x20u; offset += 4u) put_unaligned(game, code + offset, word(game, &g_08C8E290 + offset));
     gt_libc_memset(game, name, 0u, 0x80u);
     gt_libc_memset(game, code, 0u, 0x20u);
-    func_08B7C830(game, name, text_08CA9A84, 0x80u);
+    libc_strncpy(game, name, text_08CA9A84, 0x80u);
     object->f14 = member;
     put(game, frame.at(0u), object);
     func_08A2A218(game, owner, frame.at(0u));
@@ -263,7 +263,7 @@ GT_FUNCTION(0x08A14980u, func_08A14980, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const u32 method = self->f0->f108;
-    func_08B85EB8(game, &text, text_08CA9A6C, frame.at(1u));
+    String_from_text(game, &text, text_08CA9A6C, frame.at(1u));
     call_pointer(game, method, {self, address_of(text)});
     release_text_357(game.rt, game.ctx, address_of(text), frame.at(0u));
     const u32 handle = func_08A2A110(game);

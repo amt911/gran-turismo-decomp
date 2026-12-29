@@ -183,7 +183,7 @@ GT_FUNCTION(0x08ACB73Cu, func_08ACB73C, Void, (Game &game, Ptr<Object_08ACB73C> 
         self->fA4 = 0u;
         self->fA5 = 0u;
     }
-    func_08B28D34(game, address_of(self->fA8));
+    RecursiveLock_reset(game, address_of(self->fA8));
 }
 
 // Same as 08ACB73C: constructs the object at a0 with 0x08ABFD0C, sets its vtable to 0x08CD6A18, clears the bytes at
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08ACBA80u, func_08ACBA80, Word, (Game &game, Ptr<Object_08ACB73C> 
         self->fA4 = 0u;
         self->fA5 = 0u;
     }
-    return func_08B28D34(game, address_of(self->fA8));
+    return RecursiveLock_reset(game, address_of(self->fA8));
 }
 
 } // namespace gt::game

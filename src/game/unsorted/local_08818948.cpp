@@ -34,8 +34,8 @@ u32 signed_remainder(s32 dividend, s32 divisor) {
 void own_release_block(Game &game, u32 value, u32 release_argument) {
     const u32 inner = value - 0xCu;
     if (inner == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, value - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, inner);
+    if (static_cast<s32>(exchange_and_add(game, value - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, inner);
 }
 
 // A counted-range description (two instances: 0x0881888C subtracts the range's ends, 0x08818948 adds them; a0 =
@@ -54,7 +54,7 @@ u32 counted_range(Game &game, u32 out, s32 count, u32 holder_ref, bool sum) {
         const u32 begin = func_08817924(game);
         adhoc_new_integer_object(game, cell, sum ? end + begin : end - begin);
     } else {
-        func_08A76AAC(game, cell, &g_08CF6ED8);
+        Holder_copy_2(game, cell, &g_08CF6ED8);
     }
     if (out != cell) gt_core_holder_reset(game, out, word(game, cell));
     return gt_core_holder_destroy(game, cell);
@@ -134,9 +134,9 @@ GT_FUNCTION(0x08A9FDA0u, func_08A9FDA0, Word, (Game &game, u32 self, u32 argumen
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     if (argument_value == 0u) argument_value = word(game, g_08CF6FDC + 4u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), argument_value, frame.at(1u));
-    func_08A6D2D4(game, &local_8, &local_4);
-    func_08A76ABC(game, self, &local_8);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), argument_value, frame.at(1u));
+    StringObject_make(game, &local_8, &local_4);
+    Holder_copy_3(game, self, &local_8);
     gt_core_holder_destroy(game, &local_8);
     own_release_block(game, local_4, frame.at(0u));
     return self;

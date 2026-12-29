@@ -19,7 +19,7 @@ namespace {
 void release_text(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+    if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // When the name at self+4 equals the one at 0x08CA3960, reads a tagged value from `source`; if the tag is 0x101,
@@ -27,8 +27,8 @@ void release_text(Game &game, u32 text) {
 template <typename Parse>
 void parse_member(Game &game, u32 self, u32 source, Parse parse) {
     GT_FRAME(0x40u);
-    func_08B88F44(game, frame.at(8u), self + 4u);
-    func_08B85EB8(game, frame.at(4u), text_08CA3960, frame.at(3u));
+    String_copy(game, frame.at(8u), self + 4u);
+    String_from_text(game, frame.at(4u), text_08CA3960, frame.at(3u));
     u32 name = word(game, frame.at(8u));
     const u32 wanted = word(game, frame.at(4u));
     const u32 name_length = word(game, name - 0xCu);

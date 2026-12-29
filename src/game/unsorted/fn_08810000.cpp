@@ -341,7 +341,7 @@ GT_FUNCTION(0x08812A8Cu, func_08812A8C, Void, (Game &game, Ptr<Object_08812A8C> 
     else if (key == 0x52u) selected = 0xCu;
     else if (key == 0x44u) selected = 0xAu;
     else selected = key - 0x30u;
-    func_089641C4(game, colour, self->f23C + 0x20u);
+    Vector4_assign(game, colour, self->f23C + 0x20u);
     put_float(game, colour + 0xCu, flag != 0u ? 1.0f : 0.5f);
     glyph(list->f0, selected, 2u);
     func_089DB204(game, window, 3u, colour);

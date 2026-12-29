@@ -49,7 +49,7 @@ GT_FUNCTION(0x0885BE34u, RaceOperator_set_replay_mode, Void, (Game &game, Ptr<Ob
 GT_FUNCTION(0x0885BF5Cu, func_0885BF5C, Word, (Game &game, Ptr<Object_0885BF5C> self)) {
     GT_FRAME(0x10u);
     func_088627F4(game, self->f4);
-    func_08B2E2B8(game, 0x000493E0u);
+    sleep_microseconds(game, 0x000493E0u);
     self->f0->f10 = 0xFFFFFFFFu;
     u32 index = 0u;
     while (static_cast<s32>(index) < static_cast<s32>(func_0885EC1C(game, self->f4))) {

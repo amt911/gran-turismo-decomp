@@ -42,7 +42,7 @@ u32 virtual_of_second(Game &game, u32 first, u32 second) {
 // Calls 0x08A76AB4(a0, 0x08CF6ED8), then tail-calls func_08824838(a0, a1).
 GT_FUNCTION(0x08824F30u, func_08824F30, Word, (Game &game, Ptr<u32> object, u32 argument)) {
     GT_FRAME(0x10u);
-    (void)func_08A76AB4(game, object, &g_08CF6ED8);
+    (void)Holder_copy(game, object, &g_08CF6ED8);
     frame.close();
     return func_08824838(game, object, argument);
 }

@@ -32,7 +32,7 @@ GT_FUNCTION(0x08B44818u, func_08B44818, Word, (Game &game, Ptr<Object_08B08450> 
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_088EAB7C_vtable>(methods_08CDA9A0);
         func_08B404C8(game, self);
-        func_08B28DC4(game, self + 0x12Cu);
+        LightMutex_delete_mutex(game, self + 0x12Cu);
         func_08B2C3BC(game, address_of(self->fCC));
     }
     return func_08B08420(game, pointer_cast<Object_08B08420>(self));
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B45054u, func_08B45054, Word, (Game &game, Ptr<Object_08B08450> 
     self->fC4 = 0u;
     self->fC8 = 0u;  // the delay slot of the jal
     func_08B2C350(game, address_of(self->fCC));
-    func_08B28DCC(game, address_of(self->f12C));
+    LightMutex_create(game, address_of(self->f12C));
     func_08B3EB80(game, self + 0x154u);
     gt_libc_memset(game, self + 0x454u, 0u, 0x200u);
     gt_libc_memset(game, self + 0x654u, 0u, 0x200u);
@@ -313,7 +313,7 @@ GT_FUNCTION(0x08B47648u, func_08B47648, Word, (Game &game, Ptr<Object_08B46270> 
         GT_FRAME(0x20u);
         func_08B485C8(game, pointer_cast<Object_08B47C50>(self));
         self->f0 = pointer_cast<Object_08B400F0_table>(methods_08CDAAB8);
-        func_08B28DCC(game, address_of(self->f48));
+        LightMutex_create(game, address_of(self->f48));
         func_08B3FA98(game, self + 0x76u);
         put8(game, self + 0x8Cu, 0u);
         const u64 both = func_08B2E05C(game);

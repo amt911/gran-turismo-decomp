@@ -31,9 +31,9 @@ GT_FUNCTION(0x08AC3DDCu, func_08AC3DDC, Word, (Game &game, Ptr<Object_08AC3DDC> 
     GT_FRAME(0x120u);
     const Ptr<u8> string = address_of(self->f1B6);
     gt_libc_page_heap_heap_lock(game, self + 0x18Cu);
-    func_08B7C830(game, string, name, 0x80u);
+    libc_strncpy(game, string, name, 0x80u);
     self->f235 = 0u;
-    func_08B7C830(game, address_of(self->f236[0u]), name, 0x80u);
+    libc_strncpy(game, address_of(self->f236[0u]), name, 0x80u);
     const u32 length = gt_libc_strlen(game, name) - 1u;
     if (length < 0x7Eu) {
         if (static_cast<s8>(self->f236[length]) != 0x2F) {

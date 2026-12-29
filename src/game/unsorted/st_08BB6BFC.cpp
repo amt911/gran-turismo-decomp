@@ -21,7 +21,7 @@ GT_FUNCTION(0x08BB6BFCu, func_08BB6BFC, Void, (Game &game, u32 pointer)) {
     constexpr Ptr<Object_08BB6BFC_state> state = pointer_cast<Object_08BB6BFC_state>(&g_08D75F5C);
     constexpr Ptr<Object_08BB6BFC_block> sentinel = pointer_cast<Object_08BB6BFC_block>(&g_08D75F68);
       // the `lui` of the guard's address
-    if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         state->f18 = 0x1001u;
         state->fC = sentinel;
         state->f10 = 0u;
@@ -32,8 +32,8 @@ GT_FUNCTION(0x08BB6BFCu, func_08BB6BFC, Void, (Game &game, u32 pointer)) {
         state->f20 = 0u;
         state->f24 = 0u;
         state->f0 = 0u;
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
-        func_08B77B1C(game, 0x088B8234u);
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
+        libc_atexit(game, 0x088B8234u);
     }
     if (pointer == 0u) return;
     Ptr<Object_08BB6BFC_block> ring = state->f14;

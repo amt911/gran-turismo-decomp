@@ -42,9 +42,9 @@ static void destroy_with_member_302(Game &game, u32 object, u32 vtable) {
             put(game, object + 0x18u, 0u);
             put(game, object + 0x14u, 0u);
         }
-        func_08A780B0(game, object);
+        SlotObject_destroy(game, object);
     }
-    func_08A5BC54(game, object);
+    free_memory(game, object);
 }
 
 // Destructor of the object in a0 (vtable 0x08CBE1F0): detaches the member at +0x18, then runs the base teardown.
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08818680u, MCalendar_dateToDay, Word, (Game &game, u32 destination
     GT_FRAME(0x30u);
     if (mode < 3) {
         GT_LOCAL(u32, temporary, 0u);
-        func_08A76AAC(game, address_of(temporary), &g_08CF6ED8);
+        Holder_copy_2(game, address_of(temporary), &g_08CF6ED8);
         if (destination != address_of(temporary)) gt_core_holder_reset(game, destination, temporary);
         return gt_core_holder_destroy(game, &temporary);
     }
@@ -162,7 +162,7 @@ GT_FUNCTION(0x088209A0u, func_088209A0, Word, (Game &game, u32 mode, u32 priorit
         GT_FRAME(0x10u);
         if (mode == 1u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
-            func_08B28DCC(game, &g_08CE2AE0);
+            LightMutex_create(game, &g_08CE2AE0);
             g_08CE2ADC = 0u;
             g_08CE2AD8 = 0u;
             return 0x08CE0000u;
@@ -173,7 +173,7 @@ GT_FUNCTION(0x088209A0u, func_088209A0, Word, (Game &game, u32 mode, u32 priorit
             if (block != 0u) gt_core_object_release_weak(game, block);
         }
     }
-    return func_08B28DC4(game, &g_08CE2AE0);
+    return LightMutex_delete_mutex(game, &g_08CE2AE0);
 }
 
 // Looks up the two objects for (a0, a1) and, when both exist, has 0x0899C764 build a value from them and a string made from
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08820D1Cu, func_08820D1C, Void, (Game &game, u32 owner, u32 key)) 
     if (target == 0u || source == 0u) return;
     const u32 name = frame.at(4u);
     GT_LOCAL(u32, value, 8u);
-    func_08B85EB8(game, name, owner, frame.at(1u));
+    String_from_text(game, name, owner, frame.at(1u));
     func_0899C764(game, address_of(value), target, source, name, key);
     func_089A9324(game, target, &value);
     gt_core_holder_destroy(game, &value);
@@ -193,8 +193,8 @@ GT_FUNCTION(0x08820D1Cu, func_08820D1C, Void, (Game &game, u32 owner, u32 key)) 
     const u32 text = word(game, name);
     const u32 header = text - 0xCu;
     if (header != &g_08D74FD0) {
-        const s32 previous = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (previous <= 0) func_08B8542C(game, header);
+        const s32 previous = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (previous <= 0) String_free_block(game, header);
     }
 }
 

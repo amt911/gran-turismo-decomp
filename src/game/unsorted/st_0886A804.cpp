@@ -21,7 +21,7 @@ GT_FUNCTION(0x0886A804u, func_0886A804, Void, (Game &game, Ptr<Object_0886A804> 
         func_0886BFC0(game, address_of(self->f4238));
         self->f4240 = methods_08CBF6E8;
         func_0886D88C(game, address_of(self->f4238));
-        func_08B28DC4(game, self + 0x4210u);
+        LightMutex_delete_mutex(game, self + 0x4210u);
     }
     func_08875138(game, address_of(self->f8));
 }

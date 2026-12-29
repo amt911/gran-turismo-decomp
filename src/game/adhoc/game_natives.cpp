@@ -390,14 +390,14 @@ GT_FUNCTION(0x08A29FD8u, MSystemConfiguration_GetEnterButtonAssign, Void, (Game 
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     if (func_08C19BEC(game, kEnterButtonParameter) != 0u) {
-        (void)call_address(game, func_08B85EB8_address, {address_of(local_C), kTextCircle, frame.at(3u)});
-        (void)call_address(game, func_08A6D2D4_address, {frame.at(0x10u), address_of(local_C)});
+        (void)call_address(game, String_from_text_address, {address_of(local_C), kTextCircle, frame.at(3u)});
+        (void)call_address(game, StringObject_make_address, {frame.at(0x10u), address_of(local_C)});
         if (result != frame.at(0x10u)) reset_holder(game, result, word(game, frame.at(0x10u)));
         destroy_holder(game, frame.at(0x10u));
         release_string(game, local_C);
     } else {
-        (void)call_address(game, func_08B85EB8_address, {address_of(local_4), kTextCross, frame.at(2u)});
-        (void)call_address(game, func_08A6D2D4_address, {address_of(local_8), address_of(local_4)});
+        (void)call_address(game, String_from_text_address, {address_of(local_4), kTextCross, frame.at(2u)});
+        (void)call_address(game, StringObject_make_address, {address_of(local_8), address_of(local_4)});
         if (result != address_of(local_8)) reset_holder(game, result, local_8);
         destroy_holder(game, address_of(local_8));
         release_string(game, local_4);
@@ -409,8 +409,8 @@ GT_FUNCTION(0x08A28CE4u, MProductInformation_GetGameRegionCode, Void, (Game &gam
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     const u32 text = func_08ABDC28(game);
-    (void)call_address(game, func_08B85EB8_address, {address_of(local_4), text, frame.at(1u)});
-    (void)call_address(game, func_08A6D2D4_address, {frame.at(8u), address_of(local_4)});
+    (void)call_address(game, String_from_text_address, {address_of(local_4), text, frame.at(1u)});
+    (void)call_address(game, StringObject_make_address, {frame.at(8u), address_of(local_4)});
     if (result != frame.at(8u)) reset_holder(game, result, word(game, frame.at(8u)));
     destroy_holder(game, frame.at(8u));
     release_string(game, local_4);

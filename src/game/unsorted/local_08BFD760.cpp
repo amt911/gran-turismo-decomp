@@ -30,8 +30,8 @@ void make_holder_08BFD760(Game &game, u32 self, u32 text, u32 pair_value, u32 th
     const u32 fourth_first = word(game, fourth);
     const u32 third_second = word(game, third + 4u);
     const u32 fourth_second = word(game, fourth + 4u);
-    func_08A69B3C(game, temporary, text);
-    const u32 object = func_08A5BC20(game, 0x2Cu, 4u);
+    Symbol_from_text(game, temporary, text);
+    const u32 object = allocate_memory(game, 0x2Cu, 4u);
     func_08A98220(game, object, temporary);
            // lui a2 (relocated)
     ;       // v1
@@ -44,7 +44,7 @@ void make_holder_08BFD760(Game &game, u32 self, u32 text, u32 pair_value, u32 th
     put(game, object + 0x24u, fourth_first);
       // v0 as stored at +0x18
                  // addu a1, s2, zero
-    func_08A69D68(game, temporary);
+    Symbol_release(game, temporary);
     local_0 = object;  // the jal's delay slot
     func_08A5D414(game, &slot.f0, address_of(local_0));
     func_08A7C5C8(game, word(game, frame.at(0x10u)), &slot);  // lw a0, 0x10(sp)

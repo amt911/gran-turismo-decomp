@@ -32,7 +32,7 @@ u32 release_four_then_base(Game &game, u32 self, u32 vtable) {
         if (owns != 0u) {
             for (const u32 offset : {0x8u, 0x14u, 0x1Cu, 0x24u}) {
                 const u32 object = word(game, self + offset);
-                if (object != 0u) func_08B61FC0(game, object);
+                if (object != 0u) operator_delete_array(game, object);
             }
         }
     }

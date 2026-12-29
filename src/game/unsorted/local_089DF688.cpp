@@ -21,7 +21,7 @@ namespace {
 void release_path_string(Game &game, u32 data) {
     const u32 header = data - 12u;
     if (header == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // Has the visitor fill a string through a property descriptor, builds a path from it, gives the path to `apply` and releases both.
@@ -53,12 +53,12 @@ void path_property(Game &game, u32 visitor, Apply apply) {
 
 // Path property of `self`: reads it through `visitor` and stores the path into the string at +0x134.
 GT_FUNCTION(0x089DF688u, func_089DF688, Void, (Game &game, Ptr<Object_089DF688> self, u32 visitor)) {
-    path_property(game, visitor, [&](u32 path) { func_08B855E0(game, address_of(self->f134), path); });
+    path_property(game, visitor, [&](u32 path) { String_assign(game, address_of(self->f134), path); });
 }
 
 // Path property of `self`: reads it through `visitor` and stores the path into the string at +0x1A4.
 GT_FUNCTION(0x089E3D58u, func_089E3D58, Void, (Game &game, Ptr<Object_089E3D58> self, u32 visitor)) {
-    path_property(game, visitor, [&](u32 path) { func_08B855E0(game, address_of(self->f1A4), path); });
+    path_property(game, visitor, [&](u32 path) { String_assign(game, address_of(self->f1A4), path); });
 }
 
 // Path property of `self`: reads it through `visitor` and hands the path to func_089F2F00.

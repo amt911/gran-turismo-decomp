@@ -367,7 +367,7 @@ GT_FUNCTION(0x089AD750u, func_089AD750, Word, (Game &game, Ptr<Object_089AD750> 
     local_4[3] = last;
     func_08BF919C(game, first, middle);
     const u32 begin = local_4[1];
-    if (begin != 0u) func_08A5BC54(game, begin);
+    if (begin != 0u) free_memory(game, begin);
     func_089B395C(game, address_of(local_4[0]), &g_08CF6ED8);
     if (self + 0xB8u != address_of(local_4[0])) gt_core_holder_reset(game, self + 0xB8u, local_4[0]);
     return gt_core_holder_destroy(game, &local_4[0]);
@@ -409,7 +409,7 @@ GT_FUNCTION(0x089AD9FCu, MRenderContext_getCursorProject, Void, (Game &game, u32
     const Ptr<Object_089AD9FC_object> object = record;
     if (object == 0u) gt_core_null_object_check(game);
     local_0 = object->fB8;
-    func_08A76AAC(game, address_of(staged), address_of(local_0));
+    Holder_copy_2(game, address_of(staged), address_of(local_0));
     if (self != address_of(staged)) gt_core_holder_reset(game, self, staged);
     gt_core_holder_destroy(game, &staged);
     gt_core_holder_destroy(game, &record);
@@ -478,7 +478,7 @@ GT_FUNCTION(0x089AE3C4u, func_089AE3C4, Void, (Game &game, Ptr<Object_089A8CA8> 
     func_08BF919C(game, vector->f0, vector->f4);
     const Ptr<Object_089ABBB0_result> begin = vector->f0;
     const s32 count = static_cast<s32>(vector->f8 - begin) >> 2;
-    if (begin != 0u) func_08A5BC54(game, begin);
+    if (begin != 0u) free_memory(game, begin);
     gt_core_holder_destroy(game, address_of(self->fB8));
     gt_core_holder_destroy(game, address_of(self->f68));
     for (u32 offset = 0x54u; offset >= 0x40u; offset -= 4u) {
@@ -492,7 +492,7 @@ GT_FUNCTION(0x089AE3C4u, func_089AE3C4, Void, (Game &game, Ptr<Object_089A8CA8> 
         func_08BF8B48(game, vector->f0, vector->f4);
         const u32 begin = vector->f0;
         const s32 count = static_cast<s32>(vector->f8 - begin) >> 2;
-        if (begin != 0u) func_08A5BC54(game, begin);
+        if (begin != 0u) free_memory(game, begin);
     }
     {
         Ptr<Object_089AE3C4_vector_v2> vector = address_of(self->f24);
@@ -500,7 +500,7 @@ GT_FUNCTION(0x089AE3C4u, func_089AE3C4, Void, (Game &game, Ptr<Object_089A8CA8> 
         func_08BF8B48(game, vector->f0, vector->f4);
         const u32 begin = vector->f0;
         const s32 count = static_cast<s32>(vector->f8 - begin) >> 2;
-        if (begin != 0u) func_08A5BC54(game, begin);
+        if (begin != 0u) free_memory(game, begin);
     }
     {
         Ptr<Object_089AE3C4_vector_v3> vector = address_of(self->f18);
@@ -508,10 +508,10 @@ GT_FUNCTION(0x089AE3C4u, func_089AE3C4, Void, (Game &game, Ptr<Object_089A8CA8> 
         func_08BF8B48(game, vector->f0, vector->f4);
         const u32 begin = vector->f0;
         const s32 count = static_cast<s32>(vector->f8 - begin) >> 2;
-        if (begin != 0u) func_08A5BC54(game, begin);
+        if (begin != 0u) free_memory(game, begin);
     }
-    func_08A780B0(game, pointer_cast<Object_0881C378>(self));
-    func_08A5BC54(game, self);
+    SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
+    free_memory(game, self);
 }
 
 // func_089AF890(this): +0x70 = 5, +0x108 = 0, +0x10C = 0, byte +0x120 = 1, func_08BFB8DC(+0x18 / +0x24 / +0x30,
@@ -586,7 +586,7 @@ GT_FUNCTION(0x089AFA10u, func_089AFA10, Void, (Game &game, Ptr<Object_08809BB0_1
         local_8[1] = 0u;
         node = func_08BF99BC(game, map, found, address_of(local_8[0]));
     }
-    const Ptr<Object_08A5D460> entry = static_cast<u32>(func_08B62344(game, 0xCu));
+    const Ptr<Object_08A5D460> entry = static_cast<u32>(operator_new(game, 0xCu));
     entry->f0 = kEntryVtable;
     entry->f4 = kEntryHandler;
     entry->f8 = 0u;
@@ -628,7 +628,7 @@ GT_FUNCTION(0x089AFA10u, func_089AFA10, Void, (Game &game, Ptr<Object_08809BB0_1
     func_08B1C47C(game);
     func_08BF8B48(game, word(game, copy), word(game, frame.at(0x14u)));
     const u32 data = word(game, copy);
-    if (data != 0u) (void)func_08A5BC54(game, data);
+    if (data != 0u) (void)free_memory(game, data);
     put(game, functor, kEmptyFunctorVtable);
     func_089FD82C(game, functor);
 }

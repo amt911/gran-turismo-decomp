@@ -24,7 +24,7 @@ void drop_text(Game &game, u32 data) {
     constexpr u32 empty = &g_08D74FD0;
     const u32 representation = data - 0xCu;
     if (representation == empty) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, representation);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, representation);
 }
 
 } // namespace

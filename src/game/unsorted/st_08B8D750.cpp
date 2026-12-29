@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B8DA64u, func_08B8DA64, Void, (Game &game, Ptr<u32>, Ptr<Object_
             slot->f0 = 0u;
         }
     }
-    func_08B64654(game, slot);
+    operator_delete(game, slot);
 }
 
 // Forwards to the virtual function at +0x30 of the object.
@@ -90,10 +90,10 @@ GT_FUNCTION(0x08B8F2B4u, func_08B8F2B4, Word, (Game &game, Ptr<Object_08B8EBC4> 
         out->f4 = 0u;
         return out;
     }
-    const Ptr<Object_0889DB2C> object = static_cast<u32>(func_08B62344(game, 0x48u));
+    const Ptr<Object_0889DB2C> object = static_cast<u32>(operator_new(game, 0x48u));
     func_0889F1DC(game, object, source, second, third, 0u, 0u);
     put(game, frame.at(8u), object);
-    const Ptr<Object_08B8EB80> block = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08B8EB80> block = static_cast<u32>(operator_new(game, 0x10u));
     block->f4 = 1u;
     block->f0 = methods_08CBF458;
     block->f8 = 1u;
@@ -139,21 +139,21 @@ GT_FUNCTION(0x08B93734u, func_08B93734, Word, (Game &game, u32 self)) {
             return 0u;
         }
         type = call_virtual(game, self, 8u, {self}).v0;
-        if (g_08D75068 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D75068)) != 0u) {
-            if (s8_at(game, &g_08D750F0) == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D750F0))) != 0u) {
+        if (g_08D75068 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D75068)) != 0u) {
+            if (s8_at(game, &g_08D750F0) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D750F0))) != 0u) {
                 g_08D752B0 = data_08CBF670;
                 g_08D752AC = data_08D752B4;
                 g_08D752A8->f0 = 0u;
-                func_08B64494(game, &g_08D750F0);
+                cxa_guard_release(game, &g_08D750F0);
             }
             g_08D752C4 = &g_08D752A8;
-            func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75068));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75068));
         }
-        if (g_08D75060 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D75060)) != 0u) {
+        if (g_08D75060 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D75060)) != 0u) {
             g_08D752C0 = data_08CBF670;
             g_08D752BC = &g_08D752C4;
             g_08D752B8 = 0u;
-            func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75060));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75060));
         }
     }
     return func_08B93430(game, self, type, &g_08D752B8, 0u);

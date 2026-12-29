@@ -15,8 +15,8 @@ using namespace structured;
 namespace {
 
 u32 compare(Game &game, u32 owner, u32 result, u32 argv, u32 first, u32 second) {
-    func_08A76AA0(game, result);
-    for (u32 slot = argv; slot != argv + 8u; slot += 4u) (void)func_08A76AA0(game, slot);
+    Holder_make_empty(game, result);
+    for (u32 slot = argv; slot != argv + 8u; slot += 4u) (void)Holder_make_empty(game, slot);
     if (argv != first) (void)gt_core_holder_reset(game, argv, word(game, first));
     if (argv + 4u != second) (void)gt_core_holder_reset(game, argv + 4u, word(game, second));
     u32 comparator = word(game, owner + 0x2Cu);

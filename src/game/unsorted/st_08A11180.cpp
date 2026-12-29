@@ -66,14 +66,14 @@ GT_FUNCTION(0x08A11180u, func_08A11180, Word, (Game &game, Ptr<Object_08808D54> 
     Frame frame(game, 0x100u);
     const u32 name_slot = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, name_slot, text_08CA97A4, frame.at(1u));
+    String_from_text(game, name_slot, text_08CA97A4, frame.at(1u));
     call_pointer(game, method, {object, name_slot});
 
     const u32 text = word(game, name_slot);
     const u32 rep = text - 0xCu;
     if (rep != &g_08D74FD0) {
-        const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (uses <= 0) func_08B8542C(game, rep);
+        const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, rep);
     }
 
     const Ptr<Object_08808D54> handle = func_089BA3DC(game);
@@ -150,14 +150,14 @@ GT_FUNCTION(0x08A123E8u, func_08A123E8, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 name_slot = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, name_slot, text_08CA9930, frame.at(1u));
+    String_from_text(game, name_slot, text_08CA9930, frame.at(1u));
     call_pointer(game, method, {object, name_slot});
 
     const u32 text = word(game, name_slot);
     const u32 rep = text - 0xCu;
     if (rep != &g_08D74FD0) {
-        const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (uses <= 0) func_08B8542C(game, rep);
+        const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, rep);
     }
 
     const Ptr<Object_08808D54> handle = func_08A76A94(game);
@@ -279,20 +279,20 @@ GT_FUNCTION(0x08A13604u, func_08A13604, Void, (Game &game, Ptr<Object_08A13604> 
     const Ptr<Object_08ACD404_1> guard = address_of(self->f10);
     {
         GT_FRAME(0x10u);
-        func_08B34888(game, guard);
+        RecursiveLock_acquire(game, guard);
         self->f1F4 = flag;
         if (flag == 0u) self->f1F5 = 0u;
     }
-    func_08B34B24(game, guard);
+    RecursiveLock_release(game, guard);
 }
 
 // Returns the byte at +0x1F7 of the object in a0, read between 0x08B34888 and 0x08B34B24 on its member at +0x10.
 GT_FUNCTION(0x08A13A30u, func_08A13A30, Word, (Game &game, Ptr<Object_08A12AE0> self)) {
     const Ptr<Object_08ACD404_1> guard = address_of(self->f10);
     GT_FRAME(0x10u);
-    func_08B34888(game, guard);
+    RecursiveLock_acquire(game, guard);
     const u32 value = u8_at(game, self + 0x1F7u);
-    func_08B34B24(game, guard);
+    RecursiveLock_release(game, guard);
     return value;
 }
 
@@ -302,11 +302,11 @@ GT_FUNCTION(0x08A13A7Cu, func_08A13A7C, Word, (Game &game, Ptr<Object_08A12AE0> 
     const Ptr<Object_08ACD404_1> guard = address_of(self->f10);
     {
         GT_FRAME(0x20u);
-        func_08B34888(game, guard);
+        RecursiveLock_acquire(game, guard);
         const u32 enabled = u8_at(game, self + 0x1F6u);
         if (enabled != 0u) func_08ACD174(game, address_of(self->f240), amount);
     }
-    return static_cast<u32>(func_08B34B24(game, guard));
+    return static_cast<u32>(RecursiveLock_release(game, guard));
 }
 
 } // namespace gt::game

@@ -26,9 +26,9 @@ void destroy_then_free(Game &game, u32 self, u32 vtable) {
             put(game, self + 0x18u, 0u);
             put(game, self + 0x14u, 0u);
         }
-        func_08A780B0(game, self);
+        SlotObject_destroy(game, self);
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 } // namespace

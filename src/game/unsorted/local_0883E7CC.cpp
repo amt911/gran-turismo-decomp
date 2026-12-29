@@ -24,7 +24,7 @@ constexpr u32 kEmptyStringRep = &g_08D74FD0;
 void release_string(Game &game, u32 data) {
     const u32 rep = data - 12u;
     if (rep == kEmptyStringRep) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
 }
 
 } // namespace

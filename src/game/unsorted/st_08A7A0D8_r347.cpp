@@ -32,12 +32,12 @@ GT_FUNCTION(0x08A7A0D8u, func_08A7A0D8, Void, (Game &game, Ptr<Object_08A7A0D8> 
     GT_LOCAL(u32, symbol3, 0x10u);
     GT_LOCAL(u32, symbol4, 0x14u);
     const auto insert_node = [&](Ptr<Object_089BA6E8_2> tree, Ptr<Object_08B5F174> hint, Ptr<u32> empty, Ptr<u32> name, Ptr<u32> copy) {
-        func_08A76AA0(game, empty);
-        func_08A6972C(game, name, key);
-        func_08A76ABC(game, copy, empty);
+        Holder_make_empty(game, empty);
+        Symbol_copy(game, name, key);
+        Holder_copy_3(game, copy, empty);
         const Ptr<Object_08B5F174> node = func_08C25E64(game, tree, hint, name);
         gt_core_holder_destroy(game, copy);
-        func_08A69D68(game, name);
+        Symbol_release(game, name);
         gt_core_holder_destroy(game, empty);
         return node;
     };
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A7A0D8u, func_08A7A0D8, Void, (Game &game, Ptr<Object_08A7A0D8> 
         if (value->f0 == 0u) {
             return;
         }
-        const Ptr<Object_089BA6E8_2> header = func_08A5BC20(game, 0x240u, 4u);
+        const Ptr<Object_089BA6E8_2> header = allocate_memory(game, 0x240u, 4u);
         const Ptr<Object_08B5F174> end = header + 4u;
         header->f4.f10 = 0u;
         header->f4.f0 = 0u;
@@ -100,8 +100,8 @@ GT_FUNCTION(0x08A7A0D8u, func_08A7A0D8, Void, (Game &game, Ptr<Object_08A7A0D8> 
     } else {
         const Ptr<Object_08A7A0D8_removed> removed = func_08B5F444(game, found, end);
         gt_core_holder_destroy(game, removed + 0x14u);
-        func_08A69D68(game, address_of(removed->f10));
-        func_08A5BC54(game, removed);
+        Symbol_release(game, address_of(removed->f10));
+        free_memory(game, removed);
         tree->f4.f10 -= 1u;
     }
     const Ptr<Object_089BA6E8_2> current = self->f10;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A7A0D8u, func_08A7A0D8, Void, (Game &game, Ptr<Object_08A7A0D8> 
     self->f10 = 0u;
     if (current == 0u) return;
     func_08C25BFC(game, current, current->f4.f4);
-    func_08A5BC54(game, current);
+    free_memory(game, current);
 }
 
 // Smart-pointer assignment: when destination (a1) is not the holder at self+0x14, tail-jumps to 0x08A5BAD8 (retain new, release old).
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08A7BD0Cu, func_08A7BD0C, Word, (Game &game, u32 selector, u32 pri
         if (selector == 1u) {
             result = 0xFFFFu;
             if (priority == 0xFFFFu) {
-                result = func_08B28DCC(game, &g_08CFF450);
+                result = LightMutex_create(game, &g_08CFF450);
                 target = 0x08A92114u;
             }
         } else if (selector == 0u) {
@@ -141,9 +141,9 @@ GT_FUNCTION(0x08A7BD0Cu, func_08A7BD0C, Word, (Game &game, u32 selector, u32 pri
         }
     }
     if (target == 0x08A92114u)
-        return func_08A92114(game, &g_08CFF434, text_08CB131C, 0x38u, 0x08A7BC90u, 0x08A7F134u, 0x08A7BCB4u);
+        return ClassRecord_enlist(game, &g_08CFF434, text_08CB131C, 0x38u, 0x08A7BC90u, 0x08A7F134u, 0x08A7BCB4u);
     else if (target == 0x08B28DC4u)
-        return func_08B28DC4(game, &g_08CFF450);
+        return LightMutex_delete_mutex(game, &g_08CFF450);
     return result;
 }
 

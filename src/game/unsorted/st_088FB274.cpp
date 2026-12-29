@@ -105,11 +105,11 @@ GT_FUNCTION(0x089005B0u, func_089005B0, Word, (Game &game, Ptr<Object_089000CC> 
         receiver = call_virtual(game, handler, 8u, {handler}).v0;
     } else {
         if (u8_at(game, &g_08D75290) == 0u) {
-            if (static_cast<u32>(func_08B6441C(game, &g_08D75290)) != 0u) {
+            if (static_cast<u32>(cxa_guard_acquire(game, &g_08D75290)) != 0u) {
                 g_08D7587C = 0u;
                 g_08D75880 = 0u;
                 g_08D75878 = 0u;
-                func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75290));
+                cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75290));
             }
         }
         receiver = &g_08D75878;

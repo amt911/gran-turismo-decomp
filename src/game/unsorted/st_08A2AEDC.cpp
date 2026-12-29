@@ -128,8 +128,8 @@ GT_FUNCTION(0x08A2C9A4u, MDynRes_setString, Void, (Game &game, u32 result, s32 c
     if (combined != 0u) {
         GT_LOCAL(u32, text, 4u);
         GT_LOCAL(u32, value, 8u);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), combined, frame.at(3u));
-        func_08A6D2D4(game, &value, &text);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&text), combined, frame.at(3u));
+        StringObject_make(game, &value, &text);
         if (result != address_of(value)) gt_core_holder_reset(game, result, value);
         gt_core_holder_destroy(game, &value);
         const u32 characters = text;
@@ -249,8 +249,8 @@ GT_FUNCTION(0x08A2CF30u, MDynRes_importString, Void, (Game &game, u32 result, s3
     if (converted != 0u) {
         GT_LOCAL(u32, text, 4u);
         GT_LOCAL(u32, value, 8u);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), converted, frame.at(2u));
-        func_08A6D2D4(game, &value, &text);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&text), converted, frame.at(2u));
+        StringObject_make(game, &value, &text);
         if (result != address_of(value)) gt_core_holder_reset(game, result, value);
         gt_core_holder_destroy(game, &value);
         const u32 characters = text;

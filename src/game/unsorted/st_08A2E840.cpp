@@ -77,14 +77,14 @@ GT_FUNCTION(0x08A2E840u, func_08A2E840, Void, (Game &game, Ptr<Object_08A2DE64> 
             const u32 owned = g_08CF664C;
             if (owned != 0u) {
                 func_08B097AC(game, owner);
-                func_08B64654(game, owner);
+                operator_delete(game, owner);
                 g_08CF6648 = 0u;
                 g_08CF664C = 0u;
             }
         }
-        func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+        SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Script call (result holder, -, argument count, argument objects): builds a request from up to five integers and starts it
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
             succeeded = 1u;
             break;
         }
-        func_08B2E2B8(game, 500u);
+        sleep_microseconds(game, 500u);
     }
     adhoc_new_bool_object(game, frame.at(4u), succeeded);
     assign_and_destroy_362(game.rt, game.ctx, result, frame.at(4u));
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (g_08D77154 == 0u) {
-        const Ptr<Object_08A2DE64> created = func_08A5BC20(game, 0x14u, 4u);
+        const Ptr<Object_08A2DE64> created = allocate_memory(game, 0x14u, 4u);
         func_08A2DED0(game, created);
         g_08D77154 = created;
         gt_core_object_retain(game, created);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<u32> out)) {
     }
     const u32 singleton = g_08D77154;
     put(game, frame.at(4u), singleton);
-    func_08A76AB4(game, out, frame.at(4u));
+    Holder_copy(game, out, frame.at(4u));
 }
 
 // Stores into the holder `self` the object made from the text that 0x08B31B3C looks up (formatted from 0x08C8E67C when it
@@ -180,15 +180,15 @@ GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 
     if (func_08B31B3C(game, &g_08D69170, address_of(buffer), 0x80u) != 0u) {
         GT_LOCAL(u32, text, 0xCu);
         GT_LOCAL(u32, holder, 0x10u);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), &buffer, frame.at(3u));
-        func_08A6D2D4(game, &holder, &text);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&text), &buffer, frame.at(3u));
+        StringObject_make(game, &holder, &text);
         assign_and_destroy_362(game.rt, game.ctx, self, address_of(holder));
         release_string_362(game.rt, game.ctx, text, frame.at(1u));
     } else {
         GT_LOCAL(u32, text, 4u);
         GT_LOCAL(u32, holder, 8u);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), table_08C8E67C, frame.at(2u));
-        func_08A6D2D4(game, &holder, &text);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_08C8E67C, frame.at(2u));
+        StringObject_make(game, &holder, &text);
         assign_and_destroy_362(game.rt, game.ctx, self, address_of(holder));
         release_string_362(game.rt, game.ctx, text, frame.at(0u));
     }
@@ -206,9 +206,9 @@ GT_FUNCTION(0x08A31A18u, func_08A31A18, Void, (Game &game, Ptr<Object_08A31880> 
             self->f18 = 0u;
             self->f14 = 0u;
         }
-        func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+        SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Initialises the object: passes a formatted text to its virtual +0x108, takes a weak reference to the handle of
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08A31B54u, func_08A31B54, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 text = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 method = table->f108;
-    func_08B85EB8(game, text, text_08CACA44, frame.at(1u));
+    String_from_text(game, text, text_08CACA44, frame.at(1u));
     call_address(game, method, {self, text});
     release_string_362(game.rt, game.ctx, word(game, text), frame.at(0u));
 

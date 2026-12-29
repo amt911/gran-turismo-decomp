@@ -18,10 +18,10 @@ u32 copy_id_string(Game &game, u32 id_low, u32 id_high, u32 target) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0880D054_2, local_0, 0u);
     if (id_low == 0xFFFFFFFFu && id_high == 0xFFFFFFFFu) return 0xFFFFFFFFu;
-    const u32 holder = func_089363FC(game);
+    const u32 holder = SpecDB_instance(game);
     const u32 found = static_cast<u32>(func_08936584(game, holder, 0u, id_low, id_high, &local_0));
     if (found == 0u) return 0u;
-    const u32 again = func_089363FC(game);
+    const u32 again = SpecDB_instance(game);
     const u32 value = func_089365F8(game, again, 0u, id_low, id_high);
     return func_08B7BB6C(game, target, value);
 }
@@ -34,9 +34,9 @@ GT_FUNCTION(0x08933A64u, func_08933A64, Word, (Game &game, Ptr<Object_0892C9F0> 
     GT_FRAME(0x20u);
     const u32 id_low = owner->f0[0u].f8[6u];
     const u32 id_high = owner->f0[0u].f8[7u];
-    const Ptr<Object_089364AC> holder = func_089363FC(game);
+    const Ptr<Object_089364AC> holder = SpecDB_instance(game);
     if (func_089368DC(game, holder, 0u, id_low, id_high) == 0u) return 0u;
-    const Ptr<Object_089364AC> again = func_089363FC(game);
+    const Ptr<Object_089364AC> again = SpecDB_instance(game);
     func_08936584(game, again, 0u, id_low, id_high, frame.at(0u));
     const u32 first = func_089324EC(game, owner, 1u, u8_at(game, frame.at(6u)), u8_at(game, frame.at(3u)));
     const u32 selector = u8_at(game, frame.at(0xAu));
@@ -54,9 +54,9 @@ GT_FUNCTION(0x089341A0u, func_089341A0, Word, (Game &game, Ptr<Object_0892C9F0> 
     const u32 id_low = word(game, owner + 0xF0u);
     const u32 id_high = word(game, owner + 0xF4u);
     if (id_low == 0xFFFFFFFFu && id_high == 0xFFFFFFFFu) return 1u;
-    const Ptr<Object_089364AC> holder = func_089363FC(game);
+    const Ptr<Object_089364AC> holder = SpecDB_instance(game);
     if (func_089368DC(game, holder, 0u, id_low, id_high) == 0u) return 0u;
-    const Ptr<Object_089364AC> again = func_089363FC(game);
+    const Ptr<Object_089364AC> again = SpecDB_instance(game);
     func_08936584(game, again, 0u, id_low, id_high, frame.at(0u));
     put8(game, owner + 0x15Du, u8_at(game, frame.at(5u)));
     return 1u;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08B3E45Cu, func_08B3E45C, Void, (Game &game, Ptr<Object_08B3E280> 
     const Ptr<u8> second = func_08B2CB18(game, heap, block_size, 0x10u);
     object->f58 = second;
     gt_libc_memset(game, second, 0u, object->fC);
-    if (name != 0u) func_08B7C830(game, address_of(object->f34), name, 0x20u);
+    if (name != 0u) libc_strncpy(game, address_of(object->f34), name, 0x20u);
     object->f5C = heap;
 }
 

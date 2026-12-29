@@ -115,14 +115,14 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C5
     const auto atom = [&](u32 index) { return s8_at(game, end_slot[9] + index); };  // "-+xX0123..."
 
     // The numpunct cache of the stream's locale, built and installed on first use.
-    const u32 index = func_08B5C2B0(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_08D77484);
     put(game, frame.at(0x54u), 0u);
     put(game, frame.at(0x50u), 0u);
     end_slot[10] = io + 0x6Cu;
     const Ptr<Object_08C699FC_cache_slot> cache_slot = io->f6C->fC + index * 4u;
     Ptr<Object_08C699FC_cache> cache = cache_slot->f0;
     if (cache == 0u) {
-        const Ptr<Object_08C595BC> created = func_08B62344(game, 0x68u);
+        const Ptr<Object_08C595BC> created = operator_new(game, 0x68u);
         const u32 locale = end_slot[10];
         created->f0 = methods_08CDBAD8;
         created->f4 = 0u;
@@ -253,7 +253,7 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C5
     put(game, frame.at(8u), beg.buffer);
     // The string's destructor: the shared empty block is never released.
     const u32 data = word(game, grouping);
-    if (data - 12u != &g_08D77498 && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (data - 12u != &g_08D77498 && signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, data - 12u);
     }
     const u32 buffer = word(game, frame.at(8u));

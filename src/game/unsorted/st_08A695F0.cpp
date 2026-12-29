@@ -66,15 +66,15 @@ GT_FUNCTION(0x08A69D84u, func_08A69D84, Word, (Game &game, Ptr<Object_08A695FC> 
     const Ptr<Object_08A69D84_table> table = object->f0;
     const u32 method = table->f5C;
     call_pointer(game, method, {address_of(value), object});
-    const Ptr<Object_08A695FC> block = func_08A5BC20(game, 0x18u, 4u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(block));
+    const Ptr<Object_08A695FC> block = allocate_memory(game, 0x18u, 4u);
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
     block->f0 = pointer_cast<u8>(methods_08CB6B88);
-    func_08A6972C(game, address_of(block->f14), &value);
+    Symbol_copy(game, address_of(block->f14), &value);
     local_0 = block;
-    func_08A76AB4(game, &temporary, address_of(local_0));
-    func_08A76ABC(game, result, &temporary);
+    Holder_copy(game, &temporary, address_of(local_0));
+    Holder_copy_3(game, result, &temporary);
     gt_core_holder_destroy(game, &temporary);
-    func_08A69D68(game, &value);
+    Symbol_release(game, &value);
     return result;
 }
 

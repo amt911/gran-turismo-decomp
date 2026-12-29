@@ -103,7 +103,7 @@ GT_FUNCTION(0x0894CE2Cu, func_0894CE2C, Void, (Game &game, Ptr<Object_0894CE2C> 
             element = last - 0x2100u;
         }
     }
-    func_08B61FC0(game, last - 8u);
+    operator_delete_array(game, last - 8u);
     self->f4 = 0u;
 }
 

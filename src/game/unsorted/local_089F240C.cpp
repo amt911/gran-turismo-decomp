@@ -37,7 +37,7 @@ u32 or_pair_into_string(Game &game, u32 klass, u32 build, u32 self, u32 destinat
 } // namespace
 
 // Inserts the entry for map into the tree held at holder: releases the holder's zero or the found tree, otherwise asks
-// func_08A76AA0 for a node in the frame, releases a non-zero node, and destroys the temporary.
+// Holder_make_empty for a node in the frame, releases a non-zero node, and destroys the temporary.
 GT_FUNCTION(0x089F240Cu, func_089F240C, Void, (Game &game, u32 map, Ptr<Object_089F240C_1> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x089F240Cu, func_089F240C, Void, (Game &game, u32 map, Ptr<Object_0
         gt_core_holder_reset(game, map, holder->f0);
         return;
     }
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     const u32 node = local_0;
     if (node != 0u) gt_core_holder_reset(game, map, node);
     gt_core_holder_destroy(game, &local_0);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A5ED84u, func_08A5ED84, Word, (Game &game, Ptr<Object_08A5ED84> 
 GT_FUNCTION(0x08B11080u, func_08B11080, DoubleWord, (Game &game, u32 query)) {
     constexpr Ptr<Object_08ACD404_1> root = &g_08D47468;
     GT_FRAME(0x20u);
-    func_08B34888(game, root);
+    RecursiveLock_acquire(game, root);
     u32 found = 0u;
     u32 last_high = 0u;
     Ptr<Object_08B11080_node> node = g_08D47460;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B11080u, func_08B11080, DoubleWord, (Game &game, u32 query)) {
         }
         node = node->f8;
     }
-    func_08B34B24(game, root);
+    RecursiveLock_release(game, root);
     return pair(found, last_high);
 }
 

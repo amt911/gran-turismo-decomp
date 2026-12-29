@@ -27,7 +27,7 @@ u32 destroy_with_vectors(Game &game, u32 self) {
         func_08BF919C(game, word(game, self + 0x12Cu), word(game, self + 0x12Cu + 4u));
         const u32 base = word(game, self + 0x12Cu);
         const u32 words = static_cast<u32>(static_cast<s32>(word(game, self + 0x12Cu + 8u) - base) >> 2);
-        if (base != 0u) func_08A5BC54(game, base);
+        if (base != 0u) free_memory(game, base);
     }
     gt_core_holder_destroy(game, self + 0xB8u);
     gt_core_holder_destroy(game, self + 0x68u);
@@ -39,21 +39,21 @@ u32 destroy_with_vectors(Game &game, u32 self) {
         func_08BF8B48(game, word(game, self + 0x30u), word(game, self + 0x30u + 4u));
         const u32 base = word(game, self + 0x30u);
         const u32 words = static_cast<u32>(static_cast<s32>(word(game, self + 0x30u + 8u) - base) >> 2);
-        if (base != 0u) func_08A5BC54(game, base);
+        if (base != 0u) free_memory(game, base);
     }
     {
         func_08BF8B48(game, word(game, self + 0x24u), word(game, self + 0x24u + 4u));
         const u32 base = word(game, self + 0x24u);
         const u32 words = static_cast<u32>(static_cast<s32>(word(game, self + 0x24u + 8u) - base) >> 2);
-        if (base != 0u) func_08A5BC54(game, base);
+        if (base != 0u) free_memory(game, base);
     }
     {
         func_08BF8B48(game, word(game, self + 0x18u), word(game, self + 0x18u + 4u));
         const u32 base = word(game, self + 0x18u);
         const u32 words = static_cast<u32>(static_cast<s32>(word(game, self + 0x18u + 8u) - base) >> 2);
-        if (base != 0u) func_08A5BC54(game, base);
+        if (base != 0u) free_memory(game, base);
     }
-    return func_08A780B0(game, self);
+    return SlotObject_destroy(game, self);
 }
 
 } // namespace

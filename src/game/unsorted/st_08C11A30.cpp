@@ -106,8 +106,8 @@ GT_FUNCTION(0x08C2BD64u, func_08C2BD64, Void, (Game &game, Ptr<Object_08C2B064> 
         const Ptr<Object_08C2BD64_node> node = func_08B5F444(game, current, header);
         current = next;
         release_text_r14(game.rt, game.ctx, word(game, node + 0x1Cu), frame.at(0u));
-        func_08A69D68(game, address_of(node->f10));
-        func_08A5BC54(game, node);
+        Symbol_release(game, address_of(node->f10));
+        free_memory(game, node);
         const u32 count = tree->f4.f10.f0 - 1u;
         tree->f4.f10.f0 = count;
     }

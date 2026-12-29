@@ -130,11 +130,11 @@ GT_FUNCTION(0x08B17178u, func_08B17178, Word, (Game &game, Ptr<Object_08B17118> 
 GT_FUNCTION(0x08B17240u, func_08B17240, Void, (Game &game, Ptr<Object_08B17240> self)) {
     {
         GT_FRAME(0x10u);
-        func_08B34888(game, &g_08D61100);
+        RecursiveLock_acquire(game, &g_08D61100);
         self->f10 = data_08D51100;
         func_08B181E0(game, self);
     }
-    func_08B34B24(game, &g_08D61100);
+    RecursiveLock_release(game, &g_08D61100);
 }
 
 // Installs the vtables 0x08CD91C8 at +0 and 0x08CD7C98 at +0xA0, calls 0x08B1FD74(self + 0xA0), then tail-calls 0x08B11918(self).

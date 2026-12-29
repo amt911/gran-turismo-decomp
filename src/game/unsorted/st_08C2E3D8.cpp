@@ -58,7 +58,7 @@ GT_FUNCTION(0x08C2E7C4u, func_08C2E7C4, Void, (Game &game, Ptr<Object_08C2E7C4> 
     if (last == first) return;
     GT_LOCAL(u32, held, 4u);
     for (u32 current = first + 4u; current != last; current += 4u) {
-        func_08A76ABC(game, address_of(held), current);
+        Holder_copy_3(game, address_of(held), current);
         const u32 goes_first = call_virtual(game, owner, 8u, {owner, address_of(held), first}).v0;
         if (goes_first != 0u) {
             const s32 count = signed_of(current - first) >> 2;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08C2E7C4u, func_08C2E7C4, Void, (Game &game, Ptr<Object_08C2E7C4> 
             if (first != address_of(held)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(first), held);
         } else {
             GT_LOCAL(Object_08C2E724_1, copy, 0u);
-            func_08A76ABC(game, address_of(copy), &held);
+            Holder_copy_3(game, address_of(copy), &held);
             func_08C2E724(game, current, &copy, owner);
             gt_core_holder_destroy(game, &copy.f0);
         }
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08C2E8F4u, func_08C2E8F4, Void, (Game &game, Ptr<Object_08C2E7C4> 
     func_08C2E7C4(game, first, current, owner);
     GT_LOCAL(Object_08C2E724_1, copy, 0u);
     while (current != last) {
-        func_08A76ABC(game, address_of(copy), current);
+        Holder_copy_3(game, address_of(copy), current);
         func_08C2E724(game, current, &copy, owner);
         current += 4u;
         gt_core_holder_destroy(game, &copy.f0);
@@ -142,10 +142,10 @@ GT_FUNCTION(0x08C2ECE8u, func_08C2ECE8, Void, (Game &game, Ptr<u32> first, u32 l
         do {
             last -= 4u;
             count = signed_of(remaining) >> 2;
-            func_08A76ABC(game, address_of(held), last);
+            Holder_copy_3(game, address_of(held), last);
             remaining -= 4u;
             if (last != first) gt_core_holder_reset(game, last, *first);
-            func_08A76ABC(game, address_of(value), &held);
+            Holder_copy_3(game, address_of(value), &held);
             func_08C2EB94(game, first, 0u, static_cast<u32>(count), address_of(value), comparator);
             gt_core_holder_destroy(game, &value);
             gt_core_holder_destroy(game, &held);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08C2EDC4u, func_08C2EDC4, Void, (Game &game, Ptr<u32> first, Ptr<u
         GT_LOCAL(u32, value, 4u);
         u32 slot = first + parent * 4u;
         for (u32 done = 0u;; ++done) {
-            func_08A76ABC(game, address_of(value), slot);
+            Holder_copy_3(game, address_of(value), slot);
             func_08C2EB94(game, first, parent - done, size, address_of(value), comparator);
             gt_core_holder_destroy(game, &value);
             if (parent == done) break;
@@ -177,9 +177,9 @@ GT_FUNCTION(0x08C2EDC4u, func_08C2EDC4, Void, (Game &game, Ptr<u32> first, Ptr<u
         do {
             if (call_virtual(game, comparator, 8u, {comparator, current, first}).v0 != 0u) {
                 GT_LOCAL(u32, value, 0u);
-                func_08A76ABC(game, address_of(held), current);
+                Holder_copy_3(game, address_of(held), current);
                 if (current != first) gt_core_holder_reset(game, current, *first);
-                func_08A76ABC(game, address_of(value), &held);
+                Holder_copy_3(game, address_of(value), &held);
                 func_08C2EB94(game, first, 0u, size, address_of(value), comparator);
                 gt_core_holder_destroy(game, &value);
                 gt_core_holder_destroy(game, &held);
@@ -201,15 +201,15 @@ GT_FUNCTION(0x08C2F6A4u, func_08C2F6A4, Void, (Game &game, Ptr<Object_08808D54> 
     const u32 first_high = first_pair->f4;
     const u32 second_low = second_pair->f0;
     const u32 second_high = second_pair->f4;
-    func_08A69B3C(game, &name, tag);
-    const Ptr<Object_08C154EC> object = func_08A5BC20(game, 0x24u, 4u);
+    Symbol_from_text(game, &name, tag);
+    const Ptr<Object_08C154EC> object = allocate_memory(game, 0x24u, 4u);
     func_08A80214(game, address_of(object->f0), address_of(name));
     object->f0 = methods_08CD47B8;
     object->f18 = first_high;
     object->f14 = first_low;
     object->f20 = second_high;
     object->f1C = second_low;
-    func_08A69D68(game, &name.f0);
+    Symbol_release(game, &name.f0);
     local_0 = object;
     func_08A5D414(game, &shared.f0, address_of(local_0));
     func_08A7C5C8(game, self, &shared);
@@ -240,8 +240,8 @@ GT_FUNCTION(0x08C32D1Cu, func_08C32D1C, Word, (Game &game, Ptr<Object_08C32D1C>,
         GT_LOCAL(Object_08AA9B68_1, key, 0xCu);
         GT_LOCAL(Object_08AA9B68_1, value, 0x10u);
         for (u32 index = 0u; index < count_slot.f0; ++index) {
-            func_08A76AA0(game, address_of(key));
-            func_08A76AA0(game, address_of(value));
+            Holder_make_empty(game, address_of(key));
+            Holder_make_empty(game, address_of(value));
             func_08C32AD4(game, stream, &key);
             func_08C32AD4(game, stream, &value);
             const u32 container = checked_container_203(game.rt, game.ctx, holder);
@@ -253,8 +253,8 @@ GT_FUNCTION(0x08C32D1Cu, func_08C32D1C, Word, (Game &game, Ptr<Object_08C32D1C>,
         GT_LOCAL(Object_08AA9B68_1, key, 0xCu);
         GT_LOCAL(Object_08AA9B68_1, value, 0x10u);
         for (u32 index = 0u; index < count_slot.f0; ++index) {
-            func_08A76AA0(game, address_of(key));
-            func_08A76AA0(game, address_of(value));
+            Holder_make_empty(game, address_of(key));
+            Holder_make_empty(game, address_of(value));
             func_08C32AD4(game, stream, &key);
             func_08C32AD4(game, stream, &value);
             gt_core_holder_destroy(game, &value.f0);
@@ -265,8 +265,8 @@ GT_FUNCTION(0x08C32D1Cu, func_08C32D1C, Word, (Game &game, Ptr<Object_08C32D1C>,
         GT_LOCAL(Object_08AA9B68_1, value, 0xCu);
         GT_LOCAL(Object_08AA9B68_1, key, 0x10u);
         for (u32 index = 0u; index < count_slot.f0; ++index) {
-            func_08A76AA0(game, address_of(key));
-            func_08A76AA0(game, address_of(value));
+            Holder_make_empty(game, address_of(key));
+            Holder_make_empty(game, address_of(value));
             func_08C32AD4(game, stream, &key);
             const u32 container = checked_container_203(game.rt, game.ctx, holder);
             call_virtual(game, container, 0xA4u, {address_of(found), container, address_of(key)});

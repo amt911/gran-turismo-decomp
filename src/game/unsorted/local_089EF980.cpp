@@ -18,8 +18,8 @@ namespace {
 void release_shared_string(Game &game, u32 object, u32 scratch) {
     const u32 block = object - 0xCu;
     if (block == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, object - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, block);
+    if (static_cast<s32>(exchange_and_add(game, object - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, block);
 }
 
 } // namespace

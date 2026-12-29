@@ -68,7 +68,7 @@ GT_FUNCTION(0x089F37ACu, func_089F37AC, Void, (Game &game, Ptr<Object_089E1C90> 
     }
     func_089E1F4C(game, pointer_cast<Object_089E1F4C>(self), other);
     if (other == 0u) return;
-    for (u32 offset = 0x22Cu; offset != 0x24Cu; offset += 4u) func_08B855E0(game, self + offset, other + offset);
+    for (u32 offset = 0x22Cu; offset != 0x24Cu; offset += 4u) String_assign(game, self + offset, other + offset);
     const float high = float_of(other->f264.f0[0u].fC);
     const float low = float_of(other->f264.f0[0u].f8);
     put_float(game, self + 0x270u, high);

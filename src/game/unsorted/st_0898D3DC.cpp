@@ -91,12 +91,12 @@ GT_FUNCTION(0x0898E2F4u, func_0898E2F4, Void, (Game &game, u32, u32 source, u32 
 GT_FUNCTION(0x08991490u, func_08991490, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
-    func_08A69B3C(game, &local_0, text_08CA3F0C);
-    const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 0x38u, 4u);
+    Symbol_from_text(game, &local_0, text_08CA3F0C);
+    const Ptr<Object_08A7D4E4> object = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, object, &local_0.f0);
     put(game, frame.at(0x4u), object);
-    func_08A76AB4(game, self, frame.at(0x4u));
-    func_08A69D68(game, &local_0.f0);
+    Holder_copy(game, self, frame.at(0x4u));
+    Symbol_release(game, &local_0.f0);
     struct Pair {
         u32 name;
         u32 callback;

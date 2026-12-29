@@ -40,7 +40,7 @@ struct FillInsertRow {
     void (*assign)(Game &game, u32 to, u32 from);
     u32 message;
     u32 shift;  // log2 of the element size
-    u32 align;  // 0: the block comes from func_08A5BC20, otherwise from memalign
+    u32 align;  // 0: the block comes from allocate_memory, otherwise from memalign
     u32 frame_bytes;
     u32 count_at;
     u32 copy_at;
@@ -60,10 +60,10 @@ void fill_insert_grow(Game &game, const FillInsertRow &row, const Frame &frame, 
     const u32 size = static_cast<u32>(signed_of(end - word(game, vector)) >> row.shift);
     put(game, frame.at(row.size_at), size);
     const u32 count = word(game, count_slot);
-    if ((0xFFFFFFFFu >> row.shift) - size < count) func_08B5ADDC(game, row.message);
+    if ((0xFFFFFFFFu >> row.shift) - size < count) throw_length_error(game, row.message);
     const u32 sum = size + word(game, size < count ? count_slot : frame.at(row.size_at));
     const u32 bytes = sum < size ? 0u - (1u << row.shift) : sum << row.shift;
-    const u32 block = row.align != 0u ? static_cast<u32>(gt_libc_memalign(game, row.align, bytes)) : func_08A5BC20(game, bytes, 4u);
+    const u32 block = row.align != 0u ? static_cast<u32>(gt_libc_memalign(game, row.align, bytes)) : allocate_memory(game, bytes, 4u);
     const u32 first = row.copy_to_block(game, word(game, vector), position, block);
     row.fill_block(game, first, word(game, count_slot), value);
     const u32 last = row.copy_to_block(game, position, word(game, vector + 4u), (word(game, count_slot) << row.shift) + first);
@@ -71,7 +71,7 @@ void fill_insert_grow(Game &game, const FillInsertRow &row, const Frame &frame, 
     const u32 old_begin = word(game, vector);
     if (old_begin != 0u) {
         if (row.align == 0u) {
-            func_08A5BC54(game, old_begin);
+            free_memory(game, old_begin);
         } else {
             gt_libc_free(game, old_begin);
         }
@@ -130,7 +130,7 @@ void fill_insert(Game &game, const FillInsertRow &row, u32 vector, u32 position,
 // vector fill-insert for elements of 4 bytes: `count` copies of the element at `value` go before `position`.
 GT_FUNCTION(0x08B85F30u, func_08B85F30, Void, (Game &game, Ptr<Object_089E8408_current> vector, u32 position, u32 count, Ptr<u32> value)) {
     static const FillInsertRow row{
-        [](Game &game, u32 copy, u32 value) { func_08A76ABC(game, copy, value); },
+        [](Game &game, u32 copy, u32 value) { Holder_copy_3(game, copy, value); },
         func_08B856F4,
         with_words<func_08B85B5C>,
         with_words<func_08B85AF4>,
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08C0729Cu, func_08C0729C, Void, (Game &game, Ptr<Object_089E8408_c
         func_08C067F4,
         [](Game &game, u32 first, u32 last, u32) { func_08C06684(game, first, last); },
         nullptr,
-        [](Game &game, u32 to, u32 from) { func_089641C4(game, to, from); },
+        [](Game &game, u32 to, u32 from) { Vector4_assign(game, to, from); },
         text_08CA75D0, 4u, 0x10u, 0x50u, 0x20u, 0x10u, 0x8u};
     fill_insert(game, row, vector, position, count, value);
 }
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08C12BDCu, func_08C12BDC, Void, (Game &game, Ptr<Object_089E8408_c
 // vector fill-insert for elements of 4 bytes: `count` copies of the element at `value` go before `position`.
 GT_FUNCTION(0x08C254A8u, func_08C254A8, Void, (Game &game, Ptr<Object_089E8408_current> vector, u32 position, u32 count, Ptr<u32> value)) {
     static const FillInsertRow row{
-        [](Game &game, u32 copy, u32 value) { func_08A6972C(game, copy, value); },
+        [](Game &game, u32 copy, u32 value) { Symbol_copy(game, copy, value); },
         with_words<func_08C25238>,
         with_words<func_08C24F48>,
         with_words<func_08C251D0>,
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08C254A8u, func_08C254A8, Void, (Game &game, Ptr<Object_089E8408_c
         with_words<func_08C25298>,
         func_08C25104,
         [](Game &game, u32 first, u32 last, u32) { func_08C24F04(game, first, last); },
-        with_words<func_08A69D68>,
+        with_words<Symbol_release>,
         [](Game &game, u32 to, u32 from) { func_08A6A23C(game, to, from); },
         text_08CB0DD4, 2u, 0x0u, 0x40u, 0x10u, 0x8u, 0xCu};
     fill_insert(game, row, vector, position, count, value);

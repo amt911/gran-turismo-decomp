@@ -35,10 +35,10 @@ GT_FUNCTION(0x08B862D8u, func_08B862D8, Word, (Game &game, Ptr<Object_08A89B20> 
     const u32 representation = data - 0xCu;
     object->f0 = methods_08CB7218;
     if (representation != &g_08D74FD0) {
-        const s32 remaining = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-        if (remaining <= 0) func_08B8542C(game, representation);
+        const s32 remaining = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+        if (remaining <= 0) String_free_block(game, representation);
     }
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(object));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
 }
 
 // Runs 0x08A535A4(a0, &holder, a2, a3, t0) with a stack holder built by 0x08A69B3C and released by 0x08A69D68.
@@ -46,9 +46,9 @@ GT_FUNCTION(0x08B862D8u, func_08B862D8, Word, (Game &game, Ptr<Object_08A89B20> 
 GT_FUNCTION(0x08B86BE8u, func_08B86BE8, Void, (Game &game, Ptr<Object_0881B068> first, u32 text, u32 third, u32 fourth, u32 fifth)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A69B3C, holder, 0u);
-    func_08A69B3C(game, &holder, text);
+    Symbol_from_text(game, &holder, text);
     func_08A535A4(game, first, &holder.f0, third, fourth, fifth);
-    func_08A69D68(game, &holder.f0);
+    Symbol_release(game, &holder.f0);
 }
 
 // Forwards the call to the object at self+0x14: its vtable method at +0x120 (checked with 0x08A5BB7C when null), tail call.
@@ -75,13 +75,13 @@ GT_FUNCTION(0x08B8782Cu, func_08B8782C, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A69B3C, scratch, 8u);
     GT_LOCAL(Object_08A7C5C8_1, slot, 4u);
-    func_08A69B3C(game, &scratch, text);
-    const Ptr<Object_08B87684> object = func_08A5BC20(game, 0x1Cu, 4u);
+    Symbol_from_text(game, &scratch, text);
+    const Ptr<Object_08B87684> object = allocate_memory(game, 0x1Cu, 4u);
     func_08A98220(game, address_of(object->f0), address_of(scratch));
     object->f0 = methods_08CB8CE8;
     object->f14 = count;
     object->f18 = extra;
-    func_08A69D68(game, &scratch.f0);
+    Symbol_release(game, &scratch.f0);
     local_0 = object;
     func_08A5D414(game, &slot.f0, address_of(local_0));
     func_08A7C5C8(game, owner, &slot);
@@ -98,14 +98,14 @@ GT_FUNCTION(0x08B88374u, func_08B88374, Word, (Game &game, Ptr<Object_089A6C20> 
             gt_core_holder_destroy(game, object + offset);
         }
     }
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(object));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
 }
 
 // Allocates a 0x14-byte object (0x08B62344) and initializes it with 0x08B88CD4(object, a0+0xC, a0+0x18); returns the object.
 GT_FUNCTION(0x08B88D14u, func_08B88D14, Word, (Game &game, Ptr<Object_08B88BA0> self)) {
     GT_FRAME(0x10u);
     const u32 owner = self->fC;
-    const u32 object = static_cast<u32>(func_08B62344(game, 0x14u));
+    const u32 object = static_cast<u32>(operator_new(game, 0x14u));
     func_08B88CD4(game, object, owner, self->f18);
     return object;
 }

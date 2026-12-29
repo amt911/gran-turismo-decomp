@@ -63,7 +63,7 @@ GT_FUNCTION(0x089AAB80u, func_089AAB80, Void, (Game &game, Ptr<Object_089AA48C> 
     gt_libc_page_heap_heap_unlock(game, data_08CF4A2C);
 }
 
-// Moves the 0x20-byte elements from source up to self+4 down to destination (copying each with func_089641C4 and its +0x10 word),
+// Moves the 0x20-byte elements from source up to self+4 down to destination (copying each with Vector4_assign and its +0x10 word),
 // tells func_08B892A0 the final cursor and the old end, then shrinks the count at self+4 by the moved distance rounded down to 0x20.
 GT_FUNCTION(0x08B895E0u, func_08B895E0, Void, (Game &game, Ptr<Object_08B893E8> self, Ptr<Object_08B892A0> destination, Ptr<Object_08B892A0_1> source)) {
     GT_FRAME(0x40u);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B895E0u, func_08B895E0, Void, (Game &game, Ptr<Object_08B893E8> 
         Ptr<Object_08B892A0_1> from = source;
         for (s32 i = 0; i < count; ++i) {
             if (from != out) {
-                func_089641C4(game, out, from);
+                Vector4_assign(game, out, from);
                 out->f10 = from->f10;
             }
             ++from;

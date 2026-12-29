@@ -47,8 +47,8 @@ void assign_counted(Game &game, u32 field, u32 value, u32 carried = 0u) {
 // Drops one share of a string's body; the shared empty one is left alone.
 void release_string(Game &game, u32 data) {
     if (data - 0xCu == kEmptyString) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B93554(game, data - 0xCu);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    free_memory_3(game, data - 0xCu);
 }
 
 // Hands the gathered run over to the object at +0x38 (its +0x18..+0x2C fields and +0x528).
@@ -163,7 +163,7 @@ void start_from_value(Game &game, Frame &frame, u32 self, u32 record) {
         put(game, frame.at(0x7Cu), value);
         retain_block(game, holder);
         retain_block(game, holder);
-        const u32 node = static_cast<u32>(func_08B62344(game, 0x18u));
+        const u32 node = static_cast<u32>(operator_new(game, 0x18u));
         put(game, node + 4u, 1u);
         put(game, node, methods_08CC2FA8);
         put(game, node + 8u, 1u);
@@ -209,16 +209,16 @@ void start_from_name(Game &game, Frame &frame, u32 self, u32 record) {
     const u32 data = word(game, record + 0x14u);
     const u32 key = word(game, data + 0xCu);
     if (object != 0u) {
-        func_08B34888(game, object + 0x6Cu);
+        RecursiveLock_acquire(game, object + 0x6Cu);
         const u32 value = func_08B2CB18(game, object + 8u, key, 0x80u);
-        func_08B34B24(game, object + 0x6Cu);
+        RecursiveLock_release(game, object + 0x6Cu);
         const u32 holder = word(game, found + 4u);
         const u32 source = word(game, found);
         retain_block(game, holder);
         put(game, frame.at(0x5Cu), value);
         retain_block(game, holder);
         retain_block(game, holder);
-        const u32 node = static_cast<u32>(func_08B62344(game, 0x18u));
+        const u32 node = static_cast<u32>(operator_new(game, 0x18u));
         put(game, node + 4u, 1u);
         put(game, node, methods_08CC2F90);
         put(game, node + 8u, 1u);

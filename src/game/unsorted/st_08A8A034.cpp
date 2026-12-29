@@ -35,11 +35,11 @@ GT_FUNCTION(0x08A8A034u, func_08A8A034, Void, (Game &game, u32, u32 name, u32 se
         const u32 pointer = pointer_address->f0;
         if (pointer == 0u) gt_core_null_object_check(game);
         call_virtual(game, pointer, 0xCu, {address_of(scratch), pointer});
-        func_08B855E0(game, &string_slot, &scratch);
+        String_assign(game, &string_slot, &scratch);
         const u32 head = scratch;
         if (head - 0xCu != &g_08D74FD0) {
-            if (static_cast<s32>(func_08B60804(game, head - 4u, 0xFFFFFFFFu)) <= 0)
-                func_08B8542C(game, head - 0xCu);
+            if (static_cast<s32>(exchange_and_add(game, head - 4u, 0xFFFFFFFFu)) <= 0)
+                String_free_block(game, head - 0xCu);
         }
     }
     func_08A89AA0(game, &local_C, name);
@@ -49,8 +49,8 @@ GT_FUNCTION(0x08A8A034u, func_08A8A034, Void, (Game &game, u32, u32 name, u32 se
     gt_core_holder_destroy(game, &local_C);
     const u32 head = string_slot;
     if (head - 0xCu != &g_08D74FD0) {
-        if (static_cast<s32>(func_08B60804(game, head - 4u, 0xFFFFFFFFu)) <= 0)
-            func_08B8542C(game, head - 0xCu);
+        if (static_cast<s32>(exchange_and_add(game, head - 4u, 0xFFFFFFFFu)) <= 0)
+            String_free_block(game, head - 0xCu);
     }
 }
 

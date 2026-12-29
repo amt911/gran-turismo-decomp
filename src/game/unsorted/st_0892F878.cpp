@@ -134,7 +134,7 @@ GT_FUNCTION(0x08930F8Cu, func_08930F8C, Word, (Game &game, Ptr<Object_08930F8C> 
     if (static_cast<u32>(entry) == 0xFFFFFFFFu && static_cast<u32>(entry >> 32) == 0xFFFFFFFFu) {
         return 0u;
     }
-    const u32 manager = func_089363FC(game);
+    const u32 manager = SpecDB_instance(game);
     const u32 value = func_08936578(game, manager, second, static_cast<u32>(entry), static_cast<u32>(entry >> 32));
     const u32 found = func_08938CB4(game, g_08CF2980, value, second);
     return found != 0u ? 1u : 0u;

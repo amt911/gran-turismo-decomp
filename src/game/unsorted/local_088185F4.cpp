@@ -175,7 +175,7 @@ GT_FUNCTION(0x0896D994u, func_0896D994, Word, (Game &game, u32 value, u32)) {
         const u32 out = value;
         const Ptr<Object_08808D54> object = produce(game, 0x08969244u, frame.at(0u), text_08CA2880);
         local_4 = func_08968A38(game, object);
-        func_08A76AAC(game, frame.at(8u), address_of(local_4));
+        Holder_copy_2(game, frame.at(8u), address_of(local_4));
         {
             u32 temporary = frame.at(8u);
             u32 object_address = frame.at(0u);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x0896D994u, func_0896D994, Word, (Game &game, u32 value, u32)) {
 }
 
 // 0x0896DA20 (value = the destination string): func_08969244 fills a temporary at sp whose null trips the assert at
-// 0x08CA2880, func_08965BCC answers a word from it, and func_08A76AAC builds the string at sp + 8 out of sp + 4. The
+// 0x08CA2880, func_08965BCC answers a word from it, and Holder_copy_2 builds the string at sp + 8 out of sp + 4. The
 // string is assigned to value; string and temporary are destroyed in that order.
 GT_FUNCTION(0x0896DA20u, func_0896DA20, Word, (Game &game, u32 value, u32)) {
     GT_FRAME(0x20u);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x0896DA20u, func_0896DA20, Word, (Game &game, u32 value, u32)) {
         const u32 out = value;
         const Ptr<Object_08808D54> object = produce(game, 0x08969244u, frame.at(0u), text_08CA2880);
         local_4 = func_08965BCC(game, object);
-        func_08A76AAC(game, frame.at(8u), address_of(local_4));
+        Holder_copy_2(game, frame.at(8u), address_of(local_4));
         {
             u32 temporary = frame.at(8u);
             u32 object_address = frame.at(0u);
@@ -219,7 +219,7 @@ GT_FUNCTION(0x0896DAACu, func_0896DAAC, Word, (Game &game, u32 value, u32)) {
         const u32 out = value;
         const Ptr<Object_08808D54> object = produce(game, 0x08969244u, frame.at(0u), text_08CA2880);
         local_4 = func_08968A98(game, object);
-        func_08A76AAC(game, frame.at(8u), address_of(local_4));
+        Holder_copy_2(game, frame.at(8u), address_of(local_4));
         {
             u32 temporary = frame.at(8u);
             u32 object_address = frame.at(0u);

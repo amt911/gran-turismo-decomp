@@ -27,7 +27,7 @@ u32 copy_order_state(Game &game, u32 to, u32 from, u32 scratch) {
     for (u32 k = 0x14u; k != 0x3Cu; k += 4u) put(game, to + k, word(game, from + k));
     for (u32 k = 0x3Cu; k != 0x48u; k += 4u) put(game, to + k, 0u);
     const u32 bytes = (word(game, from + 0x40u) - word(game, from + 0x3Cu)) & ~0xFu;
-    const u32 memory = func_08A5BC20(game, bytes, 4u);
+    const u32 memory = allocate_memory(game, bytes, 4u);
     const u32 first = word(game, from + 0x3Cu);
     const u32 last = word(game, from + 0x40u);  // read again after the call
     put(game, to + 0x44u, memory + bytes);
@@ -44,7 +44,7 @@ void destroy_order_state(Game &game, u32 object, u32 scratch) {
     if (memory == 0u) {
         return;
     }
-    func_08A5BC54(game, memory);
+    free_memory(game, memory);
 }
 
 void copy_entry(Runtime &rt, u32 to, u32 from) {

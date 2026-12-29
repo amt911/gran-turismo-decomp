@@ -241,10 +241,10 @@ GT_FUNCTION(0x088CC828u, func_088CC828, Void, (Game &game, Ptr<Object_088CB414> 
             if ((id ^ light->f2C) != 0u) on = 0u;
             light->f28 = static_cast<u8>(static_cast<u8>(on));
         }
-        if (*kGuard == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(kGuard))) != 0u) {
+        if (*kGuard == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(kGuard))) != 0u) {
             put(game, kTable, methods_08CC3508);
-            (void)func_08B64494(game, pointer_cast<Object_08B64494>(kGuard));
-            (void)func_08B77B1C(game, 0x088CC970u);
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(kGuard));
+            (void)libc_atexit(game, 0x088CC970u);
         }
     }
     func_08AF1DC8(game, source->f4, kTable, 1u);

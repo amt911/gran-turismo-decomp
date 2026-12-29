@@ -208,11 +208,11 @@ GT_FUNCTION(0x0898959Cu, func_0898959C, Word, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x089895A4u, func_089895A4, Word, (Game &game, u32 target, u32 source)) {
-    return func_08969190(game, target, source);
+    return Holder_copy_7(game, target, source);
 }
 
 GT_FUNCTION(0x089895ACu, func_089895AC, Word, (Game &game, u32 target, u32 source)) {
-    return func_08969190(game, target, source);
+    return Holder_copy_7(game, target, source);
 }
 
 GT_FUNCTION(0x089895B4u, func_089895B4, Word, (Game &game, u32 out, Ptr<Object_089895B4_1> source)) {
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08989620u, func_08989620, Word, (Game &game, u32 out, Ptr<Object_0
     }
     GT_FRAME(0x30u);
     GT_LOCAL(u32, made, 0u);
-    func_08A76AA0(game, address_of(made));
+    Holder_make_empty(game, address_of(made));
     u32 holds = 0u;
     const u32 value = made;
     if (value != 0u) {
@@ -252,7 +252,7 @@ GT_FUNCTION(0x08989620u, func_08989620, Word, (Game &game, u32 out, Ptr<Object_0
 }
 
 GT_FUNCTION(0x089896CCu, func_089896CC, Void, (Game &game, u32 out, u32 source)) {
-    func_08969190(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy_7(game, out, &g_08CF6ED8);  // a holder that holds nothing
     func_08989620(game, out, source);
 }
 
@@ -271,7 +271,7 @@ GT_FUNCTION(0x089897D0u, MTextFace_TransientReset, Word, (Game &game, u32, u32 s
 GT_FUNCTION(0x089898DCu, func_089898DC, Word, (Game &game, u32 self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        func_08969190(game, self, &g_08CF6ED8);
+        Holder_copy_7(game, self, &g_08CF6ED8);
     }
     return func_08989620(game, self, argument_value);
 }
@@ -299,13 +299,13 @@ GT_FUNCTION(0x0898A1D4u, func_0898A1D4, Word, (Game &game, Ptr<Object_08969B48> 
 
 GT_FUNCTION(0x0898AA7Cu, func_0898AA7C, Void, (Game &game)) {
     const Ptr<Object_08B5F174> argument_value = g_08D76B1C;
-    func_08BE9B60(game, &g_08D76B14, argument_value);
+    StringTree_erase_subtree(game, &g_08D76B14, argument_value);
 }
 
 GT_FUNCTION(0x0898AACCu, func_0898AACC, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = func_08BF0630(game);
-    func_08BE9B60(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
+    StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
     list->f4.fC.f0 = address_of(list->f4);
     list->f4.f10.f0 = 0u;
     list->f4.f8.f0 = address_of(list->f4);

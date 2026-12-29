@@ -35,7 +35,7 @@ GT_FUNCTION(0x08882928u, func_08882928, Void, (Game &game, Ptr<Object_08881A4C> 
     }
     self->f0 = methods_08CBF428;
     frame.close();
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // self = manager, key, ids = u16 id list, count, flag_a, flag_b. When 0x088D4C50(word(self+4)+4) is zero, activates each object 0x088DA588

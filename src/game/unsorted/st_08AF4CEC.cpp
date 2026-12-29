@@ -25,10 +25,10 @@ using namespace structured;
 // (phase, priority): answers 0xFFFF, or tail-calls 0x08B28DC4 for phase 0 / 0x08B28DCC for phase 1 with 0x08D470C4 when priority is 0xFFFF.
 GT_FUNCTION(0x08AF4F34u, func_08AF4F34, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return func_08B28DCC(game, &g_08D470C4);
+        if (priority == 0xFFFFu) return LightMutex_create(game, &g_08D470C4);
         return 0xFFFFu;
     }
-    if (phase == 0u && priority == 0xFFFFu) return func_08B28DC4(game, &g_08D470C4);
+    if (phase == 0u && priority == 0xFFFFu) return LightMutex_delete_mutex(game, &g_08D470C4);
     return 0xFFFFu;
 }
 

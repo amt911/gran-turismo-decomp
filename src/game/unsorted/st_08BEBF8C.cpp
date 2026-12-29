@@ -66,7 +66,7 @@ GT_FUNCTION(0x08BEDE24u, func_08BEDE24, Void, (Game &game, u32, Ptr<Object_08BED
     GT_FRAME(0x10u);
     func_08B5C094(game, pointer_cast<Object_08B5C094>(object));
     gt_core_holder_destroy(game, address_of(object->f8));
-    func_08A5BC54(game, object);
+    free_memory(game, object);
 }
 
 // Walks the circular list whose head is `head` (links at +0). A node whose owner (+8) answers isInstanceOf(owner, key) with
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08BEE778u, func_08BEE778, Void, (Game &game, Ptr<Object_089FD5AC> 
         if (gt_game_isInstanceOf(game, owner, key) != 0u) {
             func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
             gt_core_holder_destroy(game, address_of(node->f8));
-            func_08A5BC54(game, node);
+            free_memory(game, node);
         }
         node = next;
     } while (node != head);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08BEEED0u, func_08BEEED0, Void, (Game &game, Ptr<u32> out, Ptr<u8>
     const Ptr<u8> other_data = other->f0;
     const u32 total = length + word(game, other_data - 0xCu);
     func_08B864EC(game, pointer_cast<u32>(out), total);
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), text, length);
+    String_append_text(game, pointer_cast<Object_08BEED1C>(out), text, length);
     func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(other));
 }
 
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08BF15D4u, func_08BF15D4, Void, (Game &game, Ptr<Object_08BF15D4> 
         return;
     }
     u32 count = static_cast<u32>(signed_of(end - vector->f0) >> 3);
-    if (count == 0x1FFFFFFFu) count = static_cast<u32>(func_08B5ADDC(game, text_08CA43E0));
+    if (count == 0x1FFFFFFFu) count = static_cast<u32>(throw_length_error(game, text_08CA43E0));
     u32 bytes = 8u;
     if (count != 0u) {
         const u32 doubled = count << 1;

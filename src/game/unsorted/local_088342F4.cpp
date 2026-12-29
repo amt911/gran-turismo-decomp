@@ -18,7 +18,7 @@ using namespace structured;
 namespace {
 
 // func_08BB9C24 / func_08BB9E4C (a family: only the second guarded static differs): the pointer a0 (null: v0 = 0) holds an object o; its virtual slot 8 answers a type key (null o: the key is the holder D_08D75878, a guarded static zeroed on first use
-// through func_08B6441C / func_08B64494 with the guard D_08D75290); a second guarded static `second_object` (guard `second_guard`) is zeroed the same way; v0 = *a0 + 4 when the key equals that second static, else 0.
+// through cxa_guard_acquire / cxa_guard_release with the guard D_08D75290); a second guarded static `second_object` (guard `second_guard`) is zeroed the same way; v0 = *a0 + 4 when the key equals that second static, else 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null a0 (v0 = 0), a null first object (the guarded static holder D_08D75878, its acquire and zeroing, 0x08BB9C68-0x08BB9CA8), the first-use initialisation of the second guarded static (0x08BB9CC8-0x08BB9CE8) and a key different from the second static (v0 = 0, 0x08BB9CF0) never ran: the key was always the virtual answer and equal to the second static.
 u32 type_key_cast(Game &game, u32 self, u32 second_guard, u32 second_object) {
     u32 type_key = 0u;
@@ -39,22 +39,22 @@ u32 type_key_cast(Game &game, u32 self, u32 second_guard, u32 second_object) {
         type_key = guard;
         key = holder;
         if (s8_at(game, guard) == 0) {
-            if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+            if (static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
                 put(game, holder + 4u, 0u);
                 put(game, holder + 8u, 0u);
                 put(game, holder, 0u);
                 type_key = holder;
-                func_08B64494(game, guard);
+                cxa_guard_release(game, guard);
             }
         }
         type_key = holder;
     }
     if (s8_at(game, second_guard) == 0) {
-        if (static_cast<u32>(func_08B6441C(game, second_guard)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, second_guard)) != 0u) {
             put(game, second_object + 8u, 0u);
             put(game, second_object + 4u, 0u);
             put(game, second_object, 0u);
-            func_08B64494(game, second_guard);
+            cxa_guard_release(game, second_guard);
         }
     }
     if (type_key != second_object) {

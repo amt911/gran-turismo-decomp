@@ -79,14 +79,14 @@ GT_FUNCTION(0x08C20540u, func_08C20540, Word, (Game &game, Ptr<Object_08A626F8> 
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08A61584_1, local_8, 8u);
     const Ptr<Object_08C20540_cell> cell = func_08A6158C(game, source);
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     u32 object = cell->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xC0u, {object, address_of(local_0)});
     const u32 held = local_0;
     if (held == 0u) gt_core_null_object_check(game);
     call_virtual(game, held, 0x60u, {address_of(local_4), held});
-    func_08A76AA0(game, address_of(local_8));
+    Holder_make_empty(game, address_of(local_8));
     func_08A7858C(game, address_of(local_8), address_of(self->f8), 1u, pointer_cast<Object_08A7858C_3>(&local_4));
     object = cell->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -115,13 +115,13 @@ GT_FUNCTION(0x08C22B54u, func_08C22B54, Void, (Game &game, Ptr<Object_08A61750> 
             if (object != 0u) {
                 call_virtual(game, object, 0xCu, {address_of(local_8), object});
                 func_08B89124(game, address_of(local_C), &local_8, &local_10);
-                func_08B855E0(game, &local_10, &local_C);
+                String_assign(game, &local_10, &local_C);
                 release_string_202(game.rt, game.ctx, local_C, frame.at(2u));
                 release_string_202(game.rt, game.ctx, local_8, frame.at(1u));
             }
         } while (index < signed_of(self->f8.f0));
     }
-    func_08A6D2D4(game, &local_4.f0, &local_10);
+    StringObject_make(game, &local_4.f0, &local_10);
     func_08A61584(game, target, &local_4);
     gt_core_holder_destroy(game, &local_4.f0);
     release_string_202(game.rt, game.ctx, local_10, frame.at(0u));
@@ -134,14 +134,14 @@ GT_FUNCTION(0x08C23080u, func_08C23080, Word, (Game &game, Ptr<Object_08A616DC> 
     GT_LOCAL(Object_08A7FD4C_1, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     func_08A5D438(game, &local_4.f0);
-    func_08A76AB4(game, &local_8, &g_08CF6ED8);
+    Holder_copy(game, &local_8, &g_08CF6ED8);
     const Ptr<Object_08808D54> converted = func_08A61624(game, key);
     func_08A7FD4C(game, converted, &local_4, address_of(self->f8));
     const Ptr<Object_08C23080_object> object = local_4.f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08C23080_vtable> vtable = object->f0;
     const u32 method = vtable->f1C;
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     call_address(game, method, {object, address_of(local_8), address_of(local_0)});
     gt_core_holder_destroy(game, &local_0);
     func_08A62C54(game, key, local_8);
@@ -156,11 +156,11 @@ GT_FUNCTION(0x08C25730u, func_08C25730, Void, (Game &game, Ptr<Object_08A75ED8> 
     Ptr<u32> end = vector->f4;
     if (end != vector->f8) {
         if (end != 0u) {
-            func_08A6972C(game, end, end - 4u);
+            Symbol_copy(game, end, end - 4u);
             end = vector->f4;
         }
         vector->f4 = end + 4u;
-        func_08A6972C(game, pointer_cast<u32>(&local_4), value);
+        Symbol_copy(game, pointer_cast<u32>(&local_4), value);
         const Ptr<u32> top = vector->f4;
         const s32 moves = signed_of(top - 8u - position) >> 2;
         u32 destination = top - 8u;
@@ -169,21 +169,21 @@ GT_FUNCTION(0x08C25730u, func_08C25730, Void, (Game &game, Ptr<Object_08A75ED8> 
             destination -= 4u;
         }
         func_08A6A23C(game, position, &local_4);
-        func_08A69D68(game, pointer_cast<u32>(&local_4));
+        Symbol_release(game, pointer_cast<u32>(&local_4));
         return;
     }
 
     u32 size = static_cast<u32>(signed_of(end - vector->f0) >> 2);
-    if (size == 0x3FFFFFFFu) size = static_cast<u32>(func_08B5ADDC(game, text_08CB0DEC));
+    if (size == 0x3FFFFFFFu) size = static_cast<u32>(throw_length_error(game, text_08CB0DEC));
     const u32 capacity = size == 0u ? 1u : size * 2u;
     const u32 bytes = size != 0u && capacity < size ? 0xFFFFFFFCu : capacity * 4u;
-    const Ptr<u32> storage = func_08A5BC20(game, bytes, 4u);
+    const Ptr<u32> storage = allocate_memory(game, bytes, 4u);
     const Ptr<u32> slot = func_08C25298(game, vector->f0, position, storage);
-    if (slot != 0u) func_08A6972C(game, slot, value);
+    if (slot != 0u) Symbol_copy(game, slot, value);
     const Ptr<u32> new_end = func_08C25298(game, position, vector->f4, slot + 4u);
     func_08C24F98(game, vector->f0, vector->f4);
     const Ptr<u32> begin = vector->f0;
-    if (begin != 0u) func_08A5BC54(game, begin);
+    if (begin != 0u) free_memory(game, begin);
     vector->f8 = storage + bytes;
     vector->f4 = new_end;
     vector->f0 = storage;
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08C268C0u, func_08C268C0, Word, (Game &game, Ptr<Object_08C268C0> 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    func_08A76ABC(game, address_of(local_8), input);
+    Holder_copy_3(game, address_of(local_8), input);
     const u32 encoded = self->f18;
     const u32 base = source->f0;
     const u32 function = self->f14;
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08C269C8u, func_08C269C8, Word, (Game &game, Ptr<Object_08C269C8> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_08A76ABC(game, address_of(local_4), input);
+    Holder_copy_3(game, address_of(local_4), input);
     const u32 encoded = self->f18;
     const u32 base = source->f0;
     const u32 function = self->f14;
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08C286C4u, func_08C286C4, Void, (Game &game, Ptr<Object_08C28648> 
         const Ptr<Object_08C286C4_erased> erased = func_08B5F444(game, current, pointer_cast<Object_08B5F174>(header));
         gt_core_holder_destroy(game, erased + 0x14u);
         gt_core_holder_destroy(game, address_of(erased->f10));
-        func_08A5BC54(game, erased);
+        free_memory(game, erased);
         const u32 count = self->f4.f10 - 1u;
         self->f4.f10 = count;
         current = next;

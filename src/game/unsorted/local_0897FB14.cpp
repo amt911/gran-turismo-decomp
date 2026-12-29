@@ -29,8 +29,8 @@ void walk_list(Game &game, u32 self, u32 first_call, u32 list_call) {
     u32 node = call_address(game, list_call, {0u}).v0;
     if (node == 0u) return;
     for (;;) {
-        func_08B85EB8(game, text, word(game, node), flag);
-        func_08B88F44(game, name, text);
+        String_from_text(game, text, word(game, node), flag);
+        String_copy(game, name, text);
         put(game, frame.at(0x14u), node);  // the delay slot of the jal stores s1 before the call runs
         const u64 named = func_08BE9D90(game, self, name);
         put(game, frame.at(0x24u), static_cast<u32>(named >> 32));
@@ -39,14 +39,14 @@ void walk_list(Game &game, u32 self, u32 first_call, u32 list_call) {
         put(game, frame.at(0x20u), static_cast<u32>(named));
         const u32 temporary = word(game, name);
         if (temporary - 0xCu != kEmptyTemporary) {
-            if (static_cast<s32>(func_08B60804(game, temporary - 4u, 0xFFFFFFFFu)) <= 0) {
-                func_08B8542C(game, temporary - 0xCu);
+            if (static_cast<s32>(exchange_and_add(game, temporary - 4u, 0xFFFFFFFFu)) <= 0) {
+                String_free_block(game, temporary - 0xCu);
             }
         }
         const u32 other = word(game, text);
         if (other - 0xCu != kEmptyTemporary) {
-            if (static_cast<s32>(func_08B60804(game, other - 4u, 0xFFFFFFFFu)) <= 0) {
-                func_08B8542C(game, other - 0xCu);
+            if (static_cast<s32>(exchange_and_add(game, other - 4u, 0xFFFFFFFFu)) <= 0) {
+                String_free_block(game, other - 0xCu);
             }
         }
         node = word(game, node + 0xCu);

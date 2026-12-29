@@ -53,7 +53,7 @@ GT_FUNCTION(0x0889844Cu, func_0889844C, Void, (Game &game, Ptr<Object_08865F04_2
         put(game, self + 0x30u, 0u);
         func_088F897C(game, pointer_cast<u32>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace gt::game

@@ -35,7 +35,7 @@ GT_FUNCTION(0x089BBC34u, func_089BBC34, Word, (Game &game, u32 destination, u32 
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 field_4c = owner->f4C;
         local_C = field_4c;
-        func_08A76AAC(game, address_of(local_10), address_of(local_C));
+        Holder_copy_2(game, address_of(local_10), address_of(local_C));
         const u32 built = local_10;
         if (destination != address_of(local_10)) gt_core_holder_reset(game, destination, built);
         gt_core_holder_destroy(game, &local_10);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x089BD844u, MNode_unloadExternalNode, Word, (Game &game, u32, u32 s
     if (record == 0u) gt_core_null_object_check(game);
     call_virtual(game, record, 0x5Cu, {address_of(local_0), record});
     func_089BD694(game, object, address_of(local_0));
-    func_08A69D68(game, &local_0);
+    Symbol_release(game, &local_0);
     return gt_core_holder_destroy(game, &local_4);
 }
 
@@ -126,7 +126,7 @@ GT_FUNCTION(0x089BDE34u, MNode_loadExternalNode, Word, (Game &game, u32, u32 sou
     if (record == 0u) gt_core_null_object_check(game);
     call_virtual(game, record, 0x5Cu, {address_of(local_0), record});
     func_089BD8EC(game, object, &local_8, &local_0);
-    func_08A69D68(game, &local_0);
+    Symbol_release(game, &local_0);
     gt_core_holder_destroy(game, &local_4);
     return gt_core_holder_destroy(game, &local_8.f0);
 }

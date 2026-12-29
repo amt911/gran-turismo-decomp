@@ -92,7 +92,7 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C5
     u32 character = begin->f4;
 
     // The punctuation cache of this stream's locale, built on first use.
-    const u32 index = func_08B5C2B0(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_08D77484);
     const Ptr<Object_08C6D2A8_locale> locale = address_of(stream->f6C);
     const Ptr<Object_08C6D2A8_cell> cell = locale->f0->fC + index * 4u;
     Ptr<Object_08C6D2A8_punctuation> punctuation = cell->f0;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C5
     spill(0x68u, 0u);
     spill(0x54u, locale);
     if (punctuation == 0u) {
-        const Ptr<Object_08C595BC> created = func_08B62344(game, 0x68u);
+        const Ptr<Object_08C595BC> created = operator_new(game, 0x68u);
         created->f0 = methods_08CDBAD8;
         created->f4 = 0u;
         created->f8 = 0u;
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C5
     spill(0xCu, character);
     spill(8u, buffer);
     if (data - 0xCu != &g_08D77498) {
-        if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08C74884(game, data - 0xCu);
         }
     }

@@ -49,7 +49,7 @@ GT_FUNCTION(0x088D7214u, func_088D7214, Void, (Game &game, Ptr<Object_08865F04_2
     self->f5BC = 0u;
     if (busy != 0u) {
         do {
-            func_08B2E2B8(game, 0x3E8u);
+            sleep_microseconds(game, 0x3E8u);
         } while (self->f5E8.f28.f2C.f4 != 0u);
     }
     if (self->f5B5 == 0u) {
@@ -60,11 +60,11 @@ GT_FUNCTION(0x088D7214u, func_088D7214, Void, (Game &game, Ptr<Object_08865F04_2
             for (;;) {
                 if (func_088D6FD4(game, self, 0u, 0u, 0xFFFFFFFFu) != 0u) break;
                 if (func_08B1A844(game) != 0u) break;
-                func_08B2E2B8(game, 0x7D0u);
+                sleep_microseconds(game, 0x7D0u);
             }
             while (func_088DAA84(game, self) != 0u) {
                 if (func_08B1A844(game) != 0u) break;
-                func_08B2E2B8(game, 0x7D0u);
+                sleep_microseconds(game, 0x7D0u);
             }
         } else if (func_088D6FD4(game, self, 0u, 0u, 0xFFFFFFFFu) == 0u) {
             return;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x088D7214u, func_088D7214, Void, (Game &game, Ptr<Object_08865F04_2
     if (pending > 0) {
         bool quiet;
         do {
-            func_08B2E2B8(game, 0x3E8u);
+            sleep_microseconds(game, 0x3E8u);
             quiet = true;
             for (s32 index = 0, stride = 0;; stride += 0x2F8) {
                 const s32 total = static_cast<s32>(func_088D9F80(game, self));
@@ -103,10 +103,10 @@ GT_FUNCTION(0x088D7214u, func_088D7214, Void, (Game &game, Ptr<Object_08865F04_2
             if (func_08B1A844(game) != 0u) {
                 self->fC8.f28.f2C.f0 = 0u;
                 put(game, self + 0x134u, 0u);
-                func_08B2E2B8(game, 0x3E80u);
+                sleep_microseconds(game, 0x3E80u);
                 break;
             }
-            func_08B2E2B8(game, 0x7D0u);
+            sleep_microseconds(game, 0x7D0u);
         }
     }
     func_088D1E78(game);

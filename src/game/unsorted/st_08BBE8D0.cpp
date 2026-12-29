@@ -244,7 +244,7 @@ GT_FUNCTION(0x08BC1CB4u, func_08BC1CB4, Void, (Game &game, Ptr<Object_08BBCFA0> 
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08BBD3B4> object = holder->f0;
     if (object == 0u) return;
-    func_08B34888(game, address_of(object->f6C));
+    RecursiveLock_acquire(game, address_of(object->f6C));
     const Ptr<Object_08BBD3B4> owner = holder->f0;
     const Ptr<Object_08BBEA18> first = owner->f6C.f2C.f0;
     const Ptr<Object_08BBEA18> head = owner + 0x98u;
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08BC1E90u, func_08BC1E90, Void, (Game &game, Ptr<Object_08BC1DFC> 
         release_text_143(game.rt, game.ctx, data, frame.at(0u));
     }
     object->f0 = pointer_cast<Object_08BBD540_table>(methods_08CC5288);
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 } // namespace gt::game

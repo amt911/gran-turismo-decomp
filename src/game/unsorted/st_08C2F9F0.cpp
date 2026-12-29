@@ -88,7 +88,7 @@ GT_FUNCTION(0x08C308D4u, func_08C308D4, Word, (Game &game, Ptr<u8> begin, u32 en
 GT_FUNCTION(0x08C30DACu, func_08C30DAC, Void, (Game &game, Ptr<u32> first, Ptr<u32> end, u32 destination)) {
     GT_FRAME(0x10u);
     for (u32 source = first; source != end; source += 4u) {
-        if (destination != 0u) func_08B88F44(game, destination, source);
+        if (destination != 0u) String_copy(game, destination, source);
         destination += 4u;
     }
 }
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08C30DACu, func_08C30DAC, Void, (Game &game, Ptr<u32> first, Ptr<u
 // Calls 0x08B855E0(element, extra) for each 4-byte element in [begin, end).
 GT_FUNCTION(0x08C30ED8u, func_08C30ED8, Void, (Game &game, Ptr<u32> begin, Ptr<u32> end, Ptr<u32> extra)) {
     GT_FRAME(0x10u);
-    for (u32 element = begin; element != end; element += 4u) func_08B855E0(game, element, extra);
+    for (u32 element = begin; element != end; element += 4u) String_assign(game, element, extra);
 }
 
 // Turns `source` into a pair with 0x08C31444 and passes it on to 0x08C318F8 for `object` (the second argument).
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08C32FCCu, func_08C32FCC, Word, (Game &game, Ptr<Object_08C32FCC>,
     if (kind != text_kind) {
         return func_08C32AD4(game, target, holder);
     }
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     func_08C32AD4(game, target, &local_0);
     object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);

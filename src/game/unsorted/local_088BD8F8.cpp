@@ -48,7 +48,7 @@ void queue_ring_request(Game &game, u32 self, u32 first, u32 payload) {
         if (state == 0u) break;
         answer = word(game, lock);
         if (answer == 4u) return;
-        func_08B2E2B8(game, 0x1F4u);
+        sleep_microseconds(game, 0x1F4u);
     }
     u32 index;
     u32 current;
@@ -117,10 +117,10 @@ float clamp_weighted_value(Game &game, u32 record, u32 source, u32 table_address
     constexpr u32 kFloor = &g_08CE30A8;
     guard_state = static_cast<u32>(s8_at(game, kGuard));
     if (guard_state == 0u) {
-        const u32 first_time = static_cast<u32>(func_08B6441C(game, kGuard));
+        const u32 first_time = static_cast<u32>(cxa_guard_acquire(game, kGuard));
         if (first_time != 0u) {
             put_float(game, kFloor, std::bit_cast<float>(0x40B1C71Du));
-            func_08B64494(game, kGuard);
+            cxa_guard_release(game, kGuard);
         }
     }
     if (ceiling < value) {

@@ -129,7 +129,7 @@ GT_FUNCTION(0x08A3AEA4u, func_08A3AEA4, Word, (Game &game, Ptr<Object_08A3A480> 
         gt_core_holder_destroy(game, self + 0x34u);
         gt_core_holder_destroy(game, address_of(self->f30));
     }
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // With a positive count (a2): passes to 0x08A3A7C8, on the object of holder a1, the float that the virtual +0x54 of the
@@ -155,10 +155,10 @@ GT_FUNCTION(0x08A3D0A4u, func_08A3D0A4, Word, (Game &game, u32 destination)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, created, 4u);
-    const Ptr<Object_08A3CB7C> object = func_08A5BC20(game, 0x40u, 4u);
+    const Ptr<Object_08A3CB7C> object = allocate_memory(game, 0x40u, 4u);
     func_08A3CB7C(game, object);
     local_0 = object;
-    func_08A76AB4(game, &created, address_of(local_0));
+    Holder_copy(game, &created, address_of(local_0));
     if (destination != address_of(created)) gt_core_holder_reset(game, destination, created);
     return gt_core_holder_destroy(game, &created);
 }
@@ -202,15 +202,15 @@ GT_FUNCTION(0x08A3E7FCu, func_08A3E7FC, Void, (Game &game, Ptr<Object_08A3DB0C> 
     u32 member;
     {
         GT_FRAME(0x20u);
-        func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+        SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
         self->f0 = methods_08CD13B0;
-        const Ptr<Object_08A3D710> block = static_cast<u32>(func_08B62344(game, 0x1Cu));
+        const Ptr<Object_08A3D710> block = static_cast<u32>(operator_new(game, 0x1Cu));
         func_08B0B06C(game, pointer_cast<Object_08B0B06C>(block));
         self->f14.f0 = block;
         const s32 guard = s8_at(game, &g_08D77170);
-        if (guard == 0 && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D77170))) != 0u) {
+        if (guard == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D77170))) != 0u) {
             g_08D77178 = methods_08CD1E80;
-            func_08B64494(game, &g_08D77170);
+            cxa_guard_release(game, &g_08D77170);
         }
         member = self->f14.f0;
         self->f14.f4 = pointer_cast<Object_08C1B6D0>(&g_08D77178);
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08A3F3CCu, func_08A3F3CC, Word, (Game &game, Ptr<Object_08A3EA98> 
     const u32 key = call_virtual(game, object, 0x3Cu, {object}).v0;
     const u32 value = func_08B21410(game, address_of(source->f14), key);
     adhoc_new_integer_object(game, address_of(local_0), value);
-    func_08A76ABC(game, result, &local_0);
+    Holder_copy_3(game, result, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return result;
 }
@@ -239,8 +239,8 @@ GT_FUNCTION(0x08A40080u, func_08A40080, Void, (Game &game, Ptr<Object_08A40080> 
     const u32 text = self->f108;
     self->f0 = methods_08CD12A0;
     release_text_365(game.rt, game.ctx, text, frame.at(0u));
-    func_08A780B0(game, pointer_cast<Object_0881C378>(self));
-    func_08A5BC54(game, self);
+    SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
+    free_memory(game, self);
 }
 
 } // namespace gt::game

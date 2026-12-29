@@ -71,9 +71,9 @@ GT_FUNCTION(0x08A37928u, func_08A37928, Void, (Game &game, Ptr<Object_08A378C8> 
             self->f18 = 0u;
             self->f14 = 0u;
         }
-        func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+        SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Sets up the screen `self`: opens it with the name at 0x08CAD1C4, then registers its handlers.
@@ -91,14 +91,14 @@ GT_FUNCTION(0x08A37998u, func_08A37998, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08A37E90u, func_08A37E90, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), func_08A37DD0(game, 0u));
-    func_08A76AB4(game, self, frame.at(0u));
+    Holder_copy(game, self, frame.at(0u));
 }
 
 // Passes the result of 0x08A37DD0(0), by address, to 0x08A76AB4 on `self`.
 GT_FUNCTION(0x08A37EE8u, func_08A37EE8, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), func_08A37DD0(game, 0u));
-    return func_08A76AB4(game, self, frame.at(0u));
+    return Holder_copy(game, self, frame.at(0u));
 }
 
 // Destructor: sets the vtable 0x08CD16E0, calls 0x08A37DD0(1) and tail-calls the base destructor 0x08A780B0.
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08A380F0u, func_08A380F0, Word, (Game &game, Ptr<Object_08A37D58> 
         self->f0 = methods_08CD16E0;
         func_08A37DD0(game, 1u);
     }
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // Deleting destructor: as 0x08A380F0, then tail-calls 0x08A5BC54(self, 0x9DC, 4).
@@ -117,9 +117,9 @@ GT_FUNCTION(0x08A38128u, func_08A38128, Void, (Game &game, Ptr<Object_08A37D58> 
         GT_FRAME(0x10u);
         self->f0 = methods_08CD16E0;
         func_08A37DD0(game, 1u);
-        func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+        SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Stores two floats at +0x14 / +0x18, runs 0x08A38D28(self, 0) and keeps the float of 0x08A38BE0(self) at +0x2C.

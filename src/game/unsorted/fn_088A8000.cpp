@@ -1014,7 +1014,7 @@ GT_FUNCTION(0x088AB18Cu, func_088AB18C, Word, (Game &game, Ptr<Object_088AB18C> 
     GT_FRAME(0x10u);
     self->f0 = 0u;
     for (u32 offset = 0x4u; offset <= 0x1Cu; offset += 4u) put(game, self + offset, 0u);
-    func_08B28DCC(game, address_of(self->f20));
+    LightMutex_create(game, address_of(self->f20));
     self->f20.f28.f0 = 0xFFFFFFFFu;
     self->f2DC = 0u;
     for (u32 offset = 0x4Cu; offset <= 0x58u; offset += 4u) put(game, self + offset, 0u);
@@ -1025,18 +1025,18 @@ GT_FUNCTION(0x088AB18Cu, func_088AB18C, Word, (Game &game, Ptr<Object_088AB18C> 
 // 0x08D75Fxx) is the value both registers keep, so v0 on the guard-set path is 0x08D70000, not the raw 0x08D70000.
 GT_FUNCTION(0x088AB2F0u, func_088AB2F0, Word, (Game &game, Ptr<Object_088AB2F0> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088AB1F0> obj = static_cast<u32>(func_08B62344(game, 0x02E0u));
+    const Ptr<Object_088AB1F0> obj = static_cast<u32>(operator_new(game, 0x02E0u));
     func_088AB1F0(game, obj);
     self->f0 = obj;
     u32 result = 0x08D70000u;
     const Ptr<s8> guard = table_08D75F38;
     const Ptr<u32> slot = table_08D75F40;
     if (*guard == 0) {
-        const u32 answer = static_cast<u32>(func_08B6441C(game, guard));
+        const u32 answer = static_cast<u32>(cxa_guard_acquire(game, guard));
         result = answer;
         if (answer != 0u) {
             *slot = methods_08CC2EA8;
-            result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(guard)));
+            result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(guard)));
         }
     }
     self->f4 = slot;
@@ -1111,7 +1111,7 @@ GT_FUNCTION(0x088AB43Cu, func_088AB43C, Word, (Game &game, Ptr<Object_088AB42C> 
 
 GT_FUNCTION(0x088AB44Cu, func_088AB44C, Void, (Game &game, Ptr<Object_088AB42C> self)) {
     self->f0 = methods_08CC2ED8;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_088AB45C(this): resets the contact state — +0x3C8 = 2, ids +0x3CC / +0x3D0 = -1, counters cleared and

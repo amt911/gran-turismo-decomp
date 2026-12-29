@@ -35,7 +35,7 @@ GT_FUNCTION(0x08C0810Cu, func_08C0810C, Void, (Game &game, Ptr<Object_08C0810C> 
     const Ptr<Object_08C0810C_sub> sub = address_of(self->f1C0);
     GT_FRAME(0x10u);
     if (src != sub) {
-        func_089641C4(game, sub, src);
+        Vector4_assign(game, sub, src);
         sub->f10 = src->f10;
     }
 }
@@ -52,13 +52,13 @@ GT_FUNCTION(0x08C190A0u, func_08C190A0, Void, (Game &game, Ptr<u32>, u32 object)
         GT_FRAME(0x10u);
         func_08A1B380(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Tail-calls 0x08B64654(a1) when a1 is non-null; a0 is set to a1 either way.
 GT_FUNCTION(0x08C1919Cu, func_08C1919C, Void, (Game &game, Ptr<Object_08C1919C>, u32 object)) {
     if (object == 0u) return;
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // If a1 (object) is non-null, calls 0x08ACB500(object) and then tail-calls 0x08B64654(object).
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08C1926Cu, func_08C1926C, Void, (Game &game, Ptr<Object_08C1926C>,
         GT_FRAME(0x10u);
         func_08ACB500(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // If a1 (object) is non-null, calls 0x08A24B9C(object) and then tail-calls 0x08B64654(object).
@@ -78,14 +78,14 @@ GT_FUNCTION(0x08C19BA8u, func_08C19BA8, Void, (Game &game, Ptr<u32>, Ptr<Object_
         GT_FRAME(0x10u);
         func_08A24B9C(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Allocates a 0x14-byte object with 0x08B62344 and builds it with 0x08C19CEC(object, source->+0xC, 0); returns the object in v0.
 GT_FUNCTION(0x08C19D2Cu, func_08C19D2C, Word, (Game &game, Ptr<Object_08C19C20> source)) {
     GT_FRAME(0x10u);
     const u32 member = source->fC;
-    const Ptr<Object_08C19CEC> object = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08C19CEC> object = static_cast<u32>(operator_new(game, 0x14u));
     func_08C19CEC(game, object, member, 0u);
     return object;
 }
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08C1A8ACu, func_08C1A8AC, Void, (Game &game, Ptr<u32>, u32 object)
         GT_FRAME(0x10u);
         func_08B09290(game);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // If a1 (object) is non-null, calls 0x08B0B0FC(object) and then tail-calls 0x08B64654(object).
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08C1B6D0u, func_08C1B6D0, Void, (Game &game, Ptr<Object_08C1B6D0>,
         GT_FRAME(0x10u);
         func_08B0B0FC(game);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 } // namespace gt::game

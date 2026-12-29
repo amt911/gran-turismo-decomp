@@ -306,7 +306,7 @@ GT_FUNCTION(0x089EED04u, func_089EED04, Word, (Game &game, u32 self, u32 object_
             Ptr<Object_08B859C4_1> cursor = object->f4;
             if (cursor != object->f8) {
                 if (cursor != 0u) {
-                    func_08A76ABC(game, cursor, &local_4);
+                    Holder_copy_3(game, cursor, &local_4);
                     cursor = object->f4;
                 }
                 object->f4 = cursor + 4u;
@@ -323,7 +323,7 @@ GT_FUNCTION(0x089EED04u, func_089EED04, Word, (Game &game, u32 self, u32 object_
             cursor = object->f4;
             if (cursor != object->f8) {
                 if (cursor != 0u) {
-                    func_08A76ABC(game, cursor, &local_0);
+                    Holder_copy_3(game, cursor, &local_0);
                     cursor = object->f4;
                 }
                 object->f4 = cursor + 4u;
@@ -338,7 +338,7 @@ GT_FUNCTION(0x089EED04u, func_089EED04, Word, (Game &game, u32 self, u32 object_
             cursor = object->f4;
             if (cursor != object->f8) {
                 if (cursor != 0u) {
-                    func_08A76ABC(game, cursor, &local_20);
+                    Holder_copy_3(game, cursor, &local_20);
                     cursor = object->f4;
                 }
                 object->f4 = cursor + 4u;

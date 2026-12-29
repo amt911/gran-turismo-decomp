@@ -33,7 +33,7 @@ GT_FUNCTION(0x088BA30Cu, func_088BA30C, Word, (Game &game, u32 command, u32 valu
     g_08D75F4C = next_high;
     if (next_low == 1u && next_high == 0u) {
         const Ptr<s8> guard = pointer_cast<s8>(&g_08D75F50);
-        if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+        if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
             const Ptr<Object_088BA30C_block> block = pointer_cast<Object_088BA30C_block>(&g_08D75F5C);
             const u32 table = &g_08D75F68;
             block->f18 = 0x1001u;
@@ -46,8 +46,8 @@ GT_FUNCTION(0x088BA30Cu, func_088BA30C, Word, (Game &game, u32 command, u32 valu
             block->f20 = 0u;
             block->f24 = 0u;
             block->f0 = 0u;
-            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
-            func_08B77B1C(game, 0x088B8234u);
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
+            libc_atexit(game, 0x088B8234u);
         }
     }
     const u32 low_again = g_08D75F88;

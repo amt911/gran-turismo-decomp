@@ -64,8 +64,8 @@ GT_FUNCTION(0x0883F654u, MSpecDB_getCarsInRaceSet, Void, (Game &game, u32 slot, 
     const u32 base = arg - 0xCu;
       // the compared constant, still in the result register at the next call
     if (base != &g_08D74FD0) {
-        const u32 result = func_08B60804(game, arg - 4u, 0xFFFFFFFFu);
-        if (signed_of(result) <= 0) func_08B8542C(game, base);
+        const u32 result = exchange_and_add(game, arg - 4u, 0xFFFFFFFFu);
+        if (signed_of(result) <= 0) String_free_block(game, base);
     }
     func_08931C38(game, &buffer);
 }
@@ -132,7 +132,7 @@ GT_FUNCTION(0x0885CCDCu, func_0885CCDC, Word, (Game &game, Ptr<Object_0885CCDC> 
         func_08861C2C(game, owner->f4, pending, 0u);
         u32 tries = 0u;
         while (func_0885E4C4(game, owner->f4, pending) != 3u) {
-            func_08B2E2B8(game, 0x2710u);
+            sleep_microseconds(game, 0x2710u);
             if (tries == 0x15u) {
                 return 0u;
             }
@@ -156,7 +156,7 @@ GT_FUNCTION(0x0885CCDCu, func_0885CCDC, Word, (Game &game, Ptr<Object_0885CCDC> 
     for (;;) {
         current = record->f1C;
         if (current != 0xFFFFFFFFu && func_0885E4C4(game, owner->f4, current) != 3u) break;
-        func_08B2E2B8(game, 0x2710u);
+        sleep_microseconds(game, 0x2710u);
         if (tries == 0x3E9u) {
             return 0u;
         }

@@ -70,7 +70,7 @@ GT_FUNCTION(0x088A657Cu, func_088A657C, Void, (Game &game, Ptr<Object_088A657C> 
     Ptr<Object_088A657C_current> current = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_0892EFB4> created = static_cast<u32>(func_08B62344(game, 0x318u));
+        const Ptr<Object_0892EFB4> created = static_cast<u32>(operator_new(game, 0x318u));
         func_0892EFB4(game, created);
         object->f4C4 = created;
         current = holder->f0;

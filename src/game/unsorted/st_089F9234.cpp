@@ -38,8 +38,8 @@ GT_FUNCTION(0x089F9234u, func_089F9234, Void, (Game &game, Ptr<Object_089F7C44> 
     put(game, record, methods_08CCD990);
       // still in v0 for the callees when the string is the empty one
     if (header != empty_header) {
-        const s32 remaining = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (remaining <= 0) func_08B8542C(game, header);
+        const s32 remaining = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (remaining <= 0) String_free_block(game, header);
     }
     func_089F7C44(game, object, &temporary);
     func_089F9B74(game, pointer_cast<Object_089F9B34>(&temporary));

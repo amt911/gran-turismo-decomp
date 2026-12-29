@@ -47,14 +47,14 @@ GT_FUNCTION(0x08A2D840u, func_08A2D840, Word, (Game &game, u32 out, u32 source))
     const Ptr<Object_08A2D1B8> holder = local;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 value = func_08B09658(game, func_08A2D1B8(game, holder));
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&record), value, frame.at(1u));
-    func_08A6D2D4(game, &text_local, &record);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&record), value, frame.at(1u));
+    StringObject_make(game, &text_local, &record);
     if (out != address_of(text_local)) gt_core_holder_reset(game, out, text_local);
     gt_core_holder_destroy(game, &text_local);
     const u32 block = record;
     const u32 inner = block - 0xCu;
     if (inner != &g_08D74FD0) {
-        if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, inner);
+        if (static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, inner);
     }
     return gt_core_holder_destroy(game, &local);
 }

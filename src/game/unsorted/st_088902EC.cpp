@@ -32,7 +32,7 @@ GT_FUNCTION(0x08891014u, func_08891014, Void, (Game &game, Ptr<Object_08891014> 
         const u32 entry = self->f44[index];
         if (entry != 0u) {
             func_0888F3E0(game);
-            func_08B64654(game, entry);
+            operator_delete(game, entry);
         }
     }
 }

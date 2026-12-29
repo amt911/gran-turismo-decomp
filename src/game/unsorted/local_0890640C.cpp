@@ -82,7 +82,7 @@ GT_FUNCTION(0x08C5A2B4u, func_08C5A2B4, DoubleWord, (Game &game, Ptr<Object_08C5
 GT_FUNCTION(0x08C74B00u, func_08C74B00, Void, (Game &game, Ptr<Object_08C74B00> block, u32)) {
     GT_FRAME(0x10u);
     if (block == &g_08D77498) return;
-    if (static_cast<s32>(func_08B60804(game, address_of(block->f8), 0xFFFFFFFFu)) > 0) return;
+    if (static_cast<s32>(exchange_and_add(game, address_of(block->f8), 0xFFFFFFFFu)) > 0) return;
     frame.close();
     func_08C74884(game, block);
 }

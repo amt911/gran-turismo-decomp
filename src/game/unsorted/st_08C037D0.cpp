@@ -75,8 +75,8 @@ GT_FUNCTION(0x08C037D0u, func_08C037D0, Void, (Game &game, Ptr<Object_08C037D0> 
           // the shared empty string is not released
         return;
     }
-    if (signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, header);
+    if (signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08C111CCu, func_08C111CC, Word, (Game &game, Ptr<Object_08BE6244> 
                     const Ptr<Object_08C111CC_to> to = destination + offset;
                     const Ptr<Object_08C111CC_from> from = source + offset;
                     if (to != from) {
-                        func_089641C4(game, to, from);
+                        Vector4_assign(game, to, from);
                         to->f10 = from->f10;
                     }
                 }
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08C2EB94u, func_08C2EB94, Void, (Game &game, Ptr<u32> array, u32 s
         if (hole_slot != left_slot) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole_slot), *left_slot);
         hole = left;
     }
-    func_08A76ABC(game, frame.at(0u), word(game, frame.at(0x10u)));
+    Holder_copy_3(game, frame.at(0u), word(game, frame.at(0x10u)));
     func_08C2EA68(game, array, hole, start, frame.at(0u), comparator);
     gt_core_holder_destroy(game, frame.at(0u));
 }

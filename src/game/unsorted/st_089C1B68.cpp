@@ -145,7 +145,7 @@ GT_FUNCTION(0x089C1B68u, func_089C1B68, Word, (Game &game, Ptr<Object_089C172C> 
 // Allocates a 0x2C-byte block, constructs it from a1, a2, f12 and f13, and hands it to the holder at a0.
 GT_FUNCTION(0x089C3B74u, func_089C3B74, Word, (Game &game, u32 holder, u32 first, u32 second, float first_float, float second_float)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_08965984> block = func_08A5BC20(game, 0x2Cu, 4u);
+    const Ptr<Object_08965984> block = allocate_memory(game, 0x2Cu, 4u);
     func_089C3684(game, block, first, second, first_float, second_float);
     put(game, frame.at(0u), block);
     return func_08965854(game, holder, frame.at(0u));
@@ -168,14 +168,14 @@ GT_FUNCTION(0x089C6DA4u, func_089C6DA4, Word, (Game &game, u32 destination, u32 
 GT_FUNCTION(0x089C843Cu, func_089C843C, Void, (Game &game, Ptr<Object_089C4FD4> object)) {
     GT_FRAME(0x10u);
     if (object->f2C != 0u) {
-        const Ptr<Object_089C843C_record> record = func_08A5BC20(game, 0xCu, 4u);
+        const Ptr<Object_089C843C_record> record = allocate_memory(game, 0xCu, 4u);
         if (record + 8u != 0u) {
             const Ptr<Object_0896BF44> old_node = object->f2C;
             record->f8 = old_node;
         }
         func_08B5C078(game, pointer_cast<Object_089613A8>(record), address_of(object->f30));
     }
-    const Ptr<Object_0896BF44> node = static_cast<u32>(func_08B62344(game, 0x30u));
+    const Ptr<Object_0896BF44> node = static_cast<u32>(operator_new(game, 0x30u));
     const Ptr<Object_08B5F174> first_header = address_of(node->f4);
     const Ptr<Object_0896BF44> second_tree = node + 0x18u;
     const Ptr<Object_08B5F174> second_header = node + 0x1Cu;
@@ -196,7 +196,7 @@ GT_FUNCTION(0x089C843Cu, func_089C843C, Void, (Game &game, Ptr<Object_089C4FD4> 
 GT_FUNCTION(0x089CB164u, func_089CB164, Void, (Game &game, Ptr<Object_08966DA4> object)) {
     GT_FRAME(0x30u);
     destroy_four_arrays_350(game.rt, game.ctx, object, frame.at(0u));
-    func_08A5BC54(game, object);
+    free_memory(game, object);
 }
 
 // Static initialiser / finaliser of the global at 0x08CF4F40: a0 is 1 to construct or 0 to destroy, a1 the
@@ -204,9 +204,9 @@ GT_FUNCTION(0x089CB164u, func_089CB164, Void, (Game &game, Ptr<Object_08966DA4> 
 GT_FUNCTION(0x089CBF78u, func_089CBF78, Word, (Game &game, u32 phase, u32 priority)) {
     if (priority != 0xFFFFu) return 0xFFFFu;
     if (phase == 1u) {
-        return func_08B28DCC(game, &g_08CF4F40);
+        return LightMutex_create(game, &g_08CF4F40);
     } else if (phase == 0u) {
-        return func_08B28DC4(game, &g_08CF4F40);
+        return LightMutex_delete_mutex(game, &g_08CF4F40);
     }
     return 0xFFFFu;
 }
@@ -237,7 +237,7 @@ GT_FUNCTION(0x089CD884u, func_089CD884, Void, (Game &game, Ptr<u32> object, Ptr<
     func_08B20920(game, &name, data_08C8CCC4);
     const u32 resource = func_08B20968(game, pointer_cast<Object_08B20968>(&name), bit_field(source->f14C, 6u, 1u));
     if (resource != 0u) {
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(object), resource, frame.at(0u));
+        String_from_text(game, pointer_cast<Object_08B85EB8>(object), resource, frame.at(0u));
     } else {
         *object = pointer_cast<u32>(&g_08D74FDC);
     }

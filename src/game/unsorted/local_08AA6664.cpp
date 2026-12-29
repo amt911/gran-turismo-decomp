@@ -19,12 +19,12 @@ using namespace structured;
 
 namespace {
 
-// Constructor of the object in argument 0: stores the table at 0x08CD9350, builds the member at +4 with func_08B28DCC,
+// Constructor of the object in argument 0: stores the table at 0x08CD9350, builds the member at +4 with LightMutex_create,
 // clears +0x2C, +0x30 and +0x34, and returns what that call left in v0.
 u32 init_object(Game &game, u32 self) {
     GT_FRAME(0x10u);
     put(game, self, methods_08CD9350);
-    const u32 left = func_08B28DCC(game, self + 4u);
+    const u32 left = LightMutex_create(game, self + 4u);
     put(game, self + 0x34u, 0u);
     put(game, self + 0x2Cu, 0u);
     put(game, self + 0x30u, 0u);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AA6664u, func_08AA6664, Word, (Game &game, Ptr<Object_08AA5D2C> 
     u32 value;
     if (self + 8u == found) {
         value = member->f4.f10.f0;
-        func_08B88F44(game, slot, key);
+        String_copy(game, slot, key);
         put(game, frame.at(0x10u), value);
         const u64 inserted = func_08C0DEF8(game, member, slot);
         const u32 low = static_cast<u32>(inserted);
@@ -86,8 +86,8 @@ GT_FUNCTION(0x08AA6664u, func_08AA6664, Word, (Game &game, Ptr<Object_08AA5D2C> 
         local_8 = high & 0xFFu;
         const u32 rep = field - 0xCu;
         if (rep != &g_08D74FD0) {
-            const u32 answer = func_08B60804(game, field - 4u, 0xFFFFFFFFu);
-            if (static_cast<s32>(answer) <= 0) func_08B8542C(game, rep);
+            const u32 answer = exchange_and_add(game, field - 4u, 0xFFFFFFFFu);
+            if (static_cast<s32>(answer) <= 0) String_free_block(game, rep);
         }
     } else {
         value = found->f14;
@@ -96,13 +96,13 @@ GT_FUNCTION(0x08AA6664u, func_08AA6664, Word, (Game &game, Ptr<Object_08AA5D2C> 
     return self;
 }
 
-// Constructor of the object in argument 0: stores the table at 0x08CD9350, builds the member at +4 with func_08B28DCC
+// Constructor of the object in argument 0: stores the table at 0x08CD9350, builds the member at +4 with LightMutex_create
 // and clears +0x2C, +0x30 and +0x34; returns what that call left in v0.
 GT_FUNCTION(0x08B1CEF0u, func_08B1CEF0, Word, (Game &game, Ptr<Object_08B1CEF0> self)) {
     return init_object(game, self);
 }
 
-// Constructor of the object in argument 0: stores the table at 0x08CD9350, builds the member at +4 with func_08B28DCC
+// Constructor of the object in argument 0: stores the table at 0x08CD9350, builds the member at +4 with LightMutex_create
 // and clears +0x2C, +0x30 and +0x34; returns what that call left in v0.
 GT_FUNCTION(0x08B1CF30u, func_08B1CF30, Word, (Game &game, Ptr<Object_08B1CEF0> self)) {
     return init_object(game, self);

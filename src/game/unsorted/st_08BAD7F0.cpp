@@ -28,7 +28,7 @@ GT_FUNCTION(0x08BB017Cu, func_08BB017C, Void, (Game &game, Ptr<Object_088AFB34> 
         release_block(game, self->f14);
         release_block(game, self->fC);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Destructor: sets the vtable at +0 to 0x08CC2FC0, disposes the member at +0x58 (unless it is 0x08D75298, through
@@ -40,8 +40,8 @@ GT_FUNCTION(0x08BB0860u, func_08BB0860, Void, (Game &game, Ptr<Object_088B0418> 
     const u32 object = holder - 0xCu;
     self->f0 = pointer_cast<Object_08B97770_answer>(methods_08CC2FC0);
     if (object != data_08D75298) {
-        if (signed_of(func_08B60804(game, holder - 4u, 0xFFFFFFFFu)) <= 0)
-            func_08B93554(game, object);
+        if (signed_of(exchange_and_add(game, holder - 4u, 0xFFFFFFFFu)) <= 0)
+            free_memory_3(game, object);
     }
     release_block(game, self->f54);
     release_block(game, self->f4C);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08BB0860u, func_08BB0860, Void, (Game &game, Ptr<Object_088B0418> 
     const u32 last = self->f24;
     if (last != 0u && count_down(game, last + 8u)) call_virtual(game, last, 0xCu, {last});
     self->f0 = pointer_cast<Object_08B97770_answer>(methods_08CC3000);
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Inserts the item *value at at in the array self {begin +0, end +4, capacity +8}: when full or at is not the end calls
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08BB3AE4u, func_08BB3AE4, Word, (Game &game, Ptr<Object_08BB35FC> 
 // Allocates an 8-byte object (0x08B62344) with vtable 0x08CC3CC8 and a copy of the float at +4 of self; returns it.
 GT_FUNCTION(0x08BB9AA8u, func_08BB9AA8, Word, (Game &game, Ptr<Object_08BB9AA8> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BB9AA8> object = static_cast<u32>(func_08B62344(game, 8u));
+    const Ptr<Object_08BB9AA8> object = static_cast<u32>(operator_new(game, 8u));
     object->f0 = pointer_cast<Object_08BB9BB0_table>(methods_08CC3CC8);
     bits(object->f4) = bits_of(self->f4);
     return object;

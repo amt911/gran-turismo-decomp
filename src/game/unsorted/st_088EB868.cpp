@@ -205,26 +205,26 @@ GT_FUNCTION(0x088ED2ACu, func_088ED2AC, Void, (Game &game, Ptr<Object_088ED078> 
         GT_FRAME(0x10u);
         Ptr<Object_088EEF20> object = pointer_cast<Object_088EEF20>(self->fEC.f28.fC);
         self->f0 = methods_08CC3970;
-        if (object != 0u) func_08B61FC0(game, object);
+        if (object != 0u) operator_delete_array(game, object);
         object = self->f544;
-        if (object != 0u) func_08B61FC0(game, object);
+        if (object != 0u) operator_delete_array(game, object);
         object = pointer_cast<Object_088EEF20>(self->fEC.f28.f4);
         if (object != 0u) {
             func_088EF034(game, object);
-            func_08B64654(game, object);
+            operator_delete(game, object);
         }
         object = pointer_cast<Object_088EEF20>(self->fEC.f28.f0);
         if (object != 0u) call_virtual(game, object, 4u, {object});
         object = self->f28[3u].fC;
         if (object != 0u) {
             func_088EF428(game);
-            func_08B64654(game, object);
+            operator_delete(game, object);
         }
-        func_08B28DC4(game, self + 0x1C8u);
-        func_08B28DC4(game, self + 0xECu);
-        func_08B28DC4(game, self + 0xC4u);
+        LightMutex_delete_mutex(game, self + 0x1C8u);
+        LightMutex_delete_mutex(game, self + 0xECu);
+        LightMutex_delete_mutex(game, self + 0xC4u);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Under the lock at +8 of the object (a0), runs 0x088EED18 on each of the four 0x90-byte elements of the array at +4.

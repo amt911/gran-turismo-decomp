@@ -25,12 +25,12 @@ namespace {
 u32 class_registration(Game &game, u32 self, u32 text, u32 message, const u32 *names, const u32 *handlers, unsigned count) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
-    func_08A69B3C(game, &local_0, text);
-    const u32 p = func_08A5BC20(game, 0x38u, 4u);
+    Symbol_from_text(game, &local_0, text);
+    const u32 p = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, p, &local_0.f0);
     put(game, frame.at(4u), p);
-    func_08A76AB4(game, self, frame.at(4u));
-    func_08A69D68(game, &local_0.f0);
+    Holder_copy(game, self, frame.at(4u));
+    Symbol_release(game, &local_0.f0);
     for (unsigned i = 0; i < count; ++i) {
         const u32 object = word(game, self);
         if (object == 0u) (void)gt_core_null_object_check(game);

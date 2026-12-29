@@ -54,12 +54,12 @@ GT_FUNCTION(0x08B200F0u, func_08B200F0, Word, (Game &game)) {
     const u32 value = static_cast<u32>(g_08D68B40);
     if (value == 0u) {
         GT_FRAME(0x10u);
-        if (static_cast<u32>(func_08B6441C(game, &g_08D68B40)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, &g_08D68B40)) != 0u) {
             if (true) put8(game, &g_08D68B4C, static_cast<u8>(1u));
             else g_08D68B4C = 1u;
             g_08D68B48 = methods_08CD94A8;
-            (void)func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D68B40));
-            (void)func_08B77B1C(game, 0x08B20678u);
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D68B40));
+            (void)libc_atexit(game, 0x08B20678u);
         }
     }
     return &g_08D68B48;
@@ -346,7 +346,7 @@ GT_FUNCTION(0x08B20D7Cu, func_08B20D7C, Void, (Game &game, Ptr<Object_08B20D10> 
         GT_FRAME(0x10u);
         func_08B22D14(game, pointer_cast<Object_08B22C04>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_08B212B4(i) -> the 16-byte entry i of the table at 0x08D68B50 (entries 0 and 1), 0 for any other index — an
@@ -536,7 +536,7 @@ GT_FUNCTION(0x08B21938u, func_08B21938, Word, (Game &game, Ptr<u8> key)) {
 // Forwards dst with a constant name.
 GT_FUNCTION(0x08B219A0u, func_08B219A0, Word, (Game &game, u32, Ptr<u8> dst, u32 count)) {
     static_cast<void>(game.rt);
-    return static_cast<u32>(func_08B7C830(game, dst, text_08CB53C4, count));
+    return static_cast<u32>(libc_strncpy(game, dst, text_08CB53C4, count));
 }
 
 // func_08B219B0(this): vtable 0x08CD9518.
@@ -556,7 +556,7 @@ GT_FUNCTION(0x08B219D0u, func_08B219D0, Word, (Game &game, Ptr<u32> table_08D68B
 
 GT_FUNCTION(0x08B219E0u, func_08B219E0, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD9518;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Constructor with all options zero; answers the object.
@@ -800,7 +800,7 @@ GT_FUNCTION(0x08B2250Cu, func_08B2250C, Void, (Game &game, Ptr<Object_08B21A98> 
         GT_FRAME(0x10u);
         func_08B224BC(game, pointer_cast<Object_0892B9DC>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08B22540u, func_08B22540, Word, (Game &game, Ptr<Object_08B21A98> self)) {
@@ -928,17 +928,17 @@ GT_FUNCTION(0x08B22A3Cu, func_08B22A3C, Word, (Game &game, Ptr<Object_08B21AAC> 
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD9588;
-        func_08B28DCC(game, address_of(self->f4));
+        LightMutex_create(game, address_of(self->f4));
     }
     return func_08C4FB94(game, self + 0x2Cu);
 }
 
-// func_08B22A74(this): vtable 0x08CD9588, func_08B28DCC(this + 4), then func_08C4FB94(this + 0x2C) (tail call).
+// func_08B22A74(this): vtable 0x08CD9588, LightMutex_create(this + 4), then func_08C4FB94(this + 0x2C) (tail call).
 GT_FUNCTION(0x08B22A74u, func_08B22A74, Void, (Game &game, Ptr<Object_08B21AAC> self)) {
     self->f0 = methods_08CD9588;
     {
         GT_FRAME(0x10u);
-        (void)func_08B28DCC(game, address_of(self->f4));
+        (void)LightMutex_create(game, address_of(self->f4));
     }
     func_08C4FB94(game, self + 44u);
 }
@@ -996,7 +996,7 @@ GT_FUNCTION(0x08B22D34u, func_08B22D34, Void, (Game &game, Ptr<Object_08B22C04> 
         GT_FRAME(0x10u);
         func_08B219C0(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Virtual +0x10 of the object at +4, or 08B21A30 when there is none.
@@ -1216,7 +1216,7 @@ GT_FUNCTION(0x08B237D8u, func_08B237D8, Word, (Game &game, Ptr<u8> a, Ptr<u8> b)
 
 // Appends the components of `path` to the buffer object {+0 data, +4 end, +8 position} (remaining = [4] - [8]): with a null data pointer or no room nothing
 // is done. Slashes in `path` are collapsed: func_08B23778 skips them and func_08B237A0 finds the end of a component. `need_slash` starts as "path begins
-// with '/'"; each component is preceded by a '/' when `need_slash`, then at most `room` (the remaining room - 1) bytes are copied with func_08B7C830
+// with '/'"; each component is preceded by a '/' when `need_slash`, then at most `room` (the remaining room - 1) bytes are copied with libc_strncpy
 // (strncpy). The loop ends when the path is used up or no room is left; the data gets its zero byte and the function ends in the tail jump
 // func_08B1CB80(buffer). Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only
 // review): `if (end == 0u || capacity == 0u) {`; `u32 need_slash = (sext8(byte_u(rt, path)) ^ 0x2Fu) == 0u ? 1u : 0u;`; `if (sext8(byte_u(rt, component)) ==
@@ -1256,7 +1256,7 @@ GT_FUNCTION(0x08B23928u, func_08B23928, Void, (Game &game, Ptr<Object_08B1262C> 
                 count = room;
                 room = 0u;
             }
-            func_08B7C830(game, end, component, count);
+            libc_strncpy(game, end, component, count);
             end += count;
             component = func_08B23778(game, component_end);
             need_slash = 1u;
@@ -1271,7 +1271,7 @@ GT_FUNCTION(0x08B23928u, func_08B23928, Void, (Game &game, Ptr<Object_08B1262C> 
 // Appends the '/'-separated components of `text` to the string described by `obj` (data pointer at +0, capacity at +4, length at +8).
 // Nothing happens when the data pointer plus the length is zero or the capacity equals the length. Otherwise there is room for capacity - length - 1 bytes:
 // gt_libc_strlen gives the length of what is there, then for each component (func_08B237A0 finds its end, func_08B23778 skips to the next one)
-// a '/' and as many bytes as fit are copied with func_08B7C830 (strncpy); the string is closed with a zero byte and `obj` goes to func_08B1CB80.
+// a '/' and as many bytes as fit are copied with libc_strncpy (strncpy); the string is closed with a zero byte and `obj` goes to func_08B1CB80.
 GT_FUNCTION(0x08B23A70u, func_08B23A70, Void, (Game &game, Ptr<Object_08B1262C> obj, Ptr<u8> text)) {
     GT_FRAME(0x20u);
     const u32 used = obj->f8;
@@ -1306,7 +1306,7 @@ GT_FUNCTION(0x08B23A70u, func_08B23A70, Void, (Game &game, Ptr<Object_08B1262C> 
                 count = static_cast<u32>(length);
                 remaining = after_slash - length;
             }
-            func_08B7C830(game, destination, component, count);
+            libc_strncpy(game, destination, component, count);
             component = func_08B23778(game, component_end);
             end = address_of(destination[count]);
             if (static_cast<u32>(static_cast<s32>(static_cast<s8>(*component))) == 0u) break;
@@ -1324,9 +1324,9 @@ GT_FUNCTION(0x08B23BA8u, func_08B23BA8, Void, (Game &game, Ptr<Object_08B23BA8> 
         GT_FRAME(0x10u);
         self->f0 = methods_08CD95E0;
         func_08B1FA64(game, &g_08D68C8C, self + 0x2Cu);
-        func_08B28DC4(game, self + 4u);
+        LightMutex_delete_mutex(game, self + 4u);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08B23F3Cu, func_08B23F3C, Word, (Game &game, u32 phase, u32 priority)) {

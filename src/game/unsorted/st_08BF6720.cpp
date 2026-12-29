@@ -65,10 +65,10 @@ GT_FUNCTION(0x08BF6E48u, func_08BF6E48, Word, (Game &game, Ptr<Object_08BF6E48> 
         if (order == 0) order = signed_of(length - key_length);
         if (order < 0) before = 1u;
     }
-    const Ptr<Object_08BF6E48_result> node = func_08A5BC20(game, 0x18u, 4u);
+    const Ptr<Object_08BF6E48_result> node = allocate_memory(game, 0x18u, 4u);
     const Ptr<Object_08BF6E48_entry> entry = address_of(node->f10);
     if (entry != 0u) {
-        func_08B88F44(game, pointer_cast<Object_08B88F44>(entry), address_of(value->f0));
+        String_copy(game, pointer_cast<Object_08B88F44>(entry), address_of(value->f0));
         const u32 counted = value->f4;
         entry->f4 = counted;
         if (counted != 0u) gt_core_object_retain_weak(game, counted);

@@ -383,7 +383,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // (0xB6DB6DB7 after an arithmetic >> 4, so element = 0x70). Detailed shape as func_08BF1298: room path (the value to the
 // frame temporary at +0xC, func_08C4AD04 constructing the last `count` elements past the end, the backwards element copy,
 // func_08C4B078 filling) or the tail path (func_08C4AE48, func_08C4B0D0, func_08C4B078), and the full path
-// (func_08B35DA0 allocation with func_08B5ADDC(0x08CB4AFC) beyond 0x2492492, func_08C4B3C0 prefix and tail,
+// (func_08B35DA0 allocation with throw_length_error(0x08CB4AFC) beyond 0x2492492, func_08C4B3C0 prefix and tail,
 // func_08C4B35C copies, func_08C498B4 destruction, func_08B35254 free). v0 = block + bytes on the full path, the last
 // call's answer otherwise, and the caller's own v0 when count is 0.
 

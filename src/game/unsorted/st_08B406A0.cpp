@@ -132,11 +132,11 @@ GT_FUNCTION(0x08B42310u, func_08B42310, Void, (Game &game, Ptr<Object_08B08450> 
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_088EAB7C_vtable>(methods_08CDA9A0);
         func_08B404C8(game, self);
-        func_08B28DC4(game, self + 0x12Cu);
+        LightMutex_delete_mutex(game, self + 0x12Cu);
         func_08B2C3BC(game, address_of(self->fCC));
         func_08B08420(game, pointer_cast<Object_08B08420>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Fills a 0x30-byte frame block with 0x08B3FF44 (a2 masked to 16 bits) and passes it to the virtual +0x34 of self.

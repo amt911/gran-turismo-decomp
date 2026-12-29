@@ -75,8 +75,8 @@ GT_FUNCTION(0x08A1FA54u, MAX_LAPTIME1000_GetDateTimeStringShort, Void, (Game &ga
         high = static_cast<u32>(signed_of(low) >> 31);
     }
     func_08ABE778(game, low, high, &local_C, 0x80u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), &local_C, frame.at(1u));
-    func_08A6D2D4(game, &local_8, &local_4);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), &local_C, frame.at(1u));
+    StringObject_make(game, &local_8, &local_4);
     if (result != address_of(local_8)) gt_core_holder_reset(game, result, local_8);
     gt_core_holder_destroy(game, &local_8);
     release_text_r344(game.rt, game.ctx, local_4, frame.at(0u));
@@ -115,8 +115,8 @@ GT_FUNCTION(0x08A265F8u, MUnit_GetVelocityString, Void, (Game &game, u32 destina
     GT_LOCAL(u32, holder, 8u);
     GT_LOCAL(u8, text, 0xCu);
     gt_libc_sprintf(game, address_of(text), text_08CAB284, tenths, suffix);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&converted), &text, frame.at(1u));
-    func_08A6D2D4(game, &holder, &converted);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&converted), &text, frame.at(1u));
+    StringObject_make(game, &holder, &converted);
     if (destination != address_of(holder)) gt_core_holder_reset(game, destination, holder);
     gt_core_holder_destroy(game, &holder);
     release_text_r344(game.rt, game.ctx, converted, frame.at(0u));
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08A37DD0u, func_08A37DD0, Word, (Game &game, u32 flag_word)) {
     if (flag != 0u) {
         g_08CF6750 = 0u;
     } else if (g_08CF6750 == 0u) {
-        const Ptr<Object_08A37D58> object = func_08A5BC20(game, 0x9DCu, 4u);
+        const Ptr<Object_08A37D58> object = allocate_memory(game, 0x9DCu, 4u);
         func_08A37D94(game, object);
         g_08CF6750 = object;
     }

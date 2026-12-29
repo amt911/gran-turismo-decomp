@@ -152,7 +152,7 @@ GT_FUNCTION(0x0895EE04u, func_0895EE04, Void,
 GT_FUNCTION(0x08A9FFD0u, func_08A9FFD0, Void, (Game &game, Ptr<u8> self, u32 value, u32 name)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text, 8u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
     const u32 accepted = func_08A69530(game, &text);
     const u32 data = text;
     release_string_102(game.rt, game.ctx, data, frame.at(0u));
@@ -164,18 +164,18 @@ GT_FUNCTION(0x08A9FFD0u, func_08A9FFD0, Void, (Game &game, Ptr<u8> self, u32 val
     GT_LOCAL(u32, found, 0x10u);
     GT_LOCAL(Object_08A69B3C, key, 4u);
     func_08A9DD14(game, address_of(owner));
-    func_08A6D2D4(game, &found, &g_08CFF348);
+    StringObject_make(game, &found, &g_08CFF348);
     const u32 handle = required_102(game.rt, game.ctx, owner, text_08CB277C);
     const Ptr<u32> slot = func_08A9BD30(game, handle);
     const u32 object = required_102(game.rt, game.ctx, *slot, text_08CB2784);
-    func_08A69B3C(game, &key, name);
+    Symbol_from_text(game, &key, name);
     func_08A7BFD0(game, object, address_of(found), address_of(key));
-    func_08A69D68(game, &key.f0);
+    Symbol_release(game, &key.f0);
 
     const Ptr<Object_08A6BFFC> pending = found;
     if (pending != 0u) {
         const Ptr<u8> made = func_08A6BFFC(game, pending);
-        func_08B7C830(game, self, made, value);
+        libc_strncpy(game, self, made, value);
     }
     gt_core_holder_destroy(game, &found);
     gt_core_holder_destroy(game, &owner);

@@ -62,7 +62,7 @@ GT_FUNCTION(0x089D43F8u, func_089D43F8, Void, (Game &game, Ptr<Object_089D43F8> 
     const u32 written = word(game, frame.at(0xCu));
     put(game, stream, methods_08CCD990);
     release_text_073(game.rt, game.ctx, written, frame.at(1u));
-    func_08B855E0(game, address_of(object->f150), &text);
+    String_assign(game, address_of(object->f150), &text);
     release_text_073(game.rt, game.ctx, text, frame.at(0u));
 }
 

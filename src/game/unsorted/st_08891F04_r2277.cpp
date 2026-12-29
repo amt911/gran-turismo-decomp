@@ -73,7 +73,7 @@ GT_FUNCTION(0x08ABE3A4u, func_08ABE3A4, Void, (Game &game, u32 low, u32 high, s3
         put8(game, frame.at(static_cast<u32>(position)), '.');
         position -= 2;
     }
-    func_08B7C830(game, buffer, frame.at(static_cast<u32>(position + 1)), size);
+    libc_strncpy(game, buffer, frame.at(static_cast<u32>(position + 1)), size);
     // v0 stays as the last call left it.
 }
 

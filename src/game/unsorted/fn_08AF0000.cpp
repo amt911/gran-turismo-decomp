@@ -701,7 +701,7 @@ GT_FUNCTION(0x08AF1DF0u, func_08AF1DF0, Void, (Game &game, Ptr<Object_08AF1DF0> 
 GT_FUNCTION(0x08AF1E98u, func_08AF1E98, Word, (Game &game, Ptr<Object_08AF11A0> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD7000;
-    const Ptr<Object_08AF12D0_result> block = static_cast<u32>(func_08B62344(game, 0x330u));
+    const Ptr<Object_08AF12D0_result> block = static_cast<u32>(operator_new(game, 0x330u));
     block->f4 = 0u;
     block->f8 = 0u;
     block->fC = 0u;
@@ -735,9 +735,9 @@ GT_FUNCTION(0x08AF1E98u, func_08AF1E98, Word, (Game &game, Ptr<Object_08AF11A0> 
     self->f4 = block;
     u32 answer = ((0x08D77278u + 0x8000u) & 0xFFFF0000u);
     if (g_08D77270 == 0) {
-        if (static_cast<u32>(func_08B6441C(game, &g_08D77270)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, &g_08D77270)) != 0u) {
             g_08D77278 = methods_08CD7018;
-            answer = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D77270)));
+            answer = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D77270)));
         }
     }
     self->f8 = &g_08D77278;
@@ -756,7 +756,7 @@ GT_FUNCTION(0x08AF20F8u, func_08AF20F8, Word, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x08AF2108u, func_08AF2108, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CBFE70;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Jumps to the float formatter with swapped arguments and a zero value.
@@ -1184,7 +1184,7 @@ GT_FUNCTION(0x08AF2D98u, func_08AF2D98, Word, (Game &game, Ptr<Object_08AF2D98> 
     constexpr u32 kGuard = &g_08D77280;
     constexpr u32 kStatic = &g_08D77288;
     GT_FRAME(0x20u);
-    const Ptr<Object_08AF2D98_block> block = static_cast<u32>(func_08B62344(game, 0xA8u));
+    const Ptr<Object_08AF2D98_block> block = static_cast<u32>(operator_new(game, 0xA8u));
     block->f0 = first;
     block->f4 = second;
     block->f8 = 0u;
@@ -1216,10 +1216,10 @@ GT_FUNCTION(0x08AF2D98u, func_08AF2D98, Word, (Game &game, Ptr<Object_08AF2D98> 
     const s32 guard_byte = s8_at(game, kGuard);
     u32 result = static_cast<u32>(guard_byte);
     if (guard_byte == 0) {
-        const u32 granted = static_cast<u32>(func_08B6441C(game, kGuard)); result = granted;
+        const u32 granted = static_cast<u32>(cxa_guard_acquire(game, kGuard)); result = granted;
         if (granted != 0u) {
             put(game, kStatic, methods_08CD7138);
-            result = static_cast<u32>(func_08B64494(game, kGuard));
+            result = static_cast<u32>(cxa_guard_release(game, kGuard));
         }
     }
     out->f4 = kStatic;

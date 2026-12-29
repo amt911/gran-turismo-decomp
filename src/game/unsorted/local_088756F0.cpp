@@ -60,7 +60,7 @@ GT_FUNCTION(0x088A11F8u, func_088A11F8, Void, (Game &game, Ptr<Object_088A11F8> 
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_089590A4_table>(methods_08CC27E8);
     const Ptr<s8> block = self->fC;
-    if (block != 0u) func_08B61FC0(game, block);
+    if (block != 0u) operator_delete_array(game, block);
     const Ptr<Object_088A10B4> object = self->f8;
     if (object != 0u) call_virtual(game, object, 4u, {object});
     const Ptr<Object_088A0EB4> array = self->f4;
@@ -75,11 +75,11 @@ GT_FUNCTION(0x088A11F8u, func_088A11F8, Void, (Game &game, Ptr<Object_088A11F8> 
                 if (self->f4 == element) break;
             }
         }
-        func_08B61FC0(game, element - 4u);
+        operator_delete_array(game, element - 4u);
     }
     self->f0 = pointer_cast<Object_089590A4_table>(methods_08CC2990);
     frame.close();
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Initialises the object at `self`: sets its vtable and field pointers, constructs four entries and two holders, then clears +0x7C.
@@ -96,14 +96,14 @@ GT_FUNCTION(0x08A9DB10u, func_08A9DB10, Word, (Game &game, Ptr<Object_08A9CEFC> 
     self->f24.f0 = self + 0x24u;
     self->f24.f8 = self + 0x2Cu;
     put(game, self + 0x30u, self + 0x2Cu);
-    func_08A76AB4(game, address_of(self->f34), &g_08CF6ED8);
-    func_08A76AB4(game, self + 0x38u, &g_08CF6ED8);
-    func_08A76AB4(game, self + 0x3Cu, &g_08CF6ED8);
-    func_08A76AB4(game, self + 0x40u, &g_08CF6ED8);
+    Holder_copy(game, address_of(self->f34), &g_08CF6ED8);
+    Holder_copy(game, self + 0x38u, &g_08CF6ED8);
+    Holder_copy(game, self + 0x3Cu, &g_08CF6ED8);
+    Holder_copy(game, self + 0x40u, &g_08CF6ED8);
     const u32 marker = &g_08D74FDC;
     put(game, self + 0x48u, marker);
     put(game, self + 0x44u, marker);
-    func_08B28DCC(game, address_of(self->f4C));
+    LightMutex_create(game, address_of(self->f4C));
     func_08A98A70(game, self + 0x74u);
     const u32 result = func_08A98A70(game, self + 0x78u);
     put8(game, self + 0x7Cu, 0u);

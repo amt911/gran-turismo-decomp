@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B3209Cu, func_08B3209C, Word, (Game &game, Ptr<Object_08B3209C> 
     put(game, frame.at(0x14u), 0u);
     put(game, frame.at(0x18u), 0u);
     local_0[0] = 0u;
-    func_08B7C830(game, frame.at(8u), address_of(record->f4), 8u);
+    libc_strncpy(game, frame.at(8u), address_of(record->f4), 8u);
     const Ptr<Object_08B3209C_tail> tail = address_of(record->fC);
     const u32 value = tail->f0;
     const u32 byte4 = tail->f4;

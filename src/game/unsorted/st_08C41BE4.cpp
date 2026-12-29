@@ -83,11 +83,11 @@ GT_FUNCTION(0x08C44884u, func_08C44884, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D74FC0);
     const Ptr<Object_08C44884_result> object = &g_08D7728C;
-    if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         object->f8 = data_08CD7988;
         object->f4 = data_08D77298;
         object->f0 = 0u;
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     return object;
 }
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08C4E874u, func_08C4E874, Void, (Game &game, Ptr<Object_08C4E874> 
         const Ptr<Object_08C4E874_1> next = node->f8;
         release_text_447(game.rt, game.ctx, node->f14, frame.at(1u));
         release_text_447(game.rt, game.ctx, node->f10, frame.at(0u));
-        func_08B64654(game, node);
+        operator_delete(game, node);
         node = next;
     }
 }
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08C4F1B4u, func_08C4F1B4, Void, (Game &game, Ptr<Object_08C4F1B4> 
     const u32 left = word(game, object + 8u);
     if (left != 0u) gt_libc_free(game, left);
     object->f0 = pointer_cast<Object_08C4F1B4_0>(methods_08CD9428);
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Inserts a copy of `source` before `position` in the vector (begin, end, capacity) of 0x10-byte elements
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08C5086Cu, func_08C5086C, Void, (Game &game, Ptr<Object_08C5086C> 
     Ptr<Object_08C50744_1> end = vector->f4;
     if (end == vector->f8) {
         const u32 elements = static_cast<u32>(signed_of(end - vector->f0) >> 4);
-        if (elements == 0x0FFFFFFFu) func_08B5ADDC(game, text_08CB5550);
+        if (elements == 0x0FFFFFFFu) throw_length_error(game, text_08CB5550);
         u32 size = 0x10u;
         if (elements != 0u) {
             const u32 doubled = elements * 2u;
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08C5086Cu, func_08C5086C, Void, (Game &game, Ptr<Object_08C5086C> 
         for (s32 done = 0; done != moves; ++done, target -= 0x10u) {
             const u32 from = target - 0x10u;
             const u32 old_text = Ptr<Object_08C5086C_target>(target)->f0;
-            if (old_text != 0u) func_08B61FC0(game, old_text);
+            if (old_text != 0u) operator_delete_array(game, old_text);
             assign_text_447(game.rt, game.ctx, target, from);
             copy_fields_447(game, target, from);
         }
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08C5086Cu, func_08C5086C, Void, (Game &game, Ptr<Object_08C5086C> 
 
     if (position != copy) {
         const u32 old_text = position->f0;
-        if (old_text != 0u) func_08B61FC0(game, old_text);
+        if (old_text != 0u) operator_delete_array(game, old_text);
         assign_text_447(game.rt, game.ctx, position, copy);
     }
     const u32 copy_first_flag = u8_at(game, copy + 8u);
@@ -268,7 +268,7 @@ GT_FUNCTION(0x08C5086Cu, func_08C5086C, Void, (Game &game, Ptr<Object_08C5086C> 
     const u32 copy_second_flag = u8_at(game, copy + 9u);
     position->fC = copy_value;
     position->f9 = copy_second_flag;
-    if (copy_text != 0u) func_08B61FC0(game, copy_text);
+    if (copy_text != 0u) operator_delete_array(game, copy_text);
 }
 
 // Destructor, the same as 0x08C4F1B4: clears the contents, frees the block at +8, sets the base vtable and hands the object
@@ -282,7 +282,7 @@ GT_FUNCTION(0x08C50E40u, func_08C50E40, Void, (Game &game, Ptr<Object_08C50E40> 
     const u32 left = object->f8.f0;
     if (left != 0u) gt_libc_free(game, left);
     object->f0 = pointer_cast<Object_08C50E40_0>(methods_08CD9428);
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 } // namespace gt::game

@@ -33,11 +33,11 @@ void copy_element_head(Runtime &rt, u32 target, u32 source) {
 
 // 0x08C11600 (self = a0, position = a1, value = a2): the libstdc++ vector<0x60-byte element>::insert of a copy of
 // *value before `position`. With room left the last element is constructed again at the end, a temporary element is
-// built from *value in the frame, the elements after `position` are moved one slot up (func_089641C4 for the parts),
+// built from *value in the frame, the elements after `position` are moved one slot up (Vector4_assign for the parts),
 // the temporary is assigned into *position and destroyed (func_089D6684). Without room the length check reports through
-// func_08B5ADDC(0x08CA8F14) at the maximum size, func_08A5BC20 allocates 1 / twice the size / the overflow marker
+// throw_length_error(0x08CA8F14) at the maximum size, allocate_memory allocates 1 / twice the size / the overflow marker
 // elements' bytes, func_08BE7BDC copies the prefix (the answer is where the new element goes, constructed from *value)
-// and the suffix, func_08BE59D4 destroys the old range and func_08A5BC54 frees it. v0 is the last callee's.
+// and the suffix, func_08BE59D4 destroys the old range and free_memory frees it. v0 is the last callee's.
 GT_FUNCTION(0x08C11600u, func_08C11600, Void, (Game &game, Ptr<Object_08BE6244> self, Ptr<Object_08BE7730> position, Ptr<Object_08BE7730> value)) {
     GT_FRAME(0xB0u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
@@ -74,11 +74,11 @@ GT_FUNCTION(0x08C11600u, func_08C11600, Void, (Game &game, Ptr<Object_08BE6244> 
                 {
                     copy_element_head(game, to, from);
                     if (to + 0x20u != from + 0x20u) {
-                        func_089641C4(game, to + 0x20u, from + 0x20u);
+                        Vector4_assign(game, to + 0x20u, from + 0x20u);
                         Ptr<Object_08C11600_to>(to)->f30 = Ptr<Object_08C11600_from>(from)->f30;
                     }
                     if (to + 0x40u != from + 0x40u) {
-                        func_089641C4(game, to + 0x40u, from + 0x40u);
+                        Vector4_assign(game, to + 0x40u, from + 0x40u);
                         Ptr<Object_08C11600_to>(to)->f50 = Ptr<Object_08C11600_from>(from)->f50;
                     }
                 }
@@ -88,11 +88,11 @@ GT_FUNCTION(0x08C11600u, func_08C11600, Void, (Game &game, Ptr<Object_08BE6244> 
         {
             copy_element_head(game, position, temporary);
             if (position + 0x20u != temporary + 0x20u) {
-                func_089641C4(game, position + 0x20u, temporary + 0x20u);
+                Vector4_assign(game, position + 0x20u, temporary + 0x20u);
                 position->f30 = temporary->f0[0u].f30;
             }
             if (position + 0x40u != temporary + 0x40u) {
-                func_089641C4(game, position + 0x40u, temporary + 0x40u);
+                Vector4_assign(game, position + 0x40u, temporary + 0x40u);
                 position->f50 = temporary->f0[0u].f50;
             }
         }
@@ -103,11 +103,11 @@ GT_FUNCTION(0x08C11600u, func_08C11600, Void, (Game &game, Ptr<Object_08BE6244> 
     const Ptr<Object_08BE59D4> begin = pointer_cast<Object_08BE59D4>(self->f0);
     const Ptr<Object_089D76A8> end = pointer_cast<Object_089D76A8>(self->f4);
     const s32 size = static_cast<s32>(static_cast<u32>(static_cast<s32>((end - begin)) >> 5) * 0xAAAAAAABu);
-    if (size == 0x02AAAAAA) (void)func_08B5ADDC(game, text_08CA8F14);
+    if (size == 0x02AAAAAA) (void)throw_length_error(game, text_08CA8F14);
     const u32 grown = size == 0 ? 1u : static_cast<u32>(size) << 1;
     const u32 bytes = grown < static_cast<u32>(size) ? 0xFFFFFFC0u : (grown << 7) - (grown << 5);
     put(game, at(0x70u), bytes);
-    const Ptr<Object_08BE59D4> block = func_08A5BC20(game, bytes, 4u);
+    const Ptr<Object_08BE59D4> block = allocate_memory(game, bytes, 4u);
     const Ptr<Object_089D76A8> fresh = func_08BE7BDC(game, self->f0, position, pointer_cast<Object_089D76A8>(block));
     if (fresh != 0u) {
                          copy_element_head(game, fresh, value);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08C11600u, func_08C11600, Void, (Game &game, Ptr<Object_08BE6244> 
     const Ptr<Object_089D76A8> new_end = func_08BE7BDC(game, position, self->f4, fresh + 0x60u);
     func_08BE59D4(game, self->f0, self->f4, at(0u));
     const Ptr<Object_08BE59D4> old = pointer_cast<Object_08BE59D4>(self->f0);
-    if (old != 0u) (void)func_08A5BC54(game, old);
+    if (old != 0u) (void)free_memory(game, old);
     self->f4 = pointer_cast<Object_08BE7730_1>(new_end);
     const Ptr<Object_08C10EE8_2> capacity_end = block + word(game, at(0x70u));
     self->f8 = capacity_end;

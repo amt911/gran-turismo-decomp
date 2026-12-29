@@ -64,7 +64,7 @@ using namespace st_089B4E2C;
 GT_FUNCTION(0x089B4E2Cu, func_089B4E2C, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x40u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, frame.at(4u), text_08CA57CC, frame.at(1u));
+    String_from_text(game, frame.at(4u), text_08CA57CC, frame.at(1u));
     call_address(game, method, {object, frame.at(4u)});
     const u32 data = word(game, frame.at(4u));
     release_text_068(game.rt, game.ctx, data, frame.at(0u));
@@ -96,7 +96,7 @@ GT_FUNCTION(0x089B5A3Cu, func_089B5A3C, Word, (Game &game, u32 initialize, u32 p
         return 1u;
     }
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08A92114(game, &g_08CF4BEC, text_08CA58BC, 0x180u, 0x089B57F8u, 0x089B8574u, 0x089B581Cu);
+    ClassRecord_enlist(game, &g_08CF4BEC, text_08CA58BC, 0x180u, 0x089B57F8u, 0x089B8574u, 0x089B581Cu);
     func_0897D534(game, &g_08CF4BDC, text_08CA58BC, 0x089B86A4u, 0x089B7334u);
 
     copy_pair_068(game, address_of(local_8), method_08C8C988);
@@ -234,7 +234,7 @@ GT_FUNCTION(0x089B7378u, func_089B7378, Float, (Game &game, Ptr<Object_0896F9DC>
             const u32 flags = child->fE0;
             if ((flags & 0x800000u) == 0u) {
                 child->fE0 = flags | 0x800000u;
-                func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), table_08C8C974, frame.at(1u));
+                String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), table_08C8C974, frame.at(1u));
                 func_08968F90(game, child, &local_4);
                 const u32 data = local_4;
                 release_text_068(game.rt, game.ctx, data, frame.at(0u));

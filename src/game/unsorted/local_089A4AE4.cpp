@@ -31,8 +31,8 @@ void walk_list(Game &game, u32 self, u32 prepare, u32 head) {
     u32 node = call_address(game, head, {0u}).v0;
     if (node == 0u) return;
     for (;;) {
-        func_08B85EB8(game, text, word(game, node), flag);
-        func_08B88F44(game, name, text);
+        String_from_text(game, text, word(game, node), flag);
+        String_copy(game, name, text);
         put(game, name + 4u, node);
         const u64 consumed = func_08BE9D90(game, self, name);
         put(game, frame.at(0x24u), static_cast<u32>(consumed >> 32));
@@ -41,14 +41,14 @@ void walk_list(Game &game, u32 self, u32 prepare, u32 head) {
         put(game, frame.at(0x20u), static_cast<u32>(consumed));
         const u32 first = word(game, name);
         if (first - 0xCu != kEmpty) {
-            const u32 answer = func_08B60804(game, first - 4u, 0xFFFFFFFFu);
-            if (static_cast<s32>(answer) <= 0) func_08B8542C(game, first - 0xCu);
+            const u32 answer = exchange_and_add(game, first - 4u, 0xFFFFFFFFu);
+            if (static_cast<s32>(answer) <= 0) String_free_block(game, first - 0xCu);
         }
         const u32 second = word(game, text);
           // 0x089FFEF8, v0 when the string is the empty one
         if (second - 0xCu != kEmpty) {
-            const u32 answer_2 = func_08B60804(game, second - 4u, 0xFFFFFFFFu);
-            if (static_cast<s32>(answer_2) <= 0) func_08B8542C(game, second - 0xCu);
+            const u32 answer_2 = exchange_and_add(game, second - 4u, 0xFFFFFFFFu);
+            if (static_cast<s32>(answer_2) <= 0) String_free_block(game, second - 0xCu);
         }
         node = word(game, node + 0xCu);
         if (node == 0u) return;

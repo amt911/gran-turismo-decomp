@@ -116,12 +116,12 @@ GT_FUNCTION(0x08805578u, func_08805578, Void, (Game &game)) {
     for (s32 index = 0; index < count; ++index) {
         const Ptr<Object_08A9C650> item = word(game, kItemHolder);
         if (item == 0u) gt_core_null_object_check(game);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&string), list[index], frame.at(0x1u));
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&string), list[index], frame.at(0x1u));
         func_08A9C650(game, item, address_of(string));
         const u32 text = string;
         const u32 header = text - 0xCu;
-        if (header != kEmptyString && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, header);
+        if (header != kEmptyString && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, header);
         }
     }
     func_08A5BCF4(game);

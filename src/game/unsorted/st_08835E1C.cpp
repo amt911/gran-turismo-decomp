@@ -89,7 +89,7 @@ GT_FUNCTION(0x08836124u, func_08836124, Word, (Game &game, u32 out, u32, s32 arg
         }
         return gt_core_holder_destroy(game, &array);
     }
-    func_08A98C1C(game, &array, 2u);
+    ArrayObject_make(game, &array, 2u);
     const Ptr<Object_08836124_first_array> first_array = array;
     const float first = target->f4[0u];
     GT_LOCAL(u32, first_value, 4u);
@@ -128,8 +128,8 @@ GT_FUNCTION(0x08836FD4u, func_08836FD4, Void, (Game &game, u32 out, u32, s32 cou
     const u32 formatted = func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CE2BCC), number->f0);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, holder, 8u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), formatted, frame.at(2u));
-    func_08A6D2D4(game, &holder, &text);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), formatted, frame.at(2u));
+    StringObject_make(game, &holder, &text);
     if (out != address_of(holder)) gt_core_holder_reset(game, out, holder);
     gt_core_holder_destroy(game, &holder);
     const u32 characters = text;
@@ -214,7 +214,7 @@ GT_FUNCTION(0x088388BCu, func_088388BC, Word, (Game &game, Ptr<Object_08837438> 
 
     gt_core_holder_destroy(game, &index);
     gt_core_holder_destroy(game, pointer_cast<u32>(&list));
-    func_08A76ABC(game, out, &result);
+    Holder_copy_3(game, out, &result);
     gt_core_holder_destroy(game, &result);
     return out;
 }
@@ -234,7 +234,7 @@ GT_FUNCTION(0x0883932Cu, func_0883932C, Word, (Game &game, u32 destination, u32 
 
     const s32 count = signed_of(func_0893205C(game, table));
     GT_LOCAL(u32, array, 8u);
-    func_08A98C1C(game, &array, static_cast<u32>(count));
+    ArrayObject_make(game, &array, static_cast<u32>(count));
     if (count > 0) {
         GT_LOCAL(u32, value, 0u);
         u32 index = 0u;
@@ -305,8 +305,8 @@ GT_FUNCTION(0x0883BD4Cu, MSpecDB_getCarLabelByIndex, Void, (Game &game, u32 valu
 
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, holder, 8u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
-    func_08A6D2D4(game, &holder, &text);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
+    StringObject_make(game, &holder, &text);
     if (out != address_of(holder)) gt_core_holder_reset(game, out, holder);
     gt_core_holder_destroy(game, &holder);
     const u32 characters = text;
@@ -320,7 +320,7 @@ GT_FUNCTION(0x0883BE74u, MSpecDB_getCarCodeList, Word, (Game &game, u32 out)) {
     GT_LOCAL(u32, value, 0u);
     GT_LOCAL(u32, array, 4u);
     const s32 count = signed_of(SpecDB_get_car_label_count(game));
-    func_08A98C1C(game, &array, static_cast<u32>(count));
+    ArrayObject_make(game, &array, static_cast<u32>(count));
     if (count > 0) {
         GT_LOCAL(Object_08838DA8_1, name, 8u);
         u32 index = 0u;

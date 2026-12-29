@@ -76,10 +76,10 @@ GT_FUNCTION(0x08874338u, func_08874338, Void, (Game &game, Ptr<Object_08874338> 
         self->f4 = 0u;
         self->f8 = 0u;
 
-        const Ptr<Object_08B97374> first = static_cast<u32>(func_08B62344(game, 0x28u));
+        const Ptr<Object_08B97374> first = static_cast<u32>(operator_new(game, 0x28u));
         init_record_311(game, first, methods_08CBFC50, methods_08CBFC10);
         self->fC = first;
-        const Ptr<Object_08B977B8> first_block = static_cast<u32>(func_08B62344(game, 0x10u));
+        const Ptr<Object_08B977B8> first_block = static_cast<u32>(operator_new(game, 0x10u));
         first_block->f0 = methods_08CBFC90;
         first_block->f4 = 1u;
         first_block->fC = first;
@@ -87,11 +87,11 @@ GT_FUNCTION(0x08874338u, func_08874338, Void, (Game &game, Ptr<Object_08874338> 
         self->f10 = first_block;
         func_08B8E380(game, self + 0x10u, first, first, 1u);
 
-        second = static_cast<u32>(func_08B62344(game, 0x68u));
+        second = static_cast<u32>(operator_new(game, 0x68u));
         init_record_311(game, second, methods_08CBFB30, methods_08CBFAF0);
         second_slot = address_of(self->f14);
         second_slot->f0 = second;
-        const Ptr<Object_08B977DC> second_block = static_cast<u32>(func_08B62344(game, 0x10u));
+        const Ptr<Object_08B977DC> second_block = static_cast<u32>(operator_new(game, 0x10u));
         second_block->f4 = 1u;
         second_block->f0 = methods_08CBFBB0;
         second_block->f8 = 1u;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08875138u, func_08875138, Void, (Game &game, Ptr<Object_08875138> 
         func_08AD0574(game);
         func_08AD0700(game, address_of(object->f10));
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Destroys the object *self points to: releases its five shared pointers at +0x830 from the last to the first, then its
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08875234u, func_08875234, Void, (Game &game, Ptr<Object_08875234> 
         func_08AD0574(game);
         func_08AD0700(game, address_of(object->f10));
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Makes an object with 0x0886A9A0(a1, 3) and sets its option bits (+0x10) and flag word (+0xC) from the bytes mode_option and extra_option and
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08875658u, func_08875658, Void, (Game &game, u32, Ptr<u32> slot, P
     GT_FRAME(0x20u);
     if (count <= 0) return;
     for (s32 index = 0; index != count; ++index) {
-        const Ptr<s8> item = func_08AB856C(game, reader);
+        const Ptr<s8> item = Tokenizer_next_word(game, reader);
         *slot = func_08B77BFC(game, item);
         ++slot;
     }
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08875AD8u, func_08875AD8, Word, (Game &game, u32 object, u32 strea
     GT_LOCAL(Object_08AB85F0, text, 0x14u);
     const u32 line = frame.at(0x24u);
     enum class Outcome { stop, unknown, handled };
-    func_08AB85F0(game, reader, stream);
+    Tokenizer_start(game, reader, stream);
     put8(game, line, 0u);
     u32 empty_header;
     u32 result;
@@ -207,8 +207,8 @@ GT_FUNCTION(0x08875AD8u, func_08875AD8, Word, (Game &game, u32 object, u32 strea
             result = 1u;
             break;
         }
-        func_08AB85F0(game, &text, line);
-        const Ptr<u8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
+        Tokenizer_start(game, &text, line);
+        const Ptr<u8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
         const s32 lead = s8(*name);
         Outcome outcome = Outcome::stop;
         if (lead != 0 && lead != '\n' && lead != '#') {
@@ -246,13 +246,13 @@ GT_FUNCTION(0x088762F8u, func_088762F8, Void, (Game &game, Ptr<Object_08875878> 
     const u32 byte = byte_word & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, reader, 4u);
-    func_08AB85F0(game, &reader, text);
-    Ptr<s8> item = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&reader));
+    Tokenizer_start(game, &reader, text);
+    Ptr<s8> item = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&reader));
     const Ptr<Object_0890B0F4> target = func_08875878(game, object);
     if (target != 0u) {
         while (item != 0u && *item != 0) {
             func_0890B0F4(game, target, item, byte);
-            item = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&reader));
+            item = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&reader));
         }
     }
     const u32 data = reader.f0;
@@ -264,11 +264,11 @@ GT_FUNCTION(0x088762F8u, func_088762F8, Void, (Game &game, Ptr<Object_08875878> 
 GT_FUNCTION(0x08876BACu, func_08876BAC, Void, (Game &game, Ptr<Object_08876BAC> self, u32 text)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, reader, 4u);
-    func_08AB85F0(game, &reader, text);
-    const Ptr<s8> number_text = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&reader));
+    Tokenizer_start(game, &reader, text);
+    const Ptr<s8> number_text = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&reader));
     const u32 number = func_08B77BFC(game, number_text);
-    Ptr<s8> first_text = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&reader));
-    Ptr<s8> second_text = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&reader));
+    Ptr<s8> first_text = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&reader));
+    Ptr<s8> second_text = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&reader));
     if (first_text != 0u && *first_text == 0) first_text = 0u;
     if (second_text != 0u && *second_text == 0) second_text = 0u;
     func_0886B1AC(game, self->f0, number, first_text, second_text);
@@ -281,8 +281,8 @@ GT_FUNCTION(0x08876BACu, func_08876BAC, Void, (Game &game, Ptr<Object_08876BAC> 
 GT_FUNCTION(0x08876EC0u, func_08876EC0, Void, (Game &game, Ptr<Object_088756F0> self, u32 source_text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, reader, 4u);
-    func_08AB85F0(game, &reader, source_text);
-    const Ptr<u8> text = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&reader));
+    Tokenizer_start(game, &reader, source_text);
+    const Ptr<u8> text = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&reader));
     if (s32_at(game, address_of(reader.f8)) > 0 && func_088756F0(game, self, text_08CA0070, text_08CA0074) != 0u) {
         const Ptr<Object_088723DC> entry = func_088757B0(game, self, text_08CA0074);
         if (entry != 0u) {
@@ -301,10 +301,10 @@ GT_FUNCTION(0x08877090u, func_08877090, Void, (Game &game, Ptr<Object_088756F0> 
     GT_LOCAL(Object_088726B8_1, position, 4u);
     const u32 angles = frame.at(0x10u);
     GT_LOCAL(Object_08AB85F0, reader, 0x1Cu);
-    func_08AB85F0(game, &reader, text);
+    Tokenizer_start(game, &reader, text);
     func_088755E4(game, object, pointer_cast<float>(&position), pointer_cast<Object_088755E4_2>(&reader), 3u);
     func_088755E4(game, object, angles, pointer_cast<Object_088755E4_2>(&reader), 3u);
-    const Ptr<u8> number_text = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&reader));
+    const Ptr<u8> number_text = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&reader));
     const u64 parsed = func_08B77BF4(game, number_text);
     const float number =
         func_08B71EC8(game, static_cast<u32>(parsed), static_cast<u32>(parsed >> 32));
@@ -329,7 +329,7 @@ GT_FUNCTION(0x08877658u, func_08877658, Void, (Game &game, Ptr<Object_088756F0> 
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, reader, 4u);
     const u32 values = frame.at(0x14u);
-    func_08AB85F0(game, &reader, text);
+    Tokenizer_start(game, &reader, text);
     func_088755E4(game, self, values, pointer_cast<Object_088755E4_2>(&reader), 4u);
     if (s32_at(game, address_of(reader.f8)) >= 4) {
         const u32 entry = func_088757B0(game, self, text_08CA0074);

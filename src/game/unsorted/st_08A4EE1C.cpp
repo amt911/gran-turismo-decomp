@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A4FFF8u, func_08A4FFF8, Word, (Game &game, u32, Ptr<Object_08A4F
     GT_FRAME(0x10u);
     if (holder == 0u) return 0x80460006u;
     gt_libc_free(game, holder->f0);
-    func_08B64654(game, holder);
+    operator_delete(game, holder);
     return 0u;
 }
 

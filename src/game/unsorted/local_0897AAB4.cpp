@@ -42,16 +42,16 @@ u32 object_pair_to_strings(Game &game, u32 selector, u32 pair_value, u32 holder_
     u32 header = text - 0xCu;
     bool released = false;
     if (header != empty) {
-        const u32 count = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(count) <= 0) func_08B8542C(game, header);
+        const u32 count = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(count) <= 0) String_free_block(game, header);
         released = true;
     }
     (void)released;
     text = first_text;
     header = text - 0xCu;
     if (empty != header) {
-        const u32 count = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(count) <= 0) func_08B8542C(game, header);
+        const u32 count = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(count) <= 0) String_free_block(game, header);
     }
     return gt_core_holder_destroy(game, &holder_slot);
 }

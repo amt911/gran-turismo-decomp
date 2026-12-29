@@ -58,14 +58,14 @@ GT_FUNCTION(0x0880BF70u, func_0880BF70, Void, (Game &game, Ptr<Object_0880B5E8> 
         VisibleRegisters visible(game);
         visible.set(0u, self);
         visible.set(1u, source);
-        func_08B28DCC(game, address_of(self->f0));
+        LightMutex_create(game, address_of(self->f0));
         const Ptr<Object_0880BEB0_1> value = func_089BD4DC(game, source);
         func_0880BEC4(game, self + 0x28u, value);
         func_08869988(game, self + 0x30u);
         self->f204 = source;
         self->f200 = 0u;
     }
-    func_08A76AA0(game, self + 0x208u);
+    Holder_make_empty(game, self + 0x208u);
 }
 
 // Mode switch: mode 0 calls 0x08B77D5C(0) and then tests the a1 that call leaves; mode 1 takes the object at

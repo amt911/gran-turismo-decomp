@@ -40,7 +40,7 @@ u32 sext(u32 value, unsigned bits) {
 void drop_string_reference(Game &game, Frame &frame, u32 data, u32 empty_text, u32 destroy) {
     const u32 representation = data - 0xCu;
     if (representation == empty_text) return;
-    const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
+    const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
     if (remaining <= 0) call_address(game, destroy, {representation, frame.at(0u)});
 }
 
@@ -54,7 +54,7 @@ u32 replace_member_object(Game &game, u32 self, u32 label, u32 creator) {
     Frame frame(game, 0x20u);
     const u32 text = frame.at(4u);
     const u32 method = word(game, word(game, self) + 0x108u);
-    func_08B85EB8(game, text, label, frame.at(1u));
+    String_from_text(game, text, label, frame.at(1u));
     call_address(game, method, {self, text});
     const u32 data = word(game, text);
     drop_string_reference(game, frame, data, kEmptyStreamText, 0x08B8542Cu);
@@ -82,11 +82,11 @@ void run_component_handler(Game &game, u32 self, u32 handler, u32 offset) {
     GT_LOCAL(u32, owner_slot, 0xCu);
     const u32 component = word(game, self + offset);
     if (component == 0u) return;
-    func_08A98C1C(game, &owner_slot, 1u);
+    ArrayObject_make(game, &owner_slot, 1u);
     const u32 owner = owner_slot;
     const u32 list = word(game, owner + 0x14u);
     local_4 = self;
-    func_08A76AAC(game, address_of(local_8), address_of(local_4));
+    Holder_copy_2(game, address_of(local_8), address_of(local_4));
     if (list != address_of(local_8)) gt_core_holder_reset(game, list, local_8);
     gt_core_holder_destroy(game, &local_8);
     func_0899C97C(game, address_of(local_0), handler, self, self + offset, address_of(owner_slot));

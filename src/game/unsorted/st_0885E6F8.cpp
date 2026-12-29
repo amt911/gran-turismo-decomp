@@ -89,7 +89,7 @@ GT_FUNCTION(0x0885F048u, func_0885F048, Void, (Game &game, Ptr<Object_0885F048> 
 // Calls 0x08B7C830 on the block at +0x45FB of the held object, with argument 1 and a size-like value of 0x10.
 GT_FUNCTION(0x0885F0E4u, func_0885F0E4, Word, (Game &game, Ptr<Object_0885F0E4> self, Ptr<u8> src)) {
     const Ptr<u8> block = address_of(self->f0->f45FB);
-    return static_cast<u32>(func_08B7C830(game, block, src, 0x10u));
+    return static_cast<u32>(libc_strncpy(game, block, src, 0x10u));
 }
 
 } // namespace gt::game

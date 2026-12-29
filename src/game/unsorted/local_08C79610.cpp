@@ -34,7 +34,7 @@ u32 set_open_state_213(Game &game, u32 object, bool opened) {
     const u32 table = word(game, object);
     const u32 stream = object + word(game, table - 0xCu);
     const u32 state = opened ? 0u : word(game, stream + 0x14u) | 4u;
-    return func_08C54CFC(game, stream, state);
+    return Ios_clear(game, stream, state);
 }
 
 } // namespace

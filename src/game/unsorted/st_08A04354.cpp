@@ -144,7 +144,7 @@ GT_FUNCTION(0x08A04704u, func_08A04704, Word, (Game &game, u32 result, u32 sourc
         func_08A0B0CC(game, &produced, address_of(text));
         const Ptr<Object_08A04704_target> target = address_of(owner->f20);
         if (target != address_of(produced)) {
-            func_089641C4(game, target, address_of(produced));
+            Vector4_assign(game, target, address_of(produced));
             target->f10 = produced.f10;
         }
         release_string_082(game.rt, game.ctx, text, frame.at(0u));
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08A06244u, func_08A06244, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x40u);
     const u32 name = frame.at(4u);
     const u32 set_name = self->f0->f108;
-    func_08B85EB8(game, name, text_08CA8EB0, frame.at(1u));
+    String_from_text(game, name, text_08CA8EB0, frame.at(1u));
     call_address(game, set_name, {self, name});
     release_string_082(game.rt, game.ctx, word(game, name), frame.at(0u));
     const Ptr<Object_08808D54> parent = func_089D8374(game);
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08A065A0u, func_08A065A0, Void, (Game &game, Ptr<Object_08A04C14> 
     block->f0 = 0u;
     block->f4 = 0u;
     block->f8 = 0u;
-    const Ptr<Object_08C10EE8_2> buffer = func_08A5BC20(game, 0u, 4u);
+    const Ptr<Object_08C10EE8_2> buffer = allocate_memory(game, 0u, 4u);
     block->f0 = pointer_cast<Object_08BE7730>(buffer);
     block->f4 = pointer_cast<Object_08BE7730_1>(buffer);
     block->f8 = buffer;
@@ -339,14 +339,14 @@ GT_FUNCTION(0x08A086B0u, func_08A086B0, Word, (Game &game, Ptr<Object_08A06ED8> 
             if (index >= count) index = count - 1;
             const Ptr<Object_08A086B0_entry> entry = func_089F9B34(game, list, static_cast<u32>(index));
             if (entry != value) {
-                func_089641C4(game, entry, value);
+                Vector4_assign(game, entry, value);
                 entry->f10 = value->f10;
             }
         } else if (count > 0) {
             for (s32 i = 0; i != count; ++i) {
                 const Ptr<Object_08A086B0_entry_v2> entry = func_089F9B34(game, list, static_cast<u32>(i));
                 if (entry != value) {
-                    func_089641C4(game, entry, value);
+                    Vector4_assign(game, entry, value);
                     entry->f10 = value->f10;
                 }
             }

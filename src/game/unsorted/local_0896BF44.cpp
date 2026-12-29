@@ -29,12 +29,12 @@ namespace {
 void release_cell(Game &game, u32 data, u32 flag, u32 empty_cell = &g_08D74FD0, u32 dispose = 0x08B8542Cu) {
       // the delay slot of the beq
     if (data - 0xCu == empty_cell) return;
-    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+    const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
       // the delay slot of the bgtz
     if (signed_of(references) <= 0) (void)call_address(game, dispose, {data - 0xCu, flag});
 }
 
-// The tail of the "register every name of a list" constructors (a base constructor, then each node of a singly linked list that `first_function(0)` starts, next pointer at +0xC): the node's name word is copied into a string (func_08B85EB8), copied again into the first member of a (name, node) pair at sp + 0x10 (func_08B88F44) whose second member is the node, the pair is inserted into this object's map (func_08BE9D90), and both strings are released (the first with the flag sp + 1, the second with sp). `base` runs first with this. v0 is whatever the last operation left (the answer of the first function, 0, when the list is empty).
+// The tail of the "register every name of a list" constructors (a base constructor, then each node of a singly linked list that `first_function(0)` starts, next pointer at +0xC): the node's name word is copied into a string (String_from_text), copied again into the first member of a (name, node) pair at sp + 0x10 (String_copy) whose second member is the node, the pair is inserted into this object's map (func_08BE9D90), and both strings are released (the first with the flag sp + 1, the second with sp). `base` runs first with this. v0 is whatever the last operation left (the answer of the first function, 0, when the list is empty).
 // Branches the routes do not take (checked against the asm by hand): an empty list (the answer of the first function is 0: only the base constructor ran).
 void register_names(Game &game, u32 self, u32 base, u32 first_function) {
     GT_FRAME(0x50u);
@@ -43,8 +43,8 @@ void register_names(Game &game, u32 self, u32 base, u32 first_function) {
     u32 node = call_address(game, first_function, {0u}).v0;
     if (node == 0u) return;
     for (;;) {
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), word(game, node), frame.at(2u));
-        func_08B88F44(game, frame.at(0x10u), &local_4);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), word(game, node), frame.at(2u));
+        String_copy(game, frame.at(0x10u), &local_4);
         put(game, frame.at(0x14u), node);
         func_08BE9D90(game, self, frame.at(0x10u));
         release_cell(game, word(game, frame.at(0x10u)), frame.at(1u));

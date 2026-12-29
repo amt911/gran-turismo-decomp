@@ -117,7 +117,7 @@ GT_FUNCTION(0x0887E908u, func_0887E908, Void, (Game &game, Ptr<Object_0887E8F0> 
         }
         func_0886A858(game, pointer_cast<Object_08854CAC>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Calls 0x0887C5A4(self+0x64), then tail-calls 0x0888119C(word(self+0x70)) with the float scale f12 as its float argument.
@@ -189,7 +189,7 @@ GT_FUNCTION(0x0887EC04u, func_0887EC04, Void, (Game &game, Ptr<Object_0887E1B0> 
         const Ptr<Object_0887EC04_terminator> terminator = cursor + scan;
         if (signed_of(scan) > 0) {
             const u32 length = scan < 0x1Fu ? scan : 0x1Fu;
-            func_08B7C830(game, frame.at(0x0u), cursor, length);
+            libc_strncpy(game, frame.at(0x0u), cursor, length);
             put8(game, frame.at(0x0u) + length, 0u);
             const u32 answer = static_cast<u32>(func_08B7B8C4(game, frame.at(0x0u), text_08CA0398));
             if (answer == 0u) self->f50 = 0u;
@@ -225,7 +225,7 @@ GT_FUNCTION(0x0887ED48u, func_0887ED48, Void, (Game &game, Ptr<Object_08875418_1
         self->f70 = methods_08CC1180;
         func_0886A858(game, pointer_cast<Object_08854CAC>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Clears the owner at holder+0x34 and the word at holder+0x30; when the owner was set, releases it with release_block; clears bit 0 of

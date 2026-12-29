@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A188E0u, func_08A188E0, Word, (Game &game, Ptr<Object_08A188E0> 
 }
 
 // Builds a line through temporaries at sp+8, sp+0xC and sp+4: func_08AB2D80 fills sp+8 (with source value),
-// func_08AB3330 builds sp+0xC from it, func_08A6D2D4 turns it into sp+4 and copies it to out if needed;
+// func_08AB3330 builds sp+0xC from it, StringObject_make turns it into sp+4 and copies it to out if needed;
 // releases the temporaries and checks the head against 0x08D74FD0.
 GT_FUNCTION(0x08AB3420u, adhoc_init_2AF034_readLine, Void, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x30u);
@@ -89,14 +89,14 @@ GT_FUNCTION(0x08AB3420u, adhoc_init_2AF034_readLine, Void, (Game &game, u32 out,
     if (object == 0u) gt_core_null_object_check(game);
     func_08AB3330(game, pointer_cast<Object_08AB3330>(&local_C), object);
     gt_core_holder_destroy(game, &local_8);
-    func_08A6D2D4(game, &local_4, &local_C);
+    StringObject_make(game, &local_4, &local_C);
     if (out != address_of(local_4)) gt_core_holder_reset(game, out, local_4);
     gt_core_holder_destroy(game, &local_4);
     const u32 temporary = local_C;
     const u32 head = temporary - 0xCu;
     if (head != &g_08D74FD0) {
-        const u32 result = func_08B60804(game, temporary - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(result) <= 0) func_08B8542C(game, head);
+        const u32 result = exchange_and_add(game, temporary - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(result) <= 0) String_free_block(game, head);
     }
 }
 

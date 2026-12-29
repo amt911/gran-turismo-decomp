@@ -36,7 +36,7 @@ GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> 
     put(game, saved_result, result);
     put(game, frame.at(0x1Cu), capacity);
     put(game, frame.at(0x24u), want_named);
-    func_08A98C1C(game, &array, capacity);
+    ArrayObject_make(game, &array, capacity);
     const u32 rows = table->f0;
     local_18 = 0u;
     put(game, frame.at(0x14u), rows);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> 
                         if (finish == entries->f8) {
                             func_08B8A03C(game, entries, finish, entry);
                         } else if (finish != 0u) {
-                            func_08A76ABC(game, finish, entry);
+                            Holder_copy_3(game, finish, entry);
                             entries->f4 = entries->f4 + 4u;
                         } else {
                             entries->f4 = finish + 4u;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> 
         const Ptr<Object_0881F5CC_holder_v2> holder = array;
         if (holder == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881F5CC_entries> entries = address_of(holder->f14);
-        func_08A76AA0(game, address_of(filler));
+        Holder_make_empty(game, address_of(filler));
         const u32 begin = word(game, holder + 0x14u);
         const Ptr<u32> finish = entries->f4;
         const u32 size = static_cast<u32>(signed_of(finish - begin) >> 2);

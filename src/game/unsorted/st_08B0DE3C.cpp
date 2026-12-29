@@ -32,10 +32,10 @@ GT_FUNCTION(0x08B0E31Cu, func_08B0E31C, Void, (Game &game, Ptr<Object_08AC0248_1
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        func_08B34888(game, member);
+        RecursiveLock_acquire(game, member);
         put8(game, self + 0xE8u, 0u);
     }
-    func_08B34B24(game, member);
+    RecursiveLock_release(game, member);
 }
 
 // (self): installs the vtables at self + 0 and self + 0xF8, releases the part at +0xF8 through 0x08B1FD74 and tail-calls 0x08B0DDDC.

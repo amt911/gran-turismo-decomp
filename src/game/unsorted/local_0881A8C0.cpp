@@ -92,13 +92,13 @@ GT_FUNCTION(0x088AA698u, func_088AA698, Void, (Game &game, Ptr<Object_088AA698> 
 // tail-calls 0x08B28D34 on self + 0x20.
 GT_FUNCTION(0x088B07B8u, func_088B07B8, Void, (Game &game, Ptr<Object_088B07B8> self)) {
     init_list_head(game, self);
-    func_08B28D34(game, address_of(self->f20));
+    RecursiveLock_reset(game, address_of(self->f20));
 }
 
 // Same list-head setup as 0x088B07B8 and the same tail call on self + 0x20.
 GT_FUNCTION(0x088B07E8u, func_088B07E8, Word, (Game &game, Ptr<Object_088B07B8> self)) {
     init_list_head(game, self);
-    return func_08B28D34(game, address_of(self->f20));
+    return RecursiveLock_reset(game, address_of(self->f20));
 }
 
 // Bounds-checks index against the signed +8 count and index >= 0, then returns the low word of the accumulator

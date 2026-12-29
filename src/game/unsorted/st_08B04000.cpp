@@ -220,7 +220,7 @@ GT_FUNCTION(0x08B088ACu, func_08B088AC, Void, (Game &game, Ptr<Object_08B088AC> 
         if (object == 0u) return;
         func_08B09290(game);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 } // namespace gt::game

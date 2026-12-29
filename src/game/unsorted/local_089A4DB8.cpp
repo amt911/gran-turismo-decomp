@@ -35,8 +35,8 @@ void release_string(Game &game, u32 holder, u32 scratch) {
     const u32 data = word(game, holder);
     const u32 rep = data - 0x0Cu;
     if (rep == kEmptyString) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, rep);
 }
 
 } // namespace
@@ -52,7 +52,7 @@ GT_FUNCTION(0x089A4DB8u, func_089A4DB8, Void, (Game &game, Ptr<Object_08968668> 
     const Ptr<Object_089B3560_1> source = func_089BD608(game, self);
     func_089B3560(game, address_of(first_text), source);
     const u32 first = first_text;
-    func_08B88F44(game, second_text, self + 0x130u);
+    String_copy(game, second_text, self + 0x130u);
     const u32 second = word(game, second_text);
     gt_libc_snprintf(game, buffer, 0x80u, text_08CA4EE8, first, number, second);
     release_string(game, second_text, frame.at(1u));
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08AA03E8u, func_08AA03E8, Word, (Game &game, u32 self, u32 key)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B85EB8, text, 8u);
 
-    func_08B85EB8(game, &text, key, frame.at(1u));
+    String_from_text(game, &text, key, frame.at(1u));
     const u32 found = func_08A69530(game, pointer_cast<u32>(&text));
     release_string(game, address_of(text), frame.at(0u));
 
@@ -107,9 +107,9 @@ GT_FUNCTION(0x08AA03E8u, func_08AA03E8, Word, (Game &game, u32 self, u32 key)) {
         const u32 loader = slot->f0;
         if (loader == 0u) gt_core_null_object_check(game);
         GT_LOCAL(Object_08A69B3C, name, 4u);
-        func_08A69B3C(game, &name, key);
+        Symbol_from_text(game, &name, key);
         func_08A7BFD0(game, loader, address_of(result), address_of(name));
-        func_08A69D68(game, &name.f0);
+        Symbol_release(game, &name.f0);
         const Ptr<Object_08A855D8> object = result;
         if (object != 0u) {
             func_08A855D8(game, object, self);

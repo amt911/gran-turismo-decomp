@@ -95,16 +95,16 @@ GT_FUNCTION(0x08865DB8u, func_08865DB8, Word, (Game &game, Ptr<Object_08865DB8> 
     GT_FRAME(0x10u);
     const Ptr<s8> guard = &g_08D75228;
     const Ptr<u32> slot = &g_08D75260;
-    const Ptr<Object_0885DD70> obj = static_cast<u32>(func_08B62344(game, 0x46B0u));
+    const Ptr<Object_0885DD70> obj = static_cast<u32>(operator_new(game, 0x46B0u));
     func_08B907F8(game, obj);
     self->f0 = obj;
     u32 result = 0x08D70000u;
     if (*guard == 0) {
-        const u32 answer = static_cast<u32>(func_08B6441C(game, guard));
+        const u32 answer = static_cast<u32>(cxa_guard_acquire(game, guard));
         result = answer;
         if (answer != 0u) {
             *slot = methods_08CBF598;
-            result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(guard)));
+            result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(guard)));
         }
     }
     self->f4 = slot;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08865EE4u, func_08865EE4, Word, (Game &game, Ptr<Object_08865E54> 
 
 GT_FUNCTION(0x08865EF4u, func_08865EF4, Void, (Game &game, Ptr<Object_08865E54> self)) {
     self->f0 = methods_08CBF5D8;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08865F30u, func_08865F30, Void, (Game &game, Ptr<Object_08865F30> self)) {
@@ -253,7 +253,7 @@ GT_FUNCTION(0x08866434u, func_08866434, Word, (Game &game, Ptr<Object_08866434> 
 }
 
 // func_08866654(this, const char *name): the 17-byte name field +0x22 cleared, then up to 16 characters of
-// name copied in (func_08B7C830).
+// name copied in (libc_strncpy).
 GT_FUNCTION(0x08866654u, func_08866654, Void, (Game &game, Ptr<Object_08866654> request, Ptr<u8> name)) {
     const Ptr<u8> field = address_of(request->f22);
     {
@@ -261,15 +261,15 @@ GT_FUNCTION(0x08866654u, func_08866654, Void, (Game &game, Ptr<Object_08866654> 
         (void)gt_libc_memset(game, field, 0u, 17u);
     }
     if (name == 0u) return;
-    func_08B7C830(game, field, name, 16u);
+    libc_strncpy(game, field, name, 16u);
 }
 
-// func_088666B4(this, n): clears the four bytes +0x1C..+0x1F, then with n, func_08B7C830(this + 0x1C, n, 4)
+// func_088666B4(this, n): clears the four bytes +0x1C..+0x1F, then with n, libc_strncpy(this + 0x1C, n, 4)
 // (tail call).
 GT_FUNCTION(0x088666B4u, func_088666B4, Void, (Game &game, Ptr<Object_088666B4> self, Ptr<u8> src)) {
     for (u32 k = 0u; k < 4u; ++k) self->f1C[k] = 0u;
     if (src == 0u) return;
-    func_08B7C830(game, address_of(self->f1C[0u]), src, 4u);
+    libc_strncpy(game, address_of(self->f1C[0u]), src, 4u);
 }
 
 GT_FUNCTION(0x088666E8u, func_088666E8, Word, (Game &)) {

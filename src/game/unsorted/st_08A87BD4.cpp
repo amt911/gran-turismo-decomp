@@ -94,10 +94,10 @@ GT_FUNCTION(0x08A8A9DCu, func_08A8A9DC, Word, (Game &game, Ptr<Object_08A8A838> 
 // frame slot holding the block to 0x08A76AB4.
 GT_FUNCTION(0x08A8B098u, func_08A8B098, Void, (Game &game, Ptr<u32> self, u32, u32 arg2, u32 arg3)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08A8A838> block = func_08A5BC20(game, 0x20u, 4u);
+    const Ptr<Object_08A8A838> block = allocate_memory(game, 0x20u, 4u);
     func_08A8A888(game, block, 4u, arg2, arg3);
     put(game, frame.at(0u), block);
-    func_08A76AB4(game, self, frame.at(0u));
+    Holder_copy(game, self, frame.at(0u));
 }
 
 // The pair at self + 0x18 / +0x1C becomes 0x08B71328(lo, hi, 0, 1.0) and is stored back; 0x08A8B098 fills a stack
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A8C104u, func_08A8C104, Word, (Game &game, Ptr<Object_08A8C104> 
     const Ptr<Object_08A8C104_node> node = out->f0;
     if (node == 0u) gt_core_null_object_check(game);
     const u32 value = self->f78;
-    const u32 result = func_08B855E0(game, address_of(node->f10), address_of(self->f74));
+    const u32 result = String_assign(game, address_of(node->f10), address_of(self->f74));
     node->f14 = value;
     return result;
 }

@@ -115,14 +115,14 @@ GT_FUNCTION(0x0883C5BCu, MSpecDB_getCarDriveTrain, Void, (Game &game, u32 out, s
         allocator = frame.at(2u);
         scratch = frame.at(0u);
     }
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(Ptr<Object_0883C5BC_source>(source)), name, allocator);
-    func_08A6D2D4(game, text, pointer_cast<u32>(Ptr<Object_0883C5BC_source>(source)));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(Ptr<Object_0883C5BC_source>(source)), name, allocator);
+    StringObject_make(game, text, pointer_cast<u32>(Ptr<Object_0883C5BC_source>(source)));
     if (out != text) gt_core_holder_reset(game, out, word(game, text));
     gt_core_holder_destroy(game, text);
     const u32 data = Ptr<Object_0883C5BC_source>(source)->f0;
     const u32 rep = data - 0xCu;
     if (rep != empty_text) {
-        if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, rep);
+        if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
     }
     func_08932448(game);
 }

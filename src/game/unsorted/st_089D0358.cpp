@@ -118,7 +118,7 @@ GT_FUNCTION(0x089D60F4u, func_089D60F4, Word, (Game &game, u32 target, u32 key))
         if (field_4 == 0u) node = 0u;
     }
     node_slot = node;
-    func_08A76AAC(game, address_of(second), address_of(node_slot));
+    Holder_copy_2(game, address_of(second), address_of(node_slot));
     if (target != address_of(second)) gt_core_holder_reset(game, target, second);
     gt_core_holder_destroy(game, &second);
     return gt_core_holder_destroy(game, &first);

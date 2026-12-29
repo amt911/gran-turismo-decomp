@@ -40,10 +40,10 @@ GT_FUNCTION(0x08BA42D0u, func_08BA42D0, Void, (Game &game, Ptr<Object_08BA42D0> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_C, 0xCu);
-    const Ptr<Object_088AFB34> first_block = static_cast<u32>(func_08B62344(game, 0x2Cu));
+    const Ptr<Object_088AFB34> first_block = static_cast<u32>(operator_new(game, 0x2Cu));
     func_088B1214(game, first_block);
     put(game, frame.at(8u), first_block);
-    const Ptr<Object_08BA3C50> first_record = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08BA3C50> first_record = static_cast<u32>(operator_new(game, 0x10u));
     first_record->f0 = methods_08CC0F70;
     first_record->f4 = 1u;
     first_record->f8 = 1u;
@@ -57,10 +57,10 @@ GT_FUNCTION(0x08BA42D0u, func_08BA42D0, Void, (Game &game, Ptr<Object_08BA42D0> 
         control->f4 += 1u;
           // the sc's success flag
     }
-    const Ptr<Object_088B0418> block = static_cast<u32>(func_08B62344(game, 0x68u));
+    const Ptr<Object_088B0418> block = static_cast<u32>(operator_new(game, 0x68u));
     func_088B0418(game, block, frame.at(0x10u), frame.at(8u));
     local_0 = block;
-    const Ptr<Object_08B97770> second_record = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08B97770> second_record = static_cast<u32>(operator_new(game, 0x10u));
     second_record->f4 = 1u;
     second_record->fC = block;
     second_record->f0 = methods_08CBFBF8;

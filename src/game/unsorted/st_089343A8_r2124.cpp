@@ -19,16 +19,16 @@ using namespace structured;
 GT_FUNCTION(0x089343A8u, func_089343A8, Word, (Game &game, Ptr<Object_089343A8> self, u32 kind)) {
     GT_FRAME(0x100u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0xF0u}, {31u, 0xF8u}, {17u, 0xF4u}});
-    const Ptr<Object_089364AC> manager = func_089363FC(game);
+    const Ptr<Object_089364AC> manager = SpecDB_instance(game);
     func_08936584(game, manager, kind, self->f0, self->f4, frame.at(0u));
     if (word(game, frame.at(0u)) == 0xFFFFFFFFu && word(game, frame.at(4u)) == 0xFFFFFFFFu) {
         return 0u;
     }
-    const Ptr<Object_089364AC> owner = func_089363FC(game);
+    const Ptr<Object_089364AC> owner = SpecDB_instance(game);
     if (func_089368DC(game, owner, kind, word(game, frame.at(0u)), word(game, frame.at(4u))) == 0u) {
         return 0u;
     }
-    const Ptr<Object_089364AC> owner2 = func_089363FC(game);
+    const Ptr<Object_089364AC> owner2 = SpecDB_instance(game);
     func_08936584(game, owner2, kind, word(game, frame.at(0u)), word(game, frame.at(4u)), frame.at(0x20u));
     if (kind != 20u) {
         return 0u;
@@ -44,16 +44,16 @@ GT_FUNCTION(0x089344D8u, func_089344D8, Word, (Game &game, Ptr<Object_089344D8> 
     GT_LOCAL(Object_0880D054_2, local_20, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0xF0u}, {31u, 0xF4u}});
 
-    const Ptr<Object_089364AC> reader = func_089363FC(game);
+    const Ptr<Object_089364AC> reader = SpecDB_instance(game);
     func_08936584(game, reader, 0u, record->f0, record->f4, frame.at(0u));
     if (word(game, frame.at(0u)) == 0xFFFFFFFFu && word(game, frame.at(4u)) == 0xFFFFFFFFu) {
         return 0u;
     }
-    const Ptr<Object_089364AC> lookup_reader = func_089363FC(game);
+    const Ptr<Object_089364AC> lookup_reader = SpecDB_instance(game);
     if (func_089368DC(game, lookup_reader, 0u, word(game, frame.at(0u)), word(game, frame.at(4u))) == 0u) {
         return 0u;
     }
-    const Ptr<Object_089364AC> copy_reader = func_089363FC(game);
+    const Ptr<Object_089364AC> copy_reader = SpecDB_instance(game);
     func_08936584(game, copy_reader, 0u, word(game, frame.at(0u)), word(game, frame.at(4u)), &local_20);
 
     static const u32 kPairs[][2] = {

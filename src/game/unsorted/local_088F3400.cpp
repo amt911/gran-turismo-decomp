@@ -77,13 +77,13 @@ GT_FUNCTION(0x0896264Cu, func_0896264C, Word, (Game &game, Ptr<Object_089625E0> 
     GT_FRAME(0x20u);
     const Ptr<Object_08ACD404_1> lock = address_of(object->f40);
     const Ptr<Object_08BE3BD0> inner = address_of(object->f8);
-    func_08B34888(game, lock);
+    RecursiveLock_acquire(game, lock);
     func_08BE4120(game, inner, value);
     const u32 count = func_08BE3B38(game, pointer_cast<Object_08BE3B38>(inner), 0x80u);
     const u32 expected = object->f3C;
     if (count == expected) func_08B34CA0(game, lock);
     frame.close();
-    const u64 left = func_08B34B24(game, lock);
+    const u64 left = RecursiveLock_release(game, lock);
     return static_cast<u32>(left);
 }
 

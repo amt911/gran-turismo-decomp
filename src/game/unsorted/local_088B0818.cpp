@@ -31,8 +31,8 @@ void release_string(Game &game, u32 chars, u32 allocator) {
     constexpr u32 kEmptyRep = data_08D75298;
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyRep) return;
-    if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B93554(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;
+    free_memory_3(game, rep);
 }
 
 } // namespace
@@ -41,7 +41,7 @@ GT_FUNCTION(0x088B0818u, func_088B0818, Void, (Game &game, Ptr<Object_088B0818> 
     GT_FRAME(0x50u);
     GT_LOCAL(u32[3], local_4, 4u);
     const Ptr<Object_08ACD404_1> lock = self + 0x20u;
-    func_08B34888(game, lock);
+    RecursiveLock_acquire(game, lock);
     if (pair_value->f0 != 0u) {
         func_08B93CD8(game, pointer_cast<Object_08B93CD8>(&local_4[0]), key, frame.at(2u));
         const Ptr<Object_08B5F174> found = func_08BAEE1C(game, address_of(self->f8), address_of(local_4[0]));
@@ -74,7 +74,7 @@ GT_FUNCTION(0x088B0818u, func_088B0818, Void, (Game &game, Ptr<Object_088B0818> 
         release_counted(game, control);
         release_string(game, local_4[0], frame.at(0u));
     }
-    func_08B34B24(game, lock);
+    RecursiveLock_release(game, lock);
 }
 
 } // namespace gt::game

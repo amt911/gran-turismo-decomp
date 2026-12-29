@@ -75,9 +75,9 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
         local_14 = 0u;
     } else {
         const Ptr<Object_08ACD404_1> lock = address_of(shared->f6C);
-        func_08B34888(game, lock);
+        RecursiveLock_acquire(game, lock);
         const u32 handle = func_08B2CB18(game, address_of(shared->f8), size, 0x80u);
-        func_08B34B24(game, lock);
+        RecursiveLock_release(game, lock);
         const Ptr<Object_088AFBA4_owner_v2> block = pair_value->f4;
         const Ptr<Object_08BBD3B4> object = pair_value->f0;
         if (block != 0u) {
@@ -95,7 +95,7 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
                 use_count->f0 += 1u;
             }
         }
-        const Ptr<Object_08BAEEBC> control = static_cast<u32>(func_08B62344(game, 0x18u));
+        const Ptr<Object_08BAEEBC> control = static_cast<u32>(operator_new(game, 0x18u));
         control->f4 = 1u;
         control->f0 = methods_08CC2F90;
         control->f8 = 1u;
@@ -111,11 +111,11 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
         if (local_14 == 0u) {
             // the allocation failed: the object gives the handle back
             const Ptr<Object_08ACD404_1> inner_lock = address_of(object->f6C);
-            func_08B34888(game, inner_lock);
+            RecursiveLock_acquire(game, inner_lock);
             func_08B2CE7C(game, address_of(object->f8), handle);
             const u32 count = func_08B2D1A8(game, address_of(object->f8));
             if (count == object->f68) (void)func_08B34CA0(game, inner_lock);
-            func_08B34B24(game, inner_lock);
+            RecursiveLock_release(game, inner_lock);
         }
         if (block != 0u) release_counted(game, block);
         func_08B8E380(game, address_of(local_14), handle, handle);

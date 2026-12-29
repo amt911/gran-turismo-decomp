@@ -150,9 +150,9 @@ GT_FUNCTION(0x0887894Cu, func_0887894C, Void, (Game &game, Ptr<Object_088756F0> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08AB85F0, text, 8u);
-    func_08AB85F0(game, &text, source);
+    Tokenizer_start(game, &text, source);
     func_08875658(game, self, &local_4, pointer_cast<Object_088755E4_2>(&text), 1u);
-    const Ptr<u8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
+    const Ptr<u8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     if (signed_of(text.f8) > 0) {
         const u32 found = func_088756F0(game, self, text_08CA0088, name);
         if (found != 0u) {
@@ -170,9 +170,9 @@ GT_FUNCTION(0x08879720u, func_08879720, Void, (Game &game, Ptr<Object_088756F0> 
     GT_FRAME(0x30u);
     GT_LOCAL(float[3], local_4, 4u);
     GT_LOCAL(Object_08AB85F0, text, 0x10u);
-    func_08AB85F0(game, &text, source);
+    Tokenizer_start(game, &text, source);
     func_088755E4(game, self, &local_4[0], pointer_cast<Object_088755E4_2>(&text), 3u);
-    const Ptr<u8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
+    const Ptr<u8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     if (signed_of(text.f8) >= 3) {
         const u32 made = func_088756F0(game, self, 0u, name);
         if (made != 0u) {

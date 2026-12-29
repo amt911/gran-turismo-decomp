@@ -21,9 +21,9 @@ GT_FUNCTION(0x088797F8u, func_088797F8, Void, (Game &game, Ptr<Object_088756F0> 
     GT_FRAME(0x30u);
     GT_LOCAL(float[3], local_4, 4u);
     GT_LOCAL(Object_08AB85F0, text, 0x10u);
-    func_08AB85F0(game, &text, source_text);
+    Tokenizer_start(game, &text, source_text);
     func_088755E4(game, self, &local_4[0], pointer_cast<Object_088755E4_2>(&text), 3u);
-    const Ptr<u8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
+    const Ptr<u8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     if (signed_of(text.f8) >= 3) {
         const u32 found = func_088756F0(game, self, 0u, name);
         if (found != 0u) {
@@ -37,8 +37,8 @@ GT_FUNCTION(0x088797F8u, func_088797F8, Void, (Game &game, Ptr<Object_088756F0> 
     const u32 data = text.f0;
     const u32 header = data - 0xCu;
       // the shared empty header, which is never released
-    if (header != data_08D75298 && signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B93554(game, header);
+    if (header != data_08D75298 && signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        free_memory_3(game, header);
     }
 }
 

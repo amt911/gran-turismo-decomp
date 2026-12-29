@@ -83,13 +83,13 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, Ptr<Object_08C5
     u32 begin_char = begin->f4;
 
     // The numpunct cache of the locale, created when its slot is empty.
-    const u32 index = func_08B5C2B0(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_08D77484);
     const Ptr<Object_08C684A4_slot> slot = locale->f0->fC + index * 4u;
     Ptr<Object_08C684A4_cache> cache = slot->f0;
     put(game, frame.at(0x38u), 0u);
     put(game, frame.at(0x3Cu), 0u);
     if (cache == 0u) {
-        const Ptr<Object_08C595BC> object = func_08B62344(game, 0x68u);
+        const Ptr<Object_08C595BC> object = operator_new(game, 0x68u);
         object->f0 = methods_08CDBAD8;
         object->f4 = 0u;
         object->f8 = 0u;
@@ -304,7 +304,7 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, Ptr<Object_08C5
     put(game, frame.at(0xCu), begin_char);
     put(game, frame.at(8u), buffer);
     if (representation != &g_08D77498) {
-        const u32 before = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+        const u32 before = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(before) <= 0) func_08C74884(game, representation);
     }
     return pair(word(game, frame.at(8u)), word(game, frame.at(0xCu)));

@@ -12,12 +12,12 @@ using namespace structured;
 namespace {
 
 // Sets the open state of the stream at object + word(object->table - 0xC): 0 when opened, otherwise its
-// state word +0x14 with bit 2 set, and returns the result of func_08C54CFC.
+// state word +0x14 with bit 2 set, and returns the result of Ios_clear.
 static u32 set_open_state_213(Game &game, u32 object, bool opened) {
     const u32 table = word(game, object);
     const u32 stream = object + word(game, table - 0xCu);
     const u32 state = opened ? 0u : word(game, stream + 0x14u) | 4u;
-    return func_08C54CFC(game, stream, state);
+    return Ios_clear(game, stream, state);
 }
 
 } // namespace

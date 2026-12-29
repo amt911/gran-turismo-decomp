@@ -18,7 +18,7 @@ void chunk_pool_ready(Game &game) {
     constexpr u32 kChunkState = &g_08D75F5C;
     constexpr u32 kChunkRing = &g_08D75F68;
     if (u8_at(game, kChunkGuard) != 0u) return;
-    if (static_cast<u32>(func_08B6441C(game, kChunkGuard)) == 0u) return;
+    if (static_cast<u32>(cxa_guard_acquire(game, kChunkGuard)) == 0u) return;
     put(game, kChunkState + 0x18u, 0x1001u);
     put(game, kChunkState + 0x0Cu, kChunkRing);
     put(game, kChunkState + 0x10u, 0u);
@@ -29,8 +29,8 @@ void chunk_pool_ready(Game &game) {
     put(game, kChunkState + 0x20u, 0u);
     put(game, kChunkState + 0x24u, 0u);
     put(game, kChunkState, 0u);
-    func_08B64494(game, kChunkGuard);
-    func_08B77B1C(game, 0x088B8234u);
+    cxa_guard_release(game, kChunkGuard);
+    libc_atexit(game, 0x088B8234u);
 }
 
 u32 chunk_reserve(Game &game, u32 need, u32 slot) {

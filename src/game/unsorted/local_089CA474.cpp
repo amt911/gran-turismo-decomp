@@ -103,8 +103,8 @@ u32 call_through(Game &game, u32 v0_before, u32 target, std::initializer_list<u3
 void release_cell(Game &game, u32 data, u32 flag_address) {
     const u32 cell = data - 0xCu;
     if (cell == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, cell);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, cell);
     }
 }
 
@@ -131,7 +131,7 @@ GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 na
         const Ptr<Object_089CA474_vtable> vtable = inner->f0;
         const u32 target = vtable->fC;
         call_through(game, vtable, target, {address_of(local_8), inner});
-        func_08B855E0(game, &local_C, &local_8);
+        String_assign(game, &local_C, &local_8);
         release_cell(game, local_8, frame.at(2u));
     }
     const u32 handle = local_C;
@@ -180,12 +180,12 @@ GT_FUNCTION(0x08A24E54u, func_08A24E54, Void, (Game &game, Ptr<Object_08A23838> 
     local_10 = empty + 0xCu;
     GT_LOCAL(u32, text, 0x18u);
     const u32 name = func_08ABBB60(game, stream);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(5u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(5u));
     func_08B89124(game, address_of(local_C), address_of(self->f64), &text);
-    func_08B855E0(game, &local_10, &local_C);
+    String_assign(game, &local_10, &local_C);
     release_cell(game, local_C, frame.at(4u));
     func_08B89124(game, address_of(local_8), self + 0x68u, &text);
-    func_08B855E0(game, &local_14, &local_8);
+    String_assign(game, &local_14, &local_8);
     release_cell(game, local_8, frame.at(3u));
     // The two two-base temporaries over self + 0x10 and self + 0x34 (0x08AB930C / 0x08AB91D8 per base pair).
     local_2C.f0 = 0x08AB930Cu;
@@ -268,7 +268,7 @@ GT_FUNCTION(0x08C57080u, func_08C57080, Word, (Game &game, Ptr<Object_08C57080> 
     if (self->f4 == 0u) state |= 4u;
     if (state != 0u) {
         const Ptr<Object_08C57080_derived> derived = self + word(game, self->f0 - 0xCu);
-        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(derived), derived->f14 | state);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(derived), derived->f14 | state);
     }
     return self;
 }

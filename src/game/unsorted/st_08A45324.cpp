@@ -63,15 +63,15 @@ GT_FUNCTION(0x08A46F64u, adhoc_init_242DCC_GetParameter, Void, (Game &game, u32 
     if (result != 0u) {
         GT_LOCAL(u32, dest, 8u);
         GT_LOCAL(u32, target, 0xCu);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&dest), result, frame.at(0x2u));
-        func_08A6D2D4(game, &target, &dest);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&dest), result, frame.at(0x2u));
+        StringObject_make(game, &target, &dest);
         const u32 value = target;
         if (owner != address_of(target)) gt_core_holder_reset(game, owner, value);
         gt_core_holder_destroy(game, &target);
         release_text_803(game.rt, game.ctx, dest, frame.at(0x1u));
     } else {
         GT_LOCAL(u32, target, 4u);
-        func_08A76AA0(game, address_of(target));
+        Holder_make_empty(game, address_of(target));
         const u32 value = target;
         if (owner != address_of(target)) gt_core_holder_reset(game, owner, value);
         gt_core_holder_destroy(game, &target);

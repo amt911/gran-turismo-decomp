@@ -45,9 +45,9 @@ GT_FUNCTION(0x0892063Cu, func_0892063C, Float, (Game &game, Ptr<Object_0892063C>
     constexpr u32 kGuard = &g_08CF2888;
     constexpr u32 kAngle = &g_08CF289C;
     GT_FRAME(0x20u);
-    if (u8_at(game, kGuard) == 0u && (func_08B6441C(game, kGuard) & 0xFFFFFFFFu) != 0u) {
+    if (u8_at(game, kGuard) == 0u && (cxa_guard_acquire(game, kGuard) & 0xFFFFFFFFu) != 0u) {
         put(game, kAngle, 0x3F860A92u);
-        func_08B64494(game, kGuard);
+        cxa_guard_release(game, kGuard);
     }
     const u32 object = func_089260EC(game, pointer_cast<Object_089260EC>(self->f8));
     float turn = 0.0f;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x0892063Cu, func_0892063C, Float, (Game &game, Ptr<Object_0892063C>
 }
 
 // Constructor of the stream sentry `sentry` over the stream `stream`; a stream that is not good gets bit 4 raised
-// through func_08C54CFC.
+// through Ios_clear.
 GT_FUNCTION(0x08C70314u, func_08C70314, Word, (Game &game, u32 sentry, u32 stream)) {
     u32 ios = 0u;
     u32 state = 0u;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08C70314u, func_08C70314, Word, (Game &game, u32 sentry, u32 strea
         GT_FRAME(0x10u);
         if (open_sentry_211(game, sentry, stream, ios, state)) return 1u;
     }
-    return func_08C54CFC(game, ios, state);
+    return Ios_clear(game, ios, state);
 }
 
 // Constructor of the stream sentry `sentry` over the stream `stream` (another copy of 0x08C70314).
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08C703ACu, func_08C703AC, Word, (Game &game, u32 sentry, u32 strea
         GT_FRAME(0x10u);
         if (open_sentry_211(game, sentry, stream, ios, state)) return 1u;
     }
-    return func_08C54CFC(game, ios, state);
+    return Ios_clear(game, ios, state);
 }
 
 } // namespace gt::game

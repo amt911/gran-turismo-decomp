@@ -117,12 +117,12 @@ GT_FUNCTION(0x0885C538u, func_0885C538, Word, (Game &game, Ptr<Object_0885C3C8> 
 GT_FUNCTION(0x0885C704u, func_0885C704, Word, (Game &game, Ptr<Object_0885C3C8> self)) {
     GT_FRAME(0x20u);
     self->f4 = 0u;
-    func_08B28DCC(game, address_of(self->f8));
-    const Ptr<Object_0885C3C8_first_owner> block = static_cast<u32>(func_08B62344(game, 0x138u));
+    LightMutex_create(game, address_of(self->f8));
+    const Ptr<Object_0885C3C8_first_owner> block = static_cast<u32>(operator_new(game, 0x138u));
     self->f0 = block;
     gt_libc_memset(game, pointer_cast<u8>(block), 0u, 0x138u);
     const Ptr<Object_0885C3C8_first_owner> owner = self->f0;  // read after the memset and before the allocation
-    const Ptr<Object_0885C704_table> table = static_cast<u32>(func_08B6461C(game, 0x628u));
+    const Ptr<Object_0885C704_table> table = static_cast<u32>(operator_new_array(game, 0x628u));
     table->f4 = 4u;
     const Ptr<Object_0885D720> slots = address_of(table->f8);
     for (u32 i = 0u; i != 4u; ++i) {
@@ -136,25 +136,25 @@ GT_FUNCTION(0x0885C704u, func_0885C704, Word, (Game &game, Ptr<Object_0885C3C8> 
     result_holder->f8C = result;
     {
         const Ptr<Object_0885C3C8_first_owner> holder = self->f0;
-        const Ptr<Object_08861CB0_1> handler = static_cast<u32>(func_08B62344(game, 8u));
+        const Ptr<Object_08861CB0_1> handler = static_cast<u32>(operator_new(game, 8u));
         func_088D65DC(game, handler);
         holder->f7C = handler;
     }
     {
         const Ptr<Object_0885C3C8_first_owner> holder = self->f0;
-        const u32 handler = static_cast<u32>(func_08B62344(game, 8u));
+        const u32 handler = static_cast<u32>(operator_new(game, 8u));
         func_08894444(game, handler);
         holder->f80 = handler;
     }
     {
         const Ptr<Object_0885C3C8_first_owner> holder = self->f0;
-        const Ptr<Object_08893D08> handler = static_cast<u32>(func_08B62344(game, 8u));
+        const Ptr<Object_08893D08> handler = static_cast<u32>(operator_new(game, 8u));
         func_08893F7C(game, pointer_cast<Object_08890418_1>(handler));
         holder->f84 = handler;
     }
     {
         const Ptr<Object_0885C3C8_first_owner> holder = self->f0;
-        const Ptr<Object_088D43A8> handler = static_cast<u32>(func_08B62344(game, 0x88u));
+        const Ptr<Object_088D43A8> handler = static_cast<u32>(operator_new(game, 0x88u));
         func_088D441C(game, handler);
         holder->f88 = handler;
     }
@@ -431,7 +431,7 @@ GT_FUNCTION(0x0885DAB0u, func_0885DAB0, Void, (Game &game, Ptr<u8> self, Ptr<u8>
         length = gt_libc_strlen(game, source);
         for (u32 offset = 0u; offset < 4u; ++offset) self[offset] = 0u;
     }
-    func_08B7C830(game, self, source, static_cast<s32>(length) < 3 ? length : 3u);
+    libc_strncpy(game, self, source, static_cast<s32>(length) < 3 ? length : 3u);
 }
 
 GT_FUNCTION(0x0885DB04u, func_0885DB04, Void, (Game &game, Ptr<Object_0885D480> self)) {
@@ -484,7 +484,7 @@ GT_FUNCTION(0x0885DDD0u, func_0885DDD0, Word, (Game &game)) {
 
 GT_FUNCTION(0x0885DE94u, func_0885DE94, Word, (Game &game, Ptr<Object_0885DE94> owner, u32, u32 argument_value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088947F8> block = static_cast<u32>(func_08B62344(game, 0x60u));
+    const Ptr<Object_088947F8> block = static_cast<u32>(operator_new(game, 0x60u));
     func_08894848(game, block, owner->f5F4, argument_value);
     return block;
 }
@@ -496,7 +496,7 @@ GT_FUNCTION(0x0885DEE8u, func_0885DEE8, Word, (Game &game, Ptr<Object_0885DE94> 
 // func_088C53C8 with other constants:
 GT_FUNCTION(0x0885DEF0u, func_0885DEF0, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0889464C> object = static_cast<u32>(func_08B62344(game, 88u));
+    const Ptr<Object_0889464C> object = static_cast<u32>(operator_new(game, 88u));
     (void)func_08894680(game, object);
     return object;
 }
@@ -725,7 +725,7 @@ GT_FUNCTION(0x0885E7DCu, func_0885E7DC, Word, (Game &game, Ptr<Object_0885E7DC> 
     GT_FRAME(0x10u);
     {
         const Ptr<Object_0885E7DC> self = value;
-        while ((result = func_088D9FAC(game, self->f0->f5AC)) == 0u) func_08B2E2B8(game, 0x3E8u);
+        while ((result = func_088D9FAC(game, self->f0->f5AC)) == 0u) sleep_microseconds(game, 0x3E8u);
     }
     return result;
 }
@@ -748,7 +748,7 @@ GT_FUNCTION(0x0885E878u, func_0885E878, Word, (Game &game, Ptr<Object_0885E878> 
     GT_FRAME(0x10u);
     {
         const Ptr<Object_0885E878> self = value;
-        while ((result = func_088D7FB4(game, self->f0->f5AC)) == 0u) func_08B2E2B8(game, 0x3E8u);
+        while ((result = func_088D7FB4(game, self->f0->f5AC)) == 0u) sleep_microseconds(game, 0x3E8u);
     }
     return result;
 }
@@ -758,7 +758,7 @@ GT_FUNCTION(0x0885E8DCu, func_0885E8DC, Word, (Game &game, Ptr<Object_0885E8DC> 
     GT_FRAME(0x10u);
     {
         const Ptr<Object_0885E8DC> self = value;
-        while ((result = func_088D7FF8(game, self->f0->f5AC)) == 0u) func_08B2E2B8(game, 0x3E8u);
+        while ((result = func_088D7FF8(game, self->f0->f5AC)) == 0u) sleep_microseconds(game, 0x3E8u);
     }
     return result;
 }
@@ -808,14 +808,14 @@ GT_FUNCTION(0x0885EA5Cu, func_0885EA5C, Word, (Game &game, Ptr<Object_0885EA5C> 
     const s32 low = signed_of(static_cast<u32>(value));
     const s32 high = signed_of(static_cast<u32>(value >> 32));
     if (high > 0 || (high == 0 && static_cast<u32>(static_cast<u32>(value)) >= 0x3A99u)) {
-        func_08B2E2B8(game, 0x2710u);
+        sleep_microseconds(game, 0x2710u);
         return 0u;
     }
     if (high < 0 || (high == 0 && low == 0)) {
         func_088DC718(game, handle);
         return 1u;
     }
-    func_08B2E2B8(game, 0x3E8u);
+    sleep_microseconds(game, 0x3E8u);
     return 0u;
 }
 
@@ -1342,10 +1342,10 @@ GT_FUNCTION(0x0885F46Cu, func_0885F46C, Word, (Game &game, Ptr<Object_0885F46C> 
         const u32 busy = func_088DA0BC(game, worker);
         --left;
         if (busy == 0u) break;
-        func_08B2E2B8(game, 0x2710u);
+        sleep_microseconds(game, 0x2710u);
     }
     func_08917AB0(game, address_of(holder->f0->f5CC));
-    while (func_088DA0BC(game, worker) != 0u) func_08B2E2B8(game, 0x10000u | 0x86A0u);
+    while (func_088DA0BC(game, worker) != 0u) sleep_microseconds(game, 0x10000u | 0x86A0u);
     return answer;
 }
 
@@ -1444,7 +1444,7 @@ GT_FUNCTION(0x0885FC4Cu, Organizer_enter_course, Void, (Game &game, Ptr<Object_0
 
 // 0x0885FCA4 (a0 = a holder): the object at the holder's word + 0x5AC is set up by func_088D6AD0, then at most 0x1C2
 // rounds wait for it: func_088D6B38 answers 1 (return 1), func_08B1A844 answers non-zero (return 0), the poll
-// func_088D4C9C on its block at +4 non-zero with its byte at +0x5BC zero returns 0, and func_08B2E2B8(0x186A0)
+// func_088D4C9C on its block at +4 non-zero with its byte at +0x5BC zero returns 0, and sleep_microseconds(0x186A0)
 // ends each round. A loop that runs out answers 0.
 GT_FUNCTION(0x0885FCA4u, func_0885FCA4, Word, (Game &game, Ptr<Object_0885FCA4> holder)) {
     GT_FRAME(0x10u);
@@ -1466,7 +1466,7 @@ GT_FUNCTION(0x0885FCA4u, func_0885FCA4, Word, (Game &game, Ptr<Object_0885FCA4> 
                 return 0u;
             }
         }
-        func_08B2E2B8(game, 0x186A0u);
+        sleep_microseconds(game, 0x186A0u);
         if (rounds == 0x1C2u) {
             return 0u;
         }
@@ -1483,9 +1483,9 @@ GT_FUNCTION(0x0885FD54u, func_0885FD54, Word, (Game &game, Ptr<Object_0885E9B8> 
     const Ptr<Object_08865F04_2> handle = owner->f5AC;
     owner->f3FDB = 1u;
     func_088D7158(game, handle, 0u);
-    while (func_0885EBDC(game, self) != 0u) func_08B2E2B8(game, 0x3E80u);
+    while (func_0885EBDC(game, self) != 0u) sleep_microseconds(game, 0x3E80u);
     func_088D6E9C(game, handle);
-    while (func_0885E9B8(game, self) != 0u) func_08B2E2B8(game, 0x3E80u);
+    while (func_0885E9B8(game, self) != 0u) sleep_microseconds(game, 0x3E80u);
     func_08B1C47C(game);
     func_088D5ED0(game, address_of(handle->f4[0u]), 0u, third, fourth, 0u);
     if (func_088DE9CC(game, handle) != 0u) func_088D9FB4(game, handle, address_of(handle->f4[0u]));
@@ -1514,13 +1514,13 @@ GT_FUNCTION(0x0885FE4Cu, func_0885FE4C, Word, (Game &game, Ptr<Object_0885E9B8> 
                             result = 1u;
                             break;
                         }
-                        func_08B2E2B8(game, 0x3E80u);
+                        sleep_microseconds(game, 0x3E80u);
                     }
                 }
                 break;
             }
             if (func_08B1A844(game) != 0u) break;
-            func_08B2E2B8(game, 0x2710u); // 10 ms, set in the branch's delay slot
+            sleep_microseconds(game, 0x2710u); // 10 ms, set in the branch's delay slot
         }
     }
     func_088DB974(game, control);

@@ -59,7 +59,7 @@ GT_FUNCTION(0x089DA90Cu, func_089DA90C, Void, (Game &game, Ptr<Object_089DA90C> 
     GT_FRAME(0x10u);
     const Ptr<Object_089DA90C_member> member = address_of(holder->f170);
     if (member != source) {
-        func_089641C4(game, member, source);
+        Vector4_assign(game, member, source);
         member->f10 = source->f10;
     }
 }
@@ -98,7 +98,7 @@ GT_FUNCTION(0x089DB588u, func_089DB588, Void, (Game &game, Ptr<Object_089DB588> 
     GT_FRAME(0x10u);
     const Ptr<Object_089DB588_member> member = address_of(owner->f190);
     if (member != source) {
-        func_089641C4(game, member, source);
+        Vector4_assign(game, member, source);
         member->f10 = source->f10;
     }
 }
@@ -108,7 +108,7 @@ GT_FUNCTION(0x089DB5CCu, func_089DB5CC, Void, (Game &game, Ptr<Object_0880E024_1
     GT_FRAME(0x10u);
     const Ptr<Object_08A0B050> member = address_of(self->f150);
     if (member != other) {
-        func_089641C4(game, member, other);
+        Vector4_assign(game, member, other);
         member->f10 = other->f10;
     }
 }

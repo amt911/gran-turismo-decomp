@@ -206,7 +206,7 @@ GT_FUNCTION(0x088E3FB8u, func_088E3FB8, Word, (Game &game)) {
     if (secondary != 0u) secondary->f534 = 2u;
     Ptr<Object_088E4114> wrapper = 0u;
     if (primary != 0u) {
-        wrapper = static_cast<u32>(func_08B62344(game, 8u));
+        wrapper = static_cast<u32>(operator_new(game, 8u));
         func_088E4114(game, wrapper, primary, secondary);
     }
     return wrapper;
@@ -276,14 +276,14 @@ GT_FUNCTION(0x088E57CCu, func_088E57CC, Void, (Game &game, Ptr<u32> self)) {
     u32 last;
     {
         GT_FRAME(0x20u);
-        func_08B2E2B8(game, 0x2710u);
+        sleep_microseconds(game, 0x2710u);
         for (u32 slot = 2u; slot != 0u; --slot) {
             const Ptr<Object_088EB410> child = self[slot - 1u];
             if (child == 0u || child->f521 == 0u) continue;
             child->f50C = 0u;
             if (child->f508 == 1u) {
                 do {
-                    func_08B2E2B8(game, 0x1F4u);
+                    sleep_microseconds(game, 0x1F4u);
                 } while (child->f508 == 1u);
             }
             call_virtual(game, child, 0xCu, {child});

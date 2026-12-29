@@ -21,8 +21,8 @@ void release_string(Game &game, u32 slot) {
     const u32 data = word(game, slot);
     const u32 header = data - 0xCu;
     if (header == data_08D75298) return;
-    if (static_cast<s32>(func_08B60804(game, data - 0x4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B93554(game, header);
+    if (static_cast<s32>(exchange_and_add(game, data - 0x4u, 0xFFFFFFFFu)) > 0) return;
+    free_memory_3(game, header);
 }
 
 // Reads one record from `data`; when its count is positive, builds a 0x7C-byte object for it and attaches it to the owner.
@@ -30,15 +30,15 @@ void read_record(Game &game, u32 owner, u32 data, void (*attach)(Game &, u32, u3
     GT_FRAME(0x50u);
     GT_LOCAL(Object_0886C798, local_4, 4u);
     GT_LOCAL(Object_088755E4_2, reader, 8u);
-    func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&reader), data);
-    const u32 name_index = func_08AB856C(game, &reader);
-    const u32 kind = func_08AB856C(game, &reader);
-    const u32 first = func_088755B4(game, owner, func_08AB856C(game, &reader));
-    const u32 second = func_08875584(game, owner, func_08AB856C(game, &reader));
-    const u32 flag = func_08AB856C(game, &reader);
+    Tokenizer_start(game, pointer_cast<Object_08AB85F0>(&reader), data);
+    const u32 name_index = Tokenizer_next_word(game, &reader);
+    const u32 kind = Tokenizer_next_word(game, &reader);
+    const u32 first = func_088755B4(game, owner, Tokenizer_next_word(game, &reader));
+    const u32 second = func_08875584(game, owner, Tokenizer_next_word(game, &reader));
+    const u32 flag = Tokenizer_next_word(game, &reader);
     if (static_cast<s32>(reader.f8) > 0) {
         const u32 list = word(game, owner);
-        const u32 object = static_cast<u32>(func_08B62344(game, 0x7Cu));
+        const u32 object = static_cast<u32>(operator_new(game, 0x7Cu));
         func_0887FFBC(game, object, kind, list);
         func_08875418(game, owner, object, first, second, flag);
         func_0886C798(game, &local_4, word(game, owner), name_index);

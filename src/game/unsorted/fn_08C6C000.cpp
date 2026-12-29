@@ -92,7 +92,7 @@ GT_FUNCTION(0x08C6F004u, func_08C6F004, Word, (Game &game, Ptr<Object_08C6F004> 
     }
     const u32 pieces = word(game, base + 4u);
     const u32 rep = pieces - 0xCu;
-    if (rep != kEmptyRep && static_cast<s32>(func_08B60804(game, pieces - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (rep != kEmptyRep && static_cast<s32>(exchange_and_add(game, pieces - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, rep);
     }
     return output;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08C6F628u, func_08C6F628, Void, (Game &game, Ptr<Object_08C6F458> 
         GT_FRAME(0x10u);
         func_08B5D34C(game, address_of(self->f1C));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // 0x08C6F78C: a1 is the index to use, or -1 to take the one at a0+0x24 (and if that is -1 too the call is skipped and v0 = v1 = -1).
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08C6F818u, func_08C6F818, Word, (Game &game, Ptr<u32> self, Ptr<Ob
         const u32 sink = info->f78;
         if (call_virtual(game, sink, 0x30u, {sink, source, length}).v0 != length) {
             const Ptr<Object_08C6F818_bad> bad = self + word(game, *self - 0xCu);
-            func_08C54CFC(game, pointer_cast<Object_08C54CFC>(bad), bad->f14 | 1u);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(bad), bad->f14 | 1u);
         }
         put(game, self + word(game, *self - 0xCu) + 8u, 0u);
     }
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08C6F818u, func_08C6F818, Word, (Game &game, Ptr<u32> self, Ptr<Ob
         if (sink != 0u && call_virtual(game, sink, 0x18u, {sink}).v0 == 0xFFFFFFFFu) {
             const Ptr<u32> again = word(game, frame.at(4u));
             const Ptr<Object_08C6F818_bad_v2> bad = again + word(game, *again - 0xCu);
-            func_08C54CFC(game, pointer_cast<Object_08C54CFC>(bad), bad->f14 | 1u);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(bad), bad->f14 | 1u);
         }
     }
     return self;
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08C6FA80u, func_08C6FA80, Word, (Game &game, Ptr<u32> self, Ptr<u3
     func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(self), 0u);
     if (local_0 == 0u) {
         const Ptr<Object_08C6FA80_early> early = self + word(game, *self - 0xCu);
-        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(early), early->f14 | 4u);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(early), early->f14 | 4u);
         return self;
     }
     func_08C74B68(game, pointer_cast<Object_08C74B68>(sink), 0u, word(game, *sink - 0xCu), 0u);
@@ -258,8 +258,8 @@ GT_FUNCTION(0x08C6FA80u, func_08C6FA80, Word, (Game &game, Ptr<u32> self, Ptr<u3
     const u32 flag = ~code != 0u ? 0u : 2u;
     const Ptr<Object_08C6FA80_tail> tail = self + word(game, *self - 0xCu);
     tail->f8 = 0u;
-    if (consumed == 0u) (void)func_08C54CFC(game, pointer_cast<Object_08C54CFC>(tail), tail->f14 | (flag | 4u));
-    else if (flag != 0u) (void)func_08C54CFC(game, pointer_cast<Object_08C54CFC>(tail), tail->f14 | flag);
+    if (consumed == 0u) (void)Ios_clear(game, pointer_cast<Object_08C54CFC>(tail), tail->f14 | (flag | 4u));
+    else if (flag != 0u) (void)Ios_clear(game, pointer_cast<Object_08C54CFC>(tail), tail->f14 | flag);
     return self;
 }
 

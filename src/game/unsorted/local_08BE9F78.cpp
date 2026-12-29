@@ -28,10 +28,10 @@ using namespace structured;
 namespace {
 
 // make_native_method(owner, name..., pair *method_pair, pair *data_pair) with the member's base constructor and vtable: a holder h from
-// func_08A69B3C(&h) (the name arguments stay in text-data_pair), a 0x24-byte object (func_08A5BC20(0x24, 4)) built by
+// Symbol_from_text(&h) (the name arguments stay in text-data_pair), a 0x24-byte object (allocate_memory(0x24, 4)) built by
 // base(object, &h) and given the vtable, the method pair method_pair[0] / method_pair[1] at +0x14 / +0x18 and data_pair[0] / data_pair[1] at +0x1C / +0x20
 // (the original tests method_pair[0] against 0x08B867AC and method_pair[1] against 0, but every path stores the same two words), h
-// destroyed (func_08A69D68), the object wrapped (func_08A5D414(&w, &object)) and added to the owner
+// destroyed (Symbol_release), the object wrapped (func_08A5D414(&w, &object)) and added to the owner
 // (func_08A7C5C8(owner, &w)), w destroyed.
 u32 make_native_method_u32(Game &game, u32 owner, u32 text, u32 method_pair, u32 data_pair, u32 base, u32 vtable) {
     const u32 method = word(game, method_pair);
@@ -42,15 +42,15 @@ u32 make_native_method_u32(Game &game, u32 owner, u32 text, u32 method_pair, u32
     GT_LOCAL(Object_08A69B3C, holder, 8u);
     GT_LOCAL(Object_08A7C5C8_1, wrapped, 4u);
     GT_LOCAL(u32, slot, 0u);
-    func_08A69B3C(game, &holder, text);
-    const u32 object = func_08A5BC20(game, 0x24u, 4u);
+    Symbol_from_text(game, &holder, text);
+    const u32 object = allocate_memory(game, 0x24u, 4u);
     call_address(game, base, {object, address_of(holder)});
     put(game, object, vtable);
     put(game, object + 0x18u, adjust);
     put(game, object + 0x14u, method);
     put(game, object + 0x20u, data_adjust);
     put(game, object + 0x1Cu, data);
-    func_08A69D68(game, &holder.f0);  // text / method_pair as the original leaves them (the method,
+    Symbol_release(game, &holder.f0);  // text / method_pair as the original leaves them (the method,
                                                                       // the `lui` of 0x08B867AC)
     slot = object;
     func_08A5D414(game, &wrapped.f0, address_of(slot));
@@ -59,10 +59,10 @@ u32 make_native_method_u32(Game &game, u32 owner, u32 text, u32 method_pair, u32
 }
 
 // make_native_method(owner, name..., pair *method_pair, pair *data_pair) with the member's base constructor and vtable: a holder h from
-// func_08A69B3C(&h) (the name arguments stay in text-data_pair), a 0x24-byte object (func_08A5BC20(0x24, 4)) built by
+// Symbol_from_text(&h) (the name arguments stay in text-data_pair), a 0x24-byte object (allocate_memory(0x24, 4)) built by
 // base(object, &h) and given the vtable, the method pair method_pair[0] / method_pair[1] at +0x14 / +0x18 and data_pair[0] / data_pair[1] at +0x1C / +0x20
 // (the original tests method_pair[0] against 0x08B867AC and method_pair[1] against 0, but every path stores the same two words), h
-// destroyed (func_08A69D68), the object wrapped (func_08A5D414(&w, &object)) and added to the owner
+// destroyed (Symbol_release), the object wrapped (func_08A5D414(&w, &object)) and added to the owner
 // (func_08A7C5C8(owner, &w)), w destroyed.
 void make_native_method_void(Game &game, u32 owner, u32 text, u32 method_pair, u32 data_pair, u32 base, u32 vtable) {
     const u32 method = word(game, method_pair);
@@ -73,15 +73,15 @@ void make_native_method_void(Game &game, u32 owner, u32 text, u32 method_pair, u
     GT_LOCAL(Object_08A69B3C, holder, 8u);
     GT_LOCAL(Object_08A7C5C8_1, wrapped, 4u);
     GT_LOCAL(u32, slot, 0u);
-    func_08A69B3C(game, &holder, text);
-    const u32 object = func_08A5BC20(game, 0x24u, 4u);
+    Symbol_from_text(game, &holder, text);
+    const u32 object = allocate_memory(game, 0x24u, 4u);
     call_address(game, base, {object, address_of(holder)});
     put(game, object, vtable);
     put(game, object + 0x18u, adjust);
     put(game, object + 0x14u, method);
     put(game, object + 0x20u, data_adjust);
     put(game, object + 0x1Cu, data);
-    func_08A69D68(game, &holder.f0);  // text / method_pair as the original leaves them (the method,
+    Symbol_release(game, &holder.f0);  // text / method_pair as the original leaves them (the method,
                                                                       // the `lui` of 0x08B867AC)
     slot = object;
     func_08A5D414(game, &wrapped.f0, address_of(slot));

@@ -22,7 +22,7 @@ GT_FUNCTION(0x08A7210Cu, adhoc_init_26E364_write, Word, (Game &game, u32 destina
         return 3u;
     }
     GT_LOCAL(u32, source_slot, 8u);
-    func_08A76ABC(game, address_of(source_slot), pointer_cast<u32>(pair_value));
+    Holder_copy_3(game, address_of(source_slot), pointer_cast<u32>(pair_value));
     u32 first = pair_value->f4;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 start = call_virtual(game, first, 0x3Cu, {first}).v0;

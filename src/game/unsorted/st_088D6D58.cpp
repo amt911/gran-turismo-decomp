@@ -145,7 +145,7 @@ GT_FUNCTION(0x088DB810u, func_088DB810, Word, (Game &game, Ptr<Object_08865F04_2
         if (deadline < func_088D9C70(game, object)) {
             return 0u;
         }
-        func_08B2E2B8(game, 10000u);
+        sleep_microseconds(game, 10000u);
         record = word(game, object + 0x130u);
     }
     return 1u;

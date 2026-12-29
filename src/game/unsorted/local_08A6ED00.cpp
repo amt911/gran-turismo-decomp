@@ -46,7 +46,7 @@ static u32 scan_pair(Game &game, u32 result, u32 subject, u32 count, u32 argumen
             const u32 characters = word(game, text);
             const u32 header = characters - 0xCu;
             if (header == &g_08D74FD0) continue;
-            if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+            if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
         }
     }
     adhoc_new_integer_object(game, address_of(number), found);

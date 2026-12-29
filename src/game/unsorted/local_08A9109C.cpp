@@ -26,7 +26,7 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
     const u32 text = word(game, slot);
     const u32 rep = text - 0xCu;
     if (rep == empty) return;
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     call_address(game, release, {rep, frame_base});
 }
 
@@ -60,10 +60,10 @@ GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<Object_08A907CC> 
     // resize the vector at `list` (12-byte entries) to `count` entries, new ones copied from a {"", -1, nil} template
     // built at sp+name / +4 / +8 from a nil value at sp+value
     const auto resize = [&](Ptr<Object_08C2C1FC> list, u32 count, u32 name, u32 value) {
-        func_08A76AA0(game, sp(value));
-        func_08A6972C(game, sp(name), &g_08CF6FDC);
+        Holder_make_empty(game, sp(value));
+        Symbol_copy(game, sp(name), &g_08CF6FDC);
         put(game, sp(name + 4u), 0xFFFFFFFFu);
-        func_08A76ABC(game, sp(name + 8u), sp(value));
+        Holder_copy_3(game, sp(name + 8u), sp(value));
         const Ptr<u32> begin = pointer_cast<u32>(list->f0);
         const u32 size = static_cast<u32>(signed_of(list->f4 - begin) >> 2) * 0xAAAAAAABu;
         if (count < size) {
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<Object_08A907CC> 
             func_08C2C56C(game, list, pointer_cast<u32>(list->f4), count - size, sp(name));
         }
         gt_core_holder_destroy(game, sp(name + 8u));
-        func_08A69D68(game, sp(name));
+        Symbol_release(game, sp(name));
         gt_core_holder_destroy(game, sp(value));
     };
     // entry i of the vector at `list` gets the name read from the stream (and, with `indexed`, the index after it)
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A9109Cu, func_08A9109C, Void, (Game &game, Ptr<Object_08A907CC> 
             const Ptr<u32> entry = list->f0 + static_cast<u32>(i) * 12u;
             func_08A69654(game, sp(symbol), sp(0x1Cu));
             func_08A6A23C(game, entry, sp(symbol));
-            func_08A69D68(game, sp(symbol));
+            Symbol_release(game, sp(symbol));
             if (indexed) read_u32(sp(0x24u));
             list->f0[i].f4 = indexed ? word(game, sp(0x24u)) : static_cast<u32>(i);
         }

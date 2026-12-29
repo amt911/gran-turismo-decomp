@@ -54,8 +54,8 @@ Quat load_quat(Runtime &rt, u32 base) {
 void own_release_block(Game &game, u32 block, u32 flag) {
     const u32 header = block - 0xCu;
     if (header == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, header);
+    if (static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, header);
 }
 
 } // namespace
@@ -69,7 +69,7 @@ void own_release_block(Game &game, u32 block, u32 flag) {
 GT_FUNCTION(0x08AAC96Cu, func_08AAC96C, Word, (Game &game, Ptr<Object_08AAC96C> self, Ptr<u32> holder)) {
     GT_FRAME(0x50u);
     if (word(game, *holder - 0xCu) == 0u) { return 0u;  }
-    func_08B85EB8(game, frame.at(4u), text_08CB3374, frame.at(2u));
+    String_from_text(game, frame.at(4u), text_08CB3374, frame.at(2u));
     const Ptr<Object_08838DA8_1> temporary = word(game, frame.at(4u));
     const u32 wanted = word(game, *holder - 0xCu);
     const u32 available = word(game, temporary - 0xCu);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08AAC96Cu, func_08AAC96C, Word, (Game &game, Ptr<Object_08AAC96C> 
     own_release_block(game, temporary, frame.at(1u));
     if (result == 0u) { return 1u;  }
     gt_libc_page_heap_heap_lock(game, self + 0x84u);
-    func_08B88F44(game, frame.at(0x10u), holder);
+    String_copy(game, frame.at(0x10u), holder);
     put(game, frame.at(0x14u), gt_game_crc32(game, 0u, *holder, word(game, *holder - 0xCu)));
     const u32 found = func_08C34FE8(game, address_of(self->f68), frame.at(0x10u));
     own_release_block(game, word(game, frame.at(0x10u)), frame.at(0u));

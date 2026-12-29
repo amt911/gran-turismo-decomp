@@ -40,12 +40,12 @@ GT_FUNCTION(0x089A2C00u, func_089A2C00, Word, (Game &game, u32 phase, u32 key)) 
         if (phase != 0u) return 0xFFFFu;
         if (key != 0xFFFFu) return 0xFFFFu;
         frame.close();
-        return func_08B28DC4(game, &g_08CF4950);
+        return LightMutex_delete_mutex(game, &g_08CF4950);
     }
     if (key != 0xFFFFu) return 0xFFFFu;
-    func_08B28DCC(game, &g_08CF4950);
+    LightMutex_create(game, &g_08CF4950);
     func_08B2095C(game, &g_08CF4948, data_08C8C55C, 3u);
-    func_08A92114(game, &g_08CF484C, text_08CA4BFC, 0x190u, 0x089A2B64u, 0x089A4AD8u, 0x089A2B88u);
+    ClassRecord_enlist(game, &g_08CF484C, text_08CA4BFC, 0x190u, 0x089A2B64u, 0x089A4AD8u, 0x089A2B88u);
     u32 result = func_0897D534(game, &g_08CF483C, text_08CA4BFC, 0x089A4C9Cu, 0x089A4C58u);
     for (const NamedEntry &entry : entries) {
         const u32 low = word(game, entry.source);

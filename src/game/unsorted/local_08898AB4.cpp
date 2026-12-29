@@ -18,7 +18,7 @@ namespace {
 
 static void copy_sub_object_355(Game &game, u32 target, u32 source) {
     if (source == target) return;
-    func_089641C4(game, target, source);
+    Vector4_assign(game, target, source);
     put(game, target + 0x10u, word(game, source + 0x10u));
 }
 
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A05FA4u, func_08A05FA4, Word, (Game &game, Ptr<Object_08A05FA4> 
     if (next->f8 != 0u) return next;
     const Ptr<Object_08A05FA4_target> target = address_of(next->f20);
     if (source == target) return next;
-    const u32 left = func_089641C4(game, target, source);
+    const u32 left = Vector4_assign(game, target, source);
     target->f10 = source->f10;
     return left;
 }

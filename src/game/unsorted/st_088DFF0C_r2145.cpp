@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A8964Cu, func_08A8964C, Word, (Game &game, Ptr<Object_08808D54> 
     // The virtual method is looked up before the node is built.
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 method = table->f108;
-    func_08B85EB8(game, node, text_08CB1A40, frame.at(1u));
+    String_from_text(game, node, text_08CB1A40, frame.at(1u));
     call_address(game, method, {self, node});
     const u32 head = word(game, node);
     const u32 base = head - 0xCu;
@@ -43,8 +43,8 @@ GT_FUNCTION(0x08A8964Cu, func_08A8964C, Word, (Game &game, Ptr<Object_08808D54> 
     Ptr<Object_08808D54> result = 0u;
     if (base == &g_08D74FD0) {
         result = func_08A719AC(game);
-    } else if (signed_of(func_08B60804(game, head - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B8542C(game, base);
+    } else if (signed_of(exchange_and_add(game, head - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, base);
         result = func_08A719AC(game);
     } else {
         result = func_08A719AC(game);

@@ -44,10 +44,10 @@ GT_FUNCTION(0x08B46A3Cu, func_08B46A3C, Void, (Game &game, Ptr<Object_08B46270> 
         object->f0 = pointer_cast<Object_08B400F0_table>(methods_08CDAAB8);
         func_08B46880(game, object);
         // An empty countdown over the array at +0x489C leaves -1 behind.
-        func_08B28DC4(game, object + 0x48u);
+        LightMutex_delete_mutex(game, object + 0x48u);
         func_08B486A8(game, pointer_cast<Object_08B47C50>(object));
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Receives a message on the socket of a1 and offers it to the handler of the object a0; unless the handler takes it, queues it

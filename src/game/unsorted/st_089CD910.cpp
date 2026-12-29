@@ -41,15 +41,15 @@ static u32 destroy_object_with_vectors_573(Game &game, u32 self) {
             vector -= 0xCu;
             func_08C02614(game, word(game, vector), word(game, vector + 4u), frame.at(1u));
             const u32 storage = word(game, vector);
-            if (storage != 0u) func_08A5BC54(game, storage);
+            if (storage != 0u) free_memory(game, storage);
         } while (vector != first_vector);
     }
     gt_core_holder_destroy(game, self + 0x154u);
     const u32 text = word(game, self + 0x150u);
     const u32 header = text - 0xCu;
     if (header != &g_08D74FD0) {
-        const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (uses <= 0) func_08B8542C(game, header);
+        const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, header);
     }
     return func_08995714(game, self);
 }

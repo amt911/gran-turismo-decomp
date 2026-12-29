@@ -59,8 +59,8 @@ GT_FUNCTION(0x08979C60u, func_08979C60, Void, (Game &game, Ptr<Object_089771F4> 
     GT_LOCAL(u32, converted, 4u);
     GT_LOCAL(u32, name, 8u);
     GT_LOCAL(Object_08A5BAD8, value, 0xCu);
-    func_08A76AAC(game, address_of(name), &g_08CF6ED8);
-    func_08A76AA0(game, address_of(value));
+    Holder_copy_2(game, address_of(name), &g_08CF6ED8);
+    Holder_make_empty(game, address_of(value));
     view_slot = func_08977260(game, pointer_cast<Object_08977260>(self));
     func_089AB244(game, &converted, address_of(view_slot));
     gt_core_holder_reset(game, &value, converted);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x089A4EFCu, func_089A4EFC, Void, (Game &game, Ptr<Object_089A41A8> 
         }
         if (insert) {
             const u32 entry = frame.at(0xCu);  // {key string, weak pointer}
-            func_08B88F44(game, entry, key);
+            String_copy(game, entry, key);
             put(game, entry + 4u, 0u);
             node = func_08BF70B4(game, map, node, entry);
             const u32 pending = word(game, entry + 4u);

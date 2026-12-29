@@ -20,8 +20,8 @@ void release_string(Game &game, u32 slot, u32 scratch) {
     const u32 data = word(game, slot);
     const u32 header = data - 0x0Cu;
     if (header == kEmptyHeader) return;
-    const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
-    if (static_cast<s32>(count) <= 0) func_08B8542C(game, header);
+    const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
+    if (static_cast<s32>(count) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08A7FBE8u, Module_getModulePath, Word, (Game &game, u32 destinatio
     const Ptr<Object_08808D54> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A7F8E8(game, &built, object, 0u, text_08CB14B4);
-    func_08A6D2D4(game, &copy, &built);
+    StringObject_make(game, &copy, &built);
     if (destination != address_of(copy)) gt_core_holder_reset(game, destination, copy);
     gt_core_holder_destroy(game, &copy);
     release_string(game, address_of(built), frame.at(0u));

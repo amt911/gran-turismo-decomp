@@ -71,7 +71,7 @@ static u32 access_property_353(Game &game, u32 result_holder, u32 source, u32 ac
     }
     if (mode != 1u) return 1u;
     func_089E5E50(game, address_of(holder), source);
-    func_08A76ABC(game, address_of(value), text);
+    Holder_copy_3(game, address_of(value), text);
     const u32 held = holder;
     if (held == 0u) gt_core_null_object_check(game);
     call_address(game, store, {held, address_of(value)});
@@ -85,7 +85,7 @@ static u32 rebuild_child_353(Game &game, u32 self, u32 name, u32 create, u32 fir
     GT_FRAME(0x20u);
     const u32 label = frame.at(0x4u);
     const u32 method = word(game, word(game, self) + 0x108u);
-    func_08B85EB8(game, label, name, frame.at(0x1u));
+    String_from_text(game, label, name, frame.at(0x1u));
     call_pointer(game, method, {self, label});
     const u32 text = word(game, label);
     release_string_353(game.rt, game.ctx, text, frame.at(0x0u));
@@ -121,7 +121,7 @@ GT_FUNCTION(0x089ECE50u, func_089ECE50, Void, (Game &game, Ptr<Object_089EC798> 
     func_08C0A850(game, self->f14, self->f18);
     const u32 begin = self->f14;
     if (begin != 0u) {
-        func_08A5BC54(game, begin);
+        free_memory(game, begin);
         gt_core_holder_destroy(game, address_of(self->f10));
     } else {
         gt_core_holder_destroy(game, address_of(self->f10));
@@ -130,12 +130,12 @@ GT_FUNCTION(0x089ECE50u, func_089ECE50, Void, (Game &game, Ptr<Object_089EC798> 
     const u32 text = self->f4;
     const u32 block = text - 0xCu;
     if (block == kEmptyStringBlock_353) {
-        func_08B64654(game, self);
-    } else if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) > 0) {
-        func_08B64654(game, self);
+        operator_delete(game, self);
+    } else if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) {
+        operator_delete(game, self);
     } else {
-        func_08B8542C(game, block);
-        func_08B64654(game, self);
+        String_free_block(game, block);
+        operator_delete(game, self);
     }
 }
 
@@ -170,7 +170,7 @@ GT_FUNCTION(0x089EDA30u, func_089EDA30, Void, (Game &game, Ptr<Object_089EDA30> 
 GT_FUNCTION(0x089EFEB4u, func_089EFEB4, Void, (Game &game, Ptr<Object_089EFEB4> object, Ptr<u32> a1)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, built, 0u);
-    func_08B855E0(game, address_of(object->f238), a1);
+    String_assign(game, address_of(object->f238), a1);
     func_089E4C14(game, &built, &g_08CF6ED8);
     const u32 holder = object + 0x240u;
     if (holder != address_of(built)) gt_core_holder_reset(game, holder, built);
@@ -216,7 +216,7 @@ GT_FUNCTION(0x089F10A0u, func_089F10A0, Word, (Game &game, Ptr<Object_089F0C90> 
     func_08B856B0(game, self->f20, self->f24, frame.at(0x0u));
     const u32 begin = self->f20;
     if (begin != 0u) {
-        func_08A5BC54(game, begin);
+        free_memory(game, begin);
         gt_core_holder_destroy(game, address_of(self->f1C));
     } else {
         gt_core_holder_destroy(game, address_of(self->f1C));

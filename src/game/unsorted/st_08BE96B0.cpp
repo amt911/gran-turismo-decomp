@@ -26,7 +26,7 @@ GT_FUNCTION(0x08BEDE74u, func_08BEDE74, Void, (Game &game, Ptr<Object_089FD5AC> 
     for (;;) {
         const Ptr<Object_08BEDE24_1> following = node->f0;
         if (func_089FD6E0(game, key, node->f8) != 0u) {
-            const u32 created = func_08A5BC20(game, 0xCu, 4u);
+            const u32 created = allocate_memory(game, 0xCu, 4u);
             if (created + 8u != 0u) func_089FDAC8(game, created + 8u, address_of(node->f8));
             func_08B5C078(game, pointer_cast<Object_089613A8>(Ptr<Object_08BEDE74_created>(created)), extra);
             func_08BEDE24(game, list, node);

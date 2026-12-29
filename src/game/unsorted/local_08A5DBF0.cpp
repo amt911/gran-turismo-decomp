@@ -85,7 +85,7 @@ GT_FUNCTION(0x08A5DBF0u, func_08A5DBF0, Word, (Game &game, Ptr<Object_08A5D750> 
 
 // Constructor: builds the base at 0x08A725A0, sets vtable 0x08CD3A18, forwards a2 to the member at +0x14.
 GT_FUNCTION(0x08A74468u, func_08A74468, Word, (Game &game, u32 self, u32 first, u32 second)) {
-    return ctor_member_tail(game, self, first, methods_08CD3A18, with_words<func_08A725A0>, with_words<func_08A76ABC>, second);
+    return ctor_member_tail(game, self, first, methods_08CD3A18, with_words<func_08A725A0>, with_words<Holder_copy_3>, second);
 }
 
 // Constructor: builds the base at 0x08A80214, sets vtable 0x08CD3A58, forwards a2 to the member at +0x14.
@@ -110,12 +110,12 @@ GT_FUNCTION(0x08A82E68u, func_08A82E68, Word, (Game &game, Ptr<Object_08A82AA0> 
 
 // Constructor: builds the base at 0x08A76ACC, sets vtable 0x08CBEF70, forwards a1 to the member at +0x14.
 GT_FUNCTION(0x08A87084u, func_08A87084, Word, (Game &game, u32 self, u32 first)) {
-    return ctor_member_tail(game, self, methods_08CBEF70, with_words<func_08A76ACC>, with_words<func_08A86D10>, first);
+    return ctor_member_tail(game, self, methods_08CBEF70, with_words<SlotObject_construct>, with_words<func_08A86D10>, first);
 }
 
 // Constructor: builds the base at 0x08A76ACC, sets vtable 0x08CB7218, forwards a1 to the member at +0x14.
 GT_FUNCTION(0x08A89F10u, func_08A89F10, Word, (Game &game, u32 self, u32 first)) {
-    return ctor_member_tail(game, self, methods_08CB7218, with_words<func_08A76ACC>, with_words<func_08B88F44>, first);
+    return ctor_member_tail(game, self, methods_08CB7218, with_words<SlotObject_construct>, with_words<String_copy>, first);
 }
 
 // Constructor: builds the base at 0x08A5D5A0, sets vtable 0x08CD43D8, forwards a2 to the member at +0x14.

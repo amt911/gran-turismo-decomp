@@ -146,16 +146,16 @@ GT_FUNCTION(0x08A1D07Cu, func_08A1D07C, Word, (Game &game, Ptr<Object_08A1CB1C> 
 
     request->f30 = word(game, frame.at(0xA0u));
     request->f38 = 0u;
-    func_08B7C830(game, address_of(object->f8.f3C), word(game, frame.at(0x90u)), 0xDu);
-    func_08B7C830(game, address_of(object->f8.f4C), word(game, frame.at(0x94u)), 0x14u);
+    libc_strncpy(game, address_of(object->f8.f3C), word(game, frame.at(0x90u)), 0xDu);
+    libc_strncpy(game, address_of(object->f8.f4C), word(game, frame.at(0x94u)), 0x14u);
     request->f60 = field_60;
-    func_08B7C830(game, address_of(object->f8.f64), third_name, 0xDu);
+    libc_strncpy(game, address_of(object->f8.f64), third_name, 0xDu);
     request->f74 = count;
     request->f7C = extra;
     request->f78 = extra;
-    func_08B7C830(game, address_of(object->f8.f80), title, 0x80u);
-    func_08B7C830(game, address_of(object->f8.f100), path, 0x80u);
-    func_08B7C830(game, address_of(object->f8.f180), word(game, frame.at(0x98u)), 0x400u);
+    libc_strncpy(game, address_of(object->f8.f80), title, 0x80u);
+    libc_strncpy(game, address_of(object->f8.f100), path, 0x80u);
+    libc_strncpy(game, address_of(object->f8.f180), word(game, frame.at(0x98u)), 0x400u);
 
     request->f580 = word(game, frame.at(0x9Cu));
     request->f581 = 6u;
@@ -195,8 +195,8 @@ GT_FUNCTION(0x08A1D07Cu, func_08A1D07C, Word, (Game &game, Ptr<Object_08A1CB1C> 
     request->f5D0 = frame.at(0x14u);
     request->f5D4 = frame.at(0x44u);
     for (u32 offset = 0x28u; offset <= 0x40u; offset += 4u) put(game, frame.at(offset), 0u);
-    func_08B7C830(game, frame.at(0x44u), word(game, frame.at(0x90u)), 0xDu);
-    func_08B7C830(game, frame.at(0x54u), word(game, frame.at(0x94u)), 0x14u);
+    libc_strncpy(game, frame.at(0x44u), word(game, frame.at(0x90u)), 0xDu);
+    libc_strncpy(game, frame.at(0x54u), word(game, frame.at(0x94u)), 0x14u);
     request->f5D8 = frame.at(0x28u);
     func_08ACB5B4(game, object, request);
     while (func_08ACB1BC(game, object) != 0u) {

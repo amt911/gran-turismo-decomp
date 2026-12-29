@@ -88,7 +88,7 @@ GT_FUNCTION(0x088C35F0u, func_088C35F0, Word, (Game &game, u32 key, u32 priority
         if (initialised != 0) {
             return static_cast<u32>(initialised);
         }
-        if ((result = static_cast<u32>(func_08B6441C(game, guard))) == 0u) return result;
+        if ((result = static_cast<u32>(cxa_guard_acquire(game, guard))) == 0u) return result;
         const Ptr<Object_088C35F0_record> record = pointer_cast<Object_088C35F0_record>(&g_08D75F5C);
         const u32 buffer = &g_08D75F68;
         record->f18 = 0x1001u;
@@ -101,9 +101,9 @@ GT_FUNCTION(0x088C35F0u, func_088C35F0, Word, (Game &game, u32 key, u32 priority
         record->f20 = 0u;
         record->f24 = 0u;
         record->f0 = 0u;
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
-    return func_08B77B1C(game, 0x088C3548u);
+    return libc_atexit(game, 0x088C3548u);
 }
 
 // Calls virtual +8 of `object` (a0) on a frame query built from (f12, f14, -f13) and the two words at a1; stores the flag byte

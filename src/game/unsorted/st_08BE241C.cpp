@@ -56,8 +56,8 @@ GT_FUNCTION(0x08BE241Cu, func_08BE241C, Void, (Game &game, Ptr<Object_08BE079C_2
     const u32 text = object->f50.f0;
     const u32 header = text - 0xCu;
       // the header of the shared empty string, which is never released
-    if (header != data_08D75298 && signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-        func_08B93554(game, header);
+    if (header != data_08D75298 && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        free_memory_3(game, header);
     }
     release_block(game, object->f4C);
     release_block(game, object->f44);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08BE241Cu, func_08BE241C, Void, (Game &game, Ptr<Object_08BE079C_2
     const u32 weak_block = object->f24;
     if (weak_block != 0u && count_down(game, weak_block + 8u)) call_virtual(game, weak_block, 0xCu, {weak_block});
     object->f0 = pointer_cast<Object_08BE068C_table>(methods_08CC3000);
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Takes a node of at least `size` bytes (rounded up to `alignment`) with an aligned start from the list at list+4,
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08BE46A8u, func_08BE46A8, Void, (Game &game, Ptr<Object_08BE41B0> 
         func_08B2C3BC(game, address_of(Ptr<Object_08BE45C4>(record)->f8));
         release_block(game, Ptr<Object_08BE45C4>(record)->f4);
     }
-    func_08B64654(game, record);
+    operator_delete(game, record);
 }
 
 // Fills `count` 0x30-byte records at `destination` with copies of the one record at `source`, with vtable 0x08CCDE00.
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08BE72E0u, func_08BE72E0, Void, (Game &game, Ptr<Object_08A0C0A4> 
         object->f0 = methods_08CC6CE0;
         func_08965A3C(game, pointer_cast<Object_08965984>(object));
     }
-    func_08A5BC54(game, object);
+    free_memory(game, object);
 }
 
 // Forwards to virtual slot 0x38 of the object as (object, a1, data, count - 1, data + 4), from a2 = count, a3 = data.

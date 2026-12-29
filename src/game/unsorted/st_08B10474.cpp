@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B10E58u, func_08B10E58, Void, (Game &game, Ptr<Object_08B10E58> 
     {
         GT_FRAME(0x10u);
         if (g_08D47494 == 0u) return;
-        func_08B34888(game, table);
+        RecursiveLock_acquire(game, table);
         Ptr<Object_08B10E58_node> node = list->f4;
         const s32 key = signed_of(object->f4.fC[0u]);
         Ptr<Object_08B10E58_compared> compared = list;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B10E58u, func_08B10E58, Void, (Game &game, Ptr<Object_08B10E58> 
         }
         func_08B1FC10(game, pointer_cast<Object_08B1FC10>(list), pointer_cast<Object_0886B5A4>(node), address_of(object->f4));
     }
-    func_08B34B24(game, table);
+    RecursiveLock_release(game, table);
 }
 
 // Constructor of the object at a0: vtable 0x08CD7CA8, the members at +4, +0x14, +0x40, +0x4C, +0x58 and +0x64 initialised,
@@ -96,11 +96,11 @@ GT_FUNCTION(0x08B118A4u, func_08B118A4, Word, (Game &game, Ptr<Object_08B11830> 
     object->f0 = methods_08CD7CA8;
     func_08C4C88C(game, address_of(object->f4), object);
     object->f4.fC[0u] = 0u;
-    func_08B28D34(game, object + 0x14u);
+    RecursiveLock_reset(game, object + 0x14u);
     func_08C4C82C(game, object + 0x40u);
     func_08C4C82C(game, object + 0x4Cu);
     func_08C4C82C(game, object + 0x58u);
-    const u32 result = func_08B28D34(game, address_of(object->f64));
+    const u32 result = RecursiveLock_reset(game, address_of(object->f64));
     put8(game, object + 0x9Cu, 0u);
     object->f64.f2C.f0 = 0u;
     object->f64.f2C.f4 = 0u;
@@ -116,8 +116,8 @@ GT_FUNCTION(0x08B11D7Cu, func_08B11D7C, Void, (Game &game, Ptr<Object_08B0CE24> 
         object->f0 = methods_08CD7D60;
         put(game, object + 0xA0u, methods_08CD7E40);
         func_08B2B910(game, object + 0x280u);
-        func_08B28DC4(game, object + 0x1E0u);
-        func_08B28DC4(game, object + 0x1B8u);
+        LightMutex_delete_mutex(game, object + 0x1E0u);
+        LightMutex_delete_mutex(game, object + 0x1B8u);
         func_08B0CEB4(game, object + 0xA0u);
     }
     func_08B11918(game, pointer_cast<Object_08B11830>(object));
@@ -130,12 +130,12 @@ GT_FUNCTION(0x08B11DD8u, func_08B11DD8, Void, (Game &game, Ptr<Object_08B0CE24> 
         object->f0 = methods_08CD7D60;
         put(game, object + 0xA0u, methods_08CD7E40);
         func_08B2B910(game, object + 0x280u);
-        func_08B28DC4(game, object + 0x1E0u);
-        func_08B28DC4(game, object + 0x1B8u);
+        LightMutex_delete_mutex(game, object + 0x1E0u);
+        LightMutex_delete_mutex(game, object + 0x1B8u);
         func_08B0CEB4(game, object + 0xA0u);
         func_08B11918(game, pointer_cast<Object_08B11830>(object));
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Copies the string of the object's (a0) virtual +0x9C result to the destination (a2) if it is shorter than the limit (a3);

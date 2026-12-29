@@ -101,7 +101,7 @@ GT_FUNCTION(0x08BE75C4u, func_08BE75C4, Word, (Game &game, Ptr<Object_0899BB20> 
     const Ptr<Object_089E8408_current> range = address_of(self->f2C);
     func_08B856B0(game, range->f0[0u], range->f0[1u], frame.at(0u));
     const Ptr<Object_08BF0C9C_1> begin = range->f0[0u];
-    if (begin != 0u) func_08A5BC54(game, begin);
+    if (begin != 0u) free_memory(game, begin);
     return func_08974124(game, pointer_cast<Object_08973B94>(self));
 }
 

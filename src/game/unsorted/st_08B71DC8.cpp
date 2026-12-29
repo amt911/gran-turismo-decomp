@@ -172,7 +172,7 @@ GT_FUNCTION(0x08B77524u, func_08B77524, Word, (Game &game, u32 code, u32 value, 
 
 // Appends `value` to the thread record's block list with interrupts suspended; a full block (0x20 entries) gets a new
 // one in front. Returns 0, or -1 when the new block cannot be allocated.
-GT_FUNCTION(0x08B77B1Cu, func_08B77B1C, Word, (Game &game, u32 value)) {
+GT_FUNCTION(0x08B77B1Cu, libc_atexit, Word, (Game &game, u32 value)) {
     GT_FRAME(0x20u);
     u32 interrupts = platform::cpu_suspend_intr(game);
     const Ptr<Object_08B77B1C_record> record = func_08B79E68(game);

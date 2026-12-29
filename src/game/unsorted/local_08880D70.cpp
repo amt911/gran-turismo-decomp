@@ -101,7 +101,7 @@ GT_FUNCTION(0x08880D70u, func_08880D70, Word, (Game &game, Ptr<Object_08880D70> 
     // The two temporaries' own references go away.
     release_shared(game, word(game, frame.at(0x1Cu)));
     release_shared(game, word(game, frame.at(0x14u)));
-    const Ptr<Object_088FBC1C> object = static_cast<u32>(func_08B62344(game, 0x18u));
+    const Ptr<Object_088FBC1C> object = static_cast<u32>(operator_new(game, 0x18u));
     object->f0 = pointer_cast<Object_08BA4DC8_table>(methods_08CC4200);
     object->fC = methods_08CC4264;
     object->f8 = methods_08CC4250;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08880D70u, func_08880D70, Word, (Game &game, Ptr<Object_08880D70> 
     object->f10 = 0u;
     object->f14 = 0u;
     local_0 = object;
-    const Ptr<Object_08BA4DC8> control = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08BA4DC8> control = static_cast<u32>(operator_new(game, 0x10u));
     control->f0 = methods_08CC13A8;
     control->f4 = 1u;
     control->fC = object;

@@ -42,7 +42,7 @@ GT_FUNCTION(0x089FC944u, func_089FC944, Word, (Game &game, u32 initialize, u32 p
     GT_FRAME(0x20u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08A92114(game, &g_08CF5B74, text_08CA8720, 0x6Cu, 0x089FC8D0u, 0x089FD2B4u, 0x089FC8F4u);
+    ClassRecord_enlist(game, &g_08CF5B74, text_08CA8720, 0x6Cu, 0x089FC8D0u, 0x089FD2B4u, 0x089FC8F4u);
     func_0897D534(game, &g_08CF5B64, text_08CA8720, 0x089FD478u, 0x089FD434u);
     return register_constant_080(game, 0x08C0ECD0u, data_08CF5B90, text_08CA8730, frame.at(0u), &g_08CF5B64, method_08C8DAFC);
 }
@@ -52,7 +52,7 @@ GT_FUNCTION(0x089FE61Cu, func_089FE61C, Word, (Game &game, u32 initialize, u32 p
     GT_FRAME(0x20u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08A92114(game, &g_08CF5BF4, text_08CA88BC, 0x140u, 0x089FE428u, 0x089FEAD8u, 0x089FE44Cu);
+    ClassRecord_enlist(game, &g_08CF5BF4, text_08CA88BC, 0x140u, 0x089FE428u, 0x089FEAD8u, 0x089FE44Cu);
     func_0897D534(game, &g_08CF5BE4, text_08CA88BC, 0x089FEC9Cu, 0x089FEC58u);
     register_constant_080(game, 0x08C0EE7Cu, data_08CF5C20, text_08CA88C4, frame.at(8u), &g_08CF5BE4, method_08C8DB44);
     return register_constant_080(game, 0x08C0EE7Cu, data_08CF5C10, text_08CA88D0, frame.at(0u), &g_08CF5BE4, method_08C8DB3C);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x089FF260u, func_089FF260, Word, (Game &game, u32 initialize, u32 p
     GT_FRAME(0x30u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08A92114(game, &g_08CF5C5C, text_08CA89B0, 0x9Cu, 0x089FF13Cu, 0x08A001C8u, 0x089FF160u);
+    ClassRecord_enlist(game, &g_08CF5C5C, text_08CA89B0, 0x9Cu, 0x089FF13Cu, 0x08A001C8u, 0x089FF160u);
     func_0897D534(game, &g_08CF5C4C, text_08CA89B0, 0x089FFFF0u, 0x089FFFACu);
     register_constant_080(game, 0x08C0EF64u, data_08CF5C98, text_08CA89C0, frame.at(0x10u), &g_08CF5C4C, method_08C8DB6C);
     register_constant_080(game, 0x08C0EF64u, data_08CF5C88, text_08CA89CC, frame.at(8u), &g_08CF5C4C, method_08C8DB64);
@@ -96,9 +96,9 @@ GT_FUNCTION(0x08A1F5D4u, MAX_LAPTIME1000_LoadLatinFont, Void, (Game &game, u32 o
         const u32 pointer = local_C;
         const u32 block = pointer - 0xCu;
         if (block == &g_08D74FD0) return;
-        const u32 freed = func_08B60804(game, pointer - 4u, 0xFFFFFFFFu);
+        const u32 freed = exchange_and_add(game, pointer - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(freed) > 0) return;
-        func_08B8542C(game, block);
+        String_free_block(game, block);
         return;
     }
     if (which != 2u) return;
@@ -112,15 +112,15 @@ GT_FUNCTION(0x08A1F5D4u, MAX_LAPTIME1000_LoadLatinFont, Void, (Game &game, u32 o
     u32 pointer = word(game, frame.at(0x10u));
     u32 last = &g_08D74FD0;
     if (pointer - 0xCu != &g_08D74FD0) {
-        last = func_08B60804(game, pointer - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(last) <= 0) func_08B8542C(game, pointer - 0xCu);
+        last = exchange_and_add(game, pointer - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(last) <= 0) String_free_block(game, pointer - 0xCu);
     }
     pointer = local_C;
     const u32 block = pointer - 0xCu;
     if (block == &g_08D74FD0) return;
-    const u32 freed = func_08B60804(game, pointer - 4u, 0xFFFFFFFFu);
+    const u32 freed = exchange_and_add(game, pointer - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(freed) > 0) return;
-    func_08B8542C(game, block);
+    String_free_block(game, block);
 }
 
 } // namespace gt::game

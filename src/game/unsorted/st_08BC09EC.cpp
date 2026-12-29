@@ -95,7 +95,7 @@ GT_FUNCTION(0x08BC09ECu, func_08BC09EC, Void, (Game &game, Ptr<Object_08BC09EC> 
     }
     const Ptr<Object_08BC08E4> begin = vector->f0;
     const u32 count = static_cast<u32>(signed_of(end - begin) >> 3);
-    if (count == 0x1FFFFFFFu) func_08B5ADDC(game, text_08CA0DDC);
+    if (count == 0x1FFFFFFFu) throw_length_error(game, text_08CA0DDC);
     u32 slots;
     if (count == 0u) {
         slots = 1u;

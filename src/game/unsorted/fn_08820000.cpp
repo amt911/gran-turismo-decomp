@@ -52,7 +52,7 @@ GT_FUNCTION(0x08820794u, func_08820794, Void, (Game &game, u32 result, u32 level
     const u32 count_object = value_at(2u);
     const u32 count = call_virtual(game, count_object, 0x3Cu, {count_object}).v0;
     GT_LOCAL(u32, list, 4u);
-    func_08A98C1C(game, &list, count);
+    ArrayObject_make(game, &list, count);
     const float span = static_cast<float>(static_cast<s32>(high->fC - low->fC + 1u));
     GT_LOCAL(u32, text, 0u);
     for (u32 i = 0u; static_cast<s32>(count) > 0 && i != count; ++i) {
@@ -220,7 +220,7 @@ GT_FUNCTION(0x0882160Cu, adhoc_init_01D3BC_sortLabelList, Void, (Game &game, u32
 // vector, copied twice by value through func_08B8A654 as the original does) is assigned in place (func_08B8AD88). The
 // table is sorted (func_08B8BF44 with depth 2 x floor(log2 n), then func_08B8B33C), copied (func_08B8AF08) and given to
 // func_08A983E8's result by func_08B8A8A8 with a flag: count 1, or args[1]->slot 0x3C. Each temporary vector is
-// destroyed (func_08B8A644 / func_08B8A9E0) and freed (func_08A5BC54) where the original does it. Count <= 0 does nothing.
+// destroyed (func_08B8A644 / func_08B8A9E0) and freed (free_memory) where the original does it. Count <= 0 does nothing.
 GT_FUNCTION(0x08821C4Cu, adhoc_init_01D3BC_sortCarCodeListByName, Void, (Game &game, u32, u32 count, Ptr<Object_0881E0AC_3> args)) {
     GT_FRAME(0x140u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08821C4Cu, adhoc_init_01D3BC_sortCarCodeListByName, Void, (Game &g
         call_address(game, destroy, {slot->f0, slot->f4, tag});
         const u32 begin = slot->f0;
         if (begin != 0u)
-            func_08A5BC54(game, begin);
+            free_memory(game, begin);
     };
     // a copy of the vector at `from` into `to` (elements of `mask`-aligned size) through `copier`; the range is read
     // once for the size and again after the allocation for the copy
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08821C4Cu, adhoc_init_01D3BC_sortCarCodeListByName, Void, (Game &g
         to->f0 = 0u;
         to->f4 = 0u;
         to->f8 = 0u;
-        const u32 block = func_08A5BC20(game, bytes, 4u);
+        const u32 block = allocate_memory(game, bytes, 4u);
         to->f8 = block + bytes;
         to->f0 = block;
         to->f4 = block;
@@ -260,7 +260,7 @@ GT_FUNCTION(0x08821C4Cu, adhoc_init_01D3BC_sortCarCodeListByName, Void, (Game &g
     table->f0 = 0u;
     table->f4 = 0u;
     table->f8 = 0u;
-    const Ptr<Object_08B8B33C_1> block = func_08A5BC20(game, table_bytes, 4u);
+    const Ptr<Object_08B8B33C_1> block = allocate_memory(game, table_bytes, 4u);
     table->f8 = block + table_bytes;
     put(game, at(0x48u), 0u);
     put(game, at(0x4Cu), 0u);
@@ -377,7 +377,7 @@ GT_FUNCTION(0x08823BBCu, func_08823BBC, Void, (Game &game, Ptr<Object_08823BBC> 
         u32 name;
         u32 value_slot;   // what func_08A535A4 receives
         u32 inner_slot;   // typed: the type symbol; boxed: the plain value inside
-        u32 object_slot;  // the new object's pointer, handed to func_08A52AB0
+        u32 object_slot;  // the new object's pointer, handed to Holder_copy_6
         u32 type;
         u32 vtable;
         u32 flags;
@@ -406,25 +406,25 @@ GT_FUNCTION(0x08823BBCu, func_08823BBC, Void, (Game &game, Ptr<Object_08823BBC> 
     GT_FRAME(0x120u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
     const Ptr<u32> handle = sp(0xE8u);
-    func_08A69B3C(game, sp(0x40u), text_08C9997C);
-    const Ptr<Object_08A530B8> made = func_08A5BC20(game, 0x5Cu, 4u);
+    Symbol_from_text(game, sp(0x40u), text_08C9997C);
+    const Ptr<Object_08A530B8> made = allocate_memory(game, 0x5Cu, 4u);
     func_08A54F3C(game, made, sp(0x40u), 0x14Cu);
     put(game, sp(0x44u), made);
-    func_08A52AB0(game, handle, sp(0x44u));
-    func_08A69D68(game, sp(0x40u));
+    Holder_copy_6(game, handle, sp(0x44u));
+    Symbol_release(game, sp(0x40u));
     for (const Attribute &attribute : kAttributes) {
         const Ptr<Object_0881B068> target = *handle;
         if (target == 0u) gt_core_null_object_check(game);
-        func_08A69B3C(game, sp(attribute.name_slot), attribute.name);
+        Symbol_from_text(game, sp(attribute.name_slot), attribute.name);
         switch (attribute.kind) {
         case Kind::kTyped: {
-            const Ptr<Object_08A52660> object = func_08A5BC20(game, 0x38u, 4u);
-            func_08A69B3C(game, sp(attribute.inner_slot), attribute.type);
+            const Ptr<Object_08A52660> object = allocate_memory(game, 0x38u, 4u);
+            Symbol_from_text(game, sp(attribute.inner_slot), attribute.type);
             func_08A52660(game, object, sp(attribute.inner_slot));
-            func_08A69D68(game, sp(attribute.inner_slot));
+            Symbol_release(game, sp(attribute.inner_slot));
             object->f0 = attribute.vtable;
             put(game, sp(attribute.object_slot), object);
-            func_08A52AB0(game, sp(attribute.value_slot), sp(attribute.object_slot));
+            Holder_copy_6(game, sp(attribute.value_slot), sp(attribute.object_slot));
             break;
         }
         case Kind::kValue:
@@ -432,17 +432,17 @@ GT_FUNCTION(0x08823BBCu, func_08823BBC, Void, (Game &game, Ptr<Object_08823BBC> 
             break;
         case Kind::kBoxed: {
             func_08B8C1E4(game, sp(attribute.inner_slot));
-            const Ptr<Object_08A56884> object = func_08A5BC20(game, 0x44u, 4u);
+            const Ptr<Object_08A56884> object = allocate_memory(game, 0x44u, 4u);
             func_08A5B70C(game, object, sp(attribute.inner_slot), 0xAu);
             put(game, sp(attribute.object_slot), object);
-            func_08A52AB0(game, sp(attribute.value_slot), sp(attribute.object_slot));
+            Holder_copy_6(game, sp(attribute.value_slot), sp(attribute.object_slot));
             break;
         }
         }
         func_08A535A4(game, target, sp(attribute.name_slot), sp(attribute.value_slot), 0xFFFFFFFFu, attribute.flags);
         gt_core_holder_destroy(game, sp(attribute.value_slot));
         if (attribute.kind == Kind::kBoxed) gt_core_holder_destroy(game, sp(attribute.inner_slot));
-        func_08A69D68(game, sp(attribute.name_slot));
+        Symbol_release(game, sp(attribute.name_slot));
     }
     const Ptr<Object_08808D54> owner = holder->f0;
     if (owner == 0u) gt_core_null_object_check(game);

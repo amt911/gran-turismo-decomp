@@ -59,7 +59,7 @@ u32 stream_extract(Game &game, u32 stream, u32 value, u32 slot) {
     const u32 state = local_4[0];
     if (state != 0u) {
         const u32 target_stream = stream + word(game, word(game, stream) - 0xCu);
-        func_08C54CFC(game, target_stream, word(game, target_stream + 0x14u) | state);
+        Ios_clear(game, target_stream, word(game, target_stream + 0x14u) | state);
     }
     return stream;
 }
@@ -69,10 +69,10 @@ u32 tree_insert(Game &game, u32 tree, u32 force, u32 parent, u32 key, u32 copy) 
     const u32 header = tree + 4u;
     u32 left = 1u;
     if (force == 0u && parent != header) left = word(game, key) < word(game, parent + 0x10u) ? 1u : 0u;
-    const u32 node = func_08A5BC20(game, 0x18u, 4u);
+    const u32 node = allocate_memory(game, 0x18u, 4u);
     const u32 payload = node + 0x10u;
     if (payload != 0u) {
-        func_08A6972C(game, payload, key);
+        Symbol_copy(game, payload, key);
         call_address(game, copy, {node + 0x14u, key + 4u});
     }
     func_08B5F2B8(game, left, node, parent, header);
@@ -115,7 +115,7 @@ u32 release_string(Game &game, u32 text, u32 empty, u32 release, u32 block) {
     if (rep == empty) {
         return empty;
     }
-    if (static_cast<s32>((result = func_08B60804(game, text - 4u, 0xFFFFFFFFu))) <= 0) return call_address(game, release, {rep, block}).v0;
+    if (static_cast<s32>((result = exchange_and_add(game, text - 4u, 0xFFFFFFFFu))) <= 0) return call_address(game, release, {rep, block}).v0;
     return result;
 }
 

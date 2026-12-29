@@ -56,12 +56,12 @@ GT_FUNCTION(0x08A6B418u, func_08A6B418, Void, (Game &game, Ptr<Object_08A6ACEC> 
     const u32 link = self->f1C;
     const u32 node = link - 0xCu;
     if (node != &g_08D74FD0) {
-        if (signed_of(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, node);
+        if (signed_of(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, node);
         }
     }
     func_08A72308(game, pointer_cast<Object_08A71A2C>(self));
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Builds a temporary string and holder from `name` (a1) and calls the virtual +0x98 method of *this (a0) with the
@@ -73,8 +73,8 @@ GT_FUNCTION(0x08A6BE64u, func_08A6BE64, Word, (Game &game, Ptr<Object_08A6BE64> 
     const Ptr<Object_08A6BE64_object> object = self->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 function = object->f0->f98;
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
-    func_08A6D2D4(game, &holder, &text);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
+    StringObject_make(game, &holder, &text);
     const u32 result = call_address(game, function, {object, address_of(holder)}).v0;
     gt_core_holder_destroy(game, &holder);
     release_text_373(game.rt, game.ctx, text, frame.at(0u));
@@ -150,13 +150,13 @@ GT_FUNCTION(0x08A70940u, func_08A70940, Void, (Game &game, Ptr<Object_08A70940> 
     const u32 link = self->f18;
     const u32 node = link - 0xCu;
     if (node != &g_08D74FD0) {
-        if (signed_of(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, node);
+        if (signed_of(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, node);
         }
     }
     gt_core_holder_destroy(game, address_of(self->f14));
-    func_08A780B0(game, pointer_cast<Object_0881C378>(self));
-    func_08A5BC54(game, self);
+    SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
+    free_memory(game, self);
 }
 
 // Sets vtable 0x08CCD860, unlinks the node at self+0x18 (unless the list head 0x08D74FD0), destroys self+0x14 and runs
@@ -167,12 +167,12 @@ GT_FUNCTION(0x08A709CCu, func_08A709CC, Word, (Game &game, Ptr<Object_08A70940> 
     const u32 node = link - 0xCu;
     self->f0 = methods_08CCD860;
     if (node != &g_08D74FD0) {
-        if (signed_of(func_08B60804(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, node);
+        if (signed_of(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, node);
         }
     }
     gt_core_holder_destroy(game, address_of(self->f14));
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // Calls virtual +0x11C on the object at self+0x14 when set, resets that slot to 0x08A71E18(sp, 0x08CF6ED8) and drops the
@@ -222,10 +222,10 @@ GT_FUNCTION(0x08A7161Cu, func_08A7161C, Void, (Game &game, Ptr<Object_08A7161C> 
     self->f0 = methods_08CCD748;
     func_08C249F8(game, self->f18, self->f1C);
     const u32 first = self->f18;
-    if (first != 0u) func_08A5BC54(game, first);
+    if (first != 0u) free_memory(game, first);
     gt_core_holder_destroy(game, address_of(self->f14));
-    func_08A780B0(game, pointer_cast<Object_0881C378>(self));
-    func_08A5BC54(game, self);
+    SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
+    free_memory(game, self);
 }
 
 } // namespace gt::game

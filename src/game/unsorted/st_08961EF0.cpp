@@ -114,7 +114,7 @@ GT_FUNCTION(0x08962918u, func_08962918, Void, (Game &game, Ptr<Object_08962918> 
     const Ptr<Object_08BE3F0C> member = address_of(object->f8);
     func_08BE3FB4(game, member, object->f0, value);
     object->f8.fC.f28.f0 = func_08BE3B38(game, pointer_cast<Object_08BE3B38>(member), 0x80u);
-    func_08B28D34(game, object + 0x40u);
+    RecursiveLock_reset(game, object + 0x40u);
 }
 
 // Property accessor of the integer global at 0x08CF38F4: mode 0 stores it as a new integer object into the holder `out`,
@@ -153,7 +153,7 @@ GT_FUNCTION(0x0896545Cu, func_0896545C, Word, (Game &game, Ptr<Object_0896545C> 
 GT_FUNCTION(0x089655B4u, func_089655B4, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, frame.at(4u), text_08CA2498, frame.at(1u));
+    String_from_text(game, frame.at(4u), text_08CA2498, frame.at(1u));
     call_pointer(game, method, {object, frame.at(4u)});
     release_string_340(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
     const Ptr<Object_08808D54> current = func_089B9E60(game);

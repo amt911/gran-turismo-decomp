@@ -32,8 +32,8 @@ void drop_string_reference(Game &game, Frame &frame, u32 data) {
     constexpr u32 kEmptyStreamText = &g_08D74FD0;
     const u32 representation = data - 0xCu;
     if (representation == kEmptyStreamText) return;
-    const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-    if (remaining <= 0) func_08B8542C(game, representation);
+    const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+    if (remaining <= 0) String_free_block(game, representation);
 }
 
 // Formats `count` and `argument` through 0x0883B820 and the format string `format` (0x08B3767C: buffer, 0x100 bytes) into a string slot,
@@ -47,8 +47,8 @@ void format_into_string(Game &game, u32 out, u32 count, u32 argument_value, u32 
     if (static_cast<s32>(count) <= 0) return;
     const u32 value = func_0883B820(game, count, argument_value);
     gt_libc_snprintf(game, buffer, 0x100u, format, value);
-    func_08B85EB8(game, text_slot, buffer, frame.at(1u));
-    func_08A6D2D4(game, result_slot, text_slot);
+    String_from_text(game, text_slot, buffer, frame.at(1u));
+    StringObject_make(game, result_slot, text_slot);
     if (out != result_slot) gt_core_holder_reset(game, out, word(game, result_slot));
     gt_core_holder_destroy(game, result_slot);
     drop_string_reference(game, frame, word(game, text_slot));

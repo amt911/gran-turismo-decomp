@@ -32,8 +32,8 @@ u32 make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 f
     const u32 third_second = word(game, third + 4u);
     const u32 fourth_first = word(game, fourth);
     const u32 fourth_second = word(game, fourth + 4u);
-    func_08A69B3C(game, &temp, text);
-    const u32 object = func_08A5BC20(game, 0x2Cu, 4u);
+    Symbol_from_text(game, &temp, text);
+    const u32 object = allocate_memory(game, 0x2Cu, 4u);
     func_08A98220(game, object, address_of(temp));
     put(game, object, vtable);
     put(game, object + 0x14u, first);
@@ -42,7 +42,7 @@ u32 make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 f
     put(game, object + 0x20u, third_second);
     put(game, object + 0x24u, fourth_first);
     put(game, object + 0x28u, fourth_second);
-    func_08A69D68(game, &temp.f0);
+    Symbol_release(game, &temp.f0);
     local_0 = object;
     func_08A5D414(game, &slot.f0, address_of(local_0));
     func_08A7C5C8(game, self, &slot);
@@ -63,8 +63,8 @@ void make_holder_void(Game &game, u32 self, u32 text, u32 pair_value, u32 third,
     const u32 third_second = word(game, third + 4u);
     const u32 fourth_first = word(game, fourth);
     const u32 fourth_second = word(game, fourth + 4u);
-    func_08A69B3C(game, &temp, text);
-    const u32 object = func_08A5BC20(game, 0x2Cu, 4u);
+    Symbol_from_text(game, &temp, text);
+    const u32 object = allocate_memory(game, 0x2Cu, 4u);
     func_08A98220(game, object, address_of(temp));
     put(game, object, vtable);
     put(game, object + 0x14u, first);
@@ -73,7 +73,7 @@ void make_holder_void(Game &game, u32 self, u32 text, u32 pair_value, u32 third,
     put(game, object + 0x20u, third_second);
     put(game, object + 0x24u, fourth_first);
     put(game, object + 0x28u, fourth_second);
-    func_08A69D68(game, &temp.f0);
+    Symbol_release(game, &temp.f0);
     local_0 = object;
     func_08A5D414(game, &slot.f0, address_of(local_0));
     func_08A7C5C8(game, self, &slot);

@@ -80,10 +80,10 @@ GT_FUNCTION(0x08805CF4u, func_08805CF4, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
         if (*flag == 0) {
-            if (static_cast<u32>(func_08B6441C(game, flag)) != 0u) {
+            if (static_cast<u32>(cxa_guard_acquire(game, flag)) != 0u) {
                 func_08AA3034(game, entry);
-                func_08B64494(game, pointer_cast<Object_08B64494>(flag));
-                func_08B77B1C(game, 0x08805CECu);
+                cxa_guard_release(game, pointer_cast<Object_08B64494>(flag));
+                libc_atexit(game, 0x08805CECu);
             }
         }
     }
@@ -177,12 +177,12 @@ GT_FUNCTION(0x088089D4u, func_088089D4, Void, (Game &game, Ptr<Object_08805D60> 
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, handle_slot, 8u);
     GT_LOCAL(Object_08A69B3C, text, 0u);
-    func_08A69B3C(game, &text, text_08C9802C);
-    const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 0x4u);
+    Symbol_from_text(game, &text, text_08C9802C);
+    const Ptr<Object_08A7D4E4> block = allocate_memory(game, 0x38u, 0x4u);
     func_08A7E914(game, block, &text.f0);
     local_4 = block;
-    func_08A76AB4(game, &handle_slot, address_of(local_4));
-    func_08A69D68(game, &text.f0);
+    Holder_copy(game, &handle_slot, address_of(local_4));
+    Symbol_release(game, &text.f0);
     Ptr<Object_08808D54> handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 created = func_08808518(game);

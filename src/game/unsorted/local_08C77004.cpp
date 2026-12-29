@@ -42,7 +42,7 @@ u32 construct_with_lookup(Game &game, u32 self) {
     put8(game, self + 0x8Cu, 0u);
     for (u32 offset = 0x90u; offset <= 0x9Cu; offset += 4u) put(game, self + offset, 0u);
     put(game, self + 0xA0u, 0u);
-    const u32 index = func_08B5C2B0(game, &g_08D721C8);
+    const u32 index = LocaleId_index_of(game, &g_08D721C8);
     const u32 table = word(game, self + 0x1Cu);
     if (index >= word(game, table + 8u)) {
         return 0u;
@@ -51,7 +51,7 @@ u32 construct_with_lookup(Game &game, u32 self) {
     if (word(game, slot) == 0u) {
         return slot;
     }
-    const u32 index_again = func_08B5C2B0(game, &g_08D721C8);
+    const u32 index_again = LocaleId_index_of(game, &g_08D721C8);
     const u32 value = table_entry(game, self + 0x1Cu, index_again);
     if (value != 0u) {
         put(game, self + 0x90u, value);

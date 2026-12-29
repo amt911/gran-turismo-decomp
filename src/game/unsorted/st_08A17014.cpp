@@ -181,7 +181,7 @@ GT_FUNCTION(0x08A1A8C0u, func_08A1A8C0, Word, (Game &game, Ptr<Object_08A1A8C0> 
         func_08AD023C(game, pointer_cast<Object_08ACFF80>(object));
         object->f0 = methods_08CD0698;
         object->f64 = 0u;
-        func_08B28DCC(game, address_of(object->f68));
+        LightMutex_create(game, address_of(object->f68));
         object->f68.f28.f0 = 0u;
         func_08ABFF0C(game, address_of(object->f44), 1u);
     }

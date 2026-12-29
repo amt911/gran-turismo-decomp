@@ -23,16 +23,16 @@ GT_FUNCTION(0x08A6BBE8u, func_08A6BBE8, Word, (Game &game, Ptr<u32> holder, u32 
     GT_LOCAL(u32, converted, 8u);
     const Ptr<Object_08A8220C> object = *holder;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(0x1u));
-    func_08A6D2D4(game, &converted, &text);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(0x1u));
+    StringObject_make(game, &converted, &text);
     const u32 result = func_08A8220C(game, object, address_of(converted));
     gt_core_holder_destroy(game, &converted);
 
     const u32 characters = text;
     const u32 body = characters - 0xCu;
     if (body != &g_08D74FD0) {  // not the shared empty string
-        const s32 references = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
-        if (references <= 0) func_08B8542C(game, body);
+        const s32 references = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
+        if (references <= 0) String_free_block(game, body);
     }
     return result;
 }

@@ -52,14 +52,14 @@ GT_FUNCTION(0x088D63E8u, func_088D63E8, Void, (Game &game, Ptr<Object_088D63E8> 
     constexpr u32 kStaticVtable = methods_08CC36F8;
     GT_FRAME(0x20u);
 
-    const Ptr<Object_088D63E8_record> record = static_cast<u32>(func_08B62344(game, 0x118u));
+    const Ptr<Object_088D63E8_record> record = static_cast<u32>(operator_new(game, 0x118u));
     func_088EF524(game, address_of(record->f82));
     holder->f0 = record;
     // The function-local static: constructed on first use.
     if (s8_at(game, kGuard) == 0) {
-        if (static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, kGuard)) != 0u) {
             put(game, kStatic, kStaticVtable);
-            func_08B64494(game, kGuard);
+            cxa_guard_release(game, kGuard);
         }
     }
     holder->f4 = kStatic;

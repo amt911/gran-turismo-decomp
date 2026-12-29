@@ -67,20 +67,20 @@ static u32 show_value_text_055(Game &game, u32 object, u32 value, u32 format) {
     if (enabled == 0u) return enabled;
     GT_LOCAL(u32, name, 0xCu);
     GT_LOCAL(Object_08A69B3C, pattern, 8u);
-    func_08A76AA0(game, address_of(name));
-    func_08A69B3C(game, &pattern, format);
+    Holder_make_empty(game, address_of(name));
+    Symbol_from_text(game, &pattern, format);
     func_08A7BFD0(game, object, address_of(name), address_of(pattern));
-    func_08A69D68(game, &pattern.f0);
+    Symbol_release(game, &pattern.f0);
     const u32 found = name;
     if (found != 0u) {
         GT_LOCAL(u32, label, 0x10u);
         GT_LOCAL(Object_08A5BAD8, text, 0x14u);
         GT_LOCAL(u32, formatted, 4u);
         GT_LOCAL(u32, number, 0u);
-        func_08A76AA0(game, address_of(label));
-        func_08A76AA0(game, address_of(text));
+        Holder_make_empty(game, address_of(label));
+        Holder_make_empty(game, address_of(text));
         number = value;
-        func_08A76AAC(game, address_of(formatted), address_of(number));
+        Holder_copy_2(game, address_of(formatted), address_of(number));
         gt_core_holder_reset(game, &text, formatted);
         gt_core_holder_destroy(game, &formatted);
         const u32 target = name;
@@ -192,7 +192,7 @@ GT_FUNCTION(0x089762F4u, func_089762F4, Void, (Game &game, u32 result, Ptr<Objec
     GT_LOCAL(u32, container, 8u);
     GT_LOCAL(u32, first_box, 4u);
     GT_LOCAL(u32, second_box, 0u);
-    func_08A98C1C(game, &container, 2u);
+    ArrayObject_make(game, &container, 2u);
 
     const u32 first_slot = word(game, container + 0x14u);
     adhoc_new_float_object(game, address_of(first_box), pair->f0);
@@ -205,7 +205,7 @@ GT_FUNCTION(0x089762F4u, func_089762F4, Void, (Game &game, u32 result, Ptr<Objec
     if (second_slot != address_of(second_box)) gt_core_holder_reset(game, second_slot, second_box);
     gt_core_holder_destroy(game, &second_box);
 
-    func_08A76ABC(game, result, &container);
+    Holder_copy_3(game, result, &container);
     gt_core_holder_destroy(game, &container);
 }
 

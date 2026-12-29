@@ -30,7 +30,7 @@ void grow_insert_bytes(Game &game, const Frame &frame, const InsertBytesCalls &c
     u32 begin = word(game, vector);
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 1);
     put(game, frame.at(0xCu), size);
-    if (0x7FFFFFFFu - size < count) func_08B5ADDC(game, text_08CA1ABC);
+    if (0x7FFFFFFFu - size < count) throw_length_error(game, text_08CA1ABC);
     const u32 larger = word(game, frame.at(size < count ? 0x10u : 0xCu));
     const u32 sum = size + larger;
     const bool overflow = sum < size;

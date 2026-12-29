@@ -169,10 +169,10 @@ GT_FUNCTION(0x0896D72Cu, func_0896D72C, Void, (Game &game, Ptr<Object_08965B24> 
     const u32 boxed = frame.at(4u);
     GT_LOCAL(u32, array, 8u);
     GT_LOCAL(u32, event, 0xCu);
-    func_08A98C1C(game, &array, 1u);
+    ArrayObject_make(game, &array, 1u);
     const u32 element = word(game, array + 0x14u);
     argument_slot = value;
-    func_08A76AAC(game, boxed, address_of(argument_slot));
+    Holder_copy_2(game, boxed, address_of(argument_slot));
     move_into_054(game.rt, game.ctx, element, boxed);
     func_0899C97C(game, address_of(event), context, value, address_of(object->f24), address_of(array));
     func_0897783C(game, context->f14, &event);
@@ -227,7 +227,7 @@ GT_FUNCTION(0x0896E614u, func_0896E614, Word, (Game &game, u32 out, Ptr<Object_0
     if (mode == 0u) {
         const Ptr<Object_08808D54> object = checked_054(game.rt, game.ctx, current, object_name);
         func_08966B20(game, object, frame.at(0x14u), &local_18, &local_1C, &local_20);
-        func_08A98C1C(game, &array, 4u);
+        ArrayObject_make(game, &array, 4u);
         for (u32 i = 0u; i < 4u; ++i) {
             const u32 number = frame.at(0xCu - i * 4u);
             const u32 value = word(game, frame.at(0x14u + i * 4u));
@@ -271,25 +271,25 @@ GT_FUNCTION(0x0896FC0Cu, func_0896FC0C, Word, (Game &game, Ptr<Object_0896FC0C> 
     GT_LOCAL(Object_08A69B3C, name, 0x18u);
     GT_LOCAL(u32, answer, 0x20u);
     const u32 arguments = frame.at(0x24u);
-    func_08A76AA0(game, address_of(method));
-    func_08A69B3C(game, &name, text_08CA2B3C);
+    Holder_make_empty(game, address_of(method));
+    Symbol_from_text(game, &name, text_08CA2B3C);
     func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(self), address_of(method), address_of(name));
-    func_08A69D68(game, &name.f0);
+    Symbol_release(game, &name.f0);
     if (method == 0u) {
         gt_core_holder_destroy(game, &method);
         return 0u;
     }
-    func_08A76AA0(game, address_of(answer));
-    for (u32 i = 0u; i < 3u; ++i) func_08A76AA0(game, arguments + i * 4u);
+    Holder_make_empty(game, address_of(answer));
+    for (u32 i = 0u; i < 3u; ++i) Holder_make_empty(game, arguments + i * 4u);
 
     local_10 = first;
-    func_08A76AAC(game, frame.at(0x14u), address_of(local_10));
+    Holder_copy_2(game, frame.at(0x14u), address_of(local_10));
     move_into_054(game.rt, game.ctx, arguments, frame.at(0x14u));
     local_8 = second;
-    func_08A76AAC(game, frame.at(0xCu), address_of(local_8));
+    Holder_copy_2(game, frame.at(0xCu), address_of(local_8));
     move_into_054(game.rt, game.ctx, arguments + 4u, frame.at(0xCu));
     local_0 = self;
-    func_08A76AAC(game, frame.at(4u), address_of(local_0));
+    Holder_copy_2(game, frame.at(4u), address_of(local_0));
     move_into_054(game.rt, game.ctx, arguments + 8u, frame.at(4u));
 
     const u32 callee = checked_054(game.rt, game.ctx, method, text_08CA2878);

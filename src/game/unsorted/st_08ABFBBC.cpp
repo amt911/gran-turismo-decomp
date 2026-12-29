@@ -100,7 +100,7 @@ GT_FUNCTION(0x08AC1364u, func_08AC1364, Void, (Game &game, Ptr<Object_0887D38C> 
         func_08AC2680(game, address_of(self->f4.f0));
         self->f0 = pointer_cast<Object_08C3C850_vtable>(methods_08CD6578);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Clears the word at +0x40 of a0, then calls virtual +0x24 on each of the (half +0x3C) 0x2C-byte records at +0x38 and sets

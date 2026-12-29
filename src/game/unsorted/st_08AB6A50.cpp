@@ -126,7 +126,7 @@ GT_FUNCTION(0x08AB8104u, func_08AB8104, Word, (Game &game, Ptr<Object_08AB8104> 
         for (u32 i = 0u; i < 8u; ++i) put_unaligned(game, entry + 0x80u + i * 4u, fields[i]);
         put_unaligned(game, entry + 0xA0u, unaligned_word(game, tag));
     } else {
-        func_08B7C830(game, address_of(table->f0[count].f0), key, 0x80u);
+        libc_strncpy(game, address_of(table->f0[count].f0), key, 0x80u);
         const Ptr<Object_08AB8104_entry> entry = address_of(table->f0[table->f1480]);
         for (u32 i = 0u; i < 8u; ++i) fields[i] = unaligned_word(game, record + i * 4u);
         for (u32 i = 0u; i < 8u; ++i) put_unaligned(game, entry + 0x80u + i * 4u, fields[i]);
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08ABD2E4u, func_08ABD2E4, Void, (Game &game, Ptr<Object_08ABD208> 
 GT_FUNCTION(0x08ABD5ECu, func_08ABD5EC, Word, (Game &game, Ptr<u32> array, s32 count)) {
     GT_FRAME(0xA0u);
     const Ptr<u8> text = func_08C1A0C4(game, pointer_cast<Object_08C1A0C4>(&g_08CFFAC4));
-    func_08B7C830(game, frame.at(0u), text, 0x80u);
+    libc_strncpy(game, frame.at(0u), text, 0x80u);
     s32 found = 0;
     u32 input = frame.at(0u);
     while (found < count) {
@@ -294,7 +294,7 @@ GT_FUNCTION(0x08ABED84u, func_08ABED84, Word, (Game &game, Ptr<Object_08869CCC_1
                     if (array != 0u) {
                         destroy_array_105(game.rt, game.ctx, pool, array);
                         const Ptr<u32> block = pool->fC;
-                        if (block != 0u) func_08B61FC0(game, block);
+                        if (block != 0u) operator_delete_array(game, block);
                         pool->fC = 0u;
                         pool->f8 = 0u;
                     }
@@ -322,7 +322,7 @@ GT_FUNCTION(0x08ABF590u, func_08ABF590, Word, (Game &game, Ptr<Object_08869CCC_1
             if (array == 0u) continue;
             destroy_array_105(game.rt, game.ctx, pool, array);
             const u32 block = word(game, pool + 0xCu);
-            if (block != 0u) func_08B61FC0(game, block);
+            if (block != 0u) operator_delete_array(game, block);
             put(game, pool + 8u, 0u);
             put(game, pool + 0xCu, 0u);
         }

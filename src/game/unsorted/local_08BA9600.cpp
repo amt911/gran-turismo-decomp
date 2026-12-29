@@ -69,7 +69,7 @@ GT_FUNCTION(0x08C57A68u, func_08C57A68, Word, (Game &game, Ptr<Object_08C57A68> 
             const u32 flag = word(game, frame.at(4u));
             if (flag == 0u) return self;
             const Ptr<Object_08C57A68_adjusted> adjusted = self + word(game, self->f0 - 0xCu);
-            func_08C54CFC(game, pointer_cast<Object_08C54CFC>(adjusted), adjusted->f14 | flag);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(adjusted), adjusted->f14 | flag);
             return self;
         }
         func_08B6250C(game);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08C57A68u, func_08C57A68, Word, (Game &game, Ptr<Object_08C57A68> 
     const u32 flag = word(game, frame.at(4u));
     if (flag == 0u) return self;
     const Ptr<Object_08C57A68_adjusted_v2> adjusted = self + word(game, self->f0 - 0xCu);
-    func_08C54CFC(game, pointer_cast<Object_08C54CFC>(adjusted), adjusted->f14 | flag);
+    Ios_clear(game, pointer_cast<Object_08C54CFC>(adjusted), adjusted->f14 | flag);
     return self;
 }
 

@@ -43,12 +43,12 @@ GT_FUNCTION(0x089D31C0u, func_089D31C0, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08C0333C_2, local_190, 0x190u);
     const u32 text = frame.at(4u);
     const u32 setup = object->f0->f108;
-    func_08B85EB8(game, text, text_08CA69B8, frame.at(1u));
+    String_from_text(game, text, text_08CA69B8, frame.at(1u));
     call_pointer(game, setup, {object, text});
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
     if (header != &g_08D74FD0) {
-        if (signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, header);
+        if (signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
     }
 
     const Ptr<Object_08808D54> linked = func_08994F90(game);

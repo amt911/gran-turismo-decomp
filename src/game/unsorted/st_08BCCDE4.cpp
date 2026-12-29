@@ -45,13 +45,13 @@ static void destroy_composite_436(Game &game, u32 self) {
     {
         GT_FRAME(0x10u);
         put(game, self, methods_08CC4310);
-        func_08B34888(game, owner);
+        RecursiveLock_acquire(game, owner);
         if (word(game, owner + 0x2Cu) != 0u && u8_at(game, owner + 0x30u) == 0u) {
             put8(game, owner + 0x30u, 1u);
             func_08B34B2C(game, owner);
             put8(game, owner + 0x30u, 0u);
         }
-        func_08B34B24(game, owner);
+        RecursiveLock_release(game, owner);
         func_08BBC0A0(game, self + 0x540u);
         release_block(game, word(game, self + 0x53Cu));
         const u32 pair = word(game, self + 0x52Cu);
@@ -72,7 +72,7 @@ static void destroy_composite_436(Game &game, u32 self) {
         release_block(game, word(game, self + 0x14u));
         release_block(game, word(game, self + 0xCu));
         owner = word(game, self + 4u);  // reloaded: the releases above may have changed it
-        func_08B34888(game, owner);
+        RecursiveLock_acquire(game, owner);
         if (word(game, owner + 0x2Cu) != 0u) {
             put(game, owner + 0x2Cu, word(game, owner + 0x2Cu) - 1u);
             if (word(game, owner + 0x2Cu) == 0u) {
@@ -85,11 +85,11 @@ static void destroy_composite_436(Game &game, u32 self) {
                 }
                 if (u8_at(game, owner + 0x30u) != 0u) func_08B34C1C(game, owner);
             }
-            func_08B34B24(game, owner);
+            RecursiveLock_release(game, owner);
             if (released != 0u) call_virtual(game, released, 8u, {released});
             if (block == 0u) return;  // the original returns here with the last call's v0
         } else {
-            func_08B34B24(game, owner);
+            RecursiveLock_release(game, owner);
             const u32 held = word(game, owner + 0x38u);
             if (held != 0u) {
                 call_virtual(game, held, 0u, {held, word(game, owner + 0x34u)});
@@ -102,7 +102,7 @@ static void destroy_composite_436(Game &game, u32 self) {
     }
     // The frame is closed here, so the tail jumps leave the stack as the original does.
     if (to_owner_destructor) {
-        func_08B64654(game, owner);
+        operator_delete(game, owner);
         return;
     }
     const u32 table = word(game, block);

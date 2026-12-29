@@ -42,8 +42,8 @@ GT_FUNCTION(0x089727C0u, func_089727C0, Void, (Game &game, Ptr<Object_08808D54> 
     const u32 owner = data - 0xCu;
     visible.set(1u, owner);
     if (owner != empty_rep) {
-        if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0)
-            func_08B8542C(game, owner);
+        if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0)
+            String_free_block(game, owner);
     }
     const u32 value = u8_at(game, frame.at(1u));
     func_0896A7B0(game, object, value ^ 1u);
@@ -65,11 +65,11 @@ GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> 
         GT_LOCAL(Object_08A69B3C, name, 0x14u);
         GT_LOCAL(u32, wrapped, 0x1Cu);
         visible.set(4u, address_of(found));
-        func_08A76AA0(game, address_of(found));
+        Holder_make_empty(game, address_of(found));
         visible.set(0u, address_of(name));
-        func_08A69B3C(game, &name, text_08CA5978);
+        Symbol_from_text(game, &name, text_08CA5978);
         func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(object), address_of(found), address_of(name));
-        func_08A69D68(game, &name.f0);
+        Symbol_release(game, &name.f0);
         const u32 value = found.f0;
         if (value != 0u) {
             visible.set(5u, address_of(wrapped));
@@ -88,13 +88,13 @@ GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> 
         GT_LOCAL(Object_08A69B3C, name, 0x10u);
         GT_LOCAL(u32, wrapped, 0x18u);
         visible.set(5u, address_of(found));
-        func_08A76AA0(game, address_of(found));
+        Holder_make_empty(game, address_of(found));
         const Ptr<Object_08808D54> owner = object->f120;
         visible.set(1u, owner);
         visible.set(0u, address_of(name));
-        func_08A69B3C(game, &name, text_08CA5980);
+        Symbol_from_text(game, &name, text_08CA5980);
         func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(owner), address_of(found), address_of(name));
-        func_08A69D68(game, &name.f0);
+        Symbol_release(game, &name.f0);
         const u32 value = found;
         if (value != 0u) {
             visible.set(4u, address_of(wrapped));
@@ -113,13 +113,13 @@ GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> 
         GT_LOCAL(Object_08A69B3C, name, 0xCu);
         GT_LOCAL(u32, wrapped, 0x1Cu);
         visible.set(4u, address_of(found));
-        func_08A76AA0(game, address_of(found));
+        Holder_make_empty(game, address_of(found));
         const Ptr<Object_08808D54> owner = object->f120;
         visible.set(1u, owner);
         visible.set(0u, address_of(name));
-        func_08A69B3C(game, &name, text_08CA5988);
+        Symbol_from_text(game, &name, text_08CA5988);
         func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(owner), address_of(found), address_of(name));
-        func_08A69D68(game, &name.f0);
+        Symbol_release(game, &name.f0);
         const u32 value = found.f0;
         visible.set(5u, address_of(wrapped));
         if (value != 0u) {
@@ -138,16 +138,16 @@ GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> 
         GT_LOCAL(Object_08A69B3C, second_name, 4u);
         GT_LOCAL(Object_08A69B3C, third_name, 0u);
         visible.set(0u, address_of(first_name));
-        func_08A69B3C(game, &first_name, text_08CA5990);
+        Symbol_from_text(game, &first_name, text_08CA5990);
         func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(object), object + 0x12Cu, address_of(first_name));
-        func_08A69D68(game, &first_name.f0);
+        Symbol_release(game, &first_name.f0);
         visible.set(0u, address_of(second_name));
-        func_08A69B3C(game, &second_name, text_08CA599C);
+        Symbol_from_text(game, &second_name, text_08CA599C);
         func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(object), object + 0x130u, address_of(second_name));
-        func_08A69D68(game, &second_name.f0);
-        func_08A69B3C(game, &third_name, text_08CA59AC);
+        Symbol_release(game, &second_name.f0);
+        Symbol_from_text(game, &third_name, text_08CA59AC);
         func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(object), object + 0x134u, address_of(third_name));
-        func_08A69D68(game, &third_name.f0);
+        Symbol_release(game, &third_name.f0);
     }
     return call_virtual(game, object, 0x250u, {object, parameter}).v0;
 }

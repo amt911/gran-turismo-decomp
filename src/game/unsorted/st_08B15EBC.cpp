@@ -22,7 +22,7 @@ using namespace structured;
 // its +0x30 is 0x08B15AC8, byte +0x68 is 1 and +0x34 is 0, otherwise the object is released through virtual +4. v0 = the object or 0.
 GT_FUNCTION(0x08B15EBCu, func_08B15EBC, Word, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B159BC> object = static_cast<u32>(func_08B62344(game, 0x138u));
+    const Ptr<Object_08B159BC> object = static_cast<u32>(operator_new(game, 0x138u));
     func_08B15C84(game, object);
     const u32 ok = func_08B0EA48(game, object, self);
     if (ok != 0u) {
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B17F30u, func_08B17F30, Word, (Game &game, Ptr<Object_08B17F30> 
     GT_FRAME(0x10u);
     func_08B26AD4(game, pointer_cast<Object_08B24DA4>(self));
     self->f0 = methods_08CD9270;
-    func_08B28D34(game, address_of(self->f182C));
+    RecursiveLock_reset(game, address_of(self->f182C));
     self->f182C.f2C.f0 = 0u;
     const Ptr<Object_08B17F30_cursor> entries = self + 0x1864u;
     self->f182C.f2C.f8.f0 = source->f4;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08B18264u, func_08B18264, Void, (Game &game, Ptr<Object_08B17F30> 
     GT_FRAME(0x10u);
     func_08B26AD4(game, pointer_cast<Object_08B24DA4>(self));
     self->f0 = methods_08CD9270;
-    func_08B28D34(game, address_of(self->f182C));
+    RecursiveLock_reset(game, address_of(self->f182C));
     self->f182C.f2C.f0 = 0u;
     const Ptr<Object_08B17F30_cursor> entries = self + 0x1864u;
     self->f182C.f2C.f8.f0 = source->f4;

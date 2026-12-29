@@ -60,7 +60,7 @@ GT_FUNCTION(0x0884B478u, func_0884B478, Word, (Game &game, u32 result_slot, u32 
         values[3u * index + 1u] = func_088D4EC8(game, record, index);
         values[3u * index + 2u] = func_088D4F2C(game, record, index);
     }
-    func_08A98C1C(game, &table_ref, 6u);
+    ArrayObject_make(game, &table_ref, 6u);
     for (u32 index = 0u; index < 6u; ++index) {
         const u32 temporary = frame.at(0x14u - 4u * index);
         const u32 slot = word(game, table_ref + 0x14u) + 4u * index;

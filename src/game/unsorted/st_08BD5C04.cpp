@@ -64,7 +64,7 @@ GT_FUNCTION(0x08BDBDA8u, func_08BDBDA8, Void, (Game &game, u32, Ptr<Object_08910
         GT_FRAME(0x10u);
         func_08910D2C(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // If a1 is non-null: calls 0x08913570(object), then tail-calls 0x08B64654(object).
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08BDBEC4u, func_08BDBEC4, Void, (Game &game, Ptr<u32>, Ptr<Object_
         GT_FRAME(0x10u);
         func_08913570(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Loads object from field +0xC of self; if non-null calls 0x08916AB8(object), then tail-calls 0x08B64654(object).
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08BDBF9Cu, func_08BDBF9C, Void, (Game &game, Ptr<Object_08BDBF9C> 
         GT_FRAME(0x10u);
         func_08916AB8(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Copies the 8-byte pairs [source, end) to destination onward; a non-null destination pair's second word has its count at +4 raised.

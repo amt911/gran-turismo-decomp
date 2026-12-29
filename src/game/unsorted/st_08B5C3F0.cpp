@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B5CE18u, func_08B5CE18, Word, (Game &game, Ptr<Object_08B5CE18> 
     self->fC = 0u;
     self->f10 = 0u;
     for (const u32 array_offset : {4u, 0xCu}) {
-        const u32 array = static_cast<u32>(func_08B6461C(game, count * 4u));
+        const u32 array = static_cast<u32>(operator_new_array(game, count * 4u));
         count = self->f8;
         put(game, self + array_offset, array);
         if (count == 0u) continue;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B5CE18u, func_08B5CE18, Word, (Game &game, Ptr<Object_08B5CE18> 
             ++index;
         } while (index < count);
     }
-    const u32 block = static_cast<u32>(func_08B6461C(game, 0x18u));
+    const u32 block = static_cast<u32>(operator_new_array(game, 0x18u));
     u32 result = block;
     self->f10 = block;
     for (u32 offset = 0u; offset != 0x18u; offset += 4u) put(game, block + offset, 0u);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B5CE18u, func_08B5CE18, Word, (Game &game, Ptr<Object_08B5CE18> 
         const u32 length = offset == 0u ? gt_libc_strlen(game, text) : gt_libc_strlen(game, text);
         const u32 size = length + 1u;
         const Ptr<Object_08B5CE18_destination> destination = self->f10 + offset;
-        destination->f0 = static_cast<u32>(func_08B6461C(game, size));
+        destination->f0 = static_cast<u32>(operator_new_array(game, size));
         const Ptr<Object_08B5CE18_to_slot> to_slot = self->f10 + offset;
         const Ptr<u8> from = word(game, source->f10 + offset);
         result = gt_libc_memcpy(game, to_slot->f0, from, size);
@@ -89,10 +89,10 @@ GT_FUNCTION(0x08B5D34Cu, func_08B5D34C, Void, (Game &game, Ptr<Object_08B5C450> 
     {
         GT_FRAME(0x10u);
         target = handle->f0;
-        if (func_08B60804(game, pointer_cast<Object_08B60804>(Ptr<Object_08B5CC1C>(target)), 0xFFFFFFFFu) != 1u || target == 0u) return;
+        if (exchange_and_add(game, pointer_cast<Object_08B60804>(Ptr<Object_08B5CC1C>(target)), 0xFFFFFFFFu) != 1u || target == 0u) return;
         func_08B5CC1C(game, target);
     }
-    func_08B64654(game, target);
+    operator_delete(game, target);
 }
 
 // Tail call of 0x08B601D0(1, 0xFFFF).
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08B60DB8u, func_08B60DB8, Word, (Game &game, Ptr<Object_08B60DB8> 
     GT_FRAME(0x10u);
     Ptr<Object_08C595BC> object = self->f8;
     if (object == 0u) {
-        object = static_cast<u32>(func_08B62344(game, 0x68u));
+        object = static_cast<u32>(operator_new(game, 0x68u));
         object->f24 = 0u;
         object->f25 = 0u;
         object->f0 = methods_08CDBAD8;

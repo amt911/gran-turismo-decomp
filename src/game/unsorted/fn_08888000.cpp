@@ -727,7 +727,7 @@ GT_FUNCTION(0x0888A490u, func_0888A490, Word, (Game &game, Ptr<Object_0888A490> 
 GT_FUNCTION(0x0888A554u, func_0888A554, Word, (Game &game, Ptr<Object_0888A554> self)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    const Ptr<Object_0888A554_object> object = static_cast<u32>(func_08B62344(game, 0x20u));
+    const Ptr<Object_0888A554_object> object = static_cast<u32>(operator_new(game, 0x20u));
     object->f1C = 0xFFFFFFFFu;
     object->f0 = 0u;
     object->f4 = 0u;
@@ -740,10 +740,10 @@ GT_FUNCTION(0x0888A554u, func_0888A554, Word, (Game &game, Ptr<Object_0888A554> 
     if (flag != 0u) {
         result = flag;
     } else {
-        const u32 registered = static_cast<u32>(func_08B6441C(game, &g_08D75E78)); result = registered;
+        const u32 registered = static_cast<u32>(cxa_guard_acquire(game, &g_08D75E78)); result = registered;
         if (registered != 0u) {
             *slot = methods_08CC1B48;
-            result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75E78)));
+            result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75E78)));
         }
     }
     self->f4 = slot;
@@ -961,7 +961,7 @@ GT_FUNCTION(0x0888B1ECu, func_0888B1EC, Word, (Game &game, Ptr<u8> dest)) {
 
 GT_FUNCTION(0x0888B1F8u, func_0888B1F8, Void, (Game &game, Ptr<Object_0888B1F8> self)) {
     self->f0 = pointer_cast<Object_0888D088_table>(methods_08CC1C48);
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_0888B208(this): +0x34, +0x1C, +0x20, +0x24, +0x28, +0x2C = 0.
@@ -993,12 +993,12 @@ GT_FUNCTION(0x0888B24Cu, func_0888B24C, Void, (Game &game, Ptr<Object_0888B1F8> 
     func_088936A4(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
 }
 
-// func_0888B2D4(self, first, second, third): func_08B62344(0x30) allocates a record, func_08897B8C builds it,
+// func_0888B2D4(self, first, second, third): operator_new(0x30) allocates a record, func_08897B8C builds it,
 // func_088972BC(record, third) fills it, and func_088936A4(self->+0x18, {0x1E, first, second, record}) queues it; then
-// func_088978B4(record) and func_08B64654(record) release it.
+// func_088978B4(record) and operator_delete(record) release it.
 GT_FUNCTION(0x0888B2D4u, func_0888B2D4, Void, (Game &game, Ptr<Object_0888B1F8> self, u32 first, u32 second, u32 third)) {
     GT_FRAME(0xB0u);
-    const Ptr<Object_08866510_4> record = static_cast<u32>(func_08B62344(game, 0x30u));
+    const Ptr<Object_08866510_4> record = static_cast<u32>(operator_new(game, 0x30u));
     func_08897B8C(game, record);
     func_088972BC(game, record, third);
     put(game, frame.at(0u), 0x1Eu);
@@ -1008,7 +1008,7 @@ GT_FUNCTION(0x0888B2D4u, func_0888B2D4, Void, (Game &game, Ptr<Object_0888B1F8> 
     func_088936A4(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
     if (record != 0u) {
         func_088978B4(game, record);
-        func_08B64654(game, record);
+        operator_delete(game, record);
     }
 }
 

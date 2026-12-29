@@ -166,7 +166,7 @@ GT_FUNCTION(0x08BE2F7Cu, func_08BE2F7C, Void, (Game &game, Ptr<Object_08AC032C> 
 GT_FUNCTION(0x08BE3F0Cu, func_08BE3F0C, Void, (Game &game, Ptr<Object_08BE3F0C> list, u32 x, u32 y)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(list->fC);
-    const Ptr<Object_08BE3F0C_head> node = static_cast<u32>(func_08B62344(game, 0x1Cu));
+    const Ptr<Object_08BE3F0C_head> node = static_cast<u32>(operator_new(game, 0x1Cu));
     if (node == 0u) return;
     node->f14 = x;
     node->f18 = y;
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08BE3FB4u, func_08BE3FB4, Void, (Game &game, Ptr<Object_08BE3F0C> 
         GT_FRAME(0x10u);
         list->f4 = 0u;
         list->f8 = 0u;
-        func_08B28DCC(game, address_of(list->fC));
+        LightMutex_create(game, address_of(list->fC));
     }
     func_08BE3F0C(game, list, x, y);
 }
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08BE43E4u, func_08BE43E4, Void, (Game &game, Ptr<Object_08BE43E4> 
     {
         GT_FRAME(0x10u);
         pair->f0 = object;
-        const Ptr<Object_08BE3BC0> block = static_cast<u32>(func_08B62344(game, 0x14u));
+        const Ptr<Object_08BE3BC0> block = static_cast<u32>(operator_new(game, 0x14u));
         block->f4 = 1u;
         block->f0 = methods_08CC6958;
         block->f10 = extra;
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08BE571Cu, func_08BE571C, Void, (Game &game, Ptr<Object_0897E2E0> 
     const Ptr<Object_08BE571C_member> member = owner + 0x100u;
     GT_FRAME(0x10u);
     if (source == member) return;
-    func_089641C4(game, member, source);
+    Vector4_assign(game, member, source);
     member->f10 = source->f10;
 }
 

@@ -224,9 +224,9 @@ GT_FUNCTION(0x08BD5108u, func_08BD5108, Word, (Game &game, Ptr<Object_08BD3608> 
     GT_FRAME(0x20u);
     const Ptr<Object_08BD5108_holder> holder = self->f10;
     self->f0 = methods_08CC5570;
-    func_08B34888(game, address_of(holder->f0));
+    RecursiveLock_acquire(game, address_of(holder->f0));
     if (holder->f0.f2C.f0 == 0u) {
-        func_08B34B24(game, address_of(holder->f0));
+        RecursiveLock_release(game, address_of(holder->f0));
         const u32 held = holder->f0.f2C.f8.f4;
         if (held != 0u) {
             call_virtual(game, held, 0u, {held, holder->f0.f2C.f8.f0});
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08BD5108u, func_08BD5108, Word, (Game &game, Ptr<Object_08BD3608> 
             holder->f0.f2C.f8.f0 = 0u;
         }
         func_08B28BE0(game);
-        func_08B64654(game, holder);
+        operator_delete(game, holder);
     } else {
         u32 first = 0u;
         u32 second = 0u;
@@ -249,7 +249,7 @@ GT_FUNCTION(0x08BD5108u, func_08BD5108, Word, (Game &game, Ptr<Object_08BD3608> 
             }
             if (u8_at(game, holder + 0x30u) != 0u) func_08B34C1C(game, address_of(holder->f0));
         }
-        func_08B34B24(game, address_of(holder->f0));
+        RecursiveLock_release(game, address_of(holder->f0));
         if (first != 0u) call_virtual(game, first, 8u, {first});
         if (second != 0u) call_virtual(game, second, 0u, {second, first});
     }
@@ -264,7 +264,7 @@ GT_FUNCTION(0x08BD5374u, func_08BD5374, Word, (Game &game, Ptr<Object_08B8E338> 
 
 GT_FUNCTION(0x08BD5384u, func_08BD5384, Void, (Game &game, Ptr<Object_08B8E338> self)) {
     self->f0 = methods_08CBF488;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08BD5AF4u, func_08BD5AF4, Void, (Game &game, u32 relocation_offset, Ptr<Object_08BD5AF4_1> object)) {

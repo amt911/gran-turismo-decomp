@@ -114,9 +114,9 @@ GT_FUNCTION(0x08A40B58u, func_08A40B58, Word, (Game &game, u32 mode, u32 priorit
             return 1u;
         }
         if (priority != 0xFFFFu) return 0xFFFFu;
-        func_08A92114(game, &g_08CF6864, text_08CADB58, 0x48u, 0x08A40AF0u, 0x08A42210u, 0x08A40B14u);
+        ClassRecord_enlist(game, &g_08CF6864, text_08CADB58, 0x48u, 0x08A40AF0u, 0x08A42210u, 0x08A40B14u);
     }
-    return func_08A92114(game, &g_08CF684C, text_08CADB64, 0x20u, 0x08A40B28u, 0x08A42364u, 0x08A40B4Cu);
+    return ClassRecord_enlist(game, &g_08CF684C, text_08CADB64, 0x20u, 0x08A40B28u, 0x08A42364u, 0x08A40B4Cu);
 }
 
 // Whether the lookup 0x08C1B84C on the container at a0 + 0x2C returns something other than a0 + 0x30 (its end).
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A41824u, func_08A41824, Void, (Game &game, u32, u32 target_sourc
     const u32 value_object = value_holder;
     if (value_object == 0u) gt_core_null_object_check(game);
     const Ptr<u32> value = func_08A6BF80(game, value_object);
-    func_08B855E0(game, address_of(target->f44), value);
+    String_assign(game, address_of(target->f44), value);
     gt_core_holder_destroy(game, &target_holder);
     gt_core_holder_destroy(game, &value_holder);
 }
@@ -156,8 +156,8 @@ GT_FUNCTION(0x08A43288u, func_08A43288, Void, (Game &game, Ptr<Object_08A43288> 
     func_08A431F8(game, object_holder);
     const Ptr<Object_08A43288_object> object = word(game, object_holder);
     if (object == 0u) gt_core_null_object_check(game);
-    func_08B855E0(game, address_of(object->f44), value);
-    func_08B88F44(game, key, name);
+    String_assign(game, address_of(object->f44), value);
+    String_copy(game, key, name);
     func_08A40C24(game, entry_holder, object_holder);
     const u64 answer = func_08C1C1A8(game, address_of(self->f2C), key);
     const u32 position = static_cast<u32>(answer);

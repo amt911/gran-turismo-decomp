@@ -26,7 +26,7 @@ using namespace structured;
 // returns the new object.
 GT_FUNCTION(0x08BC34DCu, func_08BC34DC, Word, (Game &game, Ptr<Object_08BBDCF4> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BBDCF4> object = static_cast<u32>(func_08B62344(game, 8u));
+    const Ptr<Object_08BBDCF4> object = static_cast<u32>(operator_new(game, 8u));
     object->f0 = pointer_cast<Object_08BC38C0_table>(methods_08CC4FE0);
     object->f4 = self->f4;
     return object;
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08BC34DCu, func_08BC34DC, Word, (Game &game, Ptr<Object_08BBDCF4> 
 // 0x08BC4F64(self, block, 0), sets the byte at +8 to 1 and returns self.
 GT_FUNCTION(0x08BC4FB8u, func_08BC4FB8, Word, (Game &game, Ptr<Object_08B9BD70> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08BC4FB8_block> block = static_cast<u32>(func_08B62344(game, 8u));
+    const Ptr<Object_08BC4FB8_block> block = static_cast<u32>(operator_new(game, 8u));
     block->f0 = 0u;
     block->f4 = 0u;
     self->f0 = 0u;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08BC7948u, func_08BC7948, Void, (Game &game, Ptr<Object_08BC7948> 
         out->f4 = 0u;
         return;
     }
-    func_08B34888(game, address_of(pair->f0->f6C));
+    RecursiveLock_acquire(game, address_of(pair->f0->f6C));
     const Ptr<Object_08BBD3B4> owner = pair->f0;
     const Ptr<Object_08BBEA18> head = owner + 0x98u;
     Ptr<Object_08BBEA18> node = head;
@@ -85,9 +85,9 @@ GT_FUNCTION(0x08BC7948u, func_08BC7948, Void, (Game &game, Ptr<Object_08BC7948> 
         return;
     }
     const Ptr<Object_08ACD404_1> lock = address_of(owner->f6C);
-    func_08B34888(game, lock);
+    RecursiveLock_acquire(game, lock);
     const Ptr<Object_089059D4> object = func_08B2CB18(game, address_of(owner->f8), 0x124u, alignment);
-    func_08B34B24(game, lock);
+    RecursiveLock_release(game, lock);
     if (object == 0u) {
         out->f0 = 0u;
         out->f4 = 0u;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08BC7948u, func_08BC7948, Void, (Game &game, Ptr<Object_08BC7948> 
     put(game, frame.at(0xCu), object);
     retain_block(game, counted);
     retain_block(game, counted);
-    const Ptr<Object_08BC207C> block = static_cast<u32>(func_08B62344(game, 0x18u));
+    const Ptr<Object_08BC207C> block = static_cast<u32>(operator_new(game, 0x18u));
     block->f4 = 1u;
     block->f0 = methods_08CC5258;
     block->f8 = 1u;
@@ -128,11 +128,11 @@ GT_FUNCTION(0x08BC7948u, func_08BC7948, Void, (Game &game, Ptr<Object_08BC7948> 
         release_block(game, object->fC8[4u].fC);
         const Ptr<Object_08ACD404_1> target_lock = address_of(target->f6C);
         const Ptr<Object_08B2C2E0> target_list = address_of(target->f8);
-        func_08B34888(game, target_lock);
+        RecursiveLock_acquire(game, target_lock);
         func_08B2CE7C(game, target_list, object);
         const u32 answer = func_08B2D1A8(game, target_list);
         if (answer == target->f68) func_08B34CA0(game, target_lock);
-        func_08B34B24(game, target_lock);
+        RecursiveLock_release(game, target_lock);
         func_08BBEA18(game, target + 0x98u);
     }
     release_block(game, counted);

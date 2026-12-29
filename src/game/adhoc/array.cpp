@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A9B05Cu, Array_resize, Void, (Game &game, u32 result, Ptr<Object
     const Ptr<Object_08A9B05C_elements_v2> elements = array + kElements;
     const u32 wanted = to_int(game, *argv);
     GT_LOCAL(u32, nil, 0u);
-    func_08A76AA0(game, address_of(nil));
+    Holder_make_empty(game, address_of(nil));
     const u32 begin = elements->f0;
     const Ptr<u32> end = elements->f4;
     const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 2);

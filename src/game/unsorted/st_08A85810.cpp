@@ -107,14 +107,14 @@ GT_FUNCTION(0x08A893A8u, func_08A893A8, Word, (Game &game, Ptr<Object_08A88C48> 
     func_08A88DA4(game, self);
     if (u8_at(game, self + 0x144u) != 0u) {
         const Ptr<u8> owned = self->f20.f20.fF8.f0;
-        if (owned != 0u) func_08B61FC0(game, owned);
+        if (owned != 0u) operator_delete_array(game, owned);
     }
     func_08B0C808(game, address_of(self->f20));
     const u32 data = self->f1C;
     const u32 header = data - 0xCu;
     if (header != &g_08D74FD0) {  // not the shared empty one
-        const s32 count = signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-        if (count <= 0) func_08B8542C(game, header);
+        const s32 count = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+        if (count <= 0) String_free_block(game, header);
     }
     return func_08A72308(game, pointer_cast<Object_08A71A2C>(self));
 }

@@ -85,7 +85,7 @@ GT_FUNCTION(0x08A56F08u, func_08A56F08, Void, (Game &game, Ptr<Object_08A54104_1
     if (helper == 0u) gt_core_null_object_check(game);
     call_virtual(game, helper, 0x5Cu, {address_of(local_0), helper});
     func_08A565C0(game, self, address_of(local_0), value);
-    func_08A69D68(game, &local_0);
+    Symbol_release(game, &local_0);
 }
 
 // Installs vtable 0x08CD2100, calls the release hook at +0x14 on the pointer at +0x0C when both are set, calls 0x08A5BB5C(self)
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A57F78u, func_08A57F78, Void, (Game &game, Ptr<Object_08A56018> 
         }
         func_08A5BB5C(game, address_of(self->f0));
         frame.close();
-        func_08A5BC54(game, self);
+        free_memory(game, self);
     }
 }
 
@@ -113,9 +113,9 @@ GT_FUNCTION(0x08A58054u, func_08A58054, Void, (Game &game, Ptr<Object_08A54104_1
         self->f0 = pointer_cast<Object_08A56CD8_table>(methods_08CB7730);
         gt_core_holder_destroy(game, self + 0x18u);
         gt_core_holder_destroy(game, address_of(self->f14));
-        func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+        SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
         frame.close();
-        func_08A5BC54(game, self);
+        free_memory(game, self);
     }
 }
 

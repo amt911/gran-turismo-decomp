@@ -30,8 +30,8 @@ u32 sext(u32 value, unsigned bits) {
 void release_string(Game &game, u32 string, u32 frame_slot) {
     const u32 body = string - 0xCu;
     if (body == data_08D75298) return;
-    const u32 references = func_08B60804(game, string - 4u, 0xFFFFFFFFu);
-    if (static_cast<s32>(references) <= 0) func_08B93554(game, body);
+    const u32 references = exchange_and_add(game, string - 4u, 0xFFFFFFFFu);
+    if (static_cast<s32>(references) <= 0) free_memory_3(game, body);
 }
 
 // A vector of words at self + `offset` (begin / end pointers) resized to a1 elements: 0x08B85798 trims the tail when it is longer,
@@ -40,7 +40,7 @@ u32 resize_word_vector(Game &game, u32 self, u32 count, u32 offset) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 vector = self + offset;
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     const u32 begin = word(game, self + offset);
     const u32 end = word(game, vector + 4u);
     const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
@@ -72,8 +72,8 @@ u32 release_counted(Game &game, u32 counted) {
 GT_FUNCTION(0x08876D70u, func_08876D70, Void, (Game &game, Ptr<Object_08876D70> self, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, text, 4u);
-    func_08AB85F0(game, &text, source);
-    const Ptr<s8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
+    Tokenizer_start(game, &text, source);
+    const Ptr<s8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     func_08B77BFC(game, name);
     func_0886AFA8(game, self->f0);
     func_0887C968(game);
@@ -83,8 +83,8 @@ GT_FUNCTION(0x08876D70u, func_08876D70, Void, (Game &game, Ptr<Object_08876D70> 
 GT_FUNCTION(0x08877964u, func_08877964, Void, (Game &game, Ptr<Object_08877964> self, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, text, 4u);
-    func_08AB85F0(game, &text, source);
-    const Ptr<u8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
+    Tokenizer_start(game, &text, source);
+    const Ptr<u8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     const u32 found = func_088755B4(game, self, name);
     func_0886B47C(game, self->f0, 3u, (found ^ 1u) & 0xFFu);
     release_string(game, text.f0, frame.at(0u));
@@ -93,8 +93,8 @@ GT_FUNCTION(0x08877964u, func_08877964, Void, (Game &game, Ptr<Object_08877964> 
 GT_FUNCTION(0x088781B4u, func_088781B4, Void, (Game &game, Ptr<Object_088781B4> self, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, text, 4u);
-    func_08AB85F0(game, &text, source);
-    const Ptr<u8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
+    Tokenizer_start(game, &text, source);
+    const Ptr<u8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     const u32 found = func_088755B4(game, self, name);
     func_0886B47C(game, self->f0, 4u, (found ^ 1u) & 0xFFu);
     release_string(game, text.f0, frame.at(0u));

@@ -47,10 +47,10 @@ GT_FUNCTION(0x0897B800u, func_0897B800, Void, (Game &game, Ptr<Object_089771F4> 
                 Ptr<Object_0897B800_first> node = pointer_cast<Object_0897B800_first>(list_a->f0);
                 func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
                 gt_core_holder_destroy(game, address_of(node->f8));
-                func_08A5BC54(game, node);
+                free_memory(game, node);
             }
             {
-                const u32 node = func_08A5BC20(game, 0x0Cu, 4u);
+                const u32 node = allocate_memory(game, 0x0Cu, 4u);
                 if (node + 8u != 0u) func_08973DB0(game, node + 8u, &ref);
                 func_08B5C078(game, pointer_cast<Object_089613A8>(Ptr<Object_0897B800_node>(node)), list_b);
             }
@@ -74,10 +74,10 @@ GT_FUNCTION(0x0897B800u, func_0897B800, Void, (Game &game, Ptr<Object_089771F4> 
                     Ptr<Object_0897B800_node_v2> node = pointer_cast<Object_0897B800_node_v2>(list_b->f4);
                     func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
                     gt_core_holder_destroy(game, address_of(node->f8));
-                    func_08A5BC54(game, node);
+                    free_memory(game, node);
                 }
                 {
-                    const u32 node = func_08A5BC20(game, 0x0Cu, 4u);
+                    const u32 node = allocate_memory(game, 0x0Cu, 4u);
                     if (node + 8u != 0u) func_08973DB0(game, node + 8u, &ref);
                     func_08B5C078(game, pointer_cast<Object_089613A8>(Ptr<Object_0897B800_node_v3>(node)), local);
                 }
@@ -99,7 +99,7 @@ GT_FUNCTION(0x0897B800u, func_0897B800, Void, (Game &game, Ptr<Object_089771F4> 
         const Ptr<Object_0897B800_object> object = *holder;
         if (object == 0u) gt_core_null_object_check(game);
         if (object->f14 == 0u) {
-            const u32 node = func_08A5BC20(game, 0x0Cu, 4u);
+            const u32 node = allocate_memory(game, 0x0Cu, 4u);
             if (node + 8u != 0u) func_08973DB0(game, node + 8u, holder);
             func_08B5C078(game, pointer_cast<Object_089613A8>(Ptr<Object_0897B800_node_v5>(node)), list_a);
         }

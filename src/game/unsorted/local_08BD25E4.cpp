@@ -20,7 +20,7 @@ namespace {
 
 void lock_drop_use(Game &game, u32 owner) {
     if (word(game, owner + 0x2Cu) == 0u) {
-        func_08B34B24(game, owner);
+        RecursiveLock_release(game, owner);
         const u32 weak = owner + 0x34u;
         const u32 holder = word(game, weak + 4u);
         if (holder != 0u) {
@@ -29,7 +29,7 @@ void lock_drop_use(Game &game, u32 owner) {
             put(game, owner + 0x34u, 0u);
         }
         func_08B28BE0(game);
-        func_08B64654(game, owner);
+        operator_delete(game, owner);
         return;
     }
     u32 dropped_second = 0u;
@@ -45,23 +45,23 @@ void lock_drop_use(Game &game, u32 owner) {
         }
         if (u8_at(game, owner + 0x30u) != 0u) func_08B34C1C(game, owner);
     }
-    func_08B34B24(game, owner);
+    RecursiveLock_release(game, owner);
     if (dropped_first != 0u) call_virtual(game, dropped_first, 8u, {dropped_first});
     if (dropped_second != 0u) call_virtual(game, dropped_second, 0u, {dropped_second, dropped_first});
 }
 
 } // namespace
 
-// func_08BD25E4(result, a, b, c, shared_ptr): builds a 0xA4-byte object (func_08B62344 + func_08AC0640; vtable 0x08CC53A0, words
+// func_08BD25E4(result, a, b, c, shared_ptr): builds a 0xA4-byte object (operator_new + func_08AC0640; vtable 0x08CC53A0, words
 // set to 0 / a / 0x08BD0C84, two func_08B7BB6C calls with b and c) and its 0x14-byte control block (vtable 0x08CC53E0, counts 1,
-// object, the owner s3 = *shared_ptr), stores {object, control} to result[0..1] under the owner's lock (func_08B34888 /
-// func_08B34B24, use count +0x2C counted up for each of the four holders) and finishes with func_08BCF958(result + 4, object +
+// object, the owner s3 = *shared_ptr), stores {object, control} to result[0..1] under the owner's lock (RecursiveLock_acquire /
+// RecursiveLock_release, use count +0x2C counted up for each of the four holders) and finishes with func_08BCF958(result + 4, object +
 // 0x20, object). Each lock section drops one use: when the count reaches 0 the owner's weak state (+0x34 / +0x38) is
 // released (virtual slots 8 and 0), func_08B34C1C if byte +0x30 is set. Returns result.
 GT_FUNCTION(0x08BD25E4u, func_08BD25E4, Void, (Game &game, Ptr<Object_08BD25E4> result, Ptr<Object_08898918_1> first, u32 second, u32 third, Ptr<Object_08BD25E4_4> owner_at)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08BCF958> pair = address_of(result->f4);
-    const Ptr<Object_08BCF958_2> object = static_cast<u32>(func_08B62344(game, 0xA4u));
+    const Ptr<Object_08BCF958_2> object = static_cast<u32>(operator_new(game, 0xA4u));
     func_08AC0640(game, pointer_cast<Object_08AC0640>(object));
     const Ptr<Object_08BCF958_1> inner = address_of(object->f20);
     object->f20.f0 = 0u;
@@ -74,36 +74,36 @@ GT_FUNCTION(0x08BD25E4u, func_08BD25E4, Void, (Game &game, Ptr<Object_08BD25E4> 
     func_08B7BB6C(game, object + 0x5Cu, third);
     const Ptr<Object_08BD25E4_owner> owner = owner_at->f0;
     {
-        func_08B34888(game, address_of(owner->f0));
+        RecursiveLock_acquire(game, address_of(owner->f0));
         owner->f0.f2C.f0 += 1u;
-        func_08B34B24(game, address_of(owner->f0));
+        RecursiveLock_release(game, address_of(owner->f0));
     }
     result->f0 = object;
-    func_08B34888(game, address_of(owner->f0));
+    RecursiveLock_acquire(game, address_of(owner->f0));
     owner->f0.f2C.f0 += 1u;
-    func_08B34B24(game, address_of(owner->f0));
+    RecursiveLock_release(game, address_of(owner->f0));
     {
-        func_08B34888(game, address_of(owner->f0));
+        RecursiveLock_acquire(game, address_of(owner->f0));
         owner->f0.f2C.f0 += 1u;
-        func_08B34B24(game, address_of(owner->f0));
+        RecursiveLock_release(game, address_of(owner->f0));
     }
-    const Ptr<Object_08BCF828> control = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_08BCF828> control = static_cast<u32>(operator_new(game, 0x14u));
     control->f4 = 1u;
     control->f8 = 1u;
     control->f0 = pointer_cast<Object_08BCF958_vtable>(methods_08CC53E0);
     control->fC = object;
     control->f10 = owner;
-    func_08B34888(game, address_of(owner->f0));
+    RecursiveLock_acquire(game, address_of(owner->f0));
     owner->f0.f2C.f0 += 1u;
-    func_08B34B24(game, address_of(owner->f0));
+    RecursiveLock_release(game, address_of(owner->f0));
     pair->f0 = control;
-    func_08B34888(game, address_of(owner->f0));
+    RecursiveLock_acquire(game, address_of(owner->f0));
     lock_drop_use(game, owner);
     if (pair->f0 == 0u) call_virtual(game, object, 4u, {object});
-    func_08B34888(game, address_of(owner->f0));
+    RecursiveLock_acquire(game, address_of(owner->f0));
     lock_drop_use(game, owner);
     func_08BCF958(game, pair, inner, object);
-    func_08B34888(game, address_of(owner->f0));
+    RecursiveLock_acquire(game, address_of(owner->f0));
     lock_drop_use(game, owner);
 }
 

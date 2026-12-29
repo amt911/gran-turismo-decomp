@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out,
     if (source->f20 != 0u) {
         const u32 holder = source->f20;
         const s32 count = signed_of(call_virtual(game, holder, 0x7Cu, {holder}).v0);
-        const u32 buffer = static_cast<u32>(func_08B6461C(game, (static_cast<u32>(count) + 1u) * 20u));
+        const u32 buffer = static_cast<u32>(operator_new_array(game, (static_cast<u32>(count) + 1u) * 20u));
         put(game, frame.at(0x80u), buffer);
         if (count > 0) {
             Ptr<Object_08A1D910_cursor> cursor = word(game, frame.at(0x80u));
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out,
                 if (entry == 0u) gt_core_null_object_check(game);
                 call_virtual(game, entry, 0xCu, {address_of(local_34), entry});
                 gt_core_holder_destroy(game, &scratch);
-                func_08B7C830(game, address_of(cursor->f0), local_34, 0x14u);
+                libc_strncpy(game, address_of(cursor->f0), local_34, 0x14u);
                 const u32 text = local_34;
                 ++cursor;
                 release_text_r2133(game.rt, game.ctx, text, frame.at(6u));
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out,
     if (total >= 10) read_field(0x24u, &local_38);
 
     const u32 composed = func_08A1D07C(game, word(game, frame.at(0x84u)), word(game, frame.at(0x88u)), frame.at(0x58u), pointer_cast<Object_08A1D07C_3>(&local_38), word(game, frame.at(0x80u)));
-    func_08B64654(game, word(game, frame.at(0x80u)));
+    operator_delete(game, word(game, frame.at(0x80u)));
     GT_LOCAL(u32, result, 0xCu);
     adhoc_new_integer_object(game, address_of(result), composed);
     if (word(game, frame.at(0x8Cu)) != address_of(result)) gt_core_holder_reset(game, word(game, frame.at(0x8Cu)), result);

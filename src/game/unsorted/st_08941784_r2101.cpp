@@ -189,7 +189,7 @@ GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out,
             GT_LOCAL(u32, list, 8u);
             const s32 name_count = static_cast<s32>(call_virtual(game, name_list, 0x7Cu, {name_list}).v0);
             const u32 bytes = static_cast<u32>(name_count + 1) * 0x14u;
-            records = static_cast<u32>(func_08B6461C(game, bytes));
+            records = static_cast<u32>(operator_new_array(game, bytes));
             for (s32 i = 0; i < name_count; ++i) {
                 const u32 item = objects->f8;
                 if (item == 0u) gt_core_null_object_check(game);
@@ -198,28 +198,28 @@ GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out,
                 if (name == 0u) gt_core_null_object_check(game);
                 call_virtual(game, name, 0xCu, {address_of(local_18), name});
                 gt_core_holder_destroy(game, &list);
-                func_08B7C830(game, address_of(records[i].f0), local_18, 0x14u);
+                libc_strncpy(game, address_of(records[i].f0), local_18, 0x14u);
                 const u32 string = local_18;
                 if (string - 0xCu != &g_08D74FD0) {
-                    if (signed_of(func_08B60804(game, string - 4u, 0xFFFFFFFFu)) <= 0) {
-                        func_08B8542C(game, string - 0xCu);
+                    if (signed_of(exchange_and_add(game, string - 4u, 0xFFFFFFFFu)) <= 0) {
+                        String_free_block(game, string - 0xCu);
                     }
                 }
             }
             records[name_count].f0 = 0u;
         }
         composed = func_08A1D398(game, catalog, word(game, frame.at(0x40u)), frame.at(0x1Cu), records);
-        func_08B64654(game, records);
+        operator_delete(game, records);
         const u32 second = word(game, frame.at(0x14u));
         if (second - 0xCu != &g_08D74FD0) {
-            if (signed_of(func_08B60804(game, second - 4u, 0xFFFFFFFFu)) <= 0) {
-                func_08B8542C(game, second - 0xCu);
+            if (signed_of(exchange_and_add(game, second - 4u, 0xFFFFFFFFu)) <= 0) {
+                String_free_block(game, second - 0xCu);
             }
         }
         const u32 first = word(game, frame.at(0x10u));
         if (first - 0xCu != &g_08D74FD0) {
-            if (signed_of(func_08B60804(game, first - 4u, 0xFFFFFFFFu)) <= 0) {
-                func_08B8542C(game, first - 0xCu);
+            if (signed_of(exchange_and_add(game, first - 4u, 0xFFFFFFFFu)) <= 0) {
+                String_free_block(game, first - 0xCu);
             }
         }
     }

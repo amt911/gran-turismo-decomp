@@ -21,7 +21,7 @@ using namespace structured;
 GT_FUNCTION(0x08857FC4u, func_08857FC4, Void, (Game &game, Ptr<Object_08857FC4> self, u32 named)) {
     const u32 kind = named & 0xFFu;
     GT_FRAME(0x10u);
-    const Ptr<Object_0881AFA0_1> holder = static_cast<u32>(func_08B62344(game, 8u));
+    const Ptr<Object_0881AFA0_1> holder = static_cast<u32>(operator_new(game, 8u));
     func_088A79AC(game, holder, kind);
     const Ptr<Object_0881AFA0_1> current = self->f14;
     if (holder == current) return;
@@ -35,9 +35,9 @@ GT_FUNCTION(0x08857FC4u, func_08857FC4, Void, (Game &game, Ptr<Object_08857FC4> 
     const Ptr<s8> guard = &g_08D751E0;
     const Ptr<Object_08B859C4_1> static_helper = pointer_cast<Object_08B859C4_1>(&g_08D751E8);
     const s32 initialised = *guard;
-    if (initialised == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (initialised == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         static_helper->f0 = methods_08CBF2D8;
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     self->f18 = static_helper;
 }

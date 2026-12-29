@@ -33,17 +33,17 @@ namespace {
 u32 guarded_init(Game &game, u32 self, u32 argument, u32 vtable, u32 size, void (*construct)(Game &, u32, u32), u32 guard, u32 slot,
                  u32 guard_value) {
     GT_FRAME(0x10u);
-    func_08A76ACC(game, self);
+    SlotObject_construct(game, self);
     put(game, self, vtable);
-    const u32 allocated = static_cast<u32>(func_08B62344(game, size));
+    const u32 allocated = static_cast<u32>(operator_new(game, size));
     construct(game, allocated, argument);
     put(game, self + 0x14u, allocated);
     u32 result = 0x08D70000u;
     if (u8_at(game, guard) == 0u) {
-        result = static_cast<u32>(func_08B6441C(game, guard));
+        result = static_cast<u32>(cxa_guard_acquire(game, guard));
         if (result != 0u) {
             put(game, slot, guard_value);
-            result = static_cast<u32>(func_08B64494(game, guard));
+            result = static_cast<u32>(cxa_guard_release(game, guard));
         }
     }
     put(game, self + 0x18u, slot);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B86674u, func_08B86674, Word, (Game &game, Ptr<u32> self, u32 si
     {
         GT_FRAME(0x10u);
         length = word(game, *self - 0xCu);
-        if (size > 0x3FFFFFFCu) func_08B5ADDC(game, text_08C97C18);
+        if (size > 0x3FFFFFFCu) throw_length_error(game, text_08C97C18);
     }
     if (length < size) return func_08B86598(game, self, size - length, fill);
     if (size < length) return func_08B8634C(game, pointer_cast<Object_08B8634C>(self), size, length - size, 0u);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08B945C4u, func_08B945C4, Void, (Game &game, Ptr<Object_089F09EC_1
     {
         GT_FRAME(0x10u);
         u32 length = word(game, data - 0xCu);
-        if (count > 0x3FFFFFFCu) length = static_cast<u32>(func_08B5ADDC(game, text_08C9F6DC) >> 32);
+        if (count > 0x3FFFFFFCu) length = static_cast<u32>(throw_length_error(game, text_08C9F6DC) >> 32);
         const bool outside = begin < data || data + length < begin;
         if (!outside && s32_at(game, data - 4u) <= 0) {
             const u32 offset = begin - data;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08BAFD74u, func_08BAFD74, Void, (Game &game, Ptr<Object_088B0AA0> 
     if (length < position) length = static_cast<u32>(func_08B5AEDC(game, text_08CA09E0) >> 32);
     bool before = false;
     if (0x3FFFFFFCu - length < count) {
-        const u64 result = func_08B5ADDC(game, text_08CA09E0);
+        const u64 result = throw_length_error(game, text_08CA09E0);
         before = static_cast<u32>(result) != 0u;
         length = static_cast<u32>(result >> 32);
     } else {

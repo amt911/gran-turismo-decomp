@@ -21,7 +21,7 @@ GT_FUNCTION(0x089333A0u, func_089333A0, Word, (Game &game, Ptr<Object_089333A0> 
     if (field_b0 == 0xFFFFFFFFu && self->fB4 == field_b0) {
         return 0xFFFFFFFFu;
     }
-    const Ptr<Object_089364AC> handle = func_089363FC(game);
+    const Ptr<Object_089364AC> handle = SpecDB_instance(game);
     const u32 low = self->fB0;  // both read again after the call
     const u32 high = self->fB4;
     func_08936584(game, handle, 0u, low, high, &local_0);
@@ -52,20 +52,20 @@ GT_FUNCTION(0x08935640u, func_08935640, Word, (Game &game, Ptr<Object_0892C9F0> 
     put(game, saved_low, id_low);
     put(game, saved_high, id_high);
 
-    const Ptr<Object_089364AC> holder = func_089363FC(game);
+    const Ptr<Object_089364AC> holder = SpecDB_instance(game);
     if (func_089368DC(game, holder, 0u, word(game, saved_low), word(game, saved_high)) == 0u) {
         return 0u;
     }
-    const Ptr<Object_089364AC> second_holder = func_089363FC(game);
+    const Ptr<Object_089364AC> second_holder = SpecDB_instance(game);
     func_08936584(game, second_holder, 0u, word(game, saved_low), word(game, saved_high), first_record);
     if (word(game, first_record + 8u) == 0xFFFFFFFFu && word(game, first_record + 0xCu) == 0xFFFFFFFFu) {
         return 0u;
     }
-    const Ptr<Object_089364AC> third_holder = func_089363FC(game);
+    const Ptr<Object_089364AC> third_holder = SpecDB_instance(game);
     if (func_089368DC(game, third_holder, 0u, word(game, first_record + 8u), word(game, first_record + 0xCu)) == 0u) {
         return 0u;
     }
-    const Ptr<Object_089364AC> fourth_holder = func_089363FC(game);
+    const Ptr<Object_089364AC> fourth_holder = SpecDB_instance(game);
     func_08936584(game, fourth_holder, 0u, word(game, first_record + 8u), word(game, first_record + 0xCu), second_record);
     func_089322CC(game, object);
 

@@ -26,12 +26,12 @@ GT_FUNCTION(0x08809650u, func_08809650, Word, (Game &game, Ptr<Object_08809650> 
         GT_FRAME(0x20u);
         const u32 flag = *guard;
         if (flag == 0u) {
-            const u32 acquired = static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard)));
+            const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard)));
             if (acquired != 0u) {
                 table->f0[0u] = func_0880DB48(game);
                 table->f0[1u] = func_08809AEC(game);
                 table->f8 = func_0880B5CC(game);
-                func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+                cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
             }
         }
         if (table->f0[0u] != 0u) {
@@ -129,13 +129,13 @@ GT_FUNCTION(0x0880C9B8u, MSceneFace_setEntityRotateVelocityY, Word, (Game &game,
         // Release the string cells: nothing for the shared empty cell 0x08D74FD0 + 0xC.
         const u32 data_b = word(game, p10);
         const u32 header_b = data_b - 0xCu;
-        if (header_b != empty && static_cast<s32>(func_08B60804(game, data_b - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, header_b);
+        if (header_b != empty && static_cast<s32>(exchange_and_add(game, data_b - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, header_b);
         }
         const u32 data_a = word(game, pC);
         const u32 header_a = data_a - 0xCu;
-        if (header_a != empty && static_cast<s32>(func_08B60804(game, data_a - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, header_a);
+        if (header_a != empty && static_cast<s32>(exchange_and_add(game, data_a - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, header_a);
         }
         gt_core_holder_destroy(game, &p8);
         flag = 1u;
@@ -176,13 +176,13 @@ GT_FUNCTION(0x0880CB68u, MSceneFace_setEntityRotateY, Word, (Game &game, u32 out
         // Release the string cells: nothing for the shared empty cell 0x08D74FD0 + 0xC.
         const u32 data_b = word(game, p10);
         const u32 header_b = data_b - 0xCu;
-        if (header_b != empty && static_cast<s32>(func_08B60804(game, data_b - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, header_b);
+        if (header_b != empty && static_cast<s32>(exchange_and_add(game, data_b - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, header_b);
         }
         const u32 data_a = word(game, pC);
         const u32 header_a = data_a - 0xCu;
-        if (header_a != empty && static_cast<s32>(func_08B60804(game, data_a - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, header_a);
+        if (header_a != empty && static_cast<s32>(exchange_and_add(game, data_a - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, header_a);
         }
         gt_core_holder_destroy(game, &p8);
         flag = 1u;

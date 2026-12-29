@@ -30,8 +30,8 @@ u32 stream_of(Game &game, u32 self) {
 void release_string(Game &game, u32 chars, u32 allocator) {
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyRep) return;
-    if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) <= 0)
-        func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) <= 0)
+        String_free_block(game, rep);
 }
 
 } // namespace
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08AAADC8u, func_08AAADC8, Void, (Game &game, Ptr<Object_08AA8F38> 
     const u32 start = call_virtual(game, stream, 0x118u, {stream}).v0;
     stream = stream_of(game, self);
     func_08C312E4(game, stream, 0u);
-    func_08A76ABC(game, address_of(local_C), ref);
+    Holder_copy_3(game, address_of(local_C), ref);
     func_08C34248(game, self, &local_C);
     gt_core_holder_destroy(game, &local_C);
 
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AAADC8u, func_08AAADC8, Void, (Game &game, Ptr<Object_08AA8F38> 
 
     const Ptr<Object_08B5F174> header = self + 0x24u;
     for (Ptr<Object_08AAADC8_node> node = word(game, self + 0x2Cu); node != header;) {
-        func_08B855E0(game, self->f38.f0 + (node->f14 << 2), address_of(node->f10));
+        String_assign(game, self->f38.f0 + (node->f14 << 2), address_of(node->f10));
         node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
     }
 
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08AAADC8u, func_08AAADC8, Void, (Game &game, Ptr<Object_08AA8F38> 
         stream = self->f4;
         for (u32 i = 0u; i != count; ++i) {
             if (stream == 0u) gt_core_null_object_check(game);
-            func_08B88F44(game, pointer_cast<Object_08B88F44>(&local_8), self->f38.f0 + i * 4u);
+            String_copy(game, pointer_cast<Object_08B88F44>(&local_8), self->f38.f0 + i * 4u);
             func_08C312EC(game, stream, &local_8);
             release_string(game, local_8, frame.at(0u));
             stream = self->f4;

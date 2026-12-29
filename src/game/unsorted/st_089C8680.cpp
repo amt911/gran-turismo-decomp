@@ -75,7 +75,7 @@ GT_FUNCTION(0x089C8680u, func_089C8680, Void, (Game &game, Ptr<Object_089C8680> 
         constexpr u32 empty_header = &g_08D74FD0;
         local_4 = empty_header + 0xCu;
         local_8 = key;
-        func_08B88F44(game, frame.at(0xCu), &local_4);
+        String_copy(game, frame.at(0xCu), &local_4);
         entry = func_08C0154C(game, map, entry, address_of(local_8));
         release_string_071(game.rt, game.ctx, word(game, frame.at(0xCu)), frame.at(0x1u));
         const u32 pair_text = local_4;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x089C8680u, func_089C8680, Void, (Game &game, Ptr<Object_089C8680> 
     } else {
           // the upper half of the empty header's address
     }
-    func_08B855E0(game, entry + 0x14u, value);
+    String_assign(game, entry + 0x14u, value);
 }
 
 // Builds into `out` (a0) from the strings *first (a1) and *second (a2): a copy of first is replaced by second when first
@@ -95,7 +95,7 @@ GT_FUNCTION(0x089C8818u, func_089C8818, Void, (Game &game, u32 out, Ptr<u32> fir
     GT_LOCAL(u32, result, 0xCu);
     const s32 first_length = s32_at(game, *first - 0xCu);
     const s32 second_length = s32_at(game, second->f0 - 0xCu);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(&result), first);
+    String_copy(game, pointer_cast<Object_08B88F44>(&result), first);
     bool replace = true;
     if (first_length >= second_length) {
         const u32 start = static_cast<u32>(first_length - second_length);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x089C8818u, func_089C8818, Void, (Game &game, u32 out, Ptr<u32> fir
     if (func_08AA43CC(game, &result) == 0u) {
         const Ptr<u32> source = func_08A5CC40(game);
         func_08B89124(game, address_of(local_4), source, &result);
-        func_08B855E0(game, &result, &local_4);
+        String_assign(game, &result, &local_4);
         release_string_071(game.rt, game.ctx, local_4, frame.at(0x1u));
     }
     func_08AA58D4(game, out, &result);
@@ -156,7 +156,7 @@ GT_FUNCTION(0x089C99DCu, func_089C99DC, Void, (Game &game, Ptr<Object_089C72A0> 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08A69B3C, first_name, 8u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
 
     object->f0 = methods_08CBB888;
     const Ptr<Object_08B5F174> map_header = address_of(object->f14.f4);
@@ -171,20 +171,20 @@ GT_FUNCTION(0x089C99DCu, func_089C99DC, Void, (Game &game, Ptr<Object_089C72A0> 
     list->f4 = list;
     func_08977AE4(game, address_of(object->f38), &g_08CF6ED8);
 
-    func_08A69B3C(game, &first_name, text_08CA63AC);
-    const Ptr<Object_08A7D4E4> first_block = func_08A5BC20(game, 0x38u, 4u);
+    Symbol_from_text(game, &first_name, text_08CA63AC);
+    const Ptr<Object_08A7D4E4> first_block = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, first_block, &first_name.f0);
     put(game, frame.at(0xCu), first_block);
-    func_08A76AB4(game, object + 0x3Cu, frame.at(0xCu));
-    func_08A69D68(game, &first_name.f0);
+    Holder_copy(game, object + 0x3Cu, frame.at(0xCu));
+    Symbol_release(game, &first_name.f0);
 
     GT_LOCAL(Object_08A69B3C, second_name, 0u);
-    func_08A69B3C(game, &second_name, text_08CA63BC);
-    const Ptr<Object_08A7D4E4> second_block = func_08A5BC20(game, 0x38u, 4u);
+    Symbol_from_text(game, &second_name, text_08CA63BC);
+    const Ptr<Object_08A7D4E4> second_block = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, second_block, &second_name.f0);
     local_4 = second_block;
-    func_08A76AB4(game, object + 0x40u, address_of(local_4));
-    func_08A69D68(game, &second_name.f0);
+    Holder_copy(game, object + 0x40u, address_of(local_4));
+    Symbol_release(game, &second_name.f0);
 
     constexpr Ptr<Object_089C99DC_defaults> defaults = pointer_cast<Object_089C99DC_defaults>(&g_08C8CC74);
     const u32 last_default = defaults->f1C;

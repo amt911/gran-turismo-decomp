@@ -139,7 +139,7 @@ GT_FUNCTION(0x08962AC0u, func_08962AC0, Void, (Game &game, Ptr<Object_08962AC0> 
             slot0 = text;
             retain_block(game, holder);
             retain_block(game, holder);
-            const Ptr<Object_08BAED0C> answer_4 = static_cast<u32>(func_08B62344(game, 0x18u));
+            const Ptr<Object_08BAED0C> answer_4 = static_cast<u32>(operator_new(game, 0x18u));
             const Ptr<Object_08BAED0C> block = answer_4;
             block->f4 = 1u;
             block->f0 = methods_08CC2FA8;

@@ -60,18 +60,18 @@ GT_FUNCTION(0x08AC6E78u, func_08AC6E78, Void, (Game &game, Ptr<Object_08AC6A10> 
         return;
     }
     const Ptr<Object_08ACD404_1> lock = stream + 8u;
-    func_08B34888(game, lock);
+    RecursiveLock_acquire(game, lock);
     if (done != 0u) *done = stream->f569 ^ 1u;
     if (seconds != 0u) *seconds = static_cast<float>(stream->f5A8) / 44100.0f;
     if (extra != 0u) extra->f0 = stream->f5B8;
     frame.close();
-    func_08B34B24(game, lock);
+    RecursiveLock_release(game, lock);
 }
 
 // Initialises the object: sets up its sub-objects and counters and clears the 0x400-byte buffer at +0x34.
 GT_FUNCTION(0x08AC71B4u, func_08AC71B4, Void, (Game &game, Ptr<Object_08AC69F4> self)) {
     GT_FRAME(0x10u);
-    func_08B28D34(game, address_of(self->f8));
+    RecursiveLock_reset(game, address_of(self->f8));
     func_08B0CC04(game, address_of(self->f438));
     self->f438.f20.fF8.f4 = std::bit_cast<u32>(1.0f);
     put8(game, self + 0x565u, 0u);
@@ -123,11 +123,11 @@ GT_FUNCTION(0x08AC7428u, func_08AC7428, Word, (Game &game, Ptr<Object_08AC6FE0> 
 GT_FUNCTION(0x08AC77B0u, func_08AC77B0, Void, (Game &game, Ptr<Object_08AC766C> self)) {
     const Ptr<Object_08ACD404_1> lock = address_of(self->f8);
     GT_FRAME(0x10u);
-    func_08B34888(game, lock);
+    RecursiveLock_acquire(game, lock);
     if (float_at(game, self + 0x560u) == 0.0f) put8(game, self + 0x566u, 0u);
     const u32 pending = self->f438.f20.fF8.f1C;
     self->f438.f20.fF8.f1C = 0u;
-    func_08B34B24(game, lock);
+    RecursiveLock_release(game, lock);
     if (pending != 0u) func_08AC69C0(game, pending);
     self->f5A4 = 0u;
 }
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08AC77B0u, func_08AC77B0, Void, (Game &game, Ptr<Object_08AC766C> 
 GT_FUNCTION(0x08AC7F94u, func_08AC7F94, Void, (Game &game, Ptr<Object_08AC69F4> self)) {
     const Ptr<Object_08ACD404_1> lock = address_of(self->f8);
     GT_FRAME(0x20u);
-    func_08B34888(game, lock);
+    RecursiveLock_acquire(game, lock);
     put8(game, self + 0x566u, 1u);
     put(game, frame.at(0u), 0x08AC8484u);
     put(game, frame.at(4u), self);
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08AC7F94u, func_08AC7F94, Void, (Game &game, Ptr<Object_08AC69F4> 
     const u32 second = func_08B2E134(game, first);
     const u32 result = func_08AC79B0(game, frame.at(0u), second);
     self->f438.f20.fF8.f1C = result;
-    func_08B34B24(game, lock);
+    RecursiveLock_release(game, lock);
 }
 
 // Dispatches on the signed byte at object(+0x35): zero calls the virtual at vtable +0x70 of self's table, else tail-calls 0x08AD57F8(object).

@@ -34,12 +34,12 @@ template <std::size_t N> u32 register_methods(Game &game, u32 holder, const u32 
 }
 // Makes a script class named by the symbol `name` and hands it to the holder. The two words are scratch space in the caller's frame.
 void make_script_class(Game &game, u32 holder, u32 name, u32 name_slot, u32 object_slot) {
-    func_08A69B3C(game, name_slot, name);
-    const u32 object = func_08A5BC20(game, 0x38u, 4u);
+    Symbol_from_text(game, name_slot, name);
+    const u32 object = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, object, name_slot);
     put(game, object_slot, object);
-    func_08A76AB4(game, holder, object_slot);
-    func_08A69D68(game, name_slot);
+    Holder_copy(game, holder, object_slot);
+    Symbol_release(game, name_slot);
 }
 // Adds a 64-bit integer constant to the class in *holder; `value` is scratch space for the object made of it.
 void add_long_constant(Game &game, u32 holder, u32 value, u32 name, u32 high) {

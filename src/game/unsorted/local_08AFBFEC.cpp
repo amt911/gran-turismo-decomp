@@ -56,10 +56,10 @@ GT_FUNCTION(0x08AFBFECu, func_08AFBFEC, Word, (Game &game, Ptr<Vector3> vertices
     const float side1 = func_08AFBF8C(game, edge1, &edge2, &edge4);
     const float side2 = func_08AFBF8C(game, &edge2, &edge3, &edge4);
     const float side3 = func_08AFBF8C(game, &edge3, edge1, &edge4);
-    if (*guard == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard))) != 0u) {
+    if (*guard == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard))) != 0u) {
         const float squares = original_add(original_add(original_mul(side1, side1), original_mul(side2, side2)), original_mul(side3, side3));
         *tolerance = original_mul(std::sqrt(squares), float_of(0xB8D1B717u));
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     const float limit = *tolerance;
     const float negative = -limit;

@@ -35,10 +35,10 @@ GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, Ptr<Object_08899E34> 
     GT_LOCAL(Object_08BAC9EC_7, local_C, 0xCu);
     GT_LOCAL(Object_0890A78C_5, local_14, 0x14u);
     GT_LOCAL(u8, buffer, 0x24u);
-    const Ptr<Object_088737EC> object = static_cast<u32>(func_08B62344(game, 0xBA0u));
+    const Ptr<Object_088737EC> object = static_cast<u32>(operator_new(game, 0xBA0u));
     func_08BACF7C(game, object, block_a, block_b);
     out->f0 = object;
-    const Ptr<Object_08BACAE8> control = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08BACAE8> control = static_cast<u32>(operator_new(game, 0x10u));
     control->f4 = 1u;
     control->f0 = pointer_cast<Object_08BACAE8_0>(methods_08CC23B8);
     control->f8 = 1u;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x0889C2C0u, func_0889C2C0, Void, (Game &game, Ptr<Object_08899E34> 
         }
         func_08909D98(game, address_of(object->f28));
         for (const u32 offset : {0x24u, 0x1Cu, 0x14u, 0xCu, 4u}) release_block(game, word(game, object + offset));
-        func_08B64654(game, object);
+        operator_delete(game, object);
     }
     func_08B8E380(game, out + 4u, object, object);
 

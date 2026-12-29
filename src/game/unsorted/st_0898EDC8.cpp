@@ -189,7 +189,7 @@ GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context,
         func_0898E170(game, address_of(found), context);
         const Ptr<Object_089905CC_record> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
         GT_LOCAL(u32, made, 0x10u);
-        func_08A6D2D4(game, &made, address_of(record->f160));
+        StringObject_make(game, &made, address_of(record->f160));
         if (out != address_of(made)) gt_core_holder_reset(game, out, made);
         gt_core_holder_destroy(game, &made);
         return gt_core_holder_destroy(game, &found);
@@ -204,7 +204,7 @@ GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context,
     const u32 method = table->fC;
     low_word_before(game, table);
     call_address(game, method, {address_of(text), object});
-    func_08B855E0(game, address_of(record->f160), &text);
+    String_assign(game, address_of(record->f160), &text);
     record->f1F4 = mode;
     release_string_061(game.rt, game.ctx, text, frame.at(0u));
     return gt_core_holder_destroy(game, &found);
@@ -235,7 +235,7 @@ GT_FUNCTION(0x08990720u, func_08990720, Void, (Game &game, Ptr<Object_0898D854> 
     func_0897D548(game, address_of(self->f130));
     gt_core_holder_destroy(game, holder);
     func_08995714(game, pointer_cast<Object_08994FD4>(self));
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Script attribute of the object found through 0x08994954: mode (a2) 0 returns the value of 0x089948A8 in the holder a0,
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08994994u, func_08994994, Word, (Game &game, u32 out, u32 context,
         GT_LOCAL(u32, made, 0x10u);
         GT_LOCAL(u32, number, 0xCu);
         number = value;
-        func_08A76AAC(game, address_of(made), address_of(number));
+        Holder_copy_2(game, address_of(made), address_of(number));
         if (out != address_of(made)) gt_core_holder_reset(game, out, made);
         gt_core_holder_destroy(game, &made);
         return gt_core_holder_destroy(game, &found);

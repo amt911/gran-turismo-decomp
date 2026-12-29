@@ -152,7 +152,7 @@ GT_FUNCTION(0x08B2C3F0u, func_08B2C3F0, Void, (Game &game, Ptr<Object_08B2C2E0> 
         func_08B2C2E0(game, self);
         func_08B2C2D8(game);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08B2C42Cu, func_08B2C42C, Word, (Game &game, Ptr<Object_08B2C2E0> self, Ptr<Object_08B2C42C_1> prev, u32 offset)) {
@@ -524,7 +524,7 @@ GT_FUNCTION(0x08B2D4E0u, func_08B2D4E0, Word, (Game &game)) {
 }
 
 // 0x08B2D584: while the flag at 0x08D68D4C is set, func_08C7A988(0x64) runs; then func_08C7A820(0x08CB542C,
-// 0x03415002, 0x08D68D48, 4, 0, 0), func_08B2D45C() and, when 0x08D68D44 is set, func_08B2EE2C and func_08B64654 on it;
+// 0x03415002, 0x08D68D48, 4, 0, 0), func_08B2D45C() and, when 0x08D68D44 is set, func_08B2EE2C and operator_delete on it;
 // finally a tail jump to func_08C7AA00(word(0x08D68D48)).
 GT_FUNCTION(0x08B2D584u, func_08B2D584, Void, (Game &game)) {
     {
@@ -534,7 +534,7 @@ GT_FUNCTION(0x08B2D584u, func_08B2D584, Void, (Game &game)) {
         func_08B2D45C(game);
         if (g_08D68D44 != 0u) {
             func_08B2EE2C(game, g_08D68D44);
-            func_08B64654(game, g_08D68D44);
+            operator_delete(game, g_08D68D44);
         }
     }
     platform::terminate_delete_thread(game, g_08D68D48);
@@ -609,10 +609,10 @@ GT_FUNCTION(0x08B2DDF4u, func_08B2DDF4, Word, (Game &game)) {
     return g_08D68D5C;
 }
 
-// func_08B2DE38(this, n) -> this: func_08B7C830(this, 0x08CB5474, n).
+// func_08B2DE38(this, n) -> this: libc_strncpy(this, 0x08CB5474, n).
 GT_FUNCTION(0x08B2DE38u, func_08B2DE38, Word, (Game &game, Ptr<u8> self, u32 count)) {
     GT_FRAME(0x10u);
-    (void)func_08B7C830(game, self, text_08CB5474, count);
+    (void)libc_strncpy(game, self, text_08CB5474, count);
     return self;
 }
 
@@ -690,7 +690,7 @@ GT_FUNCTION(0x08B2E1ACu, func_08B2E1AC, Void, (Game &game, Ptr<Object_08B2E1AC> 
         GT_FRAME(0x10u);
         func_08B1B8F8(game);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08B2E1ECu, func_08B2E1EC, Word, (Game &game, Ptr<u32> destination)) {
@@ -758,7 +758,7 @@ GT_FUNCTION(0x08B2E28Cu, func_08B2E28C, Word, (Game &game, Ptr<Object_08B2E1AC> 
 // 0x08B2E2B8: j platform::delay_thread; nop  (platform::delay_thread is a `.sceStub.text` entry: ThreadManForUser import
 // 0xCEADEB47, `sceKernelDelayThread` in `recomp/generated/generated_registry.cpp`; the tail call hands the host HLE
 // implementation the caller's delay unchanged, as the original does)
-GT_FUNCTION(0x08B2E2B8u, func_08B2E2B8, Word, (Game &game, u32 delay)) {
+GT_FUNCTION(0x08B2E2B8u, sleep_microseconds, Word, (Game &game, u32 delay)) {
     return platform::delay_thread(game, delay);
 }
 
@@ -856,7 +856,7 @@ GT_FUNCTION(0x08B2E7DCu, func_08B2E7DC, Word, (Game &game, Ptr<Object_08B2E7DC> 
     platform::refer_thread_status(game, thread, frame.at(32u));
     const u32 low = word(game, frame.at(80u));
     const u32 high = word(game, frame.at(84u));
-    const Ptr<Object_08B1BA0C> record = static_cast<u32>(func_08B62344(game, 24u));
+    const Ptr<Object_08B1BA0C> record = static_cast<u32>(operator_new(game, 24u));
     (void)func_08B1BA0C(game, record, 0u);
     record->f14 = high;
     record->f4 = info->f0;
@@ -915,10 +915,10 @@ GT_FUNCTION(0x08B2E9F8u, func_08B2E9F8, Void, (Game &game)) {
 GT_FUNCTION(0x08B2EA94u, func_08B2EA94, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        func_08B34888(game, &g_08D690C4);
+        RecursiveLock_acquire(game, &g_08D690C4);
         func_08B34C1C(game, &g_08D690C4);
     }
-    return static_cast<u32>(func_08B34B24(game, &g_08D690C4));
+    return static_cast<u32>(RecursiveLock_release(game, &g_08D690C4));
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -937,13 +937,13 @@ GT_FUNCTION(0x08B2EAC8u, func_08B2EAC8, Word, (Game &game)) {
     const u32 alarm = platform::set_alarm(game, 0x1046Au, 0x08B2E964u, 0u);
     u32 pending = g_08D690F4;
     while (pending != 0u) {
-        func_08B34888(game, &g_08D690C4);
+        RecursiveLock_acquire(game, &g_08D690C4);
         if (g_08D690C0 == 0u) func_08B34B2C(game, &g_08D690C4);
-        func_08B34B24(game, &g_08D690C4);
-        func_08B34888(game, &g_08D690C4);
+        RecursiveLock_release(game, &g_08D690C4);
+        RecursiveLock_acquire(game, &g_08D690C4);
         Ptr<Object_08B2EAC8_next> node = g_08D690C0;
         g_08D690C0 = 0u;  // detached in the last unlock's delay slot
-        func_08B34B24(game, &g_08D690C4);
+        RecursiveLock_release(game, &g_08D690C4);
         while (node != 0u) {
             const u32 callback = node->f4.f2C.f0;
             const Ptr<Object_08B2EAC8_next> next = node->f0;
@@ -970,17 +970,17 @@ GT_FUNCTION(0x08B2EBE4u, func_08B2EBE4, Void, (Game &game, u32 function, u32 arg
         if (function != 0u) call_address(game, function, {argument_value});
         return;
     }
-    func_08B28D34(game, frame.at(4u));
+    RecursiveLock_reset(game, frame.at(4u));
     put(game, frame.at(0x30u), function);
     put(game, frame.at(0x34u), argument_value);
-    func_08B34888(game, &g_08D690C4);
+    RecursiveLock_acquire(game, &g_08D690C4);
     const u32 saved = g_08D690C0;
     g_08D690C0 = address_of(local_0);
     local_0 = saved;
-    func_08B34B24(game, &g_08D690C4);
-    func_08B34888(game, &g_08D690C4);
+    RecursiveLock_release(game, &g_08D690C4);
+    RecursiveLock_acquire(game, &g_08D690C4);
     func_08B34C1C(game, &g_08D690C4);
-    func_08B34B24(game, &g_08D690C4);
+    RecursiveLock_release(game, &g_08D690C4);
     func_08B28C44(game, frame.at(4u));
     func_08B28BE0(game);
 }
@@ -1149,7 +1149,7 @@ GT_FUNCTION(0x08B2F1ECu, func_08B2F1EC, Word, (Game &game, Ptr<Object_08B2F1EC> 
     self->f14 = 0u;
     self->f18 = 0u;
     self->f8F8 = 0u;
-    func_08B28DCC(game, address_of(self->f8FC));
+    LightMutex_create(game, address_of(self->f8FC));
     self->f12B0 = 0u;
     self->f12B4 = 0u;
     const u32 high = self + 0x10000u;

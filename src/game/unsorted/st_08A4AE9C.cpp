@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A4AE9Cu, pdistd_Exist, Void, (Game &game, u32 output, s32 enable
     const u32 text = word(game, frame.at(8u));
     const u32 string = text - 0xCu;
     if (string == &g_08D74FD0) return;
-    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, string);
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, string);
 }
 
 // When the count a1 > 0: hashes (crc32) the value of the object held by a2, according to its class, and assigns the
@@ -123,11 +123,11 @@ GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u3
 GT_FUNCTION(0x08A4CD1Cu, func_08A4CD1C, Void, (Game &game, Ptr<Object_08A4CD1C> object)) {
     GT_FRAME(0x10u);
     func_08B2EEB8(game, &g_08CF68F0);
-    const Ptr<Object_08A50400> member = static_cast<u32>(func_08B62344(game, 0x2Cu));
+    const Ptr<Object_08A50400> member = static_cast<u32>(operator_new(game, 0x2Cu));
     func_08A50A7C(game, member);
     object->f78 = member;
     func_08A50400(game, member);
-    const u32 buffer = static_cast<u32>(func_08B6461C(game, 0x1000u));
+    const u32 buffer = static_cast<u32>(operator_new_array(game, 0x1000u));
     object->f98 = buffer;
 }
 
@@ -148,12 +148,12 @@ GT_FUNCTION(0x08A4D308u, func_08A4D308, Void, (Game &game, Ptr<Object_08A4CD1C> 
     {
         GT_FRAME(0x10u);
         const u32 buffer = object->f98;
-        if (buffer != 0u) func_08B61FC0(game, buffer);
+        if (buffer != 0u) operator_delete_array(game, buffer);
         func_08A5058C(game, object->f78);
         const Ptr<Object_08A50400> member = object->f78;
         if (member != 0u) {
             func_08C1CC2C(game, address_of(member->f14), pointer_cast<Object_08C1CC2C_1>(member->f14.f4.f4.f0));
-            func_08B64654(game, member);
+            operator_delete(game, member);
         }
         object->f78 = 0u;
         func_08B2EE2C(game, &g_08CF68F0);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08A4D37Cu, func_08A4D37C, Void, (Game &game)) {
         singleton->f0 = 0u;
         func_08A4D308(game, instance);
     }
-    func_08B64654(game, instance);
+    operator_delete(game, instance);
 }
 
 // Creates the singleton at 0x08CF68E8 unless it exists: a 0xA8-byte object, constructed, set up, then handed to 0x08A4DDB8.
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A4D508u, func_08A4D508, Void, (Game &game)) {
         GT_FRAME(0x10u);
         const Ptr<Object_08A4CD1C> existing = singleton->f0;
         if (existing != 0u) return;
-        const Ptr<Object_08A4CD1C> object = static_cast<u32>(func_08B62344(game, 0xA8u));
+        const Ptr<Object_08A4CD1C> object = static_cast<u32>(operator_new(game, 0xA8u));
         func_08A4D420(game, object);
         singleton->f0 = object;
         func_08A4CD1C(game, object);

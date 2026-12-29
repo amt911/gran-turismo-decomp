@@ -43,14 +43,14 @@ GT_FUNCTION(0x089E2430u, func_089E2430, Word, (Game &game, Ptr<Object_08966878> 
     GT_FRAME(0x20u);
     for (const u32 member : {544u, 540u, 536u, 532u, 528u, 524u}) gt_core_holder_destroy(game, self + member);
     const u32 data428 = self->f1AC;
-    if (data428 - 12u != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, data428 - 4u, 0xFFFFFFFFu)) <= 0)
-        func_08B8542C(game, data428 - 12u);
+    if (data428 - 12u != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, data428 - 4u, 0xFFFFFFFFu)) <= 0)
+        String_free_block(game, data428 - 12u);
     const u32 data424 = self->f1A8;
-    if (data424 - 12u != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, data424 - 4u, 0xFFFFFFFFu)) <= 0)
-        func_08B8542C(game, data424 - 12u);
+    if (data424 - 12u != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, data424 - 4u, 0xFFFFFFFFu)) <= 0)
+        String_free_block(game, data424 - 12u);
     const u32 data420 = self->f1A4;
-    if (data420 - 12u != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, data420 - 4u, 0xFFFFFFFFu)) <= 0)
-        func_08B8542C(game, data420 - 12u);
+    if (data420 - 12u != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, data420 - 4u, 0xFFFFFFFFu)) <= 0)
+        String_free_block(game, data420 - 12u);
     return func_08A08B2C(game, pointer_cast<Object_089E1F4C>(self));
 }
 
@@ -60,8 +60,8 @@ GT_FUNCTION(0x08B11D20u, func_08B11D20, Void, (Game &game, Ptr<Object_08B0CE24> 
     put(game, self + 0xA0u, methods_08CD7E40);
     GT_FRAME(0x10u);
     func_08B2B910(game, self + 0x280u);
-    func_08B28DC4(game, self + 0x1E0u);
-    func_08B28DC4(game, self + 0x1B8u);
+    LightMutex_delete_mutex(game, self + 0x1E0u);
+    LightMutex_delete_mutex(game, self + 0x1B8u);
     func_08B0CEB4(game, self + 0xA0u);
     frame.close();
     func_08B11918(game, pointer_cast<Object_08B11830>(self));
@@ -77,14 +77,14 @@ GT_FUNCTION(0x08B17C78u, func_08B17C78, Void, (Game &game, Ptr<Object_08B179F0> 
     func_08B11918(game, pointer_cast<Object_08B11830>(self));
 }
 
-// Sets the vtables of self, calls func_08B1FD74 on its member at +0x2C, and tail-calls func_08B28DC4(self + 4).
+// Sets the vtables of self, calls func_08B1FD74 on its member at +0x2C, and tail-calls LightMutex_delete_mutex(self + 4).
 GT_FUNCTION(0x08B22AACu, func_08B22AAC, Word, (Game &game, Ptr<Object_08B21AAC> self)) {
     self->f0 = methods_08CD9588;
     self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(methods_08CD95A0);
     GT_FRAME(0x10u);
     func_08B1FD74(game, self + 0x2Cu);
     frame.close();
-    return func_08B28DC4(game, self + 0x4u);
+    return LightMutex_delete_mutex(game, self + 0x4u);
 }
 
 } // namespace gt::game

@@ -38,7 +38,7 @@ GT_FUNCTION(0x08BCCA54u, func_08BCCA54, Word, (Game &game, u32 holder)) {
     put(game, frame.at(4u), holder);
     Saved(game.rt, game.ctx, frame, {{31u, 0x34u}, {30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u},
                            {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    const Ptr<Object_08BCCA54_object> object = static_cast<u32>(func_08B62344(game, 0x4B0u));
+    const Ptr<Object_08BCCA54_object> object = static_cast<u32>(operator_new(game, 0x4B0u));
     func_08BA0210(game);
     func_08BA0140(game);
     func_08BA1C34(game);

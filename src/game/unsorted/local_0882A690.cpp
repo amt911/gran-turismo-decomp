@@ -90,8 +90,8 @@ GT_FUNCTION(0x0897F474u, func_0897F474, Word, (Game &game, u32, u32 source_value
     const u32 temporary = word(game, frame.at(4u));
     const u32 head = temporary - 0xCu;
     if (head != &g_08D74FD0) {
-        const u32 remaining = func_08B60804(game, temporary - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(remaining) <= 0) func_08B8542C(game, head);
+        const u32 remaining = exchange_and_add(game, temporary - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(remaining) <= 0) String_free_block(game, head);
     }
     return gt_core_holder_destroy(game, &local_8);
 }
@@ -108,7 +108,7 @@ GT_FUNCTION(0x089A3704u, func_089A3704, Word, (Game &game, u32 object, u32 sourc
 
 // Calls 0x08A76AB4 on the object, then returns 0x089AB2C4(object, source).
 GT_FUNCTION(0x089AB62Cu, func_089AB62C, Word, (Game &game, u32 object, u32 source)) {
-    return call_then_tail(game, object, source, with_words<func_08A76AB4>, with_words<func_089AB2C4>);
+    return call_then_tail(game, object, source, with_words<Holder_copy>, with_words<func_089AB2C4>);
 }
 
 // Calls 0x089E119C on the object, then returns 0x089BEDA0(object, source).

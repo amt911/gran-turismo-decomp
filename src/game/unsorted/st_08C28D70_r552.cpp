@@ -42,7 +42,7 @@ GT_FUNCTION(0x08C2E514u, func_08C2E514, Void, (Game &game, Ptr<u32> first, Ptr<u
     u32 cycle_start = first;
     u32 forward_limit = first + right_bytes;
     do {
-        func_08A76ABC(game, frame.at(0u), cycle_start);
+        Holder_copy_3(game, frame.at(0u), cycle_start);
         Ptr<u32> hole = cycle_start;
         if (forwards) {
             const s32 steps = right_count / divisor;

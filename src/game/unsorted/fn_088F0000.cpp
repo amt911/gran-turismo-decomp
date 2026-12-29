@@ -312,20 +312,20 @@ GT_FUNCTION(0x088F09C0u, func_088F09C0, Void, (Game &game, Ptr<Object_088DB5CC_1
     self->fE4 = address_of(found->f2);
 }
 
-// Resets the object at self: vtable, releases the two owned sub-objects (+0xDC, +0xD4) through func_08B61FC0, releases
+// Resets the object at self: vtable, releases the two owned sub-objects (+0xDC, +0xD4) through operator_delete_array, releases
 // the handler at +0xCC through its vtable slot 0, finishes with func_088AFB14(self + 0xBC) and the final vtable.
 GT_FUNCTION(0x088F0A20u, func_088F0A20, Word, (Game &game, Ptr<Object_088F0A20> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC3A50;
     const u32 first = self->fDC;
     if (first != 0u) {
-        func_08B61FC0(game, first);
+        operator_delete_array(game, first);
     }
     self->fE0 = 0u;
     const u32 second = self->fD4;
     self->fDC = 0u;
     if (second != 0u) {
-        func_08B61FC0(game, second);
+        operator_delete_array(game, second);
     }
     self->fD8 = 0u;
     self->fD4 = 0u;
@@ -606,13 +606,13 @@ GT_FUNCTION(0x088F1DA0u, func_088F1DA0, Void, (Game &game, Ptr<Object_088F1C40> 
     gt_libc_page_heap_heap_unlock(game, lock);
 }
 
-// func_088F1F84(self), a constructor: func_08B28DCC(self+4), the +0x2C word cleared, two slots at +0x30 and +0x438
+// func_088F1F84(self), a constructor: LightMutex_create(self+4), the +0x2C word cleared, two slots at +0x30 and +0x438
 // (vtable 0x08CC3BA8, +0x404 cleared), the marker 0x12345678 at +0x840, func_088F5AFC(self+0x844), -1 at +0x9C8 and the
 // bytes at +0x9CC / +0x9C4, the words at +0x9B8 / +0x9BC cleared. v0 ends at -1.
 GT_FUNCTION(0x088F1F84u, func_088F1F84, Word, (Game &game, Ptr<Object_088F1B60> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC3B30;
-    func_08B28DCC(game, address_of(self->f4));
+    LightMutex_create(game, address_of(self->f4));
     self->f4.f28.f0 = 0u;
     u32 slot = self + 0x30u;
     for (u32 i = 2u; i != 0u;) {

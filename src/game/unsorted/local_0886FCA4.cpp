@@ -160,7 +160,7 @@ GT_FUNCTION(0x08BDAF18u, func_08BDAF18, Void, (Game &game, u32, Ptr<Object_08BDA
         self->f4 = 0u;
         self->f0 = 0u;
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08C4100Cu, func_08C4100C, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {

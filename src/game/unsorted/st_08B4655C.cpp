@@ -26,7 +26,7 @@ static u32 destroy_object_642(Game &game, u32 self) {
         put(game, self, methods_08CDAAB8);
         func_08B46880(game, self);
         // The original leaves in v0 the end of its empty wait loop, or self + 0x494C when self + 0x489C is null.
-        func_08B28DC4(game, self + 0x48u);
+        LightMutex_delete_mutex(game, self + 0x48u);
     }
     return func_08B486A8(game, self);
 }

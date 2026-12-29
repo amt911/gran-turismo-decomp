@@ -74,8 +74,8 @@ GT_FUNCTION(0x08C2FBF8u, func_08C2FBF8, Void, (Game &game, Ptr<u32> first, u32 l
         ++cursor;
         const u32 rep = chars - 0xCu;
         if (rep == &g_08D74FD0) continue;
-        if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) > 0) continue;
-        func_08B8542C(game, rep);
+        if (static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) > 0) continue;
+        String_free_block(game, rep);
     }
 }
 

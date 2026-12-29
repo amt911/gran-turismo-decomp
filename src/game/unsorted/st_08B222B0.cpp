@@ -23,7 +23,7 @@ GT_FUNCTION(0x08B222B0u, func_08B222B0, Void, (Game &game, Ptr<Object_0892B9DC> 
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD9538;
-        func_08B28DCC(game, address_of(self->f4));
+        LightMutex_create(game, address_of(self->f4));
         self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(first);
         self->f4.f28.f4 = pointer_cast<Object_08B34748_answer>(second);
         func_08C4FB18(game, self + 0x34u, self);

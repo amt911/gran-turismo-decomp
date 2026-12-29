@@ -30,7 +30,7 @@ GT_FUNCTION(0x08C3DB24u, func_08C3DB24, Void, (Game &game, Ptr<u32>, Ptr<Object_
         GT_FRAME(0x10u);
         func_08AD6950(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Fills count 8-byte pairs at destination with the pair pointed to by source; returns destination.
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08C4C9DCu, func_08C4C9DC, Void, (Game &game, Ptr<Object_08C4C920> 
 GT_FUNCTION(0x08C4CB9Cu, func_08C4CB9C, Void, (Game &game, u32, Ptr<Object_08C4CB9C_1> object)) {
     const u32 count = object->f8 - 1u;
     object->f8 = count;
-    if (count == 0xFFFFFFFFu) func_08B64654(game, object);
+    if (count == 0xFFFFFFFFu) operator_delete(game, object);
 }
 
 // Stores a value byte (value_word) into the typed value a0 according to its type tag; returns 1 when stored, 0 when no tag matched.

@@ -78,7 +78,7 @@ GT_FUNCTION(0x088F1CC0u, func_088F1CC0, Void, (Game &game, Ptr<Object_088F1C40> 
         }
         self->f0 = methods_08CBF518;
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // a0 = object: installs the vtable 0x08CC3B48, calls 0x088F1C98(object), destroys the held member at +0xC through its
@@ -135,7 +135,7 @@ GT_FUNCTION(0x088F5670u, func_088F5670, Void, (Game &game, Ptr<Object_088F5670> 
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-        const Ptr<Object_08BB8EAC> p = static_cast<u32>(func_08B62344(game, 0x828u));
+        const Ptr<Object_08BB8EAC> p = static_cast<u32>(operator_new(game, 0x828u));
         p->f404 = 0u;
         p->f80C = 0u;
         p->f810 = methods_08CC3DF0;
@@ -148,9 +148,9 @@ GT_FUNCTION(0x088F5670u, func_088F5670, Void, (Game &game, Ptr<Object_088F5670> 
         p->f824 = 1u;
         out->f0 = p;
         if (*guard == 0u) {
-            if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard))) != 0u) {
+            if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard))) != 0u) {
                 *holder = methods_08CC3E20;
-                func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+                cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
             }
         }
         out->f4 = holder;

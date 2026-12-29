@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B217ACu, func_08B217AC, Void, (Game &game, Ptr<Object_08B217AC> 
 GT_FUNCTION(0x08B21BF8u, func_08B21BF8, Word, (Game &game, Ptr<Object_0892B9DC> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD9538;
-    func_08B28DCC(game, address_of(self->f4));
+    LightMutex_create(game, address_of(self->f4));
     self->f4.f28.f0 = 0u;
     self->f4.f28.f4 = 0u;
     func_08C4FB18(game, self + 0x34u, self);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08B22AF0u, func_08B22AF0, Word, (Game &game, Ptr<Object_08B21AAC> 
         self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(methods_08CD95A0);
         func_08B1FD74(game, self + 0x2Cu);
     }
-    return func_08B28DC4(game, self + 4u);
+    return LightMutex_delete_mutex(game, self + 4u);
 }
 
 // Sets the vtables 0x08CD9588 at +0 and 0x08CD95A0 at +0x2C, calls 0x08B1FD74 on +0x2C and 0x08B28DC4 on +4, then
@@ -123,9 +123,9 @@ GT_FUNCTION(0x08B22B34u, func_08B22B34, Void, (Game &game, Ptr<Object_08B21AAC> 
         self->f0 = methods_08CD9588;
         self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(methods_08CD95A0);
         func_08B1FD74(game, self + 0x2Cu);
-        func_08B28DC4(game, self + 4u);
+        LightMutex_delete_mutex(game, self + 4u);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Stores the five arguments into the object at self, then records at out+2 the start index of each non-single group of
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08B23D28u, func_08B23D28, Word, (Game &game, Ptr<Object_08B23BA8> 
         self->f0 = methods_08CD95E0;
         func_08B1FA64(game, &g_08D68C8C, self + 0x2Cu);
     }
-    return func_08B28DC4(game, self + 4u);
+    return LightMutex_delete_mutex(game, self + 4u);
 }
 
 // Reads the halfword at a1 rounded down to even, shifted right arithmetically by 8 when a1 is odd; stores it at +4,

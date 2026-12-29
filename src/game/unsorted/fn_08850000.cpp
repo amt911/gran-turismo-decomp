@@ -105,7 +105,7 @@ GT_FUNCTION(0x08850C74u, adhoc_init_04B808_buildEngineData, Word, (Game &game, u
     const u32 curve = frame.at(0x28u);
     func_088A5AF4(game, record, curve);
     GT_LOCAL(u32, table_ref, 0x24u);
-    func_08A98C1C(game, &table_ref, 8u);
+    ArrayObject_make(game, &table_ref, 8u);
     const u32 samples = frame.at(0x38u);
     const u32 last_sample = frame.at(0x34u);
     const u32 count = u16_at(game, frame.at(0x36u));
@@ -196,9 +196,9 @@ GT_FUNCTION(0x08851420u, adhoc_init_04B808_getGearRatioInfo, Word, (Game &game, 
     GT_LOCAL(u32, first, 0x14u);
     GT_LOCAL(u32, second, 0x18u);
     GT_LOCAL(u32, third, 0x1Cu);
-    func_08A98C1C(game, &first, 0xCu);
-    func_08A98C1C(game, &second, 0xCu);
-    func_08A98C1C(game, &third, 0xCu);
+    ArrayObject_make(game, &first, 0xCu);
+    ArrayObject_make(game, &second, 0xCu);
+    ArrayObject_make(game, &third, 0xCu);
     for (u32 index = 0u; index != 12u; ++index) {
         const u32 offset = index * 4u;
         {
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08851420u, adhoc_init_04B808_getGearRatioInfo, Word, (Game &game, 
         }
     }
     GT_LOCAL(u32, outer, 0x20u);
-    func_08A98C1C(game, &outer, 4u);
+    ArrayObject_make(game, &outer, 4u);
     {
         const Ptr<Object_08851420_array_v4> array = outer;
         const u32 slot = array->f14;

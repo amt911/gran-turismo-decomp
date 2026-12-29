@@ -79,7 +79,7 @@ GT_FUNCTION(0x08AAB760u, func_08AAB760, Void, (Game &game, u32 self, u32 printed
     GT_LOCAL(u8, buffer, 0u);
     gt_libc_sprintf(game, address_of(buffer), text_08CB3190, sext(printed_value & 0xFFu, 8u));
     const u32 text = gt_libc_strlen(game, address_of(buffer));
-    func_08BEED1C(game, self, &buffer, text);
+    String_append_text(game, self, &buffer, text);
 }
 
 // 0x08AAB800: the same with printed_value's sign-extended half and 0x08CB3190.
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08AAB800u, func_08AAB800, Void, (Game &game, u32 self, u32 printed
     GT_LOCAL(u8, buffer, 0u);
     gt_libc_sprintf(game, address_of(buffer), text_08CB3190, sext(printed_value & 0xFFFFu, 16u));
     const u32 text = gt_libc_strlen(game, address_of(buffer));
-    func_08BEED1C(game, self, &buffer, text);
+    String_append_text(game, self, &buffer, text);
 }
 
 } // namespace gt::game

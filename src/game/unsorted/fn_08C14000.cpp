@@ -80,7 +80,7 @@ GT_FUNCTION(0x08C14640u, func_08C14640, Void, (Game &game, Ptr<u32> self)) {
         GT_FRAME(0x10u);
         result = call_address(game, 0x08A982D4u, {self});
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 GT_FUNCTION(0x08C1467Cu, func_08C1467C, Word, (Game &game, Ptr<u32> self)) {
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08C1468Cu, func_08C1468C, Void, (Game &game, Ptr<u32> self)) {
         GT_FRAME(0x10u);
         result = call_address(game, 0x08A982D4u, {self});
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 GT_FUNCTION(0x08C146C8u, func_08C146C8, Word, (Game &game, Ptr<u32> self)) {
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08C146D8u, func_08C146D8, Void, (Game &game, Ptr<u32> self)) {
         GT_FRAME(0x10u);
         result = call_address(game, 0x08A982D4u, {self});
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 GT_FUNCTION(0x08C14714u, func_08C14714, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {
@@ -240,14 +240,14 @@ GT_FUNCTION(0x08C14964u, func_08C14964, DoubleWord, (Game &game, Ptr<Object_08C1
 GT_FUNCTION(0x08C149ACu, func_08C149AC, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        if (g_08D770B8 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D770B8)) != 0u) {
+        if (g_08D770B8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D770B8)) != 0u) {
             g_08D770D4 = &g_08D770C8;
             g_08D770D8 = 0u;
             g_08D770C8 = 0u;
             g_08D770CC = 0u;
             g_08D770D0 = &g_08D770C8;
-            (void)func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D770B8));
-            (void)func_08B77B1C(game, 0x08A10144u);
+            (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D770B8));
+            (void)libc_atexit(game, 0x08A10144u);
         }
     }
     return &g_08D770C4;
@@ -277,7 +277,7 @@ GT_FUNCTION(0x08C14A54u, func_08C14A54, Void, (Game &game, Ptr<u32> self)) {
         GT_FRAME(0x10u);
         result = call_address(game, 0x08A982D4u, {self});
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 GT_FUNCTION(0x08C14A90u, func_08C14A90, Word, (Game &game, Ptr<u32> self)) {
@@ -292,7 +292,7 @@ GT_FUNCTION(0x08C14AA0u, func_08C14AA0, Void, (Game &game, Ptr<u32> self)) {
         GT_FRAME(0x10u);
         result = call_address(game, 0x08A982D4u, {self});
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 GT_FUNCTION(0x08C14ADCu, func_08C14ADC, Word, (Game &game, Ptr<u32> self)) {
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08C14AECu, func_08C14AEC, Void, (Game &game, Ptr<u32> self)) {
         GT_FRAME(0x10u);
         result = call_address(game, 0x08A8036Cu, {self});
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 GT_FUNCTION(0x08C150A4u, func_08C150A4, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08C150A4_2> source)) {
@@ -364,7 +364,7 @@ GT_FUNCTION(0x08C15B2Cu, func_08C15B2C, Void, (Game &game, Ptr<Object_08C1486C> 
         GT_FRAME(0x10u);
         result = call_address(game, 0x08A982D4u, {self});
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 GT_FUNCTION(0x08C15C70u, func_08C15C70, Word, (Game &game, Ptr<Object_08808D54> owner, u32 source, u32 extra, Ptr<Object_08C15C70_3> pair)) {
@@ -394,7 +394,7 @@ GT_FUNCTION(0x08C15CCCu, func_08C15CCC, Void, (Game &game, Ptr<u32> self)) {
         GT_FRAME(0x10u);
         result = call_address(game, 0x08A982D4u, {self});
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 GT_FUNCTION(0x08C15D08u, func_08C15D08, Word, (Game &)) {
@@ -430,7 +430,7 @@ GT_FUNCTION(0x08C15D70u, func_08C15D70, Void, (Game &game, Ptr<u32> self)) {
         GT_FRAME(0x10u);
         func_08B24A0C(game, self);
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08C15DA4u, func_08C15DA4, Word, (Game &)) {

@@ -285,7 +285,7 @@ GT_FUNCTION(0x088622CCu, func_088622CC, Word, (Game &game, Ptr<Object_0885E430> 
         if (!pending) {
             return 1u;
         }
-        func_08B2E2B8(game, 100000u);
+        sleep_microseconds(game, 100000u);
     }
     return 0u;
 }

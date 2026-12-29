@@ -81,7 +81,7 @@ GT_FUNCTION(0x089E1674u, func_089E1674, Word, (Game &game, u32 self, Ptr<Object_
     GT_LOCAL(Object_08B20920, scratch, 4u);
     func_08B20920(game, &scratch, data_08C8D41C);
     const u32 value = func_08B20968(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 9u, 1u));
-    func_08B85EB8(game, self, value, frame.at(0u));
+    String_from_text(game, self, value, frame.at(0u));
     return self;
 }
 
@@ -92,7 +92,7 @@ GT_FUNCTION(0x089E16E0u, func_089E16E0, Word, (Game &game, u32 self, Ptr<Object_
     GT_LOCAL(Object_08B20920, scratch, 4u);
     func_08B20920(game, &scratch, data_08C8D42C);
     const u32 value = func_08B20968(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 8u, 1u));
-    func_08B85EB8(game, self, value, frame.at(0u));
+    String_from_text(game, self, value, frame.at(0u));
     return self;
 }
 
@@ -103,7 +103,7 @@ GT_FUNCTION(0x089E174Cu, func_089E174C, Word, (Game &game, u32 self, Ptr<Object_
     GT_LOCAL(Object_08B20920, scratch, 4u);
     func_08B20920(game, &scratch, data_08C8D42C);
     const u32 value = func_08B20968(game, pointer_cast<Object_08B20968>(&scratch), bit_field(record->f1B0, 7u, 1u));
-    func_08B85EB8(game, self, value, frame.at(0u));
+    String_from_text(game, self, value, frame.at(0u));
     return self;
 }
 
@@ -144,7 +144,7 @@ GT_FUNCTION(0x089E3AC0u, func_089E3AC0, Void, (Game &game, Ptr<Object_089E3AC0> 
     put(game, frame.at(0xCu), methods_08CCD990);
     release_string_352(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(2u));
     func_089ECF44(game, address_of(first), object, &second);
-    func_08B855E0(game, target, &first);
+    String_assign(game, target, &first);
     release_string_352(game.rt, game.ctx, first, frame.at(1u));
     const u32 last = second;
     release_string_352(game.rt, game.ctx, last, frame.at(0u));
@@ -167,7 +167,7 @@ GT_FUNCTION(0x089E3C0Cu, func_089E3C0C, Void, (Game &game, Ptr<Object_089E3C0C> 
     put(game, frame.at(0xCu), methods_08CCD990);
     release_string_352(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(2u));
     func_089ECF44(game, address_of(first), object, &second);
-    func_08B855E0(game, target, &first);
+    String_assign(game, target, &first);
     release_string_352(game.rt, game.ctx, first, frame.at(1u));
     const u32 last = second;
     release_string_352(game.rt, game.ctx, last, frame.at(0u));

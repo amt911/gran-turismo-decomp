@@ -32,7 +32,7 @@ static void reset_object_406(Game &game, u32 self) {
     }
     func_08B28BE0(game);
     frame.close();
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Looks up the object named by `name` in the registry at `registry`; when found, sets its state to 5, stores the two
@@ -83,14 +83,14 @@ GT_FUNCTION(0x08B10B38u, func_08B10B38, Void, (Game &game, Ptr<Object_08B10A7C> 
     const Ptr<Object_08ACD404_1> second_lock = address_of(other->f4);
     {
         GT_FRAME(0x20u);
-        func_08B34888(game, first_lock);
-        func_08B34888(game, second_lock);
+        RecursiveLock_acquire(game, first_lock);
+        RecursiveLock_acquire(game, second_lock);
         func_08B1FCD4(game, self + 0x4Cu, other + 0x3Cu);
         put(game, other + 0xA4u, 0u);
-        func_08B34B24(game, second_lock);
+        RecursiveLock_release(game, second_lock);
         func_08B10A7C(game, self, other);
         frame.close();
-        func_08B34B24(game, first_lock);
+        RecursiveLock_release(game, first_lock);
     }
 }
 
@@ -98,13 +98,13 @@ GT_FUNCTION(0x08B10B38u, func_08B10B38, Void, (Game &game, Ptr<Object_08B10A7C> 
 // returns 1 when any call returned nonzero, else 0.
 GT_FUNCTION(0x08B113B4u, func_08B113B4, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    func_08B34888(game, &g_08D47468);
+    RecursiveLock_acquire(game, &g_08D47468);
     u32 any = 0u;
     for (Ptr<Object_08B113B4_node> node = g_08D47460; node != 0u; node = node->f8) {
         const u32 object = node->f0;
         if (call_virtual(game, object, 0x30u, {object}).v0 != 0u) any = 1u;
     }
-    func_08B34B24(game, &g_08D47468);
+    RecursiveLock_release(game, &g_08D47468);
 }
 
 // Constructor of the object at `self`: resets it like 08B11918 (0x08CD7CA8, sub-objects, 0x08B64654 tail).

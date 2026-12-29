@@ -110,7 +110,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
     put(game, value_slot, value_out);
 
     // The numpunct cache of the stream's locale, built on first use.
-    const u32 index = func_08B5C2B0(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_08D77484);
     const Ptr<Object_08C6E08C_cache_entry> cache_entry = host->f6C->fC + index * 4u;
     Ptr<Object_08C6E08C_cache> cache = cache_entry->f0;
     put(game, frame.at(0x54u), 0u);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
     const u32 locale = host + 0x6Cu;
     put(game, frame.at(0x3Cu), locale);
     if (cache == 0u) {
-        const Ptr<Object_08C595BC> created = func_08B62344(game, 0x68u);
+        const Ptr<Object_08C595BC> created = operator_new(game, 0x68u);
         created->f0 = methods_08CDBAD8;
         created->f4 = 0u;
         created->f8 = 0u;
@@ -309,7 +309,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
     put(game, frame.at(0xCu), character);
     put(game, frame.at(8u), stopped_reader);
     if (data - 0xCu != &g_08D77498) {
-        if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0)
+        if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0)
             func_08C74884(game, data - 0xCu);
     }
     return pair(word(game, frame.at(8u)), word(game, frame.at(0xCu)));

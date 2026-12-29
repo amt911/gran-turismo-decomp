@@ -49,8 +49,8 @@ GT_FUNCTION(0x08C33F44u, func_08C33F44, Void, (Game &game, Ptr<Object_08C33268>,
     if (header == &g_08D74FD0) {  // the shared empty string is not counted
         return;
     }
-    const s32 uses = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
-    if (uses <= 0) func_08B8542C(game, header);
+    const s32 uses = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
+    if (uses <= 0) String_free_block(game, header);
 }
 
 // Gets a holder from the object in *source (argument 2, virtual +0xF0), passes a copy of it to 0x08C34248 with the
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C34520u, func_08C34520, Word, (Game &game, Ptr<Object_08C32FCC>,
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xF0u, {address_of(holder), object});
-    func_08A76ABC(game, address_of(copy), &holder);
+    Holder_copy_3(game, address_of(copy), &holder);
     func_08C34248(game, target, &copy);
     gt_core_holder_destroy(game, &copy);
     return gt_core_holder_destroy(game, &holder);
@@ -87,15 +87,15 @@ GT_FUNCTION(0x08C38B2Cu, func_08C38B2C, Void, (Game &game, Ptr<Object_08808D54> 
     const u32 first_high = first_pair->f4;
     const u32 second_low = second_pair->f0;
     const u32 second_high = second_pair->f4;
-    func_08A69B3C(game, &text, name);
-    const Ptr<Object_08C37DC4> object = func_08A5BC20(game, 0x24u, 4u);
+    Symbol_from_text(game, &text, name);
+    const Ptr<Object_08C37DC4> object = allocate_memory(game, 0x24u, 4u);
     func_08A80214(game, address_of(object->f0), address_of(text));
     object->f0 = methods_08CD5A40;
     object->f18 = first_high;
     object->f14 = first_low;
     object->f20 = second_high;
     object->f1C = second_low;
-    func_08A69D68(game, &text.f0);
+    Symbol_release(game, &text.f0);
     raw = object;
     func_08A5D414(game, &pointer.f0, address_of(raw));
     func_08A7C5C8(game, self, &pointer);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08C3D0A4u, func_08C3D0A4, Void, (Game &game, Ptr<u32> first, Ptr<O
 // Passes a non-null pointer (argument 1) on to 0x08B64654 as its first argument.
 GT_FUNCTION(0x08C3D4F8u, func_08C3D4F8, Void, (Game &game, Ptr<u32>, u32 block)) {
     if (block == 0u) return;
-    func_08B64654(game, block);
+    operator_delete(game, block);
 }
 
 } // namespace gt::game

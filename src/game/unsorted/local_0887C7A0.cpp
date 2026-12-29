@@ -24,7 +24,7 @@ GT_FUNCTION(0x0887C7A0u, func_0887C7A0, Void, (Game &game, Ptr<Object_0887C4B4> 
     GT_FRAME(0x20u);
     self->f0 = methods_08CBFE88;
 
-    const Ptr<Object_0887C2BC> block = static_cast<u32>(func_08B62344(game, 0x368u));
+    const Ptr<Object_0887C2BC> block = static_cast<u32>(operator_new(game, 0x368u));
     block->f0 = owner;
     u32 entry = block + 4u;
     for (u32 i = 0u; i < 24u; ++i, entry += 0xCu) func_08AC26A4(game, address_of(Ptr<Object_0887C6AC_slot>(entry)->f8), 0u);
@@ -36,9 +36,9 @@ GT_FUNCTION(0x0887C7A0u, func_0887C7A0, Void, (Game &game, Ptr<Object_0887C4B4> 
 
     const Ptr<s8> guard = table_08D753F8;
     const Ptr<u32> instance = &g_08D75400;
-    if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         *instance = methods_08CBFED8;
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }
     self->f8 = instance;
 }
@@ -93,7 +93,7 @@ GT_FUNCTION(0x0892F95Cu, func_0892F95C, DoubleWord, (Game &game, Ptr<Object_0892
         const u64 entry = func_0892F878(game, object, static_cast<u32>(index));
         const u32 low = static_cast<u32>(entry);
         const u32 high = static_cast<u32>(entry >> 32);
-        const u32 manager = func_089363FC(game);
+        const u32 manager = SpecDB_instance(game);
         const u32 rank = func_0893656C(game, manager, static_cast<u32>(index), low, high);
         if (key == rank && func_0892F890(game, object, static_cast<u32>(index)) == value) return pair(low, high);
         if (key < rank) break;

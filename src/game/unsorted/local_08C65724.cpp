@@ -34,12 +34,12 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
 
     const u32 sentry = func_08B64C80(game, out + 0x6Cu);
     put(game, at(0x48u), sentry);
-    const u32 index = func_08B5C2B0(game, &g_08D77494);
+    const u32 index = LocaleId_index_of(game, &g_08D77494);
     const u32 out_for_slots = word(game, at(0x4Cu));
     const u32 slots = word(game, word(game, out_for_slots + 0x6Cu) + 0xCu) + (index << 2u);
     u32 entry = word(game, slots);
     if (entry == 0u) {
-        const u32 created = static_cast<u32>(func_08B62344(game, 0x44u));
+        const u32 created = static_cast<u32>(operator_new(game, 0x44u));
         put(game, created + 0x00u, methods_08CDBAB8);
         put(game, created + 0x04u, 0u);
         put(game, created + 0x08u, 0u);
@@ -234,12 +234,12 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
     put8(game, at(0x1Cu), mismatch);
     put(game, at(0x18u), source_value);
     if (second_buffer - 0xCu != &g_08D77498) {
-        if (static_cast<s32>(func_08B60804(game, second_buffer - 4u, 0xFFFFFFFFu)) <= 0)
+        if (static_cast<s32>(exchange_and_add(game, second_buffer - 4u, 0xFFFFFFFFu)) <= 0)
             func_08C74884(game, second_buffer - 0xCu);
     }
     const u32 first_buffer = word(game, at(8u));
     if (first_buffer - 0xCu != &g_08D77498) {
-        if (static_cast<s32>(func_08B60804(game, first_buffer - 4u, 0xFFFFFFFFu)) <= 0)
+        if (static_cast<s32>(exchange_and_add(game, first_buffer - 4u, 0xFFFFFFFFu)) <= 0)
             func_08C74884(game, first_buffer - 0xCu);
     }
     return finish();

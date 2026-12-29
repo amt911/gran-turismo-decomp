@@ -28,7 +28,7 @@ GT_FUNCTION(0x088511E0u, adhoc_init_04B808_computeQuickTunePerformance, Word, (G
     const u32 values = frame.at(0xCu);
     GT_LOCAL(u32, array, 8u);
     func_088A5CC0(game, converted, values, frame.at(0x10u), frame.at(0x14u), frame.at(0x18u), frame.at(0x1Cu));
-    func_08A98C1C(game, &array, 5u);
+    ArrayObject_make(game, &array, 5u);
     for (u32 index = 0u; index != 0x14u; index += 4u) {
         const u32 base = word(game, array + 0x14u);
         const float value = float_at(game, values + index);

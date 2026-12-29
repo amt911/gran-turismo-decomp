@@ -259,30 +259,30 @@ GT_FUNCTION(0x08962520u, func_08962520, Void, (Game &game, Ptr<Object_08962520> 
         const Ptr<Object_08962520_first> first = holder->f0;
         if (first != 0u) {
             const Ptr<Object_08ACD404_1> member = address_of(first->f6C);
-            func_08B34888(game, member);
+            RecursiveLock_acquire(game, member);
             const u32 v = func_08B2D1A8(game, address_of(first->f8));
             if (v != first->f68) func_08B34B2C(game, member);
-            func_08B34B24(game, member);
+            RecursiveLock_release(game, member);
         }
         const Ptr<Object_08962520_second> second = holder->f8;
         if (second != 0u) {
             const Ptr<Object_08ACD404_1> member = address_of(second->f40);
-            func_08B34888(game, member);
+            RecursiveLock_acquire(game, member);
             const u32 v = func_08BE3B38(game, address_of(second->f8), 0x80u);
             if (v != second->f3C) func_08B34B2C(game, member);
             tail = true;
             tail_arg = member;
         }
     }
-    if (tail) func_08B34B24(game, tail_arg);
+    if (tail) RecursiveLock_release(game, tail_arg);
 }
 
 // func_089625E0(this, a, b) -> func_08BE40AC(this + 8, a, b) under the lock +0x40.
 GT_FUNCTION(0x089625E0u, func_089625E0, Word, (Game &game, Ptr<Object_089625E0> self, u32 value, u32 mode)) {
     GT_FRAME(0x20u);
-    (void)func_08B34888(game, address_of(self->f40));
+    (void)RecursiveLock_acquire(game, address_of(self->f40));
     const u32 result = func_08BE40AC(game, address_of(self->f8), value, mode);
-    (void)func_08B34B24(game, address_of(self->f40));
+    (void)RecursiveLock_release(game, address_of(self->f40));
     return result;
 }
 
@@ -295,7 +295,7 @@ GT_FUNCTION(0x089628B0u, func_089628B0, Word, (Game &game, Ptr<Object_089628B0> 
     const Ptr<Object_08BE3F0C> member = address_of(self->f8);
     func_08BE3FB4(game, member, self->f0, value);
     self->f8.fC.f28.f0 = func_08BE3B38(game, pointer_cast<Object_08BE3B38>(member), 0x80u);
-    return func_08B28D34(game, self + 0x40u);
+    return RecursiveLock_reset(game, self + 0x40u);
 }
 
 // out receives two shared pointers, names = {first name, second name}. Clears the output, then for each
@@ -329,10 +329,10 @@ GT_FUNCTION(0x0896301Cu, func_0896301C, Void, (Game &game, Ptr<Object_0896301C> 
     if (first != 0u) {
         const u32 allocated = func_08B2B4D8(game, 0x80u, first);
         func_08BE43E4(game, frame.at(0u), allocated, 0x08B35254u);
-        const Ptr<Object_08BE45C4> object = static_cast<u32>(func_08B62344(game, 0xA0u));
+        const Ptr<Object_08BE45C4> object = static_cast<u32>(operator_new(game, 0xA0u));
         func_08BE45C4(game, object, frame.at(0u), first);
         put(game, frame.at(0x18u), object);
-        const Ptr<Object_08BE41B0> counter = static_cast<u32>(func_08B62344(game, 0x10u));
+        const Ptr<Object_08BE41B0> counter = static_cast<u32>(operator_new(game, 0x10u));
         counter->f4 = 1u;
         counter->fC = object;
         counter->f0 = methods_08CC6928;

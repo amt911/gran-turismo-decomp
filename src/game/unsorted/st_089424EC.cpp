@@ -155,7 +155,7 @@ GT_FUNCTION(0x08949F44u, func_08949F44, Void, (Game &game, Ptr<Car> object)) {
 // element, stores the array at +4 and the count at +8, then clears words +4 and +8 of every element.
 GT_FUNCTION(0x0894CD28u, func_0894CD28, Void, (Game &game, Ptr<World> container, u32 count)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_0894CD28_block> block = static_cast<u32>(func_08B6461C(game, count * 0x2100u + 8u));
+    const Ptr<Object_0894CD28_block> block = static_cast<u32>(operator_new_array(game, count * 0x2100u + 8u));
     const Ptr<Object_08BDFFB0> elements = address_of(block->f8);
     block->f4 = count;
     if (count != 0u) {

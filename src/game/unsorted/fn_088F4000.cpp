@@ -412,12 +412,12 @@ GT_FUNCTION(0x088F6160u, func_088F6160, Word, (Game &game, Ptr<Object_088F6160> 
     return func_088F5BD8(game, pointer_cast<Object_088F5AFC>(self));
 }
 
-// func_088F61C0(this, n) -> 1 after func_088F60DC(...), +0xC = func_08B6461C(268 n + 4) + 4 (its first word n), +0x10 = n, byte +0x14 = 1,
+// func_088F61C0(this, n) -> 1 after func_088F60DC(...), +0xC = operator_new_array(268 n + 4) + 4 (its first word n), +0x10 = n, byte +0x14 = 1,
 // func_088F5BD8(this).
 GT_FUNCTION(0x088F61C0u, func_088F61C0, Word, (Game &game, Ptr<Object_088F5AFC> self, u32 n)) {
     GT_FRAME(0x10u);
     (void)func_088F60DC(game, pointer_cast<Object_088F60DC>(self));
-    const Ptr<Object_088F61C0_block> block = static_cast<u32>(func_08B6461C(game, n * 268u + 4u));
+    const Ptr<Object_088F61C0_block> block = static_cast<u32>(operator_new_array(game, n * 268u + 4u));
     block->f0 = n;
     self->fC = address_of(block->f4);
     if (block + 4u == 0u) return 0u;
@@ -433,7 +433,7 @@ GT_FUNCTION(0x088F6250u, func_088F6250, Void, (Game &game, Ptr<Object_088F5AFC> 
         GT_FRAME(0x10u);
         func_088F60DC(game, pointer_cast<Object_088F60DC>(self));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x088F6284u, func_088F6284, Void, (Game &game, Ptr<Object_088F5AFC> self)) {

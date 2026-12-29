@@ -42,7 +42,7 @@ u32 copy_vector(Game &game, u32 out, u32 source) {
         func_08B5A9C8(game);
     }
     const u32 bytes = count << 2;
-    const u32 block = static_cast<u32>(func_08B62344(game, bytes));
+    const u32 block = static_cast<u32>(operator_new(game, bytes));
     put(game, out + 0xCu, block + bytes);
     put(game, out + 4u, block);
     put(game, out + 8u, block);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B2A9D0u, func_08B2A9D0, Word, (Game &game, Ptr<Object_08B2A9D0> 
         func_08B5A9C8(game);
     }
     const u32 bytes = count << 2;
-    const Ptr<u32> block = static_cast<u32>(func_08B62344(game, bytes));
+    const Ptr<u32> block = static_cast<u32>(operator_new(game, bytes));
     out->fC = block + bytes;
     out->f4 = block;
     out->f8 = block;

@@ -96,7 +96,7 @@ GT_FUNCTION(0x08918370u, func_08918370, Void, (Game &game, Ptr<Object_0888E77C_2
 }
 
 // 0x08918734 (a0 = the object, a constructor): vtable 0x08CC58E0 at +0 and 0x08CC5AD0 at +0x1C, +0xC cleared, +0x20
-// pointing at the object; func_08B62344(0x21B0) allocates the record stored at +8 and +0xC, func_08928E24(record)
+// pointing at the object; operator_new(0x21B0) allocates the record stored at +8 and +0xC, func_08928E24(record)
 // constructs it, its byte at +0x2180 is set to 1, the words at +0x10 / +0x14 to 1 and the bytes at +0x18..+0x1B
 // cleared; v0 = 1.
 GT_FUNCTION(0x08918734u, func_08918734, Word, (Game &game, Ptr<Object_0888E77C_2> self)) {
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08918734u, func_08918734, Word, (Game &game, Ptr<Object_0888E77C_2
     self->f1C.f0 = pointer_cast<Object_08867DE8_2_0>(methods_08CC5AD0);
     self->f8[1u] = 0u;
     self->f20 = self;  // the jal's delay slot
-    const Ptr<Object_0891FC34_3> record = static_cast<u32>(func_08B62344(game, 0x21B0u));
+    const Ptr<Object_0891FC34_3> record = static_cast<u32>(operator_new(game, 0x21B0u));
     func_08928E24(game, record);
     self->f8[0u] = record;
     self->f8[1u] = record;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08918734u, func_08918734, Word, (Game &game, Ptr<Object_0888E77C_2
     return 1u;
 }
 
-// func_089187BC(this): vtable 0x08CC58E0, +0x1C = 0x08CC5AD0, +0xC = 0, +0x20 = this, a new 8624-byte object (func_08B62344)
+// func_089187BC(this): vtable 0x08CC58E0, +0x1C = 0x08CC5AD0, +0xC = 0, +0x20 = this, a new 8624-byte object (operator_new)
 // constructed by func_08928E24 becomes +0x8 and +0xC (its byte +0x2180 = 1); flags set.
 GT_FUNCTION(0x089187BCu, func_089187BC, Void, (Game &game, Ptr<Object_0888E77C_2> self)) {
     self->f0 = pointer_cast<Object_0888E77C_2_0>(methods_08CC58E0);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x089187BCu, func_089187BC, Void, (Game &game, Ptr<Object_0888E77C_2
     self->f8[1u] = 0u;
     self->f20 = self;
     GT_FRAME(0x10u);
-    const Ptr<Object_0891FC34_3> object = static_cast<u32>(func_08B62344(game, 8624u));
+    const Ptr<Object_0891FC34_3> object = static_cast<u32>(operator_new(game, 8624u));
     (void)func_08928E24(game, object);
     self->f8[0u] = object;
     self->f8[1u] = object;
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08918844u, func_08918844, Word, (Game &game, Ptr<Object_08918844> 
         func_0891A344(game, address_of(inner->f4E0));
         func_0891C588(game, address_of(inner->f290));
         func_0891FDE8(game, inner);
-        func_08B64654(game, inner);
+        operator_delete(game, inner);
         self->f8 = 0u;
     }
     self->f0 = methods_08CC5A98;
@@ -608,7 +608,7 @@ GT_FUNCTION(0x08919E50u, func_08919E50, Word, (Game &game, Ptr<Object_08918B40> 
     self->f404 = 0u;
     self->f408 = 0u;
     self->f40C = 0.0f;
-    const Ptr<Object_0891A698> made = static_cast<u32>(func_08B62344(game, 0xF0u));
+    const Ptr<Object_0891A698> made = static_cast<u32>(operator_new(game, 0xF0u));
     const u32 result = func_0891C35C(game, made);
     self->f414 = 0.1f;
     self->f204 = made;
@@ -618,7 +618,7 @@ GT_FUNCTION(0x08919E50u, func_08919E50, Word, (Game &game, Ptr<Object_08918B40> 
 
 // func_0891A088(this): a constructor. func_08926D60(this); this[0] = D_08CC5AE8; this[0x1F8] = this[0x1FC] = this[0x200] = 0; four sub-objects at this + 0x20C, 0x238, 0x268 and 0x294 are built by func_089263EC and take their vtable words (D_08CC6198 / D_08CC6150) in the delay slots; func_08926398 builds the six at this + 0x2C4, 0x2F0, 0x31C, 0x348, 0x374 and 0x3A0 and func_089263EC the one at
 // this + 0x3CC (this[0x3CC] = D_08CC61E0); func_08926514(sub, D_08CDDB38, 1) for the first two, func_08926488(sub, name, 1) for the other seven (names D_08CDDB68, D_08CDDB50, D_08CDDB98 twice, D_08CDDB80 twice and D_08CDDB20); the byte at D_08CF212C is cleared in the delay slot of the first func_08926514; this[0x3F8] = 1.0f, this[0x3FC] = 1, this[0x400] = this[0x404] = 0,
-// this[0x408] = 0, this[0x40C] = 0, this[0x410] = the word at D_08C8A87C; o = func_0891C35C(func_08B62344(0xF0)) is stored in this[0x204], this[0x208] = 0, this[0x414] = 0.1f. v0 = func_0891C35C's result.
+// this[0x408] = 0, this[0x40C] = 0, this[0x410] = the word at D_08C8A87C; o = func_0891C35C(operator_new(0xF0)) is stored in this[0x204], this[0x208] = 0, this[0x414] = 0.1f. v0 = func_0891C35C's result.
 GT_FUNCTION(0x0891A088u, func_0891A088, Void, (Game &game, Ptr<Object_08918B40> self)) {
     GT_FRAME(0x40u);
     func_08926D60(game, address_of(self->f0));
@@ -654,7 +654,7 @@ GT_FUNCTION(0x0891A088u, func_0891A088, Void, (Game &game, Ptr<Object_08918B40> 
     self->f404 = 0u;
     self->f408 = 0u;
     self->f40C = 0.0f;  // the delay slot of the jal
-    const Ptr<Object_0891A698> raw = static_cast<u32>(func_08B62344(game, 0xF0u));
+    const Ptr<Object_0891A698> raw = static_cast<u32>(operator_new(game, 0xF0u));
     func_0891C35C(game, raw);
     self->f414 = float_of(0x3DCCCCCDu);
     self->f204 = raw;
@@ -719,7 +719,7 @@ GT_FUNCTION(0x0891A4D4u, func_0891A4D4, Void, (Game &game, Ptr<Object_0891A454> 
         GT_FRAME(0x10u);
         func_08925FF8(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x0891A538u, func_0891A538, Void, (Game &)) {
@@ -784,7 +784,7 @@ GT_FUNCTION(0x0891A608u, func_0891A608, Void, (Game &game, Ptr<Object_0891A568> 
         }
         func_08925FF8(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x0891A690u, func_0891A690, Void, (Game &)) {
@@ -848,7 +848,7 @@ GT_FUNCTION(0x0891A774u, func_0891A774, Void, (Game &game, Ptr<Object_0891A6BC> 
         }
         func_08925FF8(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x0891A7CCu, func_0891A7CC, Void, (Game &game, Ptr<Object_0891A698> self, float first, float second)) {

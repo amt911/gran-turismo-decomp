@@ -177,7 +177,7 @@ GT_DECLARE(0x08C54BF8u, func_08C54BF8, Word, (Game &game, Ptr<Object_08C54BF8> s
 GT_DECLARE(0x08C54C04u, func_08C54C04, Word, (Game &game, Ptr<Object_08C54C04> self), (game, self))
 GT_DECLARE(0x08C54C10u, func_08C54C10, Word, (Game &game, Ptr<Object_08C54C10> self), (game, self))
 GT_DECLARE(0x08C54C20u, func_08C54C20, Word, (Game &game, u32 self, Ptr<Object_08B6534C> holder, u32 value), (game, self, holder, value))
-GT_DECLARE(0x08C54CFCu, func_08C54CFC, Word, (Game &game, Ptr<Object_08C54CFC> object, u32 bits), (game, object, bits))
+GT_DECLARE(0x08C54CFCu, Ios_clear, Word, (Game &game, Ptr<Object_08C54CFC> object, u32 bits), (game, object, bits))
 GT_DECLARE(0x08C54D44u, func_08C54D44, Word, (Game &game, Ptr<Object_08C54D44> object, u32 value), (game, object, value))
 GT_DECLARE(0x08C54D74u, func_08C54D74, Word, (Game &game, Ptr<Object_08C54D74> first, u32 second), (game, first, second))
 GT_DECLARE(0x08C54D80u, func_08C54D80, Word, (Game &game, Ptr<Object_08C54D80> object, u32 added_flags), (game, object, added_flags))

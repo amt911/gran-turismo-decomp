@@ -47,7 +47,7 @@ void approach(Game &game, u32 from, u32 to, u32 length) {
 GT_FUNCTION(0x08933580u, func_08933580, Word, (Game &game, Ptr<Object_08933580> object)) {
     GT_FRAME(0x20u);
     if (object->f100 == 0xFFFFFFFFu && object->f104 == 0xFFFFFFFFu) return 0xFFFFFFFFu;
-    const Ptr<Object_089364AC> table = func_089363FC(game);
+    const Ptr<Object_089364AC> table = SpecDB_instance(game);
     func_08936584(game, table, 0u, object->f100, object->f104, frame.at(0u));
     return u8_at(game, frame.at(6u));
 }
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08AAB9D8u, func_08AAB9D8, Word, (Game &game, u32 self, float scale
     const u64 value = func_08B70F28(game, scale);
     gt_libc_snprintf(game, address_of(local_0), 0x20u, text_08CB31A8, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
     const u32 length = gt_libc_strlen(game, address_of(local_0));
-    func_08BEED1C(game, self, &local_0, length);
+    String_append_text(game, self, &local_0, length);
     return self;
 }
 

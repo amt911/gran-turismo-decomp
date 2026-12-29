@@ -46,12 +46,12 @@ GT_FUNCTION(0x08A6A6F0u, func_08A6A6F0, Word, (Game &game, Ptr<Object_08A695FC> 
     u32 cursor = local_4;
     // The two-character escape of each byte 7..0xD (\a \b \t \n \v \f \r): the strings are stored in the order \a \b \f \n \r \t \v.
     static constexpr u32 kEscapes[7] = {text_08CB04D0, text_08CB04D4, text_08CB04E4, text_08CB04DC, text_08CB04E8, text_08CB04D8, text_08CB04E0};
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(out), table_08CB04CC, frame.at(1u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(out), table_08CB04CC, frame.at(1u));
     for (; u32(*Ptr<u8>{cursor}) != 0u; ++cursor) {
         const s32 character = s8(*Ptr<u8>{cursor});
         const u32 escape = static_cast<u32>(character - 7);
         if (escape < 7u) {
-            func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), kEscapes[escape], 2u);
+            String_append_text(game, pointer_cast<Object_08BEED1C>(out), kEscapes[escape], 2u);
         } else if (static_cast<u32>(character - 0x20) < 0x5Fu) {
             Ptr<u8> data = out->f0;
             const Ptr<Object_08A6A6F0_header> header = data - 0xCu;
@@ -68,10 +68,10 @@ GT_FUNCTION(0x08A6A6F0u, func_08A6A6F0, Word, (Game &game, Ptr<Object_08A695FC> 
         } else {
             gt_libc_snprintf(game, address_of(local_8), 0xAu, text_08CB04EC, static_cast<u32>(character));
             const u32 formatted = gt_libc_strlen(game, address_of(local_8));
-            func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), &local_8, formatted);
+            String_append_text(game, pointer_cast<Object_08BEED1C>(out), &local_8, formatted);
         }
     }
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(out), table_08CB04CC, 1u);
+    String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_08CB04CC, 1u);
     release_string_r294(game.rt, game.ctx, local_4, frame.at(0u));
     return out;
 }

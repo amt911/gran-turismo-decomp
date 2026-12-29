@@ -96,7 +96,7 @@ u32 copy_comparator(Game &game, u32 to, u32 from, u32 tag) {
     put(game, to + 0x3Cu, 0u);
     put(game, to + 0x40u, 0u);
     put(game, to + 0x44u, 0u);
-    const u32 storage = func_08A5BC20(game, bytes, 4u);
+    const u32 storage = allocate_memory(game, bytes, 4u);
     put(game, to + 0x44u, storage + bytes);
     put(game, to + 0x3Cu, storage);
     put(game, to + 0x40u, storage);
@@ -110,7 +110,7 @@ void destroy_comparator(Game &game, u32 object, u32 tag) {
     func_08BF5B28(game, word(game, object + 0x3Cu), word(game, object + 0x40u));
     const u32 begin = word(game, object + 0x3Cu);
     if (begin == 0u) return;
-    func_08A5BC54(game, begin);
+    free_memory(game, begin);
 }
 
 u32 pool_row(Game &game, u32 key_slot, u32 size) {
@@ -150,7 +150,7 @@ void pool_setup(Game &game) {
     constexpr u32 state = &g_08D75F5C;
     constexpr u32 guard = &g_08D75F50;
     if (s8_at(game, guard) != 0) return;
-    if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
+    if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) return;
     put(game, state + 0x18u, 0x1001u);
     put(game, state, 0u);
     put(game, state + 4u, 0u);
@@ -161,8 +161,8 @@ void pool_setup(Game &game) {
     put(game, state + 0x24u, 0u);
     put(game, state + 0xCu, &g_08D75F68);
     put(game, state + 0x10u, 0u);
-    func_08B64494(game, guard);
-    func_08B77B1C(game, 0x088B8234u);
+    cxa_guard_release(game, guard);
+    libc_atexit(game, 0x088B8234u);
 }
 
 void pool_release(Runtime &rt, u32 block) {
@@ -402,7 +402,7 @@ GT_FUNCTION(0x0888329Cu, func_0888329C, Void, (Game &game, Ptr<Object_088737EC> 
 // bits are shifted right from the last element down to position + 1 — each step increments the moved node's count and
 // releases the overwritten one (the loop runs ((end - 8) - position) / 4 times) — then the node's count is taken for the new
 // slot, the old element at `position` released and the later reference of the inserted value dropped again.
-// Without room: the capacity is 0x3FFFFFFF-reported (func_08B5ADDC(0x08CA0A48)) first, otherwise 1 element for an empty
+// Without room: the capacity is 0x3FFFFFFF-reported (throw_length_error(0x08CA0A48)) first, otherwise 1 element for an empty
 // vector, twice the size when that did not overflow, the maximum when it did; the buffer comes from the block pool
 // (func_08BB6964, the allocate body the original inlines), the head [begin, position) is copied with counts taken, the new
 // element stored, the tail [position, end) copied behind it, the old range released (func_08BB24B0) and the old buffer given
@@ -415,7 +415,7 @@ GT_FUNCTION(0x08BB43C8u, func_08BB43C8, Void, (Game &game, Ptr<Object_08BB43C8> 
     u32 result = vector->f8;
     if (end == result) {
         u32 size = static_cast<u32>(static_cast<s32>(end - vector->f0) >> 2);
-        if (size == 0x3FFFFFFFu) size = static_cast<u32>(func_08B5ADDC(game, text_08CA0A48));
+        if (size == 0x3FFFFFFFu) size = static_cast<u32>(throw_length_error(game, text_08CA0A48));
         u32 bytes;
         if (size == 0u) {
             bytes = 4u;

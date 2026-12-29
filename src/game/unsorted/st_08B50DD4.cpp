@@ -60,11 +60,11 @@ GT_FUNCTION(0x08B5D3DCu, func_08B5D3DC, Void, (Game &game, Ptr<Object_08B5D3DC> 
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
     if (element == 0u) return;
-    const u32 index = func_08B5C2B0(game, temporary);
+    const u32 index = LocaleId_index_of(game, temporary);
     if (container->f8 - 1u < index) {
         const u32 new_count = index + 4u;
         const Ptr<Object_08B5D3DC_first> old_first = container->f4;
-        const Ptr<Object_08B5D3DC_first> first = static_cast<u32>(func_08B6461C(game, new_count * 4u));
+        const Ptr<Object_08B5D3DC_first> first = static_cast<u32>(operator_new_array(game, new_count * 4u));
         u32 old_count = container->f8;
         if (old_count != 0u) {
             const Ptr<Object_08B5D3DC_first> source = container->f4;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B5D3DCu, func_08B5D3DC, Void, (Game &game, Ptr<Object_08B5D3DC> 
         }
         for (u32 i = old_count; i < new_count; ++i) first[i].f0 = 0u;
         const Ptr<Object_08B5D788_result> old_second = container->fC;
-        const Ptr<Object_08B5D788_result> second = static_cast<u32>(func_08B6461C(game, new_count * 4u));
+        const Ptr<Object_08B5D788_result> second = static_cast<u32>(operator_new_array(game, new_count * 4u));
         old_count = container->f8;
         if (old_count != 0u) {
             const Ptr<Object_08B5D788_result> source = container->fC;
@@ -82,13 +82,13 @@ GT_FUNCTION(0x08B5D3DCu, func_08B5D3DC, Void, (Game &game, Ptr<Object_08B5D3DC> 
         container->f8 = new_count;
         container->f4 = first;
         container->fC = second;
-        if (old_first != 0u) func_08B61FC0(game, old_first);
-        if (old_second != 0u) func_08B61FC0(game, old_second);
+        if (old_first != 0u) operator_delete_array(game, old_first);
+        if (old_second != 0u) operator_delete_array(game, old_second);
     }
     func_08B6085C(game, address_of(element->f4), 1u);
     const Ptr<Object_08B5D3DC_first> slot = container->f4 + index * 4u;
     const Ptr<Object_08B5D3DC_2> previous = slot->f0;
-    if (previous != 0u && func_08B60804(game, address_of(previous->f4), 0xFFFFFFFFu) == 1u) {
+    if (previous != 0u && exchange_and_add(game, address_of(previous->f4), 0xFFFFFFFFu) == 1u) {
         call_virtual(game, previous, 4u, {previous});
     }
     u32 count = container->f8;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08B5D3DCu, func_08B5D3DC, Void, (Game &game, Ptr<Object_08B5D3DC> 
     do {
         const Ptr<Object_08B5D3DC_item> item = pointer_cast<Object_08B5D3DC_item>(items[position].f0);
         if (item == 0u) continue;
-        if (func_08B60804(game, address_of(item->f4), 0xFFFFFFFFu) == 1u) {
+        if (exchange_and_add(game, address_of(item->f4), 0xFFFFFFFFu) == 1u) {
             call_virtual(game, item, 4u, {item});
         }
         items = container->fC;

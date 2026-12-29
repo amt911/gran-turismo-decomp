@@ -97,13 +97,13 @@ GT_FUNCTION(0x08858AC4u, func_08858AC4, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = self->f0->f108;
-    func_08B85EB8(game, text, text_08C9E5D0, frame.at(1u));
+    String_from_text(game, text, text_08C9E5D0, frame.at(1u));
     call_address(game, method, {self, text});
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
     if (header != &g_08D74FD0) {
-        const s32 uses = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
-        if (uses <= 0) func_08B8542C(game, header);
+        const s32 uses = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, header);
     }
     const Ptr<Object_08808D54> shared = func_08A76A94(game);
     if (shared != 0u) gt_core_object_retain_weak(game, shared);
@@ -149,7 +149,7 @@ GT_FUNCTION(0x0885C3C8u, RaceOperator_clear, Word, (Game &game, Ptr<Object_0885C
                 helper->f4 = 0u;
                 helper->f0 = 0u;
             }
-            func_08B64654(game, helper);
+            operator_delete(game, helper);
         }
         self->f0->f78 = 0u;
         for (u32 offset = 0u; offset != 0x620u; offset += 0x188u) {
@@ -170,12 +170,12 @@ GT_FUNCTION(0x0885C5C0u, func_0885C5C0, Word, (Game &game, Ptr<Object_0885C3C8> 
     {
         GT_FRAME(0x20u);
         self->f4 = 0u;
-        func_08B28DCC(game, address_of(self->f8));
-        const Ptr<Object_0885C3C8_first_owner> block = static_cast<u32>(func_08B62344(game, 0x138u));
+        LightMutex_create(game, address_of(self->f8));
+        const Ptr<Object_0885C3C8_first_owner> block = static_cast<u32>(operator_new(game, 0x138u));
         self->f0 = block;
         gt_libc_memset(game, pointer_cast<u8>(block), 0u, 0x138u);
         const Ptr<Object_0885C3C8_first_owner> root = self->f0;
-        const Ptr<Object_0885C5C0_array> array = static_cast<u32>(func_08B6461C(game, 0x628u));
+        const Ptr<Object_0885C5C0_array> array = static_cast<u32>(operator_new_array(game, 0x628u));
         const Ptr<Object_0885D720> entries = address_of(array->f8);
         array->f4 = 4u;
         Ptr<Object_0885D720> entry = entries;

@@ -44,10 +44,10 @@ void member_call_then_release(Game &game, u32 self, u32 holder, u32 value) {
     const u32 block = data - 0xCu;
     if (block == &g_08D74FD0) {
     } else {
-        const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+        const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) > 0) {
         } else {
-            func_08B8542C(game, block);
+            String_free_block(game, block);
         }
     }
 }

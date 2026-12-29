@@ -24,7 +24,7 @@ static u32 make_settings_746(Game &game, u32 out) {
     constexpr u32 guard = &g_08D769D0;
     constexpr u32 shared_static = &g_08D769D8;
     GT_FRAME(0x10u);
-    const u32 settings = static_cast<u32>(func_08B62344(game, 0x18u));
+    const u32 settings = static_cast<u32>(operator_new(game, 0x18u));
     put8(game, settings + 4u, 1u);
     put(game, settings, 0u);
     put(game, settings + 0x14u, 0x3CBF258Cu);
@@ -34,9 +34,9 @@ static u32 make_settings_746(Game &game, u32 out) {
     put(game, out, settings);
     const s32 initialised = s8_at(game, guard);
     result = static_cast<u32>(initialised);
-    if (initialised == 0 && (result = static_cast<u32>(func_08B6441C(game, guard))) != 0u) {
+    if (initialised == 0 && (result = static_cast<u32>(cxa_guard_acquire(game, guard))) != 0u) {
         put(game, shared_static, methods_08CC5660);
-        result = static_cast<u32>(func_08B64494(game, guard));
+        result = static_cast<u32>(cxa_guard_release(game, guard));
     }
     put(game, out + 4u, shared_static);
     return result;

@@ -27,7 +27,7 @@ void vector_assign(Game &game, u32 self, u32 other) {
     u32 count = static_cast<u32>(signed_of(source_end - source) >> kShift);
     const auto assign = [&](u32 destination, u32 from) {
         if constexpr (AssignByCall) {
-            (void)func_089641C4(game, destination, from);
+            (void)Vector4_assign(game, destination, from);
         } else {
             put(game, destination, word(game, from));
             put(game, destination + 4u, word(game, from + 4u));

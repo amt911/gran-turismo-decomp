@@ -56,7 +56,7 @@ GT_FUNCTION(0x0896C088u, func_0896C088, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08BEA7C0_2, local_410, 0x410u);
     const u32 name = frame.at(4u);
     const u32 get_name = object->f0->f108;
-    func_08B85EB8(game, name, text_08CA2880, frame.at(1u));
+    String_from_text(game, name, text_08CA2880, frame.at(1u));
     call_pointer(game, get_name, {object, name});
 
     // Release the temporary string unless it is the shared empty one.
@@ -64,8 +64,8 @@ GT_FUNCTION(0x0896C088u, func_0896C088, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 string_block = text - 0xCu;
     const u32 empty_block = &g_08D74FD0;
     if (string_block != empty_block) {
-        if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, string_block);
+        if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, string_block);
         }
     }
 

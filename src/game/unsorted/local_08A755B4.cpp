@@ -22,8 +22,8 @@ namespace {
 void own_release_block(Game &game, u32 block, u32 scratch) {
     const u32 header = block - 0xCu;
     if (header == &g_08D74FD0) return;
-    const s32 count = static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu));
-    if (count <= 0) func_08B8542C(game, header);
+    const s32 count = static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu));
+    if (count <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -38,18 +38,18 @@ GT_FUNCTION(0x08A755B4u, func_08A755B4, Word, (Game &game, Ptr<Object_08A7531C> 
     func_08A98220(game, address_of(out->f0), source);
     out->f0 = methods_08CD3AE8;
     func_08A7F8E8(game, first_text, arg, 0u, text_08CB0D94);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(second_text), first_text);
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(second_text), text_08CB0D94, 2u);
+    String_copy(game, pointer_cast<Object_08B88F44>(second_text), first_text);
+    String_append_text(game, pointer_cast<Object_08BEED1C>(second_text), text_08CB0D94, 2u);
     const Ptr<Object_08A755B4_inner> inner = source->f0;
     const Ptr<u8> suffix = inner->f4;
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(third_text), second_text);
+    String_copy(game, pointer_cast<Object_08B88F44>(third_text), second_text);
     const u32 length = gt_libc_strlen(game, suffix);
-    func_08BEED1C(game, pointer_cast<Object_08BEED1C>(third_text), suffix, length);
+    String_append_text(game, pointer_cast<Object_08BEED1C>(third_text), suffix, length);
     func_08A69654(game, out + 0x14u, third_text);
     own_release_block(game, third_text->f0, sp + 2u);
     own_release_block(game, *second_text, sp + 1u);
     own_release_block(game, *first_text, sp);
-    return func_08A76ABC(game, out + 0x18u, last);
+    return Holder_copy_3(game, out + 0x18u, last);
 }
 
 } // namespace gt::game

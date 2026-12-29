@@ -49,7 +49,7 @@ GT_FUNCTION(0x0896DC4Cu, func_0896DC4C, Word, (Game &game, u32 value, u32)) {
         const u32 out = value;
         const Ptr<Object_0896DC4C_object> object = produce(game, 0x08969244u, frame.at(0u), text_08CA2880);
         local_4 = object->f94;
-        func_08A76AAC(game, frame.at(8u), address_of(local_4));
+        Holder_copy_2(game, frame.at(8u), address_of(local_4));
         {
             u32 temporary = frame.at(8u);
             u32 object_address = frame.at(0u);

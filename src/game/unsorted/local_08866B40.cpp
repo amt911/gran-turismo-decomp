@@ -104,8 +104,8 @@ GT_FUNCTION(0x0886E4D8u, func_0886E4D8, Void, (Game &game, Ptr<Object_0886DE00> 
                 const u32 held = local_18.f0;
                 const u32 header = held - 0xCu;
                 if (header != data_08D75298) {
-                    const u32 count = func_08B60804(game, held - 4u, 0xFFFFFFFFu);
-                    if (signed_of(count) <= 0) func_08B93554(game, header);
+                    const u32 count = exchange_and_add(game, held - 4u, 0xFFFFFFFFu);
+                    if (signed_of(count) <= 0) free_memory_3(game, header);
                 }
             }
         }

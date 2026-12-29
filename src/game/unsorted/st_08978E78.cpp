@@ -169,7 +169,7 @@ GT_FUNCTION(0x0897AFF0u, MUpdateContext_getPadDeviceName, Word, (Game &game, u32
     GT_LOCAL(u32, text, 4u);
     call_address(game, method, {address_of(text), object, converted});
     GT_LOCAL(u32, holder, 8u);
-    func_08A6D2D4(game, &holder, &text);
+    StringObject_make(game, &holder, &text);
     const u32 created = holder;
     if (result != address_of(holder)) gt_core_holder_reset(game, result, created);
     gt_core_holder_destroy(game, &holder);
@@ -213,8 +213,8 @@ GT_FUNCTION(0x0897E594u, func_0897E594, Word, (Game &game, u32 construct, u32 pr
         GT_LOCAL(Object_08BEEA60_2, local_0, 0u);
         if (construct == 1u) {
             if (priority != 0xFFFFu) return 0xFFFFu;
-            func_08B28DCC(game, &g_08CF4100);
-            func_08A92114(game, &g_08CF40D4, text_08CA33B8, 0x240u, 0x0897E298u, 0x0897F128u, 0x0897E2BCu);
+            LightMutex_create(game, &g_08CF4100);
+            ClassRecord_enlist(game, &g_08CF40D4, text_08CA33B8, 0x240u, 0x0897E298u, 0x0897F128u, 0x0897E2BCu);
             func_0897D534(game, &g_08CF40C4, text_08CA33B8, 0x0897FCCCu, 0x0897FC88u);
             const u32 pair_high = g_08C8BF1C;
             const u32 pair_low = method_08C8BF18[0u];
@@ -227,7 +227,7 @@ GT_FUNCTION(0x0897E594u, func_0897E594, Word, (Game &game, u32 construct, u32 pr
         }
         if (priority != 0xFFFFu) return 0xFFFFu;
     }
-    return func_08B28DC4(game, &g_08CF4100);
+    return LightMutex_delete_mutex(game, &g_08CF4100);
 }
 
 } // namespace gt::game

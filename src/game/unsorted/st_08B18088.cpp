@@ -14,11 +14,11 @@ namespace gt::game {
 using namespace structured;
 
 // Updates the counter block of this+0x182C: when func_08B1A844() is non-zero the counter this[0x1858] is cleared and
-// func_08B34CA0 runs; otherwise a non-zero counter is decremented and func_08B34C1C runs. Then tail-calls func_08B34B24(block).
+// func_08B34CA0 runs; otherwise a non-zero counter is decremented and func_08B34C1C runs. Then tail-calls RecursiveLock_release(block).
 GT_FUNCTION(0x08B18088u, func_08B18088, Word, (Game &game, Ptr<Object_08B18088> self)) {
     const Ptr<Object_08ACD404_1> block = address_of(self->f182C);
     GT_FRAME(0x10u);
-    func_08B34888(game, block);
+    RecursiveLock_acquire(game, block);
     if (func_08B1A844(game) != 0u) {
         self->f182C.f2C.f0 = 0u;
         func_08B34CA0(game, block);
@@ -30,7 +30,7 @@ GT_FUNCTION(0x08B18088u, func_08B18088, Word, (Game &game, Ptr<Object_08B18088> 
         }
     }
     frame.close();
-    return static_cast<u32>(func_08B34B24(game, block));
+    return static_cast<u32>(RecursiveLock_release(game, block));
 }
 
 // Maps a status code (signed) to a class: 4 for 0x80020321; 0xA for 0x80020193, 0x80020320, 0x80020323 or 0x80020324;

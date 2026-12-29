@@ -42,12 +42,12 @@ GT_FUNCTION(0x08ACD404u, func_08ACD404, Void, (Game &game, Ptr<Object_08ACCB50>,
         gt_libc_page_heap_heap_lock(game, lock);
         self->fE8 = 0u;
         gt_libc_page_heap_heap_unlock(game, lock);
-        func_08B34888(game, self);
+        RecursiveLock_acquire(game, self);
         const Ptr<Object_08B242AC> list = self->fAC;
         const u32 current = list->fC;
         const u32 end = list->f18;
         if (end == current) func_08B34C1C(game, self);
-        func_08B34B24(game, self);
+        RecursiveLock_release(game, self);
     }
     func_08B1B99C(game, reference);
 }

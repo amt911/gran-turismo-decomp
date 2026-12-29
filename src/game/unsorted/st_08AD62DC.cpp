@@ -97,7 +97,7 @@ GT_FUNCTION(0x08AD690Cu, func_08AD690C, Word, (Game &game, Ptr<Object_08AD68C8> 
         const u32 buffer = func_08B2B6F4(game, object);
         gt_libc_free(game, buffer);
         const u32 field_20 = object->f20;
-        if (field_20 != 0u) func_08B64654(game, field_20);
+        if (field_20 != 0u) operator_delete(game, field_20);
     }
     return func_08C3E128(game, pointer_cast<Object_08AD6334>(object));
 }

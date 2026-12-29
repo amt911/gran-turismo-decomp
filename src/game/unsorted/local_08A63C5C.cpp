@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A63C5Cu, func_08A63C5C, Word, (Game &game, Ptr<Object_08A61584> 
             retire_top_entry(game, stack, self);
             stack->f4 = stack->f4 - 4u;
             func_08A61584(game, self, pointer_cast<Object_08A61584_1>(child));
-            func_08A76AA0(game, address_of(local_0));
+            Holder_make_empty(game, address_of(local_0));
             const u32 held = local_0;
             if (child != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(child), held);
             gt_core_holder_destroy(game, &local_0);

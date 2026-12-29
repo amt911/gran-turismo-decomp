@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B086A4u, func_08B086A4, Void, (Game &game, Ptr<Object_08B08544> 
 // out pointer `out` (a0), then tail-calls 0x08B08AE0(out).
 GT_FUNCTION(0x08B08B1Cu, func_08B08B1C, Void, (Game &game, Ptr<Object_08B08AE0> out)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B08AE0_object> block = static_cast<u32>(func_08B62344(game, 0x1ACu));
+    const Ptr<Object_08B08AE0_object> block = static_cast<u32>(operator_new(game, 0x1ACu));
     func_08B09F98(game, address_of(block->f10));
     out->f0 = block;
     frame.close();
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08B09660u, func_08B09660, Void, (Game &game, Ptr<u8> self, Ptr<u8>
     GT_FRAME(0x10u);
     gt_libc_memset(game, self, 0u, 0x10u);
     frame.close();
-    func_08B7C830(game, self, second, 0x10u);
+    libc_strncpy(game, self, second, 0x10u);
 }
 
 // Under the heap lock on 0x08D473C0, reads the record at [a0]->0xD4: when its byte +0x29 is set and 0x08B09530(record)

@@ -101,7 +101,7 @@ GT_FUNCTION(0x08ABAB9Cu, func_08ABAB9C, Word, (Game &game, Ptr<Object_08ABA43C> 
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08ACD404_1> lock = address_of(self->f14);
-        func_08B34888(game, lock);
+        RecursiveLock_acquire(game, lock);
         if (node->f10 == 0u) {
             node->f10 = 1u;
             const Ptr<Object_08ABAB9C_1> last = self->f14.f2C.f8.f0;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08ABAB9Cu, func_08ABAB9C, Word, (Game &game, Ptr<Object_08ABA43C> 
             func_08B28BE8(game, lock);
         }
     }
-    return static_cast<u32>(func_08B34B24(game, address_of(self->f14)));
+    return static_cast<u32>(RecursiveLock_release(game, address_of(self->f14)));
 }
 
 // If a0 and *a0 are non-null, tail-calls the virtual slot +0x38 of *a0 with (object, holder).

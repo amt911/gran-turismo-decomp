@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A87DC4u, func_08A87DC4, Word, (Game &game, u32 self, u32 second,
         func_08A87814(game, text, value);
         gt_core_holder_destroy(game, &local_4);
     }
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }

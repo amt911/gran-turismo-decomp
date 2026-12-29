@@ -16,7 +16,7 @@ using namespace structured;
 // 0 or 2 answers 1, any other value 0.
 GT_FUNCTION(0x08934480u, func_08934480, Word, (Game &game, Ptr<Object_08934480> self)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_089364AC> reader = func_089363FC(game);
+    const Ptr<Object_089364AC> reader = SpecDB_instance(game);
     func_08936584(game, reader, 0u, self->f40, self->f44, frame.at(0u));
     const u32 flag = u8_at(game, frame.at(0x23u));
     return (flag == 0u || flag == 2u) ? 1u : 0u;
@@ -28,20 +28,20 @@ GT_FUNCTION(0x08935098u, func_08935098, Word, (Game &game, Ptr<Object_0892C9F0> 
     GT_FRAME(0x150u);
     put(game, frame.at(0xF0u), first);
     put(game, frame.at(0xF4u), second);
-    const Ptr<Object_089364AC> reader = func_089363FC(game);
+    const Ptr<Object_089364AC> reader = SpecDB_instance(game);
     if (func_089368DC(game, reader, context, word(game, frame.at(0xF0u)), word(game, frame.at(0xF4u))) == 0u) {
         return 0u;
     }
-    const Ptr<Object_089364AC> header_reader = func_089363FC(game);
+    const Ptr<Object_089364AC> header_reader = SpecDB_instance(game);
     func_08936584(game, header_reader, context, word(game, frame.at(0xF0u)), word(game, frame.at(0xF4u)), frame.at(0u));
     if (word(game, frame.at(0u)) == 0xFFFFFFFFu && word(game, frame.at(4u)) == 0xFFFFFFFFu) {
         return 0u;
     }
-    const Ptr<Object_089364AC> record_reader = func_089363FC(game);
+    const Ptr<Object_089364AC> record_reader = SpecDB_instance(game);
     if (func_089368DC(game, record_reader, 0u, word(game, frame.at(0u)), word(game, frame.at(4u))) == 0u) {
         return 0u;
     }
-    const Ptr<Object_089364AC> loader = func_089363FC(game);
+    const Ptr<Object_089364AC> loader = SpecDB_instance(game);
     func_08936584(game, loader, 0u, word(game, frame.at(0u)), word(game, frame.at(4u)), frame.at(0x20u));
     func_089322CC(game, self);
 
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08935098u, func_08935098, Word, (Game &game, Ptr<Object_0892C9F0> 
 // a0; then 0x089324B4(object) and, when it answers nonzero, stores the frame's first 16-bit word at object+0x156.
 GT_FUNCTION(0x089354CCu, func_089354CC, Void, (Game &game, Ptr<Object_0892C9F0> object, u32 first, u32 second, u32 third)) {
     GT_FRAME(0x50u);
-    const Ptr<Object_089364AC> reader = func_089363FC(game);
+    const Ptr<Object_089364AC> reader = SpecDB_instance(game);
     if (func_08936584(game, reader, first, second, third, frame.at(0u)) != 0u) {
         put16(game, object + 0x120u, u16_at(game, frame.at(0x2u)));
         put8(game, object + 0x122u, u8_at(game, frame.at(0x14u)));
@@ -198,9 +198,9 @@ GT_FUNCTION(0x089354CCu, func_089354CC, Void, (Game &game, Ptr<Object_0892C9F0> 
 // along with [reader + 0x1EC].
 GT_FUNCTION(0x08936370u, func_08936370, Word, (Game &game, Ptr<Object_08936370> self)) {
     GT_FRAME(0x90u);
-    const Ptr<Object_089364AC> reader = func_089363FC(game);
+    const Ptr<Object_089364AC> reader = SpecDB_instance(game);
     func_08936584(game, reader, 0u, self->f30, self->f34, frame.at(0u));
-    const Ptr<Object_08936370_again> again = func_089363FC(game);
+    const Ptr<Object_08936370_again> again = SpecDB_instance(game);
     const Ptr<Object_08937B28> target = again->f1EC;
     return func_08937D90(game, target, word(game, frame.at(0xCu)));
 }

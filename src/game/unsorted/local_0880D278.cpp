@@ -25,8 +25,8 @@ namespace {
 void release_string(Game &game, u32 data, u32 empty, u32 slot) {
     const u32 header = data - 0xCu;
     if (header == empty) return;
-    if (static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, header);
+    if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, header);
 }
 
 // Shared by 0x0896F1BC and 0x0896F3B4 (they differ only in the text 0x08CA2B00 / 0x08CA2B10): when bit 2 of the word at +0x60 is
@@ -46,24 +46,24 @@ u32 query_object(Game &game, u32 self, u32 first_word, u32 second_word, u32 text
         return 0u;
     }
     GT_LOCAL(u32, found, 0x14u);
-    func_08A76AA0(game, address_of(found));
-    func_08A69B3C(game, &local_10, text);
+    Holder_make_empty(game, address_of(found));
+    Symbol_from_text(game, &local_10, text);
     func_08A7BFD0(game, self, address_of(found), address_of(local_10));
-    func_08A69D68(game, &local_10.f0);
+    Symbol_release(game, &local_10.f0);
     if (found == 0u) {
         gt_core_holder_destroy(game, &found);
         return 0u;
     }
     GT_LOCAL(u32, empty_list, 0x18u);
-    func_08A76AA0(game, address_of(empty_list));
+    Holder_make_empty(game, address_of(empty_list));
     const u32 block = frame.at(0x1C);
-    for (u32 cell = block; cell != frame.at(0x24); cell += 4u) func_08A76AA0(game, cell);
+    for (u32 cell = block; cell != frame.at(0x24); cell += 4u) Holder_make_empty(game, cell);
     local_8 = first_word;
-    func_08A76AAC(game, address_of(local_C), address_of(local_8));
+    Holder_copy_2(game, address_of(local_C), address_of(local_8));
     if (block != address_of(local_C)) gt_core_holder_reset(game, block, local_C);
     gt_core_holder_destroy(game, &local_C);
     local_0 = second_word;
-    func_08A76AAC(game, address_of(local_4), address_of(local_0));
+    Holder_copy_2(game, address_of(local_4), address_of(local_0));
     if (address_of(local_20) != address_of(local_4)) gt_core_holder_reset(game, &local_20, local_4);
     gt_core_holder_destroy(game, &local_4);
     const u32 object = found;
@@ -115,9 +115,9 @@ GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, 
         if (character == 0x2Fu) {
             // keeps the shared empty representation in place of a copy
         } else {
-            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_8), table_08C985CC, frame.at(0x3));
+            String_from_text(game, pointer_cast<Object_08B85EB8>(&local_8), table_08C985CC, frame.at(0x3));
             func_08B89124(game, copy_slot, &text, &local_8);
-            func_08B855E0(game, &text, copy_slot);
+            String_assign(game, &text, copy_slot);
             release_string(game, word(game, frame.at(0xC)), kEmpty, frame.at(0x2));
             release_string(game, local_8, kEmpty, frame.at(0x1));
         }

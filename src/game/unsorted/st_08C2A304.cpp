@@ -27,9 +27,9 @@ GT_FUNCTION(0x08C2C46Cu, func_08C2C46C, Void, (Game &game, Ptr<u32> begin, Ptr<u
     if (begin != end) {
         do {
             if (destination != 0u) {
-                func_08A6972C(game, destination, source);
+                Symbol_copy(game, destination, source);
                 put(game, destination + 4u, word(game, source + 4u));
-                func_08A76ABC(game, destination + 8u, source + 8u);
+                Holder_copy_3(game, destination + 8u, source + 8u);
             }
             source += 0xCu;
             destination += 0xCu;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08C2D8E0u, func_08C2D8E0, Void, (Game &game, Ptr<u32> self)) {
         *self = methods_08CD4610;
         func_08A86D24(game, self);
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Stores the vtable 0x08CB7440 at self, calls 0x08A7D4E4(self), then tail-calls 0x08A5BC54(self, 0x38, 4).
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08C306D0u, func_08C306D0, Void, (Game &game, Ptr<Object_08AABD2C> 
         self->f0 = methods_08CB7440;
         func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Calls 0x08C31414(a2, a1) for a 64-bit result and tail-calls 0x08C317F4(a1, a1, v0, v1).

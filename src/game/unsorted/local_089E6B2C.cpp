@@ -31,8 +31,8 @@ namespace {
 void drop_buffer_reference(Game &game, u32 buffer, u32 frame_slot) {
     const u32 body = buffer - 0xCu;
     if (body == &g_08D74FD0) return;
-    const u32 references = func_08B60804(game, buffer - 4u, 0xFFFFFFFFu);
-    if (static_cast<s32>(references) <= 0) func_08B8542C(game, body);
+    const u32 references = exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu);
+    if (static_cast<s32>(references) <= 0) String_free_block(game, body);
 }
 
 // Under the lock 0x08CF575C: when 0 <= a1 < 0x089E6B00(a0), bit `bit` of the word at +0x20 of the record 0x089E5814(a0, a1) is set

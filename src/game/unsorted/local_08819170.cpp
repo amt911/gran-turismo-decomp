@@ -80,9 +80,9 @@ namespace {
 void release_cell(Game &game, u32 data, u32 flag) {
       // the delay slot of the beq
     if (data - 0xCu == &g_08D74FD0) return;
-    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+    const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
       // the delay slot of the bgtz
-    if (signed_of(references) <= 0) (void)func_08B8542C(game, data - 0xCu);
+    if (signed_of(references) <= 0) (void)String_free_block(game, data - 0xCu);
 }
 
 u32 release_counted(Game &game, u32 counted) {
@@ -108,16 +108,16 @@ void number_text_tail(Game &game, const Frame &frame, u32 out, u32 count, u32 li
         gt_libc_sprintf(game, frame.at(0x54u), text_08CAB28C, buffer, unit);
         const u32 made = frame.at(0xCu);
         const u32 copy = frame.at(0x10u);
-        func_08B85EB8(game, made, frame.at(0x54u), frame.at(3u));
-        func_08A6D2D4(game, copy, made);
+        String_from_text(game, made, frame.at(0x54u), frame.at(3u));
+        StringObject_make(game, copy, made);
         if (out != copy) (void)gt_core_holder_reset(game, out, word(game, copy));
         gt_core_holder_destroy(game, copy);
         release_cell(game, word(game, made), frame.at(1u));
     } else {
         const u32 made = frame.at(4u);
         const u32 copy = frame.at(8u);
-        func_08B85EB8(game, made, buffer, frame.at(2u));
-        func_08A6D2D4(game, copy, made);
+        String_from_text(game, made, buffer, frame.at(2u));
+        StringObject_make(game, copy, made);
         if (out != copy) (void)gt_core_holder_reset(game, out, word(game, copy));
         gt_core_holder_destroy(game, copy);
         release_cell(game, word(game, made), frame.at(0u));
@@ -175,7 +175,7 @@ u32 hinted_insert(Game &game, u32 tree, u32 hint, u32 value, u32 find_position, 
 
 // func_08819170(a0, a1, count, list): nothing happens (v0 = 1, the slti's answer) when count < 3 (signed). Otherwise the holder sp[0x1C] = func_08817FCC(sp + 0x1C, a1) (null: func_08A5BB7C(D_08C98D6C (0x08C98D6C)) first) gives fp = func_08817A54(it) and is destroyed (func_08A5B9EC); the objects list[0..4] (null: func_08A5BB7C(D_08C98D34 (0x08C98D34)) first) are asked:
 // slot 0xC of list[0] fills the string sp + 0x18, v = func_08B20A54(D_08CE2AA4 (0x08CE2AA4), sp[0x18], 0) is kept at sp[0x30] and the string is released (flag sp + 0x12); the 64-bit answer of slot 0x50 of list[1] is (s4, s5) = (v0, v1), slot 0x4C of list[2] is s7 and, unless count is 3, slot 0x4C of list[3] (when non-null) is s6 (else 0). With count >= 5 the slot 0xC of list[4]
-// fills sp + 0x14, func_08B855E0(sp + 0x20, sp + 0x14) appends it to the cell sp[0x20] (initially the shared empty cell + 0xC) and sp + 0x14 is released (flag sp + 0x11). func_088183D4(fp, fp[0], sp[0x30], _, s4, s5, s7 & 0xFF, s6) runs with sp[0] = sp + 0x20 as the ninth argument; the cell sp + 0x20 is released (flag sp + 0x10). v0 = the last callee's.
+// fills sp + 0x14, String_assign(sp + 0x20, sp + 0x14) appends it to the cell sp[0x20] (initially the shared empty cell + 0xC) and sp + 0x14 is released (flag sp + 0x11). func_088183D4(fp, fp[0], sp[0x30], _, s4, s5, s7 & 0xFF, s6) runs with sp[0] = sp + 0x20 as the ninth argument; the cell sp + 0x20 is released (flag sp + 0x10). v0 = the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (signed_of(count) < 3) return;`; `if (source == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98D6Cu});`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98D34u});`; `if (count != 3u) {`; `if (object != 0u) extra = call_set(rt, ctx, slot_of(rt, object, 0x4Cu), {object});`; `if (signed_of(count) >= 5) {`
 GT_FUNCTION(0x08819170u, MCalendar_putGarageEvent, Void, (Game &game, u32, u32 second, u32 count, Ptr<Object_088183D4_3> list)) {
     Frame frame(game, 0x70u);
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08819170u, MCalendar_putGarageEvent, Void, (Game &game, u32, u32 s
         if (object == 0u) (void)gt_core_null_object_check(game);
         const u32 text = frame.at(0x14u);
         call_address(game, Ptr<Object_08819170_object_v3>(object)->f0->fC, {text, object});
-        func_08B855E0(game, cell, text);
+        String_assign(game, cell, text);
         release_cell(game, word(game, text), frame.at(0x11u));
     }
     put(game, frame.at(0u), cell);  // the delay slot of the jal
@@ -270,8 +270,8 @@ GT_FUNCTION(0x08888988u, func_08888988, Void, (Game &game, Ptr<Object_08888988> 
     }
 }
 
-// func_089170E0(this, count): a vector of counted pointers, this = {begin, end, capacity, +0x18 byte 0, +0x19 byte 1}: filled by func_08BDC338(this, 0, count, sp + 8) with the null pointer {sp[8], sp[0xC]} = {0, 0} (the counted block of the value, sp[0xC], is released once afterwards), then every element i (offset i * 8) gets a new object: block = func_08B62344(0x18), func_08916A50(block),
-// c = func_08B62344(0x10) = {D_08CC5890 (0x08CC5890), 1, 1, block}, func_08B8E380(sp + 4, block, block) (sp[0] = block, sp[4] = c), the pair {sp[0], sp[4]} is swapped with the element's {[0], [4]} and the old counted block (now sp[4]) is released. After each element the NEW object's first word (element[0][0]) is set to s7, the previous element's object (0 for the first);
+// func_089170E0(this, count): a vector of counted pointers, this = {begin, end, capacity, +0x18 byte 0, +0x19 byte 1}: filled by func_08BDC338(this, 0, count, sp + 8) with the null pointer {sp[8], sp[0xC]} = {0, 0} (the counted block of the value, sp[0xC], is released once afterwards), then every element i (offset i * 8) gets a new object: block = operator_new(0x18), func_08916A50(block),
+// c = operator_new(0x10) = {D_08CC5890 (0x08CC5890), 1, 1, block}, func_08B8E380(sp + 4, block, block) (sp[0] = block, sp[4] = c), the pair {sp[0], sp[4]} is swapped with the element's {[0], [4]} and the old counted block (now sp[4]) is released. After each element the NEW object's first word (element[0][0]) is set to s7, the previous element's object (0 for the first);
 // afterwards this[0x14], this[0xC] and this[0x10] = s7 = the last element's object (0 when count <= 0). v0 = the last element's address in the loop case, otherwise the register the asm leaves (see release_counted).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (value != 0u) release_counted(rt, ctx, value);`; `if (signed_of(count) > 0) {`; `if (old_control != 0u) release_counted(rt, ctx, old_control);`; `if (index == count) break;`; `offset += 8u;`
 GT_FUNCTION(0x089170E0u, func_089170E0, Void, (Game &game, Ptr<Object_08916A3C> self, u32 count)) {
@@ -294,10 +294,10 @@ GT_FUNCTION(0x089170E0u, func_089170E0, Void, (Game &game, Ptr<Object_08916A3C> 
         u32 offset = 0u;
         for (u32 index = 0u;;) {
             const Ptr<Object_089170E0_element> element = self->f0 + offset;
-            const Ptr<Object_08916A50> block = static_cast<u32>(func_08B62344(game, 0x18u));
+            const Ptr<Object_08916A50> block = static_cast<u32>(operator_new(game, 0x18u));
             func_08916A50(game, block);
             local_0 = block;  // the delay slot of the next jal
-            const Ptr<Object_08BDBF9C> control = static_cast<u32>(func_08B62344(game, 0x10u));
+            const Ptr<Object_08BDBF9C> control = static_cast<u32>(operator_new(game, 0x10u));
             control->f0 = methods_08CC5890;
             control->f4 = 1u;
             control->fC = block;
@@ -371,7 +371,7 @@ GT_FUNCTION(0x089B90B4u, func_089B90B4, Void, (Game &game, Ptr<Object_089B90B4> 
 
 // func_089D2C68(this, item, packet): the result of func_0896ED94(this, item, packet) is returned when it is non-zero. Otherwise with k = packet[0x28] and "known" = func_089CD228(this, k) || func_089CC960(this, k): when known and packet[0x3C] is 0, this[0x1A8] = this[0x198]; the step s2 = this[0x12C] when |this[0x198] - this[0x1A8]| < 10 (signed) and this[0x130] otherwise;
 // func_08B344E0(D_08CF5134) (0x08CF5134) takes the lock, then s0 = func_089CF9D4(this, s2) when func_089CD228(this, k) is non-zero, otherwise func_089CFAB8(this, s2) when func_089CC960(this, k) is non-zero (0 when neither), and func_08B3457C(D_08CF5134) releases it. With s0 == 0: s0 = 0 and this[0x1A8] = this[0x198].
-// With s0 != 0: func_089D291C(this, item), this[0x1C0] = 1, a string sp[8] = func_08B88F44(sp + 8, this + 0x150), and when it is empty (the length word at data - 0xC) func_089BD4DC(this) = o (non-zero: func_08B855E0(sp + 8, o + 0x128) appends); a non-empty one is handed to func_08A36C3C(sp + 4) = h (null: func_08A5BB7C(D_08CA6A5C) first) and func_08A34DA8(h, sp[8]), then func_08A5B9EC(sp + 4);
+// With s0 != 0: func_089D291C(this, item), this[0x1C0] = 1, a string sp[8] = String_copy(sp + 8, this + 0x150), and when it is empty (the length word at data - 0xC) func_089BD4DC(this) = o (non-zero: String_assign(sp + 8, o + 0x128) appends); a non-empty one is handed to func_08A36C3C(sp + 4) = h (null: func_08A5BB7C(D_08CA6A5C) first) and func_08A34DA8(h, sp[8]), then func_08A5B9EC(sp + 4);
 // the string is released (release_cell, flag sp) and s0 = 1. Last, known (the two calls again, k) with packet[0x3C] non-zero gives s0 = 1; v0 = s0 on every path.
 // The delay slots: v1 = this[0x198] before the max in every path; s2 and the lock calls follow the compare.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (result != 0u) {`; `if (!known) known = call_set(rt, ctx, 0x089CC960u, {self, key}) != 0u;`; `if (known && byte_u(rt, packet + 0x3Cu) == 0u) put(rt, self + 0x1A8u, word(rt, self + 0x198u));`; `const u32 step = std::max(distance, signed_of(0u - static_cast<u32>(distance))) < 10 ? ...`; `if (call_set(rt, ctx, 0x089CD228u, {self, key}) != 0u) {`; `if (word(rt, word(rt, text) - 0xCu) == 0u) {`; `if (source != 0u) (void)call_set(rt, ctx, 0x08B855E0u, {text, source + 0x128u});`; `if (word(rt, word(rt, text) - 0xCu) != 0u) {`; `if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA6A5Cu});`; `if (!again) again = call_set(rt, ctx, 0x089CC960u, {self, key}) != 0u;`; `if (again && byte_u(rt, packet + 0x3Cu) != 0u) result = 1u;`
@@ -403,10 +403,10 @@ GT_FUNCTION(0x089D2C68u, func_089D2C68, Word, (Game &game, Ptr<Object_0896E9F4_1
         func_089D291C(game, self, item);
         self->fF0.fCC.f4 = 1u;
         GT_LOCAL(u32, text, 8u);
-        func_08B88F44(game, pointer_cast<Object_08B88F44>(&text), self + 0x150u);
+        String_copy(game, pointer_cast<Object_08B88F44>(&text), self + 0x150u);
         if (word(game, text - 0xCu) == 0u) {
             const Ptr<Object_089D2C68_source> source = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
-            if (source != 0u) (void)func_08B855E0(game, &text, address_of(source->f128));
+            if (source != 0u) (void)String_assign(game, &text, address_of(source->f128));
         }
         if (word(game, text - 0xCu) != 0u) {
             GT_LOCAL(u32, holder, 4u);
@@ -426,7 +426,7 @@ GT_FUNCTION(0x089D2C68u, func_089D2C68, Word, (Game &game, Ptr<Object_0896E9F4_1
 }
 
 // func_089F4140(this): a destructor. this[0] = D_08CC8288 (0x08CC8288), this[0x38] = D_08CC84C4 (0x08CC84C4); func_08A5B9EC on the members this + 0x268, 0x264, 0x260, 0x25C, 0x258, 0x254, 0x250, 0x24C (in that order); the string cells this[0x248], [0x244], [0x240], [0x23C], [0x238], [0x234], [0x230], [0x22C] are released (release_cell, the flag
-// operand sp + 7, 6, 5, 4, 3, 2, 1, 0 in that order); func_089E2430(this) and func_08A5BC54(this, 0x280, 4) free the object (its v0 is the result).
+// operand sp + 7, 6, 5, 4, 3, 2, 1, 0 in that order); func_089E2430(this) and free_memory(this, 0x280, 4) free the object (its v0 is the result).
 GT_FUNCTION(0x089F4140u, func_089F4140, Void, (Game &game, Ptr<Object_089E1C90> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_089F177C_table>(methods_08CC8288);
@@ -434,7 +434,7 @@ GT_FUNCTION(0x089F4140u, func_089F4140, Void, (Game &game, Ptr<Object_089E1C90> 
     for (u32 offset = 0x268u; offset >= 0x24Cu; offset -= 4u) (void)gt_core_holder_destroy(game, self + offset);
     for (u32 index = 0u; index < 8u; ++index) release_cell(game, word(game, self + 0x248u - 4u * index), frame.at(7u - index));
     func_089E2430(game, pointer_cast<Object_08966878>(self));
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // func_08A233B0(a0, a1, count, list): nothing happens (v0 is left as it was) when count < 3. Otherwise the two 0x44-byte records at sp + 8 are zeroed, s2 = func_08ABC2B8(D_08CAAC44 (0x08CAAC44)) (0: v0 = 0, done) and func_08ABC608(s2, sp + 8) (0: done); then the list's objects (list[0], [4], [8], [0xC], [0x10], [0x14], each null: func_08A5BB7C(D_08CAAA48) first) are asked:
@@ -560,9 +560,9 @@ GT_FUNCTION(0x08A43724u, MDomNode_addNode, Void, (Game &game, u32, u32 name, u32
     gt_core_holder_destroy(game, destroyed);
 }
 
-// func_08A6E974(out, source): a string *out from the text sp[0x10] that the virtual slot 0xC of *source (null: func_08A5BB7C(D_08CB06B8 (0x08CB06B8)) first) fills. With p = func_08C24530(sp + 0x10, D_08CB07C0 (0x08CB07C0), 0, 1) == -1 (no match): the literal D_08C8EDDC (0x08C8EDDC) becomes a string (func_08B85EB8(sp + 8, _, sp + 3)) and a copy
-// (func_08A6D2D4(sp + 0xC, sp + 8)) is assigned to *out (func_08A5BAD8 unless it is out) and destroyed, sp + 8 released (flag sp + 2). Otherwise q = func_08C246E4(sp + 0x10, D_08CB07C0, -1, 1), n = q - p + 1; when the string's length (the word at data - 0xC) is below p func_08B5AEDC(D_08CB07A8 (0x08CB07A8)) is called first (an out-of-range report); the
-// substring func_08B8D96C(sp + 0x14, sp + 0x10, p, n) is copied (func_08A6D2D4(sp + 4, sp + 0x14)), assigned to *out and destroyed and sp + 0x14 is released (flag sp + 1). The string sp + 0x10 is released (flag sp) on both paths. v0 = D_08D74FD0's high half (0x08D70000, the `lui v0` the asm leaves) when the releases find the shared empty cell, otherwise the last callee's.
+// func_08A6E974(out, source): a string *out from the text sp[0x10] that the virtual slot 0xC of *source (null: func_08A5BB7C(D_08CB06B8 (0x08CB06B8)) first) fills. With p = func_08C24530(sp + 0x10, D_08CB07C0 (0x08CB07C0), 0, 1) == -1 (no match): the literal D_08C8EDDC (0x08C8EDDC) becomes a string (String_from_text(sp + 8, _, sp + 3)) and a copy
+// (StringObject_make(sp + 0xC, sp + 8)) is assigned to *out (func_08A5BAD8 unless it is out) and destroyed, sp + 8 released (flag sp + 2). Otherwise q = func_08C246E4(sp + 0x10, D_08CB07C0, -1, 1), n = q - p + 1; when the string's length (the word at data - 0xC) is below p func_08B5AEDC(D_08CB07A8 (0x08CB07A8)) is called first (an out-of-range report); the
+// substring func_08B8D96C(sp + 0x14, sp + 0x10, p, n) is copied (StringObject_make(sp + 4, sp + 0x14)), assigned to *out and destroyed and sp + 0x14 is released (flag sp + 1). The string sp + 0x10 is released (flag sp) on both paths. v0 = D_08D74FD0's high half (0x08D70000, the `lui v0` the asm leaves) when the releases find the shared empty cell, otherwise the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB06B8u});`; `if (out != copy) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0xCu))});`; `if (word(rt, word(rt, frame.at(0x10u)) - 0xCu) < first) (void)call_set(rt, ctx, 0x08B5AEDCu, {0x08CB07A8u});`; `if (out != copy) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(4u))});`
 GT_FUNCTION(0x08A6E974u, adhoc_init_26B010_trim, Void, (Game &game, u32 out, Ptr<Object_08A6E974_1> source)) {
     GT_FRAME(0x40u);
@@ -575,8 +575,8 @@ GT_FUNCTION(0x08A6E974u, adhoc_init_26B010_trim, Void, (Game &game, u32 out, Ptr
     if (first == 0xFFFFFFFFu) {
         GT_LOCAL(u32, made, 8u);
         GT_LOCAL(u32, copy, 0xCu);
-        func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&made), table_08C8EDDC, frame.at(3u));
-        func_08A6D2D4(game, &copy, &made);
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&made), table_08C8EDDC, frame.at(3u));
+        StringObject_make(game, &copy, &made);
         if (out != address_of(copy)) (void)gt_core_holder_reset(game, out, copy);
         gt_core_holder_destroy(game, &copy);
         release_cell(game, made, frame.at(2u));
@@ -587,7 +587,7 @@ GT_FUNCTION(0x08A6E974u, adhoc_init_26B010_trim, Void, (Game &game, u32 out, Ptr
         GT_LOCAL(Object_08B8D96C, part, 0x14u);
         GT_LOCAL(u32, copy, 4u);
         func_08B8D96C(game, &part, &text, first, length);
-        func_08A6D2D4(game, &copy, &part.f0);
+        StringObject_make(game, &copy, &part.f0);
         if (out != address_of(copy)) (void)gt_core_holder_reset(game, out, copy);
         gt_core_holder_destroy(game, &copy);
         release_cell(game, part.f0, frame.at(1u));

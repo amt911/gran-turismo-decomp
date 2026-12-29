@@ -36,7 +36,7 @@ u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
         return inserted;
     }
     inserted = 0u;  // the call's delay slot
-    func_08A76AA0(game, address_of(local_0));
+    Holder_make_empty(game, address_of(local_0));
     const u32 node = local_0;
     if (node != 0u) {
         inserted = 1u;  // that call's delay slot

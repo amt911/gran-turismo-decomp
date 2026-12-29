@@ -134,7 +134,7 @@ GT_FUNCTION(0x0887C538u, func_0887C538, Void, (Game &game, Ptr<Object_0887C4B4> 
         }
         self->f0 = methods_08CBFEB0;
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Initialises `self`: a new 0x28-byte list object at +0x58, a new shared block owning it at +0x5C (bound through
@@ -143,7 +143,7 @@ GT_FUNCTION(0x0887DE44u, func_0887DE44, Void, (Game &game, Ptr<Object_0887D38C> 
     GT_FRAME(0x20u);
     self->f50 = 0u;
     self->f54 = 0u;
-    const Ptr<Object_08BA3B84> list = static_cast<u32>(func_08B62344(game, 0x28u));
+    const Ptr<Object_08BA3B84> list = static_cast<u32>(operator_new(game, 0x28u));
     list->f0 = pointer_cast<Object_08BA3BA4_vtable>(methods_08CC0F88);
     list->f4 = 0u;
     list->f8 = 0u;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x0887DE44u, func_0887DE44, Void, (Game &game, Ptr<Object_0887D38C> 
     put8(game, list + 0x25u, 0u);
     list->f24 = with_bit_field(list->f24, 0u, 16u, 1u);
     self->f58.f0 = pointer_cast<Object_0887DF4C_first_target>(list);
-    const Ptr<Object_08BA3C2C> block = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08BA3C2C> block = static_cast<u32>(operator_new(game, 0x10u));
     block->f4 = 1u;
     block->fC = list;
     block->f0 = methods_08CC0FC8;
@@ -241,7 +241,7 @@ GT_FUNCTION(0x08880808u, func_08880808, Void, (Game &game, Ptr<Object_08880468> 
         }
         self->f0 = methods_08CBF428;
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 } // namespace gt::game

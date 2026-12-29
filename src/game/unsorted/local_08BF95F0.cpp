@@ -116,7 +116,7 @@ GT_FUNCTION(0x08C47C08u, func_08C47C08, Void, (Game &game, Ptr<Object_08C47C08> 
     }
     const Ptr<Object_08C470F4> begin = container->f0;
     const u32 used = static_cast<u32>(sar(static_cast<s32>(end - begin), 3));
-    if (used == 0x1FFFFFFFu) func_08B5ADDC(game, text_08CB4AD4);
+    if (used == 0x1FFFFFFFu) throw_length_error(game, text_08CB4AD4);
     Ptr<Object_08C470F4> allocated = 0u;
     u32 bytes = 0u;
     if (used == 0u) {

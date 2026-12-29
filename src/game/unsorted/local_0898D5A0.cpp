@@ -22,14 +22,14 @@ namespace {
 void release_list_node(Game &game, u32 link, u32 sentinel, u32 scratch) {
     const u32 node = link - 0xCu;
     if (node == sentinel) return;
-    const s32 refs = static_cast<s32>(func_08B60804(game, link - 0x4u, 0xFFFFFFFFu));
-    if (refs <= 0) func_08B8542C(game, node);
+    const s32 refs = static_cast<s32>(exchange_and_add(game, link - 0x4u, 0xFFFFFFFFu));
+    if (refs <= 0) String_free_block(game, node);
 }
 
 void release_vector(Game &game, u32 vec) {
     const u32 begin = word(game, vec);
     if (begin == 0u) return;
-    func_08A5BC54(game, begin);
+    free_memory(game, begin);
 }
 
 } // namespace

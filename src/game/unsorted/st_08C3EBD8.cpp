@@ -116,7 +116,7 @@ GT_FUNCTION(0x08C3EBD8u, func_08C3EBD8, Word, (Game &game, Ptr<Object_08AF10C4> 
     }
     const Ptr<Object_08BD319C> begin = pointer_cast<Object_08BD319C>(vector->f0);
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 3);
-    if (size == 0x1FFFFFFFu) func_08B5ADDC(game, text_08CB4A90);
+    if (size == 0x1FFFFFFFu) throw_length_error(game, text_08CB4A90);
     u32 bytes = 8u;
     if (size != 0u) {
         const u32 doubled = size * 2u;

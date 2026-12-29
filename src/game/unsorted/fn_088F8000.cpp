@@ -307,7 +307,7 @@ GT_FUNCTION(0x088F898Cu, func_088F898C, Word, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x088F899Cu, func_088F899C, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CC3EC8;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // func_088F89AC(this): +0x2C = 0; for i in 0..3: the words +4+8i and +8+8i cleared, the bytes +0x24+i and +0x28+i = -1.
@@ -583,7 +583,7 @@ GT_FUNCTION(0x088F9888u, func_088F9888, Word, (Game &game, Ptr<Object_088F95A8> 
     GT_FRAME(0x20u);
     self->f0 = methods_08CC3F08;
     self->f4 = 0u;
-    const Ptr<Object_08BBB630> block = static_cast<u32>(func_08B62344(game, 0x18u));
+    const Ptr<Object_08BBB630> block = static_cast<u32>(operator_new(game, 0x18u));
     block->f0 = methods_08CC3FD8;
     block->f4 = methods_08CC4004;
     block->f8 = 0u;
@@ -591,9 +591,9 @@ GT_FUNCTION(0x088F9888u, func_088F9888, Word, (Game &game, Ptr<Object_088F95A8> 
     block->f10 = 0u;
     block->f14 = 0u;
     self->f8 = block;
-    if (g_08D76140 == 0 && static_cast<u32>(func_08B6441C(game, &g_08D76140)) != 0u) {
+    if (g_08D76140 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76140)) != 0u) {
         g_08D7614C = methods_08CC4090;
-        func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D76140));
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76140));
     }
     const Ptr<Object_08BBB630> kept = self->f8;
     self->fC = &g_08D7614C;
@@ -608,7 +608,7 @@ GT_FUNCTION(0x088F9A58u, func_088F9A58, Word, (Game &game, Ptr<Object_088F957C> 
     GT_FRAME(0x20u);
     self->f0 = methods_08CC3F38;
     self->f4 = 0u;
-    const Ptr<Object_08BBA578> object = static_cast<u32>(func_08B62344(game, 0x4Cu));
+    const Ptr<Object_08BBA578> object = static_cast<u32>(operator_new(game, 0x4Cu));
     object->f0 = pointer_cast<Object_08BBA578_0>(methods_08CC3F68);
     object->f4 = methods_08CC3FA0;
     object->f18 = methods_08CC3FBC;
@@ -628,9 +628,9 @@ GT_FUNCTION(0x088F9A58u, func_088F9A58, Word, (Game &game, Ptr<Object_088F957C> 
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D76138);
     const Ptr<Object_08BBA65C> slot = pointer_cast<Object_08BBA65C>(&g_08D76148);
     if (*guard == 0) {
-        if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
             if (slot != 0u) slot->f0 = methods_08CC4060;
-            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
     }
     const Ptr<Object_08BBA578> created = self->f8;
@@ -679,7 +679,7 @@ GT_FUNCTION(0x088FA074u, func_088FA074, Word, (Game &game, Ptr<Object_088FA074> 
 // 0x08B64494) at out+4. v0 = the flag byte, sign-extended, when set, else 0x08B6441C's answer / 0x08B64494's result.
 GT_FUNCTION(0x088FA08Cu, func_088FA08C, Word, (Game &game, Ptr<Object_088FA08C> out, Ptr<Object_08889BB4> value)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08BBB988> allocated = static_cast<u32>(func_08B62344(game, 0x20u));
+    const Ptr<Object_08BBB988> allocated = static_cast<u32>(operator_new(game, 0x20u));
     allocated->f0 = pointer_cast<Object_08889D4C_1>(methods_08CC40C0);
     const Ptr<Object_088FA08C_first> first = address_of(allocated->f4);
     const Ptr<Object_088FA08C_second> second = address_of(allocated->f10);
@@ -693,10 +693,10 @@ GT_FUNCTION(0x088FA08Cu, func_088FA08C, Word, (Game &game, Ptr<Object_088FA08C> 
     out->f0 = allocated;
     u32 result = static_cast<u32>(g_08D76150);
     if (result == 0u) {
-        result = static_cast<u32>(func_08B6441C(game, &g_08D76150));
+        result = static_cast<u32>(cxa_guard_acquire(game, &g_08D76150));
         if (result != 0u) {
             g_08D76158 = methods_08CC40E0;
-            result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D76150)));
+            result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76150)));
         }
     }
     out->f4 = &g_08D76158;

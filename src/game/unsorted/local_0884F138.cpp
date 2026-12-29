@@ -22,8 +22,8 @@ namespace {
 void release_message_text(Game &game, u32 block) {
     const u32 header = block - 0xCu;
     if (header == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, block - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, header);
+    if (static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, header);
 }
 
 } // namespace
@@ -45,13 +45,13 @@ GT_FUNCTION(0x0884F138u, MCarDriverParameter_display_name, Void, (Game &game, u3
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xCu, {frame.at(0x10u), object});
         const Ptr<u8> buffer = func_08896FB0(game, message);
-        func_08B7C830(game, buffer, word(game, frame.at(0x10u)), 0x80u);
+        libc_strncpy(game, buffer, word(game, frame.at(0x10u)), 0x80u);
         release_message_text(game, word(game, frame.at(0x10u)));
         return;
     }
     const u32 buffer = func_08896FB0(game, message);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), buffer, frame.at(2u));
-    func_08A6D2D4(game, &local_8, &local_4);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), buffer, frame.at(2u));
+    StringObject_make(game, &local_8, &local_4);
     if (destination != address_of(local_8)) gt_core_holder_reset(game, destination, local_8);
     gt_core_holder_destroy(game, &local_8);
     release_message_text(game, local_4);

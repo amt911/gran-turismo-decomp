@@ -77,13 +77,13 @@ GT_FUNCTION(0x08898DB4u, func_08898DB4, Word, (Game &game, Ptr<Object_08865F04_2
     put(game, self + 0x38u, 0u);
     put(game, self + 0x3Cu, 0u);
     put(game, self + 0x40u, 0u);
-    const Ptr<Object_08898FF8> first = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08898FF8> first = static_cast<u32>(operator_new(game, 0x10u));
     first->f0 = pointer_cast<Object_088983DC_table>(methods_08CC2220);
     first->fC = self;
     first->f4 = 0u;
     first->f8 = 0u;
     put(game, self + 0x30u, first);
-    const Ptr<Object_088C4D5C> second = static_cast<u32>(func_08B62344(game, 0x14u));
+    const Ptr<Object_088C4D5C> second = static_cast<u32>(operator_new(game, 0x14u));
     second->f0 = pointer_cast<Object_088983DC_table_v2>(methods_08CC32D0);
     second->f4 = methods_08CC3300;
     second->f8 = methods_08CC3318;

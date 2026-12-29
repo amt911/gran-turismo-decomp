@@ -380,7 +380,7 @@ GT_FUNCTION(0x0888EBE0u, func_0888EBE0, Word, (Game &game, Ptr<Object_0885CCDC_2
 // singleton already exists, else the guard's last call.
 GT_FUNCTION(0x0888EC10u, func_0888EC10, Void, (Game &game, Ptr<Object_0888EC10> out)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0888EC10_object> object = static_cast<u32>(func_08B62344(game, 0x1D8u));
+    const Ptr<Object_0888EC10_object> object = static_cast<u32>(operator_new(game, 0x1D8u));
     func_088D65DC(game, address_of(object->f188));
     func_08894444(game, address_of(object->f190));
     func_08893F7C(game, address_of(object->f198));
@@ -397,10 +397,10 @@ GT_FUNCTION(0x0888EC10u, func_0888EC10, Void, (Game &game, Ptr<Object_0888EC10> 
     out->f0 = object;
     constexpr u32 kGuard = &g_08D75E88;
     constexpr u32 kSingleton = &g_08D75E90;
-    const bool build = u8_at(game, kGuard) == 0u && static_cast<u32>(func_08B6441C(game, kGuard)) != 0u;
+    const bool build = u8_at(game, kGuard) == 0u && static_cast<u32>(cxa_guard_acquire(game, kGuard)) != 0u;
     if (build) {
         put(game, kSingleton, methods_08CC1D18);
-        func_08B64494(game, kGuard);
+        cxa_guard_release(game, kGuard);
     }
     out->f4 = kSingleton;
 }

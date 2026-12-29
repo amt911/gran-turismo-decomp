@@ -28,15 +28,15 @@ void make_paired_object(Game &game, u32 self, u32 text, u32 first, u32 second, u
     const u32 first_high = word(game, first + 4u);
     const u32 second_low = word(game, second);
     const u32 second_high = word(game, second + 4u);
-    func_08A69B3C(game, &local_8, text);
-    const u32 object = func_08A5BC20(game, 0x24u, 4u);
+    Symbol_from_text(game, &local_8, text);
+    const u32 object = allocate_memory(game, 0x24u, 4u);
     func_08A80214(game, object, address_of(local_8));
     put(game, object, table);
     put(game, object + 0x18u, first_high);
     put(game, object + 0x14u, first_low);
     put(game, object + 0x20u, second_high);
     put(game, object + 0x1Cu, second_low);
-    func_08A69D68(game, &local_8.f0);
+    Symbol_release(game, &local_8.f0);
     local_0 = object;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
     func_08A7C5C8(game, self, &local_4);

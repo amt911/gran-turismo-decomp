@@ -53,7 +53,7 @@ GT_FUNCTION(0x08C23B9Cu, func_08C23B9C, Word, (Game &game, Ptr<Object_08A61EDC> 
     GT_LOCAL(u32, local_1C, 0x1Cu);
     const Ptr<Object_08A5D7F0_1> owner = self->f8;
     if (owner == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A907CC> node = func_08A5BC20(game, 0x34u, 4u);
+    const Ptr<Object_08A907CC> node = allocate_memory(game, 0x34u, 4u);
     func_08A90D6C(game, node, owner);
     local_C = node;
     func_08A90470(game, &local_1C, address_of(local_C));
@@ -71,20 +71,20 @@ GT_FUNCTION(0x08C23B9Cu, func_08C23B9C, Word, (Game &game, Ptr<Object_08A61EDC> 
     holder = local_1C;
     if (holder == 0u) gt_core_null_object_check(game);
     func_08A90BF4(game, holder, total);
-    func_08A6972C(game, &local_14, table_08CF6FE8);
-    func_08A76AA0(game, address_of(local_10));
-    func_08A6972C(game, &local_0, &local_14);
+    Symbol_copy(game, &local_14, table_08CF6FE8);
+    Holder_make_empty(game, address_of(local_10));
+    Symbol_copy(game, &local_0, &local_14);
     func_08A74A4C(game, &local_4, address_of(local_0), address_of(local_1C));
-    const Ptr<Object_08A80468> object = func_08A5BC20(game, 0x1Cu, 4u);
+    const Ptr<Object_08A80468> object = allocate_memory(game, 0x1Cu, 4u);
     func_08A80550(game, object, &local_10, address_of(local_4));
     local_8 = object;
-    func_08A76AB4(game, &local_18.f0, address_of(local_8));
+    Holder_copy(game, &local_18.f0, address_of(local_8));
     gt_core_holder_destroy(game, &local_4);
-    func_08A69D68(game, &local_0);
+    Symbol_release(game, &local_0);
     func_08A61584(game, target, &local_18);
     gt_core_holder_destroy(game, &local_18.f0);
     gt_core_holder_destroy(game, &local_10);
-    func_08A69D68(game, &local_14);
+    Symbol_release(game, &local_14);
     return gt_core_holder_destroy(game, &local_1C);
 }
 

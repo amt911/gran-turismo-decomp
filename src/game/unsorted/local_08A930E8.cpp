@@ -27,8 +27,8 @@ namespace {
 void drop_string(Game &game, u32 text) {
     const u32 block = text - 0xCu;
     if (block == &g_08D74FD0) return;
-    const u32 left = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
-    if (signed_of(left) <= 0) func_08B8542C(game, block);
+    const u32 left = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
+    if (signed_of(left) <= 0) String_free_block(game, block);
 }
 
 // The holder at self + 0x38 when it exists and has its word at +4 set, else null.
@@ -53,18 +53,18 @@ GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, Ptr<Object_089675A0> 
     if (node == list) {
         if (ready_holder(game, self) == 0u) return;
         GT_LOCAL(u32, key, 0x20u);
-        func_08A6972C(game, &key, &g_08CF6F08);
+        Symbol_copy(game, &key, &g_08CF6F08);
         const Ptr<Object_08A930E8_found> found = func_08BFE7D0(game, container, &key);
         Ptr<Object_08A930E8_found> placed = found;
         if (found == container + 4u || key < found->f10) {
             GT_LOCAL(u32, spare, 0xCu);
             GT_LOCAL(u32, value, 0x2Cu);
             func_08A5D438(game, &spare);
-            func_08A6972C(game, &value, &key);
+            Symbol_copy(game, &value, &key);
             func_08A5D424(game, &local_30, address_of(spare));
             placed = func_08BFEBAC(game, container, pointer_cast<Object_08B5F174>(found), address_of(value));
             gt_core_holder_destroy(game, &local_30);
-            func_08A69D68(game, &value);
+            Symbol_release(game, &value);
             gt_core_holder_destroy(game, &spare);
         }
         const u32 slot = placed + 0x14u;
@@ -74,11 +74,11 @@ GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, Ptr<Object_089675A0> 
         if (slot != address_of(local_1C)) gt_core_holder_reset(game, slot, local_1C);
         gt_core_holder_destroy(game, &local_1C);
         gt_core_holder_destroy(game, &local_18);
-        func_08A69D68(game, &key);
+        Symbol_release(game, &key);
         return;
     }
     const u32 temporary = frame.at(8u);
-    func_08B85EB8(game, temporary, text_08CB1FD0, frame.at(3u));
+    String_from_text(game, temporary, text_08CB1FD0, frame.at(3u));
     const Ptr<Object_08838DA8_1> text = word(game, temporary);
     const Ptr<Object_08838DA8_1> node_text = node->f0.f8;
     const u32 node_length = word(game, node_text - 0xCu);
@@ -95,14 +95,14 @@ GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, Ptr<Object_089675A0> 
     const Ptr<Object_08A930E8_front> front = list->f0;
     func_08B5C094(game, pointer_cast<Object_08B5C094>(front));
     drop_string(game, front->f0.f8);
-    func_08A5BC54(game, front);
+    free_memory(game, front);
     const Ptr<Object_08808D54> holder = ready_holder(game, self);
     call_virtual(game, holder, 0x11Cu, {holder, first, container, list});
     GT_LOCAL(u32, name, 0x10u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&name), text_08CB1FD0, frame.at(4u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&name), text_08CB1FD0, frame.at(4u));
     const Ptr<Object_08A930E8_front> head = list->f0;
-    const u32 fresh = func_08A5BC20(game, 0xCu, 4u);
-    if (fresh + 8u != 0u) func_08B88F44(game, fresh + 8u, &name);
+    const u32 fresh = allocate_memory(game, 0xCu, 4u);
+    if (fresh + 8u != 0u) String_copy(game, fresh + 8u, &name);
     func_08B5C078(game, fresh, address_of(head->f0));
     drop_string(game, name);
 }

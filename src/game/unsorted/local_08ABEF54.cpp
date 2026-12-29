@@ -21,7 +21,7 @@ u32 destroy_entry_array(Game &game, u32 self) {
     GT_FRAME(0x40u);
     put(game, self, methods_08CD6390);
     func_08ABF6C0(game, self + 0x144u);
-    func_08B28DC4(game, self + 0x11Cu);
+    LightMutex_delete_mutex(game, self + 0x11Cu);
     for (u32 index = 0u; index != 16u; ++index) {
         const u32 third = self + 0x110u - index * 0x10u;
         const u32 second = self + 0x114u - index * 0x10u;
@@ -43,8 +43,8 @@ u32 destroy_entry_array(Game &game, u32 self) {
                 element -= 0x20u;
             }
         }
-        func_08B61FC0(game, begin - 4u);
-        if (word(game, first) != 0u) func_08B61FC0(game, word(game, first));
+        operator_delete_array(game, begin - 4u);
+        if (word(game, first) != 0u) operator_delete_array(game, word(game, first));
         put(game, second, 0u);
         put(game, first, 0u);
     }

@@ -31,12 +31,12 @@ GT_FUNCTION(0x08A5F250u, func_08A5F250, Word, (Game &game, Ptr<Object_08A5D750> 
     const u32 low = source->f18;  // read before the call's delay slot stores a3
     func_08AAB98C(game, address_of(stream), 0u, low, source->f1C);
     const Ptr<u32> text = func_08AAB540(game, &stream);
-    func_08B88F44(game, pointer_cast<Object_08B88F44>(result), text);
+    String_copy(game, pointer_cast<Object_08B88F44>(result), text);
     const u32 data = stream;
     const u32 header = data - 0xCu;
     if (header != &g_08D74FD0) {
-        const s32 count = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-        if (count <= 0) func_08B8542C(game, header);
+        const s32 count = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+        if (count <= 0) String_free_block(game, header);
     }
     return result;
 }
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A60C4Cu, func_08A60C4C, Word, (Game &game)) {
 // ring at +0x18 pointing at itself; returns self+0x18.
 GT_FUNCTION(0x08A60E10u, func_08A60E10, Void, (Game &game, Ptr<Object_08A60E10> self)) {
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CD2468;
     func_08A61BC0(game, address_of(self->f14), &g_08CF6ED8);
     const Ptr<Object_08C1F510> ring = self + 0x18u;

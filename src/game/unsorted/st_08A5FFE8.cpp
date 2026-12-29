@@ -48,8 +48,8 @@ static void attach_described_string_096(Game &game, u32 source, u32 mode, u32 ho
     const u32 text = text_slot;
     const u32 block = text - 0xCu;
     if (block != &g_08D74FD0) {
-        if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, block);
+        if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, block);
         }
     }
 }
@@ -115,12 +115,12 @@ GT_FUNCTION(0x08A6222Cu, func_08A6222C, Word, (Game &game, u32 self, Ptr<Object_
     const Ptr<Object_08A6222C_field_8> field_8 = value->f8;
     func_08AABA8C(game, address_of(temporary), field_8->f4);
     const Ptr<u32> converted = func_08AAB540(game, &temporary);
-    func_08B88F44(game, self, converted);
+    String_copy(game, self, converted);
     const u32 text = temporary;
     const u32 block = text - 0xCu;
     if (block != &g_08D74FD0) {
-        if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B8542C(game, block);
+        if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+            String_free_block(game, block);
         }
     }
     return self;
@@ -131,13 +131,13 @@ GT_FUNCTION(0x08A6AC10u, func_08A6AC10, Word, (Game &game, Ptr<Object_08A695FC> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    const Ptr<Object_08A695FC> object = func_08A5BC20(game, 0x18u, 4u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    const Ptr<Object_08A695FC> object = allocate_memory(game, 0x18u, 4u);
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = pointer_cast<u8>(methods_08CB6B88);
-    func_08A6972C(game, address_of(object->f14), address_of(source->f14));
+    Symbol_copy(game, address_of(object->f14), address_of(source->f14));
     local_0 = object;
-    func_08A76AB4(game, &temporary, address_of(local_0));
-    func_08A76ABC(game, out, &temporary);
+    Holder_copy(game, &temporary, address_of(local_0));
+    Holder_copy_3(game, out, &temporary);
     gt_core_holder_destroy(game, &temporary);
     return out;
 }

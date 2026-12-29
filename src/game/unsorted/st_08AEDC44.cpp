@@ -174,7 +174,7 @@ GT_FUNCTION(0x08AF2ECCu, func_08AF2ECC, Void, (Game &game, Ptr<Object_08AF1068_1
     constexpr Ptr<s8> kGuard = &g_08D77280;
     constexpr u32 kInstance = &g_08D77288;
     GT_FRAME(0x20u);
-    const Ptr<Object_08AF26C0_object> record = static_cast<u32>(func_08B62344(game, 0xA8u));
+    const Ptr<Object_08AF26C0_object> record = static_cast<u32>(operator_new(game, 0xA8u));
     record->f48 = 0u;
     record->f44 = 0u;
     record->f0 = first;
@@ -198,10 +198,10 @@ GT_FUNCTION(0x08AF2ECCu, func_08AF2ECC, Void, (Game &game, Ptr<Object_08AF1068_1
     out->f0 = pointer_cast<Object_08AF29B8_answer>(record);
     const u32 guard = static_cast<u32>(*kGuard);
     if (guard == 0u) {
-        const u32 acquired = static_cast<u32>(func_08B6441C(game, kGuard));
+        const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, kGuard));
         if (acquired != 0u) {
             put(game, kInstance, methods_08CD7138);
-            func_08B64494(game, pointer_cast<Object_08B64494>(kGuard));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(kGuard));
         }
     }
     out->f4 = kInstance;

@@ -123,7 +123,7 @@ u32 copy_pair(Game &game, u32 self, u32 text, u32 mode) {
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     put(game, frame.at(8u), 0u);
-    if (text != 0u) func_08B7C830(game, frame.at(0u), text, 8u);
+    if (text != 0u) libc_strncpy(game, frame.at(0u), text, 8u);
     descriptor.f0[3].f4 = frame.at(0u);
     return func_08ACBC78(game, self, &descriptor);
 }

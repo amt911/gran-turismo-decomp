@@ -121,7 +121,7 @@ GT_FUNCTION(0x08B322A0u, func_08B322A0, Void, (Game &game)) {
 GT_FUNCTION(0x08B33AF4u, func_08B33AF4, Void, (Game &game)) {
     GT_FRAME(0x10u);
     while (func_08B2DE00(game) != 0u) {
-        func_08B2E2B8(game, 100000u);
+        sleep_microseconds(game, 100000u);
     }
 }
 

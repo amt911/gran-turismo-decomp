@@ -43,8 +43,8 @@ void release_name(Game &game, u32 slot, u32 base) {
     const u32 text = word(game, slot);
     const u32 header = text - 0xCu;
     if (header == &g_08D74FD0) return;
-    const u32 left = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
-    if (static_cast<s32>(left) <= 0) func_08B8542C(game, header);
+    const u32 left = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
+    if (static_cast<s32>(left) <= 0) String_free_block(game, header);
 }
 
 struct NamedHandler {
@@ -56,12 +56,12 @@ struct NamedHandler {
 void register_handler_set(Game &game, u32 object, u32 title, std::initializer_list<NamedHandler> handlers) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
-    func_08A69B3C(game, &local_0, title);
-    const u32 made = func_08A5BC20(game, 0x38u, 0x4u);
+    Symbol_from_text(game, &local_0, title);
+    const u32 made = allocate_memory(game, 0x38u, 0x4u);
     func_08A7E914(game, made, &local_0.f0);
     put(game, frame.at(0x4u), made);
-    func_08A76AB4(game, object, frame.at(0x4u));
-    func_08A69D68(game, &local_0.f0);
+    Holder_copy(game, object, frame.at(0x4u));
+    Symbol_release(game, &local_0.f0);
     for (const NamedHandler &handler : handlers) {
         const u32 target = word(game, object);
         if (target == 0u) gt_core_null_object_check(game);
@@ -91,7 +91,7 @@ GT_FUNCTION(0x088057F8u, func_088057F8, Void, (Game &game)) {
     for (const Registration &entry : registrations) {
         const Ptr<Object_08A9CB38> holder = local_24;
         if (holder == 0u) gt_core_null_object_check(game);
-        func_08B85EB8(game, frame.at(entry.slot), entry.format, frame.at(entry.tag));
+        String_from_text(game, frame.at(entry.slot), entry.format, frame.at(entry.tag));
         func_08A9CB38(game, holder, frame.at(entry.slot), entry.handler);
         release_name(game, frame.at(entry.slot), frame.at(entry.base));
     }
@@ -164,7 +164,7 @@ GT_FUNCTION(0x089D9080u, func_089D9080, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08C05354_2, local_48, 0x48u);
     GT_LOCAL(Object_08C0491C_2, local_50, 0x50u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, &local_4, text_08CA72D4, frame.at(0x1u));
+    String_from_text(game, &local_4, text_08CA72D4, frame.at(0x1u));
     call_pointer(game, method, {object, address_of(local_4)});
     release_name(game, address_of(local_4), frame.at(0x0u));
     const Ptr<Object_08808D54> sound = func_08A0F03C(game);

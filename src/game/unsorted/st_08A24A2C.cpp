@@ -41,15 +41,15 @@ GT_FUNCTION(0x08A29BECu, MSystemConfiguration_GetOSDUserName, Void, (Game &game,
     const u32 text = frame.at(4u);
     const u32 copied = frame.at(8u);
     const Ptr<u8> integer = func_08B2DE38(game, frame.at(0xCu), 0x100u);
-    func_08B85EB8(game, text, integer, frame.at(1u));
-    func_08A6D2D4(game, copied, text);
+    String_from_text(game, text, integer, frame.at(1u));
+    StringObject_make(game, copied, text);
     if (self != copied) gt_core_holder_reset(game, self, word(game, copied));
     gt_core_holder_destroy(game, copied);
     const u32 data = word(game, text);
     const u32 block = data - 0xCu;
     if (block == &g_08D74FD0) return;
-    if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, block);
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, block);
 }
 
 // When the object's flag 0x200 at +0x58 is set, clears +0x28 and passes f12 = (+0x68 + 14) * +0x24 to 0x08A4CF24;

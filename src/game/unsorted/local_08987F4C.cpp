@@ -19,8 +19,8 @@ void release(Game &game, u32 chars, u32 allocator_slot) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyStringRep) return;
-    if (static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu)) <= 0)
-        func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) <= 0)
+        String_free_block(game, rep);
 }
 
 } // namespace
@@ -29,8 +29,8 @@ GT_FUNCTION(0x08987F4Cu, func_08987F4C, Void, (Game &game, Ptr<Object_08987F4C> 
     constexpr u32 kText = text_08CA3960;
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     GT_FRAME(0x40u);
-    func_08B88F44(game, frame.at(0x8u), address_of(self->f4));
-    func_08B85EB8(game, frame.at(0x4u), kText, frame.at(0x3u));
+    String_copy(game, frame.at(0x8u), address_of(self->f4));
+    String_from_text(game, frame.at(0x4u), kText, frame.at(0x3u));
 
     const Ptr<Object_08838DA8_1> key = word(game, frame.at(0x8u));
     const Ptr<Object_08838DA8_1> text = word(game, frame.at(0x4u));

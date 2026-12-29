@@ -54,13 +54,13 @@ static u32 destroy_with_singleton_582(Game &game, u32 object) {
             const u32 flag = g_08CF664C;
             if (flag != 0u) {
                 func_08B097AC(game, singleton);
-                func_08B64654(game, singleton);
+                operator_delete(game, singleton);
                 g_08CF6648 = 0u;
                 g_08CF664C = 0u;
             }
         }
     }
-    return func_08A780B0(game, object);
+    return SlotObject_destroy(game, object);
 }
 
 // Constructor of the object: builds the members at +0, +0x10 and +0x34, sets the defaults, puts the result of
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08A24DACu, func_08A24DAC, Word, (Game &game, Ptr<Object_08A24D04> 
 // Constructor: runs the base 0x08B28DCC(object) and clears the fields from +0x28 to +0x34.
 GT_FUNCTION(0x08A26D30u, func_08A26D30, Word, (Game &game, Ptr<Object_08A26D30> object)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08B28DCC(game, address_of(object->f0));
+    const u32 result = LightMutex_create(game, address_of(object->f0));
     object->f0.f28.fC = 0u;
     object->f0.f28.f0 = 0u;
     put8(game, object + 0x2Cu, 0u);
@@ -123,10 +123,10 @@ GT_FUNCTION(0x08A2C248u, func_08A2C248, Word, (Game &game)) {
     const Ptr<s8> guard = table_08CF65A8;
     const u32 entry = &g_08CF65B0;
     GT_FRAME(0x10u);
-    if (*guard == 0 && static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+    if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         func_08AA3034(game, entry);
-        func_08B64494(game, pointer_cast<Object_08B64494>(guard));
-        func_08B77B1C(game, 0x08A2C240u);
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
+        libc_atexit(game, 0x08A2C240u);
     }
     return entry;
 }
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A2C248u, func_08A2C248, Word, (Game &game)) {
 GT_FUNCTION(0x08A2D338u, func_08A2D338, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A76AB4(game, out, &g_08CF6ED8);
+        Holder_copy(game, out, &g_08CF6ED8);
     }
     func_08A2D22C(game, out, source);
 }
@@ -143,11 +143,11 @@ GT_FUNCTION(0x08A2D338u, func_08A2D338, Void, (Game &game, Ptr<u32> out, u32 sou
 // Constructor of the object (vtable 0x08CBE590) that also creates the singleton at 0x08CF6648 the first time.
 GT_FUNCTION(0x08A2DE64u, func_08A2DE64, Word, (Game &game, Ptr<Object_08A2DE64> object)) {
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = methods_08CBE590;
     const u32 existing = g_08CF6648;
     if (existing == 0u) {
-        const Ptr<Object_08B0ACDC> singleton = static_cast<u32>(func_08B62344(game, 8u));
+        const Ptr<Object_08B0ACDC> singleton = static_cast<u32>(operator_new(game, 8u));
         func_08B0ACDC(game, singleton);
         g_08CF6648 = singleton;
         g_08CF664C = 1u;

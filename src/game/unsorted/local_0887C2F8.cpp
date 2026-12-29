@@ -50,8 +50,8 @@ u32 extract_value(Game &game, u32 stream, u32 tag) {
     const u32 representation = data - 0xCu;
     put(game, descriptor, methods_08CCD990);
     if (representation != kEmptyRepresentation) {
-        const s32 remaining = static_cast<s32>(func_08B60804(game, data - 4u, 0xFFFFFFFFu));
-        if (remaining <= 0) func_08B8542C(game, representation);
+        const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+        if (remaining <= 0) String_free_block(game, representation);
     }
     return value_slot;
 }

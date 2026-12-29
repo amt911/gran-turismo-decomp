@@ -127,10 +127,10 @@ GT_FUNCTION(0x08BD64D4u, func_08BD64D4, Word, (Game &game, Ptr<Object_08BD5ED8> 
         GT_FRAME(0x20u);
         const Ptr<Object_0890A188_user> state = self->f10;
         self->f0 = methods_08CC5648;
-        func_08B34888(game, address_of(state->f0));
+        RecursiveLock_acquire(game, address_of(state->f0));
         const u32 uses = state->f0.f2C.f0;
         if (uses == 0u) {
-            func_08B34B24(game, address_of(state->f0));
+            RecursiveLock_release(game, address_of(state->f0));
             const u32 held = state->f0.f2C.f8.f4;
             if (held != 0u) {
                 call_virtual(game, held, 0u, {held, state->f0.f2C.f8.f0});
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08BD64D4u, func_08BD64D4, Word, (Game &game, Ptr<Object_08BD5ED8> 
                 state->f0.f2C.f8.f0 = 0u;
             }
             func_08B28BE0(game);
-            func_08B64654(game, state);
+            operator_delete(game, state);
         } else {
             Ptr<Object_08BD64D4_object> object = 0u;
             u32 owner = 0u;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08BD64D4u, func_08BD64D4, Word, (Game &game, Ptr<Object_08BD5ED8> 
                 const u32 flag = u8_at(game, state + 0x30u);
                 if (flag != 0u) func_08B34C1C(game, address_of(state->f0));
             }
-            func_08B34B24(game, address_of(state->f0));
+            RecursiveLock_release(game, address_of(state->f0));
             if (object != 0u) call_virtual(game, object, 8u, {object});
             if (owner != 0u) call_virtual(game, owner, 0u, {owner, object});
         }
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08BD75B4u, func_08BD75B4, Void, (Game &game, Ptr<Object_08BD75B4> 
         count_up(game, shared + 4u);
         count_up(game, shared + 4u);
     }
-    const Ptr<Object_08BAED0C> wrapper = static_cast<u32>(func_08B62344(game, 0x18u));
+    const Ptr<Object_08BAED0C> wrapper = static_cast<u32>(operator_new(game, 0x18u));
     wrapper->f4 = 1u;
     wrapper->f0 = methods_08CC2FA8;
     wrapper->f8 = 1u;

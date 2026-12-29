@@ -28,7 +28,7 @@ GT_FUNCTION(0x08A7C550u, func_08A7C550, Word, (Game &game, u32, Ptr<Object_08A7C
     if (holder->f0 == 0u) {
         return 0u;
     }
-    func_08A76AA0(game, address_of(slot));
+    Holder_make_empty(game, address_of(slot));
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x20u, {object, address_of(slot), extra});
@@ -63,10 +63,10 @@ GT_FUNCTION(0x08A7FCD0u, func_08A7FCD0, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, element_slot, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    const Ptr<Object_08A7D4E4> element = func_08A5BC20(game, 0x38u, 4u);
+    const Ptr<Object_08A7D4E4> element = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, element, &g_08CF6FDC);
     element_slot = element;
-    func_08A76AB4(game, &temporary, address_of(element_slot));
+    Holder_copy(game, &temporary, address_of(element_slot));
     if (self != address_of(temporary)) gt_core_holder_reset(game, self, temporary);
     return gt_core_holder_destroy(game, &temporary);
 }
@@ -75,9 +75,9 @@ GT_FUNCTION(0x08A7FCD0u, func_08A7FCD0, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x08A80550u, func_08A80550, Void, (Game &game, Ptr<Object_08A80468> self, Ptr<u32> first, u32 second)) {
     {
         GT_FRAME(0x10u);
-        func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+        SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
         self->f0 = methods_08CCFA70;
-        func_08A76ABC(game, self + 0x14u, first);
+        Holder_copy_3(game, self + 0x14u, first);
     }
     func_08A802CC(game, self + 0x18u, second);
 }
@@ -86,9 +86,9 @@ GT_FUNCTION(0x08A80550u, func_08A80550, Void, (Game &game, Ptr<Object_08A80468> 
 GT_FUNCTION(0x08A80608u, func_08A80608, Void, (Game &game, Ptr<Object_08A80468> self, Ptr<u32> first, u32 second)) {
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CCFA70;
-    func_08A76ABC(game, self + 0x14u, first);
+    Holder_copy_3(game, self + 0x14u, first);
     put(game, slot, second);
     func_08A802BC(game, self + 0x18u, slot);
 }
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08A8123Cu, func_08A8123C, Word, (Game &game, Ptr<Object_08A80F84> 
         gt_core_holder_destroy(game, self + 0x2Cu);
         func_08C28648(game, address_of(self->f14), self->f14.f4.f4);
     }
-    return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+    return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // Makes a boolean object that is true when the words at +0x18 and +0x1C of `object` (a0) are both zero, and stores it into
@@ -156,9 +156,9 @@ GT_FUNCTION(0x08A845C8u, func_08A845C8, Void, (Game &game, Ptr<Object_08A84508> 
         GT_FRAME(0x10u);
         func_08A5CFB8(game, pointer_cast<Object_08A5CFB8>(self), base_argument);
         self->f0 = methods_08CD2648;
-        func_08A76ABC(game, self + 0x18u, first);
+        Holder_copy_3(game, self + 0x18u, first);
     }
-    func_08A76ABC(game, self + 0x1Cu, second);
+    Holder_copy_3(game, self + 0x1Cu, second);
 }
 
 // Asks the object at self+0x14 (virtual +8); if it answers non-zero, calls its virtual +0xC and then tail-calls the

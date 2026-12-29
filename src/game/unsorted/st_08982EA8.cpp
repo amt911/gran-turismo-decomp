@@ -64,19 +64,19 @@ GT_FUNCTION(0x08982EA8u, func_08982EA8, Void, (Game &game, Ptr<Object_0897E2E0> 
     head->f0 = pointer_cast<Object_0897F6A4_first>(head);
     head->f4 = head;
     local_4 = empty_text;
-    const u32 node = func_08A5BC20(game, 0xCu, 4u);
-    if (node + 8u != 0u) func_08B88F44(game, node + 8u, &local_4);
+    const u32 node = allocate_memory(game, 0xCu, 4u);
+    if (node + 8u != 0u) String_copy(game, node + 8u, &local_4);
     func_08B5C078(game, node, head);
     const u32 text = local_4;
     const u32 header = text - 0xCu;
     if (header != empty_header) {
-        const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (uses <= 0) func_08B8542C(game, header);
+        const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, header);
     }
     put(game, self + 0x1ECu, 1u);
     put(game, self + 0x1F0u, 0u);
-    func_08A76AA0(game, self + 0x1F4u);
-    func_08A76AA0(game, self + 0x1F8u);
+    Holder_make_empty(game, self + 0x1F4u);
+    Holder_make_empty(game, self + 0x1F8u);
     put_float(game, self + 0x200u, 1.0f);
     const Ptr<Object_08B29034> first_pair = address_of(self->f21C);
     const Ptr<Object_08B29034> second_pair = address_of(self->f228);
@@ -188,13 +188,13 @@ GT_FUNCTION(0x0898A0CCu, func_0898A0CC, Word, (Game &game, Ptr<Object_08969B48> 
     member->fAC = 0u;
     const Ptr<Object_089CBF70> owner = self->f1E0;
     if (owner == 0u) gt_core_null_object_check(game);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&temporary), source, frame.at(1u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&temporary), source, frame.at(1u));
     func_089CC2C4(game, owner, &temporary);
     const u32 text = temporary;
     const u32 header = text - 0xCu;
     if (header != &g_08D74FD0) {
-        const s32 uses = signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu));
-        if (uses <= 0) func_08B8542C(game, header);
+        const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, header);
     }
     member->fC4 = 1u;
     return 1u;

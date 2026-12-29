@@ -93,11 +93,11 @@ GT_FUNCTION(0x08829320u, MOrganizer_clearNetworkGameInformation, Word, (Game &ga
 }
 
 GT_FUNCTION(0x08829348u, func_08829348, Void, (Game &game, u32 ptr)) {
-    func_08B64654(game, ptr);
+    operator_delete(game, ptr);
 }
 
 GT_FUNCTION(0x08829350u, func_08829350, Void, (Game &game, u32 ptr)) {
-    func_08B64654(game, ptr);
+    operator_delete(game, ptr);
 }
 
 GT_FUNCTION(0x08829358u, MOrganizer_setForceReplayCameraSet, Void, (Game &)) {
@@ -206,7 +206,7 @@ GT_FUNCTION(0x088296FCu, func_088296FC, Word, (Game &game, Ptr<u32> out, Ptr<Obj
     }
     GT_FRAME(0x30u);
     GT_LOCAL(u32, made, 0u);
-    func_08A76AA0(game, address_of(made));
+    Holder_make_empty(game, address_of(made));
     u32 holds = 0u;
     const u32 value = made;
     if (value != 0u) {

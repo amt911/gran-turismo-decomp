@@ -135,7 +135,7 @@ GT_FUNCTION(0x08B0DF18u, func_08B0DF18, Void, (Game &game, Ptr<Object_08B0DF18> 
 GT_FUNCTION(0x08B0E0CCu, func_08B0E0CC, Word, (Game &game, Ptr<Object_08B0DC34> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD7C38;
-    func_08B28D34(game, address_of(self->f4));
+    RecursiveLock_reset(game, address_of(self->f4));
     self->f4.f2C.f0 = 0u;
     self->f4.f2C.f4 = 0u;
     self->f4.f2C.f8.f0 = 0u;
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08B0E5B8u, func_08B0E5B8, Void, (Game &game, Ptr<Object_08AC0248_1
     const Ptr<Object_08ACD404_1> sub = address_of(self->f4);
     const Ptr<Object_08C3C65C> list = address_of(self->fF8);
     const Ptr<Object_0886B5A4> flag_address = other + 0x5Cu;
-    func_08B34888(game, sub);
+    RecursiveLock_acquire(game, sub);
     u32 value = 0u;
     if (self == word(game, other + 0x58u)) {
         self->fF8.f10 += 1u;
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08B0E5B8u, func_08B0E5B8, Void, (Game &game, Ptr<Object_08AC0248_1
             }
         }
     }
-    func_08B34B24(game, sub);
+    RecursiveLock_release(game, sub);
     if (value != 0u) { frame.close(); func_08B0DEB0(game, self); }
 }
 
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08B0E964u, func_08B0E964, Void, (Game &game, Ptr<Object_08B0E85C> 
         func_08B1FD74(game, address_of(self->fF8));
         func_08B0DDDC(game, address_of(self->f0));
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // (x, y, z): builds a 0x100-byte scratch object at the frame with 0x08B0E0CC, resolves an object with 0x08B0EA48(scratch, x);

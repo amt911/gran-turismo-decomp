@@ -68,18 +68,18 @@ GT_FUNCTION(0x08AD31E0u, func_08AD31E0, Void, (Game &game, Ptr<Object_08AD1528> 
     self->f278 = 0u;
     self->f279 = 0u;
     func_08AD0FAC(game, address_of(self->f27C));
-    const Ptr<Object_08AD6AB8> allocation = static_cast<u32>(func_08B62344(game, 0xA0u));
+    const Ptr<Object_08AD6AB8> allocation = static_cast<u32>(operator_new(game, 0xA0u));
     func_08AD6AB8(game, allocation, 0x80u, 0x18u);
     member->f0 = allocation;
     if (s8_at(game, kFlag) == 0) {
-        if (static_cast<u32>(func_08B6441C(game, kFlag)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, kFlag)) != 0u) {
             put(game, kTable, methods_08CD6CF0);
-            func_08B64494(game, kFlag);
+            cxa_guard_release(game, kFlag);
         }
     }
     member->f4 = kTable;
     func_08C3DECC(game, address_of(self->f2A4));
-    func_08B28DCC(game, address_of(self->f40B0));
+    LightMutex_create(game, address_of(self->f40B0));
     self->f1D0.f70 = std::bit_cast<u32>(1.0f);
 }
 
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08AD6AB8u, func_08AD6AB8, Void, (Game &game, Ptr<Object_08AD6AB8> 
     self->f3C = 0u;
     if (0x1FFFFFFFu < count) func_08B5A9C8(game);
     const u32 bytes = count * 8u;
-    const u32 block = static_cast<u32>(func_08B62344(game, bytes));
+    const u32 block = static_cast<u32>(operator_new(game, bytes));
     self->f3C = block + bytes;
     self->f34 = block;
     self->f38 = block;

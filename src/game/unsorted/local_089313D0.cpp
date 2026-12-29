@@ -32,8 +32,8 @@ void destroy_reader_r2258(Game &game, u32 reader) {
     const u32 header = name - 0xCu;
     put(game, reader, methods_08CCD990);
     if (header == &g_08D74FD0) return;
-    const s32 uses = signed_of(func_08B60804(game, name - 4u, 0xFFFFFFFFu));
-    if (uses <= 0) func_08B8542C(game, header);
+    const s32 uses = signed_of(exchange_and_add(game, name - 4u, 0xFFFFFFFFu));
+    if (uses <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -44,7 +44,7 @@ GT_FUNCTION(0x089313D0u, func_089313D0, Word, (Game &game, u32 id, Ptr<Object_08
     const GuestResult opened = call_address(game, 0x08930074u, {0x29u, id});
     u32 result = 0u;
     if (opened.v0 != 0xFFFFFFFFu || opened.v1 != 0xFFFFFFFFu) {
-        const Ptr<Object_089364AC> context = func_089363FC(game);
+        const Ptr<Object_089364AC> context = SpecDB_instance(game);
         const u32 found = func_08936584(game, context, opened.a1, opened.v0, opened.v1, frame.at(0u));
         if (found != 0u) {
             const u32 record = word(game, frame.at(0u));
@@ -55,7 +55,7 @@ GT_FUNCTION(0x089313D0u, func_089313D0, Word, (Game &game, u32 id, Ptr<Object_08
             out->f14 = float_at(game, frame.at(0x14u));
             out->f0 = record;
             for (u32 i = 0u; i < 6u; ++i) {
-                const Ptr<Object_089313D0_current> current = func_089363FC(game);
+                const Ptr<Object_089313D0_current> current = SpecDB_instance(game);
                 const u32 converted = func_08937D90(game, current->f1EC, word(game, frame.at(0x18u + 4u * i)));
                 func_08B7BB6C(game, out + 0x18u + 8u * i, converted);
             }

@@ -26,7 +26,7 @@ using namespace structured;
 // with the source holder `source` (a1).
 GT_FUNCTION(0x08A3F684u, func_08A3F684, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
-    func_08A76AB4(game, out, &g_08CF6ED8);
+    Holder_copy(game, out, &g_08CF6ED8);
     frame.close();
     func_08A3F1AC(game, out, source);
 }
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A3F684u, func_08A3F684, Void, (Game &game, Ptr<u32> out, u32 sou
 // with the source holder `source` (a1).
 GT_FUNCTION(0x08A3F76Cu, func_08A3F76C, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
-    func_08A76AB4(game, out, &g_08CF6ED8);
+    Holder_copy(game, out, &g_08CF6ED8);
     frame.close();
     func_08A3F320(game, out, source);
 }
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A43180u, func_08A43180, Void, (Game &game, Ptr<Object_08A418CC> 
     const Ptr<Object_08B87B60> second_list = self + 0x2Cu;
     const u32 second_sentinel = self + 0x30u;
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CB88A8;
     first_list->f4.f10.f0 = 0u;
     first_list->f4.fC.f0 = first_sentinel;

@@ -17,11 +17,11 @@ namespace {
 
 // The static object, cleared the first time its guard is taken (08B6441C takes it, 08B64494 releases it).
 void clear_static_once(Game &game, u32 guard, u32 object, u32 first_field, u32 second_field) {
-    if (s8_at(game, guard) != 0 || static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
+    if (s8_at(game, guard) != 0 || static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) return;
     put(game, object + first_field, 0u);
     put(game, object + second_field, 0u);
     put(game, object, 0u);
-    func_08B64494(game, guard);
+    cxa_guard_release(game, guard);
 }
 
 // Gate on the pointer in *holder: its first object is the method at +8 of that pointer, or the static 0x08D75878 when it is null.

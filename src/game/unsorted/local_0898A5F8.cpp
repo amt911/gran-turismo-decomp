@@ -168,10 +168,10 @@ u64 string_tree_insert(Game &game, u32 self, u32 key, u32 insert) {
 // refresh_then(final): func_0898A5F8 and func_0898A7A8 (108 instructions, one function twice; they differ only in the call they end with, the row holds it: func_089660A0 / func_089699D8).
 //
 // func_X(this, a1), with r = this + 0xF0 and h = the word at D_08CF68E8: when the byte r[0xC4] (this[0x1B4]) is non-zero: r[0xBC] = r[0x40], r[0xC0] = r[0x44] (floats), r[0xC4] = 0, func_08983B2C(r, h, this) runs, s = this[0x1E0] (null: func_08A5BB7C(D_08CA39B4) first)
-// is turned into a holder at sp + 4 by func_089CC040, func_08B855E0(this + 0x1F4, holder) takes it over and the holder's text t (the header at t - 0xC; the shared empty header D_08D74FD0 excepted) is released: func_08B60804(t - 4, -1) and, when that does not answer a positive value,
-// func_08B8542C(t - 0xC, sp); func_08A4D79C(h, this[0x1F4], 0, 0, 1) runs, this[0x1EC] = h[0x34] and this[0x1F0] = h[0x38] (floats, h read again each time); when the byte this[0x1E9] is non-zero func_0896A35C(this, 0, 0, sp + 8, sp + 0xC) fills two floats (x, y) and
+// is turned into a holder at sp + 4 by func_089CC040, String_assign(this + 0x1F4, holder) takes it over and the holder's text t (the header at t - 0xC; the shared empty header D_08D74FD0 excepted) is released: exchange_and_add(t - 4, -1) and, when that does not answer a positive value,
+// String_free_block(t - 0xC, sp); func_08A4D79C(h, this[0x1F4], 0, 0, 1) runs, this[0x1EC] = h[0x34] and this[0x1F0] = h[0x38] (floats, h read again each time); when the byte this[0x1E9] is non-zero func_0896A35C(this, 0, 0, sp + 8, sp + 0xC) fills two floats (x, y) and
 // r[0xBC] = (x / this[0x1EC]) * r[0x40] when x < this[0x1EC], r[0xC0] = (y / this[0x1F0]) * r[0x44] when y < this[0x1F0]. Then func_08988F24(this, 1). In every case the function ends with final(this, a1).
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS; coverage of both members together, addresses of func_0898A5F8): this[0x1E0] was never null (the assertion call at 0x0898A668), func_08B60804 never answered a non-positive value (func_08B8542C at 0x0898A6BC never ran) and the byte this[0x1E9] was always 0, so the float part (func_0896A35C, the two comparisons, divisions and products, 0x0898A700-0x0898A764) is read from the asm only.
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS; coverage of both members together, addresses of func_0898A5F8): this[0x1E0] was never null (the assertion call at 0x0898A668), exchange_and_add never answered a non-positive value (String_free_block at 0x0898A6BC never ran) and the byte this[0x1E9] was always 0, so the float part (func_0896A35C, the two comparisons, divisions and products, 0x0898A700-0x0898A764) is read from the asm only.
 u32 refresh_then(Game &game, u32 self, u32 argument, u32 final_call) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_8, 8u);
@@ -193,13 +193,13 @@ u32 refresh_then(Game &game, u32 self, u32 argument, u32 final_call) {
             gt_core_null_object_check(game);
         }
         func_089CC040(game, address_of(holder), source);
-        func_08B855E0(game, self + 0x1F4u, &holder);
+        String_assign(game, self + 0x1F4u, &holder);
         const u32 text = holder;
         const u32 body = text - 0xCu;
         if (body != empty_body) {
-            const u32 count = func_08B60804(game, text - 4u, 0xFFFFFFFFu);
+            const u32 count = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
             if (!(signed_of(count) > 0)) {
-                func_08B8542C(game, body);
+                String_free_block(game, body);
             }
         }
         func_08A4D79C(game, word(game, handle_slot), word(game, self + 0x1F4u), 0u, 0u, 1u);

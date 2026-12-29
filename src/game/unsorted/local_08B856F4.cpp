@@ -89,12 +89,12 @@ void clamp_step_void(Game &game, u32 limits, u32 p) {
 
 } // namespace
 
-// func_08B856F4(first, last, dest) -> dest after the copy, as func_08C250A0 with func_08A76ABC (branches the routes do not take: see copy_range).
+// func_08B856F4(first, last, dest) -> dest after the copy, as func_08C250A0 with Holder_copy_3 (branches the routes do not take: see copy_range).
 GT_FUNCTION(0x08B856F4u, func_08B856F4, Void, (Game &game, u32 first, u32 last, u32 dest)) {
     (void)(copy_range(game, first, last, dest, 0x08A76ABCu));
 }
 
-// func_08C250A0(first, last, dest) -> dest after the copy: dest[i] (when not null) is built from first[i] by func_08A6972C(dest, element)
+// func_08C250A0(first, last, dest) -> dest after the copy: dest[i] (when not null) is built from first[i] by Symbol_copy(dest, element)
 // (branches the routes do not take: see copy_range).
 GT_FUNCTION(0x08C250A0u, func_08C250A0, Word, (Game &game, u32 first, u32 last, u32 dest)) {
     return copy_range(game, first, last, dest, 0x08A6972Cu);

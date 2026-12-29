@@ -23,7 +23,7 @@ namespace {
 bool release_string(Game &game, u32 text, u32 empty, u32 free_function, u32 scratch) {
     const u32 block = text - 0xCu;
     if (block == empty) return false;
-    if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0)
+    if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0)
         call_address(game, free_function, {block, scratch});
     return true;
 }
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08AA0134u, func_08AA0134, Word, (Game &game, u32 name, float value
     const float caller_preserved_value = preserved_value;
     put(game, frame.at(0x40u), std::bit_cast<u32>(caller_preserved_value));
     preserved_value = value;
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_8), name, frame.at(1u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&local_8), name, frame.at(1u));
     const u32 accepted = func_08A69530(game, &local_8);
     release_string(game, local_8, kEmptyRep, 0x08B8542Cu, frame.at(0u));
     u32 stored = 0u;
@@ -54,9 +54,9 @@ GT_FUNCTION(0x08AA0134u, func_08AA0134, Word, (Game &game, u32 name, float value
         const Ptr<Object_08AA0134_found> found = func_08A9BD30(game, owner);
         const u32 container = found->f0;
         if (container == 0u) gt_core_null_object_check(game);
-        func_08A69B3C(game, &local_4, name);
+        Symbol_from_text(game, &local_4, name);
         func_08A7BFD0(game, container, frame.at(0x10u), address_of(local_4));
-        func_08A69D68(game, &local_4.f0);
+        Symbol_release(game, &local_4.f0);
         const Ptr<Object_08A87814> entry = word(game, frame.at(0x10u));
         if (entry != 0u) {
             func_08A87814(game, entry, value);

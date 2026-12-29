@@ -26,8 +26,8 @@ void release_string_r2277(Game &game, u32 data) {
     constexpr u32 kEmptyString = &g_08D74FD0;
     const u32 header = data - 0xCu;
     if (header == kEmptyString) return;
-    if (signed_of(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, header);
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, header);
 }
 
 // The map's node for `key`, inserting one if there is none. Nodes are ordered by the hash at +0x14, then by the string at +0x10.
@@ -53,7 +53,7 @@ u32 map_node_r2277(Game &game, u32 map, u32 end_slot, u32 key, u32 hash_slot, u3
         }
     }
     if (!insert) return found;
-    func_08B88F44(game, copy_slot, key);
+    String_copy(game, copy_slot, key);
     put(game, copy_slot + 4u, word(game, hash_slot));
     put(game, copy_slot + 8u, 0u);
     const u32 node = func_08C34C58(game, map, found, copy_slot);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, Ptr<Object_08AACE40> 
                 const u32 slot = self + word(game, record) * 4u;
                 func_08A69798(game, &holder, 0u);
                 func_08A6A23C(game, slot, pointer_cast<Object_08A6A23C_1>(&holder));
-                func_08A69D68(game, pointer_cast<u32>(&holder));
+                Symbol_release(game, pointer_cast<u32>(&holder));
                 const u32 next_name = word(game, record + 0x10u);
                 record += 0xCu;
                 if (next_name == 0u) break;
@@ -107,20 +107,20 @@ GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, Ptr<Object_08AACE40> 
         const u32 key = frame.at(0x3Cu);
         u32 record = kRecordTable;
         do {
-            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_28), name, frame.at(0xFu));
+            String_from_text(game, pointer_cast<Object_08B85EB8>(&local_28), name, frame.at(0xFu));
             const Ptr<Object_08A69798_1> created = func_08A69520(game, 0xCu);
             const u32 record_index = word(game, record);
             created->f0 = 0u;
-            func_08B88F44(game, created + 4u, &local_28);
+            String_copy(game, created + 4u, &local_28);
             created->f8 = record_index;
             release_string_r2277(game, local_28);
             const u32 slot = self + word(game, record) * 4u;
             func_08A69798(game, &holder, created);
             func_08A6A23C(game, slot, pointer_cast<Object_08A6A23C_1>(&holder));
-            func_08A69D68(game, pointer_cast<u32>(&holder));
+            Symbol_release(game, pointer_cast<u32>(&holder));
 
-            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_20), word(game, record + 4u), frame.at(0xEu));
-            func_08B88F44(game, key, &local_20);
+            String_from_text(game, pointer_cast<Object_08B85EB8>(&local_20), word(game, record + 4u), frame.at(0xEu));
+            String_copy(game, key, &local_20);
             const Ptr<u8> first_data = local_20;
             local_40 = gt_game_crc32(game, 0u, first_data, word(game, first_data - 0xCu));
             release_string_r2277(game, local_20);
@@ -128,8 +128,8 @@ GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, Ptr<Object_08AACE40> 
             first_node->f18 = created;
             release_string_r2277(game, word(game, key));
 
-            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_1C), word(game, record + 8u), frame.at(0xDu));
-            func_08B88F44(game, key, &local_1C);
+            String_from_text(game, pointer_cast<Object_08B85EB8>(&local_1C), word(game, record + 8u), frame.at(0xDu));
+            String_copy(game, key, &local_1C);
             const Ptr<u8> second_data = local_1C;
             local_40 = gt_game_crc32(game, 0u, second_data, word(game, second_data - 0xCu));
             release_string_r2277(game, local_1C);
@@ -142,10 +142,10 @@ GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, Ptr<Object_08AACE40> 
         } while (name != 0u);
     }
 
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_18), text_08CB3374, frame.at(0xCu));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&local_18), text_08CB3374, frame.at(0xCu));
     const Ptr<Object_08AACE40_extra> extra = func_08A69520(game, 0xCu);
     extra->f0 = 0u;
-    func_08B88F44(game, extra + 4u, &local_18);
+    String_copy(game, extra + 4u, &local_18);
     extra->f8 = 0x1Au;
     const u32 extra_name = local_18;
     self->f68.f4.f10.f4 = extra;
@@ -153,8 +153,8 @@ GT_FUNCTION(0x08AACE40u, func_08AACE40, Void, (Game &game, Ptr<Object_08AACE40> 
     func_08A69638(game, self->f68.f4.f10.f4);
 
     const u32 extra_key = frame.at(0x34u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_14), text_08CB3374, frame.at(0xBu));
-    func_08B88F44(game, extra_key, &local_14);
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&local_14), text_08CB3374, frame.at(0xBu));
+    String_copy(game, extra_key, &local_14);
     const Ptr<u8> extra_data = local_14;
     local_38 = gt_game_crc32(game, 0u, extra_data, word(game, extra_data - 0xCu));
     release_string_r2277(game, local_14);

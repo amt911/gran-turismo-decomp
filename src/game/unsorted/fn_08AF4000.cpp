@@ -254,7 +254,7 @@ GT_FUNCTION(0x08AF485Cu, func_08AF485C, Word, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x08AF486Cu, func_08AF486C, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD72F8;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08AF487Cu, func_08AF487C, Word, (Game &game, u32 value)) {
@@ -629,7 +629,7 @@ GT_FUNCTION(0x08AF6444u, func_08AF6444, Word, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x08AF6454u, func_08AF6454, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD7348;
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08AF6464u, func_08AF6464, Word, (Game &)) {

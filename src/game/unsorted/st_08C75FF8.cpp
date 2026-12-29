@@ -116,7 +116,7 @@ GT_FUNCTION(0x08C75FF8u, func_08C75FF8, Word, (Game &game, Ptr<Object_08C75FF8> 
         const u32 available = length - position;
         const u32 n = count < available ? count : available;
         if (0x3FFFFFFCu - (length - n) < source_length) {
-            func_08B5ADDC(game, text_08CB58D8);
+            throw_length_error(game, text_08CB58D8);
         } else if (source < data || data + length < source || signed_of(word(game, data - 4u)) > 0) {
             result = func_08C74D38(game, pointer_cast<Object_08C74D38>(self), position, n, source, source_length);
         } else {
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08C75FF8u, func_08C75FF8, Word, (Game &game, Ptr<Object_08C75FF8> 
                 result = func_08C74D38(game, pointer_cast<Object_08C74D38>(self), position, n, local_4, source_length);
                 const u32 text = local_4;
                 if (text - 0xCu != &g_08D77498) {
-                    if (signed_of(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+                    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
                         func_08C74884(game, text - 0xCu);
                     }
                 }
@@ -193,12 +193,12 @@ GT_FUNCTION(0x08C76AFCu, func_08C76AFC, Void, (Game &game, Ptr<Object_08C76AFC> 
     GT_FRAME(0x10u);
     if (object->f80 != 0u) {
         const u32 first = object->f78;
-        if (first != 0u) func_08B61FC0(game, first);
+        if (first != 0u) operator_delete_array(game, first);
         object->f78 = 0u;
         object->f80 = 0u;
     }
     const Ptr<u8> second = object->f94;
-    if (second != 0u) func_08B61FC0(game, second);
+    if (second != 0u) operator_delete_array(game, second);
     object->fA0 = 0u;
     object->f94 = 0u;
     object->f98 = 0u;
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08C78514u, func_08C78514, Word, (Game &game, Ptr<Object_08C78514> 
         target = self + word(game, vtable - 0xCu);
         if (ok == 0u) flags = target->f14 | 4u;
     }
-    return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(target), flags);
+    return Ios_clear(game, pointer_cast<Object_08C54CFC>(target), flags);
 }
 
 } // namespace gt::game

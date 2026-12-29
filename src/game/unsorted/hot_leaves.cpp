@@ -273,8 +273,8 @@ namespace {
 
 // Not registered: every case calls a kernel import the isolated diff run cannot replay ("not
 // comparable 22/22" on the race route), so the gate can't check it.
-// func_08B2E2B8 was not compared in the isolated runs (never called on the pad routes, or it blocks), so the gate can't check it.
-// GT_DECOMP(0x08B2E2B8u, gt::game::func_08B2E2B8, gt::ReturnKind::Word);
+// sleep_microseconds was not compared in the isolated runs (never called on the pad routes, or it blocks), so the gate can't check it.
+// GT_DECOMP(0x08B2E2B8u, gt::game::sleep_microseconds, gt::ReturnKind::Word);
 // Not registered: every case calls a kernel import the isolated diff run cannot replay ("not
 // comparable 22/22" on the race route), so the gate can't check it.
 // func_08AEB930 was not compared in the isolated runs (never called on the pad routes, or it blocks), so the gate can't check it.

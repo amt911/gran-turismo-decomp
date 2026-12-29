@@ -139,7 +139,7 @@ GT_FUNCTION(0x08883E74u, func_08883E74, Word, (Game &game, Ptr<Object_0888244C> 
         return 0u;
     }
     const u32 text = frame.at(0x10u);
-    func_08B7C830(game, text, name, 8u);
+    libc_strncpy(game, text, name, 8u);
     put8(game, frame.at(0x18u), 0u);
     u32 width = 0u;
     if (static_cast<u32>(func_08B7B8C4(game, text, text_08CA0634)) == 0u) {
@@ -165,10 +165,10 @@ GT_FUNCTION(0x08883E74u, func_08883E74, Word, (Game &game, Ptr<Object_0888244C> 
     const Ptr<Object_0889C2C0_2> first = call_virtual(game, handler, 0x20u, {handler, self->f16F0, 0u}).v0;
     const Ptr<Object_0889C2C0_2> second = call_virtual(game, handler, 0x20u, {handler, self->f16F0, 1u}).v0;
 
-    const Ptr<Object_0889DB2C> memory = static_cast<u32>(func_08B62344(game, 0x48u));
+    const Ptr<Object_0889DB2C> memory = static_cast<u32>(operator_new(game, 0x48u));
     func_0889F1DC(game, memory, item, first, second, flag, 1u);
     local_0 = memory;
-    const Ptr<Object_08B8EB80> control = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08B8EB80> control = static_cast<u32>(operator_new(game, 0x10u));
     control->f0 = methods_08CBF458;
     control->f4 = 1u;
     control->fC = memory;

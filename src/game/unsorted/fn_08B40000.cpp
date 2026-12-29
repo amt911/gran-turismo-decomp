@@ -111,7 +111,7 @@ GT_FUNCTION(0x08B40514u, func_08B40514, Word, (Game &game, Ptr<Object_08B08450> 
             return 0u;
         }
         gt_libc_memset(game, address_of(self->f990), 0u, 0x348u);
-        func_08B7C830(game, address_of(self->f998), address_of(block->f5), 0x20u);
+        libc_strncpy(game, address_of(self->f998), address_of(block->f5), 0x20u);
         u32 source_address = block + 0x25u;
         for (Ptr<Object_08B40514_destination_address> destination_address = address_of(self->f9B8); source_address != block + 0x225u;
              source_address += 0x10u, ++destination_address) {

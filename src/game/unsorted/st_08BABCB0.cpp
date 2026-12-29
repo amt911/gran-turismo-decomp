@@ -36,7 +36,7 @@ GT_FUNCTION(0x08BABEFCu, func_08BABEFC, Void, (Game &game, Ptr<Object_08BABEFC> 
         func_088978B4(game, address_of(self->f20));
         self->f0 = methods_08CC3E60;
     }
-    func_08B64654(game, self);
+    operator_delete(game, self);
 }
 
 // Returns the constant -1.0f.
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08BB1F48u, func_08BB1F48, Word, (Game &game)) {
     constexpr Ptr<Object_08BB3B64> object = pointer_cast<Object_08BB3B64>(&g_08D75F9C);
     GT_FRAME(0x10u);
     if (*guard == 0u) {
-        if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard))) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard))) != 0u) {
             object->f38 = 0x20u;
             object->f10 = 0x24u;
             object->f4 = 0u;
@@ -96,8 +96,8 @@ GT_FUNCTION(0x08BB1F48u, func_08BB1F48, Word, (Game &game)) {
             object->f30 = 0u;
             object->f34 = 0u;
             object->f0 = 0u;
-            func_08B64494(game, pointer_cast<Object_08B64494>(guard));
-            func_08B77B1C(game, 0x088B82DCu);
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
+            libc_atexit(game, 0x088B82DCu);
         }
     }
     return object;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08BB85E0u, func_08BB85E0, Void, (Game &game, Ptr<u32>, u32 object)
         GT_FRAME(0x10u);
         func_088D1E0C(game);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Copies the 16-bit words of [a0, a1) that differ from *a3 (loaded as a word) into a2, advancing a2 for each; returns the final a2.
@@ -148,14 +148,14 @@ GT_FUNCTION(0x08BB9298u, func_08BB9298, Void, (Game &game, u32, Ptr<Object_088F2
         GT_FRAME(0x10u);
         func_088F40CC(game, object);
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Decrements the reference count at a1+4; when it becomes -1, tail-calls 0x08B64654(a1). v0 is the new count otherwise.
 GT_FUNCTION(0x08BB941Cu, func_08BB941C, Void, (Game &game, u32, Ptr<Object_08BB941C_1> object)) {
     const u32 count = object->f4 - 1u;
     object->f4 = count;
-    if (count == 0xFFFFFFFFu) func_08B64654(game, object);
+    if (count == 0xFFFFFFFFu) operator_delete(game, object);
 }
 
 } // namespace gt::game

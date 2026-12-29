@@ -94,7 +94,7 @@ GT_FUNCTION(0x08B23D68u, func_08B23D68, Word, (Game &game, Ptr<Object_08B23BA8> 
         object->f0 = methods_08CD95E0;
         func_08B1FA64(game, &g_08D68C8C, object + 0x2Cu);
     }
-    return func_08B28DC4(game, object + 4u);
+    return LightMutex_delete_mutex(game, object + 4u);
 }
 
 // Calls 0x08B23F3C with (0u, 0xFFFF).

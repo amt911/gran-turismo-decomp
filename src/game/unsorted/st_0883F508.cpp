@@ -91,9 +91,9 @@ GT_FUNCTION(0x08843B60u, func_08843B60, Void, (Game &game, Ptr<Object_08843B00> 
             self->f14.f4 = 0u;
             self->f14.f0 = 0u;
         }
-        func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+        SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Registers the object's handlers: formats a text into a temporary (0x08B85EB8(text, 0x08C9CA90, frame+1)), passes it to
@@ -103,13 +103,13 @@ GT_FUNCTION(0x08845F08u, func_08845F08, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 virtual_call = object->f0->f108;
-    func_08B85EB8(game, text, text_08C9CA90, frame.at(1u));
+    String_from_text(game, text, text_08C9CA90, frame.at(1u));
     call_address(game, virtual_call, {object, text});
     const u32 data = word(game, text);
     const u32 header = data - 0xCu;
     if (header != &g_08D74FD0) {
-        const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(count) <= 0) func_08B8542C(game, header);
+        const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(count) <= 0) String_free_block(game, header);
     }
     const Ptr<Object_08808D54> handle = func_08A76A94(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
@@ -138,12 +138,12 @@ GT_FUNCTION(0x088464ECu, func_088464EC, Word, (Game &game, u32 target, u32 key, 
         gt_core_holder_destroy(game, &holder);
         const Ptr<Object_08894170_result> bits = func_08894170(game, chosen);
         GT_LOCAL(u32, first, 0x10u);
-        func_08A98C1C(game, &first, 2u);
+        ArrayObject_make(game, &first, 2u);
         const u32 packed = bits->f0[0u];
         const u32 sum = u8_at(game, data_08CBEC60 + (packed >> 24)) + u8_at(game, data_08CBEC60 + ((packed >> 16) & 0xFFu)) +
                         u8_at(game, data_08CBEC60 + ((packed >> 8) & 0xFFu)) + u8_at(game, data_08CBEC60 + (packed & 0xFFu));
         GT_LOCAL(u32, second, 0xCu);
-        func_08A98C1C(game, &second, sum & 0xFFu);
+        ArrayObject_make(game, &second, sum & 0xFFu);
         u32 used = 0u;
         for (s32 bit = 0; bit < 15; ++bit) {
             const u32 mask = bits->f0[static_cast<u32>(bit) >> 5];
@@ -250,7 +250,7 @@ GT_FUNCTION(0x0884AE4Cu, MRaceParameter_packet_timeout_latency, Word, (Game &gam
 // +0x1C, the halfword `arg4` (t0) at +0x20 and a zero halfword at +0x22. v0 is the vtable.
 GT_FUNCTION(0x0884C590u, func_0884C590, Void, (Game &game, Ptr<Object_0884C52C> self, u32, u32 arg2, u32 arg3, u32 arg4)) {
     GT_FRAME(0x20u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD348;
     self->f18 = arg2;
     self->f1C = arg3;
@@ -262,7 +262,7 @@ GT_FUNCTION(0x0884C590u, func_0884C590, Void, (Game &game, Ptr<Object_0884C52C> 
 // (a2) at +0x18, `arg3` (a3) at +0x1C and the halfword `arg4` (t0) at +0x20. v0 is the vtable.
 GT_FUNCTION(0x0884C664u, func_0884C664, Void, (Game &game, Ptr<Object_0884C52C> self, u32, u32 arg2, u32 arg3, u32 arg4, u32 arg5)) {
     GT_FRAME(0x20u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f22 = arg5;
     self->f0 = methods_08CBD348;
     self->f18 = arg2;
@@ -274,11 +274,11 @@ GT_FUNCTION(0x0884C664u, func_0884C664, Void, (Game &game, Ptr<Object_0884C52C> 
 // constructs it with 0x0884C590(object, 4, arg2, arg3, arg4) and assigns it through 0x08A76AB4(out, &object). v0 is that call's.
 GT_FUNCTION(0x0884CC18u, func_0884CC18, Void, (Game &game, Ptr<u32> out, Ptr<Object_0884CC18_1>, u32 arg2, u32 arg3, u32 arg4)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_0884C52C> object = func_08A5BC20(game, 0x28u, 4u);
+    const Ptr<Object_0884C52C> object = allocate_memory(game, 0x28u, 4u);
     func_0884C590(game, object, 4u, arg2, arg3, arg4);
     const u32 temporary = frame.at(0u);
     put(game, temporary, object);
-    func_08A76AB4(game, out, temporary);
+    Holder_copy(game, out, temporary);
 }
 
 } // namespace gt::game

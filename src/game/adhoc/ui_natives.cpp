@@ -411,7 +411,7 @@ GT_FUNCTION(0x089AE57Cu, MRenderContext_getCommonPage, Void, (Game &game, u32 re
         GT_LOCAL(u32, raw, 4u);
         GT_LOCAL(u32, made, 8u);
         raw = page;
-        func_08A76AAC(game, address_of(made), address_of(raw));
+        Holder_copy_2(game, address_of(made), address_of(raw));
         hand_back(game, result, address_of(made));
     }
     release_string(game, word(game, name));

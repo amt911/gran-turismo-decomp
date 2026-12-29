@@ -104,7 +104,7 @@ GT_FUNCTION(0x08ACFCF8u, func_08ACFCF8, Word, (Game &game, Ptr<Object_08ACEFD4> 
     }
     const Ptr<Object_08ACD7F4_1> containers_begin = address_of(self->fB8);
     const u32 containers_end = self + 0x88u;
-    func_08B28DC4(game, containers_begin);
+    LightMutex_delete_mutex(game, containers_begin);
     if (containers_end != 0u && containers_end != containers_begin) {
         u32 marker = containers_begin;
         u32 container = self + 0xACu;

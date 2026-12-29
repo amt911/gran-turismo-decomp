@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A56F80u, func_08A56F80, Word, (Game &game, Ptr<Object_08A54104_1
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0x5Cu, {address_of(local_0), source});
     call_address(game, method, {result, target, owner, address_of(local_0)});
-    func_08A69D68(game, &local_0);
+    Symbol_release(game, &local_0);
     return result;
 }
 

@@ -73,7 +73,7 @@ GT_FUNCTION(0x08C57324u, func_08C57324, Word, (Game &game, Ptr<Object_08C57324> 
     if (stream->f4 == 0u) state |= 4u;
     if (state != 0u) {
         const Ptr<Object_08C57324_base> base = stream + word(game, stream->f0 - 0xCu);
-        func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), base->f14 | state);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | state);
     }
     return stream;
 }
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08C58700u, func_08C58700, Word, (Game &game, Ptr<u32> stream)) {
         }
     }
     const Ptr<Object_08C58700_base> base = stream + word(game, *stream - 0xCu);
-    func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
+    Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
     return stream;
 }
 
@@ -141,12 +141,12 @@ GT_FUNCTION(0x08C596A4u, func_08C596A4, Void, (Game &game, Ptr<Object_08C595BC> 
         if (owns_buffers != 0u) {
             for (const u32 offset : {0x8u, 0x14u, 0x1Cu}) {
                 const u32 buffer = word(game, object + offset);
-                if (buffer != 0u) func_08B61FC0(game, buffer);
+                if (buffer != 0u) operator_delete_array(game, buffer);
             }
         }
         func_08B5C280(game, address_of(object->f0));
     }
-    func_08B64654(game, object);
+    operator_delete(game, object);
 }
 
 // Calls virtual +0xC of the object with a copy of the (word, byte) record, `argument` and the signed byte `byte_argument`;

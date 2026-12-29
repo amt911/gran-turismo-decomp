@@ -25,7 +25,7 @@ static void throw_bad_alloc_r3097(GuestFrame &frame, AllegrexContext &ctx, u32 s
 
 // operator new(size): allocates at least one byte; while that fails, runs the installed new-handler (0x08D721B4) and retries.
 // With no handler left it builds a 4-byte exception object and throws it.
-void func_08B62344(Runtime &rt, AllegrexContext &ctx) {
+void operator_new(Runtime &rt, AllegrexContext &ctx) {
     const u32 size = argument(ctx, 0) != 0u ? argument(ctx, 0) : 1u;
     GuestFrame frame(ctx, 0x10u);
     u32 exception = 0u;
@@ -52,4 +52,4 @@ void func_08B62344(Runtime &rt, AllegrexContext &ctx) {
 } // namespace st_08B62344_r3097
 } // namespace gt::game
 
-GT_DECOMP(0x08B62344u, gt::game::st_08B62344_r3097::func_08B62344, gt::ReturnKind::Word);
+GT_DECOMP(0x08B62344u, gt::game::st_08B62344_r3097::operator_new, gt::ReturnKind::Word);

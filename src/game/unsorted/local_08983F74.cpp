@@ -28,9 +28,9 @@ namespace {
 void release_cell(Game &game, u32 data, u32 flag) {
       // the delay slot of the beq
     if (data - 0xCu == &g_08D74FD0) return;
-    const u32 references = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
+    const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
       // the delay slot of the bgtz
-    if (signed_of(references) <= 0) (void)func_08B8542C(game, data - 0xCu);
+    if (signed_of(references) <= 0) (void)String_free_block(game, data - 0xCu);
 }
 
 u32 ins_bits(u32 target, u32 source, unsigned pos, unsigned size) {
@@ -105,20 +105,20 @@ GT_FUNCTION(0x08983F74u, func_08983F74, Void, (Game &game, Ptr<Object_0897D5D0> 
     record->f58 = flags;
 }
 
-// func_08C30AD0(vector, position, value): insert a copy of the string `value` before `position` into a vector of string pointers {begin, end, capacity} (4-byte elements, the element copy is func_08B88F44(dest, source), the element assignment func_08B855E0(dest, source)). With room (end != capacity): a non-null end gets
-// func_08B88F44(end, end - 4), the end grows by 4, a temporary at sp + 4 is made from `value` (func_08B88F44), n = (end' - 8 - position) >> 2 elements are moved up one slot from the last (func_08B855E0(dest, source)), position takes the temporary (func_08B855E0(position, sp + 4)) and the temporary is released (release_cell with a1 = sp).
-// Without room: size = (end - begin) >> 2 (0x3FFFFFFF calls func_08B5ADDC(D_08CB2DA0)), bytes = 4 for an empty vector, size * 8 otherwise (-4 when the doubling overflowed), block = func_08A5BC20(bytes, 4), e = func_08C30A6C(begin, position, block, sp + 3), a non-null e gets func_08B88F44(e, value), last = func_08C30A6C(position, end, e + 4, sp + 2),
-// func_08C309E8(begin, end, sp + 1) destroys the old elements, the old block is freed with func_08A5BC54(begin, ((capacity - begin) >> 2) * 4, 4) and the vector becomes {block, last, block + bytes}; v0 = block + bytes.
+// func_08C30AD0(vector, position, value): insert a copy of the string `value` before `position` into a vector of string pointers {begin, end, capacity} (4-byte elements, the element copy is String_copy(dest, source), the element assignment String_assign(dest, source)). With room (end != capacity): a non-null end gets
+// String_copy(end, end - 4), the end grows by 4, a temporary at sp + 4 is made from `value` (String_copy), n = (end' - 8 - position) >> 2 elements are moved up one slot from the last (String_assign(dest, source)), position takes the temporary (String_assign(position, sp + 4)) and the temporary is released (release_cell with a1 = sp).
+// Without room: size = (end - begin) >> 2 (0x3FFFFFFF calls throw_length_error(D_08CB2DA0)), bytes = 4 for an empty vector, size * 8 otherwise (-4 when the doubling overflowed), block = allocate_memory(bytes, 4), e = func_08C30A6C(begin, position, block, sp + 3), a non-null e gets String_copy(e, value), last = func_08C30A6C(position, end, e + 4, sp + 2),
+// func_08C309E8(begin, end, sp + 1) destroys the old elements, the old block is freed with free_memory(begin, ((capacity - begin) >> 2) * 4, 4) and the vector becomes {block, last, block + bytes}; v0 = block + bytes.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (end != word(rt, vector + 8u))`; `if (end != 0u) (void)call_set(rt, ctx, 0x08B88F44u, {end, end - 4u});`; `if (signed_of(moved) > 0)`; `for (u32 done = 0u; done != moved; ++done)`; `if (size == 0x3FFFFFFFu) (void)call_set(rt, ctx, 0x08B5ADDCu, {0x08CB2DA0u});`; `bytes = doubled < size ? 0xFFFFFFFCu : doubled << 2;`; `if (e != 0u) (void)call_set(rt, ctx, 0x08B88F44u, {e, value});`
 GT_FUNCTION(0x08C30AD0u, func_08C30AD0, Void, (Game &game, Ptr<Object_08C30AD0> vector, Ptr<u32> position, Ptr<u32> value)) {
     GT_FRAME(0x30u);
     const u32 end = vector->f4;
     if (end != vector->f8) {
-        if (end != 0u) (void)func_08B88F44(game, end, end - 4u);
+        if (end != 0u) (void)String_copy(game, end, end - 4u);
         const u32 grown = vector->f4 + 4u;
         vector->f4 = grown;
         GT_LOCAL(u32, temp, 4u);
-        func_08B88F44(game, pointer_cast<Object_08B88F44>(&temp), value);
+        String_copy(game, pointer_cast<Object_08B88F44>(&temp), value);
         const u32 top = vector->f4;
         u32 source = top - 8u;
         const u32 moved = static_cast<u32>(signed_of(source - position) >> 2);
@@ -127,29 +127,29 @@ GT_FUNCTION(0x08C30AD0u, func_08C30AD0, Void, (Game &game, Ptr<Object_08C30AD0> 
             for (u32 done = 0u; done != moved; ++done) {
                 dest -= 4u;
                 source -= 4u;
-                func_08B855E0(game, dest, source);
+                String_assign(game, dest, source);
             }
         }
-        func_08B855E0(game, position, &temp);
+        String_assign(game, position, &temp);
           // v0 when the temporary holds the empty string
         release_cell(game, temp, frame.at(0u));
         return;
     }
     const Ptr<u32> begin = vector->f0;
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
-    if (size == 0x3FFFFFFFu) (void)func_08B5ADDC(game, text_08CB2DA0);
+    if (size == 0x3FFFFFFFu) (void)throw_length_error(game, text_08CB2DA0);
     u32 bytes = 4u;
     if (size != 0u) {
         const u32 doubled = size << 1;
         bytes = doubled < size ? 0xFFFFFFFCu : doubled << 2;
     }
-    const Ptr<u32> block = func_08A5BC20(game, bytes, 4u);
+    const Ptr<u32> block = allocate_memory(game, bytes, 4u);
     const u32 e = func_08C30A6C(game, vector->f0, position, block);
-    if (e != 0u) (void)func_08B88F44(game, e, value);
+    if (e != 0u) (void)String_copy(game, e, value);
     const u32 last = func_08C30A6C(game, position, vector->f4, e + 4u);
     func_08C309E8(game, vector->f0, vector->f4);
     const Ptr<u32> old_begin = vector->f0;
-    if (old_begin != 0u) (void)func_08A5BC54(game, old_begin);
+    if (old_begin != 0u) (void)free_memory(game, old_begin);
     vector->f8 = block + bytes;
     vector->f4 = last;
     vector->f0 = block;

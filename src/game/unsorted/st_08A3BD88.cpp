@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A3C6B8u, MMusic_playex, Void, (Game &game, u32, u32 context, u32
         if (member == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, text, 4u);
         call_virtual(game, member, 0xCu, {address_of(text), member});
-        func_08B855E0(game, &name, &text);
+        String_assign(game, &name, &text);
         release_text_090(game.rt, game.ctx, address_of(text), frame.at(1u));
         const Ptr<Object_08A3A480> target = holder;
         if (target == 0u) gt_core_null_object_check(game);
@@ -145,8 +145,8 @@ GT_FUNCTION(0x08A3D494u, MLocale_getOrdinalSuffix, Void, (Game &game, u32 out, s
     const u32 found = func_08B496C0(game, g_08D69524->f0, key);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     GT_LOCAL(u32, result, 8u);
-    func_08B85EB8(game, &text, found, frame.at(1u));
-    func_08A6D2D4(game, &result, pointer_cast<u32>(&text));
+    String_from_text(game, &text, found, frame.at(1u));
+    StringObject_make(game, &result, pointer_cast<u32>(&text));
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
     release_text_090(game.rt, game.ctx, address_of(text), frame.at(0u));
@@ -188,10 +188,10 @@ GT_FUNCTION(0x08A4094Cu, func_08A4094C, Void, (Game &game, Ptr<Object_08A3EC10> 
         if (record == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, text, 4u);
         call_virtual(game, record, 0xCu, {address_of(text), record});
-        func_08B855E0(game, address_of(object->f108), &text);
+        String_assign(game, address_of(object->f108), &text);
         release_text_090(game.rt, game.ctx, address_of(text), frame.at(0u));
     } else {
-        func_08B855E0(game, address_of(object->f108), &g_08CF6848);
+        String_assign(game, address_of(object->f108), &g_08CF6848);
     }
     func_08A3EC10(game, object);
 }
@@ -227,8 +227,8 @@ GT_FUNCTION(0x08A41F4Cu, func_08A41F4C, Word, (Game &game, u32 out, u32 source))
     if (object == 0u) gt_core_null_object_check(game);
     GT_LOCAL(Object_08B88F44, text, 8u);
     GT_LOCAL(u32, result, 0xCu);
-    func_08B88F44(game, &text, address_of(object->f44));
-    func_08A6D2D4(game, &result, pointer_cast<u32>(&text));
+    String_copy(game, &text, address_of(object->f44));
+    StringObject_make(game, &result, pointer_cast<u32>(&text));
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
     release_text_090(game.rt, game.ctx, address_of(text), frame.at(0u));
@@ -251,7 +251,7 @@ GT_FUNCTION(0x08A42E10u, MDomNode_dump, Void, (Game &game, u32 out, u32 source, 
     GT_LOCAL(u32, text, 0xCu);
     GT_LOCAL(u32, result, 0x10u);
     func_08A425E4(game, &text, object, &key, 0u);
-    func_08A6D2D4(game, &result, &text);
+    StringObject_make(game, &result, &text);
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
       // the upper half of the empty string's address

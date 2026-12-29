@@ -34,8 +34,8 @@ void release_string(Game &game, u32 slot, u32 scratch) {
     const u32 data = word(game, slot);
     const u32 rep = data - 0xCu;
     if (rep == kEmptyRep) return;
-    const u32 count = func_08B60804(game, data - 4u, 0xFFFFFFFFu);
-    if (static_cast<s32>(count) <= 0) func_08B8542C(game, rep);
+    const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
+    if (static_cast<s32>(count) <= 0) String_free_block(game, rep);
 }
 
 } // namespace
@@ -49,10 +49,10 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
     GT_LOCAL(u32, text_b, 0x40u);
 
     func_08A9DD14(game, address_of(text_a));
-    const Ptr<Object_08A7D4E4> object = func_08A5BC20(game, 0x38u, 4u);
+    const Ptr<Object_08A7D4E4> object = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, object, table_08CF6F38);
     put(game, frame.at(8u), object);
-    func_08A76AB4(game, self, frame.at(8u));
+    Holder_copy(game, self, frame.at(8u));
 
     // first name: 0x08A9BB40(out, text_a's data) -> 0x08C3055C(owner, 0x08CF7054, out)
     {
@@ -78,8 +78,8 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
         const Ptr<Object_08808D54> owner = owner_of(game, self);
         GT_LOCAL(Object_08B85EB8, built, 0x2Cu);
         GT_LOCAL(u32, out, 0x30u);
-        func_08B85EB8(game, &built, text_08CB294C, frame.at(5u));
-        func_08A6D2D4(game, &out, pointer_cast<u32>(&built));
+        String_from_text(game, &built, text_08CB294C, frame.at(5u));
+        StringObject_make(game, &out, pointer_cast<u32>(&built));
         func_08C3062C(game, owner, text_08CB2950, address_of(out));
         gt_core_holder_destroy(game, &out);
         release_string(game, address_of(built), frame.at(3u));
@@ -88,16 +88,16 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
         const Ptr<Object_08808D54> owner = owner_of(game, self);
         GT_LOCAL(Object_08B85EB8, built, 0x24u);
         GT_LOCAL(u32, out, 0x28u);
-        func_08B85EB8(game, &built, text_08CB295C, frame.at(4u));
-        func_08A6D2D4(game, &out, pointer_cast<u32>(&built));
+        String_from_text(game, &built, text_08CB295C, frame.at(4u));
+        StringObject_make(game, &out, pointer_cast<u32>(&built));
         func_08C3062C(game, owner, text_08CB2968, address_of(out));
         gt_core_holder_destroy(game, &out);
         release_string(game, address_of(built), frame.at(2u));
     }
     {
         GT_LOCAL(Object_08B85EB8, built, 0x20u);
-        func_08B85EB8(game, &built, table_08CB2970, frame.at(1u));
-        func_08A6D2D4(game, &text_b, pointer_cast<u32>(&built));
+        String_from_text(game, &built, table_08CB2970, frame.at(1u));
+        StringObject_make(game, &text_b, pointer_cast<u32>(&built));
         release_string(game, address_of(built), frame.at(0u));
         const Ptr<Object_08808D54> owner = owner_of(game, self);
         GT_LOCAL(u32, out, 0x1Cu);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
     };
     constexpr unsigned kProviderCount = sizeof(kProviders) / sizeof(kProviders[0]);
     if (s8_at(game, kGuard) == 0) {
-        if (static_cast<u32>(func_08B6441C(game, kGuard)) != 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, kGuard)) != 0u) {
             // each result is stored in the delay slot of the NEXT call, before it runs
             u32 result = call_address(game, kProviders[0], {}).v0;
             for (unsigned i = 1u; i < kProviderCount; ++i) {
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
                 result = call_address(game, kProviders[i], {}).v0;
             }
             put(game, kTable + 4u * (kProviderCount - 1u), result);
-            func_08B64494(game, kGuard);
+            cxa_guard_release(game, kGuard);
         }
     }
     const u32 answer = word(game, kTable);

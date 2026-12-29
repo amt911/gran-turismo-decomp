@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A87B50u, func_08A87B50, Word, (Game &game, Ptr<Object_08A876C8> 
     const u64 number = func_08B70F28(game, source->f14);
     const u32 leftover = later_argument(game, 3u);
     gt_libc_snprintf(game, address_of(text), 0x20u, text_08CB19BC, leftover, static_cast<u32>(number), static_cast<u32>(number >> 32));
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(self), &text, frame.at(0x0u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(self), &text, frame.at(0x0u));
     return self;
 }
 

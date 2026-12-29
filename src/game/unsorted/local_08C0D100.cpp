@@ -52,7 +52,7 @@ GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, Ptr<Object_08BE5A78> 
         s32 size = static_cast<s32>(end - begin) >> 6;
         if (static_cast<u32>(size) == kElementLimit) {
             // std::__throw_length_error("vector::_M_insert_aux"): does not return.
-            func_08B5ADDC(game, text_08CA85BC);
+            throw_length_error(game, text_08CA85BC);
             return;
         }
         u32 bytes;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, Ptr<Object_08BE5A78> 
             const u32 doubled = static_cast<u32>(size) << 1;
             bytes = doubled < static_cast<u32>(size) ? 0u - kElementSize : doubled << 6;
         }
-        const Ptr<Object_08BE5988> fresh = func_08A5BC20(game, bytes, 4u);
+        const Ptr<Object_08BE5988> fresh = allocate_memory(game, bytes, 4u);
         const Ptr<Object_08C0D100_constructed> constructed = func_08BE8588(game, pointer_cast<Object_08BE7828>(vector->f0), position, fresh);
         if (constructed != 0u) {
             element_copy_value(game, constructed, value);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, Ptr<Object_08BE5A78> 
         func_08BE5988(game, begin_again, vector->f4, frame.at(0u));
         const Ptr<Object_08BE5988> begin_final = pointer_cast<Object_08BE5988>(vector->f0);
         if (begin_final != 0u) {
-            func_08A5BC54(game, begin_final);
+            free_memory(game, begin_final);
         }
         const Ptr<Object_0897434C> new_end = fresh + bytes;
         vector->f8 = new_end;

@@ -24,8 +24,8 @@ void release_string(Game &game, u32 chars, u32 scratch) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyStringRep) return;
-    const s32 before = static_cast<s32>(func_08B60804(game, chars - 4u, 0xFFFFFFFFu));
-    if (before <= 0) func_08B8542C(game, rep);
+    const s32 before = static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu));
+    if (before <= 0) String_free_block(game, rep);
 }
 
 } // namespace
@@ -55,7 +55,7 @@ GT_FUNCTION(0x089912E8u, func_089912E8, Word, (Game &game, Ptr<Object_0898D854> 
         func_08BEEA84(game, vector->f0, vector->f4);
         const u32 begin = vector->f0;
         const s32 bytes = static_cast<s32>(vector->f8 - begin) >> 2;
-        if (begin != 0u) func_08A5BC54(game, begin);
+        if (begin != 0u) free_memory(game, begin);
     }
     {
         Ptr<Object_08991140_vector_v2> vector = address_of(self->f1FC);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x089912E8u, func_089912E8, Word, (Game &game, Ptr<Object_0898D854> 
         func_08BEEA84(game, vector->f0, vector->f4);
         const u32 begin = vector->f0;
         const s32 bytes = static_cast<s32>(vector->f8 - begin) >> 2;
-        if (begin != 0u) func_08A5BC54(game, begin);
+        if (begin != 0u) free_memory(game, begin);
     }
     release_string(game, word(game, self + 0x160u), frame.at(0x0u));
     func_0897D548(game, address_of(self->f130));

@@ -222,7 +222,7 @@ GT_FUNCTION(0x08B8D1C8u, func_08B8D1C8, Void, (Game &game, Ptr<Object_08B8D1C8> 
     Ptr<Object_08B8CF98> begin = self->f0;
     u32 count = static_cast<u32>(signed_of(end - begin) >> 1);
     if (count == 0x7FFFFFFFu) {
-        const u64 both = func_08B5ADDC(game, text_08C9BA58);
+        const u64 both = throw_length_error(game, text_08C9BA58);
         count = static_cast<u32>(both >> 32);
     }
     u32 bytes = 2u;

@@ -54,7 +54,7 @@ GT_FUNCTION(0x08BC17C8u, func_08BC17C8, Void, (Game &game, Ptr<Object_08BC17C8> 
         result->f8 = 0u;
         return;
     }
-    func_08B34888(game, address_of(owner->f6C));
+    RecursiveLock_acquire(game, address_of(owner->f6C));
     const Ptr<Object_08BBD3B4> table = holder->f0;
     const Ptr<Object_089613A8> sentinel = table + 0x98u;
     Ptr<Object_08BBEA18> node = table->f6C.f2C.f0;

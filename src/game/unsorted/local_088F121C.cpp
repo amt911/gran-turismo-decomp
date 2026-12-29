@@ -63,7 +63,7 @@ u32 init_shared(Game &game, u32 self, u32 first, u32 low_add, u32 high_add) {
     GT_FRAME(0x20u);
     const u32 inner = self + 0x2Cu;
     put(game, self, methods_08CD95E0);
-    func_08B28DCC(game, self + 4u);
+    LightMutex_create(game, self + 4u);
     func_08C4FBF4(game, inner, self);
     put(game, self + 0x38u, first);
     const u64 value = func_08B2E05C(game);

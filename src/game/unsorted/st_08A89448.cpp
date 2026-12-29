@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A89448u, func_08A89448, Void, (Game &game, Ptr<Object_08A88C48> 
     put(game, self + 0x140u, 0u);
     put8(game, self + 0x144u, 0u);
     if (buffer == 0u) {
-        const Ptr<u8> answer = static_cast<u32>(func_08B6461C(game, 0x1000u));
+        const Ptr<u8> answer = static_cast<u32>(operator_new_array(game, 0x1000u));
         put8(game, self + 0x144u, 1u);
         self->f20.f20.fF8.f0 = answer;
     }

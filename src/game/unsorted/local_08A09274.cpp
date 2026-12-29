@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A09274u, func_08A09274, Word, (Game &game, u32 out, u32 source, 
     GT_LOCAL(u32, local_14, 0x14u);
     const auto release = [&](u32 data) {
         if (data - 0xCu != &g_08D74FD0) {
-            if (s32(func_08B60804(game, data - 4u, 0xFFFFFFFFu)) <= 0) func_08B8542C(game, data - 0xCu);
+            if (s32(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, data - 0xCu);
         }
     };
     if (mode == 0u) {
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A09274u, func_08A09274, Word, (Game &game, u32 out, u32 source, 
         const Ptr<Object_08A08384_1> name = local_C;
         if (name == 0u) gt_core_null_object_check(game);
         func_08A08384(game, address_of(local_10), name);
-        func_08A6D2D4(game, &local_14, &local_10);
+        StringObject_make(game, &local_14, &local_10);
         if (out != address_of(local_14)) gt_core_holder_reset(game, out, local_14);
         gt_core_holder_destroy(game, &local_14);
         release(local_10);

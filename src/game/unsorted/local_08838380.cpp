@@ -31,8 +31,8 @@ void release_text(Game &game, u32 text, u32 flag) {
     const u32 characters = word(game, text);
     const u32 rep = characters - 0xCu;
     if (rep == kEmptyStringRep) return;
-    if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, rep);
+    if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, rep);
 }
 
 void convert_entries(Game &game, u32 range, u32 holder_ref, u32 high_ref, u32 low_ref) {
@@ -89,8 +89,8 @@ GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, Ptr<Object_08838380> 
                     u32 text = frame.at(0x2Cu);
                     u32 key = frame.at(0x30u);
                     u32 allocator = frame.at(5u);
-                    func_08B85EB8(game, text, kFirstConstant, allocator);
-                    func_08A6D2D4(game, key, text);
+                    String_from_text(game, text, kFirstConstant, allocator);
+                    StringObject_make(game, key, text);
                     call_address(game, slot, {holder, key, address_of(second_holder)});
                     gt_core_holder_destroy(game, key);
                     release_text(game, text, allocator - 3u);
@@ -104,8 +104,8 @@ GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, Ptr<Object_08838380> 
                     u32 text = frame.at(0x1Cu);
                     u32 key = frame.at(0x20u);
                     u32 allocator = frame.at(4u);
-                    func_08B85EB8(game, text, kSecondConstant, allocator);
-                    func_08A6D2D4(game, key, text);
+                    String_from_text(game, text, kSecondConstant, allocator);
+                    StringObject_make(game, key, text);
                     call_address(game, slot, {holder, key, address_of(second_holder)});
                     gt_core_holder_destroy(game, key);
                     release_text(game, text, allocator - 3u);
@@ -115,8 +115,8 @@ GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, Ptr<Object_08838380> 
                 const u32 name = func_088374A8(game, value);
                 holder = element_holder;
                 slot = holder_slot(game, holder);
-                func_08B85EB8(game, &local_C, name, frame.at(3u));
-                func_08A6D2D4(game, &local_10, pointer_cast<u32>(&local_C));
+                String_from_text(game, &local_C, name, frame.at(3u));
+                StringObject_make(game, &local_10, pointer_cast<u32>(&local_C));
                 call_address(game, slot, {holder, address_of(local_10), address_of(first_holder)});
                 gt_core_holder_destroy(game, &local_10);
                 release_text(game, address_of(local_C), 0u);

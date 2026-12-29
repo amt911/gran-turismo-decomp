@@ -94,7 +94,7 @@ GT_FUNCTION(0x0881E0ACu, MCarCollection_getCarsForMenu, Word, (Game &game, u32 o
             if (finish == list_entries->f8) {
                 func_08B8A03C(game, list_entries, finish, &item);
             } else if (finish != 0u) {
-                func_08A76ABC(game, finish, &item);
+                Holder_copy_3(game, finish, &item);
                 list_entries->f4 = list_entries->f4 + 4u;
             } else {
                 list_entries->f4 = finish + 4u;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x0881E0ACu, MCarCollection_getCarsForMenu, Word, (Game &game, u32 o
         if (finish == list_entries->f8) {
             func_08B8A03C(game, list_entries, finish, &empty_item);
         } else if (finish != 0u) {
-            func_08A76ABC(game, finish, &empty_item);
+            Holder_copy_3(game, finish, &empty_item);
             list_entries->f4 = list_entries->f4 + 4u;
         } else {
             list_entries->f4 = finish + 4u;
@@ -137,8 +137,8 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
 
     GT_LOCAL(u32, first_string, 0x20u);
     GT_LOCAL(u32, second_string, 0x24u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&first_string), table_08C87FC0, frame.at(5u));
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&second_string), text_08C9A180, frame.at(4u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&first_string), table_08C87FC0, frame.at(5u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&second_string), text_08C9A180, frame.at(4u));
 
     u32 strings = 0u;
     const u32 first = arguments->f0[0u].f0[0u];
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
         if (source == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, text, 0x1Cu);
         call_virtual(game, source, 0xCu, {address_of(text), source});
-        func_08B855E0(game, &first_string, &text);
+        String_assign(game, &first_string, &text);
         const u32 characters = text;
         release_text_r2154(game.rt, game.ctx, characters, frame.at(3u));
         strings = 1u;
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
                 if (second_source == 0u) gt_core_null_object_check(game);
                 GT_LOCAL(u32, second_text, 0x18u);
                 call_virtual(game, second_source, 0xCu, {address_of(second_text), second_source});
-                func_08B855E0(game, &second_string, &second_text);
+                String_assign(game, &second_string, &second_text);
                 release_text_r2154(game.rt, game.ctx, second_text, frame.at(2u));
                 strings = 2u;
             }

@@ -18,7 +18,7 @@ GT_FUNCTION(0x08AB8AA0u, func_08AB8AA0, Void, (Game &game, Ptr<Object_08AB8AA0> 
     GT_FRAME(0x10u);
     Ptr<Object_08AD1528> value = g_08CFF980;
     if (value == 0u) {
-        value = static_cast<u32>(func_08B62344(game, 0x40E0u));
+        value = static_cast<u32>(operator_new(game, 0x40E0u));
         func_08AD31E0(game, value);
         g_08CFF980 = value;
     }

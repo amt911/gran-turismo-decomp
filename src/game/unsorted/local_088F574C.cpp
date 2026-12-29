@@ -93,7 +93,7 @@ GT_FUNCTION(0x08A08B2Cu, func_08A08B2C, Word, (Game &game, Ptr<Object_089E1F4C> 
     if (const u32 data = self->f100.f0; data != 0u) gt_libc_free(game, data);
     for (const u32 vector : {244u, 232u}) {
         func_08BEEA84(game, word(game, self + vector), word(game, self + vector + 4u));
-        if (const u32 data = word(game, self + vector); data != 0u) func_08A5BC54(game, data);
+        if (const u32 data = word(game, self + vector); data != 0u) free_memory(game, data);
     }
     return func_0896BC0C(game, pointer_cast<Object_0896BABC>(self));
 }

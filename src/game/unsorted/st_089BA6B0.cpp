@@ -63,7 +63,7 @@ GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> 
         if (model == 0u) return;
         if (model->f4 == 0u) return;
         GT_LOCAL(u32, key, 0x20u);
-        func_08A6972C(game, &key, &g_08CF6F10);
+        Symbol_copy(game, &key, &g_08CF6F10);
         const Ptr<Object_089BC7E4_entry> found = func_08BFE7D0(game, map, &key);
         Ptr<Object_089BC7E4_entry> entry = found;
         bool insert = found == map + 4u;
@@ -73,11 +73,11 @@ GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> 
             GT_LOCAL(u32, copy, 0x2Cu);
             GT_LOCAL(u32, pair_value, 0x30u);
             func_08A5D438(game, &blank);
-            func_08A6972C(game, &copy, &key);
+            Symbol_copy(game, &copy, &key);
             func_08A5D424(game, &pair_value, address_of(blank));
             entry = func_08BFEBAC(game, map, pointer_cast<Object_08B5F174>(found), address_of(copy));
             gt_core_holder_destroy(game, &pair_value);
-            func_08A69D68(game, &copy);
+            Symbol_release(game, &copy);
             gt_core_holder_destroy(game, &blank);
         }
         const u32 value_slot = entry + 0x14u;
@@ -90,13 +90,13 @@ GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> 
         if (value_slot != address_of(local_1C)) gt_core_holder_reset(game, value_slot, local_1C);
         gt_core_holder_destroy(game, &local_1C);
         gt_core_holder_destroy(game, &local_18);
-        func_08A69D68(game, &key);
+        Symbol_release(game, &key);
         return;
     }
 
     // The first string of the list against the literal.
     const u32 literal = frame.at(8u);
-    func_08B85EB8(game, literal, text_08CA5D44, frame.at(3u));
+    String_from_text(game, literal, text_08CA5D44, frame.at(3u));
     const Ptr<Object_08838DA8_1> ours = word(game, literal);
     const Ptr<Object_08838DA8_1> theirs = first->f0.f8;
     const u32 their_length = word(game, theirs - 0xCu);
@@ -108,8 +108,8 @@ GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> 
     const u32 compared = gt_libc_memcmp(game, theirs, ours, shortest->f0);
     if (compared != 0u) order = static_cast<s32>(compared);
     const u32 string_block = ours - 0xCu;
-    if (string_block != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, ours - 4u, 0xFFFFFFFFu)) <= 0)
-        func_08B8542C(game, string_block);
+    if (string_block != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, ours - 4u, 0xFFFFFFFFu)) <= 0)
+        String_free_block(game, string_block);
     if (order != 0) return;
 
     Ptr<Object_089BC7E4_model> model = self->f3C;
@@ -119,9 +119,9 @@ GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> 
     func_08B5C094(game, pointer_cast<Object_08B5C094>(head));
     const Ptr<Object_08838DA8_1> head_string = head->f0.f8;
     const u32 head_block = head_string - 0xCu;
-    if (head_block != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, head_string - 4u, 0xFFFFFFFFu)) <= 0)
-        func_08B8542C(game, head_block);
-    func_08A5BC54(game, head);
+    if (head_block != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, head_string - 4u, 0xFFFFFFFFu)) <= 0)
+        String_free_block(game, head_block);
+    free_memory(game, head);
 
     model = self->f3C;
     Ptr<Object_089BC7E4_model> target = 0u;
@@ -131,16 +131,16 @@ GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> 
     call_pointer(game, method, {target, context, map, list});
 
     GT_LOCAL(u32, added, 0x10u);
-    func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&added), text_08CA5D44, frame.at(4u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&added), text_08CA5D44, frame.at(4u));
     const Ptr<Object_089BC7E4_first> position = list->f0;
-    const u32 node = func_08A5BC20(game, 0x0Cu, 4u);
-    if (node + 8u != 0u) func_08B88F44(game, node + 8u, &added);
+    const u32 node = allocate_memory(game, 0x0Cu, 4u);
+    if (node + 8u != 0u) String_copy(game, node + 8u, &added);
     func_08B5C078(game, node, address_of(position->f0));
     const u32 added_string = added;
     const u32 added_block = added_string - 0xCu;
     if (added_block == &g_08D74FD0) return;
-    if (static_cast<s32>(func_08B60804(game, added_string - 4u, 0xFFFFFFFFu)) > 0) return;
-    func_08B8542C(game, added_block);
+    if (static_cast<s32>(exchange_and_add(game, added_string - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, added_block);
 }
 
 // Tail call 0x089BE4BC(word at 0x08CF4CE4), with v0 = 0x08CF0000.

@@ -64,7 +64,7 @@ GT_FUNCTION(0x0882C234u, func_0882C234, Void, (Game &game, Ptr<Object_0882C16C> 
         }
         func_08A2A4B0(game, pointer_cast<Object_08A2A154>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Looks the object up for a1 and applies the string form of the first script argument to it.
@@ -85,14 +85,14 @@ GT_FUNCTION(0x0882D3E4u, MOrganizer_loadSoundEffect, Void, (Game &game, u32, u32
     const u32 text = word(game, frame.at(0x8u));
     const u32 header = text - 0xCu;
     if (header != &g_08D74FD0) {
-        const u32 references = func_08B60804(game, text - 0x4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(references) <= 0) func_08B8542C(game, header);
+        const u32 references = exchange_and_add(game, text - 0x4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(references) <= 0) String_free_block(game, header);
     }
 }
 
 GT_FUNCTION(0x0882D918u, func_0882D918, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0882C16C> object = func_08A5BC20(game, 0x20u, 0x4u);
+    const Ptr<Object_0882C16C> object = allocate_memory(game, 0x20u, 0x4u);
     func_0882D838(game, object);
     put(game, frame.at(0u), object);
     func_08A2A218(game, out, frame.at(0u));
@@ -100,7 +100,7 @@ GT_FUNCTION(0x0882D918u, func_0882D918, Void, (Game &game, u32 out)) {
 
 GT_FUNCTION(0x0882D968u, func_0882D968, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0882C16C> block = func_08A5BC20(game, 0x20u, 4u);
+    const Ptr<Object_0882C16C> block = allocate_memory(game, 0x20u, 4u);
     func_0882D838(game, block);
     put(game, frame.at(0u), block);
     return func_08A2A218(game, self, frame.at(0u));

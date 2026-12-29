@@ -44,24 +44,24 @@ GT_FUNCTION(0x08A3E02Cu, MGpb_getKeyList, Word, (Game &game, u32 result_slot, u3
     if (native_table != 0u) count = native_table->fC;
     else count = swap_bytes(table->f4->fC);
 
-    func_08A98C1C(game, &outer, count);
+    ArrayObject_make(game, &outer, count);
     if (static_cast<s32>(count) > 0) {
         for (u32 index = 0u; index != count; ++index) {
-            func_08A98C1C(game, pair_value, 2u);
+            ArrayObject_make(game, pair_value, 2u);
             const u32 first_slot = word(game, word(game, pair_value) + 0x14u);
             const u32 entry_offset = index << 4;
             u32 name;
             if (table->f0 != 0u) name = word(game, table->f0 + entry_offset + 0x10u);
             else name = swap_bytes(word(game, table->f4 + entry_offset + 0x20u));
-            func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), name, allocator);
-            func_08A6D2D4(game, &text_cell, &text);
+            String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, allocator);
+            StringObject_make(game, &text_cell, &text);
             if (first_slot != address_of(text_cell)) (void)gt_core_holder_reset(game, first_slot, text_cell);
             gt_core_holder_destroy(game, &text_cell);
 
             const u32 rep = text - 0xCu;
             if (rep != kEmptyStringRep) {
-                if (static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0)
-                    func_08B8542C(game, rep);
+                if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0)
+                    String_free_block(game, rep);
             }
 
             const u32 second_slot = word(game, word(game, pair_value) + 0x14u) + 4u;

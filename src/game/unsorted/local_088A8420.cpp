@@ -64,8 +64,8 @@ GT_FUNCTION(0x089D8D30u, func_089D8D30, Word, (Game &game, Ptr<Object_089D83B8> 
     self->f38 = methods_08CBCFCC;
     GT_FRAME(0x20u);
     const u32 rep = text - 12u;
-    if (rep != &g_08D74FD0 && static_cast<s32>(func_08B60804(game, text - 4u, 0xFFFFFFFFu)) <= 0)
-        func_08B8542C(game, rep);
+    if (rep != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0)
+        String_free_block(game, rep);
     return func_08A101F8(game, pointer_cast<Object_089FF574>(self));
 }
 

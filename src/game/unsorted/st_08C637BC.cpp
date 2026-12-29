@@ -416,7 +416,7 @@ GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, Ptr<Object_08C5
 
     const u32 ctype = func_08B64C80(game, locale);
     set_slot_r2188(game, read, kCtype_r2188, ctype);
-    const u32 id = func_08B5C2B0(game, &g_08D77490);
+    const u32 id = LocaleId_index_of(game, &g_08D77490);
     const Ptr<Object_08C637BC_locale_body> locale_body = word(game, slot_r2188(game, read, kStream_r2188) + 0x6Cu);
     put(game, frame.at(0x68u), 0u);
     const Ptr<u32> facets = locale_body->fC;
@@ -424,7 +424,7 @@ GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, Ptr<Object_08C5
     const Ptr<u32> facet_slot = address_of(facets[id]);
     read.facet = *facet_slot;
     if (read.facet == 0u) {  // first use: build the cache and install it in the locale
-        const Ptr<Object_08C5905C> cache = func_08B62344(game, 0x44u);
+        const Ptr<Object_08C5905C> cache = operator_new(game, 0x44u);
         cache->f0 = methods_08CDBAC8;
         cache->f4 = 0u;
         cache->f8 = 0u;

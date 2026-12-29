@@ -78,7 +78,7 @@ GT_FUNCTION(0x08999970u, func_08999970, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x08B99E48u, func_08B99E48, Void, (Game &game, Ptr<u32> self, u32 count, u32 character)) {
     GT_FRAME(0x10u);
     const u32 capacity = word(game, *self - 0xCu);
-    if (count > 0x3FFFFFFCu) func_08B5ADDC(game, text_08C9FFE4);
+    if (count > 0x3FFFFFFCu) throw_length_error(game, text_08C9FFE4);
     if (capacity < count) {
         const u32 signed_character = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
         frame.close();

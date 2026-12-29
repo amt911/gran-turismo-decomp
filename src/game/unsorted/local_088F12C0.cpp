@@ -15,11 +15,11 @@ using namespace structured;
 
 namespace {
 
-// record_query(this, a1): the record func_08936584 fills (registry func_089363FC(), a1, the key words this[key_a] and this[key_b], a local at sp + 0);
+// record_query(this, a1): the record func_08936584 fills (registry SpecDB_instance(), a1, the key words this[key_a] and this[key_b], a local at sp + 0);
 // returns the halfword at sp + `half_offset` of the local in v0 and nothing else.
 u32 record_query(Game &game, u32 self, u32 key_a, u32 key_b, u32 half_offset) {
     GT_FRAME(0x30u);
-    const u32 registry = func_089363FC(game);
+    const u32 registry = SpecDB_instance(game);
     func_08936584(game, registry, 0u, word(game, self + key_a), word(game, self + key_b), frame.at(0u));
     return u16_at(game, frame.at(half_offset));
 }

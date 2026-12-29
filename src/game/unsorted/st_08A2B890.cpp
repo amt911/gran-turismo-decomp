@@ -59,12 +59,12 @@ GT_FUNCTION(0x08A2B890u, MSystemUtility_getAdHocScanState, Word, (Game &game, u3
 GT_FUNCTION(0x08A2D068u, func_08A2D068, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, name, 0u);
-    func_08A69B3C(game, &name, text_08CAC248);
-    const Ptr<Object_08A7D4E4> block = func_08A5BC20(game, 0x38u, 4u);
+    Symbol_from_text(game, &name, text_08CAC248);
+    const Ptr<Object_08A7D4E4> block = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, block, &name.f0);
     put(game, frame.at(4u), block);
-    func_08A76AB4(game, self, frame.at(4u));
-    func_08A69D68(game, &name.f0);
+    Holder_copy(game, self, frame.at(4u));
+    Symbol_release(game, &name.f0);
     // The pointer read here is passed on even when it is null, as the original does.
     const Ptr<Object_08A8220C> object = *self;
     if (object == 0u) gt_core_null_object_check(game);
@@ -82,9 +82,9 @@ GT_FUNCTION(0x08A2D5A0u, func_08A2D5A0, Void, (Game &game, Ptr<Object_08A2D540> 
             self->f14.f4 = 0u;
             self->f14.f0 = 0u;
         }
-        func_08A780B0(game, pointer_cast<Object_0881C378>(self));
+        SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
-    func_08A5BC54(game, self);
+    free_memory(game, self);
 }
 
 // Set-up of the object at a0: passes a formatted text to its virtual +0x108, keeps a weak reference to what 0x08A76A94
@@ -93,13 +93,13 @@ GT_FUNCTION(0x08A2D610u, func_08A2D610, Word, (Game &game, Ptr<Object_08808D54> 
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
-    func_08B85EB8(game, text, text_08CAC2A8, frame.at(1u));
+    String_from_text(game, text, text_08CAC2A8, frame.at(1u));
     call_address(game, method, {object, text});
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
     if (header != &g_08D74FD0) {
-        const s32 uses = signed_of(func_08B60804(game, characters - 4u, 0xFFFFFFFFu));
-        if (uses <= 0) func_08B8542C(game, header);
+        const s32 uses = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, header);
     }
     const Ptr<Object_08808D54> handle = func_08A76A94(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);

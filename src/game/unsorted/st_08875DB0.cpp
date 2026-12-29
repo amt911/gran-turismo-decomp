@@ -49,10 +49,10 @@ GT_FUNCTION(0x0887FA54u, func_0887FA54, Word, (Game &game, Ptr<Object_0887F704> 
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
-    const Ptr<Object_08BA47E0> created = static_cast<u32>(func_08B62344(game, 0x60u));
+    const Ptr<Object_08BA47E0> created = static_cast<u32>(operator_new(game, 0x60u));
     created->f0 = pointer_cast<Object_08BA49E4_table>(methods_08CC1218);
     object->f0 = created;
-    const Ptr<Object_08BA49E4> control = static_cast<u32>(func_08B62344(game, 0x10u));
+    const Ptr<Object_08BA49E4> control = static_cast<u32>(operator_new(game, 0x10u));
     control->f4 = 1u;
     control->f8 = 1u;
     control->fC = created;
