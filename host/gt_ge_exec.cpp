@@ -230,6 +230,9 @@ bool execute_from(psprecomp::GuestMemory &memory, std::uint32_t pc, bool called)
         const std::uint32_t op_pc = pc;
         pc = (pc + 4u) & 0x0FFFFFFFu;
         const Next next = execute_command(memory, word, op_pc);
+        // The strips of a model that follow this one with its state: all at once (GT patch 0080).
+        if (called && word >> 24u == 0x04u && next.kind == Next::Follows)
+            pc += 4u * ge_renderer_following_strips(memory, ge_commands, pc, ge_vertex_address, ge_revision.value());
         switch (next.kind) {
         case Next::Follows:
             break;
