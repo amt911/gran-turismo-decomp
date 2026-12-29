@@ -42,13 +42,14 @@ template <class Visit> void fields(const lcs::GeGpuDrawDescriptor &part, Visit v
     FIELD(alpha_mask) FIELD(depth_test_enabled) FIELD(depth_write_enabled) FIELD(depth_function) FIELD(fog_enabled) FIELD(fog_color) FIELD(fog_end)
     FIELD(fog_slope) FIELD(clear_mode) FIELD(clear_color) FIELD(clear_alpha) FIELD(clear_depth) FIELD(stencil_enabled) FIELD(stencil_function)
     FIELD(stencil_reference) FIELD(stencil_mask) FIELD(stencil_fail_op) FIELD(stencil_zfail_op) FIELD(stencil_zpass_op)
+    FIELD(nobody_1) FIELD(nobody_2) FIELD(nobody_3) FIELD(nobody_4) FIELD(nobody_5) FIELD(nobody_6) FIELD(nobody_7)  // always 0: patch 0078
 }
 template <class Visit> void fields(const lcs::GeGpuHardwareTransform &part, Visit visit) {
     FIELD(model_to_clip) FIELD(model_to_view_z) FIELD(viewport_scale_x) FIELD(viewport_scale_y) FIELD(viewport_scale_z) FIELD(viewport_center_x)
     FIELD(viewport_center_y) FIELD(viewport_center_z) FIELD(viewport_offset_x) FIELD(viewport_offset_y) FIELD(uv_scale_u) FIELD(uv_scale_v)
     FIELD(uv_offset_u) FIELD(uv_offset_v) FIELD(fog_end) FIELD(fog_slope) FIELD(depth_clip_enabled) FIELD(cull_enabled) FIELD(accept_counter_clockwise)
     FIELD(primitive) FIELD(vertex_color_affine) FIELD(vertex_color_mul) FIELD(vertex_color_add) FIELD(logical_prim_batches) FIELD(unique_vertices_decoded)
-    FIELD(index_reuses)
+    FIELD(index_reuses) FIELD(nobody_1) FIELD(nobody_2)
 }
 template <class Visit> void fields(const lcs::GeGpuBatch &part, Visit visit) {
     FIELD(first_vertex) FIELD(vertex_count) FIELD(first_index) FIELD(index_count) FIELD(indexed) FIELD(logical_draw_count) FIELD(hardware_transform)
