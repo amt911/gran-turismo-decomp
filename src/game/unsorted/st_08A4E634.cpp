@@ -16,6 +16,7 @@
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/fonts.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -81,7 +82,7 @@ GT_FUNCTION(0x08A4F8B4u, func_08A4F8B4, Word, (Game &game, Ptr<Object_08A4F76C> 
     const u32 block = frame.at(4u);
     u32 result = 0u;
     if (option != 0u) {
-        result = call_address(game, 0x08C7AC90u, {handle, option, 0u, address_of(status)}).v0;
+        result = platform::font_open_user_file(game, handle, option, 0u, address_of(status));
         if (status != 0u) result = 0u;
     } else {
         constexpr Ptr<Object_08A4F8B4_entry> table = &g_08CDF64C;  // entries of 0x14 bytes, the key at +0x10
@@ -106,9 +107,9 @@ GT_FUNCTION(0x08A4F8B4u, func_08A4F8B4, Word, (Game &game, Ptr<Object_08A4F76C> 
             ++entry;
             key = entry->f10;
         }
-        const u32 prepared = call_address(game, 0x08C7AC70u, {handle, block, address_of(status)}).v0;
+        const u32 prepared = platform::font_find_optimum_font(game, handle, block, address_of(status));
         if (status == 0u) {
-            result = call_address(game, 0x08C7ACA0u, {handle, prepared, 0u, address_of(status)}).v0;
+            result = platform::font_open(game, handle, prepared, 0u, address_of(status));
             if (status != 0u) result = 0u;
         }
     }
@@ -135,10 +136,10 @@ GT_FUNCTION(0x08A5058Cu, func_08A5058C, Void, (Game &game, Ptr<Object_08A50400> 
             func_08B64654(game, second);
         }
         const u32 third = object->f4;
-        if (third != 0u) call_address(game, 0x08C7AC88u, {third});
+        if (third != 0u) platform::font_done_lib(game, third);
         last = object->f0;
     }
-    if (last != 0u) call_address(game, 0x08C7AC88u, {last});
+    if (last != 0u) platform::font_done_lib(game, last);
 }
 
 // Sets the renderer's default state and clears the object's (a0) fields +0x84..+0x90. Unless the table at 0x08CF68E8 has +0x6C

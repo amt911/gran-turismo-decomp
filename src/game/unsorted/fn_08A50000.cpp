@@ -24,6 +24,7 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C1.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/fonts.hpp"
 
 namespace gt::game {
 
@@ -178,11 +179,11 @@ GT_FUNCTION(0x08A514DCu, func_08A514DC, Void, (Game &game, Ptr<Object_08A50EC0> 
     if (self->f10 != 0u) gt_libc_free(game, self->f10);
     gt_libc_page_heap_heap_lock(game, &g_08CF6D34);
     if (self->f0 != 0u) {
-        call_address(game, 0x08C7AC80u, {self->f0});
+        platform::font_close(game, self->f0);
         self->f0 = 0u;
     }
     if (self->f4 != 0u) {
-        call_address(game, 0x08C7AC80u, {self->f4});
+        platform::font_close(game, self->f4);
         self->f4 = 0u;
     }
     frame.close();

@@ -2,6 +2,7 @@
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/network.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -34,12 +35,12 @@ using namespace structured;
 using namespace st_08B18534;
 
 // Reads the console's MAC address into the 6-byte buffer `out` (a1) when `length` (a2) is at least 6: calls
-// sceWlanGetEtherAddr (0x08C7B1F0) into a stack buffer and copies the six bytes on success. Returns 1 on success, 0 otherwise.
+// sceWlanGetEtherAddr (platform::wlan_get_ether_addr) into a stack buffer and copies the six bytes on success. Returns 1 on success, 0 otherwise.
 GT_FUNCTION(0x08B31C14u, func_08B31C14, Word, (Game &game, Ptr<Object_08B31950>, Ptr<Object_08838DA8_1> out, u32 length)) {
     GT_FRAME(0x20u);
     u32 result = 0u;
     if (length >= 6u) {
-        if (call_address(game, 0x08C7B1F0u, {frame.at(0u)}).v0 == 0u) {
+        if (platform::wlan_get_ether_addr(game, frame.at(0u)) == 0) {
             put_unaligned(game, out, unaligned_word(game, frame.at(0u)));
             out->f4 = u8_at(game, frame.at(4u));
             out->f5 = u8_at(game, frame.at(5u));

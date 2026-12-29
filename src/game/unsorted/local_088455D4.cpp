@@ -20,6 +20,8 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
+#include "gt/platform/threads.hpp"
 
 namespace gt::game {
 
@@ -180,14 +182,14 @@ GT_FUNCTION(0x08AEC800u, func_08AEC800, Void, (Game &game, Ptr<Object_08AEC6F8> 
     GT_FRAME(0x10u);
     const s32 index = static_cast<s32>(sext(self->f34, 8));
     if (index < 0) return;
-    call_address(game, 0x08C7AB38u, {static_cast<u32>(index)});
-    call_address(game, 0x08C7A988u, {0x2710u});
+    platform::atrac_release_atrac_id(game, index);
+    platform::delay_thread(game, 0x2710u);
     self->f34 = 0xFFu;
-    call_address(game, 0x08C7AA20u, {base->f474, 1u, 0u});
+    platform::wait_semaphore(game, base->f474, 1, 0u);
     const s32 kind = static_cast<s32>(sext(u16(self->f30), 16));
     if (kind == 0x1000) base->f48C -= 1u;
     else if (kind == 0x1001) base->f488 -= 1u;
-    call_address(game, 0x08C7AA08u, {base->f474, 1u});
+    platform::signal_semaphore(game, base->f474, 1);
 }
 
 } // namespace gt::game

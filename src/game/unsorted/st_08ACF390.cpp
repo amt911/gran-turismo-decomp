@@ -9,6 +9,7 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -28,8 +29,8 @@ GT_FUNCTION(0x08ACF390u, func_08ACF390, Word, (Game &game, Ptr<Object_08ACEFD4> 
         GT_FRAME(0x20u);
         const Saved callers(game.rt, game.ctx, frame, {{31u, 0x14u}});
         func_08AF4F24(game, tracker, object->fB8.f28.f18);
-        token = call_address(game, 0x08C7AA88u, {}).v0;
-        call_address(game, 0x08C7AA50u, {0u, 0x10u});
+        token = platform::get_thread_current_priority(game);
+        platform::change_thread_priority(game, 0, 0x10);
         const u32 old = slot->f0;
         const u32 swapped = func_08B59A24(game, object->f18, old, 1u);
         slot->f0 = swapped;
@@ -47,7 +48,7 @@ GT_FUNCTION(0x08ACF390u, func_08ACF390, Word, (Game &game, Ptr<Object_08ACEFD4> 
         const float scale = static_cast<float>(s32_at(game, object + 0xF0u));
         func_08AB978C(game, psp_mul(scale, micro));
     }
-    return call_address(game, 0x08C7AA50u, {0u, token}).v0;
+    return platform::change_thread_priority(game, 0, token);
 }
 
 } // namespace gt::game

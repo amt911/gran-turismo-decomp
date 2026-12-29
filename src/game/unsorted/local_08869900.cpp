@@ -17,6 +17,7 @@
 #include "gt/functions/08BD.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
 
 
 namespace gt::game {
@@ -66,7 +67,7 @@ GT_FUNCTION(0x08B7748Cu, func_08B7748C, Word, (Game &game, u32 path, u32 flags))
     mode |= flags & 0xE00u;
     const u32 with_bit_2 = mode | 4u;
     if ((flags & 0x4000u) != 0u) mode = with_bit_2;
-    return call_address(game, 0x08C7A870u, {path, mode, 0x1A4u, with_bit_2, with_bit_9, flags & 0x800u, flags & 0x4000u, flags & 0x400u}).v0;
+    return platform::open(game, path, mode, 0x1A4);
 }
 
 // Heap build over the 8-byte records [start, end): sifts each record from index (count - 2) / 2 down to 0. Under 16 bytes does nothing.

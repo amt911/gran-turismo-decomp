@@ -7,6 +7,7 @@
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -80,7 +81,7 @@ GT_FUNCTION(0x08AEC1A4u, func_08AEC1A4, Void, (Game &game)) {
     }
     const u32 handle = word(game, kState + 0x49Cu);
     if (signed_of(handle) >= 0) {
-        call_address(game, 0x08C7A9E0u, {handle});
+        platform::delete_semaphore(game, handle);
         put(game, kState + 0x49Cu, 0xFFFFFFFFu);
     }
     func_08B84698(game);

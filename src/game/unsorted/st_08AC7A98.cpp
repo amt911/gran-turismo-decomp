@@ -14,6 +14,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -140,7 +141,7 @@ GT_FUNCTION(0x08ACAEB0u, func_08ACAEB0, Word, (Game &game, u32 self, Ptr<Object_
             }
         }
         const u32 handle = handle_slot.f0;
-        if (signed_of(handle) >= 0) call_address(game, 0x08C7A840u, {handle});
+        if (signed_of(handle) >= 0) platform::close(game, handle);
     }
     return answer;
 }

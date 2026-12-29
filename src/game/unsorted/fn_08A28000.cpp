@@ -26,6 +26,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/modules.hpp"
 
 namespace gt::game {
 
@@ -587,7 +588,7 @@ GT_FUNCTION(0x08A2BD58u, MSystemUtility_scanAdHoc, Word, (Game &game, u32 self))
     return func_08A2BA74(game, self);
 }
 
-// Lists up to 0x40 ids of wait records (0x08C7A8F0), builds a name string for each in an alloca'd array, looks up each record (0x08C7A8F8)
+// Lists up to 0x40 ids of wait records (platform::get_module_id_list), builds a name string for each in an alloca'd array, looks up each record (platform::query_module_info)
 // and adds its fields as (key, integer object) entries to a list in a new object; stores that object's holder into `self` on success.
 GT_FUNCTION(0x08A2BDF0u, MSystemUtility_getLoadedModuleList, Void, (Game &game, u32 self)) {
     GT_FRAME(0x120u);
@@ -606,7 +607,7 @@ GT_FUNCTION(0x08A2BDF0u, MSystemUtility_getLoadedModuleList, Void, (Game &game, 
 
     const Ptr<u32> ids = local(0x30u);
     visible.set(4u, ids);
-    const s32 listed = signed_of(call_address(game, 0x08C7A8F0u, {ids, 0x40u, local(0x28u)}).v0);
+    const s32 listed = platform::get_module_id_list(game, ids, 0x40u, local(0x28u));
     u32 count = word(game, local(0x28u));
     visible.set(2u, count);
     if (listed >= 0) {
@@ -640,7 +641,7 @@ GT_FUNCTION(0x08A2BDF0u, MSystemUtility_getLoadedModuleList, Void, (Game &game, 
             visible.set(1u, name);
             while (true) {
                 put(game, local(0x70u), 0x60u);
-                if (signed_of(call_address(game, 0x08C7A8F8u, {*id, local(0x70u)}).v0) < 0) {
+                if (platform::query_module_info(game, *id, local(0x70u)) < 0) {
                     failed = true;
                     break;
                 }

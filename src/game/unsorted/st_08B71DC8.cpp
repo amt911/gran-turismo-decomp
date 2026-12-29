@@ -4,6 +4,8 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -31,9 +33,9 @@ static void give_double_427(AllegrexContext &ctx, u32 sign, u32 exponent, u32 fr
 
 // The function that converts a selector code 0, 1 or 2; 0 for any other code, which stays as it is.
 static u32 selector_converter_427(u32 code) {
-    if (code == 0u) return 0x08C7A910u;
-    if (code == 1u) return 0x08C7A918u;
-    if (code == 2u) return 0x08C7A920u;
+    if (code == 0u) return platform::stub::standard_input;
+    if (code == 1u) return platform::stub::standard_output;
+    if (code == 2u) return platform::stub::standard_error;
     return 0u;
 }
 
@@ -151,7 +153,7 @@ GT_FUNCTION(0x08B76910u, func_08B76910, Void, (Game &game, u32 object)) {
 }
 
 // Converts the codes `code` and `mode` through their selectors and passes them with the sign-extended 64-bit `value`
-// to 0x08C7A880; a negative converted code answers -9.
+// to platform::lseek; a negative converted code answers -9.
 GT_FUNCTION(0x08B77524u, func_08B77524, Word, (Game &game, u32 code, u32 value, u32 mode)) {
     GT_FRAME(0x10u);
     // What a1 holds during all the calls.
@@ -165,14 +167,14 @@ GT_FUNCTION(0x08B77524u, func_08B77524, Word, (Game &game, u32 code, u32 value, 
     if (const u32 converter = selector_converter_427(code); converter != 0u) {
         code = call_address(game, converter, {code, second, 1u}).v0;
     }
-    return call_address(game, 0x08C7A880u, {code, second, value, static_cast<u32>(signed_of(value) >> 31), mode}).v0;
+    return static_cast<u32>(platform::lseek(game, code, signed_of(value), mode));
 }
 
 // Appends `value` to the thread record's block list with interrupts suspended; a full block (0x20 entries) gets a new
 // one in front. Returns 0, or -1 when the new block cannot be allocated.
 GT_FUNCTION(0x08B77B1Cu, func_08B77B1C, Word, (Game &game, u32 value)) {
     GT_FRAME(0x20u);
-    u32 interrupts = call_address(game, 0x08C7A888u, {value}).v0;
+    u32 interrupts = platform::cpu_suspend_intr(game);
     const Ptr<Object_08B77B1C_record> record = func_08B79E68(game);
     Ptr<Object_08B77B1C_block> block = record->f148;
     if (block == 0u) {
@@ -181,12 +183,12 @@ GT_FUNCTION(0x08B77B1Cu, func_08B77B1C, Word, (Game &game, u32 value)) {
     }
     u32 count = block->f4;
     if (signed_of(count) >= 0x20) {
-        call_address(game, 0x08C7A8A8u, {interrupts});
+        platform::cpu_resume_intr(game, interrupts);
         block = gt_libc_malloc_r(game, record, 0x10Cu);
         if (block == 0u) {
             return 0xFFFFFFFFu;
         }
-        interrupts = call_address(game, 0x08C7A888u, {}).v0;
+        interrupts = platform::cpu_suspend_intr(game);
         const Ptr<Object_08B77B1C_block> head = record->f148;
         block->f4 = 0u;
         block->f0 = head;
@@ -196,7 +198,7 @@ GT_FUNCTION(0x08B77B1Cu, func_08B77B1C, Word, (Game &game, u32 value)) {
     }
     block->f8[count] = value;
     block->f4 = count + 1u;
-    call_address(game, 0x08C7A8A8u, {interrupts});
+    platform::cpu_resume_intr(game, interrupts);
     return 0u;
 }
 

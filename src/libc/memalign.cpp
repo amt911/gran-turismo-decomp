@@ -12,6 +12,7 @@
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/memory.hpp"
 
 #include <bit>
 
@@ -28,7 +29,6 @@ namespace {
 // function rounds the alignment up to a power of two (at least 4) and returns an address aligned to
 // it, or NULL; ~1.2 million calls on the way to a race. Heap layout: src/libc/page_heap.hpp.
 
-constexpr u32 kBlockHeadAddr = 0x08C7A950u;  // sceKernelGetBlockHeadAddr(id, void **out) (import stub)
 constexpr u32 kDescriptorBlockName = text_08CB5518;  // "PDI:MBLOCK"
 constexpr u32 kPageBlockName = text_08CB5524;        // "PDI:ABLOCK"
 constexpr u32 kHighBlockLimit = data_08CE0DA4;       // pages up to this size come from the top of memory
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08B35840u, gt_libc_memalign, Word, (Game &game, u32 align, u32 siz
             if (id <= 0) {
                 failed = true;
             } else {
-                (void)call_address(game, kBlockHeadAddr, {static_cast<u32>(id), address_of(table_out)});
+                platform::get_memory_block_address(game, static_cast<u32>(id), address_of(table_out));
                 const Ptr<u8> block = memory.load32(address_of(table_out));
                 (void)gt_libc_memset(game, block, 0u, 0xFF0u);
                 {
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08B35840u, gt_libc_memalign, Word, (Game &game, u32 align, u32 siz
             if (id <= 0) {
                 failed = true;
             } else {
-                (void)call_address(game, kBlockHeadAddr, {static_cast<u32>(id), page_base_out});
+                platform::get_memory_block_address(game, static_cast<u32>(id), page_base_out);
                 const u32 slots_after = memory.load32(frame.at(0x20u));
                 const u32 base = memory.load32(page_base_out);
                 const s32 link_count = static_cast<s32>(slots_after - 1u);

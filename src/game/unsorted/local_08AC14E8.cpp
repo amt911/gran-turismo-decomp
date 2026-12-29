@@ -5,6 +5,7 @@
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 
 
 namespace gt::game {
@@ -59,9 +60,9 @@ GT_FUNCTION(0x08AECECCu, func_08AECECC, Void, (Game &game, Ptr<Object_08AEC6F8> 
             room = capacity;
         } while (signed_of(written) < signed_of(total));
     }
-    call_address(game, 0x08C7AA20u, {self->f1C, 1u, 0u});
+    platform::wait_semaphore(game, self->f1C, 1, 0u);
     self->f209C += total;
-    call_address(game, 0x08C7AA08u, {self->f1C, 1u});
+    platform::signal_semaphore(game, self->f1C, 1);
 }
 
 } // namespace gt::game

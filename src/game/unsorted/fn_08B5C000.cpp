@@ -1052,11 +1052,12 @@ GT_FUNCTION(0x08B5F7ECu, func_08B5F7EC, Word, (Game &game, Ptr<u32> stream, Ptr<
     }
     func_08C74B68(game, pointer_cast<Object_08C74B68>(out), 0u, word(game, out->f0 - 0xCu), 0u);
     const Ptr<Object_08B5F7EC_buffer> buffer = word(game, stream + word(game, *stream - 0xCu) + 0x78u);
-    const u32 terminator = g_08CDBE28;
     const auto read_advance = [&]() { return call_pointer(game, buffer->f0->f24, {buffer}).v0; };
     const auto fill_peek = [&]() { return call_pointer(game, buffer->f0->f28, {buffer}).v0; };
     const auto window_empty = [&]() { return buffer->f8 >= buffer->fC; };
     u32 current = window_empty() ? read_advance() : u32(buffer->f8->f0);
+    GT_LOCAL(u8, terminator, 0x10u);
+    terminator = static_cast<u8>(g_08CDBE28);
     u32 consumed = 0u;  // s5
     u32 finish = 0u;    // v1 at the shared exit 08B5F9A0
     // The delimiter: one byte consumed and counted, the window advanced or refilled through slot 0x28.
@@ -1090,15 +1091,17 @@ GT_FUNCTION(0x08B5F7ECu, func_08B5F7EC, Word, (Game &game, Ptr<u32> stream, Ptr<
             const u32 grown = size + 1u;
             if (capacity < grown || static_cast<s32>(word(game, data - 4u)) > 0)
                 func_08C75840(game, pointer_cast<Object_08C75840>(out), grown);
+            const Ptr<u8> held = out->f0;
+            put8(game, held + word(game, held - 0xCu), static_cast<u8>(current));
             const Ptr<u8> base = out->f0;
-            put8(game, base + word(game, base - 0xCu), static_cast<u8>(current));
             put(game, base - 4u, 0u);
             put(game, base - 0xCu, grown);
-            base[grown] = static_cast<u8>(terminator);
+            base[grown] = u8(terminator);
             ++consumed;
-            if (start < buffer->fC) {
-                const u32 byte = start->f0;
-                buffer->f8 = start + 1u;
+            const Ptr<Object_08B5F7EC_at_> next = buffer->f8;  // read again: the append may have changed it
+            if (next < buffer->fC) {
+                const u32 byte = next->f0;
+                buffer->f8 = next + 1u;
                 if (byte + 1u == 0u) {
                     current = 0xFFFFFFFFu;
                 } else {
@@ -1115,8 +1118,9 @@ GT_FUNCTION(0x08B5F7ECu, func_08B5F7EC, Word, (Game &game, Ptr<u32> stream, Ptr<
         } else {
             // 0x08B79998 takes the sign-extended character and 0x08C75AF8 appends the run before the delimiter.
             const u32 found = func_08B79998(game, address_of(start->f0), delimiter, chunk);
-            const u32 taken = found != 0u ? found - start : chunk;
-            func_08C75AF8(game, out, start, taken);
+            const Ptr<Object_08B5F7EC_at_> from = buffer->f8;
+            const u32 taken = found != 0u ? found - from : chunk;
+            func_08C75AF8(game, out, from, taken);
             consumed += taken;
             const Ptr<Object_08B5F7EC_at_> at = buffer->f8 + taken;
             buffer->f8 = at;

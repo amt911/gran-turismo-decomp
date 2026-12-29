@@ -8,6 +8,7 @@
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -101,15 +102,15 @@ GT_FUNCTION(0x08AEAA00u, func_08AEAA00, Word, (Game &game, u32 id, Ptr<u8> name)
     return 0u;
 }
 
-// Allocates a one-word block (0x08AD84B4(4, 1)), stores 0x08C7A998(handle, 0, 1, 1, 0) in it; on a negative
+// Allocates a one-word block (0x08AD84B4(4, 1)), stores platform::create_semaphore(handle, 0, 1, 1, 0) in it; on a negative
 // result or a failed allocation releases the block and returns null. Returns the block.
 GT_FUNCTION(0x08AEB850u, func_08AEB850, Word, (Game &game, u32 handle)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AEB850_result> block = func_08AD84B4(game, 4u, 1u);
     if (block != 0u) {
-        const u32 answer = call_address(game, 0x08C7A998u, {handle, 0u, 1u, 1u, 0u}).v0;
+        const s32 answer = platform::create_semaphore(game, handle, 0u, 1, 1, 0u);
         block->f0 = answer;
-        if (static_cast<s32>(answer) >= 0) {
+        if (answer >= 0) {
             return block;
         }
     }

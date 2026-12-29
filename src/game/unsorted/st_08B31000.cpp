@@ -7,6 +7,7 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/network.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -63,7 +64,7 @@ GT_FUNCTION(0x08B31000u, func_08B31000, Word, (Game &game, Ptr<Object_08B2F44C> 
     return 1u;
 }
 
-// Asks the object self (a0) for virtual +0x64 then +0x10; when both are non-zero, 0x08C7AF20(9, frame, 0) fills a
+// Asks the object self (a0) for virtual +0x64 then +0x10; when both are non-zero, platform::net_apctl_get_info(9, frame, 0) fills a
 // 16-byte record and, if non-negative, the record is copied to a1 (4 unaligned words, may be unaligned). Returns 1
 // when copied (v1 = record +4, a0 = record +0xC, a1 = record +8), else 0.
 GT_FUNCTION(0x08B31C7Cu, func_08B31C7C, Word, (Game &game, Ptr<Object_08B31950> self, u32 destination)) {
@@ -71,7 +72,7 @@ GT_FUNCTION(0x08B31C7Cu, func_08B31C7C, Word, (Game &game, Ptr<Object_08B31950> 
     u32 result = 0u;
     if (call_virtual(game, self, 0x64u, {self}).v0 != 0u) {
         if (call_virtual(game, self, 0x10u, {self}).v0 != 0u) {
-            if (signed_of(call_address(game, 0x08C7AF20u, {9u, frame.at(0u), 0u}).v0) >= 0) {
+            if (platform::net_apctl_get_info(game, 9, frame.at(0u)) >= 0) {
                 for (u32 index = 0u; index < 4u; ++index) {
                     put_unaligned(game, destination + 4u * index, word(game, frame.at(4u * index)));
                 }
@@ -82,7 +83,7 @@ GT_FUNCTION(0x08B31C7Cu, func_08B31C7C, Word, (Game &game, Ptr<Object_08B31950> 
     return result;
 }
 
-// The object's (a0) virtual +0x64 must answer non-zero. Then channel 0xD of 0x08C7AF20 fills the frame: its first
+// The object's (a0) virtual +0x64 must answer non-zero. Then channel 0xD of platform::net_apctl_get_info fills the frame: its first
 // word must be 1 (stored as a byte at a1; otherwise returns 1). Channel 0xE fills the frame again and its 0x80 bytes
 // are copied to the block a2 (16-byte copies when a2 is 4-aligned, else bytes), then channel 0xF's first halfword
 // goes to the word at t0. Returns 1 on success, 0 when a channel answers negative or +0x64 is zero.
@@ -91,7 +92,7 @@ GT_FUNCTION(0x08B31D40u, func_08B31D40, Word, (Game &game, Ptr<Object_08B31950> 
     if (call_virtual(game, object, 0x64u, {object, flag_out, block, a3}).v0 == 0u) {
         return 0u;
     }
-    if (signed_of(call_address(game, 0x08C7AF20u, {0xDu, frame.at(0u)}).v0) < 0) {
+    if (platform::net_apctl_get_info(game, 0xD, frame.at(0u)) < 0) {
         return 0u;
     }
     const u32 present = word(game, frame.at(0u)) == 1u ? 1u : 0u;
@@ -99,7 +100,7 @@ GT_FUNCTION(0x08B31D40u, func_08B31D40, Word, (Game &game, Ptr<Object_08B31950> 
     if (present == 0u) {
         return 1u;
     }
-    if (signed_of(call_address(game, 0x08C7AF20u, {0xEu, frame.at(0u)}).v0) < 0) {
+    if (platform::net_apctl_get_info(game, 0xE, frame.at(0u)) < 0) {
         return 0u;
     }
     if ((block & 3u) == 0u) {
@@ -109,7 +110,7 @@ GT_FUNCTION(0x08B31D40u, func_08B31D40, Word, (Game &game, Ptr<Object_08B31950> 
     } else {
         for (u32 offset = 0u; offset != 0x80u; ++offset) block[offset] = u8_at(game, frame.at(offset));
     }
-    if (signed_of(call_address(game, 0x08C7AF20u, {0xFu, frame.at(0u)}).v0) < 0) {
+    if (platform::net_apctl_get_info(game, 0xF, frame.at(0u)) < 0) {
         return 0u;
     }
     *word_out = u16_at(game, frame.at(0u));
@@ -117,33 +118,33 @@ GT_FUNCTION(0x08B31D40u, func_08B31D40, Word, (Game &game, Ptr<Object_08B31950> 
 }
 
 // Under the lock from 0x08B35214(), allocates the 0x2C00-byte block from 0x08B318E4 into *out (a0) and stores it;
-// unlocks, releases the holder from 0x08B2E0B0(out), and returns the 0x08C7AF08() answer.
+// unlocks, releases the holder from 0x08B2E0B0(out), and returns the platform::net_adhocctl_term() answer.
 GT_FUNCTION(0x08B323E4u, func_08B323E4, Void, (Game &game, Ptr<Object_08B31918> out)) {
     GT_FRAME(0x20u);
     const u32 holder = func_08B2E0B0(game);
     const u32 lock = func_08B35214(game);
     gt_libc_page_heap_heap_lock(game, lock);
-    call_address(game, 0x08C7AF08u, {});
+    platform::net_adhocctl_term(game);
     const u32 block = func_08B318E4(game, 0x2C00u);
     out->f0 = block;
     gt_libc_page_heap_heap_unlock(game, lock);
     func_08B2E0A4(game, holder);
 }
 
-// Initializes the object (a0): 0x08B321C8(self) must answer non-zero, 0x08B2EEB8(0x08D69110) and 0x08C7AE60()
+// Initializes the object (a0): 0x08B321C8(self) must answer non-zero, 0x08B2EEB8(0x08D69110) and platform::net_adhoc_init()
 // must not answer negative. Copies the 9-byte descriptor at self + 0xC into a frame record (8 bytes + byte at
 // +0xC), creates a holder via 0x08B2E0B0(first_word, last_byte), takes the lock 0x08B35214(), locks it, resets
-// self + 0x18 through 0x08B31918, allocates the 0x2C00-byte pool with 0x08C7AF18(0x2C00, 0x11, frame) (negative
+// self + 0x18 through 0x08B31918, allocates the 0x2C00-byte pool with platform::net_adhocctl_init(0x2C00, 0x11, frame) (negative
 // answer: 0x08B318E4(0x2C00) stored at self + 0x18), unlocks and releases the holder. On allocation failure calls
-// 0x08C7AE40 and returns 0. Clears self + 4, registers 0x08B323CC(self) with 0x08C7AED0 (negative answer: frees via
-// 0x08B323E4(self + 0x18) and 0x08C7AE40 and returns 0), stores the id at 0x08CE0C84 and returns 1.
+// platform::net_adhoc_term and returns 0. Clears self + 4, registers 0x08B323CC(self) with platform::net_adhocctl_add_handler (negative answer: frees via
+// 0x08B323E4(self + 0x18) and platform::net_adhoc_term and returns 0), stores the id at 0x08CE0C84 and returns 1.
 GT_FUNCTION(0x08B3265Cu, func_08B3265C, Word, (Game &game, Ptr<Object_08B31950> self)) {
     GT_FRAME(0x30u);
     if (func_08B321C8(game) == 0u) {
         return 0u;
     }
     func_08B2EEB8(game, &g_08D69110);
-    if (signed_of(call_address(game, 0x08C7AE60u, {}).v0) < 0) {
+    if (platform::net_adhoc_init(game) < 0) {
         return 0u;
     }
     const Ptr<Object_08B3265C_descriptor> descriptor = address_of(self->fC);
@@ -161,19 +162,19 @@ GT_FUNCTION(0x08B3265Cu, func_08B3265C, Word, (Game &game, Ptr<Object_08B31950> 
     const u32 lock = func_08B35214(game);
     gt_libc_page_heap_heap_lock(game, lock);
     func_08B31918(game, address_of(self->f18));
-    const s32 pool = static_cast<s32>(call_address(game, 0x08C7AF18u, {0x2C00u, 0x11u, frame.at(0u)}).v0);
+    const s32 pool = platform::net_adhocctl_init(game, 0x2C00, 0x11, frame.at(0u));
     if (pool < 0) self->f18.f0 = func_08B318E4(game, 0x2C00u);
     gt_libc_page_heap_heap_unlock(game, lock);
     func_08B2E0A4(game, holder);
     if (pool < 0) {
-        call_address(game, 0x08C7AE40u, {});
+        platform::net_adhoc_term(game);
         return 0u;
     }
     self->f4 = 0u;
-    const s32 registered = static_cast<s32>(call_address(game, 0x08C7AED0u, {0x08B323CCu, self}).v0);
+    const s32 registered = platform::net_adhocctl_add_handler(game, 0x08B323CCu, self);
     if (registered < 0) {
         func_08B323E4(game, address_of(self->f18));
-        call_address(game, 0x08C7AE40u, {});
+        platform::net_adhoc_term(game);
         return 0u;
     }
     g_08CE0C84 = static_cast<u32>(registered);

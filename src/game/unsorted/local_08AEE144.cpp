@@ -7,6 +7,7 @@
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 
 namespace gt::game {
 
@@ -24,38 +25,38 @@ bool start_objects(Game &game) {
     };
     const auto failed = [](u32 handle) { return static_cast<s32>(handle) < 0; };
 
-    u32 handle = call_address(game, 0x08C7A998u, {text_08C923CC, 0u, 0u, word(game, kState + 0x504u) + 1u, 0u}).v0;
+    u32 handle = platform::create_semaphore(game, text_08C923CC, 0u, 0, word(game, kState + 0x504u) + 1u, 0u);
     put(game, kState + 0x4F0u, handle);
     if (failed(handle)) {
         log(0xB37u, text_08C92490);
         return false;
     }
     const u32 slots = word(game, kState + 0x504u);
-    handle = call_address(game, 0x08C7A998u, {text_08C923E4, 0u, slots, slots, 0u}).v0;
+    handle = platform::create_semaphore(game, text_08C923E4, 0u, slots, slots, 0u);
     put(game, kState + 0x4F4u, handle);
     if (failed(handle)) {
         log(0xB37u, text_08C92490);
         return false;
     }
-    handle = call_address(game, 0x08C7A998u, {text_08C923FC, 0u, 1u, 1u, 0u}).v0;
+    handle = platform::create_semaphore(game, text_08C923FC, 0u, 1, 1, 0u);
     put(game, kState + 0x4F8u, handle);
     if (failed(handle)) {
         log(0xB37u, text_08C92490);
         return false;
     }
-    handle = call_address(game, 0x08C7AA30u, {text_08C92414, 0x200u, 0u, 0u}).v0;
+    handle = platform::create_event_flag(game, text_08C92414, 0x200u, 0u, 0u);
     put(game, kState + 0x4FCu, handle);
     if (failed(handle)) {
         log(0xB37u, text_08C92490);
         return false;
     }
-    handle = call_address(game, 0x08C7AA18u, {text_08C9242C, 0x08AEEB08u, word(game, kState + 0x4E0u), word(game, kState + 0x4E4u), 0u, 0u}).v0;
+    handle = platform::create_thread(game, text_08C9242C, 0x08AEEB08u, word(game, kState + 0x4E0u), word(game, kState + 0x4E4u), 0u, 0u);
     put(game, kState + 0x4ECu, handle);
     if (failed(handle)) {
         log(0xB3Fu, text_08C92468);
         return false;
     }
-    if (failed(call_address(game, 0x08C7A9D0u, {handle, 0u, 0u}).v0)) {
+    if (failed(static_cast<u32>(platform::start_thread(game, handle, 0, 0u)))) {
         log(0xB45u, text_08C92440);
         return false;
     }
@@ -70,9 +71,6 @@ GT_FUNCTION(0x08AEE144u, func_08AEE144, Word, (Game &game, Ptr<s8> owner, u32 co
     constexpr u32 kLogFlag = &g_08CDFB3C;
     constexpr u32 kLogger = &g_08CDFB40;
     constexpr u32 kSourceFile = text_08C91F50;
-    constexpr u32 kDeleteThread = 0x08C7AAA0u;
-    constexpr u32 kDeleteFlag = 0x08C7A9C8u;
-    constexpr u32 kDeleteSema = 0x08C7A9E0u;
     GT_FRAME(0x10u);
     func_08AD8960(game, owner, text_08C92378, kTables, 0x10u);
     func_08AD8960(game, owner, text_08C9238C, kTables + 4u, 0x4000u);
@@ -110,11 +108,11 @@ GT_FUNCTION(0x08AEE144u, func_08AEE144, Word, (Game &game, Ptr<s8> owner, u32 co
         call_address(game, destroy, {handle});
         put(game, kState + offset, 0xFFFFFFFFu);
     };
-    drop(0x4ECu, kDeleteThread);
-    drop(0x4FCu, kDeleteFlag);
-    drop(0x4F8u, kDeleteSema);
-    drop(0x4F4u, kDeleteSema);
-    drop(0x4F0u, kDeleteSema);
+    drop(0x4ECu, platform::stub::delete_thread);
+    drop(0x4FCu, platform::stub::delete_event_flag);
+    drop(0x4F8u, platform::stub::delete_semaphore);
+    drop(0x4F4u, platform::stub::delete_semaphore);
+    drop(0x4F0u, platform::stub::delete_semaphore);
     const u32 pool = word(game, kState + 0x500u);
     if (pool != 0u) {
         func_08AD85C8(game, pool);

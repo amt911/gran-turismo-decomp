@@ -13,6 +13,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 
 namespace gt::game {
 
@@ -394,7 +395,7 @@ GT_FUNCTION(0x08B797F0u, func_08B797F0, Void, (Game &game, Ptr<Object_08B6197C_1
 // func_08B79F58(key = a0, value = a1): a table of 32 slots per cell (cell[0] = next cell, value at cell + 4 + 4 * (key % 32), key at cell + 0x84 + 4 * (key % 32)), the first cell at D_08D72D1C, filled under sceKernelCpuSuspendIntr: value[0x37C] = key; the first cell whose slot is empty takes (value, key) and answers 0, a cell whose slot already holds the key answers -1 (nothing changes), and when the chain ends a new 0x104-byte cell (func_08B35DAC(D_08CE0E60, 0x104), cleared with func_08B36018) takes the pair and is linked at the last cell's [0] under a second suspend / resume.
 GT_FUNCTION(0x08B79F58u, func_08B79F58, Word, (Game &game, u32 key, Ptr<Object_08B79F58_1> value)) {
     GT_FRAME(0x20u);
-    const u32 mask = call_address(game, 0x08C7A888u, {key, value}).v0;
+    const u32 mask = platform::cpu_suspend_intr(game);
     const u32 sign = static_cast<u32>(signed_of(key) >> 31) >> 27;
     const u32 slot = ((key + sign) & 0x1Fu) - sign;
     const u32 offset = slot << 2;  // s2
@@ -406,25 +407,25 @@ GT_FUNCTION(0x08B79F58u, func_08B79F58, Word, (Game &game, u32 key, Ptr<Object_0
         if (stored == 0u) {
             entry->f4 = value;
             entry->f84 = key;
-            call_address(game, 0x08C7A8A8u, {mask});
+            platform::cpu_resume_intr(game, mask);
             return 0u;
         }
         if (key == stored) {
-            call_address(game, 0x08C7A8A8u, {mask});
+            platform::cpu_resume_intr(game, mask);
             return 0xFFFFFFFFu;
         }
         const Ptr<Object_08B79F58_cell> next = cell->f0;
         if (next == 0u) break;
         cell = next;
     }
-    call_address(game, 0x08C7A8A8u, {mask});
+    platform::cpu_resume_intr(game, mask);
     const Ptr<Object_08B79F58_cell> fresh = gt_libc_malloc_r(game, g_08CE0E60, 0x104u);
     gt_libc_memset(game, pointer_cast<u8>(fresh), 0u, 0x104u);
     put(game, fresh + offset + 4u, value);
     put(game, fresh + offset + 0x84u, key);
-    const u32 second = call_address(game, 0x08C7A888u, {}).v0;
+    const u32 second = platform::cpu_suspend_intr(game);
     cell->f0 = fresh;  // the delay slot of the jal
-    call_address(game, 0x08C7A8A8u, {second});
+    platform::cpu_resume_intr(game, second);
     return 0u;
 }
 

@@ -19,7 +19,7 @@
 //     columns and with E/S prefixes) that end with the VFPU register file holding its results and then write 0x10-byte
 //     vertex records and two display-list runs. A transcription without checking every prefix and the harness's VFPU
 //     comparison would be a guess.
-//   - 0x08B2D824: the worker-thread body 0x08B2D314 starts through 0x08C7AA18(0x08CB53E8, 0x08B2D824, 0x20, 0x1000,
+//   - 0x08B2D824: the worker-thread body 0x08B2D314 starts through platform::create_thread(0x08CB53E8, 0x08B2D824, 0x20, 0x1000,
 //     0x00200000, 0) — a streaming read over the globals 0x08D68CF8 (its state word), 0x08D68D50 and 0x08D68D54, with
 //     swl/swr and lwl/lwr on an unaligned buffer and five import calls. Its behaviour is a function of those globals,
 //     which no synthetic shape sets, so an input that compares is not something this batch can produce.
@@ -289,7 +289,7 @@ using s32 = std::int32_t;
 // from `tools.disasm`. They were never verified because the gate could not give them useful inputs; the input shapes
 // derived for the synthetic generator are in /tmp/claude-1000/shapes_main250.txt (one `reg:` line per address, the
 // format host/synth_case.cpp parses). The structures in the asm:
-//  - 0x08B2D824: a worker entry (started by 0x08C7AA18 from 0x08B2DACC); a1's first word is the only input it reads
+//  - 0x08B2D824: a worker entry (started by platform::create_thread from 0x08B2DACC); a1's first word is the only input it reads
 //    before it writes the global 0x08D68CF8 and the buffers 0x08D68D50 / 0x08D68D54.
 //  - 0x08C5BD6C: two scan positions {stream object, char} (a1, a2) and a locale facet table (a3 + 0x6C); returns the
 //    {stream, char} pair in v0 / v1.
@@ -361,12 +361,12 @@ private:
 };
 
 // 0x08B2D824 (a0 unused, a1 = an argument block whose first word it reads): a worker entry. It opens 0x08CB5454 (the
-// first result must not be negative), prepares a stream from it (0x08C7AA40 / 0x08C7A820 / 0x08C7A870) and writes a
+// first result must not be negative), prepares a stream from it (platform::try_allocate_from_fixed_pool / platform::devctl / platform::open) and writes a
 // header: the word of 0x08D68D50 at the stream buffer, four bytes, then four bytes of zeros; the unaligned word the
 // header covers is checked. It then copies the block at 0x08D68D54 (0x08D68D50 bytes, 0x10000 at a time, 08C7A818
 // per piece, 08B2D2CC between the last piece and the block) and reads back in 0x10000-byte chunks, comparing each with
 // 08B36170 against the block and counting the matches, until a chunk is shorter than 0x10000. Finally the count is
-// written (twice), the stream is closed and the thread state 0x08D68CF8 goes 5 -> 1; v0 = 0x08C7AA68(0)'s result.
+// written (twice), the stream is closed and the thread state 0x08D68CF8 goes 5 -> 1; v0 = platform::exit_delete_thread(0)'s result.
 // Error paths close the handle, set the state (2, 3, 4, 6 or 7) and keep going (or answer 0 for the first two).
 
 // 0x08C5BD6C (a0 unused, a1 / a2 = the two scan positions {stream object, current char}, a3 = a facet whose +0x6C
@@ -856,16 +856,16 @@ private:
 
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
 // 0x08A2BDF0 (a0 = out): formats one string per entry of the block the first import call fills, keeps them in a vector of the
-// shared object built at fp+0x2C (0x08A98A70) and hands that object to `out` (0x08A5BAD8). 0x08C7A8F0(fp+0x30, 0x40, fp+0x28)
+// shared object built at fp+0x2C (0x08A98A70) and hands that object to `out` (0x08A5BAD8). platform::get_module_id_list(fp+0x30, 0x40, fp+0x28)
 // fills a 0x40-byte block and its count (a negative answer ends the function); `count` empty strings are default-constructed on
 // a variable-length stack array (`subu $sp, $sp, $v1`, `(((count - 1) << 2) + 0x22) & ~0xF`, the base kept in $s3). Per entry:
-// 0x08C7A8F8(entry, info = fp+0x70 with its size word 0x60, fp+0x28) fills a 0x60-byte info block (a negative answer ends the
+// platform::query_module_info(entry, info = fp+0x70 with its size word 0x60, fp+0x28) fills a 0x60-byte info block (a negative answer ends the
 // loop and skips the copy-out), nine (format, value) pairs go through 0x08A6BBE8 (assign from a literal) and 0x08A85B1C (build a
 // temporary from a value at temps fp+0x24 down to fp+4; each temporary is copied onto the answer when that is not the temporary
 // itself and destroyed), and the last temporary at fp is 0x08A76ABC'd into the vector at object+0x14 (grow with 0x08B8A03C when
 // the next slot equals the limit) and destroyed. Afterwards the object is copied out, the stack strings are destroyed from the
 // last one down to the base (0x08A5B9EC), and the object at fp+0x2C is destroyed last: v0 is that call's answer.
-// The 0x40-byte block is an output (`a1` is its size), so nothing here reads it before 0x08C7A8F0 writes it.
+// The 0x40-byte block is an output (`a1` is its size), so nothing here reads it before platform::get_module_id_list writes it.
 
 } // namespace
 } // namespace new_batch_main_252

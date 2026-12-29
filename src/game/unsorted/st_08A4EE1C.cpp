@@ -10,6 +10,7 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/fonts.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -26,9 +27,9 @@ GT_FUNCTION(0x08A4F750u, func_08A4F750, Word, (Game &game, Ptr<Object_08A4F73C> 
     return base + index * size;
 }
 
-// Passes a1, when it is not null, to 0x08C7AC80.
+// Passes a1, when it is not null, to platform::font_close.
 GT_FUNCTION(0x08A4F76Cu, func_08A4F76C, Void, (Game &game, Ptr<Object_08A4F76C>, u32 object)) {
-    if (object != 0u) call_address(game, 0x08C7AC80u, {object});
+    if (object != 0u) platform::font_close(game, object);
 }
 
 // Sets up the object a0 from a1 (0x08B93CD8), clears its bytes +4..+7 and words +8, +0xC, and stores 0x08A4F580's result at +0x10.

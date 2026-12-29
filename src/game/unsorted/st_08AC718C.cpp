@@ -14,6 +14,8 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/modules.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -147,22 +149,22 @@ GT_FUNCTION(0x08ACA9B4u, func_08ACA9B4, Word, (Game &game, u32 first, u32 second
     return func_08ACA4A4(game, &g_08D001B4);
 }
 
-// When a1 and a2 are both set: 0x08C7A870(a1, 0x40000001, 0) gives a handle; a negative handle tail-calls 0x08ACA144(handle).
-// Otherwise the handle is stored at [a2] and 0x08C7AFE8(handle) answers, which tail-calls 0x08ACA144(handle) when negative.
+// When a1 and a2 are both set: platform::open(a1, 0x40000001, 0) gives a handle; a negative handle tail-calls 0x08ACA144(handle).
+// Otherwise the handle is stored at [a2] and platform::np_drm_edata_setup_key(handle) answers, which tail-calls 0x08ACA144(handle) when negative.
 // Without a tail, v0 = v1 = 0x80001000 when no call was made, and v0 = v1 = 0 after the second call.
 GT_FUNCTION(0x08ACADA8u, func_08ACADA8, Word, (Game &game, u32, u32 object, Ptr<Object_08ACADA8_2> out)) {
     u32 result = 0x80001000u;
     {
         GT_FRAME(0x10u);
         if (object != 0u && out != 0u) {
-            const u32 handle = call_address(game, 0x08C7A870u, {object, 0x40000001u, 0u}).v0;
-            if (static_cast<s32>(handle) < 0) {
+            const s32 handle = platform::open(game, object, 0x40000001, 0);
+            if (handle < 0) {
                 frame.close();
                 return func_08ACA144(game, handle);
             }
             out->f0 = handle;
-            const u32 status = call_address(game, 0x08C7AFE8u, {handle}).v0;
-            if (static_cast<s32>(status) < 0) {
+            const s32 status = platform::np_drm_edata_setup_key(game, handle);
+            if (status < 0) {
                 frame.close();
                 return func_08ACA144(game, status);
             }

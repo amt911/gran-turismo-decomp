@@ -72,9 +72,11 @@ GT_FUNCTION(0x088A78D4u, func_088A78D4, Word, (Game &game, Ptr<Object_088A78D4> 
     }
     out->f0 = obj;
     singleton_once(game, &g_08D75F28, &g_08D75F30, methods_08CC2C00);
+    const u32 object = out->f0;
+    const u32 given = a1in->f0;
     out->f4 = &g_08D75F30;
     frame.close();
-    return func_088A5450(game, out->f0, a1in->f0);
+    return func_088A5450(game, object, given);
 }
 
 } // namespace gt::game

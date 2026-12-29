@@ -19,6 +19,7 @@
 #include "gt/functions/08C1.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
 
 #include <bit>
 
@@ -584,19 +585,19 @@ GT_FUNCTION(0x08AC524Cu, func_08AC524C, Word, (Game &game, Ptr<Object_08AC4850> 
             put(game, frame.at(0x38u), self + 0x4600u);
             put(game, frame.at(0x3Cu), 0x2400u);
             put(game, frame.at(0x30u), input);
-            const u32 handle = call_address(game, 0x08C7ACC0u, {frame.at(0x20u), 0x2000u, 0xFFFFFFFFu, input}).v0;
-            if (static_cast<s32>(handle) < 0) {
+            const s32 handle = platform::mp3_reserve_handle(game, frame.at(0x20u));
+            if (handle < 0) {
                 put(game, frame.at(0x40u), 0xFFFFFFFFu);
                 stop_playing();
             } else {
                 // Fill, init, 44100 Hz only, no looping, and a decode size the output buffer can hold.
                 const auto start = [&]() -> bool {
                     if (static_cast<s32>(func_08AC4CB8(game, handle, frame_stream(), data(), 0x2000u, 0u)) <= 0) return false;
-                    if (static_cast<s32>(call_address(game, 0x08C7ACE8u, {handle}).v0) < 0) return false;
-                    const u32 rate = call_address(game, 0x08C7ACF8u, {handle}).v0;
-                    if (static_cast<s32>(rate) < 0 || rate != 0xAC44u) return false;
-                    if (static_cast<s32>(call_address(game, 0x08C7ACE0u, {handle, 0u}).v0) < 0) return false;
-                    const u32 samples = call_address(game, 0x08C7ACF0u, {handle, 1u}).v0;
+                    if (platform::mp3_init(game, handle) < 0) return false;
+                    const s32 rate = platform::mp3_get_sampling_rate(game, handle);
+                    if (rate < 0 || rate != 0xAC44) return false;
+                    if (platform::mp3_set_loop_num(game, handle, 0) < 0) return false;
+                    const u32 samples = platform::mp3_get_max_output_sample(game, handle);
                     return static_cast<s32>(samples) >= 0 && (samples << 2) < 0x2401u;
                 };
                 const bool ready = start();
@@ -655,7 +656,7 @@ GT_FUNCTION(0x08AC524Cu, func_08AC524C, Word, (Game &game, Ptr<Object_08AC4850> 
             return word(game, frame.at(fits ? left_slot : space_slot));
         };
         while (playing() && !drained) {
-            const s32 needs_data = static_cast<s32>(call_address(game, 0x08C7AD10u, {handle()}).v0);
+            const s32 needs_data = platform::mp3_check_stream_data_needed(game, handle());
             if (needs_data < 0) {
                 stop_playing();
                 break;
@@ -669,7 +670,7 @@ GT_FUNCTION(0x08AC524Cu, func_08AC524C, Word, (Game &game, Ptr<Object_08AC4850> 
                 drained = byte(frame.at(0u)) != 0u;
             }
             local_C[0] = 0u;
-            const s32 decoded = static_cast<s32>(call_address(game, 0x08C7AD08u, {handle(), address_of(local_C[0])}).v0);
+            const s32 decoded = platform::mp3_decode(game, handle(), address_of(local_C[0]));
             if (decoded < 0) {
                 stop_playing();
                 break;
@@ -718,7 +719,7 @@ GT_FUNCTION(0x08AC524Cu, func_08AC524C, Word, (Game &game, Ptr<Object_08AC4850> 
         }
 
         if (word(game, frame.at(0x44u)) != 0u) {
-            call_address(game, 0x08C7AD18u, {handle()});
+            platform::mp3_release_handle(game, handle());
             put(game, frame.at(0x44u), 0u);
         }
         func_08AC4464(game, frame_stream());
@@ -1066,14 +1067,14 @@ GT_FUNCTION(0x08AC735Cu, func_08AC735C, Word, (Game &game, Ptr<Object_08AC6FE0> 
     return func_08B28DC4(game, self);
 }
 
-// 0x08AC7488 (a0 = object): 0x08B344E0 on the object, then 0x08C7AB68(word(a0+0x2C), &count): a non-zero answer sets the
+// 0x08AC7488 (a0 = object): 0x08B344E0 on the object, then platform::atrac_get_remain_frame(word(a0+0x2C), &count): a non-zero answer sets the
 // byte at +0x28 and leaves v0 = 0; a signed count above zero and below the signed word at +0x38 answers 1; then 0x08B3457C.
 GT_FUNCTION(0x08AC7488u, func_08AC7488, Word, (Game &game, Ptr<Object_08AC6FE0> self)) {
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, self);
     const u32 handle = self->f2C;
     put(game, frame.at(0), 0u);
-    const u32 answered = call_address(game, 0x08C7AB68u, {handle, frame.at(0)}).v0;
+    const u32 answered = platform::atrac_get_remain_frame(game, handle, frame.at(0));
     const u32 count = word(game, frame.at(0));
     u32 result = 0u;
     if (answered != 0u) {

@@ -25,6 +25,8 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/memory.hpp"
 
 namespace gt::game {
 
@@ -88,7 +90,7 @@ GT_FUNCTION(0x08B14A18u, func_08B14A18, Word, (Game &game, Ptr<Object_08B0CE24> 
     }
     const u32 source = file->f4 + file->f8;
     func_08B13DC8(game, source, destination, count);
-    call_address(game, 0x08C7AAF8u, {destination, count});
+    platform::dcache_writeback_range(game, destination, count);
     const u32 position = file->f8;
     const u32 remaining = file->fC;
     file->fC = remaining - count;
@@ -199,7 +201,7 @@ GT_FUNCTION(0x08B14EC0u, func_08B14EC0, Word, (Game &game, u32, u32 argument_val
     u32 answer;
     {
         GT_FRAME(0x10u);
-        answer = call_address(game, 0x08C7A868u, {argument_value}).v0;
+        answer = platform::remove(game, argument_value);
     }
     if (static_cast<s32>(answer) < 0) {
         return func_08B1830C(game, answer);
@@ -212,7 +214,7 @@ GT_FUNCTION(0x08B14EF4u, func_08B14EF4, Word, (Game &game, u32, u32 a1, u32 a2))
     u32 status = 0u;
     {
         GT_FRAME(0x10u);
-        status = call_address(game, 0x08C7A838u, {a1, a2, a2}).v0;
+        status = platform::rename(game, a1, a2);
     }
     if (static_cast<s32>(status) < 0) {
         return func_08B1830C(game, status);
@@ -225,7 +227,7 @@ GT_FUNCTION(0x08B14F2Cu, func_08B14F2C, Word, (Game &game, u32, u32 a1)) {
     u32 status = 0u;
     {
         GT_FRAME(0x10u);
-        status = call_address(game, 0x08C7A810u, {a1, 0x1EDu}).v0;
+        status = platform::mkdir(game, a1, 0x1ED);
     }
     if (static_cast<s32>(status) < 0) {
         return func_08B1830C(game, status);
@@ -237,7 +239,7 @@ GT_FUNCTION(0x08B14F64u, func_08B14F64, Word, (Game &game, u32, u32 argument_val
     u32 answer;
     {
         GT_FRAME(0x10u);
-        answer = call_address(game, 0x08C7A878u, {argument_value}).v0;
+        answer = platform::rmdir(game, argument_value);
     }
     if (static_cast<s32>(answer) < 0) {
         return func_08B1830C(game, answer);
@@ -262,7 +264,7 @@ GT_FUNCTION(0x08B14FE4u, func_08B14FE4, Word, (Game &game, Ptr<Object_08B14FE4> 
     return node;
 }
 
-// Object a1: when word(+0xC) is set, stores 2 at +4 and returns -1. Otherwise calls 0x08C7A818(word(+0x10), word(a2 + 4),
+// Object a1: when word(+0xC) is set, stores 2 at +4 and returns -1. Otherwise calls platform::write(word(+0x10), word(a2 + 4),
 // word(a1)); a negative result goes through 0x08B1830C and is stored at +4. Returns the call's result (-1 on the first branch).
 GT_FUNCTION(0x08B15020u, func_08B15020, Word, (Game &game, u32, Ptr<Object_08B15020_1> self, Ptr<Object_08B15020_2> request)) {
     GT_FRAME(0x10u);
@@ -270,7 +272,7 @@ GT_FUNCTION(0x08B15020u, func_08B15020, Word, (Game &game, u32, Ptr<Object_08B15
     if (self->fC != 0u) {
         self->f4 = 2u;
     } else {
-        result = call_address(game, 0x08C7A818u, {self->f10, request->f0, request->f4}).v0;
+        result = platform::write(game, self->f10, request->f0, request->f4);
         if (static_cast<s32>(result) < 0) {
             const u32 status = func_08B1830C(game, result);
             self->f4 = status;

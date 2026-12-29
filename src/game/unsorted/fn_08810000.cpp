@@ -10,6 +10,7 @@
 #include "gt/functions/089D.hpp"
 #include "gt/functions/08A5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/clock.hpp"
 
 #include <algorithm>
 
@@ -367,7 +368,7 @@ GT_FUNCTION(0x08812CECu, func_08812CEC, Void, (Game &game, Ptr<Object_08812CEC> 
         x = x + (glyph(x, 0xAu, 0x30u) + 1.0f);
         glyph(x, 0xCu, 0x30u);
     }
-    call_address(game, 0x08C7B018u, {frame.at(0u)});
+    platform::rtc_get_current_clock_local_time(game, frame.at(0u));
     u32 hours = u16_at(game, frame.at(6u));
     const u32 minutes = u16_at(game, frame.at(8u));
     u32 marker = 0x41u;

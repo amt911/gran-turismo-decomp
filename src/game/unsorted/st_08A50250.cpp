@@ -17,6 +17,7 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C1.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/fonts.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -68,8 +69,8 @@ GT_FUNCTION(0x08A50F70u, func_08A50F70, Word, (Game &game, u32 phase, u32 priori
     return 0xFFFFu;
 }
 
-// Loads a sprite strip (a0 = object, a1 = file name): opens the file through the import helpers (0x08C7AC70/0x08C7AC78/
-// 0x08C7AC90/0x08C7ACA0/0x08C7ACB8) under the heap lock 0x08CF6D34, reads the descriptor, derives the byte geometry
+// Loads a sprite strip (a0 = object, a1 = file name): opens the file through the import helpers (platform::font_find_optimum_font/platform::font_get_font_info/
+// platform::font_open_user_file/platform::font_open/platform::font_set_alt_character_code) under the heap lock 0x08CF6D34, reads the descriptor, derives the byte geometry
 // (width, height, bounds at +8..+0xB and the box at +0x14), allocates the strip (+0xC), its row table (+0x10) and flags
 // (+0x28) and starts the worker (0x08B2E7DC) stored at +0x2C. v0 is the last call's (the failed allocation's or the
 // start call's).
@@ -84,7 +85,7 @@ GT_FUNCTION(0x08A511E0u, func_08A511E0, Void, (Game &game, Ptr<Object_08A50EC0> 
     gt_libc_memset(game, descriptor, 0u, 0xA8u);
     gt_libc_page_heap_heap_lock(game, kLock);
     if (g_08D69524->f0 == 0xBu) {
-        const u32 made = call_address(game, 0x08C7AC90u, {source, kName, 0u, address_of(status)}).v0;
+        const u32 made = platform::font_open_user_file(game, source, kName, 0u, address_of(status));
         self->f0 = made;
         if (status != 0u) self->f0 = 0u;
     }
@@ -92,12 +93,12 @@ GT_FUNCTION(0x08A511E0u, func_08A511E0, Void, (Game &game, Ptr<Object_08A50EC0> 
         put16(game, frame.at(0x2Eu), 1u);
         put16(game, frame.at(0x28u), 0u);
         put16(game, frame.at(0x2Au), 0u);
-        const u32 found = call_address(game, 0x08C7AC70u, {source, descriptor, address_of(status)}).v0;
+        const u32 found = platform::font_find_optimum_font(game, source, descriptor, address_of(status));
         if (status != 0u) {
             gt_libc_page_heap_heap_unlock(game, kLock);
             return;
         }
-        const u32 opened = call_address(game, 0x08C7ACA0u, {source, found, 0u, address_of(status)}).v0;
+        const u32 opened = platform::font_open(game, source, found, 0u, address_of(status));
         self->f0 = opened;
         if (status != 0u) {
             gt_libc_page_heap_heap_unlock(game, kLock);
@@ -107,12 +108,12 @@ GT_FUNCTION(0x08A511E0u, func_08A511E0, Void, (Game &game, Ptr<Object_08A50EC0> 
     put16(game, frame.at(0x2Eu), 3u);
     put16(game, frame.at(0x28u), 0u);
     put16(game, frame.at(0x2Au), 0u);
-    const u32 found = call_address(game, 0x08C7AC70u, {source, descriptor, address_of(status)}).v0;
+    const u32 found = platform::font_find_optimum_font(game, source, descriptor, address_of(status));
     if (status != 0u) {
         gt_libc_page_heap_heap_unlock(game, kLock);
         return;
     }
-    const u32 opened = call_address(game, 0x08C7ACA0u, {source, found, 0u, address_of(status)}).v0;
+    const u32 opened = platform::font_open(game, source, found, 0u, address_of(status));
     self->f4 = opened;
     if (status != 0u) {
         gt_libc_page_heap_heap_unlock(game, kLock);
@@ -121,7 +122,7 @@ GT_FUNCTION(0x08A511E0u, func_08A511E0, Void, (Game &game, Ptr<Object_08A50EC0> 
     u32 handle = self->f0;
     if (handle == 0u) handle = opened;
     if (handle != 0u) {
-        const u32 read = call_address(game, 0x08C7AC78u, {handle, frame.at(0xBCu)}).v0;
+        const u32 read = platform::font_get_font_info(game, handle, frame.at(0xBCu));
         status = read;
         if (read != 0u) {
             gt_libc_page_heap_heap_unlock(game, kLock);
@@ -129,7 +130,7 @@ GT_FUNCTION(0x08A511E0u, func_08A511E0, Void, (Game &game, Ptr<Object_08A50EC0> 
         }
     }
     gt_libc_page_heap_heap_unlock(game, kLock);
-    const u32 configured = call_address(game, 0x08C7ACB8u, {source, 5u}).v0;
+    const u32 configured = platform::font_set_alt_character_code(game, source, 5u);
     status = configured;
     if (configured != 0u) return;
 
@@ -194,7 +195,7 @@ GT_FUNCTION(0x08A511E0u, func_08A511E0, Void, (Game &game, Ptr<Object_08A50EC0> 
 }
 
 // Pumps the strip's ring (a0): under the heap lock it walks from word(a0 + 0x24) down to the next entry, and for each
-// pending entry calls 0x08C7ACB0 on the handle then 0x08C7ACA8 on the row descriptor, marking it done and stepping the
+// pending entry calls platform::font_get_char_info on the handle then platform::font_get_char_glyph_image_clip on the row descriptor, marking it done and stepping the
 // cursor back; after the walk it unlocks, calls 0x08B28C44(a0 + 0x30) and repeats until byte +0x5C is set. Answers that byte.
 GT_FUNCTION(0x08A5159Cu, func_08A5159C, Word, (Game &game, Ptr<Object_08A5159C> self)) {
     constexpr u32 kLock = &g_08CF6D34;
@@ -219,7 +220,7 @@ GT_FUNCTION(0x08A5159Cu, func_08A5159C, Word, (Game &game, Ptr<Object_08A5159C> 
                         if (other != 0u) object = other;
                     }
                     if (object != 0u) {
-                        call_address(game, 0x08C7ACB0u, {object, entry, frame.at(0x18u)});
+                        platform::font_get_char_info(game, object, entry, frame.at(0x18u));
                         const u32 record = self->fC + current * self->f1E;
                         const u32 middle = self->f9;
                         const u32 first = self->f8;
@@ -234,7 +235,7 @@ GT_FUNCTION(0x08A5159Cu, func_08A5159C, Word, (Game &game, Ptr<Object_08A5159C> 
                         put(game, frame.at(8u), adjustment);
                         put(game, frame.at(0u), 0u);
                         put16(game, frame.at(0x12u), 0u);
-                        call_address(game, 0x08C7ACA8u, {object, self->f10[current], frame.at(0u), 0u, 0u, first, middle, shifted});
+                        platform::font_get_char_glyph_image_clip(game, object, self->f10[current], frame.at(0u), 0, 0, first, middle);
                     }
                     const Ptr<u8> mark = address_of(self->f28[current]);
                     *mark |= 1u;

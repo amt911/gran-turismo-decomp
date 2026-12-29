@@ -9,6 +9,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -103,7 +104,7 @@ GT_FUNCTION(0x08AEC210u, func_08AEC210, Void, (Game &game, Ptr<Object_08AEC210> 
                                        {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
     local_0 = a;
     local_4 = b;
-    call_address(game, 0x08C7AA20u, {g->f49C, 1u, 0u});
+    platform::wait_semaphore(game, g->f49C, 1, 0u);
     const s32 total = static_cast<s32>(g->f4B4);
     if (total > 0) {
         u32 index = 0u;
@@ -196,7 +197,7 @@ GT_FUNCTION(0x08AEC210u, func_08AEC210, Void, (Game &game, Ptr<Object_08AEC210> 
     const u32 counter = g->f4BC;
     g->f4BC = counter + 1u;
     g->f4C0 = counter;
-    call_address(game, 0x08C7AA08u, {g->f49C, 1u, counter});
+    platform::signal_semaphore(game, g->f49C, 1);
     u32 mask;
     if (local_4 != 0u) {
         mask = func_08B83C2C(game, local_0);

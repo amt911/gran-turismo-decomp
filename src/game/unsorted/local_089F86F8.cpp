@@ -17,6 +17,7 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08BE.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/machine.hpp"
 
 
 namespace gt::game {
@@ -89,16 +90,16 @@ GT_FUNCTION(0x08AE753Cu, func_08AE753C, Word, (Game &game, Ptr<Object_08AE753C> 
     return result;
 }
 
-// Closes according to the state word 0x08D68CFC: 2 closes both 0x08CB5400 and 0x08CB541C, 3 runs 0x08C7B160 first,
+// Closes according to the state word 0x08D68CFC: 2 closes both 0x08CB5400 and 0x08CB541C, 3 runs platform::usb_deactivate first,
 // 1 closes only the second. Clears the state.
 GT_FUNCTION(0x08B2D45Cu, func_08B2D45C, Void, (Game &game)) {
     constexpr Ptr<Object_08B2D45C_state_address> state_address = &g_08D68CFC;
     GT_FRAME(0x10u);
     const u32 state = state_address->f0;
     if (state == 1u || state == 2u || state == 3u) {
-        if (state == 3u) call_address(game, 0x08C7B160u, {later_argument(game, 0u)});  // sceUsbDeactivate: a0 is what was left there
-        if (state != 1u) call_address(game, 0x08C7B158u, {text_08CB5400, 0u, 0u});
-        call_address(game, 0x08C7B158u, {text_08CB541C, 0u, 0u});
+        if (state == 3u) platform::usb_deactivate(game, later_argument(game, 0u));  // sceUsbDeactivate: a0 is what was left there
+        if (state != 1u) platform::usb_stop(game, text_08CB5400, 0u, 0u);
+        platform::usb_stop(game, text_08CB541C, 0u, 0u);
     }
     state_address->f0 = 0u;
 }

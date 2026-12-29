@@ -9,6 +9,7 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -115,21 +116,21 @@ GT_FUNCTION(0x08B18264u, func_08B18264, Void, (Game &game, Ptr<Object_08B17F30> 
     self->f182C.f2C.f8.f4 = base;
 }
 
-// Fills the 0x20-byte record a0 for the path a1: after 0x08B0CE58, 0x08C7A848 stats the path into a frame block (mode at +0,
+// Fills the 0x20-byte record a0 for the path a1: after 0x08B0CE58, platform::getstat stats the path into a frame block (mode at +0,
 // 64-bit size at +8/+0xC). A negative status stores 0x08B1830C(status) at +0 and ends. Otherwise the record gets kind at +4
 // (0 on an error, 3 for a FIFO, 1 for a directory or a short file, 2 for a recognised header), flag at +8 (1 for a header),
 // value at +0x10 (negated second header word), 0 at +0x14, size at +0x18/+0x1C and 0 at +0. v0 = the record.
 GT_FUNCTION(0x08B1837Cu, func_08B1837C, Void, (Game &game, Ptr<Object_08B1837C> record, Ptr<u8> path)) {
     GT_FRAME(0x100u);
     func_08B0CE58(game, pointer_cast<Object_08B0CE58>(record));
-    const u32 status = call_address(game, 0x08C7A848u, {path, frame.at(0u)}).v0;
+    const s32 status = platform::getstat(game, path, frame.at(0u));
     u32 size_low = word(game, frame.at(8u));
     u32 size_high = word(game, frame.at(0xCu));
     u32 value = size_low;
     u32 kind;
     u32 flag;
-    if (status != 0u) {
-        if (static_cast<s32>(status) < 0) {
+    if (status != 0) {
+        if (status < 0) {
             const u32 error = func_08B1830C(game, status);
             record->f0 = error;
             return;

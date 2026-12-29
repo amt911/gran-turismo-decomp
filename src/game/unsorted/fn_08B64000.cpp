@@ -16,6 +16,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 
 #include <bit>
 
@@ -69,18 +70,18 @@ GT_FUNCTION(0x08B64188u, func_08B64188, Void, (Game &game)) {
     GT_FRAME(0x10u);
     Ptr<Object_08B64188_node> node = g_08CE1F30;
     while (node != 0u) {
-        call_address(game, 0x08C7AAB8u, {node->f0});
+        platform::delete_mutex(game, node->f0);
         node = node->f4;
     }
     g_08CE1F30 = 0u;
 }
 
-// 0x08B641D0: 0x08C7AAD0(0x08CB5B6C, 0x200, 0, 0) makes the node stored at 0x08D721B8; the list head at 0x08CE1F30
+// 0x08B641D0: platform::create_mutex(0x08CB5B6C, 0x200, 0, 0) makes the node stored at 0x08D721B8; the list head at 0x08CE1F30
 // becomes the node (its word at +4 the old head), the head being empty first built by 0x08B77B1C(0x08B64188).
 // v0 = 0x08D721B8.
 GT_FUNCTION(0x08B641D0u, func_08B641D0, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 node = call_address(game, 0x08C7AAD0u, {text_08CB5B6C, 0x200u, 0u, 0u}).v0;
+    const u32 node = platform::create_mutex(game, text_08CB5B6C, 0x200u, 0, 0u);
     g_08D721B8 = node;
     u32 head = g_08CE1F30;
     if (head == 0u) {
@@ -1145,22 +1146,17 @@ GT_FUNCTION(0x08B67C70u, func_08B67C70, Float, (Game &game, float incoming)) {
     GT_LOCAL(u32, local_20, 0x20u);
     const float converted = func_08B6BE8C(game, incoming);
     const u32 state = g_08C96698;
-    if (state != 0xFFFFFFFFu) {
-        if (func_08B6EC94(game, converted) != 0u) {
-            return converted;
-        }
-        if (func_08B6EC94(game, incoming) == 0u) {
-            return converted;
-        }
-        local_0 = 3u;
-        local_4 = text_08CB5E7C;
-        local_20 = 0u;
-        const u64 pair = func_08B70F28(game, incoming);
-        local_8 = static_cast<u32>(pair);
-        local_C = static_cast<u32>(pair >> 32);
-        local_10 = static_cast<u32>(pair);
-        local_14 = static_cast<u32>(pair >> 32);
-    }
+    if (state == 0xFFFFFFFFu) return converted;
+    if (func_08B6EC94(game, converted) != 0u) return converted;
+    if (func_08B6EC94(game, incoming) == 0u) return converted;
+    local_0 = 3u;
+    local_4 = text_08CB5E7C;
+    local_20 = 0u;
+    const u64 pair = func_08B70F28(game, incoming);
+    local_8 = static_cast<u32>(pair);
+    local_C = static_cast<u32>(pair >> 32);
+    local_10 = static_cast<u32>(pair);
+    local_14 = static_cast<u32>(pair >> 32);
     const bool positive = incoming > 0.0f;
     const auto answer = [&]() {
         return func_08B71EC8(game, local_18, local_1C);

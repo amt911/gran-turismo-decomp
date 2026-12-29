@@ -21,6 +21,7 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
 
 
 namespace gt::game {
@@ -118,10 +119,10 @@ GT_FUNCTION(0x08B33B30u, func_08B33B30, DoubleWord, (Game &game, u32 fd, u32 unu
     for (;;) {
         func_08B33AF4(game);
         func_08B33ACC(game, fd);
-        const GuestResult seek = call_address(game, 0x08C7A880u, {fd, unused, offset_low, offset_high, whence});
+        const s64 place = platform::lseek(game, fd, pair(offset_low, offset_high), whence);
         const bool retry = func_08B33A7C(game, fd) != 0u;
         if (!retry && func_08B2DE00(game) != 0u) return pair(0x80020321u, 0u);
-        if (static_cast<s32>(seek.v1) >= 0 || !retry) return pair(seek.v0, seek.v1);
+        if (place >= 0 || !retry) return static_cast<u64>(place);
     }
 }
 

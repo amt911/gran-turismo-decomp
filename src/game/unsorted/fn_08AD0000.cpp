@@ -30,6 +30,7 @@
 #include "gt/functions/08C1.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/modules.hpp"
 
 #include <bit>
 #include <cmath>
@@ -320,7 +321,7 @@ GT_FUNCTION(0x08AD08D8u, func_08AD08D8, Word, (Game &game)) {
     return 0u;
 }
 
-// ---- 0x08AD0900: 0x08B1A8BC(0x08AD093C); 0x08B2ECAC(0x08CB4A18, 0x08AD08D8, 0); tail 0x08C7A8C0(that). ----
+// ---- 0x08AD0900: 0x08B1A8BC(0x08AD093C); 0x08B2ECAC(0x08CB4A18, 0x08AD08D8, 0); tail platform::register_exit_callback(that). ----
 GT_FUNCTION(0x08AD0900u, func_08AD0900, Void, (Game &game)) {
     u32 handle;
     {
@@ -328,16 +329,16 @@ GT_FUNCTION(0x08AD0900u, func_08AD0900, Void, (Game &game)) {
         func_08B1A8BC(game, 0x08AD093Cu);
         handle = func_08B2ECAC(game, text_08CB4A18, 0x08AD08D8u, 0u);
     }
-    call_address(game, 0x08C7A8C0u, {handle});
+    platform::register_exit_callback(game, handle);
 }
 
-// ---- 0x08AD093C ---- Final shutdown: tears things down, then keeps calling 0x08C7A8B8 for ever.
+// ---- 0x08AD093C ---- Final shutdown: tears things down, then keeps calling platform::exit_game for ever.
 GT_FUNCTION(0x08AD093Cu, func_08AD093C, Void, (Game &game)) {
     GT_FRAME(0x10u);
     func_08B2E0B0(game);
     const u32 handle = func_08B35214(game);
     gt_libc_page_heap_heap_lock(game, handle);
-    for (;;) (void)call_address(game, 0x08C7A8B8u, {});
+    for (;;) platform::exit_game(game);
 }
 
 // 0x08AD096C: j 0x08B2E9F8; nop

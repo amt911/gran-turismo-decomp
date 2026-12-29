@@ -11,6 +11,7 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -194,7 +195,7 @@ GT_FUNCTION(0x08AC7384u, func_08AC7384, Word, (Game &game, Ptr<Object_08AC6FE0> 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     gt_libc_page_heap_heap_lock(game, object);
-    const s32 status = signed_of(call_address(game, 0x08C7AB30u, {object->f2C, address_of(local_0), address_of(local_4), frame.at(8u)}).v0);
+    const s32 status = platform::atrac_get_stream_data_info(game, object->f2C, address_of(local_0), address_of(local_4), frame.at(8u));
     u32 success = 0u;
     if (status >= 0) {
         const u32 second = local_4;
@@ -211,7 +212,7 @@ GT_FUNCTION(0x08AC7384u, func_08AC7384, Word, (Game &game, Ptr<Object_08AC6FE0> 
     return success;
 }
 
-// Under the lock of the object a0, calls 0x08C7AB40 on its handle +0x2C with a1 and a2. Returns 0 on success (byte +0x29
+// Under the lock of the object a0, calls platform::atrac_decode_data on its handle +0x2C with a1 and a2. Returns 0 on success (byte +0x29
 // gets the flag), 1 for two specific error codes (*a2 cleared), 2 for any other error (byte +0x28 set).
 GT_FUNCTION(0x08AC7548u, func_08AC7548, Word, (Game &game, Ptr<Object_08AC6FE0> object, Ptr<u8> buffer, Ptr<u32> destination)) {
     GT_FRAME(0x20u);
@@ -220,7 +221,7 @@ GT_FUNCTION(0x08AC7548u, func_08AC7548, Word, (Game &game, Ptr<Object_08AC6FE0> 
     const u32 handle = object->f2C;
     local_0 = 0u;
     put(game, frame.at(4u), 0u);
-    const u32 status = call_address(game, 0x08C7AB40u, {handle, buffer, destination, address_of(local_0), frame.at(4u)}).v0;
+    const u32 status = platform::atrac_decode_data(game, handle, buffer, destination, address_of(local_0), frame.at(4u));
     u32 answer = 0u;
     if (signed_of(status) >= 0) {
         object->f29 = local_0 != 0u ? 1u : 0u;

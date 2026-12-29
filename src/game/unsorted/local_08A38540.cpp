@@ -7,6 +7,7 @@
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
 
 
 namespace gt::game {
@@ -20,7 +21,7 @@ void sas_effect_setter(Game &game, u32 setter, u32 first, u32 second) {
     GT_FRAME(0x10u);
     const u32 state = g_08D740F8;
     if (state == 0u) return;
-    if (state == 1u && call_address(game, 0x08C7B0D8u, {data_08D74100, 1u}).v0 == 1u) return;
+    if (state == 1u && platform::sas_get_outputmode(game, data_08D74100) == 1) return;
     call_address(game, setter, {data_08D74100, first, second});
 }
 
@@ -72,19 +73,19 @@ GT_FUNCTION(0x08A38540u, MRandom_getMTInt, Word, (Game &game, u32 result_slot, u
     return gt_core_holder_destroy(game, &local_8);
 }
 
-// sceSasSetEffect(core, first, second) behind the guard.
+// __sceSasRevVON(core, first, second) behind the guard.
 GT_FUNCTION(0x08B8443Cu, func_08B8443C, Void, (Game &game, u32 first, u32 second)) {
-    sas_effect_setter(game, 0x08C7B0F0u, first, second);
+    sas_effect_setter(game, platform::stub::sas_rev_von, first, second);
 }
 
-// sceSasSetEffectVolume(core, first, second) behind the guard.
+// __sceSasRevEVOL(core, first, second) behind the guard.
 GT_FUNCTION(0x08B844D0u, func_08B844D0, Void, (Game &game, u32 first, u32 second)) {
-    sas_effect_setter(game, 0x08C7B0D0u, first, second);
+    sas_effect_setter(game, platform::stub::sas_rev_evol, first, second);
 }
 
-// sceSasSetEffectParam(core, first, second) behind the guard.
+// __sceSasRevParam(core, first, second) behind the guard.
 GT_FUNCTION(0x08B845E8u, func_08B845E8, Void, (Game &game, u32 first, u32 second)) {
-    sas_effect_setter(game, 0x08C7B030u, first, second);
+    sas_effect_setter(game, platform::stub::sas_rev_param, first, second);
 }
 
 } // namespace gt::game

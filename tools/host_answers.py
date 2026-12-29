@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import AbstractSet, Iterable, Mapping, Sequence
 
 from tools.import_stubs import imports_of
+from tools.platform_table import TABLE, read_table
 
 LCS_HOST = Path("tools/src/lcs-recomp/lcs/host")
 _CALL = re.compile(r"\bregister_hle\(")
@@ -48,22 +49,16 @@ def missing(program: Iterable[tuple[int, str, int]], have: AbstractSet[tuple[str
             for stub, library, number in sorted(program) if (library, number) not in have]
 
 
-def names_of(table: str) -> dict[int, str]:
-    """address of the stub -> Sony's name (config/import_arguments.tsv)."""
-    rows = [line.split("\t") for line in table.splitlines() if line and not line.startswith("#")]
-    return {int(row[0], 16): row[3] for row in rows}
-
-
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
     parser.add_argument("--cmake", type=Path, default=Path("CMakeLists.txt"))
     parser.add_argument("--lcs-host", type=Path, default=LCS_HOST)
-    parser.add_argument("--names", type=Path, default=Path("config/import_arguments.tsv"))
+    parser.add_argument("--names", type=Path, default=TABLE)
     args = parser.parse_args(argv)
     have = set().union(*(answered((args.cmake.parent / path).read_text()) for path in compiled_sources(args.cmake.read_text(), args.lcs_host)))
     program = imports_of(args.elf.read_bytes())
-    said = missing(program, have, names_of(args.names.read_text()))
+    said = missing(program, have, {stub: i.name for stub, i in read_table(args.names.read_text()).items()})
     print("\n".join(said + [f"{len(program)} imports, {len(said)} without an answer"]))
     return 1 if said else 0
 

@@ -8,6 +8,9 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/memory.hpp"
+#include "gt/platform/screen.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -178,15 +181,15 @@ GT_FUNCTION(0x08B57968u, func_08B57968, Void, (Game &game, u32 a0, u32 a1, float
 }
 
 // Restarts the display list for the object a0 (or, when a0 is null, the one the graphics state keeps at +0x2D4) and
-// stores what 0x08C7AC40 answers at state+0x34.
+// stores what platform::ge_list_enqueue answers at state+0x34.
 GT_FUNCTION(0x08B58E84u, func_08B58E84, Void, (Game &game, Ptr<Object_08B58E84> a0)) {
     Ptr<Object_08B58E84> object = a0;
     const Ptr<Object_08B58E84_state> state = pointer_cast<Object_08B58E84_state>(&g_08D6CE00);
     GT_FRAME(0x10u);
     if (object == 0u) object = state->f2D4;
-    call_address(game, 0x08C7AAD8u, {a0});
-    call_address(game, 0x08C7AC48u, {0u});
-    const u32 list_id = call_address(game, 0x08C7AC40u, {object->f8, 0u, state->f30, 0u}).v0;
+    platform::dcache_writeback_all(game);
+    platform::ge_draw_sync(game, 0u);
+    const u32 list_id = platform::ge_list_enqueue(game, object->f8, 0u, state->f30, 0u);
     state->f34 = list_id;
 }
 
@@ -208,8 +211,8 @@ GT_FUNCTION(0x08B5A4FCu, func_08B5A4FC, Word, (Game &game)) {
     u32 result = 0u;
     const Ptr<Object_08B5A4FC_state> state = pointer_cast<Object_08B5A4FC_state>(&g_08D6CE00);
     GT_FRAME(0x10u);
-    call_address(game, 0x08C7AA38u, {state});
-    call_address(game, 0x08C7AC28u, {state->f30});
+    platform::delete_lw_mutex(game, state);
+    platform::ge_unset_callback(game, state->f30);
     result = func_08B84B5C(game, state->f24, 0u, 0u);
     g_08D6E0F0 = 0u;
     return result;

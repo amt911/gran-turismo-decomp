@@ -32,6 +32,8 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/modules.hpp"
+#include "gt/platform/threads.hpp"
 
 namespace gt::game {
 
@@ -61,9 +63,9 @@ GT_FUNCTION(0x08804220u, func_08804220, Word, (Game &game, u32 size, u32 block))
     const u32 init_reent = 0x08B7A13Cu;
     if (init_reent != 0u) {
         func_08B7A13C(game, reent);
-        const u32 thread = call_address(game, 0x08C7A8D8u, {0x0880410Cu}).v0;
+        const u32 thread = platform::get_module_id_by_address(game, 0x0880410Cu);
         if (static_cast<s32>(func_08B79F58(game, thread, reent)) < 0) {
-            call_address(game, 0x08C7AAA8u, {1u});
+            platform::exit_thread(game, 1);
             return 1u;
         }
     } else {

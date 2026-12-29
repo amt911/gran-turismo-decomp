@@ -12,6 +12,10 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/machine.hpp"
+#include "gt/platform/memory.hpp"
+#include "gt/platform/threads.hpp"
 
 namespace gt::game {
 
@@ -25,7 +29,7 @@ GT_FUNCTION(0x08B34060u, func_08B34060, Void, (Game &game)) {
     const u32 created = func_08B2ECAC(game, text_08CB54F0, 0x08B34270u, 0u);
     put(game, frame.at(0u), created);
     g_08D69274 = created;
-    call_address(game, 0x08C7A820u, {text_08CB54FC, 0x02415821u, frame.at(0u), 4u, 0u, 0u});
+    platform::devctl(game, text_08CB54FC, 0x02415821u, frame.at(0u), 4, 0u, 0);
 }
 
 GT_FUNCTION(0x08B3412Cu, func_08B3412C, Word, (Game &game)) {
@@ -66,7 +70,7 @@ GT_FUNCTION(0x08B3433Cu, func_08B3433C, Word, (Game &game, Ptr<Object_08B3433C> 
     out->fC = 0u;
     put(game, frame.at(0u), frame.at(4u));
     for (u32 offset = 4u; offset <= 0x14u; offset += 4u) put(game, frame.at(offset), 0u);
-    if ((result = call_address(game, 0x08C7A820u, {text_08CB5504, 0x02425818u, frame.at(0u), 4u, 0u, 0u}).v0) != 0u) return result;
+    if ((result = static_cast<u32>(platform::devctl(game, text_08CB5504, 0x02425818u, frame.at(0u), 4, 0u, 0))) != 0u) return result;
     out->f4 = word(game, frame.at(8u));
     out->f0 = word(game, frame.at(4u));
     out->fC = word(game, frame.at(0x14u));
@@ -78,7 +82,7 @@ GT_FUNCTION(0x08B3433Cu, func_08B3433C, Word, (Game &game, Ptr<Object_08B3433C> 
 GT_FUNCTION(0x08B34490u, func_08B34490, Word, (Game &game, Ptr<Object_08B34490> self)) {
     self->f24 = 0u;
     self->f20 = 0u;
-    return call_address(game, 0x08C7AAB0u, {self, data_08C93B48, 0x200u, 0u, 0u}).v0;
+    return platform::create_lw_mutex(game, self, data_08C93B48, 0x200u, 0, 0u);
 }
 
 // func_08B344B0(this): this[0x24] = this[0x20] = 0 and the import sceKernelCreateLwMutex(this, D_08C93B48, 0x200, 0, 0) as the tail call (its results are the stub's).
@@ -86,15 +90,15 @@ GT_FUNCTION(0x08B34490u, func_08B34490, Word, (Game &game, Ptr<Object_08B34490> 
 GT_FUNCTION(0x08B344B0u, func_08B344B0, Word, (Game &game, Ptr<Object_08ACD7F4_1> self)) {
     self->f24 = 0u;
     self->f20 = 0u;
-    return call_address(game, 0x08C7AAB0u, {self, data_08C93B48, 0x200u, 0u, 0u}).v0;
+    return platform::create_lw_mutex(game, self, data_08C93B48, 0x200u, 0, 0u);
 }
 
 GT_FUNCTION(0x08B344D0u, func_08B344D0, Word, (Game &game, u32 a0)) {
-    return call_address(game, 0x08C7AA38u, {a0}).v0;
+    return platform::delete_lw_mutex(game, a0);
 }
 
 GT_FUNCTION(0x08B344D8u, func_08B344D8, Word, (Game &game, u32 a0)) {
-    return call_address(game, 0x08C7AA38u, {a0}).v0;
+    return platform::delete_lw_mutex(game, a0);
 }
 
 // func_08B344EC(m) -> the nesting count: a recursive lock built on func_08B344E0 (heap_lock) with the owner (func_08B2E0B0()) in +0x20
@@ -112,10 +116,10 @@ GT_FUNCTION(0x08B344ECu, func_08B344EC, Word, (Game &game, Ptr<Object_08B344EC> 
     return count;
 }
 
-// func_08B3453C(x) -> whether the import 0x08C7A890(x, 1) answered something other than the two error codes -0x7FFDFE35 and -0x7FFDFE3C.
+// func_08B3453C(x) -> whether the import platform::try_lock_lw_mutex(x, 1) answered something other than the two error codes -0x7FFDFE35 and -0x7FFDFE3C.
 GT_FUNCTION(0x08B3453Cu, func_08B3453C, Word, (Game &game, u32 a0)) {
     GT_FRAME(0x10u);
-    const u32 result = call_address(game, 0x08C7A890u, {a0, 1u}).v0;
+    const u32 result = platform::try_lock_lw_mutex(game, a0, 1);
     const bool is_error = result + 0x7FFDFE3Cu == 0u || result + 0x7FFDFE35u == 0u;
     return is_error ? 0u : 1u;
 }
@@ -196,7 +200,7 @@ GT_FUNCTION(0x08B349C4u, func_08B349C4, DoubleWord, (Game &game, Ptr<Object_08AC
     const u32 handover_flag = handover & 0xFFu;
     GT_FRAME(0x20u);
     const u32 thread = func_08B2E6DC(game);
-    const u32 lock = call_address(game, 0x08C7A888u, {}).v0;
+    const u32 lock = platform::cpu_suspend_intr(game);
     u32 count = self->f20;
     Ptr<Object_08B34748_answer> waiters = 0u;
     u32 released = 0xFFFFFFFFu;
@@ -223,7 +227,7 @@ GT_FUNCTION(0x08B349C4u, func_08B349C4, DoubleWord, (Game &game, Ptr<Object_08AC
             self->f1C = 0xFFFFFFFFu;
         }
     }
-    call_address(game, 0x08C7A8A8u, {lock});
+    platform::cpu_resume_intr(game, lock);
     if (failed != 0u) return pair(1u, 1u);
     u32 result = 1u;
     if (waiters != 0u) {
@@ -234,7 +238,7 @@ GT_FUNCTION(0x08B349C4u, func_08B349C4, DoubleWord, (Game &game, Ptr<Object_08AC
             if (thread == owner_thread) {
                 result = 0u;
             } else {
-                call_address(game, 0x08C7A990u, {owner_thread});
+                platform::wakeup_thread(game, owner_thread);
             }
             waiters = next;
             if (next == 0u) break;
@@ -266,7 +270,7 @@ GT_FUNCTION(0x08B34B24u, func_08B34B24, DoubleWord, (Game &game, Ptr<Object_08AC
 GT_FUNCTION(0x08B34C1Cu, func_08B34C1C, Void, (Game &game, Ptr<Object_08ACD404_1> self)) {
     GT_FRAME(0x10u);
     const u32 thread = func_08B2E6DC(game);
-    const u32 flags = call_address(game, 0x08C7A888u, {}).v0;
+    const u32 flags = platform::cpu_suspend_intr(game);
     // v0 at the tail call is whatever the last load left (the import stub does not set it): the word +0x20 (0 on that path), then +0x18, then the tail.
     Ptr<Object_08B34748_answer> v0 = self->f20;
     if (v0 != 0u) {
@@ -285,7 +289,7 @@ GT_FUNCTION(0x08B34C1Cu, func_08B34C1C, Void, (Game &game, Ptr<Object_08ACD404_1
             }
         }
     }
-    call_address(game, 0x08C7A8A8u, {flags});
+    platform::cpu_resume_intr(game, flags);
 }
 
 // func_08B34CA0(queue): interrupts are suspended (import sceKernelCpuSuspendIntr, flags kept). When the word queue[8] is set and the current thread func_08B2E6DC() is the owner queue[6]:
@@ -299,7 +303,7 @@ GT_FUNCTION(0x08B34CA0u, func_08B34CA0, Void, (Game &game, Ptr<Object_08ACD404_1
     {
         GT_FRAME(0x10u);
         const u32 current = func_08B2E6DC(game);
-        flags = call_address(game, 0x08C7A888u, {}).v0;
+        flags = platform::cpu_suspend_intr(game);
         // v0 at the tail call is whatever the last load left (the import stub does not set it): the word +0x20, then +0x18, then +0x14.
         answer = queue->f20;
         if (answer != 0u) {
@@ -318,7 +322,7 @@ GT_FUNCTION(0x08B34CA0u, func_08B34CA0, Void, (Game &game, Ptr<Object_08ACD404_1
             }
         }
     }
-    call_address(game, 0x08C7A8A8u, {flags});
+    platform::cpu_resume_intr(game, flags);
 }
 
 GT_FUNCTION(0x08B34D18u, func_08B34D18, Void, (Game &game, Ptr<Object_08B34D18> a0)) {
@@ -341,7 +345,7 @@ GT_FUNCTION(0x08B34D38u, func_08B34D38, Void, (Game &)) {
 // interrupt state in +4.
 GT_FUNCTION(0x08B34D40u, func_08B34D40, Void, (Game &game, Ptr<Object_08B2C2C8> self)) {
     GT_FRAME(0x10u);
-    const u32 state = call_address(game, 0x08C7A888u, {self}).v0;
+    const u32 state = platform::cpu_suspend_intr(game);
     const u32 count = self->f0 + 1u;
     self->f0 = count;
     if (count == 1u) self->f4 = state;
@@ -352,7 +356,7 @@ GT_FUNCTION(0x08B34D80u, func_08B34D80, Void, (Game &game, Ptr<Object_08B2C2C8> 
     const u32 count = self->f0 - 1u;
     self->f0 = count;
     if (count != 0u) return;
-    call_address(game, 0x08C7A8A8u, {self->f4});
+    platform::cpu_resume_intr(game, self->f4);
 }
 
 GT_FUNCTION(0x08B34DA0u, func_08B34DA0, Void, (Game &)) {
@@ -366,10 +370,10 @@ GT_FUNCTION(0x08B34DB8u, func_08B34DB8, Void, (Game &game, u32 a0)) {
     func_08B34D24(game, a0);
 }
 
-// func_08B34DC0() -> whether the import 0x08C7AC58() answers nonzero.
+// func_08B34DC0() -> whether the import platform::hprm_is_headphone_exist() answers nonzero.
 GT_FUNCTION(0x08B34DC0u, func_08B34DC0, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7AC58u, {}).v0 != 0u ? 1u : 0u;
+    return platform::hprm_is_headphone_exist(game) != 0u ? 1u : 0u;
 }
 
 // 08B35184: walks the global list at 0x08D69408; each node's array gets 08C7A938 per element, then the node's own call.
@@ -390,10 +394,10 @@ GT_FUNCTION(0x08B35184u, func_08B35184, Word, (Game &game)) {
                         const Ptr<Object_08B35184_element> element = entry->f0;
                         ++k;
                         ++entry;
-                        result = call_address(game, 0x08C7A938u, {element->fC}).v0;
+                        result = platform::free_memory_block(game, element->fC);
                     } while (k < node->fC);
                 }
-                result = call_address(game, 0x08C7A938u, {node->f8}).v0;
+                result = platform::free_memory_block(game, node->f8);
                 node = next;
             } while (node != 0u);
         }
@@ -419,15 +423,15 @@ GT_FUNCTION(0x08B35238u, func_08B35238, Void, (Game &game, u32 a0)) {
 // func_08B35418(): v0 = func_08C7A948() - 0x2800, or 0 when that value is below 0x2800 (unsigned).
 GT_FUNCTION(0x08B35418u, func_08B35418, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 now = call_address(game, 0x08C7A948u, {}).v0;
+    const u32 now = platform::max_free_mem_size(game);
     return now < 0x2800u ? 0u : now - 0x2800u;
 }
 
 // 0x08B3027C: j 0x08B301C4; nop
-// 0x08B35444: j 0x08C7A928; nop  (0x08C7A928 is a `.sceStub.text` entry: SysMemUserForUser import 0xF919F628;
+// 0x08B35444: j platform::total_free_mem_size; nop  (platform::total_free_mem_size is a `.sceStub.text` entry: SysMemUserForUser import 0xF919F628;
 // a0-a3 go to the host HLE implementation unchanged)
 GT_FUNCTION(0x08B35444u, func_08B35444, Word, (Game &game)) {
-    return call_address(game, 0x08C7A928u, {}).v0;
+    return platform::total_free_mem_size(game);
 }
 
 GT_FUNCTION(0x08B3544Cu, func_08B3544C, Word, (Game &)) {

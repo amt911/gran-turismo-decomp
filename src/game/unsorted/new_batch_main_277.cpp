@@ -370,8 +370,8 @@ private:
 // 0x08B0CC04(this + 0x40) another, the bytes +0x160 and +0x162 are cleared and 0x08B28DCC(this + 0x164) runs.
 // word(this + 0x244) = this + 0x240, the words +0x300, +0x30C, +0x314, +0x31C, +0x328, +0x32C and +0x330 are cleared,
 // 0x08B28D34 runs on +0x334, +0x360, +0x38C, +0x448 and +0x474, 0x08B28DCC on +0x3B8, +0x420 and +0x4A0,
-// word(this + 0x510) = 4, +0x514 = -1 and +0x518 = 0, 0x08B2EEB8 runs on +4, +0x18 and +0x2C, 0x08C7AD70 runs and
-// word(this + 0x240) is cleared. v0 is 0x08C7AD70's answer.
+// word(this + 0x510) = 4, +0x514 = -1 and +0x518 = 0, 0x08B2EEB8 runs on +4, +0x18 and +0x2C, platform::mpeg_init runs and
+// word(this + 0x240) is cleared. v0 is platform::mpeg_init's answer.
 
 // --- 0x08B6C020: the library square root on single floats ----------------------------------------------------------
 
@@ -700,7 +700,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // 0x08B12D50; when all are ready, 0x08B33E50 reads them and a full read whose generation is unchanged is kept, otherwise
 // (and with generation <= 0, which skips the check) 0x08B1297C runs first and the read is retried. A negative result
 // stores 0x08B1830C's code at file + 4 and returns -1; a positive one is copied (0x08B13DC8 from base + offset, then
-// 0x08C7AAF8 over the buffer) and advances offset / left.
+// platform::dcache_writeback_range over the buffer) and advances offset / left.
 
 } // namespace
 } // namespace new_batch_main_198

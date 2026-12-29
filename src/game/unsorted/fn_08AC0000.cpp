@@ -17,6 +17,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
 
 #include <bit>
 
@@ -1075,16 +1076,16 @@ GT_FUNCTION(0x08AC2D08u, func_08AC2D08, Void, (Game &game, u32 a0)) {
     func_08AC2CDC(game, a0);
 }
 
-// 0x08AC2D10 (a0 = a block): when the word at +0 is negative 0x08AC2CDC(object) runs first; 0x08C7A850(object + 0xC) is
+// 0x08AC2D10 (a0 = a block): when the word at +0 is negative 0x08AC2CDC(object) runs first; platform::dopen(object + 0xC) is
 // stored at +0 and at +8 (always), and a negative answer also gets +4 = -1, byte +0xC = 0 and returns 0, else 1.
 GT_FUNCTION(0x08AC2D10u, func_08AC2D10, Word, (Game &game, Ptr<Object_08AC2D10> self)) {
     GT_FRAME(0x10u);
     if (static_cast<s32>(self->f0) >= 0) func_08AC2CDC(game, pointer_cast<Object_08AC2CDC>(self));
-    const u32 result = call_address(game, 0x08C7A850u, {self + 0x0Cu}).v0;
+    const s32 result = platform::dopen(game, self + 0x0Cu);
     self->f0 = result;
     self->f8 = 0u;
     u32 flag = 1u;
-    if (static_cast<s32>(result) < 0) {
+    if (result < 0) {
         self->f4 = 0xFFFFFFFFu;
         flag = 0u;
         self->fC = 0u;
@@ -1324,11 +1325,11 @@ GT_FUNCTION(0x08AC36E0u, func_08AC36E0, Word, (Game &game, Ptr<Object_08AC2D10> 
     u32 opened = 0u;
     if (name != 0u && *name != 0 &&
         func_08B0EB48(game, name, self + 0xCu, 0x180u) != 0u) {
-        const u32 handle = call_address(game, 0x08C7A850u, {self + 0xCu}).v0;
+        const s32 handle = platform::dopen(game, self + 0xCu);
         self->f4 = 0xFFFFFFFFu;
         self->f0 = handle;
         self->f8 = 0u;
-        if (static_cast<s32>(handle) >= 0) {
+        if (handle >= 0) {
             opened = 1u;
         } else {
             self->fC = 0u;

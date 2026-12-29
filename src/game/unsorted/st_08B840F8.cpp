@@ -5,6 +5,7 @@
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -54,7 +55,7 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08B840F8;
 
-// Forwards to 0x08C7B020(0x08D74100, a0, a1, a2, a3, t0, t1, 0x80420000) when the module at 0x08D740F8 is up, else returns 0x80420100.
+// Forwards to platform::sas_set_adsr(0x08D74100, a0, a1, a2, a3, t0, t1, 0x80420000) when the module at 0x08D740F8 is up, else returns 0x80420100.
 GT_FUNCTION(0x08B840F8u, func_08B840F8, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
     const u32 arg0 = a0;
     const u32 arg1 = a1;
@@ -66,7 +67,7 @@ GT_FUNCTION(0x08B840F8u, func_08B840F8, Word, (Game &game, u32 a0, u32 a1, u32 a
     if (g_08D740F8 == 0u) {
         return 0x80420100u;
     }
-    return call_address(game, 0x08C7B020u, {data_08D74100, arg0, arg1, arg2, arg3, arg4, arg5, 0x80420000u}).v0;
+    return platform::sas_set_adsr(game, data_08D74100, arg0, arg1, arg2, arg3, arg4, arg5);
 }
 
 // Partial sort of 24-byte records: makes a heap of [first, middle), swaps into it every record of [middle, last) that

@@ -27,6 +27,7 @@
 #include "gt/functions/08BD.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 
 #include <bit>
 
@@ -49,14 +50,14 @@ GT_FUNCTION(0x08AF0508u, func_08AF0508, Word, (Game &game, u32 index, u32 kind, 
     };
     auto fail = [&]() -> u32 {
         func_08AD85C8(game, 0u);
-        call_address(game, 0x08C7AA08u, {word(game, kPool + 0x538u), 1u});
+        platform::signal_semaphore(game, word(game, kPool + 0x538u), 1);
         return 0xFFFFFFFFu;
     };
     if (kind - 1u >= 2u) {
         log(0x1094u, text_08C92688, kind);
         return 0xFFFFFFFFu;
     }
-    call_address(game, 0x08C7AA20u, {word(game, kPool + 0x538u), 1u, 0u});
+    platform::wait_semaphore(game, word(game, kPool + 0x538u), 1, 0u);
     u32 entry;
     if (static_cast<s32>(index) < 0) {
         const Ptr<Object_08AF0508_anchor> fallback = word(game, kPool + 0x55Cu);
@@ -112,7 +113,7 @@ GT_FUNCTION(0x08AF0508u, func_08AF0508, Word, (Game &game, u32 index, u32 kind, 
     const Ptr<Object_08AF0508_anchor> anchor = Ptr<Object_08AF0508_anchor>(entry)->f4;
     Ptr<Object_08AF0508_anchor>(entry)->f0 = head;
     anchor->f0 = entry;
-    call_address(game, 0x08C7AA08u, {word(game, kHead - 0x10u), 1u});
+    platform::signal_semaphore(game, word(game, kHead - 0x10u), 1);
     return Ptr<Object_08AF0508_anchor>(entry)->f8;
 }
 
@@ -129,13 +130,13 @@ GT_FUNCTION(0x08AF07C8u, func_08AF07C8, Word, (Game &game, u32 a0, u32 wait)) {
     func_08AEB808(game);
     channel->f38 = 1u;
     func_08AEB82C(game);
-    while (signed_of(channel->f3C) > 0) call_address(game, 0x08C7A988u, {10000u});
+    while (signed_of(channel->f3C) > 0) platform::delay_thread(game, 10000u);
     if (wait != 0u && signed_of(channel->f24) > 0) {
         do {
-            call_address(game, 0x08C7AA10u, {g_08D4200C, 1u << (channel->f8 & 31u), 0x20u, 0u, 0u});
+            platform::wait_event_flag(game, g_08D4200C, 1u << (channel->f8 & 31u), 0x20u, 0u, 0u);
         } while (signed_of(channel->f24) > 0);
     }
-    call_address(game, 0x08C7AA20u, {g_08D42008, 1u, 0u});
+    platform::wait_semaphore(game, g_08D42008, 1, 0u);
     func_08AD85C8(game, channel->f18);
     const Ptr<Object_08AEFCF0> next = channel->f0;
     channel->f10 = 0u;
@@ -156,7 +157,7 @@ GT_FUNCTION(0x08AF07C8u, func_08AF07C8, Word, (Game &game, u32 a0, u32 wait)) {
     const Ptr<Object_08AEFCF0> back = channel->f4;
     channel->f0 = head;
     back->f0 = channel;
-    return call_address(game, 0x08C7AA08u, {g_08D42008, 1u}).v0;
+    return platform::signal_semaphore(game, g_08D42008, 1);
 }
 
 GT_FUNCTION(0x08AF09E0u, func_08AF09E0, Word, (Game &game, u32 self, s32 width, s32 height, u32, u32, u32, u32, u32)) {
@@ -211,7 +212,7 @@ GT_FUNCTION(0x08AF0B78u, func_08AF0B78, Void, (Game &game, u32 channel, u32 buff
         if (signed_of(size - record->f24) < signed_of(wanted)) {
             do {
                 const u32 flag = 1u << (record->f8 & 31u);
-                call_address(game, 0x08C7AA10u, {globals->f53C, flag, 0x20u, 0u, 0u});
+                platform::wait_event_flag(game, globals->f53C, flag, 0x20u, 0u, 0u);
             } while (signed_of(record->f20 - record->f24) < signed_of(wanted));
         }
     }
@@ -227,12 +228,12 @@ GT_FUNCTION(0x08AF0B78u, func_08AF0B78, Void, (Game &game, u32 channel, u32 buff
             const Ptr<u8> source = buffer + done;
             done += chunk;
             if (buffer != 0u) gt_libc_memcpy(game, record->f1C + head, source, chunk);
-            call_address(game, 0x08C7AA20u, {globals->f538, 1u, 0u});
+            platform::wait_semaphore(game, globals->f538, 1, 0u);
             const u32 sum = record->f28 + chunk;
             const u32 size = record->f20;
             record->f24 += chunk;
             record->f28 = static_cast<u32>(remainder(signed_of(sum), signed_of(size)));
-            call_address(game, 0x08C7AA08u, {globals->f538, 1u});
+            platform::signal_semaphore(game, globals->f538, 1);
         } while (signed_of(done) < signed_of(count));
     }
     func_08AEFD48(game, record);
@@ -256,10 +257,10 @@ GT_FUNCTION(0x08AF0E20u, func_08AF0E20, DoubleWord, (Game &game, u32 self, u32, 
     u32 low = 0xFFFFFFFFu;
     u32 high = 0xFFFFFFFFu;
     if (found != 0u) {
-        call_address(game, 0x08C7AA20u, {g_08D42008, 1u, 0u});
+        platform::wait_semaphore(game, g_08D42008, 1, 0u);
         high = found->f34;
         low = found->f30;
-        call_address(game, 0x08C7AA08u, {g_08D42008, 1u});
+        platform::signal_semaphore(game, g_08D42008, 1);
     }
     return pair(low, high);
 }

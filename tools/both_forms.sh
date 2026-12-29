@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # both_forms.sh [--sabotage] [ROUTE...]: plays routes with the game's structs in their checked form (build/) and in the plain one
 # (build-plain/: a field is a plain member, `-DGT_PLAIN_MEMORY=ON`) and compares what each leaves: the memory every 1500 vblanks, a picture every
-# 120 frames, the files it read and what it saved. When a route differs the checked form plays it once more, so that what is not repeatable shows as
+# 120 frames, the files it read, what it saved and the calls to the system of the PSP, in their order. When a route differs the checked form plays it once more, so that what is not repeatable shows as
 # that and not as a difference of the plain form. --sabotage gives the plain form the same script with its first press half a second later: it must be told apart.
 # The plain form keeps the local variables of the functions in this program's own stack, so the emulated stacks are left out of its comparison
 # (tools/compare_memory.py); everything else in the memory has to be equal.
@@ -11,6 +11,7 @@
 # byte of the environment (GT_FRAME_PATTERN=0x5A), so a variable that the game reads before it writes it has one value in both forms and any difference
 # left is a mistake of ours. Without it such a variable differs by itself: last bits of a coordinate, the unused half of a word.
 # GT_FORMS_JOBS=N runs at once (6) and GT_FORMS_SECONDS=N for each (1200): with more runs than cores each one needs longer.
+# GT_FORMS_CALLS=N calls to the system are written (40 million). A run that makes more counts as different, and says so.
 # Both builds must be there. Not a real-time gate: the runs are uncapped and their clock is fixed. Exit 1 if anything differs, 3 if a run did not reach its end.
 set -u
 cd "$(dirname "$0")/.." || exit 2
@@ -18,6 +19,7 @@ late=0
 [ "${1:-}" = --sabotage ] && { late=30; shift; }
 routes=("$@"); [ ${#routes[@]} -eq 0 ] && routes=(race garage save_garage)
 seconds=${GT_FORMS_SECONDS:-1200}
+calls=${GT_FORMS_CALLS:-40000000}  # a route makes 10 to 13 million calls to the system
 native=${GT_FORMS_PLAIN:-build-plain}; checked=${GT_FORMS_CHECKED:-build}
 for b in "$checked" "$native"; do [ -x $b/gt_native ] || { echo "$b/gt_native is not there: build both forms first"; exit 2; }; done
 grep -q '^GT_PLAIN_MEMORY:BOOL=ON' $native/CMakeCache.txt || { echo "$native is not the plain form"; exit 2; }
@@ -32,12 +34,12 @@ play() { # NAME BUILD LATE ROUTE: the first press of the script LATE vblanks lat
     case $4 in save_*) cp -rL game_files/UCES01245-GAMEDAT "$d/save/" ;; esac
     GT_SAVEDATA_DIR=$d/save GT_FIXED_CLOCK=1262304000 GT_IO_LOG=1 GT_PAD_LOG=1 GT_FRAME_DUMP=$d/frames GT_FRAME_EVERY=120 \
         GT_RAM_DUMP=$d/ram:$(seq -s, 3000 1500 27000) LCS_UNCAPPED=1 GT_PAD_EXIT_AFTER=1800 GT_PAD_FILE=$d/script.pad \
-        systemd-run --user --scope --quiet --slice=gt-heavy.slice -- timeout $((seconds + 100)) "$2/gt_native" --max-seconds "$seconds" --decomp on > "$d/log" 2>&1
+        systemd-run --user --scope --quiet --slice=gt-heavy.slice -- timeout $((seconds + 100)) "$2/gt_native" --max-seconds "$seconds" --trace "$d/trace" --trace-limit "$calls" --decomp on > "$d/log" 2>&1
     echo "$? $(grep -ac '\[pad\] script done' "$d/log")" > "$d/end"
 }
 
 differ() { # ROUTE NAME: what differs from the first run of the checked form
-    local a=$out/first.$1 b=$out/$2.$1 f what
+    local a=$out/first.$1 b=$out/$2.$1 f what n
     { (cd "$a" && find ram frames save -type f) ; (cd "$b" && find ram frames save -type f); } 2> /dev/null | sort -u | while read -r f; do
         cmp -s "$a/$f" "$b/$f" && continue
         case $2:$f in plain:ram/ram_*.bin)
@@ -48,6 +50,11 @@ differ() { # ROUTE NAME: what differs from the first run of the checked form
         echo "$f"
     done
     diff <(grep -a '\[io\]' "$a/log") <(grep -a '\[io\]' "$b/log") > /dev/null || echo "the files it read"
+    for f in "$a" "$b"; do
+        what=$(sed -n 's/^Traced \([0-9]*\) import calls.*/\1/p' "$f/log"); n=$(wc -l < "$f/trace")
+        [ "$n" = "$what" ] || echo "${f##*/}: only $n of its ${what:-?} calls to the system were written (GT_FORMS_CALLS=$calls)"
+    done
+    what=$(cmp "$a/trace" "$b/trace" 2>&1) || echo "the calls to the system: ${what##*, }"
 }
 
 running() { jobs -rp | wc -l; }
@@ -82,7 +89,8 @@ for route in "${routes[@]}"; do
         echo "$route: $files files, $(wc -l < "$out/second.$route/differ") differ between two runs of the checked form, $(wc -l < "$out/plain.$route/differ") in the plain one"
         cat "$out/second.$route/differ" "$out/plain.$route/differ" | head -n 6 | sed 's/^/    /'
     else
-        echo "$route: $files files, the same"
+        echo "$route: $files files and $(wc -l < "$out/first.$route/trace") calls to the system, the same"
+        rm -f "$out"/{first,plain}."$route"/trace  # about 250 MB each
     fi
 done
 [ $all = 1 ] || { echo "both forms: NOT COMPARED, a run did not reach its end"; exit 3; }

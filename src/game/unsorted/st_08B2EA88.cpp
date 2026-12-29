@@ -6,6 +6,7 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/network.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -97,13 +98,13 @@ GT_FUNCTION(0x08B2F854u, func_08B2F854, Word, (Game &game, Ptr<Object_08B2F44C> 
     return entry;
 }
 
-// 1 when the id at object + 0xC is not negative and sceNetAdhocMatchingSelectTarget (0x08C7AE80) with it and the three arguments is not
+// 1 when the id at object + 0xC is not negative and sceNetAdhocMatchingSelectTarget (platform::net_adhoc_matching_select_target) with it and the three arguments is not
 // negative either, else 0.
 GT_FUNCTION(0x08B2FE44u, func_08B2FE44, Word, (Game &game, Ptr<Object_08B2F44C> a0, u32 target, u32 option_bytes, u32 option)) {
     GT_FRAME(0x10u);
     const u32 id = a0->fC;
     bool valid = false;
-    if (signed_of(id) >= 0) valid = signed_of(call_address(game, 0x08C7AE80u, {id, target, option_bytes, option}).v0) >= 0;
+    if (signed_of(id) >= 0) valid = platform::net_adhoc_matching_select_target(game, id, target, option_bytes, option) >= 0;
     return valid ? 1u : 0u;
 }
 

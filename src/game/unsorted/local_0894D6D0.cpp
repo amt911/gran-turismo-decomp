@@ -212,7 +212,10 @@ GT_FUNCTION(0x08A6A40Cu, func_08A6A40C, Void, (Game &game, u32 result, Ptr<Objec
         if (is_letter(character) || character - 0x30u < 10u || character == 0x5Fu) {
             append(character);
         } else {
-            if (character == 0x27u) append(0x5Cu);
+            if (character == 0x27u) {
+                append(0x5Cu);
+                character = static_cast<u32>(static_cast<s32>(static_cast<s8>(*Ptr<u8>{text})));  // read again, as the original
+            }
             quoted = true;
             append(character);
         }

@@ -13,6 +13,7 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/network.hpp"
 
 
 namespace gt::game {
@@ -90,11 +91,11 @@ GT_FUNCTION(0x08B30110u, func_08B30110, Void, (Game &game, Ptr<Object_08B2F44C> 
     const u32 handle = self->fC;
     if (static_cast<s32>(handle) < 0) return;
     GT_FRAME(0x20u);
-    call_address(game, 0x08C7AE78u, {handle});
+    platform::net_adhoc_matching_stop(game, handle);
     const u32 first = func_08B2E0B0(game);
     const u32 thread = func_08B35214(game);
     gt_libc_page_heap_heap_lock(game, thread);
-    call_address(game, 0x08C7AEB8u, {self->fC});
+    platform::net_adhoc_matching_delete(game, self->fC);
     if (self->f964C.f0 == 0u) {
         self->f964C.f0 = func_08B2F17C(game, 0x4C00u, 0u);
         func_08B35238(game, 0u);

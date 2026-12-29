@@ -671,8 +671,8 @@ GT_FUNCTION(0x08C221B0u, func_08C221B0, Void, (Game &game, Ptr<Object_08A61838> 
         report_null(list);
         call_pointer(game, method(list, 0x84u), {out, list, index});
     };
-    const auto assign = [&](u32 target, Ptr<u32> holder) {
-        call_pointer(game, method(target, 0xC4u), {target, holder});
+    const auto assign = [&](u32 setter, u32 target, Ptr<u32> holder) {  // setter = the target's method 0xC4, read before the value is made
+        call_pointer(game, setter, {target, holder});
         destroy(holder);
     };
 
@@ -700,13 +700,15 @@ GT_FUNCTION(0x08C221B0u, func_08C221B0, Void, (Game &game, Ptr<Object_08A61838> 
         for (s32 i = 0; i < last; ++i) {
             const u32 target = target_at(i);
             if (target == 0u) continue;
+            const u32 setter = method(target, 0xC4u);
             element(address_of(local_18), static_cast<u32>(i));
-            assign(target, &local_18);
+            assign(setter, target, &local_18);
         }
         u32 target = last_slot->f0;
         if (target != 0u && self->fC == 0u) {
+            const u32 setter = method(target, 0xC4u);
             element(address_of(local_14), static_cast<u32>(last));
-            assign(target, &local_14);
+            assign(setter, target, &local_14);
         } else if (target != 0u) {
             const s32 rest = total - last;
             GT_LOCAL(u32, item, 0x10u);
@@ -719,27 +721,30 @@ GT_FUNCTION(0x08C221B0u, func_08C221B0, Void, (Game &game, Ptr<Object_08A61838> 
             }
             target = last_slot->f0;
             report_null(target);
-            assign(target, &made);
+            assign(method(target, 0xC4u), target, &made);
         }
     } else {
         for (s32 i = 0; i < total; ++i) {
             const u32 target = target_at(i);
             if (target == 0u) continue;
+            const u32 setter = method(target, 0xC4u);
             element(address_of(local_C), static_cast<u32>(i));
-            assign(target, &local_C);
+            assign(setter, target, &local_C);
         }
         for (s32 i = total; i < last; ++i) {
             const u32 target = target_at(i);
             if (target == 0u) continue;
+            const u32 setter = method(target, 0xC4u);
             func_08A76AA0(game, address_of(local_8));
-            assign(target, &local_8);
+            assign(setter, target, &local_8);
         }
         const u32 target = last_slot->f0;
         if (target != 0u) {
             const bool takes_rest = self->fC != 0u;
             const u32 holder = frame.at(takes_rest ? 0u : 4u);
+            const u32 setter = method(target, 0xC4u);
             call_address(game, takes_rest ? 0x08A98A70u : 0x08A76AA0u, {holder});
-            assign(target, holder);
+            assign(setter, target, holder);
         }
     }
     func_08A61584(game, thread, pointer_cast<Object_08A61584_1>(&value));

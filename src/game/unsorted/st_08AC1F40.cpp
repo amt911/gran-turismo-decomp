@@ -13,6 +13,7 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -61,7 +62,7 @@ GT_FUNCTION(0x08AC2EECu, func_08AC2EEC, Word, (Game &game, Ptr<Object_08AC2EEC> 
     return result;
 }
 
-// Pumps up to `count` entries of the stream *self through 0x08C7A858, advancing the cursor at self+8 each time.
+// Pumps up to `count` entries of the stream *self through platform::dread, advancing the cursor at self+8 each time.
 // A negative stream or a non-positive answer gives 0; exhausting the count (or a non-positive count) gives 1.
 GT_FUNCTION(0x08AC3570u, func_08AC3570, Word, (Game &game, Ptr<Object_08AC2D10> self, u32 count)) {
     GT_FRAME(0x170u);
@@ -75,10 +76,10 @@ GT_FUNCTION(0x08AC3570u, func_08AC3570, Word, (Game &game, Ptr<Object_08AC2D10> 
     }
     u32 done = 0u;
     for (;;) {
-        const u32 answer = call_address(game, 0x08C7A858u, {self->f0, frame.at(0u)}).v0;
+        const s32 answer = platform::dread(game, self->f0, frame.at(0u));
         self->f8 += 1u;
         ++done;
-        if (signed_of(answer) <= 0) {
+        if (answer <= 0) {
             return 0u;
         }
         if (done == count) {

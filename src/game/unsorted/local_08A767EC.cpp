@@ -14,6 +14,8 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/threads.hpp"
 
 
 namespace gt::game {
@@ -49,14 +51,14 @@ GT_FUNCTION(0x08A767ECu, func_08A767EC, Word, (Game &game, Ptr<Object_08A62908_1
 }
 
 // Looks up the current thread's record (key at +0x37C of $k0's object) in the 32-bucket table 0x08D72D1C and returns its
-// +4 word; with no context or no record it reports through 0x08C7A960 and returns the global 0x08CE0E60.
+// +4 word; with no context or no record it reports through platform::print and returns the global 0x08CE0E60.
 GT_FUNCTION(0x08B79E68u, func_08B79E68, Word, (Game &game)) {
     const Ptr<Object_08B79E68_kernel> kernel = thread_block(game);
     GT_FRAME(0x10u);
     const Ptr<Object_08B79E68_thread> thread = kernel != 0u ? Ptr<Object_08B79E68_thread>(kernel->f4) : nullptr;
     u32 message = text_08CB5E9C;
     if (thread != 0u) {
-        const u32 token = call_address(game, 0x08C7A888u, {}).v0;
+        const u32 token = platform::cpu_suspend_intr(game);
         const u32 key = thread->f37C;
         const u32 offset = static_cast<u32>(signed_of(key) % 32) * 4u;
         Ptr<Object_08B79E68_chain> chain = &g_08D72D1C;
@@ -64,15 +66,15 @@ GT_FUNCTION(0x08B79E68u, func_08B79E68, Word, (Game &game)) {
             const Ptr<Object_08B79E68_entry> entry = chain + offset;
             if (entry->f84 == key) {
                 const u32 record = entry->f4;
-                (void)call_address(game, 0x08C7A8A8u, {token});
+                platform::cpu_resume_intr(game, token);
                 return record;
             }
             chain = chain->f0;
         } while (chain != 0u);
-        (void)call_address(game, 0x08C7A8A8u, {token});
+        platform::cpu_resume_intr(game, token);
         message = text_08CB5EBC;
     }
-    (void)call_address(game, 0x08C7A960u, {message, text_08C96E90});
+    platform::print(game, message);
     return g_08CE0E60;
 }
 

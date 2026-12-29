@@ -10,6 +10,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
 
 
 namespace gt::game {
@@ -76,23 +77,23 @@ GT_FUNCTION(0x08B4F82Cu, func_08B4F82C, Word, (Game &game, Ptr<Vector4> object, 
 }
 
 // Turns `code` into an answer (0, 1 and 2 go through their own library call, others are the answer themselves).
-// A non-negative answer is passed to 0x08C7A840 and its result returned; a negative one gives -9.
+// A non-negative answer is passed to platform::close and its result returned; a negative one gives -9.
 GT_FUNCTION(0x08B77954u, func_08B77954, Word, (Game &game, u32 code)) {
     GT_FRAME(0x10u);
     u32 answer = code;
     // On code 1 the second argument of both calls is the caller's own, which stays in its register.
     if (code == 1u) {
-        answer = call_address(game, 0x08C7A918u, {code}).v0;
+        answer = platform::standard_output(game);
         if (static_cast<s32>(answer) < 0) return 0xFFFFFFF7u;
-        return call_address(game, 0x08C7A840u, {answer}).v0;
+        return platform::close(game, answer);
     }
     if (code == 0u) {
-        answer = call_address(game, 0x08C7A910u, {code, 0x2u}).v0;
+        answer = platform::standard_input(game);
     } else if (code == 2u) {
-        answer = call_address(game, 0x08C7A920u, {code, 0x2u}).v0;
+        answer = platform::standard_error(game);
     }
     if (static_cast<s32>(answer) < 0) return 0xFFFFFFF7u;
-    return call_address(game, 0x08C7A840u, {answer, 0x2u}).v0;
+    return platform::close(game, answer);
 }
 
 } // namespace gt::game

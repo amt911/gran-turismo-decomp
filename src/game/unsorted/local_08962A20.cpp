@@ -13,6 +13,7 @@
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 
 
 namespace gt::game {
@@ -72,12 +73,10 @@ GT_FUNCTION(0x08AD71F8u, func_08AD71F8, Word, (Game &game, Ptr<Object_08AD71F8> 
 // Pushes a request of seven words (and a zero eighth) into the ring of 32-byte entries of the global at 0x08D41AD0, under two semaphores,
 // then advances the write index, counts it and signals.
 GT_FUNCTION(0x08AEED10u, func_08AEED10, Void, (Game &game, u32 first, u32 second, Ptr<u8> third, u32 fourth, u32 fifth, Ptr<Object_0880D054_2> sixth, u32 seventh)) {
-    constexpr u32 wait_semaphore = 0x08C7AA20u;
-    constexpr u32 signal_semaphore = 0x08C7AA08u;
     constexpr Ptr<Object_08AEED10_queue> queue = pointer_cast<Object_08AEED10_queue>(&g_08D41AD0);
     GT_FRAME(0x30u);
-    call_address(game, wait_semaphore, {queue->f4F4, 1u, 0u});
-    call_address(game, wait_semaphore, {queue->f4F8, 1u, 0u});
+    platform::wait_semaphore(game, queue->f4F4, 1, 0u);
+    platform::wait_semaphore(game, queue->f4F8, 1, 0u);
     const Ptr<Object_08AEED10_entry> entry = queue->f500 + (queue->f508 << 5);
     entry->f0 = first;
     entry->f4 = second;
@@ -97,8 +96,8 @@ GT_FUNCTION(0x08AEED10u, func_08AEED10, Void, (Game &game, u32 first, u32 second
     const u32 semaphore = queue->f4F8;
     queue->f510 = counter;
     queue->f508 = static_cast<u32>(remainder(next_index, length));
-    call_address(game, signal_semaphore, {semaphore, 1u});
-    call_address(game, signal_semaphore, {queue->f4F0, 1u});
+    platform::signal_semaphore(game, semaphore, 1);
+    platform::signal_semaphore(game, queue->f4F0, 1);
 }
 
 } // namespace gt::game

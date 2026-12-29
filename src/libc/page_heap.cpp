@@ -7,6 +7,8 @@
 #include "gt/types/08B3.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/memory.hpp"
+#include "gt/platform/threads.hpp"
 
 
 namespace gt::game {
@@ -15,12 +17,6 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kLockMutex = 0x08C7A8B0u;     // sceKernelLockMutex(id, count, timeout) (import stub)
-constexpr u32 kUnlockMutex = 0x08C7A898u;   // sceKernelUnlockMutex(id, count) (import stub)
-constexpr u32 kFreeBlock = 0x08C7A938u;     // frees a kernel block by id (import stub)
-constexpr u32 kBlockHeadAddr = 0x08C7A950u; // (id, void **out) (import stub)
-constexpr u32 kSuspendIntr = 0x08C7A888u;   // () -> state (import stub)
-constexpr u32 kResumeIntr = 0x08C7A8A8u;    // (state) (import stub)
 constexpr u32 kTableBlockName = text_08CB550C; // "PDI:UBLOCK"
 
 constexpr u32 kHeap = data_08D692A0;        // the heap state
@@ -72,14 +68,14 @@ void copy_entry(Game &game, u32 to, u32 from) {
 
 } // namespace
 
-// heap_lock(mutex): sceKernelLockMutex(mutex, 1, NULL) — a jump to the import.
+// heap_lock(mutex): sceKernelLockLwMutex(mutex, 1, NULL) — a jump to the import.
 GT_FUNCTION(0x08B344E0u, gt_libc_page_heap_heap_lock, Word, (Game &game, u32 mutex)) {
-    return call_address(game, kLockMutex, {mutex, 1u, 0u}).v0;
+    return platform::lock_lw_mutex(game, mutex, 1, 0u);
 }
 
-// heap_unlock(mutex): sceKernelUnlockMutex(mutex, 1).
+// heap_unlock(mutex): sceKernelUnlockLwMutex(mutex, 1).
 GT_FUNCTION(0x08B3457Cu, gt_libc_page_heap_heap_unlock, Word, (Game &game, u32 mutex)) {
-    return call_address(game, kUnlockMutex, {mutex, 1u}).v0;
+    return platform::unlock_lw_mutex(game, mutex, 1);
 }
 
 // size_class(size): sizes up to 0x68 in classes of 4 bytes; up to 0x7FF, the first class whose slot
@@ -166,7 +162,7 @@ GT_FUNCTION(0x08B34E44u, gt_libc_page_heap_release_page, Void, (Game &game, Ptr<
     if (static_cast<s32>(cls) < static_cast<s32>(kSmallClasses)) {
         put(game, kHeap + kPageCount + cls * 4u, word(game, kHeap + kPageCount + cls * 4u) - 1u);
     }
-    (void)call_address(game, kFreeBlock, {page->fC});
+    platform::free_memory_block(game, page->fC);
     const Ptr<Object_08B34E44_2> prev = page->f4;
     page->fC = 0u;
     page->f10 = 0u;
@@ -214,7 +210,7 @@ GT_FUNCTION(0x08B34E44u, gt_libc_page_heap_release_page, Void, (Game &game, Ptr<
         else heap->f0 = block_next;
         if (block_next != 0u) block_next->f0 = block_prev;
         frame.close();
-        call_address(game, kFreeBlock, {block->fC});
+        platform::free_memory_block(game, block->fC);
     }
 }
 
@@ -242,7 +238,7 @@ GT_FUNCTION(0x08B350C8u, gt_libc_page_heap_remove_page_entry, Void, (Game &game,
     if (prev != 0u) prev->f4 = 0u;
     else heap->f168 = 0u;
     heap->f16C = prev;
-    call_address(game, kFreeBlock, {table->f8});
+    platform::free_memory_block(game, table->f8);
 }
 
 // insert_page(heap, table, position, const entry *) -> 1, or 0 when a kernel block can't be had.
@@ -255,7 +251,7 @@ GT_FUNCTION(0x08B356C8u, gt_libc_page_heap_insert_page, Word, (Game &game, Ptr<O
         if (id <= 0) return 0u;
         const u32 head = frame.at(0u);
         put(game, head, 0u);
-        (void)call_address(game, kBlockHeadAddr, {static_cast<u32>(id), head});
+        platform::get_memory_block_address(game, static_cast<u32>(id), head);
         (void)gt_libc_memset(game, word(game, head), 0u, 0x1000u);
         put(game, word(game, head) + kTableBlock, static_cast<u32>(id));
         table = word(game, head);
@@ -290,14 +286,14 @@ GT_FUNCTION(0x08B356C8u, gt_libc_page_heap_insert_page, Word, (Game &game, Ptr<O
 // the allocating call with interrupts suspended.
 GT_FUNCTION(0x08B3564Cu, gt_libc_page_heap_alloc_block, Word, (Game &game, u32 name, u32 type, u32 size, u32 addr)) {
     GT_FRAME(0x30u);
-    const u32 state = call_address(game, kSuspendIntr, {}).v0;
+    const u32 state = platform::cpu_suspend_intr(game);
     GT_LOCAL(Object_08B35598, args, 0u);
     args.f0 = name;
     args.f4 = type;
     args.f8 = size;
     args.fC = addr;
     const u32 id = func_08B35598(game, &args);
-    (void)call_address(game, kResumeIntr, {state});
+    platform::cpu_resume_intr(game, state);
     return id;
 }
 

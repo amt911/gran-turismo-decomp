@@ -3,6 +3,7 @@
 #include "gt/globals/08D74.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -129,7 +130,7 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08B83234_r2223;
 
-// Forwards a0..t1 to 0x08C7B090(0x08D74100, a0..t1, 0x80420000) when the module at 0x08D740F8 is up and returns its
+// Forwards a0..t1 to platform::sas_set_adsr_mode(0x08D74100, a0..t1, 0x80420000) when the module at 0x08D740F8 is up and returns its
 // answer; otherwise returns the error 0x80420100.
 GT_FUNCTION(0x08B84164u, func_08B84164, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
     const u32 arg0 = a0, arg1 = a1, arg2 = a2, arg3 = a3;
@@ -139,7 +140,7 @@ GT_FUNCTION(0x08B84164u, func_08B84164, Word, (Game &game, u32 a0, u32 a1, u32 a
     u32 result = 0x80420100u;
     if (g_08D740F8 != 0u) {
           // what an empty callee hands back
-        result = call_address(game, 0x08C7B090u, {data_08D74100, arg0, arg1, arg2, arg3, arg4, arg5, 0x80420000u}).v0;
+        result = platform::sas_set_adsr_mode(game, data_08D74100, arg0, arg1, arg2, arg3, arg4, arg5);
     }
     return result;
 }

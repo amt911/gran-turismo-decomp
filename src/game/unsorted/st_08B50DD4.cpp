@@ -9,6 +9,7 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -29,16 +30,16 @@ GT_FUNCTION(0x08B5209Cu, func_08B5209C, Word, (Game &game, u32 phase, u32 priori
     return 0xFFFFu;
 }
 
-// Records 0x08C7A888's answer at 0x08D6E12C and handles slot a2 of the list at owner (a0) + 0xC: an empty slot calls
+// Records platform::cpu_suspend_intr's answer at 0x08D6E12C and handles slot a2 of the list at owner (a0) + 0xC: an empty slot calls
 // 0x08B6085C(a1 + 4, 1) and stores a1, a filled slot with a non-null a1 calls the vtable slot +4 of a1; then
-// 0x08C7A8A8(stored answer).
+// platform::cpu_resume_intr(stored answer).
 GT_FUNCTION(0x08B5C2F8u, func_08B5C2F8, Void, (Game &game, Ptr<Object_08B5C2F8> a0, Ptr<Object_08B5C2F8_1> a1, u32 a2)) {
     const Ptr<Object_08B5C2F8> owner = a0;
     const Ptr<Object_08B5C2F8_1> handle = a1;
     const u32 index = a2 * 4u;
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
-    g_08D6E12C = call_address(game, 0x08C7A888u, {a0, a1, a2}).v0;
+    g_08D6E12C = platform::cpu_suspend_intr(game);
     const Ptr<u32> slot = owner->fC + index;
     if (*slot == 0u) {
         func_08B6085C(game, address_of(handle->f4), 1u);
@@ -47,7 +48,7 @@ GT_FUNCTION(0x08B5C2F8u, func_08B5C2F8, Void, (Game &game, Ptr<Object_08B5C2F8> 
     } else if (handle != 0u) {
         call_virtual(game, handle, 4u, {handle});
     }
-    call_address(game, 0x08C7A8A8u, {g_08D6E12C});
+    platform::cpu_resume_intr(game, g_08D6E12C);
 }
 
 // Inserts element a2 into the container a0 at the slot index 0x08B5C2B0(a1) gives: grows the two arrays when the index is

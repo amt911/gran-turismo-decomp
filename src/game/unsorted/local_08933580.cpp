@@ -18,6 +18,7 @@
 #include "gt/functions/08BE.hpp"
 #include "gt/functions/08C6.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
 #include "gt/vfpu.hpp"
 
 
@@ -90,10 +91,10 @@ GT_FUNCTION(0x08AAB9D8u, func_08AAB9D8, Word, (Game &game, u32 self, float scale
     return self;
 }
 
-// An initializer: 0x08C7ACD8(), 0x08B2EE2C(0x08CFFCB8), then frees what 0x08B2B6F4(0x08CFFCF4) gives.
+// An initializer: platform::mp3_term_resource(), 0x08B2EE2C(0x08CFFCB8), then frees what 0x08B2B6F4(0x08CFFCF4) gives.
 GT_FUNCTION(0x08AC4658u, func_08AC4658, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    call_address(game, 0x08C7ACD8u, {});
+    platform::mp3_term_resource(game);
     func_08B2EE2C(game, &g_08CFFCB8);
     const u32 found = func_08B2B6F4(game, pointer_cast<Object_08AD68C8>(&g_08CFFCF4));
     frame.close();

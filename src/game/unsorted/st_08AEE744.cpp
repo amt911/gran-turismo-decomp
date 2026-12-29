@@ -16,6 +16,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -39,19 +40,19 @@ GT_FUNCTION(0x08AEE744u, func_08AEE744, Void, (Game &game, Ptr<Object_08838DA8_1
             if (func_08AEE608(game) == 0u) return;
         }
         const u32 flags = state->f534;
-        const s32 handle = signed_of(call_address(game, 0x08C7A870u, {path, flags | 1u, 0u}).v0);
+        const s32 handle = platform::open(game, path, flags | 1u, 0);
         s32 answer = handle;
         if (handle >= 0) {
             // Seek to the end for the size, then back to the start.
-            const s32 size = signed_of(call_address(game, 0x08C7A880u, {static_cast<u32>(handle), 0u, 0u, 0u, 2u}).v0);
+            const s32 size = signed_of(static_cast<u32>(platform::lseek(game, handle, 0u, 2)));
             *size_out = static_cast<u32>(size);
             if (size < 0) {
-                call_address(game, 0x08C7A840u, {static_cast<u32>(handle)});
+                platform::close(game, handle);
                 answer = signed_of(*size_out);
             } else {
-                const s32 position = signed_of(call_address(game, 0x08C7A880u, {static_cast<u32>(handle), 0u, 0u, 0u, 0u}).v0);
+                const s32 position = signed_of(static_cast<u32>(platform::lseek(game, handle, 0u, 0)));
                 if (position < 0) {
-                    call_address(game, 0x08C7A840u, {static_cast<u32>(handle)});
+                    platform::close(game, handle);
                     answer = position;
                 }
             }

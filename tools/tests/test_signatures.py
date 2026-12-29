@@ -299,7 +299,7 @@ def test_the_committed_table_is_what_the_asm_gives(capsys, monkeypatch):
 
 def test_a_function_that_jumps_to_an_import_hands_on_what_the_import_reads():
     lock = {A: flow([0x24050001, j(B), addu(A2, ZERO, ZERO)], A)}  # li a1, 1; j the stub; a2 = 0
-    imports = read_imports(f"# a comment\n{B:08X}\t07\tint\tsceKernelLockLwMutex\tprototype\n")
+    imports = read_imports(f"# a comment\n{B:08X}\tKernel_Library\tBEA46419\tsceKernelLockLwMutex\tsha1\tthreads\ts32\tu32 mutex, s32 count, u32 timeout\tlock_lw_mutex\n")
     assert imports == {B: 1 << 4 | 1 << 5 | 1 << 6}
     assert solve(lock, imports=imports)[0][A] == 1 << 4
     assert solve(lock)[0].get(A, 0) == 0
@@ -348,7 +348,8 @@ def test_a_caller_that_leaves_an_argument_of_an_import_unset_is_no_error():
 
 
 def test_an_import_that_returns_nothing_leaves_the_caller_without_a_result():
-    assert without_result(f"{B:08X}\t01\tvoid\tsceKernelCpuResumeIntr\tprototype\n{C:08X}\t01\tint\tsceIoClose\tprototype\n") == {B}
+    assert without_result(f"{B:08X}\tKernel_Library\t5F10D406\tsceKernelCpuResumeIntr\tsha1\tthreads\tvoid\tu32 state\tcpu_resume_intr\n"
+                          f"{C:08X}\tIoFileMgrForUser\t810C4BC3\tsceIoClose\tsha1\tfiles\ts32\ts32 file\tclose\n") == {B}
     ends = {A: flow([j(B), NOP], A)}
     assert left_unset(ends, {A}, {B: 0})[A] == V0 | V1 | F0 and left_unset(ends, {A}).get(A, 0) == 0
 

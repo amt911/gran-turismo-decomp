@@ -9,6 +9,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -166,23 +167,23 @@ GT_FUNCTION(0x08AEB3BCu, func_08AEB3BC, Void, (Game &game)) {
     func_08AEFF5C(game);
     func_08AEE490(game);
     func_08B82FFC(game);
-    call_address(game, 0x08C7AA38u, {kBase + 0x10u});
+    platform::delete_lw_mutex(game, kBase + 0x10u);
     const s32 handle = signed_of(word(game, kBase + 0xCu));
     if (handle >= 0) {
-        call_address(game, 0x08C7A9E0u, {static_cast<u32>(handle)});
+        platform::delete_semaphore(game, handle);
         put(game, kBase + 0xCu, 0xFFFFFFFFu);
     }
     gt_libc_memset(game, kBase, 0u, 0x568u);
 }
 
-// Calls 0x08C7A8B0(0x08D41AE0, 1, 0).
+// Calls platform::lock_lw_mutex(0x08D41AE0, 1, 0).
 GT_FUNCTION(0x08AEB7BCu, func_08AEB7BC, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7A8B0u, {data_08D41AE0, 1u, 0u}).v0;
+    return platform::lock_lw_mutex(game, data_08D41AE0, 1, 0u);
 }
 
 // (record, handle, name, value, count, t1, t2): fills the task record, allocates its buffer (count*8 + 0x40 through 0x08AD84B4), creates
-// the thread 0x08C7AA18 and starts it with 0x08C7A9D0(thread, 0x28, record); answers 1 when started, else reports and cleans up.
+// the thread platform::create_thread and starts it with platform::start_thread(thread, 0x28, record); answers 1 when started, else reports and cleans up.
 GT_FUNCTION(0x08AEBB0Cu, func_08AEBB0C, Word,
             (Game &game, Ptr<Object_08AEBB0C> record, u32 handle_in, u32 name, u32 value_a3, u32 count, u32 value_t1, u32 value_t2)) {
     GT_FRAME(0x10u);
@@ -202,12 +203,12 @@ GT_FUNCTION(0x08AEBB0Cu, func_08AEBB0C, Word,
     record->f20 = buffer;
     if (buffer != 0u) {
         record->f24 = (buffer + 0x3Fu) & ~0x3Fu;
-        const u32 thread = call_address(game, 0x08C7AA18u, {text_08C91FC8, 0x08AEBD10u, name, g_08D41B64, 0u, 0u}).v0;
+        const s32 thread = platform::create_thread(game, text_08C91FC8, 0x08AEBD10u, name, g_08D41B64, 0u, 0u);
         record->fC = thread;
-        if (signed_of(thread) < 0) {
+        if (thread < 0) {
             report(0x43Au, text_08C91FF4);
         } else {
-            if (call_address(game, 0x08C7A9D0u, {thread, 0x28u, record}).v0 == 0u) {
+            if (platform::start_thread(game, thread, 0x28, record) == 0) {
                 record->f0 = 1u;
                 return 1u;
             }
@@ -223,7 +224,7 @@ GT_FUNCTION(0x08AEBB0Cu, func_08AEBB0C, Word,
     }
     const u32 thread = record->fC;
     if (signed_of(thread) >= 0) {
-        call_address(game, 0x08C7AAA0u, {thread});
+        platform::delete_thread(game, thread);
         record->fC = 0xFFFFFFFFu;
     }
     return 0u;

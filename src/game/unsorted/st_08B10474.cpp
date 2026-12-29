@@ -15,6 +15,8 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/modules.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -152,11 +154,11 @@ GT_FUNCTION(0x08B11EA0u, func_08B11EA0, Word, (Game &game, Ptr<Object_08B0CE24> 
     return copied;
 }
 
-// Runs 0x08C7B200 on the object (a0), then ends with 0x08B2EE2C on its member at +0x4D8.
+// Runs platform::preacc_049d3ece on the object (a0), then ends with 0x08B2EE2C on its member at +0x4D8.
 GT_FUNCTION(0x08B120E0u, func_08B120E0, Word, (Game &game, Ptr<Object_08B0CE24> object)) {
     {
         GT_FRAME(0x10u);
-        call_address(game, 0x08C7B200u, {object});
+        platform::preacc_049d3ece(game, {object});
     }
     return func_08B2EE2C(game, address_of(object->f4D8));
 }
@@ -189,7 +191,7 @@ GT_FUNCTION(0x08B1297Cu, func_08B1297C, Void, (Game &game, Ptr<Object_08B0CE24> 
     state->f0 = handle;
 }
 
-// Fills the 0x40-byte record (a0) from the status that 0x08C7A848 reads for the name (a1), keeps a2 and a3 in it and seals
+// Fills the 0x40-byte record (a0) from the status that platform::getstat reads for the name (a1), keeps a2 and a3 in it and seals
 // it with a byte-swapped table hash of its first 0x3C bytes. Returns 1, or 0 if the read failed.
 GT_FUNCTION(0x08B136A8u, func_08B136A8, Word, (Game &game, Ptr<Object_08B136A8> record, u32 name, u32 first_extra, u32 second_extra)) {
     GT_FRAME(0x100u);
@@ -202,7 +204,7 @@ GT_FUNCTION(0x08B136A8u, func_08B136A8, Word, (Game &game, Ptr<Object_08B136A8> 
     put8(game, buffer, 0u);
     const Ptr<Object_08B1262C> path = func_08B1262C(game, request);
     func_08B23A70(game, path, text_08CB4BD4);
-    if (signed_of(call_address(game, 0x08C7A848u, {word(game, request), status}).v0) < 0) {
+    if (platform::getstat(game, word(game, request), status) < 0) {
         return 0u;
     }
     gt_libc_memset(game, pointer_cast<u8>(record), 0u, 0x40u);

@@ -6,6 +6,7 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/network.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -89,7 +90,7 @@ GT_FUNCTION(0x08B30538u, func_08B30538, Word, (Game &game, Ptr<Object_08B2F44C> 
 }
 
 // Copies the 0x14-byte record at a1 (word to +4, 8 bytes to +8 through 0x08B7C830, the six bytes at +0xC to +0x10) into
-// a stack buffer, clears destination+8 and hands the buffer to 0x08C7AEE0 (a1 = byte 4, a2 = byte 5 of the record).
+// a stack buffer, clears destination+8 and hands the buffer to platform::net_adhocctl_join (a1 = byte 4, a2 = byte 5 of the record).
 // Returns 1 when that call's result is non-negative, else 0.
 GT_FUNCTION(0x08B3209Cu, func_08B3209C, Word, (Game &game, Ptr<Object_08B3209C> destination, Ptr<Object_08B3209C_1> record)) {
     GT_FRAME(0x30u);
@@ -111,12 +112,12 @@ GT_FUNCTION(0x08B3209Cu, func_08B3209C, Word, (Game &game, Ptr<Object_08B3209C> 
     put8(game, frame.at(0x14u), byte4);
     put8(game, frame.at(0x15u), byte5);
     put(game, frame.at(0x18u), 0u);
-    const u32 result = call_address(game, 0x08C7AEE0u, {address_of(local_0[0]), byte4, byte5}).v0;
+    const u32 result = platform::net_adhocctl_join(game, address_of(local_0[0]));
     return (result >> 31) ^ 1u;
 }
 
 // Virtual calls on the object: slot 0x60, and when that returns 0, slot 0x58. If either is non-zero and the flag at +4
-// is clear, sets the flag and runs 0x08C7AEC8; a negative result clears it again. Returns 1 only when that call's result
+// is clear, sets the flag and runs platform::net_adhocctl_scan; a negative result clears it again. Returns 1 only when that call's result
 // is non-negative and the flag was clear, else 0.
 GT_FUNCTION(0x08B325E0u, func_08B325E0, Word, (Game &game, Ptr<Object_08B325E0> object)) {
     GT_FRAME(0x10u);
@@ -125,7 +126,7 @@ GT_FUNCTION(0x08B325E0u, func_08B325E0, Word, (Game &game, Ptr<Object_08B325E0> 
     if (!go) go = call_virtual(game, object, 0x58u, {object, 2u}).v0 != 0u;
     if (go && object->f4 != 1u) {
         object->f4 = 1u;
-        const s32 status = signed_of(call_address(game, 0x08C7AEC8u, {object}).v0);
+        const s32 status = platform::net_adhocctl_scan(game);
         if (status >= 0) {
             result = 1u;
         } else {

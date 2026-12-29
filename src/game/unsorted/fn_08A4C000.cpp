@@ -20,6 +20,7 @@
 #include "gt/functions/08B9.hpp"
 #include "gt/functions/08C1.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/fonts.hpp"
 
 #include <bit>
 
@@ -580,8 +581,8 @@ GT_FUNCTION(0x08A4F73Cu, func_08A4F73C, Word, (Game &game, Ptr<Object_08A4F73C> 
 }
 
 // 0x08A4F784 (a0 = descriptor, a1 = command block, a2 = 16-bit selector): 0x08A4F5C0 answers a 48-bit key (v0 and v1), the
-// import 0x08C7ACB0 fills the record at frame+0x20, the descriptor's table of `count`-byte entries gets entry `key high` cleared,
-// 0x08C7ACA8 is issued, and the record's bytes are stored in the 8-byte slot `key high` of the descriptor's second table.
+// import platform::font_get_char_info fills the record at frame+0x20, the descriptor's table of `count`-byte entries gets entry `key high` cleared,
+// platform::font_get_char_glyph_image_clip is issued, and the record's bytes are stored in the 8-byte slot `key high` of the descriptor's second table.
 // v0 = the record's word at +0x30 (frame+0x50), v1 = the slot.
 GT_FUNCTION(0x08A4F784u, func_08A4F784, Void, (Game &game, Ptr<Object_08A4F76C> descriptor, u32 block, u32 selector)) {
     GT_FRAME(0x90u);
@@ -593,7 +594,7 @@ GT_FUNCTION(0x08A4F784u, func_08A4F784, Void, (Game &game, Ptr<Object_08A4F76C> 
     put(game, frame.at(0u), static_cast<u32>(key));
     put(game, frame.at(0x60u), static_cast<u32>(key));
     local_4 = key_tail;
-    call_address(game, 0x08C7ACB0u, {block, masked, frame.at(0x20u), static_cast<u32>(key)});
+    platform::font_get_char_info(game, block, masked, frame.at(0x20u));
 
     const u32 entries = descriptor->f8;
     const u32 entry_size = descriptor->f12;
@@ -612,7 +613,7 @@ GT_FUNCTION(0x08A4F784u, func_08A4F784, Void, (Game &game, Ptr<Object_08A4F76C> 
     gt_libc_memset(game, entry, 0u, entry_size);
     const u32 flags_after = descriptor->f4;
     const u32 kind_after = descriptor->f5;
-    call_address(game, 0x08C7ACA8u, {block, masked, frame.at(8u), 0u, 0u, flags_after, kind_after});
+    platform::font_get_char_glyph_image_clip(game, block, masked, frame.at(8u), 0, 0, flags_after, kind_after);
 
     const Ptr<Object_08A4F784_slot> slot = descriptor->fC + (index << 3);
     slot->f0 = word(game, frame.at(0x28u));
@@ -634,7 +635,7 @@ GT_FUNCTION(0x08A4FB80u, func_08A4FB80, Word, (Game &game, Ptr<Object_08A4F76C> 
     if (found == 0u) {
         return 0u;
     }
-    const u32 rejected = call_address(game, 0x08C7AC78u, {found, sp}).v0;
+    const u32 rejected = platform::font_get_font_info(game, found, sp);
     if (rejected != 0u) {
         return 0u;
     }

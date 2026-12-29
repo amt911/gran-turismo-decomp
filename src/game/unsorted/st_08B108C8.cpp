@@ -10,6 +10,7 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -140,7 +141,7 @@ GT_FUNCTION(0x08B144F0u, func_08B144F0, Word, (Game &game, Ptr<Object_08B0CE24> 
     put8(game, frame.at(0x12Cu), 0u);
     const Ptr<Object_08B1262C> save_path = func_08B1262C(game, path);
     func_08B23A70(game, save_path, text_08CB4BF4);
-    const u32 status = call_address(game, 0x08C7A848u, {word(game, frame.at(0x120u)), frame.at(0x48u)}).v0;
+    const u32 status = platform::getstat(game, word(game, frame.at(0x120u)), frame.at(0x48u));
     local_0.f0 = status;
     if (status != 0u) {
         return 0u;

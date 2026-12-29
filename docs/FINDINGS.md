@@ -4930,8 +4930,39 @@ argument arrives in one and goes on in it. While every function ran on the regis
 C++ parameters (2026-12-27) what was there is whatever some earlier call left. The random inputs and the synthetic cases put the arguments in the registers
 themselves, so they cannot see it. The first two only run when the music has no output channel of its own.
 `tools.call_audit` should have said it and said "0 findings": it looked for `void func_…(` and `call(rt, ctx, …)`, and since that day the functions start with
-`GT_FUNCTION(` and call with `call_address(game, …)`. It now reads both forms, and `config/import_arguments.tsv` has the arguments of 321 of the 329 system
+`GT_FUNCTION(` and call with `call_address(game, …)`. It now reads both forms, and `config/import_arguments.tsv` (since then `config/platform.tsv`) has the arguments of 321 of the 329 system
 functions (it had 144), so a call that passes less than its function reads is a finding by itself.
 Rule: a check that finds nothing must be seen finding something again after the code it reads changes its shape.
 
 Found: 2026-12-28 · tools/call_audit.py, src/game/unsorted/fn_08B80000.cpp
+
+It happened again on the same day: the calls of the system got names (`platform::close(game, file)`) and the audit went from its 3 known findings to 0. It reads the
+named calls now. The number of known findings is worth more than "no findings": write it down next to the check.
+
+---
+
+## A function that differs from the original "as before" is still wrong
+
+The random inputs of a rewrite answer SAME, NEW (only the new form differs) or BEFORE (the old form differs too). A rewrite only has to look at NEW, so 68 functions
+stayed with BEFORE for days. On 2026-12-28 each got its cause:
+
+| | |
+| --- | --- |
+| 22 | a result register that nobody reads (`v1` after a guard of the compiler, `v0` of a constructor) |
+| 12 | an argument that the callee does not read (`a2` of `08C0AF24`, `08C1984C`, `08C19A58`) |
+| 16 | only when a method called through a pointer is supposed to return nothing, and here its result is used |
+| 2 | data that would lie on top of itself or in the function's own frame (`088979C8`, `089F6F74`) |
+| 2 | the same today: corrected since (`089DBFC8`, `08AFD7B0`) |
+| 14 | a mistake of ours |
+
+**The fourteen mistakes**, all fixed:
+
+- `08B67C70` went on working with the mode word `08C96698` at -1, where the original returns at once. The game has 1 there, so it never happened.
+- `08B7721C` stored the head of a list after a call, and the original stores it before (the store is in the delay slot of the `jal`).
+- The other twelve used a value read before a call where the original reads the field again after it (`08BBFAAC`, `08C2B7F0`, `08B5F7EC`, `0892BD4C`…), or read and
+  wrote in another order (`08B2AEC4`, `088A78D4`, `08C221B0`), or before knowing that it was needed (`088C22C8`).
+
+No effect on play is known: it needs a call in between that changes the field, and we know of none (nobody searched). A mod that hooks one of them could.
+Rule: a difference that is not new needs its cause written down too, and an instruction in the delay slot of a call happens **before** the call.
+
+Found: 2026-12-28 · tools/equiv, src/game/unsorted/

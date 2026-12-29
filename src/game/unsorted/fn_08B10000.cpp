@@ -17,6 +17,8 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/modules.hpp"
 
 namespace gt::game {
 
@@ -755,7 +757,7 @@ GT_FUNCTION(0x08B122C4u, func_08B122C4, DoubleWord, (Game &game, Ptr<u8> path)) 
     const Ptr<Object_08B122C4_entry> entry = sp + 0x10u;     // SceIoDirent
     const Ptr<u8> name = sp + 0x68u;      // entry.d_name
     put(game, sp + 0x170u, path);
-    const s32 fd = static_cast<s32>(call_address(game, 0x08C7A850u, {path}).v0);
+    const s32 fd = platform::dopen(game, path);
     if (fd < 0) {
         return pair(static_cast<u32>(fd), static_cast<u32>(fd >> 31));
     }
@@ -763,7 +765,7 @@ GT_FUNCTION(0x08B122C4u, func_08B122C4, DoubleWord, (Game &game, Ptr<u8> path)) 
     u32 total_high = 0u;
     s32 status = 0;
     while (true) {
-        status = static_cast<s32>(call_address(game, 0x08C7A858u, {static_cast<u32>(fd), entry}).v0);
+        status = platform::dread(game, fd, entry);
         if (status <= 0) break;
         const u32 mode = entry->f0 & kModeMask;
         if (mode == kModeDirectory) {
@@ -796,7 +798,7 @@ GT_FUNCTION(0x08B122C4u, func_08B122C4, DoubleWord, (Game &game, Ptr<u8> path)) 
             total_low = low;
         }
     }
-    call_address(game, 0x08C7A860u, {static_cast<u32>(fd)});
+    platform::dclose(game, fd);
     if (status < 0) {
         total_low = static_cast<u32>(status);
         total_high = static_cast<u32>(status >> 31);
@@ -935,7 +937,7 @@ GT_FUNCTION(0x08B13038u, func_08B13038, Word, (Game &game, Ptr<Object_08B1257C> 
     return base + (((low | high) >> shift) & 0xFFFu);
 }
 
-// 0x08B13358 (a0 = this): 0x08B2EEB8(this + 0x4D8), 0x08B1D7F0(0x08CB4B88, 0) and 0x08C7B220(its result) finishes.
+// 0x08B13358 (a0 = this): 0x08B2EEB8(this + 0x4D8), 0x08B1D7F0(0x08CB4B88, 0) and platform::preacc_86debd66(its result) finishes.
 GT_FUNCTION(0x08B13358u, func_08B13358, Word, (Game &game, Ptr<Object_08B0CE24> a0)) {
     GT_FRAME(0x10u);
     u32 selected;
@@ -944,7 +946,7 @@ GT_FUNCTION(0x08B13358u, func_08B13358, Word, (Game &game, Ptr<Object_08B0CE24> 
         selected = func_08B1D7F0(game, text_08CB4B88, 0u);
     }
     frame.close();
-    return call_address(game, 0x08C7B220u, {selected}).v0;
+    return platform::preacc_86debd66(game, {selected});
 }
 
 GT_FUNCTION(0x08B13388u, func_08B13388, Word, (Game &game, Ptr<Object_08B0CE24> self)) {
@@ -962,7 +964,7 @@ GT_FUNCTION(0x08B13388u, func_08B13388, Word, (Game &game, Ptr<Object_08B0CE24> 
     const Ptr<Object_08B1262C> path = func_08B1262C(game, request);
     func_08B23A70(game, path, text_08CB4BD4);
     for (;;) {
-        if (call_address(game, 0x08C7A848u, {handle, request}).v0 == 0u) {
+        if (platform::getstat(game, handle, request) == 0) {
             self->f1B0 = word(game, frame.at(0x48u));
             const u32 fd = func_08B33C0C(game, handle, 1u, 0u);
             self->f1B4 = fd;

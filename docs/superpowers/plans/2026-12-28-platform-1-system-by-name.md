@@ -1,7 +1,7 @@
 # Platform layer, step 1: the system by name
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task (native execution, chosen by the
-> user for this line of work). Steps use checkbox (`- [ ]`) syntax for tracking.
+> user for this line of work). Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** the game's code calls `platform::close(game, file)`, never `call_address(game, 0x08C7A840u, {file})`: no address of a system function is left in `src/`.
 
@@ -45,8 +45,9 @@ Each function of those headers makes the same call as today, so the gate, the re
 | File | What for |
 | --- | --- |
 | `config/platform.tsv` | the 329 functions, one line each |
-| `tools/platform.py`, `tools/tests/test_platform.py` | reads and checks the table, writes the headers, rewrites the calls |
-| `include/gt/platform/{threads,clock,memory,files,modules,sound,films,fonts,screen,controls,dialogs,network,console}.hpp` | generated |
+| `tools/platform_table.py` | reads the table (also for `tools.signatures` and `tools.call_audit`) |
+| `tools/platform_names.py`, `tools/tests/test_platform_names.py` | checks the table, writes the headers, rewrites the calls (`platform` is a module of Python) |
+| `include/gt/platform/{threads,clock,memory,files,modules,sound,films,fonts,screen,controls,dialogs,network,machine}.hpp` | generated |
 | `tools/both_forms.sh` | also compares the order of the system calls |
 
 ### Task 1: the table
@@ -59,12 +60,12 @@ Columns: stub, library, number, Sony's name, proof (`sha1` or where it comes fro
 The C++ name: without `__`, `sce`, and then `Kernel` or `Io`, in snake_case (`sceIoClose` → `close`, `__sceSasSetPitch` → `sas_set_pitch`). By hand where a C
 library has it as a macro (`stdin` → `standard_input`, `printf` → `print`) and for the eight without a name (`preacc_049d3ece`).
 
-- [ ] Failing tests: `number_of("sceIoClose") == 0x810C4BC3`; a line whose name does not give its number is a problem; one that says `sha1` and is wrong too; an import of the
+- [x] Failing tests: `number_of("sceIoClose") == 0x810C4BC3`; a line whose name does not give its number is a problem; one that says `sha1` and is wrong too; an import of the
   program that is not in the table, one that is not in the program, and two with the same C++ name are problems.
-- [ ] Implement; fill the table from the lists used for the measurements above. The names of the arguments come from the comments of `host/gt_kernel.cpp` where they
+- [x] Implement; fill the table from the lists used for the measurements above. The names of the arguments come from the comments of `host/gt_kernel.cpp` where they
   exist and are `a0`, `a1`… where not.
-- [ ] `tools.signatures` and `tools.call_audit` read it; `config/import_arguments.tsv` deleted. Expected: `tools.signatures --check` clean, `tools.call_audit` the same 3 findings.
-- [ ] Commit.
+- [x] `tools.signatures` and `tools.call_audit` read it; `config/import_arguments.tsv` deleted. Expected: `tools.signatures --check` clean, `tools.call_audit` the same 3 findings.
+- [x] Commit.
 
 ### Task 2: the headers
 
@@ -76,36 +77,43 @@ namespace stub { inline constexpr u32 close = 0x08C7A840u; }
 inline s32 close(Game &game, s32 file) { return signed_of(call_address(game, stub::close, {static_cast<u32>(file)}).v0); }
 ```
 
-- [ ] Failing tests of `header(area, table) -> str`: the one above, word for word; `lseek(Game &game, s32 file, u64 offset, s32 whence)` passes
+- [x] Failing tests of `header(area, table) -> str`: the one above, word for word; `lseek(Game &game, s32 file, u64 offset, s32 whence)` passes
   `{file, 0u, low, high, whence}` and joins v0 and v1; a `void` one returns nothing; a ninth argument is refused (it goes on the stack: `sceNetAdhocMatchingCreate`, by hand).
-- [ ] `host/tests/platform_headers_test.cpp`, in both forms, with `<cstdio>`, `<fcntl.h>` and `<unistd.h>` included first: each kind of result, `open` with an error is `< 0`.
-- [ ] Implement `python -m tools.platform --headers`; `--check` compares them with the files.
-- [ ] Commit.
+- [x] `host/tests/platform_names_test.cpp`, in both forms, with `<cstdio>`, `<fcntl.h>` and `<unistd.h>` included first: each kind of result, `open` with an error is `< 0`.
+- [x] Implement `python -m tools.platform_names --headers`; `--check` compares them with the files.
+- [x] Commit.
 
 ### Task 3: the calls
 
-**Produces:** `rewrite(source: str, table) -> tuple[str, list[str]]`, the new text and what it left with the reason; `python -m tools.platform --write`.
+**Produces:** `rewrite(source: str, table) -> tuple[str, list[str]]`, the new text and what it left with the reason; `python -m tools.platform_names --write`.
 
-- [ ] Failing tests, one for each rule:
+- [x] Failing tests, one for each rule:
   - `call_address(game, 0x08C7A840u, {handle});` → `platform::close(game, handle);` and the header of the area is included;
   - `const u32 id = call_address(…).v0;` → `const u32 id = platform::create_sema(…);`; `signed_of(call_address(…).v0)` → `platform::…(…)`; anywhere else the result of
     an `s32` function gets `static_cast<u32>(…)`;
   - arguments that nobody reads go; one with a call inside is left and listed;
   - too few arguments, `.v1` of a function that gives one word, a number that is not a call: left and listed.
-- [ ] Implement. Run over `src/`; write by hand what it lists (about 40 places; a number that is a value becomes `platform::stub::NAME`).
-- [ ] `--check` also fails when `src/` has a number between `0x08C7A7F8` and the end of the stubs. Expected: seen failing with one put back, then clean.
-- [ ] Comments that call a function by its number get the name (`// 0x08C7AE80(id)`), by the same tool.
-- [ ] Both forms compile (`-fsyntax-only`, whole game), commit.
+- [x] Implement. Run over `src/`; write by hand what it lists (about 40 places; a number that is a value becomes `platform::stub::NAME`).
+- [x] `--check` also fails when `src/` has a number between `0x08C7A7F8` and the end of the stubs. Expected: seen failing with one put back, then clean.
+- [x] Comments that call a function by its number get the name (`// 0x08C7AE80(id)`), by the same tool.
+- [x] Both forms compile (`-fsyntax-only`, whole game), commit.
 
 ### Task 4: it does the same
 
-- [ ] `tools.same_code` old against new. Every function that is not identical goes through random inputs, both modes. Expected: 0 new differences.
-- [ ] `tools/both_forms.sh` runs with `--trace` and compares the traces. Failing first: a build in which `platform::delay_thread` calls the stub of `delay_thread_cb` has to be told apart.
-- [ ] Three routes in both forms, and the trace of the checked form against the one of main: equal, call by call.
-- [ ] Commit.
+- [x] `tools.same_code` old against new. Every function that is not identical goes through random inputs, both modes. Expected: 0 new differences.
+  Result: of 3,815 functions in the files that changed, 3,590 have the same instructions and 225 do not (three more after the error codes got their sign). 220 of the 228 are the
+  same by random inputs; two of them (`08ACAE20`, `08B77524`) pass 0 in the register that `sceIoLseek` does not read, and are the same without it. Eight cannot run in the tool
+  (`08AEEB08 08AED010 08AEEEF4 08AEEFD4 08AF0B78 08AEFFE0 08B58EE4 08B5908C`: an instruction it does not have) and were read side by side.
+- [x] `tools/both_forms.sh` runs with `--trace` and compares the traces. Failing first: a build in which `platform::delay_thread` calls the stub of `delay_thread_cb` has to be told apart.
+  Ruling: `lock_lw_mutex` for its `_cb` in its place, because the routes call it a million times and hardly wait with `delay_thread`. Told apart by the order of the calls alone.
+- [x] Three routes in both forms, and the trace of the checked form against the one of main: equal, call by call.
+  Result: the checked form of before against the plain form of now, so one comparison covers the names and the two forms. Equal: 13,133,480, 10,269,899 and 11,473,202 calls. The first
+  time the list was cut at four million calls and only a third was compared; the tool now writes them all and says so when it does not. The checked form of now plays in the verdict.
+- [x] Commit.
 
 ### Task 5: close
 
-- [ ] The spec's results, `docs/agents/decomp-workflow.md` (how to call the system in new code), FINDINGS; the wrong names that this corrects in comments
+- [x] The spec's results, `docs/agents/decomp-workflow.md` (how to call the system in new code), FINDINGS; the wrong names that this corrects in comments
   (`0x08C7A8B0` is `sceKernelLockLwMutex`, not `sceKernelLockMutex`; `0x08C7B158` is `sceUsbStop`).
-- [ ] Self-review as a separate pass (no subagents: modo eficiente), pull request with a manual test plan, full verdict.
+- [x] Self-review as a separate pass (no subagents: modo eficiente), pull request with a manual test plan, full verdict.
+  The review found that `tools.host_answers`, on main since #1641, still read the table that this branch deletes: a merge without conflicts that did not work.

@@ -5,6 +5,7 @@
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -68,24 +69,24 @@ GT_FUNCTION(0x08AEA0A4u, func_08AEA0A4, Void, (Game &game)) {
     }
 }
 
-// Calls 0x08C7AA08(word at 0x08D41ADC, 1).
+// Calls platform::signal_semaphore(word at 0x08D41ADC, 1).
 GT_FUNCTION(0x08AEB798u, func_08AEB798, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7AA08u, {g_08D41ADC, 1u}).v0;
+    return platform::signal_semaphore(game, g_08D41ADC, 1);
 }
 
-// Calls 0x08C7A898(0x08D41AE0, 1).
+// Calls platform::unlock_lw_mutex(0x08D41AE0, 1).
 GT_FUNCTION(0x08AEB7E4u, func_08AEB7E4, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7A898u, {data_08D41AE0, 1u}).v0;
+    return platform::unlock_lw_mutex(game, data_08D41AE0, 1);
 }
 
-// For a non-null self whose first word is non-negative, 0x08C7A9E0 runs on that word; then 0x08AD85C8 runs on self.
+// For a non-null self whose first word is non-negative, platform::delete_semaphore runs on that word; then 0x08AD85C8 runs on self.
 GT_FUNCTION(0x08AEB8C8u, func_08AEB8C8, Void, (Game &game, Ptr<Object_08AEB8C8> self)) {
     GT_FRAME(0x10u);
     if (self != 0u) {
         const u32 value = self->f0;
-        if (signed_of(self->f0) >= 0) call_address(game, 0x08C7A9E0u, {value});
+        if (signed_of(self->f0) >= 0) platform::delete_semaphore(game, value);
         func_08AD85C8(game, self);
     }
 }

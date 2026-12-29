@@ -4,6 +4,7 @@
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/fonts.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -23,9 +24,9 @@ GT_FUNCTION(0x08A50FCCu, func_08A50FCC, Word, (Game &game, Ptr<Object_08A50FCC> 
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, &g_08CF6D34);
         const u32 first = self->f0;
-        if (first != 0u) call_address(game, 0x08C7AC68u, {first});
+        if (first != 0u) platform::font_flush(game, first);
         const u32 second = self->f4;
-        if (second != 0u) call_address(game, 0x08C7AC68u, {second});
+        if (second != 0u) platform::font_flush(game, second);
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08CF6D34));
 }

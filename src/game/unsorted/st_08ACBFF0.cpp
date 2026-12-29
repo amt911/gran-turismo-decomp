@@ -11,6 +11,7 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/films.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -105,7 +106,7 @@ GT_FUNCTION(0x08ACEA1Cu, func_08ACEA1C, Void, (Game &game, Ptr<Object_08ACCB50>,
 // Constructor of the large record self (a0): stores vtable 0x08CD6B28 at word(self), sets up the sub-objects at +4, +0x18,
 // +0x2C and +0x40, clears bytes +0x160 and +0x162, initialises the blocks from +0x164 on, links +0x244 = self + 0x240,
 // zeroes +0x300..+0x330, sets +0x510 = 4, +0x514 = -1, +0x518 = 0, releases +4/+0x18/+0x2C (0x08B2EEB8), calls
-// 0x08C7AD70() and clears word(self + 0x240). v0 = 0x08C7AD70's answer.
+// platform::mpeg_init() and clears word(self + 0x240). v0 = platform::mpeg_init's answer.
 GT_FUNCTION(0x08ACECFCu, func_08ACECFC, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD6B28;
@@ -138,7 +139,7 @@ GT_FUNCTION(0x08ACECFCu, func_08ACECFC, Void, (Game &game, Ptr<Object_08ACCB50> 
     func_08B2EEB8(game, address_of(self->f4));
     func_08B2EEB8(game, address_of(self->f18));
     func_08B2EEB8(game, address_of(self->f2C));
-    call_address(game, 0x08C7AD70u, {});
+    platform::mpeg_init(game);
     put(game, self + 0x240u, 0u);
 }
 

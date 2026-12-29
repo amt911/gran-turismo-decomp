@@ -10,6 +10,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -245,12 +246,12 @@ GT_FUNCTION(0x08B79998u, func_08B79998, Word, (Game &game, Ptr<u8> start, u32 a1
     return 0u;
 }
 
-// Removes the key at object+0x37C from the chain of 32-bucket tables at 0x08D72D1C, between 0x08C7A888 and 0x08C7A8A8 (lock and
+// Removes the key at object+0x37C from the chain of 32-bucket tables at 0x08D72D1C, between platform::cpu_suspend_intr and platform::cpu_resume_intr (lock and
 // unlock by their shape). Returns the key, or -1 when no table holds it.
 GT_FUNCTION(0x08B7A0A8u, func_08B7A0A8, Word, (Game &game, Ptr<Object_08B35E30> object)) {
     GT_FRAME(0x10u);
     u32 key = object->f37C;
-    const u32 owner = call_address(game, 0x08C7A888u, {object}).v0;
+    const u32 owner = platform::cpu_suspend_intr(game);
     const u32 offset = static_cast<u32>(signed_of(key) % 32) * 4u;
     Ptr<Object_08B7A0A8_table> table = pointer_cast<Object_08B7A0A8_table>(&g_08D72D1C);
     Ptr<Object_08B7A0A8_entry> entry = table + offset;
@@ -267,7 +268,7 @@ GT_FUNCTION(0x08B7A0A8u, func_08B7A0A8, Word, (Game &game, Ptr<Object_08B35E30> 
             break;
         }
     }
-    call_address(game, 0x08C7A8A8u, {owner, entry, owner});
+    platform::cpu_resume_intr(game, owner);
     return key;
 }
 

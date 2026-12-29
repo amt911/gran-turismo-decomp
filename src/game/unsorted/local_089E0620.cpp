@@ -11,6 +11,7 @@
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 
 
 namespace gt::game {
@@ -55,7 +56,7 @@ GT_FUNCTION(0x089E0620u, func_089E0620, Word, (Game &game, Ptr<Object_08968ED8> 
 GT_FUNCTION(0x08AEEEF4u, func_08AEEEF4, Void, (Game &game, u32 key)) {
     constexpr u32 kTable = &g_08D41AD0;
     GT_FRAME(0x10u);
-    call_address(game, 0x08C7AA20u, {word(game, kTable + 0x4F8u), 1u, 0u});
+    platform::wait_semaphore(game, word(game, kTable + 0x4F8u), 1, 0u);
     if (s32_at(game, kTable + 0x510u) > 0) {
         s32 index = 0;
         do {
@@ -72,7 +73,7 @@ GT_FUNCTION(0x08AEEEF4u, func_08AEEEF4, Void, (Game &game, u32 key)) {
         } while (index < s32_at(game, kTable + 0x510u));
     }
     if (word(game, kTable + 0x514u) == key) put(game, kTable + 0x530u, 1u);
-    call_address(game, 0x08C7AA08u, {word(game, kTable + 0x4F8u), 1u});
+    platform::signal_semaphore(game, word(game, kTable + 0x4F8u), 1);
     func_08AEEFD4(game, key, 1u);
 }
 

@@ -98,3 +98,18 @@ risk: several days. 4 and 5 are smaller. **It does not fit before the end of Dec
 1. **Order.** The system by name first (mechanical, and it removes the last calls by number), then the renderer.
 2. **Threads.** They keep taking turns.
 3. **Multiplayer.** Left for a design of its own.
+
+## Results: step 1, the names (2026-12-28)
+
+| | |
+| --- | --- |
+| Functions of the system | 329, each with a name, its arguments and its result in `config/platform.tsv`; 13 headers in `include/gt/platform/` |
+| Sony's names | 315 proven (the number is the start of the SHA-1 of the name), 6 from the table of PPSSPP, 8 that nobody published and keep their number |
+| Calls in the game | 739 by name, 0 by number; `python -m tools.platform_names --check` fails if one comes back |
+| Results | an error code has a sign (`if (platform::open(…) < 0)`); a size, an address, a time or a set of bits has none |
+| Compared with the original | of 3,815 functions, 3,590 have the same instructions; the others by random inputs: no new difference. Eight that the tool cannot run were read side by side |
+| Playing | race, garage and saved game, the form of before (checked) against the new one (plain): memory, pictures, files and saves are the same, and the 13.1, 10.3 and 11.5 million calls to the system come in the same order |
+| Whether the comparison can fail | with `lock_lw_mutex` calling the stub of `lock_lw_mutex_cb` the garage plays the same and leaves the same 191 files; the order of the calls gives it away (line 219) |
+
+- 14 functions that differed from the original since before were corrected on the way (FINDINGS, "as before").
+- Not done here: the host still answers by number (`host/gt_kernel.cpp`), because the 22 functions that are not decompiled call it that way. It has its own plan.

@@ -7,6 +7,7 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -31,27 +32,27 @@ GT_FUNCTION(0x08B639D8u, func_08B639D8, Word, (Game &game, u32 self, u32 thrown_
 }
 
 // One-time initialisation guarded by the byte at 0x08D721C4 (+1 counts the threads that entered): the first one runs 0x08B641D0, the others
-// wait for the flag. Then tail-calls 0x08C7AAC8(handle at 0x08D721B8, 1, 0). No arguments.
+// wait for the flag. Then tail-calls platform::lock_mutex(handle at 0x08D721B8, 1, 0). No arguments.
 GT_FUNCTION(0x08B64260u, func_08B64260, Word, (Game &game)) {
     constexpr Ptr<Object_08B64260_flag> flag = &g_08D721C4;
     {
         GT_FRAME(0x10u);
         if (flag->f0 == 0) {
-            const u32 caller = call_address(game, 0x08C7A888u, {}).v0;
+            const u32 caller = platform::cpu_suspend_intr(game);
             const s32 entered = static_cast<s8>(flag->f1 + 1u);
             flag->f1 = static_cast<u32>(entered);
-            call_address(game, 0x08C7A8A8u, {caller});
+            platform::cpu_resume_intr(game, caller);
             if (entered == 1) {
                 func_08B641D0(game);
                 flag->f0 = static_cast<u32>(entered);
             } else {
                 while (flag->f0 == 0) {
-                    call_address(game, 0x08C7A988u, {100u});
+                    platform::delay_thread(game, 100u);
                 }
             }
         }
     }
-    return call_address(game, 0x08C7AAC8u, {g_08D721B8, 1u, 0u}).v0;
+    return platform::lock_mutex(game, g_08D721B8, 1, 0u);
 }
 
 // truncf: f12 rounded toward zero by masking the fraction bits below the binary point.

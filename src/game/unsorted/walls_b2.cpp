@@ -16,6 +16,8 @@
 // The result word is at +0x278; v0 = v1 = (that word == 0) on the last path, 0 otherwise.
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"
+#include "gt/platform/modules.hpp"
+#include "gt/platform/threads.hpp"
 #include "guest_call.hpp"
 
 #include <cstdint>
@@ -56,7 +58,7 @@ void func_08B2E620(Runtime &rt, AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x30u + 0x390u);
     const u32 block = frame.at(0u);
     (void)call(rt, ctx, 0x08B7A13Cu, {block});
-    put(rt, block + 0x37Cu, call(rt, ctx, 0x08C7A8E0u, {}));
+    put(rt, block + 0x37Cu, call(rt, ctx, platform::stub::get_module_id, {}));
     put(rt, ctx.gpr[26] + 4u, block);
     (void)call(rt, ctx, 0x08B2E434u, {});
     ctx.fcr31 = 0u;
@@ -65,10 +67,10 @@ void func_08B2E620(Runtime &rt, AllegrexContext &ctx) {
     (void)call(rt, ctx, callback, {word(rt, parameters + 8u)});
     (void)call(rt, ctx, 0x08B1B87Cu, {});
     (void)call(rt, ctx, 0x08B2E55Cu, {});
-    (void)call(rt, ctx, 0x08C7AA50u, {word(rt, parameters), 1u});
+    (void)call(rt, ctx, platform::stub::change_thread_priority, {word(rt, parameters), 1u});
     if (rt.memory().load8(parameters + 0xCu) != 0u) {
         (void)call(rt, ctx, 0x08B2E1ACu, {parameters, 1u});
-        (void)call(rt, ctx, 0x08C7AA68u, {0u});
+        (void)call(rt, ctx, platform::stub::exit_delete_thread, {0u});
         ctx.gpr[2] = 0xFFFFFFFFu;
     } else {
         ctx.gpr[2] = 0u;

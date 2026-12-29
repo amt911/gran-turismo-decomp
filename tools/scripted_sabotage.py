@@ -22,9 +22,9 @@ from pathlib import Path
 from tools import decomp_gate as gate
 from tools.equiv.__main__ import locate
 
-WAIT_A = "    call_address(game, wait_semaphore, {queue->f4F4, 1u, 0u});\n"
-WAIT_B = "    call_address(game, wait_semaphore, {queue->f4F8, 1u, 0u});\n"
-SIGNAL_B = "    call_address(game, signal_semaphore, {queue->f4F0, 1u});\n"
+WAIT_A = "    platform::wait_semaphore(game, queue->f4F4, 1, 0u);\n"
+WAIT_B = "    platform::wait_semaphore(game, queue->f4F8, 1, 0u);\n"
+SIGNAL_B = "    platform::signal_semaphore(game, queue->f4F0, 1);\n"
 TAIL = "        func_08B2E064(game);\n"
 
 
@@ -39,7 +39,7 @@ class Variant:
 VARIANTS = (
     Variant("swap_waits", 0x08AEED10, ((WAIT_A + WAIT_B, WAIT_B + WAIT_A),), "the two WaitSema calls in the other order"),
     Variant("drop_wait", 0x08AEED10, ((WAIT_B, ""),), "the second WaitSema call removed"),
-    Variant("change_count", 0x08AEED10, ((WAIT_A, WAIT_A.replace("1u, 0u", "2u, 0u")),), "WaitSema asked for 2 instead of 1"),
+    Variant("change_count", 0x08AEED10, ((WAIT_A, WAIT_A.replace("1, 0u", "2, 0u")),), "WaitSema asked for 2 instead of 1"),
     Variant("double_signal", 0x08AEED10, ((SIGNAL_B, SIGNAL_B + SIGNAL_B),), "the last SignalSema made twice"),
     Variant("drop_tail", 0x08B10EF0, ((TAIL, ""),), "the tail jump to the DelayThread path removed"),
 )

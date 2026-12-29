@@ -14,6 +14,8 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
+#include "gt/platform/threads.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -556,18 +558,18 @@ GT_FUNCTION(0x08B82420u, func_08B82420, Word, (Game &game)) {
     g_08D740E0 = data_08D72EC4;
     for (u32 index = 0u; index < 0x200u; ++index) table_08D73CD4[index] = 0u;
     for (u32 index = 0u; index < 0x200u; ++index) table_08D73ED4[index] = 0u;
-    const u32 first = call_address(game, 0x08C7ABB0u, {0xFFFFFFFFu, 0x1C0u, 0u}).v0;
+    const s32 first = platform::audio_ch_reserve(game, -1, 0x1C0, 0);
     g_08D740D8 = first;
-    if (static_cast<s32>(first) < 0) {
+    if (first < 0) {
         return kFailure;
     }
     for (u32 index = 0u;; ++index) {
-        const u32 block = call_address(game, 0x08C7ABB0u, {0xFFFFFFFFu, 0x100u, 0u}).v0;
+        const s32 block = platform::audio_ch_reserve(game, -1, 0x100, 0);
         put(game, table_08D740EC + 4u * index, block);
-        if (static_cast<s32>(block) < 0) {
+        if (block < 0) {
             for (s32 release = static_cast<s32>(index) - 1; release >= 0; --release)
-                call_address(game, 0x08C7ABB8u, {static_cast<u32>(release)});
-            call_address(game, 0x08C7ABB8u, {g_08D740D8});
+                platform::audio_ch_release(game, release);
+            platform::audio_ch_release(game, g_08D740D8);
             return kFailure;
         }
         if (index + 1u >= 3u) break;
@@ -581,27 +583,27 @@ GT_FUNCTION(0x08B82568u, func_08B82568, Word, (Game &game, u32 argument_value)) 
     GT_FRAME(0x20u);
     u32 result = 0x80440003u;
     if (g_08D72E4C == 1u) {
-        const u32 semaphore = call_address(game, 0x08C7AA30u, {text_08C95D18, 0x200u, 0u, 0u, 1u}).v0;
+        const s32 semaphore = platform::create_event_flag(game, text_08C95D18, 0x200u, 0u, 0u);
         g_08D740E8 = semaphore;
-        if (static_cast<s32>(semaphore) < 0) {
+        if (semaphore < 0) {
             result = semaphore;
         } else {
             g_08D72E50 = 0u;
-            const u32 thread = call_address(game, 0x08C7AA18u, {text_08C95D28, 0x08B83234u, argument_value, 0x200u, 0u, 0u}).v0;
+            const s32 thread = platform::create_thread(game, text_08C95D28, 0x08B83234u, argument_value, 0x200, 0u, 0u);
             u32 error = thread != 0x80020193u ? 0x80440003u : 0x80440012u;
             g_08D740D4 = thread;
             bool started = false;
-            if (static_cast<s32>(thread) >= 0) {
+            if (thread >= 0) {
                 g_08D740DC = argument_value;
-                started = call_address(game, 0x08C7A9D0u, {thread, 0xCu, &g_08D740D4}).v0 == 0u;
+                started = platform::start_thread(game, thread, 0xC, &g_08D740D4) == 0;
                 error = 0x80440003u;
             }
             if (started) {
-                call_address(game, 0x08C7A988u, {0x2710u});
+                platform::delay_thread(game, 0x2710u);
                 g_08D72E4C = 3u;
                 result = 0u;
             } else {
-                call_address(game, 0x08C7A9C8u, {g_08D740E8});
+                platform::delete_event_flag(game, g_08D740E8);
                 g_08D740E8 = 0xFFFFFFFFu;
                 result = error;
             }
@@ -731,7 +733,7 @@ GT_FUNCTION(0x08B82CCCu, func_08B82CCC, Word, (Game &game, u32 channel, u32 buff
         entry->f20 = 0u;
         entry->f32 = 0u;
         entry->f28 = 0u;
-        call_address(game, 0x08C7A9A0u, {semaphore, 1u});
+        platform::set_event_flag(game, semaphore, 1u);
     }
     return 0u;
 }
@@ -763,18 +765,18 @@ GT_FUNCTION(0x08B82DD4u, func_08B82DD4, Void, (Game &game, u32 index)) {
 }
 
 // 0x08B82E54 (a0 = an index, a1 = a length in samples; v0 = a state word): with the index above 3 the answer is 0x80440010; otherwise 0x80440011 unless
-// the length minus 0x40 is above 0xFF80 or its low six bits are set; else sceAudioSetChannelDataLen (0x08C7ABD8) gets the channel, from the table
+// the length minus 0x40 is above 0xFF80 or its low six bits are set; else sceAudioSetChannelDataLen (platform::audio_set_channel_data_len) gets the channel, from the table
 // at 0x08D740EC indexed by a0, and the length, and its result is the answer.
 GT_FUNCTION(0x08B82E54u, func_08B82E54, Void, (Game &game, u32 index, u32 length)) {
     GT_FRAME(0x10u);
     if (index < 4u) {
         if (length - 0x40u <= 0xFF80u && (length & 0x3Fu) == 0u)
-            call_address(game, 0x08C7ABD8u, {word(game, table_08D740EC + 4u * index), length});
+            platform::audio_set_channel_data_len(game, word(game, table_08D740EC + 4u * index), length);
     }
 }
 
 // 0x08B82EC4 (a0 = an index, a1 / a2 = two unsigned bounds; v0 = a state word): with the index above 3, or either bound above 0x8000, the answer is
-// the constant 0x80440010 (index out of range) or 0x8044000A; otherwise sceAudioChangeChannelVolume (0x08C7ABD0) gets the entry of the table at
+// the constant 0x80440010 (index out of range) or 0x8044000A; otherwise sceAudioChangeChannelVolume (platform::audio_change_channel_volume) gets the entry of the table at
 // 0x08D740EC indexed by a0 and both bounds, and its result is the answer.
 GT_FUNCTION(0x08B82EC4u, func_08B82EC4, Void, (Game &game, u32 index, u32 first_bound, u32 second_bound)) {
     GT_FRAME(0x10u);
@@ -782,12 +784,12 @@ GT_FUNCTION(0x08B82EC4u, func_08B82EC4, Void, (Game &game, u32 index, u32 first_
     if (index < 4u) {
         result = 0x8044000Au;
         if (first_bound <= 0x8000u && second_bound <= 0x8000u) 
-            result = call_address(game, 0x08C7ABD0u, {word(game, table_08D740EC + 4u * index), first_bound, second_bound}).v0;
+            result = platform::audio_change_channel_volume(game, word(game, table_08D740EC + 4u * index), first_bound, second_bound);
     }
 }
 
 // 0x08B82F2C (a0 = index, a1, a2): index >= 4 gives 0x80440010; index < 4 gives 0x8044000A, and when a1 and a2 are both
-// <= 0x8000 (unsigned) v0 = 0x08C7ABE0(word(0x08D740EC + 4 * index)).
+// <= 0x8000 (unsigned) v0 = platform::audio_output_panned(word(0x08D740EC + 4 * index)).
 GT_FUNCTION(0x08B82F2Cu, func_08B82F2C, Word, (Game &game, u32 index, u32 x, u32 y, u32 a3)) {
     GT_FRAME(0x10u);
     u32 result = 0x80440010u;
@@ -795,7 +797,7 @@ GT_FUNCTION(0x08B82F2Cu, func_08B82F2C, Word, (Game &game, u32 index, u32 x, u32
         result = 0x8044000Au;
         if (x <= 0x8000u && y <= 0x8000u) {
             const u32 entry = table_08D740EC[index];
-            result = call_address(game, 0x08C7ABE0u, {entry, x, y, a3}).v0;
+            result = platform::audio_output_panned(game, entry, x, y, a3);
         }
     }
     return result;
@@ -803,13 +805,13 @@ GT_FUNCTION(0x08B82F2Cu, func_08B82F2C, Word, (Game &game, u32 index, u32 x, u32
 
 // 0x08B82F94 (a0 = an index, a1 / a2 = two unsigned bounds; v0 = a state word): with the index above 3, or either bound above 0x8000, the answer is
 // the constant 0x80440010 (index out of range) or 0x8044000A; otherwise the entry of the table at 0x08D740EC indexed by a0 is passed to
-// 0x08C7ABA8 and its result is the answer.
+// platform::audio_output_panned_blocking and its result is the answer.
 GT_FUNCTION(0x08B82F94u, func_08B82F94, Void, (Game &game, u32 index, u32 first_bound, u32 second_bound, Ptr<Object_08AEC210> a3)) {
     GT_FRAME(0x10u);
     u32 result = 0x80440010u;
     if (index < 4u) {
         result = 0x8044000Au;
-        if (first_bound <= 0x8000u && second_bound <= 0x8000u) result = call_address(game, 0x08C7ABA8u, {word(game, table_08D740EC + 4u * index), first_bound, second_bound, a3}).v0;
+        if (first_bound <= 0x8000u && second_bound <= 0x8000u) result = platform::audio_output_panned_blocking(game, word(game, table_08D740EC + 4u * index), first_bound, second_bound, a3);
     }
 }
 
@@ -858,7 +860,7 @@ GT_FUNCTION(0x08B83124u, func_08B83124, Word, (Game &game, u32 index)) {
     if (entry->f1C == 0u) {
         const u32 semaphore = g_08D740E8;
         entry->f1C = 1u;
-        call_address(game, 0x08C7A9A0u, {semaphore, 1u});
+        platform::set_event_flag(game, semaphore, 1u);
     }
     return 0u;
 }
@@ -874,7 +876,7 @@ GT_FUNCTION(0x08B83184u, func_08B83184, Word, (Game &game)) {
 GT_FUNCTION(0x08B831F8u, func_08B831F8, Word, (Game &game, u32 index)) {
     const Ptr<u32> slot = table_08D740EC + index * 4u;
     GT_FRAME(0x10u);
-    if (index < 0x4u) return call_address(game, 0x08C7ABC8u, {*slot, 0x1u, 0x80440000u, table_08D740EC}).v0;
+    if (index < 0x4u) return platform::audio_get_channel_rest_length(game, *slot);
     return 0x80440010u;
 }
 
@@ -927,17 +929,17 @@ GT_FUNCTION(0x08B83C2Cu, func_08B83C2C, Word, (Game &game, u32 a)) {
     }
     if (a == 0u || (a & 63u) != 0u) return 0x80420005u;
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7B0A0u, {kFileState, a}).v0;
+    return platform::sas_core(game, kFileState, a);
 }
 
-// func_08B83DE8 / func_08B83E24(a0): the flag word at 0x08D740F8 set: worker(0x08D74100, a0, flag) (0x08C7B078 / 0x08C7B098); v0 = its result, else 0x80420100.
+// func_08B83DE8 / func_08B83E24(a0): the flag word at 0x08D740F8 set: worker(0x08D74100, a0, flag) (platform::sas_set_key_on / platform::sas_set_key_off); v0 = its result, else 0x80420100.
 GT_FUNCTION(0x08B83DE8u, func_08B83DE8, Word, (Game &game, u32 a0)) {
     constexpr u32 kFlag = &g_08D740F8;
     constexpr u32 kBlock = data_08D74100;
     const u32 flag = word(game, kFlag);
     if (flag == 0u) return 0x80420100u;
     GT_FRAME(0x10u);
-    return call_address(game, 0x08C7B078u, {kBlock, a0, flag}).v0;
+    return platform::sas_set_key_on(game, kBlock, a0);
 }
 
 GT_FUNCTION(0x08B83E24u, func_08B83E24, Void, (Game &game, u32 a0)) {
@@ -946,7 +948,7 @@ GT_FUNCTION(0x08B83E24u, func_08B83E24, Void, (Game &game, u32 a0)) {
     const u32 flag = word(game, kFlag);
     if (flag == 0u) return;
     GT_FRAME(0x10u);
-    call_address(game, 0x08C7B098u, {kBlock, a0, flag});
+    platform::sas_set_key_off(game, kBlock, a0);
 }
 
 GT_FUNCTION(0x08B83EB8u, func_08B83EB8, Word, (Game &game, u32 first, u32 second)) {
@@ -955,7 +957,7 @@ GT_FUNCTION(0x08B83EB8u, func_08B83EB8, Word, (Game &game, u32 first, u32 second
     constexpr u32 kTable = data_08D74100;
     GT_FRAME(0x10u);
     u32 result = kLastArgument;
-    if (word(game, kGateWord) != 0u) result = call_address(game, 0x08C7B080u, {kTable, first, second, result}).v0;
+    if (word(game, kGateWord) != 0u) result = platform::sas_set_pause(game, kTable, first, second);
     return result;
 }
 
@@ -963,7 +965,7 @@ GT_FUNCTION(0x08B83EB8u, func_08B83EB8, Word, (Game &game, u32 first, u32 second
 GT_FUNCTION(0x08B83F04u, func_08B83F04, Word, (Game &game)) {
     const u32 handle = g_08D740F8;
     GT_FRAME(0x10u);
-    if (handle != 0u) return call_address(game, 0x08C7B038u, {data_08D74100, handle}).v0;
+    if (handle != 0u) return platform::sas_get_pause_flag(game, data_08D74100);
     return 0u;
 }
 
@@ -974,17 +976,17 @@ GT_FUNCTION(0x08B83FA4u, func_08B83FA4, Void, (Game &game, u32 a, u32 b)) {
     if (word(game, kStreamFlag) == 0u) return;
     if (b == 0u) return;
     GT_FRAME(0x10u);
-    call_address(game, 0x08C7B0A8u, {kStreamObject, a, b});
+    platform::sas_set_pitch(game, kStreamObject, a, b);
 }
 
-// func_08B83FF4(a0, a1, a2, a3): with the flag word set: worker 0x08C7B088(0x08D74100, a0, a1, a2, t0 = a3, t1 = 0x08D70000, t2 = 0x80420000, t3 = 0x80420100); v0 = its result, else 0x80420100.
+// func_08B83FF4(a0, a1, a2, a3): with the flag word set: worker platform::sas_set_voice(0x08D74100, a0, a1, a2, t0 = a3, t1 = 0x08D70000, t2 = 0x80420000, t3 = 0x80420100); v0 = its result, else 0x80420100.
 GT_FUNCTION(0x08B83FF4u, func_08B83FF4, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
     constexpr u32 kFlag = &g_08D740F8;
     constexpr u32 kBlock = data_08D74100;
     const u32 flag = word(game, kFlag);
     if (flag == 0u) return;
     GT_FRAME(0x10u);
-    call_address(game, 0x08C7B088u, {kBlock, a0, a1, a2, a3, 0x08D70000u, 0x80420000u, 0x80420100u});
+    platform::sas_set_voice(game, kBlock, a0, a1, a2, a3);
 }
 
 } // namespace gt::game

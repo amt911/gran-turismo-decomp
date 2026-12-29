@@ -9,6 +9,7 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/memory.hpp"
 
 namespace gt::game {
 
@@ -737,7 +738,7 @@ GT_FUNCTION(0x08ADB33Cu, func_08ADB33C, Word, (Game &game, Ptr<Object_08ADB33C> 
     return 0u;
 }
 
-// 0x08ADB938: 0x08ADB278(a0, 0x08C90DD0) answers an object: +0x8C becomes 1, +0x94 a1 and +0x90 0, then 0x08C7AAE0 runs;
+// 0x08ADB938: 0x08ADB278(a0, 0x08C90DD0) answers an object: +0x8C becomes 1, +0x94 a1 and +0x90 0, then platform::dcache_writeback_invalidate_all runs;
 // v0 is 1 (0 when nothing was found).
 GT_FUNCTION(0x08ADB938u, func_08ADB938, Void, (Game &game, u32 a0, Ptr<u8> argument_value)) {
     GT_FRAME(0x10u);
@@ -746,7 +747,7 @@ GT_FUNCTION(0x08ADB938u, func_08ADB938, Void, (Game &game, u32 a0, Ptr<u8> argum
         object->f8C = 1u;
         object->f94 = argument_value;
         object->f90 = 0u;
-        call_address(game, 0x08C7AAE0u, {});
+        platform::dcache_writeback_invalidate_all(game);
     }
 }
 

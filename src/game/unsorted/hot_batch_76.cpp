@@ -104,8 +104,8 @@ void guarded_static_plain(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ct
 } // namespace gt::game
 
 #define HOT76(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_76::name, gt::ReturnKind::kind)
-// HOT76(0x08B590D0u, func_08B590D0, Word);  // not comparable: import stub 0x08C7AC48 (sceGe_user::0xB287BD61) (99 cases)
-// HOT76(0x08B58E84u, func_08B58E84, Word);  // not comparable: import stub 0x08C7AC48 (sceGe_user::0xB287BD61) (99 cases)
+// HOT76(0x08B590D0u, func_08B590D0, Word);  // not comparable: import stub platform::ge_draw_sync (sceGe_user::0xB287BD61) (99 cases)
+// HOT76(0x08B58E84u, func_08B58E84, Word);  // not comparable: import stub platform::ge_draw_sync (sceGe_user::0xB287BD61) (99 cases)
 // HOT76(0x08B0C650u, func_08B0C650, Word);  // not comparable: kernel isolation (LwMutex contention) in func_08B0C43C (69 cases)
 
 // Batch 140 (2026-10-25): the rows above, verified by synthetic cases; a commented registration had no comparable

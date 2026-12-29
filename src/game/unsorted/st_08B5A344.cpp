@@ -16,6 +16,8 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/screen.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -31,7 +33,7 @@ GT_FUNCTION(0x08B5A344u, func_08B5A344, Void, (Game &game)) {
     constexpr Ptr<u32> command_table = table_08D6D048;
     GT_FRAME(0x20u);
     g_08D6E0F0 = 1u;
-    call_address(game, 0x08C7A9B0u, {0u, 0x4000u});
+    platform::change_current_thread_attr(game, 0u, 0x4000u);
     gt_libc_memset(game, address_of(state->f0), 0u, 0x12F0u);
 
     const float scale = g_08CB620C;
@@ -53,14 +55,14 @@ GT_FUNCTION(0x08B5A344u, func_08B5A344, Void, (Game &game)) {
     state->f27C = 0u;
     state->f12E0 = 0u;
     state->f12E4 = 0u;
-    call_address(game, 0x08C7AC00u, {0u, 0x1E0u, 0x110u});
-    call_address(game, 0x08C7AC40u, {data_08C95980, 0u, 0xFFFFFFFFu, 0u});
-    const u32 field_2C = call_address(game, 0x08C7AC30u, {}).v0;
+    platform::display_set_mode(game, 0, 0x1E0, 0x110);
+    platform::ge_list_enqueue(game, data_08C95980, 0u, -1, 0u);
+    const u32 field_2C = platform::ge_edram_get_size(game);
     state->f2C = field_2C;
-    const u32 field_28 = call_address(game, 0x08C7AC50u, {}).v0;
+    const u32 field_28 = platform::ge_edram_get_addr(game);
     state->f28 = field_28;
     state->f4C = 1u;
-    call_address(game, 0x08C7AAB0u, {state, text_08CB5774, 0x300u, 0u, 0u});
+    platform::create_lw_mutex(game, state, text_08CB5774, 0x300u, 0, 0u);
     state->f20 = 0u;
     state->f24 = 0u;
     func_08B84B5C(game, 0u, 0x08B5A330u, state);
@@ -70,7 +72,7 @@ GT_FUNCTION(0x08B5A344u, func_08B5A344, Void, (Game &game)) {
     put(game, frame.at(0x4u), state);
     put(game, frame.at(0xCu), state);
     put(game, frame.at(0x0u), 0x08B5A2F8u);
-    const u32 field_30 = call_address(game, 0x08C7AC38u, {frame.at(0x0u)}).v0;
+    const u32 field_30 = platform::ge_set_callback(game, frame.at(0x0u));
     state->f30 = field_30;
     func_08B56B70(game, &g_08D6D0E0);
 
@@ -294,11 +296,11 @@ GT_FUNCTION(0x08B61DF4u, func_08B61DF4, Void, (Game &game, u32 block)) {
         if (block >= pool_begin && block < pool_end) {
             const u32 offset = block - pool_begin;
             const u32 slot = offset >> 9;
-            const u32 interrupts = call_address(game, 0x08C7A888u, {block, pool_begin}).v0;
+            const u32 interrupts = platform::cpu_suspend_intr(game);
             const u32 used = used_mask->f0;
             used_mask->f0 = used & ~(1u << (slot & 31u));
             g_08D6E198 = interrupts;
-            call_address(game, 0x08C7A8A8u, {interrupts, used});
+            platform::cpu_resume_intr(game, interrupts);
             return;
         }
     }

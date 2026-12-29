@@ -11,6 +11,7 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -158,24 +159,24 @@ GT_FUNCTION(0x08B61A08u, func_08B61A08, Word, (Game &game, u32 self)) {
     return result;
 }
 
-// Starts the library once (through 0x08C7A888 and the counter byte at 0x08D721B1, polling 0x08C7A988 until the flag
+// Starts the library once (through platform::cpu_suspend_intr and the counter byte at 0x08D721B1, polling platform::delay_thread until the flag
 // at 0x08D721B0 is set), clamps the signed word at 0x08CE0E04 to 0, and returns 0x08CE0000.
 GT_FUNCTION(0x08B62038u, func_08B62038, Word, (Game &game)) {
     GT_FRAME(0x10u);
     if (g_08D721B0 == 0) {
-        const u32 handle = call_address(game, 0x08C7A888u, {}).v0;
+        const u32 handle = platform::cpu_suspend_intr(game);
         const s32 counter = static_cast<s8>(g_08D721B1 + 1u);
         g_08D721B1 = static_cast<u32>(counter);
         if (counter == 1) {
-            call_address(game, 0x08C7A8A8u, {handle});
+            platform::cpu_resume_intr(game, handle);
             func_08B6202C(game);
             g_08D721B0 = static_cast<u32>(counter);
         } else {
-            call_address(game, 0x08C7A8A8u, {handle});
+            platform::cpu_resume_intr(game, handle);
             while (g_08D721B0 == 0) {
-                call_address(game, 0x08C7A988u, {0x64u});
+                platform::delay_thread(game, 0x64u);
                 if (g_08D721B0 != 0) break;
-                call_address(game, 0x08C7A988u, {0x64u});
+                platform::delay_thread(game, 0x64u);
             }
         }
     }

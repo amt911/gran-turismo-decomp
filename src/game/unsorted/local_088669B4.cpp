@@ -32,6 +32,8 @@
 #include "gt/functions/08BB.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/clock.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/vfpu.hpp"
 
 
@@ -172,10 +174,9 @@ GT_FUNCTION(0x08B19E4Cu, func_08B19E4C, Word, (Game &game, Ptr<Object_08B19E4C> 
     return func_08C4D4EC(game, object, value);
 }
 
-// Tail jump to 0x08C7AA78 with no arguments; returns its low and high result words.
+// Tail jump to platform::get_system_time_wide with no arguments; returns its low and high result words.
 GT_FUNCTION(0x08B2E05Cu, func_08B2E05C, DoubleWord, (Game &game)) {
-    const GuestResult result = call_address(game, 0x08C7AA78u, {});
-    return pair(result.v0, result.v1);
+    return platform::get_system_time_wide(game);
 }
 
 // Clears in the graphics state word at 0x08D6D078 every bit set in a0; returns the state base 0x08D6CE00 in v0.
@@ -200,17 +201,17 @@ GT_FUNCTION(0x08B57DF4u, func_08B57DF4, Word, (Game &game)) {
     return vfpu::read_scalar_bits(game.ctx, 0u);
 }
 
-// Tail-calls 0x08C7AAC0 with the word at 0x08D721B8 and 1, returning its 64-bit result.
+// Tail-calls platform::unlock_mutex with the word at 0x08D721B8 and 1, returning its 64-bit result.
 GT_FUNCTION(0x08B64344u, func_08B64344, DoubleWord, (Game &game)) {
     low_word_before(game, 0x08D70000u);
-    const GuestResult result = call_address(game, 0x08C7AAC0u, {g_08D721B8, 1u});
+    const GuestResult result = call_address(game, platform::stub::unlock_mutex, {g_08D721B8, 1u});
     return pair(result.v0, result.v1);
 }
 
-// Calls 0x08C7AB08 on a 0x10-byte frame and returns its low and high result words.
+// Calls platform::libc_clock on a 0x10-byte frame and returns its low and high result words.
 GT_FUNCTION(0x08B77A90u, func_08B77A90, DoubleWord, (Game &game)) {
     GT_FRAME(0x10u);
-    const GuestResult result = call_address(game, 0x08C7AB08u, {});
+    const GuestResult result = call_address(game, platform::stub::libc_clock, {});
     return pair(result.v0, result.v1);
 }
 

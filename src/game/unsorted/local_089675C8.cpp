@@ -37,7 +37,7 @@ constexpr u32 kDescriptions[71] = {
 //   a zero, 0x0897D534 fills four at 0x08CF3A54 with a1..a3 and a zero), then registers 71 entries.
 //   Every other mode/key combination returns 0xFFFF and has touched nothing, except mode 0 with the right key, which
 //   runs the same three locks in the reverse order through 0x08B28DC4 (a thunk to the one-argument import stub
-//   0x08C7AA38; the reverse order and the callers that use it while tearing a structure down say it is the LwMutex
+//   platform::delete_lw_mutex; the reverse order and the callers that use it while tearing a structure down say it is the LwMutex
 //   counterpart of the create above) and tail-calls it for the third.
 // The registration block, one block per entry in the original: entry k gets a0 = 0x08CF3EE0 - 0x10*k (its 0x10-byte
 // structure at 0x08CF3A80..0x08CF3EE0), a1 = its description, a3 = 0x08CF3A54 (the descriptor above), and a2 pointing

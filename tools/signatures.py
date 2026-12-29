@@ -34,10 +34,11 @@ from pathlib import Path
 
 from tools.call_audit import is_branch, is_likely
 from tools.family_members import (R_MIPS_32, R_MIPS_HI16, R_MIPS_LO16, SHT_PRX_RELOC, TextImage, _sections)
+from tools.platform_table import TABLE as IMPORTS
+from tools.platform_table import read_table as read_platform
 from tools.progress import LOAD_BASE, decompiled_functions, load_functions
 
 TABLE = Path("config/signatures.tsv")
-IMPORTS = Path("config/import_arguments.tsv")
 BY_HAND = Path("config/signatures_by_hand.tsv")
 HEADER = """\
 # tools/signatures.py writes this file from the asm; do not edit it (corrections: signatures_by_hand.tsv).
@@ -627,17 +628,13 @@ def read_table(path: Path) -> dict[int, Signature]:
 
 
 def read_imports(text: str) -> dict[int, int]:
-    """config/import_arguments.tsv: address of the stub -> the argument registers it reads."""
-    return {int(address, 16): mask(4 + n for n in range(8) if int(read, 16) >> n & 1) for address, read, *_ in _rows(text)}
+    """config/platform.tsv: address of the stub -> the argument registers it reads, where somebody published them."""
+    return {stub: mask(4 + n for n in i.registers()) for stub, i in read_platform(text).items() if i.arguments is not None}
 
 
 def without_result(text: str) -> set[int]:
     """The imports of that file that return nothing."""
-    return {int(address, 16) for address, _, result, *_ in _rows(text) if result == "void"}
-
-
-def _rows(text: str) -> list[list[str]]:
-    return [line.split("\t") for line in text.splitlines() if line and not line.startswith("#")]
+    return {stub for stub, i in read_platform(text).items() if i.result == "void"}
 
 
 def converted_functions(source: str) -> set[int]:

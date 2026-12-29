@@ -30,6 +30,7 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/machine.hpp"
 
 #include <bit>
 
@@ -1113,7 +1114,7 @@ GT_FUNCTION(0x08AB7754u, func_08AB7754, Void, (Game &game)) {
         case 12u: console_language = 11u; break;
         default: console_language = 0u; break;
     }
-    call_address(game, 0x08C7AC60u, {console_language, button_slot});
+    platform::impose_set_language_mode(game, console_language, button_slot);
 }
 
 GT_FUNCTION(0x08AB791Cu, func_08AB791C, Word, (Game &)) {

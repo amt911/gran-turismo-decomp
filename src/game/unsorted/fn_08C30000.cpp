@@ -582,9 +582,9 @@ GT_FUNCTION(0x08C31490u, func_08C31490, Void, (Game &game, u32 a0, u32 a1)) {
 }
 
 // 0x08B1A06C: 0x08B1A02C(word(a0)).
-// 0x08B779F0: 0x08C7A838(a0).
-// 0x08B77AAC: 0x08C7AB10(a0).
-// 0x08B77AC8: 0x08C7AB00(a0).
+// 0x08B779F0: platform::rename(a0).
+// 0x08B77AAC: platform::libc_time(a0).
+// 0x08B77AC8: platform::libc_gettimeofday(a0).
 // 0x08C314BC: 0x08AA29A8(a0).
 GT_FUNCTION(0x08C314BCu, func_08C314BC, Word, (Game &game, Ptr<Object_08AA29A8> self)) {
     GT_FRAME(0x10u);

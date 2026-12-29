@@ -17,6 +17,9 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/memory.hpp"
+#include "gt/platform/screen.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/vfpu.hpp"
 
 #include <algorithm>
@@ -429,15 +432,15 @@ GT_FUNCTION(0x08B58AD0u, func_08B58AD0, Void, (Game &game, u32 a0, u32 a1, u32 a
     func_08B58AA0(game, colour);
 }
 
-// 0x08B58B10 (a0 = a selector byte): 0x08C7AC08(0, 0, 0, 1) for 0; for 1 the three fields at 0x08D6CE00 + 0x80 / 0x98 / 0x84
+// 0x08B58B10 (a0 = a selector byte): platform::display_set_frame_buf(0, 0, 0, 1) for 0; for 1 the three fields at 0x08D6CE00 + 0x80 / 0x98 / 0x84
 // (word, halfword, word) go to it as (a0, a1, a2) with a3 = 1; any other selector returns with v0 = 1.
 GT_FUNCTION(0x08B58B10u, func_08B58B10, Void, (Game &game, u32 a0)) {
     const u32 selector = a0 & 0xFFu;
     constexpr u32 kBlock = &g_08D6CE00;
     if (selector == 0u) {
-        call_address(game, 0x08C7AC08u, {0u, 0u, 0u, 1u});
+        platform::display_set_frame_buf(game, 0u, 0, 0, 1);
     } else if (selector == 1u) {
-        call_address(game, 0x08C7AC08u, {word(game, kBlock + 0x80u), u16_at(game, kBlock + 0x98u), word(game, kBlock + 0x84u), 1u});
+        platform::display_set_frame_buf(game, word(game, kBlock + 0x80u), u16_at(game, kBlock + 0x98u), word(game, kBlock + 0x84u), 1);
     }
 }
 
@@ -527,14 +530,14 @@ GT_FUNCTION(0x08B58E28u, func_08B58E28, Void, (Game &game, u32 a0, u32 a1, u32 a
     put16(game, hot::kGuState + 0x98u, static_cast<u16>(rounded));
     put(game, hot::kGuState + 0x80u, a0);
     put(game, hot::kGuState + 0x84u, a1);
-    call_address(game, 0x08C7AC08u, {a0, rounded, a1, changed, rounded, a1, hot::kGuState, a0});
+    platform::display_set_frame_buf(game, a0, rounded, a1, changed);
 }
 
 // func_08B58EE4: closes the graphics library's display list. func_08B59ED0(0x08D6DE70), then at the state block
 // (0x08D6CE00): +0x2D4 = +0x2D0; the GE commands FINISH (0x0F) and END (0x0C) are written at the write pointer, which moves
 // past them; +0x2D0 = the next entry of the list it points to ((+0x2D0)->+4), and when there is one, its +0xC
 // object gets the two words that point the GE at the new write pointer (0x10 with the high byte, 0x08 with the low 24
-// bits). When +0x64 is 0 it tail-calls the import at 0x08C7AAD8 (after vflush / sync, which a host does not need).
+// bits). When +0x64 is 0 it tail-calls the import at platform::dcache_writeback_all (after vflush / sync, which a host does not need).
 GT_FUNCTION(0x08B58EE4u, func_08B58EE4, Void, (Game &game)) {
     u32 answer = 0u;
     GT_FRAME(0x10u);
@@ -559,7 +562,7 @@ GT_FUNCTION(0x08B58EE4u, func_08B58EE4, Void, (Game &game)) {
     state->f5C = next;
     if (answer != 0u) return;
     frame.close();
-    call_address(game, 0x08C7AAD8u, {list, next, state, next_a3, next_a4});
+    platform::dcache_writeback_all(game);
 }
 
 // func_08B58F84(): the graphics library starts a new display-list node: when a previous node (state + 0x2D0) exists its word +0xC gets the list pointer and the list pointer moves on by 8; then a 16-byte node
@@ -623,16 +626,16 @@ GT_FUNCTION(0x08B5908Cu, func_08B5908C, Void, (Game &game, u32 a, u32 b)) {
     put(game, hot::kGuState + 720u, 0u);
     if (enabled == 0u) return;
     game.rt.memory().memory_barrier();
-    call_address(game, 0x08C7AAD8u, {a, b});
+    platform::dcache_writeback_all(game);
 }
 
-// ---- 0x08B590D0: resets the graphics library's state — 0x08C7AC48(0), then 0x08C7AC20(word(0x08D6CE00 + 0x34), 0)
+// ---- 0x08B590D0: resets the graphics library's state — platform::ge_draw_sync(0), then platform::ge_list_sync(word(0x08D6CE00 + 0x34), 0)
 // when that word is set, and the word is cleared. v0 is that call's result, or 0. ----
 GT_FUNCTION(0x08B590D0u, func_08B590D0, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    call_address(game, 0x08C7AC48u, {0u});
+    platform::ge_draw_sync(game, 0u);
     const u32 handle = word(game, hot::kGuState + 0x34u);
-    if (handle != 0u) call_address(game, 0x08C7AC20u, {handle, 0u});
+    if (handle != 0u) platform::ge_list_sync(game, handle, 0u);
     put(game, hot::kGuState + 0x34u, 0u);
 }
 
@@ -928,11 +931,11 @@ GT_FUNCTION(0x08B59A24u, func_08B59A24, Word, (Game &game, u32 count, u32 base, 
         const u32 wanted = count - (flag < 1u ? 1u : 0u);
         if ((word(game, hot::kGuState + 0x20u) - base) < wanted) {
             do {
-                call_address(game, 0x08C7AC18u, {hot::kGuState});
+                platform::display_wait_vblank_start_cb(game);
             } while ((word(game, hot::kGuState + 0x20u) - base) < wanted);
         }
     }
-    if (flag == 0u) call_address(game, 0x08C7AC18u, {hot::kGuState});
+    if (flag == 0u) platform::display_wait_vblank_start_cb(game);
     return word(game, hot::kGuState + 0x20u);
 }
 
@@ -1101,15 +1104,15 @@ GT_FUNCTION(0x08B59F6Cu, func_08B59F6C, Word, (Game &game, Ptr<Object_08B59B38> 
     return 0u;
 }
 
-// func_08B5A2D4(): the import 0x08C7A8A0(state, 1, 0) (tail call).
+// func_08B5A2D4(): the import platform::lock_lw_mutex_cb(state, 1, 0) (tail call).
 GT_FUNCTION(0x08B5A2D4u, func_08B5A2D4, Void, (Game &game)) {
-    call_address(game, 0x08C7A8A0u, {hot::kGuState, 1u, 0u});
+    platform::lock_lw_mutex_cb(game, hot::kGuState, 1, 0u);
 }
 
 // Runs the helper on the graphics state with 1.
 GT_FUNCTION(0x08B5A2E8u, func_08B5A2E8, Word, (Game &game)) {
     static_cast<void>(game.rt);
-    return call_address(game, 0x08C7A898u, {&g_08D6CE00, 0x1u}).v0;
+    return platform::unlock_lw_mutex(game, &g_08D6CE00, 0x1);
 }
 
 // Increments the counter at a1+0x20.

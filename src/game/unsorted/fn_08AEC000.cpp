@@ -12,6 +12,8 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
+#include "gt/platform/threads.hpp"
 
 #include <algorithm>
 
@@ -29,13 +31,13 @@ GT_FUNCTION(0x08AEC01Cu, func_08AEC01C, Word, (Game &game, u32 a0)) {
     return result;
 }
 
-// 0x08AEC61C: 0x08C7AA20(the word at 0x08D41AD0 + 0x49C, 1, 0), then every 0x6C-byte record of the table at +0x4B0 (count at +0x4B4)
+// 0x08AEC61C: platform::wait_semaphore(the word at 0x08D41AD0 + 0x49C, 1, 0), then every 0x6C-byte record of the table at +0x4B0 (count at +0x4B4)
 // whose word at +4 is non-zero has the words +4 + 4k copied to +0x38 + 4k for the set bits k = 1..12 of that flag word, the flag
-// word or-ed into +0x38 and +4 cleared; 0x08C7AA08(the same word, 1) ends it and v0 = the word at +0x4BC.
+// word or-ed into +0x38 and +4 cleared; platform::signal_semaphore(the same word, 1) ends it and v0 = the word at +0x4BC.
 GT_FUNCTION(0x08AEC61Cu, func_08AEC61C, Word, (Game &game)) {
     constexpr u32 kTable = &g_08D41AD0;
     GT_FRAME(0x10u);
-    call_address(game, 0x08C7AA20u, {word(game, kTable + 0x49Cu), 1u, 0u});
+    platform::wait_semaphore(game, word(game, kTable + 0x49Cu), 1, 0u);
     if (static_cast<s32>(word(game, kTable + 0x4B4u)) > 0) {
         s32 index = 0;
         u32 offset = 0u;
@@ -56,7 +58,7 @@ GT_FUNCTION(0x08AEC61Cu, func_08AEC61C, Word, (Game &game)) {
         } while (index < static_cast<s32>(word(game, kTable + 0x4B4u)));
     }
     const u32 result = word(game, kTable + 0x4BCu);
-    call_address(game, 0x08C7AA08u, {word(game, kTable + 0x49Cu), 1u});
+    platform::signal_semaphore(game, word(game, kTable + 0x49Cu), 1);
     return result;
 }
 
@@ -74,9 +76,9 @@ GT_FUNCTION(0x08AECD60u, func_08AECD60, Void, (Game &game)) {
             offset += 0x60B0u;
             if (static_cast<s32>(record->f14) >= 0) {
                 record->f10 = 0u;
-                call_address(game, 0x08C7AA08u, {record->f18, 1u});
-                call_address(game, 0x08C7A9D8u, {record->f14, 0u});
-                call_address(game, 0x08C7AAA0u, {record->f14});
+                platform::signal_semaphore(game, record->f18, 1);
+                platform::wait_thread_end(game, record->f14, 0u);
+                platform::delete_thread(game, record->f14);
                 record->f14 = 0xFFFFFFFFu;
             }
             func_08AEC800(game, record);
@@ -89,12 +91,12 @@ GT_FUNCTION(0x08AECD60u, func_08AECD60, Void, (Game &game)) {
             }
             const u32 first = record->f1C;
             if (static_cast<s32>(first) >= 0) {
-                call_address(game, 0x08C7A9E0u, {first});
+                platform::delete_semaphore(game, first);
                 record->f1C = 0xFFFFFFFFu;
             }
             const u32 second = record->f18;
             if (static_cast<s32>(second) >= 0) {
-                call_address(game, 0x08C7A9E0u, {second});
+                platform::delete_semaphore(game, second);
                 record->f18 = 0xFFFFFFFFu;
             }
         } while (done < static_cast<s32>(word(game, kTable + 0x47Cu)));
@@ -106,7 +108,7 @@ GT_FUNCTION(0x08AECD60u, func_08AECD60, Void, (Game &game)) {
     }
     const u32 index = word(game, kTable + 0x474u);
     if (static_cast<s32>(index) >= 0) {
-        call_address(game, 0x08C7A9E0u, {index});
+        platform::delete_semaphore(game, index);
         put(game, kTable + 0x474u, 0xFFFFFFFFu);
     }
 }
@@ -208,7 +210,7 @@ GT_FUNCTION(0x08AED688u, func_08AED688, Word, (Game &game, u32 owner, u32 kind, 
     found->f2090 = 0u;
     found->f2094 = 0u;
     found->f60A6 = 0u;
-    call_address(game, 0x08C7AA08u, {found->f18, 1u});
+    platform::signal_semaphore(game, found->f18, 1);
     return found->f4;
 }
 
@@ -281,17 +283,17 @@ GT_FUNCTION(0x08AEE5FCu, func_08AEE5FC, Word, (Game &game)) {
     return g_08D42004;
 }
 
-// 0x08AEE608: waits until 0x08C7B118's bit 0x20 is set, answering 1 then (naming the assert sites at 0x08C924C4 /
-// 0x08C924D4 with the flag at 0x08CDFB3C), and answers 0 when 0x08AD9E64 says so in between; 0x08C7A988 waits 0xC350.
+// 0x08AEE608: waits until platform::umd_get_drive_stat's bit 0x20 is set, answering 1 then (naming the assert sites at 0x08C924C4 /
+// 0x08C924D4 with the flag at 0x08CDFB3C), and answers 0 when 0x08AD9E64 says so in between; platform::delay_thread waits 0xC350.
 GT_FUNCTION(0x08AEE608u, func_08AEE608, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if ((call_address(game, 0x08C7B118u, {}).v0 & 0x20u) != 0u) {
+    if ((platform::umd_get_drive_stat(game) & 0x20u) != 0u) {
         return 1u;
     }
     if ((g_08CDFB3C->f0 & 1u) != 0u)
         func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xBCBu, text_08C924D4);
     for (;;) {
-        if ((call_address(game, 0x08C7B118u, {}).v0 & 0x20u) != 0u) {
+        if ((platform::umd_get_drive_stat(game) & 0x20u) != 0u) {
             if ((g_08CDFB3C->f0 & 1u) != 0u)
                 func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xBD4u, text_08C924C4);
             return 1u;
@@ -299,18 +301,18 @@ GT_FUNCTION(0x08AEE608u, func_08AEE608, Word, (Game &game)) {
         if (func_08AD9E64(game) != 0u) {
             return 0u;
         }
-        call_address(game, 0x08C7A988u, {0xC350u});
+        platform::delay_thread(game, 0xC350u);
     }
 }
 
-// 0x08AEE8C0: a non-negative a1 goes to 0x08C7A840 and its result is returned; a negative result (or a negative a1, which returns at once)
+// 0x08AEE8C0: a non-negative a1 goes to platform::close and its result is returned; a negative result (or a negative a1, which returns at once)
 // is the assert path: when the low bit of the word at 0x08CDFB3C is set, 0x08AD83B8(word at 0x08CDFB40, 0x08C91F50, 0xC0C, 0x08C924F8, a1) runs.
 // v0 is 0x08CE0000 when that path does not call.
 GT_FUNCTION(0x08AEE8C0u, func_08AEE8C0, Void, (Game &game, Ptr<Object_08838DA8_1>, u32 value)) {
     GT_FRAME(0x10u);
     if (static_cast<s32>(value) < 0) return;
-    const u32 result = call_address(game, 0x08C7A840u, {value}).v0;
-    if (static_cast<s32>(result) >= 0) return;
+    const s32 result = platform::close(game, value);
+    if (result >= 0) return;
     if ((g_08CDFB3C->f0 & 1u) != 0u) {
         func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xC0Cu, text_08C924F8, value);
     }
@@ -321,9 +323,9 @@ GT_FUNCTION(0x08AEEB08u, func_08AEEB08, Word, (Game &game)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08AEEB08_self> self = pointer_cast<Object_08AEEB08_self>(&g_08D41AD0);
     for (;;) {
-        call_address(game, 0x08C7AA20u, {self->f4F0, 1u, 0u});
+        platform::wait_semaphore(game, self->f4F0, 1, 0u);
         if (self->f4E8 == 0u) break;
-        call_address(game, 0x08C7AA20u, {self->f4F8, 1u, 0u});
+        platform::wait_semaphore(game, self->f4F8, 1, 0u);
         const u32 index = self->f50C;
         const Ptr<Object_08AEEB08_base> base = self->f500;
         const u32 size = self->f504;
@@ -336,8 +338,8 @@ GT_FUNCTION(0x08AEEB08u, func_08AEEB08, Word, (Game &game)) {
         const u32 lock = self->f4F8;
         self->f50C = static_cast<u32>(wrapped);
         self->f510 = pending - 1u;
-        call_address(game, 0x08C7AA08u, {lock, 1u});
-        call_address(game, 0x08C7AA08u, {self->f4F4, 1u});
+        platform::signal_semaphore(game, lock, 1);
+        platform::signal_semaphore(game, self->f4F4, 1);
         const s32 command = static_cast<s32>(self->f514[1u]);
         if (command == 1) {
             func_08AEE8C0(game, self->f514[2u], self->f520.f0);
@@ -346,17 +348,17 @@ GT_FUNCTION(0x08AEEB08u, func_08AEEB08, Word, (Game &game)) {
         } else if (command == 2) {
             func_08AEE934(game, self->f514[2u], address_of(self->f520), self->f524, self->f528, self->f52C, address_of(self->f530));
         }
-        call_address(game, 0x08C7AA20u, {self->f4F8, 1u, 0u});
+        platform::wait_semaphore(game, self->f4F8, 1, 0u);
         const u32 again = self->f4F8;
         const u32 slot = self->f514[0u];
         self->f514[0u] = 0xFFFFFFFFu;
         const u32 bit = 1u << (slot & 31u);
         self->f514[1u] = 0xFFFFFFFFu;
-        call_address(game, 0x08C7AA08u, {again, 1u});
-        call_address(game, 0x08C7A9A0u, {self->f4FC, bit});
+        platform::signal_semaphore(game, again, 1);
+        platform::set_event_flag(game, self->f4FC, bit);
     }
     if ((g_08CDFB3C->f0 & 4u) != 0u) {
-        const u32 thread = call_address(game, 0x08C7AA28u, {0u}).v0;
+        const u32 thread = platform::get_thread_stack_free_size(game, 0);
         func_08AD8464(game, text_08C92538, thread, u32(self->f4E4));
     }
     return 0u;
@@ -559,12 +561,12 @@ GT_FUNCTION(0x08AEFF5Cu, func_08AEFF5C, Void, (Game &game)) {
     constexpr u32 kGlobal = &g_08D41AD0;
     const u32 first = word(game, kGlobal + 0x538u);
     if (static_cast<s32>(first) >= 0) {
-        call_address(game, 0x08C7A9E0u, {first});
+        platform::delete_semaphore(game, first);
         put(game, kGlobal + 0x538u, 0xFFFFFFFFu);
     }
     const u32 second = word(game, kGlobal + 0x53Cu);
     if (static_cast<s32>(second) >= 0) {
-        call_address(game, 0x08C7A9C8u, {second});
+        platform::delete_event_flag(game, second);
         put(game, kGlobal + 0x53Cu, 0xFFFFFFFFu);
     }
     const u32 third = word(game, kGlobal + 0x540u);
@@ -576,8 +578,8 @@ GT_FUNCTION(0x08AEFF5Cu, func_08AEFF5C, Void, (Game &game)) {
 }
 
 // Mixes the voice list into `frames` stereo s16 frames at `out`; the list (0x08D42018: next +4; a voice whose +8 id is
-// negative ends it) is walked between the import calls 0x08C7AA20 and 0x08C7AA08, and the ids seen go as a bit mask to
-// 0x08C7A9A0. While `fresh` a voice overwrites the output and clears the rest (gt_libc_memset); later voices add and clamp.
+// negative ends it) is walked between the import calls platform::wait_semaphore and platform::signal_semaphore, and the ids seen go as a bit mask to
+// platform::set_event_flag. While `fresh` a voice overwrites the output and clears the rest (gt_libc_memset); later voices add and clamp.
 GT_FUNCTION(0x08AEFFE0u, func_08AEFFE0, Word, (Game &game, Ptr<Object_08AEC210> out, u32 frames_arg, u32 fresh_arg)) {
     const s32 frames = static_cast<s32>(frames_arg);
     u32 fresh = fresh_arg;
@@ -587,7 +589,7 @@ GT_FUNCTION(0x08AEFFE0u, func_08AEFFE0, Word, (Game &game, Ptr<Object_08AEC210> 
         return static_cast<s32>(next->f8) < 0 ? 0u : next.address;
     };
     if (next_voice(kList) == 0u) return fresh;
-    call_address(game, 0x08C7AA20u, {g_08D42008, 1u, 0u});
+    platform::wait_semaphore(game, g_08D42008, 1, 0u);
     u32 mask = 0u;
     const auto clamp = [](s32 value) {
         return static_cast<u32>(std::min(std::max(value, -0x8000), 0x7FFF));
@@ -647,8 +649,8 @@ GT_FUNCTION(0x08AEFFE0u, func_08AEFFE0, Word, (Game &game, Ptr<Object_08AEC210> 
         }
         fresh = 0u;
     }
-    call_address(game, 0x08C7AA08u, {g_08D42008, 1u});
-    call_address(game, 0x08C7A9A0u, {g_08D4200C, mask});
+    platform::signal_semaphore(game, g_08D42008, 1);
+    platform::set_event_flag(game, g_08D4200C, mask);
     return fresh;
 }
 

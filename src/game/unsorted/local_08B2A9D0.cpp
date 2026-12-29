@@ -32,11 +32,11 @@ u32 copy_vector(Game &game, u32 out, u32 source) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08C503AC_2, local_4, 4u);
     put(game, out, word(game, source));
+    const u32 begin = word(game, source + 4u);
+    const u32 end = word(game, source + 8u);
     put(game, out + 4u, 0u);
     put(game, out + 8u, 0u);
     put(game, out + 0xCu, 0u);
-    const u32 begin = word(game, source + 4u);
-    const u32 end = word(game, source + 8u);
     const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
     if (0x3FFFFFFFu < count) {
         func_08B5A9C8(game);
@@ -48,9 +48,9 @@ u32 copy_vector(Game &game, u32 out, u32 source) {
     put(game, out + 8u, block);
     local_4.f0 = 0u;
     func_08C503D4(game, block, count, &local_4);
-    put(game, out + 8u, block + bytes);
     u32 dest = word(game, out + 4u);
     u32 src = word(game, source + 4u);
+    put(game, out + 8u, dest + bytes);
     const u32 last = dest + bytes - 4u;
     for (;;) {
         if (last < dest) break;

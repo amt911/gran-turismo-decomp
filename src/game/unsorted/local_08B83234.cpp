@@ -5,6 +5,8 @@
 #include "gt/types/08B8.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
+#include "gt/platform/threads.hpp"
 
 
 namespace gt::game {
@@ -269,13 +271,13 @@ GT_FUNCTION(0x08B83234u, func_08B83234, Word, (Game &game, u32, u32 output)) {
             any_slot = any;
             row_offset_slot = next_offset;
         } while (next_row < 16);
-        if (any_slot == 0u) call_address(game, 0x08C7AA10u, {g_08D740E8, 1u, 0x20u, 0u, 0u});
+        if (any_slot == 0u) platform::wait_event_flag(game, g_08D740E8, 1u, 0x20u, 0u, 0u);
         const u32 buffer = (pass_times_8_slot - pass_slot) * 0x100u + data_08D72ED4;
-        call_address(game, 0x08C7ABA0u, {word(game, output_slot + 4u), 0x8000u, buffer});
+        platform::audio_output_blocking(game, word(game, output_slot + 4u), 0x8000u, buffer);
         pass_slot = pass_slot ^ 1u;
     }
-    call_address(game, 0x08C7ABA0u, {word(game, output_slot + 4u), 0u, 0u});
-    call_address(game, 0x08C7AAA8u, {0u});
+    platform::audio_output_blocking(game, word(game, output_slot + 4u), 0u, 0u);
+    platform::exit_thread(game, 0);
     return 0u;
 }
 

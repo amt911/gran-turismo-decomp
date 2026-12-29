@@ -2,6 +2,7 @@
 #include "gt/globals/08D74.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -10,7 +11,7 @@ namespace gt::game {
 
 using namespace structured;
 
-// Calls 0x08C7ABC0(table[index]) on the table of pointers at 0x08D740EC when index (a0) < 4 (unsigned); v0 is then the
+// Calls platform::audio_change_channel_config(table[index]) on the table of pointers at 0x08D740EC when index (a0) < 4 (unsigned); v0 is then the
 // callee's result (0x80440010 if it leaves v0 alone), and 0x80440010 when the index is out of range.
 GT_FUNCTION(0x08B831BCu, func_08B831BC, Void, (Game &game, u32 index, u32 a1)) {
     GT_FRAME(0x10u);
@@ -18,7 +19,7 @@ GT_FUNCTION(0x08B831BCu, func_08B831BC, Void, (Game &game, u32 index, u32 a1)) {
         return;
     }
     const u32 entry = table_08D740EC[index];
-    call_address(game, 0x08C7ABC0u, {entry, a1});
+    platform::audio_change_channel_config(game, entry, a1);
 }
 
 } // namespace gt::game

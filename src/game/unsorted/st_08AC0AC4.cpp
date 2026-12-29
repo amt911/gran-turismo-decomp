@@ -9,6 +9,7 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/files.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -171,7 +172,7 @@ GT_FUNCTION(0x08AC2964u, func_08AC2964, Void, (Game &game, Ptr<Object_08AC28D0> 
     }
 }
 
-// Pumps the stream *self through 0x08C7A858(self->stream, frame +0): a negative entry stores -1 in self->+4 and gives 0,
+// Pumps the stream *self through platform::dread(self->stream, frame +0): a negative entry stores -1 in self->+4 and gives 0,
 // the first empty one stores the cursor (+8) in +4 and +8 and gives 1.
 GT_FUNCTION(0x08AC2D6Cu, func_08AC2D6C, Word, (Game &game, Ptr<Object_08AC2D10> self)) {
     GT_FRAME(0x170u);
@@ -181,7 +182,7 @@ GT_FUNCTION(0x08AC2D6Cu, func_08AC2D6C, Word, (Game &game, Ptr<Object_08AC2D10> 
         u32 cursor = self->f8;
         put(game, frame.at(0x158u), 0u);
         for (;;) {
-            const u32 answer = call_address(game, 0x08C7A858u, {stream, frame.at(0u)}).v0;
+            const u32 answer = platform::dread(game, stream, frame.at(0u));
             const u32 entry = answer;
             if (signed_of(entry) < 0) {
                 self->f4 = 0xFFFFFFFFu;

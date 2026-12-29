@@ -8,6 +8,8 @@
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/platform/sound.hpp"
+#include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
@@ -244,7 +246,7 @@ GT_FUNCTION(0x08AEA27Cu, func_08AEA27C, Word, (Game &game, Ptr<s8> source, Ptr<O
     return length;
 }
 
-// Takes a slot from 0x08C7AB48 for the object (a0) by its code at +0x30 (0x1000 or 0x1001) while that code's count is
+// Takes a slot from platform::atrac_get_atrac_id for the object (a0) by its code at +0x30 (0x1000 or 0x1001) while that code's count is
 // below its limit, stores it at +0x34 and counts it under the semaphore. Returns 1 if it did, else 0.
 GT_FUNCTION(0x08AEC6F8u, func_08AEC6F8, Word, (Game &game, Ptr<Object_08AEC6F8> self)) {
     const Ptr<Object_08AEC6F8_pool> pool = pointer_cast<Object_08AEC6F8_pool>(&g_08D41AD0);
@@ -260,19 +262,19 @@ GT_FUNCTION(0x08AEC6F8u, func_08AEC6F8, Word, (Game &game, Ptr<Object_08AEC6F8> 
     if (!available) {
         return 0u;
     }
-    const u32 slot = call_address(game, 0x08C7AB48u, {static_cast<u32>(code)}).v0;
-    if (signed_of(slot) < 0) {
+    const s32 slot = platform::atrac_get_atrac_id(game, static_cast<u32>(code));
+    if (slot < 0) {
         return 0u;
     }
     self->f34 = slot;
-    call_address(game, 0x08C7AA20u, {pool->f474, 1u, 0u});
+    platform::wait_semaphore(game, pool->f474, 1, 0u);
     const s32 counted = self->f30;
     if (counted == 0x1000) {
         pool->f48C += 1u;
     } else if (counted == 0x1001) {
         pool->f488 += 1u;
     }
-    call_address(game, 0x08C7AA08u, {pool->f474, 1u});
+    platform::signal_semaphore(game, pool->f474, 1);
     return 1u;
 }
 
@@ -293,11 +295,11 @@ GT_FUNCTION(0x08AED010u, func_08AED010, Void, (Game &game, Ptr<Object_08AECF9C> 
     }
     const u32 semaphore = self->f1C;
     self->f2094 = static_cast<u32>(remainder(signed_of(position), signed_of(size)));
-    call_address(game, 0x08C7AA20u, {semaphore, 1u, 0u});
+    platform::wait_semaphore(game, semaphore, 1, 0u);
     const u32 filled = self->f209C;
     const u32 lock = self->f1C;
     self->f209C = filled - bytes;
-    call_address(game, 0x08C7AA08u, {lock, 1u});
+    platform::signal_semaphore(game, lock, 1);
 }
 
 } // namespace gt::game
