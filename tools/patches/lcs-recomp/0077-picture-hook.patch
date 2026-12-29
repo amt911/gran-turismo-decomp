@@ -1,0 +1,131 @@
+diff --git a/lcs/host/ge_gpu_backend.hpp b/lcs/host/ge_gpu_backend.hpp
+index f07db6d..2b810d3 100644
+--- a/lcs/host/ge_gpu_backend.hpp
++++ b/lcs/host/ge_gpu_backend.hpp
+@@ -125,6 +125,41 @@ struct GeGpuHardwareTransform {
+     std::uint32_t logical_prim_batches{1u};
+     std::uint32_t unique_vertices_decoded{};
+     std::uint32_t index_reuses{};
++    bool operator==(const GeGpuHardwareTransform &) const = default;  // GT patch 0077
++};
++
++// GT patch 0077: one picture as the graphics card gets it, after the PSP's commands have been worked out.
++struct GeGpuUploadVertex {
++    float x{};
++    float y{};
++    float z{};
++    float w{1.0f};
++    std::uint32_t rgba{0xFFFFFFFFu};
++    float u{};
++    float v{};
++    float fog_factor{1.0f};
++    float q{1.0f};
++    // GT patch 0039: the draw's mip level selection, read by ge.frag: an LOD bias, or 256 + a fixed level.
++    float lod{0.0f};
++};
++
++struct GeGpuBatch {
++    GeGpuDrawDescriptor draw{};
++    std::uint32_t first_vertex{};
++    std::uint32_t vertex_count{};
++    std::uint32_t first_index{};
++    std::uint32_t index_count{};
++    bool indexed{};
++    std::uint32_t logical_draw_count{1u};
++    bool hardware_transform{};
++    GeGpuHardwareTransform transform{};
++    bool framebuffer_feedback{};
++    std::uint32_t feedback_address{};
++    // GT patch 0044: the range of the texture coordinates the batch's vertices sample (u0, v0, u1, v1), when
++    // every one is an affine (q = 1) coordinate.
++    bool uv_box_valid{};
++    float uv_box[4]{};
++    bool operator==(const GeGpuBatch &) const = default;
+ };
+ 
+ struct GeGpuVertex {
+@@ -332,6 +367,10 @@ void shutdown_ge_gpu_backend() noexcept;
+ // device has them. For GT_FRAME_LOG: the screen-side frame pacing.
+ using GeGpuDisplayHook = void (*)(std::uint64_t present_id);
+ void ge_gpu_backend_set_display_hook(GeGpuDisplayHook hook) noexcept;
++// GT patch 0077: called with each picture when it is complete, before it is dropped or sent (GT_DRAW_LOG). Set before the first picture.
++using GeGpuPictureHook = void (*)(std::uint64_t vblank, std::span<const GeGpuBatch> batches, std::span<const GeGpuUploadVertex> vertices,
++                                  std::span<const std::uint32_t> indices);
++void ge_gpu_backend_set_picture_hook(GeGpuPictureHook hook) noexcept;
+ 
+ [[nodiscard]] bool ge_gpu_backend_active() noexcept;
+ [[nodiscard]] bool ge_gpu_backend_transfer_ready() noexcept;
+diff --git a/lcs/host/ge_gpu_backend_vulkan.cpp b/lcs/host/ge_gpu_backend_vulkan.cpp
+index e53dafd..431f017 100644
+--- a/lcs/host/ge_gpu_backend_vulkan.cpp
++++ b/lcs/host/ge_gpu_backend_vulkan.cpp
+@@ -47,19 +47,7 @@ constexpr std::uint32_t kEvictionBatch = 512u;
+ constexpr std::uint32_t kUniformAlign = 256u;
+ constexpr std::uint32_t kMaxDraws = 32768u;
+ 
+-struct UploadVertex {
+-    float x{};
+-    float y{};
+-    float z{};
+-    float w{1.0f};
+-    std::uint32_t rgba{0xFFFFFFFFu};
+-    float u{};
+-    float v{};
+-    float fog_factor{1.0f};
+-    float q{1.0f};
+-    // GT patch 0039: the draw's mip level selection, read by ge.frag: an LOD bias, or 256 + a fixed level.
+-    float lod{0.0f};
+-};
++using UploadVertex = GeGpuUploadVertex;  // GT patch 0077: both are in ge_gpu_backend.hpp, where the picture hook can see them
+ static_assert(sizeof(UploadVertex) == 40u);
+ 
+ struct DrawUniforms {
+@@ -94,23 +82,7 @@ struct Packed0115 {
+ #pragma pack(pop)
+ static_assert(sizeof(Packed0115) == 10u);
+ 
+-struct Batch {
+-    GeGpuDrawDescriptor draw{};
+-    std::uint32_t first_vertex{};
+-    std::uint32_t vertex_count{};
+-    std::uint32_t first_index{};
+-    std::uint32_t index_count{};
+-    bool indexed{};
+-    std::uint32_t logical_draw_count{1u};
+-    bool hardware_transform{};
+-    GeGpuHardwareTransform transform{};
+-    bool framebuffer_feedback{};
+-    std::uint32_t feedback_address{};
+-    // GT patch 0044: the range of the texture coordinates the batch's vertices sample (u0, v0, u1, v1), when
+-    // every one is an affine (q = 1) coordinate.
+-    bool uv_box_valid{};
+-    float uv_box[4]{};
+-};
++using Batch = GeGpuBatch;
+ 
+ struct GpuImage {
+     VkImage image{};
+@@ -163,6 +135,7 @@ struct Staging {
+ 
+ // GT patch 0053: VK_KHR_present_wait completions reported to the display hook (GT_FRAME_LOG), one waiter thread.
+ std::atomic<GeGpuDisplayHook> g_display_hook{nullptr};
++std::atomic<GeGpuPictureHook> g_picture_hook{nullptr};  // GT patch 0077
+ struct PresentWaiter {
+     std::mutex mutex;
+     std::condition_variable wake;
+@@ -4403,6 +4376,7 @@ void follow_window_resolution(VulkanState &s) {
+ bool ge_gpu_backend_finish_color_frame(std::uint64_t vblank) noexcept {
+     VulkanState &s = state();
+     std::lock_guard<std::recursive_mutex> guard(s.mutex);
++    if (const GeGpuPictureHook hook = g_picture_hook.load()) hook(vblank, s.batches, s.vertices, s.indices);  // GT patch 0077
+     const bool publish = ge_finish_shows_this_frame();
+     bool copied_previous = false;
+     const auto shown = [&]() {
+@@ -4937,6 +4911,7 @@ GeGpuBackendReport ge_gpu_backend_report() {
+ 
+ // GT patch 0053
+ void ge_gpu_backend_set_display_hook(GeGpuDisplayHook hook) noexcept { g_display_hook.store(hook); }
++void ge_gpu_backend_set_picture_hook(GeGpuPictureHook hook) noexcept { g_picture_hook.store(hook); }  // GT patch 0077
+ 
+ }  // namespace lcs
+ 

@@ -96,3 +96,44 @@ def test_two_runs_without_lists_are_not_the_same(tree: Path) -> None:
     done = compare(tree, NO_LISTS="1")
     assert done.returncode == 1, done.stdout + done.stderr
     assert "the lists of commands: none was written" in done.stdout
+
+
+@pytest.fixture
+def card(tree: Path) -> Path:
+    """The program with the graphics card, which writes what each picture gives to the card too."""
+    for build in ("build", "build-plain"):
+        game = tree / build / "gt_play"
+        game.write_text(
+            GAME
+            + 'for i in 0 1 2; do echo "$i vblank $((i + 7)) draws 4 000000000000000$i"; done > "$GT_DRAW_LOG"\n'
+            + 'cp "$PSPRECOMP_CONFIG" "$(dirname "$GT_DRAW_LOG")/settings"; echo "$SDL_VIDEODRIVER $GT_NO_MODS $GT_GPU_NO_DROP $GT_FRAMESKIP" > "$(dirname "$GT_DRAW_LOG")/how"\n'
+        )
+        game.chmod(0o755)
+    return tree
+
+
+def test_what_the_graphics_card_gets_is_compared(card: Path) -> None:
+    done = compare(card, GT_FORMS_PROGRAM="gt_play")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "3 lists of commands and 3 pictures of the graphics card, the same" in done.stdout
+    for run in ("first.garage", "plain.garage"):  # no window, no mods, and no picture left out because the machine is late
+        (folder,) = card.glob(f"build-plain/both-forms.*/{run}")
+        assert (folder / "how").read_text().split() == ["offscreen", "1", "1", "0"]
+        assert "NativeGE=true" in (folder / "settings").read_text().splitlines()
+
+
+def test_the_first_picture_that_differs_is_named(card: Path) -> None:
+    plain = card / "build-plain" / "gt_play"
+    plain.write_text(plain.read_text().replace("draws 4 000000000000000$i", "draws 4 000000000000000$((i > 0 ? 9 : 0))"))
+    done = compare(card, GT_FORMS_PROGRAM="gt_play")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "the pictures of the graphics card: the first is picture 1, of vblank 8 (2 of 3 differ)" in done.stdout
+
+
+def test_two_runs_without_pictures_are_not_the_same(card: Path) -> None:
+    for build in ("build", "build-plain"):
+        game = card / build / "gt_play"
+        game.write_text(game.read_text().replace("for i in 0 1 2; do echo \"$i vblank $((i + 7)) draws", "for i in; do echo \"$i vblank $((i + 7)) draws"))
+    done = compare(card, GT_FORMS_PROGRAM="gt_play")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "the pictures of the graphics card: none was written" in done.stdout
