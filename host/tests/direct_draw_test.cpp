@@ -197,6 +197,12 @@ void everything(Game &game) {
     send(game);
     check(draws.size() == 1u, "the list that takes the place of another is the one that is drawn");
 
+    unsetenv("GT_LIST_LOG"), unsetenv("GT_GE_LOG");
+    check(gt::draw::who_reads_lists() == nullptr, "nobody reads the lists");
+    setenv("GT_LIST_LOG", "x", 1);
+    check(std::string(gt::draw::who_reads_lists()) == "GT_LIST_LOG", "who writes what is in the lists needs them");
+    unsetenv("GT_LIST_LOG");
+
     // What is not a picture of the library is still read from memory.
     check(gt::draw::picture_of(kModel) == nullptr, "a list that the library did not write has no picture");
     gt::draw::use_direct(false);

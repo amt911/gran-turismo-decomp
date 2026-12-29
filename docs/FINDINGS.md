@@ -4992,3 +4992,17 @@ The first explanation was another one, and also true: the hash of a texture that
 differed, not fewer. Rule: an explanation is tried by taking its cause away; if the difference stays, there is another one.
 
 Found: 2026-12-29 · tools/patches/lcs-recomp/0078-no-gaps-in-what-is-compared.patch, host/draw_log.hpp
+
+## A test whose graphics card says yes to everything proved nothing (2026-12-29)
+
+The strips of a model go to the graphics card in groups (patch 0080). The unit test passed and three routes gave the same 29,662 pictures as before, and none of the two meant anything: with
+lists nobody asked for a group, not once, and without them the card refused all 2,028,243, because one field of the transform had the PSP's kind of strip and not the card's. Each refusal
+prepared again what was left of its model, and the race never ended. The card of the test took whatever it was given.
+
+Later, with lights: the first sabotage (the lights of the first draw for ever) was not seen, since the light of the test never changed. And what looked like a wrong picture, 2,951 of them, was the
+same vertices in 656 draws and not 662: a draw that has just looked at the content of its texture says so, and the next one did not join it.
+
+Rules: something that stands in for a part refuses what the part refuses. "The same as before" counts only when a counter says that the new code ran. A measure of speed without a change
+is the first sign that it did not.
+
+Found: 2026-12-29 · host/tests/strip_groups_test.cpp, tools/patches/lcs-recomp/0080-groups-of-strips.patch

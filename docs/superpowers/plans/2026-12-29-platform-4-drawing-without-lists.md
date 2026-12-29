@@ -99,12 +99,12 @@ commands whose number is not known beforehand. A word already is a command and i
 **Produces:** `struct render::Picture` (the changes of state, the draws, the copies and the calls, in order, in memory of the host); `render::Picture *render::picture()`, null with lists; `void gt::draw_picture(render::Picture &&, u64 vblank)`, for the
 drawing thread; the option `Direct=true` in `[Rendering]`, with `NativeGE=true` only. `send_list` gives the picture, and the game hears that it was drawn at the same moment as today.
 
-- [ ] Test first: a scene of ten draws (a clear, a triangle with a texture, a rectangle, a model with its material, a copy) through both outputs leaves the same batches, vertices and indices.
-- [ ] See it fail, write it, see it pass. In this task the models are read from memory in every picture, with the reader of today.
-- [ ] The three routes and `perf_tt_newyork`, lists against direct: the records of Task 1 are equal, and so are memory, sound, files and saves, except the memory of the lists themselves.
-- [ ] A test for lines 4, 5 and 6 of the review focus.
-- [ ] Sabotage: the picture leaves out the last change of state before a draw. The record says so.
-- [ ] Commit.
+- [x] Test first: a scene of ten draws (a clear, a triangle with a texture, a rectangle, a model with its material, a copy) through both outputs leaves the same batches, vertices and indices.
+- [x] See it fail, write it, see it pass. In this task the models are read from memory in every picture, with the reader of today.
+- [x] The three routes and `perf_tt_newyork`, lists against direct: the records of Task 1 are equal, and so are memory, sound, files and saves, except the memory of the lists themselves.
+- [x] A test for lines 4, 5 and 6 of the review focus.
+- [x] Sabotage: the picture leaves out the last change of state before a draw. The record says so.
+- [x] Commit.
 
 ## Task 4: a model is read once
 
@@ -119,14 +119,26 @@ The test is `host/tests/strip_groups_test.cpp`. The rule stays: if it is not fas
 **Produces:** `struct render::Mesh`: its parts (the changes of state, the material and the texture *by reference*, the shape), and its vertices in the form of the graphics card, with the level of detail of each draw; `const Mesh &meshes::get(u32 address)`,
 `void meshes::changed(u32 address, u32 bytes)`, called by `relocate_mesh`, `link_mesh` and the mods' services.
 
-- [ ] Test first: a model with two materials gives the same batches as the reader of today; the lines 1, 2 and 3 of the review focus, one test each.
-- [ ] See it fail, write it, see it pass. Models with light, and the ones that move between two shapes, keep being worked out in every picture: they depend on where they are, or on the moment.
-- [ ] `GT_MESH_VERIFY=1` compares each model with the memory it was read from every time it is drawn. The four routes, two more with other cars and tracks, and the dents mod: 0 differences. Sabotage: without the call in `link_mesh` it must complain.
-- [ ] The records of Task 1 are equal on every route.
-- [ ] Speed: seconds of processor of the drawing thread and of the game's thread, five runs of each. **If it is not faster, the plan stops here and the user hears it**, before Task 5.
-- [ ] Commit.
+- [x] Test first: a model with two materials gives the same batches as the reader of today; the lines 1, 2 and 3 of the review focus, one test each.
+- [x] See it fail, write it, see it pass. Models with light, and the ones that move between two shapes, keep being worked out in every picture: they depend on where they are, or on the moment.
+- [x] `GT_MESH_VERIFY=1` compares each model with the memory it was read from every time it is drawn. The four routes, two more with other cars and tracks, and the dents mod: 0 differences. Sabotage: without the call in `link_mesh` it must complain.
+- [x] The records of Task 1 are equal on every route.
+- [x] Speed: seconds of processor of the drawing thread and of the game's thread, five runs of each. **If it is not faster, the plan stops here and the user hears it**, before Task 5.
+- [x] Commit.
+
+**Result** (a race on the laptop, not held to the speed of the PSP, five runs of each side by side, median). The pictures are the same on every route, also leaving out one of each three.
+
+| | Drawing thread | The game's thread | The whole race |
+| --- | --- | --- | --- |
+| Before | 34.5 s | 27.7 s | 46.3 s |
+| Groups of strips, with lists | 27.9 s (-19 %) | 27.2 s | 40.7 s (-12 %) |
+| Groups of strips, without lists | 28.4 s (-18 %) | 26.9 s | 40.4 s (-13 %) |
 
 ## Task 5: the state of a draw has names
+
+**After Task 6 (2026-12-29).** What the card gets for each draw has names already (`GeGpuDrawDescriptor`, `GeGpuHardwareTransform`, `PreparedLighting`); the numbers of the chip are only
+where those are filled. A `DrawState` in between is a third copy of the same names, and keeping it up to date with each command costs part of what Task 4 gained. It makes sense when the
+renderer stops taking the 256 numbers, which is when nothing reads lists any more. What the player gets, Task 6, goes first.
 
 **Files:** create `include/gt/render/draw_state.hpp`; modify `host/draw/direct.cpp`, `picture.hpp`.
 

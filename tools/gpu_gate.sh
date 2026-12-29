@@ -9,6 +9,7 @@
 #           from a fresh copy of the user's save (game_files/UCES01245-GAMEDAT), e.g. "perf_tt_newyork:470".
 # The race samples mip level 0 like the software reference (see below); GPU_GATE_LOD0=1 forces it on every route, 0 on none.
 # The GPU keeps GT's half-pixel temporal jitter here (KeepTemporalJitter=true), as the software reference draws it.
+# GPU_GATE_DIRECT=false draws with the PSP's lists of commands (default: without them, as the game is played).
 # OUT_DIR/ROUTE.draws says what the card got for each picture (host/draw_log.hpp): two builds that draw the same leave the same file.
 # Exit code: 0 every route passes, 1 some route fails, 2 a run or the setup failed.
 # The dumps are game output: OUT_DIR must stay out of git (use recomp/analysis/gpu/...).
@@ -31,6 +32,7 @@ NativeGE=true
 InternalResolutionMode=Scale
 InternalScale=$scale
 KeepTemporalJitter=true
+Direct=${GPU_GATE_DIRECT:-true}
 EOF
 # Mip level 0 (TextureLodBias=-8): the software reference never applies the automatic mip level (docs/FINDINGS.md), so
 # every race frame failed on distant textures and the race checked nothing else. The race samples level 0 by default

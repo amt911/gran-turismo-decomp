@@ -16,6 +16,9 @@ bool direct();
 
 // What was written for the list that begins at `start`; null when the library did not write it, and then it is read from memory. It stays after another one
 // takes its place, for the thread that is drawing it.
+// The name of what was asked for that needs the lists (GT_LIST_LOG, GT_GE_LOG write what is in them), or null.
+const char *who_reads_lists();
+
 std::shared_ptr<const render::Picture> picture_of(std::uint32_t start);
 
 // The memory that the game gave for its lists, and the words of the library that say where the open one goes: without lists they are not written.

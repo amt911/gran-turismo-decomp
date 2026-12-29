@@ -3,6 +3,7 @@
 #include "gt/globals/08D6C.hpp"
 #include "gt/render/state.hpp"
 
+#include <cstdlib>
 #include <map>
 #include <unordered_map>
 #include <utility>
@@ -47,6 +48,11 @@ void use_direct(bool on) {
     open.clear();
     ended.clear();
     blocks.clear();
+}
+const char *who_reads_lists() {
+    for (const char *name : {"GT_LIST_LOG", "GT_GE_LOG"})
+        if (const char *value = std::getenv(name); value != nullptr && *value != '\0') return name;
+    return nullptr;
 }
 bool direct() { return render::on_begin != nullptr; }
 

@@ -1,4 +1,4 @@
-GT patch: [Rendering] Direct=true, with NativeGE=true only: the game's pictures go to the renderer without the PSP's lists of commands (host/draw/direct.hpp).
+GT patch: [Rendering] Direct (true unless the file says no), with NativeGE=true only: the game's pictures go to the renderer without the PSP's lists of commands (host/draw/direct.hpp).
 
 --- a/lcs/host/lcs_render_config.cpp
 +++ b/lcs/host/lcs_render_config.cpp
@@ -38,7 +38,7 @@ GT patch: [Rendering] Direct=true, with NativeGE=true only: the game's pictures 
      // GT patch 0048: GT shifts its 3D projection by half a pixel on every other frame (temporal anti-aliasing the
      // PSP's slow LCD blended); on a modern screen it is a side-to-side wobble. Off by default: the GPU path drops it.
      bool keep_temporal_jitter{false};
-+    bool direct{false};
++    bool direct{true};
      // LOD distance (TheCamera+224), far clip (RwCamera+132), fog plane (RwCamera+136).
      float view_distance{1.0f};
      std::uint32_t msaa{4u};

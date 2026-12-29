@@ -51,13 +51,13 @@ play() { # NAME BUILD LATE ROUTE: the first press of the script LATE vblanks lat
     awk -F: -v OFS=: -v late="$3" '!done && /^[0-9]+:/ { $1 += late; done = 1 } 1' "config/pad_routes/$4.pad" > "$d/script.pad"
     [ "$4" != race ] || echo ",600:CROSS:2400" >> "$d/script.pad"  # the route ends at the start of the race: here the car also drives
     case $4 in save_* | perf_*) cp -rL game_files/UCES01245-GAMEDAT "$d/save/" ;; esac
-    local card=()
+    local card=() lists=$d/lists
     if [ "$program" = gt_play ]; then
         printf '[Rendering]\nBackend=Vulkan\nNativeGE=true\nInternalResolutionMode=Scale\nInternalScale=1\n' > "$d/card.ini"
-        [ -z "$direct" ] || [ "$1" != plain ] || echo Direct=true >> "$d/card.ini"
+        if [ -n "$direct" ] && [ "$1" = plain ]; then echo Direct=true; lists=; else echo Direct=false; fi >> "$d/card.ini"
         card=(env SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy PSPRECOMP_CONFIG="$d/card.ini" GT_NO_MODS=1 GT_FRAMESKIP="${GT_FORMS_SKIP:-0}" GT_GPU_NO_DROP=1 LCS_GE_ASYNC=0 GT_DRAW_LOG="$d/draws")
     fi
-    GT_SAVEDATA_DIR=$d/save GT_FIXED_CLOCK=1262304000 GT_IO_LOG=1 GT_PAD_LOG=1 GT_FRAME_DUMP=$d/frames GT_FRAME_EVERY=120 GT_AUDIO_DUMP=$d/audio GT_LIST_LOG=$d/lists \
+    GT_SAVEDATA_DIR=$d/save GT_FIXED_CLOCK=1262304000 GT_IO_LOG=1 GT_PAD_LOG=1 GT_FRAME_DUMP=$d/frames GT_FRAME_EVERY=120 GT_AUDIO_DUMP=$d/audio GT_LIST_LOG=$lists \
         GT_RAM_DUMP=$d/ram:$(seq -s, 3000 1500 27000) LCS_UNCAPPED=1 GT_PAD_EXIT_AFTER=1800 GT_PAD_FILE=$d/script.pad \
         systemd-run --user --scope --quiet --slice=gt-heavy.slice -- timeout $((seconds + 100)) "${card[@]}" "$2/$program" --max-seconds "$seconds" --trace "$d/trace" --trace-limit "$calls" --decomp on > "$d/log" 2>&1
     echo "$? $(grep -ac '\[pad\] script done' "$d/log")" > "$d/end"

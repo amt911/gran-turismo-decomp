@@ -1434,7 +1434,9 @@ gt::host::Drawn draw(std::uint32_t list) {
 
 void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start) {
     start_threads();
-    gt::draw::use_direct(rendering_direct());
+    const char *reads_lists = gt::draw::who_reads_lists();
+    if (reads_lists != nullptr && rendering_direct()) std::fprintf(stderr, "[ge] %s reads the lists of commands: the game draws with them (Direct=false)\n", reads_lists);
+    gt::draw::use_direct(rendering_direct() && reads_lists == nullptr);
     lcs_menu_init(runtime);
 
     ThreadRecord module_thread{};
