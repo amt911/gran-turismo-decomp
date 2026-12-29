@@ -113,3 +113,22 @@ risk: several days. 4 and 5 are smaller. **It does not fit before the end of Dec
 
 - 14 functions that differed from the original since before were corrected on the way (FINDINGS, "as before").
 - Not done here: the host still answers by number (`host/gt_kernel.cpp`), because the 22 functions that are not decompiled call it that way. It has its own plan.
+
+## Results: step 1, the host's answers by name (2026-12-29)
+
+| | |
+| --- | --- |
+| Answers | of the 329 functions, 222 are C++ functions with their arguments and their result (`s32 host::close(s32 file)`), in 16 sources of `host/platform/`, one for each subject; 74 give the error of what this host does not have (`absent_answers.cpp`); 33 stay in `gt_kernel.cpp` |
+| The 33 | the 24 of the threads that can give the turn to another one and 9 that wait (a read of the disc, the next picture, the end of a sound): step 5 |
+| `gt_kernel.cpp` | from 6,118 lines to 2,257: the threads, the clock and the drawing. The registers are read in 34 answers, before in 235 |
+| By number | `host/platform/by_number.cpp` and `answers.hpp` are written by `tools/host_names.py` from `config/platform.tsv`; `--check` fails if they are not what the table says. The 26 answers that the game never asks for are gone, and `tools/host_answers.py` fails if one comes back |
+| The direct call | in play the game calls 221 of them as C++ functions, with nothing in between but the list of calls, the time and the turn of the other threads |
+| Speed | the race takes 432.0 s of processor, before 434.7: 0.6 % less (five runs of each, side by side, none further than 1.1 s from its mean) |
+| Playing | race, garage, saved game and the first film, the host of before against the new one: memory, pictures, sound, files and saves are the same (172, 192, 229 and 86 files), and so are the 13.1, 10.3, 11.5 and 7.1 million calls to the system, in their order. With the direct call, the same three routes again: the two forms leave the same. Against the program of before, both in the form for playing, 1,022 words of the memory differ, and all are addresses in the program's own stacks, 16 or 32 bytes away: a frame grew |
+| Whether the comparison can fail | with each voice of the synthesizer one step higher in each sample (of 32,768; `host/platform/voices.cpp`) the garage ends all the same, and exactly one channel of sound and the memory where the game mixes it differ |
+
+- What is not the same as before, on purpose: `create_thread` with a negative size says that there is no room; a new start of the console forgets the locks of the one before;
+  a piece of memory from the low end is refused when it would reach the stacks; the five orders for the data cache leave the result register alone; `devctl` always says
+  that it does not know the order (before, it looked for its last two arguments in the caller's stack, and they come in registers).
+- Found and left as it was: a module that the game loads is never remembered, so starting it says that there is no such module (its only caller, `08B2A634`, does not
+  look at the result); deleting a lock that somebody waits for leaves them asleep.

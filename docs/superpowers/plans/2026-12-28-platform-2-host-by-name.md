@@ -12,8 +12,8 @@ functions, one area at a time. In the form for playing the game calls them direc
 
 **Spec:** `docs/superpowers/specs/2026-12-28-platform-layer-design.md`, step 1 ("the host implements those functions directly").
 
-Status: **approved by the user on 2026-12-28, with yes to both questions below.** Task 1 has its own pull request, from main, and does not wait for the first half; the rest starts when the
-pull request of the first half is on main.
+Status: **approved by the user on 2026-12-28, with yes to both questions below.** Task 1 has its own pull request (#1641); tasks 2 to 5 share another, after the
+first half (#1643). **All done on 2026-12-29**; the results are in the spec.
 
 ## What was measured (2026-12-28)
 
@@ -73,27 +73,30 @@ pull request of the first half is on main.
 
 **Produces:** `namespace gt::host { s32 close(s32 file); s64 lseek(s32 file, s64 offset, s32 whence); … }`, and `void register_by_number(psprecomp::Runtime &)`.
 
-- [ ] Test first: `test_the_adapter_takes_the_arguments_from_their_registers`, for `close`, `lseek` (a0, then a2 and a3, result in v0 and v1) and `devctl` (six arguments).
-- [ ] The 28 functions of the files move out of `gt_kernel.cpp` with no register in them. ctest calls them as a person would: open, write, go to a place, read, close.
-- [ ] `read` gives the turn to another thread after its work: the work is `host::read`, and the turn stays in an adapter written by hand. The same for the other nine outside the threads.
-- [ ] Three routes with every call to the system: equal. A fault on purpose (`lseek` adds one byte) has to be told apart.
+- [x] Test first: `test_the_adapter_takes_the_arguments_from_their_registers`, for `close`, `lseek` (a0, then a2 and a3, result in v0 and v1) and `devctl` (six arguments).
+- [x] The 28 functions of the files move out of `gt_kernel.cpp` with no register in them. ctest calls them as a person would: open, write, go to a place, read, close.
+- [x] `read` gives the turn to another thread after its work: the work is `host::read`, and the turn stays in an adapter written by hand. The same for the other nine outside the threads.
+- [x] Three routes with every call to the system: equal. A fault on purpose (`lseek` adds one byte) has to be told apart.
+  *(As done: the routes ran once, with all the areas together, and the fault was one voice step in the synthesizer, not `lseek`: every run reached its end and only the sound and its memory differed.)*
 
 ## Task 3: the other areas
 
-- [ ] One commit for each: films, sound, fonts, screen, dialogs, memory, clock, modules, controls, the console itself, network. The three routes after each one, on the laptop.
-- [ ] Threads: the 24 answers that never give the turn. **The other 23 stay as they are**, in `host/platform/threads.cpp`: they save the registers of the thread, and that goes away
+- [x] One commit for each: films, sound, fonts, screen, dialogs, memory, clock, modules, controls, the console itself, network. The three routes after each one, on the laptop.
+  *(As done: one run of four routes for all of them, race, garage, saved game and the first film. Had one differed, its commit would have been looked for by halves.)*
+- [x] Threads: the 24 answers that never give the turn. **The other 23 stay as they are**, in `host/platform/threads.cpp`: they save the registers of the thread, and that goes away
   in step 5.
-- [ ] The 42 answers for functions that the game does not import go away. Three routes and a build of the 22 functions: equal.
+  *(As done: they are 24, and they stay in `gt_kernel.cpp`: they need its scheduler.)*
+- [x] The 42 answers for functions that the game does not import go away. Three routes and a build of the 22 functions: equal.
 
 ## Task 4: the direct call
 
-- [ ] In the form for playing `platform::close` calls `host::close` and then does what follows every call: the list of calls, the time, and the turn of other threads. Test first: a thread
+- [x] In the form for playing `platform::close` calls `host::close` and then does what follows every call: the list of calls, the time, and the turn of other threads. Test first: a thread
   that is ready runs after a call that does not wait, as today.
-- [ ] Three routes, both forms: equal, call by call. Measured: seconds of processor on the race, five runs each. Expected: little (about 13 million calls); it is written down whatever it is.
+- [x] Three routes, both forms: equal, call by call. Measured: seconds of processor on the race, five runs each. Expected: little (about 13 million calls); it is written down whatever it is.
 
 ## Task 5: close
 
-- [ ] Results in the spec, `docs/agents/decomp-workflow.md`, FINDINGS. Self-review as a separate pass. Pull request with a manual test plan, full verdict.
+- [x] Results in the spec, `docs/agents/decomp-workflow.md`, FINDINGS. Self-review as a separate pass. Pull request with a manual test plan, full verdict.
 
 ## What a person sees at the end
 

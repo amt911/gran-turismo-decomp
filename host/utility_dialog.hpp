@@ -1,6 +1,6 @@
 // The console's own dialogs, which cover the game while they are open: a message, and connecting to a network. This host
 // does not draw them, so each one closes by itself, with the answer of a person who presses cancel. The saved games' own
-// dialog is in gt_kernel.cpp.
+// dialog is in platform/saved_games.cpp.
 #pragma once
 
 #include "psprecomp/runtime.hpp"
@@ -35,8 +35,5 @@ class Dialogs {
     Status status_{kNone};
     std::uint32_t parameters_{};
 };
-
-// The nine functions of the system that the game uses for these two dialogs.
-void install(psprecomp::Runtime &runtime);
 
 } // namespace gt::dialogs

@@ -2,6 +2,7 @@
 #pragma once
 
 #include "gt/game/typed.hpp"
+#include "platform/answers.hpp"
 
 namespace gt::platform {
 using namespace game::structured;
@@ -62,6 +63,8 @@ inline s32 net_term(Game &game) { return signed_of(call_address(game, stub::net_
 
 // sceNetInit
 inline s32 net_init(Game &game, u32 pool_bytes, u32 callout_priority, u32 callout_stack, u32 interrupt_priority, u32 interrupt_stack) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::net_init, &host::net_init, pool_bytes, callout_priority, callout_stack,
+        interrupt_priority, interrupt_stack);
     return signed_of(call_address(game, stub::net_init, {pool_bytes, callout_priority, callout_stack, interrupt_priority, interrupt_stack}).v0);
 }
 
@@ -270,9 +273,15 @@ inline s32 net_inet_init(Game &game) { return signed_of(call_address(game, stub:
 inline s32 net_inet_term(Game &game) { return signed_of(call_address(game, stub::net_inet_term, {}).v0); }
 
 // sceWlanGetEtherAddr
-inline s32 wlan_get_ether_addr(Game &game, u32 address) { return signed_of(call_address(game, stub::wlan_get_ether_addr, {address}).v0); }
+inline s32 wlan_get_ether_addr(Game &game, u32 address) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::wlan_get_ether_addr, &host::wlan_get_ether_addr, address);
+    return signed_of(call_address(game, stub::wlan_get_ether_addr, {address}).v0);
+}
 
 // sceWlanGetSwitchState
-inline u32 wlan_get_switch_state(Game &game) { return call_address(game, stub::wlan_get_switch_state, {}).v0; }
+inline u32 wlan_get_switch_state(Game &game) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::wlan_get_switch_state, &host::wlan_get_switch_state);
+    return call_address(game, stub::wlan_get_switch_state, {}).v0;
+}
 
 }  // namespace gt::platform

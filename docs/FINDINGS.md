@@ -242,7 +242,7 @@ reads `*(short *)(glyph + 4)`. GT builds its glyph atlas at boot with `sceLibFon
 returned no glyph metrics, so no glyphs existed. Red herrings on the way: `MLocalizedText` asserts
 (`FUN_00257b7c` is an empty release-build assert), `rtext.rt2` loading (fine), memory exhaustion (no
 `sceKernelAllocMemoryBlock` failed).
-**Fix / workaround.** Real `sceLibFont` from the user's PGF fonts (`host/pgf.cpp`, `host/font_hle.cpp`).
+**Fix / workaround.** Real `sceLibFont` from the user's PGF fonts (`host/pgf.cpp`, `host/platform/fonts.cpp`).
 **Why it isn't obvious.** The crash report names the wrong function; the NULL comes from a lookup
 three calls down.
 

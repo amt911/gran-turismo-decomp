@@ -2,6 +2,7 @@
 #pragma once
 
 #include "gt/game/typed.hpp"
+#include "platform/answers.hpp"
 
 namespace gt::platform {
 using namespace game::structured;
@@ -59,22 +60,32 @@ inline constexpr u32 create_mutex = 0x08C7AAD0u;
 
 // sceKernelRegisterSubIntrHandler
 inline s32 register_sub_intr_handler(Game &game, u32 interrupt, u32 slot, u32 handler, u32 argument) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::register_sub_intr_handler, &host::register_sub_intr_handler, interrupt, slot, handler,
+        argument);
     return signed_of(call_address(game, stub::register_sub_intr_handler, {interrupt, slot, handler, argument}).v0);
 }
 
 // sceKernelReleaseSubIntrHandler
 inline s32 release_sub_intr_handler(Game &game, u32 interrupt, u32 slot) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::release_sub_intr_handler, &host::release_sub_intr_handler, interrupt, slot);
     return signed_of(call_address(game, stub::release_sub_intr_handler, {interrupt, slot}).v0);
 }
 
 // sceKernelEnableSubIntr
-inline s32 enable_sub_intr(Game &game, u32 interrupt, u32 slot) { return signed_of(call_address(game, stub::enable_sub_intr, {interrupt, slot}).v0); }
+inline s32 enable_sub_intr(Game &game, u32 interrupt, u32 slot) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::enable_sub_intr, &host::enable_sub_intr, interrupt, slot);
+    return signed_of(call_address(game, stub::enable_sub_intr, {interrupt, slot}).v0);
+}
 
 // sceKernelCpuSuspendIntr
-inline s32 cpu_suspend_intr(Game &game) { return signed_of(call_address(game, stub::cpu_suspend_intr, {}).v0); }
+inline s32 cpu_suspend_intr(Game &game) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::cpu_suspend_intr, &host::cpu_suspend_intr);
+    return signed_of(call_address(game, stub::cpu_suspend_intr, {}).v0);
+}
 
 // sceKernelTryLockLwMutex
 inline s32 try_lock_lw_mutex(Game &game, u32 mutex, s32 count) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::try_lock_lw_mutex, &host::try_lock_lw_mutex, mutex, count);
     return signed_of(call_address(game, stub::try_lock_lw_mutex, {mutex, static_cast<u32>(count)}).v0);
 }
 
@@ -89,7 +100,10 @@ inline s32 lock_lw_mutex_cb(Game &game, u32 mutex, s32 count, u32 timeout) {
 }
 
 // sceKernelCpuResumeIntr
-inline void cpu_resume_intr(Game &game, u32 state) { call_address(game, stub::cpu_resume_intr, {state}); }
+inline void cpu_resume_intr(Game &game, u32 state) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::cpu_resume_intr, &host::cpu_resume_intr, state);
+    call_address(game, stub::cpu_resume_intr, {state});
+}
 
 // sceKernelLockLwMutex
 inline s32 lock_lw_mutex(Game &game, u32 mutex, s32 count, u32 timeout) {
@@ -98,6 +112,8 @@ inline s32 lock_lw_mutex(Game &game, u32 mutex, s32 count, u32 timeout) {
 
 // sceKernelCreateFpl
 inline s32 create_fixed_pool(Game &game, u32 name, s32 partition, u32 attributes, u32 block_bytes, u32 blocks, u32 options) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::create_fixed_pool, &host::create_fixed_pool, name, partition, attributes, block_bytes,
+        blocks, options);
     return signed_of(call_address(game, stub::create_fixed_pool, {name, static_cast<u32>(partition), attributes, block_bytes, blocks, options}).v0);
 }
 
@@ -109,6 +125,7 @@ inline s32 wakeup_thread(Game &game, s32 thread) { return signed_of(call_address
 
 // sceKernelCreateSema
 inline s32 create_semaphore(Game &game, u32 name, u32 attributes, s32 count, s32 max_count, u32 options) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::create_semaphore, &host::create_semaphore, name, attributes, count, max_count, options);
     return signed_of(call_address(game, stub::create_semaphore, {name, attributes, static_cast<u32>(count), static_cast<u32>(max_count), options}).v0);
 }
 
@@ -117,19 +134,27 @@ inline s32 set_event_flag(Game &game, s32 flag, u32 bits) { return signed_of(cal
 
 // sceKernelCreateCallback
 inline s32 create_callback(Game &game, u32 name, u32 function, u32 argument) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::create_callback, &host::create_callback, name, function, argument);
     return signed_of(call_address(game, stub::create_callback, {name, function, argument}).v0);
 }
 
 // sceKernelChangeCurrentThreadAttr
 inline s32 change_current_thread_attr(Game &game, u32 clear, u32 set) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::change_current_thread_attr, &host::change_current_thread_attr, clear, set);
     return signed_of(call_address(game, stub::change_current_thread_attr, {clear, set}).v0);
 }
 
 // sceKernelDeleteFpl
-inline s32 delete_fixed_pool(Game &game, s32 pool) { return signed_of(call_address(game, stub::delete_fixed_pool, {static_cast<u32>(pool)}).v0); }
+inline s32 delete_fixed_pool(Game &game, s32 pool) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::delete_fixed_pool, &host::delete_fixed_pool, pool);
+    return signed_of(call_address(game, stub::delete_fixed_pool, {static_cast<u32>(pool)}).v0);
+}
 
 // sceKernelDeleteCallback
-inline s32 delete_callback(Game &game, s32 callback) { return signed_of(call_address(game, stub::delete_callback, {static_cast<u32>(callback)}).v0); }
+inline s32 delete_callback(Game &game, s32 callback) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::delete_callback, &host::delete_callback, callback);
+    return signed_of(call_address(game, stub::delete_callback, {static_cast<u32>(callback)}).v0);
+}
 
 // sceKernelDeleteEventFlag
 inline s32 delete_event_flag(Game &game, s32 flag) { return signed_of(call_address(game, stub::delete_event_flag, {static_cast<u32>(flag)}).v0); }
@@ -148,7 +173,10 @@ inline s32 wait_thread_end(Game &game, s32 thread, u32 timeout) {
 inline s32 delete_semaphore(Game &game, s32 semaphore) { return signed_of(call_address(game, stub::delete_semaphore, {static_cast<u32>(semaphore)}).v0); }
 
 // sceKernelGetThreadId
-inline s32 get_thread_id(Game &game) { return signed_of(call_address(game, stub::get_thread_id, {}).v0); }
+inline s32 get_thread_id(Game &game) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::get_thread_id, &host::get_thread_id);
+    return signed_of(call_address(game, stub::get_thread_id, {}).v0);
+}
 
 // sceKernelCheckCallback
 inline s32 check_callback(Game &game) { return signed_of(call_address(game, stub::check_callback, {}).v0); }
@@ -170,6 +198,8 @@ inline s32 wait_event_flag(Game &game, s32 flag, u32 bits, u32 mode, u32 found, 
 
 // sceKernelCreateThread
 inline s32 create_thread(Game &game, u32 name, u32 entry, u32 priority, s32 stack_bytes, u32 attributes, u32 options) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::create_thread, &host::create_thread, name, entry, priority, stack_bytes, attributes,
+        options);
     return signed_of(call_address(game, stub::create_thread, {name, entry, priority, static_cast<u32>(stack_bytes), attributes, options}).v0);
 }
 
@@ -180,19 +210,25 @@ inline s32 wait_semaphore(Game &game, s32 semaphore, s32 count, u32 timeout) {
 
 // sceKernelGetThreadStackFreeSize
 inline s32 get_thread_stack_free_size(Game &game, s32 thread) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::get_thread_stack_free_size, &host::get_thread_stack_free_size, thread);
     return signed_of(call_address(game, stub::get_thread_stack_free_size, {static_cast<u32>(thread)}).v0);
 }
 
 // sceKernelCreateEventFlag
 inline s32 create_event_flag(Game &game, u32 name, u32 attributes, u32 bits, u32 options) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::create_event_flag, &host::create_event_flag, name, attributes, bits, options);
     return signed_of(call_address(game, stub::create_event_flag, {name, attributes, bits, options}).v0);
 }
 
 // sceKernelDeleteLwMutex
-inline s32 delete_lw_mutex(Game &game, u32 mutex) { return signed_of(call_address(game, stub::delete_lw_mutex, {mutex}).v0); }
+inline s32 delete_lw_mutex(Game &game, u32 mutex) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::delete_lw_mutex, &host::delete_lw_mutex, mutex);
+    return signed_of(call_address(game, stub::delete_lw_mutex, {mutex}).v0);
+}
 
 // sceKernelTryAllocateFpl
 inline s32 try_allocate_from_fixed_pool(Game &game, s32 pool, u32 block) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::try_allocate_from_fixed_pool, &host::try_allocate_from_fixed_pool, pool, block);
     return signed_of(call_address(game, stub::try_allocate_from_fixed_pool, {static_cast<u32>(pool), block}).v0);
 }
 
@@ -211,10 +247,16 @@ inline s32 exit_delete_thread(Game &game, s32 status) { return signed_of(call_ad
 inline s32 sleep_thread_cb(Game &game) { return signed_of(call_address(game, stub::sleep_thread_cb, {}).v0); }
 
 // sceKernelReferThreadStatus
-inline s32 refer_thread_status(Game &game, u32 thread, u32 status) { return signed_of(call_address(game, stub::refer_thread_status, {thread, status}).v0); }
+inline s32 refer_thread_status(Game &game, u32 thread, u32 status) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::refer_thread_status, &host::refer_thread_status, thread, status);
+    return signed_of(call_address(game, stub::refer_thread_status, {thread, status}).v0);
+}
 
 // sceKernelGetThreadCurrentPriority
-inline s32 get_thread_current_priority(Game &game) { return signed_of(call_address(game, stub::get_thread_current_priority, {}).v0); }
+inline s32 get_thread_current_priority(Game &game) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::get_thread_current_priority, &host::get_thread_current_priority);
+    return signed_of(call_address(game, stub::get_thread_current_priority, {}).v0);
+}
 
 // sceKernelSuspendThread
 inline s32 suspend_thread(Game &game, s32 thread) { return signed_of(call_address(game, stub::suspend_thread, {static_cast<u32>(thread)}).v0); }
@@ -223,18 +265,25 @@ inline s32 suspend_thread(Game &game, s32 thread) { return signed_of(call_addres
 inline s32 sleep_thread(Game &game) { return signed_of(call_address(game, stub::sleep_thread, {}).v0); }
 
 // sceKernelDeleteThread
-inline s32 delete_thread(Game &game, s32 thread) { return signed_of(call_address(game, stub::delete_thread, {static_cast<u32>(thread)}).v0); }
+inline s32 delete_thread(Game &game, s32 thread) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::delete_thread, &host::delete_thread, thread);
+    return signed_of(call_address(game, stub::delete_thread, {static_cast<u32>(thread)}).v0);
+}
 
 // sceKernelExitThread
 inline s32 exit_thread(Game &game, s32 status) { return signed_of(call_address(game, stub::exit_thread, {static_cast<u32>(status)}).v0); }
 
 // sceKernelCreateLwMutex
 inline s32 create_lw_mutex(Game &game, u32 mutex, u32 name, u32 attributes, s32 count, u32 options) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::create_lw_mutex, &host::create_lw_mutex, mutex, name, attributes, count, options);
     return signed_of(call_address(game, stub::create_lw_mutex, {mutex, name, attributes, static_cast<u32>(count), options}).v0);
 }
 
 // sceKernelDeleteMutex
-inline s32 delete_mutex(Game &game, s32 mutex) { return signed_of(call_address(game, stub::delete_mutex, {static_cast<u32>(mutex)}).v0); }
+inline s32 delete_mutex(Game &game, s32 mutex) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::delete_mutex, &host::delete_mutex, mutex);
+    return signed_of(call_address(game, stub::delete_mutex, {static_cast<u32>(mutex)}).v0);
+}
 
 // sceKernelUnlockMutex
 inline s32 unlock_mutex(Game &game, s32 mutex, s32 count) {
@@ -248,6 +297,7 @@ inline s32 lock_mutex(Game &game, s32 mutex, s32 count, u32 timeout) {
 
 // sceKernelCreateMutex
 inline s32 create_mutex(Game &game, u32 name, u32 attributes, s32 count, u32 options) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::create_mutex, &host::create_mutex, name, attributes, count, options);
     return signed_of(call_address(game, stub::create_mutex, {name, attributes, static_cast<u32>(count), options}).v0);
 }
 

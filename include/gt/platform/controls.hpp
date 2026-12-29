@@ -2,6 +2,7 @@
 #pragma once
 
 #include "gt/game/typed.hpp"
+#include "platform/answers.hpp"
 
 namespace gt::platform {
 using namespace game::structured;
@@ -13,7 +14,10 @@ inline constexpr u32 ctrl_set_sampling_cycle = 0x08C7ABF8u;
 }  // namespace stub
 
 // sceCtrlSetSamplingMode
-inline s32 ctrl_set_sampling_mode(Game &game, u32 mode) { return signed_of(call_address(game, stub::ctrl_set_sampling_mode, {mode}).v0); }
+inline s32 ctrl_set_sampling_mode(Game &game, u32 mode) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::ctrl_set_sampling_mode, &host::ctrl_set_sampling_mode, mode);
+    return signed_of(call_address(game, stub::ctrl_set_sampling_mode, {mode}).v0);
+}
 
 // sceCtrlReadBufferPositive
 inline s32 ctrl_read_buffer_positive(Game &game, u32 data, u32 count) {
@@ -21,6 +25,9 @@ inline s32 ctrl_read_buffer_positive(Game &game, u32 data, u32 count) {
 }
 
 // sceCtrlSetSamplingCycle
-inline s32 ctrl_set_sampling_cycle(Game &game, u32 cycle) { return signed_of(call_address(game, stub::ctrl_set_sampling_cycle, {cycle}).v0); }
+inline s32 ctrl_set_sampling_cycle(Game &game, u32 cycle) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::ctrl_set_sampling_cycle, &host::ctrl_set_sampling_cycle, cycle);
+    return signed_of(call_address(game, stub::ctrl_set_sampling_cycle, {cycle}).v0);
+}
 
 }  // namespace gt::platform

@@ -103,21 +103,4 @@ std::uint32_t Dialogs::abort(Kind kind) {
     return status_ == kRunning ? 0u : kInvalidStatus;  // the next update ends it in any case
 }
 
-void install(psprecomp::Runtime &runtime) {
-    static Dialogs dialogs;
-    using psprecomp::AllegrexContext;
-    using psprecomp::Runtime;
-    // sceUtilityMsgDialog: InitStart(parameters), GetStatus(), Update(frames), ShutdownStart(), Abort()
-    runtime.register_hle("sceUtility", 0x2AD8E239u, [](Runtime &rt, AllegrexContext &ctx) { ctx.set_gpr(2, dialogs.start(Kind::Message, rt.memory(), ctx.gpr[4])); });
-    runtime.register_hle("sceUtility", 0x9A1C91D7u, [](Runtime &, AllegrexContext &ctx) { ctx.set_gpr(2, dialogs.status(Kind::Message)); });
-    runtime.register_hle("sceUtility", 0x95FC253Bu, [](Runtime &rt, AllegrexContext &ctx) { ctx.set_gpr(2, dialogs.update(Kind::Message, rt.memory())); });
-    runtime.register_hle("sceUtility", 0x67AF3428u, [](Runtime &, AllegrexContext &ctx) { ctx.set_gpr(2, dialogs.shut_down(Kind::Message)); });
-    runtime.register_hle("sceUtility", 0x4928BD96u, [](Runtime &, AllegrexContext &ctx) { ctx.set_gpr(2, dialogs.abort(Kind::Message)); });
-    // sceUtilityNetconf: InitStart(parameters), GetStatus(), Update(frames), ShutdownStart()
-    runtime.register_hle("sceUtility", 0x4DB1E739u, [](Runtime &rt, AllegrexContext &ctx) { ctx.set_gpr(2, dialogs.start(Kind::Network, rt.memory(), ctx.gpr[4])); });
-    runtime.register_hle("sceUtility", 0x6332AA39u, [](Runtime &, AllegrexContext &ctx) { ctx.set_gpr(2, dialogs.status(Kind::Network)); });
-    runtime.register_hle("sceUtility", 0x91E70E35u, [](Runtime &rt, AllegrexContext &ctx) { ctx.set_gpr(2, dialogs.update(Kind::Network, rt.memory())); });
-    runtime.register_hle("sceUtility", 0xF88155F6u, [](Runtime &, AllegrexContext &ctx) { ctx.set_gpr(2, dialogs.shut_down(Kind::Network)); });
-}
-
 } // namespace gt::dialogs

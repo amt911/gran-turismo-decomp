@@ -2,6 +2,7 @@
 #pragma once
 
 #include "gt/game/typed.hpp"
+#include "platform/answers.hpp"
 
 namespace gt::platform {
 using namespace game::structured;
@@ -33,61 +34,92 @@ inline constexpr u32 preacc_b03ff882 = 0x08C7B238u;
 }  // namespace stub
 
 // sceKernelExitGame
-inline void exit_game(Game &game) { call_address(game, stub::exit_game, {}); }
+inline void exit_game(Game &game) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::exit_game, &host::exit_game);
+    call_address(game, stub::exit_game, {});
+}
 
 // sceKernelRegisterExitCallback
 inline s32 register_exit_callback(Game &game, s32 callback) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::register_exit_callback, &host::register_exit_callback, callback);
     return signed_of(call_address(game, stub::register_exit_callback, {static_cast<u32>(callback)}).v0);
 }
 
 // sceKernelUnloadModule
-inline s32 unload_module(Game &game, u32 module) { return signed_of(call_address(game, stub::unload_module, {module}).v0); }
+inline s32 unload_module(Game &game, u32 module) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::unload_module, &host::unload_module, module);
+    return signed_of(call_address(game, stub::unload_module, {module}).v0);
+}
 
 // sceKernelStopModule
 inline s32 stop_module(Game &game, u32 module, u32 argument_bytes, u32 argument, u32 result, u32 options) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::stop_module, &host::stop_module, module, argument_bytes, argument, result, options);
     return signed_of(call_address(game, stub::stop_module, {module, argument_bytes, argument, result, options}).v0);
 }
 
 // sceKernelGetModuleIdByAddress
-inline s32 get_module_id_by_address(Game &game, u32 address) { return signed_of(call_address(game, stub::get_module_id_by_address, {address}).v0); }
+inline s32 get_module_id_by_address(Game &game, u32 address) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::get_module_id_by_address, &host::get_module_id_by_address, address);
+    return signed_of(call_address(game, stub::get_module_id_by_address, {address}).v0);
+}
 
 // sceKernelGetModuleId
-inline s32 get_module_id(Game &game) { return signed_of(call_address(game, stub::get_module_id, {}).v0); }
+inline s32 get_module_id(Game &game) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::get_module_id, &host::get_module_id);
+    return signed_of(call_address(game, stub::get_module_id, {}).v0);
+}
 
 // sceKernelStartModule
 inline s32 start_module(Game &game, u32 module, u32 argument_bytes, u32 argument, u32 result, u32 options) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::start_module, &host::start_module, module, argument_bytes, argument, result, options);
     return signed_of(call_address(game, stub::start_module, {module, argument_bytes, argument, result, options}).v0);
 }
 
 // sceKernelGetModuleIdList
 inline s32 get_module_id_list(Game &game, u32 list, u32 bytes, u32 count) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::get_module_id_list, &host::get_module_id_list, list, bytes, count);
     return signed_of(call_address(game, stub::get_module_id_list, {list, bytes, count}).v0);
 }
 
 // sceKernelQueryModuleInfo
-inline s32 query_module_info(Game &game, u32 module, u32 info) { return signed_of(call_address(game, stub::query_module_info, {module, info}).v0); }
+inline s32 query_module_info(Game &game, u32 module, u32 info) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::query_module_info, &host::query_module_info, module, info);
+    return signed_of(call_address(game, stub::query_module_info, {module, info}).v0);
+}
 
 // sceKernelLoadModule
-inline s32 load_module(Game &game, u32 path, u32 flags, u32 options) { return signed_of(call_address(game, stub::load_module, {path, flags, options}).v0); }
+inline s32 load_module(Game &game, u32 path, u32 flags, u32 options) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::load_module, &host::load_module, path, flags, options);
+    return signed_of(call_address(game, stub::load_module, {path, flags, options}).v0);
+}
 
 // sceKernelStopUnloadSelfModuleWithStatus (the table of PPSSPP v1.19.3)
 inline s32 stop_unload_self_module_with_status(Game &game, u32 status, u32 argument_bytes, u32 argument, u32 result, u32 options) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::stop_unload_self_module_with_status, &host::stop_unload_self_module_with_status,
+        status, argument_bytes, argument, result, options);
     return signed_of(call_address(game, stub::stop_unload_self_module_with_status, {status, argument_bytes, argument, result, options}).v0);
 }
 
 // sceKernelSetCompiledSdkVersion500_505 (the table of PPSSPP v1.19.3)
 inline s32 set_compiled_sdk_version(Game &game, s32 version) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::set_compiled_sdk_version, &host::set_compiled_sdk_version, version);
     return signed_of(call_address(game, stub::set_compiled_sdk_version, {static_cast<u32>(version)}).v0);
 }
 
 // sceKernelSetCompilerVersion
-inline s32 set_compiler_version(Game &game, s32 version) { return signed_of(call_address(game, stub::set_compiler_version, {static_cast<u32>(version)}).v0); }
+inline s32 set_compiler_version(Game &game, s32 version) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::set_compiler_version, &host::set_compiler_version, version);
+    return signed_of(call_address(game, stub::set_compiler_version, {static_cast<u32>(version)}).v0);
+}
 
 // sceNpDrmEdataSetupKey
 inline s32 np_drm_edata_setup_key(Game &game, u32 file) { return signed_of(call_address(game, stub::np_drm_edata_setup_key, {file}).v0); }
 
 // sceNpDrmSetLicenseeKey
-inline s32 np_drm_set_licensee_key(Game &game, u32 key) { return signed_of(call_address(game, stub::np_drm_set_licensee_key, {key}).v0); }
+inline s32 np_drm_set_licensee_key(Game &game, u32 key) {
+    if (system_calls_direct) [[likely]] return system_call(game, stub::np_drm_set_licensee_key, &host::np_drm_set_licensee_key, key);
+    return signed_of(call_address(game, stub::np_drm_set_licensee_key, {key}).v0);
+}
 
 // scesupPreAcc 049D3ECE: nobody published it
 inline u32 preacc_049d3ece(Game &game, std::initializer_list<u32> arguments) { return call_address(game, stub::preacc_049d3ece, arguments).v0; }

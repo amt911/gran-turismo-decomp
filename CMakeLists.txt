@@ -143,8 +143,43 @@ add_custom_command(
     DEPENDS tools/savedata.py config/kirk_slot_keys.sha256 tools/src/pspdecrypt/libkirk/kirk_engine.c
     VERBATIM)
 add_custom_target(gt_kirk_slot_keys DEPENDS "${GT_GENERATED_DIR}/kirk_slot_keys.hpp")
-add_library(gt_host_objs OBJECT
+# The host's answers to the PSP's system functions, by name (host/platform/answers.hpp). Their tests use the same objects.
+add_library(gt_platform OBJECT
+    host/platform/by_number.cpp
+    host/platform/channels.cpp
+    host/platform/clock.cpp
+    host/platform/console.cpp
+    host/platform/controls.cpp
+    host/platform/dialogs.cpp
+    host/platform/files.cpp
+    host/platform/films.cpp
+    host/platform/fonts.cpp
+    host/platform/modules.cpp
+    host/platform/network.cpp
+    host/platform/saved_games.cpp
+    host/platform/screen.cpp
+    host/platform/songs.cpp
+    host/platform/threads.cpp
+    host/platform/user_memory.cpp
+    host/platform/voices.cpp
+    host/atrac_decoder.cpp
+    host/audio_dump.cpp
+    host/movie_decoder.cpp
+    host/own_module.cpp
+    host/pgf.cpp
+    host/ps_demux.cpp
+    host/psmf.cpp
     host/psp_savedata_crypto.cpp
+    host/saves_folder.cpp
+    host/utility_dialog.cpp
+)
+target_include_directories(gt_platform PRIVATE host include "${GT_LCS_HOST_DIR}" "${GT_GENERATED_DIR}")
+target_link_libraries(gt_platform PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
+add_dependencies(gt_platform gt_kirk_slot_keys)
+# PSP fonts fetched by tools/setup.sh (never committed): where host/platform/fonts.cpp looks for them.
+target_compile_definitions(gt_platform PRIVATE
+    GT_DEFAULT_FONT_DIR="${CMAKE_SOURCE_DIR}/tools/src/ppsspp-fonts/assets/flash0/font")
+add_library(gt_host_objs OBJECT
     host/main.cpp
     host/diff_harness.cpp
     host/type_notes.cpp
@@ -161,15 +196,7 @@ add_library(gt_host_objs OBJECT
     host/game_window.cpp
     host/kernel_isolation.cpp
     host/ge_trace.cpp
-    host/psmf.cpp
-    host/psmf_hle.cpp
-    host/ps_demux.cpp
-    host/movie_decoder.cpp
     host/dirty_pages.cpp
-    host/pgf.cpp
-    host/font_hle.cpp
-    host/atrac_decoder.cpp
-    host/audio_dump.cpp
     host/frame_dump.cpp
     host/image_ppm.cpp
     host/pad_script.cpp
@@ -177,11 +204,6 @@ add_library(gt_host_objs OBJECT
     host/pad_sequence.cpp
     host/gt_kernel.cpp
     host/absent_answers.cpp
-    host/own_module.cpp
-    host/saves_folder.cpp
-    host/utility_dialog.cpp
-    "${GT_LCS_HOST_DIR}/lcs_sas.cpp"
-    "${GT_LCS_HOST_DIR}/lcs_media_decoder.cpp"
     host/gt_ge_exec.cpp
     host/texture_dump.cpp
     host/texture_name.cpp
@@ -200,10 +222,6 @@ set_source_files_properties(host/texture_dump.cpp host/texture_name.cpp host/tex
     INCLUDE_DIRECTORIES "${CMAKE_SOURCE_DIR}/tools/src/stb;${CMAKE_SOURCE_DIR}/tools/src/xxhash")
 target_link_libraries(gt_host_objs PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
 add_dependencies(gt_host_objs gt_kirk_slot_keys)
-# PSP fonts fetched by tools/setup.sh (never committed): the sceLibFont HLE's default directory.
-target_compile_definitions(gt_host_objs PRIVATE
-    GT_DEFAULT_FONT_DIR="${CMAKE_SOURCE_DIR}/tools/src/ppsspp-fonts/assets/flash0/font")
-
 # Host UI (lcs patch 0069): Barlow + stb_truetype fetched by tools/setup.sh (never committed); without the font the UI draws in 5x7.
 set(GT_UI_FONT_DIR "${CMAKE_SOURCE_DIR}/tools/src/fonts")
 set_source_files_properties("${GT_LCS_HOST_DIR}/lcs_host_style.cpp" PROPERTIES
@@ -211,7 +229,7 @@ set_source_files_properties("${GT_LCS_HOST_DIR}/lcs_host_style.cpp" PROPERTIES
 
 # gt_native: headless (no window, audio or input; GT_PAD scripts the pad). The differential harness
 # and the boot checks run this one.
-add_executable(gt_native $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
+add_executable(gt_native $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
 target_include_directories(gt_native PRIVATE host "${GT_LCS_HOST_DIR}")
 target_link_libraries(gt_native PRIVATE gt_generated psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
 
@@ -255,7 +273,7 @@ if(GT_PLAY)
         COMMENT "Packing host menu font"
         VERBATIM)
     add_executable(gt_play
-        $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_game_objs>
+        $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs>
         host/play_backends.cpp
         host/mod_loader.cpp host/mod_hooks.cpp host/mod_manifest.cpp host/mod_menu.cpp host/mod_services.cpp host/tilt_free.cpp host/mod_camera.cpp host/game_state.cpp host/mesh_blob.cpp host/pad_menu.cpp host/ui_row.cpp host/ui_view.cpp
         host/cheat_device/bindings.cpp host/cheat_device/menu.cpp host/cheat_device/device.cpp host/cheat_device/keyboard_sdl.cpp
@@ -499,10 +517,16 @@ add_executable(pgf_tests host/tests/pgf_test.cpp host/pgf.cpp)
 target_include_directories(pgf_tests PRIVATE host)
 add_test(NAME pgf COMMAND pgf_tests)
 # Answers of the host to the game's system calls, each unit on its own.
-foreach(answers absent_answers own_module saves_folder utility_dialog)
+foreach(answers absent_answers saves_folder utility_dialog)
     add_executable(${answers}_tests host/tests/${answers}_test.cpp host/${answers}.cpp)
     target_include_directories(${answers}_tests PRIVATE host)
     target_link_libraries(${answers}_tests PRIVATE psprecomp_core)
+    add_test(NAME ${answers} COMMAND ${answers}_tests)
+endforeach()
+foreach(answers own_module platform_console platform_dialogs platform_files platform_films platform_fonts platform_screen platform_sound platform_threads)
+    add_executable(${answers}_tests host/tests/${answers}_test.cpp $<TARGET_OBJECTS:gt_platform>)
+    target_include_directories(${answers}_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
+    target_link_libraries(${answers}_tests PRIVATE psprecomp_core PkgConfig::FFMPEG PkgConfig::LIBCRYPTO)
     add_test(NAME ${answers} COMMAND ${answers}_tests)
 endforeach()
 add_executable(synth_case_tests host/tests/synth_case_test.cpp host/synth_case.cpp host/synth_report.cpp)
