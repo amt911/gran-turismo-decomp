@@ -108,6 +108,12 @@ drawing thread; the option `Direct=true` in `[Rendering]`, with `NativeGE=true` 
 
 ## Task 4: a model is read once
 
+**Changed while it was done (2026-12-29).** The profile of a race said where the time goes: the drawing thread has 70 % of the processor, about 5 of those 70 points are reading the lists, and
+most of the rest is working out each strip again. So what is kept is a group of strips with one state, not a whole model, and it works with lists and without them (patch 0080,
+`ge_renderer_following_strips`). Nobody has to say that a model changed: the words and the vertices are compared with the memory, byte by byte, each time they are used (about 1.5 MB a picture).
+That covers memory used again, mods that move vertices and models that are linked again, with no notice to forget. `render::Mesh`, `meshes::changed` and `GT_MESH_VERIFY` are not needed for this.
+The test is `host/tests/strip_groups_test.cpp`. The rule stays: if it is not faster, the plan stops here.
+
 **Files:** create `include/gt/render/mesh.hpp`, `host/draw/meshes.{hpp,cpp}`, `host/tests/meshes_test.cpp`; modify `meshes.cpp` and `mesh_copies.cpp` of the library (with direct drawing the copies in video memory are not made), `host/mod_services.cpp`.
 
 **Produces:** `struct render::Mesh`: its parts (the changes of state, the material and the texture *by reference*, the shape), and its vertices in the form of the graphics card, with the level of detail of each draw; `const Mesh &meshes::get(u32 address)`,
