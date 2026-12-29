@@ -92,13 +92,13 @@ void store_answer_in_record(Game &game, u32 source, u32 count, u32 list, u32 slo
     gt_core_holder_destroy(game, &local_0);
 }
 
-// Shared body of 0x08C5DCF8 and 0x08C5DDD8: a0 is an object whose flag (a3 != 0) is stored at +4, its vtable is 0x08CDB7F0 and +8 is
+// Shared body of 0x08C5DCF8 and 0x08C5DDD8: a0 is an object whose flag (flag_input != 0) is stored at +4, its vtable is 0x08CDB7F0 and +8 is
 // cleared; then 0x08B35F60(a2) gives n, 0x08B6461C(n + 1) gives the slot, 0x08B79A88(slot, a2, n + 1) and the slot at +0x10, and
 // 0x08B610C0(object, a1) finishes it.
-u32 build_chain(Game &game, u32 object, u32 first_arg, u32 second_arg, u32 a3) {
+u32 build_chain(Game &game, u32 object, u32 first_arg, u32 second_arg, u32 flag_input) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    const u32 flag = a3 != 0u ? 1u : 0u;
+    const u32 flag = flag_input != 0u ? 1u : 0u;
     GT_FRAME(0x20u);
     put(game, object + 4u, flag);
     put(game, object, methods_08CDB7F0);
@@ -210,13 +210,13 @@ GT_FUNCTION(0x08C13590u, func_08C13590, Word, (Game &game, Ptr<Object_08B8C4A8> 
 }
 
 // Builds the chain of objects at a0 (see build_chain).
-GT_FUNCTION(0x08C5DCF8u, func_08C5DCF8, Word, (Game &game, Ptr<Object_08B610C0> object, u32 first_arg, u32 second_arg, u32 a3)) {
-    return build_chain(game, object, first_arg, second_arg, a3);
+GT_FUNCTION(0x08C5DCF8u, func_08C5DCF8, Word, (Game &game, Ptr<Object_08B610C0> object, u32 first_arg, u32 second_arg, u32 flag_input)) {
+    return build_chain(game, object, first_arg, second_arg, flag_input);
 }
 
 // As 0x08C5DCF8 (same code, another copy in the binary).
-GT_FUNCTION(0x08C5DDD8u, func_08C5DDD8, Word, (Game &game, Ptr<Object_08B610C0> object, u32 first_arg, u32 second_arg, u32 a3)) {
-    return build_chain(game, object, first_arg, second_arg, a3);
+GT_FUNCTION(0x08C5DDD8u, func_08C5DDD8, Word, (Game &game, Ptr<Object_08B610C0> object, u32 first_arg, u32 second_arg, u32 flag_input)) {
+    return build_chain(game, object, first_arg, second_arg, flag_input);
 }
 
 } // namespace gt::game

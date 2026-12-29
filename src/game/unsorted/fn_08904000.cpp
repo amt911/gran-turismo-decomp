@@ -196,15 +196,15 @@ GT_FUNCTION(0x089058D8u, func_089058D8, Void, (Game &game, Ptr<Object_089058D8> 
     out->f14 = 1.0f;
 }
 
-// Copies the global word at 08CE9F2C to *a0.
-GT_FUNCTION(0x08905964u, func_08905964, Void, (Game &game, Ptr<u32> a0)) {
-    *a0 = g_08CE9F2C;
+// Copies the global word at 08CE9F2C to *destination.
+GT_FUNCTION(0x08905964u, func_08905964, Void, (Game &game, Ptr<u32> destination)) {
+    *destination = g_08CE9F2C;
 }
 
-// Copies the global float at 08CE9F28 to *a0.
-GT_FUNCTION(0x08905974u, func_08905974, Float, (Game &game, Ptr<float> a0)) {
+// Copies the global float at 08CE9F28 to *destination.
+GT_FUNCTION(0x08905974u, func_08905974, Float, (Game &game, Ptr<float> destination)) {
     const float value = g_08CE9F28;
-    *a0 = value;
+    *destination = value;
     return value;
 }
 
@@ -270,19 +270,19 @@ GT_FUNCTION(0x089061D0u, func_089061D0, Void, (Game &game, Ptr<Object_0890153C> 
 }
 
 GT_FUNCTION(0x08906304u, func_08906304, Float, (Game &game, Ptr<Vector4> self, Ptr<Object_08885790_position> object)) {
-    float kept_f1 = float_at(game, object);
-    float kept_f3 = float_of(object->f4);
+    float x_term = float_at(game, object);
+    float position_y = float_of(object->f4);
     const float answer = self->x;
-    float kept_f2 = self->y;
-    const float kept_f4 = float_of(object->f8);
-    const float answer_2 = hot::psp_mul(answer, kept_f1);
-    kept_f2 = hot::psp_mul(kept_f2, kept_f3);
-    kept_f1 = self->z;
-    kept_f3 = self->w;
-    const float answer_3 = answer_2 + kept_f2;
-    kept_f1 = hot::psp_mul(kept_f1, kept_f4);
-    const float answer_4 = answer_3 + kept_f1;
-    return answer_4 + kept_f3;
+    float y_term = self->y;
+    const float position_z = float_of(object->f8);
+    const float answer_2 = hot::psp_mul(answer, x_term);
+    y_term = hot::psp_mul(y_term, position_y);
+    x_term = self->z;
+    position_y = self->w;
+    const float answer_3 = answer_2 + y_term;
+    x_term = hot::psp_mul(x_term, position_z);
+    const float answer_4 = answer_3 + x_term;
+    return answer_4 + position_y;
 }
 
 GT_FUNCTION(0x0890633Cu, func_0890633C, Void, (Game &)) {
@@ -310,9 +310,9 @@ GT_FUNCTION(0x08906370u, func_08906370, Word, (Game &)) {
 }
 
 // func_0890638C(this, x): stores x at +0x154 of *this.
-GT_FUNCTION(0x0890638Cu, func_0890638C, Void, (Game &game, Ptr<Object_08906378> self, float f0)) {
+GT_FUNCTION(0x0890638Cu, func_0890638C, Void, (Game &game, Ptr<Object_08906378> self, float value)) {
     const Ptr<Object_0890638C_object> object = self->f0;
-    object->f154 = std::bit_cast<u32>(f0);
+    object->f154 = std::bit_cast<u32>(value);
 }
 
 // func_08906398(holder) -> the byte at +0x158 of the object it points to.
@@ -320,10 +320,10 @@ GT_FUNCTION(0x08906398u, func_08906398, Word, (Game &game, Ptr<Object_08906378> 
     return self->f0->f158;
 }
 
-// 0x089063A8: reads the 48-byte entry a2 of table's table at +0x30 and tests its halfword at +0x2E: for a1 == 2 returns 1 when
+// 0x089063A8: reads the 48-byte entry entry_index of table's table at +0x30 and tests its halfword at +0x2E: for a1 == 2 returns 1 when
 // bit 2 (0x4) is clear, for a1 == 1 when bit 3 (0x8) is clear, and 1 for any other a1 (leaf, no calls).
-GT_FUNCTION(0x089063A8u, func_089063A8, Word, (Game &game, Ptr<Object_088853F0_1> table, u32 kind, u32 a2)) {
-    const Ptr<Object_089063A8_entry> entry = table->f30 + ((a2 << 6) - (a2 << 4));
+GT_FUNCTION(0x089063A8u, func_089063A8, Word, (Game &game, Ptr<Object_088853F0_1> table, u32 kind, u32 entry_index)) {
+    const Ptr<Object_089063A8_entry> entry = table->f30 + ((entry_index << 6) - (entry_index << 4));
     if (kind == 2u) {
         return (entry->f2E & 0x4u) == 0u ? 1u : 0u;
     } else if (kind == 1u) {
@@ -474,9 +474,9 @@ GT_FUNCTION(0x08907910u, func_08907910, Float, (Game &game, Ptr<Object_08907910>
 }
 
 // func_08907A44(this, bool on): func_08907910 when on, func_08907874 otherwise.
-GT_FUNCTION(0x08907A44u, func_08907A44, Float, (Game &game, u32 a0, u32 a1, float f0_given)) {
-    const u32 next_a1 = a1 & 0xFFu;
-    return call_address(game, next_a1 != 0u ? 0x08907910u : 0x08907874u, {a0, next_a1}, {f0_given}).f0;
+GT_FUNCTION(0x08907A44u, func_08907A44, Float, (Game &game, u32 object, u32 on_flag, float f0_given)) {
+    const u32 is_on = on_flag & 0xFFu;
+    return call_address(game, is_on != 0u ? 0x08907910u : 0x08907874u, {object, is_on}, {f0_given}).f0;
 }
 
 // func_08907AA0(this): the whole number of rows between two floats: a = trunc(this[6] / this[5]), b = trunc(this[9][1] / this[5]) (this[9] is the pointer at

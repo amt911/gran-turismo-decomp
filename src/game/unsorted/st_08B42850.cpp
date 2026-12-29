@@ -188,10 +188,10 @@ GT_FUNCTION(0x08B44420u, func_08B44420, Word, (Game &game, Ptr<Object_08B08450> 
 
 // Adds a request (a3, size t0 = 0x58) to the manager: takes a pool record, fills it, drops it when its id is already listed, else sets its
 // state (+0x28) from the clock and the listed entry, registers it and notifies the manager.
-GT_FUNCTION(0x08B44C10u, func_08B44C10, Void, (Game &game, Ptr<Object_08B08450> manager, u32, u32, Ptr<Object_08B44C10_3> request, u32 a4)) {
+GT_FUNCTION(0x08B44C10u, func_08B44C10, Void, (Game &game, Ptr<Object_08B08450> manager, u32, u32, Ptr<Object_08B44C10_3> request, u32 request_size)) {
     GT_FRAME(0x80u);
     GT_LOCAL(Object_08B40A74_3, local_0, 0u);
-    if (a4 != 0x58u) {
+    if (request_size != 0x58u) {
         return;
     }
     const Ptr<Object_08B2C2E0> pool = address_of(manager->fCC);
@@ -274,9 +274,9 @@ GT_FUNCTION(0x08B44C10u, func_08B44C10, Void, (Game &game, Ptr<Object_08B08450> 
 // Marks the entry of id a1 for the request a3 (size t0 = 0x58) as state 2 if its state (+0x28) is below 2, adding the request first
 // (0x08B44C10) when there is no entry.
 GT_FUNCTION(0x08B44E64u, func_08B44E64, Void,
-            (Game &game, Ptr<Object_08B08450> manager, u32 id, u32 extra, Ptr<Object_08B44C10_3> request, u32 a4, u32, u32 stack_low, u32 stack_high)) {
+            (Game &game, Ptr<Object_08B08450> manager, u32 id, u32 extra, Ptr<Object_08B44C10_3> request, u32 request_size, u32, u32 stack_low, u32 stack_high)) {
     GT_FRAME(0x20u);
-    if (a4 != 0x58u) {
+    if (request_size != 0x58u) {
         return;
     }
     const Ptr<Object_08B3EBF4> table = address_of(manager->f8DC);

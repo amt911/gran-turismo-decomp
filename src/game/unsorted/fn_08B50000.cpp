@@ -149,11 +149,11 @@ GT_FUNCTION(0x08B507E0u, func_08B507E0, Void, (Game &game, Ptr<Object_08B507D8> 
 
 // Loads the four floats of a0 and goes on in 08B513A0.
 GT_FUNCTION(0x08B507E8u, func_08B507E8, Float, (Game &game, Ptr<Vector4> vector)) {
-    const float next_f3 = vector->w;
-    const float next_f0 = vector->x;
-    const float next_f1 = vector->y;
-    const float next_f2 = vector->z;
-    return func_08B513A0(game, next_f0, next_f1, next_f2, next_f3);
+    const float vector_w = vector->w;
+    const float vector_x = vector->x;
+    const float vector_y = vector->y;
+    const float vector_z = vector->z;
+    return func_08B513A0(game, vector_x, vector_y, vector_z, vector_w);
 }
 
 GT_FUNCTION(0x08B50938u, func_08B50938, Void, (Game &game, Ptr<Object_08B50938> source, Ptr<float> out3, Ptr<float> out1, Ptr<float> out2)) {
@@ -253,11 +253,11 @@ GT_FUNCTION(0x08B50B50u, func_08B50B50, Void,
 
 // Passes the four floats at a1 and the four fields of a0 on.
 GT_FUNCTION(0x08B50BF8u, func_08B50BF8, Float, (Game &game, Ptr<Vector4> self, Ptr<Vector4> source)) {
-    const float next_f3 = source->w;
-    const float next_f0 = source->x;
-    const float next_f1 = source->y;
-    const float next_f2 = source->z;
-    return func_08B50D78(game, address_of(self->x), address_of(self->y), address_of(self->z), address_of(self->w), next_f0, next_f1, next_f2, next_f3);
+    const float source_w = source->w;
+    const float source_x = source->x;
+    const float source_y = source->y;
+    const float source_z = source->z;
+    return func_08B50D78(game, address_of(self->x), address_of(self->y), address_of(self->z), address_of(self->w), source_x, source_y, source_z, source_w);
 }
 
 // Spreads a nine-float matrix into the nine-pointer setter.

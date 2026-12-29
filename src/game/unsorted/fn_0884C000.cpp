@@ -215,11 +215,11 @@ GT_FUNCTION(0x0884C8A8u, func_0884C8A8, Word, (Game &game, Ptr<u32> self, u32 ar
 
 // 0x0884C8E8 (a0 = output, count = selector, a3 = pointer to the source object): a signed half at +0x22 of the looked-up
 // object; selector > 0 stores the source's virtual slot 0x3C there, else reads it into the output.
-GT_FUNCTION(0x0884C8E8u, func_0884C8E8, Void, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_0884C8E8_3> source)) {
+GT_FUNCTION(0x0884C8E8u, func_0884C8E8, Void, (Game &game, u32 out, u32 lookup_source, u32 count, Ptr<Object_0884C8E8_3> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[3], sp, 0u);
     if (static_cast<s32>(count) > 0) {
-        func_0884C868(game, &sp[2], a1);
+        func_0884C868(game, &sp[2], lookup_source);
         const Ptr<Object_0884C8E8_object> object = sp[2];
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0884C8E8_node> node = source->f0;
@@ -228,12 +228,12 @@ GT_FUNCTION(0x0884C8E8u, func_0884C8E8, Void, (Game &game, u32 out, u32 a1, u32 
         object->f22 = static_cast<u16>(value);
         gt_core_holder_destroy(game, &sp[2]);
     } else {
-        func_0884C868(game, &sp[0], a1);
+        func_0884C868(game, &sp[0], lookup_source);
         const Ptr<Object_0884C8E8_object_v2> object = sp[0];
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = static_cast<u32>(object->f22);
         adhoc_new_integer_object(game, address_of(sp[1]), value);
-        // The branch's delay slot loads a1 on both paths, so it reaches the release when the copy is skipped.
+        // The branch's delay slot loads lookup_source on both paths, so it reaches the release when the copy is skipped.
         const u32 text = sp[1];
         if (out != address_of(sp[1])) {
             gt_core_holder_reset(game, out, text);

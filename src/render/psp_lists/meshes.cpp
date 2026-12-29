@@ -125,11 +125,11 @@ GT_FUNCTION(0x08B52DDCu, PspLists_set_mesh_ambient, Word, (Game &game, float red
 
 // PspLists_set_mesh_ambient_low(f15): f15 * the float at 0x08CB6184 goes to func_08B57E40; its result is stored at 0x08CE0DC8. v0 = that result.
 GT_FUNCTION(0x08B52E00u, PspLists_set_mesh_ambient_low, Void, (Game &game, float red, float green, float blue, float alpha)) {
-    float kept_f0 = 0.0f;
+    float alpha_scale = 0.0f;
     GT_FRAME(0x10u);
-    kept_f0 = g_08CB6184;
-    const float next_f3 = hot::psp_mul(alpha, kept_f0);
-    const u32 result = func_08B57E40(game, red, green, blue, next_f3);
+    alpha_scale = g_08CB6184;
+    const float scaled_alpha = hot::psp_mul(alpha, alpha_scale);
+    const u32 result = func_08B57E40(game, red, green, blue, scaled_alpha);
     g_08CE0DC8 = result;
 }
 

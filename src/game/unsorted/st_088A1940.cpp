@@ -61,9 +61,9 @@ GT_FUNCTION(0x088A3750u, func_088A3750, Word, (Game &game, Ptr<Object_088A3654> 
 }
 
 // Returns the float from the object at this+0x18 via 0x08945F2C, or -1.0f when there is none.
-GT_FUNCTION(0x088A3B60u, func_088A3B60, Float, (Game &game, Ptr<Object_088A3654> self, u32 a1)) {
+GT_FUNCTION(0x088A3B60u, func_088A3B60, Float, (Game &game, Ptr<Object_088A3654> self, u32 query)) {
     const Ptr<Car> object = self->f18;
-    if (object != 0u) return func_08945F2C(game, object, a1);
+    if (object != 0u) return func_08945F2C(game, object, query);
     return -1.0f;
 }
 

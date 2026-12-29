@@ -186,8 +186,8 @@ GT_FUNCTION(0x089FCA20u, func_089FCA20, Void, (Game &game, Ptr<Object_08808D54> 
     if (other != 0u) func_08B855E0(game, self + 0x64u, address_of(other->f64));
 }
 
-GT_FUNCTION(0x089FCA70u, func_089FCA70, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u32> a1)) {
-    func_08B855E0(game, self + 100u, a1);
+GT_FUNCTION(0x089FCA70u, func_089FCA70, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u32> source)) {
+    func_08B855E0(game, self + 100u, source);
 }
 
 GT_FUNCTION(0x089FCA78u, func_089FCA78, Word, (Game &game, u32 out, Ptr<Object_089FCA78_1> source)) {
@@ -810,10 +810,10 @@ GT_FUNCTION(0x089FE71Cu, func_089FE71C, Word, (Game &game, u32 out, Ptr<Object_0
 // func_089FE834(this): after func_08A00AB0, when func_08968DE4 allows, a bound accumulator from +0x120
 // (func_08A17BD0) grows by each child func_08A00448 accepts (func_08A17D7C), is finished
 // (func_08A17F08) and applied with its two floats (func_08A17B68).
-GT_FUNCTION(0x089FE834u, func_089FE834, Void, (Game &game, Ptr<Object_08966DA4> self, Ptr<Object_08809BB0_1> a1)) {
+GT_FUNCTION(0x089FE834u, func_089FE834, Void, (Game &game, Ptr<Object_08966DA4> self, Ptr<Object_08809BB0_1> context)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A17D7C, local_0, 0u);
-    (void)func_08A00AB0(game, pointer_cast<Object_08A00AB0>(self), a1);
+    (void)func_08A00AB0(game, pointer_cast<Object_08A00AB0>(self), context);
     const u32 answer = func_08968DE4(game, pointer_cast<Object_08968DE4>(self));
     if (answer == 0u) return;
     (void)func_08A17BD0(game, pointer_cast<Object_08A17BD0>(&local_0), self + 0x120u);
@@ -1040,10 +1040,10 @@ GT_FUNCTION(0x089FF394u, func_089FF394, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 // func_089FF3E0(this, flag): the byte at +0x98 = flag, handed to every child's virtual +0x1A8.
-GT_FUNCTION(0x089FF3E0u, func_089FF3E0, Void, (Game &game, Ptr<Object_089FF3E0> a0, u32 value)) {
-    a0->f98 = static_cast<u8>(value);
+GT_FUNCTION(0x089FF3E0u, func_089FF3E0, Void, (Game &game, Ptr<Object_089FF3E0> object, u32 value)) {
+    object->f98 = static_cast<u8>(value);
     {
-        const Ptr<Object_089FF3E0> self = a0;
+        const Ptr<Object_089FF3E0> self = object;
         GT_FRAME(0x10u);
         for (Ptr<Object_089FF3E0_child> child = self->f84; child != 0u; child = child->f54)
             call_slot(game, child, 0x1A8u, {child, self->f98});

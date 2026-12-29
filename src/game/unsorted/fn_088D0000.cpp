@@ -26,7 +26,7 @@ using namespace structured;
 // func_088D00B0(self, flag): a state step of an object whose word +0x98 is 2 (else v0 = 2, nothing done): e = func_088DCD28(
 // self->+0, self->+0x10) (v0 = 0 and nothing else when 0), mode m = func_088CFC48(self); state word +0x12C (1 <-> 2, 0 -> 1, when m
 // is 1 and byte +0x95 is 0); func_088CFEB0(self, e); the phase word +0x9C (0: func_088CF0EC and +0x9C = 1 when m != 0) selects
-// the update of +0xB8 / +0xD0 / +0xD4 from func_088CF108 / 168 / B14 / EA60 / F2CC (float f20), +0x130 counts down and +0x134
+// the update of +0xB8 / +0xD0 / +0xD4 from func_088CF108 / 168 / B14 / EA60 / F2CC (float current_value), +0x130 counts down and +0x134
 // counts up to 0x79; in state 2 the words +0xA8 / +0xB0 / +0xDC are refreshed (func_088CFA28, 088CF2CC, 088CF6D8, 088CEF98).
 // Then +0xE4 eases toward func_088CEF98(self) by 1/10 (0.1 x difference), func_088CF328 when m is 1; when func_088CFCD4 says so
 // the object at +8 gets virtual slot 0xA8(+8, +4, frame{halfword +0x10}, 1, 0, 1) (byte +0x94 = 0), the height record at
@@ -66,30 +66,30 @@ GT_FUNCTION(0x088D00B0u, func_088D00B0, Void, (Game &game, Ptr<Object_088CEA34> 
         if (answer == 0u) level = 2;
         const s32 second_level = signed_of(func_088CF168(game, self, e));
         level = std::max(level, second_level);
-        float f20;
+        float current_value;
         if (level == 0) {
-            f20 = func_088CFB14(game, self, e);
-            const u32 truncated = truncated_word(f20);
+            current_value = func_088CFB14(game, self, e);
+            const u32 truncated = truncated_word(current_value);
             const u32 current = self->fB8;
             self->fB8 = func_088CF2CC(game, self, current, truncated);
         } else {
-            f20 = 0.0f;
+            current_value = 0.0f;
             if (level == 2) {
                 func_088CEA60(game, self);
                 self->fB8 = 0u;
                 self->fB4 = 0u;
-                self->fD4 = f20;
-                self->fD0 = f20;
+                self->fD4 = current_value;
+                self->fD0 = current_value;
             }
         }
-        func_088CF2E0(game, self, f20);
+        func_088CF2E0(game, self, current_value);
         u32 active = self->f95;
         u32 amount;
         const auto own_count_down = [&]() { self->f130 -= 1u; };
         if (active == 0u) {
             amount = self->fB8;
             own_count_down();
-        } else if (self->f12C == 1u || f20 <= 0.0f) {
+        } else if (self->f12C == 1u || current_value <= 0.0f) {
             amount = self->fB8;
             own_count_down();
         } else {
@@ -102,7 +102,7 @@ GT_FUNCTION(0x088D00B0u, func_088D00B0, Void, (Game &game, Ptr<Object_088CEA34> 
                 self->f12C = 1u;
             }
         }
-        if (signed_of(amount) > 0 && f20 == 0.0f) {
+        if (signed_of(amount) > 0 && current_value == 0.0f) {
             func_088CF9C4(game, self);
             func_088CEA60(game, self);
             active = self->f95;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x088D00B0u, func_088D00B0, Void, (Game &game, Ptr<Object_088CEA34> 
         } else if (mode != 1u) {
             self->f134 = 0u;
         } else {
-            bool counting = signed_of(self->fB8) > 0 || !(f20 == 0.0f);
+            bool counting = signed_of(self->fB8) > 0 || !(current_value == 0.0f);
             bool advance = true;
             if (counting) {
                 if (m != mode) {
@@ -146,12 +146,12 @@ GT_FUNCTION(0x088D00B0u, func_088D00B0, Void, (Game &game, Ptr<Object_088CEA34> 
             else self->f9C = 0u;
         }
     }
-    float f20 = self->fE4;
+    float current_value = self->fE4;
     const float answer_3 = func_088CEF98(game, self);
-    float difference = answer_3 - f20;
+    float difference = answer_3 - current_value;
     difference = hot::psp_mul(difference, std::bit_cast<float>(0x3DCCCCCDu));
-    f20 = f20 + difference;
-    self->fE4 = f20;
+    current_value = current_value + difference;
+    self->fE4 = current_value;
     if (m == 1u) func_088CF328(game, self);
     if (func_088CFCD4(game, self) == 0u) return;
     const u32 id = self->f10;
@@ -291,14 +291,14 @@ GT_FUNCTION(0x088D0934u, func_088D0934, Void, (Game &game, Ptr<Object_0888C228_1
 }
 
 // Leaves.
-GT_FUNCTION(0x088D0974u, func_088D0974, Word, (Game &, Ptr<Object_0888C228_1>, u32 a1, u32 a2)) {
-    return a1 - a2;
+GT_FUNCTION(0x088D0974u, func_088D0974, Word, (Game &, Ptr<Object_0888C228_1>, u32 position, u32 offset)) {
+    return position - offset;
 }
 
-GT_FUNCTION(0x088D097Cu, func_088D097C, Void, (Game &game, Ptr<Object_0888C228_1> self, u32 a1)) {
+GT_FUNCTION(0x088D097Cu, func_088D097C, Void, (Game &game, Ptr<Object_0888C228_1> self, u32 position)) {
     GT_FRAME(0x10u);
     const u32 extra = self->f70;
-    self->f78 = func_088D0974(game, self, a1, extra);
+    self->f78 = func_088D0974(game, self, position, extra);
 }
 
 // func_088D09A8(this, i) -> the difference of the words i and i-1 of the table at +0xBC (the first
@@ -318,9 +318,9 @@ GT_FUNCTION(0x088D09CCu, func_088D09CC, Word, (Game &game, Ptr<Object_0888C228_1
 
 GT_FUNCTION(0x088D0A14u, func_088D0A14, Void, (Game &game, Ptr<Object_0888C228_1> self, Ptr<Object_08898918_1> clock)) {
     GT_FRAME(0x10u);
-    const float next_f0 = self->fC;
+    const float time = self->fC;
     const u32 previous = self->f2C;
-    const u32 current = func_088FB1B4(game, clock, next_f0);
+    const u32 current = func_088FB1B4(game, clock, time);
     self->f2C = current;
     if (previous != current) {
         self->f34 = 1u;
@@ -342,13 +342,13 @@ GT_FUNCTION(0x088D0AD8u, func_088D0AD8, Void, (Game &game, Ptr<Object_0888C228_1
     self->f198 = 1u;
 }
 
-// 0x088D0CCC (a0 = the output object, a1 = an index the first callee reads, converter = a value): 0x088DCD28(converter, a1) names
+// 0x088D0CCC (a0 = the output object, object_index = an index the first callee reads, converter = a value): 0x088DCD28(converter, object_index) names
 // an object; its virtual at vtable +0x8C gives a count, and for every index below it the virtual at vtable +0x90
 // runs: a non-zero answer increments the word at +0x5C of the output, a zero answer lowers the flag (s4) to 0. The
 // byte at +0x5B becomes the flag, and v0 = the last virtual answer or the incremented counter.
-GT_FUNCTION(0x088D0CCCu, func_088D0CCC, Void, (Game &game, Ptr<Object_0888C228_1> self, u32 a1, Ptr<Object_08865F04_2> converter)) {
+GT_FUNCTION(0x088D0CCCu, func_088D0CCC, Void, (Game &game, Ptr<Object_0888C228_1> self, u32 object_index, Ptr<Object_08865F04_2> converter)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088D0CCC_object> object = func_088DCD28(game, converter, a1);
+    const Ptr<Object_088D0CCC_object> object = func_088DCD28(game, converter, object_index);
     u32 flag = 1u;
     const u32 answer_2 = call_pointer(game, object->f0->f8C, {object}).v0;
     if (static_cast<s32>(answer_2) > 0) {  // blez: the signed count
@@ -367,10 +367,10 @@ GT_FUNCTION(0x088D0CCCu, func_088D0CCC, Void, (Game &game, Ptr<Object_0888C228_1
     self->f5B = static_cast<u8>(flag);
 }
 
-GT_FUNCTION(0x088D0D78u, func_088D0D78, Void, (Game &game, Ptr<Object_0888C228_1> self, u32 a1, Ptr<Object_08865F04_2> argument_value)) {
+GT_FUNCTION(0x088D0D78u, func_088D0D78, Void, (Game &game, Ptr<Object_0888C228_1> self, u32 object_index, Ptr<Object_08865F04_2> argument_value)) {
     GT_FRAME(0x10u);
     self->f59 = self->f58;
-    const Ptr<Object_088D0D78_object> object = func_088DCD28(game, argument_value, a1);
+    const Ptr<Object_088D0D78_object> object = func_088DCD28(game, argument_value, object_index);
     if (object != 0u) self->f58 = call_pointer(game, object->f0->f20, {object}).v0;
 }
 
@@ -427,17 +427,17 @@ GT_FUNCTION(0x088D0F38u, func_088D0F38, Word, (Game &game, Ptr<Object_0888C228_1
 
 // func_088D0F98(a, b, wrap) -> (whole steps, remainder) of b - a for (int, float) pairs, borrowing one
 // `wrap` when the fraction has the other sign.
-GT_FUNCTION(0x088D0F98u, func_088D0F98, DoubleWord, (Game &game, Ptr<Object_088D0F98> a, Ptr<Object_088D0F98_1> b, float f0)) {
+GT_FUNCTION(0x088D0F98u, func_088D0F98, DoubleWord, (Game &game, Ptr<Object_088D0F98> a, Ptr<Object_088D0F98_1> b, float wrap_length)) {
     auto steps = static_cast<s32>(b->f0 - a->f0);
     float fraction = b->f4 - a->f4;
     if (steps > 0) {
         if (!(0.0f <= fraction)) {
-            fraction = fraction + f0;
+            fraction = fraction + wrap_length;
             --steps;
         }
     } else if (steps < 0) {
         if (0.0f < fraction) {
-            fraction = fraction - f0;
+            fraction = fraction - wrap_length;
             ++steps;
         }
     }
@@ -729,9 +729,9 @@ GT_FUNCTION(0x088D1F88u, func_088D1F88, Word, (Game &game, Ptr<Object_088D1F88> 
 }
 
 // func_088D1FBC(this, bit, on): the bit set +0x8 — `on` sets bit (only 0..3), otherwise it is cleared.
-GT_FUNCTION(0x088D1FBCu, func_088D1FBC, Void, (Game &game, Ptr<Object_088D1858_2> self, u32 bit, u32 a2)) {
+GT_FUNCTION(0x088D1FBCu, func_088D1FBC, Void, (Game &game, Ptr<Object_088D1858_2> self, u32 bit, u32 enabled)) {
     const Ptr<u32> at = self + 8u + 4u * static_cast<u32>(static_cast<s32>(bit) >> 5);
-    if ((a2 & 255u) == 0u) {
+    if ((enabled & 255u) == 0u) {
         *at &= ~(1u << (bit & 31u));
         return;
     }
@@ -885,9 +885,9 @@ GT_FUNCTION(0x088D2AECu, func_088D2AEC, Word, (Game &game, Ptr<Object_088D2A74>,
 }
 
 // func_088D2B10(_, i) -> whether the word +0x4 of entry i of the table kEventTable is 0.
-GT_FUNCTION(0x088D2B10u, func_088D2B10, Word, (Game &game, Ptr<Object_088D2A74>, u32 a1)) {
+GT_FUNCTION(0x088D2B10u, func_088D2B10, Word, (Game &game, Ptr<Object_088D2A74>, u32 entry_index)) {
     constexpr u32 kEventTable = data_08CDD244;
-    return word(game, kEventTable + 24u * a1 + 4u) == 0u ? 1u : 0u;
+    return word(game, kEventTable + 24u * entry_index + 4u) == 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x088D2BB8u, func_088D2BB8, Void, (Game &game, Ptr<Object_088D2BB8> self, u32 value)) {
@@ -1030,8 +1030,8 @@ GT_FUNCTION(0x088D32E0u, func_088D32E0, Void, (Game &game, Ptr<Object_088D32E0> 
     bits(out->f0.x) = x;
 }
 
-// func_088D3E98(out, obj, a2, a3): func_088D2F9C(out, obj, a2, a3); n = a3 < 0 ? a2 : a2 - a3; k = obj[0][0x61C]; r = func_088D2B34(obj). Without r: f1 = 20.0f and f2 = -400.0f (0xC3C80000). With it, by func_088D62FC(obj[0] + 4) (asked once, and again unless the first answer is 1):
-// answer 1 or 2: f1 = 0.0f, f2 = (float)(-10 * r[0x19]); other: f1 = (float)r[0x25], f2 = (float)(-10 * r[0x23]); f2 == 0 becomes -400.0f and f1 == 0 becomes 20.0f. out[0x18] = v = f2 - f1 * (float)n, then func_088D2BC8(k; f12 = v) gives a float w; func_088D390C(k, out, out + 0xC, 6; f12 = w, f13 = 0.0f); out[0x1C] = func_088D30B0(obj), out[0x20] = 1 (byte); v0 = out.
+// func_088D3E98(out, obj, a2, a3): func_088D2F9C(out, obj, a2, a3); n = a3 < 0 ? a2 : a2 - a3; k = obj[0][0x61C]; r = func_088D2B34(obj). Without r: spacing = 20.0f and base_offset = -400.0f (0xC3C80000). With it, by func_088D62FC(obj[0] + 4) (asked once, and again unless the first answer is 1):
+// answer 1 or 2: spacing = 0.0f, base_offset = (float)(-10 * r[0x19]); other: spacing = (float)r[0x25], base_offset = (float)(-10 * r[0x23]); base_offset == 0 becomes -400.0f and spacing == 0 becomes 20.0f. out[0x18] = v = base_offset - spacing * (float)n, then func_088D2BC8(k; f12 = v) gives a float w; func_088D390C(k, out, out + 0xC, 6; f12 = w, f13 = 0.0f); out[0x1C] = func_088D30B0(obj), out[0x20] = 1 (byte); v0 = out.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x088D3E98u, func_088D3E98, Void, (Game &game, Ptr<Object_088D2F9C> out, Ptr<Object_088D2A74> obj, u32 arg2, u32 arg3)) {
     GT_FRAME(0x20u);
@@ -1040,27 +1040,27 @@ GT_FUNCTION(0x088D3E98u, func_088D3E98, Void, (Game &game, Ptr<Object_088D2F9C> 
     const u32 count = signed_of(arg3) < 0 ? arg2 : arg2 - arg3;
     const Ptr<Object_088C9544_1> owner = pointer_cast<Object_088C9544_1>(header->f5E8.f28.fC);
     const Ptr<Object_088D2B34_result> record = func_088D2B34(game, obj);
-    float f1;
-    float f2 = std::bit_cast<float>(0xC3C80000u);
+    float spacing;
+    float base_offset = std::bit_cast<float>(0xC3C80000u);
     if (record == 0u) {
-        f1 = std::bit_cast<float>(0x41A00000u);
+        spacing = std::bit_cast<float>(0x41A00000u);
     } else {
         bool near_first = RaceParameter_race_type(game, obj->f0 + 4u) == 1u;
         if (!near_first) near_first = RaceParameter_race_type(game, obj->f0 + 4u) == 2u;
         if (near_first) {
             const u32 v = record->f19;
-            f1 = 0.0f;
-            f2 = static_cast<float>(signed_of(0u - (v * 10u)));
+            spacing = 0.0f;
+            base_offset = static_cast<float>(signed_of(0u - (v * 10u)));
         } else {
             const u32 v = record->f23;
             const u32 u = record->f25;
-            f1 = static_cast<float>(signed_of(u));
-            f2 = static_cast<float>(signed_of(0u - (v * 10u)));
+            spacing = static_cast<float>(signed_of(u));
+            base_offset = static_cast<float>(signed_of(0u - (v * 10u)));
         }
-        if (f2 == 0.0f) f2 = std::bit_cast<float>(0xC3C80000u);
-        if (f1 == 0.0f) f1 = std::bit_cast<float>(0x41A00000u);
+        if (base_offset == 0.0f) base_offset = std::bit_cast<float>(0xC3C80000u);
+        if (spacing == 0.0f) spacing = std::bit_cast<float>(0x41A00000u);
     }
-    const float value = f2 - hot::psp_mul(f1, static_cast<float>(signed_of(count)));
+    const float value = base_offset - hot::psp_mul(spacing, static_cast<float>(signed_of(count)));
     out->f18 = value;
     const float w = func_088D2BC8(game, owner, value);
     func_088D390C(game, owner, out, address_of(out->fC), 6u, w, 0.0f);

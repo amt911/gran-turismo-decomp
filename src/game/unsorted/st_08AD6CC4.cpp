@@ -40,14 +40,14 @@ using namespace structured;
 using namespace st_08AD6CC4;
 
 // Initialises the object in argument 0 (table 0x08CD6F28, scale 1.0, the rest zero); same code as 0x08AD6D28.
-GT_FUNCTION(0x08AD6CC4u, func_08AD6CC4, Word, (Game &game, u32 a0)) {
-    initialise_scaled_object_836(game, a0);
+GT_FUNCTION(0x08AD6CC4u, func_08AD6CC4, Word, (Game &game, u32 object)) {
+    initialise_scaled_object_836(game, object);
     return methods_08CD6F28;
 }
 
 // Initialises the object in argument 0: table 0x08CD6F28, scale 1.0 at +0x30, every other field zero. Returns the table.
-GT_FUNCTION(0x08AD6D28u, func_08AD6D28, Void, (Game &game, u32 a0)) {
-    initialise_scaled_object_836(game, a0);
+GT_FUNCTION(0x08AD6D28u, func_08AD6D28, Void, (Game &game, u32 object)) {
+    initialise_scaled_object_836(game, object);
 }
 
 // Sets the five words of the block in argument 0: 1.0 first, then four zeroes.

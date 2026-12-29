@@ -53,13 +53,13 @@ GT_FUNCTION(0x088A4068u, func_088A4068, Void, (Game &game, Ptr<Object_088A3654> 
     if (result != 0u) func_088A3FF0(game, self);
 }
 
-// Copies a float to *a1 and a halfword (as a word) to *a2 from the parameter block at +0x4C8 of *a0.
-GT_FUNCTION(0x088A5A6Cu, CarParameter_torque, Void, (Game &game, Ptr<Object_088A5A6C> holder, Ptr<float> a1, Ptr<u32> a2)) {
+// Copies a float to *torque_out and a halfword (as a word) to *halfword_out from the parameter block at +0x4C8 of *a0.
+GT_FUNCTION(0x088A5A6Cu, CarParameter_torque, Void, (Game &game, Ptr<Object_088A5A6C> holder, Ptr<float> torque_out, Ptr<u32> halfword_out)) {
     const Ptr<Object_088A5A6C_float_block> float_block = holder->f0->f4C8;
-    *a1 = float_block->f1B34;
+    *torque_out = float_block->f1B34;
     const Ptr<Object_088A5A6C_root> root = holder->f0;
     const Ptr<Object_088A5A6C_float_block> half_block = root->f4C8;
-    *a2 = half_block->f1B3A;
+    *halfword_out = half_block->f1B3A;
 }
 
 // The address of the 0x180-byte entry of *container selected by its signed byte at +8; the entries start at +0x38.

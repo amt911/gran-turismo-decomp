@@ -13,11 +13,11 @@ using namespace structured;
 
 namespace {
 
-// --- two-stage constructor: a0 = this, a1 = a string, a2 = a flag; `base(this, 0, 0)` runs under the first vtable, the second
+// --- two-stage constructor: a0 = this, a1 = a string, raw_flag = a flag; `base(this, 0, 0)` runs under the first vtable, the second
 // vtable is stored and, when the string matches both keys (0x08CB57E4, 0x08CB57E8 through 0x08B35FD8), 0x08B61B90 parses it into
 // a frame slot and `base(this, slot word, 0)` runs again; the slot is released with 0x08B61BC8.
-void keyed_constructor_a(Game &game, u32 self, u32 text, u32 a2, u32 first_vtable, u32 second_vtable, u32 base) {
-    const u32 flag = a2 != 0u ? 1u : 0u;
+void keyed_constructor_a(Game &game, u32 self, u32 text, u32 raw_flag, u32 first_vtable, u32 second_vtable, u32 base) {
+    const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     put(game, self + 4u, flag);
@@ -34,8 +34,8 @@ void keyed_constructor_a(Game &game, u32 self, u32 text, u32 a2, u32 first_vtabl
 
 } // namespace
 
-GT_FUNCTION(0x08C5CD5Cu, func_08C5CD5C, Void, (Game &game, Ptr<Object_08C5CD5C> self, Ptr<u8> text, u32 a2)) {
-    keyed_constructor_a(game, self, text, a2, methods_08CDB838, methods_08CDB890, 0x08B60910u);
+GT_FUNCTION(0x08C5CD5Cu, func_08C5CD5C, Void, (Game &game, Ptr<Object_08C5CD5C> self, Ptr<u8> text, u32 flag)) {
+    keyed_constructor_a(game, self, text, flag, methods_08CDB838, methods_08CDB890, 0x08B60910u);
 }
 
 } // namespace gt::game

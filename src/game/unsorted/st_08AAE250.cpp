@@ -84,8 +84,8 @@ GT_FUNCTION(0x08AB3034u, func_08AB3034, Word, (Game &game, Ptr<Object_08808D54> 
 // (array of row pointers, rows, columns, stride in words, float outputs at t0/t1/t2): folds the min, max and squared sums of
 // the rows, then writes max(|max|, |min|), sqrt(largest row sum/columns) and, if t2 is set, sqrt(total/(rows*columns)).
 GT_FUNCTION(0x08AB8FD8u, func_08AB8FD8, Void,
-            (Game &game, Ptr<u32> array, s32 rows, s32 columns, u32 a3, Ptr<float> peak_output, Ptr<float> row_output, Ptr<float> total_output)) {
-    const u32 stride = a3 * 4u;
+            (Game &game, Ptr<u32> array, s32 rows, s32 columns, u32 word_stride, Ptr<float> peak_output, Ptr<float> row_output, Ptr<float> total_output)) {
+    const u32 stride = word_stride * 4u;
     GT_FRAME(0x30u);
     float minimum = 0.0f;
     float maximum = 0.0f;

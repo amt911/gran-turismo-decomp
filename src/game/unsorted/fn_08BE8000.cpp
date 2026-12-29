@@ -230,9 +230,9 @@ GT_FUNCTION(0x08BE8C48u, func_08BE8C48, Word, (Game &game, Ptr<Object_08BE8C48> 
     return (flags >> 12u) & 0x1u;
 }
 
-// Sets flag bit 12 of the word at +0xE0 from a1.
-GT_FUNCTION(0x08BE8C54u, func_08BE8C54, Word, (Game &game, Ptr<Object_08BE8C54> self, u32 a1)) {
-    const u32 flags = (self->fE0 & ~(1u << 12u)) | ((a1 & 1u) << 12u);
+// Sets flag bit 12 of the word at +0xE0 from enabled.
+GT_FUNCTION(0x08BE8C54u, func_08BE8C54, Word, (Game &game, Ptr<Object_08BE8C54> self, u32 enabled)) {
+    const u32 flags = (self->fE0 & ~(1u << 12u)) | ((enabled & 1u) << 12u);
     self->fE0 = flags;
     return flags;
 }
@@ -243,9 +243,9 @@ GT_FUNCTION(0x08BE8C68u, func_08BE8C68, Word, (Game &game, Ptr<Object_08BE8C68> 
     return (flags >> 13u) & 0x1u;
 }
 
-// Sets flag bit 13 of the word at +0xE0 from a1.
-GT_FUNCTION(0x08BE8C74u, func_08BE8C74, Word, (Game &game, Ptr<Object_08BE8C74> self, u32 a1)) {
-    const u32 flags = (self->fE0 & ~(1u << 13u)) | ((a1 & 1u) << 13u);
+// Sets flag bit 13 of the word at +0xE0 from enabled.
+GT_FUNCTION(0x08BE8C74u, func_08BE8C74, Word, (Game &game, Ptr<Object_08BE8C74> self, u32 enabled)) {
+    const u32 flags = (self->fE0 & ~(1u << 13u)) | ((enabled & 1u) << 13u);
     self->fE0 = flags;
     return flags;
 }
@@ -256,23 +256,23 @@ GT_FUNCTION(0x08BE8C88u, func_08BE8C88, Word, (Game &game, Ptr<Object_08BE8C88> 
     return (flags >> 19u) & 0x1u;
 }
 
-// Sets flag bit 19 of the word at +0xE0 from a1.
-GT_FUNCTION(0x08BE8C94u, func_08BE8C94, Word, (Game &game, Ptr<Object_08BE8C94> self, u32 a1)) {
-    const u32 flags = (self->fE0 & ~(1u << 19u)) | ((a1 & 1u) << 19u);
+// Sets flag bit 19 of the word at +0xE0 from enabled.
+GT_FUNCTION(0x08BE8C94u, func_08BE8C94, Word, (Game &game, Ptr<Object_08BE8C94> self, u32 enabled)) {
+    const u32 flags = (self->fE0 & ~(1u << 19u)) | ((enabled & 1u) << 19u);
     self->fE0 = flags;
     return flags;
 }
 
-// Sets flag bit 14 of the word at +0xE0 from a1.
-GT_FUNCTION(0x08BE8CA8u, func_08BE8CA8, Word, (Game &game, Ptr<Object_08BE8CA8> self, u32 a1)) {
-    const u32 flags = (self->fE0 & ~(1u << 14u)) | ((a1 & 1u) << 14u);
+// Sets flag bit 14 of the word at +0xE0 from enabled.
+GT_FUNCTION(0x08BE8CA8u, func_08BE8CA8, Word, (Game &game, Ptr<Object_08BE8CA8> self, u32 enabled)) {
+    const u32 flags = (self->fE0 & ~(1u << 14u)) | ((enabled & 1u) << 14u);
     self->fE0 = flags;
     return flags;
 }
 
-// Sets flag bit 17 of the word at +0xE0 from a1.
-GT_FUNCTION(0x08BE8CBCu, func_08BE8CBC, Word, (Game &game, Ptr<Object_08BE8CBC> self, u32 a1)) {
-    const u32 flags = (self->fE0 & ~(1u << 17u)) | ((a1 & 1u) << 17u);
+// Sets flag bit 17 of the word at +0xE0 from enabled.
+GT_FUNCTION(0x08BE8CBCu, func_08BE8CBC, Word, (Game &game, Ptr<Object_08BE8CBC> self, u32 enabled)) {
+    const u32 flags = (self->fE0 & ~(1u << 17u)) | ((enabled & 1u) << 17u);
     self->fE0 = flags;
     return flags;
 }
@@ -283,9 +283,9 @@ GT_FUNCTION(0x08BE8CD0u, func_08BE8CD0, Word, (Game &game, Ptr<Object_08BE8CD0> 
     return (flags >> 18u) & 0x1u;
 }
 
-// Sets flag bit 18 of the word at +0xE0 from a1.
-GT_FUNCTION(0x08BE8CDCu, func_08BE8CDC, Word, (Game &game, Ptr<Object_08BE8CDC> self, u32 a1)) {
-    const u32 flags = (self->fE0 & ~(1u << 18u)) | ((a1 & 1u) << 18u);
+// Sets flag bit 18 of the word at +0xE0 from enabled.
+GT_FUNCTION(0x08BE8CDCu, func_08BE8CDC, Word, (Game &game, Ptr<Object_08BE8CDC> self, u32 enabled)) {
+    const u32 flags = (self->fE0 & ~(1u << 18u)) | ((enabled & 1u) << 18u);
     self->fE0 = flags;
     return flags;
 }
@@ -296,9 +296,9 @@ GT_FUNCTION(0x08BE8CF0u, func_08BE8CF0, Word, (Game &game, Ptr<Object_08BE8CF0> 
     return (flags >> 23u) & 0x1u;
 }
 
-// Sets flag bit 23 of the word at +0xE0 from a1.
-GT_FUNCTION(0x08BE8CFCu, func_08BE8CFC, Word, (Game &game, Ptr<Object_08BE8CFC> self, u32 a1)) {
-    const u32 flags = (self->fE0 & ~(1u << 23u)) | ((a1 & 1u) << 23u);
+// Sets flag bit 23 of the word at +0xE0 from enabled.
+GT_FUNCTION(0x08BE8CFCu, func_08BE8CFC, Word, (Game &game, Ptr<Object_08BE8CFC> self, u32 enabled)) {
+    const u32 flags = (self->fE0 & ~(1u << 23u)) | ((enabled & 1u) << 23u);
     self->fE0 = flags;
     return flags;
 }

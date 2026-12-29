@@ -32,14 +32,14 @@ static u32 construct_and_init_623(Game &game, u32 object, u32 value, u32 a2, u32
 }
 
 // The body of 0x08AFD0EC and 0x08AFD2A4, which are the same code.
-static u32 set_transform_623(Game &game, u32 object, u32 value, u32 a2, u32 a3, u32 a4, float f0, float f1, float f2, float f3, float f4, float f5) {
+static u32 set_transform_623(Game &game, u32 object, u32 value, u32 a2, u32 a3, u32 a4, float position_x, float position_y, float horizontal_scale, float vertical_scale, float horizontal_factor, float vertical_factor) {
     const u32 first = value;
     const u32 second = a2;
     const u32 third = a3;
     const u32 fourth = a4;
-    const float x = f0, y = f1;
-    const float scale_x = f2, scale_y = f3;
-    const float factor_x = f4, factor_y = f5;
+    const float x = position_x, y = position_y;
+    const float scale_x = horizontal_scale, scale_y = vertical_scale;
+    const float factor_x = horizontal_factor, factor_y = vertical_factor;
     const float product_x = psp_mul(scale_x, factor_x), product_y = psp_mul(scale_y, factor_y);
     {
         GT_FRAME(0x50u);

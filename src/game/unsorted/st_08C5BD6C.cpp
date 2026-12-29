@@ -12,9 +12,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// Object setup: vtable 0x08CDB800 at +0, flag (a2 != 0) at +4, value at +8; then base constructor 0x08B60C98(object, 0, 0).
-GT_FUNCTION(0x08C5D538u, func_08C5D538, Word, (Game &game, Ptr<Object_08B60A94> object, Ptr<Object_08C5905C> value, u32 a2)) {
-    const u32 flag = a2 != 0u ? 1u : 0u;
+// Object setup: vtable 0x08CDB800 at +0, flag (raw_flag != 0) at +4, value at +8; then base constructor 0x08B60C98(object, 0, 0).
+GT_FUNCTION(0x08C5D538u, func_08C5D538, Word, (Game &game, Ptr<Object_08B60A94> object, Ptr<Object_08C5905C> value, u32 raw_flag)) {
+    const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     object->f8 = value;
@@ -23,9 +23,9 @@ GT_FUNCTION(0x08C5D538u, func_08C5D538, Word, (Game &game, Ptr<Object_08B60A94> 
     return func_08B60C98(game, pointer_cast<Object_08B60C98>(object));
 }
 
-// Same object setup as 08C5D538: vtable 0x08CDB800, flag (a2 != 0) at +4, value at +8, then 0x08B60C98(object, 0, 0).
-GT_FUNCTION(0x08C5D598u, func_08C5D598, Word, (Game &game, Ptr<Object_08B60A94> object, Ptr<Object_08C5905C> value, u32 a2)) {
-    const u32 flag = a2 != 0u ? 1u : 0u;
+// Same object setup as 08C5D538: vtable 0x08CDB800, flag (raw_flag != 0) at +4, value at +8, then 0x08B60C98(object, 0, 0).
+GT_FUNCTION(0x08C5D598u, func_08C5D598, Word, (Game &game, Ptr<Object_08B60A94> object, Ptr<Object_08C5905C> value, u32 raw_flag)) {
+    const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     object->f8 = value;

@@ -119,10 +119,10 @@ GT_FUNCTION(0x08A58974u, func_08A58974, Word, (Game &game, u32 phase, u32 priori
     return 0xFFFFu;
 }
 
-// Calls 08A76AAC with a2 in a stack slot passed by address; returns a0.
-GT_FUNCTION(0x08A589D0u, func_08A589D0, Word, (Game &game, Ptr<Object_08A58910> self, u32, u32 a2)) {
+// Calls 08A76AAC with value in a stack slot passed by address; returns a0.
+GT_FUNCTION(0x08A589D0u, func_08A589D0, Word, (Game &game, Ptr<Object_08A58910> self, u32, u32 value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0x0u), a2);
+    put(game, frame.at(0x0u), value);
     func_08A76AAC(game, self, frame.at(0x0u));
     return self;
 }
@@ -195,8 +195,8 @@ GT_FUNCTION(0x08A58B78u, func_08A58B78, Word, (Game &game, u32 self, u32 other))
 
 // func_08A58C2C(_, a, mode, value): in mode 1, the object func_08A58B38 gives for a gets a binding
 // (func_08A58928) to an 8-byte holder {0x08CD2168, the object func_08A92548 makes of value}.
-GT_FUNCTION(0x08A58C2Cu, func_08A58C2C, Void, (Game &game, u32, u32 a, u32 a2, u32 source)) {
-    if (a2 != 1u) return;
+GT_FUNCTION(0x08A58C2Cu, func_08A58C2C, Void, (Game &game, u32, u32 a, u32 mode, u32 source)) {
+    if (mode != 1u) return;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -385,7 +385,7 @@ GT_FUNCTION(0x08A593B0u, func_08A593B0, Word, (Game &game, u32 target, u32 sourc
 }
 
 // func_08A51EE0 with other constants:
-GT_FUNCTION(0x08A593B8u, func_08A593B8, Word, (Game &game, Ptr<Object_08A593B8> output, u32 a1, Ptr<Object_08A593B8_2> field)) {
+GT_FUNCTION(0x08A593B8u, func_08A593B8, Word, (Game &game, Ptr<Object_08A593B8> output, u32 format, Ptr<Object_08A593B8_2> field)) {
     // Builds the formatted text of the field's value and assigns it to the output string.
     GT_FRAME(0x20);
     GT_LOCAL(u32, local_0, 0u);
@@ -397,7 +397,7 @@ GT_FUNCTION(0x08A593B8u, func_08A593B8, Word, (Game &game, Ptr<Object_08A593B8> 
     }
     const u32 second = value->f4;
     const u32 first = value->f0;
-    func_08A83160(game, &local_0, a1, first, second);
+    func_08A83160(game, &local_0, format, first, second);
     func_08A76ABC(game, output, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return output;
@@ -890,8 +890,8 @@ GT_FUNCTION(0x08A5A7D4u, func_08A5A7D4, Word, (Game &game, Ptr<Object_08A56884> 
 
 // func_08A5A828(_, a, n, holder): with n == 2, the object func_08A5A6E4 gives takes the held value
 // (func_08A52A18, at +0x38) and, from a second lookup, the held object's virtual +0x3C at +0x3C.
-GT_FUNCTION(0x08A5A828u, func_08A5A828, Void, (Game &game, u32, u32 a, u32 a2, Ptr<Object_08A5A828_3> holder)) {
-    if (a2 != 2u) return;
+GT_FUNCTION(0x08A5A828u, func_08A5A828, Void, (Game &game, u32, u32 a, u32 count, Ptr<Object_08A5A828_3> holder)) {
+    if (count != 2u) return;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -1147,9 +1147,9 @@ GT_FUNCTION(0x08A5B8ECu, func_08A5B8EC, Word, (Game &game, u32 self, Ptr<Object_
 }
 
 // func_08A5BB5C(object): resets its vtable to the empty list's (a base destructor).
-GT_FUNCTION(0x08A5BB5Cu, func_08A5BB5C, Word, (Game &game, Ptr<u32> a0)) {
+GT_FUNCTION(0x08A5BB5Cu, func_08A5BB5C, Word, (Game &game, Ptr<u32> list)) {
     constexpr u32 kEmptyListVtable = methods_08CD2318;
-    *a0 = kEmptyListVtable;
+    *list = kEmptyListVtable;
     return kEmptyListVtable;
 }
 

@@ -141,11 +141,11 @@ GT_FUNCTION(0x08C26414u, func_08C26414, Word, (Game &game, u32 self, u32, Ptr<u3
 
 // Runs the getter of self (a0) on the object at *a2, has the method at self+0x1C return a temporary string for it and the
 // converted t0, and assigns the string made from that by 0x08BF7C60 to text (a1).
-GT_FUNCTION(0x08C26B8Cu, func_08C26B8C, Word, (Game &game, u32 self, u32 text, Ptr<u32> source, u32, u32 a4)) {
+GT_FUNCTION(0x08C26B8Cu, func_08C26B8C, Word, (Game &game, u32 self, u32 text, Ptr<u32> source, u32, u32 method_argument)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 converted = func_08AA2920(game, a4);
+    const u32 converted = func_08AA2920(game, method_argument);
     const u32 value = call_getter_443(game.rt, game.ctx, self, *source);
     const Method_443 method = bound_method_443(game, self + 0x1Cu, value);
     call_pointer(game, method.function, {address_of(local_0), method.object, converted});
@@ -180,11 +180,11 @@ GT_FUNCTION(0x08C281ACu, func_08C281AC, Void, (Game &game, Ptr<Object_08C27D08> 
 
 // Runs the getter of self (a0) on the object at *a2, then the method at self+0x1C on its answer with a temporary string made
 // from t0, and assigns the string 0x08B8C564 makes of the result to destination (a1).
-GT_FUNCTION(0x08C282B0u, func_08C282B0, Word, (Game &game, Ptr<Object_08C28218> self, u32 destination, Ptr<u32> source, u32, u32 a4)) {
+GT_FUNCTION(0x08C282B0u, func_08C282B0, Word, (Game &game, Ptr<Object_08C28218> self, u32 destination, Ptr<u32> source, u32, u32 string_source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_08A80BAC(game, &local_4, a4);
+    func_08A80BAC(game, &local_4, string_source);
     const u32 value = call_getter_443(game.rt, game.ctx, self, *source);
     const Method_443 method = bound_method_443(game, self + 0x1Cu, value);
     const u32 result = call_pointer(game, method.function, {method.object, address_of(local_4)}).v0;

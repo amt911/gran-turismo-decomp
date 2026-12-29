@@ -359,11 +359,11 @@ GT_FUNCTION(0x08974D24u, func_08974D24, Void, (Game &game, u32 out, u32 a, u32 m
 GT_FUNCTION(0x08974F00u, func_08974F00, Word, (Game &game, Ptr<Object_089742E8> self)) {
     GT_FRAME(0x20u);
     const u32 frame_base = frame.at(0u);
-    const Ptr<Object_08BE5A78_1> a0 = pointer_cast<Object_08BE5A78_1>(self->fA8.f0);
+    const Ptr<Object_08BE5A78_1> buffer = pointer_cast<Object_08BE5A78_1>(self->fA8.f0);
     const u32 a1 = self->fA8.f4;
     self->f0 = methods_08CCCF88;
     self->f38 = methods_08CCD174;
-    func_08BE5BC0(game, pointer_cast<Object_08BE5BC0>(a0), a1, frame_base);
+    func_08BE5BC0(game, pointer_cast<Object_08BE5BC0>(buffer), a1, frame_base);
     const Ptr<Object_08BE5A78_1> member = pointer_cast<Object_08BE5A78_1>(self->fA8.f0);
     if (member != 0u) gt_libc_free(game, member);
     return func_089D8D30(game, pointer_cast<Object_089D83B8>(self));
@@ -1037,12 +1037,12 @@ GT_FUNCTION(0x08977268u, func_08977268, Void, (Game &)) {
 }
 
 // func_08977270(this, i) -> the word i of the array at +0x8C.
-GT_FUNCTION(0x08977270u, func_08977270, Word, (Game &game, Ptr<Object_089771F4> a0, u32 index)) {
-    return word(game, (index << 2) + a0 + 0x8Cu);
+GT_FUNCTION(0x08977270u, func_08977270, Word, (Game &game, Ptr<Object_089771F4> object, u32 index)) {
+    return word(game, (index << 2) + object + 0x8Cu);
 }
 
-GT_FUNCTION(0x08977280u, func_08977280, Word, (Game &game, Ptr<Object_089771F4> a0, u32 index)) {
-    return word(game, (index << 2) + a0 + 0x90u);
+GT_FUNCTION(0x08977280u, func_08977280, Word, (Game &game, Ptr<Object_089771F4> object, u32 index)) {
+    return word(game, (index << 2) + object + 0x90u);
 }
 
 GT_FUNCTION(0x089772B8u, MUpdateContext_createRenderContext, Void, (Game &)) {
@@ -1150,10 +1150,10 @@ GT_FUNCTION(0x089773D0u, func_089773D0, Word, (Game &game, Ptr<Object_089771F4> 
         dy = dy / length;
         dx = dx / length;
     }
-    const float next_f0 = dx * 10.0f;
-    const float next_f1 = dy * 10.0f;
+    const float scaled_x = dx * 10.0f;
+    const float scaled_y = dy * 10.0f;
     frame.close();
-    return func_089AAA94(game, out, next_f0, next_f1);
+    return func_089AAA94(game, out, scaled_x, scaled_y);
 }
 
 // func_08977558(this, i): the halfword +0x156 + 2 * i = 1.

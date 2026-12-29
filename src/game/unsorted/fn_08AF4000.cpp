@@ -241,9 +241,9 @@ GT_FUNCTION(0x08AF4604u, func_08AF4604, Word, (Game &game, Ptr<Object_0886CBE8_1
 }
 
 // func_08AF484C(object): sets its vtable (a base destructor or constructor).
-GT_FUNCTION(0x08AF484Cu, func_08AF484C, Word, (Game &game, Ptr<u32> a0)) {
+GT_FUNCTION(0x08AF484Cu, func_08AF484C, Word, (Game &game, Ptr<u32> object)) {
     constexpr u32 kVtable72F8 = methods_08CD72F8;
-    *a0 = kVtable72F8;
+    *object = kVtable72F8;
     return kVtable72F8;
 }
 
@@ -296,10 +296,10 @@ GT_FUNCTION(0x08AF4930u, func_08AF4930, Float, (Game &game, Ptr<Object_08AF4930>
     GT_FRAME(0x20u);
     const float center = self->f24;
     const float scale = self->f14;
-    const float next_f0 = (center + 1.0f) / scale;
-    const float upper = func_08B65F0C(game, next_f0);
-    const float next_f0_2 = (center - 1.0f) / scale;
-    const float answer_2 = func_08B65F0C(game, next_f0_2);
+    const float upper_ratio = (center + 1.0f) / scale;
+    const float upper = func_08B65F0C(game, upper_ratio);
+    const float lower_ratio = (center - 1.0f) / scale;
+    const float answer_2 = func_08B65F0C(game, lower_ratio);
     const float span = hot::psp_mul(std::fabs(upper - answer_2), 180.0f);
     return span / std::bit_cast<float>(0x40490FDBu);
 }
@@ -349,19 +349,19 @@ GT_FUNCTION(0x08AF4AC4u, func_08AF4AC4, Float, (Game &game, Ptr<Object_08AF4504_
 }
 
 GT_FUNCTION(0x08AF4B0Cu, func_08AF4B0C, Float, (Game &game, Ptr<Object_08AF4B0C> self)) {
-    const float kept_f1 = self->f0;
+    const float divisor = self->f0;
     const float answer = self->f14;
-    return answer / kept_f1;
+    return answer / divisor;
 }
 
 // func_08AF4B4C(this, near, far): the depth terms of a projection — +0x28 = -(far + near) / (far - near),
 // +0x38 = -2 far near / (far - near); a zero plane comes from func_08AF49B4 (near) or func_08AF49D0
 // (far), nothing when both are zero.
 GT_FUNCTION(0x08AF4B4Cu, func_08AF4B4C, Void, (Game &game, Ptr<Object_08AF4504_1> self, float near_plane, float far_plane)) {
-    float kept_f0 = 0.0f;
+    float depth_term = 0.0f;
     if (near_plane == 0.0f) {
         if (far_plane == 0.0f) {
-            kept_f0 = 0.0f;
+            depth_term = 0.0f;
             return;
         }
         GT_FRAME(0x20u);
@@ -373,8 +373,8 @@ GT_FUNCTION(0x08AF4B4Cu, func_08AF4B4C, Void, (Game &game, Ptr<Object_08AF4504_1
     const float product = hot::psp_mul(hot::psp_mul(far_plane, -2.0f), near_plane);
     const float sum = -(far_plane + near_plane);
     const float depth = far_plane - near_plane;
-    kept_f0 = product / depth;
-    self->f38 = kept_f0;
+    depth_term = product / depth;
+    self->f38 = depth_term;
     self->f28 = sum / depth;
 }
 
@@ -1156,8 +1156,8 @@ GT_FUNCTION(0x08AF6474u, func_08AF6474, Void, (Game &game, Ptr<Object_08AF6474> 
     }
 }
 
-GT_FUNCTION(0x08AF6CE0u, func_08AF6CE0, Word, (Game &game, Ptr<Object_08AF6CE0> a0)) {
-    return render::use_texture(game, a0);
+GT_FUNCTION(0x08AF6CE0u, func_08AF6CE0, Word, (Game &game, Ptr<Object_08AF6CE0> texture)) {
+    return render::use_texture(game, texture);
 }
 
 // func_08AF6D14(p) -> whether the word at p is 0x74585333 (it adds 0x8BA7ACCD and tests for 0).
@@ -1400,8 +1400,8 @@ GT_FUNCTION(0x08AF7684u, func_08AF7684, Void, (Game &game, Ptr<Object_08AF7684> 
     if (first != value) self->fB = 1u;
 }
 
-GT_FUNCTION(0x08AF76E8u, func_08AF76E8, Void, (Game &game, u32 a0, Ptr<Object_08AF7460_1> limits)) {
-    func_08C4063C(game, limits, (a0 + 0x4u));
+GT_FUNCTION(0x08AF76E8u, func_08AF76E8, Void, (Game &game, u32 object, Ptr<Object_08AF7460_1> limits)) {
+    func_08C4063C(game, limits, (object + 0x4u));
 }
 
 // func_08AF76F8(this, x): func_08C406A4(x, this + 8, the half +0x4) (tail call).
@@ -1409,8 +1409,8 @@ GT_FUNCTION(0x08AF76F8u, func_08AF76F8, Void, (Game &game, Ptr<Object_08AF76F8> 
     func_08C406A4(game, delta, self + 8u, self->f4);
 }
 
-GT_FUNCTION(0x08AF770Cu, func_08AF770C, Void, (Game &game, u32 a0, Ptr<Object_08AF7460_1> limits)) {
-    func_08C407B4(game, limits, (a0 + 0x4u));
+GT_FUNCTION(0x08AF770Cu, func_08AF770C, Void, (Game &game, u32 object, Ptr<Object_08AF7460_1> limits)) {
+    func_08C407B4(game, limits, (object + 0x4u));
 }
 
 // func_08AF771C(this, base): relocates a loaded track block to its new address and data base — the pointer
@@ -1471,8 +1471,8 @@ GT_FUNCTION(0x08AF7C58u, func_08AF7C58, Word, (Game &game, s32 high_side, s32 lo
 
 // func_08AF7CC4(i): draws sprite i of the table at 0x08D471C4 (16 bytes each, i offset by 0x08D471BC) with
 // the GU calls — unless an owner is set (0x08D471C0), which draws its own 152-byte entry (func_08AF6CE0).
-GT_FUNCTION(0x08AF7CC4u, func_08AF7CC4, Void, (Game &game, u32 a0)) {
-    const u32 index = g_08D471BC + a0;
+GT_FUNCTION(0x08AF7CC4u, func_08AF7CC4, Void, (Game &game, u32 sprite_index)) {
+    const u32 index = g_08D471BC + sprite_index;
     if (const Ptr<Object_08AF7CC4_owner> owner = g_08D471C0; owner != 0u) {
         func_08AF6CE0(game, owner->f18 + index * 152u);
         return;

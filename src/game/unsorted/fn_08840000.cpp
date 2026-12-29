@@ -53,11 +53,11 @@ GT_FUNCTION(0x08840780u, MSpecDB_getTunerSize, Word, (Game &game, u32 slot)) {
     return gt_core_holder_destroy(game, &sp[0]);
 }
 
-GT_FUNCTION(0x08840C7Cu, MSpecDB_extractTableNumber, Void, (Game &game, u32 self, u32 count, Ptr<Object_08840C7C_2> a2)) {
+GT_FUNCTION(0x08840C7Cu, MSpecDB_extractTableNumber, Void, (Game &game, u32 self, u32 count, Ptr<Object_08840C7C_2> arguments)) {
     if (static_cast<s32>(count) <= 0) return;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 object = a2->f0;
+    const u32 object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult code = call_virtual(game, object, 0x50u, {object});  // 64 bits: the id and the table number
     func_08A5FA8C(game, &local_0, SpecDB_extract_table_number(game, code.v0, code.v1));
@@ -65,11 +65,11 @@ GT_FUNCTION(0x08840C7Cu, MSpecDB_extractTableNumber, Void, (Game &game, u32 self
     gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08840D00u, MSpecDB_extractID, Void, (Game &game, u32 self, u32 count, Ptr<Object_08840D00_2> a2)) {
+GT_FUNCTION(0x08840D00u, MSpecDB_extractID, Void, (Game &game, u32 self, u32 count, Ptr<Object_08840D00_2> arguments)) {
     if (static_cast<s32>(count) <= 0) return;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 object = a2->f0;
+    const u32 object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 code = call_virtual(game, object, 0x50u, {object}).v0;  // the low word of 64 bits: the id
     func_08A5FA8C(game, &local_0, SpecDB_extract_id(game, code));
@@ -252,16 +252,16 @@ GT_FUNCTION(0x08841A60u, func_08841A60, Void, (Game &game, Ptr<Object_08841A00> 
     func_08A5BC54(game, self);
 }
 
-// func_08841AD0(target, a1, count, holder): nothing when count <= 0. Otherwise r = func_0884177C(w) for the word w of the
+// func_08841AD0(target, replay_info, count, holder): nothing when count <= 0. Otherwise r = func_0884177C(w) for the word w of the
 // value object func_088418B4 fills (func_08A5BB7C(0x08C9C584) when 0), which is destroyed; with o = holder->+0
 // (func_08A5BB7C(0x08C9C520) when 0), func_08A85B1C(temp, func_0888F374(r, o's slot 0xDC (o, 0), o's slot 0xD8)) builds
 // a value object that goes to target.
-GT_FUNCTION(0x08841AD0u, MReplayInfo_initialize, Void, (Game &game, u32 target, u32 a1, u32 count, Ptr<Object_08841AD0_3> holder)) {
+GT_FUNCTION(0x08841AD0u, MReplayInfo_initialize, Void, (Game &game, u32 target, u32 replay_info, u32 count, Ptr<Object_08841AD0_3> holder)) {
     if (signed_of(count) <= 0) return;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, source, 4u);
-    func_088418B4(game, &source, a1);
+    func_088418B4(game, &source, replay_info);
     const Ptr<Object_0881B068> value = source;
     if (value == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0888F374> found = func_0884177C(game, value);
@@ -438,7 +438,7 @@ GT_FUNCTION(0x08842908u, MReplayInfo_getScore, Word, (Game &game, u32 target, u3
 }
 
 // For each record of a byte-swapped table, builds four named values and passes them to an object's method.
-GT_FUNCTION(0x08842CB8u, MReplayInfo_getFrameDataInfoList, Word, (Game &game, u32 output, u32 a1)) {
+GT_FUNCTION(0x08842CB8u, MReplayInfo_getFrameDataInfoList, Word, (Game &game, u32 output, u32 replay_info)) {
     Ptr<Object_08842CB8_answer> answer = 0u;
     GT_FRAME(0x90u);
     GT_LOCAL(u32, local_8, 8u);
@@ -456,7 +456,7 @@ GT_FUNCTION(0x08842CB8u, MReplayInfo_getFrameDataInfoList, Word, (Game &game, u3
     GT_LOCAL(u32, local_38, 0x38u);
     GT_LOCAL(u32, local_3C, 0x3Cu);
     put(game, frame.at(0x58u), output);
-    func_088418B4(game, &local_38, a1);
+    func_088418B4(game, &local_38, replay_info);
     const Ptr<Object_0881B068> source = local_38;
     if (source == 0u) gt_core_null_object_check(game);
     put(game, frame.at(0x54u), func_0884177C(game, source));

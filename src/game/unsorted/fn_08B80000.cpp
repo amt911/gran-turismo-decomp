@@ -284,9 +284,9 @@ GT_FUNCTION(0x08B80C58u, func_08B80C58, Word, (Game &game, Ptr<u32> time, Ptr<Ob
     return out;
 }
 
-GT_FUNCTION(0x08B815DCu, func_08B815DC, Word, (Game &, u32 a0)) {
+GT_FUNCTION(0x08B815DCu, func_08B815DC, Word, (Game &, u32 value)) {
     // `clz`: 32 for 0
-    return static_cast<u32>(std::countl_zero(a0));
+    return static_cast<u32>(std::countl_zero(value));
 }
 
 GT_FUNCTION(0x08B815E4u, func_08B815E4, Word, (Game &game, Ptr<Object_08B815E4> self)) {
@@ -775,14 +775,14 @@ GT_FUNCTION(0x08B82EC4u, func_08B82EC4, Void, (Game &game, u32 index, u32 first_
 
 // 0x08B82F2C (a0 = index, a1, a2): index >= 4 gives 0x80440010; index < 4 gives 0x8044000A, and when a1 and a2 are both
 // <= 0x8000 (unsigned) v0 = platform::audio_output_panned(word(0x08D740EC + 4 * index)).
-GT_FUNCTION(0x08B82F2Cu, func_08B82F2C, Word, (Game &game, u32 index, u32 x, u32 y, u32 a3)) {
+GT_FUNCTION(0x08B82F2Cu, func_08B82F2C, Word, (Game &game, u32 index, u32 x, u32 y, u32 buffer)) {
     GT_FRAME(0x10u);
     u32 result = 0x80440010u;
     if (index < 4u) {
         result = 0x8044000Au;
         if (x <= 0x8000u && y <= 0x8000u) {
             const u32 entry = table_08D740EC[index];
-            result = platform::audio_output_panned(game, entry, x, y, a3);
+            result = platform::audio_output_panned(game, entry, x, y, buffer);
         }
     }
     return result;
@@ -791,12 +791,12 @@ GT_FUNCTION(0x08B82F2Cu, func_08B82F2C, Word, (Game &game, u32 index, u32 x, u32
 // 0x08B82F94 (a0 = an index, a1 / a2 = two unsigned bounds; v0 = a state word): with the index above 3, or either bound above 0x8000, the answer is
 // the constant 0x80440010 (index out of range) or 0x8044000A; otherwise the entry of the table at 0x08D740EC indexed by a0 is passed to
 // platform::audio_output_panned_blocking and its result is the answer.
-GT_FUNCTION(0x08B82F94u, func_08B82F94, Void, (Game &game, u32 index, u32 first_bound, u32 second_bound, Ptr<Object_08AEC210> a3)) {
+GT_FUNCTION(0x08B82F94u, func_08B82F94, Void, (Game &game, u32 index, u32 first_bound, u32 second_bound, Ptr<Object_08AEC210> buffer)) {
     GT_FRAME(0x10u);
     u32 result = 0x80440010u;
     if (index < 4u) {
         result = 0x8044000Au;
-        if (first_bound <= 0x8000u && second_bound <= 0x8000u) result = platform::audio_output_panned_blocking(game, word(game, table_08D740EC + 4u * index), first_bound, second_bound, a3);
+        if (first_bound <= 0x8000u && second_bound <= 0x8000u) result = platform::audio_output_panned_blocking(game, word(game, table_08D740EC + 4u * index), first_bound, second_bound, buffer);
     }
 }
 

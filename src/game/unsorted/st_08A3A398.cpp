@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A3A398u, func_08A3A398, Void, (Game &game, Ptr<Object_08A3A398> 
 }
 
 // Like 0x08A3A398, but creates the handle with 0x08ABC9D0, which also receives the word at +0x1C; name and f12 pass through.
-GT_FUNCTION(0x08A3A3E4u, func_08A3A3E4, Void, (Game &game, Ptr<Object_08A3A3E4> self, Ptr<u8> name, float f0)) {
+GT_FUNCTION(0x08A3A3E4u, func_08A3A3E4, Void, (Game &game, Ptr<Object_08A3A3E4> self, Ptr<u8> name, float amount)) {
     GT_FRAME(0x10u);
     const u32 owner = self->f14;
     if (owner == 0u) return;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A3A3E4u, func_08A3A3E4, Void, (Game &game, Ptr<Object_08A3A3E4> 
     if (handle != 0u) return;
     const u32 field_1C = self->f1C;
     const float field_20 = self->f20;
-    const u32 created = func_08ABC9D0(game, owner, name, field_1C, self->f24, f0, field_20);
+    const u32 created = func_08ABC9D0(game, owner, name, field_1C, self->f24, amount, field_20);
     self->f18 = created;
     self->f2C = 0u;
 }
@@ -106,12 +106,12 @@ GT_FUNCTION(0x08A3B9E8u, MMusic_fadein, Void, (Game &game, u32, u32 name, s32 co
     apply_scaled_value_585(game, name, count, objects, 0x08A3A3E4u);
 }
 
-// Looks up (a1, key) with 0x08B0B36C and sets the object a0 from what it finds, or from the text at 0x08CF6ED8. Returns a0.
-GT_FUNCTION(0x08A3D720u, func_08A3D720, Void, (Game &game, u32 object, u32 a1, u32 key)) {
+// Looks up (container, key) with 0x08B0B36C and sets the object a0 from what it finds, or from the text at 0x08CF6ED8. Returns a0.
+GT_FUNCTION(0x08A3D720u, func_08A3D720, Void, (Game &game, u32 object, u32 container, u32 key)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(Object_089F0B04_3, local_4, 4u);
-    const Ptr<Object_0880D054_2> found = func_08B0B36C(game, a1, key, &local_0, &local_4);
+    const Ptr<Object_0880D054_2> found = func_08B0B36C(game, container, key, &local_0, &local_4);
     if (found != 0u) {
         func_08A44D9C(game, object, found, local_4.f0, local_0);
     } else {

@@ -25,8 +25,8 @@ GT_FUNCTION(0x088AC0C4u, func_088AC0C4, Float, (Game &, float value)) {
         return value;
     }
     const bool negative = value < 0.0f;
-    const float next_f0 = negative ? std::bit_cast<float>(0xC27B53D2u) : limit;
-    return next_f0;
+    const float clamped_value = negative ? std::bit_cast<float>(0xC27B53D2u) : limit;
+    return clamped_value;
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -233,14 +233,14 @@ GT_FUNCTION(0x088AD9E0u, func_088AD9E0, Void, (Game &game, Ptr<Object_088AB42C> 
             const Ptr<Object_088AD9E0_forward> forward = address_of(point->f4);
             local_8.f4 = point->f4.f4 + node->f8;
             local_8.f0 = point->f4.f0 - node->f0;
-            float f20 = func_08B4ABCC(game, &local_8, pointer_cast<Object_08B4ABCC_1>(direction));
+            float projection = func_08B4ABCC(game, &local_8, pointer_cast<Object_08B4ABCC_1>(direction));
             bool have_segment = false;
-            if (!(f20 < 0.0f)) {
+            if (!(projection < 0.0f)) {
                 const float near = float_at(game, next);
                 const float far = float_at(game, next + 8u);
                 const float cross = hot::psp_mul(near - node->f0, direction->f0) -
                                     hot::psp_mul(far - node->f8, direction->f4);
-                if (cross < f20) {
+                if (cross < projection) {
                     u32 other = next + 0x10u;
                     if (s16_at(game, next + 0xCu) < 0) other += (static_cast<u32>(static_cast<s16>(u16_at(game, (next + 0xCu)))) << 4);
                     local_10.f0 = float_at(game, other) - near;
@@ -265,16 +265,16 @@ GT_FUNCTION(0x088AD9E0u, func_088AD9E0, Void, (Game &game, Ptr<Object_088AB42C> 
                 put(game, slot + 0x98u, node);
                 local_8.f4 = forward->f4 + node->f8;
                 local_8.f0 = point->f4.f0 - node->f0;
-                f20 = func_08B4ABCC(game, &local_8, &local_10);
+                projection = func_08B4ABCC(game, &local_8, &local_10);
             }
             bool clear = false;
             const float reach = func_08B4ABEC(game, aim, direction);
             if (0.0f <= reach) {
                 const float ahead = func_08B4ABEC(game, pointer_cast<Object_088AB868_2>(&local_8), direction);
                 if (0.0f < ahead) {
-                    local_10.f4 = hot::psp_mul(f20, direction->f4) -
+                    local_10.f4 = hot::psp_mul(projection, direction->f4) -
                                                         node->f8 - forward->f4;
-                    local_10.f0 = hot::psp_mul(f20, direction->f0) + node->f0 -
+                    local_10.f0 = hot::psp_mul(projection, direction->f0) + node->f0 -
                                                         forward->f0;
                     func_08B4AC0C(game, base, base, &local_10.f0);
                     local_18[1] = aim->f4;

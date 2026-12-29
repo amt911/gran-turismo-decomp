@@ -133,11 +133,11 @@ GT_FUNCTION(0x08A38F98u, func_08A38F98, Void, (Game &game, Ptr<Object_08A38BE0> 
 
 // (out string, -, count, source pointer): for a positive count hands the source's virtual +0x54 float to 0x08A38D28 on
 // the looked-up object; otherwise formats that object's float at +0x20 into `out`.
-GT_FUNCTION(0x08A395B4u, func_08A395B4, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_08A395B4_3> source)) {
+GT_FUNCTION(0x08A395B4u, func_08A395B4, Word, (Game &game, u32 out, u32 object_reference, s32 count, Ptr<Object_08A395B4_3> source)) {
     GT_FRAME(0x20u);
     if (count > 0) {
         GT_LOCAL(u32, holder, 8u);
-        func_08A391F0(game, &holder, a1);
+        func_08A391F0(game, &holder, object_reference);
         const Ptr<Object_08A38BE0> target = holder;
         if (target == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A395B4_object> object = source->f0;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08A395B4u, func_08A395B4, Word, (Game &game, u32 out, u32 a1, s32 
         return gt_core_holder_destroy(game, &holder);
     }
     GT_LOCAL(u32, holder, 0u);
-    func_08A391F0(game, &holder, a1);
+    func_08A391F0(game, &holder, object_reference);
     const Ptr<Object_08A395B4_target> target = holder;
     if (target == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, text, 4u);

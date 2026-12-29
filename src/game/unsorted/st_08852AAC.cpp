@@ -102,10 +102,10 @@ GT_FUNCTION(0x088554CCu, func_088554CC, Word, (Game &game)) {
 }
 
 // Puts into the holder value the text of the spec's power ("value unit", and with a true option in *a3 when a2 > 0 also the
-// half value and the rpm unit). a1 is the script context.
-GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 value, Ptr<Object_0881BF5C_2> a1, s32 count, Ptr<Object_088567F4_3> option_holder)) {
+// half value and the rpm unit). script_context is the script context.
+GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 value, Ptr<Object_0881BF5C_2> script_context, s32 count, Ptr<Object_088567F4_3> option_holder)) {
     const u32 result = value;
-    const Ptr<Object_0881BF5C_2> script = a1;
+    const Ptr<Object_0881BF5C_2> script = script_context;
     GT_FRAME(0xD0u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, handle, 8u);
@@ -162,10 +162,10 @@ GT_FUNCTION(0x088567F4u, MCarParameter_getPowerString, Void, (Game &game, u32 va
     }
 }
 
-// Puts into the holder value a new bool object with what 0x08932598 says about the selected block; a1 is the script context.
-GT_FUNCTION(0x088578B0u, MCarParameter_isCVT, Word, (Game &game, u32 value, Ptr<Object_0881BF5C_2> a1)) {
+// Puts into the holder value a new bool object with what 0x08932598 says about the selected block; script_context is the script context.
+GT_FUNCTION(0x088578B0u, MCarParameter_isCVT, Word, (Game &game, u32 value, Ptr<Object_0881BF5C_2> script_context)) {
     const u32 result = value;
-    const Ptr<Object_0881BF5C_2> script = a1;
+    const Ptr<Object_0881BF5C_2> script = script_context;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made_slot, 0u);
     GT_LOCAL(u32, spec_slot, 4u);

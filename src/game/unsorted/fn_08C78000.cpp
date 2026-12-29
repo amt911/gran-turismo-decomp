@@ -22,9 +22,9 @@ GT_FUNCTION(0x08C78278u, func_08C78278, Word, (Game &game, Ptr<Object_08C78278> 
     u32 answer = 0u;
     {
         GT_FRAME(0x10u);
-        const u32 next_a0 = object + 0xCu;
+        const u32 base_object = object + 0xCu;
         {
-            const u32 result = func_08C78130(game, next_a0);
+            const u32 result = func_08C78130(game, base_object);
             answer = result; returned = answer;
         }
         if (answer != 0u) return returned;
@@ -50,9 +50,9 @@ GT_FUNCTION(0x08C78310u, func_08C78310, Word, (Game &game, Ptr<Object_08C78310> 
     u32 answer = 0u;
     {
         GT_FRAME(0x10u);
-        const u32 next_a0 = object + 0x8u;
+        const u32 base_object = object + 0x8u;
         {
-            const u32 result = func_08C78130(game, next_a0);
+            const u32 result = func_08C78130(game, base_object);
             answer = result; returned = answer;
         }
         if (answer != 0u) return returned;
@@ -509,20 +509,20 @@ GT_FUNCTION(0x08C7A274u, func_08C7A274, Word, (Game &game, Ptr<Object_08C7A274> 
     const Ptr<Object_08C7A274_dst_b> dst_b = (self + 0x8u) + off_b;
     const u32 off_c = word(game, p4 - 0xCu);
     const Ptr<Object_08C7A274_dst_c> dst_c = self + off_c;
-    const u32 a1_value = x->fC;
-    const u32 t0_value = x->f14;
-    const u32 t1_value = x->f18;
-    dst_a->f0 = a1_value;
-    dst_b->f0 = t0_value;
+    const u32 vtable_for_a = x->fC;
+    const u32 vtable_for_b = x->f14;
+    const u32 vtable_for_c = x->f18;
+    dst_a->f0 = vtable_for_a;
+    dst_b->f0 = vtable_for_b;
     self->f0 = p4;
-    dst_c->f0 = t1_value;
+    dst_c->f0 = vtable_for_c;
     local_0 = x + 0x4u;
 
-    const u32 v0 = self->f0;
-    const u32 v1_value = x->f1C;
-    const u32 a0_value = word(game, v0 - 0xCu);
-    self->f8 = v1_value;
-    func_08C54A7C(game, self + a0_value, 0u);
+    const u32 current_vtable = self->f0;
+    const u32 member_vtable = x->f1C;
+    const u32 base_offset = word(game, current_vtable - 0xCu);
+    self->f8 = member_vtable;
+    func_08C54A7C(game, self + base_offset, 0u);
 
     const u32 xv = x->f0;
     const u32 a0_x20 = x->f20;
@@ -553,8 +553,8 @@ GT_FUNCTION(0x08C7A274u, func_08C7A274, Word, (Game &game, Ptr<Object_08C7A274> 
 GT_FUNCTION(0x08C7A710u, func_08C7A710, Void, (Game &game, Ptr<Object_08C78724> self)) {
     const u32 vtable = self->f0;
     const u32 answer = word(game, vtable - 0xCu);
-    const Ptr<Object_08C553B0> next_a0 = self + answer;
-    func_08C7A730(game, next_a0);
+    const Ptr<Object_08C553B0> base_object = self + answer;
+    func_08C7A730(game, base_object);
 }
 
 // 0x08C7A724: tail call 0x08C7A730(self - 8).

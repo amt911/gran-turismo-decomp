@@ -393,8 +393,8 @@ GT_FUNCTION(0x08BDCC98u, func_08BDCC98, Word, (Game &, u32 first)) {
     return first;
 }
 
-GT_FUNCTION(0x08BDCCA0u, func_08BDCCA0, DoubleWord, (Game &, u32 a0, float f0)) {
-    return pair(a0, bits_of(f0));
+GT_FUNCTION(0x08BDCCA0u, func_08BDCCA0, DoubleWord, (Game &, u32 slot, float half_value)) {
+    return pair(slot, bits_of(half_value));
 }
 
 GT_FUNCTION(0x08BDCCB8u, func_08BDCCB8, DoubleWord, (Game &, u32 low, u32 high)) {
@@ -867,11 +867,11 @@ GT_FUNCTION(0x08BDD7D8u, func_08BDD7D8, Void, (Game &game, Ptr<Object_08BDD7D8> 
     }
 }
 
-GT_FUNCTION(0x08BDD878u, func_08BDD878, Void, (Game &game, Ptr<Object_0892A58C> value, Ptr<Object_08BDD878_1> a1)) {
+GT_FUNCTION(0x08BDD878u, func_08BDD878, Void, (Game &game, Ptr<Object_0892A58C> value, Ptr<Object_08BDD878_1> range_end)) {
     GT_FRAME(0x20u);
     {
         Ptr<Object_0892A58C> cursor = value;
-        const Ptr<Object_08BDD878_1> last = a1;
+        const Ptr<Object_08BDD878_1> last = range_end;
         while (cursor != last) {
             func_08BDD7D8(game, pointer_cast<Object_08BDD7D8>(cursor->f4.f0), cursor->f4.f4);
             const u32 member = cursor->f4.f0;

@@ -97,8 +97,8 @@ GT_FUNCTION(0x088D9B1Cu, func_088D9B1C, Void, (Game &game, Ptr<Object_08865F04_2
 
 // Whether the race held at object + 4 has no limit for its completion type: type 0 asks the laps limit, 1 the minute
 // limit, 2 is always 1, any other 0.
-GT_FUNCTION(0x088D9D50u, func_088D9D50, Word, (Game &game, u32 a0)) {
-    const u32 handler = a0 + 4u;
+GT_FUNCTION(0x088D9D50u, func_088D9D50, Word, (Game &game, u32 owner)) {
+    const u32 handler = owner + 4u;
     GT_FRAME(0x10u);
     const u32 type = RaceParameter_complete_type(game, handler);
     if (type == 1u) {

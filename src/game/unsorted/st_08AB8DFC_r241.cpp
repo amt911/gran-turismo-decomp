@@ -33,12 +33,12 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08AB8DFC_r241;
 
-// blocks = a0 (row pointers), count = a1 (rows), floats = a2 (floats per row, groups of 8), stride = a3 (in groups of
+// blocks = a0 (row pointers), count = a1 (rows), floats = a2 (floats per row, groups of 8), stride = group_stride (in groups of
 // 32 bytes), out_abs = t0, out_ratio = t1. Per row sums the squares of each 8-float group sum into a row total and keeps
 // the best row total; tracks the min (f14) and max (f13) of the eight values of every group. Writes *out_abs =
 // max(|max|, |min|) and *out_ratio = 0x08B49D7C(best / (floats * 8)), leaving the call result in v0.
-GT_FUNCTION(0x08AB8DFCu, func_08AB8DFC, Float, (Game &game, Ptr<u32> blocks, s32 count, u32 floats, u32 a3, Ptr<float> out_abs, Ptr<float> out_ratio)) {
-    const u32 stride = a3 * 32u;
+GT_FUNCTION(0x08AB8DFCu, func_08AB8DFC, Float, (Game &game, Ptr<u32> blocks, s32 count, u32 floats, u32 group_stride, Ptr<float> out_abs, Ptr<float> out_ratio)) {
+    const u32 stride = group_stride * 32u;
     GT_FRAME(0x10u);
     float min_value = 0.0f;
     float max_value = 0.0f;

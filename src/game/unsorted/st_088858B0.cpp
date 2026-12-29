@@ -144,10 +144,10 @@ GT_FUNCTION(0x08886F5Cu, func_08886F5C, Word, (Game &game, Ptr<Object_08886E88> 
     return call_pointer(game, target, {object}).v0;
 }
 
-// Copies the pair 0x08887094(a1, index) returns into *a0 (word and shared pointer), retaining the shared pointer; returns a0.
-GT_FUNCTION(0x08887180u, func_08887180, Word, (Game &game, Ptr<Object_088870B8> out, u32 a1, u32 index)) {
+// Copies the pair 0x08887094(collection, index) returns into *a0 (word and shared pointer), retaining the shared pointer; returns a0.
+GT_FUNCTION(0x08887180u, func_08887180, Word, (Game &game, Ptr<Object_088870B8> out, u32 collection, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08887180_answer> source = func_08887094(game, a1, index);
+    const Ptr<Object_08887180_answer> source = func_08887094(game, collection, index);
     out->f0 = source->f0;
     const u32 shared = source->f4;
     out->f4 = shared;

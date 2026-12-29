@@ -53,8 +53,8 @@ GT_FUNCTION(0x08AC6590u, func_08AC6590, Void, (Game &game, Ptr<u32>, Ptr<Object_
 }
 
 // Stores at self+0x5A4 (a0) the integer part of f12 multiplied by 11250.0.
-GT_FUNCTION(0x08AC69F4u, func_08AC69F4, Void, (Game &game, Ptr<Object_08AC69F4> self, float f0)) {
-    const float scaled = f0 * float_of(0x472C4400u);
+GT_FUNCTION(0x08AC69F4u, func_08AC69F4, Void, (Game &game, Ptr<Object_08AC69F4> self, float unscaled_value)) {
+    const float scaled = unscaled_value * float_of(0x472C4400u);
     self->f5A4 = static_cast<u32>(gt::trunc_word(scaled));
 }
 

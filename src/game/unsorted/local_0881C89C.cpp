@@ -28,7 +28,7 @@ u32 holder_object(Game &game, u32 holder, u32 text) {
 
 } // namespace
 
-GT_FUNCTION(0x0881C89Cu, func_0881C89C, Void, (Game &game, Ptr<Object_0881C89C> self, Ptr<Object_0881C89C_1> table, u32 a2)) {
+GT_FUNCTION(0x0881C89Cu, func_0881C89C, Void, (Game &game, Ptr<Object_0881C89C> self, Ptr<Object_0881C89C_1> table, u32 count_once)) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     constexpr u32 kHolderText = text_08C99200;
     constexpr u32 kValueText = text_08C98EFC;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x0881C89Cu, func_0881C89C, Void, (Game &game, Ptr<Object_0881C89C> 
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(Object_0883B6D4_2, local_10, 0x10u);
     GT_LOCAL(Object_0883B6D4_3, local_14, 0x14u);
-    const bool first_only = (a2 & 0xFFu) != 0u;
+    const bool first_only = (count_once & 0xFFu) != 0u;
     GT_LOCAL(u32, key_slot, 0x18u);
     GT_LOCAL(u32, text_slot, 0xCu);
     const s32 count = static_cast<s32>(table->f0);

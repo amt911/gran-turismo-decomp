@@ -185,8 +185,8 @@ GT_FUNCTION(0x08BC21B4u, func_08BC21B4, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 // Destructor thunk entry (this - 0xC): drops the shared count, then restores the base vtables.
-GT_FUNCTION(0x08BC2214u, func_08BC2214, Word, (Game &game, u32 a0)) {
-    const Ptr<Object_088F200C> self = a0 - 0xCu;
+GT_FUNCTION(0x08BC2214u, func_08BC2214, Word, (Game &game, u32 subobject)) {
+    const Ptr<Object_088F200C> self = subobject - 0xCu;
     GT_FRAME(0x10u);
     const Ptr<Object_08BC2214_shared> shared = self->f14;
     self->f0 = methods_08CC4200;
@@ -213,8 +213,8 @@ GT_FUNCTION(0x08BC2214u, func_08BC2214, Word, (Game &game, u32 a0)) {
 }
 
 // Deleting form of the destructor thunk (this - 0xC): as above, then frees the object.
-GT_FUNCTION(0x08BC22FCu, func_08BC22FC, Void, (Game &game, u32 a0)) {
-    const Ptr<Object_088F200C> self = a0 - 0xCu;
+GT_FUNCTION(0x08BC22FCu, func_08BC22FC, Void, (Game &game, u32 subobject)) {
+    const Ptr<Object_088F200C> self = subobject - 0xCu;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08BC2214_shared> shared = self->f14;

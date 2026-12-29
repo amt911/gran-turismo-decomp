@@ -463,15 +463,15 @@ GT_FUNCTION(0x089DDCC4u, func_089DDCC4, Void, (Game &game, u32 output, Ptr<Objec
             func_08A98C1C(game, &pair_value_2, 2u);
             const Ptr<float> floats = word(game, descriptor() + 0xECu) + offset;
             const u32 slot = word(game, pair_value_2 + 0x14u);
-            const float next_f0 = *floats;
-            adhoc_new_float_object(game, address_of(text), next_f0);
+            const float x_value = *floats;
+            adhoc_new_float_object(game, address_of(text), x_value);
             if (slot != address_of(text)) gt_core_holder_reset(game, slot, text);
             gt_core_holder_destroy(game, &text);
             const Ptr<Object_089DDCC4_pair_value> pair_value = pair_value_2;
             const u32 slot_b = pair_value->f14 + 4u;
             const Ptr<Object_089DDCC4_floats_b> floats_b = offset + word(game, descriptor() + 0xECu);
-            const float next_f0_2 = floats_b->f4;
-            adhoc_new_float_object(game, address_of(other), next_f0_2);
+            const float y_value = floats_b->f4;
+            adhoc_new_float_object(game, address_of(other), y_value);
             if (slot_b != address_of(other)) gt_core_holder_reset(game, slot_b, other);
             gt_core_holder_destroy(game, &other);
             const u32 target = (i << 2) + word(game, list + 0x14u);
@@ -515,15 +515,15 @@ GT_FUNCTION(0x089DDEA4u, func_089DDEA4, Void, (Game &game, u32 output, Ptr<Objec
             func_08A98C1C(game, &pair_value_2, 2u);
             const Ptr<float> floats = word(game, descriptor() + 0x104u) + offset;
             const u32 slot = word(game, pair_value_2 + 0x14u);
-            const float next_f0 = *floats;
-            adhoc_new_float_object(game, address_of(text), next_f0);
+            const float x_value = *floats;
+            adhoc_new_float_object(game, address_of(text), x_value);
             if (slot != address_of(text)) gt_core_holder_reset(game, slot, text);
             gt_core_holder_destroy(game, &text);
             const Ptr<Object_089DDEA4_pair_value> pair_value = pair_value_2;
             const u32 slot_b = pair_value->f14 + 4u;
             const Ptr<Object_089DDEA4_floats_b> floats_b = offset + word(game, descriptor() + 0x104u);
-            const float next_f0_2 = floats_b->f4;
-            adhoc_new_float_object(game, address_of(other), next_f0_2);
+            const float y_value = floats_b->f4;
+            adhoc_new_float_object(game, address_of(other), y_value);
             if (slot_b != address_of(other)) gt_core_holder_reset(game, slot_b, other);
             gt_core_holder_destroy(game, &other);
             const u32 target = (i << 2) + word(game, list + 0x14u);
@@ -759,8 +759,8 @@ GT_FUNCTION(0x089DFA40u, func_089DFA40, Word, (Game &game, u32 self, Ptr<Object_
 }
 
 // Address of the index-th 8-byte entry at +0x1E8.
-GT_FUNCTION(0x089DFA7Cu, func_089DFA7C, Word, (Game &, u32 a0, u32 index)) {
-    return (index << 3) + a0 + 0x1E8u;
+GT_FUNCTION(0x089DFA7Cu, func_089DFA7C, Word, (Game &, u32 object, u32 index)) {
+    return (index << 3) + object + 0x1E8u;
 }
 
 GT_FUNCTION(0x089DFA8Cu, func_089DFA8C, Float, (Game &)) {

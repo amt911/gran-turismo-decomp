@@ -16,14 +16,14 @@ namespace gt::game {
 using namespace structured;
 
 // The second argument sign-extended from a byte.
-GT_FUNCTION(0x08C58894u, func_08C58894, Word, (Game &, u32, u32 a1)) {
-    const auto value = static_cast<s8>(a1);
+GT_FUNCTION(0x08C58894u, func_08C58894, Word, (Game &, u32, u32 byte_value)) {
+    const auto value = static_cast<s8>(byte_value);
     return static_cast<u32>(static_cast<s32>(value));
 }
 
 // func_08C58894 with other constants:
-GT_FUNCTION(0x08C588CCu, func_08C588CC, Word, (Game &, u32, u32 a1)) {
-    const auto value = static_cast<s8>(a1);
+GT_FUNCTION(0x08C588CCu, func_08C588CC, Word, (Game &, u32, u32 byte_value)) {
+    const auto value = static_cast<s8>(byte_value);
     return static_cast<u32>(static_cast<s32>(value));
 }
 

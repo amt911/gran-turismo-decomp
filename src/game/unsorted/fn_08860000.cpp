@@ -180,11 +180,11 @@ GT_FUNCTION(0x08860484u, func_08860484, Word, (Game &game, Ptr<Object_08860484> 
     return result;
 }
 
-// 0x0886057C (a0 = self, a1 = a, a2 = 80-byte stride index, a3 = a): the entry at word(self) + 0x4120 + 80 * a2, when its
+// 0x0886057C (a0 = self, a1 = a, a2 = 80-byte stride index, source = a): the entry at word(self) + 0x4120 + 80 * a2, when its
 // +0x18 byte is clear, takes `a1` at +0x2C (before the call) and is handed to 0x088975C8(56 * its +0x1E half), whose
-// answer sizes a stack buffer that 0x088975D0(a3, buffer) fills; 0x088D7658(word(word(self)+0x5AC), a1, a2, buffer, that
+// answer sizes a stack buffer that 0x088975D0(source, buffer) fills; 0x088D7658(word(word(self)+0x5AC), a1, a2, buffer, that
 // answer) then runs.
-GT_FUNCTION(0x0886057Cu, func_0886057C, Word, (Game &game, Ptr<Object_0886057C> self, u32 a1, u32 stride, u32 a3)) {
+GT_FUNCTION(0x0886057Cu, func_0886057C, Word, (Game &game, Ptr<Object_0886057C> self, u32 a1, u32 stride, u32 source)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0886057C_owner> owner = self->f0;
     const Ptr<Object_0886057C_entry> entry = address_of(owner->f4120[stride]);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x0886057Cu, func_0886057C, Word, (Game &game, Ptr<Object_0886057C> 
     record->f2C = a1;
     const u32 made = func_088975C8(game);
     Frame scratch(game, (made + 0x1Eu) & ~0xFu);
-    func_088975D0(game, a3, scratch.at(0u));
+    func_088975D0(game, source, scratch.at(0u));
     const Ptr<Object_08865F04_2> holder = self->f0->f5AC;
     return func_088D7658(game, holder, a1, stride, scratch.at(0u), made);
 }
@@ -962,7 +962,7 @@ GT_FUNCTION(0x08863348u, func_08863348, Word, (Game &game, Ptr<Object_08863348> 
     const Ptr<Object_08863348_first_data> first_data = word(game, frame.at(8u));
     const Ptr<Object_08863348_first_ctrl> first_ctrl = word(game, frame.at(0xCu));
     first->f0 = first_data;
-    // The first assignment (its v0 is overwritten by the second block's 0x10 load below).
+    // The first assignment (its result is overwritten by the second block's 0x10 load below).
     if (first_ctrl != second->f0) {
         if (first_ctrl != 0u) first_ctrl->f4 += 1u;
         const Ptr<Object_08863348_first_ctrl> old = second->f0;
@@ -983,24 +983,24 @@ GT_FUNCTION(0x08863348u, func_08863348, Word, (Game &game, Ptr<Object_08863348> 
     const u32 second_data = word(game, frame.at(0x10u));
     const Ptr<Object_08863348_old> second_ctrl = word(game, frame.at(0x14u));
     third->f0 = second_data;
-    u32 v0 = second_data;
+    u32 result = second_data;
     if (second_ctrl != fourth->f0) {
         if (second_ctrl != 0u) {
             second_ctrl->f4 += 1u;
-            v0 = 1u;  // the sc of the increment
+            result = 1u;  // the sc of the increment
         }
         const Ptr<Object_08863348_old> old = fourth->f0;
         if (old != 0u) {
-            v0 = 1u;
+            result = 1u;
             if (old->f4 == 1u) {
                 old->f4 = 0u;
-                v0 = call_pointer(game, old->f0->f8, {old}).v0;
+                result = call_pointer(game, old->f0->f8, {old}).v0;
                 if (old->f8 == 1u) {
                     old->f8 = 0u;
-                    v0 = call_pointer(game, old->f0->fC, {old}).v0;
+                    result = call_pointer(game, old->f0->fC, {old}).v0;
                 } else {
                     old->f8 -= 1u;
-                    v0 = 1u;
+                    result = 1u;
                 }
             } else {
                 old->f4 -= 1u;
@@ -1010,45 +1010,45 @@ GT_FUNCTION(0x08863348u, func_08863348, Word, (Game &game, Ptr<Object_08863348> 
     }
     // Release the pair's second control block, then its first.
     if (second_ctrl != 0u) {
-        v0 = 1u;
+        result = 1u;
         if (second_ctrl->f4 == 1u) {
             second_ctrl->f4 = 0u;
-            v0 = call_pointer(game, second_ctrl->f0->f8, {second_ctrl}).v0;
+            result = call_pointer(game, second_ctrl->f0->f8, {second_ctrl}).v0;
             if (second_ctrl->f8 == 1u) {
                 second_ctrl->f8 = 0u;
-                v0 = call_pointer(game, second_ctrl->f0->fC, {second_ctrl}).v0;
+                result = call_pointer(game, second_ctrl->f0->fC, {second_ctrl}).v0;
             } else {
                 second_ctrl->f8 -= 1u;
-                v0 = 1u;
+                result = 1u;
             }
         } else {
             second_ctrl->f4 -= 1u;
         }
     }
     if (first_ctrl != 0u) {
-        v0 = 1u;
+        result = 1u;
         if (first_ctrl->f4 == 1u) {
             first_ctrl->f4 = 0u;
-            v0 = call_pointer(game, first_ctrl->f0->f8, {first_ctrl}).v0;
+            result = call_pointer(game, first_ctrl->f0->f8, {first_ctrl}).v0;
             if (first_ctrl->f8 == 1u) {
                 first_ctrl->f8 = 0u;
-                v0 = call_pointer(game, first_ctrl->f0->fC, {first_ctrl}).v0;
+                result = call_pointer(game, first_ctrl->f0->fC, {first_ctrl}).v0;
             } else {
                 first_ctrl->f8 -= 1u;
-                v0 = 1u;
+                result = 1u;
             }
         } else {
             first_ctrl->f4 -= 1u;
         }
     }
-    return v0;
+    return result;
 }
 
 // func_088635CC(this): func_08863348(the object +0x0), then func_088D8B20(the member +0x5AC, the object + 0x44BC) (tail call).
-GT_FUNCTION(0x088635CCu, func_088635CC, Void, (Game &game, Ptr<Object_0885E498> self, u32 top, u32 a2)) {
+GT_FUNCTION(0x088635CCu, func_088635CC, Void, (Game &game, Ptr<Object_0885E498> self, u32 top, u32 rest)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08863348(game, self->f0, top, a2);
+        (void)func_08863348(game, self->f0, top, rest);
     }
     const Ptr<Object_08863348> object = self->f0;
     func_088D8B20(game, object->f5AC, address_of(object->f44BC));

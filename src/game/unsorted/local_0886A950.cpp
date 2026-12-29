@@ -52,12 +52,12 @@ u32 make_listener(Game &game, u32 initialize, u32 priority, u32 factory, u32 vta
 
 } // namespace
 
-GT_FUNCTION(0x0886A950u, func_0886A950, Word, (Game &game, u32 self, Ptr<u8> a1)) {
-    return compare_with_virtual(game, self, a1, 0u);
+GT_FUNCTION(0x0886A950u, func_0886A950, Word, (Game &game, u32 self, Ptr<u8> text)) {
+    return compare_with_virtual(game, self, text, 0u);
 }
 
-GT_FUNCTION(0x0886AE8Cu, func_0886AE8C, Word, (Game &game, Ptr<Object_08854CAC> self, Ptr<u8> a1)) {
-    return compare_with_virtual(game, self, a1, 1u);
+GT_FUNCTION(0x0886AE8Cu, func_0886AE8C, Word, (Game &game, Ptr<Object_08854CAC> self, Ptr<u8> filter)) {
+    return compare_with_virtual(game, self, filter, 1u);
 }
 
 GT_FUNCTION(0x088F29ECu, func_088F29EC, Word, (Game &game, u32 initialize, u32 priority)) {
@@ -72,21 +72,21 @@ GT_FUNCTION(0x089062A8u, func_089062A8, Word, (Game &game, u32 initialize, u32 p
     return make_listener(game, initialize, priority, 0x08BBD4A4u, text_08CA1660);
 }
 
-// 0x08AAB760: formats a1's sign-extended byte with 0x08B37640(sp, 0x08CB3190, it) and 0x08B35F60(sp), passes the text to
+// 0x08AAB760: formats printed_value's sign-extended byte with 0x08B37640(sp, 0x08CB3190, it) and 0x08B35F60(sp), passes the text to
 // 0x08BEED1C(a0, sp, text) and returns a0.
-GT_FUNCTION(0x08AAB760u, func_08AAB760, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08AAB760u, func_08AAB760, Void, (Game &game, u32 self, u32 printed_value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, buffer, 0u);
-    gt_libc_sprintf(game, address_of(buffer), text_08CB3190, sext(a1 & 0xFFu, 8u));
+    gt_libc_sprintf(game, address_of(buffer), text_08CB3190, sext(printed_value & 0xFFu, 8u));
     const u32 text = gt_libc_strlen(game, address_of(buffer));
     func_08BEED1C(game, self, &buffer, text);
 }
 
-// 0x08AAB800: the same with a1's sign-extended half and 0x08CB3190.
-GT_FUNCTION(0x08AAB800u, func_08AAB800, Void, (Game &game, u32 self, u32 a1)) {
+// 0x08AAB800: the same with printed_value's sign-extended half and 0x08CB3190.
+GT_FUNCTION(0x08AAB800u, func_08AAB800, Void, (Game &game, u32 self, u32 printed_value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, buffer, 0u);
-    gt_libc_sprintf(game, address_of(buffer), text_08CB3190, sext(a1 & 0xFFFFu, 16u));
+    gt_libc_sprintf(game, address_of(buffer), text_08CB3190, sext(printed_value & 0xFFFFu, 16u));
     const u32 text = gt_libc_strlen(game, address_of(buffer));
     func_08BEED1C(game, self, &buffer, text);
 }

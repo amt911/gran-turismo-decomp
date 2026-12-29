@@ -181,10 +181,10 @@ GT_FUNCTION(0x08C0E814u, func_08C0E814, Void, (Game &game, Ptr<Object_08C0DCF0> 
 
 // Calls two member-function pointers of the entry (+0x14/+0x18, then +0x1C/+0x20) starting at the object *source, converts the
 // second result to a string and then to a second one (0x08B88F44, 0x08BE9EEC), assigns that to destination and frees both.
-GT_FUNCTION(0x08C0FC84u, func_08C0FC84, Void, (Game &game, Ptr<Object_08C0FC84> a0, u32 a1, Ptr<Object_08C0FC84_2> a2)) {
-    const Ptr<Object_08C0FC84> entry = a0;
-    const u32 destination = a1;
-    const Ptr<Object_08C0FC84_2> source = a2;
+GT_FUNCTION(0x08C0FC84u, func_08C0FC84, Void, (Game &game, Ptr<Object_08C0FC84> accessor_entry, u32 destination_holder, Ptr<Object_08C0FC84_2> source_pointer)) {
+    const Ptr<Object_08C0FC84> entry = accessor_entry;
+    const u32 destination = destination_holder;
+    const Ptr<Object_08C0FC84_2> source = source_pointer;
     GT_FRAME(0x20u);
     const u32 adjust = entry->f18;
     const u32 base = source->f0;

@@ -269,13 +269,13 @@ GT_FUNCTION(0x08AF0E20u, func_08AF0E20, DoubleWord, (Game &game, u32 self, u32, 
     return pair(low, high);
 }
 
-// Table interpolation: the low 12 bits of a0 are a phase; phase >> 3 indexes a table of signed halfwords at 0x08CE019C
+// Table interpolation: the low 12 bits of angle are a phase; phase >> 3 indexes a table of signed halfwords at 0x08CE019C
 // and phase & 7 blends the two neighbours, low + ((high - low) * fraction >> 3). The table is read as is below 0x800
 // (from 0x400 on, from the next entries), negated from 0x800 and read from the far end from 0xC00 on, as the original's
 // four ranges do.
-GT_FUNCTION(0x08AF0E9Cu, func_08AF0E9C, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08AF0E9Cu, func_08AF0E9C, Word, (Game &game, u32 angle)) {
     constexpr Ptr<u16> table = table_08CE019C;
-    const u32 phase = a0 & 0xFFFu;
+    const u32 phase = angle & 0xFFFu;
     const u32 index = phase >> 3;
     const u32 fraction = phase & 7u;
     u32 low = 0u;
@@ -300,20 +300,20 @@ GT_FUNCTION(0x08AF0F80u, func_08AF0F80, Word, (Game &game, float x, float y, flo
     return render::translate(game, x, y, z);
 }
 
-GT_FUNCTION(0x08AF0F88u, func_08AF0F88, Word, (Game &game, float f0)) {
-    return render::rotate_x(game, f0);
+GT_FUNCTION(0x08AF0F88u, func_08AF0F88, Word, (Game &game, float angle)) {
+    return render::rotate_x(game, angle);
 }
 
-GT_FUNCTION(0x08AF0F90u, func_08AF0F90, Word, (Game &game, float f0)) {
-    return render::rotate_y(game, f0);
+GT_FUNCTION(0x08AF0F90u, func_08AF0F90, Word, (Game &game, float angle)) {
+    return render::rotate_y(game, angle);
 }
 
-GT_FUNCTION(0x08AF0F98u, func_08AF0F98, Word, (Game &game, float f0)) {
-    return render::rotate_z(game, f0);
+GT_FUNCTION(0x08AF0F98u, func_08AF0F98, Word, (Game &game, float angle)) {
+    return render::rotate_z(game, angle);
 }
 
-GT_FUNCTION(0x08AF0FA0u, func_08AF0FA0, Word, (Game &game, u32 a0)) {
-    return render::multiply_matrix(game, a0);
+GT_FUNCTION(0x08AF0FA0u, func_08AF0FA0, Word, (Game &game, u32 matrix)) {
+    return render::multiply_matrix(game, matrix);
 }
 
 GT_FUNCTION(0x08AF0FA8u, func_08AF0FA8, Word, (Game &game)) {
@@ -343,10 +343,10 @@ GT_FUNCTION(0x08AF1060u, func_08AF1060, Word, (Game &game, u32 a0)) {
     return render::take_vertices(game, a0);
 }
 
-// 0x08AF1068 (a0 = a pair of words, a1 = an argument, a2 = a mode byte): a non-zero mode converts the pair with
+// 0x08AF1068 (a0 = a pair of words, a1 = an argument, mode_byte = a mode byte): a non-zero mode converts the pair with
 // 0x08C3EACC(frame + 4, frame, a1, a1), mode 0 with 0x08C3EB78(word, second word, a1).
-GT_FUNCTION(0x08AF1068u, func_08AF1068, Word, (Game &game, Ptr<Object_08AF1068> self, Ptr<Object_08AF1068_1> argument_value, u32 a2)) {
-    const bool mode = (a2 & 0xFFu) != 0u;
+GT_FUNCTION(0x08AF1068u, func_08AF1068, Word, (Game &game, Ptr<Object_08AF1068> self, Ptr<Object_08AF1068_1> argument_value, u32 mode_byte)) {
+    const bool mode = (mode_byte & 0xFFu) != 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08C3EACC, local_4, 4u);
@@ -361,12 +361,12 @@ GT_FUNCTION(0x08AF1068u, func_08AF1068, Word, (Game &game, Ptr<Object_08AF1068> 
 
 // 0x08AF10C4: writes the record (a1 as a word, f12 as a float) at the cursor word(a0 + 4) and advances the cursor by 8. When the cursor
 // equals word(a0 + 8) it calls 0x08C3EBD8 instead; a null cursor is advanced without a write.
-GT_FUNCTION(0x08AF10C4u, func_08AF10C4, Word, (Game &game, Ptr<Object_08AF10C4> self, u32 value, float f0)) {
+GT_FUNCTION(0x08AF10C4u, func_08AF10C4, Word, (Game &game, Ptr<Object_08AF10C4> self, u32 value, float weight)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C3EBD8_2, local_0, 0u);
     Ptr<Object_08C3EB40_1> cursor = pointer_cast<Object_08C3EB40_1>(self->f4);
     const u32 end = self->f8;
-    local_0.f4 = bits_of(f0);
+    local_0.f4 = bits_of(weight);
     local_0.f0 = value;
     if (cursor == end) {
         return func_08C3EBD8(game, self, cursor, &local_0);
@@ -465,8 +465,8 @@ GT_FUNCTION(0x08AF12A4u, func_08AF12A4, Void, (Game &game, Ptr<Object_08885F78_1
 }
 
 // func_08AF12B0(this, v) -> the bytes +0x311, +0x312, +0x313 of the object +0x4 = the byte v.
-GT_FUNCTION(0x08AF12B0u, func_08AF12B0, Void, (Game &game, Ptr<Object_08AF11A0> self, u32 a1)) {
-    const u32 value = a1 & 255u;
+GT_FUNCTION(0x08AF12B0u, func_08AF12B0, Void, (Game &game, Ptr<Object_08AF11A0> self, u32 fill_byte)) {
+    const u32 value = fill_byte & 255u;
     for (const u32 offset : {785u, 786u, 787u}) self->f4->f0[offset] = value;
 }
 
@@ -478,11 +478,11 @@ GT_FUNCTION(0x08AF12ECu, func_08AF12EC, Void, (Game &game, Ptr<Object_08AF11A0> 
 }
 
 // func_08AF1308(this, float out[3]): the three floats at +0x314 of the object at +0x4.
-GT_FUNCTION(0x08AF1308u, func_08AF1308, Void, (Game &game, Ptr<Object_08AF11A0> self, Ptr<u32> a1)) {
+GT_FUNCTION(0x08AF1308u, func_08AF1308, Void, (Game &game, Ptr<Object_08AF11A0> self, Ptr<u32> destination)) {
     for (u32 i = 0; i < 3u; ++i) {
         const Ptr<Object_08AF12D0_result> object = self->f4;
-        const float kept_f0 = object->f314[i];
-        a1[i] = std::bit_cast<u32>(kept_f0);
+        const float component = object->f314[i];
+        destination[i] = std::bit_cast<u32>(component);
     }
 }
 
@@ -760,9 +760,9 @@ GT_FUNCTION(0x08AF2108u, func_08AF2108, Void, (Game &game, Ptr<u32> self)) {
 }
 
 // Jumps to the float formatter with swapped arguments and a zero value.
-GT_FUNCTION(0x08AF2118u, func_08AF2118, Word, (Game &game, u32 first, Ptr<Object_08909B30_1> a1)) {
-    const float next_f0 = 0.0f;
-    return func_08AF2978(game, a1, first, next_f0);
+GT_FUNCTION(0x08AF2118u, func_08AF2118, Word, (Game &game, u32 first, Ptr<Object_08909B30_1> object)) {
+    const float zero = 0.0f;
+    return func_08AF2978(game, object, first, zero);
 }
 
 // func_089293E4 with other constants:
@@ -1271,15 +1271,15 @@ GT_FUNCTION(0x08AF3170u, func_08AF3170, Word, (Game &game, Ptr<u32> out, Ptr<Obj
     return out;
 }
 
-GT_FUNCTION(0x08AF32A8u, func_08AF32A8, Word, (Game &game, Ptr<u32> self, u32 a1)) {
+GT_FUNCTION(0x08AF32A8u, func_08AF32A8, Word, (Game &game, Ptr<u32> self, u32 object)) {
     GT_FRAME(0x10u);
-    func_08B4E734(game, self, a1 + 0x60u);
+    func_08B4E734(game, self, object + 0x60u);
     return self;
 }
 
-GT_FUNCTION(0x08AF32D4u, func_08AF32D4, Word, (Game &game, Ptr<u32> self, u32 a1)) {
+GT_FUNCTION(0x08AF32D4u, func_08AF32D4, Word, (Game &game, Ptr<u32> self, u32 object)) {
     GT_FRAME(0x10u);
-    func_08B4E734(game, self, a1 + 0x20u);
+    func_08B4E734(game, self, object + 0x20u);
     return self;
 }
 

@@ -44,10 +44,10 @@ GT_FUNCTION(0x08A103E0u, func_08A103E0, Word, (Game &game, u32 value, u32)) {
     }
 }
 
-GT_FUNCTION(0x08A358F0u, MSound_isPlayingStream, Word, (Game &game, u32 a0, u32)) {
+GT_FUNCTION(0x08A358F0u, MSound_isPlayingStream, Word, (Game &game, u32 result_holder, u32)) {
     GT_FRAME(0x20u);
     {
-        const u32 out = a0;
+        const u32 out = result_holder;
         const Ptr<Object_08A34F08> object = produce(game, 0x08A354ECu, frame.at(0u), text_08CACF04);
         const u32 value = func_08A34F08(game, object);
         adhoc_new_integer_object(game, frame.at(4u), value);

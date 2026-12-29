@@ -33,8 +33,8 @@ using namespace structured;
 
 // func_08AA43CC(const char **path) -> whether the path is absolute: it starts with '/' or with a scheme
 // (a letter, then letters and digits) followed by ":/".
-GT_FUNCTION(0x08AA43CCu, func_08AA43CC, Word, (Game &game, Ptr<u32> a0)) {
-    u32 at = *a0;
+GT_FUNCTION(0x08AA43CCu, func_08AA43CC, Word, (Game &game, Ptr<u32> path)) {
+    u32 at = *path;
     auto c = [&](Ptr<s8> p) { return static_cast<u32>(*p); };
     auto alpha = [](u32 ch) { return ch - 'A' < 26u || ch - 'a' < 26u; };
     u32 ch = c(at);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08AA45F8u, func_08AA45F8, Void, (Game &game, u32 value)) {
     }
 }
 
-// 0x08AA462C: looks a string up through the vtable of the object at a1 (the word at -0xC); returns a0 (= the first argument).
+// 0x08AA462C: looks a string up through the vtable of the object at a1 (the word at -0xC); returns destination (= the first argument).
 GT_FUNCTION(0x08AA462Cu, func_08AA462C, Word, (Game &game, u32 result, Ptr<u32> text)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08838DA8_1> vt = *text;
@@ -73,12 +73,12 @@ GT_FUNCTION(0x08AA462Cu, func_08AA462C, Word, (Game &game, u32 result, Ptr<u32> 
         } else {
             const Ptr<Object_08838DA8_1> vt2 = *text;
             const u32 offset2 = word(game, vt2 - 0xCu);
-            u32 a0 = result;
+            u32 destination = result;
             if (offset2 < r) {
-                a0 = pointer_cast<u32>(text_08CB2D84);
+                destination = pointer_cast<u32>(text_08CB2D84);
                 func_08B5AEDC(game, text_08CB2D84);
             }
-            func_08B8D96C(game, a0, pointer_cast<Object_08B8D8B4_1>(text), r, 0xFFFFFFFFu);
+            func_08B8D96C(game, destination, pointer_cast<Object_08B8D8B4_1>(text), r, 0xFFFFFFFFu);
         }
     }
     return result;

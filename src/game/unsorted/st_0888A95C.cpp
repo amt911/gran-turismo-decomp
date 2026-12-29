@@ -52,8 +52,8 @@ GT_FUNCTION(0x0888BA60u, func_0888BA60, Word, (Game &game, Ptr<Object_0888B1F8> 
 
 // owner, index, flag, descriptor, named: builds a record {3, index, flag, pair from 0x088A5EE0(descriptor+8, index, flag, descriptor), name},
 // bumps the counter pair at owner->0x34 + 0x1560 + 0x1B0*index and posts the record via 0x088936A4(owner->0x18).
-GT_FUNCTION(0x0888BF70u, func_0888BF70, Word, (Game &game, Ptr<Object_0888B1F8> owner, u32 index, u32 a2, u32 descriptor, Ptr<Object_0888BF70_4> named)) {
-    const u32 flag = a2 != 0u ? 1u : 0u;
+GT_FUNCTION(0x0888BF70u, func_0888BF70, Word, (Game &game, Ptr<Object_0888B1F8> owner, u32 index, u32 raw_flag, u32 descriptor, Ptr<Object_0888BF70_4> named)) {
+    const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0xB0u);
     GT_LOCAL(u8, local_18, 0x18u);
     put(game, frame.at(0u), 3u);
@@ -81,8 +81,8 @@ GT_FUNCTION(0x0888BF70u, func_0888BF70, Word, (Game &game, Ptr<Object_0888B1F8> 
 
 // self, key, flag, descriptor, text_holder: builds a {2, key, flag, pair from 0x088A5EE0(descriptor+8, key, flag, descriptor), text} record,
 // posts it via 0x088936A4(self->0x18), then calls the virtual +0x10 with 0 on the object 0x088DA588(self->4, key) when non-null.
-GT_FUNCTION(0x0888CFCCu, func_0888CFCC, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 key, u32 a2, u32 descriptor, Ptr<Object_0888CFCC_4> text_holder)) {
-    const u32 flag = a2 != 0u ? 1u : 0u;
+GT_FUNCTION(0x0888CFCCu, func_0888CFCC, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 key, u32 raw_flag, u32 descriptor, Ptr<Object_0888CFCC_4> text_holder)) {
+    const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0xB0u);
     GT_LOCAL(u8, local_18, 0x18u);
     put(game, frame.at(0u), 2u);

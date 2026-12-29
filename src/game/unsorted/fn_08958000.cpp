@@ -30,10 +30,10 @@ GT_FUNCTION(0x08958324u, func_08958324, Void, (Game &game, u32 self)) {
     func_089582F8(game, self);
 }
 
-GT_FUNCTION(0x0895832Cu, func_0895832C, Word, (Game &game, Ptr<Object_08838DA8_1> a0, Ptr<Object_08838DA8_1> a1)) {
+GT_FUNCTION(0x0895832Cu, func_0895832C, Word, (Game &game, Ptr<Object_08838DA8_1> block, Ptr<Object_08838DA8_1> other_block)) {
     GT_FRAME(0x10u);
     {
-        const u32 result = gt_libc_memcmp(game, a0, a1, 0x20u);
+        const u32 result = gt_libc_memcmp(game, block, other_block, 0x20u);
         return result == 0u ? 1u : 0u;
     }
 }
@@ -763,28 +763,28 @@ GT_FUNCTION(0x0895BD2Cu, func_0895BD2C, Float, (Game &game, Ptr<Car> car)) {
     return hot::psp_mul(current, last);
 }
 
-// func_0895BFC4(this): for the four indices i = 0..3: s0 = func_08955300(this, i) (the result is kept) and func_089554A8(this, i) answers w. With t = [[this + 0xC] + 0x270 + (i >> 1) * 4 + 0xA8]
-// the record s0 gets [s0 + 0x9C] = -t * ([s0 + 0x94] + [s0 + 0x98]) (stored once), then + t * ([w + 4] * [s0 + 0x48] - [w] * [s0 + 0x44]) (stored again); when [s0 + 0x34] is not zero the value
-// loses [s0 + 0x90] if [s0 + 0x34] > 0 and gains it otherwise (a NaN takes the second way: both compares are false). v0 = w and v1 = the last table address as the instructions leave them.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-zero [s0 + 0x34] that is not above 0 (the `bc1f` taken: [s0 + 0x9C] = sum + [s0 + 0x90], the delay slot of the `bc1f` having loaded it); the routes only take the zero and the positive ones.
+// func_0895BFC4(this): for the four indices i = 0..3: wheel_record = func_08955300(this, i) (the result is kept) and func_089554A8(this, i) answers w. With t = [[this + 0xC] + 0x270 + (i >> 1) * 4 + 0xA8]
+// the record wheel_record gets [wheel_record + 0x9C] = -t * ([wheel_record + 0x94] + [wheel_record + 0x98]) (stored once), then + t * ([w + 4] * [wheel_record + 0x48] - [w] * [wheel_record + 0x44]) (stored again); when [wheel_record + 0x34] is not zero the value
+// loses [wheel_record + 0x90] if [wheel_record + 0x34] > 0 and gains it otherwise (a NaN takes the second way: both compares are false). v0 = w and v1 = the last table address as the instructions leave them.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-zero [wheel_record + 0x34] that is not above 0 (the `bc1f` taken: [wheel_record + 0x9C] = sum + [wheel_record + 0x90], the delay slot of the `bc1f` having loaded it); the routes only take the zero and the positive ones.
 GT_FUNCTION(0x0895BFC4u, func_0895BFC4, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0893EB08> table = address_of(self->record->f270);
     for (u32 i = 0; i != 4u; ++i) {
-        const Ptr<Object_0895BFC4_s0> s0 = func_08955300(game, self, i);
+        const Ptr<Object_0895BFC4_s0> wheel_record = func_08955300(game, self, i);
         const Ptr<Object_0895BFC4_entry_w> entry_w = func_089554A8(game, self, i);
         const float t = table->fA8[i >> 1];
-        const float sum = s0->f94 + s0->f98;
+        const float sum = wheel_record->f94 + wheel_record->f98;
         const float neg_t = float_of(bits_of(t) ^ 0x80000000u);
         float result = hot::psp_mul(neg_t, sum);
-        const float factor = s0->f34;
-        s0->f9C = result;
-        const float cross = hot::psp_mul(entry_w->f4, s0->f48) - hot::psp_mul(entry_w->f0, s0->f44);
+        const float factor = wheel_record->f34;
+        wheel_record->f9C = result;
+        const float cross = hot::psp_mul(entry_w->f4, wheel_record->f48) - hot::psp_mul(entry_w->f0, wheel_record->f44);
         result = result + hot::psp_mul(t, cross);
-        s0->f9C = result;
+        wheel_record->f9C = result;
         if (!(factor == 0.0f)) {
-            if (0.0f < factor) s0->f9C = result - s0->f90;
-            else s0->f9C = result + s0->f90;
+            if (0.0f < factor) wheel_record->f9C = result - wheel_record->f90;
+            else wheel_record->f9C = result + wheel_record->f90;
         }
     }
 }

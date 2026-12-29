@@ -24,7 +24,7 @@ using namespace structured;
 
 // Fills the string holder `destination`: with `flag` set from the fixed text at 0x08CF6ED8, otherwise from three numbers of the
 // reader's object, each passed as an integer object to virtual +0xA0 of a new target object.
-GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u32 a1, u32 flag)) {
+GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u32 reader_source, u32 flag)) {
     GT_FRAME(0x70u);
     GT_LOCAL(Object_0881799C_1, local_34, 0x34u);
     GT_LOCAL(Object_0881799C_2, local_38, 0x38u);
@@ -36,7 +36,7 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
         return gt_core_holder_destroy(game, &text);
     }
     GT_LOCAL(u32, reader, 0x30u);
-    func_08817FCC(game, &reader, a1);
+    func_08817FCC(game, &reader, reader_source);
     const u32 held = reader;
     if (held == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881799C> source = func_08817A54(game, held);

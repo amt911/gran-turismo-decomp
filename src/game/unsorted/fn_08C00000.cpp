@@ -273,8 +273,8 @@ GT_FUNCTION(0x08C01E78u, func_08C01E78, Void, (Game &game, u32 dest, u32 count, 
 // func_08C01F00(first, last) -> (last - first) + 1 for a non-empty range (the original counts up to it one step at a time); untouched v0 for an
 // empty range.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a non-empty range (v0 = last - first + 1).
-GT_FUNCTION(0x08C01F00u, func_08C01F00, Void, (Game &, u32 a0, u32 a1)) {
-    if (a0 == a1) return;
+GT_FUNCTION(0x08C01F00u, func_08C01F00, Void, (Game &, u32 range_begin, u32 range_end)) {
+    if (range_begin == range_end) return;
 }
 
 GT_FUNCTION(0x08C01F54u, func_08C01F54, Void, (Game &game, u32 dest, u32 count, Ptr<u8> source)) {
@@ -411,8 +411,8 @@ GT_FUNCTION(0x08C02330u, func_08C02330, Word, (Game &game, Ptr<Object_08C02330> 
     return self->f14C & 1u;
 }
 
-GT_FUNCTION(0x08C0233Cu, func_08C0233C, Word, (Game &game, Ptr<Object_08C0233C> self, u32 a1)) {
-    const u32 bit = a1 & 1u;
+GT_FUNCTION(0x08C0233Cu, func_08C0233C, Word, (Game &game, Ptr<Object_08C0233C> self, u32 flag)) {
+    const u32 bit = flag & 1u;
     const u32 value = (self->f14C & ~(1u << 0)) | (bit << 0);
     self->f14C = value;
     return value;
@@ -424,8 +424,8 @@ GT_FUNCTION(0x08C02350u, func_08C02350, Word, (Game &game, Ptr<Object_08C02350> 
 }
 
 // func_0899D050 with other constants:
-GT_FUNCTION(0x08C0235Cu, func_08C0235C, Word, (Game &game, Ptr<Object_08C0235C> self, u32 a1)) {
-    const u32 bit = a1 & 1u;
+GT_FUNCTION(0x08C0235Cu, func_08C0235C, Word, (Game &game, Ptr<Object_08C0235C> self, u32 flag)) {
+    const u32 bit = flag & 1u;
     const u32 value = (self->f14C & ~(1u << 1)) | (bit << 1);
     self->f14C = value;
     return value;
@@ -438,8 +438,8 @@ GT_FUNCTION(0x08C02370u, func_08C02370, Word, (Game &game, Ptr<Object_08C02370> 
 }
 
 // func_08BFE688 with other constants:
-GT_FUNCTION(0x08C0237Cu, func_08C0237C, Word, (Game &game, Ptr<Object_08C0237C> self, u32 a1)) {
-    const u32 flags = (self->f14C & ~(1u << 2u)) | ((a1 & 1u) << 2u);
+GT_FUNCTION(0x08C0237Cu, func_08C0237C, Word, (Game &game, Ptr<Object_08C0237C> self, u32 enabled)) {
+    const u32 flags = (self->f14C & ~(1u << 2u)) | ((enabled & 1u) << 2u);
     self->f14C = flags;
     return flags;
 }
@@ -448,8 +448,8 @@ GT_FUNCTION(0x08C02390u, func_08C02390, Word, (Game &game, Ptr<Object_08C02390> 
     return (self->f14C >> 3) & 1u;
 }
 
-GT_FUNCTION(0x08C0239Cu, func_08C0239C, Word, (Game &game, Ptr<Object_08C0239C> self, u32 a1)) {
-    const u32 flags = (self->f14C & ~(1u << 3u)) | ((a1 & 1u) << 3u);
+GT_FUNCTION(0x08C0239Cu, func_08C0239C, Word, (Game &game, Ptr<Object_08C0239C> self, u32 enabled)) {
+    const u32 flags = (self->f14C & ~(1u << 3u)) | ((enabled & 1u) << 3u);
     self->f14C = flags;
     return flags;
 }
@@ -460,8 +460,8 @@ GT_FUNCTION(0x08C023B0u, func_08C023B0, Word, (Game &game, Ptr<Object_08C023B0> 
     return (flags >> 4u) & 0x1u;
 }
 
-GT_FUNCTION(0x08C023BCu, func_08C023BC, Word, (Game &game, Ptr<Object_08C023BC> self, u32 a1)) {
-    const u32 bit = a1 & 1u;
+GT_FUNCTION(0x08C023BCu, func_08C023BC, Word, (Game &game, Ptr<Object_08C023BC> self, u32 flag)) {
+    const u32 bit = flag & 1u;
     const u32 value = (self->f14C & ~(1u << 4)) | (bit << 4);
     self->f14C = value;
     return value;
@@ -474,8 +474,8 @@ GT_FUNCTION(0x08C023D0u, func_08C023D0, Word, (Game &game, Ptr<Object_08C023D0> 
 }
 
 // func_08BF5A10 with other constants:
-GT_FUNCTION(0x08C023DCu, func_08C023DC, Word, (Game &game, Ptr<Object_08C023DC> self, u32 a1)) {
-    const u32 flags = (self->f14C & ~(1u << 5u)) | ((a1 & 1u) << 5u);
+GT_FUNCTION(0x08C023DCu, func_08C023DC, Word, (Game &game, Ptr<Object_08C023DC> self, u32 enabled)) {
+    const u32 flags = (self->f14C & ~(1u << 5u)) | ((enabled & 1u) << 5u);
     self->f14C = flags;
     return flags;
 }

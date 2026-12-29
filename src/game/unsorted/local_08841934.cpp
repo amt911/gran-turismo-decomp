@@ -21,15 +21,15 @@ using namespace structured;
 
 namespace {
 
-// Frame 0x10: s0 = *source; 0 gives 0. t = finder(holder..a3); check(s0, t) == 0 gives 0. Else apply(holder, *source, a2, a3) and the answer is 1.
+// Frame 0x10: object = *source; 0 gives 0. t = finder(holder..a3); check(object, t) == 0 gives 0. Else apply(holder, *source, a2, a3) and the answer is 1.
 u32 finder_check_apply(Game &game, u32 holder, u32 source, u32 finder) {
     GT_FRAME(0x10u);
-    const u32 s0 = word(game, source);
-    if (s0 == 0u) {
+    const u32 object = word(game, source);
+    if (object == 0u) {
         low_word_before(game, 0u); return 0u;
     }
     const u32 t = call_address(game, finder, {holder, source}).v0;
-    if (gt_game_isInstanceOf(game, s0, t) == 0u) {
+    if (gt_game_isInstanceOf(game, object, t) == 0u) {
         return 0u;
     }
     gt_core_holder_reset(game, holder, word(game, source));

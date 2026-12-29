@@ -70,9 +70,9 @@ GT_FUNCTION(0x08B2DE6Cu, func_08B2DE6C, Word, (Game &game)) {
     return static_cast<u32>(result);
 }
 
-// Clamps a0 + 0x3F (signed): 0x10 below 0x10, 0x6F at or above 0x71, else the value itself.
-GT_FUNCTION(0x08B2E2C0u, func_08B2E2C0, Word, (Game &, u32 a0)) {
-    const s32 value = static_cast<s32>(a0 + 0x3Fu);
+// Clamps centered_value + 0x3F (signed): 0x10 below 0x10, 0x6F at or above 0x71, else the value itself.
+GT_FUNCTION(0x08B2E2C0u, func_08B2E2C0, Word, (Game &, u32 centered_value)) {
+    const s32 value = static_cast<s32>(centered_value + 0x3Fu);
     const u32 clamped = value < 0x10 ? 0x10u : value < 0x71 ? static_cast<u32>(value) : 0x6Fu;
     return clamped;
 }

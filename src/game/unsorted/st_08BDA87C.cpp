@@ -54,7 +54,7 @@ using namespace st_08BDA87C;
 
 // Heap sift: in the heap of a2 pairs at a0, walks the hole at index a1 down along the larger child (by string), then pushes
 // the pair at a3 up from there with 0x08BDA784. t0 is a comparator byte.
-GT_FUNCTION(0x08BDA87Cu, func_08BDA87C, Void, (Game &game, Ptr<Object_08BDA784> base, u32 top, u32 size, Ptr<Object_08BDA87C_3> pair, u32 a4)) {
+GT_FUNCTION(0x08BDA87Cu, func_08BDA87C, Void, (Game &game, Ptr<Object_08BDA784> base, u32 top, u32 size, Ptr<Object_08BDA87C_3> pair, u32 comparator)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_20, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}});
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08BDA87Cu, func_08BDA87C, Void, (Game &game, Ptr<Object_08BDA784> 
     u32 hole = top;
     const u32 value = pair->f4;
     const u32 key = pair->f0;
-    put8(game, frame.at(0x10u), a4);
+    put8(game, frame.at(0x10u), comparator);
     put(game, frame.at(4u), value);
     put(game, frame.at(0u), key);
     // The node last read, passed on as the comparator argument; with no child at all it is what the caller had there

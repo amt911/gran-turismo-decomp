@@ -710,10 +710,10 @@ GT_FUNCTION(0x08B0DD88u, func_08B0DD88, Word, (Game &game, Ptr<Object_08AC0248_1
 
 // Constructors: func_08B0DDDC (vtable, then func_08B28BE0(this + 4)), func_08926D60 (vtable, a short
 // delay, then func_08926C2C), func_08B24A0C (vtable).
-GT_FUNCTION(0x08B0DDDCu, func_08B0DDDC, Void, (Game &game, Ptr<u32> a0)) {
+GT_FUNCTION(0x08B0DDDCu, func_08B0DDDC, Void, (Game &game, Ptr<u32> object)) {
     constexpr u32 kVtable7C38 = methods_08CD7C38;
     {
-        *a0 = kVtable7C38;
+        *object = kVtable7C38;
     }
     func_08B28BE0(game);
 }

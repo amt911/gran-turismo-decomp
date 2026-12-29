@@ -278,13 +278,13 @@ GT_FUNCTION(0x08ACCD34u, func_08ACCD34, Word, (Game &game, Ptr<Object_08ACCD34>,
     return platform::mpeg_avc_decode(game, argument0, argument1, argument3, &g_08D00408, last);
 }
 
-// 0x08ACCD54 (a1 = object, a3 = a pointer to a word): tail jump into platform::mpeg_atrac_decode(object[0xB0], object[0xB8], a2, *a3)
+// 0x08ACCD54 (a1 = object, init_flag = a pointer to a word): tail jump into platform::mpeg_atrac_decode(object[0xB0], object[0xB8], output_buffer, *init_flag)
 // with v0 = object; v0, v1 and f0 are the callee's.
-GT_FUNCTION(0x08ACCD54u, func_08ACCD54, Word, (Game &game, Ptr<Object_08ACCD54>, Ptr<Object_08ACCD54_1> object, u32 a2, Ptr<Object_08ACCD54_3> a3)) {
-    const u32 value = a3->f0;
+GT_FUNCTION(0x08ACCD54u, func_08ACCD54, Word, (Game &game, Ptr<Object_08ACCD54>, Ptr<Object_08ACCD54_1> object, u32 output_buffer, Ptr<Object_08ACCD54_3> init_flag)) {
+    const u32 value = init_flag->f0;
     const Ptr<Object_08ACCD54_second> second = word(game, object + 0xB8u);
     const u32 first = word(game, object + 0xB0u);
-    const u32 result = platform::mpeg_atrac_decode(game, first, second, a2, value);
+    const u32 result = platform::mpeg_atrac_decode(game, first, second, output_buffer, value);
     return result;
 }
 

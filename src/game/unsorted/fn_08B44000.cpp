@@ -148,8 +148,8 @@ GT_FUNCTION(0x08B46800u, func_08B46800, Word, (Game &game, Ptr<Object_08B46800> 
     return call_address(game, method, {self}).v0;
 }
 
-GT_FUNCTION(0x08B46868u, func_08B46868, Word, (Game &game, u32 first, u32 second, Ptr<Object_08B46800> a2)) {
-    return func_08B46800(game, a2, first, second);
+GT_FUNCTION(0x08B46868u, func_08B46868, Word, (Game &game, u32 first, u32 second, Ptr<Object_08B46800> object)) {
+    return func_08B46800(game, object, first, second);
 }
 
 // 0x08B46D9C
@@ -357,12 +357,12 @@ GT_FUNCTION(0x08B47B40u, func_08B47B40, Word, (Game &game, Ptr<Object_08B47B28> 
     return func_08B47B28(game, record, object);
 }
 
-GT_FUNCTION(0x08B47B48u, func_08B47B48, Word, (Game &, u32 a0, u32 a1)) {
-    return a0 + 0x18u + a1;
+GT_FUNCTION(0x08B47B48u, func_08B47B48, Word, (Game &, u32 base, u32 offset)) {
+    return base + 0x18u + offset;
 }
 
-GT_FUNCTION(0x08B47B54u, func_08B47B54, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08B47B48(game, a0, a1);
+GT_FUNCTION(0x08B47B54u, func_08B47B54, Word, (Game &game, u32 base, u32 offset)) {
+    return func_08B47B48(game, base, offset);
 }
 
 // Calls on with the smaller of the halfword count and a2.

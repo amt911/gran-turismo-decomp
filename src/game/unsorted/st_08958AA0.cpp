@@ -160,10 +160,10 @@ GT_FUNCTION(0x0895EB5Cu, func_0895EB5C, Word, (Game &game, Ptr<Car> object)) {
     return found;
 }
 
-// Fills the parameter block a0 with floats and bytes converted from the raw tables at 0x08CDE508; a1 is a selector (-1
+// Fills the parameter block a0 with floats and bytes converted from the raw tables at 0x08CDE508; selector_argument is a selector (-1
 // acts as 0), and with selector 3 row 5 of the 24-row tables is replaced by row 15.
-GT_FUNCTION(0x0895FA54u, func_0895FA54, Void, (Game &game, Ptr<Object_0895FA54> params, u32 a1)) {
-    const u32 selector = a1 == 0xFFFFFFFFu ? 0u : a1;
+GT_FUNCTION(0x0895FA54u, func_0895FA54, Void, (Game &game, Ptr<Object_0895FA54> params, u32 selector_argument)) {
+    const u32 selector = selector_argument == 0xFFFFFFFFu ? 0u : selector_argument;
     GT_FRAME(0x10u);
     const Ptr<Object_0895FA54_table> table = pointer_cast<Object_0895FA54_table>(&g_08CDE508);
     const float five_thousandths = float_of(0x3BA3D70Au);

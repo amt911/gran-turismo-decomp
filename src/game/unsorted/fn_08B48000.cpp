@@ -472,9 +472,9 @@ GT_FUNCTION(0x08B49814u, func_08B49814, Void, (Game &game, Ptr<Object_08B49814> 
 
 // func_08B49858(this, value) -> 1 and this[0] = value when value < 14, else 0.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): value >= 14 (no store; v1 = 0 from the delay slot, v0 = v1 at the jr).
-GT_FUNCTION(0x08B49858u, func_08B49858, Void, (Game &game, Ptr<Object_08B49858> self, u32 a1)) {
-    const bool ok = a1 < 14u;
-    if (ok) self->f0 = a1;
+GT_FUNCTION(0x08B49858u, func_08B49858, Void, (Game &game, Ptr<Object_08B49858> self, u32 value)) {
+    const bool ok = value < 14u;
+    if (ok) self->f0 = value;
 }
 
 // 0x08B49874 (f12 = x): value = +0 for a zero magnitude, else copysign(1.0, x) built bit by bit as the asm does.
@@ -587,8 +587,8 @@ GT_FUNCTION(0x08B49C38u, func_08B49C38, Float, (Game &, float value)) {
 }
 
 // func_08B49D7C(x) -> 0 for x < 0, else sqrt(x).
-GT_FUNCTION(0x08B49D7Cu, func_08B49D7C, Float, (Game &, float f0)) {
-    return f0 < 0.0f ? 0.0f : std::sqrt(f0);
+GT_FUNCTION(0x08B49D7Cu, func_08B49D7C, Float, (Game &, float radicand)) {
+    return radicand < 0.0f ? 0.0f : std::sqrt(radicand);
 }
 
 // func_08B49F3C(f12): cosine = 0x3FC90FDB (pi / 2 as a float) - func_08B49D98(...). v0 = that function's v0.
@@ -658,95 +658,95 @@ GT_FUNCTION(0x08B4A430u, func_08B4A430, Float, (Game &game, float a, float b)) {
         quotient = b / a;
         sign |= 1u;
     }
-    float f1 = func_08B4A198(game, quotient);
-    if ((sign & 1u) != 0u) f1 = float_of(0x3FC90FDBu) - f1;
-    if ((sign & 2u) != 0u) f1 = float_of(0x40490FDBu) - f1;
-    if ((sign & 4u) != 0u) f1 = -f1;
-    return f1;
+    float angle = func_08B4A198(game, quotient);
+    if ((sign & 1u) != 0u) angle = float_of(0x3FC90FDBu) - angle;
+    if ((sign & 2u) != 0u) angle = float_of(0x40490FDBu) - angle;
+    if ((sign & 4u) != 0u) angle = -angle;
+    return angle;
 }
 
 // Adds the scalar to both floats of the pair.
-GT_FUNCTION(0x08B4A528u, func_08B4A528, Void, (Game &game, Ptr<Object_08B4A528> pair_value, float f0)) {
+GT_FUNCTION(0x08B4A528u, func_08B4A528, Void, (Game &game, Ptr<Object_08B4A528> pair_value, float scalar)) {
     const float x = pair_value->f0;
     const float y = pair_value->f4;
-    const float kept_f0 = x + f0;
-    const float next_f0 = f0 + y;
-    pair_value->f0 = kept_f0;
-    pair_value->f4 = next_f0;
+    const float new_x = x + scalar;
+    const float new_y = scalar + y;
+    pair_value->f0 = new_x;
+    pair_value->f4 = new_y;
 }
 
 // Subtracts the scalar from both floats of the pair.
-GT_FUNCTION(0x08B4A544u, func_08B4A544, Void, (Game &game, Ptr<Object_08B4A544> pair_value, float f0)) {
-    const float x = pair_value->f0 - f0;
-    const float y = pair_value->f4 - f0;
+GT_FUNCTION(0x08B4A544u, func_08B4A544, Void, (Game &game, Ptr<Object_08B4A544> pair_value, float scalar)) {
+    const float x = pair_value->f0 - scalar;
+    const float y = pair_value->f4 - scalar;
     pair_value->f0 = x;
     pair_value->f4 = y;
 }
 
 // func_08B4A560(v2, s): v2 *= s.
-GT_FUNCTION(0x08B4A560u, func_08B4A560, Void, (Game &game, Ptr<float> a0, float s)) {
-    for (u32 i = 0; i < 2u; ++i) a0[i] = hot::psp_mul(a0[i], s);
+GT_FUNCTION(0x08B4A560u, func_08B4A560, Void, (Game &game, Ptr<float> vector, float s)) {
+    for (u32 i = 0; i < 2u; ++i) vector[i] = hot::psp_mul(vector[i], s);
 }
 
 // Divides both floats of the pair by the scalar.
-GT_FUNCTION(0x08B4A57Cu, func_08B4A57C, Void, (Game &game, Ptr<Object_08B4A57C> pair_value, float f0)) {
-    const float x = pair_value->f0 / f0;
-    const float y = pair_value->f4 / f0;
+GT_FUNCTION(0x08B4A57Cu, func_08B4A57C, Void, (Game &game, Ptr<Object_08B4A57C> pair_value, float divisor)) {
+    const float x = pair_value->f0 / divisor;
+    const float y = pair_value->f4 / divisor;
     pair_value->f0 = x;
     pair_value->f4 = y;
 }
 
 // Adds f12 to the three components.
-GT_FUNCTION(0x08B4A598u, func_08B4A598, Void, (Game &game, Ptr<Vector3> vector, float f0)) {
+GT_FUNCTION(0x08B4A598u, func_08B4A598, Void, (Game &game, Ptr<Vector3> vector, float scalar)) {
     const float x = vector->x;
     const float y = vector->y;
     const float z = vector->z;
-    const float new_x = x + f0;
-    const float new_y = f0 + y;
-    const float new_z = f0 + z;
+    const float new_x = x + scalar;
+    const float new_y = scalar + y;
+    const float new_z = scalar + z;
     vector->x = new_x;
     vector->z = new_z;
     vector->y = new_y;
 }
 
 // Subtracts f12 from the three components.
-GT_FUNCTION(0x08B4A5C0u, func_08B4A5C0, Void, (Game &game, Ptr<Vector3> vector, float f0)) {
+GT_FUNCTION(0x08B4A5C0u, func_08B4A5C0, Void, (Game &game, Ptr<Vector3> vector, float offset)) {
     const float x = vector->x;
     const float y = vector->y;
     const float z = vector->z;
-    const float new_x = x - f0;
-    const float new_y = y - f0;
-    const float new_z = z - f0;
+    const float new_x = x - offset;
+    const float new_y = y - offset;
+    const float new_z = z - offset;
     vector->x = new_x;
     vector->z = new_z;
     vector->y = new_y;
 }
 
 // func_08B4A5E8(v3, s): v3 *= s.
-GT_FUNCTION(0x08B4A5E8u, func_08B4A5E8, Void, (Game &game, Ptr<float> a0, float s)) {
-    for (u32 i = 0; i < 3u; ++i) a0[i] = hot::psp_mul(a0[i], s);
+GT_FUNCTION(0x08B4A5E8u, func_08B4A5E8, Void, (Game &game, Ptr<float> vector, float s)) {
+    for (u32 i = 0; i < 3u; ++i) vector[i] = hot::psp_mul(vector[i], s);
 }
 
-GT_FUNCTION(0x08B4A610u, func_08B4A610, Void, (Game &game, Ptr<Vector3> self, float f0)) {
-    float kept_f1 = self->x;
-    float kept_f2 = self->y;
-    float kept_f0 = self->z;
-    kept_f1 = kept_f1 / f0;
-    kept_f2 = kept_f2 / f0;
-    kept_f0 = kept_f0 / f0;
-    bits(self->x) = bits_of(kept_f1);
-    bits(self->z) = bits_of(kept_f0);
-    bits(self->y) = bits_of(kept_f2);
+GT_FUNCTION(0x08B4A610u, func_08B4A610, Void, (Game &game, Ptr<Vector3> self, float divisor)) {
+    float divided_x = self->x;
+    float divided_y = self->y;
+    float divided_z = self->z;
+    divided_x = divided_x / divisor;
+    divided_y = divided_y / divisor;
+    divided_z = divided_z / divisor;
+    bits(self->x) = bits_of(divided_x);
+    bits(self->z) = bits_of(divided_z);
+    bits(self->y) = bits_of(divided_y);
 }
 
 // func_08B4A6A0(v4, s): v4 *= s, component by component.
-GT_FUNCTION(0x08B4A6A0u, func_08B4A6A0, Void, (Game &game, Ptr<float> a0, float s)) {
-    for (u32 i = 0; i < 4u; ++i) a0[i] = hot::psp_mul(a0[i], s);
+GT_FUNCTION(0x08B4A6A0u, func_08B4A6A0, Void, (Game &game, Ptr<float> vector, float s)) {
+    for (u32 i = 0; i < 4u; ++i) vector[i] = hot::psp_mul(vector[i], s);
 }
 
 // func_08B4A6D4(v4, s): v4 /= s.
-GT_FUNCTION(0x08B4A6D4u, func_08B4A6D4, Void, (Game &game, Ptr<float> a0, float s)) {
-    for (u32 i = 0; i < 4u; ++i) a0[i] = a0[i] / s;
+GT_FUNCTION(0x08B4A6D4u, func_08B4A6D4, Void, (Game &game, Ptr<float> vector, float s)) {
+    for (u32 i = 0; i < 4u; ++i) vector[i] = vector[i] / s;
 }
 
 // func_08B4A708(v2) -> x * x + y * y.
@@ -787,9 +787,9 @@ GT_FUNCTION(0x08B4A774u, func_08B4A774, Void, (Game &game, u32 out, u32 m, u32 v
 
 // func_088CEF88 with other constants:
 GT_FUNCTION(0x08B4A7A4u, func_08B4A7A4, Float, (Game &game, Ptr<Object_08B4A7A4> self)) {
-    const float kept_f1 = self->f4;
+    const float addend = self->f4;
     const float answer = self->f0;
-    return answer + kept_f1;
+    return answer + addend;
 }
 
 // Sum of three floats.
@@ -916,10 +916,10 @@ GT_FUNCTION(0x08B4AB98u, func_08B4AB98, Void, (Game &game, u32 a0, u32 matrix, P
 
 // func_08B4ABCC(a, b) -> a.x * b.x + a.y * b.y (two-component dot product, in f0).
 GT_FUNCTION(0x08B4ABCCu, func_08B4ABCC, Float, (Game &game, Ptr<Object_08B4ABCC> a, Ptr<Object_08B4ABCC_1> b)) {
-    const float kept_f3 = b->f4;
-    const float kept_f2 = b->f0;
-    const float kept_f1 = hot::psp_mul(a->f4, kept_f3);
-    return hot::psp_mul(a->f0, kept_f2) + kept_f1;
+    const float other_y = b->f4;
+    const float other_x = b->f0;
+    const float y_product = hot::psp_mul(a->f4, other_y);
+    return hot::psp_mul(a->f0, other_x) + y_product;
 }
 
 // func_08B4ABEC(a2, b2) -> a.x * b.y - a.y * b.x.
@@ -944,9 +944,9 @@ GT_FUNCTION(0x08B4AC30u, func_08B4AC30, Void, (Game &game, Ptr<float> out, Ptr<f
 // func_08B4AC54(out, a, b): out = (a.x * b.x, a.y * b.y); each component is stored before the next is loaded.
 GT_FUNCTION(0x08B4AC54u, func_08B4AC54, Void, (Game &game, Ptr<Object_08B4AC54> out, Ptr<Object_08B4AC54_1> a, Ptr<Object_08B4AC54_2> b)) {
     out->f0 = hot::psp_mul(a->f0, b->f0);
-    const float kept_f1 = b->f4;
-    const float kept_f0 = hot::psp_mul(a->f4, kept_f1);
-    out->f4 = kept_f0;
+    const float y_multiplier = b->f4;
+    const float y_product = hot::psp_mul(a->f4, y_multiplier);
+    out->f4 = y_product;
 }
 
 // Divides a pair by the pair at a2.
@@ -1012,10 +1012,10 @@ GT_FUNCTION(0x08B4AD64u, func_08B4AD64, Void, (Game &game, Ptr<Object_08B4AD10> 
 GT_FUNCTION(0x08B4AD90u, func_08B4AD90, Void, (Game &game, Ptr<Object_088AB868> out, Ptr<Vector4> a1, Ptr<Object_088AB868_2> v)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B4AC9C_2, local_0, 0u);
-    const float kept_f0 = v->f4;
-    const float kept_f1 = v->f0;
-    local_0.f4 = kept_f0;
-    local_0.f0 = kept_f1;  // the jal's delay slot
+    const float source_y = v->f4;
+    const float source_x = v->f0;
+    local_0.f4 = source_y;
+    local_0.f0 = source_x;  // the jal's delay slot
     func_08B4AC9C(game, out, a1, &local_0);
 }
 
@@ -1371,22 +1371,22 @@ GT_FUNCTION(0x08B4BAB0u, func_08B4BAB0, Void, (Game &game, Ptr<Vector4> self, Pt
 
 // func_08B4BB00(out, axis, f12 = angle): func_08B498AC(&s, &c) with angle * 0.5 gives s and c (in a frame);
 // out = (axis.x * s, axis.y * s, axis.z * s, c), stored in the original's order.
-GT_FUNCTION(0x08B4BB00u, func_08B4BB00, Void, (Game &game, Ptr<Vector4> out, Ptr<Vector3> axis, float f0)) {
-    float kept_f0 = 0.5f;
-    const float next_f0 = hot::psp_mul(f0, 0.5f);
+GT_FUNCTION(0x08B4BB00u, func_08B4BB00, Void, (Game &game, Ptr<Vector4> out, Ptr<Vector3> axis, float angle)) {
+    float y_component = 0.5f;
+    const float half_angle = hot::psp_mul(angle, 0.5f);
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_08B498AC(game, address_of(local_0), &local_4, next_f0);
-    const float kept_f2 = local_0;
-    const float kept_f3 = local_4;
-    out->x = hot::psp_mul(axis->x, kept_f2);
-    kept_f0 = hot::psp_mul(axis->y, kept_f2);
-    out->y = kept_f0;
-    float kept_f1 = axis->z;
-    out->w = kept_f3;
-    kept_f1 = hot::psp_mul(kept_f1, kept_f2);
-    out->z = kept_f1;
+    func_08B498AC(game, address_of(local_0), &local_4, half_angle);
+    const float sine = local_0;
+    const float cosine = local_4;
+    out->x = hot::psp_mul(axis->x, sine);
+    y_component = hot::psp_mul(axis->y, sine);
+    out->y = y_component;
+    float z_component = axis->z;
+    out->w = cosine;
+    z_component = hot::psp_mul(z_component, sine);
+    out->z = z_component;
 }
 
 GT_FUNCTION(0x08B4BC24u, func_08B4BC24, Void, (Game &game, Ptr<Vector4> self, Ptr<Vector3> vector)) {
@@ -1403,16 +1403,16 @@ GT_FUNCTION(0x08B4BC58u, func_08B4BC58, Void, (Game &game, Ptr<Vector4> self, Pt
     func_08B4B864(game, self, &local);
 }
 
-GT_FUNCTION(0x08B4BC8Cu, func_08B4BC8C, Void, (Game &game, Ptr<Vector4> self, Ptr<Vector3> axis, float f0)) {
+GT_FUNCTION(0x08B4BC8Cu, func_08B4BC8C, Void, (Game &game, Ptr<Vector4> self, Ptr<Vector3> axis, float angle)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local, 0u);
-    func_08B4BB00(game, &local, axis, f0);
+    func_08B4BB00(game, &local, axis, angle);
     func_08B4B858(game, self, &local);
 }
 
 // Rotates a quaternion about one axis by the given angle.
-GT_FUNCTION(0x08B4BE38u, func_08B4BE38, Void, (Game &game, Ptr<Vector4> quaternion, float f0)) {
-    const float half = hot::psp_mul(f0, 0.5f);
+GT_FUNCTION(0x08B4BE38u, func_08B4BE38, Void, (Game &game, Ptr<Vector4> quaternion, float angle)) {
+    const float half = hot::psp_mul(angle, 0.5f);
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -1434,8 +1434,8 @@ GT_FUNCTION(0x08B4BE38u, func_08B4BE38, Void, (Game &game, Ptr<Vector4> quaterni
 }
 
 // Rotates a quaternion about one axis by the given angle.
-GT_FUNCTION(0x08B4BF50u, func_08B4BF50, Void, (Game &game, Ptr<Vector4> quaternion, float f0)) {
-    const float half = hot::psp_mul(f0, 0.5f);
+GT_FUNCTION(0x08B4BF50u, func_08B4BF50, Void, (Game &game, Ptr<Vector4> quaternion, float angle)) {
+    const float half = hot::psp_mul(angle, 0.5f);
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);

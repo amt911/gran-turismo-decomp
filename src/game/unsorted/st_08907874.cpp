@@ -48,14 +48,14 @@ GT_FUNCTION(0x08908DD0u, func_08908DD0, Float, (Game &game, Ptr<Object_08908DD0>
     return best;
 }
 
-// Resets the record at a0: unless its key (word at a0) already equals a1, stores key = a1, zeroes +0x10 and puts the
+// Resets the record at a0: unless its key (word at a0) already equals new_key, stores key = new_key, zeroes +0x10 and puts the
 // largest float (0x7F7FFFFF) at +4, +8 and +0xC. f0 = that float on every path; v0 = the old key.
-GT_FUNCTION(0x089099B8u, func_089099B8, Word, (Game &game, Ptr<Object_089099B8> self, u32 a1)) {
+GT_FUNCTION(0x089099B8u, func_089099B8, Word, (Game &game, Ptr<Object_089099B8> self, u32 new_key)) {
     const u32 key = self->f0;
     const float largest = float_of(0x7F7FFFFFu);
-    if (key == a1) return key;
+    if (key == new_key) return key;
     self->f4 = largest;
-    self->f0 = a1;
+    self->f0 = new_key;
     self->f10 = 0u;
     self->fC = largest;
     self->f8 = largest;
@@ -71,9 +71,9 @@ GT_FUNCTION(0x089099FCu, func_089099FC, Word, (Game &game, Ptr<Object_089099A0> 
     return entry;
 }
 
-// Whether bit `bit` (a1) of the word at *state is set.
-GT_FUNCTION(0x0890B014u, func_0890B014, Word, (Game &game, Ptr<Object_0890B014> state, u32 a1)) {
-    const u32 mask = 1u << (a1 & 31u);
+// Whether bit `bit` (bit_index) of the word at *state is set.
+GT_FUNCTION(0x0890B014u, func_0890B014, Word, (Game &game, Ptr<Object_0890B014> state, u32 bit_index)) {
+    const u32 mask = 1u << (bit_index & 31u);
     const Ptr<Object_0890B014_word_address> word_address = state->f0;
     return (word_address->f0 & mask) != 0u ? 1u : 0u;
 }

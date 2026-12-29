@@ -157,9 +157,9 @@ GT_FUNCTION(0x08B64604u, func_08B64604, Void, (Game &game, u32 ptr)) {
     gt_libc_free(game, ptr);
 }
 
-GT_FUNCTION(0x08B6461Cu, func_08B6461C, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B6461Cu, func_08B6461C, Word, (Game &game, u32 byte_count)) {
     GT_FRAME(0x10u);
-    return func_08B62344(game, a0);
+    return func_08B62344(game, byte_count);
 }
 
 // func_08B64654(p): func_08B35254(p) (the free) unless p is null (tail call).
@@ -211,8 +211,8 @@ GT_FUNCTION(0x08B6475Cu, func_08B6475C, Word, (Game &game, Ptr<Object_08B646D8> 
 }
 
 // func_XXXXXXXX (init flagged): see init_flagged.
-GT_FUNCTION(0x08B647C0u, func_08B647C0, Word, (Game &game, Ptr<Object_08B646D8> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08B647C0u, func_08B647C0, Word, (Game &game, Ptr<Object_08B646D8> self, u32 flagged)) {
+    const u32 flag = flagged != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
     self->f0 = methods_08CDC110;
@@ -542,8 +542,8 @@ GT_FUNCTION(0x08B661E8u, func_08B661E8, Float, (Game &game, float x)) {
 }
 
 // func_08B662C4(x): a second range-reduced wrapper, by quadrant. |x| (bit pattern) up to 0x3F490FD8 (pi / 4): func_08B6D564(x, 0); a non-finite x answers x - x; otherwise func_08B6BAFC(&y) reduces x into
-// y0, y1 and the quadrant n (v0); n & 3 selects func_08B6D564(y0, y1) (0), -func_08B6DEF8(1, y0, y1) (1), -func_08B6D564(y0, y1) (2) or func_08B6DEF8(1, y0, y1) (3). Result in f0.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-finite x (f0 = x - x) and the quadrants 0 and 3 (no negation: the fall-through into func_08B6D564 and the `bnez` into func_08B6DEF8). The compared cases have the quadrants 1 and 2 only.
+// y0, y1 and the quadrant n (v0); n & 3 selects func_08B6D564(y0, y1) (0), -func_08B6DEF8(1, y0, y1) (1), -func_08B6D564(y0, y1) (2) or func_08B6DEF8(1, y0, y1) (3). Result in result.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-finite x (result = x - x) and the quadrants 0 and 3 (no negation: the fall-through into func_08B6D564 and the `bnez` into func_08B6DEF8). The compared cases have the quadrants 1 and 2 only.
 GT_FUNCTION(0x08B662C4u, func_08B662C4, Float, (Game &game, float x)) {
     const u32 magnitude = bits_of(x) & 0x7FFFFFFFu;
     GT_FRAME(0x20u);
@@ -557,37 +557,37 @@ GT_FUNCTION(0x08B662C4u, func_08B662C4, Float, (Game &game, float x)) {
     const u32 quadrant = func_08B6BAFC(game, &local_0, x) & 3u;
     const float y0 = local_0.f0, y1 = local_0.f4;
     if ((quadrant & 1u) != 0u) {
-        float f0 = func_08B6DEF8(game, 1u, y0, y1);
-        if (quadrant == 1u) f0 = -f0;
-        return f0;
+        float result = func_08B6DEF8(game, 1u, y0, y1);
+        if (quadrant == 1u) result = -result;
+        return result;
     } else {
-        float f0 = func_08B6D564(game, y0, y1);
-        if (quadrant == 2u) f0 = -f0;
-        return f0;
+        float result = func_08B6D564(game, y0, y1);
+        if (quadrant == 2u) result = -result;
+        return result;
     }
 }
 
-GT_FUNCTION(0x08B663A4u, func_08B663A4, Float, (Game &, float f0)) {
-    const u32 answer = bits_of(f0) & 0x7FFFFFFFu;
+GT_FUNCTION(0x08B663A4u, func_08B663A4, Float, (Game &, float value)) {
+    const u32 answer = bits_of(value) & 0x7FFFFFFFu;
     return std::bit_cast<float>(answer);
 }
 
-GT_FUNCTION(0x08B664A0u, func_08B664A0, Float, (Game &, float f0)) {
+GT_FUNCTION(0x08B664A0u, func_08B664A0, Float, (Game &, float input)) {
     u32 value = 0u;
-    const u32 bits = std::bit_cast<u32>(f0);
-    const s32 a0 = static_cast<s32>(((bits >> 23) & 0xFFu) - 0x7Fu);
-    const float result = f0;
-    if (a0 >= 0x17) {
+    const u32 bits = std::bit_cast<u32>(input);
+    const s32 exponent = static_cast<s32>(((bits >> 23) & 0xFFu) - 0x7Fu);
+    const float result = input;
+    if (exponent >= 0x17) {
         value = 0u;
-        if (a0 == 0x80) return f0 + f0;
+        if (exponent == 0x80) return input + input;
         return result;
     }
-    if (a0 < 0) {
+    if (exponent < 0) {
         const u32 sign = bits & 0x80000000u;
-        value = a0 == -1 ? (sign | 0x3F800000u) : sign;
+        value = exponent == -1 ? (sign | 0x3F800000u) : sign;
         return std::bit_cast<float>(value);
     }
-    const u32 shift = static_cast<u32>(a0);
+    const u32 shift = static_cast<u32>(exponent);
     const u32 fraction = 0x007FFFFFu >> shift;
     const u32 sum = bits + (0x00400000u >> shift);
     const u32 rounded = sum & ~fraction;
@@ -598,7 +598,7 @@ GT_FUNCTION(0x08B664A0u, func_08B664A0, Float, (Game &, float f0)) {
 
 // func_08B66524(x) (f12): the sine by range: |x| (bit pattern, sign cleared) up to 0x3F490FD8 (pi / 4): func_08B6DEF8(0, x, 0) (the sine kernel: an odd polynomial, x * z); a non-finite x (above 0x7F7FFFFF) answers x - x; otherwise
 // func_08B6BAFC(&y) reduces x into y0, y1 (the stack) and the quadrant (v0 & 3): 0 -> kernel_sin(1, y0, y1) (func_08B6DEF8), 1 -> kernel_cos(y0, y1) (func_08B6D564, the 1 - z/2 polynomial), 2 -> -kernel_sin(1, y0, y1), 3 -> -kernel_cos(y0, y1).
-// The same shape as batch 81's func_08B662C4 (the cosine by range) with the quadrants swapped, as sin and cos are. f0 is compared (ReturnKind::Float).
+// The same shape as batch 81's func_08B662C4 (the cosine by range) with the quadrants swapped, as sin and cos are. result is compared (ReturnKind::Float).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a non-finite x (x - x), the quadrants 0, 2 and 3 (func_08B6DEF8(1) plain / negated, func_08B6D564 negated): the compared cases take |x| below pi / 4 and quadrant 1.
 GT_FUNCTION(0x08B66524u, func_08B66524, Float, (Game &game, float x)) {
     const u32 magnitude = std::bit_cast<u32>(x) & 0x7FFFFFFFu;
@@ -613,13 +613,13 @@ GT_FUNCTION(0x08B66524u, func_08B66524, Float, (Game &game, float x)) {
     const u32 quadrant = func_08B6BAFC(game, &local_0, x) & 3u;
     const float y0 = local_0.f0, y1 = local_0.f4;
     if ((quadrant & 1u) == 0u) {
-        float f0 = func_08B6DEF8(game, 1u, y0, y1);
-        if (quadrant == 2u) f0 = -f0;
-        return f0;
+        float result = func_08B6DEF8(game, 1u, y0, y1);
+        if (quadrant == 2u) result = -result;
+        return result;
     } else {
-        float f0 = func_08B6D564(game, y0, y1);
-        if (quadrant == 3u) f0 = -f0;
-        return f0;
+        float result = func_08B6D564(game, y0, y1);
+        if (quadrant == 3u) result = -result;
+        return result;
     }
 }
 
@@ -859,12 +859,12 @@ GT_FUNCTION(0x08B6683Cu, func_08B6683C, DoubleWord, (Game &game, u32 first_low, 
     return pair(low, high);
 }
 
-// 0x08B66D54 (f12 = a value): 0x08B6A1AC(f12) answers f21. With the mode word at 0x08C96698 not -1 and 0x08B6ECB0(f12)
+// 0x08B66D54 (f12 = a value): 0x08B6A1AC(f12) answers result. With the mode word at 0x08C96698 not -1 and 0x08B6ECB0(f12)
 // answering 0, 0x08B663A4(f12) is compared with the float at 0x08CB62B4: above it the 0x28-byte request at sp is built (1
 // at +0, 0x08CB5E3C at +4, 0 at +0x20, then 0x08B70F28(f12)'s answer at +8 and +0x10, 1 at +0xC and +0x14, 0 at +0x18 and
 // +0x1C) and 0x08B6E524(sp) decides, a mode of 2 skipping that call: the 0x21 case (mode 2 or a zero answer) puts 0x21 in
 // the slot 0x08B77D40 answers, a non-zero word(sp + 0x20) overwrites it with that word, and 0x08B71EC8(word(sp + 0x18),
-// word(sp + 0x1C)) finishes. f0 = f21 on the early exits, else its f0.
+// word(sp + 0x1C)) finishes. f0 = result on the early exits, else its f0.
 GT_FUNCTION(0x08B66D54u, func_08B66D54, Float, (Game &game, float value)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
@@ -876,17 +876,17 @@ GT_FUNCTION(0x08B66D54u, func_08B66D54, Float, (Game &game, float value)) {
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_20, 0x20u);
-    const float f21 = func_08B6A1AC(game, value);
+    const float result = func_08B6A1AC(game, value);
     const u32 mode = g_08C96698;
     if (mode == 0xFFFFFFFFu) {
-        return f21;
+        return result;
     }
     if (func_08B6ECB0(game, value) != 0u) {
-        return f21;
+        return result;
     }
     const float probe = func_08B663A4(game, value);
     if (!(g_08CB62B4 < probe)) {
-        return f21;
+        return result;
     }
     local_0 = 1u;
     local_4 = text_08CB5E3C;

@@ -158,8 +158,8 @@ GT_FUNCTION(0x08A18EB8u, func_08A18EB8, Void, (Game &game, Ptr<Object_08A18E28> 
 // (24, func_08A95AAC with a signed byte, func_08A76AB4), func_089E4C2C (40, func_08A12534,
 // func_089FE2D8), func_08A98C1C (36, func_08A98B54, func_08A76AB4), func_08A894C8 (328, func_08A89448,
 // func_08A71E10), func_08A851CC (24, func_08A84D10, func_08A76AB4).
-GT_FUNCTION(0x08A18F14u, func_08A18F14, Void, (Game &game, u32 self, Ptr<Object_08808D54> a1)) {
-    const Ptr<Object_08808D54> x = false ? Ptr<Object_08808D54>(static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)))) : a1;
+GT_FUNCTION(0x08A18F14u, func_08A18F14, Void, (Game &game, u32 self, Ptr<Object_08808D54> wrapped_object)) {
+    const Ptr<Object_08808D54> x = false ? Ptr<Object_08808D54>(static_cast<u32>(static_cast<s32>(static_cast<s8>(wrapped_object)))) : wrapped_object;
     GT_FRAME(0x20u);
     const Ptr<Object_08A18E28> object = func_08A5BC20(game, 24u, 4u);
     (void)func_08A18EB8(game, object, x);

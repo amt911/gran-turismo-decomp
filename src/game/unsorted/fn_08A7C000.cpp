@@ -36,12 +36,12 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08A7C054u, func_08A7C054, Word, (Game &game, Ptr<Object_08A7C054> self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08A7C054u, func_08A7C054, Word, (Game &game, Ptr<Object_08A7C054> self, u32 key, u32 destination)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
     func_08A5D438(game, &sp);
-    call_pointer(game, self->f0->f10C, {self, address_of(sp), a1});
-    call_pointer(game, self->f0->f118, {self, address_of(sp), a2});
+    call_pointer(game, self->f0->f10C, {self, address_of(sp), key});
+    call_pointer(game, self->f0->f118, {self, address_of(sp), destination});
     const u32 flag = sp;
     gt_core_holder_destroy(game, &sp);
     return (flag != 0u) ? 1u : 0u;
@@ -656,14 +656,14 @@ GT_FUNCTION(0x08A7DA34u, func_08A7DA34, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     (void)func_08A7C0E0(game, out, kLookupTable);
 }
 
-GT_FUNCTION(0x08A7DB1Cu, func_08A7DB1C, Word, (Game &game, Ptr<Object_08808D54> self, u32 key, u32 a2)) {
+GT_FUNCTION(0x08A7DB1Cu, func_08A7DB1C, Word, (Game &game, Ptr<Object_08808D54> self, u32 key, u32 destination)) {
     GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
     const Ptr<u32> slot = sp + 4u;
     func_08A5D438(game, slot);
     func_08A7DA34(game, sp, self, slot, key);
     gt_core_holder_destroy(game, sp);
-    call_pointer(game, self->f0->f118, {self, slot, a2});
+    call_pointer(game, self->f0->f118, {self, slot, destination});
     const Ptr<Object_0881B068> flag = *slot;
     gt_core_holder_destroy(game, slot);
     return (flag != 0u) ? 1u : 0u;
@@ -775,17 +775,17 @@ GT_FUNCTION(0x08A7E5E8u, func_08A7E5E8, Word, (Game &game, Ptr<Object_08A7D4E4> 
     const u32 a0v = src->f1C;
     self->f1C = a0v;
     if (a0v != 0u) result = gt_core_object_retain_weak(game, a0v);
-    const Ptr<Object_08C00860> s0 = self + 0x20u;
-    const Ptr<Object_08A7E5E8_s2b> s2b = src + 0x20u;
-    s0->f4.f4.f0 = 0u;
+    const Ptr<Object_08C00860> map = self + 0x20u;
+    const Ptr<Object_08A7E5E8_s2b> source_map = src + 0x20u;
+    map->f4.f4.f0 = 0u;
     const Ptr<Object_08B5F174> a2v = self + 0x24u;
-    const u32 a1v = s2b->f8;
-    s0->f4.f10.f0 = 0u;
-    s0->f4.f0 = 0u;
-    s0->f4.f8.f0 = a2v;
-    s0->f4.fC.f0 = a2v;
+    const u32 a1v = source_map->f8;
+    map->f4.f10.f0 = 0u;
+    map->f4.f0 = 0u;
+    map->f4.f8.f0 = a2v;
+    map->f4.fC.f0 = a2v;
     if (a1v != 0u) {
-        const Ptr<Object_08B5F174> r = func_08C27F70(game, s0, a1v, a2v);
+        const Ptr<Object_08B5F174> r = func_08C27F70(game, map, a1v, a2v);
         put(game, self + 0x28u, r);
         Ptr<Object_08B5F174> node = r;
         for (;;) {
@@ -800,9 +800,9 @@ GT_FUNCTION(0x08A7E5E8u, func_08A7E5E8, Word, (Game &game, Ptr<Object_08A7D4E4> 
             if (nxt == 0u) break;
             n = nxt;
         }
-        s0->f4.fC.f0 = n;
-        const u32 tail = s2b->f14;
-        s0->f4.f10.f0 = tail;
+        map->f4.fC.f0 = n;
+        const u32 tail = source_map->f14;
+        map->f4.f10.f0 = tail;
         return tail;
     }
     return result;

@@ -189,9 +189,9 @@ GT_FUNCTION(0x088F8688u, func_088F8688, Void, (Game &game, Ptr<Object_088F8688> 
 GT_FUNCTION(0x088F8734u, func_088F8734, Void, (Game &game, Ptr<Object_088F7BE8> input, Ptr<Vector4> out, Ptr<Object_088F7BE8_1> matrix)) {
     GT_FRAME(0x20u);
     render::transform_point_to_vector(game, frame.at(0u), input);
-    const float next_f0 = float_at(game, frame.at(8u));
-    const float next_f1 = std::bit_cast<float>(0x3A83126Fu);
-    const float d = func_088F77AC(game, next_f0, next_f1);
+    const float depth = float_at(game, frame.at(8u));
+    const float epsilon = std::bit_cast<float>(0x3A83126Fu);
+    const float d = func_088F77AC(game, depth, epsilon);
 
     const float negd = -d;
     const float x = float_at(game, frame.at(0u));
@@ -241,16 +241,16 @@ GT_FUNCTION(0x088F88B4u, func_088F88B4, Word, (Game &game, Ptr<Object_088F88B4> 
 
 // func_088F88E4 / func_088F88FC(this, u8 value): the byte at +0x9 / +0x8 unless the one at +0xA is set.
 GT_FUNCTION(0x088F88E4u, func_088F88E4, Word, (Game &game, Ptr<Object_088F88E4> self, u32 flag)) {
-    const u32 next_a1 = flag & 0xFFu;
+    const u32 flag_byte = flag & 0xFFu;
     const u32 result = self->fA;
-    if (result == 0u) self->f9 = static_cast<u8>(next_a1);
+    if (result == 0u) self->f9 = static_cast<u8>(flag_byte);
     return result;
 }
 
 GT_FUNCTION(0x088F88FCu, func_088F88FC, Word, (Game &game, Ptr<Object_088F88FC> self, u32 flag)) {
-    const u32 next_a1 = flag & 0xFFu;
+    const u32 flag_byte = flag & 0xFFu;
     const u32 result = self->fA;
-    if (result == 0u) self->f8 = static_cast<u8>(next_a1);
+    if (result == 0u) self->f8 = static_cast<u8>(flag_byte);
     return result;
 }
 
@@ -321,9 +321,9 @@ GT_FUNCTION(0x088F89ACu, func_088F89AC, Void, (Game &game, Ptr<Object_088F89AC> 
     }
 }
 
-GT_FUNCTION(0x088F8A14u, func_088F8A14, Word, (Game &game, u32 a0, u32 a1)) {
-    const Ptr<Object_088F8A14_next_a0> next_a0 = a0 + a1;
-    return static_cast<u32>(next_a0->f24);
+GT_FUNCTION(0x088F8A14u, func_088F8A14, Word, (Game &game, u32 base, u32 offset)) {
+    const Ptr<Object_088F8A14_next_a0> record = base + offset;
+    return static_cast<u32>(record->f24);
 }
 
 // Clears bit a1 of the bit set at +0x2C.
@@ -373,9 +373,9 @@ GT_FUNCTION(0x088F8B18u, func_088F8B18, Word, (Game &game, Ptr<Object_08865F04_2
 }
 
 // func_088F8CC0(this, i, j) -> word j of pair i (8 bytes from +0x4), or 0 for i in 0..3 masked at +0x2C.
-GT_FUNCTION(0x088F8CC0u, func_088F8CC0, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1, u32 a2)) {
-    const auto i = static_cast<s32>(a1);
-    const u32 at = self + ((a1 * 2u + a2) << 2);
+GT_FUNCTION(0x088F8CC0u, func_088F8CC0, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 pair_index, u32 word_index)) {
+    const auto i = static_cast<s32>(pair_index);
+    const u32 at = self + ((pair_index * 2u + word_index) << 2);
     if (i >= 0 && i < 4 && ((self->f2C[static_cast<u32>(i) >> 5].f0[0u] >> (i & 31)) & 1u) != 0u) {
         return 0u;
     }
@@ -770,8 +770,8 @@ GT_FUNCTION(0x088FA424u, func_088FA424, Word, (Game &)) {
 // that func_088FAD1C(&range, self->+4, &key, point) selects: halfword node indices [begin, end) into 16-byte nodes
 // {x, z at +8, link at +0xC}, each segment running from a node to node + 1, or back by the negative link. The test is the
 // squared distance to the start when the projection is negative, to the end when it overruns, else the perpendicular one.
-GT_FUNCTION(0x088FA42Cu, func_088FA42C, Word, (Game &game, Ptr<Object_088FA42C> self, Ptr<Object_088FA42C_1> point, u32 key, float f0)) {
-    const float radius2 = hot::psp_mul(f0, f0);
+GT_FUNCTION(0x088FA42Cu, func_088FA42C, Word, (Game &game, Ptr<Object_088FA42C> self, Ptr<Object_088FA42C_1> point, u32 key, float radius)) {
+    const float radius2 = hot::psp_mul(radius, radius);
     GT_FRAME(0x50u);
     put(game, frame.at(4u), key);
     const float pz = point->f8;
@@ -918,8 +918,8 @@ GT_FUNCTION(0x088FAD1Cu, func_088FAD1C, Void, (Game &game, Ptr<Object_088FAD1C> 
 }
 
 // Tests one flag bit in whichever of the two sources is attached.
-GT_FUNCTION(0x088FADA8u, func_088FADA8, Word, (Game &game, Ptr<Object_088FADA8> self, u32 a1)) {
-    const u32 mask = 1u << (a1 & 31u);
+GT_FUNCTION(0x088FADA8u, func_088FADA8, Word, (Game &game, Ptr<Object_088FADA8> self, u32 bit_index)) {
+    const u32 mask = 1u << (bit_index & 31u);
     const Ptr<Object_088FADA8_primary> primary = self->f4;
     u32 result = 0u;
     if (primary != 0u) {
@@ -998,8 +998,8 @@ GT_FUNCTION(0x088FB050u, func_088FB050, Word, (Game &game, Ptr<Object_088FB050> 
 }
 
 // Address of a 16-byte entry in whichever table is attached.
-GT_FUNCTION(0x088FB08Cu, func_088FB08C, Word, (Game &game, Ptr<Object_088FB08C> self, u32 a1)) {
-    const u32 offset = a1 << 4;
+GT_FUNCTION(0x088FB08Cu, func_088FB08C, Word, (Game &game, Ptr<Object_088FB08C> self, u32 entry_index)) {
+    const u32 offset = entry_index << 4;
     const Ptr<Object_088FB08C_primary> primary = self->f4;
     u32 result = data_08C8A45C;
     if (primary != 0u) {
@@ -1060,14 +1060,14 @@ GT_FUNCTION(0x088FB274u, func_088FB274, Void, (Game &game, Ptr<Vector3> out, Ptr
     out->z = origin->z + hot::psp_mul(t, direction->z);
 }
 
-// 0x088FB2D0 (a0 = float array A, a1 = float array B, a2 = first index, below 3): a leaf that builds a 2-bit code over the indices
+// 0x088FB2D0 (lower_bounds = float array A, values = float array B, a2 = first index, below 3): a leaf that builds a 2-bit code over the indices
 // from a2 up to 2. Per index: bit 0 when B[i] < A[i], else bit 1 when A[i + 3] < B[i]; the code is shifted left by 2 per index.
 // Returns the code in v0 and v1.
-GT_FUNCTION(0x088FB2D0u, func_088FB2D0, Word, (Game &game, Ptr<float> a0, Ptr<float> a1, u32 first)) {
+GT_FUNCTION(0x088FB2D0u, func_088FB2D0, Word, (Game &game, Ptr<float> lower_bounds, Ptr<float> values, u32 first)) {
     u32 code = 0u;
     if (static_cast<s32>(first) < 3) {
-        u32 a = a0 + (first << 2);
-        Ptr<float> b = address_of(a1[first]);
+        u32 a = lower_bounds + (first << 2);
+        Ptr<float> b = address_of(values[first]);
         u32 index = first;
         do {
             const float b_value = *b;
@@ -1123,15 +1123,15 @@ GT_FUNCTION(0x088FB3D8u, func_088FB3D8, Word, (Game &game, Ptr<float> object, Pt
 // func_088FB560(this, n): adds n to the word at +0x8 when it is set.
 GT_FUNCTION(0x088FB560u, func_088FB560, Void, (Game &game, Ptr<Object_088FB560> self, u32 delta)) {
     const u32 value = self->f8;
-    const u32 next_a1 = delta + value;
-    if (value != 0u) self->f8 = next_a1;
+    const u32 adjusted_value = delta + value;
+    if (value != 0u) self->f8 = adjusted_value;
 }
 
 // func_088FB578(entry, delta): the pointer +0x4 += delta when set.
 GT_FUNCTION(0x088FB578u, func_088FB578, Void, (Game &game, Ptr<Object_088FB578> self, u32 delta)) {
     const u32 value = self->f4;
-    const u32 next_a1 = delta + value;
-    if (value != 0u) self->f4 = next_a1;
+    const u32 adjusted_value = delta + value;
+    if (value != 0u) self->f4 = adjusted_value;
 }
 
 // Fills a two-word handle from whichever of the two sources is attached.
@@ -1208,8 +1208,8 @@ GT_FUNCTION(0x088FB668u, func_088FB668, Word, (Game &game, Ptr<Object_088FB668> 
 }
 
 // Splits a box into two halves at a coordinate of one axis.
-GT_FUNCTION(0x088FB6B0u, func_088FB6B0, Void, (Game &game, Ptr<Object_088FB6B0> source, Ptr<Object_088FB6B0_1> first, Ptr<Object_088FB6B0_2> second, u32 a3, float scale)) {
-    const u32 index = a3 << 2;
+GT_FUNCTION(0x088FB6B0u, func_088FB6B0, Void, (Game &game, Ptr<Object_088FB6B0> source, Ptr<Object_088FB6B0_1> first, Ptr<Object_088FB6B0_2> second, u32 axis, float scale)) {
+    const u32 index = axis << 2;
     const auto copy_pair = [&](Ptr<Object_088FB6B0> from_a, Ptr<Object_088FB6B0> from_b, Ptr<Object_088FB6B0_to_a_copy_pair> to_a, Ptr<Object_088FB6B0_to_b_copy_pair> to_b) {
         const u32 a = from_a->f0;
         const u32 b = from_b->f0;

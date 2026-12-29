@@ -167,8 +167,8 @@ GT_FUNCTION(0x0895064Cu, func_0895064C, Word, (Game &game, u32 value)) {
 }
 
 // The float argument times 3.8197 (0x40747645), clamped to [-1, 1].
-GT_FUNCTION(0x08952550u, func_08952550, Float, (Game &, float f0)) {
-    float value = f0 * float_of(0x40747645u);
+GT_FUNCTION(0x08952550u, func_08952550, Float, (Game &, float input)) {
+    float value = input * float_of(0x40747645u);
     if (1.0f < value) {
         value = 1.0f;
     } else if (value < -1.0f) {

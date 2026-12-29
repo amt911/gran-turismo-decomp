@@ -146,11 +146,11 @@ GT_FUNCTION(0x08873EA0u, func_08873EA0, Void, (Game &game, Ptr<Object_08873EA0> 
 
 // Object method (a0 = object): formats a temporary string, finds the record for it under 0x08CA0088 when the parsed
 // count at frame +0x10 is positive, converts it and passes it on with the parsed value; releases the temporary.
-GT_FUNCTION(0x0887894Cu, func_0887894C, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
+GT_FUNCTION(0x0887894Cu, func_0887894C, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08AB85F0, text, 8u);
-    func_08AB85F0(game, &text, a1);
+    func_08AB85F0(game, &text, source);
     func_08875658(game, self, &local_4, pointer_cast<Object_088755E4_2>(&text), 1u);
     const Ptr<u8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
     if (signed_of(text.f8) > 0) {
@@ -166,11 +166,11 @@ GT_FUNCTION(0x0887894Cu, func_0887894C, Void, (Game &game, Ptr<Object_088756F0> 
 
 // Object method (a0 = object): formats a temporary string with the parsed floats, adds a record when the parsed
 // count at frame +0x18 is at least 3 and calls the node's setter; releases the temporary.
-GT_FUNCTION(0x08879720u, func_08879720, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
+GT_FUNCTION(0x08879720u, func_08879720, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float[3], local_4, 4u);
     GT_LOCAL(Object_08AB85F0, text, 0x10u);
-    func_08AB85F0(game, &text, a1);
+    func_08AB85F0(game, &text, source);
     func_088755E4(game, self, &local_4[0], pointer_cast<Object_088755E4_2>(&text), 3u);
     const Ptr<u8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
     if (signed_of(text.f8) >= 3) {

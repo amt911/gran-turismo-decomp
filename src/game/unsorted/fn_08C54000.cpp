@@ -394,10 +394,10 @@ GT_FUNCTION(0x08C555D8u, func_08C555D8, Word, (Game &game, Ptr<Object_08B5FB4C> 
 }
 
 // Sets a field of the virtual base; returns this.
-GT_FUNCTION(0x08C55634u, func_08C55634, Word, (Game &game, Ptr<Object_08C55634> self, u32 a1)) {
+GT_FUNCTION(0x08C55634u, func_08C55634, Word, (Game &game, Ptr<Object_08C55634> self, u32 value)) {
     const u32 table = self->f0;
     const u32 offset = word(game, table - 0xCu);
-    put(game, self + offset + 0x4u, a1);
+    put(game, self + offset + 0x4u, value);
     return self;
 }
 
@@ -421,17 +421,17 @@ GT_FUNCTION(0x08C5573Cu, func_08C5573C, Word, (Game &game, Ptr<u32> stream, u32 
     return stream;
 }
 
-// Sets the bits a1 in the state of the virtual base.
-GT_FUNCTION(0x08C55788u, func_08C55788, Word, (Game &game, Ptr<u32> self, u32 a1)) {
+// Sets the bits bits in the state of the virtual base.
+GT_FUNCTION(0x08C55788u, func_08C55788, Word, (Game &game, Ptr<u32> self, u32 bits)) {
     const Ptr<Object_08C55788_base> base = self + word(game, *self - 0xCu);
-    const u32 state = base->fC | a1;
+    const u32 state = base->fC | bits;
     base->fC = state;
     return self;
 }
 
-// Clears the bits a1 in the state of the virtual base.
-GT_FUNCTION(0x08C557A8u, func_08C557A8, Word, (Game &game, Ptr<u32> self, u32 a1)) {
-    const u32 mask = ~a1;
+// Clears the bits bits in the state of the virtual base.
+GT_FUNCTION(0x08C557A8u, func_08C557A8, Word, (Game &game, Ptr<u32> self, u32 bits)) {
+    const u32 mask = ~bits;
     const Ptr<Object_08C557A8_base> base = self + word(game, *self - 0xCu);
     const u32 state = base->fC & mask;
     base->fC = state;

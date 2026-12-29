@@ -111,10 +111,10 @@ GT_FUNCTION(0x08941978u, func_08941978, Void, (Game &game, Ptr<Object_0893D6A4> 
 }
 
 // (this, index, value): stores value at byte index of word(this+8)+0x53F and returns 1 when 0 < index < 7, else 0.
-GT_FUNCTION(0x089448ACu, func_089448AC, Void, (Game &game, Ptr<Car> writer, s32 index, u32 a2)) {
+GT_FUNCTION(0x089448ACu, func_089448AC, Void, (Game &game, Ptr<Car> writer, s32 index, u32 stored_value)) {
     const Ptr<CarState> object = writer->state;
     if (index > 0 && index < 7) {
-        put8(game, object + static_cast<u32>(index) + 0x53Fu, a2);
+        put8(game, object + static_cast<u32>(index) + 0x53Fu, stored_value);
     }
 }
 

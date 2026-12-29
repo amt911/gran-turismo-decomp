@@ -217,11 +217,11 @@ GT_FUNCTION(0x08A94B24u, func_08A94B24, Word, (Game &game, u32 out, Ptr<Object_0
     return 1u;
 }
 
-// 0x08A94B90 (a0 = a container, a1 = a byte offset, a2 = pointer to an object): stores the object's virtual getter's
-// byte result at *(container + 0x14 + a1); a null object asserts with 0x08CB211C.
-GT_FUNCTION(0x08A94B90u, func_08A94B90, Word, (Game &game, Ptr<Object_08A94498> container, u32 a1, Ptr<Object_08A94B90_2> holder)) {
+// 0x08A94B90 (a0 = a container, byte_offset = a byte offset, a2 = pointer to an object): stores the object's virtual getter's
+// byte result at *(container + 0x14 + byte_offset); a null object asserts with 0x08CB211C.
+GT_FUNCTION(0x08A94B90u, func_08A94B90, Word, (Game &game, Ptr<Object_08A94498> container, u32 byte_offset, Ptr<Object_08A94B90_2> holder)) {
     GT_FRAME(0x10u);
-    const Ptr<u8> target = container->f14 + a1;
+    const Ptr<u8> target = container->f14 + byte_offset;
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 result = call_virtual(game, object, 0x3Cu, {object}).v0;
@@ -587,16 +587,16 @@ GT_FUNCTION(0x08A95F3Cu, func_08A95F3C, Word, (Game &game, Ptr<u32> self, u32 ar
 
 // func_08A9600C(this, holder): the byte +0x14 = the virtual +0x34 of the object *holder (func_08A5BB7C(message) when
 // null).
-GT_FUNCTION(0x08A9600Cu, func_08A9600C, Void, (Game &game, Ptr<Object_08A95A6C> self, Ptr<Object_08A9600C_1> a1)) {
-    const Ptr<Object_08A9600C_object> object = a1->f0;
+GT_FUNCTION(0x08A9600Cu, func_08A9600C, Void, (Game &game, Ptr<Object_08A95A6C> self, Ptr<Object_08A9600C_1> holder)) {
+    const Ptr<Object_08A9600C_object> object = holder->f0;
     GT_FRAME(0x10u);
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 result = call_pointer(game, object->f0->f34, {object}).v0;
     self->f14 = result;
 }
 
-GT_FUNCTION(0x08A960C0u, func_08A960C0, Void, (Game &game, Ptr<u32> self, u32 a1)) {
-    const u32 x = true ? static_cast<u32>(static_cast<s32>(static_cast<s8>(a1))) : a1;
+GT_FUNCTION(0x08A960C0u, func_08A960C0, Void, (Game &game, Ptr<u32> self, u32 byte_value)) {
+    const u32 x = true ? static_cast<u32>(static_cast<s32>(static_cast<s8>(byte_value))) : byte_value;
     GT_FRAME(0x20u);
     const Ptr<Object_08A95A6C> object = func_08A5BC20(game, 24u, 4u);
     (void)func_08A95AAC(game, object, x);
@@ -987,8 +987,8 @@ GT_FUNCTION(0x08A97C70u, func_08A97C70, Void, (Game &game, Ptr<Object_08A97C70> 
 
 // func_08A97CF8(this, holder *out, _, holder): out = a bool value (func_08A97A6C) of whether this's flag
 // (+0x14) differs from the held object's (virtual +0x30).
-GT_FUNCTION(0x08A97CF8u, func_08A97CF8, Void, (Game &game, Ptr<Object_08A97CF8> self, u32 out, u32, Ptr<Object_08A97CF8_3> a3)) {
-    const Ptr<Object_08A97CF8_object> object = a3->f0;
+GT_FUNCTION(0x08A97CF8u, func_08A97CF8, Void, (Game &game, Ptr<Object_08A97CF8> self, u32 out, u32, Ptr<Object_08A97CF8_3> holder)) {
+    const Ptr<Object_08A97CF8_object> object = holder->f0;
     const u32 mine = self->f14 != 0u ? 1u : 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);

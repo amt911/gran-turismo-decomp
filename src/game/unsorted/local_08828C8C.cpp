@@ -13,10 +13,10 @@ namespace {
 
 // The two-step property accessor (0x08828BA4 / 0x08828C8C): count > 0 writes a boolean from the source's virtual slot
 // 0x3C through set_fn, else reads through get_fn into the output built by 0x08A97A6C.
-void property_pair(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 get_fn, u32 set_fn) {
+void property_pair(Game &game, u32 out, u32 handle_source, u32 count, u32 source, u32 get_fn, u32 set_fn) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], sp, 0u);
-    func_088248E4(game, &sp[1], a1);
+    func_088248E4(game, &sp[1], handle_source);
     const u32 object = sp[1];
     if (object == 0u) gt_core_null_object_check(game);
     const u32 holder = word(game, object + 0x14u);
@@ -36,8 +36,8 @@ void property_pair(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 get_f
 
 } // namespace
 
-GT_FUNCTION(0x08828C8Cu, MRaceOperator_with_ghost, Void, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_08828C8C_3> source)) {
-    property_pair(game, out, a1, count, source, 0x0885BC9Cu, 0x0885BC90u);
+GT_FUNCTION(0x08828C8Cu, MRaceOperator_with_ghost, Void, (Game &game, u32 out, u32 handle_source, u32 count, Ptr<Object_08828C8C_3> source)) {
+    property_pair(game, out, handle_source, count, source, 0x0885BC9Cu, 0x0885BC90u);
 }
 
 } // namespace gt::game

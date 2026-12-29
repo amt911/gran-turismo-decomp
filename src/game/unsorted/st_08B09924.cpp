@@ -41,9 +41,9 @@ GT_FUNCTION(0x08B09964u, func_08B09964, Word, (Game &game, Ptr<Object_08B09964> 
     return static_cast<u32>(func_08B7C830(game, address_of(object->fB0), src, 2u));
 }
 
-// Stores `value` (a2, 1 when zero) into slot `index` (a1) of the words at +0xC4 of the object at *a0 when index < 4.
-GT_FUNCTION(0x08B0997Cu, func_08B0997C, Void, (Game &game, Ptr<Object_08B0997C> holder, u32 index, u32 a2)) {
-    const u32 value = a2 != 0u ? a2 : 1u;
+// Stores `value` (timeout, 1 when zero) into slot `index` (a1) of the words at +0xC4 of the object at *a0 when index < 4.
+GT_FUNCTION(0x08B0997Cu, func_08B0997C, Void, (Game &game, Ptr<Object_08B0997C> holder, u32 index, u32 timeout)) {
+    const u32 value = timeout != 0u ? timeout : 1u;
     if (index >= 4u) {
         return;
     }

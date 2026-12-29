@@ -13,8 +13,8 @@ using namespace structured;
 
 namespace {
 
-float call_taking_float(Game &game, u32 target, std::initializer_list<u32> arguments, float f12) {
-    const GuestResult result = call_address(game, target, arguments, {f12});
+float call_taking_float(Game &game, u32 target, std::initializer_list<u32> arguments, float clamped_value) {
+    const GuestResult result = call_address(game, target, arguments, {clamped_value});
     return result.f0;
 }
 

@@ -74,8 +74,8 @@ GT_FUNCTION(0x08A042F4u, func_08A042F4, Void, (Game &game, Ptr<u32> out, Ptr<Obj
 }
 
 // Address of the field at +0x40 of the current 96-byte element of `object`.
-GT_FUNCTION(0x08A04F44u, func_08A04F44, Word, (Game &game, Ptr<Object_08A04C14> a0)) {
-    return current_element_577(game.rt, game.ctx, a0) + 0x40u;
+GT_FUNCTION(0x08A04F44u, func_08A04F44, Word, (Game &game, Ptr<Object_08A04C14> object)) {
+    return current_element_577(game.rt, game.ctx, object) + 0x40u;
 }
 
 // Calls 0x089D8A60 on `out` with the data at 0x08CF6ED8, then goes on to 0x08A05058(out, source).
@@ -88,8 +88,8 @@ GT_FUNCTION(0x08A05104u, func_08A05104, Void, (Game &game, u32 out, u32 source))
 }
 
 // Address of the field at +0x20 of the current 96-byte element of `object`.
-GT_FUNCTION(0x08A051A4u, func_08A051A4, Word, (Game &game, Ptr<Object_08A04C14> a0)) {
-    return current_element_577(game.rt, game.ctx, a0) + 0x20u;
+GT_FUNCTION(0x08A051A4u, func_08A051A4, Word, (Game &game, Ptr<Object_08A04C14> object)) {
+    return current_element_577(game.rt, game.ctx, object) + 0x20u;
 }
 
 // Runs the virtual +0x1B8 of `object` with -1 as its argument.

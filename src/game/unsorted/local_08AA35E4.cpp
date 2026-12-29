@@ -15,13 +15,13 @@ namespace {
 // func_08A5BAD8(this, t's word); t destroyed (func_08A5B9EC; its v0 back).
 u32 float_name_assign_u32(Game &game, u32 self, u32 arguments, u32 message, u32 slot, u32 converter, u32 maker) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 vtable = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
     const u32 object = word(game, arguments);
     if (object == 0u) gt_core_null_object_check(game);
-    kept_v1 = word(game, object);
-    answer = word(game, kept_v1 + slot);
+    vtable = word(game, object);
+    answer = word(game, vtable + slot);
     const GuestResult got = call_pointer(game, answer, {object});
     low_word_before(game, got.v0);
     const float converted = call_address(game, converter, {}, {got.f0}).f0;

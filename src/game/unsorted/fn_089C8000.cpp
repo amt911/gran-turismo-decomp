@@ -347,12 +347,12 @@ GT_FUNCTION(0x089CA760u, func_089CA760, Void, (Game &game, Ptr<Object_08966DA4> 
     }
     if (other == 0u) return;
     // the three loads come before the stores
-    const float kept_f0 = other->fF0.f38;
+    const float z_component = other->fF0.f38;
     const u32 answer = other->fF0.f30;
-    const float kept_f1 = other->fF0.f34;
-    self->f128 = kept_f0;
+    const float y_component = other->fF0.f34;
+    self->f128 = z_component;
     self->f120 = answer;
-    self->f124 = kept_f1;
+    self->f124 = y_component;
 }
 
 // Draws every item of a list in a grid: measures the cell steps, then places and draws row by row.

@@ -586,9 +586,9 @@ GT_FUNCTION(0x08ABD124u, func_08ABD124, Word, (Game &)) {
 }
 
 // Raises the stored maximum.
-GT_FUNCTION(0x08ABD12Cu, func_08ABD12C, Word, (Game &game, Ptr<Object_08ABD12C> self, u32 a1)) {
-    const bool larger = static_cast<s32>(self->f1C) < static_cast<s32>(a1);
-    if (larger) self->f1C = a1;
+GT_FUNCTION(0x08ABD12Cu, func_08ABD12C, Word, (Game &game, Ptr<Object_08ABD12C> self, u32 candidate)) {
+    const bool larger = static_cast<s32>(self->f1C) < static_cast<s32>(candidate);
+    if (larger) self->f1C = candidate;
     return larger ? 1u : 0u;
 }
 
@@ -648,8 +648,8 @@ GT_FUNCTION(0x08ABD240u, func_08ABD240, Word, (Game &game, Ptr<Object_08ABD208> 
 
 GT_FUNCTION(0x08ABD254u, func_08ABD254, Word, (Game &game, Ptr<Object_08ABD208> self)) {
     self->f0 = methods_08CD6308;
-    const Ptr<Object_08B240C0> next_a0 = address_of(self->f20);
-    return func_08C3C46C(game, address_of(next_a0->f0));
+    const Ptr<Object_08B240C0> member = address_of(self->f20);
+    return func_08C3C46C(game, address_of(member->f0));
 }
 
 GT_FUNCTION(0x08ABD268u, func_08ABD268, Word, (Game &game, Ptr<Object_08ABD268> self, Ptr<u8> item)) {
@@ -1573,22 +1573,22 @@ GT_FUNCTION(0x08ABF8F0u, func_08ABF8F0, Void, (Game &game, Ptr<u32> self)) {
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08ABF924u, func_08ABF924, Void, (Game &game, u32 self, float f0)) {
+GT_FUNCTION(0x08ABF924u, func_08ABF924, Void, (Game &game, u32 self, float seconds)) {
     constexpr u32 kNotifyDisabled = &g_08CFFB70;
     if (u8_at(game, kNotifyDisabled) != 0u) return;
-    func_08ABFFA0(game, self, 0x08ABFBD8u, f0);
+    func_08ABFFA0(game, self, 0x08ABFBD8u, seconds);
 }
 
-GT_FUNCTION(0x08ABF948u, func_08ABF948, Void, (Game &game, u32 self, float f0)) {
+GT_FUNCTION(0x08ABF948u, func_08ABF948, Void, (Game &game, u32 self, float seconds)) {
     constexpr u32 kNotifyDisabled = &g_08CFFB70;
     if (u8_at(game, kNotifyDisabled) != 0u) return;
-    func_08ABFFA0(game, self, 0x08ABFBE8u, f0);
+    func_08ABFFA0(game, self, 0x08ABFBE8u, seconds);
 }
 
-GT_FUNCTION(0x08ABF96Cu, func_08ABF96C, Void, (Game &game, u32 self, float f0)) {
+GT_FUNCTION(0x08ABF96Cu, func_08ABF96C, Void, (Game &game, u32 self, float seconds)) {
     constexpr u32 kNotifyDisabled = &g_08CFFB70;
     if (u8_at(game, kNotifyDisabled) != 0u) return;
-    func_08ABFFA0(game, self, 0x08ABFBF8u, f0);
+    func_08ABFFA0(game, self, 0x08ABFBF8u, seconds);
 }
 
 GT_FUNCTION(0x08ABF990u, func_08ABF990, Void, (Game &game, u32 self)) {

@@ -66,9 +66,9 @@ GT_FUNCTION(0x08C7309Cu, func_08C7309C, Word, (Game &game, Ptr<Object_08C7309C> 
     return call_pointer(game, method, {self, static_cast<u32>(wanted) & 0xFFu, end, static_cast<u32>(wanted)}).v0;
 }
 
-// Stores the sign-extended byte a2 at a0 when a1 == 1; otherwise tail-calls memset(a0, value, a1). v0 = 1 when stored.
-GT_FUNCTION(0x08C73790u, func_08C73790, Void, (Game &game, Ptr<u8> target, u32 kind, u32 a2)) {
-    const u32 value = static_cast<u32>(static_cast<s32>(static_cast<s8>(a2)));
+// Stores the sign-extended byte fill_byte at a0 when a1 == 1; otherwise tail-calls memset(a0, value, a1). v0 = 1 when stored.
+GT_FUNCTION(0x08C73790u, func_08C73790, Void, (Game &game, Ptr<u8> target, u32 kind, u32 fill_byte)) {
+    const u32 value = static_cast<u32>(static_cast<s32>(static_cast<s8>(fill_byte)));
     if (kind == 1u) {
         *target = value;
         return;

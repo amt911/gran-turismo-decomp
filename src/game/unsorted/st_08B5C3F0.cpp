@@ -155,10 +155,10 @@ GT_FUNCTION(0x08B6065Cu, func_08B6065C, Word, (Game &game, Ptr<Object_08B6065C> 
     return copied;
 }
 
-// Calls 0x08B7BB64(a1, a2) and reduces its signed result to (result >> 30) | (result != 0).
-GT_FUNCTION(0x08B60864u, func_08B60864, Word, (Game &game, u32, Ptr<u8> a1, Ptr<u8> a2)) {
+// Calls 0x08B7BB64(left, right) and reduces its signed result to (result >> 30) | (result != 0).
+GT_FUNCTION(0x08B60864u, func_08B60864, Word, (Game &game, u32, Ptr<u8> left, Ptr<u8> right)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08B7BB64(game, a1, a2);
+    const u32 result = func_08B7BB64(game, left, right);
     return static_cast<u32>(signed_of(result) >> 30) | (result != 0u ? 1u : 0u);
 }
 

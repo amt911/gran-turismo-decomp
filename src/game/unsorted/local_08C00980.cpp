@@ -14,13 +14,13 @@ namespace {
 // Frees every node of the circular list whose sentinel is `self` (the node after the last one is the sentinel
 // again). v0 / v1 are the last release's.
 void clear_circular_list(Game &game, u32 sentinel) {
-    u32 kept_s0 = 0u;
+    u32 saved_next = 0u;
     GT_FRAME(0x10u);
     u32 node = word(game, sentinel);
     if (node == sentinel) return;
     for (;;) {
-        kept_s0 = word(game, node);
-        const u32 next = kept_s0;
+        saved_next = word(game, node);
+        const u32 next = saved_next;
         func_08A5BC54(game, node);
         node = next;
         if (sentinel == next) break;

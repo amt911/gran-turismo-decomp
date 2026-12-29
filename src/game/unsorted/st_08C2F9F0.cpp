@@ -57,8 +57,8 @@ using namespace structured;
 using namespace st_08C2F9F0;
 
 // Destroys every node of the list whose sentinel is the argument.
-GT_FUNCTION(0x08C2F9F0u, func_08C2F9F0, Void, (Game &game, Ptr<Object_08C2F9F0> a0)) {
-    destroy_nodes_445(game.rt, game.ctx, a0);
+GT_FUNCTION(0x08C2F9F0u, func_08C2F9F0, Void, (Game &game, Ptr<Object_08C2F9F0> sentinel)) {
+    destroy_nodes_445(game.rt, game.ctx, sentinel);
 }
 
 // Makes a counted string from the characters [begin, end) and returns its character pointer; an empty range gives the shared

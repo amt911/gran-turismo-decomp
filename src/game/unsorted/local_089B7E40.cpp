@@ -46,13 +46,13 @@ struct Step {
 u32 register_script_object(Game &game, u32 self, u32 frame_bytes, u32 text, const Step *steps, std::size_t count) {
     u32 result = 0u;
     u32 answer = 0u;
-    u32 kept_s1 = 0u;
+    u32 name_method = 0u;
     Frame frame(game, frame_bytes);
     const u32 slot = frame.at(4u);
     answer = word(game, self);
-    kept_s1 = word(game, answer + 0x108u);
+    name_method = word(game, answer + 0x108u);
     func_08B85EB8(game, slot, text, frame.at(1u));
-    call_address(game, kept_s1, {self, slot});
+    call_address(game, name_method, {self, slot});
     drop_string_reference(game, frame, word(game, slot));
     const u32 handle = func_08A76A94(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
@@ -141,7 +141,7 @@ void read_line(Game &game, u32 buffer, u32 size, u32 reader) {
 void collect_flags(Game &game, u32 argument_value, u32 count, u32 holder) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 method_table = 0u;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) < 2) return;
@@ -159,15 +159,15 @@ void collect_flags(Game &game, u32 argument_value, u32 count, u32 holder) {
         u32 index = 0u;
         do {
             if (object == 0u) gt_core_null_object_check(game);
-            kept_v1 = word(game, object);
-            answer = word(game, kept_v1 + 0x84u);
+            method_table = word(game, object);
+            answer = word(game, method_table + 0x84u);
             call_pointer(game, answer, {address_of(scratch_slot), object, index});
             object = scratch_slot;
             if (object == 0u) gt_core_null_object_check(game);
-            kept_v1 = word(game, object);
-            answer_2 = word(game, kept_v1 + 0x3Cu);
+            method_table = word(game, object);
+            answer_2 = word(game, method_table + 0x3Cu);
             const u32 truth = call_pointer(game, answer_2, {object}).v0 != 0u ? 1u : 0u;
-            kept_v1 = flags + index;
+            method_table = flags + index;
             put8(game, flags + index, static_cast<u8>(truth));
             ++index;
             gt_core_holder_destroy(game, &scratch_slot);
@@ -191,7 +191,7 @@ void collect_flags(Game &game, u32 argument_value, u32 count, u32 holder) {
 void read_property_pair(Game &game, u32 out, u32 argument_value, u32 count, u32 holder) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 vtable = 0u;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08A1B3B8_1, local_14, 0x14u);
     if (static_cast<s32>(count) <= 0) return;
@@ -201,14 +201,14 @@ void read_property_pair(Game &game, u32 out, u32 argument_value, u32 count, u32 
     func_08A94DA0(game, &object_slot, holder);
     u32 object = object_slot;
     if (object == 0u) gt_core_null_object_check(game);
-    kept_v1 = word(game, object);
-    answer = word(game, kept_v1 + 0xDCu);
+    vtable = word(game, object);
+    answer = word(game, vtable + 0xDCu);
     const u32 first = call_pointer(game, answer, {object, 0u}).v0;
     object = object_slot;
     local_14.f0 = first;
     if (object == 0u) gt_core_null_object_check(game);
-    kept_v1 = word(game, object);
-    answer_2 = word(game, kept_v1 + 0xD8u);
+    vtable = word(game, object);
+    answer_2 = word(game, vtable + 0xD8u);
     GT_LOCAL(u32, text_slot, 8u);
     const u32 second = call_pointer(game, answer_2, {object}).v0;
     local_14.f4 = second;

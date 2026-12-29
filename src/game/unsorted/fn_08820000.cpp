@@ -73,11 +73,11 @@ GT_FUNCTION(0x08820794u, func_08820794, Void, (Game &game, u32 result, u32 level
     gt_core_holder_destroy(game, &list);
 }
 
-GT_FUNCTION(0x08820A54u, func_08820A54, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08820A54u, func_08820A54, Void, (Game &game, u32 event_callback)) {
     {
         GT_FRAME(0x10u);
         {
-            u32 value = a0;
+            u32 value = event_callback;
             gt_libc_page_heap_heap_lock(game, &g_08CE2AE0);
             if (value != 0u) gt_core_object_retain_weak(game, value);
             const u32 old = g_08CE2ADC;
@@ -88,11 +88,11 @@ GT_FUNCTION(0x08820A54u, func_08820A54, Void, (Game &game, u32 a0)) {
     gt_libc_page_heap_heap_unlock(game, &g_08CE2AE0);
 }
 
-GT_FUNCTION(0x08820B68u, func_08820B68, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08820B68u, func_08820B68, Word, (Game &game, u32 event_callback)) {
     {
         GT_FRAME(0x10u);
         {
-            u32 value = a0;
+            u32 value = event_callback;
             gt_libc_page_heap_heap_lock(game, &g_08CE2AE0);
             if (value != 0u) gt_core_object_retain_weak(game, value);
             const u32 old = g_08CE2AD8;

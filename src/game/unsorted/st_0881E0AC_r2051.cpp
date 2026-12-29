@@ -23,9 +23,9 @@ using namespace structured;
 
 // Counts the cells of the table's rows (second argument: result array or 0) that pass the two name filters (third and
 // fourth arguments); with a result, an entry is made for each such cell and the array of them is assigned to it.
-GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> table, u32 result, u32 want_named_word, u32 a3)) {
+GT_FUNCTION(0x0881F5CCu, func_0881F5CC, Word, (Game &game, Ptr<Object_0881F5CC> table, u32 result, u32 want_named_word, u32 exclude_named_word)) {
     const u32 want_named = want_named_word & 0xFFu;
-    const bool exclude_named = (a3 & 0xFFu) != 0u;
+    const bool exclude_named = (exclude_named_word & 0xFFu) != 0u;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, filler, 0u);

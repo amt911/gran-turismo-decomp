@@ -28,10 +28,10 @@ using namespace structured;
 // 0x08878D44 (a0 = an object): 0x08AB85F0(frame); the frame's value (0x08AB856C) goes to 0x088755B4(object, value) and the next one
 // (0x08AB856C again) to 0x088756F0(object, 0x08CA008C, value); a non-null result is passed through 0x0886A9A0(result, 2) and, when
 // that is non-null too, 0x08885288(second, first); the frame string is released like a shared string.
-GT_FUNCTION(0x08878D44u, func_08878D44, Void, (Game &game, Ptr<Object_088756F0> object, u32 a1)) {
+GT_FUNCTION(0x08878D44u, func_08878D44, Void, (Game &game, Ptr<Object_088756F0> object, u32 source_text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
-    func_08AB85F0(game, &local_4, a1);
+    func_08AB85F0(game, &local_4, source_text);
     const Ptr<u8> first_value = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&local_4));
     const u32 target = func_088755B4(game, object, first_value);
     const Ptr<u8> second_value = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&local_4));
@@ -73,10 +73,10 @@ GT_FUNCTION(0x08879A10u, func_08879A10, Void, (Game &game, Ptr<Object_088756F0> 
 }
 
 // Registers the object a list entry names when its name matches one of three.
-GT_FUNCTION(0x08879A18u, func_08879A18, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
+GT_FUNCTION(0x08879A18u, func_08879A18, Void, (Game &game, Ptr<Object_088756F0> self, u32 source_text)) {
     GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
-    func_08AB85F0(game, sp + 4u, a1);
+    func_08AB85F0(game, sp + 4u, source_text);
     const Ptr<u8> key = func_08AB856C(game, sp + 4u);
     if (static_cast<s32>(word(game, sp + 0xCu)) > 0) {
         const u32 item = func_088756F0(game, self, 0u, key);
@@ -195,11 +195,11 @@ GT_FUNCTION(0x0887ACD0u, func_0887ACD0, Void, (Game &game, Ptr<Object_08869D28_1
     put(game, inner + 8u, value);
 }
 
-// Address (or, for a2 zero, the word) of a field of the 56-byte entry a1.
-GT_FUNCTION(0x0887ACDCu, func_0887ACDC, Word, (Game &game, Ptr<Object_0887AA74> a0, u32 index, u32 a2)) {
-    const Ptr<Object_0887ACDC_entry> entry = a0 + ((index << 6u) - (index << 3u)) + 0x20u;
+// Address (or, for want_address zero, the word) of a field of the 56-byte entry a1.
+GT_FUNCTION(0x0887ACDCu, func_0887ACDC, Word, (Game &game, Ptr<Object_0887AA74> table, u32 index, u32 want_address)) {
+    const Ptr<Object_0887ACDC_entry> entry = table + ((index << 6u) - (index << 3u)) + 0x20u;
     u32 result = entry + 0x28u;
-    if ((a2 & 0xFFu) == 0u) result = entry->f1C;
+    if ((want_address & 0xFFu) == 0u) result = entry->f1C;
     return result;
 }
 

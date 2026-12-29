@@ -280,12 +280,12 @@ GT_FUNCTION(0x08A14980u, func_08A14980, Word, (Game &game, Ptr<Object_08808D54> 
 
 // When the level in count is positive: builds a string from the object referenced by a3 (virtual +0xC) and passes it to
 // 0x08A142B8 on the object that 0x08A14610 returns in a holder.
-GT_FUNCTION(0x08A1503Cu, MMenuGameObjectManager_setProjectRoot, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08A1503C_3> reference)) {
+GT_FUNCTION(0x08A1503Cu, MMenuGameObjectManager_setProjectRoot, Void, (Game &game, u32, u32 object_reference, u32 count, Ptr<Object_08A1503C_3> reference)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, holder, 8u);
     GT_LOCAL(Object_08A142B8_1, text, 4u);
     if (signed_of(count) <= 0) return;
-    func_08A14610(game, address_of(holder), a1);
+    func_08A14610(game, address_of(holder), object_reference);
     const Ptr<Object_08A142B8> target = holder;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 source = reference->f0;

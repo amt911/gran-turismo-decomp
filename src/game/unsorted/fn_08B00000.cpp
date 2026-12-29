@@ -54,8 +54,8 @@ GT_FUNCTION(0x08B00764u, func_08B00764, Word, (Game &game, Ptr<Object_08AFD524> 
 // func_08B00DF0(element, list): unless the element's flag 4 (+0xE2) is set, walks the chain of
 // 8-byte nodes from the element's first index (+0xEC; the nodes at list->+0x44, each with the next
 // index at +6, negative to end) clearing bit 0 of every node.
-GT_FUNCTION(0x08B00DF0u, func_08B00DF0, Void, (Game &game, Ptr<Object_08B00DF0> element, Ptr<Object_08AFD994_1> a1)) {
-    const Ptr<Object_089AFA10_2> nodes_at = a1 + 0x44u;
+GT_FUNCTION(0x08B00DF0u, func_08B00DF0, Void, (Game &game, Ptr<Object_08B00DF0> element, Ptr<Object_08AFD994_1> list)) {
+    const Ptr<Object_089AFA10_2> nodes_at = list + 0x44u;
     auto index = s32(element->fEC);
     if (index < 0 || (element->fE2 & 4u) != 0u) return;
     Ptr<Object_08B01070> node = nodes_at->f0 + static_cast<u32>(index) * 8u;
@@ -177,13 +177,13 @@ GT_FUNCTION(0x08B0157Cu, func_08B0157C, Void, (Game &game, Ptr<Object_08AFD994_1
     if (bits(self->f60.f4C) != found) func_08C47150(game, self + 0xA8u, found);
 }
 
-// 0x08B0162C: appends a1 to the queue at a0+0x38. When its word at +4 equals the one at +8 (and after the same check
+// 0x08B0162C: appends a1 to the queue at owner+0x38. When its word at +4 equals the one at +8 (and after the same check
 // for a null +4, which stores 4) 0x08C47468(queue, +4 word, &a1, queue) grows it; otherwise the word at +4 is written
 // and the pointer advanced by 4. v0 is the queue's word at +8 (the grow call's result on that path).
-GT_FUNCTION(0x08B0162Cu, func_08B0162C, Void, (Game &game, Ptr<Object_08AFD994_1> a0, u32 value)) {
+GT_FUNCTION(0x08B0162Cu, func_08B0162C, Void, (Game &game, Ptr<Object_08AFD994_1> owner, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_089AFA10_2> queue = a0 + 0x38u;
+    const Ptr<Object_089AFA10_2> queue = owner + 0x38u;
     local_0 = value;
     const Ptr<Object_08C47468_1> begin = pointer_cast<Object_08C47468_1>(queue->f4);
     const u32 capacity = queue->f8;
@@ -609,8 +609,8 @@ GT_FUNCTION(0x08B03A24u, func_08B03A24, Word, (Game &game, Ptr<Object_08B03A24> 
 }
 
 // func_08B03A2C(this, v): the byte +0xC4 of the object +0x0 = v.
-GT_FUNCTION(0x08B03A2Cu, func_08B03A2C, Void, (Game &game, Ptr<Object_0887ACD0_1> self, u32 a1)) {
-    put8(game, self->f0 + 196u, a1 & 255u);
+GT_FUNCTION(0x08B03A2Cu, func_08B03A2C, Void, (Game &game, Ptr<Object_0887ACD0_1> self, u32 byte_value)) {
+    put8(game, self->f0 + 196u, byte_value & 255u);
 }
 
 GT_FUNCTION(0x08B03A38u, func_08B03A38, Word, (Game &game, Ptr<Object_08B03A38> self, Ptr<Object_08B01680_1> value)) {

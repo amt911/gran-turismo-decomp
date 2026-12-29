@@ -45,9 +45,9 @@ GT_FUNCTION(0x08838DA0u, func_08838DA0, Word, (Game &game)) {
     return func_08838D64(game);
 }
 
-GT_FUNCTION(0x08838DA8u, func_08838DA8, Word, (Game &game, Ptr<Object_08838DA8> object, Ptr<Object_08838DA8_1> a1)) {
+GT_FUNCTION(0x08838DA8u, func_08838DA8, Word, (Game &game, Ptr<Object_08838DA8> object, Ptr<Object_08838DA8_1> text)) {
     GT_FRAME(0x10u);
-    return func_08931E54(game, object, a1);
+    return func_08931E54(game, object, text);
 }
 
 GT_FUNCTION(0x08838DC4u, func_08838DC4, Word, (Game &game, Ptr<Object_08838DC4> self)) {
@@ -66,10 +66,10 @@ GT_FUNCTION(0x08838DCCu, func_08838DCC, Word, (Game &game, u32 phase, u32 priori
 }
 
 // Batch 158: more members of the load_then_call family (tools.family_rows), verified by synthetic cases.
-GT_FUNCTION(0x08838E28u, func_08838E28, Word, (Game &game, Ptr<Object_08838DC4> self, Ptr<Object_08838DA8_1> a1)) {
+GT_FUNCTION(0x08838E28u, func_08838E28, Word, (Game &game, Ptr<Object_08838DC4> self, Ptr<Object_08838DA8_1> text)) {
     const Ptr<Object_08838DA8> object = self->f14;
     GT_FRAME(0x10u);
-    return func_08838DA8(game, object, a1);
+    return func_08838DA8(game, object, text);
 }
 
 GT_FUNCTION(0x08838E44u, func_08838E44, Word, (Game &game, Ptr<Object_08838E44> self)) {
@@ -197,8 +197,8 @@ GT_FUNCTION(0x08839A44u, MRaceSpec_getShuffleParams, Word, (Game &game, u32 resu
 }
 
 // Appends a text for a key when the count is positive: from the object's own value or a looked-up one.
-GT_FUNCTION(0x08839FDCu, MRaceSpec_initialize, Void, (Game &game, u32 out, u32 key, u32 a2, Ptr<Object_08839FDC_3> args)) {
-    const s32 count = s32(a2);
+GT_FUNCTION(0x08839FDCu, MRaceSpec_initialize, Void, (Game &game, u32 out, u32 key, u32 count_value, Ptr<Object_08839FDC_3> args)) {
+    const s32 count = s32(count_value);
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);

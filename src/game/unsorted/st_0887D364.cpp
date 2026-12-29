@@ -121,13 +121,13 @@ GT_FUNCTION(0x0887E908u, func_0887E908, Void, (Game &game, Ptr<Object_0887E8F0> 
 }
 
 // Calls 0x0887C5A4(self+0x64), then tail-calls 0x0888119C(word(self+0x70)) with the float scale f12 as its float argument.
-GT_FUNCTION(0x0887E978u, func_0887E978, Word, (Game &game, Ptr<Object_0887E8F0> self, float f0)) {
+GT_FUNCTION(0x0887E978u, func_0887E978, Word, (Game &game, Ptr<Object_0887E8F0> self, float scale)) {
     {
         GT_FRAME(0x20u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         func_0887C5A4(game, address_of(self->f64));
     }
-    return func_0888119C(game, self->f70, f0);
+    return func_0888119C(game, self->f70, scale);
 }
 
 // Sets the vtable 0x08CC10C8 at object, calls 0x0886AA0C(object, 2), releases the handle at object+0x74 with (handle, object+0x70) and clears both,

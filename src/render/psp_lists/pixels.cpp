@@ -66,9 +66,9 @@ void append(u32 first, u32 second) {
 // PspLists_sin_cos(f12 = angle, s_out, c_out): the angle times 0x3C360B61 (2 / pi) reduced by a multiple of 4 (vf2iz of a
 // quarter, times 4) and turned into sin and cos by vrot.p [S, C]; S000 to s_out, S001 to c_out.
 GT_FUNCTION(0x08B580F0u, PspLists_sin_cos, Void, (Game &game, u32 sine, u32 cosine, float angle)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = std::bit_cast<u32>(angle);
-    vfpu::move_to(game.ctx, kept_v1, 0x00u);
+    u32 angle_bits = 0u;
+    angle_bits = std::bit_cast<u32>(angle);
+    vfpu::move_to(game.ctx, angle_bits, 0x00u);
     vfpu::move_to(game.ctx, 0x3C360B61u, 0x20u);
     vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x40u, 0x00u, 0x20u, 1u);  // vmul.s S002, S000, S001
     vfpu::load_half(game.ctx, 0x00u, 0x3400u);                                // vfim.s S000, 0.25
@@ -118,28 +118,28 @@ GT_FUNCTION(0x08B581F4u, PspLists_set_clear_colour, Void, (Game &game, float red
     render_state->clear_colour = answer;
 }
 
-// PspLists_clear(mask = a0): pushes a six-word command block on the graphics display list (state = 0x08D6CE00, list pointer state[0x5C], the block pointer state[0x60] moves down 0x18). func_08B59118(state, 0x3C) is called first. t7 = 0 and t8 = 1; mask & 2: t7 = state[0xA4] with its top byte cleared and t8 = 0x101; mask & 0x10: t8 |= 0x200, t7 |= state[0xDC] << 24;
-// mask & 4: t8 |= 0x400 and s0 = trunc(state[0xC4] * state[0xC8]) & 0xFFFF (when the product is >= the float at 0x08CB61D4 the constant is subtracted first and bit 31 is set in the integer: the unsigned conversion), otherwise s0 = 0.
-// The block at a0 = state[0x60] - 0x18 gets halfwords 0 at +4 / +6 and s0 at +8, and the block at a2 = state[0x60] - 0xC halfwords state[0xB0] / state[0xB2] / s0 at +4 / +6 / +8; t7 is stored at a0[0] and a2[0]. The list gets 0xD3000000 | t8 & 0xFFFFFF, 0x10000000 | (a0 >> 24) << 16, 0x01000000 | a0 & 0xFFFFFF, 0x1280011C, 0x04060002, 0xD3000000 and the pointer moves on 0x18; v0 = the old list pointer.
+// PspLists_clear(mask = top_left_vertex): pushes a six-word command block on the graphics display list (state = 0x08D6CE00, list pointer state[0x5C], the block pointer state[0x60] moves down 0x18). func_08B59118(state, 0x3C) is called first. clear_colour = 0 and clear_flags = 1; mask & 2: clear_colour = state[0xA4] with its top byte cleared and clear_flags = 0x101; mask & 0x10: clear_flags |= 0x200, clear_colour |= state[0xDC] << 24;
+// mask & 4: clear_flags |= 0x400 and depth_value = trunc(state[0xC4] * state[0xC8]) & 0xFFFF (when the product is >= the float at 0x08CB61D4 the constant is subtracted first and bit 31 is set in the integer: the unsigned conversion), otherwise depth_value = 0.
+// The block at top_left_vertex = state[0x60] - 0x18 gets halfwords 0 at +4 / +6 and depth_value at +8, and the block at bottom_right_vertex = state[0x60] - 0xC halfwords state[0xB0] / state[0xB2] / depth_value at +4 / +6 / +8; clear_colour is stored at top_left_vertex[0] and bottom_right_vertex[0]. The list gets 0xD3000000 | clear_flags & 0xFFFFFF, 0x10000000 | (top_left_vertex >> 24) << 16, 0x01000000 | top_left_vertex & 0xFFFFFF, 0x1280011C, 0x04060002, 0xD3000000 and the pointer moves on 0x18; v0 = the old list pointer.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (limit <= product) {`.
 GT_FUNCTION(0x08B58218u, PspLists_clear, Word, (Game &game, u32 what)) {
     GT_FRAME(0x10u);
     func_08B59118(game, &render_state, Pending::ScreenOffset | Pending::Scissor | Pending::ScreenScale | Pending::DepthRange);
-    u32 t7 = 0u;
-    u32 t8 = 1u;
+    u32 clear_colour = 0u;
+    u32 clear_flags = 1u;
     if ((what & 2u) != 0u) {
-        t7 = render_state->clear_colour & 0x00FFFFFFu;
-        t8 = 0x101u;
+        clear_colour = render_state->clear_colour & 0x00FFFFFFu;
+        clear_flags = 0x101u;
     }
     if ((what & 0x10u) != 0u) {
-        t8 |= 0x200u;
-        t7 |= render_state->clear_stencil << 24;
+        clear_flags |= 0x200u;
+        clear_colour |= render_state->clear_stencil << 24;
     }
-    u32 s0 = 0u;
+    u32 depth_value = 0u;
     if ((what & 4u) != 0u) {
         float product = hot::psp_mul(render_state->clear_depth, render_state->depth_units);
         const float limit = g_08CB61D4;
-        t8 |= 0x400u;
+        clear_flags |= 0x400u;
         u32 converted;
         if (limit <= product) {
             product = product - limit;
@@ -147,26 +147,26 @@ GT_FUNCTION(0x08B58218u, PspLists_clear, Word, (Game &game, u32 what)) {
         } else {
             converted = truncated_word(product);
         }
-        s0 = converted & 0xFFFFu;
+        depth_value = converted & 0xFFFFu;
     }
     const u32 third = render_state->vertices_top;
     const u32 half_b0 = render_state->picture_width;
     const u32 half_b2 = render_state->picture_height;
-    const Ptr<Object_08B58218_a0> a0 = third - 0x18u;
-    const Ptr<Object_08B58218_a2> a2 = third - 0xCu;
-    render_state->vertices_top = a0;
-    a0->f4 = 0u;
-    a0->f6 = 0u;
-    a0->f8 = s0;
-    put(game, third - 0xCu, t7);
-    a2->f4 = half_b0;
-    a2->f6 = half_b2;
-    a2->f8 = s0;
-    put(game, third - 0x18u, t7);
+    const Ptr<Object_08B58218_a0> top_left_vertex = third - 0x18u;
+    const Ptr<Object_08B58218_a2> bottom_right_vertex = third - 0xCu;
+    render_state->vertices_top = top_left_vertex;
+    top_left_vertex->f4 = 0u;
+    top_left_vertex->f6 = 0u;
+    top_left_vertex->f8 = depth_value;
+    put(game, third - 0xCu, clear_colour);
+    bottom_right_vertex->f4 = half_b0;
+    bottom_right_vertex->f6 = half_b2;
+    bottom_right_vertex->f8 = depth_value;
+    put(game, third - 0x18u, clear_colour);
     const Ptr<render::List> list = render_state->list;
-    list->word[0] = render::command(Command::Clear, t8);
-    list->word[1] = render::base_of(a0);
-    list->word[2] = render::command(Command::Vertices, a0);
+    list->word[0] = render::command(Command::Clear, clear_flags);
+    list->word[1] = render::base_of(top_left_vertex);
+    list->word[2] = render::command(Command::Vertices, top_left_vertex);
     list->word[3] = render::command(Command::VertexFormat, 0x80011Cu);
     list->word[4] = render::draw(6u, 2u);
     list->word[5] = render::command(Command::Clear);
@@ -187,9 +187,9 @@ GT_FUNCTION(0x08B583D0u, PspLists_set_stencil_test, Void, (Game &game, u32 compa
 }
 
 // func_08B583FC(r, g, b): state +0x108 = b << 16 | g << 8 | r; bit 11 of the flags only when +0xFC is 778.
-GT_FUNCTION(0x08B583FCu, func_08B583FC, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B583FCu, func_08B583FC, Void, (Game &game, u32 red, u32 green, u32 blue)) {
     u32 answer = 0u;
-    const u32 colour = ((a2 & 0xFFu) << 16) | ((a1 & 0xFFu) << 8) | (a0 & 0xFFu);
+    const u32 colour = ((blue & 0xFFu) << 16) | ((green & 0xFFu) << 8) | (red & 0xFFu);
     const u32 mode = render_state->blend_target;
     render_state->blend_colour_b = colour;
     if (mode == 778u) {
@@ -208,14 +208,14 @@ GT_FUNCTION(0x08B58444u, PspLists_set_blend_factors, Void, (Game &game, u32 sour
 
 // Calls func_08B57E40 and stores its answer at the state block (+0x108 and +0x104). When the state's word at +0xF8 or
 // +0xFC is 0x30A, the flag word at +0x6C gains bit 0x800; the answer is that flag word, else the +0xFC word.
-GT_FUNCTION(0x08B58464u, func_08B58464, Word, (Game &game, float f0, float f1, float f2, float f3)) {
+GT_FUNCTION(0x08B58464u, func_08B58464, Word, (Game &game, float red, float green, float blue, float alpha)) {
     GT_FRAME(0x10u);
-    const u32 answer = func_08B57E40(game, f0, f1, f2, f3);
+    const u32 answer = func_08B57E40(game, red, green, blue, alpha);
     render_state->blend_colour_b = answer;
     render_state->blend_colour_a = answer;
-    const u32 f8 = render_state->blend_source;
+    const u32 source_factor = render_state->blend_source;
     const u32 fc = render_state->blend_target;
-    if (f8 == 0x30Au || fc == 0x30Au) {
+    if (source_factor == 0x30Au || fc == 0x30Au) {
         const u32 flags = render_state->pending | Pending::Blend;
         render_state->pending = flags;
         return flags;
@@ -239,10 +239,10 @@ GT_FUNCTION(0x08B584D0u, PspLists_set_blend, Void, (Game &game, u32 operation, u
     render_state->blend_target = target;
 }
 
-// Leaf: packs the low bytes of a0, a1, a2 into the word at 0x08D6CE00+0x104 (a2:a1:a0); if the word at +0xF8 is 0x30A, sets 0x800 in the word at +0x6C. v0 is 0x30A, or the new +0x6C word when set.
-GT_FUNCTION(0x08B584F4u, func_08B584F4, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+// Leaf: packs the low bytes of red, green, blue into the word at 0x08D6CE00+0x104 (blue:green:red); if the word at +0xF8 is 0x30A, sets 0x800 in the word at +0x6C. v0 is 0x30A, or the new +0x6C word when set.
+GT_FUNCTION(0x08B584F4u, func_08B584F4, Void, (Game &game, u32 red, u32 green, u32 blue)) {
     const Ptr<render::State> base = &render_state;
-    const u32 packed = ((a2 & 0xFFu) << 16) | ((a1 & 0xFFu) << 8) | (a0 & 0xFFu);
+    const u32 packed = ((blue & 0xFFu) << 16) | ((green & 0xFFu) << 8) | (red & 0xFFu);
     const u32 state = base->blend_source;
     base->blend_colour_a = packed;
     if (state != 0x30Au) return;
@@ -498,19 +498,19 @@ GT_FUNCTION(0x08B589A0u, func_08B589A0, Void, (Game &game, Ptr<render::State> se
     const u32 y = u32(self->screen_offset_y) + (sext(self->view_y, 16) << 4);
     const float fx = static_cast<float>(static_cast<s32>(x));
     const float fy = static_cast<float>(static_cast<s32>(y));
-    const float k0 = g_08CB61E0;
-    const float k1 = g_08CB61E4;
-    const float k2 = g_08CB61E8;
-    const float k3 = g_08CB61EC;
+    const float position_scale = g_08CB61E0;
+    const float half_scale = g_08CB61E4;
+    const float height_scale = g_08CB61E8;
+    const float flat_scale_factor = g_08CB61EC;
     const u32 flags = self->pending | render::Pending::Scissor | render::Pending::ScreenScale;
-    const float f110 = hot::psp_mul(f134, k1);
+    const float f110 = hot::psp_mul(f134, half_scale);
     self->pending = flags;
-    self->screen_scale_y = hot::psp_mul(f136, k2);
-    self->screen_centre_x = hot::psp_mul(fx, k0) + f110;
-    self->screen_centre_y = hot::psp_mul(fy, k0) + hot::psp_mul(f136, k1);
-    self->flat_scale.y = k3;
+    self->screen_scale_y = hot::psp_mul(f136, height_scale);
+    self->screen_centre_x = hot::psp_mul(fx, position_scale) + f110;
+    self->screen_centre_y = hot::psp_mul(fy, position_scale) + hot::psp_mul(f136, half_scale);
+    self->flat_scale.y = flat_scale_factor;
     self->screen_scale_x = f110;
-    self->flat_scale.x = k3;
+    self->flat_scale.x = flat_scale_factor;
     bits(self->flat_offset.x) = 0u;
     bits(self->flat_offset.y) = 0u;
 }

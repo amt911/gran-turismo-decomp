@@ -393,9 +393,9 @@ GT_FUNCTION(0x08BF59C4u, func_08BF59C4, Word, (Game &game, Ptr<Object_08BF59C4> 
     return (self->f138 >> 3) & 1u;
 }
 
-// Sets flag bit 3 of the word at +0x138 from a1.
-GT_FUNCTION(0x08BF59D0u, func_08BF59D0, Word, (Game &game, Ptr<Object_08BF59D0> self, u32 a1)) {
-    const u32 flags = (self->f138 & ~(1u << 3u)) | ((a1 & 1u) << 3u);
+// Sets flag bit 3 of the word at +0x138 from enabled.
+GT_FUNCTION(0x08BF59D0u, func_08BF59D0, Word, (Game &game, Ptr<Object_08BF59D0> self, u32 enabled)) {
+    const u32 flags = (self->f138 & ~(1u << 3u)) | ((enabled & 1u) << 3u);
     self->f138 = flags;
     return flags;
 }
@@ -407,8 +407,8 @@ GT_FUNCTION(0x08BF59E4u, func_08BF59E4, Word, (Game &game, Ptr<Object_08BF59E4> 
 }
 
 // func_08BFD1D0 with other constants:
-GT_FUNCTION(0x08BF59F0u, func_08BF59F0, Word, (Game &game, Ptr<Object_08BF59F0> self, u32 a1)) {
-    const u32 bit = a1 & 1u;
+GT_FUNCTION(0x08BF59F0u, func_08BF59F0, Word, (Game &game, Ptr<Object_08BF59F0> self, u32 flag)) {
+    const u32 bit = flag & 1u;
     const u32 value = (self->f138 & ~(1u << 4)) | (bit << 4);
     self->f138 = value;
     return value;
@@ -420,9 +420,9 @@ GT_FUNCTION(0x08BF5A04u, func_08BF5A04, Word, (Game &game, Ptr<Object_08BF5A04> 
     return (flags >> 5u) & 0x1u;
 }
 
-// Sets flag bit 5 of the word at +0x138 from a1.
-GT_FUNCTION(0x08BF5A10u, func_08BF5A10, Word, (Game &game, Ptr<Object_08BF5A10> self, u32 a1)) {
-    const u32 flags = (self->f138 & ~(1u << 5u)) | ((a1 & 1u) << 5u);
+// Sets flag bit 5 of the word at +0x138 from enabled.
+GT_FUNCTION(0x08BF5A10u, func_08BF5A10, Word, (Game &game, Ptr<Object_08BF5A10> self, u32 enabled)) {
+    const u32 flags = (self->f138 & ~(1u << 5u)) | ((enabled & 1u) << 5u);
     self->f138 = flags;
     return flags;
 }
@@ -433,9 +433,9 @@ GT_FUNCTION(0x08BF5A24u, func_08BF5A24, Word, (Game &game, Ptr<Object_08BF5A24> 
     return (flags >> 6u) & 0x1u;
 }
 
-// Sets flag bit 6 of the word at +0x138 from a1.
-GT_FUNCTION(0x08BF5A30u, func_08BF5A30, Word, (Game &game, Ptr<Object_08BF5A30> self, u32 a1)) {
-    const u32 flags = (self->f138 & ~(1u << 6u)) | ((a1 & 1u) << 6u);
+// Sets flag bit 6 of the word at +0x138 from enabled.
+GT_FUNCTION(0x08BF5A30u, func_08BF5A30, Word, (Game &game, Ptr<Object_08BF5A30> self, u32 enabled)) {
+    const u32 flags = (self->f138 & ~(1u << 6u)) | ((enabled & 1u) << 6u);
     self->f138 = flags;
     return flags;
 }
@@ -446,9 +446,9 @@ GT_FUNCTION(0x08BF5A44u, func_08BF5A44, Word, (Game &game, Ptr<Object_08BF5A44> 
     return (flags >> 7u) & 0x1u;
 }
 
-// Sets flag bit 7 of the word at +0x138 from a1.
-GT_FUNCTION(0x08BF5A50u, func_08BF5A50, Word, (Game &game, Ptr<Object_08BF5A50> self, u32 a1)) {
-    const u32 flags = (self->f138 & ~(1u << 7u)) | ((a1 & 1u) << 7u);
+// Sets flag bit 7 of the word at +0x138 from enabled.
+GT_FUNCTION(0x08BF5A50u, func_08BF5A50, Word, (Game &game, Ptr<Object_08BF5A50> self, u32 enabled)) {
+    const u32 flags = (self->f138 & ~(1u << 7u)) | ((enabled & 1u) << 7u);
     self->f138 = flags;
     return flags;
 }
@@ -472,8 +472,8 @@ GT_FUNCTION(0x08BF5A7Cu, func_08BF5A7C, Word, (Game &game, Ptr<Object_08BF5A7C> 
 }
 
 // func_08A4CF58 with other constants:
-GT_FUNCTION(0x08BF5A88u, func_08BF5A88, Word, (Game &game, Ptr<Object_08BF5A88> self, u32 a1)) {
-    const u32 bit = a1 & 1u;
+GT_FUNCTION(0x08BF5A88u, func_08BF5A88, Word, (Game &game, Ptr<Object_08BF5A88> self, u32 flag)) {
+    const u32 bit = flag & 1u;
     const u32 value = (self->f138 & ~(1u << 8)) | (bit << 8);
     self->f138 = value;
     return value;
@@ -770,9 +770,9 @@ GT_FUNCTION(0x08BF7C08u, func_08BF7C08, Void, (Game &game, u32 self, Ptr<Object_
 }
 
 // func_08BF7C30(o, x) -> o: func_08A76AAC(o, &x).
-GT_FUNCTION(0x08BF7C30u, func_08BF7C30, Void, (Game &game, u32 o, u32 a1)) {
+GT_FUNCTION(0x08BF7C30u, func_08BF7C30, Void, (Game &game, u32 o, u32 value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a1);
+    put(game, frame.at(0u), value);
     (void)func_08A76AAC(game, o, frame.at(0u));
 }
 

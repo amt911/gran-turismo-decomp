@@ -52,10 +52,10 @@ using namespace st_089EBB1C;
 
 // Mode 0: `make` builds a string from the object of a new holder and `destination` takes it. Mode 1: `store` gets that object
 // and a string made from `text`. Any other mode does nothing and returns 1.
-static u32 access_property_353(Game &game, u32 a0, u32 source, u32 a2, u32 a3, u32 make, u32 store) {
-    const u32 destination = a0;
-    const u32 mode = a2;
-    const u32 text = a3;
+static u32 access_property_353(Game &game, u32 result_holder, u32 source, u32 access_mode, u32 input_text, u32 make, u32 store) {
+    const u32 destination = result_holder;
+    const u32 mode = access_mode;
+    const u32 text = input_text;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, built, 0u);
     GT_LOCAL(u32, holder, 4u);

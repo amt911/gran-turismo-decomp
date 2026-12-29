@@ -57,10 +57,10 @@ using namespace structured;
 using namespace st_0886B344;
 
 // Copies the two words at argument 1 to +0x74 and +0x78 of the object held at argument 0 + 4.
-GT_FUNCTION(0x0886B344u, func_0886B344, Void, (Game &game, Ptr<Object_0886B344> self, Ptr<Object_0886924C_1> a1)) {
+GT_FUNCTION(0x0886B344u, func_0886B344, Void, (Game &game, Ptr<Object_0886B344> self, Ptr<Object_0886924C_1> source)) {
     const Ptr<Object_0886B344_object> object = self->f4;
-    const u32 second = a1->f4;
-    const u32 first = a1->f0;
+    const u32 second = source->f4;
+    const u32 first = source->f0;
     object->f78 = second;
     object->f74 = first;
 }
@@ -98,9 +98,9 @@ GT_FUNCTION(0x0886B7DCu, func_0886B7DC, Word, (Game &game)) {
 }
 
 // Returns the word that 0x08B1FE38 points at for the object held at argument 0 + 4.
-GT_FUNCTION(0x0886BC5Cu, func_0886BC5C, Word, (Game &game, Ptr<Object_0886BC5C> self, u32 a1)) {
+GT_FUNCTION(0x0886BC5Cu, func_0886BC5C, Word, (Game &game, Ptr<Object_0886BC5C> self, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0886BC5C_result_v2> result = func_08B1FE38(game, self->f4, a1);
+    const Ptr<Object_0886BC5C_result_v2> result = func_08B1FE38(game, self->f4, index);
     return result->f0;
 }
 

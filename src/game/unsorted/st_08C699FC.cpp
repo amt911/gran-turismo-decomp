@@ -88,7 +88,7 @@ using namespace st_08C699FC;
 
 // num_get<char>::_M_extract_int<long>: a1/a2 point to the begin/end input iterators, a3 is the ios_base, t0 the iostate, t1 the
 // value to store. Parses sign, base prefix, digits and thousands grouping; returns the advanced begin iterator in v0/v1.
-GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C699FC_1> first, Ptr<Object_08C699FC_2> last, Ptr<Object_08C699FC_3> io, u32 value, u32 a5)) {
+GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C699FC_1> first, Ptr<Object_08C699FC_2> last, Ptr<Object_08C699FC_3> io, u32 value, u32 number_output)) {
     GT_FRAME(0x90u);
     // Most of the locals live in the frame: the original reads them again after its calls.
     const u32 grouping = frame.at(4u);  // the string of group lengths that were found
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C5
     const u32 state_slot = frame.at(0x3Cu);
     const u32 output_slot = frame.at(0x40u);
     end_slot[11] = value;
-    end_slot[12] = a5;
+    end_slot[12] = number_output;
     Iterator_zr916 end{last->f0, last->f4};
     Iterator_zr916 beg{first->f0, first->f4};
     const auto add_state = [&](u32 bit) {

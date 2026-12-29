@@ -324,9 +324,9 @@ GT_FUNCTION(0x08B249D8u, func_08B249D8, Word, (Game &game, Ptr<Object_08B249A4> 
     return second;
 }
 
-GT_FUNCTION(0x08B24A0Cu, func_08B24A0C, Word, (Game &game, Ptr<u32> a0)) {
+GT_FUNCTION(0x08B24A0Cu, func_08B24A0C, Word, (Game &game, Ptr<u32> object)) {
     constexpr u32 kVtable9620 = methods_08CD9620;
-    *a0 = kVtable9620;
+    *object = kVtable9620;
     return kVtable9620;
 }
 
@@ -377,9 +377,9 @@ GT_FUNCTION(0x08B24A8Cu, func_08B24A8C, Void, (Game &game, Ptr<Object_08B242AC> 
 
 // func_08B24AB8(ring, n) -> the address of the item n past the read position (wrapping): items of +0x14
 // bytes at +0x10, read position +0x8, capacity +0x18.
-GT_FUNCTION(0x08B24AB8u, func_08B24AB8, Word, (Game &game, Ptr<Object_08B242AC> ring, u32 a1)) {
+GT_FUNCTION(0x08B24AB8u, func_08B24AB8, Word, (Game &game, Ptr<Object_08B242AC> ring, u32 offset)) {
     const u32 capacity = ring->f18;
-    u32 position = ring->f8 + a1;
+    u32 position = ring->f8 + offset;
     if (position >= capacity) position -= capacity;
     return ring->f10 + position * ring->f14;
 }
@@ -491,12 +491,12 @@ GT_FUNCTION(0x08B26B0Cu, func_08B26B0C, Word, (Game &game, Ptr<Object_08B24D3C> 
 
 // func_08B26B74(this, n, x, flag): func_08B26A80(this), vtable 0x08CD9648, byte +0x28 = flag, func_08B26B28(this, x, -1), +0x1C =
 // n - 1, +0x24 = this + 0x2A, +0x14 = +0x18 = n, +0x10 = 0, then func_08B25968(this) (tail call).
-GT_FUNCTION(0x08B26B74u, func_08B26B74, Void, (Game &game, Ptr<Object_08B24DA4> self, u32 n, u32 x, u32 a3)) {
+GT_FUNCTION(0x08B26B74u, func_08B26B74, Void, (Game &game, Ptr<Object_08B24DA4> self, u32 n, u32 x, u32 flag)) {
     {
         GT_FRAME(0x20u);
         (void)func_08B26A80(game, pointer_cast<Object_08B24D3C>(self));
         self->f0 = methods_08CD9648;
-        self->f28 = a3 & 255u;
+        self->f28 = flag & 255u;
         (void)func_08B26B28(game, self, x, 0xFFFFFFFFu);
     }
     self->f1C = n - 1u;

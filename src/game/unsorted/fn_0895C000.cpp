@@ -955,10 +955,10 @@ GT_FUNCTION(0x0895F0F0u, func_0895F0F0, Float, (Game &game, Ptr<Object_0895F0F0>
     return self->f18;
 }
 
-// 0x0895F0F8 (a0 = object): f0 = 0x089468C0(a0 + 0x24) * the float at +0x10; v0 stays the call's answer.
-GT_FUNCTION(0x0895F0F8u, func_0895F0F8, Float, (Game &game, Ptr<Object_0895F0F8> self, float f0)) {
+// 0x0895F0F8 (a0 = object): input_value = 0x089468C0(a0 + 0x24) * the float at +0x10; v0 stays the call's answer.
+GT_FUNCTION(0x0895F0F8u, func_0895F0F8, Float, (Game &game, Ptr<Object_0895F0F8> self, float input_value)) {
     GT_FRAME(0x10u);
-    const float result = func_089468C0(game, address_of(self->f24), f0);
+    const float result = func_089468C0(game, address_of(self->f24), input_value);
     return hot::psp_mul(result, self->f10);
 }
 
@@ -968,16 +968,16 @@ GT_FUNCTION(0x0895F128u, func_0895F128, Word, (Game &game, u32 initialise, u32 p
     return 0xFFFFu;
 }
 
-// Copies the three floats at +0x10/+0x14/+0x18 of word(self + 8) into a1's first three words;
+// Copies the three floats at +0x10/+0x14/+0x18 of word(self + 8) into destination's first three words;
 // v0 is that base, f0 the third float and f1 the second, as the last loads leave them.
-GT_FUNCTION(0x0895F174u, func_0895F174, Void, (Game &game, Ptr<Object_0895F174> self, Ptr<float> a1)) {
+GT_FUNCTION(0x0895F174u, func_0895F174, Void, (Game &game, Ptr<Object_0895F174> self, Ptr<float> destination)) {
     const Ptr<Object_0895F174_source> source = self->f8;
     const float first = source->f10;
-    bits(*a1) = bits_of(first);
-    const float kept_f1 = source->f14;
-    bits(a1[1u]) = bits_of(kept_f1);
-    const float kept_f0 = source->f18;
-    bits(a1[2u]) = bits_of(kept_f0);
+    bits(*destination) = bits_of(first);
+    const float second_component = source->f14;
+    bits(destination[1u]) = bits_of(second_component);
+    const float third_component = source->f18;
+    bits(destination[2u]) = bits_of(third_component);
 }
 
 // ---- 0x0895F194 ----

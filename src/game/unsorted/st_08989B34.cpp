@@ -97,11 +97,11 @@ GT_FUNCTION(0x0898B0E0u, MTextFace_getTextSize, Word, (Game &game, Ptr<Object_08
 
 // Script accessor (destination, -, mode, holder) of the flag byte at +0x1E9 of the current record: mode 0 reads it as an
 // integer object, mode 1 sets it (0x089892EC) from the holder's virtual +0x3C.
-GT_FUNCTION(0x0898B218u, func_0898B218, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<Object_0898B218_3> holder)) {
+GT_FUNCTION(0x0898B218u, func_0898B218, Word, (Game &game, u32 destination, u32 receiver, u32 mode, Ptr<Object_0898B218_3> holder)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, work, 4u);
-        func_089896CC(game, address_of(work), a1);
+        func_089896CC(game, address_of(work), receiver);
         const Ptr<Object_0898B218_record> record = work;
         if (record == 0u) gt_core_null_object_check(game);
         const u32 flag = record->f1E9;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x0898B218u, func_0898B218, Word, (Game &game, u32 destination, u32 
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, work, 0u);
-    func_089896CC(game, address_of(work), a1);
+    func_089896CC(game, address_of(work), receiver);
     const Ptr<Object_089892EC> record = work;
     if (record == 0u) gt_core_null_object_check(game);
     const u32 source = holder->f0;

@@ -77,11 +77,11 @@ GT_FUNCTION(0x08926AE0u, func_08926AE0, Void, (Game &game, Ptr<Object_08926AE0> 
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(game, result + offset, word(game, frame.at(0x10u + offset)));
 }
 
-// When the list's current 8-byte entry is empty, steps the index (a3: backwards, a2 == 1: back to 0) until 0x08927BC8 accepts an entry.
+// When the list's current 8-byte entry is empty, steps the index (backwards_flag: backwards, rewind_mode == 1: back to 0) until 0x08927BC8 accepts an entry.
 // a0 = owner, a1 = list (entries, count, index). Answers 1 if the index stayed, else tells 0x089274C8 and answers 0.
-GT_FUNCTION(0x08927BE4u, func_08927BE4, Word, (Game &game, Ptr<Object_0891FC34_3> owner, Ptr<Object_08927148_1> list, u32 a2, u32 a3)) {
-    const bool rewind = (a2 & 0xFFu) == 1u;
-    const bool backwards = (a3 & 0xFFu) != 0u;
+GT_FUNCTION(0x08927BE4u, func_08927BE4, Word, (Game &game, Ptr<Object_0891FC34_3> owner, Ptr<Object_08927148_1> list, u32 rewind_mode, u32 backwards_flag)) {
+    const bool rewind = (rewind_mode & 0xFFu) == 1u;
+    const bool backwards = (backwards_flag & 0xFFu) != 0u;
     GT_FRAME(0x20u);
     const u32 start = list->f8;
     u32 index = start;
@@ -168,10 +168,10 @@ GT_FUNCTION(0x08928794u, func_08928794, Float, (Game &game, Ptr<Object_0891FC34_
     return floor < reach ? reach : floor;
 }
 
-// Setter switch of the object (a0): when a2 is non-zero, selector a1 (0..44, jump table at 0x08C8A8E0) picks which counter to
+// Setter switch of the object (a0): when enable is non-zero, selector a1 (0..44, jump table at 0x08C8A8E0) picks which counter to
 // change or which flag bits to set or clear.
-GT_FUNCTION(0x0892AB78u, func_0892AB78, Void, (Game &game, Ptr<Object_0892A7F0_3> object, u32 selector, u32 a2)) {
-    if (a2 == 0u) return;
+GT_FUNCTION(0x0892AB78u, func_0892AB78, Void, (Game &game, Ptr<Object_0892A7F0_3> object, u32 selector, u32 enable)) {
+    if (enable == 0u) return;
     if (selector >= 45u) {
         return;
     }

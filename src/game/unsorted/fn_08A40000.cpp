@@ -406,8 +406,8 @@ GT_FUNCTION(0x08A41258u, func_08A41258, Void, (Game &game, u32 out, Ptr<Object_0
 }
 
 // func_08A412C4(value *out, a, holder) -> out: out = func_08A41258(a, the held object's virtual +0x3C).
-GT_FUNCTION(0x08A412C4u, func_08A412C4, Word, (Game &game, Ptr<Object_08A41088> out, Ptr<Object_08A40BF8> a, Ptr<Object_08A412C4_2> a2)) {
-    const Ptr<Object_08A412C4_object> object = a2->f0;
+GT_FUNCTION(0x08A412C4u, func_08A412C4, Word, (Game &game, Ptr<Object_08A41088> out, Ptr<Object_08A40BF8> a, Ptr<Object_08A412C4_2> holder)) {
+    const Ptr<Object_08A412C4_object> object = holder->f0;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (object == 0u) (void)gt_core_null_object_check(game);

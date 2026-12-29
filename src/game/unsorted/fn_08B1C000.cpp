@@ -71,9 +71,9 @@ GT_FUNCTION(0x08B1C0FCu, func_08B1C0FC, Word, (Game &game, u32 address)) {
     return func_08B1C03C(game, address, 4294967295u);
 }
 
-GT_FUNCTION(0x08B1C140u, func_08B1C140, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    const u32 mask = 1u << (a1 & 31u);
-    return (*a0 & mask) != 0u ? 1u : 0u;
+GT_FUNCTION(0x08B1C140u, func_08B1C140, Word, (Game &game, Ptr<u32> flags, u32 bit_index)) {
+    const u32 mask = 1u << (bit_index & 31u);
+    return (*flags & mask) != 0u ? 1u : 0u;
 }
 
 // func_08B1C03C with other constants:
@@ -326,11 +326,11 @@ GT_FUNCTION(0x08B1C958u, func_08B1C958, DoubleWord, (Game &game, Ptr<Object_08B1
     return pair(static_cast<u32>(value), static_cast<u32>(value >> 32));
 }
 
-// Resets a small record: links a1 as both head and tail, count 0 and flag 0.
-GT_FUNCTION(0x08B1CB6Cu, func_08B1CB6C, Void, (Game &game, Ptr<Object_08B1CB6C> self, u32 a1)) {
-    self->f4 = a1;
+// Resets a small record: links node as both head and tail, count 0 and flag 0.
+GT_FUNCTION(0x08B1CB6Cu, func_08B1CB6C, Void, (Game &game, Ptr<Object_08B1CB6C> self, u32 node)) {
+    self->f4 = node;
     self->fC = 0u;
-    self->f0 = a1;
+    self->f0 = node;
     self->f8 = 0u;
 }
 
@@ -438,13 +438,13 @@ GT_FUNCTION(0x08B1CE38u, func_08B1CE38, DoubleWord, (Game &game, u32 at)) {
 }
 
 // func_08B1CFC8(this, a, b): vtable 0x08CD9350, func_08B28DCC(this + 4), +0x2C = a, +0x30 = b, +0x34 = 0.
-GT_FUNCTION(0x08B1CFC8u, func_08B1CFC8, Void, (Game &game, Ptr<Object_08B1CEF0> self, Ptr<Object_08B1CF70_1> a1, u32 value)) {
+GT_FUNCTION(0x08B1CFC8u, func_08B1CFC8, Void, (Game &game, Ptr<Object_08B1CEF0> self, Ptr<Object_08B1CF70_1> entries, u32 value)) {
     self->f0 = pointer_cast<Object_08AD3638_vtable>(methods_08CD9350);
     {
         GT_FRAME(0x10u);
         (void)func_08B28DCC(game, address_of(self->f4));
     }
-    self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(a1);
+    self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(entries);
     self->f4.f28.f4 = value;
     self->f4.f28.f8 = 0u;
 }
@@ -560,63 +560,63 @@ GT_FUNCTION(0x08B1D4F8u, func_08B1D4F8, Word, (Game &game, Ptr<Object_08B1D4F8> 
 }
 
 // Sets type 2 and its two values.
-GT_FUNCTION(0x08B1D508u, func_08B1D508, Word, (Game &game, Ptr<Object_08B1D508> self, u32, u32 value, u32 a3)) {
+GT_FUNCTION(0x08B1D508u, func_08B1D508, Word, (Game &game, Ptr<Object_08B1D508> self, u32, u32 value, u32 other_value)) {
     self->f8 = value;
-    self->fC = a3;
+    self->fC = other_value;
     self->f0 = 2u;
     return 2u;
 }
 
-// Fills a tagged pair record with tag 2 and the two values value, a3.
-GT_FUNCTION(0x08B1D51Cu, func_08B1D51C, Word, (Game &game, Ptr<Object_08B1D51C> self, u32, u32 value, u32 a3)) {
+// Fills a tagged pair record with tag 2 and the two values value, other_value.
+GT_FUNCTION(0x08B1D51Cu, func_08B1D51C, Word, (Game &game, Ptr<Object_08B1D51C> self, u32, u32 value, u32 other_value)) {
     self->f8 = value;
-    self->fC = a3;
+    self->fC = other_value;
     self->f0 = 2u;
     return 2u;
 }
 
-// Fills a tagged pair record with tag 3 and the two values value, a3.
-GT_FUNCTION(0x08B1D530u, func_08B1D530, Word, (Game &game, Ptr<Object_08B1D530> self, u32, u32 value, u32 a3)) {
+// Fills a tagged pair record with tag 3 and the two values value, other_value.
+GT_FUNCTION(0x08B1D530u, func_08B1D530, Word, (Game &game, Ptr<Object_08B1D530> self, u32, u32 value, u32 other_value)) {
     self->f8 = value;
-    self->fC = a3;
+    self->fC = other_value;
     self->f0 = 3u;
     return 3u;
 }
 
-// Fills a tagged pair record with tag 3 and the two values value, a3.
-GT_FUNCTION(0x08B1D544u, func_08B1D544, Word, (Game &game, Ptr<Object_08B1D544> self, u32, u32 value, u32 a3)) {
+// Fills a tagged pair record with tag 3 and the two values value, other_value.
+GT_FUNCTION(0x08B1D544u, func_08B1D544, Word, (Game &game, Ptr<Object_08B1D544> self, u32, u32 value, u32 other_value)) {
     self->f8 = value;
-    self->fC = a3;
+    self->fC = other_value;
     self->f0 = 3u;
     return 3u;
 }
 
 // Sets the type to 4 and the float at +8.
-GT_FUNCTION(0x08B1D558u, func_08B1D558, Word, (Game &game, Ptr<Object_08B1D558> object, float f0)) {
-    object->f8 = f0;
+GT_FUNCTION(0x08B1D558u, func_08B1D558, Word, (Game &game, Ptr<Object_08B1D558> object, float value)) {
+    object->f8 = value;
     object->f0 = 4u;
     return 4u;
 }
 
 // Stores type 4 and the float f12 into the object at a0.
-GT_FUNCTION(0x08B1D568u, func_08B1D568, Word, (Game &game, Ptr<Object_08B1D568> self, float f0)) {
-    self->f8 = f0;
+GT_FUNCTION(0x08B1D568u, func_08B1D568, Word, (Game &game, Ptr<Object_08B1D568> self, float value)) {
+    self->f8 = value;
     self->f0 = 4u;
     return 4u;
 }
 
-// Fills a tagged pair record with tag 5 and the two values value, a3.
-GT_FUNCTION(0x08B1D578u, func_08B1D578, Word, (Game &game, Ptr<Object_08B1D578> self, u32, u32 value, u32 a3)) {
+// Fills a tagged pair record with tag 5 and the two values value, other_value.
+GT_FUNCTION(0x08B1D578u, func_08B1D578, Word, (Game &game, Ptr<Object_08B1D578> self, u32, u32 value, u32 other_value)) {
     self->f8 = value;
-    self->fC = a3;
+    self->fC = other_value;
     self->f0 = 5u;
     return 5u;
 }
 
-// Fills a tagged pair record with tag 5 and the two values value, a3.
-GT_FUNCTION(0x08B1D58Cu, func_08B1D58C, Word, (Game &game, Ptr<Object_08B1D58C> self, u32, u32 value, u32 a3)) {
+// Fills a tagged pair record with tag 5 and the two values value, other_value.
+GT_FUNCTION(0x08B1D58Cu, func_08B1D58C, Word, (Game &game, Ptr<Object_08B1D58C> self, u32, u32 value, u32 other_value)) {
     self->f8 = value;
-    self->fC = a3;
+    self->fC = other_value;
     self->f0 = 5u;
     return 5u;
 }
@@ -1298,7 +1298,7 @@ GT_FUNCTION(0x08B1F56Cu, func_08B1F56C, Word, (Game &game, Ptr<Object_08B1F56C> 
 }
 
 // func_08B1F730: the record at a0+8 is refreshed around the two calls; the old word +0 is returned, the old word +4 goes to a3.
-GT_FUNCTION(0x08B1F730u, func_08B1F730, Word, (Game &game, Ptr<Object_08B1F730> self, u32 value, u32 a2, Ptr<Object_08B1F730_3> out)) {
+GT_FUNCTION(0x08B1F730u, func_08B1F730, Word, (Game &game, Ptr<Object_08B1F730> self, u32 value, u32 paired_value, Ptr<Object_08B1F730_3> out)) {
     GT_FRAME(0x20u);
     const u32 inner = self + 8u;
     func_08B34D40(game, inner);
@@ -1306,7 +1306,7 @@ GT_FUNCTION(0x08B1F730u, func_08B1F730, Word, (Game &game, Ptr<Object_08B1F730> 
     const u32 second = self->f4;
     out->f0 = second;
     self->f0 = value;
-    self->f4 = a2;
+    self->f4 = paired_value;
     func_08B34D80(game, inner);
     return first;
 }
@@ -1569,14 +1569,14 @@ GT_FUNCTION(0x08B1FDB0u, func_08B1FDB0, Word, (Game &game, Ptr<Object_08B1FDB0> 
     return count;
 }
 
-// 0x08B1FE38: the node at self's +4 and then a1 times the word at +8 of each node — a singly linked list walk that
-// returns the node reached (0 when the list ends first; a1 = 0 returns the head). A null head returns 0 at once.
-GT_FUNCTION(0x08B1FE38u, func_08B1FE38, Word, (Game &game, Ptr<Object_08B1FE38> self, u32 a1)) {
+// 0x08B1FE38: the node at self's +4 and then target_index times the word at +8 of each node — a singly linked list walk that
+// returns the node reached (0 when the list ends first; target_index = 0 returns the head). A null head returns 0 at once.
+GT_FUNCTION(0x08B1FE38u, func_08B1FE38, Word, (Game &game, Ptr<Object_08B1FE38> self, u32 target_index)) {
     Ptr<Object_08B1FE38_result> node = self->f4;
     if (node == 0u) {
         return 0u;
     }
-    if (a1 == 0u) {
+    if (target_index == 0u) {
         return node;
     }
     u32 index = 0u;
@@ -1586,18 +1586,18 @@ GT_FUNCTION(0x08B1FE38u, func_08B1FE38, Word, (Game &game, Ptr<Object_08B1FE38> 
             return 0u;
         }
         ++index;
-        if (a1 == index) {
+        if (target_index == index) {
             return node;
         }
     }
 }
 
-GT_FUNCTION(0x08B1FE78u, func_08B1FE78, Word, (Game &game, Ptr<Object_08B1FE78> self, u32 a1)) {
+GT_FUNCTION(0x08B1FE78u, func_08B1FE78, Word, (Game &game, Ptr<Object_08B1FE78> self, u32 target_index)) {
     Ptr<Object_08B1FE78_result> node = self->f4;
     if (node == 0u) {
         return 0u;
     }
-    if (a1 == 0u) {
+    if (target_index == 0u) {
         return node;
     }
     u32 index = 0u;
@@ -1607,7 +1607,7 @@ GT_FUNCTION(0x08B1FE78u, func_08B1FE78, Word, (Game &game, Ptr<Object_08B1FE78> 
             return 0u;
         }
         ++index;
-        if (a1 == index) {
+        if (target_index == index) {
             return node;
         }
     }

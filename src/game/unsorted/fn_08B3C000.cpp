@@ -280,8 +280,8 @@ GT_FUNCTION(0x08B3EBF4u, func_08B3EBF4, Word, (Game &game, Ptr<Object_08B3EBF4> 
 }
 
 // Runs the routine on one of 32 24-byte entries; says whether the index was valid.
-GT_FUNCTION(0x08B3ED48u, func_08B3ED48, Word, (Game &game, Ptr<Object_08B3E714> a0, u32 index)) {
-    const Ptr<Object_08B3E714> entry = a0 + index * 0x18u;
+GT_FUNCTION(0x08B3ED48u, func_08B3ED48, Word, (Game &game, Ptr<Object_08B3E714> entries, u32 index)) {
+    const Ptr<Object_08B3E714> entry = entries + index * 0x18u;
     GT_FRAME(0x10u);
     if (index < 0x20u) {
         func_08B3E714(game, entry);
@@ -501,9 +501,9 @@ GT_FUNCTION(0x08B3F7A8u, func_08B3F7A8, Word, (Game &game, Ptr<Object_08B3F7A8> 
     return 2u;
 }
 
-GT_FUNCTION(0x08B3F7B4u, func_08B3F7B4, Void, (Game &game, Ptr<Object_08B3F7B4> self, u32 a1)) {
-    self->f6 = (a1 >> 16);
-    self->f4 = a1;
+GT_FUNCTION(0x08B3F7B4u, func_08B3F7B4, Void, (Game &game, Ptr<Object_08B3F7B4> self, u32 packed_value)) {
+    self->f6 = (packed_value >> 16);
+    self->f4 = packed_value;
 }
 
 GT_FUNCTION(0x08B3F7C4u, func_08B3F7C4, Void, (Game &)) {
@@ -544,8 +544,8 @@ GT_FUNCTION(0x08B3F8A8u, func_08B3F8A8, Word, (Game &, u32 self)) {
 
 // 0x08B3F8C0: copies six bytes from source to self+0x10 (the first four as one little-endian word);
 // v0 = the sixth byte, v1 = the fifth.
-GT_FUNCTION(0x08B3F8C0u, func_08B3F8C0, Void, (Game &game, Ptr<Object_08B3F7CC> a0, Ptr<Object_08838DA8_1> source)) {
-    const Ptr<Object_08838DA8_1> dest = a0 + 0x10u;
+GT_FUNCTION(0x08B3F8C0u, func_08B3F8C0, Void, (Game &game, Ptr<Object_08B3F7CC> object, Ptr<Object_08838DA8_1> source)) {
+    const Ptr<Object_08838DA8_1> dest = object + 0x10u;
     const u32 first = static_cast<u32>(u8_at(game, source)) | (u8_at(game, source + 1u) << 8) | (u8_at(game, source + 2u) << 16) |
                       (u8_at(game, source + 3u) << 24);
     for (unsigned i = 0u; i < 4u; ++i) put8(game, dest + i, first >> (8u * i));
@@ -569,11 +569,11 @@ GT_FUNCTION(0x08B3F8E8u, func_08B3F8E8, Word, (Game &game, Ptr<Object_08B3F8E8> 
 }
 
 GT_FUNCTION(0x08B3F964u, func_08B3F964, Word, (Game &game, Ptr<Object_08B3F7CC> self, Ptr<Object_08B3F964_1> object)) {
-    const Ptr<Object_08838DA8_1> next_a1 = address_of(object->f10);
+    const Ptr<Object_08838DA8_1> field_address = address_of(object->f10);
     {
                      GT_FRAME(0x10u);
                      {
-                         const u32 result = func_08B3F940(game, self, next_a1);
+                         const u32 result = func_08B3F940(game, self, field_address);
                          return result;
                      }
                  }
@@ -609,12 +609,12 @@ GT_FUNCTION(0x08B3FB28u, func_08B3FB28, Word, (Game &game, Ptr<Object_08B3F7CC> 
     return result;
 }
 
-// 0x08B3FB80 and 0x08B3FBF0: call(value, a1), then copy 16 bytes from a1 to value (unaligned words). Same code, two addresses.
-GT_FUNCTION(0x08B3FB80u, func_08B3FB80, Word, (Game &game, Ptr<Object_08B3FB80> value, Ptr<Object_08B3FB80_1> a1)) {
+// 0x08B3FB80 and 0x08B3FBF0: call(value, source), then copy 16 bytes from source to value (unaligned words). Same code, two addresses.
+GT_FUNCTION(0x08B3FB80u, func_08B3FB80, Word, (Game &game, Ptr<Object_08B3FB80> value, Ptr<Object_08B3FB80_1> source)) {
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08B3FB80> dst = value;
-        const Ptr<Object_08B3FB80_1> src = a1;
+        const Ptr<Object_08B3FB80_1> src = source;
         func_08B3F838(game, pointer_cast<u8>(dst));
         const u32 w0 = unaligned_word(game, src + 0x0u);
         const u32 w1 = unaligned_word(game, src + 0x4u);
@@ -628,11 +628,11 @@ GT_FUNCTION(0x08B3FB80u, func_08B3FB80, Word, (Game &game, Ptr<Object_08B3FB80> 
     }
 }
 
-GT_FUNCTION(0x08B3FBF0u, func_08B3FBF0, Word, (Game &game, Ptr<Object_08B3FBF0> value, Ptr<Object_08B3FBF0_1> a1)) {
+GT_FUNCTION(0x08B3FBF0u, func_08B3FBF0, Word, (Game &game, Ptr<Object_08B3FBF0> value, Ptr<Object_08B3FBF0_1> source)) {
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08B3FBF0> dst = value;
-        const Ptr<Object_08B3FBF0_1> src = a1;
+        const Ptr<Object_08B3FBF0_1> src = source;
         func_08B3F838(game, pointer_cast<u8>(dst));
         const u32 w0 = unaligned_word(game, src + 0x0u);
         const u32 w1 = unaligned_word(game, src + 0x4u);
@@ -646,12 +646,12 @@ GT_FUNCTION(0x08B3FBF0u, func_08B3FBF0, Word, (Game &game, Ptr<Object_08B3FBF0> 
     }
 }
 
-// 0x08B3FC60, 0x08B3FCD0, 0x08B3FD40, 0x08B3FDB0: call(value, a1), then copy 16 bytes from a1 to value as eight halfwords.
-GT_FUNCTION(0x08B3FC60u, func_08B3FC60, Word, (Game &game, Ptr<Object_08B3FC60> value, Ptr<u16> a1)) {
+// 0x08B3FC60, 0x08B3FCD0, 0x08B3FD40, 0x08B3FDB0: call(value, source), then copy 16 bytes from source to value as eight halfwords.
+GT_FUNCTION(0x08B3FC60u, func_08B3FC60, Word, (Game &game, Ptr<Object_08B3FC60> value, Ptr<u16> source)) {
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08B3FC60> dst = value;
-        const Ptr<u16> src = a1;
+        const Ptr<u16> src = source;
         func_08B3F838(game, pointer_cast<u8>(dst));
         u16 halves[8];
         for (u32 i = 0; i < 8u; ++i) halves[i] = static_cast<u16>(src[i]);
@@ -660,11 +660,11 @@ GT_FUNCTION(0x08B3FC60u, func_08B3FC60, Word, (Game &game, Ptr<Object_08B3FC60> 
     }
 }
 
-GT_FUNCTION(0x08B3FCD0u, func_08B3FCD0, Word, (Game &game, Ptr<Object_08B3FCD0> value, Ptr<u16> a1)) {
+GT_FUNCTION(0x08B3FCD0u, func_08B3FCD0, Word, (Game &game, Ptr<Object_08B3FCD0> value, Ptr<u16> source)) {
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08B3FCD0> dst = value;
-        const Ptr<u16> src = a1;
+        const Ptr<u16> src = source;
         func_08B3F838(game, pointer_cast<u8>(dst));
         u16 halves[8];
         for (u32 i = 0; i < 8u; ++i) halves[i] = static_cast<u16>(src[i]);
@@ -673,11 +673,11 @@ GT_FUNCTION(0x08B3FCD0u, func_08B3FCD0, Word, (Game &game, Ptr<Object_08B3FCD0> 
     }
 }
 
-GT_FUNCTION(0x08B3FD40u, func_08B3FD40, Word, (Game &game, Ptr<Object_08B3FD40> value, Ptr<u16> a1)) {
+GT_FUNCTION(0x08B3FD40u, func_08B3FD40, Word, (Game &game, Ptr<Object_08B3FD40> value, Ptr<u16> source)) {
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08B3FD40> dst = value;
-        const Ptr<u16> src = a1;
+        const Ptr<u16> src = source;
         func_08B3F838(game, pointer_cast<u8>(dst));
         u16 halves[8];
         for (u32 i = 0; i < 8u; ++i) halves[i] = static_cast<u16>(src[i]);
@@ -686,11 +686,11 @@ GT_FUNCTION(0x08B3FD40u, func_08B3FD40, Word, (Game &game, Ptr<Object_08B3FD40> 
     }
 }
 
-GT_FUNCTION(0x08B3FDB0u, func_08B3FDB0, Word, (Game &game, Ptr<Object_08B3FDB0> value, Ptr<u16> a1)) {
+GT_FUNCTION(0x08B3FDB0u, func_08B3FDB0, Word, (Game &game, Ptr<Object_08B3FDB0> value, Ptr<u16> source)) {
     GT_FRAME(0x10u);
     {
         const Ptr<Object_08B3FDB0> dst = value;
-        const Ptr<u16> src = a1;
+        const Ptr<u16> src = source;
         func_08B3F838(game, pointer_cast<u8>(dst));
         u16 halves[8];
         for (u32 i = 0; i < 8u; ++i) halves[i] = static_cast<u16>(src[i]);

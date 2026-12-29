@@ -85,8 +85,8 @@ GT_FUNCTION(0x08C46FA4u, func_08C46FA4, Word, (Game &game, Ptr<u16> first, u32 e
 }
 
 // Fills [first, end) with the sign-extended halfword at source; v0 is first (or untouched when the range is empty).
-GT_FUNCTION(0x08C4AF08u, func_08C4AF08, Void, (Game &game, Ptr<u16> first, u32 end, Ptr<s16> a2)) {
-    const s32 value = *a2;
+GT_FUNCTION(0x08C4AF08u, func_08C4AF08, Void, (Game &game, Ptr<u16> first, u32 end, Ptr<s16> source)) {
+    const s32 value = *source;
     if (end == first) return;
     Ptr<u16> cursor = first;
     do {

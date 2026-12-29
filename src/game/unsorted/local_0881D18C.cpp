@@ -48,7 +48,7 @@ namespace {
 // v0 = how many values were counted.
 u32 count_values_in_nodes(Game &game, u32 target, u32 node) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 next_back_distance = 0u;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     u32 count = 0u;
@@ -78,7 +78,7 @@ u32 count_values_in_nodes(Game &game, u32 target, u32 node) {
             }
             func_08B75DA0(game, code, selector, node + 8u, address_of(local_0));
             const u32 width = func_08B75C8C(game, code);
-            kept_v1 = width;
+            next_back_distance = width;
             u32 mask = 0xFFFFFFFFu;
             if (width < 4u) mask = (1u << ((width << 3) & 31u)) - 1u;
             const u32 value = local_0;
@@ -88,9 +88,9 @@ u32 count_values_in_nodes(Game &game, u32 target, u32 node) {
             }
         }
         const u32 following = word(game, node) + node;
-        kept_v1 = word(game, following + 4u);
+        next_back_distance = word(game, following + 4u);
         node = following + 4u;
-        if (kept_v1 == 0u) break;
+        if (next_back_distance == 0u) break;
     }
     return count;
 }
@@ -501,12 +501,12 @@ u32 send_pending_packets(Game &game, u32 self) {
     u32 result = 0u;
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 state = 0u;
     GT_FRAME(0x420u);
     GT_LOCAL(Object_0880D054_2, local_4, 4u);
     const u32 block = self + 0x4C0u;
-    kept_v1 = word(game, self + 0x4C8u);
-    if (kept_v1 != 2u) return 2u;
+    state = word(game, self + 0x4C8u);
+    if (state != 2u) return 2u;
     const u32 lock = self + 0x1C8u;
     gt_libc_page_heap_heap_lock(game, lock);
     u32 remaining = 2u;
@@ -543,7 +543,7 @@ u32 send_pending_packets(Game &game, u32 self) {
     } while (index != 4u);
     result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
     if (sent != 0u) return result;
-    kept_v1 = block + 8u;
+    state = block + 8u;
     answer = word(game, block + 8u) ^ 2u;
     answer_2 = 0u < answer ? 1u : 0u; result = answer_2;
     if (answer_2 != 0u) return result;
@@ -564,12 +564,12 @@ u32 store_scaled_values(Game &game, u32 self, u32 flag) {
     u32 answer_3 = 0u;
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 updated_marks = 0u;
     GT_FRAME(0x10u);
     constexpr u32 kTable = &g_08D40674;
     const auto scale = [](u32 value, u32 factor, unsigned shift) { return static_cast<u32>(static_cast<s32>(value * factor) >> shift); };
     const u32 marks = self + 0x3Cu;
-    kept_v1 = kTable;
+    updated_marks = kTable;
     const u32 first = scale(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x24u))))), word(game, kTable + 0x2Cu), 12);
     const u32 second = scale(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x26u))))), word(game, kTable + 0x30u), 12);
     const u32 entry = kTable + (static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x20u))))) << 3);
@@ -616,8 +616,8 @@ u32 store_scaled_values(Game &game, u32 self, u32 flag) {
     put16(game, self + 0x42u, static_cast<u16>(value_b));
     answer_8 = answer_7 | (8u); result = answer_8;
     put16(game, self + 0x3Cu, static_cast<u16>(answer_8));
-    kept_v1 = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (marks + 2u))))) | 8u;
-    put16(game, marks + 2u, static_cast<u16>(kept_v1));
+    updated_marks = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (marks + 2u))))) | 8u;
+    put16(game, marks + 2u, static_cast<u16>(updated_marks));
     return result;
 }
 

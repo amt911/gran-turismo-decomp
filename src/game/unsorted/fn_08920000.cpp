@@ -35,9 +35,9 @@ GT_FUNCTION(0x089200CCu, func_089200CC, Void, (Game &game, Ptr<Object_0891FC34_3
 
 // Passes on the member at +0xC with 0.0.
 GT_FUNCTION(0x089201B4u, func_089201B4, Void, (Game &game, Ptr<Object_089201B4> self)) {
-    const float next_f0 = 0.0f;
-    const Ptr<Object_08926398> next_a0 = address_of(self->fC);
-    func_08926384(game, pointer_cast<Object_08926384>(next_a0), next_f0);
+    const float zero_value = 0.0f;
+    const Ptr<Object_08926398> member = address_of(self->fC);
+    func_08926384(game, pointer_cast<Object_08926384>(member), zero_value);
 }
 
 // func_0891FC94 with other constants:

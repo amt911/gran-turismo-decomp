@@ -56,37 +56,37 @@ u32 indexed_store(Game &game, u32 owner, u32 index, u32 value, u32 lookup_extra,
 }
 
 // 08A94630 / 08A946C4 (the same code): fills the object's header from a source record, one call, and a tail call to 08B79A88
-// when the source's +0x14 is set; else v0 is 0.
+// when the source's +0x14 is set; else data_size is 0.
 u32 fill_from_record(Game &game, u32 self, u32 src) {
     u32 result = 0u;
     bool tail = false;
-    u32 t0 = 0u;
-    u32 t1 = 0u;
-    u32 t2 = 0u;
+    u32 copy_destination = 0u;
+    u32 copy_source = 0u;
+    u32 copy_size = 0u;
     {
         GT_FRAME(0x10u);
         func_08A782D8(game, self, src);
-        const u32 v0 = word(game, src + 0x1Cu);
+        const u32 data_size = word(game, src + 0x1Cu);
         const u32 x = word(game, src + 0x20u);
         put(game, self, methods_08CBE0E0);
         put(game, self + 0x14u, 0u);
-        put(game, self + 0x18u, v0);
-        put(game, self + 0x1Cu, v0);
+        put(game, self + 0x18u, data_size);
+        put(game, self + 0x1Cu, data_size);
         put(game, self + 0x20u, x);
-        if (v0 != 0u) {
-            const u32 r1 = static_cast<u32>(gt_libc_memalign(game, x, v0));
-            put(game, self + 0x14u, r1);
+        if (data_size != 0u) {
+            const u32 buffer = static_cast<u32>(gt_libc_memalign(game, x, data_size));
+            put(game, self + 0x14u, buffer);
             const u32 next = word(game, src + 0x14u);
             if (next != 0u) {
                 tail = true;
-                t0 = r1;
-                t1 = next;
-                t2 = word(game, src + 0x1Cu);
+                copy_destination = buffer;
+                copy_source = next;
+                copy_size = word(game, src + 0x1Cu);
             }
         }
     }
     if (tail) {
-        return gt_libc_memcpy(game, t0, t1, t2);
+        return gt_libc_memcpy(game, copy_destination, copy_source, copy_size);
     }
     return result;
 }

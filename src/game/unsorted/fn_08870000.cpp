@@ -132,7 +132,7 @@ GT_FUNCTION(0x088704F4u, func_088704F4, Void, (Game &game, Ptr<Object_088704F4> 
 // 0x088711E8 (a0 = this): 0x0887E1E0(this) runs, vtable 0x08CBF948 at *this, then 0x08B62344(0xC0): +0x80 / +0x84
 // zero, 0x08D752A4 at +0x88, +0x8C..+0x94 cleared, 0x08D752A4 at +0x8 of the three 0xC-byte records from +0x98,
 // 0x08B4E648 on the object and on +0x40, the three byte heads at +0x98 cleared. *this + 0xC = the object and +0x10 gets
-// the lazily-initialised static 0x08D75368 (guard 0x08D75360, vtable 0x08CBF970). v0 on the already-initialised paths
+// the lazily-initialised static 0x08D75368 (guard 0x08D75360, vtable 0x08CBF970). result on the already-initialised paths
 // is the relocated high half 0x08D70000 the `lui` left, otherwise 0x08B64494's answer.
 GT_FUNCTION(0x088711E8u, func_088711E8, Word, (Game &game, Ptr<Object_08870210> self)) {
     GT_FRAME(0x10u);
@@ -150,13 +150,13 @@ GT_FUNCTION(0x088711E8u, func_088711E8, Word, (Game &game, Ptr<Object_08870210> 
     func_08B4E648(game, object + 0x40u);
     for (u32 index = 0u; index < 3u; ++index) object->f98[index].f0 = 0u;
     self->fC = object;
-    u32 v0 = 0x08D70000u;
+    u32 result = 0x08D70000u;
     if (g_08D75360->f0 == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08D75360))) != 0u) {
         g_08D75368 = methods_08CBF970;
-        v0 = static_cast<u32>(func_08B64494(game, &g_08D75360));
+        result = static_cast<u32>(func_08B64494(game, &g_08D75360));
     }
     self->f10 = &g_08D75368;
-    return v0;
+    return result;
 }
 
 GT_FUNCTION(0x088712F4u, func_088712F4, Void, (Game &)) {
@@ -583,24 +583,24 @@ GT_FUNCTION(0x08873634u, func_08873634, Word, (Game &game, Ptr<Object_08872150> 
     obj->f4 = 0u;
     func_0890B2F4(game, address_of(obj->f8));
 
-    const Ptr<Object_088725E4_packet> v3 = address_of(obj->f24);
+    const Ptr<Object_088725E4_packet> packet = address_of(obj->f24);
     const Ptr<s8> table_flag = &g_08D75398;
     const Ptr<u32> vt_b = &g_08D753AC;
     const u32 name_a1 = table_08D752A4;
 
     obj->f14 = std::bit_cast<float>(0x40400000u);
     obj->f10 = 0u;
-    v3->f0 = 0u;
-    v3->f8 = std::bit_cast<float>(0x3F800000u);
-    v3->fC = 0u;
-    const u32 f_a2 = bits(v3->f8);
-    const u32 f_a3 = v3->fC;
-    v3->f20 = (v3->f20 >> 3) << 3;
-    bits(v3->f10) = f_a2;
-    bits(v3->f14) = f_a3;
-    v3->f4 = std::bit_cast<float>(0x3F800000u);
-    bits(v3->f18) = f_a2;
-    bits(v3->f1C) = f_a3;
+    packet->f0 = 0u;
+    packet->f8 = std::bit_cast<float>(0x3F800000u);
+    packet->fC = 0u;
+    const u32 f_a2 = bits(packet->f8);
+    const u32 f_a3 = packet->fC;
+    packet->f20 = (packet->f20 >> 3) << 3;
+    bits(packet->f10) = f_a2;
+    bits(packet->f14) = f_a3;
+    packet->f4 = std::bit_cast<float>(0x3F800000u);
+    bits(packet->f18) = f_a2;
+    bits(packet->f1C) = f_a3;
     obj->f100 = (obj->f100 >> 4) << 4;
     put(game, obj + 0x10Cu, name_a1);
     obj->f104.f0 = name_a1;
@@ -609,7 +609,7 @@ GT_FUNCTION(0x08873634u, func_08873634, Word, (Game &game, Ptr<Object_08872150> 
     obj->f18 = 0u;
     obj->f20 = 0u;
     obj->f1C = 0u;
-    v3->f20 |= 4u;
+    packet->f20 |= 4u;
     slot->f0 = obj;
 
     if (*table_flag == 0) {
@@ -644,8 +644,8 @@ GT_FUNCTION(0x088738F0u, func_088738F0, Word, (Game &game, Ptr<Object_088738F0> 
     return inner;
 }
 
-GT_FUNCTION(0x08873E94u, func_08873E94, Word, (Game &game, Ptr<Object_088738E8> self, float f0)) {
-    return func_08873ADC(game, self->fC, self->f8, f0);
+GT_FUNCTION(0x08873E94u, func_08873E94, Word, (Game &game, Ptr<Object_088738E8> self, float x)) {
+    return func_08873ADC(game, self->fC, self->f8, x);
 }
 
 } // namespace gt::game

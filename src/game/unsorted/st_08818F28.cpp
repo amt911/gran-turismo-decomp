@@ -198,9 +198,9 @@ GT_FUNCTION(0x0881FB90u, func_0881FB90, Word, (Game &game, u32 base, u32 start, 
 
 // Searches the 16-word table at 0x08CE2ACC (0x08CE2AD0) for the float argument f12 with comparator 0x0881FB5C; returns the
 // found index.
-GT_FUNCTION(0x0881FC44u, func_0881FC44, Word, (Game &game, float f0)) {
+GT_FUNCTION(0x0881FC44u, func_0881FC44, Word, (Game &game, float search_value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(8u), bits_of(f0));
+    put(game, frame.at(8u), bits_of(search_value));
     return func_0881FB90(game, frame.at(0u), g_08CE2ACC, g_08CE2AD0, 0x10u, 0x0881FB5Cu);
 }
 

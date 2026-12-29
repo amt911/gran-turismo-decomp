@@ -92,9 +92,9 @@ GT_FUNCTION(0x088DB974u, func_088DB974, Void, (Game &game, Ptr<Object_08865F04_2
 // 0x088E49D0) or yielding to 0x08B1A844 / 0x08B2E2B8(1000); a failed wait answers 0. Stores 0x088D9C70(self)'s pair at
 // self->+0x130 + 0x48/+0x4C; unless `force` is set, waits until the inner byte +0 is 0xFF. Then sends the pair from
 // 0x088D5E80(self+4) to 0x088E6A9C(inner, 0, pair), sets the byte at self+0x5B5 and answers 1.
-GT_FUNCTION(0x088DC32Cu, func_088DC32C, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 flag_word, u32 a2)) {
+GT_FUNCTION(0x088DC32Cu, func_088DC32C, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 flag_word, u32 force_word)) {
     const u32 flag = flag_word & 0xFFu;
-    const bool force = (a2 & 0xFFu) != 0u;
+    const bool force = (force_word & 0xFFu) != 0u;
     GT_FRAME(0x10u);
     if (flag == 0u) {
         return 1u;

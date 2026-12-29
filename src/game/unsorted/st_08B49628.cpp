@@ -53,8 +53,8 @@ GT_FUNCTION(0x08B49628u, func_08B49628, Word, (Game &game)) {
 }
 
 // 0x08B4B7B4(object, other, object): multiplies `object` in place by `other` on its left.
-GT_FUNCTION(0x08B4B864u, func_08B4B864, Void, (Game &game, Ptr<Vector4> object, Ptr<Vector4> a1)) {
-    func_08B4B7B4(game, object, a1, object);
+GT_FUNCTION(0x08B4B864u, func_08B4B864, Void, (Game &game, Ptr<Vector4> object, Ptr<Vector4> left_operand)) {
+    func_08B4B7B4(game, object, left_operand, object);
 }
 
 // 0x08B4BA68(object, source, source).

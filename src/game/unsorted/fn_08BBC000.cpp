@@ -115,8 +115,8 @@ GT_FUNCTION(0x08BBC17Cu, func_08BBC17C, Word, (Game &game, u32, Ptr<Object_08BBC
     return count;
 }
 
-GT_FUNCTION(0x08BBC1B4u, func_08BBC1B4, Word, (Game &game, u32, Ptr<Object_08BBC1B4_1> object, Ptr<Object_08BBC1B4_2> a2)) {
-    const u32 value = a2->f0;
+GT_FUNCTION(0x08BBC1B4u, func_08BBC1B4, Word, (Game &game, u32, Ptr<Object_08BBC1B4_1> object, Ptr<Object_08BBC1B4_2> source)) {
+    const u32 value = source->f0;
     object->f0 = value;
     return value;
 }
@@ -128,9 +128,9 @@ GT_FUNCTION(0x08BBC1C0u, func_08BBC1C0, Word, (Game &game, u32, Ptr<Object_08BBC
 }
 
 // Copies a halfword from the third argument to the second.
-GT_FUNCTION(0x08BBC1F8u, func_08BBC1F8, Word, (Game &game, u32, Ptr<u16> a1, Ptr<u16> a2)) {
-    const u32 value = *a2;
-    *a1 = static_cast<u16>(value);
+GT_FUNCTION(0x08BBC1F8u, func_08BBC1F8, Word, (Game &game, u32, Ptr<u16> destination, Ptr<u16> source)) {
+    const u32 value = *source;
+    *destination = static_cast<u16>(value);
     return value;
 }
 
@@ -141,9 +141,9 @@ GT_FUNCTION(0x08BBC204u, func_08BBC204, Word, (Game &game, u32, Ptr<Object_08BBC
 }
 
 // func_08BBC1F8 with other constants:
-GT_FUNCTION(0x08BBC23Cu, func_08BBC23C, Word, (Game &game, u32, Ptr<u16> a1, Ptr<u16> a2)) {
-    const u32 value = *a2;
-    *a1 = static_cast<u16>(value);
+GT_FUNCTION(0x08BBC23Cu, func_08BBC23C, Word, (Game &game, u32, Ptr<u16> destination, Ptr<u16> source)) {
+    const u32 value = *source;
+    *destination = static_cast<u16>(value);
     return value;
 }
 
@@ -154,9 +154,9 @@ GT_FUNCTION(0x08BBC248u, func_08BBC248, Word, (Game &game, u32, Ptr<Object_08BBC
 }
 
 // func_08B9B64C with other constants:
-GT_FUNCTION(0x08BBC280u, func_08BBC280, Word, (Game &game, u32, Ptr<u8> a1, Ptr<u8> a2)) {
-    const u32 value = *a2;
-    *a1 = static_cast<u8>(value);
+GT_FUNCTION(0x08BBC280u, func_08BBC280, Word, (Game &game, u32, Ptr<u8> destination, Ptr<u8> source)) {
+    const u32 value = *source;
+    *destination = static_cast<u8>(value);
     return value;
 }
 
@@ -166,9 +166,9 @@ GT_FUNCTION(0x08BBC28Cu, func_08BBC28C, Word, (Game &game, Ptr<Object_08B9BD70>,
     return count;
 }
 
-GT_FUNCTION(0x08BBC2C4u, func_08BBC2C4, Word, (Game &game, Ptr<Object_08B9BD70>, Ptr<u8> a1, Ptr<u8> a2)) {
-    const u32 value = *a2;
-    *a1 = static_cast<u8>(value);
+GT_FUNCTION(0x08BBC2C4u, func_08BBC2C4, Word, (Game &game, Ptr<Object_08B9BD70>, Ptr<u8> destination, Ptr<u8> source)) {
+    const u32 value = *source;
+    *destination = static_cast<u8>(value);
     return value;
 }
 
@@ -178,9 +178,9 @@ GT_FUNCTION(0x08BBC2D0u, func_08BBC2D0, Word, (Game &game, u32, Ptr<Object_08BBC
     return count;
 }
 
-GT_FUNCTION(0x08BBC308u, func_08BBC308, Word, (Game &game, u32, Ptr<u8> a1, Ptr<u8> a2)) {
-    const u32 value = *a2;
-    *a1 = static_cast<u8>(value);
+GT_FUNCTION(0x08BBC308u, func_08BBC308, Word, (Game &game, u32, Ptr<u8> destination, Ptr<u8> source)) {
+    const u32 value = *source;
+    *destination = static_cast<u8>(value);
     return value;
 }
 
@@ -1013,14 +1013,14 @@ GT_FUNCTION(0x08BBD564u, func_08BBD564, Word, (Game &game, Ptr<Object_08BBD564> 
     if (object == 0u) return object;
     low_word_before(game, object->f0);
     const Ptr<Object_08BBD564_answer> answer = object->f0;
-    const u32 kept_r25 = answer->f4;
+    const u32 method_address = answer->f4;
     low_word_before(game, answer);
-    return call_address(game, kept_r25, {object}).v0;
+    return call_address(game, method_address, {object}).v0;
 }
 
 // Thunk (this - 0xC): sets the three vtable pointers.
-GT_FUNCTION(0x08BBD588u, func_08BBD588, Word, (Game &game, u32 a0)) {
-    const Ptr<Object_088F200C> self = a0 - 0xCu;
+GT_FUNCTION(0x08BBD588u, func_08BBD588, Word, (Game &game, u32 subobject)) {
+    const Ptr<Object_088F200C> self = subobject - 0xCu;
     self->f0 = methods_08CBF518;
     self->fC = methods_08CBF560;
     self->f8 = methods_08CBF548;
@@ -1028,8 +1028,8 @@ GT_FUNCTION(0x08BBD588u, func_08BBD588, Word, (Game &game, u32 a0)) {
 }
 
 // Thunk (this - 0xC): sets the three vtable pointers, then the base destructor.
-GT_FUNCTION(0x08BBD5C0u, func_08BBD5C0, Void, (Game &game, u32 a0)) {
-    const Ptr<Object_088F200C> self = a0 - 0xCu;
+GT_FUNCTION(0x08BBD5C0u, func_08BBD5C0, Void, (Game &game, u32 subobject)) {
+    const Ptr<Object_088F200C> self = subobject - 0xCu;
     self->f0 = methods_08CBF518;
     self->fC = methods_08CBF560;
     self->f8 = methods_08CBF548;

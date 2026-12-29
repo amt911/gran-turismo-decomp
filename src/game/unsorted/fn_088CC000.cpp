@@ -41,7 +41,7 @@ using namespace structured;
 // word(self+0xB50) advancing by the step) turned into four 16-byte records each ({colour, x, y, z} at the buffer that
 // 0x08B550E0(0x880) hands out), the colour from 0x088CB53C and the geometry from 0x088CC058. v0 = 0 when the flag byte
 // self+0x28 is clear, -1 when the s32 self+0x2C is negative or self+0x30 is -1, else the last draw call's v0.
-GT_FUNCTION(0x088CC114u, func_088CC114, Word, (Game &game, Ptr<Object_088CB910> self, u32 a1)) {
+GT_FUNCTION(0x088CC114u, func_088CC114, Word, (Game &game, Ptr<Object_088CB910> self, u32 position_source)) {
     GT_FRAME(0x210u);
     GT_LOCAL(float[4], local_0, 0u);
     GT_LOCAL(float[4], local_20, 0x20u);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x088CC114u, func_088CC114, Word, (Game &game, Ptr<Object_088CB910> 
     GT_LOCAL(Object_088CB910_2, local_17C, 0x17Cu);
     GT_LOCAL(Object_088CB910_2, local_18C, 0x18Cu);
     GT_LOCAL(Object_088CB910_2, local_19C, 0x19Cu);
-    const Ptr<Vector3> place = func_08AF26F0(game, a1);
+    const Ptr<Vector3> place = func_08AF26F0(game, position_source);
     put_float(game, frame.at(0x40u), place->x);
     put_float(game, frame.at(0x44u), place->y);
     put_float(game, frame.at(0x48u), place->z);
@@ -998,12 +998,12 @@ GT_FUNCTION(0x088CE72Cu, func_088CE72C, Word, (Game &game, Ptr<Object_08867D0C_1
 }
 
 // Looks the object up and forwards to its vtable slot 8.
-GT_FUNCTION(0x088CE734u, func_088CE734, Word, (Game &game, Ptr<Object_08867D0C_1> self, u32 a1)) {
+GT_FUNCTION(0x088CE734u, func_088CE734, Word, (Game &game, Ptr<Object_08867D0C_1> self, u32 lookup_key)) {
     u32 result = 0u;
     Ptr<Object_088CE734_found> found = 0u;
     {
         GT_FRAME(0x10u);
-        found = (result = func_088DCD90(game, self->f4, a1));
+        found = (result = func_088DCD90(game, self->f4, lookup_key));
     }
     if (found == 0u) return result;
     const Ptr<Object_088CE734_table> table = found->f0;
@@ -1371,28 +1371,28 @@ GT_FUNCTION(0x088CEF80u, func_088CEF80, Word, (Game &game, Ptr<Object_088CEF80> 
 }
 
 GT_FUNCTION(0x088CEF88u, func_088CEF88, Float, (Game &game, Ptr<Object_088CEA34> self)) {
-    const float kept_f1 = self->fD4;
+    const float addend = self->fD4;
     const float answer = self->fD0;
-    return answer + kept_f1;
+    return answer + addend;
 }
 
 // Divides the value of 0x088CEF88 by f20, then by 0.2f. f20 is the float at +0x13C when the word at +0x12C is below 2, else
 // the float at +0xE8; the caller's f20 is saved in the frame and restored.
 GT_FUNCTION(0x088CEF98u, func_088CEF98, Float, (Game &game, Ptr<Object_088CEA34> self)) {
     float returned = 0.0f;
-    float kept_f20 = 0.0f;
-    const float saved_f20 = kept_f20;
+    float divisor = 0.0f;
+    const float saved_divisor = divisor;
     {
         GT_FRAME(0x20u);
         GT_LOCAL(u32, local_10, 0x10u);
-        local_10 = bits_of(saved_f20);
+        local_10 = bits_of(saved_divisor);
         const bool short_mode = static_cast<s32>(self->f12C) < 2;
-        kept_f20 = short_mode ? float(self->f13C) : float(self->fE8);
+        divisor = short_mode ? float(self->f13C) : float(self->fE8);
         const float answer = func_088CEF88(game, self);
-        const float ratio = answer / kept_f20;
+        const float ratio = answer / divisor;
         returned = ratio / std::bit_cast<float>(0x3E4CCCCDu);
     }
-    kept_f20 = saved_f20;
+    divisor = saved_divisor;
     return returned;
 }
 
@@ -1567,7 +1567,7 @@ GT_FUNCTION(0x088CFEB0u, func_088CFEB0, Void, (Game &game, Ptr<Object_088CEA34> 
     GT_LOCAL(Object_088FAC80_2, local_10, 0x10u);
     GT_LOCAL(Vector3, local_1C, 0x1Cu);
     GT_LOCAL(Object_088D2D10_1, local_28, 0x28u);
-    const float kept_f22 = 0.0f;
+    const float zero = 0.0f;
     // 0x088CFEB8: $v0 = -1, kept (not just stored) until the first call's answer replaces it, so a callee that leaves
     // $v0 alone hands -1 back to the caller; the word at sp+0x5C is that same $v0.
     local_28.f34 = 0xFFFFFFFFu;
@@ -1587,7 +1587,7 @@ GT_FUNCTION(0x088CFEB0u, func_088CFEB0, Void, (Game &game, Ptr<Object_088CEA34> 
     target = table->f38;
     const u32 second_key = call_pointer(game, target, {source}).v0;
     func_088FAC80(game, &local_0, state, second_key, first->f0);
-    func_088D390C(game, task, pointer_cast<Object_088D2F9C>(&local_10), &local_1C, 6u, first->f0, kept_f22);
+    func_088D390C(game, task, pointer_cast<Object_088D2F9C>(&local_10), &local_1C, 6u, first->f0, zero);
     state = func_088FE518(game, pointer_cast<Object_088FE518>(self->fC));
     func_088FAC80(game, &local_8, state, &local_10, first->f0);
     const float moved = local_8.f0;
@@ -1620,7 +1620,7 @@ GT_FUNCTION(0x088CFEB0u, func_088CFEB0, Void, (Game &game, Ptr<Object_088CEA34> 
     state = func_088FE518(game, pointer_cast<Object_088FE518>(self->fC));
     const float answer_4 = func_088FB100(game, state, 0u, first->fC, self->f158);
     self->f154 = answer_4;
-    if (answer_4 < 0.0f) self->f154 = kept_f22;
+    if (answer_4 < 0.0f) self->f154 = zero;
     const float answer_5 = first->fC;
     self->f158 = answer_5;
 }

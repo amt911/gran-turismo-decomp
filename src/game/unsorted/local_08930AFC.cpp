@@ -12,14 +12,14 @@ using namespace structured;
 
 namespace {
 
-// 0x08930AFC / 0x0893124C (a0 = key, a1, a2): lookup(a0, a1, a2); null answers 0 (a0 = 0), else getter(v0) gives the
-// pair (v0, v1) that goes to the tail call as a0 / a1 with a1 / a2 of this frame as a2 / a3.
-u32 lookup_forward_tail(Game &game, u32 a0, u32 a1, u32 a2, u32 lookup, u32 getter, u32 tail) {
+// 0x08930AFC / 0x0893124C (key = key, a1, a2): lookup(key, a1, a2); null answers 0 (key = 0), else getter(v0) gives the
+// pair (v0, v1) that goes to the tail call as key / a1 with a1 / a2 of this frame as a2 / a3.
+u32 lookup_forward_tail(Game &game, u32 key, u32 a1, u32 a2, u32 lookup, u32 getter, u32 tail) {
     u32 object;
     u32 high;
     {
         GT_FRAME(0x10u);
-        object = call_address(game, lookup, {a0, a1, a2}).v0;
+        object = call_address(game, lookup, {key, a1, a2}).v0;
         if (object == 0u) {
             low_word_before(game, 0u); return 0u;
         }
@@ -35,10 +35,10 @@ u32 lookup_forward_tail(Game &game, u32 a0, u32 a1, u32 a2, u32 lookup, u32 gett
 // The lazy globals: the signed guard byte at `guard` (0x08B6441C reads it, 0x08B64494 re-arms it) and the 12-byte
 // object at `object`, zeroed (+8, +4, then +0 in the call's delay slot) the first time. v0 = the object, always.
 u32 lazy_global(Game &game, u32 guard, u32 object) {
-    u32 kept_v1 = 0u;
+    u32 guard_value = 0u;
     GT_FRAME(0x10u);
-    kept_v1 = static_cast<u32>(s8_at(game, guard));
-    if (kept_v1 == 0u) {
+    guard_value = static_cast<u32>(s8_at(game, guard));
+    if (guard_value == 0u) {
         const u32 ready = static_cast<u32>(func_08B6441C(game, guard));
         if (ready != 0u) {
             put(game, object + 8u, 0u);

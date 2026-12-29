@@ -143,11 +143,11 @@ GT_FUNCTION(0x089C09ACu, func_089C09AC, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // With two or more arguments: reads a name and a value from them and applies it.
-GT_FUNCTION(0x089C0DA8u, MMovieFace_setFrameHook, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_089C0DA8_3> values)) {
+GT_FUNCTION(0x089C0DA8u, MMovieFace_setFrameHook, Void, (Game &game, u32, u32 owner, s32 count, Ptr<Object_089C0DA8_3> values)) {
     if (count < 2) return;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
-    func_089BEE4C(game, address_of(local_4), a1);
+    func_089BEE4C(game, address_of(local_4), owner);
     const Ptr<Object_089C0DA8_source> source = values->f4;
     if (source == 0u) gt_core_null_object_check(game);
     u32 table = source->f0;
@@ -172,11 +172,11 @@ GT_FUNCTION(0x089C0DA8u, MMovieFace_setFrameHook, Void, (Game &game, u32, u32 a1
 // 0x089BEE4C, 0x089BFE58 builds sp+4 from it, 0x08A6D2D4 builds sp+8 from that, which is assigned to a0 when a0 is not
 // sp+8; both temporaries are destroyed. a1 at the last release is sp+4 when a0 was sp+8, else the word at sp+8; at the
 // final release it is -1 when the head was the constant, else sp. v0, v1 and f0 are the last destroy's.
-GT_FUNCTION(0x089C0EA8u, func_089C0EA8, Word, (Game &game, u32 out, u32 incoming_a1)) {
+GT_FUNCTION(0x089C0EA8u, func_089C0EA8, Word, (Game &game, u32 out, u32 owner)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    func_089BEE4C(game, address_of(local_C), incoming_a1);
+    func_089BEE4C(game, address_of(local_C), owner);
     const Ptr<Object_089BFE58_1> object = local_C;
     if (object == 0u) gt_core_null_object_check(game);
     func_089BFE58(game, frame.at(4u), object);
@@ -254,18 +254,18 @@ GT_FUNCTION(0x089C11D0u, MMovieFace_unload, Word, (Game &game, u32, u32 source))
 // 0x216 (0x089C1368, a3 = pointer to a source): a temporary at sp+8 comes from 0x089BEE4C, the source's virtual +0xC
 // fills sp+4 with an object of its own, 0x089C12F4 turns that into the target, the head at sp+4 drops its count and the
 // temporary at sp+8 is destroyed. v0 = the last destroy's.
-GT_FUNCTION(0x089C1368u, func_089C1368, Word, (Game &game, u32, u32 a1, u32, Ptr<Object_089C1368_3> source)) {
+GT_FUNCTION(0x089C1368u, func_089C1368, Word, (Game &game, u32, u32 owner, u32, Ptr<Object_089C1368_3> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    func_089BEE4C(game, address_of(local_8), a1);
+    func_089BEE4C(game, address_of(local_8), owner);
     const Ptr<Object_089C12F4> first = local_8;
     if (first == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089C1368_object> object = source->f0;  // read after the first assert, as the original does
     if (object == 0u) gt_core_null_object_check(game);
     call_pointer(game, object->f0->fC, {address_of(local_4), object});
     func_089C12F4(game, first, &local_4);
-    // The release is written out: a1 (-1 set before the branch, sp from the `bgtz` delay slot) is still live at the
+    // The release is written out: owner (-1 set before the branch, sp from the `bgtz` delay slot) is still live at the
     // final destroy on the two paths that skip the free.
     const u32 data = local_4;
     const u32 storage = data - 0xCu;
@@ -381,8 +381,8 @@ GT_FUNCTION(0x089C1720u, func_089C1720, Word, (Game &game)) {
 }
 
 // func_0883515C with other constants:
-GT_FUNCTION(0x089C174Cu, func_089C174C, Void, (Game &game, Ptr<Object_089C172C> self, u32 a1)) {
-    self->fC8 = static_cast<u8>(a1 ^ 0x1u);
+GT_FUNCTION(0x089C174Cu, func_089C174C, Void, (Game &game, Ptr<Object_089C172C> self, u32 flag)) {
+    self->fC8 = static_cast<u8>(flag ^ 0x1u);
 }
 
 GT_FUNCTION(0x089C1758u, func_089C1758, Word, (Game &game, Ptr<Object_089C172C> self, u32 style)) {

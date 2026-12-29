@@ -24,8 +24,8 @@ u32 sext(u32 value, unsigned bits) {
 
 } // namespace
 
-GT_FUNCTION(0x088A6088u, func_088A6088, Word, (Game &game, u32 a0)) {
-    return func_08936184(game, selected_record(game, a0));
+GT_FUNCTION(0x088A6088u, func_088A6088, Word, (Game &game, u32 object)) {
+    return func_08936184(game, selected_record(game, object));
 }
 
 GT_FUNCTION(0x088A60A8u, func_088A60A8, Word, (Game &game, u32 member)) {

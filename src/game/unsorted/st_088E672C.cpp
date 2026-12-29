@@ -24,8 +24,8 @@ using namespace structured;
 
 // Under the heap lock of the object in *holder, asks it for up to four entries (virtual +0x50) and returns 1 when enough of
 // them count (all of them if arg 1 is set, else those with byte +7) and their byte +0xA matches the first one's; 1 also if the gate fails.
-GT_FUNCTION(0x088E672Cu, func_088E672C, Word, (Game &game, Ptr<Object_088DE24C_2> holder, u32 a1)) {
-    const bool count_all = (a1 & 0xFFu) != 0u;
+GT_FUNCTION(0x088E672Cu, func_088E672C, Word, (Game &game, Ptr<Object_088DE24C_2> holder, u32 count_all_flag)) {
+    const bool count_all = (count_all_flag & 0xFFu) != 0u;
     GT_FRAME(0x20u);
     if (func_088E511C(game, pointer_cast<u32>(holder)) == 0u) {
         return 1u;

@@ -24,11 +24,11 @@ namespace gt::game {
 
 using namespace structured;
 
-// Checks a stored checksum: 1 when the byte-swapped word at a0 equals the crc32 of the a2 (t0) bytes at a3, else 0.
-GT_FUNCTION(0x0890AE00u, func_0890AE00, Word, (Game &game, Ptr<Object_0890AE00> checksum, Ptr<u8> buffer, u32 a2, Ptr<u8> data, u32 length)) {
+// Checks a stored checksum: 1 when the byte-swapped word at a0 equals the crc32 of the buffer_length (t0) bytes at a3, else 0.
+GT_FUNCTION(0x0890AE00u, func_0890AE00, Word, (Game &game, Ptr<Object_0890AE00> checksum, Ptr<u8> buffer, u32 buffer_length, Ptr<u8> data, u32 length)) {
     GT_FRAME(0x10u);
     const u32 stored = checksum->f0;
-    const u32 seed = gt_game_crc32(game, 0u, buffer, a2);
+    const u32 seed = gt_game_crc32(game, 0u, buffer, buffer_length);
     const u32 crc = gt_game_crc32(game, seed, data, length);
     return __builtin_bswap32(stored) == crc ? 1u : 0u;
 }

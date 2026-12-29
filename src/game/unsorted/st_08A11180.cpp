@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A11180u, func_08A11180, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Event handler: when a2 is 2, builds three holders from a3, stores the first field into the target's +0x1C and swaps
 // the target's weak handle at +0x20.
-GT_FUNCTION(0x08A11A98u, func_08A11A98, Word, (Game &game, u32, u32 a1, u32 kind, Ptr<Object_08A11A98_3> source)) {
+GT_FUNCTION(0x08A11A98u, func_08A11A98, Word, (Game &game, u32, u32 target_reference, u32 kind, Ptr<Object_08A11A98_3> source)) {
     GT_FRAME(0x30u);
     if (kind != 2u) {
         return 2u;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A11A98u, func_08A11A98, Word, (Game &game, u32, u32 a1, u32 kind
     GT_LOCAL(u32, target_holder, 0u);
     GT_LOCAL(u32, value_holder, 4u);
     GT_LOCAL(u32, handle_holder, 8u);
-    func_08A11A58(game, address_of(target_holder), a1);
+    func_08A11A58(game, address_of(target_holder), target_reference);
     func_089AB370(game, &value_holder, pointer_cast<Object_089AB2C4_1>(source));
     func_08969244(game, address_of(handle_holder), address_of(source->f4));
 

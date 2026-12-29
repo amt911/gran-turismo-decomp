@@ -202,15 +202,15 @@ GT_FUNCTION(0x088DA168u, func_088DA168, Word, (Game &game, Ptr<Object_08865F04_2
 }
 
 // func_088DA170(this, i) -> the halfword i of the table at +0x138 when 0 <= i < func_088D9F80(this), else -1.
-GT_FUNCTION(0x088DA170u, func_088DA170, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
-    const auto i = static_cast<s32>(a1);
+GT_FUNCTION(0x088DA170u, func_088DA170, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
+    const auto i = static_cast<s32>(index);
     if (i < 0) return 0xFFFFFFFFu;
     u32 count;
     {
         GT_FRAME(0x10u);
         count = func_088D9F80(game, self);
     }
-    const u32 value = a1 << 1;
+    const u32 value = index << 1;
     if (i < static_cast<s32>(count)) return u16_at(game, word(game, self + 0x138u) + value);
     return 0xFFFFFFFFu;
 }
@@ -244,13 +244,13 @@ GT_FUNCTION(0x088DA260u, func_088DA260, Void, (Game &game, Ptr<Object_088DA260> 
     }
 }
 
-// Adds a2 * 1000 (64 bits; the high word also takes a3 * 1000) to the pair answered by 0x088D9C70 (v0 / v1) and stores the sum at
-// +0x30 / +0x34 of the object at a0 + 0x130. A negative a3 first takes a2 and a3 from the object: +0x640 through 0x088E4EC0 when set,
+// Adds a2 * 1000 (64 bits; the high word also takes scale_high * 1000) to the pair answered by 0x088D9C70 (v0 / v1) and stores the sum at
+// +0x30 / +0x34 of the object at a0 + 0x130. A negative scale_high first takes a2 and scale_high from the object: +0x640 through 0x088E4EC0 when set,
 // else +0xA0 / +0xA4. Answers the callee's v0 / v1.
-GT_FUNCTION(0x088DA2F4u, func_088DA2F4, Word, (Game &game, Ptr<Object_08865F04_2> self, u32, u32 scale, u32 a3)) {
-    u32 extra = a3;
+GT_FUNCTION(0x088DA2F4u, func_088DA2F4, Word, (Game &game, Ptr<Object_08865F04_2> self, u32, u32 scale, u32 scale_high)) {
+    u32 extra = scale_high;
     GT_FRAME(0x10u);
-    if (static_cast<s32>(a3) < 0) {
+    if (static_cast<s32>(scale_high) < 0) {
         const Ptr<Object_088DE24C_2> held = self->f5E8.f28.f2C.f4;
         if (held != 0u) {
             extra = 0u;
@@ -290,9 +290,9 @@ GT_FUNCTION(0x088DA4B0u, func_088DA4B0, Word, (Game &game, Ptr<Object_08865F04_2
 }
 
 // func_088DA4C8(this, bit) -> bit `bit` of the byte +0xE of +0x130.
-GT_FUNCTION(0x088DA4C8u, func_088DA4C8, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
+GT_FUNCTION(0x088DA4C8u, func_088DA4C8, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 bit_index)) {
     const u32 value = u8_at(game, word(game, self + 304u) + 14u);
-    return (value >> (a1 & 31u)) & 1u;
+    return (value >> (bit_index & 31u)) & 1u;
 }
 
 // func_088DA4DC(this, i) -> func_088E85C4(&slot[i]), or 9 out of range.
@@ -386,8 +386,8 @@ GT_FUNCTION(0x088DA77Cu, func_088DA77C, Void, (Game &game, Ptr<Object_08865F04_2
 
 // The 0x2F8-byte slots at this->+0xC0:
 // func_088DA788 / func_088DF13C(this, i) -> &slot[i] + 0x30 (two copies).
-GT_FUNCTION(0x088DA788u, func_088DA788, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
-    return (self->fC0 + a1 * 0x2F8u) + 0x30u;
+GT_FUNCTION(0x088DA788u, func_088DA788, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 slot_index)) {
+    return (self->fC0 + slot_index * 0x2F8u) + 0x30u;
 }
 
 // Hands what func_088DA788 answers to func_088D06AC, with `keep` and the low byte of `flag_word`.
@@ -506,22 +506,22 @@ GT_FUNCTION(0x088DAB68u, func_088DAB68, Word, (Game &game, u32 a0_given)) {
     const u32 high = pair.v1;
     pair = call_address(game, 0x08B6EE4Cu, {low, high, 0u, 0u});
     const u32 folded = high << 31;
-    u32 a0;
-    u32 a1;
+    u32 converted_low;
+    u32 converted_high;
     if (static_cast<s32>(pair.v0) > 0) {
         pair = call_address(game, 0x08B6EE80u, {low, high});
-        a0 = pair.v0;
-        a1 = pair.v1;
+        converted_low = pair.v0;
+        converted_high = pair.v1;
     } else {
         const u32 half = (low >> 1) | folded;
         const u32 half_high = high >> 1;
         const u32 carry = low & 1u;
         pair = call_address(game, 0x08B6EE80u, {carry | half, half_high});
         pair = call_address(game, 0x08B71328u, {pair.v0, pair.v1, pair.v0, pair.v1});
-        a0 = pair.v0;
-        a1 = pair.v1;
+        converted_low = pair.v0;
+        converted_high = pair.v1;
     }
-    pair = call_address(game, 0x08B71394u, {a0, a1, 0u, 0x40080000u});
+    pair = call_address(game, 0x08B71394u, {converted_low, converted_high, 0u, 0x40080000u});
     pair = call_address(game, 0x08B71720u, {pair.v0, pair.v1, 0u, 0x40490000u});
     pair = call_address(game, 0x08B6F1B8u, {pair.v0, pair.v1});
     const u32 result = pair.v0;

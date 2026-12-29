@@ -388,16 +388,16 @@ GT_FUNCTION(0x08B28D68u, func_08B28D68, Word, (Game &game, Ptr<Object_08ACD404_1
     return result;
 }
 
-GT_FUNCTION(0x08B28DC4u, func_08B28DC4, Word, (Game &game, u32 a0)) {
-    return func_08B344D8(game, a0);
+GT_FUNCTION(0x08B28DC4u, func_08B28DC4, Word, (Game &game, u32 object)) {
+    return func_08B344D8(game, object);
 }
 
 GT_FUNCTION(0x08B28DCCu, func_08B28DCC, Word, (Game &game, Ptr<Object_08ACD7F4_1> self)) {
     return func_08B344B0(game, self);
 }
 
-GT_FUNCTION(0x08B28DD4u, func_08B28DD4, Word, (Game &game, u32 a0)) {
-    return func_08B344D8(game, a0);
+GT_FUNCTION(0x08B28DD4u, func_08B28DD4, Word, (Game &game, u32 object)) {
+    return func_08B344D8(game, object);
 }
 
 GT_FUNCTION(0x08B28DDCu, func_08B28DDC, Word, (Game &game, Ptr<Object_08ACD7F4_1> self)) {
@@ -410,83 +410,83 @@ GT_FUNCTION(0x08B28DE4u, func_08B28DE4, Void, (Game &game, Ptr<Object_08B28DE4> 
     bits(self->f0) = bits_of(total + hot::psp_mul(target - compared, scale));
 }
 
-// 0x08B28E38 (a0 = this, f12..f15): f13 = f15 - f14, f20 = f14, and 0x08B28E04(1) is asked with f12 = f12 - *(this + 8) - f14
+// 0x08B28E38 (a0 = this, input..f15): f13 = f15 - f14, f20 = f14, and 0x08B28E04(1) is asked with input = input - *(this + 8) - f14
 // and that f13; f20 = (f14 + its f0) * f13 is added to the float at this. v0 = this.
-GT_FUNCTION(0x08B28E38u, func_08B28E38, Word, (Game &game, Ptr<Object_08B28E38> self, float f12, float factor, float low, float high)) {
+GT_FUNCTION(0x08B28E38u, func_08B28E38, Word, (Game &game, Ptr<Object_08B28E38> self, float input, float factor, float low, float high)) {
     GT_FRAME(0x20u);
-    const float next_f1 = high - low;
+    const float range = high - low;
     const float base = self->f8;
-    const float next_f0 = f12 - base - low;
-    const float result = func_08B28E04(game, 1u, next_f0, next_f1);
+    const float relative_input = input - base - low;
+    const float result = func_08B28E04(game, 1u, relative_input, range);
     const float grown = low + result;
     const float value = self->f0;
-    const float kept_f0 = value + hot::psp_mul(grown, factor);
-    self->f0 = kept_f0;
+    const float new_total = value + hot::psp_mul(grown, factor);
+    self->f0 = new_total;
     return self;
 }
 
 // Clamps the float at +8 to [f12, f13].
-GT_FUNCTION(0x08B28EA0u, func_08B28EA0, Word, (Game &game, Ptr<Object_08B28EA0> self, float f0, float f1)) {
+GT_FUNCTION(0x08B28EA0u, func_08B28EA0, Word, (Game &game, Ptr<Object_08B28EA0> self, float lower_limit, float upper_limit)) {
     float value = self->f8;
-    if (value < f0) {
-        value = f0;
-        self->f8 = f0;
+    if (value < lower_limit) {
+        value = lower_limit;
+        self->f8 = lower_limit;
     }
-    if (f1 < value) self->f8 = f1;
+    if (upper_limit < value) self->f8 = upper_limit;
     return self;
 }
 
-// Float 8 of this is moved by the callee's float result (f0), with the argument vector (f12 - f20, f13 - f20); v0 = this.
-GT_FUNCTION(0x08B28ED4u, func_08B28ED4, Word, (Game &game, Ptr<Object_08B28ED4> self, float f20, float f1)) {
-    const float x = self->f8 - f20;
-    const float y = f1 - f20;
+// Float 8 of this is moved by the callee's float result (f0), with the argument vector (f12 - low, f13 - low); v0 = this.
+GT_FUNCTION(0x08B28ED4u, func_08B28ED4, Word, (Game &game, Ptr<Object_08B28ED4> self, float low, float high)) {
+    const float x = self->f8 - low;
+    const float y = high - low;
     GT_FRAME(0x20u);
     const float r = call_pointer(game, 0x08B28E04u, {1u}, {x, y}).f0;
-    const float updated = f20 + r;
+    const float updated = low + r;
     self->f8 = updated;
     return self;
 }
 
 // Adds a float to the value at a0; returns a0.
-GT_FUNCTION(0x08B28F20u, func_08B28F20, Word, (Game &game, Ptr<float> self, float f0)) {
-    const float kept_f0 = *self + f0;
-    *self = kept_f0;
+GT_FUNCTION(0x08B28F20u, func_08B28F20, Word, (Game &game, Ptr<float> self, float amount)) {
+    const float sum = *self + amount;
+    *self = sum;
     return self;
 }
 
 // value -= rate * step; returns the object.
-GT_FUNCTION(0x08B28F34u, func_08B28F34, Word, (Game &game, Ptr<Object_08B28F34> self, float f0)) {
+GT_FUNCTION(0x08B28F34u, func_08B28F34, Word, (Game &game, Ptr<Object_08B28F34> self, float step)) {
     const float rate = self->f4;
     const float value = self->f0;
-    const float change = hot::psp_mul(rate, f0);
+    const float change = hot::psp_mul(rate, step);
     self->f0 = value - change;
     return self;
 }
 
 // Damped step on the three floats at a0 (x, y, z), k = f12, damping = f13: x is cleared, s = y + x*k,
 // y' = s - s*(k*f13) is stored at +4, z' = z + k*y' at +8. v0 = a0.
-GT_FUNCTION(0x08B28F50u, func_08B28F50, Void, (Game &game, Ptr<Vector3> record, float k, float f1)) {
+GT_FUNCTION(0x08B28F50u, func_08B28F50, Void, (Game &game, Ptr<Vector3> record, float k, float damping)) {
     const float x = record->x;
     float y = record->y;
     float z = record->z;
     record->x = 0.0f;
     const float xk = hot::psp_mul(x, k);
     const float sum = y + xk;
-    const float scale = hot::psp_mul(k, f1);
+    const float scale = hot::psp_mul(k, damping);
     const float product = hot::psp_mul(sum, scale);
     y = sum - product;
-    const float next_f0 = hot::psp_mul(k, y);
-    z = z + next_f0;
+    const float travel = hot::psp_mul(k, y);
+    z = z + travel;
     bits(record->y) = bits_of(y);
     bits(record->z) = bits_of(z);
 }
 
 // One damped integration step of a three-float state.
-GT_FUNCTION(0x08B28F8Cu, func_08B28F8C, Word, (Game &game, Ptr<Vector3> self, float step, float f1, float f2)) {
-    const float gain = hot::psp_mul(step, f2);
+GT_FUNCTION(0x08B28F8Cu, func_08B28F8C, Word, (Game &game, Ptr<Vector3> self, float step, float damping_rate, float stiffness)) {
+    const float gain = hot::psp_mul(step, stiffness);
     const float input = self->x;
     const float velocity = self->y;
-    const float damping = hot::psp_mul(step, f1);
+    const float damping = hot::psp_mul(step, damping_rate);
     const float push = hot::psp_mul(input, gain);
     const float position = self->z;
     self->x = 0.0f;
@@ -505,24 +505,24 @@ GT_FUNCTION(0x08B28FCCu, func_08B28FCC, Float, (Game &, float start, float end, 
 
 // 0x08B28FDC (f12..f16 arguments, one float answer): x = (f13 - f12) - f15; e = f16 - f15;
 // r = 0x08B28E04(1; x, e, f14, f15, f16); result = f12 + f14 * (f15 + r), with the entry values of f12 / f14 / f15.
-GT_FUNCTION(0x08B28FDCu, func_08B28FDC, Float, (Game &game, float saved22, float f1, float saved21, float saved20, float f4)) {
-    float kept_f20 = 0.0f;
-    float kept_f21 = 0.0f;
-    float kept_f22 = 0.0f;
-    const float x = (f1 - saved22) - saved20;
-    const float e = f4 - saved20;
+GT_FUNCTION(0x08B28FDCu, func_08B28FDC, Float, (Game &game, float saved22, float input, float saved21, float saved20, float high)) {
+    float low_copy = 0.0f;
+    float scale_copy = 0.0f;
+    float base_copy = 0.0f;
+    const float x = (input - saved22) - saved20;
+    const float e = high - saved20;
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_10, 0x10u);
     GT_LOCAL(float, local_14, 0x14u);
     GT_LOCAL(float, local_18, 0x18u);
     // The prologue spills ra, f20, f21 and f22 (the caller's values, before any move) to the frame before the call.
-    local_10 = kept_f20;
-    local_14 = kept_f21;
-    local_18 = kept_f22;
+    local_10 = low_copy;
+    local_14 = scale_copy;
+    local_18 = base_copy;
     // The asm moves f22 = f12, f21 = f14, f20 = f15 before the call: the callee sees those.
-    kept_f22 = saved22;
-    kept_f21 = saved21;
-    kept_f20 = saved20;
+    base_copy = saved22;
+    scale_copy = saved21;
+    low_copy = saved20;
     const float r = func_08B28E04(game, 1u, x, e);
     const float total = saved20 + r;
     return saved22 + hot::psp_mul(saved21, total);
@@ -622,14 +622,14 @@ GT_FUNCTION(0x08B29858u, func_08B29858, Word, (Game &game, Ptr<Object_08B2933C> 
     return last;
 }
 
-// 0x08B29930 (a0 = a 16-word output block, a1 = a name, a2 = its length): memsets a 0x20-byte scratch area, copies at most 32
+// 0x08B29930 (a0 = a 16-word output block, a1 = a name, name_length = its length): memsets a 0x20-byte scratch area, copies at most 32
 // bytes of the name there and lays the digest out in the 16 words: the words of the name (little-endian, 4 bytes each) go twice
 // (a short name fills 4 words at +4..+0x10 and +0x2C..+0x38, 17 bytes or more fills 5 at +4..+0x14 and +0x2C..+0x30 plus
 // +0x34/+0x38), and the global words at 0x08C95408 / +0x0C / +0x10 / +0x14 (short) or +0x18 / +0x1C / +0x20 / +0x24 (long) are
 // XORed with the global salt at 0x08C95428 into +0, +0x14, +0x28, +0x3C. Whatever the path leaves uncovered at +0x18..+0x24 is
 // zeroed. v0 = the salt (short name) or the last packed word (long name).
-GT_FUNCTION(0x08B29930u, func_08B29930, Void, (Game &game, Ptr<Object_08B29930> output, Ptr<u8> name, u32 a2)) {
-    const u32 length = a2 < 0x21u ? a2 : 0x20u;
+GT_FUNCTION(0x08B29930u, func_08B29930, Void, (Game &game, Ptr<Object_08B29930> output, Ptr<u8> name, u32 name_length)) {
+    const u32 length = name_length < 0x21u ? name_length : 0x20u;
     GT_FRAME(0x70u);
     GT_LOCAL(u8[32], scratch, 0u);
     gt_libc_memset(game, &scratch[0], 0u, 0x20u);
@@ -683,15 +683,15 @@ GT_FUNCTION(0x08B29930u, func_08B29930, Void, (Game &game, Ptr<Object_08B29930> 
     output->f20 = 0u;
 }
 
-// Table-driven 64-bit checksum of the `a1` bytes at a0: the state (lo, hi) starts at 0, and each byte xors in the 8-byte
+// Table-driven 64-bit checksum of the `byte_count` bytes at a0: the state (lo, hi) starts at 0, and each byte xors in the 8-byte
 // entry of the table at 0x08CD9688 indexed by (byte ^ lo) & 0xFF, after shifting the state right by 8 bits.
 // Returns v0 = lo and v1 = hi.
-GT_FUNCTION(0x08B29D9Cu, func_08B29D9C, DoubleWord, (Game &game, Ptr<u8> begin, u32 a1)) {
+GT_FUNCTION(0x08B29D9Cu, func_08B29D9C, DoubleWord, (Game &game, Ptr<u8> begin, u32 byte_count)) {
     constexpr u32 kTable = data_08CD9688;
-    const u32 end = begin + a1;
+    const u32 end = begin + byte_count;
     u32 lo = 0u;
     u32 hi = 0u;
-    if (a1 != 0u) {
+    if (byte_count != 0u) {
         Ptr<u8> p = begin;
         do {
             const u32 index = ((*p ^ lo) % 0x100u) << 3;
@@ -897,11 +897,11 @@ GT_FUNCTION(0x08B2A908u, func_08B2A908, Word, (Game &game, Ptr<Object_08B2A908> 
 
 // func_08B2A934(bitset, i, bool on) -> bitset, setting or clearing bit i (most significant first) of the
 // word array at +0x4.
-GT_FUNCTION(0x08B2A934u, func_08B2A934, Void, (Game &game, Ptr<Object_08B2A908> self, u32 i, u32 a2)) {
+GT_FUNCTION(0x08B2A934u, func_08B2A934, Void, (Game &game, Ptr<Object_08B2A908> self, u32 i, u32 enabled)) {
     const Ptr<Object_08B2A934_address> address = self->f4.f0 + ((i >> 5) << 2);
     const u32 bits = address->f0[0u];
     const u32 bit = 1u << (~i & 31u);
-    address->f0[0u] = (a2 & 0xFFu) != 0u ? (bits | bit) : (bits & ~bit);
+    address->f0[0u] = (enabled & 0xFFu) != 0u ? (bits | bit) : (bits & ~bit);
 }
 
 // Inverts every word of the vector's storage.
@@ -1343,12 +1343,12 @@ GT_FUNCTION(0x08B2B8ECu, func_08B2B8EC, Word, (Game &game, Ptr<Object_08B2B8EC> 
     return less ? 0xFFFFFFFFu : (right < left ? 1u : 0u);
 }
 
-GT_FUNCTION(0x08B2B908u, func_08B2B908, Word, (Game &game, u32 a0)) {
-    return func_08B28DC4(game, a0);
+GT_FUNCTION(0x08B2B908u, func_08B2B908, Word, (Game &game, u32 object)) {
+    return func_08B28DC4(game, object);
 }
 
-GT_FUNCTION(0x08B2B910u, func_08B2B910, Void, (Game &game, u32 a0)) {
-    func_08B28DC4(game, a0);
+GT_FUNCTION(0x08B2B910u, func_08B2B910, Void, (Game &game, u32 object)) {
+    func_08B28DC4(game, object);
 }
 
 // func_08B2B97C(this, x): func_08B28DCC(this), +0x2C = +0x30 = 0, then func_08B2B918(this, x) (tail call).
@@ -1366,7 +1366,7 @@ GT_FUNCTION(0x08B2B97Cu, func_08B2B97C, Void, (Game &game, Ptr<Object_08B2B97C> 
 // ~(insertion point).
 GT_FUNCTION(0x08B2B9BCu, func_08B2B9BC, Word, (Game &game, Ptr<Object_08B2B918> self, u32 key)) {
     u32 high = self->f0.f28.f20;
-    u32 v0 = 0u;
+    u32 insertion_point = 0u;
     u32 mid = 0u;
     if (high != 0u) {
         const Ptr<Object_08B2B9BC_entries> entries = self->f0.f28.f1C;
@@ -1377,18 +1377,18 @@ GT_FUNCTION(0x08B2B9BCu, func_08B2B9BC, Word, (Game &game, Ptr<Object_08B2B918> 
             if (at == key) {
                 return mid;
             }
-            v0 = at < key ? 1u : 0u;
+            insertion_point = at < key ? 1u : 0u;
             if (mid == low) break;
-            if (v0 != 0u) {
+            if (insertion_point != 0u) {
                 low = mid;
                 if (mid == high) break;
             } else {
                 high = mid;
             }
         }
-        v0 += mid;
+        insertion_point += mid;
     }
-    return ~v0;
+    return ~insertion_point;
 }
 
 GT_FUNCTION(0x08B2BA1Cu, func_08B2BA1C, Void, (Game &)) {
@@ -1402,12 +1402,12 @@ GT_FUNCTION(0x08B2BA24u, func_08B2BA24, Word, (Game &game, Ptr<Object_08B2B918> 
 
 // func_08B2BA34(this, at): removes the 8-byte entry `at` from the array whose start is at +0x44
 // (func_08B79BAC moves the earlier entries up), one less at +0x48.
-GT_FUNCTION(0x08B2BA34u, func_08B2BA34, Void, (Game &game, Ptr<Object_08B2B918> self, Ptr<Object_08B2BA34_1> a1)) {
+GT_FUNCTION(0x08B2BA34u, func_08B2BA34, Void, (Game &game, Ptr<Object_08B2B918> self, Ptr<Object_08B2BA34_1> removed_entry)) {
     const Ptr<Object_08B2B9BC_entries> start = self->f0.f28.f1C;
     self->f0.f28.f1C = start + 8u;
     {
         GT_FRAME(0x10u);
-        gt_libc_memmove(game, address_of(start->f8), pointer_cast<u8>(start), (a1 - start) & ~7u);
+        gt_libc_memmove(game, address_of(start->f8), pointer_cast<u8>(start), (removed_entry - start) & ~7u);
     }
     const u32 value = self->f0.f28.f20 - 1u;
     self->f0.f28.f20 = value;

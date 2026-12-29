@@ -215,8 +215,8 @@ GT_FUNCTION(0x08AD0608u, func_08AD0608, Float, (Game &game, Ptr<Object_08AD0608>
 }
 
 // func_0889362C with other constants:
-GT_FUNCTION(0x08AD0660u, func_08AD0660, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = 4294967294u;
+GT_FUNCTION(0x08AD0660u, func_08AD0660, Word, (Game &game, Ptr<u32> destination)) {
+    *destination = 4294967294u;
     return 4294967294u;
 }
 
@@ -484,9 +484,9 @@ GT_FUNCTION(0x08AD0FD8u, func_08AD0FD8, Void, (Game &game, Ptr<Vector3> out, Ptr
     out->y = static_cast<float>(y);
     out->z = static_cast<float>(z);
     const float result = func_08B4A720(game, out);
-    const float next_f0 = 1.0f / std::sqrt(result);
+    const float inverse_length = 1.0f / std::sqrt(result);
     frame.close();
-    func_08B4A5E8(game, address_of(out->x), next_f0);
+    func_08B4A5E8(game, address_of(out->x), inverse_length);
 }
 
 // func_08AD10F4(this, x): func_08B4BA68(x, this + 0x4C, &{0, 0, -1}) and (x, this + 0x58, &{0, 1, 0}).
@@ -501,10 +501,10 @@ GT_FUNCTION(0x08AD10F4u, func_08AD10F4, Void, (Game &game, Ptr<Object_08AD1040> 
 }
 
 GT_FUNCTION(0x08AD11C4u, func_08AD11C4, Void, (Game &game, Ptr<Object_08AD11C4> state)) {
-    float kept_f0 = state->f4;
-    const float kept_f1 = state->f18;
-    if (!(kept_f0 < kept_f1)) kept_f0 = kept_f1;
-    bits(state->f4) = bits_of(kept_f0);
+    float clamped_value = state->f4;
+    const float limit = state->f18;
+    if (!(clamped_value < limit)) clamped_value = limit;
+    bits(state->f4) = bits_of(clamped_value);
 }
 
 GT_FUNCTION(0x08AD1518u, func_08AD1518, Void, (Game &game, Ptr<Object_08AD1518> self, u32 out, u32 argument)) {
@@ -692,9 +692,9 @@ GT_FUNCTION(0x08AD1C24u, func_08AD1C24, Void, (Game &game, Ptr<Object_08AD1BE4> 
 }
 
 // Stores the angle pi - 0.0087 * f12, clamped to [0, pi].
-GT_FUNCTION(0x08AD1C2Cu, func_08AD1C2C, Void, (Game &game, Ptr<Object_08AD1BE4> self, float f0)) {
+GT_FUNCTION(0x08AD1C2Cu, func_08AD1C2C, Void, (Game &game, Ptr<Object_08AD1BE4> self, float degrees)) {
     const float pi = std::bit_cast<float>(0x40490FDBu);
-    float angle = hot::psp_mul(f0, std::bit_cast<float>(0xBC0EFA35u)) + pi;
+    float angle = hot::psp_mul(degrees, std::bit_cast<float>(0xBC0EFA35u)) + pi;
     if (angle < 0.0f) {
         angle = 0.0f;
     } else if (!(angle < pi)) {
@@ -976,39 +976,39 @@ GT_FUNCTION(0x08AD2204u, func_08AD2204, Void, (Game &game, Ptr<Object_08AD1518> 
 GT_FUNCTION(0x08AD230Cu, func_08AD230C, Void, (Game &game, Ptr<Object_08AD230C> self, Ptr<Object_08AD230C_1> value)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08AD1F9C_2, local_24, 0x24u);
-    float kept_f0 = 5.0f;
-    const float kept_f20 = 1.0f;
+    float initial_value = 5.0f;
+    const float one = 1.0f;
     const Ptr<Object_08AD230C_region> region = address_of(self->f20);
     self->f78 = value;
-    self->f70 = kept_f0;
-    self->f60 = kept_f20;
-    self->f64 = kept_f20;
-    self->f74 = kept_f20;
+    self->f70 = initial_value;
+    self->f60 = one;
+    self->f64 = one;
+    self->f74 = one;
     self->f5A = 0u;
     self->f5B = 0u;
     self->f5C = 0u;
     self->f68 = 0u;
     self->f6C = 0u;
     func_08AD5EBC(game, &local_24);
-    const float kept_f1 = 0.0f;
+    const float zero = 0.0f;
     const u32 stored_a = local_24.f0;
     const u32 stored_b = local_24.f4;
     const float constant = std::bit_cast<float>(0x4C088344u);
-    kept_f0 = constant;
-    self->f20.f0 = kept_f1;
-    region->f4 = kept_f0;
-    region->f8 = kept_f1;
-    self->f20.fC = kept_f1;
-    self->f20.f14 = kept_f1;
-    self->f20.f10 = kept_f1;
-    self->f20.f18 = kept_f1;
-    self->f20.f20 = kept_f1;
-    self->f20.f1C = kept_f1;
-    region->f34 = kept_f1;
+    initial_value = constant;
+    self->f20.f0 = zero;
+    region->f4 = initial_value;
+    region->f8 = zero;
+    self->f20.fC = zero;
+    self->f20.f14 = zero;
+    self->f20.f10 = zero;
+    self->f20.f18 = zero;
+    self->f20.f20 = zero;
+    self->f20.f1C = zero;
+    region->f34 = zero;
     region->f24 = stored_a;
     region->f28 = stored_b;
-    region->f30 = kept_f20;
-    region->f2C = kept_f1;
+    region->f30 = one;
+    region->f2C = zero;
     self->f14 = 0u;
     self->f58 = 0u;
     self->f59 = 0u;
@@ -1095,9 +1095,9 @@ GT_FUNCTION(0x08AD2438u, func_08AD2438, Void, (Game &game, Ptr<Object_08AD1518> 
 }
 
 // func_08AD1C2C with other constants:
-GT_FUNCTION(0x08AD26D8u, func_08AD26D8, Void, (Game &game, Ptr<Object_08AD1BE4> self, float f0)) {
+GT_FUNCTION(0x08AD26D8u, func_08AD26D8, Void, (Game &game, Ptr<Object_08AD1BE4> self, float degrees)) {
     const float pi = std::bit_cast<float>(0x40490FDBu);
-    float angle = hot::psp_mul(f0, std::bit_cast<float>(0xBC0EFA35u)) + pi;
+    float angle = hot::psp_mul(degrees, std::bit_cast<float>(0xBC0EFA35u)) + pi;
     if (angle < 0.0f) {
         angle = 0.0f;
     } else if (!(angle < pi)) {
@@ -1685,9 +1685,9 @@ GT_FUNCTION(0x08AD3BF8u, func_08AD3BF8, Word, (Game &game)) {
 GT_FUNCTION(0x08AD3CDCu, func_08AD3CDC, Void, (Game &game, Ptr<Object_08AD3CDC> self, u32 delta)) {
     if (delta == 0u) return;
     const u32 answer = self->f0;
-    const u32 next_a1 = delta + answer;
+    const u32 relocated = delta + answer;
     if (answer == 0u) return;
-    self->f0 = next_a1;
+    self->f0 = relocated;
 }
 
 GT_FUNCTION(0x08AD3CFCu, func_08AD3CFC, Void, (Game &game, u32 self, u32 delta)) {

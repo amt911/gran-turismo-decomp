@@ -21,10 +21,10 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 
 } // namespace
 
-GT_FUNCTION(0x08A7150Cu, adhoc_init_26D844_get, Word, (Game &game, u32 a0, u32)) {
+GT_FUNCTION(0x08A7150Cu, adhoc_init_26D844_get, Word, (Game &game, u32 result_holder, u32)) {
     GT_FRAME(0x20u);
     {
-        const u32 out = a0;
+        const u32 out = result_holder;
         const Ptr<Object_08A70D40> object = produce(game, 0x08A70F28u, frame.at(0u), text_08CB0A14);
         const u32 value = func_08A7107C(game, object);
         adhoc_new_integer_object(game, frame.at(4u), value);

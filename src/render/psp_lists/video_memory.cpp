@@ -12,15 +12,15 @@ using namespace structured;
 
 namespace {
 
-// Frame 0x10: index = worker(entries..a3); the entry is entries + index * 16. Index 0xFF gives 0. Otherwise the entry's +0xC word is a2,
+// Frame 0x10: index = worker(entries..a3); the entry is entries + index * 16. Index 0xFF gives 0. Otherwise the entry's +0xC word is entry_value,
 // the worker runs on (entries, entries + 0x204, 3, index) and v0 is the entry's +8 word.
-u32 indexed_entry(Game &game, u32 entries, u32 a1, u32 a2, u32 worker) {
+u32 indexed_entry(Game &game, u32 entries, u32 a1, u32 entry_value, u32 worker) {
     GT_FRAME(0x10u);
-    const u32 index = call_address(game, worker, {entries, a1, a2}).v0;
+    const u32 index = call_address(game, worker, {entries, a1, entry_value}).v0;
     const u32 entry = entries + (index << 4);
     u32 result = 0u;
     if (index != 0xFFu) {
-        put(game, entry + 0xCu, a2);
+        put(game, entry + 0xCu, entry_value);
         func_08B59B7C(game, entries, entries + 0x204u, 3u, index);
         result = word(game, entry + 8u);
     }
@@ -331,8 +331,8 @@ GT_FUNCTION(0x08B5A018u, func_08B5A018, Word, (Game &game, Ptr<render::VideoMemo
     return static_cast<u32>(free_index);
 }
 
-GT_FUNCTION(0x08B5A204u, func_08B5A204, Word, (Game &game, Ptr<render::VideoMemory> entries, u32 a1, u32 a2)) {
-    return indexed_entry(game, entries, a1, a2, 0x08B5A018u);
+GT_FUNCTION(0x08B5A204u, func_08B5A204, Word, (Game &game, Ptr<render::VideoMemory> entries, u32 a1, u32 entry_value)) {
+    return indexed_entry(game, entries, a1, entry_value, 0x08B5A018u);
 }
 
 // Looks up the slot of value wanted in the table a0; unless it is 0xFF, prepares that record and returns its word at

@@ -226,18 +226,18 @@ GT_FUNCTION(0x088948ECu, func_088948EC, Word, (Game &)) {
 }
 
 // func_088948F4(this, _, n) -> n + func_08898230(), after the virtual +0x4C of the object +0x54.
-GT_FUNCTION(0x088948F4u, func_088948F4, Word, (Game &game, Ptr<Object_088947F8> self, u32 a1, u32 n)) {
+GT_FUNCTION(0x088948F4u, func_088948F4, Word, (Game &game, Ptr<Object_088947F8> self, u32 forwarded_argument, u32 n)) {
     const Ptr<Object_088947F8_1> object = self->f54;
     GT_FRAME(0x10u);
-    call_pointer(game, object->f0->f4C, {object, a1, n});
+    call_pointer(game, object->f0->f4C, {object, forwarded_argument, n});
     return n + func_08898230(game);
 }
 
-// func_08894930(this, a1, base) -> base + func_08898230() after this->+0x54's virtual +0x50.
-GT_FUNCTION(0x08894930u, func_08894930, Word, (Game &game, Ptr<Object_088947F8> self, u32 a1, u32 base)) {
+// func_08894930(this, forwarded_argument, base) -> base + func_08898230() after this->+0x54's virtual +0x50.
+GT_FUNCTION(0x08894930u, func_08894930, Word, (Game &game, Ptr<Object_088947F8> self, u32 forwarded_argument, u32 base)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088947F8_1> object = self->f54;
-    call_virtual(game, object, 0x50u, {object, a1});
+    call_virtual(game, object, 0x50u, {object, forwarded_argument});
     return base + func_08898230(game);
 }
 
@@ -345,14 +345,14 @@ GT_FUNCTION(0x088950BCu, func_088950BC, Word, (Game &game, u32 record)) {
     return __builtin_bswap32(object->f8);
 }
 
-GT_FUNCTION(0x08895544u, func_08895544, Word, (Game &game, Ptr<Object_08894B70> self, u32 a1)) {
+GT_FUNCTION(0x08895544u, func_08895544, Word, (Game &game, Ptr<Object_08894B70> self, u32 state)) {
     GT_FRAME(0x10u);
-    return call_address(game, self->f14 == 1u ? 0x088950E0u : 0x088951FCu, {self, a1}).v0;
+    return call_address(game, self->f14 == 1u ? 0x088950E0u : 0x088951FCu, {self, state}).v0;
 }
 
-GT_FUNCTION(0x08895A88u, func_08895A88, Word, (Game &game, Ptr<Object_08894B70> self, u32 a1)) {
+GT_FUNCTION(0x08895A88u, func_08895A88, Word, (Game &game, Ptr<Object_08894B70> self, u32 state)) {
     GT_FRAME(0x10u);
-    return call_address(game, self->f14 == 1u ? 0x08894F64u : 0x088955D4u, {self, a1}).v0;
+    return call_address(game, self->f14 == 1u ? 0x08894F64u : 0x088955D4u, {self, state}).v0;
 }
 
 // 0x08895BFC(self): zeroes the func_08B36018 range word(self) + 0x20 .. word(self + 4), then fills the record
@@ -453,10 +453,10 @@ GT_FUNCTION(0x08895EFCu, func_08895EFC, Word, (Game &game, Ptr<Object_08895E74> 
     return (!busy && self->fF8 == 1u) ? 1u : 0u;
 }
 
-// Whether the word at self+0x68 equals a1.
-GT_FUNCTION(0x08895F44u, func_08895F44, Word, (Game &game, Ptr<Object_08895E74> self, u32 a1)) {
+// Whether the word at self+0x68 equals expected_value.
+GT_FUNCTION(0x08895F44u, func_08895F44, Word, (Game &game, Ptr<Object_08895E74> self, u32 expected_value)) {
     const u32 value = self->f68;
-    return value == a1 ? 1u : 0u;
+    return value == expected_value ? 1u : 0u;
 }
 
 // func_08895F54(this): when the virtual +0x24(this) is non-zero: func_08895BFC / func_08894E24(this + 0x70) by the byte +0xA8,
@@ -544,10 +544,10 @@ GT_FUNCTION(0x08896204u, func_08896204, Word, (Game &game, Ptr<Object_08895E74> 
     return result;
 }
 
-GT_FUNCTION(0x08896350u, func_08896350, Word, (Game &game, Ptr<Object_08895E74> self, Ptr<Object_08896350_1> object, Ptr<u8> a2)) {
+GT_FUNCTION(0x08896350u, func_08896350, Word, (Game &game, Ptr<Object_08895E74> self, Ptr<Object_08896350_1> object, Ptr<u8> destination)) {
     GT_FRAME(0x10u);
     object->f0 = func_0892B918(game, self->f68);
-    *a2 = func_0892B940(game, self->f68);
+    *destination = func_0892B940(game, self->f68);
     return 1u;
 }
 

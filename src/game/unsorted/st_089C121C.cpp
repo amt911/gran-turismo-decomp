@@ -17,11 +17,11 @@ using namespace structured;
 
 // The 4th argument points to a source object. Its virtual +0xC fills a temporary string, which 0x08B855E0 applies to the
 // field at +0x230 of the holder built by 0x089BEE4C; then the string is released and the holder destroyed.
-GT_FUNCTION(0x089C121Cu, MMovieFace_reserveName, Word, (Game &game, u32, u32 a1, u32, Ptr<Object_089C121C_3> source)) {
+GT_FUNCTION(0x089C121Cu, MMovieFace_reserveName, Word, (Game &game, u32, u32 receiver, u32, Ptr<Object_089C121C_3> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    func_089BEE4C(game, address_of(local_8), a1);
+    func_089BEE4C(game, address_of(local_8), receiver);
     const Ptr<Object_089C121C_target> target = local_8;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;

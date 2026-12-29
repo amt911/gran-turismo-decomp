@@ -37,9 +37,9 @@ namespace gt::game {
 using namespace structured;
 using namespace st_0894F130;
 
-// The reciprocal of the signed integer a0 scaled by the constant 0x3E8E38E4.
-GT_FUNCTION(0x0894F130u, func_0894F130, Float, (Game &, u32 a0)) {
-    const float scaled = static_cast<float>(signed_of(a0)) * float_of(0x3E8E38E4u);
+// The reciprocal of the signed integer divisor scaled by the constant 0x3E8E38E4.
+GT_FUNCTION(0x0894F130u, func_0894F130, Float, (Game &, u32 divisor)) {
+    const float scaled = static_cast<float>(signed_of(divisor)) * float_of(0x3E8E38E4u);
     return 1.0f / scaled;
 }
 
@@ -194,10 +194,10 @@ GT_FUNCTION(0x08956088u, func_08956088, Float, (Game &game, Ptr<Car> self)) {
     return func_0895601C(game, self, 1.0f);
 }
 
-// Float a1 / 2 of the array at +0x330 of the table at self+0xC.
-GT_FUNCTION(0x08956740u, func_08956740, Float, (Game &game, Ptr<Car> self, u32 a1)) {
+// Float half_index / 2 of the array at +0x330 of the table at self+0xC.
+GT_FUNCTION(0x08956740u, func_08956740, Float, (Game &game, Ptr<Car> self, u32 half_index)) {
     const Ptr<CarRecord> table = self->record;
-    const u32 index = static_cast<u32>(signed_of(a1) >> 1);
+    const u32 index = static_cast<u32>(signed_of(half_index) >> 1);
     return table->f270.fC0[index];
 }
 

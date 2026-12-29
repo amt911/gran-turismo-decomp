@@ -23,11 +23,11 @@ namespace gt::game {
 
 using namespace structured;
 
-// 0x08938088 (a0 = a directory, a1 = the text, a2 = an index shifted by 3, a3 = a length - 1): the directory's word
+// 0x08938088 (a0 = a directory, a1 = the text, middle_index = an index shifted by 3, a3 = a length - 1): the directory's word
 // at +4 gives the table (its count at +4, its entries at +0x10): entry = table + 0x10 + count*8 + table[index*2].
 // A length that matches a3 hands (text, entry + 2, length) to 0x08B36170 in a tail call, otherwise v0 = a3 - length.
-GT_FUNCTION(0x08938088u, func_08938088, Word, (Game &game, Ptr<Object_08937DE8> self, Ptr<Object_08838DA8_1> text, u32 a2, u32 wanted)) {
-    const u32 index = a2 << 3;
+GT_FUNCTION(0x08938088u, func_08938088, Word, (Game &game, Ptr<Object_08937DE8> self, Ptr<Object_08838DA8_1> text, u32 middle_index, u32 wanted)) {
+    const u32 index = middle_index << 3;
     const Ptr<Object_08937E20_member> table = self->f4;
     const u32 count = table->f4;
     const u32 offset = word(game, table + index + 0x10u);
@@ -197,8 +197,8 @@ GT_FUNCTION(0x08938E50u, func_08938E50, Void, (Game &game, Ptr<Object_08938E50> 
 
 GT_FUNCTION(0x08938EF0u, func_08938EF0, Word, (Game &game, Ptr<Object_08938E50> self, u32 index)) {
     const Ptr<Object_08938EF0_answer> answer = self->f8;
-    const u32 next_a1 = index << 4;
-    return answer + next_a1;
+    const u32 byte_offset = index << 4;
+    return answer + byte_offset;
 }
 
 // Field 0x0u of the object at +0x18.
@@ -615,12 +615,12 @@ GT_FUNCTION(0x0893A808u, func_0893A808, Word, (Game &game, Ptr<Car> self)) {
 
 // func_0893A814(this, bool reset): the bytes at +0x1..+0x3 = 4, +0x8/+0x10/+0x18 = 0 when reset, and the
 // byte at +0x21 capped at 50.
-GT_FUNCTION(0x0893A814u, func_0893A814, Void, (Game &game, Ptr<u8> self, u32 a1)) {
-    const u32 next_a1 = a1 & 0xFFu;
+GT_FUNCTION(0x0893A814u, func_0893A814, Void, (Game &game, Ptr<u8> self, u32 reset)) {
+    const u32 reset_flag = reset & 0xFFu;
     self[3u] = 4u;
     self[1u] = 4u;
     self[2u] = 4u;
-    if (next_a1 != 0u)
+    if (reset_flag != 0u)
         for (const u32 offset : {0x8u, 0x10u, 0x18u}) self[offset] = 0u;
     if (self[33u] >= 51u) self[33u] = 50u;
 }
@@ -628,7 +628,7 @@ GT_FUNCTION(0x0893A814u, func_0893A814, Void, (Game &game, Ptr<u8> self, u32 a1)
 // func_0893A854(this, const curve *c, mirrored, _, x, y): fills the two n-point (byte +0x1) axes (+0x0 from bytes
 // +0x4.., x scaled; +0x10 from bytes +0x8.., y scaled), then func_08946734(this + 0x20, n, this, this + 0x10,
 // mirrored ? 2 : 0, 0).
-GT_FUNCTION(0x0893A854u, func_0893A854, Void, (Game &game, Ptr<Object_0893A854> self, Ptr<Object_0893A854_1> curve, u32 a2, float x, float y)) {
+GT_FUNCTION(0x0893A854u, func_0893A854, Void, (Game &game, Ptr<Object_0893A854> self, Ptr<Object_0893A854_1> curve, u32 mirrored, float x, float y)) {
     const u32 n = curve->f1;
     for (u32 i = 0; i < n; ++i) {
         self->f0[i] = std::bit_cast<u32>(hot::psp_mul(static_cast<float>(static_cast<s32>(curve->f4[i])), x));
@@ -640,7 +640,7 @@ GT_FUNCTION(0x0893A854u, func_0893A854, Void, (Game &game, Ptr<Object_0893A854> 
 // func_0893A8D8(this, const curve *c, mirrored, x, y, z): fills a two-part curve — the first n1 (byte +0x2)
 // points mirrored (bytes +0xC.. and +0x10.. read backwards; x negated, y), then n2 (byte +0x3) more (bytes
 // +0x14.., +0x18..; x, z) — and builds it (func_08946734 on +0x6C).
-GT_FUNCTION(0x0893A8D8u, func_0893A8D8, Void, (Game &game, Ptr<Object_0893A854> self, Ptr<Object_0893A854_1> curve, u32 a2, float x, float y, float z)) {
+GT_FUNCTION(0x0893A8D8u, func_0893A8D8, Void, (Game &game, Ptr<Object_0893A854> self, Ptr<Object_0893A854_1> curve, u32 mirrored, float x, float y, float z)) {
     const u32 first = curve->f2;
     const u32 second = curve->f3;
     auto byte_float = [&](Ptr<u8> at) { return static_cast<float>(static_cast<s32>(*at)); };

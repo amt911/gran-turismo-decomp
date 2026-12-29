@@ -104,8 +104,8 @@ GT_FUNCTION(0x089C5148u, func_089C5148, Void, (Game &game, Ptr<Object_08809BB0_1
 
 // Eases from f13 towards f12: when bit 0x20 at object+0x14C is set and the gap is within |f14|, by |f14| * f15, snapping to f12 once
 // that close. Otherwise by the gap times f15, returning f12 when that step is under 0x3C23D70A.
-GT_FUNCTION(0x089CD7ECu, func_089CD7EC, Float, (Game &game, Ptr<Object_0896E9F4_1> object, float target, float previous, float f2, float factor)) {
-    const float limit = std::fabs(f2);
+GT_FUNCTION(0x089CD7ECu, func_089CD7EC, Float, (Game &game, Ptr<Object_0896E9F4_1> object, float target, float previous, float ease_range, float factor)) {
+    const float limit = std::fabs(ease_range);
     const u32 flag = object->fF0.f5C & 0x20u;
     const float gap = target - previous;
     float value;

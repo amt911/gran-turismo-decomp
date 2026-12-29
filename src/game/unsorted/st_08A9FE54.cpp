@@ -32,10 +32,10 @@ GT_FUNCTION(0x08AA1EACu, func_08AA1EAC, Void, (Game &game, Ptr<Object_08AA1DE8> 
     out->f4 = high;
 }
 
-// self = a0, holder = a1: calls (*holder)->vtable[0xC](self, *holder) and returns self; a null *holder is reported first.
-GT_FUNCTION(0x08AA27A4u, func_08AA27A4, Void, (Game &game, u32 self, Ptr<Object_08AA27A4_1> a1)) {
+// self = a0, holder = holder: calls (*holder)->vtable[0xC](self, *holder) and returns self; a null *holder is reported first.
+GT_FUNCTION(0x08AA27A4u, func_08AA27A4, Void, (Game &game, u32 self, Ptr<Object_08AA27A4_1> holder)) {
     GT_FRAME(0x10u);
-    const u32 object = a1->f0;
+    const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {self, object});
 }

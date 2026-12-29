@@ -153,8 +153,8 @@ GT_FUNCTION(0x08AC4440u, func_08AC4440, Word, (Game &game, Ptr<Object_08AC43FC> 
 GT_FUNCTION(0x08AC4464u, func_08AC4464, Word, (Game &game, Ptr<Object_08AC43FC> self)) {
     self->f8.f20.fF8.f0 = 0u;
     self->f8.f20.fF8.f4 = 0u;
-    const Ptr<Object_08AC0290_1> next_a0 = address_of(self->f8);
-    return func_08B0C778(game, next_a0);
+    const Ptr<Object_08AC0290_1> member = address_of(self->f8);
+    return func_08B0C778(game, member);
 }
 
 // 0x08AC44E0: base 0x08ABA00C, vtable 0x08CD66B8.
@@ -981,12 +981,12 @@ GT_FUNCTION(0x08AC6E68u, func_08AC6E68, Void, (Game &game, Ptr<Object_08AC6A10>,
 
 // 0x08AC6F3C (a0 = object, f12 = rate): moves the level at +0x558 by +0x55C (up) or +0x560 (down), clamping it
 // to [0, 1] (clearing +0x566 at the bottom), and returns +0x550 * +0x554 * the level.
-GT_FUNCTION(0x08AC6F3Cu, func_08AC6F3C, Void, (Game &game, Ptr<Object_08AC6F3C> self, float f0)) {
+GT_FUNCTION(0x08AC6F3Cu, func_08AC6F3C, Void, (Game &game, Ptr<Object_08AC6F3C> self, float rate)) {
     const float zero = 0.0f;
     const float one = 1.0f;
     const float rise = self->f55C;
     const bool rising = zero < rise;
-    const float up_step = hot::psp_mul(rise, f0);
+    const float up_step = hot::psp_mul(rise, rate);
     float level;
     if (rising) {
         level = self->f558 + up_step;
@@ -1000,9 +1000,9 @@ GT_FUNCTION(0x08AC6F3Cu, func_08AC6F3C, Void, (Game &game, Ptr<Object_08AC6F3C> 
     } else {
         const float fall = self->f560;
         const bool falling = zero < fall;
-        const float next_f0 = hot::psp_mul(fall, f0);
+        const float down_step = hot::psp_mul(fall, rate);
         if (falling) {
-            level = self->f558 - next_f0;
+            level = self->f558 - down_step;
             const bool empty = level <= zero;
             self->f558 = level;
             if (empty) {

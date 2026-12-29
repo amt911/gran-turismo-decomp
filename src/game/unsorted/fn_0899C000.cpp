@@ -69,8 +69,8 @@ GT_FUNCTION(0x0899C254u, func_0899C254, Word, (Game &game, u32 phase, u32 priori
     return 0xFFFFu;
 }
 
-GT_FUNCTION(0x0899C2B0u, func_0899C2B0, Void, (Game &game, u32 a0, Ptr<Object_0899C2B0_1> object)) {
-    const u32 member = a0 + 0x28u;
+GT_FUNCTION(0x0899C2B0u, func_0899C2B0, Void, (Game &game, u32 owner, Ptr<Object_0899C2B0_1> object)) {
+    const u32 member = owner + 0x28u;
     if (member == object) return;
     gt_core_holder_reset(game, member, object->f0);
 }
@@ -195,8 +195,8 @@ GT_FUNCTION(0x0899D044u, func_0899D044, Word, (Game &game, Ptr<Object_0899D044> 
     return (self->f13C >> 1) & 1u;
 }
 
-GT_FUNCTION(0x0899D050u, func_0899D050, Word, (Game &game, Ptr<Object_0899D050> self, u32 a1)) {
-    const u32 bit = a1 & 1u;
+GT_FUNCTION(0x0899D050u, func_0899D050, Word, (Game &game, Ptr<Object_0899D050> self, u32 flag)) {
+    const u32 bit = flag & 1u;
     const u32 value = (self->f13C & ~(1u << 1)) | (bit << 1);
     self->f13C = value;
     return value;
@@ -206,10 +206,10 @@ GT_FUNCTION(0x0899D064u, func_0899D064, Float, (Game &game, Ptr<Object_0899D064>
     return self->f120;
 }
 
-// 0x0899D06C: f1 = max(self->[0x124], f12); f0 = min(self->[0x128], f1) stored at +0x120; the flag word +0x13C gets bits 0x60.
-GT_FUNCTION(0x0899D06Cu, func_0899D06C, Void, (Game &game, Ptr<Object_0899D06C> self, float f0)) {
+// 0x0899D06C: f1 = max(self->[0x124], f12); requested_value = min(self->[0x128], f1) stored at +0x120; the flag word +0x13C gets bits 0x60.
+GT_FUNCTION(0x0899D06Cu, func_0899D06C, Void, (Game &game, Ptr<Object_0899D06C> self, float requested_value)) {
     float high = self->f124;
-    if (!(f0 < high)) high = f0;
+    if (!(requested_value < high)) high = requested_value;
     float value = self->f128;
     if (!(value < high)) value = high;
     self->f120 = value;
@@ -221,24 +221,24 @@ GT_FUNCTION(0x0899D0A8u, func_0899D0A8, Float, (Game &game, Ptr<Object_0899D0A8>
     return self->f124;
 }
 
-GT_FUNCTION(0x0899D0B0u, func_0899D0B0, Void, (Game &game, Ptr<Object_0899D0B0> holder, float f0)) {
+GT_FUNCTION(0x0899D0B0u, func_0899D0B0, Void, (Game &game, Ptr<Object_0899D0B0> holder, float minimum)) {
     const u32 answer = holder->f13C;
-    holder->f12C = bits_of(f0);
+    holder->f12C = bits_of(minimum);
     const u32 answer_2 = answer | 0x40u;
     holder->f13C = answer_2;
-    holder->f124 = bits_of(f0);
+    holder->f124 = bits_of(minimum);
 }
 
 GT_FUNCTION(0x0899D0C8u, func_0899D0C8, Float, (Game &game, Ptr<Object_0899D0C8> self)) {
     return self->f148;
 }
 
-GT_FUNCTION(0x0899D0D0u, func_0899D0D0, Void, (Game &game, Ptr<Object_0899D06C> self, float f0)) {
-    float kept_f1 = self->f124;
-    if (!(f0 < kept_f1)) kept_f1 = f0;
-    float kept_f0 = self->f128;
-    if (!(kept_f0 < kept_f1)) kept_f0 = kept_f1;
-    self->f148 = bits_of(kept_f0);
+GT_FUNCTION(0x0899D0D0u, func_0899D0D0, Void, (Game &game, Ptr<Object_0899D06C> self, float position)) {
+    float floored_position = self->f124;
+    if (!(position < floored_position)) floored_position = position;
+    float clamped_position = self->f128;
+    if (!(clamped_position < floored_position)) clamped_position = floored_position;
+    self->f148 = bits_of(clamped_position);
 }
 
 GT_FUNCTION(0x0899D100u, func_0899D100, Float, (Game &game, Ptr<Object_0899D044> self)) {
@@ -246,9 +246,9 @@ GT_FUNCTION(0x0899D100u, func_0899D100, Float, (Game &game, Ptr<Object_0899D044>
 }
 
 // 0x0899D108: the same clamp as 0x0899D06C, the result stored at self + 0x14C; the flag word +0x13C gets bit 0x40.
-GT_FUNCTION(0x0899D108u, func_0899D108, Void, (Game &game, Ptr<Object_0899D06C> self, float f0)) {
+GT_FUNCTION(0x0899D108u, func_0899D108, Void, (Game &game, Ptr<Object_0899D06C> self, float requested_value)) {
     float high = self->f124;
-    if (!(f0 < high)) high = f0;
+    if (!(requested_value < high)) high = requested_value;
     float value = self->f128;
     if (!(value < high)) value = high;
     self->f14C = value;
@@ -260,12 +260,12 @@ GT_FUNCTION(0x0899D144u, func_0899D144, Float, (Game &game, Ptr<Object_0899D0A8>
     return self->f128;
 }
 
-GT_FUNCTION(0x0899D14Cu, func_0899D14C, Void, (Game &game, Ptr<Object_0899D0B0> holder, float f0)) {
+GT_FUNCTION(0x0899D14Cu, func_0899D14C, Void, (Game &game, Ptr<Object_0899D0B0> holder, float minimum)) {
     const u32 answer = holder->f13C;
-    holder->f130 = bits_of(f0);
+    holder->f130 = bits_of(minimum);
     const u32 answer_2 = answer | 0x40u;
     holder->f13C = answer_2;
-    holder->f128 = bits_of(f0);
+    holder->f128 = bits_of(minimum);
 }
 
 GT_FUNCTION(0x0899D164u, func_0899D164, Float, (Game &game, Ptr<Object_0899D164> self)) {
@@ -321,8 +321,8 @@ GT_FUNCTION(0x0899D3D8u, func_0899D3D8, Word, (Game &game, Ptr<Object_0899D044> 
     return result;
 }
 
-GT_FUNCTION(0x0899D5C0u, func_0899D5C0, Word, (Game &game, Ptr<Object_0899D5C0> self, u32 a1)) {
-    const u32 bit = a1 & 1u;
+GT_FUNCTION(0x0899D5C0u, func_0899D5C0, Word, (Game &game, Ptr<Object_0899D5C0> self, u32 flag)) {
+    const u32 bit = flag & 1u;
     const u32 value = (self->f13C & ~(1u << 0)) | (bit << 0);
     self->f13C = value;
     return value;

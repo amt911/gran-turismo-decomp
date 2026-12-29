@@ -498,12 +498,12 @@ GT_FUNCTION(0x08856AD8u, MCarParameter_getTorqueString, Void, (Game &game, u32 r
 
 // func_088571F8(holder *out, a, n, holder): the list func_088547C4 gives; with n == 0 out = func_08A85B1C of
 // its size (CarParameter::quicktune_tcs), else it is resized to the held object's value (virtual +0x3C, CarParameter::set_quicktune_tcs).
-GT_FUNCTION(0x088571F8u, MCarParameter_quicktune_tcs, Void, (Game &game, u32 out, Ptr<Object_0881BF5C_2> source, u32 a2, Ptr<Object_088571F8_3> holder)) {
+GT_FUNCTION(0x088571F8u, MCarParameter_quicktune_tcs, Void, (Game &game, u32 out, Ptr<Object_0881BF5C_2> source, u32 argument_count, Ptr<Object_088571F8_3> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    if (a2 == 0u) {
+    if (argument_count == 0u) {
         (void)func_088547C4(game, &local_4, source);
         const Ptr<Object_0881B068> object = local_4;
         if (object == 0u) (void)gt_core_null_object_check(game);
@@ -543,10 +543,10 @@ GT_FUNCTION(0x0885765Cu, MCarParameter_getPPScratch, Word, (Game &game, u32 dest
     gt_core_holder_destroy(game, &temporary);
     const u32 raw = CarParameter_pp_scratch(game, number);
     ;                  // mtc1 $v0, $f1
-    const float kept_f0 = static_cast<float>(static_cast<s32>(raw));  // cvt.s.w $f0, $f1
-    const float next_f0 = std::bit_cast<float>(0x38D1B717u);
+    const float scratch_value = static_cast<float>(static_cast<s32>(raw));  // cvt.s.w $f0, $f1
+    const float scale = std::bit_cast<float>(0x38D1B717u);
     // lui/ori $at; mtc1 $at, $f12
-    const float scaled = kept_f0 * next_f0;           // mul.s $f12, $f0, $f12
+    const float scaled = scratch_value * scale;           // mul.s $f12, $f0, $f12
     adhoc_new_float_object(game, address_of(local_0), scaled);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -622,11 +622,11 @@ GT_FUNCTION(0x08857D64u, func_08857D64, Word, (Game &game, Ptr<Object_0881B068> 
     return result;
 }
 
-// 0x08857F54 (a0 = this, a1, a2 = a byte): a 0x1C-byte record is allocated by 0x08A5BC20(0x1C, 4), built by
+// 0x08857F54 (a0 = this, a1, record_byte = a byte): a 0x1C-byte record is allocated by 0x08A5BC20(0x1C, 4), built by
 // 0x08857E1C(record, a1, byte), stored on the stack and handed to 0x08A76AB4(this, sp).
-GT_FUNCTION(0x08857F54u, func_08857F54, Word, (Game &game, Ptr<u32> self, Ptr<Object_08857B24_1> second, u32 a2)) {
+GT_FUNCTION(0x08857F54u, func_08857F54, Word, (Game &game, Ptr<u32> self, Ptr<Object_08857B24_1> second, u32 record_byte)) {
     GT_FRAME(0x30u);
-    const u32 third = a2 & 0xFFu;
+    const u32 third = record_byte & 0xFFu;
     const Ptr<Object_0881B068> record = func_08A5BC20(game, 0x1Cu, 4u);
     func_08857E1C(game, record, second, third);
     put(game, frame.at(0u), record);

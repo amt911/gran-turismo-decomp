@@ -775,20 +775,20 @@ GT_FUNCTION(0x08C1A0C4u, func_08C1A0C4, Word, (Game &game, Ptr<Object_08C1A0C4> 
     return call_pointer(game, target, {member}).v0;
 }
 
-GT_FUNCTION(0x08C1A0F0u, func_08C1A0F0, Void, (Game &game, Ptr<Object_08C1A0F0> self, u32 a1)) {
+GT_FUNCTION(0x08C1A0F0u, func_08C1A0F0, Void, (Game &game, Ptr<Object_08C1A0F0> self, u32 text)) {
     const Ptr<Object_08C1A0F0_object> object = self->f14;
     if (object == 0u) return;
     const Ptr<Object_08C1A0F0_answer> answer = object->f0;
-    const u32 kept_r25 = answer->fC;
-    call_address(game, kept_r25, {object, a1});
+    const u32 method = answer->fC;
+    call_address(game, method, {object, text});
 }
 
-GT_FUNCTION(0x08C1A168u, func_08C1A168, Void, (Game &game, Ptr<Object_08C1A168> self, float f0)) {
+GT_FUNCTION(0x08C1A168u, func_08C1A168, Void, (Game &game, Ptr<Object_08C1A168> self, float amount)) {
     const Ptr<Object_08C1A168_object> object = self->f14;
     if (object == 0u) return;
     const Ptr<Object_08C1A168_answer> answer = object->f0;
-    const u32 kept_r25 = answer->fC;
-    call_address(game, kept_r25, {object}, {f0});
+    const u32 method = answer->fC;
+    call_address(game, method, {object}, {amount});
 }
 
 GT_FUNCTION(0x08C1A1B8u, func_08C1A1B8, Word, (Game &game, Ptr<Object_08C1A1B8> self)) {
@@ -939,13 +939,13 @@ GT_FUNCTION(0x08C1A5DCu, func_08C1A5DC, Word, (Game &game, Ptr<u32> self)) {
 }
 
 // Stores the vtable 0x08CD1D58 into self, and f12 into self + 0x10, after 0x08C1A5AC(self); the caller's f20 is kept.
-GT_FUNCTION(0x08C1A5ECu, func_08C1A5EC, Void, (Game &game, Ptr<Object_08C1A5EC> self, u32 value, float f0)) {
+GT_FUNCTION(0x08C1A5ECu, func_08C1A5EC, Void, (Game &game, Ptr<Object_08C1A5EC> self, u32 value, float initial_value)) {
     GT_FRAME(0x20u);
-    const float kept_f20 = f0;
+    const float saved_value = initial_value;
     {
         func_08C1A5AC(game, address_of(self->f0), value);
     }
-    bits(self->f10) = bits_of(kept_f20);
+    bits(self->f10) = bits_of(saved_value);
     self->f0 = methods_08CD1D58;
 }
 
@@ -1200,76 +1200,76 @@ GT_FUNCTION(0x08C1B03Cu, func_08C1B03C, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-GT_FUNCTION(0x08C1B11Cu, func_08C1B11C, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08C1B11Cu, func_08C1B11C, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8E6FC;
     const u32 first = method_08C8E6F8[0u];
     GT_FRAME(0x20u);
     put(game, frame.at(0x4u), second);
     put(game, frame.at(0x0u), first);
-    return func_08C1B07C(game, destination, a1, 0u, 0u, frame.at(0x0u));
+    return func_08C1B07C(game, destination, source, 0u, 0u, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C1B150u, func_08C1B150, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08C1B150u, func_08C1B150, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8E704;
     const u32 first = method_08C8E700[0u];
     GT_FRAME(0x20u);
     put(game, frame.at(0x4u), second);
     put(game, frame.at(0x0u), first);
-    return func_08C1B07C(game, destination, a1, 0u, 0u, frame.at(0x0u));
+    return func_08C1B07C(game, destination, source, 0u, 0u, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C1B184u, func_08C1B184, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08C1B184u, func_08C1B184, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8E70C;
     const u32 first = method_08C8E708[0u];
     GT_FRAME(0x20u);
     put(game, frame.at(0x4u), second);
     put(game, frame.at(0x0u), first);
-    return func_08C1B07C(game, destination, a1, 0u, 0u, frame.at(0x0u));
+    return func_08C1B07C(game, destination, source, 0u, 0u, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C1B1B8u, func_08C1B1B8, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08C1B1B8u, func_08C1B1B8, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8E714;
     const u32 first = method_08C8E710[0u];
     GT_FRAME(0x20u);
     put(game, frame.at(0x4u), second);
     put(game, frame.at(0x0u), first);
-    return func_08C1B07C(game, destination, a1, 0u, 0u, frame.at(0x0u));
+    return func_08C1B07C(game, destination, source, 0u, 0u, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C1B1ECu, func_08C1B1EC, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08C1B1ECu, func_08C1B1EC, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8E71C;
     const u32 first = method_08C8E718[0u];
     GT_FRAME(0x20u);
     put(game, frame.at(0x4u), second);
     put(game, frame.at(0x0u), first);
-    return func_08C1B07C(game, destination, a1, 0u, 0u, frame.at(0x0u));
+    return func_08C1B07C(game, destination, source, 0u, 0u, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C1B220u, func_08C1B220, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08C1B220u, func_08C1B220, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8E724;
     const u32 first = method_08C8E720[0u];
     GT_FRAME(0x20u);
     put(game, frame.at(0x4u), second);
     put(game, frame.at(0x0u), first);
-    return func_08C1B07C(game, destination, a1, 0u, 0u, frame.at(0x0u));
+    return func_08C1B07C(game, destination, source, 0u, 0u, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C1B254u, func_08C1B254, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08C1B254u, func_08C1B254, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8E72C;
     const u32 first = method_08C8E728[0u];
     GT_FRAME(0x20u);
     put(game, frame.at(0x4u), second);
     put(game, frame.at(0x0u), first);
-    return func_08C1B07C(game, destination, a1, 0u, 0u, frame.at(0x0u));
+    return func_08C1B07C(game, destination, source, 0u, 0u, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C1B288u, func_08C1B288, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08C1B288u, func_08C1B288, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8E734;
     const u32 first = method_08C8E730[0u];
     GT_FRAME(0x20u);
     put(game, frame.at(0x4u), second);
     put(game, frame.at(0x0u), first);
-    return func_08C1B07C(game, destination, a1, 0u, 0u, frame.at(0x0u));
+    return func_08C1B07C(game, destination, source, 0u, 0u, frame.at(0x0u));
 }
 
 GT_FUNCTION(0x08C1B374u, func_08C1B374, Word, (Game &game, Ptr<u32> self)) {

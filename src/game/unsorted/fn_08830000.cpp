@@ -121,16 +121,16 @@ GT_FUNCTION(0x08830554u, MOrganizer_getEntriedCarParameters, Word, (Game &game, 
     return gt_core_holder_destroy(game, &result);
 }
 
-// func_0883074C(target, a1, count, args): nothing when count <= 0. With r = func_088294D0(w) for the word w of the value
+// func_0883074C(target, receiver, count, args): nothing when count <= 0. With r = func_088294D0(w) for the word w of the value
 // object func_088297A8 fills (func_08A5BB7C(0x08C9A2F8) when 0; destroyed after) and i = args->+0's virtual slot 0x3C
 // (nothing when negative): e = func_0885EC28(r, i); when e is set func_08857EE4(temp, e, count >= 2 ? args->+4's virtual
 // slot 0x30 : 0) builds a value object that goes to target (func_08A5BB7C(0x08C9A2B4) first for a null argument object).
-GT_FUNCTION(0x0883074Cu, MOrganizer_getEntriedCarParameter, Void, (Game &game, u32 target, u32 a1, u32 count, Ptr<Object_0883074C_3> args)) {
+GT_FUNCTION(0x0883074Cu, MOrganizer_getEntriedCarParameter, Void, (Game &game, u32 target, u32 receiver, u32 count, Ptr<Object_0883074C_3> args)) {
     if (signed_of(count) <= 0) return;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, source, 4u);
-    func_088297A8(game, &source, a1);
+    func_088297A8(game, &source, receiver);
     const Ptr<Object_0881B068> value = source;
     if (value == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885EC28> found = func_088294D0(game, value);
@@ -528,12 +528,12 @@ GT_FUNCTION(0x08832E2Cu, MOrganizer_getRaceDisplayState, Word, (Game &game, u32 
 // func_088297A8 fills (func_08A5BB7C(0x08C9A2F8) when 0; destroyed after); an array value object of n = e->+4 (signed
 // halfword) elements is made by func_08A98C1C in the frame, element i set from func_08A85B1C(temp, the signed halfword
 // e->+(0x558 + 2i)); the array goes to target.
-GT_FUNCTION(0x08832FC4u, MOrganizer_getCarOrderList, Word, (Game &game, u32 target, u32 a1)) {
+GT_FUNCTION(0x08832FC4u, MOrganizer_getCarOrderList, Word, (Game &game, u32 target, u32 receiver)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, source, 4u);
     GT_LOCAL(u32, array, 8u);
-    func_088297A8(game, &source, a1);
+    func_088297A8(game, &source, receiver);
     const Ptr<Object_0881B068> value = source;
     if (value == 0u) gt_core_null_object_check(game);
     const u32 found = func_088294D0(game, value);

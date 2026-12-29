@@ -39,18 +39,18 @@ GT_FUNCTION(0x08A3A0E4u, func_08A3A0E4, Word, (Game &game)) {
 }
 
 // Detaches the handle at +0x18 of the object (a0), if any, and passes it to 0x08ABCC48.
-GT_FUNCTION(0x08A3A480u, func_08A3A480, Void, (Game &game, Ptr<Object_08A3A480> object, float f0)) {
+GT_FUNCTION(0x08A3A480u, func_08A3A480, Void, (Game &game, Ptr<Object_08A3A480> object, float fade_time)) {
     const Ptr<Object_08ABCC1C> handle = object->f18;
     if (handle == 0u) return;
     object->f18 = 0u;
-    func_08ABCC48(game, handle, f0);
+    func_08ABCC48(game, handle, fade_time);
 }
 
 // Stops the handle of the object (a0): with a positive time (f12) through 0x08A3A480, otherwise at once through
 // 0x08ABCC1C, clearing the byte at +0x2C.
-GT_FUNCTION(0x08A3A4CCu, func_08A3A4CC, Void, (Game &game, Ptr<Object_08A3A480> object, float f0)) {
-    if (0.0f < f0) {
-        func_08A3A480(game, object, f0);
+GT_FUNCTION(0x08A3A4CCu, func_08A3A4CC, Void, (Game &game, Ptr<Object_08A3A480> object, float fade_time)) {
+    if (0.0f < fade_time) {
+        func_08A3A480(game, object, fade_time);
         return;
     }
     GT_FRAME(0x10u);
@@ -98,9 +98,9 @@ GT_FUNCTION(0x08A3A73Cu, func_08A3A73C, Void, (Game &game, Ptr<Object_08A3A480> 
 }
 
 // Passes the handle at +0x18 of the object (record), if any, to 0x08ABCCA0.
-GT_FUNCTION(0x08A3A7C8u, func_08A3A7C8, Void, (Game &game, Ptr<Object_08A3A7C8> record, float f0)) {
+GT_FUNCTION(0x08A3A7C8u, func_08A3A7C8, Void, (Game &game, Ptr<Object_08A3A7C8> record, float volume)) {
     const Ptr<Object_08ABCCA0> handle = record->f18;
-    if (handle != 0u) func_08ABCCA0(game, handle, f0);
+    if (handle != 0u) func_08ABCCA0(game, handle, volume);
 }
 
 // Calls 0x08A3A83C with (1, 0xFFFF).

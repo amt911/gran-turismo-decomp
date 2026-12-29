@@ -330,20 +330,20 @@ GT_FUNCTION(0x08AE1B8Cu, func_08AE1B8C, Word, (Game &game, u32 self, u32 first, 
 }
 
 // --- lookups that act on a field of the object found -------------------------------------------------------------------------------
-// 0x08AE1BF0: looks the name 0x08C9137C up (0x08ADDCD4(a0, name)); an object whose halfword at +0x22 is not negative is passed on
+// 0x08AE1BF0: looks the name 0x08C9137C up (0x08ADDCD4(object, name)); an object whose halfword at +0x22 is not negative is passed on
 // (0x08ADAEBC); v0 = the last value computed (the lookup's answer, the halfword, or the call's result).
-GT_FUNCTION(0x08AE1BF0u, func_08AE1BF0, Word, (Game &game, u32 a0, u32, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE1BF0u, func_08AE1BF0, Word, (Game &game, u32 object, u32, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, a0, text_08C9137C);
+    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, object, text_08C9137C);
     if (found == 0u) return found;
     const s32 index = found->f22;
     if (index < 0) return static_cast<u32>(index);
     return func_08ADAEBC(game, static_cast<u32>(index));
 }
 
-GT_FUNCTION(0x08AE1C2Cu, func_08AE1C2C, Word, (Game &game, u32 a0, u32, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE1C2Cu, func_08AE1C2C, Word, (Game &game, u32 object, u32, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, a0, text_08C9138C);
+    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, object, text_08C9138C);
     u32 result = 0xFFFFFFFFu;
     if (found != 0u) {
         const s32 index = found->f22;
@@ -353,9 +353,9 @@ GT_FUNCTION(0x08AE1C2Cu, func_08AE1C2C, Word, (Game &game, u32 a0, u32, u32, u32
     return result;
 }
 
-GT_FUNCTION(0x08AE1C74u, func_08AE1C74, Word, (Game &game, u32 a0, u32, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE1C74u, func_08AE1C74, Word, (Game &game, u32 object, u32, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, a0, text_08C9139C);
+    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, object, text_08C9139C);
     u32 result = 0xFFFFFFFFu;
     if (found != 0u) {
         const s32 index = found->f22;
@@ -663,22 +663,22 @@ GT_FUNCTION(0x08AE2B7Cu, func_08AE2B7C, Void, (Game &game, Ptr<Object_08AE2B7C> 
     func_08AEB82C(game);
 }
 
-GT_FUNCTION(0x08AE2C08u, func_08AE2C08, Word, (Game &game, Ptr<Object_08AE2C08> self, u32 a1, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE2C08u, func_08AE2C08, Word, (Game &game, Ptr<Object_08AE2C08> self, u32 stored_value, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x30u);
     {
         u32 slot = frame.at(0x0u);
-        const u32 value = a1;
+        const u32 value = stored_value;
         put(game, slot, 6u);
         put(game, slot + 4u, value);
         return func_08AE3BE8(game, self->f98, slot);
     }
 }
 
-GT_FUNCTION(0x08AE2C38u, func_08AE2C38, Word, (Game &game, Ptr<Object_08AE2C38> self, u32 a1, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE2C38u, func_08AE2C38, Word, (Game &game, Ptr<Object_08AE2C38> self, u32 stored_value, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x30u);
     {
         u32 slot = frame.at(0x0u);
-        const u32 value = a1;
+        const u32 value = stored_value;
         put(game, slot, 7u);
         put(game, slot + 4u, value);
         return func_08AE3BE8(game, self->f98, slot);
@@ -741,8 +741,8 @@ GT_FUNCTION(0x08AE3078u, func_08AE3078, Word, (Game &game, Ptr<Object_08AE3078> 
 }
 
 // Byte of the array at +0x48.
-GT_FUNCTION(0x08AE3084u, func_08AE3084, Word, (Game &game, Ptr<Object_08AE3084> self, u32 a1)) {
-    const Ptr<u8> entry = self->f48 + a1;
+GT_FUNCTION(0x08AE3084u, func_08AE3084, Word, (Game &game, Ptr<Object_08AE3084> self, u32 index)) {
+    const Ptr<u8> entry = self->f48 + index;
     return *entry;
 }
 
@@ -819,8 +819,9 @@ GT_FUNCTION(0x08AE3828u, func_08AE3828, Void, (Game &game, Ptr<Object_08AE3158> 
             voice->f20 = static_cast<u16>(b);
             voice->f14 = sound;
             voice->f40 = sound + 20u;
+            const u32 length = sound->f10;  // read before the next store, as the original does
             voice->f48 = sound + 20u;
-            voice->f44 = sound->f10;
+            voice->f44 = length;
             return;
         }
     }

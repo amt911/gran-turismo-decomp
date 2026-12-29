@@ -82,16 +82,16 @@ GT_FUNCTION(0x088B243Cu, func_088B243C, Void, (Game &game, Ptr<Object_088B16E0> 
 }
 
 // Sets up the car and screen of entry index (a1) of race self (a0): kind (a2) goes to the info builder,
-// hidden (a3, byte) skips the on-screen updates and quiet (t0, byte) skips the last view notification.
-GT_FUNCTION(0x088DD144u, func_088DD144, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 index, u32 kind, u32 a3, u32 a4)) {
+// hidden (hidden_flag, byte) skips the on-screen updates and quiet (t0, byte) skips the last view notification.
+GT_FUNCTION(0x088DD144u, func_088DD144, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 index, u32 kind, u32 hidden_flag, u32 quiet_flag)) {
     Frame frame(game, 0xA0u);
     const Ptr<Object_088E7E94> car = address_of(self->fC0->f0[index]);
     const u32 is_one_at = frame.at(0x50u);
     const u32 entry_at = frame.at(0x54u);
     const u32 hidden_at = frame.at(0x58u);
     const u32 quiet_at = frame.at(0x5Cu);
-    put(game, hidden_at, a3 & 0xFFu);
-    put(game, quiet_at, a4 & 0xFFu);
+    put(game, hidden_at, hidden_flag & 0xFFu);
+    put(game, quiet_at, quiet_flag & 0xFFu);
     func_088E7F1C(game, car);
     if (func_088E8920(game, car, word(game, hidden_at)) == 0u) return;
 

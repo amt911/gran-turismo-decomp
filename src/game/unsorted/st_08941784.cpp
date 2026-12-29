@@ -30,11 +30,11 @@ GT_FUNCTION(0x0894A5BCu, func_0894A5BC, Void, (Game &game, Ptr<Car> self)) {
     owner->f6C0 = result;
 }
 
-// world = object, a1 = second object. Takes a value from 0x0894D048(object, -1, 1) (or -1 for a null object) into
+// world = object, target = second object. Takes a value from 0x0894D048(object, -1, 1) (or -1 for a null object) into
 // 0x089466A0(second, value, 1), runs 0x0895FE28(object) and a chain of plug-in initialisers, and tail-calls 0x0893BA0C.
-GT_FUNCTION(0x0894D114u, func_0894D114, Void, (Game &game, Ptr<World> world, Ptr<Object_089426C4_5> a1)) {
+GT_FUNCTION(0x0894D114u, func_0894D114, Void, (Game &game, Ptr<World> world, Ptr<Object_089426C4_5> target)) {
     const Ptr<World> object = world;
-    const Ptr<Object_089426C4_5> second = a1;
+    const Ptr<Object_089426C4_5> second = target;
     {
         GT_FRAME(0x10u);
         if (object != 0u) {
@@ -97,11 +97,11 @@ GT_FUNCTION(0x0894FCA8u, func_0894FCA8, Void, (Game &game, Ptr<Car> object)) {
     if (manager != 0u) {
         const u32 count = call_virtual(game, manager, 0x20u, {manager, record->f0[0u]}).v0;
         if (signed_of(count) > 0) {
-            const float f1 = func_0894F514(game, object, psp_mul(static_cast<float>(signed_of(count)), float_of(0x3E8E38E4u)));
-            if (f1 < record->f534) {
+            const float drive_limit = func_0894F514(game, object, psp_mul(static_cast<float>(signed_of(count)), float_of(0x3E8E38E4u)));
+            if (drive_limit < record->f534) {
                 const bool flag_a = record->f510 == 0;
                 const bool flag_b = u32(record->f5F8) == 0;
-                if (flag_a != flag_b) record->f534 = f1;
+                if (flag_a != flag_b) record->f534 = drive_limit;
             }
         }
     }
@@ -116,7 +116,7 @@ GT_FUNCTION(0x0894FCA8u, func_0894FCA8, Void, (Game &game, Ptr<Car> object)) {
     if (byte_e != 0u) {
         return;
     }
-    const float f5 = func_0894F514(game, object, record->speed);
+    const float speed_limit = func_0894F514(game, object, record->speed);
     const Ptr<World> owner = object->world;
     const float level = record->f6C0;
     const float share = record->brake;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x0894FCA8u, func_0894FCA8, Void, (Game &game, Ptr<Car> object)) {
     } else if (value < 0.0f) {
         value = 0.0f;
     }
-    const float result = psp_mul(value, f5);
+    const float result = psp_mul(value, speed_limit);
     if (record->throttle < result) record->f534 = result;
 }
 

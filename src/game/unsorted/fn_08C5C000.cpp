@@ -13,10 +13,10 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08C5D020u, func_08C5D020, Void, (Game &game, Ptr<Object_08B60EDC> self, Ptr<u8> name, u32 a2)) {
+GT_FUNCTION(0x08C5D020u, func_08C5D020, Void, (Game &game, Ptr<Object_08B60EDC> self, Ptr<u8> name, u32 flag)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    self->f4 = a2 != 0u ? 1u : 0u;
+    self->f4 = flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB798;
     self->f8 = 0u;
     func_08B60DB8(game, pointer_cast<Object_08B60DB8>(self));
@@ -28,10 +28,10 @@ GT_FUNCTION(0x08C5D020u, func_08C5D020, Void, (Game &game, Ptr<Object_08B60EDC> 
     func_08B61BC8(game, &local_0);
 }
 
-GT_FUNCTION(0x08C5D104u, func_08C5D104, Void, (Game &game, Ptr<Object_08B60EDC> self, Ptr<u8> name, u32 a2)) {
+GT_FUNCTION(0x08C5D104u, func_08C5D104, Void, (Game &game, Ptr<Object_08B60EDC> self, Ptr<u8> name, u32 flag)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    self->f4 = a2 != 0u ? 1u : 0u;
+    self->f4 = flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB798;
     self->f8 = 0u;
     func_08B60DB8(game, pointer_cast<Object_08B60DB8>(self));
@@ -44,40 +44,40 @@ GT_FUNCTION(0x08C5D104u, func_08C5D104, Void, (Game &game, Ptr<Object_08B60EDC> 
 }
 
 // Sets the vtable at +0 to 0x08CDB9E0 and the word at +4 to (a1 != 0); returns nothing.
-GT_FUNCTION(0x08C5D1E8u, func_08C5D1E8, Void, (Game &game, Ptr<Object_08C5BCD4> self, u32, u32 a2)) {
-    const u32 flag = a2 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5D1E8u, func_08C5D1E8, Void, (Game &game, Ptr<Object_08C5BCD4> self, u32, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB9E0;
     self->f4 = flag;
 }
 
 // Constructs a boolean value object.
-GT_FUNCTION(0x08C5D200u, func_08C5D200, Word, (Game &game, Ptr<Object_08C5BCD4> self, u32, u32 a2)) {
-    const u32 value = a2 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5D200u, func_08C5D200, Word, (Game &game, Ptr<Object_08C5BCD4> self, u32, u32 flag)) {
+    const u32 value = flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB9E0;
     self->f4 = value;
     return methods_08CDB9E0;
 }
 
 // Sets the vtable pointer to 0x08CDBA20 and stores a flag (argument is nonzero) at +4.
-GT_FUNCTION(0x08C5D218u, func_08C5D218, Word, (Game &game, Ptr<Object_08C5BD28> self, u32, u32 a2)) {
-    const u32 flag = a2 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5D218u, func_08C5D218, Word, (Game &game, Ptr<Object_08C5BD28> self, u32, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDBA20;
     self->f4 = flag;
     return methods_08CDBA20;
 }
 
 // Sets the vtable pointer to 0x08CDBA20 and stores a flag (argument is nonzero) at +4.
-GT_FUNCTION(0x08C5D230u, func_08C5D230, Word, (Game &game, Ptr<Object_08C5BD28> self, u32, u32 a2)) {
-    const u32 flag = a2 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5D230u, func_08C5D230, Word, (Game &game, Ptr<Object_08C5BD28> self, u32, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDBA20;
     self->f4 = flag;
     return methods_08CDBA20;
 }
 
-GT_FUNCTION(0x08C5D248u, func_08C5D248, Word, (Game &game, Ptr<Object_08B60910> value, u32 a1)) {
+GT_FUNCTION(0x08C5D248u, func_08C5D248, Word, (Game &game, Ptr<Object_08B60910> value, u32 flag)) {
     GT_FRAME(0x10u);
     {
-        u32 value_at_4 = a1 != 0u ? 1u : 0u;
+        u32 value_at_4 = flag != 0u ? 1u : 0u;
         const Ptr<Object_08B60910> self = value;
         self->f4 = value_at_4;
         self->f0 = methods_08CDB838;
@@ -86,10 +86,10 @@ GT_FUNCTION(0x08C5D248u, func_08C5D248, Word, (Game &game, Ptr<Object_08B60910> 
     }
 }
 
-GT_FUNCTION(0x08C5D2A8u, func_08C5D2A8, Word, (Game &game, Ptr<Object_08B60910> value, u32 a1)) {
+GT_FUNCTION(0x08C5D2A8u, func_08C5D2A8, Word, (Game &game, Ptr<Object_08B60910> value, u32 flag)) {
     GT_FRAME(0x10u);
     {
-        u32 value_at_4 = a1 != 0u ? 1u : 0u;
+        u32 value_at_4 = flag != 0u ? 1u : 0u;
         const Ptr<Object_08B60910> self = value;
         self->f4 = value_at_4;
         self->f0 = methods_08CDB838;
@@ -118,10 +118,10 @@ GT_FUNCTION(0x08C5D368u, func_08C5D368, Word, (Game &game, Ptr<Object_08B60910> 
     }
 }
 
-GT_FUNCTION(0x08C5D478u, func_08C5D478, Word, (Game &game, Ptr<Object_08B60A94> value, u32 a1)) {
+GT_FUNCTION(0x08C5D478u, func_08C5D478, Word, (Game &game, Ptr<Object_08B60A94> value, u32 flag)) {
     GT_FRAME(0x10u);
     {
-        u32 value_at_4 = a1 != 0u ? 1u : 0u;
+        u32 value_at_4 = flag != 0u ? 1u : 0u;
         const Ptr<Object_08B60A94> self = value;
         self->f4 = value_at_4;
         self->f0 = methods_08CDB800;
@@ -130,10 +130,10 @@ GT_FUNCTION(0x08C5D478u, func_08C5D478, Word, (Game &game, Ptr<Object_08B60A94> 
     }
 }
 
-GT_FUNCTION(0x08C5D4D8u, func_08C5D4D8, Word, (Game &game, Ptr<Object_08B60A94> value, u32 a1)) {
+GT_FUNCTION(0x08C5D4D8u, func_08C5D4D8, Word, (Game &game, Ptr<Object_08B60A94> value, u32 flag)) {
     GT_FRAME(0x10u);
     {
-        u32 value_at_4 = a1 != 0u ? 1u : 0u;
+        u32 value_at_4 = flag != 0u ? 1u : 0u;
         const Ptr<Object_08B60A94> self = value;
         self->f4 = value_at_4;
         self->f0 = methods_08CDB800;
@@ -142,9 +142,9 @@ GT_FUNCTION(0x08C5D4D8u, func_08C5D4D8, Word, (Game &game, Ptr<Object_08B60A94> 
     }
 }
 
-// Sets the vtable at +0 to 0x08CDBAB8, the word at +4 to (a1 != 0), and zeroes the rest of the object.
-GT_FUNCTION(0x08C5D6A8u, func_08C5D6A8, Void, (Game &game, Ptr<Object_08C58EBC> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+// Sets the vtable at +0 to 0x08CDBAB8, the word at +4 to (requested_flag != 0), and zeroes the rest of the object.
+GT_FUNCTION(0x08C5D6A8u, func_08C5D6A8, Void, (Game &game, Ptr<Object_08C58EBC> self, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f4 = flag;
     self->f0 = methods_08CDBAB8;
     self->f43 = 0u;
@@ -164,9 +164,9 @@ GT_FUNCTION(0x08C5D6A8u, func_08C5D6A8, Void, (Game &game, Ptr<Object_08C58EBC> 
     self->f34 = 0u;
 }
 
-// Constructor: vtable, the flag a1 != 0, everything else zero.
-GT_FUNCTION(0x08C5D6FCu, func_08C5D6FC, Void, (Game &game, Ptr<Object_08C58EBC> self, u32 a1)) {
-    self->f4 = a1 != 0u ? 1u : 0u;
+// Constructor: vtable, the flag flag != 0, everything else zero.
+GT_FUNCTION(0x08C5D6FCu, func_08C5D6FC, Void, (Game &game, Ptr<Object_08C58EBC> self, u32 flag)) {
+    self->f4 = flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDBAB8;
     self->f43 = 0u;
     self->f8 = 0u;
@@ -178,8 +178,8 @@ GT_FUNCTION(0x08C5D6FCu, func_08C5D6FC, Void, (Game &game, Ptr<Object_08C58EBC> 
 }
 
 // func_08C5D6FC with other constants:
-GT_FUNCTION(0x08C5D750u, func_08C5D750, Void, (Game &game, Ptr<Object_08C5905C> self, u32 a1)) {
-    self->f4 = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5D750u, func_08C5D750, Void, (Game &game, Ptr<Object_08C5905C> self, u32 flag)) {
+    self->f4 = flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDBAC8;
     self->f43 = 0u;
     self->f8 = 0u;
@@ -190,8 +190,8 @@ GT_FUNCTION(0x08C5D750u, func_08C5D750, Void, (Game &game, Ptr<Object_08C5905C> 
     for (u32 offset = 0x14u; offset <= 0x34u; offset += 4u) put(game, self + offset, 0u);
 }
 
-GT_FUNCTION(0x08C5D7A4u, func_08C5D7A4, Void, (Game &game, Ptr<Object_08C5905C> self, u32 a1)) {
-    self->f4 = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5D7A4u, func_08C5D7A4, Void, (Game &game, Ptr<Object_08C5905C> self, u32 flag)) {
+    self->f4 = flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDBAC8;
     self->f43 = 0u;
     self->f8 = 0u;
@@ -203,41 +203,41 @@ GT_FUNCTION(0x08C5D7A4u, func_08C5D7A4, Void, (Game &game, Ptr<Object_08C5905C> 
 }
 
 // Constructs a boolean value object.
-GT_FUNCTION(0x08C5D7F8u, func_08C5D7F8, Word, (Game &game, Ptr<Object_08C592D4> self, u32 a1)) {
-    const u32 value = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5D7F8u, func_08C5D7F8, Word, (Game &game, Ptr<Object_08C592D4> self, u32 flag)) {
+    const u32 value = flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB900;
     self->f4 = value;
     return methods_08CDB900;
 }
 
 // Sets the vtable pointer to 0x08CDB900 and stores a flag (argument is nonzero) at +4.
-GT_FUNCTION(0x08C5D810u, func_08C5D810, Word, (Game &game, Ptr<Object_08C592D4> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5D810u, func_08C5D810, Word, (Game &game, Ptr<Object_08C592D4> self, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB900;
     self->f4 = flag;
     return methods_08CDB900;
 }
 
 // Sets the vtable pointer to 0x08CDB918 and stores a flag (argument is nonzero) at +4.
-GT_FUNCTION(0x08C5D828u, func_08C5D828, Word, (Game &game, Ptr<Object_08C593D8> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5D828u, func_08C5D828, Word, (Game &game, Ptr<Object_08C593D8> self, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB918;
     self->f4 = flag;
     return methods_08CDB918;
 }
 
 // Sets the vtable pointer to 0x08CDB918 and stores a flag (argument is nonzero) at +4.
-GT_FUNCTION(0x08C5D840u, func_08C5D840, Word, (Game &game, Ptr<Object_08C593D8> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5D840u, func_08C5D840, Word, (Game &game, Ptr<Object_08C593D8> self, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB918;
     self->f4 = flag;
     return methods_08CDB918;
 }
 
-GT_FUNCTION(0x08C5D858u, func_08C5D858, Word, (Game &game, Ptr<Object_08B60F40> value, u32 a1)) {
+GT_FUNCTION(0x08C5D858u, func_08C5D858, Word, (Game &game, Ptr<Object_08B60F40> value, u32 flag)) {
     GT_FRAME(0x10u);
     {
-        u32 value_at_4 = a1 != 0u ? 1u : 0u;
+        u32 value_at_4 = flag != 0u ? 1u : 0u;
         const Ptr<Object_08B60F40> self = value;
         self->f4 = value_at_4;
         self->f0 = methods_08CDB798;
@@ -246,10 +246,10 @@ GT_FUNCTION(0x08C5D858u, func_08C5D858, Word, (Game &game, Ptr<Object_08B60F40> 
     }
 }
 
-GT_FUNCTION(0x08C5D8B4u, func_08C5D8B4, Word, (Game &game, Ptr<Object_08B60F40> value, u32 a1)) {
+GT_FUNCTION(0x08C5D8B4u, func_08C5D8B4, Word, (Game &game, Ptr<Object_08B60F40> value, u32 flag)) {
     GT_FRAME(0x10u);
     {
-        u32 value_at_4 = a1 != 0u ? 1u : 0u;
+        u32 value_at_4 = flag != 0u ? 1u : 0u;
         const Ptr<Object_08B60F40> self = value;
         self->f4 = value_at_4;
         self->f0 = methods_08CDB798;
@@ -278,9 +278,9 @@ GT_FUNCTION(0x08C5D96Cu, func_08C5D96C, Word, (Game &game, Ptr<Object_08B60F40> 
     }
 }
 
-// Sets the vtable at +0 to 0x08CDBAD8, the word at +4 to (a1 != 0), and zeroes a series of fields.
-GT_FUNCTION(0x08C5DA78u, func_08C5DA78, Void, (Game &game, Ptr<Object_08C595BC> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+// Sets the vtable at +0 to 0x08CDBAD8, the word at +4 to (requested_flag != 0), and zeroes a series of fields.
+GT_FUNCTION(0x08C5DA78u, func_08C5DA78, Void, (Game &game, Ptr<Object_08C595BC> self, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f4 = flag;
     self->f0 = methods_08CDBAD8;
     self->f64 = 0u;
@@ -296,8 +296,8 @@ GT_FUNCTION(0x08C5DA78u, func_08C5DA78, Void, (Game &game, Ptr<Object_08C595BC> 
 }
 
 // Constructor: vtable, a flag and cleared fields.
-GT_FUNCTION(0x08C5DAB8u, func_08C5DAB8, Void, (Game &game, Ptr<Object_08C595BC> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5DAB8u, func_08C5DAB8, Void, (Game &game, Ptr<Object_08C595BC> self, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f4 = flag;
     self->f0 = methods_08CDBAD8;
     self->f64 = 0u;
@@ -313,42 +313,42 @@ GT_FUNCTION(0x08C5DAB8u, func_08C5DAB8, Void, (Game &game, Ptr<Object_08C595BC> 
 }
 
 // Sets the vtable pointer to 0x08CDB958 and stores a flag (argument is nonzero) at +4.
-GT_FUNCTION(0x08C5DAF8u, func_08C5DAF8, Word, (Game &game, Ptr<Object_08C59B3C> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5DAF8u, func_08C5DAF8, Word, (Game &game, Ptr<Object_08C59B3C> self, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB958;
     self->f4 = flag;
     return methods_08CDB958;
 }
 
 // Sets the vtable pointer to 0x08CDB958 and stores a flag (argument is nonzero) at +4.
-GT_FUNCTION(0x08C5DB10u, func_08C5DB10, Word, (Game &game, Ptr<Object_08C59B3C> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5DB10u, func_08C5DB10, Word, (Game &game, Ptr<Object_08C59B3C> self, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB958;
     self->f4 = flag;
     return methods_08CDB958;
 }
 
 // Sets the vtable pointer to 0x08CDB998 and stores a flag (argument is nonzero) at +4.
-GT_FUNCTION(0x08C5DB28u, func_08C5DB28, Word, (Game &game, Ptr<Object_08C59E90> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5DB28u, func_08C5DB28, Word, (Game &game, Ptr<Object_08C59E90> self, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB998;
     self->f4 = flag;
     return methods_08CDB998;
 }
 
 // Sets the vtable pointer to 0x08CDB998 and stores a flag (argument is nonzero) at +4.
-GT_FUNCTION(0x08C5DB40u, func_08C5DB40, Word, (Game &game, Ptr<Object_08C59E90> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5DB40u, func_08C5DB40, Word, (Game &game, Ptr<Object_08C59E90> self, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB998;
     self->f4 = flag;
     return methods_08CDB998;
 }
 
-// 0x08C5DB58: makes a0 a 0x08CDB7F0 object with the flag (a1 != 0) at +4 and 0 at +8; 0x08B5C274(a0, flag) sets +0x10 and
+// 0x08C5DB58: makes a0 a 0x08CDB7F0 object with the flag (requested_flag != 0) at +4 and 0 at +8; 0x08B5C274(a0, flag) sets +0x10 and
 // 0x08B610C0(a0, 0) is the result (v0 and v1 from that call).
-GT_FUNCTION(0x08C5DB58u, func_08C5DB58, Word, (Game &game, Ptr<Object_08B610C0> self, u32 a1)) {
+GT_FUNCTION(0x08C5DB58u, func_08C5DB58, Word, (Game &game, Ptr<Object_08B610C0> self, u32 requested_flag)) {
     GT_FRAME(0x10u);
-    const u32 flag = a1 != 0u ? 1u : 0u;
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f4 = flag;
     self->f0 = methods_08CDB7F0;
     self->f8 = 0u;
@@ -358,9 +358,9 @@ GT_FUNCTION(0x08C5DB58u, func_08C5DB58, Word, (Game &game, Ptr<Object_08B610C0> 
 }
 
 // 0x08C5DBC0: the same as 0x08C5DB58.
-GT_FUNCTION(0x08C5DBC0u, func_08C5DBC0, Word, (Game &game, Ptr<Object_08B610C0> self, u32 a1)) {
+GT_FUNCTION(0x08C5DBC0u, func_08C5DBC0, Word, (Game &game, Ptr<Object_08B610C0> self, u32 requested_flag)) {
     GT_FRAME(0x10u);
-    const u32 flag = a1 != 0u ? 1u : 0u;
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f4 = flag;
     self->f0 = methods_08CDB7F0;
     self->f8 = 0u;
@@ -369,11 +369,11 @@ GT_FUNCTION(0x08C5DBC0u, func_08C5DBC0, Word, (Game &game, Ptr<Object_08B610C0> 
     return func_08B610C0(game, self);
 }
 
-// 0x08C5DC28: makes a0 a 0x08CDB7F0 object with the flag (a2 != 0) at +4 and a1 at +8; 0x08B5C274(a0, a1, flag) sets +0x10 and
+// 0x08C5DC28: makes a0 a 0x08CDB7F0 object with the flag (requested_flag != 0) at +4 and a1 at +8; 0x08B5C274(a0, a1, flag) sets +0x10 and
 // 0x08B610C0(a0, 0) is the result (v0 and v1 from that call).
-GT_FUNCTION(0x08C5DC28u, func_08C5DC28, Word, (Game &game, Ptr<Object_08B610C0> self, Ptr<Object_08C5A260> value, u32 a2)) {
+GT_FUNCTION(0x08C5DC28u, func_08C5DC28, Word, (Game &game, Ptr<Object_08B610C0> self, Ptr<Object_08C5A260> value, u32 requested_flag)) {
     GT_FRAME(0x10u);
-    const u32 flag = a2 != 0u ? 1u : 0u;
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f4 = flag;
     self->f0 = methods_08CDB7F0;
     self->f8 = value;
@@ -383,8 +383,8 @@ GT_FUNCTION(0x08C5DC28u, func_08C5DC28, Word, (Game &game, Ptr<Object_08B610C0> 
 }
 
 // Constructor: vtable, one flag and everything else zero.
-GT_FUNCTION(0x08C5DEB8u, func_08C5DEB8, Void, (Game &game, Ptr<Object_08C5A260> self, u32 a1)) {
-    self->f4 = a1 != 0 ? 1u : 0u;
+GT_FUNCTION(0x08C5DEB8u, func_08C5DEB8, Void, (Game &game, Ptr<Object_08C5A260> self, u32 flag)) {
+    self->f4 = flag != 0 ? 1u : 0u;
     self->f0 = pointer_cast<Object_08C5A260_0>(methods_08CDB7E0);
     for (u32 offset = 0x8u; offset <= 0x84u; offset += 4u) put(game, self + offset, 0u);
     self->fC4 = 0u;
@@ -392,8 +392,8 @@ GT_FUNCTION(0x08C5DEB8u, func_08C5DEB8, Void, (Game &game, Ptr<Object_08C5A260> 
 }
 
 // func_08C5DEB8 with other constants:
-GT_FUNCTION(0x08C5DF90u, func_08C5DF90, Void, (Game &game, Ptr<Object_08C5A260> self, u32 a1)) {
-    self->f4 = a1 != 0 ? 1u : 0u;
+GT_FUNCTION(0x08C5DF90u, func_08C5DF90, Void, (Game &game, Ptr<Object_08C5A260> self, u32 flag)) {
+    self->f4 = flag != 0 ? 1u : 0u;
     self->f0 = pointer_cast<Object_08C5A260_0>(methods_08CDB7E0);
     for (u32 offset = 0x8u; offset <= 0x84u; offset += 4u) put(game, self + offset, 0u);
     self->fC4 = 0u;
@@ -401,32 +401,32 @@ GT_FUNCTION(0x08C5DF90u, func_08C5DF90, Void, (Game &game, Ptr<Object_08C5A260> 
 }
 
 // Sets the vtable pointer to 0x08CDB9C8 and stores a flag (argument is nonzero) at +4.
-GT_FUNCTION(0x08C5E068u, func_08C5E068, Word, (Game &game, Ptr<Object_08C5A310> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5E068u, func_08C5E068, Word, (Game &game, Ptr<Object_08C5A310> self, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB9C8;
     self->f4 = flag;
     return methods_08CDB9C8;
 }
 
 // Sets the vtable pointer to 0x08CDB9C8 and stores a flag (argument is nonzero) at +4.
-GT_FUNCTION(0x08C5E080u, func_08C5E080, Word, (Game &game, Ptr<Object_08C5A310> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5E080u, func_08C5E080, Word, (Game &game, Ptr<Object_08C5A310> self, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB9C8;
     self->f4 = flag;
     return methods_08CDB9C8;
 }
 
 // Sets the vtable pointer to 0x08CDB9F8 and stores a flag (argument is nonzero) at +4.
-GT_FUNCTION(0x08C5E098u, func_08C5E098, Word, (Game &game, Ptr<Object_08C5A530> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5E098u, func_08C5E098, Word, (Game &game, Ptr<Object_08C5A530> self, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB9F8;
     self->f4 = flag;
     return methods_08CDB9F8;
 }
 
 // Sets the vtable pointer to 0x08CDB9F8 and stores a flag (argument is nonzero) at +4.
-GT_FUNCTION(0x08C5E0B0u, func_08C5E0B0, Word, (Game &game, Ptr<Object_08C5A530> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5E0B0u, func_08C5E0B0, Word, (Game &game, Ptr<Object_08C5A530> self, u32 requested_flag)) {
+    const u32 flag = requested_flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDB9F8;
     self->f4 = flag;
     return methods_08CDB9F8;
@@ -460,8 +460,8 @@ GT_FUNCTION(0x08C5E1DCu, func_08C5E1DC, Word, (Game &game, Ptr<Object_08C5A708> 
     return result;
 }
 
-GT_FUNCTION(0x08C5E298u, func_08C5E298, Word, (Game &game, Ptr<Object_08C5A5F4> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5E298u, func_08C5E298, Word, (Game &game, Ptr<Object_08C5A5F4> self, u32 flagged)) {
+    const u32 flag = flagged != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
     self->f0 = methods_08CDB870;

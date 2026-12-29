@@ -68,8 +68,8 @@ GT_FUNCTION(0x08B5A5E0u, PspLists_transform_direction_with, Void, (Game &game, u
 GT_FUNCTION(0x08B5A668u, PspLists_transform_vector_with, Void, (Game &game, u32 which, u32 out, u32 vector, u32 transposed, u32 inverted)) {
     const u32 transpose = transposed & 0xFFu;
     GT_FRAME(0x10u);
-    const u32 next_a4 = inverted & (0xFFu);
-    const u32 matrix = func_08B56FAC(game, address_of(render_state->matrices), which, next_a4 != 0u ? 1u : 0u);
+    const u32 invert_flag = inverted & (0xFFu);
+    const u32 matrix = func_08B56FAC(game, address_of(render_state->matrices), which, invert_flag != 0u ? 1u : 0u);
     for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + 0x10u * column);
     for (u32 row = 0u; row < 4u; ++row) vfpu::load_scalar(game.rt, game.ctx, row * 0x20u, vector + 4u * row);
     vfpu::transform(game.ctx, 1u, 0x04u, 0u, 4u, 4u);

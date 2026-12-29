@@ -142,8 +142,8 @@ GT_FUNCTION(0x088BC9A8u, func_088BC9A8, Word, (Game &game, Ptr<Object_088BC9A8> 
     const float a = object->f6CC, b = object->f6D0;
     const float c = object->f6D4;
     const float second = hot::psp_mul(a, a) + hot::psp_mul(b, b) + hot::psp_mul(c, c);
-    const float next_f0 = hot::psp_mul(y, y) + hot::psp_mul(x, x) + hot::psp_mul(z, z);
-    const float answer_2 = func_08B49D7C(game, next_f0);
+    const float squared_magnitude = hot::psp_mul(y, y) + hot::psp_mul(x, x) + hot::psp_mul(z, z);
+    const float answer_2 = func_08B49D7C(game, squared_magnitude);
     u32 answer = 1u;
     const float answer_3 = std::bit_cast<float>(0x3B9E0653u);
     if (answer_3 <= second) {
@@ -159,26 +159,26 @@ GT_FUNCTION(0x088BC9A8u, func_088BC9A8, Word, (Game &game, Ptr<Object_088BC9A8> 
 // the scale at +0x580 is positive, divided by a factor read from the table at object + 0 and indexed by the +0x5F8
 // byte; the limit at +0x6C4 (negated when that byte is clear) and the base at +0x6AC feed it. The answer is clamped
 // to 0..1, and the output pointer (when given) gets the leftover over 0x3FB1C71D, divided by 0x4031C71D and clamped.
-GT_FUNCTION(0x088BCB80u, func_088BCB80, Float, (Game &game, Ptr<Object_088BC9A8> object, Ptr<float> output, float f0)) {
+GT_FUNCTION(0x088BCB80u, func_088BCB80, Float, (Game &game, Ptr<Object_088BC9A8> object, Ptr<float> output, float distance)) {
     const Ptr<Object_088BC31C_scale_object> block = object->f4;
     const float one = std::bit_cast<float>(0x3F800000u);
     const float zero = 0.0f;
     const float reference = std::bit_cast<float>(0x3FB1C71Du);
-    const float next_f0 = f0 + std::bit_cast<float>(0x3E0E38E4u);
-    float value = next_f0;
+    const float offset_distance = distance + std::bit_cast<float>(0x3E0E38E4u);
+    float value = offset_distance;
     const u32 flags = block->f5F8;
     float limit = block->f6C4;
     if (flags == 0u) limit = -limit;
     const float scale = block->f580;
     const float bias = block->f57C + scale;
-    float kept_f1 = one;
+    float fade = one;
     if (!(bias <= zero)) {
         const float base = block->f6AC;
         const float factor = object->f0->f270.f80[flags];
         value = limit - value;
-        kept_f1 = (base + hot::psp_mul(scale, factor)) / hot::psp_mul(bias, factor) - value / reference;
-        if (one < kept_f1) kept_f1 = one;
-        else if (kept_f1 < zero) kept_f1 = zero;
+        fade = (base + hot::psp_mul(scale, factor)) / hot::psp_mul(bias, factor) - value / reference;
+        if (one < fade) fade = one;
+        else if (fade < zero) fade = zero;
         if (output != 0u) {
             value = value - reference;
             if (value < zero) {
@@ -190,7 +190,7 @@ GT_FUNCTION(0x088BCB80u, func_088BCB80, Float, (Game &game, Ptr<Object_088BC9A8>
             }
         }
     }
-    return kept_f1;
+    return fade;
 }
 
 // 0x088BCC9C (a0 = object): a float in [0, 1] moves toward the object's target by a step that depends on how far a position
@@ -304,11 +304,11 @@ GT_FUNCTION(0x088BCE94u, func_088BCE94, Float, (Game &game, Ptr<Object_088BBA00_
 // 0x088BDC24 (a0 = object, a1 = word, f12 = float stored for the callee, f13/f14 = a point, f15 = a limit): asks the object about
 // the five ids of the table 0x08C89DE0, keeps the one whose point is nearest to (f13, f14), then settles the answer from
 // the 9 / 8 / -1 fallbacks and a final distance check.
-GT_FUNCTION(0x088BDC24u, func_088BDC24, Word, (Game &game, Ptr<Object_088BBED4> self, u32 a1, float f0, float px, float py, float limit)) {
+GT_FUNCTION(0x088BDC24u, func_088BDC24, Word, (Game &game, Ptr<Object_088BBED4> self, u32 a1, float query_x, float px, float py, float limit)) {
     GT_FRAME(0xA0u);
     put(game, frame.at(4u), 1u);
     put(game, frame.at(0xCu), a1);
-    put_float(game, frame.at(0x10u), f0);
+    put_float(game, frame.at(0x10u), query_x);
     put(game, frame.at(0u), 1u);
     put_float(game, frame.at(0x14u), 0.0f);
     float best = std::bit_cast<float>(0x7F7FFFFFu);

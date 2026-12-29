@@ -110,10 +110,10 @@ GT_FUNCTION(0x0890B0F4u, func_0890B0F4, Void, (Game &game, Ptr<Object_0890B0F4> 
 
 // Stores a clamped level byte at 0x08CDD81C + self*24 + index: level is 0x08B664A0() truncated to a signed byte, kept in
 // -128..127 (below -128 clamps to -128, 127 or above keeps 127); returns the byte address.
-GT_FUNCTION(0x089107A0u, func_089107A0, Void, (Game &game, u32 self, u32 index, float f0)) {
+GT_FUNCTION(0x089107A0u, func_089107A0, Void, (Game &game, u32 self, u32 index, float amount)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const float value = func_08B664A0(game, f0);
+    const float value = func_08B664A0(game, amount);
     u32 level = 0x7Fu;
     if (value < -128.0f) {
         level = static_cast<u32>(static_cast<s32>(static_cast<s8>(0xFFFFFF80u)));

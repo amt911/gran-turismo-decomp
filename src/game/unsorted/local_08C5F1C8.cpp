@@ -50,8 +50,8 @@ GT_FUNCTION(0x08C5F1C8u, func_08C5F1C8, DoubleWord, (Game &game, u32, Ptr<Object
     // The caller's s3 and s7, as the prologue stores them: used only when the missing-element call comes back, which leaves them unset.
     const SavedAndReloaded saved(game, frame, {{16u, 0x130u}, {17u, 0x134u}, {18u, 0x138u}, {19u, 0x13Cu}, {20u, 0x140u},
                                    {21u, 0x144u}, {22u, 0x148u}, {23u, 0x14Cu}, {30u, 0x150u}, {31u, 0x154u}});
-    const u32 entry_s3 = local_13C;
-    const u32 entry_s7 = local_14C;
+    const u32 fallback_buffer = local_13C;
+    const u32 fallback_element = local_14C;
     const u32 format = frame.at(0u);
     const u32 sink = output->f0;
     const u32 failed_before = output->f4;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08C5F1C8u, func_08C5F1C8, DoubleWord, (Game &game, u32, Ptr<Object
         const Ptr<Object_08C5F1C8_table> table = static_cast<u32>(func_08B5A9FC(game) >> 32);  // throws: no such element
         facet->f1C = 2u;
         put8(game, format, call_pointer(game, table->f18, {facet, 0x25u}).v0);
-        return write_field(game, format, sink, index < count ? element.address : entry_s7, entry_s3);
+        return write_field(game, format, sink, index < count ? element.address : fallback_element, fallback_buffer);
     }
     Frame scratch(game, 0x90u);
     if (facet->f1C != 0) {

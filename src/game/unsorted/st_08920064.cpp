@@ -139,9 +139,9 @@ GT_FUNCTION(0x08922EB0u, func_08922EB0, Word, (Game &game, Ptr<Object_08922DF4> 
     return func_08922DF4(game, object, address_of(object->f200));
 }
 
-// Clears the bits of the mask a1 in the words +0x30 and +0x38 of the object a0; returns the new +0x30.
-GT_FUNCTION(0x08925BCCu, func_08925BCC, Void, (Game &game, Ptr<Object_08925BCC> object, u32 a1)) {
-    const u32 kept = ~a1;
+// Clears the bits of the mask clear_mask in the words +0x30 and +0x38 of the object a0; returns the new +0x30.
+GT_FUNCTION(0x08925BCCu, func_08925BCC, Void, (Game &game, Ptr<Object_08925BCC> object, u32 clear_mask)) {
+    const u32 kept = ~clear_mask;
     const u32 low = object->f30 & kept;
     const u32 high = object->f38 & kept;
     object->f38 = high;

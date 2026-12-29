@@ -475,9 +475,9 @@ GT_FUNCTION(0x088FDB2Cu, func_088FDB2C, Word, (Game &game, Ptr<Object_088FDB2C> 
 }
 
 // Reads one value of a big-endian "Gcif" table; 0 when the magic is wrong.
-GT_FUNCTION(0x088FDB58u, func_088FDB58, Float, (Game &game, Ptr<Object_088FDB58> self, u32 a1)) {
+GT_FUNCTION(0x088FDB58u, func_088FDB58, Float, (Game &game, Ptr<Object_088FDB58> self, u32 index)) {
     const u32 magic = __builtin_bswap32(self->f0);
-    const u32 offset = a1 << 2;
+    const u32 offset = index << 2;
     if (magic != 0x47636966u) return 0.0f;
     const Ptr<u32> entry = __builtin_bswap32(self->f24) + offset;
     const Ptr<u32> where = __builtin_bswap32(*entry);
@@ -488,9 +488,9 @@ GT_FUNCTION(0x088FDB58u, func_088FDB58, Float, (Game &game, Ptr<Object_088FDB58>
 // func_088FDCF4(a0, a1) -> func_088FDB9C(a0, a1) - func_088FDC78(a0, a1) (floats; f20 holds the first across the call).
 GT_FUNCTION(0x088FDCF4u, func_088FDCF4, Float, (Game &game, Ptr<Object_088FD9AC> first, u32 second)) {
     GT_FRAME(0x20u);
-    const float kept_f20 = func_088FDB9C(game, first, second);
+    const float minuend = func_088FDB9C(game, first, second);
     const float answer_2 = func_088FDC78(game, first, second);
-    return kept_f20 - answer_2;
+    return minuend - answer_2;
 }
 
 // 0x088FDD40 (self = object): v0 = 0x088FD9AC(self); f0 = the byte-swapped word at +0xC of v0 (v1 holds it too).
@@ -502,9 +502,9 @@ GT_FUNCTION(0x088FDD40u, func_088FDD40, Float, (Game &game, Ptr<Object_088FD9AC>
 }
 
 // func_088FDB58 with other constants:
-GT_FUNCTION(0x088FDD90u, func_088FDD90, Float, (Game &game, Ptr<Object_088FDD90> self, u32 a1)) {
+GT_FUNCTION(0x088FDD90u, func_088FDD90, Float, (Game &game, Ptr<Object_088FDD90> self, u32 index)) {
     const u32 magic = __builtin_bswap32(self->f0);
-    const u32 offset = a1 << 2;
+    const u32 offset = index << 2;
     if (magic != 0x47636966u) return 0.0f;
     const Ptr<u32> entry = __builtin_bswap32(self->f1C) + offset;
     const Ptr<u32> where = __builtin_bswap32(*entry);
@@ -543,9 +543,9 @@ GT_FUNCTION(0x088FDFE0u, func_088FDFE0, Void, (Game &game, Ptr<Object_088FDFE0> 
     const u32 a1_value = node->fC;
     const u32 a0_value = node->f8;
     const u32 a2_value = node->f10;
-    const u32 v0_value = node->f14;
+    const u32 last_pointer = node->f14;
     node->f0 = node;
-    node->f14 = delta + v0_value;
+    node->f14 = delta + last_pointer;
     node->f4 = delta + forward;
     node->f8 = delta + a0_value;
     node->fC = delta + a1_value;
@@ -644,15 +644,15 @@ GT_FUNCTION(0x088FE3A4u, func_088FE3A4, Word, (Game &game, Ptr<Object_088CEF14_4
 
 // func_088FE3C0(this, i, float pos[3], float rot[3]) -> whether i is a valid point of the path (+0x0,
 // count func_088FAED4): its position (func_088FAF3C) and heading + pi (func_088FAEFC) as a rotation.
-GT_FUNCTION(0x088FE3C0u, func_088FE3C0, Word, (Game &game, Ptr<Object_088CEF14_4> self, u32 a1, Ptr<Object_088D2FC8> pos, Ptr<Object_088FE3C0_3> rot)) {
-    const auto i = static_cast<s32>(a1);
+GT_FUNCTION(0x088FE3C0u, func_088FE3C0, Word, (Game &game, Ptr<Object_088CEF14_4> self, u32 point_index, Ptr<Object_088D2FC8> pos, Ptr<Object_088FE3C0_3> rot)) {
+    const auto i = static_cast<s32>(point_index);
     GT_FRAME(0x20u);
     const auto count = static_cast<s32>(func_088FAED4(game, self->f0));
     if (i < 0 || !(i < count)) return 0u;
-    const u32 point = func_088FAF3C(game, self->f0, a1);
+    const u32 point = func_088FAF3C(game, self->f0, point_index);
     for (u32 k = 0u; k < 12u; k += 4u) put(game, pos + k, word(game, point + k));
     rot->f0 = 0u;
-    const float heading = func_088FAEFC(game, self->f0, a1);
+    const float heading = func_088FAEFC(game, self->f0, point_index);
     rot->f8 = 0u;
     rot->f4 = heading + std::bit_cast<float>(0x40490FDBu);
     return 1u;
@@ -673,8 +673,8 @@ GT_FUNCTION(0x088FE470u, func_088FE470, Word, (Game &game, Ptr<Object_088CEF14_4
         const float pi = std::bit_cast<float>(0x40490FDBu);
         const float fourth = entry->fC;
         pad->f8 = 0u;
-        const float kept_f0 = fourth + pi;
-        pad->f4 = kept_f0;
+        const float heading = fourth + pi;
+        pad->f4 = heading;
         return 1u;
     } else {
         return 0u;

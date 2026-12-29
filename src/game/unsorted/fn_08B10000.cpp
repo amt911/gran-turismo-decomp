@@ -672,11 +672,11 @@ GT_FUNCTION(0x08B11FF8u, func_08B11FF8, DoubleWord, (Game &game, Ptr<Object_08B0
     return pair(id, state);
 }
 
-// 0x08B1202C (a0, a1): func_08B26B74(&buffer[0x1840], a0, a1, 0) fills the buffer, which func_08B24DB4(&buffer) then releases.
-GT_FUNCTION(0x08B1202Cu, func_08B1202C, Void, (Game &game, Ptr<u8> a0, u32 a1)) {
+// 0x08B1202C (data, source): func_08B26B74(&buffer[0x1840], data, source, 0) fills the buffer, which func_08B24DB4(&buffer) then releases.
+GT_FUNCTION(0x08B1202Cu, func_08B1202C, Void, (Game &game, Ptr<u8> data, u32 source)) {
     GT_FRAME(0x1840u);
     GT_LOCAL(Object_08B24DA4, local_0, 0u);
-    func_08B26B74(game, &local_0, a0, a1, 0u);
+    func_08B26B74(game, &local_0, data, source, 0u);
     func_08B24DB4(game, &local_0);
 }
 
@@ -728,8 +728,8 @@ GT_FUNCTION(0x08B12174u, func_08B12174, DoubleWord, (Game &game, Ptr<Object_08B0
 
 // func_08B121BC(out, object, source) -> out: func_08B11A98(out, object, source), kind 9, then object's
 // virtual +0xA4 (object, out, func_08B17A98(source's +0x50)) inside func_08B17AA8.
-GT_FUNCTION(0x08B121BCu, func_08B121BC, Word, (Game &game, Ptr<Object_08B0CE24> out, Ptr<Object_08B121BC_1> object, Ptr<Object_08B121BC_2> a2)) {
-    const u32 inner = a2->f50;
+GT_FUNCTION(0x08B121BCu, func_08B121BC, Word, (Game &game, Ptr<Object_08B0CE24> out, Ptr<Object_08B121BC_1> object, Ptr<Object_08B121BC_2> source)) {
+    const u32 inner = source->f50;
     GT_FRAME(0x10u);
     (void)func_08B11A98(game, out);
     out->f0 = 9u;
@@ -911,21 +911,21 @@ GT_FUNCTION(0x08B12C14u, func_08B12C14, Word, (Game &game, Ptr<Object_08B0CE24> 
     return 0xFFFFFFFFu;
 }
 
-// Two-byte lookups through the table at 0x08C92BC0. With a1 == 0 it reads the bytes at a0 and answers a0 plus a 12-bit-stride
-// offset from the 11-bit field of the pair (a0 + ((12 * x) + 7) / 8). Otherwise it reads the pair at a0 + (12 * a1) / 8 and
-// answers a0 plus its 12-bit field, shifted by 4 when a1 is odd. v1 is the value the asm leaves there on each path.
-GT_FUNCTION(0x08B13038u, func_08B13038, Word, (Game &game, Ptr<Object_08B1257C> base, u32 a1)) {
+// Two-byte lookups through the table at 0x08C92BC0. With index == 0 it reads the bytes at a0 and answers a0 plus a 12-bit-stride
+// offset from the 11-bit field of the pair (a0 + ((12 * x) + 7) / 8). Otherwise it reads the pair at a0 + (12 * index) / 8 and
+// answers a0 plus its 12-bit field, shifted by 4 when index is odd. v1 is the value the asm leaves there on each path.
+GT_FUNCTION(0x08B13038u, func_08B13038, Word, (Game &game, Ptr<Object_08B1257C> base, u32 index)) {
     const u32 table = pointer_cast<Object_08B0E358_table>(table_08C92BC0);
     const auto byte_at = [&game](Ptr<u8> address) -> u32 { return static_cast<u32>(*address); };
-    if (a1 == 0u) {
+    if (index == 0u) {
         const u32 high = byte_at(table + byte_at(address_of(base->f1))) << 8;
         const u32 low = byte_at(table + byte_at(address_of(base->f0)));
         const u32 value = low | high;
         const u32 x = (value >> 1) & 0x7FFu;
         return base + (((x << 4) - (x << 2) + 7u) >> 3);
     }
-    const u32 shift = (a1 & 1u) << 2;
-    const Ptr<Object_08B13038_pointer> pointer = base + ((((a1 << 4) - (a1 << 2)) >> 3));
+    const u32 shift = (index & 1u) << 2;
+    const Ptr<Object_08B13038_pointer> pointer = base + ((((index << 4) - (index << 2)) >> 3));
     const u32 high = byte_at(table + byte_at(address_of(pointer->f1))) << 8;
     const u32 low = byte_at(table + byte_at(address_of(pointer->f0)));
     return base + (((low | high) >> shift) & 0xFFFu);

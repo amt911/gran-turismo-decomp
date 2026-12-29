@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B40D54u, func_08B40D54, Void, (Game &game, Ptr<Object_08B08450> 
 // nonzero, passes that to 0x08B40950(object, answer, 0x2715, frame, 0xC, 1). Returns 0xC for any other mode and the
 // 0x08B3F098 result (v0 = 0) when it is zero. After a scan, a1 of that call is the index where the scan stopped, not the caller's a1.
 GT_FUNCTION(0x08B4173Cu, func_08B4173C, Void,
-            (Game &game, Ptr<Object_08B08450> object, u32 arg_a1, u32, Ptr<Object_08B4173C_3> record, u32 mode, u32, u32 selector, u32 replacement)) {
+            (Game &game, Ptr<Object_08B08450> object, u32 id, u32, Ptr<Object_08B4173C_3> record, u32 mode, u32, u32 selector, u32 replacement)) {
     GT_FRAME(0x20u);
     if (mode != 0xCu) {
         return;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B4173Cu, func_08B4173C, Void,
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     put16(game, frame.at(8u), key);
-    u32 passed = arg_a1;
+    u32 passed = id;
     if (count != 0u) {
         u32 index = 0u;
         for (; index != count; ++index) {

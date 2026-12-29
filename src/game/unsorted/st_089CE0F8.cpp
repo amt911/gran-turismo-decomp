@@ -134,14 +134,14 @@ GT_FUNCTION(0x089CFAB8u, func_089CFAB8, Word, (Game &game, Ptr<Object_0896E9F4_1
 
 // Only in mode 1 (third argument): makes a bool object from 0x089CFC00(value, the holder object's virtual +0x3C) and
 // stores it in the target holder (first argument). The fourth argument is the holder.
-GT_FUNCTION(0x089D1118u, MListBox_getItemVisible, Word, (Game &game, u32 target, u32 a1, u32 mode, Ptr<Object_089D1118_3> holder)) {
+GT_FUNCTION(0x089D1118u, MListBox_getItemVisible, Word, (Game &game, u32 target, u32 receiver, u32 mode, Ptr<Object_089D1118_3> holder)) {
     GT_FRAME(0x30u);
     if (mode != 1u) {
         return 1u;
     }
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, source, 4u);
-    func_089CD62C(game, address_of(source), a1);
+    func_089CD62C(game, address_of(source), receiver);
     const Ptr<Object_0896E9F4_1> value = source;
     if (value == 0u) gt_core_null_object_check(game);
     const u32 object = holder->f0;
@@ -156,13 +156,13 @@ GT_FUNCTION(0x089D1118u, MListBox_getItemVisible, Word, (Game &game, u32 target,
 
 // Mode (third argument) 0: formats the current value with 0x089CC8DC into the destination holder (first argument).
 // Mode 1: builds a string from the text (fourth argument) and hands it to 0x089D2EA8 with the current value.
-GT_FUNCTION(0x089D2EC4u, func_089D2EC4, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<u32> text)) {
+GT_FUNCTION(0x089D2EC4u, func_089D2EC4, Word, (Game &game, u32 destination, u32 target_handle, u32 mode, Ptr<u32> text)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, built, 0u);
     GT_LOCAL(u32, source, 4u);
     GT_LOCAL(Object_089D2EA8_1, string, 8u);
     if (mode == 0u) {
-        func_089CD62C(game, address_of(source), a1);
+        func_089CD62C(game, address_of(source), target_handle);
         const Ptr<Object_089CC8DC_1> value = source;
         if (value == 0u) gt_core_null_object_check(game);
         func_089CC8DC(game, address_of(built), value);
@@ -171,7 +171,7 @@ GT_FUNCTION(0x089D2EC4u, func_089D2EC4, Word, (Game &game, u32 destination, u32 
         return gt_core_holder_destroy(game, &source);
     }
     if (mode != 1u) return 1u;
-    func_089CD62C(game, address_of(source), a1);
+    func_089CD62C(game, address_of(source), target_handle);
     func_08A76ABC(game, address_of(string), text);
     const u32 value = source;
     if (value == 0u) gt_core_null_object_check(game);
@@ -182,13 +182,13 @@ GT_FUNCTION(0x089D2EC4u, func_089D2EC4, Word, (Game &game, u32 destination, u32 
 
 // Mode (third argument) 0: formats the current value with 0x089CC908 into the destination holder (first argument).
 // Mode 1: builds a string from the text (fourth argument) and hands it to 0x089D2FB0 with the current value.
-GT_FUNCTION(0x089D2FCCu, func_089D2FCC, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<u32> text)) {
+GT_FUNCTION(0x089D2FCCu, func_089D2FCC, Word, (Game &game, u32 destination, u32 target_handle, u32 mode, Ptr<u32> text)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, built, 0u);
     GT_LOCAL(u32, source, 4u);
     GT_LOCAL(Object_089D2FB0_1, string, 8u);
     if (mode == 0u) {
-        func_089CD62C(game, address_of(source), a1);
+        func_089CD62C(game, address_of(source), target_handle);
         const Ptr<Object_089CC908_1> value = source;
         if (value == 0u) gt_core_null_object_check(game);
         func_089CC908(game, address_of(built), value);
@@ -197,7 +197,7 @@ GT_FUNCTION(0x089D2FCCu, func_089D2FCC, Word, (Game &game, u32 destination, u32 
         return gt_core_holder_destroy(game, &source);
     }
     if (mode != 1u) return 1u;
-    func_089CD62C(game, address_of(source), a1);
+    func_089CD62C(game, address_of(source), target_handle);
     func_08A76ABC(game, address_of(string), text);
     const u32 value = source;
     if (value == 0u) gt_core_null_object_check(game);

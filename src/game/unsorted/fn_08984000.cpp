@@ -260,9 +260,9 @@ GT_FUNCTION(0x08985D38u, func_08985D38, Word, (Game &game, Ptr<s8> entry)) {
     return raw & 0xFFu;
 }
 
-GT_FUNCTION(0x08985D5Cu, func_08985D5C, Word, (Game &game, Ptr<s8> a0)) {
+GT_FUNCTION(0x08985D5Cu, func_08985D5C, Word, (Game &game, Ptr<s8> text)) {
     GT_FRAME(0x10u);
-    const u32 raw = func_08B7DF7C(game, a0, 0u, 0xAu);
+    const u32 raw = func_08B7DF7C(game, text, 0u, 0xAu);
     return static_cast<u32>(static_cast<s32>(static_cast<s16>(raw)));
 }
 
@@ -272,12 +272,12 @@ GT_FUNCTION(0x08985D80u, func_08985D80, Word, (Game &game, Ptr<s8> entry)) {
     return raw & 0xFFFFu;
 }
 
-GT_FUNCTION(0x08985DA4u, func_08985DA4, Word, (Game &game, Ptr<s8> a0)) {
-    return func_08B7DF7C(game, a0, 0u, 0xAu);
+GT_FUNCTION(0x08985DA4u, func_08985DA4, Word, (Game &game, Ptr<s8> text)) {
+    return func_08B7DF7C(game, text, 0u, 0xAu);
 }
 
-GT_FUNCTION(0x08985DB0u, func_08985DB0, Word, (Game &game, Ptr<s8> a0)) {
-    return func_08B7E4CC(game, a0, 0u, 0xAu);
+GT_FUNCTION(0x08985DB0u, func_08985DB0, Word, (Game &game, Ptr<s8> text)) {
+    return func_08B7E4CC(game, text, 0u, 0xAu);
 }
 
 GT_FUNCTION(0x08985DBCu, func_08985DBC, DoubleWord, (Game &game, Ptr<s8> self)) {
@@ -381,9 +381,9 @@ GT_FUNCTION(0x0898682Cu, func_0898682C, Void, (Game &game, Ptr<Object_08970758_1
 
 // func_08987A74(this) -> this->+0x34 = func_089868A8(this), returned too: v0 is left holding it, and
 // func_08987A9C reads it as the token (registered Void before; nested verification caught the lost v0).
-GT_FUNCTION(0x08987A74u, func_08987A74, Word, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_089868A8_1> a1)) {
+GT_FUNCTION(0x08987A74u, func_08987A74, Word, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_089868A8_1> text)) {
     GT_FRAME(0x10u);
-    const u32 state = func_089868A8(game, self, a1);
+    const u32 state = func_089868A8(game, self, text);
     self->f34 = state;
     return state;
 }

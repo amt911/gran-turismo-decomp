@@ -60,13 +60,13 @@ GT_FUNCTION(0x08AB4168u, func_08AB4168, Word, (Game &game, Ptr<Object_08AB3D8C> 
 }
 
 // With exactly one argument: formats a property of the named object into the output string.
-GT_FUNCTION(0x08AB43B4u, adhoc_init_2B0248_match, Word, (Game &game, u32 output, u32 a1, u32 count, Ptr<Object_08AB43B4_3> values)) {
+GT_FUNCTION(0x08AB43B4u, adhoc_init_2B0248_match, Word, (Game &game, u32 output, u32 target_source, u32 count, Ptr<Object_08AB43B4_3> values)) {
     if (count != 1u) return 1u;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    func_08AB3FC0(game, &local_C, a1);
+    func_08AB3FC0(game, &local_C, target_source);
     const Ptr<Object_08AB3E04> target = local_C;
     if (target == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08AB43B4_source> source = values->f0;

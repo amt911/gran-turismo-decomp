@@ -93,8 +93,8 @@ GT_FUNCTION(0x08B24CF0u, func_08B24CF0, Word, (Game &game, Ptr<Object_08B24678_1
 
 // Calls 0x08B26C84(record, index) on the first `total - 1` records of 16 bytes and numbers each one from 1 at +6;
 // the last record gets the same call (as a tail call) without a number.
-GT_FUNCTION(0x08B26CA8u, func_08B26CA8, Void, (Game &game, Ptr<Object_08B26C84> record, u32 a1)) {
-    const u32 last = a1 - 1u;
+GT_FUNCTION(0x08B26CA8u, func_08B26CA8, Void, (Game &game, Ptr<Object_08B26C84> record, u32 record_count)) {
+    const u32 last = record_count - 1u;
     {
         GT_FRAME(0x10u);
         if (signed_of(last) > 0) {

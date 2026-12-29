@@ -483,10 +483,10 @@ GT_FUNCTION(0x08999F68u, func_08999F68, Void, (Game &game, Ptr<Object_08999708> 
 }
 
 // func_08999F94(this): func_08A02218(this), then func_08999CB4(this, 0) (tail call).
-GT_FUNCTION(0x08999F94u, func_08999F94, Void, (Game &game, Ptr<Object_08999708> self, u32 a1)) {
+GT_FUNCTION(0x08999F94u, func_08999F94, Void, (Game &game, Ptr<Object_08999708> self, u32 extra)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08A02218(game, pointer_cast<Object_08A02110>(self), a1);
+        (void)func_08A02218(game, pointer_cast<Object_08A02110>(self), extra);
     }
     func_08999CB4(game, self, 0u);
 }
@@ -926,8 +926,8 @@ GT_FUNCTION(0x0899BAC4u, func_0899BAC4, Word, (Game &game, u32 self, u32 other))
     return func_0899B9D8(game, self, other);
 }
 
-GT_FUNCTION(0x0899BB04u, func_0899BB04, Void, (Game &game, u32 a0, Ptr<Object_0899BB04_1> object)) {
-    const u32 member = a0 + 0x38u;
+GT_FUNCTION(0x0899BB04u, func_0899BB04, Void, (Game &game, u32 owner, Ptr<Object_0899BB04_1> object)) {
+    const u32 member = owner + 0x38u;
     if (member == object) return;
     gt_core_holder_reset(game, member, object->f0);
 }
@@ -1039,21 +1039,21 @@ GT_FUNCTION(0x0899BEC0u, func_0899BEC0, Word, (Game &game, Ptr<Object_0899BB20> 
         func_089AB244(game, &local_C, address_of(local_8));
         if (begin != address_of(local_C)) (void)gt_core_holder_reset(game, begin, local_C);
         gt_core_holder_destroy(game, &local_C);
-        Ptr<Object_08BF0C9C_1> a1 = self->f2C.f0[0u];
-        Ptr<Object_08BF0C9C_1> a2 = source->f0[1u];
+        Ptr<Object_08BF0C9C_1> entries_begin = self->f2C.f0[0u];
+        Ptr<Object_08BF0C9C_1> entries_end = source->f0[1u];
         u32 index = 0u;
         u32 cursor = 4u;
         for (;;) {
-            const u32 total = static_cast<u32>(signed_of(a2 - a1) >> 2);
-            const Ptr<Object_0899BEC0_from> from = cursor - 4u + a1;
+            const u32 total = static_cast<u32>(signed_of(entries_end - entries_begin) >> 2);
+            const Ptr<Object_0899BEC0_from> from = cursor - 4u + entries_begin;
             if (!(index < total)) break;
             const u32 to = local_18 + cursor;
             ++index;
             cursor += 4u;
             if (to != from) {
                 gt_core_holder_reset(game, to, from->f0);
-                a2 = source->f0[1u];
-                a1 = source->f0[0u];
+                entries_end = source->f0[1u];
+                entries_begin = source->f0[0u];
             }
         }
         const u32 holder = frame.at(0x14u);

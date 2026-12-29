@@ -248,8 +248,8 @@ GT_FUNCTION(0x08A1D728u, func_08A1D728, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Constructor of the object with vtable 0x08CD0A28: a 0x60C-byte member at +0x14 and the static descriptor at +0x18.
-GT_FUNCTION(0x08A1EA50u, func_08A1EA50, Void, (Game &game, u32 a0)) {
-    construct_with_member_085(game.rt, game.ctx, a0);
+GT_FUNCTION(0x08A1EA50u, func_08A1EA50, Void, (Game &game, u32 object)) {
+    construct_with_member_085(game.rt, game.ctx, object);
 }
 
 } // namespace gt::game

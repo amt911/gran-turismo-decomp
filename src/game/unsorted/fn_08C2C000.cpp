@@ -340,7 +340,7 @@ GT_FUNCTION(0x08C2D650u, func_08C2D650, Void, (Game &game, Ptr<u32> self)) {
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x08C2D750u, func_08C2D750, Void, (Game &game, Ptr<Object_08808D54> holder, u32 a1, Ptr<Object_08C2D750_2> source)) {
+GT_FUNCTION(0x08C2D750u, func_08C2D750, Void, (Game &game, Ptr<Object_08808D54> holder, u32 table, Ptr<Object_08C2D750_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C2D68C_2, local_0, 0u);
     GT_LOCAL(Object_08C2D68C_3, local_8, 8u);
@@ -352,7 +352,7 @@ GT_FUNCTION(0x08C2D750u, func_08C2D750, Void, (Game &game, Ptr<Object_08808D54> 
     local_8.f0 = arg_lo;
     local_0.f0 = static_lo;
     local_0.f4 = static_hi;
-    func_08C2D68C(game, holder, a1, &local_0, &local_8);
+    func_08C2D68C(game, holder, table, &local_0, &local_8);
 }
 
 GT_FUNCTION(0x08C2D798u, func_08C2D798, Word, (Game &)) {
@@ -624,11 +624,11 @@ GT_FUNCTION(0x08C2E1DCu, func_08C2E1DC, Word, (Game &game, Ptr<Object_08C2DE50> 
 // called with 0x08AA27A4(sp + 0xC, t0) as its argument; the one at holder + 0x20 is resolved the same way and called with
 // the answer. Then 0x08C2DC0C(sp + 8, sp + 4) converts, the output string is replaced (0x08A5BAD8), sp + 8 and sp + 4 are
 // released and the string at sp + 0xC is released (0x08B60804 + maybe 0x08B8542C).
-GT_FUNCTION(0x08C2E3D8u, func_08C2E3D8, Void, (Game &game, Ptr<Object_08C2E3D8> holder, u32 output, Ptr<Object_08C2E3D8_2> argument_value, u32, u32 a4)) {
+GT_FUNCTION(0x08C2E3D8u, func_08C2E3D8, Void, (Game &game, Ptr<Object_08C2E3D8> holder, u32 output, Ptr<Object_08C2E3D8_2> argument_value, u32, u32 string_source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    func_08AA27A4(game, frame.at(0xCu), a4);
+    func_08AA27A4(game, frame.at(0xCu), string_source);
     const u32 block = argument_value->f0;
     // `sra` in the asm is arithmetic: the offsets are the signed halves of the stored words.
     const u32 first_step = holder->f18;
@@ -653,8 +653,8 @@ GT_FUNCTION(0x08C2E3D8u, func_08C2E3D8, Void, (Game &game, Ptr<Object_08C2E3D8> 
     call_pointer(game, second_target, {address_of(local_4), answer + second_offset, frame.at(0xCu)});
     func_08C2DC0C(game, address_of(local_8), address_of(local_4));
     // The `beq` delay slot loads a1 on both paths: the next call sees it when the replace is skipped.
-    const u32 next_a1 = local_8;
-    if (output != address_of(local_8)) gt_core_holder_reset(game, output, next_a1);
+    const u32 converted_string = local_8;
+    if (output != address_of(local_8)) gt_core_holder_reset(game, output, converted_string);
     gt_core_holder_destroy(game, &local_8);
     gt_core_holder_destroy(game, &local_4);
     const u32 text = word(game, frame.at(0xCu));

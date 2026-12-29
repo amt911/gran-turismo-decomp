@@ -29,11 +29,11 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08B6E4FC;
 
-// Tests the double (a0 low, a1 high): folds a0's non-zero-ness into bit 0 of the high word and clears the sign; returns
+// Tests the double (a0 low, high_word high): folds a0's non-zero-ness into bit 0 of the high word and clears the sign; returns
 // (0x7FF00000 - that) >> 31 (1 for a finite non-negative value); the folded value is left in a0.
-GT_FUNCTION(0x08B6E4FCu, func_08B6E4FC, Word, (Game &, u32 low, u32 a1)) {
+GT_FUNCTION(0x08B6E4FCu, func_08B6E4FC, Word, (Game &, u32 low, u32 high_word)) {
     const u32 folded = ((0u - low) | low) >> 31u;
-    const u32 high = a1 & 0x7FFFFFFFu;
+    const u32 high = high_word & 0x7FFFFFFFu;
     const u32 combined = folded | high;
     return (0x7FF00000u - combined) >> 31u;
 }

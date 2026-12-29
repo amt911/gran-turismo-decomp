@@ -128,13 +128,13 @@ GT_FUNCTION(0x088C4D20u, func_088C4D20, Void, (Game &game, Ptr<Object_088BBA00_1
 GT_FUNCTION(0x088C4D5Cu, func_088C4D5C, Void, (Game &game, Ptr<Object_088C4D5C> self, Ptr<Object_088C4D5C_1> x)) {
     if (x == 0u) return;
     const Ptr<Object_08898918_1> member = self->f10;
-    float f0 = 0.0f;
+    float member_result = 0.0f;
     if (member != 0u) {
         GT_FRAME(0x10u);
-        f0 = func_088FB028(game, pointer_cast<Object_088FB028>(member));
+        member_result = func_088FB028(game, pointer_cast<Object_088FB028>(member));
     }
     x->f10 = self + 4u;
-    x->f0 = std::bit_cast<u32>(f0);
+    x->f0 = std::bit_cast<u32>(member_result);
     x->fC = self + 8u;
     x->f8 = self;
 }
@@ -1068,8 +1068,8 @@ GT_FUNCTION(0x088C78C0u, func_088C78C0, Word, (Game &game)) {
 }
 
 // func_088C97A4 with other constants:
-GT_FUNCTION(0x088C78D8u, func_088C78D8, Void, (Game &game, u32, u32, u32 a2)) {
-    g_08CDD208 = a2 & 255u;
+GT_FUNCTION(0x088C78D8u, func_088C78D8, Void, (Game &game, u32, u32, u32 guard_value)) {
+    g_08CDD208 = guard_value & 255u;
 }
 
 // func_088C97B4 with other constants:
@@ -1096,8 +1096,8 @@ GT_FUNCTION(0x088C7920u, func_088C7920, Void, (Game &game, Ptr<Vector3> source, 
     const float x = source->x;
     const float y = source->y;
     const float z = source->z;
-    const float kept_f0 = 1.0f;
-    dest->fC = bits_of(kept_f0);
+    const float w_component = 1.0f;
+    dest->fC = bits_of(w_component);
     dest->f0 = bits_of(x);
     dest->f4 = bits_of(y);
     dest->f8 = bits_of(z);

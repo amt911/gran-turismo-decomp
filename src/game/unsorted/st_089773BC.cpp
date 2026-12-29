@@ -53,8 +53,8 @@ using namespace structured;
 using namespace st_089773BC;
 
 // Stores a byte in the two-wide byte grid at +0x154 of the object: (object, row, column, value).
-GT_FUNCTION(0x089773BCu, func_089773BC, Void, (Game &game, Ptr<Object_089771F4> grid, u32 row, u32 column, u32 a3)) {
-    put8(game, row * 2u + grid + column + 0x154u, a3);
+GT_FUNCTION(0x089773BCu, func_089773BC, Void, (Game &game, Ptr<Object_089771F4> grid, u32 row, u32 column, u32 value)) {
+    put8(game, row * 2u + grid + column + 0x154u, value);
 }
 
 // Returns the unsigned word at +0x1B0 of the object as a float divided by 60.
@@ -131,7 +131,7 @@ GT_FUNCTION(0x089777E0u, func_089777E0, Word, (Game &game, Ptr<Object_08977674> 
 
 // Builds a list of four float objects from the four floats 0x089772F4 reads off the source of the second argument, converts the
 // list (0x08A983E8) and stores the result in the holder `out` (first argument).
-GT_FUNCTION(0x089795ACu, MUpdateContext_getProjectionArea, Word, (Game &game, u32 out, u32 a1)) {
+GT_FUNCTION(0x089795ACu, MUpdateContext_getProjectionArea, Word, (Game &game, u32 out, u32 context_holder)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_089772F4_2, local_1C, 0x1Cu);
     GT_LOCAL(Object_089772F4_3, local_20, 0x20u);
@@ -139,7 +139,7 @@ GT_FUNCTION(0x089795ACu, MUpdateContext_getProjectionArea, Word, (Game &game, u3
     GT_LOCAL(u32, source_slot, 0x14u);
     const u32 result_slot = frame.at(0u);
     GT_LOCAL(u32, list_slot, 0x28u);
-    func_08978000(game, &source_slot, a1);
+    func_08978000(game, &source_slot, context_holder);
     const Ptr<Object_089772F4> source = source_slot;
     if (source == 0u) gt_core_null_object_check(game);
     func_089772F4(game, source, frame.at(0x18u), &local_1C, &local_20, &local_24);
@@ -164,12 +164,12 @@ GT_FUNCTION(0x089795ACu, MUpdateContext_getProjectionArea, Word, (Game &game, u3
 
 // When the third argument is positive, takes the source of the second argument, reads a value from it with 0x089797C0 (fourth
 // argument) and stores it as an integer object in the holder `out` (first argument).
-GT_FUNCTION(0x08979820u, MUpdateContext_addTickCallback, Void, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_089797C0_1> key)) {
+GT_FUNCTION(0x08979820u, MUpdateContext_addTickCallback, Void, (Game &game, u32 out, u32 context_holder, s32 count, Ptr<Object_089797C0_1> key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, source_slot, 0u);
     GT_LOCAL(u32, number_slot, 4u);
     if (count <= 0) return;
-    func_08978000(game, &source_slot, a1);
+    func_08978000(game, &source_slot, context_holder);
     const u32 source = source_slot;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 number = func_089797C0(game, source, key);

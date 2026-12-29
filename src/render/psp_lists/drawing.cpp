@@ -182,11 +182,11 @@ GT_FUNCTION(0x08B55140u, PspLists_get_light, Void, (Game &game, u32 number, u32 
 }
 
 GT_FUNCTION(0x08B551A8u, PspLists_get_depth_range, Void, (Game &game, Ptr<u32> nearest, Ptr<u32> farthest)) {
-    float kept_f0 = 0.0f;
-    if (nearest != 0u) { kept_f0 = render_state->depth_near; *nearest = bits_of(kept_f0); }
+    float depth = 0.0f;
+    if (nearest != 0u) { depth = render_state->depth_near; *nearest = bits_of(depth); }
     if (farthest == 0u) return;
-    kept_f0 = render_state->depth_far;
-    *farthest = bits_of(kept_f0);
+    depth = render_state->depth_far;
+    *farthest = bits_of(depth);
 }
 
 // Each non-null pointer receives the halfword +0x130 / +0x132 / +0x134 / +0x136 of the state (sign-extended).
@@ -254,20 +254,20 @@ GT_FUNCTION(0x08B55218u, PspLists_draw_textured_rectangle_scaled, Void, (Game &g
     func_08B552EC(game, state, first_corner, second_corner, first_texture, second_texture);
 }
 
-// Render state a0: pushes the words a1, a2, a3, t0 and the state's two words at +0x2C0 as vertex data below the pointer
+// Render state a0: pushes the words first_corner, second_corner, first_texture, t0 and the state's two words at +0x2C0 as vertex data below the pointer
 // at +0x60, then appends the draw commands for them. Returns the address of the commands.
-GT_FUNCTION(0x08B552ECu, func_08B552EC, Void, (Game &game, Ptr<render::State> state, u32 a1, u32 a2, u32 a3, u32 a4)) {
+GT_FUNCTION(0x08B552ECu, func_08B552EC, Void, (Game &game, Ptr<render::State> state, u32 first_corner, u32 second_corner, u32 first_texture, u32 second_texture)) {
     const Ptr<Object_08B552EC_end> end = Ptr<Object_08B552EC_end>(state->vertices_top);
     const Ptr<Object_08B552EC_end> vertices = end - 0x20u;
     const u32 first_color = state->flat_depth;
     const u32 second_color = state->colour;
     state->vertices_top = vertices;
-    put(game, end - 0x20u, a3);
-    put(game, end - 0x18u, a1);
+    put(game, end - 0x20u, first_texture);
+    put(game, end - 0x18u, first_corner);
     put(game, end - 4u, first_color);
-    put(game, end - 0x10u, a4);
+    put(game, end - 0x10u, second_texture);
     put(game, end - 0xCu, second_color);
-    put(game, end - 8u, a2);
+    put(game, end - 8u, second_corner);
     put(game, end - 0x1Cu, second_color);
     put(game, end - 0x14u, first_color);
     (void)(append_draw_644(state, vertices, render::command(Command::VertexFormat, 0x80011Eu), render::draw(6u, 2u)));
@@ -350,12 +350,12 @@ GT_FUNCTION(0x08B554D4u, func_08B554D4, Word, (Game &game, float amount)) {
 }
 
 // Scales an integer to float and forwards it.
-GT_FUNCTION(0x08B55558u, func_08B55558, Word, (Game &game, u32 a0)) {
-    float kept_f0 = 0.0f;
-    const float value = static_cast<float>(static_cast<s32>(a0));
-    kept_f0 = g_08CB61AC;
-    const float next_f0 = hot::psp_mul(value, kept_f0);
-    return func_08B554D4(game, next_f0);
+GT_FUNCTION(0x08B55558u, func_08B55558, Word, (Game &game, u32 integer_value)) {
+    float scale = 0.0f;
+    const float value = static_cast<float>(static_cast<s32>(integer_value));
+    scale = g_08CB61AC;
+    const float scaled_value = hot::psp_mul(value, scale);
+    return func_08B554D4(game, scaled_value);
 }
 
 // Stores a0 clamped to at most 0xFFFF at 0x08D6D0C0 and returns it.

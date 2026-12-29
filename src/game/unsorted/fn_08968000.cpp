@@ -633,8 +633,8 @@ GT_FUNCTION(0x0896A540u, func_0896A540, Word, (Game &game, Ptr<Object_08808D54> 
 
 // func_0896A7B0(this, flag): bit 0 of +0xE4 takes the byte flag (and bit 2 is set); when it changed, +0xE4 is stored and func_0896890C(this, flag) runs;
 // unless bit 8 of +0x60 is set: func_0896A4E0(this), then func_0896A254(this, 0) (tail call).
-GT_FUNCTION(0x0896A7B0u, func_0896A7B0, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1)) {
-    const u32 flag = a1 & 255u;
+GT_FUNCTION(0x0896A7B0u, func_0896A7B0, Void, (Game &game, Ptr<Object_08808D54> self, u32 enabled)) {
+    const u32 flag = enabled & 255u;
     const Ptr<Object_0896B0E4_result> old = self->fE4;
     const Ptr<Object_0896B0E4_result> updated = ((old & ~1u) | (flag & 1u)) | 4u;
     {
@@ -789,10 +789,10 @@ GT_FUNCTION(0x0896B9CCu, func_0896B9CC, Void, (Game &game, Ptr<Object_0896B9CC> 
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     (void)func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_0, 0u);
-    const float kept_f0 = hot::psp_mul(local_0, x);
+    const float scaled_value = hot::psp_mul(local_0, x);
     const u32 value = self->fE0 | 0x100000u;
     self->fE0 = value;
-    self->fBC = std::bit_cast<u32>(kept_f0);
+    self->fBC = std::bit_cast<u32>(scaled_value);
 }
 
 // Calls 08BE9B60 on the global object at 08D76A34 with the word at a0+8.

@@ -168,10 +168,10 @@ GT_FUNCTION(0x08817960u, func_08817960, Word, (Game &game, Ptr<u32> value)) {
 }
 
 GT_FUNCTION(0x08817988u, func_08817988, Void, (Game &game, Ptr<Object_08817988> self)) {
-    const Ptr<Object_08817988_next_a0> next_a0 = address_of(self->f4);
-    next_a0->fC = 0u;
-    next_a0->f4 = 0u;
-    next_a0->f8 = 0u;
+    const Ptr<Object_08817988_next_a0> destination = address_of(self->f4);
+    destination->fC = 0u;
+    destination->f4 = 0u;
+    destination->f8 = 0u;
 }
 
 // 0x08817A0C (self = object): v0 = the word at +0 plus one, stored back at +0.

@@ -195,19 +195,19 @@ GT_FUNCTION(0x08866174u, func_08866174, Word, (Game &game)) {
 GT_FUNCTION(0x088662A8u, func_088662A8, Word, (Game &game, Ptr<u8> self, u32 a1in, Ptr<Object_088661B8_2> a2in)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_0881AFA0_1, sp, 0u);
-    GT_LOCAL(Object_08866510_4, s2, 8u);
+    GT_LOCAL(Object_08866510_4, driver_parameter, 8u);
     gt_libc_memset(game, self, 0u, a1in);
     gt_libc_page_heap_heap_lock(game, &g_08CE2DCC);
     func_088666E8(game);
     const Ptr<u8> obj = func_08866830(game, a2in, pointer_cast<Object_08866830_1>(self));
     func_088A79AC(game, &sp, 0u);
     const Ptr<Object_088975D0_1> answer = func_088A6AB4(game, pointer_cast<Object_088661B8_3>(&sp), obj);
-    Ptr<Object_088975D0_1> s1 = answer;
-    func_08897B8C(game, &s2);
-    CarDriverParameter_set_type(game, address_of(s2), 0xFFFFFFFFu);
-    for (int n = 2; n > 0; --n) s1 = func_088975D0(game, pointer_cast<Object_088975D0>(&s2), s1);
+    Ptr<Object_088975D0_1> cursor = answer;
+    func_08897B8C(game, &driver_parameter);
+    CarDriverParameter_set_type(game, address_of(driver_parameter), 0xFFFFFFFFu);
+    for (int n = 2; n > 0; --n) cursor = func_088975D0(game, pointer_cast<Object_088975D0>(&driver_parameter), cursor);
     gt_libc_page_heap_heap_unlock(game, &g_08CE2DCC);
-    func_088978B4(game, &s2);
+    func_088978B4(game, &driver_parameter);
     return func_088A7548(game, &sp);
 }
 
@@ -216,8 +216,8 @@ GT_FUNCTION(0x08866380u, func_08866380, Void, (Game &game, Ptr<u32> self)) {
 }
 
 // func_08866388(this): +0x0 = 0. func_08865F70 / func_08865F54(this): the byte +0x19 / +0x18 = 1.
-GT_FUNCTION(0x08866388u, func_08866388, Void, (Game &game, Ptr<u32> a0)) {
-    *a0 = 0u;
+GT_FUNCTION(0x08866388u, func_08866388, Void, (Game &game, Ptr<u32> destination)) {
+    *destination = 0u;
 }
 
 GT_FUNCTION(0x08866390u, func_08866390, Void, (Game &)) {
@@ -395,15 +395,15 @@ GT_FUNCTION(0x08866A9Cu, func_08866A9C, Word, (Game &game, Ptr<Object_08866A9C> 
     return value != 0u ? answer + 0x45D4u : 0u;
 }
 
-// 0x08866AB0 (a0, a1, a2): first = 0x08866A9C(a0, a1, a2); 0 returns 0. second = slot 0x1C of first's vtable (first, a2);
+// 0x08866AB0 (a0, a1, key): first = 0x08866A9C(a0, a1, key); 0 returns 0. second = slot 0x1C of first's vtable (first, key);
 // 0 returns 0. Then slot 0x10 of second's vtable (second, a1); v0 = 1.
-GT_FUNCTION(0x08866AB0u, func_08866AB0, Word, (Game &game, Ptr<Object_08866A9C> self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08866AB0u, func_08866AB0, Word, (Game &game, Ptr<Object_08866A9C> self, u32 a1, u32 key)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08866A9C_result> first = func_08866A9C(game, self);
     if (first == 0u) {
         low_word_before(game, 0u); return 0u;
     }
-    const u32 second = call_pointer(game, first->f0->f1C, {first, a2}).v0;
+    const u32 second = call_pointer(game, first->f0->f1C, {first, key}).v0;
     if (second == 0u) {
         low_word_before(game, 0u); return 0u;
     }

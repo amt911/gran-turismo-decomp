@@ -47,9 +47,9 @@ GT_FUNCTION(0x08AC8F68u, func_08AC8F68, Void, (Game &game)) {
 // a2 is a name: 0x08AD337C(0x08D00000) gives an object (0 ends with 0); 0x08B10204(frame + 0x40, name, 1) builds a 0x3C-byte
 // block that is copied to the bottom of the frame; when its first word is zero 0x08AD35C8(the word at +0x20) runs and the object gets
 // bytes +0xC / +0xD = 1, +4 = that word, +8 = the word at +0x10; v0 = 1 then, else 0.
-GT_FUNCTION(0x08AC8FDCu, func_08AC8FDC, Word, (Game &game, Ptr<Object_08AC8BDC>, Ptr<u8> a1, u32 name)) {
+GT_FUNCTION(0x08AC8FDCu, func_08AC8FDC, Word, (Game &game, Ptr<Object_08AC8BDC>, Ptr<u8> key, u32 name)) {
     GT_FRAME(0x90u);
-    const Ptr<Object_08AD337C_result> object = func_08AD337C(game, pointer_cast<Object_08AD3310>(&g_08D00000), a1);
+    const Ptr<Object_08AD337C_result> object = func_08AD337C(game, pointer_cast<Object_08AD3310>(&g_08D00000), key);
     if (object == 0u) {
         return 0u;
     }
@@ -90,9 +90,9 @@ GT_FUNCTION(0x08AC94B8u, func_08AC94B8, Word, (Game &game, Ptr<Object_08AC9294>,
     return func_08AD5098(game, a1, source);
 }
 
-// Tail-calls 0x08AD5658 with the word at a1+4 and a2 & 0xFF.
-GT_FUNCTION(0x08AC9630u, func_08AC9630, Word, (Game &game, Ptr<Object_08AC9294>, Ptr<Object_08AC9630_1> a1, u32 a2, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>)) {
-    const Ptr<Object_08AD5658> object = a1->f4;
+// Tail-calls 0x08AD5658 with the word at record+4 and a2 & 0xFF.
+GT_FUNCTION(0x08AC9630u, func_08AC9630, Word, (Game &game, Ptr<Object_08AC9294>, Ptr<Object_08AC9630_1> record, u32 a2, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>)) {
+    const Ptr<Object_08AD5658> object = record->f4;
     return func_08AD5658(game, object, a2 & 0xFFu);
 }
 

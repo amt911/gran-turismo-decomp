@@ -84,10 +84,10 @@ GT_FUNCTION(0x08C11A30u, func_08C11A30, Word, (Game &game, Ptr<Object_08BE6244> 
 
 // Erases the nodes [first, last) of a tree (tree, first, last): the whole tree at once when the range covers it,
 // otherwise node by node (unlink, release the string at +0x1C and the member at +0x10, free 0x24 bytes, count down).
-GT_FUNCTION(0x08C2BD64u, func_08C2BD64, Void, (Game &game, Ptr<Object_08C2B064> value, Ptr<Object_08B5F174> a1, Ptr<Object_08B5F174> a2)) {
+GT_FUNCTION(0x08C2BD64u, func_08C2BD64, Void, (Game &game, Ptr<Object_08C2B064> value, Ptr<Object_08B5F174> range_begin, Ptr<Object_08B5F174> range_end)) {
     const Ptr<Object_08C2B064> tree = value;
-    const Ptr<Object_08B5F174> first = a1;
-    const Ptr<Object_08B5F174> last = a2;
+    const Ptr<Object_08B5F174> first = range_begin;
+    const Ptr<Object_08B5F174> last = range_end;
     GT_FRAME(0x40u);
     const Ptr<Object_08B5F174> header = address_of(tree->f4);
     const Ptr<Object_08B5F174> leftmost = tree->f4.f8.f0;

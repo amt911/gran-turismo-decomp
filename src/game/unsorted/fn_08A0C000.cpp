@@ -337,7 +337,7 @@ GT_FUNCTION(0x08A0CB9Cu, func_08A0CB9C, Word, (Game &game, u32 target, u32 sourc
 }
 
 // Builds three strings from a definition and copies them, and four of its virtual results, into an object.
-GT_FUNCTION(0x08A0CBA4u, func_08A0CBA4, Word, (Game &game, u32, u32 a1, u32 kind, Ptr<Object_08A0CBA4_3> source)) {
+GT_FUNCTION(0x08A0CBA4u, func_08A0CBA4, Word, (Game &game, u32, u32 destination, u32 kind, Ptr<Object_08A0CBA4_3> source)) {
     if (kind != 6u) {
         return 6u;
     }
@@ -345,7 +345,7 @@ GT_FUNCTION(0x08A0CBA4u, func_08A0CBA4, Word, (Game &game, u32, u32 a1, u32 kind
     GT_LOCAL(u32, object, 0u);
     GT_LOCAL(u32, first, 4u);
     GT_LOCAL(u32, second, 8u);
-    func_08A0CB04(game, address_of(object), a1);
+    func_08A0CB04(game, address_of(object), destination);
     func_089AB370(game, &first, pointer_cast<Object_089AB2C4_1>(source));
     func_08969244(game, address_of(second), address_of(source->f4));
     u32 target = object;
@@ -839,8 +839,8 @@ GT_FUNCTION(0x08A0F114u, func_08A0F114, Word, (Game &game, Ptr<Object_089D83F4> 
 }
 
 // func_08A0F4D4(this, on): this's virtual +0x1A8(!on), then its virtual +0x1B0.
-GT_FUNCTION(0x08A0F4D4u, func_08A0F4D4, Void, (Game &game, Ptr<Object_08A0F4D4> self, u32 a1)) {
-    const u32 off = (a1 & 0xFFu) ^ 1u;
+GT_FUNCTION(0x08A0F4D4u, func_08A0F4D4, Void, (Game &game, Ptr<Object_08A0F4D4> self, u32 enabled)) {
+    const u32 off = (enabled & 0xFFu) ^ 1u;
     {
         GT_FRAME(0x10u);
         call_pointer(game, self->f0->f1A8, {self, off});

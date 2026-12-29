@@ -130,13 +130,13 @@ GT_FUNCTION(0x08A990D4u, func_08A990D4, Void, (Game &game, Ptr<Object_08A990D4> 
     }
 }
 
-// a0 = out, a2 = flag. When flag is 0: 0x08A98674(&temp) fills temp; a zero temp[0] logs 0x08CB23CC; 0x08A9846C(&temp[1], temp[0]);
+// a0 = out, skip_flag = flag. When flag is 0: 0x08A98674(&temp) fills temp; a zero temp[0] logs 0x08CB23CC; 0x08A9846C(&temp[1], temp[0]);
 // if out != &temp[1] resets out to temp[1]; destroys temp[1] and temp[0]. Non-zero flag returns at once, v0 untouched.
-GT_FUNCTION(0x08A9932Cu, func_08A9932C, Void, (Game &game, u32 out, Ptr<Object_0881E0AC_3> source, u32 a2)) {
+GT_FUNCTION(0x08A9932Cu, func_08A9932C, Void, (Game &game, u32 out, Ptr<Object_0881E0AC_3> source, u32 skip_flag)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, scratch, 0u);
-    if (a2 != 0u) return;
+    if (skip_flag != 0u) return;
     func_08A98674(game, &scratch, source);
     const u32 owner = scratch;
     if (owner == 0u) gt_core_null_object_check(game);

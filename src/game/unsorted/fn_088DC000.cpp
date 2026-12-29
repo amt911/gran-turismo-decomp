@@ -20,9 +20,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// Stores the 8-byte record a1, with its first byte set to 1, in slot a0 and clears that byte again.
-GT_FUNCTION(0x088DC128u, func_088DC128, Word, (Game &game, u32 a0, Ptr<u8> record, Ptr<Object_088DC128_2> owner)) {
-    const u32 offset = a0 * 8u;
+// Stores the 8-byte record a1, with its first byte set to 1, in slot slot_index and clears that byte again.
+GT_FUNCTION(0x088DC128u, func_088DC128, Word, (Game &game, u32 slot_index, Ptr<u8> record, Ptr<Object_088DC128_2> owner)) {
+    const u32 offset = slot_index * 8u;
     u32 bytes[8];
     for (u32 i = 0u; i < 8u; ++i) bytes[i] = record[i];
     bytes[0] = 1u;
@@ -141,8 +141,8 @@ GT_FUNCTION(0x088DC48Cu, func_088DC48C, Void, (Game &game, Ptr<Object_08865F04_2
 
 // func_088DC7C0(this, n): for n < 2: the bits 1, 0, ... of the byte +0xE of the object +0x130 cleared while the bit
 // index stays at or above n.
-GT_FUNCTION(0x088DC7C0u, func_088DC7C0, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
-    const auto limit = static_cast<s32>(a1);
+GT_FUNCTION(0x088DC7C0u, func_088DC7C0, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 lowest_bit)) {
+    const auto limit = static_cast<s32>(lowest_bit);
     if (limit >= 2) return;
     s32 bit = 1;
     do {
@@ -158,8 +158,8 @@ GT_FUNCTION(0x088DC850u, func_088DC850, Word, (Game &game, Ptr<Object_08865F04_2
 }
 
 // func_088DC858(this, i) -> slot i's word at +0x1C, or 0 out of range.
-GT_FUNCTION(0x088DC858u, func_088DC858, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
-    const auto i = static_cast<s32>(a1);
+GT_FUNCTION(0x088DC858u, func_088DC858, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 slot_index)) {
+    const auto i = static_cast<s32>(slot_index);
     u32 value = 0u;
     if (i >= 0) {
         GT_FRAME(0x10u);
@@ -189,8 +189,8 @@ GT_FUNCTION(0x088DC90Cu, func_088DC90C, Word, (Game &game, Ptr<Object_08865F04_2
 }
 
 // func_088DCD28 / func_088DCD90(this, i) -> slot[i]'s word at +0xC, 0 when i is out of range (two copies).
-GT_FUNCTION(0x088DCD28u, func_088DCD28, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
-    const auto i = static_cast<s32>(a1);
+GT_FUNCTION(0x088DCD28u, func_088DCD28, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 slot_index)) {
+    const auto i = static_cast<s32>(slot_index);
     u32 value = 0u;
     if (i >= 0) {
         GT_FRAME(0x10u);
@@ -200,8 +200,8 @@ GT_FUNCTION(0x088DCD28u, func_088DCD28, Word, (Game &game, Ptr<Object_08865F04_2
     return value;
 }
 
-GT_FUNCTION(0x088DCD90u, func_088DCD90, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
-    const auto i = static_cast<s32>(a1);
+GT_FUNCTION(0x088DCD90u, func_088DCD90, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 slot_index)) {
+    const auto i = static_cast<s32>(slot_index);
     u32 value = 0u;
     if (i >= 0) {
         GT_FRAME(0x10u);
@@ -651,14 +651,14 @@ GT_FUNCTION(0x088DEF1Cu, func_088DEF1C, Void, (Game &game, Ptr<Object_08865F04_2
     func_088DD8E0(game, object);
 }
 
-GT_FUNCTION(0x088DF13Cu, func_088DF13C, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
-    return (self->fC0 + a1 * 0x2F8u) + 0x30u;
+GT_FUNCTION(0x088DF13Cu, func_088DF13C, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 slot_index)) {
+    return (self->fC0 + slot_index * 0x2F8u) + 0x30u;
 }
 
 // func_088DF160(owner, i) -> the word at +0x78 of slot i's body.
-GT_FUNCTION(0x088DF160u, func_088DF160, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
+GT_FUNCTION(0x088DF160u, func_088DF160, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 slot_index)) {
     GT_FRAME(0x10u);
-    return Ptr<Object_088DF160_given_v2>(func_088DF13C(game, self, a1))->f78;
+    return Ptr<Object_088DF160_given_v2>(func_088DF13C(game, self, slot_index))->f78;
 }
 
 // 0x088DF180: index = 0; loop: count = 0x088D9F80(this); if !(index < count) return 0x481907FF; if 0x088DB2C8(this) == 0 then

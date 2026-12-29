@@ -22,13 +22,13 @@ using namespace structured;
 
 // Variant dispatch (self, -, kind, source): when kind == 1, fetches a target handle into frame+0, asks the object [source] for its
 // virtual +0x3C value, builds the pair (target, value) in frame+4, stores it into `self` through 0x08A5BAD8 and destroys both slots.
-GT_FUNCTION(0x08A57CB0u, adhoc_init_254118_getElement, Word, (Game &game, u32 self, u32 a1, u32 kind, Ptr<Object_08A57CB0_3> source)) {
+GT_FUNCTION(0x08A57CB0u, adhoc_init_254118_getElement, Word, (Game &game, u32 self, u32 target_source, u32 kind, Ptr<Object_08A57CB0_3> source)) {
     {
         GT_FRAME(0x30u);
         GT_LOCAL(u32, local_0, 0u);
         if (kind == 1u) {
             GT_LOCAL(u32, slot, 4u);
-            func_08A57854(game, &local_0, a1);
+            func_08A57854(game, &local_0, target_source);
             const Ptr<Object_08A56504_1> target = local_0;
             if (target == 0u) gt_core_null_object_check(game);
             const u32 object = source->f0;

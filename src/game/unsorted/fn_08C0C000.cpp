@@ -482,11 +482,11 @@ GT_FUNCTION(0x08C0D870u, func_08C0D870, Void, (Game &, u32 cursor, u32 last)) {
     while (cursor != last) cursor += 0x20u;
 }
 
-GT_FUNCTION(0x08C0DC90u, func_08C0DC90, Void, (Game &game, Ptr<Object_08C0DC90> value, u32 a1)) {
+GT_FUNCTION(0x08C0DC90u, func_08C0DC90, Void, (Game &game, Ptr<Object_08C0DC90> value, u32 range_end)) {
     GT_FRAME(0x20u);
     {
         Ptr<Object_08C0DC90> cursor = value;
-        const u32 last = a1;
+        const u32 last = range_end;
         while (cursor != last) {
             func_08BE5888(game, cursor->f0, cursor->f4);
             const u32 member = cursor->f0;
@@ -496,11 +496,11 @@ GT_FUNCTION(0x08C0DC90u, func_08C0DC90, Void, (Game &game, Ptr<Object_08C0DC90> 
     }
 }
 
-GT_FUNCTION(0x08C0DCF0u, func_08C0DCF0, Void, (Game &game, Ptr<Object_08C0DCF0> value, Ptr<Object_08C0DCF0> a1)) {
+GT_FUNCTION(0x08C0DCF0u, func_08C0DCF0, Void, (Game &game, Ptr<Object_08C0DCF0> value, Ptr<Object_08C0DCF0> range_end)) {
     GT_FRAME(0x20u);
     {
         Ptr<Object_08C0DCF0> cursor = value;
-        const Ptr<Object_08C0DCF0> last = a1;
+        const Ptr<Object_08C0DCF0> last = range_end;
         while (cursor != last) {
             func_08BE5888(game, cursor->f0, cursor->f4);
             const u32 member = cursor->f0;

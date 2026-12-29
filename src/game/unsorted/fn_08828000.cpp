@@ -135,11 +135,11 @@ GT_FUNCTION(0x088294D0u, func_088294D0, Word, (Game &game, Ptr<Object_0881B068> 
     return self->f0[1u].f4;
 }
 
-GT_FUNCTION(0x08829598u, func_08829598, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08829598u, func_08829598, Void, (Game &game, u32 event_callback)) {
     {
         GT_FRAME(0x10u);
         {
-            u32 value = a0;
+            u32 value = event_callback;
             gt_libc_page_heap_heap_lock(game, &g_08CE2B64);
             if (value != 0u) gt_core_object_retain_weak(game, value);
             const u32 old = g_08CE2B60;
@@ -150,11 +150,11 @@ GT_FUNCTION(0x08829598u, func_08829598, Void, (Game &game, u32 a0)) {
     gt_libc_page_heap_heap_unlock(game, &g_08CE2B64);
 }
 
-GT_FUNCTION(0x08829604u, func_08829604, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08829604u, func_08829604, Void, (Game &game, u32 event_callback)) {
     {
         GT_FRAME(0x10u);
         {
-            u32 value = a0;
+            u32 value = event_callback;
             gt_libc_page_heap_heap_lock(game, &g_08CE2B64);
             if (value != 0u) gt_core_object_retain_weak(game, value);
             const u32 old = g_08CE2B5C;
@@ -401,10 +401,10 @@ GT_FUNCTION(0x0882A278u, MOrganizer_resetForceCamera, Word, (Game &game, u32, u3
     return func_08917E90(game, answer);
 }
 
-GT_FUNCTION(0x0882A2D8u, MOrganizer_setForceCamera, Void, (Game &game, u32, u32 source, u32 a2)) {
+GT_FUNCTION(0x0882A2D8u, MOrganizer_setForceCamera, Void, (Game &game, u32, u32 source, u32 argument_count)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
-    if (static_cast<s32>(a2) < 2) return;
+    if (static_cast<s32>(argument_count) < 2) return;
     func_088297A8(game, &slot, source);
     const u32 value = slot;
     if (value == 0u) gt_core_null_object_check(game);
@@ -522,10 +522,10 @@ GT_FUNCTION(0x0882AA38u, MOrganizer_setCameraWithMount, Word, (Game &game, u32, 
     return func_0885F838(game, found, first, second, third);
 }
 
-GT_FUNCTION(0x0882AF64u, MOrganizer_setOverRideMipMapLv, Void, (Game &game, u32, u32, u32 count, Ptr<Object_0882AF64_3> a3)) {
+GT_FUNCTION(0x0882AF64u, MOrganizer_setOverRideMipMapLv, Void, (Game &game, u32, u32, u32 count, Ptr<Object_0882AF64_3> arguments)) {
     GT_FRAME(0x10u);
     if (static_cast<s32>(count) > 0) {
-        const Ptr<Object_0882AF64_object> object = a3->f0;
+        const Ptr<Object_0882AF64_object> object = arguments->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = call_pointer(game, object->f0->f3C, {object}).v0;
         g_08CE0A00->f0 = value;

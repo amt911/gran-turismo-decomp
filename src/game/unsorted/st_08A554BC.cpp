@@ -24,14 +24,14 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08A554BC;
 
-// With a2 == 2, takes the value at *a3 (holder) and the object *a3's +4 (pointer_slot), asks the object's virtual +0x5C to fill
+// With kind == 2, takes the value at *a3 (holder) and the object *a3's +4 (pointer_slot), asks the object's virtual +0x5C to fill
 // the frame, then passes the value, the frame and the object's +4 record to 0x08A565C0 and releases both; v0 = 2 otherwise.
-GT_FUNCTION(0x08A57930u, adhoc_init_254118_setMember, Word, (Game &game, u32, u32 source, u32 a2, Ptr<Object_08A57930_3> holder)) {
+GT_FUNCTION(0x08A57930u, adhoc_init_254118_setMember, Word, (Game &game, u32, u32 source, u32 kind, Ptr<Object_08A57930_3> holder)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08A57930_3> pointer_slot = holder;
     GT_LOCAL(u32, slot, 4u);
     GT_LOCAL(u32, scratch, 0u);
-    if (a2 != 2u) return 2u;
+    if (kind != 2u) return 2u;
     func_08A57854(game, &slot, source);
     const Ptr<Object_08A54104_1> value = slot;
     if (value == 0u) gt_core_null_object_check(game);

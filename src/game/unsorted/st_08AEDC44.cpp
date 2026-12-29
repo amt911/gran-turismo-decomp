@@ -37,9 +37,9 @@ GT_FUNCTION(0x08AEDC44u, func_08AEDC44, Void, (Game &game, u32 a0, Ptr<Object_08
 // Takes the 0x08D41AD0 lock, scans the word table at +0x500 for `target` (count at +0x510), releases the lock; with a
 // non-zero `wait` it signals platform::wait_event_flag(+0x4FC, 1 << target) and starts over while the target is found or held at +0x514.
 // Returns 1 when found (or held at +0x514), else 0.
-GT_FUNCTION(0x08AEEFD4u, func_08AEEFD4, Word, (Game &game, u32 target, u32 a1)) {
+GT_FUNCTION(0x08AEEFD4u, func_08AEEFD4, Word, (Game &game, u32 target, u32 wait_requested)) {
     constexpr u32 kState = &g_08D41AD0;
-    const bool wait = a1 != 0u;
+    const bool wait = wait_requested != 0u;
     GT_FRAME(0x30u);
     for (;;) {
         platform::wait_semaphore(game, word(game, kState + 0x4F8u), 1, 0u);
@@ -111,10 +111,10 @@ GT_FUNCTION(0x08AF1378u, func_08AF1378, Void, (Game &game, Ptr<Object_08AF1378> 
 }
 
 // Switches the graphics state around a draw: fills a 0x40-byte frame block, scales its +0x38 float by this[0x20], hands it
-// back, draws through 0x08AF22A4(this, a1) between state toggles and calls 0x08B58218(4) when byte this[0x24] is set.
-GT_FUNCTION(0x08AF219Cu, func_08AF219C, Word, (Game &game, Ptr<Object_08AF219C> value, Ptr<Object_08AF1068_1> a1_given)) {
+// back, draws through 0x08AF22A4(this, drawn_object) between state toggles and calls 0x08B58218(4) when byte this[0x24] is set.
+GT_FUNCTION(0x08AF219Cu, func_08AF219C, Word, (Game &game, Ptr<Object_08AF219C> value, Ptr<Object_08AF1068_1> drawn_argument)) {
     const Ptr<Object_08AF219C> self = value;
-    const Ptr<Object_08AF1068_1> a1 = a1_given;
+    const Ptr<Object_08AF1068_1> drawn_object = drawn_argument;
     GT_FRAME(0x50u);
     render::select_matrices(game, 1u);
     render::push_matrix(game);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08AF219Cu, func_08AF219C, Word, (Game &game, Ptr<Object_08AF219C> 
     put_float(game, frame.at(0x38u), psp_mul(float_at(game, frame.at(0x38u)), scale));
     render::load_matrix(game, frame.at(0u));
     render::select_matrices(game, 0u);
-    func_08AF22A4(game, pointer_cast<Object_08AF22A4>(self), a1);
+    func_08AF22A4(game, pointer_cast<Object_08AF22A4>(self), drawn_object);
     render::select_matrices(game, 1u);
     render::pop_matrix(game);
     render::select_matrices(game, 0u);
@@ -152,10 +152,10 @@ GT_FUNCTION(0x08AF25D0u, func_08AF25D0, Void, (Game &game, Ptr<Object_08869D1C_1
     }
 }
 
-// Stores a1 into a0, gets a 16-byte record from 0x08AF296C(a1) and tail-calls 0x08BD3210(record, record[0], record[4]).
-GT_FUNCTION(0x08AF2B70u, func_08AF2B70, Void, (Game &game, Ptr<Object_08AF2B70> a0, Ptr<Object_08AF1068_1> a1)) {
-    const Ptr<Object_08AF2B70> self = a0;
-    const Ptr<Object_08AF1068_1> value = a1;
+// Stores target into destination, gets a 16-byte record from 0x08AF296C(target) and tail-calls 0x08BD3210(record, record[0], record[4]).
+GT_FUNCTION(0x08AF2B70u, func_08AF2B70, Void, (Game &game, Ptr<Object_08AF2B70> destination, Ptr<Object_08AF1068_1> target)) {
+    const Ptr<Object_08AF2B70> self = destination;
+    const Ptr<Object_08AF1068_1> value = target;
     {
         GT_FRAME(0x10u);
         self->f0 = value;
@@ -210,9 +210,9 @@ GT_FUNCTION(0x08AF2ECCu, func_08AF2ECC, Void, (Game &game, Ptr<Object_08AF1068_1
 // Lets the handler at object[4] (or object[8]) fill a frame block through its vtable +0xC, lowers the frame's +0x30
 // float by object[0xC] and passes the block to 0x08B4E734(self, block); with no handler 0x08AF4088(self, object) runs.
 // v0 = self.
-GT_FUNCTION(0x08AF3000u, func_08AF3000, Word, (Game &game, Ptr<u32> value, Ptr<Object_08AF3000_1> a1)) {
+GT_FUNCTION(0x08AF3000u, func_08AF3000, Word, (Game &game, Ptr<u32> value, Ptr<Object_08AF3000_1> handler_owner)) {
     const Ptr<u32> self = value;
-    const Ptr<Object_08AF3000_1> object = a1;
+    const Ptr<Object_08AF3000_1> object = handler_owner;
     GT_FRAME(0x50u);
     Ptr<Object_08AF3000_handler> handler = object->f4;
     if (handler == 0u) handler = object->f8;

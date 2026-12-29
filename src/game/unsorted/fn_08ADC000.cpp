@@ -285,11 +285,11 @@ GT_FUNCTION(0x08ADCD54u, func_08ADCD54, Word, (Game &game, u32 id)) {
     return static_cast<u32>(value);
 }
 
-// 0x08ADCD84 (a0 = index, a1 = table index): the table at 0x08ADB278(a0, 0x08C90FA8); v0 = the word at +8 of entry
+// 0x08ADCD84 (container = index, a1 = table index): the table at 0x08ADB278(container, 0x08C90FA8); v0 = the word at +8 of entry
 // `a1` (8 bytes each) of its +0x28 array, when the array exists and 0 <= a1 <= count-1 (signed), else 0.
-GT_FUNCTION(0x08ADCD84u, func_08ADCD84, Word, (Game &game, u32 a0, u32 index, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08ADCD84u, func_08ADCD84, Word, (Game &game, u32 container, u32 index, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADCD84_table> table = func_08ADB278(game, a0, text_08C90FA8);
+    const Ptr<Object_08ADCD84_table> table = func_08ADB278(game, container, text_08C90FA8);
     u32 value = 0u;
     if (table != 0u) {
         const Ptr<Object_08ADCD84_entries> entries = table->f28;
@@ -502,19 +502,19 @@ GT_FUNCTION(0x08ADDA90u, func_08ADDA90, Word, (Game &game, u32 table_id, Ptr<u8>
     return (flags & 0x20u) != 0u ? value : 0u;
 }
 
-// 0x08ADDABC (a0 = tagged record): v0 = 0x08ADB314(a0)'s word +8, -1 when the tag does not match.
-GT_FUNCTION(0x08ADDABCu, func_08ADDABC, Word, (Game &game, Ptr<u32> a0)) {
+// 0x08ADDABC (tagged_record = tagged record): v0 = 0x08ADB314(tagged_record)'s word +8, -1 when the tag does not match.
+GT_FUNCTION(0x08ADDABCu, func_08ADDABC, Word, (Game &game, Ptr<u32> tagged_record)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADDABC_found> found = func_08ADB314(game, a0);
+    const Ptr<Object_08ADDABC_found> found = func_08ADB314(game, tagged_record);
     u32 value = 0xFFFFFFFFu;
     if (found != 0u) value = found->f8;
     return value;
 }
 
-// 0x08ADDAE8 (a0 = tagged record): v0 = 0x08ADB314(a0)'s word +0xC with bit 31 cleared, -1 when the tag does not match.
-GT_FUNCTION(0x08ADDAE8u, func_08ADDAE8, Word, (Game &game, Ptr<u32> a0)) {
+// 0x08ADDAE8 (tagged_record = tagged record): v0 = 0x08ADB314(tagged_record)'s word +0xC with bit 31 cleared, -1 when the tag does not match.
+GT_FUNCTION(0x08ADDAE8u, func_08ADDAE8, Word, (Game &game, Ptr<u32> tagged_record)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADDAE8_found> found = func_08ADB314(game, a0);
+    const Ptr<Object_08ADDAE8_found> found = func_08ADB314(game, tagged_record);
     u32 value = 0xFFFFFFFFu;
     if (found != 0u) value = found->fC & 0x7FFFFFFFu;
     return value;
@@ -702,11 +702,11 @@ GT_FUNCTION(0x08ADF94Cu, func_08ADF94C, Void, (Game &game, Ptr<s8> object, u32 a
 }
 
 GT_FUNCTION(0x08ADF9DCu, func_08ADF9DC, Void, (Game &game, Ptr<s8> object, u32 a1)) {
-    const float next_f0 = 0.0f;
+    const float zero = 0.0f;
     {
                           GT_FRAME(0x10u);
                           {
-                              func_08ADF94C(game, object, a1, next_f0);
+                              func_08ADF94C(game, object, a1, zero);
                           }
                       }
 }
@@ -731,11 +731,11 @@ GT_FUNCTION(0x08ADFACCu, func_08ADFACC, Void, (Game &game, u32 object, u32 argum
 }
 
 GT_FUNCTION(0x08ADFB5Cu, func_08ADFB5C, Void, (Game &game, u32 object, u32 a1)) {
-    const float next_f0 = 0.0f;
+    const float zero = 0.0f;
     {
                           GT_FRAME(0x10u);
                           {
-                              func_08ADFACC(game, object, a1, next_f0);
+                              func_08ADFACC(game, object, a1, zero);
                           }
                       }
 }
@@ -746,17 +746,17 @@ GT_FUNCTION(0x08ADFB7Cu, func_08ADFB7C, Void, (Game &game, u32 object, float sca
 }
 
 GT_FUNCTION(0x08ADFC20u, func_08ADFC20, Void, (Game &game, u32 value)) {
-    const float next_f0 = 0.0f;
+    const float zero = 0.0f;
     {
                           GT_FRAME(0x10u);
                           {
-                              func_08ADFB98(game, value, next_f0);
+                              func_08ADFB98(game, value, zero);
                           }
                       }
 }
 
-GT_FUNCTION(0x08ADFC5Cu, func_08ADFC5C, Word, (Game &, u32 a0)) {
-    return a0 << 5;
+GT_FUNCTION(0x08ADFC5Cu, func_08ADFC5C, Word, (Game &, u32 index)) {
+    return index << 5;
 }
 
 // 0x08ADFC64 (index = the object): func_08ADDCD4(index, 0x08C9113C) answers a record; a null one leaves v0 = 0. When bit 3

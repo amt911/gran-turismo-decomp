@@ -43,9 +43,9 @@ GT_FUNCTION(0x088B1550u, func_088B1550, Word, (Game &game, Ptr<Object_088B1550> 
 }
 
 // Maps a kind to a class: 2 gives 2, 1 and 3 give 1, anything else 0.
-GT_FUNCTION(0x088B16A4u, func_088B16A4, Word, (Game &, u32 a0)) {
+GT_FUNCTION(0x088B16A4u, func_088B16A4, Word, (Game &, u32 kind)) {
     u32 result = 0u;
-    switch (a0) {
+    switch (kind) {
     case 2u:
         result = 2u;
         break;

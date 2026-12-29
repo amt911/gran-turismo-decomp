@@ -27,12 +27,12 @@ GT_FUNCTION(0x08AB9120u, func_08AB9120, Void, (Game &game, Ptr<Object_08A237A8> 
     dst->f8 = second_high;
 }
 
-// Builds the pair (value, a2) in two stack slots and passes it to 0x08AB9120 with dst = a0.
-GT_FUNCTION(0x08AB9144u, func_08AB9144, Void, (Game &game, Ptr<Object_08A237A8> dst, u32 value, u32 a2)) {
+// Builds the pair (value, size) in two stack slots and passes it to 0x08AB9120 with dst = a0.
+GT_FUNCTION(0x08AB9144u, func_08AB9144, Void, (Game &game, Ptr<Object_08A237A8> dst, u32 value, u32 size)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08AB9120_1, local_0, 0u);
     local_0.f0 = value;
-    local_0.f4 = a2;
+    local_0.f4 = size;
     func_08AB9120(game, dst, &local_0);
 }
 
@@ -44,10 +44,10 @@ GT_FUNCTION(0x08AB9168u, func_08AB9168, Void, (Game &game, Ptr<Object_08AB9168> 
     self->f8 = plus;
 }
 
-// Rounds size (a1) up to 16 and, when self + 4 is null, allocates 0x08B2B4D8(0x10, size), storing the block at +4 and the size at +8.
+// Rounds size (requested_size) up to 16 and, when self + 4 is null, allocates 0x08B2B4D8(0x10, size), storing the block at +4 and the size at +8.
 // Returns the block, or 0 when one was already present.
-GT_FUNCTION(0x08AB9448u, func_08AB9448, Word, (Game &game, Ptr<Object_08AB9448> self, u32 a1)) {
-    const u32 size = (a1 + 0xFu) & ~0xFu;
+GT_FUNCTION(0x08AB9448u, func_08AB9448, Word, (Game &game, Ptr<Object_08AB9448> self, u32 requested_size)) {
+    const u32 size = (requested_size + 0xFu) & ~0xFu;
     GT_FRAME(0x10u);
     u32 result = 0u;
     if (self->f4 == 0u) {
@@ -63,9 +63,9 @@ GT_FUNCTION(0x08AB95DCu, func_08AB95DC, Word, (Game &game, Ptr<Object_08AB95DC> 
     return func_08B1F9B4(game, &g_08CFF988, address_of(self->f8));
 }
 
-// Tail call 0x08B1F7B4(0x08CFF988, a0 + 8).
-GT_FUNCTION(0x08AB95ECu, func_08AB95EC, Word, (Game &game, u32 a0)) {
-    return func_08B1F7B4(game, &g_08CFF988, a0 + 8u);
+// Tail call 0x08B1F7B4(0x08CFF988, object + 8).
+GT_FUNCTION(0x08AB95ECu, func_08AB95EC, Word, (Game &game, u32 object)) {
+    return func_08B1F7B4(game, &g_08CFF988, object + 8u);
 }
 
 // Walks the global list at 0x08D7717C and asks each node's object through vtable slot 0x40 with (object, a0).
@@ -142,9 +142,9 @@ GT_FUNCTION(0x08AB9C28u, func_08AB9C28, Void, (Game &game, Ptr<Object_08AB9C28> 
     func_08B1F9B4(game, &g_08CFF9BC, address_of(self->f8));
 }
 
-// Tail call 0x08B1F7B4(0x08CFF9BC, a0 + 8).
-GT_FUNCTION(0x08AB9C38u, func_08AB9C38, Void, (Game &game, u32 a0)) {
-    func_08B1F7B4(game, &g_08CFF9BC, a0 + 8u);
+// Tail call 0x08B1F7B4(0x08CFF9BC, object + 8).
+GT_FUNCTION(0x08AB9C38u, func_08AB9C38, Void, (Game &game, u32 object)) {
+    func_08B1F7B4(game, &g_08CFF9BC, object + 8u);
 }
 
 } // namespace gt::game

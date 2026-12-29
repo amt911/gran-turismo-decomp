@@ -38,20 +38,20 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x089A8864u, func_089A8864, Word, (Game &game, u32 a0, Ptr<Object_089A8864_1> object)) {
-    const u32 member = a0 + 0x28u;
+GT_FUNCTION(0x089A8864u, func_089A8864, Word, (Game &game, u32 owner, Ptr<Object_089A8864_1> object)) {
+    const u32 member = owner + 0x28u;
     if (member == object) return member;
     return gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x089A8880u, func_089A8880, Word, (Game &game, u32 a0, Ptr<Object_089A8880_1> object)) {
-    const u32 member = a0 + 0x2Cu;
+GT_FUNCTION(0x089A8880u, func_089A8880, Word, (Game &game, u32 owner, Ptr<Object_089A8880_1> object)) {
+    const u32 member = owner + 0x2Cu;
     if (member == object) return member;
     return gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x089A889Cu, func_089A889C, Word, (Game &game, u32 a0, Ptr<Object_089A889C_1> object)) {
-    const u32 member = a0 + 0x30u;
+GT_FUNCTION(0x089A889Cu, func_089A889C, Word, (Game &game, u32 owner, Ptr<Object_089A889C_1> object)) {
+    const u32 member = owner + 0x30u;
     if (member == object) return member;
     return gt_core_holder_reset(game, member, object->f0);
 }
@@ -90,8 +90,8 @@ GT_FUNCTION(0x089A8970u, func_089A8970, Void, (Game &)) {
 }
 
 // func_089A8978(a, b): func_0896D850(b, a).
-GT_FUNCTION(0x089A8978u, func_089A8978, Void, (Game &game, Ptr<Object_08809BB0_1> a, Ptr<Object_08808D54> a1)) {
-    func_0896D850(game, a1, a);
+GT_FUNCTION(0x089A8978u, func_089A8978, Void, (Game &game, Ptr<Object_08809BB0_1> a, Ptr<Object_08808D54> object)) {
+    func_0896D850(game, object, a);
 }
 
 GT_FUNCTION(0x089A8988u, func_089A8988, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
@@ -171,8 +171,8 @@ GT_FUNCTION(0x089A8C40u, func_089A8C40, Void, (Game &game, Ptr<Object_08809BB0_1
     if (delegate == 0u) return;
     // v0 holds the delegate's vtable at the jump (`lw v0, 0(v1)`): an empty virtual returns it, not self.
     const Ptr<Object_089A8C40_answer> answer = delegate->f0;
-    const u32 kept_r25 = answer->f24;
-    call_address(game, kept_r25, {delegate, self, a1});
+    const u32 method = answer->f24;
+    call_address(game, method, {delegate, self, a1});
 }
 
 // func_089A8C70(this) -> 1 when the flag byte at +0x60 is set and the index at +0x5C isn't negative.
@@ -226,8 +226,8 @@ GT_FUNCTION(0x089A8D0Cu, func_089A8D0C, Void, (Game &game, Ptr<Object_08809BB0_1
     if (delegate == 0u) return;
     // v0 holds the delegate's vtable at the jump (`lw v0, 0(v1)`): an empty virtual returns it, not self.
     const Ptr<Object_089A8D0C_answer> answer = delegate->f0;
-    const u32 kept_r25 = answer->f8;
-    call_address(game, kept_r25, {delegate, self, car});
+    const u32 method = answer->f8;
+    call_address(game, method, {delegate, self, car});
 }
 
 // func_089A8DFC(this) -> the unsigned 64-bit count at +0x108 converted to float (func_08B6EE4C /
@@ -366,10 +366,10 @@ GT_FUNCTION(0x089A932Cu, func_089A932C, Void, (Game &game, Ptr<Object_08809BB0_1
 }
 
 // func_089A9478(this, holder *h): func_08A4DB18(the global renderer, *h, &current entry + 0x10).
-GT_FUNCTION(0x089A9478u, func_089A9478, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<u32> a1)) {
+GT_FUNCTION(0x089A9478u, func_089A9478, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<u32> holder)) {
     constexpr u32 kRenderer = &g_08CF68E8;
     const Ptr<Object_08A4CDD8> renderer = word(game, kRenderer);
-    const Ptr<Object_0880D054_2> held = *a1;
+    const Ptr<Object_0880D054_2> held = *holder;
     u32 extra;
     {
         GT_FRAME(0x10u);
@@ -868,10 +868,10 @@ GT_FUNCTION(0x089AAD34u, func_089AAD34, Void, (Game &game, Ptr<Object_08809BB0_1
     if ((obj->fE0 & 0x01000000u) != 0u && func_08965CE0(game, obj) != 0u) {
         for (u32 offset = 8u; offset <= 0x14u; offset += 4u) put(game, frame.at(offset), 0u);
         func_08969B98(game, pointer_cast<Object_08965BE0>(obj), &local_8, &local_C, &local_10, &local_14);
-        const float f2 = local_10 + local_8;
-        const float f1 = local_14 + local_C;
-        local_10 = f2;
-        local_14 = f1;
+        const float right = local_10 + local_8;
+        const float bottom = local_14 + local_C;
+        local_10 = right;
+        local_14 = bottom;
         gt_libc_page_heap_heap_lock(game, data_08CF4ACC);
         const float tolerance = std::bit_cast<float>(0x3DCCCCCDu);
         const float x = local_8;

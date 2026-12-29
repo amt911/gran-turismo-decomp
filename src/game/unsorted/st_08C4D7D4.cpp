@@ -235,10 +235,10 @@ GT_FUNCTION(0x08C54B74u, func_08C54B74, Word, (Game &game, Ptr<Object_08C54674> 
     return construct_892(game, object, value);
 }
 
-// Calls 0x08C54CFC(a0, a1 | the flags at a0+0x14).
-GT_FUNCTION(0x08C54D80u, func_08C54D80, Word, (Game &game, Ptr<Object_08C54D80> object, u32 a1)) {
+// Calls 0x08C54CFC(a0, added_flags | the flags at a0+0x14).
+GT_FUNCTION(0x08C54D80u, func_08C54D80, Word, (Game &game, Ptr<Object_08C54D80> object, u32 added_flags)) {
     const u32 flags = object->f14;
-    return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(object), flags | a1);
+    return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(object), flags | added_flags);
 }
 
 // Constructor of the object a0: base constructor on the part at +0xC, the vtables (two of them placed by the offsets

@@ -168,9 +168,9 @@ GT_FUNCTION(0x08B995D0u, func_08B995D0, Word, (Game &game, Ptr<Object_08B995D0> 
     if (object == 0u) return object;
     low_word_before(game, object->f0);
     const Ptr<Object_08B995D0_answer> answer = object->f0;
-    const u32 kept_r25 = answer->f4;
+    const u32 method_address = answer->f4;
     low_word_before(game, answer);
-    return call_address(game, kept_r25, {object}).v0;
+    return call_address(game, method_address, {object}).v0;
 }
 
 GT_FUNCTION(0x08B995F4u, func_08B995F4, Word, (Game &game, Ptr<Object_08B995F4> self)) {
@@ -904,8 +904,8 @@ GT_FUNCTION(0x08B9B4BCu, func_08B9B4BC, Word, (Game &game, u32, Ptr<Object_08B9B
 }
 
 // Copies a word from the third argument to the second.
-GT_FUNCTION(0x08B9B4F4u, func_08B9B4F4, Word, (Game &game, u32, Ptr<Object_08B9B4F4_1> object, Ptr<Object_08B9B4F4_2> a2)) {
-    const u32 value = a2->f0;
+GT_FUNCTION(0x08B9B4F4u, func_08B9B4F4, Word, (Game &game, u32, Ptr<Object_08B9B4F4_1> object, Ptr<Object_08B9B4F4_2> source)) {
+    const u32 value = source->f0;
     object->f0 = value;
     return value;
 }
@@ -917,8 +917,8 @@ GT_FUNCTION(0x08B9B500u, func_08B9B500, Word, (Game &game, u32, Ptr<Object_08B9B
 }
 
 // func_08B9B4F4 with other constants:
-GT_FUNCTION(0x08B9B538u, func_08B9B538, Word, (Game &game, u32, Ptr<Object_08B9B538_1> object, Ptr<Object_08B9B538_2> a2)) {
-    const u32 value = a2->f0;
+GT_FUNCTION(0x08B9B538u, func_08B9B538, Word, (Game &game, u32, Ptr<Object_08B9B538_1> object, Ptr<Object_08B9B538_2> source)) {
+    const u32 value = source->f0;
     object->f0 = value;
     return value;
 }
@@ -958,9 +958,9 @@ GT_FUNCTION(0x08B9B614u, func_08B9B614, Word, (Game &game, u32, Ptr<Object_08B9B
 }
 
 // Copies a byte from the third argument to the second.
-GT_FUNCTION(0x08B9B64Cu, func_08B9B64C, Word, (Game &game, u32, Ptr<u8> a1, Ptr<u8> a2)) {
-    const u32 value = *a2;
-    *a1 = static_cast<u8>(value);
+GT_FUNCTION(0x08B9B64Cu, func_08B9B64C, Word, (Game &game, u32, Ptr<u8> destination, Ptr<u8> source)) {
+    const u32 value = *source;
+    *destination = static_cast<u8>(value);
     return value;
 }
 
@@ -971,9 +971,9 @@ GT_FUNCTION(0x08B9B658u, func_08B9B658, Word, (Game &game, u32, Ptr<Object_08B9B
 }
 
 // Copies a float from the third argument to the second.
-GT_FUNCTION(0x08B9B690u, func_08B9B690, Float, (Game &game, u32, Ptr<float> a1, Ptr<float> a2)) {
-    const float value = *a2;
-    *a1 = value;
+GT_FUNCTION(0x08B9B690u, func_08B9B690, Float, (Game &game, u32, Ptr<float> destination, Ptr<float> source)) {
+    const float value = *source;
+    *destination = value;
     return value;
 }
 
@@ -983,8 +983,8 @@ GT_FUNCTION(0x08B9B69Cu, func_08B9B69C, Word, (Game &game, u32, Ptr<Object_08B9B
     return count;
 }
 
-GT_FUNCTION(0x08B9B6D4u, func_08B9B6D4, Word, (Game &game, u32, Ptr<Object_08B9B6D4_1> object, Ptr<Object_08B9B6D4_2> a2)) {
-    const u32 value = a2->f0;
+GT_FUNCTION(0x08B9B6D4u, func_08B9B6D4, Word, (Game &game, u32, Ptr<Object_08B9B6D4_1> object, Ptr<Object_08B9B6D4_2> source)) {
+    const u32 value = source->f0;
     object->f0 = value;
     return value;
 }

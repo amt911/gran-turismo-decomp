@@ -60,8 +60,8 @@ GT_FUNCTION(0x08908DB8u, func_08908DB8, Word, (Game &game, Ptr<Object_08908DB8> 
 }
 
 // The vertex furthest along a direction (or against it) among those a list indexes, or 0.
-GT_FUNCTION(0x08908E4Cu, func_08908E4C, Word, (Game &game, Ptr<Object_08908E4C> self, Ptr<Vector3> direction, u32 a2)) {
-    const bool against = (a2 & 0xFFu) != 0u;
+GT_FUNCTION(0x08908E4Cu, func_08908E4C, Word, (Game &game, Ptr<Object_08908E4C> self, Ptr<Vector3> direction, u32 against_flag)) {
+    const bool against = (against_flag & 0xFFu) != 0u;
     const s32 count = static_cast<s32>(self->f4);
     Ptr<Vector3> best = 0u;
     if (count > 0) {
@@ -100,10 +100,10 @@ GT_FUNCTION(0x08908F00u, func_08908F00, Void, (Game &game, Ptr<Object_08908F00> 
     func_08BD5C04(game, target, address_of(self->f24), self->f4);
 }
 
-GT_FUNCTION(0x08909038u, func_08909038, Word, (Game &game, Ptr<Object_08909038> mesh, Ptr<Vector3> point, u32 a2)) {
+GT_FUNCTION(0x08909038u, func_08909038, Word, (Game &game, Ptr<Object_08909038> mesh, Ptr<Vector3> point, u32 positive_side)) {
     constexpr float kFloatMax = 3.4028234663852886e38f;
     GT_FRAME(0x40u);
-    const float sign = (a2 & 0xFFu) != 0u ? 1.0f : -1.0f;
+    const float sign = (positive_side & 0xFFu) != 0u ? 1.0f : -1.0f;
 
     Ptr<Vector4> best = 0u;
     float best_distance = kFloatMax;
@@ -258,9 +258,9 @@ GT_FUNCTION(0x089097C0u, func_089097C0, Word, (Game &game, Ptr<Object_089097C0> 
     return result;
 }
 
-// A byte of the object, or whether its flag byte equals "a1 is zero".
-GT_FUNCTION(0x089097F0u, func_089097F0, Word, (Game &game, Ptr<Object_089097F0> self, u32 a1)) {
-    const u32 wanted = a1 == 0u ? 1u : 0u;
+// A byte of the object, or whether its flag byte equals "requested_state is zero".
+GT_FUNCTION(0x089097F0u, func_089097F0, Word, (Game &game, Ptr<Object_089097F0> self, u32 requested_state)) {
+    const u32 wanted = requested_state == 0u ? 1u : 0u;
     if (static_cast<s32>(self->f4) < 2) {
         return self->f1;
     }
@@ -347,10 +347,10 @@ GT_FUNCTION(0x08909A38u, func_08909A38, Word, (Game &game, Ptr<Object_089099A0> 
 
 // 0x08909AF0 (a1 = three floats): tail call func_08909A5C with them in $f12-$f14.
 GT_FUNCTION(0x08909AF0u, func_08909AF0, Void, (Game &game, Ptr<Object_089099A0> self, Ptr<Vector3> floats)) {
-    const float next_f0 = floats->x;
-    const float next_f1 = floats->y;
-    const float next_f2 = floats->z;
-    func_08909A5C(game, self, next_f0, next_f1, next_f2);
+    const float x = floats->x;
+    const float y = floats->y;
+    const float z = floats->z;
+    func_08909A5C(game, self, x, y, z);
 }
 
 // func_08909B00(this, x) -> func_08909AF0(this, func_08AF26F0(x)).
@@ -365,10 +365,10 @@ GT_FUNCTION(0x08909B00u, func_08909B00, Void, (Game &game, Ptr<Object_089099A0> 
 }
 
 // func_08938EF0 with other constants:
-GT_FUNCTION(0x08909C74u, func_08909C74, Word, (Game &game, Ptr<Object_08909C74> self, u32 a1)) {
+GT_FUNCTION(0x08909C74u, func_08909C74, Word, (Game &game, Ptr<Object_08909C74> self, u32 index)) {
     const u32 answer = self->f34;
-    const u32 next_a1 = a1 << 4;
-    return answer + next_a1;
+    const u32 offset = index << 4;
+    return answer + offset;
 }
 
 // 0x08909C84 (a0 = object): v0 = (0x08909B60(a0) - word at +0x34) >> 4, logical — the number of 16-byte entries between two pointers.

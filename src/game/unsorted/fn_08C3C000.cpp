@@ -1413,9 +1413,9 @@ GT_FUNCTION(0x08C3E628u, func_08C3E628, Void, (Game &game, Ptr<Object_08C3E628> 
 // a0 after the records above it whose float is greater, each of those moving up one slot.
 GT_FUNCTION(0x08C3E7E0u, func_08C3E7E0, Void, (Game &game, Ptr<Object_08C3E7E0> hole, Ptr<Object_08C3E7E0_1> object)) {
     u32 cursor = hole - 8u;
-    const float kept_f1 = object->f4;
-    float kept_f0 = Ptr<Object_08C3E7E0>(cursor)->f4;
-    const bool less = kept_f1 < kept_f0;
+    const float inserted_key = object->f4;
+    float preceding_key = Ptr<Object_08C3E7E0>(cursor)->f4;
+    const bool less = inserted_key < preceding_key;
     const u32 key = object->f0;
     if (less) {
         u32 compare = hole - 0xCu;
@@ -1427,13 +1427,13 @@ GT_FUNCTION(0x08C3E7E0u, func_08C3E7E0, Void, (Game &game, Ptr<Object_08C3E7E0> 
             cursor -= 8u;
             bits(hole->f4) = value;
             hole = source;
-            kept_f0 = Ptr<Object_08C3E7E0_compare>(compare)->f0;
-            const bool more = kept_f1 < kept_f0;
+            preceding_key = Ptr<Object_08C3E7E0_compare>(compare)->f0;
+            const bool more = inserted_key < preceding_key;
             compare -= 8u;
             if (!more) break;
         }
     }
-    hole->f4 = kept_f1;
+    hole->f4 = inserted_key;
     hole->f0 = key;
 }
 
@@ -1535,10 +1535,10 @@ GT_FUNCTION(0x08C3ED78u, func_08C3ED78, Void, (Game &game, Ptr<Object_08C3E840> 
         bool more = true;
         do {
             const u32 key_value = word(game, pivot - 4u);
-            const float kept_f0 = Ptr<Object_08C3ED78_pivot>(pivot)->f0;
+            const float last_value = Ptr<Object_08C3ED78_pivot>(pivot)->f0;
             const u32 key = first->f0;
             local_0.f0 = key_value;
-            local_0.f4 = kept_f0;
+            local_0.f4 = last_value;
             const s32 count = rest >> 3;
             hole -= 8u;
             const u32 second = bits(first->f4);
@@ -1892,12 +1892,12 @@ GT_FUNCTION(0x08C3FB94u, func_08C3FB94, Void, (Game &game, Ptr<Vector3> dest, Pt
 GT_FUNCTION(0x08C3FBBCu, func_08C3FBBC, Void, (Game &game, Ptr<Object_08AF5D60_4> self, Ptr<Object_08C3FBBC_1> object)) {
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) {
         const u32 answer = object->f0;
-        const float kept_f0 = float_at(game, answer + offset);
-        put(game, self + offset, bits_of(kept_f0)); }
+        const float element = float_at(game, answer + offset);
+        put(game, self + offset, bits_of(element)); }
 }
 
-GT_FUNCTION(0x08C3FBF0u, func_08C3FBF0, Void, (Game &game, u32 self, u32 a1)) {
-    for (u32 offset = 0u; offset < 0x20u; offset += 4u) put(game, self + offset, a1);
+GT_FUNCTION(0x08C3FBF0u, func_08C3FBF0, Void, (Game &game, u32 self, u32 fill_value)) {
+    for (u32 offset = 0u; offset < 0x20u; offset += 4u) put(game, self + offset, fill_value);
 }
 
 } // namespace gt::game

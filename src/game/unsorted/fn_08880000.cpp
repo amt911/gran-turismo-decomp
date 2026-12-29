@@ -130,8 +130,8 @@ GT_FUNCTION(0x08880758u, func_08880758, Word, (Game &game, Ptr<Object_08880758> 
     return func_08880738(game, self->fC);
 }
 
-GT_FUNCTION(0x0888119Cu, func_0888119C, Word, (Game &game, Ptr<Object_0886AAA4_1> self, float f0)) {
-    return func_08880D70(game, self->fC, self->f8, f0);
+GT_FUNCTION(0x0888119Cu, func_0888119C, Word, (Game &game, Ptr<Object_0886AAA4_1> self, float x)) {
+    return func_08880D70(game, self->fC, self->f8, x);
 }
 
 // func_088811F8 with other constants:
@@ -252,9 +252,9 @@ GT_FUNCTION(0x08881A54u, func_08881A54, Word, (Game &)) {
 }
 
 // func_XXXXXXXX (float_setter1): see float_setter1 (offset).
-GT_FUNCTION(0x08881A5Cu, func_08881A5C, Void, (Game &game, Ptr<Object_0887E1B0> self, float f0)) {
+GT_FUNCTION(0x08881A5Cu, func_08881A5C, Void, (Game &game, Ptr<Object_0887E1B0> self, float value)) {
     const Ptr<Object_0888244C> pointer = pointer_cast<Object_0888244C>(self->f0.fC);
-    pointer->f16E8 = std::bit_cast<u32>(f0);
+    pointer->f16E8 = std::bit_cast<u32>(value);
 }
 
 // func_08881A68(self, index, obj): c = self[0xC] (a table of words): the object c[index + 0x10] (word index * 4 + 0x40) gets its virtual slot 0x2C and the entry is cleared, v0 = c + 4 * index. Without obj that ends it (v0 = index < 2). Otherwise (index below 2) the entry becomes obj's slot 0x18 (obj); an empty entry ends it. Index 0: the entry e gets e's slot 8 (e, func_0887BD94(6)), then the slot 0xC of the entry (e, 0x08CA052C, 0x8000FF00) and its slot 0x18 (e, 0x08BA5190);
@@ -329,17 +329,17 @@ GT_FUNCTION(0x08881D04u, func_08881D04, Void, (Game &game, Ptr<Object_0887E1B0> 
 }
 
 // Sets bit 0 of the flags word.
-GT_FUNCTION(0x08881D10u, func_08881D10, Word, (Game &game, Ptr<Object_08881D10> self, u32 a1)) {
+GT_FUNCTION(0x08881D10u, func_08881D10, Word, (Game &game, Ptr<Object_08881D10> self, u32 enabled)) {
     const Ptr<Object_08881D10_owner> owner = self->fC;
-    const u32 flags = (owner->f16EC & ~1u) | (a1 & 1u);
+    const u32 flags = (owner->f16EC & ~1u) | (enabled & 1u);
     owner->f16EC = flags;
     return flags;
 }
 
-GT_FUNCTION(0x08881D28u, func_08881D28, Void, (Game &game, Ptr<Object_08881D28> self, u32 a1)) {
+GT_FUNCTION(0x08881D28u, func_08881D28, Void, (Game &game, Ptr<Object_08881D28> self, u32 enabled)) {
     const u32 value = self->fC;
-    const u32 next_a1 = a1 & 0xFFu;
-    const u32 answer = ((word(game, value + 0x16ECu) & ~(1u << 1u)) | (((next_a1) & 1u) << 1u));
+    const u32 enabled_bit = enabled & 0xFFu;
+    const u32 answer = ((word(game, value + 0x16ECu) & ~(1u << 1u)) | (((enabled_bit) & 1u) << 1u));
     put(game, value + 0x16ECu, answer);
 }
 
@@ -468,10 +468,10 @@ GT_FUNCTION(0x088824F8u, func_088824F8, Word, (Game &game, Ptr<Object_088824F8> 
     self->fC->fDA8 = source->x;
     self->fC->fE60 = source->y;
     self->fC->fF18 = source->z;
-    const float kept_f0 = source->w;
+    const float source_w = source->w;
     const Ptr<Object_088824F8_result> result = self->fC;
     ;  // v1 = the handler, as the third store's `lw v1, 0xC(a2)` leaves it
-    self->fC->fFD0 = kept_f0;
+    self->fC->fFD0 = source_w;
     return result;
 }
 
@@ -662,8 +662,8 @@ GT_FUNCTION(0x08883010u, func_08883010, Word, (Game &game, Ptr<Object_0887E1B0> 
     return 1u;
 }
 
-// func_08883B7C(self, other): re-aims the camera record c = self[0xC] (nothing, v0 = 0, when func_088819D0(c, self[8]) answers 0 or the byte self[4][0x20] is 0). func_08883AE0(c, func_0886A9A0(self[4], 5)); o = func_0886B080(self[8]) and the virtual slot 0x28 of o (o, c[0x16F0]) answering a non-zero n gives func_0889F3A8(c + 0x130, n, 1); func_08882558(c). A matrix m at sp + 0x60 is built from func_0886A9A0(self[4], 4): func_08B4E9E0(m, func_088703AC(r)) when r is not 0, func_08B4E648(m) when it is; func_08B4E9D4(m, c). With (x, y, z) = c[0x140 .. 0x148] func_08B4B114(c + 0x130, sp + 0xA0; f12 = x, f13 = y, f14 = z), func_08882E34(sp + 0xE0, sp + 0xA0, c + 0x164), func_08B4E9D4(sp + 0xE0, m), func_088822CC(sp + 0x30, sp + 0xE0) and the four floats at sp + 0x30 are copied to c + 0x164. sp[0x68] is clamped to -1.0f .. 1.0f; func_08B4F5E0(sp, m); the three floats c[0x140 ..] and sp[0x90 .. 0x9C] (sp[0x10 ..]) go through func_08B4BAF8(sp, sp + 0x20), func_08B4A890(sp + 0x20, sp + 0x20, sp + 0x10) and func_08B4B864(c + 0x130, sp), sp[0x20 .. 0x28] are written back to c[0x140 .. 0x148]. When c[0x4C] = e is not null: f20 = slot 0x1C of other (other) * func_0886B0F8(self[8]) goes to the record at sp + 0x30 (zero but sp[0x4C] = f20) and the virtual slot 0xC of e (e, sp + 0x30, c + 0x54) runs.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (ctx.gpr[2] == 0u) return;`; `if (n != 0u) (void)call_set(rt, ctx, 0x0889F3A8u, {word(rt, self + 0xCu) + 0x130u, n, 1u});`; `if (r != 0u) {`; `else {`; `if (f0 < -1.0f) {`; `if (1.0f < f0) put_float(rt, frame.at(0x68u), 1.0f);`; `if (e == 0u) return;`.
+// func_08883B7C(self, other): re-aims the camera record c = self[0xC] (nothing, v0 = 0, when func_088819D0(c, self[8]) answers 0 or the byte self[4][0x20] is 0). func_08883AE0(c, func_0886A9A0(self[4], 5)); o = func_0886B080(self[8]) and the virtual slot 0x28 of o (o, c[0x16F0]) answering a non-zero n gives func_0889F3A8(c + 0x130, n, 1); func_08882558(c). A matrix m at sp + 0x60 is built from func_0886A9A0(self[4], 4): func_08B4E9E0(m, func_088703AC(r)) when r is not 0, func_08B4E648(m) when it is; func_08B4E9D4(m, c). With (x, y, z) = c[0x140 .. 0x148] func_08B4B114(c + 0x130, sp + 0xA0; f12 = x, f13 = y, f14 = z), func_08882E34(sp + 0xE0, sp + 0xA0, c + 0x164), func_08B4E9D4(sp + 0xE0, m), func_088822CC(sp + 0x30, sp + 0xE0) and the four floats at sp + 0x30 are copied to c + 0x164. sp[0x68] is clamped to -1.0f .. 1.0f; func_08B4F5E0(sp, m); the three floats c[0x140 ..] and sp[0x90 .. 0x9C] (sp[0x10 ..]) go through func_08B4BAF8(sp, sp + 0x20), func_08B4A890(sp + 0x20, sp + 0x20, sp + 0x10) and func_08B4B864(c + 0x130, sp), sp[0x20 .. 0x28] are written back to c[0x140 .. 0x148]. When c[0x4C] = e is not null: scaled_value = slot 0x1C of other (other) * func_0886B0F8(self[8]) goes to the record at sp + 0x30 (zero but sp[0x4C] = scaled_value) and the virtual slot 0xC of e (e, sp + 0x30, c + 0x54) runs.
+// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (ctx.gpr[2] == 0u) return;`; `if (n != 0u) (void)call_set(rt, ctx, 0x0889F3A8u, {word(rt, self + 0xCu) + 0x130u, n, 1u});`; `if (r != 0u) {`; `else {`; `if (clamped_component < -1.0f) {`; `if (1.0f < clamped_component) put_float(rt, frame.at(0x68u), 1.0f);`; `if (e == 0u) return;`.
 GT_FUNCTION(0x08883B7Cu, func_08883B7C, Word, (Game &game, Ptr<Object_08883B7C> self, Ptr<Object_08883B7C_1> other)) {
     u32 result = 0u;
     GT_FRAME(0x150u);
@@ -698,12 +698,12 @@ GT_FUNCTION(0x08883B7Cu, func_08883B7C, Word, (Game &game, Ptr<Object_08883B7C> 
     func_088822CC(game, frame.at(0x30u), pointer_cast<Object_088822CC_1>(&local_E0));
     c = self->fC;
     for (u32 i = 0u; i != 4u; ++i) put(game, c + 0x164u + 4u * i, word(game, frame.at(0x30u + 4u * i)));
-    float f0 = float_at(game, frame.at(0x68u));
-    if (f0 < -1.0f) {
-        f0 = -1.0f;
+    float clamped_component = float_at(game, frame.at(0x68u));
+    if (clamped_component < -1.0f) {
+        clamped_component = -1.0f;
         put_float(game, frame.at(0x68u), -1.0f);
     }
-    if (1.0f < f0) put_float(game, frame.at(0x68u), 1.0f);
+    if (1.0f < clamped_component) put_float(game, frame.at(0x68u), 1.0f);
     func_08B4F5E0(game, pointer_cast<Object_0889FBA0>(&local_0), matrix);
     c = self->fC;
     bits(local_20.f0.x) = word(game, c + 0x140u);
@@ -725,11 +725,11 @@ GT_FUNCTION(0x08883B7Cu, func_08883B7C, Word, (Game &game, Ptr<Object_08883B7C> 
     const Ptr<Object_08881E10_holder> e = answer_2->f4C;
     if (e == 0u) return result;
     const GuestResult scale = call_pointer(game, other->f0->f1C, {other});
-    float f20 = scale.f0;
-    f20 = hot::psp_mul(f20, func_0886B0F8(game, pointer_cast<Object_0886B0F8>(self->f8)));
+    float scaled_value = scale.f0;
+    scaled_value = hot::psp_mul(scaled_value, func_0886B0F8(game, pointer_cast<Object_0886B0F8>(self->f8)));
     c = self->fC;
     put(game, frame.at(0x30u), 0u);
-    put_float(game, frame.at(0x4Cu), f20);
+    put_float(game, frame.at(0x4Cu), scaled_value);
     put(game, frame.at(0x34u), 0u);
     put(game, frame.at(0x38u), 0u);
     put(game, frame.at(0x3Cu), 0u);

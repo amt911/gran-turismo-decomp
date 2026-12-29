@@ -50,37 +50,37 @@ struct HalfAngles {
     float s0, c0, s1, c1, s2, c2;
 };
 
-HalfAngles half_angles(Game &game, float f0, float second, float third, Frame &frame) {
+HalfAngles half_angles(Game &game, float angle, float second, float third, Frame &frame) {
     const float half = 0.5f;
-    const float next_f0 = f0 * half;
-    func_08B498AC(game, frame.at(0u), frame.at(4u), next_f0);
-    const float next_f0_2 = second * half;
-    func_08B498AC(game, frame.at(8u), frame.at(0xCu), next_f0_2);
-    const float next_f0_3 = third * half;
-    func_08B498AC(game, frame.at(0x10u), frame.at(0x14u), next_f0_3);
+    const float half_angle = angle * half;
+    func_08B498AC(game, frame.at(0u), frame.at(4u), half_angle);
+    const float half_second = second * half;
+    func_08B498AC(game, frame.at(8u), frame.at(0xCu), half_second);
+    const float half_third = third * half;
+    func_08B498AC(game, frame.at(0x10u), frame.at(0x14u), half_third);
     return {float_at(game, frame.at(0u)), float_at(game, frame.at(4u)), float_at(game, frame.at(8u)), float_at(game, frame.at(0xCu)),
             float_at(game, frame.at(0x10u)), float_at(game, frame.at(0x14u))};
 }
 
-void compose_angles(Game &game, u32 out, float f0_given, float f1_given, float f2_given, bool subtract_first, bool subtract_third, bool subtract_second, bool subtract_fourth) {
+void compose_angles(Game &game, u32 out, float angle_x, float angle_y, float angle_z, bool subtract_first, bool subtract_third, bool subtract_second, bool subtract_fourth) {
     Frame frame(game, 0x40u);
-    const HalfAngles h = half_angles(game, f0_given, f1_given, f2_given, frame);
-    const float f6 = h.s0 * h.c1;
-    const float f5 = h.c1 * h.c0;
-    const float f4 = h.s0 * h.s1;
-    const float f1 = h.c0 * h.s1;
-    const float f7 = h.c2 * f5;
-    const float f3 = h.c2 * f1;
-    const float f8 = f6 * h.s2;
-    const float f9 = h.s2 * f4;
-    const float f6b = f6 * h.c2;
-    const float f1b = f1 * h.s2;
-    const float f0 = h.c2 * f4;
-    const float f2 = h.s2 * f5;
-    put_float(game, out + 4u, subtract_first ? f3 - f8 : f3 + f8);
-    put_float(game, out + 0xCu, subtract_second ? f7 - f9 : f7 + f9);
-    put_float(game, out, subtract_third ? f6b - f1b : f6b + f1b);
-    put_float(game, out + 8u, subtract_fourth ? f0 - f2 : f0 + f2);
+    const HalfAngles h = half_angles(game, angle_x, angle_y, angle_z, frame);
+    const float sin_x_cos_y = h.s0 * h.c1;
+    const float cos_x_cos_y = h.c1 * h.c0;
+    const float sin_x_sin_y = h.s0 * h.s1;
+    const float cos_x_sin_y = h.c0 * h.s1;
+    const float cos_cos_cos = h.c2 * cos_x_cos_y;
+    const float cos_sin_cos = h.c2 * cos_x_sin_y;
+    const float sin_cos_sin = sin_x_cos_y * h.s2;
+    const float sin_sin_sin = h.s2 * sin_x_sin_y;
+    const float sin_cos_cos = sin_x_cos_y * h.c2;
+    const float cos_sin_sin = cos_x_sin_y * h.s2;
+    const float sin_sin_cos = h.c2 * sin_x_sin_y;
+    const float cos_cos_sin = h.s2 * cos_x_cos_y;
+    put_float(game, out + 4u, subtract_first ? cos_sin_cos - sin_cos_sin : cos_sin_cos + sin_cos_sin);
+    put_float(game, out + 0xCu, subtract_second ? cos_cos_cos - sin_sin_sin : cos_cos_cos + sin_sin_sin);
+    put_float(game, out, subtract_third ? sin_cos_cos - cos_sin_sin : sin_cos_cos + cos_sin_sin);
+    put_float(game, out + 8u, subtract_fourth ? sin_sin_cos - cos_cos_sin : sin_sin_cos + cos_cos_sin);
 }
 
 // 0x0880A330: constructor (a0 = the object): base constructor 0x08A02B98, vtables 0x08CB9C78 / 0x08CB9ED0, a 28-byte member from 0x08B62344
@@ -150,7 +150,7 @@ void construct_with_member_void(Game &game, u32 self) {
 // (0x08B958A8) and drops the temporary (representation compared with 0x08D75298, freed by 0x08B93554).
 void set_flag_and_text(Game &game, u32 self, u32 on_word, u32 text) {
     u32 answer = 0u;
-    u32 kept_s0 = 0u;
+    u32 text_member = 0u;
     const u32 on = on_word & 0xFFu;
     Frame frame(game, 0x20u);
     constexpr u32 kEmpty = data_08D75298;
@@ -165,14 +165,14 @@ void set_flag_and_text(Game &game, u32 self, u32 on_word, u32 text) {
     if (text != 0u) {
         answer = static_cast<u32>(s8_at(game, text));
         if (answer != 0u) {
-            kept_s0 = word(game, self + 0x5Cu);
+            text_member = word(game, self + 0x5Cu);
             has_text = true;
         }
     }
     if (has_text) {
         const u32 length = gt_libc_strlen(game, text);
-        kept_s0 = kept_s0 + (0x108u);
-        func_08B945C4(game, kept_s0, text, length);
+        text_member = text_member + (0x108u);
+        func_08B945C4(game, text_member, text, length);
     } else {
         const u32 member = word(game, self + 0x5Cu) + 0x108u;
         put(game, frame.at(4u), kEmpty + 0xCu);
@@ -250,15 +250,15 @@ void init_entry_record_void(Game &game, u32 self) {
 // 0x100 the next slot is reserved (0x10 stored at slot + 4), 0x088F587C fills the entry at slot + 8 for (a1, round) and, when its float at
 // +0x2C exceeds 0.01, the count is raised by the slot's halfword. v0 follows the last step as the asm leaves it.
 void fill_table_entries(Game &game, u32 self, u32 argument_value) {
-    u32 kept_s5 = 0u;
-    u32 kept_s4 = 0u;
-    u32 kept_s1 = 0u;
-    float kept_f20 = 0.0f;
+    u32 entry_size = 0u;
+    u32 round_count = 0u;
+    u32 round = 0u;
+    float threshold = 0.0f;
     GT_FRAME(0x30u);
-    kept_s5 = 0x10u;
-    kept_s4 = 4u;
-    kept_s1 = 0u;
-    kept_f20 = 0.01f;
+    entry_size = 0x10u;
+    round_count = 4u;
+    round = 0u;
+    threshold = 0.01f;
     u32 table = word(game, self + 4u);
     for (;;) {
         u32 count = word(game, table + 0x404u);
@@ -266,10 +266,10 @@ void fill_table_entries(Game &game, u32 self, u32 argument_value) {
         count += 0x10u;
         const u32 entry = slot + 8u;
         if (count < 0x101u) {
-            put(game, slot + 4u, kept_s5);
+            put(game, slot + 4u, entry_size);
             if (entry != 0u) {
-                func_088F587C(game, entry, argument_value, kept_s1);
-                if (kept_f20 < float_at(game, entry + 0x2Cu)) {
+                func_088F587C(game, entry, argument_value, round);
+                if (threshold < float_at(game, entry + 0x2Cu)) {
                     const u32 current = word(game, self + 4u);
                     const u32 now = word(game, current + 0x404u);
                     const u32 address = (now << 2) + current;
@@ -277,8 +277,8 @@ void fill_table_entries(Game &game, u32 self, u32 argument_value) {
                 }
             }
         }
-        kept_s1 = kept_s1 + (1u);
-        if (kept_s1 == kept_s4) break;
+        round = round + (1u);
+        if (round == round_count) break;
         table = word(game, self + 4u);
     }
 }
@@ -322,9 +322,9 @@ u32 update_pair(Game &game, u32 self, u32 context, u32 first, u32 second) {
 // wrapping through 0x089CE124): for a1 accepted entries 0x089CF084 / 0x089CF978 decide, and the final index is applied with 0x089CE914;
 // returns 0 when the index did not move and 1 otherwise.
 u32 step_back_entries(Game &game, u32 self, u32 limit) {
-    u32 kept_s2 = 0u;
+    u32 accepted_count = 0u;
     GT_FRAME(0x20u);
-    kept_s2 = 0u;
+    accepted_count = 0u;
     u32 index = word(game, self + 0x198u);
     u32 current = index;
     if (static_cast<s32>(limit) > 0) {
@@ -352,8 +352,8 @@ u32 step_back_entries(Game &game, u32 self, u32 limit) {
                     continue;
                 }
             }
-            kept_s2 = kept_s2 + (1u);
-            if (limit == kept_s2) {
+            accepted_count = accepted_count + (1u);
+            if (limit == accepted_count) {
                 current = word(game, self + 0x198u);
                 break;
             }
@@ -373,7 +373,7 @@ u32 step_back_entries(Game &game, u32 self, u32 limit) {
 // is shut down (0x08B0EA58) and its virtual +4 is called.
 void tear_down_static(Game &game) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 virtual_method = 0u;
     Frame frame(game, 0x30u);
     constexpr u32 kPointer = &g_08CF6240;
     constexpr u32 kText = &g_08CF6244;
@@ -389,8 +389,8 @@ void tear_down_static(Game &game) {
         put(game, kText + 4u, 0u);
         func_08B0EA58(game, object);
         answer = word(game, object);
-        kept_v1 = word(game, answer + 4u);
-        call_address(game, kept_v1, {object});
+        virtual_method = word(game, answer + 4u);
+        call_address(game, virtual_method, {object});
     }
     gt_libc_page_heap_heap_unlock(game, &g_08CF6250);
 }
@@ -439,7 +439,7 @@ u32 destroy_node(Game &game, u32 self, u32 flag) {
     u32 answer_3 = 0u;
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 loaded_target = 0u;
     GT_FRAME(0x10u);
     answer = u8_at(game, self + 0x8Fu) & 1u;
     if (answer != 0u) {
@@ -447,9 +447,9 @@ u32 destroy_node(Game &game, u32 self, u32 flag) {
             answer_3 = word(game, self + 0x90u);
         } else {
             low_word_before(game, word(game, self + 0x90u)); answer_2 = word(game, self + 0x90u); answer_3 = answer_2;
-            kept_v1 = word(game, answer_2 + 0x18u);
-            if (kept_v1 != 0u) {
-                call_address(game, kept_v1, {self, 1u});
+            loaded_target = word(game, answer_2 + 0x18u);
+            if (loaded_target != 0u) {
+                call_address(game, loaded_target, {self, 1u});
                 answer_3 = word(game, self + 0x90u);
             }
         }
@@ -468,13 +468,13 @@ u32 destroy_node(Game &game, u32 self, u32 flag) {
         answer_5 = word(game, self + 4u);
         put(game, next + 4u, answer_5);
         const u32 previous = word(game, self + 4u);
-        kept_v1 = previous;
+        loaded_target = previous;
         put(game, self + 4u, self);
         put(game, previous, next);
         put(game, self, self);
     }
     const u32 head = word(game, kSentinel);
-    kept_v1 = head;
+    loaded_target = head;
     put(game, self + 4u, kSentinel);
     put(game, head + 4u, self);
     answer_6 = word(game, self + 4u);
@@ -518,12 +518,12 @@ void heap_sift_up(Game &game, u32 array, u32 hole_start, u32 root, u32 value, u3
 // 0x08843978: for a count a2 > 0 copies a 0x88-byte block: the object behind the handle slot of 0x088435A8 (null message 0x08C9C7CC) is
 // asked for the destination (0x08843404), the slot released (0x08A5B9EC), the same is done for the source with a3, and the block is copied
 // 16 bytes at a time with the last eight bytes at +0x80. v0 = the source word at +0x84.
-void copy_block(Game &game, u32 a1, u32 count, u32 holder) {
+void copy_block(Game &game, u32 destination_holder, u32 count, u32 holder) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
     GT_LOCAL(u32, first_slot, 4u);
-    func_088435A8(game, &first_slot, a1);
+    func_088435A8(game, &first_slot, destination_holder);
     u32 object = first_slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 destination = func_08843404(game, object);
@@ -564,8 +564,8 @@ GT_FUNCTION(0x0880A330u, func_0880A330, Void, (Game &game, Ptr<Object_08809BB0> 
     construct_with_member_void(game, self);
 }
 
-GT_FUNCTION(0x08843978u, MRaceBuildParameter_deepCopy, Void, (Game &game, u32, u32 a1, u32 count, u32 holder)) {
-    copy_block(game, a1, count, holder);
+GT_FUNCTION(0x08843978u, MRaceBuildParameter_deepCopy, Void, (Game &game, u32, u32 destination_holder, u32 count, u32 holder)) {
+    copy_block(game, destination_holder, count, holder);
 }
 
 GT_FUNCTION(0x088730B0u, func_088730B0, Void, (Game &game, Ptr<Object_08872150> self, u32 on_word, u32 text)) {
@@ -605,12 +605,12 @@ GT_FUNCTION(0x08ADE0E4u, func_08ADE0E4, Word, (Game &game, Ptr<Object_08ADDF88> 
     return destroy_node(game, self, flag);
 }
 
-GT_FUNCTION(0x08B4CA94u, func_08B4CA94, Void, (Game &game, Ptr<Vector4> out, float f0_given, float f1_given, float f2_given)) {
-    compose_angles(game, out, f0_given, f1_given, f2_given, true, true, false, false);
+GT_FUNCTION(0x08B4CA94u, func_08B4CA94, Void, (Game &game, Ptr<Vector4> out, float angle_x, float angle_y, float angle_z)) {
+    compose_angles(game, out, angle_x, angle_y, angle_z, true, true, false, false);
 }
 
-GT_FUNCTION(0x08B4CD24u, func_08B4CD24, Void, (Game &game, Ptr<Vector4> out, float f0_given, float f1_given, float f2_given)) {
-    compose_angles(game, out, f0_given, f1_given, f2_given, true, false, true, false);
+GT_FUNCTION(0x08B4CD24u, func_08B4CD24, Void, (Game &game, Ptr<Vector4> out, float angle_x, float angle_y, float angle_z)) {
+    compose_angles(game, out, angle_x, angle_y, angle_z, true, false, true, false);
 }
 
 GT_FUNCTION(0x08BB191Cu, func_08BB191C, Void, (Game &game, Ptr<Object_08BB191C> array, u32 hole_start, u32 root, u32 value, u32 compare)) {

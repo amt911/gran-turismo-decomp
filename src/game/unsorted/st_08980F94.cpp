@@ -46,11 +46,11 @@ using namespace st_08980F94;
 
 // Script accessor of the float at `offset` of a record. Mode 0 wraps the field in a new float object for `result`; mode 1 writes it from
 // the number object held at `source_holder`.
-static u32 float_attribute_058(Game &game, u32 result, u32 a1, u32 mode, u32 source_holder, u32 offset) {
+static u32 float_attribute_058(Game &game, u32 result, u32 object_holder, u32 mode, u32 source_holder, u32 offset) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, record_holder, 4u);
-        func_0897E844(game, address_of(record_holder), a1);
+        func_0897E844(game, address_of(record_holder), object_holder);
         const u32 record = record_holder;
         if (record == 0u) gt_core_null_object_check(game);
         const float value = float_at(game, record + offset);
@@ -62,7 +62,7 @@ static u32 float_attribute_058(Game &game, u32 result, u32 a1, u32 mode, u32 sou
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, record_holder, 0u);
-    func_0897E844(game, address_of(record_holder), a1);
+    func_0897E844(game, address_of(record_holder), object_holder);
     const u32 record = record_holder;
     if (record == 0u) gt_core_null_object_check(game);
     const u32 source = word(game, source_holder);
@@ -95,11 +95,11 @@ static u32 read_word_field_058(Game &game, u32 object, u32 stream, u32 offset) {
 
 // Script accessor of a record's optional integer (flag byte +0x128, value +0x12C). Mode (a2) 0 returns it to the holder a0 (-1 when unset);
 // mode 1 sets it from the object held at a3, a negative number clearing it.
-GT_FUNCTION(0x08980F94u, func_08980F94, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08980F94_3> source_holder)) {
+GT_FUNCTION(0x08980F94u, func_08980F94, Word, (Game &game, u32 result, u32 object_holder, u32 mode, Ptr<Object_08980F94_3> source_holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, record_holder, 8u);
     if (mode == 0u) {
-        func_0897E844(game, address_of(record_holder), a1);
+        func_0897E844(game, address_of(record_holder), object_holder);
         Ptr<Object_08980F94_record> record = record_holder;
         if (record == 0u) gt_core_null_object_check(game);
         const u32 flag = record->f128;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08980F94u, func_08980F94, Word, (Game &game, u32 result, u32 a1, u
     if (mode != 1u) {
         return 1u;
     }
-    func_0897E844(game, address_of(record_holder), a1);
+    func_0897E844(game, address_of(record_holder), object_holder);
     const u32 source = source_holder->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 number = call_virtual(game, source, 0x3Cu, {source}).v0;
@@ -142,32 +142,32 @@ GT_FUNCTION(0x08980F94u, func_08980F94, Word, (Game &game, u32 result, u32 a1, u
 }
 
 // Script accessor of the float at +0x1AC of a record: a2 = 0 reads it into the holder a0, a2 = 1 sets it from the object held at a3.
-GT_FUNCTION(0x08981438u, func_08981438, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08981438_3> source_holder)) {
-    return float_attribute_058(game, result, a1, mode, source_holder, 0x1ACu);
+GT_FUNCTION(0x08981438u, func_08981438, Word, (Game &game, u32 result, u32 receiver, u32 mode, Ptr<Object_08981438_3> source_holder)) {
+    return float_attribute_058(game, result, receiver, mode, source_holder, 0x1ACu);
 }
 
 // Script accessor of the float at +0x1B0 of a record: a2 = 0 reads it into the holder a0, a2 = 1 sets it from the object held at a3.
-GT_FUNCTION(0x0898152Cu, func_0898152C, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08981438_3> source_holder)) {
-    return float_attribute_058(game, result, a1, mode, source_holder, 0x1B0u);
+GT_FUNCTION(0x0898152Cu, func_0898152C, Word, (Game &game, u32 result, u32 receiver, u32 mode, Ptr<Object_08981438_3> source_holder)) {
+    return float_attribute_058(game, result, receiver, mode, source_holder, 0x1B0u);
 }
 
 // Script accessor of the float at +0x138 of a record: a2 = 0 reads it into the holder a0, a2 = 1 sets it from the object held at a3.
-GT_FUNCTION(0x08981810u, func_08981810, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08981438_3> source_holder)) {
-    return float_attribute_058(game, result, a1, mode, source_holder, 0x138u);
+GT_FUNCTION(0x08981810u, func_08981810, Word, (Game &game, u32 result, u32 receiver, u32 mode, Ptr<Object_08981438_3> source_holder)) {
+    return float_attribute_058(game, result, receiver, mode, source_holder, 0x138u);
 }
 
 // Script accessor of the float at +0x160 of a record: a2 = 0 reads it into the holder a0, a2 = 1 sets it from the object held at a3.
-GT_FUNCTION(0x08981B28u, func_08981B28, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08981438_3> source_holder)) {
-    return float_attribute_058(game, result, a1, mode, source_holder, 0x160u);
+GT_FUNCTION(0x08981B28u, func_08981B28, Word, (Game &game, u32 result, u32 receiver, u32 mode, Ptr<Object_08981438_3> source_holder)) {
+    return float_attribute_058(game, result, receiver, mode, source_holder, 0x160u);
 }
 
 // Script accessor computed from a record's +0xF0: a2 = 0 returns 0x089833AC of it as a float object in the holder a0; a2 = 1 only calls
 // virtual +0x54 of the object held at a3.
-GT_FUNCTION(0x08981E40u, func_08981E40, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08981E40_3> source_holder)) {
+GT_FUNCTION(0x08981E40u, func_08981E40, Word, (Game &game, u32 result, u32 receiver, u32 mode, Ptr<Object_08981E40_3> source_holder)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, record_holder, 4u);
-        func_0897E844(game, address_of(record_holder), a1);
+        func_0897E844(game, address_of(record_holder), receiver);
         const Ptr<Object_08981E40_record> record = record_holder;
         if (record == 0u) gt_core_null_object_check(game);
         const float value = func_089833AC(game, address_of(record->fF0));
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08981E40u, func_08981E40, Word, (Game &game, u32 result, u32 a1, u
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, record_holder, 0u);
-    func_0897E844(game, address_of(record_holder), a1);
+    func_0897E844(game, address_of(record_holder), receiver);
     const u32 record = record_holder;
     if (record == 0u) gt_core_null_object_check(game);
     const u32 source = source_holder->f0;

@@ -21,9 +21,9 @@ namespace gt::game {
 using namespace structured;
 
 // Compares the 6 bytes at self + 0x10 with zero via guest::memcmp; returns 1 when all are zero, else 0.
-GT_FUNCTION(0x08B3F940u, func_08B3F940, Word, (Game &game, Ptr<Object_08B3F7CC> self, Ptr<Object_08838DA8_1> next_a1)) {
+GT_FUNCTION(0x08B3F940u, func_08B3F940, Word, (Game &game, Ptr<Object_08B3F7CC> self, Ptr<Object_08838DA8_1> reference)) {
     GT_FRAME(0x10u);
-    const u32 mismatch = gt_libc_memcmp(game, self + 0x10u, next_a1, 6u);
+    const u32 mismatch = gt_libc_memcmp(game, self + 0x10u, reference, 6u);
     return mismatch < 1u ? 1u : 0u;
 }
 

@@ -10,9 +10,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_08B52814(a0, a1, a2): v0 = a2.
-GT_FUNCTION(0x08B52814u, func_08B52814, Word, (Game &, u32, u32, u32 a2)) {
-    return a2;
+// func_08B52814(a0, a1, data): v0 = data.
+GT_FUNCTION(0x08B52814u, func_08B52814, Word, (Game &, u32, u32, u32 data)) {
+    return data;
 }
 
 GT_FUNCTION(0x08B5281Cu, PspLists_free_video_copy, Void, (Game &game, u32 block)) {

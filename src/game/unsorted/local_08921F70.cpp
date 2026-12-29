@@ -90,25 +90,25 @@ u32 pool_release(Game &game, u32 bp) {
     put(game, state + 0x20u, word(game, state + 0x20u) - word(game, bp + 4u));
     const u32 size = word(game, bp + 4u);
     const u32 after = word(game, at);
-    u32 v0 = bp + (size << 3);
-    if (v0 != after) {
+    u32 result = bp + (size << 3);
+    if (result != after) {
         put(game, bp, after);
     } else {
-        v0 = size + word(game, after + 4u);
-        put(game, bp + 4u, v0);
+        result = size + word(game, after + 4u);
+        put(game, bp + 4u, result);
         put(game, bp, word(game, after));
     }
     const u32 at_size = word(game, at + 4u);
-    v0 = (at_size << 3) + at;
-    if (bp != v0) {
+    result = (at_size << 3) + at;
+    if (bp != result) {
         put(game, at, bp);
     } else {
-        v0 = at_size + word(game, bp + 4u);
-        put(game, at + 4u, v0);
+        result = at_size + word(game, bp + 4u);
+        put(game, at + 4u, result);
         put(game, at, word(game, bp));
     }
     put(game, state + 0x14u, at);
-    return v0;
+    return result;
 }
 
 void pool_setup(Game &game) {
@@ -137,10 +137,10 @@ u32 checked(Game &game, u32 object, u32 message) {
 
 u32 call_virtual_v1(Game &game, u32 object, u32 slot, std::initializer_list<u32> arguments) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 method_address = 0u;
     low_word_before(game, word(game, object)); answer = word(game, object);
-    kept_v1 = word(game, answer + slot);
-    return call_address(game, kept_v1, arguments).v0;
+    method_address = word(game, answer + slot);
+    return call_address(game, method_address, arguments).v0;
 }
 
 } // namespace

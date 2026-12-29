@@ -99,12 +99,12 @@ GT_FUNCTION(0x088779F8u, func_088779F8, Void, (Game &game, Ptr<Object_08875878> 
     release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
-// Reads from the stream `a1`: a first name gives (through 0x088755B4 of `a0`) a value that, with arguments left, is
+// Reads from the stream `stream`: a first name gives (through 0x088755B4 of `a0`) a value that, with arguments left, is
 // passed to 0x08881D28 of part 2 of the thing the second name finds.
-GT_FUNCTION(0x088782F8u, func_088782F8, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
+GT_FUNCTION(0x088782F8u, func_088782F8, Void, (Game &game, Ptr<Object_088756F0> self, u32 stream)) {
     GT_FRAME(0x30u);
     const u32 reader = frame.at(4u);
-    func_08AB85F0(game, reader, a1);
+    func_08AB85F0(game, reader, stream);
     const Ptr<u8> first = func_08AB856C(game, reader);
     const u32 kept = func_088755B4(game, self, first);
     const Ptr<u8> name = func_08AB856C(game, reader);
@@ -119,12 +119,12 @@ GT_FUNCTION(0x088782F8u, func_088782F8, Void, (Game &game, Ptr<Object_088756F0> 
     release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
-// Reads two names from the stream `a1`; with arguments left, the first becomes an index (0x08A517A4) that is passed to
+// Reads two names from the stream `stream`; with arguments left, the first becomes an index (0x08A517A4) that is passed to
 // 0x0886F8AC of part 5 of the thing the second name finds in `a0`.
-GT_FUNCTION(0x08878E14u, func_08878E14, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
+GT_FUNCTION(0x08878E14u, func_08878E14, Void, (Game &game, Ptr<Object_088756F0> self, u32 stream)) {
     GT_FRAME(0x30u);
     const u32 reader = frame.at(4u);
-    func_08AB85F0(game, reader, a1);
+    func_08AB85F0(game, reader, stream);
     func_08AB856C(game, reader);
     const Ptr<u8> second = func_08AB856C(game, reader);
     if (s32_at(game, frame.at(0xCu)) > 0) {
@@ -141,12 +141,12 @@ GT_FUNCTION(0x08878E14u, func_08878E14, Void, (Game &game, Ptr<Object_088756F0> 
     release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
-// Reads a value and a name from the stream `a1`; with arguments left, the value goes to 0x0886F84C of what
+// Reads a value and a name from the stream `stream`; with arguments left, the value goes to 0x0886F84C of what
 // 0x08B9A72C makes of part 1 of the thing the name finds in `a0`.
-GT_FUNCTION(0x088790C0u, func_088790C0, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
+GT_FUNCTION(0x088790C0u, func_088790C0, Void, (Game &game, Ptr<Object_088756F0> self, u32 stream)) {
     GT_FRAME(0x30u);
     const u32 reader = frame.at(4u);
-    func_08AB85F0(game, reader, a1);
+    func_08AB85F0(game, reader, stream);
     const Ptr<s8> token = func_08AB856C(game, reader);
     func_08B77BFC(game, token);
     const Ptr<u8> name = func_08AB856C(game, reader);
@@ -162,14 +162,14 @@ GT_FUNCTION(0x088790C0u, func_088790C0, Void, (Game &game, Ptr<Object_088756F0> 
     release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
-// Reads from the stream `a1` and decodes a string of hex digits into single bits (digit i gives bit i & 3 of its
+// Reads from the stream `stream` and decodes a string of hex digits into single bits (digit i gives bit i & 3 of its
 // value), stored from a start position on into part 2 of an item of `a0`; a negative position sets them all instead.
-GT_FUNCTION(0x08879190u, func_08879190, Void, (Game &game, Ptr<Object_08879190> self, u32 a1)) {
+GT_FUNCTION(0x08879190u, func_08879190, Void, (Game &game, Ptr<Object_08879190> self, u32 stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     const u32 reader = frame.at(0xCu);
-    func_08AB85F0(game, reader, a1);
+    func_08AB85F0(game, reader, stream);
     const u32 start = g_08C8981C;
     const u32 length = g_08C89820;
     local_4 = start;
@@ -212,12 +212,12 @@ GT_FUNCTION(0x08879190u, func_08879190, Void, (Game &game, Ptr<Object_08879190> 
     release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
-// Reads a value from the stream `a1`; with arguments left, every element of the list of `a0` gets it through
+// Reads a value from the stream `stream`; with arguments left, every element of the list of `a0` gets it through
 // 0x088758FC.
-GT_FUNCTION(0x088794DCu, func_088794DC, Void, (Game &game, Ptr<Object_088758FC> self, u32 a1)) {
+GT_FUNCTION(0x088794DCu, func_088794DC, Void, (Game &game, Ptr<Object_088758FC> self, u32 stream)) {
     GT_FRAME(0x40u);
     const u32 reader = frame.at(4u);
-    func_08AB85F0(game, reader, a1);
+    func_08AB85F0(game, reader, stream);
     const Ptr<s8> token = func_08AB856C(game, reader);
     const u32 value = func_08B77BFC(game, token);
     if (s32_at(game, frame.at(0xCu)) > 0) {
@@ -233,13 +233,13 @@ GT_FUNCTION(0x088794DCu, func_088794DC, Void, (Game &game, Ptr<Object_088758FC> 
     release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
-// Reads an id and two numbers from the stream `a1`; with arguments left, both numbers become fixed point (x 2^20,
+// Reads an id and two numbers from the stream `stream`; with arguments left, both numbers become fixed point (x 2^20,
 // at most 0x800000) and go with the id to the handler of `a0` (virtual +8). One argument means zero for both, two
 // mean zero for the second.
-GT_FUNCTION(0x08879B00u, func_08879B00, Void, (Game &game, Ptr<Object_08879B00> owner, u32 a1)) {
+GT_FUNCTION(0x08879B00u, func_08879B00, Void, (Game &game, Ptr<Object_08879B00> owner, u32 stream)) {
     GT_FRAME(0x50u);
     const u32 reader = frame.at(4u);
-    func_08AB85F0(game, reader, a1);
+    func_08AB85F0(game, reader, stream);
     const Ptr<s8> name = func_08AB856C(game, reader);
     const u32 id = func_08B77BFC(game, name);
     const Ptr<u8> first_token = func_08AB856C(game, reader);

@@ -381,8 +381,8 @@ GT_FUNCTION(0x08C063D8u, func_08C063D8, Word, (Game &game, Ptr<Object_08C063D8> 
     return (self->f140 >> 3) & 1u;
 }
 
-GT_FUNCTION(0x08C063E4u, func_08C063E4, Word, (Game &game, Ptr<Object_08C063E4> self, u32 a1)) {
-    const u32 flags = (self->f140 & ~(1u << 3u)) | ((a1 & 1u) << 3u);
+GT_FUNCTION(0x08C063E4u, func_08C063E4, Word, (Game &game, Ptr<Object_08C063E4> self, u32 enabled)) {
+    const u32 flags = (self->f140 & ~(1u << 3u)) | ((enabled & 1u) << 3u);
     self->f140 = flags;
     return flags;
 }
@@ -392,8 +392,8 @@ GT_FUNCTION(0x08C063F8u, func_08C063F8, Word, (Game &game, Ptr<Object_08C063F8> 
     return (flags >> 4u) & 0x1u;
 }
 
-GT_FUNCTION(0x08C06404u, func_08C06404, Word, (Game &game, Ptr<Object_08C06404> self, u32 a1)) {
-    const u32 bit = a1 & 1u;
+GT_FUNCTION(0x08C06404u, func_08C06404, Word, (Game &game, Ptr<Object_08C06404> self, u32 flag)) {
+    const u32 bit = flag & 1u;
     const u32 value = (self->f140 & ~(1u << 4)) | (bit << 4);
     self->f140 = value;
     return value;
@@ -480,10 +480,10 @@ GT_FUNCTION(0x08C06694u, func_08C06694, Void, (Game &game, u32 first, u32 last, 
 GT_FUNCTION(0x08C066F4u, func_08C066F4, Void, (Game &game, Ptr<Object_08C066F4> src, u32 end, Ptr<Object_08C066F4_2> dst)) {
     while (src != end) {
         if (dst != 0u) {
-            const float kept_f0 = src->f0;
-            dst->f0 = bits_of(kept_f0);
-            const float kept_f1 = src->f4;
-            dst->f4 = bits_of(kept_f1);
+            const float head_value = src->f0;
+            dst->f0 = bits_of(head_value);
+            const float tail_value = src->f4;
+            dst->f4 = bits_of(tail_value);
         }
         ++src;
         ++dst;

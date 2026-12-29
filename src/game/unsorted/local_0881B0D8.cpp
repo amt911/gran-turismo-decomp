@@ -809,19 +809,19 @@ GT_FUNCTION(0x08C0E3B8u, func_08C0E3B8, Void, (Game &game, Ptr<Object_089E8408_c
     }
     const u32 temp = frame.at(0x10u);
     func_0896418C(game, temp, value);
-    const Ptr<Object_08BF0C9C_1> s0 = vector->f0[1u];
+    const Ptr<Object_08BF0C9C_1> current_end = vector->f0[1u];
     put(game, frame.at(0x20u), value->f10);
-    const u32 tail = static_cast<u32>(signed_of(s0 - position) >> 5);
+    const u32 tail = static_cast<u32>(signed_of(current_end - position) >> 5);
     if (count < tail) {
         const u32 step = count << 5;
-        func_08C0D9E0(game, s0 - step, s0, pointer_cast<Object_08C0D9E0_2>(s0));
-        const u32 source_end = s0 - step;
+        func_08C0D9E0(game, current_end - step, current_end, pointer_cast<Object_08C0D9E0_2>(current_end));
+        const u32 source_end = current_end - step;
         const u32 moves = static_cast<u32>(signed_of(source_end - position) >> 5);
         vector->f0[1u] += step;  // the delay slot of the blez
         if (signed_of(moves) > 0) {
-            u32 word_dest = s0 - 0x10u;
+            u32 word_dest = current_end - 0x10u;
             u32 word_source = source_end - 0x10u;
-            u32 dest = s0;
+            u32 dest = current_end;
             u32 source = source_end;
             for (u32 i = 0u; i != moves; ++i, word_source -= 0x20u, word_dest -= 0x20u) {
                 dest -= 0x20u;
@@ -834,12 +834,12 @@ GT_FUNCTION(0x08C0E3B8u, func_08C0E3B8, Void, (Game &game, Ptr<Object_089E8408_c
         }
         func_08C0DB4C(game, position, position + step, temp);
     } else {
-        func_08BE6028(game, pointer_cast<Object_08BE6028>(s0), count - tail, temp);
+        func_08BE6028(game, pointer_cast<Object_08BE6028>(current_end), count - tail, temp);
         const Ptr<Object_08BF0C9C_1> grown = vector->f0[1u] + ((count - tail) << 5);
         vector->f0[1u] = grown;
-        func_08C0D968(game, position, s0, pointer_cast<Object_08C0D968_2>(grown));
+        func_08C0D968(game, position, current_end, pointer_cast<Object_08C0D968_2>(grown));
         vector->f0[1u] += (tail << 5);
-        func_08C0DB4C(game, position, s0, temp);
+        func_08C0DB4C(game, position, current_end, temp);
          // the sll v0, s1, 5 before the last jal, which leaves v0 alone
     }
 }

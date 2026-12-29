@@ -685,17 +685,17 @@ GT_FUNCTION(0x08A3ED6Cu, func_08A3ED6C, Word, (Game &game)) {
     return func_08A3E9A4(game);
 }
 
-GT_FUNCTION(0x08A3ED74u, func_08A3ED74, Word, (Game &game, Ptr<Object_08A3ED74> self, u32 a1)) {
-    return func_08B21590(game, address_of(self->f14), a1);
+GT_FUNCTION(0x08A3ED74u, func_08A3ED74, Word, (Game &game, Ptr<Object_08A3ED74> self, u32 lookup_key)) {
+    return func_08B21590(game, address_of(self->f14), lookup_key);
 }
 
 // func_0889DDB4 with other constants:
-GT_FUNCTION(0x08A3ED7Cu, func_08A3ED7C, Word, (Game &game, u32 a0, u32 value)) {
-    const u32 next_a0 = a0 + 20u;
+GT_FUNCTION(0x08A3ED7Cu, func_08A3ED7C, Word, (Game &game, u32 record, u32 value)) {
+    const u32 byte_table = record + 20u;
     {
         GT_FRAME(0x10u);
         {
-            const u32 result = func_08B21410(game, next_a0, value);
+            const u32 result = func_08B21410(game, byte_table, value);
             return result;
         }
     }
@@ -839,13 +839,13 @@ GT_FUNCTION(0x08A3F320u, func_08A3F320, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     gt_core_holder_destroy(game, &made);
 }
 
-// 0x08A3F458 (a0 = the destination, a1 = the record whose byte table sits at +0x14, a2 = the holder of the object):
-// the virtual slot 0x3C of *a2 is looked up in the byte table of a1+0x14 by func_08B21590, func_08A85B1C formats the
-// answer into the string at sp, func_08A76ABC hands that string to a0 and it is destroyed. v0 = a0. A null *a2 trips
+// 0x08A3F458 (a0 = the destination, record = the record whose byte table sits at +0x14, holder = the holder of the object):
+// the virtual slot 0x3C of *holder is looked up in the byte table of record+0x14 by func_08B21590, func_08A85B1C formats the
+// answer into the string at sp, func_08A76ABC hands that string to a0 and it is destroyed. v0 = a0. A null *holder trips
 // the assert at 0x08CADA48.
-GT_FUNCTION(0x08A3F458u, func_08A3F458, Word, (Game &game, Ptr<Object_08A3E9E0> target, u32 a1, Ptr<Object_08A3F458_2> a2)) {
-    const u32 member = a1 + 0x14u;
-    const Ptr<Object_08A3F458_object> object = a2->f0;
+GT_FUNCTION(0x08A3F458u, func_08A3F458, Word, (Game &game, Ptr<Object_08A3E9E0> target, u32 record, Ptr<Object_08A3F458_2> holder)) {
+    const u32 member = record + 0x14u;
+    const Ptr<Object_08A3F458_object> object = holder->f0;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (object == 0u) gt_core_null_object_check(game);

@@ -488,14 +488,14 @@ GT_FUNCTION(0x0891125Cu, func_0891125C, Void, (Game &game, Ptr<Object_0891125C> 
 
 // func_0891126C / func_08911284 / func_08911278(this, value): the byte at +0x2C / +0x2D / +0x2F of the
 // object at +0x0.
-GT_FUNCTION(0x0891126Cu, func_0891126C, Void, (Game &game, Ptr<Object_0891126C> view, u32 a1)) {
+GT_FUNCTION(0x0891126Cu, func_0891126C, Void, (Game &game, Ptr<Object_0891126C> view, u32 byte_value)) {
     const Ptr<Object_08911594_1> object = view->f0;
-    put8(game, object + 0x2Cu, static_cast<u8>(a1));
+    put8(game, object + 0x2Cu, static_cast<u8>(byte_value));
 }
 
-GT_FUNCTION(0x08911278u, func_08911278, Void, (Game &game, Ptr<Object_0891126C> view, u32 a1)) {
+GT_FUNCTION(0x08911278u, func_08911278, Void, (Game &game, Ptr<Object_0891126C> view, u32 byte_value)) {
     const Ptr<Object_08911594_1> object = view->f0;
-    put8(game, object + 0x2Fu, static_cast<u8>(a1));
+    put8(game, object + 0x2Fu, static_cast<u8>(byte_value));
 }
 
 GT_FUNCTION(0x08911284u, func_08911284, Void, (Game &game, Ptr<Object_0891126C> view, u32 mode)) {

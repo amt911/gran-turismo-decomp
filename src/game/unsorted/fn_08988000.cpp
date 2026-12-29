@@ -130,12 +130,12 @@ GT_FUNCTION(0x08989264u, func_08989264, Void, (Game &game, Ptr<Object_08969B48> 
     self->f1E4 = value;
 }
 
-GT_FUNCTION(0x089892ECu, func_089892EC, Void, (Game &game, Ptr<Object_089892EC> self, u32 a1)) {
+GT_FUNCTION(0x089892ECu, func_089892EC, Void, (Game &game, Ptr<Object_089892EC> self, u32 mode)) {
     const u32 old = self->f1E9;
-    const u32 next_a1 = a1 & 0xFFu;
-    if (old == next_a1) return;
+    const u32 new_mode = mode & 0xFFu;
+    if (old == new_mode) return;
     self->f1B4 = 1u;
-    self->f1E9 = next_a1;
+    self->f1E9 = new_mode;
 }
 
 GT_FUNCTION(0x0898930Cu, func_0898930C, Void, (Game &game, Ptr<Object_089892EC> self)) {
@@ -158,9 +158,9 @@ GT_FUNCTION(0x08989314u, func_08989314, Void, (Game &game, Ptr<Object_08969B48> 
             self->f1F0 = 0.0f;
         }
     }
-    const float next_f0 = float_at(game, self + 0x1ECu);
-    const float next_f1 = self->f1F0;
-    func_08966CF0(game, pointer_cast<Object_08965BE0>(self), next_f0, next_f1);
+    const float elapsed = float_at(game, self + 0x1ECu);
+    const float duration = self->f1F0;
+    func_08966CF0(game, pointer_cast<Object_08965BE0>(self), elapsed, duration);
 }
 
 GT_FUNCTION(0x089893DCu, func_089893DC, Word, (Game &game, Ptr<Object_089893DC> self)) {

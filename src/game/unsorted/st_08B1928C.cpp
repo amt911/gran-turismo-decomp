@@ -99,13 +99,13 @@ GT_FUNCTION(0x08B1A5E8u, func_08B1A5E8, Void, (Game &game, u32 phase, u32 priori
     if (priority == 0xFFFFu) func_08B1A3F4(game, pointer_cast<Object_08B19F60>(&g_08D6896C));
 }
 
-// With mode (value) 1 or 0 and argument (a1) 0xFFFF, runs the startup sequence for that mode and tail-calls 0x08C19CEC or 0x08C19C60;
+// With mode (value) 1 or 0 and argument (argument) 0xFFFF, runs the startup sequence for that mode and tail-calls 0x08C19CEC or 0x08C19C60;
 // otherwise returns 0xFFFF for mode 1/0 and 1 for any other mode.
-GT_FUNCTION(0x08B1A904u, func_08B1A904, Word, (Game &game, u32 value, u32 a1)) {
+GT_FUNCTION(0x08B1A904u, func_08B1A904, Word, (Game &game, u32 value, u32 argument)) {
     {
         GT_FRAME(0x10u);
         const u32 mode = value;
-        const u32 argument_value = a1;
+        const u32 argument_value = argument;
         if (mode == 1u) {
             if (argument_value != 0xFFFFu) return 0xFFFFu;
             func_08C19C20(game, &g_08D68A0C, text_08CB5344);

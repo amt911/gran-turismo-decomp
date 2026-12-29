@@ -101,9 +101,9 @@ GT_FUNCTION(0x08A4C800u, pdistd_GetHeapAllocateMax, Word, (Game &game, u32 self)
 }
 
 // func_08A4CCE8(-, i) -> table[i] for i 0..8, table[4] otherwise.
-GT_FUNCTION(0x08A4CCE8u, func_08A4CCE8, Word, (Game &game, u32, u32 a1)) {
+GT_FUNCTION(0x08A4CCE8u, func_08A4CCE8, Word, (Game &game, u32, u32 index)) {
     constexpr u32 kSmallTable = table_08C8E8A4;
-    const u32 i = a1 < 9u ? a1 : 4u;
+    const u32 i = index < 9u ? index : 4u;
     return word(game, kSmallTable + (i << 2));
 }
 
@@ -143,17 +143,17 @@ GT_FUNCTION(0x08A4CEB4u, func_08A4CEB4, Void, (Game &game, Ptr<Object_08A4CEB4> 
     }
 }
 
-GT_FUNCTION(0x08A4CF24u, func_08A4CF24, Void, (Game &game, Ptr<Object_08A4CDD8> self, float f0)) {
-    float kept_f0 = self->f2C;
-    const float kept_f2 = self->f4C;
-    float kept_f1 = self->f54;
-    kept_f0 = kept_f0 + f0;
-    kept_f1 = kept_f1 - kept_f2;
-    bits(self->f2C) = bits_of(kept_f0);
+GT_FUNCTION(0x08A4CF24u, func_08A4CF24, Void, (Game &game, Ptr<Object_08A4CDD8> self, float advance)) {
+    float new_y = self->f2C;
+    const float subtrahend = self->f4C;
+    float difference = self->f54;
+    new_y = new_y + advance;
+    difference = difference - subtrahend;
+    bits(self->f2C) = bits_of(new_y);
 }
 
-GT_FUNCTION(0x08A4CF58u, func_08A4CF58, Void, (Game &game, Ptr<Object_08A4CDD8> self, u32 a1)) {
-    const u32 bit = a1 & 1u;
+GT_FUNCTION(0x08A4CF58u, func_08A4CF58, Void, (Game &game, Ptr<Object_08A4CDD8> self, u32 flag)) {
+    const u32 bit = flag & 1u;
     const u32 value = (self->f58 & ~(1u << 8)) | (bit << 8);
     self->f58 = value;
 }
@@ -350,13 +350,13 @@ GT_FUNCTION(0x08A4D57Cu, func_08A4D57C, Void, (Game &game, Ptr<Object_08A4CDD8> 
         local_0.f0 = 100u;
         if (first_star == 0u) first_star = p;  // movz in the jal's delay slot
         Ptr<Object_08A4D57C_1> position = func_08A4CD7C(game, next, &local_0);
-        u32 a3 = local_0.f0;
-        local_4.f0 = a3;
+        u32 parsed_x = local_0.f0;
+        local_4.f0 = parsed_x;
         if (static_cast<u32>(static_cast<s32>(static_cast<s8>(position->f0))) == 0x2Cu) {
             position = func_08A4CD7C(game, position + 1u, &local_4);
-            a3 = local_0.f0;
+            parsed_x = local_0.f0;
         }
-        const float x = hot::psp_mul(static_cast<float>(signed_of(a3)), scale);
+        const float x = hot::psp_mul(static_cast<float>(signed_of(parsed_x)), scale);
         const float y = hot::psp_mul(static_cast<float>(signed_of(local_4.f0)), scale);
         dest->f20 = x;
         dest->f24 = y;
@@ -377,16 +377,16 @@ GT_FUNCTION(0x08A4D57Cu, func_08A4D57C, Void, (Game &game, Ptr<Object_08A4CDD8> 
 }
 
 // Sets two floats and clears flag bit 8.
-GT_FUNCTION(0x08A4D720u, func_08A4D720, Void, (Game &game, Ptr<Object_08A4D720> self, float value, float f1)) {
+GT_FUNCTION(0x08A4D720u, func_08A4D720, Void, (Game &game, Ptr<Object_08A4D720> self, float value, float position_y)) {
     const u32 flags = self->f58 & ~0x100u;
     self->f28 = value;
     self->f58 = flags;
-    self->f2C = f1;
+    self->f2C = position_y;
 }
 
 // func_08A4D738(this, a, b): +0x28 = a, +0x2C = the float at +0x24 × 11.5 + b, clearing bit 8 of +0x58.
-GT_FUNCTION(0x08A4D738u, func_08A4D738, Void, (Game &game, Ptr<Object_08A4CDD8> self, float value, float f1)) {
-    const float scaled = hot::psp_mul(self->f24, 11.5f) + f1;
+GT_FUNCTION(0x08A4D738u, func_08A4D738, Void, (Game &game, Ptr<Object_08A4CDD8> self, float value, float position_y)) {
+    const float scaled = hot::psp_mul(self->f24, 11.5f) + position_y;
     const u32 flags = self->f58 & ~0x100u;
     self->f28 = value;
     self->f58 = flags;
@@ -669,9 +669,9 @@ GT_FUNCTION(0x08A4FCBCu, func_08A4FCBC, Word, (Game &game, Ptr<Object_08A4FCBC> 
 }
 
 // The name string of an error or status code.
-GT_FUNCTION(0x08A4FDB0u, func_08A4FDB0, Word, (Game &, u32 a0)) {
+GT_FUNCTION(0x08A4FDB0u, func_08A4FDB0, Word, (Game &, u32 status_code)) {
     u32 name;
-    switch (a0) {
+    switch (status_code) {
     case 0x00000000u: name = text_08CAF21C; break;
     case 0x80460001u: name = text_08CAF230; break;
     case 0x80460002u: name = text_08CAF248; break;

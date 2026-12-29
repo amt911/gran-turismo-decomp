@@ -35,10 +35,10 @@ GT_FUNCTION(0x0885DA18u, func_0885DA18, Void, (Game &game, Ptr<Object_0885D478> 
     for (u32 i = 0u; i < 2u; ++i) object->f118[i] = 0xFFFFFFFFu;
 }
 
-// Gets the entry for the key pair (a2, a3) among eight 0x18-byte entries at a0+0x3E90: the one holding it, else the one with
+// Gets the entry for the key pair (a2, a3) among eight 0x18-byte entries at owner+0x3E90: the one holding it, else the one with
 // the largest positive s16 at +0xA, else the last one not below the running minimum. Keys it, clears its fields, returns it.
-GT_FUNCTION(0x0885DDD8u, func_0885DDD8, Word, (Game &game, Ptr<Object_0885DDD8> a0, u32, u32 key_low, u32 key_high)) {
-    const u32 table = a0 + 0x3E90u;
+GT_FUNCTION(0x0885DDD8u, func_0885DDD8, Word, (Game &game, Ptr<Object_0885DDD8> owner, u32, u32 key_low, u32 key_high)) {
+    const u32 table = owner + 0x3E90u;
     Ptr<Object_0885DDD8_result> target = 0u;
     Ptr<Object_0885DDD8_result> fallback = 0u;
     s32 highest = 0;

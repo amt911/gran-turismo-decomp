@@ -90,33 +90,33 @@ void queue_ring_request(Game &game, u32 self, u32 first, u32 payload) {
 // below -126). v0 = 0 or 0x08CE0000.
 float clamp_weighted_value(Game &game, u32 record, u32 source, u32 table_address, u32 scene, float ceiling) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 guard_state = 0u;
     GT_FRAME(0x30u);
     answer = u8_at(game, record);
     if (answer == 0u) {
         return ceiling;
     }
     const float answer_2 = func_088BD6BC(game, record, source, table_address, scene, 0u);
-    const float next_f0 = answer_2;
-    const float answer_3 = func_088BB664(game, record, source, next_f0);
+    const float weight_input = answer_2;
+    const float answer_3 = func_088BB664(game, record, source, weight_input);
     const float weight = answer_3;
     const s32 angle = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (record + 2u))))));
-    kept_v1 = static_cast<u32>(angle);
+    guard_state = static_cast<u32>(angle);
     float y = float_at(game, source + 0x10u);
     float x = float_at(game, source + 8u);
     if (!(angle < -126)) y = y + hot::psp_mul(static_cast<float>(angle), std::bit_cast<float>(0x3E8E38E4u));
     const u32 table = word(game, table_address);
     const u32 flag_address = static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (record + 0x12u))))) + table + 0x1318u;
     if (u8_at(game, flag_address) == 0u) {
-        const float next_f0_2 = float_at(game, table + 0x4B0u);
-        const float answer_4 = func_089468C0(game, scene + 0x160u, next_f0_2);
+        const float scale_input = float_at(game, table + 0x4B0u);
+        const float answer_4 = func_089468C0(game, scene + 0x160u, scale_input);
         x = hot::psp_mul(x, answer_4);
     }
     float value = y + hot::psp_mul(x, weight);
     constexpr u32 kGuard = &g_08CE3050;
     constexpr u32 kFloor = &g_08CE30A8;
-    kept_v1 = static_cast<u32>(s8_at(game, kGuard));
-    if (kept_v1 == 0u) {
+    guard_state = static_cast<u32>(s8_at(game, kGuard));
+    if (guard_state == 0u) {
         const u32 first_time = static_cast<u32>(func_08B6441C(game, kGuard));
         if (first_time != 0u) {
             put_float(game, kFloor, std::bit_cast<float>(0x40B1C71Du));
@@ -308,12 +308,12 @@ u32 destroy_with_holders(Game &game, u32 self) {
 // zero when the offset is zero). v0 = the counter (0 without the array).
 u32 find_entries_by_name(Game &game, u32 out, u32 list, u32 key) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 match_count = 0u;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     func_08ADD2AC(game, out);
     answer = word(game, list + 0x70u);
-    kept_v1 = 0u;
+    match_count = 0u;
     if (answer == 0u) {
         return 0u;
     }
@@ -347,8 +347,8 @@ u32 find_entries_by_name(Game &game, u32 out, u32 list, u32 key) {
         ++pass;
         pass_offset += 0x14u;
     } while (pass <= 0);
-    kept_v1 = local_0;
-    return kept_v1;
+    match_count = local_0;
+    return match_count;
 }
 
 } // namespace

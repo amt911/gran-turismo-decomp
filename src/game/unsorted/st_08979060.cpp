@@ -62,10 +62,10 @@ using namespace structured;
 using namespace st_08979060;
 
 // Two-argument native: passes the two entries' values to `combine` and stores its float answer as a new object in *out.
-static u32 combine_entries_342(Game &game, u32 value, u32 source, u32 a2, u32 a3, u32 combine) {
+static u32 combine_entries_342(Game &game, u32 value, u32 source, u32 argument_count, u32 entry_array, u32 combine) {
     const u32 out = value;
-    const u32 count = a2;
-    const u32 entries = a3;
+    const u32 count = argument_count;
+    const u32 entries = entry_array;
     GT_FRAME(0x30u);
     if (count != 2u) return 2u;
     GT_LOCAL(u32, holder, 4u);
@@ -167,10 +167,10 @@ GT_FUNCTION(0x08979A6Cu, func_08979A6C, Word, (Game &game, Ptr<Object_089771F4> 
     return func_08A5BC6C(game);
 }
 
-// Constructor from a 3x3 float matrix a1: base 0x08A76ACC, vtable 0x08CB8E48, then copies the matrix to +0x14, column by column.
-GT_FUNCTION(0x0897D76Cu, func_0897D76C, Void, (Game &game, Ptr<Object_0897D76C> value, u32 a1)) {
+// Constructor from a 3x3 float matrix source_matrix: base 0x08A76ACC, vtable 0x08CB8E48, then copies the matrix to +0x14, column by column.
+GT_FUNCTION(0x0897D76Cu, func_0897D76C, Void, (Game &game, Ptr<Object_0897D76C> value, u32 source_matrix)) {
     const Ptr<Object_0897D76C> self = value;
-    const u32 source = a1;
+    const u32 source = source_matrix;
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CB8E48;

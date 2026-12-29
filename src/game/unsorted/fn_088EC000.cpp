@@ -282,12 +282,12 @@ GT_FUNCTION(0x088ECE04u, func_088ECE04, Word, (Game &game, Ptr<Object_088ECE04> 
     return call_pointer(game, method, {object, mode, value, 0xDu, second, third}).v0;
 }
 
-GT_FUNCTION(0x088ECEECu, func_088ECEEC, Word, (Game &game, Ptr<Object_088ECEEC> self, u32 a1, Ptr<Object_088ECEEC_2> source, u32 a3)) {
+GT_FUNCTION(0x088ECEECu, func_088ECEEC, Word, (Game &game, Ptr<Object_088ECEEC> self, u32 header_byte, Ptr<Object_088ECEEC_2> source, u32 payload_byte)) {
     GT_FRAME(0x110u);
     const u32 message = frame.at(0x0u);
     put8(game, message + 1u, source->f0);
-    put8(game, message, a1);
-    put8(game, message + 2u, a3);
+    put8(game, message, header_byte);
+    put8(game, message + 2u, payload_byte);
     put8(game, message + 3u, 1u);
     const Ptr<Object_088ECEEC_object> object = self->f538;
     return call_pointer(game, object->f0->fF4, {object, 2u, source->f2, 9u, message, 0xF4u}).v0;
@@ -484,9 +484,9 @@ GT_FUNCTION(0x088EE6C0u, func_088EE6C0, Void, (Game &game, Ptr<Object_088ED078> 
     self->f0 = methods_08CC3970;
     self->f28[3u].f4 = 0u;
     self->f28[3u].f8 = 0u;
-    Ptr<Object_088EEF20> s0 = static_cast<u32>(func_08B62344(game, 1u));
+    Ptr<Object_088EEF20> allocation = static_cast<u32>(func_08B62344(game, 1u));
     func_088EF418(game);
-    self->f28[3u].fC = s0;
+    self->f28[3u].fC = allocation;
     self->f28[3u].f10 = 0u;
     self->f28[3u].f14 = 0u;
     self->f28[3u].f18 = 0u;
@@ -494,12 +494,12 @@ GT_FUNCTION(0x088EE6C0u, func_088EE6C0, Void, (Game &game, Ptr<Object_088ED078> 
     self->f28[3u].f20 = 0u;
     func_08B28DCC(game, self + 0xC4u);
     func_08B28DCC(game, address_of(self->fEC));
-    s0 = static_cast<u32>(func_08B62344(game, 0x288u));
-    func_088EF210(game, s0);
-    self->fEC.f28.f0 = pointer_cast<Object_08B34748_answer>(s0);
-    s0 = static_cast<u32>(func_08B62344(game, 0x30u));
-    func_088EEF20(game, s0);
-    self->fEC.f28.f4 = pointer_cast<Object_08B34748_answer>(s0);
+    allocation = static_cast<u32>(func_08B62344(game, 0x288u));
+    func_088EF210(game, allocation);
+    self->fEC.f28.f0 = pointer_cast<Object_08B34748_answer>(allocation);
+    allocation = static_cast<u32>(func_08B62344(game, 0x30u));
+    func_088EEF20(game, allocation);
+    self->fEC.f28.f4 = pointer_cast<Object_08B34748_answer>(allocation);
     self->fEC.f28.f8 = 0u;
     self->fEC.f28.fC = 0u;
     self->fEC.f28.f10 = 0u;

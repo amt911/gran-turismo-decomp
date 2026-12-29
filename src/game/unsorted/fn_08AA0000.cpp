@@ -190,30 +190,30 @@ GT_FUNCTION(0x08AA15C0u, adhoc_init_29CDAC_DumpBuiltinModule, Word, (Game &game,
     return gt_core_holder_destroy(game, &local_14);
 }
 
-GT_FUNCTION(0x08AA18F0u, func_08AA18F0, Void, (Game &game, Ptr<Object_08AA18F0> self, u32 a1)) {
+GT_FUNCTION(0x08AA18F0u, func_08AA18F0, Void, (Game &game, Ptr<Object_08AA18F0> self, u32 byte_value)) {
     GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);
         const Ptr<Object_08AA18F0_vtable> vtable = self->f0;
-        put8(game, slot, a1);
+        put8(game, slot, byte_value);
         call_pointer(game, vtable->f10C, {self, slot, 1u});
     }
 }
 
 // func_08AA195C(this, byte): the byte is stored on the frame and this's virtual slot 0x10C runs as (this, &byte, 1). v0 / v1 / f0 are the call's.
 // Branches: none, the function is straight-line.
-GT_FUNCTION(0x08AA195Cu, func_08AA195C, Void, (Game &game, Ptr<Object_08AA195C> self, u32 a1)) {
+GT_FUNCTION(0x08AA195Cu, func_08AA195C, Void, (Game &game, Ptr<Object_08AA195C> self, u32 byte_value)) {
     GT_FRAME(0x20u);
-    put8(game, frame.at(0u), static_cast<u8>(a1));
+    put8(game, frame.at(0u), static_cast<u8>(byte_value));
     call_pointer(game, self->f0->f10C, {self, frame.at(0u), 1u});
 }
 
-GT_FUNCTION(0x08AA199Cu, func_08AA199C, Void, (Game &game, Ptr<Object_08AA199C> self, u32 a1)) {
+GT_FUNCTION(0x08AA199Cu, func_08AA199C, Void, (Game &game, Ptr<Object_08AA199C> self, u32 byte_value)) {
     GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);
         const Ptr<Object_08AA199C_vtable> vtable = self->f0;
-        put8(game, slot, a1);
+        put8(game, slot, byte_value);
         call_pointer(game, vtable->f10C, {self, slot, 1u});
     }
 }
@@ -325,11 +325,11 @@ GT_FUNCTION(0x08AA1FE8u, func_08AA1FE8, Void, (Game &game, u32 self, u32 argumen
 }
 
 // Stores vtable 0x08CBE0E0 at self, calls 0x08B35254 on the pointer at self+0x14 when it is set, then tail-calls 0x08A780B0 on self.
-GT_FUNCTION(0x08AA2028u, func_08AA2028, Void, (Game &game, u32 value, u32 a1)) {
+GT_FUNCTION(0x08AA2028u, func_08AA2028, Void, (Game &game, u32 value, u32 key_value)) {
     GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);
-        u32 key = static_cast<u32>(static_cast<s32>(static_cast<s16>((a1))));
+        u32 key = static_cast<u32>(static_cast<s32>(static_cast<s16>((key_value))));
         const u32 self = value;
         func_08A7334C(game, slot, key);
         func_08A76ABC(game, self, slot);
@@ -506,10 +506,10 @@ GT_FUNCTION(0x08AA2CD0u, func_08AA2CD0, Void, (Game &game, u32 self, u32 argumen
 
 // func_08AA2D50(this) -> this, with a temporary built by func_08A6D2D4 and filled by
 // func_08A76ABC(this, &local).
-GT_FUNCTION(0x08AA2D50u, func_08AA2D50, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08AA2D50u, func_08AA2D50, Void, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    (void)func_08A6D2D4(game, &local_0, a1);
+    (void)func_08A6D2D4(game, &local_0, source);
     (void)func_08A76ABC(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
 }

@@ -80,7 +80,7 @@ static void forward_through_virtual_114(Game &game, u32 self, u32 first, u32 sec
 
 // Advances a runner by the frame delta (f12) over the 8-byte segments of the table at +8, forwards or backwards; a0 = its
 // state block. +0x10 = distance in the segment, +0xC/+0xE = indices, +0x14 = settle count, +0x16 = direction, +1 = mode.
-GT_FUNCTION(0x08AF77DCu, func_08AF77DC, Void, (Game &game, Ptr<Object_08AF77DC> self, float f0)) {
+GT_FUNCTION(0x08AF77DCu, func_08AF77DC, Void, (Game &game, Ptr<Object_08AF77DC> self, float frame_delta)) {
     s32 settle = self->f14;
     if (settle > 0) {
         return;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08AF77DCu, func_08AF77DC, Void, (Game &game, Ptr<Object_08AF77DC> 
     u32 index = self->fC;
     const Ptr<Object_08AF77DC_table> table = self->f8;
     float last = self->f10;
-    float remaining = last + f0;
+    float remaining = last + frame_delta;
     self->f10 = remaining;
     for (;;) {
         const float length = std::fabs(float(table[index & 0xFFFFu].f0));

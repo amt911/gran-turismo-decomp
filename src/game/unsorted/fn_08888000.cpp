@@ -169,9 +169,9 @@ GT_FUNCTION(0x08888578u, func_08888578, Word, (Game &game, Ptr<Object_08888578> 
 
 // func_088885E4(out, a, b) -> out: *out takes the {word, counted pointer} func_088884C4(a, b) returns (the count word +0x4 of the pointer is
 // incremented).
-GT_FUNCTION(0x088885E4u, func_088885E4, Word, (Game &game, Ptr<Object_088884F0> out, u32 a1, u32 index)) {
+GT_FUNCTION(0x088885E4u, func_088885E4, Word, (Game &game, Ptr<Object_088884F0> out, u32 object, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088885E4_source> source = func_088884C4(game, a1, index);
+    const Ptr<Object_088885E4_source> source = func_088884C4(game, object, index);
     out->f0 = source->f0;
     const Ptr<Object_088885E4_counted> counted = source->f4;
     out->f4 = counted;
@@ -192,9 +192,9 @@ GT_FUNCTION(0x08888640u, func_08888640, Word, (Game &game, Ptr<Object_08888640> 
 
 // func_08888694(out, a, b) -> out: a copy of the shared pointer func_088884C4(a, b) returns (its
 // reference count, at +4 of the control block, is incremented).
-GT_FUNCTION(0x08888694u, func_08888694, Word, (Game &game, Ptr<Object_08888694> out, u32 a1, u32 index)) {
+GT_FUNCTION(0x08888694u, func_08888694, Word, (Game &game, Ptr<Object_08888694> out, u32 object, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08888694_found> found = func_088884C4(game, a1, index);
+    const Ptr<Object_08888694_found> found = func_088884C4(game, object, index);
     out->f0 = found->f0;
     const Ptr<Object_08888694_control> control = found->f4;
     out->f4 = control;
@@ -776,16 +776,16 @@ GT_FUNCTION(0x0888A878u, func_0888A878, Void, (Game &game, Ptr<Object_0888A878> 
     }
 }
 
-GT_FUNCTION(0x0888A93Cu, func_0888A93C, Word, (Game &game, Ptr<u8> a0, Ptr<u8> a1)) {
+GT_FUNCTION(0x0888A93Cu, func_0888A93C, Word, (Game &game, Ptr<u8> left_string, Ptr<u8> right_string)) {
     GT_FRAME(0x10u);
-    return gt_libc_strcmp(game, a0, a1) == 0u ? 1u : 0u;
+    return gt_libc_strcmp(game, left_string, right_string) == 0u ? 1u : 0u;
 }
 
-GT_FUNCTION(0x0888A998u, func_0888A998, Word, (Game &game, Ptr<Object_08861538_1> self, u32 a1)) {
+GT_FUNCTION(0x0888A998u, func_0888A998, Word, (Game &game, Ptr<Object_08861538_1> self, u32 compared_value)) {
     const u32 answer = self->f1C35;
     u32 value = 0xFFFFFFFFu;
     if (answer == 0u) {  value = 0x481907FFu; }
-    return (value ^ a1) != 0u ? 1u : 0u;
+    return (value ^ compared_value) != 0u ? 1u : 0u;
 }
 
 // func_0888AC24(this): func_0888A86C on 20 records of 168 bytes from this, 4 from +0xD78, 4 from +0x1018, 4 from +0x12B8, byte +0x1C34 = 0, then
@@ -1078,11 +1078,11 @@ GT_FUNCTION(0x0888B670u, func_0888B670, Word, (Game &game, Ptr<Object_0888B1F8> 
     return func_088936A4(game, pointer_cast<Object_088936A4>(member), frame.at(0));
 }
 
-GT_FUNCTION(0x0888B69Cu, func_0888B69C, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 a1)) {
+GT_FUNCTION(0x0888B69Cu, func_0888B69C, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 message_argument)) {
     GT_FRAME(0xB0u);
     {
         u32 slot = frame.at(0x0u);
-        put(game, slot + 8u, a1);
+        put(game, slot + 8u, message_argument);
         put(game, slot, 0x11u);
         return func_088936A4(game, pointer_cast<Object_088936A4>(self->f18), slot);
     }
@@ -1106,11 +1106,11 @@ GT_FUNCTION(0x0888B6C8u, func_0888B6C8, Word, (Game &game, Ptr<Object_0888B1F8> 
     return func_088936A4(game, pointer_cast<Object_088936A4>(self->f18), frame.at(0u));
 }
 
-GT_FUNCTION(0x0888B71Cu, func_0888B71C, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 a1)) {
+GT_FUNCTION(0x0888B71Cu, func_0888B71C, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 message_argument)) {
     GT_FRAME(0xB0u);
     {
         u32 slot = frame.at(0x0u);
-        put(game, slot + 8u, a1);
+        put(game, slot + 8u, message_argument);
         put(game, slot, 0x22u);
         return func_088936A4(game, pointer_cast<Object_088936A4>(self->f18), slot);
     }

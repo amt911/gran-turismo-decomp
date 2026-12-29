@@ -96,13 +96,13 @@ GT_FUNCTION(0x08932100u, func_08932100, DoubleWord, (Game &game, Ptr<Object_0883
     return pair(low, high);
 }
 
-// Interpolates a1..a2 at step t0 of a3 (a3 = count): a1 + (t0 - 1) * (a2 - a1) / (a3 - 1) signed; returns a1 when a3 < 2.
-GT_FUNCTION(0x089324F8u, func_089324F8, Word, (Game &, Ptr<Object_0892C9F0>, s32 first, u32 a2, s32 count, u32 a4)) {
+// Interpolates a1..a2 at step t0 of a3 (a3 = count): a1 + (t0 - 1) * (last - a1) / (a3 - 1) signed; returns a1 when a3 < 2.
+GT_FUNCTION(0x089324F8u, func_089324F8, Word, (Game &, Ptr<Object_0892C9F0>, s32 first, u32 last, s32 count, u32 step)) {
     if (count < 2) {
         return static_cast<u32>(first);
     }
-    const s32 index = signed_of(a4 - 1u);
-    const s32 span = signed_of(a2) - first;
+    const s32 index = signed_of(step - 1u);
+    const s32 span = signed_of(last) - first;
     const s32 scaled = static_cast<s32>(static_cast<s64>(index) * span);
     return static_cast<u32>(first) + static_cast<u32>(quotient(scaled, count - 1));
 }

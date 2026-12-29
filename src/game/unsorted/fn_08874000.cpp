@@ -699,10 +699,10 @@ GT_FUNCTION(0x088778A4u, func_088778A4, Void, (Game &game, Ptr<Object_088756F0> 
 // 0x08877CCC (a0 = an object): builds a value on the frame (0x08AB85F0 / 0x08AB856C), hands it to 0x08875584, hands the answer of 0x08875584
 // and the one of 0x0886AFA8 to 0x0887CB3C, then, unless the frame's first word minus 0xC is the sentinel 0x08D75298,
 // 0x08B60804 decides whether 0x08B93554 runs; v0 is the sentinel when the check is skipped.
-GT_FUNCTION(0x08877CCCu, func_08877CCC, Void, (Game &game, Ptr<Object_08877CCC> self, u32 entry_a1)) {
+GT_FUNCTION(0x08877CCCu, func_08877CCC, Void, (Game &game, Ptr<Object_08877CCC> self, u32 source_text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, scratch, 4u);
-    func_08AB85F0(game, &scratch, entry_a1);
+    func_08AB85F0(game, &scratch, source_text);
     const Ptr<u8> built = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&scratch));
     const u32 registered = func_08875584(game, self, built);
     const Ptr<Object_08877CCC_answer> answer = func_0886AFA8(game, self->f0);

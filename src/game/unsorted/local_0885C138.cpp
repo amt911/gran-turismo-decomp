@@ -18,9 +18,9 @@ u32 element_of(Runtime &rt, u32 holder, u32 index) {
 
 // --- 44-byte functions
 // 0x08805774: a call, then a tail call with (0x08D6950C, the word at 0x08D69524); v0 = 0x00090000 (a lui leftover).
-// 0x0885C138: v0 / v1 = the two words at +0x38 / +0x3C of element a1 (392 bytes each) of the table at **a0.
-GT_FUNCTION(0x0885C138u, RaceOperator_get_account_personal_id, DoubleWord, (Game &game, u32 a0, u32 a1)) {
-    const Ptr<Object_0885C138_element> element = element_of(game, a0, a1);
+// 0x0885C138: v0 / v1 = the two words at +0x38 / +0x3C of element index (392 bytes each) of the table at **table.
+GT_FUNCTION(0x0885C138u, RaceOperator_get_account_personal_id, DoubleWord, (Game &game, u32 table, u32 index)) {
+    const Ptr<Object_0885C138_element> element = element_of(game, table, index);
     return pair(element->f38, element->f3C);
 }
 

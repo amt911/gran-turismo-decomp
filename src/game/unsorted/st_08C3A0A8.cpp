@@ -29,9 +29,9 @@ using namespace structured;
 
 // Calls two member function pointers of self (+0x14/+0x18, then +0x1C/+0x20) starting at *holder (a2) to build a text, and
 // stores it in `text` (a1). t0 and `text` are the arguments of 0x08AA2920, whose result goes to the second member.
-GT_FUNCTION(0x08C3A0A8u, func_08C3A0A8, Word, (Game &game, Ptr<Object_08C3A0A8> self, u32 text, Ptr<Object_08C3A0A8_2> holder, u32, u32 a4)) {
+GT_FUNCTION(0x08C3A0A8u, func_08C3A0A8, Word, (Game &game, Ptr<Object_08C3A0A8> self, u32 text, Ptr<Object_08C3A0A8_2> holder, u32, u32 parameter_source)) {
     GT_FRAME(0x30u);
-    const u32 parameter = func_08AA2920(game, a4);
+    const u32 parameter = func_08AA2920(game, parameter_source);
 
     const u32 member = self->f18;
     const u32 object = holder->f0;
@@ -133,10 +133,10 @@ GT_FUNCTION(0x08C3C4E0u, func_08C3C4E0, Void, (Game &game, Ptr<u32> self, u32 ma
     *self = methods_08CD6350;
 }
 
-// Constructor of the object at a0 (vtable 0x08CD6708): the base constructor 0x08B24954 with a1, a size of 0x1000 and a2.
-GT_FUNCTION(0x08C3CC64u, func_08C3CC64, Void, (Game &game, Ptr<u32> self, u32 a1, u32 a2)) {
+// Constructor of the object at a0 (vtable 0x08CD6708): the base constructor 0x08B24954 with matrix, a size of 0x1000 and a2.
+GT_FUNCTION(0x08C3CC64u, func_08C3CC64, Void, (Game &game, Ptr<u32> self, u32 matrix, u32 a2)) {
     GT_FRAME(0x10u);
-    func_08B24954(game, pointer_cast<Object_08B24954>(self), a1, 0x1000u, a2);
+    func_08B24954(game, pointer_cast<Object_08B24954>(self), matrix, 0x1000u, a2);
     *self = methods_08CD6708;
 }
 

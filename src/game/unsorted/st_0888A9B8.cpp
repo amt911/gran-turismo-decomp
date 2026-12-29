@@ -215,9 +215,9 @@ GT_FUNCTION(0x0888EA68u, func_0888EA68, Void, (Game &game, Ptr<Object_0888EA68> 
 
 // Looks up item `item` of the record found for (object, key) and hands its id and car code to `target`; returns 1 on
 // success and 0 otherwise.
-GT_FUNCTION(0x08890330u, func_08890330, Void, (Game &game, u32 value, u32 a1, s32 item, Ptr<Object_08866510_4> target)) {
+GT_FUNCTION(0x08890330u, func_08890330, Void, (Game &game, u32 value, u32 record_key, s32 item, Ptr<Object_08866510_4> target)) {
     const u32 object = value;
-    const u32 key = a1;
+    const u32 key = record_key;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0881AFA0_1, selection, 0u);
     func_088A79AC(game, &selection, 0u);

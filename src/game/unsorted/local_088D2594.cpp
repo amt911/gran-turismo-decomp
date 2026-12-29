@@ -38,7 +38,7 @@ namespace {
 // function tail-jumps to 0x08B5DDFC. v0 = 0x08D70000 otherwise.
 void run_once_guard(Game &game) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 guard_word = 0u;
     constexpr u32 kFlag = &g_08D6E11C;
     bool tail = false;
     {
@@ -63,8 +63,8 @@ void run_once_guard(Game &game) {
                 }
             }
         }
-        kept_v1 = g_08D6E124;
-        tail = kept_v1 == 0u;
+        guard_word = g_08D6E124;
+        tail = guard_word == 0u;
     }
     if (tail) func_08B5DDFC(game);
 }
@@ -110,13 +110,13 @@ void sort_float_records(Game &game, u32 first, u32 last) {
     }
 }
 
-// 0x08C75EFC: copy-assigns the reference-counted string a1 to a0 (data pointers, representation 0xC before them, count at -4): a different
+// 0x08C75EFC: copy-assigns the reference-counted string source to a0 (data pointers, representation 0xC before them, count at -4): a different
 // representation that is unshareable (negative count) is cloned (0x08C74458), a shareable one gets a reference (0x08B6085C) unless it is the
 // empty representation at 0x08D77498; the old representation loses one (0x08B60804, freed by 0x08C74884 at zero or below). v0 = a0.
-u32 assign_string(Game &game, u32 self, u32 a1) {
+u32 assign_string(Game &game, u32 self, u32 source) {
     GT_FRAME(0x30u);
     u32 old_data = word(game, self);
-    const u32 other_data = word(game, a1);
+    const u32 other_data = word(game, source);
     if (old_data - 0xCu != other_data - 0xCu) {
         constexpr u32 kEmpty = &g_08D77498;
         u32 new_data = 0u;
@@ -363,37 +363,37 @@ struct HalfAngles {
     float s0, c0, s1, c1, s2, c2;
 };
 
-HalfAngles half_angles(Game &game, float f0, float second, float third, Frame &frame) {
+HalfAngles half_angles(Game &game, float angle, float second, float third, Frame &frame) {
     const float half = 0.5f;
-    const float next_f0 = f0 * half;
-    func_08B498AC(game, frame.at(0u), frame.at(4u), next_f0);
-    const float next_f0_2 = second * half;
-    func_08B498AC(game, frame.at(8u), frame.at(0xCu), next_f0_2);
-    const float next_f0_3 = third * half;
-    func_08B498AC(game, frame.at(0x10u), frame.at(0x14u), next_f0_3);
+    const float half_angle = angle * half;
+    func_08B498AC(game, frame.at(0u), frame.at(4u), half_angle);
+    const float half_second = second * half;
+    func_08B498AC(game, frame.at(8u), frame.at(0xCu), half_second);
+    const float half_third = third * half;
+    func_08B498AC(game, frame.at(0x10u), frame.at(0x14u), half_third);
     return {float_at(game, frame.at(0u)), float_at(game, frame.at(4u)), float_at(game, frame.at(8u)), float_at(game, frame.at(0xCu)),
             float_at(game, frame.at(0x10u)), float_at(game, frame.at(0x14u))};
 }
 
-void compose_angles_b(Game &game, u32 out, float f0_given, float f1_given, float f2_given) {
+void compose_angles_b(Game &game, u32 out, float angle_x, float angle_y, float angle_z) {
     Frame frame(game, 0x40u);
-    const HalfAngles h = half_angles(game, f0_given, f1_given, f2_given, frame);
-    const float f6 = h.s0 * h.c1;
-    const float f5 = h.c1 * h.c0;
-    const float f4 = h.s0 * h.s1;
-    const float f1 = h.c0 * h.s1;
-    const float f7 = h.c2 * f5;
-    const float f3 = h.c2 * f1;
-    const float f8 = f6 * h.s2;
-    const float f9 = h.s2 * f4;
-    const float f6b = f6 * h.c2;
-    const float f1b = f1 * h.s2;
-    const float f0 = h.c2 * f4;
-    const float f2 = h.s2 * f5;
-    put_float(game, out + 4u, f3 + f8);
-    put_float(game, out + 0xCu, f7 - f9);
-    put_float(game, out, f6b - f1b);
-    put_float(game, out + 8u, f0 + f2);
+    const HalfAngles h = half_angles(game, angle_x, angle_y, angle_z, frame);
+    const float sin_cos_xy = h.s0 * h.c1;
+    const float cos_cos_xy = h.c1 * h.c0;
+    const float sin_sin_xy = h.s0 * h.s1;
+    const float cos_sin_xy = h.c0 * h.s1;
+    const float cos_cos_cos = h.c2 * cos_cos_xy;
+    const float cos_sin_cos = h.c2 * cos_sin_xy;
+    const float sin_cos_sin = sin_cos_xy * h.s2;
+    const float sin_sin_sin = h.s2 * sin_sin_xy;
+    const float sin_cos_cos = sin_cos_xy * h.c2;
+    const float cos_sin_sin = cos_sin_xy * h.s2;
+    const float sin_sin_cos = h.c2 * sin_sin_xy;
+    const float cos_cos_sin = h.s2 * cos_cos_xy;
+    put_float(game, out + 4u, cos_sin_cos + sin_cos_sin);
+    put_float(game, out + 0xCu, cos_cos_cos - sin_sin_sin);
+    put_float(game, out, sin_cos_cos - cos_sin_sin);
+    put_float(game, out + 8u, sin_sin_cos + cos_cos_sin);
 }
 
 } // namespace
@@ -422,8 +422,8 @@ GT_FUNCTION(0x08B38938u, func_08B38938, Word, (Game &game, Ptr<Object_08B388FC> 
     return next_escaped_char(game, self);
 }
 
-GT_FUNCTION(0x08B4C94Cu, func_08B4C94C, Void, (Game &game, Ptr<Vector4> out, float f0_given, float f1_given, float f2_given)) {
-    compose_angles_b(game, out, f0_given, f1_given, f2_given);
+GT_FUNCTION(0x08B4C94Cu, func_08B4C94C, Void, (Game &game, Ptr<Vector4> out, float angle_x, float angle_y, float angle_z)) {
+    compose_angles_b(game, out, angle_x, angle_y, angle_z);
 }
 
 GT_FUNCTION(0x08B5DE48u, func_08B5DE48, Void, (Game &game)) {
@@ -434,8 +434,8 @@ GT_FUNCTION(0x08C3E8DCu, func_08C3E8DC, Void, (Game &game, Ptr<Object_08C3E8DC> 
     sort_float_records(game, first, last);
 }
 
-GT_FUNCTION(0x08C75EFCu, func_08C75EFC, Word, (Game &game, Ptr<Object_08C75EFC> self, Ptr<Object_08C75EFC_1> a1)) {
-    return assign_string(game, self, a1);
+GT_FUNCTION(0x08C75EFCu, func_08C75EFC, Word, (Game &game, Ptr<Object_08C75EFC> self, Ptr<Object_08C75EFC_1> source)) {
+    return assign_string(game, self, source);
 }
 
 } // namespace gt::game

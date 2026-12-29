@@ -79,7 +79,7 @@ GT_FUNCTION(0x08AB47A0u, func_08AB47A0, Word, (Game &game, Ptr<Object_08AB3D8C> 
 
 // object: if object and *object are set, calls the virtual slot +0x18 of *object with it and returns that call's result;
 // returns 0 when either is null.
-GT_FUNCTION(0x08ABBAE0u, func_08ABBAE0, Word, (Game &game, Ptr<Object_08ABBAE0> object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08ABBAE0u, func_08ABBAE0, Word, (Game &game, Ptr<Object_08ABBAE0> object, u32 name, u32 a2)) {
     GT_FRAME(0x10u);
     if (object == 0u) {
         return 0u;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08ABBAE0u, func_08ABBAE0, Word, (Game &game, Ptr<Object_08ABBAE0> 
     if (inner == 0u) {
         return 0u;
     }
-    return call_virtual(game, inner, 0x18u, {inner, a1, a2}).v0;
+    return call_virtual(game, inner, 0x18u, {inner, name, a2}).v0;
 }
 
 } // namespace gt::game

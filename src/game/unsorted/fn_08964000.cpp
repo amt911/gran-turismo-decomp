@@ -32,25 +32,25 @@ GT_FUNCTION(0x08964124u, func_08964124, Word, (Game &game, u32 initialise, u32 p
 }
 
 // func_089641DC(out, packed): the four bytes of `packed` as floats in [0, 1) (vuc2i into C000, vi2f 31), stored to out.
-GT_FUNCTION(0x089641DCu, func_089641DC, Void, (Game &game, u32 a0, u32 a1)) {
-    vfpu::move_to(game.ctx, a1, 0x01u);                  // mtv a1, S010
+GT_FUNCTION(0x089641DCu, func_089641DC, Void, (Game &game, u32 destination, u32 packed_colour)) {
+    vfpu::move_to(game.ctx, packed_colour, 0x01u);                  // mtv packed_colour, S010
     vfpu::unpack_ints(game.ctx, 0u, 0x00u, 0x01u, 1u);           // vuc2ifs.s C000, S010
     vfpu::int_to_float(game.ctx, 0x00u, 0x00u, 31u, 4u);         // vi2f.q C000, C000, 31
-    vfpu::store_quad(game.rt, game.ctx, 0x00u, a0);
+    vfpu::store_quad(game.rt, game.ctx, 0x00u, destination);
 }
 
-GT_FUNCTION(0x089641F4u, func_089641F4, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x089641F4u, func_089641F4, Word, (Game &game, u32 self, u32 packed_colour)) {
     GT_FRAME(0x10u);
-    func_089641DC(game, self, a1);
+    func_089641DC(game, self, packed_colour);
     return self;
 }
 
-GT_FUNCTION(0x0896421Cu, func_0896421C, Word, (Game &game, u32 self, u32 a1)) {
-    return func_089641F4(game, self, a1);
+GT_FUNCTION(0x0896421Cu, func_0896421C, Word, (Game &game, u32 self, u32 argument)) {
+    return func_089641F4(game, self, argument);
 }
 
-GT_FUNCTION(0x08964224u, func_08964224, Void, (Game &game, u32 self, u32 a1)) {
-    func_089641F4(game, self, a1);
+GT_FUNCTION(0x08964224u, func_08964224, Void, (Game &game, u32 self, u32 packed_colour)) {
+    func_089641F4(game, self, packed_colour);
 }
 
 GT_FUNCTION(0x0896428Cu, adhoc_init_1605C4_LoadKanjiFont, Void, (Game &)) {
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08964294u, adhoc_init_1605C4_UnloadKanjiFont, Void, (Game &)) {
 
 // func_0896432C / func_089643BC(this, mode, x): mode 0: func_08A87EEC(&local, the float at 0x08CDE764 / 0x08CDE760), the local assigned to
 // this and released; mode 1: that float = the float virtual +0x54 of the object *x (func_08A5BB7C(message) when null).
-GT_FUNCTION(0x0896432Cu, func_0896432C, Void, (Game &game, u32 self, u32 mode, Ptr<Object_0896432C_2> a2)) {
+GT_FUNCTION(0x0896432Cu, func_0896432C, Void, (Game &game, u32 self, u32 mode, Ptr<Object_0896432C_2> object_holder)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         (void)adhoc_new_float_object(game, frame.at(0u), g_08CDE764);
@@ -71,13 +71,13 @@ GT_FUNCTION(0x0896432Cu, func_0896432C, Void, (Game &game, u32 self, u32 mode, P
             (void)gt_core_holder_destroy(game, source);
         }
     } else if (mode == 1u) {
-        const u32 object = a2->f0;
+        const u32 object = object_holder->f0;
         if (object == 0u) (void)gt_core_null_object_check(game);
         gt::bits(g_08CDE764) = std::bit_cast<u32>(call_slot(game, object, 84u, {object}).f0);
     }
 }
 
-GT_FUNCTION(0x089643BCu, func_089643BC, Void, (Game &game, u32 self, u32 mode, Ptr<Object_089643BC_2> a2)) {
+GT_FUNCTION(0x089643BCu, func_089643BC, Void, (Game &game, u32 self, u32 mode, Ptr<Object_089643BC_2> object_holder)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         (void)adhoc_new_float_object(game, frame.at(0u), g_08CDE760);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x089643BCu, func_089643BC, Void, (Game &game, u32 self, u32 mode, P
             (void)gt_core_holder_destroy(game, source);
         }
     } else if (mode == 1u) {
-        const u32 object = a2->f0;
+        const u32 object = object_holder->f0;
         if (object == 0u) (void)gt_core_null_object_check(game);
         gt::bits(g_08CDE760) = std::bit_cast<u32>(call_slot(game, object, 84u, {object}).f0);
     }
@@ -470,8 +470,8 @@ GT_FUNCTION(0x08965ED4u, func_08965ED4, Word, (Game &game, Ptr<Object_08965ED4> 
 }
 
 // func_08966040(this, mode): bits 21-22 of the flags at +0xE0 (the field func_08965BD4 reads).
-GT_FUNCTION(0x08966040u, func_08966040, Void, (Game &game, Ptr<Object_08966040> self, u32 a1)) {
-    const u32 flags = (self->fE0 & ~0x00600000u) | ((a1 & 3u) << 21);
+GT_FUNCTION(0x08966040u, func_08966040, Void, (Game &game, Ptr<Object_08966040> self, u32 mode)) {
+    const u32 flags = (self->fE0 & ~0x00600000u) | ((mode & 3u) << 21);
     self->fE0 = flags;
 }
 
@@ -636,8 +636,8 @@ GT_FUNCTION(0x08966818u, func_08966818, Void, (Game &game, Ptr<Object_08808D54> 
 
 // func_08966878(this, flag): when func_08966174(this) allows, bit 0 of the word +0x30 of the object +0x80 takes the
 // byte flag (compared whole with the old bit) and, if it changed, bit 2 of +0xE4 is set.
-GT_FUNCTION(0x08966878u, func_08966878, Void, (Game &game, Ptr<Object_08966878> self, u32 a1)) {
-    const u32 flag = a1 & 255u;
+GT_FUNCTION(0x08966878u, func_08966878, Void, (Game &game, Ptr<Object_08966878> self, u32 enabled)) {
+    const u32 flag = enabled & 255u;
     GT_FRAME(0x10u);
     if (func_08966174(game, pointer_cast<Object_08965BE0>(self)) == 0u) return;
     const Ptr<Object_08966878_object> object = self->f80;
@@ -720,40 +720,40 @@ GT_FUNCTION(0x08966DA4u, func_08966DA4, Void, (Game &game, Ptr<Object_08966DA4> 
     }
 }
 
-GT_FUNCTION(0x08966ED0u, func_08966ED0, Word, (Game &game, Ptr<Object_08965BE0> a0)) {
+GT_FUNCTION(0x08966ED0u, func_08966ED0, Word, (Game &game, Ptr<Object_08965BE0> object)) {
     GT_FRAME(0x10u);
     {
-        const Ptr<Object_08965BE0> self = a0;
+        const Ptr<Object_08965BE0> self = object;
         s32 value = 0;
         if (func_08966174(game, self) != 0u) value = static_cast<s16>(self->f80->f28);
         return static_cast<u32>(value);
     }
 }
 
-GT_FUNCTION(0x08966F08u, func_08966F08, Word, (Game &game, Ptr<Object_08965BE0> a0)) {
+GT_FUNCTION(0x08966F08u, func_08966F08, Word, (Game &game, Ptr<Object_08965BE0> object)) {
     GT_FRAME(0x10u);
     {
-        const Ptr<Object_08965BE0> self = a0;
+        const Ptr<Object_08965BE0> self = object;
         s32 value = 0;
         if (func_08966174(game, self) != 0u) value = static_cast<s16>(self->f80->f2A);
         return static_cast<u32>(value);
     }
 }
 
-GT_FUNCTION(0x08966F40u, func_08966F40, Word, (Game &game, Ptr<Object_08965BE0> a0)) {
+GT_FUNCTION(0x08966F40u, func_08966F40, Word, (Game &game, Ptr<Object_08965BE0> object)) {
     GT_FRAME(0x10u);
     {
-        const Ptr<Object_08965BE0> self = a0;
+        const Ptr<Object_08965BE0> self = object;
         s32 value = 0;
         if (func_08966174(game, self) != 0u) value = static_cast<s16>(self->f80->f2C);
         return static_cast<u32>(value);
     }
 }
 
-GT_FUNCTION(0x08966F78u, func_08966F78, Word, (Game &game, Ptr<Object_08965BE0> a0)) {
+GT_FUNCTION(0x08966F78u, func_08966F78, Word, (Game &game, Ptr<Object_08965BE0> object)) {
     GT_FRAME(0x10u);
     {
-        const Ptr<Object_08965BE0> self = a0;
+        const Ptr<Object_08965BE0> self = object;
         s32 value = 0;
         if (func_08966174(game, self) != 0u) value = static_cast<s16>(self->f80->f2E);
         return static_cast<u32>(value);
@@ -911,15 +911,15 @@ GT_FUNCTION(0x089673F4u, func_089673F4, Word, (Game &game, Ptr<Object_089673F4> 
     return (flags >> 4) & 1u;
 }
 
-// True when a1 selects any of bits 4..7 at +0xE0.
-GT_FUNCTION(0x0896740Cu, func_0896740C, Word, (Game &game, Ptr<Object_0896740C> self, u32 a1)) {
+// True when mask selects any of bits 4..7 at +0xE0.
+GT_FUNCTION(0x0896740Cu, func_0896740C, Word, (Game &game, Ptr<Object_0896740C> self, u32 mask)) {
     const u32 field = (self->fE0 >> 4u) & 0xFu;
-    return (field & a1) != 0u ? 1u : 0u;
+    return (field & mask) != 0u ? 1u : 0u;
 }
 
 // Sets or clears bits of the 4-bit field at bit 4 of +0xE0.
-GT_FUNCTION(0x08967420u, func_08967420, Word, (Game &game, Ptr<Object_08967420> self, u32 bits, u32 a2)) {
-    const bool set = (a2 & 0xFFu) != 0u;
+GT_FUNCTION(0x08967420u, func_08967420, Word, (Game &game, Ptr<Object_08967420> self, u32 bits, u32 enable)) {
+    const bool set = (enable & 0xFFu) != 0u;
     const u32 flags = self->fE0;
     u32 field = (flags >> 4) & 0xFu;
     field = set ? (field | bits) : (field & ~bits);
@@ -928,15 +928,15 @@ GT_FUNCTION(0x08967420u, func_08967420, Word, (Game &game, Ptr<Object_08967420> 
     return result;
 }
 
-// True when a1 selects any of bits 8..11 at +0xE0.
-GT_FUNCTION(0x0896745Cu, func_0896745C, Word, (Game &game, Ptr<Object_0896745C> self, u32 a1)) {
+// True when mask selects any of bits 8..11 at +0xE0.
+GT_FUNCTION(0x0896745Cu, func_0896745C, Word, (Game &game, Ptr<Object_0896745C> self, u32 mask)) {
     const u32 field = (self->fE0 >> 8u) & 0xFu;
-    return (field & a1) != 0u ? 1u : 0u;
+    return (field & mask) != 0u ? 1u : 0u;
 }
 
 // Sets or clears bits of the 4-bit field at bit 8 of +0xE0.
-GT_FUNCTION(0x08967470u, func_08967470, Word, (Game &game, Ptr<Object_08967470> self, u32 bits, u32 a2)) {
-    const bool set = (a2 & 0xFFu) != 0u;
+GT_FUNCTION(0x08967470u, func_08967470, Word, (Game &game, Ptr<Object_08967470> self, u32 bits, u32 enable)) {
+    const bool set = (enable & 0xFFu) != 0u;
     const u32 flags = self->fE0;
     u32 field = (flags >> 8) & 0xFu;
     field = set ? (field | bits) : (field & ~bits);

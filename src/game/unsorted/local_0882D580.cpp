@@ -101,11 +101,11 @@ void copy_record_void(Game &game, u32 destination, u32 source) {
     put16(game, destination + 0x4BCu, static_cast<u16>(third));
 }
 
-// Constructor (a0 = the object, a1 & 0xFF = whether a block is allocated): base constructor 0x088EE6C0, vtable 0x08CC38B8, a table of
+// Constructor (a0 = the object, allocate_block & 0xFF = whether a block is allocated): base constructor 0x088EE6C0, vtable 0x08CC38B8, a table of
 // -1 / 0 fields from +0x558, a handle from 0x08B0979C (a 4-byte block from 0x08B0A458 into +0x538 when asked; 0x08B0980C into +0xA8)
 // and four (-1, 0) pairs at +0x598 / +0x5A8. Returns (v0) 4.
-void construct_slot_object(Game &game, u32 object, u32 a1) {
-    const bool allocate = (a1 & 0xFFu) != 0u;
+void construct_slot_object(Game &game, u32 object, u32 allocate_block) {
+    const bool allocate = (allocate_block & 0xFFu) != 0u;
     GT_FRAME(0x10u);
     func_088EE6C0(game, object);
     put(game, object, methods_08CC38B8);
@@ -133,15 +133,15 @@ void construct_slot_object(Game &game, u32 object, u32 a1) {
 // and releases both slots (0x08A5B9EC, then the string reference).
 void bind_member_pair(Game &game, u32 out, u32 kind, u32 holder, u32 build) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 member_methods = 0u;
     Frame frame(game, 0x30u);
     const u32 build_slot = frame.at(4u);
     const u32 string_slot = frame.at(8u);
     if (kind != 2u) return;
     const u32 member = word(game, holder);
     if (member == 0u) gt_core_null_object_check(game);
-    kept_v1 = word(game, member);
-    answer = word(game, kept_v1 + 0xCu);
+    member_methods = word(game, member);
+    answer = word(game, member_methods + 0xCu);
     call_pointer(game, answer, {string_slot, member});
     call_address(game, build, {build_slot, string_slot, holder + 4u});
     if (out != build_slot) gt_core_holder_reset(game, out, word(game, build_slot));
@@ -176,7 +176,7 @@ void apply_two_member_values(Game &game, u32 argument_value, u32 count, u32 hold
 u32 checked_property(Game &game, u32 argument_value, u32 mode, u32 holder) {
     u32 result = 0u;
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 member_methods = 0u;
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, slot, 4u);
@@ -189,8 +189,8 @@ u32 checked_property(Game &game, u32 argument_value, u32 mode, u32 holder) {
     if (mode != 1u) return 1u;
     const u32 member = word(game, holder);
     if (member == 0u) gt_core_null_object_check(game);
-    kept_v1 = word(game, member);
-    answer = word(game, kept_v1 + 0xD4u);
+    member_methods = word(game, member);
+    answer = word(game, member_methods + 0xD4u);
     if ((result = call_pointer(game, answer, {member}).v0) == 0u) return result;
     GT_LOCAL(u32, slot, 0u);
     func_08A93C88(game, address_of(slot), argument_value);
@@ -205,7 +205,7 @@ u32 checked_property(Game &game, u32 argument_value, u32 mode, u32 holder) {
 // string into the slot at sp + 8, hands the converted value and the string to `apply` and drops the string reference.
 void apply_member_text(Game &game, u32 source, u32 count, u32 holder, u32 apply) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 member_methods = 0u;
     Frame frame(game, 0x20u);
     const u32 slot = frame.at(4u);
     const u32 text_slot = frame.at(8u);
@@ -218,8 +218,8 @@ void apply_member_text(Game &game, u32 source, u32 count, u32 holder, u32 apply)
     const u32 converted = func_0885E710(game, value);
     const u32 member = word(game, holder);
     if (member == 0u) gt_core_null_object_check(game);
-    kept_v1 = word(game, member);
-    answer = word(game, kept_v1 + 0xCu);
+    member_methods = word(game, member);
+    answer = word(game, member_methods + 0xCu);
     call_pointer(game, answer, {text_slot, member});
     call_address(game, apply, {converted, word(game, text_slot)});
     drop_string_reference(game, frame, word(game, text_slot));
@@ -296,12 +296,12 @@ GT_FUNCTION(0x088A5660u, func_088A5660, Void, (Game &game, Ptr<Object_088A5450> 
     copy_record_void(game, destination, source);
 }
 
-GT_FUNCTION(0x088EAFA8u, func_088EAFA8, Void, (Game &game, Ptr<Object_088EAA34> object, u32 a1)) {
-    construct_slot_object(game, object, a1);
+GT_FUNCTION(0x088EAFA8u, func_088EAFA8, Void, (Game &game, Ptr<Object_088EAA34> object, u32 allocate_block)) {
+    construct_slot_object(game, object, allocate_block);
 }
 
-GT_FUNCTION(0x088EB088u, func_088EB088, Void, (Game &game, Ptr<Object_088EB088> object, u32 a1)) {
-    construct_slot_object(game, object, a1);
+GT_FUNCTION(0x088EB088u, func_088EB088, Void, (Game &game, Ptr<Object_088EB088> object, u32 allocate_block)) {
+    construct_slot_object(game, object, allocate_block);
 }
 
 GT_FUNCTION(0x08A93E5Cu, adhoc_init_290338_open, Word, (Game &game, u32, u32 argument_value, u32 mode, u32 holder)) {

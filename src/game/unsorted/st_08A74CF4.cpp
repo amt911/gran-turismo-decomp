@@ -106,8 +106,8 @@ GT_FUNCTION(0x08A78B84u, func_08A78B84, Word, (Game &game, u32 out, Ptr<Object_0
 
 // Wraps the object at *object_slot (asserted non-null) through 0x08A77444(&temp, object) into `destination` unless
 // destination is the temp slot, then destroys the temp. Arguments: destination, object_slot.
-GT_FUNCTION(0x08A78D20u, Object_getDeepCopy, Word, (Game &game, u32 destination, Ptr<Object_08A78D20_1> a1)) {
-    const u32 object = a1->f0;
+GT_FUNCTION(0x08A78D20u, Object_getDeepCopy, Word, (Game &game, u32 destination, Ptr<Object_08A78D20_1> object_slot)) {
+    const u32 object = object_slot->f0;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});

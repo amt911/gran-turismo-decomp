@@ -24,10 +24,10 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 
 } // namespace
 
-GT_FUNCTION(0x089F2CB8u, MFrameImageFace_getTRImagePath, Word, (Game &game, u32 a0, u32)) {
+GT_FUNCTION(0x089F2CB8u, MFrameImageFace_getTRImagePath, Word, (Game &game, u32 destination, u32)) {
     GT_FRAME(0x20u);
     {
-        const u32 out = a0;
+        const u32 out = destination;
         const u32 object = produce(game, 0x089F2518u, frame.at(4u), text_08CA8158);
         const u32 value = func_089F1754(game, object);
         func_08A6D2D4(game, frame.at(0u), value);
@@ -43,10 +43,10 @@ GT_FUNCTION(0x089F2CB8u, MFrameImageFace_getTRImagePath, Word, (Game &game, u32 
     }
 }
 
-GT_FUNCTION(0x089F2D40u, MFrameImageFace_getBLImagePath, Word, (Game &game, u32 a0, u32)) {
+GT_FUNCTION(0x089F2D40u, MFrameImageFace_getBLImagePath, Word, (Game &game, u32 destination, u32)) {
     GT_FRAME(0x20u);
     {
-        const u32 out = a0;
+        const u32 out = destination;
         const u32 object = produce(game, 0x089F2518u, frame.at(4u), text_08CA8158);
         const u32 value = func_089F175C(game, object);
         func_08A6D2D4(game, frame.at(0u), value);
@@ -62,10 +62,10 @@ GT_FUNCTION(0x089F2D40u, MFrameImageFace_getBLImagePath, Word, (Game &game, u32 
     }
 }
 
-GT_FUNCTION(0x08A396A4u, MProgress_getRemainSecond, Word, (Game &game, u32 a0, u32)) {
+GT_FUNCTION(0x08A396A4u, MProgress_getRemainSecond, Word, (Game &game, u32 result_holder, u32)) {
     GT_FRAME(0x20u);
     {
-        const u32 out = a0;
+        const u32 out = result_holder;
         const Ptr<Object_08A38B2C> object = produce(game, 0x08A391F0u, frame.at(0u), text_08CAD378);
         const u32 value = func_08A38B2C(game, object);
         adhoc_new_integer_object(game, frame.at(4u), value);
@@ -81,10 +81,10 @@ GT_FUNCTION(0x08A396A4u, MProgress_getRemainSecond, Word, (Game &game, u32 a0, u
     }
 }
 
-GT_FUNCTION(0x08A3AFC8u, func_08A3AFC8, Word, (Game &game, u32 a0, u32)) {
+GT_FUNCTION(0x08A3AFC8u, func_08A3AFC8, Word, (Game &game, u32 destination, u32)) {
     GT_FRAME(0x20u);
     {
-        const u32 out = a0;
+        const u32 out = destination;
         const Ptr<Object_08A3A310> object = produce(game, 0x08A3A9D0u, frame.at(0u), text_08CAD544);
         const float value = func_08A3A320(game, object);
         adhoc_new_float_object(game, frame.at(4u), value);
@@ -100,10 +100,10 @@ GT_FUNCTION(0x08A3AFC8u, func_08A3AFC8, Word, (Game &game, u32 a0, u32)) {
     }
 }
 
-GT_FUNCTION(0x08A3B050u, func_08A3B050, Word, (Game &game, u32 a0, u32)) {
+GT_FUNCTION(0x08A3B050u, func_08A3B050, Word, (Game &game, u32 destination_holder, u32)) {
     GT_FRAME(0x20u);
     {
-        const u32 out = a0;
+        const u32 out = destination_holder;
         const Ptr<Object_08A3A310> object = produce(game, 0x08A3A9D0u, frame.at(0u), text_08CAD544);
         const u32 value = func_08A3A318(game, object);
         adhoc_new_integer_object(game, frame.at(4u), value);

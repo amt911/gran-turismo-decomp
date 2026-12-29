@@ -109,12 +109,12 @@ GT_FUNCTION(0x089513D8u, func_089513D8, Void, (Game &game)) {
     } while (source_a != end);
 }
 
-// Three parameters of entry a1 of the byte tables at a0 + 0x1C8..0x1E4 (a car's settings): *a3 = 5 * byte +0x1C8
+// Three parameters of entry entry_index of the byte tables at table_base + 0x1C8..0x1E4 (a car's settings): *a3 = 5 * byte +0x1C8
 // thousandths (10 when 0), times the percentage byte +0x1E4 when it is neither 0 nor 100; *t0 = that * byte +0x1CC * 0.05,
 // less half the signed byte +0x1E2 in units of 0.0254 when it is not 0 (bounded so the sum keeps 0.0254, and the result
 // at least 0.0127); *a2, returned, = byte +0x1CA * 0.0254 * 0.05 plus *t0 before that adjustment.
-GT_FUNCTION(0x089514A4u, func_089514A4, Void, (Game &game, Ptr<Object_0893C2C0> a0, u32 a1, Ptr<float> total_out, Ptr<float> base_out, Ptr<float> part_out)) {
-    const Ptr<Object_089514A4_entry> entry = a1 + a0;
+GT_FUNCTION(0x089514A4u, func_089514A4, Void, (Game &game, Ptr<Object_0893C2C0> table_base, u32 entry_index, Ptr<float> total_out, Ptr<float> base_out, Ptr<float> part_out)) {
+    const Ptr<Object_089514A4_entry> entry = entry_index + table_base;
     const float inch = std::bit_cast<float>(0x3CD013A9u), twentieth = std::bit_cast<float>(0x3D4CCCCDu);
     const u32 steps = entry->f1C8 * 5u;
     const float units = steps == 0u ? 10.0f : static_cast<float>(static_cast<s32>(steps));
@@ -139,8 +139,8 @@ GT_FUNCTION(0x089514A4u, func_089514A4, Void, (Game &game, Ptr<Object_0893C2C0> 
 }
 
 // Templates of their families (the members are the batch 150 rows below).
-GT_FUNCTION(0x089518F4u, func_089518F4, Void, (Game &game, Ptr<u16> a0, u32 value)) {
-    *a0 = static_cast<u16>(value);
+GT_FUNCTION(0x089518F4u, func_089518F4, Void, (Game &game, Ptr<u16> destination, u32 value)) {
+    *destination = static_cast<u16>(value);
 }
 
 // Batch 150 rows (tools.family_rows).

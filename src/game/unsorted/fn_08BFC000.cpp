@@ -624,9 +624,9 @@ GT_FUNCTION(0x08BFE67Cu, func_08BFE67C, Word, (Game &game, Ptr<Object_08BFE67C> 
     return (flags >> 2u) & 0x1u;
 }
 
-// Sets flag bit 2 of the word at +0x60 from a1.
-GT_FUNCTION(0x08BFE688u, func_08BFE688, Word, (Game &game, Ptr<Object_08BFE688> self, u32 a1)) {
-    const u32 flags = (self->f60 & ~(1u << 2u)) | ((a1 & 1u) << 2u);
+// Sets flag bit 2 of the word at +0x60 from enabled.
+GT_FUNCTION(0x08BFE688u, func_08BFE688, Word, (Game &game, Ptr<Object_08BFE688> self, u32 enabled)) {
+    const u32 flags = (self->f60 & ~(1u << 2u)) | ((enabled & 1u) << 2u);
     self->f60 = flags;
     return flags;
 }
@@ -636,8 +636,8 @@ GT_FUNCTION(0x08BFE69Cu, func_08BFE69C, Word, (Game &game, Ptr<Object_08BFE69C> 
 }
 
 // func_08BF59D0 with other constants:
-GT_FUNCTION(0x08BFE6A8u, func_08BFE6A8, Word, (Game &game, Ptr<Object_08BFE6A8> self, u32 a1)) {
-    const u32 flags = (self->f60 & ~(1u << 3u)) | ((a1 & 1u) << 3u);
+GT_FUNCTION(0x08BFE6A8u, func_08BFE6A8, Word, (Game &game, Ptr<Object_08BFE6A8> self, u32 enabled)) {
+    const u32 flags = (self->f60 & ~(1u << 3u)) | ((enabled & 1u) << 3u);
     self->f60 = flags;
     return flags;
 }
@@ -836,13 +836,13 @@ GT_FUNCTION(0x08BFFAF4u, func_08BFFAF4, Word, (Game &game, u32 part, u32 first, 
 }
 
 // Passes two words, copied to the stack, to the worker.
-GT_FUNCTION(0x08BFFBCCu, func_08BFFBCC, Void, (Game &game, u32 a0, u32 source, u32 count, u32 argument)) {
+GT_FUNCTION(0x08BFFBCCu, func_08BFFBCC, Void, (Game &game, u32 destination, u32 source, u32 count, u32 argument)) {
     const u32 second_word = g_08C8CAF0;
     const u32 first_word = method_08C8CAEC[0u];
     GT_FRAME(0x20u);
     put(game, frame.at(0x4u), second_word);
     put(game, frame.at(0x0u), first_word);
-    func_08BFFAFC(game, a0, source, count, argument, frame.at(0x0u));
+    func_08BFFAFC(game, destination, source, count, argument, frame.at(0x0u));
 }
 
 GT_FUNCTION(0x08BFFC00u, func_08BFFC00, Word, (Game &game, u32 self)) {
@@ -854,13 +854,13 @@ GT_FUNCTION(0x08BFFC08u, func_08BFFC08, Void, (Game &game, u32 self)) {
 }
 
 // func_08BFFBCC with other constants:
-GT_FUNCTION(0x08BFFCB0u, func_08BFFCB0, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08BFFCB0u, func_08BFFCB0, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8CB08;
     const u32 first = method_08C8CB04[0u];
     GT_FRAME(0x20u);
     put(game, frame.at(0x4u), second);
     put(game, frame.at(0x0u), first);
-    return func_08BFFC10(game, destination, a1, 0u, 0u, frame.at(0x0u));
+    return func_08BFFC10(game, destination, source, 0u, 0u, frame.at(0x0u));
 }
 
 GT_FUNCTION(0x08BFFCE4u, func_08BFFCE4, Word, (Game &game)) {

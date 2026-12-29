@@ -87,10 +87,10 @@ GT_FUNCTION(0x0881D2ECu, MCarCollection_setFlg, Word, (Game &game, u32 destinati
 
 // func_0881DCA8(this) — like car_collection::MCarCollection_getMyAllCarCount (0x0881D7F0): a holder made by func_0881BD98 (func_08A5BB7C(message) when null), v = func_0881B068(object),
 // released; a local from func_0881DB64(&local, v) assigned to this and released.
-GT_FUNCTION(0x0881DCA8u, MCarCollection_getNewlyGainedCars, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x0881DCA8u, MCarCollection_getNewlyGainedCars, Void, (Game &game, u32 self, u32 receiver)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
-    (void)func_0881BD98(game, &local_4, a1);
+    (void)func_0881BD98(game, &local_4, receiver);
     const Ptr<Object_0881B068> object = local_4;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const Ptr<Object_0881ACB0> value = func_0881B068(game, object);
@@ -330,12 +330,12 @@ GT_FUNCTION(0x0881F8A8u, MCarCollection_getListupCount, Word, (Game &game, u32 t
     }
 }
 
-GT_FUNCTION(0x0881FAF8u, func_0881FAF8, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x0881FAF8u, func_0881FAF8, Void, (Game &game, u32 count)) {
     GT_FRAME(0x10u);
-    const u32 answer = a0;
-    const u32 next_a0 = a0 << 4;
+    const u32 answer = count;
+    const u32 byte_size = count << 4;
     g_08CE2AD0 = answer;
-    const u32 answer_2 = static_cast<u32>(func_08B6461C(game, next_a0));
+    const u32 answer_2 = static_cast<u32>(func_08B6461C(game, byte_size));
     g_08CE2ACC = answer_2;
 }
 

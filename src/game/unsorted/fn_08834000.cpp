@@ -33,10 +33,10 @@ using namespace structured;
 
 // 0x08834104 (a0 = output, count = selector, a3 = pointer to the source object): resolves an object, feeds the source's
 // virtual slot 0x3C (or zero for selector <= 0) through 0x0885E22C and builds the output with 0x08A97A6C.
-GT_FUNCTION(0x08834104u, MOrganizer_getDrivingLineDispFlag, Void, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_08834104_3> source)) {
+GT_FUNCTION(0x08834104u, MOrganizer_getDrivingLineDispFlag, Void, (Game &game, u32 out, u32 receiver, u32 count, Ptr<Object_08834104_3> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], sp, 0u);
-    func_088297A8(game, &sp[1], a1);
+    func_088297A8(game, &sp[1], receiver);
     const Ptr<Object_0881B068> object = sp[1];
     if (object == 0u) gt_core_null_object_check(game);
     const u32 first = func_088294D0(game, object);
@@ -105,8 +105,8 @@ GT_FUNCTION(0x08835150u, func_08835150, Word, (Game &game, Ptr<Object_088350E4> 
 }
 
 // Stores the inverted flag at +0x81.
-GT_FUNCTION(0x0883515Cu, func_0883515C, Void, (Game &game, Ptr<Object_088350E4> self, u32 a1)) {
-    put8(game, self + 0x81u, static_cast<u8>(a1 ^ 0x1u));
+GT_FUNCTION(0x0883515Cu, func_0883515C, Void, (Game &game, Ptr<Object_088350E4> self, u32 visible)) {
+    put8(game, self + 0x81u, static_cast<u8>(visible ^ 0x1u));
 }
 
 GT_FUNCTION(0x088351BCu, func_088351BC, Word, (Game &game, u32 phase, u32 priority)) {

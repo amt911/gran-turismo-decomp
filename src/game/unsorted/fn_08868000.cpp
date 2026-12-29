@@ -86,29 +86,29 @@ GT_FUNCTION(0x08869C60u, func_08869C60, Word, (Game &game, Ptr<Object_08869C60> 
     return func_0886B42C(game, address_of(self->f4->f4238));
 }
 
-// 0x08C76328 (self = base, a1 = from, a2 = to, a3 = object): a3 = *a3, t0 = word(a3 - 0xC),
-// a2 = a2 - a1 and a1 = a1 - *self (the subtraction sits in the `j`'s delay slot), then 0x08C75FF8.
-// 0x08869CCC (self = holder, a1 = value): store a1 at +0 of the object the word at self+4 points to, then
+// 0x08C76328 (self = base, new_value = from, a2 = to, a3 = object): a3 = *a3, t0 = word(a3 - 0xC),
+// a2 = a2 - new_value and new_value = new_value - *self (the subtraction sits in the `j`'s delay slot), then 0x08C75FF8.
+// 0x08869CCC (self = holder, new_value = value): store new_value at +0 of the object the word at self+4 points to, then
 // 0x0886C12C(object + 0x4238, 0, the stored word); v0 = that object.
-GT_FUNCTION(0x08869CCCu, func_08869CCC, Void, (Game &game, Ptr<Object_08869CCC> self, Ptr<Object_08869CCC_1> a1)) {
+GT_FUNCTION(0x08869CCCu, func_08869CCC, Void, (Game &game, Ptr<Object_08869CCC> self, Ptr<Object_08869CCC_1> new_value)) {
     const Ptr<Object_08869CCC_object> object = self->f4;  // lw v0, 4(self)
-    object->f0 = a1;                    // sw a1, 0(v0)
+    object->f0 = new_value;                    // sw new_value, 0(v0)
     // lw self, 4(self) runs after the store, so the holder's +4 is read again: the store may alias it.
     const Ptr<Object_08869CCC_object> target = self->f4;
     const Ptr<Object_08869CCC_1> value = target->f0;  // lw a2, 0(self): reads back what was just stored
     func_0886C12C(game, address_of(target->f4238), 0u, value);
 }
 
-// 0x08C76328 (self = base, a1 = from, a2 = to, a3 = object): a3 = *a3, t0 = word(a3 - 0xC),
-// a2 = a2 - a1 and a1 = a1 - *self (the subtraction sits in the `j`'s delay slot), then 0x08C75FF8.
-// 0x08869CCC (self = holder, a1 = value): store a1 at +0 of the object the word at self+4 points to, then
+// 0x08C76328 (self = base, new_value = from, a2 = to, a3 = object): a3 = *a3, t0 = word(a3 - 0xC),
+// a2 = a2 - new_value and new_value = new_value - *self (the subtraction sits in the `j`'s delay slot), then 0x08C75FF8.
+// 0x08869CCC (self = holder, new_value = value): store new_value at +0 of the object the word at self+4 points to, then
 // 0x0886C12C(object + 0x4238, 0, the stored word); v0 = that object.
-// 0x08869CE8: the same with the store and the value at +4 of that object and a1 = 1. The asm reloads
+// 0x08869CE8: the same with the store and the value at +4 of that object and new_value = 1. The asm reloads
 // self from the holder (`lw self, 4(self)` after the store, in the same order), so when the store lands on
 // the holder's own +4 word the callee gets the stored value's object, not the first one.
-GT_FUNCTION(0x08869CE8u, func_08869CE8, Void, (Game &game, Ptr<Object_08869CCC> self, Ptr<Object_08869CCC_1> a1)) {
+GT_FUNCTION(0x08869CE8u, func_08869CE8, Void, (Game &game, Ptr<Object_08869CCC> self, Ptr<Object_08869CCC_1> new_value)) {
     const Ptr<Object_08869CCC_object> first = self->f4;
-    first->f4 = a1;
+    first->f4 = new_value;
     const Ptr<Object_08869CCC_object> object = self->f4;  // reloaded after the store, as the asm does
     const Ptr<Object_08869CCC_1> value = object->f4;
     func_0886C12C(game, address_of(object->f4238), 1u, value);
@@ -849,11 +849,11 @@ GT_FUNCTION(0x0886B598u, func_0886B598, Float, (Game &game, Ptr<Object_0886B598>
     return self->f4->f144;
 }
 
-// 0x089C6760: the frame base goes in a3 (addu in the jal delay slot); v0 = func_089C6610(self, a1, a2, sp).
+// 0x089C6760: the frame base goes in a3 (addu in the jal delay slot); v0 = func_089C6610(self, key, a2, sp).
 // 0x0886B6D0 (self = object): v0 = the word at +0 of func_08B1FE38(the word at +4).
-GT_FUNCTION(0x0886B6D0u, func_0886B6D0, Word, (Game &game, Ptr<Object_0886B6D0> self, u32 a1)) {
+GT_FUNCTION(0x0886B6D0u, func_0886B6D0, Word, (Game &game, Ptr<Object_0886B6D0> self, u32 key)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0886B6D0_found> found = func_08B1FE38(game, self->f4, a1);
+    const Ptr<Object_0886B6D0_found> found = func_08B1FE38(game, self->f4, key);
     return found->f0;
 }
 

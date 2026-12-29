@@ -271,8 +271,8 @@ GT_FUNCTION(0x08BF0B50u, func_08BF0B50, Word, (Game &game, Ptr<Object_08BF0B50> 
 }
 
 // func_0899D5C0 with other constants:
-GT_FUNCTION(0x08BF0B5Cu, func_08BF0B5C, Word, (Game &game, Ptr<Object_08BF0B5C> self, u32 a1)) {
-    const u32 bit = a1 & 1u;
+GT_FUNCTION(0x08BF0B5Cu, func_08BF0B5C, Word, (Game &game, Ptr<Object_08BF0B5C> self, u32 flag)) {
+    const u32 bit = flag & 1u;
     const u32 value = (self->f12C & ~(1u << 0)) | (bit << 0);
     self->f12C = value;
     return value;
@@ -415,10 +415,10 @@ GT_FUNCTION(0x08BF0C9Cu, func_08BF0C9C, Void, (Game &game, Ptr<Object_08BF0C9C> 
 GT_FUNCTION(0x08BF0DA0u, func_08BF0DA0, Void, (Game &game, Ptr<Object_08BF0DA0> dest, Ptr<Object_08BF0C9C_1> last, Ptr<Object_08BF0DA0_2> source)) {
     if (last != dest) {
         do {
-            const float kept_f0 = source->f0;
-            bits(dest->f0) = bits_of(kept_f0);
-            const float kept_f1 = source->f4;
-            bits(dest->f4) = bits_of(kept_f1);
+            const float head_value = source->f0;
+            bits(dest->f0) = bits_of(head_value);
+            const float tail_value = source->f4;
+            bits(dest->f4) = bits_of(tail_value);
             ++dest;
         } while (last != dest);
     }
@@ -428,10 +428,10 @@ GT_FUNCTION(0x08BF0DA0u, func_08BF0DA0, Void, (Game &game, Ptr<Object_08BF0DA0> 
 GT_FUNCTION(0x08BF0DCCu, func_08BF0DCC, Void, (Game &game, Ptr<Object_08BF0DA0> src, Ptr<Object_08BF0C9C_1> end, Ptr<Object_08BF0DCC_2> dst)) {
     while (src != end) {
         if (dst != 0u) {
-            const float kept_f0 = src->f0;
-            dst->f0 = bits_of(kept_f0);
-            const float kept_f1 = src->f4;
-            dst->f4 = bits_of(kept_f1);
+            const float head_value = src->f0;
+            dst->f0 = bits_of(head_value);
+            const float tail_value = src->f4;
+            dst->f4 = bits_of(tail_value);
         }
         ++src;
         ++dst;
@@ -514,10 +514,10 @@ GT_FUNCTION(0x08BF111Cu, func_08BF111C, Void, (Game &game, Ptr<Object_08BF111C> 
 GT_FUNCTION(0x08BF114Cu, func_08BF114C, Word, (Game &game, Ptr<Object_08BF114C> src, u32 end, Ptr<Object_08BF1070> dst)) {
     while (src != end) {
         if (dst != 0u) {
-            const float kept_f0 = src->f0;
-            bits(dst->f0) = bits_of(kept_f0);
-            const float kept_f1 = src->f4;
-            bits(dst->f4) = bits_of(kept_f1);
+            const float head_value = src->f0;
+            bits(dst->f0) = bits_of(head_value);
+            const float tail_value = src->f4;
+            bits(dst->f4) = bits_of(tail_value);
         }
         ++src;
         ++dst;

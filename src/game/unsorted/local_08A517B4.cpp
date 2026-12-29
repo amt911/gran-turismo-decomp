@@ -46,17 +46,17 @@ GT_FUNCTION(0x08A517B4u, func_08A517B4, Void, (Game &game, Ptr<float> out, Ptr<f
 
     // The first angle, clamped and converted to a unit value, then through 0x08B662C4 (kept for the last component).
     const float kept = unit_value(game, table_entry(game, table, field + 3u));
-    float f2 = func_08B662C4(game, kept);
-    if (f2 < -1.0f) {
-        f2 = -1.0f;
-    } else if (!(f2 < 1.0f)) {
-        f2 = 1.0f;
+    float divisor = func_08B662C4(game, kept);
+    if (divisor < -1.0f) {
+        divisor = -1.0f;
+    } else if (!(divisor < 1.0f)) {
+        divisor = 1.0f;
     }
 
     float angle = 0.0f;  // what the first component gets
     float polar = 0.0f;  // 0x08B66FBC's result
-    if (f32(0x358637BDu) < std::fabs(f2)) {
-        const float inverse = 1.0f / f2;
+    if (f32(0x358637BDu) < std::fabs(divisor)) {
+        const float inverse = 1.0f / divisor;
         const float first = table_entry(game, table, field + 6u) * inverse;
         const float second = table_entry(game, table, field + 9u) * inverse;
         polar = func_08B66FBC(game, first, second);

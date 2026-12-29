@@ -54,15 +54,15 @@ GT_FUNCTION(0x0889D674u, func_0889D674, Void, (Game &game, u32 self)) {
 // truncates it to an int and returns it sign-extended from 16 bits.
 GT_FUNCTION(0x088B5DE0u, func_088B5DE0, Word, (Game &game, Ptr<Object_088B5DE0> self)) {
     float answer_2 = 0.0f;
-    const float next_f1 = self->f8;
-    const float next_f0 = self->f0;
+    const float z_component = self->f8;
+    const float x_component = self->f0;
     {
         GT_FRAME(0x10u);
-        const float next_f1_2 = -next_f1;
-        const float next_f0_2 = -next_f0;
-        const float answer = func_08B4A430(game, next_f0_2, next_f1_2);
-        const float kept_f1 = std::bit_cast<float>(0x4622F983u);
-        answer_2 = hot::psp_mul(answer, kept_f1);
+        const float negated_z = -z_component;
+        const float negated_x = -x_component;
+        const float answer = func_08B4A430(game, negated_x, negated_z);
+        const float angle_scale = std::bit_cast<float>(0x4622F983u);
+        answer_2 = hot::psp_mul(answer, angle_scale);
     }
     const u32 truncated = static_cast<u32>(trunc_w_s(answer_2));
     return sext(truncated, 16u);
@@ -71,15 +71,15 @@ GT_FUNCTION(0x088B5DE0u, func_088B5DE0, Word, (Game &game, Ptr<Object_088B5DE0> 
 // Same as 0x088B5DE0 with the floats at self+4 (f13) and self+0 (f12).
 GT_FUNCTION(0x088B5E24u, func_088B5E24, Word, (Game &game, Ptr<Object_088B5E24> self)) {
     float answer_2 = 0.0f;
-    const float next_f1 = self->f4;
-    const float next_f0 = self->f0;
+    const float z_component = self->f4;
+    const float x_component = self->f0;
     {
         GT_FRAME(0x10u);
-        const float next_f1_2 = -next_f1;
-        const float next_f0_2 = -next_f0;
-        const float answer = func_08B4A430(game, next_f0_2, next_f1_2);
-        const float kept_f1 = std::bit_cast<float>(0x4622F983u);
-        answer_2 = hot::psp_mul(answer, kept_f1);
+        const float negated_z = -z_component;
+        const float negated_x = -x_component;
+        const float answer = func_08B4A430(game, negated_x, negated_z);
+        const float angle_scale = std::bit_cast<float>(0x4622F983u);
+        answer_2 = hot::psp_mul(answer, angle_scale);
     }
     const u32 truncated = static_cast<u32>(trunc_w_s(answer_2));
     return sext(truncated, 16u);

@@ -305,7 +305,7 @@ u32 pick_record_by_priority(Game &game, u32 self, s32 key) {
 // 0x088F360C (a0 passed on, a1 = the array of 16-byte records, a2 = the first index, a3 = the last): a quicksort by the float at +8 of each record (pivot = the middle one, records swapped as four words); the
 // left part is sorted by a recursive call, the loop goes on with the right part. v0 = first + last of the final range, v1 = the last scan count (or the callee's), f0 the last float read.
 void sort_records_by_float(Game &game, u32 object, u32 base, s32 low, s32 high) {
-    float kept_f0 = 0.0f;
+    float scanned_key = 0.0f;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -318,20 +318,20 @@ void sort_records_by_float(Game &game, u32 object, u32 base, s32 low, s32 high) 
         s32 i = low;
         s32 j = high;
         for (;;) {
-            kept_f0 = float_at(game, record(i) + 8u);
-            while (kept_f0 < pivot) {
+            scanned_key = float_at(game, record(i) + 8u);
+            while (scanned_key < pivot) {
                 ++i;
-                kept_f0 = float_at(game, record(i) + 8u);
+                scanned_key = float_at(game, record(i) + 8u);
             }
-            kept_f0 = float_at(game, record(j) + 8u);
+            scanned_key = float_at(game, record(j) + 8u);
             u32 passes = 0u;
-            if (pivot < kept_f0) {
+            if (pivot < scanned_key) {
                 u32 address = record(j) - 8u;
                 bool again;
                 do {
-                    kept_f0 = float_at(game, address);
+                    scanned_key = float_at(game, address);
                     ++passes;
-                    again = pivot < kept_f0;
+                    again = pivot < scanned_key;
                     address -= 16u;
                 } while (again);
             }
@@ -350,8 +350,8 @@ void sort_records_by_float(Game &game, u32 object, u32 base, s32 low, s32 high) 
             put(game, left + 4u, word(game, right + 4u));
             put(game, left + 0xCu, word(game, right + 0xCu));
             put(game, left + 8u, word(game, right + 8u));
-            const u32 r0 = word(game, right);
-            put(game, left, r0);
+            const u32 right_head_word = word(game, right);
+            put(game, left, right_head_word);
             put(game, right + 0xCu, wc);
             put(game, right, w0);
             put(game, right + 4u, w4);

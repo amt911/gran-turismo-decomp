@@ -32,7 +32,7 @@ u32 load_field(Runtime &rt, u32 address, Field kind) {
 }
 
 u32 attribute_accessor_keeping_a1(Game &game, u32 text, u32 source, u32 count, u32 holder, u32 field, Field kind) {
-    u32 kept_v1 = 0u;
+    u32 vtable = 0u;
     GT_FRAME(0x20u);
     if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
@@ -44,8 +44,8 @@ u32 attribute_accessor_keeping_a1(Game &game, u32 text, u32 source, u32 count, u
         const u32 object = CarParameter_selected_block_address(game, converted);
         const u32 subject = word(game, holder);
         if (subject == 0u) gt_core_null_object_check(game);
-        kept_v1 = word(game, subject);
-        const u32 vtable_slot = word(game, kept_v1 + 0x3Cu);
+        vtable = word(game, subject);
+        const u32 vtable_slot = word(game, vtable + 0x3Cu);
           // jalr v0: the callee starts with v0 = its own address
         const GuestResult result = call_pointer(game, vtable_slot, {subject});
         store_field(game, object + field, result.v0, kind);

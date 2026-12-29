@@ -277,18 +277,18 @@ GT_FUNCTION(0x0881AA7Cu, func_0881AA7C, Word, (Game &game, Ptr<Object_0881AA7C> 
     return (answer << 1) + value + 0x30u;
 }
 
-// 0x0881ACA0 (a0 = base, slot = index): v0 = the address of element slot (stride 4) after the 0x34-byte header.
-GT_FUNCTION(0x0881ACA0u, func_0881ACA0, Word, (Game &, Ptr<Object_0881ACA0> a0, u32 slot)) {
-    return a0 + (slot << 2) + 0x34u;
+// 0x0881ACA0 (base = base, slot = index): v0 = the address of element slot (stride 4) after the 0x34-byte header.
+GT_FUNCTION(0x0881ACA0u, func_0881ACA0, Word, (Game &, Ptr<Object_0881ACA0> base, u32 slot)) {
+    return base + (slot << 2) + 0x34u;
 }
 
-// Walks the table at a0 from index a1 - a2 (clamped to 0; nothing is done when that is 30 or more), up to index 30. While the
+// Walks the table at a0 from index source_index - a2 (clamped to 0; nothing is done when that is 30 or more), up to index 30. While the
 // walked index is below 30 it calls 0x088A6C18 on the left entry (+8 per step, from 0x354) and the right entry of that index;
 // otherwise it calls 0x088A79AC, then 0x088A6C18 on the left entry and a block in the frame, then 0x088A7548 on that block.
-GT_FUNCTION(0x0881ACC0u, func_0881ACC0, Void, (Game &game, Ptr<Object_0881A880> table, u32 a1, u32 offset)) {
+GT_FUNCTION(0x0881ACC0u, func_0881ACC0, Void, (Game &game, Ptr<Object_0881A880> table, u32 source_index, u32 offset)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0881AFA0_1, local_0, 0u);
-    s32 count = static_cast<s32>(a1 - offset);
+    s32 count = static_cast<s32>(source_index - offset);
     if (count < 0) {
         count = 0;
     } else if (count >= 0x1E) {
@@ -319,10 +319,10 @@ GT_FUNCTION(0x0881AE5Cu, CarCollection_remove_favorite, Word, (Game &game, Ptr<O
     return done;
 }
 
-GT_FUNCTION(0x0881AF04u, CarCollection_get_favorite_by_index, Word, (Game &, Ptr<Object_0881AF04> a0, u32 collection)) {
+GT_FUNCTION(0x0881AF04u, CarCollection_get_favorite_by_index, Word, (Game &, Ptr<Object_0881AF04> car_collection, u32 collection)) {
     const u32 value = static_cast<s32>(collection) < 0x1E ? 1u : 0u;
     if (static_cast<s32>(collection) < 0) { return 0u;  }
-    if (value != 0u) return (collection << 3) + a0 + 0x354u;
+    if (value != 0u) return (collection << 3) + car_collection + 0x354u;
     return 0u;
 }
 

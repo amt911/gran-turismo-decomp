@@ -17,9 +17,9 @@ namespace gt::game {
 using namespace structured;
 
 // Tail-calls guest::strcmp on the byte-reversed word stored at *arg0.
-GT_FUNCTION(0x08B0B870u, func_08B0B870, Word, (Game &game, Ptr<u8> a0, Ptr<u32> a1)) {
-    const Ptr<u8> value = __builtin_bswap32(*a1);
-    return gt_libc_strcmp(game, a0, value);
+GT_FUNCTION(0x08B0B870u, func_08B0B870, Word, (Game &game, Ptr<u8> string, Ptr<u32> reversed_address)) {
+    const Ptr<u8> value = __builtin_bswap32(*reversed_address);
+    return gt_libc_strcmp(game, string, value);
 }
 
 // Calls 0x08B0B34C with a stack out-parameter, then 0x08B0B104 on the returned object; if that fails returns the

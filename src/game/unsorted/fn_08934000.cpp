@@ -281,13 +281,13 @@ GT_FUNCTION(0x08936498u, func_08936498, Word, (Game &game, u32, u32 index)) {
 
 // func_089364AC(this, _, i) -> the 64-bit (func_08938188(slot i at +0x8C), i), or (-1, -1) when the slot
 // is empty or that gives -1.
-GT_FUNCTION(0x089364ACu, func_089364AC, DoubleWord, (Game &game, Ptr<Object_089364AC> self, Ptr<Object_08838DA8_1> a1, u32 i)) {
+GT_FUNCTION(0x089364ACu, func_089364AC, DoubleWord, (Game &game, Ptr<Object_089364AC> self, Ptr<Object_08838DA8_1> key, u32 i)) {
     const Ptr<Object_08937DE8> slot = self->f8C[i];
     u32 low = 0xFFFFFFFFu;
     u32 high = 0xFFFFFFFFu;
     if (slot != 0u) {
         GT_FRAME(0x10u);
-        const u32 r = func_08938188(game, slot, a1);
+        const u32 r = func_08938188(game, slot, key);
         if (r != 0xFFFFFFFFu) {
             low = r;
             high = i;
@@ -300,12 +300,12 @@ GT_FUNCTION(0x089364ACu, func_089364AC, DoubleWord, (Game &game, Ptr<Object_0893
 // (x, this + 8) and (x, this + 12); func_08A06F7C(this): func_089FB570(this + 0x10C), then
 // func_08A06ED8(this); func_08A004D0(this): func_089675A0(this), then func_089B8BA0(this + 0xE8);
 // func_0896A824(this, b): func_0896A7B0(this, b & 0xFF), then func_089689C8(this, b & 0xFF).
-GT_FUNCTION(0x0893656Cu, func_0893656C, Word, (Game &game, u32, u32, u32 a2, u32 a3)) {
-    return SpecDB_extract_table_number(game, a2, a3);
+GT_FUNCTION(0x0893656Cu, func_0893656C, Word, (Game &game, u32, u32, u32 key_low, u32 key_high)) {
+    return SpecDB_extract_table_number(game, key_low, key_high);
 }
 
-GT_FUNCTION(0x08936578u, func_08936578, Word, (Game &game, u32, u32, u32 a2, u32)) {
-    return SpecDB_extract_id(game, a2);
+GT_FUNCTION(0x08936578u, func_08936578, Word, (Game &game, u32, u32, u32 id_low, u32)) {
+    return SpecDB_extract_id(game, id_low);
 }
 
 // func_089365F8(this, a, b, c): func_0893651C(this, func_08936578(this, a, b, c), func_0893656C(this, a, b, c)) (tail call);

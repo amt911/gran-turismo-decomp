@@ -384,17 +384,17 @@ GT_FUNCTION(0x08B21458u, func_08B21458, Word, (Game &game, Ptr<Object_08B21458> 
     return value;
 }
 
-GT_FUNCTION(0x08B21484u, func_08B21484, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08B21484u, func_08B21484, Word, (Game &game, u32 self, u32 halfword_index)) {
     GT_FRAME(0x10u);
-    const u32 index = a1 << 1;
+    const u32 index = halfword_index << 1;
     const u32 low = func_08B21458(game, self, index);
     const u32 high = func_08B21458(game, self, index + 1u);
     return low | (high << 8);
 }
 
 // func_08B214D8(this, i) -> the halfwords func_08B21484(this, 2i) | func_08B21484(this, 2i + 1) << 16.
-GT_FUNCTION(0x08B214D8u, func_08B214D8, Word, (Game &game, u32 self, u32 a1)) {
-    const u32 i = a1 << 1;
+GT_FUNCTION(0x08B214D8u, func_08B214D8, Word, (Game &game, u32 self, u32 word_index)) {
+    const u32 i = word_index << 1;
     GT_FRAME(0x10u);
     const u32 low = func_08B21484(game, self, i);
     const u32 high = func_08B21484(game, self, i + 1u);
@@ -402,8 +402,8 @@ GT_FUNCTION(0x08B214D8u, func_08B214D8, Word, (Game &game, u32 self, u32 a1)) {
 }
 
 // func_08B21590(table, i) -> the signed 16-bit entry i (count at +2, entries from +4), 0 out of range.
-GT_FUNCTION(0x08B21590u, func_08B21590, Word, (Game &game, Ptr<Object_08B21590> self, u32 a1)) {
-    const auto i = static_cast<s32>(a1);
+GT_FUNCTION(0x08B21590u, func_08B21590, Word, (Game &game, Ptr<Object_08B21590> self, u32 entry_index)) {
+    const auto i = static_cast<s32>(entry_index);
     u32 value = 0u;
     if (i >= 0 && i < static_cast<s32>(self->f2)) {
         value = static_cast<u32>(static_cast<s32>(
@@ -521,8 +521,8 @@ GT_FUNCTION(0x08B21928u, func_08B21928, Word, (Game &game, Ptr<u32> table_08D68B
 }
 
 // func_08B21938(x) -> the first non-zero func_08B218F0(node's object +0x4, x or 0x08CB53BC for 0) over the chain at 0x08D773F0, else 0.
-GT_FUNCTION(0x08B21938u, func_08B21938, Word, (Game &game, Ptr<u8> a0)) {
-    const Ptr<u8> x = a0 != 0u ? a0 : text_08CB53BC;
+GT_FUNCTION(0x08B21938u, func_08B21938, Word, (Game &game, Ptr<u8> key)) {
+    const Ptr<u8> x = key != 0u ? key : text_08CB53BC;
     GT_FRAME(0x10u);
     for (Ptr<Object_08B21938_node> node = g_08D773F0; node != 0u; node = node->f0) {
         const u32 result = func_08B218F0(game, node->f4, x);

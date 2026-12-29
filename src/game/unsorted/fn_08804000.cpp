@@ -668,14 +668,14 @@ GT_FUNCTION(0x08806C44u, adhoc_init_0032F8_insert_08806C44, Void, (Game &game, u
     gt_core_holder_destroy(game, &local_0);
 }
 
-// 0x08806FA0 (a0 = destination string, a1 = key, count = count, a3 = pointer to a holder;
+// 0x08806FA0 (a0 = destination string, a1 = key, count = count, object_holder = pointer to a holder;
 // v0 = 0 for an index of 90 or more, the negative index, or the last release's v0):
 // with a positive count the holder's object (null is reported through 0x08A5BB7C and then used anyway) answers virtual +0x50;
 // 0x08930204(that, the answer's v1) gives an index (negative: nothing, 90 or more: v0 = 0). Otherwise the key is wrapped by
 // 0x08A57854, the wrapped object's virtual +0x9C is called with a new 0x18-byte object (vtable 0x08CB6B88, a string at
 // +0x14 from 0x08A6972C) and the object's virtual +0x84 turns the result and the index into a string that replaces the
 // destination (0x08A5BAD8 unless it already is the destination); the four temporaries are released with 0x08A5B9EC.
-GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 destination, u32 key, u32 count, Ptr<Object_08806FA0_3> a3)) {
+GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 destination, u32 key, u32 count, Ptr<Object_08806FA0_3> object_holder)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -683,7 +683,7 @@ GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 de
     const auto checked = [&](u32 object, u32 message) {
         if (object == 0u) gt_core_null_object_check(game);
     };
-    const u32 holder = a3->f0;
+    const u32 holder = object_holder->f0;
     checked(holder, text_08C97DA8);
     const GuestResult both = call_virtual(game, holder, 0x50u, {holder});
     const u32 index = func_08930204(game, both.v0, both.v1);

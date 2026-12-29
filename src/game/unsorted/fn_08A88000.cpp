@@ -48,9 +48,9 @@ GT_FUNCTION(0x08A88024u, func_08A88024, Void, (Game &game, Ptr<Object_08A876C8> 
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x08A88060u, func_08A88060, Void, (Game &game, Ptr<Object_08A88060> self, u32 out, u32, Ptr<Object_08A88060_3> a3)) {
+GT_FUNCTION(0x08A88060u, func_08A88060, Void, (Game &game, Ptr<Object_08A88060> self, u32 out, u32, Ptr<Object_08A88060_3> other_holder)) {
     char op = '+';
-    const Ptr<Object_08A88060_object> object = a3->f0;
+    const Ptr<Object_08A88060_object> object = other_holder->f0;
     const float mine = self->f14;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -62,9 +62,9 @@ GT_FUNCTION(0x08A88060u, func_08A88060, Void, (Game &game, Ptr<Object_08A88060> 
     gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08A880E0u, func_08A880E0, Void, (Game &game, Ptr<Object_08A880E0> self, u32 out, u32, Ptr<Object_08A880E0_3> a3)) {
+GT_FUNCTION(0x08A880E0u, func_08A880E0, Void, (Game &game, Ptr<Object_08A880E0> self, u32 out, u32, Ptr<Object_08A880E0_3> other_holder)) {
     char op = '-';
-    const Ptr<Object_08A880E0_object> object = a3->f0;
+    const Ptr<Object_08A880E0_object> object = other_holder->f0;
     const float mine = self->f14;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -78,9 +78,9 @@ GT_FUNCTION(0x08A880E0u, func_08A880E0, Void, (Game &game, Ptr<Object_08A880E0> 
 
 // Float value operators (float_value_op): func_08A88160 (product), func_08A88060 (sum), func_08A880E0
 // (difference).
-GT_FUNCTION(0x08A88160u, func_08A88160, Void, (Game &game, Ptr<Object_08A88160> self, u32 out, u32, Ptr<Object_08A88160_3> a3)) {
+GT_FUNCTION(0x08A88160u, func_08A88160, Void, (Game &game, Ptr<Object_08A88160> self, u32 out, u32, Ptr<Object_08A88160_3> other_holder)) {
     char op = '*';
-    const Ptr<Object_08A88160_object> object = a3->f0;
+    const Ptr<Object_08A88160_object> object = other_holder->f0;
     const float mine = self->f14;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -123,9 +123,9 @@ GT_FUNCTION(0x08A8836Cu, func_08A8836C, Void, (Game &game, Ptr<Object_08A8836C> 
     gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08A883F8u, func_08A883F8, Void, (Game &game, Ptr<Object_08A883F8> self, u32 out, u32, Ptr<Object_08A883F8_3> a3)) {
+GT_FUNCTION(0x08A883F8u, func_08A883F8, Void, (Game &game, Ptr<Object_08A883F8> self, u32 out, u32, Ptr<Object_08A883F8_3> other_holder)) {
     char mode = '=';
-    const Ptr<Object_08A883F8_object> object = a3->f0;
+    const Ptr<Object_08A883F8_object> object = other_holder->f0;
     const float mine = self->f14;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -139,8 +139,8 @@ GT_FUNCTION(0x08A883F8u, func_08A883F8, Void, (Game &game, Ptr<Object_08A883F8> 
 
 // func_08A88488(this, holder *out, _, holder): out = a bool value (func_08A97A6C): whether this's float +0x14
 // differs from the held object's virtual +0x54 (true for NaN).
-GT_FUNCTION(0x08A88488u, func_08A88488, Void, (Game &game, Ptr<Object_08A88488> self, u32 out, u32, Ptr<Object_08A88488_3> a3)) {
-    const Ptr<Object_08A88488_object> object = a3->f0;
+GT_FUNCTION(0x08A88488u, func_08A88488, Void, (Game &game, Ptr<Object_08A88488> self, u32 out, u32, Ptr<Object_08A88488_3> other_holder)) {
+    const Ptr<Object_08A88488_object> object = other_holder->f0;
     const float mine = self->f14;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -152,9 +152,9 @@ GT_FUNCTION(0x08A88488u, func_08A88488, Void, (Game &game, Ptr<Object_08A88488> 
 }
 
 // Float comparisons (float_compare_value): func_08A88518 (other < mine), func_08A883F8 (equal).
-GT_FUNCTION(0x08A88518u, func_08A88518, Void, (Game &game, Ptr<Object_08A88518> self, u32 out, u32, Ptr<Object_08A88518_3> a3)) {
+GT_FUNCTION(0x08A88518u, func_08A88518, Void, (Game &game, Ptr<Object_08A88518> self, u32 out, u32, Ptr<Object_08A88518_3> other_holder)) {
     char mode = 'l';
-    const Ptr<Object_08A88518_object> object = a3->f0;
+    const Ptr<Object_08A88518_object> object = other_holder->f0;
     const float mine = self->f14;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -167,9 +167,9 @@ GT_FUNCTION(0x08A88518u, func_08A88518, Void, (Game &game, Ptr<Object_08A88518> 
 }
 
 // Float comparisons (float_compare_value): func_08A88638 (mine < other).
-GT_FUNCTION(0x08A88638u, func_08A88638, Void, (Game &game, Ptr<Object_08A88638> self, u32 out, u32, Ptr<Object_08A88638_3> a3)) {
+GT_FUNCTION(0x08A88638u, func_08A88638, Void, (Game &game, Ptr<Object_08A88638> self, u32 out, u32, Ptr<Object_08A88638_3> other_holder)) {
     char mode = 'g';
-    const Ptr<Object_08A88638_object> object = a3->f0;
+    const Ptr<Object_08A88638_object> object = other_holder->f0;
     const float mine = self->f14;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -415,8 +415,8 @@ GT_FUNCTION(0x08A8917Cu, func_08A8917C, Word, (Game &game, Ptr<Object_08A8917C> 
     return 1u;
 }
 
-GT_FUNCTION(0x08A894C8u, func_08A894C8, Void, (Game &game, u32 self, u32 a1)) {
-    const u32 x = false ? static_cast<u32>(static_cast<s32>(static_cast<s8>(a1))) : a1;
+GT_FUNCTION(0x08A894C8u, func_08A894C8, Void, (Game &game, u32 self, u32 owner)) {
+    const u32 x = false ? static_cast<u32>(static_cast<s32>(static_cast<s8>(owner))) : owner;
     GT_FRAME(0x20u);
     const Ptr<Object_08A88C48> object = func_08A5BC20(game, 328u, 4u);
     (void)func_08A89448(game, object, x);

@@ -13,9 +13,9 @@ namespace {
 
 u32 own_call_virtual(Game &game, u32 object, u32 slot) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
-    kept_v1 = word(game, object);
-    answer = word(game, kept_v1 + slot);
+    u32 vtable = 0u;
+    vtable = word(game, object);
+    answer = word(game, vtable + slot);
     return call_pointer(game, answer, {object}).v0;
 }
 

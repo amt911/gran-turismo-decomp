@@ -48,10 +48,10 @@ using namespace st_08A6A6F0;
 
 // Sets up an object from four group sizes: stores their running totals and, when the grand total is positive, points +0 at
 // the array of words at +0x20 and zeroes it.
-static u32 init_groups_594(Game &game, u32 object, u32 first, u32 a2, u32 a3, u32 a4) {
-    const u32 second_end = first + a2;
-    const u32 third_end = second_end + a3;
-    const u32 total = third_end + a4;
+static u32 init_groups_594(Game &game, u32 object, u32 first, u32 second_group_size, u32 third_group_size, u32 fourth_group_size) {
+    const u32 second_end = first + second_group_size;
+    const u32 third_end = second_end + third_group_size;
+    const u32 total = third_end + fourth_group_size;
     put(game, object + 8u, first);
     put(game, object + 0xCu, second_end);
     put(game, object + 0x1Cu, third_end);

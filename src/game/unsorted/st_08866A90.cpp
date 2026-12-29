@@ -135,15 +135,15 @@ GT_FUNCTION(0x0886A9C0u, func_0886A9C0, Word, (Game &game, Ptr<Object_0886A9C0> 
     return entry;
 }
 
-// Unless the table at a0+4 is flagged at +0x68, stores a2 and a3 in entry index of its arrays at +0x50 and +0x58;
+// Unless the table at a0+4 is flagged at +0x68, stores block_data and a3 in entry index of its arrays at +0x50 and +0x58;
 // a null a3 is replaced by the address table+0x60.
-GT_FUNCTION(0x0886AFC8u, func_0886AFC8, Void, (Game &game, Ptr<Object_0886AF24> self, u32 index, u32 a2, u32 second)) {
+GT_FUNCTION(0x0886AFC8u, func_0886AFC8, Void, (Game &game, Ptr<Object_0886AF24> self, u32 index, u32 block_data, u32 second)) {
     const u32 offset = index * 4u;
     Ptr<Object_0886AF24_inner> table = self->f4;
     if (table->f68 != 0u) {
         return;
     }
-    put(game, table + offset + 0x50u, a2);
+    put(game, table + offset + 0x50u, block_data);
     table = self->f4;
     if (second == 0u) second = table + 0x60u;
     put(game, table + offset + 0x58u, second);

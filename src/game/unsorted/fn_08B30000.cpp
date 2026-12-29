@@ -345,8 +345,8 @@ GT_FUNCTION(0x08B31600u, func_08B31600, Void, (Game &game, Ptr<Object_08B2F44C> 
     }
 }
 
-GT_FUNCTION(0x08B31950u, func_08B31950, Word, (Game &game, Ptr<Object_08B31950>, Ptr<u8> a1)) {
-    *a1 = 1u;
+GT_FUNCTION(0x08B31950u, func_08B31950, Word, (Game &game, Ptr<Object_08B31950>, Ptr<u8> result_flag)) {
+    *result_flag = 1u;
     return 1u;
 }
 
@@ -437,8 +437,8 @@ GT_FUNCTION(0x08B32394u, func_08B32394, Word, (Game &game, Ptr<Object_08B32394> 
 }
 
 // func_08ACCDB4 with other constants:
-GT_FUNCTION(0x08B323CCu, func_08B323CC, Word, (Game &game, u32 first, u32 second, Ptr<Object_08B32394> a2)) {
-    return func_08B32394(game, a2, first, second);
+GT_FUNCTION(0x08B323CCu, func_08B323CC, Word, (Game &game, u32 first, u32 second, Ptr<Object_08B32394> object)) {
+    return func_08B32394(game, object, first, second);
 }
 
 // 0x08B32598 (a0 = object): constructor — vtable 0x08CDA730, the base at 0x08B3252C, 0x08B31918(object + 0x18), vtable
@@ -533,13 +533,13 @@ GT_FUNCTION(0x08B32A34u, func_08B32A34, Void, (Game &)) {
 }
 
 // Address of the static table for index 0, else null.
-GT_FUNCTION(0x08B32A3Cu, func_08B32A3C, Word, (Game &, u32 a0)) {
-    return a0 != 0u ? 0u : (&g_08D69198).address;
+GT_FUNCTION(0x08B32A3Cu, func_08B32A3C, Word, (Game &, u32 index)) {
+    return index != 0u ? 0u : (&g_08D69198).address;
 }
 
 // The global pointer for index 0, else null.
-GT_FUNCTION(0x08B32A54u, func_08B32A54, Word, (Game &game, u32 a0)) {
-    return a0 != 0u ? 0u : g_08CE0C8C;
+GT_FUNCTION(0x08B32A54u, func_08B32A54, Word, (Game &game, u32 index)) {
+    return index != 0u ? 0u : g_08CE0C8C;
 }
 
 GT_FUNCTION(0x08B32A6Cu, func_08B32A6C, Void, (Game &)) {
@@ -778,10 +778,10 @@ GT_FUNCTION(0x08B335F0u, func_08B335F0, Word, (Game &game)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08B33624u, func_08B33624, Word, (Game &game, u32, u32 a1)) {
+GT_FUNCTION(0x08B33624u, func_08B33624, Word, (Game &game, u32, u32 notified_value)) {
     GT_FRAME(0x10u);
     {
-        const u32 value = a1;
+        const u32 value = notified_value;
         Ptr<Object_08B33624_node> node = g_08D77400;
         g_08D69204 = value;
         for (; node != 0u; node = node->f0) {

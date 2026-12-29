@@ -183,9 +183,9 @@ GT_FUNCTION(0x08B8C55Cu, func_08B8C55C, Void, (Game &)) {
 }
 
 // func_08B8C564(o, flag) -> o: func_08AA20B0(o, flag & 0xFF).
-GT_FUNCTION(0x08B8C564u, func_08B8C564, Void, (Game &game, u32 o, u32 a1)) {
+GT_FUNCTION(0x08B8C564u, func_08B8C564, Void, (Game &game, u32 o, u32 flag)) {
     GT_FRAME(0x10u);
-    (void)func_08AA20B0(game, o, a1 & 0xFFu);
+    (void)func_08AA20B0(game, o, flag & 0xFFu);
 }
 
 GT_FUNCTION(0x08B8C590u, func_08B8C590, Word, (Game &game, u32 value_argument)) {
@@ -862,8 +862,8 @@ GT_FUNCTION(0x08B8E4D0u, func_08B8E4D0, Void, (Game &, u32 cursor, u32 last)) {
 
 // func_08B8E4E0(first, last, value): every byte of [first, last) = *value; v0 = that byte (read even for an empty range).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): an empty range (v0 is still the byte: its lbu sits in the delay slot of the first beq).
-GT_FUNCTION(0x08B8E4E0u, func_08B8E4E0, Void, (Game &game, u32 p, u32 last, Ptr<u8> a2)) {
-    const u32 value = *a2;
+GT_FUNCTION(0x08B8E4E0u, func_08B8E4E0, Void, (Game &game, u32 p, u32 last, Ptr<u8> source)) {
+    const u32 value = *source;
     if (p == last) return;
     do {
         *Ptr<u8>{p} = static_cast<u8>(value);
@@ -1137,7 +1137,7 @@ GT_FUNCTION(0x08B8EF38u, func_08B8EF38, Word, (Game &game)) {
     return &g_08D75264;
 }
 
-// func_08B8F080(obj): the lazy initialisation of a chain of function-local statics, then a tail call. Nothing (v0 = 0) when obj is null. s3 = the virtual call obj->vtable[2](obj). Every static is guarded by a byte guard that func_08B6441C(guard) claims (it answers 0 when the static needs no work) and func_08B64494(guard) releases. G1 = 0x08D75148 (the outer guard): when its byte is 0 and func_08B6441C(G1) answers non-zero, B = 0x08D75158 is handled the same way and inside it C = 0x08D74FF0 (initialises the record 0x08D7524C = {0, 0x08D75258, 0x08CBF5C0}) and D = 0x08D75138 (the record 0x08D75240 = {0, 0, 0}); [0x08D75270] = 0x08D7524C always runs when B was claimed, and [0x08D75274] = 0x08D75240 just before func_08B64494(B); then E = 0x08D75150 (the record 0x08D75264 = {0, 0x08D75270, 0x08CBF5C0}); [0x08D75288] = 0x08D75264 and func_08B64494(G1) close the outer guard. Then F = 0x08D75140 (the record 0x08D7527C = {0, 0x08D75288, 0x08CBF5C8}). Tail call func_08B8E6C0(obj, s3, 0x08D7527C, 0).
+// func_08B8F080(obj): the lazy initialisation of a chain of function-local statics, then a tail call. Nothing (v0 = 0) when obj is null. virtual_result = the virtual call obj->vtable[2](obj). Every static is guarded by a byte guard that func_08B6441C(guard) claims (it answers 0 when the static needs no work) and func_08B64494(guard) releases. G1 = 0x08D75148 (the outer guard): when its byte is 0 and func_08B6441C(G1) answers non-zero, B = 0x08D75158 is handled the same way and inside it C = 0x08D74FF0 (initialises the record 0x08D7524C = {0, 0x08D75258, 0x08CBF5C0}) and D = 0x08D75138 (the record 0x08D75240 = {0, 0, 0}); [0x08D75270] = 0x08D7524C always runs when B was claimed, and [0x08D75274] = 0x08D75240 just before func_08B64494(B); then E = 0x08D75150 (the record 0x08D75264 = {0, 0x08D75270, 0x08CBF5C0}); [0x08D75288] = 0x08D75264 and func_08B64494(G1) close the outer guard. Then F = 0x08D75140 (the record 0x08D7527C = {0, 0x08D75288, 0x08CBF5C8}). Tail call func_08B8E6C0(obj, virtual_result, 0x08D7527C, 0).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (obj == 0u) {`; `const auto guarded = [&](u32 guard) { return byte_u(rt, guard) == 0u && call_set(rt, ctx, 0x08B6441Cu, {guard}) != 0u...`; `const auto release = [&](u32 guard) { (void)call_set(rt, ctx, 0x08B64494u, {guard}); };`; `const auto record = [&](u32 at, u32 next, u32 table) {`; `if (byte_u(rt, kG1) == 0u && call_set(rt, ctx, 0x08B6441Cu, {kG1}) != 0u) {`; `if (guarded(kB)) {`; `if (guarded(kC)) {`; `if (guarded(kD)) {`; `if (guarded(kE)) {`; `if (guarded(kF)) {`.
 GT_FUNCTION(0x08B8F080u, func_08B8F080, Word, (Game &game, Ptr<Object_08B8E6C0> obj)) {
     GT_FRAME(0x20u);
@@ -1145,7 +1145,7 @@ GT_FUNCTION(0x08B8F080u, func_08B8F080, Word, (Game &game, Ptr<Object_08B8E6C0> 
         low_word_before(game, 0u); return 0u;
     }
     const u32 target = obj->f0->f8;
-    const u32 s3 = call_pointer(game, target, {obj}).v0;
+    const u32 virtual_result = call_pointer(game, target, {obj}).v0;
     const auto guarded = [&](Ptr<u8> guard) { return *guard == 0u && static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(guard))) != 0u; };
     const auto release = [&](u32 guard) { (void)func_08B64494(game, guard); };
     const auto record = [&](Ptr<Object_08B8F080_at_record> at, u32 next, u32 table) {
@@ -1186,7 +1186,7 @@ GT_FUNCTION(0x08B8F080u, func_08B8F080, Word, (Game &game, Ptr<Object_08B8E6C0> 
         record(&g_08D7527C, &g_08D75288, data_08CBF5C8);
         release(kF);
     }
-    return func_08B8E6C0(game, obj, s3, &g_08D7527C, 0u);
+    return func_08B8E6C0(game, obj, virtual_result, &g_08D7527C, 0u);
 }
 
 } // namespace gt::game

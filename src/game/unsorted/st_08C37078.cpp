@@ -35,13 +35,13 @@ using namespace st_08C37078;
 
 // Calls 0x08AA2920/0x08AA29A8-style `first` on argument 4, then the member function (+0x14, +0x18) of the object on
 // *argument 2, and tail calls the member function (+0x1C, +0x20) of what that returns, passing on the first result.
-static u32 member_chain_tail_r519(Game &game, u32 object, u32 a1, u32 holder, u32 a3, u32 a4, u32 first) {
+static u32 member_chain_tail_r519(Game &game, u32 object, u32 a1, u32 holder, u32 a3, u32 value_source, u32 first) {
     u32 self = 0u;
     u32 target = 0u;
     u32 value = 0u;
     {
         GT_FRAME(0x10u);
-        value = call_address(game, first, {a4, a1, holder, a3}).v0;
+        value = call_address(game, first, {value_source, a1, holder, a3}).v0;
         const u32 adjust = word(game, object + 0x18u);
         const u32 base = word(game, holder);
         const u32 function = word(game, object + 0x14u);

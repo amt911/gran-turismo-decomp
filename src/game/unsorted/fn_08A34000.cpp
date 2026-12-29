@@ -87,8 +87,8 @@ GT_FUNCTION(0x08A341A4u, func_08A341A4, Void, (Game &game, Ptr<Object_08A341A4> 
     object->f14 = func_08B2E7DC(game, frame.at(0u), frame.at(8u), extra);
 }
 
-GT_FUNCTION(0x08A34244u, func_08A34244, Void, (Game &game, u32 a0, Ptr<Object_08A34244_1> record)) {
-    const u32 member = a0 + 0x18u;
+GT_FUNCTION(0x08A34244u, func_08A34244, Void, (Game &game, u32 owner, Ptr<Object_08A34244_1> record)) {
+    const u32 member = owner + 0x18u;
     if (member == record) return;
     gt_core_holder_reset(game, member, record->f0);
 }

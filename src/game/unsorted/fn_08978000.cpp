@@ -213,9 +213,9 @@ GT_FUNCTION(0x08979154u, func_08979154, Void, (Game &game, u32 holder, Ptr<Objec
     if (skip == 0u && holder != source) gt_core_holder_reset(game, holder, source->f0);
 }
 
-GT_FUNCTION(0x089797C0u, func_089797C0, Word, (Game &game, u32 a0, Ptr<Object_089797C0_1> end)) {
+GT_FUNCTION(0x089797C0u, func_089797C0, Word, (Game &game, u32 object, Ptr<Object_089797C0_1> end)) {
     GT_FRAME(0x10u);
-    u32 cursor = a0 + 0x190u;
+    u32 cursor = object + 0x190u;
     u32 count = 0u;
     for (;;) {
         if (word(game, cursor + 0xCu) != 0u) {
@@ -234,9 +234,9 @@ GT_FUNCTION(0x089797C0u, func_089797C0, Word, (Game &game, u32 a0, Ptr<Object_08
     return count;
 }
 
-GT_FUNCTION(0x089798C0u, func_089798C0, Void, (Game &game, u32 a0, u32 index)) {
+GT_FUNCTION(0x089798C0u, func_089798C0, Void, (Game &game, u32 object, u32 index)) {
     GT_FRAME(0x20u);
-    const u32 destination = a0 + index * 4u + 0x19Cu;
+    const u32 destination = object + index * 4u + 0x19Cu;
     GT_LOCAL(u32, slot, 0u);
     func_08A76AAC(game, address_of(slot), &g_08CF6ED8);
     if (destination != address_of(slot)) gt_core_holder_reset(game, destination, slot);

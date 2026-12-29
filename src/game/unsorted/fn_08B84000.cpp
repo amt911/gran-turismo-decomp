@@ -100,13 +100,13 @@ GT_FUNCTION(0x08B84270u, func_08B84270, Word, (Game &game)) {
 }
 
 // func_08B83DE8 with other constants:
-GT_FUNCTION(0x08B842E8u, func_08B842E8, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B842E8u, func_08B842E8, Word, (Game &game, u32 heights_destination)) {
     constexpr u32 kFlag = &g_08D740F8;
     constexpr u32 kBlock = data_08D74100;
     const u32 flag = word(game, kFlag);
     if (flag == 0u) return 0x80420100u;
     GT_FRAME(0x10u);
-    return platform::sas_get_all_envelope_heights(game, kBlock, a0);
+    return platform::sas_get_all_envelope_heights(game, kBlock, heights_destination);
 }
 
 // ---- 0x08B84324: when the global word 0x08D740F8 is 1, v0 = platform::sas_set_grain(0x08D74100, a0, 0x80420100, 1); otherwise
@@ -761,9 +761,9 @@ GT_FUNCTION(0x08B8533Cu, func_08B8533C, Word, (Game &game)) {
     return g_08CDF7D0;
 }
 
-GT_FUNCTION(0x08B85348u, func_08B85348, Word, (Game &game, Ptr<Object_08A6BF88> self, u32 a1)) {
+GT_FUNCTION(0x08B85348u, func_08B85348, Word, (Game &game, Ptr<Object_08A6BF88> self, u32 value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a1);
+    put(game, frame.at(0u), value);
     func_08A76AAC(game, self, frame.at(0u));
     return self;
 }
@@ -785,16 +785,16 @@ GT_FUNCTION(0x08B8542Cu, func_08B8542C, Void, (Game &game, u32 ptr)) {
     func_08A5BC54(game, ptr);
 }
 
-GT_FUNCTION(0x08B85580u, func_08B85580, Word, (Game &game, Ptr<Object_08A695FC> self, u32 a1)) {
+GT_FUNCTION(0x08B85580u, func_08B85580, Word, (Game &game, Ptr<Object_08A695FC> self, u32 value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a1);
+    put(game, frame.at(0u), value);
     func_08A76AAC(game, self, frame.at(0u));
     return self;
 }
 
-GT_FUNCTION(0x08B855B0u, func_08B855B0, Word, (Game &game, Ptr<Object_08A987EC> self, u32 a1)) {
+GT_FUNCTION(0x08B855B0u, func_08B855B0, Word, (Game &game, Ptr<Object_08A987EC> self, u32 value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a1);
+    put(game, frame.at(0u), value);
     func_08A76AAC(game, self, frame.at(0u));
     return self;
 }
@@ -1279,9 +1279,9 @@ GT_FUNCTION(0x08B86B2Cu, func_08B86B2C, Word, (Game &game)) {
     return g_08CDF7F4;
 }
 
-GT_FUNCTION(0x08B86B38u, func_08B86B38, Word, (Game &game, Ptr<Object_08A8548C> self, u32 a1)) {
+GT_FUNCTION(0x08B86B38u, func_08B86B38, Word, (Game &game, Ptr<Object_08A8548C> self, u32 value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a1);
+    put(game, frame.at(0u), value);
     func_08A76AAC(game, self, frame.at(0u));
     return self;
 }
@@ -1623,9 +1623,9 @@ GT_FUNCTION(0x08B8755Cu, func_08B8755C, Word, (Game &game)) {
     return g_08CDF7C8;
 }
 
-GT_FUNCTION(0x08B87568u, func_08B87568, Word, (Game &game, Ptr<Object_08A80F84> self, u32 a1)) {
+GT_FUNCTION(0x08B87568u, func_08B87568, Word, (Game &game, Ptr<Object_08A80F84> self, u32 value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a1);
+    put(game, frame.at(0u), value);
     func_08A76AAC(game, self, frame.at(0u));
     return self;
 }
@@ -1708,9 +1708,9 @@ GT_FUNCTION(0x08B87690u, func_08B87690, Word, (Game &)) {
     return 28u;
 }
 
-GT_FUNCTION(0x08B87698u, func_08B87698, Word, (Game &game, Ptr<Object_08A5D750> self, u32 a1)) {
+GT_FUNCTION(0x08B87698u, func_08B87698, Word, (Game &game, Ptr<Object_08A5D750> self, u32 value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a1);
+    put(game, frame.at(0u), value);
     func_08A76AAC(game, self, frame.at(0u));
     return self;
 }

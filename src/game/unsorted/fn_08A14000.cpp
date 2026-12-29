@@ -290,12 +290,12 @@ GT_FUNCTION(0x08A14FF0u, MMenuGameObjectManager_initialize, Word, (Game &game, u
 }
 
 // 0x08A1511C
-GT_FUNCTION(0x08A1511Cu, MMenuGameObjectManager_start, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08A1511C_3> source_pointer)) {
+GT_FUNCTION(0x08A1511Cu, MMenuGameObjectManager_start, Void, (Game &game, u32, u32 manager, u32 count, Ptr<Object_08A1511C_3> source_pointer)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, holder, 8u);
     const u32 element = frame.at(0x4u);
     if (static_cast<s32>(count) > 0) {
-        func_08A14610(game, address_of(holder), a1);
+        func_08A14610(game, address_of(holder), manager);
         const Ptr<Object_08A142C8> owner = holder;
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A1511C_source> source = source_pointer->f0;
@@ -311,9 +311,9 @@ GT_FUNCTION(0x08A1511Cu, MMenuGameObjectManager_start, Void, (Game &game, u32, u
 }
 
 GT_FUNCTION(0x08A155A4u, func_08A155A4, Void, (Game &game, Ptr<Object_08A15534> state)) {
-    const Ptr<Object_08C16984> next_a0 = address_of(state->f3C);
-    const Ptr<Object_08C15F9C> answer = next_a0->f4 - 0x10u;
-    next_a0->f4 = answer;
+    const Ptr<Object_08C16984> container = address_of(state->f3C);
+    const Ptr<Object_08C15F9C> answer = container->f4 - 0x10u;
+    container->f4 = answer;
 }
 
 // Orders two 2-row blocks (first, second) in self's space; returns 1 when first comes first. mode (low byte) flips the
@@ -909,7 +909,7 @@ GT_FUNCTION(0x08A17E90u, func_08A17E90, Void, (Game &game, Ptr<Object_08A17B38> 
 // func_08A17F08(layout): a line with content (+0x4 or +0x8 > 0) gets the spacing — (count - 1) x the
 // page's gap (+0x8), plus count x its item width (+0x10) when fixed (+0x4) — and its margins
 // (func_08A17EBC).
-GT_FUNCTION(0x08A17F08u, func_08A17F08, Void, (Game &game, Ptr<Object_08A17F08> self, Ptr<Object_08966DA4> a1)) {
+GT_FUNCTION(0x08A17F08u, func_08A17F08, Void, (Game &game, Ptr<Object_08A17F08> self, Ptr<Object_08966DA4> owner)) {
     if (!(0.0f < self->f4) && !(0.0f < self->f8)) return;
     const Ptr<Object_08A17F08_page> page = self->f0;
     const u32 count = self->fC;
@@ -922,7 +922,7 @@ GT_FUNCTION(0x08A17F08u, func_08A17F08, Void, (Game &game, Ptr<Object_08A17F08> 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    (void)func_08A17EBC(game, pointer_cast<Object_08A17EBC>(self), a1, address_of(local_0), address_of(local_4), address_of(local_8), frame.at(12u));
+    (void)func_08A17EBC(game, pointer_cast<Object_08A17EBC>(self), owner, address_of(local_0), address_of(local_4), address_of(local_8), frame.at(12u));
     const float across = static_cast<float>(static_cast<s32>(local_0 + local_4));
     const float down = static_cast<float>(static_cast<s32>(local_8 + word(game, frame.at(12u))));
     self->f4 += across;

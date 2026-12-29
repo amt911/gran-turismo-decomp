@@ -47,7 +47,7 @@ s32 trunc_w_s(float value) {
 // the lengths are the roots of three 08B4A720 dot products (the first two land in f21 / f22, the third scales the
 // normalisation), the two directions are normalised (08B4A5E8) and 088C896C emits the pair; the vertices land in the
 // table at +0x250 in 12-byte steps while the count at +0xACC stays under 0x8C. The band count is
-// max(1, trunc((f13 - f12) / 5)) at +0xAC8, the row count max(1, trunc(sqrt(len) / 5)) at +0xAC4; f20 carries the band
+// max(1, trunc((f13 - f12) / 5)) at +0xAC8, the row count max(1, trunc(sqrt(len) / 5)) at +0xAC4; band_start carries the band
 // start into the next band and is what the s7 direction is scaled by, as in the asm.
 GT_FUNCTION(0x088C8AE8u, func_088C8AE8, Void, (Game &game, Ptr<Object_088C8AE8> self, float start, float end)) {
     constexpr float kStep = 5.0f;  // `lui $at, 0x40A0`
@@ -63,12 +63,12 @@ GT_FUNCTION(0x088C8AE8u, func_088C8AE8, Void, (Game &game, Ptr<Object_088C8AE8> 
     GT_LOCAL(Vector3, local_60, 0x60u);
     GT_LOCAL(Vector3, local_6C, 0x6Cu);
 
-    float f20 = end - start;
+    float band_start = end - start;
     if (func_088D2C30(game, self->f4, 6u) == 0u) {
         self->f8 = 0u;
         return;
     }
-    if (f20 < 0.0f) {
+    if (band_start < 0.0f) {
         self->f8 = 0u;
         return;  // v0 = that query's non-zero answer
     }
@@ -84,7 +84,7 @@ GT_FUNCTION(0x088C8AE8u, func_088C8AE8, Void, (Game &game, Ptr<Object_088C8AE8> 
         mode_rest = func_088D2C30(game, self->f4, 1u) == 0u ? 6u : 1u;
     }
 
-    const s32 bands = trunc_w_s(f20 / kStep);
+    const s32 bands = trunc_w_s(band_start / kStep);
     if (bands > 0) {
         self->fAC8 = static_cast<u32>(bands);
     } else {
@@ -96,10 +96,10 @@ GT_FUNCTION(0x088C8AE8u, func_088C8AE8, Void, (Game &game, Ptr<Object_088C8AE8> 
 
     u32 band = 0;
     for (;;) {
-        f20 = start + static_cast<float>(static_cast<s32>(band)) * kStep;
-        if (end < f20) f20 = end;
-        const float pos_a = f20;
-        float pos_b = f20 + kStep;
+        band_start = start + static_cast<float>(static_cast<s32>(band)) * kStep;
+        if (end < band_start) band_start = end;
+        const float pos_a = band_start;
+        float pos_b = band_start + kStep;
         if (end < pos_b) pos_b = end;
 
         func_088D32E0(game, &local_18, self->f4, mode_start, pos_a);
@@ -133,18 +133,18 @@ GT_FUNCTION(0x088C8AE8u, func_088C8AE8, Void, (Game &game, Ptr<Object_088C8AE8> 
             for (;;) {
                 for (u32 column = 0; column < 2u; ++column) {
                     const float limit = static_cast<float>(static_cast<s32>(row + column)) * kStep;
-                    // f12 (the first direction's factor) is the smaller of the two, and f20 -- the band start the second
+                    // f12 (the first direction's factor) is the smaller of the two, and band_start -- the band start the second
                     // direction is scaled by -- is set to f22 by the plain `bc1t`'s delay slot, then clamped by f1.
                     const float scale = length_a < limit ? length_a : limit;
-                    f20 = length_b;
-                    if (!(length_b < limit)) f20 = limit;
+                    band_start = length_b;
+                    if (!(length_b < limit)) band_start = limit;
 
                     copy3(game, address_of(local_C), address_of(local_48));
                     func_08B4A5E8(game, &local_C, scale);
                     copy3(game, address_of(local_60), address_of(local_18));
                     func_08B4AA34(game, &local_60.x, &local_60.x, &local_C);
                     copy3(game, address_of(local_0), address_of(local_54));
-                    func_08B4A5E8(game, &local_0, f20);
+                    func_08B4A5E8(game, &local_0, band_start);
                     copy3(game, address_of(local_6C), address_of(local_24));
                     func_08B4AA34(game, &local_6C.x, &local_6C.x, &local_0);
                     func_088C896C(game, pointer_cast<Object_088C896C>(self), &local_60);

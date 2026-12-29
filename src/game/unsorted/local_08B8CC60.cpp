@@ -48,14 +48,14 @@ u32 ptmf_chain(Game &game, u32 self, u32 base, u32 flag_word, u32 first, u32 sec
 // func_08B6441C(&guard) granting it): o = instance(), o->+8 = table, o->+0x2C = factory(), o->+0x30 = 0,
 // func_08B18DFC(instance()), then func_08B64494(&guard) (tail call).
 void guarded_init(Game &game, u32 guard, u32 instance, u32 factory, u32 table) {
-    u32 kept_v1 = 0u;
+    u32 guard_value = 0u;
     GT_FRAME(0x10u);
-    kept_v1 = static_cast<u32>(s8_at(game, guard));
-    if (kept_v1 != 0u) return;
+    guard_value = static_cast<u32>(s8_at(game, guard));
+    if (guard_value != 0u) return;
     if (static_cast<u32>(func_08B6441C(game, guard)) == 0u) return;
     const u32 object = call_address(game, instance, {}).v0;
     const u32 made = call_address(game, factory, {}).v0;
-    kept_v1 = table;
+    guard_value = table;
     put(game, object + 8u, table);
     put(game, object + 0x2Cu, made);
     put(game, object + 0x30u, 0u);

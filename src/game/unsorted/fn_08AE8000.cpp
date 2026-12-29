@@ -503,10 +503,10 @@ GT_FUNCTION(0x08AE9EFCu, func_08AE9EFC, Word, (Game &game, u32 index)) {
     return low_minuend - low_subtrahend;
 }
 
-// Word +0x18 of record a0 (56 bytes each) in the global table.
-GT_FUNCTION(0x08AE9F38u, func_08AE9F38, Word, (Game &game, u32 a0)) {
+// Word +0x18 of record index (56 bytes each) in the global table.
+GT_FUNCTION(0x08AE9F38u, func_08AE9F38, Word, (Game &game, u32 index)) {
     const Ptr<Object_08AE9F38_record> table = g_08D40A3C;
-    const Ptr<Object_08AE9F38_record> record = a0 * 56u + table;
+    const Ptr<Object_08AE9F38_record> record = index * 56u + table;
     return record->f18;
 }
 
@@ -555,10 +555,10 @@ GT_FUNCTION(0x08AEAB1Cu, func_08AEAB1C, Void, (Game &)) {
 }
 
 // Prints the message when the debug flag is on.
-GT_FUNCTION(0x08AEACF8u, func_08AEACF8, Void, (Game &game, u32 message, u32, u32 a2, u32 a3, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AEACF8u, func_08AEACF8, Void, (Game &game, u32 message, u32, u32 print_argument, u32 extra_argument, u32, u32, u32, u32)) {
     const u32 enabled = g_08CDFB3C->f0 & 0x4u;
     GT_FRAME(0x10u);
-    if (enabled != 0u) func_08AD8464(game, text_08C91DE8, message, a2, a3);
+    if (enabled != 0u) func_08AD8464(game, text_08C91DE8, message, print_argument, extra_argument);
 }
 
 GT_FUNCTION(0x08AEB320u, func_08AEB320, Void, (Game &game)) {
@@ -700,11 +700,11 @@ GT_FUNCTION(0x08AEB954u, func_08AEB954, Word, (Game &game)) {
     return platform::get_thread_id(game);
 }
 
-GT_FUNCTION(0x08AEB970u, func_08AEB970, Void, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08AEB970u, func_08AEB970, Void, (Game &game, u32 thread_id, u32 suspend)) {
     GT_FRAME(0x10u);
-    if (static_cast<s32>(a0) < 0) return;
-    if (a1 == 0u) platform::resume_thread(game, a0);
-    else platform::suspend_thread(game, a0);
+    if (static_cast<s32>(thread_id) < 0) return;
+    if (suspend == 0u) platform::resume_thread(game, thread_id);
+    else platform::suspend_thread(game, thread_id);
 }
 
 // Passes a0 to every record of two tables.

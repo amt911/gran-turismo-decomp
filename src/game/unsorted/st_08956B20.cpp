@@ -97,17 +97,17 @@ GT_FUNCTION(0x08956B20u, func_08956B20, Void, (Game &game, Ptr<Car> self)) {
     func_089503E0(game, self);
 }
 
-// The float at +0x318 + 4 * (index / 2) of the table at object + 0xC; self = object, a1 = index.
-GT_FUNCTION(0x08956E6Cu, func_08956E6C, Float, (Game &game, Ptr<Car> self, u32 a1)) {
+// The float at +0x318 + 4 * (index / 2) of the table at object + 0xC; self = object, half_index = index.
+GT_FUNCTION(0x08956E6Cu, func_08956E6C, Float, (Game &game, Ptr<Car> self, u32 half_index)) {
     const Ptr<CarRecord> table = self->record;
-    const s32 pair = signed_of(a1) >> 1;
+    const s32 pair = signed_of(half_index) >> 1;
     return table->f270.fA8[pair];
 }
 
-// The float at +0x328 + 4 * (index / 2) of the table at object + 0xC; self = object, a1 = index.
-GT_FUNCTION(0x08956E84u, func_08956E84, Float, (Game &game, Ptr<Car> self, u32 a1)) {
+// The float at +0x328 + 4 * (index / 2) of the table at object + 0xC; self = object, half_index = index.
+GT_FUNCTION(0x08956E84u, func_08956E84, Float, (Game &game, Ptr<Car> self, u32 half_index)) {
     const Ptr<CarRecord> table = self->record;
-    const s32 pair = signed_of(a1) >> 1;
+    const s32 pair = signed_of(half_index) >> 1;
     return table->f270.fB8[pair];
 }
 

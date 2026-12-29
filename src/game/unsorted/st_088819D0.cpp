@@ -275,8 +275,8 @@ GT_FUNCTION(0x08884D38u, func_08884D38, Void, (Game &game, Ptr<Object_088737EC> 
 
 // (self, value): puts the low 12 bits of `value` into the word at +0x78 and, with an object at +0x44, passes them sign-extended
 // to 0x08AF8FF0. Returns the new word.
-GT_FUNCTION(0x08884EB4u, func_08884EB4, Void, (Game &game, Ptr<Object_088737EC> self, u32 a1)) {
-    const u32 packed = with_bit_field(word(game, self + 0x78u), a1, 0u, 12u);
+GT_FUNCTION(0x08884EB4u, func_08884EB4, Void, (Game &game, Ptr<Object_088737EC> self, u32 new_value)) {
+    const u32 packed = with_bit_field(word(game, self + 0x78u), new_value, 0u, 12u);
     const Ptr<Object_08AF7FF8_1> object = bits(self->f38.fC);
     put(game, self + 0x78u, packed);
     if (object != 0u) func_08AF8FF0(game, object, static_cast<u32>(signed_of(packed << 20u) >> 20));

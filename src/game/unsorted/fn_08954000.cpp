@@ -70,9 +70,9 @@ GT_FUNCTION(0x08954670u, func_08954670, Word, (Game &game, Ptr<Object_08954618> 
 }
 
 // func_08954688(-, i) -> kind_table2[i].
-GT_FUNCTION(0x08954688u, func_08954688, Word, (Game &game, Ptr<Object_08954618>, u32 a1)) {
+GT_FUNCTION(0x08954688u, func_08954688, Word, (Game &game, Ptr<Object_08954618>, u32 kind_index)) {
     constexpr u32 kKindTable2 = table_08CDE130;
-    return u8_at(game, kKindTable2 + a1);
+    return u8_at(game, kKindTable2 + kind_index);
 }
 
 // func_089547A0(self): for i = 0..3, e = func_08955300(self, i) gets e->+8 = +-(p->+0x30 x q->+(0x28 + 4(i/2))) (negated for
@@ -387,10 +387,10 @@ GT_FUNCTION(0x08955284u, func_08955284, Float, (Game &game, Ptr<Car> self)) {
 GT_FUNCTION(0x08955290u, func_08955290, Void, (Game &game, Ptr<Car> self, Ptr<Object_08955290_1> out)) {
     const Ptr<CarRecord> object = self->record;
     out->f0 = 0u;
-    const float kept_f0 = std::bit_cast<float>(object->f74 ^ 0x80000000u);
-    out->f4 = std::bit_cast<u32>(kept_f0);
-    const float kept_f1 = std::bit_cast<float>(bits(object->f70) ^ 0x80000000u);
-    out->f8 = std::bit_cast<u32>(kept_f1);
+    const float negated_y = std::bit_cast<float>(object->f74 ^ 0x80000000u);
+    out->f4 = std::bit_cast<u32>(negated_y);
+    const float negated_x = std::bit_cast<float>(bits(object->f70) ^ 0x80000000u);
+    out->f8 = std::bit_cast<u32>(negated_x);
 }
 
 GT_FUNCTION(0x089552B4u, func_089552B4, Float, (Game &game, Ptr<Object_089552B4> self)) {
@@ -464,14 +464,14 @@ GT_FUNCTION(0x089553A8u, func_089553A8, Word, (Game &game, Ptr<Object_089553A8> 
     const s32 count = static_cast<s8>(inner->f732);
     u32 v = 0x20u;
     if (count > 0) {
-        const Ptr<Object_089553A8_s0> s0 = address_of(self->fC->f270);
-        if (s0->f10 == 1u) {
+        const Ptr<Object_089553A8_s0> settings = address_of(self->fC->f270);
+        if (settings->f10 == 1u) {
             v = 0x44u;
-        } else if (func_0895BBA4(game, pointer_cast<Object_0893EB08>(s0)) != 0u) {
+        } else if (func_0895BBA4(game, pointer_cast<Object_0893EB08>(settings)) != 0u) {
             v = 0x44u;
         } else {
             const u32 fallback = static_cast<u32>(count) + 0x30u;
-            v = func_0893EB40(game, pointer_cast<Object_0893EB08>(s0)) == 0u ? fallback : 0x44u;
+            v = func_0893EB40(game, pointer_cast<Object_0893EB08>(settings)) == 0u ? fallback : 0x44u;
         }
     }
     return v;
@@ -624,10 +624,10 @@ GT_FUNCTION(0x089557BCu, func_089557BC, Word, (Game &game, Ptr<Car> self)) {
     return (u32(self->state->f74B) >> 2) & 1u;
 }
 
-// Reads a halfword, and optionally a byte into a1.
-GT_FUNCTION(0x089557E4u, func_089557E4, Word, (Game &game, Ptr<Object_089557E4> self, Ptr<u32> a1)) {
+// Reads a halfword, and optionally a byte into byte_out.
+GT_FUNCTION(0x089557E4u, func_089557E4, Word, (Game &game, Ptr<Object_089557E4> self, Ptr<u32> byte_out)) {
     const Ptr<Object_089557E4_record> record = self->f8;
-    if (a1 != 0u) *a1 = record->f74B;
+    if (byte_out != 0u) *byte_out = record->f74B;
     return static_cast<u32>(record->f74C);
 }
 
@@ -714,14 +714,14 @@ GT_FUNCTION(0x08956104u, func_08956104, Float, (Game &game, Ptr<Car> self, float
 
 // Tail-calls 0x08956098 with f12 = 1.0.
 GT_FUNCTION(0x08956174u, func_08956174, Float, (Game &game, Ptr<Car> self)) {
-    const float next_f0 = std::bit_cast<float>(0x3F800000u);
-    return func_08956098(game, self, next_f0);
+    const float scale = std::bit_cast<float>(0x3F800000u);
+    return func_08956098(game, self, scale);
 }
 
 // Tail-calls 0x08956184 with f12 = 1.0.
 GT_FUNCTION(0x089561F0u, func_089561F0, Float, (Game &game, Ptr<Car> self)) {
-    const float next_f0 = std::bit_cast<float>(0x3F800000u);
-    return func_08956184(game, self, next_f0);
+    const float scale = std::bit_cast<float>(0x3F800000u);
+    return func_08956184(game, self, scale);
 }
 
 // 0x08956470 (a0 = this, f12 = an amount): f20 = 0x09559C4's value + the amount, then 0x09551B0(this) answers the object
@@ -940,9 +940,9 @@ GT_FUNCTION(0x08957044u, func_08957044, Void, (Game &game, Ptr<CarRecord> car, u
 
 // func_0895711C(this, int *out) -> with that flag set (signed byte 1), the float at +0x1478 of
 // this->ptrC, else 0.0; *out = 0.
-GT_FUNCTION(0x0895711Cu, func_0895711C, Float, (Game &game, Ptr<Car> self, Ptr<u32> a1)) {
+GT_FUNCTION(0x0895711Cu, func_0895711C, Float, (Game &game, Ptr<Car> self, Ptr<u32> status_out)) {
     const Ptr<CarState> q = self->state;
-    *a1 = 0u;
+    *status_out = 0u;
     float result = 0.0f;
     if (q->f737 == 1)
         result = self->record->f1478;

@@ -222,11 +222,11 @@ GT_FUNCTION(0x08844EF0u, func_08844EF0, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Looks up an object's name in a table and copies the resulting string into the output.
-GT_FUNCTION(0x0884509Cu, MGadgetCondition_getGadgetNameFromDBID, Void, (Game &game, u32 output, u32 a1, s32 count, Ptr<Object_0884509C_3> holder)) {
+GT_FUNCTION(0x0884509Cu, MGadgetCondition_getGadgetNameFromDBID, Void, (Game &game, u32 output, u32 gadget_condition, s32 count, Ptr<Object_0884509C_3> holder)) {
     GT_FRAME(0x30u);
     if (count <= 0) return;
     GT_LOCAL(u32, guard, 0xCu);
-    func_088447E8(game, &guard, a1);
+    func_088447E8(game, &guard, gadget_condition);
     const Ptr<Object_08844634> table = guard;
     if (table == 0u) gt_core_null_object_check(game);
     const u32 entry = func_08844634(game, table);

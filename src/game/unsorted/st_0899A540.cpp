@@ -190,7 +190,7 @@ GT_FUNCTION(0x0899C6E0u, func_0899C6E0, Void, (Game &game, Ptr<Object_0899C4F4> 
 
 // Script method (-, -, argc, argv), needs 3 arguments: sets a unit's value (+0x1C), its weakly held object (+0x20) and the
 // setting built from argv[2]; a fourth argument is applied through 0x0899C2B0.
-GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 a1, s32 count, Ptr<Object_0899CE20_3> values)) {
+GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 receiver, s32 count, Ptr<Object_0899CE20_3> values)) {
     if (count < 3) {
         return 1u;
     }
@@ -200,7 +200,7 @@ GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 a1, s32 coun
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
-    func_0899C4B4(game, address_of(local_C), a1);
+    func_0899C4B4(game, address_of(local_C), receiver);
     func_089AB370(game, &local_10, pointer_cast<Object_089AB2C4_1>(values));
     u32 unit = local_C;
     u32 number = local_10;

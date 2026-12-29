@@ -198,16 +198,16 @@ GT_FUNCTION(0x08B18CACu, func_08B18CAC, Word, (Game &game, Ptr<Object_08B18CAC> 
 // Advances the ring of nodes at a0 (their next pointers at +0x30): moves the current index to the next node, and when that node is
 // the last one, unlinks the node after it, relinks the head, and returns 1 for a relinked ring or 0 for an emptied one. v0 = flag.
 GT_FUNCTION(0x08B18CECu, func_08B18CEC, Word, (Game &game, Ptr<Object_08B18CEC> self)) {
-    Ptr<Object_08B18CEC_following> v1 = self->fC;
-    const Ptr<Object_08B18CEC_slot> slot = v1 == 0u ? nullptr : address_of(v1->f4);
-    self->f10 = v1;
+    Ptr<Object_08B18CEC_following> cursor = self->fC;
+    const Ptr<Object_08B18CEC_slot> slot = cursor == 0u ? nullptr : address_of(cursor->f4);
+    self->f10 = cursor;
     const u32 limit = self->f14;
     const Ptr<Object_08B18CEC_following> item = slot->f0;
     self->fC = item;
     u32 flag = 1u;
     if (item == limit) {
         const Ptr<Object_08B18CEC_following> head = self->f0;
-        v1 = head;
+        cursor = head;
         const Ptr<Object_08B18CEC_following> tail = self->f8;
         if (head == tail) {
             flag = 0u;
@@ -224,9 +224,9 @@ GT_FUNCTION(0x08B18CECu, func_08B18CEC, Word, (Game &game, Ptr<Object_08B18CEC> 
             const Ptr<Object_08B18CEC_following> following = node->fC;
             self->f10 = 0u;
             self->fC = following;
-            v1 = node->f10;
+            cursor = node->f10;
             self->f14 = 0u;
-            self->f18 = v1;
+            self->f18 = cursor;
         }
     }
     return flag;
@@ -340,11 +340,11 @@ GT_FUNCTION(0x08B1916Cu, func_08B1916C, Word, (Game &game, Ptr<Object_08B18A58> 
 
 // Copies the reply object into the frame slot through its virtual at +0xC, then builds self from the slot and releases
 // it; returns self.
-GT_FUNCTION(0x08B19244u, func_08B19244, Void, (Game &game, Ptr<Object_08B18A58> self, Ptr<Object_08B19244_1> reply, Ptr<Object_089005B0_1> a2)) {
+GT_FUNCTION(0x08B19244u, func_08B19244, Void, (Game &game, Ptr<Object_08B18A58> self, Ptr<Object_08B19244_1> reply, Ptr<Object_089005B0_1> target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B18A58, slot, 0u);
     const Ptr<Object_08B19244_object> object = reply->f0;
-    call_address(game, object->fC, {address_of(slot), reply, a2});
+    call_address(game, object->fC, {address_of(slot), reply, target});
     func_08B18A58(game, self, &slot);
     func_08B18A98(game, &slot);
 }
@@ -513,9 +513,9 @@ GT_FUNCTION(0x08B19948u, func_08B19948, Word, (Game &game, Ptr<Object_08B19948> 
         matches(0x08BC4A2Cu)) {
         return 1u;
     }
-    const u32 s0 = self->f0;
+    const u32 object_type = self->f0;
     const u32 last = static_cast<u32>(func_08B9CEBC(game));
-    return (s0 == last && self->f4 != 0u) ? 1u : 0u;
+    return (object_type == last && self->f4 != 0u) ? 1u : 0u;
 }
 
 // Static registrations: for (first=1, second=0xFFFF) clears two global lists, registers thirteen factory objects
@@ -1065,11 +1065,11 @@ GT_FUNCTION(0x08B1AD88u, func_08B1AD88, Word, (Game &game, Ptr<Object_08B1AC90> 
     Ptr<Object_08B1AC90> dst = start;
     u32 c = static_cast<u32>(src->f0);
     if (c != 0u) {
-        Ptr<u16> s0 = address_of(src->f2);
+        Ptr<u16> source_cursor = address_of(src->f2);
         do {
             dst = func_08B1AC90(game, dst, c, 1u);
-            c = static_cast<u32>(*s0);
-            ++s0;
+            c = static_cast<u32>(*source_cursor);
+            ++source_cursor;
         } while (c != 0u);
     }
     dst->f0 = 0u;
@@ -1190,9 +1190,9 @@ GT_FUNCTION(0x08B1B2A8u, func_08B1B2A8, Word, (Game &, s32 year)) {
 
 // func_08B1B2F4(year, month, day) -> the day number of the date (Gregorian, month 1..12, 1721425 for
 // 0001-01-01's eve; cumulative month lengths at 0x08C9326C, leap rows 13 halves on).
-GT_FUNCTION(0x08B1B2F4u, func_08B1B2F4, Word, (Game &game, u32 value, u32 a1, u32 day)) {
+GT_FUNCTION(0x08B1B2F4u, func_08B1B2F4, Word, (Game &game, u32 value, u32 month_number, u32 day)) {
     const auto year = static_cast<s32>(value);
-    const auto month = static_cast<s32>(a1 - 1u);
+    const auto month = static_cast<s32>(month_number - 1u);
     s32 month_in_year = month - (month / 12) * 12;
     s32 full_year = month / 12 + year;
     if (month_in_year < 0) {
@@ -1220,12 +1220,12 @@ GT_FUNCTION(0x08B1B668u, func_08B1B668, DoubleWord, (Game &game, Ptr<Object_08B1
     return func_08B1B620(game, first, second);
 }
 
-// Seconds (a0:a1, 64-bit) to the date and time: t = seconds + 12 h; v0 = func_08B1B420(t / 86400) and
+// Seconds (seconds_low:seconds_high, 64-bit) to the date and time: t = seconds + 12 h; v0 = func_08B1B420(t / 86400) and
 // v1 = func_08B1B6A8(t % 86400) (the 64-bit division routines func_08B6F518 and func_08B6FBA4). The original packs them
 // through stack bytes field by field; every bit lands where it was.
-GT_FUNCTION(0x08B1B740u, func_08B1B740, DoubleWord, (Game &game, u32 a0, u32 a1)) {
-    const u32 low = a0 + 0xA8C0u;
-    const u32 high = a1 + (low < a0 ? 1u : 0u);
+GT_FUNCTION(0x08B1B740u, func_08B1B740, DoubleWord, (Game &game, u32 seconds_low, u32 seconds_high)) {
+    const u32 low = seconds_low + 0xA8C0u;
+    const u32 high = seconds_high + (low < seconds_low ? 1u : 0u);
     GT_FRAME(0x20u);
     const u32 days = func_08B6F518(game, low, high, 0x15180u, 0u);
     const u32 date = func_08B1B420(game, days);
@@ -1333,9 +1333,9 @@ GT_FUNCTION(0x08B1BA7Cu, func_08B1BA7C, Word, (Game &game, u32 a0)) {
     return func_08B1BA54(game, frame.at(0u), a0);
 }
 
-GT_FUNCTION(0x08B1BAA4u, func_08B1BAA4, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    const u32 mask = 1u << (a1 & 31u);
-    return (*a0 & mask) != 0u ? 1u : 0u;
+GT_FUNCTION(0x08B1BAA4u, func_08B1BAA4, Word, (Game &game, Ptr<u32> flags, u32 bit_index)) {
+    const u32 mask = 1u << (bit_index & 31u);
+    return (*flags & mask) != 0u ? 1u : 0u;
 }
 
 // func_08B1BB00 with other constants:

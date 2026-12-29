@@ -173,10 +173,10 @@ GT_FUNCTION(0x08A35594u, func_08A35594, Void, (Game &game, Ptr<Object_08A34DBC> 
 }
 
 // Only when argument 2 is 1: asks the object at *argument 3 (virtual +0x30) for a byte and hands it to a new object made from argument 1.
-GT_FUNCTION(0x08A356E0u, MSound_pauseStream, Word, (Game &game, u32, u32 source, u32 a2, Ptr<Object_08A356E0_3> object)) {
+GT_FUNCTION(0x08A356E0u, MSound_pauseStream, Word, (Game &game, u32, u32 source, u32 argument_count, Ptr<Object_08A356E0_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    if (a2 != 1u) return 1u;
+    if (argument_count != 1u) return 1u;
     const u32 provider = object->f0;
     if (provider == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, provider, 0x30u, {provider}).v0 & 0xFFu;

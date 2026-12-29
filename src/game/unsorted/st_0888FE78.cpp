@@ -123,12 +123,12 @@ GT_FUNCTION(0x088918F8u, func_088918F8, Void, (Game &game, Ptr<Object_08891014> 
     }
 }
 
-// a0 = self, a1 = buffer (may be 0), a2 = its size. Splits the buffer into three parts of a third of the size rounded down to
+// a0 = self, a1 = buffer (may be 0), buffer_size = its size. Splits the buffer into three parts of a third of the size rounded down to
 // 16 (pointers +0x2C, sizes +0x38), calls 0x0888F53C on each, then resets the state and calls 0x08891460. Returns 0.
-GT_FUNCTION(0x08891A74u, func_08891A74, Word, (Game &game, Ptr<Object_08891014> self, u32 buffer, u32 a2)) {
+GT_FUNCTION(0x08891A74u, func_08891A74, Word, (Game &game, Ptr<Object_08891014> self, u32 buffer, u32 buffer_size)) {
     GT_FRAME(0x20u);
     if (buffer != 0u) {
-        const u32 part = (a2 / 3u) & ~0xFu;
+        const u32 part = (buffer_size / 3u) & ~0xFu;
         self->f2C[0u] = buffer;
         const u32 second = buffer + part;
         self->f2C[2u] = part + second;

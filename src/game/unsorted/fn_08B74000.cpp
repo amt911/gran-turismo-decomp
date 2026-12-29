@@ -139,9 +139,9 @@ GT_FUNCTION(0x08B75D48u, func_08B75D48, Word, (Game &game, u32 source, Ptr<Objec
 }
 
 // Unsigned three-way comparison of the keys at +8.
-GT_FUNCTION(0x08B76080u, func_08B76080, Word, (Game &game, u32, Ptr<Object_08B76080_1> object, Ptr<Object_08B76080_2> a2)) {
+GT_FUNCTION(0x08B76080u, func_08B76080, Word, (Game &game, u32, Ptr<Object_08B76080_1> object, Ptr<Object_08B76080_2> other)) {
     const u32 left = object->f8;
-    const u32 right = a2->f8;
+    const u32 right = other->f8;
     u32 result = 0u;
     if (right < left) {
         result = 1u;
@@ -366,9 +366,9 @@ GT_FUNCTION(0x08B779E8u, func_08B779E8, Word, (Game &)) {
 }
 
 // 0x08B779F0: calls platform::rename with the arguments unchanged; returns its v0.
-GT_FUNCTION(0x08B779F0u, func_08B779F0, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08B779F0u, func_08B779F0, Word, (Game &game, u32 old_path, u32 new_path)) {
     GT_FRAME(0x10u);
-    return platform::rename(game, a0, a1);
+    return platform::rename(game, old_path, new_path);
 }
 
 GT_FUNCTION(0x08B77A0Cu, func_08B77A0C, Word, (Game &)) {
@@ -408,15 +408,15 @@ GT_FUNCTION(0x08B77A4Cu, func_08B77A4C, Word, (Game &)) {
 }
 
 // 0x08B77AAC: calls platform::libc_time with the arguments unchanged; returns its v0.
-GT_FUNCTION(0x08B77AACu, func_08B77AAC, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B77AACu, func_08B77AAC, Word, (Game &game, u32 time_destination)) {
     GT_FRAME(0x10u);
-    return platform::libc_time(game, a0);
+    return platform::libc_time(game, time_destination);
 }
 
 // 0x08B77AC8: calls platform::libc_gettimeofday with the arguments unchanged; returns its v0.
-GT_FUNCTION(0x08B77AC8u, func_08B77AC8, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08B77AC8u, func_08B77AC8, Word, (Game &game, u32 time_value, u32 time_zone)) {
     GT_FRAME(0x10u);
-    return platform::libc_gettimeofday(game, a0, a1);
+    return platform::libc_gettimeofday(game, time_value, time_zone);
 }
 
 GT_FUNCTION(0x08B77AE4u, func_08B77AE4, Word, (Game &)) {
@@ -424,8 +424,8 @@ GT_FUNCTION(0x08B77AE4u, func_08B77AE4, Word, (Game &)) {
 }
 
 // Sets the word to -1 and returns 0.
-GT_FUNCTION(0x08B77AECu, func_08B77AEC, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = 0xFFFFFFFFu;
+GT_FUNCTION(0x08B77AECu, func_08B77AEC, Word, (Game &game, Ptr<u32> destination)) {
+    *destination = 0xFFFFFFFFu;
     return 0u;
 }
 
@@ -434,8 +434,8 @@ GT_FUNCTION(0x08B77AFCu, func_08B77AFC, Word, (Game &)) {
 }
 
 // func_08B77BFC(a): func_08B7DF7C(a, 0, 10).
-GT_FUNCTION(0x08B77BFCu, func_08B77BFC, Word, (Game &game, Ptr<s8> a0)) {
-    return func_08B7DF7C(game, a0, 0u, 10u);
+GT_FUNCTION(0x08B77BFCu, func_08B77BFC, Word, (Game &game, Ptr<s8> text)) {
+    return func_08B7DF7C(game, text, 0u, 10u);
 }
 
 GT_FUNCTION(0x08B77D40u, func_08B77D40, Word, (Game &game)) {

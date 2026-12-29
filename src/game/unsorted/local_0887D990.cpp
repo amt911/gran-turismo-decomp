@@ -99,10 +99,10 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 count) {
 
 u32 call_virtual_v1(Game &game, u32 object, u32 slot, std::initializer_list<u32> arguments) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 method_address = 0u;
     low_word_before(game, word(game, object)); answer = word(game, object);
-    kept_v1 = word(game, answer + slot);
-    return call_address(game, kept_v1, arguments).v0;
+    method_address = word(game, answer + slot);
+    return call_address(game, method_address, arguments).v0;
 }
 
 u32 checked(Game &game, u32 object, u32 message) {

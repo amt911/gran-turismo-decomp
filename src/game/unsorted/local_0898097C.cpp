@@ -13,11 +13,11 @@ namespace {
 
 u32 value_truth(Game &game, u32 value_holder, u32 message) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 vtable = 0u;
     const u32 value = word(game, value_holder);
     if (value == 0u) gt_core_null_object_check(game);
-    kept_v1 = word(game, value);
-    answer = word(game, kept_v1 + 0x3Cu);
+    vtable = word(game, value);
+    answer = word(game, vtable + 0x3Cu);
     const GuestResult truth = call_pointer(game, answer, {value});
     return truth.v0;
 }

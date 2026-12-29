@@ -83,11 +83,11 @@ GT_FUNCTION(0x08AE69A0u, func_08AE69A0, Word, (Game &game, Ptr<u16> table, u32 i
     else return table_08CDFD84[index];
 }
 
-// 0x08C55090: stores the low byte of a1 (sign-extended) as the signed byte at +0x74 of a0 and returns the byte it replaced.
+// 0x08C55090: stores the low byte of new_byte (sign-extended) as the signed byte at +0x74 of a0 and returns the byte it replaced.
 // While the flag at +0x75 is clear, the first call runs 0x08C5477C(a0, 0x20), sets the flag and keeps the call's v0 as the byte.
-GT_FUNCTION(0x08C55090u, func_08C55090, Word, (Game &game, Ptr<Object_08C55090> self, u32 a1)) {
+GT_FUNCTION(0x08C55090u, func_08C55090, Word, (Game &game, Ptr<Object_08C55090> self, u32 new_byte)) {
     GT_FRAME(0x10u);
-    const u32 value = sext(a1 & 0xFFu, 8u);
+    const u32 value = sext(new_byte & 0xFFu, 8u);
     if (self->f75 == 0u) {
         const u32 answer = func_08C5477C(game, self, 0x20u);
         self->f75 = 1u;

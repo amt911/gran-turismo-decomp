@@ -833,10 +833,10 @@ GT_FUNCTION(0x08992A4Cu, func_08992A4C, Word, (Game &game, Ptr<Object_08965BE0> 
 }
 
 // func_08992A78(this): func_08A02218(this), then func_089928A0(this, 0) (tail call).
-GT_FUNCTION(0x08992A78u, func_08992A78, Void, (Game &game, Ptr<Object_08965BE0> self, u32 a1)) {
+GT_FUNCTION(0x08992A78u, func_08992A78, Void, (Game &game, Ptr<Object_08965BE0> self, u32 extra)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08A02218(game, pointer_cast<Object_08A02110>(self), a1);
+        (void)func_08A02218(game, pointer_cast<Object_08A02110>(self), extra);
     }
     func_089928A0(game, self, 0u);
 }
@@ -1082,11 +1082,11 @@ GT_FUNCTION(0x08993480u, func_08993480, Void, (Game &game, Ptr<Object_08808D54> 
 // the three special ones (+0x138 / +0x13C / +0x140) on the line layout (func_08A17D7C, started from +0x120
 // by func_08A17BD0), the rest on the free one (func_08A16D08) — then sizes this to the larger of the two
 // (func_08A17B68).
-GT_FUNCTION(0x089934ECu, func_089934EC, Void, (Game &game, Ptr<Object_08966DA4> self, Ptr<Object_08809BB0_1> a1)) {
+GT_FUNCTION(0x089934ECu, func_089934EC, Void, (Game &game, Ptr<Object_08966DA4> self, Ptr<Object_08809BB0_1> argument)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A17D7C, line, 8u);
     GT_LOCAL(Object_08A16CFC, free, 0u);
-    (void)func_08A00AB0(game, pointer_cast<Object_08A00AB0>(self), a1);
+    (void)func_08A00AB0(game, pointer_cast<Object_08A00AB0>(self), argument);
     if (func_08968DE4(game, pointer_cast<Object_08968DE4>(self)) == 0u) return;
     (void)func_08A17BD0(game, pointer_cast<Object_08A17BD0>(&line), self + 288u);
     (void)func_08A16CFC(game, &free);
@@ -1107,8 +1107,8 @@ GT_FUNCTION(0x089934ECu, func_089934EC, Void, (Game &game, Ptr<Object_08966DA4> 
 }
 
 // func_089936C4(this, arg): when func_089673F4(this) answers non-zero a transform is built (func_08A17C48(sp + 0x18, this + 0x120), func_08A16EA4(sp + 8), func_08A180CC(sp + 0x18, this), func_08A16EB8(sp + 8, this)) and every child c of this[0xF4] (next = func_08968A38(c)) for which func_08A00448(this, c) answers non-zero is handled by the kind of c: this[0x138] == c: func_08A18494(sp + 0x18, c) and
-// func_08A18010(sp + 0x18, c, this + 0x148, 0, this + 0x14C, 0); c == this[0x13C] or this[0x140]: func_08A18494(sp + 0x18, c); anything else: func_08A17104(sp + 8, c). Then k = func_08993668(this) (nothing more when 0): func_089687D8(this[0x140], k[0x1D]) (when the object is non-null) and func_089687D8(this[0x13C], k[0x1C]); f20 = k[0x18], f21 = k[0x14] (callee-saved floats, restored); s2 = 1 when this[0x134] is 0 or
-// when it is 1 and f20 < 1.0f. With this[0x138] non-zero func_08A17C48(sp + 0x18, this + 0x120) is rebuilt and func_08A18270(sp + 0x18, this[0x138], sp, 0, sp + 4, 0) runs with sp[0] = this[0x148] + f21 * this[0x14C] and sp[4] = f20 * this[0x14C]; a non-zero s2 ends with func_08A01C30(this, arg). v0 = the last callee's.
+// func_08A18010(sp + 0x18, c, this + 0x148, 0, this + 0x14C, 0); c == this[0x13C] or this[0x140]: func_08A18494(sp + 0x18, c); anything else: func_08A17104(sp + 8, c). Then k = func_08993668(this) (nothing more when 0): func_089687D8(this[0x140], k[0x1D]) (when the object is non-null) and func_089687D8(this[0x13C], k[0x1C]); height_ratio = k[0x18], width_ratio = k[0x14] (callee-saved floats, restored); s2 = 1 when this[0x134] is 0 or
+// when it is 1 and height_ratio < 1.0f. With this[0x138] non-zero func_08A17C48(sp + 0x18, this + 0x120) is rebuilt and func_08A18270(sp + 0x18, this[0x138], sp, 0, sp + 4, 0) runs with sp[0] = this[0x148] + width_ratio * this[0x14C] and sp[4] = height_ratio * this[0x14C]; a non-zero s2 ends with func_08A01C30(this, arg). v0 = the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (child == word(rt, self + 0x138u)) {`; `} else if (child == word(rt, self + 0x13Cu) || child == word(rt, self + 0x140u)) {`; `} else {`; `if (kind == 0u) return;`; `if (word(rt, self + 0x140u) != 0u) (void)call_set(rt, ctx, 0x089687D8u, {word(rt, self + 0x140u), byte_u(rt...`; `if (word(rt, self + 0x13Cu) != 0u) (void)call_set(rt, ctx, 0x089687D8u, {word(rt, self + 0x13Cu), byte_u(rt...`; `if (word(rt, self + 0x138u) != 0u) {`
 GT_FUNCTION(0x089936C4u, func_089936C4, Void, (Game &game, Ptr<Object_08966DA4> self, Ptr<Object_08809BB0_1> arg)) {
     GT_FRAME(0x60u);
@@ -1140,15 +1140,15 @@ GT_FUNCTION(0x089936C4u, func_089936C4, Void, (Game &game, Ptr<Object_08966DA4> 
     if (kind == 0u) return;
     if (self->f138.f8 != 0u) (void)func_089687D8(game, self->f138.f8, kind->f1D);
     if (self->f138.f4 != 0u) (void)func_089687D8(game, pointer_cast<Object_08808D54>(self->f138.f4), kind->f1C);
-    const float f20 = kind->f18, f21 = kind->f14;
+    const float height_ratio = kind->f18, width_ratio = kind->f14;
     const u32 mode = self->f12C.f8;
     bool finish = mode == 0u;
-    if (mode == 1u) finish = f20 < 1.0f;
+    if (mode == 1u) finish = height_ratio < 1.0f;
     if (self->f138.f0 != 0u) {
         func_08A17C48(game, pointer_cast<Object_08A17C10>(&transform), self + 0x120u);
         const float scale = float_of(self->f144.f8), base = float_at(game, self + 0x148u);
-        local_0 = base + hot::psp_mul(f21, scale);
-        local_4 = hot::psp_mul(f20, scale);  // the delay slot of the jal
+        local_0 = base + hot::psp_mul(width_ratio, scale);
+        local_4 = hot::psp_mul(height_ratio, scale);  // the delay slot of the jal
         func_08A18270(game, &transform, self->f138.f0, address_of(local_0), 0u, address_of(local_4), 0u);
     }
     if (finish) (void)func_08A01C30(game, pointer_cast<Object_08A01C30>(self), arg);
@@ -1196,10 +1196,10 @@ GT_FUNCTION(0x08993B9Cu, func_08993B9C, Void, (Game &game, Ptr<Object_089939D4> 
 }
 
 // func_08993BC8(this): func_08A02218(this), then func_089939D4(this, 0).
-GT_FUNCTION(0x08993BC8u, func_08993BC8, Void, (Game &game, Ptr<Object_089939D4> self, u32 a1)) {
+GT_FUNCTION(0x08993BC8u, func_08993BC8, Void, (Game &game, Ptr<Object_089939D4> self, u32 extra)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08A02218(game, pointer_cast<Object_08A02110>(self), a1);
+        (void)func_08A02218(game, pointer_cast<Object_08A02110>(self), extra);
     }
     func_089939D4(game, self, 0u);
 }

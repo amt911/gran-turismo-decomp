@@ -58,14 +58,14 @@ namespace gt::game {
 using namespace structured;
 using namespace st_089C8680;
 
-// Sets the string of entry `key` (a1) to `value` (a2) in the map of the object's (a0) block at +0x2C, inserting an entry
+// Sets the string of entry `key` (entry_key) to `value` (a2) in the map of the object's (a0) block at +0x2C, inserting an entry
 // with an empty string first when the key is missing.
-GT_FUNCTION(0x089C8680u, func_089C8680, Void, (Game &game, Ptr<Object_089C8680> self, u32 a1, Ptr<u32> value)) {
+GT_FUNCTION(0x089C8680u, func_089C8680, Void, (Game &game, Ptr<Object_089C8680> self, u32 entry_key, Ptr<u32> value)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_10, 0x10u);
-    local_10 = a1;
+    local_10 = entry_key;
     const Ptr<Object_089C8680_block> block = self->f2C;
     const Ptr<Object_089BA6E8_2> map = address_of(block->f18);
     Ptr<Object_08B5F174> entry = func_08C009CC(game, map, address_of(local_10));

@@ -155,8 +155,8 @@ GT_FUNCTION(0x08B2C3F0u, func_08B2C3F0, Void, (Game &game, Ptr<Object_08B2C2E0> 
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08B2C42Cu, func_08B2C42C, Word, (Game &game, Ptr<Object_08B2C2E0> self, Ptr<Object_08B2C42C_1> prev, u32 a2)) {
-    const Ptr<Object_08B2C42C_1> node = prev + a2;
+GT_FUNCTION(0x08B2C42Cu, func_08B2C42C, Word, (Game &game, Ptr<Object_08B2C2E0> self, Ptr<Object_08B2C42C_1> prev, u32 offset)) {
+    const Ptr<Object_08B2C42C_1> node = prev + offset;
     const Ptr<Object_08B2C42C_1> next = prev->f4;
     if (next < self->f8) next->f0 = node;
     node->f4 = next;
@@ -391,51 +391,51 @@ GT_FUNCTION(0x08B2CF88u, func_08B2CF88, Word, (Game &game, Ptr<Object_08B2C2E0> 
             func_08B34D40(game, address_of(heap->f58));
             const u32 rounded = (size + 0xFu) & ~0xFu;
             const u32 need = rounded + 0x10u;
-            Ptr<Object_08B2CF88_1> s0 = 0u;
+            Ptr<Object_08B2CF88_1> new_payload = 0u;
             const Ptr<Object_08B2C42C_1> next = block->f4;
             const u32 gap = next - block;
             if (gap < need) {
                 if (next >= heap->f8) {
-                    s0 = 0u;
+                    new_payload = 0u;
                 } else if (next->f8 == 0xFFFFFFFFu) {
-                    s0 = 0u;
+                    new_payload = 0u;
                 } else {
                     func_08B2C720(game, heap, next);
                     func_08B2C484(game, heap, block, pointer_cast<Object_08B2C484_2>(next));
                     const u32 after = block->f4 - block;
                     if (after < need) {
-                        s0 = 0u;
+                        new_payload = 0u;
                     } else if (after < rounded + 0x30u) {
-                        s0 = ptr;
+                        new_payload = ptr;
                     } else {
                         const Ptr<Object_08B2C42C_1> fresh = func_08B2C42C(game, heap, block, need);
                         func_08B2C504(game, heap, fresh);
-                        s0 = ptr;
+                        new_payload = ptr;
                     }
                 }
             } else if (gap < rounded + 0x30u) {
-                s0 = ptr;
+                new_payload = ptr;
             } else {
                 const Ptr<Object_08B2C42C_1> r = func_08B2C42C(game, heap, block, need);
-                s0 = pointer_cast<Object_08B2CF88_1>(r->f4);
-                if (s0 < heap->f8 && s0->f8 != 0xFFFFFFFFu) {
-                    func_08B2C720(game, heap, pointer_cast<Object_08B2C42C_1>(s0));
-                    func_08B2C484(game, heap, r, pointer_cast<Object_08B2C484_2>(s0));
+                new_payload = pointer_cast<Object_08B2CF88_1>(r->f4);
+                if (new_payload < heap->f8 && new_payload->f8 != 0xFFFFFFFFu) {
+                    func_08B2C720(game, heap, pointer_cast<Object_08B2C42C_1>(new_payload));
+                    func_08B2C484(game, heap, r, pointer_cast<Object_08B2C484_2>(new_payload));
                 }
                 func_08B2C504(game, heap, r);
-                s0 = ptr;
+                new_payload = ptr;
             }
             func_08B34D80(game, address_of(heap->f58));
-            if (s0 != 0u) {
-                result = s0;
+            if (new_payload != 0u) {
+                result = new_payload;
             } else {
                 const Ptr<Object_08B2CF88_1> v = func_08B2CB18(game, heap, need, tag);
-                s0 = v;
+                new_payload = v;
                 if (v != 0u) {
                     gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(v), address_of(ptr->f0), block->f4 - block - 0x10u);
                 }
                 func_08B2CE7C(game, heap, ptr);
-                result = s0;
+                result = new_payload;
             }
         }
     }
@@ -540,8 +540,8 @@ GT_FUNCTION(0x08B2D584u, func_08B2D584, Void, (Game &game)) {
     platform::terminate_delete_thread(game, g_08D68D48);
 }
 
-GT_FUNCTION(0x08B2DBD8u, func_08B2DBD8, Void, (Game &game, u32 a0)) {
-    platform::power_tick(game, a0);
+GT_FUNCTION(0x08B2DBD8u, func_08B2DBD8, Void, (Game &game, u32 tick_type)) {
+    platform::power_tick(game, tick_type);
 }
 
 GT_FUNCTION(0x08B2DBE0u, func_08B2DBE0, Void, (Game &game)) {
@@ -651,8 +651,8 @@ GT_FUNCTION(0x08B2E09Cu, func_08B2E09C, Word, (Game &game)) {
 
 // func_08B2E0A4(state): the import at platform::change_thread_priority (0, state); func_08B2E0B0() -> the import at
 // platform::get_thread_current_priority's result, after the platform::change_thread_priority import (0, 16).
-GT_FUNCTION(0x08B2E0A4u, func_08B2E0A4, Word, (Game &game, u32 a0)) {
-    return platform::change_thread_priority(game, 0, a0);
+GT_FUNCTION(0x08B2E0A4u, func_08B2E0A4, Word, (Game &game, u32 priority)) {
+    return platform::change_thread_priority(game, 0, priority);
 }
 
 GT_FUNCTION(0x08B2E0B0u, func_08B2E0B0, Word, (Game &game)) {
@@ -662,14 +662,14 @@ GT_FUNCTION(0x08B2E0B0u, func_08B2E0B0, Word, (Game &game)) {
     return result;
 }
 
-GT_FUNCTION(0x08B2E0E4u, func_08B2E0E4, Word, (Game &game, u32 a0, u32 a1)) {
-    return platform::change_thread_priority(game, a0, a1);
+GT_FUNCTION(0x08B2E0E4u, func_08B2E0E4, Word, (Game &game, u32 thread_id, u32 priority)) {
+    return platform::change_thread_priority(game, thread_id, priority);
 }
 
 // Import wrappers: func_08B2E0EC(x) -> func_08C7AA50(0, x); func_08B2E224(this) -> func_08C7A9D8(*this, 0); func_08B2E214(this) ->
 // func_08C7A9D0(*this, 32, this).
-GT_FUNCTION(0x08B2E0ECu, func_08B2E0EC, Void, (Game &game, u32 a0)) {
-    platform::change_thread_priority(game, 0, a0);
+GT_FUNCTION(0x08B2E0ECu, func_08B2E0EC, Void, (Game &game, u32 priority)) {
+    platform::change_thread_priority(game, 0, priority);
 }
 
 // Runs both halves of an operation and returns the first result.
@@ -693,14 +693,14 @@ GT_FUNCTION(0x08B2E1ACu, func_08B2E1AC, Void, (Game &game, Ptr<Object_08B2E1AC> 
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08B2E1ECu, func_08B2E1EC, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = 4294967295u;
+GT_FUNCTION(0x08B2E1ECu, func_08B2E1EC, Word, (Game &game, Ptr<u32> destination)) {
+    *destination = 4294967295u;
     return 4294967295u;
 }
 
 // func_08B2E1F8(int *p): *p = -1.
-GT_FUNCTION(0x08B2E1F8u, func_08B2E1F8, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = 0xFFFFFFFFu;
+GT_FUNCTION(0x08B2E1F8u, func_08B2E1F8, Word, (Game &game, Ptr<u32> destination)) {
+    *destination = 0xFFFFFFFFu;
     return 0xFFFFFFFFu;
 }
 
@@ -710,13 +710,13 @@ GT_FUNCTION(0x08B2E204u, func_08B2E204, Void, (Game &)) {
 GT_FUNCTION(0x08B2E20Cu, func_08B2E20C, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08B2E214u, func_08B2E214, Word, (Game &game, Ptr<u32> a0)) {
-    return platform::start_thread(game, *a0, 32, a0);
+GT_FUNCTION(0x08B2E214u, func_08B2E214, Word, (Game &game, Ptr<u32> thread_handle)) {
+    return platform::start_thread(game, *thread_handle, 32, thread_handle);
 }
 
-// 0x08B2E224: a0 = *a0; j platform::wait_thread_end; a1 = 0 — platform::wait_thread_end is a `.sceStub.text` entry (host HLE import).
-GT_FUNCTION(0x08B2E224u, func_08B2E224, Void, (Game &game, Ptr<u32> a0)) {
-    platform::wait_thread_end(game, *a0, 0u);
+// 0x08B2E224: thread_handle = *thread_handle; j platform::wait_thread_end; a1 = 0 — platform::wait_thread_end is a `.sceStub.text` entry (host HLE import).
+GT_FUNCTION(0x08B2E224u, func_08B2E224, Void, (Game &game, Ptr<u32> thread_handle)) {
+    platform::wait_thread_end(game, *thread_handle, 0u);
 }
 
 // Calls the first routine with (0, 1) and ends in the second.
@@ -751,22 +751,22 @@ GT_FUNCTION(0x08B2E28Cu, func_08B2E28C, Word, (Game &game, Ptr<Object_08B2E1AC> 
 }
 
 // 0x08A8DB8C: j 0x08A8DAB4; addiu a2, zero, 0x5
-// 0x08ACC0EC: j 0x08ACBC10; lw a0, 0x0(a0)
-// 0x08ACC6B4: j 0x08ACC640; lw a0, 0x0(a0)
+// 0x08ACC0EC: j 0x08ACBC10; lw delay, 0x0(delay)
+// 0x08ACC6B4: j 0x08ACC640; lw delay, 0x0(delay)
 // 0x08AD096C: j 0x08B2E9F8; nop
-// 0x08B19FEC: j 0x08B19FB0; lw a0, 0x0(a0)
+// 0x08B19FEC: j 0x08B19FB0; lw delay, 0x0(delay)
 // 0x08B2E2B8: j platform::delay_thread; nop  (platform::delay_thread is a `.sceStub.text` entry: ThreadManForUser import
 // 0xCEADEB47, `sceKernelDelayThread` in `recomp/generated/generated_registry.cpp`; the tail call hands the host HLE
-// implementation the caller's a0 unchanged, as the original does)
-GT_FUNCTION(0x08B2E2B8u, func_08B2E2B8, Word, (Game &game, u32 a0)) {
-    return platform::delay_thread(game, a0);
+// implementation the caller's delay unchanged, as the original does)
+GT_FUNCTION(0x08B2E2B8u, func_08B2E2B8, Word, (Game &game, u32 delay)) {
+    return platform::delay_thread(game, delay);
 }
 
-// 0x08B2E2E4: s0 = *self, v0 = func_08B2E2C0(a1), tail func_08C7AA50(s0, v0).
-GT_FUNCTION(0x08B2E2E4u, func_08B2E2E4, Word, (Game &game, Ptr<Object_08B2E2E4> self, u32 a1)) {
+// 0x08B2E2E4: s0 = *self, v0 = func_08B2E2C0(priority_level), tail func_08C7AA50(s0, v0).
+GT_FUNCTION(0x08B2E2E4u, func_08B2E2E4, Word, (Game &game, Ptr<Object_08B2E2E4> self, u32 priority_level)) {
     GT_FRAME(0x10u);
     const u32 inner = self->f0;
-    const u32 result = func_08B2E2C0(game, a1);
+    const u32 result = func_08B2E2C0(game, priority_level);
     frame.close();
     return platform::change_thread_priority(game, inner, result);
 }
@@ -834,9 +834,9 @@ GT_FUNCTION(0x08B2E758u, func_08B2E758, Void, (Game &game)) {
 // func_08B2E7DC(info, params, prio) -> a new 24-byte thread record: a thread (name from func_08B37640(.., "%s", counter 0x08D773FC + 1)) is created
 // with entry 0x08B2E620, priority func_08B2E2C0(prio) and a stack of 5120 or (params +0x4 rounded up to 16) + 1024 bytes (func_08C7AA18, retried with
 // func_08B2E064 while it fails with -1), then started/queried (func_08C7AA80 on a 108-byte block) and the record filled from the info.
-GT_FUNCTION(0x08B2E7DCu, func_08B2E7DC, Word, (Game &game, Ptr<Object_08B2E7DC> info, Ptr<Object_08B2E7DC_1> params, u32 a2)) {
+GT_FUNCTION(0x08B2E7DCu, func_08B2E7DC, Word, (Game &game, Ptr<Object_08B2E7DC> info, Ptr<Object_08B2E7DC_1> params, u32 priority_level)) {
     GT_FRAME(0xB0u);
-    const u32 priority = func_08B2E2C0(game, a2);
+    const u32 priority = func_08B2E2C0(game, priority_level);
     u32 stack = 5120u;
     const u32 requested = params->f4;
     if (requested != 0u) stack = ((requested + 15u) & ~15u) + 1024u;
@@ -1007,8 +1007,8 @@ GT_FUNCTION(0x08B2ED6Cu, func_08B2ED6C, Word, (Game &game, u32 param, u32 buffer
     return platform::utility_get_system_param_string(game, param, buffer, size);
 }
 
-GT_FUNCTION(0x08B2ED74u, func_08B2ED74, Word, (Game &game, u32 a0, u32 a1)) {
-    return platform::utility_get_system_param_int(game, a0, a1);
+GT_FUNCTION(0x08B2ED74u, func_08B2ED74, Word, (Game &game, u32 parameter_id, u32 destination)) {
+    return platform::utility_get_system_param_int(game, parameter_id, destination);
 }
 
 // Clears the object, with -1 in two fields.

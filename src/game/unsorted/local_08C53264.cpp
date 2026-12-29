@@ -53,13 +53,13 @@ GT_FUNCTION(0x08C53264u, func_08C53264, Word, (Game &game, Ptr<float> matrix, u3
     for (u32 i = 0; i < 9u; ++i) put_float(game, copy + 4u * i, matrix[i]);
     for (u32 i = 0; i < 3u; ++i) put_float(game, vector + 4u * i, rhs[i]);
     put(game, frame.at(0x30u), answer);
-    u32 t6 = 4u;
+    u32 next_offset = 4u;
     for (u32 step = 0; step < 3u; ++step) {
         const u32 next = step + 1u;
         float largest = std::fabs(float_at(game, copy + 16u * step));
         if (next < 3u) {
             for (u32 column = next; column != 3u; ++column) {
-                const float candidate = std::fabs(float_at(game, copy + 12u * step + t6 + 4u * (column - next)));
+                const float candidate = std::fabs(float_at(game, copy + 12u * step + next_offset + 4u * (column - next)));
                 if (largest < candidate) {
                     largest = candidate;
                     swap_floats(game, copy + 4u * step, copy + 4u * column);
@@ -73,18 +73,18 @@ GT_FUNCTION(0x08C53264u, func_08C53264, Word, (Game &game, Ptr<float> matrix, u3
             return 0u;
         }
         if (next < 3u) {
-            u32 s1 = t6;
+            u32 element_offset = next_offset;
             for (u32 row = next; row != 3u; ++row) {
-                const float factor = -float_at(game, copy + 12u * step + s1) / float_at(game, copy + 16u * step);
-                s1 += 4u;
-                put(game, frame.at(0x40u), t6);  // the original spills $t6 here before each jal ...
+                const float factor = -float_at(game, copy + 12u * step + element_offset) / float_at(game, copy + 16u * step);
+                element_offset += 4u;
+                put(game, frame.at(0x40u), next_offset);  // the original spills $next_offset here before each jal ...
                 // $a3 still holds the last column loop's `copy + 4 * step` when the original calls; the callee reads it.
                 func_08B4D650(game, copy, row, step, factor);
-                t6 = word(game, frame.at(0x40u));  // ... and reloads it in the loop's last delay slot
+                next_offset = word(game, frame.at(0x40u));  // ... and reloads it in the loop's last delay slot
                 put_float(game, vector + 4u * row, fadd_o(float_at(game, vector + 4u * row), fmul_o(factor, float_at(game, vector + 4u * step))));
             }
         }
-        t6 += 4u;
+        next_offset += 4u;
     }
     const Ptr<float> answer_out = word(game, frame.at(0x30u));
     for (u32 i = 0; i < 3u; ++i) {

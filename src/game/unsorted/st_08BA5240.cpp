@@ -97,8 +97,8 @@ GT_FUNCTION(0x08BA58F4u, func_08BA58F4, Word, (Game &game, Ptr<Object_0886FA90> 
 }
 
 // Uninitialized copy of the shared pointers [source, end) to out; returns the output end.
-GT_FUNCTION(0x08BA7FD4u, func_08BA7FD4, Void, (Game &game, u32 a0, Ptr<Object_08BA76B8_1> old_end, Ptr<Object_08BA76B8_1> a2)) {
-    (void)(copy_shared_pointers_877(game.rt, game.ctx, a0, old_end, a2));
+GT_FUNCTION(0x08BA7FD4u, func_08BA7FD4, Void, (Game &game, u32 source, Ptr<Object_08BA76B8_1> old_end, Ptr<Object_08BA76B8_1> destination)) {
+    (void)(copy_shared_pointers_877(game.rt, game.ctx, source, old_end, destination));
 }
 
 // Uninitialized copy of the shared pointers [source, end) to out; returns the output end.
@@ -107,13 +107,13 @@ GT_FUNCTION(0x08BA90B8u, func_08BA90B8, Void, (Game &game, Ptr<Object_08BA8D90_1
 }
 
 // Sets the vtable of the member at +0xA4 in each 0xAC-byte record of [first, end).
-GT_FUNCTION(0x08BAA4E0u, func_08BAA4E0, Void, (Game &game, Ptr<Object_08BAA4E0> a0, Ptr<Object_08BAA4E0_1> a1)) {
-    set_record_vtables_877(game.rt, game.ctx, a0, a1);
+GT_FUNCTION(0x08BAA4E0u, func_08BAA4E0, Void, (Game &game, Ptr<Object_08BAA4E0> a0, Ptr<Object_08BAA4E0_1> end)) {
+    set_record_vtables_877(game.rt, game.ctx, a0, end);
 }
 
 // Sets the vtable of the member at +0xA4 in each 0xAC-byte record of [first, end).
-GT_FUNCTION(0x08BAAD78u, func_08BAAD78, Void, (Game &game, Ptr<Object_08BAA4E0> to, Ptr<Object_08BAAD78_1> a1)) {
-    set_record_vtables_877(game.rt, game.ctx, to, a1);
+GT_FUNCTION(0x08BAAD78u, func_08BAAD78, Void, (Game &game, Ptr<Object_08BAA4E0> to, Ptr<Object_08BAAD78_1> end)) {
+    set_record_vtables_877(game.rt, game.ctx, to, end);
 }
 
 // Calls 0x08894CC8 with the difference of two byte values (third minus second argument).

@@ -48,12 +48,12 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x089B0284u, func_089B0284, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 a1)) {
+GT_FUNCTION(0x089B0284u, func_089B0284, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 object)) {
     {
         GT_FRAME(0x10u);
         {
             Ptr<Object_089B0284_slot> slot = self + 0x54u;
-            u32 value = a1;
+            u32 value = object;
             gt_libc_page_heap_heap_lock(game, data_08CF4ACC);
             if (value != 0u) gt_core_object_retain_weak(game, value);
             const u32 old = slot->f0;
@@ -155,12 +155,12 @@ GT_FUNCTION(0x089B06B0u, func_089B06B0, Void, (Game &game, Ptr<Object_08809BB0_1
     gt_libc_page_heap_heap_unlock(game, data_08CF4A04);
 }
 
-GT_FUNCTION(0x089B08E4u, func_089B08E4, Word, (Game &game, Ptr<Object_08809BB0_1> self, u32 a1)) {
+GT_FUNCTION(0x089B08E4u, func_089B08E4, Word, (Game &game, Ptr<Object_08809BB0_1> self, u32 object)) {
     {
         GT_FRAME(0x10u);
         {
             Ptr<Object_089B08E4_slot> slot = self + 0x48u;
-            u32 value = a1;
+            u32 value = object;
             gt_libc_page_heap_heap_lock(game, data_08CF4ACC);
             if (value != 0u) gt_core_object_retain_weak(game, value);
             const u32 old = slot->f0;
@@ -326,11 +326,11 @@ GT_FUNCTION(0x089B1124u, func_089B1124, Word, (Game &game, Ptr<Object_089A8CA8> 
     put(game, self + 0x80u, 0u);
     put(game, self + 0x8Cu, 0u);
 
-    const float f1 = g_08CDE764;
-    const float f0 = g_08CDE760;
+    const float default_width = g_08CDE764;
+    const float default_height = g_08CDE760;
     self->fA4 = 0u;
-    self->fAC = f0;
-    self->fA8 = f1;
+    self->fAC = default_height;
+    self->fA8 = default_width;
     self->fA0 = 0u;
     self->fB4 = 0xFFFFFFFFu;
     self->fB0 = 0u;
@@ -495,10 +495,10 @@ GT_FUNCTION(0x089B17ACu, func_089B17AC, Void, (Game &game, Ptr<Object_08809BB0_1
     func_089B14F0(game, self, self + 0x30u, address_of(self->f18));
 }
 
-GT_FUNCTION(0x089B1820u, MRenderContext_clearPage, Void, (Game &game, u32, u32 source, u32 a2)) {
+GT_FUNCTION(0x089B1820u, MRenderContext_clearPage, Void, (Game &game, u32, u32 source, u32 skip_clear)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
-    if (a2 == 0u) {
+    if (skip_clear == 0u) {
         func_089AB370(game, &slot, source);
         const Ptr<Object_08809BB0_1> object = slot;
         if (object == 0u) gt_core_null_object_check(game);
@@ -1079,11 +1079,11 @@ GT_FUNCTION(0x089B3A58u, func_089B3A58, Word, (Game &game)) {
 }
 
 // func_089C0EA8 with other constants:
-GT_FUNCTION(0x089B3CE4u, MProject_getDir, Word, (Game &game, u32 out, u32 incoming_a1)) {
+GT_FUNCTION(0x089B3CE4u, MProject_getDir, Word, (Game &game, u32 out, u32 project)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_C, 0xCu);
-    func_089B3840(game, address_of(local_4), incoming_a1);
+    func_089B3840(game, address_of(local_4), project);
     const Ptr<Object_089B3560_1> object = local_4;
     if (object == 0u) gt_core_null_object_check(game);
     func_089B3560(game, frame.at(8u), object);

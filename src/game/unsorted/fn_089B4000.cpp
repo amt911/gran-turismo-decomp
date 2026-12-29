@@ -786,13 +786,13 @@ GT_FUNCTION(0x089B6B6Cu, func_089B6B6C, Void, (Game &game, u32 out, u32 source))
 
 // func_089B6BEC(out, _, mode, holder): the flag byte +0x15A of the object func_089B6204 gives — read as an
 // int value (mode 0) or set from the held object's virtual +0x3C (mode 1).
-GT_FUNCTION(0x089B6BECu, func_089B6BEC, Void, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_089B6BEC_3> holder)) {
+GT_FUNCTION(0x089B6BECu, func_089B6BEC, Void, (Game &game, u32 out, u32 owner, u32 mode, Ptr<Object_089B6BEC_3> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     if (mode == 0u) {
-        (void)func_089B6204(game, address_of(local_4), a1);
+        (void)func_089B6204(game, address_of(local_4), owner);
         const Ptr<Object_089B6BEC_object> object = local_4;
         if (object == 0u) (void)gt_core_null_object_check(game);
         (void)adhoc_new_integer_object(game, address_of(local_8), object->f15A != 0u ? 1u : 0u);
@@ -800,7 +800,7 @@ GT_FUNCTION(0x089B6BECu, func_089B6BEC, Void, (Game &game, u32 out, u32 a1, u32 
         (void)gt_core_holder_destroy(game, &local_8);
         gt_core_holder_destroy(game, &local_4);
     } else if (mode == 1u) {
-        (void)func_089B6204(game, address_of(local_0), a1);
+        (void)func_089B6204(game, address_of(local_0), owner);
         const Ptr<Object_089B6BEC_object_v2> object = local_0;
         if (object == 0u) (void)gt_core_null_object_check(game);
         const Ptr<Object_089B6BEC_source> source = holder->f0;

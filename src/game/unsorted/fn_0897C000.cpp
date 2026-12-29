@@ -451,9 +451,9 @@ GT_FUNCTION(0x0897D534u, func_0897D534, Word, (Game &game, Ptr<Object_0897D534> 
 }
 
 // func_0897D548 / func_089B8884(object): sets its vtable (base destructors).
-GT_FUNCTION(0x0897D548u, func_0897D548, Word, (Game &game, Ptr<u32> a0)) {
+GT_FUNCTION(0x0897D548u, func_0897D548, Word, (Game &game, Ptr<u32> object)) {
     constexpr u32 kVtableE0F8 = methods_08CCE0F8;
-    *a0 = kVtableE0F8;
+    *object = kVtableE0F8;
     return kVtableE0F8;
 }
 
@@ -578,12 +578,12 @@ GT_FUNCTION(0x0897D7FCu, func_0897D7FC, Void, (Game &game, Ptr<Object_0897D704> 
     func_089C3DF0(game, address_of(matrix->f14), degrees);
 }
 
-GT_FUNCTION(0x0897D804u, func_0897D804, Void, (Game &game, Ptr<Object_0897D704> matrix, float f0)) {
-    func_089C3CF0(game, address_of(matrix->f14), f0);
+GT_FUNCTION(0x0897D804u, func_0897D804, Void, (Game &game, Ptr<Object_0897D704> matrix, float shear)) {
+    func_089C3CF0(game, address_of(matrix->f14), shear);
 }
 
-GT_FUNCTION(0x0897D80Cu, func_0897D80C, Void, (Game &game, Ptr<Object_0897D704> matrix, float f0)) {
-    func_089C3D4C(game, address_of(matrix->f14), f0);
+GT_FUNCTION(0x0897D80Cu, func_0897D80C, Void, (Game &game, Ptr<Object_0897D704> matrix, float shear)) {
+    func_089C3D4C(game, address_of(matrix->f14), shear);
 }
 
 GT_FUNCTION(0x0897D814u, func_0897D814, Word, (Game &game, u32 phase, u32 priority)) {
@@ -601,14 +601,14 @@ GT_FUNCTION(0x0897D8D0u, func_0897D8D0, Void, (Game &game, Ptr<Object_0897D76C> 
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
     const Ptr<Object_0897D76C_matrix> block = address_of(object->f14);
-    const float kept_f0 = 1.0f;
+    const float identity_value = 1.0f;
     object->f0 = methods_08CB8E48;
-    object->f14.f0 = kept_f0;
-    block->f20 = kept_f0;
+    object->f14.f0 = identity_value;
+    block->f20 = identity_value;
     block->fC = 0u;
     block->f18 = 0u;
     block->f4 = 0u;
-    block->f10 = kept_f0;
+    block->f10 = identity_value;
     block->f1C = 0u;
     block->f8 = 0u;
     block->f14 = 0u;
@@ -635,14 +635,14 @@ GT_FUNCTION(0x0897D9D8u, func_0897D9D8, Word, (Game &game, Ptr<Object_0897D76C> 
     GT_FRAME(0x10u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(object));
     const Ptr<Object_0897D76C_matrix> block = address_of(object->f14);
-    const float kept_f0 = 1.0f;
+    const float one = 1.0f;
     object->f0 = methods_08CB8E48;
-    object->f14.f0 = kept_f0;
-    block->f20 = kept_f0;
+    object->f14.f0 = one;
+    block->f20 = one;
     block->fC = 0u;
     block->f18 = 0u;
     block->f4 = 0u;
-    block->f10 = kept_f0;
+    block->f10 = one;
     block->f1C = 0u;
     block->f8 = 0u;
     block->f14 = 0u;
@@ -814,8 +814,8 @@ GT_FUNCTION(0x0897E52Cu, func_0897E52C, Word, (Game &game, Ptr<Object_0897E2E0> 
     return accepted;
 }
 
-GT_FUNCTION(0x0897E6A4u, func_0897E6A4, Void, (Game &game, Ptr<Object_0897E6A4> handle, Ptr<u32> a1)) {
-    func_08B855E0(game, address_of(handle->f1E0), a1);
+GT_FUNCTION(0x0897E6A4u, func_0897E6A4, Void, (Game &game, Ptr<Object_0897E6A4> handle, Ptr<u32> destination)) {
+    func_08B855E0(game, address_of(handle->f1E0), destination);
 }
 
 // Copy step: base part, then the members at +0x1E0 and +0xF0 when there is a source.

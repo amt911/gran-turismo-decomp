@@ -31,13 +31,13 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08C5BD6C_r366;
 
-// Reads up to four digits from the input range [{stream, char} at object, {stream, char} at a2) through the ctype facet of the locale
+// Reads up to four digits from the input range [{stream, char} at object, {stream, char} at end_iterator) through the ctype facet of the locale
 // at a3+0x6C; t0 = state flags, t1 = record (+0x14 gets a 2 or 4 digit number). Returns the position reached: v0 = stream, v1 = char.
-GT_FUNCTION(0x08C5BD6Cu, func_08C5BD6C, DoubleWord, (Game &game, u32, Ptr<Object_08C5BD6C_1> object, Ptr<Object_08C5BD6C_2> a2, Ptr<Object_08C5BD6C_3> ios, u32 state_argument, u32 record_argument)) {
+GT_FUNCTION(0x08C5BD6Cu, func_08C5BD6C, DoubleWord, (Game &game, u32, Ptr<Object_08C5BD6C_1> object, Ptr<Object_08C5BD6C_2> end_iterator, Ptr<Object_08C5BD6C_3> ios, u32 state_argument, u32 record_argument)) {
     Ptr<Object_08C5BD6C_stream> stream = object->f0;
-    u32 end_stream = a2->f0;
+    u32 end_stream = end_iterator->f0;
     u32 held = object->f4;
-    u32 end_held = a2->f4;
+    u32 end_held = end_iterator->f4;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);

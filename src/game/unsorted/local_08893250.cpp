@@ -58,8 +58,8 @@ GT_FUNCTION(0x08932790u, func_08932790, Word, (Game &game, Ptr<Object_08932790> 
 }
 
 // func_08A5D910 with other constants:
-GT_FUNCTION(0x089518FCu, func_089518FC, Word, (Game &game, Ptr<u16> a0)) {
-    return sext(*a0, 16u);
+GT_FUNCTION(0x089518FCu, func_089518FC, Word, (Game &game, Ptr<u16> source)) {
+    return sext(*source, 16u);
 }
 
 GT_FUNCTION(0x0895190Cu, func_0895190C, Word, (Game &game, Ptr<Object_0895190C> self)) {

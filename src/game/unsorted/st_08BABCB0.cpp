@@ -22,9 +22,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// Tail-calls 0x08894CC8 with a1 = sign-extended 16-bit (a2 - a1); a0 and a2 pass through unchanged.
-GT_FUNCTION(0x08BABCB0u, func_08BABCB0, Void, (Game &game, Ptr<Object_08894B70> first, u32 a1, u32 third)) {
-    const u32 delta = third - a1;
+// Tail-calls 0x08894CC8 with base = sign-extended 16-bit (a2 - base); a0 and a2 pass through unchanged.
+GT_FUNCTION(0x08BABCB0u, func_08BABCB0, Void, (Game &game, Ptr<Object_08894B70> first, u32 base, u32 third)) {
+    const u32 delta = third - base;
     func_08894CC8(game, first, static_cast<u32>(static_cast<s32>(static_cast<s16>(delta))));
 }
 

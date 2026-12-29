@@ -45,8 +45,8 @@ using namespace st_08C4935C;
 
 // Sifts `value` down from `hole` in the heap of `count` halfword indices at `first`, keyed by a float of each index's row.
 // `comparer` is {column, table}. The hole goes to the bottom, then 0x08C4929C places the value going back up towards the start.
-GT_FUNCTION(0x08C4935Cu, func_08C4935C, Void, (Game &game, Ptr<u16> first, u32 top, s32 count, u32 a3, Ptr<Object_08C4935C_4> comparer)) {
-    const u32 value = static_cast<u32>(static_cast<s16>(a3));
+GT_FUNCTION(0x08C4935Cu, func_08C4935C, Void, (Game &game, Ptr<u16> first, u32 top, s32 count, u32 sifted_index, Ptr<Object_08C4935C_4> comparer)) {
+    const u32 value = static_cast<u32>(static_cast<s16>(sifted_index));
     GT_FRAME(0x20u);
     const u32 column = comparer->f0;
     const Ptr<Object_08C4935C_table> table = comparer->f4;

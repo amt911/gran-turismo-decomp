@@ -80,16 +80,16 @@ u32 ptmf_chain_returned(Game &game, u32 self, u32 out, u32 slot, u32 fill) {
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// Scaled sum of two vectors (52 instructions, plain FPU floats): a0 = this, a1 = out. this[first] points to an object whose three floats at +off are the vector
+// Scaled sum of two vectors (52 instructions, plain FPU floats): a0 = this, destination = out. this[first] points to an object whose three floats at +off are the vector
 // A; this[second] points to the object whose three floats at +off are B; this[scale_a] and this[scale_b] are the floats they are scaled by (func_08B4A5E8(&v, s)
 // scales a vector in place). A and B are copied to the frame (+0xC, +0), scaled, and summed into the frame's third vector (+0x18) with func_08B4AA34(&c, &c, &b)
-// (the copy of A first, then c = c + b); func_08BADADC(&out_slot, &c) is the result, a0 = the frame slot (+0x30) that holds a1. v0 = the word the slot holds (what that call leaves in v0).
+// (the copy of A first, then c = c + b); func_08BADADC(&out_slot, &c) is the result, a0 = the frame slot (+0x30) that holds destination. v0 = the word the slot holds (what that call leaves in v0).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): none (straight line).
-u32 scaled_vector_sum(Game &game, u32 self, u32 a1, u32 first, u32 offset, u32 second, u32 scale_a, u32 scale_b) {
+u32 scaled_vector_sum(Game &game, u32 self, u32 destination, u32 first, u32 offset, u32 second, u32 scale_a, u32 scale_b) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08BADADC_1, local_18, 0x18u);
     const u32 a_object = word(game, self + first);
-    put(game, frame.at(0x30u), a1);
+    put(game, frame.at(0x30u), destination);
     const u32 a = a_object + offset;
     const u32 a_x = word(game, a);
     const u32 b_object = word(game, self + second);
@@ -332,12 +332,12 @@ GT_FUNCTION(0x08877EECu, func_08877EEC, Void, (Game &game, Ptr<Object_08877EEC> 
 }
 
 // func_XXXXXXXX (scaled vector sum): see scaled_vector_sum.
-GT_FUNCTION(0x088A076Cu, func_088A076C, Word, (Game &game, Ptr<Object_0889FC80> self, u32 a1)) {
-    return scaled_vector_sum(game, self, a1, 0x00000008u, 16u, 0x0000000Cu, 0x00000010u, 0x00000014u);
+GT_FUNCTION(0x088A076Cu, func_088A076C, Word, (Game &game, Ptr<Object_0889FC80> self, u32 destination)) {
+    return scaled_vector_sum(game, self, destination, 0x00000008u, 16u, 0x0000000Cu, 0x00000010u, 0x00000014u);
 }
 
-GT_FUNCTION(0x088CE644u, func_088CE644, Word, (Game &game, Ptr<Object_088CE56C> self, u32 a1)) {
-    return scaled_vector_sum(game, self, a1, 0x00000004u, 20u, 0x00000008u, 0x0000000Cu, 0x00000010u);
+GT_FUNCTION(0x088CE644u, func_088CE644, Word, (Game &game, Ptr<Object_088CE56C> self, u32 destination)) {
+    return scaled_vector_sum(game, self, destination, 0x00000004u, 20u, 0x00000008u, 0x0000000Cu, 0x00000010u);
 }
 
 // Batch 141 (2026-10-25): the rest of this family, which no route reaches — verified by synthetic cases.

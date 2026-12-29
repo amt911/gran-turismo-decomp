@@ -19,14 +19,14 @@ u32 virtual_call(Game &game, u32 target, std::initializer_list<u32> arguments) {
 
 u32 flag_then_slot(Game &game, u32 self, u32 index, u32 slot_offset) {
     const u32 vtable = word(game, self);
-    u32 v0 = u8_at(game, self + 0x8Cu);
+    u32 flag_or_remaining = u8_at(game, self + 0x8Cu);
     const u32 slot = word(game, vtable + slot_offset);
-    if (v0 != 0u) {
+    if (flag_or_remaining != 0u) {
         const u32 done = virtual_call(game, word(game, vtable + 0x1C8u), {self});
-        v0 = done - index;
-        index = v0 - 1u;
+        flag_or_remaining = done - index;
+        index = flag_or_remaining - 1u;
     }
-    return call_with_v0(game, v0, slot, {self, index});
+    return call_with_v0(game, flag_or_remaining, slot, {self, index});
 }
 
 } // namespace

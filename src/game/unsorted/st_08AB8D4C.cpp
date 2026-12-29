@@ -20,9 +20,9 @@ using namespace structured;
 // |sample| / threshold through the knee/curve and writes sample / (1 + gain). t0/t1 are the per-element source and
 // destination byte steps in elements (scaled by 4 here); f12 = threshold, f13 = knee, f14 = curve.
 GT_FUNCTION(0x08AB8D4Cu, func_08AB8D4C, Void,
-            (Game &game, Ptr<u32> sources, Ptr<u32> destinations, s32 channels, s32 count, u32 a4, u32 a5, float threshold, float knee, float curve)) {
-    const u32 source_step = a4 * 4u;
-    const u32 destination_step = a5 * 4u;
+            (Game &game, Ptr<u32> sources, Ptr<u32> destinations, s32 channels, s32 count, u32 source_stride, u32 destination_stride, float threshold, float knee, float curve)) {
+    const u32 source_step = source_stride * 4u;
+    const u32 destination_step = destination_stride * 4u;
     if (channels <= 0) return;
     const float inverse_threshold = 1.0f / threshold;
     for (s32 channel = 0; channel != channels; ++channel, ++sources, ++destinations) {
@@ -84,9 +84,9 @@ GT_FUNCTION(0x08ABA064u, func_08ABA064, Word, (Game &game, Ptr<Object_08AB9E30> 
     return 0xFFFFFFFFu;
 }
 
-// a1 points to a node whose +8 holds an object; if non-null, tail-calls the object's virtual slot +0x40(object, node).
-GT_FUNCTION(0x08ABA964u, func_08ABA964, Word, (Game &game, Ptr<Object_08ABA43C>, Ptr<Object_08ABA964_1> a1)) {
-    const Ptr<Object_08ABA964_node> node = a1->f8;
+// entry points to a node whose +8 holds an object; if non-null, tail-calls the object's virtual slot +0x40(object, node).
+GT_FUNCTION(0x08ABA964u, func_08ABA964, Word, (Game &game, Ptr<Object_08ABA43C>, Ptr<Object_08ABA964_1> entry)) {
+    const Ptr<Object_08ABA964_node> node = entry->f8;
     if (node == 0u) {
         return 0u;
     }

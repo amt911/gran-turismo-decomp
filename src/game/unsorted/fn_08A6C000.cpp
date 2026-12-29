@@ -67,12 +67,12 @@ GT_FUNCTION(0x08A6C180u, func_08A6C180, DoubleWord, (Game &game, Ptr<Object_08A6
     return func_08B77BF4(game, self->f14);
 }
 
-GT_FUNCTION(0x08A6C228u, func_08A6C228, Word, (Game &game, Ptr<Object_08A6C228> self, u32 a1)) {
-    return func_08B7E4CC(game, self->f14, 0u, a1);
+GT_FUNCTION(0x08A6C228u, func_08A6C228, Word, (Game &game, Ptr<Object_08A6C228> self, u32 value)) {
+    return func_08B7E4CC(game, self->f14, 0u, value);
 }
 
-GT_FUNCTION(0x08A6C238u, func_08A6C238, Word, (Game &game, Ptr<Object_08A6C238> self, u32 a1)) {
-    return func_08B7E4CC(game, self->f14, 0u, a1);
+GT_FUNCTION(0x08A6C238u, func_08A6C238, Word, (Game &game, Ptr<Object_08A6C238> self, u32 value)) {
+    return func_08B7E4CC(game, self->f14, 0u, value);
 }
 
 GT_FUNCTION(0x08A6C248u, func_08A6C248, DoubleWord, (Game &game, Ptr<Object_08A6C248> self, u32 base)) {
@@ -188,8 +188,8 @@ GT_FUNCTION(0x08A6C528u, func_08A6C528, Word, (Game &game, Ptr<Object_08A6BF88> 
     return gt_libc_memcpy(game, table + offset, source, length);
 }
 
-GT_FUNCTION(0x08A6C5C8u, func_08A6C5C8, Void, (Game &game, Ptr<Object_08A6C5C8> handle, Ptr<u32> a1)) {
-    func_08B855E0(game, address_of(handle->f14), a1);
+GT_FUNCTION(0x08A6C5C8u, func_08A6C5C8, Void, (Game &game, Ptr<Object_08A6C5C8> handle, Ptr<u32> destination)) {
+    func_08B855E0(game, address_of(handle->f14), destination);
 }
 
 // func_089FCA20 with other constants:
@@ -222,8 +222,8 @@ GT_FUNCTION(0x08A6D290u, func_08A6D290, Void, (Game &game, Ptr<Object_08A6BF88> 
     func_08B88F44(game, self + 0x14u, argument_value);
 }
 
-GT_FUNCTION(0x08A6D2D4u, func_08A6D2D4, Void, (Game &game, Ptr<u32> self, Ptr<u32> a1)) {
-    const Ptr<u32> x = false ? Ptr<u32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)))) : a1;
+GT_FUNCTION(0x08A6D2D4u, func_08A6D2D4, Void, (Game &game, Ptr<u32> self, Ptr<u32> source_string)) {
+    const Ptr<u32> x = false ? Ptr<u32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(source_string)))) : source_string;
     GT_FRAME(0x20u);
     const Ptr<Object_08A6BF88> object = func_08A5BC20(game, 24u, 4u);
     (void)func_08A6D290(game, object, x);

@@ -108,11 +108,11 @@ GT_FUNCTION(0x0883EB00u, MSpecDB_getRaceLabel, Void, (Game &game, u32 object, s3
     release_string_707(game.rt, game.ctx, local_4, frame.at(0u));
 }
 
-// With count (a1) of 2 or more: looks up the value of the first holder of the pair `holders` (a2) and, when found, puts
+// With count (argument_count) of 2 or more: looks up the value of the first holder of the pair `holders` (a2) and, when found, puts
 // into `destination` (a0) the string 0x0883F508 formats with the second holder's virtual +0x3C result.
-GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destination, u32 a1, Ptr<Object_0883F73C_2> holders)) {
+GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destination, u32 argument_count, Ptr<Object_0883F73C_2> holders)) {
     GuestResult both{};
-    const bool too_few = signed_of(a1) < 2;
+    const bool too_few = signed_of(argument_count) < 2;
     GT_FRAME(0x50u);
     if (too_few) return;
     u32 first = holders->f0;

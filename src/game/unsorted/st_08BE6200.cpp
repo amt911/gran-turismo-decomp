@@ -113,8 +113,8 @@ GT_FUNCTION(0x08BE93C8u, func_08BE93C8, Float, (Game &game, Ptr<Object_08965BE0>
 }
 
 // Fills the float array [first, end) with the float at *source; v0 = the final `first`.
-GT_FUNCTION(0x08BEF068u, func_08BEF068, Void, (Game &game, Ptr<float> first, u32 end, Ptr<float> a2)) {
-    const float value = *a2;
+GT_FUNCTION(0x08BEF068u, func_08BEF068, Void, (Game &game, Ptr<float> first, u32 end, Ptr<float> source)) {
+    const float value = *source;
     if (end == first) return;
     do {
         *first = value;

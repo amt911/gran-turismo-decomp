@@ -76,11 +76,11 @@ GT_FUNCTION(0x088A2A64u, func_088A2A64, Word, (Game &game, Ptr<Object_088A0EB4> 
 }
 
 // -1.0, or when the member at self + 0x18 is set, what 0x08945EF8 gives for it (and argument 1) divided by 1000.
-GT_FUNCTION(0x088A3B24u, func_088A3B24, Float, (Game &game, Ptr<Object_088A3654> self, u32 a1)) {
+GT_FUNCTION(0x088A3B24u, func_088A3B24, Float, (Game &game, Ptr<Object_088A3654> self, u32 query)) {
     GT_FRAME(0x10u);
     const Ptr<Car> member = self->f18;
     if (member == 0u) return -1.0f;
-    const float value = func_08945EF8(game, member, a1);
+    const float value = func_08945EF8(game, member, query);
     return value / 1000.0f;
 }
 
@@ -191,13 +191,13 @@ GT_FUNCTION(0x088A6FB4u, func_088A6FB4, Void, (Game &game, Ptr<Object_088A61A4> 
 }
 
 // Constructs the car parameter object at `self`: vtable, its three records, version 0x65, and clears the fields from +0x4C0.
-GT_FUNCTION(0x088A7310u, func_088A7310, Void, (Game &game, Ptr<Object_088A5450> a0)) {
-    construct_car_parameter_319(game.rt, game.ctx, a0);
+GT_FUNCTION(0x088A7310u, func_088A7310, Void, (Game &game, Ptr<Object_088A5450> self)) {
+    construct_car_parameter_319(game.rt, game.ctx, self);
 }
 
 // The same construction as 0x088A7310 (the other copy of the constructor).
-GT_FUNCTION(0x088A73E4u, func_088A73E4, Void, (Game &game, Ptr<Object_088A5450> a0)) {
-    construct_car_parameter_319(game.rt, game.ctx, a0);
+GT_FUNCTION(0x088A73E4u, func_088A73E4, Void, (Game &game, Ptr<Object_088A5450> self)) {
+    construct_car_parameter_319(game.rt, game.ctx, self);
 }
 
 // Makes a new 0x4D8-byte car parameter (`kind` != 0 picks the other allocator and vtable 0x08CC2BE8), stores it in out[0]

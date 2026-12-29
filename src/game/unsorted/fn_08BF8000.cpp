@@ -309,13 +309,13 @@ GT_FUNCTION(0x08BF8D40u, func_08BF8D40, Word, (Game &)) {
     return 36u;
 }
 
-// Merge the pair (word(object), word(object+4)) into the pairs below object, writing downwards from a0. A pair moves up one slot while its
+// Merge the pair (word(object), word(object+4)) into the pairs below object, writing downwards from top_slot. A pair moves up one slot while its
 // +0x134 key is below the one being placed (equal keys: the second word decides); the pair goes in the slot it stops at.
-GT_FUNCTION(0x08BF8E6Cu, func_08BF8E6C, Void, (Game &game, Ptr<Object_08BF8E6C> a0, Ptr<Object_08BF8E6C_1> object)) {
+GT_FUNCTION(0x08BF8E6Cu, func_08BF8E6C, Void, (Game &game, Ptr<Object_08BF8E6C> top_slot, Ptr<Object_08BF8E6C_1> object)) {
     const Ptr<Object_08BF8E6C_element> first = object->f0;
     const u32 first_tail = object->f4;
-    Ptr<Object_08BF8E6C> out = a0;
-    u32 source = a0 - 8u;
+    Ptr<Object_08BF8E6C> out = top_slot;
+    u32 source = top_slot - 8u;
     for (;;) {
         const Ptr<Object_08BF8E6C_element> element = Ptr<Object_08BF8E6C>(source)->f0;
         const s32 key_first = static_cast<s32>(first->f134);

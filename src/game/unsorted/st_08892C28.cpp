@@ -44,12 +44,12 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08892C28;
 
-// Writes the signed halfword a1 to the bit writer at self+0x28 through 0x08B1CA60: a 3-bit size class, a 1-bit sign,
+// Writes the signed halfword signed_value to the bit writer at self+0x28 through 0x08B1CA60: a 3-bit size class, a 1-bit sign,
 // then the magnitude in `width` bits. Returns what the final call returns.
-GT_FUNCTION(0x08894CC8u, func_08894CC8, Void, (Game &game, Ptr<Object_08894B70> self, u32 a1)) {
+GT_FUNCTION(0x08894CC8u, func_08894CC8, Void, (Game &game, Ptr<Object_08894B70> self, u32 signed_value)) {
     const Ptr<Object_08B1C920> writer = address_of(self->f28);
-    s32 magnitude = static_cast<s16>(a1);
-    u32 unused_argument = a1;  // what the first call receives in the register the value skips
+    s32 magnitude = static_cast<s16>(signed_value);
+    u32 unused_argument = signed_value;  // what the first call receives in the register the value skips
     u32 width = 1u;
     {
         GT_FRAME(0x20u);

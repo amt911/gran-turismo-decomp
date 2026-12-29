@@ -54,8 +54,8 @@ GT_FUNCTION(0x08BD2A58u, func_08BD2A58, Void, (Game &game, Ptr<Object_08BD2A58> 
 GT_FUNCTION(0x08BD2A80u, func_08BD2A80, Void, (Game &game, Ptr<Object_088FFFF8> self, Ptr<Object_08BD2A80_1> object)) {
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) {
         const u32 answer = object->f0;
-        const float kept_f0 = float_at(game, answer + offset);
-        put(game, self + offset, bits_of(kept_f0)); }
+        const float element = float_at(game, answer + offset);
+        put(game, self + offset, bits_of(element)); }
 }
 
 GT_FUNCTION(0x08BD2AB4u, func_08BD2AB4, Void, (Game &game, u32)) {
@@ -171,14 +171,14 @@ GT_FUNCTION(0x08BD2D00u, func_08BD2D00, Void, (Game &game, Ptr<Object_08BD2D00> 
 GT_FUNCTION(0x08BD2D60u, func_08BD2D60, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08BD2D68u, func_08BD2D68, Word, (Game &, u32 a0, u32 a1)) {
-    return a0 != 0u ? a0 : a1;
+GT_FUNCTION(0x08BD2D68u, func_08BD2D68, Word, (Game &, u32 preferred, u32 fallback)) {
+    return preferred != 0u ? preferred : fallback;
 }
 
 // func_08BD2D74(flag, a, b) -> a when the low byte of flag is set, else b (or a when b is 0).
-GT_FUNCTION(0x08BD2D74u, func_08BD2D74, Word, (Game &, u32 inverted, u32 a1, u32 fallback)) {
-    if (fallback == 0u) fallback = a1;
-    return (inverted & 0xFFu) != 0u ? a1 : fallback;
+GT_FUNCTION(0x08BD2D74u, func_08BD2D74, Word, (Game &, u32 inverted, u32 set_value, u32 fallback)) {
+    if (fallback == 0u) fallback = set_value;
+    return (inverted & 0xFFu) != 0u ? set_value : fallback;
 }
 
 GT_FUNCTION(0x08BD2D88u, func_08BD2D88, Word, (Game &game, Ptr<Object_08BD2D88> self)) {
@@ -198,8 +198,8 @@ GT_FUNCTION(0x08BD2DB8u, func_08BD2DB8, Word, (Game &)) {
 
 // func_08BD2DC4(a, n): n when it is not negative, else func_08AF2954(a, n) (tail call, v0 holds n meanwhile).
 // Branches the routes do not take (checked against the asm by hand): a non-negative n (returned as it is).
-GT_FUNCTION(0x08BD2DC4u, func_08BD2DC4, Word, (Game &game, u32 self, u32 a1)) {
-    if (static_cast<s32>(a1) >= 0) return a1;
+GT_FUNCTION(0x08BD2DC4u, func_08BD2DC4, Word, (Game &game, u32 self, u32 candidate)) {
+    if (static_cast<s32>(candidate) >= 0) return candidate;
     return func_08AF2954(game, self);
 }
 
@@ -430,9 +430,9 @@ GT_FUNCTION(0x08BD362Cu, func_08BD362C, Word, (Game &game, Ptr<Object_08BD362C> 
     if (object == 0u) return object;
     low_word_before(game, object->f0);
     const Ptr<Object_08BD362C_answer> answer = object->f0;
-    const u32 kept_r25 = answer->f4;
+    const u32 method_address = answer->f4;
     low_word_before(game, answer);
-    return call_address(game, kept_r25, {object}).v0;
+    return call_address(game, method_address, {object}).v0;
 }
 
 GT_FUNCTION(0x08BD3C3Cu, func_08BD3C3C, Void, (Game &game, Ptr<Object_08BD3C3C> dest, Ptr<Object_08AC032C> source)) {

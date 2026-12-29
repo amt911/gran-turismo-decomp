@@ -649,11 +649,11 @@ GT_FUNCTION(0x08C37A54u, func_08C37A54, Word, (Game &game, Ptr<Object_08C37A54> 
     return first;
 }
 
-GT_FUNCTION(0x08C37AD4u, func_08C37AD4, Word, (Game &game, Ptr<Object_08AB5500> self, u32 a1)) {
+GT_FUNCTION(0x08C37AD4u, func_08C37AD4, Word, (Game &game, Ptr<Object_08AB5500> self, u32 value)) {
     const Ptr<Object_08C37AD4_vtable> vtable = self->f0;
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0x0u);
-    put8(game, slot, a1);
+    put8(game, slot, value);
     return call_pointer(game, vtable->f108, {self, slot, 1u}).v0;
 }
 
@@ -676,11 +676,11 @@ GT_FUNCTION(0x08C37BB4u, func_08C37BB4, Word, (Game &game, Ptr<Object_08AB5520> 
     return call_pointer(game, handler, {object, bytes, 0x8u}).v0;
 }
 
-GT_FUNCTION(0x08C37C38u, func_08C37C38, Word, (Game &game, Ptr<Object_08AB5528> self, u32 a1)) {
+GT_FUNCTION(0x08C37C38u, func_08C37C38, Word, (Game &game, Ptr<Object_08AB5528> self, u32 value)) {
     const Ptr<Object_08C37C38_vtable> vtable = self->f0;
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0x0u);
-    put8(game, slot, a1);
+    put8(game, slot, value);
     return call_pointer(game, vtable->f108, {self, slot, 1u}).v0;
 }
 

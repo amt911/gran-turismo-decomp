@@ -732,11 +732,11 @@ GT_FUNCTION(0x089A318Cu, func_089A318C, Word, (Game &game, Ptr<Object_08968668> 
     return result;
 }
 
-GT_FUNCTION(0x089A324Cu, func_089A324C, Word, (Game &game, u32, u32 a1, Ptr<Object_089A324C_2> a2)) {
+GT_FUNCTION(0x089A324Cu, func_089A324C, Word, (Game &game, u32, u32 selector, Ptr<Object_089A324C_2> holder)) {
     GT_FRAME(0x10u);
     u32 result = 1u;
-    if (a1 == 1u) {
-        const Ptr<Object_089A324C_object> object = a2->f0;
+    if (selector == 1u) {
+        const Ptr<Object_089A324C_object> object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 flag = call_pointer(game, object->f0->f3C, {object}).v0 != 0u ? 1u : 0u;
         result = flag;

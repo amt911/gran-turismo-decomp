@@ -177,12 +177,12 @@ GT_FUNCTION(0x0894AA7Cu, func_0894AA7C, Void, (Game &game, Ptr<Car> object, u32 
     }
 }
 
-// For each of two entries whose float at self+0xE4 is not zero, calls 0x0894C07C(self, a1 or a2 as a signed halfword, index)
+// For each of two entries whose float at self+0xE4 is not zero, calls 0x0894C07C(self, first_input or second_input as a signed halfword, index)
 // and stores the result in the float pair at a3 (zero otherwise). Returns 1 plus the sum of the results.
-GT_FUNCTION(0x0894C178u, func_0894C178, Float, (Game &game, Ptr<Object_0894BFA0> self, u32 a1, u32 a2, Ptr<float> output)) {
+GT_FUNCTION(0x0894C178u, func_0894C178, Float, (Game &game, Ptr<Object_0894BFA0> self, u32 first_input, u32 second_input, Ptr<float> output)) {
     GT_FRAME(0x40u);
-    put16(game, frame.at(0u), a1);
-    put16(game, frame.at(2u), a2);
+    put16(game, frame.at(0u), first_input);
+    put16(game, frame.at(2u), second_input);
     *output = 0.0f;
     output[1u] = 0.0f;
     float sum = 0.0f;

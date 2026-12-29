@@ -300,12 +300,12 @@ GT_FUNCTION(0x08A26D68u, func_08A26D68, Word, (Game &game, Ptr<Object_08A26D68> 
     return returned;
 }
 
-GT_FUNCTION(0x08A26DA0u, func_08A26DA0, Word, (Game &game, u32 a0)) {
-    return func_08B28DC4(game, a0);
+GT_FUNCTION(0x08A26DA0u, func_08A26DA0, Word, (Game &game, u32 object)) {
+    return func_08B28DC4(game, object);
 }
 
-GT_FUNCTION(0x08A26DA8u, func_08A26DA8, Word, (Game &game, u32 a0)) {
-    return func_08B28DC4(game, a0);
+GT_FUNCTION(0x08A26DA8u, func_08A26DA8, Word, (Game &game, u32 object)) {
+    return func_08B28DC4(game, object);
 }
 
 GT_FUNCTION(0x08A26DB0u, func_08A26DB0, Word, (Game &game, Ptr<Object_08A26DB0> self, u32 argument_value)) {
@@ -376,9 +376,9 @@ GT_FUNCTION(0x08A26F30u, MSystemPatch_syncPrepare, Word, (Game &game)) {
     return func_08A26ED8(game, pointer_cast<Object_08A26ED8>(&g_08CF64FC));
 }
 
-GT_FUNCTION(0x08A26F3Cu, func_08A26F3C, Word, (Game &game, Ptr<Object_08A26ED8> self, u32 a1)) {
+GT_FUNCTION(0x08A26F3Cu, func_08A26F3C, Word, (Game &game, Ptr<Object_08A26ED8> self, u32 keep_flag)) {
     GT_FRAME(0x20u);
-    const bool keep = (a1 & 0xFFu) != 0u;
+    const bool keep = (keep_flag & 0xFFu) != 0u;
 
     (void)gt_libc_page_heap_heap_lock(game, self);
     const bool running = self->f2C != 0u;

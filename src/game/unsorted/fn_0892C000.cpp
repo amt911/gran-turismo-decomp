@@ -72,10 +72,10 @@ GT_FUNCTION(0x0892C7C8u, func_0892C7C8, Word, (Game &game, u32 first, u32 second
 
 // func_0892C810(this, _, long long key): func_08937A60(this, the byte +0x16 of the record keyed by key in the
 // table func_089363FC gives, func_08936584).
-GT_FUNCTION(0x0892C810u, func_0892C810, Word, (Game &game, Ptr<u8> self, Ptr<Object_0892C810_1> a1, u32 low, u32 high)) {
+GT_FUNCTION(0x0892C810u, func_0892C810, Word, (Game &game, Ptr<u8> self, Ptr<Object_0892C810_1> name, u32 low, u32 high)) {
     GT_FRAME(0x30u);
     const Ptr<Object_089364AC> table = func_089363FC(game);
-    (void)func_08936584(game, table, a1, low, high, frame.at(0u));
+    (void)func_08936584(game, table, name, low, high, frame.at(0u));
     return func_08937A60(game, self, u8_at(game, frame.at(22u)));
 }
 
@@ -88,8 +88,8 @@ GT_FUNCTION(0x0892C880u, func_0892C880, Word, (Game &game, u32 key)) {
     return func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF2960), key);
 }
 
-GT_FUNCTION(0x0892C890u, SpecDB_get_maker_size, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = 0x60u;
+GT_FUNCTION(0x0892C890u, SpecDB_get_maker_size, Word, (Game &game, Ptr<u32> size)) {
+    *size = 0x60u;
     return data_08C8AE9C;
 }
 
@@ -98,8 +98,8 @@ GT_FUNCTION(0x0892C8A4u, SpecDB_get_tuner_id, Word, (Game &game, Ptr<u8> name)) 
     return func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CF2958), name, 0xFFFFFFFFu);
 }
 
-GT_FUNCTION(0x0892C8C8u, SpecDB_get_tuner_size, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = 0x72u;
+GT_FUNCTION(0x0892C8C8u, SpecDB_get_tuner_size, Word, (Game &game, Ptr<u32> size)) {
+    *size = 0x72u;
     return data_08C8AB0C;
 }
 
@@ -295,12 +295,12 @@ GT_FUNCTION(0x0892D700u, func_0892D700, Void, (Game &game, Ptr<Object_0892C9F0> 
 GT_FUNCTION(0x0892D714u, func_0892D714, Void, (Game &)) {
 }
 
-// 0x0892D71C (a0 = source, a1 = destination, a2 = a halfword): copies the byte at a0 + 0x15D to a1 + 0x11D and the
-// halfword at a2 to a1 + 0x11E; v0 = the byte.
-GT_FUNCTION(0x0892D71Cu, func_0892D71C, Void, (Game &game, Ptr<Object_0892C9F0> source, Ptr<Object_088A6068_1> out, Ptr<u16> a2)) {
+// 0x0892D71C (a0 = source, a1 = destination, source_halfword = a halfword): copies the byte at a0 + 0x15D to a1 + 0x11D and the
+// halfword at source_halfword to a1 + 0x11E; v0 = the byte.
+GT_FUNCTION(0x0892D71Cu, func_0892D71C, Void, (Game &game, Ptr<Object_0892C9F0> source, Ptr<Object_088A6068_1> out, Ptr<u16> source_halfword)) {
     const u32 value = u8_at(game, source + 0x15Du);
     out->f11D = static_cast<u8>(value);
-    const u32 half = *a2;
+    const u32 half = *source_halfword;
     out->f11E = static_cast<u16>(half);
 }
 
@@ -757,24 +757,24 @@ GT_FUNCTION(0x0892FABCu, func_0892FABC, Word, (Game &game, Ptr<Object_0892C4B8_1
 }
 
 // Whether a byte of a 32-entry table indexed from one is set.
-GT_FUNCTION(0x0892FAF4u, func_0892FAF4, Word, (Game &game, u32 a0)) {
-    const u32 index = a0 - 1u;
+GT_FUNCTION(0x0892FAF4u, func_0892FAF4, Word, (Game &game, u32 number)) {
+    const u32 index = number - 1u;
     u32 value = 0u;
     if (index < 0x20u) value = table_08C8B1BC[index] != 0u ? 1u : 0u;
     return value;
 }
 
 // A byte of a 32-entry table indexed from one.
-GT_FUNCTION(0x0892FB20u, func_0892FB20, Word, (Game &game, u32 a0)) {
-    const u32 index = a0 - 1u;
+GT_FUNCTION(0x0892FB20u, func_0892FB20, Word, (Game &game, u32 number)) {
+    const u32 index = number - 1u;
     u32 value = 0u;
     if (index < 0x20u) value = table_08C8B19C[index];
     return value;
 }
 
 // Is the argument 8?
-GT_FUNCTION(0x0892FB48u, func_0892FB48, Word, (Game &, u32 a0)) {
-    return a0 == 0x8u ? 1u : 0u;
+GT_FUNCTION(0x0892FB48u, func_0892FB48, Word, (Game &, u32 value)) {
+    return value == 0x8u ? 1u : 0u;
 }
 
 // True when the id is below 29 and in the set 0x1FFC6C3E.
@@ -816,10 +816,10 @@ GT_FUNCTION(0x0892FC20u, func_0892FC20, Word, (Game &game, Ptr<Object_0892C4B8_1
     func_0892FBE0(game, dst);
     const u32 answer = src->f8;
     u32 result = answer;
-    const u32 v1 = src->fC;
+    const u32 source_field = src->fC;
     const Ptr<u8> guard = src->f10;
     dst->f8 = answer;
-    dst->fC = v1;
+    dst->fC = source_field;
     if (guard == 0u) return result;
     const Ptr<Object_0880D054_2> g = func_08937AF4(game, src->f14);
     dst->f10 = pointer_cast<Object_0892F868_target>(g);

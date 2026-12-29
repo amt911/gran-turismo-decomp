@@ -57,8 +57,8 @@ void release_range_void(Game &game, u32 begin, u32 end) {
     if (begin == end) return;
     u32 cursor = begin;
     for (;;) {
-        const u32 s0 = word(game, cursor);
-        if (s0 != 0u) release_pooled(game, frame, s0);
+        const u32 pooled_object = word(game, cursor);
+        if (pooled_object != 0u) release_pooled(game, frame, pooled_object);
         cursor += 4u;
         if (cursor == end) break;
     }

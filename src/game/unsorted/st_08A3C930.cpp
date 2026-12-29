@@ -130,10 +130,10 @@ GT_FUNCTION(0x08A4A2ECu, pdistd_SetLanguage, Void, (Game &game, u32, u32 count, 
 
 // Builds a list with one object per string that 0x08B36284 lists (0x08B36278 gives their number) and stores it in the
 // holder `output`.
-GT_FUNCTION(0x08A4A960u, pdistd_GetArgs, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08A4A960u, pdistd_GetArgs, Word, (Game &game, u32 output_holder)) {
     GT_FRAME(0x50u);
     const u32 output_slot = frame.at(0x10u);
-    put(game, output_slot, a0);
+    put(game, output_slot, output_holder);
     const u32 scratch = frame.at(0u);
     const u32 parser_scratch = frame.at(1u);
     GT_LOCAL(u32, text, 4u);

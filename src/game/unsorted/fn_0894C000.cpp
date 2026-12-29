@@ -41,11 +41,11 @@ GT_FUNCTION(0x0894C240u, func_0894C240, Float, (Game &game, Ptr<Object_0894BFA0>
 // bytes at +0xC0 times 100 * 0.0262), the n floats at +0x6C (a curve from 0x08960BE8 or a ramp, times the +0xD8 halves and 9.8),
 // then 0x08946734 / 0x0894C294 run, the +0x6C floats are scaled by the ratio of 0x0894C240 and 0x0894C178 and the +0xDC / +0xE0 floats
 // come from the count. The input's half at +0xD8 + 2(n - 1) is filled from +0xD4 + 2n when it is 0.
-GT_FUNCTION(0x0894C460u, func_0894C460, Void, (Game &game, Ptr<Object_0894BFA0> out, Ptr<Object_0893C2C0> in, s32 count, u32 saved_a3)) {
+GT_FUNCTION(0x0894C460u, func_0894C460, Void, (Game &game, Ptr<Object_0894BFA0> out, Ptr<Object_0893C2C0> in, s32 count, u32 option)) {
     u32 answer = 0u;
     GT_FRAME(0x70u);
     const u32 scratch = frame.at(0u);
-    put(game, frame.at(0x10u), saved_a3);
+    put(game, frame.at(0x10u), option);
     s32 wide = in->f120;
     if (wide == 0) wide = static_cast<s32>(in->fBC);
     out->fCE = static_cast<u16>(wide * 10);
@@ -144,7 +144,7 @@ GT_FUNCTION(0x0894C460u, func_0894C460, Void, (Game &game, Ptr<Object_0894BFA0> 
 }
 
 // func_0894CA04(obj, out, a2): fills the record out. n = the signed halfword obj[0]; for the entries i < n: v = trunc(obj[4 * i + 0xC] * 60.0f / 6.28318548f) (0x42700000, 0x40C90FDB) rounded to the hundreds, ((v + 50) / 100) * 100 (the PSP's multiply-high division); it is stored as the next halfword out[0x10 + 2 * m] when m is 0 or the previous stored halfword is below it (m = the number stored so far); out[0xE] = m.
-// last = the signed halfword out[0xE + 2 * m ... ] (the last stored, out[0xE] itself when none), top = max(obj[0xCC] (halfword), last), s0 = the signed halfword out[0x10], out[0xC] = obj[0xCC]. When top < s0: out[0] = out[4] = 0.0f and out[8] = out[0xA] = 0. Otherwise for s = s0, s0 + 100, .. while s <= top: f21 = (float)s * 0x3DD67750, g = func_0894BF60(obj, a2; f12 = f21), h = func_0894BFF4(obj; f12 = g, f13 = f21) / 9.8f (0x411CCCCD), w = ((float)s * h) / 0x44330CCD;
+// last = the signed halfword out[0xE + 2 * m ... ] (the last stored, out[0xE] itself when none), top = max(obj[0xCC] (halfword), last), s0 = the signed halfword out[0x10], out[0xC] = obj[0xCC]. When top < s0: out[0] = out[4] = 0.0f and out[8] = out[0xA] = 0. Otherwise for s = s0, s0 + 100, .. while s <= top: scaled_speed = (float)s * 0x3DD67750, g = func_0894BF60(obj, a2; f12 = scaled_speed), h = func_0894BFF4(obj; f12 = g, f13 = scaled_speed) / 9.8f (0x411CCCCD), w = ((float)s * h) / 0x44330CCD;
 // when s equals the next stored halfword (out + 0x10 + 2 * j) out[0x40 + 4 * j] = w and out[0xA0 + 4 * j] = h (j counts the matches); when out[0xC] (unsigned) is not below s: the best h is kept (h > best: out[4] = h, out[0xA] = s) and the best w (w > best: out[0] = w, out[8] = s).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (n > 0) {`; `if (kept <= 0u || signed_of(sext16(half_u(rt, out + 0xEu + 2u * kept))) < signed_of(rounded)) {`; `if (top < start) {`; `if (static_cast<s32>(half_u(rt, out + 0xCu)) < start) continue;`
 GT_FUNCTION(0x0894CA04u, func_0894CA04, Void, (Game &game, Ptr<Object_0894BFA0> obj, Ptr<Object_08948D04_1> out, u32 arg)) {
@@ -187,11 +187,11 @@ GT_FUNCTION(0x0894CA04u, func_0894CA04, Void, (Game &game, Ptr<Object_0894BFA0> 
     Ptr<u16> match = address_of(out->fE[1u]);
     const float scale = std::bit_cast<float>(0x3DD67750u), gravity = std::bit_cast<float>(0x411CCCCDu), divisor = std::bit_cast<float>(0x44330CCDu);
     for (; !(top < start); start += 100) {
-        const float f20 = static_cast<float>(start);
-        const float f21 = hot::psp_mul(f20, scale);
-        const float g = func_0894BF60(game, address_of(obj->f0), f21);
-        const float h = func_0894BFF4(game, obj, g, f21) / gravity;
-        const float w = hot::psp_mul(f20, h) / divisor;
+        const float speed = static_cast<float>(start);
+        const float scaled_speed = hot::psp_mul(speed, scale);
+        const float g = func_0894BF60(game, address_of(obj->f0), scaled_speed);
+        const float h = func_0894BFF4(game, obj, g, scaled_speed) / gravity;
+        const float w = hot::psp_mul(speed, h) / divisor;
         if (signed_of(static_cast<u32>(static_cast<s32>(static_cast<s16>(*match)))) == start) {
             put_float(game, write + 0x40u, w);
             ++match;
@@ -701,9 +701,9 @@ GT_FUNCTION(0x0894E720u, func_0894E720, Float, (Game &game, u32 index)) {
 
 // 0x0894F0AC (a0 = this, f12 = value): the value is scaled, clamped to [-top, top] (top = *(body+0x78)), 0x089567C0 runs on
 // this, the clamped value is stored at list+0x520 (list = *(this+8)), and the tail call 0x0894E9C0 takes this.
-GT_FUNCTION(0x0894F0ACu, func_0894F0AC, Void, (Game &game, Ptr<Car> self, float f0)) {
+GT_FUNCTION(0x0894F0ACu, func_0894F0AC, Void, (Game &game, Ptr<Car> self, float angle_degrees)) {
     const float scale = std::bit_cast<float>(0x3C8EFA35u);
-    float value = hot::psp_mul(f0, scale);
+    float value = hot::psp_mul(angle_degrees, scale);
     {
         GT_FRAME(0x20u);
         const Ptr<CarRecord> body = self->record;

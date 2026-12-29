@@ -112,12 +112,12 @@ GT_FUNCTION(0x089F0B04u, func_089F0B04, Word, (Game &game, u32 self, u32 key, Pt
     return func_08B0B36C(game, self + 0xCu, key, okay, size);
 }
 
-GT_FUNCTION(0x089F0B0Cu, func_089F0B0C, Word, (Game &game, u32 a0, u32 key)) {
-    const u32 next_a0 = a0 + 0xCu;
+GT_FUNCTION(0x089F0B0Cu, func_089F0B0C, Word, (Game &game, u32 object, u32 key)) {
+    const u32 container = object + 0xCu;
     {
         GT_FRAME(0x10u);
         {
-            const u32 result = func_08B0B428(game, next_a0, key);
+            const u32 result = func_08B0B428(game, container, key);
             return result;
         }
     }
@@ -260,8 +260,8 @@ GT_FUNCTION(0x089F0ECCu, func_089F0ECC, Void, (Game &game, Ptr<Object_089F0C90> 
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x089F1060u, func_089F1060, Void, (Game &game, u32 a0, Ptr<Object_089F1060_1> object)) {
-    const u32 member = a0 + 0x1Cu;
+GT_FUNCTION(0x089F1060u, func_089F1060, Void, (Game &game, u32 owner, Ptr<Object_089F1060_1> object)) {
+    const u32 member = owner + 0x1Cu;
     if (member == object) return;
     gt_core_holder_reset(game, member, object->f0);
 }
@@ -283,13 +283,13 @@ GT_FUNCTION(0x089F1120u, func_089F1120, Word, (Game &game, Ptr<Object_089F0C90> 
 }
 
 // func_089F11A0: allocates count words, copies the source list into it, and calls func_08A5BAD8 for each slot that differs.
-GT_FUNCTION(0x089F11A0u, func_089F11A0, Word, (Game &game, Ptr<Object_089F0C90> self, Ptr<u32> a1, u32 count, Ptr<u32> source0)) {
+GT_FUNCTION(0x089F11A0u, func_089F11A0, Word, (Game &game, Ptr<Object_089F0C90> self, Ptr<u32> allocator, u32 count, Ptr<u32> source0)) {
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0);
     const u32 bytes = count << 2;
     func_089FD978(game, pointer_cast<Object_089FD978>(self));
     self->f0 = methods_08CBA5F8;
-    func_08A76ABC(game, self + 0x1Cu, a1);
+    func_08A76ABC(game, self + 0x1Cu, allocator);
     self->f20 = 0u;
     self->f24 = 0u;
     put(game, self + 0x28u, 0u);
@@ -402,10 +402,10 @@ GT_FUNCTION(0x089F1774u, func_089F1774, Word, (Game &game, u32 self, Ptr<u32> te
 }
 
 // Runs the base step, then vtable slot 0x230 with 1.
-GT_FUNCTION(0x089F177Cu, func_089F177C, Word, (Game &game, Ptr<Object_089E1C90> self, u32 a1)) {
+GT_FUNCTION(0x089F177Cu, func_089F177C, Word, (Game &game, Ptr<Object_089E1C90> self, u32 context)) {
     {
         GT_FRAME(0x10u);
-        func_089E0288(game, pointer_cast<Object_08966878>(self), a1);
+        func_089E0288(game, pointer_cast<Object_08966878>(self), context);
     }
     const Ptr<Object_089F177C_table> table = self->f0;
     low_word_before(game, table);
@@ -667,11 +667,11 @@ GT_FUNCTION(0x089F2F00u, func_089F2F00, Void, (Game &game, Ptr<Object_089F2F00> 
 
 // func_089F2F68(this, text): the name +0x23C = text, the value +0x25C reset (func_089E4C14 with
 // kLookupTable), bit 7 of +0x60 cleared.
-GT_FUNCTION(0x089F2F68u, func_089F2F68, Void, (Game &game, Ptr<Object_089F2F68> self, Ptr<u32> a1)) {
+GT_FUNCTION(0x089F2F68u, func_089F2F68, Void, (Game &game, Ptr<Object_089F2F68> self, Ptr<u32> name_text)) {
     constexpr u32 kLookupTable = &g_08CF6ED8;
     {
         GT_FRAME(0x20u);
-        (void)func_08B855E0(game, address_of(self->f23C), a1);
+        (void)func_08B855E0(game, address_of(self->f23C), name_text);
         {
             u32 local = frame.at(0u);
             (void)func_089E4C14(game, local, kLookupTable);
@@ -760,10 +760,10 @@ GT_FUNCTION(0x089F3108u, func_089F3108, Word, (Game &game, Ptr<Object_089E1C90> 
 
 // func_089F3610(this): func_089E1ABC(this), then the eight holders +0x24C..+0x268 reset to the value
 // func_089E4C14 makes of the null value.
-GT_FUNCTION(0x089F3610u, func_089F3610, Void, (Game &game, Ptr<Object_089E1C90> self, u32 a1)) {
+GT_FUNCTION(0x089F3610u, func_089F3610, Void, (Game &game, Ptr<Object_089E1C90> self, u32 context)) {
     constexpr u32 kNullValue = &g_08CF6ED8;
     GT_FRAME(0x40u);
-    (void)func_089E1ABC(game, pointer_cast<Object_089E1ABC>(self), a1);
+    (void)func_089E1ABC(game, pointer_cast<Object_089E1ABC>(self), context);
     for (u32 k = 0u; k < 8u; ++k) {
         const u32 local = frame.at(28u - 4u * k);
         const Ptr<Object_089F3108_slot> field = address_of(self->f24C[k]);

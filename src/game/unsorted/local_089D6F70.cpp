@@ -19,20 +19,20 @@ float psp_add(float a, float b) {
 } // namespace
 
 // Polynomial term: x^3 * scale + offset.
-GT_FUNCTION(0x089D6F70u, func_089D6F70, Float, (Game &, float x, float next_f1, float scaled)) {
+GT_FUNCTION(0x089D6F70u, func_089D6F70, Float, (Game &, float x, float offset, float scaled)) {
     float power = hot::psp_mul(scaled, x);
     power = hot::psp_mul(x, power);
     power = hot::psp_mul(x, power);
-    return psp_add(hot::psp_mul(x, power), next_f1);
+    return psp_add(hot::psp_mul(x, power), offset);
 }
 
 // Polynomial term: x^4 * scale + offset.
-GT_FUNCTION(0x089D7060u, func_089D7060, Float, (Game &, float x, float next_f1, float scaled)) {
+GT_FUNCTION(0x089D7060u, func_089D7060, Float, (Game &, float x, float offset, float scaled)) {
     float power = hot::psp_mul(scaled, x);
     power = hot::psp_mul(x, power);
     power = hot::psp_mul(x, power);
     power = hot::psp_mul(x, power);
-    return psp_add(hot::psp_mul(x, power), next_f1);
+    return psp_add(hot::psp_mul(x, power), offset);
 }
 
 } // namespace gt::game

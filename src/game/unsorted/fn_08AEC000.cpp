@@ -382,14 +382,14 @@ GT_FUNCTION(0x08AEF0FCu, func_08AEF0FC, Word, (Game &game, Ptr<Object_08AE70C0_4
         return 0xFFFFFFFFu;
 }
 
-GT_FUNCTION(0x08AEF8E4u, func_08AEF8E4, Word, (Game &game, u32 index, Ptr<Object_08AEF8E4_1> object, Ptr<Object_08AEF8E4_2> a2)) {
+GT_FUNCTION(0x08AEF8E4u, func_08AEF8E4, Word, (Game &game, u32 index, Ptr<Object_08AEF8E4_1> object, Ptr<Object_08AEF8E4_2> destination)) {
     constexpr u32 kTable = &g_08D41AD0;
     u32 found = 0u;
     if (static_cast<s32>(index) >= 0 && !(static_cast<s32>(word(game, kTable + 0xA0u) - 1u) < static_cast<s32>(index))) {
         const Ptr<Object_08AEF8E4_record> record = word(game, kTable + 0x9Cu) + index * 56u;
         found = 1u;
         object->f0 = record->f18;
-        a2->f0 = record->f1C;
+        destination->f0 = record->f1C;
     }
     return found;
 }
@@ -409,8 +409,8 @@ GT_FUNCTION(0x08AEF958u, func_08AEF958, Float, (Game &game, u32 index)) {
     const u32 found = func_08AEF8E4(game, index, &local_0, &local_4);
     if (found != 0u && local_0.f0 == 1u) {
         const u32 scaled = func_08B842AC(game, local_4.f0);
-        const float kept_f1 = static_cast<float>(static_cast<s32>(scaled) >> 16);
-        return hot::psp_mul(kept_f1, g_08CB6158);
+        const float unscaled_value = static_cast<float>(static_cast<s32>(scaled) >> 16);
+        return hot::psp_mul(unscaled_value, g_08CB6158);
     }
     return 0.0f;
 }
@@ -439,8 +439,8 @@ GT_FUNCTION(0x08AEFA5Cu, func_08AEFA5C, Float, (Game &game, u32 index)) {
         const u32 first = local_0.f0;
         const u32 second = local_4.f0;
         const Ptr<Object_08AEFA5C_entry> entry = &g_08D41AD0 + ((first << 5) + second) * 2u;
-        const float kept_f1 = static_cast<float>(static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(entry->f3A4)))));
-        return hot::psp_mul(kept_f1, g_08CB6160);
+        const float unscaled_value = static_cast<float>(static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(entry->f3A4)))));
+        return hot::psp_mul(unscaled_value, g_08CB6160);
     }
     return 0.0f;
 }
@@ -485,10 +485,10 @@ GT_FUNCTION(0x08AEFB40u, func_08AEFB40, Void, (Game &game, u32, u32 selector)) {
 
 // func_08AEFC14(_, x, y): the two sizes (clamped to 0..128, in 32nds) kept at 0x08D41F70 / +0x4 and passed
 // to func_08B844D0.
-GT_FUNCTION(0x08AEFC14u, func_08AEFC14, Void, (Game &game, u32, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08AEFC14u, func_08AEFC14, Void, (Game &game, u32, u32 requested_x, u32 requested_y)) {
     const auto clamp = [](u32 v) { const auto s = static_cast<s32>(v); return s < 0 ? 0u : (s < 128 ? v : 128u); };
-    const u32 x = clamp(a1) << 5;
-    const u32 y = clamp(a2) << 5;
+    const u32 x = clamp(requested_x) << 5;
+    const u32 y = clamp(requested_y) << 5;
     g_08D41F70 = x;
     g_08D41F74 = y;
     GT_FRAME(0x10u);

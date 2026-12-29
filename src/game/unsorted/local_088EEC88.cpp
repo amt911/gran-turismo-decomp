@@ -146,8 +146,8 @@ u32 float_answer_into_handle(Game &game, u32 key, u32 count, u32 list, u32 handl
                           gt_core_null_object_check(game);
                       }
     const float answer = call_pointer(game, word(game, word(game, object) + 0x54u), {object}).f0;
-    const float next_f0 = answer;
-    call_address(game, receive, {handle}, {next_f0});
+    const float angle = answer;
+    call_address(game, receive, {handle}, {angle});
     return gt_core_holder_destroy(game, &local_0);
 }
 
@@ -200,25 +200,25 @@ void copy_built_block(Game &game, u32 out, u32 context, u32 low, u32 high, u32 m
 
 // f12 and f13 are two angles: half of each goes through 0x08B498AC (a pair of results each, into frame +0/+4 and +8/+0xC); the four
 // products first*third (negated), first*fourth, third*second and fourth*second are stored at a0 + the four offsets, in that order.
-void half_angle_products(Game &game, u32 out, float f0, float second_angle, u32 at_a, u32 at_b, u32 at_c, u32 at_d) {
+void half_angle_products(Game &game, u32 out, float first_angle, float second_angle, u32 at_a, u32 at_b, u32 at_c, u32 at_d) {
     const float half = std::bit_cast<float>(0x3F000000u);
     GT_FRAME(0x30u);
-    const float next_f0 = f0 * half;
-    GT_LOCAL(float, next_a1, 4u);
-    GT_LOCAL(float, next_a0, 0u);
+    const float first_half_angle = first_angle * half;
+    GT_LOCAL(float, first_pair_high, 4u);
+    GT_LOCAL(float, first_pair_low, 0u);
     {
-        func_08B498AC(game, address_of(next_a0), &next_a1, next_f0);
+        func_08B498AC(game, address_of(first_pair_low), &first_pair_high, first_half_angle);
     }
-    const float next_f0_2 = second_angle * half;
-    GT_LOCAL(float, next_a0_2, 8u);
-    GT_LOCAL(float, next_a1_2, 0xCu);
+    const float second_half_angle = second_angle * half;
+    GT_LOCAL(float, second_pair_low, 8u);
+    GT_LOCAL(float, second_pair_high, 0xCu);
     {
-        func_08B498AC(game, address_of(next_a0_2), &next_a1_2, next_f0_2);
+        func_08B498AC(game, address_of(second_pair_low), &second_pair_high, second_half_angle);
     }
-    const float first = next_a0;
-    const float third = next_a0_2;
-    const float fourth = next_a1_2;
-    const float second = next_a1;
+    const float first = first_pair_low;
+    const float third = second_pair_low;
+    const float fourth = second_pair_high;
+    const float second = first_pair_high;
     const float product_a = -(first * third);
     const float product_b = first * fourth;
     const float product_c = third * second;
@@ -377,12 +377,12 @@ GT_FUNCTION(0x08B0F6F0u, func_08B0F6F0, Void, (Game &game, Ptr<Object_08B0EF1C> 
     copy_built_block(game, out, context, low, high, 0x08B0F608u);
 }
 
-GT_FUNCTION(0x08B4C2E4u, func_08B4C2E4, Void, (Game &game, u32 out, float f0, float second_angle)) {
-    half_angle_products(game, out, f0, second_angle, 0u, 4u, 8u, 0xCu);
+GT_FUNCTION(0x08B4C2E4u, func_08B4C2E4, Void, (Game &game, u32 out, float first_angle, float second_angle)) {
+    half_angle_products(game, out, first_angle, second_angle, 0u, 4u, 8u, 0xCu);
 }
 
-GT_FUNCTION(0x08B4C4D0u, func_08B4C4D0, Void, (Game &game, u32 out, float f0, float second_angle)) {
-    half_angle_products(game, out, f0, second_angle, 4u, 0u, 8u, 0xCu);
+GT_FUNCTION(0x08B4C4D0u, func_08B4C4D0, Void, (Game &game, u32 out, float first_angle, float second_angle)) {
+    half_angle_products(game, out, first_angle, second_angle, 4u, 0u, 8u, 0xCu);
 }
 
 GT_FUNCTION(0x08C58F44u, func_08C58F44, Void, (Game &game, Ptr<Object_08C58EBC> self)) {

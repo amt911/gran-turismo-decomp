@@ -393,8 +393,8 @@ GT_FUNCTION(0x088BA628u, func_088BA628, Void, (Game &game, Ptr<Object_088BA628> 
 }
 
 // func_088BADB4(this, other, flag): func_088BA628(...), then with flag the bytes +0xE and +0xF = the byte +0x38 of other.
-GT_FUNCTION(0x088BADB4u, func_088BADB4, Void, (Game &game, Ptr<Object_088BA628> self, Ptr<Object_088BADB4_1> other, u32 a2)) {
-    const u32 flag = a2 & 255u;
+GT_FUNCTION(0x088BADB4u, func_088BADB4, Void, (Game &game, Ptr<Object_088BA628> self, Ptr<Object_088BADB4_1> other, u32 copy_flag)) {
+    const u32 flag = copy_flag & 255u;
     GT_FRAME(0x10u);
     (void)func_088BA628(game, self, address_of(other->f0));
     if (flag == 0u) return;
@@ -448,15 +448,15 @@ GT_FUNCTION(0x088BB5A0u, func_088BB5A0, Void, (Game &game, Ptr<Object_088BB57C> 
     state->f6A = static_cast<u16>(next);
 }
 
-// Reads the halfword at self+0x68: v0 = bits 8-14 (`ext`), v1 = the low byte; f0 = ((high / 2) + (low / 256) - 1) * 2 * f12.
-GT_FUNCTION(0x088BB5ECu, func_088BB5EC, Float, (Game &game, Ptr<Object_088BB57C> self, float f0)) {
+// Reads the halfword at self+0x68: v0 = bits 8-14 (`ext`), v1 = the low byte; scale = ((high / 2) + (low / 256) - 1) * 2 * f12.
+GT_FUNCTION(0x088BB5ECu, func_088BB5EC, Float, (Game &game, Ptr<Object_088BB57C> self, float scale)) {
     const u32 half = self->f68;
     const u32 low = half & 0xFFu;
     const u32 high = (half >> 8) & 127u;
     const float scaled_high = hot::psp_mul(static_cast<float>(static_cast<s32>(high)), std::bit_cast<float>(0x3C000000u));
     const float scaled_low = hot::psp_mul(static_cast<float>(static_cast<s32>(low)), std::bit_cast<float>(0x3B800000u));
     const float centred = (scaled_high + scaled_low) - 1.0f;
-    return hot::psp_mul(centred + centred, f0);
+    return hot::psp_mul(centred + centred, scale);
 }
 
 // func_088BB664(this, curve, x) -> three fixed-point steps of y = func_08B49D7C(x * f), f = offset + 1 +
@@ -516,9 +516,9 @@ GT_FUNCTION(0x088BB914u, func_088BB914, Float, (Game &game, float first, float s
     return value;
 }
 
-// Whether the object at a1+0x24 has type 9 and bit 3 of its halfword +2.
-GT_FUNCTION(0x088BBB68u, func_088BBB68, Word, (Game &game, Ptr<u32>, Ptr<Object_088BBB68_1> a1)) {
-    const Ptr<Object_088BBB68_object> object = a1->f24;
+// Whether the object at holder+0x24 has type 9 and bit 3 of its halfword +2.
+GT_FUNCTION(0x088BBB68u, func_088BBB68, Word, (Game &game, Ptr<u32>, Ptr<Object_088BBB68_1> holder)) {
+    const Ptr<Object_088BBB68_object> object = holder->f24;
     const u32 type = object->fA5;
     u32 result = 0u;
     if (type == 9u && (object->f2 & 0x8u) != 0u) result = 1u;

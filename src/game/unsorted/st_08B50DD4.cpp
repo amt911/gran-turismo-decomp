@@ -30,13 +30,13 @@ GT_FUNCTION(0x08B5209Cu, func_08B5209C, Word, (Game &game, u32 phase, u32 priori
     return 0xFFFFu;
 }
 
-// Records platform::cpu_suspend_intr's answer at 0x08D6E12C and handles slot a2 of the list at owner (value) + 0xC: an empty slot calls
-// 0x08B6085C(a1 + 4, 1) and stores a1, a filled slot with a non-null a1 calls the vtable slot +4 of a1; then
+// Records platform::cpu_suspend_intr's answer at 0x08D6E12C and handles slot slot_number of the list at owner (value) + 0xC: an empty slot calls
+// 0x08B6085C(new_entry + 4, 1) and stores new_entry, a filled slot with a non-null new_entry calls the vtable slot +4 of new_entry; then
 // platform::cpu_resume_intr(stored answer).
-GT_FUNCTION(0x08B5C2F8u, func_08B5C2F8, Void, (Game &game, Ptr<Object_08B5C2F8> value, Ptr<Object_08B5C2F8_1> a1, u32 a2)) {
+GT_FUNCTION(0x08B5C2F8u, func_08B5C2F8, Void, (Game &game, Ptr<Object_08B5C2F8> value, Ptr<Object_08B5C2F8_1> new_entry, u32 slot_number)) {
     const Ptr<Object_08B5C2F8> owner = value;
-    const Ptr<Object_08B5C2F8_1> handle = a1;
-    const u32 index = a2 * 4u;
+    const Ptr<Object_08B5C2F8_1> handle = new_entry;
+    const u32 index = slot_number * 4u;
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     g_08D6E12C = platform::cpu_suspend_intr(game);
@@ -51,12 +51,12 @@ GT_FUNCTION(0x08B5C2F8u, func_08B5C2F8, Void, (Game &game, Ptr<Object_08B5C2F8> 
     platform::cpu_resume_intr(game, g_08D6E12C);
 }
 
-// Inserts element a2 into the container value at the slot index 0x08B5C2B0(a1) gives: grows the two arrays when the index is
+// Inserts element new_element into the container value at the slot index 0x08B5C2B0(index_key) gives: grows the two arrays when the index is
 // past count, retains element, releases the old slot entry, stores element and releases and clears the second array.
-GT_FUNCTION(0x08B5D3DCu, func_08B5D3DC, Void, (Game &game, Ptr<Object_08B5D3DC> value, u32 a1, Ptr<Object_08B5D3DC_2> a2)) {
+GT_FUNCTION(0x08B5D3DCu, func_08B5D3DC, Void, (Game &game, Ptr<Object_08B5D3DC> value, u32 index_key, Ptr<Object_08B5D3DC_2> new_element)) {
     const Ptr<Object_08B5D3DC> container = value;
-    const u32 temporary = a1;
-    const Ptr<Object_08B5D3DC_2> element = a2;
+    const u32 temporary = index_key;
+    const Ptr<Object_08B5D3DC_2> element = new_element;
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
     if (element == 0u) return;

@@ -180,9 +180,9 @@ GT_FUNCTION(0x08B413F0u, func_08B413F0, Void, (Game &game, Ptr<Object_08B413F0> 
     object->f924 = static_cast<u32>(half >> 32);
 }
 
-GT_FUNCTION(0x08B41560u, func_08B41560, Word, (Game &game, Ptr<Object_08B08450> a0, u32 key)) {
+GT_FUNCTION(0x08B41560u, func_08B41560, Word, (Game &game, Ptr<Object_08B08450> owner, u32 key)) {
     // Finds the used slot with this key and returns the value behind its object.
-    const Ptr<Object_08B41560_table> table = a0 + 0x454;
+    const Ptr<Object_08B41560_table> table = owner + 0x454;
     const u32 count = table->f480;
     u32 result = 0;
     for (u32 index = 0; index != count; ++index) {

@@ -172,10 +172,10 @@ GT_FUNCTION(0x088D9B9Cu, func_088D9B9C, Word, (Game &game, Ptr<Object_08865F04_2
     return table + ((index << 7) - (index << 5) - index) * 8u;
 }
 
-// 64-bit add: low (a2) + 5 plus the high word (a3) with carry, returned in v0/v1.
-GT_FUNCTION(0x088D9C24u, func_088D9C24, DoubleWord, (Game &, Ptr<Object_08865F04_2>, Ptr<Object_08865F04_2>, u32 low, u32 a3)) {
+// 64-bit add: low (a2) + 5 plus the high word (high) with carry, returned in v0/v1.
+GT_FUNCTION(0x088D9C24u, func_088D9C24, DoubleWord, (Game &, Ptr<Object_08865F04_2>, Ptr<Object_08865F04_2>, u32 low, u32 high)) {
     const u32 sum = low + 5u;
-    return pair(sum, a3 + (sum < low ? 1u : 0u));
+    return pair(sum, high + (sum < low ? 1u : 0u));
 }
 
 // Calls 0x088E5DC4 on the object at self (self) + 0x640; returns 0 without one.
@@ -194,10 +194,10 @@ GT_FUNCTION(0x088D9F88u, func_088D9F88, Word, (Game &game, Ptr<Object_088D9F88> 
     return object;
 }
 
-// Forwards to 0x088E49E4 on the object at self (a0) + 0x640, with a1 defaulting to self + 4; returns 0 without one.
-GT_FUNCTION(0x088D9FB4u, func_088D9FB4, Void, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_08861CB0_1> a1)) {
+// Forwards to 0x088E49E4 on the object at self (a0) + 0x640, with override_object defaulting to self + 4; returns 0 without one.
+GT_FUNCTION(0x088D9FB4u, func_088D9FB4, Void, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_08861CB0_1> override_object)) {
     const Ptr<Object_088DE24C_2> object = self->f5E8.f28.f2C.f4;
-    const Ptr<Object_08861CB0_1> second = a1 == 0u ? address_of(self->f4[0u]) : a1;
+    const Ptr<Object_08861CB0_1> second = override_object == 0u ? address_of(self->f4[0u]) : override_object;
     if (object != 0u) func_088E49E4(game, object, second);
 }
 

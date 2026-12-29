@@ -185,12 +185,12 @@ GT_FUNCTION(0x08B05788u, func_08B05788, Word, (Game &game, Ptr<Object_089AFA10_2
     return index;
 }
 
-// 0x08B05DC4 (a0 = this, a1, a2): four vectors resized to a size derived from a1 / a2: after 0x08C4B740(this), 0x08C4B7A0(this + 0xC),
-// 0x08C4B800(this + 0x18), 0x08C4B860(this + 0x24) and the word +0x30 = a2, the vector at +0 (0x70-byte elements) gets a1 + 6 elements, the
-// one at +0xC (24-byte) a2 + 2, the one at +0x18 (4-byte) a1 + 6 and the one at +0x24 (2-byte) a2 + 2: a larger one is cut
+// 0x08B05DC4 (a0 = this, record_count, entry_count): four vectors resized to a size derived from record_count / entry_count: after 0x08C4B740(this), 0x08C4B7A0(this + 0xC),
+// 0x08C4B800(this + 0x18), 0x08C4B860(this + 0x24) and the word +0x30 = entry_count, the vector at +0 (0x70-byte elements) gets record_count + 6 elements, the
+// one at +0xC (24-byte) entry_count + 2, the one at +0x18 (4-byte) record_count + 6 and the one at +0x24 (2-byte) entry_count + 2: a larger one is cut
 // (erase calls 0x08C4B284 / 0x08C4B43C / 0x08C4B174 / 0x08C49930), a smaller one grown with the frame's fill block (0x08C4C0A0 /
 // 0x08C4BD80 / 0x08C4BB10 / 0x08C4B8C0). The element counts come from the byte differences. v0 = the last call's result.
-GT_FUNCTION(0x08B05DC4u, func_08B05DC4, Void, (Game &game, Ptr<Object_08B05DC4> self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B05DC4u, func_08B05DC4, Void, (Game &game, Ptr<Object_08B05DC4> self, u32 record_count, u32 entry_count)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(u16, local_0, 0u);
     GT_LOCAL(u32, local_8, 8u);
@@ -204,14 +204,14 @@ GT_FUNCTION(0x08B05DC4u, func_08B05DC4, Void, (Game &game, Ptr<Object_08B05DC4> 
     const u32 end = self->f4;
     const u32 begin = self->f0;
     const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 4) * 0xB6DB6DB7u;
-    const u32 wanted = a1 + 6u;
-    self->f24.fC = pointer_cast<Object_08AFEC54_1>(Ptr<Object_08B039F8_2>(a2));
+    const u32 wanted = record_count + 6u;
+    self->f24.fC = pointer_cast<Object_08AFEC54_1>(Ptr<Object_08B039F8_2>(entry_count));
     if (wanted < size) func_08C4B284(game, self, begin + wanted * 0x70u, end);
     else func_08C4C0A0(game, self, end, wanted - size, frame.at(0x20u));
     Ptr<Object_08C4AF5C> second_end = pointer_cast<Object_08C4AF5C>(second->f4);
     Ptr<Object_08C498C4> second_begin = second->f0;
     const u32 second_size = static_cast<u32>(static_cast<s32>(second_end - second_begin) >> 3) * 0xAAAAAAABu;
-    const u32 second_wanted = a2 + 2u;
+    const u32 second_wanted = entry_count + 2u;
     if (second_wanted < second_size) func_08C4B43C(game, second, second_begin + second_wanted * 24u, second_end);
     else func_08C4BD80(game, second, second_end, second_wanted - second_size, &local_8);
     Ptr<Object_08C4B014> third_end = third->f0[1u];

@@ -171,11 +171,11 @@ GT_FUNCTION(0x08B1222Cu, func_08B1222C, Void, (Game &game, Ptr<u8> destination, 
     }
 }
 
-// Reloads the state record at +0x10 of the holder (a1) for the object (a0): releases its handle (+0), advances its offset (+4)
+// Reloads the state record at +0x10 of the holder (holder) for the object (a0): releases its handle (+0), advances its offset (+4)
 // by the object's +0x254 if +0x10 is positive, and stores the new handle from 0x08B11F8C, marking +0x10 as -1.
-GT_FUNCTION(0x08B1297Cu, func_08B1297C, Void, (Game &game, Ptr<Object_08B0CE24> object, Ptr<Object_08B1297C_1> a1)) {
+GT_FUNCTION(0x08B1297Cu, func_08B1297C, Void, (Game &game, Ptr<Object_08B0CE24> object, Ptr<Object_08B1297C_1> holder)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B1297C_state> state = a1->f10;
+    const Ptr<Object_08B1297C_state> state = holder->f10;
     const s32 old_handle = signed_of(state->f0);
     if (old_handle >= 0) func_08B33A24(game, static_cast<u32>(old_handle));
     const s32 advance = signed_of(state->f10);

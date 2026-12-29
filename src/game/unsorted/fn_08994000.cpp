@@ -215,10 +215,10 @@ GT_FUNCTION(0x08994B2Cu, func_08994B2C, Word, (Game &game, u32 out)) {
 }
 
 // func_08994B6C(this): func_08A02244, then +0x118 and +0x11C = func_08A0EB5C's null value.
-GT_FUNCTION(0x08994B6Cu, func_08994B6C, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08994B6Cu, func_08994B6C, Void, (Game &game, u32 self, u32 extra)) {
     constexpr u32 kNullValue = &g_08CF6ED8;
     GT_FRAME(0x30u);
-    (void)func_08A02244(game, self, a1);
+    (void)func_08A02244(game, self, extra);
     for (const auto [member, slot] : {std::pair{280u, 4u}, std::pair{284u, 0u}}) {
         (void)func_08A0EB5C(game, frame.at(slot), kNullValue);
         if (self + member != frame.at(slot)) (void)gt_core_holder_reset(game, self + member, word(game, frame.at(slot)));
@@ -228,9 +228,9 @@ GT_FUNCTION(0x08994B6Cu, func_08994B6C, Void, (Game &game, u32 self, u32 a1)) {
 
 // func_08994C00(self, value): under the lock at 0x08CF4470, func_08A0EB5C(temp, &value) builds a value object that goes to
 // self + 0x118.
-GT_FUNCTION(0x08994C00u, func_08994C00, Void, (Game &game, Ptr<Object_08808D54> a0, u32 value)) {
+GT_FUNCTION(0x08994C00u, func_08994C00, Void, (Game &game, Ptr<Object_08808D54> owner, u32 value)) {
     constexpr u32 lock = data_08CF4470;
-    const u32 target = a0 + 0x118u;
+    const u32 target = owner + 0x118u;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
@@ -356,12 +356,12 @@ GT_FUNCTION(0x08995138u, func_08995138, Void, (Game &game, Ptr<Object_08994FD4> 
     }
     if (other == 0u) return;
     // the three loads come before the stores
-    const float kept_f0 = other->fF0.f38;
+    const float maximum = other->fF0.f38;
     const u32 answer = other->fF0.f30;
-    const float kept_f1 = other->fF0.f34;
-    self->f128 = kept_f0;
+    const float minimum = other->fF0.f34;
+    self->f128 = maximum;
     self->f120 = answer;
-    self->f124 = kept_f1;
+    self->f124 = minimum;
 }
 
 // func_089952D8 with other constants:
@@ -885,8 +885,8 @@ GT_FUNCTION(0x089966DCu, func_089966DC, Void, (Game &game, Ptr<Object_089699D8> 
     }
 }
 
-GT_FUNCTION(0x08996F50u, func_08996F50, Void, (Game &game, u32 a0, Ptr<Object_08996F50_1> object)) {
-    const u32 member = a0 + 0x180u;
+GT_FUNCTION(0x08996F50u, func_08996F50, Void, (Game &game, u32 owner, Ptr<Object_08996F50_1> object)) {
+    const u32 member = owner + 0x180u;
     if (member == object) return;
     gt_core_holder_reset(game, member, object->f0);
 }

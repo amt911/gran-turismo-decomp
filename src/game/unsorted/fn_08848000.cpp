@@ -257,14 +257,14 @@ GT_FUNCTION(0x08848E78u, func_08848E78, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-// func_08849848(target, a1, count, holder): the script property of the object func_08846E50(w) finds (w as in
+// func_08849848(target, race_parameter, count, holder): the script property of the object func_08846E50(w) finds (w as in
 // script_property): with count > 0, func_088D5A70(object, holder->+0's virtual slot 0x3C) and then
 // func_088D5A8C(object, func_088D5DA8(object)); otherwise func_08A85B1C(temp, func_088D5DF8(object)) goes to target.
-GT_FUNCTION(0x08849848u, MRaceParameter_entry_max, Word, (Game &game, u32 target, u32 a1, u32 count, Ptr<Object_08849848_3> holder)) {
+GT_FUNCTION(0x08849848u, MRaceParameter_entry_max, Word, (Game &game, u32 target, u32 race_parameter, u32 count, Ptr<Object_08849848_3> holder)) {
     const bool set = signed_of(count) > 0;
     GT_FRAME(0x30u);
     const u32 source = frame.at(set ? 8u : 4u);
-    func_08847008(game, source, a1);
+    func_08847008(game, source, race_parameter);
     const u32 value = word(game, source);
     if (value == 0u) gt_core_null_object_check(game);
     const u32 object = func_08846E50(game, value);

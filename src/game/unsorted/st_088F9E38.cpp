@@ -110,10 +110,10 @@ GT_FUNCTION(0x088FA58Cu, func_088FA58C, Word, (Game &game, Ptr<Object_088FA58C> 
     return result;
 }
 
-// The float at +0xC of 16-byte entry a1: in the table at +0x50 of the object at a0 + 4, else in the table at +0x5C of
+// The float at +0xC of 16-byte entry entry_index: in the table at +0x50 of the object at a0 + 4, else in the table at +0x5C of
 // the object at a0, else 0.
-GT_FUNCTION(0x088FAEFCu, func_088FAEFC, Float, (Game &game, Ptr<Object_08898918_1> self, u32 a1)) {
-    const u32 offset = a1 * 16u;
+GT_FUNCTION(0x088FAEFCu, func_088FAEFC, Float, (Game &game, Ptr<Object_08898918_1> self, u32 entry_index)) {
+    const u32 offset = entry_index * 16u;
     const Ptr<Object_08900DE8> second = self->f4;
     if (second != 0u) {
         return float_at(game, offset + second->f50 + 0xCu);

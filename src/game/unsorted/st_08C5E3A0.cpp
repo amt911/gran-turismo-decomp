@@ -25,10 +25,10 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08C5E3A0;
 
-// Constructor of the object at a0: vtable 0x08CDB7C0 at +0, the boolean flag (a1 != 0) at +4, and the base built by
+// Constructor of the object at a0: vtable 0x08CDB7C0 at +0, the boolean flag (raw_flag != 0) at +4, and the base built by
 // 0x08B5C230 at +8.
-GT_FUNCTION(0x08C5E3A0u, func_08C5E3A0, Word, (Game &game, Ptr<Object_08C5A97C> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08C5E3A0u, func_08C5E3A0, Word, (Game &game, Ptr<Object_08C5A97C> self, u32 raw_flag)) {
+    const u32 flag = raw_flag != 0u ? 1u : 0u;
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
     self->f4 = flag;
@@ -38,9 +38,9 @@ GT_FUNCTION(0x08C5E3A0u, func_08C5E3A0, Word, (Game &game, Ptr<Object_08C5A97C> 
     return member;
 }
 
-// The same constructor as 0x08C5E3A0: vtable 0x08CDB7C0 at +0, the boolean flag (a1 != 0) at +4, base 0x08B5C230 at +8.
-GT_FUNCTION(0x08C5E3F8u, func_08C5E3F8, Word, (Game &game, Ptr<Object_08C5A97C> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+// The same constructor as 0x08C5E3A0: vtable 0x08CDB7C0 at +0, the boolean flag (raw_flag != 0) at +4, base 0x08B5C230 at +8.
+GT_FUNCTION(0x08C5E3F8u, func_08C5E3F8, Word, (Game &game, Ptr<Object_08C5A97C> self, u32 raw_flag)) {
+    const u32 flag = raw_flag != 0u ? 1u : 0u;
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
     self->f4 = flag;

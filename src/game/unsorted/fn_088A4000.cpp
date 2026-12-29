@@ -28,25 +28,25 @@ namespace gt::game {
 using namespace structured;
 
 // func_088A403C(this): CarParameter::deep_copy(this + 0x8), then func_088A3FF0(this) (tail call).
-GT_FUNCTION(0x088A403Cu, func_088A403C, Void, (Game &game, Ptr<Object_088A3710> self, Ptr<Object_0881AFA0_1> a1)) {
+GT_FUNCTION(0x088A403Cu, func_088A403C, Void, (Game &game, Ptr<Object_088A3710> self, Ptr<Object_0881AFA0_1> source)) {
     {
         GT_FRAME(0x10u);
-        (void)CarParameter_deep_copy(game, address_of(self->f8), a1);
+        (void)CarParameter_deep_copy(game, address_of(self->f8), source);
     }
     func_088A3FF0(game, pointer_cast<Object_088A3654>(self));
 }
 
 // func_088A41CC(this) -> func_088A5F00(this + 8).
-GT_FUNCTION(0x088A41CCu, func_088A41CC, Word, (Game &game, Ptr<Object_088A41CC> holder, u32 a1)) {
+GT_FUNCTION(0x088A41CCu, func_088A41CC, Word, (Game &game, Ptr<Object_088A41CC> holder, u32 item)) {
     GT_FRAME(0x10u);
-    return func_088A5F00(game, address_of(holder->f8), a1);
+    return func_088A5F00(game, address_of(holder->f8), item);
 }
 
 // Stores the value at +0x2FC and passes on the member at +8.
 GT_FUNCTION(0x088A41E8u, func_088A41E8, Word, (Game &game, Ptr<Object_088A41E8> self, u32 color)) {
     self->f2FC = color;
-    const u32 next_a0 = self + 0x8u;
-    return CarParameter_set_color(game, next_a0, color);
+    const u32 car_parameter = self + 0x8u;
+    return CarParameter_set_color(game, car_parameter, color);
 }
 
 GT_FUNCTION(0x088A41F4u, func_088A41F4, Word, (Game &game, Ptr<Object_088A41F4> self)) {
@@ -145,7 +145,7 @@ GT_FUNCTION(0x088A4498u, func_088A4498, Void, (Game &game, Ptr<Object_088A3654> 
     func_088A3718(game, self);
 }
 
-GT_FUNCTION(0x088A4630u, func_088A4630, Void, (Game &, Ptr<Object_088A444C_1> a0)) {
+GT_FUNCTION(0x088A4630u, func_088A4630, Void, (Game &, Ptr<Object_088A444C_1> object)) {
 }
 
 // func_088A4630 with other constants:
@@ -553,9 +553,9 @@ GT_FUNCTION(0x088A5950u, CarParameter_set_team_id, Word, (Game &game, Ptr<Object
     return result;
 }
 
-GT_FUNCTION(0x088A5968u, CarParameter_set_race_class_id, Word, (Game &game, Ptr<Object_0881AFA0_1> self, u32 a1)) {
+GT_FUNCTION(0x088A5968u, CarParameter_set_race_class_id, Word, (Game &game, Ptr<Object_0881AFA0_1> self, u32 race_class_id)) {
     const Ptr<Object_088A5450> result = self->f0[0u].f0;
-    put8(game, result + 46u, static_cast<u8>(a1));
+    put8(game, result + 46u, static_cast<u8>(race_class_id));
     return result;
 }
 
@@ -638,10 +638,10 @@ GT_FUNCTION(0x088A5D30u, func_088A5D30, Word, (Game &game, Ptr<Object_088A5D30> 
     return result;
 }
 
-// 0x088A5D3C (self = object, a1 = a halfword): v0 = word(self); stores a1 (low 16 bits, bytes swapped) at its +0x4B8.
-GT_FUNCTION(0x088A5D3Cu, CarParameter_set_obtain_id, Word, (Game &game, Ptr<Object_088A5D3C> self, u32 a1)) {
+// 0x088A5D3C (self = object, obtain_id = a halfword): v0 = word(self); stores obtain_id (low 16 bits, bytes swapped) at its +0x4B8.
+GT_FUNCTION(0x088A5D3Cu, CarParameter_set_obtain_id, Word, (Game &game, Ptr<Object_088A5D3C> self, u32 obtain_id)) {
     const Ptr<Object_088A5D3C_result> holder = self->f0;
-    holder->f4B8 = static_cast<u16>(__builtin_bswap16(static_cast<u16>((a1 & 0xFFFFu))));
+    holder->f4B8 = static_cast<u16>(__builtin_bswap16(static_cast<u16>((obtain_id & 0xFFFFu))));
     return holder;
 }
 
@@ -721,11 +721,11 @@ GT_FUNCTION(0x088A627Cu, CarParameter_permanently_begin_info, Void, (Game &game,
     self->f0->f4CC = 1u;
 }
 
-// 0x088A6364 (a0 = a pointer to a holder, a1 = a byte): records the byte in the holder's current record (holder->8 signed
+// 0x088A6364 (a0 = a pointer to a holder, max_speed = a byte): records the byte in the holder's current record (holder->8 signed
 // byte index * 384) at +0x15A, then 0x0892ED70(record + 0x38) finishes. v0 = the index << 7 the original leaves.
-GT_FUNCTION(0x088A6364u, CarParameter_set_quicktune_maxspeed, Void, (Game &game, Ptr<Object_088A6364> self, u32 a1)) {
+GT_FUNCTION(0x088A6364u, CarParameter_set_quicktune_maxspeed, Void, (Game &game, Ptr<Object_088A6364> self, u32 max_speed)) {
     const Ptr<Object_088A6364_holder> holder = self->f0;
-    put8(game, holder + (static_cast<u32>(holder->f8) * 384u) + 0x15Au, a1);
+    put8(game, holder + (static_cast<u32>(holder->f8) * 384u) + 0x15Au, max_speed);
     const Ptr<Object_088A6364_holder> next = self->f0;
     const s32 next_index = next->f8;
     func_0892ED70(game, next + static_cast<u32>(next_index * 384) + 0x38u);
@@ -889,13 +889,13 @@ GT_FUNCTION(0x088A7A74u, func_088A7A74, Word, (Game &game, Ptr<Object_0881AFA0_1
 // func_088A7B3C(holder *out, const handle *source, bool pooled): out = a new 1240-byte race object (pooled:
 // func_08B2B3EC, func_088A73E4, vtable 0x08CC2BE8; else func_08B62344 / func_088A7310) with the shared
 // static 0x08D75F30 (vtable 0x08CC2C00), then func_088A5450(it, the source's object).
-GT_FUNCTION(0x088A7B3Cu, func_088A7B3C, Void, (Game &game, Ptr<Object_0881AFA0_1> out, Ptr<Object_08857B24_1> source, u32 a2)) {
+GT_FUNCTION(0x088A7B3Cu, func_088A7B3C, Void, (Game &game, Ptr<Object_0881AFA0_1> out, Ptr<Object_08857B24_1> source, u32 pooled)) {
     constexpr Ptr<u8> kGuard = pointer_cast<u8>(&g_08D75F28);
     constexpr u32 kStatic = &g_08D75F30;
     {
         GT_FRAME(0x20u);
         u32 object;
-        if ((a2 & 0xFFu) != 0u) {
+        if ((pooled & 0xFFu) != 0u) {
             object = func_08B2B3EC(game, 1240u);
             (void)func_088A73E4(game, object);
             Ptr<Object_088A5450>(object)->f0 = methods_08CC2BE8;

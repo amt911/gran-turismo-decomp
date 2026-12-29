@@ -60,10 +60,10 @@ using namespace st_08C1530C;
 
 // Calls the getter at self+0x14 on the member of *slot, then tail calls the setter at self+0x24 on the same member with the
 // getter's result and 0x08B8C590(source). Offsets at self+0x18 / self+0x28: bit 0 = virtual, the rest is the this adjustment.
-static u32 getter_then_setter_r518(Game &game, u32 a0, u32 a1, u32 a2) {
-    const u32 self = a0;
-    const u32 slot = a1;
-    const u32 source = a2;
+static u32 getter_then_setter_r518(Game &game, u32 accessor, u32 object_slot, u32 value_source) {
+    const u32 self = accessor;
+    const u32 slot = object_slot;
+    const u32 source = value_source;
     u32 object;
     u32 setter;
     {
@@ -99,12 +99,12 @@ GT_FUNCTION(0x08C1D8C4u, func_08C1D8C4, Word, (Game &game, Ptr<Object_08C1530C> 
     return getter_then_setter_r518(game, self, slot, source);
 }
 
-// Asks the object behind handle (a1) through its slot 0x30; a non-zero answer is the result. Otherwise 0x08A61DD4(handle,
+// Asks the object behind handle (object_handle) through its slot 0x30; a non-zero answer is the result. Otherwise 0x08A61DD4(handle,
 // self[2]) runs and a temporary holder is built, given to 0x08A61584(handle, &holder) and released.
-GT_FUNCTION(0x08C21548u, func_08C21548, Word, (Game &game, Ptr<Object_08A61998> value, Ptr<Object_08A61584> a1)) {
+GT_FUNCTION(0x08C21548u, func_08C21548, Word, (Game &game, Ptr<Object_08A61998> value, Ptr<Object_08A61584> object_handle)) {
     u32 result = 0u;
     const Ptr<Object_08A61998> self = value;
-    const Ptr<Object_08A61584> handle = a1;
+    const Ptr<Object_08A61584> handle = object_handle;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A61584_1, local_0, 0u);
     const u32 object = Ptr<Object_08C21548_given>(func_08A6158C(game, handle))->f0;
@@ -151,11 +151,11 @@ GT_FUNCTION(0x08C25A3Cu, func_08C25A3C, Word, (Game &game, Ptr<Object_08C25A3C> 
     return call_address(game, setter, {object, value}).v0;
 }
 
-// Lower-bound search of key (a1) in the tree of self (root at +8, end node self+4; node: +8 left, +0xC right, +0x10 value),
+// Lower-bound search of key (search_key) in the tree of self (root at +8, end node self+4; node: +8 left, +0xC right, +0x10 value),
 // ordered by the predicate. Returns the node found, or the end node when there is none or key orders before it.
-GT_FUNCTION(0x08C29370u, func_08C29370, Word, (Game &game, Ptr<Object_08C28648> value, u32 a1)) {
+GT_FUNCTION(0x08C29370u, func_08C29370, Word, (Game &game, Ptr<Object_08C28648> value, u32 search_key)) {
     const Ptr<Object_08C28648> self = value;
-    const u32 key = a1;
+    const u32 key = search_key;
     GT_FRAME(0x50u);
     const Ptr<Object_08C28648_1> end = address_of(self->f4);
     Ptr<Object_08C28648_1> best = end;

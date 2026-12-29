@@ -18,18 +18,18 @@ namespace gt::game {
 
 using namespace structured;
 
-// Ors a1 into the flags at +0xC of the base at a0 plus the vtable offset -0xC; returns a0.
-GT_FUNCTION(0x08C70034u, func_08C70034, Word, (Game &game, Ptr<Object_08C70034> self, u32 a1)) {
+// Ors added_flags into the flags at +0xC of the base at a0 plus the vtable offset -0xC; returns a0.
+GT_FUNCTION(0x08C70034u, func_08C70034, Word, (Game &game, Ptr<Object_08C70034> self, u32 added_flags)) {
     const u32 table = self->f0;
     const Ptr<Object_08C70034_base> base = self + word(game, table + 0xFFFFFFF4u);
-    const u32 flags = base->fC | a1;
+    const u32 flags = base->fC | added_flags;
     base->fC = flags;
     return self;
 }
 
 // func_08C557A8 with other constants:
-GT_FUNCTION(0x08C70054u, func_08C70054, Word, (Game &game, Ptr<u32> self, u32 a1)) {
-    const u32 mask = ~a1;
+GT_FUNCTION(0x08C70054u, func_08C70054, Word, (Game &game, Ptr<u32> self, u32 bits)) {
+    const u32 mask = ~bits;
     const Ptr<Object_08C70054_base> base = self + word(game, *self - 0xCu);
     const u32 state = base->fC & mask;
     base->fC = state;
@@ -72,9 +72,9 @@ GT_FUNCTION(0x08C709B8u, func_08C709B8, Void, (Game &game, Ptr<Object_08C6FF80> 
     self->f0 = methods_08CDBD94;
     const u32 value = methods_08CDB088;
     const Ptr<Object_08C6FF80> answer = self;
-    const Ptr<Object_08B6534C> next_a0 = address_of(self->f4);
+    const Ptr<Object_08B6534C> subobject = address_of(self->f4);
     answer->f4.f0 = value;
-    func_08B6543C(game, next_a0);
+    func_08B6543C(game, subobject);
 }
 
 GT_FUNCTION(0x08C709DCu, func_08C709DC, Void, (Game &game, Ptr<Object_08C709A4> self)) {
@@ -175,8 +175,8 @@ GT_FUNCTION(0x08C70D24u, func_08C70D24, Word, (Game &game, u32 self, u32 value))
 }
 
 // Picks the unsigned or signed form of a short by the stream base flags and formats it.
-GT_FUNCTION(0x08C70D2Cu, func_08C70D2C, Word, (Game &game, Ptr<Object_08C70D2C> stream, u32 a1)) {
-    const u32 wide = static_cast<u32>(static_cast<s32>(static_cast<s16>(a1)));
+GT_FUNCTION(0x08C70D2Cu, func_08C70D2C, Word, (Game &game, Ptr<Object_08C70D2C> stream, u32 number)) {
+    const u32 wide = static_cast<u32>(static_cast<s32>(static_cast<s16>(number)));
     const u32 vtable = stream->f0;
     const Ptr<Object_08C70D2C_base> base = stream + word(game, vtable - 0xCu);
     const u32 flags = base->fC;
@@ -185,8 +185,8 @@ GT_FUNCTION(0x08C70D2Cu, func_08C70D2C, Word, (Game &game, Ptr<Object_08C70D2C> 
     return func_08C70A50(game, pointer_cast<Object_08C70A50>(stream), as_unsigned ? (wide & 0xFFFFu) : wide);
 }
 
-GT_FUNCTION(0x08C70FD8u, func_08C70FD8, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08C70D64(game, a0, a1);
+GT_FUNCTION(0x08C70FD8u, func_08C70FD8, Word, (Game &game, u32 base, u32 offset)) {
+    return func_08C70D64(game, base, offset);
 }
 
 GT_FUNCTION(0x08C70FE0u, func_08C70FE0, Word, (Game &game, u32 a0, u32 a1)) {
@@ -480,9 +480,9 @@ GT_FUNCTION(0x08C72DCCu, func_08C72DCC, Word, (Game &game, Ptr<Object_08C72DCC> 
     return self->fC;
 }
 
-// Adds a1 to the field at +8.
-GT_FUNCTION(0x08C72DD4u, func_08C72DD4, Word, (Game &game, Ptr<Object_08C72DD4> object, u32 a1)) {
-    const u32 value = object->f8 + a1;
+// Adds amount to the field at +8.
+GT_FUNCTION(0x08C72DD4u, func_08C72DD4, Word, (Game &game, Ptr<Object_08C72DD4> object, u32 amount)) {
+    const u32 value = object->f8 + amount;
     object->f8 = value;
     return value;
 }
@@ -506,9 +506,9 @@ GT_FUNCTION(0x08C72E08u, func_08C72E08, Word, (Game &game, Ptr<Object_08C72E08> 
     return self->f14;
 }
 
-// Adds a1 to the word at self+0x14; returns the sum.
-GT_FUNCTION(0x08C72E10u, func_08C72E10, Word, (Game &game, Ptr<Object_08C72E10> self, u32 a1)) {
-    const u32 sum = self->f14 + a1;
+// Adds amount to the word at self+0x14; returns the sum.
+GT_FUNCTION(0x08C72E10u, func_08C72E10, Word, (Game &game, Ptr<Object_08C72E10> self, u32 amount)) {
+    const u32 sum = self->f14 + amount;
     self->f14 = sum;
     return sum;
 }
@@ -555,10 +555,10 @@ GT_FUNCTION(0x08C72EA4u, func_08C72EA4, Word, (Game &game, Ptr<Object_08C72EA4> 
 }
 
 // Initialises three fields.
-GT_FUNCTION(0x08C72EACu, func_08C72EAC, Void, (Game &game, Ptr<Object_08C72EAC> object, u32 a1, u32 value)) {
+GT_FUNCTION(0x08C72EACu, func_08C72EAC, Void, (Game &game, Ptr<Object_08C72EAC> object, u32 start_value, u32 value)) {
     object->f18 = value;
-    object->f10 = a1;
-    object->f14 = a1;
+    object->f10 = start_value;
+    object->f14 = start_value;
 }
 
 GT_FUNCTION(0x08C72EBCu, func_08C72EBC, Void, (Game &)) {
@@ -665,10 +665,10 @@ GT_FUNCTION(0x08C730E4u, func_08C730E4, Word, (Game &game, Ptr<Object_08C730E4> 
 }
 
 // Writes one byte to a buffered stream, or calls the virtual overflow when full.
-GT_FUNCTION(0x08C7311Cu, func_08C7311C, Word, (Game &game, Ptr<Object_08C7311C> self, u32 a1)) {
+GT_FUNCTION(0x08C7311Cu, func_08C7311C, Word, (Game &game, Ptr<Object_08C7311C> self, u32 input_byte)) {
     const Ptr<Object_08C7311C_at_> at = self->f14;
     const u32 end = self->f18;
-    const u32 character = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
+    const u32 character = static_cast<u32>(static_cast<s32>(static_cast<s8>(input_byte)));
     if (at < end) {
         at->f0 = static_cast<u8>(character);
         const Ptr<Object_08C7311C_at_> next = self->f14 + 1u;
@@ -735,10 +735,10 @@ GT_FUNCTION(0x08C734E4u, func_08C734E4, Word, (Game &game, Ptr<Object_08C734E4> 
     return self->f0 + static_cast<std::uint32_t>(-12);
 }
 
-// The first word plus a1.
-GT_FUNCTION(0x08C734F0u, func_08C734F0, Word, (Game &game, Ptr<Object_08C734F0> self, u32 a1)) {
+// The first word plus offset.
+GT_FUNCTION(0x08C734F0u, func_08C734F0, Word, (Game &game, Ptr<Object_08C734F0> self, u32 offset)) {
     const u32 base = self->f0;
-    return base + a1;
+    return base + offset;
 }
 
 GT_FUNCTION(0x08C734FCu, func_08C734FC, Word, (Game &game, Ptr<Object_08C734FC> self)) {
@@ -762,9 +762,9 @@ GT_FUNCTION(0x08C73524u, func_08C73524, Word, (Game &game, Ptr<Object_08C73524> 
 }
 
 // Characters left after the position, at most the count asked for.
-GT_FUNCTION(0x08C73564u, func_08C73564, Word, (Game &game, Ptr<Object_08C73564> self, u32 a1, u32 wanted)) {
+GT_FUNCTION(0x08C73564u, func_08C73564, Word, (Game &game, Ptr<Object_08C73564> self, u32 position, u32 wanted)) {
     const u32 data = self->f0;
-    const u32 left = word(game, data - 0xCu) - a1;
+    const u32 left = word(game, data - 0xCu) - position;
     const bool shorter = wanted < left;
     return shorter ? wanted : left;
 }

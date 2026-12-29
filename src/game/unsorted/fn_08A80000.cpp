@@ -28,18 +28,18 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08A80214u, func_08A80214, Void, (Game &game, Ptr<u32> self, u32 a1)) {
+GT_FUNCTION(0x08A80214u, func_08A80214, Void, (Game &game, Ptr<u32> self, u32 holder)) {
     GT_FRAME(0x10u);
-    func_08A5D5A0(game, pointer_cast<Object_08A5D544>(self), a1);
+    func_08A5D5A0(game, pointer_cast<Object_08A5D544>(self), holder);
     *self = methods_08CD4120;
 }
 
 // --- constructors that only store the vtable (a0 = this) ----------------------------------------------------------
-// 0x08A80244: 0x08A5D5A0(this, a1), vtable 0x08CD4120.
-GT_FUNCTION(0x08A80244u, func_08A80244, Word, (Game &game, Ptr<u32> self, u32 a1)) {
+// 0x08A80244: 0x08A5D5A0(this, base_argument), vtable 0x08CD4120.
+GT_FUNCTION(0x08A80244u, func_08A80244, Word, (Game &game, Ptr<u32> self, u32 base_argument)) {
     {
         GT_FRAME(0x10u);
-        func_08A5D5A0(game, pointer_cast<Object_08A5D544>(self), a1);
+        func_08A5D5A0(game, pointer_cast<Object_08A5D544>(self), base_argument);
         *self = methods_08CD4120;
         return methods_08CD4120;
     }
@@ -326,10 +326,10 @@ GT_FUNCTION(0x08A80F08u, func_08A80F08, Word, (Game &game)) {
     return ((data_08D074AC) & 0xFFFF0000u);
 }
 
-// Forwards a2 as the fourth argument with a constant object.
-GT_FUNCTION(0x08A80F14u, func_08A80F14, Word, (Game &game, u32 out, u32, u32 a2)) {
+// Forwards forwarded_argument as the fourth argument with a constant object.
+GT_FUNCTION(0x08A80F14u, func_08A80F14, Word, (Game &game, u32 out, u32, u32 forwarded_argument)) {
     static_cast<void>(game.rt);
-    return func_08A7858C(game, out, table_08CF6FA8, 0x2u, a2);
+    return func_08A7858C(game, out, table_08CF6FA8, 0x2u, forwarded_argument);
 }
 
 GT_FUNCTION(0x08A80F28u, func_08A80F28, Word, (Game &game, u32 phase, u32 priority)) {
@@ -512,8 +512,8 @@ GT_FUNCTION(0x08A81508u, func_08A81508, Word, (Game &game, u32 out)) {
 }
 
 // func_08A81548(_, a, n, holder *value): with n == 1, the object func_08A810F4 gives takes the value at +0x2C.
-GT_FUNCTION(0x08A81548u, func_08A81548, Void, (Game &game, u32, u32 source, u32 a2, Ptr<Object_08A81548_3> value)) {
-    if (a2 != 1u) return;
+GT_FUNCTION(0x08A81548u, func_08A81548, Void, (Game &game, u32, u32 source, u32 argument_count, Ptr<Object_08A81548_3> value)) {
+    if (argument_count != 1u) return;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     (void)func_08A810F4(game, &local_0, source);
@@ -720,8 +720,8 @@ GT_FUNCTION(0x08A81F34u, adhoc_init_27E3E4_clear, Word, (Game &game, u32, u32 so
 
 // func_08A82170(holder *out, a, n, x): with n == 1, out = func_08A8207C of the object func_08A810F4 gives
 // and x.
-GT_FUNCTION(0x08A82170u, adhoc_init_27E3E4_find, Void, (Game &game, u32 out, u32 source, u32 a2, u32 x)) {
-    if (a2 != 1u) return;
+GT_FUNCTION(0x08A82170u, adhoc_init_27E3E4_find, Void, (Game &game, u32 out, u32 source, u32 argument_count, u32 x)) {
+    if (argument_count != 1u) return;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

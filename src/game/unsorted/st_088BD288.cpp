@@ -107,7 +107,7 @@ GT_FUNCTION(0x088BD288u, func_088BD288, Float,
         if (combined < float_of(0x3DCCCCCDu)) combined = float_of(0x3DCCCCCDu);
         factor = psp_mul(factor, combined);
     }
-    float f2 = geometry->f48;
+    float geometry_offset = geometry->f48;
     const float g1 = geometry->f44;
     const float g0 = psp_mul(b, g1);
     const float g2 = psp_mul(a, g1);
@@ -115,9 +115,9 @@ GT_FUNCTION(0x088BD288u, func_088BD288, Float,
     const float h1 = psp_mul(a, g2);
     const float i0 = h0 + 1.0f;
     const float i1 = h1 + 1.0f;
-    if (holder->f28 == 1u) f2 = 0.0f;
-    const float sum1 = f2 + i0;
-    const float sum2 = f2 + i1;
+    if (holder->f28 == 1u) geometry_offset = 0.0f;
+    const float sum1 = geometry_offset + i0;
+    const float sum2 = geometry_offset + i1;
     float speed = psp_mul(factor, float_of(0x411CCCCDu));
     float ceiling = spec->f13AC;
     speed = psp_mul(speed, sum2 + sum1);

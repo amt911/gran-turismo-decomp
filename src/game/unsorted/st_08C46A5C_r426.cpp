@@ -41,9 +41,9 @@ GT_FUNCTION(0x08C471ACu, func_08C471AC, Word, (Game &game, Ptr<Object_08C471AC> 
 
 // Finds the string `*key_ref` in the tree of the map (header at map+4, root at map+8; node string at +0x10, children at +8 and
 // +0xC). Returns the node with that string or the last one not below it; the header when the key is below it or there is none.
-GT_FUNCTION(0x08C4E950u, func_08C4E950, Word, (Game &game, Ptr<Object_08C4E950> value, Ptr<Object_08C4E950_1> a1)) {
+GT_FUNCTION(0x08C4E950u, func_08C4E950, Word, (Game &game, Ptr<Object_08C4E950> value, Ptr<Object_08C4E950_1> key_pointer)) {
     const Ptr<Object_08C4E950> map = value;
-    const Ptr<Object_08C4E950_1> key_ref = a1;
+    const Ptr<Object_08C4E950_1> key_ref = key_pointer;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

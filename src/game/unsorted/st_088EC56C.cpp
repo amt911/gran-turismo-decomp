@@ -109,11 +109,11 @@ static u32 construct_041(Game &game, u32 self) {
 
 // When the object (a2) has a word at +0xB4, hands 0x088EDD5C a request built on the stack and, if the object's source
 // (+0x538, virtual +0xA0) then answers non-zero, calls 0x088EE154(object, a0).
-GT_FUNCTION(0x088EC56Cu, func_088EC56C, Word, (Game &game, u32 caller, u32 a1, Ptr<Object_088EC56C_2> object)) {
+GT_FUNCTION(0x088EC56Cu, func_088EC56C, Word, (Game &game, u32 caller, u32 lookup_key, Ptr<Object_088EC56C_2> object)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
     const u32 source = object->f538;
-    const Ptr<Object_088EC56C_found> found = call_virtual(game, source, 0x74u, {source, a1}).v0;
+    const Ptr<Object_088EC56C_found> found = call_virtual(game, source, 0x74u, {source, lookup_key}).v0;
     const u32 enabled = object->fB4;
     if (enabled == 0u) {
         return enabled;

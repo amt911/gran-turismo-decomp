@@ -104,8 +104,8 @@ GT_FUNCTION(0x08AA191Cu, func_08AA191C, Void, (Game &game, u32 object, Ptr<u8> o
 }
 
 // Stores the 16-bit `value` big-endian in a frame buffer and passes it to the object's virtual slot 0x10C with length 2.
-GT_FUNCTION(0x08AA19DCu, func_08AA19DC, Void, (Game &game, u32 self, u32 a1)) {
-    const s32 value = static_cast<s16>(a1);
+GT_FUNCTION(0x08AA19DCu, func_08AA19DC, Void, (Game &game, u32 self, u32 raw_value)) {
+    const s32 value = static_cast<s16>(raw_value);
     GT_FRAME(0x20u);
     for (u32 i = 0u; i < 2u; ++i) put8(game, frame.at(i), static_cast<u32>(value >> (8 - 8 * static_cast<s32>(i))));
     call_virtual(game, self, 0x10Cu, {self, frame.at(0u), 2u});

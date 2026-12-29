@@ -78,27 +78,27 @@ GT_FUNCTION(0x08C74850u, func_08C74850, Word, (Game &game, Ptr<u32> out, u32)) {
     return result;
 }
 
-// Stores in *a0 the result of 0x08C7488C(a1, a2, a3).
-GT_FUNCTION(0x08C74968u, func_08C74968, Word, (Game &game, Ptr<u32> out, Ptr<u8> a1, u32 a2, u32)) {
+// Stores in *a0 the result of 0x08C7488C(begin, end, a3).
+GT_FUNCTION(0x08C74968u, func_08C74968, Word, (Game &game, Ptr<u32> out, Ptr<u8> begin, u32 end, u32)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    *out = (result = func_08C7488C(game, a1, a2));
+    *out = (result = func_08C7488C(game, begin, end));
     return result;
 }
 
-// Stores in *a0 the result of 0x08C7488C(a1, a1 + a2, a3): a1 is a start, a2 a length.
-GT_FUNCTION(0x08C7499Cu, func_08C7499C, Word, (Game &game, Ptr<u32> out, Ptr<u8> first, u32 a2, u32)) {
+// Stores in *a0 the result of 0x08C7488C(a1, a1 + length, a3): a1 is a start, length a length.
+GT_FUNCTION(0x08C7499Cu, func_08C7499C, Word, (Game &game, Ptr<u32> out, Ptr<u8> first, u32 length, u32)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    *out = (result = func_08C7488C(game, first, a2 + first));
+    *out = (result = func_08C7488C(game, first, length + first));
     return result;
 }
 
-// Stores in *a0 the result of 0x08C7488C(a1, a1 + a2, a3): a1 is a start, a2 a length.
-GT_FUNCTION(0x08C749D0u, func_08C749D0, Word, (Game &game, Ptr<u32> out, Ptr<u8> first, u32 a2, u32)) {
+// Stores in *a0 the result of 0x08C7488C(a1, a1 + length, a3): a1 is a start, length a length.
+GT_FUNCTION(0x08C749D0u, func_08C749D0, Word, (Game &game, Ptr<u32> out, Ptr<u8> first, u32 length, u32)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    *out = (result = func_08C7488C(game, first, a2 + first));
+    *out = (result = func_08C7488C(game, first, length + first));
     return result;
 }
 

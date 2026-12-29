@@ -73,12 +73,12 @@ GT_FUNCTION(0x08B0A13Cu, func_08B0A13C, Word, (Game &game, Ptr<Object_08B0A13C> 
 
 // (self, a1, key): resolves the key (word at 0x08CE0A24 when key is 0) through 0x08B0A458(self, key); 1 for key 1, and
 // for key 5 a record from self's fields is handed to the resolved object's virtual +0x10, whose non-zero answer gives 1.
-GT_FUNCTION(0x08B0A52Cu, func_08B0A52C, Word, (Game &game, Ptr<Object_08B0980C> a0, Ptr<Object_08B0A52C_1> self, u32 key_argument)) {
+GT_FUNCTION(0x08B0A52Cu, func_08B0A52C, Word, (Game &game, Ptr<Object_08B0980C> resolver, Ptr<Object_08B0A52C_1> self, u32 key_argument)) {
     const u32 key = key_argument != 0u ? key_argument : g_08CE0A24;
     u32 answer = 0u;
     {
         GT_FRAME(0x30u);
-        const Ptr<Object_08B08450> object = func_08B0A458(game, a0, key);
+        const Ptr<Object_08B08450> object = func_08B0A458(game, resolver, key);
         if (object != 0u) {
             if (key == 1u) {
                 answer = 1u;

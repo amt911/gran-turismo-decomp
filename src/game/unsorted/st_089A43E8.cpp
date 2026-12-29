@@ -73,13 +73,13 @@ static u32 locked_field_065(Game &game, u32 object, u32 offset) {
 
 // When a2 > 0: asks the item held at *a3 (virtual +0xC) for a string, looks it up with the object 0x089A354C gives,
 // wraps the answer in a new bool object and stores that in the holder a0.
-GT_FUNCTION(0x089A43E8u, MRootWindow_existGpbBinary, Void, (Game &game, u32 owner, Ptr<Object_0880B184_2> a1, u32 count, Ptr<Object_089A43E8_3> holder)) {
+GT_FUNCTION(0x089A43E8u, MRootWindow_existGpbBinary, Void, (Game &game, u32 owner, Ptr<Object_0880B184_2> receiver, u32 count, Ptr<Object_089A43E8_3> holder)) {
     GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(Object_089A32C4_1, text, 4u);
     GT_LOCAL(u32, source, 8u);
     GT_LOCAL(u32, result, 0xCu);
-    func_089A354C(game, address_of(source), a1);
+    func_089A354C(game, address_of(source), receiver);
     const Ptr<Object_0880BEB0_1> unit = source;
     if (unit == 0u) gt_core_null_object_check(game);
     const u32 item = holder->f0;

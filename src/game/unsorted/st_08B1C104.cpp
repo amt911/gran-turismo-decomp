@@ -30,10 +30,10 @@ GT_FUNCTION(0x08B1C104u, func_08B1C104, Word, (Game &game, Ptr<Object_08B1BE30> 
     return 1u;
 }
 
-// Calls 0x08B1BE38 on a1, then 0x08B1C140(self, first_result); returns first_result when the second is nonzero, else -1.
-GT_FUNCTION(0x08B1C158u, func_08B1C158, Word, (Game &game, Ptr<u32> self, Ptr<Object_08B1BE38> a1)) {
+// Calls 0x08B1BE38 on key, then 0x08B1C140(self, first_result); returns first_result when the second is nonzero, else -1.
+GT_FUNCTION(0x08B1C158u, func_08B1C158, Word, (Game &game, Ptr<u32> self, Ptr<Object_08B1BE38> key)) {
     GT_FRAME(0x10u);
-    const u32 first_result = func_08B1BE38(game, a1);
+    const u32 first_result = func_08B1BE38(game, key);
     const u32 second = func_08B1C140(game, self, first_result);
     return second != 0u ? first_result : 0xFFFFFFFFu;
 }

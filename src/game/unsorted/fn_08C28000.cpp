@@ -319,14 +319,14 @@ GT_FUNCTION(0x08C29C24u, func_08C29C24, DoubleWord, (Game &game, Ptr<Object_08C2
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08C29C6Cu, func_08C29C6C, Word, (Game &game, u32 a0, Ptr<Object_08C29C6C_1> object)) {
-    const u32 member = a0 + 0x18u;
+GT_FUNCTION(0x08C29C6Cu, func_08C29C6C, Word, (Game &game, u32 owner, Ptr<Object_08C29C6C_1> object)) {
+    const u32 member = owner + 0x18u;
     if (member == object) return member;
     return gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x08C29C88u, func_08C29C88, Word, (Game &game, u32 a0, Ptr<Object_08C29C88_1> object)) {
-    const u32 member = a0 + 0x1Cu;
+GT_FUNCTION(0x08C29C88u, func_08C29C88, Word, (Game &game, u32 owner, Ptr<Object_08C29C88_1> object)) {
+    const u32 member = owner + 0x1Cu;
     if (member == object) return member;
     return gt_core_holder_reset(game, member, object->f0);
 }
@@ -434,7 +434,7 @@ GT_FUNCTION(0x08C2A444u, func_08C2A444, Word, (Game &game, Ptr<Object_08808D54> 
     return gt_core_holder_destroy(game, &holder.f0);
 }
 
-GT_FUNCTION(0x08C2A53Cu, func_08C2A53C, Word, (Game &game, Ptr<Object_08808D54> target, u32 a1, Ptr<Object_08C2A53C_2> source)) {
+GT_FUNCTION(0x08C2A53Cu, func_08C2A53C, Word, (Game &game, Ptr<Object_08808D54> target, u32 table, Ptr<Object_08C2A53C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C2A444_2, local_0, 0u);
     GT_LOCAL(Object_08C2A444_3, local_8, 8u);
@@ -446,7 +446,7 @@ GT_FUNCTION(0x08C2A53Cu, func_08C2A53C, Word, (Game &game, Ptr<Object_08808D54> 
     local_8.f0 = arg_lo;
     local_0.f0 = static_lo;
     local_0.f4 = static_hi;
-    return func_08C2A444(game, target, a1, &local_0, &local_8);
+    return func_08C2A444(game, target, table, &local_0, &local_8);
 }
 
 GT_FUNCTION(0x08C2A584u, func_08C2A584, Word, (Game &game, Ptr<Object_08C2A2F0> self)) {
@@ -488,7 +488,7 @@ GT_FUNCTION(0x08C2A6B8u, func_08C2A6B8, Void, (Game &game, Ptr<u32> self)) {
 }
 
 // func_XXXXXXXX (pair call A): the pair at STATIC and the pair a2 points to are copied to the stack and CALLEE gets pointers to both.
-GT_FUNCTION(0x08C2A7B8u, func_08C2A7B8, Void, (Game &game, Ptr<Object_08808D54> holder, Ptr<Object_08C2A6F4_1> a1, Ptr<Object_08C2A7B8_2> source)) {
+GT_FUNCTION(0x08C2A7B8u, func_08C2A7B8, Void, (Game &game, Ptr<Object_08808D54> holder, Ptr<Object_08C2A6F4_1> name, Ptr<Object_08C2A7B8_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     const u32 arg_hi = source->f4;
@@ -499,7 +499,7 @@ GT_FUNCTION(0x08C2A7B8u, func_08C2A7B8, Void, (Game &game, Ptr<Object_08808D54> 
     put(game, frame.at(8u), arg_lo);
     local_0[0] = static_lo;
     local_0[1] = static_hi;
-    func_08C2A6F4(game, holder, a1, address_of(local_0[0]), frame.at(8u));
+    func_08C2A6F4(game, holder, name, address_of(local_0[0]), frame.at(8u));
 }
 
 GT_FUNCTION(0x08C2A800u, func_08C2A800, Word, (Game &)) {
@@ -587,16 +587,16 @@ GT_FUNCTION(0x08C2AED8u, func_08C2AED8, Word, (Game &game, u32 source, u32 last,
     return destination;
 }
 
-// 0x08C2AFBC: the lower bound of the key at *a1 in the tree at a0 (see tree_lower_bound); v0 = the node, or a0+4.
-// Looks up the key at *a1 in the tree at a0+8 (nodes: left +8, right +0xC, key +0x10): the lower-bound node when its key equals it,
+// 0x08C2AFBC: the lower bound of the key at *wanted_key in the tree at a0 (see tree_lower_bound); v0 = the node, or a0+4.
+// Looks up the key at *wanted_key in the tree at a0+8 (nodes: left +8, right +0xC, key +0x10): the lower-bound node when its key equals it,
 // else the header a0+4 (the end).
-GT_FUNCTION(0x08C2AFBCu, func_08C2AFBC, Word, (Game &game, Ptr<Object_08C2AFBC> header, Ptr<u32> a1)) {
+GT_FUNCTION(0x08C2AFBCu, func_08C2AFBC, Word, (Game &game, Ptr<Object_08C2AFBC> header, Ptr<u32> wanted_key)) {
     const Ptr<Object_08C2AFBC_best> end = address_of(header->f4);
     Ptr<Object_08C2AFBC_best> best = end;
     Ptr<Object_08C2AFBC_best> node = header->f4.f4;
     Ptr<Object_0897783C_object> key = 0u;
     if (node != 0u) {
-        key = *a1;
+        key = *wanted_key;
         while (node != 0u) {
             if (node->f10 < key) {
                 node = node->fC;
@@ -633,13 +633,13 @@ GT_FUNCTION(0x08C2B010u, func_08C2B010, Word, (Game &game, Ptr<Object_08C2B010> 
     return found ? best : end;
 }
 
-// 0x08C2B064: unsigned binary-tree lookup: walks the tree at self+8 comparing the node key at +0x10 with [a1];
+// 0x08C2B064: unsigned binary-tree lookup: walks the tree at self+8 comparing the node key at +0x10 with [wanted_key];
 // v0 = the last node it moved left from, or 0 when the tree is empty.
-GT_FUNCTION(0x08C2B064u, func_08C2B064, Word, (Game &game, Ptr<Object_08C2B064> self, Ptr<u32> a1)) {
+GT_FUNCTION(0x08C2B064u, func_08C2B064, Word, (Game &game, Ptr<Object_08C2B064> self, Ptr<u32> wanted_key)) {
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->f4.f4.f0);
     Ptr<Object_08B5F174> result = address_of(self->f4);
     if (node != 0u) {
-        const Ptr<Object_08838DA8_1> key = *a1;
+        const Ptr<Object_08838DA8_1> key = *wanted_key;
         for (;;) {
             if (node->f10.f0 < key) {
                 node = node->fC.f0;

@@ -210,9 +210,9 @@ GT_FUNCTION(0x08BE43E4u, func_08BE43E4, Void, (Game &game, Ptr<Object_08BE43E4> 
     func_08B8E380(game, pair + 4u, object, object, 1u);
 }
 
-// Assigns the source (a1) to the member at a0+0x100 (0x089641C4, then the word at +0x10), unless it is that member.
-GT_FUNCTION(0x08BE571Cu, func_08BE571C, Void, (Game &game, Ptr<Object_0897E2E0> a0, Ptr<Object_08BE571C_1> source)) {
-    const Ptr<Object_08BE571C_member> member = a0 + 0x100u;
+// Assigns the source (a1) to the member at owner+0x100 (0x089641C4, then the word at +0x10), unless it is that member.
+GT_FUNCTION(0x08BE571Cu, func_08BE571C, Void, (Game &game, Ptr<Object_0897E2E0> owner, Ptr<Object_08BE571C_1> source)) {
+    const Ptr<Object_08BE571C_member> member = owner + 0x100u;
     GT_FRAME(0x10u);
     if (source == member) return;
     func_089641C4(game, member, source);

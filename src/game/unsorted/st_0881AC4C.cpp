@@ -135,8 +135,8 @@ GT_FUNCTION(0x0881EE14u, MCarCollection_updateParamForFavorite, Void, (Game &gam
 }
 
 // Forwards its two arguments to 0x0881F5CC with two zeros after them.
-GT_FUNCTION(0x0881FAECu, func_0881FAEC, Word, (Game &game, Ptr<Object_0881F5CC> table, u32 a1)) {
-    return func_0881F5CC(game, table, a1, 0u, 0u);
+GT_FUNCTION(0x0881FAECu, func_0881FAEC, Word, (Game &game, Ptr<Object_0881F5CC> table, u32 result)) {
+    return func_0881F5CC(game, table, result, 0u, 0u);
 }
 
 // Forwards to 0x088209A0 with (1, 0xFFFF).

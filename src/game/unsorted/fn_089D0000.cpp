@@ -45,11 +45,11 @@ GT_FUNCTION(0x089D027Cu, func_089D027C, Void, (Game &game, Ptr<Object_0896E9F4_1
 // 0x089D02B8 (a0 = the key, a2 = the mode, a3 = the record): only mode 1 does anything: 0x089CD62C(sp) gives a key
 // (asserted at 0x08CA69B8), the record at *a3 (asserted at 0x08CA697C) answers its virtual at +0x3C, and
 // 0x089D027C(key, answer) runs; then sp is destroyed. Every other mode returns without touching anything.
-GT_FUNCTION(0x089D02B8u, MListBox_setItemCount, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_089D02B8_3> source)) {
+GT_FUNCTION(0x089D02B8u, MListBox_setItemCount, Word, (Game &game, u32, u32 key_source, u32 mode, Ptr<Object_089D02B8_3> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode != 1u) return 1u;
-    func_089CD62C(game, address_of(local_0), a1);
+    func_089CD62C(game, address_of(local_0), key_source);
     const Ptr<Object_0896E9F4_1> key = local_0;
     if (key == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089D02B8_record> record = source->f0;
@@ -393,20 +393,20 @@ GT_FUNCTION(0x089D291Cu, func_089D291C, Void, (Game &game, Ptr<Object_0896E9F4_1
     gt_core_holder_destroy(game, &map.f0);
 }
 
-GT_FUNCTION(0x089D2EA8u, func_089D2EA8, Void, (Game &game, u32 a0, Ptr<Object_089D2EA8_1> object)) {
-    const u32 member = a0 + 0x17Cu;
+GT_FUNCTION(0x089D2EA8u, func_089D2EA8, Void, (Game &game, u32 owner, Ptr<Object_089D2EA8_1> object)) {
+    const u32 member = owner + 0x17Cu;
     if (member == object) return;
     gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x089D2FB0u, func_089D2FB0, Void, (Game &game, u32 a0, Ptr<Object_089D2FB0_1> object)) {
-    const u32 member = a0 + 0x180u;
+GT_FUNCTION(0x089D2FB0u, func_089D2FB0, Void, (Game &game, u32 owner, Ptr<Object_089D2FB0_1> object)) {
+    const u32 member = owner + 0x180u;
     if (member == object) return;
     gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x089D30B8u, func_089D30B8, Void, (Game &game, u32 a0, Ptr<Object_089D30B8_1> object)) {
-    const u32 member = a0 + 0x184u;
+GT_FUNCTION(0x089D30B8u, func_089D30B8, Void, (Game &game, u32 owner, Ptr<Object_089D30B8_1> object)) {
+    const u32 member = owner + 0x184u;
     if (member == object) return;
     gt_core_holder_reset(game, member, object->f0);
 }

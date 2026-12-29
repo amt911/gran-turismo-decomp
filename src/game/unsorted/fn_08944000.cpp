@@ -183,16 +183,16 @@ GT_FUNCTION(0x08945628u, func_08945628, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08945630u, func_08945630, Word, (Game &game, Ptr<Object_08945630> control)) {
-    const float kept_f1 = control->f20;
-    const float kept_f0 = 0.0f;
-    return kept_f1 == kept_f0 ? 0u : 1u;
+    const float control_value = control->f20;
+    const float zero = 0.0f;
+    return control_value == zero ? 0u : 1u;
 }
 
 // func_08945654(this): +0x570 = the float at +0x534, +0x574 = 0.
 GT_FUNCTION(0x08945654u, func_08945654, Void, (Game &game, Ptr<CarState> constants)) {
-    const float kept_f0 = constants->f534;
+    const float reset_value = constants->f534;
     constants->f574 = 0.0f;
-    constants->f570 = kept_f0;
+    constants->f570 = reset_value;
 }
 
 GT_FUNCTION(0x08945DB0u, func_08945DB0, Void, (Game &game, Ptr<Car> car)) {
@@ -259,8 +259,8 @@ GT_FUNCTION(0x08945EF8u, func_08945EF8, Float, (Game &game, Ptr<Car> self, u32 k
     const Ptr<CarState> inner = self->state;
     const Ptr<Object_08945EF8_object> object = pointer_cast<Object_08945EF8_object>(inner);
     if (k == 0u) {
-        const float kept_f1 = object->f728;
-        return object->f724 - kept_f1;
+        const float subtrahend = object->f728;
+        return object->f724 - subtrahend;
     }
     return float_of(word(game, object + (k != 1u ? 0x724u : 0x728u)));
 }
@@ -321,10 +321,10 @@ GT_FUNCTION(0x08946598u, func_08946598, Void, (Game &game, Ptr<Car> car)) {
     (void)func_08B498AC(game, frame.at(12u), &local_8, state->euler[1u]);
     const float inverse = 1.0f / local_0;
     const float a = state->f6F0, b = state->f6F8, offset = state->roll_rate;
-    const float c1 = local_8, s1 = float_at(game, frame.at(12u));
-    state->f6EC = std::bit_cast<u32>(hot::psp_mul(inverse, hot::psp_mul(b, c1) - hot::psp_mul(a, s1)));
-    state->f6E4 = hot::psp_mul(a, c1) + hot::psp_mul(b, s1);
-    const float twist = hot::psp_mul(hot::psp_mul(b, c1) - hot::psp_mul(a, s1), local_4);
+    const float c1 = local_8, sine = float_at(game, frame.at(12u));
+    state->f6EC = std::bit_cast<u32>(hot::psp_mul(inverse, hot::psp_mul(b, c1) - hot::psp_mul(a, sine)));
+    state->f6E4 = hot::psp_mul(a, c1) + hot::psp_mul(b, sine);
+    const float twist = hot::psp_mul(hot::psp_mul(b, c1) - hot::psp_mul(a, sine), local_4);
     state->f6E8 = offset + hot::psp_mul(inverse, twist);
 }
 
@@ -342,9 +342,9 @@ GT_FUNCTION(0x08946698u, func_08946698, Void, (Game &game, Ptr<u8> self)) {
 
 // func_089466A0(this, v, force): unless the byte +0x0 is set and force is 0: func_089571E0(this + 0x29C), func_0895FA54(this +
 // 4, v or 0 for -1), and the byte +0x0 = 1.
-GT_FUNCTION(0x089466A0u, func_089466A0, Void, (Game &game, Ptr<Object_089426C4_5> self, u32 a1, u32 a2)) {
-    const u32 value = a1 == 0xFFFFFFFFu ? 0u : a1;
-    if ((a2 & 255u) == 0u && self->f0 != 0u) return;
+GT_FUNCTION(0x089466A0u, func_089466A0, Void, (Game &game, Ptr<Object_089426C4_5> self, u32 value_or_none, u32 force)) {
+    const u32 value = value_or_none == 0xFFFFFFFFu ? 0u : value_or_none;
+    if ((force & 255u) == 0u && self->f0 != 0u) return;
     GT_FRAME(0x10u);
     (void)func_089571E0(game, address_of(self->f29C));
     (void)func_0895FA54(game, address_of(self->f4), value);
@@ -355,8 +355,8 @@ GT_FUNCTION(0x08946708u, func_08946708, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08946710u, func_08946710, Word, (Game &game, Ptr<u16> a0, u32 value)) {
-    *a0 = static_cast<u16>(value);
+GT_FUNCTION(0x08946710u, func_08946710, Word, (Game &game, Ptr<u16> destination, u32 value)) {
+    *destination = static_cast<u16>(value);
     return 1u;
 }
 
@@ -826,9 +826,9 @@ GT_FUNCTION(0x08947A30u, func_08947A30, Float, (Game &game, Ptr<Object_0893EB08>
 
 GT_FUNCTION(0x08947AA0u, func_08947AA0, Float, (Game &game, Ptr<Car> self)) {
     const Ptr<CarState> inner = self->state;
-    const float kept_f1 = g_08CF2EC4;
+    const float divisor = g_08CF2EC4;
     const float answer = float_at(game, inner + 0x778u);
-    return answer / kept_f1;
+    return answer / divisor;
 }
 
 // 0 when the signed byte of the object at +8 is negative, else 1.

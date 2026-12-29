@@ -48,8 +48,8 @@ u32 find_dot_or_bracket(Game &game, u32 cursor) {
 }
 
 // 0x08AD9CD4: a jump-table scale (table at 0x08C90AD8, 18 entries): codes whose entry is 0x08AD9D00 scale a1 by 16, 0x08AD9D08 by 4,
-// 0x08AD9D10 return a3, any other entry (and any code of 0x12 or more) scale by 2.
-u32 scale_by_code(Game &game, u32 code, u32 value, u32 a3) {
+// 0x08AD9D10 return alternate_result, any other entry (and any code of 0x12 or more) scale by 2.
+u32 scale_by_code(Game &game, u32 code, u32 value, u32 alternate_result) {
     u32 result = 0u;
     if (!(code < 0x12u)) {
         return value << 1;
@@ -58,7 +58,7 @@ u32 scale_by_code(Game &game, u32 code, u32 value, u32 a3) {
     switch (entry) {
     case 0x08AD9D00u: result = value << 4; break;
     case 0x08AD9D08u: result = value << 2; break;
-    case 0x08AD9D10u: result = a3; break;
+    case 0x08AD9D10u: result = alternate_result; break;
     default: result = value << 1; break;
     }
     return result;
@@ -132,8 +132,8 @@ GT_FUNCTION(0x08AD8BD0u, func_08AD8BD0, Word, (Game &game, Ptr<s8> cursor)) {
     return has_wildcard(game, cursor);
 }
 
-GT_FUNCTION(0x08AD9CD4u, func_08AD9CD4, Word, (Game &game, u32 code, u32 value, u32, u32 a3)) {
-    return scale_by_code(game, code, value, a3);
+GT_FUNCTION(0x08AD9CD4u, func_08AD9CD4, Word, (Game &game, u32 code, u32 value, u32, u32 alternate_result)) {
+    return scale_by_code(game, code, value, alternate_result);
 }
 
 GT_FUNCTION(0x08AE35BCu, func_08AE35BC, Word, (Game &game, Ptr<Object_08AE3158> self, u32 wanted)) {

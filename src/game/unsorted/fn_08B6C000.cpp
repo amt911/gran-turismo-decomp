@@ -21,15 +21,15 @@ GT_FUNCTION(0x08B6C020u, func_08B6C020, Float, (Game &, float value)) {
     const u32 bits = std::bit_cast<u32>(value);
     const u32 magnitude = bits & ~(1u << 31u);
     if (magnitude > 0x7F7FFFFFu) {
-        const float next_f0 = value + hot::psp_mul(value, value);
-        return next_f0;
+        const float non_finite_result = value + hot::psp_mul(value, value);
+        return non_finite_result;
     }
     if (magnitude == 0u) {
         return value;
     }
     if (static_cast<s32>(bits) < 0) {
-        const float next_f0_2 = std::bit_cast<float>(0xFFC00000u);
-        return next_f0_2;
+        const float quiet_nan = std::bit_cast<float>(0xFFC00000u);
+        return quiet_nan;
     }
     u32 exponent = bits >> 23;
     u32 mantissa = bits;
@@ -64,8 +64,8 @@ GT_FUNCTION(0x08B6C020u, func_08B6C020, Float, (Game &, float value)) {
     }
     if (remainder != 0u) answer = answer + (answer & 1u);
     const u32 result = (static_cast<u32>(static_cast<s32>(answer) >> 1) + 0x3F000000u) + (half << 23);
-    const float next_f0_3 = std::bit_cast<float>(result);
-    return next_f0_3;
+    const float square_root = std::bit_cast<float>(result);
+    return square_root;
 }
 
 // Payne-Hanek range reduction of x by a multiple of pi/2 into y, returning the quadrant (n & 7).
@@ -859,18 +859,18 @@ GT_FUNCTION(0x08B6E524u, func_08B6E524, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08B6EC94u, func_08B6EC94, Word, (Game &, float f0)) {
-    return (std::bit_cast<u32>(f0) & 0x7FFFFFFFu) > 0x7F7FFFFFu ? 0u : 1u;
+GT_FUNCTION(0x08B6EC94u, func_08B6EC94, Word, (Game &, float value)) {
+    return (std::bit_cast<u32>(value) & 0x7FFFFFFFu) > 0x7F7FFFFFu ? 0u : 1u;
 }
 
 // func_08B6ECB0(x) -> whether x is a NaN; func_08B6EC94(x) -> whether it is finite (the absolute bits against 0x7F800000).
-GT_FUNCTION(0x08B6ECB0u, func_08B6ECB0, Word, (Game &, float f0)) {
-    return (std::bit_cast<u32>(f0) & 0x7FFFFFFFu) > 0x7F800000u ? 1u : 0u;
+GT_FUNCTION(0x08B6ECB0u, func_08B6ECB0, Word, (Game &, float value)) {
+    return (std::bit_cast<u32>(value) & 0x7FFFFFFFu) > 0x7F800000u ? 1u : 0u;
 }
 
-GT_FUNCTION(0x08B6EE30u, func_08B6EE30, Float, (Game &, float constant, float f1)) {
+GT_FUNCTION(0x08B6EE30u, func_08B6EE30, Float, (Game &, float constant, float sign_source)) {
     const u32 answer = bits_of(constant) & 0x7FFFFFFFu;
-    const u32 value = bits_of(f1) & 0x80000000u;
+    const u32 value = bits_of(sign_source) & 0x80000000u;
     const u32 answer_2 = answer | value;
     return std::bit_cast<float>(answer_2);
 }

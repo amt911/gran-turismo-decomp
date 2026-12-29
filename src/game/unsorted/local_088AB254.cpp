@@ -42,10 +42,10 @@ void new_with_static(Game &game, u32 out, u32 size, u32 construct, u32 guard, u3
     put(game, out + 4u, slot);
 }
 
-// Builds a heap over the 8-byte elements [a0, a1): from the last parent down to the root, `sift` is called with
+// Builds a heap over the 8-byte elements [a0, end): from the last parent down to the root, `sift` is called with
 // (first, index, count, &element) where the element's two words were copied to the frame (it is not called for fewer than two).
-void make_heap_8(Game &game, u32 first, u32 a1, u32 sift) {
-    const u32 bytes = a1 - first;
+void make_heap_8(Game &game, u32 first, u32 end, u32 sift) {
+    const u32 bytes = end - first;
     GT_FRAME(0x30u);
     const s32 count = static_cast<s32>(static_cast<u32>(static_cast<s32>(bytes) >> 3));
     if (count < 2) return;
@@ -77,12 +77,12 @@ GT_FUNCTION(0x08ACCAB4u, func_08ACCAB4, Void, (Game &game, u32 out)) {
     new_with_static(game, out, 0x35Cu, 0x08ACC2BCu, data_08D77250, methods_08CD6AF8);
 }
 
-GT_FUNCTION(0x08B929A0u, func_08B929A0, Void, (Game &game, Ptr<Object_08B929A0> first, Ptr<Object_08B929A0_1> a1)) {
-    make_heap_8(game, first, a1, 0x08B92850u);
+GT_FUNCTION(0x08B929A0u, func_08B929A0, Void, (Game &game, Ptr<Object_08B929A0> first, Ptr<Object_08B929A0_1> end)) {
+    make_heap_8(game, first, end, 0x08B92850u);
 }
 
-GT_FUNCTION(0x08C3E840u, func_08C3E840, Void, (Game &game, Ptr<Object_08C3E840> first, Ptr<Object_08C3E840_1> a1)) {
-    make_heap_8(game, first, a1, 0x08C3E6F0u);
+GT_FUNCTION(0x08C3E840u, func_08C3E840, Void, (Game &game, Ptr<Object_08C3E840> first, Ptr<Object_08C3E840_1> end)) {
+    make_heap_8(game, first, end, 0x08C3E6F0u);
 }
 
 } // namespace gt::game

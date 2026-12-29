@@ -143,11 +143,11 @@ GT_FUNCTION(0x08875234u, func_08875234, Void, (Game &game, Ptr<Object_08875234> 
     func_08B64654(game, object);
 }
 
-// Makes an object with 0x0886A9A0(a1, 3) and sets its option bits (+0x10) and flag word (+0xC) from the bytes a2 and a3 and
+// Makes an object with 0x0886A9A0(a1, 3) and sets its option bits (+0x10) and flag word (+0xC) from the bytes mode_option and extra_option and
 // three comparisons of the string t0. Returns the object.
-GT_FUNCTION(0x08875418u, func_08875418, Void, (Game &game, Ptr<Object_08875418>, Ptr<Object_08875418_1> source, u32 a2, u32 a3, Ptr<u8> text)) {
-    const u32 first_option = a2 & 0xFFu;
-    const u32 second_option = a3 & 0xFFu;
+GT_FUNCTION(0x08875418u, func_08875418, Void, (Game &game, Ptr<Object_08875418>, Ptr<Object_08875418_1> source, u32 mode_option, u32 extra_option, Ptr<u8> text)) {
+    const u32 first_option = mode_option & 0xFFu;
+    const u32 second_option = extra_option & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_08875418_object> object = func_0886A9A0(game, pointer_cast<Object_0886A9A0>(source), 3u);
     if (object != 0u) {
@@ -184,13 +184,13 @@ GT_FUNCTION(0x08875658u, func_08875658, Void, (Game &game, u32, Ptr<u32> slot, P
 
 // Reads ';'-ended lines and runs on the object (a0) the member function each one names. Returns 1 at an empty or comment
 // line and 0 at a name 0x08875330 does not know.
-GT_FUNCTION(0x08875AD8u, func_08875AD8, Word, (Game &game, u32 object, u32 a1)) {
+GT_FUNCTION(0x08875AD8u, func_08875AD8, Word, (Game &game, u32 object, u32 stream)) {
     GT_FRAME(0x860u);
     const u32 reader = frame.at(0x4u);
     GT_LOCAL(Object_08AB85F0, text, 0x14u);
     const u32 line = frame.at(0x24u);
     enum class Outcome { stop, unknown, handled };
-    func_08AB85F0(game, reader, a1);
+    func_08AB85F0(game, reader, stream);
     put8(game, line, 0u);
     u32 empty_header;
     u32 result;
@@ -278,10 +278,10 @@ GT_FUNCTION(0x08876BACu, func_08876BAC, Void, (Game &game, Ptr<Object_08876BAC> 
 
 // If the reader holds text and 0x088756F0 / 0x088757B0 find the entry on the object (a0), calls 0x088723DC on it with 0 or 4
 // depending on a string comparison.
-GT_FUNCTION(0x08876EC0u, func_08876EC0, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
+GT_FUNCTION(0x08876EC0u, func_08876EC0, Void, (Game &game, Ptr<Object_088756F0> self, u32 source_text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, reader, 4u);
-    func_08AB85F0(game, &reader, a1);
+    func_08AB85F0(game, &reader, source_text);
     const Ptr<u8> text = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&reader));
     if (s32_at(game, address_of(reader.f8)) > 0 && func_088756F0(game, self, text_08CA0070, text_08CA0074) != 0u) {
         const Ptr<Object_088723DC> entry = func_088757B0(game, self, text_08CA0074);

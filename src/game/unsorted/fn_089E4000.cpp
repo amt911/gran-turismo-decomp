@@ -34,10 +34,10 @@ using namespace structured;
 
 // func_089E4AEC(this): base constructor func_089FE2F8, the vtable, then 1.0 at +0x18 / +0x1C and the
 // halfwords at +0x12 / +0x14 cleared.
-GT_FUNCTION(0x089E4AECu, func_089E4AEC, Void, (Game &game, Ptr<Object_089E4AEC> self, u32 a1)) {
+GT_FUNCTION(0x089E4AECu, func_089E4AEC, Void, (Game &game, Ptr<Object_089E4AEC> self, u32 source)) {
     {
         GT_FRAME(0x10u);
-        (void)func_089FE2F8(game, pointer_cast<Object_089E4B34>(self), a1);
+        (void)func_089FE2F8(game, pointer_cast<Object_089E4B34>(self), source);
     }
     const u32 one = std::bit_cast<u32>(1.0f);
     self->f1C = one;
@@ -63,15 +63,15 @@ GT_FUNCTION(0x089E4BB8u, func_089E4BB8, Void, (Game &game, Ptr<u32> target)) {
 
 // func_089E4BC4(this, out, flag): out = {0, 0, x, 0, ...} with x = this->+0x18 and y = this->+0x1C laid out in one of two
 // orders: flag set -> +0x10 x, +0x14 y, +0x18 0, +0x1C y; clear -> +0x10 0, +0x14 y, +0x18 x, +0x1C y.
-GT_FUNCTION(0x089E4BC4u, func_089E4BC4, Void, (Game &game, Ptr<Object_089E4BC4> self, Ptr<Object_089E4BC4_1> out, u32 a2)) {
+GT_FUNCTION(0x089E4BC4u, func_089E4BC4, Void, (Game &game, Ptr<Object_089E4BC4> self, Ptr<Object_089E4BC4_1> out, u32 flag)) {
     const u32 x = self->f18;
-    const u32 next_a2 = a2 & 0xFFu;
+    const u32 flag_byte = flag & 0xFFu;
     const u32 y = self->f1C;
     out->f0 = 0u;
     out->f4 = 0u;
     out->f8 = x;
     out->fC = 0u;
-    if (next_a2 != 0u) {
+    if (flag_byte != 0u) {
         out->f1C = y;
         out->f10 = x;
         out->f14 = y;
@@ -100,8 +100,8 @@ GT_FUNCTION(0x089E4C24u, func_089E4C24, Void, (Game &game, u32 target, u32 sourc
     func_089FE2E8(game, target, source);
 }
 
-GT_FUNCTION(0x089E4C2Cu, func_089E4C2C, Void, (Game &game, u32 self, u32 a1)) {
-    const u32 x = false ? static_cast<u32>(static_cast<s32>(static_cast<s8>(a1))) : a1;
+GT_FUNCTION(0x089E4C2Cu, func_089E4C2C, Void, (Game &game, u32 self, u32 owner)) {
+    const u32 x = false ? static_cast<u32>(static_cast<s32>(static_cast<s8>(owner))) : owner;
     GT_FRAME(0x20u);
     const Ptr<Object_089E4AEC> object = func_08A5BC20(game, 40u, 4u);
     (void)func_08A12534(game, object, x);
@@ -160,17 +160,17 @@ GT_FUNCTION(0x089E4DB4u, func_089E4DB4, Void, (Game &game, u32 self, Ptr<Object_
 
 // func_089E4E28 with other constants:
 GT_FUNCTION(0x089E4E14u, func_089E4E14, Float, (Game &game, Ptr<Object_089E4E14> self)) {
-    const float kept_f1 = self->f154;
-    const float kept_f2 = self->f160;
-    const float answer = static_cast<float>(static_cast<s32>(bits_of(kept_f1)));
-    return hot::psp_mul(kept_f2, answer);
+    const float count_bits = self->f154;
+    const float scale = self->f160;
+    const float answer = static_cast<float>(static_cast<s32>(bits_of(count_bits)));
+    return hot::psp_mul(scale, answer);
 }
 
 GT_FUNCTION(0x089E4E28u, func_089E4E28, Float, (Game &game, Ptr<Object_089699D8> self)) {
-    const float kept_f1 = self->f150.f8[0u].f0;
-    const float kept_f2 = self->f150.f14;
-    const float answer = static_cast<float>(static_cast<s32>(bits_of(kept_f1)));
-    return hot::psp_mul(kept_f2, answer);
+    const float count_bits = self->f150.f8[0u].f0;
+    const float scale = self->f150.f14;
+    const float answer = static_cast<float>(static_cast<s32>(bits_of(count_bits)));
+    return hot::psp_mul(scale, answer);
 }
 
 // Product of two fields.

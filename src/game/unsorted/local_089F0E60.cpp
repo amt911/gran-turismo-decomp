@@ -16,13 +16,13 @@ namespace {
 
 u32 test_then_act(Game &game, u32 holder, u32 source, u32 inner) {
     GT_FRAME(0x10u);
-    const u32 s0 = word(game, source);
-    if (s0 == 0u) {
+    const u32 object = word(game, source);
+    if (object == 0u) {
         low_word_before(game, 0u);
         return 0u;
     }
     const u32 x = call_address(game, inner, {holder, source}).v0;
-    if (gt_game_isInstanceOf(game, s0, x) == 0u) {
+    if (gt_game_isInstanceOf(game, object, x) == 0u) {
         return 0u;
     }
     gt_core_holder_reset(game, holder, word(game, source));

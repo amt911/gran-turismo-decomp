@@ -29,12 +29,12 @@ GT_FUNCTION(0x08B78040u, func_08B78040, Word, (Game &game, u32 self, Ptr<Object_
 }
 
 // Initialises the object at a0 as a 0x20-byte record: pointers 0x08B7B898 at +0x2C, 0x08B7B6F0 at +0x20, 0x08B7B780 at +0x24
-// and 0x08B7B804 at +0x28; halfwords value at +0xC and a2 at +0xE; zero words at +0, +4, +8, +0x10, +0x14, +0x18; self at +0x1C.
-GT_FUNCTION(0x08B78360u, func_08B78360, Void, (Game &game, Ptr<Object_08B78360> self, u32 value, u32 a2)) {
+// and 0x08B7B804 at +0x28; halfwords value at +0xC and halfword_e at +0xE; zero words at +0, +4, +8, +0x10, +0x14, +0x18; self at +0x1C.
+GT_FUNCTION(0x08B78360u, func_08B78360, Void, (Game &game, Ptr<Object_08B78360> self, u32 value, u32 halfword_e)) {
     self->f2C = 0x08B7B898u;
     self->f20 = 0x08B7B6F0u;
     self->fC = value;
-    self->fE = a2;
+    self->fE = halfword_e;
     self->f24 = 0x08B7B780u;
     self->f28 = 0x08B7B804u;
     self->f0 = 0u;
@@ -626,8 +626,8 @@ GT_FUNCTION(0x08B7BA50u, func_08B7BA50, Word, (Game &game, u32 address, u32 want
     }
 }
 
-GT_FUNCTION(0x08B7BB64u, func_08B7BB64, Word, (Game &game, Ptr<u8> a0, Ptr<u8> a1)) {
-    return gt_libc_strcmp(game, a0, a1);
+GT_FUNCTION(0x08B7BB64u, func_08B7BB64, Word, (Game &game, Ptr<u8> left_string, Ptr<u8> right_string)) {
+    return gt_libc_strcmp(game, left_string, right_string);
 }
 
 // func_08B7BB6C(dst = a0, src = a1): strcpy; the bytes up to and including the first zero are copied (the original copies whole words while none holds a zero byte, then bytes) and v0 = dst.

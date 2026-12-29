@@ -471,8 +471,8 @@ GT_FUNCTION(0x089FA8A0u, func_089FA8A0, Word, (Game &game, Ptr<Object_089FA8A0> 
     return static_cast<u32>(static_cast<s32>(end - begin) >> 5);
 }
 
-GT_FUNCTION(0x089FAE20u, func_089FAE20, Word, (Game &game, Ptr<Object_089FAE20> self, u32 a1, Ptr<Object_089FAE20_2> src)) {
-    const u32 index = a1 << 5;
+GT_FUNCTION(0x089FAE20u, func_089FAE20, Word, (Game &game, Ptr<Object_089FAE20> self, u32 target_index, Ptr<Object_089FAE20_2> src)) {
+    const u32 index = target_index << 5;
     GT_FRAME(0x20u);
     const Ptr<Object_089FAE20_begin> begin = self->f0;
     const s32 count = static_cast<s32>(self->f4 - begin) >> 5;
@@ -490,10 +490,10 @@ GT_FUNCTION(0x089FAE20u, func_089FAE20, Word, (Game &game, Ptr<Object_089FAE20> 
     return 0xFFFFFFFFu;
 }
 
-// 0x089FAF78: v0 = (func_089FAEEC(a0) ^ 1) & 0xFF — the xori then the andi.
-GT_FUNCTION(0x089FAF78u, func_089FAF78, Word, (Game &game, Ptr<Object_089F9B24> a0, Ptr<Object_089F9B24> a1)) {
+// 0x089FAF78: v0 = (func_089FAEEC(left) ^ 1) & 0xFF — the xori then the andi.
+GT_FUNCTION(0x089FAF78u, func_089FAF78, Word, (Game &game, Ptr<Object_089F9B24> left, Ptr<Object_089F9B24> right)) {
     GT_FRAME(0x10u);
-    const u32 answer = func_089FAEEC(game, a0, a1);
+    const u32 answer = func_089FAEEC(game, left, right);
     return (answer ^ 1u) & 0xFFu;
 }
 

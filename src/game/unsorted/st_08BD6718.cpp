@@ -194,10 +194,10 @@ GT_FUNCTION(0x08BE1430u, func_08BE1430, Word, (Game &game, Ptr<Object_08BE1430> 
     return result;
 }
 
-// a0 = self (the free list, its lock at self+0xC), a1 = alignment (a power of two). Under the lock, returns the largest size
+// a0 = self (the free list, its lock at self+0xC), alignment = alignment (a power of two). Under the lock, returns the largest size
 // left in any chained block once its start is rounded up to the alignment and its size is rounded down; 0 when there is none.
-GT_FUNCTION(0x08BE3B38u, func_08BE3B38, Word, (Game &game, Ptr<Object_08BE3B38> self, u32 a1)) {
-    const u32 low_bits = a1 - 1u;
+GT_FUNCTION(0x08BE3B38u, func_08BE3B38, Word, (Game &game, Ptr<Object_08BE3B38> self, u32 alignment)) {
+    const u32 low_bits = alignment - 1u;
     const u32 align_mask = ~low_bits;
     const u32 lock = self + 0xCu;
     GT_FRAME(0x10u);

@@ -50,9 +50,9 @@ GT_FUNCTION(0x0889AA94u, func_0889AA94, Void, (Game &game, Ptr<Object_088737EC> 
     func_08AF8214(game, target->f0, target, self);
 }
 
-GT_FUNCTION(0x08AC16E0u, func_08AC16E0, Word, (Game &game, Ptr<Object_0887D38C> self, float f0)) {
+GT_FUNCTION(0x08AC16E0u, func_08AC16E0, Word, (Game &game, Ptr<Object_0887D38C> self, float increment)) {
     // Adds f12 (as 16-bit fixed point) to the accumulator and passes the step to every entry.
-    const float scaled = hot::psp_mul(f0, 65535.0f);
+    const float scaled = hot::psp_mul(increment, 65535.0f);
     GT_FRAME(0x20u);
     const u32 step = static_cast<u32>(trunc_w_s(scaled));
     const u32 sum = step + self->f40;

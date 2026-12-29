@@ -351,8 +351,8 @@ GT_FUNCTION(0x089A6984u, func_089A6984, Word, (Game &, u32 self)) {
 }
 
 // func_0899BB04 with other constants:
-GT_FUNCTION(0x089A6A34u, func_089A6A34, Word, (Game &game, u32 a0, Ptr<Object_089A6A34_1> object)) {
-    const u32 member = a0 + 0x34u;
+GT_FUNCTION(0x089A6A34u, func_089A6A34, Word, (Game &game, u32 owner, Ptr<Object_089A6A34_1> object)) {
+    const u32 member = owner + 0x34u;
     if (member == object) return member;
     return gt_core_holder_reset(game, member, object->f0);
 }
@@ -436,14 +436,14 @@ GT_FUNCTION(0x089A6C20u, func_089A6C20, Void, (Game &game, Ptr<Object_089A6C20> 
     gt_libc_page_heap_heap_unlock(game, data_08CF4994);
 }
 
-// 0x089A6CBC (a0 = object, a1 = pointer stored on the frame): 0x08A76ACC constructor, the 0x08CBAF98 vtable, the
+// 0x089A6CBC (a0 = object, source = pointer stored on the frame): 0x08A76ACC constructor, the 0x08CBAF98 vtable, the
 // 0x089A32B4 block at +0x14 that reads the frame slot, then 0x08A0FD28 twice and 0x08A76AAC four times with the
 // 0x08CF6ED8 table; +0x18 and +0x38 are 3, +0x1C is 2.
-GT_FUNCTION(0x089A6CBCu, func_089A6CBC, Word, (Game &game, Ptr<Object_089A6C20> self, u32 a1)) {
+GT_FUNCTION(0x089A6CBCu, func_089A6CBC, Word, (Game &game, Ptr<Object_089A6C20> self, u32 source)) {
     GT_FRAME(0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBAF98;
-    put(game, frame.at(0u), a1);
+    put(game, frame.at(0u), source);
     func_089A32B4(game, self + 0x14u, frame.at(0u));
     self->f1C = 2u;
     self->f18 = 3u;
@@ -493,24 +493,24 @@ GT_FUNCTION(0x089A6E24u, func_089A6E24, Void, (Game &game, u32, u32 holder, u32 
     gt_core_holder_destroy(game, &local_4);
 }
 
-GT_FUNCTION(0x089A6FCCu, func_089A6FCC, Word, (Game &game, u32 self, Ptr<Object_089A6C20> a1)) {
+GT_FUNCTION(0x089A6FCCu, func_089A6FCC, Word, (Game &game, u32 self, Ptr<Object_089A6C20> source)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, data_08CF4994);
-    func_08A0FD38(game, self, a1 + 0x20u);
+    func_08A0FD38(game, self, source + 0x20u);
     gt_libc_page_heap_heap_unlock(game, data_08CF4994);
     return self;
 }
 
-GT_FUNCTION(0x089A7024u, func_089A7024, Word, (Game &game, u32 self, Ptr<Object_089A6C20> a1)) {
+GT_FUNCTION(0x089A7024u, func_089A7024, Word, (Game &game, u32 self, Ptr<Object_089A6C20> source)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, data_08CF4994);
-    func_08A0FD38(game, self, a1 + 0x24u);
+    func_08A0FD38(game, self, source + 0x24u);
     gt_libc_page_heap_heap_unlock(game, data_08CF4994);
     return self;
 }
 
-GT_FUNCTION(0x089A707Cu, func_089A707C, Word, (Game &game, u32 a0, Ptr<Object_089A707C_1> source)) {
-    u32 target = a0 + 0x24u;
+GT_FUNCTION(0x089A707Cu, func_089A707C, Word, (Game &game, u32 destination, Ptr<Object_089A707C_1> source)) {
+    u32 target = destination + 0x24u;
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, data_08CF4994);
@@ -540,8 +540,8 @@ GT_FUNCTION(0x089A73B8u, func_089A73B8, Void, (Game &game, Ptr<Object_089A6C20> 
     if (owner != 0u && self->f38 != 3u) func_089A89A0(game, b, owner);
 }
 
-GT_FUNCTION(0x089A758Cu, func_089A758C, Word, (Game &game, u32 a0, Ptr<Object_089A758C_1> source)) {
-    u32 target = a0 + 0x20u;
+GT_FUNCTION(0x089A758Cu, func_089A758C, Word, (Game &game, u32 destination, Ptr<Object_089A758C_1> source)) {
+    u32 target = destination + 0x20u;
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, data_08CF4994);

@@ -25,13 +25,13 @@ using namespace structured;
 // With a3 (the size) under 0x44 clears the two words at a0. Otherwise prepares a2 through 0x08AC1EAC when set, stores a2
 // at a0, takes a 0x14-byte block with vtable 0x08CD65C0 and a2 as its data, links it at a0 + 4 and calls 0x08B8E380 on
 // a0 + 4. Answers a0.
-GT_FUNCTION(0x08AC1F40u, func_08AC1F40, Void, (Game &game, Ptr<Object_08AC1F40> self, Ptr<Object_08AC1E18_1> a1, Ptr<Object_0887D38C> data, u32 size)) {
+GT_FUNCTION(0x08AC1F40u, func_08AC1F40, Void, (Game &game, Ptr<Object_08AC1F40> self, Ptr<Object_08AC1E18_1> source, Ptr<Object_0887D38C> data, u32 size)) {
     GT_FRAME(0x10u);
     if (size < 0x44u) {
         self->f0 = 0u;
         self->f4 = 0u;
     } else {
-        if (data != 0u) func_08AC1EAC(game, data, a1);
+        if (data != 0u) func_08AC1EAC(game, data, source);
         self->f0 = data;
         const Ptr<Object_08C3C850> answer = static_cast<u32>(func_08B62344(game, 0x14u));
         const Ptr<Object_08C3C850> block = answer;

@@ -135,10 +135,10 @@ GT_FUNCTION(0x089002E8u, func_089002E8, Word, (Game &game, Ptr<Object_089000CC> 
         answer = func_08AF293C(game, x) & 0x60000u; result = answer;
     }
     if (answer == 0u) return result;
-    const float next_f0 = self->fC.f49C;
-    const float next_f1 = self->fC.f4A0;
-    const float next_f2 = self->fC.f4A4;
-    return func_0890E3A4(game, self->f4B4, next_f0, next_f1, next_f2);
+    const float fog_start = self->fC.f49C;
+    const float fog_end = self->fC.f4A0;
+    const float fog_fraction = self->fC.f4A4;
+    return func_0890E3A4(game, self->f4B4, fog_start, fog_end, fog_fraction);
 }
 
 // 0x08900350 (a0 = object): a negative +0x41C takes the pair at +0x414 / +0x418, a 1.0f at +4 becomes 0x3FA66666 and
@@ -412,8 +412,8 @@ GT_FUNCTION(0x08900A38u, func_08900A38, Void, (Game &game, Ptr<Object_089000CC> 
     func_089000CC(game, object);
 }
 
-GT_FUNCTION(0x08900D94u, func_08900D94, Void, (Game &game, Ptr<Object_08900D94> out, Ptr<Object_08900D94_1> source, Ptr<u32> a2)) {
-    const Ptr<Object_08900D94_record> record = source->f88 + *a2 * 20u;
+GT_FUNCTION(0x08900D94u, func_08900D94, Void, (Game &game, Ptr<Object_08900D94> out, Ptr<Object_08900D94_1> source, Ptr<u32> record_index)) {
+    const Ptr<Object_08900D94_record> record = source->f88 + *record_index * 20u;
     const u32 packed = record->f10;
     const u32 begin = source->fA8 + ((packed & 0xFFFFFFu) << 1);
     out->f0 = source->fA0;
@@ -456,8 +456,8 @@ GT_FUNCTION(0x08900F54u, func_08900F54, Word, (Game &game, Ptr<Object_08900F54> 
 
 GT_FUNCTION(0x08900F7Cu, func_08900F7C, Void, (Game &game, Ptr<Object_08900F7C> self, u32 delta)) {
     const u32 answer = self->f4;
-    const u32 next_a1 = delta + answer;
-    if (answer != 0u) self->f4 = next_a1;
+    const u32 moved_address = delta + answer;
+    if (answer != 0u) self->f4 = moved_address;
 }
 
 // --- func_0890265C ---
@@ -731,10 +731,10 @@ GT_FUNCTION(0x089033D8u, func_089033D8, Word, (Game &game, Ptr<Object_08903350> 
 
 // func_0890345C(this, t) -> the index of the last of the +0x3C 40-byte keys (at +0x60, time +0x24) at or
 // before t, all times taken relative to the first and wrapped by the period +0x14; 0 for fewer than two.
-GT_FUNCTION(0x0890345Cu, func_0890345C, Word, (Game &game, Ptr<Object_08903350> self, float f0)) {
+GT_FUNCTION(0x0890345Cu, func_0890345C, Word, (Game &game, Ptr<Object_08903350> self, float time)) {
     const Ptr<Object_08905000_3> keys = self->f60;
     const float first = keys->f24;
-    float t = f0 - first;
+    float t = time - first;
     if (t < 0.0f) t = t + self->f14;
     const auto count = static_cast<s32>(self->f3C);
     if (count < 2) {

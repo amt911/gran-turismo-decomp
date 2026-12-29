@@ -54,12 +54,12 @@ GT_FUNCTION(0x08ABFBBCu, func_08ABFBBC, Word, (Game &game, Ptr<Object_08ABFBBC> 
     return field_58;
 }
 
-// Calls 0x08AC0880(a0, two zeroed words on the stack, a1).
-GT_FUNCTION(0x08AC08D4u, func_08AC08D4, Void, (Game &game, u32 a0, Ptr<Object_08AC0880_2> a1)) {
+// Calls 0x08AC0880(a0, two zeroed words on the stack, block).
+GT_FUNCTION(0x08AC08D4u, func_08AC08D4, Void, (Game &game, u32 a0, Ptr<Object_08AC0880_2> block)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
-    func_08AC0880(game, a0, frame.at(0u), a1);
+    func_08AC0880(game, a0, frame.at(0u), block);
 }
 
 // 0x08AC0AC4(1, 0xFFFF).

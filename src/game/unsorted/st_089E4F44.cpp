@@ -273,10 +273,10 @@ GT_FUNCTION(0x089EF8A8u, func_089EF8A8, Void, (Game &game, Ptr<Object_089EDA30> 
 // func_089F0054(object): func_08B855E0(object+0x23C); builds a scratch holder at sp with func_089E4C14(sp, 0x08CF6ED8);
 // unless object+0x244 is that scratch, assigns it with func_08A5BAD8(object+0x244, *sp); destroys the scratch; clears
 // bit 7 of object[0x60] and returns that word.
-GT_FUNCTION(0x089F0054u, func_089F0054, Void, (Game &game, Ptr<Object_089F0054> object, Ptr<u32> a1)) {
+GT_FUNCTION(0x089F0054u, func_089F0054, Void, (Game &game, Ptr<Object_089F0054> object, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
-    func_08B855E0(game, address_of(object->f23C), a1);
+    func_08B855E0(game, address_of(object->f23C), source);
     const u32 entry = object + 0x244u;
     func_089E4C14(game, &slot, &g_08CF6ED8);
     if (entry != address_of(slot)) gt_core_holder_reset(game, entry, slot);

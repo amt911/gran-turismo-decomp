@@ -15,8 +15,8 @@ using namespace structured;
 namespace {
 
 // Pair call B: frame+0 = the static pair, frame+8 = a3's pair, frame+16 = a2's pair; calls `callee`
-// (a0, a1, &frame[0], &frame[16], t0 = &frame[8], t1 = a2[0], t2 = a2[1], t3 = pairs[0]); v0 = its result.
-u32 pair_call_b(Game &game, u32 a0, u32 a1, u32 second, u32 third, u32 pairs, u32 callee) {
+// (destination, text, &frame[0], &frame[16], t0 = &frame[8], t1 = a2[0], t2 = a2[1], t3 = pairs[0]); v0 = its result.
+u32 pair_call_b(Game &game, u32 destination, u32 text, u32 second, u32 third, u32 pairs, u32 callee) {
     Frame frame(game, 0x30u);
     const u32 third_lo = word(game, third);
     const u32 second_hi = word(game, second + 4u);
@@ -30,12 +30,12 @@ u32 pair_call_b(Game &game, u32 a0, u32 a1, u32 second, u32 third, u32 pairs, u3
     put(game, frame.at(8u), third_lo);
     put(game, frame.at(0u), static_lo);
     put(game, frame.at(4u), static_hi);
-    return call_address(game, callee, {a0, a1, frame.at(0u), frame.at(0x10u), frame.at(8u), second_lo, second_hi, static_lo}).v0;
+    return call_address(game, callee, {destination, text, frame.at(0u), frame.at(0x10u), frame.at(8u), second_lo, second_hi, static_lo}).v0;
 }
 
 // Pair call B: frame+0 = the static pair, frame+8 = a3's pair, frame+16 = a2's pair; calls `callee`
-// (a0, a1, &frame[0], &frame[16], t0 = &frame[8], t1 = a2[0], t2 = a2[1], t3 = pairs[0]); v0 = its result.
-void pair_call_b_void(Game &game, u32 a0, u32 a1, u32 second, u32 third, u32 pairs, u32 callee) {
+// (self, name, &frame[0], &frame[16], t0 = &frame[8], t1 = a2[0], t2 = a2[1], t3 = pairs[0]); v0 = its result.
+void pair_call_b_void(Game &game, u32 self, u32 name, u32 second, u32 third, u32 pairs, u32 callee) {
     Frame frame(game, 0x30u);
     const u32 third_lo = word(game, third);
     const u32 second_hi = word(game, second + 4u);
@@ -49,7 +49,7 @@ void pair_call_b_void(Game &game, u32 a0, u32 a1, u32 second, u32 third, u32 pai
     put(game, frame.at(8u), third_lo);
     put(game, frame.at(0u), static_lo);
     put(game, frame.at(4u), static_hi);
-    call_address(game, callee, {a0, a1, frame.at(0u), frame.at(0x10u), frame.at(8u), second_lo, second_hi, static_lo});
+    call_address(game, callee, {self, name, frame.at(0u), frame.at(0x10u), frame.at(8u), second_lo, second_hi, static_lo});
 }
 
 // clamp_step: the two-bound step shared with batches 63 and 65. `limits` holds the bounds (+8 lower, +12 upper) and the words +0 / +4 added to
@@ -87,28 +87,28 @@ void clamp_step_void(Game &game, u32 limits, u32 p) {
 } // namespace
 
 // func_XXXXXXXX (pair call B: the same with a3's pair as well.)
-GT_FUNCTION(0x08C1DCACu, func_08C1DCAC, Word, (Game &game, Ptr<Object_08808D54> a0, u32 text_08CAF5B4, u32 second, u32 third)) {
-    return pair_call_b(game, a0, text_08CAF5B4, second, third, method_08C8E9B0, 0x08C1DB8Cu);
+GT_FUNCTION(0x08C1DCACu, func_08C1DCAC, Word, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CAF5B4, u32 second, u32 third)) {
+    return pair_call_b(game, destination, text_08CAF5B4, second, third, method_08C8E9B0, 0x08C1DB8Cu);
 }
 
-GT_FUNCTION(0x08C1EAC0u, func_08C1EAC0, Word, (Game &game, Ptr<Object_08808D54> a0, u32 text_08CAFB88, u32 second, u32 third)) {
-    return pair_call_b(game, a0, text_08CAFB88, second, third, method_08C8EA54, 0x08C1E9A0u);
+GT_FUNCTION(0x08C1EAC0u, func_08C1EAC0, Word, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CAFB88, u32 second, u32 third)) {
+    return pair_call_b(game, destination, text_08CAFB88, second, third, method_08C8EA54, 0x08C1E9A0u);
 }
 
-GT_FUNCTION(0x08C2A004u, func_08C2A004, Word, (Game &game, Ptr<Object_08A84B28> a0, u32 a1, u32 second, u32 third)) {
-    return pair_call_b(game, a0, a1, second, third, method_08C8F344, 0x08C29EE4u);
+GT_FUNCTION(0x08C2A004u, func_08C2A004, Word, (Game &game, Ptr<Object_08A84B28> object, u32 name, u32 second, u32 third)) {
+    return pair_call_b(game, object, name, second, third, method_08C8F344, 0x08C29EE4u);
 }
 
-GT_FUNCTION(0x08C2CB68u, func_08C2CB68, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b_void(game, a0, a1, second, third, method_08C8F7AC, 0x08C2CA48u);
+GT_FUNCTION(0x08C2CB68u, func_08C2CB68, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, u32 second, u32 third)) {
+    pair_call_b_void(game, self, name, second, third, method_08C8F7AC, 0x08C2CA48u);
 }
 
-GT_FUNCTION(0x08C36E08u, func_08C36E08, Void, (Game &game, Ptr<Object_08808D54> a0, u32 text_08CB3A70, u32 second, u32 third)) {
-    pair_call_b_void(game, a0, text_08CB3A70, second, third, method_08C8FFCC, 0x08C36CE8u);
+GT_FUNCTION(0x08C36E08u, func_08C36E08, Void, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CB3A70, u32 second, u32 third)) {
+    pair_call_b_void(game, destination, text_08CB3A70, second, third, method_08C8FFCC, 0x08C36CE8u);
 }
 
-GT_FUNCTION(0x08C36F84u, func_08C36F84, Void, (Game &game, Ptr<Object_08808D54> a0, u32 text_08CB3A68, u32 second, u32 third)) {
-    pair_call_b_void(game, a0, text_08CB3A68, second, third, method_08C8FFD4, 0x08C36E64u);
+GT_FUNCTION(0x08C36F84u, func_08C36F84, Void, (Game &game, Ptr<Object_08808D54> destination, u32 text_08CB3A68, u32 second, u32 third)) {
+    pair_call_b_void(game, destination, text_08CB3A68, second, third, method_08C8FFD4, 0x08C36E64u);
 }
 
 // func_XXXXXXXX (clamp step): see clamp_step; the same words as func_08C3FEB8 once the relocated internal jumps are masked.

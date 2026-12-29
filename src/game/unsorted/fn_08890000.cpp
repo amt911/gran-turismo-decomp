@@ -392,10 +392,10 @@ GT_FUNCTION(0x088920A0u, func_088920A0, Word, (Game &game, Ptr<Object_088914A0> 
 
 GT_FUNCTION(0x08892114u, func_08892114, Word, (Game &game, Ptr<Object_0889111C> self)) {
     Ptr<Object_08892114_answer> answer = 0u;
-    const Ptr<Object_0888F53C> next_a0 = address_of(self->f8);
+    const Ptr<Object_0888F53C> member = address_of(self->f8);
     {
         GT_FRAME(0x10u);
-        answer = func_0888F550(game, pointer_cast<Object_0888F550>(next_a0));
+        answer = func_0888F550(game, pointer_cast<Object_0888F550>(member));
     }
     return __builtin_bswap32(answer->fC);
 }
@@ -475,10 +475,10 @@ GT_FUNCTION(0x08892C1Cu, func_08892C1C, Word, (Game &game)) {
 GT_FUNCTION(0x08893198u, func_08893198, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08893230u, func_08893230, Void, (Game &game, u32 a0)) {
-    const u32 next_a0 = a0 + 0x10000u;
-    put(game, next_a0 - 0x7BB4u, 0u);
-    put8(game, next_a0 - 0x7BB8u, 0u);
+GT_FUNCTION(0x08893230u, func_08893230, Void, (Game &game, u32 base_address)) {
+    const u32 upper_address = base_address + 0x10000u;
+    put(game, upper_address - 0x7BB4u, 0u);
+    put8(game, upper_address - 0x7BB8u, 0u);
 }
 
 GT_FUNCTION(0x08893244u, func_08893244, Void, (Game &game, Ptr<Object_08893244> self, u32 first, u32 second)) {
@@ -490,8 +490,8 @@ GT_FUNCTION(0x08893258u, func_08893258, Void, (Game &game, Ptr<Object_08893258> 
     self->f3 = value;
 }
 
-GT_FUNCTION(0x08893260u, func_08893260, Word, (Game &game, u32 a0, u32 index)) {
-    const u32 value = (((index << 7) - (index << 2) + index) << 3) + a0;
+GT_FUNCTION(0x08893260u, func_08893260, Word, (Game &game, u32 base_address, u32 index)) {
+    const u32 value = (((index << 7) - (index << 2) + index) << 3) + base_address;
     return word(game, value + 0x41Cu);
 }
 
@@ -569,8 +569,8 @@ GT_FUNCTION(0x0889362Cu, func_0889362C, Word, (Game &game, Ptr<Object_08893160> 
 }
 
 // func_08893638(this, v): the word at (the object +0x0) + 0x8460 = v.
-GT_FUNCTION(0x08893638u, func_08893638, Void, (Game &game, Ptr<Object_08893638> self, u32 a1)) {
-    put(game, self->f0 + 0x10000u - 31648u, a1);
+GT_FUNCTION(0x08893638u, func_08893638, Void, (Game &game, Ptr<Object_08893638> self, u32 result)) {
+    put(game, self->f0 + 0x10000u - 31648u, result);
 }
 
 GT_FUNCTION(0x0889364Cu, func_0889364C, Void, (Game &game, Ptr<Object_08865F04_4> self)) {
@@ -608,14 +608,14 @@ GT_FUNCTION(0x08893694u, func_08893694, Void, (Game &game, Ptr<Object_08889BB4> 
     func_088932A0(game, pointer_cast<Object_088932A0>(self->f0), event, tick_lo, tick_hi);
 }
 
-GT_FUNCTION(0x0889369Cu, func_0889369C, Void, (Game &game, Ptr<Object_08865F04_4> self, float elapsed, float f1)) {
-    func_0889347C(game, self->f0, elapsed, f1);
+GT_FUNCTION(0x0889369Cu, func_0889369C, Void, (Game &game, Ptr<Object_08865F04_4> self, float elapsed, float current)) {
+    func_0889347C(game, self->f0, elapsed, current);
 }
 
-GT_FUNCTION(0x088936A4u, func_088936A4, Word, (Game &game, Ptr<Object_088936A4> self, Ptr<Object_0889349C_1> a1)) {
+GT_FUNCTION(0x088936A4u, func_088936A4, Word, (Game &game, Ptr<Object_088936A4> self, Ptr<Object_0889349C_1> text)) {
     const Ptr<Object_088932A0> object = self->f0;
     GT_FRAME(0x10u);
-    return func_0889349C(game, object, a1);
+    return func_0889349C(game, object, text);
 }
 
 // func_088936C0(holder) -> the float at +0x844C of the object it points to.
@@ -640,10 +640,10 @@ GT_FUNCTION(0x088936E4u, func_088936E4, Float, (Game &game, Ptr<Object_088936E4>
 }
 
 // func_08893730(holder, i) -> *holder + 1000 * i + 332 * (signed byte at +0x1 of *holder) + 0x38.
-GT_FUNCTION(0x08893730u, func_08893730, Word, (Game &game, Ptr<Object_08893730> self, u32 a1)) {
+GT_FUNCTION(0x08893730u, func_08893730, Word, (Game &game, Ptr<Object_08893730> self, u32 index)) {
     const Ptr<Object_08893730_base> base = self->f0;
     const auto row = static_cast<u32>(base->f1);
-    return a1 * 1000u + row * 332u + base + 0x38u;
+    return index * 1000u + row * 332u + base + 0x38u;
 }
 
 GT_FUNCTION(0x0889387Cu, func_0889387C, Void, (Game &game, Ptr<Object_08889BB4> self)) {

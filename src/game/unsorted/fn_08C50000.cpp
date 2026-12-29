@@ -58,9 +58,9 @@ GT_FUNCTION(0x08C503D4u, func_08C503D4, Void, (Game &game, Ptr<u32> cursor, u32 
 }
 
 // func_08B2E7DC with other constants:
-GT_FUNCTION(0x08C503DCu, func_08C503DC, Word, (Game &game, Ptr<Object_08C503DC> info, Ptr<Object_08C503DC_1> params, u32 a2)) {
+GT_FUNCTION(0x08C503DCu, func_08C503DC, Word, (Game &game, Ptr<Object_08C503DC> info, Ptr<Object_08C503DC_1> params, u32 priority_level)) {
     GT_FRAME(0xB0u);
-    const u32 priority = func_08B2E2C0(game, a2);
+    const u32 priority = func_08B2E2C0(game, priority_level);
     u32 stack = 5120u;
     const u32 requested = params->f4;
     if (requested != 0u) stack = ((requested + 15u) & ~15u) + 1024u;
@@ -653,9 +653,9 @@ GT_FUNCTION(0x08C524C4u, func_08C524C4, Void, (Game &game, Ptr<Object_0886B5A4> 
 }
 
 GT_FUNCTION(0x08C524CCu, func_08C524CC, Float, (Game &game, Ptr<Object_08B4F548_1> self)) {
-    float kept_f1 = self->f8;
-    if (kept_f1 <= (0.0f)) kept_f1 = std::bit_cast<float>(bits_of(kept_f1) ^ 0x80000000u);
-    return kept_f1;
+    float magnitude = self->f8;
+    if (magnitude <= (0.0f)) magnitude = std::bit_cast<float>(bits_of(magnitude) ^ 0x80000000u);
+    return magnitude;
 }
 
 // func_08C524EC(object) -> the float at +0x8, negated when it is <= 0.
@@ -670,26 +670,26 @@ GT_FUNCTION(0x08C524ECu, func_08C524EC, Float, (Game &game, Ptr<Object_08C524EC>
 GT_FUNCTION(0x08C52670u, func_08C52670, Void, (Game &game, Ptr<Object_08B4F548_1> record, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> magnitude_out)) {
     GT_FRAME(0x20u);
     const float next_f0 = record->f4;
-    const float next_f0_2 = func_08C5250C(game, next_f0);
-    *magnitude_out = next_f0_2;
-    const float answer_2 = func_08B499B8(game, next_f0_2);
-    const float kept_f1 = 0.0f;
-    if (answer_2 == kept_f1) {
-        *first_out = kept_f1;
-        const float next_f1 = record->f20;
-        const float next_f0_3 = record->f18;
-        const float answer_3 = func_08B4A430(game, next_f0_3, next_f1);
+    const float magnitude = func_08C5250C(game, next_f0);
+    *magnitude_out = magnitude;
+    const float answer_2 = func_08B499B8(game, magnitude);
+    const float zero = 0.0f;
+    if (answer_2 == zero) {
+        *first_out = zero;
+        const float fallback_x = record->f20;
+        const float fallback_y = record->f18;
+        const float answer_3 = func_08B4A430(game, fallback_y, fallback_x);
         *second_out = answer_3;
     } else {
-        const float next_f0_4 = record->f1C;
-        const float next_f1_2 = record->f10;
-        const float next_f0_5 = -next_f0_4;
-        const float answer_4 = func_08B4A430(game, next_f0_5, next_f1_2);
+        const float element_at_1c = record->f1C;
+        const float first_x = record->f10;
+        const float first_y = -element_at_1c;
+        const float answer_4 = func_08B4A430(game, first_y, first_x);
         *first_out = answer_4;
         const float next_f0_6 = record->f8;
-        const float next_f1_3 = record->f0;
-        const float next_f0_7 = -next_f0_6;
-        const float answer_5 = func_08B4A430(game, next_f0_7, next_f1_3);
+        const float second_x = record->f0;
+        const float second_y = -next_f0_6;
+        const float answer_5 = func_08B4A430(game, second_y, second_x);
         *second_out = answer_5;
     }
 }
@@ -699,26 +699,26 @@ GT_FUNCTION(0x08C52670u, func_08C52670, Void, (Game &game, Ptr<Object_08B4F548_1
 GT_FUNCTION(0x08C52718u, func_08C52718, Void, (Game &game, Ptr<Object_08B4F548_1> record, Ptr<float> zero_out, Ptr<float> angle_out, Ptr<float> other_out)) {
     GT_FRAME(0x20u);
     const float next_f0 = record->f8;
-    const float next_f0_2 = -next_f0;
-    const float next_f0_3 = func_08C5250C(game, next_f0_2);
-    *angle_out = next_f0_3;
-    const float answer_2 = func_08B499B8(game, next_f0_3);
-    const float kept_f1 = 0.0f;
-    if (answer_2 == kept_f1) {
-        *zero_out = kept_f1;
-        const float next_f0_4 = record->fC;
-        const float next_f1 = record->f10;
-        const float next_f0_5 = -next_f0_4;
-        const float answer_3 = func_08B4A430(game, next_f0_5, next_f1);
+    const float negated_element = -next_f0;
+    const float angle = func_08C5250C(game, negated_element);
+    *angle_out = angle;
+    const float answer_2 = func_08B499B8(game, angle);
+    const float zero = 0.0f;
+    if (answer_2 == zero) {
+        *zero_out = zero;
+        const float element_at_c = record->fC;
+        const float fallback_x = record->f10;
+        const float fallback_y = -element_at_c;
+        const float answer_3 = func_08B4A430(game, fallback_y, fallback_x);
         *other_out = answer_3;
     } else {
-        const float next_f0_6 = record->f14;
-        const float next_f1_2 = record->f20;
-        const float answer_4 = func_08B4A430(game, next_f0_6, next_f1_2);
+        const float zero_out_y = record->f14;
+        const float zero_out_x = record->f20;
+        const float answer_4 = func_08B4A430(game, zero_out_y, zero_out_x);
         *zero_out = answer_4;
-        const float next_f1_3 = record->f0;
-        const float next_f0_7 = record->f4;
-        const float answer_5 = func_08B4A430(game, next_f0_7, next_f1_3);
+        const float other_x = record->f0;
+        const float other_y = record->f4;
+        const float answer_5 = func_08B4A430(game, other_y, other_x);
         *other_out = answer_5;
     }
 }
@@ -1085,9 +1085,9 @@ GT_FUNCTION(0x08C53CC4u, func_08C53CC4, Void, (Game &game, u32 distance, Ptr<Obj
     if (old != 0u) object->f0 = old + distance;
 }
 
-GT_FUNCTION(0x08C53CDCu, func_08C53CDC, Void, (Game &game, u32 a0, Ptr<Object_08C53CDC_1> object)) {
+GT_FUNCTION(0x08C53CDCu, func_08C53CDC, Void, (Game &game, u32 delta, Ptr<Object_08C53CDC_1> object)) {
     const u32 old = object->f0;
-    if (old != 0u) object->f0 = old + a0;
+    if (old != 0u) object->f0 = old + delta;
 }
 
 GT_FUNCTION(0x08C53CF4u, func_08C53CF4, Word, (Game &game, Ptr<u32> self)) {

@@ -91,9 +91,9 @@ GT_FUNCTION(0x08B38A14u, func_08B38A14, Word, (Game &game, Ptr<Object_08B388FC> 
 }
 
 // func_08B38C78 with other constants:
-GT_FUNCTION(0x08B38C00u, func_08B38C00, Word, (Game &game, Ptr<Object_08B38C00> self, u32 half, Ptr<Object_08B38C00_2> object, Ptr<Object_08B38C00_3> a3)) {
+GT_FUNCTION(0x08B38C00u, func_08B38C00, Word, (Game &game, Ptr<Object_08B38C00> self, u32 half, Ptr<Object_08B38C00_2> object, Ptr<Object_08B38C00_3> other_object)) {
     const Ptr<Object_08B38C00_first> first = object->f4;
-    const Ptr<Object_08B38C00_second> second = a3->f4;
+    const Ptr<Object_08B38C00_second> second = other_object->f4;
     self->f0 = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
     self->f8 = static_cast<u16>(half);
     self->f4 = 0u;
@@ -119,12 +119,12 @@ GT_FUNCTION(0x08B38C00u, func_08B38C00, Word, (Game &game, Ptr<Object_08B38C00> 
     return result;
 }
 
-// 0x08B38C78 (a0 = the record, a1 = a halfword, object / a3 = two shared records): vtables 0x08CDA928, 0x08CDA8E8 and
+// 0x08B38C78 (a0 = the record, a1 = a halfword, object / other_object = two shared records): vtables 0x08CDA928, 0x08CDA8E8 and
 // 0x08CDA8F8, the halfword at +8, zeros at +4 and +0x10, the shared records at +0x18 / +0x20 with one more reference
 // on each (their word +4) and the vtable 0x08CDA908 at +0x14 / +0x1C.
-GT_FUNCTION(0x08B38C78u, func_08B38C78, Void, (Game &game, Ptr<Object_08B38C00> self, u32 half, Ptr<Object_08B38C78_2> object, Ptr<Object_08B38C78_3> a3)) {
+GT_FUNCTION(0x08B38C78u, func_08B38C78, Void, (Game &game, Ptr<Object_08B38C00> self, u32 half, Ptr<Object_08B38C78_2> object, Ptr<Object_08B38C78_3> other_object)) {
     const Ptr<Object_08B38C00_first> first = object->f4;
-    const Ptr<Object_08B38C00_second> second = a3->f4;
+    const Ptr<Object_08B38C00_second> second = other_object->f4;
     self->f0 = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
     self->f8 = static_cast<u16>(half);
     self->f4 = 0u;

@@ -18,15 +18,15 @@ namespace {
 
 // register_object(object, a, b) with the member's vtable and registry: object = {vtable, 0, a, b}; then
 // func_08B18DC4(registry(), object, b) (tail call; v0 stays the registry's).
-void register_object(Game &game, u32 object, u32 a1, u32 a2, u32 vtable, u32 registry) {
-    put(game, object + 8u, a1);
+void register_object(Game &game, u32 object, u32 text, u32 a2, u32 vtable, u32 registry) {
+    put(game, object + 8u, text);
     put(game, object, vtable);
     put(game, object + 0xCu, a2);
     put(game, object + 4u, 0u);
     u32 found;
     {
         GT_FRAME(0x10u);
-        const u32 result = call_address(game, registry, {object, a1, a2}).v0;
+        const u32 result = call_address(game, registry, {object, text, a2}).v0;
         found = result;
     }
     func_08B18DC4(game, found, object);

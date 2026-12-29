@@ -275,10 +275,10 @@ GT_FUNCTION(0x0882E624u, MOrganizer_startVehiclePitWork, Void, (Game &game, u32 
 }
 
 // Stores into the holder in a0 a new bool object made from what 0x08862BF8 says about the current value object.
-GT_FUNCTION(0x08833B90u, MOrganizer_startReplayWithCurrentRace, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08833B90u, MOrganizer_startReplayWithCurrentRace, Word, (Game &game, u32 destination, u32 context)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, source, 4u);
-    func_088297A8(game, &source, a1);
+    func_088297A8(game, &source, context);
     const Ptr<Object_0881B068> object = source;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08862A90> converted = func_088294D0(game, object);
@@ -292,11 +292,11 @@ GT_FUNCTION(0x08833B90u, MOrganizer_startReplayWithCurrentRace, Word, (Game &gam
 
 // Like 0x08833B90, but the flag comes from 0x088DE9CC applied to what 0x0885EDF8 returns; the source object is
 // destroyed last.
-GT_FUNCTION(0x08833CACu, MOrganizer_isOnline, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08833CACu, MOrganizer_isOnline, Word, (Game &game, u32 destination, u32 context)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, source, 0u);
     GT_LOCAL(u32, result, 4u);
-    func_088297A8(game, &source, a1);
+    func_088297A8(game, &source, context);
     const Ptr<Object_0881B068> object = source;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B068> converted = func_088294D0(game, object);

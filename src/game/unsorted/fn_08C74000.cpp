@@ -75,14 +75,14 @@ GT_FUNCTION(0x08C74368u, func_08C74368, Word, (Game &, u32 first)) {
 }
 
 // Sets the vtable pointer.
-GT_FUNCTION(0x08C74370u, func_08C74370, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = table_08D774A4;
+GT_FUNCTION(0x08C74370u, func_08C74370, Word, (Game &game, Ptr<u32> destination)) {
+    *destination = table_08D774A4;
     return table_08D774A4;
 }
 
 // Sets the vtable pointer.
-GT_FUNCTION(0x08C74384u, func_08C74384, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = table_08D774A4;
+GT_FUNCTION(0x08C74384u, func_08C74384, Word, (Game &game, Ptr<u32> destination)) {
+    *destination = table_08D774A4;
     return table_08D774A4;
 }
 
@@ -171,10 +171,10 @@ GT_FUNCTION(0x08C7506Cu, func_08C7506C, Word, (Game &game, Ptr<Object_08C7506C> 
     return func_08C74FAC(game, self, position - data, count - position, source, static_cast<u32>(signed_length));
 }
 
-// 0x08C750C0 (a0 = a pointer to a buffer pointer, a1 = an end pointer, a2 = a signed byte): 0x08C74FAC(object, end - base,
+// 0x08C750C0 (a0 = a pointer to a buffer pointer, a1 = an end pointer, fill_byte = a signed byte): 0x08C74FAC(object, end - base,
 // 0, 1, byte), then -1 goes to *(base - 4) and v0 = base + (end - base).
-GT_FUNCTION(0x08C750C0u, func_08C750C0, Word, (Game &game, Ptr<Object_08C750C0> self, u32 end, u32 a2)) {
-    const u32 extra = static_cast<u32>(static_cast<s8>((a2)));
+GT_FUNCTION(0x08C750C0u, func_08C750C0, Word, (Game &game, Ptr<Object_08C750C0> self, u32 end, u32 fill_byte)) {
+    const u32 extra = static_cast<u32>(static_cast<s8>((fill_byte)));
     GT_FRAME(0x10u);
     const u32 base = self->f0;
     const u32 count = end - base;
@@ -364,8 +364,8 @@ GT_FUNCTION(0x08C75E60u, func_08C75E60, Word, (Game &game, u32 string, u32 a1)) 
 }
 
 // Tail call to 0x08C75EFC with the same arguments.
-GT_FUNCTION(0x08C75FF0u, func_08C75FF0, Void, (Game &game, u32 self, u32 a1)) {
-    func_08C75EFC(game, self, a1);
+GT_FUNCTION(0x08C75FF0u, func_08C75FF0, Void, (Game &game, u32 self, u32 packed_colour)) {
+    func_08C75EFC(game, self, packed_colour);
 }
 
 // 0x08C76214: the five-argument replace through 0x08C75FF8.
@@ -426,11 +426,11 @@ GT_FUNCTION(0x08C766E8u, func_08C766E8, Void, (Game &game, Ptr<Object_08C766E8> 
 }
 
 GT_FUNCTION(0x08C76A6Cu, func_08C76A6C, Word, (Game &game, Ptr<Object_08C76A6C> self)) {
-    const Ptr<u32> next_a0 = address_of(self->f24);
+    const Ptr<u32> member_object = address_of(self->f24);
     {
                      GT_FRAME(0x10u);
                      {
-                         const u32 result = func_08B61534(game, next_a0);
+                         const u32 result = func_08B61534(game, member_object);
                          return result;
                      }
                  }
@@ -467,31 +467,31 @@ GT_FUNCTION(0x08C76B74u, func_08C76B74, Word, (Game &, u32 self)) {
 }
 
 // --- 0x08C76B7C: drain a queue into a host object, 2-word status protocol -----------------------------------------------
-// a0 = this. word(+0x10) < word(+0x14) (unsigned) asks the vtable slot 0x34 with a1 = -1 and remembers (s2) whether the
-// answer was not -1; otherwise s2 = 1. A zero byte at +0x82 returns s2. The object at +0x90 (null -> 0x08B5A9FC) is
-// asked with slot 0x18; a non-zero answer returns s2, s2 = 0 returns 0. Otherwise the loop calls the host's slot 0xC with
-// (host, this+0x48, sp+4, sp+0x84, sp) and reads a status: 2 (or an incomplete 0x08B617A8 copy into this+0x24) clears s2
-// and ends, 0 ends, 1 keeps going while the copy moved something and s2 is set, anything above 2 breaks out to the same
-// tail. The tail with s2 set asks the vtable slot 0x34 again and returns 1 (answer != -1) or 0, else 0.
+// a0 = this. word(+0x10) < word(+0x14) (unsigned) asks the vtable slot 0x34 with a1 = -1 and remembers (succeeded) whether the
+// answer was not -1; otherwise succeeded = 1. A zero byte at +0x82 returns succeeded. The object at +0x90 (null -> 0x08B5A9FC) is
+// asked with slot 0x18; a non-zero answer returns succeeded, succeeded = 0 returns 0. Otherwise the loop calls the host's slot 0xC with
+// (host, this+0x48, sp+4, sp+0x84, sp) and reads a status: 2 (or an incomplete 0x08B617A8 copy into this+0x24) clears succeeded
+// and ends, 0 ends, 1 keeps going while the copy moved something and succeeded is set, anything above 2 breaks out to the same
+// tail. The tail with succeeded set asks the vtable slot 0x34 again and returns 1 (answer != -1) or 0, else 0.
 GT_FUNCTION(0x08C76B7Cu, func_08C76B7C, Word, (Game &game, Ptr<Object_08C76AFC> self)) {
     GT_FRAME(0xC0u);
     GT_LOCAL(u32, local_0, 0u);
-    u32 s2 = 1u;
+    u32 succeeded = 1u;
     if (self->f10 < self->f14) {
-        s2 = 0u;
-        if (call_pointer(game, self->f0->f34, {self, 0xFFFFFFFFu}).v0 != 0xFFFFFFFFu) s2 = 1u;
+        succeeded = 0u;
+        if (call_pointer(game, self->f0->f34, {self, 0xFFFFFFFFu}).v0 != 0xFFFFFFFFu) succeeded = 1u;
     }
     if (self->f82 == 0u) {
-        return s2;
+        return succeeded;
     }
     const Ptr<Object_08C76B7C_current> host = self->f90;
     if (host == 0u) {
         return static_cast<u32>(func_08B5A9FC(game));
     }
     if (call_pointer(game, host->f0->f18, {host}).v0 != 0u) {
-        return s2;
+        return succeeded;
     }
-    if (s2 == 0u) {
+    if (succeeded == 0u) {
         return 0u;
     }
     const u32 destination = self + 0x48u;
@@ -502,20 +502,20 @@ GT_FUNCTION(0x08C76B7Cu, func_08C76B7C, Word, (Game &game, Ptr<Object_08C76AFC> 
         const u32 status = call_pointer(game, current->f0->fC, {current, destination, buffer, source, address_of(local_0)}).v0;
         if (status > 2u) break;
         if (status == 2u) {
-            s2 = 0u;
+            succeeded = 0u;
             break;
         }
         const s32 count = static_cast<s32>(local_0 - buffer);
         if (count > 0 && func_08B617A8(game, address_of(self->f24), buffer, static_cast<u32>(count)) !=
                              static_cast<u32>(count)) {
-            s2 = 0u;
+            succeeded = 0u;
             break;
         }
         if (status != 1u) break;
         if (count <= 0) break;
-        if (s2 == 0u) break;
+        if (succeeded == 0u) break;
     }
-    if (s2 == 0u) {
+    if (succeeded == 0u) {
         return 0u;
     }
     if (call_pointer(game, self->f0->f34, {self, 0xFFFFFFFFu}).v0 != 0xFFFFFFFFu) {

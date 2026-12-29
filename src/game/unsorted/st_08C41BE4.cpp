@@ -93,9 +93,9 @@ GT_FUNCTION(0x08C44884u, func_08C44884, Word, (Game &game)) {
 }
 
 // Erases the 16-bit item at `at` from the array whose end pointer is array+4, moving the items after it down. Returns `at`.
-GT_FUNCTION(0x08C46DDCu, func_08C46DDC, Void, (Game &game, Ptr<Object_089AFA10_2> value, Ptr<Object_08C46DDC_1> a1)) {
+GT_FUNCTION(0x08C46DDCu, func_08C46DDC, Void, (Game &game, Ptr<Object_089AFA10_2> value, Ptr<Object_08C46DDC_1> erase_position)) {
     const Ptr<Object_089AFA10_2> array = value;
-    const Ptr<Object_08C46DDC_1> at = a1;
+    const Ptr<Object_08C46DDC_1> at = erase_position;
     GT_FRAME(0x10u);
     const Ptr<u8> next = address_of(at->f2);
     Ptr<Object_08C46F94_1> end = array->f4;
@@ -191,10 +191,10 @@ GT_FUNCTION(0x08C4F1B4u, func_08C4F1B4, Void, (Game &game, Ptr<Object_08C4F1B4> 
 
 // Inserts a copy of `source` before `position` in the vector (begin, end, capacity) of 0x10-byte elements
 // {text bytes +0, length +4, flags +8 / +9, word +0xC}; a full vector moves to a block of twice the elements.
-GT_FUNCTION(0x08C5086Cu, func_08C5086C, Void, (Game &game, Ptr<Object_08C5086C> header, Ptr<Object_08C5086C_1> a1, Ptr<Object_08C5086C_2> a2)) {
+GT_FUNCTION(0x08C5086Cu, func_08C5086C, Void, (Game &game, Ptr<Object_08C5086C> header, Ptr<Object_08C5086C_1> insert_position, Ptr<Object_08C5086C_2> source_element)) {
     const Ptr<Object_08C5086C> vector = header;
-    const Ptr<Object_08C5086C_1> position = a1;
-    const Ptr<Object_08C5086C_2> source = a2;
+    const Ptr<Object_08C5086C_1> position = insert_position;
+    const Ptr<Object_08C5086C_2> source = source_element;
     GT_FRAME(0x40u);
     Ptr<Object_08C50744_1> end = vector->f4;
     if (end == vector->f8) {

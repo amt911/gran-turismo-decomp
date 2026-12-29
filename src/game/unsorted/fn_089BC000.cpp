@@ -236,7 +236,7 @@ GT_FUNCTION(0x089BD668u, func_089BD668, Word, (Game &game, u32 self)) {
 // its virtual +0x1C(object, frame + 0x10, frame + 4 string) fills a second record, which 0x089BA4D8(record, 0x089BD668(object)) and 0x089B8F38(record's +0x48, first record, record)
 // complete; the first record's +0x68 string is then set to the constant 0x08CF6ED8 (0x08A5D414, copied back with 0x08A5BAD8 unless it is the same string). Every temporary
 // string goes through 0x08A5B9EC; each null record is reported through 0x08A5BB7C and used anyway.
-GT_FUNCTION(0x089BD694u, func_089BD694, Void, (Game &game, Ptr<Object_089BD694> object, u32 a1)) {
+GT_FUNCTION(0x089BD694u, func_089BD694, Void, (Game &game, Ptr<Object_089BD694> object, u32 search_key)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const auto checked = [&](u32 pointer, u32 message) {
@@ -244,7 +244,7 @@ GT_FUNCTION(0x089BD694u, func_089BD694, Void, (Game &game, Ptr<Object_089BD694> 
     };
     const u32 list = object->f5C;
     if (list == 0u) return;
-    const Ptr<Object_089BD694_lookup> lookup = func_08BFE8D8(game, list, a1);
+    const Ptr<Object_089BD694_lookup> lookup = func_08BFE8D8(game, list, search_key);
     if (object->f5C + 4u == lookup) return;
     GT_LOCAL(u32, first_slot, 8u);
     GT_LOCAL(u32, text_slot, 0xCu);
@@ -771,9 +771,9 @@ GT_FUNCTION(0x089BFBE4u, func_089BFBE4, Void, (Game &game, Ptr<Object_089BE884> 
     (void)gt_libc_page_heap_heap_unlock(game, self + 688u);
 }
 
-GT_FUNCTION(0x089BFC50u, func_089BFC50, Void, (Game &game, u32 a0, Ptr<Object_089BFC50_1> source)) {
-    u32 lock = a0 + 0x2B0u;
-    u32 target = a0 + 0x264u;
+GT_FUNCTION(0x089BFC50u, func_089BFC50, Void, (Game &game, u32 object, Ptr<Object_089BFC50_1> source)) {
+    u32 lock = object + 0x2B0u;
+    u32 target = object + 0x264u;
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);

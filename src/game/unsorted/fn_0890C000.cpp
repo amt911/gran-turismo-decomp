@@ -32,26 +32,26 @@ using namespace structured;
 // Scales the float vector at a1 (x, y, z, w) by the scalar f12 into the vector at a0; w is copied, not scaled.
 // Products are taken in the operand order of the original. v0 = a0.
 GT_FUNCTION(0x0890E370u, func_0890E370, Word, (Game &game, Ptr<Vector4> dst, Ptr<Vector4> src, float scale)) {
-    float kept_f1 = src->x;
-    kept_f1 = hot::psp_mul(kept_f1, scale);
-    bits(dst->x) = bits_of(kept_f1);
-    float kept_f0 = src->y;
-    kept_f0 = hot::psp_mul(scale, kept_f0);
-    bits(dst->y) = bits_of(kept_f0);
-    kept_f1 = src->z;
-    const float next_f0 = hot::psp_mul(scale, kept_f1);
-    bits(dst->z) = bits_of(next_f0);
-    kept_f0 = src->w;
-    bits(dst->w) = bits_of(kept_f0);
+    float scaled_x = src->x;
+    scaled_x = hot::psp_mul(scaled_x, scale);
+    bits(dst->x) = bits_of(scaled_x);
+    float scaled_y = src->y;
+    scaled_y = hot::psp_mul(scale, scaled_y);
+    bits(dst->y) = bits_of(scaled_y);
+    scaled_x = src->z;
+    const float scaled_z = hot::psp_mul(scale, scaled_x);
+    bits(dst->z) = bits_of(scaled_z);
+    scaled_y = src->w;
+    bits(dst->w) = bits_of(scaled_y);
     return dst;
 }
 
 // func_0890E3A4(flag, x, y, z) -> render::set_fog_range(p, (y - p * k) / (1 - k)) for k = min(z, 0.99) and p =
 // flag ? -1000000 : x.
-GT_FUNCTION(0x0890E3A4u, func_0890E3A4, Word, (Game &game, u32 a0, float x, float y, float z)) {
+GT_FUNCTION(0x0890E3A4u, func_0890E3A4, Word, (Game &game, u32 open_start, float x, float y, float z)) {
     const float limit = std::bit_cast<float>(0x3F7D70A4u);
     const float k = z < limit ? z : limit;
-    const float p = (a0 & 0xFFu) != 0u ? -1000000.0f : x;
+    const float p = (open_start & 0xFFu) != 0u ? -1000000.0f : x;
     const float q = (y - hot::psp_mul(p, k)) / (1.0f - k);
     GT_FRAME(0x30u);
     return render::set_fog_range(game, p, q);
@@ -317,14 +317,14 @@ GT_FUNCTION(0x0890F65Cu, func_0890F65C, Void, (Game &)) {
 }
 
 // 0x0890F90C (a0 = object, a1 = argument, a2 = holder with a vtable, f12 = scale): the holder's virtuals +0x6C and +0x7C and the object's bytes
-// +0 / +1 pick a pair (f1, f2): (10, 0) | (0.5, 1) | (1, 0); it is stored at +0x18 + {0xC, 4, 8}; then 0x082B47B4(a1, f12 = x * x * y with
+// +0 / +1 pick a pair (zw_value, y_value): (10, 0) | (0.5, 1) | (1, 0); it is stored at +0x18 + {0xC, 4, 8}; then 0x082B47B4(a1, f12 = x * x * y with
 // x = +0x18, y = +4), 0x082B4BDC(a0 + 8, scale) and a tail call of 0x082B4BDC(a0 + 0x18, scale).
 GT_FUNCTION(0x0890F90Cu, func_0890F90C, Void, (Game &game, Ptr<Object_0890F90C> object, Ptr<Object_0890F664_1> argument_value, Ptr<Object_08867D0C_1> holder, float scale)) {
     const Ptr<Vector4> block = address_of(object->f18);
     {
         GT_FRAME(0x20u);
-        float f1;
-        float f2;
+        float zw_value;
+        float y_value;
         const u32 first = call_pointer(game, holder->f0->f6C, {holder}, {scale}).v0;
         bool far_pair = false;
         if (first == 0u) {
@@ -338,18 +338,18 @@ GT_FUNCTION(0x0890F90Cu, func_0890F90C, Void, (Game &game, Ptr<Object_0890F90C> 
             }
         }
         if (far_pair) {
-            f1 = 10.0f;
-            f2 = 0.0f;
+            zw_value = 10.0f;
+            y_value = 0.0f;
         } else if (object->f1 != 0u) {
-            f1 = 0.5f;
-            f2 = 1.0f;
+            zw_value = 0.5f;
+            y_value = 1.0f;
         } else {
-            f1 = 1.0f;
-            f2 = 0.0f;
+            zw_value = 1.0f;
+            y_value = 0.0f;
         }
-        block->w = f1;
-        block->y = f2;
-        block->z = f1;
+        block->w = zw_value;
+        block->y = y_value;
+        block->z = zw_value;
         const float x = object->f18.x;
         const float y = object->f4;
         const float product = hot::psp_mul(x, hot::psp_mul(x, y));

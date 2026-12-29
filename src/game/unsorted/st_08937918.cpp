@@ -180,9 +180,9 @@ GT_FUNCTION(0x0893AD80u, func_0893AD80, Float,
     return value / limit;
 }
 
-// Wraps the angle at *a0 (radians) into the range -pi..pi by taking whole turns off it.
-GT_FUNCTION(0x0893C4F0u, func_0893C4F0, Float, (Game &game, Ptr<float> a0)) {
-    const float angle = *a0;
+// Wraps the angle at *angle_source (radians) into the range -pi..pi by taking whole turns off it.
+GT_FUNCTION(0x0893C4F0u, func_0893C4F0, Float, (Game &game, Ptr<float> angle_source)) {
+    const float angle = *angle_source;
     const float pi = float_of(0x40490FDBu);
     const float two_pi = float_of(0x40C90FDBu);
     const float turns = static_cast<float>(signed_of(gt::trunc_word((std::fabs(angle) + pi) / two_pi)));

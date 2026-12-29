@@ -435,11 +435,11 @@ GT_FUNCTION(0x08A21A80u, func_08A21A80, Word, (Game &game, Ptr<Object_08A2150C> 
 }
 
 // Converts the first argument to a string (with two or more, asks the second for a value first).
-GT_FUNCTION(0x08A21C48u, MSoundEffect_play, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_08A21C48_3> values)) {
+GT_FUNCTION(0x08A21C48u, MSoundEffect_play, Void, (Game &game, u32, u32 self, s32 count, Ptr<Object_08A21C48_3> values)) {
     if (count <= 0) return;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
-    func_08A21818(game, &local_4, a1);
+    func_08A21818(game, &local_4, self);
     const Ptr<Object_08A21C48_source> source = values->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A21C48_table> table = source->f0;

@@ -18,7 +18,7 @@ namespace {
 // 0x08C11A30 at that record (`after`: the one after it); otherwise the record is appended: copied in place when there is room (two
 // 0x0896418C sub-copies), else through 0x08C11600. The frame's record is destroyed by 0x089D6684.
 u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
-    float kept_f0 = 0.0f;
+    float scale = 0.0f;
     GT_FRAME(0x80u);
     if (static_cast<s32>(index) >= 0) {
         const u32 method = word(game, word(game, owner) + 0x1C8u);
@@ -33,7 +33,7 @@ u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
     func_089D76A8(game, temp);
     u32 end = word(game, vec + 0x4u);
     const u32 capacity_end = word(game, vec + 0x8u);
-    kept_f0 = 1.0f;
+    scale = 1.0f;
     put_float(game, frame.at(0x40u), 1.0f);
     put(game, frame.at(0x50u), 0xFFFFFFFFu);
     put(game, frame.at(0x0u), methods_08CCFF88);
@@ -43,9 +43,9 @@ u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
     if (end == capacity_end) {
         func_08C11600(game, vec, end, temp);
     } else {
-        kept_f0 = float_at(game, frame.at(0xCu));
+        scale = float_at(game, frame.at(0xCu));
         if (end != 0u) {
-            put_float(game, end + 0xCu, kept_f0);
+            put_float(game, end + 0xCu, scale);
             put(game, end + 0x4u, word(game, frame.at(0x4u)));
             put_float(game, end + 0x10u, float_at(game, frame.at(0x10u)));
             put_float(game, end + 0x14u, float_at(game, frame.at(0x14u)));
@@ -53,7 +53,7 @@ u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
             put_float(game, end + 0x18u, float_at(game, frame.at(0x18u)));
             put_float(game, end + 0x1Cu, float_at(game, frame.at(0x1Cu)));
             put(game, end + 0x0u, methods_08CCFF88);
-            kept_f0 = float_at(game, frame.at(0x1Cu));
+            scale = float_at(game, frame.at(0x1Cu));
             func_0896418C(game, end + 0x20u, frame.at(0x20u));
             put(game, end + 0x30u, word(game, frame.at(0x30u)));
             func_0896418C(game, end + 0x40u, frame.at(0x40u));

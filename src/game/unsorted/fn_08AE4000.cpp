@@ -28,9 +28,9 @@ GT_FUNCTION(0x08AE4778u, func_08AE4778, Void, (Game &game, Ptr<Object_08AE3678> 
     func_08AE85E8(game, static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(object->f1A)))), frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08AE4A7Cu, func_08AE4A7C, Word, (Game &game, Ptr<Object_08AE3158>, Ptr<Object_08AE3678> object, u32 a2)) {
+GT_FUNCTION(0x08AE4A7Cu, func_08AE4A7C, Word, (Game &game, Ptr<Object_08AE3158>, Ptr<Object_08AE3678> object, u32 low_bits)) {
     const u32 value = (object->fB + 1u) << 24;
-    return a2 | value;
+    return low_bits | value;
 }
 
 // Runs a task's step callback while it asks to continue (at most 0x4000 steps).

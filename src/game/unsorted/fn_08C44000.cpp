@@ -45,9 +45,9 @@ GT_FUNCTION(0x08C44558u, func_08C44558, Word, (Game &game, u32 self)) {
 }
 
 // Returns `this` adjusted by -0x28 (the jump target is the next two instructions).
-GT_FUNCTION(0x08C44560u, func_08C44560, Word, (Game &game, Ptr<Object_08AFA3F0> a0)) {
+GT_FUNCTION(0x08C44560u, func_08C44560, Word, (Game &game, Ptr<Object_08AFA3F0> object)) {
     static_cast<void>(game.rt);
-    return a0;
+    return object;
 }
 
 GT_FUNCTION(0x08C44568u, func_08C44568, Word, (Game &, Ptr<Object_08AFB068> first)) {
@@ -80,8 +80,8 @@ GT_FUNCTION(0x08C445A0u, func_08C445A0, Word, (Game &game, u32 self)) {
 }
 
 // Returns its object.
-GT_FUNCTION(0x08C445A8u, func_08C445A8, Word, (Game &, Ptr<Object_08AFA88C> a0)) {
-    return a0;
+GT_FUNCTION(0x08C445A8u, func_08C445A8, Word, (Game &, Ptr<Object_08AFA88C> object)) {
+    return object;
 }
 
 GT_FUNCTION(0x08C445B0u, func_08C445B0, Void, (Game &game, u32 self, Ptr<Object_08AFA974_1> record)) {
@@ -626,8 +626,8 @@ GT_FUNCTION(0x08C45CFCu, func_08C45CFC, Void, (Game &, u32 cursor, u32 last)) {
     while (cursor != last) cursor += 0xCu;
 }
 
-GT_FUNCTION(0x08C45D74u, func_08C45D74, Word, (Game &, u32 a0)) {
-    return a0;
+GT_FUNCTION(0x08C45D74u, func_08C45D74, Word, (Game &, u32 object)) {
+    return object;
 }
 
 // field_getter rows
@@ -655,8 +655,8 @@ GT_FUNCTION(0x08C45DA4u, func_08C45DA4, Word, (Game &, Ptr<Vector4> first)) {
     return first;
 }
 
-GT_FUNCTION(0x08C45DACu, func_08C45DAC, DoubleWord, (Game &, u32 a0, u32 a1)) {
-    return pair(a0, a1);
+GT_FUNCTION(0x08C45DACu, func_08C45DAC, DoubleWord, (Game &, u32 low_word, u32 high_word)) {
+    return pair(low_word, high_word);
 }
 
 // func_08C45DC0(a0, f12) -> the pair (the float's bits, a0) in v0 / v1.
@@ -664,28 +664,28 @@ GT_FUNCTION(0x08C45DC0u, func_08C45DC0, DoubleWord, (Game &, u32 a0, float step)
     return pair(std::bit_cast<u32>(step), a0);
 }
 
-GT_FUNCTION(0x08C45DD8u, func_08C45DD8, Word, (Game &, u32 a0)) {
-    return a0;
+GT_FUNCTION(0x08C45DD8u, func_08C45DD8, Word, (Game &, u32 object)) {
+    return object;
 }
 
 GT_FUNCTION(0x08C45DE0u, func_08C45DE0, DoubleWord, (Game &, u32 a0, float f0)) {
     return pair(std::bit_cast<u32>(f0), a0);
 }
 
-GT_FUNCTION(0x08C45DF8u, func_08C45DF8, Word, (Game &, Ptr<Object_08C45DF8> a0)) {
-    return a0;
+GT_FUNCTION(0x08C45DF8u, func_08C45DF8, Word, (Game &, Ptr<Object_08C45DF8> object)) {
+    return object;
 }
 
-GT_FUNCTION(0x08C45E00u, func_08C45E00, DoubleWord, (Game &, u32 a0, float f0)) {
-    return pair(a0, bits_of(f0));
+GT_FUNCTION(0x08C45E00u, func_08C45E00, DoubleWord, (Game &, u32 slot, float half_value)) {
+    return pair(slot, bits_of(half_value));
 }
 
 GT_FUNCTION(0x08C45E18u, func_08C45E18, DoubleWord, (Game &, u32 a0, Ptr<Object_08BAE2B0> a1)) {
     return pair(a0, a1);
 }
 
-GT_FUNCTION(0x08C45E2Cu, func_08C45E2C, DoubleWord, (Game &, u32 a0, u32 a1)) {
-    return pair(a0, a1);
+GT_FUNCTION(0x08C45E2Cu, func_08C45E2C, DoubleWord, (Game &, u32 low_word, u32 high_word)) {
+    return pair(low_word, high_word);
 }
 
 // func_08C45E40 / func_08C45DE0(a, x): the pair (the bits of x, a).
@@ -705,8 +705,8 @@ GT_FUNCTION(0x08C45E80u, func_08C45E80, DoubleWord, (Game &, u32 from, u32 to)) 
     return pair(from, to);
 }
 
-GT_FUNCTION(0x08C45E94u, func_08C45E94, DoubleWord, (Game &, u32 a0, u32 a1)) {
-    return pair(a0, a1);
+GT_FUNCTION(0x08C45E94u, func_08C45E94, DoubleWord, (Game &, u32 low_word, u32 high_word)) {
+    return pair(low_word, high_word);
 }
 
 // func_08C45EA8(a0, f12) -> the pair (a0, the float's bits) in v0 / v1 (through a stack word).
@@ -714,16 +714,16 @@ GT_FUNCTION(0x08C45EA8u, func_08C45EA8, DoubleWord, (Game &, u32 a0, float f0)) 
     return pair(a0, std::bit_cast<u32>(f0));
 }
 
-GT_FUNCTION(0x08C45EC0u, func_08C45EC0, Word, (Game &, Ptr<Object_08AFD67C> a0)) {
-    return a0;
+GT_FUNCTION(0x08C45EC0u, func_08C45EC0, Word, (Game &, Ptr<Object_08AFD67C> object)) {
+    return object;
 }
 
 GT_FUNCTION(0x08C45EC8u, func_08C45EC8, DoubleWord, (Game &, Ptr<Object_08AFD67C> a0, u32 a1)) {
     return pair(a0, a1);
 }
 
-GT_FUNCTION(0x08C45EDCu, func_08C45EDC, DoubleWord, (Game &, u32 a0, u32 a1)) {
-    return pair(a0, a1);
+GT_FUNCTION(0x08C45EDCu, func_08C45EDC, DoubleWord, (Game &, u32 low_word, u32 high_word)) {
+    return pair(low_word, high_word);
 }
 
 // func_08C45EF0 / func_08C45FE0(a, x): the pair (the bits of x, a) — x goes through the stack as a float.
@@ -731,12 +731,12 @@ GT_FUNCTION(0x08C45EF0u, func_08C45EF0, DoubleWord, (Game &, u32 a0, float f0)) 
     return pair(std::bit_cast<u32>(f0), a0);
 }
 
-GT_FUNCTION(0x08C45F08u, func_08C45F08, DoubleWord, (Game &, u32 a0, u32 a1)) {
-    return pair(a0, a1);
+GT_FUNCTION(0x08C45F08u, func_08C45F08, DoubleWord, (Game &, u32 low_word, u32 high_word)) {
+    return pair(low_word, high_word);
 }
 
-GT_FUNCTION(0x08C45F1Cu, func_08C45F1C, DoubleWord, (Game &, u32 a0, u32 a1)) {
-    return pair(a0, a1);
+GT_FUNCTION(0x08C45F1Cu, func_08C45F1C, DoubleWord, (Game &, u32 low_word, u32 high_word)) {
+    return pair(low_word, high_word);
 }
 
 GT_FUNCTION(0x08C45F30u, func_08C45F30, DoubleWord, (Game &, Ptr<Object_08AFD524> low, u32 high)) {
@@ -751,20 +751,20 @@ GT_FUNCTION(0x08C45F58u, func_08C45F58, DoubleWord, (Game &, u32 low, Ptr<Vector
     return pair(low, high);
 }
 
-GT_FUNCTION(0x08C45F6Cu, func_08C45F6C, DoubleWord, (Game &, u32 a0, u32 a1)) {
-    return pair(a0, a1);
+GT_FUNCTION(0x08C45F6Cu, func_08C45F6C, DoubleWord, (Game &, u32 low_word, u32 high_word)) {
+    return pair(low_word, high_word);
 }
 
 GT_FUNCTION(0x08C45F80u, func_08C45F80, DoubleWord, (Game &, Ptr<Object_08BAE2B0> low, u32 high)) {
     return pair(low, high);
 }
 
-GT_FUNCTION(0x08C45F94u, func_08C45F94, Word, (Game &, u32 a0)) {
-    return a0;
+GT_FUNCTION(0x08C45F94u, func_08C45F94, Word, (Game &, u32 object)) {
+    return object;
 }
 
-GT_FUNCTION(0x08C45F9Cu, func_08C45F9C, Word, (Game &, u32 a0)) {
-    return a0;
+GT_FUNCTION(0x08C45F9Cu, func_08C45F9C, Word, (Game &, u32 object)) {
+    return object;
 }
 
 GT_FUNCTION(0x08C45FA4u, func_08C45FA4, DoubleWord, (Game &, u32 a0, u32 scene)) {
@@ -787,8 +787,8 @@ GT_FUNCTION(0x08C45FF8u, func_08C45FF8, DoubleWord, (Game &, Ptr<Object_08AFD67C
     return pair(a0, a1);
 }
 
-GT_FUNCTION(0x08C4600Cu, func_08C4600C, DoubleWord, (Game &, u32 a0, u32 a1)) {
-    return pair(a0, a1);
+GT_FUNCTION(0x08C4600Cu, func_08C4600C, DoubleWord, (Game &, u32 low_word, u32 high_word)) {
+    return pair(low_word, high_word);
 }
 
 GT_FUNCTION(0x08C46020u, func_08C46020, DoubleWord, (Game &, u32 low, u32 high)) {
@@ -804,9 +804,9 @@ GT_FUNCTION(0x08C46048u, func_08C46048, DoubleWord, (Game &, u32 low, u32 high))
 }
 
 GT_FUNCTION(0x08C4605Cu, func_08C4605C, Word, (Game &game, Ptr<Vector3> self)) {
-    const float kept_f1 = 0.0f;
-    float kept_f0 = self->x;
-    if (kept_f0 == kept_f1) { kept_f0 = self->y;  if (!(kept_f0 == kept_f1)) return 1u; else { kept_f0 = self->z; return kept_f0 == kept_f1 ? 0u : 1u; } }
+    const float zero = 0.0f;
+    float component = self->x;
+    if (component == zero) { component = self->y;  if (!(component == zero)) return 1u; else { component = self->z; return component == zero ? 0u : 1u; } }
     return 1u;
 }
 
@@ -1041,18 +1041,18 @@ GT_FUNCTION(0x08C46718u, func_08C46718, Void, (Game &game, Ptr<float> out, Ptr<f
     for (u32 i = 0; i < 3u; ++i) out[i] = hot::psp_mul(factor, vector[i]);
 }
 
-// 0x08C46744: scales the four floats at a1 by the float at a2's address into a0; f0 keeps the last factor read.
-GT_FUNCTION(0x08C46744u, func_08C46744, Void, (Game &game, Ptr<Vector4> out, Ptr<Vector4> in, Ptr<float> a2)) {
-    const float scale = *a2;
-    float kept_f1 = hot::psp_mul(scale, in->x);
-    out->x = kept_f1;
-    float kept_f0 = hot::psp_mul(scale, in->y);
-    out->y = kept_f0;
-    kept_f1 = hot::psp_mul(scale, in->z);
-    out->z = kept_f1;
-    kept_f0 = in->w;
-    const float kept_f2 = hot::psp_mul(scale, kept_f0);
-    out->w = kept_f2;
+// 0x08C46744: scales the four floats at a1 by the float at factor's address into a0; f0 keeps the last factor read.
+GT_FUNCTION(0x08C46744u, func_08C46744, Void, (Game &game, Ptr<Vector4> out, Ptr<Vector4> in, Ptr<float> factor)) {
+    const float scale = *factor;
+    float scaled_component = hot::psp_mul(scale, in->x);
+    out->x = scaled_component;
+    float component = hot::psp_mul(scale, in->y);
+    out->y = component;
+    scaled_component = hot::psp_mul(scale, in->z);
+    out->z = scaled_component;
+    component = in->w;
+    const float scaled_w = hot::psp_mul(scale, component);
+    out->w = scaled_w;
 }
 
 // func_08C4677C(this, q): n = sqrt(func_08C46364(q)) (a float); the frame holds 1 / n and func_08C46744(this, q, &frame) ends the function. v0 / v1 / f0 are
@@ -1072,8 +1072,8 @@ GT_FUNCTION(0x08C467D4u, func_08C467D4, Word, (Game &, Ptr<Vector4> first)) {
 }
 
 // func_08C467DC(this, other): when this == other the result matrix is built in a temporary (func_08C464BC(&temp, other), nine words) and copied over this
-// (four words at a time, then the last one); otherwise func_08C464BC(this, other) writes it directly. v0 / v1 are the callee's when the arguments differ;
-// when they are the same v0 = the last word copied and v1 = the sixth word of the temporary.
+// (four words at a time, then the last one); otherwise func_08C464BC(this, other) writes it directly. v0 / leftover_word are the callee's when the arguments differ;
+// when they are the same v0 = the last word copied and leftover_word = the sixth word of the temporary.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): this == other, the whole temporary-and-copy path (the `bne` falls through into the call with a0 = sp
 // from its delay slot; the loop copies four words per round for two rounds, then the ninth word). The routes only call it with two different matrices.
 GT_FUNCTION(0x08C467DCu, func_08C467DC, Void, (Game &game, Ptr<Object_08C467DC> self, Ptr<float> other)) {
@@ -1094,7 +1094,7 @@ GT_FUNCTION(0x08C467DCu, func_08C467DC, Void, (Game &game, Ptr<Object_08C467DC> 
         destination->f4 = w1;
         destination->f8 = w2;
         destination->fC = w3;
-        const u32 v1 = w1;
+        const u32 leftover_word = w1;
         source += 0x10u;
         ++destination;
     } while (source != frame.at(0x20u));

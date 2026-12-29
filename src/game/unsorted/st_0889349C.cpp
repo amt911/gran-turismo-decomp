@@ -15,14 +15,14 @@ namespace gt::game {
 using namespace structured;
 
 // Calls the function pointer stored at self + 0x30 with the word at self + 0x34 as its only argument; v0 is 0 when there is none.
-GT_FUNCTION(0x0889349Cu, func_0889349C, Word, (Game &game, Ptr<Object_088932A0> self, Ptr<Object_0889349C_1> a1)) {
+GT_FUNCTION(0x0889349Cu, func_0889349C, Word, (Game &game, Ptr<Object_088932A0> self, Ptr<Object_0889349C_1> message)) {
     GT_FRAME(0x10u);
     const u32 method = self->f30;
     if (method == 0u) {
         return 0u;
     }
     low_word_before(game, 0u);
-    return call_address(game, method, {self->f34, a1}).v0;
+    return call_address(game, method, {self->f34, message}).v0;
 }
 
 // Returns word(rt, self) + (signed byte at word(rt, self)) * 0x26D0 + 0xFD8.
@@ -56,9 +56,9 @@ GT_FUNCTION(0x08894E8Cu, func_08894E8C, Word, (Game &game, Ptr<Object_08894B70> 
 }
 
 // Checks the byte-swapped magic 0x4D4E504C and the word 0x64 after it at the pointer from 0x08894B68; returns 1 when both match.
-GT_FUNCTION(0x08895580u, func_08895580, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08895580u, func_08895580, Word, (Game &game, u32 handle)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08895580_p> p = func_08894B68(game, a0);
+    const Ptr<Object_08895580_p> p = func_08894B68(game, handle);
     u32 result = 0u;
     if (__builtin_bswap32(p->f0) == 0x4D4E504Cu) {
         if (__builtin_bswap32(p->f4) == 0x64u) result = 1u;

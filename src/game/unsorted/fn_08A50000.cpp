@@ -130,8 +130,8 @@ GT_FUNCTION(0x08A50A7Cu, func_08A50A7C, Void, (Game &game, Ptr<Object_08A50400> 
 GT_FUNCTION(0x08A50AB0u, func_08A50AB0, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08A50AB8u, func_08A50AB8, Void, (Game &game, Ptr<Object_08A4CDD8>, u32 a1)) {
-    render::set_colour(game, a1);
+GT_FUNCTION(0x08A50AB8u, func_08A50AB8, Void, (Game &game, Ptr<Object_08A4CDD8>, u32 colour)) {
+    render::set_colour(game, colour);
 }
 
 GT_FUNCTION(0x08A50F48u, func_08A50F48, Word, (Game &, Ptr<Object_08A50F48> self)) {
@@ -290,7 +290,7 @@ GT_FUNCTION(0x08A51ED8u, func_08A51ED8, Word, (Game &game, u32 target, u32 sourc
     return func_08A52AB0(game, target, source);
 }
 
-GT_FUNCTION(0x08A51EE0u, func_08A51EE0, Word, (Game &game, Ptr<Object_08A51EE0> output, u32 a1, Ptr<Object_08A51EE0_2> field)) {
+GT_FUNCTION(0x08A51EE0u, func_08A51EE0, Word, (Game &game, Ptr<Object_08A51EE0> output, u32 format, Ptr<Object_08A51EE0_2> field)) {
     // Builds the formatted text of the field's value and assigns it to the output string.
     GT_FRAME(0x20);
     GT_LOCAL(u32, local_0, 0u);
@@ -302,7 +302,7 @@ GT_FUNCTION(0x08A51EE0u, func_08A51EE0, Word, (Game &game, Ptr<Object_08A51EE0> 
     }
     const u32 second = value->f4;
     const u32 first = value->f0;
-    adhoc_new_long_object(game, &local_0, a1, first, second);
+    adhoc_new_long_object(game, &local_0, format, first, second);
     func_08A76ABC(game, output, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return output;
@@ -489,16 +489,16 @@ GT_FUNCTION(0x08A52654u, func_08A52654, Word, (Game &game)) {
     return ((data_08CFEDB0) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08A52660u, func_08A52660, Void, (Game &game, Ptr<Object_08A52660> self, u32 a1)) {
+GT_FUNCTION(0x08A52660u, func_08A52660, Void, (Game &game, Ptr<Object_08A52660> self, u32 source)) {
     GT_FRAME(0x10u);
-    func_08A7E88C(game, pointer_cast<Object_08A7D4E4>(self), a1);
+    func_08A7E88C(game, pointer_cast<Object_08A7D4E4>(self), source);
     self->f0 = methods_08CB7440;
 }
 
 // 0x08A52690: 0x08A7E88C(a0) then the vtable 0x08CB7440 at +0.
-GT_FUNCTION(0x08A52690u, func_08A52690, Word, (Game &game, Ptr<Object_08A52660> self, u32 a1)) {
+GT_FUNCTION(0x08A52690u, func_08A52690, Word, (Game &game, Ptr<Object_08A52660> self, u32 source)) {
     GT_FRAME(0x10u);
-    func_08A7E88C(game, pointer_cast<Object_08A7D4E4>(self), a1);
+    func_08A7E88C(game, pointer_cast<Object_08A7D4E4>(self), source);
     self->f0 = methods_08CB7440;
     return methods_08CB7440;
 }
@@ -652,16 +652,16 @@ GT_FUNCTION(0x08A52AB0u, func_08A52AB0, Word, (Game &game, u32 target, u32 sourc
     return func_08A7C0D8(game, target, source);
 }
 
-// 0x08A52EC4 (a0 = output, a1, a2 = a count, a3 = pointer to a source): with a positive count the source's virtual +0x3C
+// 0x08A52EC4 (a0 = output, a1, a2 = a count, source = pointer to a source): with a positive count the source's virtual +0x3C
 // gives a value (else -1), 0x08A52A18 fills sp, 0x08A52D3C builds the result at sp+4 from it, which is assigned to a0
 // when a0 is not sp+4; both temporaries are destroyed. v0 = the last destroy's.
-GT_FUNCTION(0x08A52EC4u, adhoc_init_24EC1C_tsm_new, Word, (Game &game, u32 out, u32 arg1, u32 count, Ptr<Object_08A52EC4_3> a3)) {
+GT_FUNCTION(0x08A52EC4u, adhoc_init_24EC1C_tsm_new, Word, (Game &game, u32 out, u32 arg1, u32 count, Ptr<Object_08A52EC4_3> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     u32 value = 0xFFFFFFFFu;
     if (static_cast<s32>(count) > 0) {
-        const Ptr<Object_08A52EC4_object> object = a3->f0;
+        const Ptr<Object_08A52EC4_object> object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
         value = call_pointer(game, object->f0->f3C, {object}).v0;
     }

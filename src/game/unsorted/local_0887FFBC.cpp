@@ -54,8 +54,8 @@ void construct_pair_holder(Game &game, u32 self, u32 name, u32 index) {
 
 } // namespace
 
-GT_FUNCTION(0x0887FFBCu, func_0887FFBC, Void, (Game &game, Ptr<Object_0887F704> self, Ptr<u8> name, Ptr<Object_0886AF24> a2)) {
-    construct_pair_holder(game, self, name, a2);
+GT_FUNCTION(0x0887FFBCu, func_0887FFBC, Void, (Game &game, Ptr<Object_0887F704> self, Ptr<u8> name, Ptr<Object_0886AF24> object)) {
+    construct_pair_holder(game, self, name, object);
 }
 
 } // namespace gt::game

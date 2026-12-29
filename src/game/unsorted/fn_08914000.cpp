@@ -36,7 +36,7 @@ GT_FUNCTION(0x0891570Cu, func_0891570C, Word, (Game &game, Ptr<Object_0891126C> 
     return func_08914268(game, self->f0, helper, owner);
 }
 
-// func_08915714(): rebuilds four pairs of lookup records from two byte tables. For i = 0..3: func_0893A814(0x08CDDA08 + 0x28 * i, 1) and func_0893A814(0x08CDD968 + 0x28 * i, 0); the byte at 0x08CDD988 + 0x28 * i is clamped to 0x32 .. 0xC8. Then for i = 0..3, with the table rows t1 = 0x08CDDA24 + 0x28 * i and t2 = 0x08CDD984 + 0x28 * i (three bytes each) and the 0x84-byte records r1 = 0x08CF1E40 + 0x84 * i and r2 = 0x08CF1C30 + 0x84 * i: memset(r1, 0, 0x84), func_0893A854(r1, 0x08CDDA08 + 0x28 * i, 0; f12 = 0x3CC6F2D5, f13 = t1[0] / 2550.0f), func_0893A8D8(r1, that, 0; f12 = 0x3C5BE3F9, f13 = t1[1] / 2550.0f, f14 = t1[2] / 2550.0f), func_0893A9CC(r1, that) and the same for r2 with t2 and 0x08CDD968 + 0x28 * i.
+// func_08915714(): rebuilds four pairs of lookup records from two byte tables. For i = 0..3: func_0893A814(0x08CDDA08 + 0x28 * i, 1) and func_0893A814(0x08CDD968 + 0x28 * i, 0); the byte at 0x08CDD988 + 0x28 * i is clamped to 0x32 .. 0xC8. Then for i = 0..3, with the table rows t1 = 0x08CDDA24 + 0x28 * i and t2 = 0x08CDD984 + 0x28 * i (three bytes each) and the 0x84-byte records r1 = 0x08CF1E40 + 0x84 * i and r2 = 0x08CF1C30 + 0x84 * i: memset(r1, 0, 0x84), func_0893A854(r1, 0x08CDDA08 + 0x28 * i, 0; f12 = 0x3CC6F2D5, row_fraction = t1[0] / 2550.0f), func_0893A8D8(r1, that, 0; f12 = 0x3C5BE3F9, row_fraction = t1[1] / 2550.0f, f14 = t1[2] / 2550.0f), func_0893A9CC(r1, that) and the same for r2 with t2 and 0x08CDD968 + 0x28 * i.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (value < 0x32u) put8(rt, at, 0x32u);`; `else if (!(value < 0xC9u)) put8(rt, at, 0xFFFFFFC8u);`.
 GT_FUNCTION(0x08915714u, func_08915714, Void, (Game &game)) {
     GT_FRAME(0x40u);
@@ -51,8 +51,8 @@ GT_FUNCTION(0x08915714u, func_08915714, Void, (Game &game)) {
     const float divisor = std::bit_cast<float>(0x451F6000u);
     const auto fill = [&](Ptr<Object_0893A854> record, Ptr<Object_08915714_row_fill> row, Ptr<Object_0893A854_1> pair) {
         gt_libc_memset(game, pointer_cast<u8>(record), 0u, 0x84u);
-        const float f13 = static_cast<float>(static_cast<s32>(row->f0)) / divisor;
-        func_0893A854(game, record, pair, 0u, std::bit_cast<float>(0x3CC6F2D5u), f13);
+        const float row_fraction = static_cast<float>(static_cast<s32>(row->f0)) / divisor;
+        func_0893A854(game, record, pair, 0u, std::bit_cast<float>(0x3CC6F2D5u), row_fraction);
         const float g13 = static_cast<float>(static_cast<s32>(row->f1)) / divisor;
         const float g14 = static_cast<float>(static_cast<s32>(row->f2)) / divisor;
         func_0893A8D8(game, record, pair, 0u, std::bit_cast<float>(0x3C5BE3F9u), g13, g14);
@@ -151,9 +151,9 @@ GT_FUNCTION(0x08916194u, func_08916194, Void, (Game &game)) {
 }
 
 // func_089161A0(-, -, i, value): the byte table at 0x08CF205C, entry i + 8.
-GT_FUNCTION(0x089161A0u, func_089161A0, Void, (Game &game, u32, u32, u32 a2, u32 a3)) {
+GT_FUNCTION(0x089161A0u, func_089161A0, Void, (Game &game, u32, u32, u32 index, u32 value)) {
     constexpr u32 kByteSlots = &g_08CF205C;
-    put8(game, a2 + kByteSlots + 0x8u, static_cast<u8>(a3));
+    put8(game, index + kByteSlots + 0x8u, static_cast<u8>(value));
 }
 
 GT_FUNCTION(0x089161C8u, func_089161C8, Void, (Game &)) {
@@ -672,8 +672,8 @@ GT_FUNCTION(0x08917AB0u, func_08917AB0, Void, (Game &game, Ptr<Object_0888E77C_2
     put8(game, self->f8[1u] + 8268u, 1u);
 }
 
-GT_FUNCTION(0x08917AC0u, func_08917AC0, Void, (Game &game, Ptr<Object_08917AC0> self, u32 a1)) {
-    func_0891A854(game, address_of(self->fC->f1B20), a1);
+GT_FUNCTION(0x08917AC0u, func_08917AC0, Void, (Game &game, Ptr<Object_08917AC0> self, u32 value)) {
+    func_0891A854(game, address_of(self->fC->f1B20), value);
 }
 
 GT_FUNCTION(0x08917ACCu, func_08917ACC, Void, (Game &game, Ptr<Object_08917ACC> self, u32 value)) {
@@ -736,16 +736,16 @@ GT_FUNCTION(0x08917C2Cu, func_08917C2C, Word, (Game &game, Ptr<Object_08917C2C>,
     return hit ? found : u32(table->f8);
 }
 
-// 0x08917C70 (a0 = object): with 0x089277BC(word(this+0xC)) == 3, 0x08927BC8(word(this+0xC), 0x1A) probes the motion
+// 0x08917C70 (selector = object): with 0x089277BC(word(this+0xC)) == 3, 0x08927BC8(word(this+0xC), 0x1A) probes the motion
 // counter at +0x1FC8 of word(this+0xC) (increment while the flag at +0x1FCD is clear, reset with the flag set at 0x709),
 // then the same for the byte at +0x1FCC == 1. v0 = 1 except the final reset path, which answers word(this+0xC).
 GT_FUNCTION(0x08917C70u, func_08917C70, Word, (Game &game, Ptr<Object_08917C70> self)) {
     GT_FRAME(0x10u);
     const u32 first = func_089277BC(game, self->fC);
-    u32 a0;
+    u32 selector;
     if (first != 3u) {
         const Ptr<Object_0891FC34_3> object = self->fC;
-        a0 = object->f1FCC;
+        selector = object->f1FCC;
     } else {
         const u32 probe = func_08927BC8(game, self->fC, 0x1Au);
         Ptr<Object_0891FC34_3> object = self->fC;
@@ -758,17 +758,17 @@ GT_FUNCTION(0x08917C70u, func_08917C70, Word, (Game &game, Ptr<Object_08917C70> 
             object = self->fC;
         }
         if (static_cast<s32>(counter) < 0x709) {
-            a0 = object->f1FCC;
+            selector = object->f1FCC;
         } else {
             object->f1FCD = 1u;
             object = self->fC;
             object->f1FC8 = 0u;
             object = self->fC;
-            a0 = object->f1FCC;
+            selector = object->f1FCC;
         }
     }
     Ptr<Object_0891FC34_3> result = 1u;
-    if (a0 == 1u) {
+    if (selector == 1u) {
         Ptr<Object_0891FC34_3> object = self->fC;
         u32 counter;
         if (object->f1FCD == 0u) {

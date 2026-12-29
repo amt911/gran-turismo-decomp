@@ -44,8 +44,8 @@ GT_FUNCTION(0x08BD4270u, func_08BD4270, Void, (Game &game, Ptr<Object_08BD343C> 
                 const u32 index = func_089099FC(game, sub, 0u);
                 const Ptr<Object_08885790_position> table = first->f30 + index * 48u + 4u;
                 const float result = func_08906304(game, built, table);
-                const float next_f0 = result;
-                func_08AF10C4(game, pointer, self, next_f0);
+                const float lookup_result = result;
+                func_08AF10C4(game, pointer, self, lookup_result);
             } else {
                 const Ptr<u16> b = func_08909A28(game, sub);
                 const u32 c = func_08909A38(game, sub);
@@ -267,9 +267,9 @@ GT_FUNCTION(0x08BD5384u, func_08BD5384, Void, (Game &game, Ptr<Object_08B8E338> 
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08BD5AF4u, func_08BD5AF4, Void, (Game &game, u32 a0, Ptr<Object_08BD5AF4_1> object)) {
+GT_FUNCTION(0x08BD5AF4u, func_08BD5AF4, Void, (Game &game, u32 relocation_offset, Ptr<Object_08BD5AF4_1> object)) {
     const u32 current = object->f0;
-    const u32 sum = current + a0;
+    const u32 sum = current + relocation_offset;
     if (current != 0u) object->f0 = sum;
 }
 
@@ -279,21 +279,21 @@ GT_FUNCTION(0x08BD5B0Cu, func_08BD5B0C, Void, (Game &game, u32 owner, Ptr<Object
     if (current != 0u) object->f0 = sum;
 }
 
-GT_FUNCTION(0x08BD5B24u, func_08BD5B24, Void, (Game &game, u32 a0, Ptr<Object_08BD5B24_1> table)) {
+GT_FUNCTION(0x08BD5B24u, func_08BD5B24, Void, (Game &game, u32 relocation_offset, Ptr<Object_08BD5B24_1> table)) {
     const Ptr<Object_08908F00> current = table->f0;
-    const Ptr<Object_08908F00> sum = current + a0;
+    const Ptr<Object_08908F00> sum = current + relocation_offset;
     if (current != 0u) table->f0 = sum;
 }
 
-GT_FUNCTION(0x08BD5B3Cu, func_08BD5B3C, Void, (Game &game, u32 a0, Ptr<Object_08BD5B3C_1> object)) {
+GT_FUNCTION(0x08BD5B3Cu, func_08BD5B3C, Void, (Game &game, u32 relocation_offset, Ptr<Object_08BD5B3C_1> object)) {
     const Ptr<Object_08BD5B54_1> current = object->f0;
-    const Ptr<Object_08BD5B54_1> sum = current + a0;
+    const Ptr<Object_08BD5B54_1> sum = current + relocation_offset;
     if (current != 0u) object->f0 = sum;
 }
 
-GT_FUNCTION(0x08BD5B54u, func_08BD5B54, Void, (Game &game, u32 a0, Ptr<Object_08BD5B54_1> object)) {
+GT_FUNCTION(0x08BD5B54u, func_08BD5B54, Void, (Game &game, u32 relocation_offset, Ptr<Object_08BD5B54_1> object)) {
     const u32 current = object->f0;
-    const u32 sum = current + a0;
+    const u32 sum = current + relocation_offset;
     if (current != 0u) object->f0 = sum;
 }
 

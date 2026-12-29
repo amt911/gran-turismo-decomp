@@ -22,12 +22,12 @@ void release_string(Game &game, u32 slot, u32 frame_base) {
     func_08B8542C(game, rep);
 }
 
-// key = `lookup`(a1, &key); with no object *a2 yet, *a2 gets the string `make`(&local, key) (kAssign unless a2 is the
+// key = `lookup`(source, &key); with no object *a2 yet, *a2 gets the string `make`(&local, key) (kAssign unless a2 is the
 // local); with one, its virtual slot 0xF4(object, &string) gets `make`(&string, key). Two functions, two pairs.
-u32 string_from_key(Game &game, u32 a1, u32 out, u32 lookup, u32 make) {
+u32 string_from_key(Game &game, u32 source, u32 out, u32 lookup, u32 make) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    call_address(game, lookup, {a1, frame.at(8u)});
+    call_address(game, lookup, {source, frame.at(8u)});
     const u32 object = word(game, out);
     if (object == 0u) {
         call_address(game, make, {frame.at(4u), word(game, frame.at(8u))});
@@ -45,23 +45,23 @@ u32 string_from_key(Game &game, u32 a1, u32 out, u32 lookup, u32 make) {
 
 } // namespace
 
-GT_FUNCTION(0x08C32350u, func_08C32350, Word, (Game &game, Ptr<Object_08C313CC>, u32 a1, Ptr<Object_08C32350_2> out)) {
-    return string_from_key(game, a1, out, 0x08C319D8u, 0x08BF3BD0u);
+GT_FUNCTION(0x08C32350u, func_08C32350, Word, (Game &game, Ptr<Object_08C313CC>, u32 source, Ptr<Object_08C32350_2> out)) {
+    return string_from_key(game, source, out, 0x08C319D8u, 0x08BF3BD0u);
 }
 
-GT_FUNCTION(0x08C325E0u, func_08C325E0, Word, (Game &game, Ptr<Object_08C313FC>, u32 a1, Ptr<Object_08C32350_2> out)) {
-    return string_from_key(game, a1, out, 0x08C31A58u, 0x08BE9040u);
+GT_FUNCTION(0x08C325E0u, func_08C325E0, Word, (Game &game, Ptr<Object_08C313FC>, u32 source, Ptr<Object_08C32350_2> out)) {
+    return string_from_key(game, source, out, 0x08C31A58u, 0x08BE9040u);
 }
 
-// A key string (empty, then func_08C32AAC(a1, &key)); with no object *a2, *a2 gets func_08A6D2D4(&local, &key) (kAssign
+// A key string (empty, then func_08C32AAC(source, &key)); with no object *a2, *a2 gets func_08A6D2D4(&local, &key) (kAssign
 // unless a2 is the local); with one, its virtual slot 0xF4(object, &string) gets func_08A6D2D4(&string, &key). The key
 // is released.
-GT_FUNCTION(0x08C33268u, func_08C33268, Void, (Game &game, Ptr<Object_08C33268>, Ptr<Object_08AA95E8_1> a1, Ptr<Object_08C33268_2> out)) {
+GT_FUNCTION(0x08C33268u, func_08C33268, Void, (Game &game, Ptr<Object_08C33268>, Ptr<Object_08AA95E8_1> source, Ptr<Object_08C33268_2> out)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, key, 0xCu);
     key = &g_08D74FDC;
-    func_08C32AAC(game, a1, &key);
+    func_08C32AAC(game, source, &key);
     const Ptr<Object_08C33268_object> object = out->f0;
     if (object == 0u) {
         func_08A6D2D4(game, frame.at(8u), &key);

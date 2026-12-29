@@ -69,8 +69,8 @@ GT_FUNCTION(0x08A87930u, func_08A87930, Word, (Game &game, Ptr<Object_08A876C8> 
 }
 
 // When the flag is clear, stores the float as an unsigned halfword at +0x34.
-GT_FUNCTION(0x08AD6144u, func_08AD6144, Void, (Game &game, Ptr<Object_08AD6144> self, u32 a1, float value)) {
-    if (a1 != 0u) return;
+GT_FUNCTION(0x08AD6144u, func_08AD6144, Void, (Game &game, Ptr<Object_08AD6144> self, u32 skip_flag, float value)) {
+    if (skip_flag != 0u) return;
     u32 number = 0u;
     if (2147483648.0f <= value) {
         number = trunc_w_s(value - 2147483648.0f) | 0x80000000u;

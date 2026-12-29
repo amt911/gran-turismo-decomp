@@ -115,17 +115,17 @@ GT_FUNCTION(0x088E8474u, func_088E8474, Word, (Game &game, Ptr<Object_088E7E94> 
 GT_FUNCTION(0x088E84B0u, func_088E84B0, Void, (Game &)) {
 }
 
-// 0x088E84B8: store a2/a3 at self + 0x2D8/+0x2DC; when the object at self + 0x2E4 exists and self + 0x1C is
+// 0x088E84B8: store time_low/time_high at self + 0x2D8/+0x2DC; when the object at self + 0x2E4 exists and self + 0x1C is
 // clear, store them there too (at +0x18/+0x1C).
-GT_FUNCTION(0x088E84B8u, func_088E84B8, Void, (Game &game, Ptr<Object_088E84B8> self, u32, u32 a2, u32 a3)) {
+GT_FUNCTION(0x088E84B8u, func_088E84B8, Void, (Game &game, Ptr<Object_088E84B8> self, u32, u32 time_low, u32 time_high)) {
     const Ptr<Object_088E84B8_target> target = self->f2E4;
-    self->f2D8 = a2;
-    self->f2DC = a3;
+    self->f2D8 = time_low;
+    self->f2DC = time_high;
     if (target == 0u) return;
     const u32 link = self->f1C;
     if (link != 0u) return;
-    target->f18 = a2;
-    target->f1C = a3;
+    target->f18 = time_low;
+    target->f1C = time_high;
 }
 
 // 0x088E84E4 (a0 = object, a1 kept): 0x088D0918(a0 + 0x30), then a tail call of 0x088E84B8(a0, a1, -1, -1).
@@ -196,10 +196,10 @@ GT_FUNCTION(0x088E85E8u, func_088E85E8, Word, (Game &game, Ptr<Object_088E7E94> 
 // 0x088E862C (a0 = object, flag = a byte): when the object at +0x2E4 exists and the word at +0x1C is 0, stores the byte at +0x36 of it.
 GT_FUNCTION(0x088E862Cu, func_088E862C, Void, (Game &game, Ptr<Object_088E862C> object, u32 flag)) {
     const Ptr<Object_088E862C_inner> inner = object->f2E4;
-    const u32 next_a1 = flag & 0xFFu;
+    const u32 flag_byte = flag & 0xFFu;
     if (inner == 0u) return;
     const u32 answer = object->f1C;
-    if (answer == 0u) inner->f36 = static_cast<u8>(next_a1);
+    if (answer == 0u) inner->f36 = static_cast<u8>(flag_byte);
 }
 
 // The pending kind of the attached record, or 0 when there is nothing new.
@@ -439,16 +439,16 @@ GT_FUNCTION(0x088E939Cu, func_088E939C, Word, (Game &game, Ptr<Object_088E939C> 
     self->f2A0 = 0xFFu;
     self->f2A1 = 0u;
     self->f2A2 = 0u;
-    const Ptr<Object_088E939C_s1> s1 = static_cast<u32>(func_08B62344(game, 0x3Cu));
-    func_08B28D34(game, address_of(s1->f0));
-    s1->f0.f2C.f0 = 0u;
-    put8(game, s1 + 0x30u, 0u);
-    s1->f0.f2C.f8.f0 = 0u;
-    s1->f0.f2C.f8.f4 = 0u;
+    const Ptr<Object_088E939C_s1> record = static_cast<u32>(func_08B62344(game, 0x3Cu));
+    func_08B28D34(game, address_of(record->f0));
+    record->f0.f2C.f0 = 0u;
+    put8(game, record + 0x30u, 0u);
+    record->f0.f2C.f8.f0 = 0u;
+    record->f0.f2C.f8.f4 = 0u;
     self->f2D0 = 0u;
     self->f2D4 = 0u;
     self->f2B4 = 1u;
-    self->f2B0 = s1;
+    self->f2B0 = record;
     self->f2BC = 0xFFFFFFFFu;
     self->f2C8 = 3u;
     self->f2D8 = 0xFFFFFFFFu;
@@ -470,9 +470,9 @@ GT_FUNCTION(0x088E939Cu, func_088E939C, Word, (Game &game, Ptr<Object_088E939C> 
 }
 
 // Initialises a float and four words of 8.
-GT_FUNCTION(0x088E9504u, func_088E9504, Word, (Game &game, Ptr<Object_088E9504> self, float f0)) {
+GT_FUNCTION(0x088E9504u, func_088E9504, Word, (Game &game, Ptr<Object_088E9504> self, float initial_value)) {
     self->f10 = 8u;
-    self->f0 = f0;
+    self->f0 = initial_value;
     self->f4 = 8u;
     self->f8 = 8u;
     self->fC = 8u;
@@ -942,9 +942,9 @@ GT_FUNCTION(0x088EB30Cu, func_088EB30C, Word, (Game &game, Ptr<Object_088EB300> 
 }
 
 // 0x088EB388: the word at +0x538 is the object, its vtable's slot 0xB4 answers.
-GT_FUNCTION(0x088EB388u, func_088EB388, Word, (Game &game, Ptr<Object_088EB388> a0)) {
+GT_FUNCTION(0x088EB388u, func_088EB388, Word, (Game &game, Ptr<Object_088EB388> holder)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088EB388_self> self = a0->f538;
+    const Ptr<Object_088EB388_self> self = holder->f538;
     const Ptr<Object_088EB388_vtable> vtable = self->f0;
     return call_pointer(game, vtable->fB4, {self}).v0;
 }
@@ -1060,8 +1060,8 @@ GT_FUNCTION(0x088EB7C4u, func_088EB7C4, Word, (Game &game, Ptr<Object_088EB530> 
 }
 
 // func_088F0F9C with other constants:
-GT_FUNCTION(0x088EB954u, func_088EB954, Word, (Game &game, u32 a0, Ptr<Object_088EB868> a1)) {
-    return func_088EB868(game, a1, (a0));
+GT_FUNCTION(0x088EB954u, func_088EB954, Word, (Game &game, u32 a0, Ptr<Object_088EB868> object)) {
+    return func_088EB868(game, object, (a0));
 }
 
 // Sets up the screen: resets its four slots, registers the handlers and the widget callbacks; 0 if the widget is not ready.

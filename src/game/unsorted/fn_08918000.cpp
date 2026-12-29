@@ -856,9 +856,9 @@ GT_FUNCTION(0x0891A7CCu, func_0891A7CC, Void, (Game &game, Ptr<Object_0891A698> 
     bits(self->f14) = bits_of(first);
 }
 
-GT_FUNCTION(0x0891A854u, func_0891A854, Void, (Game &game, Ptr<Object_0891A854> self, u32 a1)) {
-    const float kept_f0 = static_cast<float>(static_cast<s32>(a1));
-    self->f200 = bits_of(kept_f0);
+GT_FUNCTION(0x0891A854u, func_0891A854, Void, (Game &game, Ptr<Object_0891A854> self, u32 integer_value)) {
+    const float float_value = static_cast<float>(static_cast<s32>(integer_value));
+    self->f200 = bits_of(float_value);
 }
 
 GT_FUNCTION(0x0891A864u, func_0891A864, Float, (Game &game, Ptr<Object_0891A698> self)) {
@@ -885,8 +885,8 @@ GT_FUNCTION(0x0891A884u, func_0891A884, Void, (Game &game, Ptr<Object_0891A698> 
 }
 
 // 0x0891A898: copy the four floats at source + 0xD4 to dest; f0 ends as the fourth, f1 as the third.
-GT_FUNCTION(0x0891A898u, func_0891A898, Void, (Game &game, u32 dest, Ptr<Object_0891A698> a1)) {
-    const u32 source = a1 + 0xD4u;
+GT_FUNCTION(0x0891A898u, func_0891A898, Void, (Game &game, u32 dest, Ptr<Object_0891A698> source_object)) {
+    const u32 source = source_object + 0xD4u;
     for (u32 i = 0; i < 0x10u; i += 4u) {
         const float value = float_at(game, source + i);
         if (i == 8u) ;
@@ -913,8 +913,8 @@ GT_FUNCTION(0x0891A98Cu, func_0891A98C, Word, (Game &game, Ptr<Object_0891A98C> 
 }
 
 // 0x0891A9B4: copy the four floats at source + 0xC4 to dest; f0 ends as the fourth, f1 as the third.
-GT_FUNCTION(0x0891A9B4u, func_0891A9B4, Void, (Game &game, u32 dest, Ptr<Object_0891A698> a1)) {
-    const u32 source = a1 + 0xC4u;
+GT_FUNCTION(0x0891A9B4u, func_0891A9B4, Void, (Game &game, u32 dest, Ptr<Object_0891A698> source_object)) {
+    const u32 source = source_object + 0xC4u;
     for (u32 i = 0; i < 0x10u; i += 4u) {
         const float value = float_at(game, source + i);
         if (i == 8u) ;
@@ -944,9 +944,9 @@ GT_FUNCTION(0x0891AA0Cu, func_0891AA0C, Word, (Game &game, Ptr<Object_0891AA0C> 
 GT_FUNCTION(0x0891AB20u, func_0891AB20, Void, (Game &game, Ptr<Object_0891A568> self, Ptr<Object_08865F04_2> value)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0891A698> inner = self->f1F8;
-    const float f0 = func_0891A698(game, inner);
+    const float timer = func_0891A698(game, inner);
     const float scale = std::bit_cast<float>(0x3E4CCCCDu);  // 0.2f
-    func_0891A6A0(game, inner, f0 + scale, 0.0f);
+    func_0891A6A0(game, inner, timer + scale, 0.0f);
     const Ptr<Object_0891A698> holder = self->f1F8;
     holder->f8 = value;
     func_0892632C(game, pointer_cast<Object_0892632C>(self->f1F8), self + 0x10u);

@@ -28,9 +28,9 @@ GT_FUNCTION(0x0887BF44u, func_0887BF44, Word, (Game &game, Ptr<Object_0887BE64> 
     return object + 0x10u;
 }
 
-// (a0 - a1) pulled toward zero by the dead zone a3 (0 inside it), divided by (a2 - a3), as a float.
-GT_FUNCTION(0x0887BF80u, func_0887BF80, Float, (Game &, u32 a0, u32 a1, u32 range, u32 dead_zone)) {
-    const u32 offset = a0 - a1;
+// (value - center) pulled toward zero by the dead zone a3 (0 inside it), divided by (a2 - a3), as a float.
+GT_FUNCTION(0x0887BF80u, func_0887BF80, Float, (Game &, u32 value, u32 center, u32 range, u32 dead_zone)) {
+    const u32 offset = value - center;
     float numerator = 0.0f;
     if (signed_of(offset) > 0) {
         const s32 above = signed_of(offset - dead_zone);

@@ -248,10 +248,10 @@ GT_FUNCTION(0x089CD228u, func_089CD228, Word, (Game &game, Ptr<Object_0896E9F4_1
     return inside ? 1u : 0u;
 }
 
-GT_FUNCTION(0x089CD49Cu, func_089CD49C, Void, (Game &game, u32 self, Ptr<Object_0896E9F4_1> a1)) {
+GT_FUNCTION(0x089CD49Cu, func_089CD49C, Void, (Game &game, u32 self, Ptr<Object_0896E9F4_1> object)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, &g_08CF5134);
-    func_08969178(game, self, a1 + 0x154u);
+    func_08969178(game, self, object + 0x154u);
     gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
 }
 

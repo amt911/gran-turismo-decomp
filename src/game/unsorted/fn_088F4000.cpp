@@ -473,16 +473,16 @@ GT_FUNCTION(0x088F6348u, func_088F6348, Void, (Game &game, Ptr<Vector3> dst, Ptr
     const float dx = dst->x;
     const float dy = dst->y;
     const float dz = dst->z;
-    float kept_f0 = hot::psp_mul(src->x, scale);
-    const float kept_f1 = dx + kept_f0;
-    bits(dst->x) = bits_of(kept_f1);
-    kept_f0 = hot::psp_mul(scale, src->y);
-    const float kept_f2 = dy + kept_f0;
-    bits(dst->y) = bits_of(kept_f2);
-    kept_f0 = src->z;
-    const float next_f0 = hot::psp_mul(scale, kept_f0);
-    const float kept_f3 = dz + next_f0;
-    bits(dst->z) = bits_of(kept_f3);
+    float scaled_component = hot::psp_mul(src->x, scale);
+    const float new_x = dx + scaled_component;
+    bits(dst->x) = bits_of(new_x);
+    scaled_component = hot::psp_mul(scale, src->y);
+    const float new_y = dy + scaled_component;
+    bits(dst->y) = bits_of(new_y);
+    scaled_component = src->z;
+    const float scaled_z = hot::psp_mul(scale, scaled_component);
+    const float new_z = dz + scaled_z;
+    bits(dst->z) = bits_of(new_z);
 }
 
 // a -= b * scale, three components.
@@ -498,8 +498,8 @@ GT_FUNCTION(0x088F6388u, func_088F6388, Void, (Game &game, Ptr<Vector3> out, Ptr
 
 GT_FUNCTION(0x088F64D4u, func_088F64D4, Void, (Game &game, u32 self, float kOne)) {
     for (u32 offset = 0u; offset < 0xCu; offset += 4u) {
-        const float kept_f0 = float_at(game, self + offset);
-        if (kOne < kept_f0) put(game, self + offset, bits_of(kOne)); }
+        const float component = float_at(game, self + offset);
+        if (kOne < component) put(game, self + offset, bits_of(kOne)); }
 }
 
 // 0x088F6518: fills the parameter block at a0 with the constants of the original (bit patterns: 9.8 at +0, then +4..+0x20), then calls
@@ -515,11 +515,11 @@ GT_FUNCTION(0x088F6518u, func_088F6518, Void, (Game &game, Ptr<Object_088F6518> 
     self->f18 = 0x40000000u;
     self->f1C = 0x3F800000u;
     self->f20 = 0x42700000u;
-    const float next_f0 = std::bit_cast<float>(0x3F860A92u);
-    const float answer = func_08B662C4(game, next_f0);
+    const float angle = std::bit_cast<float>(0x3F860A92u);
+    const float answer = func_08B662C4(game, angle);
     self->f24 = answer;
-    const float next_f0_2 = std::bit_cast<float>(0x3F860A92u);
-    const float answer_2 = func_08B66524(game, next_f0_2);
+    const float second_angle = std::bit_cast<float>(0x3F860A92u);
+    const float answer_2 = func_08B66524(game, second_angle);
     self->f28 = answer_2;
 }
 
@@ -582,16 +582,16 @@ GT_FUNCTION(0x088F6804u, func_088F6804, Void, (Game &game, Ptr<Vector3> dst, Ptr
     const float dx = dst->x;
     const float dy = dst->y;
     const float dz = dst->z;
-    float kept_f0 = hot::psp_mul(src->x, scale);
-    const float kept_f1 = dx + kept_f0;
-    bits(dst->x) = bits_of(kept_f1);
-    kept_f0 = hot::psp_mul(scale, src->y);
-    const float kept_f2 = dy + kept_f0;
-    bits(dst->y) = bits_of(kept_f2);
-    kept_f0 = src->z;
-    const float next_f0 = hot::psp_mul(scale, kept_f0);
-    const float kept_f3 = dz + next_f0;
-    bits(dst->z) = bits_of(kept_f3);
+    float scaled_component = hot::psp_mul(src->x, scale);
+    const float new_x = dx + scaled_component;
+    bits(dst->x) = bits_of(new_x);
+    scaled_component = hot::psp_mul(scale, src->y);
+    const float new_y = dy + scaled_component;
+    bits(dst->y) = bits_of(new_y);
+    scaled_component = src->z;
+    const float scaled_z = hot::psp_mul(scale, scaled_component);
+    const float new_z = dz + scaled_z;
+    bits(dst->z) = bits_of(new_z);
 }
 
 // func_08C46508 with other constants:
@@ -652,12 +652,12 @@ GT_FUNCTION(0x088F6C54u, func_088F6C54, Void, (Game &game, Ptr<Object_088F6AE4> 
 }
 
 // 0x088F7528: consumes one unit of the byte counter at a0 + 0xFD; when it was non-zero, advances the byte at
-// a0 + 0xFC and zeroes it once it reaches a1. v0 is the byte that was stored (0 when the counter was/emptied).
-GT_FUNCTION(0x088F7528u, func_088F7528, Void, (Game &game, Ptr<Object_088F6F04> self, u32 a1)) {
+// a0 + 0xFC and zeroes it once it reaches limit. v0 is the byte that was stored (0 when the counter was/emptied).
+GT_FUNCTION(0x088F7528u, func_088F7528, Void, (Game &game, Ptr<Object_088F6F04> self, u32 limit)) {
     const u32 count = self->fFD;
     if (count == 0u) {  return; }
     const u32 next = (self->fFC + 1u) & 0xFFu;
-    const u32 stored = static_cast<s32>(next) < static_cast<s32>(a1) ? next : 0u;
+    const u32 stored = static_cast<s32>(next) < static_cast<s32>(limit) ? next : 0u;
     self->fFD = count - 1u;
     self->fFC = stored;
 }
@@ -764,9 +764,9 @@ GT_FUNCTION(0x088F77F4u, func_088F77F4, Word, (Game &game, Ptr<Vector3> self, fl
     return within;
 }
 
-// 0x088F7878: wraps the angle f12 - f13 into [-180, 180) by 360 (f0 and f12 both carry it on exit).
-GT_FUNCTION(0x088F7878u, func_088F7878, Float, (Game &, float f0, float f1)) {
-    float angle = f0 - f1;
+// 0x088F7878: wraps the angle f12 - f13 into [-180, 180) by 360 (angle_minuend and f12 both carry it on exit).
+GT_FUNCTION(0x088F7878u, func_088F7878, Float, (Game &, float angle_minuend, float angle_subtrahend)) {
+    float angle = angle_minuend - angle_subtrahend;
     if (180.0f < angle) angle -= 360.0f;
     if (angle < -180.0f) angle += 360.0f;
     return angle;
@@ -814,9 +814,9 @@ GT_FUNCTION(0x088F7B48u, func_088F7B48, Word, (Game &game, Ptr<Vector3> point, P
     return 1u;
 }
 
-GT_FUNCTION(0x088F7BE8u, func_088F7BE8, Word, (Game &game, Ptr<Object_088F7BE8> self, Ptr<Object_088F7BE8_1> argument_value, u32 a2)) {
+GT_FUNCTION(0x088F7BE8u, func_088F7BE8, Word, (Game &game, Ptr<Object_088F7BE8> self, Ptr<Object_088F7BE8_1> argument_value, u32 reset_flag)) {
     GT_FRAME(0x10u);
-    if ((a2 & 0xFFu) != 0u) self->fFD = 0u;
+    if ((reset_flag & 0xFFu) != 0u) self->fFD = 0u;
     func_088F8734(game, self, address_of(self->fEC), argument_value);
     const u32 flags = self->f100 | 0x800u;
     self->f100 = flags;

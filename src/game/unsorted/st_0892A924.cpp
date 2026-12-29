@@ -127,9 +127,9 @@ GT_FUNCTION(0x0892F820u, func_0892F820, Void, (Game &game, Ptr<Object_0892C4B8_1
     object->f10 = 0u;
 }
 
-// True when the object's pair at +8 / +0xC equals the 64-bit key in pair / a3.
-GT_FUNCTION(0x0892F848u, func_0892F848, Word, (Game &game, Ptr<Object_0892C4B8_1> object, u32, u32 pair, u32 a3)) {
-    const bool equal = object->f8 == pair && object->fC == a3;
+// True when the object's pair at +8 / +0xC equals the 64-bit key in pair / key_high.
+GT_FUNCTION(0x0892F848u, func_0892F848, Word, (Game &game, Ptr<Object_0892C4B8_1> object, u32, u32 pair, u32 key_high)) {
+    const bool equal = object->f8 == pair && object->fC == key_high;
     return equal ? 1u : 0u;
 }
 

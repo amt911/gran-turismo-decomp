@@ -178,26 +178,26 @@ GT_FUNCTION(0x08AAC504u, func_08AAC504, Word, (Game &game, u32 out, Ptr<Object_0
 GT_FUNCTION(0x08AAC570u, func_08AAC570, Word, (Game &game, u32 self, Ptr<Object_08AAC570_1> slot)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, sp, 0u);
-    const u32 s0 = slot->f0;
-    if (s0 == 0u) {
+    const u32 object = slot->f0;
+    if (object == 0u) {
         gt_core_holder_reset(game, self, 0u);
         return 1u;
     }
     const u32 a = func_08AAC470(game);
-    const u32 b = gt_game_isInstanceOf(game, s0, a);
+    const u32 b = gt_game_isInstanceOf(game, object, a);
     if (b != 0u) {
         gt_core_holder_reset(game, self, slot->f0);
         return 1u;
     }
     func_08A76AA0(game, address_of(sp));
-    u32 s3 = 0u;
+    u32 succeeded = 0u;
     const u32 v = sp;
     if (v != 0u) {
         gt_core_holder_reset(game, self, v);
-        s3 = 1u;
+        succeeded = 1u;
     }
     gt_core_holder_destroy(game, &sp);
-    return s3;
+    return succeeded;
 }
 
 GT_FUNCTION(0x08AAC61Cu, func_08AAC61C, Word, (Game &game, u32 target, u32 source)) {
@@ -662,9 +662,9 @@ GT_FUNCTION(0x08AAE320u, func_08AAE320, Void, (Game &game, Ptr<u32> target, u32 
     func_08AAE204(game, target, source);
 }
 
-GT_FUNCTION(0x08AAE328u, func_08AAE328, Word, (Game &game, Ptr<Object_08AAE288> self, u32 a1)) {
+GT_FUNCTION(0x08AAE328u, func_08AAE328, Word, (Game &game, Ptr<Object_08AAE288> self, u32 value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a1);
+    put(game, frame.at(0u), value);
     func_08AAE320(game, pointer_cast<u32>(self), frame.at(0u));
     return self;
 }
@@ -1085,11 +1085,11 @@ GT_FUNCTION(0x08AAFBACu, func_08AAFBAC, Word, (Game &game)) {
     return ((data_08D078B4) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08AAFBF8u, func_08AAFBF8, Void, (Game &game, Ptr<Object_08AAFBB8> a0, u32 value_word)) {
+GT_FUNCTION(0x08AAFBF8u, func_08AAFBF8, Void, (Game &game, Ptr<Object_08AAFBB8> object, u32 value_word)) {
     GT_FRAME(0x10u);
     {
         u32 value = value_word & 0xFFFFu;
-        const Ptr<Object_08AAFBB8> self = a0;
+        const Ptr<Object_08AAFBB8> self = object;
         func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
         if (2u == 2u) self->f14 = static_cast<u16>(value);
         else put8(game, self + 0x14u, static_cast<u8>(value));

@@ -92,12 +92,12 @@ GT_FUNCTION(0x08A4085Cu, func_08A4085C, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Handler: when the count in a2 is positive, builds two holders (the second from a3) and passes them to 0x08A4094C.
-GT_FUNCTION(0x08A40A54u, func_08A40A54, Void, (Game &game, u32, u32 a1, s32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x08A40A54u, func_08A40A54, Void, (Game &game, u32, u32 target_source, s32 count, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
     GT_LOCAL(u32, target_holder, 0u);
     GT_LOCAL(Object_08A4094C_1, value_holder, 4u);
-    func_08A3F76C(game, &target_holder, a1);
+    func_08A3F76C(game, &target_holder, target_source);
     func_08A6C410(game, pointer_cast<u32>(&value_holder), source);
     const Ptr<Object_08A3EC10> object = target_holder;
     if (object == 0u) gt_core_null_object_check(game);

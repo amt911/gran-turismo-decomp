@@ -77,17 +77,17 @@ u32 lower_bound_string(Game &game, u32 tree, u32 key_ref) {
 // (null reported with 0x08C9A2B4) answers an argument, and `target` is called with (value, argument).
 void lookup_then_call(Game &game, u32 source, s32 count, u32 list, u32 slot, u32 target) {
     GT_FRAME(0x20u);
-    GT_LOCAL(u32, next_a0, 0u);
+    GT_LOCAL(u32, scratch_handle, 0u);
     if (count <= 0) return;
     {
-        func_088297A8(game, &next_a0, source);
+        func_088297A8(game, &scratch_handle, source);
     }
-    const u32 handle = next_a0;
+    const u32 handle = scratch_handle;
     if (handle == 0u) {
                           gt_core_null_object_check(game);
                       }
     const u32 value = func_088294D0(game, handle);
-    gt_core_holder_destroy(game, &next_a0);
+    gt_core_holder_destroy(game, &scratch_handle);
     const u32 object = word(game, list);
     if (object == 0u) {
                           gt_core_null_object_check(game);
@@ -141,23 +141,23 @@ GT_FUNCTION(0x0882BF00u, MOrganizer_setCrowdDebugFlag, Void, (Game &game, u32, u
 
 // Ratio of a0's +0x120 and the scale at +0x134 for the float argument f12 (added to the stored value), through 0x08B664A0; the
 // result goes through store_clamped_field.
-GT_FUNCTION(0x0899D174u, func_0899D174, Word, (Game &game, Ptr<Object_0899D174> self, float f0)) {
+GT_FUNCTION(0x0899D174u, func_0899D174, Word, (Game &game, Ptr<Object_0899D174> self, float offset)) {
     GT_FRAME(0x20u);
     const float base = self->f120;
     const float divisor = self->f134;
-    const float next_f0 = (base + f0) / divisor;
-    const float answer = func_08B664A0(game, next_f0);
+    const float ratio = (base + offset) / divisor;
+    const float answer = func_08B664A0(game, ratio);
     const float value = hot::psp_mul(divisor, answer);
     return store_clamped_field(game, self, base, value);
 }
 
 // As 0899D174 with the argument subtracted: f12 = (+0x120 - f12) / (+0x134), through 0x08B664A0 and store_clamped_field.
-GT_FUNCTION(0x0899D214u, func_0899D214, Word, (Game &game, Ptr<Object_0899D214> self, float f0)) {
+GT_FUNCTION(0x0899D214u, func_0899D214, Word, (Game &game, Ptr<Object_0899D214> self, float offset)) {
     GT_FRAME(0x20u);
     const float base = self->f120;
     const float divisor = self->f134;
-    const float next_f0 = (base - f0) / divisor;
-    const float answer = func_08B664A0(game, next_f0);
+    const float ratio = (base - offset) / divisor;
+    const float answer = func_08B664A0(game, ratio);
     const float value = hot::psp_mul(divisor, answer);
     return store_clamped_field(game, self, base, value);
 }

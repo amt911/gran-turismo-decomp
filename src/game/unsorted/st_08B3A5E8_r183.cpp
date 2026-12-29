@@ -203,10 +203,10 @@ GT_FUNCTION(0x08B43014u, func_08B43014, Word, (Game &game, Ptr<Object_08B08450> 
     return id;
 }
 
-// Under the lock self + 0x12C, finds the used slot of the table self + 0x454 with the id a1 (short) and its record. A record
+// Under the lock self + 0x12C, finds the used slot of the table self + 0x454 with the id raw_id (short) and its record. A record
 // whose half +0x16 is zero and differs from virtual +0x90 is updated or reported. Returns that half sign-extended, or -1.
-GT_FUNCTION(0x08B44528u, func_08B44528, Word, (Game &game, Ptr<Object_08B08450> self, u32 a1)) {
-    const u32 id = static_cast<u32>(static_cast<s32>(static_cast<s16>(a1)));
+GT_FUNCTION(0x08B44528u, func_08B44528, Word, (Game &game, Ptr<Object_08B08450> self, u32 raw_id)) {
+    const u32 id = static_cast<u32>(static_cast<s32>(static_cast<s16>(raw_id)));
     GT_FRAME(0x30u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
     gt_libc_page_heap_heap_lock(game, lock);

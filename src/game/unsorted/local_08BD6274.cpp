@@ -20,8 +20,8 @@ namespace {
 // before the held object's call, and that a1 stays for the later calls). Stores and calls keep their order.
 u32 release_shared_object_08BD6274(Game &game, u32 self) {
     u32 answer = 0u;
-    u32 kept_s2 = 0u;
-    u32 kept_s3 = 0u;
+    u32 detached_object = 0u;
+    u32 detached_owner = 0u;
     constexpr u32 kVtable = methods_08CC55C8;
     GT_FRAME(0x20u);
     const u32 inner = word(game, self + 0x10u);
@@ -29,7 +29,7 @@ u32 release_shared_object_08BD6274(Game &game, u32 self) {
     func_08B34888(game, inner);
     const u32 count = word(game, inner + 0x2Cu);
     if (count == 0u) {
-        kept_s2 = inner + 0x34u;
+        detached_object = inner + 0x34u;
         func_08B34B24(game, inner);
         const u32 held = word(game, inner + 0x38u);
         if (held != 0u) {
@@ -41,15 +41,15 @@ u32 release_shared_object_08BD6274(Game &game, u32 self) {
         func_08B28BE0(game);
         func_08B64654(game, inner);
     } else {
-        kept_s3 = 0u;
-        kept_s2 = 0u;
+        detached_owner = 0u;
+        detached_object = 0u;
         const u32 left = count - 1u;
         put(game, inner + 0x2Cu, left);
         if (left == 0u) {
             const u32 object = word(game, inner + 0x34u);
             if (object != 0u) {
-                kept_s3 = word(game, inner + 0x38u);
-                kept_s2 = object;
+                detached_owner = word(game, inner + 0x38u);
+                detached_object = object;
                 put(game, inner + 0x34u, 0u);
                 put(game, inner + 0x38u, 0u);
             }
@@ -57,13 +57,13 @@ u32 release_shared_object_08BD6274(Game &game, u32 self) {
             if (answer != 0u) func_08B34C1C(game, inner);
         }
         func_08B34B24(game, inner);
-        const u32 s2 = kept_s2;
-        if (s2 != 0u) {
-            call_virtual(game, s2, 8u, {s2});
+        const u32 released_object = detached_object;
+        if (released_object != 0u) {
+            call_virtual(game, released_object, 8u, {released_object});
         }
-        const u32 s3 = kept_s3;
-        if (s3 != 0u) {
-            call_virtual(game, s3, 0u, {s3, s2});
+        const u32 releasing_owner = detached_owner;
+        if (releasing_owner != 0u) {
+            call_virtual(game, releasing_owner, 0u, {releasing_owner, released_object});
         }
     }
     frame.close();

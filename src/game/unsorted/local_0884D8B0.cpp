@@ -80,11 +80,11 @@ GT_FUNCTION(0x0884D8B0u, MCarDriverParameter_setRTAUnadjustable, Void, (Game &ga
     CarDriverParameter_set_rta_unadjustable(game, inner, value.v0);
 }
 
-// 0x08A83824 (a0 = comparison, a1 = result, a3 = holder): 64-bit equality of a0+0x18/+0x1c with the
+// 0x08A83824 (a0 = comparison, a1 = result, holder = holder): 64-bit equality of a0+0x18/+0x1c with the
 // holder object's vtable method at +0x40.
-GT_FUNCTION(0x08A83824u, func_08A83824, Word, (Game &game, Ptr<Object_08A83824> self, u32 destination, u32, Ptr<Object_08A83824_3> a3)) {
+GT_FUNCTION(0x08A83824u, func_08A83824, Word, (Game &game, Ptr<Object_08A83824> self, u32 destination, u32, Ptr<Object_08A83824_3> holder)) {
     GT_FRAME(0x30u);
-    const u32 object = a3->f0;
+    const u32 object = holder->f0;
     const u32 low = self->f18;
     const u32 high = self->f1C;
     if (object == 0u) gt_core_null_object_check(game);
@@ -99,9 +99,9 @@ GT_FUNCTION(0x08A83824u, func_08A83824, Word, (Game &game, Ptr<Object_08A83824> 
 }
 
 // 0x08A838C0: the same pair, inequality.
-GT_FUNCTION(0x08A838C0u, func_08A838C0, Word, (Game &game, Ptr<Object_08A838C0> self, u32 destination, u32, Ptr<Object_08A838C0_3> a3)) {
+GT_FUNCTION(0x08A838C0u, func_08A838C0, Word, (Game &game, Ptr<Object_08A838C0> self, u32 destination, u32, Ptr<Object_08A838C0_3> holder)) {
     GT_FRAME(0x30u);
-    const u32 object = a3->f0;
+    const u32 object = holder->f0;
     const u32 low = self->f18;
     const u32 high = self->f1C;
     if (object == 0u) gt_core_null_object_check(game);
@@ -117,9 +117,9 @@ GT_FUNCTION(0x08A838C0u, func_08A838C0, Word, (Game &game, Ptr<Object_08A838C0> 
 
 // 0x08A8B224..0x08A8B5D4: the pair through a comparison that returns a 64-bit value built by
 // 0x08A8B098.
-GT_FUNCTION(0x08A8B224u, func_08A8B224, Word, (Game &game, Ptr<Object_08A8B224> self, u32 destination, u32, Ptr<Object_08A8B224_3> a3)) {
+GT_FUNCTION(0x08A8B224u, func_08A8B224, Word, (Game &game, Ptr<Object_08A8B224> self, u32 destination, u32, Ptr<Object_08A8B224_3> holder)) {
     GT_FRAME(0x30u);
-    const u32 object = a3->f0;
+    const u32 object = holder->f0;
     const u32 low = self->f18;
     const u32 high = self->f1C;
     if (object == 0u) gt_core_null_object_check(game);

@@ -24,8 +24,8 @@ using namespace structured;
 
 // func_088B4080(this, force): when forced or dirty (+0x13), the range +0x0 .. +0x0 + +0x4 is filled with -1
 // (func_08BB16EC), the bitmap +0x8 of +0xC bits cleared (func_08B36018) and +0x10..+0x13 reset.
-GT_FUNCTION(0x088B4080u, func_088B4080, Void, (Game &game, Ptr<Object_088B3D38> self, u32 a1)) {
-    if ((a1 & 255u) == 0u && u8_at(game, self + 19u) == 0u) return;
+GT_FUNCTION(0x088B4080u, func_088B4080, Void, (Game &game, Ptr<Object_088B3D38> self, u32 force)) {
+    if ((force & 255u) == 0u && u8_at(game, self + 19u) == 0u) return;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08BB16EC_2, local_0, 0u);
     local_0.f0 = 0xFFFFFFFFu;
@@ -161,20 +161,20 @@ GT_FUNCTION(0x088B450Cu, func_088B450C, Word, (Game &game, Ptr<Object_088B450C> 
 }
 
 // func_088B4568 with other constants:
-GT_FUNCTION(0x088B4514u, func_088B4514, Void, (Game &game, Ptr<Object_088B4398> self, u32 a1)) {
+GT_FUNCTION(0x088B4514u, func_088B4514, Void, (Game &game, Ptr<Object_088B4398> self, u32 stream)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a1);
+    put(game, frame.at(0u), stream);
     u32 chain = func_08BB1814(game, frame.at(0u), address_of(self->f3C));
     chain = func_08BB1840(game, chain, address_of(self->fF0));
     chain = func_08BB186C(game, chain, address_of(self->f1B8));
     func_08BB0E20(game, chain, address_of(self->f3FC));
 }
 
-// func_088B4568(this, a1): a chain of func_08BB1898 / 18C4 / 18F0 / 0EA4 on a frame word {a1}, with this + 0x3C, + 0xF0,
+// func_088B4568(this, stream): a chain of func_08BB1898 / 18C4 / 18F0 / 0EA4 on a frame word {stream}, with this + 0x3C, + 0xF0,
 // + 0x1B8 and + 0x3FC, each on what the previous returned.
-GT_FUNCTION(0x088B4568u, func_088B4568, Void, (Game &game, Ptr<Object_088B4398> self, u32 a1)) {
+GT_FUNCTION(0x088B4568u, func_088B4568, Void, (Game &game, Ptr<Object_088B4398> self, u32 stream)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a1);
+    put(game, frame.at(0u), stream);
     u32 chain = func_08BB1898(game, frame.at(0u), address_of(self->f3C));
     chain = func_08BB18C4(game, chain, address_of(self->fF0));
     chain = func_08BB18F0(game, chain, address_of(self->f1B8));
@@ -499,9 +499,9 @@ GT_FUNCTION(0x088B5D30u, func_088B5D30, Void, (Game &game, Ptr<Object_088B5D30> 
 
 // func_088B5D38(a, b) -> whether a's float at +0x44 is below b's (a sort predicate).
 GT_FUNCTION(0x088B5D38u, func_088B5D38, Word, (Game &game, Ptr<Object_088B5D38> self, Ptr<Object_088B5D38_1> object)) {
-    const float kept_f1 = self->f44;
-    const float kept_f0 = object->f44;
-    return kept_f1 < kept_f0 ? 1u : 0u;
+    const float self_key = self->f44;
+    const float other_key = object->f44;
+    return self_key < other_key ? 1u : 0u;
 }
 
 GT_FUNCTION(0x088B5D5Cu, func_088B5D5C, Void, (Game &)) {
@@ -511,14 +511,14 @@ GT_FUNCTION(0x088B5D64u, func_088B5D64, Void, (Game &)) {
 }
 
 // func_088B5D6C(a, b) -> whether the halfwords *a and *b are equal.
-GT_FUNCTION(0x088B5D6Cu, func_088B5D6C, Word, (Game &game, Ptr<u16> a0, Ptr<u16> a1)) {
-    const u32 value = *a1;
-    return *a0 == value ? 1u : 0u;
+GT_FUNCTION(0x088B5D6Cu, func_088B5D6C, Word, (Game &game, Ptr<u16> entry_key, Ptr<u16> search_key)) {
+    const u32 value = *search_key;
+    return *entry_key == value ? 1u : 0u;
 }
 
-GT_FUNCTION(0x088B5D80u, func_088B5D80, Word, (Game &game, Ptr<u16> a0, Ptr<u16> a1)) {
-    const u32 value = *a1;
-    return (*a0 ^ value) != 0u ? 1u : 0u;
+GT_FUNCTION(0x088B5D80u, func_088B5D80, Word, (Game &game, Ptr<u16> left_operand, Ptr<u16> right_operand)) {
+    const u32 value = *right_operand;
+    return (*left_operand ^ value) != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x088B5D94u, func_088B5D94, Void, (Game &game, Ptr<Object_088B5D30> self)) {

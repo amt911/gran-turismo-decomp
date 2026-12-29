@@ -46,8 +46,8 @@ u32 text_pair(Game &game, u32 text, u32 source, u32 a2, u32 holder, u32 read_fn,
 
 } // namespace
 
-GT_FUNCTION(0x088572F8u, MCarParameter_quicktune_chassis_performance, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 a2, Ptr<Object_088572F8_3> holder)) {
-    return text_pair(game, text, source, a2, holder, 0x088A63D4u, 0x088A63F4u, true);
+GT_FUNCTION(0x088572F8u, MCarParameter_quicktune_chassis_performance, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 write_mode, Ptr<Object_088572F8_3> holder)) {
+    return text_pair(game, text, source, write_mode, holder, 0x088A63D4u, 0x088A63F4u, true);
 }
 
 } // namespace gt::game

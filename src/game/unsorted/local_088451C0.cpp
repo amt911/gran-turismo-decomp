@@ -61,8 +61,8 @@ u32 member_function(Runtime &rt, u32 &object, u32 function, u32 adjustment) {
 // The shared body of func_08BF2D6C / func_08C158D8 (self, objects, value): p = the member function (self->+0x14,
 // self->+0x18) called on objects->+0; then the member function (self->+0x24, self->+0x28) is called on p with a string
 // built from value by func_08BE9070 in the frame, which is released after.
-void forward_as_string(Game &game, u32 self, u32 a1, u32 value) {
-    const u32 object = word(game, a1);
+void forward_as_string(Game &game, u32 self, u32 objects, u32 value) {
+    const u32 object = word(game, objects);
     GT_FRAME(0x30u);
     u32 first = object;
     const u32 getter = member_function(game, first, word(game, self + 0x14u), word(game, self + 0x18u));
@@ -108,7 +108,7 @@ u32 script_property(Game &game, u32 target, u32 source_holder, u32 count, u32 ho
 // after; otherwise func_08A6D2D4(temp, `getter`(r)) builds a value object that goes to target.
 u32 record_string_property(Game &game, u32 target, u32 source_holder, u32 count, u32 holder, u32 getter, u32 setter) {
     u32 answer = 0u;
-    u32 kept_v1 = 0u;
+    u32 vtable = 0u;
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) {
         GT_LOCAL(u32, source, 0xCu);
@@ -130,8 +130,8 @@ u32 record_string_property(Game &game, u32 target, u32 source_holder, u32 count,
     if (record == 0u) gt_core_null_object_check(game);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
-    kept_v1 = word(game, object);
-    answer = word(game, kept_v1 + 0xCu);
+    vtable = word(game, object);
+    answer = word(game, vtable + 0xCu);
     call_pointer(game, answer, {text, object});
     call_address(game, setter, {record, text});
     release_string(game, text, &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
@@ -140,17 +140,17 @@ u32 record_string_property(Game &game, u32 target, u32 source_holder, u32 count,
 
 } // namespace
 
-// func_088451C0(target, a1, count, holder): nothing when count <= 0. Otherwise r = func_08844634(w) for the word w of the
+// func_088451C0(target, source_object, count, holder): nothing when count <= 0. Otherwise r = func_08844634(w) for the word w of the
 // value object func_088447E8 fills (func_08A5BB7C(0x08C9C948) when 0; destroyed after); holder->+0's virtual slot 0xC
 // (func_08A5BB7C(0x08C9C908) first when that object is 0) fills a string, and func_08A85B1C(temp, func_08893B0C(r, the
 // string's characters)) builds a value object that goes to target; the string is released last.
-GT_FUNCTION(0x088451C0u, MGadgetCondition_getGadgetDBIDFromName, Void, (Game &game, u32 target, u32 a1, u32 count, Ptr<Object_088451C0_3> holder)) {
+GT_FUNCTION(0x088451C0u, MGadgetCondition_getGadgetDBIDFromName, Void, (Game &game, u32 target, u32 source_object, u32 count, Ptr<Object_088451C0_3> holder)) {
     if (signed_of(count) <= 0) return;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, temporary, 4u);
     GT_LOCAL(u32, source, 8u);
     const u32 text = frame.at(0xCu);
-    func_088447E8(game, &source, a1);
+    func_088447E8(game, &source, source_object);
     const Ptr<Object_08844634> value = source;
     if (value == 0u) gt_core_null_object_check(game);
     const u32 found = func_08844634(game, value);

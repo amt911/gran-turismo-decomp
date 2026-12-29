@@ -182,12 +182,12 @@ GT_FUNCTION(0x089B86A4u, func_089B86A4, Void, (Game &game)) {
 }
 
 // func_08B1FE38 with other constants:
-GT_FUNCTION(0x089B8778u, func_089B8778, Word, (Game &game, Ptr<Object_089B8778> self, u32 a1)) {
+GT_FUNCTION(0x089B8778u, func_089B8778, Word, (Game &game, Ptr<Object_089B8778> self, u32 target_index)) {
     Ptr<Object_089B8778_result> node = self->fC;
     if (node == 0u) {
         return 0u;
     }
-    if (a1 == 0u) {
+    if (target_index == 0u) {
         return node;
     }
     u32 index = 0u;
@@ -197,7 +197,7 @@ GT_FUNCTION(0x089B8778u, func_089B8778, Word, (Game &game, Ptr<Object_089B8778> 
             return 0u;
         }
         ++index;
-        if (a1 == index) {
+        if (target_index == index) {
             return node;
         }
     }
@@ -256,12 +256,12 @@ GT_FUNCTION(0x089B8894u, func_089B8894, Void, (Game &game, Ptr<Object_089B8804> 
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x089B8900u, func_089B8900, Word, (Game &game, Ptr<Object_089B8900> self, u32 a1)) {
+GT_FUNCTION(0x089B8900u, func_089B8900, Word, (Game &game, Ptr<Object_089B8900> self, u32 target_index)) {
     Ptr<Object_089B8900_result> node = self->fC;
     if (node == 0u) {
         return 0u;
     }
-    if (a1 == 0u) {
+    if (target_index == 0u) {
         return node;
     }
     u32 index = 0u;
@@ -271,7 +271,7 @@ GT_FUNCTION(0x089B8900u, func_089B8900, Word, (Game &game, Ptr<Object_089B8900> 
             return 0u;
         }
         ++index;
-        if (a1 == index) {
+        if (target_index == index) {
             return node;
         }
     }
@@ -337,8 +337,8 @@ GT_FUNCTION(0x089B8BA0u, func_089B8BA0, Word, (Game &game, Ptr<Object_089B8804> 
 }
 
 // Tail calls with an argument derived from another.
-GT_FUNCTION(0x089B8BACu, func_089B8BAC, Void, (Game &game, Ptr<Object_089B8804> list, Ptr<Object_08808D54> a1)) {
-    func_089B8A6C(game, list, a1, a1);
+GT_FUNCTION(0x089B8BACu, func_089B8BAC, Void, (Game &game, Ptr<Object_089B8804> list, Ptr<Object_08808D54> node)) {
+    func_089B8A6C(game, list, node, node);
 }
 
 // func_089B8BB4(a, b, c): c retained (func_08A5BA28) for func_089B8BAC(a, c) and func_089BA4D8(c, b)
@@ -1195,11 +1195,11 @@ GT_FUNCTION(0x089BB4C4u, func_089BB4C4, Word, (Game &game, u32 self, u32 name)) 
     return func_089BB2FC(game, self, name);
 }
 
-GT_FUNCTION(0x089BB504u, func_089BB504, Word, (Game &game, u32, u32 a1, Ptr<Object_089BB504_2> a2)) {
+GT_FUNCTION(0x089BB504u, func_089BB504, Word, (Game &game, u32, u32 selector, Ptr<Object_089BB504_2> holder)) {
     GT_FRAME(0x10u);
     u32 result = 1u;
-    if (a1 == 1u) {
-        const Ptr<Object_089BB504_object> object = a2->f0;
+    if (selector == 1u) {
+        const Ptr<Object_089BB504_object> object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 flag = call_pointer(game, object->f0->f3C, {object}).v0 != 0u ? 1u : 0u;
         result = flag;

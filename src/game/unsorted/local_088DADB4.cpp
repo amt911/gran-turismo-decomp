@@ -39,9 +39,9 @@ GT_FUNCTION(0x088DADB4u, func_088DADB4, Word, (Game &game, Ptr<Object_08865F04_2
     if (count == 0u) return 0xFFFFFFFFu;
     const Ptr<Object_088C4D5C> start = word(game, self + 0x38u);
     const u32 span = count - start;
-    const float kept_f1 = static_cast<float>(static_cast<s32>(span));
-    const float next_f0 = kept_f1 / std::bit_cast<float>(0x426FC28Fu);
-    const float answer = func_08B661E8(game, next_f0);
+    const float frame_span = static_cast<float>(static_cast<s32>(span));
+    const float seconds = frame_span / std::bit_cast<float>(0x426FC28Fu);
+    const float answer = func_08B661E8(game, seconds);
     const u32 whole = static_cast<u32>(trunc_w_s(answer));
     return whole;
 }

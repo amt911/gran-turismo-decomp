@@ -117,10 +117,10 @@ GT_FUNCTION(0x0884CD28u, func_0884CD28, Void, (Game &game, u32 slot, u32, u32 fi
 
 // The 8 bytes at +0x80 of a looked-up record: with a2 > 0 copies them from the string the value object in *a3 gives,
 // else builds a value from them and stores it in *a0.
-GT_FUNCTION(0x0884EFACu, MCarDriverParameter_region, Void, (Game &game, u32 output, u32 a1, s32 mode, Ptr<Object_0884EFAC_3> source)) {
+GT_FUNCTION(0x0884EFACu, MCarDriverParameter_region, Void, (Game &game, u32 output, u32 script_context, s32 mode, Ptr<Object_0884EFAC_3> source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, holder, 0xCu);
-    func_0884D660(game, &holder, a1);
+    func_0884D660(game, &holder, script_context);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_0884D3D8(game, object);

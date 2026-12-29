@@ -50,9 +50,9 @@ GT_FUNCTION(0x08B50900u, func_08B50900, Float, (Game &game, Ptr<u32> matrix, u32
     return -result;
 }
 
-// Classifies the 16-bit value at a1: 0x3C00 -> 3, 0x003C -> 2, 0xFEFF -> 2, 0xFFFE -> 3, anything else -> 1.
-GT_FUNCTION(0x08B51508u, func_08B51508, Word, (Game &game, Ptr<Object_08B51508>, Ptr<u16> a1)) {
-    const u32 value = *a1;
+// Classifies the 16-bit value at leading_code: 0x3C00 -> 3, 0x003C -> 2, 0xFEFF -> 2, 0xFFFE -> 3, anything else -> 1.
+GT_FUNCTION(0x08B51508u, func_08B51508, Word, (Game &game, Ptr<Object_08B51508>, Ptr<u16> leading_code)) {
+    const u32 value = *leading_code;
     if (value == 0x3C00u) {
         return 3u;
     }

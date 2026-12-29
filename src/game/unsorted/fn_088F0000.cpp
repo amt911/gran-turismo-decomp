@@ -58,7 +58,7 @@ GT_FUNCTION(0x088F0034u, func_088F0034, Word, (Game &game, Ptr<Object_088DB5CC_1
     return value;
 }
 
-// 0x088F0064 (self = a0, value = a1): the description reader. `value` goes into a frame word handed to func_08BB8B40 /
+// 0x088F0064 (self = a0, value = read_cursor): the description reader. `value` goes into a frame word handed to func_08BB8B40 /
 // func_08BB8B98 / func_08BB8B6C together with the four bytes of self + 0xC8, and the byte at self + 0xC9 is copied to
 // self + 0xB7. func_08BB8B6C then leaves a count in the frame's second word: for each of that many 0x54-byte slots of the
 // table at self + 0xCC's word +0 (or the frame's 0xC word when the index is past that table's word +4) func_088F1278 runs
@@ -66,11 +66,11 @@ GT_FUNCTION(0x088F0034u, func_088F0034, Word, (Game &game, Ptr<Object_088DB5CC_1
 // word again) func_088F0FAC runs on (slot, value); and for each of that many bytes of the table at self + 0xD4 (past its
 // word +0x4 it is the frame base) func_08BB8B98 runs and func_088EFC00(self, index) follows. v0 is zero when the loops
 // run, else the count call's answer.
-GT_FUNCTION(0x088F0064u, func_088F0064, Word, (Game &game, Ptr<Object_088DB5CC_1> self, u32 a1)) {
+GT_FUNCTION(0x088F0064u, func_088F0064, Word, (Game &game, Ptr<Object_088DB5CC_1> self, u32 read_cursor)) {
     GT_FRAME(0x80u);
     GT_LOCAL(u32, value, 4u);
     GT_LOCAL(Object_088F1268, scratch, 0xCu);
-    value = a1;
+    value = read_cursor;
     func_08BB8B40(game, address_of(value), self + 0xC8u);
     const u32 answer = func_08BB8B40(game, address_of(value), self + 0xC9u);
     const u32 carried = func_08BB8B40(game, answer, self + 0xCAu);
@@ -367,8 +367,8 @@ GT_FUNCTION(0x088F0F9Cu, func_088F0F9C, Void, (Game &game, Ptr<Object_088F0EF4> 
     func_08BB8CFC(game, stream, source);
 }
 
-GT_FUNCTION(0x088F0FACu, func_088F0FAC, Void, (Game &game, Ptr<Object_088BA534_1> a0, u32 a1)) {
-    func_08BB8D28(game, a1, a0);
+GT_FUNCTION(0x088F0FACu, func_088F0FAC, Void, (Game &game, Ptr<Object_088BA534_1> slot, u32 read_cursor)) {
+    func_08BB8D28(game, read_cursor, slot);
 }
 
 GT_FUNCTION(0x088F0FBCu, func_088F0FBC, Word, (Game &game, Ptr<u8> self)) {
@@ -416,8 +416,8 @@ GT_FUNCTION(0x088F1268u, func_088F1268, Void, (Game &game, Ptr<Object_088F1268> 
     func_08BB8E14(game, stream, address_of(self->f14));
 }
 
-GT_FUNCTION(0x088F1278u, func_088F1278, Void, (Game &game, Ptr<Object_088F1278> self, u32 a1)) {
-    func_08BB8E40(game, a1, address_of(self->f14));
+GT_FUNCTION(0x088F1278u, func_088F1278, Void, (Game &game, Ptr<Object_088F1278> self, u32 read_cursor)) {
+    func_08BB8E40(game, read_cursor, address_of(self->f14));
 }
 
 // func_088F12E0(this): func_088F1288(this), then func_088F0FBC(this + 0x14) (tail call).
@@ -504,20 +504,20 @@ GT_FUNCTION(0x088F18CCu, func_088F18CC, Void, (Game &game, Ptr<Object_088F18CC> 
 }
 
 GT_FUNCTION(0x088F1AC4u, func_088F1AC4, Void, (Game &game, Ptr<Object_088F1AC4> self, float value)) {
-    float kept_f1 = self->f9BC;
-    const float kept_f2 = self->f9C0;
-    float kept_f0 = self->f9B8;
+    float previous_value = self->f9BC;
+    const float previous_offset = self->f9C0;
+    float total = self->f9B8;
     bits(self->f9BC) = bits_of(value);
-    kept_f1 = kept_f1 - kept_f2;
+    previous_value = previous_value - previous_offset;
     self->f9C0 = 0.0f;
-    kept_f0 = kept_f0 + kept_f1;
-    bits(self->f9B8) = bits_of(kept_f0);
+    total = total + previous_value;
+    bits(self->f9B8) = bits_of(total);
 }
 
-GT_FUNCTION(0x088F1B60u, func_088F1B60, Void, (Game &game, Ptr<Object_088F1B60> self, u32 a1)) {
+GT_FUNCTION(0x088F1B60u, func_088F1B60, Void, (Game &game, Ptr<Object_088F1B60> self, u32 new_value)) {
     const u32 answer = self->f9C8;
-    self->f9C8 = a1;
-    const u32 answer_2 = (answer ^ a1) != 0u ? 1u : 0u;
+    self->f9C8 = new_value;
+    const u32 answer_2 = (answer ^ new_value) != 0u ? 1u : 0u;
     self->f9CC = answer_2;
 }
 
@@ -812,8 +812,8 @@ GT_FUNCTION(0x088F2D98u, func_088F2D98, Void, (Game &game, Ptr<Object_088F2BA8> 
         const s32 next = (static_cast<s32>(record_word << 19) >> 19);
         float spin = float_at(game, limb + 0x5Cu);
         if ((flags & 0x20u) == 0u) spin = -spin;
-        const float old_f8 = record->f8;
-        const float divisor = old_f8 < 1.0f ? 1.0f : old_f8;
+        const float old_size = record->f8;
+        const float divisor = old_size < 1.0f ? 1.0f : old_size;
         const float spin_scale = speed_table[flags & 7u] / divisor;
         float angle = record->f14;
         float tilt = record->fC;
@@ -823,8 +823,8 @@ GT_FUNCTION(0x088F2D98u, func_088F2D98, Void, (Game &game, Ptr<Object_088F2BA8> 
         angle = angle + (spin * spin_scale * time_step);
         record->f14 = angle;
         const bool past_full_circle = full_circle < angle;
-        const float new_f8 = old_f8 + time_step * float_at(game, limb + 0x54u) * f8_rate;
-        record->f8 = new_f8;
+        const float new_size = old_size + time_step * float_at(game, limb + 0x54u) * f8_rate;
+        record->f8 = new_size;
         tilt = tilt + time_step * float_at(game, limb + 0x60u) * fC_rate;
         record->fC = tilt;
         vertical_speed = vertical_speed + float_at(game, limb + 0x6Cu) * gravity_step;
@@ -839,7 +839,7 @@ GT_FUNCTION(0x088F2D98u, func_088F2D98, Void, (Game &game, Ptr<Object_088F2BA8> 
         if (angle < 0.0f) record->f14 = angle + full_circle;
         bool keep = false;
         if (0.0f < tilt) {
-            const float top = height + new_f8 * f8_weight;
+            const float top = height + new_size * f8_weight;
             if (!(top < record->f2C)) {
                 previous = index;
                 keep = true;

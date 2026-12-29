@@ -61,14 +61,14 @@ GT_FUNCTION(0x088E49ECu, func_088E49EC, Word, (Game &game, u32, u32 value)) {
     return 1u;
 }
 
-// Tells whether word +0x548 of the state *object is set (not -1) and equal to word +0x54C. a0 = object.
-GT_FUNCTION(0x088E50F4u, func_088E50F4, Word, (Game &game, Ptr<u32> a0)) {
-    return field_548_confirmed_325(game, *a0) ? 1u : 0u;
+// Tells whether word +0x548 of the state *object is set (not -1) and equal to word +0x54C. object = object.
+GT_FUNCTION(0x088E50F4u, func_088E50F4, Word, (Game &game, Ptr<u32> object)) {
+    return field_548_confirmed_325(game, *object) ? 1u : 0u;
 }
 
-// Tells whether word +0x548 of the state *object is set (not -1) and equal to word +0x54C. a0 = object.
-GT_FUNCTION(0x088E511Cu, func_088E511C, Word, (Game &game, Ptr<u32> a0)) {
-    return field_548_confirmed_325(game, *a0) ? 1u : 0u;
+// Tells whether word +0x548 of the state *object is set (not -1) and equal to word +0x54C. object = object.
+GT_FUNCTION(0x088E511Cu, func_088E511C, Word, (Game &game, Ptr<u32> object)) {
+    return field_548_confirmed_325(game, *object) ? 1u : 0u;
 }
 
 // Clears the records at +0x128 and +0x178 and the four 0x90-byte entries at +0x210 of the state *object. a0 = object, notify_word (low byte):

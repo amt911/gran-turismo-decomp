@@ -53,12 +53,12 @@ using namespace st_08ADC764;
 // given), the size index and selector, checks the duplicate limit, takes a free node from the pool family, fills it
 // in, links it into 0x08D40678 and returns the node's block size; -1 when the pool has none, -2 for an invalid kind
 // (func_08ADC1CC says so) and -3 over the duplicate limit.
-GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32 key, u32 a3, u32 flags, Ptr<u8> node_arg)) {
+GT_FUNCTION(0x08ADEBA0u, func_08ADEBA0, Word, (Game &game, u32 kind, u32 id, u32 key, u32 owner, u32 flags, Ptr<u8> node_arg)) {
     constexpr u32 kPool = &g_08D40674;
     GT_FRAME(0x60u);
     // The owner lives in its stack slot and is read from there each time: a callee may overwrite it.
     const u32 owner_slot = frame.at(0x20u);
-    put(game, owner_slot, a3);
+    put(game, owner_slot, owner);
     if ((kind - 3u) >= 2u) {
         if (func_08ADC1CC(game, id) == 0u) {
             if ((g_08CDFB3C->f0 & 1u) != 0u) {

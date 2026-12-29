@@ -1078,8 +1078,8 @@ GT_FUNCTION(0x08BE5760u, func_08BE5760, Float, (Game &game, Ptr<Object_0897E2E0>
 }
 
 // func_08B88710 with other constants:
-GT_FUNCTION(0x08BE5768u, func_08BE5768, Word, (Game &game, Ptr<Object_0897E2E0> a0, float value)) {
-    const Ptr<Object_08BE571C_member> member = a0 + 0x100u;
+GT_FUNCTION(0x08BE5768u, func_08BE5768, Word, (Game &game, Ptr<Object_0897E2E0> object, float value)) {
+    const Ptr<Object_08BE571C_member> member = object + 0x100u;
     member->f10 = 0xFFFFFFFFu;
     member->fC = value;
     return 0xFFFFFFFFu;

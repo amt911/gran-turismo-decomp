@@ -147,12 +147,12 @@ GT_FUNCTION(0x08C48CDCu, func_08C48CDC, Void, (Game &game, Ptr<Object_08C48CDC> 
     func_08C46DAC(game, node, end_index, self, node);
 }
 
-// --- 0x08C48FC4: inserts the halfword index a1 into the sorted run that ends at a0, comparing against the floats at
+// --- 0x08C48FC4: inserts the halfword index inserted_index into the sorted run that ends at a0, comparing against the floats at
 // +0x98 of the records *(object) (a count, times four) in the table *(object + 4) index by record index. The run is walked
 // backwards from a0 - 2, shifting a neighbour up while the new element's float is below it. v0 = the last
 // neighbour's record address (table + neighbour * 0xF0 + count * 4), as the original leaves it.
-GT_FUNCTION(0x08C48FC4u, func_08C48FC4, Void, (Game &game, Ptr<u16> end, u32 a1, Ptr<Object_08C48FC4_2> object)) {
-    const u32 index = static_cast<u32>(static_cast<s32>(static_cast<s16>((a1))));
+GT_FUNCTION(0x08C48FC4u, func_08C48FC4, Void, (Game &game, Ptr<u16> end, u32 inserted_index, Ptr<Object_08C48FC4_2> object)) {
+    const u32 index = static_cast<u32>(static_cast<s32>(static_cast<s16>((inserted_index))));
     const u32 count_offset = object->f0 << 2u;
     const Ptr<Object_08C48FC4_table_base> table_base = object->f4;
     const u32 new_offset = (index << 8u) - (index << 4u);  // the asm's `sll 8` / `sll 4` difference
@@ -173,14 +173,14 @@ GT_FUNCTION(0x08C48FC4u, func_08C48FC4, Void, (Game &game, Ptr<u16> end, u32 a1,
     *hole = static_cast<u16>(index);  // the jr's delay slot
 }
 
-// 0x08C491E4 (a0 = the low end of a range of s16 indices, a1 = the high end, a2 = the pivot index as an s16,
+// 0x08C491E4 (a0 = the low end of a range of s16 indices, a1 = the high end, raw_pivot_index = the pivot index as an s16,
 // a3 = a descriptor whose word +0 is a fixed byte offset and whose word +4 holds the record table at its word 0):
 // one partition step of a sort over 0xF0-byte records keyed by the float at +0x98. The low index advances while
 // its key is below the pivot's and the high one steps back while the pivot's is below its key; when they cross the
 // answer is the low end, else the two indices are swapped and the walk repeats (the pivot key and its address stay
 // in registers; the table pointer is re-read after the stores). No frame: a leaf.
-GT_FUNCTION(0x08C491E4u, func_08C491E4, Word, (Game &game, Ptr<u16> begin, u32 high, u32 a2, Ptr<Object_08C491E4_3> descriptor)) {
-    const s32 pivot_index = static_cast<s16>(static_cast<u16>(a2));
+GT_FUNCTION(0x08C491E4u, func_08C491E4, Word, (Game &game, Ptr<u16> begin, u32 high, u32 raw_pivot_index, Ptr<Object_08C491E4_3> descriptor)) {
+    const s32 pivot_index = static_cast<s16>(static_cast<u16>(raw_pivot_index));
     const Ptr<Object_08C491E4_table_holder> table_holder = descriptor->f4;
     const u32 fixed = descriptor->f0 << 2;
     u32 table = table_holder->f0;
@@ -541,18 +541,18 @@ GT_FUNCTION(0x08C4ACC8u, func_08C4ACC8, Word, (Game &, Ptr<Object_08C4ACC8> firs
 
 // func_08C4ACD0(v, s): v x= *s (three floats; *s is read again after each store, as the asm does).
 GT_FUNCTION(0x08C4ACD0u, func_08C4ACD0, Void, (Game &game, Ptr<Object_08BAE2B0> v, Ptr<float> s)) {
-    float kept_f1 = *s;
-    float kept_f0 = v->f0;
-    float kept_f2 = v->f4;
-    float kept_f3 = v->f8;
-    kept_f0 = hot::psp_mul(kept_f0, kept_f1);
-    v->f0 = kept_f0;
-    kept_f1 = *s;
-    kept_f2 = hot::psp_mul(kept_f2, kept_f1);
-    v->f4 = kept_f2;
-    kept_f0 = *s;
-    kept_f3 = hot::psp_mul(kept_f3, kept_f0);
-    v->f8 = kept_f3;
+    float factor = *s;
+    float x_component = v->f0;
+    float y_component = v->f4;
+    float z_component = v->f8;
+    x_component = hot::psp_mul(x_component, factor);
+    v->f0 = x_component;
+    factor = *s;
+    y_component = hot::psp_mul(y_component, factor);
+    v->f4 = y_component;
+    x_component = *s;
+    z_component = hot::psp_mul(z_component, x_component);
+    v->f8 = z_component;
 }
 
 // 0x08C4AD04 (a0 = source, a1 = end, a2 = destination): copies records of 0x70 bytes from [a0, a1) to a2 and answers the end of

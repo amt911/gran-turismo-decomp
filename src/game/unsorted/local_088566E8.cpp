@@ -89,8 +89,8 @@ GT_FUNCTION(0x088569CCu, MCarParameter_getTorque, Word, (Game &game, u32 arg0, u
     return scaled_pair_value(game, arg0, source, 0x088A5A6Cu);
 }
 
-GT_FUNCTION(0x0896E8F0u, MWidget_getAllocateSize, Word, (Game &game, u32 arg0, u32 a1)) {
-    return wait_pair_value(game, arg0, a1, 0x08969244u, text_08CA2880, 0x0896B7ACu, false);
+GT_FUNCTION(0x0896E8F0u, MWidget_getAllocateSize, Word, (Game &game, u32 arg0, u32 source)) {
+    return wait_pair_value(game, arg0, source, 0x08969244u, text_08CA2880, 0x0896B7ACu, false);
 }
 
 } // namespace gt::game

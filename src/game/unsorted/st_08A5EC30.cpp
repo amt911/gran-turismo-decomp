@@ -53,10 +53,10 @@ GT_FUNCTION(0x08A5F5A0u, func_08A5F5A0, DoubleWord, (Game &game, Ptr<Object_08A5
     return func_08B71328(game, low, high, 0u, 0x41F00000u);
 }
 
-// Callback (a1 = destination, a2 = kind, a3 = value): only kind 1 acts; it builds the value into the frame slot, converts
+// Callback (a1 = destination, kind = kind, a3 = value): only kind 1 acts; it builds the value into the frame slot, converts
 // it into the holder at frame 0, hands the holder and the slot to 0x08A61444 and destroys both. Returns 1.
-GT_FUNCTION(0x08A614A8u, adhoc_init_25D310_append, Word, (Game &game, u32, u32 destination, u32 a2, u32 value)) {
-    if (a2 != 1u) return 1u;
+GT_FUNCTION(0x08A614A8u, adhoc_init_25D310_append, Word, (Game &game, u32, u32 destination, u32 kind, u32 value)) {
+    if (kind != 1u) return 1u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, scratch, 4u);

@@ -94,10 +94,10 @@ GT_FUNCTION(0x08BB1A00u, func_08BB1A00, Void, (Game &game, Ptr<u32> base, u32 to
 
 // for_each over an array [first, last) of intrusive pointers: `function` gets a counted copy of each, which is dropped
 // afterwards. Returns `function`.
-GT_FUNCTION(0x08BB27BCu, func_08BB27BC, Void, (Game &game, Ptr<u32> value, Ptr<u32> a1, u32 a2)) {
+GT_FUNCTION(0x08BB27BCu, func_08BB27BC, Void, (Game &game, Ptr<u32> value, Ptr<u32> range_end, u32 callback)) {
     const Ptr<u32> first = value;
-    const Ptr<u32> last = a1;
-    const u32 function = a2;
+    const Ptr<u32> last = range_end;
+    const u32 function = callback;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     for (Ptr<u32> cursor = first; cursor != last; ++cursor) {
@@ -111,10 +111,10 @@ GT_FUNCTION(0x08BB27BCu, func_08BB27BC, Void, (Game &game, Ptr<u32> value, Ptr<u
 
 // for_each over the nodes [first, last) of a container stepped by 0x08B5F16C: `function` gets a counted copy of the
 // intrusive pointer at node +0x10, which is dropped afterwards. Returns `function`.
-GT_FUNCTION(0x08BB295Cu, func_08BB295C, Void, (Game &game, Ptr<Object_08BB295C> value, Ptr<Object_08BB295C> header, u32 a2)) {
+GT_FUNCTION(0x08BB295Cu, func_08BB295C, Void, (Game &game, Ptr<Object_08BB295C> value, Ptr<Object_08BB295C> header, u32 callback)) {
     const Ptr<Object_08BB295C> first = value;
     const Ptr<Object_08BB295C> last = header;
-    const u32 function = a2;
+    const u32 function = callback;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     for (Ptr<Object_08BB295C> node = first; node != last; node = func_08B5F16C(game, node)) {

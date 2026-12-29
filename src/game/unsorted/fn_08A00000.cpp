@@ -551,10 +551,10 @@ GT_FUNCTION(0x08A02218u, func_08A02218, Word, (Game &game, Ptr<Object_08A02110> 
 }
 
 // func_08A02244(this): func_0896D6A4(this, ...), +0x114 cleared, the values +0x108 / +0x10C reset.
-GT_FUNCTION(0x08A02244u, func_08A02244, Void, (Game &game, Ptr<Object_08A02244> self, u32 a1)) {
+GT_FUNCTION(0x08A02244u, func_08A02244, Void, (Game &game, Ptr<Object_08A02244> self, u32 context)) {
     constexpr u32 kLookupTable = &g_08CF6ED8;
     GT_FRAME(0x30u);
-    (void)func_0896D6A4(game, pointer_cast<Object_08969B48>(self), a1);
+    (void)func_0896D6A4(game, pointer_cast<Object_08969B48>(self), context);
     self->f114 = 0u;
     {
         u32 local = frame.at(4u);

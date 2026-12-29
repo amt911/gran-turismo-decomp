@@ -56,9 +56,9 @@ GT_FUNCTION(0x088FAED4u, func_088FAED4, Word, (Game &game, Ptr<Object_08898918_1
 }
 
 // Returns &entry index (16 bytes each) of the second object's table at +0x50, else of the first's at +0x5C, else 0.
-GT_FUNCTION(0x088FAF3Cu, func_088FAF3C, Word, (Game &game, Ptr<Object_08898918_1> self, u32 a1)) {
+GT_FUNCTION(0x088FAF3Cu, func_088FAF3C, Word, (Game &game, Ptr<Object_08898918_1> self, u32 index)) {
     const Ptr<Object_08900DE8> second = self->f4;
-    const u32 offset = a1 << 4;
+    const u32 offset = index << 4;
     if (second != 0u) {
         return second->f50 + offset;
     }

@@ -61,9 +61,9 @@ GT_FUNCTION(0x08B6F1B8u, func_08B6F1B8, DoubleWord, (Game &game, u32 low, u32 hi
 
 // Takes the double that 0x08B70F28 returns and converts it to an unsigned 64-bit integer (v0 low, v1 high) after scaling by
 // the constants at 0x08CB6930 (down) and 0x08CB6940 (up).
-GT_FUNCTION(0x08B6F37Cu, func_08B6F37C, DoubleWord, (Game &game, float f0)) {
+GT_FUNCTION(0x08B6F37Cu, func_08B6F37C, DoubleWord, (Game &game, float input_number)) {
     GT_FRAME(0x20u);
-    const u64 value = func_08B70F28(game, f0);
+    const u64 value = func_08B70F28(game, input_number);
     const u32 down_low = g_08CB6930, down_high = g_08CB6934;
     const u64 scaled = func_08B71394(game, low_200(value), high_200(value), down_low, down_high);
     const u32 upper = func_08B6F110(game, low_200(scaled), high_200(scaled));

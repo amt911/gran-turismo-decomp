@@ -16,8 +16,8 @@ namespace gt::game {
 using namespace structured;
 
 // Whether the second and third arguments are equal.
-GT_FUNCTION(0x08AD8068u, func_08AD8068, Word, (Game &, Ptr<Object_08AD7CC0>, u32 a1, u32 a2)) {
-    return a1 == a2 ? 1u : 0u;
+GT_FUNCTION(0x08AD8068u, func_08AD8068, Word, (Game &, Ptr<Object_08AD7CC0>, u32 left_operand, u32 right_operand)) {
+    return left_operand == right_operand ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08AD8074u, func_08AD8074, Void, (Game &)) {
@@ -72,11 +72,11 @@ GT_FUNCTION(0x08AD84B4u, func_08AD84B4, Word, (Game &game, u32 size, u32 clear))
 }
 
 // func_08AD85C8(p, ...) -> the hook at 0x08CDFB38 (p, ...) for a non-null p.
-GT_FUNCTION(0x08AD85C8u, func_08AD85C8, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08AD85C8u, func_08AD85C8, Void, (Game &game, u32 object)) {
     constexpr u32 kHookFB38 = methods_08CDFB38;
-    if (a0 == 0u) return;
+    if (object == 0u) return;
     GT_FRAME(0x10u);
-    call_address(game, word(game, kHookFB38), {a0});
+    call_address(game, word(game, kHookFB38), {object});
 }
 
 // 0x08AD85F0 (a0 = source, a1 = destination or 0 for a count only, a2 = stop set, a3 = skip set): skips the a3 characters at the start of the
@@ -178,8 +178,8 @@ GT_FUNCTION(0x08AD8960u, func_08AD8960, Void, (Game &game, Ptr<s8> cursor, Ptr<u
 }
 
 // Bounded string copy: at most count-1 characters of src into dst, stopping at the first zero byte, then a terminator.
-GT_FUNCTION(0x08AD89ECu, func_08AD89EC, Word, (Game &game, Ptr<u8> dst, Ptr<u8> src, u32 a2)) {
-    const s32 limit = static_cast<s32>(a2) - 1;
+GT_FUNCTION(0x08AD89ECu, func_08AD89EC, Word, (Game &game, Ptr<u8> dst, Ptr<u8> src, u32 capacity)) {
+    const s32 limit = static_cast<s32>(capacity) - 1;
     u32 copied = 0u;
     u32 character = *src;
     u32 result = character;
@@ -402,17 +402,17 @@ GT_FUNCTION(0x08AD96BCu, func_08AD96BC, Void, (Game &game, float step)) {
 // comes back); v0 = the second call's result.
 GT_FUNCTION(0x08AD96D8u, func_08AD96D8, Void, (Game &game, float value)) {
     GT_FRAME(0x20u);
-    const float kept_f20 = value;
+    const float saved_value = value;
     func_08AD95A0(game);
-    func_08AD95EC(game, kept_f20);
+    func_08AD95EC(game, saved_value);
 }
 
 // 0x08AD9708 (f12 = value): func_2D55A0(value) runs, then func_2D55EC(1, value) answers in value.
 GT_FUNCTION(0x08AD9708u, func_08AD9708, Void, (Game &game, u32, u32, u32, u32, u32, u32, u32, u32, float value)) {
     GT_FRAME(0x20u);
-    const float kept_f20 = value;
+    const float saved_value = value;
     func_08AD95A0(game);
-    func_08AD95EC(game, kept_f20);
+    func_08AD95EC(game, saved_value);
 }
 
 GT_FUNCTION(0x08AD9738u, func_08AD9738, Void, (Game &game, u32 value)) {
@@ -439,9 +439,9 @@ GT_FUNCTION(0x08AD9778u, func_08AD9778, Word, (Game &game)) {
 }
 
 // func_08AD9784(value) -> the previous value of the global at 0x08D405D8, which becomes `value`.
-GT_FUNCTION(0x08AD9784u, func_08AD9784, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08AD9784u, func_08AD9784, Void, (Game &game, u32 new_value)) {
     constexpr u32 kSwapGlobal = &g_08D405D8;
-    put(game, kSwapGlobal, a0);
+    put(game, kSwapGlobal, new_value);
 }
 
 GT_FUNCTION(0x08AD9798u, func_08AD9798, Word, (Game &game)) {
@@ -791,9 +791,9 @@ GT_FUNCTION(0x08ADBC64u, func_08ADBC64, Word, (Game &game, u32 self, u32 index, 
 }
 
 // Stores a1 at +0x1A4 of the object found by name.
-GT_FUNCTION(0x08ADBCF4u, func_08ADBCF4, Word, (Game &game, u32 a0, u32 value, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08ADBCF4u, func_08ADBCF4, Word, (Game &game, u32 container, u32 value, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADBCF4_result> found = func_08ADB278(game, a0, text_08C90E40);
+    const Ptr<Object_08ADBCF4_result> found = func_08ADB278(game, container, text_08C90E40);
     if (found != 0u) found->f1A4 = value;
     return found;
 }
@@ -833,8 +833,8 @@ GT_FUNCTION(0x08ADBE98u, func_08ADBE98, Word, (Game &game, u32 i, u32 slot, Ptr<
 
 // func_08ADBF4C(i, slot, int *size) -> the data pointer of slot `slot` (8-byte entries at +0x1C, count +0x20)
 // of record func_08ADB278(i, ...), with its size; 0 when absent or empty.
-GT_FUNCTION(0x08ADBF4Cu, func_08ADBF4C, Word, (Game &game, u32 value, u32 a1, Ptr<Object_08ADBF4C_2> size)) {
-    const auto slot = static_cast<s32>(a1);
+GT_FUNCTION(0x08ADBF4Cu, func_08ADBF4C, Word, (Game &game, u32 value, u32 requested_slot, Ptr<Object_08ADBF4C_2> size)) {
+    const auto slot = static_cast<s32>(requested_slot);
     u32 record;
     {
         GT_FRAME(0x10u);

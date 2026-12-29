@@ -70,14 +70,14 @@ GT_FUNCTION(0x0881D87Cu, MCarCollection_getMyCarTypeCount, Word, (Game &game, u3
     }
 }
 
-// 0x088258D4 (a0 = the destination string): func_088248E4 fills a temporary at sp + 4 whose null trips the assert at
+// 0x088258D4 (destination = the destination string): func_088248E4 fills a temporary at sp + 4 whose null trips the assert at
 // 0x08C99B4C, the word at +0x14 of it is kept, the temporary destroyed, and func_0885BDA8 of that word formatted by
-// func_08A97A6C into sp. The string is assigned to a0 and destroyed.
-GT_FUNCTION(0x088258D4u, MRaceOperator_joinRace, Word, (Game &game, u32 a0, u32)) {
+// func_08A97A6C into sp. The string is assigned to destination and destroyed.
+GT_FUNCTION(0x088258D4u, MRaceOperator_joinRace, Word, (Game &game, u32 destination, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     {
-        const u32 out = a0;
+        const u32 out = destination;
         const Ptr<Object_088258D4_object> object = produce(game, 0x088248E4u, address_of(local_4), text_08C99B4C);
         const Ptr<Object_0885BDA8> member = object->f14;
         gt_core_holder_destroy(game, &local_4);
@@ -92,11 +92,11 @@ GT_FUNCTION(0x088258D4u, MRaceOperator_joinRace, Word, (Game &game, u32 a0, u32)
 }
 
 // 0x08825AE8: the same wrapper, reading through func_0885D010.
-GT_FUNCTION(0x08825AE8u, MRaceOperator_checkIn, Word, (Game &game, u32 a0, u32)) {
+GT_FUNCTION(0x08825AE8u, MRaceOperator_checkIn, Word, (Game &game, u32 destination, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     {
-        const u32 out = a0;
+        const u32 out = destination;
         const Ptr<Object_08825AE8_object> object = produce(game, 0x088248E4u, address_of(local_4), text_08C99B4C);
         const Ptr<Object_0885BF5C> member = object->f14;
         gt_core_holder_destroy(game, &local_4);
@@ -111,11 +111,11 @@ GT_FUNCTION(0x08825AE8u, MRaceOperator_checkIn, Word, (Game &game, u32 a0, u32))
 }
 
 // 0x0882629C: the same wrapper, reading through func_0885BCC0.
-GT_FUNCTION(0x0882629Cu, MRaceOperator_forwardSeries, Word, (Game &game, u32 a0, u32)) {
+GT_FUNCTION(0x0882629Cu, MRaceOperator_forwardSeries, Word, (Game &game, u32 destination, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     {
-        const u32 out = a0;
+        const u32 out = destination;
         const Ptr<Object_0882629C_object> object = produce(game, 0x088248E4u, address_of(local_4), text_08C99B4C);
         const Ptr<Object_0885BCC0> member = object->f14;
         gt_core_holder_destroy(game, &local_4);
@@ -130,11 +130,11 @@ GT_FUNCTION(0x0882629Cu, MRaceOperator_forwardSeries, Word, (Game &game, u32 a0,
 }
 
 // 0x08826328: the same wrapper, reading through func_0885BD24 and formatting with func_08A85B1C.
-GT_FUNCTION(0x08826328u, MRaceOperator_getCurrentSeriesRaceNumber, Word, (Game &game, u32 a0, u32)) {
+GT_FUNCTION(0x08826328u, MRaceOperator_getCurrentSeriesRaceNumber, Word, (Game &game, u32 destination, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     {
-        const u32 out = a0;
+        const u32 out = destination;
         const Ptr<Object_08826328_object> object = produce(game, 0x088248E4u, address_of(local_4), text_08C99B4C);
         const Ptr<Object_0885BD24> member = object->f14;
         gt_core_holder_destroy(game, &local_4);
@@ -149,11 +149,11 @@ GT_FUNCTION(0x08826328u, MRaceOperator_getCurrentSeriesRaceNumber, Word, (Game &
 }
 
 // 0x088263B4: the same wrapper, reading through func_0885BD30 and formatting with func_08A85B1C.
-GT_FUNCTION(0x088263B4u, MRaceOperator_getMaxSeriesRace, Word, (Game &game, u32 a0, u32)) {
+GT_FUNCTION(0x088263B4u, MRaceOperator_getMaxSeriesRace, Word, (Game &game, u32 destination, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     {
-        const u32 out = a0;
+        const u32 out = destination;
         const Ptr<Object_088263B4_object> object = produce(game, 0x088248E4u, address_of(local_4), text_08C99B4C);
         const Ptr<Object_0885BD30> member = object->f14;
         gt_core_holder_destroy(game, &local_4);
@@ -233,10 +233,10 @@ GT_FUNCTION(0x0896DAACu, func_0896DAAC, Word, (Game &game, u32 value, u32)) {
 }
 
 // 0x089C0008: the same wrapper, reading through func_089BF2A0.
-GT_FUNCTION(0x089C0008u, MMovieFace_getCurrentPts, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x089C0008u, MMovieFace_getCurrentPts, Word, (Game &game, u32 destination, u32 a1)) {
     GT_FRAME(0x20u);
     {
-        const u32 out = a0;
+        const u32 out = destination;
         const Ptr<Object_089BF1B0> object = produce(game, 0x089BEE4Cu, frame.at(0u), text_08CA5EB4);
         const u64 value = func_089BF2A0(game, object);
         func_08A83160(game, frame.at(4u), a1, static_cast<u32>(value), static_cast<u32>(value >> 32));

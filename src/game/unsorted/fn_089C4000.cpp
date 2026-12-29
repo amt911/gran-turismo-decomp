@@ -211,8 +211,8 @@ GT_FUNCTION(0x089C44B0u, func_089C44B0, Void, (Game &game, Ptr<Object_089771F4> 
     call_address(game, target, {object}, {step});
 }
 
-GT_FUNCTION(0x089C4558u, func_089C4558, Word, (Game &game, u32 a0)) {
-    return render::wait_vblanks(game, a0);
+GT_FUNCTION(0x089C4558u, func_089C4558, Word, (Game &game, u32 vblank_count)) {
+    return render::wait_vblanks(game, vblank_count);
 }
 
 GT_FUNCTION(0x089C4560u, func_089C4560, Word, (Game &game)) {
@@ -266,8 +266,8 @@ GT_FUNCTION(0x089C46F4u, func_089C46F4, Word, (Game &game, Ptr<Object_08809BB0_1
 
 // func_089C4738(this, const float rect[4], blend): GU sprite state (render::set_stencil_test(1, 128 when blending, 128),
 // render::set_stencil_action) and the rect drawn as two vertices of the template at 0x08C8CC30 (render::draw_points(6, ...)).
-GT_FUNCTION(0x089C4738u, func_089C4738, Void, (Game &game, Ptr<Object_08809BB0_1>, Ptr<Vector4> rect, u32 a2)) {
-    const bool blend = (a2 & 0xFFu) != 0u;
+GT_FUNCTION(0x089C4738u, func_089C4738, Void, (Game &game, Ptr<Object_08809BB0_1>, Ptr<Vector4> rect, u32 blend_flag)) {
+    const bool blend = (blend_flag & 0xFFu) != 0u;
     GT_FRAME(0x50u);
     GT_LOCAL(u32[4], local_0, 0u);
     (void)render::set_stencil_test(game, 1u, blend ? 128u : 0u, 128u);
@@ -466,8 +466,8 @@ GT_FUNCTION(0x089C507Cu, func_089C507C, Void, (Game &game, Ptr<Object_08809BB0_1
 }
 
 // Whether both counts of the block at +0x188 are positive.
-GT_FUNCTION(0x089C5120u, func_089C5120, Word, (Game &game, Ptr<Object_08809BB0_1> a0)) {
-    const Ptr<Object_08AFA5C0> block = a0 + 0x188u;
+GT_FUNCTION(0x089C5120u, func_089C5120, Word, (Game &game, Ptr<Object_08809BB0_1> object)) {
+    const Ptr<Object_08AFA5C0> block = object + 0x188u;
     u32 result = 0u;
     if (static_cast<s32>(block->f0[0u].f4) > 0 && static_cast<s32>(block->f0[0u].f8) > 0) result = 1u;
     return result;
@@ -611,12 +611,12 @@ GT_FUNCTION(0x089C59E8u, func_089C59E8, Word, (Game &game, u32 self, u32 argumen
 
 // func_089C5A28(this, holder, flag): with flag, the virtual +0x154 of the object *holder (this) (func_08A5BB7C(message) when null); func_089C4BB0(the
 // object *holder), then func_08A7DE18(the object this +0x3C, func_08A7BCC0(the object *holder)) (tail call).
-GT_FUNCTION(0x089C5A28u, func_089C5A28, Void, (Game &game, Ptr<Object_089C4FD4> self, Ptr<Object_089C5A28_1> holder, u32 a2)) {
+GT_FUNCTION(0x089C5A28u, func_089C5A28, Void, (Game &game, Ptr<Object_089C4FD4> self, Ptr<Object_089C5A28_1> holder, u32 flag)) {
     u32 target;
     u32 value;
     {
         GT_FRAME(0x10u);
-        if ((a2 & 255u) != 0u) {
+        if ((flag & 255u) != 0u) {
             const Ptr<Object_08808D54> object = holder->f0;
             if (object == 0u) (void)gt_core_null_object_check(game);
             call_pointer(game, object->f0->f154, {object, self});
@@ -995,7 +995,7 @@ GT_FUNCTION(0x089C72A0u, func_089C72A0, Word, (Game &game, Ptr<Object_089C72A0> 
     return found == owner + 0x18u ? 0u : found + 0x14u;
 }
 
-// 0x089C7F40 (a0 = the object, a1 = a pointer; v0 = the last call's): word(a1) (a null one calls the assert
+// 0x089C7F40 (a0 = the object, handle = a pointer; v0 = the last call's): word(handle) (a null one calls the assert
 // 0x08A5BB7C(0x08CA65FC)) gives the list head at +0x44; each node's children at +0xC (stepping by +0x54) are walked: the
 // handle +0xC is filled by 0x08A77444(handle, child), 0x089BB3A8(handle +0x10, handle) and released (0x08A5B9EC); the
 // object's member +0x40 (a null one calls 0x08A5BB7C(0x08CA6384)) and the +0x10 target (a null one calls
@@ -1004,13 +1004,13 @@ GT_FUNCTION(0x089C72A0u, func_089C72A0, Word, (Game &game, Ptr<Object_089C72A0> 
 // 0x089C79F0(object, 0x22, the +0x10 target, text) run, the text block is freed (0x08B60804, then 0x08B8542C(scratch)
 // when it does not report a positive count) unless its base is 0x08D74FD0, and the handle +0x10 is released. Nodes step
 // by +0x18.
-GT_FUNCTION(0x089C7F40u, func_089C7F40, Void, (Game &game, Ptr<Object_089C72A0> object, Ptr<Object_089C7F40_1> a1)) {
+GT_FUNCTION(0x089C7F40u, func_089C7F40, Void, (Game &game, Ptr<Object_089C72A0> object, Ptr<Object_089C7F40_1> handle)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A77444, first, 0xCu);
     GT_LOCAL(u32, second, 8u);
     GT_LOCAL(u32, third, 0x10u);
     GT_LOCAL(u32, text, 4u);
-    const Ptr<Object_089C7F40_holder> holder = a1->f0;
+    const Ptr<Object_089C7F40_holder> holder = handle->f0;
     if (holder == 0u) gt_core_null_object_check(game);
     Ptr<Object_089C7F40_node> node = holder->f44;
     while (node != 0u) {

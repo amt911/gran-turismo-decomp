@@ -12,15 +12,15 @@ using namespace structured;
 
 namespace {
 
-// 0x0884DDA8 family (a0 = the output string, a1 unused, a2 = a count, a3 = pointer to the held object): `make` fills the
+// 0x0884DDA8 family (a0 = the output string, make_source unused, a2 = a count, a3 = pointer to the held object): `make` fills the
 // temporary at sp+4, `convert` turns the object it wrote (asserted non-null) into a value; the temporary is released. With a
 // positive count the held object's virtual +0x3C is forwarded to `set` (as 0/1 for the `as_bool` sites), otherwise `get`
 // formats the value into the temporary at sp and that is assigned to the output (then released as well).
-u32 convert_from_source(Game &game, u32 out, u32 a1, u32 count, u32 holder, u32 make, u32 make_message, u32 convert, u32 held_message, u32 set, u32 get, bool as_bool) {
+u32 convert_from_source(Game &game, u32 out, u32 make_source, u32 count, u32 holder, u32 make, u32 make_message, u32 convert, u32 held_message, u32 set, u32 get, bool as_bool) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, made, 4u);
-    call_address(game, make, {address_of(made), a1});
+    call_address(game, make, {address_of(made), make_source});
     const u32 object = made;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = call_address(game, convert, {object}).v0;
@@ -39,8 +39,8 @@ u32 convert_from_source(Game &game, u32 out, u32 a1, u32 count, u32 holder, u32 
 
 } // namespace
 
-GT_FUNCTION(0x0884E278u, MCarDriverParameter_assist_4was, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_0884E278_3> holder)) {
-    return convert_from_source(game, out, a1, count, holder, 0x0884D660u, text_08C9D198, 0x0884D3D8u, text_08C9D158, 0x08897070u, 0x08897060u, true);
+GT_FUNCTION(0x0884E278u, MCarDriverParameter_assist_4was, Word, (Game &game, u32 out, u32 make_source, u32 count, Ptr<Object_0884E278_3> holder)) {
+    return convert_from_source(game, out, make_source, count, holder, 0x0884D660u, text_08C9D198, 0x0884D3D8u, text_08C9D158, 0x08897070u, 0x08897060u, true);
 }
 
 } // namespace gt::game

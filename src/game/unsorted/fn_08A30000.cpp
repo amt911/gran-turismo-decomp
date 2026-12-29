@@ -1122,11 +1122,11 @@ GT_FUNCTION(0x08A3397Cu, MTime_toLocal, Word, (Game &game, u32 self, u32 source)
     return gt_core_holder_destroy(game, &local_4[0]);
 }
 
-GT_FUNCTION(0x08A33FACu, MTime_ctime, Word, (Game &game, u32 out, u32 incoming_a1)) {
+GT_FUNCTION(0x08A33FACu, MTime_ctime, Word, (Game &game, u32 out, u32 self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_C, 0xCu);
-    func_08A33604(game, &local_4, incoming_a1);
+    func_08A33604(game, &local_4, self);
     const Ptr<Object_08A331D4> object = local_4;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A33850(game, frame.at(8u), object);

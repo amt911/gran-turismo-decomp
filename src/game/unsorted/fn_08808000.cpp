@@ -856,8 +856,8 @@ GT_FUNCTION(0x0880B66Cu, func_0880B66C, Word, (Game &game)) {
 }
 
 // --- 36 bytes
-GT_FUNCTION(0x0880B72Cu, func_0880B72C, Word, (Game &game, Ptr<Object_0880B72C> object, Ptr<Object_0880B72C_1> a1)) {
-    const u32 value = a1->f0;
+GT_FUNCTION(0x0880B72Cu, func_0880B72C, Word, (Game &game, Ptr<Object_0880B72C> object, Ptr<Object_0880B72C_1> source)) {
+    const u32 value = source->f0;
     GT_FRAME(0x10u);
     func_08869230(game, address_of(object->f30), value);
     return 1u;

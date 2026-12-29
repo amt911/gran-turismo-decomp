@@ -42,25 +42,25 @@ GT_FUNCTION(0x088E4BC8u, func_088E4BC8, Void, (Game &game, Ptr<Object_088DE24C_2
 }
 
 // Float to fixed point: x = f12 * 60. The word at self + 0x1B0 is trunc(x); when x >= 2^31 it is trunc(x - 2^31) | 0x80000000.
-GT_FUNCTION(0x08977610u, func_08977610, Void, (Game &game, Ptr<Object_08977610> self, float f0)) {
-    const float next_f0 = hot::psp_mul(f0, 60.0f);
-    const float kept_f1 = 2147483648.0f;
-    float kept_f0 = next_f0 - kept_f1;
-    const bool high = kept_f1 <= next_f0;
-    u32 value = static_cast<u32>(trunc_w_s(next_f0));
+GT_FUNCTION(0x08977610u, func_08977610, Void, (Game &game, Ptr<Object_08977610> self, float input_value)) {
+    const float scaled_value = hot::psp_mul(input_value, 60.0f);
+    const float high_threshold = 2147483648.0f;
+    float excess_value = scaled_value - high_threshold;
+    const bool high = high_threshold <= scaled_value;
+    u32 value = static_cast<u32>(trunc_w_s(scaled_value));
     if (high) {
-        const u32 shifted = static_cast<u32>(trunc_w_s(kept_f0));
-        kept_f0 = std::bit_cast<float>(shifted);
+        const u32 shifted = static_cast<u32>(trunc_w_s(excess_value));
+        excess_value = std::bit_cast<float>(shifted);
         value = shifted | 0x80000000u;
     }
     self->f1B0 = value;
 }
 
-// Calls 0x08C74FAC(self, 0, word(word(self) - 0xC), 1, a1 sign-extended from a byte), then returns self.
-GT_FUNCTION(0x08C75170u, func_08C75170, Word, (Game &game, Ptr<Object_08C75170> self, u32 a1)) {
+// Calls 0x08C74FAC(self, 0, word(word(self) - 0xC), 1, character sign-extended from a byte), then returns self.
+GT_FUNCTION(0x08C75170u, func_08C75170, Word, (Game &game, Ptr<Object_08C75170> self, u32 character)) {
     GT_FRAME(0x10u);
     const u32 vtable = self->f0;
-    const u32 tag = sext(a1, 8u);
+    const u32 tag = sext(character, 8u);
     func_08C74FAC(game, self, 0u, word(game, vtable - 0xCu), 1u, tag);
     return self;
 }

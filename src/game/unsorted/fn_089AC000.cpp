@@ -47,9 +47,9 @@ GT_FUNCTION(0x089AC110u, func_089AC110, Word, (Game &game, u32 self, float in12,
     func_089AC0A0(game, self, low_x, low_y, two, high_y);
     func_089AC0A0(game, self, low_x, low_y, high_x, two);
     func_089AC0A0(game, self, low_x, in13 + in15, high_x, two);
-    const float next_f0 = in12 + in14;
+    const float right_x = in12 + in14;
     frame.close();
-    return func_089AC0A0(game, self, next_f0, low_y, two, high_y);
+    return func_089AC0A0(game, self, right_x, low_y, two, high_y);
 }
 
 // --- 0x089AC2A8 ---

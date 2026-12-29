@@ -137,8 +137,8 @@ GT_FUNCTION(0x08AE4230u, func_08AE4230, Void, (Game &game, Ptr<Object_08AE3678> 
 }
 
 // The first argument, or the second one when the first is zero.
-GT_FUNCTION(0x08AE4BA4u, func_08AE4BA4, Word, (Game &, u32 preferred, u32 a1)) {
-    return preferred != 0u ? preferred : a1;
+GT_FUNCTION(0x08AE4BA4u, func_08AE4BA4, Word, (Game &, u32 preferred, u32 fallback)) {
+    return preferred != 0u ? preferred : fallback;
 }
 
 // Handles the next code byte of a stream object (a1): the high nibble picks the command, the low one is its operand.

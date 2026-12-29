@@ -89,10 +89,10 @@ GT_FUNCTION(0x089AF5E8u, func_089AF5E8, Word, (Game &game, Ptr<Object_08809BB0_1
 
 // Under the heap lock, replaces the object in the weak slot at +0x44 of `self` by `incoming`: tells 0x08968E00 about the old
 // one (0) and the new one (1), and moves the weak reference.
-GT_FUNCTION(0x089B05F8u, func_089B05F8, Void, (Game &game, Ptr<Object_08809BB0_1> value, Ptr<Object_08808D54> a1)) {
+GT_FUNCTION(0x089B05F8u, func_089B05F8, Void, (Game &game, Ptr<Object_08809BB0_1> value, Ptr<Object_08808D54> replacement)) {
     {
         const Ptr<Object_08809BB0_1> self = value;
-        const Ptr<Object_08808D54> incoming = a1;
+        const Ptr<Object_08808D54> incoming = replacement;
         const Ptr<Object_089B05F8_slot> slot = self + 0x44u;
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, data_08CF4ACC);

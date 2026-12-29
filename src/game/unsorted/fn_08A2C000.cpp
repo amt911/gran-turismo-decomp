@@ -579,8 +579,8 @@ GT_FUNCTION(0x08A2FB84u, MPDINetwork_sendAdHocMatchingData, Void, (Game &game, u
     require(object);
     high_word_before(game, object->f0);  // v1 = the vtable at the jalr: a method with no high word leaves it
     const GuestResult first = call_pointer(game, object->f0->f50, {object});
-    const u32 arg_a2 = first.v0;
-    const u32 arg_a3 = first.v1;
+    const u32 target_low = first.v0;
+    const u32 target_high = first.v1;
     u32 arg_t2 = 0u;
     if (static_cast<s32>(count) >= 3) {
         const Ptr<Object_08A2FB84_object_8> object_8 = record->f8;
@@ -595,22 +595,22 @@ GT_FUNCTION(0x08A2FB84u, MPDINetwork_sendAdHocMatchingData, Void, (Game &game, u
     }
     const Ptr<Object_08A2FB84_lookup> lookup = record->f4;
     require(lookup);
-    const auto manager = [&](Ptr<Object_08B2F44C> arg_a0, Ptr<u8> arg_t0, u32 arg_t1) {
+    const auto manager = [&](Ptr<Object_08B2F44C> matching_manager, Ptr<u8> data, u32 data_size) {
         local_0 = 0u;
         local_4 = 0u;
         // a1 (the argument beside a0) is never read by 0x08B30660: it zeroes it at entry.
-        return func_08B30660(game, arg_a0, 0u, arg_a2, arg_a3, arg_t0, arg_t1, arg_t2, arg_t3);
+        return func_08B30660(game, matching_manager, 0u, target_low, target_high, data, data_size, arg_t2, arg_t3);
     };
     if (gt_game_isInstanceOf(game, lookup, func_08A443E0(game)) != 0u) {
         GT_LOCAL(u32, temporary, 0x20u);
         func_08A449B8(game, &temporary, record + 4u);
-        const Ptr<Object_08B2F44C> arg_a0 = func_08B09A04(game, g_08CF6648);
+        const Ptr<Object_08B2F44C> matching_manager = func_08B09A04(game, g_08CF6648);
         Ptr<Object_08A2FB84_item> item = temporary;
         require(item);
         item = temporary;
         const Ptr<u8> link = item->f14;
         require(item);
-        const u32 made = manager(arg_a0, link, item->f18);
+        const u32 made = manager(matching_manager, link, item->f18);
         GT_LOCAL(u32, result, 0x1Cu);
         adhoc_new_bool_object(game, address_of(result), made);
         if (self != address_of(result)) gt_core_holder_reset(game, self, result);
@@ -625,9 +625,9 @@ GT_FUNCTION(0x08A2FB84u, MPDINetwork_sendAdHocMatchingData, Void, (Game &game, u
         require(object_4);
         const u32 temporary = frame.at(0x20u);
         call_pointer(game, object_4->f0->fC, {temporary, object_4});
-        const Ptr<Object_08B2F44C> arg_a0 = func_08B09A04(game, g_08CF6648);
+        const Ptr<Object_08B2F44C> matching_manager = func_08B09A04(game, g_08CF6648);
         const Ptr<u8> item = word(game, temporary);
-        const u32 made = manager(arg_a0, item, word(game, item - 0x0Cu));
+        const u32 made = manager(matching_manager, item, word(game, item - 0x0Cu));
         GT_LOCAL(u32, result, 0x18u);
         adhoc_new_bool_object(game, address_of(result), made);
         if (self != address_of(result)) gt_core_holder_reset(game, self, result);

@@ -41,12 +41,12 @@ u32 class_registration(Game &game, u32 self, u32 text, u32 message, const u32 *n
 
 // func_08827E7C / func_08827F50 (out): the holder h (sp + 4) is filled by func_088248E4(h); o = h[0] (null: func_08A5BB7C(D_08C99B4C) runs first), s = o[0x14]; func_08A5B9EC(h); r = `convert`(s); func_08824774(sp + 8);
 // q = word at sp + 8 (null: func_08A5BB7C(D_08C9A1A8) runs first); func_08A52AB8(sp, q, r, -1, 0, 0); unless `out` is sp func_08A5BAD8(out, [sp]) copies; func_08A5B9EC(sp) and func_08A5B9EC(sp + 8) end it. v0 is the last call's.
-u32 convert_and_copy(Game &game, u32 out, u32 a1, u32 convert) {
+u32 convert_and_copy(Game &game, u32 out, u32 holder_source, u32 convert) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    func_088248E4(game, &local_4, a1);
+    func_088248E4(game, &local_4, holder_source);
     const u32 holder_object = local_4;
     if (holder_object == 0u) (void)gt_core_null_object_check(game);
     const u32 source = word(game, holder_object + 0x14u);
@@ -65,14 +65,14 @@ u32 convert_and_copy(Game &game, u32 out, u32 a1, u32 convert) {
 
 // func_08827E7C(out): convert_and_copy with func_0885C380.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the holder object and the object at sp + 8 are never null (the func_08A5BB7C assertion calls are skipped by the `bnez` at 0x08827EB0 and 0x08827EE8) and `out` is never sp (the copy func_08A5BAD8 always runs; `beq s2, sp` at 0x08827F14 would skip it).
-GT_FUNCTION(0x08827E7Cu, MRaceOperator_getMemoryAssign_Standard, Word, (Game &game, u32 out, u32 a1)) {
-    return convert_and_copy(game, out, a1, 0x0885C380u);
+GT_FUNCTION(0x08827E7Cu, MRaceOperator_getMemoryAssign_Standard, Word, (Game &game, u32 out, u32 source)) {
+    return convert_and_copy(game, out, source, 0x0885C380u);
 }
 
 // func_08827F50(out): convert_and_copy with func_0885C38C.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): as func_08827E7C (the same words with func_0885C38C): the null checks are not hit and `out` is never sp.
-GT_FUNCTION(0x08827F50u, MRaceOperator_getMemoryAssign_WithGhost, Word, (Game &game, u32 out, u32 a1)) {
-    return convert_and_copy(game, out, a1, 0x0885C38Cu);
+GT_FUNCTION(0x08827F50u, MRaceOperator_getMemoryAssign_WithGhost, Word, (Game &game, u32 out, u32 source)) {
+    return convert_and_copy(game, out, source, 0x0885C38Cu);
 }
 
 // func_08A29588(this): the text D_08CAB93C, the message D_08CAB950 and the three registrations (D_08CAB958, D_08A29540), (D_08CAB964, D_08A29530), (D_08CAB970, D_08A29538).

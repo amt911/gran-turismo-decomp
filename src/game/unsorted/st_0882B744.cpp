@@ -60,10 +60,10 @@ using namespace structured;
 using namespace st_0882B744;
 
 // The shared body of 0x0882FF98 and 0x08830100, which differ only in the `lookup` that finds the C string.
-static void assign_looked_up_string_009(Game &game, u32 value, u32 a1, s32 argc, u32 a3, u32 lookup) {
+static void assign_looked_up_string_009(Game &game, u32 value, u32 script_context, s32 argc, u32 script_args, u32 lookup) {
     const u32 out = value;
-    const u32 context = a1;
-    const u32 args = a3;
+    const u32 context = script_context;
+    const u32 args = script_args;
     GT_FRAME(0x40u);
     if (argc <= 0) return;
     const u32 key = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
@@ -95,9 +95,9 @@ static void assign_looked_up_string_009(Game &game, u32 value, u32 a1, s32 argc,
 
 // Script native (out, context, argc, args): with two arguments or more, calls 0x0885EC80 on the context's object
 // with the values of args[0] and args[1].
-GT_FUNCTION(0x0882B744u, MOrganizer_setChangeableCarParameterAtBeginningOfSession, Void, (Game &game, u32, u32 value, s32 argc, u32 a3)) {
+GT_FUNCTION(0x0882B744u, MOrganizer_setChangeableCarParameterAtBeginningOfSession, Void, (Game &game, u32, u32 value, s32 argc, u32 script_args)) {
     const u32 context = value;
-    const u32 args = a3;
+    const u32 args = script_args;
     GT_FRAME(0x30u);
     if (argc < 2) return;
     GT_LOCAL(u32, holder, 4u);
@@ -111,9 +111,9 @@ GT_FUNCTION(0x0882B744u, MOrganizer_setChangeableCarParameterAtBeginningOfSessio
 }
 
 // Script native (out, context, argc, args): as 0x0882B744, but the pair of values goes to 0x0885EC8C.
-GT_FUNCTION(0x0882B834u, MOrganizer_setChangeableCarParameterAtPitWork, Void, (Game &game, u32, u32 value, s32 argc, u32 a3)) {
+GT_FUNCTION(0x0882B834u, MOrganizer_setChangeableCarParameterAtPitWork, Void, (Game &game, u32, u32 value, s32 argc, u32 script_args)) {
     const u32 context = value;
-    const u32 args = a3;
+    const u32 args = script_args;
     GT_FRAME(0x30u);
     if (argc < 2) return;
     GT_LOCAL(u32, holder, 4u);
@@ -127,9 +127,9 @@ GT_FUNCTION(0x0882B834u, MOrganizer_setChangeableCarParameterAtPitWork, Void, (G
 }
 
 // Script native (out, context, argc, args): copies bit 0 of args[0]'s value into bit 1 of the flags at +0x638 of the context's object.
-GT_FUNCTION(0x0882BD10u, MOrganizer_setSceneQualityInRaceNoCrowd, Void, (Game &game, u32, u32 a1, s32 argc, u32 a3)) {
-    const u32 context = a1;
-    const u32 args = a3;
+GT_FUNCTION(0x0882BD10u, MOrganizer_setSceneQualityInRaceNoCrowd, Void, (Game &game, u32, u32 script_context, s32 argc, u32 script_args)) {
+    const u32 context = script_context;
+    const u32 args = script_args;
     GT_FRAME(0x20u);
     if (argc <= 0) return;
     GT_LOCAL(u32, holder, 0u);
@@ -140,10 +140,10 @@ GT_FUNCTION(0x0882BD10u, MOrganizer_setSceneQualityInRaceNoCrowd, Void, (Game &g
 }
 
 // Script native (out, context, argc, args): out = integer object of 0x0885E65C(context's object, value of args[0]).
-GT_FUNCTION(0x0882DF7Cu, MOrganizer_getRemainMSecToStart, Void, (Game &game, u32 a0, u32 a1, s32 argc, u32 a3)) {
-    const u32 out = a0;
-    const u32 context = a1;
-    const u32 args = a3;
+GT_FUNCTION(0x0882DF7Cu, MOrganizer_getRemainMSecToStart, Void, (Game &game, u32 destination, u32 script_context, s32 argc, u32 script_args)) {
+    const u32 out = destination;
+    const u32 context = script_context;
+    const u32 args = script_args;
     GT_FRAME(0x30u);
     if (argc <= 0) return;
     GT_LOCAL(u32, holder, 4u);
@@ -158,10 +158,10 @@ GT_FUNCTION(0x0882DF7Cu, MOrganizer_getRemainMSecToStart, Void, (Game &game, u32
 }
 
 // Script native (out, context, argc, args): out = bool object of 0x08860FD8(context's object, value of args[0], value of args[1] or 0).
-GT_FUNCTION(0x0882E134u, MOrganizer_entryRace, Void, (Game &game, u32 value, u32 a1, s32 argc, u32 a3)) {
+GT_FUNCTION(0x0882E134u, MOrganizer_entryRace, Void, (Game &game, u32 value, u32 script_context, s32 argc, u32 script_args)) {
     const u32 out = value;
-    const u32 context = a1;
-    const u32 args = a3;
+    const u32 context = script_context;
+    const u32 args = script_args;
     GT_FRAME(0x30u);
     if (argc <= 0) return;
     GT_LOCAL(u32, holder, 8u);
@@ -182,10 +182,10 @@ GT_FUNCTION(0x0882E134u, MOrganizer_entryRace, Void, (Game &game, u32 value, u32
 }
 
 // Script property (out, context, argc, args) of the context's object: with an argument sets the member from it, otherwise returns it in out.
-GT_FUNCTION(0x0882EC60u, MOrganizer_race_display_window_num, Void, (Game &game, u32 a0, u32 a1, s32 argc, u32 a3)) {
-    const u32 out = a0;
-    const u32 context = a1;
-    const u32 args = a3;
+GT_FUNCTION(0x0882EC60u, MOrganizer_race_display_window_num, Void, (Game &game, u32 output, u32 script_context, s32 argc, u32 arguments)) {
+    const u32 out = output;
+    const u32 context = script_context;
+    const u32 args = arguments;
     GT_FRAME(0x20u);
     if (argc > 0) {
         GT_LOCAL(u32, holder, 8u);
@@ -208,9 +208,9 @@ GT_FUNCTION(0x0882EC60u, MOrganizer_race_display_window_num, Void, (Game &game, 
 }
 
 // Script getter (out, context): out = array of three float objects made from the three floats of the context's object.
-GT_FUNCTION(0x0882EE14u, MOrganizer_getCameraSubjectPosition, Word, (Game &game, u32 value, u32 a1)) {
+GT_FUNCTION(0x0882EE14u, MOrganizer_getCameraSubjectPosition, Word, (Game &game, u32 value, u32 script_context)) {
     const u32 out = value;
-    const u32 context = a1;
+    const u32 context = script_context;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, holder, 4u);
     const Ptr<Object_0885E710> owner = context_value_009(game.rt, game.ctx, address_of(holder), context);
@@ -244,10 +244,10 @@ GT_FUNCTION(0x08830100u, MOrganizer_getEntryCountry, Void, (Game &game, u32 out,
 }
 
 // Script native (out, context, argc, args): out = integer object of 0x088D6D58(context's object, value of args[0]).
-GT_FUNCTION(0x08830268u, MOrganizer_checkAcceptRaceRequest, Void, (Game &game, u32 value, u32 a1, s32 argc, u32 a3)) {
+GT_FUNCTION(0x08830268u, MOrganizer_checkAcceptRaceRequest, Void, (Game &game, u32 value, u32 script_context, s32 argc, u32 arguments)) {
     const u32 out = value;
-    const u32 context = a1;
-    const u32 args = a3;
+    const u32 context = script_context;
+    const u32 args = arguments;
     GT_FRAME(0x30u);
     if (argc <= 0) return;
     const u32 key = ask_object_009(game.rt, game.ctx, args, 0x3Cu);

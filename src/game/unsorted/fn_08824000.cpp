@@ -327,10 +327,10 @@ GT_FUNCTION(0x08825808u, func_08825808, Word, (Game &game, u32 out)) {
 
 // func_08825848(this): a holder made by func_088248E4 (func_08A5BB7C(message) when null); func_0885BD3C(the object's +0x14) goes to
 // func_08A97A6C(&local, .) whose local is assigned to this and released.
-GT_FUNCTION(0x08825848u, MRaceOperator_buildRace, Void, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08825848u, MRaceOperator_buildRace, Void, (Game &game, u32 self, u32 receiver)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
-    (void)func_088248E4(game, &local_4, a1);
+    (void)func_088248E4(game, &local_4, receiver);
     const Ptr<Object_08825848_object> object = local_4;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const Ptr<Object_0885BD3C> inner = object->f14;
@@ -397,16 +397,16 @@ GT_FUNCTION(0x08826C50u, MRaceOperator_getAccountFixedCarParameterList, Word, (G
     return gt_core_holder_destroy(game, &p8);
 }
 
-// 0x08827200 (a0 = the object, a2 = the argument count, a3 = the two stream slots): when a2 >= 3, calls
+// 0x08827200 (a0 = the object, argument_count = the argument count, a3 = the two stream slots): when argument_count >= 3, calls
 // 0x088248E4 on a cell and the record it leaves, reads the stream at *a3 through its virtual +0x3C, and takes
 // 0x0885BBF0 of that and the record's +0x14. If that is >= 0, the second stream feeds 0x0884D660 / 0x0884D3D8 and
 // 0x0885C1D0; then 0x08A97A6C with the sign flag and the releases.
-GT_FUNCTION(0x08827200u, MRaceOperator_setTargetDriverParameter, Void, (Game &game, u32 object, u32 source, u32 a2, Ptr<Object_08827200_3> table)) {
+GT_FUNCTION(0x08827200u, MRaceOperator_setTargetDriverParameter, Void, (Game &game, u32 object, u32 source, u32 argument_count, Ptr<Object_08827200_3> table)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, cell0, 0u);
     GT_LOCAL(u32, cell4, 4u);
     GT_LOCAL(u32, cell8, 8u);
-    if (static_cast<s32>(a2) >= 3) {
+    if (static_cast<s32>(argument_count) >= 3) {
         func_088248E4(game, &cell8, source);
         const Ptr<Object_08827200_record> record = cell8;
         if (record == 0u) gt_core_null_object_check(game);
@@ -463,18 +463,18 @@ GT_FUNCTION(0x08827AB4u, MRaceOperator_restoreSlotCarParameter, Void, (Game &gam
     }
 }
 
-// 0x08827D0C (a0 = the object, a2 = the argument count, a3 = the two stream slots): when a2 >= 2, calls 0x088248E4 on a
+// 0x08827D0C (a0 = the object, argument_count = the argument count, a3 = the two stream slots): when argument_count >= 2, calls 0x088248E4 on a
 // cell and the record it leaves, takes 0x0885C2C0 of the stream's virtual +0x3C and the record's +0x14. If the result is
 // not -1, a second stream's virtual feeds 0x0885C228; a non-zero answer releases cell +8 with 0x0884F674, otherwise cell
 // +4 goes to 0x08A76AA0. Otherwise cell 0 goes to 0x08A76AA0. Then the chosen cell's word goes to 0x08A5BAD8 (with the
 // object) when the cell is not the object, and the cell is released with 0x08A5B9EC.
-GT_FUNCTION(0x08827D0Cu, MRaceOperator_getSlotDriverParameter, Void, (Game &game, u32 object, u32 source, u32 a2, Ptr<Object_08827D0C_3> table)) {
+GT_FUNCTION(0x08827D0Cu, MRaceOperator_getSlotDriverParameter, Void, (Game &game, u32 object, u32 source, u32 argument_count, Ptr<Object_08827D0C_3> table)) {
     GT_FRAME(0x30u);
     const u32 cell0 = frame.at(0x0u);
     const u32 cell4 = frame.at(0x4u);
     const u32 cell8 = frame.at(0x8u);
     GT_LOCAL(u32, cell12, 0xCu);
-    if (static_cast<s32>(a2) >= 2) {
+    if (static_cast<s32>(argument_count) >= 2) {
         func_088248E4(game, &cell12, source);
         const Ptr<Object_08827D0C_record> record = cell12;
         if (record == 0u) gt_core_null_object_check(game);

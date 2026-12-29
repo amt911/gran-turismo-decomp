@@ -28,7 +28,7 @@ void construct_copies(Game &game, u32 dest, u32 count, u32 source, u32 construct
 // Shared body of 0x08C3FE50 and 0x08C40D84: a0 = table base, count = entry count (8-byte entries), key = key, which is stored at sp+0.
 // `search` finds the first entry in [base, end) for the key; if that entry is not the end and the callee 0x08B35FD8 (entry, key)
 // answers 0, the entry is the answer, else 0.
-u32 find_keyed_entry(Game &game, u32 base, u32 count, u32 key, u32 a3, u32 search) {
+u32 find_keyed_entry(Game &game, u32 base, u32 count, u32 key, u32 search_context, u32 search) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     const u32 end = base + (count << 3);
@@ -37,17 +37,17 @@ u32 find_keyed_entry(Game &game, u32 base, u32 count, u32 key, u32 a3, u32 searc
     local_0 = key;
     u32 result = 0u;
     if (base != 0u) {
-        const u32 next_a2 = frame.at(0u);
+        const u32 key_address = frame.at(0u);
         {
-            const u32 result = call_address(game, search, {base, end, next_a2, a3}).v0;
+            const u32 result = call_address(game, search, {base, end, key_address, search_context}).v0;
             answer = result;
         }
         const u32 hit = answer;
         if (hit != end) {
-            const u32 next_a0 = word(game, hit);
-            const u32 next_a1 = word(game, frame.at(0u));
+            const u32 entry_key = word(game, hit);
+            const u32 wanted_key = word(game, frame.at(0u));
             {
-                const u32 result = gt_libc_strcmp(game, next_a0, next_a1);
+                const u32 result = gt_libc_strcmp(game, entry_key, wanted_key);
                 answer_2 = result;
             }
             if (answer_2 == 0u) result = hit;

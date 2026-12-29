@@ -441,8 +441,8 @@ GT_FUNCTION(0x08BB1B30u, func_08BB1B30, Void, (Game &, u32 cursor, u32 last)) {
 }
 
 // Whether the count at +0x10 is below the argument.
-GT_FUNCTION(0x08BB1B40u, func_08BB1B40, Word, (Game &game, Ptr<Object_08BB1B40> self, u32 a1)) {
-    return self->f10 < a1 ? 1u : 0u;
+GT_FUNCTION(0x08BB1B40u, func_08BB1B40, Word, (Game &game, Ptr<Object_08BB1B40> self, u32 limit)) {
+    return self->f10 < limit ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08BB1B4Cu, func_08BB1B4C, Void, (Game &, u32 cursor, u32 last)) {
@@ -498,14 +498,14 @@ GT_FUNCTION(0x08BB1C2Cu, func_08BB1C2C, Word, (Game &game, Ptr<Object_08BB1C2C> 
 // func_08BB1D0C(begin, end, key, compare): the upper bound of *key in the sorted words [begin, end): while the length is positive, half = length / 2 and
 // compare(begin[half], *key) decides (non-zero: begin = &begin[half] + 4 and the length drops by half + 1, else the length is half). v0 = begin.
 // Branches: both outcomes of every test occur in the compared cases.
-GT_FUNCTION(0x08BB1D0Cu, func_08BB1D0C, Word, (Game &game, Ptr<u32> begin, u32 a1_given, Ptr<Object_08BB1D0C_2> key, u32 compare)) {
-    s32 length = static_cast<s32>(a1_given - begin) >> 2;
+GT_FUNCTION(0x08BB1D0Cu, func_08BB1D0C, Word, (Game &game, Ptr<u32> begin, u32 end, Ptr<Object_08BB1D0C_2> key, u32 compare)) {
+    s32 length = static_cast<s32>(end - begin) >> 2;
     GT_FRAME(0x20u);
     while (length > 0) {
         const s32 half = length >> 1;
         const u32 middle = begin + (static_cast<u32>(half) << 2);
-        const u32 a1 = key->f0;
-        const u32 answer = call_address(game, compare, {word(game, middle), a1}).v0;
+        const u32 key_value = key->f0;
+        const u32 answer = call_address(game, compare, {word(game, middle), key_value}).v0;
         if (answer != 0u) {
             begin = middle + 4u;
             length = length - half - 1;

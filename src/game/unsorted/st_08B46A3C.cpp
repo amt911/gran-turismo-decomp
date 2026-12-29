@@ -221,10 +221,10 @@ GT_FUNCTION(0x08B48A74u, func_08B48A74, Void, (Game &game, Ptr<Object_08B487AC> 
     func_08B48A68(game, self, buffer);
 }
 
-// Adds f12 times column a2 to column index of the 4x4 float matrix at a0. Returns the address of the target column.
-GT_FUNCTION(0x08B4E24Cu, func_08B4E24C, Void, (Game &game, u32 matrix, u32 index, u32 a2, float scale)) {
+// Adds f12 times column source_column to column index of the 4x4 float matrix at a0. Returns the address of the target column.
+GT_FUNCTION(0x08B4E24Cu, func_08B4E24C, Void, (Game &game, u32 matrix, u32 index, u32 source_column, float scale)) {
     const u32 target = matrix + index * 4u;
-    const u32 source = matrix + a2 * 4u;
+    const u32 source = matrix + source_column * 4u;
     for (u32 offset = 0u; offset < 0x40u; offset += 0x10u) {
         const float added = float_at(game, source + offset) * scale;
         put_float(game, target + offset, float_at(game, target + offset) + added);

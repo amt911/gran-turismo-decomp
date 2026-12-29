@@ -589,9 +589,9 @@ GT_FUNCTION(0x08C1E010u, func_08C1E010, Word, (Game &game)) {
     return g_08CDF7F8;
 }
 
-GT_FUNCTION(0x08C1E01Cu, func_08C1E01C, Word, (Game &game, Ptr<Object_08A72CF8> self, u32 a1)) {
+GT_FUNCTION(0x08C1E01Cu, func_08C1E01C, Word, (Game &game, Ptr<Object_08A72CF8> self, u32 value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a1);
+    put(game, frame.at(0u), value);
     func_08A76AAC(game, self, frame.at(0u));
     return self;
 }
@@ -714,9 +714,9 @@ GT_FUNCTION(0x08C1E41Cu, func_08C1E41C, Word, (Game &game)) {
     return g_08CDF7FC;
 }
 
-GT_FUNCTION(0x08C1E428u, func_08C1E428, Word, (Game &game, Ptr<Object_08A95A6C> self, u32 a1)) {
+GT_FUNCTION(0x08C1E428u, func_08C1E428, Word, (Game &game, Ptr<Object_08A95A6C> self, u32 value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a1);
+    put(game, frame.at(0u), value);
     func_08A76AAC(game, self, frame.at(0u));
     return self;
 }
@@ -968,8 +968,8 @@ GT_FUNCTION(0x08C1F610u, func_08C1F610, Void, (Game &game, Ptr<Object_08A619C8> 
 }
 
 // Replaces the upper 24 bits of the word at +4.
-GT_FUNCTION(0x08C1F624u, func_08C1F624, Word, (Game &game, Ptr<Object_08C1F624> self, u32 a1)) {
-    const u32 value = (self->f4 & 0xFFu) | (a1 << 8);
+GT_FUNCTION(0x08C1F624u, func_08C1F624, Word, (Game &game, Ptr<Object_08C1F624> self, u32 upper_bits)) {
+    const u32 value = (self->f4 & 0xFFu) | (upper_bits << 8);
     self->f4 = value;
     return value;
 }
@@ -1385,9 +1385,9 @@ GT_FUNCTION(0x08C1F9F4u, func_08C1F9F4, Word, (Game &game)) {
     return g_08CDF7D8;
 }
 
-GT_FUNCTION(0x08C1FA00u, func_08C1FA00, Word, (Game &game, Ptr<Object_08A8A838> self, u32 a1)) {
+GT_FUNCTION(0x08C1FA00u, func_08C1FA00, Word, (Game &game, Ptr<Object_08A8A838> self, u32 value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a1);
+    put(game, frame.at(0u), value);
     func_08A76AAC(game, self, frame.at(0u));
     return self;
 }

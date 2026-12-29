@@ -30,8 +30,8 @@ namespace gt::game {
 using namespace structured;
 
 // func_0899BB04 with other constants:
-GT_FUNCTION(0x08AA8F1Cu, func_08AA8F1C, Word, (Game &game, u32 a0, Ptr<Object_08AA8F1C_1> object)) {
-    const u32 member = a0 + 0x4u;
+GT_FUNCTION(0x08AA8F1Cu, func_08AA8F1C, Word, (Game &game, u32 owner, Ptr<Object_08AA8F1C_1> object)) {
+    const u32 member = owner + 0x4u;
     if (member == object) return member;
     return gt_core_holder_reset(game, member, object->f0);
 }
@@ -320,15 +320,15 @@ GT_FUNCTION(0x08AAB5B4u, func_08AAB5B4, Word, (Game &game, Ptr<Object_08AAB5B4> 
 // Constructors: func_08AAB5DC (the vtable 0x08D74FDC), func_08B0DC34 (func_08B0E008, the vtable,
 // func_08B0CD6C(this + 0xF8), then func_08B0DBCC), func_08A719F0 (func_08A76ACC, the vtable, 2 at +0x14,
 // 0 at +0x18).
-GT_FUNCTION(0x08AAB5DCu, func_08AAB5DC, Void, (Game &game, Ptr<u32> a0)) {
+GT_FUNCTION(0x08AAB5DCu, func_08AAB5DC, Void, (Game &game, Ptr<u32> stream)) {
     constexpr u32 kVtable4FDC = &g_08D74FDC;
-    *a0 = kVtable4FDC;
+    *stream = kVtable4FDC;
 }
 
 // func_08AAB5DC with other constants:
-GT_FUNCTION(0x08AAB5F0u, func_08AAB5F0, Word, (Game &game, Ptr<u32> a0)) {
+GT_FUNCTION(0x08AAB5F0u, func_08AAB5F0, Word, (Game &game, Ptr<u32> self)) {
     constexpr u32 kVtable4FDC = &g_08D74FDC;
-    *a0 = kVtable4FDC;
+    *self = kVtable4FDC;
     return kVtable4FDC;
 }
 
@@ -372,9 +372,9 @@ GT_FUNCTION(0x08AAB67Cu, func_08AAB67C, Word, (Game &game, Ptr<Object_08AAB67C> 
     return self;
 }
 
-GT_FUNCTION(0x08AAB710u, func_08AAB710, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08AAB710u, func_08AAB710, Word, (Game &game, u32 self, u32 packed_colour)) {
     GT_FRAME(0x10u);
-    func_08B89054(game, self, a1);
+    func_08B89054(game, self, packed_colour);
     return self;
 }
 
@@ -385,20 +385,20 @@ GT_FUNCTION(0x08AAB738u, func_08AAB738, Word, (Game &game, Ptr<Object_08AAB738> 
     return result;
 }
 
-// 0x08AAB7B0: the same with a1's low byte zero-extended and 0x08CB3194.
-GT_FUNCTION(0x08AAB7B0u, func_08AAB7B0, Void, (Game &game, u32 self, u32 a1)) {
+// 0x08AAB7B0: the same with input_value's low byte zero-extended and 0x08CB3194.
+GT_FUNCTION(0x08AAB7B0u, func_08AAB7B0, Void, (Game &game, u32 self, u32 input_value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, buffer, 0u);
-    gt_libc_sprintf(game, address_of(buffer), text_08CB3194, a1 & 0xFFu);
+    gt_libc_sprintf(game, address_of(buffer), text_08CB3194, input_value & 0xFFu);
     const u32 text = gt_libc_strlen(game, address_of(buffer));
     func_08BEED1C(game, self, &buffer, text);
 }
 
-// 0x08AAB850: the same with a1's low half zero-extended and 0x08CB3194.
-GT_FUNCTION(0x08AAB850u, func_08AAB850, Void, (Game &game, u32 self, u32 a1)) {
+// 0x08AAB850: the same with input_value's low half zero-extended and 0x08CB3194.
+GT_FUNCTION(0x08AAB850u, func_08AAB850, Void, (Game &game, u32 self, u32 input_value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, buffer, 0u);
-    gt_libc_sprintf(game, address_of(buffer), text_08CB3194, a1 & 0xFFFFu);
+    gt_libc_sprintf(game, address_of(buffer), text_08CB3194, input_value & 0xFFFFu);
     const u32 text = gt_libc_strlen(game, address_of(buffer));
     func_08BEED1C(game, self, &buffer, text);
 }
@@ -413,11 +413,11 @@ GT_FUNCTION(0x08AAB8A0u, func_08AAB8A0, Void, (Game &game, u32 out, u32 x)) {
     (void)func_08BEED1C(game, out, &local_0, length);
 }
 
-// 0x08AAB8F0: the same with a1 unchanged and 0x08CB3194.
-GT_FUNCTION(0x08AAB8F0u, func_08AAB8F0, Word, (Game &game, u32 self, u32 a1)) {
+// 0x08AAB8F0: the same with input_value unchanged and 0x08CB3194.
+GT_FUNCTION(0x08AAB8F0u, func_08AAB8F0, Word, (Game &game, u32 self, u32 input_value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, buffer, 0u);
-    gt_libc_sprintf(game, address_of(buffer), text_08CB3194, a1);
+    gt_libc_sprintf(game, address_of(buffer), text_08CB3194, input_value);
     const u32 text = gt_libc_strlen(game, address_of(buffer));
     func_08BEED1C(game, self, &buffer, text);
     return self;

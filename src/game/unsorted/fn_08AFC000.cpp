@@ -167,18 +167,18 @@ GT_FUNCTION(0x08AFC8D0u, func_08AFC8D0, Word, (Game &game, Ptr<Object_08AFC8D0> 
     return (r == 0u) ? 1u : 0u;
 }
 
-// ---- 0x08AFC92C: compare self->+4 with a1->+4; different -> sltu; equal -> when self->+0 is set,
-// 0x08B35FD8(self->+0, a1->+0) >> 31 (unsigned), else 0. v0 = that. ----
-GT_FUNCTION(0x08AFC92Cu, func_08AFC92C, Word, (Game &game, Ptr<Object_08AFC92C> self, Ptr<Object_08AFC92C_1> a1)) {
+// ---- 0x08AFC92C: compare self->+4 with other_record->+4; different -> sltu; equal -> when self->+0 is set,
+// 0x08B35FD8(self->+0, other_record->+0) >> 31 (unsigned), else 0. v0 = that. ----
+GT_FUNCTION(0x08AFC92Cu, func_08AFC92C, Word, (Game &game, Ptr<Object_08AFC92C> self, Ptr<Object_08AFC92C_1> other_record)) {
     GT_FRAME(0x10u);
     const u32 left = self->f4;
-    const u32 right = a1->f4;
+    const u32 right = other_record->f4;
     u32 result = 0u;
     if (left != right) {
         result = left < right ? 1u : 0u;
     } else {
         const Ptr<u8> object = self->f0;
-        const Ptr<u8> other = a1->f0;
+        const Ptr<u8> other = other_record->f0;
         if (object != 0u) result = gt_libc_strcmp(game, object, other) >> 31u;
     }
     return result;
@@ -217,12 +217,12 @@ GT_FUNCTION(0x08AFC9E4u, func_08AFC9E4, Void, (Game &)) {
 GT_FUNCTION(0x08AFC9ECu, func_08AFC9EC, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08AFC9F4u, func_08AFC9F4, Void, (Game &game, Ptr<u32> a0)) {
-    *a0 = 0x73484453u;
+GT_FUNCTION(0x08AFC9F4u, func_08AFC9F4, Void, (Game &game, Ptr<u32> destination)) {
+    *destination = 0x73484453u;
 }
 
-GT_FUNCTION(0x08AFCA04u, func_08AFCA04, Void, (Game &game, Ptr<u32> a0)) {
-    *a0 = 0x53484453u;
+GT_FUNCTION(0x08AFCA04u, func_08AFCA04, Void, (Game &game, Ptr<u32> destination)) {
+    *destination = 0x53484453u;
 }
 
 GT_FUNCTION(0x08AFCA14u, func_08AFCA14, Void, (Game &)) {
@@ -628,8 +628,8 @@ GT_FUNCTION(0x08AFD0ECu, func_08AFD0EC, Void, (Game &game, Ptr<Object_08AFD0EC> 
 
 // func_08AFD45C(grid, column, row) -> &cells[column + row × width]: cells of 28 bytes at +0x0, the u16
 // width at +0x4.
-GT_FUNCTION(0x08AFD45Cu, func_08AFD45C, Word, (Game &game, Ptr<Object_08AFD45C> grid, u32 a1, u32 chosen)) {
-    const u32 index = a1 + grid->f4 * chosen;
+GT_FUNCTION(0x08AFD45Cu, func_08AFD45C, Word, (Game &game, Ptr<Object_08AFD45C> grid, u32 column, u32 chosen)) {
+    const u32 index = column + grid->f4 * chosen;
     return grid->f0 + index * 28u;
 }
 
@@ -644,10 +644,10 @@ GT_FUNCTION(0x08AFD484u, func_08AFD484, Void, (Game &game, Ptr<Object_08AFD45C> 
 }
 
 // func_08AFD524(this, n): the half at +0xE6 = n + 1 when n + 1 is below it (signed); v0 = that comparison.
-GT_FUNCTION(0x08AFD524u, func_08AFD524, Void, (Game &game, Ptr<Object_08AFD524> self, u32 a1)) {
+GT_FUNCTION(0x08AFD524u, func_08AFD524, Void, (Game &game, Ptr<Object_08AFD524> self, u32 candidate)) {
     const u32 limit = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(self->fE6))));
-    const u32 next_a1 = a1 + 1u;
-    if ((signed_of(next_a1) < signed_of(limit) ? 1u : 0u) != 0u) self->fE6 = next_a1;
+    const u32 next_candidate = candidate + 1u;
+    if ((signed_of(next_candidate) < signed_of(limit) ? 1u : 0u) != 0u) self->fE6 = next_candidate;
 }
 
 // func_08AFD540(a, b) -> whether two bodies touch: their centres (+0x20, func_08BAC270 / func_08BAC428 /
@@ -696,7 +696,7 @@ GT_FUNCTION(0x08AFD748u, func_08AFD748, Void, (Game &game, Ptr<Object_08AFD67C> 
 // 0x08AFD7B0 (a0 = object, f12 / f13 = two scales): 0x08BAC230(object) and 0x08C46020(&object, object + 0x38) only
 // hand back their arguments (v0 = the frame slot, v1 = object + 0x38); the first four floats of the object (the first
 // three negated) become a rotation (0x08BAC284) whose scaled axis is accumulated into object + 0x80. The magnitude
-// from the object's +0xD8 points and that rotation's three floats (0x08BBBEC4) becomes f22; a zero stops here and the
+// from the object's +0xD8 points and that rotation's three floats (0x08BBBEC4) becomes length_squared; a zero stops here and the
 // exit v0 is the pointer loaded from object + 0xD8. The working path ends on 0x08C45E00's v0 (its a0, the frame slot).
 GT_FUNCTION(0x08AFD7B0u, func_08AFD7B0, Void, (Game &game, Ptr<Object_08AFD7B0> self, float first, float second)) {
     GT_FRAME(0x90u);
@@ -726,18 +726,18 @@ GT_FUNCTION(0x08AFD7B0u, func_08AFD7B0, Void, (Game &game, Ptr<Object_08AFD7B0> 
     const float px = out.f0;
     const float py = out.f4;
     const float pz = out.f8;
-    const float f23 = (std::fabs(hot::psp_mul(hot::psp_mul(dx, dy), pz)) + std::fabs(hot::psp_mul(hot::psp_mul(dy, dz), px))) +
+    const float projected_area = (std::fabs(hot::psp_mul(hot::psp_mul(dx, dy), pz)) + std::fabs(hot::psp_mul(hot::psp_mul(dy, dz), px))) +
                       std::fabs(hot::psp_mul(hot::psp_mul(dx, dz), py));
-    const float f22 = func_08BBBEC4(game, &out, &out);  // v0 of this call is the exit v0 when f22 == 0
-    if (f22 == 0.0f) {
+    const float length_squared = func_08BBBEC4(game, &out, &out);  // v0 of this call is the exit v0 when length_squared == 0
+    if (length_squared == 0.0f) {
           // the original clears f0 before the compare (`mtc1 $zero, $f0`)
         return;
     }
     const float half = hot::psp_mul(factor, 0.5f);
-    const u64 quaternion = func_08C45E40(game, self + 0x38u, hot::psp_mul(f22, hot::psp_mul(f23, half)));
+    const u64 quaternion = func_08C45E40(game, self + 0x38u, hot::psp_mul(length_squared, hot::psp_mul(projected_area, half)));
     put(game, frame.at(4u), static_cast<u32>(quaternion));
     put(game, frame.at(8u), static_cast<u32>(quaternion >> 32));
-    const u64 scale = func_08C45E00(game, frame.at(4u), 1.0f / std::sqrt(f22));
+    const u64 scale = func_08C45E00(game, frame.at(4u), 1.0f / std::sqrt(length_squared));
     bits(local_10) = static_cast<u32>(scale >> 32);
     func_08C46718(game, &axis.x, static_cast<u32>(scale), word(game, static_cast<u32>(scale) + 4u));
     func_08BBBECC(game, &point, pointer_cast<Vector3>(&axis), &local_10);

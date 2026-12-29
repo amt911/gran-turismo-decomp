@@ -129,16 +129,16 @@ GT_FUNCTION(0x08A38A64u, func_08A38A64, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A38B14u, func_08A38B14, Void, (Game &game, Ptr<Object_08A38B14> self)) {
-    float kept_f0 = self->f18;
-    const float kept_f1 = self->f1C;
+    float difference = self->f18;
+    const float subtrahend = self->f1C;
     self->f40 = 0u;
-    kept_f0 = kept_f0 - kept_f1;
-    self->f20 = bits_of(kept_f0);
+    difference = difference - subtrahend;
+    self->f20 = bits_of(difference);
 }
 
 GT_FUNCTION(0x08A38BD4u, func_08A38BD4, Void, (Game &game, Ptr<Object_08A38BD4> self)) {
-    const float kept_f0 = self->f20;
-    self->f2C = bits_of(kept_f0);
+    const float copied_value = self->f20;
+    self->f2C = bits_of(copied_value);
 }
 
 GT_FUNCTION(0x08A38CCCu, func_08A38CCC, Word, (Game &game, u32 phase, u32 priority)) {
@@ -152,15 +152,15 @@ GT_FUNCTION(0x08A38CCCu, func_08A38CCC, Word, (Game &game, u32 phase, u32 priori
     return 0xFFFFu;
 }
 
-// 0x08A38D28 (a0 = object, f12 = the limit): a rate tracker. The upper bound at +0x14 and the limit give the larger value, the
+// 0x08A38D28 (object = object, f12 = the limit): a rate tracker. The upper bound at +0x14 and the limit give the larger value, the
 // floor at +0x18 the smaller of it and that (stored at +0x20, and at +0x2C when that is higher). When it equals the bound or the
 // float at +0x30 is zero the clock words (0x08B2E05C: +0x38 / +0x3C and +0x48 / +0x4C) are restarted, +0x40 = -1 and the 32
 // samples at +0x50 and the index at +0xD0 are cleared (v0 = object + 0x80). Otherwise 0x08B6F518 gives the elapsed milliseconds: at
 // 251 and more a sample ((value - float +0x30) * 1000 / elapsed) goes at +0x50 + 4 * index (the index wraps at 32) and the clock
 // restarts; when over 900000 ticks passed since +0x48 the positive samples are averaged and, with 5 or more of them,
 // (floor - value at +0x20) / average goes to +0x40 when that is within it.
-GT_FUNCTION(0x08A38D28u, func_08A38D28, Void, (Game &game, Ptr<Object_08A38BE0> a0, float limit)) {
-    const Ptr<Object_08A38BE0> self = a0;  // s0
+GT_FUNCTION(0x08A38D28u, func_08A38D28, Void, (Game &game, Ptr<Object_08A38BE0> object, float limit)) {
+    const Ptr<Object_08A38BE0> self = object;  // s0
     GT_FRAME(0x20u);
     const float bound = self->f14;  // f1
     const float larger = (limit < bound) ? bound : limit;
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08A38D28u, func_08A38D28, Void, (Game &game, Ptr<Object_08A38BE0> 
     const u32 now_high = static_cast<u32>(now >> 32);  // s3
     u32 base_low = self->f38;
     u32 base_high = self->f3C;
-    u32 delta_low = now_low - base_low;                       // a0
+    u32 delta_low = now_low - base_low;                       // object
     const u32 borrow = (now_low < delta_low) ? 1u : 0u;      // t0
     u32 delta_high = now_high - base_high;                    // a1
     delta_high -= borrow;
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08A38D28u, func_08A38D28, Void, (Game &game, Ptr<Object_08A38BE0> 
     base_low = self->f48;   // v0
     base_high = self->f4C;  // v1
     const u32 since_low = now_low - base_low;                    // a2
-    const u32 since_borrow = (now_low < since_low) ? 1u : 0u;    // a0
+    const u32 since_borrow = (now_low < since_low) ? 1u : 0u;    // object
     u32 since_high = now_high - base_high;                       // a3
     since_high -= since_borrow;
     if (!(static_cast<s32>(since_high) > 0)) {
@@ -543,13 +543,13 @@ GT_FUNCTION(0x08A39E1Cu, func_08A39E1C, Void, (Game &game, Ptr<Object_08A398F4> 
 }
 
 // Formats into a 0x100-byte buffer and assigns the converted string to the output.
-GT_FUNCTION(0x08A3A0F0u, MPipe_get, Void, (Game &game, u32 output, u32 a1)) {
+GT_FUNCTION(0x08A3A0F0u, MPipe_get, Void, (Game &game, u32 output, u32 pipe)) {
     GT_FRAME(0x140u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u8, local_10, 0x10u);
-    func_08A39AF0(game, &local_C, a1);
+    func_08A39AF0(game, &local_C, pipe);
     const Ptr<Object_08A39BE0> source = local_C;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 length = func_08A39BE0(game, source, address_of(local_10), 0x100u);

@@ -149,11 +149,11 @@ GT_FUNCTION(0x0889D338u, func_0889D338, Void, (Game &game, Ptr<Object_0889D338> 
     }
 }
 
-// 0x0889D6B8 (a0 = object, a1 = argument): calls every (function, argument) pair of the 8-byte entries of the array at
-// +0x28 of the object a0 points at — the count at +0x30 is re-read after each call and the array base too — then
+// 0x0889D6B8 (holder = object, a1 = argument): calls every (function, argument) pair of the 8-byte entries of the array at
+// +0x28 of the object holder points at — the count at +0x30 is re-read after each call and the array base too — then
 // 0x08B3457C on it (a tail call).
-GT_FUNCTION(0x0889D6B8u, func_0889D6B8, Word, (Game &game, Ptr<Object_0889D6B8> a0, u32 argument_value)) {
-    const Ptr<Object_0889D6B8_self> self = a0->f0;
+GT_FUNCTION(0x0889D6B8u, func_0889D6B8, Word, (Game &game, Ptr<Object_0889D6B8> holder, u32 argument_value)) {
+    const Ptr<Object_0889D6B8_self> self = holder->f0;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, self);
     for (u32 index = 0u; index < self->f30; ++index) {
@@ -262,11 +262,11 @@ GT_FUNCTION(0x0889DD9Cu, func_0889DD9C, Void, (Game &game, Ptr<Object_0889DD7C> 
 
 // func_08BAE05C with other constants:
 GT_FUNCTION(0x0889DDB4u, func_0889DDB4, Word, (Game &game, Ptr<Object_0889DD7C> self)) {
-    const Ptr<Object_0889DB2C> next_a0 = address_of(self->f4);
+    const Ptr<Object_0889DB2C> member = address_of(self->f4);
     {
                   GT_FRAME(0x10u);
                   {
-                      const u32 result = func_0889DD14(game, next_a0);
+                      const u32 result = func_0889DD14(game, member);
                       return result;
                   }
               }
@@ -571,13 +571,13 @@ GT_FUNCTION(0x0889FDE0u, func_0889FDE0, Word, (Game &game, Ptr<Object_0889FC80> 
 }
 
 // Address of element a1 (28 bytes each) of the array at +0x18.
-GT_FUNCTION(0x0889FDF0u, func_0889FDF0, Word, (Game &, Ptr<Object_0889FC80> a0, u32 index)) {
-    return (index << 5u) - (index << 2u) + a0 + 0x18u;
+GT_FUNCTION(0x0889FDF0u, func_0889FDF0, Word, (Game &, Ptr<Object_0889FC80> owner, u32 index)) {
+    return (index << 5u) - (index << 2u) + owner + 0x18u;
 }
 
 // Address of element a1 (20 bytes each) of the array at +0x88.
-GT_FUNCTION(0x0889FE08u, func_0889FE08, Word, (Game &, Ptr<Object_0889FC80> a0, u32 index)) {
-    return (index << 2u) + (index << 4u) + a0 + 0x88u;
+GT_FUNCTION(0x0889FE08u, func_0889FE08, Word, (Game &, Ptr<Object_0889FC80> owner, u32 index)) {
+    return (index << 2u) + (index << 4u) + owner + 0x88u;
 }
 
 // Weighted sum of one field of the two objects at +8 and +0xC.
@@ -666,9 +666,9 @@ GT_FUNCTION(0x0889FF20u, func_0889FF20, Float, (Game &game, Ptr<Object_0889FC80>
     return leftTerm + rightTerm;
 }
 
-// Weighted sum (+0x10, +0x14) of float a1 of the two tables at +8 and +0xC.
-GT_FUNCTION(0x0889FF48u, func_0889FF48, Float, (Game &game, Ptr<Object_0889FC80> self, u32 a1)) {
-    const u32 offset = a1 << 2;
+// Weighted sum (+0x10, +0x14) of float index of the two tables at +8 and +0xC.
+GT_FUNCTION(0x0889FF48u, func_0889FF48, Float, (Game &game, Ptr<Object_0889FC80> self, u32 index)) {
+    const u32 offset = index << 2;
     const Ptr<Object_0889FF48_first> first = self->f8 + offset;
     const Ptr<Object_0889FF48_second> second = self->fC + offset;
     const float a = first->fB8;

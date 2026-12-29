@@ -990,11 +990,11 @@ GT_FUNCTION(0x08C4F16Cu, func_08C4F16C, Void, (Game &, u32 cursor, u32 last)) {
     while (cursor != last) cursor += 0x8u;
 }
 
-GT_FUNCTION(0x08C4F218u, func_08C4F218, Void, (Game &game, Ptr<Object_08C4F218> value, u32 a1)) {
+GT_FUNCTION(0x08C4F218u, func_08C4F218, Void, (Game &game, Ptr<Object_08C4F218> value, u32 range_end)) {
     GT_FRAME(0x10u);
     {
         Ptr<Object_08C4F218> cursor = value;
-        const u32 end = a1;
+        const u32 end = range_end;
         while (cursor != end) {
             const u32 answer = cursor->f0;
             ++cursor;
@@ -1096,10 +1096,10 @@ GT_FUNCTION(0x08C4F694u, func_08C4F694, Word, (Game &game, Ptr<Object_08C4F694> 
     return equal;
 }
 
-// Writes the inverted flag at +0x14 to a1 and passes a2 and self+8 on.
-GT_FUNCTION(0x08C4F94Cu, func_08C4F94C, Word, (Game &game, Ptr<Object_08C4F94C> self, Ptr<u8> a1, Ptr<Object_08C4F79C> a2)) {
+// Writes the inverted flag at +0x14 to flag_destination and passes a2 and self+8 on.
+GT_FUNCTION(0x08C4F94Cu, func_08C4F94C, Word, (Game &game, Ptr<Object_08C4F94C> self, Ptr<u8> flag_destination, Ptr<Object_08C4F79C> a2)) {
     const u32 inverted = self->f14 ^ 1u;
-    *a1 = static_cast<u8>(inverted);
+    *flag_destination = static_cast<u8>(inverted);
     return func_08C4F79C(game, a2, address_of(self->f8));
 }
 

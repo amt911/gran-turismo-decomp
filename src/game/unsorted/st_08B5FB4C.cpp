@@ -246,11 +246,11 @@ GT_FUNCTION(0x08B62CD4u, func_08B62CD4, Word, (Game &game, Ptr<Object_08B62CD4> 
 
 // Initializes the object at a0: vtable, flags, the two 0x100-byte tables at +0x1D and +0x11D cleared, and the handle
 // a1 (or 0x08B64CC0() when a1 is 0) stored at +0x18.
-GT_FUNCTION(0x08B64CD0u, func_08B64CD0, Void, (Game &game, Ptr<Object_08B64CD0> self, u32 handle_in, u32 flag_word, u32 a3)) {
+GT_FUNCTION(0x08B64CD0u, func_08B64CD0, Void, (Game &game, Ptr<Object_08B64CD0> self, u32 handle_in, u32 flag_word, u32 option_flag)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     const u32 enabled = (handle_in != 0u && flag != 0u) ? 1u : 0u;
-    self->f4 = a3 != 0u ? 1u : 0u;
+    self->f4 = option_flag != 0u ? 1u : 0u;
     self->f0 = methods_08CDC170;
     self->fC = enabled;
     self->f10 = 0u;

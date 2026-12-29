@@ -85,10 +85,10 @@ GT_FUNCTION(0x08876B68u, func_08876B68, Void, (Game &game, u32 object, u32 argum
 
 // Builds a text and its number through 0x08B77BFC; when the count at frame+0xC is positive passes it to owner->[0] through
 // 0x0886D3AC, then releases the text.
-GT_FUNCTION(0x088788A4u, func_088788A4, Void, (Game &game, Ptr<Object_088788A4> owner, u32 a1)) {
+GT_FUNCTION(0x088788A4u, func_088788A4, Void, (Game &game, Ptr<Object_088788A4> owner, u32 source_text)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
-    func_08AB85F0(game, text, a1);
+    func_08AB85F0(game, text, source_text);
     const Ptr<Object_08838DA8_1> first = func_08AB856C(game, text);
     const Ptr<s8> second = func_08AB856C(game, text);
     const u32 number = func_08B77BFC(game, second);

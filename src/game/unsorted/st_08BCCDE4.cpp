@@ -132,10 +132,10 @@ GT_FUNCTION(0x08BCD6A8u, func_08BCD6A8, Void, (Game &game, Ptr<Object_08BCD6A8> 
 }
 
 // Builds a temporary in the frame with 0x08BBD250, then returns 0x08BCE37C(word at a0, temporary) and destroys the temporary with 0x08B18A98.
-GT_FUNCTION(0x08BCF5D8u, func_08BCF5D8, Void, (Game &game, Ptr<Object_08BCF5D8> self, Ptr<Object_089000BC> a1)) {
+GT_FUNCTION(0x08BCF5D8u, func_08BCF5D8, Void, (Game &game, Ptr<Object_08BCF5D8> self, Ptr<Object_089000BC> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B18A58, slot, 0u);
-    func_08BBD250(game, pointer_cast<Object_08B9BD70>(&slot), a1);
+    func_08BBD250(game, pointer_cast<Object_08B9BD70>(&slot), source);
     func_08BCE37C(game, self->f0, &slot);
     func_08B18A98(game, &slot);
 }
