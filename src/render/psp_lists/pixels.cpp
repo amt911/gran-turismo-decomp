@@ -6,6 +6,7 @@
 #include "gt/globals/08D6C.hpp"
 #include "gt/platform/screen.hpp"
 #include "gt/render/commands.hpp"
+#include "gt/render/output.hpp"
 #include "gt/render/state.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/vfpu.hpp"
@@ -46,19 +47,6 @@ u32 trunc_to_word(float value) {
     if (t >= 2147483647.0) return 0x7FFFFFFFu;
     if (t <= -2147483648.0) return 0x80000000u;
     return static_cast<u32>(static_cast<s32>(t));
-}
-
-void append(u32 first) {
-    const Ptr<render::List> list = render_state->list;
-    list->word[0] = first;
-    render_state->list = list + 4u;
-}
-
-void append(u32 first, u32 second) {
-    const Ptr<render::List> list = render_state->list;
-    list->word[0] = first;
-    list->word[1] = second;
-    render_state->list = list + 8u;
 }
 
 } // namespace
@@ -163,27 +151,20 @@ GT_FUNCTION(0x08B58218u, PspLists_clear, Word, (Game &game, u32 what)) {
     a2->f6 = half_b2;
     a2->f8 = s0;
     put(game, third - 0x18u, t7);
-    const Ptr<render::List> list = render_state->list;
-    list->word[0] = render::command(Command::Clear, t8);
-    list->word[1] = render::base_of(a0);
-    list->word[2] = render::command(Command::Vertices, a0);
-    list->word[3] = render::command(Command::VertexFormat, 0x80011Cu);
-    list->word[4] = render::draw(6u, 2u);
-    list->word[5] = render::command(Command::Clear);
-    render_state->list = list + 0x18u;
-    return list;
+    return render::write(render::command(Command::Clear, t8), render::base_of(a0), render::command(Command::Vertices, a0),
+                         render::command(Command::VertexFormat, 0x80011Cu), render::draw(6u, 2u), render::command(Command::Clear));
 }
 
 // PspLists_set_stencil_action(a, b, c): appends 0xDD000000 | f(c) << 16 | f(b) << 8 | f(a), f(x) = x ? (x >> 4) & 7 : 1.
 GT_FUNCTION(0x08B58388u, PspLists_set_stencil_action, Void, (Game &game, u32 fails, u32 depth_fails, u32 passes)) {
     const auto field = [](u32 x) { return x == 0u ? 1u : (x >> 4) & 7u; };
-    append(render::command(Command::StencilAction, (field(passes) << 16) | (field(depth_fails) << 8) | field(fails)));
+    render::write(render::command(Command::StencilAction, (field(passes) << 16) | (field(depth_fails) << 8) | field(fails)));
 }
 
 // PspLists_set_stencil_test(a, b, c): appends 0xDC000000 | c << 16 | b << 8 | a & 7.
 GT_FUNCTION(0x08B583D0u, PspLists_set_stencil_test, Void, (Game &game, u32 comparison, u32 value, u32 mask)) {
       // the command stays in v0
-    append(render::command(Command::StencilTest, ((mask & 0xFFu) << 16) | ((value & 0xFFu) << 8) | (comparison & 7u)));
+    render::write(render::command(Command::StencilTest, ((mask & 0xFFu) << 16) | ((value & 0xFFu) << 8) | (comparison & 7u)));
 }
 
 // func_08B583FC(r, g, b): state +0x108 = b << 16 | g << 8 | r; bit 11 of the flags only when +0xFC is 778.
@@ -366,13 +347,11 @@ GT_FUNCTION(0x08B58718u, PspLists_set_blend_preset, Void, (Game &game, u32 which
 
 // PspLists_set_alpha_test(a, b, c): records them (+0xF0 word, +0xF4 and +0xF5 bytes) and appends the command 0xDB000000 | c << 16 | b << 8 | a & 7.
 GT_FUNCTION(0x08B58744u, PspLists_set_alpha_test, Void, (Game &game, u32 comparison, u32 value, u32 mask)) {
-    const Ptr<render::List> list = render_state->list;
     const u32 command = render::command(Command::AlphaTest, ((mask & 0xFFu) << 16) | ((value & 0xFFu) << 8) | (comparison & 7u));
     render_state->alpha_test = comparison;
     render_state->alpha_value = static_cast<u8>(value);
     render_state->alpha_mask = static_cast<u8>(mask);
-    list->word[0] = command;
-    render_state->list = list + 4u;
+    render::write(command);
 }
 
 // PspLists_set_alpha_test_scaled(x): PspLists_set_alpha_test(a0, clamp(trunc(x * K), 0, 255), 255), K the float at 0x08CB61DC (tail call).
@@ -385,10 +364,8 @@ GT_FUNCTION(0x08B5877Cu, PspLists_set_alpha_test_scaled, Void, (Game &game, u32 
 
 // PspLists_set_depth_test(n): state +0xC0 = n; appends 0xDE000000 | n & 7.
 GT_FUNCTION(0x08B587A8u, PspLists_set_depth_test, Void, (Game &game, u32 comparison)) {
-    const Ptr<render::List> list = render_state->list;
     render_state->depth_test = comparison;
-    list->word[0] = render::command(Command::DepthTest, comparison & 7u);
-    render_state->list = list + 4u;
+    render::write(render::command(Command::DepthTest, comparison & 7u));
 }
 
 // PspLists_set_culled_side(x): state +0x78 = x; bit 8 of the flags.
@@ -526,21 +503,17 @@ GT_FUNCTION(0x08B58A54u, PspLists_set_viewport, Void, (Game &game, u32 x, u32 y,
 
 // PspLists_set_depth_written(flag): appends 0xE7000000 | (flag & 0xFF == 0).
 GT_FUNCTION(0x08B58A74u, PspLists_set_depth_written, Void, (Game &game, u32 written)) {
-    const Ptr<render::List> list = render_state->list;
     const u32 command = render::command(Command::DepthKept, (written & 0xFFu) == 0u ? 1u : 0u);
-    list->word[0] = command;
-    render_state->list = list + 4u;
+    render::write(command);
       // left in v0, and hot_leaves' wrapper passes it on
 }
 
 // 0x08B58AA0: appends the one-word command 0xE8 (~a0) to the display list at 0x08D6CE00 + 0x5C and stores a0
 // at +0xA8; v0 = the value that was at +0xA8.
 GT_FUNCTION(0x08B58AA0u, func_08B58AA0, Void, (Game &game, u32 a0)) {
-    const Ptr<render::List> pointer = render_state->list;
     const u32 command = render::command(Command::ColourKept, ~a0);
     render_state->colour_written = a0;
-    pointer->word[0] = command;
-    render_state->list = pointer + 4u;
+    render::write(command);
 }
 
 // PspLists_set_colour_written(r, g, b, a): func_08B58AA0 with the colour of the four nonzero flags: 0xFF in the byte of each one set.
@@ -608,7 +581,6 @@ GT_FUNCTION(0x08B58B5Cu, func_08B58B5C, Void, (Game &game, Ptr<render::State> se
 // a2, +0xD2 a3, +0xD4 (a2 + 63) & ~63), appends two commands (0x9E000000 | a0, 0x9F000000 | a0's top byte << 16 | the low 11 bits of the rounded a2) and
 // tail calls func_08B58B5C(state, the new write pointer, a2, a3, the second command, the rounded a2, the first command, the old write pointer).
 GT_FUNCTION(0x08B58C9Cu, func_08B58C9C, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const Ptr<render::List> list = render_state->list;
     const float value = g_08CB61FC;
     const u32 rounded = (a2 + 0x3Fu) & ~0x3Fu;
     const u32 second = render::command(Command::DepthWidth, ((a0 >> 24) << 16) | (rounded & 0x7FFu));
@@ -620,9 +592,7 @@ GT_FUNCTION(0x08B58C9Cu, func_08B58C9C, Void, (Game &game, u32 a0, u32 a1, u32 a
     render_state->depth = a0;
     bits(render_state->depth_offset) = 0u;
     render_state->depth_row = static_cast<u16>(rounded);
-    list->word[0] = first;
-    list->word[1] = second;
-    render_state->list = list + 8u;
+    render::write(first, second);
     func_08B58B5C(game, &render_state);
 }
 

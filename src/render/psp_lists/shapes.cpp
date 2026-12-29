@@ -3,6 +3,7 @@
 #include "gt/game/typed.hpp"
 #include "gt/globals/08D6C.hpp"
 #include "gt/render/commands.hpp"
+#include "gt/render/output.hpp"
 #include "gt/render/state.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/types/08B5.hpp"
@@ -37,20 +38,9 @@ void dot_exact(auto &context) {
     context.template execute_vfpu_vdot_ct<Destination, Source, Target, Length>();
 }
 
-u32 emit_primitive(Game &game, u32 prim, u32 count, u32 vertices, u32 vertex_type) {
-    const Ptr<render::List> list = render_state->list;
-    const u32 base = render::base_of(vertices);
-    const u32 address = render::command(Command::Vertices, vertices);
-    const u32 type = render::command(Command::VertexFormat, vertex_type);
-    const u32 draw = render::draw(prim, count);
-    const u32 end = list + 0x10u;
-    list->word[0] = base;
-    list->word[1] = address;
-    list->word[2] = type;
-    list->word[3] = draw;
-    render_state->list = end;
-    // The registers as the asm leaves them.
-    return end;
+// Gives where the next command goes, as the original leaves it in v0.
+u32 emit_primitive(Game &, u32 prim, u32 count, u32 vertices, u32 vertex_type) {
+    return render::write_draw(&render_state, vertices, vertex_type, prim, count) + 0x10u;
 }
 
 constexpr u32 lane_h00(u32 column, u32 index) { return column + index * 0x20u; }
@@ -95,14 +85,8 @@ void draw_points_h00(Runtime &rt, AllegrexContext &ctx, u32 primitive, u32 matri
         }
     }
 
-    const Ptr<render::List> list = render_state->list;
     const u32 vertex_type = colors != 0u ? 0x19Fu : 0x19Cu;
-    list->word[0] = render::base_of(vertices);
-    list->word[1] = render::command(render::Command::Vertices, vertices);
-    list->word[2] = render::command(render::Command::VertexFormat, vertex_type);
-    list->word[3] = render::draw(primitive, count);
-    render_state->list = list + 0x10u;
-    give(ctx, list + 0x10u);
+    give(ctx, render::write_draw(&render_state, vertices, vertex_type, primitive, count) + 0x10u);
 }
 
 } // namespace
@@ -140,16 +124,7 @@ GT_FUNCTION(0x08B53898u, PspLists_draw_points, Void, (Game &game, u32 shape, u32
             v::store_quad_right(game.rt, game.ctx, 0x02u, vertex);
         }
     }
-    const Ptr<render::List> list = render_state->list;
-    const u32 base = render::base_of(vertices);
-    const u32 address = render::command(Command::Vertices, vertices);
-    const u32 vertex_type = render::command(Command::VertexFormat, 0x00019Cu);
-    const u32 prim = render::draw(shape, count);
-    list->word[0] = base;
-    list->word[1] = address;
-    list->word[2] = vertex_type;
-    list->word[3] = prim;
-    render_state->list = list + 0x10u;
+    render::write_draw(&render_state, vertices, 0x00019Cu, shape, count);
 }
 
 // PspLists_draw_textured_points(prim, uv_matrix, count, uvs, t0 = words, t1 = colors, f12 = alpha): the general form of
@@ -367,16 +342,7 @@ GT_FUNCTION(0x08B53EFCu, func_08B53EFC, Void, (Game &game, u32 primitive, u32 ma
             } while (count != done);
         }
     }
-    const Ptr<render::List> list = state->list;
-    const u32 base = render::base_of(vertices);
-    const u32 draw = render::draw(primitive, count);
-    const u32 address = render::command(Command::Vertices, vertices);
-    const u32 format = render::command(Command::VertexFormat, 0x00019Cu);
-    list->word[0] = base;
-    list->word[1] = address;
-    list->word[2] = format;
-    list->word[3] = draw;
-    state->list = list + 0x10u;
+    render::write_draw(state, vertices, 0x00019Cu, primitive, count);
 }
 
 } // namespace gt::game

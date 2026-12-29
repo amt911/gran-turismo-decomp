@@ -5,6 +5,7 @@
 #include "gt/globals/08CB6.hpp"
 #include "gt/globals/08D6C.hpp"
 #include "gt/render/commands.hpp"
+#include "gt/render/output.hpp"
 #include "gt/render/state.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/vfpu.hpp"
@@ -20,28 +21,10 @@ using render::Pending;
 
 namespace {
 
+// Gives where the next command goes, which is what the callers of these functions find in v0.
+template <class... Words> u32 append(Words... words) { return render::write(words...) + 4u * sizeof...(words); }
+
 inline u32 read_scalar_bits(auto &context, u32 index) { return context.vfpu_scalar_bits(index); }
-
-void append(u32 first) {
-    const Ptr<render::List> list = render_state->list;
-    list->word[0] = first;
-    render_state->list = list + 4u;
-}
-
-void append(u32 first, u32 second) {
-    const Ptr<render::List> list = render_state->list;
-    list->word[0] = first;
-    list->word[1] = second;
-    render_state->list = list + 8u;
-}
-
-u32 append(std::initializer_list<u32> words) {
-    const Ptr<render::List> list = render_state->list;
-    u32 count = 0u;
-    for (const u32 value : words) list->word[count++] = value;
-    render_state->list = list + 4u * count;
-    return list + 4u * count;
-}
 
 u32 pack_floats(Game &game, u32 floats) {
     const u32 result = func_08B57E68(game, floats);
@@ -93,7 +76,7 @@ GT_FUNCTION(0x08B571D0u, PspLists_resend_texture, Void, (Game &game, u32 options
 // values + 16 i + {12, 8, 4, 0}, each clamped to -8..7 and kept to 4 bits, in nibbles 3..0. The list pointer advances by 16; v0 = the library state.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a value below -8 or above 7 (the clamps).
 GT_FUNCTION(0x08B571F4u, PspLists_set_dither, Void, (Game &game, Ptr<Object_08B571F4> rows)) {
-    Ptr<render::List> list = render_state->list;
+    render::Output out(&render_state);
     const auto nibble = [&](Ptr<u32> at) {
         s32 v = static_cast<s32>(*at);
         if (v < -8) v = -8;
@@ -103,10 +86,10 @@ GT_FUNCTION(0x08B571F4u, PspLists_set_dither, Void, (Game &game, Ptr<Object_08B5
     for (u32 row = 0u; row != 4u; ++row) {
         const u32 packed = render::command(Command::Dither0 + row, (nibble(address_of(rows->fC)) << 12) | (nibble(address_of(rows->f8)) << 8) |
                                                                        (nibble(address_of(rows->f4)) << 4) | nibble(address_of(rows->f0)));
-        list->word[row] = packed;
+        out.add(packed);
         ++rows;
     }
-    render_state->list = list + 0x10u;
+    out.end();
 }
 
 // PspLists_set_material_from_vertex(a, b): state +0x23C = a code from (a, b), bit 9 of the flags.
@@ -127,9 +110,7 @@ GT_FUNCTION(0x08B57278u, PspLists_set_material_from_vertex, Void, (Game &game, u
 GT_FUNCTION(0x08B572C8u, PspLists_set_material_shine, Word, (Game &game, u32 side, float shine)) {
     if (side == 2u) return 2u;
     const u32 bits = bits_of(shine);
-    const Ptr<render::List> list = render_state->list;
-    list->word[0] = render::command(Command::MaterialShine, bits >> 8);
-    render_state->list = list + 4u;
+    render::write(render::command(Command::MaterialShine, bits >> 8));
     return bits >> 8;
 }
 
@@ -148,29 +129,13 @@ GT_FUNCTION(0x08B5730Cu, PspLists_set_material_colour, Void, (Game &game, u32 si
     if (which >= 5u) {
         return;
     }
-    const Ptr<render::List> list = render_state->list;
-    u32 command = 0u;
+    const u32 alpha = render::command(Command::MaterialAlpha, colour >> 24);
     switch (which) {
-    case 0u:
-    case 3u:
-    case 4u:
-        command = render::command(which == 0u ? Command::MaterialAmbient : which == 3u ? Command::MaterialEmitted : Command::MaterialSpecular, colour);
-        list->word[0] = command;
-        render_state->list = list + 4u;
-        break;
-    case 1u:
-        command = render::command(Command::MaterialDiffuse, colour);
-        list->word[0] = command;
-        list->word[1] = render::command(Command::MaterialAlpha, colour >> 24);
-        render_state->list = list + 8u;
-        break;
-    default:
-        command = render::command(Command::MaterialAmbient, colour);
-        list->word[0] = command;
-        list->word[1] = render::command(Command::MaterialDiffuse, colour);
-        list->word[2] = render::command(Command::MaterialAlpha, colour >> 24);
-        render_state->list = list + 12u;
-        break;
+    case 0u: render::write(render::command(Command::MaterialAmbient, colour)); break;
+    case 1u: render::write(render::command(Command::MaterialDiffuse, colour), alpha); break;
+    case 3u: render::write(render::command(Command::MaterialEmitted, colour)); break;
+    case 4u: render::write(render::command(Command::MaterialSpecular, colour)); break;
+    default: render::write(render::command(Command::MaterialAmbient, colour), render::command(Command::MaterialDiffuse, colour), alpha); break;
     }
 }
 
@@ -186,28 +151,28 @@ GT_FUNCTION(0x08B57420u, func_08B57420, Word, (Game &game, u32 mode, u32 selecto
     switch (selector) {
     case 0u: {
         const u32 packed = pack_floats(game, floats);
-        return append({render::command(Command::MaterialAmbient, packed)});
+        return append(render::command(Command::MaterialAmbient, packed));
     }
     case 1u: {
         const u32 packed = pack_floats(game, floats);
-        return append({render::command(Command::MaterialDiffuse, packed), render::command(Command::MaterialAlpha, packed >> 24)});
+        return append(render::command(Command::MaterialDiffuse, packed), render::command(Command::MaterialAlpha, packed >> 24));
     }
     case 2u: {
         const u32 packed = pack_floats(game, floats);
-        return append({render::command(Command::MaterialAmbient, packed), render::command(Command::MaterialDiffuse, packed), render::command(Command::MaterialAlpha, packed >> 24)});
+        return append(render::command(Command::MaterialAmbient, packed), render::command(Command::MaterialDiffuse, packed), render::command(Command::MaterialAlpha, packed >> 24));
     }
     case 3u: {
         const u32 packed = pack_floats(game, floats);
-        return append({render::command(Command::MaterialEmitted, packed)});
+        return append(render::command(Command::MaterialEmitted, packed));
     }
     case 4u: {
         const u32 packed = pack_floats(game, floats);
-        return append({render::command(Command::MaterialSpecular, packed)});
+        return append(render::command(Command::MaterialSpecular, packed));
     }
     case 11u: {
         const u32 raw = floats->f0;
         const u32 command = render::command(Command::MaterialShine, raw >> 8);
-        (void)append({command});
+        (void)append(command);
         return command;
     }
     default:
@@ -225,41 +190,34 @@ GT_FUNCTION(0x08B57598u, func_08B57598, Word, (Game &game, u32 mode, u32 format,
     if (format >= 12u) {
         return 0u;
     }
-    auto append = [&](std::initializer_list<u32> words) -> u32 {
-        const Ptr<render::List> list = render_state->list;
-        u32 count = 0u;
-        for (const u32 value : words) list->word[count++] = value;
-        render_state->list = list + 4u * count;
-        return list + 4u * count;
-    };
     const Ptr<u32> entry = methods_08C956F8 + format * 4u;
     // The jump table of the switch: the cases are the addresses of the original code blocks.
     switch (*entry) {
     case 0x08B575D0u: {
         const u32 value = func_08B57F14(game, source);
-        return append({render::command(Command::MaterialEmitted, value)});
+        return append(render::command(Command::MaterialEmitted, value));
     }
     case 0x08B575FCu: {
         const u32 value = func_08B57F14(game, source);
-        return append({render::command(Command::MaterialAmbient, value)});
+        return append(render::command(Command::MaterialAmbient, value));
     }
     case 0x08B57628u: {
         const u32 value = func_08B57F14(game, source);
-        return append({render::command(Command::MaterialDiffuse, value), render::command(Command::MaterialAlpha, value >> 24)});
+        return append(render::command(Command::MaterialDiffuse, value), render::command(Command::MaterialAlpha, value >> 24));
     }
     case 0x08B57664u: {
         const u32 value = func_08B57F14(game, source);
-        return append({render::command(Command::MaterialSpecular, value)});
+        return append(render::command(Command::MaterialSpecular, value));
     }
     case 0x08B57690u: {
         const u32 value = func_08B57F14(game, source);
-        return append({render::command(Command::MaterialAmbient, value), render::command(Command::MaterialDiffuse, value),
-                          render::command(Command::MaterialAlpha, value >> 24)});
+        return append(render::command(Command::MaterialAmbient, value), render::command(Command::MaterialDiffuse, value),
+                          render::command(Command::MaterialAlpha, value >> 24));
     }
     case 0x08B576D8u: {
         const float converted = static_cast<float>(signed_of(source->f0));
         const u32 command = render::command(Command::MaterialShine, converted);
-        append({command});
+        append(command);
         return command;
     }
     default:
@@ -270,13 +228,10 @@ GT_FUNCTION(0x08B57598u, func_08B57598, Word, (Game &game, u32 mode, u32 format,
 // 0x08B57714: appends the two-word command built from a1 to the display list at a0 + 0x5C and stores a1 at
 // a0 + 0x244; v0 = the first command word (0x5C prefix).
 GT_FUNCTION(0x08B57714u, func_08B57714, Word, (Game &game, Ptr<render::State> self, u32 value)) {
-    const Ptr<render::List> pointer = self->list;
     const u32 first = render::command(Command::AmbientColour, value);
     const u32 second = render::command(Command::AmbientAlpha, value >> 24);
     self->ambient_colour = value;
-    pointer->word[0] = first;
-    pointer->word[1] = second;
-    self->list = pointer + 8u;
+    render::write(self, first, second);
     return first;
 }
 
@@ -288,7 +243,7 @@ GT_FUNCTION(0x08B57744u, PspLists_set_ambient, Void, (Game &game, u32 which, u32
 // PspLists_set_separate_specular(kind, bit): appends 0x5E000000 | bit & 1 only when kind is 3 (v0 = 3 otherwise, else the old list pointer).
 GT_FUNCTION(0x08B57750u, PspLists_set_separate_specular, Void, (Game &game, u32 which, u32 on)) {
     if (which != 3u) return;
-    append(render::command(Command::SeparateSpecular, on & 1u));
+    render::write(render::command(Command::SeparateSpecular, on & 1u));
 }
 
 // PspLists_set_ambient_from(a0, a1): func_08B57714(state, func_08B57E68(a1)) (a tail call).
@@ -311,9 +266,7 @@ GT_FUNCTION(0x08B577A8u, func_08B577A8, Word, (Game &game, u32, Ptr<Object_08B57
 // Appends one word command to the display list at a0 + 0x5C: top byte (a1 + 3 * a2) << 24 with the low 24 bits of a3; v0 is the word.
 GT_FUNCTION(0x08B577D0u, func_08B577D0, Void, (Game &game, Ptr<render::State> state, u32 a, u32 b, u32 c)) {
     const u32 command = render::command(Command(a + b * 3u), c);
-    const Ptr<render::List> cursor = state->list;
-    cursor->word[0] = command;
-    state->list = cursor + 4u;
+    render::write(state, command);
 }
 
 // Appends one float command to the display list at state + 0x5C: top byte (a + b) << 24 with bits 8..31 of f12;
@@ -322,9 +275,7 @@ GT_FUNCTION(0x08B577F8u, func_08B577F8, Void, (Game &game, Ptr<render::State> st
     const u32 float_bits = bits_of(f0);
     const u32 shifted = float_bits >> 8;
     const u32 command = render::command(Command(a + b), shifted);
-    const Ptr<render::List> cursor = state->list;
-    cursor->word[0] = command;
-    state->list = cursor + 4u;
+    render::write(state, command);
 }
 
 // PspLists_set_light_colour(a, kind, c): kind 1 -> code 144, 0 -> 143, 4 -> 145 (another kind returns 4); then func_08B577D0(kGuState, code, a - 101, c)
@@ -386,11 +337,9 @@ GT_FUNCTION(0x08B578E8u, func_08B578E8, Void, (Game &game, Ptr<render::State> se
 GT_FUNCTION(0x08B57938u, func_08B57938, Void, (Game &game, Ptr<render::State> self, u32 a1, u32 a2, float f0)) {
     const u32 code = a2 * 3u + a1;
     const u32 bits = std::bit_cast<u32>(f0);
-    const Ptr<render::List> list = self->list;
     const u32 argument_value = bits >> 8;
     const u32 command = render::command(Command(code), argument_value);
-    list->word[0] = command;
-    self->list = list + 4u;
+    render::write(self, command);
 }
 
 // Handles the settings commands 6..10 (a1) for slot a0 - 0x65; f12 is the value of command 7, which sets the slot's flag
@@ -468,13 +417,8 @@ GT_FUNCTION(0x08B57AB8u, PspLists_set_light, Void, (Game &game, u32 light, u32 w
 // `0xCF000000 | (a0 & 0xFFFFFF)` at the current write pointer (base->[0x5C]), advances it by 4, and
 // saves a0 as the previous value (base->[0x190]); returns that previous value (v0, and v1 = the command).
 GT_FUNCTION(0x08B57D40u, func_08B57D40, Void, (Game &game, u32 value)) {
-    const Ptr<render::State> base = &render_state;
-    const Ptr<render::List> write = base->list;
-    const u32 command = render::command(Command::FogColour, value);
-    const Ptr<render::List> next = write + 4u;
-    write->word[0] = command;
-    base->fog_colour = value;
-    base->list = next;
+    render_state->fog_colour = value;
+    render::write(render::command(Command::FogColour, value));
 }
 
 // PspLists_set_fog_colour(a0..): f15 = the float at 0x08CB61C8 for func_08B57E40, whose result is passed to func_08B57D40 as its only argument (a tail call).
@@ -488,11 +432,8 @@ GT_FUNCTION(0x08B57D6Cu, PspLists_set_fog_colour, Void, (Game &game, float red, 
 // PspLists_set_fog_range(near, far): records both (+0x194, +0x198) and appends 0xCD000000 | bits(far) >> 8 and 0xCE000000 | bits(K / (far - near)) >> 8, K the float at 0x08CB61CC.
 GT_FUNCTION(0x08B57D90u, PspLists_set_fog_range, Word, (Game &game, float nearest, float farthest)) {
     const float quotient = g_08CB61CC / (farthest - nearest);
-    const Ptr<render::List> list = render_state->list;
-    list->word[0] = render::command(Command::FogEnd, farthest);
-    list->word[1] = render::command(Command::FogScale, quotient);
+    render::write(render::command(Command::FogEnd, farthest), render::command(Command::FogScale, quotient));
     render_state->fog_far = farthest;
-    render_state->list = list + 8u;
     render_state->fog_near = nearest;
     return std::bit_cast<u32>(quotient);  // the last value the original moves through v0
 }

@@ -8,6 +8,7 @@
 #include "gt/platform/memory.hpp"
 #include "gt/platform/screen.hpp"
 #include "gt/render/commands.hpp"
+#include "gt/render/output.hpp"
 #include "gt/render/state.hpp"
 
 #include <algorithm>
@@ -35,7 +36,6 @@ s32 trunc_w_s(float value) {
 GT_FUNCTION(0x08B58D08u, func_08B58D08, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
     const u32 s2 = static_cast<u32>(static_cast<s32>(static_cast<s16>(a2)));
     const u32 s1 = static_cast<u32>(static_cast<s32>(static_cast<s16>(a3)));
-    const Ptr<render::List> list = render_state->list;
     u32 v1 = render::command(Command::PictureWidth, (a0 >> 24) << 16);
     u32 t6 = a2 + 0x3Fu;
     u32 t1 = render::command(Command::RegionEnd, ((a3 - 1u) & 0x3FFu) << 10);
@@ -54,14 +54,9 @@ GT_FUNCTION(0x08B58D08u, func_08B58D08, Void, (Game &game, u32 a0, u32 a1, u32 a
     render_state->picture_width = a2;
     render_state->picture_height = a3;
     render_state->picture_row = t6;
-    list->word[1] = v1;
-    list->word[0] = t2;
-    list->word[2] = t4;
-    list->word[3] = t5;
-    list->word[4] = t1;
+    render::write(t2, v1, t4, t5, t1);
     const u32 flags = render_state->pending | Pending::ScreenOffset;
     const float f0 = g_08CB6200, f1 = g_08CB6204;
-    render_state->list = list + 0x14u;
     render_state->f150 = f0;
     render_state->f160 = f1;
     render_state->pending = flags;
@@ -117,11 +112,8 @@ GT_FUNCTION(0x08B58EE4u, PspLists_end_list, Void, (Game &game)) {
     GT_FRAME(0x10u);
     func_08B59ED0(game, address_of(render_state->video_blocks));
     const Ptr<render::State> state = &render_state;
-    const Ptr<render::List> list = state->list;
     state->ended_list = state->open_list;
-    const Ptr<render::List> next = list + 8u;
-    list->word[0] = render::command(Command::Finish);
-    list->word[1] = render::command(Command::End);
+    const Ptr<render::List> next = render::write(state, render::command(Command::Finish), render::command(Command::End)) + 8u;
     const Ptr<render::OpenList> outer = state->open_list->outer;
     state->open_list = outer;
     if (outer != 0u) {  // it goes on after the one that ends here
@@ -130,7 +122,6 @@ GT_FUNCTION(0x08B58EE4u, PspLists_end_list, Void, (Game &game)) {
         jump->word[0] = render::base_of(next);
     }
     answer = state->uncached;
-    state->list = next;
     if (answer != 0u) return;
     frame.close();
     platform::dcache_writeback_all(game);
@@ -156,18 +147,15 @@ GT_FUNCTION(0x08B58F84u, PspLists_begin_list, Void, (Game &game)) {
     open->start = start;
     open->outer = outer;
     open->jump = 0u;
-    const Ptr<render::List> list = render_state->list;
     render_state->open_list = open;
-    list->word[0] = render::command(Command::Offset);
-    list->word[1] = render::command(Command::Base);
     render_state->f38 = 0u;
     render_state->f3C = 0u;
     // The view's matrix is always the identity (three numbers to a column): the game puts the camera in the world's one.
-    list->word[2] = render::command(Command::ViewMatrixRow);
-    for (u32 i = 0u; i < 12u; ++i) list->word[3u + i] = i % 4u == 0u ? kOne : render::command(Command::ViewMatrix);
+    constexpr u32 kZero = render::command(Command::ViewMatrix);
+    render::write(render::command(Command::Offset), render::command(Command::Base), render::command(Command::ViewMatrixRow),  //
+                  kOne, kZero, kZero, kZero, kOne, kZero, kZero, kZero, kOne, kZero, kZero, kZero);
     render_state->pending = Pending::All;
     const u32 halfword = render_state->matrices.unsent | 7u;
-    render_state->list = list + 0x3Cu;
     render_state->switches_forced = 0x3FFFFu;
     render_state->switches_ours = 0x3FFFFu;
     render_state->matrices.unsent = halfword;
@@ -227,35 +215,30 @@ GT_FUNCTION(0x08B59118u, func_08B59118, Void, (Game &game, Ptr<render::State> ob
 // object (a0), tag (a1), src (a2): writes tag << 24 at the display-list pointer (object + 0x5C), then four 16-byte rows
 // from src, each word >> 8 with (tag + 1) << 24 in the top byte; stores the advanced pointer back.
 GT_FUNCTION(0x08B59194u, func_08B59194, Void, (Game &game, Ptr<render::State> object, u32 tag, Ptr<render::Matrix> matrix)) {
-    const Ptr<render::List> list = object->list;
-    list->word[0] = render::command(Command(tag));
-    u32 next = 1u;
+    render::Output out(object);
+    out.add(render::command(Command(tag)));
     for (u32 i = 0u; i < 4u; ++i) {
         const float x = matrix->column[i].x, y = matrix->column[i].y, z = matrix->column[i].z, w = matrix->column[i].w;
-        list->word[next++] = render::command(Command(tag + 1u), x);
-        list->word[next++] = render::command(Command(tag + 1u), y);
-        list->word[next++] = render::command(Command(tag + 1u), z);
-        list->word[next++] = render::command(Command(tag + 1u), w);
+        for (const float number : {x, y, z, w}) out.add(render::command(Command(tag + 1u), number));
     }
-    object->list = list + 0x44u;
+    out.end();
 }
 
 // Writes a1 << 24 at the buffer pointer of the object at a0 (word +0x5C), then copies four 16-byte records from a2 into it as
 // 12-byte records, each word shifted right 8 and ORed with (a1 + 1) << 24; stores the new pointer back at +0x5C. v0 = the last first word.
 GT_FUNCTION(0x08B59210u, func_08B59210, Word, (Game &game, Ptr<render::State> self, u32 a1, Ptr<render::Matrix> matrix)) {
-    const Ptr<render::List> list = self->list;
-    list->word[0] = render::command(Command(a1));
-    u32 next = 1u;
+    render::Output out(self);
+    out.add(render::command(Command(a1)));
     u32 first = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
         first = render::command(Command(a1 + 1u), matrix->column[i].x);
         const u32 second = render::command(Command(a1 + 1u), matrix->column[i].y);
         const u32 third = render::command(Command(a1 + 1u), matrix->column[i].z);
-        list->word[next++] = first;
-        list->word[next++] = second;
-        list->word[next++] = third;
+        out.add(first);
+        out.add(second);
+        out.add(third);
     }
-    self->list = list + 0x34u;
+    out.end();
     return first;
 }
 
@@ -282,21 +265,16 @@ GT_FUNCTION(0x08B5927Cu, func_08B5927C, Word, (Game &game, Ptr<render::State> se
         secondColour = 0x00FFFFFFu;
         secondMode = 0xAu;
     }
-    const Ptr<render::List> list = self->list;
+    render::Output out(self);
     const u32 header = render::command(Command::Blend, ((third & 0x7u) << 8u) | (secondMode << 4u));
-    list->word[0] = (header & ~0xFu) | (firstMode & 0xFu);
-    u32 next = list + 4u;
-    if (firstMode == 0xAu) {
-        list->word[1] = render::command(Command::BlendColourA, firstColour);
-        next = list + 8u;
-    }
+    out.add((header & ~0xFu) | (firstMode & 0xFu));
+    if (firstMode == 0xAu) out.add(render::command(Command::BlendColourA, firstColour));
     u32 result = render::command(Command::BlendColourB);
     if (secondMode == 0xAu) {
         result = render::command(Command::BlendColourB, secondColour);
-        put(game, next, result);
-        next += 4u;
+        out.add(result);
     }
-    self->list = next;
+    out.end();
     return result;
 }
 
@@ -304,32 +282,23 @@ GT_FUNCTION(0x08B5927Cu, func_08B5927C, Word, (Game &game, Ptr<render::State> se
 GT_FUNCTION(0x08B59334u, func_08B59334, Word, (Game &game, Ptr<render::State> self)) {
     u32 material = 0u;
     if (self->material_from_vertex_on != 0u) material = self->material_from_vertex;
-    const Ptr<render::List> list = self->list;
-    const u32 command = render::command(Command::MaterialFromVertex, material & 7u);
-    list->word[0] = command;
-    self->list = list + 4u;
-    return list;
+    return render::write(self, render::command(Command::MaterialFromVertex, material & 7u));
 }
 
 // Appends the GE command 0x9B with the face culling bit to the display list.
 GT_FUNCTION(0x08B59360u, func_08B59360, Word, (Game &game, Ptr<render::State> self)) {
     u32 face = self->front_face;
     const u32 flip = self->culled_side;
-    const Ptr<render::List> list = self->list;
     if (flip == 1u) face ^= 1u;
     self->front_face_sent = face;
-    list->word[0] = render::command(Command::FrontFace, face & 1u);
-    self->list = list + 0x4u;
-    return list + 0x4u;
+    return render::write(self, render::command(Command::FrontFace, face & 1u)) + 4u;
 }
 
 // Appends one display-list word (0x50000000 | bit 0 of +0x4C) at the cursor +0x5C.
 GT_FUNCTION(0x08B59394u, func_08B59394, Word, (Game &game, Ptr<render::State> self)) {
-    const Ptr<render::List> cursor = self->list;
     const u32 flags = self->smooth_shading;
     const u32 command = render::command(Command::SmoothShading, flags & 1u);
-    cursor->word[0] = command;
-    self->list = cursor + 0x4u;
+    render::write(self, command);
     return command;
 }
 
@@ -337,15 +306,10 @@ GT_FUNCTION(0x08B59394u, func_08B59394, Word, (Game &game, Ptr<render::State> se
 GT_FUNCTION(0x08B593B4u, func_08B593B4, Word, (Game &game, Ptr<render::State> self)) {
     const u32 second = bits(self->screen_centre_z);
     const u32 first = bits(self->screen_scale_z);
-    const Ptr<render::List> list = self->list;
     const u32 width = self->depth_lowest;
     const u32 height = self->depth_highest;
-    list->word[0] = render::command(Command::ScreenScaleZ, first >> 8);
-    list->word[1] = render::command(Command::ScreenCentreZ, second >> 8);
-    list->word[2] = render::command(Command::DepthLowest, width);
-    list->word[3] = render::command(Command::DepthHighest, height);
-    self->list = list + 0x10u;
-    return list + 0x10u;
+    return render::write(self, render::command(Command::ScreenScaleZ, first >> 8), render::command(Command::ScreenCentreZ, second >> 8),
+                         render::command(Command::DepthLowest, width), render::command(Command::DepthHighest, height)) + 0x10u;
 }
 
 // Appends four GE commands (0x42..0x46) built from the object's values to the list at +0x5C.
@@ -354,13 +318,8 @@ GT_FUNCTION(0x08B5940Cu, func_08B5940C, Word, (Game &game, Ptr<render::State> se
     const u32 first = bits(self->screen_scale_x);
     const u32 third = bits(self->screen_centre_x);
     const u32 fourth = bits(self->screen_centre_y);
-    const Ptr<render::List> list = self->list;
-    list->word[0] = render::command(Command::ScreenScaleX, first >> 8);
-    list->word[1] = render::command(Command::ScreenScaleY, second >> 8);
-    list->word[2] = render::command(Command::ScreenCentreX, third >> 8);
-    list->word[3] = render::command(Command::ScreenCentreY, fourth >> 8);
-    self->list = list + 0x10u;
-    return list + 0x10u;
+    return render::write(self, render::command(Command::ScreenScaleX, first >> 8), render::command(Command::ScreenScaleY, second >> 8),
+                         render::command(Command::ScreenCentreX, third >> 8), render::command(Command::ScreenCentreY, fourth >> 8)) + 0x10u;
 }
 
 // Sets fields of the graphics state and hands it to the update routine.
@@ -422,15 +381,11 @@ GT_FUNCTION(0x08B595C8u, func_08B595C8, Word, (Game &game, Ptr<render::State> se
     x = hot::psp_mul(x, scale);
     y = hot::psp_mul(y, scale);
     const u32 base_x = self->screen_offset_x;
-    const Ptr<render::List> list = self->list;
     const s32 ix = trunc_w_s(x);
     const s32 iy = trunc_w_s(y);
     const u32 second = static_cast<u32>(ix < 15 ? ix : 15) - 8u + base_y;
     const u32 first = static_cast<u32>(iy < 15 ? iy : 15) - 8u + base_x;
-    list->word[0] = render::command(Command::ScreenOffsetX, first & 0xFFFFu);
-    list->word[1] = render::command(Command::ScreenOffsetY, second & 0xFFFFu);
-    self->list = list + 8u;
-    return list + 8u;
+    return render::write(self, render::command(Command::ScreenOffsetX, first & 0xFFFFu), render::command(Command::ScreenOffsetY, second & 0xFFFFu)) + 8u;
 }
 
 // Writes the GE scissor command pair: the intersection of two rectangles with the screen size.
@@ -466,12 +421,9 @@ GT_FUNCTION(0x08B5965Cu, func_08B5965C, Word, (Game &game, Ptr<render::State> se
         y1 = static_cast<u32>(bottom) - 1u;
         x1 = static_cast<u32>(right) - 1u;
     }
-    const Ptr<render::List> list = self->list;
     const u32 start = render::command(Command::ScissorStart, ((y0 & 0x3FFu) << 10u) | (x0 & 0x3FFu));
     const u32 end = render::command(Command::ScissorEnd, ((y1 & 0x3FFu) << 10u) | (x1 & 0x3FFu));
-    list->word[0] = start;
-    list->word[1] = end;
-    self->list = list + 8u;
+    render::write(self, start, end);
     return start;
 }
 
@@ -486,7 +438,7 @@ GT_FUNCTION(0x08B59728u, func_08B59728, Word, (Game &game, Ptr<render::State> se
     if (pending == 0u) return changed;
     const u32 keep = ~pending;
     const u32 next_sent = (keep & sent) | (current & pending);
-    Ptr<render::List> out = self->list;
+    render::Output out(self);
     const u32 next_dirty = dirty & keep;
     self->switches_forced = next_dirty;
     self->switches_sent = next_sent;
@@ -501,11 +453,10 @@ GT_FUNCTION(0x08B59728u, func_08B59728, Word, (Game &game, Ptr<render::State> se
         const u32 shifted = pending << (skip & 31u);
         packed = render::command(Command(position), last_bit);
         pending = shifted << 1;
-        out->word[0] = packed;
+        out.add(packed);
         current <<= 1;
-        out = out + 4u;
     } while (pending != 0u);
-    self->list = out;
+    out.end();
     return packed;
 }
 
@@ -519,7 +470,7 @@ GT_FUNCTION(0x08B597B4u, func_08B597B4, Void, (Game &game, Ptr<render::State> se
         if (!(((format - 4) & 0xFF) < 4)) commands &= ~0x10u;
     }
     if (commands == 0) return;
-    Ptr<render::List> list = self->list;
+    render::Output out(self);
     self->texture_changed = pending & ~commands;
     u32 remaining = 0;
     for (u32 bit = 0; bit < 32; ++bit) remaining |= ((commands >> bit) & 1u) << (31 - bit);
@@ -529,11 +480,10 @@ GT_FUNCTION(0x08B597B4u, func_08B597B4, Void, (Game &game, Ptr<render::State> se
         index += skip;
         const u32 value = self->texture_commands[index];
         remaining = remaining << (skip & 31) << 1;
-        list->word[0] = value;
+        out.add(value);
         ++index;
-        list = list + 4u;
     } while (remaining != 0);
-    self->list = list;
+    out.end();
 }
 
 // PspLists_send_pending(): the flag word +0x6C of the state; when nonzero, func_08B59118(state, flags) (tail call).
@@ -546,30 +496,27 @@ GT_FUNCTION(0x08B59838u, PspLists_send_pending, Void, (Game &game)) {
 // Writes to the display list at self+0x5C the commands of the four 0x28-byte light slots at self+0x190 that are enabled
 // (+0x32) and changed (+0x33, cleared): position words, color words when +0x30 is set, and a type word.
 GT_FUNCTION(0x08B5985Cu, func_08B5985C, Word, (Game &game, Ptr<render::State> self)) {
-    Ptr<render::List> list = self->list;
+    render::Output out(self);
     for (u32 index = 0u; index < 4u; ++index) {
         const Ptr<render::Light> light = address_of(self->lights[index]);
         if (light->on == 0u || light->changed == 0u) continue;
         const u32 number = index * 3u;  // three commands for each light
         const float place_x = light->place.x, place_y = light->place.y, place_z = light->place.z;
         light->changed = 0u;
-        list->word[0] = render::command(Command::LightPosition0X + number, place_x);
-        list->word[1] = render::command(Command::LightPosition0Y + number, place_y);
-        list->word[2] = render::command(Command::LightPosition0Z + number, place_z);
-        list = list + 0xCu;
+        out.add(render::command(Command::LightPosition0X + number, place_x));
+        out.add(render::command(Command::LightPosition0Y + number, place_y));
+        out.add(render::command(Command::LightPosition0Z + number, place_z));
         u32 mode = 0u;
         if (light->near != 0u) {
             const float direction_x = light->direction.x, direction_y = light->direction.y, direction_z = light->direction.z;
-            list->word[0] = render::command(Command::LightDirection0X + number, direction_x);
-            list->word[1] = render::command(Command::LightDirection0Y + number, direction_y);
-            list->word[2] = render::command(Command::LightDirection0Z + number, direction_z);
-            list = list + 0xCu;
+            out.add(render::command(Command::LightDirection0X + number, direction_x));
+            out.add(render::command(Command::LightDirection0Y + number, direction_y));
+            out.add(render::command(Command::LightDirection0Z + number, direction_z));
             mode = light->spot == 0u ? 1u : 2u;
         }
-        list->word[0] = render::command(Command::LightType0 + index, mode << 8u | 1u);
-        list = list + 4u;
+        out.add(render::command(Command::LightType0 + index, mode << 8u | 1u));
     }
-    self->list = list;
+    out.end();
     return 4u;  // the loop's end value
 }
 
